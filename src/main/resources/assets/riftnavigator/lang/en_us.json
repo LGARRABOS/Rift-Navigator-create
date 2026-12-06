@@ -1,0 +1,7 @@
+{
+  "commands.riftnavigator.warp.success": "Warped %s sub-level(s) to %s in %s ms",
+  "commands.riftnavigator.warp.failure": "Warp failed: %s",
+  "commands.riftnavigator.test.start": "Rift test: %s jumps of %s blocks",
+  "commands.riftnavigator.test.jump": "Jump %s/%s: %s in %s ms",
+  "commands.riftnavigator.test.done": "Rift test done: %s/%s jumps succeeded, average %s ms, max %s ms"
+}

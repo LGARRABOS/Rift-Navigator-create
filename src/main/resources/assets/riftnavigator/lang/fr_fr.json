@@ -1,0 +1,7 @@
+{
+  "commands.riftnavigator.warp.success": "%s sous-niveau(x) déplacé(s) vers %s en %s ms",
+  "commands.riftnavigator.warp.failure": "Échec du saut : %s",
+  "commands.riftnavigator.test.start": "Test de faille : %s sauts de %s blocs",
+  "commands.riftnavigator.test.jump": "Saut %s/%s : %s en %s ms",
+  "commands.riftnavigator.test.done": "Test terminé : %s/%s sauts réussis, moyenne %s ms, max %s ms"
+}
