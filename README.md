@@ -3,8 +3,10 @@
 Addon pour Create et Create: Aeronautics (Minecraft 1.21.1, NeoForge) : des failles qui font sauter
 vos dirigeables vers des ancres dimensionnelles.
 
-Version actuelle : **0.1.0, jalon 1 (prototype de saut), validé en jeu**. Il n'y a encore ni bloc ni objet : seulement
-le moteur de saut et des commandes de test pour opérateurs.
+Version actuelle : **0.2.0, jalon 2 en cours**. Le jalon 1 (moteur de saut) et le jalon 2a (réseau d'ancres : ancres
+tier 1 et 2, clé, générateur, émetteur, saut vers une ancre) sont validés en jeu. Le jalon 2b ajoute le minerai de
+faille dans l'End, les cellules d'énergie et le coût du saut. Le jalon 2c sépare la console de navigation du générateur et ajoute la charge du générateur en rotation
+(Create), les volants d'inertie et la configuration serveur. Tout est dans l'onglet créatif **Rift Navigator**.
 
 ## Lancer le jeu de test
 
@@ -19,7 +21,8 @@ Dans ce dossier, sous PowerShell :
 ```
 
 Le premier lancement télécharge Minecraft, NeoForge et les mods (plusieurs minutes). Le jeu s'ouvre avec
-seulement les mods nécessaires : Create, Create: Aeronautics, Sable, Dimensional Sable et Rift Navigator.
+seulement les mods nécessaires : Create, Create: Aeronautics, Sable, Dimensional Sable et Rift Navigator,
+plus JourneyMap (minicarte et repères, uniquement pour les tests ; il n'est pas une dépendance du mod).
 Les mondes de test sont dans le dossier `run`.
 
 ## Tester le jalon 1 en jeu
@@ -40,6 +43,193 @@ tournent, joueur toujours assis, bonne position et bonne dimension, pas de chute
 
 `@n` désigne le vaisseau Sable le plus proche. En cas de problème : capture d'écran, `run\logs\latest.log`,
 et le dossier `run\crash-reports` si le jeu plante.
+
+## Tester le jalon 2a en jeu
+
+Monde **Créatif**, **commandes autorisées**. Les textures sont provisoires (blocs de Minecraft et de Create).
+
+| Étape | Action | Attendu |
+| --- | --- | --- |
+| 1. Onglet créatif | Ouvrir l'inventaire créatif, onglet **Rift Navigator** | Générateur, émetteur, ancre, ancre tier 2, clé d'ancre |
+| 2. Vaisseau | `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_test_ship`, puis poser **un générateur** et **un émetteur** sur le pont | Les deux blocs restent sur le vaisseau |
+| 3. Générateur seul | Clic droit sur le générateur | Écran « Générateur de faille », vaisseau nommé « Vaisseau VSX-… », liste vide avec une aide |
+| 4. Ancre | `/tp ~300 ~ ~`, poser une **ancre dimensionnelle** au sol | Message « Ancre … posée, identifiant RFT-… » |
+| 5. Réglages | Clic droit sur l'ancre : la renommer « Base », hauteur 60, Enregistrer | Message « Réglages … enregistrés » |
+| 6. Ancre trop proche | Poser une 2e ancre à moins de 64 blocs | Refusée, message « Trop près de l'ancre Base » |
+| 7. Clé | Clic droit sur l'ancre avec une clé vierge | Clé gravée, brillante, infobulle « Base, RFT-… » |
+| 8. Apprendre | Retour au vaisseau, clic droit sur le générateur avec la clé gravée | « Le générateur a appris l'ancre Base », la clé reste en main |
+| 9. **Saut** | S'asseoir, ouvrir le générateur, cliquer sur « Base », puis **Sauter** | Le vaisseau et le joueur arrivent au-dessus de l'ancre, 60 blocs plus haut ; message « Saut réussi » |
+| 10. Recharge | Rouvrir le générateur | « recharge, encore N s » qui décompte depuis 60 ; bouton Sauter grisé |
+| 11. Sans émetteur | Casser l'émetteur, rouvrir le générateur | « aucun émetteur de faille sur ce vaisseau » ; le reposer |
+| 12. Espace bloqué | Poser un bloc 60 blocs au-dessus de l'ancre, puis sauter vers elle | « espace d'arrivée bloqué (bloc en x y z) », aucun déplacement |
+| 13. Tier 2 dans le Nether | Poser une **ancre tier 2** dans le Nether (de l'air au-dessus), graver une clé, l'apprendre, sauter depuis l'Overworld | Arrivée dans le Nether, sous le plafond (Y 120 au plus) |
+| 14. Tier 1 d'une autre dimension | Apprendre une ancre tier 1 du Nether depuis l'Overworld | Ligne rouge « ancre tier 1 d'une autre dimension » |
+| 15. Ancre cassée | Casser une ancre connue, rouvrir le générateur | Ligne rouge « ancre disparue » ; bouton Oublier pour l'effacer |
+| 16. Sauvegarde | Quitter puis recharger le monde | Ancres, réglages et ancres apprises conservés |
+
+Commandes d'opérateur utiles : `/rift anchors` liste toutes les ancres ; `/rift jump @n RFT-XXXX` fait sauter le
+vaisseau le plus proche vers une ancre par le même chemin que le bouton (le générateur l'apprend au passage).
+
+Le mode d'accès « Vaisseaux autorisés » se teste à deux joueurs (réseau local) : les vaisseaux du propriétaire de
+l'ancre sont toujours autorisés, ceux des autres apparaissent dans la liste de l'écran de l'ancre après avoir appris
+la clé, et ne peuvent venir que s'ils sont cochés.
+
+## Tester le jalon 2b en jeu
+
+Le coût d'un saut se compte en unités de charge (UC) : `C = ⌈(4 + D/250) × (1 + N/1000) × k⌉`, avec D la distance
+(équivalent Overworld), N le nombre de blocs du vaisseau et k = 1,5 si le saut change de dimension. Une cellule vaut
+8 UC ; le générateur a 12 logements. Chaque saut vide entièrement les cellules qu'il utilise (les moins chargées
+d'abord). Le chargeur de cellules arrive au jalon 4 : en attendant, les cellules pleines viennent de l'onglet créatif.
+
+| Étape | Action | Attendu |
+| --- | --- | --- |
+| 1. Onglet créatif | Onglet **Rift Navigator** | En plus : cellule pleine (brillante), cellule vide, fragment de faille brut, minerai de faille |
+| 2. Cellules | Infobulle d'une cellule pleine | « Charge : 8 / 8 UC », barre violette pleine |
+| 3. Écran du générateur | Clic droit sur le générateur du vaisseau | Ancres en haut, **12 logements** violets, inventaire du joueur en bas ; ligne « Cellules : 0 UC · vaisseau de N blocs » |
+| 4. Coût affiché | Survoler une ancre connue | « Coût : X UC, soit Y cellule(s) pleine(s) » ; la ligne est rouge « cellules insuffisantes » sans cellules |
+| 5. Charger | Glisser 1 cellule pleine (ou maj-clic) dans un logement | Le total passe à 8 UC, la ligne redevient blanche si le coût est couvert |
+| 6. Saut payé | Sauter vers une ancre à ~300 blocs | « Saut réussi …, N UC consommées » ; la cellule utilisée est vide (barre vide, nom « (vide) ») |
+| 7. Pas assez | Après la recharge, sauter sans cellule pleine | Bouton Sauter grisé, infobulle « cellules insuffisantes » |
+| 8. Inter-dimensions | Saut vers une ancre tier 2 du Nether | Coût multiplié par 1,5 par rapport à la même distance |
+| 9. Trop loin | Ancre à plus de ~23 000 blocs (petit vaisseau) | « hors de portée : plus que 12 cellules pleines » |
+| 10. Entonnoir | Entonnoir posé sur le générateur, cellules dedans | Les cellules entrent dans les logements |
+| 11. Casser le générateur | Casser un générateur qui contient des cellules | Les cellules tombent au sol |
+| 12. Minerai | Aller dans l'End (`/execute in minecraft:the_end run tp @s 100 80 0`), creuser la pierre de l'End | Filons violets assez courants ; pioche en fer minimum ; 1-2 fragments, Fortune applicable, Toucher de soie rend le minerai |
+
+## Tester le jalon 2c en jeu
+
+Le vaisseau porte maintenant **deux blocs** : la **console de navigation** (ancres connues, clés, choix de l'ancre,
+bouton de saut) et le **générateur de faille**, le moteur (cellules d'énergie et rotation), qui peut être ailleurs à
+bord. Un saut se prépare en deux temps : le générateur **aspire de la rotation**, puis il vide les cellules et ouvre la
+faille. Le générateur est un bloc cinétique de Create : un arbre n'entre que par ses **deux faces à engrenage** (il se
+pose dans l'axe du regard, comme un arbre ; la **clé de Create** change son axe, accroupi elle le ramasse). Pendant la charge il impose **16 384 SU** au réseau, quelle que soit la
+vitesse, jusqu'à avoir accumulé `E = 128 × (1 + N/500)` kSU·s (environ 9 s pour un petit vaisseau). En surcharge ou
+sans rotation, la charge se met en pause. Pendant la charge, il émet un signal redstone de force 15.
+
+Le **palier de volant d'inertie** sert de batterie de rotation. Les **masses de volant** se posent autour de lui, dans
+le plan perpendiculaire à son axe (carré de 9 × 9 centré sur le palier, 64 masses au plus). Chaque masse stocke
+32 kSU·s et fournit 1 024 SU. Sans signal redstone, le palier se remplit avec 90 % de la capacité libre du réseau ;
+avec un signal (celui du générateur en charge, par exemple), il restitue. 16 masses suffisent à fournir les 16 384 SU.
+
+Les réglages sont dans `run\config\riftnavigator-server.toml` (portée, recharge, coûts, charge, volants).
+
+| Étape | Action | Attendu |
+| --- | --- | --- |
+| 1. Onglet créatif | Onglet **Rift Navigator** | En plus : palier de volant d'inertie, masse de volant |
+| 2. Générateur cinétique | Sur le vaisseau, poser le générateur, le tourner à la clé de Create si besoin, puis brancher le moteur créatif (ou un arbre) sur une face à engrenage | Clic droit : écran du générateur « Au repos · N tr/min » en vert (« Ne tourne pas » en orange si l'arbre est sur une mauvaise face) ; lunettes : impact de stress nul au repos |
+| 3. Console | Poser une **console de navigation**, lui apprendre l'ancre avec la clé gravée, l'ouvrir | Ancres, « Cellules : N UC · vaisseau de N blocs », « Rotation : X kSU·s » ; bouton **Charger et sauter**. Une clé sur le générateur répond « Les clés s'apprennent à la console » |
+| 4. **Charge au moteur** | Choisir une ancre, Charger et sauter | Barre violette sous l'état « Charge : N % · 16 tr/min » ; bouton **Annuler la charge** ; saut au bout d'environ 9 s, message « Saut réussi » |
+| 5. Annuler | Relancer une charge (après la recharge), cliquer Annuler la charge | « Charge annulée » ; cellules intactes |
+| 6. Interruption | Pendant une charge, casser l'émetteur | « Charge interrompue. Saut impossible : aucun émetteur… » ; cellules intactes |
+| 7. Surcharge | Remplacer le moteur créatif par une source faible (manivelle, roue à eau) | « Charge en pause (N %) : réseau en surcharge », la barre n'avance plus |
+| 8. Volant | Au sol : moteur créatif → palier de volant (arbre dans l'axe), 16 masses autour dans le plan perpendiculaire | Lunettes : « 16 masses, 16 384 SU en sortie », stock qui monte jusqu'à 512 kSU·s, « Se remplit » |
+| 9. Comparateur | Comparateur contre le palier | Signal qui monte avec le remplissage (0 à 15) |
+| 10. Restitution | Retirer le moteur, poser un bloc de redstone contre le palier, un arbre de l'autre côté | L'arbre tourne (à la dernière vitesse du réseau, 64 tr/min sinon) ; « Restitue » |
+| 11. **Charge aux volants** | Vaisseau sans moteur : générateur collé au palier (même axe), 16 masses ou plus, palier rempli au préalable (le casser le vide : le remplir sur le vaisseau avec un moteur puis retirer le moteur) | Au lancement de la charge, le palier restitue (signal du générateur), la charge avance, le stock du palier baisse de E ; après le saut, le palier repasse en « Se remplit » |
+| 12. Sauvegarde | Quitter pendant une charge, recharger le monde | La charge reprend où elle en était |
+
+Pour refaire les protocoles 2a et 2b : ce qui y est dit du générateur pour les ancres, les clés, la liste et le saut se
+fait maintenant à la **console** ; les cellules se mettent dans le **générateur**, qui doit tourner (étape 2). Un vaisseau
+sans console, sans générateur ou avec deux de l'un des deux ne peut pas sauter.
+
+## Tester la fin du jalon 2 en jeu (scan, alerte, radar)
+
+Reprendre le monde des tests précédents (vaisseau avec console, générateur, émetteur, cellules chargées et
+au moins deux ancres connues, dont une dans une autre dimension si possible).
+
+**Scan avant la pose**
+
+1. Ancre tier 1 en main, accroupi, clic droit sur le sol : l'ancre n'est pas posée. Un contour apparaît
+   pendant 10 s (vert si tout va bien, rouge sinon) : volume de 15 × 15 sur 32 de haut, centré 100 blocs
+   au-dessus, avec un plan violet (ouverture) et un trait violet depuis le sol. En haut à gauche, quatre
+   voyants : espace libre, plafond et limites, ancres voisines, chunks.
+2. Même chose avec une ancre tier 2 : volume de 41 × 41.
+3. Le volume contrôlé est à 100 blocs au-dessus de l'ancre : un arbre ou le relief proche ne gênent pas. Pour voir le
+   refus, poser une colonne dans le volume (par exemple `/fill ~ ~95 ~ ~ ~105 ~ minecraft:stone`), puis scanner au
+   même endroit : voyant rouge « Espace bloqué en x y z », bloc gênant encadré en rouge.
+4. Scanner à moins de 64 blocs d'une ancre existante : voyant rouge avec son nom et la distance.
+5. Dans le Nether à Y 100 : voyant rouge « trop haut ». Sur un vaisseau : voyant rouge.
+6. Sans être accroupi, l'ancre se pose comme avant.
+
+**Alerte d'arrivée**
+
+7. Se placer près de l'ancre visée (`/tp`, moins de 96 blocs) et lancer la charge depuis la console (ou
+   `/rift charge @n <code>`). Attendu : au point d'arrivée, une fissure de la couleur de la faille apparaît et
+   s'allonge avec la charge ; une colonne lumineuse (poussière colorée et étincelles) monte de l'ancre jusqu'à elle,
+   avec un anneau qui tourne autour de la zone d'arrivée et un petit anneau au sol, visibles de loin ; sirène et
+   cloche de plus en plus aiguës ; ligne au milieu de l'écran « ⚠ Arrivée d'un vaisseau … » à la première alerte,
+   puis pour les 5 dernières secondes ; message « Arrivée du vaisseau … dans N s » au-dessus de la barre d'objets.
+   Faille de départ ouverte : ligne « peut surgir à tout instant ». À bord du vaisseau qui part, même présentation :
+   ligne au milieu de l'écran au début de la charge, pour les 5 dernières secondes, quand la faille devient
+   traversable et après le saut réussi ; barre d'action le reste du temps. Plus de grand titre plein écran. Au saut, la fissure se referme et la faille d'arrivée s'ouvre à sa place.
+   Couper la rotation : le message passe à « en pause ».
+
+**Radar de la console**
+
+8. Ouvrir la console : radar à gauche (nord en haut, flèche jaune = cap du vaisseau, du côté où regarde le
+   pilote face à la console), liste à droite. Le zoom est calé sur l'ancre la plus lointaine.
+9. Tourner le vaisseau : la flèche suit (rouvrir l'écran).
+10. Molette sur le radar : zoom (l'échelle s'affiche en bas à gauche). Une ancre hors champ reste sur le bord.
+11. Survol d'un point : fiche de l'ancre. Clic : elle est sélectionnée (cadre violet sur le radar et dans la liste,
+    nom sur le bouton de saut). Point vert = accessible, rouge = bloqué ; croix = tier 2.
+12. Ancres tier 2 d'une autre dimension : une pastille par dimension sous le radar ; survol = la liste.
+
+## Tester le jalon 3a en jeu (failles visibles et traversée)
+
+Le saut ne part plus à la fin de la charge : une faille s'ouvre devant l'émetteur, dans le sens où il
+pointe, et le vaisseau la traverse avant qu'elle se referme (20 s, réglable dans
+`config/riftnavigator-server.toml`, section `rifts`). Une fois formée, la faille aspire le vaisseau à 10 blocs/s
+(`pullSpeed`, 0 = le pilote doit la traverser avec ses propres hélices). Couleur des failles par dimension de destination dans la même
+section (violet par défaut, rouge vers le Nether, vert pâle vers l'End). Taille : largeur = section du vaisseau
++ 4 blocs, + 25 % ; hauteur = 1,8 fois la sienne, au moins 90 % de la largeur et 10 blocs ; plafonnées par le tier de
+l'ancre (T1 : 15 de large, 24 de haut) ; multiplicateur `sizeScale` dans la même section.
+
+Vaisseau de test : console, générateur entraîné, émetteur tourné vers l'avant du vaisseau, cellules chargées,
+hélices ou propulseur pour avancer. Commandes de debug : `/rift push @n <vx> <vy> <vz>` (donne une vitesse en
+blocs/s) et `/rift velocity @n` (position et vitesse).
+
+1. Lancer la charge : le cristal de l'émetteur s'illumine et se met à tourner, de plus en plus vite ; il
+   s'arrête quand le rayon s'éteint. Un rayon droit et lumineux sort de l'émetteur, s'allonge et s'épaissit avec la charge ; à
+   bord, un message « Ouverture de la faille dans N s » au-dessus de la barre d'objets.
+2. Fin de la charge : la faille se forme en 4 s environ, 4 blocs devant le vaisseau, au bout du rayon tendu vers
+   elle : d'abord une fine fissure qui serpente et s'allonge, puis son contour qui s'écarte, puis l'intérieur qui
+   se remplit avec un éclat du bord. Des traînées lumineuses (violettes et bleues) filent de la faille vers
+   l'arrière du vaisseau. Lueur par Veil. Message « Faille ouverte : traversez-la ! (N s) ».
+3. Ne rien faire : une fois le contour écarté (à partir de 2 s), la faille aspire le vaisseau, le recentre et le
+   stabilise ; dès qu'il touche son plan, il saute. Il ressort au-dessus de l'ancre par une faille d'arrivée de la même couleur (ouverture rapide), en gardant
+   sa vitesse, puis cette faille se referme seule (4 s). Traversée trop tôt (simple fissure) : rien ne se passe, il
+   faut faire demi-tour et la retraverser.
+4. Rester immobile 20 s : la faille se referme, message « La faille s'est refermée » ; les cellules ne sont pas
+   vidées, seule l'énergie de rotation est perdue.
+5. Pendant que la faille est ouverte, relancer une charge : refusée (« une charge est déjà en cours »).
+6. S'éloigner à plus de 160 blocs de la faille : elle se referme.
+7. Saut vers le Nether : faille rouge aux deux bouts ; vers l'End : vert pâle.
+8. Assis dans un siège pendant la traversée, puis se lever à l'arrivée : pas de projection.
+   Le vaisseau ressort à plat (cap gardé) et reste stable quelques secondes, même s'il penchait avant le saut.
+9. `/rift jump @n <code>` (debug) saute toujours tout de suite, avec la faille d'arrivée.
+
+## Tester les interfaces au style Create
+
+Les trois écrans reprennent l'habillage de Create : bandeau laiton avec le titre, panneau gris, rails bruns en
+damier sur les côtés, champs gris clair, pied clair avec les boutons-icônes de Create, aperçu 3D du bloc à droite.
+
+1. Console : radar à gauche (flèche du vaisseau au centre, N / S / E / O, cercles chiffrés, noms des ancres,
+   pointillés vers la cible), légende et état de la charge dessous ; à droite, la fiche de la cible (distance,
+   direction relative, coût, tier, Y d'arrivée) et la liste des ancres connues. Molette sur le radar : zoom.
+   Clic sur un point ou une ligne : sélection. Pied : cellules et énergie, poubelle (oublier l'ancre), coche verte
+   (sauter, infobulle avec la raison si grisée), carré rouge pendant une charge (annuler). Pages par les flèches
+   au-dessus de la liste s'il y a plus de 7 ancres.
+2. Générateur : état de la charge et barre violette, 12 logements, réserve des cellules dans le pied, coche pour
+   fermer, inventaire du joueur de Create dessous. Glisser des cellules, Maj + clic pour les ranger : ça marche
+   comme avant.
+3. Ancre : nom dans un champ ; hauteur et accès se règlent **à la molette** sur leur champ (Maj + molette : de
+   10 en 10 pour la hauteur), l'infobulle montre les choix. En accès « Vaisseaux autorisés », cliquer une ligne
+   coche ou décoche le vaisseau. Coche verte : enregistrer ; croix : annuler. Vérifier par un nouveau clic droit
+   que les réglages sont gardés.
+4. Infobulles : survoler les boutons et les molettes, puis les points du radar.
+5. Clé de Create sur l'émetteur : clic sur une face latérale, il tourne autour de cet axe ; clic sur l'avant ou
+   l'arrière, demi-tour. Sur la console : quart de tour horizontal, l'écran ne s'ouvre pas. Sur un vaisseau
+   assemblé aussi. Vérifier ensuite que la faille s'ouvre du côté où pointe l'émetteur.
 
 ## Compiler le jar
 

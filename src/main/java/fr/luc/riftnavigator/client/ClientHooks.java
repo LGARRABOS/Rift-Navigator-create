@@ -1,0 +1,40 @@
+package fr.luc.riftnavigator.client;
+
+import fr.luc.riftnavigator.network.AnchorViewPayload;
+import fr.luc.riftnavigator.network.ConsoleViewPayload;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+
+/** Point d'entree client des paquets serveur (n'est jamais charge sur un serveur dedie). */
+public final class ClientHooks {
+
+    private ClientHooks() {
+    }
+
+    public static void openAnchor(AnchorViewPayload payload) {
+        Minecraft.getInstance().setScreen(new AnchorScreen(payload));
+    }
+
+    public static void showConsole(ConsoleViewPayload payload) {
+        // L'ecran s'ouvre avec le menu ; ce paquet le remplit puis le met a jour.
+        if (Minecraft.getInstance().screen instanceof ConsoleScreen screen && screen.pos().equals(payload.pos())) {
+            screen.update(payload);
+        }
+    }
+
+    public static void showAnchorScan(fr.luc.riftnavigator.network.AnchorScanPayload payload) {
+        AnchorScanClient.show(payload);
+    }
+
+    public static void settleAfterJump(int ticks) {
+        JumpSettleClient.start(ticks);
+    }
+
+    /** Nom lisible d'une dimension : traduction si elle existe, sinon son identifiant. */
+    public static Component dimensionName(String id) {
+        if (id.isEmpty()) {
+            return Component.literal("?");
+        }
+        return Component.translatableWithFallback("dimension." + id.replace(':', '.'), id);
+    }
+}

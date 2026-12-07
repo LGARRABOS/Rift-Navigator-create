@@ -1,10 +1,15 @@
 package fr.luc.riftnavigator.command;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.ryanhcode.sable.api.command.SubLevelArgumentType;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import fr.luc.riftnavigator.anchor.AnchorRecord;
+import fr.luc.riftnavigator.anchor.AnchorRegistry;
+import fr.luc.riftnavigator.content.RiftConsoleBlockEntity;
+import fr.luc.riftnavigator.jump.JumpService;
 import fr.luc.riftnavigator.warp.ShipWarpService;
 import fr.luc.riftnavigator.warp.WarpResult;
 import net.minecraft.commands.CommandSourceStack;
@@ -18,8 +23,11 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.joml.Vector3d;
 
 /**
- * Commandes de test du jalon 1 (operateurs uniquement).
+ * Commandes de test (operateurs uniquement).
  * <ul>
+ *     <li>{@code /rift anchors} : liste le registre des ancres.</li>
+ *     <li>{@code /rift jump <vaisseau> <code>} : saut immediat vers une ancre (memes verifications, sans charge).</li>
+ *     <li>{@code /rift charge <vaisseau> <code>} : lance la charge en rotation, comme le bouton du generateur.</li>
  *     <li>{@code /rift warp <vaisseau> <position> [dimension]} : un saut.</li>
  *     <li>{@code /rift test <vaisseau> <sauts> <distance> [dimension]} : une serie de sauts aller-retour,
  *     un toutes les 3 secondes, avec la mesure du temps de chaque saut.</li>
@@ -41,6 +49,27 @@ public final class RiftCommands {
                                         .executes(ctx -> warp(ctx, null))
                                         .then(Commands.argument("dimension", DimensionArgument.dimension())
                                                 .executes(ctx -> warp(ctx, DimensionArgument.getDimension(ctx, "dimension")))))))
+                .then(Commands.literal("anchors").executes(RiftCommands::anchors))
+                .then(Commands.literal("jump")
+                        .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
+                                .then(Commands.argument("code", StringArgumentType.word())
+                                        .executes(RiftCommands::jump))))
+                .then(Commands.literal("charge")
+                        .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
+                                .then(Commands.argument("code", StringArgumentType.word())
+                                        .executes(RiftCommands::charge))))
+                .then(Commands.literal("push")
+                        .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
+                                .then(Commands.argument("velocity", Vec3Argument.vec3(false))
+                                        .executes(ctx -> push(ctx, false))
+                                        .then(Commands.argument("spin", Vec3Argument.vec3(false))
+                                                .executes(ctx -> push(ctx, true))))))
+                .then(Commands.literal("level")
+                        .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
+                                .executes(RiftCommands::level)))
+                .then(Commands.literal("velocity")
+                        .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
+                                .executes(RiftCommands::velocity)))
                 .then(Commands.literal("test")
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("jumps", IntegerArgumentType.integer(1, 100))
@@ -65,6 +94,114 @@ public final class RiftCommands {
             return result.subLevels();
         }
         ctx.getSource().sendFailure(Component.translatable("commands.riftnavigator.warp.failure", result.error()));
+        return 0;
+    }
+
+    /** Debug : donne une vitesse (blocs/s) au vaisseau, pour tester la traversee d'une faille sans pilote. */
+    /** Debug : remet le vaisseau a plat comme apres un saut (5 s). */
+    private static int level(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(ctx, "ship");
+        fr.luc.riftnavigator.warp.ShipStabilizer.hold(ship.getLevel(), ship.getUniqueId(),
+                fr.luc.riftnavigator.warp.ShipStabilizer.AFTER_JUMP_TICKS);
+        ctx.getSource().sendSuccess(() -> Component.literal("Stabilisation lancee"), false);
+        return 1;
+    }
+
+    private static int push(CommandContext<CommandSourceStack> ctx, boolean withSpin) throws CommandSyntaxException {
+        final ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(ctx, "ship");
+        final Vec3 v = Vec3Argument.getVec3(ctx, "velocity");
+        final Vec3 w = withSpin ? Vec3Argument.getVec3(ctx, "spin") : Vec3.ZERO;
+        final var system = dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem.get(ship.getLevel());
+        if (system == null) {
+            return 0;
+        }
+        system.getPipeline().resetVelocity(ship);
+        system.getPipeline().addLinearAndAngularVelocity(ship, new Vector3d(v.x, v.y, v.z), new Vector3d(w.x, w.y, w.z));
+        system.getPipeline().wakeUp(ship);
+        ctx.getSource().sendSuccess(() -> Component.literal("Vitesse " + v), false);
+        return 1;
+    }
+
+    /** Debug : position et vitesse du vaisseau. */
+    private static int velocity(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(ctx, "ship");
+        final var system = dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem.get(ship.getLevel());
+        if (system == null) {
+            return 0;
+        }
+        final Vector3d v = system.getPipeline().getLinearVelocity(ship, new Vector3d());
+        final Vector3d w = system.getPipeline().getAngularVelocity(ship, new Vector3d());
+        final var p = ship.logicalPose().position();
+        // Inclinaison : angle entre le haut du vaisseau et la verticale.
+        final Vector3d up = ship.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
+        final double tilt = Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, up.y))));
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
+                "%s %s pos %.1f %.1f %.1f vit %.2f %.2f %.2f rot %.2f %.2f %.2f incl %.1f", ship.getUniqueId(),
+                ship.getLevel().dimension().location(), p.x(), p.y(), p.z(), v.x, v.y, v.z,
+                w == null ? 0 : w.x, w == null ? 0 : w.y, w == null ? 0 : w.z, tilt)), false);
+        return 1;
+    }
+
+    /** Liste le registre des ancres (jalon 2a, pour verifier les poses et les retraits). */
+    private static int anchors(CommandContext<CommandSourceStack> ctx) {
+        final var registry = AnchorRegistry.get(ctx.getSource().getServer());
+        ctx.getSource().sendSuccess(() -> Component.translatable("commands.riftnavigator.anchors.header",
+                registry.all().size()), false);
+        for (AnchorRecord r : registry.all()) {
+            ctx.getSource().sendSuccess(() -> Component.translatable("commands.riftnavigator.anchors.entry",
+                    r.code, r.name, r.tier, r.dimension.location().toString(),
+                    r.pos.getX() + " " + r.pos.getY() + " " + r.pos.getZ(), r.height, r.access.name(),
+                    r.ownerName.isEmpty() ? "-" : r.ownerName), false);
+        }
+        return registry.all().size();
+    }
+
+    /** Lance la charge en rotation vers une ancre, comme le bouton du generateur. */
+    private static int charge(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(ctx, "ship");
+        final String code = StringArgumentType.getString(ctx, "code").toUpperCase(java.util.Locale.ROOT);
+        final AnchorRecord anchor = AnchorRegistry.get(ctx.getSource().getServer()).byCode(code);
+        if (anchor == null) {
+            ctx.getSource().sendFailure(Component.translatable("commands.riftnavigator.jump.no_anchor", code));
+            return 0;
+        }
+        final RiftConsoleBlockEntity console = JumpService.findConsole(ship);
+        if (console == null) {
+            ctx.getSource().sendFailure(Component.translatable("commands.riftnavigator.jump.no_console"));
+            return 0;
+        }
+        console.learn(anchor.id);
+        final var player = ctx.getSource().getPlayer();
+        return JumpService.startCharge(ctx.getSource().getServer(), console, anchor.id,
+                player != null ? player.getUUID() : null, message -> ctx.getSource().sendSystemMessage(message)) ? 1 : 0;
+    }
+
+    /**
+     * Saut immediat d'un vaisseau vers une ancre par son code (memes verifications que le bouton, sans charge).
+     * Le generateur du vaisseau apprend l'ancre au passage.
+     */
+    private static int jump(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(ctx, "ship");
+        final String code = StringArgumentType.getString(ctx, "code").toUpperCase(java.util.Locale.ROOT);
+        final AnchorRecord anchor = AnchorRegistry.get(ctx.getSource().getServer()).byCode(code);
+        if (anchor == null) {
+            ctx.getSource().sendFailure(Component.translatable("commands.riftnavigator.jump.no_anchor", code));
+            return 0;
+        }
+        final RiftConsoleBlockEntity console = JumpService.findConsole(ship);
+        if (console == null) {
+            ctx.getSource().sendFailure(Component.translatable("commands.riftnavigator.jump.no_console"));
+            return 0;
+        }
+        console.learn(anchor.id);
+        final long start = System.nanoTime();
+        final JumpService.Outcome outcome = JumpService.jump(ctx.getSource().getServer(), console, anchor.id);
+        final long ms = (System.nanoTime() - start) / 1_000_000L;
+        if (outcome.success()) {
+            ctx.getSource().sendSuccess(() -> outcome.message().copy().append(" (" + ms + " ms)"), true);
+            return 1;
+        }
+        ctx.getSource().sendFailure(outcome.message());
         return 0;
     }
 

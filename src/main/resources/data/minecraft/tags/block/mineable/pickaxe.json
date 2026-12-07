@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "riftnavigator:dimensional_anchor",
+    "riftnavigator:dimensional_anchor_t2",
+    "riftnavigator:rift_generator",
+    "riftnavigator:rift_emitter",
+    "riftnavigator:rift_ore",
+    "riftnavigator:flywheel_bearing",
+    "riftnavigator:flywheel_mass",
+    "riftnavigator:rift_console"
+  ]
+}

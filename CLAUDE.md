@@ -32,11 +32,64 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     avec « Cannot drop chunks in plot ») et les montures portant un joueur. Les autres (joueur debout) sont
     replacées **2 ticks après** le saut, à la même position dans le repère du vaisseau (`DeferredRiderMoves`) :
     les déplacer tout de suite les fait arriver à côté du vaisseau, ne pas les déplacer les laisse sur place ;
+  - inertie (`JumpInertia`) : Sable garde dans chaque entité vivante une « vitesse héritée » (déplacement de ses pieds
+    entre `lastPose` et `logicalPose` du sous-niveau touché). Au tick du saut elle vaut toute la distance ; un passager
+    assis la garde (décroît de 1 %/tick) et la reçoit en se levant : projeté à des centaines de blocs (bug vu en jeu).
+    Après chaque saut réussi, on la remet à zéro pendant 100 ticks (`LivingEntityMovementExtension.sable$getInheritedVelocity()`),
+    côté serveur pour les entités à bord et côté client par `JumpSettlePayload` (`client/JumpSettleClient`) ;
   - autre dimension → `SubLevelWarper.warpConnectedSubLevels` (Dimensional Sable ; **ne gère pas** la même
     dimension, il renvoie 0). Après un saut inter-dimensions l'objet `ServerSubLevel` change : le retrouver
     par UUID via `SubLevelContainer.getContainer(level).getSubLevel(uuid)`.
-- `command/` : commandes de test `/rift warp` et `/rift test` (jalon 1).
-- Packages prévus : `content`, `anchor`, `kinetics`, `jump`, `network`, `client`, `compat`, `data`.
+- `command/` : commandes d'opérateur `/rift warp`, `/rift test` (jalon 1), `/rift anchors`, `/rift jump <vaisseau> <code>`.
+- `anchor/` : `AnchorRegistry` (SavedData global dans l'Overworld, fichier `riftnavigator_anchors`), `AnchorRecord`
+  (id, code RFT-XXXX, tier, dimension, pos, propriétaire, nom, hauteur, accès, vaisseaux autorisés / connus),
+  `AnchorRules` (hauteurs 20-150 et plafond Nether Y 120 fixes ; espacement, portée, recharge et dimensions lus
+  dans `RiftConfig`), `AnchorKeyData` (data component de la clé),
+  `AnchorProtection` (seul le propriétaire, ou un op en créatif, casse l'ancre).
+- `RiftConfig` : config **SERVER** NeoForge (`config/riftnavigator-server.toml`, pas `world/serverconfig` en 21.1) :
+  portée, recharge, espacement, dimensions, coefficients de coût, charge (16 384 SU, 128 kSU·s, diviseur 500),
+  volants (32 kSU·s et 1 024 SU par masse, 64 masses).
+- `content/RiftContent` : tous les registres (blocs, objets, entités de bloc, data component, **onglet créatif
+  dédié** « Rift Navigator » : tout nouvel objet doit y être ajouté). Blocs : `dimensional_anchor(_t2)`,
+  `rift_console`, `rift_generator`, `rift_emitter` (FACING 6 directions), `flywheel_bearing`, `flywheel_mass`, objet `anchor_key`. Registres NeoForge simples
+  (pas de Registrate). Textures provisoires de Minecraft et Create.
+- Générateur : propriété de blockstate `charging` (modèle `rift_generator_charging`, fil des modèles), mise à jour
+  dans `RiftGeneratorBlockEntity.onChargeStateChanged` (vérifié : la charge et le saut marchent toujours).
+- Ancre : l'entité de bloc ne garde que l'id ; une ancre chargée sans fiche (posée par `/setblock`) se réinscrit sans
+  propriétaire dans `onLoad`. Refusée sur un vaisseau (plot Sable) et à moins de 64 blocs d'une autre.
+- Deux blocs par vaisseau (demande de Luc, 6 décembre 2026) : la **console de navigation** (`RiftConsoleBlockEntity`,
+  BlockEntity simple) porte l'identité du vaisseau (`VSX-XXXX`), les ancres apprises (clé), la sélection et l'heure du
+  dernier saut (mise **avant** le saut pour voyager avec le vaisseau) ; le **générateur** (cinétique) porte les cellules
+  et la charge. `JumpService.inspect(ship)` compte consoles, générateurs, émetteurs et blocs ; il faut exactement une
+  console et un générateur. La clé de Create tourne le générateur (`useItemOn` renvoie SKIP pour `WrenchItem` ou le tag
+  `c:tools/wrench`, sinon le menu s'ouvrait à la place). La console (quart de tour horizontal, même renvoi SKIP) et l'émetteur (rotation de Create
+  autour de la face cliquée, demi-tour si on clique l'avant ou l'arrière) implémentent aussi `IWrenchable`. Écrans : `ConsoleScreen` (menu sans emplacement, données du
+  générateur par `ContainerData`, générateur recherché chaque seconde) et `GeneratorScreen` (cellules + état).
+- Formes : console, émetteur et ancres en `.noOcclusion()` ; console et émetteur ont des `VoxelShape` qui suivent leurs
+  modèles (`content/BlockShapes` : boîtes décrites face au nord, tournées comme le blockstate). Les ancres ont aussi
+  leur forme (socle, plinthe, piliers, cristal ; une par tier, dans `DimensionalAnchorBlock`).
+- Cinétique Create (code Create décompilé avec Vineflower depuis le cache Gradle, Create est MIT) : générateur et palier
+  sont des `RotatedPillarKineticBlock` + `IBE`, entités `KineticBlockEntity` / `GeneratingKineticBlockEntity`
+  (sauvegarde dans `write`/`read(tag, registries, clientPacket)`, pas `saveAdditional`). `calculateStressApplied()`
+  renvoie un impact **par tr/min** (stress réseau = impact × |vitesse|) : pour un stress fixe, impact = SU / |vitesse|,
+  repoussé au réseau par `getOrCreateNetwork().updateStressFor(...)` quand la vitesse ou l'état change. `getSpeed()`
+  vaut 0 en surcharge. Côté client, renvoyer `lastStressApplied` / `lastCapacityProvided` (synchronisés).
+- Charge : `JumpService.startCharge` valide tout (espace compris) puis `RiftGeneratorBlockEntity.startCharge` ; le tick
+  accumule 16 384/20 SU·s par tick si `getSpeed() != 0`, revalide chaque seconde (sans l'espace), et à la fin
+  `completeCharge` lance le saut **hors du tick de l'entité** (`server.tell(new TickTask(...))`). Progression vers
+  l'écran par les `ContainerData` du menu (valeurs 16 bits : pour mille, tr/min). `/rift charge` = bouton,
+  `/rift jump` = saut immédiat sans charge (debug).
+- Palier de volant : masses comptées toutes les 10 ticks dans le carré 9 x 9 du plan perpendiculaire à l'axe.
+  Remplissage : impact = min(masses x 1 024, 90 % de la capacité libre) ; restitution (signal redstone) : source à la
+  vitesse du réseau (dernière connue, sinon 64 tr/min), capacité masses x 1 024, vidée de sa part du stress.
+- `jump/JumpService` : vérifications serveur (sur un vaisseau, un seul générateur, un émetteur, recharge, ancre connue,
+  visible, dimension autorisée, accès, portée, espace d'arrivée libre) puis `ShipWarpService`. Le centre de la boîte
+  englobante du vaisseau arrive à ancre + hauteur. Générateur et émetteur trouvés en parcourant les entités de bloc
+  des chunks du plot (`ship.getPlot().getLoadedChunks()`).
+- `network/` : vues serveur vers client (`AnchorViewPayload`, `ConsoleViewPayload`), intentions client
+  (`AnchorSettingsPayload`, `ConsoleActionPayload`), portée vérifiée avec `Sable.HELPER.distanceSquaredWithSubLevels`.
+  Pas de menus (pas de slots) : les écrans s'ouvrent sur un paquet. `client/` : `AnchorScreen`, `ConsoleScreen`, `GeneratorScreen`.
+- Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons
 
@@ -48,19 +101,117 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    2 sieges, moteur creatif + 2 engrenages), genere par `tools/make_test_ship.py`, a faire apparaitre avec
    `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_test_ship`. Fonctionne en jeu.
    **A retirer du jar avant toute publication.**
-2. **Prochain.** Découpage proposé : (a) réseau d'ancres (AnchorRegistry, ancres T1/T2, clé, générateur,
-   émetteur, saut vers une ancre) ; (b) coût (minerai, cellules, UC) ; (c) rotation et volant d'inertie.
-   Ancres T1/T2, générateur, émetteur, clés, scan, radar, minerai de l'End, cellules, volant d'inertie.
+2. ✅ **Terminé, validé en jeu par Luc le 7 décembre 2026** (2a, 2b, 2c, scan, alerte, radar). Commit unique du jalon 2
+   (avec 3a et les interfaces) quand Luc le demande, en y incluant les fichiers du fil des modèles. Découpage : (a) réseau d'ancres ; (b) coût (minerai, cellules, UC) ; (c) rotation et volant d'inertie.
+   - **2a terminé** : vérifié au serveur de test puis **validé en jeu par Luc** le 6 décembre 2026 (pose d'une ancre
+     et saut vers elle sans problème ; protocole du README, 16 étapes). Serveur : saut Overworld 599 blocs en 6 ms, saut vers une ancre T2 du Nether en 55 ms (plafond Y 120
+     respecté), refus vérifiés (code inconnu, recharge 60 s, T1 d'une autre dimension, espace bloqué), recharge
+     conservée après un saut inter-dimensions, registre conservé après redémarrage. Écrans non testés hors jeu.
+   - Simplifications du 2a (plan mis à jour) : la clé se grave par clic droit sur l'ancre et s'apprend par clic droit
+     sur le générateur (pas de logement) ; le radar est une liste ; pas encore de scan fantôme, d'alerte d'arrivée,
+     de copie de clé ni de recette ; vitesse non réappliquée après le saut.
+   - **2b écrit et vérifié au serveur** (6 décembre 2026), à valider en jeu (README, 12 étapes) : `rift_ore` (pierre de
+     l'End, worldgen `data/riftnavigator/worldgen` + biome modifier `#minecraft:is_end`, ~15-30 blocs par chunk,
+     pioche en fer), `raw_rift`, `rift_cell` (data component `cell_charge`, 8 UC). Générateur : 12 logements
+     (`ItemStackHandler`, capacité d'objets pour les entonnoirs), l'écran est devenu un **menu** (`GeneratorMenu`,
+     `AbstractContainerScreen`) + la vue par paquet. Coût `jump/JumpCost` : C = ⌈(4 + D/250)(1 + N/1000)k_dim⌉, N compté
+     par palette sur les sections du plot. Les cellules sont vidées **avant** le saut (elles voyagent avec le
+     vaisseau) et restaurées si le saut échoue. Serveur : 599 blocs = 7 UC, cellule vidée, 2e saut refusé.
+   - **2c écrit et vérifié au serveur** (6 décembre 2026), à valider en jeu (README, 12 étapes) : générateur cinétique,
+     palier de volant + masses, `RiftConfig`, `/rift charge`. Serveur : remplissage d'un palier (15 masses, 15 360 SU),
+     restitution sur bloc de redstone (16 tr/min, dernière vitesse) ; vaisseau sans moteur chargé par 19 masses
+     (145 kSU·s en 9 s à 64 tr/min, palier vidé de 145 kSU·s, saut de 598 blocs) ; pause en surcharge (4 masses), reprise
+     après ajout de masses, interruption en retirant l'émetteur (cellules intactes) ; charge au moteur créatif reprise
+     après redémarrage du serveur. Écran et lunettes non testés hors jeu. Attention en test : retirer des blocs d'un
+     vaisseau peut le scinder en deux sous-niveaux Sable (`@n` désigne alors le morceau le plus proche).
+   - **Fin du jalon 2 écrite** (6 décembre 2026), à valider en jeu (README, 12 étapes) :
+     - scan (`AnchorBlockItem` : accroupi + clic droit ; `anchor/AnchorScan` → `AnchorScanPayload` →
+       `client/AnchorScanClient`, contour par `RenderLevelStageEvent` et voyants par une couche de HUD, 10 s).
+       Volume contrôlé : côté du portail du tier (15 / 41) x 32 de haut, centré à ancre + 100 (ou moins sous un plafond) ;
+     - alerte d'arrivée (`jump/ArrivalAlert`, appelée au début de la charge, chaque seconde par `checkCharge`, puis
+       par `RiftCrossing.tick` tant que la faille de départ est ouverte ; `end` au saut) : fissure d'annonce au point
+       d'arrivée (`RiftEntity` en mode `PREVIEW`, s'allonge avec la charge, se ferme seule sans nouvelle depuis 2,5 s),
+       particules envoyées de loin (`sendParticles(player, ..., true, ...)` : sans `force` elles ne partent qu'à
+       32 blocs, d'où une première version peu visible), anneaux, sirène + cloche à 96 blocs, annonces communes au départ et à
+       l'arrivée par `jump/RiftHud` (sous-titre au milieu de l'écran, titre vide, aux moments clés : début, 5 dernières
+       secondes, faille traversable / imminente, saut réussi ; barre d'action sinon ; demande de Luc), barre d'action ;
+     - radar dans `ConsoleScreen` (nord en haut, cap = inverse de la face de la console tournée par le vaisseau, envoyé
+       dans `ConsoleViewPayload.heading` ; `Entry.local/dx/dz`), liste à droite, pastilles des autres dimensions.
+     Vérifié au serveur : charge + alerte + saut de 577 blocs sans erreur. Scan, radar et alerte non vus hors jeu.
+   - Pas de rendu animé pour le générateur ni les volants (modèles fixes) avant le jalon 4.
 3. Failles visibles (entités), passagers (mort si non assis dans un siège Create), dimensions, sauvegardes.
+   - **3a validé en jeu par Luc le 7 décembre 2026** (demande de Luc : effets dans l'esprit de Create Expeditions,
+     sans copier ; README, 9 étapes) :
+     - `rift/RiftEntity` (non sauvegardée, données synchronisées : largeur, hauteur, couleur, normale, tick de fermeture ;
+       registre serveur des failles de départ par vaisseau), `rift/RiftShape` (fuseau pointu, masque en pixels avec bord),
+       `rift/RiftEffects` (particules client), `client/RiftRenderer` + `RiftRenderTypes` (POSITION_COLOR sans lumière,
+       deuxième passe dans `VeilRenderSystem.BLOOM_SHARD` ; Veil en `compileOnly` depuis maven.blamejared.com, fourni à
+       l'exécution par Sable) ;
+     - traversée : `completeCharge` → `JumpService.openDeparture` (faille à 4 blocs devant la boîte du vaisseau, dans la
+       direction de l'émetteur tournée par le vaisseau, taille = section + marge, plafonnée par le tier) ;
+       `rift/RiftCrossing` détecte le plan touché (coins de la boîte de part et d'autre) puis `jump(..., normale)` au tick
+       suivant ; faille d'arrivée centrée sur le point d'ouverture ;
+     - élan conservé : `SableShipWarpService` relève la vitesse linéaire et la rend 1 tick après
+       (`DeferredRiderMoves.later`), aussi après un changement de dimension ; la rotation n'est **pas** rendue ;
+     - mise à plat (`warp/ShipStabilizer`, bug vu en jeu : la plateforme ressortait sur la tranche) : vitesse angulaire
+       pilotée vers l'orientation à plat qui garde le cap (gain 5 /s, 1,5 rad/s au plus), pendant l'aspiration et
+       100 ticks après la sortie. Serveur : 48,8° ramenés à 0 en 3 s ; vaisseau retourné à 114° mis à plat par
+       l'aspiration, arrivé à 0,9°. Debug : `/rift push <vaisseau> <vitesse> <rotation>`, `/rift level`,
+       `/rift velocity` (affiche rotation et inclinaison) ;
+     - rayon droit : `RiftEmitterBlockEntity.setBeam` (mode, avancement, couleur, longueur jusqu'au plan de la faille
+       calculée par `Sable.HELPER.projectOutOfSubLevel` ; s'éteint côté client sans nouvelle depuis 2,5 s),
+       `client/EmitterBeamRenderer` (dessine aussi le cristal, modèle additionnel `block/rift_emitter_crystal`
+       enregistré dans `RiftClient`, orienté comme le blockstate qui pointe vers `rift_emitter_frame` ; il tourne
+       autour de l'axe avant, de 3 à 36 °/tick selon la charge, à pleine lumière, angle gardé dans l'entité de bloc) ; compte à rebours à bord dans `JumpService.chargeEffects` ;
+     - formation (d'après la vidéo de Create Expeditions envoyée par Luc) : `RiftEntity.FORMING_TICKS` = 80 (donnée
+       synchronisée `OPEN_ANIM`, 20 pour une faille d'arrivée), rendu en trois temps (fissure qui serpente, contour qui
+       s'écarte, remplissage + éclat), traînées lumineuses calculées dans `RiftRenderer.streaks` ; traversable à
+       mi-formation (`isCrossable`), une traversée plus tôt ne déclenche rien ;
+     - aspiration (Luc voulait que le vaisseau avance seul) : `RiftCrossing.pull`, chaque tick dès que la faille est
+       traversable, vitesse le long de la normale montée en 1 s jusqu'à `rifts.pullSpeed` (10 blocs/s), recentrage dans
+       le plan (4 blocs/s au plus), rotation amortie ; vérifié au serveur (saut de 1 552 blocs sans poussée) ;
+     - idée de Luc à étudier plus tard : voir l'arrivée à travers la faille (compat optionnelle Immersive Portals,
+       portages NeoForge 1.21.1 communautaires ; compatibilité avec le rendu de Sable inconnue) ;
+     - taille (`RiftCrossing.size`, agrandie à la demande de Luc) : largeur (section + 4) x 1,25 ; hauteur
+       max((section + 4) x 1,8 ; 0,9 x largeur ; 10) ; x `rifts.sizeScale` ; plafonds côté du tier / 1,6 x ce côté ;
+     - config `rifts` : `openSeconds`, `defaultColor`, `dimensionColors`, `sizeScale` ; commandes de debug `/rift push`, `/rift velocity`.
+     Piège : la traînée de Sable arrête vite un vaisseau poussé une seule fois ; en test, pousser plusieurs fois.
+   - **Interfaces au style Create (demande de Luc, 6 décembre 2026), validées en jeu par Luc le 7 décembre 2026** :
+     `client/CreateStyle` (aplats à la palette de Create, aucune texture copiée : fenêtre, rails, champs, creux,
+     barre, emplacements, aperçu 3D). `ConsoleScreen` et `GeneratorScreen` étendent `AbstractSimiContainerScreen`
+     (inventaire de Create via `renderPlayerInventory`, `GeneratorMenu.WINDOW_H` = 86) ; `AnchorScreen` étend
+     `net.createmod.catnip.gui.AbstractSimiScreen` (`renderWindow`, infobulles des `AbstractSimiWidget` de catnip
+     dans `renderWindowForeground`), hauteur en `ScrollInput`, accès en `SelectionScrollInput`. Flywheel ajouté en
+     `compileOnly` (exigé par `GuiGameElement`). Console, générateur et ancre doivent
+     ressembler aux écrans de Create. Contenu de la console validé par Luc (maquette : vaisseau en flèche au centre,
+     points cardinaux, cercles de distance chiffrés, noms des ancres, trait vers la cible, fiche distance / direction
+     relative / coût / état, légende). Relevés faits dans le jar de Create (décompilé avec Vineflower) :
+     palette de `display_link.png` : contour #000000 ; bandeau laiton #ffeb8c (reflet) / #e4b763 / #592424 (ombre) ;
+     titre sur le laiton couleur 0x592424 ; panneau #575757 avec biseau #6f6f6f / #393939 ; rails latéraux en damier
+     #492f17 / #3a2411 ; champs #373737 (ombre) / #8b8b8b / #a3a3a3 / #ffffff (reflet) ; pied clair #ffffff / #c6c6c6 /
+     #555555 ; zone sombre #353434. Widgets à réutiliser : `AbstractSimiContainerScreen` (infobulles des widgets
+     Create), `IconButton` + `AllIcons` (I_CONFIRM, I_TRASH, I_STOP, I_CONFIG_PREV/NEXT ; `.withCallback`, `.green`,
+     `.setToolTip`), `ScrollInput` / `SelectionScrollInput` + `Label` (hauteur et accès de l'ancre, molette),
+     `renderPlayerInventory` (`AllGuiTextures.PLAYER_INVENTORY`, 176 x 108, premier emplacement à +8, +18), aperçu 3D du
+     bloc à droite de la fenêtre (`GuiGameElement.of(state)`, translate + scale 40, rotateX -22, rotateY 63, comme
+     `AbstractStationScreen`).
 4. Recettes, chargeur de cellules, cellules renforcées, ancre de vaisseau-mère, textures, Ponder, traductions.
 5. Compat CC: Tweaked, Jade, JEI, Display Link, protections de zones ; publication.
 
 ## Compiler / tester
 
 - Windows (Luc) : le Java par défaut de Luc est Java 25 (incompatible avec Gradle 8.12) ; Java 21 est imposé
-  par `gradle/gradle-daemon-jvm.properties`. Commandes : `gradlew.bat runClient` (client de test) ou `gradlew.bat build` (jar dans `build/libs`).
+  par `gradle/gradle-daemon-jvm.properties`. Commandes : `gradlew.bat runClient` (client de test, avec JourneyMap
+  1.21.1-6.0.10 en `localRuntime` pour les repères, version Modrinth `journeymap_modrinth` dans `gradle.properties`) ou `gradlew.bat build` (jar dans `build/libs`).
 - VM Linux de Claude : le dossier connecté interdit les suppressions, donc compiler une **copie** hors du
   dossier (`$HOME/work/rift`), avec `-Prift.fastBuild` (pas de décompilation, VM à 3 Go) et
   `-Dorg.gradle.jvmargs=-Xmx600m`. Les tâches de fond meurent à la fin de chaque appel : tout lancer au
   premier plan, moins de 3 minutes. Serveur de test : RCON sur 25575 (mot de passe `test`), forceload des
   chunks utilisés, puis `sable spawn platform 8 minecraft:oak_planks` et `rift test @n 20 500 minecraft:the_nether`.
+- Windows (Claude sur le PC de Luc) : copie dans `~/work/rift` (tar sans build/run/.gradle/.git), `gradlew.bat
+  compileJava` ou `runServer` (dossier `run-server` de la copie : eula, monde plat, RCON 25575 / `test`).
+  Client RCON : petit script Python (paquets type 3 puis 2). Assembler un vaisseau de test par commande :
+  `sable assemble area x1 y1 z1 x2 y2 z2` (blocs posés avec `/setblock`, générateur et émetteur compris), puis
+  `execute positioned <près du vaisseau> run rift jump @n RFT-XXXX`.
+  Coordonnées du plot d'un vaisseau : un `LOGGER.info` temporaire de `worldPosition` les donne, ensuite `data get block`
+  et `setblock` marchent dans le plot. Exclure aussi `gradle/wrapper` du tar si un démon Gradle tourne (jar verrouillé).

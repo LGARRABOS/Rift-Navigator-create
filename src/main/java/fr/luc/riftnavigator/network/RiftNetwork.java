@@ -1,0 +1,111 @@
+package fr.luc.riftnavigator.network;
+
+import dev.ryanhcode.sable.Sable;
+import fr.luc.riftnavigator.anchor.AccessMode;
+import fr.luc.riftnavigator.anchor.AnchorRecord;
+import fr.luc.riftnavigator.anchor.AnchorRegistry;
+import fr.luc.riftnavigator.anchor.AnchorRules;
+import fr.luc.riftnavigator.client.ClientHooks;
+import fr.luc.riftnavigator.content.DimensionalAnchorBlock;
+import fr.luc.riftnavigator.content.DimensionalAnchorBlockEntity;
+import fr.luc.riftnavigator.content.RiftConsoleBlockEntity;
+import fr.luc.riftnavigator.jump.JumpService;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Paquets du mod. Le client n'envoie que des intentions ; le serveur revérifie tout (distance, proprietaire,
+ * ancre connue, regles de saut) avant d'agir.
+ */
+public final class RiftNetwork {
+
+    private static final String VERSION = "1";
+    /** Distance maximale entre le joueur et le bloc qu'il pilote. */
+    private static final double MAX_REACH = 10.0;
+
+    private RiftNetwork() {
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        final PayloadRegistrar registrar = event.registrar(VERSION);
+        registrar.playToClient(AnchorViewPayload.TYPE, AnchorViewPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.openAnchor(payload)));
+        registrar.playToClient(ConsoleViewPayload.TYPE, ConsoleViewPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.showConsole(payload)));
+        registrar.playToClient(JumpSettlePayload.TYPE, JumpSettlePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.settleAfterJump(payload.ticks())));
+        registrar.playToClient(AnchorScanPayload.TYPE, AnchorScanPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.showAnchorScan(payload)));
+        registrar.playToServer(AnchorSettingsPayload.TYPE, AnchorSettingsPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> onAnchorSettings(payload, ctx)));
+        registrar.playToServer(ConsoleActionPayload.TYPE, ConsoleActionPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> onConsoleAction(payload, ctx)));
+    }
+
+    private static boolean inReach(ServerPlayer player, BlockPos pos) {
+        final ServerLevel level = player.serverLevel();
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        final double d2 = Sable.HELPER.distanceSquaredWithSubLevels(level, player.getEyePosition(), Vec3.atCenterOf(pos));
+        return d2 <= MAX_REACH * MAX_REACH;
+    }
+
+    private static void onAnchorSettings(AnchorSettingsPayload payload, IPayloadContext ctx) {
+        if (!(ctx.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())
+                || !(player.serverLevel().getBlockEntity(payload.pos()) instanceof DimensionalAnchorBlockEntity be)) {
+            return;
+        }
+        final AnchorRecord record = be.record();
+        if (record == null || !DimensionalAnchorBlock.canEdit(player, record)) {
+            return;
+        }
+        final String name = AnchorRules.cleanName(payload.name());
+        record.name = name.isEmpty() ? record.code : name;
+        final int max = AnchorRules.maxHeight(player.server, record);
+        record.height = Math.max(AnchorRules.MIN_HEIGHT, Math.min(payload.height(), Math.max(max, AnchorRules.MIN_HEIGHT)));
+        record.access = payload.privateMode() ? AccessMode.PRIVATE : AccessMode.PUBLIC;
+        final Set<UUID> allowed = new HashSet<>(payload.allowed());
+        allowed.retainAll(record.knownShips.keySet());
+        record.allowedShips.clear();
+        record.allowedShips.addAll(allowed);
+        AnchorRegistry.get(player.server).setDirty();
+        player.displayClientMessage(Component.translatable("message.riftnavigator.anchor.saved", record.name, record.code)
+                .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+    }
+
+    private static void onConsoleAction(ConsoleActionPayload payload, IPayloadContext ctx) {
+        if (!(ctx.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())
+                || !(player.serverLevel().getBlockEntity(payload.pos()) instanceof RiftConsoleBlockEntity console)) {
+            return;
+        }
+        switch (payload.action()) {
+            case SELECT -> console.select(payload.anchor());
+            case FORGET -> {
+                if (payload.anchor() != null) {
+                    console.forget(payload.anchor());
+                }
+            }
+            case JUMP -> {
+                if (payload.anchor() != null) {
+                    JumpService.startCharge(player, console, payload.anchor());
+                }
+            }
+            case CANCEL -> JumpService.cancelCharge(player, JumpService.inspect(console).generator());
+            case REFRESH -> {
+            }
+        }
+        ServerViews.sendConsole(player, console);
+    }
+}

@@ -1,0 +1,328 @@
+package fr.luc.riftnavigator.rift;
+
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import fr.luc.riftnavigator.jump.JumpService;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+import javax.annotation.Nullable;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Faille : une dechirure lumineuse plane, de face selon {@link #normal()}.
+ * <ul>
+ *     <li>Faille de depart : ouverte devant l'emetteur a la fin de la charge. Le vaisseau doit la traverser
+ *     avant qu'elle se referme ; des qu'il touche son plan, il saute (voir {@link RiftCrossing}).</li>
+ *     <li>Faille d'arrivee : ouverte au-dessus de l'ancre, le vaisseau en ressort ; elle se referme seule.</li>
+ * </ul>
+ * Purement visuelle cote client (pas de collision). Non sauvegardee : une faille ouverte disparait au redemarrage.
+ */
+public class RiftEntity extends Entity {
+
+    /** Duree de l'animation de fermeture (et d'ouverture d'une faille d'arrivee), en ticks. */
+    public static final int ANIM_TICKS = 20;
+    /**
+     * Duree de la formation d'une faille de depart : fissure qui s'allonge au bout du rayon, contour qui s'ecarte,
+     * puis interieur qui se remplit. Elle ne peut etre traversee qu'une fois formee.
+     */
+    public static final int FORMING_TICKS = 80;
+    /** Duree de vie d'une faille d'arrivee, fermeture comprise. */
+    public static final int ARRIVAL_TICKS = 80;
+
+    private static final EntityDataAccessor<Float> WIDTH = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> HEIGHT = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Vector3f> NORMAL = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.VECTOR3);
+    /** Tick de debut de fermeture, ou -1 tant qu'elle est ouverte. */
+    private static final EntityDataAccessor<Integer> CLOSING_AT = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
+    /** Fissure d'annonce (alerte d'arrivee) : avancement de la charge, ou -1 pour une vraie faille. */
+    private static final EntityDataAccessor<Float> PREVIEW = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
+    /** Part de l'ouverture occupee par la fissure seule (voir le rendu) : une annonce ne va pas plus loin. */
+    public static final float CRACK_END = 0.35f;
+    /** Duree de l'ouverture, en ticks. */
+    private static final EntityDataAccessor<Integer> OPEN_ANIM = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
+
+    /** Failles de depart ouvertes, par vaisseau (cote serveur). */
+    private static final Map<UUID, RiftEntity> DEPARTURES = new HashMap<>();
+
+    private boolean departure;
+    @Nullable
+    private UUID shipId;
+    @Nullable
+    private UUID anchorId;
+    private int openTicks = ARRIVAL_TICKS - ANIM_TICKS;
+    private boolean crossed;
+    /** Cote serveur : dernier rafraichissement d'une fissure d'annonce. */
+    private int lastPreview;
+    /** Cote client : avancement affiche de la fissure d'annonce, lisse. */
+    private float shownPreview;
+
+    public RiftEntity(EntityType<? extends RiftEntity> type, Level level) {
+        super(type, level);
+        this.noPhysics = true;
+        this.setNoGravity(true);
+    }
+
+    /** Prepare une faille (a ajouter ensuite au monde). */
+    public void setup(Vec3 center, Vec3 normal, float width, float height, int color) {
+        setPos(center);
+        final Vec3 n = normal.normalize();
+        entityData.set(NORMAL, new Vector3f((float) n.x, (float) n.y, (float) n.z));
+        entityData.set(WIDTH, width);
+        entityData.set(HEIGHT, height);
+        entityData.set(COLOR, color);
+    }
+
+    /** Fissure d'annonce de l'alerte d'arrivee ; se referme seule sans nouvelle depuis 2,5 s. */
+    public void setPreview(float progress) {
+        entityData.set(PREVIEW, Math.max(0f, Math.min(1f, progress)));
+        lastPreview = tickCount;
+    }
+
+    public boolean isPreview() {
+        return entityData.get(PREVIEW) >= 0;
+    }
+
+    public void setDeparture(UUID shipId, UUID anchorId, int openTicks) {
+        this.departure = true;
+        this.shipId = shipId;
+        this.anchorId = anchorId;
+        this.openTicks = openTicks;
+        entityData.set(OPEN_ANIM, FORMING_TICKS);
+    }
+
+    /** La faille de depart ouverte pour ce vaisseau, ou null. */
+    @Nullable
+    public static RiftEntity departureOf(UUID shipId) {
+        final RiftEntity rift = DEPARTURES.get(shipId);
+        if (rift != null && rift.isRemoved()) {
+            DEPARTURES.remove(shipId);
+            return null;
+        }
+        return rift;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(WIDTH, 8f);
+        builder.define(HEIGHT, 12f);
+        builder.define(COLOR, 0xB44CFF);
+        builder.define(NORMAL, new Vector3f(0, 0, 1));
+        builder.define(CLOSING_AT, -1);
+        builder.define(OPEN_ANIM, ANIM_TICKS);
+        builder.define(PREVIEW, -1f);
+    }
+
+    public float riftWidth() {
+        return entityData.get(WIDTH);
+    }
+
+    public float riftHeight() {
+        return entityData.get(HEIGHT);
+    }
+
+    public int color() {
+        return entityData.get(COLOR);
+    }
+
+    public Vec3 normal() {
+        final Vector3f n = entityData.get(NORMAL);
+        return new Vec3(n.x, n.y, n.z);
+    }
+
+    public boolean isDeparture() {
+        return departure;
+    }
+
+    @Nullable
+    public UUID shipId() {
+        return shipId;
+    }
+
+    @Nullable
+    public UUID anchorId() {
+        return anchorId;
+    }
+
+    /** Ouverture visible, de 0 (fermee) a 1 (grande ouverte). */
+    public float openness(float partialTick) {
+        final float age = tickCount + partialTick;
+        final int closingAt = entityData.get(CLOSING_AT);
+        float open = isPreview()
+                ? CRACK_END * (0.15f + 0.85f * shownPreview) * Math.min(1f, age / ANIM_TICKS)
+                : Math.min(1f, age / entityData.get(OPEN_ANIM));
+        if (closingAt >= 0) {
+            open = Math.min(open, Math.max(0f, 1f - (age - closingAt) / ANIM_TICKS));
+        }
+        return open;
+    }
+
+    /**
+     * Vrai quand la faille peut etre traversee : a mi-formation, quand son contour s'est ecarte (et tant qu'elle ne
+     * se referme pas). Un vaisseau qui la traverse avant ne saute pas : il doit faire demi-tour.
+     */
+    public boolean isCrossable() {
+        return tickCount >= crossableAt() && !isClosing();
+    }
+
+    /** Tick a partir duquel la faille peut etre traversee. */
+    public int crossableAt() {
+        return entityData.get(OPEN_ANIM) / 2;
+    }
+
+    public boolean isClosing() {
+        return entityData.get(CLOSING_AT) >= 0;
+    }
+
+    public void close() {
+        if (!isClosing()) {
+            entityData.set(CLOSING_AT, tickCount);
+        }
+        if (shipId != null && DEPARTURES.get(shipId) == this) {
+            DEPARTURES.remove(shipId);
+        }
+    }
+
+    /** Marque la faille comme traversee : le saut est en cours, elle ne declenche plus rien. */
+    public boolean markCrossed() {
+        if (crossed) {
+            return false;
+        }
+        crossed = true;
+        return true;
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide && departure && shipId != null) {
+            final RiftEntity previous = DEPARTURES.put(shipId, this);
+            if (previous != null && previous != this) {
+                previous.close();
+            }
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) {
+            if (isPreview()) {
+                shownPreview += (entityData.get(PREVIEW) - shownPreview) * 0.08f;
+            }
+            RiftEffects.clientTick(this);
+            return;
+        }
+        final int closingAt = entityData.get(CLOSING_AT);
+        if (closingAt >= 0) {
+            if (tickCount - closingAt >= ANIM_TICKS) {
+                discard();
+            }
+            return;
+        }
+        if (isPreview()) {
+            if (tickCount - lastPreview > 50) {
+                close();
+            }
+            return;
+        }
+        if (tickCount >= openTicks) {
+            if (departure && !crossed) {
+                RiftCrossing.expired((ServerLevel) level(), this);
+            }
+            close();
+            return;
+        }
+        if (departure && !crossed) {
+            RiftCrossing.tick((ServerLevel) level(), this);
+        }
+    }
+
+    /** Ticks restants avant la fermeture. */
+    public int ticksLeft() {
+        return Math.max(0, openTicks - tickCount);
+    }
+
+    /** Boite qui contient la faille (pour l'affichage et la detection). */
+    public AABB riftBox() {
+        final Vec3 n = normal();
+        final Vec3[] axes = axes(n);
+        final double hw = riftWidth() / 2.0;
+        final double hh = riftHeight() / 2.0;
+        final double ex = Math.abs(axes[0].x) * hw + Math.abs(axes[1].x) * hh + Math.abs(n.x) * 0.5;
+        final double ey = Math.abs(axes[0].y) * hw + Math.abs(axes[1].y) * hh + Math.abs(n.y) * 0.5;
+        final double ez = Math.abs(axes[0].z) * hw + Math.abs(axes[1].z) * hh + Math.abs(n.z) * 0.5;
+        return new AABB(getX() - ex, getY() - ey, getZ() - ez, getX() + ex, getY() + ey, getZ() + ez);
+    }
+
+    /**
+     * Axes du plan de la faille : [0] = largeur, [1] = hauteur. La hauteur suit la verticale du monde, sauf pour
+     * une faille horizontale (vaisseau qui monte ou descend), ou elle suit le nord.
+     */
+    public static Vec3[] axes(Vec3 normal) {
+        final Vec3 reference = Math.abs(normal.y) > 0.9 ? new Vec3(0, 0, -1) : new Vec3(0, 1, 0);
+        final Vec3 widthAxis = reference.cross(normal).normalize();
+        final Vec3 heightAxis = normal.cross(widthAxis).normalize();
+        return new Vec3[]{widthAxis, heightAxis};
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        // Les trainees lumineuses filent jusqu'a 48 blocs derriere la faille.
+        final AABB box = riftBox();
+        return box.minmax(box.move(normal().scale(-48.0))).inflate(4.0);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 512.0 * 512.0;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return false;
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return false;
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (shipId != null && DEPARTURES.get(shipId) == this) {
+            DEPARTURES.remove(shipId);
+        }
+        super.remove(reason);
+    }
+
+    /** Vaisseau Sable concerne, s'il est encore dans ce monde. */
+    @Nullable
+    ServerSubLevel ship() {
+        return shipId == null ? null : JumpService.findShip((ServerLevel) level(), shipId);
+    }
+}

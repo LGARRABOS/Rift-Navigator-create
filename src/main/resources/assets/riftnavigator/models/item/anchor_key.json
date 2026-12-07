@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "riftnavigator:item/anchor_key"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "riftnavigator:blank": 1
+      },
+      "model": "riftnavigator:item/anchor_key_blank"
+    }
+  ]
+}

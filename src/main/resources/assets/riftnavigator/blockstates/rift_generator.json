@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=y,charging=false": {
+      "model": "riftnavigator:block/rift_generator"
+    },
+    "axis=y,charging=true": {
+      "model": "riftnavigator:block/rift_generator_charging"
+    },
+    "axis=x,charging=false": {
+      "model": "riftnavigator:block/rift_generator",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,charging=true": {
+      "model": "riftnavigator:block/rift_generator_charging",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,charging=false": {
+      "model": "riftnavigator:block/rift_generator",
+      "x": 90
+    },
+    "axis=z,charging=true": {
+      "model": "riftnavigator:block/rift_generator_charging",
+      "x": 90
+    }
+  }
+}

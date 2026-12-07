@@ -31,6 +31,7 @@ public final class DeferredRiderMoves {
     }
 
     private static final List<Pending> PENDING = new ArrayList<>();
+    private static final List<Object[]> TASKS = new ArrayList<>();
 
     private DeferredRiderMoves() {
     }
@@ -42,7 +43,23 @@ public final class DeferredRiderMoves {
         PENDING.add(new Pending(level, entity, ship, local, new int[]{DELAY_TICKS}));
     }
 
+    /** Lance une action apres quelques ticks serveur. */
+    static void later(int ticks, Runnable task) {
+        TASKS.add(new Object[]{new int[]{ticks}, task});
+    }
+
     public static void onServerTick(ServerTickEvent.Post event) {
+        if (!TASKS.isEmpty()) {
+            final List<Runnable> due = new ArrayList<>();
+            TASKS.removeIf(t -> {
+                if (--((int[]) t[0])[0] > 0) {
+                    return false;
+                }
+                due.add((Runnable) t[1]);
+                return true;
+            });
+            due.forEach(Runnable::run);
+        }
         final Iterator<Pending> it = PENDING.iterator();
         while (it.hasNext()) {
             final Pending p = it.next();
@@ -63,5 +80,6 @@ public final class DeferredRiderMoves {
 
     public static void onServerStopping(ServerStoppingEvent event) {
         PENDING.clear();
+        TASKS.clear();
     }
 }

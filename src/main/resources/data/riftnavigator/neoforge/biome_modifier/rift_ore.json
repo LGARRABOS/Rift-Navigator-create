@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_end",
+  "features": "riftnavigator:rift_ore",
+  "step": "underground_ores"
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "riftnavigator:block/rift_ore"
+    }
+  }
+}

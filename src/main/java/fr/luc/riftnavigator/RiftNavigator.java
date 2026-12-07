@@ -1,34 +1,59 @@
 package fr.luc.riftnavigator;
 
 import com.mojang.logging.LogUtils;
+import fr.luc.riftnavigator.anchor.AnchorProtection;
 import fr.luc.riftnavigator.command.RiftCommands;
 import fr.luc.riftnavigator.command.RiftTestRunner;
+import fr.luc.riftnavigator.content.RiftContent;
+import fr.luc.riftnavigator.network.RiftNetwork;
 import fr.luc.riftnavigator.warp.DeferredRiderMoves;
+import fr.luc.riftnavigator.warp.JumpInertia;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 /**
  * Point d'entree du mod Create: Rift Navigator.
  * <p>
- * Jalon 1 : prototype de saut. Le mod n'ajoute encore aucun bloc ; il fournit
- * le service de deplacement des vaisseaux ({@link fr.luc.riftnavigator.warp.ShipWarpService})
- * et des commandes de test pour verifier que les dirigeables arrivent intacts.
+ * Jalon 1 : moteur de saut ({@link fr.luc.riftnavigator.warp.ShipWarpService}) et commandes de test.
+ * Jalon 2a : reseau d'ancres (registre, ancres T1/T2, cle, generateur, emetteur) et saut vers une ancre.
+ * Jalon 2b : minerai de faille dans l'End, cellules d'energie et cout du saut en unites de charge.
+ * Jalon 2c : charge du generateur en rotation (Create), volants d'inertie, configuration serveur.
  */
 @Mod(RiftNavigator.MOD_ID)
 public final class RiftNavigator {
     public static final String MOD_ID = "riftnavigator";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public RiftNavigator(IEventBus modBus) {
+    public RiftNavigator(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, RiftConfig.SPEC);
+        RiftContent.register(modBus);
+        modBus.addListener(RiftNetwork::register);
+        modBus.addListener(RiftNavigator::registerCapabilities);
+
         NeoForge.EVENT_BUS.addListener(RiftCommands::register);
         NeoForge.EVENT_BUS.addListener(RiftTestRunner::onServerTick);
         NeoForge.EVENT_BUS.addListener(RiftTestRunner::onServerStopping);
         NeoForge.EVENT_BUS.addListener(DeferredRiderMoves::onServerTick);
         NeoForge.EVENT_BUS.addListener(DeferredRiderMoves::onServerStopping);
+        NeoForge.EVENT_BUS.addListener(JumpInertia::onServerTick);
+        NeoForge.EVENT_BUS.addListener(JumpInertia::onServerStopping);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) ->
+                fr.luc.riftnavigator.jump.ArrivalAlert.clear());
+        NeoForge.EVENT_BUS.addListener(AnchorProtection::onBreak);
         LOGGER.info("Create: Rift Navigator charge");
+    }
+
+    /** Les entonnoirs et tapis peuvent charger les cellules du generateur. */
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RiftContent.GENERATOR_BE.get(),
+                (generator, side) -> generator.cells());
     }
 
     public static ResourceLocation id(String path) {

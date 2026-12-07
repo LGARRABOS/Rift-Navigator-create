@@ -1,0 +1,103 @@
+package fr.luc.riftnavigator.network;
+
+import fr.luc.riftnavigator.RiftNavigator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Serveur vers client : contenu de l'ecran de la console.
+ *
+ * @param shipProblem cle de traduction du probleme du vaisseau (pas sur un vaisseau, pas d'emetteur...), ou vide
+ * @param cooldown    secondes de recharge restantes
+ * @param shipBlocks  nombre de blocs du vaisseau (entre dans le cout)
+ * @param energy      energie de rotation a accumuler avant un saut, en kSU.s
+ * @param heading     cap du vaisseau en degres (0 = nord, sens horaire), pour le radar
+ */
+public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode, String shipProblem,
+                                   int cooldown, int shipBlocks, int energy, float heading, @Nullable UUID selected,
+                                   List<Entry> anchors)
+        implements CustomPacketPayload {
+
+    /**
+     * Une ancre connue.
+     *
+     * @param cost   cout du saut en unites de charge
+     * @param status cle de traduction de la raison qui empeche le saut (hors charge des cellules, que le client
+     *               compare lui-meme aux cellules en place), ou vide
+     * @param local  ancre dans la dimension du vaisseau : {@code dx} et {@code dz} la placent sur le radar
+     * @param dx     ecart en X entre le vaisseau et l'ancre, en blocs
+     * @param dz     ecart en Z entre le vaisseau et l'ancre, en blocs
+     */
+    public record Entry(UUID id, String name, String code, int tier, String dimension, int distance, int arrivalY,
+                        int cost, String status, boolean local, int dx, int dz) {
+        public boolean available() {
+            return status.isEmpty();
+        }
+    }
+
+    public static final Type<ConsoleViewPayload> TYPE = new Type<>(RiftNavigator.id("console_view"));
+    public static final StreamCodec<FriendlyByteBuf, ConsoleViewPayload> CODEC =
+            StreamCodec.ofMember(ConsoleViewPayload::write, ConsoleViewPayload::read);
+
+    private void write(FriendlyByteBuf buf) {
+        buf.writeBlockPos(pos);
+        buf.writeUtf(shipName);
+        buf.writeUtf(shipCode);
+        buf.writeUtf(shipProblem);
+        buf.writeVarInt(cooldown);
+        buf.writeVarInt(shipBlocks);
+        buf.writeVarInt(energy);
+        buf.writeFloat(heading);
+        buf.writeBoolean(selected != null);
+        if (selected != null) {
+            buf.writeUUID(selected);
+        }
+        buf.writeVarInt(anchors.size());
+        for (Entry e : anchors) {
+            buf.writeUUID(e.id());
+            buf.writeUtf(e.name());
+            buf.writeUtf(e.code());
+            buf.writeVarInt(e.tier());
+            buf.writeUtf(e.dimension());
+            buf.writeVarInt(e.distance());
+            buf.writeInt(e.arrivalY());
+            buf.writeVarInt(e.cost());
+            buf.writeUtf(e.status());
+            buf.writeBoolean(e.local());
+            buf.writeInt(e.dx());
+            buf.writeInt(e.dz());
+        }
+    }
+
+    private static ConsoleViewPayload read(FriendlyByteBuf buf) {
+        final BlockPos pos = buf.readBlockPos();
+        final String shipName = buf.readUtf();
+        final String shipCode = buf.readUtf();
+        final String shipProblem = buf.readUtf();
+        final int cooldown = buf.readVarInt();
+        final int shipBlocks = buf.readVarInt();
+        final int energy = buf.readVarInt();
+        final float heading = buf.readFloat();
+        final UUID selected = buf.readBoolean() ? buf.readUUID() : null;
+        final int count = Math.min(buf.readVarInt(), 1024);
+        final List<Entry> anchors = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            anchors.add(new Entry(buf.readUUID(), buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readUtf(),
+                    buf.readVarInt(), buf.readInt(), buf.readVarInt(), buf.readUtf(), buf.readBoolean(), buf.readInt(),
+                    buf.readInt()));
+        }
+        return new ConsoleViewPayload(pos, shipName, shipCode, shipProblem, cooldown, shipBlocks, energy, heading, selected, anchors);
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}
