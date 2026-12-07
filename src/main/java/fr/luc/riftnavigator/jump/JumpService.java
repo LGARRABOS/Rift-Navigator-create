@@ -71,6 +71,23 @@ public final class JumpService {
                             @Nullable RiftEmitterBlockEntity emitter) {
         static final ShipState NONE = new ShipState(null, 0, 0, 0, 0, null, null, null);
 
+        /** Tier du meilleur emetteur du vaisseau, 0 sans emetteur. */
+        public int emitterTier() {
+            return emitter == null ? 0 : emitter.tier();
+        }
+
+        /**
+         * Probleme d'emetteur pour cette ancre (cle de traduction) ou null : changer de dimension demande un emetteur
+         * tier 2 au moins.
+         */
+        @Nullable
+        public String emitterProblem(ServerLevel from, AnchorRecord anchor) {
+            if (anchor.dimension != from.dimension() && emitterTier() < 2) {
+                return "status.riftnavigator.emitter_tier2";
+            }
+            return null;
+        }
+
         /** Cle de traduction du probleme qui empeche tout saut, ou null. */
         @Nullable
         public String problem() {
@@ -121,7 +138,8 @@ public final class JumpService {
             for (BlockEntity be : chunk.getBlockEntities().values()) {
                 if (be instanceof RiftEmitterBlockEntity e) {
                     emitters++;
-                    if (emitter == null) {
+                    // Le meilleur emetteur du vaisseau ouvre la faille.
+                    if (emitter == null || e.tier() > emitter.tier()) {
                         emitter = e;
                     }
                 } else if (be instanceof RiftGeneratorBlockEntity g) {
@@ -243,7 +261,61 @@ public final class JumpService {
         if (distance > AnchorRules.maxRange()) {
             return "status.riftnavigator.too_far";
         }
+        if (guardedByDragon(server, anchor)) {
+            return "status.riftnavigator.dragon_alive";
+        }
         return null;
+    }
+
+    /**
+     * Dans l'End, une ancre proche du centre (rayon {@code jumps.endDragonRadius}) reste inactive tant que le dragon
+     * n'a jamais ete tue, ou tant qu'un dragon (ressuscite) est vivant.
+     */
+    public static boolean guardedByDragon(MinecraftServer server, AnchorRecord anchor) {
+        final int radius = RiftConfig.END_DRAGON_RADIUS.get();
+        if (radius <= 0 || anchor.dimension != net.minecraft.world.level.Level.END) {
+            return false;
+        }
+        final double x = anchor.pos.getX() + 0.5;
+        final double z = anchor.pos.getZ() + 0.5;
+        if (x * x + z * z >= (double) radius * radius) {
+            return false;
+        }
+        final ServerLevel end = server.getLevel(net.minecraft.world.level.Level.END);
+        final net.minecraft.world.level.dimension.end.EndDragonFight fight = end == null ? null : end.getDragonFight();
+        if (fight == null) {
+            return false;
+        }
+        return !fight.hasPreviouslyKilledDragon() || !end.getDragons().isEmpty();
+    }
+
+    /** Point d'ouverture de la faille d'arrivee au-dessus de l'ancre, ou null si elle ne peut pas s'ouvrir. */
+    @Nullable
+    public static Vec3 arrivalPoint(MinecraftServer server, AnchorRecord anchor) {
+        final int height = AnchorRules.effectiveHeight(server, anchor);
+        if (height < 0) {
+            return null;
+        }
+        return new Vec3(anchor.pos.getX() + 0.5, anchor.pos.getY() + height, anchor.pos.getZ() + 0.5);
+    }
+
+    /**
+     * Garde charges les chunks d'arrivee pendant la charge et l'ouverture de la faille (ticket de portail, qui expire
+     * seul 15 s apres le dernier appel). A appeler chaque seconde.
+     */
+    public static void keepArrivalLoaded(MinecraftServer server, @Nullable UUID anchorId, @Nullable BoundingBox3dc shipBox) {
+        final AnchorRecord anchor = anchorId == null ? null : AnchorRegistry.get(server).get(anchorId);
+        final ServerLevel target = anchor == null ? null : server.getLevel(anchor.dimension);
+        final Vec3 arrival = anchor == null ? null : arrivalPoint(server, anchor);
+        if (target == null || arrival == null) {
+            return;
+        }
+        final double size = shipBox == null ? 16 : Math.max(shipBox.maxX() - shipBox.minX(),
+                Math.max(shipBox.maxY() - shipBox.minY(), shipBox.maxZ() - shipBox.minZ()));
+        final int radius = Math.min(4, 1 + (int) Math.ceil(size / 32.0));
+        final BlockPos pos = BlockPos.containing(arrival);
+        target.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.PORTAL,
+                new net.minecraft.world.level.ChunkPos(pos), radius, pos);
     }
 
     /** Resultat d'une tentative de saut, avec le message pour le joueur. */
@@ -298,6 +370,10 @@ public final class JumpService {
         if (problem != null) {
             return Check.fail(fail(problem));
         }
+        final String emitterProblem = state.emitterProblem(from, anchor);
+        if (emitterProblem != null) {
+            return Check.fail(fail(emitterProblem));
+        }
         final ServerLevel target = server.getLevel(anchor.dimension);
         final ServerSubLevel ship = state.ship();
         final int cost = cost(from, anchor, distance, state.blocks());
@@ -323,6 +399,9 @@ public final class JumpService {
             if (obstacle != null) {
                 return Check.fail(fail(Component.translatable("status.riftnavigator.blocked",
                         obstacle.getX(), obstacle.getY(), obstacle.getZ())));
+            }
+            if (otherShipAt(target, arrival, ship) != null) {
+                return Check.fail(fail("status.riftnavigator.blocked_ship"));
             }
         }
         return new Check(new Plan(from, target, ship, generator, anchor, state.blocks(), distance, cost, shipPos, arrival,
@@ -365,6 +444,7 @@ public final class JumpService {
             return outcome.success();
         }
         plan.generator().startCharge(anchorId, energy, player);
+        keepArrivalLoaded(server, anchorId, plan.ship().boundingBox());
         ArrivalAlert.pulse(server, plan.generator(), console.shipName(), emitterDirection(inspect(plan.ship())));
         chargeEffects(server, inspect(plan.ship()), plan.generator(), true);
         plan.from().playSound(null, BlockPos.containing(plan.shipPos()), SoundEvents.BEACON_POWER_SELECT,
@@ -403,6 +483,7 @@ public final class JumpService {
             return;
         }
         ArrivalAlert.pulse(server, generator, state.console().shipName(), emitterDirection(state));
+        keepArrivalLoaded(server, generator.chargeTarget(), state.ship() == null ? null : state.ship().boundingBox());
         chargeEffects(server, state, generator, false);
     }
 
@@ -429,9 +510,24 @@ public final class JumpService {
         // Meme presentation que l'alerte d'arrivee : ligne au milieu de l'ecran au debut et pour les 5 dernieres
         // secondes, barre d'action le reste du temps.
         final boolean banner = first || (generator.getSpeed() != 0 && remaining >= 1 && remaining <= 5);
+        // Passagers debout : ils mourront au passage de la faille. Alarme et consigne les 10 dernieres secondes.
+        final boolean alarm = generator.getSpeed() != 0 && remaining >= 1 && remaining <= 10;
         final BoundingBox3dc box = state.ship().boundingBox();
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new net.minecraft.world.phys.AABB(
                 box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()).inflate(3.0))) {
+            if (fr.luc.riftnavigator.rift.RiftPassengers.atRisk(player, state.emitterTier())) {
+                final Component sit = Component.translatable("message.riftnavigator.rift.sit_down", Math.max(remaining, 0))
+                        .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+                if (first || alarm) {
+                    RiftHud.banner(player, sit, first ? 3 : 1);
+                }
+                RiftHud.status(player, sit);
+                if (alarm) {
+                    player.playNotifySound(SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 1.0f,
+                            remaining % 2 == 0 ? 1.4f : 1.1f);
+                }
+                continue;
+            }
             final Component styled = message.copy().withStyle(ChatFormatting.LIGHT_PURPLE);
             if (banner) {
                 RiftHud.banner(player, styled, first ? 3 : 1);
@@ -517,16 +613,18 @@ public final class JumpService {
 
     /** Saut immediat (commande de test), faille d'arrivee orientee selon l'emetteur. */
     public static Outcome jump(MinecraftServer server, RiftConsoleBlockEntity console, UUID anchorId) {
-        return jump(server, console, anchorId, null);
+        return jump(server, console, anchorId, null, null);
     }
 
     /**
      * Saut : verifie tout, vide les cellules, deplace le vaisseau et ouvre la faille d'arrivee.
      *
      * @param direction sens de traversee (normale de la faille de depart), ou null pour celui de l'emetteur
+     * @param entry     centre de la faille de depart (les passagers debout y sont dechires), ou null pour le point
+     *                  ou elle se serait ouverte
      */
     public static Outcome jump(MinecraftServer server, RiftConsoleBlockEntity console, UUID anchorId,
-                               @Nullable Vec3 direction) {
+                               @Nullable Vec3 direction, @Nullable Vec3 entry) {
         final Check check = validate(server, console, anchorId, true);
         if (check.plan() == null) {
             return check.failure();
@@ -549,6 +647,37 @@ public final class JumpService {
         plan.from().playSound(null, BlockPos.containing(plan.shipPos()), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(),
                 SoundSource.BLOCKS, 2.0f, 0.6f);
 
+        // Passagers debout : dechires au point d'entree, devant la faille (leurs objets tombent la, pas sur le pont).
+        final BoundingBox3dc shipBox = plan.ship().boundingBox();
+        final Vec3 boxCenter = new Vec3((shipBox.minX() + shipBox.maxX()) / 2, (shipBox.minY() + shipBox.maxY()) / 2,
+                (shipBox.minZ() + shipBox.maxZ()) / 2);
+        final Vec3 riftCenter = entry != null ? entry : boxCenter.add(dir.scale(riftSize[2] + 4.0));
+        final Vec3 killPoint = riftCenter.add(dir.scale(4.0));
+        int victims = 0;
+        // Emetteur tier 3 : la faille epargne aussi les passagers debout.
+        final int emitterTier = inspect(plan.ship()).emitterTier();
+        for (net.minecraft.world.entity.LivingEntity victim : emitterTier >= 3 ? java.util.List.<net.minecraft.world.entity.LivingEntity>of()
+                : fr.luc.riftnavigator.rift.RiftPassengers.victims(plan.from(), shipBox.toMojang())) {
+            fr.luc.riftnavigator.rift.RiftPassengers.kill(plan.from(), victim, killPoint);
+            victims++;
+        }
+
+        // Transit par le sous-espace : le vaisseau y attend, puis ressort au-dessus de l'ancre (SubspaceTransit).
+        if (SubspaceTransit.enabled(server)) {
+            final WarpResult enter = SubspaceTransit.enter(server, plan.ship(), anchor, console.shipName(), dir,
+                    boxCenter, plan.distance(), cost, cellsBefore, previousJump);
+            if (!enter.success()) {
+                console.setLastJumpTick(previousJump);
+                generator.restoreCells(cellsBefore);
+                RiftNavigator.LOGGER.warn("Entree dans le sous-espace echouee : {}", enter.error());
+                return fail(Component.translatable("status.riftnavigator.warp_failed", String.valueOf(enter.error())));
+            }
+            RiftNavigator.LOGGER.info("Saut du vaisseau {} ({} blocs) vers l'ancre {} par le sous-espace ({} blocs, {} UC, "
+                    + "{} victime(s))", console.shipCode(), plan.blocks(), anchor.code, plan.distance(), cost, victims);
+            return new Outcome(true, Component.translatable("message.riftnavigator.subspace.entering", anchor.name,
+                    (SubspaceTransit.durationTicks(plan.distance()) + 19) / 20).withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+
         final WarpResult warp = ShipWarpService.get().warp(plan.ship(), plan.target(), plan.destination());
         if (!warp.success()) {
             console.setLastJumpTick(previousJump);
@@ -563,10 +692,29 @@ public final class JumpService {
             arrivalRift.setup(plan.arrival(), dir, riftSize[0], riftSize[1], RiftConfig.riftColor(anchor.dimension));
             plan.target().addFreshEntity(arrivalRift);
         }
-        RiftNavigator.LOGGER.info("Saut du vaisseau {} ({} blocs) vers l'ancre {} ({}, {} blocs, {} UC)",
-                console.shipCode(), plan.blocks(), anchor.code, anchor.dimension.location(), plan.distance(), cost);
+        RiftNavigator.LOGGER.info("Saut du vaisseau {} ({} blocs) vers l'ancre {} ({}, {} blocs, {} UC, {} victime(s))",
+                console.shipCode(), plan.blocks(), anchor.code, anchor.dimension.location(), plan.distance(), cost,
+                victims);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new fr.luc.riftnavigator.api.RiftJumpEvent(
+                warp.shipId(), plan.from(), plan.target(), boxCenter, plan.arrival(), anchor.id, plan.distance(), cost));
         return new Outcome(true, Component.translatable("message.riftnavigator.jump.success",
                 anchor.name, anchor.code, plan.distance(), cost).withStyle(ChatFormatting.LIGHT_PURPLE));
+    }
+
+    /**
+     * Autre vaisseau dans le volume d'arrivee (celui de {@link #findObstacle} plus 2 blocs de marge), ou null.
+     * Sans ce controle, deux vaisseaux envoyes a la meme ancre se superposaient et restaient colles.
+     */
+    @Nullable
+    public static UUID otherShipAt(ServerLevel level, Vec3 center, ServerSubLevel ship) {
+        final BoundingBox3dc box = ship.boundingBox();
+        final double margin = 1 + 2;
+        final double hx = (box.maxX() - box.minX()) / 2 + margin;
+        final double hy = (box.maxY() - box.minY()) / 2 + margin;
+        final double hz = (box.maxZ() - box.minZ()) / 2 + margin;
+        return ShipWarpService.get().otherShipIn(level,
+                new net.minecraft.world.phys.AABB(center.x - hx, center.y - hy, center.z - hz,
+                        center.x + hx, center.y + hy, center.z + hz), ship);
     }
 
     /**

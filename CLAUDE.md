@@ -89,6 +89,55 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 - `network/` : vues serveur vers client (`AnchorViewPayload`, `ConsoleViewPayload`), intentions client
   (`AnchorSettingsPayload`, `ConsoleActionPayload`), portée vérifiée avec `Sable.HELPER.distanceSquaredWithSubLevels`.
   Pas de menus (pas de slots) : les écrans s'ouvrent sur un paquet. `client/` : `AnchorScreen`, `ConsoleScreen`, `GeneratorScreen`.
+- Faille mortelle (fin du jalon 3) : `rift/RiftPassengers` (sort d'une entite : SAFE, KILL, REPEL). Assis = la monture
+  la plus basse est dans le plot (`Sable.HELPER.isInPlotGrid(getRootVehicle())`). Epargnes : Creatif, Spectateur, tag
+  `riftnavigator:rift_immune`, option `rifts.lethalRift` ; boss (`c:bosses`) repousses. Degats `riftnavigator:rift`
+  (data/riftnavigator/damage_type, tags `minecraft:bypasses_*` : armure, effets, totem). Dans `JumpService.jump`, avant le
+  saut, les victimes sont teleportees 4 blocs devant la faille de depart puis tuees : corps et objets restent la (sinon
+  ils voyageaient avec le vaisseau). Les morts sont ignores par `warpSameLevel` et `DeferredRiderMoves`. Avertissements :
+  `chargeEffects` (« Asseyez-vous », alarme les 10 dernieres s) et `RiftCrossing.tick` (chaque seconde, grincement).
+- Voyageurs isoles : `RiftCrossing.transit` (plan de la faille franchi entre `xo` et la position, dans l'ellipse) ->
+  `rift/EntityTransit.send` (`changeDimension` + `DimensionTransition`, marche aussi dans le meme monde ; vitesse gardee).
+- End : `JumpService.guardedByDragon` (rayon `jumps.endDragonRadius`, dragon jamais tue ou dragon vivant).
+- Chunks d'arrivee : `JumpService.keepArrivalLoaded` (ticket PORTAL, chaque seconde pendant la charge et la faille).
+- Instantanes : `warp/ShipSnapshots` (fichier `<monde>/riftnavigator/snapshots/<id>.nbt` ecrit avant chaque saut, efface
+  s'il reussit, restaure aussitot si le vaisseau a disparu ; au demarrage, seulement un avertissement dans le journal,
+  `/rift snapshot list|restore|forget` pour les ops). `warp/SableSnapshotIO` : `SubLevelSerializer.toData(subLevel,
+  List.of()).fullTag()` / `fullyLoad(level, fromData(tag))` (comme Dimensional Sable), vitesse remise a zero ; echoue
+  proprement si le vaisseau existe encore (meme plot).
+- Emetteurs T1/T2/T3 (demande de Luc, 7 decembre 2026) : meme classe `RiftEmitterBlock(properties, tier)`, meme entite
+  de bloc (`EMITTER_BE` valide pour les trois blocs), `RiftEmitterBlockEntity.tier()`. `inspect` garde le meilleur
+  emetteur ; `ShipState.emitterTier()` / `emitterProblem` (changer de dimension = tier 2, appele dans `validate` et
+  `ServerViews`) ; tier 3 : pas de victimes dans `jump`, pas d'avertissement (`RiftPassengers.atRisk(player, tier)`).
+  Modeles `block/rift_emitter_t2(_frame|_crystal)` et t3 definitifs (fil des modeles, valides par Luc ; provisoires
+  dans `blockbench/backup/provisoires/`), cristal choisi par tier dans `EmitterBeamRenderer` (le cristal T3 a 4 eclats
+  satellites qui tournent avec lui). VoxelShape : T1 et T2 identiques, T3 avec l'anneau avant elargi (1..15, z 0..5).
+- Sous-espace (demande de Luc, 7 decembre 2026, jalon 3) : dimension `riftnavigator:subspace` (data/riftnavigator/
+  dimension(_type)/subspace.json, generateur plat sans couches, biome the_void, effets `riftnavigator:subspace`).
+  `jump/SubspaceTransit` (SavedData `riftnavigator_transits`, repris au redemarrage) : `JumpService.jump` y envoie le
+  vaisseau (emplacement x 0, y 128, z = n x 2048, chunks forces) au lieu de l'ancre ; tenu immobile et a plat
+  (`ShipStabilizer.holdStill`, rappel vers l'emplacement), duree 20 s + 4 s / 1 000 blocs (60 s max, demande de Luc : on se leve et on marche a bord pendant le transit ;
+  la faille de sortie dechire ceux qui sont debout, `tearStanding`, sauf T3, consigne + alarme les 10 dernieres s ;
+  failles visibles dans le sous-espace : entree derriere (s'eloigne, 5 s), sortie loin devant 10 s avant, qui vient
+  au-devant du vaisseau (`RiftEntity.drift`, deplacement identique client et serveur), section
+  `subspace`, cles renommees `minimumSeconds` / `secondsPerThousandBlocks` / `maximumSeconds` le 7 decembre pour que les
+  nouvelles valeurs s'appliquent ; demande de Luc), faille d'arrivee 1 s avant la sortie, sortie par `ShipWarpService.warp(..., vitesse)` le long de la
+  normale (6 blocs/s au moins). Arrivee bloquee : attente 10 s puis retour au point de depart, cellules
+  rendues et recharge annulee (decision de Luc, `Transit.cellsBefore` / `refund`). `RiftJumpEvent` publie a
+  la sortie. Client : `SubspacePayload` -> `client/SubspaceSky` (ciel : `DimensionSpecialEffects`, traînees le long de
+  la normale) et `client/SubspaceTransition` (eclat violet, FOV, roulis, a l'entree et a la sortie ;
+  l'ecran `ReceivingLevelScreen` est redessine en tunnel quand le serveur annonce un passage, `SubspacePayload` duree -1). Pas d'Immersive
+  Portals (decision de Luc). Joueur connecte dans le sous-espace sans transit : renvoye a son point de reapparition.
+  Le prochain emplacement libre est garde charge (ticket PORTAL chaque seconde), ainsi que le point de retour pendant
+  le transit : Dimensional Sable remet les passagers en selle par `getEntity(uuid)`, qui echoue si les chunks
+  d'arrivee ne sont pas encore accessibles aux entites (vu au serveur : le siege de Create, vide, se supprimait).
+- Autres vaisseaux a l'arrivee (bug vu : deux vaisseaux a la meme ancre colles) : `ShipWarpService.otherShipIn` (Sable
+  `ServerSubLevelContainer.getAllSubLevels()`, boites englobantes, groupe du vaisseau exclu) appele par
+  `JumpService.otherShipAt` (volume de `findObstacle` + 2 blocs) dans `validate` (`status.riftnavigator.blocked_ship`) et
+  `SubspaceTransit.exit` (attente puis retour, `message.riftnavigator.subspace.blocked_ship`). Verifie au serveur.
+- `api/RiftJumpEvent` publie sur `NeoForge.EVENT_BUS` apres chaque saut reussi.
+- `RiftGeneratorBlockEntity` implemente `Clearable` : sinon Sable, a l'assemblage, lachait les cellules au sol en plus
+  de les copier dans le vaisseau (duplication).
 - Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons
@@ -97,9 +146,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    moyenne. Validé en jeu par Luc avec le protocole du README : assis, debout sur le pont, Nether aller-retour,
    20/20 sauts, sauvegarde. Deux bugs trouvés en jeu et corrigés (siège du plot déplacé, joueur debout laissé
    derrière ; voir Architecture).
-   Vaisseau de test : `src/main/resources/data/sable/schematics/riftnavigator_test_ship.nbt` (9 x 11, levitite,
-   2 sieges, moteur creatif + 2 engrenages), genere par `tools/make_test_ship.py`, a faire apparaitre avec
-   `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_test_ship`. Fonctionne en jeu.
+   Vaisseau de test : `src/main/resources/data/sable/schematics/riftnavigator_test_ship.nbt`, genere par
+   `tools/make_test_ship.py`, a faire apparaitre avec
+   `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_test_ship`. Refait le 7 decembre 2026 (demande
+   de Luc, vaisseau d'usage normal) : 11 x 9 x 22, proue au nord, coque effilee en levitite, emetteur a la proue,
+   mat et voile, soute, passerelle vitree (console face au sud, siege pilote derriere, 4 sieges), salle des machines
+   (moteur creatif -> arbre -> generateur, 12 cellules pleines dans le NBT du bloc).
    **A retirer du jar avant toute publication.**
 2. ✅ **Terminé, validé en jeu par Luc le 7 décembre 2026** (2a, 2b, 2c, scan, alerte, radar). Commit unique du jalon 2
    (avec 3a et les interfaces) quand Luc le demande, en y incluant les fichiers du fil des modèles. Découpage : (a) réseau d'ancres ; (b) coût (minerai, cellules, UC) ; (c) rotation et volant d'inertie.
@@ -114,7 +166,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      l'End, worldgen `data/riftnavigator/worldgen` + biome modifier `#minecraft:is_end`, ~15-30 blocs par chunk,
      pioche en fer), `raw_rift`, `rift_cell` (data component `cell_charge`, 8 UC). Générateur : 12 logements
      (`ItemStackHandler`, capacité d'objets pour les entonnoirs), l'écran est devenu un **menu** (`GeneratorMenu`,
-     `AbstractContainerScreen`) + la vue par paquet. Coût `jump/JumpCost` : C = ⌈(4 + D/250)(1 + N/1000)k_dim⌉, N compté
+     `AbstractContainerScreen`) + la vue par paquet. Coût `jump/JumpCost` : C = ⌈(4 + D/250)(1 + N/1000)k_dim⌉ arrondi au multiple de 8 supérieur (toujours des cellules entières, demande de Luc du 7 décembre 2026), N compté
      par palette sur les sections du plot. Les cellules sont vidées **avant** le saut (elles voyagent avec le
      vaisseau) et restaurées si le saut échoue. Serveur : 599 blocs = 7 UC, cellule vidée, 2e saut refusé.
    - **2c écrit et vérifié au serveur** (6 décembre 2026), à valider en jeu (README, 12 étapes) : générateur cinétique,
@@ -139,7 +191,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        dans `ConsoleViewPayload.heading` ; `Entry.local/dx/dz`), liste à droite, pastilles des autres dimensions.
      Vérifié au serveur : charge + alerte + saut de 577 blocs sans erreur. Scan, radar et alerte non vus hors jeu.
    - Pas de rendu animé pour le générateur ni les volants (modèles fixes) avant le jalon 4.
-3. Failles visibles (entités), passagers (mort si non assis dans un siège Create), dimensions, sauvegardes.
+3. ✅ **Terminé, validé en jeu par Luc le 7 décembre 2026** (3a et fin du jalon 3, nouveau vaisseau de test, coût en
+   cellules entières). Failles visibles (entités), passagers (mort si non assis dans un siège Create), dimensions, sauvegardes.
    - **3a validé en jeu par Luc le 7 décembre 2026** (demande de Luc : effets dans l'esprit de Create Expeditions,
      sans copier ; README, 9 étapes) :
      - `rift/RiftEntity` (non sauvegardée, données synchronisées : largeur, hauteur, couleur, normale, tick de fermeture ;
@@ -176,6 +229,13 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        max((section + 4) x 1,8 ; 0,9 x largeur ; 10) ; x `rifts.sizeScale` ; plafonds côté du tier / 1,6 x ce côté ;
      - config `rifts` : `openSeconds`, `defaultColor`, `dimensionColors`, `sizeScale` ; commandes de debug `/rift push`, `/rift velocity`.
      Piège : la traînée de Sable arrête vite un vaisseau poussé une seule fois ; en test, pousser plusieurs fois.
+   - **Fin du jalon 3 vérifiée au serveur puis validée en jeu par Luc le 7 décembre 2026** (README, 9 étapes) :
+     passagers (mort hors siège, avertissements, voyageurs isolés), End gardé par le dragon, ticket de chargement,
+     instantanés, `RiftJumpEvent` (voir Architecture). Serveur : saut de 599 blocs en 27 ms avec instantané créé puis
+     effacé ; zombie et mouton debout tués, objets devant le départ (mouton vivant avec `lethalRift = false`) ; ancre de
+     l'End à 500 blocs refusée, à 1 500 acceptée ; vaisseau supprimé puis restauré par `/rift snapshot restore` (console
+     et cellules intactes, il resaute) ; diamants lancés dans la faille ressortis au-dessus de l'ancre dans l'End.
+     Non vus hors jeu : alarme, bannières. Changement du plan : pas de restauration automatique au démarrage (doublon).
    - **Interfaces au style Create (demande de Luc, 6 décembre 2026), validées en jeu par Luc le 7 décembre 2026** :
      `client/CreateStyle` (aplats à la palette de Create, aucune texture copiée : fenêtre, rails, champs, creux,
      barre, emplacements, aperçu 3D). `ConsoleScreen` et `GeneratorScreen` étendent `AbstractSimiContainerScreen`
@@ -195,8 +255,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      `renderPlayerInventory` (`AllGuiTextures.PLAYER_INVENTORY`, 176 x 108, premier emplacement à +8, +18), aperçu 3D du
      bloc à droite de la fenêtre (`GuiGameElement.of(state)`, translate + scale 40, rotateX -22, rotateY 63, comme
      `AbstractStationScreen`).
-4. Recettes, chargeur de cellules, cellules renforcées, ancre de vaisseau-mère, textures, Ponder, traductions.
+4. **Prochain.** Recettes, chargeur de cellules, cellules renforcées, ancre de vaisseau-mère, textures, Ponder, traductions.
 5. Compat CC: Tweaked, Jade, JEI, Display Link, protections de zones ; publication.
+- **Jalon bonus (plus tard, décision de Luc du 7 décembre 2026)** : vrais portails transparents faits maison,
+  compatibles avec Sable, qui montrent l'autre dimension en direct (comme Immersive Portals, qui est écarté). Très gros
+  chantier (deux mondes chargés et dessinés côté client, découpe au bord de la faille). En attendant, la faille montre
+  le sous-espace dessiné dans le monde actuel (`RiftRenderer.tunnel`) et le changement de monde se cache dans le fondu.
 
 ## Compiler / tester
 

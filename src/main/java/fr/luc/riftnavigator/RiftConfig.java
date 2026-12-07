@@ -17,6 +17,7 @@ public final class RiftConfig {
     public static final ModConfigSpec.IntValue COOLDOWN_SECONDS;
     public static final ModConfigSpec.IntValue ANCHOR_SPACING;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ALLOWED_DIMENSIONS;
+    public static final ModConfigSpec.IntValue END_DRAGON_RADIUS;
 
     // Cout en cellules : C = ceil((base + D / blocksPerUnit) x (1 + N / shipSizeDivisor) x crossDimension)
     public static final ModConfigSpec.DoubleValue COST_BASE;
@@ -35,6 +36,13 @@ public final class RiftConfig {
     public static final ModConfigSpec.DoubleValue RIFT_SIZE_SCALE;
     public static final ModConfigSpec.ConfigValue<String> RIFT_DEFAULT_COLOR;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> RIFT_DIMENSION_COLORS;
+    public static final ModConfigSpec.BooleanValue LETHAL_RIFT;
+
+    // Sous-espace
+    public static final ModConfigSpec.BooleanValue SUBSPACE_ENABLED;
+    public static final ModConfigSpec.DoubleValue SUBSPACE_MIN_SECONDS;
+    public static final ModConfigSpec.DoubleValue SUBSPACE_SECONDS_PER_1000;
+    public static final ModConfigSpec.DoubleValue SUBSPACE_MAX_SECONDS;
 
     // Volants d'inertie
     public static final ModConfigSpec.DoubleValue FLYWHEEL_STORAGE_PER_MASS;
@@ -55,6 +63,9 @@ public final class RiftConfig {
                 .defineListAllowEmpty("allowedDimensions",
                         List.of("minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"),
                         () -> "minecraft:overworld", o -> o instanceof String);
+        END_DRAGON_RADIUS = b.comment("Dans l'End, une ancre a moins de cette distance du centre reste inactive tant que le",
+                        "dragon est vivant (0 = jamais)")
+                .defineInRange("endDragonRadius", 1000, 0, 100_000);
         b.pop();
 
         b.comment("Cout en cellules d'energie (unites de charge, UC)").push("cost");
@@ -90,6 +101,20 @@ public final class RiftConfig {
                 .defineListAllowEmpty("dimensionColors",
                         List.of("minecraft:the_nether=#FF4A2A", "minecraft:the_end=#B8F0C0"),
                         () -> "minecraft:overworld=#B44CFF", o -> o instanceof String);
+        LETHAL_RIFT = b.comment("La faille tue tout etre vivant qui la traverse sans etre assis dans un siege du vaisseau",
+                        "(sauf Creatif, Spectateur et tag riftnavigator:rift_immune). false = tout le monde passe vivant")
+                .define("lethalRift", true);
+        b.pop();
+
+        b.comment("Transit par le sous-espace entre les deux failles").push("subspace");
+        SUBSPACE_ENABLED = b.comment("Le vaisseau passe par le sous-espace (false = saut instantane)")
+                .define("enabled", true);
+        SUBSPACE_MIN_SECONDS = b.comment("Duree minimale du transit, en secondes")
+                .defineInRange("minimumSeconds", 20.0, 0.5, 300.0);
+        SUBSPACE_SECONDS_PER_1000 = b.comment("Secondes de transit en plus par tranche de 1 000 blocs")
+                .defineInRange("secondsPerThousandBlocks", 4.0, 0.0, 120.0);
+        SUBSPACE_MAX_SECONDS = b.comment("Duree maximale du transit, en secondes")
+                .defineInRange("maximumSeconds", 60.0, 0.5, 1200.0);
         b.pop();
 
         b.comment("Volants d'inertie").push("flywheel");

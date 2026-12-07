@@ -32,10 +32,18 @@ public final class RiftClient {
         event.registerBlockEntityRenderer(RiftContent.EMITTER_BE.get(), EmitterBeamRenderer::new);
     }
 
+    /** Ciel anime du sous-espace. */
+    @SubscribeEvent
+    public static void registerDimensionEffects(net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent event) {
+        event.register(RiftNavigator.id("subspace"), new SubspaceSky());
+    }
+
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         // Cristal de l'emetteur, dessine a part pour tourner pendant la charge.
         event.register(EmitterBeamRenderer.CRYSTAL);
+        event.register(EmitterBeamRenderer.CRYSTAL_T2);
+        event.register(EmitterBeamRenderer.CRYSTAL_T3);
     }
 
     /** Icones selon l'etat : cle vierge ou gravee, cellule vide ou chargee (overrides des modeles d'objet). */

@@ -76,7 +76,7 @@ la clé, et ne peuvent venir que s'ils sont cochés.
 
 ## Tester le jalon 2b en jeu
 
-Le coût d'un saut se compte en unités de charge (UC) : `C = ⌈(4 + D/250) × (1 + N/1000) × k⌉`, avec D la distance
+Le coût d'un saut se compte en unités de charge (UC) : `C = ⌈(4 + D/250) × (1 + N/1000) × k⌉`, arrondi au multiple de 8 supérieur (cellules entières), avec D la distance
 (équivalent Overworld), N le nombre de blocs du vaisseau et k = 1,5 si le saut change de dimension. Une cellule vaut
 8 UC ; le générateur a 12 logements. Chaque saut vide entièrement les cellules qu'il utilise (les moins chargées
 d'abord). Le chargeur de cellules arrive au jalon 4 : en attendant, les cellules pleines viennent de l'onglet créatif.
@@ -207,6 +207,84 @@ blocs/s) et `/rift velocity @n` (position et vitesse).
 8. Assis dans un siège pendant la traversée, puis se lever à l'arrivée : pas de projection.
    Le vaisseau ressort à plat (cap gardé) et reste stable quelques secondes, même s'il penchait avant le saut.
 9. `/rift jump @n <code>` (debug) saute toujours tout de suite, avec la faille d'arrivée.
+
+## Tester la fin du jalon 3 en jeu (passagers, dimensions, sauvegardes)
+
+La faille est désormais **mortelle** : tout être vivant debout à bord au moment du saut est déchiré (« X a été
+déchiré par la faille »), son corps et ses objets tombent devant la faille de départ. Seuls survivent les
+passagers assis dans un siège du vaisseau, le Créatif et le Spectateur, et les entités du tag
+`riftnavigator:rift_immune`. Option `lethalRift = false` dans la section `rifts` de
+`config/riftnavigator-server.toml` : tout le monde passe vivant, comme avant (le protocole « debout sur le pont »
+du jalon 1 se refait avec cette option).
+
+1. En Survie, debout sur le pont, lancer une charge : « Asseyez-vous dans un siège : saut dans N s ! » en rouge
+   au-dessus de la barre d'objets ; les 10 dernières secondes, au milieu de l'écran avec une alarme (bips).
+   Assis, on voit le compte à rebours normal.
+2. Faille ouverte, toujours debout : « Asseyez-vous ! La faille déchire tout ce qui est debout » chaque seconde,
+   et la faille grince.
+3. Rester debout pendant la traversée : mort, message de mort dans le tchat, objets au sol (ou en chute) devant la
+   faille de départ, pas sur le vaisseau. Le vaisseau saute normalement.
+4. Recommencer assis dans un siège Create : on arrive vivant à la même place. Un mouton ou un villageois assis
+   (mené au siège) arrive vivant ; un mouton debout sur le pont meurt.
+5. En Créatif, debout : rien ne se passe, on suit le vaisseau comme avant.
+6. Voyageurs isolés : pendant qu'une faille de départ est ouverte, lancer un objet ou tirer une flèche dedans
+   (hors du vaisseau) : il ressort au-dessus de l'ancre avec sa vitesse. En Créatif, la traverser à pied ou en
+   volant : on ressort au-dessus de l'ancre, même vers une autre dimension. En Survie, ou un mob qui la traverse :
+   mort. Un Wither y est repoussé.
+7. End : poser une ancre à moins de 1 000 blocs du centre de l'End, dragon vivant : sur le radar, l'ancre est en
+   rouge, « le dragon de l'End garde cette ancre », saut refusé. Une fois le dragon tué, elle redevient
+   accessible. Rayon réglable (`endDragonRadius` dans la section `jumps`, 0 = jamais).
+8. Ancre lointaine dans des chunks jamais visités : la charge les fait charger dès son début (la fissure d'annonce
+   apparaît), le vaisseau arrive sans à-coup.
+9. Instantanés : pendant un saut, `world/riftnavigator/snapshots/` reçoit un fichier `<vaisseau>.nbt`, effacé dès
+   que le saut réussit. `/rift snapshot list` : rien en attente. Si le serveur s'arrête en plein saut, le journal
+   le signale au démarrage ; `/rift snapshot restore <id>` recrée le vaisseau s'il a disparu (sinon il ne fait
+   rien), `/rift snapshot forget <id>` efface l'instantané.
+
+## Tester les émetteurs de tier 2 et 3
+
+Trois émetteurs dans l'onglet créatif. **Tier 1** : sauts dans la même dimension seulement. **Tier 2** : aussi vers
+les autres dimensions. **Tier 3** : comme le tier 2, et la faille épargne les passagers debout (plus besoin de
+siège). Si un vaisseau en porte plusieurs, c'est le meilleur qui compte. Modèles provisoires (plaque en cuivre pour
+le T2, obsidienne pleureuse pour le T3) en attendant ceux de Blockbench.
+
+1. Infobulle de chaque émetteur : une ligne violette donne son tier.
+2. Vaisseau avec un émetteur T1, ancre T2 dans le Nether : sur le radar, l'ancre est rouge, « changer de dimension
+   demande un émetteur de tier 2 », bouton grisé. Saut dans la même dimension : marche.
+3. Remplacer par un T2 : le saut vers le Nether marche ; debout sur le pont, on meurt toujours.
+4. Remplacer par un T3 : plus de message « Asseyez-vous », on traverse debout et on arrive vivant sur le pont
+   (même dimension et vers le Nether). Un mouton debout aussi.
+5. Cristal et rayon : même animation pour les trois tiers.
+
+## Tester le sous-espace
+
+Le saut n'est plus instantané : en touchant la faille de départ, le vaisseau passe dans le **sous-espace**
+(dimension `riftnavigator:subspace`, vide), y reste immobile de 20 à 60 s selon la distance (20 s + 4 s par
+1 000 blocs). On peut s'y lever et marcher à bord, mais la faille de sortie est aussi mortelle :
+il faut se rasseoir avant la sortie (sauf émetteur T3), puis ressort au-dessus de l'ancre par la faille d'arrivée, avec son élan. Réglages dans la section
+`subspace` de `config/riftnavigator-server.toml` (`enabled = false` : saut instantané comme avant).
+
+0. Faille de départ formée : à l'intérieur, des traînées de lumière jaillissent du centre vers le bord (le
+   sous-espace vu à travers la faille) ; idem dans la faille d'arrivée.
+1. Pendant le chargement du changement de monde (entrée et sortie), l'écran « Chargement du terrain » est
+   remplacé par le tunnel du sous-espace (traînées qui jaillissent du centre).
+2. Assis, traverser la faille : éclat violet, champ de vision qui s'étire et caméra qui tangue un instant ; on se
+   retrouve dans un ciel violet sombre avec des traînées de lumière qui filent dans le sens de la course,
+   accélèrent puis ralentissent avant la sortie. « Sous-espace : sortie dans N s » au-dessus de la barre d'objets.
+3. Une seconde avant la sortie, la faille d'arrivée s'ouvre au-dessus de l'ancre (visible depuis le sol) ; le
+   vaisseau en sort avec le même éclat, en avançant, puis ralentit.
+4. Saut vers le Nether (émetteur T2) : même chose, sortie dans le Nether.
+5. Pendant le transit, poser un bloc dans l'espace d'arrivée : la sortie attend (« Sortie retardée… ») ; le
+   retirer : le vaisseau sort. Le laisser 10 s : le vaisseau revient à son point de départ, ses cellules
+   sont rendues et il peut ressauter tout de suite.
+6. Quitter le jeu pendant le transit puis revenir : le transit reprend et le vaisseau ressort.
+7. En arrivant dans le sous-espace, la faille d'entrée est derrière le vaisseau (couleur du monde de départ) ; elle
+   s'éloigne et se referme en 5 s. 10 s avant la sortie, la faille de sortie (couleur de la destination) apparaît
+   loin devant et vient au-devant du vaisseau ; elle l'atteint au moment de la sortie.
+8. Dans le sous-espace, se lever et marcher sur le pont : rien ne se passe. Les 10 dernières secondes,
+   « Rasseyez-vous : sortie du sous-espace dans N s ! » avec des bips ; rester debout : mort à la sortie (sans T3).
+   Tomber du vaisseau dans le sous-espace : chute dans le vide.
+9. Debout sans émetteur T3 : on meurt toujours au passage de la faille ; avec un T3 on traverse debout.
 
 ## Tester les interfaces au style Create
 

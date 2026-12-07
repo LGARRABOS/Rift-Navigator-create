@@ -30,6 +30,10 @@ public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlock
     /** Cristal seul (modele additionnel), face avant au nord ; le blockstate pointe vers le cadre sans cristal. */
     public static final ModelResourceLocation CRYSTAL = ModelResourceLocation.standalone(
             ResourceLocation.fromNamespaceAndPath(RiftNavigator.MOD_ID, "block/rift_emitter_crystal"));
+    public static final ModelResourceLocation CRYSTAL_T2 = ModelResourceLocation.standalone(
+            ResourceLocation.fromNamespaceAndPath(RiftNavigator.MOD_ID, "block/rift_emitter_t2_crystal"));
+    public static final ModelResourceLocation CRYSTAL_T3 = ModelResourceLocation.standalone(
+            ResourceLocation.fromNamespaceAndPath(RiftNavigator.MOD_ID, "block/rift_emitter_t3_crystal"));
 
     public EmitterBeamRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -83,7 +87,11 @@ public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlock
 
     private static void renderCrystal(RiftEmitterBlockEntity emitter, Direction facing, float angle, PoseStack pose,
                                       MultiBufferSource buffers, int light, int overlay) {
-        final BakedModel model = Minecraft.getInstance().getModelManager().getModel(CRYSTAL);
+        final BakedModel model = Minecraft.getInstance().getModelManager().getModel(switch (emitter.tier()) {
+            case 2 -> CRYSTAL_T2;
+            case 3 -> CRYSTAL_T3;
+            default -> CRYSTAL;
+        });
         pose.pushPose();
         // Meme orientation que le blockstate (y puis x, sens inverse comme BlockModelRotation).
         final int y = switch (facing) {

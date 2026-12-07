@@ -25,6 +25,8 @@ import org.slf4j.Logger;
  * Jalon 2a : reseau d'ancres (registre, ancres T1/T2, cle, generateur, emetteur) et saut vers une ancre.
  * Jalon 2b : minerai de faille dans l'End, cellules d'energie et cout du saut en unites de charge.
  * Jalon 2c : charge du generateur en rotation (Create), volants d'inertie, configuration serveur.
+ * Jalon 3 : failles visibles et traversee, faille mortelle hors siege, voyageurs isoles, dragon de l'End,
+ * instantanes de secours et {@link fr.luc.riftnavigator.api.RiftJumpEvent}.
  */
 @Mod(RiftNavigator.MOD_ID)
 public final class RiftNavigator {
@@ -47,6 +49,9 @@ public final class RiftNavigator {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) ->
                 fr.luc.riftnavigator.jump.ArrivalAlert.clear());
         NeoForge.EVENT_BUS.addListener(AnchorProtection::onBreak);
+        NeoForge.EVENT_BUS.addListener(fr.luc.riftnavigator.warp.ShipSnapshots::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(fr.luc.riftnavigator.jump.SubspaceTransit::onServerTick);
+        NeoForge.EVENT_BUS.addListener(fr.luc.riftnavigator.jump.SubspaceTransit::onLogin);
         LOGGER.info("Create: Rift Navigator charge");
     }
 

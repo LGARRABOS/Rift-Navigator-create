@@ -122,6 +122,9 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
             if (widen > 0f) {
                 streaks(out, glowPass, matrix, n, axes, Math.max(width, height), time, seed, widen, r, g, b);
             }
+            if (fill > 0f && !rift.isPreview()) {
+                tunnel(out, glowPass, matrix, axes, width * widthScale, height * crack, time, seed, fill);
+            }
         }
         super.render(rift, yaw, partialTick, pose, buffers, light);
     }
@@ -195,6 +198,46 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
 
     private static float clamp(float v) {
         return Math.max(0f, Math.min(1f, v));
+    }
+
+    /**
+     * Le sous-espace vu a travers la faille : des traînees de lumiere jaillissent du centre et filent vers le bord en
+     * accelerant (effet de tunnel), comme le ciel du sous-espace dans lequel le vaisseau va passer. Dessine dans le
+     * monde actuel : le vrai changement de monde se cache dans le fondu du passage (vrais portails : jalon bonus).
+     */
+    private static void tunnel(VertexConsumer out, boolean glowPass, Matrix4f matrix, Vec3[] axes, float width,
+                               float height, float time, long seed, float fill) {
+        final float rx = width * 0.42f;
+        final float ry = height * 0.42f;
+        long state = seed ^ 0x7A11E5L;
+        for (int i = 0; i < 40; i++) {
+            state = next(state);
+            final float angle = (float) (unit(state) * Math.PI * 2);
+            state = next(state);
+            final float rate = 0.012f + (float) unit(state) * 0.02f;
+            state = next(state);
+            final float offset = (float) unit(state);
+            final float t = (offset + time * rate) % 1f;
+            final float d0 = t * t;
+            final float d1 = Math.min(1f, d0 + 0.05f + 0.25f * t);
+            final float cx = (float) Math.cos(angle);
+            final float cy = (float) Math.sin(angle);
+            final float u0 = cx * rx * d0;
+            final float v0 = cy * ry * d0;
+            final float u1 = cx * rx * d1;
+            final float v1 = cy * ry * d1;
+            final float half = 0.04f + 0.08f * t;
+            final float pu = -cy * half;
+            final float pv = cx * half;
+            final float alpha = fill * Math.min(1f, t * 3f) * (1f - t * 0.5f) * (glowPass ? 0.9f : 0.6f);
+            final boolean cyan = (i % 4) == 0;
+            final float cr = cyan ? 0.6f : 0.85f;
+            final float cg = cyan ? 0.85f : 0.7f;
+            vertex(out, matrix, axes, u0 - pu, v0 - pv, cr, cg, 1f, alpha * 0.2f);
+            vertex(out, matrix, axes, u0 + pu, v0 + pv, cr, cg, 1f, alpha * 0.2f);
+            vertex(out, matrix, axes, u1 + pu, v1 + pv, cr, cg, 1f, alpha);
+            vertex(out, matrix, axes, u1 - pu, v1 - pv, cr, cg, 1f, alpha);
+        }
     }
 
     private static float smooth(float v) {

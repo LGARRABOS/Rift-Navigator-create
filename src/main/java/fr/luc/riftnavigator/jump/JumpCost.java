@@ -15,12 +15,17 @@ public final class JumpCost {
     private JumpCost() {
     }
 
-    /** Cout en unites de charge. */
+    /**
+     * Cout en unites de charge, arrondi au multiple de 8 superieur (une cellule entiere) : un saut se paie toujours en
+     * cellules pleines (demande de Luc, 7 decembre 2026).
+     */
     public static int cost(int distance, int shipBlocks, boolean crossDimension) {
         final double c = (RiftConfig.COST_BASE.get() + distance / RiftConfig.COST_BLOCKS_PER_UNIT.get())
                 * (1.0 + shipBlocks / RiftConfig.COST_SHIP_SIZE_DIVISOR.get())
                 * (crossDimension ? RiftConfig.COST_CROSS_DIMENSION.get() : 1.0);
-        return (int) Math.ceil(c - 1e-9);
+        final int units = Math.max(1, (int) Math.ceil(c - 1e-9));
+        final int cell = fr.luc.riftnavigator.content.RiftCellItem.CAPACITY;
+        return (units + cell - 1) / cell * cell;
     }
 
     /** Energie de rotation a accumuler avant d'ouvrir la faille, en SU.s. */

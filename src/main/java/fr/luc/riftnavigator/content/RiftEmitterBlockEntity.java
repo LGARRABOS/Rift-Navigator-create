@@ -39,6 +39,11 @@ public class RiftEmitterBlockEntity extends BlockEntity {
         super(RiftContent.EMITTER_BE.get(), pos, state);
     }
 
+    /** Tier du bloc (1 a 3). */
+    public int tier() {
+        return getBlockState().getBlock() instanceof RiftEmitterBlock block ? block.tier() : 1;
+    }
+
     public Direction facing() {
         return getBlockState().getValue(RiftEmitterBlock.FACING);
     }

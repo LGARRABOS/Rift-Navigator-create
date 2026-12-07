@@ -80,6 +80,18 @@ public final class ShipStabilizer {
         pipeline.wakeUp(ship);
     }
 
+    /** Un tick d'immobilisation : vitesse lineaire imposee (rappel vers un point), a plat. */
+    public static void holdStill(ServerLevel level, ServerSubLevel ship, Vector3d linear) {
+        final SubLevelPhysicsSystem system = SubLevelPhysicsSystem.get(level);
+        if (system == null || ship.isRemoved()) {
+            return;
+        }
+        final PhysicsPipeline pipeline = system.getPipeline();
+        pipeline.resetVelocity(ship);
+        pipeline.addLinearAndAngularVelocity(ship, linear, correction(ship.logicalPose().orientation()));
+        pipeline.wakeUp(ship);
+    }
+
     /** Stabilise le vaisseau pendant {@code ticks} ticks (apres la sortie d'une faille). */
     public static void hold(ServerLevel level, UUID shipId, int ticks) {
         if (ticks <= 0) {

@@ -53,6 +53,13 @@ public class RiftEntity extends Entity {
     /** Duree de l'ouverture, en ticks. */
     private static final EntityDataAccessor<Integer> OPEN_ANIM = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
 
+    /**
+     * Derive (failles du sous-espace) : point vise et vitesse en blocs par tick. Le client et le serveur deplacent la
+     * faille de la meme facon, le mouvement reste fluide malgre les mises a jour espacees.
+     */
+    private static final EntityDataAccessor<Vector3f> DRIFT_TO = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Float> DRIFT_SPEED = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
+
     /** Failles de depart ouvertes, par vaisseau (cote serveur). */
     private static final Map<UUID, RiftEntity> DEPARTURES = new HashMap<>();
 
@@ -102,6 +109,32 @@ public class RiftEntity extends Entity {
         entityData.set(OPEN_ANIM, FORMING_TICKS);
     }
 
+    /** Duree d'ouverture avant la fermeture (ticks), pour une faille qui n'est pas de depart. */
+    public void setLifetime(int ticks) {
+        this.openTicks = ticks;
+    }
+
+    /** Fait glisser la faille vers {@code target} a {@code speed} blocs par tick ; elle s'y arrete. */
+    public void drift(Vec3 target, double speed) {
+        entityData.set(DRIFT_TO, new Vector3f((float) target.x, (float) target.y, (float) target.z));
+        entityData.set(DRIFT_SPEED, (float) speed);
+    }
+
+    private void applyDrift() {
+        final float speed = entityData.get(DRIFT_SPEED);
+        if (speed <= 0f) {
+            return;
+        }
+        final Vector3f to = entityData.get(DRIFT_TO);
+        final Vec3 delta = new Vec3(to.x - getX(), to.y - getY(), to.z - getZ());
+        final double length = delta.length();
+        if (length < 1.0e-3) {
+            return;
+        }
+        final Vec3 step = length <= speed ? delta : delta.scale(speed / length);
+        setPos(getX() + step.x, getY() + step.y, getZ() + step.z);
+    }
+
     /** La faille de depart ouverte pour ce vaisseau, ou null. */
     @Nullable
     public static RiftEntity departureOf(UUID shipId) {
@@ -122,6 +155,8 @@ public class RiftEntity extends Entity {
         builder.define(CLOSING_AT, -1);
         builder.define(OPEN_ANIM, ANIM_TICKS);
         builder.define(PREVIEW, -1f);
+        builder.define(DRIFT_TO, new Vector3f());
+        builder.define(DRIFT_SPEED, 0f);
     }
 
     public float riftWidth() {
@@ -217,6 +252,7 @@ public class RiftEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+        applyDrift();
         if (level().isClientSide) {
             if (isPreview()) {
                 shownPreview += (entityData.get(PREVIEW) - shownPreview) * 0.08f;

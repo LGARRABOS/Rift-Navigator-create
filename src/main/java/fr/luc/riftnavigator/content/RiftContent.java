@@ -58,7 +58,13 @@ public final class RiftContent {
     public static final DeferredBlock<RiftConsoleBlock> CONSOLE = BLOCKS.register("rift_console",
             () -> new RiftConsoleBlock(machine(MapColor.COLOR_YELLOW).lightLevel(s -> 4).noOcclusion()));
     public static final DeferredBlock<RiftEmitterBlock> EMITTER = BLOCKS.register("rift_emitter",
-            () -> new RiftEmitterBlock(machine(MapColor.COLOR_YELLOW).lightLevel(s -> 5).noOcclusion()));
+            () -> new RiftEmitterBlock(machine(MapColor.COLOR_YELLOW).lightLevel(s -> 5).noOcclusion(), 1));
+    /** Emetteur tier 2 : necessaire pour changer de dimension. */
+    public static final DeferredBlock<RiftEmitterBlock> EMITTER_T2 = BLOCKS.register("rift_emitter_t2",
+            () -> new RiftEmitterBlock(machine(MapColor.COLOR_ORANGE).lightLevel(s -> 7).noOcclusion(), 2));
+    /** Emetteur tier 3 : en plus, les passagers debout traversent la faille sans mourir. */
+    public static final DeferredBlock<RiftEmitterBlock> EMITTER_T3 = BLOCKS.register("rift_emitter_t3",
+            () -> new RiftEmitterBlock(machine(MapColor.COLOR_PURPLE).lightLevel(s -> 9).noOcclusion(), 3));
     public static final DeferredBlock<FlywheelBearingBlock> FLYWHEEL_BEARING = BLOCKS.register("flywheel_bearing",
             () -> new FlywheelBearingBlock(machine(MapColor.METAL)));
     /** Masse de volant : bloc simple, compte par le palier voisin. */
@@ -86,6 +92,8 @@ public final class RiftContent {
     public static final DeferredItem<BlockItem> GENERATOR_ITEM = ITEMS.registerSimpleBlockItem(GENERATOR);
     public static final DeferredItem<BlockItem> CONSOLE_ITEM = ITEMS.registerSimpleBlockItem(CONSOLE);
     public static final DeferredItem<BlockItem> EMITTER_ITEM = ITEMS.registerSimpleBlockItem(EMITTER);
+    public static final DeferredItem<BlockItem> EMITTER_T2_ITEM = ITEMS.registerSimpleBlockItem(EMITTER_T2);
+    public static final DeferredItem<BlockItem> EMITTER_T3_ITEM = ITEMS.registerSimpleBlockItem(EMITTER_T3);
     public static final DeferredItem<BlockItem> FLYWHEEL_BEARING_ITEM = ITEMS.registerSimpleBlockItem(FLYWHEEL_BEARING);
     public static final DeferredItem<BlockItem> FLYWHEEL_MASS_ITEM = ITEMS.registerSimpleBlockItem(FLYWHEEL_MASS);
     public static final DeferredItem<BlockItem> RIFT_ORE_ITEM = ITEMS.registerSimpleBlockItem(RIFT_ORE);
@@ -108,7 +116,7 @@ public final class RiftContent {
                     RiftConsoleBlockEntity::new, CONSOLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RiftEmitterBlockEntity>> EMITTER_BE =
             BLOCK_ENTITIES.register("rift_emitter", () -> BlockEntityType.Builder.of(
-                    RiftEmitterBlockEntity::new, EMITTER.get()).build(null));
+                    RiftEmitterBlockEntity::new, EMITTER.get(), EMITTER_T2.get(), EMITTER_T3.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FlywheelBearingBlockEntity>> FLYWHEEL_BEARING_BE =
             BLOCK_ENTITIES.register("flywheel_bearing", () -> BlockEntityType.Builder.of(
@@ -157,6 +165,8 @@ public final class RiftContent {
                         output.accept(CONSOLE_ITEM.get());
                         output.accept(GENERATOR_ITEM.get());
                         output.accept(EMITTER_ITEM.get());
+                        output.accept(EMITTER_T2_ITEM.get());
+                        output.accept(EMITTER_T3_ITEM.get());
                         output.accept(FLYWHEEL_BEARING_ITEM.get());
                         output.accept(FLYWHEEL_MASS_ITEM.get());
                         output.accept(ANCHOR_T1_ITEM.get());

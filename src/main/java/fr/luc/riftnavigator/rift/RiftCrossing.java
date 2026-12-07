@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -64,8 +65,28 @@ public final class RiftCrossing {
                 final float length = (float) Math.max(1.0, rift.position().subtract(from).dot(rift.normal()) - 0.5);
                 emitter.setBeam(RiftEmitterBlockEntity.BEAM_RIFT, 1f, rift.color(), Math.min(48f, length));
             }
-            tell(level, shipBox, Component.translatable("message.riftnavigator.rift.open", rift.ticksLeft() / 20)
-                    .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            JumpService.keepArrivalLoaded(level.getServer(), rift.anchorId(), box);
+            final int emitterTier = state.emitterTier();
+            for (Player player : level.getEntitiesOfClass(Player.class, shipBox.inflate(3.0))) {
+                if (RiftPassengers.atRisk(player, emitterTier)) {
+                    // Debout sur le pont : il sera dechire. Consigne au milieu de l'ecran et alarme.
+                    final Component sit = Component.translatable("message.riftnavigator.rift.sit_down_open")
+                            .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+                    fr.luc.riftnavigator.jump.RiftHud.banner(player, sit, 1);
+                    player.displayClientMessage(sit, true);
+                    if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                        serverPlayer.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(),
+                                net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.4f);
+                    }
+                } else {
+                    player.displayClientMessage(Component.translatable("message.riftnavigator.rift.open",
+                            rift.ticksLeft() / 20).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                }
+            }
+            // La faille ouverte grince : on ne s'en approche pas par erreur.
+            level.playSound(null, rift.getX(), rift.getY(), rift.getZ(),
+                    net.minecraft.sounds.SoundEvents.RESPAWN_ANCHOR_AMBIENT,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 2.0f, 0.5f);
         }
         if (rift.tickCount == rift.crossableAt()) {
             // La faille devient traversable : meme annonce au milieu de l'ecran que l'arrivee imminente.
@@ -76,6 +97,7 @@ public final class RiftCrossing {
         }
         if (rift.isCrossable()) {
             pull(level, ship, shipBox, rift);
+            transit(level, rift, shipBox);
         }
         if (rift.isCrossable() && touches(shipBox, rift) && rift.markCrossed()) {
             final MinecraftServer server = level.getServer();
@@ -139,7 +161,7 @@ public final class RiftCrossing {
         final JumpService.Outcome outcome = console == null
                 ? new JumpService.Outcome(false, Component.translatable("message.riftnavigator.jump.failed",
                         Component.translatable("status.riftnavigator.no_console")).withStyle(ChatFormatting.RED))
-                : JumpService.jump(level.getServer(), console, anchorId, normal);
+                : JumpService.jump(level.getServer(), console, anchorId, normal, rift.position());
         rift.close();
         if (!outcome.success()) {
             RiftNavigator.LOGGER.info("Traversee de faille refusee : {}", outcome.message().getString());
@@ -148,6 +170,47 @@ public final class RiftCrossing {
             player.displayClientMessage(outcome.message(), false);
             if (outcome.success()) {
                 fr.luc.riftnavigator.jump.RiftHud.banner(player, outcome.message(), 3);
+            }
+        }
+    }
+
+    /**
+     * Voyageurs isoles : ce qui traverse la faille ouverte sans etre a bord du vaisseau. Les objets, fleches, blocs qui
+     * tombent (et les etres vivants epargnes : Creatif, tag rift_immune, faille non mortelle) ressortent au-dessus de
+     * l'ancre avec leur vitesse ; les autres etres vivants sont dechires, les boss repousses.
+     */
+    private static void transit(ServerLevel level, RiftEntity rift, AABB shipBox) {
+        final Vec3 n = rift.normal();
+        final Vec3 c = rift.position();
+        final Vec3[] axes = RiftEntity.axes(n);
+        final double hw = rift.riftWidth() / 2.0;
+        final double hh = rift.riftHeight() / 2.0;
+        final AABB aboard = shipBox.inflate(2.0);
+        final List<Entity> crossing = level.getEntities(rift, rift.riftBox().inflate(2.0), e -> e.isAlive()
+                && !(e instanceof RiftEntity) && !e.isPassenger() && !e.isSpectator()
+                && !Sable.HELPER.isInPlotGrid(e) && !e.getBoundingBox().intersects(aboard));
+        if (crossing.isEmpty()) {
+            return;
+        }
+        for (Entity e : crossing) {
+            final Vec3 now = e.position().add(0, e.getBbHeight() / 2, 0);
+            final Vec3 before = new Vec3(e.xo, e.yo + e.getBbHeight() / 2, e.zo);
+            final double d1 = now.subtract(c).dot(n);
+            final double d0 = before.subtract(c).dot(n);
+            if (d0 == d1 || Math.signum(d0) == Math.signum(d1) && d1 != 0) {
+                continue;
+            }
+            final Vec3 rel = now.subtract(c);
+            final double u = rel.dot(axes[0]) / hw;
+            final double v = rel.dot(axes[1]) / hh;
+            // Forme en fuseau : on accepte l'ellipse inscrite.
+            if (u * u + v * v > 1.0) {
+                continue;
+            }
+            switch (RiftPassengers.fate(e)) {
+                case KILL -> RiftPassengers.kill(level, (net.minecraft.world.entity.LivingEntity) e, null);
+                case REPEL -> RiftPassengers.repel(e, n, d1 - d0);
+                case SAFE -> EntityTransit.send(level, e, rift, rel.subtract(n.scale(rel.dot(n))), d1 - d0);
             }
         }
     }

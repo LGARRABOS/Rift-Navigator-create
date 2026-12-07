@@ -61,6 +61,9 @@ public final class ServerViews {
             final int distance = JumpService.distance(server, from, shipPos, anchor);
             final int cost = JumpService.cost(from, anchor, distance, ship.blocks());
             String problem = JumpService.anchorProblem(server, console, from, anchor, distance);
+            if (problem == null) {
+                problem = ship.emitterProblem(from, anchor);
+            }
             if (problem == null && cost > RiftGeneratorBlockEntity.CELL_SLOTS * RiftCellItem.CAPACITY) {
                 problem = "status.riftnavigator.beyond_capacity";
             }

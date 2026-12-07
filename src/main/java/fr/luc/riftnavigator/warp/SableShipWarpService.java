@@ -3,6 +3,9 @@ package fr.luc.riftnavigator.warp;
 import dev.egg.dimensionalsable.SubLevelWarper;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import fr.luc.riftnavigator.RiftNavigator;
@@ -39,18 +42,28 @@ final class SableShipWarpService implements ShipWarpService {
     }
 
     @Override
-    public WarpResult warp(ServerSubLevel ship, ServerLevel target, Vector3dc position) {
+    public Vector3d linearVelocity(ServerSubLevel ship) {
+        final Velocity v = Velocity.of(ship);
+        return v == null ? null : new Vector3d(v.linear());
+    }
+
+    @Override
+    public WarpResult warp(ServerSubLevel ship, ServerLevel target, Vector3dc position, Vector3dc exitVelocity) {
         final UUID shipId = ship.getUniqueId();
         if (ship.isRemoved()) {
             return WarpResult.fail(shipId, "vaisseau deja retire");
         }
 
         preloadDestination(target, position);
+        final net.minecraft.server.MinecraftServer server = target.getServer();
+        // Instantane de secours, efface si le saut reussit.
+        final boolean snapshot = ShipSnapshots.save(ship, SubLevelWarper.getSubLevelGroup(ship));
 
+        WarpResult result;
         try {
             final Set<LivingEntity> aboard = JumpInertia.collect(ship.getLevel(), SubLevelWarper.getSubLevelGroup(ship));
-            final Velocity velocity = Velocity.of(ship);
-            final WarpResult result;
+            final Velocity velocity = exitVelocity != null
+                    ? new Velocity(new Vector3d(exitVelocity), new Vector3d()) : Velocity.of(ship);
             if (ship.getLevel() == target) {
                 result = warpSameLevel(ship, target, position);
             } else {
@@ -70,11 +83,23 @@ final class SableShipWarpService implements ShipWarpService {
                     });
                 }
             }
-            return result;
         } catch (RuntimeException e) {
             RiftNavigator.LOGGER.error("Echec du saut du vaisseau {}", shipId, e);
-            return WarpResult.fail(shipId, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            result = WarpResult.fail(shipId, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         }
+        if (result.success()) {
+            if (snapshot) {
+                ShipSnapshots.discard(server, shipId);
+            }
+        } else if (snapshot && !ShipSnapshots.existsAnywhere(server, shipId)) {
+            // Le vaisseau a quitte son monde sans arriver : on le remet ou il etait.
+            final int restored = ShipSnapshots.restore(server, shipId);
+            RiftNavigator.LOGGER.warn("Vaisseau {} perdu pendant le saut, restaure depuis son instantane : {}", shipId,
+                    restored);
+        } else if (snapshot) {
+            ShipSnapshots.discard(server, shipId);
+        }
+        return result;
     }
 
     private static WarpResult warpSameLevel(ServerSubLevel ship, ServerLevel level, Vector3dc position) {
@@ -99,7 +124,7 @@ final class SableShipWarpService implements ShipWarpService {
         final Set<Entity> riders = new HashSet<>();
         for (ServerSubLevel subLevel : group) {
             final AABB box = subLevel.boundingBox().toMojang().inflate(1.0);
-            for (Entity e : level.getEntities((Entity) null, box, e -> !e.isPassenger()
+            for (Entity e : level.getEntities((Entity) null, box, e -> !e.isPassenger() && e.isAlive()
                     && !(e instanceof RiftEntity)
                     && !Sable.HELPER.isInPlotGrid(e)
                     && e.getPassengers().stream().noneMatch(p -> p instanceof ServerPlayer))) {
@@ -151,5 +176,31 @@ final class SableShipWarpService implements ShipWarpService {
         final ChunkPos chunk = new ChunkPos(pos);
         level.getChunkSource().addRegionTicket(TicketType.PORTAL, chunk, 3, pos);
         level.getChunk(chunk.x, chunk.z);
+    }
+
+    @Override
+    @javax.annotation.Nullable
+    public UUID otherShipIn(ServerLevel level, AABB area, ServerSubLevel self) {
+        final ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) {
+            return null;
+        }
+        final Set<UUID> own = new HashSet<>();
+        own.add(self.getUniqueId());
+        for (ServerSubLevel member : SubLevelWarper.getSubLevelGroup(self)) {
+            own.add(member.getUniqueId());
+        }
+        for (ServerSubLevel other : container.getAllSubLevels()) {
+            if (other.isRemoved() || own.contains(other.getUniqueId())) {
+                continue;
+            }
+            final BoundingBox3dc b = other.boundingBox();
+            if (b.maxX() > area.minX && b.minX() < area.maxX
+                    && b.maxY() > area.minY && b.minY() < area.maxY
+                    && b.maxZ() > area.minZ && b.minZ() < area.maxZ) {
+                return other.getUniqueId();
+            }
+        }
+        return null;
     }
 }

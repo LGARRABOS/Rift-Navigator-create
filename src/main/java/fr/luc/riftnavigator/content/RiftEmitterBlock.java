@@ -38,18 +38,37 @@ import java.util.Map;
  */
 public class RiftEmitterBlock extends BaseEntityBlock implements IWrenchable {
 
-    public static final MapCodec<RiftEmitterBlock> CODEC = simpleCodec(RiftEmitterBlock::new);
+    public static final MapCodec<RiftEmitterBlock> CODEC = simpleCodec(p -> new RiftEmitterBlock(p, 1));
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
     /** Forme du modele (plaque arriere, corps et ailettes, anneau avant), face au nord puis tournee. */
-    private static final Map<Direction, VoxelShape> SHAPES = BlockShapes.rotations(
+    private static final Map<Direction, VoxelShape> SHAPES_T1 = BlockShapes.rotations(
             new double[]{0, 0, 12, 16, 16, 16},
             new double[]{1, 1, 5, 15, 15, 12},
             new double[]{2, 2, 2, 14, 14, 5});
+    /** Tier 3 : anneau avant elargi (1 a 15) et griffes jusqu'a la face avant. */
+    private static final Map<Direction, VoxelShape> SHAPES_T3 = BlockShapes.rotations(
+            new double[]{0, 0, 12, 16, 16, 16},
+            new double[]{1, 1, 5, 15, 15, 12},
+            new double[]{1, 1, 0, 15, 15, 5});
 
-    public RiftEmitterBlock(Properties properties) {
+    private final Map<Direction, VoxelShape> shapes;
+
+    /**
+     * Tier de l'emetteur : 1 = sauts dans la meme dimension ; 2 = aussi entre dimensions ; 3 = en plus, les passagers
+     * debout traversent la faille sans mourir.
+     */
+    private final int tier;
+
+    public RiftEmitterBlock(Properties properties, int tier) {
         super(properties);
+        this.tier = tier;
+        this.shapes = tier >= 3 ? SHAPES_T3 : SHAPES_T1;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    public int tier() {
+        return tier;
     }
 
     @Override
@@ -88,7 +107,7 @@ public class RiftEmitterBlock extends BaseEntityBlock implements IWrenchable {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(FACING));
+        return shapes.get(state.getValue(FACING));
     }
 
     @Override
@@ -105,5 +124,6 @@ public class RiftEmitterBlock extends BaseEntityBlock implements IWrenchable {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("block.riftnavigator.rift_emitter.hint").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("block.riftnavigator.rift_emitter.tier" + tier).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

@@ -26,6 +26,10 @@ public final class ClientHooks {
         AnchorScanClient.show(payload);
     }
 
+    public static void subspace(fr.luc.riftnavigator.network.SubspacePayload payload) {
+        SubspaceSky.start(payload.nx(), payload.ny(), payload.nz(), payload.ticks());
+    }
+
     public static void settleAfterJump(int ticks) {
         JumpSettleClient.start(ticks);
     }

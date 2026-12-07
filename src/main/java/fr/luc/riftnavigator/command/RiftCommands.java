@@ -50,6 +50,14 @@ public final class RiftCommands {
                                         .then(Commands.argument("dimension", DimensionArgument.dimension())
                                                 .executes(ctx -> warp(ctx, DimensionArgument.getDimension(ctx, "dimension")))))))
                 .then(Commands.literal("anchors").executes(RiftCommands::anchors))
+                .then(Commands.literal("snapshot")
+                        .then(Commands.literal("list").executes(RiftCommands::snapshots))
+                        .then(Commands.literal("restore")
+                                .then(Commands.argument("id", net.minecraft.commands.arguments.UuidArgument.uuid())
+                                        .executes(ctx -> snapshot(ctx, true))))
+                        .then(Commands.literal("forget")
+                                .then(Commands.argument("id", net.minecraft.commands.arguments.UuidArgument.uuid())
+                                        .executes(ctx -> snapshot(ctx, false)))))
                 .then(Commands.literal("jump")
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("code", StringArgumentType.word())
@@ -140,6 +148,34 @@ public final class RiftCommands {
                 ship.getLevel().dimension().location(), p.x(), p.y(), p.z(), v.x, v.y, v.z,
                 w == null ? 0 : w.x, w == null ? 0 : w.y, w == null ? 0 : w.z, tilt)), false);
         return 1;
+    }
+
+    /** Instantanes de vaisseaux en attente (saut interrompu par un arret du serveur). */
+    private static int snapshots(CommandContext<CommandSourceStack> ctx) {
+        final var pending = fr.luc.riftnavigator.warp.ShipSnapshots.pending(ctx.getSource().getServer());
+        ctx.getSource().sendSuccess(() -> Component.literal(pending.size() + " instantane(s) en attente"), false);
+        for (java.util.UUID id : pending) {
+            ctx.getSource().sendSuccess(() -> Component.literal("- " + id), false);
+        }
+        return pending.size();
+    }
+
+    private static int snapshot(CommandContext<CommandSourceStack> ctx, boolean restore) {
+        final java.util.UUID id = net.minecraft.commands.arguments.UuidArgument.getUuid(ctx, "id");
+        final var server = ctx.getSource().getServer();
+        if (!restore) {
+            final boolean done = fr.luc.riftnavigator.warp.ShipSnapshots.forget(server, id);
+            ctx.getSource().sendSuccess(() -> Component.literal(done ? "Instantane supprime" : "Aucun instantane"), true);
+            return done ? 1 : 0;
+        }
+        final int restored = fr.luc.riftnavigator.warp.ShipSnapshots.restore(server, id);
+        if (restored < 0) {
+            ctx.getSource().sendFailure(Component.literal("Instantane absent ou illisible (voir le journal)"));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(restored + " sous-niveau(x) restaure(s)"
+                + (restored == 0 ? " : le vaisseau existe deja" : "")), true);
+        return restored;
     }
 
     /** Liste le registre des ancres (jalon 2a, pour verifier les poses et les retraits). */

@@ -40,7 +40,7 @@ import java.util.UUID;
  * (16 384 SU par defaut, quelle que soit la vitesse) et accumule l'energie demandee. En surcharge ou sans
  * rotation, la charge se met en pause. Il emet un signal redstone pendant la charge (pour liberer les volants).
  */
-public class RiftGeneratorBlockEntity extends KineticBlockEntity {
+public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.minecraft.world.Clearable {
 
     /** Logements de cellules d'energie (une cellule par logement), accessibles aussi aux entonnoirs. */
     public static final int CELL_SLOTS = 12;
@@ -212,6 +212,18 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity {
 
     public ItemStackHandler cells() {
         return cells;
+    }
+
+    /**
+     * Vide les logements sans rien lacher. Appele par Sable a l'assemblage d'un vaisseau (apres copie de l'entite de
+     * bloc dans le plot) et par {@code /setblock} : sans cela, {@code onRemove} lachait les cellules en plus de la
+     * copie (duplication).
+     */
+    @Override
+    public void clearContent() {
+        for (int i = 0; i < cells.getSlots(); i++) {
+            cells.setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+        }
     }
 
     /** Charge totale des cellules, en UC. */

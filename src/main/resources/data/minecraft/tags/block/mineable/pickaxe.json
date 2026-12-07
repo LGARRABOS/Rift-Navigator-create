@@ -8,6 +8,8 @@
     "riftnavigator:rift_ore",
     "riftnavigator:flywheel_bearing",
     "riftnavigator:flywheel_mass",
-    "riftnavigator:rift_console"
+    "riftnavigator:rift_console",
+    "riftnavigator:rift_emitter_t2",
+    "riftnavigator:rift_emitter_t3"
   ]
 }

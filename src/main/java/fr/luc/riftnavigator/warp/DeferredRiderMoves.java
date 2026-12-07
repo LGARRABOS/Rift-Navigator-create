@@ -67,7 +67,7 @@ public final class DeferredRiderMoves {
                 continue;
             }
             it.remove();
-            if (p.entity().isRemoved() || p.ship().isRemoved() || p.entity().level() != p.level()) {
+            if (p.entity().isRemoved() || !p.entity().isAlive() || p.ship().isRemoved() || p.entity().level() != p.level()) {
                 continue;
             }
             final Vector3d dest = p.ship().logicalPose().transformPosition(new Vector3d(p.local()));
