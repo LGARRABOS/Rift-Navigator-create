@@ -22,8 +22,16 @@ import java.util.UUID;
  */
 public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode, String shipProblem,
                                    int cooldown, int shipBlocks, int energy, float heading, @Nullable UUID selected,
-                                   List<Entry> anchors)
+                                   List<Entry> anchors, String dockedTo, String motherName, List<Member> fleet)
         implements CustomPacketPayload {
+
+    /**
+     * Un vaisseau de la flotte (lie, ou amarre a une ancre connecteur de ce vaisseau sans etre lie).
+     *
+     * @param state docked (amarre a ce vaisseau), away (charge, ailleurs) ou unloaded (introuvable)
+     */
+    public record Member(UUID id, String name, boolean linked, String state, String dimension, int distance) {
+    }
 
     /**
      * Une ancre connue.
@@ -74,6 +82,17 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
             buf.writeInt(e.dx());
             buf.writeInt(e.dz());
         }
+        buf.writeUtf(dockedTo);
+        buf.writeUtf(motherName);
+        buf.writeVarInt(fleet.size());
+        for (Member m : fleet) {
+            buf.writeUUID(m.id());
+            buf.writeUtf(m.name());
+            buf.writeBoolean(m.linked());
+            buf.writeUtf(m.state());
+            buf.writeUtf(m.dimension());
+            buf.writeVarInt(m.distance());
+        }
     }
 
     private static ConsoleViewPayload read(FriendlyByteBuf buf) {
@@ -93,7 +112,16 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
                     buf.readVarInt(), buf.readInt(), buf.readVarInt(), buf.readUtf(), buf.readBoolean(), buf.readInt(),
                     buf.readInt()));
         }
-        return new ConsoleViewPayload(pos, shipName, shipCode, shipProblem, cooldown, shipBlocks, energy, heading, selected, anchors);
+        final String dockedTo = buf.readUtf();
+        final String motherName = buf.readUtf();
+        final int members = Math.min(buf.readVarInt(), 256);
+        final List<Member> fleet = new ArrayList<>(members);
+        for (int i = 0; i < members; i++) {
+            fleet.add(new Member(buf.readUUID(), buf.readUtf(), buf.readBoolean(), buf.readUtf(), buf.readUtf(),
+                    buf.readVarInt()));
+        }
+        return new ConsoleViewPayload(pos, shipName, shipCode, shipProblem, cooldown, shipBlocks, energy, heading,
+                selected, anchors, dockedTo, motherName, fleet);
     }
 
     @Override

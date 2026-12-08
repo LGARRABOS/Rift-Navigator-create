@@ -1,0 +1,78 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:brass_casing"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "riftnavigator:rift_generator"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_rift_generator"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_rift_generator"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_rift_generator"
+        },
+        {
+          "item": "riftnavigator:rift_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_rift_generator"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_rift_generator"
+        },
+        {
+          "item": "minecraft:ender_eye"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_rift_generator"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_rift_generator"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_rift_generator"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "riftnavigator:incomplete_rift_generator"
+  }
+}

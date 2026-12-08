@@ -66,7 +66,7 @@ public final class RiftNetwork {
 
     private static void onAnchorSettings(AnchorSettingsPayload payload, IPayloadContext ctx) {
         if (!(ctx.player() instanceof ServerPlayer player) || !inReach(player, payload.pos())
-                || !(player.serverLevel().getBlockEntity(payload.pos()) instanceof DimensionalAnchorBlockEntity be)) {
+                || !(player.serverLevel().getBlockEntity(payload.pos()) instanceof fr.luc.riftnavigator.content.AnchorHolder be)) {
             return;
         }
         final AnchorRecord record = be.record();
@@ -76,7 +76,8 @@ public final class RiftNetwork {
         final String name = AnchorRules.cleanName(payload.name());
         record.name = name.isEmpty() ? record.code : name;
         final int max = AnchorRules.maxHeight(player.server, record);
-        record.height = Math.max(AnchorRules.MIN_HEIGHT, Math.min(payload.height(), Math.max(max, AnchorRules.MIN_HEIGHT)));
+        final int min = AnchorRules.minHeight(record);
+        record.height = Math.max(min, Math.min(payload.height(), Math.max(max, min)));
         record.access = payload.privateMode() ? AccessMode.PRIVATE : AccessMode.PUBLIC;
         final Set<UUID> allowed = new HashSet<>(payload.allowed());
         allowed.retainAll(record.knownShips.keySet());
@@ -105,6 +106,21 @@ public final class RiftNetwork {
                 }
             }
             case CANCEL -> JumpService.cancelCharge(player, JumpService.inspect(console).generator());
+            case LINK -> {
+                if (payload.anchor() != null) {
+                    fr.luc.riftnavigator.jump.Fleet.link(player, console, payload.anchor());
+                }
+            }
+            case UNLINK -> {
+                if (payload.anchor() != null) {
+                    fr.luc.riftnavigator.jump.Fleet.unlink(player, console, payload.anchor());
+                }
+            }
+            case RECALL -> {
+                if (payload.anchor() != null) {
+                    fr.luc.riftnavigator.jump.Fleet.recall(player, console, payload.anchor());
+                }
+            }
             case REFRESH -> {
             }
         }

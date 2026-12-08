@@ -1,0 +1,28 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "minecraft:purple_stained_glass"
+    },
+    "D": {
+      "item": "riftnavigator:rift_dust"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "T": {
+      "item": "create:electron_tube"
+    }
+  },
+  "pattern": [
+    "GDG",
+    "DCD",
+    "GTG"
+  ],
+  "result": {
+    "id": "riftnavigator:rift_emitter"
+  },
+  "show_notification": false
+}

@@ -472,10 +472,20 @@ public final class SubspaceTransit extends SavedData {
             return;
         }
         t.arrivalOpened = true;
-        final float[] size = RiftCrossing.size(ship.boundingBox(), t.normal, AnchorScan.portalWidth(anchor.tier));
+        // Ancre connecteur : faille derriere la place d'arrivee du vaisseau, tournee vers l'ancre.
+        Vec3 at = arrival;
+        Vec3 normal = t.normal;
+        if (anchor.isConnector()) {
+            final ConnectorDocking.Placement placement = ConnectorDocking.plan(server, anchor, ship).placement();
+            if (placement != null) {
+                at = placement.riftCenter();
+                normal = placement.riftNormal();
+            }
+        }
+        final float[] size = RiftCrossing.size(ship.boundingBox(), normal, AnchorScan.portalWidth(anchor.tier));
         final RiftEntity rift = RiftContent.RIFT.get().create(target);
         if (rift != null) {
-            rift.setup(arrival, t.normal, size[0], size[1], RiftConfig.riftColor(anchor.dimension));
+            rift.setup(at, normal, size[0], size[1], RiftConfig.riftColor(anchor.dimension));
             target.addFreshEntity(rift);
         }
         target.playSound(null, BlockPos.containing(arrival), SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.BLOCKS,
@@ -490,22 +500,50 @@ public final class SubspaceTransit extends SavedData {
         final BoundingBox3dc box = ship.boundingBox();
         final List<ServerPlayer> players = aboard(subspace, t.holdPos(), ship);
         if (target != null && arrival != null) {
-            final BlockPos obstacle = JumpService.findObstacle(target, arrival,
-                    box.maxX() - box.minX(), box.maxY() - box.minY(), box.maxZ() - box.minZ());
-            final boolean shipInTheWay = obstacle == null && JumpService.otherShipAt(target, arrival, ship) != null;
-            if (obstacle == null && !shipInTheWay) {
-                final Vector3d logical = new Vector3d(ship.logicalPose().position());
-                final Vector3d dest = new Vector3d(arrival.x + logical.x - (box.minX() + box.maxX()) / 2,
-                        arrival.y + logical.y - (box.minY() + box.maxY()) / 2,
-                        arrival.z + logical.z - (box.minZ() + box.maxZ()) / 2);
+            // Arrivee : au-dessus de l'ancre, ou amarree a une ancre connecteur (vaisseau tourne, immobile).
+            BlockPos obstacle = null;
+            Component blocked = null;
+            Vector3d dest = null;
+            Vector3d velocity = null;
+            ConnectorDocking.Placement docking = null;
+            if (anchor.isConnector()) {
+                final ConnectorDocking.Result result = ConnectorDocking.plan(server, anchor, ship);
+                docking = result.placement();
+                if (docking == null) {
+                    blocked = Component.translatable(result.problem());
+                } else if ((obstacle = ConnectorDocking.obstacle(docking)) == null) {
+                    dest = docking.arrivalPosition();
+                    velocity = new Vector3d();
+                }
+            } else {
+                obstacle = JumpService.findObstacle(target, arrival,
+                        box.maxX() - box.minX(), box.maxY() - box.minY(), box.maxZ() - box.minZ());
+                if (obstacle == null && JumpService.otherShipAt(target, arrival, ship) != null) {
+                    blocked = Component.translatable("message.riftnavigator.subspace.blocked_ship");
+                } else if (obstacle == null) {
+                    final Vector3d logical = new Vector3d(ship.logicalPose().position());
+                    dest = new Vector3d(arrival.x + logical.x - (box.minX() + box.maxX()) / 2,
+                            arrival.y + logical.y - (box.minY() + box.maxY()) / 2,
+                            arrival.z + logical.z - (box.minZ() + box.maxZ()) / 2);
+                    velocity = new Vector3d(t.normal.x, t.normal.y, t.normal.z).mul(t.exitSpeed);
+                }
+            }
+            if (obstacle != null) {
+                blocked = Component.translatable("message.riftnavigator.subspace.blocked",
+                        obstacle.getX(), obstacle.getY(), obstacle.getZ());
+            }
+            if (dest != null) {
                 if (!t.arrivalOpened) {
                     openArrival(server, ship, t);
                 }
-                final Vector3d velocity = new Vector3d(t.normal.x, t.normal.y, t.normal.z).mul(t.exitSpeed);
                 tearStanding(subspace, ship, t);
                 announce(subspace, ship);
-                final WarpResult warp = ShipWarpService.get().warp(ship, target, dest, velocity);
+                final WarpResult warp = ShipWarpService.get().warp(ship, target, dest, velocity,
+                        docking != null ? docking.rotation() : null);
                 if (warp.success()) {
+                    if (docking != null) {
+                        ConnectorDocking.arrive(server, target, t.shipId, docking);
+                    }
                     closeExitRift(subspace, t);
                     forceChunks(subspace, t.holdPos(), false);
                     final ServerLevel from = server.getLevel(t.from);
@@ -519,18 +557,15 @@ public final class SubspaceTransit extends SavedData {
                         RiftHud.banner(player, message, 3);
                         PacketDistributor.sendToPlayer(player, new SubspacePayload(0, 0, 0, 0));
                     }
-                    RiftNavigator.LOGGER.info("Vaisseau {} sorti du sous-espace vers l'ancre {}", t.shipId, anchor.code);
+                    RiftNavigator.LOGGER.info("Vaisseau {} sorti du sous-espace vers l'ancre {}{}", t.shipId, anchor.code,
+                            docking != null ? " (amarrage)" : "");
                     return true;
                 }
                 RiftNavigator.LOGGER.warn("Sortie du sous-espace vers {} echouee : {}", anchor.code, warp.error());
             } else if (t.blockedTicks < MAX_BLOCKED_TICKS) {
-                if (t.blockedTicks % 20 == 0) {
-                    final Component blocked = (shipInTheWay
-                            ? Component.translatable("message.riftnavigator.subspace.blocked_ship")
-                            : Component.translatable("message.riftnavigator.subspace.blocked",
-                                    obstacle.getX(), obstacle.getY(), obstacle.getZ())).withStyle(ChatFormatting.RED);
+                if (t.blockedTicks % 20 == 0 && blocked != null) {
                     for (ServerPlayer player : players) {
-                        RiftHud.status(player, blocked);
+                        RiftHud.status(player, blocked.copy().withStyle(ChatFormatting.RED));
                     }
                 }
                 t.blockedTicks++;

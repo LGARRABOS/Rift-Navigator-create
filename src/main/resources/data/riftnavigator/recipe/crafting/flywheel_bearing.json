@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "item": "create:mechanical_bearing"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "I": {
+      "tag": "c:storage_blocks/iron"
+    }
+  },
+  "pattern": [
+    "M",
+    "C",
+    "I"
+  ],
+  "result": {
+    "id": "riftnavigator:flywheel_bearing"
+  }
+}

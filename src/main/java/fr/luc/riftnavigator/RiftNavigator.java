@@ -27,6 +27,7 @@ import org.slf4j.Logger;
  * Jalon 2c : charge du generateur en rotation (Create), volants d'inertie, configuration serveur.
  * Jalon 3 : failles visibles et traversee, faille mortelle hors siege, voyageurs isoles, dragon de l'End,
  * instantanes de secours et {@link fr.luc.riftnavigator.api.RiftJumpEvent}.
+ * Jalon 4a : poussiere et noyau de faille, cellule renforcee, chargeur de cellules, recettes Create.
  */
 @Mod(RiftNavigator.MOD_ID)
 public final class RiftNavigator {
@@ -59,6 +60,8 @@ public final class RiftNavigator {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RiftContent.GENERATOR_BE.get(),
                 (generator, side) -> generator.cells());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RiftContent.CELL_CHARGER_BE.get(),
+                (charger, side) -> charger.automation());
     }
 
     public static ResourceLocation id(String path) {

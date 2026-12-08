@@ -11,12 +11,14 @@ import java.util.List;
 
 /**
  * Cellule d'energie de faille : le carburant du generateur. Elle paie la distance d'un saut en unites de charge (UC).
- * Chaque saut vide entierement les cellules utilisees ; le chargeur de cellules (jalon 4) les remplira.
+ * Chaque saut vide entierement les cellules utilisees ; le chargeur de cellules les remplit.
  */
 public class RiftCellItem extends Item {
 
-    /** Capacite d'une cellule simple. La cellule renforcee (32 UC) viendra au jalon 4. */
+    /** Capacite d'une cellule simple. */
     public static final int CAPACITY = 8;
+    /** Capacite d'une cellule renforcee (fin de jeu). */
+    public static final int REINFORCED_CAPACITY = 32;
     private static final int BAR_COLOR = 0xB45CFF;
 
     private final int capacity;
@@ -75,7 +77,7 @@ public class RiftCellItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         return charge(stack) == 0
-                ? Component.translatable("item.riftnavigator.rift_cell.empty")
+                ? Component.translatable(getDescriptionId() + ".empty")
                 : super.getName(stack);
     }
 

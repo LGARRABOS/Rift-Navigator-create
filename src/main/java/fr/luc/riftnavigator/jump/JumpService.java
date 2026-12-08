@@ -154,7 +154,22 @@ public final class JumpService {
                     }
                 }
             }
-            // Nombre de blocs du vaisseau, compte par palette (rapide meme pour un gros vaisseau).
+        }
+        // Blocs emportes : le vaisseau et ceux qui partent avec lui (vaisseaux amarres a ses ancres connecteur).
+        for (ServerSubLevel member : fr.luc.riftnavigator.warp.ShipGroup.carried(ship)) {
+            blocks[0] += countBlocks(member);
+        }
+        return new ShipState(ship, emitters, generators, consoles, blocks[0], console, generator, emitter);
+    }
+
+    /** Nombre de blocs d'un sous-niveau, compte par palette (rapide meme pour un gros vaisseau). */
+    public static int countBlocks(ServerSubLevel subLevel) {
+        final int[] blocks = {0};
+        for (PlotChunkHolder holder : subLevel.getPlot().getLoadedChunks()) {
+            final LevelChunk chunk = holder.getChunk();
+            if (chunk == null) {
+                continue;
+            }
             for (LevelChunkSection section : chunk.getSections()) {
                 if (!section.hasOnlyAir()) {
                     section.getStates().count((state, count) -> {
@@ -165,7 +180,7 @@ public final class JumpService {
                 }
             }
         }
-        return new ShipState(ship, emitters, generators, consoles, blocks[0], console, generator, emitter);
+        return blocks[0];
     }
 
     /** Vaisseau Sable de ce monde, par identifiant, ou null. */
@@ -191,16 +206,16 @@ public final class JumpService {
 
     /** Cout en UC d'un saut vers une ancre. */
     public static int cost(ServerLevel from, AnchorRecord anchor, int distance, int shipBlocks) {
-        return JumpCost.cost(distance, shipBlocks, anchor.dimension != from.dimension());
+        return JumpCost.cost(distance, shipBlocks, anchor.dimension != from.dimension(), anchor.isConnector());
     }
 
     /**
      * Probleme de charge : cle de traduction, ou null si les cellules suffisent.
-     * Au-dela de la capacite maximale du generateur (12 cellules), l'ancre est hors de portee.
+     * Au-dela de la capacite maximale du generateur (12 cellules renforcees), l'ancre est hors de portee.
      */
     @Nullable
     public static String chargeProblem(RiftGeneratorBlockEntity generator, int cost) {
-        if (cost > RiftGeneratorBlockEntity.CELL_SLOTS * RiftCellItem.CAPACITY) {
+        if (cost > RiftGeneratorBlockEntity.CELL_SLOTS * RiftCellItem.REINFORCED_CAPACITY) {
             return "status.riftnavigator.beyond_capacity";
         }
         if (generator.totalCharge() < cost) {
@@ -255,7 +270,21 @@ public final class JumpService {
         if (!anchor.allows(console.shipId(), console.owner())) {
             return "status.riftnavigator.access_denied";
         }
-        if (AnchorRules.effectiveHeight(server, anchor) < 0) {
+        if (AnchorRules.mothershipMissing(server, anchor)) {
+            return "status.riftnavigator.mothership_missing";
+        }
+        if (anchor.mothership != null && console.getLevel() != null
+                && Sable.HELPER.getContaining(console) instanceof ServerSubLevel own
+                && anchor.mothership.equals(own.getUniqueId())) {
+            return "status.riftnavigator.own_mothership";
+        }
+        if (anchor.isConnector()) {
+            final String docking = ConnectorDocking.quickProblem(server, anchor,
+                    Sable.HELPER.getContaining(console) instanceof ServerSubLevel ship ? ship : null);
+            if (docking != null) {
+                return docking;
+            }
+        } else if (AnchorRules.effectiveHeight(server, anchor) < 0) {
             return "status.riftnavigator.too_high";
         }
         if (distance > AnchorRules.maxRange()) {
@@ -292,11 +321,14 @@ public final class JumpService {
     /** Point d'ouverture de la faille d'arrivee au-dessus de l'ancre, ou null si elle ne peut pas s'ouvrir. */
     @Nullable
     public static Vec3 arrivalPoint(MinecraftServer server, AnchorRecord anchor) {
+        if (anchor.isConnector()) {
+            return ConnectorDocking.approach(server, anchor);
+        }
         final int height = AnchorRules.effectiveHeight(server, anchor);
         if (height < 0) {
             return null;
         }
-        return new Vec3(anchor.pos.getX() + 0.5, anchor.pos.getY() + height, anchor.pos.getZ() + 0.5);
+        return new Vec3(anchor.pos.getX() + 0.5, anchor.baseY() + height, anchor.pos.getZ() + 0.5);
     }
 
     /**
@@ -331,7 +363,8 @@ public final class JumpService {
     /** Saut verifie et pret a partir. */
     private record Plan(ServerLevel from, ServerLevel target, ServerSubLevel ship, RiftGeneratorBlockEntity generator,
                         AnchorRecord anchor, int blocks,
-                        int distance, int cost, Vec3 shipPos, Vec3 arrival, Vector3d destination) {
+                        int distance, int cost, Vec3 shipPos, Vec3 arrival, Vector3d destination,
+                        @Nullable ConnectorDocking.Placement docking) {
     }
 
     /** Resultat d'une verification : un plan, ou l'echec a annoncer. */
@@ -383,8 +416,10 @@ public final class JumpService {
         }
 
         // Le centre de la boite englobante du vaisseau arrive au point d'ouverture, au-dessus de l'ancre.
-        final int height = AnchorRules.effectiveHeight(server, anchor);
-        final Vec3 arrival = new Vec3(anchor.pos.getX() + 0.5, anchor.pos.getY() + height, anchor.pos.getZ() + 0.5);
+        final Vec3 arrival = arrivalPoint(server, anchor);
+        if (arrival == null) {
+            return Check.fail(fail("status.riftnavigator.too_high"));
+        }
         final BoundingBox3dc box = ship.boundingBox();
         final Vec3 boxCenter = new Vec3((box.minX() + box.maxX()) / 2, (box.minY() + box.maxY()) / 2, (box.minZ() + box.maxZ()) / 2);
         final Vector3d logical = new Vector3d(ship.logicalPose().position());
@@ -392,6 +427,26 @@ public final class JumpService {
                 arrival.x + logical.x - boxCenter.x,
                 arrival.y + logical.y - boxCenter.y,
                 arrival.z + logical.z - boxCenter.z);
+
+        // Ancre connecteur : arrivee amarree, calculee si l'ancre est chargee (sinon a la sortie du sous-espace).
+        if (anchor.isConnector()) {
+            ConnectorDocking.Placement docking = null;
+            if (checkSpace && ConnectorDocking.anchorBlock(server, anchor) != null) {
+                final ConnectorDocking.Result result = ConnectorDocking.plan(server, anchor, ship);
+                if (result.problem() != null) {
+                    return Check.fail(fail(result.problem()));
+                }
+                docking = result.placement();
+                final BlockPos obstacle = ConnectorDocking.obstacle(docking);
+                if (obstacle != null) {
+                    return Check.fail(fail(Component.translatable("status.riftnavigator.blocked",
+                            obstacle.getX(), obstacle.getY(), obstacle.getZ())));
+                }
+            }
+            return new Check(new Plan(from, target, ship, generator, anchor, state.blocks(), distance, cost, shipPos,
+                    docking != null ? docking.boxCenter() : arrival,
+                    docking != null ? docking.position() : destination, docking), null);
+        }
 
         if (checkSpace) {
             final BlockPos obstacle = findObstacle(target, arrival,
@@ -405,7 +460,7 @@ public final class JumpService {
             }
         }
         return new Check(new Plan(from, target, ship, generator, anchor, state.blocks(), distance, cost, shipPos, arrival,
-                destination), null);
+                destination, null), null);
     }
 
     // --- Charge en rotation ---
@@ -591,6 +646,8 @@ public final class JumpService {
             return check.failure();
         }
         final Plan plan = check.plan();
+        // Amarre a une ancre connecteur : le saut le detache, sinon l'aspiration ne peut pas l'emmener.
+        ConnectorDocking.release(plan.ship());
         final ShipState state = inspect(plan.ship());
         final Vec3 dir = emitterDirection(state);
         final BoundingBox3dc box = plan.ship().boundingBox();
@@ -662,6 +719,9 @@ public final class JumpService {
             victims++;
         }
 
+        // Detache d'une ancre connecteur (sinon Dimensional Sable emmenerait le vaisseau-mere avec lui).
+        ConnectorDocking.release(plan.ship());
+
         // Transit par le sous-espace : le vaisseau y attend, puis ressort au-dessus de l'ancre (SubspaceTransit).
         if (SubspaceTransit.enabled(server)) {
             final WarpResult enter = SubspaceTransit.enter(server, plan.ship(), anchor, console.shipName(), dir,
@@ -678,7 +738,19 @@ public final class JumpService {
                     (SubspaceTransit.durationTicks(plan.distance()) + 19) / 20).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
 
-        final WarpResult warp = ShipWarpService.get().warp(plan.ship(), plan.target(), plan.destination());
+        final ConnectorDocking.Placement docking = plan.docking();
+        if (anchor.isConnector() && docking == null) {
+            console.setLastJumpTick(previousJump);
+            generator.restoreCells(cellsBefore);
+            return fail("status.riftnavigator.connector_unloaded");
+        }
+        final WarpResult warp = docking != null
+                ? ShipWarpService.get().warp(plan.ship(), plan.target(), docking.arrivalPosition(), new Vector3d(),
+                        docking.rotation())
+                : ShipWarpService.get().warp(plan.ship(), plan.target(), plan.destination());
+        if (warp.success() && docking != null) {
+            ConnectorDocking.arrive(server, plan.target(), warp.shipId(), docking);
+        }
         if (!warp.success()) {
             console.setLastJumpTick(previousJump);
             generator.restoreCells(cellsBefore);
@@ -689,7 +761,12 @@ public final class JumpService {
                 SoundSource.BLOCKS, 3.0f, 0.7f);
         final RiftEntity arrivalRift = RiftContent.RIFT.get().create(plan.target());
         if (arrivalRift != null) {
-            arrivalRift.setup(plan.arrival(), dir, riftSize[0], riftSize[1], RiftConfig.riftColor(anchor.dimension));
+            if (docking != null) {
+                arrivalRift.setup(docking.riftCenter(), docking.riftNormal(), riftSize[0], riftSize[1],
+                        RiftConfig.riftColor(anchor.dimension));
+            } else {
+                arrivalRift.setup(plan.arrival(), dir, riftSize[0], riftSize[1], RiftConfig.riftColor(anchor.dimension));
+            }
             plan.target().addFreshEntity(arrivalRift);
         }
         RiftNavigator.LOGGER.info("Saut du vaisseau {} ({} blocs) vers l'ancre {} ({}, {} blocs, {} UC, {} victime(s))",

@@ -36,6 +36,10 @@ import java.util.UUID;
  */
 final class SableShipWarpService implements ShipWarpService {
 
+    /** Decalage vertical des failles pendant un saut inter-dimensions (hors de portee de Dimensional Sable). */
+    private static final double RIFT_ASIDE = 4096.0;
+
+
     static final SableShipWarpService INSTANCE = new SableShipWarpService();
 
     private SableShipWarpService() {
@@ -48,7 +52,8 @@ final class SableShipWarpService implements ShipWarpService {
     }
 
     @Override
-    public WarpResult warp(ServerSubLevel ship, ServerLevel target, Vector3dc position, Vector3dc exitVelocity) {
+    public WarpResult warp(ServerSubLevel ship, ServerLevel target, Vector3dc position, Vector3dc exitVelocity,
+                           @javax.annotation.Nullable org.joml.Quaterniondc rotation) {
         final UUID shipId = ship.getUniqueId();
         if (ship.isRemoved()) {
             return WarpResult.fail(shipId, "vaisseau deja retire");
@@ -57,17 +62,50 @@ final class SableShipWarpService implements ShipWarpService {
         preloadDestination(target, position);
         final net.minecraft.server.MinecraftServer server = target.getServer();
         // Instantane de secours, efface si le saut reussit.
-        final boolean snapshot = ShipSnapshots.save(ship, SubLevelWarper.getSubLevelGroup(ship));
+        final boolean snapshot = ShipSnapshots.save(ship, ShipGroup.of(ship));
 
         WarpResult result;
         try {
-            final Set<LivingEntity> aboard = JumpInertia.collect(ship.getLevel(), SubLevelWarper.getSubLevelGroup(ship));
-            final Velocity velocity = exitVelocity != null
+            final Set<LivingEntity> aboard = JumpInertia.collect(ship.getLevel(), ShipGroup.of(ship));
+            final Velocity velocity = rotation != null ? new Velocity(new Vector3d(), new Vector3d())
+                    : exitVelocity != null
                     ? new Velocity(new Vector3d(exitVelocity), new Vector3d()) : Velocity.of(ship);
+            final org.joml.Quaterniond turn = rotation != null ? new org.joml.Quaterniond(rotation) : new org.joml.Quaterniond();
+            // Cap a tenir apres le saut : celui du depart (tourne de turn). Avec un vaisseau fille amarre, la pose de
+            // Dimensional Sable puis la liaison recreee faisaient tourner l'ensemble d'environ 1,4 degre a la sortie.
+            final org.joml.Quaterniond heading = ShipStabilizer.levelTarget(
+                    new org.joml.Quaterniond(turn).mul(ship.logicalPose().orientation()));
             if (ship.getLevel() == target) {
-                result = warpSameLevel(ship, target, position);
+                result = warpSameLevel(ship, target, position, turn);
             } else {
-                final int moved = SubLevelWarper.warpConnectedSubLevels(ship, target, new Vector3d(position));
+                // Dimensional Sable emmene toutes les entites autour du vaisseau, failles comprises : la faille que
+                // le vaisseau traverse le suivrait dans l'autre monde (vue en jeu : encore ouverte devant lui dans le
+                // sous-espace). On les ecarte le temps du saut, dans la meme colonne de chunks pour qu'elles restent
+                // chargees, puis on les remet en place.
+                final List<ServerSubLevel> group = ShipGroup.of(ship);
+                final List<RiftEntity> rifts = new java.util.ArrayList<>();
+                final List<net.minecraft.world.phys.Vec3> riftPos = new java.util.ArrayList<>();
+                for (ServerSubLevel sub : group) {
+                    for (RiftEntity rift : ship.getLevel().getEntitiesOfClass(RiftEntity.class,
+                            sub.boundingBox().toMojang().inflate(64.0))) {
+                        if (!rifts.contains(rift)) {
+                            rifts.add(rift);
+                            riftPos.add(rift.position());
+                            rift.setPos(rift.getX(), rift.getY() + RIFT_ASIDE, rift.getZ());
+                        }
+                    }
+                }
+                final int moved;
+                try {
+                    moved = SubLevelWarper.warpConnectedSubLevels(ship, group, target, new Vector3d(position), turn);
+                } finally {
+                    for (int i = 0; i < rifts.size(); i++) {
+                        final net.minecraft.world.phys.Vec3 at = riftPos.get(i);
+                        if (!rifts.get(i).isRemoved()) {
+                            rifts.get(i).setPos(at.x, at.y, at.z);
+                        }
+                    }
+                }
                 result = moved > 0
                         ? WarpResult.ok(moved, shipId)
                         : WarpResult.fail(shipId, "Dimensional Sable n'a deplace aucun sous-niveau");
@@ -77,9 +115,12 @@ final class SableShipWarpService implements ShipWarpService {
                 // Le vaisseau garde son elan (vitesse lineaire seulement : la rotation est annulee) et il est remis a
                 // plat pendant 5 s, sinon il ressort de la faille en tournoyant.
                 if (velocity != null) {
+                    final boolean level = rotation == null;
                     DeferredRiderMoves.later(1, () -> {
                         velocity.applyTo(target, shipId);
-                        ShipStabilizer.hold(target, shipId, ShipStabilizer.AFTER_JUMP_TICKS);
+                        if (level) {
+                            ShipStabilizer.hold(target, shipId, ShipStabilizer.AFTER_JUMP_TICKS, heading);
+                        }
                     });
                 }
             }
@@ -102,16 +143,16 @@ final class SableShipWarpService implements ShipWarpService {
         return result;
     }
 
-    private static WarpResult warpSameLevel(ServerSubLevel ship, ServerLevel level, Vector3dc position) {
+    private static WarpResult warpSameLevel(ServerSubLevel ship, ServerLevel level, Vector3dc position,
+                                            org.joml.Quaterniondc turn) {
         final SubLevelPhysicsSystem system = SubLevelPhysicsSystem.get(level);
         if (system == null) {
             return WarpResult.fail(ship.getUniqueId(), "aucun systeme physique Sable dans ce monde");
         }
         final PhysicsPipeline pipeline = system.getPipeline();
-        final List<ServerSubLevel> group = SubLevelWarper.getSubLevelGroup(ship);
+        final List<ServerSubLevel> group = ShipGroup.of(ship);
 
         final Vector3d origin = new Vector3d(ship.logicalPose().position());
-        final Vector3d delta = new Vector3d(position).sub(origin);
 
         // Entites dans le monde autour du vaisseau (joueurs debout sur le pont, etc.).
         // Celles qui sont montees sur quelque chose suivent leur monture.
@@ -135,8 +176,12 @@ final class SableShipWarpService implements ShipWarpService {
         }
 
         for (ServerSubLevel subLevel : group) {
-            final Vector3d dest = new Vector3d(subLevel.logicalPose().position()).add(delta);
-            pipeline.teleport(subLevel, dest, subLevel.logicalPose().orientation());
+            // Rotation autour de la position logique du vaisseau (comme Dimensional Sable entre deux mondes).
+            final Vector3d offset = new Vector3d(subLevel.logicalPose().position()).sub(origin);
+            turn.transform(offset);
+            final Vector3d dest = offset.add(position);
+            final org.joml.Quaterniond orientation = new org.joml.Quaterniond(turn).mul(subLevel.logicalPose().orientation());
+            pipeline.teleport(subLevel, dest, orientation);
         }
 
         return WarpResult.ok(group.size(), ship.getUniqueId());
@@ -187,7 +232,7 @@ final class SableShipWarpService implements ShipWarpService {
         }
         final Set<UUID> own = new HashSet<>();
         own.add(self.getUniqueId());
-        for (ServerSubLevel member : SubLevelWarper.getSubLevelGroup(self)) {
+        for (ServerSubLevel member : ShipGroup.of(self)) {
             own.add(member.getUniqueId());
         }
         for (ServerSubLevel other : container.getAllSubLevels()) {

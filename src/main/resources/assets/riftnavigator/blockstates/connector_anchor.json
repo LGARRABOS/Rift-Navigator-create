@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "riftnavigator:block/connector_anchor"
+    },
+    "facing=east": {
+      "model": "riftnavigator:block/connector_anchor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "riftnavigator:block/connector_anchor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "riftnavigator:block/connector_anchor",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "riftnavigator:block/connector_anchor",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "riftnavigator:block/connector_anchor",
+      "x": 90
+    }
+  }
+}

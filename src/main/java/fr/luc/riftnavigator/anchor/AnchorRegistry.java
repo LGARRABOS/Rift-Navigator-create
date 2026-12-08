@@ -101,7 +101,8 @@ public final class AnchorRegistry extends SavedData {
     public AnchorRecord nearby(ResourceKey<Level> dimension, BlockPos pos, int radius, @Nullable UUID except) {
         final long r2 = (long) radius * radius;
         for (AnchorRecord record : anchors.values()) {
-            if (record.dimension != dimension || record.id.equals(except)) {
+            // Les ancres de vaisseau-mere bougent : elles n'entrent pas dans la regle d'espacement.
+            if (record.dimension != dimension || record.id.equals(except) || record.isMothership()) {
                 continue;
             }
             final long dx = record.pos.getX() - pos.getX();

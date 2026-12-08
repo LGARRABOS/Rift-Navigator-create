@@ -1,0 +1,3028 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "brass_block": "create:block/brass_block",
+    "brass_casing": "create:block/brass_casing",
+    "brass_gearbox": "create:block/brass_gearbox",
+    "copper_block": "minecraft:block/copper_block",
+    "railway_casing": "create:block/railway_casing",
+    "rift_crystal_active": "riftnavigator:block/rift_crystal_active",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "name": "cadre_h",
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          15,
+          2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            12,
+            0,
+            16,
+            2
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#brass_casing"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4,
+            2
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "cadre_b",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          1,
+          2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            12,
+            14,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "west": {
+          "uv": [
+            0,
+            14,
+            4,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "cadre_o",
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        2,
+        14,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1,
+          8,
+          2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            12,
+            2,
+            16,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            4,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            0,
+            12,
+            2,
+            16
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "cadre_e",
+      "from": [
+        14,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        4
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15,
+          8,
+          2
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            12,
+            2,
+            16,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            4,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            14,
+            0,
+            16,
+            4
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            14,
+            12,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "fourreau_h",
+      "from": [
+        2,
+        13,
+        1.5
+      ],
+      "to": [
+        14,
+        14,
+        9.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          13.5,
+          5.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            14,
+            3
+          ],
+          "texture": "#railway_casing"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            2,
+            14.5,
+            3
+          ],
+          "texture": "#railway_casing"
+        },
+        "south": {
+          "uv": [
+            2,
+            2,
+            14,
+            3
+          ],
+          "texture": "#railway_casing"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            2,
+            9.5,
+            3
+          ],
+          "texture": "#railway_casing"
+        },
+        "up": {
+          "uv": [
+            2,
+            1.5,
+            14,
+            9.5
+          ],
+          "texture": "#railway_casing"
+        },
+        "down": {
+          "uv": [
+            2,
+            6.5,
+            14,
+            14.5
+          ],
+          "texture": "#railway_casing"
+        }
+      }
+    },
+    {
+      "name": "fourreau_b",
+      "from": [
+        2,
+        2,
+        1.5
+      ],
+      "to": [
+        14,
+        3,
+        9.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          2.5,
+          5.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            13,
+            14,
+            14
+          ],
+          "texture": "#railway_casing"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            13,
+            14.5,
+            14
+          ],
+          "texture": "#railway_casing"
+        },
+        "south": {
+          "uv": [
+            2,
+            13,
+            14,
+            14
+          ],
+          "texture": "#railway_casing"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            13,
+            9.5,
+            14
+          ],
+          "texture": "#railway_casing"
+        },
+        "up": {
+          "uv": [
+            2,
+            1.5,
+            14,
+            9.5
+          ],
+          "texture": "#railway_casing"
+        },
+        "down": {
+          "uv": [
+            2,
+            6.5,
+            14,
+            14.5
+          ],
+          "texture": "#railway_casing"
+        }
+      }
+    },
+    {
+      "name": "fourreau_o",
+      "from": [
+        2,
+        3,
+        1.5
+      ],
+      "to": [
+        3,
+        13,
+        9.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2.5,
+          8,
+          5.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            3,
+            14,
+            13
+          ],
+          "texture": "#railway_casing"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            3,
+            14.5,
+            13
+          ],
+          "texture": "#railway_casing"
+        },
+        "south": {
+          "uv": [
+            2,
+            3,
+            3,
+            13
+          ],
+          "texture": "#railway_casing"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            3,
+            9.5,
+            13
+          ],
+          "texture": "#railway_casing"
+        },
+        "up": {
+          "uv": [
+            2,
+            1.5,
+            3,
+            9.5
+          ],
+          "texture": "#railway_casing"
+        },
+        "down": {
+          "uv": [
+            2,
+            6.5,
+            3,
+            14.5
+          ],
+          "texture": "#railway_casing"
+        }
+      }
+    },
+    {
+      "name": "fourreau_e",
+      "from": [
+        13,
+        3,
+        1.5
+      ],
+      "to": [
+        14,
+        13,
+        9.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.5,
+          8,
+          5.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            3,
+            3,
+            13
+          ],
+          "texture": "#railway_casing"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            3,
+            14.5,
+            13
+          ],
+          "texture": "#railway_casing"
+        },
+        "south": {
+          "uv": [
+            13,
+            3,
+            14,
+            13
+          ],
+          "texture": "#railway_casing"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            3,
+            9.5,
+            13
+          ],
+          "texture": "#railway_casing"
+        },
+        "up": {
+          "uv": [
+            13,
+            1.5,
+            14,
+            9.5
+          ],
+          "texture": "#railway_casing"
+        },
+        "down": {
+          "uv": [
+            13,
+            6.5,
+            14,
+            14.5
+          ],
+          "texture": "#railway_casing"
+        }
+      }
+    },
+    {
+      "name": "bague_h0",
+      "from": [
+        3,
+        12.75,
+        3.5
+      ],
+      "to": [
+        13,
+        13,
+        4.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          12.875,
+          3.875
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            11.75,
+            3,
+            12.5,
+            3.25
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            3.5,
+            3,
+            4.25,
+            3.25
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            3,
+            11.75,
+            13,
+            12.5
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "bague_b0",
+      "from": [
+        3,
+        3,
+        3.5
+      ],
+      "to": [
+        13,
+        3.25,
+        4.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          3.125,
+          3.875
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            11.75,
+            12.75,
+            12.5,
+            13
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            3.5,
+            12.75,
+            4.25,
+            13
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            3,
+            3.5,
+            13,
+            4.25
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "bague_o0",
+      "from": [
+        3,
+        3.25,
+        3.5
+      ],
+      "to": [
+        3.25,
+        12.75,
+        4.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.125,
+          8,
+          3.875
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            11.75,
+            3.25,
+            12.5,
+            12.75
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            3,
+            3.5,
+            3.25,
+            4.25
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            3,
+            11.75,
+            3.25,
+            12.5
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "bague_e0",
+      "from": [
+        12.75,
+        3.25,
+        3.5
+      ],
+      "to": [
+        13,
+        12.75,
+        4.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12.875,
+          8,
+          3.875
+        ]
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            3.5,
+            3.25,
+            4.25,
+            12.75
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            12.75,
+            3.5,
+            13,
+            4.25
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            12.75,
+            11.75,
+            13,
+            12.5
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "bague_h1",
+      "from": [
+        3,
+        12.75,
+        6.5
+      ],
+      "to": [
+        13,
+        13,
+        7.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          12.875,
+          6.875
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            8.75,
+            3,
+            9.5,
+            3.25
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            3,
+            7.25,
+            3.25
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            3,
+            8.75,
+            13,
+            9.5
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "bague_b1",
+      "from": [
+        3,
+        3,
+        6.5
+      ],
+      "to": [
+        13,
+        3.25,
+        7.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          3.125,
+          6.875
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            8.75,
+            12.75,
+            9.5,
+            13
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            12.75,
+            7.25,
+            13
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            3,
+            6.5,
+            13,
+            7.25
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "bague_o1",
+      "from": [
+        3,
+        3.25,
+        6.5
+      ],
+      "to": [
+        3.25,
+        12.75,
+        7.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.125,
+          8,
+          6.875
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            8.75,
+            3.25,
+            9.5,
+            12.75
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            3,
+            6.5,
+            3.25,
+            7.25
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            3,
+            8.75,
+            3.25,
+            9.5
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "bague_e1",
+      "from": [
+        12.75,
+        3.25,
+        6.5
+      ],
+      "to": [
+        13,
+        12.75,
+        7.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          12.875,
+          8,
+          6.875
+        ]
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            6.5,
+            3.25,
+            7.25,
+            12.75
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            12.75,
+            6.5,
+            13,
+            7.25
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            12.75,
+            8.75,
+            13,
+            9.5
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "lum_fond",
+      "from": [
+        3,
+        3,
+        9.5
+      ],
+      "to": [
+        13,
+        13,
+        10
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          9.75
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "uv": [
+            6,
+            3,
+            6.5,
+            13
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "uv": [
+            9.5,
+            3,
+            10,
+            13
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "uv": [
+            3,
+            9.5,
+            13,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "uv": [
+            3,
+            6,
+            13,
+            6.5
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "machoire0",
+      "from": [
+        1.5,
+        1.5,
+        0.5
+      ],
+      "to": [
+        3.5,
+        3.5,
+        1.5
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          2.5,
+          2.5,
+          1
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            12.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#copper_block"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            12.5,
+            15.5,
+            14.5
+          ],
+          "texture": "#copper_block"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            12.5,
+            3.5,
+            14.5
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            12.5,
+            1.5,
+            14.5
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            0.5,
+            3.5,
+            1.5
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            14.5,
+            3.5,
+            15.5
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "machoire1",
+      "from": [
+        12.5,
+        1.5,
+        0.5
+      ],
+      "to": [
+        14.5,
+        3.5,
+        1.5
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          13.5,
+          2.5,
+          1
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.5,
+            12.5,
+            3.5,
+            14.5
+          ],
+          "texture": "#copper_block"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            12.5,
+            15.5,
+            14.5
+          ],
+          "texture": "#copper_block"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            12.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            12.5,
+            1.5,
+            14.5
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            0.5,
+            14.5,
+            1.5
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            14.5,
+            14.5,
+            15.5
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "machoire2",
+      "from": [
+        1.5,
+        12.5,
+        0.5
+      ],
+      "to": [
+        3.5,
+        14.5,
+        1.5
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          2.5,
+          13.5,
+          1
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            1.5,
+            14.5,
+            3.5
+          ],
+          "texture": "#copper_block"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            1.5,
+            15.5,
+            3.5
+          ],
+          "texture": "#copper_block"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            1.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            1.5,
+            1.5,
+            3.5
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            0.5,
+            3.5,
+            1.5
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            14.5,
+            3.5,
+            15.5
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "machoire3",
+      "from": [
+        12.5,
+        12.5,
+        0.5
+      ],
+      "to": [
+        14.5,
+        14.5,
+        1.5
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          13.5,
+          13.5,
+          1
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.5,
+            1.5,
+            3.5,
+            3.5
+          ],
+          "texture": "#copper_block"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            1.5,
+            15.5,
+            3.5
+          ],
+          "texture": "#copper_block"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            1.5,
+            14.5,
+            3.5
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            1.5,
+            1.5,
+            3.5
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            0.5,
+            14.5,
+            1.5
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            14.5,
+            14.5,
+            15.5
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "rivet0",
+      "from": [
+        0.5,
+        0.5,
+        -0.25
+      ],
+      "to": [
+        1.5,
+        1.5,
+        0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1,
+          1,
+          -0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.5,
+            14.5,
+            15.5,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "east": {
+          "uv": [
+            16,
+            14.5,
+            16,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            14.5,
+            1.5,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            14.5,
+            0,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            0,
+            1.5,
+            0
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            16,
+            1.5,
+            16
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "rivet1",
+      "from": [
+        14.5,
+        0.5,
+        -0.25
+      ],
+      "to": [
+        15.5,
+        1.5,
+        0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15,
+          1,
+          -0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            14.5,
+            1.5,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "east": {
+          "uv": [
+            16,
+            14.5,
+            16,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            14.5,
+            14.5,
+            15.5,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            14.5,
+            0,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            14.5,
+            0,
+            15.5,
+            0
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            14.5,
+            16,
+            15.5,
+            16
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "rivet2",
+      "from": [
+        0.5,
+        14.5,
+        -0.25
+      ],
+      "to": [
+        1.5,
+        15.5,
+        0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1,
+          15,
+          -0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.5,
+            0.5,
+            15.5,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "east": {
+          "uv": [
+            16,
+            0.5,
+            16,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            0.5,
+            1.5,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            0.5,
+            0,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            0,
+            1.5,
+            0
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            16,
+            1.5,
+            16
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "rivet3",
+      "from": [
+        14.5,
+        14.5,
+        -0.25
+      ],
+      "to": [
+        15.5,
+        15.5,
+        0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15,
+          15,
+          -0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            0.5,
+            1.5,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "east": {
+          "uv": [
+            16,
+            0.5,
+            16,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            14.5,
+            0.5,
+            15.5,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            0.5,
+            0,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            14.5,
+            0,
+            15.5,
+            0
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            14.5,
+            16,
+            15.5,
+            16
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "rivet4",
+      "from": [
+        7.5,
+        14.5,
+        -0.25
+      ],
+      "to": [
+        8.5,
+        15.5,
+        0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          15,
+          -0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            0.5,
+            8.5,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "east": {
+          "uv": [
+            16,
+            0.5,
+            16,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            0.5,
+            8.5,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            0.5,
+            0,
+            1.5
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            0
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            16,
+            8.5,
+            16
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "rivet5",
+      "from": [
+        7.5,
+        0.5,
+        -0.25
+      ],
+      "to": [
+        8.5,
+        1.5,
+        0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          1,
+          -0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            14.5,
+            8.5,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "east": {
+          "uv": [
+            16,
+            14.5,
+            16,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            14.5,
+            8.5,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            14.5,
+            0,
+            15.5
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            0,
+            8.5,
+            0
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            16,
+            8.5,
+            16
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "rivet6",
+      "from": [
+        0.5,
+        7.5,
+        -0.25
+      ],
+      "to": [
+        1.5,
+        8.5,
+        0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1,
+          8,
+          -0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.5,
+            7.5,
+            15.5,
+            8.5
+          ],
+          "texture": "#brass_block"
+        },
+        "east": {
+          "uv": [
+            16,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            7.5,
+            1.5,
+            8.5
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            7.5,
+            0,
+            8.5
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            0.5,
+            0,
+            1.5,
+            0
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            16,
+            1.5,
+            16
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "rivet7",
+      "from": [
+        14.5,
+        7.5,
+        -0.25
+      ],
+      "to": [
+        15.5,
+        8.5,
+        0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15,
+          8,
+          -0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            7.5,
+            1.5,
+            8.5
+          ],
+          "texture": "#brass_block"
+        },
+        "east": {
+          "uv": [
+            16,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            14.5,
+            7.5,
+            15.5,
+            8.5
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            7.5,
+            0,
+            8.5
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            14.5,
+            0,
+            15.5,
+            0
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            14.5,
+            16,
+            15.5,
+            16
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "corps_h",
+      "from": [
+        0,
+        14,
+        4
+      ],
+      "to": [
+        16,
+        16,
+        10
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          15,
+          7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            6,
+            0,
+            12,
+            2
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#brass_casing"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            10,
+            2
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            10
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "corps_b",
+      "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        16,
+        2,
+        10
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          1,
+          7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            6,
+            14,
+            12,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "west": {
+          "uv": [
+            4,
+            14,
+            10,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            16,
+            10
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            0,
+            6,
+            16,
+            12
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "corps_o",
+      "from": [
+        0,
+        2,
+        4
+      ],
+      "to": [
+        2,
+        14,
+        10
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1,
+          8,
+          7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            6,
+            2,
+            12,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "west": {
+          "uv": [
+            4,
+            2,
+            10,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            2,
+            10
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            0,
+            6,
+            2,
+            12
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "corps_e",
+      "from": [
+        14,
+        2,
+        4
+      ],
+      "to": [
+        16,
+        14,
+        10
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          15,
+          8,
+          7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            6,
+            2,
+            12,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "west": {
+          "uv": [
+            4,
+            2,
+            10,
+            14
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            14,
+            4,
+            16,
+            10
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            14,
+            6,
+            16,
+            12
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "corps_arriere",
+      "from": [
+        0,
+        0,
+        10
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          13
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            6,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass_gearbox"
+        },
+        "west": {
+          "uv": [
+            10,
+            0,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            0,
+            10,
+            16,
+            16
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "ceinture",
+      "from": [
+        -0.25,
+        -0.25,
+        9
+      ],
+      "to": [
+        16.25,
+        16.25,
+        10.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          9.75
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            5.5,
+            0,
+            7,
+            16
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            9,
+            0,
+            10.5,
+            16
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            0,
+            9,
+            16,
+            10.5
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            0,
+            5.5,
+            16,
+            7
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "lum_voyant_h",
+      "from": [
+        6,
+        16,
+        5.5
+      ],
+      "to": [
+        10,
+        16.25,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          16.125,
+          6.75
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            0,
+            10,
+            0
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            10.5,
+            0
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "uv": [
+            6,
+            0,
+            10,
+            0
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "uv": [
+            5.5,
+            0,
+            8,
+            0
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "uv": [
+            6,
+            5.5,
+            10,
+            8
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "uv": [
+            6,
+            8,
+            10,
+            10.5
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "lum_voyant_b",
+      "from": [
+        6,
+        -0.25,
+        5.5
+      ],
+      "to": [
+        10,
+        0,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          -0.125,
+          6.75
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            16,
+            10,
+            16
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "uv": [
+            8,
+            16,
+            10.5,
+            16
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "uv": [
+            6,
+            16,
+            10,
+            16
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "uv": [
+            5.5,
+            16,
+            8,
+            16
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "uv": [
+            6,
+            5.5,
+            10,
+            8
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "uv": [
+            6,
+            8,
+            10,
+            10.5
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "lum_voyant_o",
+      "from": [
+        -0.25,
+        6,
+        5.5
+      ],
+      "to": [
+        0,
+        10,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          -0.125,
+          8,
+          6.75
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            6,
+            16,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "uv": [
+            8,
+            6,
+            10.5,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "uv": [
+            0,
+            6,
+            0,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "uv": [
+            5.5,
+            6,
+            8,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "uv": [
+            0,
+            5.5,
+            0,
+            8
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            0,
+            10.5
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "lum_voyant_e",
+      "from": [
+        16,
+        6,
+        5.5
+      ],
+      "to": [
+        16.25,
+        10,
+        8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          16.125,
+          8,
+          6.75
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            0,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "uv": [
+            8,
+            6,
+            10.5,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "uv": [
+            16,
+            6,
+            16,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "uv": [
+            5.5,
+            6,
+            8,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "uv": [
+            16,
+            5.5,
+            16,
+            8
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "uv": [
+            16,
+            8,
+            16,
+            10.5
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        135,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -135,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "scale": [
+        0.63,
+        0.63,
+        0.63
+      ]
+    },
+    "fixed": {
+      "translation": [
+        0,
+        0,
+        1.5
+      ]
+    }
+  }
+}

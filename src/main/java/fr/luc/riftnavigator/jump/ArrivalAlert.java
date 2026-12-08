@@ -109,20 +109,26 @@ public final class ArrivalAlert {
         if (level == null || !level.isLoaded(record.pos)) {
             return;
         }
-        final int height = AnchorRules.effectiveHeight(server, record);
-        if (height < 0) {
+        final Vec3 opening = JumpService.arrivalPoint(server, record);
+        if (opening == null) {
             return;
         }
         final Alert alert = ALERTS.computeIfAbsent(key, k -> new Alert());
         alert.lastPulse = server.getTickCount();
 
         final BlockPos pos = record.pos;
-        final double x = pos.getX() + 0.5;
-        final double z = pos.getZ() + 0.5;
-        final double topY = pos.getY() + height;
+        final double x = opening.x;
+        final double z = opening.z;
+        final double topY = opening.y;
+        // Colonne de particules de l'ancre (ou du haut du vaisseau-mere) jusqu'au point d'ouverture.
+        final int height = Math.max(0, (int) Math.round(topY - pos.getY()));
         final int color = RiftConfig.riftColor(record.dimension);
         final int portal = AnchorScan.portalWidth(record.tier);
-        preview(level, alert, new Vec3(x, topY, z), direction, portal, color, progress);
+        // Fissure d'annonce seulement pour un saut direct : par le sous-espace, la faille d'arrivee ne s'ouvre qu'a la
+        // sortie du transit, et une fissure qui apparait puis se referme au depart ne laisse rien passer (Luc).
+        if (!SubspaceTransit.enabled(server)) {
+            preview(level, alert, new Vec3(x, topY, z), direction, portal, color, progress);
+        }
 
         // Sirene et cloche : volume 6 = audible a 96 blocs.
         final float pitch = 0.5f + (float) progress * 0.9f;

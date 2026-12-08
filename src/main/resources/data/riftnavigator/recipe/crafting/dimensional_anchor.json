@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "item": "minecraft:lodestone"
+    },
+    "P": {
+      "tag": "c:plates/iron"
+    },
+    "C": {
+      "item": "riftnavigator:rift_core"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    }
+  },
+  "pattern": [
+    " L ",
+    "PCP",
+    "PBP"
+  ],
+  "result": {
+    "id": "riftnavigator:dimensional_anchor"
+  }
+}

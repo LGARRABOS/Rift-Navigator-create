@@ -30,14 +30,15 @@ public final class ServerViews {
     private ServerViews() {
     }
 
-    public static void openAnchor(ServerPlayer player, AnchorRecord record) {
+    /** @param blockPos position du bloc (dans le plot Sable pour une ancre de vaisseau-mere), renvoyee par l'ecran. */
+    public static void openAnchor(ServerPlayer player, AnchorRecord record, net.minecraft.core.BlockPos blockPos) {
         final MinecraftServer server = player.server;
         final List<AnchorViewPayload.Ship> ships = new ArrayList<>();
         for (Map.Entry<UUID, String> e : record.knownShips.entrySet()) {
             ships.add(new AnchorViewPayload.Ship(e.getKey(), e.getValue(), record.allowedShips.contains(e.getKey())));
         }
-        PacketDistributor.sendToPlayer(player, new AnchorViewPayload(record.pos, record.code, record.tier, record.name,
-                record.height, AnchorRules.MIN_HEIGHT, AnchorRules.maxHeight(server, record),
+        PacketDistributor.sendToPlayer(player, new AnchorViewPayload(blockPos, record.code, record.tier, record.name,
+                record.height, AnchorRules.minHeight(record), AnchorRules.maxHeight(server, record),
                 record.access == AccessMode.PRIVATE, ships));
     }
 
@@ -64,12 +65,12 @@ public final class ServerViews {
             if (problem == null) {
                 problem = ship.emitterProblem(from, anchor);
             }
-            if (problem == null && cost > RiftGeneratorBlockEntity.CELL_SLOTS * RiftCellItem.CAPACITY) {
+            if (problem == null && cost > RiftGeneratorBlockEntity.CELL_SLOTS * fr.luc.riftnavigator.content.RiftCellItem.REINFORCED_CAPACITY) {
                 problem = "status.riftnavigator.beyond_capacity";
             }
             final int height = AnchorRules.effectiveHeight(server, anchor);
             entries.add(new ConsoleViewPayload.Entry(id, anchor.name, anchor.code, anchor.tier,
-                    anchor.dimension.location().toString(), distance, anchor.pos.getY() + Math.max(height, 0),
+                    anchor.dimension.location().toString(), distance, anchor.baseY() + Math.max(height, 0),
                     cost, problem == null ? "" : problem, anchor.dimension == from.dimension(),
                     (int) Math.round(anchor.pos.getX() + 0.5 - shipPos.x),
                     (int) Math.round(anchor.pos.getZ() + 0.5 - shipPos.z)));
@@ -79,11 +80,29 @@ public final class ServerViews {
                 .thenComparingInt(ConsoleViewPayload.Entry::distance));
 
         final String shipProblem = ship.problem();
+        // Flotte : amarrage du vaisseau, vaisseau-mere lie, vaisseaux fille.
+        final dev.ryanhcode.sable.sublevel.ServerSubLevel sub = console.ship();
+        final String dockedTo = sub == null ? "" : fr.luc.riftnavigator.jump.Fleet.dockedTo(sub);
+        String motherName = "";
+        if (console.mother() != null) {
+            final RiftConsoleBlockEntity mother = fr.luc.riftnavigator.jump.Fleet.find(server, console.mother());
+            if (mother == null) {
+                motherName = "?";
+            } else if (mother.daughters().containsKey(console.shipId())) {
+                motherName = mother.shipName();
+            } else {
+                console.setMother(null);
+            }
+        }
+        final List<ConsoleViewPayload.Member> fleet = new ArrayList<>();
+        for (fr.luc.riftnavigator.jump.Fleet.Member m : fr.luc.riftnavigator.jump.Fleet.members(server, console)) {
+            fleet.add(new ConsoleViewPayload.Member(m.id(), m.name(), m.linked(), m.state(), m.dimension(), m.distance()));
+        }
         PacketDistributor.sendToPlayer(player, new ConsoleViewPayload(console.getBlockPos(),
                 console.shipName(), console.shipCode(), shipProblem == null ? "" : shipProblem,
                 JumpService.cooldownSeconds(server, console), ship.blocks(),
                 (int) Math.ceil(JumpCost.energy(ship.blocks()) / 1000.0), heading(console, ship), console.selected(),
-                entries));
+                entries, dockedTo, motherName, fleet));
     }
 
     /**

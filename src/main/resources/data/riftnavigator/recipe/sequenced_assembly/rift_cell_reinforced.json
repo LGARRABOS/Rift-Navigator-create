@@ -1,0 +1,80 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "riftnavigator:rift_cell"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "riftnavigator:rift_cell_reinforced"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_rift_cell_reinforced"
+        },
+        {
+          "item": "create:powdered_obsidian"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_rift_cell_reinforced"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_rift_cell_reinforced"
+        },
+        {
+          "item": "riftnavigator:rift_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_rift_cell_reinforced"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_rift_cell_reinforced"
+        },
+        {
+          "type": "neoforge:single",
+          "amount": 250,
+          "fluid": "minecraft:lava"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_rift_cell_reinforced"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_rift_cell_reinforced"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_rift_cell_reinforced"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "riftnavigator:incomplete_rift_cell_reinforced"
+  }
+}

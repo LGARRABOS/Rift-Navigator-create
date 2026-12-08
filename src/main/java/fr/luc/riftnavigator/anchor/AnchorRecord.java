@@ -26,10 +26,23 @@ public final class AnchorRecord {
     public final UUID id;
     /** Identifiant court affiche aux joueurs, par exemple RFT-7K2Q. */
     public final String code;
-    /** 1 ou 2. */
+    /** 1 ou 2 ; 3 pour une ancre de vaisseau-mere ; 4 pour une ancre connecteur. */
     public final int tier;
-    public final ResourceKey<Level> dimension;
-    public final BlockPos pos;
+    /** Monde et position de l'ancre. Pour un vaisseau-mere : position dans le monde, mise a jour quand il bouge. */
+    public ResourceKey<Level> dimension;
+    public BlockPos pos;
+    /** Ancre de vaisseau-mere : identifiant du sous-niveau Sable qui la porte (null sinon, ou pas encore vue). */
+    @Nullable
+    public UUID mothership;
+    /** Ancre connecteur posee sur un vaisseau : elle le suit comme une ancre de vaisseau-mere. */
+    public boolean mobile;
+    /** Position du bloc lui-meme (dans le plot Sable pour une ancre embarquee), ou null : {@link #pos}. */
+    @Nullable
+    public BlockPos blockPos;
+    /** Vaisseau-mere : heure de la derniere mise a jour (temps de jeu de l'Overworld), -1 si jamais vue. Non sauvegarde. */
+    public transient long lastSeen = -1;
+    /** Vaisseau-mere : altitude du haut de sa boite englobante, dans le monde. Non sauvegarde. */
+    public transient double topY;
     /** Proprietaire (le joueur qui l'a posee), ou null si inconnu : tout le monde peut alors la regler. */
     @Nullable
     public final UUID owner;
@@ -57,6 +70,29 @@ public final class AnchorRecord {
         this.height = height;
     }
 
+    /** Ancre de vaisseau-mere (tier 3) : elle suit le vaisseau qui la porte. */
+    public boolean isMothership() {
+        return tier == 3 || mobile;
+    }
+
+    /** Ancre connecteur : le vaisseau arrive amarre a elle (connecteur de faille). */
+    public boolean isConnector() {
+        return tier == 4;
+    }
+
+    /** Position du bloc de l'ancre, pour retrouver son entite de bloc. */
+    public BlockPos blockPos() {
+        return blockPos != null ? blockPos : pos;
+    }
+
+    /**
+     * Altitude de reference de la hauteur d'ouverture : l'ancre elle-meme, ou le haut du vaisseau-mere
+     * (le portail s'ouvre au-dessus de sa boite englobante).
+     */
+    public int baseY() {
+        return isMothership() && lastSeen >= 0 ? (int) Math.ceil(topY) : pos.getY();
+    }
+
     public boolean isOwner(UUID player) {
         return owner == null || owner.equals(player);
     }
@@ -82,6 +118,13 @@ public final class AnchorRecord {
         tag.putString("ownerName", ownerName);
         tag.putString("name", name);
         tag.putInt("height", height);
+        if (mothership != null) {
+            tag.putUUID("mothership", mothership);
+        }
+        tag.putBoolean("mobile", mobile);
+        if (blockPos != null) {
+            tag.put("blockPos", NbtUtils.writeBlockPos(blockPos));
+        }
         tag.putString("access", access.name());
         final ListTag allowed = new ListTag();
         for (UUID ship : allowedShips) {
@@ -110,6 +153,11 @@ public final class AnchorRecord {
                 ResourceKey.create(Registries.DIMENSION, dim), pos,
                 tag.hasUUID("owner") ? tag.getUUID("owner") : null, tag.getString("ownerName"),
                 tag.getString("name"), tag.getInt("height"));
+        if (tag.hasUUID("mothership")) {
+            record.mothership = tag.getUUID("mothership");
+        }
+        record.mobile = tag.getBoolean("mobile");
+        record.blockPos = NbtUtils.readBlockPos(tag, "blockPos").orElse(null);
         try {
             record.access = AccessMode.valueOf(tag.getString("access"));
         } catch (IllegalArgumentException ignored) {

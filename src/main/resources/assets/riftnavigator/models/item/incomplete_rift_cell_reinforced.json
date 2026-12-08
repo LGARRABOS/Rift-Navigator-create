@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "riftnavigator:item/incomplete_rift_cell_reinforced"
+  }
+}

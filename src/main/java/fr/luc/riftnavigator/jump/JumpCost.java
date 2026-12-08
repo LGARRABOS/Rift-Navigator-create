@@ -20,9 +20,15 @@ public final class JumpCost {
      * cellules pleines (demande de Luc, 7 decembre 2026).
      */
     public static int cost(int distance, int shipBlocks, boolean crossDimension) {
+        return cost(distance, shipBlocks, crossDimension, false);
+    }
+
+    /** @param connector saut vers une ancre connecteur (alignement et verrouillage : x {@code cost.connector}) */
+    public static int cost(int distance, int shipBlocks, boolean crossDimension, boolean connector) {
         final double c = (RiftConfig.COST_BASE.get() + distance / RiftConfig.COST_BLOCKS_PER_UNIT.get())
                 * (1.0 + shipBlocks / RiftConfig.COST_SHIP_SIZE_DIVISOR.get())
-                * (crossDimension ? RiftConfig.COST_CROSS_DIMENSION.get() : 1.0);
+                * (crossDimension ? RiftConfig.COST_CROSS_DIMENSION.get() : 1.0)
+                * (connector ? RiftConfig.COST_CONNECTOR.get() : 1.0);
         final int units = Math.max(1, (int) Math.ceil(c - 1e-9));
         final int cell = fr.luc.riftnavigator.content.RiftCellItem.CAPACITY;
         return (units + cell - 1) / cell * cell;

@@ -58,6 +58,13 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
     private static final int STATE_Y = DIMS_Y + 14;
     private static final int FOOTER_Y = HEIGHT - CreateStyle.FOOTER_H;
     /** Rayons du radar (en blocs) proposes par la molette. */
+    /** Onglet Flotte : etat d'amarrage et vaisseaux fille, a la place de la fiche et de la liste des ancres. */
+    private static final int FLEET_Y = CARD_Y + 40;
+    private static final int FLEET_ROW_H = 19;
+    private static final int FLEET_ROWS = 7;
+
+    private static boolean fleetTab;
+
     private static final int[] RANGES = {32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384};
     private static final int DOT = 2;
 
@@ -74,7 +81,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
 
     public ConsoleScreen(ConsoleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.view = new ConsoleViewPayload(menu.pos(), "...", "", "", 0, 0, 0, 0f, null, List.of());
+        this.view = new ConsoleViewPayload(menu.pos(), "...", "", "", 0, 0, 0, 0f, null, List.of(), "", "", List.of());
     }
 
     public BlockPos pos() {
@@ -142,8 +149,20 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
             addRenderableWidget(next);
         }
 
-        final ConsoleViewPayload.Entry target = selectedEntry();
         final int by = topPos + FOOTER_Y + 4;
+        final IconButton tab = new IconButton(leftPos + WIDTH - 72, by, fleetTab ? AllIcons.I_TARGET : AllIcons.I_ATTACHED);
+        tab.withCallback(() -> {
+            fleetTab = !fleetTab;
+            rebuildWidgets();
+        });
+        tab.setToolTip(Component.translatable(fleetTab ? "gui.riftnavigator.console.tab_anchors"
+                : "gui.riftnavigator.console.tab_fleet"));
+        addRenderableWidget(tab);
+        if (fleetTab) {
+            initFleet();
+        }
+
+        final ConsoleViewPayload.Entry target = selectedEntry();
         final IconButton forget = new IconButton(leftPos + WIDTH - 50, by, AllIcons.I_TRASH);
         forget.withCallback(() -> {
             if (this.selected != null) {
@@ -151,6 +170,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
             }
         });
         forget.active = target != null;
+        forget.visible = !fleetTab;
         forget.setToolTip(Component.translatable("gui.riftnavigator.console.forget"));
         addRenderableWidget(forget);
 
@@ -178,6 +198,35 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
                     : blockingReason(target).copy().withStyle(ChatFormatting.RED));
         }
         addRenderableWidget(jump);
+    }
+
+    /** Boutons des lignes de la flotte : rappeler et delier (vaisseau lie), lier (vaisseau amarre non lie). */
+    private void initFleet() {
+        final List<ConsoleViewPayload.Member> fleet = view.fleet();
+        for (int i = 0; i < Math.min(FLEET_ROWS, fleet.size()); i++) {
+            final ConsoleViewPayload.Member m = fleet.get(i);
+            final int ry = topPos + FLEET_Y + i * FLEET_ROW_H;
+            final int rx = leftPos + COL_X + COL_W - 19;
+            if (!m.linked()) {
+                final IconButton link = new IconButton(rx, ry, AllIcons.I_ADD);
+                link.withCallback(() -> send(ConsoleActionPayload.Action.LINK, m.id()));
+                link.setToolTip(Component.translatable("gui.riftnavigator.console.fleet_link", m.name()));
+                addRenderableWidget(link);
+                continue;
+            }
+            final IconButton unlink = new IconButton(rx, ry, AllIcons.I_TRASH);
+            unlink.withCallback(() -> send(ConsoleActionPayload.Action.UNLINK, m.id()));
+            unlink.setToolTip(Component.translatable("gui.riftnavigator.console.fleet_unlink", m.name()));
+            addRenderableWidget(unlink);
+            final IconButton recall = new IconButton(rx - 19, ry, AllIcons.I_MOVE_PLACE_RETURNED);
+            recall.withCallback(() -> send(ConsoleActionPayload.Action.RECALL, m.id()));
+            recall.active = !"docked".equals(m.state());
+            recall.green = recall.active;
+            recall.setToolTip(Component.translatable("gui.riftnavigator.console.fleet_recall", m.name()));
+            recall.getToolTip().add(Component.translatable("gui.riftnavigator.console.fleet_recall_tooltip")
+                    .withStyle(ChatFormatting.GRAY));
+            addRenderableWidget(recall);
+        }
     }
 
     private void select(UUID id) {
@@ -253,8 +302,12 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         renderLegend(graphics);
         renderDimensions(graphics);
         renderState(graphics);
-        renderCard(graphics);
-        renderList(graphics, mouseX, mouseY);
+        if (fleetTab) {
+            renderFleet(graphics);
+        } else {
+            renderCard(graphics);
+            renderList(graphics, mouseX, mouseY);
+        }
         renderFooter(graphics);
         renderPreview(graphics);
     }
@@ -690,6 +743,61 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         return Component.empty().append(compass).append(", ").append(side);
     }
 
+    // --- Flotte ---
+
+    private void renderFleet(GuiGraphics graphics) {
+        final int x = leftPos + COL_X;
+        final int y = topPos + CARD_Y;
+        final boolean docked = !view.dockedTo().isEmpty();
+        CreateStyle.field(graphics, x, y, x + COL_W, y + 14, docked);
+        graphics.fill(x + 4, y + 5, x + 8, y + 9, docked ? 0xFF2E8B2E : 0xFF8B8B8B);
+        final Component dock = docked
+                ? Component.translatable("gui.riftnavigator.console.docked_to", view.dockedTo())
+                : Component.translatable("gui.riftnavigator.console.not_docked");
+        graphics.drawString(font, font.plainSubstrByWidth(dock.getString(), COL_W - 14), x + 11, y + 3,
+                docked ? CreateStyle.TITLE : CreateStyle.TEXT_ON_LIGHT, false);
+        final Component mother = view.motherName().isEmpty()
+                ? Component.translatable("gui.riftnavigator.console.no_mother")
+                : Component.translatable("gui.riftnavigator.console.mother", view.motherName());
+        CreateStyle.small(graphics, font, Component.literal(font.plainSubstrByWidth(mother.getString(),
+                (int) ((COL_W - 4) / 0.85f))), x + 2, y + 18, CreateStyle.TEXT, 0.85f);
+
+        graphics.drawString(font, Component.translatable("gui.riftnavigator.console.fleet"), x, topPos + FLEET_Y - 11,
+                CreateStyle.TEXT, false);
+        final List<ConsoleViewPayload.Member> fleet = view.fleet();
+        if (fleet.isEmpty()) {
+            graphics.drawWordWrap(font, Component.translatable("gui.riftnavigator.console.fleet_empty"), x + 2,
+                    topPos + FLEET_Y + 2, COL_W - 4, CreateStyle.TEXT_DIM);
+            return;
+        }
+        for (int i = 0; i < Math.min(FLEET_ROWS, fleet.size()); i++) {
+            final ConsoleViewPayload.Member m = fleet.get(i);
+            final int ry = topPos + FLEET_Y + i * FLEET_ROW_H;
+            final int buttons = m.linked() ? 40 : 21;
+            CreateStyle.field(graphics, x, ry, x + COL_W - buttons, ry + FLEET_ROW_H - 1, false);
+            final int color = switch (m.state()) {
+                case "docked" -> 0xFF2E8B2E;
+                case "away" -> 0xFFC08A1E;
+                default -> 0xFF6A6A6A;
+            };
+            graphics.fill(x + 3, ry + 4, x + 7, ry + 8, color);
+            final int w = COL_W - buttons - 12;
+            graphics.drawString(font, font.plainSubstrByWidth(m.name(), w), x + 10, ry + 1, CreateStyle.TEXT_ON_LIGHT,
+                    false);
+            final Component state = switch (m.state()) {
+                case "docked" -> Component.translatable(m.linked() ? "gui.riftnavigator.console.fleet_docked"
+                        : "gui.riftnavigator.console.fleet_docked_unlinked");
+                case "away" -> m.distance() > 0
+                        ? Component.translatable("gui.riftnavigator.console.fleet_away", blocks(m.distance()))
+                        : Component.translatable("gui.riftnavigator.console.fleet_away_dim",
+                                ClientHooks.dimensionName(m.dimension()));
+                default -> Component.translatable("gui.riftnavigator.console.fleet_unloaded");
+            };
+            CreateStyle.small(graphics, font, Component.literal(font.plainSubstrByWidth(state.getString(),
+                    (int) (w / 0.7f))), x + 10, ry + 10, 0xFF4A4A4A, 0.7f);
+        }
+    }
+
     // --- Liste ---
 
     private void renderList(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -755,6 +863,15 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
                 menu.cells(), view.shipBlocks()), x, y + 5, CreateStyle.TEXT_ON_LIGHT, 0.85f);
         CreateStyle.small(graphics, font, Component.translatable("gui.riftnavigator.console.energy", view.energy()),
                 x, y + 15, 0xFF5A5A5A, 0.85f);
+        // Etat d'amarrage, a gauche des boutons.
+        final boolean docked = !view.dockedTo().isEmpty();
+        final Component dock = docked
+                ? Component.translatable("gui.riftnavigator.console.docked_short", view.dockedTo())
+                : Component.translatable("gui.riftnavigator.console.not_docked_short");
+        final String text = font.plainSubstrByWidth(dock.getString(), (int) (90 / 0.75f));
+        final int right = leftPos + WIDTH - 76;
+        CreateStyle.small(graphics, font, Component.literal(text), right - (int) (font.width(text) * 0.75f), y + 10,
+                docked ? 0xFF2E7D2E : 0xFF5A5A5A, 0.75f);
     }
 
     private String blocks(int n) {
@@ -765,7 +882,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
+        if (button == 0 && (!fleetTab || inRadar(mouseX, mouseY))) {
             final ConsoleViewPayload.Entry e = inRadar(mouseX, mouseY) ? entryAt(mouseX, mouseY) : rowAt(mouseX, mouseY);
             if (e != null) {
                 select(e.id());
@@ -794,7 +911,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
             }
             return;
         }
-        final ConsoleViewPayload.Entry row = rowAt(mouseX, mouseY);
+        final ConsoleViewPayload.Entry row = fleetTab ? null : rowAt(mouseX, mouseY);
         if (row != null) {
             graphics.renderComponentTooltip(font, tooltipLines(row, status(row)), mouseX, mouseY);
             return;

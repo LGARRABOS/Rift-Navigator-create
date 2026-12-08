@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "riftnavigator:block/cell_charger"
+    },
+    "axis=z": {
+      "model": "riftnavigator:block/cell_charger",
+      "y": 90
+    }
+  }
+}

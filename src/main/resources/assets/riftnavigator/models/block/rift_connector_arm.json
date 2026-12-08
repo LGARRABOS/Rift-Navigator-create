@@ -1,0 +1,936 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "brass_block": "create:block/brass_block",
+    "brass_casing": "create:block/brass_casing",
+    "copper_block": "minecraft:block/copper_block",
+    "railway_casing": "create:block/railway_casing",
+    "rift_crystal_active": "riftnavigator:block/rift_crystal_active",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "name": "tete",
+      "from": [
+        3.25,
+        3.25,
+        0.25
+      ],
+      "to": [
+        12.75,
+        12.75,
+        1.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          1
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.25,
+            3.25,
+            12.75,
+            12.75
+          ],
+          "texture": "#brass_casing"
+        },
+        "east": {
+          "uv": [
+            14.25,
+            3.25,
+            15.75,
+            12.75
+          ],
+          "texture": "#brass_casing"
+        },
+        "south": {
+          "uv": [
+            3.25,
+            3.25,
+            12.75,
+            12.75
+          ],
+          "texture": "#brass_casing"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            3.25,
+            1.75,
+            12.75
+          ],
+          "texture": "#brass_casing"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            0.25,
+            12.75,
+            1.75
+          ],
+          "texture": "#brass_casing"
+        },
+        "down": {
+          "uv": [
+            3.25,
+            14.25,
+            12.75,
+            15.75
+          ],
+          "texture": "#brass_casing"
+        }
+      }
+    },
+    {
+      "name": "lum_cristal",
+      "from": [
+        6,
+        6,
+        0
+      ],
+      "to": [
+        10,
+        10,
+        0.25
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "east": {
+          "uv": [
+            15.75,
+            6,
+            16,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "south": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            0.25,
+            10
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            0.25
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        },
+        "down": {
+          "uv": [
+            6,
+            15.75,
+            10,
+            16
+          ],
+          "texture": "#rift_crystal_active",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15
+          }
+        }
+      }
+    },
+    {
+      "name": "griffe0",
+      "from": [
+        3.25,
+        3.25,
+        0
+      ],
+      "to": [
+        5,
+        5,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.125,
+          4.125,
+          0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            11,
+            12.75,
+            12.75
+          ],
+          "texture": "#copper_block"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            11,
+            16,
+            12.75
+          ],
+          "texture": "#copper_block"
+        },
+        "south": {
+          "uv": [
+            3.25,
+            11,
+            5,
+            12.75
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            0.25,
+            12.75
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            0,
+            5,
+            0.25
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            3.25,
+            15.75,
+            5,
+            16
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "griffe1",
+      "from": [
+        11,
+        3.25,
+        0
+      ],
+      "to": [
+        12.75,
+        5,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.875,
+          4.125,
+          0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.25,
+            11,
+            5,
+            12.75
+          ],
+          "texture": "#copper_block"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            11,
+            16,
+            12.75
+          ],
+          "texture": "#copper_block"
+        },
+        "south": {
+          "uv": [
+            11,
+            11,
+            12.75,
+            12.75
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            0.25,
+            12.75
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            11,
+            0,
+            12.75,
+            0.25
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            11,
+            15.75,
+            12.75,
+            16
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "griffe2",
+      "from": [
+        3.25,
+        11,
+        0
+      ],
+      "to": [
+        5,
+        12.75,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          4.125,
+          11.875,
+          0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            3.25,
+            12.75,
+            5
+          ],
+          "texture": "#copper_block"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            3.25,
+            16,
+            5
+          ],
+          "texture": "#copper_block"
+        },
+        "south": {
+          "uv": [
+            3.25,
+            3.25,
+            5,
+            5
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.25,
+            0.25,
+            5
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            0,
+            5,
+            0.25
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            3.25,
+            15.75,
+            5,
+            16
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "griffe3",
+      "from": [
+        11,
+        11,
+        0
+      ],
+      "to": [
+        12.75,
+        12.75,
+        0.25
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          11.875,
+          11.875,
+          0.125
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.25,
+            3.25,
+            5,
+            5
+          ],
+          "texture": "#copper_block"
+        },
+        "east": {
+          "uv": [
+            15.75,
+            3.25,
+            16,
+            5
+          ],
+          "texture": "#copper_block"
+        },
+        "south": {
+          "uv": [
+            11,
+            3.25,
+            12.75,
+            5
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.25,
+            0.25,
+            5
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            11,
+            0,
+            12.75,
+            0.25
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            11,
+            15.75,
+            12.75,
+            16
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "collet",
+      "from": [
+        3.75,
+        3.75,
+        1.75
+      ],
+      "to": [
+        12.25,
+        12.25,
+        2.75
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          2.25
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.75,
+            3.75,
+            12.25,
+            12.25
+          ],
+          "texture": "#brass_block"
+        },
+        "east": {
+          "uv": [
+            13.25,
+            3.75,
+            14.25,
+            12.25
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            3.75,
+            3.75,
+            12.25,
+            12.25
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            1.75,
+            3.75,
+            2.75,
+            12.25
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            3.75,
+            1.75,
+            12.25,
+            2.75
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            13.25,
+            12.25,
+            14.25
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "tige",
+      "from": [
+        4,
+        4,
+        2.75
+      ],
+      "to": [
+        12,
+        12,
+        9.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          6.125
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            6.5,
+            4,
+            13.25,
+            12
+          ],
+          "texture": "#brass_block"
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#brass_block"
+        },
+        "west": {
+          "uv": [
+            2.75,
+            4,
+            9.5,
+            12
+          ],
+          "texture": "#brass_block"
+        },
+        "up": {
+          "uv": [
+            4,
+            2.75,
+            12,
+            9.5
+          ],
+          "texture": "#brass_block"
+        },
+        "down": {
+          "uv": [
+            4,
+            6.5,
+            12,
+            13.25
+          ],
+          "texture": "#brass_block"
+        }
+      }
+    },
+    {
+      "name": "frette0",
+      "from": [
+        3.75,
+        3.75,
+        4.5
+      ],
+      "to": [
+        12.25,
+        12.25,
+        5.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          5
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            10.5,
+            3.75,
+            11.5,
+            12.25
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            3.75,
+            5.5,
+            12.25
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            3.75,
+            4.5,
+            12.25,
+            5.5
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            10.5,
+            12.25,
+            11.5
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "frette1",
+      "from": [
+        3.75,
+        3.75,
+        7.5
+      ],
+      "to": [
+        12.25,
+        12.25,
+        8.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            7.5,
+            3.75,
+            8.5,
+            12.25
+          ],
+          "texture": "#copper_block"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            3.75,
+            8.5,
+            12.25
+          ],
+          "texture": "#copper_block"
+        },
+        "up": {
+          "uv": [
+            3.75,
+            7.5,
+            12.25,
+            8.5
+          ],
+          "texture": "#copper_block"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            7.5,
+            12.25,
+            8.5
+          ],
+          "texture": "#copper_block"
+        }
+      }
+    },
+    {
+      "name": "talon",
+      "from": [
+        3.5,
+        3.5,
+        8.5
+      ],
+      "to": [
+        12.5,
+        12.5,
+        9.5
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          9
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            3.5,
+            12.5,
+            12.5
+          ],
+          "texture": "#railway_casing"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            3.5,
+            7.5,
+            12.5
+          ],
+          "texture": "#railway_casing"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            3.5,
+            12.5,
+            12.5
+          ],
+          "texture": "#railway_casing"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            3.5,
+            9.5,
+            12.5
+          ],
+          "texture": "#railway_casing"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            8.5,
+            12.5,
+            9.5
+          ],
+          "texture": "#railway_casing"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            6.5,
+            12.5,
+            7.5
+          ],
+          "texture": "#railway_casing"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        135,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -135,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "scale": [
+        0.63,
+        0.63,
+        0.63
+      ]
+    },
+    "fixed": {
+      "translation": [
+        0,
+        0,
+        1.5
+      ]
+    }
+  }
+}

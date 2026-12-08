@@ -13,7 +13,7 @@ import java.util.UUID;
 public record ConsoleActionPayload(BlockPos pos, Action action, @Nullable UUID anchor) implements CustomPacketPayload {
 
     public enum Action {
-        REFRESH, SELECT, FORGET, JUMP, CANCEL
+        REFRESH, SELECT, FORGET, JUMP, CANCEL, LINK, UNLINK, RECALL
     }
 
     public static final Type<ConsoleActionPayload> TYPE = new Type<>(RiftNavigator.id("console_action"));

@@ -63,7 +63,10 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         this.tier = tier;
         final double pillarTop = tier == 2 ? 16 : 15;
         final double c0 = tier == 2 ? 4.5 : 5;
-        this.shape = Shapes.or(
+        this.shape = tier == 3
+                // Balise en laiton (fil des modeles) : socle plein, puis colonne, collier, cardan et cristal.
+                ? Shapes.or(box(0, 0, 0, 16, 5, 16), box(2, 5, 2, 14, 16, 14))
+                : Shapes.or(
                 box(0, 0, 0, 16, 4, 16),
                 box(tier == 2 ? 2 : 3, 4, tier == 2 ? 2 : 3, tier == 2 ? 14 : 13, 8, tier == 2 ? 14 : 13),
                 box(0, 4, 0, 3, pillarTop, 3), box(13, 4, 0, 16, pillarTop, 3),
@@ -94,6 +97,17 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         return new DimensionalAnchorBlockEntity(pos, state);
     }
 
+    @Nullable
+    @Override
+    public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        if (tier != 3 || level.isClientSide) {
+            return null;
+        }
+        return createTickerHelper(type, RiftContent.ANCHOR_BE.get(),
+                (l, p, s, be) -> be.mothershipTick());
+    }
+
     public static boolean canEdit(Player player, AnchorRecord record) {
         return record.isOwner(player.getUUID()) || (player.isCreative() && player.hasPermissions(2));
     }
@@ -106,7 +120,19 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         final Level level = context.getLevel();
         final BlockPos pos = context.getClickedPos();
         final Player player = context.getPlayer();
-        if (Sable.HELPER.isInPlotGrid(level, pos)) {
+        final boolean onShip = Sable.HELPER.isInPlotGrid(level, pos);
+        if (tier == 3) {
+            // Ancre de vaisseau-mere : seulement sur un vaisseau, et pas de regle d'espacement (elle bouge).
+            if (!onShip) {
+                if (player != null && !level.isClientSide) {
+                    player.displayClientMessage(Component.translatable("message.riftnavigator.anchor.mothership_ground")
+                            .withStyle(ChatFormatting.RED), true);
+                }
+                return null;
+            }
+            return super.getStateForPlacement(context);
+        }
+        if (onShip) {
             if (player != null && !level.isClientSide) {
                 player.displayClientMessage(Component.translatable("message.riftnavigator.anchor.on_ship")
                         .withStyle(ChatFormatting.RED), true);
@@ -131,8 +157,13 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
+        placed(level, pos, placer, stack);
+    }
+
+    /** Pose par un joueur : fiche avec proprietaire (aussi pour l'ancre connecteur). */
+    public static void placed(Level level, BlockPos pos, @Nullable LivingEntity placer, ItemStack stack) {
         if (!(level instanceof ServerLevel serverLevel)
-                || !(level.getBlockEntity(pos) instanceof DimensionalAnchorBlockEntity be)) {
+                || !(level.getBlockEntity(pos) instanceof AnchorHolder be)) {
             return;
         }
         final AnchorRegistry registry = AnchorRegistry.get(serverLevel.getServer());
@@ -141,10 +172,12 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
             registry.remove(be.getAnchorId());
         }
         final Component customName = stack.get(DataComponents.CUSTOM_NAME);
-        final AnchorRecord record = registry.create(null, tier, serverLevel.dimension(), pos,
+        final AnchorRecord record = registry.create(null, be.tier(), serverLevel.dimension(), pos,
                 placer instanceof Player p ? p.getUUID() : null,
                 placer instanceof Player p ? p.getGameProfile().getName() : "",
                 customName != null ? customName.getString() : null, serverLevel.random);
+        record.blockPos = pos.immutable();
+        record.mobile = be.tier() == 4 && Sable.HELPER.isInPlotGrid(level, pos);
         be.setAnchorId(record.id);
         if (placer instanceof ServerPlayer player) {
             player.displayClientMessage(Component.translatable("message.riftnavigator.anchor.placed",
@@ -154,8 +187,10 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel
-                && level.getBlockEntity(pos) instanceof DimensionalAnchorBlockEntity be && be.getAnchorId() != null) {
+        // Vaisseau-mere : Sable retire et repose les blocs quand il assemble ou change de monde ; la fiche n'est
+        // effacee que si un joueur casse le bloc (AnchorProtection.onBreak).
+        if (tier != 3 && !state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel
+                && level.getBlockEntity(pos) instanceof AnchorHolder be && be.getAnchorId() != null) {
             AnchorRegistry.get(serverLevel.getServer()).remove(be.getAnchorId());
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -166,13 +201,19 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
+        return engrave(stack, level, pos, player, hand);
+    }
+
+    /** Clic droit avec une cle vierge : grave la cle (aussi pour l'ancre connecteur). */
+    public static ItemInteractionResult engrave(ItemStack stack, Level level, BlockPos pos, Player player,
+                                                InteractionHand hand) {
         if (!stack.is(RiftContent.ANCHOR_KEY.get()) || AnchorKeyItem.data(stack) != null) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide) {
             return ItemInteractionResult.SUCCESS;
         }
-        if (!(level.getBlockEntity(pos) instanceof DimensionalAnchorBlockEntity be)) {
+        if (!(level.getBlockEntity(pos) instanceof AnchorHolder be)) {
             return ItemInteractionResult.FAIL;
         }
         final AnchorRecord record = be.record();
@@ -200,11 +241,16 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        return interact(level, pos, player);
+    }
+
+    /** Clic droit main vide : ecran de reglage (proprietaire) ou fiche de l'ancre. */
+    public static InteractionResult interact(Level level, BlockPos pos, Player player) {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
         if (!(player instanceof ServerPlayer serverPlayer)
-                || !(level.getBlockEntity(pos) instanceof DimensionalAnchorBlockEntity be)) {
+                || !(level.getBlockEntity(pos) instanceof AnchorHolder be)) {
             return InteractionResult.PASS;
         }
         final AnchorRecord record = be.record();
@@ -214,7 +260,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
             return InteractionResult.CONSUME;
         }
         if (canEdit(player, record)) {
-            ServerViews.openAnchor(serverPlayer, record);
+            ServerViews.openAnchor(serverPlayer, record, pos);
         } else {
             player.displayClientMessage(Component.translatable("message.riftnavigator.anchor.info",
                     record.name, record.code, record.tier, record.ownerName,
@@ -227,7 +273,8 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("block.riftnavigator.dimensional_anchor.hint" + (tier == 2 ? "_t2" : ""))
+        tooltip.add(Component.translatable(tier == 3 ? "block.riftnavigator.mothership_anchor.hint"
+                        : "block.riftnavigator.dimensional_anchor.hint" + (tier == 2 ? "_t2" : ""))
                 .withStyle(ChatFormatting.GRAY));
     }
 }

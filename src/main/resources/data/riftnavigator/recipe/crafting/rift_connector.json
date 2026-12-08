@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "simulated:docking_connector"
+    },
+    "R": {
+      "item": "riftnavigator:rift_dust"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    }
+  },
+  "pattern": [
+    " D ",
+    "RCR"
+  ],
+  "result": {
+    "id": "riftnavigator:rift_connector"
+  }
+}

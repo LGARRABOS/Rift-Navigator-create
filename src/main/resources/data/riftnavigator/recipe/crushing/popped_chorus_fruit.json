@@ -1,0 +1,15 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:popped_chorus_fruit"
+    }
+  ],
+  "processing_time": 100,
+  "results": [
+    {
+      "id": "riftnavigator:rift_dust",
+      "chance": 0.15
+    }
+  ]
+}

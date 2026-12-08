@@ -27,8 +27,19 @@ public interface ShipWarpService {
      * Comme {@link #warp(ServerSubLevel, ServerLevel, Vector3dc)}, avec la vitesse lineaire donnee au vaisseau a
      * l'arrivee ({@code null} = il garde la sienne).
      */
+    default WarpResult warp(ServerSubLevel ship, ServerLevel target, Vector3dc position,
+                            @javax.annotation.Nullable Vector3dc velocity) {
+        return warp(ship, target, position, velocity, null);
+    }
+
+    /**
+     * Comme {@link #warp(ServerSubLevel, ServerLevel, Vector3dc, Vector3dc)}, en tournant aussi le vaisseau (et son
+     * groupe) de {@code rotation} autour de sa position logique. Avec une rotation (amarrage a une ancre connecteur),
+     * le vaisseau arrive immobile et n'est pas remis a plat.
+     */
     WarpResult warp(ServerSubLevel ship, ServerLevel target, Vector3dc position,
-                    @javax.annotation.Nullable Vector3dc velocity);
+                    @javax.annotation.Nullable Vector3dc velocity,
+                    @javax.annotation.Nullable org.joml.Quaterniondc rotation);
 
     /** Vitesse lineaire actuelle du vaisseau (blocs/s), ou null. */
     @javax.annotation.Nullable

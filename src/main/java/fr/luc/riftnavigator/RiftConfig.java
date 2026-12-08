@@ -24,6 +24,7 @@ public final class RiftConfig {
     public static final ModConfigSpec.DoubleValue COST_BLOCKS_PER_UNIT;
     public static final ModConfigSpec.DoubleValue COST_SHIP_SIZE_DIVISOR;
     public static final ModConfigSpec.DoubleValue COST_CROSS_DIMENSION;
+    public static final ModConfigSpec.DoubleValue COST_CONNECTOR;
 
     // Charge en rotation : E = energyBase x (1 + N / energyShipDivisor) kSU.s, a chargeStress SU
     public static final ModConfigSpec.IntValue CHARGE_STRESS;
@@ -48,6 +49,11 @@ public final class RiftConfig {
     public static final ModConfigSpec.DoubleValue FLYWHEEL_STORAGE_PER_MASS;
     public static final ModConfigSpec.IntValue FLYWHEEL_OUTPUT_PER_MASS;
     public static final ModConfigSpec.IntValue FLYWHEEL_MAX_MASSES;
+
+    // Chargeur de cellules
+    public static final ModConfigSpec.IntValue CHARGER_UNITS_PER_DUST;
+    public static final ModConfigSpec.DoubleValue CHARGER_SECONDS_PER_UNIT;
+    public static final ModConfigSpec.DoubleValue CHARGER_STRESS;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -76,6 +82,8 @@ public final class RiftConfig {
                 .defineInRange("shipSizeDivisor", 1000.0, 1.0, 1_000_000.0);
         COST_CROSS_DIMENSION = b.comment("Multiplicateur d'un saut qui change de dimension")
                 .defineInRange("crossDimension", 1.5, 1.0, 100.0);
+        COST_CONNECTOR = b.comment("Multiplicateur pour un saut vers une ancre connecteur (amarrage)")
+                .defineInRange("connector", 1.25, 1.0, 100.0);
         b.pop();
 
         b.comment("Charge en rotation du generateur").push("charge");
@@ -124,6 +132,15 @@ public final class RiftConfig {
                 .defineInRange("outputPerMass", 1024, 0, 1_000_000);
         FLYWHEEL_MAX_MASSES = b.comment("Nombre maximal de masses comptees autour d'un palier")
                 .defineInRange("maxMasses", 64, 1, 80);
+        b.pop();
+
+        b.comment("Chargeur de cellules").push("charger");
+        CHARGER_UNITS_PER_DUST = b.comment("Unites de charge (UC) apportees par une poussiere de faille")
+                .defineInRange("unitsPerDust", 4, 1, 64);
+        CHARGER_SECONDS_PER_UNIT = b.comment("Secondes par UC a 128 tr/min (proportionnel a la vitesse)")
+                .defineInRange("secondsPerUnit", 1.25, 0.05, 600.0);
+        CHARGER_STRESS = b.comment("Impact de stress, en SU par tr/min")
+                .defineInRange("stressPerRpm", 8.0, 0.0, 1024.0);
         b.pop();
 
         SPEC = b.build();

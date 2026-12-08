@@ -70,7 +70,7 @@ repositories {
     maven {
         // Veil (rendu, lueur), deja embarque dans Sable : seulement pour compiler
         url = 'https://maven.blamejared.com'
-        content { includeGroup('foundry.veil') }
+        content { includeGroup('foundry.veil'); includeGroup('mezz.jei') }
     }
     maven {
         url = 'https://api.modrinth.com/maven'
@@ -100,6 +100,9 @@ dependencies {
 
     // Create: Aeronautics (inclut Simulated et Offroad), seulement pour tester en jeu
     localRuntime("maven.modrinth:create-aeronautics:${aeronautics_modrinth}") { transitive = false }
+
+    // JEI (recettes), seulement pour tester en jeu (demande de Luc)
+    localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
 
     // JourneyMap (minicarte et waypoints), seulement pour tester en jeu
     localRuntime("maven.modrinth:journeymap:${journeymap_modrinth}") { transitive = false }

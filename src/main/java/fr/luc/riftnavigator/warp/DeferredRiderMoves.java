@@ -44,7 +44,7 @@ public final class DeferredRiderMoves {
     }
 
     /** Lance une action apres quelques ticks serveur. */
-    static void later(int ticks, Runnable task) {
+    public static void later(int ticks, Runnable task) {
         TASKS.add(new Object[]{new int[]{ticks}, task});
     }
 

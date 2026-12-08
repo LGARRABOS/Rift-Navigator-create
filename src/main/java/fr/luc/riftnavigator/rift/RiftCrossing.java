@@ -139,7 +139,9 @@ public final class RiftCrossing {
                 current.z + (target.z - current.z) * 0.25);
         // Rotation : ramenee vers la position a plat (cap garde), sinon la trainee fait basculer le vaisseau.
         final Vector3d level0 = fr.luc.riftnavigator.warp.ShipStabilizer.correction(ship.logicalPose().orientation());
-        final Vector3d spin = angular == null ? level0 : angular.lerp(level0, 0.3);
+        // Rotation autour de la verticale coupee : la trainee (vaisseau fille amarre sur le cote) faisait tourner le
+        // cap d'environ 1 degre a chaque saut (mesure au serveur).
+        final Vector3d spin = angular == null ? level0 : angular.mul(1, 0, 1).lerp(level0, 0.3);
         pipeline.resetVelocity(ship);
         pipeline.addLinearAndAngularVelocity(ship, linear, spin);
         pipeline.wakeUp(ship);

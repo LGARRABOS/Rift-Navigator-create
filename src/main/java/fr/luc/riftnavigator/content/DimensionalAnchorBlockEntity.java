@@ -1,5 +1,8 @@
 package fr.luc.riftnavigator.content;
 
+import fr.luc.riftnavigator.anchor.AnchorRules;
+import net.minecraft.world.phys.Vec3;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.Sable;
 import fr.luc.riftnavigator.RiftNavigator;
 import fr.luc.riftnavigator.anchor.AnchorRecord;
@@ -15,7 +18,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /** Entite de bloc d'une ancre : ne garde que l'identifiant, la fiche complete est dans {@link AnchorRegistry}. */
-public class DimensionalAnchorBlockEntity extends BlockEntity {
+public class DimensionalAnchorBlockEntity extends BlockEntity implements AnchorHolder {
 
     @Nullable
     private UUID anchorId;
@@ -24,26 +27,21 @@ public class DimensionalAnchorBlockEntity extends BlockEntity {
         super(RiftContent.ANCHOR_BE.get(), pos, state);
     }
 
+    @Override
     @Nullable
     public UUID getAnchorId() {
         return anchorId;
     }
 
-    void setAnchorId(@Nullable UUID anchorId) {
+    @Override
+    public void setAnchorId(@Nullable UUID anchorId) {
         this.anchorId = anchorId;
         setChanged();
     }
 
+    @Override
     public int tier() {
         return getBlockState().getBlock() instanceof DimensionalAnchorBlock anchor ? anchor.tier : 1;
-    }
-
-    @Nullable
-    public AnchorRecord record() {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return null;
-        }
-        return AnchorRegistry.get(serverLevel.getServer()).get(anchorId);
     }
 
     /**
@@ -53,7 +51,11 @@ public class DimensionalAnchorBlockEntity extends BlockEntity {
     @Override
     public void onLoad() {
         super.onLoad();
-        if (!(level instanceof ServerLevel serverLevel) || Sable.HELPER.isInPlotGrid(this)) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        // Une ancre T1/T2 embarquee (vaisseau assemble autour d'elle) reste inactive.
+        if (tier() != 3 && Sable.HELPER.isInPlotGrid(this)) {
             return;
         }
         final AnchorRegistry registry = AnchorRegistry.get(serverLevel.getServer());
@@ -65,6 +67,18 @@ public class DimensionalAnchorBlockEntity extends BlockEntity {
         anchorId = record.id;
         setChanged();
         RiftNavigator.LOGGER.info("Ancre {} reinscrite au registre ({})", record.code, worldPosition);
+    }
+
+    /**
+     * Ancre de vaisseau-mere (tier 3), cote serveur, deux fois par seconde : recopie dans la fiche la position du
+     * bloc dans le monde, le haut du vaisseau et son identifiant Sable. Le portail d'arrivee est calcule a partir de
+     * la fiche au moment de la sortie du sous-espace : il suit donc le vaisseau-mere. Sans mise a jour (vaisseau
+     * decharge ou desassemble), l'ancre devient indisponible apres {@link AnchorRules#MOTHERSHIP_STALE_TICKS}.
+     */
+    public void mothershipTick() {
+        if (level instanceof ServerLevel serverLevel && serverLevel.getGameTime() % 10 == 0) {
+            fr.luc.riftnavigator.anchor.MobileAnchors.track(serverLevel, worldPosition, record());
+        }
     }
 
     @Override

@@ -1,0 +1,98 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "riftnavigator:dimensional_anchor_t2"
+  },
+  "loops": 3,
+  "results": [
+    {
+      "id": "riftnavigator:mothership_anchor"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_anchor"
+        },
+        {
+          "item": "minecraft:nether_star"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_anchor"
+        },
+        {
+          "type": "neoforge:components",
+          "items": "riftnavigator:rift_cell_reinforced",
+          "components": {
+            "riftnavigator:cell_charge": 32
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_anchor"
+        },
+        {
+          "item": "minecraft:elytra"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_anchor"
+        },
+        {
+          "item": "riftnavigator:rift_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "riftnavigator:incomplete_anchor"
+        }
+      ],
+      "results": [
+        {
+          "id": "riftnavigator:incomplete_anchor"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "riftnavigator:incomplete_anchor"
+  }
+}

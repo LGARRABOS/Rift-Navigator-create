@@ -30,6 +30,11 @@ public final class RiftClient {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(RiftContent.RIFT.get(), RiftRenderer::new);
         event.registerBlockEntityRenderer(RiftContent.EMITTER_BE.get(), EmitterBeamRenderer::new);
+        event.registerBlockEntityRenderer(RiftContent.CELL_CHARGER_BE.get(), CellChargerRenderer::new);
+        event.registerBlockEntityRenderer(RiftContent.GENERATOR_BE.get(), KineticRotorRenderer.generator());
+        event.registerBlockEntityRenderer(RiftContent.FLYWHEEL_BEARING_BE.get(), KineticRotorRenderer.flywheel());
+        event.registerBlockEntityRenderer(RiftContent.RIFT_CONNECTOR_BE.get(), ConnectorArmRenderer::new);
+        event.registerBlockEntityRenderer(RiftContent.CONNECTOR_ANCHOR_BE.get(), ConnectorArmRenderer::new);
     }
 
     /** Ciel anime du sous-espace. */
@@ -44,16 +49,25 @@ public final class RiftClient {
         event.register(EmitterBeamRenderer.CRYSTAL);
         event.register(EmitterBeamRenderer.CRYSTAL_T2);
         event.register(EmitterBeamRenderer.CRYSTAL_T3);
+        // Rotors du generateur et du palier de volant (le blockstate ne dessine que le bati).
+        event.register(KineticRotorRenderer.GENERATOR_ROTOR);
+        event.register(KineticRotorRenderer.GENERATOR_ROTOR_CHARGING);
+        event.register(KineticRotorRenderer.FLYWHEEL_ROTOR);
+        event.register(ConnectorArmRenderer.ARM);
     }
 
     /** Icones selon l'etat : cle vierge ou gravee, cellule vide ou chargee (overrides des modeles d'objet). */
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            net.createmod.ponder.foundation.PonderIndex.addPlugin(new fr.luc.riftnavigator.client.ponder.RiftPonderPlugin());
             ItemProperties.register(RiftContent.ANCHOR_KEY.get(),
                     ResourceLocation.fromNamespaceAndPath(RiftNavigator.MOD_ID, "blank"),
                     (stack, level, entity, seed) -> stack.has(RiftContent.ANCHOR_KEY_DATA.get()) ? 0f : 1f);
             ItemProperties.register(RiftContent.RIFT_CELL.get(),
+                    ResourceLocation.fromNamespaceAndPath(RiftNavigator.MOD_ID, "empty"),
+                    (stack, level, entity, seed) -> RiftCellItem.charge(stack) == 0 ? 1f : 0f);
+            ItemProperties.register(RiftContent.RIFT_CELL_REINFORCED.get(),
                     ResourceLocation.fromNamespaceAndPath(RiftNavigator.MOD_ID, "empty"),
                     (stack, level, entity, seed) -> RiftCellItem.charge(stack) == 0 ? 1f : 0f);
         });

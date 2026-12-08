@@ -1,0 +1,19 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "riftnavigator:raw_rift"
+    }
+  ],
+  "processing_time": 250,
+  "results": [
+    {
+      "id": "riftnavigator:rift_dust",
+      "count": 2
+    },
+    {
+      "id": "riftnavigator:rift_dust",
+      "chance": 0.25
+    }
+  ]
+}

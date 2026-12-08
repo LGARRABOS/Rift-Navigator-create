@@ -45,7 +45,7 @@ import java.util.List;
 public class RiftGeneratorBlock extends RotatedPillarKineticBlock implements IBE<RiftGeneratorBlockEntity> {
 
     /** Cles des autres mods (tag commun). */
-    static final TagKey<Item> WRENCHES =
+    public static final TagKey<Item> WRENCHES =
             TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"));
 
     /** Vrai pendant la charge : le modele change (voir le blockstate). */

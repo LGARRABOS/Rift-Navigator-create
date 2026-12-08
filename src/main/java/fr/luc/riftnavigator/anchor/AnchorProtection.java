@@ -1,7 +1,7 @@
 package fr.luc.riftnavigator.anchor;
 
 import fr.luc.riftnavigator.content.DimensionalAnchorBlock;
-import fr.luc.riftnavigator.content.DimensionalAnchorBlockEntity;
+import fr.luc.riftnavigator.content.AnchorHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -16,7 +16,7 @@ public final class AnchorProtection {
     }
 
     public static void onBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getLevel().getBlockEntity(event.getPos()) instanceof DimensionalAnchorBlockEntity be)) {
+        if (!(event.getLevel().getBlockEntity(event.getPos()) instanceof AnchorHolder be)) {
             return;
         }
         final AnchorRecord record = be.record();
@@ -24,6 +24,13 @@ public final class AnchorProtection {
             event.setCanceled(true);
             event.getPlayer().displayClientMessage(Component.translatable("message.riftnavigator.anchor.not_owner",
                     record.ownerName).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        // Ancre de vaisseau-mere ou connecteur cassee par un joueur : la fiche disparait (onRemove ne l'efface pas :
+        // Sable retire et repose les blocs a l'assemblage, ce qui changeait le code de l'ancre).
+        if (record != null && (record.isMothership() || record.isConnector())
+                && event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+            fr.luc.riftnavigator.anchor.AnchorRegistry.get(level.getServer()).remove(record.id);
         }
     }
 }

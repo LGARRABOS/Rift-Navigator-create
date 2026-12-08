@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "docked=false,facing=north": {
+      "model": "riftnavigator:block/rift_connector"
+    },
+    "docked=true,facing=north": {
+      "model": "riftnavigator:block/rift_connector_docked"
+    },
+    "docked=false,facing=east": {
+      "model": "riftnavigator:block/rift_connector",
+      "y": 90
+    },
+    "docked=true,facing=east": {
+      "model": "riftnavigator:block/rift_connector_docked",
+      "y": 90
+    },
+    "docked=false,facing=south": {
+      "model": "riftnavigator:block/rift_connector",
+      "y": 180
+    },
+    "docked=true,facing=south": {
+      "model": "riftnavigator:block/rift_connector_docked",
+      "y": 180
+    },
+    "docked=false,facing=west": {
+      "model": "riftnavigator:block/rift_connector",
+      "y": 270
+    },
+    "docked=true,facing=west": {
+      "model": "riftnavigator:block/rift_connector_docked",
+      "y": 270
+    },
+    "docked=false,facing=up": {
+      "model": "riftnavigator:block/rift_connector",
+      "x": 270
+    },
+    "docked=true,facing=up": {
+      "model": "riftnavigator:block/rift_connector_docked",
+      "x": 270
+    },
+    "docked=false,facing=down": {
+      "model": "riftnavigator:block/rift_connector",
+      "x": 90
+    },
+    "docked=true,facing=down": {
+      "model": "riftnavigator:block/rift_connector_docked",
+      "x": 90
+    }
+  }
+}

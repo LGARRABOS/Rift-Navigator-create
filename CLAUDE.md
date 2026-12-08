@@ -138,7 +138,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 - `api/RiftJumpEvent` publie sur `NeoForge.EVENT_BUS` apres chaque saut reussi.
 - `RiftGeneratorBlockEntity` implemente `Clearable` : sinon Sable, a l'assemblage, lachait les cellules au sol en plus
   de les copier dans le vaisseau (duplication).
-- Packages prévus : `kinetics`, `compat`, `data`.
+- `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons
 
@@ -190,7 +190,6 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - radar dans `ConsoleScreen` (nord en haut, cap = inverse de la face de la console tournée par le vaisseau, envoyé
        dans `ConsoleViewPayload.heading` ; `Entry.local/dx/dz`), liste à droite, pastilles des autres dimensions.
      Vérifié au serveur : charge + alerte + saut de 577 blocs sans erreur. Scan, radar et alerte non vus hors jeu.
-   - Pas de rendu animé pour le générateur ni les volants (modèles fixes) avant le jalon 4.
 3. ✅ **Terminé, validé en jeu par Luc le 7 décembre 2026** (3a et fin du jalon 3, nouveau vaisseau de test, coût en
    cellules entières). Failles visibles (entités), passagers (mort si non assis dans un siège Create), dimensions, sauvegardes.
    - **3a validé en jeu par Luc le 7 décembre 2026** (demande de Luc : effets dans l'esprit de Create Expeditions,
@@ -255,7 +254,76 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      `renderPlayerInventory` (`AllGuiTextures.PLAYER_INVENTORY`, 176 x 108, premier emplacement à +8, +18), aperçu 3D du
      bloc à droite de la fenêtre (`GuiGameElement.of(state)`, translate + scale 40, rotateX -22, rotateY 63, comme
      `AbstractStationScreen`).
-4. **Prochain.** Recettes, chargeur de cellules, cellules renforcées, ancre de vaisseau-mère, textures, Ponder, traductions.
+4. ✅ **Terminé** (8 décembre 2026, validé en jeu par Luc). Découpage approuvé par Luc : 4a économie, 4b ancre de
+   vaisseau-mère, 4c ancre connecteur, 4d animations, Ponder, traductions. Plan mis à jour (4a à 4c).
+   - **4a vérifié au serveur** : `rift_dust`, `rift_core`, `rift_cell_reinforced` (32 UC, `RiftCellItem.REINFORCED_CAPACITY`),
+     objets `incomplete_*` (`SequencedAssemblyItem`), recettes Create dans `data/riftnavigator/recipe` (concassage,
+     mélange chauffé, assemblages séquencés, fabrication mécanique) et `AnchorKeyCopyRecipe` (1 clé gravée + N vierges =
+     N copies, l'original reste). Simplifications de Luc : la cellule renforcée sort de l'assemblage séquencé sans mélange
+     surchauffé ; le chargeur (`CellChargerBlock` `HorizontalAxisKineticBlock`, `CellChargerBlockEntity`, rendu
+     `client/CellChargerRenderer`) ajoute 1 UC à la fois : 1 poussière = 4 UC, 1,25 s par UC à 128 tr/min, 8 SU par tr/min
+     (config `charger`). Automatisation par `automation()` : on insère cellules et poussière, on n'extrait que les
+     cellules pleines. Au-delà de la portée : `CELL_SLOTS x REINFORCED_CAPACITY`.
+   - **4b vérifié au serveur** : `mothership_anchor` (tier 3 de `DimensionalAnchorBlock`, posée seulement sur un
+     vaisseau). `AnchorRecord` : dimension et position mobiles, `mothership` (UUID du sous-niveau), `mobile`, `blockPos`,
+     `lastSeen` / `topY` transitoires. `anchor/MobileAnchors.track` toutes les 10 ticks depuis l'entité de bloc.
+     `AnchorRules` : arrivée à 30 blocs au moins au-dessus du haut de la boîte du vaisseau-mère, « introuvable » après
+     100 ticks sans nouvelle (la fiche reste, bouton Oublier), refus vers sa propre ancre. `AnchorHolder` : interface
+     commune des entités de bloc d'ancre. `AnchorProtection.onBreak` retire la fiche des ancres mère et connecteur.
+   - **4c vérifié au serveur, refait le 7 décembre 2026** (demande de Luc après un essai en jeu : pas de redstone, pas
+     d'espace) : `content/RiftConnectorBlock` / `RiftConnectorBlockEntity` (« connecteur de faille », FACING + `docked`),
+     bloc à nous, **plus aucune dépendance à Simulated** (tâche `extractSimulated` retirée de build.gradle).
+     Amarrage automatique quand deux faces avant se font face (à l'écart d'amarrage près, < 25°) : liaison fixe de Sable
+     (`FixedConstraintConfiguration(faceA, faceB, qA⁻¹·qB corrigée pour faces opposées)`, `pipeline.addConstraint`,
+     contacts coupés) créée par le « meneur », recréée si invalide (chargement, changement de dimension) ; les deux
+     côtés gardent le partenaire (UUID du sous-niveau ou monde + position) ; `sable$getConnectionDependencies` le
+     déclare. Détachement : clic droit, clé, bloc cassé, ou `ConnectorDocking.release` au départ d'un saut (les
+     connecteurs du vaisseau qui part ; les vaisseaux amarrés à ses ancres connecteur partent avec lui) ; ensuite il
+     faut s'écarter de 1,5 bloc avant de se raccrocher. `ConnectorAnchorBlock/BlockEntity` héritent du connecteur
+     (pas d'amarrage ancre-ancre, réinscription au premier tick). `jump/ConnectorDocking` : connecteur de saut = un
+     connecteur de faille du vaisseau, faces séparées d'un bloc (voir le changement du 8 décembre ci-dessous), `lockLater` → `dockTo`.
+     **`warp/ShipGroup`** remplace `SubLevelWarper.getSubLevelGroup` partout (bug vu au serveur quand les connecteurs étaient
+     collés : la fille amarrée emportait la mère en repartant, car les boîtes se touchaient) : un vaisseau qui a sa propre console
+     n'est entraîné que par une dépendance de connexion. Serveur (7 décembre, connecteurs alors collés) : amarrage (faces à 0,001 bloc), liaison tenue en
+     poussant la mère, mère qui saute avec la fille (centres 12,79 → 12,85), fille qui repart seule (mère immobile),
+     ré-amarrage. Coût : les vaisseaux amarrés aux ancres connecteur du vaisseau qui saute
+     comptent dans ses blocs (`ShipGroup.carried`, `JumpService.countBlocks` ; décision de Luc ; serveur : 883 + 213 = 1 096 blocs).
+     Vaisseaux de test de l'amarrage : `riftnavigator_daughter_ship` (7 x 7 x 13, connecteur de faille à la poupe) et
+     `riftnavigator_mothership` (13 x 9 x 29, ancre de vaisseau-mère, une ancre connecteur par flanc, émetteur T2,
+     cellules renforcées), générés par `tools/make_ships.py`. **À retirer du jar.** JEI 19.27.0.340 en `localRuntime`
+     (maven.blamejared.com, demande de Luc).
+     Changement du 8 décembre 2026 (Luc) : on garde l'effet du connecteur qui s'allonge. Deux connecteurs amarrés sont
+     séparés d'un bloc (`RiftConnectorBlockEntity.GAP`). La liaison Sable relie les bouts de bras (`localTip`, à un
+     demi-bloc devant la face), et `ConnectorDocking.DOCK_DISTANCE` vaut 2. Le bras (`block/rift_connector_arm`, commun
+     aux deux blocs) est rendu par `client/ConnectorArmRenderer`, qui le sort de 8 px en 10 ticks selon l'état amarré,
+     synchronisé au client. Flotte (`jump/Fleet`) : la console a un onglet « Flotte et amarrage » qui montre à quoi le
+     vaisseau est amarré, son vaisseau-mère et ses vaisseaux fille. Sur la mère, on peut lier un vaisseau amarré à une
+     de ses ancres connecteur (stocké dans la console de la mère : `daughters`, et dans celle de la fille : `mother`),
+     le délier ou le rappeler. Le rappel lance la charge de la fille vers une ancre connecteur libre de la mère ; c'est
+     la fille qui paie, avec ses cellules (choix de Luc), et elle doit être chargée. Faille de départ : Dimensional
+     Sable emmenait les entités proches, dont la faille traversée, dans le sous-espace. `SableShipWarpService` les
+     écarte de 4096 blocs en Y pendant le saut inter-dimensions. Test serveur du 8 décembre : écart des faces
+     1,000 bloc, et la fille amarrée suit la mère (1 096 blocs comptés).
+     Corrections du 8 décembre après essai en jeu (vérifiées au serveur) : la liaison garde l'orientation relative
+     fixée au premier amarrage (`relative`, sauvegardée), arrondie au quart de tour (`snapToGrid`) ; sinon la fille
+     ressortait penchée après chaque changement de monde. **Approche animée** : vers une ancre connecteur, le vaisseau
+     sort à `APPROACH_DISTANCE` (6 blocs) de sa place si le couloir est libre (`Placement.canApproach`), avance à
+     2 blocs/s (`ConnectorDocking.arrive` / `approach`) et s'arrime en arrivant ; sinon (ou après 10 s) il est placé
+     amarré. Faille d'arrivée derrière lui (`Placement.riftCenter`, tournée vers l'ancre). Prise élargie : 1,5 bloc et
+     35° (recherche autour du point attendu), réarmement à 2,5 blocs, et clic droit sur un connecteur libre =
+     amarrage immédiat (`dockNow`). Cap verrouillé après la sortie (`ShipStabilizer.hold(..., heading)`, cap du
+     départ) : un vaisseau fille amarré faisait tourner l'ensemble de 1,4° par saut, il reste 0,1°. Rotation verticale
+     coupée pendant l'aspiration (`RiftCrossing.pull`). Fissure d'annonce (`ArrivalAlert.preview`) seulement pour un
+     saut direct : par le sous-espace, la faille d'arrivée ne s'ouvre qu'à la sortie.
+   - **4d fait** : Ponder (`client/ponder/RiftPonderPlugin`, `RiftPonderScenes`, enregistré dans
+     `RiftClient.clientSetup` par `PonderIndex.addPlugin`) : 6 scènes (générateur + émetteur + console, ancres + clé,
+     chargeur, volant, ancre connecteur, ancre de vaisseau-mère), catégorie `riftnavigator:rift_navigation`. Structures
+     `assets/riftnavigator/ponder/*.nbt` générées par `tools/make_ponder.py`. Textes dans les fichiers de langue
+     (`riftnavigator.ponder.<scène>.header` / `.text_N`, numérotés dans l'ordre des appels à `text(...)`), FR et EN.
+     Animations : le blockstate du générateur et du palier dessine le bâti (`*_static`, `rift_generator_static_charging`),
+     `client/KineticRotorRenderer` (BER) dessine le rotor (`*_rotor`, axe Y, pivot au centre, découpés par le fil des
+     modèles) tourné sur l'axe du bloc à l'angle de Create (`KineticBlockEntityRenderer.getAngleForBe`) ; rotor
+     `rift_generator_rotor_charging` pendant la charge. Les objets gardent les modèles complets.
 5. Compat CC: Tweaked, Jade, JEI, Display Link, protections de zones ; publication.
 - **Jalon bonus (plus tard, décision de Luc du 7 décembre 2026)** : vrais portails transparents faits maison,
   compatibles avec Sable, qui montrent l'autre dimension en direct (comme Immersive Portals, qui est écarté). Très gros

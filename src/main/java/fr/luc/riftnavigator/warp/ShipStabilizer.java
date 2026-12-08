@@ -9,6 +9,7 @@ import org.joml.Quaterniond;
 import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 
+import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
@@ -42,7 +43,12 @@ public final class ShipStabilizer {
 
     /** Vitesse angulaire (repere du monde, rad/s) qui ramene {@code orientation} vers la position a plat. */
     public static Vector3d correction(Quaterniondc orientation) {
-        final Quaterniond error = levelTarget(orientation).mul(new Quaterniond(orientation).invert());
+        return correction(orientation, levelTarget(orientation));
+    }
+
+    /** Vitesse angulaire (rad/s) qui ramene {@code orientation} vers {@code target}. */
+    public static Vector3d correction(Quaterniondc orientation, Quaterniondc target) {
+        final Quaterniond error = new Quaterniond(target).mul(new Quaterniond(orientation).invert());
         if (error.w < 0) {
             error.set(-error.x, -error.y, -error.z, -error.w);
         }
@@ -63,6 +69,15 @@ public final class ShipStabilizer {
      * @param blend part de la correction appliquee ce tick (0 a 1)
      */
     public static void step(ServerLevel level, ServerSubLevel ship, double blend) {
+        step(level, ship, blend, null);
+    }
+
+    /**
+     * Un tick de stabilisation vers une orientation donnee.
+     * @param blend part de la correction appliquee ce tick (0 a 1)
+     * @param heading orientation a plat a tenir (cap verrouille), ou null pour garder le cap du moment
+     */
+    public static void step(ServerLevel level, ServerSubLevel ship, double blend, @Nullable Quaterniondc heading) {
         final SubLevelPhysicsSystem system = SubLevelPhysicsSystem.get(level);
         if (system == null || ship.isRemoved()) {
             return;
@@ -73,7 +88,8 @@ public final class ShipStabilizer {
         if (linear == null) {
             return;
         }
-        final Vector3d target = correction(ship.logicalPose().orientation());
+        final Quaterniondc orientation = ship.logicalPose().orientation();
+        final Vector3d target = heading != null ? correction(orientation, heading) : correction(orientation);
         final Vector3d spin = angular == null ? target : angular.lerp(target, blend);
         pipeline.resetVelocity(ship);
         pipeline.addLinearAndAngularVelocity(ship, linear, spin);
@@ -92,8 +108,16 @@ public final class ShipStabilizer {
         pipeline.wakeUp(ship);
     }
 
-    /** Stabilise le vaisseau pendant {@code ticks} ticks (apres la sortie d'une faille). */
+    /** Stabilise le vaisseau pendant {@code ticks} ticks en gardant le cap du moment. */
     public static void hold(ServerLevel level, UUID shipId, int ticks) {
+        hold(level, shipId, ticks, null);
+    }
+
+    /**
+     * Stabilise le vaisseau pendant {@code ticks} ticks (apres la sortie d'une faille).
+     * @param heading orientation a plat a tenir (cap verrouille), ou null pour garder le cap du moment
+     */
+    public static void hold(ServerLevel level, UUID shipId, int ticks, @Nullable Quaterniondc heading) {
         if (ticks <= 0) {
             return;
         }
@@ -101,7 +125,7 @@ public final class ShipStabilizer {
         if (ship == null) {
             return;
         }
-        step(level, ship, 1.0);
-        DeferredRiderMoves.later(1, () -> hold(level, shipId, ticks - 1));
+        step(level, ship, 1.0, heading);
+        DeferredRiderMoves.later(1, () -> hold(level, shipId, ticks - 1, heading));
     }
 }

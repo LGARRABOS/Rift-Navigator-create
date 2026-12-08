@@ -17,7 +17,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -40,6 +42,11 @@ public class RiftConsoleBlockEntity extends BlockEntity {
     private UUID selected;
     /** Heure de jeu (Overworld) du dernier saut. */
     private long lastJumpTick = Long.MIN_VALUE / 2;
+    /** Vaisseaux fille lies (identifiant de console -> dernier nom connu). */
+    private final Map<UUID, String> daughters = new LinkedHashMap<>();
+    /** Vaisseau-mere auquel ce vaisseau est lie, ou null. */
+    @Nullable
+    private UUID mother;
 
     public RiftConsoleBlockEntity(BlockPos pos, BlockState state) {
         super(RiftContent.CONSOLE_BE.get(), pos, state);
@@ -122,6 +129,32 @@ public class RiftConsoleBlockEntity extends BlockEntity {
         }
     }
 
+    public Map<UUID, String> daughters() {
+        return Collections.unmodifiableMap(daughters);
+    }
+
+    public void addDaughter(UUID id, String name) {
+        if (!name.equals(daughters.put(id, name))) {
+            setChanged();
+        }
+    }
+
+    public void removeDaughter(UUID id) {
+        if (daughters.remove(id) != null) {
+            setChanged();
+        }
+    }
+
+    @Nullable
+    public UUID mother() {
+        return mother;
+    }
+
+    public void setMother(@Nullable UUID mother) {
+        this.mother = mother;
+        setChanged();
+    }
+
     public long lastJumpTick() {
         return lastJumpTick;
     }
@@ -151,6 +184,19 @@ public class RiftConsoleBlockEntity extends BlockEntity {
             tag.putUUID("selected", selected);
         }
         tag.putLong("lastJump", lastJumpTick);
+        if (!daughters.isEmpty()) {
+            final ListTag list = new ListTag();
+            for (Map.Entry<UUID, String> e : daughters.entrySet()) {
+                final CompoundTag d = new CompoundTag();
+                d.putUUID("id", e.getKey());
+                d.putString("name", e.getValue());
+                list.add(d);
+            }
+            tag.put("daughters", list);
+        }
+        if (mother != null) {
+            tag.putUUID("mother", mother);
+        }
     }
 
     @Override
@@ -170,6 +216,14 @@ public class RiftConsoleBlockEntity extends BlockEntity {
         if (tag.contains("lastJump")) {
             lastJumpTick = tag.getLong("lastJump");
         }
+        daughters.clear();
+        for (Tag t : tag.getList("daughters", Tag.TAG_COMPOUND)) {
+            final CompoundTag d = (CompoundTag) t;
+            if (d.hasUUID("id")) {
+                daughters.put(d.getUUID("id"), d.getString("name"));
+            }
+        }
+        mother = tag.hasUUID("mother") ? tag.getUUID("mother") : null;
     }
 
     /** Recupere le nom donne a l'objet console sur une enclume. */
