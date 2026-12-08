@@ -1,0 +1,560 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"elements": [
+		{
+			"name": "socle",
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				4,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					2,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						12,
+						16,
+						16
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"east": {
+					"uv": [
+						0,
+						12,
+						16,
+						16
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"south": {
+					"uv": [
+						0,
+						12,
+						16,
+						16
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"west": {
+					"uv": [
+						0,
+						12,
+						16,
+						16
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#scorchia_cut_cap"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#scorchia_cut_polished"
+				}
+			}
+		},
+		{
+			"name": "plinthe",
+			"from": [
+				3,
+				4,
+				3
+			],
+			"to": [
+				13,
+				8,
+				13
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					6,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						3,
+						8,
+						13,
+						12
+					],
+					"texture": "#railway_casing"
+				},
+				"east": {
+					"uv": [
+						3,
+						8,
+						13,
+						12
+					],
+					"texture": "#railway_casing"
+				},
+				"south": {
+					"uv": [
+						3,
+						8,
+						13,
+						12
+					],
+					"texture": "#railway_casing"
+				},
+				"west": {
+					"uv": [
+						3,
+						8,
+						13,
+						12
+					],
+					"texture": "#railway_casing"
+				},
+				"up": {
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					],
+					"texture": "#railway_casing"
+				},
+				"down": {
+					"uv": [
+						3,
+						3,
+						13,
+						13
+					],
+					"texture": "#railway_casing"
+				}
+			}
+		},
+		{
+			"name": "pilier0",
+			"from": [
+				0,
+				4,
+				0
+			],
+			"to": [
+				3,
+				13,
+				3
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					1.5,
+					8.5,
+					1.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						13,
+						3,
+						16,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"east": {
+					"uv": [
+						13,
+						3,
+						16,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"south": {
+					"uv": [
+						0,
+						3,
+						3,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"west": {
+					"uv": [
+						0,
+						3,
+						3,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						3,
+						3
+					],
+					"texture": "#scorchia_cut_cap"
+				},
+				"down": {
+					"uv": [
+						0,
+						13,
+						3,
+						16
+					],
+					"texture": "#scorchia_cut_polished"
+				}
+			}
+		},
+		{
+			"name": "pilier1",
+			"from": [
+				13,
+				4,
+				0
+			],
+			"to": [
+				16,
+				13,
+				3
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					14.5,
+					8.5,
+					1.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						3,
+						3,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"east": {
+					"uv": [
+						13,
+						3,
+						16,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"south": {
+					"uv": [
+						13,
+						3,
+						16,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"west": {
+					"uv": [
+						0,
+						3,
+						3,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"up": {
+					"uv": [
+						13,
+						0,
+						16,
+						3
+					],
+					"texture": "#scorchia_cut_cap"
+				},
+				"down": {
+					"uv": [
+						13,
+						13,
+						16,
+						16
+					],
+					"texture": "#scorchia_cut_polished"
+				}
+			}
+		},
+		{
+			"name": "pilier2",
+			"from": [
+				0,
+				4,
+				13
+			],
+			"to": [
+				3,
+				13,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					1.5,
+					8.5,
+					14.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						13,
+						3,
+						16,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"east": {
+					"uv": [
+						0,
+						3,
+						3,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"south": {
+					"uv": [
+						0,
+						3,
+						3,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"west": {
+					"uv": [
+						13,
+						3,
+						16,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"up": {
+					"uv": [
+						0,
+						13,
+						3,
+						16
+					],
+					"texture": "#scorchia_cut_cap"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						3,
+						3
+					],
+					"texture": "#scorchia_cut_polished"
+				}
+			}
+		},
+		{
+			"name": "pilier3",
+			"from": [
+				13,
+				4,
+				13
+			],
+			"to": [
+				16,
+				13,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					14.5,
+					8.5,
+					14.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						3,
+						3,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"east": {
+					"uv": [
+						0,
+						3,
+						3,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"south": {
+					"uv": [
+						13,
+						3,
+						16,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"west": {
+					"uv": [
+						13,
+						3,
+						16,
+						12
+					],
+					"texture": "#scorchia_cut_polished"
+				},
+				"up": {
+					"uv": [
+						13,
+						13,
+						16,
+						16
+					],
+					"texture": "#scorchia_cut_cap"
+				},
+				"down": {
+					"uv": [
+						13,
+						0,
+						16,
+						3
+					],
+					"texture": "#scorchia_cut_polished"
+				}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				75,
+				45,
+				0
+			],
+			"translation": [
+				0,
+				2.5,
+				0
+			],
+			"scale": [
+				0.375,
+				0.375,
+				0.375
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				75,
+				45,
+				0
+			],
+			"translation": [
+				0,
+				2.5,
+				0
+			],
+			"scale": [
+				0.375,
+				0.375,
+				0.375
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0,
+				135,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0,
+				-135,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"ground": {
+			"scale": [
+				0.35,
+				0.35,
+				0.35
+			]
+		},
+		"gui": {
+			"rotation": [
+				30,
+				-135,
+				0
+			],
+			"scale": [
+				0.63,
+				0.63,
+				0.63
+			]
+		},
+		"fixed": {
+			"translation": [
+				0,
+				0,
+				1.5
+			]
+		}
+	}
+}

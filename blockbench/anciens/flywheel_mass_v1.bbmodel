@@ -1,0 +1,268 @@
+{
+	"meta": {
+		"format_version": "5.0",
+		"model_format": "java_block",
+		"box_uv": false
+	},
+	"name": "flywheel_mass",
+	"model_identifier": "",
+	"visible_box": [
+		1,
+		1,
+		0
+	],
+	"resolution": {
+		"width": 16,
+		"height": 16
+	},
+	"elements": [
+		{
+			"name": "masse",
+			"box_uv": false,
+			"rescale": false,
+			"locked": false,
+			"light_emission": 0,
+			"render_order": "default",
+			"allow_mirror_modeling": true,
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"autouv": 0,
+			"color": 0,
+			"origin": [
+				8,
+				8,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 0
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 0
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 0
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 0
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 1
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": 1
+				}
+			},
+			"type": "cube",
+			"uuid": "e6e63ee0-b115-4fe1-b263-0aa7090e038b"
+		}
+	],
+	"groups": [],
+	"outliner": [
+		"e6e63ee0-b115-4fe1-b263-0aa7090e038b"
+	],
+	"textures": [
+		{
+			"uuid": "86bfe3c8-3c98-46aa-bc1a-d87d72b759a9",
+			"name": "flywheel_mass.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABi0lEQVR4nKVTzUoCURj9RkZjRpJRDBoIg4IIhCAoaCEGbbIHaGGP0aKHiF7BRZuoRetch8vaBW6MQrNJnWwwnMEfmji3vusMuNIDcq/n+7nn+xlld2fP13WdZoH9aZOK4GLxmO7KZdpYW5PGnuNQwjBCd5zAR7dLR4UClUqXpOznD3wjuUjO17cwRmMRmSSqquIcjceSGw1/xImY92aLhAdefqpWKWOa1PM8WjHNkFRW8GZZlNA0qlsWLadSkwT8ynOjQfF4XDoykBQ/1/OoY9uSA1Txx3GEXMMwZGCwfigSKjSNeppGjuOIZIDidy58mgNq86EqLmdXHp2fTGQzB0zjmVPbrT+n+kud2q1MyBEcMI1nTjk93J6vhEcvSZvrq2ICAKYA6IEpANy0fr8vzqV0mmq1V4oER4JgBGLGALrOUwEHGz8gFdA/MMbhYBAycmK+QwV8eENlAhhcdygILBTLnAZe5dhCYJHyuRzdVyqydiTkHnDtwZ6AQ8z1zS0p2eyWr2uzfc6u59IvGenBu+iRHiwAAAAASUVORK5CYII=",
+			"path": "",
+			"width": 16,
+			"height": 16,
+			"uv_width": 16,
+			"uv_height": 16,
+			"group": "",
+			"pbr_channel": "color",
+			"wrap_mode": "limited",
+			"folder": "",
+			"namespace": "",
+			"id": "0",
+			"scope": 0,
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"file_format": "png",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"fps": 7,
+			"force_translucent": false,
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": false
+		},
+		{
+			"uuid": "c4a11db0-4af8-4617-ac39-3de5ffdd8b33",
+			"name": "flywheel_mass_top.png",
+			"source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABYElEQVR4nKVTS0oDQRCttJMZZsTQCRFFDyAYMBA0ZOEiuJB4iixyAEXwFILoAbLIKQyuXEoWgWy8gb9NHEacIRGNvGKqaSZmEx9MiqrUq35VXZ2rVPZmgR/QMoiTmByQO5023fb7tFkqUZQkVPD9hST8HycJnbRa1O32KHew35htbW9Q+P7BCXlX0df0Z6EV6OIaPT+9kYKDk4Gj5iHlHYeCwKX1cnnOSo7NUSILeBgMSGtNrudxG7YFUGg4GrEa4Sj8SM9C4JjWFPg+WzsHMbQivrIHNJ1MTBJw2V6l78d749sHCBzb4QStWd7pccSx87Ma25u7gpGNFgRq0XVdXQ+NxReFIV9fFirbgiSu7DZN/KW4Y2YhKv4s4HqeSUChi94nF0JB+DJMex9UVoFRkm6cEOEj/joez88gSk9t1OsUpgS7EKz0X6tWWYFwllrlOI4JHKwyXyMextKP6b/P+RfQTs3Y/pMGwQAAAABJRU5ErkJggg==",
+			"path": "",
+			"width": 16,
+			"height": 16,
+			"uv_width": 16,
+			"uv_height": 16,
+			"group": "",
+			"pbr_channel": "color",
+			"wrap_mode": "limited",
+			"folder": "",
+			"namespace": "",
+			"id": "1",
+			"scope": 0,
+			"particle": false,
+			"use_as_default": false,
+			"layers_enabled": false,
+			"sync_to_project": "",
+			"file_format": "png",
+			"render_mode": "default",
+			"render_sides": "auto",
+			"fps": 7,
+			"force_translucent": false,
+			"frame_time": 1,
+			"frame_order_type": "loop",
+			"frame_order": "",
+			"frame_interpolate": false,
+			"visible": true,
+			"internal": true,
+			"saved": false
+		}
+	],
+	"variable_placeholders": "",
+	"variable_placeholder_buttons": [],
+	"timeline_setups": [],
+	"unhandled_root_fields": {},
+	"ai_used": true,
+	"ai_agents": "claude-code",
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				75,
+				45,
+				0
+			],
+			"translation": [
+				0,
+				2.5,
+				0
+			],
+			"scale": [
+				0.375,
+				0.375,
+				0.375
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				75,
+				45,
+				0
+			],
+			"translation": [
+				0,
+				2.5,
+				0
+			],
+			"scale": [
+				0.375,
+				0.375,
+				0.375
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0,
+				135,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0,
+				-135,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"ground": {
+			"scale": [
+				0.35,
+				0.35,
+				0.35
+			]
+		},
+		"gui": {
+			"rotation": [
+				30,
+				-135,
+				0
+			],
+			"scale": [
+				0.63,
+				0.63,
+				0.63
+			]
+		},
+		"fixed": {
+			"translation": [
+				0,
+				0,
+				1.5
+			]
+		}
+	}
+}

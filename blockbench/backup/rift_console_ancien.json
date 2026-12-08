@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "minecraft:block/end_portal_frame_top",
+    "front": "minecraft:block/lodestone_side",
+    "side": "create:block/brass_casing",
+    "bottom": "create:block/brass_casing"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "minecraft:block/crying_obsidian",
+    "side": "create:block/brass_casing",
+    "top": "create:block/brass_casing",
+    "bottom": "create:block/brass_casing"
+  }
+}

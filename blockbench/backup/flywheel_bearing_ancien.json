@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "create:block/bearing_top",
+    "side": "create:block/mechanical_bearing_side"
+  }
+}

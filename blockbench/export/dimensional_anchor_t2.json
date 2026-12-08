@@ -1,0 +1,1730 @@
+{
+	"format_version": "1.21.6",
+	"credit": "Made with Blockbench",
+	"elements": [
+		{
+			"name": "socle",
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				3,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					1.5,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						13,
+						16,
+						16
+					],
+					"texture": "#obsidian"
+				},
+				"east": {
+					"uv": [
+						0,
+						13,
+						16,
+						16
+					],
+					"texture": "#obsidian"
+				},
+				"south": {
+					"uv": [
+						0,
+						13,
+						16,
+						16
+					],
+					"texture": "#obsidian"
+				},
+				"west": {
+					"uv": [
+						0,
+						13,
+						16,
+						16
+					],
+					"texture": "#obsidian"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#obsidian"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#obsidian"
+				}
+			}
+		},
+		{
+			"name": "bande",
+			"from": [
+				0,
+				3,
+				0
+			],
+			"to": [
+				16,
+				4,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					3.5,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						12,
+						16,
+						13
+					],
+					"texture": "#brass_block"
+				},
+				"east": {
+					"uv": [
+						0,
+						12,
+						16,
+						13
+					],
+					"texture": "#brass_block"
+				},
+				"south": {
+					"uv": [
+						0,
+						12,
+						16,
+						13
+					],
+					"texture": "#brass_block"
+				},
+				"west": {
+					"uv": [
+						0,
+						12,
+						16,
+						13
+					],
+					"texture": "#brass_block"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#brass_block"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#brass_block"
+				}
+			}
+		},
+		{
+			"name": "plinthe",
+			"from": [
+				2,
+				4,
+				2
+			],
+			"to": [
+				14,
+				8,
+				14
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					6,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						2,
+						8,
+						14,
+						12
+					],
+					"texture": "#crying_obsidian"
+				},
+				"east": {
+					"uv": [
+						2,
+						8,
+						14,
+						12
+					],
+					"texture": "#crying_obsidian"
+				},
+				"south": {
+					"uv": [
+						2,
+						8,
+						14,
+						12
+					],
+					"texture": "#crying_obsidian"
+				},
+				"west": {
+					"uv": [
+						2,
+						8,
+						14,
+						12
+					],
+					"texture": "#crying_obsidian"
+				},
+				"up": {
+					"uv": [
+						2,
+						2,
+						14,
+						14
+					],
+					"texture": "#railway_casing"
+				},
+				"down": {
+					"uv": [
+						2,
+						2,
+						14,
+						14
+					],
+					"texture": "#crying_obsidian"
+				}
+			}
+		},
+		{
+			"name": "pilier0",
+			"from": [
+				0,
+				4,
+				0
+			],
+			"to": [
+				3,
+				12,
+				3
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					1.5,
+					8,
+					1.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						13,
+						4,
+						16,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"east": {
+					"uv": [
+						13,
+						4,
+						16,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"south": {
+					"uv": [
+						0,
+						4,
+						3,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"west": {
+					"uv": [
+						0,
+						4,
+						3,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						3,
+						3
+					],
+					"texture": "#obsidian"
+				},
+				"down": {
+					"uv": [
+						0,
+						13,
+						3,
+						16
+					],
+					"texture": "#obsidian"
+				}
+			}
+		},
+		{
+			"name": "chapeau0",
+			"from": [
+				0,
+				12,
+				0
+			],
+			"to": [
+				3,
+				13,
+				3
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					1.5,
+					12.5,
+					1.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						13,
+						3,
+						16,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"east": {
+					"uv": [
+						13,
+						3,
+						16,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"south": {
+					"uv": [
+						0,
+						3,
+						3,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"west": {
+					"uv": [
+						0,
+						3,
+						3,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						3,
+						3
+					],
+					"texture": "#brass_block"
+				},
+				"down": {
+					"uv": [
+						0,
+						13,
+						3,
+						16
+					],
+					"texture": "#brass_block"
+				}
+			}
+		},
+		{
+			"name": "eclat0",
+			"from": [
+				0.75,
+				13,
+				0.75
+			],
+			"to": [
+				2.25,
+				16,
+				2.25
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					1.5,
+					14.5,
+					1.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						13.75,
+						0,
+						15.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"east": {
+					"uv": [
+						13.75,
+						0,
+						15.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"south": {
+					"uv": [
+						0.75,
+						0,
+						2.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"west": {
+					"uv": [
+						0.75,
+						0,
+						2.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"up": {
+					"uv": [
+						0.75,
+						0.75,
+						2.25,
+						2.25
+					],
+					"texture": "#rift_crystal"
+				},
+				"down": {
+					"uv": [
+						0.75,
+						13.75,
+						2.25,
+						15.25
+					],
+					"texture": "#rift_crystal"
+				}
+			}
+		},
+		{
+			"name": "pilier1",
+			"from": [
+				13,
+				4,
+				0
+			],
+			"to": [
+				16,
+				12,
+				3
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					14.5,
+					8,
+					1.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						4,
+						3,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"east": {
+					"uv": [
+						13,
+						4,
+						16,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"south": {
+					"uv": [
+						13,
+						4,
+						16,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"west": {
+					"uv": [
+						0,
+						4,
+						3,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"up": {
+					"uv": [
+						13,
+						0,
+						16,
+						3
+					],
+					"texture": "#obsidian"
+				},
+				"down": {
+					"uv": [
+						13,
+						13,
+						16,
+						16
+					],
+					"texture": "#obsidian"
+				}
+			}
+		},
+		{
+			"name": "chapeau1",
+			"from": [
+				13,
+				12,
+				0
+			],
+			"to": [
+				16,
+				13,
+				3
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					14.5,
+					12.5,
+					1.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						3,
+						3,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"east": {
+					"uv": [
+						13,
+						3,
+						16,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"south": {
+					"uv": [
+						13,
+						3,
+						16,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"west": {
+					"uv": [
+						0,
+						3,
+						3,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"up": {
+					"uv": [
+						13,
+						0,
+						16,
+						3
+					],
+					"texture": "#brass_block"
+				},
+				"down": {
+					"uv": [
+						13,
+						13,
+						16,
+						16
+					],
+					"texture": "#brass_block"
+				}
+			}
+		},
+		{
+			"name": "eclat1",
+			"from": [
+				13.75,
+				13,
+				0.75
+			],
+			"to": [
+				15.25,
+				16,
+				2.25
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					14.5,
+					14.5,
+					1.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0.75,
+						0,
+						2.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"east": {
+					"uv": [
+						13.75,
+						0,
+						15.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"south": {
+					"uv": [
+						13.75,
+						0,
+						15.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"west": {
+					"uv": [
+						0.75,
+						0,
+						2.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"up": {
+					"uv": [
+						13.75,
+						0.75,
+						15.25,
+						2.25
+					],
+					"texture": "#rift_crystal"
+				},
+				"down": {
+					"uv": [
+						13.75,
+						13.75,
+						15.25,
+						15.25
+					],
+					"texture": "#rift_crystal"
+				}
+			}
+		},
+		{
+			"name": "pilier2",
+			"from": [
+				0,
+				4,
+				13
+			],
+			"to": [
+				3,
+				12,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					1.5,
+					8,
+					14.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						13,
+						4,
+						16,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"east": {
+					"uv": [
+						0,
+						4,
+						3,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"south": {
+					"uv": [
+						0,
+						4,
+						3,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"west": {
+					"uv": [
+						13,
+						4,
+						16,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"up": {
+					"uv": [
+						0,
+						13,
+						3,
+						16
+					],
+					"texture": "#obsidian"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						3,
+						3
+					],
+					"texture": "#obsidian"
+				}
+			}
+		},
+		{
+			"name": "chapeau2",
+			"from": [
+				0,
+				12,
+				13
+			],
+			"to": [
+				3,
+				13,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					1.5,
+					12.5,
+					14.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						13,
+						3,
+						16,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"east": {
+					"uv": [
+						0,
+						3,
+						3,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"south": {
+					"uv": [
+						0,
+						3,
+						3,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"west": {
+					"uv": [
+						13,
+						3,
+						16,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"up": {
+					"uv": [
+						0,
+						13,
+						3,
+						16
+					],
+					"texture": "#brass_block"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						3,
+						3
+					],
+					"texture": "#brass_block"
+				}
+			}
+		},
+		{
+			"name": "eclat2",
+			"from": [
+				0.75,
+				13,
+				13.75
+			],
+			"to": [
+				2.25,
+				16,
+				15.25
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					1.5,
+					14.5,
+					14.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						13.75,
+						0,
+						15.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"east": {
+					"uv": [
+						0.75,
+						0,
+						2.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"south": {
+					"uv": [
+						0.75,
+						0,
+						2.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"west": {
+					"uv": [
+						13.75,
+						0,
+						15.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"up": {
+					"uv": [
+						0.75,
+						13.75,
+						2.25,
+						15.25
+					],
+					"texture": "#rift_crystal"
+				},
+				"down": {
+					"uv": [
+						0.75,
+						0.75,
+						2.25,
+						2.25
+					],
+					"texture": "#rift_crystal"
+				}
+			}
+		},
+		{
+			"name": "pilier3",
+			"from": [
+				13,
+				4,
+				13
+			],
+			"to": [
+				16,
+				12,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					14.5,
+					8,
+					14.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						4,
+						3,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"east": {
+					"uv": [
+						0,
+						4,
+						3,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"south": {
+					"uv": [
+						13,
+						4,
+						16,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"west": {
+					"uv": [
+						13,
+						4,
+						16,
+						12
+					],
+					"texture": "#obsidian"
+				},
+				"up": {
+					"uv": [
+						13,
+						13,
+						16,
+						16
+					],
+					"texture": "#obsidian"
+				},
+				"down": {
+					"uv": [
+						13,
+						0,
+						16,
+						3
+					],
+					"texture": "#obsidian"
+				}
+			}
+		},
+		{
+			"name": "chapeau3",
+			"from": [
+				13,
+				12,
+				13
+			],
+			"to": [
+				16,
+				13,
+				16
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					14.5,
+					12.5,
+					14.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						3,
+						3,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"east": {
+					"uv": [
+						0,
+						3,
+						3,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"south": {
+					"uv": [
+						13,
+						3,
+						16,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"west": {
+					"uv": [
+						13,
+						3,
+						16,
+						4
+					],
+					"texture": "#brass_block"
+				},
+				"up": {
+					"uv": [
+						13,
+						13,
+						16,
+						16
+					],
+					"texture": "#brass_block"
+				},
+				"down": {
+					"uv": [
+						13,
+						0,
+						16,
+						3
+					],
+					"texture": "#brass_block"
+				}
+			}
+		},
+		{
+			"name": "eclat3",
+			"from": [
+				13.75,
+				13,
+				13.75
+			],
+			"to": [
+				15.25,
+				16,
+				15.25
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					14.5,
+					14.5,
+					14.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0.75,
+						0,
+						2.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"east": {
+					"uv": [
+						0.75,
+						0,
+						2.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"south": {
+					"uv": [
+						13.75,
+						0,
+						15.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"west": {
+					"uv": [
+						13.75,
+						0,
+						15.25,
+						3
+					],
+					"texture": "#rift_crystal"
+				},
+				"up": {
+					"uv": [
+						13.75,
+						13.75,
+						15.25,
+						15.25
+					],
+					"texture": "#rift_crystal"
+				},
+				"down": {
+					"uv": [
+						13.75,
+						0.75,
+						15.25,
+						2.25
+					],
+					"texture": "#rift_crystal"
+				}
+			}
+		},
+		{
+			"name": "bague_n",
+			"from": [
+				4.5,
+				8,
+				4.5
+			],
+			"to": [
+				11.5,
+				10,
+				5.5
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					9,
+					5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						6,
+						11.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"east": {
+					"uv": [
+						10.5,
+						6,
+						11.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						6,
+						11.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						6,
+						5.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						4.5,
+						11.5,
+						5.5
+					],
+					"texture": "#brass_block"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						10.5,
+						11.5,
+						11.5
+					],
+					"texture": "#brass_block"
+				}
+			}
+		},
+		{
+			"name": "bague_s",
+			"from": [
+				4.5,
+				8,
+				10.5
+			],
+			"to": [
+				11.5,
+				10,
+				11.5
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					9,
+					11
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						6,
+						11.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						6,
+						5.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						6,
+						11.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"west": {
+					"uv": [
+						10.5,
+						6,
+						11.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						10.5,
+						11.5,
+						11.5
+					],
+					"texture": "#brass_block"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						4.5,
+						11.5,
+						5.5
+					],
+					"texture": "#brass_block"
+				}
+			}
+		},
+		{
+			"name": "bague_o",
+			"from": [
+				4.5,
+				8,
+				5.5
+			],
+			"to": [
+				5.5,
+				10,
+				10.5
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					5,
+					9,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						10.5,
+						6,
+						11.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"east": {
+					"uv": [
+						5.5,
+						6,
+						10.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						6,
+						5.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"west": {
+					"uv": [
+						5.5,
+						6,
+						10.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"up": {
+					"uv": [
+						4.5,
+						5.5,
+						5.5,
+						10.5
+					],
+					"texture": "#brass_block"
+				},
+				"down": {
+					"uv": [
+						4.5,
+						5.5,
+						5.5,
+						10.5
+					],
+					"texture": "#brass_block"
+				}
+			}
+		},
+		{
+			"name": "bague_e",
+			"from": [
+				10.5,
+				8,
+				5.5
+			],
+			"to": [
+				11.5,
+				10,
+				10.5
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					11,
+					9,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						6,
+						5.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"east": {
+					"uv": [
+						5.5,
+						6,
+						10.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"south": {
+					"uv": [
+						10.5,
+						6,
+						11.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"west": {
+					"uv": [
+						5.5,
+						6,
+						10.5,
+						8
+					],
+					"texture": "#brass_block"
+				},
+				"up": {
+					"uv": [
+						10.5,
+						5.5,
+						11.5,
+						10.5
+					],
+					"texture": "#brass_block"
+				},
+				"down": {
+					"uv": [
+						10.5,
+						5.5,
+						11.5,
+						10.5
+					],
+					"texture": "#brass_block"
+				}
+			}
+		},
+		{
+			"name": "cristal",
+			"from": [
+				5.5,
+				8,
+				5.5
+			],
+			"to": [
+				10.5,
+				14,
+				10.5
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					11,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						5.5,
+						2,
+						10.5,
+						8
+					],
+					"texture": "#rift_crystal"
+				},
+				"east": {
+					"uv": [
+						5.5,
+						2,
+						10.5,
+						8
+					],
+					"texture": "#rift_crystal"
+				},
+				"south": {
+					"uv": [
+						5.5,
+						2,
+						10.5,
+						8
+					],
+					"texture": "#rift_crystal"
+				},
+				"west": {
+					"uv": [
+						5.5,
+						2,
+						10.5,
+						8
+					],
+					"texture": "#rift_crystal"
+				},
+				"up": {
+					"uv": [
+						5.5,
+						5.5,
+						10.5,
+						10.5
+					],
+					"texture": "#rift_crystal"
+				},
+				"down": {
+					"uv": [
+						5.5,
+						5.5,
+						10.5,
+						10.5
+					],
+					"texture": "#rift_crystal"
+				}
+			}
+		},
+		{
+			"name": "pointe",
+			"from": [
+				6.75,
+				14,
+				6.75
+			],
+			"to": [
+				9.25,
+				16,
+				9.25
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "y",
+				"origin": [
+					8,
+					15,
+					8
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						6.75,
+						0,
+						9.25,
+						2
+					],
+					"texture": "#rift_crystal"
+				},
+				"east": {
+					"uv": [
+						6.75,
+						0,
+						9.25,
+						2
+					],
+					"texture": "#rift_crystal"
+				},
+				"south": {
+					"uv": [
+						6.75,
+						0,
+						9.25,
+						2
+					],
+					"texture": "#rift_crystal"
+				},
+				"west": {
+					"uv": [
+						6.75,
+						0,
+						9.25,
+						2
+					],
+					"texture": "#rift_crystal"
+				},
+				"up": {
+					"uv": [
+						6.75,
+						6.75,
+						9.25,
+						9.25
+					],
+					"texture": "#rift_crystal"
+				},
+				"down": {
+					"uv": [
+						6.75,
+						6.75,
+						9.25,
+						9.25
+					],
+					"texture": "#rift_crystal"
+				}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				75,
+				45,
+				0
+			],
+			"translation": [
+				0,
+				2.5,
+				0
+			],
+			"scale": [
+				0.375,
+				0.375,
+				0.375
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				75,
+				45,
+				0
+			],
+			"translation": [
+				0,
+				2.5,
+				0
+			],
+			"scale": [
+				0.375,
+				0.375,
+				0.375
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0,
+				135,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0,
+				-135,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"ground": {
+			"scale": [
+				0.35,
+				0.35,
+				0.35
+			]
+		},
+		"gui": {
+			"rotation": [
+				30,
+				-135,
+				0
+			],
+			"scale": [
+				0.63,
+				0.63,
+				0.63
+			]
+		},
+		"fixed": {
+			"translation": [
+				0,
+				0,
+				1.5
+			]
+		}
+	}
+}

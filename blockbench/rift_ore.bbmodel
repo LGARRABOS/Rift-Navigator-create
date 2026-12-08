@@ -1,0 +1,362 @@
+{
+ "meta": {
+  "format_version": "5.0",
+  "model_format": "java_block",
+  "box_uv": false
+ },
+ "name": "rift_ore",
+ "model_identifier": "",
+ "visible_box": [
+  1,
+  1,
+  0
+ ],
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "pierre",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 0
+    }
+   },
+   "type": "cube",
+   "uuid": "c22d4c8c-ec22-414a-b19b-dc6a2d93006b",
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "cristaux",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "light_emission": 0,
+   "render_order": "default",
+   "allow_mirror_modeling": true,
+   "from": [
+    -0.01,
+    -0.01,
+    -0.01
+   ],
+   "to": [
+    16.01,
+    16.01,
+    16.01
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 1
+    }
+   },
+   "type": "cube",
+   "uuid": "a2bbfcef-c023-4d40-a2f6-a09396cbdd63",
+   "rotation": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "outliner": [
+  "c22d4c8c-ec22-414a-b19b-dc6a2d93006b",
+  "a2bbfcef-c023-4d40-a2f6-a09396cbdd63"
+ ],
+ "textures": [
+  {
+   "uuid": "4c865ad9-b0e9-45bd-811c-66a5c8bd0346",
+   "name": "rift_ore.png",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACOUlEQVR4nFVSS2gTURQ984gyo0Wm2E0kSIWKmoJIQFpExIWKiEiRtvhDKOgmuCq6ExFxJxSEIPjbFBdSv0h0ofihhBJBYjfO+ClNhKHjIrWDiJOFGDl3eofmQTLvc8895957rPmFe+34dwQup8uF67qyD4NGevarPmwbsHscecvmelGf9eVsFHztkJFgPhDMID0rmAm5oijCph3b5Gz4R/DwvlHcOdiDVgtoNWNJooEEM+HzR56ASMo3EpjwcyhZPW8Ow8UBLE2NpUk0kODrl6cQPzgCTJ/sUGco78KLf/AWanh4470ke1v5gu7erOw18PvjQeTzfcjtBmbGB6UvJDKUR7ZL0+skSbC9hOL5IWHXmrn6TtdE5curi9g1UZW+uDkH1qevpbZ2m3UzmdZsZxy0/sbpVMpPv+Hsuf0dU7J+/im3eaGj0rUyyY9mmBJEQSxxbC7PhgHcUA5rUjDZeP+xUpM79oFgxvFdm2sokRvK0XkTbJWPoz5xTO7YDzIKSTMpiXe3S69gyEL5S41Qggj2b22RkR64uB7h5FhqHiFZdqOSmJWymEybxJEGlaQkKqRfSMIk/JGEY7U4BQ1SdzER3ZnfUIAz8gyF/u4OO+uIr+z5lUyBtYyc2ilgNtX/kDSOTaU6yj08tDkFk0yanXGQoUXXVovAxgHYR9+g3kgcJi7MOXhyfxZzkwX0z4+KgUhCpWLzIIZZ1bVaHOi9W8Tdm69TYHZrYuUTZ/bKd2bNeDLK5TLVD/8BCZFAszNl8/QAAAAASUVORK5CYII=",
+   "path": "",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "group": "",
+   "pbr_channel": "color",
+   "wrap_mode": "limited",
+   "folder": "",
+   "namespace": "",
+   "id": "rift_ore",
+   "scope": 0,
+   "particle": false,
+   "use_as_default": false,
+   "layers_enabled": false,
+   "sync_to_project": "",
+   "file_format": "png",
+   "render_mode": "default",
+   "render_sides": "auto",
+   "fps": 7,
+   "force_translucent": false,
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": false
+  },
+  {
+   "uuid": "f440e680-953f-4e50-a77e-ddc8c559fc9d",
+   "name": "rift_ore_crystals.png",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAl0lEQVR4nGNgoBZIUJn2nyLNWzLe/O+yO0GyIUwwxrVrdxhCsswZQAbhUgyy4N6K//8xDFhwJ4vx2rNzDGumncTrSi0tFQYZGwbcliQQCAeQC/C5cLiBLkr8m6AyDRxdv578x2sIyBImXJKgKH1yhIFgtDLgU0AoZVKU/FEAtiSKbhOusACHASgZXzvwFq8lPjNEGLFJAACK411mxoBLOQAAAABJRU5ErkJggg==",
+   "path": "",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "group": "",
+   "pbr_channel": "color",
+   "wrap_mode": "limited",
+   "folder": "",
+   "namespace": "",
+   "id": "rift_ore_crystals",
+   "scope": 0,
+   "particle": false,
+   "use_as_default": false,
+   "layers_enabled": false,
+   "sync_to_project": "",
+   "file_format": "png",
+   "render_mode": "default",
+   "render_sides": "auto",
+   "fps": 7,
+   "force_translucent": false,
+   "frame_time": 1,
+   "frame_order_type": "loop",
+   "frame_order": "",
+   "frame_interpolate": false,
+   "visible": true,
+   "internal": true,
+   "saved": false
+  }
+ ],
+ "variable_placeholders": "",
+ "variable_placeholder_buttons": [],
+ "timeline_setups": [],
+ "unhandled_root_fields": {},
+ "ai_used": true,
+ "ai_agents": "claude-code",
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.375,
+    0.375,
+    0.375
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.375,
+    0.375,
+    0.375
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    135,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    -135,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "ground": {
+   "scale": [
+    0.35,
+    0.35,
+    0.35
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    -135,
+    0
+   ],
+   "scale": [
+    0.63,
+    0.63,
+    0.63
+   ]
+  },
+  "fixed": {
+   "translation": [
+    0,
+    0,
+    1.5
+   ]
+  }
+ }
+}
