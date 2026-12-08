@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XX",
+    "XX"
+  ],
+  "key": {
+    "X": {
+      "tag": "c:plates/brass"
+    }
+  },
+  "result": {
+    "id": "riftnavigator:brass_hull_plating",
+    "count": 4
+  }
+}

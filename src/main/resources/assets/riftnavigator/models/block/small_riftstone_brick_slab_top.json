@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "riftnavigator:block/small_riftstone_bricks",
+    "top": "riftnavigator:block/small_riftstone_bricks",
+    "side": "riftnavigator:block/small_riftstone_bricks"
+  }
+}

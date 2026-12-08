@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "riftnavigator:polished_riftstone"
+  },
+  "result": {
+    "id": "riftnavigator:riftstone_bricks",
+    "count": 1
+  }
+}

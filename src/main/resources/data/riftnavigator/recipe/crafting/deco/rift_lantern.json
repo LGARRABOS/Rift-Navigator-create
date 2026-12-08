@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "NDN",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "tag": "c:nuggets/brass"
+    },
+    "D": {
+      "item": "riftnavigator:rift_dust"
+    }
+  },
+  "result": {
+    "id": "riftnavigator:rift_lantern",
+    "count": 1
+  }
+}

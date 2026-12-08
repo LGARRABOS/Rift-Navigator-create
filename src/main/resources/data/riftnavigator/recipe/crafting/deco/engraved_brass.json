@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "riftnavigator:brass_hull_plating"
+    },
+    {
+      "item": "riftnavigator:rift_dust"
+    }
+  ],
+  "result": {
+    "id": "riftnavigator:engraved_brass",
+    "count": 1
+  }
+}

@@ -37,6 +37,7 @@ public final class RiftNavigator {
     public RiftNavigator(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, RiftConfig.SPEC);
         RiftContent.register(modBus);
+        fr.luc.riftnavigator.content.DecoContent.register(modBus);
         modBus.addListener(RiftNetwork::register);
         modBus.addListener(RiftNavigator::registerCapabilities);
 

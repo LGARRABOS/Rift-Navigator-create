@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "riftnavigator:riftstone"
+  },
+  "result": {
+    "id": "riftnavigator:chiseled_riftstone",
+    "count": 1
+  }
+}

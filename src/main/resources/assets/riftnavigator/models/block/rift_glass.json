@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "riftnavigator:block/rift_glass"
+  },
+  "render_type": "minecraft:translucent"
+}

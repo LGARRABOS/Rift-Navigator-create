@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P",
+    "D",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "riftnavigator:brass_hull_plating"
+    },
+    "D": {
+      "item": "riftnavigator:rift_dust"
+    }
+  },
+  "result": {
+    "id": "riftnavigator:brass_crystal_pillar",
+    "count": 2
+  }
+}

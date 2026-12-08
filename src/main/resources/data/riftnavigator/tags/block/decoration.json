@@ -1,0 +1,32 @@
+{
+  "replace": false,
+  "values": [
+    "riftnavigator:riftstone",
+    "riftnavigator:polished_riftstone",
+    "riftnavigator:riftstone_bricks",
+    "riftnavigator:small_riftstone_bricks",
+    "riftnavigator:chiseled_riftstone",
+    "riftnavigator:riftstone_pillar",
+    "riftnavigator:veined_riftstone_bricks",
+    "riftnavigator:brass_hull_plating",
+    "riftnavigator:engraved_brass",
+    "riftnavigator:brass_crystal_pillar",
+    "riftnavigator:brass_grate",
+    "riftnavigator:rift_crystal_block",
+    "riftnavigator:rift_lantern",
+    "riftnavigator:riftstone_slab",
+    "riftnavigator:polished_riftstone_slab",
+    "riftnavigator:riftstone_brick_slab",
+    "riftnavigator:small_riftstone_brick_slab",
+    "riftnavigator:brass_hull_plating_slab",
+    "riftnavigator:brass_grate_slab",
+    "riftnavigator:riftstone_stairs",
+    "riftnavigator:polished_riftstone_stairs",
+    "riftnavigator:riftstone_brick_stairs",
+    "riftnavigator:small_riftstone_brick_stairs",
+    "riftnavigator:brass_hull_plating_stairs",
+    "riftnavigator:riftstone_wall",
+    "riftnavigator:riftstone_brick_wall",
+    "riftnavigator:small_riftstone_brick_wall"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "riftnavigator:block/small_riftstone_brick_slab"
+    },
+    "type=top": {
+      "model": "riftnavigator:block/small_riftstone_brick_slab_top"
+    },
+    "type=double": {
+      "model": "riftnavigator:block/small_riftstone_bricks"
+    }
+  }
+}

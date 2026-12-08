@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side_alt",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "pane": "riftnavigator:block/rift_glass",
+    "edge": "riftnavigator:block/rift_glass_pane_top",
+    "particle": "riftnavigator:block/rift_glass"
+  }
+}

@@ -138,6 +138,15 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 - `api/RiftJumpEvent` publie sur `NeoForge.EVENT_BUS` apres chaque saut reussi.
 - `RiftGeneratorBlockEntity` implemente `Clearable` : sinon Sable, a l'assemblage, lachait les cellules au sol en plus
   de les copier dans le vaisseau (duplication).
+- Gamme décorative (demande de Luc, validée sur rendus le 8 décembre 2026) : `content/DecoContent` (registres à
+  part de `RiftContent`, ajout à l'onglet créatif par `BuildCreativeModeTabContentsEvent`, enregistré dans
+  `RiftNavigator`), 30 blocs à classes vanilla (dalles, escaliers, murets, piliers, `TransparentBlock`, `IronBarsBlock`,
+  `RedstoneLampBlock`, `LanternBlock`). **Toutes les ressources sont générées** par `tools/make_deco.py` (textures
+  copiées de `blockbench/deco/textures`, faites par `blockbench/deco/deco.py` ; blockstates, modèles, butin, tag
+  `riftnavigator:decoration` mis dans `mineable/pickaxe`, tags `minecraft:slabs|stairs|walls`, recettes
+  `recipe/crafting/deco` et `recipe/stonecutting`, noms FR/EN) : modifier le script puis le relancer, pas les JSON.
+  Lueurs = calque gonflé de 0,01 avec `neoforge_data` block_light 15 (comme le minerai). Vérifié au serveur (butin,
+  tags, chargement sans erreur) ; modèles non vus en jeu.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons

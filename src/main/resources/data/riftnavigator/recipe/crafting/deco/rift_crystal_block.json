@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DD",
+    "DD"
+  ],
+  "key": {
+    "D": {
+      "item": "riftnavigator:rift_dust"
+    }
+  },
+  "result": {
+    "id": "riftnavigator:rift_crystal_block",
+    "count": 1
+  }
+}

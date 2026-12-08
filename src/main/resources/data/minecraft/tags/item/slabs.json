@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "riftnavigator:riftstone_slab",
+    "riftnavigator:polished_riftstone_slab",
+    "riftnavigator:riftstone_brick_slab",
+    "riftnavigator:small_riftstone_brick_slab",
+    "riftnavigator:brass_hull_plating_slab",
+    "riftnavigator:brass_grate_slab"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "riftnavigator:block/polished_riftstone_slab"
+    },
+    "type=top": {
+      "model": "riftnavigator:block/polished_riftstone_slab_top"
+    },
+    "type=double": {
+      "model": "riftnavigator:block/polished_riftstone"
+    }
+  }
+}

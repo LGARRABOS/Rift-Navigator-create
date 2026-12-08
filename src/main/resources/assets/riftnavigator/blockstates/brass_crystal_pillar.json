@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "riftnavigator:block/brass_crystal_pillar"
+    },
+    "axis=x": {
+      "model": "riftnavigator:block/brass_crystal_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "riftnavigator:block/brass_crystal_pillar",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "riftnavigator:brass_grate"
+  },
+  "result": {
+    "id": "riftnavigator:brass_grate_slab",
+    "count": 2
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "CDC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:cobbled_deepslate"
+    },
+    "D": {
+      "item": "riftnavigator:rift_dust"
+    }
+  },
+  "result": {
+    "id": "riftnavigator:riftstone",
+    "count": 8
+  }
+}

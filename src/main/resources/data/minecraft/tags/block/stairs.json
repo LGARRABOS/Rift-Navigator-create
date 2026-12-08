@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "riftnavigator:riftstone_stairs",
+    "riftnavigator:polished_riftstone_stairs",
+    "riftnavigator:riftstone_brick_stairs",
+    "riftnavigator:small_riftstone_brick_stairs",
+    "riftnavigator:brass_hull_plating_stairs"
+  ]
+}

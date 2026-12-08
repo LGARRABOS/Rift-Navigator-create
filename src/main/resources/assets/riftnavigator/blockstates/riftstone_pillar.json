@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "riftnavigator:block/riftstone_pillar"
+    },
+    "axis=x": {
+      "model": "riftnavigator:block/riftstone_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "riftnavigator:block/riftstone_pillar",
+      "x": 90
+    }
+  }
+}
