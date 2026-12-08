@@ -104,6 +104,10 @@ dependencies {
     // JEI (recettes), seulement pour tester en jeu (demande de Luc)
     localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
 
+    // Jade (infobulles des blocs) : compat optionnelle, package compat/jade
+    compileOnly("maven.modrinth:jade:${jade_modrinth}") { transitive = false }
+    localRuntime("maven.modrinth:jade:${jade_modrinth}") { transitive = false }
+
     // JourneyMap (minicarte et waypoints), seulement pour tester en jeu
     localRuntime("maven.modrinth:journeymap:${journeymap_modrinth}") { transitive = false }
 }

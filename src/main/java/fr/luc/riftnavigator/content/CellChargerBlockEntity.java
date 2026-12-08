@@ -128,6 +128,12 @@ public class CellChargerBlockEntity extends KineticBlockEntity implements Cleara
                 && (dustCredit > 0 || !inventory.getStackInSlot(DUST_SLOT).isEmpty());
     }
 
+    /** Avancement vers la prochaine UC, de 0 a 1 (affiche par Jade). */
+    public float progressFraction() {
+        final double needed = RiftConfig.CHARGER_SECONDS_PER_UNIT.get() * 20.0;
+        return needed <= 0 ? 0f : (float) Math.min(1.0, progress / needed);
+    }
+
     public int comparatorSignal() {
         final ItemStack cell = inventory.getStackInSlot(CELL_SLOT);
         final int capacity = capacityOf(cell);
