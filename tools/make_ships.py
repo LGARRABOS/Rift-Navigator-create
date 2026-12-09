@@ -1,6 +1,7 @@
 """Genere les vaisseaux de test de l'amarrage : python tools/make_ships.py
 
-Ecrit dans src/main/resources/data/sable/schematics/ :
+Ecrit dans src/dev/resources/data/sable/schematics/ (ressources de developpement : chargees par runClient /
+runServer, absentes du jar publie sauf avec -Prift.includeTestShips) :
 - riftnavigator_daughter_ship.nbt : petit vaisseau 7 x 7 x 13, proue au nord. Emetteur a la proue, console et
   siege du pilote, generateur (12 cellules pleines) entraine par un moteur creatif. A la poupe, un connecteur de
   faille tourne vers l'arriere : le vaisseau peut sauter vers une ancre connecteur (amarrage automatique).
@@ -9,7 +10,7 @@ Ecrit dans src/main/resources/data/sable/schematics/ :
   console, salle des machines (12 cellules renforcees pleines, moteur creatif).
 Les ancres posees par un schematic se reinscrivent seules, sans proprietaire, quand le vaisseau apparait.
 A faire apparaitre avec `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_mothership`
-(ou riftnavigator_daughter_ship). A retirer du jar avant toute publication, comme le vaisseau de test.
+(ou riftnavigator_daughter_ship).
 """
 import gzip, os, struct
 
@@ -21,7 +22,7 @@ def p_compound(items): return b''.join(tag(t, n, p) for t, n, p in items) + b'\x
 def p_list(elem_type, payloads): return bytes([elem_type]) + p_int(len(payloads)) + b''.join(payloads)
 INT, STR, LIST, COMP = 3, 8, 9, 10
 W_ = {'waterlogged': 'false'}
-OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'data', 'sable', 'schematics')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'dev', 'resources', 'data', 'sable', 'schematics')
 
 
 class Ship:

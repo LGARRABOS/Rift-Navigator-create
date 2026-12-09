@@ -12,6 +12,21 @@ public final class RiftConfig {
 
     public static final ModConfigSpec SPEC;
 
+    /** Propriete systeme posee par les lancements de developpement (build.gradle) : commandes de test actives. */
+    private static final boolean DEV_COMMANDS = Boolean.getBoolean("riftnavigator.testCommands");
+
+    /** Commandes de test permises : propriete de developpement ou option {@code debug.testCommands}. */
+    public static boolean testCommands() {
+        if (DEV_COMMANDS) {
+            return true;
+        }
+        try {
+            return SPEC.isLoaded() && DEBUG_TEST_COMMANDS.get();
+        } catch (IllegalStateException e) {
+            return false;
+        }
+    }
+
     // Ancres et sauts
     public static final ModConfigSpec.IntValue MAX_RANGE;
     public static final ModConfigSpec.IntValue COOLDOWN_SECONDS;
@@ -54,6 +69,14 @@ public final class RiftConfig {
     public static final ModConfigSpec.IntValue CHARGER_UNITS_PER_DUST;
     public static final ModConfigSpec.DoubleValue CHARGER_SECONDS_PER_UNIT;
     public static final ModConfigSpec.DoubleValue CHARGER_STRESS;
+
+    // Zones protegees
+    public static final ModConfigSpec.BooleanValue PROTECTION_RESPECT_CLAIMS;
+    public static final ModConfigSpec.BooleanValue PROTECTION_SPAWN;
+    public static final ModConfigSpec.BooleanValue PROTECTION_OPS_BYPASS;
+
+    // Debogage
+    public static final ModConfigSpec.BooleanValue DEBUG_TEST_COMMANDS;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -141,6 +164,23 @@ public final class RiftConfig {
                 .defineInRange("secondsPerUnit", 1.25, 0.05, 600.0);
         CHARGER_STRESS = b.comment("Impact de stress, en SU par tr/min")
                 .defineInRange("stressPerRpm", 8.0, 0.0, 1024.0);
+        b.pop();
+
+        b.comment("Zones protegees : un vaisseau ne peut pas arriver la ou son proprietaire (et le joueur qui lance le "
+                + "saut) n'a pas le droit de construire").push("protection");
+        PROTECTION_RESPECT_CLAIMS = b.comment("Respecter les zones revendiquees (Open Parties and Claims, FTB Chunks et "
+                        + "tout mod qui annule la pose de blocs)")
+                .define("respectClaims", true);
+        PROTECTION_SPAWN = b.comment("Respecter la protection du point d'apparition (spawn-protection du serveur)")
+                .define("checkSpawnProtection", true);
+        PROTECTION_OPS_BYPASS = b.comment("Les operateurs (niveau 2 ou plus) ne sont pas bloques par les protections")
+                .define("opsBypass", true);
+        b.pop();
+
+        b.comment("Outils de developpement").push("debug");
+        DEBUG_TEST_COMMANDS = b.comment("Active les commandes de test (/rift warp, jump, charge, push, level, velocity, "
+                        + "test), reservees aux operateurs de niveau 4. A laisser a false sur un vrai serveur.")
+                .define("testCommands", false);
         b.pop();
 
         SPEC = b.build();

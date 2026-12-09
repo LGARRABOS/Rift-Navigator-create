@@ -20,6 +20,7 @@ import fr.luc.riftnavigator.content.RiftCellItem;
 import fr.luc.riftnavigator.content.RiftConsoleBlockEntity;
 import fr.luc.riftnavigator.content.RiftEmitterBlockEntity;
 import fr.luc.riftnavigator.content.RiftGeneratorBlockEntity;
+import fr.luc.riftnavigator.protection.ZoneProtection;
 import fr.luc.riftnavigator.warp.ShipWarpService;
 import fr.luc.riftnavigator.warp.WarpResult;
 import net.minecraft.ChatFormatting;
@@ -443,6 +444,10 @@ public final class JumpService {
                             obstacle.getX(), obstacle.getY(), obstacle.getZ())));
                 }
             }
+            if (checkSpace && zoneProtected(server, target, docking != null ? docking.boxCenter() : arrival, box,
+                    console.owner(), console.ownerName())) {
+                return Check.fail(fail("status.riftnavigator.zone_protected"));
+            }
             return new Check(new Plan(from, target, ship, generator, anchor, state.blocks(), distance, cost, shipPos,
                     docking != null ? docking.boxCenter() : arrival,
                     docking != null ? docking.position() : destination, docking), null);
@@ -458,9 +463,43 @@ public final class JumpService {
             if (otherShipAt(target, arrival, ship) != null) {
                 return Check.fail(fail("status.riftnavigator.blocked_ship"));
             }
+            if (zoneProtected(server, target, arrival, box, console.owner(), console.ownerName())) {
+                return Check.fail(fail("status.riftnavigator.zone_protected"));
+            }
         }
         return new Check(new Plan(from, target, ship, generator, anchor, state.blocks(), distance, cost, shipPos, arrival,
                 destination, null), null);
+    }
+
+    /**
+     * Apercu d'un saut sans rien lancer (ordinateurs CC: Tweaked) : les memes controles que la charge, espace
+     * d'arrivee compris.
+     *
+     * @param failure  le refus (message complet, comme pour le joueur), ou null si le saut peut partir
+     * @param distance distance en equivalent Overworld, -1 si inconnue (ancre absente, pas de vaisseau)
+     * @param cost     cout en UC, -1 si inconnu
+     */
+    public record Preview(@Nullable Component failure, int distance, int cost) {
+    }
+
+    public static Preview preview(MinecraftServer server, RiftConsoleBlockEntity console, @Nullable UUID anchorId) {
+        final ShipState state = inspect(console);
+        final AnchorRecord anchor = anchorId == null ? null : AnchorRegistry.get(server).get(anchorId);
+        int distance = -1;
+        int cost = -1;
+        if (anchor != null && console.getLevel() instanceof ServerLevel from && state.ship() != null) {
+            distance = distance(server, from, worldPosition(console), anchor);
+            cost = cost(from, anchor, distance, state.blocks());
+        }
+        if ((state.generator() != null && state.generator().isCharging())
+                || (state.ship() != null && RiftEntity.departureOf(state.ship().getUniqueId()) != null)) {
+            return new Preview(fail("status.riftnavigator.already_charging").message(), distance, cost);
+        }
+        final Check check = validate(server, console, anchorId, true);
+        if (check.plan() == null) {
+            return new Preview(check.failure().message(), distance, cost);
+        }
+        return new Preview(null, check.plan().distance(), check.plan().cost());
     }
 
     // --- Charge en rotation ---
@@ -492,6 +531,16 @@ public final class JumpService {
             return false;
         }
         final Plan plan = check.plan();
+        // Le joueur qui lance le saut doit aussi avoir le droit de construire a l'arrivee (le proprietaire est deja
+        // controle par validate).
+        if (player != null && !player.equals(console.owner())) {
+            final ServerPlayer launcher = server.getPlayerList().getPlayer(player);
+            if (zoneProtected(server, plan.target(), plan.arrival(), plan.ship().boundingBox(), player,
+                    launcher != null ? launcher.getGameProfile().getName() : null)) {
+                feedback.accept(fail("status.riftnavigator.zone_protected").message());
+                return false;
+            }
+        }
         final double energy = JumpCost.energy(plan.blocks());
         if (energy <= 0) {
             final Outcome outcome = jump(server, console, anchorId);
@@ -824,6 +873,19 @@ public final class JumpService {
             }
         }
         return null;
+    }
+
+    /**
+     * Volume d'arrivee (boite du vaisseau centree sur {@code center}) dans une zone ou ce joueur n'a pas le droit de
+     * construire ({@link ZoneProtection}).
+     */
+    public static boolean zoneProtected(MinecraftServer server, ServerLevel level, Vec3 center, BoundingBox3dc box,
+                                        @Nullable UUID player, @Nullable String name) {
+        final double hx = (box.maxX() - box.minX()) / 2;
+        final double hy = (box.maxY() - box.minY()) / 2;
+        final double hz = (box.maxZ() - box.minZ()) / 2;
+        return ZoneProtection.isProtected(server, level, new net.minecraft.world.phys.AABB(center.x - hx,
+                center.y - hy, center.z - hz, center.x + hx, center.y + hy, center.z + hz), player, name);
     }
 
     private static Outcome fail(String key) {

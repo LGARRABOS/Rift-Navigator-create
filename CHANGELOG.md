@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to Create: Rift Navigator. Minecraft 1.21.1, NeoForge.
+
+## 0.5.0-beta (first public release)
+
+### Milestone 5: integrations and release preparation
+- **JEI**: cell charging category, anchor key copy example, information pages for every block and item; incomplete
+  sequenced assembly items hidden.
+- **Jade**: tooltips for the console (ship, owner, selected anchor, cooldown, jump refusal reason), generator,
+  emitters, anchors, connectors, cell charger and flywheel bearing.
+- **CC: Tweaked**: peripherals for the navigation console (inspect, select an anchor, jump, cancel, fleet), rift
+  generator, anchors (read only) and flywheel bearing; `rift_jump` event. See `docs/computercraft.md`.
+- **Create Display Link**: seven display sources (destination, jump status, known anchors, generator charge and
+  cells, anchor code, flywheel energy).
+- **Protected zones**: a ship cannot arrive where its owner (or the player launching the jump) may not build:
+  spawn protection, world border, any claim mod that cancels block placement, and Open Parties and Claims directly.
+  Checked before the jump and again when leaving subspace. Config section `protection`; operators bypass by default.
+- Cancelled anchor placements no longer leave ghost anchors.
+- Test commands (`/rift warp`, `jump`, `charge`, `push`, `level`, `velocity`, `test`) now need permission level 4
+  and the `debug.testCommands` option (off by default). `/rift anchors` and `/rift snapshot` stay available to
+  operators.
+- Test ship schematics are no longer shipped in the jar.
+
+### Milestone 4: economy, mothership and docking
+- Rift dust, rift core, reinforced rift cell (32 charge units), Create recipes (crushing, heated mixing, sequenced
+  assembly, mechanical crafting) and anchor key copying.
+- Kinetic cell charger: fills cells with rift dust using Create rotation; automation friendly.
+- Mothership anchor: placed on an airship, follows it; ships arrive above the mothership.
+- Rift connector and connector anchor: automatic docking on arrival, with an animated approach; fleet tab in the
+  console to link, unlink and recall daughter ships.
+- Ponder scenes for the main machines, animated generator and flywheel rotors, French and English translations.
+
+### Milestone 3: visible rifts and subspace
+- Rifts are real portals: the emitter projects a beam, a rift forms in front of the ship and pulls it in; the
+  arrival rift opens above the anchor. Colours per destination dimension.
+- Subspace transit: the ship waits in a dedicated dimension for a few seconds, then exits above the anchor with its
+  momentum. A blocked arrival sends the ship back home and refunds its cells.
+- Lethal crossing: living things standing on deck die unless seated or protected by a tier 3 emitter.
+- Tier 2 and tier 3 emitters, End anchors guarded by the dragon, chunk loading at the arrival point, ship
+  snapshots before every jump (`/rift snapshot`), `RiftJumpEvent` for other mods.
+- Create-styled screens for the console, generator and anchors.
+
+### Milestone 2: anchor network and costs
+- Dimensional anchors (tier 1: same dimension, tier 2: all dimensions), engraved anchor keys, navigation console
+  with radar, rift generator and emitter.
+- Anchor scan preview before placement, arrival alerts near the anchor, access modes (public, or private with a list of allowed ships).
+- Rift ore in the End, rift cells and jump cost based on distance, ship size and dimension change.
+- Kinetic charging of the generator, flywheel bearings and masses to store rotation, server configuration.
+
+### Milestone 1: jump engine
+- Moves a Sable airship and its passengers between positions and dimensions (via Dimensional Sable), with seated
+  players kept in their seats.

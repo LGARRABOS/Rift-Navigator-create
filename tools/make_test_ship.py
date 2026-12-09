@@ -1,5 +1,9 @@
 """Genere le vaisseau de test (schematic Sable) : python tools/make_test_ship.py <sortie.nbt>
 
+Sortie par defaut si aucun argument : src/dev/resources/data/sable/schematics/riftnavigator_test_ship.nbt
+(ressources de developpement : chargees par runClient / runServer, absentes du jar publie sauf avec
+-Prift.includeTestShips).
+
 Un petit dirigeable d'usage normal, proue au nord (-z) :
 - coque effilee a l'avant, dessous en levitite (flottaison), pont en sapin, bordages et garde-corps ;
 - emetteur de faille a la pointe de la proue, tourne vers l'avant ;
@@ -141,6 +145,9 @@ root = p_compound([
     (LIST, 'entities', p_list(COMP, [])),
 ])
 data = bytes([COMP]) + s_str('') + root
-with gzip.open(sys.argv[1], 'wb') as f:
+import os
+out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'src', 'dev', 'resources',
+                                                         'data', 'sable', 'schematics', 'riftnavigator_test_ship.nbt')
+with gzip.open(out, 'wb') as f:
     f.write(data)
 print(len(blocks), 'blocs,', len(palette), 'etats')

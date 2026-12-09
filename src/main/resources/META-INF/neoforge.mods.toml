@@ -1,14 +1,31 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
-issueTrackerURL = ""
+issueTrackerURL = "https://github.com/LGARRABOS/Rift-Navigator-create/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
-description = '''${mod_description}'''
+displayURL = "https://github.com/LGARRABOS/Rift-Navigator-create"
+# logoFile = "riftnavigator_logo.png"  (pas encore de logo)
+credits = "Built on Create (Simibubi and the Create team), Create: Aeronautics and Simulated (the Simulated Team), Sable (RyanHCode) and Dimensional Sable."
+description = '''
+${mod_description}
+
+Place dimensional anchors on the ground, teach their keys to your airship's navigation console, then spin up a
+rift generator with Create rotation. The emitter tears a rift open in front of the ship; fly through it, cross the
+subspace and come out above the anchor, in this dimension or another one.
+
+- Anchors: tier 1 (same dimension), tier 2 (all dimensions), mothership anchors that follow a ship, and connector
+  anchors that dock the arriving ship automatically.
+- Energy: rift cells charged with rift dust in a kinetic cell charger, plus flywheel bearings to store rotation.
+- Dangerous crossings: anything standing on deck is torn apart unless it is seated or the ship has a tier 3 emitter.
+- Server friendly: protected zones (spawn protection, Open Parties and Claims and other claim mods), snapshots before every jump,
+  configurable range, cooldown and costs.
+- Optional integrations: JEI, Jade, CC: Tweaked peripherals, Create Display Link sources, Ponder scenes.
+'''
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"
@@ -34,7 +51,7 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "sable"
 type = "required"
-versionRange = "[2.0.0,3.0.0)"
+versionRange = "[2.0.6,3.0.0)"
 ordering = "AFTER"
 side = "BOTH"
 
@@ -56,5 +73,26 @@ side = "BOTH"
 modId = "jade"
 type = "optional"
 versionRange = "[15.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "jei"
+type = "optional"
+versionRange = "[19.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "computercraft"
+type = "optional"
+versionRange = "[1.110.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "openpartiesandclaims"
+type = "optional"
+versionRange = "[0.20.0,)"
 ordering = "AFTER"
 side = "BOTH"

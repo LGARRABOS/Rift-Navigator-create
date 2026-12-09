@@ -33,4 +33,19 @@ public final class AnchorProtection {
             fr.luc.riftnavigator.anchor.AnchorRegistry.get(level.getServer()).remove(record.id);
         }
     }
+
+    /**
+     * Pose d'ancre annulee (zone protegee, spawn...) : NeoForge retire le bloc apres l'evenement, mais setPlacedBy
+     * avait deja cree la fiche. Sans ce nettoyage, une ancre de vaisseau-mere ou connecteur (dont onRemove garde la
+     * fiche) laissait une ancre fantome dans la zone protegee.
+     */
+    public static void onPlaceCanceled(BlockEvent.EntityPlaceEvent event) {
+        if (!event.isCanceled() || fr.luc.riftnavigator.protection.ZoneProtection.simulating()
+                || !(event.getLevel() instanceof net.minecraft.server.level.ServerLevel level)
+                || !(level.getBlockEntity(event.getPos()) instanceof AnchorHolder be) || be.getAnchorId() == null) {
+            return;
+        }
+        fr.luc.riftnavigator.anchor.AnchorRegistry.get(level.getServer()).remove(be.getAnchorId());
+        be.setAnchorId(null);
+    }
 }

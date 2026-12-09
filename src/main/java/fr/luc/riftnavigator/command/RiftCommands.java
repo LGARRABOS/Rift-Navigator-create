@@ -40,10 +40,19 @@ public final class RiftCommands {
     private RiftCommands() {
     }
 
+    /**
+     * Commandes de test (warp, jump, charge, push, level, velocity, test) : operateurs de niveau 4, et seulement si
+     * l'option {@code debug.testCommands} est activee (ou en developpement, propriete riftnavigator.testCommands).
+     * anchors et snapshot restent aux operateurs (niveau 2) : utiles sur un vrai serveur.
+     */
+    private static boolean debug(CommandSourceStack source) {
+        return source.hasPermission(4) && fr.luc.riftnavigator.RiftConfig.testCommands();
+    }
+
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("rift")
                 .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("warp")
+                .then(Commands.literal("warp").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("position", Vec3Argument.vec3())
                                         .executes(ctx -> warp(ctx, null))
@@ -58,27 +67,27 @@ public final class RiftCommands {
                         .then(Commands.literal("forget")
                                 .then(Commands.argument("id", net.minecraft.commands.arguments.UuidArgument.uuid())
                                         .executes(ctx -> snapshot(ctx, false)))))
-                .then(Commands.literal("jump")
+                .then(Commands.literal("jump").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("code", StringArgumentType.word())
                                         .executes(RiftCommands::jump))))
-                .then(Commands.literal("charge")
+                .then(Commands.literal("charge").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("code", StringArgumentType.word())
                                         .executes(RiftCommands::charge))))
-                .then(Commands.literal("push")
+                .then(Commands.literal("push").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("velocity", Vec3Argument.vec3(false))
                                         .executes(ctx -> push(ctx, false))
                                         .then(Commands.argument("spin", Vec3Argument.vec3(false))
                                                 .executes(ctx -> push(ctx, true))))))
-                .then(Commands.literal("level")
+                .then(Commands.literal("level").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .executes(RiftCommands::level)))
-                .then(Commands.literal("velocity")
+                .then(Commands.literal("velocity").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .executes(RiftCommands::velocity)))
-                .then(Commands.literal("test")
+                .then(Commands.literal("test").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("jumps", IntegerArgumentType.integer(1, 100))
                                         .then(Commands.argument("distance", IntegerArgumentType.integer(16, 100_000))

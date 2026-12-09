@@ -15,6 +15,25 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
+// -Prift.prodLike : lancements proches d'une installation de joueur, pour verifier que le mod demarre seul : seulement
+// les dependances obligatoires (sans JEI, Jade, CC: Tweaked, OPaC, JourneyMap), sans vaisseaux de test ni commandes de test.
+def prodLike = project.hasProperty('rift.prodLike')
+
+// Ressources de developpement (vaisseaux de test Sable dans src/dev/resources/data/sable/schematics) : chargees par
+// runClient / runServer, absentes du jar publie. -Prift.includeTestShips les remet dans le jar.
+sourceSets {
+    dev {
+        java.srcDirs = []
+        resources.srcDirs = ['src/dev/resources']
+    }
+}
+
+jar {
+    if (project.hasProperty('rift.includeTestShips')) {
+        from(sourceSets.dev.output)
+    }
+}
+
 neoForge {
     enable {
         version = project.neo_version
@@ -30,6 +49,8 @@ neoForge {
     runs {
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
+            // Commandes de test (/rift warp, jump, test...) actives en developpement seulement
+            if (!prodLike) systemProperty 'riftnavigator.testCommands', 'true'
             logLevel = org.slf4j.event.Level.INFO
         }
         // Client de test : Minecraft + Create + Aeronautics + Sable + Dimensional Sable + ce mod
@@ -49,6 +70,8 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            // Vaisseaux de test, seulement en developpement (voir sourceSets.dev)
+            if (!prodLike) sourceSet(sourceSets.dev)
         }
     }
 }
@@ -71,6 +94,11 @@ repositories {
         // Veil (rendu, lueur), deja embarque dans Sable : seulement pour compiler
         url = 'https://maven.blamejared.com'
         content { includeGroup('foundry.veil'); includeGroup('mezz.jei') }
+    }
+    maven {
+        // CC: Tweaked
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup('cc.tweaked') }
     }
     maven {
         url = 'https://api.modrinth.com/maven'
@@ -101,15 +129,28 @@ dependencies {
     // Create: Aeronautics (inclut Simulated et Offroad), seulement pour tester en jeu
     localRuntime("maven.modrinth:create-aeronautics:${aeronautics_modrinth}") { transitive = false }
 
-    // JEI (recettes), seulement pour tester en jeu (demande de Luc)
-    localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
+    // JEI (recettes) : compat optionnelle, package compat/jei ; API pour compiler, jar complet pour tester en jeu
+    compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}") { transitive = false }
+    compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}") { transitive = false }
+    if (!prodLike) localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
+
+    // CC: Tweaked (ordinateurs) : compat optionnelle, package compat/computercraft. Pour 1.21.1, les artefacts
+    // « forge » de maven.squiddev.cc sont ceux de NeoForge.
+    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cc_tweaked_version}") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-common-api:${cc_tweaked_version}") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cc_tweaked_version}") { transitive = false }
+    if (!prodLike) localRuntime("cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cc_tweaked_version}") { transitive = false }
+
+    // Open Parties and Claims : compat optionnelle, package compat/opac (zones protegees)
+    compileOnly("maven.modrinth:open-parties-and-claims:${opac_modrinth}") { transitive = false }
+    if (!prodLike) localRuntime("maven.modrinth:open-parties-and-claims:${opac_modrinth}") { transitive = false }
 
     // Jade (infobulles des blocs) : compat optionnelle, package compat/jade
     compileOnly("maven.modrinth:jade:${jade_modrinth}") { transitive = false }
-    localRuntime("maven.modrinth:jade:${jade_modrinth}") { transitive = false }
+    if (!prodLike) localRuntime("maven.modrinth:jade:${jade_modrinth}") { transitive = false }
 
     // JourneyMap (minicarte et waypoints), seulement pour tester en jeu
-    localRuntime("maven.modrinth:journeymap:${journeymap_modrinth}") { transitive = false }
+    if (!prodLike) localRuntime("maven.modrinth:journeymap:${journeymap_modrinth}") { transitive = false }
 }
 
 tasks.withType(ProcessResources).configureEach {

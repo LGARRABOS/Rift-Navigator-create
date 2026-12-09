@@ -1,12 +1,70 @@
 # Create: Rift Navigator
 
-Addon pour Create et Create: Aeronautics (Minecraft 1.21.1, NeoForge) : des failles qui font sauter
-vos dirigeables vers des ancres dimensionnelles.
+An addon for **Create** and **Create: Aeronautics** (Minecraft 1.21.1, NeoForge): rifts that make your airships jump
+to dimensional anchors, in the same dimension or another one.
 
-Version actuelle : **0.2.0, jalon 2 en cours**. Le jalon 1 (moteur de saut) et le jalon 2a (réseau d'ancres : ancres
-tier 1 et 2, clé, générateur, émetteur, saut vers une ancre) sont validés en jeu. Le jalon 2b ajoute le minerai de
-faille dans l'End, les cellules d'énergie et le coût du saut. Le jalon 2c sépare la console de navigation du générateur et ajoute la charge du générateur en rotation
-(Create), les volants d'inertie et la configuration serveur. Tout est dans l'onglet créatif **Rift Navigator**.
+Place a **dimensional anchor** on the ground and engrave an **anchor key** on it. Teach the key to your airship's
+**navigation console**, feed rift cells to the **rift generator** and spin it with Create rotation. When the charge
+is complete, the **rift emitter** tears a rift open in front of the ship: fly through it, cross the subspace and come
+out above the anchor with your momentum. Stay seated: whatever stands on deck is torn apart by the rift.
+
+## Features
+
+- **Anchors**: tier 1 (same dimension), tier 2 (reachable from every dimension), mothership anchors that follow an
+  airship, connector anchors that dock arriving ships automatically. Access modes: public (any ship that knows the key) or private (the owner's ships and the ships they allow).
+- **Navigation console** with a radar, anchor list, jump cost and a fleet tab (daughter ships, recall).
+- **Energy**: rift ore in the End, rift dust, rift cells and reinforced cells, a kinetic cell charger, flywheel
+  bearings to store rotation. Jump cost depends on distance, ship size and dimension change.
+- **Visible rifts** with a subspace transit, arrival alerts near the anchor, Create-styled screens, Ponder scenes.
+- **Server friendly**: protected zones (spawn protection, claim mods, Open Parties and Claims), ship snapshots before
+  every jump, configurable range, cooldown, costs and rift behaviour (`serverconfig/riftnavigator-server.toml`).
+- French and English translations.
+
+## Requirements
+
+| Mod | Version |
+| --- | --- |
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.247 or newer |
+| Create | 6.0.10 or newer |
+| Create: Aeronautics (includes Simulated) | 1.3.0 or newer |
+| Sable | 2.0.6 to 2.x |
+| Dimensional Sable | 1.1.0 or newer |
+
+## Optional integrations
+
+Each integration loads only when its mod is installed.
+
+| Mod | What it adds |
+| --- | --- |
+| JEI | Cell charging recipes, key copying, information pages |
+| Jade | Tooltips for every machine, including why a jump is refused |
+| CC: Tweaked | Peripherals for the console, generator, anchors and flywheel; `rift_jump` event. See [docs/computercraft.md](docs/computercraft.md) |
+| Create Display Link | Seven display sources (destination, jump status, anchors, charge, cells, anchor code, flywheel) |
+| Open Parties and Claims | Ships cannot arrive in claims where their owner may not build |
+
+## Commands
+
+`/rift anchors` (list every anchor) and `/rift snapshot list | restore | forget` (ship snapshots) are available to
+operators. The test commands (`/rift warp`, `jump`, `charge`, `push`, `level`, `velocity`, `test`) need permission
+level 4 and `debug.testCommands = true` in the server config; they are always enabled in the development runs.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+---
+
+# Développement et tests (français)
+
+Tout est dans l'onglet créatif **Rift Navigator**. Les vaisseaux de test (`riftnavigator_test_ship`,
+`riftnavigator_daughter_ship`, `riftnavigator_mothership`) sont dans `src/dev/resources` : ils sont chargés par
+`runClient` / `runServer` mais absents du jar publié (`-Prift.includeTestShips` pour les y remettre). Les commandes de
+test sont actives dans les lancements de développement (propriété `riftnavigator.testCommands`).
 
 ## Lancer le jeu de test
 
@@ -315,8 +373,5 @@ damier sur les côtés, champs gris clair, pied clair avec les boutons-icônes d
 .\gradlew.bat build
 ```
 
-Le jar est dans `build/libs`. Il exige Create, Create: Aeronautics, Sable et Dimensional Sable.
-
-## Licence
-
-MIT
+Le jar est dans `build/libs`. Il exige Create, Create: Aeronautics, Sable et Dimensional Sable. Il ne contient pas
+les vaisseaux de test ; `.\gradlew.bat build -Prift.includeTestShips` les ajoute.

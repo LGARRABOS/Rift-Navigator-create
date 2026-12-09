@@ -40,6 +40,12 @@ public final class RiftNavigator {
         fr.luc.riftnavigator.content.DecoContent.register(modBus);
         modBus.addListener(RiftNetwork::register);
         modBus.addListener(RiftNavigator::registerCapabilities);
+        // Display Link de Create (Create est obligatoire)
+        fr.luc.riftnavigator.compat.create.RiftDisplaySources.register(modBus);
+        // CC: Tweaked (optionnel) : la classe de compat n'est chargee que si le mod est present.
+        if (net.neoforged.fml.ModList.get().isLoaded("computercraft")) {
+            fr.luc.riftnavigator.compat.computercraft.RiftComputerCraft.init(modBus);
+        }
 
         NeoForge.EVENT_BUS.addListener(RiftCommands::register);
         NeoForge.EVENT_BUS.addListener(RiftTestRunner::onServerTick);
@@ -51,6 +57,8 @@ public final class RiftNavigator {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) ->
                 fr.luc.riftnavigator.jump.ArrivalAlert.clear());
         NeoForge.EVENT_BUS.addListener(AnchorProtection::onBreak);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true,
+                AnchorProtection::onPlaceCanceled);
         NeoForge.EVENT_BUS.addListener(fr.luc.riftnavigator.warp.ShipSnapshots::onServerStarted);
         NeoForge.EVENT_BUS.addListener(fr.luc.riftnavigator.jump.SubspaceTransit::onServerTick);
         NeoForge.EVENT_BUS.addListener(fr.luc.riftnavigator.jump.SubspaceTransit::onLogin);

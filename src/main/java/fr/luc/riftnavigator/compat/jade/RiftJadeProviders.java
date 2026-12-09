@@ -154,6 +154,14 @@ final class RiftJadeProviders {
             final long remaining = console.lastJumpTick() + AnchorRules.cooldownTicks()
                     - level.getServer().overworld().getGameTime();
             data.putInt("cooldown", (int) Math.max(0, (remaining + 19) / 20));
+            if (selected != null && remaining <= 0) {
+                // Refus du saut vers l'ancre choisie (zone protegee, espace bloque...), recalcule au plus une fois par
+                // seconde : l'apercu scanne le volume d'arrivee.
+                final Component failure = JumpProblems.get(level, console);
+                if (failure != null) {
+                    data.putString("problem", Component.Serializer.toJson(failure, level.registryAccess()));
+                }
+            }
             data.putInt("known", console.knownAnchors().size());
             data.putInt("daughters", console.daughters().size());
             data.putBoolean("daughter", console.mother() != null);
@@ -173,9 +181,16 @@ final class RiftJadeProviders {
                     ? line("console.selected", value(data.getString("selected")))
                     : line("console.no_selection"));
             final int cooldown = data.getInt("cooldown");
-            tooltip.add(cooldown > 0
-                    ? line("console.cooldown", value(cooldown))
-                    : line("console.ready").withStyle(ChatFormatting.GREEN));
+            final Component problem = data.contains("problem") && accessor.getLevel() != null
+                    ? Component.Serializer.fromJson(data.getString("problem"), accessor.getLevel().registryAccess())
+                    : null;
+            if (cooldown > 0) {
+                tooltip.add(line("console.cooldown", value(cooldown)));
+            } else if (problem != null) {
+                tooltip.add(problem.copy().withStyle(ChatFormatting.RED));
+            } else {
+                tooltip.add(line("console.ready").withStyle(ChatFormatting.GREEN));
+            }
             tooltip.add(line("console.known", value(data.getInt("known"))));
             if (data.getInt("daughters") > 0) {
                 tooltip.add(line("console.mothership", value(data.getInt("daughters"))));

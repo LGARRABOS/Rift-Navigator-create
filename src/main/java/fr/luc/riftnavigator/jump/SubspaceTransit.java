@@ -532,6 +532,15 @@ public final class SubspaceTransit extends SavedData {
                 blocked = Component.translatable("message.riftnavigator.subspace.blocked",
                         obstacle.getX(), obstacle.getY(), obstacle.getZ());
             }
+            // La zone a pu etre revendiquee (ou l'ancre mobile y entrer) pendant le transit.
+            if (dest != null) {
+                final fr.luc.riftnavigator.content.RiftConsoleBlockEntity console = JumpService.findConsole(ship);
+                if (console != null && JumpService.zoneProtected(server, target,
+                        docking != null ? docking.boxCenter() : arrival, box, console.owner(), console.ownerName())) {
+                    dest = null;
+                    blocked = Component.translatable("status.riftnavigator.zone_protected");
+                }
+            }
             if (dest != null) {
                 if (!t.arrivalOpened) {
                     openArrival(server, ship, t);
