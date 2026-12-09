@@ -38,13 +38,20 @@ public final class RiftPonderScenes {
         scene.configureBasePlate(0, 0, 7);
         scene.showBasePlate();
         scene.idle(5);
-        scene.world().showSection(util.select().layer(1), Direction.DOWN);
-        scene.idle(10);
 
-        final BlockPos generator = util.grid().at(2, 2, 5);
-        final BlockPos emitter = util.grid().at(3, 2, 0);
-        final BlockPos console = util.grid().at(3, 2, 3);
-        final Selection kinetics = util.select().fromTo(2, 2, 5, 4, 2, 5);
+        // Petit dirigeable (tools/make_ponder.js) : coque y 1..3, machines sur le pont (y 3), ballon y 4..7
+        final BlockPos generator = util.grid().at(2, 3, 5);
+        final BlockPos emitter = util.grid().at(3, 3, 0);
+        final BlockPos console = util.grid().at(3, 3, 3);
+        final Selection kinetics = util.select().fromTo(2, 3, 5, 4, 3, 5);
+        final Selection balloon = util.select().fromTo(0, 4, 0, 6, 7, 6)
+                .substract(util.select().fromTo(0, 4, 6, 6, 4, 6));
+        final Selection hull = util.select().fromTo(0, 1, 0, 6, 4, 6)
+                .substract(util.select().position(generator)).substract(kinetics)
+                .substract(util.select().position(emitter)).substract(util.select().position(console))
+                .substract(balloon);
+        scene.world().showSection(hull, Direction.UP);
+        scene.idle(10);
 
         scene.world().showSection(util.select().position(generator), Direction.DOWN);
         scene.idle(10);
@@ -55,7 +62,7 @@ public final class RiftPonderScenes {
                 .placeNearTarget();
         scene.idle(80);
 
-        scene.world().showSection(util.select().fromTo(3, 2, 5, 4, 2, 5), Direction.WEST);
+        scene.world().showSection(util.select().fromTo(3, 3, 5, 4, 3, 5), Direction.WEST);
         scene.world().setKineticSpeed(kinetics, 64);
         scene.idle(10);
         scene.overlay().showText(70)
@@ -93,6 +100,8 @@ public final class RiftPonderScenes {
                 .placeNearTarget();
         scene.idle(80);
 
+        scene.world().showSection(balloon, Direction.DOWN);
+        scene.idle(15);
         scene.world().modifyBlock(generator, s -> s.setValue(RiftGeneratorBlock.CHARGING, true), false);
         scene.overlay().showText(80)
                 .text("A jump first draws rotational energy, then empties the cells and opens a rift ahead of the emitter")
@@ -101,7 +110,7 @@ public final class RiftPonderScenes {
                 .placeNearTarget();
         scene.idle(90);
         scene.overlay().chaseBoundingBoxOutline(PonderPalette.MEDIUM, emitter,
-                new AABB(util.grid().at(1, 2, -1)).expandTowards(4, 3, 0), 80);
+                new AABB(util.grid().at(1, 3, -1)).expandTowards(4, 3, 0), 80);
         scene.overlay().showText(70)
                 .text("Fly through the rift before it closes to come out above the anchor")
                 .pointAt(util.vector().blockSurface(emitter, Direction.NORTH))
@@ -331,7 +340,8 @@ public final class RiftPonderScenes {
 
         final BlockPos anchor = util.grid().at(1, 2, 4);
         final BlockPos connector = util.grid().at(3, 2, 4);
-        scene.world().showSection(util.select().fromTo(0, 1, 2, 1, 1, 6), Direction.UP);
+        scene.world().showSection(util.select().fromTo(0, 1, 2, 1, 3, 6).substract(util.select().position(anchor)),
+                Direction.UP);
         scene.idle(5);
         scene.world().showSection(util.select().position(anchor), Direction.DOWN);
         scene.idle(10);
@@ -343,7 +353,7 @@ public final class RiftPonderScenes {
         scene.idle(80);
 
         final ElementLink<WorldSectionElement> ship = scene.world().showIndependentSection(
-                util.select().fromTo(3, 2, 2, 8, 2, 6), Direction.DOWN);
+                util.select().fromTo(3, 1, 2, 8, 6, 6), Direction.DOWN);
         scene.world().moveSection(ship, new Vec3(3, 3, 0), 0);
         scene.idle(15);
         scene.overlay().showText(80)
@@ -401,10 +411,13 @@ public final class RiftPonderScenes {
         scene.configureBasePlate(0, 0, 7);
         scene.showBasePlate();
         scene.idle(5);
-        scene.world().showSection(util.select().layer(1), Direction.DOWN);
+
+        // Vaisseau-mere (tools/make_ponder.js) : coque y 1..3 flanquee de deux ballons, ancre au centre du pont
+        final BlockPos anchor = util.grid().at(3, 3, 3);
+        scene.world().showSection(util.select().fromTo(0, 1, 0, 6, 5, 6).substract(util.select().position(anchor)),
+                Direction.UP);
         scene.idle(10);
 
-        final BlockPos anchor = util.grid().at(3, 2, 3);
         scene.world().showSection(util.select().position(anchor), Direction.DOWN);
         scene.idle(10);
         scene.overlay().showText(70)

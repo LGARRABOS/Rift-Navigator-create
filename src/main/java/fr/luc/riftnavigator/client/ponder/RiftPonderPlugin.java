@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Scenes Ponder du mod (touche W au survol d'un objet, comme pour Create). Les structures viennent de
- * assets/riftnavigator/ponder/*.nbt, generees par tools/make_ponder.py ; les textes sont dans les fichiers de
+ * assets/riftnavigator/ponder/*.nbt, generees par tools/make_ponder.js (node) ; les textes sont dans les fichiers de
  * langue (cles riftnavigator.ponder.*), le texte anglais du code ne sert que de reference.
  */
 public final class RiftPonderPlugin implements PonderPlugin {

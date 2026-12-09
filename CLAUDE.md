@@ -155,13 +155,13 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    moyenne. Validé en jeu par Luc avec le protocole du README : assis, debout sur le pont, Nether aller-retour,
    20/20 sauts, sauvegarde. Deux bugs trouvés en jeu et corrigés (siège du plot déplacé, joueur debout laissé
    derrière ; voir Architecture).
-   Vaisseau de test : `src/main/resources/data/sable/schematics/riftnavigator_test_ship.nbt`, genere par
+   Vaisseau de test : `src/dev/resources/data/sable/schematics/riftnavigator_test_ship.nbt` (ressources de dev, hors du jar depuis le jalon 5f), genere par
    `tools/make_test_ship.py`, a faire apparaitre avec
    `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_test_ship`. Refait le 7 decembre 2026 (demande
    de Luc, vaisseau d'usage normal) : 11 x 9 x 22, proue au nord, coque effilee en levitite, emetteur a la proue,
    mat et voile, soute, passerelle vitree (console face au sud, siege pilote derriere, 4 sieges), salle des machines
    (moteur creatif -> arbre -> generateur, 12 cellules pleines dans le NBT du bloc).
-   **A retirer du jar avant toute publication.**
+   Retiré du jar publié au jalon 5f (source set `dev`).
 2. ✅ **Terminé, validé en jeu par Luc le 7 décembre 2026** (2a, 2b, 2c, scan, alerte, radar). Commit unique du jalon 2
    (avec 3a et les interfaces) quand Luc le demande, en y incluant les fichiers du fil des modèles. Découpage : (a) réseau d'ancres ; (b) coût (minerai, cellules, UC) ; (c) rotation et volant d'inertie.
    - **2a terminé** : vérifié au serveur de test puis **validé en jeu par Luc** le 6 décembre 2026 (pose d'une ancre
@@ -299,8 +299,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      comptent dans ses blocs (`ShipGroup.carried`, `JumpService.countBlocks` ; décision de Luc ; serveur : 883 + 213 = 1 096 blocs).
      Vaisseaux de test de l'amarrage : `riftnavigator_daughter_ship` (7 x 7 x 13, connecteur de faille à la poupe) et
      `riftnavigator_mothership` (13 x 9 x 29, ancre de vaisseau-mère, une ancre connecteur par flanc, émetteur T2,
-     cellules renforcées), générés par `tools/make_ships.py`. **À retirer du jar.** JEI 19.27.0.340 en `localRuntime`
-     (maven.blamejared.com, demande de Luc).
+     cellules renforcées), générés par `tools/make_ships.py` (dans `src/dev/resources`, hors du jar). JEI 19.27.0.340 (maven.blamejared.com,
+     demande de Luc ; compat au jalon 5).
      Changement du 8 décembre 2026 (Luc) : on garde l'effet du connecteur qui s'allonge. Deux connecteurs amarrés sont
      séparés d'un bloc (`RiftConnectorBlockEntity.GAP`). La liaison Sable relie les bouts de bras (`localTip`, à un
      demi-bloc devant la face), et `ConnectorDocking.DOCK_DISTANCE` vaut 2. Le bras (`block/rift_connector_arm`, commun
@@ -327,13 +327,106 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    - **4d fait** : Ponder (`client/ponder/RiftPonderPlugin`, `RiftPonderScenes`, enregistré dans
      `RiftClient.clientSetup` par `PonderIndex.addPlugin`) : 6 scènes (générateur + émetteur + console, ancres + clé,
      chargeur, volant, ancre connecteur, ancre de vaisseau-mère), catégorie `riftnavigator:rift_navigation`. Structures
-     `assets/riftnavigator/ponder/*.nbt` générées par `tools/make_ponder.py`. Textes dans les fichiers de langue
+     `assets/riftnavigator/ponder/*.nbt` générées par `tools/make_ponder.js` (`node tools/make_ponder.js`, pas de Python sur la machine). Textes dans les fichiers de langue
      (`riftnavigator.ponder.<scène>.header` / `.text_N`, numérotés dans l'ordre des appels à `text(...)`), FR et EN.
      Animations : le blockstate du générateur et du palier dessine le bâti (`*_static`, `rift_generator_static_charging`),
      `client/KineticRotorRenderer` (BER) dessine le rotor (`*_rotor`, axe Y, pivot au centre, découpés par le fil des
      modèles) tourné sur l'axe du bloc à l'angle de Create (`KineticBlockEntityRenderer.getAngleForBe`) ; rotor
      `rift_generator_rotor_charging` pendant la charge. Les objets gardent les modèles complets.
-5. Compat CC: Tweaked, Jade, JEI, Display Link, protections de zones ; publication.
+5. Compat CC: Tweaked, Jade, JEI, Display Link, protections de zones ; publication. **Terminé, validé en jeu par Luc le 9 décembre 2026** (version 0.5.0-beta, commité et poussé sur `claude/project-thread-xjlrng`).
+   - (b) **Jade** écrit (`compat/jade`, à voir en jeu par Luc). **JEI** écrit le 8 décembre 2026 (`compat/jei`, à voir
+     en jeu) : API `jei-1.21.1-common-api` / `-neoforge-api` en `compileOnly`, jar complet en `localRuntime`, `jei`
+     optionnel AFTER dans `neoforge.mods.toml`. `RiftJeiPlugin` (`@JeiPlugin`, seule classe qui touche JEI avec la
+     catégorie) : catégorie `riftnavigator:cell_charging` (`CellChargingCategory` / `CellChargingRecipe`, cellule vide +
+     poussière -> pleine, UC, durée et stress à 128 tr/min lus dans la config `charger`, valeurs par défaut si elle
+     n'est pas chargée ; catalyseur : le chargeur), exemple de copie de clé ajouté à `RecipeTypes.CRAFTING` (recette
+     sans forme d'affichage, la vraie est spéciale et JEI l'ignore), pages d'information `jei.riftnavigator.info.*`
+     (FR/EN) pour ancres, connecteur, clé, cellules, générateur, console, émetteurs, volant, minerai, poussière,
+     chargeur, et objets `incomplete_*` retirés de la liste (`onRuntimeAvailable`). Les recettes Create et d'établi
+     sont déjà montrées par JEI et Create. Serveur vérifié avec et sans JEI.
+   - (c) **CC: Tweaked** écrit le 8 décembre 2026 (`compat/computercraft`, doc joueur `docs/computercraft.md`, à tester
+     en jeu). CC: Tweaked **1.120.2** (maven.squiddev.cc ; pour 1.21.1 les artefacts `-forge` sont ceux de NeoForge ;
+     1.121+ exige NeoForge 21.1.265) : `core-api`, `common-api`, `forge-api` en `compileOnly`, jar complet en
+     `localRuntime`, `computercraft` optionnel AFTER. `RiftNavigator` appelle `RiftComputerCraft.init(modBus)` seulement
+     si `ModList.isLoaded("computercraft")`. Capability `PeripheralCapability` sur les entités de bloc console
+     (`rift_console`), générateur (`rift_generator`), ancres T1/T2/mère et connecteur (`rift_anchor`, lecture seule),
+     palier (`flywheel_bearing`). Méthodes toutes `mainThread = true`. `jump()` = `JumpService.startCharge(server,
+     console, anchor, null, feedback)` (même chemin que le bouton) ; `inspect`/`canJump` = `JumpService.preview`
+     (nouveau : `validate` avec l'espace, sans rien lancer). Motifs renvoyés sans l'enveloppe « jump.failed », avec la
+     clé de traduction (`reasonKey`). Événement `rift_jump` (`RiftJumpEvent` -> vaisseau retrouvé par son id Sable ->
+     console -> ordinateurs attachés, indexés par `console.shipId()`). Serveur : ordinateur `startup.lua` posé contre
+     console, générateur, ancre et palier par RCON, toutes les méthodes répondent ; serveur vérifié sans CC. Pas testé :
+     saut réel lancé par Lua, `rift_jump`.
+   - (d) **Display Link** écrit le 8 décembre 2026 (`compat/create`, à voir en jeu) : `RiftDisplaySources`
+     (`DeferredRegister` sur `CreateRegistries.DISPLAY_SOURCE`, rattachement par `DisplaySource.BY_BLOCK_ENTITY.add`
+     dans `FMLCommonSetupEvent.enqueueWork`, appelé depuis `RiftNavigator`). Sources (clés
+     `riftnavigator.display_source.<nom>`, FR/EN) : console `console_destination` (nom (code) de l'ancre
+     sélectionnée), `console_status` (charge en %, « Prêt : X blocs, Y UC » ou motif de `JumpService.preview` sans
+     l'enveloppe), `console_anchors` (une ligne par ancre apprise, triée par distance, sélection marquée « > ») ;
+     générateur `generator_charge` (`PercentOrProgressBarDisplaySource`, mode pourcentage / barre) et
+     `generator_cells` (UC / capacité) ; ancres T1/T2/mère/connecteur `anchor_code` ; palier `flywheel_energy` (modes
+     énergie kSU·s + %, pourcentage, barre). Serveur (RCON, panneaux comme cibles, `TargetOffset` et `Source.Id` posés
+     par `setblock`) : les 7 sources remplissent leur panneau ; console + liens + panneaux assemblés en vaisseau Sable
+     sans erreur (contenu dans le plot non relu). Le texte est résolu côté serveur (langue du serveur sur un serveur
+     dédié).
+   - (e) **Zones protégées** écrit le 8 décembre 2026 (`protection/ZoneProtection`, `compat/opac/OpacClaims`). Un
+     vaisseau n'arrive pas là où son propriétaire (console `owner`) n'a pas le droit de construire ; `startCharge`
+     contrôle aussi le joueur qui lance, s'il est différent. Volume d'arrivée = boîte du vaisseau centrée sur le point
+     d'arrivée (ou `docking.boxCenter()` pour un connecteur). Contrôles : (1) protection du spawn
+     (`server.isUnderSpawnProtection` sur le point du volume le plus proche du spawn, + bordure du monde) ; (2)
+     `BlockEvent.EntityPlaceEvent` simulé (rien n'est posé) par le vrai joueur s'il est sur ce monde, sinon un
+     `FakePlayer` à son identité, une position par tronçon touché (256 tronçons max, puis échantillonnage) ; refus si
+     un mod l'annule (FTB Chunks, OPaC…) ; une exception d'un mod est journalisée et ne bloque pas ; (3) OPaC
+     (optionnel, `ModList.isLoaded`, `IChunkProtectionAPI.hasChunkAccess(uuid, dim, cx, cz)`). Les ops (niveau 2+)
+     passent si `protection.opsBypass`. Config `protection` : `respectClaims`, `checkSpawnProtection`, `opsBypass`
+     (vrai par défaut). Branché dans `JumpService.validate` (avec l'espace : bouton, preview CC/Display Link, saut,
+     départ) et à la sortie du sous-espace (zone revendiquée pendant le transit : arrivée bloquée, puis retour au départ
+     au bout de 10 s). Motif `status.riftnavigator.zone_protected` (FR/EN), donc visible en console, CC (`reasonKey`),
+     Display Link, et Jade : la console affiche maintenant le refus vers l'ancre choisie (`JumpProblems`, `preview`
+     gardé 1 s par console) au lieu de « Prêt ». Pose d'ancre : passe par le `BlockItem` normal, donc les protections
+     (spawn, claims) s'appliquent déjà ; mais `setPlacedBy` crée la fiche avant que NeoForge annule la pose : nouvel
+     écouteur `AnchorProtection.onPlaceCanceled` (priorité LOWEST, reçoit les annulés) qui efface la fiche (sinon ancre
+     fantôme pour vaisseau-mère / connecteur, dont `onRemove` garde la fiche). Ancres mobiles : posées dans le plot
+     Sable (les claims ne voient pas la vraie position), mais l'arrivée sur elles est contrôlée. OPaC 0.34.1
+     (Modrinth `ZekDWLzZ`, `opac_modrinth`) en `compileOnly` + `localRuntime`, optionnel AFTER. Serveur (RCON,
+     spawn-protection 16, `ops.json` avec un op, consoles posées avec `owner`) : non-op vers ancre au spawn = refus,
+     non-op vers chunk revendiqué (claim posée par une commande de test dans la copie seulement) = refus, op vers le
+     spawn = saut, non-op vers zone libre = saut, zone revendiquée pendant le transit = renvoyé au départ, cellules
+     rendues. Pas testé : FTB Chunks, pose d'ancre annulée par un vrai joueur, Jade en jeu.
+   - (f) **Préparation à la publication** (8 décembre 2026 ; rien publié, rien commité). Version : **0.5.0-beta**
+     (choix de Luc du 9 décembre 2026 ; 1.0.0 après les retours d'une beta publique).
+     - Vaisseaux de test : `src/dev/resources/data/sable/schematics` (source set `dev`, ajouté au mod seulement pour
+       les lancements de dev ; `-Prift.includeTestShips` les remet dans le jar). `tools/make_ships.py` y écrit,
+       `tools/make_test_ship.py` y écrit par défaut. Les structures Ponder restent dans `assets`.
+     - Commandes : `/rift anchors` et `/rift snapshot` niveau 2 ; `warp`, `jump`, `charge`, `push`, `level`,
+       `velocity`, `test` exigent le niveau 4 **et** `RiftConfig.testCommands()` = option `debug.testCommands`
+       (false par défaut) ou propriété système `riftnavigator.testCommands` (posée par build.gradle dans les runs
+       de dev). La config serveur est dans `run-server/config/riftnavigator-server.toml` (NeoForge 21.1 : config/
+       global, pas serverconfig du monde).
+     - `-Prift.prodLike` : runs avec seulement les dépendances obligatoires, sans vaisseaux ni commandes de test.
+       Serveur prod-like vérifié : Create, Aeronautics/Simulated, Sable, Dimensional Sable, Rift Navigator, démarrage
+       sans erreur, schematic introuvable, `/rift velocity` refusée, acceptée avec `debug.testCommands = true`.
+     - `neoforge.mods.toml` : description longue en anglais, `displayURL`, `issueTrackerURL`, `credits`, Sable
+       `[2.0.6,3.0.0)` (compilé contre 2.0.6). Pas de logo (`logoFile` commenté). OPaC : une `LinkageError` (API
+       absente d'une vieille version) désactive la compat au lieu de planter.
+     - `CHANGELOG.md` (anglais, jalons 1 à 5) ; README : présentation anglaise (fonctions, dépendances, compat,
+       commandes, licence) puis la partie tests en français.
+     - Jar (`gradlew.bat build`) : 666 Ko, 625 entrées, aucun schematic ; `RiftTestRunner` reste (moteur de
+       `/rift test`, verrouillé). Provenance : paquets tous `fr.luc.riftnavigator`, aucun en-tête de licence
+       étranger, aucune texture identique à celles de Create, Sable, Dimensional Sable, Aeronautics/Simulated
+       (comparaison MD5). La recette du connecteur de faille utilise `simulated:docking_connector` (fourni par
+       Aeronautics).
+   - **Retours en jeu de Luc (9 décembre 2026)** :
+     - `noOcclusion()` ajouté au générateur, au palier de volant et à la masse de volant : leurs modèles ne
+       remplissent pas le cube, les voisins masquaient donc leurs faces (on voyait à travers). Les autres blocs à
+       modèle non plein l'avaient déjà. Formes de visée : cubes pleins (KineticBlock) ou boîtes explicites, inchangées.
+     - JEI : l'onglet « Block tags » (`minecraft:tag_recipes/block`) passe avant `create:mechanical_crafting` et
+       `create:sequenced_assembly` car JEI trie par `config/jei/recipe-category-sort-order.ini` (minecraft avant
+       create). L'API JEI ne permet pas à un plugin de changer cet ordre : réglage côté joueur (réordonner le
+       fichier ou `showTagRecipesEnabled = false`).
+     - Ponder : générateur, ancre connecteur et ancre de vaisseau-mère montrent de petits dirigeables (coque bois en
+       escaliers, bastingage, ballons en enveloppes d'Aeronautics). Machines sur le pont en y 3 (générateur 2,3,5 ;
+       console 3,3,3 ; émetteur 3,3,0 ; ancre de vaisseau-mère 3,3,3). Générateur : ballon affiché au moment du saut.
 - **Jalon bonus (plus tard, décision de Luc du 7 décembre 2026)** : vrais portails transparents faits maison,
   compatibles avec Sable, qui montrent l'autre dimension en direct (comme Immersive Portals, qui est écarté). Très gros
   chantier (deux mondes chargés et dessinés côté client, découpe au bord de la faille). En attendant, la faille montre
@@ -341,16 +434,20 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 
 ## Compiler / tester
 
-- Windows (Luc) : le Java par défaut de Luc est Java 25 (incompatible avec Gradle 8.12) ; Java 21 est imposé
-  par `gradle/gradle-daemon-jvm.properties`. Commandes : `gradlew.bat runClient` (client de test, avec JourneyMap
+- Windows (Luc, nouveau PC depuis le 8 décembre 2026, utilisateur Windows `garra`) : projet dans
+  `C:\Users\garra\Desktop\Rift-Navigator-create`. Seul Java installé : Temurin 21 (`JAVA_HOME` système =
+  `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`) ; Java 21 reste imposé par
+  `gradle/gradle-daemon-jvm.properties` (Gradle 8.12 refuse Java 25). Git et Node.js (pour le MCP Blockbench de
+  `.mcp.json`) installés par winget. Commandes : `gradlew.bat runClient` (client de test, avec JourneyMap
   1.21.1-6.0.10 en `localRuntime` pour les repères, version Modrinth `journeymap_modrinth` dans `gradle.properties`) ou `gradlew.bat build` (jar dans `build/libs`).
 - VM Linux de Claude : le dossier connecté interdit les suppressions, donc compiler une **copie** hors du
   dossier (`$HOME/work/rift`), avec `-Prift.fastBuild` (pas de décompilation, VM à 3 Go) et
   `-Dorg.gradle.jvmargs=-Xmx600m`. Les tâches de fond meurent à la fin de chaque appel : tout lancer au
   premier plan, moins de 3 minutes. Serveur de test : RCON sur 25575 (mot de passe `test`), forceload des
   chunks utilisés, puis `sable spawn platform 8 minecraft:oak_planks` et `rift test @n 20 500 minecraft:the_nether`.
-- Windows (Claude sur le PC de Luc) : copie dans `~/work/rift` (tar sans build/run/.gradle/.git), `gradlew.bat
-  compileJava` ou `runServer` (dossier `run-server` de la copie : eula, monde plat, RCON 25575 / `test`).
+- Windows (Claude sur le PC de Luc) : copie dans `C:\Users\garra\work\rift` (tar sans build/run/.gradle/.git), `gradlew.bat
+  compileJava` ou `runServer`. Dans le shell de Claude, recharger le PATH depuis le registre et définir `JAVA_HOME`
+  (lu dans les variables Machine) avant `gradlew.bat`. Premier `compileJava` sur ce PC : 3 min 36 (décompilation de NeoForge) (dossier `run-server` de la copie : eula, monde plat, RCON 25575 / `test`).
   Client RCON : petit script Python (paquets type 3 puis 2). Assembler un vaisseau de test par commande :
   `sable assemble area x1 y1 z1 x2 y2 z2` (blocs posés avec `/setblock`, générateur et émetteur compris), puis
   `execute positioned <près du vaisseau> run rift jump @n RFT-XXXX`.

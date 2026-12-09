@@ -68,7 +68,7 @@ public final class RiftContent {
     public static final DeferredBlock<RiftConnectorBlock> RIFT_CONNECTOR = BLOCKS.register("rift_connector",
             () -> new RiftConnectorBlock(machine(MapColor.COLOR_ORANGE).lightLevel(s -> 4).noOcclusion()));
     public static final DeferredBlock<RiftGeneratorBlock> GENERATOR = BLOCKS.register("rift_generator",
-            () -> new RiftGeneratorBlock(machine(MapColor.COLOR_YELLOW)));
+            () -> new RiftGeneratorBlock(machine(MapColor.COLOR_YELLOW).noOcclusion()));
     public static final DeferredBlock<RiftConsoleBlock> CONSOLE = BLOCKS.register("rift_console",
             () -> new RiftConsoleBlock(machine(MapColor.COLOR_YELLOW).lightLevel(s -> 4).noOcclusion()));
     public static final DeferredBlock<RiftEmitterBlock> EMITTER = BLOCKS.register("rift_emitter",
@@ -80,14 +80,16 @@ public final class RiftContent {
     public static final DeferredBlock<RiftEmitterBlock> EMITTER_T3 = BLOCKS.register("rift_emitter_t3",
             () -> new RiftEmitterBlock(machine(MapColor.COLOR_PURPLE).lightLevel(s -> 9).noOcclusion(), 3));
     public static final DeferredBlock<FlywheelBearingBlock> FLYWHEEL_BEARING = BLOCKS.register("flywheel_bearing",
-            () -> new FlywheelBearingBlock(machine(MapColor.METAL)));
+            () -> new FlywheelBearingBlock(machine(MapColor.METAL).noOcclusion()));
     /** Masse de volant : bloc simple, compte par le palier voisin. */
     public static final DeferredBlock<Block> FLYWHEEL_MASS = BLOCKS.register("flywheel_mass",
             () -> new Block(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(5.0f, 6.0f)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.NETHERITE_BLOCK)));
+                    .sound(SoundType.NETHERITE_BLOCK)
+                    // Faces en retrait d un pixel sous le cadre : sans noOcclusion, les voisins masquaient leurs faces
+                    .noOcclusion()));
     /** Minerai de faille, dans la pierre de l'End (voir data/riftnavigator/worldgen). */
     public static final DeferredBlock<DropExperienceBlock> RIFT_ORE = BLOCKS.register("rift_ore",
             () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of()
