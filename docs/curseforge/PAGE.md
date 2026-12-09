@@ -91,7 +91,7 @@ Built on Create (Simibubi and the Create team), Create: Aeronautics and Simulate
 
 ## Development
 
-Designed and tested by Luc. The code, textures and models were written with the help of an AI assistant
+Designed and tested by Magickblack. The code, textures and models were written with the help of an AI assistant
 (Claude, by Anthropic). Source code on [GitHub](https://github.com/LGARRABOS/Rift-Navigator-create), MIT licence.
 ```
 
