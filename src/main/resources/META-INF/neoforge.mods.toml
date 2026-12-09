@@ -9,7 +9,7 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 displayURL = "https://github.com/LGARRABOS/Rift-Navigator-create"
-# logoFile = "riftnavigator_logo.png"  (pas encore de logo)
+logoFile = "riftnavigator_logo.png"
 credits = "Built on Create (Simibubi and the Create team), Create: Aeronautics and Simulated (the Simulated Team), Sable (RyanHCode) and Dimensional Sable."
 description = '''
 ${mod_description}

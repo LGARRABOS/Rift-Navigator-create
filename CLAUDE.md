@@ -407,7 +407,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        Serveur prod-like vérifié : Create, Aeronautics/Simulated, Sable, Dimensional Sable, Rift Navigator, démarrage
        sans erreur, schematic introuvable, `/rift velocity` refusée, acceptée avec `debug.testCommands = true`.
      - `neoforge.mods.toml` : description longue en anglais, `displayURL`, `issueTrackerURL`, `credits`, Sable
-       `[2.0.6,3.0.0)` (compilé contre 2.0.6). Pas de logo (`logoFile` commenté). OPaC : une `LinkageError` (API
+       `[2.0.6,3.0.0)` (compilé contre 2.0.6). Logo `riftnavigator_logo.png` (256 px, à la racine des ressources, `logoFile`). OPaC : une `LinkageError` (API
        absente d'une vieille version) désactive la compat au lieu de planter.
      - `CHANGELOG.md` (anglais, jalons 1 à 5) ; README : présentation anglaise (fonctions, dépendances, compat,
        commandes, licence) puis la partie tests en français.
@@ -427,6 +427,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Ponder : générateur, ancre connecteur et ancre de vaisseau-mère montrent de petits dirigeables (coque bois en
        escaliers, bastingage, ballons en enveloppes d'Aeronautics). Machines sur le pont en y 3 (générateur 2,3,5 ;
        console 3,3,3 ; émetteur 3,3,0 ; ancre de vaisseau-mère 3,3,3). Générateur : ballon affiché au moment du saut.
+   - **Page CurseForge** (9 décembre 2026) : publication **uniquement sur CurseForge** (décision de Luc : pas
+     Modrinth, à cause de leur règle sur l'IA). Tout est dans `docs/curseforge` : `PAGE.md` (champs, description,
+     changelog, dépendances, liste de captures à faire), `logo.png` (512 px, dessiné par `tools/make_logo.ps1`),
+     `screenshots/` (3 captures de test recadrées). Jar 0.5.0-beta : 722 Ko, 626 entrées. Rien envoyé en ligne.
+     `main` sur GitHub n'a que le jalon 1 : fusionner avant de publier.
 - **Jalon bonus (plus tard, décision de Luc du 7 décembre 2026)** : vrais portails transparents faits maison,
   compatibles avec Sable, qui montrent l'autre dimension en direct (comme Immersive Portals, qui est écarté). Très gros
   chantier (deux mondes chargés et dessinés côté client, découpe au bord de la faille). En attendant, la faille montre
