@@ -45,7 +45,7 @@ public final class RiftPassage {
 
     /** Duree de l'effet de camera a l'arrivee, en ticks. */
     private static final float CAMERA_TICKS = 30f;
-    /** Securite : au-dela, on ouvre quoi qu'il arrive (Minecraft attend 30 s). */
+    /** Securite : 30 s apres la duree minimale, on ouvre quoi qu'il arrive (Minecraft attend 30 s). */
     private static final long MAX_TUNNEL_MS = 30_000L;
     /** Changement de monde annonce mais jamais venu (saut refuse au dernier moment) : on rouvre. */
     private static final long NO_CHANGE_MS = 5_000L;
@@ -120,7 +120,7 @@ public final class RiftPassage {
             readyTicks = arrived(mc) ? readyTicks + 1 : 0;
             final long age = now - passageStart;
             final boolean lost = otherLevel && mc.level == passageFrom && age >= NO_CHANGE_MS;
-            if ((readyTicks >= READY_TICKS && age >= minMillis) || age >= MAX_TUNNEL_MS || lost) {
+            if ((readyTicks >= READY_TICKS && age >= minMillis) || age >= minMillis + MAX_TUNNEL_MS || lost) {
                 revealAt = now;
                 passageFrom = null;
                 cameraStart = mc.level == null ? 0 : mc.level.getGameTime();

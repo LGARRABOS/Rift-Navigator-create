@@ -318,7 +318,7 @@ le T2, obsidienne pleureuse pour le T3) en attendant ceux de Blockbench.
 
 Le sous-espace est supprimé (19 décembre 2026) : en touchant la faille de départ, le vaisseau saute directement
 au-dessus de l'ancre, avec son élan. Le saut est caché par un **vortex** en plein écran, sans écran
-« Chargement du terrain ». Durée minimale : 3 s + 1 s par 1 000 blocs (8 s au plus), plus si le monde
+« Chargement du terrain ». Durée minimale : 3 s + 1 s par 1 000 blocs (5 min au plus), plus si le monde
 d'arrivée met du temps à charger. Réglages dans la section `passage` de `config/riftnavigator-server.toml`.
 
 0. Faille de départ formée : à l'intérieur, des traînées de lumière jaillissent du centre vers le bord ; idem dans

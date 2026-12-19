@@ -7,7 +7,7 @@ All notable changes to Create: Rift Navigator. Minecraft 1.21.1, NeoForge.
 - **Rift vortex replaces subspace**: the ship now jumps straight to the anchor. Players aboard see a full-screen
   animated vortex (white flash, spiral tunnel, white flash, arrival) instead of the subspace dimension and the
   vanilla loading screen; the mouse stays grabbed and nothing interrupts the game. The vortex lasts 3 s + 1 s
-  per 1,000 blocks (8 s at most), or longer while the arrival world loads. Config section `passage` replaces
+  per 1,000 blocks (5 minutes at most), or longer while the arrival world loads. Config section `passage` replaces
   `subspace`. The `riftnavigator:subspace` dimension is gone: a ship left in subspace in an old save is lost.
 
 ## 0.5.0-beta (first public release)
