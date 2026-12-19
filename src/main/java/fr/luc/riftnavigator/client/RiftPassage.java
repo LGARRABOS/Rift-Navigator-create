@@ -25,7 +25,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
@@ -147,10 +146,22 @@ public final class RiftPassage {
                 || mc.levelRenderer.isSectionCompiled(pos);
     }
 
-    @SubscribeEvent
-    public static void registerLayers(RegisterGuiLayersEvent event) {
-        // Au-dessus de tout (barre d'objets, discussion) : le vortex couvre l'ecran.
-        event.registerAboveAll(RiftNavigator.id("rift_passage"), RiftPassage::renderPassage);
+    /**
+     * Dessine apres tout le HUD, y compris ce que d'autres mods ajoutent a la fin (mini-carte de JourneyMap, qui
+     * trahissait le saut en montrant la position) : priorite la plus basse, et devant tout en profondeur.
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void onRenderGui(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        if (passageStart < 0) {
+            return;
+        }
+        final GuiGraphics graphics = event.getGuiGraphics();
+        graphics.flush();
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 2000);
+        renderPassage(graphics, event.getPartialTick());
+        graphics.flush();
+        graphics.pose().popPose();
     }
 
     /**

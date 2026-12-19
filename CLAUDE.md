@@ -119,7 +119,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   dessiné en triangles POSITION_COLOR, éclat, fondu), `ReceivingLevelScreen` refusé par `ScreenEvent.Opening` (souris
   gardée), écran ouvert fermé au changement de monde ; ouverture quand la durée minimale est passée et
   `levelRenderer.isSectionCompiled(pos joueur)` pendant 6 ticks (même test que `LevelLoadStatusManager`), 30 s au plus.
-  Durée minimale : config `passage` (1 s + 0,25 s / 1 000 blocs, 2,5 s max). Arrivée bloquée : refusée avant le départ
+  Durée minimale : config `passage` (3 s + 1 s / 1 000 blocs, 8 s max ; allongée à la demande de Luc). Arrivée bloquée : refusée avant le départ
   par `validate` (plus d'attente ni de retour). Validé par Luc sur la première version (vortex au changement de
   monde) ; version sans sous-espace à tester en jeu.
 - Autres vaisseaux a l'arrivee (bug vu : deux vaisseaux a la meme ancre colles) : `ShipWarpService.otherShipIn` (Sable

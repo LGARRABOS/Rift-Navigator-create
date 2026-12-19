@@ -30,7 +30,10 @@ public final class Passage {
 
     /** Previent un joueur qu'il va traverser une faille. */
     public static void announce(ServerPlayer player, int distance, boolean otherLevel) {
-        PacketDistributor.sendToPlayer(player, new PassagePayload(minMillis(distance), otherLevel));
+        final int millis = minMillis(distance);
+        fr.luc.riftnavigator.RiftNavigator.LOGGER.info("Passage de {} : {} blocs, vortex {} ms au moins",
+                player.getName().getString(), distance, millis);
+        PacketDistributor.sendToPlayer(player, new PassagePayload(millis, otherLevel));
     }
 
     /** Previent les joueurs a bord du vaisseau qui saute. */

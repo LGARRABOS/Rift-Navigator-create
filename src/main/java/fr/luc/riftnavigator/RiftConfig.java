@@ -138,11 +138,11 @@ public final class RiftConfig {
 
         b.comment("Passage de la faille : vortex affiche aux joueurs a bord pendant le saut").push("passage");
         PASSAGE_MIN_SECONDS = b.comment("Duree minimale du vortex, en secondes (plus si le monde d'arrivee charge)")
-                .defineInRange("minimumSeconds", 1.0, 0.3, 10.0);
+                .defineInRange("minimumSeconds", 3.0, 0.3, 30.0);
         PASSAGE_SECONDS_PER_1000 = b.comment("Secondes de vortex en plus par tranche de 1 000 blocs")
-                .defineInRange("secondsPerThousandBlocks", 0.25, 0.0, 10.0);
+                .defineInRange("secondsPerThousandBlocks", 1.0, 0.0, 30.0);
         PASSAGE_MAX_SECONDS = b.comment("Duree maximale imposee au vortex, en secondes")
-                .defineInRange("maximumSeconds", 2.5, 0.3, 30.0);
+                .defineInRange("maximumSeconds", 8.0, 0.3, 60.0);
         b.pop();
 
         b.comment("Volants d'inertie").push("flywheel");
