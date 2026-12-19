@@ -6,6 +6,7 @@ All notable changes to Create: Rift Navigator. Minecraft 1.21.1, NeoForge.
 
 - The ship now waits inside the arrival rift during the vortex and flies out of it when the vortex ends.
 - The rift interior is drawn as the same swirling vortex.
+- The vortex is now a swirling tunnel of blue-grey clouds with a violet heart and lightning flashes.
 - **Rift vortex replaces subspace**: the ship now jumps straight to the anchor. Players aboard see a full-screen
   animated vortex (white flash, spiral tunnel, white flash, arrival) instead of the subspace dimension and the
   vanilla loading screen; the mouse stays grabbed and nothing interrupts the game. The vortex lasts 3 s + 1 s

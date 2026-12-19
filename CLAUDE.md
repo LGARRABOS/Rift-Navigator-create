@@ -125,6 +125,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Sortie (demande de Luc du 19 décembre 2026) : avec des joueurs à bord, `jump/ArrivalHold` garde le vaisseau immobile
   dans la faille d'arrivée pendant le vortex (durée minimale + 10 ticks, faille ouverte d'autant), puis le pousse le long
   de la normale (élan dans ce sens, 6 blocs/s au moins, 20 ticks) ; amarrage à une ancre connecteur lancé à la sortie.
+  Vortex refait le 19 décembre 2026 d'après une 2e vidéo de Luc (tunnel de nuages) : fumée bleu-gris tourbillonnante
+  (bruit de sinus à fréquences angulaires entières, domaine déformé), bords sombres, nuages violets et reflets roses
+  vers le fond, trou violet, éclairs aléatoires (`bolt`, créneaux de 1,8 s) avec éclat bleuté.
   Intérieur de la faille (`RiftRenderer`) : spirale du vortex (polaire sur l'ellipse, anneaux, cœur blanc) à la couleur de la dimension.
 - Autres vaisseaux a l'arrivee (bug vu : deux vaisseaux a la meme ancre colles) : `ShipWarpService.otherShipIn` (Sable
   `ServerSubLevelContainer.getAllSubLevels()`, boites englobantes, groupe du vaisseau exclu) appele par

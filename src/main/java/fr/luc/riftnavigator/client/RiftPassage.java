@@ -194,18 +194,21 @@ public final class RiftPassage {
         }
         if (white > 0f) {
             final int alpha = (int) (Mth.clamp(white, 0f, 1f) * 255);
-            graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (alpha << 24) | 0xF4ECFF);
+            graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (alpha << 24) | 0xE8F0FF);
         }
     }
 
     // --- Vortex ----------------------------------------------------------------------------------------------------
 
-    private static final int RINGS = 40;
-    private static final int SEGMENTS = 64;
+    private static final int RINGS = 48;
+    private static final int SEGMENTS = 96;
     private static final float NEAR = 1.0f;
-    private static final float STEP = 0.18f;
+    private static final float STEP = 0.16f;
     /** Anneaux traverses par seconde. */
-    private static final float SPEED = 9.0f;
+    private static final float SPEED = 6.0f;
+    /** Eclairs : un creneau toutes les 1,8 s, dont une partie seulement s'allume ; chaque eclair dure 0,3 s. */
+    private static final float BOLT_SLOT = 1.8f;
+    private static final float BOLT_TIME = 0.3f;
     private static final float[] COS = new float[SEGMENTS + 1];
     private static final float[] SIN = new float[SEGMENTS + 1];
 
@@ -218,8 +221,9 @@ public final class RiftPassage {
     }
 
     /**
-     * Tunnel en perspective : anneaux qui viennent vers la camera, bandes en spirale violettes et bleutees, coeur
-     * clair au fond, tunnel qui serpente doucement ; traînees de lumiere par-dessus.
+     * Tunnel de nuages en perspective (d'apres la video envoyee par Luc le 19 decembre 2026) : fumee bleu-gris qui
+     * tourbillonne et vient vers la camera, bords sombres, nuages violets et reflets roses vers le fond, trou violet
+     * au centre, eclairs de temps en temps.
      */
     private static void drawTunnel(GuiGraphics graphics, float seconds) {
         graphics.flush();
@@ -228,9 +232,9 @@ public final class RiftPassage {
         final float cx = w / 2f;
         final float cy = h / 2f;
         final float reach = (float) Math.hypot(w, h) / 2f * 1.15f;
-        // Le fond du tunnel se deplace : il serpente.
-        final float ox = Mth.sin(seconds * 1.1f) * w * 0.08f;
-        final float oy = Mth.cos(seconds * 0.8f) * h * 0.06f;
+        // Le fond du tunnel se deplace lentement : il serpente.
+        final float ox = Mth.sin(seconds * 0.7f) * w * 0.07f;
+        final float oy = Mth.cos(seconds * 0.5f) * h * 0.05f;
         final float travel = seconds * SPEED;
         final int first = Mth.floor(travel);
         final float frac = travel - first;
@@ -260,13 +264,24 @@ public final class RiftPassage {
                 vertex(buffer, m, px[b + j + 1], py[b + j + 1], col[b + j + 1]);
             }
         }
-        // Coeur : disque clair au fond.
+        // Fond : le trou violet, qui reprend les couleurs du dernier anneau.
         final int last = (RINGS & 1) * (SEGMENTS + 1);
-        final int core = 0xFFEAE0FF;
+        final int hole = 0xFF281E5F;
         for (int j = 0; j < SEGMENTS; j++) {
-            vertex(buffer, m, cx + ox, cy + oy, core);
-            vertex(buffer, m, px[last + j], py[last + j], core);
-            vertex(buffer, m, px[last + j + 1], py[last + j + 1], core);
+            vertex(buffer, m, cx + ox, cy + oy, hole);
+            vertex(buffer, m, px[last + j], py[last + j], col[last + j]);
+            vertex(buffer, m, px[last + j + 1], py[last + j + 1], col[last + j + 1]);
+        }
+        // Eclair du creneau en cours, s'il y en a un.
+        final int slot = Mth.floor(seconds / BOLT_SLOT);
+        final float boltAge = seconds - slot * BOLT_SLOT - hash(slot, 1) * (BOLT_SLOT - BOLT_TIME);
+        float boltFlash = 0f;
+        if (slot > 0 && hash(slot, 0) < 0.6f && boltAge >= 0f && boltAge < BOLT_TIME) {
+            // Scintille : deux ou trois battements pendant sa courte vie.
+            final float life = 1f - boltAge / BOLT_TIME;
+            final float flicker = 0.55f + 0.45f * Mth.sin(boltAge * 90f);
+            boltFlash = life * flicker;
+            bolt(buffer, m, slot, cx + ox * 0.3f, cy + oy * 0.3f, reach, boltFlash);
         }
         final MeshData mesh = buffer.build();
         if (mesh != null) {
@@ -275,23 +290,10 @@ public final class RiftPassage {
         RenderSystem.enableCull();
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
-
-        // Traînees qui jaillissent du fond.
-        final float time = seconds * 20f;
-        final java.util.Random random = new java.util.Random(0x5EED);
-        for (int i = 0; i < 120; i++) {
-            final float angle = random.nextFloat() * 360f;
-            final float rate = 0.01f + random.nextFloat() * 0.02f;
-            final float t = (random.nextFloat() + time * rate) % 1f;
-            final float d0 = t * t * reach;
-            final float d1 = Math.min(reach, d0 + 6f + 60f * t);
-            final int alpha = (int) (220 * Math.min(1f, t * 3f));
-            final int color = (alpha << 24) | (i % 4 == 0 ? 0x99D8FF : 0xE6D2FF);
-            graphics.pose().pushPose();
-            graphics.pose().translate(cx + ox * (1f - t), cy + oy * (1f - t), 0);
-            graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(angle));
-            graphics.fill((int) d0, 0, (int) d1, 1 + (int) (t * 2), color);
-            graphics.pose().popPose();
+        if (boltFlash > 0f) {
+            // L'eclair eclaire tout le tunnel un instant.
+            final int alpha = (int) (70 * boltFlash);
+            graphics.fill(0, 0, w, h, (alpha << 24) | 0xC8D8FF);
         }
     }
 
@@ -300,32 +302,120 @@ public final class RiftPassage {
                              float reach, float[] px, float[] py, int[] col, int offset) {
         final float z = NEAR + (k - frac) * STEP;
         final float radius = reach * NEAR / z;
-        final float depth = (float) k / RINGS;
+        final float depth = Mth.clamp((k - frac) / RINGS, 0f, 1f);
         final float bend = depth * depth;
         final float centerX = cx + ox * bend;
         final float centerY = cy + oy * bend;
-        final int id = first + k;
-        final float twist = id * 0.22f + seconds * 0.6f;
-        final float band = 0.6f + 0.4f * (0.5f + 0.5f * Mth.sin(id * 1.3f));
-        final float coreMix = (float) Math.pow(depth, 1.6) * 0.85f;
+        // Position le long du tunnel : les nuages restent attaches a l'anneau qui avance.
+        final float along = first + k;
+        // Vers le fond : nuages violets ; tout au fond : le trou ; au bord de l'ecran : l'ombre.
+        final float violetMix = smooth((depth - 0.3f) / 0.5f) * 0.85f;
+        final float pinkZone = violetMix * Mth.clamp((1f - depth) * 3f, 0f, 1f);
+        final float holeMix = Mth.clamp((depth - 0.8f) / 0.2f, 0f, 1f);
+        final float vignette = 0.25f + 0.75f * Mth.clamp(depth / 0.22f, 0f, 1f);
         for (int j = 0; j <= SEGMENTS; j++) {
             final float theta = j * Mth.TWO_PI / SEGMENTS;
-            final float swirl = 0.5f + 0.5f * Mth.sin(3f * theta + twist);
-            final float light = 0.2f + 0.6f * swirl * band;
-            float r = Mth.lerp(light, 38f, 190f);
-            float g = Mth.lerp(light, 12f, 140f);
-            float b = Mth.lerp(light, 78f, 255f);
-            final float cyan = 0.35f * Math.max(0f, Mth.sin(2f * theta - twist * 1.3f));
-            r = Mth.lerp(cyan, r, 150f);
-            g = Mth.lerp(cyan, g, 215f);
-            b = Mth.lerp(cyan, b, 255f);
-            r = Mth.lerp(coreMix, r, 234f);
-            g = Mth.lerp(coreMix, g, 224f);
-            b = Mth.lerp(coreMix, b, 255f);
+            // Le tourbillon : l'angle tourne avec le temps et le long du tunnel, puis il est deforme par un bruit.
+            final float swirl = theta - 0.06f * along + 0.25f * seconds;
+            final float bent = swirl + 0.45f * cloud(swirl + 3.1f, along * 0.7f + 5f, seconds);
+            final float a = cloud(bent, along, seconds) * 0.6f + cloud(2f * bent + 0.4f, along * 2.1f + 3f, seconds) * 0.4f;
+            final float b = cloud(bent + 1.7f, along * 1.3f + 11f, seconds);
+            final float density = smooth(0.5f + 0.75f * (a * 0.8f + b * 0.35f));
+            // Fumee : bleu nuit -> bleu-gris -> presque blanc sur les crêtes.
+            float r = Mth.lerp(density, 8f, 105f);
+            float g = Mth.lerp(density, 12f, 126f);
+            float bl = Mth.lerp(density, 24f, 155f);
+            final float crest = (float) Math.pow(Mth.clamp((density - 0.72f) / 0.28f, 0f, 1f), 1.5);
+            r = Mth.lerp(crest, r, 175f);
+            g = Mth.lerp(crest, g, 190f);
+            bl = Mth.lerp(crest, bl, 215f);
+            final float shade = 0.45f + 0.75f * density;
+            r = Mth.lerp(violetMix, r, 92f * shade);
+            g = Mth.lerp(violetMix, g, 78f * shade);
+            bl = Mth.lerp(violetMix, bl, Math.min(255f, 205f * shade));
+            final float pink = Mth.clamp((b - 0.45f) / 0.4f, 0f, 1f) * pinkZone * 0.7f;
+            r = Mth.lerp(pink, r, 200f);
+            g = Mth.lerp(pink, g, 110f);
+            bl = Mth.lerp(pink, bl, 205f);
+            final float holeHere = holeMix * (0.55f + 0.45f * (1f - density));
+            r = Mth.lerp(holeHere, r, 40f) * vignette;
+            g = Mth.lerp(holeHere, g, 30f) * vignette;
+            bl = Mth.lerp(holeHere, bl, 95f) * vignette;
             px[offset + j] = centerX + COS[j] * radius;
             py[offset + j] = centerY + SIN[j] * radius;
-            col[offset + j] = 0xFF000000 | ((int) r << 16) | ((int) g << 8) | (int) b;
+            col[offset + j] = 0xFF000000 | (channel(r) << 16) | (channel(g) << 8) | channel(bl);
         }
+    }
+
+    /**
+     * Bruit de nuage entre -1 et 1 : somme de sinus dont les frequences en angle sont entieres (le tour se referme
+     * sans couture), qui derivent le long du tunnel et avec le temps.
+     */
+    private static float cloud(float theta, float along, float t) {
+        final float s = 0.50f * Mth.sin(2f * theta + 0.21f * along + 0.9f * t + 0.3f)
+                + 0.35f * Mth.sin(3f * theta - 0.33f * along + 1.7f)
+                + 0.30f * Mth.sin(5f * theta + 0.47f * along - 0.6f * t + 4.1f)
+                + 0.18f * Mth.sin(7f * theta - 0.71f * along + 0.8f * t + 2.2f)
+                + 0.12f * Mth.sin(11f * theta + 1.13f * along + 5.3f)
+                + 0.08f * Mth.sin(17f * theta - 1.57f * along + 1.1f * t);
+        return s / 1.53f;
+    }
+
+    /** Eclair en zigzag qui part du fond vers le bord de l'ecran, avec un halo. */
+    private static void bolt(BufferBuilder buffer, Matrix4f m, int slot, float cx, float cy, float reach,
+                             float intensity) {
+        final java.util.Random random = new java.util.Random(slot * 0x9E3779B97F4A7C15L);
+        final float angle = random.nextFloat() * Mth.TWO_PI;
+        float x = cx + Mth.cos(angle) * reach * 0.12f;
+        float y = cy + Mth.sin(angle) * reach * 0.12f;
+        final int pieces = 9;
+        final float length = reach * (0.45f + random.nextFloat() * 0.35f) / pieces;
+        final int core = ((int) (255 * intensity) << 24) | 0xEEF4FF;
+        final int glow = ((int) (70 * intensity) << 24) | 0xA9C4FF;
+        float heading = angle;
+        for (int i = 0; i < pieces; i++) {
+            heading += (random.nextFloat() - 0.5f) * 1.1f;
+            final float nx = x + Mth.cos(heading) * length;
+            final float ny = y + Mth.sin(heading) * length;
+            final float thin = 1f - i / (float) pieces;
+            line(buffer, m, x, y, nx, ny, 7f * thin + 2f, glow);
+            line(buffer, m, x, y, nx, ny, 1.6f * thin + 0.6f, core);
+            x = nx;
+            y = ny;
+        }
+    }
+
+    private static void line(BufferBuilder buffer, Matrix4f m, float x0, float y0, float x1, float y1, float width,
+                             int argb) {
+        final float dx = x1 - x0;
+        final float dy = y1 - y0;
+        final float len = Math.max(0.001f, Mth.sqrt(dx * dx + dy * dy));
+        final float nx = -dy / len * width / 2f;
+        final float ny = dx / len * width / 2f;
+        vertex(buffer, m, x0 + nx, y0 + ny, argb);
+        vertex(buffer, m, x0 - nx, y0 - ny, argb);
+        vertex(buffer, m, x1 + nx, y1 + ny, argb);
+        vertex(buffer, m, x1 + nx, y1 + ny, argb);
+        vertex(buffer, m, x0 - nx, y0 - ny, argb);
+        vertex(buffer, m, x1 - nx, y1 - ny, argb);
+    }
+
+    /** Nombre pseudo-aleatoire stable entre 0 et 1 pour un creneau d'eclair. */
+    private static float hash(int slot, int salt) {
+        int x = slot * 0x27D4EB2D + salt * 0x165667B1;
+        x ^= x >>> 15;
+        x *= 0x2C1B3C6D;
+        x ^= x >>> 12;
+        return (x & 0xFFFFFF) / (float) 0x1000000;
+    }
+
+    private static float smooth(float v) {
+        final float c = Mth.clamp(v, 0f, 1f);
+        return c * c * (3f - 2f * c);
+    }
+
+    private static int channel(float v) {
+        return Mth.clamp((int) v, 0, 255);
     }
 
     private static void vertex(BufferBuilder buffer, Matrix4f m, float x, float y, int argb) {
