@@ -122,6 +122,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Durée minimale : config `passage` (3 s + 1 s / 1 000 blocs, 5 min max ; demandes de Luc), sécurité client : durée minimale + 30 s. Arrivée bloquée : refusée avant le départ
   par `validate` (plus d'attente ni de retour). Validé par Luc sur la première version (vortex au changement de
   monde) ; version sans sous-espace à tester en jeu.
+  Sortie (demande de Luc du 19 décembre 2026) : avec des joueurs à bord, `jump/ArrivalHold` garde le vaisseau immobile
+  dans la faille d'arrivée pendant le vortex (durée minimale + 10 ticks, faille ouverte d'autant), puis le pousse le long
+  de la normale (élan dans ce sens, 6 blocs/s au moins, 20 ticks) ; amarrage à une ancre connecteur lancé à la sortie.
+  Intérieur de la faille (`RiftRenderer`) : spirale du vortex (polaire sur l'ellipse, anneaux, cœur blanc) à la couleur de la dimension.
 - Autres vaisseaux a l'arrivee (bug vu : deux vaisseaux a la meme ancre colles) : `ShipWarpService.otherShipIn` (Sable
   `ServerSubLevelContainer.getAllSubLevels()`, boites englobantes, groupe du vaisseau exclu) appele par
   `JumpService.otherShipAt` (volume de `findObstacle` + 2 blocs) dans `validate` (`status.riftnavigator.blocked_ship`). Verifie au serveur.

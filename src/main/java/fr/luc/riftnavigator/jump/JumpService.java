@@ -777,14 +777,31 @@ public final class JumpService {
             generator.restoreCells(cellsBefore);
             return fail("status.riftnavigator.connector_unloaded");
         }
-        // Joueurs a bord : vortex pendant le saut, sans ecran de chargement (client/RiftPassage).
-        Passage.announce(plan.from(), plan.ship(), plan.distance(), plan.target() != plan.from());
+        // Joueurs a bord : vortex pendant le saut, sans ecran de chargement (client/RiftPassage). Le vaisseau attend
+        // alors dans la faille d'arrivee jusqu'a la fin du vortex, puis en sort (ArrivalHold).
+        final int passengers = Passage.announce(plan.from(), plan.ship(), plan.distance(),
+                plan.target() != plan.from());
+        // + 10 ticks : le temps que le client finisse de dessiner l'arrivee avant de quitter le vortex.
+        final int holdTicks = passengers > 0 ? (Passage.minMillis(plan.distance()) + 49) / 50 + 10 : 0;
+        // Vitesse de sortie le long de la normale : l'elan dans ce sens, 6 blocs/s au moins.
+        final Vector3d elan = ShipWarpService.get().linearVelocity(plan.ship());
+        final double along = elan == null ? 0 : elan.dot(dir.x, dir.y, dir.z);
+        final Vector3d exit = new Vector3d(dir.x, dir.y, dir.z).mul(Math.max(6.0, along));
         final WarpResult warp = docking != null
                 ? ShipWarpService.get().warp(plan.ship(), plan.target(), docking.arrivalPosition(), new Vector3d(),
                         docking.rotation())
+                : holdTicks > 0
+                ? ShipWarpService.get().warp(plan.ship(), plan.target(), plan.destination(), new Vector3d())
                 : ShipWarpService.get().warp(plan.ship(), plan.target(), plan.destination());
-        if (warp.success() && docking != null) {
-            ConnectorDocking.arrive(server, plan.target(), warp.shipId(), docking);
+        if (warp.success()) {
+            final ServerLevel target = plan.target();
+            final UUID shipId = warp.shipId();
+            if (holdTicks > 0) {
+                ArrivalHold.start(target, shipId, holdTicks, docking != null ? new Vector3d() : exit,
+                        docking != null ? () -> ConnectorDocking.arrive(server, target, shipId, docking) : null);
+            } else if (docking != null) {
+                ConnectorDocking.arrive(server, target, shipId, docking);
+            }
         }
         if (!warp.success()) {
             console.setLastJumpTick(previousJump);
@@ -801,6 +818,10 @@ public final class JumpService {
                         RiftConfig.riftColor(anchor.dimension));
             } else {
                 arrivalRift.setup(plan.arrival(), dir, riftSize[0], riftSize[1], RiftConfig.riftColor(anchor.dimension));
+            }
+            if (holdTicks > 0) {
+                // Reste ouverte pendant l'attente et la sortie du vaisseau.
+                arrivalRift.setLifetime(holdTicks + 80);
             }
             plan.target().addFreshEntity(arrivalRift);
         }

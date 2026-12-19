@@ -36,11 +36,13 @@ public final class Passage {
         PacketDistributor.sendToPlayer(player, new PassagePayload(millis, otherLevel));
     }
 
-    /** Previent les joueurs a bord du vaisseau qui saute. */
-    public static void announce(ServerLevel level, ServerSubLevel ship, int distance, boolean otherLevel) {
-        for (ServerPlayer player : aboard(level, ship)) {
+    /** Previent les joueurs a bord du vaisseau qui saute ; renvoie leur nombre. */
+    public static int announce(ServerLevel level, ServerSubLevel ship, int distance, boolean otherLevel) {
+        final List<ServerPlayer> players = aboard(level, ship);
+        for (ServerPlayer player : players) {
             announce(player, distance, otherLevel);
         }
+        return players.size();
     }
 
     /** Joueurs a bord (dans la boite du vaisseau, un peu elargie). */
