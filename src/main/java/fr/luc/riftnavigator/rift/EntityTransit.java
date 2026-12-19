@@ -45,6 +45,16 @@ public final class EntityTransit {
 
         from.sendParticles(ParticleTypes.REVERSE_PORTAL, entity.getX(), entity.getY() + entity.getBbHeight() / 2,
                 entity.getZ(), 20, 0.3, 0.3, 0.3, 0.05);
+        // Joueur qui traverse a pied (ou monte) : vortex au lieu de l'ecran de chargement.
+        final int distance = (int) entity.position().distanceTo(dest);
+        if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+            fr.luc.riftnavigator.jump.Passage.announce(player, distance, target != from);
+        }
+        for (Entity passenger : entity.getIndirectPassengers()) {
+            if (passenger instanceof net.minecraft.server.level.ServerPlayer player) {
+                fr.luc.riftnavigator.jump.Passage.announce(player, distance, target != from);
+            }
+        }
         final Entity moved = entity.changeDimension(new DimensionTransition(target, dest, entity.getDeltaMovement(),
                 entity.getYRot(), entity.getXRot(), DimensionTransition.DO_NOTHING));
         if (moved == null) {

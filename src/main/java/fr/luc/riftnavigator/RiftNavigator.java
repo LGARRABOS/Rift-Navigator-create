@@ -60,8 +60,6 @@ public final class RiftNavigator {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true,
                 AnchorProtection::onPlaceCanceled);
         NeoForge.EVENT_BUS.addListener(fr.luc.riftnavigator.warp.ShipSnapshots::onServerStarted);
-        NeoForge.EVENT_BUS.addListener(fr.luc.riftnavigator.jump.SubspaceTransit::onServerTick);
-        NeoForge.EVENT_BUS.addListener(fr.luc.riftnavigator.jump.SubspaceTransit::onLogin);
         LOGGER.info("Create: Rift Navigator charge");
     }
 

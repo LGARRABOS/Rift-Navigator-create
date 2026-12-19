@@ -37,12 +37,6 @@ public final class RiftClient {
         event.registerBlockEntityRenderer(RiftContent.CONNECTOR_ANCHOR_BE.get(), ConnectorArmRenderer::new);
     }
 
-    /** Ciel anime du sous-espace. */
-    @SubscribeEvent
-    public static void registerDimensionEffects(net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent event) {
-        event.register(RiftNavigator.id("subspace"), new SubspaceSky());
-    }
-
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         // Cristal de l'emetteur, dessine a part pour tourner pendant la charge.

@@ -112,29 +112,19 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Modeles `block/rift_emitter_t2(_frame|_crystal)` et t3 definitifs (fil des modeles, valides par Luc ; provisoires
   dans `blockbench/backup/provisoires/`), cristal choisi par tier dans `EmitterBeamRenderer` (le cristal T3 a 4 eclats
   satellites qui tournent avec lui). VoxelShape : T1 et T2 identiques, T3 avec l'anneau avant elargi (1..15, z 0..5).
-- Sous-espace (demande de Luc, 7 decembre 2026, jalon 3) : dimension `riftnavigator:subspace` (data/riftnavigator/
-  dimension(_type)/subspace.json, generateur plat sans couches, biome the_void, effets `riftnavigator:subspace`).
-  `jump/SubspaceTransit` (SavedData `riftnavigator_transits`, repris au redemarrage) : `JumpService.jump` y envoie le
-  vaisseau (emplacement x 0, y 128, z = n x 2048, chunks forces) au lieu de l'ancre ; tenu immobile et a plat
-  (`ShipStabilizer.holdStill`, rappel vers l'emplacement), duree 20 s + 4 s / 1 000 blocs (60 s max, demande de Luc : on se leve et on marche a bord pendant le transit ;
-  la faille de sortie dechire ceux qui sont debout, `tearStanding`, sauf T3, consigne + alarme les 10 dernieres s ;
-  failles visibles dans le sous-espace : entree derriere (s'eloigne, 5 s), sortie loin devant 10 s avant, qui vient
-  au-devant du vaisseau (`RiftEntity.drift`, deplacement identique client et serveur), section
-  `subspace`, cles renommees `minimumSeconds` / `secondsPerThousandBlocks` / `maximumSeconds` le 7 decembre pour que les
-  nouvelles valeurs s'appliquent ; demande de Luc), faille d'arrivee 1 s avant la sortie, sortie par `ShipWarpService.warp(..., vitesse)` le long de la
-  normale (6 blocs/s au moins). Arrivee bloquee : attente 10 s puis retour au point de depart, cellules
-  rendues et recharge annulee (decision de Luc, `Transit.cellsBefore` / `refund`). `RiftJumpEvent` publie a
-  la sortie. Client : `SubspacePayload` -> `client/SubspaceSky` (ciel : `DimensionSpecialEffects`, traînees le long de
-  la normale) et `client/SubspaceTransition` (eclat violet, FOV, roulis, a l'entree et a la sortie ;
-  l'ecran `ReceivingLevelScreen` est redessine en tunnel quand le serveur annonce un passage, `SubspacePayload` duree -1). Pas d'Immersive
-  Portals (decision de Luc). Joueur connecte dans le sous-espace sans transit : renvoye a son point de reapparition.
-  Le prochain emplacement libre est garde charge (ticket PORTAL chaque seconde), ainsi que le point de retour pendant
-  le transit : Dimensional Sable remet les passagers en selle par `getEntity(uuid)`, qui echoue si les chunks
-  d'arrivee ne sont pas encore accessibles aux entites (vu au serveur : le siege de Create, vide, se supprimait).
+- **Passage (vortex), remplace le sous-espace** (demande de Luc, 19 décembre 2026, d'après une vidéo de porte des
+  étoiles) : plus de dimension `riftnavigator:subspace` ni de `SubspaceTransit` ; le saut est direct (`JumpService.jump`).
+  Juste avant le warp, `jump/Passage.announce` envoie `PassagePayload(minMillis, otherLevel)` aux joueurs à bord (et
+  `EntityTransit` au voyageur à pied). Client `client/RiftPassage` : couche de HUD au-dessus de tout (éclat, vortex
+  dessiné en triangles POSITION_COLOR, éclat, fondu), `ReceivingLevelScreen` refusé par `ScreenEvent.Opening` (souris
+  gardée), écran ouvert fermé au changement de monde ; ouverture quand la durée minimale est passée et
+  `levelRenderer.isSectionCompiled(pos joueur)` pendant 6 ticks (même test que `LevelLoadStatusManager`), 30 s au plus.
+  Durée minimale : config `passage` (1 s + 0,25 s / 1 000 blocs, 2,5 s max). Arrivée bloquée : refusée avant le départ
+  par `validate` (plus d'attente ni de retour). Validé par Luc sur la première version (vortex au changement de
+  monde) ; version sans sous-espace à tester en jeu.
 - Autres vaisseaux a l'arrivee (bug vu : deux vaisseaux a la meme ancre colles) : `ShipWarpService.otherShipIn` (Sable
   `ServerSubLevelContainer.getAllSubLevels()`, boites englobantes, groupe du vaisseau exclu) appele par
-  `JumpService.otherShipAt` (volume de `findObstacle` + 2 blocs) dans `validate` (`status.riftnavigator.blocked_ship`) et
-  `SubspaceTransit.exit` (attente puis retour, `message.riftnavigator.subspace.blocked_ship`). Verifie au serveur.
+  `JumpService.otherShipAt` (volume de `findObstacle` + 2 blocs) dans `validate` (`status.riftnavigator.blocked_ship`). Verifie au serveur.
 - `api/RiftJumpEvent` publie sur `NeoForge.EVENT_BUS` apres chaque saut reussi.
 - `RiftGeneratorBlockEntity` implemente `Clearable` : sinon Sable, a l'assemblage, lachait les cellules au sol en plus
   de les copier dans le vaisseau (duplication).

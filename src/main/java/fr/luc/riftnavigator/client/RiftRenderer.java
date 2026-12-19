@@ -201,8 +201,8 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
     }
 
     /**
-     * Le sous-espace vu a travers la faille : des traînees de lumiere jaillissent du centre et filent vers le bord en
-     * accelerant (effet de tunnel), comme le ciel du sous-espace dans lequel le vaisseau va passer. Dessine dans le
+     * Le vortex vu a travers la faille : des traînees de lumiere jaillissent du centre et filent vers le bord en
+     * accelerant (effet de tunnel), comme le vortex du passage (client/RiftPassage). Dessine dans le
      * monde actuel : le vrai changement de monde se cache dans le fondu du passage (vrais portails : jalon bonus).
      */
     private static void tunnel(VertexConsumer out, boolean glowPass, Matrix4f matrix, Vec3[] axes, float width,

@@ -5,7 +5,7 @@ to dimensional anchors, in the same dimension or another one.
 
 Place a **dimensional anchor** on the ground and engrave an **anchor key** on it. Teach the key to your airship's
 **navigation console**, feed rift cells to the **rift generator** and spin it with Create rotation. When the charge
-is complete, the **rift emitter** tears a rift open in front of the ship: fly through it, cross the subspace and come
+is complete, the **rift emitter** tears a rift open in front of the ship: fly through it, cross the rift vortex and come
 out above the anchor with your momentum. Stay seated: whatever stands on deck is torn apart by the rift.
 
 ## Features
@@ -15,7 +15,7 @@ out above the anchor with your momentum. Stay seated: whatever stands on deck is
 - **Navigation console** with a radar, anchor list, jump cost and a fleet tab (daughter ships, recall).
 - **Energy**: rift ore in the End, rift dust, rift cells and reinforced cells, a kinetic cell charger, flywheel
   bearings to store rotation. Jump cost depends on distance, ship size and dimension change.
-- **Visible rifts** with a subspace transit, arrival alerts near the anchor, Create-styled screens, Ponder scenes.
+- **Visible rifts** with a seamless vortex transition (no loading screen), arrival alerts near the anchor, Create-styled screens, Ponder scenes.
 - **Server friendly**: protected zones (spawn protection, claim mods, Open Parties and Claims), ship snapshots before
   every jump, configurable range, cooldown, costs and rift behaviour (`serverconfig/riftnavigator-server.toml`).
 - French and English translations.
@@ -314,35 +314,25 @@ le T2, obsidienne pleureuse pour le T3) en attendant ceux de Blockbench.
    (même dimension et vers le Nether). Un mouton debout aussi.
 5. Cristal et rayon : même animation pour les trois tiers.
 
-## Tester le sous-espace
+## Tester le passage de la faille (vortex)
 
-Le saut n'est plus instantané : en touchant la faille de départ, le vaisseau passe dans le **sous-espace**
-(dimension `riftnavigator:subspace`, vide), y reste immobile de 20 à 60 s selon la distance (20 s + 4 s par
-1 000 blocs). On peut s'y lever et marcher à bord, mais la faille de sortie est aussi mortelle :
-il faut se rasseoir avant la sortie (sauf émetteur T3), puis ressort au-dessus de l'ancre par la faille d'arrivée, avec son élan. Réglages dans la section
-`subspace` de `config/riftnavigator-server.toml` (`enabled = false` : saut instantané comme avant).
+Le sous-espace est supprimé (19 décembre 2026) : en touchant la faille de départ, le vaisseau saute directement
+au-dessus de l'ancre, avec son élan. Le saut est caché par un **vortex** en plein écran, sans écran
+« Chargement du terrain ». Durée minimale : 1 s + 0,25 s par 1 000 blocs (2,5 s au plus), plus si le monde
+d'arrivée met du temps à charger. Réglages dans la section `passage` de `config/riftnavigator-server.toml`.
 
-0. Faille de départ formée : à l'intérieur, des traînées de lumière jaillissent du centre vers le bord (le
-   sous-espace vu à travers la faille) ; idem dans la faille d'arrivée.
-1. Pendant le chargement du changement de monde (entrée et sortie), l'écran « Chargement du terrain » est
-   remplacé par le tunnel du sous-espace (traînées qui jaillissent du centre).
-2. Assis, traverser la faille : éclat violet, champ de vision qui s'étire et caméra qui tangue un instant ; on se
-   retrouve dans un ciel violet sombre avec des traînées de lumière qui filent dans le sens de la course,
-   accélèrent puis ralentissent avant la sortie. « Sous-espace : sortie dans N s » au-dessus de la barre d'objets.
-3. Une seconde avant la sortie, la faille d'arrivée s'ouvre au-dessus de l'ancre (visible depuis le sol) ; le
-   vaisseau en sort avec le même éclat, en avançant, puis ralentit.
-4. Saut vers le Nether (émetteur T2) : même chose, sortie dans le Nether.
-5. Pendant le transit, poser un bloc dans l'espace d'arrivée : la sortie attend (« Sortie retardée… ») ; le
-   retirer : le vaisseau sort. Le laisser 10 s : le vaisseau revient à son point de départ, ses cellules
-   sont rendues et il peut ressauter tout de suite.
-6. Quitter le jeu pendant le transit puis revenir : le transit reprend et le vaisseau ressort.
-7. En arrivant dans le sous-espace, la faille d'entrée est derrière le vaisseau (couleur du monde de départ) ; elle
-   s'éloigne et se referme en 5 s. 10 s avant la sortie, la faille de sortie (couleur de la destination) apparaît
-   loin devant et vient au-devant du vaisseau ; elle l'atteint au moment de la sortie.
-8. Dans le sous-espace, se lever et marcher sur le pont : rien ne se passe. Les 10 dernières secondes,
-   « Rasseyez-vous : sortie du sous-espace dans N s ! » avec des bips ; rester debout : mort à la sortie (sans T3).
-   Tomber du vaisseau dans le sous-espace : chute dans le vide.
-9. Debout sans émetteur T3 : on meurt toujours au passage de la faille ; avec un T3 on traverse debout.
+0. Faille de départ formée : à l'intérieur, des traînées de lumière jaillissent du centre vers le bord ; idem dans
+   la faille d'arrivée.
+1. Assis, traverser la faille (même dimension) : éclat blanc-violet, vortex animé (anneaux en spirale qui foncent
+   vers la caméra, cœur clair, tunnel qui serpente, traînées), nouvel éclat puis fondu sur l'arrivée, champ de
+   vision qui s'étire et caméra qui tangue un instant.
+2. Saut vers le Nether (émetteur T2) : pareil, sans aucun écran de chargement ; la souris reste prise (pas de
+   curseur au milieu de l'écran).
+3. Console ouverte au moment du saut vers une autre dimension : elle se ferme, le vortex s'affiche.
+4. Espace d'arrivée bloqué (bloc posé) : le saut est refusé avant le départ, comme avant.
+5. Traverser une faille ouverte à pied (voyageur isolé, `lethalRift = false` ou en Créatif) : même vortex.
+6. Debout sans émetteur T3 : on meurt toujours au passage de la faille ; avec un T3 on traverse debout.
+7. À surveiller : une image noire possible juste avant l'éclat, au changement de monde.
 
 ## Tester les interfaces au style Create
 

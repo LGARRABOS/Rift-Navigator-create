@@ -429,7 +429,7 @@ public final class JumpService {
                 arrival.y + logical.y - boxCenter.y,
                 arrival.z + logical.z - boxCenter.z);
 
-        // Ancre connecteur : arrivee amarree, calculee si l'ancre est chargee (sinon a la sortie du sous-espace).
+        // Ancre connecteur : arrivee amarree, calculee si l'ancre est chargee (sinon le saut est refuse).
         if (anchor.isConnector()) {
             ConnectorDocking.Placement docking = null;
             if (checkSpace && ConnectorDocking.anchorBlock(server, anchor) != null) {
@@ -771,28 +771,14 @@ public final class JumpService {
         // Detache d'une ancre connecteur (sinon Dimensional Sable emmenerait le vaisseau-mere avec lui).
         ConnectorDocking.release(plan.ship());
 
-        // Transit par le sous-espace : le vaisseau y attend, puis ressort au-dessus de l'ancre (SubspaceTransit).
-        if (SubspaceTransit.enabled(server)) {
-            final WarpResult enter = SubspaceTransit.enter(server, plan.ship(), anchor, console.shipName(), dir,
-                    boxCenter, plan.distance(), cost, cellsBefore, previousJump);
-            if (!enter.success()) {
-                console.setLastJumpTick(previousJump);
-                generator.restoreCells(cellsBefore);
-                RiftNavigator.LOGGER.warn("Entree dans le sous-espace echouee : {}", enter.error());
-                return fail(Component.translatable("status.riftnavigator.warp_failed", String.valueOf(enter.error())));
-            }
-            RiftNavigator.LOGGER.info("Saut du vaisseau {} ({} blocs) vers l'ancre {} par le sous-espace ({} blocs, {} UC, "
-                    + "{} victime(s))", console.shipCode(), plan.blocks(), anchor.code, plan.distance(), cost, victims);
-            return new Outcome(true, Component.translatable("message.riftnavigator.subspace.entering", anchor.name,
-                    (SubspaceTransit.durationTicks(plan.distance()) + 19) / 20).withStyle(ChatFormatting.LIGHT_PURPLE));
-        }
-
         final ConnectorDocking.Placement docking = plan.docking();
         if (anchor.isConnector() && docking == null) {
             console.setLastJumpTick(previousJump);
             generator.restoreCells(cellsBefore);
             return fail("status.riftnavigator.connector_unloaded");
         }
+        // Joueurs a bord : vortex pendant le saut, sans ecran de chargement (client/RiftPassage).
+        Passage.announce(plan.from(), plan.ship(), plan.distance(), plan.target() != plan.from());
         final WarpResult warp = docking != null
                 ? ShipWarpService.get().warp(plan.ship(), plan.target(), docking.arrivalPosition(), new Vector3d(),
                         docking.rotation())

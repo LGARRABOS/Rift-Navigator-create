@@ -10,8 +10,8 @@ import javax.annotation.Nullable;
 
 /**
  * Ancres embarquees (vaisseau-mere, ancre connecteur sur un vaisseau) : recopie dans la fiche la position du bloc
- * dans le monde, le haut du vaisseau et son identifiant Sable. Les sauts lisent la fiche au moment de la sortie du
- * sous-espace : l'arrivee suit donc le vaisseau. Sans mise a jour (vaisseau decharge ou desassemble), l'ancre devient
+ * dans le monde, le haut du vaisseau et son identifiant Sable. Les sauts lisent la fiche au moment du saut : l'arrivee
+ * suit donc le vaisseau. Sans mise a jour (vaisseau decharge ou desassemble), l'ancre devient
  * indisponible apres {@link AnchorRules#MOTHERSHIP_STALE_TICKS}.
  */
 public final class MobileAnchors {

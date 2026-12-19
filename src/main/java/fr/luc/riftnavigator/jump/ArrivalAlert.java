@@ -124,11 +124,7 @@ public final class ArrivalAlert {
         final int height = Math.max(0, (int) Math.round(topY - pos.getY()));
         final int color = RiftConfig.riftColor(record.dimension);
         final int portal = AnchorScan.portalWidth(record.tier);
-        // Fissure d'annonce seulement pour un saut direct : par le sous-espace, la faille d'arrivee ne s'ouvre qu'a la
-        // sortie du transit, et une fissure qui apparait puis se referme au depart ne laisse rien passer (Luc).
-        if (!SubspaceTransit.enabled(server)) {
-            preview(level, alert, new Vec3(x, topY, z), direction, portal, color, progress);
-        }
+        preview(level, alert, new Vec3(x, topY, z), direction, portal, color, progress);
 
         // Sirene et cloche : volume 6 = audible a 96 blocs.
         final float pitch = 0.5f + (float) progress * 0.9f;
