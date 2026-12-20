@@ -19,18 +19,21 @@ java {
 // les dependances obligatoires (sans JEI, Jade, CC: Tweaked, OPaC, JourneyMap), sans vaisseaux de test ni commandes de test.
 def prodLike = project.hasProperty('rift.prodLike')
 
-// Ressources de developpement (vaisseaux de test Sable dans src/dev/resources/data/sable/schematics) : chargees par
-// runClient / runServer, absentes du jar publie. -Prift.includeTestShips les remet dans le jar.
+// Source set de developpement, charge par runClient / runServer, absent du jar publie : vaisseaux de test Sable
+// (src/dev/resources/data/sable/schematics) et vitrine des creatures de The Rift (src/dev/java, package dev.showcase,
+// classes et textures generees par creatures/outil/gen_java.py). -Prift.includeTestShips remet les vaisseaux dans le jar.
 sourceSets {
     dev {
-        java.srcDirs = []
+        java.srcDirs = ['src/dev/java']
         resources.srcDirs = ['src/dev/resources']
     }
 }
 
 jar {
     if (project.hasProperty('rift.includeTestShips')) {
-        from(sourceSets.dev.output)
+        from(sourceSets.dev.output) {
+            include 'data/sable/schematics/**'
+        }
     }
 }
 
@@ -66,6 +69,9 @@ neoForge {
             gameDirectory = project.file('run-server')
         }
     }
+
+    // Classes de Minecraft et NeoForge pour la vitrine (src/dev/java)
+    addModdingDependenciesTo(sourceSets.dev)
 
     mods {
         "${mod_id}" {

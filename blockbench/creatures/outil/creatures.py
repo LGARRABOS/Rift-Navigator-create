@@ -1,0 +1,652 @@
+import sys, random
+from bbent import *
+
+DARK = (18, 14, 26); WHITE = (245, 245, 250)
+OUT = "/tmp/cr/out"
+C = {}
+
+def creature(fn):
+    C[fn.__name__] = fn
+    return fn
+
+def eye(x, y, w=2, h=2, hl=True):
+    """Oeil peint : noir avec reflet blanc en haut à gauche."""
+    e = [(x, y, w, h, DARK)]
+    if hl: e.append((x, y, 1, 1, WHITE))
+    return e
+
+# =============================================================== PASSIVES
+@creature
+def gleaner():
+    m = Model("rift_gleaner")
+    TEAL = (70, 150, 150); TEALD = (48, 108, 112); WOOL = (150, 158, 172); WOOLL = (182, 188, 200)
+    PINK = (240, 95, 225); CYAN = (130, 230, 255)
+    body = m.bone("body", (0, 12, 0))
+    body.cube((-6, 7, -9), (12, 9, 18), WOOL, name="wool", var=0.10, speck=(WOOLL, 0.22))
+    body.cube((-5, 16, -7), (10, 2, 13), WOOLL, name="wool_top", var=0.10, speck=(WOOL, 0.25))
+    body.cube((-7, 9, -6), (1, 5, 11), WOOL, name="wool_left", var=0.1, speck=(WOOLL, 0.2))
+    body.cube((6, 9, -6), (1, 5, 11), WOOL, name="wool_right", var=0.1, speck=(WOOLL, 0.2))
+    body.cube((-3, 9, 9), (6, 5, 2), WOOL, name="tail", var=0.1, speck=(WOOLL, 0.25))
+    cr = body.bone("crystals", (0, 17, 0))
+    for (x, z, h) in [(-3, -5, 4), (1, -3, 5), (-1, 1, 3), (2, 3, 4), (-3, 4, 3)]:
+        cr.cube((x, 17, z), (2, h, 2), PINK, name="crystal", glow=True, grad=(255, 190, 250), var=0.05)
+    head = m.bone("head", (0, 12, -9))
+    head.cube((-4, 8, -16), (8, 8, 7), TEAL, name="head", var=0.06,
+              paint={"east": eye(1, 2), "west": eye(4, 2), "north": [(1, 6, 6, 1, TEALD)]})
+    head.cube((-3, 8, -18), (6, 4, 2), TEALD, name="snout", paint={"north": [(1, 1, 1, 1, DARK), (4, 1, 1, 1, DARK)]})
+    head.cube((-4, 16, -12), (1, 3, 1), CYAN, name="ear_crystal", glow=True)
+    head.cube((3, 16, -12), (1, 3, 1), CYAN, name="ear_crystal", glow=True)
+    head.cube((-3, 16, -14), (1, 2, 1), CYAN, name="ear_crystal", glow=True)
+    for name, x, z in [("leg_front_left", 2, -7), ("leg_front_right", -5, -7), ("leg_back_left", 2, 4), ("leg_back_right", -5, 4)]:
+        leg = m.bone(name, (x + 1.5, 7, z + 1.5))
+        leg.cube((x, 0, z), (3, 7, 3), TEAL, var=0.06, faces={"down": TEALD})
+    return m, "Glaneur", "Passif · récifs flottants · donne de la viande"
+
+@creature
+def cloud_bird():
+    m = Model("cloud_bird")
+    W = (236, 228, 250); WD = (205, 196, 230); LAV = (176, 140, 236); LAVD = (140, 105, 210)
+    OR = (255, 168, 78); PINK = (240, 95, 225)
+    body = m.bone("body", (0, 7, 0))
+    body.cube((-4, 3, -4), (8, 7, 9), W, var=0.05, speck=(WD, 0.15), faces={"down": WD})
+    body.cube((-3, 4, 5), (6, 5, 1), W, name="rump", var=0.05)
+    tail = body.bone("tail", (0, 8, 6), (-25, 0, 0))
+    tail.cube((-2, 7, 6), (4, 1, 4), LAV, var=0.06)
+    head = m.bone("head", (0, 9, -4))
+    head.cube((-3, 8, -9), (6, 6, 6), W, var=0.05, speck=(WD, 0.1),
+              paint={"east": eye(1, 2), "west": eye(3, 2)})
+    head.cube((-1, 9, -12), (2, 2, 3), OR, name="beak", faces={"down": (220, 130, 60)})
+    head.cube((-1, 14, -7), (2, 2, 2), PINK, name="crest", glow=True, grad=(255, 190, 250))
+    head.cube((0, 14, -5), (1, 1, 1), PINK, name="crest", glow=True)
+    for side, x in (("left", 4), ("right", -5)):
+        w = m.bone("wing_" + side, (x + 0.5, 9, -2), (0, 0, -10 if side == "left" else 10))
+        w.cube((x, 4, -3), (1, 5, 8), LAV, var=0.06, grad=(205, 180, 250), name="wing")
+        w.cube((x, 4, 5), (1, 3, 3), LAVD, var=0.06, name="wing_tip")
+    for side, x in (("left", 1), ("right", -2)):
+        leg = m.bone("leg_" + side, (x + 0.5, 3, 0.5))
+        leg.cube((x, 0, 0), (1, 3, 1), OR)
+        leg.cube((x - 1, 0, -1), (3, 0, 2), OR, name="foot")
+    return m, "Piaf des nuages", "Passif · niche dans les nuages de faille, pond des œufs"
+
+
+@creature
+def crystal_turtle():
+    m = Model("crystal_turtle")
+    SH = (120, 200, 210); SHD = (70, 140, 160); SHL = (160, 225, 232); GRN = (90, 175, 120); GRND = (60, 120, 90)
+    CY = (130, 230, 255)
+    shell = m.bone("shell", (0, 8, 0))
+    shell.cube((-7, 4, -8), (14, 6, 16), SH, var=0.08, speck=(SHD, 0.3), faces={"down": (200, 200, 170)})
+    shell.cube((-5, 10, -6), (10, 3, 12), SH, name="shell_top", var=0.08, speck=(SHL, 0.25))
+    shell.cube((-8, 4, -7), (1, 2, 14), SHD, name="shell_rim")
+    shell.cube((7, 4, -7), (1, 2, 14), SHD, name="shell_rim")
+    cr = shell.bone("crystals", (0, 13, 0))
+    for i, (x, z, h) in enumerate([(-4, -4, 5), (1, -5, 3), (2, 0, 7), (-3, 1, 4), (-1, 4, 3), (3, 4, 5)]):
+        cr.cube((x, 13, z), (2, h, 2), CY, name="crystal", glow=True, grad=(225, 250, 255), var=0.04,
+                edge=None)
+    cr.cube((-1, 12, -2), (2, 2, 2), (190, 240, 255), name="crystal_base", glow=True)
+    head = m.bone("head", (0, 6, -8))
+    head.cube((-3, 3, -14), (6, 5, 6), GRN, var=0.06, paint={"east": eye(1, 1), "west": eye(3, 1),
+              "north": [(1, 3, 4, 1, GRND)]})
+    head.cube((-2, 5, -9), (4, 3, 2), GRND, name="neck")
+    tail = m.bone("tail", (0, 5, 8))
+    tail.cube((-1, 4, 8), (2, 2, 3), GRND)
+    for name, x, z in [("leg_front_left", 4, -7), ("leg_front_right", -8, -7), ("leg_back_left", 4, 3),
+                       ("leg_back_right", -8, 3)]:
+        leg = m.bone(name, (x + 2, 5, z + 2))
+        leg.cube((x, 0, z), (4, 5, 4), GRN, var=0.06, faces={"down": GRND})
+    return m, "Tortue de cristal", "Passive · forêt pétrifiée · lâche des éclats de cristal"
+
+
+@creature
+def rift_fish():
+    m = Model("rift_fish")
+    P = (150, 90, 230); PL = (210, 150, 255); PD = (110, 62, 190); CY = (130, 230, 255)
+    body = m.bone("body", (0, 5, 0))
+    spots = [(3, 3, 1, 1, CY, True), (7, 2, 1, 1, CY, True), (5, 5, 1, 1, CY, True)]
+    body.cube((-2, 2, -6), (4, 6, 9), P, var=0.06, grad=(170, 110, 240),
+              paint={"east": spots + [(0, 4, 9, 1, PL)], "west": spots + [(0, 4, 9, 1, PL)],
+                     "down": [(0, 0, 4, 9, PL)]})
+    head = body.bone("head", (0, 5, -6))
+    head.cube((-2, 3, -9), (4, 5, 3), P, var=0.05, paint={"east": eye(0, 1), "west": eye(1, 1)})
+    head.cube((-1, 3, -10), (2, 2, 1), PD, name="mouth")
+    body.cube((0, 8, -3), (0, 3, 5), PD, name="dorsal_fin")
+    body.cube((-3, 3, -3), (1, 1, 3), PD, name="fin_right")
+    body.cube((2, 3, -3), (1, 1, 3), PD, name="fin_left")
+    tail = body.bone("tail", (0, 5, 3))
+    tail.cube((-1, 3, 3), (2, 4, 3), P, var=0.05)
+    tail.cube((0, 1, 6), (0, 8, 4), PD, name="tail_fin", paint={"east": [(1, 3, 2, 2, PL)], "west": [(1, 3, 2, 2, PL)]})
+    return m, "Poisson de faille", "Passif · vit dans l'eau de faille, se pêche"
+
+
+@creature
+def rift_firefly():
+    m = Model("rift_firefly")
+    DK = (60, 40, 90); YL = (230, 255, 160); WG = (205, 222, 255)
+    body = m.bone("body", (0, 8, 0))
+    body.cube((-2, 6, -3), (4, 4, 4), DK, name="thorax", var=0.08)
+    body.cube((-3, 4, 1), (6, 6, 7), YL, name="abdomen", glow=True, var=0.05, grad=(250, 255, 210),
+              paint={"up": [(0, 2, 6, 1, (190, 215, 120), True), (0, 5, 6, 1, (190, 215, 120), True)]})
+    head = body.bone("head", (0, 8, -3))
+    head.cube((-1.5, 6, -6), (3, 3, 3), DK, paint={"north": [(0, 0, 1, 1, WG), (2, 0, 1, 1, WG)]})
+    for side, x, a in (("left", 1, 1), ("right", -2, -1)):
+        an = head.bone("antenna_" + side, (x + 0.5, 9, -5.5), (-35, 0, -20 * a))
+        an.cube((x, 9, -6), (1, 4, 1), DK, name="antenna")
+        an.cube((x, 13, -6), (1, 1, 1), YL, name="antenna_tip", glow=True)
+        w = body.bone("wing_" + side, (x + 0.5, 10, -1), (0, 0, -18 * a))
+        wx = 1 if a > 0 else -8
+        w.cube((wx, 10, -3), (7, 0, 6), WG, name="wing", alpha=150, var=0.04, edge=(235, 240, 255))
+    for i, z in enumerate((-3, -1)):
+        body.cube((-3, 4, z), (6, 2, 1), DK, name="legs")
+    return m, "Luciole de faille", "Passive · nuées lumineuses la nuit, éclaire les îles"
+
+
+@creature
+def rift_ray():
+    m = Model("rift_ray")
+    V = (88, 72, 175); VL = (120, 104, 210); VD = (58, 46, 130); BELLY = (175, 165, 225); CY = (120, 240, 255)
+    def dots(w, d, seed, n):
+        r = random.Random(seed)
+        return [(r.randrange(0, w), r.randrange(0, d), 1, 1, CY, True) for _ in range(n)]
+    body = m.bone("body", (0, 8, 0))
+    body.cube((-6, 6, -12), (12, 5, 24), V, var=0.06, speck=(VL, 0.15), faces={"down": BELLY},
+              paint={"up": [(5, 2, 2, 1, CY, True), (5, 6, 2, 1, CY, True), (5, 10, 2, 1, CY, True),
+                            (5, 14, 2, 1, CY, True), (5, 18, 2, 1, CY, True)]})
+    body.cube((-5, 11, -9), (10, 1, 16), VL, name="back_ridge", var=0.06, paint={"up": dots(10, 16, 3, 6)})
+    head = body.bone("head", (0, 8, -12))
+    head.cube((-5, 6, -16), (10, 4, 4), V, var=0.05, faces={"down": BELLY},
+              paint={"north": eye(0, 1, 1, 1) + eye(9, 1, 1, 1)})
+    for side, x in (("left", 3), ("right", -5)):
+        head.cube((x, 6, -20), (2, 2, 4), VD, name="horn_" + side, paint={"north": [(0, 0, 2, 1, CY, True)]})
+    for side, s in (("left", 1), ("right", -1)):
+        inner = body.bone("wing_" + side, (6 * s, 8, 0), (0, 0, 0))
+        x0 = 6 if s > 0 else -18
+        inner.cube((x0, 7, -10), (12, 3, 20), V, name="wing_inner", var=0.06, speck=(VL, 0.12),
+                   faces={"down": BELLY}, paint={"up": dots(12, 20, 10 + s, 9)})
+        outer = inner.bone("wing_" + side + "_tip", (18 * s, 8, 0), (0, 0, 0))
+        x1 = 18 if s > 0 else -28
+        outer.cube((x1, 7.5, -6), (10, 2, 13), V, name="wing_outer", var=0.06, speck=(VL, 0.12),
+                   faces={"down": BELLY}, paint={"up": dots(10, 13, 20 + s, 6)})
+        x2 = 28 if s > 0 else -32
+        outer.cube((x2, 8, -2), (4, 1, 6), VD, name="wing_end", paint={"up": [(1, 2, 2, 2, CY, True)]})
+    tail = body.bone("tail", (0, 8, 12))
+    tail.cube((-2, 7, 12), (4, 2, 8), VD, var=0.06, paint={"up": [(1, 2, 2, 1, CY, True), (1, 5, 2, 1, CY, True)]})
+    tail2 = tail.bone("tail_end", (0, 8, 20), (8, 0, 0))
+    tail2.cube((-0.5, 7.5, 20), (1, 1, 18), VD, name="tail_whip")
+    tail2.cube((-1, 7, 37), (2, 2, 2), CY, name="tail_tip", glow=True)
+    saddle = body.bone("saddle", (0, 11, 0))
+    LEA = (120, 74, 42); LEAD = (86, 50, 28); BR = (228, 183, 99)
+    saddle.cube((-4, 11, -5), (8, 2, 9), LEA, var=0.06, paint={"up": [(0, 0, 8, 1, LEAD), (3, 4, 2, 1, BR)]})
+    saddle.cube((-4, 13, 2), (8, 2, 2), LEAD, name="saddle_back")
+    saddle.cube((-7, 5, -2), (14, 6, 2), LEAD, name="saddle_strap", inflate=0.05)
+    return m, "Raie de faille", "Neutre · monture volante à apprivoiser et seller (os « saddle » à masquer sans selle)"
+
+
+# =============================================================== HOSTILES : forêt pétrifiée
+BARK = (150, 135, 160); BARKD = (105, 92, 120); STONE = (128, 126, 136); STONED = (92, 90, 102)
+MOSS = (70, 130, 80); CYAN = (130, 230, 255); CYANL = (215, 248, 255)
+
+
+@creature
+def bark_larva():
+    m = Model("bark_larva")
+    RED = (200, 90, 120); RD = (150, 60, 90)
+    prev = None
+    z = -12
+    for i in range(6):
+        w = 7 if i in (1, 2) else 6 if i in (0, 3) else 5 if i == 4 else 4
+        h = 5 if i < 4 else 4
+        col = BARK if i % 2 else BARKD
+        pv = (0, 3, z + 2.5)
+        seg = (prev or m).bone(f"segment_{i + 1}", pv) if prev else m.bone(f"segment_{i + 1}", pv)
+        seg.cube((-w / 2, 2, z), (w, h, 5), col, var=0.1, speck=(STONED, 0.15),
+                 paint={"up": [(0, 0, w, 1, scale(col, 0.75))]})
+        if i < 5:
+            seg.cube((-w / 2 - 1, 0, z + 2), (1, 3, 1), BARKD, name="leg")
+            seg.cube((w / 2, 0, z + 2), (1, 3, 1), BARKD, name="leg")
+        if i in (1, 3):
+            seg.cube((-1, 2 + h, z + 1), (2, 2, 2), BARKD, name="knob")
+        prev = seg
+        z += 5
+    head = m.bone("head", (0, 4, -12))
+    head.cube((-3, 2, -16), (6, 5, 4), RED, var=0.06, faces={"up": RD},
+              paint={"north": [(1, 1, 1, 1, CYAN, True), (4, 1, 1, 1, CYAN, True), (1, 4, 4, 1, RD)]})
+    head.cube((-2, 7, -15), (1, 1, 1), CYAN, name="eye_top", glow=True)
+    head.cube((1, 7, -15), (1, 1, 1), CYAN, name="eye_top", glow=True)
+    for side, x, a in (("left", 1, 1), ("right", -3, -1)):
+        mb = head.bone("mandible_" + side, (x + 1, 3, -16), (0, 35 * a, 0))
+        mb.cube((x, 2, -19), (2, 1, 3), BARKD, name="mandible")
+    return m, "Larve d'écorce", "Hostile · forêt pétrifiée · attaque en groupe, ronge le bois (os segment_1 à 6 chaînés)"
+
+
+@creature
+def petrified_sentinel():
+    m = Model("petrified_sentinel")
+    body = m.bone("body", (0, 21, 0))
+    body.cube((-5, 16, -9), (10, 10, 18), STONE, var=0.1, speck=(STONED, 0.2),
+              paint={"up": [(1, 3, 4, 5, MOSS), (5, 10, 4, 4, MOSS), (2, 14, 3, 2, MOSS)],
+                     "east": [(4, 1, 5, 2, MOSS), (11, 2, 3, 2, MOSS)], "west": [(6, 1, 6, 2, MOSS)]})
+    body.cube((-4, 15, -8), (8, 1, 16), STONED, name="belly")
+    for (x, z, h) in [(-3, -6, 3), (1, -2, 4), (-2, 3, 2), (2, 5, 3)]:
+        body.cube((x, 26, z), (1, h, 1), CYAN, name="back_crystal", glow=True, grad=CYANL)
+    body.cube((-1, 21, 9), (2, 3, 2), STONED, name="tail")
+    neck = m.bone("neck", (0, 24, -8), (-30, 0, 0))
+    neck.cube((-2.5, 22, -12), (5, 12, 5), STONE, var=0.1, speck=(STONED, 0.2), paint={"north": [(1, 2, 3, 3, MOSS)]})
+    head = neck.bone("head", (0, 34, -10), (30, 0, 0))
+    head.cube((-3, 32, -16), (6, 6, 8), STONE, var=0.08, speck=(STONED, 0.15),
+              paint={"east": [(1, 1, 2, 1, CYAN, True)], "west": [(5, 1, 2, 1, CYAN, True)]})
+    head.cube((-2, 32, -19), (4, 4, 3), STONED, name="muzzle", paint={"north": [(0, 0, 4, 1, (60, 58, 70))]})
+    # bois de cristal : chaque bois est un os, branches en cubes fins
+    for side, s in (("left", 1), ("right", -1)):
+        ant = head.bone("antler_" + side, (2 * s, 38, -12), (-15, 0, -25 * s))
+        x = 1 if s > 0 else -2
+        ant.cube((x, 38, -13), (1, 17, 1), CYAN, name="antler", glow=True, grad=CYANL)
+        for (y, l, dz) in [(41, 7, -1), (45, 6, 1), (49, 5, -1), (52, 4, 1)]:
+            br = ant.bone(f"antler_{side}_tine", (x + 0.5, y, -12.5), (0, 0, -55 * s))
+            br.cube((x, y, -13), (1, l, 1), CYAN, name="tine", glow=True, grad=CYANL)
+        ant.cube((x, 55, -14), (1, 1, 3), CYANL, name="antler_tip", glow=True)
+    for name, x, z in [("leg_front_left", 2, -8), ("leg_front_right", -5, -8), ("leg_back_left", 2, 5),
+                       ("leg_back_right", -5, 5)]:
+        leg = m.bone(name, (x + 1.5, 16, z + 1.5))
+        leg.cube((x, 4, z), (3, 12, 3), STONE, var=0.1, speck=(STONED, 0.2))
+        leg.cube((x - 0.5, 0, z - 0.5), (4, 4, 4), STONED, name="hoof", inflate=-0.5,
+                 paint={"north": [(0, 0, 4, 1, CYAN, True)]})
+    return m, "Sentinelle pétrifiée", "Hostile · forêt pétrifiée · cerf de pierre, charge avec ses bois de cristal"
+
+
+@creature
+def crystal_bramble():
+    m = Model("crystal_bramble")
+    PUR = (95, 55, 120); PURL = (130, 85, 160); WT = (240, 236, 230); GUM = (200, 70, 110)
+    base = m.bone("base", (0, 0, 0))
+    base.cube((-8, 0, -8), (16, 3, 16), BARKD, var=0.1, speck=(MOSS, 0.12))
+    base.cube((-6, 3, -6), (12, 2, 12), BARK, name="mound", var=0.1, speck=(MOSS, 0.15))
+    for (x, z, h) in [(-6, 3, 3), (4, 4, 4), (5, -6, 2), (-5, -5, 3)]:
+        base.cube((x, 5, z), (1, h, 1), CYAN, name="crystal", glow=True, grad=CYANL)
+    stalk = m.bone("stalk", (0, 5, 0), (-8, 0, 0))
+    stalk.cube((-2, 5, -2), (4, 12, 4), BARKD, var=0.1, speck=(MOSS, 0.2))
+    stalk.cube((-3, 9, -1), (1, 3, 1), BARK, name="thorn")
+    stalk.cube((2, 12, -1), (1, 3, 1), BARK, name="thorn")
+    head = stalk.bone("head", (0, 17, 0), (-10, 0, 0))
+    head.cube((-5, 19, -6), (10, 6, 10), PUR, name="skull", var=0.08, speck=(PURL, 0.2),
+              paint={"north": [(i, 0, 1, 2, WT) for i in range(0, 10, 2)] + [(2, 3, 1, 1, CYAN, True), (7, 3, 1, 1, CYAN, True)],
+                     "up": [(2, 3, 1, 1, CYAN, True), (7, 3, 1, 1, CYAN, True), (4, 6, 2, 1, CYAN, True)]})
+    head.cube((-4, 25, -4), (2, 4, 2), CYAN, name="head_crystal", glow=True, grad=CYANL)
+    head.cube((2, 25, -2), (2, 3, 2), CYAN, name="head_crystal", glow=True, grad=CYANL)
+    head.cube((-4, 18, -5), (8, 1, 8), GUM, name="palate")
+    jaw = head.bone("jaw", (0, 18, 3), (25, 0, 0))
+    jaw.cube((-5, 15, -6), (10, 3, 10), PUR, var=0.08, speck=(PURL, 0.2),
+             paint={"north": [(i, 0, 1, 1, WT) for i in range(1, 10, 2)]})
+    jaw.cube((-4, 18, -5), (8, 0, 8), GUM, name="tongue")
+    for i in range(5):
+        jaw.cube((-4 + i * 2, 18, -6), (1, 2, 1), WT, name="tooth")
+        head.cube((-4.5 + i * 2, 17, -6), (1, 2, 1), WT, name="tooth")
+    for k in range(6):
+        ang = k * 60 + 15
+        t = m.bone(f"tendril_{k + 1}", (0, 2, 0), (0, ang, 0))
+        t.cube((-1, 1, -18), (2, 2, 11), BARK, name="tendril", var=0.1, speck=(MOSS, 0.15))
+        t.cube((-1, 3, -12), (1, 2, 1), CYAN, name="tendril_crystal", glow=True)
+        tip = t.bone(f"tendril_{k + 1}_tip", (0, 2, -18), (-12, 0, 0))
+        tip.cube((-0.5, 1.5, -26), (1, 1, 8), BARKD, name="tendril_tip")
+        tip.cube((-1, 1, -27), (2, 2, 2), CYAN, name="tendril_end", glow=True)
+    return m, "Ronce de cristal", "Hostile · forêt pétrifiée · plante qui jaillit du sol, ses ronces immobilisent"
+
+
+# =============================================================== HOSTILES : champs de cristaux
+PINK = (240, 95, 225); PINKL = (255, 190, 250); PINKP = (240, 175, 230); PRISM = (150, 110, 245); PRISML = (190, 160, 255)
+GEO = (60, 54, 72); GEOD = (40, 36, 50)
+
+
+@creature
+def shard_swarm():
+    m = Model("shard_swarm")
+    core = m.bone("core", (0, 14, 0))
+    core.cube((-4, 10, -4), (8, 8, 8), PINKP, var=0.08, speck=(PINKL, 0.25),
+              paint={"north": eye(1, 3) + eye(5, 3) + [(3, 6, 2, 1, (190, 90, 170))]})
+    core.cube((-3, 18, -3), (6, 1, 6), PINKL, name="core_top")
+    core.cube((-3, 9, -3), (6, 1, 6), (210, 140, 200), name="core_bottom")
+    core.cube((-5, 11, -3), (1, 6, 6), PINKP, name="core_side", var=0.08)
+    core.cube((4, 11, -3), (1, 6, 6), PINKP, name="core_side", var=0.08)
+    ring = m.bone("shards", (0, 14, 0))
+    r = random.Random(5)
+    for k in range(9):
+        ang = k * 40
+        sh = ring.bone(f"shard_{k + 1}", (0, 14, 0), (r.uniform(-25, 25), ang, 0))
+        y = 10 + r.randrange(0, 9)
+        long = r.choice([(1, 5, 1), (1, 4, 1), (3, 1, 1), (1, 3, 1)])
+        sh.cube((0, y, -14 - r.randrange(0, 4)), long, PINK, name="shard", glow=True, grad=PINKL, var=0.04)
+    return m, "Essaim d'éclats", "Hostile · champs de cristaux · éclats qui tournent (os « shards » à faire pivoter)"
+
+
+@creature
+def prismatic_strider():
+    m = Model("prismatic_strider")
+    body = m.bone("body", (0, 44, 0))
+    layers = [(35, 1, 2), (36, 2, 6), (38, 2, 8), (40, 6, 12), (46, 2, 8), (48, 2, 6), (50, 2, 2)]
+    for (y, h, w) in layers:
+        body.cube((-w / 2, y, -w / 2), (w, h, w), PRISM, name="prism", var=0.06, speck=(PRISML, 0.3),
+                  paint={"north": [(0, 0, 1, h, PRISML)], "east": [(0, 0, 1, h, PRISML)]})
+    body.cube((-1, 52, -1), (2, 3, 2), CYAN, name="crown", glow=True, grad=CYANL)
+    body.cube((-2, 42, -6.5), (4, 3, 1), WHITE, name="eye", paint={"north": [(1, 0, 2, 3, DARK), (1, 0, 1, 1, (90, 90, 110))]})
+    body.cube((-1, 22, -1), (2, 13, 2), CYAN, name="stinger", var=0.05, glow=False)
+    body.cube((-1.5, 20, -1.5), (3, 2, 3), CYANL, name="stinger_tip", glow=True)
+    for k, ang in enumerate((45, 135, 225, 315)):
+        leg = m.bone(f"leg_{k + 1}", (0, 44, 0), (0, ang, 0))
+        up = leg.bone(f"leg_{k + 1}_upper", (0, 44, -3), (40, 0, 0))
+        up.cube((-1, 43, -21), (2, 2, 18), CYAN, name="upper", var=0.05, paint={"up": [(0, 0, 2, 1, CYANL, True)]})
+        kn = up.bone(f"leg_{k + 1}_lower", (0, 44, -21), (-40, 0, 0))
+        kn.cube((-1, -6.6, -22), (2, 51, 2), CYAN, name="lower", var=0.05, paint={"east": [(0, 0, 2, 2, CYANL, True)]})
+        kn.cube((-1.5, -11.6, -22.5), (3, 5, 3), CYANL, name="foot", glow=True)
+    return m, "Arpenteur prismatique", "Hostile · champs de cristaux · prisme sur échasses, enjambe les îles"
+
+
+@creature
+def crystal_shooter():
+    m = Model("crystal_shooter")
+    root = m.bone("root", (0, 16, 0))
+    core = root.bone("core", (0, 16, 0))
+    core.cube((-3, 13, -3), (6, 6, 6), PINK, glow=True, grad=PINKL, var=0.04)
+    for (x, z, h, rx, rz) in [(-1, -5, 4, -30, 0), (2, 1, 5, 0, -30), (-4, 0, 4, 0, 30), (0, 3, 3, 30, 0)]:
+        sp = core.bone("core_spike", (x + 0.5, 16, z + 0.5), (rx, 0, rz))
+        sp.cube((x, 16, z), (1, h, 1), PINKL, name="spike", glow=True)
+    top = root.bone("shell_top", (0, 18, 7), (-40, 0, 0))
+    top.cube((-7, 18, -7), (14, 4, 14), GEO, var=0.1, speck=(GEOD, 0.3), faces={"down": PINK},
+             paint={"down": [(1, 1, 12, 12, (220, 110, 210), True)]})
+    top.cube((-5, 22, -5), (10, 2, 10), GEO, name="shell_top_2", var=0.1, speck=(GEOD, 0.3))
+    top.cube((-3, 24, -3), (6, 1, 6), GEOD, name="shell_top_3")
+    bot = root.bone("shell_bottom", (0, 14, 7), (10, 0, 0))
+    bot.cube((-7, 10, -7), (14, 4, 14), GEO, var=0.1, speck=(GEOD, 0.3), faces={"up": PINK},
+             paint={"up": [(1, 1, 12, 12, (220, 110, 210), True)]})
+    bot.cube((-5, 8, -5), (10, 2, 10), GEO, name="shell_bottom_2", var=0.1, speck=(GEOD, 0.3))
+    bot.cube((-3, 7, -3), (6, 1, 6), GEOD, name="shell_bottom_3")
+    for i, (x, z) in enumerate([(-6, -6), (4, -6), (-6, 4), (4, 4), (-1, -7)]):
+        bot.cube((x, 14, z), (2, 3, 2), PINK, name="rim_crystal", glow=True, grad=PINKL)
+    for side, s in (("left", 1), ("right", -1)):
+        fin = root.bone("fin_" + side, (7 * s, 16, 0), (0, 0, 10 * s))
+        x = 7 if s > 0 else -15
+        fin.cube((x, 15, -1), (8, 2, 2), PINK, name="fin", glow=True, grad=PINKL)
+        fin.cube((x + (6 if s > 0 else 0), 14, -1), (2, 4, 2), PINKL, name="fin_tip", glow=True)
+    deb = root.bone("debris", (0, 4, 0))
+    for (x, y, z) in [(-1, 3, 0), (1, 1, -2), (-2, 0, 2), (2, 4, 1)]:
+        deb.cube((x, y, z), (1, 1, 1), PINKP, name="debris")
+    return m, "Tireur de cristal", "Hostile · champs de cristaux · géode volante qui s'ouvre pour tirer (coquilles en os)"
+
+
+# =============================================================== HOSTILES : abîme
+VOID = (40, 32, 58); VOIDD = (26, 20, 38); VOIDL = (66, 54, 92); MAG = (215, 90, 245); MAGL = (245, 170, 255)
+
+
+@creature
+def abyss_prowler():
+    m = Model("abyss_prowler")
+    r = random.Random(9)
+    def spots(w, h, n):
+        return [(r.randrange(0, w), r.randrange(0, h), r.choice([1, 2]), 1, MAG, True) for _ in range(n)]
+    body = m.bone("body", (0, 13, 0))
+    body.cube((-4, 9, -10), (8, 7, 20), VOID, var=0.08, speck=(VOIDL, 0.15),
+              paint={"up": spots(8, 20, 10), "east": spots(20, 7, 6), "west": spots(20, 7, 6)})
+    body.cube((-3, 16, -8), (6, 1, 10), VOIDL, name="spine", paint={"up": [(2, i, 2, 1, MAG, True) for i in range(0, 10, 3)]})
+    head = m.bone("head", (0, 14, -10))
+    head.cube((-3.5, 11, -17), (7, 6, 7), VOID, var=0.06, speck=(VOIDL, 0.1),
+              paint={"north": [(1, 1, 2, 1, WHITE, True), (4, 1, 2, 1, WHITE, True), (0, 5, 7, 1, VOIDD)]})
+    head.cube((-2.5, 11, -20), (5, 3, 3), VOIDD, name="snout", paint={"north": [(0, 2, 1, 1, WHITE), (4, 2, 1, 1, WHITE)]})
+    head.cube((-3.5, 17, -13), (2, 2, 1), VOIDL, name="ear")
+    head.cube((1.5, 17, -13), (2, 2, 1), VOIDL, name="ear")
+    jaw = head.bone("jaw", (0, 11, -13), (12, 0, 0))
+    jaw.cube((-2.5, 9, -19), (5, 2, 6), VOIDD, paint={"north": [(0, 0, 1, 1, WHITE), (2, 0, 1, 1, WHITE), (4, 0, 1, 1, WHITE)]})
+    for name, x, z in [("leg_front_left", 1, -9), ("leg_front_right", -4, -9), ("leg_back_left", 1, 6), ("leg_back_right", -4, 6)]:
+        leg = m.bone(name, (x + 1.5, 10, z + 1.5))
+        leg.cube((x, 1, z), (3, 9, 3), VOID, var=0.08, speck=(VOIDL, 0.1))
+        leg.cube((x - 0.5, 0, z - 1), (4, 1, 4), VOIDD, name="paw", paint={"north": [(0, 0, 1, 1, WHITE), (3, 0, 1, 1, WHITE)]})
+    t1 = m.bone("tail", (0, 15, 10), (-35, 0, 0))
+    t1.cube((-1, 14, 10), (2, 2, 10), VOID, var=0.08, paint={"up": [(0, 3, 2, 1, MAG, True), (0, 7, 2, 1, MAG, True)]})
+    t2 = t1.bone("tail_end", (0, 15, 20), (40, 0, 0))
+    t2.cube((-1, 14, 20), (2, 2, 9), VOIDD)
+    t2.cube((-2, 13, 28), (4, 4, 4), MAG, name="tail_orb", glow=True, grad=MAGL)
+    return m, "Rôdeur de l'abîme", "Hostile · abîme · fauve du vide, chasse dans la brume"
+
+
+@creature
+def void_jelly():
+    m = Model("void_jelly")
+    bell = m.bone("bell", (0, 30, 0))
+    bell.cube((-10, 26, -10), (20, 7, 20), (110, 70, 200), name="bell", var=0.1, speck=((150, 100, 235), 0.2), alpha=235,
+              faces={"down": (190, 120, 255)}, paint={"down": [(3, 3, 14, 14, (230, 160, 255), True)]})
+    bell.cube((-8, 33, -8), (16, 3, 16), (125, 82, 215), name="bell_top", var=0.1, speck=((160, 110, 240), 0.2))
+    bell.cube((-5, 36, -5), (10, 2, 10), (140, 95, 225), name="bell_cap", var=0.08)
+    bell.cube((-11, 25, -11), (22, 2, 22), (90, 56, 170), name="rim", var=0.08,
+              paint={"east": [(i, 1, 1, 1, MAGL, True) for i in range(1, 22, 4)], "west": [(i, 1, 1, 1, MAGL, True) for i in range(1, 22, 4)],
+                     "north": [(i, 1, 1, 1, MAGL, True) for i in range(1, 22, 4)], "south": [(i, 1, 1, 1, MAGL, True) for i in range(1, 22, 4)]})
+    r = random.Random(4)
+    pts = [(-9, -9), (0, -10), (8, -9), (9, 0), (8, 8), (0, 9), (-9, 8), (-10, 0)]
+    for k, (x, z) in enumerate(pts):
+        t = m.bone(f"tentacle_{k + 1}", (x + 0.5, 25, z + 0.5), (r.uniform(-8, 8), 0, r.uniform(-8, 8)))
+        t.cube((x, 14, z), (1, 11, 1), (150, 90, 230), name="tentacle", var=0.06)
+        t2 = t.bone(f"tentacle_{k + 1}_end", (x + 0.5, 14, z + 0.5), (r.uniform(-12, 12), 0, r.uniform(-12, 12)))
+        L = r.randrange(8, 13)
+        t2.cube((x, 14 - L, z), (1, L, 1), MAG, name="filament", glow=True, grad=(180, 110, 240))
+    for k, (x, z) in enumerate([(-3, -3), (2, -3), (-3, 2), (2, 2)]):
+        a = m.bone(f"arm_{k + 1}", (x + 0.5, 25, z + 0.5), (0, k * 90, 0))
+        a.cube((x, 10, z), (2, 15, 2), (175, 115, 245), name="oral_arm", var=0.08, speck=(MAGL, 0.2), alpha=230)
+    return m, "Méduse du vide", "Hostile · abîme · ses filaments font léviter ses proies"
+
+
+@creature
+def torn_shade():
+    m = Model("torn_shade")
+    BLK = (22, 16, 32); BLKL = (40, 30, 56); SP = (245, 180, 230)
+    body = m.bone("body", (0, 24, 0))
+    body.cube((-4, 18, -2.5), (8, 14, 5), BLK, var=0.1, speck=(BLKL, 0.2),
+              paint={"north": [(3, i, 2, 1, SP, True) for i in range(1, 13, 2)]})
+    body.cube((-5, 28, -3), (10, 4, 6), BLK, name="shoulders", var=0.1, speck=(BLKL, 0.2))
+    r = random.Random(2)
+    for k, x in enumerate((-4, -1.5, 1, 3)):
+        h = r.randrange(6, 12)
+        sh = body.bone(f"tatter_{k + 1}", (x + 1, 18, 0), (r.uniform(-10, 10), 0, r.uniform(-8, 8)))
+        sh.cube((x, 18 - h, -2), (2, h, 4), BLK, name="tatter", var=0.12, speck=(BLKL, 0.2),
+                paint={"north": [(0, h - 1, 1, 1, (120, 60, 160))]})
+    head = m.bone("head", (0, 32, 0))
+    head.cube((-3.5, 32, -3.5), (7, 9, 7), BLK, var=0.1, speck=(BLKL, 0.15),
+              paint={"north": [(1, 3, 2, 1, MAG, True), (4, 3, 2, 1, MAG, True)]})
+    head.cube((-3.5, 41, -1), (2, 3, 2), BLKL, name="horn")
+    head.cube((1.5, 41, -1), (2, 3, 2), BLKL, name="horn")
+    head.cube((-3, 37, -4.5), (2, 1, 1), MAG, name="eye", glow=True)
+    head.cube((1, 37, -4.5), (2, 1, 1), MAG, name="eye", glow=True)
+    for side, s in (("left", 1), ("right", -1)):
+        x = 5 if s > 0 else -8
+        arm = m.bone("arm_" + side, (x + 1.5, 31, 0), (-10, 0, 8 * s))
+        arm.cube((x, 15, -1.5), (3, 16, 3), BLK, name="arm", var=0.1, speck=(BLKL, 0.2))
+        arm.cube((x - 0.5, 11, -2), (4, 4, 4), MAG, name="hand", glow=True, grad=MAGL)
+        arm.cube((x, 9, -2), (1, 2, 1), MAGL, name="claw", glow=True)
+        arm.cube((x + 2, 9, -2), (1, 2, 1), MAGL, name="claw", glow=True)
+    return m, "Ombre déchirée", "Hostile · abîme · se téléporte par petites failles"
+
+
+# =============================================================== BOSS
+@creature
+def sylvan_guardian():
+    m = Model("sylvan_guardian")
+    ST = (112, 106, 118); STD = (78, 72, 86); LEAF = (196, 236, 240); LEAFD = (150, 205, 215)
+    r = random.Random(21)
+    def veins(w, h, n):
+        out = []
+        for _ in range(n):
+            x, y = r.randrange(0, w), r.randrange(0, h)
+            for k in range(r.randrange(3, 7)):
+                out.append((x, y, 1, 1, CYAN, True))
+                x += r.choice([-1, 0, 1]); y += 1
+        return out
+    def moss(w, h, n):
+        return [(r.randrange(0, w - 2), r.randrange(0, h - 2), r.randrange(2, 5), r.randrange(1, 3), MOSS) for _ in range(n)]
+    body = m.bone("body", (0, 30, 0))
+    body.cube((-13, 24, -8), (26, 22, 16), ST, name="torso", var=0.1, speck=(STD, 0.25),
+              paint={"north": veins(26, 22, 6) + moss(26, 22, 8), "south": moss(26, 22, 8) + veins(26, 22, 3),
+                     "up": moss(26, 16, 10), "east": moss(16, 22, 4), "west": moss(16, 22, 4)})
+    body.cube((-10, 20, -6), (20, 4, 12), STD, name="waist", var=0.1, speck=(MOSS, 0.1))
+    heart = body.bone("heart", (0, 36, -8))
+    heart.cube((-3, 32, -10), (6, 7, 3), CYAN, glow=True, grad=CYANL, var=0.04)
+    heart.cube((-1, 39, -9), (2, 2, 1), CYANL, name="heart_spark", glow=True)
+    head = body.bone("head", (0, 46, -2))
+    head.cube((-6, 46, -9), (12, 11, 11), ST, var=0.1, speck=(STD, 0.2),
+              paint={"north": [(2, 4, 3, 2, CYAN, True), (7, 4, 3, 2, CYAN, True), (0, 0, 12, 1, MOSS), (3, 8, 6, 1, STD)],
+                     "up": moss(12, 11, 5)})
+    head.cube((-7, 54, -10), (14, 2, 2), STD, name="brow")
+    crown = head.bone("crown", (0, 57, -3))
+    for k, (ang, tilt, L) in enumerate([(-50, 30, 22), (-20, 18, 26), (15, 15, 28), (45, 28, 22), (0, -30, 18)]):
+        br = crown.bone(f"branch_{k + 1}", (0, 57, -3), (tilt if k == 4 else 0, 0, ang if k != 4 else 0))
+        br.cube((-1, 57, -4), (2, L, 2), CYAN, name="branch", glow=True, grad=CYANL)
+        tw = br.bone(f"branch_{k + 1}_twig", (0, 57 + L * 0.6, -3), (0, 0, 45 if ang <= 0 else -45))
+        tw.cube((-0.5, 57 + L * 0.6, -3.5), (1, 8, 1), CYAN, name="twig", glow=True)
+        tw.cube((-2.5, 57 + L * 0.6 + 7, -5), (5, 2, 4), LEAF, name="foliage", var=0.08, speck=(LEAFD, 0.3))
+        br.cube((-3.5, 57 + L - 1, -6), (7, 3, 6), LEAF, name="foliage", var=0.08, speck=(LEAFD, 0.3))
+    for side, s in (("left", 1), ("right", -1)):
+        x = 15 if s > 0 else -24
+        arm = m.bone("arm_" + side, (x + 4.5, 44, 0), (0, 0, 10 * s))
+        arm.cube((x - 1, 40, -6), (11, 7, 12), ST, name="shoulder", var=0.1, speck=(STD, 0.2), paint={"up": moss(11, 12, 4)})
+        arm.cube((x, 24, -4.5), (9, 16, 9), ST, name="upper_arm", var=0.1, speck=(STD, 0.25),
+                 paint={"north": veins(9, 16, 2), "east": veins(9, 16, 1)})
+        fore = arm.bone("forearm_" + side, (x + 4.5, 25, 0), (-15, 0, 0))
+        fore.cube((x - 1, 8, -5.5), (11, 17, 11), STD, name="forearm", var=0.1, speck=(ST, 0.2),
+                  paint={"north": veins(11, 17, 2)})
+        for c in range(3):
+            fore.cube((x + c * 4 - 0.5, 2, -6), (2, 6, 3), (70, 64, 78), name="claw",
+                      paint={"north": [(0, 5, 2, 1, CYAN, True)]})
+    for side, s in (("left", 1), ("right", -1)):
+        x = 2 if s > 0 else -12
+        leg = m.bone("leg_" + side, (x + 5, 22, 0))
+        leg.cube((x, 5, -5), (10, 17, 10), ST, name="leg", var=0.1, speck=(STD, 0.25), paint={"north": moss(10, 17, 3)})
+        leg.cube((x - 1, 0, -7), (12, 5, 13), STD, name="foot", var=0.1, speck=(MOSS, 0.15))
+        for k, ang in enumerate((-35, 10, 55)):
+            root = leg.bone(f"root_{side}_{k + 1}", (x + 5, 1, -1), (0, ang * s, 0))
+            root.cube((x + 4, 0, -14), (3, 3, 8), STD, name="root", var=0.1)
+            root.cube((x + 4.5, 0, -18), (2, 2, 4), (70, 64, 78), name="root_tip")
+    deb = m.bone("debris", (0, 40, 0))
+    for (x, y, z) in [(-30, 30, -6), (27, 52, 4), (-26, 58, 8), (30, 20, -10), (-20, 8, 14)]:
+        deb.cube((x, y, z), (4, 2, 4), STD, name="floating_rock", var=0.12, paint={"up": [(1, 1, 2, 2, MOSS)]})
+    return m, "Gardien sylvestre", "Boss · forêt pétrifiée · colosse pétrifié, cœur de cristal"
+
+
+@creature
+def shard_queen():
+    m = Model("shard_queen")
+    GOWN = (140, 100, 230); GOWNL = (175, 140, 250); SKIN = (232, 222, 242)
+    r = random.Random(33)
+    gown = m.bone("gown", (0, 16, 0))
+    rows = [(0, 30), (4, 27), (8, 24), (12, 21), (16, 18), (20, 15), (24, 13), (28, 11)]
+    for (y, w) in rows:
+        hem = [(r.randrange(0, w), 3, 1, 1, PINKL, True) for _ in range(w // 3)] if y == 0 else []
+        gown.cube((-w / 2, y, -w / 2), (w, 4, w), GOWN, name="gown", var=0.08, speck=(GOWNL, 0.25),
+                  paint={"north": hem, "south": hem, "east": hem, "west": hem})
+    body = m.bone("body", (0, 36, 0))
+    body.cube((-5, 32, -3.5), (10, 11, 7), GOWNL, name="torso", var=0.07, speck=(GOWN, 0.2))
+    body.cube((-7, 41, -3), (14, 2, 6), PINKP, name="collar")
+    orb = body.bone("orb", (0, 36, -5))
+    orb.cube((-3, 33, -7), (6, 6, 4), PINK, glow=True, grad=PINKL)
+    head = body.bone("head", (0, 43, 0))
+    head.cube((-4, 43, -4), (8, 8, 8), SKIN, var=0.04,
+              paint={"north": [(1, 3, 2, 2, (150, 70, 200), True), (5, 3, 2, 2, (150, 70, 200), True), (3, 6, 2, 1, (200, 150, 210))]})
+    crown = head.bone("crown", (0, 51, 0))
+    for k, (x, h, rz) in enumerate([(-4, 7, 25), (-2.5, 11, 12), (-1, 15, 0), (0.5, 11, -12), (2, 7, -25), (-1, 9, 0)]):
+        sp = crown.bone(f"crown_spike_{k + 1}", (x + 0.5, 51, 0), (0 if k < 5 else -25, 0, rz))
+        sp.cube((x, 51, -1 if k < 5 else 1), (2 if k == 2 else 1, h, 1 if k < 5 else 1), PINK if k % 2 else PINKL,
+                name="crown_spike", glow=True, grad=(255, 230, 252))
+    # bras droit : sceptre
+    ar = body.bone("arm_right", (-6, 41, 0), (-20, 0, 20))
+    ar.cube((-8, 30, -1.5), (3, 11, 3), GOWNL, name="arm", var=0.06)
+    ar.cube((-8, 28, -1.5), (3, 2, 3), SKIN, name="hand")
+    sc = ar.bone("scepter", (-6.5, 29, 0), (20, 0, -20))
+    sc.cube((-7.5, 8, -1), (2, 40, 2), CYAN, name="scepter_shaft", var=0.05, paint={"north": [(0, i, 2, 1, CYANL, True) for i in range(0, 40, 6)]})
+    sc.cube((-9, 48, -2.5), (5, 5, 5), PINK, name="scepter_orb", glow=True, grad=PINKL)
+    for k in range(4):
+        sc.cube((-7 + (k % 2) * 2 - 2, 52 + k // 2 * 2, -1), (1, 3, 1), PINKL, name="scepter_spike", glow=True)
+    # bras gauche : orbe
+    al = body.bone("arm_left", (6, 41, 0), (-40, 0, -25))
+    al.cube((5, 30, -1.5), (3, 11, 3), GOWNL, name="arm", var=0.06)
+    al.cube((5, 28, -1.5), (3, 2, 3), SKIN, name="hand")
+    al.cube((4.5, 23, -2), (4, 4, 4), PINKL, name="held_orb", glow=True)
+    for side, s in (("left", 1), ("right", -1)):
+        wing = body.bone("wing_" + side, (2 * s, 40, 3), (0, 20 * s, 0))
+        for k in range(7):
+            ang = -10 + k * 17
+            L = 14 + (6 - abs(3 - k)) * 3
+            ray = wing.bone(f"wing_{side}_shard_{k + 1}", (2 * s, 40, 3), (0, 0, (90 - ang) * s * -1 + 0))
+            col = [PINKL, CYAN, PINK, (255, 220, 250), CYAN, PINK, PINKL][k]
+            x0 = 2 if s > 0 else 2 - 1
+            ray.cube((2 * s - 0.5, 40, 2.5), (1, L, 1), col, name="wing_shard", glow=True, grad=(255, 240, 255))
+    ring = m.bone("ring", (0, 0, 0))
+    for k in range(12):
+        ang = k * 30
+        b = ring.bone(f"ring_shard_{k + 1}", (0, 0, 0), (0, ang, 0))
+        b.cube((-0.5, 2 + (k % 3) * 2, -22), (1, 4 + k % 2 * 2, 1), CYAN if k % 2 else PINK, name="ring_shard", glow=True)
+    return m, "Reine des éclats", "Boss · champs de cristaux · ailes d'éclats, sceptre et orbe"
+
+
+@creature
+def rift_creature():
+    m = Model("rift_creature")
+    VO = (34, 18, 48); VOL = (62, 36, 86); FR = (240, 178, 228); FRD = (200, 120, 190); TEETH = (238, 232, 240)
+    IRIS = (170, 90, 230)
+    r = random.Random(77)
+    def spots(w, h, n):
+        return [(r.randrange(0, w), r.randrange(0, h), 1, 1, MAG, True) for _ in range(n)]
+    body = m.bone("body", (0, 54, 0))
+    widths = [8, 16, 22, 26, 28, 28, 26, 22, 16, 8]
+    for k, w in enumerate(widths):
+        y = 34 + k * 4
+        body.cube((-(w + 4) / 2, y, -3), (w + 4, 4, 7), FR, name="frame", var=0.06, speck=(FRD, 0.2), faces={"south": VOL})
+        if 0 < k < len(widths) - 1:
+            body.cube((-w / 2 + 1, y, -4), (w - 2, 4, 1), VO, name="void", var=0.1, speck=(VOL, 0.15),
+                      paint={"north": [(r.randrange(0, w - 2), r.randrange(0, 4), 1, 1, (120, 80, 160), True) for _ in range(2)]})
+    eye = body.bone("eye", (0, 54, -5))
+    eye.cube((-8, 47, -6), (16, 14, 2), TEETH, name="sclera", var=0.04,
+             paint={"north": [(i, 0, 1, 2, (200, 190, 210)) for i in range(0, 16, 2)] + [(i, 12, 1, 2, (200, 190, 210)) for i in range(1, 16, 2)]})
+    eye.cube((-4, 50, -7), (8, 8, 1), IRIS, name="iris", glow=True, grad=(215, 150, 255),
+             paint={"north": [(3, 1, 2, 6, DARK, False), (3, 0, 2, 1, (120, 60, 170), False)]})
+    for i in range(7):
+        eye.cube((-7 + i * 2, 45, -6.5), (1, 2, 1), TEETH, name="tooth")
+        eye.cube((-6 + i * 2, 61, -6.5), (1, 2, 1), TEETH, name="tooth")
+    crown = body.bone("crown", (0, 74, 0))
+    for k, (x, h, rz) in enumerate([(-6, 8, 25), (-3, 12, 10), (0, 14, 0), (3, 11, -10), (6, 7, -25)]):
+        sp = crown.bone(f"crown_spike_{k + 1}", (x, 74, 0), (0, 0, rz))
+        sp.cube((x - 1, 74, -1), (2, h, 2), FR, name="crown_spike", var=0.05, paint={"up": [(0, 0, 2, 2, PINK, True)]})
+    for side, s in (("left", 1), ("right", -1)):
+        x = 15 if s > 0 else -21
+        arm = m.bone("arm_" + side, (x + 3 * s * 0 + (3 if s > 0 else 3), 62, 0), (0, 0, -55 * s))
+        arm.cube((x, 60, -3), (6, 24, 6), VO, name="upper_arm", var=0.1, speck=(VOL, 0.2),
+                 paint={"north": spots(6, 24, 5), "east": spots(6, 24, 4), "west": spots(6, 24, 4)})
+        fa = arm.bone("forearm_" + side, (x + 3, 84, 0), (0, 0, 110 * s))
+        fa.cube((x + 0.5, 84, -2.5), (5, 22, 5), VO, name="forearm", var=0.1, speck=(VOL, 0.2), paint={"north": spots(5, 22, 4)})
+        for c in range(3):
+            cl = fa.bone(f"claw_{side}_{c + 1}", (x + 3, 106, -1 + c * 2 - 1), (0, (c - 1) * 25, -25 * s))
+            cl.cube((x + 2.5, 106, -2 + c * 2 - 1), (1, 8, 2), VOL, name="claw", paint={"east": [(0, 0, 2, 2, FR)], "west": [(0, 0, 2, 2, FR)]})
+    for k in range(8):
+        ang = k * 45 + 22
+        t = m.bone(f"tentacle_{k + 1}", (0, 36, 0), (0, ang, 0))
+        t1 = t.bone(f"tentacle_{k + 1}_base", (0, 36, -6), (-45, 0, 0))
+        t1.cube((-2, 24, -8), (4, 12, 4), VO, name="tentacle", var=0.1, speck=(VOL, 0.2), paint={"north": spots(4, 12, 3)})
+        t2 = t1.bone(f"tentacle_{k + 1}_mid", (0, 24, -6), (r.uniform(-30, 10), 0, r.uniform(-20, 20)))
+        t2.cube((-1.5, 13, -7.5), (3, 11, 3), VO, name="tentacle", var=0.1, speck=(VOL, 0.2), paint={"north": spots(3, 11, 3)})
+        t3 = t2.bone(f"tentacle_{k + 1}_tip", (0, 13, -6), (r.uniform(-35, 25), 0, r.uniform(-25, 25)))
+        t3.cube((-1, 3, -7), (2, 10, 2), VOL, name="tentacle_tip", var=0.1, paint={"north": [(0, 9, 2, 1, MAG, True)]})
+    cubes = m.bone("floating_cubes", (0, 54, 0))
+    for (x, y, z, sz) in [(-28, 64, -8, 3), (-24, 56, 6, 2), (25, 70, -6, 3), (30, 52, 4, 2), (-18, 76, -4, 2),
+                          (20, 40, -10, 3), (-30, 44, 2, 3), (14, 80, 6, 2)]:
+        cubes.cube((x, y, z), (sz, sz, sz), MAG if sz == 3 else MAGL, name="rift_cube", glow=True, grad=MAGL)
+    for k, (x, y, z) in enumerate([(30, 82, -4), (-36, 30, -2)]):
+        rf = m.bone(f"small_rift_{k + 1}", (x, y, z), (0, 20 if k else -20, 0))
+        rf.cube((x - 2, y - 7, z), (4, 14, 1), FR, name="small_rift_frame")
+        rf.cube((x - 1, y - 6, z - 0.5), (2, 12, 1), VO, name="small_rift_void", glow=False)
+    return m, "Créature de la faille", "Boss final · abîme · œil géant, bras griffus, tentacules"
+
+
+def build(name):
+    m, title, sub = C[name]()
+    m.save(OUT)
+    R = max(max(abs(c.frm[0]), abs(c.to[0]), abs(c.frm[2]), abs(c.to[2])) for c in m.cubes) + 12
+    m.player_ref(-0.82 * R, 0.57 * R)
+    sheet(m, title, sub + f"   ·   {len(m.cubes)} cubes, {len(m.bones)} os", f"{OUT}/renders/{m.name}.png")
+    print(name, len(m.cubes), "cubes", m.tw, m.th)
+
+if __name__ == "__main__":
+    import os; os.makedirs(OUT + "/renders", exist_ok=True)
+    for n in (sys.argv[1:] or list(C)):
+        build(n)

@@ -147,6 +147,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `recipe/crafting/deco` et `recipe/stonecutting`, noms FR/EN) : modifier le script puis le relancer, pas les JSON.
   Lueurs = calque gonflé de 0,01 avec `neoforge_data` block_light 15 (comme le minerai). Vérifié au serveur (butin,
   tags, chargement sans erreur) ; modèles non vus en jeu.
+- Créatures de The Rift (jalon 6, modèles seulement, 19-20 décembre 2026) : `blockbench/creatures/` (18 `.bbmodel`
+  « Modded Entity », textures + calques `_glow`, générés par `outil/creatures.py`). Vitrine de dev (demande de Luc) :
+  `src/dev/java/.../dev/showcase` (source set `dev`, hors du jar ; `ShowcaseModels` et `ShowcaseCreatures` générés par
+  `outil/gen_java.py <racine du dépôt>`, avec les textures de `src/dev/resources/.../textures/entity/showcase`). Entités sans IA
+  `riftnavigator:showcase_<id>` et œufs « Vitrine : … » dans l'onglet, enregistrés par `RegisterEvent` sans toucher à `RiftContent`.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons
