@@ -1,0 +1,470 @@
+diff --git a/src/main/java/fr/luc/riftnavigator/client/SubspaceTransition.java b/src/main/java/fr/luc/riftnavigator/client/SubspaceTransition.java
+index 10af425..4d8b12e 100644
+--- a/src/main/java/fr/luc/riftnavigator/client/SubspaceTransition.java
++++ b/src/main/java/fr/luc/riftnavigator/client/SubspaceTransition.java
+@@ -1,40 +1,95 @@
+ package fr.luc.riftnavigator.client;
+ 
++import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.blaze3d.vertex.BufferBuilder;
++import com.mojang.blaze3d.vertex.BufferUploader;
++import com.mojang.blaze3d.vertex.DefaultVertexFormat;
++import com.mojang.blaze3d.vertex.MeshData;
++import com.mojang.blaze3d.vertex.Tesselator;
++import com.mojang.blaze3d.vertex.VertexFormat;
+ import fr.luc.riftnavigator.RiftNavigator;
+ import net.minecraft.client.DeltaTracker;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.screens.ChatScreen;
++import net.minecraft.client.gui.screens.ReceivingLevelScreen;
++import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
++import net.minecraft.client.multiplayer.ClientLevel;
++import net.minecraft.client.renderer.GameRenderer;
++import net.minecraft.core.BlockPos;
+ import net.minecraft.util.Mth;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.neoforge.client.event.ClientTickEvent;
+ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
++import net.neoforged.neoforge.client.event.ScreenEvent;
+ import net.neoforged.neoforge.client.event.ViewportEvent;
+-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
++import org.joml.Matrix4f;
+ 
+ /**
+- * Passage de la faille, cote client : eclat violet en fondu, champ de vision qui s'etire et camera qui tangue un
+- * instant, a l'entree dans le sous-espace et a la sortie. Fait maison (pas d'Immersive Portals, choix de Luc).
++ * Passage de la faille, cote client, sans ecran de chargement (demande de Luc, 19 decembre 2026, d'apres une video
++ * de porte des etoiles : portail, eclat blanc, vortex, eclat blanc, arrivee).
++ *
++ * <p>Quand le serveur annonce un changement de monde ({@code SubspacePayload} duree -1), l'ecran
++ * {@link ReceivingLevelScreen} de Minecraft n'est plus ouvert : il releverait la souris, couperait le jeu et
++ * afficherait un ecran fixe. A la place, une couche de HUD au-dessus de tout dessine l'eclat puis un vortex anime
++ * pendant que les chunks du nouveau monde arrivent, et s'ouvre sur le monde des que la section du joueur est
++ * dessinee (meme test que Minecraft, {@code LevelLoadStatusManager}). Le chargement dure autant (le serveur doit
++ * envoyer les chunks), mais il n'y a plus de coupure : la souris reste prise, la camera bouge, et la transition
++ * fait partie du voyage.
++ *
++ * <p>Restent l'effet court (eclat violet, champ de vision qui s'etire, roulis) declenche par {@link #trigger()} a
++ * l'entree et a la sortie du sous-espace, joue ici au moment ou le vortex s'ouvre.
+  */
+ @EventBusSubscriber(modid = RiftNavigator.MOD_ID, value = Dist.CLIENT)
+ public final class SubspaceTransition {
+ 
+-    /** Duree de l'effet, en ticks. */
++    /** Duree de l'effet court, en ticks. */
+     private static final float DURATION = 30f;
++    /** Duree minimale du vortex (ms) : meme un chargement instantane se lit comme un passage. */
++    private static final long MIN_TUNNEL_MS = 900L;
++    /** Securite : au-dela, on ouvre quoi qu'il arrive (Minecraft attend 30 s). */
++    private static final long MAX_TUNNEL_MS = 30_000L;
++    /** Ticks consecutifs ou le monde doit etre pret (laisse a Sable le temps d'envoyer le vaisseau). */
++    private static final int READY_TICKS = 6;
++    /** Montee de l'eclat d'arrivee puis fondu sur le monde (ms). */
++    private static final long FLASH_IN_MS = 180L;
++    private static final long FADE_OUT_MS = 750L;
++
+     private static long start = -100;
+-    /** Jusqu'a quand (horloge reelle) un ecran de chargement est attendu pour un passage de faille. */
++    /** Effet court joue a l'ouverture d'un passage : champ de vision et roulis seulement, le fondu blanc suffit. */
++    private static boolean quietFlash;
++    /** Jusqu'a quand (horloge reelle) un changement de monde est attendu pour un passage de faille. */
+     private static long expectUntil;
+ 
++    /** Debut du passage (horloge reelle), -1 hors passage. */
++    private static long passageStart = -1;
++    /** Monde quitte : le passage ne s'ouvre que dans un autre. */
++    private static ClientLevel passageFrom;
++    /** Moment ou le nouveau monde est pret (debut du fondu), -1 avant. */
++    private static long revealAt = -1;
++    private static int readyTicks;
++
+     private SubspaceTransition() {
+     }
+ 
+-    /** Declenche l'effet (entree ou sortie). */
++    /** Declenche l'effet court (entree ou sortie). Pendant un passage, il est joue a l'ouverture du vortex. */
+     public static void trigger() {
++        if (passageStart >= 0) {
++            return;
++        }
+         final var level = Minecraft.getInstance().level;
+         start = level == null ? 0 : level.getGameTime();
++        quietFlash = false;
++    }
++
++    /** Le serveur va changer le joueur de monde dans un instant (vaisseau ou voyageur qui traverse une faille). */
++    public static void expectLoading() {
++        expectUntil = System.currentTimeMillis() + 15_000L;
+     }
+ 
+-    /** Intensite de 0 a 1 : montee en 4 ticks, puis fondu. */
++    /** Intensite de l'effet court, de 0 a 1 : montee en 4 ticks, puis fondu. */
+     private static float intensity(float partialTick) {
+         final var level = Minecraft.getInstance().level;
+         if (level == null) {
+@@ -47,64 +102,260 @@ public final class SubspaceTransition {
+         return age < 4f ? age / 4f : 1f - (age - 4f) / (DURATION - 4f);
+     }
+ 
+-    public static void expectLoading() {
+-        expectUntil = System.currentTimeMillis() + 15_000L;
+-    }
++    // --- Passage ---------------------------------------------------------------------------------------------------
+ 
+     /**
+-     * L'ecran « Chargement du terrain » d'un changement de monde pendant un passage de faille est remplace par le
+-     * tunnel du sous-espace : traînees de lumiere qui jaillissent du centre de l'ecran. Le chargement dure autant,
+-     * mais il fait partie du voyage.
++     * Minecraft ouvre {@link ReceivingLevelScreen} deux fois a chaque changement de monde ({@code Minecraft.setLevel}
++     * puis {@code ClientPacketListener.startWaitingForNewLevel}). Pendant un passage annonce, les deux sont refusees
++     * et le vortex prend le relais.
+      */
+     @SubscribeEvent
+-    public static void loadingScreen(net.neoforged.neoforge.client.event.ScreenEvent.Render.Pre event) {
+-        if (!(event.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)
+-                || System.currentTimeMillis() > expectUntil) {
++    public static void onScreenOpening(ScreenEvent.Opening event) {
++        if (!(event.getNewScreen() instanceof ReceivingLevelScreen)) {
+             return;
+         }
++        if (passageStart < 0) {
++            if (System.currentTimeMillis() > expectUntil) {
++                return;
++            }
++            expectUntil = 0;
++            passageStart = System.currentTimeMillis();
++            passageFrom = Minecraft.getInstance().level;
++            revealAt = -1;
++            readyTicks = 0;
++        }
+         event.setCanceled(true);
+-        final GuiGraphics g = event.getGuiGraphics();
+-        final int w = g.guiWidth();
+-        final int h = g.guiHeight();
+-        g.fill(0, 0, w, h, 0xFF0A0414);
+-        final float time = (System.currentTimeMillis() % 1_000_000L) / 50f;
+-        final float reach = (float) Math.hypot(w, h) / 2f;
+-        final java.util.Random random = new java.util.Random(0x5EED);
+-        for (int i = 0; i < 160; i++) {
+-            final float angle = random.nextFloat() * 360f;
+-            final float rate = 0.01f + random.nextFloat() * 0.02f;
+-            final float t = (random.nextFloat() + time * rate) % 1f;
+-            final float d0 = t * t * reach;
+-            final float d1 = Math.min(reach, d0 + 6f + 60f * t);
+-            final int alpha = (int) (255 * Math.min(1f, t * 3f));
+-            final int color = (alpha << 24) | (i % 4 == 0 ? 0x99D8FF : 0xD2B4FF);
+-            g.pose().pushPose();
+-            g.pose().translate(w / 2f, h / 2f, 0);
+-            g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(angle));
+-            g.fill((int) d0, 0, (int) d1, 1 + (int) (t * 2), color);
+-            g.pose().popPose();
++    }
++
++    @SubscribeEvent
++    public static void onClientTick(ClientTickEvent.Post event) {
++        if (passageStart < 0) {
++            return;
++        }
++        final Minecraft mc = Minecraft.getInstance();
++        final long now = System.currentTimeMillis();
++        if (revealAt < 0) {
++            // Minecraft aurait remplace l'ecran ouvert (console, inventaire...) par celui du chargement : on le ferme.
++            if (mc.screen != null && !(mc.screen instanceof ChatScreen)) {
++                if (mc.screen instanceof AbstractContainerScreen<?> && mc.player != null) {
++                    mc.player.closeContainer();
++                } else {
++                    mc.setScreen(null);
++                }
++            }
++            readyTicks = levelReady(mc) ? readyTicks + 1 : 0;
++            final long age = now - passageStart;
++            if ((readyTicks >= READY_TICKS && age >= MIN_TUNNEL_MS) || age >= MAX_TUNNEL_MS) {
++                revealAt = now;
++                passageFrom = null;
++                // Effet court (champ de vision, roulis) pendant l'ouverture sur le monde.
++                start = mc.level == null ? 0 : mc.level.getGameTime();
++                quietFlash = true;
++            }
++        } else if (now - revealAt > FLASH_IN_MS + FADE_OUT_MS) {
++            passageStart = -1;
+         }
+-        g.drawCenteredString(net.minecraft.client.Minecraft.getInstance().font,
+-                net.minecraft.network.chat.Component.translatable("message.riftnavigator.subspace.entered"),
+-                w / 2, h - 30, 0xFFC8A0FF);
++    }
++
++    /** Le nouveau monde est-il dessine autour du joueur ? (comme {@code LevelLoadStatusManager}) */
++    private static boolean levelReady(Minecraft mc) {
++        final var player = mc.player;
++        final ClientLevel level = mc.level;
++        if (player == null || level == null || level == passageFrom) {
++            return false;
++        }
++        final BlockPos pos = player.blockPosition();
++        return player.isSpectator() || !player.isAlive() || level.isOutsideBuildHeight(pos.getY())
++                || mc.levelRenderer.isSectionCompiled(pos);
+     }
+ 
+     @SubscribeEvent
+     public static void registerLayers(RegisterGuiLayersEvent event) {
+-        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, RiftNavigator.id("subspace_flash"),
+-                SubspaceTransition::renderFlash);
++        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CAMERA_OVERLAYS,
++                RiftNavigator.id("subspace_flash"), SubspaceTransition::renderFlash);
++        // Au-dessus de tout (barre d'objets, discussion) : le vortex couvre l'ecran.
++        event.registerAboveAll(RiftNavigator.id("rift_passage"), SubspaceTransition::renderPassage);
+     }
+ 
+     private static void renderFlash(GuiGraphics graphics, DeltaTracker delta) {
+         final float k = intensity(delta.getGameTimeDeltaPartialTick(false));
+-        if (k <= 0f) {
++        if (k <= 0f || passageStart >= 0 || quietFlash) {
+             return;
+         }
+         final int alpha = (int) (Mth.clamp(k, 0f, 1f) * 230);
+-        // Coeur blanc-violet, bord plus sombre.
+         graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (alpha << 24) | 0xC8A0FF);
+     }
+ 
++    /**
++     * Passage : eclat blanc-violet, qui s'ouvre sur le vortex en 0,4 s ; le vortex tourne tant que le monde charge ;
++     * puis nouvel eclat (0,18 s) et fondu sur le monde d'arrivee (0,75 s).
++     */
++    private static void renderPassage(GuiGraphics graphics, DeltaTracker delta) {
++        if (passageStart < 0) {
++            return;
++        }
++        final long now = System.currentTimeMillis();
++        final float seconds = (now - passageStart) / 1000f;
++        final float tunnel;
++        final float white;
++        if (revealAt < 0) {
++            tunnel = 1f;
++            white = 1f - Mth.clamp((now - passageStart - 60f) / 400f, 0f, 1f);
++        } else {
++            final long e = now - revealAt;
++            if (e < FLASH_IN_MS) {
++                tunnel = 1f;
++                white = e / (float) FLASH_IN_MS;
++            } else {
++                tunnel = 0f;
++                white = 1f - Mth.clamp((e - FLASH_IN_MS) / (float) FADE_OUT_MS, 0f, 1f);
++            }
++        }
++        if (tunnel > 0f) {
++            drawTunnel(graphics, seconds);
++        }
++        if (white > 0f) {
++            final int alpha = (int) (Mth.clamp(white, 0f, 1f) * 255);
++            graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (alpha << 24) | 0xF4ECFF);
++        }
++    }
++
++    // --- Vortex ----------------------------------------------------------------------------------------------------
++
++    private static final int RINGS = 40;
++    private static final int SEGMENTS = 64;
++    private static final float NEAR = 1.0f;
++    private static final float STEP = 0.18f;
++    /** Anneaux traverses par seconde. */
++    private static final float SPEED = 9.0f;
++    private static final float[] COS = new float[SEGMENTS + 1];
++    private static final float[] SIN = new float[SEGMENTS + 1];
++
++    static {
++        for (int j = 0; j <= SEGMENTS; j++) {
++            final float a = j * Mth.TWO_PI / SEGMENTS;
++            COS[j] = Mth.cos(a);
++            SIN[j] = Mth.sin(a);
++        }
++    }
++
++    /**
++     * Tunnel en perspective : anneaux qui viennent vers la camera, bandes en spirale violettes et bleutees, coeur
++     * clair au fond, tunnel qui serpente doucement ; traînees de lumiere par-dessus.
++     */
++    private static void drawTunnel(GuiGraphics graphics, float seconds) {
++        graphics.flush();
++        final int w = graphics.guiWidth();
++        final int h = graphics.guiHeight();
++        final float cx = w / 2f;
++        final float cy = h / 2f;
++        final float reach = (float) Math.hypot(w, h) / 2f * 1.15f;
++        // Le fond du tunnel se deplace : il serpente.
++        final float ox = Mth.sin(seconds * 1.1f) * w * 0.08f;
++        final float oy = Mth.cos(seconds * 0.8f) * h * 0.06f;
++        final float travel = seconds * SPEED;
++        final int first = Mth.floor(travel);
++        final float frac = travel - first;
++
++        final Matrix4f m = graphics.pose().last().pose();
++        RenderSystem.disableDepthTest();
++        RenderSystem.disableCull();
++        RenderSystem.enableBlend();
++        RenderSystem.defaultBlendFunc();
++        RenderSystem.setShader(GameRenderer::getPositionColorShader);
++        final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
++                DefaultVertexFormat.POSITION_COLOR);
++        final float[] px = new float[(SEGMENTS + 1) * 2];
++        final float[] py = new float[(SEGMENTS + 1) * 2];
++        final int[] col = new int[(SEGMENTS + 1) * 2];
++        ring(0, first, frac, seconds, cx, cy, ox, oy, reach, px, py, col, 0);
++        for (int k = 0; k < RINGS; k++) {
++            final int a = (k & 1) * (SEGMENTS + 1);
++            final int b = ((k + 1) & 1) * (SEGMENTS + 1);
++            ring(k + 1, first, frac, seconds, cx, cy, ox, oy, reach, px, py, col, b);
++            for (int j = 0; j < SEGMENTS; j++) {
++                vertex(buffer, m, px[a + j], py[a + j], col[a + j]);
++                vertex(buffer, m, px[b + j], py[b + j], col[b + j]);
++                vertex(buffer, m, px[a + j + 1], py[a + j + 1], col[a + j + 1]);
++                vertex(buffer, m, px[a + j + 1], py[a + j + 1], col[a + j + 1]);
++                vertex(buffer, m, px[b + j], py[b + j], col[b + j]);
++                vertex(buffer, m, px[b + j + 1], py[b + j + 1], col[b + j + 1]);
++            }
++        }
++        // Coeur : disque clair au fond.
++        final int last = (RINGS & 1) * (SEGMENTS + 1);
++        final int core = 0xFFEAE0FF;
++        for (int j = 0; j < SEGMENTS; j++) {
++            vertex(buffer, m, cx + ox, cy + oy, core);
++            vertex(buffer, m, px[last + j], py[last + j], core);
++            vertex(buffer, m, px[last + j + 1], py[last + j + 1], core);
++        }
++        final MeshData mesh = buffer.build();
++        if (mesh != null) {
++            BufferUploader.drawWithShader(mesh);
++        }
++        RenderSystem.enableCull();
++        RenderSystem.enableDepthTest();
++        RenderSystem.disableBlend();
++
++        // Traînees qui jaillissent du fond.
++        final float time = seconds * 20f;
++        final java.util.Random random = new java.util.Random(0x5EED);
++        for (int i = 0; i < 120; i++) {
++            final float angle = random.nextFloat() * 360f;
++            final float rate = 0.01f + random.nextFloat() * 0.02f;
++            final float t = (random.nextFloat() + time * rate) % 1f;
++            final float d0 = t * t * reach;
++            final float d1 = Math.min(reach, d0 + 6f + 60f * t);
++            final int alpha = (int) (220 * Math.min(1f, t * 3f));
++            final int color = (alpha << 24) | (i % 4 == 0 ? 0x99D8FF : 0xE6D2FF);
++            graphics.pose().pushPose();
++            graphics.pose().translate(cx + ox * (1f - t), cy + oy * (1f - t), 0);
++            graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(angle));
++            graphics.fill((int) d0, 0, (int) d1, 1 + (int) (t * 2), color);
++            graphics.pose().popPose();
++        }
++    }
++
++    /** Points et couleurs de l'anneau {@code k} (0 = le plus proche), ecrits a partir de {@code offset}. */
++    private static void ring(int k, int first, float frac, float seconds, float cx, float cy, float ox, float oy,
++                             float reach, float[] px, float[] py, int[] col, int offset) {
++        final float z = NEAR + (k - frac) * STEP;
++        final float radius = reach * NEAR / z;
++        final float depth = (float) k / RINGS;
++        final float bend = depth * depth;
++        final float centerX = cx + ox * bend;
++        final float centerY = cy + oy * bend;
++        final int id = first + k;
++        final float twist = id * 0.22f + seconds * 0.6f;
++        final float band = 0.6f + 0.4f * (0.5f + 0.5f * Mth.sin(id * 1.3f));
++        final float coreMix = (float) Math.pow(depth, 1.6) * 0.85f;
++        for (int j = 0; j <= SEGMENTS; j++) {
++            final float theta = j * Mth.TWO_PI / SEGMENTS;
++            final float swirl = 0.5f + 0.5f * Mth.sin(3f * theta + twist);
++            final float light = 0.2f + 0.6f * swirl * band;
++            float r = Mth.lerp(light, 38f, 190f);
++            float g = Mth.lerp(light, 12f, 140f);
++            float b = Mth.lerp(light, 78f, 255f);
++            final float cyan = 0.35f * Math.max(0f, Mth.sin(2f * theta - twist * 1.3f));
++            r = Mth.lerp(cyan, r, 150f);
++            g = Mth.lerp(cyan, g, 215f);
++            b = Mth.lerp(cyan, b, 255f);
++            r = Mth.lerp(coreMix, r, 234f);
++            g = Mth.lerp(coreMix, g, 224f);
++            b = Mth.lerp(coreMix, b, 255f);
++            px[offset + j] = centerX + COS[j] * radius;
++            py[offset + j] = centerY + SIN[j] * radius;
++            col[offset + j] = 0xFF000000 | ((int) r << 16) | ((int) g << 8) | (int) b;
++        }
++    }
++
++    private static void vertex(BufferBuilder buffer, Matrix4f m, float x, float y, int argb) {
++        buffer.addVertex(m, x, y, 0f).setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >>> 24);
++    }
++
++    // --- Effet court -----------------------------------------------------------------------------------------------
++
+     @SubscribeEvent
+     public static void fov(ViewportEvent.ComputeFov event) {
+         final float k = intensity((float) event.getPartialTick());
+diff --git a/src/main/java/fr/luc/riftnavigator/jump/JumpService.java b/src/main/java/fr/luc/riftnavigator/jump/JumpService.java
+index 5a89a14..7e4fab1 100644
+--- a/src/main/java/fr/luc/riftnavigator/jump/JumpService.java
++++ b/src/main/java/fr/luc/riftnavigator/jump/JumpService.java
+@@ -793,6 +793,10 @@ public final class JumpService {
+             generator.restoreCells(cellsBefore);
+             return fail("status.riftnavigator.connector_unloaded");
+         }
++        if (plan.target() != plan.from()) {
++            // Saut direct vers un autre monde (sous-espace desactive) : pas d'ecran de chargement non plus.
++            SubspaceTransit.announce(plan.from(), plan.ship());
++        }
+         final WarpResult warp = docking != null
+                 ? ShipWarpService.get().warp(plan.ship(), plan.target(), docking.arrivalPosition(), new Vector3d(),
+                         docking.rotation())
+diff --git a/src/main/java/fr/luc/riftnavigator/jump/SubspaceTransit.java b/src/main/java/fr/luc/riftnavigator/jump/SubspaceTransit.java
+index eb50b5e..cf5e112 100644
+--- a/src/main/java/fr/luc/riftnavigator/jump/SubspaceTransit.java
++++ b/src/main/java/fr/luc/riftnavigator/jump/SubspaceTransit.java
+@@ -649,13 +649,21 @@ public final class SubspaceTransit extends SavedData {
+         }
+     }
+ 
+-    /** Changement de monde imminent pour les joueurs a bord (duree -1 dans {@link SubspacePayload}). */
+-    private static void announce(ServerLevel level, ServerSubLevel ship) {
++    /**
++     * Changement de monde imminent pour les joueurs a bord (duree -1 dans {@link SubspacePayload}) : le client
++     * remplace l'ecran de chargement par le vortex du passage ({@code client/SubspaceTransition}).
++     */
++    public static void announce(ServerLevel level, ServerSubLevel ship) {
+         for (ServerPlayer player : aboard(level, null, ship)) {
+-            PacketDistributor.sendToPlayer(player, new SubspacePayload(0, 0, 0, -1));
++            announce(player);
+         }
+     }
+ 
++    /** Changement de monde imminent pour un joueur. */
++    public static void announce(ServerPlayer player) {
++        PacketDistributor.sendToPlayer(player, new SubspacePayload(0, 0, 0, -1));
++    }
++
+     /** Joueurs a bord (dans la boite du vaisseau, un peu elargie). */
+     private static List<ServerPlayer> aboard(ServerLevel level, Vec3 hold, ServerSubLevel ship) {
+         final BoundingBox3dc box = ship.boundingBox();
+diff --git a/src/main/java/fr/luc/riftnavigator/rift/EntityTransit.java b/src/main/java/fr/luc/riftnavigator/rift/EntityTransit.java
+index df865a6..b0dedb0 100644
+--- a/src/main/java/fr/luc/riftnavigator/rift/EntityTransit.java
++++ b/src/main/java/fr/luc/riftnavigator/rift/EntityTransit.java
+@@ -45,6 +45,17 @@ public final class EntityTransit {
+ 
+         from.sendParticles(ParticleTypes.REVERSE_PORTAL, entity.getX(), entity.getY() + entity.getBbHeight() / 2,
+                 entity.getZ(), 20, 0.3, 0.3, 0.3, 0.05);
++        if (target != from) {
++            // Joueur qui traverse a pied (ou monte) : vortex au lieu de l'ecran de chargement.
++            if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
++                fr.luc.riftnavigator.jump.SubspaceTransit.announce(player);
++            }
++            for (Entity passenger : entity.getIndirectPassengers()) {
++                if (passenger instanceof net.minecraft.server.level.ServerPlayer player) {
++                    fr.luc.riftnavigator.jump.SubspaceTransit.announce(player);
++                }
++            }
++        }
+         final Entity moved = entity.changeDimension(new DimensionTransition(target, dest, entity.getDeltaMovement(),
+                 entity.getYRot(), entity.getXRot(), DimensionTransition.DO_NOTHING));
+         if (moved == null) {
