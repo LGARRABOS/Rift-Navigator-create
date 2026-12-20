@@ -1,0 +1,302 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/crusher_wheel",
+  "crusher_wheel": "therift:block/machine/crusher_wheel",
+  "crystal_cyan": "therift:block/machine/crystal_cyan",
+  "energy_violet": "therift:block/machine/energy_violet"
+ },
+ "elements": [
+  {
+   "name": "roue_a",
+   "from": [
+    2,
+    4.5,
+    6
+   ],
+   "to": [
+    14,
+    11.5,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      4.5,
+      14,
+      11.5
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "east": {
+     "uv": [
+      6,
+      4.5,
+      10,
+      11.5
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "south": {
+     "uv": [
+      2,
+      4.5,
+      14,
+      11.5
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "west": {
+     "uv": [
+      6,
+      4.5,
+      10,
+      11.5
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "up": {
+     "uv": [
+      2,
+      6,
+      14,
+      10
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "down": {
+     "uv": [
+      2,
+      6,
+      14,
+      10
+     ],
+     "texture": "#crusher_wheel"
+    }
+   }
+  },
+  {
+   "name": "roue_b",
+   "from": [
+    2,
+    6,
+    4.5
+   ],
+   "to": [
+    14,
+    10,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      6,
+      14,
+      10
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "east": {
+     "uv": [
+      4.5,
+      6,
+      11.5,
+      10
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "south": {
+     "uv": [
+      2,
+      6,
+      14,
+      10
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "west": {
+     "uv": [
+      4.5,
+      6,
+      11.5,
+      10
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "up": {
+     "uv": [
+      2,
+      4.5,
+      14,
+      11.5
+     ],
+     "texture": "#crusher_wheel"
+    },
+    "down": {
+     "uv": [
+      2,
+      4.5,
+      14,
+      11.5
+     ],
+     "texture": "#crusher_wheel"
+    }
+   }
+  },
+  {
+   "name": "roue_c",
+   "from": [
+    2,
+    5,
+    5
+   ],
+   "to": [
+    14,
+    11,
+    11
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "x",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      5,
+      14,
+      11
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "east": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "south": {
+     "uv": [
+      2,
+      5,
+      14,
+      11
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "west": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "up": {
+     "uv": [
+      2,
+      5,
+      14,
+      11
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "down": {
+     "uv": [
+      2,
+      5,
+      14,
+      11
+     ],
+     "texture": "#crystal_cyan"
+    }
+   }
+  },
+  {
+   "name": "axe",
+   "from": [
+    1.5,
+    7,
+    7
+   ],
+   "to": [
+    14.5,
+    9,
+    9
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      1.5,
+      7,
+      14.5,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      1.5,
+      7,
+      14.5,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      1.5,
+      7,
+      14.5,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      1.5,
+      7,
+      14.5,
+      9
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  }
+ ]
+}

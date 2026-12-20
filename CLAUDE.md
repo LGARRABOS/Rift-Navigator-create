@@ -258,7 +258,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `pulse_mushroom_stem`, `drift_core` (lumière 8, résistant ; le mouvement des îles dérivantes viendra avec la dimension).
   Pulsation (`content/RiftPulse`) : cycle commun lu dans l'heure du monde, 800 ticks dont 200 éteints ; chaque bloc `lit`
   (champignon lumineux et chapeau pulsant) se recale par un tick programmé au changement de phase (`onPlace` puis `tick`).
-  Famille « Rift Mechanics » dans `/rift blocks`. Non compilé au moment de l'écriture.
+  Famille « Rift Mechanics » dans `/rift blocks`. Compilé et vérifié au serveur avec le renommage (20 décembre 2026).
 - Blocs de donjon de The Rift (20 décembre 2026, planches `planche_donjons_v1` / `v2` validées par Luc, `blockbench/dungeons` :
   textures (font foi), `dungeon.py`, `dungeon2.py` (chemins absolus de leur fil)) : `dimension/content/DungeonContent`
   (registres à part, onglet après les blocs à mécanique). Par type (`Theme` : `forest`, `crystal`, `abyss`), 19 blocs :
@@ -270,7 +270,46 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   suivant du mécanisme, porte ouverte / fermée (pour voir les états ; vrai fonctionnement à l'étape 6f). Blocs de base sans
   recette (trouvés dans les donjons) ; dalles, escaliers, murets à l'établi et au tailleur, briques fissurées à la cuisson.
   Tag `therift:dungeon` (pioche). Ressources par `tools/make_dungeons.py` (réutilise `make_terrain.py` et `make_deco.py`).
-  Familles « Forest / Crystal / Abyss Dungeon » et « Dungeon Mechanisms » dans `/rift blocks`. Non compilé au moment de l'écriture.
+  Familles « Forest / Crystal / Abyss Dungeon » et « Dungeon Mechanisms » dans `/rift blocks`. Compilé et vérifié au serveur le
+  20 décembre 2026 après une correction (`SoundType.SPAWNER` n'existe pas en 1.21.1 : `METAL` comme le générateur vanilla) :
+  `/rift blocks` 170 blocs en 17 rangées, états posés par `setblock`, `clear` OK, aucun avertissement.
+- Objets de The Rift (20 décembre 2026, planche `planche_objets_v1` validée par Luc, `blockbench/items/textures` ; armure
+  portée de `blockbench/armor` (`armor.py`), provisoire, pas encore validée) : `dimension/content/ItemContent` (onglet après
+  les donjons). Matières `rift_crystal`, `crystal_shard` (4 → 1 cristal), `abyss_dust`, `petrified_bark` (le cristal de braise
+  reste `ember_crystal` de `CrystalContent`, icône de la planche des cristaux gardée). Deux séries `rift_crystal_*` et
+  `petrified_bark_*` (épée, pioche, hache, pelle, houe, casque, plastron, jambières, bottes) : `SimpleTier` niveau fer
+  (cristal, 320 utilisations, vitesse 7) et niveau diamant (écorce, 1 400, 7,5), matériaux d'armure `therift:rift_crystal`
+  (défense du fer, enchantement 18) et `therift:petrified_bark` (diamant, robustesse 2), textures portées
+  `textures/models/armor/<matériau>_layer_1|2.png`. Recettes aux motifs vanilla (bâtons `#c:rods/wooden`), tags vanilla
+  (`swords`, `head_armor`…) et `c:tools/*`, `c:armors/*`. Parcours : `distress_beacon`, `rift_compass`,
+  `forest|crystal|abyss_fragment` (rares, par 16), `rift_heart` (épique), `return_beacon`, `blueprint` (`BlueprintItem`,
+  machine dans le data component `therift:blueprint_machine`, identifiant d'objet, affichée dans l'infobulle ;
+  `BlueprintItem.of(id)`). Déplacements (décision de Luc du 20 décembre 2026, concept `blockbench/items/rift_deplacements_v1.png`) :
+  `rift_glider` et `rift_grapple` (objets simples avec durabilité, vol plané et trait d'énergie plus tard) ; grappin en main = modèle 3D du fil Blockbench
+  (`rift_grapple_held`, chargeur `neoforge:separate_transforms`, icône dans l'inventaire). Porte de faille (modèles du fil
+  Blockbench validés par Luc, `blockbench/travel` : `NOTES.md`, modèles, textures sous `textures/block/machine`) :
+  `dimension/content/TravelContent`, `rift_gate_stone(_cracked|_mossy)`, `RiftGatePartBlock` (`facing`, `powered`,
+  `mirrored` ; pilier lumineux `rift_gate_stone_lit`, `rift_gate_keystone`, coin `rift_gate_arch` en escalier, miroir = demi-tour,
+  `rift_gate_socle`), `rift_gate_veil` (`RiftGateVeilBlock`, axe, sans collision ni objet). `dimension/world/RiftGate.place`
+  pose l'arche 5 x 7 en ruine ou réparée ; debug `/rift gate ruined|repaired` (3 blocs devant le joueur). Modèles
+  `rift_glider_worn` et `rift_grapple_hook` copiés dans `models/block` pour plus tard. Ressources par `tools/make_travel.py`.
+  Réparation, alimentation, voyage rapide, vol plané et grappin : plus tard. Compilé et vérifié au serveur le 20 décembre 2026 (`/rift gate ruined` 17 blocs, `repaired` 35 blocs). Effets des séries, usure des outils vanilla dans The Rift, balises, boussole et plans : plus tard
+  (étapes 6b, 6f, 6g). Ressources par `tools/make_items.py`. Noms en anglais. Compilé et vérifié au serveur le 20 décembre
+  2026 sans correction (30 objets, armure sur un porte-armure, plan avec son data component, aucun avertissement) ; usage en
+  jeu et recettes à l'établi non vus.
+- Machines du Rift Create (20 décembre 2026, modèles du fil Blockbench validés par Luc, `blockbench/machines` : `PARTS.md`,
+  modèles, textures sous `textures/block/machine`, communes avec la porte de faille) : `dimension/content/MachineContent`
+  (onglet après les déplacements ; pas d'import de Create). `RiftMachineBlock` (`facing` horizontal) : `rift_crusher`,
+  `rift_press`, `rift_mixer`, `rift_workshop`, `rift_protector` (base + partie animée dessinée fixe par un blockstate
+  multipart, rendu animé plus tard d'après `PARTS.md`), convertisseurs `rotation_to_rift_converter` /
+  `rift_to_rotation_converter`, `the_rift_anchor` ; `Condenser` (`broken`, modèle `broken_rift_condenser` pour le village),
+  `Battery` (`level` 0-4, jauge), `Drill` (6 directions, foret en multipart). Conduits `rift_conduit_t1|t2|t3`
+  (`RiftConduitBlock extends PipeBlock`, cœur + bras multipart, se relient aux conduits et au tag `therift:rift_machine`).
+  Ressources par `tools/make_machines.py`. Famille « Rift Create » dans `/rift blocks`. Énergie (UC), recettes, plans et
+  convertisseurs : plus tard. `/rift stands [clear]` (`dimension/command/StandShowcase`, demande de Luc) : porte-armures sur
+  des blocs de pierre polie devant le joueur (armures cristal et écorce complètes, planeur bras levés, grappin). Compilé et vérifié au serveur
+  le 20 décembre 2026 (`/rift blocks` 192 blocs en 19 rangées, 4 porte-armures ; `clear` copie la liste des entités avant
+  de les retirer, sinon une sur deux restait).
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.

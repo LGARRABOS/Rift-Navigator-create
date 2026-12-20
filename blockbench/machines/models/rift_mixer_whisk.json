@@ -1,0 +1,311 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/metal",
+  "metal": "therift:block/machine/metal",
+  "crystal_cyan": "therift:block/machine/crystal_cyan"
+ },
+ "elements": [
+  {
+   "name": "tige",
+   "from": [
+    7.5,
+    7,
+    7.5
+   ],
+   "to": [
+    8.5,
+    14,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      2,
+      8.5,
+      9
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      7.5,
+      2,
+      8.5,
+      9
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      2,
+      8.5,
+      9
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      2,
+      8.5,
+      9
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "pale_x",
+   "from": [
+    4,
+    7,
+    7.5
+   ],
+   "to": [
+    12,
+    9,
+    8.5
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4,
+      7,
+      12,
+      9
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "east": {
+     "uv": [
+      7.5,
+      7,
+      8.5,
+      9
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "south": {
+     "uv": [
+      4,
+      7,
+      12,
+      9
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      7,
+      8.5,
+      9
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "up": {
+     "uv": [
+      4,
+      7.5,
+      12,
+      8.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "down": {
+     "uv": [
+      4,
+      7.5,
+      12,
+      8.5
+     ],
+     "texture": "#crystal_cyan"
+    }
+   }
+  },
+  {
+   "name": "pale_z",
+   "from": [
+    7.5,
+    7,
+    4
+   ],
+   "to": [
+    8.5,
+    9,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      7,
+      8.5,
+      9
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "east": {
+     "uv": [
+      4,
+      7,
+      12,
+      9
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      7,
+      8.5,
+      9
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "west": {
+     "uv": [
+      4,
+      7,
+      12,
+      9
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "up": {
+     "uv": [
+      7.5,
+      4,
+      8.5,
+      12
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      4,
+      8.5,
+      12
+     ],
+     "texture": "#crystal_cyan"
+    }
+   }
+  },
+  {
+   "name": "pale_x2",
+   "from": [
+    5,
+    9.5,
+    7.5
+   ],
+   "to": [
+    11,
+    10.5,
+    8.5
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      5.5,
+      11,
+      6.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "east": {
+     "uv": [
+      7.5,
+      5.5,
+      8.5,
+      6.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "south": {
+     "uv": [
+      5,
+      5.5,
+      11,
+      6.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      5.5,
+      8.5,
+      6.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "up": {
+     "uv": [
+      5,
+      7.5,
+      11,
+      8.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "down": {
+     "uv": [
+      5,
+      7.5,
+      11,
+      8.5
+     ],
+     "texture": "#crystal_cyan"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,524 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/casing_dark",
+  "casing_dark": "therift:block/machine/casing_dark",
+  "metal": "therift:block/machine/metal",
+  "energy_cyan": "therift:block/machine/energy_cyan"
+ },
+ "elements": [
+  {
+   "name": "socle",
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    3,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      13,
+      14,
+      16
+     ],
+     "texture": "#casing_dark"
+    },
+    "east": {
+     "uv": [
+      2,
+      13,
+      14,
+      16
+     ],
+     "texture": "#casing_dark"
+    },
+    "south": {
+     "uv": [
+      2,
+      13,
+      14,
+      16
+     ],
+     "texture": "#casing_dark"
+    },
+    "west": {
+     "uv": [
+      2,
+      13,
+      14,
+      16
+     ],
+     "texture": "#casing_dark"
+    },
+    "up": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#casing_dark"
+    },
+    "down": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#casing_dark"
+    }
+   }
+  },
+  {
+   "name": "fut",
+   "from": [
+    6,
+    3,
+    6
+   ],
+   "to": [
+    10,
+    13,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      3,
+      10,
+      13
+     ],
+     "texture": "#casing_dark"
+    },
+    "east": {
+     "uv": [
+      6,
+      3,
+      10,
+      13
+     ],
+     "texture": "#casing_dark"
+    },
+    "south": {
+     "uv": [
+      6,
+      3,
+      10,
+      13
+     ],
+     "texture": "#casing_dark"
+    },
+    "west": {
+     "uv": [
+      6,
+      3,
+      10,
+      13
+     ],
+     "texture": "#casing_dark"
+    },
+    "up": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#casing_dark"
+    },
+    "down": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#casing_dark"
+    }
+   }
+  },
+  {
+   "name": "anneau0",
+   "from": [
+    2.5,
+    3.5,
+    2.5
+   ],
+   "to": [
+    13.5,
+    4.7,
+    13.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.5,
+      11.3,
+      13.5,
+      12.5
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      2.5,
+      11.3,
+      13.5,
+      12.5
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      2.5,
+      11.3,
+      13.5,
+      12.5
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      2.5,
+      11.3,
+      13.5,
+      12.5
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      2.5,
+      2.5,
+      13.5,
+      13.5
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      2.5,
+      2.5,
+      13.5,
+      13.5
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "anneau1",
+   "from": [
+    3.25,
+    5.5,
+    3.25
+   ],
+   "to": [
+    12.75,
+    6.7,
+    12.75
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.25,
+      9.3,
+      12.75,
+      10.5
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      3.25,
+      9.3,
+      12.75,
+      10.5
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      3.25,
+      9.3,
+      12.75,
+      10.5
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      3.25,
+      9.3,
+      12.75,
+      10.5
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      3.25,
+      3.25,
+      12.75,
+      12.75
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      3.25,
+      3.25,
+      12.75,
+      12.75
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "anneau2",
+   "from": [
+    4.0,
+    7.5,
+    4.0
+   ],
+   "to": [
+    12.0,
+    8.7,
+    12.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.0,
+      7.3,
+      12.0,
+      8.5
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      4.0,
+      7.3,
+      12.0,
+      8.5
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      4.0,
+      7.3,
+      12.0,
+      8.5
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      4.0,
+      7.3,
+      12.0,
+      8.5
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      4.0,
+      4.0,
+      12.0,
+      12.0
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      4.0,
+      4.0,
+      12.0,
+      12.0
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "anneau3",
+   "from": [
+    4.75,
+    9.5,
+    4.75
+   ],
+   "to": [
+    11.25,
+    10.7,
+    11.25
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.75,
+      5.3,
+      11.25,
+      6.5
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      4.75,
+      5.3,
+      11.25,
+      6.5
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      4.75,
+      5.3,
+      11.25,
+      6.5
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      4.75,
+      5.3,
+      11.25,
+      6.5
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      4.75,
+      4.75,
+      11.25,
+      11.25
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      4.75,
+      4.75,
+      11.25,
+      11.25
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "anneau4",
+   "from": [
+    5.5,
+    11.5,
+    5.5
+   ],
+   "to": [
+    10.5,
+    12.7,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.5,
+      3.3,
+      10.5,
+      4.5
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      5.5,
+      3.3,
+      10.5,
+      4.5
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      5.5,
+      3.3,
+      10.5,
+      4.5
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      5.5,
+      3.3,
+      10.5,
+      4.5
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "flux",
+   "from": [
+    6.8,
+    3,
+    6.8
+   ],
+   "to": [
+    9.2,
+    13,
+    9.2
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      6.8,
+      6.8,
+      9.2,
+      9.2
+     ],
+     "texture": "#energy_cyan"
+    }
+   }
+  }
+ ]
+}

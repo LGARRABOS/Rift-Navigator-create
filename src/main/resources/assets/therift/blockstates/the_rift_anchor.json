@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/the_rift_anchor"
+    },
+    "facing=east": {
+      "model": "therift:block/the_rift_anchor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/the_rift_anchor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/the_rift_anchor",
+      "y": 270
+    }
+  }
+}

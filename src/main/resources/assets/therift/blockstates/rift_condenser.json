@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "broken=false,facing=north": {
+      "model": "therift:block/rift_condenser"
+    },
+    "broken=true,facing=north": {
+      "model": "therift:block/broken_rift_condenser"
+    },
+    "broken=false,facing=east": {
+      "model": "therift:block/rift_condenser",
+      "y": 90
+    },
+    "broken=true,facing=east": {
+      "model": "therift:block/broken_rift_condenser",
+      "y": 90
+    },
+    "broken=false,facing=south": {
+      "model": "therift:block/rift_condenser",
+      "y": 180
+    },
+    "broken=true,facing=south": {
+      "model": "therift:block/broken_rift_condenser",
+      "y": 180
+    },
+    "broken=false,facing=west": {
+      "model": "therift:block/rift_condenser",
+      "y": 270
+    },
+    "broken=true,facing=west": {
+      "model": "therift:block/broken_rift_condenser",
+      "y": 270
+    }
+  }
+}

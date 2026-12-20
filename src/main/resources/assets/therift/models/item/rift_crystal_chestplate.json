@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "therift:item/rift_crystal_chestplate"
+  }
+}

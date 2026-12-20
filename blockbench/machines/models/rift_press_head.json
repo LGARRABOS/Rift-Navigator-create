@@ -1,0 +1,886 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/trim",
+  "trim": "therift:block/machine/trim",
+  "coil": "therift:block/machine/coil",
+  "metal": "therift:block/machine/metal",
+  "casing_dark": "therift:block/machine/casing_dark"
+ },
+ "elements": [
+  {
+   "name": "plateau",
+   "from": [
+    3,
+    7.5,
+    3
+   ],
+   "to": [
+    13,
+    9.5,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      6.5,
+      13,
+      8.5
+     ],
+     "texture": "#trim"
+    },
+    "east": {
+     "uv": [
+      3,
+      6.5,
+      13,
+      8.5
+     ],
+     "texture": "#trim"
+    },
+    "south": {
+     "uv": [
+      3,
+      6.5,
+      13,
+      8.5
+     ],
+     "texture": "#trim"
+    },
+    "west": {
+     "uv": [
+      3,
+      6.5,
+      13,
+      8.5
+     ],
+     "texture": "#trim"
+    },
+    "up": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#trim"
+    },
+    "down": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#trim"
+    }
+   }
+  },
+  {
+   "name": "bobine",
+   "from": [
+    4.25,
+    9.5,
+    4.25
+   ],
+   "to": [
+    5.75,
+    13.5,
+    5.75
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "east": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "south": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "west": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "up": {
+     "uv": [
+      4.25,
+      4.25,
+      5.75,
+      5.75
+     ],
+     "texture": "#coil"
+    },
+    "down": {
+     "uv": [
+      4.25,
+      10.25,
+      5.75,
+      11.75
+     ],
+     "texture": "#coil"
+    }
+   }
+  },
+  {
+   "name": "bobine",
+   "from": [
+    4.25,
+    9.5,
+    7.25
+   ],
+   "to": [
+    5.75,
+    13.5,
+    8.75
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "east": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "south": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "west": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "up": {
+     "uv": [
+      4.25,
+      7.25,
+      5.75,
+      8.75
+     ],
+     "texture": "#coil"
+    },
+    "down": {
+     "uv": [
+      4.25,
+      7.25,
+      5.75,
+      8.75
+     ],
+     "texture": "#coil"
+    }
+   }
+  },
+  {
+   "name": "bobine",
+   "from": [
+    4.25,
+    9.5,
+    10.25
+   ],
+   "to": [
+    5.75,
+    13.5,
+    11.75
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "east": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "south": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "west": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "up": {
+     "uv": [
+      4.25,
+      10.25,
+      5.75,
+      11.75
+     ],
+     "texture": "#coil"
+    },
+    "down": {
+     "uv": [
+      4.25,
+      4.25,
+      5.75,
+      5.75
+     ],
+     "texture": "#coil"
+    }
+   }
+  },
+  {
+   "name": "bobine",
+   "from": [
+    7.25,
+    9.5,
+    4.25
+   ],
+   "to": [
+    8.75,
+    13.5,
+    5.75
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "east": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "south": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "west": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "up": {
+     "uv": [
+      7.25,
+      4.25,
+      8.75,
+      5.75
+     ],
+     "texture": "#coil"
+    },
+    "down": {
+     "uv": [
+      7.25,
+      10.25,
+      8.75,
+      11.75
+     ],
+     "texture": "#coil"
+    }
+   }
+  },
+  {
+   "name": "bobine",
+   "from": [
+    7.25,
+    9.5,
+    7.25
+   ],
+   "to": [
+    8.75,
+    13.5,
+    8.75
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "east": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "south": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "west": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "up": {
+     "uv": [
+      7.25,
+      7.25,
+      8.75,
+      8.75
+     ],
+     "texture": "#coil"
+    },
+    "down": {
+     "uv": [
+      7.25,
+      7.25,
+      8.75,
+      8.75
+     ],
+     "texture": "#coil"
+    }
+   }
+  },
+  {
+   "name": "bobine",
+   "from": [
+    7.25,
+    9.5,
+    10.25
+   ],
+   "to": [
+    8.75,
+    13.5,
+    11.75
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "east": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "south": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "west": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "up": {
+     "uv": [
+      7.25,
+      10.25,
+      8.75,
+      11.75
+     ],
+     "texture": "#coil"
+    },
+    "down": {
+     "uv": [
+      7.25,
+      4.25,
+      8.75,
+      5.75
+     ],
+     "texture": "#coil"
+    }
+   }
+  },
+  {
+   "name": "bobine",
+   "from": [
+    10.25,
+    9.5,
+    4.25
+   ],
+   "to": [
+    11.75,
+    13.5,
+    5.75
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "east": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "south": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "west": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "up": {
+     "uv": [
+      10.25,
+      4.25,
+      11.75,
+      5.75
+     ],
+     "texture": "#coil"
+    },
+    "down": {
+     "uv": [
+      10.25,
+      10.25,
+      11.75,
+      11.75
+     ],
+     "texture": "#coil"
+    }
+   }
+  },
+  {
+   "name": "bobine",
+   "from": [
+    10.25,
+    9.5,
+    7.25
+   ],
+   "to": [
+    11.75,
+    13.5,
+    8.75
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "east": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "south": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "west": {
+     "uv": [
+      7.25,
+      2.5,
+      8.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "up": {
+     "uv": [
+      10.25,
+      7.25,
+      11.75,
+      8.75
+     ],
+     "texture": "#coil"
+    },
+    "down": {
+     "uv": [
+      10.25,
+      7.25,
+      11.75,
+      8.75
+     ],
+     "texture": "#coil"
+    }
+   }
+  },
+  {
+   "name": "bobine",
+   "from": [
+    10.25,
+    9.5,
+    10.25
+   ],
+   "to": [
+    11.75,
+    13.5,
+    11.75
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "east": {
+     "uv": [
+      4.25,
+      2.5,
+      5.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "south": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "west": {
+     "uv": [
+      10.25,
+      2.5,
+      11.75,
+      6.5
+     ],
+     "texture": "#coil"
+    },
+    "up": {
+     "uv": [
+      10.25,
+      10.25,
+      11.75,
+      11.75
+     ],
+     "texture": "#coil"
+    },
+    "down": {
+     "uv": [
+      10.25,
+      4.25,
+      11.75,
+      5.75
+     ],
+     "texture": "#coil"
+    }
+   }
+  },
+  {
+   "name": "tampon",
+   "from": [
+    6,
+    6,
+    6
+   ],
+   "to": [
+    10,
+    7.5,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      8.5,
+      10,
+      10
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      6,
+      8.5,
+      10,
+      10
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      6,
+      8.5,
+      10,
+      10
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      6,
+      8.5,
+      10,
+      10
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "tete",
+   "from": [
+    3.5,
+    13.5,
+    3.5
+   ],
+   "to": [
+    12.5,
+    14,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.5,
+      2,
+      12.5,
+      2.5
+     ],
+     "texture": "#casing_dark"
+    },
+    "east": {
+     "uv": [
+      3.5,
+      2,
+      12.5,
+      2.5
+     ],
+     "texture": "#casing_dark"
+    },
+    "south": {
+     "uv": [
+      3.5,
+      2,
+      12.5,
+      2.5
+     ],
+     "texture": "#casing_dark"
+    },
+    "west": {
+     "uv": [
+      3.5,
+      2,
+      12.5,
+      2.5
+     ],
+     "texture": "#casing_dark"
+    },
+    "up": {
+     "uv": [
+      3.5,
+      3.5,
+      12.5,
+      12.5
+     ],
+     "texture": "#casing_dark"
+    },
+    "down": {
+     "uv": [
+      3.5,
+      3.5,
+      12.5,
+      12.5
+     ],
+     "texture": "#casing_dark"
+    }
+   }
+  }
+ ]
+}

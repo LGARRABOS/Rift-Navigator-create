@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "therift:rift_condenser",
+    "therift:rift_battery",
+    "therift:rift_crusher",
+    "therift:rift_press",
+    "therift:rift_mixer",
+    "therift:rift_workshop",
+    "therift:rift_protector",
+    "therift:rift_drill",
+    "therift:rotation_to_rift_converter",
+    "therift:rift_to_rotation_converter",
+    "therift:the_rift_anchor"
+  ]
+}

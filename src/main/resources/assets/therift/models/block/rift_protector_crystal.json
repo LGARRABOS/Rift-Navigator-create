@@ -1,0 +1,408 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/crystal_cyan",
+  "crystal_cyan": "therift:block/machine/crystal_cyan",
+  "energy_cyan": "therift:block/machine/energy_cyan"
+ },
+ "elements": [
+  {
+   "name": "cristal",
+   "from": [
+    6.5,
+    13.5,
+    6.5
+   ],
+   "to": [
+    9.5,
+    19,
+    9.5
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     15.5,
+     8
+    ]
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      5.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "east": {
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      5.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "south": {
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      5.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "west": {
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      5.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "up": {
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "down": {
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ],
+     "texture": "#crystal_cyan"
+    }
+   }
+  },
+  {
+   "name": "cristal_milieu",
+   "from": [
+    5.5,
+    15,
+    5.5
+   ],
+   "to": [
+    10.5,
+    17.5,
+    10.5
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     15.5,
+     8
+    ]
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      5.5,
+      0,
+      10.5,
+      2.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "east": {
+     "uv": [
+      5.5,
+      0,
+      10.5,
+      2.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "south": {
+     "uv": [
+      5.5,
+      0,
+      10.5,
+      2.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "west": {
+     "uv": [
+      5.5,
+      0,
+      10.5,
+      2.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "up": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "down": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": "#crystal_cyan"
+    }
+   }
+  },
+  {
+   "name": "cristal_pointe",
+   "from": [
+    7.25,
+    19,
+    7.25
+   ],
+   "to": [
+    8.75,
+    20,
+    8.75
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     15.5,
+     8
+    ]
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7.25,
+      0,
+      8.75,
+      1
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "east": {
+     "uv": [
+      7.25,
+      0,
+      8.75,
+      1
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "south": {
+     "uv": [
+      7.25,
+      0,
+      8.75,
+      1
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "west": {
+     "uv": [
+      7.25,
+      0,
+      8.75,
+      1
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "up": {
+     "uv": [
+      7.25,
+      7.25,
+      8.75,
+      8.75
+     ],
+     "texture": "#crystal_cyan"
+    },
+    "down": {
+     "uv": [
+      7.25,
+      7.25,
+      8.75,
+      8.75
+     ],
+     "texture": "#crystal_cyan"
+    }
+   }
+  },
+  {
+   "name": "eclat",
+   "from": [
+    3.5,
+    15,
+    7.5
+   ],
+   "to": [
+    4.5,
+    16,
+    8.5
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      11.5,
+      0,
+      12.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "east": {
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "south": {
+     "uv": [
+      3.5,
+      0,
+      4.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "up": {
+     "uv": [
+      3.5,
+      7.5,
+      4.5,
+      8.5
+     ],
+     "texture": "#energy_cyan"
+    },
+    "down": {
+     "uv": [
+      3.5,
+      7.5,
+      4.5,
+      8.5
+     ],
+     "texture": "#energy_cyan"
+    }
+   }
+  },
+  {
+   "name": "eclat",
+   "from": [
+    11.5,
+    15,
+    7.5
+   ],
+   "to": [
+    12.5,
+    16,
+    8.5
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      3.5,
+      0,
+      4.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "east": {
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "south": {
+     "uv": [
+      11.5,
+      0,
+      12.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "up": {
+     "uv": [
+      11.5,
+      7.5,
+      12.5,
+      8.5
+     ],
+     "texture": "#energy_cyan"
+    },
+    "down": {
+     "uv": [
+      11.5,
+      7.5,
+      12.5,
+      8.5
+     ],
+     "texture": "#energy_cyan"
+    }
+   }
+  }
+ ]
+}

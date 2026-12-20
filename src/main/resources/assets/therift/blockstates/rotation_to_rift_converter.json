@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/rotation_to_rift_converter"
+    },
+    "facing=east": {
+      "model": "therift:block/rotation_to_rift_converter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/rotation_to_rift_converter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/rotation_to_rift_converter",
+      "y": 270
+    }
+  }
+}

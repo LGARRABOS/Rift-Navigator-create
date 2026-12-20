@@ -46,6 +46,9 @@ final class BlockGallery {
     /** Famille d'un bloc, d'apres son identifiant. L'ordre des familles est celui de la premiere rencontree. */
     private static final Set<String> MECHANICS = Set.of("rift_cloud", "floating_crystal", "pulse_mushroom_block",
             "pulse_mushroom_stem", "drift_core");
+    private static final Set<String> RIFT_CREATE = Set.of("rift_condenser", "rift_battery", "rift_crusher",
+            "rift_press", "rift_mixer", "rift_drill", "rift_workshop", "rift_protector", "rotation_to_rift_converter",
+            "rift_to_rotation_converter", "the_rift_anchor");
     private static final Set<String> FLORA = Set.of("rift_farmland", "rift_short_grass", "tall_rift_grass",
             "glow_mushroom", "rift_berry_bush", "mist_bulb_plant", "shard_wheat", "shadow_roots", "lantern_berries");
     private static final java.util.regex.Pattern WOOD = java.util.regex.Pattern.compile(
@@ -60,6 +63,12 @@ final class BlockGallery {
                 case "dusk" -> "Dusk Wood";
                 default -> "Petrified Forest";
             };
+        }
+        if (RIFT_CREATE.contains(path) || path.startsWith("rift_conduit")) {
+            return "Rift Create";
+        }
+        if (path.startsWith("rift_gate")) {
+            return "Rift Gate";
         }
         if (path.contains("dungeon_")) {
             return path.contains("forest") ? "Forest Dungeon" : path.contains("crystal") ? "Crystal Dungeon"

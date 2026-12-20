@@ -1,0 +1,473 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/energy_violet",
+  "energy_violet": "therift:block/machine/energy_violet",
+  "energy_cyan": "therift:block/machine/energy_cyan"
+ },
+ "elements": [
+  {
+   "name": "plan",
+   "from": [
+    6,
+    15,
+    6
+   ],
+   "to": [
+    10,
+    19,
+    10
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      0,
+      10,
+      4
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      6,
+      0,
+      10,
+      4
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      6,
+      0,
+      10,
+      4
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      6,
+      0,
+      10,
+      4
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  },
+  {
+   "name": "plan_x",
+   "from": [
+    5,
+    16,
+    7
+   ],
+   "to": [
+    11,
+    18,
+    9
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     8,
+     8,
+     8
+    ]
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      0,
+      11,
+      2
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      7,
+      0,
+      9,
+      2
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      5,
+      0,
+      11,
+      2
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      7,
+      0,
+      9,
+      2
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      5,
+      7,
+      11,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      5,
+      7,
+      11,
+      9
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  },
+  {
+   "name": "eclat",
+   "from": [
+    4,
+    16,
+    5
+   ],
+   "to": [
+    5,
+    17,
+    6
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      11,
+      0,
+      12,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "east": {
+     "uv": [
+      10,
+      0,
+      11,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "south": {
+     "uv": [
+      4,
+      0,
+      5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "west": {
+     "uv": [
+      5,
+      0,
+      6,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "up": {
+     "uv": [
+      4,
+      5,
+      5,
+      6
+     ],
+     "texture": "#energy_cyan"
+    },
+    "down": {
+     "uv": [
+      4,
+      10,
+      5,
+      11
+     ],
+     "texture": "#energy_cyan"
+    }
+   }
+  },
+  {
+   "name": "eclat",
+   "from": [
+    11.5,
+    18,
+    6
+   ],
+   "to": [
+    12.5,
+    19,
+    7
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      3.5,
+      0,
+      4.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "east": {
+     "uv": [
+      9,
+      0,
+      10,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "south": {
+     "uv": [
+      11.5,
+      0,
+      12.5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "west": {
+     "uv": [
+      6,
+      0,
+      7,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "up": {
+     "uv": [
+      11.5,
+      6,
+      12.5,
+      7
+     ],
+     "texture": "#energy_cyan"
+    },
+    "down": {
+     "uv": [
+      11.5,
+      9,
+      12.5,
+      10
+     ],
+     "texture": "#energy_cyan"
+    }
+   }
+  },
+  {
+   "name": "eclat",
+   "from": [
+    5,
+    19,
+    11
+   ],
+   "to": [
+    6,
+    20,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      10,
+      0,
+      11,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "east": {
+     "uv": [
+      4,
+      0,
+      5,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "south": {
+     "uv": [
+      5,
+      0,
+      6,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "west": {
+     "uv": [
+      11,
+      0,
+      12,
+      1
+     ],
+     "texture": "#energy_cyan"
+    },
+    "up": {
+     "uv": [
+      5,
+      11,
+      6,
+      12
+     ],
+     "texture": "#energy_cyan"
+    },
+    "down": {
+     "uv": [
+      5,
+      4,
+      6,
+      5
+     ],
+     "texture": "#energy_cyan"
+    }
+   }
+  },
+  {
+   "name": "eclat",
+   "from": [
+    11,
+    15.5,
+    11
+   ],
+   "to": [
+    12,
+    16.5,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4,
+      0,
+      5,
+      1.0
+     ],
+     "texture": "#energy_cyan"
+    },
+    "east": {
+     "uv": [
+      4,
+      0,
+      5,
+      1.0
+     ],
+     "texture": "#energy_cyan"
+    },
+    "south": {
+     "uv": [
+      11,
+      0,
+      12,
+      1.0
+     ],
+     "texture": "#energy_cyan"
+    },
+    "west": {
+     "uv": [
+      11,
+      0,
+      12,
+      1.0
+     ],
+     "texture": "#energy_cyan"
+    },
+    "up": {
+     "uv": [
+      11,
+      11,
+      12,
+      12
+     ],
+     "texture": "#energy_cyan"
+    },
+    "down": {
+     "uv": [
+      11,
+      4,
+      12,
+      5
+     ],
+     "texture": "#energy_cyan"
+    }
+   }
+  }
+ ]
+}
