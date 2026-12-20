@@ -100,6 +100,16 @@ class Model:
         self.cubes.append(c)
         return c
 
+    def scale(self, k):
+        """Agrandit tout le modèle d'un facteur entier k (géométrie, pivots, décors peints) : même densité de texels."""
+        for b in self.bones:
+            b.pivot = [v * k for v in b.pivot]
+        for c in self.cubes:
+            c.frm = [v * k for v in c.frm]
+            c.size = [s * k for s in c.size]
+            c.paint = {f: [(d[0] * k, d[1] * k, d[2] * k, d[3] * k) + tuple(d[4:]) for d in ds] for f, ds in c.paint.items()}
+        return self
+
     # ------------------------------------------------------------------ texture
     def pack(self):
         items = sorted(self.cubes, key=lambda c: (-c.footprint()[1], -c.footprint()[0]))

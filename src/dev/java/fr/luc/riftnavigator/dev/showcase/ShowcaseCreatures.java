@@ -36,7 +36,10 @@ public final class ShowcaseCreatures {
             new Creature("torn_shade", "Ombre déchirée", "Hostile", 0.6375F, 2.75F, 0.32F, true, true, 0x16101F, 0xD75AF5),
             new Creature("sylvan_guardian", "Gardien sylvestre", "Boss", 2.4F, 5.4375F, 1.2F, false, true, 0x706A76, 0x82E6FF),
             new Creature("shard_queen", "Reine des éclats", "Boss", 1.2F, 4.3125F, 0.6F, false, true, 0x8C64E6, 0xF05FE1),
-            new Creature("rift_creature", "Créature de la faille", "Boss final", 3.0F, 8.0F, 1.5F, true, true, 0x221230, 0xF0B2E4));
+            new Creature("rift_creature", "Créature de la faille", "Boss final", 3.75F, 8.0F, 1.88F, true, true, 0x221230, 0xF0B2E4),
+            new Creature("sky_whale", "Baleine des nues", "Passive", 4.95F, 4.0F, 2.48F, true, true, 0x96A8DE, 0x82EBFF),
+            new Creature("prism_moth", "Phalène prismatique", "Passive", 0.7125F, 0.75F, 0.36F, true, true, 0xEEE8F6, 0xE6A0FF),
+            new Creature("isle_glider", "Planeur des îles", "Passif", 3.15F, 1.0F, 1.57F, true, true, 0x46968C, 0xFF965A));
 
     private ShowcaseCreatures() {
     }

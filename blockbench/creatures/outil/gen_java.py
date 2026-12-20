@@ -12,8 +12,9 @@ os.makedirs(JDIR, exist_ok=True)
 os.makedirs(f"{RDIR}/textures/entity/showcase", exist_ok=True)
 os.makedirs(f"{RDIR}/models/item", exist_ok=True)
 
-FLYING = {"rift_firefly", "rift_fish", "rift_ray", "shard_swarm", "crystal_shooter", "void_jelly", "torn_shade", "rift_creature"}
+FLYING = {"rift_firefly", "rift_fish", "rift_ray", "shard_swarm", "crystal_shooter", "void_jelly", "torn_shade", "rift_creature", "sky_whale", "prism_moth", "isle_glider"}
 EGG = {  # couleurs des œufs (fond, taches)
+    "sky_whale": (0x96A8DE, 0x82EBFF), "prism_moth": (0xEEE8F6, 0xE6A0FF), "isle_glider": (0x46968C, 0xFF965A),
     "gleaner": (0x969EAC, 0xF05FE1), "cloud_bird": (0xECE4FA, 0xB08CEC), "crystal_turtle": (0x78C8D2, 0x5AAF78),
     "rift_fish": (0x965AE6, 0x82E6FF), "rift_firefly": (0x3C285A, 0xE6FFA0), "rift_ray": (0x5848AF, 0x78F0FF),
     "bark_larva": (0x968AA0, 0xC85A78), "petrified_sentinel": (0x807E88, 0x82E6FF), "crystal_bramble": (0x5F3778, 0x82E6FF),
@@ -88,7 +89,7 @@ for fn_name in CR.C:
     xs, ys, zs = [], [], []
     for c in m.cubes:
         xs += [c.frm[0], c.to[0]]; ys += [c.frm[1], c.to[1]]; zs += [c.frm[2], c.to[2]]
-    w = min(3.0, max(0.4, max(max(xs) - min(xs), max(zs) - min(zs)) / 16 * 0.6))
+    w = min(6.0, max(0.4, max(max(xs) - min(xs), max(zs) - min(zs)) / 16 * 0.6))
     h = min(8.0, max(0.3, (max(ys)) / 16))
     shadow = round(min(2.5, w * 0.5), 2)
     bg, fg = EGG.get(fn_name, (0x553377, 0xFF66FF))

@@ -153,6 +153,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   cheval, absente de la vitrine), tireur refait (géode à pétales), essaim et reine sans visage « sympa », créature de la
   faille plus massive, rôdeur / sentinelle / larve détaillés. `/function riftnavigator:showcase` (et `showcase_clear`) :
   les 18 en ligne à 14 blocs devant le joueur (`src/dev/resources/data/riftnavigator/function`, générés par `gen_java.py`).
+  Volants du ciel (demande de Luc du 20 décembre 2026, validés sur rendus) : `sky_whale` (baleine des nues, rare et énorme,
+  8 blocs, îlot sur le dos), `isle_glider` (planeur des îles, lézard à membranes, 5 blocs), `prism_moth` (phalène
+  prismatique, petite, en nuées). Agrandis par `Model.scale(k)` de `bbent.py` (géométrie et décors x k, même densité de texels).
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons
