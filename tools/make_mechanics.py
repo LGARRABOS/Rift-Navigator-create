@@ -97,11 +97,11 @@ def tags():
 
 # Noms en anglais dans toutes les langues (demande de Luc du 20 decembre 2026)
 NAMES = {
-    "block.riftnavigator.rift_cloud": "Rift Cloud",
-    "block.riftnavigator.floating_crystal": "Floating Crystal",
-    "block.riftnavigator.pulse_mushroom_block": "Pulse Mushroom Block",
-    "block.riftnavigator.pulse_mushroom_stem": "Pulse Mushroom Stem",
-    "block.riftnavigator.drift_core": "Drift Core",
+    "block.therift.rift_cloud": "Rift Cloud",
+    "block.therift.floating_crystal": "Floating Crystal",
+    "block.therift.pulse_mushroom_block": "Pulse Mushroom Block",
+    "block.therift.pulse_mushroom_stem": "Pulse Mushroom Stem",
+    "block.therift.drift_core": "Drift Core",
 }
 
 

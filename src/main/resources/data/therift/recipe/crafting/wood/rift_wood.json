@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "therift:rift_log"
+    }
+  },
+  "result": {
+    "id": "therift:rift_wood",
+    "count": 3
+  }
+}

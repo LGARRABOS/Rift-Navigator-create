@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "therift:rift_logs"
+    }
+  ],
+  "result": {
+    "id": "therift:rift_planks",
+    "count": 4
+  }
+}

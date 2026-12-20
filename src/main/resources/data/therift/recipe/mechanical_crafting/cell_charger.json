@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "c:plates/copper"
+    },
+    "K": {
+      "item": "therift:rift_core"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "pattern": [
+    "PKP",
+    "SCS",
+    " M "
+  ],
+  "result": {
+    "id": "therift:cell_charger"
+  },
+  "show_notification": false
+}

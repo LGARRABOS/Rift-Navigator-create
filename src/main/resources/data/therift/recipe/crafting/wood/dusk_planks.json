@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "therift:dusk_logs"
+    }
+  ],
+  "result": {
+    "id": "therift:dusk_planks",
+    "count": 4
+  }
+}

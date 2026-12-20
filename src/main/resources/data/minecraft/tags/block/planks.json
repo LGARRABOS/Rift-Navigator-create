@@ -1,9 +1,9 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_planks",
-    "riftnavigator:crystal_planks",
-    "riftnavigator:mist_planks",
-    "riftnavigator:dusk_planks"
+    "therift:rift_planks",
+    "therift:crystal_planks",
+    "therift:mist_planks",
+    "therift:dusk_planks"
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_slab",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "therift:rift_planks"
+    }
+  },
+  "result": {
+    "id": "therift:rift_slab",
+    "count": 6
+  }
+}

@@ -3,7 +3,7 @@
   "textures": {
     "shaft": "create:block/brass_block",
     "head": "create:block/brass_casing",
-    "crystal": "riftnavigator:block/rift_crystal",
+    "crystal": "therift:block/rift_crystal",
     "particle": "create:block/brass_casing"
   },
   "elements": [

@@ -6,7 +6,7 @@
     "crying_obsidian": "minecraft:block/crying_obsidian",
     "obsidian": "minecraft:block/obsidian",
     "railway_casing": "create:block/railway_casing",
-    "rift_crystal": "riftnavigator:block/rift_crystal",
+    "rift_crystal": "therift:block/rift_crystal",
     "particle": "minecraft:block/obsidian"
   },
   "elements": [

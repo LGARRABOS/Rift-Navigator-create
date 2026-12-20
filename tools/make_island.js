@@ -1,6 +1,6 @@
 // Genere l'ile de crash de la Dechirure (jalon 6a) : node tools/make_island.js [--dump fichier.json]
 //
-// Ecrit src/main/resources/data/riftnavigator/structure/crash_island/tile_<i>_<j>.nbt : l'ile est decoupee en
+// Ecrit src/main/resources/data/therift/structure/crash_island/tile_<i>_<j>.nbt : l'ile est decoupee en
 // tuiles de 64 x 64 colonnes (TILE, identique a world/CrashIsland.java), toute la hauteur dans chaque tuile.
 // L'air n'est pas enregistre : on pose l'ile dans le vide.
 //
@@ -16,13 +16,13 @@
 //   des passerelles, phare fait d'un mat sur une butte, hangar vonte (socle du condensateur de faille), serre, champs,
 //   chantier naval avec grue, quai d'amarrage tendu au-dessus du vide ;
 // - dessous en cone avec stalactites, pierre de faille, minerais de The Rift (cristal de braise, fer, cuivre, zinc, or, redstone, lapis, faille riche).
-// Reperes : blocs de structure en mode DATA (metadata riftnavigator:...), lus par le jeu lors du placement.
+// Reperes : blocs de structure en mode DATA (metadata therift:...), lus par le jeu lors du placement.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const OUT = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'riftnavigator', 'structure', 'crash_island');
+const OUT = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift', 'structure', 'crash_island');
 const TILE = 64;
 // Ile agrandie le 20 decembre 2026 (demande de Luc) : cotes doubles (surface x 4), village deux fois plus loin.
 // L'aire (128 x 128) et la colonie gardent leur taille ; K multiplie les distances du relief autour de l'aire.
@@ -79,7 +79,7 @@ class World {
         if (name.startsWith('!')) name = name.slice(1);                    // '!' : bloc vanilla garde tel quel
         else if (RIFT_BLOCKS[name]) {
             name = RIFT_BLOCKS[name];
-            if (name === 'riftnavigator:rift_grass_block' || name === 'riftnavigator:rift_dirt') props = {};
+            if (name === 'therift:rift_grass_block' || name === 'therift:rift_dirt') props = {};
         }
         if (x < 0 || y < 0 || z < 0 || x >= SX || y >= SY || z >= SZ) return;
         const k = this.key(x, y, z);
@@ -97,23 +97,23 @@ class World {
 // Blocs de la Dechirure : le village et le terrain sont decrits avec des noms vanilla (plus lisibles),
 // remplaces ici par les blocs du mod. Prefixer un nom par '!' pour garder le bloc vanilla (terre des cultures).
 const RIFT_BLOCKS = {
-    'minecraft:grass_block': 'riftnavigator:rift_grass_block',
-    'minecraft:dirt': 'riftnavigator:rift_dirt', 'minecraft:coarse_dirt': 'riftnavigator:rift_dirt',
-    'minecraft:podzol': 'riftnavigator:rift_dirt', 'minecraft:rooted_dirt': 'riftnavigator:rift_dirt',
-    'minecraft:stone': 'riftnavigator:abyss_stone', 'minecraft:andesite': 'riftnavigator:abyss_stone',
-    'minecraft:tuff': 'riftnavigator:riftstone', 'minecraft:mossy_cobblestone': 'riftnavigator:riftstone',
-    'minecraft:cobblestone': 'riftnavigator:small_riftstone_bricks',
-    'minecraft:mossy_stone_bricks': 'riftnavigator:veined_riftstone_bricks',
-    'minecraft:chiseled_stone_bricks': 'riftnavigator:chiseled_riftstone',
-    'minecraft:water': 'riftnavigator:rift_water',
-    'minecraft:spruce_planks': 'riftnavigator:rift_planks', 'minecraft:spruce_log': 'riftnavigator:rift_log',
-    'minecraft:stripped_spruce_log': 'riftnavigator:rift_wood', 'minecraft:spruce_slab': 'riftnavigator:rift_slab',
-    'minecraft:spruce_stairs': 'riftnavigator:rift_stairs', 'minecraft:spruce_fence': 'riftnavigator:rift_fence',
-    'minecraft:dark_oak_planks': 'riftnavigator:dusk_planks', 'minecraft:dark_oak_log': 'riftnavigator:dusk_log',
-    'minecraft:stripped_dark_oak_log': 'riftnavigator:dusk_wood', 'minecraft:dark_oak_slab': 'riftnavigator:dusk_slab',
-    'minecraft:dark_oak_fence': 'riftnavigator:dusk_fence',
-    'minecraft:oak_planks': 'riftnavigator:mist_planks', 'minecraft:oak_fence': 'riftnavigator:mist_fence',
-    'minecraft:birch_planks': 'riftnavigator:crystal_planks',
+    'minecraft:grass_block': 'therift:rift_grass_block',
+    'minecraft:dirt': 'therift:rift_dirt', 'minecraft:coarse_dirt': 'therift:rift_dirt',
+    'minecraft:podzol': 'therift:rift_dirt', 'minecraft:rooted_dirt': 'therift:rift_dirt',
+    'minecraft:stone': 'therift:abyss_stone', 'minecraft:andesite': 'therift:abyss_stone',
+    'minecraft:tuff': 'therift:riftstone', 'minecraft:mossy_cobblestone': 'therift:riftstone',
+    'minecraft:cobblestone': 'therift:small_riftstone_bricks',
+    'minecraft:mossy_stone_bricks': 'therift:veined_riftstone_bricks',
+    'minecraft:chiseled_stone_bricks': 'therift:chiseled_riftstone',
+    'minecraft:water': 'therift:rift_water',
+    'minecraft:spruce_planks': 'therift:rift_planks', 'minecraft:spruce_log': 'therift:rift_log',
+    'minecraft:stripped_spruce_log': 'therift:rift_wood', 'minecraft:spruce_slab': 'therift:rift_slab',
+    'minecraft:spruce_stairs': 'therift:rift_stairs', 'minecraft:spruce_fence': 'therift:rift_fence',
+    'minecraft:dark_oak_planks': 'therift:dusk_planks', 'minecraft:dark_oak_log': 'therift:dusk_log',
+    'minecraft:stripped_dark_oak_log': 'therift:dusk_wood', 'minecraft:dark_oak_slab': 'therift:dusk_slab',
+    'minecraft:dark_oak_fence': 'therift:dusk_fence',
+    'minecraft:oak_planks': 'therift:mist_planks', 'minecraft:oak_fence': 'therift:mist_fence',
+    'minecraft:birch_planks': 'therift:crystal_planks',
 };
 const W = new World();
 const WL = { waterlogged: false };
@@ -215,13 +215,13 @@ for (let x = POND.x - POND.r - 4; x <= POND.x + POND.r + 4; x++) for (let z = PO
 // --- remplissage des colonnes ---
 const ORES = [
     // minerais de The Rift (content/CrystalContent) ; le cristal de braise (combustible) tient la place du charbon
-    ['riftnavigator:ember_crystal_ore', 0.018], ['riftnavigator:rift_iron_ore', 0.012], ['riftnavigator:rift_copper_ore', 0.012],
-    ['riftnavigator:rift_zinc_ore', 0.008], ['riftnavigator:rift_gold_ore', 0.003], ['riftnavigator:rift_redstone_ore', 0.004],
-    ['riftnavigator:rift_lapis_ore', 0.002], ['riftnavigator:rich_rift_ore', 0.0015],
+    ['therift:ember_crystal_ore', 0.018], ['therift:rift_iron_ore', 0.012], ['therift:rift_copper_ore', 0.012],
+    ['therift:rift_zinc_ore', 0.008], ['therift:rift_gold_ore', 0.003], ['therift:rift_redstone_ore', 0.004],
+    ['therift:rift_lapis_ore', 0.002], ['therift:rich_rift_ore', 0.0015],
 ];
 function stoneAt(x, y, z) {
     const n = fbm(x / 14 + y / 9, z / 14 - y / 11, 51);
-    if (n > 0.62) return 'riftnavigator:riftstone';
+    if (n > 0.62) return 'therift:riftstone';
     if (n < 0.33) return 'minecraft:andesite';
     if (n > 0.56) return 'minecraft:tuff';
     return 'minecraft:stone';
@@ -233,7 +233,7 @@ for (let x = 0; x < SX; x++) for (let z = 0; z < SZ; z++) {
         const depthBelow = top[c] - y;
         let name;
         const rocky = fbm(x / 9, z / 9, 61) > 0.64 && areaDist(x, z) > 70;     // affleurements hors de l'aire
-        if (depthBelow === 0) name = rocky ? pick(['minecraft:stone', 'minecraft:andesite', 'minecraft:mossy_cobblestone', 'riftnavigator:riftstone']) : 'minecraft:grass_block';
+        if (depthBelow === 0) name = rocky ? pick(['minecraft:stone', 'minecraft:andesite', 'minecraft:mossy_cobblestone', 'therift:riftstone']) : 'minecraft:grass_block';
         else if (depthBelow < 4 && !rocky) name = 'minecraft:dirt';
         else name = stoneAt(x, y, z);
         if (name === 'minecraft:grass_block') W.put(x, y, z, name, { snowy: false });
@@ -259,19 +259,19 @@ for (const k of water) {
     const x = k % SX, z = Math.floor(k / SX) % SZ, y = Math.floor(k / (SX * SZ));
     W.put(x, y, z, 'minecraft:water', { level: 0 });
     const below = W.get(x, y - 1, z);
-    if (below && below !== 'riftnavigator:rift_water') W.put(x, y - 1, z, chance(0.3) ? 'minecraft:clay' : pick(['minecraft:sand', 'minecraft:gravel', 'minecraft:sand']));
+    if (below && below !== 'therift:rift_water') W.put(x, y - 1, z, chance(0.3) ? 'minecraft:clay' : pick(['minecraft:sand', 'minecraft:gravel', 'minecraft:sand']));
 }
 
 // --- vegetation ---
 const surfaceY = (x, z) => top[col(x, z)];
-const isGrass = (x, z) => x >= 0 && z >= 0 && x < SX && z < SZ && top[col(x, z)] >= 0 && W.get(x, surfaceY(x, z), z) === 'riftnavigator:rift_grass_block';
+const isGrass = (x, z) => x >= 0 && z >= 0 && x < SX && z < SZ && top[col(x, z)] >= 0 && W.get(x, surfaceY(x, z), z) === 'therift:rift_grass_block';
 const inArea = (x, z) => Math.abs(x - AREA.x) < AREA.half && Math.abs(z - AREA.z) < AREA.half;
 const nearVillage = (x, z) => villageDist(x, z) < 80;
 
 function tree(x, z, kind) {
     const y0 = surfaceY(x, z) + 1;
-    const log = kind === 'petrified' ? 'riftnavigator:petrified_log' : `riftnavigator:${kind}_log`;
-    const leaves = kind === 'petrified' ? 'riftnavigator:crystal_leaves' : `riftnavigator:${kind}_leaves`;
+    const log = kind === 'petrified' ? 'therift:petrified_log' : `therift:${kind}_log`;
+    const leaves = kind === 'petrified' ? 'therift:crystal_leaves' : `therift:${kind}_leaves`;
     const lp = { distance: 1, persistent: true, waterlogged: false };
     if (kind === 'petrified' || kind === 'dusk') {     // silhouette conique
         const h = 7 + Math.floor(R() * 4);
@@ -320,7 +320,7 @@ for (let x = 0; x < SX; x++) for (let z = 0; z < SZ; z++) {
     // pas d'herbes ni de fleurs vanilla : elles exigent minecraft:dirt et sauteraient sur l'herbe de faille.
     // A la place, des plaques de terre nue et quelques eclats de riftstone.
     if (chance(0.04 * meadow)) W.put(x, y - 1, z, 'minecraft:dirt');
-    else if (!inArea(x, z) && chance(0.004)) W.put(x, y, z, 'riftnavigator:riftstone_slab', { type: 'bottom', ...WL });
+    else if (!inArea(x, z) && chance(0.004)) W.put(x, y, z, 'therift:riftstone_slab', { type: 'bottom', ...WL });
 }
 
 // --- village en ruine ---
@@ -329,16 +329,16 @@ function marker(x, y, z, id) {
     markers.push({ id, x, y, z });
     W.put(x, y, z, 'minecraft:structure_block', { mode: 'data' }, compound([
         [STR, 'id', str('minecraft:structure_block')], [STR, 'mode', str('DATA')], [STR, 'metadata', str(id)],
-        [STR, 'name', str('')], [STR, 'author', str('riftnavigator')],
+        [STR, 'name', str('')], [STR, 'author', str('therift')],
     ]));
 }
 function chest(x, y, z, facing, loot) {
     W.put(x, y, z, 'minecraft:chest', { facing, type: 'single', waterlogged: false },
-        compound([[STR, 'id', str('minecraft:chest')], [STR, 'LootTable', str('riftnavigator:chests/crash_island/' + loot)]]));
+        compound([[STR, 'id', str('minecraft:chest')], [STR, 'LootTable', str('therift:chests/crash_island/' + loot)]]));
 }
 function barrel(x, y, z, loot) {
     W.put(x, y, z, 'minecraft:barrel', { facing: 'up', open: false },
-        compound([[STR, 'id', str('minecraft:barrel')], [STR, 'LootTable', str('riftnavigator:chests/crash_island/' + loot)]]));
+        compound([[STR, 'id', str('minecraft:barrel')], [STR, 'LootTable', str('therift:chests/crash_island/' + loot)]]));
 }
 const DIRS = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] };
 function bed(x, y, z, facing, color = 'red') {
@@ -398,7 +398,7 @@ const log = (x, y, z, name = 'minecraft:dark_oak_log', axis = 'y') => W.put(x, y
 const fence = (x, y, z, name = 'minecraft:spruce_fence') => W.put(x, y, z, name, WL);
 const slab = (x, y, z, name = 'minecraft:spruce_slab', type = 'bottom') => W.put(x, y, z, name, { type, ...WL });
 const stairs = (x, y, z, facing, name = 'minecraft:spruce_stairs', half = 'bottom') => W.put(x, y, z, name, { facing, half, shape: 'straight', ...WL });
-const lantern = (x, y, z, hanging = false) => W.put(x, y, z, 'riftnavigator:rift_lantern', { hanging, ...WL });
+const lantern = (x, y, z, hanging = false) => W.put(x, y, z, 'therift:rift_lantern', { hanging, ...WL });
 const OPP = { north: 'south', south: 'north', east: 'west', west: 'east' };
 function post(x, z, fromY, name = 'minecraft:dark_oak_log') {       // poteau jusqu'au sol
     const g = gY(x, z);
@@ -444,8 +444,8 @@ function hull(cx, cz, axis, L, Wd, H, baseY, o = {}) {
                 if (edge || y === bottom) {
                     if (edge && y > floorY + 1 && y < deckY && chance(dmg * (y - floorY) / H)) { W.air(x, y, z); continue; }
                     let name = planks;
-                    if (y === deckY && edge) name = 'riftnavigator:brass_hull_plating';
-                    else if (u === 0 && y === bottom) name = 'riftnavigator:brass_hull_plating';
+                    if (y === deckY && edge) name = 'therift:brass_hull_plating';
+                    else if (u === 0 && y === bottom) name = 'therift:brass_hull_plating';
                     else if (isRib && edge) name = rib;
                     if (name === rib) log(x, y, z, rib); else W.put(x, y, z, name);
                 } else if (y === floorY && y > bottom) W.put(x, y, z, o.floor || planks);
@@ -483,9 +483,9 @@ function hull(cx, cz, axis, L, Wd, H, baseY, o = {}) {
             for (let y = deckY + 1; y <= deckY + 3; y++) {
                 if (!wall) { W.air(x, y, z); continue; }
                 const win = y === deckY + 2 && (Math.abs(u) === cw ? i === Math.floor((c0 + c1) / 2) : u === 0);
-                if (win) W.put(x, y, z, 'riftnavigator:rift_glass_pane', {}); else W.put(x, y, z, planks);
+                if (win) W.put(x, y, z, 'therift:rift_glass_pane', {}); else W.put(x, y, z, planks);
             }
-            slab(x, deckY + 4, z, 'riftnavigator:brass_hull_plating_slab');
+            slab(x, deckY + 4, z, 'therift:brass_hull_plating_slab');
         }
         const [dx0, dz0] = at(c1, 0); W.air(dx0, deckY + 1, dz0); W.air(dx0, deckY + 2, dz0);
     }
@@ -520,13 +520,13 @@ function walkway(ax, az, bx, bz, y) {
         const r = Math.hypot(dx, dz) + (fbm(dx / 3, dz / 3, 101) - 0.5) * 2;
         if (r > 10.5) continue;
         const x = V.x + dx, z = V.z + dz, y = gY(x, z);
-        W.put(x, y, z, r < 3 ? 'riftnavigator:polished_riftstone' : pick(['minecraft:gravel', 'minecraft:dirt_path', 'minecraft:coarse_dirt', 'minecraft:dirt_path', 'minecraft:cobblestone']));
+        W.put(x, y, z, r < 3 ? 'therift:polished_riftstone' : pick(['minecraft:gravel', 'minecraft:dirt_path', 'minecraft:coarse_dirt', 'minecraft:dirt_path', 'minecraft:cobblestone']));
         for (let a = 1; a <= 3; a++) W.air(x, y + a, z);
     }
     const y0 = gY(V.x, V.z) + 1;
-    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) W.put(V.x + dx, y0, V.z + dz, 'riftnavigator:chiseled_riftstone');
-    for (let y = y0 + 1; y <= y0 + 3; y++) W.put(V.x, y, V.z, 'riftnavigator:riftstone_pillar', { axis: 'y' });
-    W.put(V.x, y0 + 4, V.z, 'riftnavigator:rift_crystal_block');
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) W.put(V.x + dx, y0, V.z + dz, 'therift:chiseled_riftstone');
+    for (let y = y0 + 1; y <= y0 + 3; y++) W.put(V.x, y, V.z, 'therift:riftstone_pillar', { axis: 'y' });
+    W.put(V.x, y0 + 4, V.z, 'therift:rift_crystal_block');
     for (const [dx, dz, f] of [[0, -6, 'south'], [0, 6, 'north'], [-6, 0, 'east'], [6, 0, 'west'], [4, -4, 'south'], [-4, 4, 'north']])
         if (!chance(0.25)) { stairs(V.x + dx, gY(V.x + dx, V.z + dz) + 1, V.z + dz, OPP[f]); }
     for (const [dx, dz] of [[-5, -3], [5, 3]]) W.put(V.x + dx, gY(V.x + dx, V.z + dz) + 1, V.z + dz, 'minecraft:campfire', { facing: 'north', lit: false, signal_fire: false, ...WL });
@@ -554,7 +554,7 @@ const HALL = { x: V.x - 6, z: V.z + 25 };
     { const [x, z] = h.at(29, -2); chest(x, fy, z, 'west', 'refuge'); }
     { const [x, z] = h.at(4, 0); W.put(x, fy, z, 'minecraft:barrel', { facing: 'up', open: false }); }
     for (const i of [8, 15, 23]) { const [x, z] = h.at(i, 0); W.put(x, h.deckY - 1, z, 'minecraft:chain', { axis: 'y', ...WL }); lantern(x, h.deckY - 2, z, true); }
-    { const [x, z] = h.at(17, 1); marker(x, fy, z, 'riftnavigator:village_spawn'); }
+    { const [x, z] = h.at(17, 1); marker(x, fy, z, 'therift:village_spawn'); }
 }
 
 // --- maisons-coques sur pilotis, reliees par des passerelles ---
@@ -597,9 +597,9 @@ walkway(doors[5][0], doors[5][1], doors[0][0], doors[0][1], FY);   // maison 6 -
     for (let k = 0; k < 40; k++) {                                              // debris entre les deux moities
         const x = ex - 4 + Math.floor(R() * 9), z = ez - 6 + Math.floor(R() * 13);
         if (gY(x, z) < 0) continue;
-        W.put(x, gY(x, z) + 1, z, pick(['minecraft:dark_oak_planks', 'riftnavigator:brass_hull_plating', 'minecraft:dark_oak_slab', 'minecraft:coarse_dirt', 'minecraft:spruce_log']));
-        if (W.get(x, gY(x, z) + 1, z) === 'riftnavigator:rift_log') log(x, gY(x, z) + 1, z, 'minecraft:spruce_log', 'x');
-        if (W.get(x, gY(x, z) + 1, z) === 'riftnavigator:dusk_slab') slab(x, gY(x, z) + 1, z, 'minecraft:dark_oak_slab');
+        W.put(x, gY(x, z) + 1, z, pick(['minecraft:dark_oak_planks', 'therift:brass_hull_plating', 'minecraft:dark_oak_slab', 'minecraft:coarse_dirt', 'minecraft:spruce_log']));
+        if (W.get(x, gY(x, z) + 1, z) === 'therift:rift_log') log(x, gY(x, z) + 1, z, 'minecraft:spruce_log', 'x');
+        if (W.get(x, gY(x, z) + 1, z) === 'therift:dusk_slab') slab(x, gY(x, z) + 1, z, 'minecraft:dark_oak_slab');
     }
     chest(ex + 9, g + 2, ez, 'south', 'warehouse_parts');
 }
@@ -641,7 +641,7 @@ for (let k = 0; k < 90; k++) {
     const x = Math.round(V.x + Math.cos(a) * r * 1.1), z = Math.round(V.z + Math.sin(a) * r);
     if (!isGrass(x, z) || W.get(x, gY(x, z) + 1, z)) continue;
     const y = gY(x, z) + 1, what = Math.floor(R() * 6);
-    if (what === 0) W.put(x, y, z, 'riftnavigator:brass_hull_plating_slab', { type: 'bottom', ...WL });
+    if (what === 0) W.put(x, y, z, 'therift:brass_hull_plating_slab', { type: 'bottom', ...WL });
     else if (what === 1) W.put(x, y, z, 'minecraft:barrel', { facing: pick(['north', 'east', 'up']), open: false });
     else if (what === 2) { log(x, y, z, 'minecraft:spruce_log', 'x'); log(x + 1, y, z, 'minecraft:spruce_log', 'x'); }
     else if (what === 3) W.put(x, y, z, 'create:andesite_casing');
@@ -655,11 +655,11 @@ for (let k = 0; k < 90; k++) {
     for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
         const x = lx + dx, z = lz + dz, edge = Math.abs(dx) === 3 || Math.abs(dz) === 3;
         for (let y = gY(x, z) - 2; y <= g + 7; y++) {
-            if (y <= g) { W.put(x, y, z, 'riftnavigator:riftstone_bricks'); continue; }
-            if (edge && !(y > g + 4 && chance(0.2))) W.put(x, y, z, Math.abs(dx) === 3 && Math.abs(dz) === 3 ? 'riftnavigator:riftstone_pillar' : 'riftnavigator:riftstone_bricks', Math.abs(dx) === 3 && Math.abs(dz) === 3 ? { axis: 'y' } : {});
+            if (y <= g) { W.put(x, y, z, 'therift:riftstone_bricks'); continue; }
+            if (edge && !(y > g + 4 && chance(0.2))) W.put(x, y, z, Math.abs(dx) === 3 && Math.abs(dz) === 3 ? 'therift:riftstone_pillar' : 'therift:riftstone_bricks', Math.abs(dx) === 3 && Math.abs(dz) === 3 ? { axis: 'y' } : {});
             else if (!edge) W.air(x, y, z);
         }
-        slab(x, g + 8, z, 'riftnavigator:riftstone_brick_slab');
+        slab(x, g + 8, z, 'therift:riftstone_brick_slab');
     }
     W.air(lx, g + 1, lz + 3); W.air(lx, g + 2, lz + 3);                                         // porte au sud
     // tour du mat : 3 x 3, rondins aux coins, planches, echelle au centre
@@ -681,17 +681,17 @@ for (let k = 0; k < 90; k++) {
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (let y = top + 1; y <= top + 3; y++) {
         const x = lx + dx, z = lz + dz;
         if (dx === 0 && dz === 0) continue;
-        if (Math.abs(dx) === 1 && Math.abs(dz) === 1) W.put(x, y, z, 'riftnavigator:brass_crystal_pillar', { axis: 'y' });
-        else W.put(x, y, z, 'riftnavigator:rift_glass_pane', {});
+        if (Math.abs(dx) === 1 && Math.abs(dz) === 1) W.put(x, y, z, 'therift:brass_crystal_pillar', { axis: 'y' });
+        else W.put(x, y, z, 'therift:rift_glass_pane', {});
     }
-    W.put(lx, top + 2, lz, 'riftnavigator:rift_crystal_block'); W.put(lx, top + 1, lz, 'riftnavigator:rift_crystal_block');
-    W.put(lx, top + 3, lz, 'riftnavigator:rift_lamp', { lit: false });
+    W.put(lx, top + 2, lz, 'therift:rift_crystal_block'); W.put(lx, top + 1, lz, 'therift:rift_crystal_block');
+    W.put(lx, top + 3, lz, 'therift:rift_lamp', { lit: false });
     for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
         const r = Math.max(Math.abs(dx), Math.abs(dz));
-        if (r === 2) slab(lx + dx, top + 4, lz + dz, 'riftnavigator:brass_hull_plating_slab');
-        else W.put(lx + dx, top + 4, lz + dz, 'riftnavigator:brass_hull_plating');
+        if (r === 2) slab(lx + dx, top + 4, lz + dz, 'therift:brass_hull_plating_slab');
+        else W.put(lx + dx, top + 4, lz + dz, 'therift:brass_hull_plating');
     }
-    W.put(lx, top + 5, lz, 'riftnavigator:brass_hull_plating_slab', { type: 'bottom', ...WL });
+    W.put(lx, top + 5, lz, 'therift:brass_hull_plating_slab', { type: 'bottom', ...WL });
     lantern(lx - 2, top + 3, lz - 2, true); lantern(lx + 2, top + 3, lz + 2, true);
     trail(V.x + 6, V.z - 6, lx, lz + 4, 0);
 }
@@ -701,29 +701,29 @@ for (let k = 0; k < 90; k++) {
     const cx = V.x - 2, z0 = V.z - 52, Wd = 23, Ln = 15, x0 = cx - 11, x1 = cx + 11, z1 = z0 + Ln - 1;
     const fy = maxGround(x0, z0, x1, z1) + 1;
     foundation(x0 - 1, z0 - 1, x1 + 1, z1 + 1, fy);
-    for (let x = x0 - 1; x <= x1 + 1; x++) for (let z = z0 - 1; z <= z1 + 1; z++) W.put(x, fy - 1, z, 'riftnavigator:polished_riftstone');
+    for (let x = x0 - 1; x <= x1 + 1; x++) for (let z = z0 - 1; z <= z1 + 1; z++) W.put(x, fy - 1, z, 'therift:polished_riftstone');
     for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
         const u = (x - cx) / (Wd / 2);
         const roof = fy + 4 + Math.round(6 * Math.sqrt(Math.max(0, 1 - u * u)));
         const side = x === x0 || x === x1, end = z === z0 || z === z1, ribRow = (z - z0) % 4 === 0;
         for (let y = fy; y < roof; y++) {
-            if (side && y < fy + 4) W.put(x, y, z, ribRow ? 'riftnavigator:riftstone_pillar' : 'riftnavigator:riftstone_bricks', ribRow ? { axis: 'y' } : {});
-            else if (end && z === z0 && !chance(0.1)) W.put(x, y, z, y < fy + 3 ? 'riftnavigator:riftstone_bricks' : 'minecraft:spruce_planks');
-            else if (end && z === z1 && (Math.abs(x - cx) > 3 || y > fy + 4) && !chance(0.2)) W.put(x, y, z, y < fy + 3 ? 'riftnavigator:riftstone_bricks' : 'minecraft:spruce_planks');
+            if (side && y < fy + 4) W.put(x, y, z, ribRow ? 'therift:riftstone_pillar' : 'therift:riftstone_bricks', ribRow ? { axis: 'y' } : {});
+            else if (end && z === z0 && !chance(0.1)) W.put(x, y, z, y < fy + 3 ? 'therift:riftstone_bricks' : 'minecraft:spruce_planks');
+            else if (end && z === z1 && (Math.abs(x - cx) > 3 || y > fy + 4) && !chance(0.2)) W.put(x, y, z, y < fy + 3 ? 'therift:riftstone_bricks' : 'minecraft:spruce_planks');
             else W.air(x, y, z);
         }
         const hole = Math.hypot(x - (cx + 5), (z - (z0 + 6)) * 1.3) < 3.2 + R();
-        if (!hole) W.put(x, roof, z, ribRow ? 'minecraft:stripped_spruce_log' : 'riftnavigator:brass_hull_plating', ribRow ? { axis: 'z' } : {});
-        else if (chance(0.25)) W.put(x, fy, z, pick(['riftnavigator:brass_hull_plating', 'riftnavigator:brass_hull_plating_slab', 'minecraft:spruce_planks']));
+        if (!hole) W.put(x, roof, z, ribRow ? 'minecraft:stripped_spruce_log' : 'therift:brass_hull_plating', ribRow ? { axis: 'z' } : {});
+        else if (chance(0.25)) W.put(x, fy, z, pick(['therift:brass_hull_plating', 'therift:brass_hull_plating_slab', 'minecraft:spruce_planks']));
     }
-    for (let x = x0 + 2; x < x1; x += 4) W.put(x, fy + 2, z0, 'riftnavigator:rift_glass_pane', {});
+    for (let x = x0 + 2; x < x1; x += 4) W.put(x, fy + 2, z0, 'therift:rift_glass_pane', {});
     // socle du condensateur de faille en panne (6c)
     const kx = cx - 5, kz = z0 + 4;
-    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) W.put(kx + dx, fy, kz + dz, 'riftnavigator:chiseled_riftstone');
-    for (const [dx, dz] of [[-2, -1], [-2, 0], [-2, 1], [2, -1], [2, 0], [2, 1]]) W.put(kx + dx, fy, kz + dz, 'riftnavigator:brass_grate');
-    marker(kx, fy + 1, kz, 'riftnavigator:condenser');
-    W.put(kx - 1, fy + 1, kz - 1, 'riftnavigator:brass_crystal_pillar', { axis: 'y' });
-    W.put(kx + 1, fy + 1, kz - 1, 'riftnavigator:brass_crystal_pillar', { axis: 'y' });
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) W.put(kx + dx, fy, kz + dz, 'therift:chiseled_riftstone');
+    for (const [dx, dz] of [[-2, -1], [-2, 0], [-2, 1], [2, -1], [2, 0], [2, 1]]) W.put(kx + dx, fy, kz + dz, 'therift:brass_grate');
+    marker(kx, fy + 1, kz, 'therift:condenser');
+    W.put(kx - 1, fy + 1, kz - 1, 'therift:brass_crystal_pillar', { axis: 'y' });
+    W.put(kx + 1, fy + 1, kz - 1, 'therift:brass_crystal_pillar', { axis: 'y' });
     W.put(kx, fy + 1, kz - 1, 'create:brass_casing');
     for (let x = cx + 2; x <= x1 - 1; x++) { if (chance(0.2)) continue; W.put(x, fy, z0 + 1, chance(0.5) ? 'minecraft:barrel' : 'create:andesite_casing'); if (W.get(x, fy, z0 + 1) === 'minecraft:barrel') W.put(x, fy, z0 + 1, 'minecraft:barrel', { facing: 'up', open: false }); if (chance(0.5)) W.put(x, fy + 1, z0 + 1, 'create:andesite_casing'); }
     chest(x0 + 1, fy, z1 - 1, 'east', 'warehouse'); chest(x0 + 1, fy, z1 - 2, 'east', 'warehouse');
@@ -746,9 +746,9 @@ for (let k = 0; k < 90; k++) {
         if (!ex && !ez && x !== x0 + 5 && chance(0.4)) W.put(x, fy, z, pick(['minecraft:short_grass', 'minecraft:fern', 'minecraft:short_grass']));
         for (let y = fy; y <= fy + 4; y++) {
             if (ex && ez) { log(x, y, z, 'minecraft:stripped_spruce_log'); continue; }
-            if ((ex || ez) && !chance(0.22)) W.put(x, y, z, 'riftnavigator:rift_glass');
+            if ((ex || ez) && !chance(0.22)) W.put(x, y, z, 'therift:rift_glass');
         }
-        if (!chance(0.25)) W.put(x, fy + 5, z, (x - x0) % 3 === 0 ? 'minecraft:stripped_spruce_log' : 'riftnavigator:rift_glass', (x - x0) % 3 === 0 ? { axis: 'z' } : {});
+        if (!chance(0.25)) W.put(x, fy + 5, z, (x - x0) % 3 === 0 ? 'minecraft:stripped_spruce_log' : 'therift:rift_glass', (x - x0) % 3 === 0 ? { axis: 'z' } : {});
     }
     W.air(x0, fy, z0 + 4); W.air(x0, fy + 1, z0 + 4);
     W.put(x1 - 1, fy, z1 - 1, 'minecraft:composter', { level: 0 });
@@ -782,7 +782,7 @@ trail(V.x, V.z + 10, V.x, V.z + 40, 0);
     for (let x = cx - 9; x <= cx + 9; x++) for (let z = cz - 6; z <= cz + 6; z++) W.put(x, g, z, pick(['minecraft:coarse_dirt', 'minecraft:gravel', 'minecraft:dirt_path']));
     for (let i = 0; i < L; i++) {
         const x = cx - 7 + i;
-        W.put(x, g + 1, cz, 'riftnavigator:brass_hull_plating');                // quille
+        W.put(x, g + 1, cz, 'therift:brass_hull_plating');                // quille
         if (i % 3 !== 1) continue;
         const hw = 3.5 * Math.sqrt(Math.max(0, 1 - ((2 * (i + 0.5) / L - 1) ** 2)));
         for (let u = -Math.round(hw); u <= Math.round(hw); u++) {               // couple (membrure)
@@ -833,7 +833,7 @@ trail(V.x, V.z + 10, V.x, V.z + 40, 0);
 }
 
 // repere du centre de l'aire (sur le sol : le vaisseau se pose dessus)
-marker(AREA.x, surfaceY(AREA.x, AREA.z), AREA.z, 'riftnavigator:landing_center');
+marker(AREA.x, surfaceY(AREA.x, AREA.z), AREA.z, 'therift:landing_center');
 
 // --- finitions : dalles, barrieres reliees ---
 fixSlabs();

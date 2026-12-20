@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "therift:block/rift_log",
+    "end": "therift:block/rift_log"
+  }
+}

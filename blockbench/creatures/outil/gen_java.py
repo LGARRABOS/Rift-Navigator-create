@@ -5,9 +5,9 @@ import creatures as CR
 from bbent import Bone
 
 REPO = sys.argv[1]
-PKG = "fr.luc.riftnavigator.dev.showcase"
+PKG = "fr.luc.therift.dev.showcase"
 JDIR = f"{REPO}/src/dev/java/" + PKG.replace(".", "/")
-RDIR = f"{REPO}/src/dev/resources/assets/riftnavigator"
+RDIR = f"{REPO}/src/dev/resources/assets/therift"
 os.makedirs(JDIR, exist_ok=True)
 os.makedirs(f"{RDIR}/textures/entity/showcase", exist_ok=True)
 os.makedirs(f"{RDIR}/models/item", exist_ok=True)
@@ -169,7 +169,7 @@ public final class ShowcaseCreatures {{
 print("ok", len(entries))
 
 # fonctions de la vitrine : toutes les créatures en ligne devant le joueur, et leur suppression
-FDIR = f"{REPO}/src/dev/resources/data/riftnavigator/function"
+FDIR = f"{REPO}/src/dev/resources/data/therift/function"
 os.makedirs(FDIR, exist_ok=True)
 spans = []
 for fn_name in CR.C:
@@ -182,15 +182,15 @@ gap = 1.5
 total = sum(s for _, s in spans) + gap * (len(spans) - 1)
 x = total / 2  # ^x positif = à gauche du joueur : on commence à gauche
 lines = ["# Vitrine de dev : les créatures de The Rift en ligne, à 14 blocs devant le joueur (généré par gen_java.py)",
-         "function riftnavigator:showcase_clear"]
+         "function therift:showcase_clear"]
 for name, s in spans:
     cx = x - s / 2
-    lines.append(f"execute rotated ~ 0 run summon riftnavigator:showcase_{name} ^{cx:.1f} ^ ^14 {{Tags:[\"rift_showcase\"]}}")
+    lines.append(f"execute rotated ~ 0 run summon therift:showcase_{name} ^{cx:.1f} ^ ^14 {{Tags:[\"rift_showcase\"]}}")
     x -= s + gap
 lines.append("execute as @e[tag=rift_showcase] at @s rotated as @p run tp @s ~ ~ ~ ~180 0")
-lines.append('tellraw @s {"text":"Showcase: %d creatures (left to right: passive, mount, hostile, bosses, sky fliers). Run /function riftnavigator:showcase_clear to remove them.","color":"light_purple"}' % len(spans))
+lines.append('tellraw @s {"text":"Showcase: %d creatures (left to right: passive, mount, hostile, bosses, sky fliers). Run /function therift:showcase_clear to remove them.","color":"light_purple"}' % len(spans))
 open(f"{FDIR}/showcase.mcfunction", "w", encoding="utf-8").write("\n".join(lines) + "\n")
 open(f"{FDIR}/showcase_clear.mcfunction", "w", encoding="utf-8").write(
     "# Retire toutes les créatures de la vitrine (généré par gen_java.py)\n"
-    + "\n".join(f"kill @e[type=riftnavigator:showcase_{n}]" for n, _ in spans) + "\n")
+    + "\n".join(f"kill @e[type=therift:showcase_{n}]" for n, _ in spans) + "\n")
 print("functions", round(total, 1), "blocs")

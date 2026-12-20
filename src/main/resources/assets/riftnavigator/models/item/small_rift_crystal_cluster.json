@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "riftnavigator:block/small_rift_crystal_cluster"
-  }
-}

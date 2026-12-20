@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "therift:block/rift_lantern"
+    },
+    "hanging=true": {
+      "model": "therift:block/rift_lantern_hanging"
+    }
+  }
+}

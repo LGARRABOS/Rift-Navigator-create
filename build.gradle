@@ -53,7 +53,7 @@ neoForge {
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             // Commandes de test (/rift warp, jump, test...) actives en developpement seulement
-            if (!prodLike) systemProperty 'riftnavigator.testCommands', 'true'
+            if (!prodLike) systemProperty 'therift.testCommands', 'true'
             logLevel = org.slf4j.event.Level.INFO
         }
         // Client de test : Minecraft + Create + Aeronautics + Sable + Dimensional Sable + ce mod

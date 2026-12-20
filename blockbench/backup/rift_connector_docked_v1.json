@@ -6,7 +6,7 @@
     "brass_gearbox": "create:block/brass_gearbox",
     "copper_block": "minecraft:block/copper_block",
     "railway_casing": "create:block/railway_casing",
-    "rift_crystal_active": "riftnavigator:block/rift_crystal_active",
+    "rift_crystal_active": "therift:block/rift_crystal_active",
     "particle": "create:block/brass_casing"
   },
   "elements": [

@@ -1,39 +1,39 @@
 {
   "values": {
-    "riftnavigator:rift_short_grass": {
+    "therift:rift_short_grass": {
       "chance": 0.3
     },
-    "riftnavigator:tall_rift_grass": {
+    "therift:tall_rift_grass": {
       "chance": 0.5
     },
-    "riftnavigator:rift_berries": {
+    "therift:rift_berries": {
       "chance": 0.3
     },
-    "riftnavigator:mist_bulb": {
+    "therift:mist_bulb": {
       "chance": 0.65
     },
-    "riftnavigator:glow_mushroom": {
+    "therift:glow_mushroom": {
       "chance": 0.65
     },
-    "riftnavigator:shard_wheat_seeds": {
+    "therift:shard_wheat_seeds": {
       "chance": 0.3
     },
-    "riftnavigator:shadow_root_seeds": {
+    "therift:shadow_root_seeds": {
       "chance": 0.3
     },
-    "riftnavigator:lantern_berry_seeds": {
+    "therift:lantern_berry_seeds": {
       "chance": 0.3
     },
-    "riftnavigator:shard_wheat": {
+    "therift:shard_wheat": {
       "chance": 0.65
     },
-    "riftnavigator:shadow_root": {
+    "therift:shadow_root": {
       "chance": 0.65
     },
-    "riftnavigator:lantern_berry": {
+    "therift:lantern_berry": {
       "chance": 0.65
     },
-    "riftnavigator:shard_bread": {
+    "therift:shard_bread": {
       "chance": 0.85
     }
   }

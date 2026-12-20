@@ -1,9 +1,9 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_leaves",
-    "riftnavigator:crystal_leaves",
-    "riftnavigator:mist_leaves",
-    "riftnavigator:dusk_leaves"
+    "therift:rift_leaves",
+    "therift:crystal_leaves",
+    "therift:mist_leaves",
+    "therift:dusk_leaves"
   ]
 }

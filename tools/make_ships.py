@@ -2,15 +2,15 @@
 
 Ecrit dans src/dev/resources/data/sable/schematics/ (ressources de developpement : chargees par runClient /
 runServer, absentes du jar publie sauf avec -Prift.includeTestShips) :
-- riftnavigator_daughter_ship.nbt : petit vaisseau 7 x 7 x 13, proue au nord. Emetteur a la proue, console et
+- therift_daughter_ship.nbt : petit vaisseau 7 x 7 x 13, proue au nord. Emetteur a la proue, console et
   siege du pilote, generateur (12 cellules pleines) entraine par un moteur creatif. A la poupe, un connecteur de
   faille tourne vers l'arriere : le vaisseau peut sauter vers une ancre connecteur (amarrage automatique).
-- riftnavigator_mothership.nbt : vaisseau-mere 13 x 9 x 29, proue au nord. Emetteur tier 2, ancre de vaisseau-mere
+- therift_mothership.nbt : vaisseau-mere 13 x 9 x 29, proue au nord. Emetteur tier 2, ancre de vaisseau-mere
   sur le pont avant, une ancre connecteur de chaque cote (babord a l'ouest, tribord a l'est), passerelle vitree avec
   console, salle des machines (12 cellules renforcees pleines, moteur creatif).
 Les ancres posees par un schematic se reinscrivent seules, sans proprietaire, quand le vaisseau apparait.
-A faire apparaitre avec `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_mothership`
-(ou riftnavigator_daughter_ship).
+A faire apparaitre avec `/execute positioned ~ ~10 ~ run sable spawn schematic therift_mothership`
+(ou therift_daughter_ship).
 """
 import gzip, os, struct
 
@@ -99,10 +99,10 @@ def generator_nbt(item, charge):
         (INT, 'Slot', p_int(slot)),
         (STR, 'id', s_str(item)),
         (INT, 'count', p_int(1)),
-        (COMP, 'components', p_compound([(INT, 'riftnavigator:cell_charge', p_int(charge))])),
+        (COMP, 'components', p_compound([(INT, 'therift:cell_charge', p_int(charge))])),
     ])
     return p_compound([
-        (STR, 'id', s_str('riftnavigator:rift_generator')),
+        (STR, 'id', s_str('therift:rift_generator')),
         (COMP, 'cells', p_compound([
             (LIST, 'Items', p_list(COMP, [cell(i) for i in range(12)])),
             (INT, 'Size', p_int(12)),
@@ -113,7 +113,7 @@ def generator_nbt(item, charge):
 def engine(s, z, cells):
     """Moteur creatif -> arbre -> generateur, le long de x, centre sur l'axe."""
     C = s.C
-    s.put(C - 1, 2, z, 'riftnavigator:rift_generator', {'axis': 'x', 'charging': 'false'}, cells)
+    s.put(C - 1, 2, z, 'therift:rift_generator', {'axis': 'x', 'charging': 'false'}, cells)
     s.put(C, 2, z, 'create:shaft', {'axis': 'x', **W_})
     s.put(C + 1, 2, z, 'create:creative_motor', {'facing': 'west', **W_})
 
@@ -122,45 +122,45 @@ def engine(s, z, cells):
 d = Ship(7, 7, 13)
 d.hull()
 C = d.C
-d.put(C, 2, 0, 'riftnavigator:rift_emitter', {'facing': 'north'})
-d.put(C, 2, 5, 'riftnavigator:rift_console', {'facing': 'south'})
+d.put(C, 2, 0, 'therift:rift_emitter', {'facing': 'north'})
+d.put(C, 2, 5, 'therift:rift_console', {'facing': 'south'})
 d.put(C, 2, 6, 'create:red_seat')
 d.put(C - 2, 2, 7, 'create:white_seat')
 d.put(C + 2, 2, 7, 'create:white_seat')
-engine(d, 9, generator_nbt('riftnavigator:rift_cell', 8))
+engine(d, 9, generator_nbt('therift:rift_cell', 8))
 # Poupe : connecteur de faille vers l'arriere
-d.put(C, 2, d.L - 1, 'riftnavigator:rift_connector', {'facing': 'south', 'docked': 'false'})
+d.put(C, 2, d.L - 1, 'therift:rift_connector', {'facing': 'south', 'docked': 'false'})
 for x in (C - 1, C + 1):
     d.put(x, 3, d.L - 1, 'minecraft:lantern', {'hanging': 'false', **W_})
 d.put(C - 1, 3, 0, 'minecraft:lantern', {'hanging': 'false', **W_})
 d.put(C + 1, 3, 0, 'minecraft:lantern', {'hanging': 'false', **W_})
-d.save('riftnavigator_daughter_ship')
+d.save('therift_daughter_ship')
 
 # --- Vaisseau-mere ---
 m = Ship(13, 9, 29)
 m.hull()
 C = m.C
-m.put(C, 2, 0, 'riftnavigator:rift_emitter_t2', {'facing': 'north'})
+m.put(C, 2, 0, 'therift:rift_emitter_t2', {'facing': 'north'})
 m.put(C - 1, 3, 0, 'minecraft:lantern', {'hanging': 'false', **W_})
 m.put(C + 1, 3, 0, 'minecraft:lantern', {'hanging': 'false', **W_})
 # Ancre de vaisseau-mere sur le pont avant, entouree de lanternes
-m.put(C, 2, 8, 'riftnavigator:mothership_anchor')
+m.put(C, 2, 8, 'therift:mothership_anchor')
 for x, z in ((C - 2, 6), (C + 2, 6), (C - 2, 10), (C + 2, 10)):
     m.put(x, 2, z, 'minecraft:lantern', {'hanging': 'false', **W_})
 # Quais d'amarrage : une ancre connecteur de chaque cote, garde-corps ouverts autour
 for x, facing in ((0, 'west'), (m.W - 1, 'east')):
     for z in range(11, 16):
         m.blocks.pop((x, 2, z), None)
-    m.put(x, 2, 13, 'riftnavigator:connector_anchor', {'facing': facing, 'docked': 'false'})
+    m.put(x, 2, 13, 'therift:connector_anchor', {'facing': facing, 'docked': 'false'})
     m.put(x, 2, 11, 'minecraft:lantern', {'hanging': 'false', **W_})
     m.put(x, 2, 15, 'minecraft:lantern', {'hanging': 'false', **W_})
 # Passerelle vitree : console face au sud, pilote derriere, passagers
 m.cabin(3, 9, 18, 23, door_z=23)
-m.put(C, 2, 19, 'riftnavigator:rift_console', {'facing': 'south'})
+m.put(C, 2, 19, 'therift:rift_console', {'facing': 'south'})
 m.put(C, 2, 20, 'create:red_seat')
 for x, z in ((C - 2, 21), (C + 2, 21), (C - 2, 22), (C + 2, 22)):
     m.put(x, 2, z, 'create:white_seat')
 m.put(C, 4, 21, 'minecraft:lantern', {'hanging': 'true', **W_})
 # Salle des machines
-engine(m, 26, generator_nbt('riftnavigator:rift_cell_reinforced', 32))
-m.save('riftnavigator_mothership')
+engine(m, 26, generator_nbt('therift:rift_cell_reinforced', 32))
+m.save('therift_mothership')

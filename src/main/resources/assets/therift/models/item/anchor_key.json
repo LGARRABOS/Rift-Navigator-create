@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "therift:item/anchor_key"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "therift:blank": 1
+      },
+      "model": "therift:item/anchor_key_blank"
+    }
+  ]
+}

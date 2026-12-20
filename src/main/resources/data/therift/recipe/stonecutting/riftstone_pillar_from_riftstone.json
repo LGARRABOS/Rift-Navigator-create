@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:riftstone"
+  },
+  "result": {
+    "id": "therift:riftstone_pillar",
+    "count": 1
+  }
+}

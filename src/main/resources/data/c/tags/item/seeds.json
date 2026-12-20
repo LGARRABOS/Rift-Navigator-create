@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:shard_wheat_seeds",
-    "riftnavigator:shadow_root_seeds",
-    "riftnavigator:lantern_berry_seeds"
+    "therift:shard_wheat_seeds",
+    "therift:shadow_root_seeds",
+    "therift:lantern_berry_seeds"
   ]
 }

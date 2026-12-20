@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:mist_bulb",
-    "riftnavigator:shadow_root"
+    "therift:mist_bulb",
+    "therift:shadow_root"
   ]
 }

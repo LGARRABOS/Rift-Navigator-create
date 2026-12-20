@@ -151,18 +151,18 @@ def tags():
 
 
 NAMES = {
-    "block.riftnavigator.small_rift_crystal_cluster": ("Petite grappe de cristal de faille", "Small Rift Crystal Cluster"),
-    "block.riftnavigator.medium_rift_crystal_cluster": ("Grappe de cristal de faille moyenne", "Medium Rift Crystal Cluster"),
-    "block.riftnavigator.large_rift_crystal_cluster": ("Grande grappe de cristal de faille", "Large Rift Crystal Cluster"),
-    "block.riftnavigator.rift_iron_ore": ("Minerai de fer de faille", "Riftstone Iron Ore"),
-    "block.riftnavigator.rift_copper_ore": ("Minerai de cuivre de faille", "Riftstone Copper Ore"),
-    "block.riftnavigator.rift_zinc_ore": ("Minerai de zinc de faille", "Riftstone Zinc Ore"),
-    "block.riftnavigator.rift_gold_ore": ("Minerai d'or de faille", "Riftstone Gold Ore"),
-    "block.riftnavigator.rift_redstone_ore": ("Minerai de redstone de faille", "Riftstone Redstone Ore"),
-    "block.riftnavigator.rift_lapis_ore": ("Minerai de lapis-lazuli de faille", "Riftstone Lapis Lazuli Ore"),
-    "block.riftnavigator.ember_crystal_ore": ("Minerai de cristal de braise", "Ember Crystal Ore"),
-    "block.riftnavigator.rich_rift_ore": ("Minerai de faille riche", "Rich Rift Ore"),
-    "item.riftnavigator.ember_crystal": ("Cristal de braise", "Ember Crystal"),
+    "block.therift.small_rift_crystal_cluster": ("Petite grappe de cristal de faille", "Small Rift Crystal Cluster"),
+    "block.therift.medium_rift_crystal_cluster": ("Grappe de cristal de faille moyenne", "Medium Rift Crystal Cluster"),
+    "block.therift.large_rift_crystal_cluster": ("Grande grappe de cristal de faille", "Large Rift Crystal Cluster"),
+    "block.therift.rift_iron_ore": ("Minerai de fer de faille", "Riftstone Iron Ore"),
+    "block.therift.rift_copper_ore": ("Minerai de cuivre de faille", "Riftstone Copper Ore"),
+    "block.therift.rift_zinc_ore": ("Minerai de zinc de faille", "Riftstone Zinc Ore"),
+    "block.therift.rift_gold_ore": ("Minerai d'or de faille", "Riftstone Gold Ore"),
+    "block.therift.rift_redstone_ore": ("Minerai de redstone de faille", "Riftstone Redstone Ore"),
+    "block.therift.rift_lapis_ore": ("Minerai de lapis-lazuli de faille", "Riftstone Lapis Lazuli Ore"),
+    "block.therift.ember_crystal_ore": ("Minerai de cristal de braise", "Ember Crystal Ore"),
+    "block.therift.rich_rift_ore": ("Minerai de faille riche", "Rich Rift Ore"),
+    "item.therift.ember_crystal": ("Cristal de braise", "Ember Crystal"),
 }
 
 

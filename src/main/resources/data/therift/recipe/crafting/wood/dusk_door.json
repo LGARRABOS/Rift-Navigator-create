@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_door",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "therift:dusk_planks"
+    }
+  },
+  "result": {
+    "id": "therift:dusk_door",
+    "count": 3
+  }
+}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "riftnavigator:block/small_riftstone_bricks",
-    "top": "riftnavigator:block/small_riftstone_bricks",
-    "side": "riftnavigator:block/small_riftstone_bricks"
-  }
-}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "therift:block/glow_mushroom"
+    },
+    "lit=false": {
+      "model": "therift:block/glow_mushroom_off"
+    }
+  }
+}

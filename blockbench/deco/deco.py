@@ -1,4 +1,4 @@
-# Gamme decorative de Rift Navigator : textures 16x16 et scenes d'apercu (.bbmodel).
+# Gamme decorative de The Rift : textures 16x16 et scenes d'apercu (.bbmodel).
 # Lancer depuis blockbench/deco : python -I deco.py
 import base64, io, json, random, uuid
 from pathlib import Path

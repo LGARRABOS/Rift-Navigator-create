@@ -1,0 +1,19 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "therift:raw_rift"
+    }
+  ],
+  "processing_time": 250,
+  "results": [
+    {
+      "id": "therift:rift_dust",
+      "count": 2
+    },
+    {
+      "id": "therift:rift_dust",
+      "chance": 0.25
+    }
+  ]
+}

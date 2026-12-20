@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "therift:mist_logs"
+    }
+  ],
+  "result": {
+    "id": "therift:mist_planks",
+    "count": 4
+  }
+}

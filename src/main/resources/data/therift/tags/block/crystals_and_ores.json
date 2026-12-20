@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "therift:small_rift_crystal_cluster",
+    "therift:medium_rift_crystal_cluster",
+    "therift:large_rift_crystal_cluster",
+    "therift:rift_iron_ore",
+    "therift:rift_copper_ore",
+    "therift:rift_zinc_ore",
+    "therift:rift_gold_ore",
+    "therift:rift_redstone_ore",
+    "therift:rift_lapis_ore",
+    "therift:ember_crystal_ore",
+    "therift:rich_rift_ore"
+  ]
+}

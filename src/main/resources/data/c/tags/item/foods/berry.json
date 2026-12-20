@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_berries",
-    "riftnavigator:lantern_berry"
+    "therift:rift_berries",
+    "therift:lantern_berry"
   ]
 }

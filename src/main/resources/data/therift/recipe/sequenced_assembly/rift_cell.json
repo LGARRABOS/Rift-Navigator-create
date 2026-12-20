@@ -1,0 +1,78 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "tag": "c:plates/brass"
+  },
+  "loops": 3,
+  "results": [
+    {
+      "id": "therift:rift_cell"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_rift_cell"
+        },
+        {
+          "item": "therift:rift_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_rift_cell"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_rift_cell"
+        },
+        {
+          "item": "create:electron_tube"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_rift_cell"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_rift_cell"
+        },
+        {
+          "tag": "c:plates/copper"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_rift_cell"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_rift_cell"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_rift_cell"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "therift:incomplete_rift_cell"
+  }
+}

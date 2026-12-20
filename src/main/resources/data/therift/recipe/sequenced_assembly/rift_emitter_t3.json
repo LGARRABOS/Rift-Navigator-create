@@ -1,0 +1,82 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "therift:rift_emitter_t2"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "therift:rift_emitter_t3"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_emitter"
+        },
+        {
+          "item": "therift:rift_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_emitter"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_emitter"
+        },
+        {
+          "item": "minecraft:echo_shard"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_emitter"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_emitter"
+        },
+        {
+          "type": "neoforge:components",
+          "items": "therift:rift_cell_reinforced",
+          "components": {
+            "therift:cell_charge": 32
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_emitter"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_emitter"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_emitter"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "therift:incomplete_emitter"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "therift:block/rift_lamp"
+    },
+    "lit=true": {
+      "model": "therift:block/rift_lamp_on"
+    }
+  }
+}

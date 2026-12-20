@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/rift_emitter_t3_frame"
+    },
+    "facing=east": {
+      "model": "therift:block/rift_emitter_t3_frame",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/rift_emitter_t3_frame",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/rift_emitter_t3_frame",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "therift:block/rift_emitter_t3_frame",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "therift:block/rift_emitter_t3_frame",
+      "x": 90
+    }
+  }
+}

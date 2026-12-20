@@ -1,9 +1,9 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_stairs",
-    "riftnavigator:crystal_stairs",
-    "riftnavigator:mist_stairs",
-    "riftnavigator:dusk_stairs"
+    "therift:rift_stairs",
+    "therift:crystal_stairs",
+    "therift:mist_stairs",
+    "therift:dusk_stairs"
   ]
 }

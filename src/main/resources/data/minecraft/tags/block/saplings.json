@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_sapling",
-    "riftnavigator:crystal_sapling"
+    "therift:rift_sapling",
+    "therift:crystal_sapling"
   ]
 }

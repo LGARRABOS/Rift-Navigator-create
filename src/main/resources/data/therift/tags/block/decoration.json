@@ -1,0 +1,32 @@
+{
+  "replace": false,
+  "values": [
+    "therift:riftstone",
+    "therift:polished_riftstone",
+    "therift:riftstone_bricks",
+    "therift:small_riftstone_bricks",
+    "therift:chiseled_riftstone",
+    "therift:riftstone_pillar",
+    "therift:veined_riftstone_bricks",
+    "therift:brass_hull_plating",
+    "therift:engraved_brass",
+    "therift:brass_crystal_pillar",
+    "therift:brass_grate",
+    "therift:rift_crystal_block",
+    "therift:rift_lantern",
+    "therift:riftstone_slab",
+    "therift:polished_riftstone_slab",
+    "therift:riftstone_brick_slab",
+    "therift:small_riftstone_brick_slab",
+    "therift:brass_hull_plating_slab",
+    "therift:brass_grate_slab",
+    "therift:riftstone_stairs",
+    "therift:polished_riftstone_stairs",
+    "therift:riftstone_brick_stairs",
+    "therift:small_riftstone_brick_stairs",
+    "therift:brass_hull_plating_stairs",
+    "therift:riftstone_wall",
+    "therift:riftstone_brick_wall",
+    "therift:small_riftstone_brick_wall"
+  ]
+}

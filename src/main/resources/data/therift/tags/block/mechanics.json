@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "therift:rift_cloud",
+    "therift:floating_crystal",
+    "therift:pulse_mushroom_block",
+    "therift:pulse_mushroom_stem",
+    "therift:drift_core"
+  ]
+}

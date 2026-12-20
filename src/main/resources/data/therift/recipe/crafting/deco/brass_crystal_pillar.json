@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "P",
+    "D",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "therift:brass_hull_plating"
+    },
+    "D": {
+      "item": "therift:rift_dust"
+    }
+  },
+  "result": {
+    "id": "therift:brass_crystal_pillar",
+    "count": 2
+  }
+}

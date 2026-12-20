@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "therift:riftstone_bricks"
+    },
+    {
+      "item": "therift:rift_dust"
+    }
+  ],
+  "result": {
+    "id": "therift:veined_riftstone_bricks",
+    "count": 1
+  }
+}

@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_short_grass",
-    "riftnavigator:tall_rift_grass",
-    "riftnavigator:glow_mushroom"
+    "therift:rift_short_grass",
+    "therift:tall_rift_grass",
+    "therift:glow_mushroom"
   ]
 }

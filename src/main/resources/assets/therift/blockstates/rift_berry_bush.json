@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "therift:block/rift_berry_bush"
+    },
+    "age=1": {
+      "model": "therift:block/rift_berry_bush"
+    },
+    "age=2": {
+      "model": "therift:block/rift_berry_bush"
+    },
+    "age=3": {
+      "model": "therift:block/rift_berry_bush_ripe"
+    }
+  }
+}

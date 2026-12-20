@@ -1,10 +1,10 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_ore",
-    "riftnavigator:rift_gold_ore",
-    "riftnavigator:rift_redstone_ore",
-    "riftnavigator:rich_rift_ore",
-    "riftnavigator:drift_core"
+    "therift:rift_ore",
+    "therift:rift_gold_ore",
+    "therift:rift_redstone_ore",
+    "therift:rich_rift_ore",
+    "therift:drift_core"
   ]
 }

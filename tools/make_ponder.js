@@ -1,6 +1,6 @@
 // Genere les structures des scenes Ponder : node tools/make_ponder.js
 //
-// Ecrit src/main/resources/assets/riftnavigator/ponder/<scene>.nbt. Chaque structure est carree, avec une
+// Ecrit src/main/resources/assets/therift/ponder/<scene>.nbt. Chaque structure est carree, avec une
 // plaque de base en y = 0 (damier de beton blanc et de neige, comme les scenes de Create).
 // Les coordonnees ci-dessous doivent rester alignees avec client/ponder/RiftPonderScenes.java.
 // (Remplace l'ancien make_ponder.py : pas de Python sur la machine de dev.)
@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const OUT = path.join(__dirname, '..', 'src', 'main', 'resources', 'assets', 'riftnavigator', 'ponder');
+const OUT = path.join(__dirname, '..', 'src', 'main', 'resources', 'assets', 'therift', 'ponder');
 const W = { waterlogged: 'false' };
 
 // --- NBT minimal (big-endian, gzip) ---
@@ -120,36 +120,36 @@ const lantern = { hanging: 'false', ...W };
 //    Coque y 1..3, machines sur le pont (y 3), ballon y 6..7 au-dessus de z 1..4 (le generateur reste a decouvert).
 let s = new Scene(7, 8);
 hullNS(s, 1, 5, 0, 6, 1);
-s.put(3, 3, 0, 'riftnavigator:rift_emitter', { facing: 'north' });
-s.put(3, 3, 3, 'riftnavigator:rift_console', { facing: 'south' });
-s.put(2, 3, 5, 'riftnavigator:rift_generator', { axis: 'x', charging: 'false' });
+s.put(3, 3, 0, 'therift:rift_emitter', { facing: 'north' });
+s.put(3, 3, 3, 'therift:rift_console', { facing: 'south' });
+s.put(2, 3, 5, 'therift:rift_generator', { axis: 'x', charging: 'false' });
 s.put(3, 3, 5, 'create:shaft', { axis: 'x', ...W });
 s.put(4, 3, 5, 'create:creative_motor', { facing: 'west', ...W });
-s.put(1, 4, 6, 'riftnavigator:rift_lantern', lantern);
-s.put(5, 4, 6, 'riftnavigator:rift_lantern', lantern);
+s.put(1, 4, 6, 'therift:rift_lantern', lantern);
+s.put(5, 4, 6, 'therift:rift_lantern', lantern);
 balloon(s, 1, 5, 1, 4, 4, 6, 'white');
 s.save('rift_generator');
 
 // 2. Ancre dimensionnelle : herbe, ancre au centre
 s = new Scene(7, 3);
 for (let x = 0; x < 7; x++) for (let z = 0; z < 7; z++) s.put(x, 1, z, 'minecraft:grass_block', { snowy: 'false' });
-s.put(3, 2, 3, 'riftnavigator:dimensional_anchor');
+s.put(3, 2, 3, 'therift:dimensional_anchor');
 s.save('dimensional_anchor');
 
 // 3. Chargeur de cellules
 s = new Scene(5, 2);
-s.put(1, 1, 2, 'riftnavigator:cell_charger', { axis: 'x' });
+s.put(1, 1, 2, 'therift:cell_charger', { axis: 'x' });
 s.put(2, 1, 2, 'create:shaft', { axis: 'x', ...W });
 s.put(3, 1, 2, 'create:creative_motor', { facing: 'west', ...W });
 s.save('cell_charger');
 
 // 4. Palier de volant d'inertie : axe vertical, masses autour, moteur au-dessus, levier
 s = new Scene(9, 4);
-s.put(4, 1, 4, 'riftnavigator:flywheel_bearing', { axis: 'y' });
+s.put(4, 1, 4, 'therift:flywheel_bearing', { axis: 'y' });
 s.put(4, 2, 4, 'create:shaft', { axis: 'y', ...W });
 s.put(4, 3, 4, 'create:creative_motor', { facing: 'down', ...W });
 for (const [x, z] of [[2, 2], [4, 2], [6, 2], [2, 4], [2, 6], [4, 6], [6, 6], [0, 0], [8, 0], [0, 8], [8, 8]])
-    s.put(x, 1, z, 'riftnavigator:flywheel_mass');
+    s.put(x, 1, z, 'therift:flywheel_mass');
 s.put(4, 1, 5, 'minecraft:lever', { face: 'floor', facing: 'south', powered: 'false' });
 s.put(5, 1, 4, 'minecraft:comparator', { facing: 'west', mode: 'compare', powered: 'false' });
 s.put(6, 1, 4, 'minecraft:redstone_lamp', { lit: 'false' });
@@ -164,9 +164,9 @@ for (let z = 2; z <= 6; z++) {
 }
 s.put(0, 2, 2, 'minecraft:stone_brick_wall', { up: 'true', north: 'none', south: 'none', east: 'none', west: 'none', ...W });
 s.put(0, 2, 6, 'minecraft:stone_brick_wall', { up: 'true', north: 'none', south: 'none', east: 'none', west: 'none', ...W });
-s.put(0, 3, 2, 'riftnavigator:rift_lantern', lantern);
-s.put(0, 3, 6, 'riftnavigator:rift_lantern', lantern);
-s.put(1, 2, 4, 'riftnavigator:connector_anchor', { facing: 'east', docked: 'false' });
+s.put(0, 3, 2, 'therift:rift_lantern', lantern);
+s.put(0, 3, 6, 'therift:rift_lantern', lantern);
+s.put(1, 2, 4, 'therift:connector_anchor', { facing: 'east', docked: 'false' });
 // Coque orientee est-ouest
 for (let x = 5; x <= 7; x++) {
     for (let z = 3; z <= 5; z++) s.put(x, 1, z, 'minecraft:spruce_planks');
@@ -186,21 +186,21 @@ for (let x = 4; x <= 8; x++)
 for (let x = 5; x <= 8; x++) { s.fence(x, 3, 2); s.fence(x, 3, 6); }
 for (const z of [3, 5]) { s.fence(4, 3, z); s.fence(8, 3, z); }
 s.fence(8, 3, 4);
-s.put(3, 2, 4, 'riftnavigator:rift_connector', { facing: 'west', docked: 'false' });
+s.put(3, 2, 4, 'therift:rift_connector', { facing: 'west', docked: 'false' });
 balloon(s, 5, 7, 3, 5, 3, 5, 'orange');
 s.save('connector_anchor');
 
 // 6. Ancre de vaisseau-mere : coque 5 x 7 flanquee de deux ballons, ancre au centre du pont (3, 3, 3)
 s = new Scene(7, 6);
 hullNS(s, 1, 5, 0, 6, 1, (x, z) => x === 3 && z === 6);
-s.put(3, 3, 3, 'riftnavigator:mothership_anchor');
-s.put(3, 3, 6, 'riftnavigator:rift_console', { facing: 'north' });
-s.put(3, 3, 0, 'riftnavigator:rift_emitter_t2', { facing: 'north' });
+s.put(3, 3, 3, 'therift:mothership_anchor');
+s.put(3, 3, 6, 'therift:rift_console', { facing: 'north' });
+s.put(3, 3, 0, 'therift:rift_emitter_t2', { facing: 'north' });
 for (const x of [0, 6]) {
     for (let z = 1; z <= 5; z++) { s.put(x, 4, z, 'aeronautics:purple_envelope'); s.put(x, 5, z, 'aeronautics:purple_envelope'); }
     s.fence(x, 3, 2);
     s.fence(x, 3, 4);
 }
-s.put(1, 4, 6, 'riftnavigator:rift_lantern', lantern);
-s.put(5, 4, 6, 'riftnavigator:rift_lantern', lantern);
+s.put(1, 4, 6, 'therift:rift_lantern', lantern);
+s.put(5, 4, 6, 'therift:rift_lantern', lantern);
 s.save('mothership_anchor');

@@ -1,4 +1,4 @@
-# Create: Rift Navigator et CC: Tweaked
+# The Rift et CC: Tweaked
 
 La compatibilité est optionnelle : sans CC: Tweaked, le mod fonctionne normalement. Avec CC: Tweaked (testé avec la
 1.120.2 ; les versions 1.121 et suivantes exigent NeoForge 21.1.265 ou plus), quatre blocs deviennent des
@@ -33,7 +33,7 @@ recharge, espace libre à l'arrivée.
 | `getFleet()` | `dockedTo` (ce à quoi le vaisseau est amarré), `mother` (vaisseau-mère amarré), `daughters` (noms des vaisseaux fille amarrés), `linked` (vaisseaux liés à cette console : `name`, `linked`, `state` = `docked`, `away` ou `unloaded`, `dimension`, `distance`) |
 
 Un `code` inconnu passé à `inspect`, `canJump` ou `jump` lève une erreur Lua. `reasonKey` est la clé de traduction du
-motif, par exemple `status.riftnavigator.cooldown` : elle ne change pas avec la langue du serveur, ce qui la rend
+motif, par exemple `status.therift.cooldown` : elle ne change pas avec la langue du serveur, ce qui la rend
 utilisable dans un script.
 
 ### Événement `rift_jump`

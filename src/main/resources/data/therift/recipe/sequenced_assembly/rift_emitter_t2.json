@@ -1,0 +1,78 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "therift:rift_emitter"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "therift:rift_emitter_t2"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_emitter"
+        },
+        {
+          "item": "therift:rift_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_emitter"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_emitter"
+        },
+        {
+          "item": "minecraft:ender_eye"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_emitter"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_emitter"
+        },
+        {
+          "item": "minecraft:amethyst_shard"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_emitter"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_emitter"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_emitter"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "therift:incomplete_emitter"
+  }
+}

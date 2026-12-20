@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:shard_wheat",
-    "riftnavigator:shadow_root",
-    "riftnavigator:lantern_berry"
+    "therift:shard_wheat",
+    "therift:shadow_root",
+    "therift:lantern_berry"
   ]
 }
