@@ -1,4 +1,4 @@
-import sys, random
+import sys, random, math
 from bbent import *
 
 DARK = (18, 14, 26); WHITE = (245, 245, 250)
@@ -636,6 +636,472 @@ def rift_creature():
         rf.cube((x - 2, y - 7, z), (4, 14, 1), FR, name="small_rift_frame")
         rf.cube((x - 1, y - 6, z - 0.5), (2, 12, 1), VO, name="small_rift_void", glow=False)
     return m, "Créature de la faille", "Boss final · abîme · œil géant, bras griffus, tentacules"
+
+
+# =============================================================== V2 (retours de Luc du 20 décembre 2026)
+def taper(bone, cx, cz, y0, layers, col, name, **kw):
+    """Empile des boîtes centrées (w, h, d) à partir de y0 ; renvoie le y du sommet."""
+    y = y0
+    for (w, h, d) in layers:
+        bone.cube((cx - w / 2, y, cz - d / 2), (w, h, d), col, name=name, **kw)
+        y += h
+    return y
+
+
+@creature
+def rift_ray():
+    m = Model("rift_ray")
+    V = (88, 72, 175); VL = (120, 104, 210); VD = (58, 46, 130); BELLY = (175, 165, 225); CY = (120, 240, 255)
+    def dots(w, d, seed, n):
+        r = random.Random(seed)
+        return [(r.randrange(0, w), r.randrange(0, d), 1, 1, CY, True) for _ in range(n)]
+    body = m.bone("body", (0, 8, 0))
+    body.cube((-6, 6, -12), (12, 5, 24), V, var=0.06, speck=(VL, 0.15), faces={"down": BELLY},
+              paint={"up": [(5, 2, 2, 1, CY, True), (5, 6, 2, 1, CY, True), (5, 10, 2, 1, CY, True),
+                            (5, 14, 2, 1, CY, True), (5, 18, 2, 1, CY, True)]})
+    body.cube((-5, 11, -9), (10, 1, 16), VL, name="back_ridge", var=0.06, paint={"up": dots(10, 16, 3, 6)})
+    head = body.bone("head", (0, 8, -12))
+    # yeux peints à plat sur les flancs de la tête (plus rien ne dépasse)
+    eye_l = [(1, 1, 2, 1, (10, 12, 30)), (1, 1, 1, 1, CY, True)]
+    head.cube((-5, 6, -16), (10, 4, 4), V, var=0.05, faces={"down": BELLY},
+              paint={"east": eye_l, "west": [(1, 1, 2, 1, (10, 12, 30)), (2, 1, 1, 1, CY, True)],
+                     "north": [(2, 3, 6, 1, VD)]})
+    for side, x in (("left", 2), ("right", -4)):
+        lobe = head.bone("lobe_" + side, (x + 1, 7, -16), (0, 0, 0))
+        lobe.cube((x, 6, -19), (2, 2, 3), VD, name="cephalic_lobe")
+    for side, s in (("left", 1), ("right", -1)):
+        inner = body.bone("wing_" + side, (6 * s, 8, 0), (0, 0, 0))
+        x0 = 6 if s > 0 else -18
+        inner.cube((x0, 7, -10), (12, 3, 20), V, name="wing_inner", var=0.06, speck=(VL, 0.12),
+                   faces={"down": BELLY}, paint={"up": dots(12, 20, 10 + s, 9)})
+        outer = inner.bone("wing_" + side + "_tip", (18 * s, 8, 0), (0, 0, 0))
+        x1 = 18 if s > 0 else -28
+        outer.cube((x1, 7.5, -6), (10, 2, 13), V, name="wing_outer", var=0.06, speck=(VL, 0.12),
+                   faces={"down": BELLY}, paint={"up": dots(10, 13, 20 + s, 6)})
+        x2 = 28 if s > 0 else -32
+        outer.cube((x2, 8, -2), (4, 1, 6), VD, name="wing_end", paint={"up": [(1, 2, 2, 2, CY, True)]})
+    tail = body.bone("tail", (0, 8, 12))
+    tail.cube((-2, 7, 12), (4, 2, 8), VD, var=0.06, paint={"up": [(1, 2, 2, 1, CY, True), (1, 5, 2, 1, CY, True)]})
+    tail2 = tail.bone("tail_end", (0, 8, 20), (8, 0, 0))
+    tail2.cube((-0.5, 7.5, 20), (1, 1, 18), VD, name="tail_whip")
+    tail2.cube((-1, 7, 37), (2, 2, 2), CY, name="tail_tip", glow=True)
+    return m, "Raie de faille", "Neutre · monture volante à apprivoiser (selle : modèle à part rift_ray_saddle)"
+
+
+@creature
+def rift_ray_saddle():
+    """Selle de la raie : couche à part, mêmes pivots que le corps (comme la selle du cheval)."""
+    m = Model("rift_ray_saddle")
+    LEA = (120, 74, 42); LEAD = (86, 50, 28); BR = (228, 183, 99)
+    body = m.bone("body", (0, 8, 0))
+    saddle = body.bone("saddle", (0, 11, 0))
+    saddle.cube((-4, 12, -5), (8, 2, 9), LEA, var=0.06, paint={"up": [(0, 0, 8, 1, LEAD), (3, 4, 2, 1, BR)]})
+    saddle.cube((-4, 14, 2), (8, 2, 2), LEAD, name="saddle_back")
+    saddle.cube((-4, 14, -5), (8, 1, 1), LEAD, name="saddle_front", paint={"north": [(3, 0, 2, 1, BR)]})
+    saddle.cube((-6.5, 6, -1), (13, 6, 1), LEAD, name="saddle_strap", inflate=0.1)
+    saddle.cube((-7, 5, -1.5), (1, 2, 2), BR, name="buckle")
+    saddle.cube((6, 5, -1.5), (1, 2, 2), BR, name="buckle")
+    return m, "Selle de la raie", "Couche ajoutée quand la raie est sellée (même repère que rift_ray)"
+
+
+@creature
+def crystal_shooter():
+    m = Model("crystal_shooter")
+    ROCK = (58, 52, 70); ROCKD = (38, 34, 48); ROCKL = (84, 76, 98); INNER = (205, 80, 200)
+    r = random.Random(12)
+    def veins(w, h, n):
+        out = []
+        for _ in range(n):
+            x, y = r.randrange(0, w), r.randrange(0, h)
+            for _k in range(r.randrange(2, 5)):
+                out.append((x, y, 1, 1, PINK, True)); y += 1; x += r.choice([-1, 0, 1])
+        return out
+    root = m.bone("root", (0, 18, 0))
+    # cœur : gros cristal facetté, sans visage, avec un noyau sombre qui pulse
+    core = root.bone("core", (0, 18, 0))
+    taper(core, 0, 0, 12, [(4, 2, 4), (6, 2, 6), (8, 4, 8), (6, 2, 6), (4, 2, 4)], PINK, "core_crystal",
+          glow=True, var=0.05, grad=PINKL)
+    core.cube((-1, 16, -4.5), (2, 4, 1), (40, 6, 40), name="core_rift", paint={"north": [(0, 0, 1, 4, (90, 20, 90))]})
+    core.cube((-1, 24, -1), (2, 4, 2), PINKL, name="core_tip", glow=True)
+    core.cube((-1, 8, -1), (2, 4, 2), PINKL, name="core_tip_low", glow=True)
+    # quatre pétales de roche articulés en bas, doublés de cristal : ils s'ouvrent pour tirer
+    for k, (name, ang) in enumerate((("north", 0), ("east", 90), ("south", 180), ("west", 270))):
+        holder = root.bone("petal_" + name + "_axis", (0, 18, 0), (0, ang, 0))
+        petal = holder.bone("petal_" + name, (0, 9, -5), (-28, 0, 0))
+        petal.cube((-5, 9, -8), (10, 14, 3), ROCK, name="petal", var=0.1, speck=(ROCKD, 0.3),
+                   faces={"south": INNER}, paint={"north": veins(10, 14, 3), "south": [(1, 1, 8, 12, PINK, True)]})
+        petal.cube((-4, 23, -7.5), (8, 3, 2), ROCKD, name="petal_top", var=0.1, speck=(ROCKL, 0.2))
+        petal.cube((-3, 26, -7), (2, 3, 1), PINKL, name="petal_spike", glow=True)
+        petal.cube((1, 25, -7), (2, 4, 1), PINK, name="petal_spike", glow=True)
+        petal.cube((-6, 11, -9), (2, 8, 2), ROCKL, name="petal_rib", var=0.08)
+        petal.cube((4, 11, -9), (2, 8, 2), ROCKL, name="petal_rib", var=0.08)
+    base = root.bone("base", (0, 9, 0))
+    taper(base, 0, 0, 5, [(6, 1, 6), (10, 2, 10), (12, 2, 12)], ROCK, "base_rock", var=0.1, speck=(ROCKD, 0.3))
+    for (x, z, L) in [(-4, -4, 5), (3, -3, 4), (-3, 3, 6), (3, 3, 4), (0, 0, 7)]:
+        base.cube((x - 0.5, 5 - L, z - 0.5), (1, L, 1), PINK, name="stalactite", glow=True, grad=PINKL)
+    ring = root.bone("orbit", (0, 18, 0), (12, 0, 8))
+    for k in range(8):
+        sh = ring.bone(f"orbit_shard_{k + 1}", (0, 18, 0), (0, k * 45, 0))
+        sh.cube((-0.5, 17 + (k % 2), -15), (1, 3, 1), ROCKD if k % 2 else PINK, name="orbit_shard", glow=(k % 2 == 0))
+        sh.cube((-1, 16, -15.5), (2, 1, 2), ROCKL, name="orbit_rock") if k % 3 == 0 else None
+    return m, "Tireur de cristal", "Hostile · champs de cristaux · géode flottante : 4 pétales qui s'ouvrent sur un cœur de cristal"
+
+
+@creature
+def shard_swarm():
+    m = Model("shard_swarm")
+    NUC = (60, 14, 60); r = random.Random(8)
+    core = m.bone("core", (0, 14, 0))
+    core.cube((-4, 10, -4), (8, 8, 8), NUC, name="nucleus", glow=True, grad=(150, 40, 150), var=0.1)
+    for k, (rx, ry, L, w) in enumerate([(0, 0, 7, 3), (90, 0, 6, 2), (-90, 0, 6, 3), (45, 45, 7, 2), (45, 200, 6, 2),
+                                         (-45, 120, 7, 3), (-40, 300, 6, 2), (180, 0, 5, 2), (30, 260, 5, 2), (-20, 40, 6, 2)]):
+        sp = core.bone(f"core_spike_{k + 1}", (0, 14, 0), (rx, ry, 0))
+        sp.cube((-(w + 1) / 2, 14, -(w + 1) / 2), (w + 1, L + 3, w + 1), PINK if k % 2 else (200, 70, 190), name="core_spike", glow=(k % 2 == 1),
+                grad=PINKL, var=0.06)
+        sp.cube((-0.5, 17 + L, -0.5), (1, 2, 1), PINKL, name="core_spike_tip", glow=True)
+    for ring_i, (tilt, roll, R, n) in enumerate(((20, 0, 13, 9), (-35, 30, 17, 8))):
+        ring = m.bone(f"ring_{ring_i + 1}", (0, 14, 0), (tilt, 0, roll))
+        for k in range(n):
+            sh = ring.bone(f"ring_{ring_i + 1}_shard_{k + 1}", (0, 14, 0), (0, k * 360 / n + ring_i * 20, r.uniform(-20, 20)))
+            L = r.choice([3, 4, 5])
+            sh.cube((-L / 2, 14, -R), (L, 1, 1), PINK, name="shard", glow=True, grad=PINKL)
+            sh.cube((L / 2, 14, -R), (2, 1, 1), PINKL, name="shard_tip", glow=True)
+    return m, "Essaim d'éclats", "Hostile · champs de cristaux · noyau hérissé, deux anneaux d'éclats (os ring_1, ring_2 à faire tourner)"
+
+
+@creature
+def shard_queen():
+    m = Model("shard_queen")
+    GOWN = (78, 46, 140); GOWND = (46, 26, 86); GOWNL = (112, 74, 188); MASK = (196, 186, 214); MASKD = (120, 108, 146)
+    CRACK = (255, 120, 235); r = random.Random(41)
+    def cracks(w, h, n):
+        out = []
+        for _ in range(n):
+            x, y = r.randrange(0, w), r.randrange(0, h)
+            for _k in range(r.randrange(3, 7)):
+                out.append((x, y, 1, 1, CRACK, True)); y += 1; x += r.choice([-1, 0, 1])
+        return out
+    gown = m.bone("gown", (0, 30, 0))
+    taper(gown, 0, 0, 2, [(16, 6, 16), (14, 8, 14), (12, 8, 12), (10, 8, 10)], GOWND, "gown_core", var=0.08)
+    for k in range(8):
+        holder = gown.bone(f"skirt_plate_{k + 1}_axis", (0, 30, 0), (0, k * 45 + 22.5, 0))
+        plate = holder.bone(f"skirt_plate_{k + 1}", (0, 30, -5), (14, 0, 0))
+        plate.cube((-4.5, 4, -7), (9, 26, 2), GOWN, name="skirt_plate", var=0.08, speck=(GOWNL, 0.2),
+                   paint={"north": cracks(9, 26, 3) + [(0, 0, 9, 1, GOWNL)]})
+        for i, L in enumerate((5, 3, 6, 4)):
+            plate.cube((-4 + i * 2.3, 4 - L, -6.5), (1, L, 1), PINK if i % 2 else (190, 90, 230), name="hem_shard", glow=True)
+    body = m.bone("body", (0, 40, 0))
+    body.cube((-4.5, 32, -3), (9, 11, 6), GOWND, name="corset", var=0.06,
+              paint={"north": [(1, i, 7, 1, GOWNL) for i in range(1, 11, 3)] + [(4, 0, 1, 11, CRACK, True)]})
+    body.cube((-2, 36, -4), (4, 4, 1), PINK, name="heart_crystal", glow=True, grad=PINKL)
+    body.cube((-6, 41, -3.5), (12, 3, 7), GOWN, name="shoulders", var=0.06)
+    for side, s in (("left", 1), ("right", -1)):
+        for i, (ang, L) in enumerate(((35, 8), (60, 6), (15, 6))):
+            sp = body.bone(f"pauldron_{side}_{i + 1}", (5 * s, 43, -1 + i), (0, 0, -ang * s))
+            sp.cube((5 * s - 0.5, 43, -1.5 + i), (1, L, 1), PINK if i == 0 else GOWNL, name="pauldron_spike", glow=(i == 0))
+    collar = body.bone("collar", (0, 43, 2), (-18, 0, 0))
+    for k, (x, L, rz) in enumerate([(-7, 9, 40), (-5, 14, 25), (-3, 18, 12), (-0.5, 21, 0), (2, 18, -12), (4, 14, -25), (6, 9, -40)]):
+        sp = collar.bone(f"collar_spike_{k + 1}", (x + 0.5, 43, 2.5), (0, 0, rz))
+        sp.cube((x, 43, 2), (1 if k % 2 else 2, L, 1), PINK if k % 2 else GOWNL, name="collar_spike",
+                glow=(k % 2 == 1), grad=PINKL if k % 2 else None)
+    head = body.bone("head", (0, 44, 0))
+    head.cube((-3, 44, -3), (6, 8, 6), MASK, name="mask", var=0.05,
+              paint={"north": [(0, 2, 6, 2, (30, 16, 46)), (0, 3, 2, 1, CRACK, True), (4, 3, 2, 1, CRACK, True),
+                               (1, 2, 1, 1, CRACK, True), (4, 2, 1, 1, CRACK, True),
+                               (1, 5, 1, 3, MASKD), (4, 5, 1, 3, MASKD), (2, 7, 2, 1, MASKD)]})
+    head.cube((-3.5, 49, -3.5), (7, 1, 7), MASKD, name="brow")
+    head.cube((-4, 45, -2), (1, 4, 1), PINK, name="cheek_shard", glow=True)
+    head.cube((3, 45, -2), (1, 4, 1), PINK, name="cheek_shard", glow=True)
+    crown = head.bone("crown", (0, 52, 0))
+    for k, (x, L, rz) in enumerate([(-3, 7, 22), (-1.5, 12, 10), (-0.5, 17, 0), (0.5, 12, -10), (2, 7, -22)]):
+        sp = crown.bone(f"crown_spike_{k + 1}", (x + 0.5, 52, 0), (-8, 0, rz))
+        sp.cube((x, 52, -0.5), (1, L, 1), PINKL if k == 2 else PINK, name="crown_spike", glow=True, grad=(255, 235, 252))
+    for side, s in (("left", 1), ("right", -1)):
+        x = 6 if s > 0 else -8
+        arm = body.bone("arm_" + side, (x + 1, 42, 0), (-8 if s < 0 else -50, 0, 12 * s))
+        arm.cube((x, 30, -1), (2, 12, 2), GOWNL, name="upper_arm", var=0.06)
+        fore = arm.bone("forearm_" + side, (x + 1, 30, 0), (-20, 0, 0))
+        fore.cube((x + 0.25, 19, -0.75), (2, 11, 2), GOWND, name="forearm", inflate=-0.25, paint={"north": [(0, 9, 2, 1, PINK, True)]})
+        for f in range(3):
+            fore.cube((x - 0.5 + f, 15, -1), (1, 4, 1), PINK, name="claw", glow=True)
+        if s < 0:
+            sc = body.bone("scepter", (-14, 20, -4))
+            sc.cube((-14.5, 2, -4.5), (1, 52, 1), GOWND, name="scepter_shaft",
+                    paint={"north": [(0, i, 1, 1, PINK, True) for i in range(2, 52, 7)]}, inflate=0.2)
+            taper(sc, -14, -4, 54, [(3, 2, 3), (5, 3, 5), (3, 4, 3), (1, 4, 1)], PINK, "scepter_head", glow=True, grad=PINKL)
+            for k in range(4):
+                sp = sc.bone(f"scepter_spike_{k + 1}", (-14, 57, -4), (30, k * 90, 0))
+                sp.cube((-14.5, 57, -4.5), (1, 5, 1), PINKL, name="scepter_spike", glow=True)
+        if s > 0:
+            orb = fore.bone("orb", (x + 1, 10, 0))
+            orb.cube((x - 1.5, 8, -2.5), (5, 5, 5), PINK, name="orb", glow=True, grad=PINKL)
+            orb.cube((x + 0.5, 14, -0.5), (1, 1, 1), PINKL, name="orb_spark", glow=True)
+    for side, s in (("left", 1), ("right", -1)):
+        wing = body.bone("wing_" + side, (2 * s, 40, 3), (15, 25 * s, 0))
+        for k in range(8):
+            ang = -5 + k * 14
+            L = 13 + (7 - abs(4 - k)) * 2
+            ray = wing.bone(f"wing_{side}_shard_{k + 1}", (2 * s, 40, 3), (0, 0, (ang - 90) * s))
+            col = [GOWNL, PINK, GOWNL, PINKL, PINK, GOWNL, PINK, GOWNL][k]
+            ray.cube((2 * s - 0.5, 40, 2.5), (1, L, 1), col, name="wing_shard", glow=(col != GOWNL), grad=PINKL if col != GOWNL else None)
+    ring = m.bone("ring", (0, 0, 0))
+    for k in range(12):
+        b = ring.bone(f"ring_shard_{k + 1}", (0, 0, 0), (0, k * 30, 0))
+        b.cube((-0.5, 3 + (k % 3) * 3, -24), (1, 5 + k % 2 * 3, 1), PINK if k % 2 else GOWNL, name="ring_shard", glow=(k % 2 == 1))
+    return m, "Reine des éclats", "Boss · champs de cristaux · masque sans bouche, robe de plaques de cristal, sceptre et orbe"
+
+
+@creature
+def rift_creature():
+    m = Model("rift_creature")
+    VO = (32, 16, 46); VOL = (60, 34, 84); VOD = (18, 8, 28); FR = (236, 170, 224); FRD = (190, 112, 180)
+    TEETH = (238, 232, 240); IRIS = (170, 90, 230)
+    r = random.Random(77)
+    def spots(w, h, n):
+        return [(r.randrange(0, w), r.randrange(0, h), 1, 1, MAG, True) for _ in range(n)]
+    body = m.bone("body", (0, 72, 0))
+    widths = [10, 20, 28, 34, 38, 40, 40, 38, 34, 28, 20, 10]
+    y0 = 42
+    for k, w in enumerate(widths):
+        y = y0 + k * 5
+        body.cube((-(w + 6) / 2, y, -4), (w + 6, 5, 9), FR, name="frame", var=0.06, speck=(FRD, 0.2), faces={"south": VOL})
+        if 0 < k < len(widths) - 1:
+            body.cube((-w / 2 + 1, y, -5), (w - 2, 5, 1), VOD, name="void", var=0.1, speck=(VOL, 0.12),
+                      paint={"north": [(r.randrange(0, w - 2), r.randrange(0, 5), 1, 1, (130, 80, 170), True) for _ in range(3)]})
+        bw = int(w * 0.8)
+        body.cube((-bw / 2, y, 5), (bw, 5, 10), VO, name="back_mass", var=0.1, speck=(VOL, 0.2),
+                  paint={"south": spots(bw, 5, 3), "up": spots(bw, 10, 2)})
+    for k in range(4):
+        y = 52 + k * 9
+        for s in (1, -1):
+            body.cube((s * 21 - (2 if s > 0 else 0), y, -2), (2, 3, 14), FRD, name="rib")
+    eye = body.bone("eye", (0, 72, -6))
+    eye.cube((-11, 62, -7), (22, 20, 2), TEETH, name="sclera", var=0.04,
+             paint={"north": [(i, 0, 1, 2, (200, 190, 210)) for i in range(0, 22, 2)] + [(i, 18, 1, 2, (200, 190, 210)) for i in range(1, 22, 2)]})
+    eye.cube((-6, 66, -8), (12, 12, 1), IRIS, name="iris", glow=True, grad=(215, 150, 255),
+             paint={"north": [(5, 1, 2, 10, DARK, False), (4, 4, 4, 4, DARK, False)]})
+    for i in range(10):
+        eye.cube((-10 + i * 2.1, 59, -7.5), (1, 3, 1), TEETH, name="tooth")
+        eye.cube((-9 + i * 2.1, 82, -7.5), (1, 3, 1), TEETH, name="tooth")
+    crown = body.bone("crown", (0, 102, 0))
+    for k, (x, h, rz) in enumerate([(-10, 10, 35), (-6, 16, 20), (-3, 20, 8), (0, 24, 0), (3, 20, -8), (6, 16, -20), (10, 10, -35)]):
+        sp = crown.bone(f"crown_spike_{k + 1}", (x, 100, 0), (-10, 0, rz))
+        sp.cube((x - 1.5, 100, -1.5), (3, h, 3), FR, name="crown_spike", var=0.05, paint={"up": [(0, 0, 3, 3, PINK, True)]})
+    for side, s in (("left", 1), ("right", -1)):
+        sx = 22 if s > 0 else -34
+        sh = m.bone("shoulder_" + side, (sx + 6, 84, 4))
+        sh.cube((sx, 78, -2), (12, 12, 12), VO, name="shoulder", var=0.1, speck=(VOL, 0.2), paint={"up": spots(12, 12, 4)})
+        x = sx + 1.5
+        arm = sh.bone("arm_" + side, (x + 4.5, 86, 4), (0, 0, -50 * s))
+        arm.cube((x, 86, -0.5), (9, 30, 9), VO, name="upper_arm", var=0.1, speck=(VOL, 0.2),
+                 paint={"north": spots(9, 30, 6), "east": spots(9, 30, 5), "west": spots(9, 30, 5)})
+        fa = arm.bone("forearm_" + side, (x + 4.5, 116, 4), (0, 0, 105 * s))
+        fa.cube((x + 1, 116, 0.5), (7, 28, 7), VO, name="forearm", var=0.1, speck=(VOL, 0.2), paint={"north": spots(7, 28, 5)})
+        for c in range(4):
+            cl = fa.bone(f"claw_{side}_{c + 1}", (x + 4.5, 144, 1 + c * 2), (0, (c - 1.5) * 18, -25 * s))
+            cl.cube((x + 3.5, 144, c * 2), (2, 12, 2), VOL, name="claw", paint={"east": [(0, 0, 2, 3, FR)], "west": [(0, 0, 2, 3, FR)]})
+    for k in range(10):
+        ang = k * 36 + 18
+        t = m.bone(f"tentacle_{k + 1}", (0, 44, 6), (0, ang, 0))
+        t1 = t.bone(f"tentacle_{k + 1}_base", (0, 44, 0), (-50, 0, 0))
+        t1.cube((-3, 30, -3), (6, 14, 6), VO, name="tentacle", var=0.1, speck=(VOL, 0.2), paint={"north": spots(6, 14, 3)})
+        t2 = t1.bone(f"tentacle_{k + 1}_mid", (0, 30, 0), (r.uniform(-35, 15), 0, r.uniform(-20, 20)))
+        t2.cube((-2.5, 17, -2.5), (5, 13, 5), VO, name="tentacle", var=0.1, speck=(VOL, 0.2), paint={"north": spots(5, 13, 3)})
+        t3 = t2.bone(f"tentacle_{k + 1}_end", (0, 17, 0), (r.uniform(-40, 25), 0, r.uniform(-25, 25)))
+        t3.cube((-2, 5, -2), (4, 12, 4), VOL, name="tentacle", var=0.1, paint={"north": spots(4, 12, 2)})
+        t4 = t3.bone(f"tentacle_{k + 1}_tip", (0, 5, 0), (r.uniform(-40, 30), 0, r.uniform(-30, 30)))
+        t4.cube((-1, -5, -1), (2, 10, 2), VOL, name="tentacle_tip", paint={"down": [(0, 0, 2, 2, MAG, True)]})
+    cubes = m.bone("floating_cubes", (0, 72, 0))
+    for k in range(14):
+        sz = r.choice([3, 4, 5])
+        ang = k / 14 * 6.283; R = r.uniform(36, 48)
+        cubes.cube((math.cos(ang) * R, r.uniform(40, 120), math.sin(ang) * R * 0.6), (sz, sz, sz),
+                   MAG if sz > 3 else MAGL, name="rift_cube", glow=True, grad=MAGL)
+    for k, (x, y, z, h) in enumerate([(44, 112, -6, 22), (-50, 46, -4, 18), (40, 30, 10, 14)]):
+        rf = m.bone(f"small_rift_{k + 1}", (x, y, z), (0, 20 if k % 2 else -20, 0))
+        rf.cube((x - 3, y - h / 2, z), (6, h, 1), FR, name="small_rift_frame")
+        rf.cube((x - 2, y - h / 2 + 1, z - 0.5), (4, h - 2, 1), VOD, name="small_rift_void")
+    return m, "Créature de la faille", "Boss final · abîme · œil géant, masse de vide, bras griffus, dix tentacules"
+
+
+@creature
+def abyss_prowler():
+    m = Model("abyss_prowler")
+    r = random.Random(19)
+    SMOKE = (50, 36, 70)
+    def stripes(w, h, n):
+        out = []
+        for k in range(n):
+            x = int((k + 0.5) * w / n)
+            for y in range(r.randrange(1, 3), h - r.randrange(1, 3)):
+                out.append((x + (y % 2), y, 1, 1, MAG, True))
+        return out
+    body = m.bone("body", (0, 15, 0))
+    body.cube((-5, 11, -13), (10, 10, 11), VOID, name="chest", var=0.08, speck=(VOIDL, 0.15),
+              paint={"east": stripes(11, 10, 3), "west": stripes(11, 10, 3), "north": [(3, 6, 4, 4, VOIDD)]})
+    body.cube((-3.5, 12, -2), (7, 7, 8), VOID, name="waist", var=0.08, speck=(VOIDL, 0.15),
+              paint={"east": stripes(8, 7, 2), "west": stripes(8, 7, 2)})
+    body.cube((-4.5, 11, 6), (9, 9, 7), VOID, name="hips", var=0.08, speck=(VOIDL, 0.15),
+              paint={"east": stripes(7, 9, 2), "west": stripes(7, 9, 2)})
+    body.cube((-5.5, 19, -11), (3, 3, 8), VOIDL, name="shoulder_hump", var=0.08)
+    body.cube((2.5, 19, -11), (3, 3, 8), VOIDL, name="shoulder_hump", var=0.08)
+    for k, (z, L) in enumerate([(-10, 3), (-7, 5), (-4, 4), (-1, 3), (2, 4), (5, 3), (8, 2)]):
+        sp = body.bone(f"spine_{k + 1}", (0, 20 if z < -2 else 19, z + 0.5), (35, 0, 0))
+        sp.cube((-0.5, 20 if z < -2 else 19, z), (1, L, 1), MAG, name="spine_crystal", glow=True, grad=MAGL)
+    for (x, y, z, sz) in [(-6, 16, 4, 2), (5, 14, 8, 2), (-5, 12, 11, 1), (4, 18, -4, 1)]:
+        body.cube((x, y, z), (sz, sz, sz), SMOKE, name="wisp", alpha=140)
+    neck = m.bone("neck", (0, 17, -12), (15, 0, 0))
+    neck.cube((-3, 13, -17), (6, 7, 6), VOID, var=0.08, speck=(VOIDL, 0.1))
+    head = neck.bone("head", (0, 16, -17), (-15, 0, 0))
+    head.cube((-3.5, 13, -24), (7, 6, 8), VOID, name="skull", var=0.06, speck=(VOIDL, 0.1),
+              paint={"north": [(1, 1, 2, 1, WHITE, True), (4, 1, 2, 1, WHITE, True), (0, 0, 7, 1, VOIDD), (1, 4, 5, 2, VOIDD)],
+                     "east": [(5, 1, 2, 1, MAG, True)], "west": [(1, 1, 2, 1, MAG, True)]})
+    head.cube((-2.5, 13, -27), (5, 3, 3), VOIDD, name="snout", paint={"north": [(1, 2, 1, 1, MAG, True), (3, 2, 1, 1, MAG, True)]})
+    head.cube((-2, 12, -27), (1, 2, 1), WHITE, name="fang")
+    head.cube((1, 12, -27), (1, 2, 1), WHITE, name="fang")
+    for side, x, s in (("left", 2, 1), ("right", -4, -1)):
+        ear = head.bone("ear_" + side, (x + 1, 19, -18), (40, 0, -10 * s))
+        ear.cube((x, 19, -19), (2, 4, 1), VOIDL, name="ear", paint={"north": [(0, 0, 2, 1, MAG, True)]})
+    jaw = head.bone("jaw", (0, 13, -18), (18, 0, 0))
+    jaw.cube((-2.5, 11, -26), (5, 2, 8), VOIDD, paint={"up": [(i % 2 * 4, i, 1, 1, WHITE) for i in range(0, 8, 2)]})
+    def leg(name, x, z, up, low, back):
+        L = m.bone(name, (x + up[0] / 2, 14, z + up[2] / 2), (back, 0, 0))
+        L.cube((x, 14 - up[1], z), up, VOID, name="upper", var=0.08, speck=(VOIDL, 0.12))
+        lo = L.bone(name + "_lower", (x + up[0] / 2, 14 - up[1], z + up[2] / 2), (-back * 1.6, 0, 0))
+        lx = x + (up[0] - low[0]) / 2; lz = z + (up[2] - low[2]) / 2
+        lo.cube((lx, 14 - up[1] - low[1], lz), low, VOID, name="lower", var=0.08, speck=(VOIDL, 0.12))
+        py = 14 - up[1] - low[1] - 2
+        lo.cube((lx - 0.5, py, lz - 1.5), (low[0] + 1, 2, low[2] + 2), VOIDD, name="paw")
+        for c in range(3):
+            lo.cube((lx - 0.5 + c * (low[0] / 2), py, lz - 2.5), (1, 1, 1), WHITE, name="claw")
+    leg("leg_front_left", 1.5, -11, (4, 6, 4), (3, 6, 3), 0)
+    leg("leg_front_right", -5.5, -11, (4, 6, 4), (3, 6, 3), 0)
+    leg("leg_back_left", 1.5, 7, (4, 6, 5), (3, 6, 3), 15)
+    leg("leg_back_right", -5.5, 7, (4, 6, 5), (3, 6, 3), 15)
+    prev, z, piv = body, 13, 16
+    for k, (w, L, rot) in enumerate([(3, 7, -15), (3, 7, -8), (2, 7, 18), (2, 6, 22)]):
+        t = prev.bone("tail" if k == 0 else f"tail_{k + 1}", (0, piv, z), (rot, 0, 0))
+        t.cube((-w / 2, piv - w / 2, z), (w, w, L), VOID if k < 2 else VOIDD, name="tail_segment", var=0.08,
+               paint={"up": [(0, L - 2, w, 1, MAG, True)]})
+        prev, z = t, z + L
+    prev.cube((-2, piv - 2, z - 1), (4, 4, 4), MAG, name="tail_orb", glow=True, grad=MAGL)
+    prev.cube((-1, piv - 1, z + 3), (2, 2, 2), SMOKE, name="tail_wisp", alpha=140)
+    return m, "Rôdeur de l'abîme", "Hostile · abîme · fauve du vide : épaules hautes, crêtes de cristal, gueule ouverte, queue à orbe"
+
+
+@creature
+def petrified_sentinel():
+    m = Model("petrified_sentinel")
+    ST = (128, 126, 136); STD = (92, 90, 102); STL = (156, 154, 164); MOSSL = (96, 160, 96)
+    r = random.Random(23)
+    def cracks(w, h, n):
+        out = []
+        for _ in range(n):
+            x, y = r.randrange(0, w), r.randrange(0, h)
+            for _k in range(r.randrange(2, 5)):
+                out.append((x, y, 1, 1, CYAN, True)); x += r.choice([-1, 1]); y += r.choice([0, 1])
+        return out
+    body = m.bone("body", (0, 24, 0))
+    body.cube((-6, 18, -11), (12, 12, 10), ST, name="chest", var=0.1, speck=(STD, 0.25),
+              paint={"north": cracks(12, 12, 2) + [(3, 2, 6, 6, STD)], "east": cracks(10, 12, 2), "west": cracks(10, 12, 2)})
+    body.cube((-5.5, 19, -1), (11, 10, 11), ST, name="barrel", var=0.1, speck=(STD, 0.25),
+              paint={"east": cracks(11, 10, 2), "west": cracks(11, 10, 2)})
+    body.cube((-5.5, 18, 10), (11, 11, 6), ST, name="haunch", var=0.1, speck=(STD, 0.25))
+    for (z, w) in [(-10, 13), (-4, 12), (2, 12), (8, 12)]:
+        body.cube((-w / 2, 29.5 if z < -2 else 28.5, z), (w, 1, 5), STL, name="back_plate", var=0.08, speck=(STD, 0.2))
+    body.cube((-4, 30.5, -9), (6, 1, 5), MOSS, name="moss", var=0.15, speck=(MOSSL, 0.3))
+    body.cube((-1, 29.5, 4), (6, 1, 6), MOSS, name="moss", var=0.15, speck=(MOSSL, 0.3))
+    for (x, z, L) in [(-7, -6, 3), (6, -3, 4), (-7, 4, 2), (6, 8, 3), (-7, 12, 3)]:
+        body.cube((x, 29 - L, z), (1, L, 1), MOSS, name="moss_strand", var=0.15)
+    for c, (cx, cz) in enumerate([(-2, -7), (2, 1), (-1, 9)]):
+        for k, (rx, rz, L) in enumerate([(0, 0, 6), (25, -20, 4), (-20, 25, 4)]):
+            cr = body.bone(f"crystal_cluster_{c + 1}_{k + 1}", (cx + 0.5, 30, cz + 0.5), (rx, 0, rz))
+            cr.cube((cx - 0.5 + (k == 0) * 0, 30, cz - 0.5), (2 if k == 0 else 1, L, 2 if k == 0 else 1), CYAN,
+                    name="back_crystal", glow=True, grad=CYANL)
+    tail = body.bone("tail", (0, 27, 16), (-20, 0, 0))
+    tail.cube((-1.5, 24, 16), (3, 4, 2), STD)
+    tail.cube((-0.5, 27, 17), (1, 3, 1), CYAN, name="tail_crystal", glow=True)
+    neck = m.bone("neck", (0, 27, -9), (-30, 0, 0))
+    neck.cube((-3, 25, -13), (6, 13, 6), ST, var=0.1, speck=(STD, 0.2), paint={"north": cracks(6, 13, 2) + [(1, 3, 4, 3, MOSS)]})
+    for k in range(4):
+        neck.cube((-1, 27 + k * 3, -8), (2, 3, 2), STL, name="mane_slab", var=0.08)
+    head = neck.bone("head", (0, 38, -10), (30, 0, 0))
+    head.cube((-3.5, 35, -17), (7, 6, 9), ST, name="skull", var=0.08, speck=(STD, 0.15),
+              paint={"east": [(1, 1, 3, 2, (40, 38, 48)), (2, 1, 1, 1, CYAN, True)],
+                     "west": [(5, 1, 3, 2, (40, 38, 48)), (6, 1, 1, 1, CYAN, True)], "up": [(1, 1, 5, 3, MOSS)]})
+    head.cube((-2.5, 35, -21), (5, 4, 4), STD, name="muzzle", paint={"north": [(1, 2, 1, 1, (40, 38, 48)), (3, 2, 1, 1, (40, 38, 48))]})
+    head.cube((-0.5, 41, -15), (1, 2, 1), CYAN, name="brow_crystal", glow=True)
+    jaw = head.bone("jaw", (0, 35, -12), (10, 0, 0))
+    jaw.cube((-2, 33.5, -20), (4, 2, 7), STD)
+    for side, s in (("left", 1), ("right", -1)):
+        ear = head.bone("ear_" + side, (3 * s, 40, -10), (0, 0, -50 * s))
+        ear.cube((3 * s - 1, 40, -10.5), (2, 3, 1), STD, name="ear")
+        ant = head.bone("antler_" + side, (2 * s, 41, -12), (-18, 0, -28 * s))
+        x = 1 if s > 0 else -3
+        ant.cube((x, 41, -13), (2, 7, 2), STL, name="antler_base", var=0.08, speck=(STD, 0.2))
+        ant.cube((x + 0.5, 48, -12.5), (1, 15, 1), CYAN, name="antler", glow=True, grad=CYANL)
+        for (y, l, rz, rx) in [(44, 7, -60, -20), (49, 8, -45, 15), (53, 6, -55, -15), (57, 5, -40, 10), (50, 5, 50, 0)]:
+            br = ant.bone(f"antler_{side}_tine", (x + 1, y, -12), (rx, 0, rz * s))
+            br.cube((x + 0.5, y, -12.5), (1, l, 1), CYAN, name="tine", glow=True, grad=CYANL)
+        ant.cube((x, 63, -13), (2, 1, 2), CYANL, name="antler_tip", glow=True)
+    for name, x, z in [("leg_front_left", 2, -9), ("leg_front_right", -6, -9), ("leg_back_left", 2, 10), ("leg_back_right", -6, 10)]:
+        leg = m.bone(name, (x + 2, 20, z + 2))
+        leg.cube((x, 12, z), (4, 8, 4), ST, name="upper", var=0.1, speck=(STD, 0.25), paint={"north": cracks(4, 8, 1)})
+        knee = leg.bone(name + "_lower", (x + 2, 12, z + 2))
+        knee.cube((x + 0.5, 3, z + 0.5), (3, 9, 3), ST, name="lower", var=0.1, speck=(STD, 0.2))
+        knee.cube((x, 0, z), (4, 3, 4), STD, name="hoof", paint={"north": [(0, 0, 4, 1, CYAN, True)], "east": [(0, 0, 4, 1, CYAN, True)], "west": [(0, 0, 4, 1, CYAN, True)]})
+        knee.cube((x - 0.25, 11, z - 0.25), (4, 2, 4), STL, name="knee", inflate=0.0)
+    return m, "Sentinelle pétrifiée", "Hostile · forêt pétrifiée · cerf de pierre : plaques, mousse, fissures de cristal, grands bois"
+
+
+@creature
+def bark_larva():
+    m = Model("bark_larva")
+    RED = (196, 82, 112); RD = (140, 52, 82); SEAM = (120, 235, 255)
+    prev = None
+    z = -12
+    sizes = [(7, 5), (8, 6), (8, 6), (7, 5), (6, 5), (5, 4), (4, 3)]
+    for i, (w, h) in enumerate(sizes):
+        col = BARK if i % 2 else BARKD
+        pv = (0, 2 + h / 2, z)
+        seg = prev.bone(f"segment_{i + 1}", pv) if prev else m.bone(f"segment_{i + 1}", pv)
+        seg.cube((-w / 2, 2, z), (w, h, 4), col, name="segment", var=0.1, speck=(STONED, 0.15),
+                 paint={"east": [(0, 1, 4, 1, scale(col, 0.7))], "west": [(0, 1, 4, 1, scale(col, 0.7))]})
+        seg.cube((-w / 2 - 1, 1 + h, z - 0.5), (w + 2, 2, 4), BARKD if i % 2 else STONED, name="dorsal_plate", var=0.1,
+                 speck=(BARK, 0.25), paint={"up": [(w // 2, 0, 2, 4, scale(BARKD, 0.8))]})
+        if i % 2 == 0 and i < 6:
+            seg.cube((-0.5, 3 + h, z + 1), (1, 2, 1), STONED, name="plate_spike")
+            seg.cube((-w / 2 - 1, 2 + h, z + 1), (1, 2, 1), STONED, name="plate_spike")
+            seg.cube((w / 2, 2 + h, z + 1), (1, 2, 1), STONED, name="plate_spike")
+        if i > 0:
+            seg.cube((-w / 2 + 0.5, 2.5, z - 0.5), (w - 1, h - 1, 1), SEAM, name="seam", glow=True, inflate=-0.1)
+        if i < 6:
+            for side, s in (("left", 1), ("right", -1)):
+                lg = seg.bone(f"leg_{i + 1}_{side}", (s * w / 2, 3, z + 2), (0, 0, -25 * s))
+                lx = w / 2 if s > 0 else -w / 2 - 3
+                lg.cube((lx, 2.5, z + 1.5), (3, 1, 1), BARKD, name="leg_upper")
+                ft = lg.bone(f"leg_{i + 1}_{side}_lower", (s * (w / 2 + 3), 3, z + 2), (0, 0, 40 * s))
+                fx = w / 2 + 2 if s > 0 else -w / 2 - 3
+                ft.cube((fx, 0, z + 1.5), (1, 3, 1), STONED, name="leg_lower")
+        prev = seg
+        z += 4
+    prev.cube((-1, 2.5, z), (2, 2, 3), STONED, name="tail_spike")
+    prev.cube((-0.5, 3, z + 3), (1, 1, 2), SEAM, name="tail_tip", glow=True)
+    head = m.bone("head", (0, 5, -12))
+    head.cube((-3.5, 2, -17), (7, 6, 5), RED, var=0.06, faces={"up": RD},
+              paint={"north": [(1, 1, 1, 1, CYAN, True), (5, 1, 1, 1, CYAN, True), (2, 0, 1, 1, CYAN, True), (4, 0, 1, 1, CYAN, True),
+                               (2, 3, 3, 3, (40, 10, 24))]})
+    head.cube((-4, 6, -16), (8, 2, 4), RD, name="head_plate", var=0.06)
+    for side, s in (("left", 1), ("right", -1)):
+        an = head.bone("antenna_" + side, (1.5 * s, 8, -15), (-40, 0, -25 * s))
+        an.cube((1.5 * s - 0.5, 8, -15.5), (1, 5, 1), RD, name="antenna")
+        an.cube((1.5 * s - 0.5, 13, -15.5), (1, 1, 1), CYAN, name="antenna_tip", glow=True)
+        mb = head.bone("mandible_" + side, (2.5 * s, 3, -17), (0, 30 * s, 0))
+        x = 1.5 if s > 0 else -3.5
+        mb.cube((x, 2, -21), (2, 2, 4), BARKD, name="mandible")
+        tip = mb.bone(f"mandible_{side}_tip", (x + 1, 3, -21), (0, -70 * s, 0))
+        tip.cube((x + 0.5, 2.5, -24), (1, 1, 3), (230, 226, 220), name="mandible_tip")
+    return m, "Larve d'écorce", "Hostile · forêt pétrifiée · 7 segments à plaques, joints lumineux, pattes articulées, mandibules"
 
 
 def build(name):

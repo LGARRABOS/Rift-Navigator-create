@@ -31,14 +31,18 @@ def rad(d):
     return f(math.radians(d)) if d else "0.0F"
 
 models_java, entries = [], []
+SKIP = {"rift_ray_saddle"}  # couche de selle : modèle seul, pas d'entité de vitrine
 for fn_name in CR.C:
+    if fn_name in SKIP:
+        continue
     m, title, sub = CR.C[fn_name]()
     m.paint()
     mid = m.name
     # textures
-    m.tex.save(f"{RDIR}/textures/entity/showcase/{mid}.png")
-    if m.has_glow:
-        m.glow.save(f"{RDIR}/textures/entity/showcase/{mid}_glow.png")
+    if "--functions-only" not in sys.argv:
+        m.tex.save(f"{RDIR}/textures/entity/showcase/{mid}.png")
+        if m.has_glow:
+            m.glow.save(f"{RDIR}/textures/entity/showcase/{mid}_glow.png")
     with open(f"{RDIR}/models/item/showcase_{mid}_spawn_egg.json", "w") as fh:
         fh.write('{\n  "parent": "minecraft:item/template_spawn_egg"\n}\n')
     lines = [f"    static LayerDefinition {''.join(w.capitalize() for w in mid.split('_'))[0].lower() + ''.join(w.capitalize() for w in mid.split('_'))[1:]}() {{",
@@ -85,7 +89,7 @@ for fn_name in CR.C:
     for c in m.cubes:
         xs += [c.frm[0], c.to[0]]; ys += [c.frm[1], c.to[1]]; zs += [c.frm[2], c.to[2]]
     w = min(3.0, max(0.4, max(max(xs) - min(xs), max(zs) - min(zs)) / 16 * 0.6))
-    h = min(6.0, max(0.3, (max(ys)) / 16))
+    h = min(8.0, max(0.3, (max(ys)) / 16))
     shadow = round(min(2.5, w * 0.5), 2)
     bg, fg = EGG.get(fn_name, (0x553377, 0xFF66FF))
     entries.append((mid, title, sub.split("·")[0].strip(), w, h, shadow, mid in FLYING, m.has_glow, bg, fg, meth))
@@ -149,3 +153,30 @@ public final class ShowcaseCreatures {{
 }}
 """)
 print("ok", len(entries))
+
+# fonctions de la vitrine : toutes les créatures en ligne devant le joueur, et leur suppression
+FDIR = f"{REPO}/src/dev/resources/data/riftnavigator/function"
+os.makedirs(FDIR, exist_ok=True)
+spans = []
+for fn_name in CR.C:
+    if fn_name in SKIP:
+        continue
+    m, _, _ = CR.C[fn_name]()
+    xs = [v for c in m.cubes for v in (c.frm[0], c.to[0])]
+    spans.append((m.name, (max(xs) - min(xs)) / 16))
+gap = 1.5
+total = sum(s for _, s in spans) + gap * (len(spans) - 1)
+x = total / 2  # ^x positif = à gauche du joueur : on commence à gauche
+lines = ["# Vitrine de dev : les 18 créatures de The Rift en ligne, à 14 blocs devant le joueur (généré par gen_java.py)",
+         "function riftnavigator:showcase_clear"]
+for name, s in spans:
+    cx = x - s / 2
+    lines.append(f"execute rotated ~ 0 run summon riftnavigator:showcase_{name} ^{cx:.1f} ^ ^14 {{Tags:[\"rift_showcase\"]}}")
+    x -= s + gap
+lines.append("execute as @e[tag=rift_showcase] at @s rotated as @p run tp @s ~ ~ ~ ~180 0")
+lines.append('tellraw @s {"text":"Vitrine : 18 créatures (de gauche à droite : passives, monture, hostiles, boss). /function riftnavigator:showcase_clear pour les retirer.","color":"light_purple"}')
+open(f"{FDIR}/showcase.mcfunction", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+open(f"{FDIR}/showcase_clear.mcfunction", "w", encoding="utf-8").write(
+    "# Retire toutes les créatures de la vitrine (généré par gen_java.py)\n"
+    + "\n".join(f"kill @e[type=riftnavigator:showcase_{n}]" for n, _ in spans) + "\n")
+print("functions", round(total, 1), "blocs")

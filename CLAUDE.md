@@ -149,6 +149,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `src/dev/java/.../dev/showcase` (source set `dev`, hors du jar ; `ShowcaseModels` et `ShowcaseCreatures` générés par
   `outil/gen_java.py <racine du dépôt>`, avec les textures de `src/dev/resources/.../textures/entity/showcase`). Entités sans IA
   `riftnavigator:showcase_<id>` et œufs « Vitrine : … » dans l'onglet, enregistrés par `RegisterEvent` sans toucher à `RiftContent`.
+  V2 (retours de Luc du 20 décembre 2026) : raie sans selle (selle = modèle à part `rift_ray_saddle`, couche comme le
+  cheval, absente de la vitrine), tireur refait (géode à pétales), essaim et reine sans visage « sympa », créature de la
+  faille plus massive, rôdeur / sentinelle / larve détaillés. `/function riftnavigator:showcase` (et `showcase_clear`) :
+  les 18 en ligne à 14 blocs devant le joueur (`src/dev/resources/data/riftnavigator/function`, générés par `gen_java.py`).
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons

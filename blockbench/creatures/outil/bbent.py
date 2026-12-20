@@ -51,7 +51,8 @@ class Cube:
         self.name = name or bone.name
         self.uuid = uid()
         self.uv = (0, 0)
-        self.seed = seed if seed is not None else random.random()
+        import zlib
+        self.seed = seed if seed is not None else zlib.crc32(f'{bone.name}|{self.name}|{frm}|{size}'.encode()) / 2**32
         bone.children.append(self)
 
     @property
