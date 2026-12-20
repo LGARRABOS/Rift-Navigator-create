@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_stairs",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "riftnavigator:mist_planks"
+    }
+  },
+  "result": {
+    "id": "riftnavigator:mist_stairs",
+    "count": 4
+  }
+}

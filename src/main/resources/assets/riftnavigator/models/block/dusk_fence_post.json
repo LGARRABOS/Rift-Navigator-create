@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "riftnavigator:block/dusk_planks"
+  }
+}

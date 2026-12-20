@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "riftnavigator:block/mist_planks",
+    "top": "riftnavigator:block/mist_planks",
+    "side": "riftnavigator:block/mist_planks"
+  }
+}

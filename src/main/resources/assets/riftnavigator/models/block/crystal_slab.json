@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "riftnavigator:block/crystal_planks",
+    "top": "riftnavigator:block/crystal_planks",
+    "side": "riftnavigator:block/crystal_planks"
+  }
+}

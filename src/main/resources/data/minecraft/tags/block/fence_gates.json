@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "riftnavigator:rift_fence_gate",
+    "riftnavigator:crystal_fence_gate",
+    "riftnavigator:mist_fence_gate",
+    "riftnavigator:dusk_fence_gate"
+  ]
+}

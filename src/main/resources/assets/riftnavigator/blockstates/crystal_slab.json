@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "riftnavigator:block/crystal_slab"
+    },
+    "type=top": {
+      "model": "riftnavigator:block/crystal_slab_top"
+    },
+    "type=double": {
+      "model": "riftnavigator:block/crystal_planks"
+    }
+  }
+}

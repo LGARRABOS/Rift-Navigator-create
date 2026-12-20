@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_door",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "riftnavigator:rift_planks"
+    }
+  },
+  "result": {
+    "id": "riftnavigator:rift_door",
+    "count": 3
+  }
+}

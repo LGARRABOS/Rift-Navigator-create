@@ -170,6 +170,17 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `/rift blocks` (debug, `command/BlockGallery`) : tous les blocs du mod devant le joueur, une rangée par famille
   (classées d'après l'identifiant), un bloc sur deux, nom de famille en `text_display` (tag `rift_gallery`), fluide
   dans un bassin de verre. Les ancres posées ainsi s'inscrivent au registre sans propriétaire.
+  Bois de The Rift (20 décembre 2026, planches validées par Luc, `blockbench/wood` : `wood.py`, `wood2.py`, textures ;
+  les PNG validés font foi, `wood2.py` ne les refait pas au pixel près) : `content/WoodContent`, quatre essences
+  (`Species`) : bois de faille `rift_*`, forêt pétrifiée `petrified_log/wood` + `crystal_*` (pas de porte ni de
+  trappe), bois de brume `mist_*` et de crépuscule `dusk_*` (construction, pas de pousse faute de texture). Par
+  essence : bûche, bois, planches, dalle, escalier, barrière, portillon, porte, trappe, feuilles, pousse
+  (`RiftSaplingBlock` : seulement sur `riftnavigator:rift_soil` ; arbres `worldgen/configured_feature/rift_tree` et
+  `petrified_tree`). Portes, trappes et portillons réutilisent `BlockSetType.OAK` / `WoodType.OAK` (sons du chêne).
+  Tags vanilla (logs(_that_burn), planks, wooden_*, fence_gates, leaves, saplings, mineable/axe et hoe) + tags
+  `riftnavigator:<essence>_logs` ; recettes `recipe/crafting/wood`. Ressources générées par `tools/make_wood.py`
+  (réutilise les fonctions de `make_deco.py` et `make_terrain.py`), icônes de porte dessinées dans `textures/item`.
+  Non inflammable pour l'instant (pas d'enregistrement auprès du feu).
   **Non compilé** : la session cloud du 20 décembre n'avait pas accès aux dépôts Maven ; poussé sur `main` à la demande de Luc.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 

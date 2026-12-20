@@ -37,7 +37,19 @@ final class BlockGallery {
     }
 
     /** Famille d'un bloc, d'apres son identifiant. L'ordre des familles est celui de la premiere rencontree. */
+    private static final java.util.regex.Pattern WOOD = java.util.regex.Pattern.compile(
+            "(rift|petrified|crystal|mist|dusk)_(log|wood|planks|slab|stairs|fence|fence_gate|door|trapdoor|leaves|sapling)");
+
     private static String family(String path) {
+        java.util.regex.Matcher wood = WOOD.matcher(path);
+        if (wood.matches()) {
+            return switch (wood.group(1)) {
+                case "rift" -> "Bois de faille";
+                case "mist" -> "Bois de brume";
+                case "dusk" -> "Bois de crepuscule";
+                default -> "Foret petrifiee";
+            };
+        }
         if (TERRAIN.contains(path)) {
             return "Terrain de The Rift";
         }
@@ -99,7 +111,19 @@ final class BlockGallery {
                         level.setBlock(pos.relative(d), Blocks.GLASS.defaultBlockState(), 2);
                     }
                 }
-                level.setBlock(pos, facing(block.defaultBlockState(), forward.getOpposite()), 3);
+                BlockState state = facing(block.defaultBlockState(), forward.getOpposite());
+                if (state.hasProperty(BlockStateProperties.PERSISTENT)) {
+                    state = state.setValue(BlockStateProperties.PERSISTENT, true); // feuilles loin des buches
+                }
+                if (block instanceof net.minecraft.world.level.block.SaplingBlock) {
+                    level.setBlock(pos.below(), fr.luc.riftnavigator.content.TerrainContent.RIFT_DIRT.get()
+                            .defaultBlockState(), 2);
+                }
+                if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+                    level.setBlock(pos.above(), state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
+                            net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+                }
+                level.setBlock(pos, state, 3);
                 i++;
                 count++;
             }
