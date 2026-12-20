@@ -13,6 +13,19 @@ os.makedirs(f"{RDIR}/textures/entity/showcase", exist_ok=True)
 os.makedirs(f"{RDIR}/models/item", exist_ok=True)
 
 FLYING = {"rift_firefly", "rift_fish", "rift_ray", "shard_swarm", "crystal_shooter", "void_jelly", "torn_shade", "rift_creature", "sky_whale", "prism_moth", "isle_glider"}
+
+# Noms affichés en jeu : en anglais (demande de Luc du 20 décembre 2026)
+NAME_EN = {
+    "rift_gleaner": "Gleaner", "cloud_bird": "Cloud Bird", "crystal_turtle": "Crystal Turtle", "rift_fish": "Rift Fish",
+    "rift_firefly": "Rift Firefly", "rift_ray": "Rift Ray", "bark_larva": "Bark Larva",
+    "petrified_sentinel": "Petrified Sentinel", "crystal_bramble": "Crystal Bramble", "shard_swarm": "Shard Swarm",
+    "prismatic_strider": "Prismatic Strider", "crystal_shooter": "Crystal Shooter", "abyss_prowler": "Abyss Prowler",
+    "void_jelly": "Void Jelly", "torn_shade": "Torn Shade", "sylvan_guardian": "Sylvan Guardian",
+    "shard_queen": "Shard Queen", "rift_creature": "Rift Creature", "sky_whale": "Sky Whale",
+    "prism_moth": "Prism Moth", "isle_glider": "Isle Glider",
+}
+KIND_EN = {"Passif": "Passive", "Passive": "Passive", "Neutre": "Neutral", "Hostile": "Hostile", "Boss": "Boss",
+           "Boss final": "Final Boss"}
 EGG = {  # couleurs des œufs (fond, taches)
     "sky_whale": (0x96A8DE, 0x82EBFF), "prism_moth": (0xEEE8F6, 0xE6A0FF), "isle_glider": (0x46968C, 0xFF965A),
     "gleaner": (0x969EAC, 0xF05FE1), "cloud_bird": (0xECE4FA, 0xB08CEC), "crystal_turtle": (0x78C8D2, 0x5AAF78),
@@ -93,7 +106,7 @@ for fn_name in CR.C:
     h = min(8.0, max(0.3, (max(ys)) / 16))
     shadow = round(min(2.5, w * 0.5), 2)
     bg, fg = EGG.get(fn_name, (0x553377, 0xFF66FF))
-    entries.append((mid, title, sub.split("·")[0].strip(), w, h, shadow, mid in FLYING, m.has_glow, bg, fg, meth))
+    entries.append((mid, NAME_EN[mid], KIND_EN[sub.split("·")[0].strip()], w, h, shadow, mid in FLYING, m.has_glow, bg, fg, meth))
 
 with open(f"{JDIR}/ShowcaseModels.java", "w", encoding="utf-8") as fh:
     fh.write(f"""package {PKG};
@@ -168,14 +181,14 @@ for fn_name in CR.C:
 gap = 1.5
 total = sum(s for _, s in spans) + gap * (len(spans) - 1)
 x = total / 2  # ^x positif = à gauche du joueur : on commence à gauche
-lines = ["# Vitrine de dev : les 18 créatures de The Rift en ligne, à 14 blocs devant le joueur (généré par gen_java.py)",
+lines = ["# Vitrine de dev : les créatures de The Rift en ligne, à 14 blocs devant le joueur (généré par gen_java.py)",
          "function riftnavigator:showcase_clear"]
 for name, s in spans:
     cx = x - s / 2
     lines.append(f"execute rotated ~ 0 run summon riftnavigator:showcase_{name} ^{cx:.1f} ^ ^14 {{Tags:[\"rift_showcase\"]}}")
     x -= s + gap
 lines.append("execute as @e[tag=rift_showcase] at @s rotated as @p run tp @s ~ ~ ~ ~180 0")
-lines.append('tellraw @s {"text":"Vitrine : 18 créatures (de gauche à droite : passives, monture, hostiles, boss). /function riftnavigator:showcase_clear pour les retirer.","color":"light_purple"}')
+lines.append('tellraw @s {"text":"Showcase: %d creatures (left to right: passive, mount, hostile, bosses, sky fliers). Run /function riftnavigator:showcase_clear to remove them.","color":"light_purple"}' % len(spans))
 open(f"{FDIR}/showcase.mcfunction", "w", encoding="utf-8").write("\n".join(lines) + "\n")
 open(f"{FDIR}/showcase_clear.mcfunction", "w", encoding="utf-8").write(
     "# Retire toutes les créatures de la vitrine (généré par gen_java.py)\n"

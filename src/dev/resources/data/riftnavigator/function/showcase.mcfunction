@@ -1,4 +1,4 @@
-# Vitrine de dev : les 18 créatures de The Rift en ligne, à 14 blocs devant le joueur (généré par gen_java.py)
+# Vitrine de dev : les créatures de The Rift en ligne, à 14 blocs devant le joueur (généré par gen_java.py)
 function riftnavigator:showcase_clear
 execute rotated ~ 0 run summon riftnavigator:showcase_rift_gleaner ^34.5 ^ ^14 {Tags:["rift_showcase"]}
 execute rotated ~ 0 run summon riftnavigator:showcase_cloud_bird ^32.3 ^ ^14 {Tags:["rift_showcase"]}
@@ -22,4 +22,4 @@ execute rotated ~ 0 run summon riftnavigator:showcase_sky_whale ^-23.7 ^ ^14 {Ta
 execute rotated ~ 0 run summon riftnavigator:showcase_prism_moth ^-29.6 ^ ^14 {Tags:["rift_showcase"]}
 execute rotated ~ 0 run summon riftnavigator:showcase_isle_glider ^-33.4 ^ ^14 {Tags:["rift_showcase"]}
 execute as @e[tag=rift_showcase] at @s rotated as @p run tp @s ~ ~ ~ ~180 0
-tellraw @s {"text":"Vitrine : 18 créatures (de gauche à droite : passives, monture, hostiles, boss). /function riftnavigator:showcase_clear pour les retirer.","color":"light_purple"}
+tellraw @s {"text":"Showcase: 21 creatures (left to right: passive, mount, hostile, bosses, sky fliers). Run /function riftnavigator:showcase_clear to remove them.","color":"light_purple"}

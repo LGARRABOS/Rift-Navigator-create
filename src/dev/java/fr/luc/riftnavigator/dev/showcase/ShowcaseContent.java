@@ -104,7 +104,7 @@ public final class ShowcaseContent {
 
         @Override
         public Component getName(ItemStack stack) {
-            return Component.literal("Vitrine : " + creature.name() + " (" + creature.kind() + ")");
+            return Component.literal("Showcase: " + creature.name() + " (" + creature.kind() + ")");
         }
     }
 }
