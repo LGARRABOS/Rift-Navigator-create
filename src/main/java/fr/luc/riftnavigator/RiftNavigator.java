@@ -40,6 +40,7 @@ public final class RiftNavigator {
         fr.luc.riftnavigator.content.DecoContent.register(modBus);
         fr.luc.riftnavigator.content.TerrainContent.register(modBus);
         fr.luc.riftnavigator.content.WoodContent.register(modBus);
+        fr.luc.riftnavigator.content.CrystalContent.register(modBus);
         modBus.addListener(RiftNetwork::register);
         modBus.addListener(RiftNavigator::registerCapabilities);
         // Display Link de Create (Create est obligatoire)

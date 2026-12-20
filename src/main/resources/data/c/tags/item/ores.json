@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "riftnavigator:rift_iron_ore",
+    "riftnavigator:rift_copper_ore",
+    "riftnavigator:rift_zinc_ore",
+    "riftnavigator:rift_gold_ore",
+    "riftnavigator:rift_redstone_ore",
+    "riftnavigator:rift_lapis_ore",
+    "riftnavigator:ember_crystal_ore",
+    "riftnavigator:rich_rift_ore"
+  ]
+}

@@ -195,6 +195,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   le vanilla (terre de la serre et des champs, pour cultiver). Pas d'herbes ni de fleurs vanilla sur l'herbe de faille.
   Terrain, bois, `/rift blocks` et île compilés et vérifiés au serveur le 20 décembre 2026 (pose en 10,7 s, centre
   d'atterrissage en Y origine + 98, coffres avec table de butin, aucun avertissement) ; poussé sur `main` à la demande de Luc.
+- Cristaux et minerais de The Rift (20 décembre 2026, planche validée par Luc, `blockbench/crystals` : `ores.py`, textures) :
+  `content/CrystalContent` (registres à part, onglet après le bois). Bloc de cristal = `rift_crystal_block` de la déco,
+  texture reprise de la planche (`deco.py` la lit dans `blockbench/crystals/textures`, `make_deco.py` l'anime). Grappes
+  `small|medium|large_rift_crystal_cluster` (`AmethystClusterBlock`, croix orientée par `facing`, lumière 2/3/5 ; butin :
+  elles-mêmes au toucher de soie, la grande donne 2-4 `rift_dust`). Minerais dans la pierre de faille (`DropExperienceBlock`) :
+  `rift_iron|copper|zinc|gold|redstone|lapis_ore` (objets vanilla, zinc brut de Create), `ember_crystal_ore` (lumière 5,
+  donne `ember_crystal`, combustible 2 400 ticks par la data map `minecraft:furnace_fuels`), `rich_rift_ore` (lumière 7,
+  2-4 `raw_rift`). Tags `c:ores`, `c:ores/<x>`, `c:ores_in_ground/riftstone`, `minecraft:<x>_ores` (cuisson vanilla),
+  `needs_stone|iron_tool`. Ressources générées par `tools/make_crystals.py` (réutilise `make_terrain.py`). Pas encore de
+  génération dans le monde. Famille « Cristaux et minerais » dans `/rift blocks`.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons
