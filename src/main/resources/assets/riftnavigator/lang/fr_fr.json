@@ -451,5 +451,17 @@
   "block.riftnavigator.dusk_fence_gate": "Portillon en bois de crépuscule",
   "block.riftnavigator.dusk_leaves": "Feuilles de crépuscule",
   "block.riftnavigator.dusk_door": "Porte en bois de crépuscule",
-  "block.riftnavigator.dusk_trapdoor": "Trappe en bois de crépuscule"
+  "block.riftnavigator.dusk_trapdoor": "Trappe en bois de crépuscule",
+  "block.riftnavigator.small_rift_crystal_cluster": "Petite grappe de cristal de faille",
+  "block.riftnavigator.medium_rift_crystal_cluster": "Grappe de cristal de faille moyenne",
+  "block.riftnavigator.large_rift_crystal_cluster": "Grande grappe de cristal de faille",
+  "block.riftnavigator.rift_iron_ore": "Minerai de fer de faille",
+  "block.riftnavigator.rift_copper_ore": "Minerai de cuivre de faille",
+  "block.riftnavigator.rift_zinc_ore": "Minerai de zinc de faille",
+  "block.riftnavigator.rift_gold_ore": "Minerai d'or de faille",
+  "block.riftnavigator.rift_redstone_ore": "Minerai de redstone de faille",
+  "block.riftnavigator.rift_lapis_ore": "Minerai de lapis-lazuli de faille",
+  "block.riftnavigator.ember_crystal_ore": "Minerai de cristal de braise",
+  "block.riftnavigator.rich_rift_ore": "Minerai de faille riche",
+  "item.riftnavigator.ember_crystal": "Cristal de braise"
 }

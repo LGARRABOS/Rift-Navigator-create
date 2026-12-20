@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": {
+    "riftnavigator:ember_crystal": {
+      "burn_time": 2400
+    }
+  }
+}

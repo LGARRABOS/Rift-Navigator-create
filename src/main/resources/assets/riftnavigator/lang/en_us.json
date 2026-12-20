@@ -451,5 +451,17 @@
   "block.riftnavigator.dusk_fence_gate": "Dusk Fence Gate",
   "block.riftnavigator.dusk_leaves": "Dusk Leaves",
   "block.riftnavigator.dusk_door": "Dusk Door",
-  "block.riftnavigator.dusk_trapdoor": "Dusk Trapdoor"
+  "block.riftnavigator.dusk_trapdoor": "Dusk Trapdoor",
+  "block.riftnavigator.small_rift_crystal_cluster": "Small Rift Crystal Cluster",
+  "block.riftnavigator.medium_rift_crystal_cluster": "Medium Rift Crystal Cluster",
+  "block.riftnavigator.large_rift_crystal_cluster": "Large Rift Crystal Cluster",
+  "block.riftnavigator.rift_iron_ore": "Riftstone Iron Ore",
+  "block.riftnavigator.rift_copper_ore": "Riftstone Copper Ore",
+  "block.riftnavigator.rift_zinc_ore": "Riftstone Zinc Ore",
+  "block.riftnavigator.rift_gold_ore": "Riftstone Gold Ore",
+  "block.riftnavigator.rift_redstone_ore": "Riftstone Redstone Ore",
+  "block.riftnavigator.rift_lapis_ore": "Riftstone Lapis Lazuli Ore",
+  "block.riftnavigator.ember_crystal_ore": "Ember Crystal Ore",
+  "block.riftnavigator.rich_rift_ore": "Rich Rift Ore",
+  "item.riftnavigator.ember_crystal": "Ember Crystal"
 }

@@ -209,18 +209,8 @@ def grate():
 
 # ---------------------------------------------------------------- cristal
 def crystal_block():
-    im = new(); r = rnd(81)
-    # facettes : quelques losanges de teintes differentes
-    centers = [(3, 3, 3), (11, 4, 2), (6, 10, 4), (13, 12, 3), (1, 13, 2), (9, 1, 1)]
-    for y in range(16):
-        for x in range(16):
-            d = min(((abs(x - cx) + abs(y - cy)), i) for i, (cx, cy, _) in enumerate(centers))
-            sh = centers[d[1]][2]
-            v = max(0, sh - d[0] // 3)
-            im.putpixel((x, y), CRY[1 + min(4, v)])
-    for i in range(16):
-        if r.random() < 0.6:
-            im.putpixel((i, (i * 7) % 16), CRY[5])
+    # texture de la planche des cristaux (validee par Luc le 20 decembre 2026, blockbench/crystals)
+    im = Image.open(HERE.parent / "crystals" / "textures" / "bloc_de_cristal_de_faille.png").convert("RGBA")
     return save(im, "rift_crystal_block")
 
 def glass():

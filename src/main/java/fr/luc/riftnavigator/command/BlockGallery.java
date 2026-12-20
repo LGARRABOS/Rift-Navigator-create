@@ -50,6 +50,9 @@ final class BlockGallery {
                 default -> "Foret petrifiee";
             };
         }
+        if (path.endsWith("_ore") || path.endsWith("crystal_cluster")) {
+            return "Cristaux et minerais";
+        }
         if (TERRAIN.contains(path)) {
             return "Terrain de The Rift";
         }
