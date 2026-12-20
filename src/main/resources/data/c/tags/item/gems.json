@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "therift:ember_crystal"
+    "therift:ember_crystal",
+    "therift:rift_crystal"
   ]
 }

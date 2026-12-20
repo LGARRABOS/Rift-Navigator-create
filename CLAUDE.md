@@ -270,7 +270,22 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   suivant du mécanisme, porte ouverte / fermée (pour voir les états ; vrai fonctionnement à l'étape 6f). Blocs de base sans
   recette (trouvés dans les donjons) ; dalles, escaliers, murets à l'établi et au tailleur, briques fissurées à la cuisson.
   Tag `therift:dungeon` (pioche). Ressources par `tools/make_dungeons.py` (réutilise `make_terrain.py` et `make_deco.py`).
-  Familles « Forest / Crystal / Abyss Dungeon » et « Dungeon Mechanisms » dans `/rift blocks`. Non compilé au moment de l'écriture.
+  Familles « Forest / Crystal / Abyss Dungeon » et « Dungeon Mechanisms » dans `/rift blocks`. Compilé et vérifié au serveur le
+  20 décembre 2026 après une correction (`SoundType.SPAWNER` n'existe pas en 1.21.1 : `METAL` comme le générateur vanilla) :
+  `/rift blocks` 170 blocs en 17 rangées, états posés par `setblock`, `clear` OK, aucun avertissement.
+- Objets de The Rift (20 décembre 2026, planche `planche_objets_v1` validée par Luc, `blockbench/items/textures` ; armure
+  portée de `blockbench/armor` (`armor.py`), provisoire, pas encore validée) : `dimension/content/ItemContent` (onglet après
+  les donjons). Matières `rift_crystal`, `crystal_shard` (4 → 1 cristal), `abyss_dust`, `petrified_bark` (le cristal de braise
+  reste `ember_crystal` de `CrystalContent`, icône de la planche des cristaux gardée). Deux séries `rift_crystal_*` et
+  `petrified_bark_*` (épée, pioche, hache, pelle, houe, casque, plastron, jambières, bottes) : `SimpleTier` niveau fer
+  (cristal, 320 utilisations, vitesse 7) et niveau diamant (écorce, 1 400, 7,5), matériaux d'armure `therift:rift_crystal`
+  (défense du fer, enchantement 18) et `therift:petrified_bark` (diamant, robustesse 2), textures portées
+  `textures/models/armor/<matériau>_layer_1|2.png`. Recettes aux motifs vanilla (bâtons `#c:rods/wooden`), tags vanilla
+  (`swords`, `head_armor`…) et `c:tools/*`, `c:armors/*`. Parcours : `distress_beacon`, `rift_compass`,
+  `forest|crystal|abyss_fragment` (rares, par 16), `rift_heart` (épique), `return_beacon`, `blueprint` (`BlueprintItem`,
+  machine dans le data component `therift:blueprint_machine`, identifiant d'objet, affichée dans l'infobulle ;
+  `BlueprintItem.of(id)`). Effets des séries, usure des outils vanilla dans The Rift, balises, boussole et plans : plus tard
+  (étapes 6b, 6f, 6g). Ressources par `tools/make_items.py`. Noms en anglais. Non compilé au moment de l'écriture.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.

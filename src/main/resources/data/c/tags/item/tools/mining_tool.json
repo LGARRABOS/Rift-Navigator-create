@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "therift:rift_crystal_pickaxe",
+    "therift:rift_crystal_axe",
+    "therift:rift_crystal_shovel",
+    "therift:rift_crystal_hoe",
+    "therift:petrified_bark_pickaxe",
+    "therift:petrified_bark_axe",
+    "therift:petrified_bark_shovel",
+    "therift:petrified_bark_hoe"
+  ]
+}

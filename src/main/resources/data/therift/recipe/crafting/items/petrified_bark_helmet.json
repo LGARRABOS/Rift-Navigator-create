@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "therift:petrified_bark"
+    }
+  },
+  "result": {
+    "id": "therift:petrified_bark_helmet",
+    "count": 1
+  }
+}

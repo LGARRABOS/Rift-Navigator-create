@@ -90,7 +90,7 @@ public final class DungeonContent {
     /** Generateur de creatures : cage comme le generateur de monstres vanilla (comportement a l'etape 6f). */
     public static final DeferredBlock<Block> CREATURE_GENERATOR = block("creature_generator", Block::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
-                    .requiresCorrectToolForDrops().strength(5.0f).sound(SoundType.SPAWNER).noOcclusion()
+                    .requiresCorrectToolForDrops().strength(5.0f).sound(SoundType.METAL).noOcclusion()
                     .isRedstoneConductor((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)
                     .lightLevel(s -> 4));
 

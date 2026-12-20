@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "therift:crystal_shard"
+    }
+  },
+  "result": {
+    "id": "therift:rift_crystal",
+    "count": 1
+  }
+}
