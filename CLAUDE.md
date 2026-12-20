@@ -180,7 +180,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Tags vanilla (logs(_that_burn), planks, wooden_*, fence_gates, leaves, saplings, mineable/axe et hoe) + tags
   `riftnavigator:<essence>_logs` ; recettes `recipe/crafting/wood`. Ressources générées par `tools/make_wood.py`
   (réutilise les fonctions de `make_deco.py` et `make_terrain.py`), icônes de porte dessinées dans `textures/item`.
-  Non inflammable pour l'instant (pas d'enregistrement auprès du feu).
+  Inflammable sauf la forêt pétrifiée (`FireBlock.setFlammable` dans `FloraContent.commonSetup`, valeurs du chêne).
   Île de crash de la Déchirure (20 décembre 2026, demandes de Luc) : `world/CrashIsland` pose les 156 tuiles
   `structure/crash_island/tile_<i>_<j>.nbt` (64 x 64 colonnes, toute la hauteur, 832 x 176 x 768, air non stocké,
   ~18 M blocs, 47 Mo ; chaque tuile est retirée du cache du serveur après la pose) et rend
@@ -210,6 +210,19 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `needs_stone|iron_tool`. Ressources générées par `tools/make_crystals.py` (réutilise `make_terrain.py`). Pas encore de
   génération dans le monde, sauf l'île de crash : `make_island.js` y met ces minerais (cristal de braise à la place
   du charbon, faille riche plus rare que l'or ; demande de Luc du 20 décembre 2026, vérifié au serveur). Famille « Cristaux et minerais » dans `/rift blocks`.
+- Flore et cultures de The Rift (préparées le 20 décembre 2026, planche `planche_flore_v1` ; noms affichés **en anglais
+  dans toutes les langues**, comme le terrain et le bois (demande de Luc du 20 décembre 2026), `blockbench/flora` : `flora.py`, textures) : `content/FloraContent` (registres à part, onglet après les
+  cristaux). `rift_farmland` (`RiftFarmlandBlock` : humidité comme la terre labourée, eau de faille comprise, redevient
+  `rift_dirt` ; houe sur terre ou herbe de faille par `BlockEvent.BlockToolModificationEvent`), herbes `rift_short_grass`
+  (`RiftPlantBlock`, poudre d'os → grande herbe, 1/8 de graines de blé d'éclat) et `tall_rift_grass`
+  (`RiftTallGrassBlock`), `glow_mushroom` (`GlowMushroomBlock`, propriété `lit` pour la pulsation à venir, lumière 12/3),
+  `rift_berry_bush` (`RiftBerryBushBlock`, âges 0-3, cueillette au clic droit, planté par `rift_berries`),
+  `mist_bulb_plant` (planté par `mist_bulb`, comestible). Cultures `RiftCropBlock` (4 stades, seulement sur
+  `rift_farmland`) : `shard_wheat` / `shadow_roots` / `lantern_berries` (lumière 9 mûre), graines `*_seeds`, récoltes
+  `shard_wheat`, `shadow_root`, `lantern_berry` ; `shard_bread` (3 blés). Icônes provisoires générées : baies de faille,
+  pain d'éclat, terre labourée. Tags `minecraft:crops`, `bee_growables`, `c:seeds`, `c:crops`, `c:foods/*`, compostage
+  (data map `neoforge:compostables`). Ressources générées par `tools/make_flora.py`. Famille « Flore et cultures » dans
+  `/rift blocks` (terre labourée sous les cultures, mûres ; familles nommées en anglais). **Non compilé** (préparé dans le cloud, sans accès Maven).
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons

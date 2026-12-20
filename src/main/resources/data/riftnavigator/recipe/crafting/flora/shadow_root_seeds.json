@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "riftnavigator:shadow_root"
+    }
+  ],
+  "result": {
+    "id": "riftnavigator:shadow_root_seeds",
+    "count": 1
+  }
+}

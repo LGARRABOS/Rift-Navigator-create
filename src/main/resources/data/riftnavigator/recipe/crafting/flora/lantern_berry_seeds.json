@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "riftnavigator:lantern_berry"
+    }
+  ],
+  "result": {
+    "id": "riftnavigator:lantern_berry_seeds",
+    "count": 1
+  }
+}

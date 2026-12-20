@@ -321,8 +321,9 @@ def tags(all_n):
     merge_tag(mc / "block/mineable/hoe.json", hoe)
 
 
+# Noms en anglais dans toutes les langues (demande de Luc du 20 decembre 2026 : « tout doit etre en anglais »)
 def lang(all_n):
-    for file, lg in (("fr_fr", "fr"), ("en_us", "en")):
+    for file, lg in (("fr_fr", "en"), ("en_us", "en")):
         path = ASSETS / f"lang/{file}.json"
         obj = json.loads(path.read_text(encoding="utf-8"))
         for key, (s, n) in all_n.items():

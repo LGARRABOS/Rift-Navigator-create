@@ -37,6 +37,8 @@ final class BlockGallery {
     }
 
     /** Famille d'un bloc, d'apres son identifiant. L'ordre des familles est celui de la premiere rencontree. */
+    private static final Set<String> FLORA = Set.of("rift_farmland", "rift_short_grass", "tall_rift_grass",
+            "glow_mushroom", "rift_berry_bush", "mist_bulb_plant", "shard_wheat", "shadow_roots", "lantern_berries");
     private static final java.util.regex.Pattern WOOD = java.util.regex.Pattern.compile(
             "(rift|petrified|crystal|mist|dusk)_(log|wood|planks|slab|stairs|fence|fence_gate|door|trapdoor|leaves|sapling)");
 
@@ -44,29 +46,32 @@ final class BlockGallery {
         java.util.regex.Matcher wood = WOOD.matcher(path);
         if (wood.matches()) {
             return switch (wood.group(1)) {
-                case "rift" -> "Bois de faille";
-                case "mist" -> "Bois de brume";
-                case "dusk" -> "Bois de crepuscule";
-                default -> "Foret petrifiee";
+                case "rift" -> "Rift Wood";
+                case "mist" -> "Mist Wood";
+                case "dusk" -> "Dusk Wood";
+                default -> "Petrified Forest";
             };
         }
+        if (FLORA.contains(path)) {
+            return "Flora and Crops";
+        }
         if (path.endsWith("_ore") || path.endsWith("crystal_cluster")) {
-            return "Cristaux et minerais";
+            return "Crystals and Ores";
         }
         if (TERRAIN.contains(path)) {
-            return "Terrain de The Rift";
+            return "Rift Terrain";
         }
         if (path.contains("riftstone")) {
-            return "Pierre de faille";
+            return "Riftstone";
         }
         if (path.startsWith("brass_") || path.equals("engraved_brass")) {
-            return "Laiton";
+            return "Brass";
         }
         if (CRYSTAL.contains(path)) {
-            return "Cristal et lumiere";
+            return "Crystal and Light";
         }
         if (path.contains("anchor") || path.contains("connector")) {
-            return "Ancres et connecteurs";
+            return "Anchors and Connectors";
         }
         return "Machines";
     }
@@ -118,9 +123,19 @@ final class BlockGallery {
                 if (state.hasProperty(BlockStateProperties.PERSISTENT)) {
                     state = state.setValue(BlockStateProperties.PERSISTENT, true); // feuilles loin des buches
                 }
-                if (block instanceof net.minecraft.world.level.block.SaplingBlock) {
+                if (block instanceof net.minecraft.world.level.block.CropBlock) {
+                    // cultures : terre labouree dessous, au dernier stade
+                    level.setBlock(pos.below(), fr.luc.riftnavigator.content.FloraContent.RIFT_FARMLAND.get()
+                            .defaultBlockState(), 2);
+                    state = ((net.minecraft.world.level.block.CropBlock) block).getStateForAge(
+                            ((net.minecraft.world.level.block.CropBlock) block).getMaxAge());
+                } else if (block instanceof net.minecraft.world.level.block.BushBlock) {
+                    // pousses, herbes, buissons : sol de The Rift dessous
                     level.setBlock(pos.below(), fr.luc.riftnavigator.content.TerrainContent.RIFT_DIRT.get()
                             .defaultBlockState(), 2);
+                    if (state.hasProperty(BlockStateProperties.AGE_3)) {
+                        state = state.setValue(BlockStateProperties.AGE_3, 3); // buisson mur
+                    }
                 }
                 if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
                     level.setBlock(pos.above(), state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
@@ -134,7 +149,7 @@ final class BlockGallery {
         }
         int total = count;
         int rows = row;
-        source.sendSuccess(() -> Component.literal(total + " blocs poses en " + rows + " rangees"), true);
+        source.sendSuccess(() -> Component.literal(total + " blocks placed in " + rows + " rows"), true);
         return total;
     }
 

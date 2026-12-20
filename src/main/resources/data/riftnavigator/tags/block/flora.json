@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "riftnavigator:rift_farmland",
+    "riftnavigator:rift_short_grass",
+    "riftnavigator:tall_rift_grass",
+    "riftnavigator:glow_mushroom",
+    "riftnavigator:rift_berry_bush",
+    "riftnavigator:mist_bulb_plant",
+    "riftnavigator:shard_wheat",
+    "riftnavigator:shadow_roots",
+    "riftnavigator:lantern_berries"
+  ]
+}
