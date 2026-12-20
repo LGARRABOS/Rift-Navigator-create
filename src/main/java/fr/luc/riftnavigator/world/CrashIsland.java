@@ -85,6 +85,7 @@ public final class CrashIsland {
         final StructurePlaceSettings settings = new StructurePlaceSettings().setIgnoreEntities(false);
         final List<Marker> markers = new ArrayList<>();
         int count = 0;
+        int sx = 0, sy = 0, sz = 0;
         for (int i = 0; tile(manager, i, 0).isPresent(); i++) {
             for (int j = 0; ; j++) {
                 final Optional<StructureTemplate> t = tile(manager, i, j);
@@ -110,10 +111,20 @@ public final class CrashIsland {
                         }
                     }
                 }
+                final Vec3i ts = t.get().getSize();
+                if (j == 0) {
+                    sx += ts.getX();
+                }
+                if (i == 0) {
+                    sz += ts.getZ();
+                }
+                sy = Math.max(sy, ts.getY());
+                // ~20 millions de blocs en tout : ne pas garder les tuiles posees dans le cache du serveur
+                manager.remove(tileId(i, j));
                 count++;
             }
         }
-        return new Placed(count, size(level), markers);
+        return new Placed(count, new Vec3i(sx, sy, sz), markers);
     }
 
     /**

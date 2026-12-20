@@ -11,7 +11,7 @@
 // - aire d'ecrasement : 128 x 128 centree en AREA, cuvette d'herbe a peine creusee (2 blocs), sans arbre ;
 // - collines tout autour (jusqu'a ~28 blocs), pic au nord-ouest, col bas a l'est vers le village ;
 // - etang au nord du col, ruisseau vers le bord nord et cascade dans le vide ;
-// - colonie de naufrages sur un plateau d'environ 120 x 100, centre a 80 blocs du bord de l'aire (VILLAGE) : batie avec
+// - colonie de naufrages sur un plateau d environ 120 x 100, a 288 blocs du centre de l aire (VILLAGE) : batie avec
 //   des epaves de dirigeables. Grand hall dans une coque (refuge, lits), cinq maisons-coques sur pilotis reliees par
 //   des passerelles, phare fait d'un mat sur une butte, hangar vonte (socle du condensateur de faille), serre, champs,
 //   chantier naval avec grue, quai d'amarrage tendu au-dessus du vide ;
@@ -24,11 +24,14 @@ const zlib = require('zlib');
 
 const OUT = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'riftnavigator', 'structure', 'crash_island');
 const TILE = 64;
-const SX = 456, SY = 176, SZ = 368;
+// Ile agrandie le 20 decembre 2026 (demande de Luc) : cotes doubles (surface x 4), village deux fois plus loin.
+// L'aire (128 x 128) et la colonie gardent leur taille ; K multiplie les distances du relief autour de l'aire.
+const K = 2;
+const SX = 832, SY = 176, SZ = 768;
 const BASE = 96;                       // niveau du fond de l'aire (y local)
-const AREA = { x: 188, z: 184, half: 64 };
-const VILLAGE = { x: AREA.x + 144, z: AREA.z, y: BASE + 8 };
-const POND = { x: AREA.x + 82, z: AREA.z - 44, r: 8 };
+const AREA = { x: 400, z: 384, half: 64 };
+const VILLAGE = { x: AREA.x + 144 * K, z: AREA.z, y: BASE + 8 };
+const POND = { x: AREA.x + 82 * K, z: AREA.z - 44 * K, r: 11 };
 const SEED = 0x5eed1e;
 
 // --- NBT minimal (big-endian, gzip) ---
@@ -59,8 +62,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // --- monde de blocs ---
+// Blocs dans un tableau plat (etat + 1, 0 = air) : une Map ne tient pas les ~20 millions de blocs de l'ile.
 class World {
-    constructor() { this.palette = []; this.index = new Map(); this.blocks = new Map(); this.nbt = new Map(); }
+    constructor() { this.palette = []; this.index = new Map(); this.cells = new Uint16Array(SX * SY * SZ); this.nbt = new Map(); this.count = 0; }
+    // parcourt les blocs non vides : fn(k, etat)
+    each(fn) { const c = this.cells; for (let k = 0; k < c.length; k++) if (c[k]) fn(k, c[k] - 1); }
+    setState(k, s) { this.cells[k] = s + 1; }
     key(x, y, z) { return (y * SZ + z) * SX + x; }
     state(name, props = {}) {
         const sorted = Object.keys(props).sort().map((k) => [k, String(props[k])]);
@@ -76,11 +83,15 @@ class World {
         }
         if (x < 0 || y < 0 || z < 0 || x >= SX || y >= SY || z >= SZ) return;
         const k = this.key(x, y, z);
-        if (name === 'minecraft:air') { this.blocks.delete(k); this.nbt.delete(k); return; }
-        this.blocks.set(k, this.state(name, props));
+        if (name === 'minecraft:air') { if (this.cells[k]) this.count--; this.cells[k] = 0; this.nbt.delete(k); return; }
+        if (!this.cells[k]) this.count++;
+        this.cells[k] = this.state(name, props) + 1;
         if (nbt) this.nbt.set(k, nbt); else this.nbt.delete(k);
     }
-    get(x, y, z) { const s = this.blocks.get(this.key(x, y, z)); return s === undefined ? null : this.palette[s][0]; }
+    get(x, y, z) {
+        if (x < 0 || y < 0 || z < 0 || x >= SX || y >= SY || z >= SZ) return null;
+        const s = this.cells[this.key(x, y, z)]; return s ? this.palette[s - 1][0] : null;
+    }
     air(x, y, z) { this.put(x, y, z, 'minecraft:air'); }
 }
 // Blocs de la Dechirure : le village et le terrain sont decrits avec des noms vanilla (plus lisibles),
@@ -110,10 +121,10 @@ const WL = { waterlogged: false };
 // --- terrain ---
 // Masque de l'ile : union de deux ellipses (aire et village) deformees par le bruit. f > 0 : dans l'ile.
 function islandField(x, z) {
-    const n = (fbm(x / 40, z / 40, 11) - 0.5) * 0.5;
-    const a = 1 - ((x - AREA.x) / 176) ** 2 - ((z - AREA.z) / 168) ** 2;
+    const n = (fbm(x / 70, z / 70, 11) - 0.5) * 0.5 + (fbm(x / 24, z / 24, 13) - 0.5) * 0.12;
+    const a = 1 - ((x - AREA.x) / (176 * K)) ** 2 - ((z - AREA.z) / (168 * K)) ** 2;
     const v = 1 - ((x - VILLAGE.x) / 104) ** 2 - ((z - VILLAGE.z) / 86) ** 2;
-    const bridge = 1 - ((x - AREA.x - 76) / 60) ** 2 - ((z - AREA.z) / 46) ** 2;
+    const bridge = 1 - ((x - AREA.x - 76 * K) / (60 * K)) ** 2 - ((z - AREA.z) / (46 * K)) ** 2;
     return Math.max(a, v, bridge * 0.8) + n;
 }
 // Distance "carree arrondie" au centre de l'aire (super-ellipse) : < 64 dans l'aire.
@@ -131,14 +142,17 @@ function surfaceHeight(x, z, f) {
     const bowl = 2 * (d / 64) ** 2 + (fbm(x / 18, z / 18, 3) - 0.5) * 1.2;
     // collines : grandissent hors de l'aire, plus basses vers l'est (col vers le village)
     const out = smooth(64, 90, d);
-    let hills = (fbm(x / 34, z / 34, 5) * 0.7 + fbm(x / 12, z / 12, 7) * 0.3) * 44 - 8;
-    const rx = x - AREA.x, rz = z - AREA.z;
+    let hills = (fbm(x / 48, z / 48, 5) * 0.6 + fbm(x / 20, z / 20, 6) * 0.25 + fbm(x / 9, z / 9, 7) * 0.15) * 46 - 9;
+    const rx = (x - AREA.x) / K, rz = (z - AREA.z) / K;   // relief dessine pour l'ile d'origine, etire par K
     const bump = (cx, cz, sx, sz, hgt) => hgt * Math.exp(-(((rx - cx) / sx) ** 2 + ((rz - cz) / sz) ** 2));
     const peak = bump(-118, -110, 30, 26, 38)                                       // pic nord-ouest
         + bump(-130, 70, 26, 34, 24)                                                // pic ouest
         + bump(10, 128, 70, 16, 18)                                                 // crete au sud
         + bump(60, -130, 50, 18, 16)                                                // crete nord-est
-        + bump(-20, -128, 30, 14, 12);                                              // colline nord
+        + bump(-20, -128, 30, 14, 12)                                               // colline nord
+        + bump(-60, -40, 22, 22, 14) + bump(-70, 40, 18, 26, 12)                    // collines entre l'aire et les pics
+        + bump(100, 60, 24, 16, 14) + bump(110, -70, 22, 18, 16)                    // collines de part et d'autre du couloir
+        + bump(-150, -10, 20, 40, 18);                                              // crete ouest
     // le relief baisse dans le couloir vers le village (a l'est) ; col au milieu
     const east = smooth(26, 76, rx) * Math.exp(-((rz / 64) ** 2));
     const pass = Math.exp(-((rz / 22) ** 2)) * smooth(36, 66, rx);
@@ -226,7 +240,7 @@ for (let x = 0; x < SX; x++) for (let z = 0; z < SZ; z++) {
     }
 }
 for (const [ore, p] of ORES) {
-    const veins = Math.round(p * W.blocks.size / 6);
+    const veins = Math.round(p * W.count / 6);
     for (let i = 0; i < veins; i++) {
         const x = Math.floor(R() * SX), z = Math.floor(R() * SZ), c = col(x, z);
         if (top[c] < 0) continue;
@@ -341,10 +355,10 @@ function foundation(x0, z0, x1, z1, floorY, mat = 'minecraft:cobblestone') {
 }
 function fixSlabs() {
     // les dalles posees en gravats ont besoin de leurs proprietes
-    for (const [k, s] of W.blocks) {
+    W.each((k, s) => {
         const [name, props] = W.palette[s];
-        if (name.endsWith('_slab') && props.length === 0) W.blocks.set(k, W.state(name, { type: 'bottom', ...WL }));
-    }
+        if (name.endsWith('_slab') && props.length === 0) W.setState(k, W.state(name, { type: 'bottom', ...WL }));
+    });
 }
 
 // sentier de terre battue entre deux points (sur la surface)
@@ -366,8 +380,11 @@ function trail(ax, az, bx, bz, width = 1) {
 
 const V = VILLAGE;
 // sentier depuis le bord de l'aire, par le col, jusqu'a l'entree ouest de la colonie
-trail(AREA.x + AREA.half - 2, AREA.z + 6, AREA.x + 76, AREA.z + 2, 1);
-trail(AREA.x + 76, AREA.z + 2, V.x - 12, V.z, 1);
+{
+    const pts = [[AREA.x + AREA.half - 2, AREA.z + 6], [AREA.x + 100, AREA.z + 14], [AREA.x + 152, AREA.z + 2],
+        [AREA.x + 205, AREA.z - 10], [V.x - 12, V.z]];
+    for (let i = 0; i + 1 < pts.length; i++) trail(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 1);
+}
 
 // ===== Colonie de naufrages =====
 // Des equipages echoues avant le joueur ont bati leur village avec les epaves de leurs dirigeables : coques
@@ -822,36 +839,32 @@ fixSlabs();
 {
     const solid = (n) => n && !/(air|_slab|_stairs|fence|lantern|grass|flower|poppy|dandelion|cornflower|daisy|bluet|allium|cobweb|carpet|ladder|campfire|water|bed|trapdoor|leaves|pane|structure_block)/.test(n);
     const fenceLike = (n) => n && (n.endsWith('_fence') || n.endsWith('_pane'));
-    for (const [k, s] of [...W.blocks]) {
+    W.each((k, s) => {
         const [name] = W.palette[s];
-        if (!fenceLike(name)) continue;
+        if (!fenceLike(name)) return;
         const x = k % SX, z = Math.floor(k / SX) % SZ, y = Math.floor(k / (SX * SZ));
         const c = (dx, dz) => { const n = W.get(x + dx, y, z + dz); return !!(fenceLike(n) || solid(n)); };
-        W.blocks.set(k, W.state(name, { north: c(0, -1), south: c(0, 1), west: c(-1, 0), east: c(1, 0), ...WL }));
-    }
+        W.setState(k, W.state(name, { north: c(0, -1), south: c(0, 1), west: c(-1, 0), east: c(1, 0), ...WL }));
+    });
 }
 
 // --- ecriture des tuiles ---
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(OUT)) if (/^tile_\d+_\d+\.nbt$/.test(f)) fs.unlinkSync(path.join(OUT, f));
-const tiles = new Map();
-for (const [k, s] of W.blocks) {
-    const x = k % SX, z = Math.floor(k / SX) % SZ, y = Math.floor(k / (SX * SZ));
-    const id = `${Math.floor(x / TILE)}_${Math.floor(z / TILE)}`;
-    if (!tiles.has(id)) tiles.set(id, []);
-    tiles.get(id).push([x, y, z, s, k]);
-}
 let total = 0, bytes = 0;
 const nx = Math.ceil(SX / TILE), nz = Math.ceil(SZ / TILE);
 for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-    const entries = tiles.get(`${i}_${j}`) || [];
     // une tuile vide est quand meme ecrite : le jeu parcourt les tuiles jusqu'a la premiere absente
     const ox = i * TILE, oz = j * TILE;
-    const used = new Map(); const pal = [];
-    const local = entries.map(([x, y, z, s, k]) => {
+    const used = new Map(); const pal = []; const local = [];
+    for (let y = 0; y < SY; y++) for (let z = oz; z < Math.min(SZ, oz + TILE); z++) for (let x = ox; x < Math.min(SX, ox + TILE); x++) {
+        const k = W.key(x, y, z), c = W.cells[k];
+        if (!c) continue;
+        const s = c - 1;
         if (!used.has(s)) { used.set(s, pal.length); pal.push(s); }
-        return [x - ox, y, z - oz, used.get(s), W.nbt.get(k)];
-    }).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]);
+        local.push([x - ox, y, z - oz, used.get(s), W.nbt.get(k)]);
+    }
+    const entries = local;
     const palette = pal.map((s) => {
         const [block, props] = W.palette[s];
         const items = [[STR, 'Name', str(block)]];
@@ -896,7 +909,7 @@ if (ri > 0) {
     const [x0, z0, x1, z1] = process.argv.slice(ri + 1, ri + 5).map(Number), file = process.argv[ri + 5];
     const w = x1 - x0, d = z1 - z0, buf = new Uint16Array(w * d * SY).fill(0xffff);
     for (let y = 0; y < SY; y++) for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) {
-        const s = W.blocks.get(W.key(x, y, z)); if (s !== undefined) buf[(y * d + (z - z0)) * w + (x - x0)] = s;
+        const c = W.cells[W.key(x, y, z)]; if (c) buf[(y * d + (z - z0)) * w + (x - x0)] = c - 1;
     }
     fs.writeFileSync(file, Buffer.from(buf.buffer));
     fs.writeFileSync(file + '.json', JSON.stringify({ w, d, h: SY, palette: W.palette.map((p) => p[0]) }));
