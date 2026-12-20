@@ -193,7 +193,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   table `RIFT_BLOCKS` du script (noms vanilla remplacés : herbe/terre de faille, pierre des abysses, eau de faille, bois
   de faille / crépuscule / brume / cristal ; arbres faille, brume, crépuscule et pétrifiés) ; `'!'` devant un nom garde
   le vanilla (terre de la serre et des champs, pour cultiver). Pas d'herbes ni de fleurs vanilla sur l'herbe de faille.
-  **Non compilé** : la session cloud du 20 décembre n'avait pas accès aux dépôts Maven ; poussé sur `main` à la demande de Luc.
+  Terrain, bois, `/rift blocks` et île compilés et vérifiés au serveur le 20 décembre 2026 (pose en 10,7 s, centre
+  d'atterrissage en Y origine + 98, coffres avec table de butin, aucun avertissement) ; poussé sur `main` à la demande de Luc.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons
