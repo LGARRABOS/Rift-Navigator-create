@@ -1,0 +1,457 @@
+package fr.luc.riftnavigator.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import fr.luc.riftnavigator.RiftNavigator;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.joml.Matrix4f;
+
+/**
+ * Passage de la faille, cote client : remplace le sous-espace et l'ecran de chargement (demande de Luc, 19 decembre
+ * 2026, d'apres une video de porte des etoiles : portail, eclat blanc, vortex, eclat blanc, arrivee).
+ *
+ * <p>Juste avant un saut, le serveur envoie {@code PassagePayload} aux joueurs a bord (ou au voyageur qui traverse a
+ * pied). Le client couvre alors l'ecran : eclat blanc-violet, puis vortex anime dans une couche de HUD au-dessus de
+ * tout. Pour un changement de monde, l'ecran {@link ReceivingLevelScreen} de Minecraft n'est pas ouvert (il releverait
+ * la souris et couperait le jeu). Le vortex s'ouvre sur le monde d'arrivee quand la duree minimale (selon la distance)
+ * est passee et que la section du joueur est dessinee (meme test que Minecraft, {@code LevelLoadStatusManager}) :
+ * nouvel eclat, fondu, champ de vision qui s'etire et roulis.
+ */
+@EventBusSubscriber(modid = RiftNavigator.MOD_ID, value = Dist.CLIENT)
+public final class RiftPassage {
+
+    /** Duree de l'effet de camera a l'arrivee, en ticks. */
+    private static final float CAMERA_TICKS = 30f;
+    /** Securite : 30 s apres la duree minimale, on ouvre quoi qu'il arrive (Minecraft attend 30 s). */
+    private static final long MAX_TUNNEL_MS = 30_000L;
+    /** Changement de monde annonce mais jamais venu (saut refuse au dernier moment) : on rouvre. */
+    private static final long NO_CHANGE_MS = 5_000L;
+    /** Meme monde : le joueur doit s'etre deplace d'au moins ce nombre de blocs (le saut a eu lieu). */
+    private static final double MOVED = 8.0;
+    /** Ticks consecutifs ou le monde doit etre pret (laisse a Sable le temps d'envoyer le vaisseau). */
+    private static final int READY_TICKS = 6;
+    /** Montee de l'eclat d'arrivee puis fondu sur le monde (ms). */
+    private static final long FLASH_IN_MS = 180L;
+    private static final long FADE_OUT_MS = 750L;
+
+    /** Debut du passage (horloge reelle), -1 hors passage. */
+    private static long passageStart = -1;
+    private static long minMillis;
+    private static boolean otherLevel;
+    /** Monde et position de depart. */
+    private static ClientLevel passageFrom;
+    private static Vec3 startPos = Vec3.ZERO;
+    /** Moment ou le monde d'arrivee est pret (debut du fondu), -1 avant. */
+    private static long revealAt = -1;
+    private static int readyTicks;
+    /** Debut de l'effet de camera (temps de jeu). */
+    private static long cameraStart = -100;
+
+    private RiftPassage() {
+    }
+
+    /** Le joueur va traverser une faille : le vortex couvre l'ecran tout de suite. */
+    public static void start(int minDuration, boolean changesLevel) {
+        final Minecraft mc = Minecraft.getInstance();
+        passageStart = System.currentTimeMillis();
+        minMillis = minDuration;
+        otherLevel = changesLevel;
+        passageFrom = mc.level;
+        startPos = mc.player == null ? Vec3.ZERO : mc.player.position();
+        revealAt = -1;
+        readyTicks = 0;
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PORTAL_TRAVEL, 1.6f, 0.35f));
+    }
+
+    private static boolean covering() {
+        return passageStart >= 0 && revealAt < 0;
+    }
+
+    /**
+     * Minecraft ouvre {@link ReceivingLevelScreen} deux fois a chaque changement de monde ({@code Minecraft.setLevel}
+     * puis {@code ClientPacketListener.startWaitingForNewLevel}). Pendant un passage, les deux sont refusees.
+     */
+    @SubscribeEvent
+    public static void onScreenOpening(ScreenEvent.Opening event) {
+        if (event.getNewScreen() instanceof ReceivingLevelScreen && covering()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (passageStart < 0) {
+            return;
+        }
+        final Minecraft mc = Minecraft.getInstance();
+        final long now = System.currentTimeMillis();
+        if (revealAt < 0) {
+            // Minecraft aurait remplace l'ecran ouvert (console, inventaire...) par celui du chargement : on le ferme.
+            if (otherLevel && mc.level != passageFrom && mc.screen != null && !(mc.screen instanceof ChatScreen)) {
+                if (mc.screen instanceof AbstractContainerScreen<?> && mc.player != null) {
+                    mc.player.closeContainer();
+                } else {
+                    mc.setScreen(null);
+                }
+            }
+            readyTicks = arrived(mc) ? readyTicks + 1 : 0;
+            final long age = now - passageStart;
+            final boolean lost = otherLevel && mc.level == passageFrom && age >= NO_CHANGE_MS;
+            if ((readyTicks >= READY_TICKS && age >= minMillis) || age >= minMillis + MAX_TUNNEL_MS || lost) {
+                revealAt = now;
+                passageFrom = null;
+                cameraStart = mc.level == null ? 0 : mc.level.getGameTime();
+            }
+        } else if (now - revealAt > FLASH_IN_MS + FADE_OUT_MS) {
+            passageStart = -1;
+        }
+    }
+
+    /** Le joueur est-il arrive, et le monde dessine autour de lui ? (comme {@code LevelLoadStatusManager}) */
+    private static boolean arrived(Minecraft mc) {
+        final var player = mc.player;
+        final ClientLevel level = mc.level;
+        if (player == null || level == null) {
+            return false;
+        }
+        if (otherLevel ? level == passageFrom : player.position().distanceToSqr(startPos) < MOVED * MOVED
+                && System.currentTimeMillis() - passageStart < 3_000L) {
+            return false;
+        }
+        final BlockPos pos = player.blockPosition();
+        return player.isSpectator() || !player.isAlive() || level.isOutsideBuildHeight(pos.getY())
+                || mc.levelRenderer.isSectionCompiled(pos);
+    }
+
+    /**
+     * Dessine apres tout le HUD, y compris ce que d'autres mods ajoutent a la fin (mini-carte de JourneyMap, qui
+     * trahissait le saut en montrant la position) : priorite la plus basse, et devant tout en profondeur.
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void onRenderGui(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        if (passageStart < 0) {
+            return;
+        }
+        final GuiGraphics graphics = event.getGuiGraphics();
+        graphics.flush();
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 2000);
+        renderPassage(graphics, event.getPartialTick());
+        graphics.flush();
+        graphics.pose().popPose();
+    }
+
+    /**
+     * Passage : eclat blanc-violet, qui s'ouvre sur le vortex en 0,4 s ; le vortex tourne tant que le monde charge ;
+     * puis nouvel eclat (0,18 s) et fondu sur le monde d'arrivee (0,75 s).
+     */
+    private static void renderPassage(GuiGraphics graphics, DeltaTracker delta) {
+        if (passageStart < 0) {
+            return;
+        }
+        final long now = System.currentTimeMillis();
+        final float seconds = (now - passageStart) / 1000f;
+        final float tunnel;
+        final float white;
+        if (revealAt < 0) {
+            tunnel = 1f;
+            white = 1f - Mth.clamp((now - passageStart - 60f) / 400f, 0f, 1f);
+        } else {
+            final long e = now - revealAt;
+            if (e < FLASH_IN_MS) {
+                tunnel = 1f;
+                white = e / (float) FLASH_IN_MS;
+            } else {
+                tunnel = 0f;
+                white = 1f - Mth.clamp((e - FLASH_IN_MS) / (float) FADE_OUT_MS, 0f, 1f);
+            }
+        }
+        if (tunnel > 0f) {
+            drawTunnel(graphics, seconds);
+        }
+        if (white > 0f) {
+            final int alpha = (int) (Mth.clamp(white, 0f, 1f) * 255);
+            graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (alpha << 24) | 0xE8F0FF);
+        }
+    }
+
+    // --- Vortex ----------------------------------------------------------------------------------------------------
+
+    private static final int RINGS = 48;
+    private static final int SEGMENTS = 96;
+    private static final float NEAR = 1.0f;
+    private static final float STEP = 0.16f;
+    /** Anneaux traverses par seconde. */
+    private static final float SPEED = 6.0f;
+    /** Eclairs : un creneau toutes les 1,8 s, dont une partie seulement s'allume ; chaque eclair dure 0,3 s. */
+    private static final float BOLT_SLOT = 1.8f;
+    private static final float BOLT_TIME = 0.3f;
+    private static final float[] COS = new float[SEGMENTS + 1];
+    private static final float[] SIN = new float[SEGMENTS + 1];
+
+    static {
+        for (int j = 0; j <= SEGMENTS; j++) {
+            final float a = j * Mth.TWO_PI / SEGMENTS;
+            COS[j] = Mth.cos(a);
+            SIN[j] = Mth.sin(a);
+        }
+    }
+
+    /**
+     * Tunnel de nuages en perspective (d'apres la video envoyee par Luc le 19 decembre 2026) : fumee bleu-gris qui
+     * tourbillonne et vient vers la camera, bords sombres, nuages violets et reflets roses vers le fond, trou violet
+     * au centre, eclairs de temps en temps.
+     */
+    private static void drawTunnel(GuiGraphics graphics, float seconds) {
+        graphics.flush();
+        final int w = graphics.guiWidth();
+        final int h = graphics.guiHeight();
+        final float cx = w / 2f;
+        final float cy = h / 2f;
+        final float reach = (float) Math.hypot(w, h) / 2f * 1.15f;
+        // Le fond du tunnel se deplace lentement : il serpente.
+        final float ox = Mth.sin(seconds * 0.7f) * w * 0.07f;
+        final float oy = Mth.cos(seconds * 0.5f) * h * 0.05f;
+        final float travel = seconds * SPEED;
+        final int first = Mth.floor(travel);
+        final float frac = travel - first;
+
+        final Matrix4f m = graphics.pose().last().pose();
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
+                DefaultVertexFormat.POSITION_COLOR);
+        final float[] px = new float[(SEGMENTS + 1) * 2];
+        final float[] py = new float[(SEGMENTS + 1) * 2];
+        final int[] col = new int[(SEGMENTS + 1) * 2];
+        ring(0, first, frac, seconds, cx, cy, ox, oy, reach, px, py, col, 0);
+        for (int k = 0; k < RINGS; k++) {
+            final int a = (k & 1) * (SEGMENTS + 1);
+            final int b = ((k + 1) & 1) * (SEGMENTS + 1);
+            ring(k + 1, first, frac, seconds, cx, cy, ox, oy, reach, px, py, col, b);
+            for (int j = 0; j < SEGMENTS; j++) {
+                vertex(buffer, m, px[a + j], py[a + j], col[a + j]);
+                vertex(buffer, m, px[b + j], py[b + j], col[b + j]);
+                vertex(buffer, m, px[a + j + 1], py[a + j + 1], col[a + j + 1]);
+                vertex(buffer, m, px[a + j + 1], py[a + j + 1], col[a + j + 1]);
+                vertex(buffer, m, px[b + j], py[b + j], col[b + j]);
+                vertex(buffer, m, px[b + j + 1], py[b + j + 1], col[b + j + 1]);
+            }
+        }
+        // Fond : le trou violet, qui reprend les couleurs du dernier anneau.
+        final int last = (RINGS & 1) * (SEGMENTS + 1);
+        final int hole = 0xFF281E5F;
+        for (int j = 0; j < SEGMENTS; j++) {
+            vertex(buffer, m, cx + ox, cy + oy, hole);
+            vertex(buffer, m, px[last + j], py[last + j], col[last + j]);
+            vertex(buffer, m, px[last + j + 1], py[last + j + 1], col[last + j + 1]);
+        }
+        // Eclair du creneau en cours, s'il y en a un.
+        final int slot = Mth.floor(seconds / BOLT_SLOT);
+        final float boltAge = seconds - slot * BOLT_SLOT - hash(slot, 1) * (BOLT_SLOT - BOLT_TIME);
+        float boltFlash = 0f;
+        if (slot > 0 && hash(slot, 0) < 0.6f && boltAge >= 0f && boltAge < BOLT_TIME) {
+            // Scintille : deux ou trois battements pendant sa courte vie.
+            final float life = 1f - boltAge / BOLT_TIME;
+            final float flicker = 0.55f + 0.45f * Mth.sin(boltAge * 90f);
+            boltFlash = life * flicker;
+            bolt(buffer, m, slot, cx + ox * 0.3f, cy + oy * 0.3f, reach, boltFlash);
+        }
+        final MeshData mesh = buffer.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
+        RenderSystem.enableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableBlend();
+        if (boltFlash > 0f) {
+            // L'eclair eclaire tout le tunnel un instant.
+            final int alpha = (int) (70 * boltFlash);
+            graphics.fill(0, 0, w, h, (alpha << 24) | 0xC8D8FF);
+        }
+    }
+
+    /** Points et couleurs de l'anneau {@code k} (0 = le plus proche), ecrits a partir de {@code offset}. */
+    private static void ring(int k, int first, float frac, float seconds, float cx, float cy, float ox, float oy,
+                             float reach, float[] px, float[] py, int[] col, int offset) {
+        final float z = NEAR + (k - frac) * STEP;
+        final float radius = reach * NEAR / z;
+        final float depth = Mth.clamp((k - frac) / RINGS, 0f, 1f);
+        final float bend = depth * depth;
+        final float centerX = cx + ox * bend;
+        final float centerY = cy + oy * bend;
+        // Position le long du tunnel : les nuages restent attaches a l'anneau qui avance.
+        final float along = first + k;
+        // Vers le fond : nuages violets ; tout au fond : le trou ; au bord de l'ecran : l'ombre.
+        final float violetMix = smooth((depth - 0.3f) / 0.5f) * 0.85f;
+        final float pinkZone = violetMix * Mth.clamp((1f - depth) * 3f, 0f, 1f);
+        final float holeMix = Mth.clamp((depth - 0.8f) / 0.2f, 0f, 1f);
+        final float vignette = 0.25f + 0.75f * Mth.clamp(depth / 0.22f, 0f, 1f);
+        for (int j = 0; j <= SEGMENTS; j++) {
+            final float theta = j * Mth.TWO_PI / SEGMENTS;
+            // Le tourbillon : l'angle tourne avec le temps et le long du tunnel, puis il est deforme par un bruit.
+            final float swirl = theta - 0.06f * along + 0.25f * seconds;
+            final float bent = swirl + 0.45f * cloud(swirl + 3.1f, along * 0.7f + 5f, seconds);
+            final float a = cloud(bent, along, seconds) * 0.6f + cloud(2f * bent + 0.4f, along * 2.1f + 3f, seconds) * 0.4f;
+            final float b = cloud(bent + 1.7f, along * 1.3f + 11f, seconds);
+            final float density = smooth(0.5f + 0.75f * (a * 0.8f + b * 0.35f));
+            // Fumee : bleu nuit -> bleu-gris -> presque blanc sur les crêtes.
+            float r = Mth.lerp(density, 8f, 105f);
+            float g = Mth.lerp(density, 12f, 126f);
+            float bl = Mth.lerp(density, 24f, 155f);
+            final float crest = (float) Math.pow(Mth.clamp((density - 0.72f) / 0.28f, 0f, 1f), 1.5);
+            r = Mth.lerp(crest, r, 175f);
+            g = Mth.lerp(crest, g, 190f);
+            bl = Mth.lerp(crest, bl, 215f);
+            final float shade = 0.45f + 0.75f * density;
+            r = Mth.lerp(violetMix, r, 92f * shade);
+            g = Mth.lerp(violetMix, g, 78f * shade);
+            bl = Mth.lerp(violetMix, bl, Math.min(255f, 205f * shade));
+            final float pink = Mth.clamp((b - 0.45f) / 0.4f, 0f, 1f) * pinkZone * 0.7f;
+            r = Mth.lerp(pink, r, 200f);
+            g = Mth.lerp(pink, g, 110f);
+            bl = Mth.lerp(pink, bl, 205f);
+            final float holeHere = holeMix * (0.55f + 0.45f * (1f - density));
+            r = Mth.lerp(holeHere, r, 40f) * vignette;
+            g = Mth.lerp(holeHere, g, 30f) * vignette;
+            bl = Mth.lerp(holeHere, bl, 95f) * vignette;
+            px[offset + j] = centerX + COS[j] * radius;
+            py[offset + j] = centerY + SIN[j] * radius;
+            col[offset + j] = 0xFF000000 | (channel(r) << 16) | (channel(g) << 8) | channel(bl);
+        }
+    }
+
+    /**
+     * Bruit de nuage entre -1 et 1 : somme de sinus dont les frequences en angle sont entieres (le tour se referme
+     * sans couture), qui derivent le long du tunnel et avec le temps.
+     */
+    private static float cloud(float theta, float along, float t) {
+        final float s = 0.50f * Mth.sin(2f * theta + 0.21f * along + 0.9f * t + 0.3f)
+                + 0.35f * Mth.sin(3f * theta - 0.33f * along + 1.7f)
+                + 0.30f * Mth.sin(5f * theta + 0.47f * along - 0.6f * t + 4.1f)
+                + 0.18f * Mth.sin(7f * theta - 0.71f * along + 0.8f * t + 2.2f)
+                + 0.12f * Mth.sin(11f * theta + 1.13f * along + 5.3f)
+                + 0.08f * Mth.sin(17f * theta - 1.57f * along + 1.1f * t);
+        return s / 1.53f;
+    }
+
+    /** Eclair en zigzag qui part du fond vers le bord de l'ecran, avec un halo. */
+    private static void bolt(BufferBuilder buffer, Matrix4f m, int slot, float cx, float cy, float reach,
+                             float intensity) {
+        final java.util.Random random = new java.util.Random(slot * 0x9E3779B97F4A7C15L);
+        final float angle = random.nextFloat() * Mth.TWO_PI;
+        float x = cx + Mth.cos(angle) * reach * 0.12f;
+        float y = cy + Mth.sin(angle) * reach * 0.12f;
+        final int pieces = 9;
+        final float length = reach * (0.45f + random.nextFloat() * 0.35f) / pieces;
+        final int core = ((int) (255 * intensity) << 24) | 0xEEF4FF;
+        final int glow = ((int) (70 * intensity) << 24) | 0xA9C4FF;
+        float heading = angle;
+        for (int i = 0; i < pieces; i++) {
+            heading += (random.nextFloat() - 0.5f) * 1.1f;
+            final float nx = x + Mth.cos(heading) * length;
+            final float ny = y + Mth.sin(heading) * length;
+            final float thin = 1f - i / (float) pieces;
+            line(buffer, m, x, y, nx, ny, 7f * thin + 2f, glow);
+            line(buffer, m, x, y, nx, ny, 1.6f * thin + 0.6f, core);
+            x = nx;
+            y = ny;
+        }
+    }
+
+    private static void line(BufferBuilder buffer, Matrix4f m, float x0, float y0, float x1, float y1, float width,
+                             int argb) {
+        final float dx = x1 - x0;
+        final float dy = y1 - y0;
+        final float len = Math.max(0.001f, Mth.sqrt(dx * dx + dy * dy));
+        final float nx = -dy / len * width / 2f;
+        final float ny = dx / len * width / 2f;
+        vertex(buffer, m, x0 + nx, y0 + ny, argb);
+        vertex(buffer, m, x0 - nx, y0 - ny, argb);
+        vertex(buffer, m, x1 + nx, y1 + ny, argb);
+        vertex(buffer, m, x1 + nx, y1 + ny, argb);
+        vertex(buffer, m, x0 - nx, y0 - ny, argb);
+        vertex(buffer, m, x1 - nx, y1 - ny, argb);
+    }
+
+    /** Nombre pseudo-aleatoire stable entre 0 et 1 pour un creneau d'eclair. */
+    private static float hash(int slot, int salt) {
+        int x = slot * 0x27D4EB2D + salt * 0x165667B1;
+        x ^= x >>> 15;
+        x *= 0x2C1B3C6D;
+        x ^= x >>> 12;
+        return (x & 0xFFFFFF) / (float) 0x1000000;
+    }
+
+    private static float smooth(float v) {
+        final float c = Mth.clamp(v, 0f, 1f);
+        return c * c * (3f - 2f * c);
+    }
+
+    private static int channel(float v) {
+        return Mth.clamp((int) v, 0, 255);
+    }
+
+    private static void vertex(BufferBuilder buffer, Matrix4f m, float x, float y, int argb) {
+        buffer.addVertex(m, x, y, 0f).setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >>> 24);
+    }
+
+    // --- Effet de camera a l'arrivee ------------------------------------------------------------------------------
+
+    /** Intensite de 0 a 1 : montee en 4 ticks, puis fondu. */
+    private static float cameraIntensity(float partialTick) {
+        final var level = Minecraft.getInstance().level;
+        if (level == null) {
+            return 0f;
+        }
+        final float age = level.getGameTime() - cameraStart + partialTick;
+        if (age < 0 || age > CAMERA_TICKS) {
+            return 0f;
+        }
+        return age < 4f ? age / 4f : 1f - (age - 4f) / (CAMERA_TICKS - 4f);
+    }
+
+    @SubscribeEvent
+    public static void fov(ViewportEvent.ComputeFov event) {
+        final float k = cameraIntensity((float) event.getPartialTick());
+        if (k > 0f) {
+            event.setFOV(event.getFOV() * (1.0 + 0.35 * k));
+        }
+    }
+
+    @SubscribeEvent
+    public static void angles(ViewportEvent.ComputeCameraAngles event) {
+        final float k = cameraIntensity((float) event.getPartialTick());
+        if (k > 0f) {
+            final var level = Minecraft.getInstance().level;
+            final float t = level == null ? 0f : level.getGameTime() + (float) event.getPartialTick();
+            event.setRoll(event.getRoll() + Mth.sin(t * 0.9f) * 6f * k);
+        }
+    }
+}

@@ -44,7 +44,7 @@ Après chaque saut réussi, les ordinateurs reliés à la console du vaisseau re
 rift_jump, <nom du périphérique>, <code de l'ancre>, <nom de l'ancre>, <dimension d'arrivée>, <distance>, <coût en UC>
 ```
 
-Pour un saut par le sous-espace, l'événement arrive à la sortie, quand le vaisseau est à destination.
+L'événement arrive juste après le saut, quand le vaisseau est à destination.
 
 ## Générateur de faille : `rift_generator`
 

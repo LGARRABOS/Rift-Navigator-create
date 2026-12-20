@@ -54,11 +54,10 @@ public final class RiftConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> RIFT_DIMENSION_COLORS;
     public static final ModConfigSpec.BooleanValue LETHAL_RIFT;
 
-    // Sous-espace
-    public static final ModConfigSpec.BooleanValue SUBSPACE_ENABLED;
-    public static final ModConfigSpec.DoubleValue SUBSPACE_MIN_SECONDS;
-    public static final ModConfigSpec.DoubleValue SUBSPACE_SECONDS_PER_1000;
-    public static final ModConfigSpec.DoubleValue SUBSPACE_MAX_SECONDS;
+    // Passage (vortex pendant le saut)
+    public static final ModConfigSpec.DoubleValue PASSAGE_MIN_SECONDS;
+    public static final ModConfigSpec.DoubleValue PASSAGE_SECONDS_PER_1000;
+    public static final ModConfigSpec.DoubleValue PASSAGE_MAX_SECONDS;
 
     // Volants d'inertie
     public static final ModConfigSpec.DoubleValue FLYWHEEL_STORAGE_PER_MASS;
@@ -137,15 +136,13 @@ public final class RiftConfig {
                 .define("lethalRift", true);
         b.pop();
 
-        b.comment("Transit par le sous-espace entre les deux failles").push("subspace");
-        SUBSPACE_ENABLED = b.comment("Le vaisseau passe par le sous-espace (false = saut instantane)")
-                .define("enabled", true);
-        SUBSPACE_MIN_SECONDS = b.comment("Duree minimale du transit, en secondes")
-                .defineInRange("minimumSeconds", 20.0, 0.5, 300.0);
-        SUBSPACE_SECONDS_PER_1000 = b.comment("Secondes de transit en plus par tranche de 1 000 blocs")
-                .defineInRange("secondsPerThousandBlocks", 4.0, 0.0, 120.0);
-        SUBSPACE_MAX_SECONDS = b.comment("Duree maximale du transit, en secondes")
-                .defineInRange("maximumSeconds", 60.0, 0.5, 1200.0);
+        b.comment("Passage de la faille : vortex affiche aux joueurs a bord pendant le saut").push("passage");
+        PASSAGE_MIN_SECONDS = b.comment("Duree minimale du vortex, en secondes (plus si le monde d'arrivee charge)")
+                .defineInRange("minimumSeconds", 3.0, 0.3, 300.0);
+        PASSAGE_SECONDS_PER_1000 = b.comment("Secondes de vortex en plus par tranche de 1 000 blocs")
+                .defineInRange("secondsPerThousandBlocks", 1.0, 0.0, 300.0);
+        PASSAGE_MAX_SECONDS = b.comment("Duree maximale imposee au vortex, en secondes")
+                .defineInRange("maximumSeconds", 300.0, 0.3, 600.0);
         b.pop();
 
         b.comment("Volants d'inertie").push("flywheel");

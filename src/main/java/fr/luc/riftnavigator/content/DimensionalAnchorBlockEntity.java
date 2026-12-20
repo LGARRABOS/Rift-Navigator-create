@@ -72,7 +72,7 @@ public class DimensionalAnchorBlockEntity extends BlockEntity implements AnchorH
     /**
      * Ancre de vaisseau-mere (tier 3), cote serveur, deux fois par seconde : recopie dans la fiche la position du
      * bloc dans le monde, le haut du vaisseau et son identifiant Sable. Le portail d'arrivee est calcule a partir de
-     * la fiche au moment de la sortie du sous-espace : il suit donc le vaisseau-mere. Sans mise a jour (vaisseau
+     * la fiche au moment du saut : il suit donc le vaisseau-mere. Sans mise a jour (vaisseau
      * decharge ou desassemble), l'ancre devient indisponible apres {@link AnchorRules#MOTHERSHIP_STALE_TICKS}.
      */
     public void mothershipTick() {

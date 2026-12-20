@@ -108,13 +108,39 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
                             quad(out, matrix, axes, u0, v0, cellW, cellH, er, eg, eb, Math.min(1f, 0.9f + flash));
                         }
                     } else if (interiorAlpha > 0.01f) {
-                        // Interieur : couleur profonde qui ondule lentement.
-                        final float wave = 0.5f + 0.5f * (float) Math.sin(time * 0.15 + col * 0.7 + row * 0.45);
-                        final float k = 0.45f + 0.35f * wave;
+                        // Interieur : la spirale du vortex (client/RiftPassage), vue de face. Coordonnees polaires
+                        // du centre de la cellule, normalisees sur l'ellipse de la faille.
+                        final float nu = (x0 + col + 0.5f) / (mask.columns() / 2f);
+                        final float nv = (y0 + row + 0.5f) / (mask.rows() / 2f);
+                        final float d = (float) Math.sqrt(nu * nu + nv * nv);
+                        final float theta = (float) Math.atan2(nv, nu);
+                        // Profondeur apparente : le tunnel s'enfonce vers le centre.
+                        final float depth = 1f / (d + 0.15f);
+                        final float twist = depth * 1.6f - time * 0.12f;
+                        final float swirl = 0.5f + 0.5f * (float) Math.sin(3 * theta + twist);
+                        // Anneaux qui defilent vers le fond.
+                        final float band = 0.6f + 0.4f * (0.5f + 0.5f * (float) Math.sin(depth * 4f - time * 0.3f));
+                        final float lit = 0.2f + 0.6f * swirl * band;
+                        final float accent = 0.35f * Math.max(0f, (float) Math.sin(2 * theta - twist * 1.3f));
+                        // Coeur blanc au centre.
+                        final float core = (float) Math.pow(clamp(1f - d / 0.45f), 1.6) * 0.85f;
+                        float cr = r * 0.25f + (er - r * 0.25f) * lit;
+                        float cg = g * 0.25f + (eg - g * 0.25f) * lit;
+                        float cb = b * 0.25f + (eb - b * 0.25f) * lit;
+                        cr += (1 - cr) * accent * 0.5f;
+                        cg += (1 - cg) * accent * 0.7f;
+                        cb += (1 - cb) * accent;
+                        cr += (1 - cr) * core;
+                        cg += (1 - cg) * core;
+                        cb += (1 - cb) * core;
                         if (glowPass) {
-                            quad(out, matrix, axes, u0, v0, cellW, cellH, r * k, g * k, b * k, interiorAlpha);
-                        } else if (wave > 0.75f && fill > 0f) {
-                            quad(out, matrix, axes, u0, v0, cellW, cellH, r, g, b, (wave - 0.75f) * 1.2f * fill);
+                            quad(out, matrix, axes, u0, v0, cellW, cellH, cr, cg, cb,
+                                    Math.min(1f, interiorAlpha + core * 0.4f));
+                        } else {
+                            final float glow = Math.max(core, (lit - 0.6f) * 1.5f + accent);
+                            if (glow > 0.05f && fill > 0f) {
+                                quad(out, matrix, axes, u0, v0, cellW, cellH, cr, cg, cb, Math.min(1f, glow) * fill);
+                            }
                         }
                     }
                 }
@@ -201,8 +227,8 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
     }
 
     /**
-     * Le sous-espace vu a travers la faille : des traînees de lumiere jaillissent du centre et filent vers le bord en
-     * accelerant (effet de tunnel), comme le ciel du sous-espace dans lequel le vaisseau va passer. Dessine dans le
+     * Le vortex vu a travers la faille : des traînees de lumiere jaillissent du centre et filent vers le bord en
+     * accelerant (effet de tunnel), comme le vortex du passage (client/RiftPassage). Dessine dans le
      * monde actuel : le vrai changement de monde se cache dans le fondu du passage (vrais portails : jalon bonus).
      */
     private static void tunnel(VertexConsumer out, boolean glowPass, Matrix4f matrix, Vec3[] axes, float width,

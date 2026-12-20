@@ -79,8 +79,8 @@ final class SableShipWarpService implements ShipWarpService {
                 result = warpSameLevel(ship, target, position, turn);
             } else {
                 // Dimensional Sable emmene toutes les entites autour du vaisseau, failles comprises : la faille que
-                // le vaisseau traverse le suivrait dans l'autre monde (vue en jeu : encore ouverte devant lui dans le
-                // sous-espace). On les ecarte le temps du saut, dans la meme colonne de chunks pour qu'elles restent
+                // le vaisseau traverse le suivrait dans l'autre monde (vue en jeu : encore ouverte devant lui a
+                // l'arrivee). On les ecarte le temps du saut, dans la meme colonne de chunks pour qu'elles restent
                 // chargees, puis on les remet en place.
                 final List<ServerSubLevel> group = ShipGroup.of(ship);
                 final List<RiftEntity> rifts = new java.util.ArrayList<>();
