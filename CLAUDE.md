@@ -4,6 +4,8 @@ Ex-« Create: Rift Navigator », renommé **The Rift** le 20 décembre 2026 (dem
 `riftnavigator` → `therift`, package `fr.luc.riftnavigator` → `fr.luc.therift`, ressources, clés de traduction, NBT des
 structures, Ponder et vaisseaux réécrits). Les mondes créés avant ce renommage perdent les blocs du mod. Le dépôt GitHub et
 le dossier Windows gardent le nom `Rift-Navigator-create`. Dans l'historique ci-dessous, les noms ont été remplacés.
+Compilé (avec le source set `dev`) et vérifié au serveur le 20 décembre 2026 : aucune erreur ni avertissement sur `therift`,
+`/rift blocks` (113 blocs, 13 rangées), `/function therift:showcase`, pose d'ancre et butin OK. Plan renommé « The Rift — plan de conception ».
 
 Addon Create / Create: Aeronautics. Un **générateur de faille** posé sur un dirigeable ouvre un portail
 vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et ressort au-dessus de l'ancre.
