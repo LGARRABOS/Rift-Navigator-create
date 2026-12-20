@@ -18,15 +18,22 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code /rift blocks} (debug) : pose tous les blocs du mod devant le joueur, une rangee par famille, un bloc sur deux,
  * avec le nom de la famille en texte flottant au debut de chaque rangee (demande de Luc du 20 decembre 2026).
- * Les blocs sont lus dans le registre : un nouveau bloc apparait tout seul dans sa famille.
+ * Les blocs sont lus dans le registre : un nouveau bloc apparait tout seul dans sa famille. Relancer la commande
+ * retire d'abord l'ancienne galerie ; {@code /rift blocks clear} la retire seulement (demande de Luc, meme jour).
  */
 final class BlockGallery {
     private static final String TAG = "rift_gallery";
+    private static final String BOX_TAG = "rift_gallery_box";
     private static final int SPACING = 2;
     private static final int ROW_GAP = 3;
     private static final Set<String> TERRAIN = Set.of("abyss_stone", "rift_dirt", "rift_grass_block", "rift_water");
@@ -90,6 +97,11 @@ final class BlockGallery {
         Direction right = forward.getClockWise();
         BlockPos origin = BlockPos.containing(source.getPosition()).relative(forward, ROW_GAP);
         int longest = families.values().stream().mapToInt(List::size).max().orElse(0);
+        clearAll(level); // l'ancienne galerie, ou qu'elle soit (si elle est chargee)
+        BoundingBox box = BoundingBox.fromCorners(origin.relative(forward, -1).relative(right, -2),
+                origin.relative(forward, families.size() * ROW_GAP - 1).relative(right, longest * SPACING).above(2));
+        String boxTag = String.format(java.util.Locale.ROOT, "%s_%d_%d_%d_%d_%d_%d", BOX_TAG, box.minX(), box.minY(),
+                box.minZ(), box.maxX(), box.maxY(), box.maxZ());
 
         // Place nette : air sur toute la zone, sur 3 blocs de haut.
         for (int r = -1; r < families.size() * ROW_GAP; r++) {
@@ -99,7 +111,6 @@ final class BlockGallery {
                 }
             }
         }
-        command(source, "kill @e[type=minecraft:text_display,tag=" + TAG + "]");
 
         int row = 0;
         int count = 0;
@@ -107,9 +118,9 @@ final class BlockGallery {
             BlockPos start = origin.relative(forward, row * ROW_GAP);
             Vec3 label = Vec3.atBottomCenterOf(start.relative(right, -2)).add(0, 0.6, 0);
             command(source, String.format(java.util.Locale.ROOT,
-                    "summon minecraft:text_display %.2f %.2f %.2f {Tags:[\"%s\"],billboard:\"center\","
+                    "summon minecraft:text_display %.2f %.2f %.2f {Tags:[\"%s\",\"%s\"],billboard:\"center\","
                             + "text:'{\"text\":\"%s (%d)\",\"color\":\"light_purple\"}'}",
-                    label.x, label.y, label.z, TAG, entry.getKey(), entry.getValue().size()));
+                    label.x, label.y, label.z, TAG, boxTag, entry.getKey(), entry.getValue().size()));
             int i = 0;
             for (Block block : entry.getValue()) {
                 BlockPos pos = start.relative(right, i * SPACING);
@@ -151,6 +162,74 @@ final class BlockGallery {
         int rows = row;
         source.sendSuccess(() -> Component.literal(total + " blocks placed in " + rows + " rows"), true);
         return total;
+    }
+
+    /** {@code /rift blocks clear} : retire la galerie (blocs, sol pose dessous, objets lâchés, noms des rangées). */
+    static int clear(CommandContext<CommandSourceStack> ctx) {
+        int removed = clearAll(ctx.getSource().getLevel());
+        ctx.getSource().sendSuccess(() -> Component.literal(removed > 0 ? "Gallery removed (" + removed + " blocks)"
+                : "No gallery found (it must be loaded in this dimension)"), true);
+        return removed;
+    }
+
+    /**
+     * Retire toutes les galeries chargees de ce monde. La zone de chaque galerie est gardee dans un tag de ses noms de
+     * rangee ({@code rift_gallery_box_x1_y1_z1_x2_y2_z2}). Le sol remplace sous les plantes (terre, terre labouree) reprend
+     * le bloc d'un voisin non touche.
+     */
+    private static int clearAll(ServerLevel level) {
+        List<Display.TextDisplay> labels = new ArrayList<>();
+        level.getEntities(EntityTypeTest.forClass(Display.TextDisplay.class), e -> e.getTags().contains(TAG), labels);
+        Set<BoundingBox> boxes = new java.util.HashSet<>();
+        for (Display.TextDisplay label : labels) {
+            for (String tag : label.getTags()) {
+                if (tag.startsWith(BOX_TAG + "_")) {
+                    String[] v = tag.substring(BOX_TAG.length() + 1).split("_");
+                    if (v.length == 6) {
+                        try {
+                            boxes.add(new BoundingBox(Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2]),
+                                    Integer.parseInt(v[3]), Integer.parseInt(v[4]), Integer.parseInt(v[5])));
+                        } catch (NumberFormatException ignored) {
+                            // tag abime : on ne retire que le nom
+                        }
+                    }
+                }
+            }
+            label.discard();
+        }
+        int removed = 0;
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        for (BoundingBox box : boxes) {
+            // sol sous la galerie : terre et terre labouree posees par /rift blocks
+            for (int x = box.minX(); x <= box.maxX(); x++) {
+                for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                    BlockPos ground = new BlockPos(x, box.minY() - 1, z);
+                    if (isGallerySoil(level.getBlockState(ground))) {
+                        for (Direction d : Direction.Plane.HORIZONTAL) {
+                            BlockState neighbor = level.getBlockState(ground.relative(d));
+                            if (!isGallerySoil(neighbor) && neighbor.isSolid()) {
+                                level.setBlock(ground, neighbor, flags);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                if (!level.getBlockState(pos).isAir()) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags);
+                    removed++;
+                }
+            }
+            AABB area = AABB.of(box).inflate(1);
+            level.getEntitiesOfClass(ItemEntity.class, area).forEach(ItemEntity::discard);
+        }
+        return removed;
+    }
+
+    private static boolean isGallerySoil(BlockState state) {
+        return state.is(fr.luc.riftnavigator.content.TerrainContent.RIFT_DIRT.get())
+                || state.is(fr.luc.riftnavigator.content.FloraContent.RIFT_FARMLAND.get());
     }
 
     /** Tourne le bloc vers le joueur quand il a une orientation. */
