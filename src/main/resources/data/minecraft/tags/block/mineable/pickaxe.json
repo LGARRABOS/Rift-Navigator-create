@@ -15,6 +15,7 @@
     "riftnavigator:mothership_anchor",
     "riftnavigator:connector_anchor",
     "riftnavigator:rift_connector",
-    "#riftnavigator:decoration"
+    "#riftnavigator:decoration",
+    "riftnavigator:abyss_stone"
   ]
 }

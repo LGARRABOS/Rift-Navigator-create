@@ -87,6 +87,7 @@ public final class RiftCommands {
                 .then(Commands.literal("velocity").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .executes(RiftCommands::velocity)))
+                .then(Commands.literal("blocks").requires(RiftCommands::debug).executes(BlockGallery::run))
                 .then(Commands.literal("test").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("jumps", IntegerArgumentType.integer(1, 100))

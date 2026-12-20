@@ -16,8 +16,10 @@ CRY = [hx(c) for c in ("3e1462", "602496", "8a3ec8", "b468ec", "dea8ff", "fae4ff
 BRASS_EDGE = dict(hi=hx("ffeb8c"), mid=hx("f7cb6c"), lo=hx("cea05a"), sh=hx("9e6947"), dk=hx("724731"), cn=hx("592424"))
 BRASS = [hx(c) for c in ("724731", "9e6947", "bf8e55", "cea05a", "d7aa5e", "e4b763", "f7cb6c", "ffeb8c")]
 DARK = [hx(c) for c in ("291a0c", "301e0e", "3a2411", "442b15", "492f17", "4f3218", "53381a")]
-# Pierre de faille : ardoise violette sombre
-STONE = [hx(c) for c in ("1a1128", "241737", "2e1f45", "3a2955", "473466", "57427a")]
+# Pierre de faille : palette du terrain de The Rift (blockbench/terrain/terrain.py ; fusion decidee par Luc le
+# 20 decembre 2026). Pierre, polie et briques sont reprises telles quelles de la planche du terrain.
+STONE = [hx(c) for c in ("2e263c", "423854", "544968", "625678", "74688c", "867aa0")]
+TERRAIN = HERE.parent / "terrain" / "textures"
 CLEAR = (0, 0, 0, 0)
 
 def new():
@@ -51,12 +53,11 @@ def brass_frame(im, inner=None):
     im.putpixel((0, 0), e["dk"]); im.putpixel((15, 15), e["cn"])
 
 # ---------------------------------------------------------------- pierre
+def from_terrain(src, name):
+    return save(Image.open(TERRAIN / f"{src}.png").convert("RGBA"), name)
+
 def riftstone():
-    im = new(); noise_fill(im, STONE[1:5], 11, [3, 5, 4, 1])
-    r = rnd(12)
-    for _ in range(6):  # paillettes de cristal eteint
-        im.putpixel((r.randrange(16), r.randrange(16)), CRY[0])
-    return save(im, "riftstone")
+    return from_terrain("pierre_de_faille", "riftstone")
 
 def bevel(im, pal, box, seed):
     x0, y0, x1, y1 = box
@@ -344,7 +345,8 @@ class Scene:
 
 
 def main():
-    riftstone(); polished(); bricks("riftstone_bricks", 31); bricks("small_riftstone_bricks", 35, small=True)
+    riftstone(); from_terrain("pierre_de_faille_polie", "polished_riftstone")
+    from_terrain("briques_de_faille", "riftstone_bricks"); bricks("small_riftstone_bricks", 35, small=True)
     chiseled(); pillar(); veined()
     hull_plating(); engraved_brass(); brass_pillar(); grate()
     crystal_block(); glass(); lamp(False); lamp(True)

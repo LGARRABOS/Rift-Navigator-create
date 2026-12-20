@@ -406,5 +406,10 @@
   "riftnavigator.display_source.flywheel_energy.display": "Display",
   "riftnavigator.display_source.flywheel_energy.energy": "Energy",
   "riftnavigator.display_source.flywheel_energy.percent": "Percentage",
-  "riftnavigator.display_source.flywheel_energy.progress_bar": "Progress Bar"
+  "riftnavigator.display_source.flywheel_energy.progress_bar": "Progress Bar",
+  "block.riftnavigator.abyss_stone": "Abyss Stone",
+  "block.riftnavigator.rift_dirt": "Rift Dirt",
+  "block.riftnavigator.rift_grass_block": "Rift Grass Block",
+  "block.riftnavigator.rift_water": "Rift Water",
+  "item.riftnavigator.rift_water_bucket": "Rift Water Bucket"
 }

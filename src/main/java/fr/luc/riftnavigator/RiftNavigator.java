@@ -38,6 +38,7 @@ public final class RiftNavigator {
         container.registerConfig(ModConfig.Type.SERVER, RiftConfig.SPEC);
         RiftContent.register(modBus);
         fr.luc.riftnavigator.content.DecoContent.register(modBus);
+        fr.luc.riftnavigator.content.TerrainContent.register(modBus);
         modBus.addListener(RiftNetwork::register);
         modBus.addListener(RiftNavigator::registerCapabilities);
         // Display Link de Create (Create est obligatoire)

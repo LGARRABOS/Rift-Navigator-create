@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "riftnavigator:abyss_stone",
+    "riftnavigator:rift_dirt",
+    "riftnavigator:rift_grass_block"
+  ]
+}

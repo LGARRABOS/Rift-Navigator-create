@@ -406,5 +406,10 @@
   "riftnavigator.display_source.flywheel_energy.display": "Affichage",
   "riftnavigator.display_source.flywheel_energy.energy": "Énergie",
   "riftnavigator.display_source.flywheel_energy.percent": "Pourcentage",
-  "riftnavigator.display_source.flywheel_energy.progress_bar": "Barre de progression"
+  "riftnavigator.display_source.flywheel_energy.progress_bar": "Barre de progression",
+  "block.riftnavigator.abyss_stone": "Pierre d'abîme",
+  "block.riftnavigator.rift_dirt": "Terre de faille",
+  "block.riftnavigator.rift_grass_block": "Herbe de faille",
+  "block.riftnavigator.rift_water": "Eau de faille",
+  "item.riftnavigator.rift_water_bucket": "Seau d'eau de faille"
 }

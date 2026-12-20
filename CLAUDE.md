@@ -156,6 +156,21 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Volants du ciel (demande de Luc du 20 décembre 2026, validés sur rendus) : `sky_whale` (baleine des nues, rare et énorme,
   8 blocs, îlot sur le dos), `isle_glider` (planeur des îles, lézard à membranes, 5 blocs), `prism_moth` (phalène
   prismatique, petite, en nuées). Agrandis par `Model.scale(k)` de `bbent.py` (géométrie et décors x k, même densité de texels).
+- Terrain de The Rift (jalon 6a, 20 décembre 2026 ; planche validée par Luc, `blockbench/terrain/terrain.py` →
+  `textures/`) : `content/TerrainContent` (registres à part, onglet par `BuildCreativeModeTabContentsEvent` après la déco) :
+  `abyss_stone`, `rift_dirt`, `rift_grass_block` (`RiftGrassBlock` : meurt sous un bloc opaque, s'étend seulement sur
+  `rift_dirt`, butin : terre sauf toucher de soie), eau de faille (`FluidType` + `BaseFlowingFluid` `rift_water` /
+  `flowing_rift_water`, `LiquidBlock`, `rift_water_bucket` au modèle `neoforge:fluid_container`, dans le tag fluide
+  `minecraft:water` pour nager, pêcher, éteindre ; rendu, brouillard violet et couche translucide dans `client/TerrainClient`).
+  Tags `riftnavigator:terrain`, `riftnavigator:rift_soil` (pas `minecraft:dirt` : les plantes vanilla n'y poussent pas).
+  Ressources générées par `tools/make_terrain.py` (copie des textures, eau animée 32 images, coulée 32 x 32, tags
+  fusionnés sans écraser ceux des autres scripts). **Fusion avec la déco** (décision de Luc du 20 décembre 2026) : la
+  pierre de faille du terrain est `riftstone` de `DecoContent` ; `blockbench/deco/deco.py` reprend pierre, polie et
+  briques de la planche du terrain et recolore petites briques, gravée, pilier, veinées à la palette du terrain.
+  `/rift blocks` (debug, `command/BlockGallery`) : tous les blocs du mod devant le joueur, une rangée par famille
+  (classées d'après l'identifiant), un bloc sur deux, nom de famille en `text_display` (tag `rift_gallery`), fluide
+  dans un bassin de verre. Les ancres posées ainsi s'inscrivent au registre sans propriétaire.
+  **Non compilé** : la session cloud du 20 décembre n'avait pas accès aux dépôts Maven ; poussé sur `main` à la demande de Luc.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons
