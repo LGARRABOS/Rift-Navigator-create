@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:smooth_forest_dungeon_stone"
+  },
+  "result": {
+    "id": "therift:smooth_forest_dungeon_stone_wall",
+    "count": 1
+  }
+}

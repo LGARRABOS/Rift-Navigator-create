@@ -1,0 +1,209 @@
+# Ressources des blocs de donjon de The Rift (DungeonContent) : textures, blockstates, modeles, butin, tags, recettes,
+# langues. Textures sources : blockbench/dungeons/textures (planches planche_donjons_v1 et v2 validees par Luc le
+# 20 decembre 2026 ; les PNG font foi). Lancer depuis la racine : python -I tools/make_dungeons.py
+import json
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from make_terrain import ASSETS, DATA, NS, RES, TEX, b, ids, item, merge_tag, model, bs, table, write  # noqa: E402
+from make_deco import slab_block, stairs_block, wall_block, pillar_states, I  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "blockbench/dungeons/textures"
+
+# theme du mod -> suffixe des textures sources, briques speciales, nom anglais
+THEMES = {
+    "forest": ("foret", "rooted", "Forest"),
+    "crystal": ("cristaux", "inlaid", "Crystal"),
+    "abyss": ("abime", "oozing", "Abyss"),
+}
+COMMON_TEX = {
+    "mecanisme_casse": "dungeon_mechanism_broken",
+    "mecanisme_repare": "dungeon_mechanism_repaired",
+    "mecanisme_alimente": "dungeon_mechanism_powered",
+    "porte_finale_scellee": "final_dungeon_door_sealed",
+    "porte_finale_ouverte": "final_dungeon_door_open",
+    "generateur_de_creatures": "creature_generator",
+}
+
+
+def names(t):
+    """Identifiants d'une famille, dans l'ordre de DungeonContent."""
+    sp = THEMES[t][1]
+    return {
+        "bricks": f"{t}_dungeon_bricks", "cracked": f"cracked_{t}_dungeon_bricks",
+        "special": f"{sp}_{t}_dungeon_bricks", "chiseled": f"chiseled_{t}_dungeon_bricks",
+        "pillar": f"{t}_dungeon_pillar", "tiles": f"{t}_dungeon_tiles", "paving": f"{t}_dungeon_paving",
+        "smooth": f"smooth_{t}_dungeon_stone", "lamp": f"{t}_dungeon_lamp",
+        "brick_slab": f"{t}_dungeon_brick_slab", "brick_stairs": f"{t}_dungeon_brick_stairs",
+        "brick_wall": f"{t}_dungeon_brick_wall",
+        "tile_slab": f"{t}_dungeon_tile_slab", "tile_stairs": f"{t}_dungeon_tile_stairs",
+        "tile_wall": f"{t}_dungeon_tile_wall",
+        "smooth_slab": f"smooth_{t}_dungeon_stone_slab", "smooth_stairs": f"smooth_{t}_dungeon_stone_stairs",
+        "smooth_wall": f"smooth_{t}_dungeon_stone_wall",
+    }
+
+
+# cle de famille -> nom de la texture source (sans suffixe de theme)
+SRC_NAME = {"bricks": "briques", "cracked": "briques_fissurees", "special": "briques_speciales",
+            "chiseled": "briques_ciselees", "pillar": "pilier", "tiles": "tuiles", "paving": "dallage",
+            "smooth": "pierre_lisse", "lamp": "lampe"}
+CUBES = ["bricks", "cracked", "special", "chiseled", "tiles", "paving", "smooth", "lamp"]
+COMMON = ["dungeon_mechanism", "final_dungeon_door", "creature_generator"]
+
+
+def all_names():
+    out = []
+    for t in THEMES:
+        out += list(names(t).values())
+    return out + COMMON
+
+
+def textures():
+    for t, (fr, _, _) in THEMES.items():
+        n = names(t)
+        for key, src in SRC_NAME.items():
+            shutil.copy(SRC / f"{src}_{fr}.png", TEX / f"{n[key]}.png")
+        shutil.copy(SRC / f"pilier_{fr}_dessus.png", TEX / f"{n['pillar']}_top.png")
+    for src, dst in COMMON_TEX.items():
+        shutil.copy(SRC / f"{src}.png", TEX / f"{dst}.png")
+
+
+def cube(name, tex=None, render_type=None):
+    obj = {"parent": "minecraft:block/cube_all", "textures": {"all": b(tex or name)}}
+    if render_type:
+        obj["render_type"] = render_type
+    model(name, obj)
+
+
+def models_and_states():
+    for t in THEMES:
+        n = names(t)
+        for key in CUBES:
+            cube(n[key])
+            bs(n[key], {"variants": {"": {"model": b(n[key])}}})
+            item(n[key])
+        model(n["pillar"], {"parent": "minecraft:block/cube_column",
+                            "textures": {"end": b(n["pillar"] + "_top"), "side": b(n["pillar"])}})
+        pillar_states(n["pillar"])
+        for base, pre in (("bricks", "brick"), ("tiles", "tile"), ("smooth", "smooth")):
+            slab_block(n[f"{pre}_slab"], n[base], n[base])
+            stairs_block(n[f"{pre}_stairs"], n[base])
+            wall_block(n[f"{pre}_wall"], n[base])
+    # mecanisme : une texture par etat
+    for state in ("broken", "repaired", "powered"):
+        cube(f"dungeon_mechanism_{state}")
+    bs("dungeon_mechanism", {"variants": {f"state={s}": {"model": b(f"dungeon_mechanism_{s}")}
+                                          for s in ("broken", "repaired", "powered")}})
+    item("dungeon_mechanism", b("dungeon_mechanism_broken"))
+    # porte finale : scellee pleine, ouverte = cadre (cutout)
+    cube("final_dungeon_door_sealed")
+    cube("final_dungeon_door_open", render_type="minecraft:cutout")
+    bs("final_dungeon_door", {"variants": {"open=false": {"model": b("final_dungeon_door_sealed")},
+                                           "open=true": {"model": b("final_dungeon_door_open")}}})
+    item("final_dungeon_door", b("final_dungeon_door_sealed"))
+    # generateur de creatures : cage en cutout, comme le generateur de monstres
+    cube("creature_generator", render_type="minecraft:cutout")
+    bs("creature_generator", {"variants": {"": {"model": b("creature_generator")}}})
+    item("creature_generator")
+
+
+def entry(name, functions=None):
+    e = {"type": "minecraft:item", "name": f"{NS}:{name}"}
+    if functions:
+        e["functions"] = functions
+    return e
+
+
+def loot():
+    slabs = {n for t in THEMES for k, n in names(t).items() if k.endswith("_slab")}
+    for name in all_names():
+        if name in ("final_dungeon_door", "creature_generator"):
+            continue  # rien, comme le generateur de monstres
+        fn = None
+        if name in slabs:
+            fn = [{"function": "minecraft:set_count", "add": False, "count": 2.0, "conditions": [
+                {"condition": "minecraft:block_state_property", "block": f"{NS}:{name}",
+                 "properties": {"type": "double"}}]}, {"function": "minecraft:explosion_decay"}]
+        table(name, [{"rolls": 1, "bonus_rolls": 0, "entries": [entry(name, fn)],
+                      "conditions": [{"condition": "minecraft:survives_explosion"}]}])
+    for name in ("final_dungeon_door", "creature_generator"):
+        table(name, [])
+
+
+def tags():
+    everything = all_names()
+    write(DATA / "tags/block/dungeon.json", {"replace": False, "values": ids(everything)})
+    mc = RES / "data/minecraft/tags"
+    merge_tag(mc / "block/mineable/pickaxe.json", [f"#{NS}:dungeon"])
+    merge_tag(mc / "block/needs_iron_tool.json", ids(["dungeon_mechanism"]))
+    merge_tag(mc / "block/needs_diamond_tool.json", ids(["final_dungeon_door"]))
+    for kind, tag in (("slab", "slabs"), ("stairs", "stairs"), ("wall", "walls")):
+        group = [n for t in THEMES for k, n in names(t).items() if k.endswith("_" + kind)]
+        for reg in ("block", "item"):
+            merge_tag(mc / f"{reg}/{tag}.json", ids(group))
+
+
+# Les blocs de base ne se fabriquent pas (on les trouve dans les donjons) ; dalles, escaliers et murets se taillent.
+def shaped(name, result, count, pattern, key):
+    write(DATA / f"recipe/crafting/dungeon/{name}.json", {
+        "type": "minecraft:crafting_shaped", "category": "building", "pattern": pattern,
+        "key": {k: I(v) for k, v in key.items()}, "result": {"id": f"{NS}:{result}", "count": count}})
+
+
+def cut(src, result, count=1):
+    write(DATA / f"recipe/stonecutting/{result}_from_{src}.json", {
+        "type": "minecraft:stonecutting", "ingredient": I(src), "result": {"id": f"{NS}:{result}", "count": count}})
+
+
+def recipes():
+    for t in THEMES:
+        n = names(t)
+        for base, pre in (("bricks", "brick"), ("tiles", "tile"), ("smooth", "smooth")):
+            slab, stairs, wall = n[f"{pre}_slab"], n[f"{pre}_stairs"], n[f"{pre}_wall"]
+            shaped(slab, slab, 6, ["XXX"], {"X": n[base]})
+            shaped(stairs, stairs, 4, ["X  ", "XX ", "XXX"], {"X": n[base]})
+            shaped(wall, wall, 6, ["XXX", "XXX"], {"X": n[base]})
+            cut(n[base], slab, 2); cut(n[base], stairs); cut(n[base], wall)
+        # briques fissurees a la cuisson, comme les briques de pierre
+        write(DATA / f"recipe/smelting/{n['cracked']}.json", {
+            "type": "minecraft:smelting", "category": "blocks", "ingredient": I(n["bricks"]),
+            "result": {"id": f"{NS}:{n['cracked']}"}, "experience": 0.1, "cookingtime": 200})
+
+
+# Noms en anglais dans toutes les langues (demande de Luc du 20 decembre 2026)
+def lang_names():
+    out = {}
+    for t, (_, sp, en) in THEMES.items():
+        n = names(t)
+        d = f"{en} Dungeon"
+        label = {
+            "bricks": f"{d} Bricks", "cracked": f"Cracked {d} Bricks", "special": f"{sp.capitalize()} {d} Bricks",
+            "chiseled": f"Chiseled {d} Bricks", "pillar": f"{d} Pillar", "tiles": f"{d} Tiles",
+            "paving": f"{d} Paving", "smooth": f"Smooth {d} Stone", "lamp": f"{d} Lamp",
+            "brick_slab": f"{d} Brick Slab", "brick_stairs": f"{d} Brick Stairs", "brick_wall": f"{d} Brick Wall",
+            "tile_slab": f"{d} Tile Slab", "tile_stairs": f"{d} Tile Stairs", "tile_wall": f"{d} Tile Wall",
+            "smooth_slab": f"Smooth {d} Stone Slab", "smooth_stairs": f"Smooth {d} Stone Stairs",
+            "smooth_wall": f"Smooth {d} Stone Wall",
+        }
+        for key, name in n.items():
+            out[f"block.{NS}.{name}"] = label[key]
+    out[f"block.{NS}.dungeon_mechanism"] = "Dungeon Mechanism"
+    out[f"block.{NS}.final_dungeon_door"] = "Final Dungeon Door"
+    out[f"block.{NS}.creature_generator"] = "Creature Generator"
+    return out
+
+
+def lang():
+    for file in ("fr_fr", "en_us"):
+        path = ASSETS / f"lang/{file}.json"
+        obj = json.loads(path.read_text(encoding="utf-8"))
+        obj.update(lang_names())
+        path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    textures(); models_and_states(); loot(); tags(); recipes(); lang()
+    print(len(all_names()), "blocs,", len(lang_names()), "noms")

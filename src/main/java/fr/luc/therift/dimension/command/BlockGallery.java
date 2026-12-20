@@ -61,6 +61,13 @@ final class BlockGallery {
                 default -> "Petrified Forest";
             };
         }
+        if (path.contains("dungeon_")) {
+            return path.contains("forest") ? "Forest Dungeon" : path.contains("crystal") ? "Crystal Dungeon"
+                    : path.contains("abyss") ? "Abyss Dungeon" : "Dungeon Mechanisms";
+        }
+        if (path.equals("dungeon_mechanism") || path.equals("creature_generator")) {
+            return "Dungeon Mechanisms";
+        }
         if (MECHANICS.contains(path)) {
             return "Rift Mechanics";
         }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:crystal_dungeon_bricks"
+    }
+  },
+  "result": {
+    "id": "therift:crystal_dungeon_brick_stairs",
+    "count": 4
+  }
+}

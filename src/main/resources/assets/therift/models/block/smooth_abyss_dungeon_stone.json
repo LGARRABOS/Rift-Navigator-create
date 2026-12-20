@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "therift:block/smooth_abyss_dungeon_stone"
+  }
+}

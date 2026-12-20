@@ -3,6 +3,15 @@
   "values": [
     "therift:riftstone_wall",
     "therift:riftstone_brick_wall",
-    "therift:small_riftstone_brick_wall"
+    "therift:small_riftstone_brick_wall",
+    "therift:forest_dungeon_brick_wall",
+    "therift:forest_dungeon_tile_wall",
+    "therift:smooth_forest_dungeon_stone_wall",
+    "therift:crystal_dungeon_brick_wall",
+    "therift:crystal_dungeon_tile_wall",
+    "therift:smooth_crystal_dungeon_stone_wall",
+    "therift:abyss_dungeon_brick_wall",
+    "therift:abyss_dungeon_tile_wall",
+    "therift:smooth_abyss_dungeon_stone_wall"
   ]
 }

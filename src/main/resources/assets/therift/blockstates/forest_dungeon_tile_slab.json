@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/forest_dungeon_tile_slab"
+    },
+    "type=top": {
+      "model": "therift:block/forest_dungeon_tile_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/forest_dungeon_tiles"
+    }
+  }
+}

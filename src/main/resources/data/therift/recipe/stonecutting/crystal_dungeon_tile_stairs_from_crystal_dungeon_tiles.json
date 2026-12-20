@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:crystal_dungeon_tiles"
+  },
+  "result": {
+    "id": "therift:crystal_dungeon_tile_stairs",
+    "count": 1
+  }
+}

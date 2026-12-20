@@ -5,6 +5,15 @@
     "therift:polished_riftstone_stairs",
     "therift:riftstone_brick_stairs",
     "therift:small_riftstone_brick_stairs",
-    "therift:brass_hull_plating_stairs"
+    "therift:brass_hull_plating_stairs",
+    "therift:forest_dungeon_brick_stairs",
+    "therift:forest_dungeon_tile_stairs",
+    "therift:smooth_forest_dungeon_stone_stairs",
+    "therift:crystal_dungeon_brick_stairs",
+    "therift:crystal_dungeon_tile_stairs",
+    "therift:smooth_crystal_dungeon_stone_stairs",
+    "therift:abyss_dungeon_brick_stairs",
+    "therift:abyss_dungeon_tile_stairs",
+    "therift:smooth_abyss_dungeon_stone_stairs"
   ]
 }

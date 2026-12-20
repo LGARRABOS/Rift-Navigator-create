@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:smooth_abyss_dungeon_stone"
+    }
+  },
+  "result": {
+    "id": "therift:smooth_abyss_dungeon_stone_slab",
+    "count": 6
+  }
+}

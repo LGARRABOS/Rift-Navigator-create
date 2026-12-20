@@ -29,6 +29,7 @@
     "therift:ember_crystal_ore",
     "therift:rich_rift_ore",
     "therift:floating_crystal",
-    "therift:drift_core"
+    "therift:drift_core",
+    "#therift:dungeon"
   ]
 }

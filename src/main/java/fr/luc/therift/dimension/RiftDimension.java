@@ -4,6 +4,7 @@ import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.command.DimensionCommands;
 import fr.luc.therift.dimension.content.CrystalContent;
 import fr.luc.therift.dimension.content.DecoContent;
+import fr.luc.therift.dimension.content.DungeonContent;
 import fr.luc.therift.dimension.content.FloraContent;
 import fr.luc.therift.dimension.content.MechanicsContent;
 import fr.luc.therift.dimension.content.TerrainContent;
@@ -46,6 +47,7 @@ public final class RiftDimension {
         CrystalContent.register(modBus);
         FloraContent.register(modBus);
         MechanicsContent.register(modBus);
+        DungeonContent.register(modBus);
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
     }
 }

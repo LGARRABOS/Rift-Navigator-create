@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:abyss_dungeon_tiles"
+    }
+  },
+  "result": {
+    "id": "therift:abyss_dungeon_tile_stairs",
+    "count": 4
+  }
+}

@@ -259,6 +259,18 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Pulsation (`content/RiftPulse`) : cycle commun lu dans l'heure du monde, 800 ticks dont 200 éteints ; chaque bloc `lit`
   (champignon lumineux et chapeau pulsant) se recale par un tick programmé au changement de phase (`onPlace` puis `tick`).
   Famille « Rift Mechanics » dans `/rift blocks`. Non compilé au moment de l'écriture.
+- Blocs de donjon de The Rift (20 décembre 2026, planches `planche_donjons_v1` / `v2` validées par Luc, `blockbench/dungeons` :
+  textures (font foi), `dungeon.py`, `dungeon2.py` (chemins absolus de leur fil)) : `dimension/content/DungeonContent`
+  (registres à part, onglet après les blocs à mécanique). Par type (`Theme` : `forest`, `crystal`, `abyss`), 19 blocs :
+  `<t>_dungeon_bricks`, `cracked_`, briques spéciales (`rooted_forest`, `inlaid_crystal`, `oozing_abyss`), `chiseled_`,
+  `<t>_dungeon_pillar` (dessus `_top`), `_tiles`, `_paving`, `smooth_<t>_dungeon_stone`, `_lamp` (lumière 15), dalles /
+  escaliers / murets des briques, tuiles et pierre lisse. Communs : `dungeon_mechanism` (`DungeonMechanismBlock`, `state`
+  broken / repaired / powered, lumière 10 alimenté), `final_dungeon_door` (`FinalDungeonDoorBlock`, `open` : cadre cutout
+  sans collision), `creature_generator` (cage cutout, sans butin comme la porte). En créatif, clic droit main vide : état
+  suivant du mécanisme, porte ouverte / fermée (pour voir les états ; vrai fonctionnement à l'étape 6f). Blocs de base sans
+  recette (trouvés dans les donjons) ; dalles, escaliers, murets à l'établi et au tailleur, briques fissurées à la cuisson.
+  Tag `therift:dungeon` (pioche). Ressources par `tools/make_dungeons.py` (réutilise `make_terrain.py` et `make_deco.py`).
+  Familles « Forest / Crystal / Abyss Dungeon » et « Dungeon Mechanisms » dans `/rift blocks`. Non compilé au moment de l'écriture.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "therift:block/forest_dungeon_pillar_top",
+    "side": "therift:block/forest_dungeon_pillar"
+  }
+}

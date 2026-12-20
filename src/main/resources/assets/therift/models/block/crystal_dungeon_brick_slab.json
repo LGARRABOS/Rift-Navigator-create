@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "therift:block/crystal_dungeon_bricks",
+    "top": "therift:block/crystal_dungeon_bricks",
+    "side": "therift:block/crystal_dungeon_bricks"
+  }
+}
