@@ -586,5 +586,19 @@
   "block.therift.rift_gate_keystone": "Rift Gate Keystone",
   "block.therift.rift_gate_arch": "Rift Gate Arch",
   "block.therift.rift_gate_socle": "Rift Gate Socle",
-  "block.therift.rift_gate_veil": "Rift Gate Veil"
+  "block.therift.rift_gate_veil": "Rift Gate Veil",
+  "block.therift.rift_condenser": "Rift Condenser",
+  "block.therift.rift_battery": "Rift Battery",
+  "block.therift.rift_conduit_t1": "Rift Conduit",
+  "block.therift.rift_conduit_t2": "Reinforced Rift Conduit",
+  "block.therift.rift_conduit_t3": "Resonant Rift Conduit",
+  "block.therift.rift_crusher": "Rift Crusher",
+  "block.therift.rift_press": "Rift Press",
+  "block.therift.rift_mixer": "Rift Mixer",
+  "block.therift.rift_drill": "Rift Drill",
+  "block.therift.rift_workshop": "Rift Workshop",
+  "block.therift.rift_protector": "Rift Protector",
+  "block.therift.rotation_to_rift_converter": "Rotation to Rift Converter",
+  "block.therift.rift_to_rotation_converter": "Rift to Rotation Converter",
+  "block.therift.the_rift_anchor": "The Rift Anchor"
 }

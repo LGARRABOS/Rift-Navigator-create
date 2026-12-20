@@ -1,0 +1,742 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/casing",
+  "casing": "therift:block/machine/casing",
+  "casing_dark": "therift:block/machine/casing_dark",
+  "energy_violet": "therift:block/machine/energy_violet"
+ },
+ "elements": [
+  {
+   "name": "corps",
+   "from": [
+    0,
+    0,
+    8
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      8,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "west": {
+     "uv": [
+      8,
+      0,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "up": {
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      8
+     ],
+     "texture": "#casing"
+    }
+   }
+  },
+  {
+   "name": "bride",
+   "from": [
+    1,
+    1,
+    7
+   ],
+   "to": [
+    15,
+    15,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "texture": "#casing_dark"
+    },
+    "east": {
+     "uv": [
+      8,
+      1,
+      9,
+      15
+     ],
+     "texture": "#casing_dark"
+    },
+    "south": {
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "texture": "#casing_dark"
+    },
+    "west": {
+     "uv": [
+      7,
+      1,
+      8,
+      15
+     ],
+     "texture": "#casing_dark"
+    },
+    "up": {
+     "uv": [
+      1,
+      7,
+      15,
+      8
+     ],
+     "texture": "#casing_dark"
+    },
+    "down": {
+     "uv": [
+      1,
+      8,
+      15,
+      9
+     ],
+     "texture": "#casing_dark"
+    }
+   }
+  },
+  {
+   "name": "voyant_o",
+   "from": [
+    -0.2,
+    3.0,
+    11
+   ],
+   "to": [
+    0,
+    4.0,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      15.8,
+      12.0,
+      16,
+      13.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      4,
+      12.0,
+      5,
+      13.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      0,
+      12.0,
+      0.2,
+      13.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      11,
+      12.0,
+      12,
+      13.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      0,
+      11,
+      0.2,
+      12
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      0,
+      4,
+      0.2,
+      5
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  },
+  {
+   "name": "voyant_e",
+   "from": [
+    16,
+    3.0,
+    11
+   ],
+   "to": [
+    16.2,
+    4.0,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      12.0,
+      0.2,
+      13.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      4,
+      12.0,
+      5,
+      13.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      15.8,
+      12.0,
+      16,
+      13.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      11,
+      12.0,
+      12,
+      13.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      15.8,
+      11,
+      16,
+      12
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      15.8,
+      4,
+      16,
+      5
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  },
+  {
+   "name": "voyant_o",
+   "from": [
+    -0.2,
+    6.0,
+    11
+   ],
+   "to": [
+    0,
+    7.0,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      15.8,
+      9.0,
+      16,
+      10.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      4,
+      9.0,
+      5,
+      10.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      0,
+      9.0,
+      0.2,
+      10.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      11,
+      9.0,
+      12,
+      10.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      0,
+      11,
+      0.2,
+      12
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      0,
+      4,
+      0.2,
+      5
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  },
+  {
+   "name": "voyant_e",
+   "from": [
+    16,
+    6.0,
+    11
+   ],
+   "to": [
+    16.2,
+    7.0,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      9.0,
+      0.2,
+      10.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      4,
+      9.0,
+      5,
+      10.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      15.8,
+      9.0,
+      16,
+      10.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      11,
+      9.0,
+      12,
+      10.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      15.8,
+      11,
+      16,
+      12
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      15.8,
+      4,
+      16,
+      5
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  },
+  {
+   "name": "voyant_o",
+   "from": [
+    -0.2,
+    9.0,
+    11
+   ],
+   "to": [
+    0,
+    10.0,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      15.8,
+      6.0,
+      16,
+      7.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      4,
+      6.0,
+      5,
+      7.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      0,
+      6.0,
+      0.2,
+      7.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      11,
+      6.0,
+      12,
+      7.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      0,
+      11,
+      0.2,
+      12
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      0,
+      4,
+      0.2,
+      5
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  },
+  {
+   "name": "voyant_e",
+   "from": [
+    16,
+    9.0,
+    11
+   ],
+   "to": [
+    16.2,
+    10.0,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      6.0,
+      0.2,
+      7.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      4,
+      6.0,
+      5,
+      7.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      15.8,
+      6.0,
+      16,
+      7.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      11,
+      6.0,
+      12,
+      7.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      15.8,
+      11,
+      16,
+      12
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      15.8,
+      4,
+      16,
+      5
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  },
+  {
+   "name": "voyant_o",
+   "from": [
+    -0.2,
+    12.0,
+    11
+   ],
+   "to": [
+    0,
+    13.0,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      15.8,
+      3.0,
+      16,
+      4.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      4,
+      3.0,
+      5,
+      4.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      0,
+      3.0,
+      0.2,
+      4.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      11,
+      3.0,
+      12,
+      4.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      0,
+      11,
+      0.2,
+      12
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      0,
+      4,
+      0.2,
+      5
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  },
+  {
+   "name": "voyant_e",
+   "from": [
+    16,
+    12.0,
+    11
+   ],
+   "to": [
+    16.2,
+    13.0,
+    12
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      3.0,
+      0.2,
+      4.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      4,
+      3.0,
+      5,
+      4.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      15.8,
+      3.0,
+      16,
+      4.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      11,
+      3.0,
+      12,
+      4.0
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      15.8,
+      11,
+      16,
+      12
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      15.8,
+      4,
+      16,
+      5
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  }
+ ]
+}

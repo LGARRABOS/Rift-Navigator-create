@@ -1,0 +1,308 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/casing",
+  "casing": "therift:block/machine/casing",
+  "casing_dark": "therift:block/machine/casing_dark",
+  "port_violet": "therift:block/machine/port_violet",
+  "flow_lines": "therift:block/machine/flow_lines",
+  "brass": "therift:block/machine/brass"
+ },
+ "elements": [
+  {
+   "name": "boitier",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#casing"
+    }
+   }
+  },
+  {
+   "name": "bride",
+   "from": [
+    3,
+    3,
+    -1
+   ],
+   "to": [
+    13,
+    13,
+    0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#casing_dark"
+    },
+    "east": {
+     "uv": [
+      15,
+      3,
+      16,
+      13
+     ],
+     "texture": "#casing_dark"
+    },
+    "south": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#casing_dark"
+    },
+    "west": {
+     "uv": [
+      0,
+      3,
+      1,
+      13
+     ],
+     "texture": "#casing_dark"
+    },
+    "up": {
+     "uv": [
+      3,
+      0,
+      13,
+      1
+     ],
+     "texture": "#casing_dark"
+    },
+    "down": {
+     "uv": [
+      3,
+      15,
+      13,
+      16
+     ],
+     "texture": "#casing_dark"
+    }
+   }
+  },
+  {
+   "name": "pastille",
+   "from": [
+    3,
+    3,
+    -1.01
+   ],
+   "to": [
+    13,
+    13,
+    -1
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      3,
+      13,
+      13
+     ],
+     "texture": "#port_violet"
+    }
+   }
+  },
+  {
+   "name": "fleches",
+   "from": [
+    -0.01,
+    0,
+    0
+   ],
+   "to": [
+    0,
+    16,
+    16
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#flow_lines"
+    }
+   }
+  },
+  {
+   "name": "fleches",
+   "from": [
+    16,
+    0,
+    0
+   ],
+   "to": [
+    16.01,
+    16,
+    16
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#flow_lines"
+    }
+   }
+  },
+  {
+   "name": "collier",
+   "from": [
+    4,
+    4,
+    16
+   ],
+   "to": [
+    12,
+    12,
+    17
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#brass"
+    },
+    "east": {
+     "uv": [
+      0,
+      4,
+      1,
+      12
+     ],
+     "texture": "#brass"
+    },
+    "south": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#brass"
+    },
+    "west": {
+     "uv": [
+      15,
+      4,
+      16,
+      12
+     ],
+     "texture": "#brass"
+    },
+    "up": {
+     "uv": [
+      4,
+      15,
+      12,
+      16
+     ],
+     "texture": "#brass"
+    },
+    "down": {
+     "uv": [
+      4,
+      0,
+      12,
+      1
+     ],
+     "texture": "#brass"
+    }
+   }
+  }
+ ]
+}

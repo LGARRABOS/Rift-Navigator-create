@@ -297,6 +297,18 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   (étapes 6b, 6f, 6g). Ressources par `tools/make_items.py`. Noms en anglais. Compilé et vérifié au serveur le 20 décembre
   2026 sans correction (30 objets, armure sur un porte-armure, plan avec son data component, aucun avertissement) ; usage en
   jeu et recettes à l'établi non vus.
+- Machines du Rift Create (20 décembre 2026, modèles du fil Blockbench validés par Luc, `blockbench/machines` : `PARTS.md`,
+  modèles, textures sous `textures/block/machine`, communes avec la porte de faille) : `dimension/content/MachineContent`
+  (onglet après les déplacements ; pas d'import de Create). `RiftMachineBlock` (`facing` horizontal) : `rift_crusher`,
+  `rift_press`, `rift_mixer`, `rift_workshop`, `rift_protector` (base + partie animée dessinée fixe par un blockstate
+  multipart, rendu animé plus tard d'après `PARTS.md`), convertisseurs `rotation_to_rift_converter` /
+  `rift_to_rotation_converter`, `the_rift_anchor` ; `Condenser` (`broken`, modèle `broken_rift_condenser` pour le village),
+  `Battery` (`level` 0-4, jauge), `Drill` (6 directions, foret en multipart). Conduits `rift_conduit_t1|t2|t3`
+  (`RiftConduitBlock extends PipeBlock`, cœur + bras multipart, se relient aux conduits et au tag `therift:rift_machine`).
+  Ressources par `tools/make_machines.py`. Famille « Rift Create » dans `/rift blocks`. Énergie (UC), recettes, plans et
+  convertisseurs : plus tard. `/rift stands [clear]` (`dimension/command/StandShowcase`, demande de Luc) : porte-armures sur
+  des blocs de pierre polie devant le joueur (armures cristal et écorce complètes, planeur bras levés, grappin). Non compilé
+  au moment de l'écriture.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.

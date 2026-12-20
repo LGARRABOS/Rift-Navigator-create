@@ -19,6 +19,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Elles s'ajoutent sous {@code /rift} (Brigadier fusionne les noeuds de meme nom avec ceux de la navigation).
  * <ul>
  *     <li>{@code /rift blocks [clear]} : galerie de tous les blocs du mod devant le joueur, ou son retrait ;</li>
+ *     <li>{@code /rift stands [clear]} : porte-armures (armures, planeur, grappin) sur des blocs devant le joueur ;</li>
  *     <li>{@code /rift gate ruined|repaired} : porte de faille (arche 5 x 7) a 3 blocs devant le joueur, tournee vers lui ;</li>
  *     <li>{@code /rift island place <origine> [edit]} : pose l'ile de crash de la Dechirure (coin nord-ouest du bas) ;
  *     avec {@code edit}, les blocs de structure des reperes restent poses, pour retoucher puis exporter ;</li>
@@ -39,6 +40,8 @@ public final class DimensionCommands {
         event.getDispatcher().register(Commands.literal("rift")
                 .then(Commands.literal("blocks").requires(DimensionCommands::debug).executes(BlockGallery::run)
                         .then(Commands.literal("clear").executes(BlockGallery::clear)))
+                .then(Commands.literal("stands").requires(DimensionCommands::debug).executes(StandShowcase::run)
+                        .then(Commands.literal("clear").executes(StandShowcase::clear)))
                 .then(Commands.literal("gate").requires(DimensionCommands::debug)
                         .then(Commands.literal("ruined").executes(ctx -> gate(ctx, false)))
                         .then(Commands.literal("repaired").executes(ctx -> gate(ctx, true))))

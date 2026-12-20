@@ -1,0 +1,496 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/metal",
+  "metal": "therift:block/machine/metal",
+  "energy_dim": "therift:block/machine/energy_dim",
+  "casing_dark": "therift:block/machine/casing_dark"
+ },
+ "elements": [
+  {
+   "name": "rail",
+   "from": [
+    6.0,
+    6.0,
+    0
+   ],
+   "to": [
+    7.0,
+    7.0,
+    5.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.0,
+      9.0,
+      10.0,
+      10.0
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      10.5,
+      9.0,
+      16,
+      10.0
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      9.0,
+      7.0,
+      10.0
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      0,
+      9.0,
+      5.5,
+      10.0
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      6.0,
+      0,
+      7.0,
+      5.5
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      6.0,
+      10.5,
+      7.0,
+      16
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "rail",
+   "from": [
+    9.0,
+    6.0,
+    0
+   ],
+   "to": [
+    10.0,
+    7.0,
+    5.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      9.0,
+      7.0,
+      10.0
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      10.5,
+      9.0,
+      16,
+      10.0
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      9.0,
+      9.0,
+      10.0,
+      10.0
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      0,
+      9.0,
+      5.5,
+      10.0
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      9.0,
+      0,
+      10.0,
+      5.5
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      9.0,
+      10.5,
+      10.0,
+      16
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "rail",
+   "from": [
+    6.0,
+    9.0,
+    0
+   ],
+   "to": [
+    7.0,
+    10.0,
+    5.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.0,
+      6.0,
+      10.0,
+      7.0
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      10.5,
+      6.0,
+      16,
+      7.0
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      6.0,
+      7.0,
+      7.0
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      0,
+      6.0,
+      5.5,
+      7.0
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      6.0,
+      0,
+      7.0,
+      5.5
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      6.0,
+      10.5,
+      7.0,
+      16
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "rail",
+   "from": [
+    9.0,
+    9.0,
+    0
+   ],
+   "to": [
+    10.0,
+    10.0,
+    5.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      6.0,
+      7.0,
+      7.0
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      10.5,
+      6.0,
+      16,
+      7.0
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      9.0,
+      6.0,
+      10.0,
+      7.0
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      0,
+      6.0,
+      5.5,
+      7.0
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      9.0,
+      0,
+      10.0,
+      5.5
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      9.0,
+      10.5,
+      10.0,
+      16
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "flux",
+   "from": [
+    7,
+    7,
+    0
+   ],
+   "to": [
+    9,
+    9,
+    6.0
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ],
+     "texture": "#energy_dim"
+    },
+    "east": {
+     "uv": [
+      10.0,
+      7,
+      16,
+      9
+     ],
+     "texture": "#energy_dim"
+    },
+    "south": {
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ],
+     "texture": "#energy_dim"
+    },
+    "west": {
+     "uv": [
+      0,
+      7,
+      6.0,
+      9
+     ],
+     "texture": "#energy_dim"
+    },
+    "up": {
+     "uv": [
+      7,
+      0,
+      9,
+      6.0
+     ],
+     "texture": "#energy_dim"
+    },
+    "down": {
+     "uv": [
+      7,
+      10.0,
+      9,
+      16
+     ],
+     "texture": "#energy_dim"
+    }
+   }
+  },
+  {
+   "name": "collier",
+   "from": [
+    5.0,
+    5.0,
+    0
+   ],
+   "to": [
+    11.0,
+    11.0,
+    1
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      15,
+      5.0,
+      16,
+      11.0
+     ],
+     "texture": "#casing_dark"
+    },
+    "south": {
+     "uv": [
+      5.0,
+      5.0,
+      11.0,
+      11.0
+     ],
+     "texture": "#casing_dark"
+    },
+    "west": {
+     "uv": [
+      0,
+      5.0,
+      1,
+      11.0
+     ],
+     "texture": "#casing_dark"
+    },
+    "up": {
+     "uv": [
+      5.0,
+      0,
+      11.0,
+      1
+     ],
+     "texture": "#casing_dark"
+    },
+    "down": {
+     "uv": [
+      5.0,
+      15,
+      11.0,
+      16
+     ],
+     "texture": "#casing_dark"
+    }
+   }
+  },
+  {
+   "name": "flux_collier",
+   "from": [
+    7,
+    7,
+    -0.01
+   ],
+   "to": [
+    9,
+    9,
+    1.01
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ],
+     "texture": "#energy_dim"
+    },
+    "east": {
+     "uv": [
+      14.98,
+      7,
+      16,
+      9
+     ],
+     "texture": "#energy_dim"
+    },
+    "south": {
+     "uv": [
+      7,
+      7,
+      9,
+      9
+     ],
+     "texture": "#energy_dim"
+    },
+    "west": {
+     "uv": [
+      0,
+      7,
+      1.02,
+      9
+     ],
+     "texture": "#energy_dim"
+    },
+    "up": {
+     "uv": [
+      7,
+      0,
+      9,
+      1.02
+     ],
+     "texture": "#energy_dim"
+    },
+    "down": {
+     "uv": [
+      7,
+      14.98,
+      9,
+      16
+     ],
+     "texture": "#energy_dim"
+    }
+   }
+  }
+ ]
+}
