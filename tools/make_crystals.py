@@ -144,8 +144,8 @@ def tags():
                 merge_tag(mc / f"{kind}/{key}_ores.json", ids([name]))
         merge_tag(c / f"{kind}/ores_in_ground/riftstone.json", ids(list(ORES)))
     write(DATA / "tags/block/crystals_and_ores.json", {"replace": False, "values": ids(list(CLUSTERS) + list(ORES))})
-    # cristal de braise : combustible (2 400 ticks = 12 objets cuits)
-    write(RES / "data/minecraft/data_maps/item/furnace_fuels.json",
+    # cristal de braise : combustible (2 400 ticks = 12 objets cuits ; neoforge:furnace_fuels en 21.1, minecraft: seulement en 1.21.2+)
+    write(RES / "data/neoforge/data_maps/item/furnace_fuels.json",
           {"replace": False, "values": {f"{NS}:ember_crystal": {"burn_time": 2400}}})
     merge_tag(c / "item/gems.json", ids(["ember_crystal"]))
 

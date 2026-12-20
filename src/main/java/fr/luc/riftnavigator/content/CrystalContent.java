@@ -29,7 +29,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Le bloc de cristal de faille est celui de la deco ({@code rift_crystal_block}, {@link DecoContent}) : sa texture vient
  * maintenant de la planche. Ici : trois grappes (comme les pousses d'amethyste, orientees sur la face posee), huit
  * minerais dans la pierre de faille qui donnent les objets normaux (fer brut, zinc brut de Create...) et le cristal de
- * braise, combustible (data map {@code minecraft:furnace_fuels}). Ressources generees par {@code tools/make_crystals.py}.
+ * braise, combustible (data map {@code neoforge:furnace_fuels}). Ressources generees par {@code tools/make_crystals.py}.
  */
 public final class CrystalContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(RiftNavigator.MOD_ID);
@@ -58,7 +58,7 @@ public final class CrystalContent {
 
     // --- Objets ---
 
-    /** Cristal de braise : combustible (2 400 ticks, 12 objets cuits ; data map {@code minecraft:furnace_fuels}). */
+    /** Cristal de braise : combustible (2 400 ticks, 12 objets cuits ; data map {@code neoforge:furnace_fuels}). */
     public static final DeferredItem<Item> EMBER_CRYSTAL = tab(ITEMS.registerSimpleItem("ember_crystal"));
 
     private CrystalContent() {

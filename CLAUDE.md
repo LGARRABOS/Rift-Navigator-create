@@ -205,7 +205,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `small|medium|large_rift_crystal_cluster` (`AmethystClusterBlock`, croix orientée par `facing`, lumière 2/3/5 ; butin :
   elles-mêmes au toucher de soie, la grande donne 2-4 `rift_dust`). Minerais dans la pierre de faille (`DropExperienceBlock`) :
   `rift_iron|copper|zinc|gold|redstone|lapis_ore` (objets vanilla, zinc brut de Create), `ember_crystal_ore` (lumière 5,
-  donne `ember_crystal`, combustible 2 400 ticks par la data map `minecraft:furnace_fuels`), `rich_rift_ore` (lumière 7,
+  donne `ember_crystal`, combustible 2 400 ticks par la data map `neoforge:furnace_fuels` (`minecraft:` seulement à partir de 1.21.2)), `rich_rift_ore` (lumière 7,
   2-4 `raw_rift`). Tags `c:ores`, `c:ores/<x>`, `c:ores_in_ground/riftstone`, `minecraft:<x>_ores` (cuisson vanilla),
   `needs_stone|iron_tool`. Ressources générées par `tools/make_crystals.py` (réutilise `make_terrain.py`). Pas encore de
   génération dans le monde, sauf l'île de crash : `make_island.js` y met ces minerais (cristal de braise à la place
