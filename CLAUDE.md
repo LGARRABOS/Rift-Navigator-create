@@ -222,7 +222,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `shard_wheat`, `shadow_root`, `lantern_berry` ; `shard_bread` (3 blés). Icônes provisoires générées : baies de faille,
   pain d'éclat, terre labourée. Tags `minecraft:crops`, `bee_growables`, `c:seeds`, `c:crops`, `c:foods/*`, compostage
   (data map `neoforge:compostables`). Ressources générées par `tools/make_flora.py`. Famille « Flore et cultures » dans
-  `/rift blocks` (terre labourée sous les cultures, mûres ; familles nommées en anglais). **Non compilé** (préparé dans le cloud, sans accès Maven).
+  `/rift blocks` (terre labourée sous les cultures, mûres ; familles nommées en anglais). Compilé et vérifié au serveur le 20 décembre 2026 sans correction (`/rift blocks` : 108 blocs en 12 rangées, croissance à la poudre d'os, butin, bois qui brûle) ; houe, piétinement et humidité à voir en jeu.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons
