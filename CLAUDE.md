@@ -208,7 +208,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   donne `ember_crystal`, combustible 2 400 ticks par la data map `minecraft:furnace_fuels`), `rich_rift_ore` (lumière 7,
   2-4 `raw_rift`). Tags `c:ores`, `c:ores/<x>`, `c:ores_in_ground/riftstone`, `minecraft:<x>_ores` (cuisson vanilla),
   `needs_stone|iron_tool`. Ressources générées par `tools/make_crystals.py` (réutilise `make_terrain.py`). Pas encore de
-  génération dans le monde. Famille « Cristaux et minerais » dans `/rift blocks`.
+  génération dans le monde, sauf l'île de crash : `make_island.js` y met ces minerais (cristal de braise à la place
+  du charbon, faille riche plus rare que l'or ; demande de Luc du 20 décembre 2026, vérifié au serveur). Famille « Cristaux et minerais » dans `/rift blocks`.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons

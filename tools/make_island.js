@@ -15,7 +15,7 @@
 //   des epaves de dirigeables. Grand hall dans une coque (refuge, lits), cinq maisons-coques sur pilotis reliees par
 //   des passerelles, phare fait d'un mat sur une butte, hangar vonte (socle du condensateur de faille), serre, champs,
 //   chantier naval avec grue, quai d'amarrage tendu au-dessus du vide ;
-// - dessous en cone avec stalactites, pierre de faille, minerais (charbon, fer, cuivre, zinc, or, redstone, lapis).
+// - dessous en cone avec stalactites, pierre de faille, minerais de The Rift (cristal de braise, fer, cuivre, zinc, or, redstone, lapis, faille riche).
 // Reperes : blocs de structure en mode DATA (metadata riftnavigator:...), lus par le jeu lors du placement.
 'use strict';
 const fs = require('fs');
@@ -214,9 +214,10 @@ for (let x = POND.x - POND.r - 4; x <= POND.x + POND.r + 4; x++) for (let z = PO
 
 // --- remplissage des colonnes ---
 const ORES = [
-    ['minecraft:coal_ore', 0.018], ['minecraft:iron_ore', 0.012], ['minecraft:copper_ore', 0.012],
-    ['create:zinc_ore', 0.008], ['minecraft:gold_ore', 0.003], ['minecraft:redstone_ore', 0.004],
-    ['minecraft:lapis_ore', 0.002],
+    // minerais de The Rift (content/CrystalContent) ; le cristal de braise (combustible) tient la place du charbon
+    ['riftnavigator:ember_crystal_ore', 0.018], ['riftnavigator:rift_iron_ore', 0.012], ['riftnavigator:rift_copper_ore', 0.012],
+    ['riftnavigator:rift_zinc_ore', 0.008], ['riftnavigator:rift_gold_ore', 0.003], ['riftnavigator:rift_redstone_ore', 0.004],
+    ['riftnavigator:rift_lapis_ore', 0.002], ['riftnavigator:rich_rift_ore', 0.0015],
 ];
 function stoneAt(x, y, z) {
     const n = fbm(x / 14 + y / 9, z / 14 - y / 11, 51);
@@ -249,7 +250,7 @@ for (const [ore, p] of ORES) {
             const px = x + Math.floor(R() * 3) - 1, py = y + Math.floor(R() * 3) - 1, pz = z + Math.floor(R() * 3) - 1;
             const b = W.get(px, py, pz);
             if (b && (b.endsWith('stone') || b === 'minecraft:andesite' || b === 'minecraft:tuff') && b !== 'minecraft:mossy_cobblestone')
-                W.put(px, py, pz, ore, ore === 'minecraft:redstone_ore' ? { lit: false } : {});
+                W.put(px, py, pz, ore);
         }
     }
 }
