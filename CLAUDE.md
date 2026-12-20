@@ -169,7 +169,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   briques de la planche du terrain et recolore petites briques, gravée, pilier, veinées à la palette du terrain.
   `/rift blocks` (debug, `command/BlockGallery`) : tous les blocs du mod devant le joueur, une rangée par famille
   (classées d'après l'identifiant), un bloc sur deux, nom de famille en `text_display` (tag `rift_gallery`), fluide
-  dans un bassin de verre. Les ancres posées ainsi s'inscrivent au registre sans propriétaire.
+  dans un bassin de verre. Les ancres posées ainsi s'inscrivent au registre sans propriétaire. `/rift blocks clear` (demande de Luc)
+  retire la galerie : zone gardée dans un tag des noms de rangée (`rift_gallery_box_x1_y1_z1_x2_y2_z2`), blocs mis à l'air,
+  terre posée sous les plantes remplacée par le sol voisin, objets lâchés retirés ; `/rift blocks` retire d'abord l'ancienne galerie.
   Bois de The Rift (20 décembre 2026, planches validées par Luc, `blockbench/wood` : `wood.py`, `wood2.py`, textures ;
   les PNG validés font foi, `wood2.py` ne les refait pas au pixel près) : `content/WoodContent`, quatre essences
   (`Species`) : bois de faille `rift_*`, forêt pétrifiée `petrified_log/wood` + `crystal_*` (pas de porte ni de
