@@ -184,8 +184,9 @@ NAMES = {
 }
 
 
+# Noms en anglais dans toutes les langues (demande de Luc du 20 decembre 2026 : « tout doit etre en anglais »)
 def lang():
-    for file, idx in (("fr_fr", 0), ("en_us", 1)):
+    for file, idx in (("fr_fr", 1), ("en_us", 1)):
         path = ASSETS / f"lang/{file}.json"
         obj = json.loads(path.read_text(encoding="utf-8"))
         for key, names in NAMES.items():

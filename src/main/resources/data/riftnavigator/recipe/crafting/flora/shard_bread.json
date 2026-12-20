@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "riftnavigator:shard_wheat"
+    }
+  },
+  "result": {
+    "id": "riftnavigator:shard_bread",
+    "count": 1
+  }
+}

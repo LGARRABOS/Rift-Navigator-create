@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "riftnavigator:block/glow_mushroom"
+    },
+    "lit=false": {
+      "model": "riftnavigator:block/glow_mushroom_off"
+    }
+  }
+}
