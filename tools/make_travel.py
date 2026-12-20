@@ -31,8 +31,10 @@ NAMES = {
 
 def assets():
     MACHINE_TEX.mkdir(parents=True, exist_ok=True)
+    machines = {p.name for p in (ROOT / "blockbench/machines/textures").glob("*.png")}
     for png in (SRC / "textures").glob("*.png"):
-        shutil.copy(png, MACHINE_TEX / png.name)
+        if png.name not in machines and png.name != "rift_glider_icon.png":   # textures communes : celles des machines
+            shutil.copy(png, MACHINE_TEX / png.name)
     for model in (SRC / "models").glob("*.json"):
         if model.stem != "rift_grapple":
             shutil.copy(model, ASSETS / f"models/block/{model.name}")
@@ -44,6 +46,15 @@ def assets():
         "perspectives": {"gui": {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_grapple"}},
                          "ground": {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_grapple"}},
                          "fixed": {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_grapple"}}}})
+    # planeur (v2, blockbench/travel/glider2.py) : modele 3D tenu en main, icone dans l'inventaire et en premiere personne
+    shutil.copy(SRC / "textures/rift_glider_icon.png", ASSETS / "textures/item/rift_glider.png")
+    icon = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_glider"}}
+    hand = {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/rift_glider"}}
+    write(ASSETS / "models/item/rift_glider.json", {
+        "parent": "minecraft:item/generated", "loader": "neoforge:separate_transforms",
+        "base": {"parent": f"{NS}:block/rift_glider_worn"},
+        "perspectives": {"gui": icon, "ground": icon, "fixed": icon,
+                         "firstperson_righthand": hand, "firstperson_lefthand": hand}})
     for name in CUBES:
         bs(name, {"variants": {"": {"model": b(name)}}})
         item(name)

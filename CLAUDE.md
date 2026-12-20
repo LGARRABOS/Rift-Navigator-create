@@ -285,7 +285,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `forest|crystal|abyss_fragment` (rares, par 16), `rift_heart` (épique), `return_beacon`, `blueprint` (`BlueprintItem`,
   machine dans le data component `therift:blueprint_machine`, identifiant d'objet, affichée dans l'infobulle ;
   `BlueprintItem.of(id)`). Déplacements (décision de Luc du 20 décembre 2026, concept `blockbench/items/rift_deplacements_v1.png`) :
-  `rift_glider` et `rift_grapple` (objets simples avec durabilité, vol plané et trait d'énergie plus tard) ; grappin en main = modèle 3D du fil Blockbench
+  `rift_glider` et `rift_grapple` (objets simples avec durabilité, vol plané et trait d'énergie plus tard) ; planeur refait en v2 (demande de Luc du 20 décembre 2026, planche `blockbench/travel/planche_planeur_v2.png` « nettement mieux » : aile delta de 3 blocs, `blockbench/travel/glider2.py` → `rift_glider_worn` + textures `glider_*` + icône ; en main à la 3e personne = modèle 3D (barre dans la main, aile au-dessus de la tête, `separate_transforms`), icône dans l'inventaire et à la 1re personne ; porte-armure bras baissés) ; grappin en main = modèle 3D du fil Blockbench
   (`rift_grapple_held`, chargeur `neoforge:separate_transforms`, icône dans l'inventaire). Porte de faille (modèles du fil
   Blockbench validés par Luc, `blockbench/travel` : `NOTES.md`, modèles, textures sous `textures/block/machine`) :
   `dimension/content/TravelContent`, `rift_gate_stone(_cracked|_mossy)`, `RiftGatePartBlock` (`facing`, `powered`,
@@ -307,7 +307,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   (`RiftConduitBlock extends PipeBlock`, cœur + bras multipart, se relient aux conduits et au tag `therift:rift_machine`).
   Ressources par `tools/make_machines.py`. Famille « Rift Create » dans `/rift blocks`. Énergie (UC), recettes, plans et
   convertisseurs : plus tard. `/rift stands [clear]` (`dimension/command/StandShowcase`, demande de Luc) : porte-armures sur
-  des blocs de pierre polie devant le joueur (armures cristal et écorce complètes, planeur bras levés, grappin). Compilé et vérifié au serveur
+  des blocs de pierre polie devant le joueur (armures cristal et écorce complètes, planeur, grappin). Compilé et vérifié au serveur
   le 20 décembre 2026 (`/rift blocks` 192 blocs en 19 rangées, 4 porte-armures ; `clear` copie la liste des entités avant
   de les retirer, sinon une sur deux restait).
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.

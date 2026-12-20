@@ -78,8 +78,8 @@ final class StandShowcase {
             entity.setItemSlot(EquipmentSlot.FEET, stand.feet());
             entity.setItemSlot(EquipmentSlot.MAINHAND, stand.hand());
             if (stand.armsUp()) {
-                entity.setRightArmPose(new Rotations(-170, 0, 0));
-                entity.setLeftArmPose(new Rotations(-170, 0, 0));
+                entity.setRightArmPose(new Rotations(-10, 0, 10));
+                entity.setLeftArmPose(new Rotations(-10, 0, -10));
             }
             entity.setCustomName(Component.literal(stand.name()));
             entity.setCustomNameVisible(true);
