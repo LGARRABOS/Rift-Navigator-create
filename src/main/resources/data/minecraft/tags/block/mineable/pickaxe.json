@@ -27,6 +27,8 @@
     "riftnavigator:rift_redstone_ore",
     "riftnavigator:rift_lapis_ore",
     "riftnavigator:ember_crystal_ore",
-    "riftnavigator:rich_rift_ore"
+    "riftnavigator:rich_rift_ore",
+    "riftnavigator:floating_crystal",
+    "riftnavigator:drift_core"
   ]
 }

@@ -4,6 +4,7 @@
     "riftnavigator:rift_ore",
     "riftnavigator:rift_gold_ore",
     "riftnavigator:rift_redstone_ore",
-    "riftnavigator:rich_rift_ore"
+    "riftnavigator:rich_rift_ore",
+    "riftnavigator:drift_core"
   ]
 }

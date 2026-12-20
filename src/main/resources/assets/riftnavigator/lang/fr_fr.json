@@ -481,5 +481,10 @@
   "item.riftnavigator.shard_wheat": "Shard Wheat",
   "item.riftnavigator.shadow_root": "Shadow Root",
   "item.riftnavigator.lantern_berry": "Lantern Berry",
-  "item.riftnavigator.shard_bread": "Shard Bread"
+  "item.riftnavigator.shard_bread": "Shard Bread",
+  "block.riftnavigator.rift_cloud": "Rift Cloud",
+  "block.riftnavigator.floating_crystal": "Floating Crystal",
+  "block.riftnavigator.pulse_mushroom_block": "Pulse Mushroom Block",
+  "block.riftnavigator.pulse_mushroom_stem": "Pulse Mushroom Stem",
+  "block.riftnavigator.drift_core": "Drift Core"
 }

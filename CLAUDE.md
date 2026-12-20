@@ -217,14 +217,24 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   cristaux). `rift_farmland` (`RiftFarmlandBlock` : humidité comme la terre labourée, eau de faille comprise, redevient
   `rift_dirt` ; houe sur terre ou herbe de faille par `BlockEvent.BlockToolModificationEvent`), herbes `rift_short_grass`
   (`RiftPlantBlock`, poudre d'os → grande herbe, 1/8 de graines de blé d'éclat) et `tall_rift_grass`
-  (`RiftTallGrassBlock`), `glow_mushroom` (`GlowMushroomBlock`, propriété `lit` pour la pulsation à venir, lumière 12/3),
+  (`RiftTallGrassBlock`), `glow_mushroom` (`GlowMushroomBlock`, propriété `lit` suivant la pulsation `RiftPulse`, lumière 12/3),
   `rift_berry_bush` (`RiftBerryBushBlock`, âges 0-3, cueillette au clic droit, planté par `rift_berries`),
   `mist_bulb_plant` (planté par `mist_bulb`, comestible). Cultures `RiftCropBlock` (4 stades, seulement sur
   `rift_farmland`) : `shard_wheat` / `shadow_roots` / `lantern_berries` (lumière 9 mûre), graines `*_seeds`, récoltes
-  `shard_wheat`, `shadow_root`, `lantern_berry` ; `shard_bread` (3 blés). Icônes provisoires générées : baies de faille,
-  pain d'éclat, terre labourée. Tags `minecraft:crops`, `bee_growables`, `c:seeds`, `c:crops`, `c:foods/*`, compostage
+  `shard_wheat`, `shadow_root`, `lantern_berry` ; `shard_bread` (3 blés). Icônes des baies et du pain : définitives (planche mécanique) ; terre labourée : texture à moi gardée par Luc. Tags `minecraft:crops`, `bee_growables`, `c:seeds`, `c:crops`, `c:foods/*`, compostage
   (data map `neoforge:compostables`). Ressources générées par `tools/make_flora.py`. Famille « Flore et cultures » dans
   `/rift blocks` (terre labourée sous les cultures, mûres ; familles nommées en anglais). Compilé et vérifié au serveur le 20 décembre 2026 sans correction (`/rift blocks` : 108 blocs en 12 rangées, croissance à la poudre d'os, butin, bois qui brûle) ; houe, piétinement et humidité à voir en jeu.
+- Blocs à mécanique de The Rift (20 décembre 2026, planche `planche_mecanique_v1` validée par Luc, `blockbench/mechanics` :
+  `meca.py`, textures) : `content/MechanicsContent` (registres à part, onglet après la flore), ressources par
+  `tools/make_mechanics.py` (copie aussi les icônes définitives `rift_berries` et `shard_bread`). `rift_cloud`
+  (`RiftCloudBlock`, translucide : collision seulement pour une entité au-dessus, `context.isAbove`, donc traversable
+  par le dessous ; rebond comme le slime sans dégâts, accroupi on s'y pose ; butin au toucher de soie), `floating_crystal`
+  (`FloatingCrystalBlock` : miné par un joueur, ses objets s'envolent sans gravité, `playerDestroy`), champignon pulsant
+  `pulse_mushroom_block` (`PulseMushroomBlock`, `lit`, lumière 12/2 ; butin : soie ou 0-2 champignons lumineux) et
+  `pulse_mushroom_stem`, `drift_core` (lumière 8, résistant ; le mouvement des îles dérivantes viendra avec la dimension).
+  Pulsation (`content/RiftPulse`) : cycle commun lu dans l'heure du monde, 800 ticks dont 200 éteints ; chaque bloc `lit`
+  (champignon lumineux et chapeau pulsant) se recale par un tick programmé au changement de phase (`onPlace` puis `tick`).
+  Famille « Rift Mechanics » dans `/rift blocks`. Non compilé au moment de l'écriture.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
 ## Jalons

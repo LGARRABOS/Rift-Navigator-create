@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "riftnavigator:rift_cloud",
+    "riftnavigator:floating_crystal",
+    "riftnavigator:pulse_mushroom_block",
+    "riftnavigator:pulse_mushroom_stem",
+    "riftnavigator:drift_core"
+  ]
+}

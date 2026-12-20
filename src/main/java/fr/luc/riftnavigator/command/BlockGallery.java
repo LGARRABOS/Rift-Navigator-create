@@ -44,6 +44,8 @@ final class BlockGallery {
     }
 
     /** Famille d'un bloc, d'apres son identifiant. L'ordre des familles est celui de la premiere rencontree. */
+    private static final Set<String> MECHANICS = Set.of("rift_cloud", "floating_crystal", "pulse_mushroom_block",
+            "pulse_mushroom_stem", "drift_core");
     private static final Set<String> FLORA = Set.of("rift_farmland", "rift_short_grass", "tall_rift_grass",
             "glow_mushroom", "rift_berry_bush", "mist_bulb_plant", "shard_wheat", "shadow_roots", "lantern_berries");
     private static final java.util.regex.Pattern WOOD = java.util.regex.Pattern.compile(
@@ -58,6 +60,9 @@ final class BlockGallery {
                 case "dusk" -> "Dusk Wood";
                 default -> "Petrified Forest";
             };
+        }
+        if (MECHANICS.contains(path)) {
+            return "Rift Mechanics";
         }
         if (FLORA.contains(path)) {
             return "Flora and Crops";

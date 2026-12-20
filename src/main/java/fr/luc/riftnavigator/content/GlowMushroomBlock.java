@@ -3,7 +3,10 @@ package fr.luc.riftnavigator.content;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Champignon lumineux : pousse sur tout dessus solide, sans s'etendre. Propriete {@code lit} : allume (lumiere 12) ou
- * eteint (phase sombre de la pulsation, jalon des blocs a mecanique ; pour l'instant toujours allume).
+ * eteint (phase sombre de la pulsation de la faille, {@link RiftPulse}).
  */
 public class GlowMushroomBlock extends BushBlock {
     public static final MapCodec<GlowMushroomBlock> CODEC = simpleCodec(GlowMushroomBlock::new);
@@ -36,6 +39,19 @@ public class GlowMushroomBlock extends BushBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        if (level instanceof ServerLevel server && !old.is(this)) {
+            RiftPulse.sync(state, server, pos);
+        }
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        RiftPulse.sync(state, level, pos);
     }
 
     @Override

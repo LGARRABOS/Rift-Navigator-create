@@ -30,6 +30,8 @@
     "riftnavigator:dusk_fence",
     "riftnavigator:dusk_fence_gate",
     "riftnavigator:dusk_door",
-    "riftnavigator:dusk_trapdoor"
+    "riftnavigator:dusk_trapdoor",
+    "riftnavigator:pulse_mushroom_block",
+    "riftnavigator:pulse_mushroom_stem"
   ]
 }
