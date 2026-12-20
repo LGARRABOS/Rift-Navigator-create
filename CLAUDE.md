@@ -181,6 +181,18 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `riftnavigator:<essence>_logs` ; recettes `recipe/crafting/wood`. Ressources générées par `tools/make_wood.py`
   (réutilise les fonctions de `make_deco.py` et `make_terrain.py`), icônes de porte dessinées dans `textures/item`.
   Non inflammable pour l'instant (pas d'enregistrement auprès du feu).
+  Île de crash de la Déchirure (20 décembre 2026, demandes de Luc) : `world/CrashIsland` pose les 48 tuiles
+  `structure/crash_island/tile_<i>_<j>.nbt` (64 x 64 colonnes, toute la hauteur, 456 x 176 x 368, air non stocké) et rend
+  les repères (blocs de structure DATA `riftnavigator:landing_center` / `village_spawn` / `condenser`), retirés à la pose
+  sauf en mode retouche ; programme les ticks d'eau (vanilla et eau de faille). `/rift island place <origine> [edit]`
+  et `/rift island export <origine> [sx sy sz]` (debug ; export dans `<monde>/generated/riftnavigator/structures/`, à
+  recopier dans les ressources). Tuiles générées par `tools/make_island.js` (`node`, ~1 min ; `--dump` / `--region`
+  pour les aperçus) : aire d'atterrissage 128 x 128 en cuvette, relief, étang et ruisseau en cascade, colonie de
+  naufragés à 144 blocs à l'est (coques de dirigeables sur pilotis, grande salle, phare, hangar au condensateur cassé,
+  serre, champs, chantier, quai, cimetière), coffres `loot_table/chests/crash_island/*`. Blocs de la Déchirure par la
+  table `RIFT_BLOCKS` du script (noms vanilla remplacés : herbe/terre de faille, pierre des abysses, eau de faille, bois
+  de faille / crépuscule / brume / cristal ; arbres faille, brume, crépuscule et pétrifiés) ; `'!'` devant un nom garde
+  le vanilla (terre de la serre et des champs, pour cultiver). Pas d'herbes ni de fleurs vanilla sur l'herbe de faille.
   **Non compilé** : la session cloud du 20 décembre n'avait pas accès aux dépôts Maven ; poussé sur `main` à la demande de Luc.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 
