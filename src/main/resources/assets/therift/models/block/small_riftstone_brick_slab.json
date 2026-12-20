@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "therift:block/small_riftstone_bricks",
+    "top": "therift:block/small_riftstone_bricks",
+    "side": "therift:block/small_riftstone_bricks"
+  }
+}

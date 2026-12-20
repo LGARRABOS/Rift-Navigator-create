@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "SDS",
+    " R "
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/brass"
+    },
+    "D": {
+      "item": "therift:rift_dust"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "therift:rift_lamp",
+    "count": 1
+  }
+}

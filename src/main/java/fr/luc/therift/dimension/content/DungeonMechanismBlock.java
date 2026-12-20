@@ -1,0 +1,71 @@
+package fr.luc.therift.dimension.content;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * Mecanisme de donjon : casse, repare, alimente (energie de faille). Sa reparation et son alimentation viendront avec
+ * les donjons (etape 6f du plan). En attendant, en creatif, un clic droit main vide passe a l'etat suivant (pour voir
+ * les trois etats).
+ */
+public class DungeonMechanismBlock extends Block {
+    public static final MapCodec<DungeonMechanismBlock> CODEC = simpleCodec(DungeonMechanismBlock::new);
+
+    public enum State implements StringRepresentable {
+        BROKEN("broken"), REPAIRED("repaired"), POWERED("powered");
+
+        private final String name;
+
+        State(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
+    public static final EnumProperty<State> STATE = EnumProperty.create("state", State.class);
+
+    public DungeonMechanismBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(STATE, State.BROKEN));
+    }
+
+    @Override
+    protected MapCodec<? extends Block> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(STATE);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+                                               BlockHitResult hit) {
+        if (!player.getAbilities().instabuild) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide) {
+            State next = State.values()[(state.getValue(STATE).ordinal() + 1) % State.values().length];
+            level.setBlock(pos, state.setValue(STATE, next), Block.UPDATE_ALL);
+            level.playSound(null, pos, next == State.POWERED ? SoundEvents.BEACON_POWER_SELECT
+                    : SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 1.2f);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+}

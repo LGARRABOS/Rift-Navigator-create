@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "therift:dusk_log"
+    }
+  },
+  "result": {
+    "id": "therift:dusk_wood",
+    "count": 3
+  }
+}

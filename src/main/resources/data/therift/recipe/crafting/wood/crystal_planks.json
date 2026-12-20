@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "therift:petrified_logs"
+    }
+  ],
+  "result": {
+    "id": "therift:crystal_planks",
+    "count": 4
+  }
+}

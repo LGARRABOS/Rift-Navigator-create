@@ -59,47 +59,6 @@ def farmland_textures():
     Image.fromarray(moist.clip(0, 255).astype(np.uint8)).save(TEX / "rift_farmland_moist.png")
 
 
-def berries_icon():
-    """Baies de faille : trois baies aux couleurs des fruits du buisson mur. Provisoire."""
-    bush = rgba(SRC / "buisson_a_fruits.png").astype(int)
-    ripe = rgba(SRC / "buisson_a_fruits_mur.png").astype(int)
-    changed = (np.abs(ripe - bush).sum(axis=2) > 30) & (ripe[..., 3] > 0)
-    cols = ripe[changed][:, :3]
-    cols = cols[np.argsort(cols.sum(axis=1))]
-    dark, mid, light = cols[0], cols[len(cols) // 2], cols[-1]
-    stem = np.array([46, 120, 104])
-    img = np.zeros((16, 16, 4), np.uint8)
-    for cx, cy in ((5, 9), (10, 10), (8, 5)):
-        for y in range(16):
-            for x in range(16):
-                d = (x - cx) ** 2 + (y - cy) ** 2
-                if d <= 6:
-                    c = light if (x - cx, y - cy) in ((-1, -1), (-1, 0), (0, -1)) else (dark if d >= 4 else mid)
-                    img[y, x] = (*c, 255)
-    for x, y in ((8, 2), (9, 1), (10, 1), (7, 3)):
-        img[y, x] = (*stem, 255)
-    Image.fromarray(img).save(ITEM_TEX / "rift_berries.png")
-
-
-def bread_icon():
-    """Pain d'eclat : miche doree avec des eclats de cristal, d'apres la recolte du ble d'eclat. Provisoire."""
-    wheat = rgba(SRC / "recolte_ble.png").astype(int)
-    opaque = wheat[wheat[..., 3] > 0][:, :3]
-    crystal = opaque[np.argmax(opaque[:, 2] - opaque[:, 1])]  # le pixel le plus violet
-    crust = [np.array(c) for c in ((112, 66, 34), (164, 104, 48), (204, 146, 72), (232, 190, 110))]
-    img = np.zeros((16, 16, 4), np.uint8)
-    for y in range(16):
-        for x in range(16):
-            u, v = (x - 7.5) / 6.5, (y - 9) / 3.6
-            r = u * u + v * v
-            if r <= 1:
-                shade = 3 if v < -0.45 else 2 if v < 0.1 else 1 if r < 0.75 else 0
-                img[y, x] = (*crust[shade], 255)
-    for x, y in ((4, 7), (7, 6), (10, 7), (5, 8), (11, 8)):  # entailles cristallines
-        img[y, x] = (*crystal, 255)
-    Image.fromarray(img).save(ITEM_TEX / "shard_bread.png")
-
-
 def textures():
     ITEM_TEX.mkdir(parents=True, exist_ok=True)
     for src, dst in COPY_BLOCK.items():
@@ -110,8 +69,7 @@ def textures():
         shutil.copy(SRC / f"{src_seeds}.png", ITEM_TEX / f"{seeds}.png")
         shutil.copy(SRC / f"{src_harvest}.png", ITEM_TEX / f"{harvest}.png")
     farmland_textures()
-    berries_icon()
-    bread_icon()
+    # icones des baies de faille et du pain d'eclat : definitives, copiees par make_mechanics.py
 
 
 # ------------------------------------------------------------------ modeles et blockstates
@@ -290,24 +248,24 @@ def tags():
 
 # ------------------------------------------------------------------ langues (noms provisoires)
 NAMES = {
-    "block.riftnavigator.rift_farmland": ("Terre de faille labourée", "Rift Farmland"),
-    "block.riftnavigator.rift_short_grass": ("Herbe haute de faille", "Rift Grass"),
-    "block.riftnavigator.tall_rift_grass": ("Grande herbe de faille", "Tall Rift Grass"),
-    "block.riftnavigator.glow_mushroom": ("Champignon lumineux", "Glow Mushroom"),
-    "block.riftnavigator.rift_berry_bush": ("Buisson à fruits", "Rift Berry Bush"),
-    "block.riftnavigator.mist_bulb_plant": ("Bulbe de brume", "Mist Bulb"),
-    "block.riftnavigator.shard_wheat": ("Blé d'éclat", "Shard Wheat"),
-    "block.riftnavigator.shadow_roots": ("Racines d'ombre", "Shadow Roots"),
-    "block.riftnavigator.lantern_berries": ("Baies-lanternes", "Lantern Berries"),
-    "item.riftnavigator.rift_berries": ("Baies de faille", "Rift Berries"),
-    "item.riftnavigator.mist_bulb": ("Bulbe de brume", "Mist Bulb"),
-    "item.riftnavigator.shard_wheat_seeds": ("Graines de blé d'éclat", "Shard Wheat Seeds"),
-    "item.riftnavigator.shadow_root_seeds": ("Graines de racine d'ombre", "Shadow Root Seeds"),
-    "item.riftnavigator.lantern_berry_seeds": ("Graines de baie-lanterne", "Lantern Berry Seeds"),
-    "item.riftnavigator.shard_wheat": ("Blé d'éclat", "Shard Wheat"),
-    "item.riftnavigator.shadow_root": ("Racine d'ombre", "Shadow Root"),
-    "item.riftnavigator.lantern_berry": ("Baie-lanterne", "Lantern Berry"),
-    "item.riftnavigator.shard_bread": ("Pain d'éclat", "Shard Bread"),
+    "block.therift.rift_farmland": ("Terre de faille labourée", "Rift Farmland"),
+    "block.therift.rift_short_grass": ("Herbe haute de faille", "Rift Grass"),
+    "block.therift.tall_rift_grass": ("Grande herbe de faille", "Tall Rift Grass"),
+    "block.therift.glow_mushroom": ("Champignon lumineux", "Glow Mushroom"),
+    "block.therift.rift_berry_bush": ("Buisson à fruits", "Rift Berry Bush"),
+    "block.therift.mist_bulb_plant": ("Bulbe de brume", "Mist Bulb"),
+    "block.therift.shard_wheat": ("Blé d'éclat", "Shard Wheat"),
+    "block.therift.shadow_roots": ("Racines d'ombre", "Shadow Roots"),
+    "block.therift.lantern_berries": ("Baies-lanternes", "Lantern Berries"),
+    "item.therift.rift_berries": ("Baies de faille", "Rift Berries"),
+    "item.therift.mist_bulb": ("Bulbe de brume", "Mist Bulb"),
+    "item.therift.shard_wheat_seeds": ("Graines de blé d'éclat", "Shard Wheat Seeds"),
+    "item.therift.shadow_root_seeds": ("Graines de racine d'ombre", "Shadow Root Seeds"),
+    "item.therift.lantern_berry_seeds": ("Graines de baie-lanterne", "Lantern Berry Seeds"),
+    "item.therift.shard_wheat": ("Blé d'éclat", "Shard Wheat"),
+    "item.therift.shadow_root": ("Racine d'ombre", "Shadow Root"),
+    "item.therift.lantern_berry": ("Baie-lanterne", "Lantern Berry"),
+    "item.therift.shard_bread": ("Pain d'éclat", "Shard Bread"),
 }
 
 

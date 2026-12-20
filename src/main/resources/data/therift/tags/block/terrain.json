@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "therift:abyss_stone",
+    "therift:rift_dirt",
+    "therift:rift_grass_block"
+  ]
+}

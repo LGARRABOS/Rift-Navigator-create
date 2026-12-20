@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/cube_column_horizontal",
-  "textures": {
-    "side": "riftnavigator:block/petrified_log",
-    "end": "riftnavigator:block/petrified_log"
-  }
-}

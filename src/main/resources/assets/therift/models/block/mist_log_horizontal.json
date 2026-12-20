@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "therift:block/mist_log",
+    "end": "therift:block/mist_log_top"
+  }
+}

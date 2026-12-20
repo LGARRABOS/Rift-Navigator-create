@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "therift:block/cell_charger"
+    },
+    "axis=z": {
+      "model": "therift:block/cell_charger",
+      "y": 90
+    }
+  }
+}

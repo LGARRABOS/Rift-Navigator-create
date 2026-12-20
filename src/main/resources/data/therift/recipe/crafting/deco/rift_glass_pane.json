@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "therift:rift_glass"
+    }
+  },
+  "result": {
+    "id": "therift:rift_glass_pane",
+    "count": 16
+  }
+}

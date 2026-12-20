@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "therift:block/forest_dungeon_bricks",
+    "top": "therift:block/forest_dungeon_bricks",
+    "side": "therift:block/forest_dungeon_bricks"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "state=broken": {
+      "model": "therift:block/dungeon_mechanism_broken"
+    },
+    "state=repaired": {
+      "model": "therift:block/dungeon_mechanism_repaired"
+    },
+    "state=powered": {
+      "model": "therift:block/dungeon_mechanism_powered"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_farmland",
+  "textures": {
+    "dirt": "therift:block/rift_dirt",
+    "top": "therift:block/rift_farmland_moist",
+    "particle": "therift:block/rift_dirt"
+  }
+}

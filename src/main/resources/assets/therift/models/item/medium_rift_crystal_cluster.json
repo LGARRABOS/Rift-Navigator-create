@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "therift:block/medium_rift_crystal_cluster"
+  }
+}

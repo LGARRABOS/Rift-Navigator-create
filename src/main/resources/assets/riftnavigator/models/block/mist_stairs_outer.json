@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "riftnavigator:block/mist_planks",
-    "top": "riftnavigator:block/mist_planks",
-    "side": "riftnavigator:block/mist_planks"
-  }
-}

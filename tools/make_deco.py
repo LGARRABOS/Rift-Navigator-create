@@ -7,10 +7,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
-ASSETS = RES / "assets/riftnavigator"
-DATA = RES / "data/riftnavigator"
+ASSETS = RES / "assets/therift"
+DATA = RES / "data/therift"
 SRC_TEX = ROOT / "blockbench/deco/textures"
-NS = "riftnavigator"
+NS = "therift"
 
 def write(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
-# Create: Rift Navigator
+# The Rift
 
 An addon for **Create** and **Create: Aeronautics** (Minecraft 1.21.1, NeoForge): rifts that make your airships jump
 to dimensional anchors, in the same dimension or another one.
@@ -17,7 +17,7 @@ out above the anchor with your momentum. Stay seated: whatever stands on deck is
   bearings to store rotation. Jump cost depends on distance, ship size and dimension change.
 - **Visible rifts** with a seamless vortex transition (no loading screen), arrival alerts near the anchor, Create-styled screens, Ponder scenes.
 - **Server friendly**: protected zones (spawn protection, claim mods, Open Parties and Claims), ship snapshots before
-  every jump, configurable range, cooldown, costs and rift behaviour (`serverconfig/riftnavigator-server.toml`).
+  every jump, configurable range, cooldown, costs and rift behaviour (`serverconfig/therift-server.toml`).
 - French and English translations.
 
 ## Requirements
@@ -61,10 +61,10 @@ MIT, see [LICENSE](LICENSE).
 
 # Développement et tests (français)
 
-Tout est dans l'onglet créatif **Rift Navigator**. Les vaisseaux de test (`riftnavigator_test_ship`,
-`riftnavigator_daughter_ship`, `riftnavigator_mothership`) sont dans `src/dev/resources` : ils sont chargés par
+Tout est dans l'onglet créatif **The Rift**. Les vaisseaux de test (`therift_test_ship`,
+`therift_daughter_ship`, `therift_mothership`) sont dans `src/dev/resources` : ils sont chargés par
 `runClient` / `runServer` mais absents du jar publié (`-Prift.includeTestShips` pour les y remettre). Les commandes de
-test sont actives dans les lancements de développement (propriété `riftnavigator.testCommands`).
+test sont actives dans les lancements de développement (propriété `therift.testCommands`).
 
 ## Lancer le jeu de test
 
@@ -79,7 +79,7 @@ Dans ce dossier, sous PowerShell :
 ```
 
 Le premier lancement télécharge Minecraft, NeoForge et les mods (plusieurs minutes). Le jeu s'ouvre avec
-seulement les mods nécessaires : Create, Create: Aeronautics, Sable, Dimensional Sable et Rift Navigator,
+seulement les mods nécessaires : Create, Create: Aeronautics, Sable, Dimensional Sable et The Rift,
 plus JourneyMap (minicarte et repères, uniquement pour les tests ; il n'est pas une dépendance du mod).
 Les mondes de test sont dans le dossier `run`.
 
@@ -90,7 +90,7 @@ tournent, joueur toujours assis, bonne position et bonne dimension, pas de chute
 
 | Étape | Commande | Attendu |
 | --- | --- | --- |
-| 1. Vaisseau de test | `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_test_ship` | Radeau 9 × 11 qui flotte, engrenages en rotation |
+| 1. Vaisseau de test | `/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship` | Radeau 9 × 11 qui flotte, engrenages en rotation |
 | 2. Secours si 1 échoue | `/execute positioned ~ ~10 ~ run sable spawn platform 8 minecraft:oak_planks` puis poser un siège Create | Plateforme (elle tombe, c'est normal) |
 | 3. S'asseoir | clic droit sur un siège | — |
 | 4. Même dimension | `/rift warp @n ~ ~ ~500` | Vaisseau et joueur 500 blocs plus loin |
@@ -108,8 +108,8 @@ Monde **Créatif**, **commandes autorisées**. Les textures sont provisoires (bl
 
 | Étape | Action | Attendu |
 | --- | --- | --- |
-| 1. Onglet créatif | Ouvrir l'inventaire créatif, onglet **Rift Navigator** | Générateur, émetteur, ancre, ancre tier 2, clé d'ancre |
-| 2. Vaisseau | `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_test_ship`, puis poser **un générateur** et **un émetteur** sur le pont | Les deux blocs restent sur le vaisseau |
+| 1. Onglet créatif | Ouvrir l'inventaire créatif, onglet **The Rift** | Générateur, émetteur, ancre, ancre tier 2, clé d'ancre |
+| 2. Vaisseau | `/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship`, puis poser **un générateur** et **un émetteur** sur le pont | Les deux blocs restent sur le vaisseau |
 | 3. Générateur seul | Clic droit sur le générateur | Écran « Générateur de faille », vaisseau nommé « Vaisseau VSX-… », liste vide avec une aide |
 | 4. Ancre | `/tp ~300 ~ ~`, poser une **ancre dimensionnelle** au sol | Message « Ancre … posée, identifiant RFT-… » |
 | 5. Réglages | Clic droit sur l'ancre : la renommer « Base », hauteur 60, Enregistrer | Message « Réglages … enregistrés » |
@@ -141,7 +141,7 @@ d'abord). Le chargeur de cellules arrive au jalon 4 : en attendant, les cellules
 
 | Étape | Action | Attendu |
 | --- | --- | --- |
-| 1. Onglet créatif | Onglet **Rift Navigator** | En plus : cellule pleine (brillante), cellule vide, fragment de faille brut, minerai de faille |
+| 1. Onglet créatif | Onglet **The Rift** | En plus : cellule pleine (brillante), cellule vide, fragment de faille brut, minerai de faille |
 | 2. Cellules | Infobulle d'une cellule pleine | « Charge : 8 / 8 UC », barre violette pleine |
 | 3. Écran du générateur | Clic droit sur le générateur du vaisseau | Ancres en haut, **12 logements** violets, inventaire du joueur en bas ; ligne « Cellules : 0 UC · vaisseau de N blocs » |
 | 4. Coût affiché | Survoler une ancre connue | « Coût : X UC, soit Y cellule(s) pleine(s) » ; la ligne est rouge « cellules insuffisantes » sans cellules |
@@ -169,11 +169,11 @@ le plan perpendiculaire à son axe (carré de 9 × 9 centré sur le palier, 64 m
 32 kSU·s et fournit 1 024 SU. Sans signal redstone, le palier se remplit avec 90 % de la capacité libre du réseau ;
 avec un signal (celui du générateur en charge, par exemple), il restitue. 16 masses suffisent à fournir les 16 384 SU.
 
-Les réglages sont dans `run\config\riftnavigator-server.toml` (portée, recharge, coûts, charge, volants).
+Les réglages sont dans `run\config\therift-server.toml` (portée, recharge, coûts, charge, volants).
 
 | Étape | Action | Attendu |
 | --- | --- | --- |
-| 1. Onglet créatif | Onglet **Rift Navigator** | En plus : palier de volant d'inertie, masse de volant |
+| 1. Onglet créatif | Onglet **The Rift** | En plus : palier de volant d'inertie, masse de volant |
 | 2. Générateur cinétique | Sur le vaisseau, poser le générateur, le tourner à la clé de Create si besoin, puis brancher le moteur créatif (ou un arbre) sur une face à engrenage | Clic droit : écran du générateur « Au repos · N tr/min » en vert (« Ne tourne pas » en orange si l'arbre est sur une mauvaise face) ; lunettes : impact de stress nul au repos |
 | 3. Console | Poser une **console de navigation**, lui apprendre l'ancre avec la clé gravée, l'ouvrir | Ancres, « Cellules : N UC · vaisseau de N blocs », « Rotation : X kSU·s » ; bouton **Charger et sauter**. Une clé sur le générateur répond « Les clés s'apprennent à la console » |
 | 4. **Charge au moteur** | Choisir une ancre, Charger et sauter | Barre violette sous l'état « Charge : N % · 16 tr/min » ; bouton **Annuler la charge** ; saut au bout d'environ 9 s, message « Saut réussi » |
@@ -236,7 +236,7 @@ au moins deux ancres connues, dont une dans une autre dimension si possible).
 
 Le saut ne part plus à la fin de la charge : une faille s'ouvre devant l'émetteur, dans le sens où il
 pointe, et le vaisseau la traverse avant qu'elle se referme (20 s, réglable dans
-`config/riftnavigator-server.toml`, section `rifts`). Une fois formée, la faille aspire le vaisseau à 10 blocs/s
+`config/therift-server.toml`, section `rifts`). Une fois formée, la faille aspire le vaisseau à 10 blocs/s
 (`pullSpeed`, 0 = le pilote doit la traverser avec ses propres hélices). Couleur des failles par dimension de destination dans la même
 section (violet par défaut, rouge vers le Nether, vert pâle vers l'End). Taille : largeur = section du vaisseau
 + 4 blocs, + 25 % ; hauteur = 1,8 fois la sienne, au moins 90 % de la largeur et 10 blocs ; plafonnées par le tier de
@@ -271,8 +271,8 @@ blocs/s) et `/rift velocity @n` (position et vitesse).
 La faille est désormais **mortelle** : tout être vivant debout à bord au moment du saut est déchiré (« X a été
 déchiré par la faille »), son corps et ses objets tombent devant la faille de départ. Seuls survivent les
 passagers assis dans un siège du vaisseau, le Créatif et le Spectateur, et les entités du tag
-`riftnavigator:rift_immune`. Option `lethalRift = false` dans la section `rifts` de
-`config/riftnavigator-server.toml` : tout le monde passe vivant, comme avant (le protocole « debout sur le pont »
+`therift:rift_immune`. Option `lethalRift = false` dans la section `rifts` de
+`config/therift-server.toml` : tout le monde passe vivant, comme avant (le protocole « debout sur le pont »
 du jalon 1 se refait avec cette option).
 
 1. En Survie, debout sur le pont, lancer une charge : « Asseyez-vous dans un siège : saut dans N s ! » en rouge
@@ -294,7 +294,7 @@ du jalon 1 se refait avec cette option).
    accessible. Rayon réglable (`endDragonRadius` dans la section `jumps`, 0 = jamais).
 8. Ancre lointaine dans des chunks jamais visités : la charge les fait charger dès son début (la fissure d'annonce
    apparaît), le vaisseau arrive sans à-coup.
-9. Instantanés : pendant un saut, `world/riftnavigator/snapshots/` reçoit un fichier `<vaisseau>.nbt`, effacé dès
+9. Instantanés : pendant un saut, `world/therift/snapshots/` reçoit un fichier `<vaisseau>.nbt`, effacé dès
    que le saut réussit. `/rift snapshot list` : rien en attente. Si le serveur s'arrête en plein saut, le journal
    le signale au démarrage ; `/rift snapshot restore <id>` recrée le vaisseau s'il a disparu (sinon il ne fait
    rien), `/rift snapshot forget <id>` efface l'instantané.
@@ -319,7 +319,7 @@ le T2, obsidienne pleureuse pour le T3) en attendant ceux de Blockbench.
 Le sous-espace est supprimé (19 décembre 2026) : en touchant la faille de départ, le vaisseau saute directement
 au-dessus de l'ancre, avec son élan. Le saut est caché par un **vortex** en plein écran, sans écran
 « Chargement du terrain ». Durée minimale : 3 s + 1 s par 1 000 blocs (5 min au plus), plus si le monde
-d'arrivée met du temps à charger. Réglages dans la section `passage` de `config/riftnavigator-server.toml`.
+d'arrivée met du temps à charger. Réglages dans la section `passage` de `config/therift-server.toml`.
 
 0. Faille de départ formée : à l'intérieur, des traînées de lumière jaillissent du centre vers le bord ; idem dans
    la faille d'arrivée.

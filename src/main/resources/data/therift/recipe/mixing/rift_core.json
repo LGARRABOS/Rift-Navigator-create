@@ -1,0 +1,31 @@
+{
+  "type": "create:mixing",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "therift:rift_dust"
+    },
+    {
+      "item": "therift:rift_dust"
+    },
+    {
+      "item": "therift:rift_dust"
+    },
+    {
+      "item": "therift:rift_dust"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 250,
+      "fluid": "minecraft:lava"
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:rift_core"
+    }
+  ]
+}

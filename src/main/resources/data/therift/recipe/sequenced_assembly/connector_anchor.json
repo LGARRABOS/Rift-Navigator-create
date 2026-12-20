@@ -1,0 +1,82 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "therift:dimensional_anchor_t2"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "id": "therift:connector_anchor"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_anchor"
+        },
+        {
+          "item": "therift:rift_connector"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_anchor"
+        },
+        {
+          "item": "create:precision_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_anchor"
+        },
+        {
+          "type": "neoforge:components",
+          "items": "therift:rift_cell_reinforced",
+          "components": {
+            "therift:cell_charge": 32
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_anchor"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_anchor"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "therift:incomplete_anchor"
+  }
+}

@@ -163,7 +163,7 @@ rows = [
 W = 1900; rowh = 300; H = 260 + rowh * len(rows) + 60
 sh = Image.new("RGBA", (W, H), (20, 12, 34, 255)); d = ImageDraw.Draw(sh)
 d.text((40, 26), "THE RIFT — planche du bois de faille et de la forêt pétrifiée (v1)", font=ft, fill=(255, 235, 255))
-d.text((40, 66), "Create: Rift Navigator · jalon 6 · textures 16 × 16 px, provisoires · dalle, escalier, barrière et portillon réutilisent les planches", font=fs, fill=(215, 190, 240))
+d.text((40, 66), "The Rift · jalon 6 · textures 16 × 16 px, provisoires · dalle, escalier, barrière et portillon réutilisent les planches", font=fs, fill=(215, 190, 240))
 x = 40
 for name, cols in [("Écorce", BARK), ("Bois", WOOD), ("Feuilles", LEAF), ("Écorce pétrifiée", PBARK), ("Cristal", PWOOD)]:
     d.text((x, 104), name, font=fs, fill=(220, 200, 240))

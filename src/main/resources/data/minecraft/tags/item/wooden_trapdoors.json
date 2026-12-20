@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_trapdoor",
-    "riftnavigator:mist_trapdoor",
-    "riftnavigator:dusk_trapdoor"
+    "therift:rift_trapdoor",
+    "therift:mist_trapdoor",
+    "therift:dusk_trapdoor"
   ]
 }

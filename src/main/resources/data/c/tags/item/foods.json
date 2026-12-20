@@ -1,10 +1,10 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_berries",
-    "riftnavigator:mist_bulb",
-    "riftnavigator:shadow_root",
-    "riftnavigator:lantern_berry",
-    "riftnavigator:shard_bread"
+    "therift:rift_berries",
+    "therift:mist_bulb",
+    "therift:shadow_root",
+    "therift:lantern_berry",
+    "therift:shard_bread"
   ]
 }

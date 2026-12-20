@@ -150,7 +150,7 @@ fs = ImageFont.truetype(F + "DejaVuSans.ttf", 15); fm = ImageFont.truetype(F + "
 W = 1900; rowh = 260; H = 330 + rowh * len(T) + 20
 sh = Image.new("RGB", (W, H), (20, 12, 34)); d = ImageDraw.Draw(sh)
 d.text((40, 26), "THE RIFT — planche de textures du terrain (v1)", font=ft, fill=(255, 235, 255))
-d.text((40, 66), "Create: Rift Navigator · jalon 6 · textures 16 × 16 px, provisoires · agrandies × 10, mosaïque 3 × 3, aperçu en bloc", font=fs, fill=(215, 190, 240))
+d.text((40, 66), "The Rift · jalon 6 · textures 16 × 16 px, provisoires · agrandies × 10, mosaïque 3 × 3, aperçu en bloc", font=fs, fill=(215, 190, 240))
 # palette
 d.text((40, 104), "Palette", font=fn, fill=(255, 240, 255))
 sw = [("Pierre", P["stone"]), ("Abîme", P["abyss"]), ("Terre", P["dirt"]), ("Herbe", P["grass"]), ("Eau", P["water"]), ("Lueurs", [P["glow_v"], P["glow_c"], (170, 120, 255), (150, 132, 180)])]

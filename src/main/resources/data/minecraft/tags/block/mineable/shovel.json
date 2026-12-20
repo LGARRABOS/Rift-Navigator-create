@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_dirt",
-    "riftnavigator:rift_grass_block",
-    "riftnavigator:rift_farmland"
+    "therift:rift_dirt",
+    "therift:rift_grass_block",
+    "therift:rift_farmland"
   ]
 }

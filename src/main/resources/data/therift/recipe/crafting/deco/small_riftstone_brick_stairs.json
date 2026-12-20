@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:small_riftstone_bricks"
+    }
+  },
+  "result": {
+    "id": "therift:small_riftstone_brick_stairs",
+    "count": 4
+  }
+}

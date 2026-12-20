@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "therift:block/pulse_mushroom_block"
+    },
+    "lit=false": {
+      "model": "therift:block/pulse_mushroom_block_dark"
+    }
+  }
+}

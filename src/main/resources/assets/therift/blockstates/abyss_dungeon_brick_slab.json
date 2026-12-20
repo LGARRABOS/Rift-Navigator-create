@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/abyss_dungeon_brick_slab"
+    },
+    "type=top": {
+      "model": "therift:block/abyss_dungeon_brick_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/abyss_dungeon_bricks"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:abyss_dungeon_bricks"
+  },
+  "result": {
+    "id": "therift:abyss_dungeon_brick_stairs",
+    "count": 1
+  }
+}

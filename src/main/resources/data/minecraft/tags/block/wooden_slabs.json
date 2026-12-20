@@ -1,9 +1,9 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_slab",
-    "riftnavigator:crystal_slab",
-    "riftnavigator:mist_slab",
-    "riftnavigator:dusk_slab"
+    "therift:rift_slab",
+    "therift:crystal_slab",
+    "therift:mist_slab",
+    "therift:dusk_slab"
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/crystal_dungeon_tile_slab"
+    },
+    "type=top": {
+      "model": "therift:block/crystal_dungeon_tile_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/crystal_dungeon_tiles"
+    }
+  }
+}

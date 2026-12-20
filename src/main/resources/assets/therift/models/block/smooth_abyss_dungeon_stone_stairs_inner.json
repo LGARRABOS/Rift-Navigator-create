@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "therift:block/smooth_abyss_dungeon_stone",
+    "top": "therift:block/smooth_abyss_dungeon_stone",
+    "side": "therift:block/smooth_abyss_dungeon_stone"
+  }
+}

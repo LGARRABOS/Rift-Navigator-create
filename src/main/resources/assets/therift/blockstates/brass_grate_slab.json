@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/brass_grate_slab"
+    },
+    "type=top": {
+      "model": "therift:block/brass_grate_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/brass_grate"
+    }
+  }
+}

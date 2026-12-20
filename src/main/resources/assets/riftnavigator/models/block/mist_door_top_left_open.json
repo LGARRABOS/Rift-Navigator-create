@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/door_top_left_open",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "top": "riftnavigator:block/mist_door_top",
-    "bottom": "riftnavigator:block/mist_door_bottom"
-  }
-}

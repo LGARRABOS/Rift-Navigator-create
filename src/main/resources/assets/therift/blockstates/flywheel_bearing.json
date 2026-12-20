@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "therift:block/flywheel_bearing_static"
+    },
+    "axis=x": {
+      "model": "therift:block/flywheel_bearing_static",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "therift:block/flywheel_bearing_static",
+      "x": 90
+    }
+  }
+}

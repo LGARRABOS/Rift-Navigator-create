@@ -1,0 +1,44 @@
+package fr.luc.therift;
+
+import com.mojang.logging.LogUtils;
+import fr.luc.therift.dimension.RiftDimension;
+import fr.luc.therift.navigation.RiftNavigation;
+import java.util.function.BooleanSupplier;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import org.slf4j.Logger;
+
+/**
+ * Point d'entree de The Rift (ex-Create: Rift Navigator, renomme le 20 decembre 2026).
+ * <p>
+ * Deux parties separees, pour publier plus tard une version avec la dimension seule (demande de Luc) :
+ * {@link RiftDimension} ({@code fr.luc.therift.dimension}, sans Sable ni Aeronautics) et {@link RiftNavigation}
+ * ({@code fr.luc.therift.navigation}, dirigeables et sauts, qui peut utiliser la dimension).
+ */
+@Mod(TheRift.MOD_ID)
+public final class TheRift {
+    public static final String MOD_ID = "therift";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    /**
+     * Commandes de test permises ? Propriete de developpement {@code therift.testCommands} ; la navigation y ajoute
+     * l'option {@code debug.testCommands} de sa config serveur.
+     */
+    public static BooleanSupplier testCommands = () -> Boolean.getBoolean("therift.testCommands");
+
+    public TheRift(IEventBus modBus, ModContainer container) {
+        RiftDimension.register(modBus);
+        RiftNavigation.register(modBus, container);
+        LOGGER.info("The Rift charge");
+    }
+
+    public static boolean testCommands() {
+        return testCommands.getAsBoolean();
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+}

@@ -1,10 +1,11 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_iron_ore",
-    "riftnavigator:rift_copper_ore",
-    "riftnavigator:rift_zinc_ore",
-    "riftnavigator:rift_lapis_ore",
-    "riftnavigator:ember_crystal_ore"
+    "therift:rift_iron_ore",
+    "therift:rift_copper_ore",
+    "therift:rift_zinc_ore",
+    "therift:rift_lapis_ore",
+    "therift:ember_crystal_ore",
+    "therift:floating_crystal"
   ]
 }

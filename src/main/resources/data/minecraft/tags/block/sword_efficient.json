@@ -1,13 +1,13 @@
 {
   "replace": false,
   "values": [
-    "riftnavigator:rift_short_grass",
-    "riftnavigator:tall_rift_grass",
-    "riftnavigator:glow_mushroom",
-    "riftnavigator:rift_berry_bush",
-    "riftnavigator:mist_bulb_plant",
-    "riftnavigator:shard_wheat",
-    "riftnavigator:shadow_roots",
-    "riftnavigator:lantern_berries"
+    "therift:rift_short_grass",
+    "therift:tall_rift_grass",
+    "therift:glow_mushroom",
+    "therift:rift_berry_bush",
+    "therift:mist_bulb_plant",
+    "therift:shard_wheat",
+    "therift:shadow_roots",
+    "therift:lantern_berries"
   ]
 }

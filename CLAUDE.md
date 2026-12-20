@@ -1,4 +1,11 @@
-# Create: Rift Navigator — contexte du projet
+# The Rift — contexte du projet
+
+Ex-« Create: Rift Navigator », renommé **The Rift** le 20 décembre 2026 (demande de Luc, renommage complet : mod id
+`riftnavigator` → `therift`, package `fr.luc.riftnavigator` → `fr.luc.therift`, ressources, clés de traduction, NBT des
+structures, Ponder et vaisseaux réécrits). Les mondes créés avant ce renommage perdent les blocs du mod. Le dépôt GitHub et
+le dossier Windows gardent le nom `Rift-Navigator-create`. Dans l'historique ci-dessous, les noms ont été remplacés.
+Compilé (avec le source set `dev`) et vérifié au serveur le 20 décembre 2026 : aucune erreur ni avertissement sur `therift`,
+`/rift blocks` (113 blocs, 13 rangées), `/function therift:showcase`, pose d'ancre et butin OK. Plan renommé « The Rift — plan de conception ».
 
 Addon Create / Create: Aeronautics. Un **générateur de faille** posé sur un dirigeable ouvre un portail
 vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et ressort au-dessus de l'ancre.
@@ -20,7 +27,24 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 | Sable | 2.0.6 (maven.ryanhcode.dev), modId `sable` |
 | Dimensional Sable | 1.1.0 (Modrinth `qU6WVBqC`), **modId `dimensional_sable`** |
 
-- modId : `riftnavigator`, package : `fr.luc.riftnavigator`, licence MIT.
+- modId : `therift`, package : `fr.luc.therift`, licence MIT. Nom affiché « The Rift ».
+- **Deux parties séparées** (demande de Luc du 20 décembre 2026 : plus tard, une version de The Rift avec la dimension
+  seule, sans Create: Aeronautics, avec un autre moyen d'y aller ; pour l'instant un seul mod qui combine les deux) :
+  - `fr.luc.therift.dimension` (`RiftDimension.register`) : terrain, bois, cristaux et minerais, flore, déco, blocs à
+    mécanique (`dimension/content/*Content` et leurs blocs), île de crash (`dimension/world`), client du terrain
+    (`dimension/client`), commandes de debug `/rift blocks` et `/rift island` (`dimension/command/DimensionCommands`,
+    Brigadier fusionne avec le `/rift` de la navigation), onglet créatif `therift:dimension` (« The Rift »).
+    `raw_rift` et `rift_dust` y sont enregistrés (`CrystalContent`) car la dimension les produit.
+  - `fr.luc.therift.navigation` (`RiftNavigation.register`) : tout le reste (ancres, console, générateur, émetteurs,
+    sauts, failles, Sable, compat, `RiftConfig`), onglet `therift:navigation` (« The Rift: Navigation »).
+  - **Règle** : la dimension n'importe jamais `navigation`, Sable, Simulated ni Aeronautics ; la navigation peut utiliser
+    la dimension. `TheRift` (racine) ne garde que `MOD_ID`, `LOGGER`, `id()` et `testCommands()` (la navigation y
+    branche l'option `debug.testCommands`). Les chemins de l'Architecture ci-dessous (`warp/`, `jump/`, `content/RiftContent`…)
+    sont sous `navigation/` ; `content/*Content` de la Déchirure et `world/CrashIsland` sont sous `dimension/`.
+  - Couplages restants à défaire pour la version « dimension seule » (dans les données, un seul espace de noms
+    `therift`) : recettes de déco qui utilisent des objets de Create (alliage d'andésite, pépites) et `rift_dust`, zinc brut
+    de Create donné par le minerai de zinc, ressources de la navigation et de la dimension mélangées dans
+    `assets/therift` et `data/therift` (à trier par liste ou par source set au moment de la séparation).
 - Ne pas copier de code d'AeroPortals ni de Sable (licences PolyForm). Dimensional Sable est MIT.
 
 ## Architecture (voir le plan)
@@ -41,16 +65,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     dimension, il renvoie 0). Après un saut inter-dimensions l'objet `ServerSubLevel` change : le retrouver
     par UUID via `SubLevelContainer.getContainer(level).getSubLevel(uuid)`.
 - `command/` : commandes d'opérateur `/rift warp`, `/rift test` (jalon 1), `/rift anchors`, `/rift jump <vaisseau> <code>`.
-- `anchor/` : `AnchorRegistry` (SavedData global dans l'Overworld, fichier `riftnavigator_anchors`), `AnchorRecord`
+- `anchor/` : `AnchorRegistry` (SavedData global dans l'Overworld, fichier `therift_anchors`), `AnchorRecord`
   (id, code RFT-XXXX, tier, dimension, pos, propriétaire, nom, hauteur, accès, vaisseaux autorisés / connus),
   `AnchorRules` (hauteurs 20-150 et plafond Nether Y 120 fixes ; espacement, portée, recharge et dimensions lus
   dans `RiftConfig`), `AnchorKeyData` (data component de la clé),
   `AnchorProtection` (seul le propriétaire, ou un op en créatif, casse l'ancre).
-- `RiftConfig` : config **SERVER** NeoForge (`config/riftnavigator-server.toml`, pas `world/serverconfig` en 21.1) :
+- `RiftConfig` : config **SERVER** NeoForge (`config/therift-server.toml`, pas `world/serverconfig` en 21.1) :
   portée, recharge, espacement, dimensions, coefficients de coût, charge (16 384 SU, 128 kSU·s, diviseur 500),
   volants (32 kSU·s et 1 024 SU par masse, 64 masses).
 - `content/RiftContent` : tous les registres (blocs, objets, entités de bloc, data component, **onglet créatif
-  dédié** « Rift Navigator » : tout nouvel objet doit y être ajouté). Blocs : `dimensional_anchor(_t2)`,
+  dédié** « The Rift » : tout nouvel objet doit y être ajouté). Blocs : `dimensional_anchor(_t2)`,
   `rift_console`, `rift_generator`, `rift_emitter` (FACING 6 directions), `flywheel_bearing`, `flywheel_mass`, objet `anchor_key`. Registres NeoForge simples
   (pas de Registrate). Textures provisoires de Minecraft et Create.
 - Générateur : propriété de blockstate `charging` (modèle `rift_generator_charging`, fil des modèles), mise à jour
@@ -91,8 +115,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Pas de menus (pas de slots) : les écrans s'ouvrent sur un paquet. `client/` : `AnchorScreen`, `ConsoleScreen`, `GeneratorScreen`.
 - Faille mortelle (fin du jalon 3) : `rift/RiftPassengers` (sort d'une entite : SAFE, KILL, REPEL). Assis = la monture
   la plus basse est dans le plot (`Sable.HELPER.isInPlotGrid(getRootVehicle())`). Epargnes : Creatif, Spectateur, tag
-  `riftnavigator:rift_immune`, option `rifts.lethalRift` ; boss (`c:bosses`) repousses. Degats `riftnavigator:rift`
-  (data/riftnavigator/damage_type, tags `minecraft:bypasses_*` : armure, effets, totem). Dans `JumpService.jump`, avant le
+  `therift:rift_immune`, option `rifts.lethalRift` ; boss (`c:bosses`) repousses. Degats `therift:rift`
+  (data/therift/damage_type, tags `minecraft:bypasses_*` : armure, effets, totem). Dans `JumpService.jump`, avant le
   saut, les victimes sont teleportees 4 blocs devant la faille de depart puis tuees : corps et objets restent la (sinon
   ils voyageaient avec le vaisseau). Les morts sont ignores par `warpSameLevel` et `DeferredRiderMoves`. Avertissements :
   `chargeEffects` (« Asseyez-vous », alarme les 10 dernieres s) et `RiftCrossing.tick` (chaque seconde, grincement).
@@ -100,7 +124,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `rift/EntityTransit.send` (`changeDimension` + `DimensionTransition`, marche aussi dans le meme monde ; vitesse gardee).
 - End : `JumpService.guardedByDragon` (rayon `jumps.endDragonRadius`, dragon jamais tue ou dragon vivant).
 - Chunks d'arrivee : `JumpService.keepArrivalLoaded` (ticket PORTAL, chaque seconde pendant la charge et la faille).
-- Instantanes : `warp/ShipSnapshots` (fichier `<monde>/riftnavigator/snapshots/<id>.nbt` ecrit avant chaque saut, efface
+- Instantanes : `warp/ShipSnapshots` (fichier `<monde>/therift/snapshots/<id>.nbt` ecrit avant chaque saut, efface
   s'il reussit, restaure aussitot si le vaisseau a disparu ; au demarrage, seulement un avertissement dans le journal,
   `/rift snapshot list|restore|forget` pour les ops). `warp/SableSnapshotIO` : `SubLevelSerializer.toData(subLevel,
   List.of()).fullTag()` / `fullyLoad(level, fromData(tag))` (comme Dimensional Sable), vitesse remise a zero ; echoue
@@ -113,7 +137,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   dans `blockbench/backup/provisoires/`), cristal choisi par tier dans `EmitterBeamRenderer` (le cristal T3 a 4 eclats
   satellites qui tournent avec lui). VoxelShape : T1 et T2 identiques, T3 avec l'anneau avant elargi (1..15, z 0..5).
 - **Passage (vortex), remplace le sous-espace** (demande de Luc, 19 décembre 2026, d'après une vidéo de porte des
-  étoiles) : plus de dimension `riftnavigator:subspace` ni de `SubspaceTransit` ; le saut est direct (`JumpService.jump`).
+  étoiles) : plus de dimension `therift:subspace` ni de `SubspaceTransit` ; le saut est direct (`JumpService.jump`).
   Juste avant le warp, `jump/Passage.announce` envoie `PassagePayload(minMillis, otherLevel)` aux joueurs à bord (et
   `EntityTransit` au voyageur à pied). Client `client/RiftPassage` : couche de HUD au-dessus de tout (éclat, vortex
   dessiné en triangles POSITION_COLOR, éclat, fondu), `ReceivingLevelScreen` refusé par `ScreenEvent.Opening` (souris
@@ -131,16 +155,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Intérieur de la faille (`RiftRenderer`) : spirale du vortex (polaire sur l'ellipse, anneaux, cœur blanc) à la couleur de la dimension.
 - Autres vaisseaux a l'arrivee (bug vu : deux vaisseaux a la meme ancre colles) : `ShipWarpService.otherShipIn` (Sable
   `ServerSubLevelContainer.getAllSubLevels()`, boites englobantes, groupe du vaisseau exclu) appele par
-  `JumpService.otherShipAt` (volume de `findObstacle` + 2 blocs) dans `validate` (`status.riftnavigator.blocked_ship`). Verifie au serveur.
+  `JumpService.otherShipAt` (volume de `findObstacle` + 2 blocs) dans `validate` (`status.therift.blocked_ship`). Verifie au serveur.
 - `api/RiftJumpEvent` publie sur `NeoForge.EVENT_BUS` apres chaque saut reussi.
 - `RiftGeneratorBlockEntity` implemente `Clearable` : sinon Sable, a l'assemblage, lachait les cellules au sol en plus
   de les copier dans le vaisseau (duplication).
 - Gamme décorative (demande de Luc, validée sur rendus le 8 décembre 2026) : `content/DecoContent` (registres à
   part de `RiftContent`, ajout à l'onglet créatif par `BuildCreativeModeTabContentsEvent`, enregistré dans
-  `RiftNavigator`), 30 blocs à classes vanilla (dalles, escaliers, murets, piliers, `TransparentBlock`, `IronBarsBlock`,
+  `TheRift`), 30 blocs à classes vanilla (dalles, escaliers, murets, piliers, `TransparentBlock`, `IronBarsBlock`,
   `RedstoneLampBlock`, `LanternBlock`). **Toutes les ressources sont générées** par `tools/make_deco.py` (textures
   copiées de `blockbench/deco/textures`, faites par `blockbench/deco/deco.py` ; blockstates, modèles, butin, tag
-  `riftnavigator:decoration` mis dans `mineable/pickaxe`, tags `minecraft:slabs|stairs|walls`, recettes
+  `therift:decoration` mis dans `mineable/pickaxe`, tags `minecraft:slabs|stairs|walls`, recettes
   `recipe/crafting/deco` et `recipe/stonecutting`, noms FR/EN) : modifier le script puis le relancer, pas les JSON.
   Lueurs = calque gonflé de 0,01 avec `neoforge_data` block_light 15 (comme le minerai). Vérifié au serveur (butin,
   tags, chargement sans erreur) ; modèles non vus en jeu.
@@ -148,11 +172,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   « Modded Entity », textures + calques `_glow`, générés par `outil/creatures.py`). Vitrine de dev (demande de Luc) :
   `src/dev/java/.../dev/showcase` (source set `dev`, hors du jar ; `ShowcaseModels` et `ShowcaseCreatures` générés par
   `outil/gen_java.py <racine du dépôt>`, avec les textures de `src/dev/resources/.../textures/entity/showcase`). Entités sans IA
-  `riftnavigator:showcase_<id>` et œufs « Vitrine : … » dans l'onglet, enregistrés par `RegisterEvent` sans toucher à `RiftContent`.
+  `therift:showcase_<id>` et œufs « Vitrine : … » dans l'onglet, enregistrés par `RegisterEvent` sans toucher à `RiftContent`.
   V2 (retours de Luc du 20 décembre 2026) : raie sans selle (selle = modèle à part `rift_ray_saddle`, couche comme le
   cheval, absente de la vitrine), tireur refait (géode à pétales), essaim et reine sans visage « sympa », créature de la
-  faille plus massive, rôdeur / sentinelle / larve détaillés. `/function riftnavigator:showcase` (et `showcase_clear`) :
-  les 18 en ligne à 14 blocs devant le joueur (`src/dev/resources/data/riftnavigator/function`, générés par `gen_java.py`).
+  faille plus massive, rôdeur / sentinelle / larve détaillés. `/function therift:showcase` (et `showcase_clear`) :
+  les 18 en ligne à 14 blocs devant le joueur (`src/dev/resources/data/therift/function`, générés par `gen_java.py`).
   Volants du ciel (demande de Luc du 20 décembre 2026, validés sur rendus) : `sky_whale` (baleine des nues, rare et énorme,
   8 blocs, îlot sur le dos), `isle_glider` (planeur des îles, lézard à membranes, 5 blocs), `prism_moth` (phalène
   prismatique, petite, en nuées). Agrandis par `Model.scale(k)` de `bbent.py` (géométrie et décors x k, même densité de texels).
@@ -162,7 +186,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `rift_dirt`, butin : terre sauf toucher de soie), eau de faille (`FluidType` + `BaseFlowingFluid` `rift_water` /
   `flowing_rift_water`, `LiquidBlock`, `rift_water_bucket` au modèle `neoforge:fluid_container`, dans le tag fluide
   `minecraft:water` pour nager, pêcher, éteindre ; rendu, brouillard violet et couche translucide dans `client/TerrainClient`).
-  Tags `riftnavigator:terrain`, `riftnavigator:rift_soil` (pas `minecraft:dirt` : les plantes vanilla n'y poussent pas).
+  Tags `therift:terrain`, `therift:rift_soil` (pas `minecraft:dirt` : les plantes vanilla n'y poussent pas).
   Ressources générées par `tools/make_terrain.py` (copie des textures, eau animée 32 images, coulée 32 x 32, tags
   fusionnés sans écraser ceux des autres scripts). **Fusion avec la déco** (décision de Luc du 20 décembre 2026) : la
   pierre de faille du terrain est `riftstone` de `DecoContent` ; `blockbench/deco/deco.py` reprend pierre, polie et
@@ -177,18 +201,18 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   (`Species`) : bois de faille `rift_*`, forêt pétrifiée `petrified_log/wood` + `crystal_*` (pas de porte ni de
   trappe), bois de brume `mist_*` et de crépuscule `dusk_*` (construction, pas de pousse faute de texture). Par
   essence : bûche, bois, planches, dalle, escalier, barrière, portillon, porte, trappe, feuilles, pousse
-  (`RiftSaplingBlock` : seulement sur `riftnavigator:rift_soil` ; arbres `worldgen/configured_feature/rift_tree` et
+  (`RiftSaplingBlock` : seulement sur `therift:rift_soil` ; arbres `worldgen/configured_feature/rift_tree` et
   `petrified_tree`). Portes, trappes et portillons réutilisent `BlockSetType.OAK` / `WoodType.OAK` (sons du chêne).
   Tags vanilla (logs(_that_burn), planks, wooden_*, fence_gates, leaves, saplings, mineable/axe et hoe) + tags
-  `riftnavigator:<essence>_logs` ; recettes `recipe/crafting/wood`. Ressources générées par `tools/make_wood.py`
+  `therift:<essence>_logs` ; recettes `recipe/crafting/wood`. Ressources générées par `tools/make_wood.py`
   (réutilise les fonctions de `make_deco.py` et `make_terrain.py`), icônes de porte dessinées dans `textures/item`.
   Inflammable sauf la forêt pétrifiée (`FireBlock.setFlammable` dans `FloraContent.commonSetup`, valeurs du chêne).
   Île de crash de la Déchirure (20 décembre 2026, demandes de Luc) : `world/CrashIsland` pose les 156 tuiles
   `structure/crash_island/tile_<i>_<j>.nbt` (64 x 64 colonnes, toute la hauteur, 832 x 176 x 768, air non stocké,
   ~18 M blocs, 47 Mo ; chaque tuile est retirée du cache du serveur après la pose) et rend
-  les repères (blocs de structure DATA `riftnavigator:landing_center` / `village_spawn` / `condenser`), retirés à la pose
+  les repères (blocs de structure DATA `therift:landing_center` / `village_spawn` / `condenser`), retirés à la pose
   sauf en mode retouche ; programme les ticks d'eau (vanilla et eau de faille). `/rift island place <origine> [edit]`
-  et `/rift island export <origine> [sx sy sz]` (debug ; export dans `<monde>/generated/riftnavigator/structures/`, à
+  et `/rift island export <origine> [sx sy sz]` (debug ; export dans `<monde>/generated/therift/structures/`, à
   recopier dans les ressources). Tuiles générées par `tools/make_island.js` (`node`, ~1 min ; `--dump` / `--region`
   pour les aperçus) : aire d'atterrissage 128 x 128 en cuvette, relief, étang et ruisseau en cascade, colonie de
   naufragés à 288 blocs à l'est (île agrandie x 4 en surface le 20 décembre, `K` = 2 dans le script ; blocs dans un
@@ -217,15 +241,39 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   cristaux). `rift_farmland` (`RiftFarmlandBlock` : humidité comme la terre labourée, eau de faille comprise, redevient
   `rift_dirt` ; houe sur terre ou herbe de faille par `BlockEvent.BlockToolModificationEvent`), herbes `rift_short_grass`
   (`RiftPlantBlock`, poudre d'os → grande herbe, 1/8 de graines de blé d'éclat) et `tall_rift_grass`
-  (`RiftTallGrassBlock`), `glow_mushroom` (`GlowMushroomBlock`, propriété `lit` pour la pulsation à venir, lumière 12/3),
+  (`RiftTallGrassBlock`), `glow_mushroom` (`GlowMushroomBlock`, propriété `lit` suivant la pulsation `RiftPulse`, lumière 12/3),
   `rift_berry_bush` (`RiftBerryBushBlock`, âges 0-3, cueillette au clic droit, planté par `rift_berries`),
   `mist_bulb_plant` (planté par `mist_bulb`, comestible). Cultures `RiftCropBlock` (4 stades, seulement sur
   `rift_farmland`) : `shard_wheat` / `shadow_roots` / `lantern_berries` (lumière 9 mûre), graines `*_seeds`, récoltes
-  `shard_wheat`, `shadow_root`, `lantern_berry` ; `shard_bread` (3 blés). Icônes provisoires générées : baies de faille,
-  pain d'éclat, terre labourée. Tags `minecraft:crops`, `bee_growables`, `c:seeds`, `c:crops`, `c:foods/*`, compostage
+  `shard_wheat`, `shadow_root`, `lantern_berry` ; `shard_bread` (3 blés). Icônes des baies et du pain : définitives (planche mécanique) ; terre labourée : texture à moi gardée par Luc. Tags `minecraft:crops`, `bee_growables`, `c:seeds`, `c:crops`, `c:foods/*`, compostage
   (data map `neoforge:compostables`). Ressources générées par `tools/make_flora.py`. Famille « Flore et cultures » dans
   `/rift blocks` (terre labourée sous les cultures, mûres ; familles nommées en anglais). Compilé et vérifié au serveur le 20 décembre 2026 sans correction (`/rift blocks` : 108 blocs en 12 rangées, croissance à la poudre d'os, butin, bois qui brûle) ; houe, piétinement et humidité à voir en jeu.
+- Blocs à mécanique de The Rift (20 décembre 2026, planche `planche_mecanique_v1` validée par Luc, `blockbench/mechanics` :
+  `meca.py`, textures) : `content/MechanicsContent` (registres à part, onglet après la flore), ressources par
+  `tools/make_mechanics.py` (copie aussi les icônes définitives `rift_berries` et `shard_bread`). `rift_cloud`
+  (`RiftCloudBlock`, translucide : collision seulement pour une entité au-dessus, `context.isAbove`, donc traversable
+  par le dessous ; rebond comme le slime sans dégâts, accroupi on s'y pose ; butin au toucher de soie), `floating_crystal`
+  (`FloatingCrystalBlock` : miné par un joueur, ses objets s'envolent sans gravité, `playerDestroy`), champignon pulsant
+  `pulse_mushroom_block` (`PulseMushroomBlock`, `lit`, lumière 12/2 ; butin : soie ou 0-2 champignons lumineux) et
+  `pulse_mushroom_stem`, `drift_core` (lumière 8, résistant ; le mouvement des îles dérivantes viendra avec la dimension).
+  Pulsation (`content/RiftPulse`) : cycle commun lu dans l'heure du monde, 800 ticks dont 200 éteints ; chaque bloc `lit`
+  (champignon lumineux et chapeau pulsant) se recale par un tick programmé au changement de phase (`onPlace` puis `tick`).
+  Famille « Rift Mechanics » dans `/rift blocks`. Non compilé au moment de l'écriture.
+- Blocs de donjon de The Rift (20 décembre 2026, planches `planche_donjons_v1` / `v2` validées par Luc, `blockbench/dungeons` :
+  textures (font foi), `dungeon.py`, `dungeon2.py` (chemins absolus de leur fil)) : `dimension/content/DungeonContent`
+  (registres à part, onglet après les blocs à mécanique). Par type (`Theme` : `forest`, `crystal`, `abyss`), 19 blocs :
+  `<t>_dungeon_bricks`, `cracked_`, briques spéciales (`rooted_forest`, `inlaid_crystal`, `oozing_abyss`), `chiseled_`,
+  `<t>_dungeon_pillar` (dessus `_top`), `_tiles`, `_paving`, `smooth_<t>_dungeon_stone`, `_lamp` (lumière 15), dalles /
+  escaliers / murets des briques, tuiles et pierre lisse. Communs : `dungeon_mechanism` (`DungeonMechanismBlock`, `state`
+  broken / repaired / powered, lumière 10 alimenté), `final_dungeon_door` (`FinalDungeonDoorBlock`, `open` : cadre cutout
+  sans collision), `creature_generator` (cage cutout, sans butin comme la porte). En créatif, clic droit main vide : état
+  suivant du mécanisme, porte ouverte / fermée (pour voir les états ; vrai fonctionnement à l'étape 6f). Blocs de base sans
+  recette (trouvés dans les donjons) ; dalles, escaliers, murets à l'établi et au tailleur, briques fissurées à la cuisson.
+  Tag `therift:dungeon` (pioche). Ressources par `tools/make_dungeons.py` (réutilise `make_terrain.py` et `make_deco.py`).
+  Familles « Forest / Crystal / Abyss Dungeon » et « Dungeon Mechanisms » dans `/rift blocks`. Non compilé au moment de l'écriture.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
+- Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
+  `therift.testCommands`.
 
 ## Jalons
 
@@ -233,9 +281,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    moyenne. Validé en jeu par Luc avec le protocole du README : assis, debout sur le pont, Nether aller-retour,
    20/20 sauts, sauvegarde. Deux bugs trouvés en jeu et corrigés (siège du plot déplacé, joueur debout laissé
    derrière ; voir Architecture).
-   Vaisseau de test : `src/dev/resources/data/sable/schematics/riftnavigator_test_ship.nbt` (ressources de dev, hors du jar depuis le jalon 5f), genere par
+   Vaisseau de test : `src/dev/resources/data/sable/schematics/therift_test_ship.nbt` (ressources de dev, hors du jar depuis le jalon 5f), genere par
    `tools/make_test_ship.py`, a faire apparaitre avec
-   `/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_test_ship`. Refait le 7 decembre 2026 (demande
+   `/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship`. Refait le 7 decembre 2026 (demande
    de Luc, vaisseau d'usage normal) : 11 x 9 x 22, proue au nord, coque effilee en levitite, emetteur a la proue,
    mat et voile, soute, passerelle vitree (console face au sud, siege pilote derriere, 4 sieges), salle des machines
    (moteur creatif -> arbre -> generateur, 12 cellules pleines dans le NBT du bloc).
@@ -250,7 +298,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      sur le générateur (pas de logement) ; le radar est une liste ; pas encore de scan fantôme, d'alerte d'arrivée,
      de copie de clé ni de recette ; vitesse non réappliquée après le saut.
    - **2b écrit et vérifié au serveur** (6 décembre 2026), à valider en jeu (README, 12 étapes) : `rift_ore` (pierre de
-     l'End, worldgen `data/riftnavigator/worldgen` + biome modifier `#minecraft:is_end`, ~15-30 blocs par chunk,
+     l'End, worldgen `data/therift/worldgen` + biome modifier `#minecraft:is_end`, ~15-30 blocs par chunk,
      pioche en fer), `raw_rift`, `rift_cell` (data component `cell_charge`, 8 UC). Générateur : 12 logements
      (`ItemStackHandler`, capacité d'objets pour les entonnoirs), l'écran est devenu un **menu** (`GeneratorMenu`,
      `AbstractContainerScreen`) + la vue par paquet. Coût `jump/JumpCost` : C = ⌈(4 + D/250)(1 + N/1000)k_dim⌉ arrondi au multiple de 8 supérieur (toujours des cellules entières, demande de Luc du 7 décembre 2026), N compté
@@ -344,7 +392,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 4. ✅ **Terminé** (8 décembre 2026, validé en jeu par Luc). Découpage approuvé par Luc : 4a économie, 4b ancre de
    vaisseau-mère, 4c ancre connecteur, 4d animations, Ponder, traductions. Plan mis à jour (4a à 4c).
    - **4a vérifié au serveur** : `rift_dust`, `rift_core`, `rift_cell_reinforced` (32 UC, `RiftCellItem.REINFORCED_CAPACITY`),
-     objets `incomplete_*` (`SequencedAssemblyItem`), recettes Create dans `data/riftnavigator/recipe` (concassage,
+     objets `incomplete_*` (`SequencedAssemblyItem`), recettes Create dans `data/therift/recipe` (concassage,
      mélange chauffé, assemblages séquencés, fabrication mécanique) et `AnchorKeyCopyRecipe` (1 clé gravée + N vierges =
      N copies, l'original reste). Simplifications de Luc : la cellule renforcée sort de l'assemblage séquencé sans mélange
      surchauffé ; le chargeur (`CellChargerBlock` `HorizontalAxisKineticBlock`, `CellChargerBlockEntity`, rendu
@@ -375,8 +423,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      poussant la mère, mère qui saute avec la fille (centres 12,79 → 12,85), fille qui repart seule (mère immobile),
      ré-amarrage. Coût : les vaisseaux amarrés aux ancres connecteur du vaisseau qui saute
      comptent dans ses blocs (`ShipGroup.carried`, `JumpService.countBlocks` ; décision de Luc ; serveur : 883 + 213 = 1 096 blocs).
-     Vaisseaux de test de l'amarrage : `riftnavigator_daughter_ship` (7 x 7 x 13, connecteur de faille à la poupe) et
-     `riftnavigator_mothership` (13 x 9 x 29, ancre de vaisseau-mère, une ancre connecteur par flanc, émetteur T2,
+     Vaisseaux de test de l'amarrage : `therift_daughter_ship` (7 x 7 x 13, connecteur de faille à la poupe) et
+     `therift_mothership` (13 x 9 x 29, ancre de vaisseau-mère, une ancre connecteur par flanc, émetteur T2,
      cellules renforcées), générés par `tools/make_ships.py` (dans `src/dev/resources`, hors du jar). JEI 19.27.0.340 (maven.blamejared.com,
      demande de Luc ; compat au jalon 5).
      Changement du 8 décembre 2026 (Luc) : on garde l'effet du connecteur qui s'allonge. Deux connecteurs amarrés sont
@@ -404,9 +452,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      saut direct : par le sous-espace, la faille d'arrivée ne s'ouvre qu'à la sortie.
    - **4d fait** : Ponder (`client/ponder/RiftPonderPlugin`, `RiftPonderScenes`, enregistré dans
      `RiftClient.clientSetup` par `PonderIndex.addPlugin`) : 6 scènes (générateur + émetteur + console, ancres + clé,
-     chargeur, volant, ancre connecteur, ancre de vaisseau-mère), catégorie `riftnavigator:rift_navigation`. Structures
-     `assets/riftnavigator/ponder/*.nbt` générées par `tools/make_ponder.js` (`node tools/make_ponder.js`, pas de Python sur la machine). Textes dans les fichiers de langue
-     (`riftnavigator.ponder.<scène>.header` / `.text_N`, numérotés dans l'ordre des appels à `text(...)`), FR et EN.
+     chargeur, volant, ancre connecteur, ancre de vaisseau-mère), catégorie `therift:rift_navigation`. Structures
+     `assets/therift/ponder/*.nbt` générées par `tools/make_ponder.js` (`node tools/make_ponder.js`, pas de Python sur la machine). Textes dans les fichiers de langue
+     (`therift.ponder.<scène>.header` / `.text_N`, numérotés dans l'ordre des appels à `text(...)`), FR et EN.
      Animations : le blockstate du générateur et du palier dessine le bâti (`*_static`, `rift_generator_static_charging`),
      `client/KineticRotorRenderer` (BER) dessine le rotor (`*_rotor`, axe Y, pivot au centre, découpés par le fil des
      modèles) tourné sur l'axe du bloc à l'angle de Create (`KineticBlockEntityRenderer.getAngleForBe`) ; rotor
@@ -415,17 +463,17 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    - (b) **Jade** écrit (`compat/jade`, à voir en jeu par Luc). **JEI** écrit le 8 décembre 2026 (`compat/jei`, à voir
      en jeu) : API `jei-1.21.1-common-api` / `-neoforge-api` en `compileOnly`, jar complet en `localRuntime`, `jei`
      optionnel AFTER dans `neoforge.mods.toml`. `RiftJeiPlugin` (`@JeiPlugin`, seule classe qui touche JEI avec la
-     catégorie) : catégorie `riftnavigator:cell_charging` (`CellChargingCategory` / `CellChargingRecipe`, cellule vide +
+     catégorie) : catégorie `therift:cell_charging` (`CellChargingCategory` / `CellChargingRecipe`, cellule vide +
      poussière -> pleine, UC, durée et stress à 128 tr/min lus dans la config `charger`, valeurs par défaut si elle
      n'est pas chargée ; catalyseur : le chargeur), exemple de copie de clé ajouté à `RecipeTypes.CRAFTING` (recette
-     sans forme d'affichage, la vraie est spéciale et JEI l'ignore), pages d'information `jei.riftnavigator.info.*`
+     sans forme d'affichage, la vraie est spéciale et JEI l'ignore), pages d'information `jei.therift.info.*`
      (FR/EN) pour ancres, connecteur, clé, cellules, générateur, console, émetteurs, volant, minerai, poussière,
      chargeur, et objets `incomplete_*` retirés de la liste (`onRuntimeAvailable`). Les recettes Create et d'établi
      sont déjà montrées par JEI et Create. Serveur vérifié avec et sans JEI.
    - (c) **CC: Tweaked** écrit le 8 décembre 2026 (`compat/computercraft`, doc joueur `docs/computercraft.md`, à tester
      en jeu). CC: Tweaked **1.120.2** (maven.squiddev.cc ; pour 1.21.1 les artefacts `-forge` sont ceux de NeoForge ;
      1.121+ exige NeoForge 21.1.265) : `core-api`, `common-api`, `forge-api` en `compileOnly`, jar complet en
-     `localRuntime`, `computercraft` optionnel AFTER. `RiftNavigator` appelle `RiftComputerCraft.init(modBus)` seulement
+     `localRuntime`, `computercraft` optionnel AFTER. `TheRift` appelle `RiftComputerCraft.init(modBus)` seulement
      si `ModList.isLoaded("computercraft")`. Capability `PeripheralCapability` sur les entités de bloc console
      (`rift_console`), générateur (`rift_generator`), ancres T1/T2/mère et connecteur (`rift_anchor`, lecture seule),
      palier (`flywheel_bearing`). Méthodes toutes `mainThread = true`. `jump()` = `JumpService.startCharge(server,
@@ -437,8 +485,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      saut réel lancé par Lua, `rift_jump`.
    - (d) **Display Link** écrit le 8 décembre 2026 (`compat/create`, à voir en jeu) : `RiftDisplaySources`
      (`DeferredRegister` sur `CreateRegistries.DISPLAY_SOURCE`, rattachement par `DisplaySource.BY_BLOCK_ENTITY.add`
-     dans `FMLCommonSetupEvent.enqueueWork`, appelé depuis `RiftNavigator`). Sources (clés
-     `riftnavigator.display_source.<nom>`, FR/EN) : console `console_destination` (nom (code) de l'ancre
+     dans `FMLCommonSetupEvent.enqueueWork`, appelé depuis `TheRift`). Sources (clés
+     `therift.display_source.<nom>`, FR/EN) : console `console_destination` (nom (code) de l'ancre
      sélectionnée), `console_status` (charge en %, « Prêt : X blocs, Y UC » ou motif de `JumpService.preview` sans
      l'enveloppe), `console_anchors` (une ligne par ancre apprise, triée par distance, sélection marquée « > ») ;
      générateur `generator_charge` (`PercentOrProgressBarDisplaySource`, mode pourcentage / barre) et
@@ -459,7 +507,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      passent si `protection.opsBypass`. Config `protection` : `respectClaims`, `checkSpawnProtection`, `opsBypass`
      (vrai par défaut). Branché dans `JumpService.validate` (avec l'espace : bouton, preview CC/Display Link, saut,
      départ) et à la sortie du sous-espace (zone revendiquée pendant le transit : arrivée bloquée, puis retour au départ
-     au bout de 10 s). Motif `status.riftnavigator.zone_protected` (FR/EN), donc visible en console, CC (`reasonKey`),
+     au bout de 10 s). Motif `status.therift.zone_protected` (FR/EN), donc visible en console, CC (`reasonKey`),
      Display Link, et Jade : la console affiche maintenant le refus vers l'ancre choisie (`JumpProblems`, `preview`
      gardé 1 s par console) au lieu de « Prêt ». Pose d'ancre : passe par le `BlockItem` normal, donc les protections
      (spawn, claims) s'appliquent déjà ; mais `setPlacedBy` crée la fiche avant que NeoForge annule la pose : nouvel
@@ -478,19 +526,19 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        `tools/make_test_ship.py` y écrit par défaut. Les structures Ponder restent dans `assets`.
      - Commandes : `/rift anchors` et `/rift snapshot` niveau 2 ; `warp`, `jump`, `charge`, `push`, `level`,
        `velocity`, `test` exigent le niveau 4 **et** `RiftConfig.testCommands()` = option `debug.testCommands`
-       (false par défaut) ou propriété système `riftnavigator.testCommands` (posée par build.gradle dans les runs
-       de dev). La config serveur est dans `run-server/config/riftnavigator-server.toml` (NeoForge 21.1 : config/
+       (false par défaut) ou propriété système `therift.testCommands` (posée par build.gradle dans les runs
+       de dev). La config serveur est dans `run-server/config/therift-server.toml` (NeoForge 21.1 : config/
        global, pas serverconfig du monde).
      - `-Prift.prodLike` : runs avec seulement les dépendances obligatoires, sans vaisseaux ni commandes de test.
-       Serveur prod-like vérifié : Create, Aeronautics/Simulated, Sable, Dimensional Sable, Rift Navigator, démarrage
+       Serveur prod-like vérifié : Create, Aeronautics/Simulated, Sable, Dimensional Sable, The Rift, démarrage
        sans erreur, schematic introuvable, `/rift velocity` refusée, acceptée avec `debug.testCommands = true`.
      - `neoforge.mods.toml` : description longue en anglais, `displayURL`, `issueTrackerURL`, `credits`, Sable
-       `[2.0.6,3.0.0)` (compilé contre 2.0.6). Logo `riftnavigator_logo.png` (256 px, à la racine des ressources, `logoFile`). OPaC : une `LinkageError` (API
+       `[2.0.6,3.0.0)` (compilé contre 2.0.6). Logo `therift_logo.png` (256 px, à la racine des ressources, `logoFile`). OPaC : une `LinkageError` (API
        absente d'une vieille version) désactive la compat au lieu de planter.
      - `CHANGELOG.md` (anglais, jalons 1 à 5) ; README : présentation anglaise (fonctions, dépendances, compat,
        commandes, licence) puis la partie tests en français.
      - Jar (`gradlew.bat build`) : 666 Ko, 625 entrées, aucun schematic ; `RiftTestRunner` reste (moteur de
-       `/rift test`, verrouillé). Provenance : paquets tous `fr.luc.riftnavigator`, aucun en-tête de licence
+       `/rift test`, verrouillé). Provenance : paquets tous `fr.luc.therift`, aucun en-tête de licence
        étranger, aucune texture identique à celles de Create, Sable, Dimensional Sable, Aeronautics/Simulated
        (comparaison MD5). La recette du connecteur de faille utilise `simulated:docking_connector` (fourni par
        Aeronautics).

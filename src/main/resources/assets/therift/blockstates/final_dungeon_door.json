@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "therift:block/final_dungeon_door_sealed"
+    },
+    "open=true": {
+      "model": "therift:block/final_dungeon_door_open"
+    }
+  }
+}

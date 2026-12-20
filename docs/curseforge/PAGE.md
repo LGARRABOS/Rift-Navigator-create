@@ -1,4 +1,4 @@
-# Page CurseForge : Create: Rift Navigator 0.5.0-beta
+# Page CurseForge : The Rift 0.5.0-beta
 
 Tout ce qu'il faut pour remplir la page à la main sur https://authors.curseforge.com (rien n'est publié).
 Les champs à copier sont en anglais, les notes pour Luc en français.
@@ -9,7 +9,7 @@ Les champs à copier sont en anglais, les notes pour Luc en français.
 | --- | --- |
 | Game | Minecraft |
 | Class | Mods |
-| Name | `Create: Rift Navigator` |
+| Name | `The Rift` |
 | Summary | `Rifts for your Create: Aeronautics airships: build dimensional anchors and jump your ship to them, across any distance or dimension.` |
 | Main category | Technology |
 | Additional categories | Transportation, Dimensions, Server Utility |
@@ -23,7 +23,7 @@ Note : si CurseForge propose une catégorie dédiée aux addons Create, l'ajoute
 ## 2. Description (éditeur en mode Markdown)
 
 ```markdown
-# Create: Rift Navigator
+# The Rift
 
 **An addon for Create and Create: Aeronautics that lets your airships jump through rifts.**
 
@@ -54,7 +54,7 @@ Stay seated: whatever stands on deck is torn apart by the crossing.
 - Ships cannot arrive in protected zones: spawn protection, world border, Open Parties and Claims, and any claim mod
   that cancels block placement.
 - A snapshot of the ship is saved before every jump (`/rift snapshot list | restore | forget`).
-- Range, cooldown, costs and rift behaviour are configurable in `config/riftnavigator-server.toml`.
+- Range, cooldown, costs and rift behaviour are configurable in `config/therift-server.toml`.
 - A blocked arrival sends the ship back home and refunds its cells.
 
 ## Requirements
@@ -102,8 +102,8 @@ sans règle détaillée publiée. Le plus sûr est de le dire clairement ; à to
 
 | Champ | Valeur |
 | --- | --- |
-| Fichier | `riftnavigator-1.21.1-0.5.0-beta.jar` (dans `build/libs`) |
-| Display name | `Create: Rift Navigator 0.5.0-beta` |
+| Fichier | `therift-1.21.1-0.5.0-beta.jar` (dans `build/libs`) |
+| Display name | `The Rift 0.5.0-beta` |
 | Release type | Beta |
 | Game versions | 1.21.1 |
 | Mod loader | NeoForge |

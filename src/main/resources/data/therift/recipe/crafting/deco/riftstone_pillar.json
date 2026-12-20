@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X",
+    "X"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:polished_riftstone"
+    }
+  },
+  "result": {
+    "id": "therift:riftstone_pillar",
+    "count": 2
+  }
+}

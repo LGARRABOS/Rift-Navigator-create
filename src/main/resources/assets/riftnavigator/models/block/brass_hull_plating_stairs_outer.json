@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "riftnavigator:block/brass_hull_plating",
-    "top": "riftnavigator:block/brass_hull_plating",
-    "side": "riftnavigator:block/brass_hull_plating"
-  }
-}

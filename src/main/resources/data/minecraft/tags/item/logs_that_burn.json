@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "#riftnavigator:rift_logs",
-    "#riftnavigator:mist_logs",
-    "#riftnavigator:dusk_logs"
+    "#therift:rift_logs",
+    "#therift:mist_logs",
+    "#therift:dusk_logs"
   ]
 }

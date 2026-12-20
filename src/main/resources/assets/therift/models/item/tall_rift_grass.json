@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "therift:block/tall_rift_grass_top"
+  }
+}

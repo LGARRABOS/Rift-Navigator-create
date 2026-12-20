@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:crystal_dungeon_tiles"
+    }
+  },
+  "result": {
+    "id": "therift:crystal_dungeon_tile_wall",
+    "count": 6
+  }
+}

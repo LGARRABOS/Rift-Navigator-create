@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "therift:block/brass_hull_plating",
+    "top": "therift:block/brass_hull_plating",
+    "side": "therift:block/brass_hull_plating"
+  }
+}

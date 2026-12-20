@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_trapdoor",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "therift:dusk_planks"
+    }
+  },
+  "result": {
+    "id": "therift:dusk_trapdoor",
+    "count": 2
+  }
+}

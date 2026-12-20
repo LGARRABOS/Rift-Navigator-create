@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/rift_slab"
+    },
+    "type=top": {
+      "model": "therift:block/rift_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/rift_planks"
+    }
+  }
+}

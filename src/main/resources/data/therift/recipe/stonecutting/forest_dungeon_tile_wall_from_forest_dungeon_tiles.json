@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:forest_dungeon_tiles"
+  },
+  "result": {
+    "id": "therift:forest_dungeon_tile_wall",
+    "count": 1
+  }
+}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "riftnavigator:block/dusk_planks",
-    "top": "riftnavigator:block/dusk_planks",
-    "side": "riftnavigator:block/dusk_planks"
-  }
-}

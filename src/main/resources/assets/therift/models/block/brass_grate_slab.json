@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "therift:block/brass_grate",
+    "top": "therift:block/brass_grate",
+    "side": "therift:block/brass_grate"
+  },
+  "render_type": "minecraft:cutout"
+}

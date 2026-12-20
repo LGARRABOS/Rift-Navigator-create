@@ -1,6 +1,6 @@
 """Genere le vaisseau de test (schematic Sable) : python tools/make_test_ship.py <sortie.nbt>
 
-Sortie par defaut si aucun argument : src/dev/resources/data/sable/schematics/riftnavigator_test_ship.nbt
+Sortie par defaut si aucun argument : src/dev/resources/data/sable/schematics/therift_test_ship.nbt
 (ressources de developpement : chargees par runClient / runServer, absentes du jar publie sauf avec
 -Prift.includeTestShips).
 
@@ -12,7 +12,7 @@ Un petit dirigeable d'usage normal, proue au nord (-z) :
   4 sieges passagers ;
 - salle des machines a la poupe : moteur creatif -> arbre -> generateur de faille (12 cellules pleines).
 Taille 11 x 9 x 22. A faire apparaitre avec
-`/execute positioned ~ ~10 ~ run sable spawn schematic riftnavigator_test_ship`.
+`/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship`.
 """
 import gzip, struct, sys
 
@@ -60,7 +60,7 @@ for z in range(L):
             put(x, 2, z, 'minecraft:spruce_fence')
 
 # Proue : emetteur a la pointe, lanternes de part et d'autre
-put(C, 2, 0, 'riftnavigator:rift_emitter', {'facing': 'north'})
+put(C, 2, 0, 'therift:rift_emitter', {'facing': 'north'})
 put(C - 1, 3, 0, 'minecraft:lantern', {'hanging': 'false'})   # sur les piquets de part et d'autre de l'emetteur
 put(C + 1, 3, 0, 'minecraft:lantern', {'hanging': 'false'})
 
@@ -97,7 +97,7 @@ for z in range(Z0, Z1 + 1):
                     put(x, y, z, 'minecraft:glass' if y >= 3 or z == Z0 else 'minecraft:spruce_planks')
         put(x, 5, z, 'minecraft:spruce_slab', {'type': 'bottom', 'waterlogged': 'false'})
 # Console face a l'arriere : le pilote, assis derriere elle, regarde la proue
-put(C, 2, 14, 'riftnavigator:rift_console', {'facing': 'south'})
+put(C, 2, 14, 'therift:rift_console', {'facing': 'south'})
 put(C, 2, 15, 'create:red_seat')                 # pilote
 for x, z in ((C - 2, 16), (C + 2, 16), (C - 2, 17), (C + 2, 17)):
     put(x, 2, z, 'create:white_seat')            # passagers
@@ -108,18 +108,18 @@ put(C, 5, 16, 'minecraft:spruce_planks')         # support de la lanterne
 # Salle des machines (poupe) : moteur creatif -> arbre -> generateur
 CELL = lambda slot: p_compound([
     (INT, 'Slot', p_int(slot)),
-    (STR, 'id', p_str('riftnavigator:rift_cell')),
+    (STR, 'id', p_str('therift:rift_cell')),
     (INT, 'count', p_int(1)),
-    (COMP, 'components', p_compound([(INT, 'riftnavigator:cell_charge', p_int(8))])),
+    (COMP, 'components', p_compound([(INT, 'therift:cell_charge', p_int(8))])),
 ])
 generator_nbt = p_compound([
-    (STR, 'id', p_str('riftnavigator:rift_generator')),
+    (STR, 'id', p_str('therift:rift_generator')),
     (COMP, 'cells', p_compound([
         (LIST, 'Items', p_list(COMP, [CELL(i) for i in range(12)])),
         (INT, 'Size', p_int(12)),
     ])),
 ])
-put(C - 1, 2, 20, 'riftnavigator:rift_generator', {'axis': 'x'}, generator_nbt)
+put(C - 1, 2, 20, 'therift:rift_generator', {'axis': 'x'}, generator_nbt)
 put(C, 2, 20, 'create:shaft', {'axis': 'x', 'waterlogged': 'false'})
 put(C + 1, 2, 20, 'create:creative_motor', {'facing': 'west', 'waterlogged': 'false'})
 put(C - 3, 2, 20, 'create:cogwheel', {'axis': 'x', 'waterlogged': 'false'})  # temoin de rotation apres le saut
@@ -147,7 +147,7 @@ root = p_compound([
 data = bytes([COMP]) + s_str('') + root
 import os
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'src', 'dev', 'resources',
-                                                         'data', 'sable', 'schematics', 'riftnavigator_test_ship.nbt')
+                                                         'data', 'sable', 'schematics', 'therift_test_ship.nbt')
 with gzip.open(out, 'wb') as f:
     f.write(data)
 print(len(blocks), 'blocs,', len(palette), 'etats')

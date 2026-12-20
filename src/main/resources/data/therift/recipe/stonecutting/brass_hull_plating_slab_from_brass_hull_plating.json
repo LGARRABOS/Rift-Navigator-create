@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:brass_hull_plating"
+  },
+  "result": {
+    "id": "therift:brass_hull_plating_slab",
+    "count": 2
+  }
+}

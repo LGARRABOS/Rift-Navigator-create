@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/rift_grass_block"
+      },
+      {
+        "model": "therift:block/rift_grass_block",
+        "y": 90
+      },
+      {
+        "model": "therift:block/rift_grass_block",
+        "y": 180
+      },
+      {
+        "model": "therift:block/rift_grass_block",
+        "y": 270
+      }
+    ]
+  }
+}

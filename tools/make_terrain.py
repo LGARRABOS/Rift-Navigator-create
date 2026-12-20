@@ -11,11 +11,11 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
-ASSETS = RES / "assets/riftnavigator"
-DATA = RES / "data/riftnavigator"
+ASSETS = RES / "assets/therift"
+DATA = RES / "data/therift"
 SRC_TEX = ROOT / "blockbench/terrain/textures"
 TEX = ASSETS / "textures/block"
-NS = "riftnavigator"
+NS = "therift"
 
 # nom de la texture source -> nom dans le mod
 COPY = {
@@ -176,11 +176,11 @@ def tags():
 
 
 NAMES = {
-    "block.riftnavigator.abyss_stone": ("Pierre d'abîme", "Abyss Stone"),
-    "block.riftnavigator.rift_dirt": ("Terre de faille", "Rift Dirt"),
-    "block.riftnavigator.rift_grass_block": ("Herbe de faille", "Rift Grass Block"),
-    "block.riftnavigator.rift_water": ("Eau de faille", "Rift Water"),
-    "item.riftnavigator.rift_water_bucket": ("Seau d'eau de faille", "Rift Water Bucket"),
+    "block.therift.abyss_stone": ("Pierre d'abîme", "Abyss Stone"),
+    "block.therift.rift_dirt": ("Terre de faille", "Rift Dirt"),
+    "block.therift.rift_grass_block": ("Herbe de faille", "Rift Grass Block"),
+    "block.therift.rift_water": ("Eau de faille", "Rift Water"),
+    "item.therift.rift_water_bucket": ("Seau d'eau de faille", "Rift Water Bucket"),
 }
 
 

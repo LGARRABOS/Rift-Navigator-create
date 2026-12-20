@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "therift:block/abyss_dungeon_tiles",
+    "top": "therift:block/abyss_dungeon_tiles",
+    "side": "therift:block/abyss_dungeon_tiles"
+  }
+}

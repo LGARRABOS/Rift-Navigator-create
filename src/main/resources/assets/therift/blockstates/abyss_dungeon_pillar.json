@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "therift:block/abyss_dungeon_pillar"
+    },
+    "axis=x": {
+      "model": "therift:block/abyss_dungeon_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "therift:block/abyss_dungeon_pillar",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "therift:dimensional_anchor"
+  },
+  "loops": 1,
+  "results": [
+    {
+      "id": "therift:dimensional_anchor_t2"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_anchor"
+        },
+        {
+          "item": "minecraft:ender_eye"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_anchor"
+        },
+        {
+          "type": "neoforge:components",
+          "items": "therift:rift_cell_reinforced",
+          "components": {
+            "therift:cell_charge": 32
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_anchor"
+        },
+        {
+          "item": "minecraft:crying_obsidian"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_anchor"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "therift:incomplete_anchor"
+        }
+      ],
+      "results": [
+        {
+          "id": "therift:incomplete_anchor"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "therift:incomplete_anchor"
+  }
+}

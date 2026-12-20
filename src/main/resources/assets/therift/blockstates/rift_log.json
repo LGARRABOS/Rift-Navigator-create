@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "therift:block/rift_log"
+    },
+    "axis=z": {
+      "model": "therift:block/rift_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "therift:block/rift_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

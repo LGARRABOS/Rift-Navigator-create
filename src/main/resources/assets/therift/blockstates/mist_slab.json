@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/mist_slab"
+    },
+    "type=top": {
+      "model": "therift:block/mist_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/mist_planks"
+    }
+  }
+}
