@@ -293,7 +293,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `rift_gate_socle`), `rift_gate_veil` (`RiftGateVeilBlock`, axe, sans collision ni objet). `dimension/world/RiftGate.place`
   pose l'arche 5 x 7 en ruine ou réparée ; debug `/rift gate ruined|repaired` (3 blocs devant le joueur). Modèles
   `rift_glider_worn` et `rift_grapple_hook` copiés dans `models/block` pour plus tard. Ressources par `tools/make_travel.py`.
-  Réparation, alimentation, voyage rapide, vol plané et grappin : plus tard. Non compilé au moment de l'écriture. Effets des séries, usure des outils vanilla dans The Rift, balises, boussole et plans : plus tard
+  Réparation, alimentation, voyage rapide, vol plané et grappin : plus tard. Compilé et vérifié au serveur le 20 décembre 2026 (`/rift gate ruined` 17 blocs, `repaired` 35 blocs). Effets des séries, usure des outils vanilla dans The Rift, balises, boussole et plans : plus tard
   (étapes 6b, 6f, 6g). Ressources par `tools/make_items.py`. Noms en anglais. Compilé et vérifié au serveur le 20 décembre
   2026 sans correction (30 objets, armure sur un porte-armure, plan avec son data component, aucun avertissement) ; usage en
   jeu et recettes à l'établi non vus.
@@ -307,8 +307,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   (`RiftConduitBlock extends PipeBlock`, cœur + bras multipart, se relient aux conduits et au tag `therift:rift_machine`).
   Ressources par `tools/make_machines.py`. Famille « Rift Create » dans `/rift blocks`. Énergie (UC), recettes, plans et
   convertisseurs : plus tard. `/rift stands [clear]` (`dimension/command/StandShowcase`, demande de Luc) : porte-armures sur
-  des blocs de pierre polie devant le joueur (armures cristal et écorce complètes, planeur bras levés, grappin). Non compilé
-  au moment de l'écriture.
+  des blocs de pierre polie devant le joueur (armures cristal et écorce complètes, planeur bras levés, grappin). Compilé et vérifié au serveur
+  le 20 décembre 2026 (`/rift blocks` 192 blocs en 19 rangées, 4 porte-armures ; `clear` copie la liste des entités avant
+  de les retirer, sinon une sur deux restait).
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.

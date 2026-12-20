@@ -99,7 +99,9 @@ final class StandShowcase {
 
     private static int clearAll(ServerLevel level) {
         int count = 0;
-        for (Entity entity : level.getAllEntities()) {
+        List<Entity> all = new java.util.ArrayList<>();
+        level.getAllEntities().forEach(all::add);
+        for (Entity entity : all) {
             if (entity instanceof ArmorStand && entity.getTags().contains(TAG)) {
                 BlockPos below = entity.blockPosition().below();
                 if (level.getBlockState(below).is(DecoContent.POLISHED_RIFTSTONE.get())) {
