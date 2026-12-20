@@ -1,0 +1,698 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/casing",
+  "casing": "therift:block/machine/casing",
+  "trim": "therift:block/machine/trim",
+  "casing_dark": "therift:block/machine/casing_dark",
+  "metal": "therift:block/machine/metal",
+  "crystal_violet": "therift:block/machine/crystal_violet",
+  "energy_pink": "therift:block/machine/energy_pink",
+  "energy_violet": "therift:block/machine/energy_violet"
+ },
+ "elements": [
+  {
+   "name": "corps",
+   "from": [
+    6,
+    6,
+    3
+   ],
+   "to": [
+    10,
+    10,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#casing"
+    },
+    "east": {
+     "uv": [
+      3,
+      6,
+      13,
+      10
+     ],
+     "texture": "#casing"
+    },
+    "south": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#casing"
+    },
+    "west": {
+     "uv": [
+      3,
+      6,
+      13,
+      10
+     ],
+     "texture": "#casing"
+    },
+    "up": {
+     "uv": [
+      6,
+      3,
+      10,
+      13
+     ],
+     "texture": "#casing"
+    },
+    "down": {
+     "uv": [
+      6,
+      3,
+      10,
+      13
+     ],
+     "texture": "#casing"
+    }
+   }
+  },
+  {
+   "name": "bague_av",
+   "from": [
+    5.5,
+    5.5,
+    3
+   ],
+   "to": [
+    10.5,
+    10.5,
+    4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": "#trim"
+    },
+    "east": {
+     "uv": [
+      12,
+      5.5,
+      13,
+      10.5
+     ],
+     "texture": "#trim"
+    },
+    "south": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": "#trim"
+    },
+    "west": {
+     "uv": [
+      3,
+      5.5,
+      4,
+      10.5
+     ],
+     "texture": "#trim"
+    },
+    "up": {
+     "uv": [
+      5.5,
+      3,
+      10.5,
+      4
+     ],
+     "texture": "#trim"
+    },
+    "down": {
+     "uv": [
+      5.5,
+      12,
+      10.5,
+      13
+     ],
+     "texture": "#trim"
+    }
+   }
+  },
+  {
+   "name": "bague_ar",
+   "from": [
+    5.5,
+    5.5,
+    10
+   ],
+   "to": [
+    10.5,
+    10.5,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": "#trim"
+    },
+    "east": {
+     "uv": [
+      5,
+      5.5,
+      6,
+      10.5
+     ],
+     "texture": "#trim"
+    },
+    "south": {
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ],
+     "texture": "#trim"
+    },
+    "west": {
+     "uv": [
+      10,
+      5.5,
+      11,
+      10.5
+     ],
+     "texture": "#trim"
+    },
+    "up": {
+     "uv": [
+      5.5,
+      10,
+      10.5,
+      11
+     ],
+     "texture": "#trim"
+    },
+    "down": {
+     "uv": [
+      5.5,
+      5,
+      10.5,
+      6
+     ],
+     "texture": "#trim"
+    }
+   }
+  },
+  {
+   "name": "poignee",
+   "from": [
+    7,
+    2,
+    9
+   ],
+   "to": [
+    9,
+    6,
+    11
+   ],
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     6,
+     10
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7,
+      10,
+      9,
+      14
+     ],
+     "texture": "#casing_dark"
+    },
+    "east": {
+     "uv": [
+      5,
+      10,
+      7,
+      14
+     ],
+     "texture": "#casing_dark"
+    },
+    "south": {
+     "uv": [
+      7,
+      10,
+      9,
+      14
+     ],
+     "texture": "#casing_dark"
+    },
+    "west": {
+     "uv": [
+      9,
+      10,
+      11,
+      14
+     ],
+     "texture": "#casing_dark"
+    },
+    "up": {
+     "uv": [
+      7,
+      9,
+      9,
+      11
+     ],
+     "texture": "#casing_dark"
+    },
+    "down": {
+     "uv": [
+      7,
+      5,
+      9,
+      7
+     ],
+     "texture": "#casing_dark"
+    }
+   }
+  },
+  {
+   "name": "gachette",
+   "from": [
+    7,
+    4.5,
+    6
+   ],
+   "to": [
+    9,
+    6,
+    7
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7,
+      10,
+      9,
+      11.5
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      9,
+      10,
+      10,
+      11.5
+     ],
+     "texture": "#metal"
+    },
+    "south": {
+     "uv": [
+      7,
+      10,
+      9,
+      11.5
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      6,
+      10,
+      7,
+      11.5
+     ],
+     "texture": "#metal"
+    },
+    "up": {
+     "uv": [
+      7,
+      6,
+      9,
+      7
+     ],
+     "texture": "#metal"
+    },
+    "down": {
+     "uv": [
+      7,
+      9,
+      9,
+      10
+     ],
+     "texture": "#metal"
+    }
+   }
+  },
+  {
+   "name": "cristal",
+   "from": [
+    6.5,
+    6.5,
+    1
+   ],
+   "to": [
+    9.5,
+    9.5,
+    3
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ],
+     "texture": "#crystal_violet"
+    },
+    "east": {
+     "uv": [
+      13,
+      6.5,
+      15,
+      9.5
+     ],
+     "texture": "#crystal_violet"
+    },
+    "south": {
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ],
+     "texture": "#crystal_violet"
+    },
+    "west": {
+     "uv": [
+      1,
+      6.5,
+      3,
+      9.5
+     ],
+     "texture": "#crystal_violet"
+    },
+    "up": {
+     "uv": [
+      6.5,
+      1,
+      9.5,
+      3
+     ],
+     "texture": "#crystal_violet"
+    },
+    "down": {
+     "uv": [
+      6.5,
+      13,
+      9.5,
+      15
+     ],
+     "texture": "#crystal_violet"
+    }
+   }
+  },
+  {
+   "name": "pointe",
+   "from": [
+    7.25,
+    7.25,
+    0
+   ],
+   "to": [
+    8.75,
+    8.75,
+    1
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7.25,
+      7.25,
+      8.75,
+      8.75
+     ],
+     "texture": "#energy_pink"
+    },
+    "east": {
+     "uv": [
+      15,
+      7.25,
+      16,
+      8.75
+     ],
+     "texture": "#energy_pink"
+    },
+    "south": {
+     "uv": [
+      7.25,
+      7.25,
+      8.75,
+      8.75
+     ],
+     "texture": "#energy_pink"
+    },
+    "west": {
+     "uv": [
+      0,
+      7.25,
+      1,
+      8.75
+     ],
+     "texture": "#energy_pink"
+    },
+    "up": {
+     "uv": [
+      7.25,
+      0,
+      8.75,
+      1
+     ],
+     "texture": "#energy_pink"
+    },
+    "down": {
+     "uv": [
+      7.25,
+      15,
+      8.75,
+      16
+     ],
+     "texture": "#energy_pink"
+    }
+   }
+  },
+  {
+   "name": "voyant",
+   "from": [
+    10,
+    7,
+    5
+   ],
+   "to": [
+    10.2,
+    9,
+    9
+   ],
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      5.8,
+      7,
+      6,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "east": {
+     "uv": [
+      7,
+      7,
+      11,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "south": {
+     "uv": [
+      10,
+      7,
+      10.2,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "west": {
+     "uv": [
+      5,
+      7,
+      9,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "up": {
+     "uv": [
+      10,
+      5,
+      10.2,
+      9
+     ],
+     "texture": "#energy_violet"
+    },
+    "down": {
+     "uv": [
+      10,
+      7,
+      10.2,
+      11
+     ],
+     "texture": "#energy_violet"
+    }
+   }
+  }
+ ],
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    1
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0,
+    3,
+    1
+   ],
+   "scale": [
+    0.55,
+    0.55,
+    0.55
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    170,
+    0
+   ],
+   "translation": [
+    1,
+    2,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    190,
+    0
+   ],
+   "translation": [
+    1,
+    2,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    135,
+    0
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    2,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  }
+ }
+}

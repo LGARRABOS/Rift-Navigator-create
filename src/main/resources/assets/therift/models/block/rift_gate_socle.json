@@ -1,0 +1,219 @@
+{
+ "parent": "block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "particle": "therift:block/machine/gate_stone",
+  "gate_stone": "therift:block/machine/gate_stone",
+  "casing_broken": "therift:block/machine/casing_broken",
+  "rust": "therift:block/machine/rust"
+ },
+ "elements": [
+  {
+   "name": "base",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    10,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "texture": "#gate_stone"
+    },
+    "east": {
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "texture": "#gate_stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "texture": "#gate_stone"
+    },
+    "west": {
+     "uv": [
+      0,
+      6,
+      16,
+      16
+     ],
+     "texture": "#gate_stone"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#gate_stone"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#gate_stone"
+    }
+   }
+  },
+  {
+   "name": "plaque",
+   "from": [
+    2,
+    10,
+    2
+   ],
+   "to": [
+    14,
+    12,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      4,
+      14,
+      6
+     ],
+     "texture": "#casing_broken"
+    },
+    "east": {
+     "uv": [
+      2,
+      4,
+      14,
+      6
+     ],
+     "texture": "#casing_broken"
+    },
+    "south": {
+     "uv": [
+      2,
+      4,
+      14,
+      6
+     ],
+     "texture": "#casing_broken"
+    },
+    "west": {
+     "uv": [
+      2,
+      4,
+      14,
+      6
+     ],
+     "texture": "#casing_broken"
+    },
+    "up": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#casing_broken"
+    },
+    "down": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#casing_broken"
+    }
+   }
+  },
+  {
+   "name": "cristal_eteint",
+   "from": [
+    6,
+    12,
+    6
+   ],
+   "to": [
+    10,
+    14,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      2,
+      10,
+      4
+     ],
+     "texture": "#rust"
+    },
+    "east": {
+     "uv": [
+      6,
+      2,
+      10,
+      4
+     ],
+     "texture": "#rust"
+    },
+    "south": {
+     "uv": [
+      6,
+      2,
+      10,
+      4
+     ],
+     "texture": "#rust"
+    },
+    "west": {
+     "uv": [
+      6,
+      2,
+      10,
+      4
+     ],
+     "texture": "#rust"
+    },
+    "up": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#rust"
+    },
+    "down": {
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ],
+     "texture": "#rust"
+    }
+   }
+  }
+ ]
+}

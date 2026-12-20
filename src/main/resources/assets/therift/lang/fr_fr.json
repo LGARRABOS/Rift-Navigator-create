@@ -576,5 +576,15 @@
   "item.therift.petrified_bark_leggings": "Petrified Bark Leggings",
   "item.therift.petrified_bark_boots": "Petrified Bark Boots",
   "item.therift.blueprint.blank": "Blank",
-  "item.therift.blueprint.machine": "Machine: %s"
+  "item.therift.blueprint.machine": "Machine: %s",
+  "item.therift.rift_glider": "Rift Glider",
+  "item.therift.rift_grapple": "Rift Grapple",
+  "block.therift.rift_gate_stone": "Rift Gate Stone",
+  "block.therift.rift_gate_stone_cracked": "Cracked Rift Gate Stone",
+  "block.therift.rift_gate_stone_mossy": "Mossy Rift Gate Stone",
+  "block.therift.rift_gate_stone_lit": "Lit Rift Gate Stone",
+  "block.therift.rift_gate_keystone": "Rift Gate Keystone",
+  "block.therift.rift_gate_arch": "Rift Gate Arch",
+  "block.therift.rift_gate_socle": "Rift Gate Socle",
+  "block.therift.rift_gate_veil": "Rift Gate Veil"
 }

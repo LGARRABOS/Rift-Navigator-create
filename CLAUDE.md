@@ -258,7 +258,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `pulse_mushroom_stem`, `drift_core` (lumière 8, résistant ; le mouvement des îles dérivantes viendra avec la dimension).
   Pulsation (`content/RiftPulse`) : cycle commun lu dans l'heure du monde, 800 ticks dont 200 éteints ; chaque bloc `lit`
   (champignon lumineux et chapeau pulsant) se recale par un tick programmé au changement de phase (`onPlace` puis `tick`).
-  Famille « Rift Mechanics » dans `/rift blocks`. Non compilé au moment de l'écriture.
+  Famille « Rift Mechanics » dans `/rift blocks`. Compilé et vérifié au serveur avec le renommage (20 décembre 2026).
 - Blocs de donjon de The Rift (20 décembre 2026, planches `planche_donjons_v1` / `v2` validées par Luc, `blockbench/dungeons` :
   textures (font foi), `dungeon.py`, `dungeon2.py` (chemins absolus de leur fil)) : `dimension/content/DungeonContent`
   (registres à part, onglet après les blocs à mécanique). Par type (`Theme` : `forest`, `crystal`, `abyss`), 19 blocs :
@@ -284,8 +284,19 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   (`swords`, `head_armor`…) et `c:tools/*`, `c:armors/*`. Parcours : `distress_beacon`, `rift_compass`,
   `forest|crystal|abyss_fragment` (rares, par 16), `rift_heart` (épique), `return_beacon`, `blueprint` (`BlueprintItem`,
   machine dans le data component `therift:blueprint_machine`, identifiant d'objet, affichée dans l'infobulle ;
-  `BlueprintItem.of(id)`). Effets des séries, usure des outils vanilla dans The Rift, balises, boussole et plans : plus tard
-  (étapes 6b, 6f, 6g). Ressources par `tools/make_items.py`. Noms en anglais. Non compilé au moment de l'écriture.
+  `BlueprintItem.of(id)`). Déplacements (décision de Luc du 20 décembre 2026, concept `blockbench/items/rift_deplacements_v1.png`) :
+  `rift_glider` et `rift_grapple` (objets simples avec durabilité, vol plané et trait d'énergie plus tard) ; grappin en main = modèle 3D du fil Blockbench
+  (`rift_grapple_held`, chargeur `neoforge:separate_transforms`, icône dans l'inventaire). Porte de faille (modèles du fil
+  Blockbench validés par Luc, `blockbench/travel` : `NOTES.md`, modèles, textures sous `textures/block/machine`) :
+  `dimension/content/TravelContent`, `rift_gate_stone(_cracked|_mossy)`, `RiftGatePartBlock` (`facing`, `powered`,
+  `mirrored` ; pilier lumineux `rift_gate_stone_lit`, `rift_gate_keystone`, coin `rift_gate_arch` en escalier, miroir = demi-tour,
+  `rift_gate_socle`), `rift_gate_veil` (`RiftGateVeilBlock`, axe, sans collision ni objet). `dimension/world/RiftGate.place`
+  pose l'arche 5 x 7 en ruine ou réparée ; debug `/rift gate ruined|repaired` (3 blocs devant le joueur). Modèles
+  `rift_glider_worn` et `rift_grapple_hook` copiés dans `models/block` pour plus tard. Ressources par `tools/make_travel.py`.
+  Réparation, alimentation, voyage rapide, vol plané et grappin : plus tard. Non compilé au moment de l'écriture. Effets des séries, usure des outils vanilla dans The Rift, balises, boussole et plans : plus tard
+  (étapes 6b, 6f, 6g). Ressources par `tools/make_items.py`. Noms en anglais. Compilé et vérifié au serveur le 20 décembre
+  2026 sans correction (30 objets, armure sur un porte-armure, plan avec son data component, aucun avertissement) ; usage en
+  jeu et recettes à l'établi non vus.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.

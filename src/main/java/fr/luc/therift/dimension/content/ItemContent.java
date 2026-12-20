@@ -92,6 +92,13 @@ public final class ItemContent {
     public static final DeferredItem<BlueprintItem> BLUEPRINT = tab(ITEMS.register("blueprint",
             () -> new BlueprintItem(new Item.Properties().stacksTo(1))));
 
+    // --- Deplacements (decision de Luc du 20 decembre 2026 ; vol plane et trait d'energie plus tard) ---
+
+    /** Planeur de faille : fait au village, plane longtemps grace a la gravite faible de The Rift. */
+    public static final DeferredItem<Item> RIFT_GLIDER = simple("rift_glider", new Item.Properties().durability(432));
+    /** Grappin de faille : fait a l'atelier, tire un trait d'energie et attire le joueur vers l'ile visee. */
+    public static final DeferredItem<Item> RIFT_GRAPPLE = simple("rift_grapple", new Item.Properties().durability(256));
+
     /** Les cinq outils et quatre pieces d'armure d'une serie. */
     public record Series(DeferredItem<SwordItem> sword, DeferredItem<PickaxeItem> pickaxe, DeferredItem<AxeItem> axe,
                          DeferredItem<ShovelItem> shovel, DeferredItem<HoeItem> hoe, DeferredItem<ArmorItem> helmet,

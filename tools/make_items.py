@@ -29,6 +29,9 @@ SIMPLE = {  # source -> identifiant, nom anglais
     "coeur_de_la_faille": ("rift_heart", "Heart of the Rift"),
     "balise_de_retour": ("return_beacon", "Return Beacon"),
     "plan": ("blueprint", "Blueprint"),
+    # deplacements (decision de Luc du 20 decembre 2026, concept rift_deplacements_v1)
+    "planeur_de_faille": ("rift_glider", "Rift Glider"),
+    "grappin_de_faille": ("rift_grapple", "Rift Grapple"),
 }
 SERIES = {"cristal": ("rift_crystal", "Rift Crystal"), "ecorce": ("petrified_bark", "Petrified Bark")}
 PIECES = {  # source -> suffixe, nom, outil ?

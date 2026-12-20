@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "therift:rift_gate_stone",
+    "therift:rift_gate_stone_cracked",
+    "therift:rift_gate_stone_mossy",
+    "therift:rift_gate_stone_lit",
+    "therift:rift_gate_keystone",
+    "therift:rift_gate_arch",
+    "therift:rift_gate_socle",
+    "therift:rift_gate_veil"
+  ]
+}

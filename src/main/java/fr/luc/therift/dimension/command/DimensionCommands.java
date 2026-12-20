@@ -19,6 +19,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Elles s'ajoutent sous {@code /rift} (Brigadier fusionne les noeuds de meme nom avec ceux de la navigation).
  * <ul>
  *     <li>{@code /rift blocks [clear]} : galerie de tous les blocs du mod devant le joueur, ou son retrait ;</li>
+ *     <li>{@code /rift gate ruined|repaired} : porte de faille (arche 5 x 7) a 3 blocs devant le joueur, tournee vers lui ;</li>
  *     <li>{@code /rift island place <origine> [edit]} : pose l'ile de crash de la Dechirure (coin nord-ouest du bas) ;
  *     avec {@code edit}, les blocs de structure des reperes restent poses, pour retoucher puis exporter ;</li>
  *     <li>{@code /rift island export <origine> [sx sy sz]} : enregistre l'ile retouchee en tuiles (taille par defaut :
@@ -38,6 +39,9 @@ public final class DimensionCommands {
         event.getDispatcher().register(Commands.literal("rift")
                 .then(Commands.literal("blocks").requires(DimensionCommands::debug).executes(BlockGallery::run)
                         .then(Commands.literal("clear").executes(BlockGallery::clear)))
+                .then(Commands.literal("gate").requires(DimensionCommands::debug)
+                        .then(Commands.literal("ruined").executes(ctx -> gate(ctx, false)))
+                        .then(Commands.literal("repaired").executes(ctx -> gate(ctx, true))))
                 .then(Commands.literal("island").requires(DimensionCommands::debug)
                         .then(Commands.literal("place")
                                 .then(Commands.argument("origin", BlockPosArgument.blockPos())
@@ -53,6 +57,20 @@ public final class DimensionCommands {
                                                                         IntegerArgumentType.getInteger(ctx, "sx"),
                                                                         IntegerArgumentType.getInteger(ctx, "sy"),
                                                                         IntegerArgumentType.getInteger(ctx, "sz")))))))))));
+    }
+
+    private static int gate(CommandContext<CommandSourceStack> ctx, boolean repaired) {
+        final CommandSourceStack source = ctx.getSource();
+        final net.minecraft.core.Direction forward = source.getEntity() != null ? source.getEntity().getDirection()
+                : net.minecraft.core.Direction.NORTH;
+        final net.minecraft.core.Direction facing = forward.getOpposite();
+        // coin bas gauche vu de face : la porte est centree devant le joueur
+        final BlockPos origin = BlockPos.containing(source.getPosition()).relative(forward, 3)
+                .relative(facing.getCounterClockWise(), 2);
+        final int count = fr.luc.therift.dimension.world.RiftGate.place(source.getLevel(), origin, facing, repaired);
+        source.sendSuccess(() -> Component.literal((repaired ? "Repaired" : "Ruined") + " rift gate placed (" + count
+                + " blocks)"), true);
+        return count;
     }
 
     private static int islandPlace(CommandContext<CommandSourceStack> ctx, boolean edit) throws CommandSyntaxException {

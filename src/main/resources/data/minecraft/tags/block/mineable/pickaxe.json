@@ -30,6 +30,13 @@
     "therift:rich_rift_ore",
     "therift:floating_crystal",
     "therift:drift_core",
-    "#therift:dungeon"
+    "#therift:dungeon",
+    "therift:rift_gate_stone",
+    "therift:rift_gate_stone_cracked",
+    "therift:rift_gate_stone_mossy",
+    "therift:rift_gate_stone_lit",
+    "therift:rift_gate_keystone",
+    "therift:rift_gate_arch",
+    "therift:rift_gate_socle"
   ]
 }

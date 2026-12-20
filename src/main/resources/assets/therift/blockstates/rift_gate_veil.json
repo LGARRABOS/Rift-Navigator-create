@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "therift:block/rift_gate_veil"
+    },
+    "axis=z": {
+      "model": "therift:block/rift_gate_veil",
+      "y": 90
+    }
+  }
+}
