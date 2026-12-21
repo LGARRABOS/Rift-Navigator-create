@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "therift:block/bone_log"
+    },
+    "axis=x": {
+      "model": "therift:block/bone_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "therift:block/bone_log",
+      "x": 90
+    }
+  }
+}

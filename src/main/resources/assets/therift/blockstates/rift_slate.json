@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "therift:block/rift_slate"
+    },
+    "axis=x": {
+      "model": "therift:block/rift_slate",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "therift:block/rift_slate",
+      "x": 90
+    }
+  }
+}

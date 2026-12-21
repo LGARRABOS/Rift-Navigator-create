@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/cobbled_abyss_stone_slab"
+    },
+    "type=top": {
+      "model": "therift:block/cobbled_abyss_stone_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/cobbled_abyss_stone"
+    }
+  }
+}

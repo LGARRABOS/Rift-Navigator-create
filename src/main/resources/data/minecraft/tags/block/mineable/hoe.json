@@ -4,6 +4,12 @@
     "therift:rift_leaves",
     "therift:crystal_leaves",
     "therift:mist_leaves",
-    "therift:dusk_leaves"
+    "therift:dusk_leaves",
+    "therift:rift_moss_block",
+    "therift:golden_moss_carpet",
+    "therift:rift_moss_carpet",
+    "therift:abyss_moss_carpet",
+    "therift:crimson_pulse_mushroom_block",
+    "therift:golden_moss_block"
   ]
 }

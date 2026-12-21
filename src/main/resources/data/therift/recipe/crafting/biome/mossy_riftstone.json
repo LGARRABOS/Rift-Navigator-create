@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "therift:riftstone"
+    },
+    {
+      "item": "therift:rift_moss_block"
+    }
+  ],
+  "result": {
+    "id": "therift:mossy_riftstone",
+    "count": 1
+  }
+}

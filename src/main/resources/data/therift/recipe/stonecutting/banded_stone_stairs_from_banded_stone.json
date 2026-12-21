@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:banded_stone"
+  },
+  "result": {
+    "id": "therift:banded_stone_stairs",
+    "count": 1
+  }
+}

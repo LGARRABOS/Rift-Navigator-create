@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:rift_moss_block"
+    }
+  },
+  "result": {
+    "id": "therift:rift_moss_carpet",
+    "count": 3
+  }
+}

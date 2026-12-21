@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:cobbled_abyss_stone"
+  },
+  "result": {
+    "id": "therift:cobbled_abyss_stone_wall",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:bone_planks"
+  },
+  "result": {
+    "id": "therift:bone_plank_wall",
+    "count": 1
+  }
+}

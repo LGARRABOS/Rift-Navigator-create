@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:bone_planks"
+    }
+  },
+  "result": {
+    "id": "therift:bone_plank_stairs",
+    "count": 4
+  }
+}

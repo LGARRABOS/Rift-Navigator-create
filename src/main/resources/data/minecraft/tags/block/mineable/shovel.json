@@ -3,6 +3,11 @@
   "values": [
     "therift:rift_dirt",
     "therift:rift_grass_block",
-    "therift:rift_farmland"
+    "therift:rift_farmland",
+    "therift:golden_moss_block",
+    "therift:rift_ash",
+    "therift:rift_ash_layer",
+    "therift:ash_gravel",
+    "therift:crystal_sand"
   ]
 }

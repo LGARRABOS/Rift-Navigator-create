@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:banded_stone"
+    }
+  },
+  "result": {
+    "id": "therift:banded_stone_wall",
+    "count": 6
+  }
+}

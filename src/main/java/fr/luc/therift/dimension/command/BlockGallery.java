@@ -55,6 +55,10 @@ final class BlockGallery {
             "(rift|petrified|crystal|mist|dusk)_(log|wood|planks|slab|stairs|fence|fence_gate|door|trapdoor|leaves|sapling)");
 
     private static String family(String path) {
+        String biome = fr.luc.therift.dimension.content.BiomeContent.FAMILY.get(path);
+        if (biome != null) {
+            return biome;
+        }
         java.util.regex.Matcher wood = WOOD.matcher(path);
         if (wood.matches()) {
             return switch (wood.group(1)) {
@@ -168,6 +172,11 @@ final class BlockGallery {
                     if (state.hasProperty(BlockStateProperties.AGE_3)) {
                         state = state.setValue(BlockStateProperties.AGE_3, 3); // buisson mur
                     }
+                }
+                if (block instanceof net.minecraft.world.level.block.VineBlock
+                        || block instanceof net.minecraft.world.level.block.MultifaceBlock) {
+                    // lierre, lichen : une face posee, sinon le bloc est vide
+                    state = state.setValue(BlockStateProperties.NORTH, true);
                 }
                 if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
                     level.setBlock(pos.above(), state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,

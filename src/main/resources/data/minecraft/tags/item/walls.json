@@ -12,6 +12,14 @@
     "therift:smooth_crystal_dungeon_stone_wall",
     "therift:abyss_dungeon_brick_wall",
     "therift:abyss_dungeon_tile_wall",
-    "therift:smooth_abyss_dungeon_stone_wall"
+    "therift:smooth_abyss_dungeon_stone_wall",
+    "therift:cobbled_riftstone_wall",
+    "therift:cobbled_rift_slate_wall",
+    "therift:polished_rift_slate_wall",
+    "therift:rift_slate_brick_wall",
+    "therift:banded_stone_wall",
+    "therift:crystal_sandstone_wall",
+    "therift:bone_plank_wall",
+    "therift:cobbled_abyss_stone_wall"
   ]
 }

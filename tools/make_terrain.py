@@ -166,8 +166,8 @@ def merge_tag(path, values):
 def tags():
     write(DATA / "tags/block/terrain.json", {"replace": False, "values": ids(BLOCKS)})
     # sol des plantes de The Rift (jalon 6e) ; pas minecraft:dirt : les plantes vanilla n'y poussent pas
-    write(DATA / "tags/block/rift_soil.json", {"replace": False, "values": ids(["rift_dirt", "rift_grass_block"])})
-    write(DATA / "tags/item/rift_soil.json", {"replace": False, "values": ids(["rift_dirt", "rift_grass_block"])})
+    merge_tag(DATA / "tags/block/rift_soil.json", ids(["rift_dirt", "rift_grass_block"]))  # make_biomes.py y ajoute les mousses
+    merge_tag(DATA / "tags/item/rift_soil.json", ids(["rift_dirt", "rift_grass_block"]))
     mc = RES / "data/minecraft/tags"
     merge_tag(mc / "block/mineable/pickaxe.json", ids(PICKAXE))
     merge_tag(mc / "block/mineable/shovel.json", ids(SHOVEL))

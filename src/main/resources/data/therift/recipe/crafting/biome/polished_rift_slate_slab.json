@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:polished_rift_slate"
+    }
+  },
+  "result": {
+    "id": "therift:polished_rift_slate_slab",
+    "count": 6
+  }
+}

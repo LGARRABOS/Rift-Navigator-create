@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "therift:block/abyss_moss_top",
+    "side": "therift:block/abyss_moss_side",
+    "bottom": "therift:block/abyss_stone",
+    "particle": "therift:block/abyss_moss_side"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "therift:block/golden_moss_block_top",
+    "side": "therift:block/golden_moss_block_side",
+    "bottom": "therift:block/rift_dirt",
+    "particle": "therift:block/golden_moss_block_side"
+  }
+}

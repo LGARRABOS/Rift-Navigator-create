@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:cobbled_riftstone"
+  },
+  "result": {
+    "id": "therift:cobbled_riftstone_slab",
+    "count": 2
+  }
+}
