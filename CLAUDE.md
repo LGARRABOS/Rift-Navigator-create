@@ -597,6 +597,49 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      changelog, dépendances, liste de captures à faire), `logo.png` (512 px, dessiné par `tools/make_logo.ps1`),
      `screenshots/` (3 captures de test recadrées). Jar 0.5.0-beta : 722 Ko, 626 entrées. Rien envoyé en ligne.
      `main` sur GitHub n'a que le jalon 1 : fusionner avant de publier.
+6. **The Rift, dimension de la faille** (en cours ; décisions de Luc du 19 décembre 2026, plan : section « Jalon 6 »).
+   Neuf étapes, dans l'ordre, chacune validée avant la suivante : 6a dimension, biomes, îles, ciel, île de crash et
+   village ; 6b naufrage ; 6c Rift Create, énergie de base ; 6d machines ; 6e ressources, arbres, plantes, créatures
+   passives, recettes ; 6f donjons, hostiles, boss ; 6g balise de retour ; 6h protecteur et ancre de The Rift ; 6i Ponder,
+   JEI, traductions, progrès. Les blocs, objets et modèles de créatures sont déjà faits (voir Architecture).
+   - **6a écrite le 21 décembre 2026, compilée sans correction et vérifiée au serveur** (poussée sur `main` à la demande
+     de Luc, commit c061b50) ; à voir en jeu par Luc (ciel, brouillard, gravité, cartes). Package `dimension/world` :
+     - `RiftWorld` : clé `therift:rift`, biomes, constantes de l'île (`ISLAND_ORIGIN` = -400 16 -384, 832 x 176 x 768 ;
+       centre de l'aire `LANDING` en 0 114 0 ; colonie `VILLAGE` 288 blocs à l'est), registres de `CrashIslandMask`
+       (fonction de densité `therift:crash_island_mask` : -10 dans l'emprise, pente sur 56 blocs autour),
+       `RiftBiomeSource` (source `therift:rift` : biome `therift:crash_island` dans l'emprise, multi-bruit ailleurs) et
+       `CrashIslandFeature` (élément `therift:crash_island`, seul élément du biome de l'île : pose la part de tuile du
+       tronçon généré, boîte limitée au tronçon ; tuiles dans un petit cache de `CrashIsland`, sorties après leurs
+       16 tronçons ; listes filtrées préparées sous verrou car le gabarit les remplit dans une table non synchronisée).
+       Plus de gel du serveur : l'île se pose à mesure de l'exploration.
+     - `RiftWorldData` (SavedData `therift_world` de la dimension) : reperes de l'île notés à la génération (file
+       vidée au tick serveur). `RiftGravity` : modificateurs passagers sur les entités vivantes de la dimension
+       (gravité x 0,6, dégâts de chute x 0,6), à `EntityJoinLevelEvent` ; Sable n'est pas touché.
+     - Données générées par `tools/make_rift_world.py` (ne pas modifier les JSON) : `dimension_type/rift` (Y 0-256,
+       `fixed_time` 6000, lits OK, effets `therift:rift`), `dimension/rift`, `noise_settings/rift` (pas d'aquifère,
+       pierre de faille, eau de faille), bruits `worldgen/noise/rift/*`, densités `worldgen/density_function/rift/*` :
+       deux étages de galettes (grandes îles autour de Y 105 ± 30, dessous en cône ; petites îles vers Y 165),
+       coupées sous Y 40 et au-dessus de Y 200, presque absentes là où les continents < -0,35 (abîme). Surface : herbe
+       et terre de faille, pierre des abîmes sous les îles, abîme en pierre des abîmes avec taches d'herbe, champs
+       de cristaux en pierre nue avec taches. Biomes `rift_reefs`, `petrified_forest`, `crystal_fields` (température)
+       et `abyss` (continents), sans créatures pour l'instant. Avance sur la 6e (à régler alors) : arbres (faille,
+       brume, crépuscule, pétrifiés, champignon pulsant géant en arbre), herbes, baies, bulbes, champignons, grappes,
+       rochers de cristal, minerais (cible pierre de faille et des abîmes), nuages et cristaux flottants (blobs de
+       minerai posés dans l'air), lacs et sources d'eau de faille. Ordre des éléments commun à tous les biomes
+       (sinon « Feature order cycle »).
+     - Client `dimension/client/RiftSky` (effets `therift:rift`) : voûte violette, traînées et éclats additifs, sans
+       soleil, nuages ni pluie ; phase sombre de `RiftPulse` (rampes de 40 ticks) qui assombrit ciel, brouillard et
+       lumière du ciel (`adjustLightmapColors`) ; brouillard épais dans l'abîme (`isFoggyAt`).
+     - Journaux : `tools/make_journals.py`, 8 livres écrits (pages traduisibles `book.therift.journal_<n>.*`, FR/EN)
+       dans `loot_table/chests/crash_island/journals_<lieu>`, une réserve ajoutée aux tables refuge, house,
+       warehouse, warehouse_parts.
+     - Debug : `/rift visit [landing|village]` (téléporte dans The Rift, génère le tronçon), `/rift map [rayon]`
+       (génère 4 tronçons par tick, PNG terrain + biomes dans `<monde>/therift/maps/`).
+     - Serveur (21 décembre 2026) : aucun avertissement de données ; carte 512 x 512 autour de 0 0 (1 024 tronçons,
+       46 s) : île de crash entière au centre ; carte 768 x 768 autour de 1 200 1 200 (2 304 tronçons, 75 s) : ~70 %
+       de vide, une quinzaine de grandes îles de 50 à 150 blocs et des îlots, récifs, forêt pétrifiée, abîme ; pas de
+       champs de cristaux dans cette zone (bruit de température à grande échelle). Pas d'entrée dans la dimension en
+       jeu normal avant la 6b (naufrage).
 - **Jalon bonus (plus tard, décision de Luc du 7 décembre 2026)** : vrais portails transparents faits maison,
   compatibles avec Sable, qui montrent l'autre dimension en direct (comme Immersive Portals, qui est écarté). Très gros
   chantier (deux mondes chargés et dessinés côté client, découpe au bord de la faille). En attendant, la faille montre
