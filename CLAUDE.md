@@ -182,7 +182,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   prismatique, petite, en nuées). Agrandis par `Model.scale(k)` de `bbent.py` (géométrie et décors x k, même densité de texels).
 - Terrain de The Rift (jalon 6a, 20 décembre 2026 ; planche validée par Luc, `blockbench/terrain/terrain.py` →
   `textures/`) : `content/TerrainContent` (registres à part, onglet par `BuildCreativeModeTabContentsEvent` après la déco) :
-  `abyss_stone`, `rift_dirt`, `rift_grass_block` (`RiftGrassBlock` : meurt sous un bloc opaque, s'étend seulement sur
+  `abyss_stone`, `rift_dirt`, `rift_grass_block` (herbe refaite le 21 décembre 2026 d'après une texture de Luc, « le dessus ressemblait au nylium distordu » : `blockbench/terrain/grass3.py` relève dessus et côté sur `reference/herbe_luc_21dec.png`, variante « sur terre de faille » choisie, terre violette gardée ; `terrain.py` ne refait plus l'herbe) (`RiftGrassBlock` : meurt sous un bloc opaque, s'étend seulement sur
   `rift_dirt`, butin : terre sauf toucher de soie), eau de faille (`FluidType` + `BaseFlowingFluid` `rift_water` /
   `flowing_rift_water`, `LiquidBlock`, `rift_water_bucket` au modèle `neoforge:fluid_container`, dans le tag fluide
   `minecraft:water` pour nager, pêcher, éteindre ; rendu, brouillard violet et couche translucide dans `client/TerrainClient`).
