@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *     celle des tuiles actuelles), dans {@code <monde>/generated/therift/structures/crash_island/}.</li>
  *     <li>{@code /rift visit [landing|village]} : envoie le joueur dans The Rift, au centre de l'aire d'atterrissage
  *     de l'ile de crash ou a la colonie ;</li>
+ *     <li>{@code /rift giants} : les tres grandes iles (biomes a donjons) les plus proches, avec leur centre ;</li>
  *     <li>{@code /rift map [rayon]} : carte PNG de The Rift (terrain et biomes), voir {@link RiftMap}.</li>
  * </ul>
  */
@@ -52,6 +53,7 @@ public final class DimensionCommands {
                         .executes(ctx -> visit(ctx, false))
                         .then(Commands.literal("landing").executes(ctx -> visit(ctx, false)))
                         .then(Commands.literal("village").executes(ctx -> visit(ctx, true))))
+                .then(Commands.literal("giants").requires(DimensionCommands::debug).executes(DimensionCommands::giants))
                 .then(Commands.literal("map").requires(DimensionCommands::debug)
                         .executes(ctx -> RiftMap.run(ctx, 256))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(16, 1024))
@@ -71,6 +73,30 @@ public final class DimensionCommands {
                                                                         IntegerArgumentType.getInteger(ctx, "sx"),
                                                                         IntegerArgumentType.getInteger(ctx, "sy"),
                                                                         IntegerArgumentType.getInteger(ctx, "sz")))))))))));
+    }
+
+    private static int giants(CommandContext<CommandSourceStack> ctx) {
+        final CommandSourceStack source = ctx.getSource();
+        final BlockPos at = BlockPos.containing(source.getPosition());
+        final int ci = Math.floorDiv(at.getX(), fr.luc.therift.dimension.world.GiantIslands.CELL);
+        final int cj = Math.floorDiv(at.getZ(), fr.luc.therift.dimension.world.GiantIslands.CELL);
+        final java.util.List<fr.luc.therift.dimension.world.GiantIslands.Island> list = new java.util.ArrayList<>();
+        for (int i = ci - 2; i <= ci + 2; i++) {
+            for (int j = cj - 2; j <= cj + 2; j++) {
+                final fr.luc.therift.dimension.world.GiantIslands.Island island =
+                        fr.luc.therift.dimension.world.GiantIslands.inCell(i, j);
+                if (island != null) {
+                    list.add(island);
+                }
+            }
+        }
+        list.sort(java.util.Comparator.comparingDouble(g -> at.distSqr(new BlockPos(g.x(), at.getY(), g.z()))));
+        for (fr.luc.therift.dimension.world.GiantIslands.Island g : list.subList(0, Math.min(8, list.size()))) {
+            final int d = (int) Math.sqrt(at.distSqr(new BlockPos(g.x(), at.getY(), g.z())));
+            source.sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT, "%s : %d %d (rayon %d, a %d blocs)",
+                    g.kind(), g.x(), g.z(), (int) g.radius(), d)), false);
+        }
+        return list.size();
     }
 
     private static int visit(CommandContext<CommandSourceStack> ctx, boolean village) throws CommandSyntaxException {

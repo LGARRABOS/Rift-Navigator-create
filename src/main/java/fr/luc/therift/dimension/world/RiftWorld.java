@@ -23,8 +23,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * <ul>
  *     <li>{@link CrashIslandMask} ({@code therift:crash_island_mask}) : la densite des iles flottantes est coupee
  *     dans la zone de l'ile de crash (et adoucie autour) ;</li>
- *     <li>{@link RiftBiomeSource} ({@code therift:rift}) : biome {@code therift:crash_island} dans cette zone,
- *     biomes multi-bruit ailleurs ;</li>
+ *     <li>{@link GiantIslandDensity} ({@code therift:giant_islands}) : tres grandes iles des biomes a donjons
+ *     ({@link GiantIslands}) ;</li>
+ *     <li>{@link RiftBiomeSource} ({@code therift:rift}) : biome {@code therift:crash_island} dans cette zone, biome de
+ *     chaque tres grande ile sur elle, recifs flottants ailleurs ;</li>
  *     <li>{@link CrashIslandFeature} ({@code therift:crash_island}) : pose la tranche de l'ile de chaque tronçon a sa
  *     generation (pas de gel du serveur, contrairement a {@code /rift island place}).</li>
  * </ul>
@@ -57,6 +59,7 @@ public final class RiftWorld {
 
     static {
         DENSITY.register("crash_island_mask", () -> CrashIslandMask.MAP_CODEC);
+        DENSITY.register("giant_islands", () -> GiantIslandDensity.MAP_CODEC);
         BIOME_SOURCES.register("rift", () -> RiftBiomeSource.CODEC);
     }
 

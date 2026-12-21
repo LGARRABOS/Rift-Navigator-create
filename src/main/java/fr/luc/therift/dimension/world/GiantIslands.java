@@ -1,0 +1,85 @@
+package fr.luc.therift.dimension.world;
+
+import net.minecraft.util.Mth;
+
+/**
+ * Tres grandes iles des biomes a donjons (decision de Luc du 21 decembre 2026) : les iles ordinaires sont toutes des
+ * recifs flottants ; la foret petrifiee, les champs de cristaux et l'abime sont chacun une tres grande ile, de la
+ * taille de l'ile de crash (environ 800 blocs). Une par case de {@link #CELL} blocs, centre decale au hasard (graine
+ * fixe, la meme dans tous les mondes), contour irregulier. Biome tire au hasard pour chaque ile, sans ordre (choix de
+ * Luc du 21 decembre 2026).
+ */
+public final class GiantIslands {
+    public static final int CELL = 2048;
+    /** Pas de tres grande ile a moins de cette distance du centre de l'ile de crash. */
+    private static final int CRASH_CLEARANCE = 1300;
+
+    public enum Kind { FOREST, CRYSTAL, ABYSS }
+
+    public record Island(int x, int z, double radius, Kind kind, long seed) {
+        /** 1 au centre, 0 sur la cote, negatif dehors (-1 a deux rayons et plus). */
+        public double value(double px, double pz) {
+            final double dx = px - x, dz = pz - z;
+            final double d = Math.sqrt(dx * dx + dz * dz);
+            final double angle = Math.atan2(dz, dx);
+            final double r = radius * (1.0 + 0.14 * Math.sin(3 * angle + phase(1)) + 0.09 * Math.sin(5 * angle + phase(2))
+                    + 0.05 * Math.sin(9 * angle + phase(3)) + 0.03 * Math.sin(17 * angle + phase(4)));
+            return Mth.clamp(1.0 - d / r, -1.0, 1.0);
+        }
+
+        private double phase(int salt) {
+            return hash(seed, salt) * Math.PI * 2;
+        }
+    }
+
+    private GiantIslands() {
+    }
+
+    private static double hash(long a, long salt) {
+        long h = a * 0x9E3779B97F4A7C15L + salt * 0xC2B2AE3D27D4EB4FL;
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    /** Ile de la case (i, j), ou null (case de l'ile de crash). */
+    public static Island inCell(int i, int j) {
+        final long seed = ((long) i << 32) ^ (j & 0xffffffffL) ^ 0x5EED_6A_1E5L;
+        final int x = i * CELL + 512 + (int) (hash(seed, 11) * (CELL - 1024));
+        final int z = j * CELL + 512 + (int) (hash(seed, 12) * (CELL - 1024));
+        final int cx = RiftWorld.LANDING.getX(), cz = RiftWorld.LANDING.getZ();
+        final double dist = Math.sqrt((double) (x - cx) * (x - cx) + (double) (z - cz) * (z - cz));
+        if (dist < CRASH_CLEARANCE) {
+            return null;
+        }
+        final Kind kind = Kind.values()[(int) (hash(seed, 14) * Kind.values().length)];
+        return new Island(x, z, 360 + hash(seed, 13) * 80, kind, seed);
+    }
+
+    /** Ile la plus proche de (x, z) parmi les cases voisines (null s'il n'y en a pas). */
+    public static Island nearest(int x, int z) {
+        final int ci = Math.floorDiv(x, CELL), cj = Math.floorDiv(z, CELL);
+        Island best = null;
+        double bestValue = Double.NEGATIVE_INFINITY;
+        for (int i = ci - 1; i <= ci + 1; i++) {
+            for (int j = cj - 1; j <= cj + 1; j++) {
+                final Island island = inCell(i, j);
+                if (island != null) {
+                    final double v = island.value(x, z);
+                    if (v > bestValue) {
+                        bestValue = v;
+                        best = island;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Valeur de la tres grande ile la plus proche en (x, z) : 1 au centre, 0 sur la cote, -1 loin. */
+    public static double value(int x, int z) {
+        final Island island = nearest(x, z);
+        return island == null ? -1.0 : island.value(x, z);
+    }
+}

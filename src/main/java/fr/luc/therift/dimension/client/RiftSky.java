@@ -32,8 +32,10 @@ import org.joml.Vector3f;
 
 /**
  * Ciel de The Rift (effets {@code therift:rift} du type de dimension) : pas de soleil, de lune, de nuages ni de pluie.
- * Une voute violette (lueur rose a l'horizon, vide sombre en dessous), des trainees de lumiere lentes, comme le
- * sous-espace retire au jalon 3, et des eclats qui scintillent. A la place du jour et de la nuit, la faille pulse
+ * Le ciel vit et bouge (demande de Luc : le premier semblait peint) : voute violette qui ondule, mer de nuages qui
+ * defile sous les iles et couche de nuages au-dessus (texture suivant les coordonnees du monde, donc vrai effet de
+ * profondeur), grand tourbillon de faille qui tourne au zenith avec des eclairs, aurores qui ondulent, trainees de
+ * lumiere et eclats qui scintillent. A la place du jour et de la nuit, la faille pulse
  * ({@link RiftPulse} : 30 s de calme, 10 s de phase sombre) : ciel, brouillard et lumiere du ciel s'assombrissent
  * pendant la phase sombre. Brouillard epais dans l'abime.
  */
@@ -42,8 +44,20 @@ public final class RiftSky extends DimensionSpecialEffects {
     private static final int RINGS = 18;
     private static final int SEGMENTS = 48;
     private static final float RADIUS = 100f;
-    private static final int STREAKS = 9;
+    private static final int STREAKS = 12;
     private static final int SPARKLES = 260;
+    private static final int AURORAS = 4;
+    private static final int CLOUD_RINGS = 18;
+    private static final int CLOUD_SEGMENTS = 40;
+    /** Rayon des plans de nuages, en blocs (fondus avant le bord). */
+    private static final float CLOUD_RADIUS = 700f;
+    /** Mer de nuages sous les iles (le vide commence vers Y 40) et couche au-dessus des petites iles. */
+    private static final float LOW_CLOUDS_Y = 12f;
+    private static final float HIGH_CLOUDS_Y = 232f;
+    private static final int VORTEX_RINGS = 16;
+    private static final int VORTEX_SEGMENTS = 64;
+    /** Demi-ouverture du tourbillon autour du zenith, en radians (~55 degres). */
+    private static final float VORTEX_ANGLE = 0.96f;
     /** Montee et descente de la phase sombre, en ticks. */
     private static final float RAMP = 40f;
 
@@ -134,6 +148,8 @@ public final class RiftSky extends DimensionSpecialEffects {
         final Matrix4f m = pose.last().pose();
         final float seconds = (level.getGameTime() + partialTick) / 20f;
         final float glow = glow(level, partialTick);
+        final Vec3 cam = camera.getPosition();
+        SkyTextures.init();
 
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
@@ -145,14 +161,28 @@ public final class RiftSky extends DimensionSpecialEffects {
         dome(buffer, m, seconds, glow);
         draw(buffer);
 
-        // Trainees et eclats : melange additif
+        // Aurores, trainees et eclats : melange additif
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (int k = 0; k < AURORAS; k++) {
+            aurora(buffer, m, k, seconds, glow);
+        }
         for (int k = 0; k < STREAKS; k++) {
             streak(buffer, m, k, seconds, glow);
         }
         sparkles(buffer, m, seconds, glow);
         draw(buffer);
+
+        // Couches texturees : tourbillon au zenith, mer de nuages dessous, nuages au-dessus (du plus loin au plus pres)
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        final float flash = flash(seconds);
+        RenderSystem.setShaderTexture(0, SkyTextures.SWIRL);
+        vortex(m, seconds, glow, flash);
+        RenderSystem.setShaderTexture(0, SkyTextures.CLOUDS);
+        cloudLayer(m, cam, LOW_CLOUDS_Y, seconds, glow, 0.85f, 900f, -0.004f, 0.0025f,
+                new float[]{0.55f, 0.32f, 0.85f}, new float[]{0.30f, 0.12f, 0.45f});
+        cloudLayer(m, cam, HIGH_CLOUDS_Y, seconds, glow, 0.6f, 520f, 0.009f, 0.004f,
+                new float[]{0.75f, 0.45f, 0.95f}, new float[]{0.22f, 0.10f, 0.32f});
 
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
@@ -168,11 +198,183 @@ public final class RiftSky extends DimensionSpecialEffects {
         }
     }
 
+    /** Eclair dans le tourbillon : creneaux de 1,8 s, un sur trois environ, eclat bref qui retombe. */
+    private static float flash(float seconds) {
+        final float slot = seconds / 1.8f;
+        final int i = (int) Math.floor(slot);
+        if (hash(i, 40) > 0.33f) {
+            return 0f;
+        }
+        final float t = (slot - i) * 1.8f - hash(i, 41) * 1.2f;
+        if (t < 0f || t > 0.45f) {
+            return 0f;
+        }
+        // deux battements, comme un eclair
+        return (t < 0.08f ? 1f : t < 0.16f ? 0.3f : t < 0.24f ? 0.8f : 1f - (t - 0.24f) / 0.21f) * (0.6f + 0.4f * hash(i, 42));
+    }
+
+    // --- Couches texturees ---
+
+    /** Deux passes sur le meme maillage : assombrissement (corps des nuages), puis lumiere additive decalee (bords). */
+    private static void texturedPasses(Matrix4f m, float[] xyz, float[] uv, float[] fade, int count, float offU, float offV,
+                                       float[] dark, float[] light) {
+        // dst * (1 - src) : le nuage cache le ciel derriere lui
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
+        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+        for (int i = 0; i < count; i++) {
+            final float f = fade[i];
+            buffer.addVertex(m, xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]).setUv(uv[2 * i], uv[2 * i + 1])
+                    .setColor(dark[0] * f, dark[1] * f, dark[2] * f, 1f);
+        }
+        draw(buffer);
+        // dst + src : lumiere de la faille dans les nuages
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+        buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
+        for (int i = 0; i < count; i++) {
+            final float f = fade[i];
+            buffer.addVertex(m, xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]).setUv(uv[2 * i] + offU, uv[2 * i + 1] + offV)
+                    .setColor(light[0] * f, light[1] * f, light[2] * f, 1f);
+        }
+        draw(buffer);
+    }
+
+    /**
+     * Plan de nuages a l'altitude {@code worldY}, centre sur la camera : la texture suit les coordonnees du monde
+     * (vrai effet de profondeur quand on se deplace) et defile avec le temps. Le plan est reduit autour de la camera
+     * pour tenir dans la voute (meme image, rien n'est coupe par le plan lointain).
+     */
+    private static void cloudLayer(Matrix4f m, Vec3 cam, float worldY, float seconds, float glow, float strength,
+                                   float scale, float speedU, float speedV, float[] lightColor, float[] darkColor) {
+        final float h = (float) (worldY - cam.y);
+        final float near = Mth.clamp((Math.abs(h) - 4f) / 40f, 0f, 1f);
+        if (near <= 0f) {
+            return;
+        }
+        final float baseU = Mth.frac((float) (cam.x / scale) + seconds * speedU);
+        final float baseV = Mth.frac((float) (cam.z / scale) + seconds * speedV);
+        final int count = CLOUD_RINGS * CLOUD_SEGMENTS * 6;
+        final float[] xyz = new float[count * 3], uv = new float[count * 2], fade = new float[count];
+        final float shrink = 90f / CLOUD_RADIUS;
+        int n = 0;
+        for (int i = 0; i < CLOUD_RINGS; i++) {
+            for (int j = 0; j < CLOUD_SEGMENTS; j++) {
+                final int[][] corners = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j}, {i + 1, j + 1}, {i, j + 1}};
+                for (int[] c : corners) {
+                    final float t = (float) c[0] / CLOUD_RINGS;
+                    final float r = CLOUD_RADIUS * t * t;
+                    final float a = Mth.TWO_PI * c[1] / CLOUD_SEGMENTS;
+                    final float x = r * Mth.cos(a), z = r * Mth.sin(a);
+                    xyz[3 * n] = x * shrink;
+                    xyz[3 * n + 1] = h * shrink;
+                    xyz[3 * n + 2] = z * shrink;
+                    uv[2 * n] = baseU + x / scale;
+                    uv[2 * n + 1] = baseV + z / scale;
+                    final float d = 1f - t * t;
+                    fade[n] = d * d * near * strength * glow;
+                    n++;
+                }
+            }
+        }
+        final float[] dark = {0.85f - darkColor[0], 0.85f - darkColor[1], 0.85f - darkColor[2]};
+        texturedPasses(m, xyz, uv, fade, n, 0.012f, 0.008f, dark, lightColor);
+    }
+
+    /** Grand tourbillon de la faille au zenith : bras en spirale qui tournent et s'enroulent vers un trou violet. */
+    private static void vortex(Matrix4f m, float seconds, float glow, float flash) {
+        final int count = VORTEX_RINGS * VORTEX_SEGMENTS * 6;
+        final float[] xyz = new float[count * 3], uv = new float[count * 2], fade = new float[count];
+        final float spin = seconds * 0.025f;
+        final float inflow = seconds * 0.04f;
+        int n = 0;
+        for (int i = 0; i < VORTEX_RINGS; i++) {
+            for (int j = 0; j < VORTEX_SEGMENTS; j++) {
+                final int[][] corners = {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j}, {i + 1, j + 1}, {i, j + 1}};
+                for (int[] c : corners) {
+                    final float t = (float) c[0] / VORTEX_RINGS;
+                    final float polar = VORTEX_ANGLE * t;
+                    final float a = Mth.TWO_PI * c[1] / VORTEX_SEGMENTS;
+                    final float s = Mth.sin(polar);
+                    xyz[3 * n] = RADIUS * 0.96f * s * Mth.cos(a);
+                    xyz[3 * n + 1] = RADIUS * 0.96f * Mth.cos(polar);
+                    xyz[3 * n + 2] = RADIUS * 0.96f * s * Mth.sin(a);
+                    // trois bras : u fait 3 tours de texture par tour, decale par le rayon (spirale)
+                    uv[2 * n] = 3f * c[1] / VORTEX_SEGMENTS + 1.6f * t - spin;
+                    uv[2 * n + 1] = 1.2f * t + inflow;
+                    final float edge = 1f - t;
+                    final float eye = Mth.clamp((t - 0.06f) / 0.22f, 0f, 1f);
+                    fade[n] = edge * Mth.sqrt(edge) * eye * glow;
+                    n++;
+                }
+            }
+        }
+        final float boost = 1f + 1.8f * flash;
+        texturedPasses(m, xyz, uv, fade, n, 0.015f, -0.01f, new float[]{0.55f, 0.6f, 0.4f},
+                new float[]{0.55f * boost, 0.30f * boost, Math.min(1f, 0.80f * boost)});
+
+        // trou violet au centre, et halo d'eclair
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        final float pulse = 0.75f + 0.25f * Mth.sin(seconds * 1.3f);
+        final float core = (0.45f * pulse + 0.6f * flash) * glow;
+        final float rim = VORTEX_ANGLE * 0.3f;
+        for (int j = 0; j < VORTEX_SEGMENTS; j++) {
+            final float a0 = Mth.TWO_PI * j / VORTEX_SEGMENTS, a1 = Mth.TWO_PI * (j + 1) / VORTEX_SEGMENTS;
+            final float y = RADIUS * 0.95f;
+            buffer.addVertex(m, 0f, y, 0f).setColor(0.75f, 0.45f, 1f, core);
+            buffer.addVertex(m, y * Mth.sin(rim) * Mth.cos(a0), y * Mth.cos(rim), y * Mth.sin(rim) * Mth.sin(a0))
+                    .setColor(0.5f, 0.2f, 0.9f, 0f);
+            buffer.addVertex(m, y * Mth.sin(rim) * Mth.cos(a1), y * Mth.cos(rim), y * Mth.sin(rim) * Mth.sin(a1))
+                    .setColor(0.5f, 0.2f, 0.9f, 0f);
+        }
+        draw(buffer);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+    }
+
+    // --- Aurores ---
+
+    /** Rideau qui ondule au-dessus de l'horizon : base qui serpente, plis lumineux qui courent le long du rideau. */
+    private static void aurora(BufferBuilder buffer, Matrix4f m, int k, float seconds, float glow) {
+        final float start = hash(k, 30) * Mth.TWO_PI + seconds * 0.012f * (k % 2 == 0 ? 1f : -1f);
+        final float span = 1.4f + hash(k, 31) * 1.2f;
+        final float baseLat = 0.22f + hash(k, 32) * 0.25f;
+        final float r = 0.25f + 0.5f * hash(k, 33), g = 0.75f + 0.25f * hash(k, 34), b = 0.85f;
+        final int steps = 72;
+        for (int s = 0; s < steps; s++) {
+            final float t0 = (float) s / steps, t1 = (float) (s + 1) / steps;
+            final Vector3f[] lo = new Vector3f[2], hi = new Vector3f[2];
+            final float[] al = new float[2];
+            final float[] ts = {t0, t1};
+            for (int q = 0; q < 2; q++) {
+                final float t = ts[q];
+                final float lon = start + span * t;
+                final float lat = baseLat + 0.05f * Mth.sin(lon * 3f + seconds * 0.35f + k)
+                        + 0.03f * Mth.sin(lon * 7f - seconds * 0.6f);
+                final float height = 0.14f + 0.07f * Mth.sin(lon * 5f + seconds * 0.5f + k * 2f);
+                final float folds = 0.55f + 0.45f * Mth.sin(lon * 14f - seconds * 1.6f + k);
+                al[q] = 0.30f * glow * Mth.sin(Mth.PI * t) * folds;
+                lo[q] = sphere(lat, lon + 0.02f * Mth.sin(seconds * 0.8f + t * 9f));
+                hi[q] = sphere(lat + height, lon);
+            }
+            buffer.addVertex(m, lo[0].x, lo[0].y, lo[0].z).setColor(r, g, b, al[0]);
+            buffer.addVertex(m, hi[0].x, hi[0].y, hi[0].z).setColor(r * 1.3f, g * 0.4f, b, 0f);
+            buffer.addVertex(m, hi[1].x, hi[1].y, hi[1].z).setColor(r * 1.3f, g * 0.4f, b, 0f);
+            buffer.addVertex(m, lo[0].x, lo[0].y, lo[0].z).setColor(r, g, b, al[0]);
+            buffer.addVertex(m, hi[1].x, hi[1].y, hi[1].z).setColor(r * 1.3f, g * 0.4f, b, 0f);
+            buffer.addVertex(m, lo[1].x, lo[1].y, lo[1].z).setColor(r, g, b, al[1]);
+        }
+    }
+
+    private static Vector3f sphere(float lat, float lon) {
+        final float c = Mth.cos(lat);
+        return new Vector3f(c * Mth.cos(lon), Mth.sin(lat), c * Mth.sin(lon)).mul(RADIUS * 0.985f);
+    }
+
     // --- Voute ---
 
     /** Couleur de la voute selon la hauteur e (-1 en bas, 1 au zenith), en 0..1. */
     private static void skyColor(float e, float lon, float seconds, float glow, float[] out) {
-        final float wave = 1f + 0.07f * Mth.sin(lon * 3f + seconds * 0.05f) + 0.05f * Mth.sin(lon * 7f - seconds * 0.08f);
+        final float wave = 1f + 0.07f * Mth.sin(lon * 3f + seconds * 0.15f) + 0.05f * Mth.sin(lon * 7f - seconds * 0.25f);
         float r, g, b;
         if (e >= 0f) {
             final float t = (float) Math.pow(e, 0.6);
@@ -218,7 +420,7 @@ public final class RiftSky extends DimensionSpecialEffects {
 
     // --- Trainees de lumiere ---
 
-    private static float hash(int i, int salt) {
+    static float hash(int i, int salt) {
         int h = i * 374761393 + salt * 668265263;
         h = (h ^ (h >>> 13)) * 1274126177;
         return ((h ^ (h >>> 16)) & 0xffffff) / (float) 0x1000000;
@@ -234,9 +436,9 @@ public final class RiftSky extends DimensionSpecialEffects {
         u.normalize();
         final Vector3f v = new Vector3f(axis).cross(u).normalize();
         final float length = 0.9f + hash(k, 4) * 1.4f;
-        final float start = hash(k, 5) * Mth.TWO_PI + seconds * (0.008f + hash(k, 6) * 0.02f) * (k % 2 == 0 ? 1f : -1f);
+        final float start = hash(k, 5) * Mth.TWO_PI + seconds * (0.04f + hash(k, 6) * 0.08f) * (k % 2 == 0 ? 1f : -1f);
         final float width = 0.012f + hash(k, 7) * 0.02f;
-        final float breathe = 0.6f + 0.4f * Mth.sin(seconds * (0.15f + hash(k, 8) * 0.2f) + k);
+        final float breathe = 0.6f + 0.4f * Mth.sin(seconds * (0.4f + hash(k, 8) * 0.5f) + k);
         final float alpha = 0.32f * glow * breathe;
         final float r = 0.75f + 0.25f * hash(k, 9), g = 0.45f + 0.3f * hash(k, 10), b = 1f;
         final int steps = 40;
@@ -279,7 +481,7 @@ public final class RiftSky extends DimensionSpecialEffects {
             dir.set(h * Mth.cos(lon), y, h * Mth.sin(lon)).normalize();
             u.set(dir).cross(0f, 1f, 0f).normalize();
             v.set(dir).cross(u).normalize();
-            final float twinkle = 0.5f + 0.5f * Mth.sin(seconds * (0.6f + hash(i, 13) * 2.4f) + hash(i, 14) * 20f);
+            final float twinkle = 0.5f + 0.5f * Mth.sin(seconds * (1.2f + hash(i, 13) * 4f) + hash(i, 14) * 20f);
             final float size = 0.25f + hash(i, 15) * 0.45f;
             final float alpha = glow * twinkle * (0.35f + 0.5f * hash(i, 16));
             final float r = 0.8f + 0.2f * hash(i, 17), g = 0.6f + 0.35f * hash(i, 18);
