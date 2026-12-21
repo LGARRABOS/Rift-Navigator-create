@@ -1,6 +1,8 @@
 import numpy as np, random
 from PIL import Image, ImageDraw, ImageFont
 # Planche des textures du terrain de The Rift (validee par Luc le 20 decembre 2026).
+# Herbe (dessus et côté) remplacée le 21 décembre 2026 par la v3 de grass3.py (texture de Luc) : ne pas réécrire
+# herbe_de_faille_*.png avec ce script.
 # Lancer : python -I blockbench/terrain/terrain.py ; ecrit textures/ et planche_terrain_v1.png a cote du script.
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
