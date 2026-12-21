@@ -1,0 +1,107 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "therift:chests/crash_island/journals_house",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Diary of a Deckhand",
+                  "author": "Theo Marsh",
+                  "generation": 3,
+                  "pages": [
+                    "{\"translate\": \"book.therift.journal_3.page_1\"}",
+                    "{\"translate\": \"book.therift.journal_3.page_2\"}",
+                    "{\"translate\": \"book.therift.journal_3.page_3\"}",
+                    "{\"translate\": \"book.therift.journal_3.page_4\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:custom_name": "{\"translate\": \"book.therift.journal_3.title\", \"italic\": false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Pulse",
+                  "author": "Dr. Amara Quell",
+                  "generation": 3,
+                  "pages": [
+                    "{\"translate\": \"book.therift.journal_4.page_1\"}",
+                    "{\"translate\": \"book.therift.journal_4.page_2\"}",
+                    "{\"translate\": \"book.therift.journal_4.page_3\"}",
+                    "{\"translate\": \"book.therift.journal_4.page_4\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:custom_name": "{\"translate\": \"book.therift.journal_4.title\", \"italic\": false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Survey of the Islands",
+                  "author": "Lt. Corin Hale",
+                  "generation": 3,
+                  "pages": [
+                    "{\"translate\": \"book.therift.journal_5.page_1\"}",
+                    "{\"translate\": \"book.therift.journal_5.page_2\"}",
+                    "{\"translate\": \"book.therift.journal_5.page_3\"}",
+                    "{\"translate\": \"book.therift.journal_5.page_4\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:custom_name": "{\"translate\": \"book.therift.journal_5.title\", \"italic\": false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Letter Never Sent",
+                  "author": "Mira",
+                  "generation": 3,
+                  "pages": [
+                    "{\"translate\": \"book.therift.journal_6.page_1\"}",
+                    "{\"translate\": \"book.therift.journal_6.page_2\"}",
+                    "{\"translate\": \"book.therift.journal_6.page_3\"}",
+                    "{\"translate\": \"book.therift.journal_6.page_4\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:custom_name": "{\"translate\": \"book.therift.journal_6.title\", \"italic\": false}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

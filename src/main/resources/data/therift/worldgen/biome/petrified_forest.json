@@ -1,0 +1,59 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.3,
+  "downfall": 0.4,
+  "effects": {
+    "sky_color": 6969996,
+    "fog_color": 3945808,
+    "water_color": 7100584,
+    "water_fog_color": 3945808,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:white_ash"
+      },
+      "probability": 0.01
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [
+      "therift:rift_water_lake"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "therift:ore_ember_crystal_ore",
+      "therift:ore_rift_iron_ore",
+      "therift:ore_rift_copper_ore",
+      "therift:ore_rift_zinc_ore",
+      "therift:ore_rift_gold_ore",
+      "therift:ore_rift_redstone_ore",
+      "therift:ore_rift_lapis_ore",
+      "therift:ore_rich_rift_ore"
+    ],
+    [
+      "therift:rift_clouds"
+    ],
+    [],
+    [
+      "therift:petrified_tree",
+      "therift:dusk_tree",
+      "therift:patch_rift_grass",
+      "therift:patch_mist_bulb",
+      "therift:patch_glow_mushroom",
+      "therift:patch_small_crystal_cluster"
+    ],
+    []
+  ]
+}

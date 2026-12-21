@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:riftstone"
+        },
+        "state": {
+          "Name": "therift:rich_rift_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:abyss_stone"
+        },
+        "state": {
+          "Name": "therift:rich_rift_ore"
+        }
+      }
+    ],
+    "size": 5,
+    "discard_chance_on_air_exposure": 0.0
+  }
+}

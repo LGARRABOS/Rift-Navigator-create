@@ -1,0 +1,59 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "therift:chests/crash_island/journals_refuge",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Captain's Log",
+                  "author": "Capt. Ines Varga",
+                  "generation": 3,
+                  "pages": [
+                    "{\"translate\": \"book.therift.journal_1.page_1\"}",
+                    "{\"translate\": \"book.therift.journal_1.page_2\"}",
+                    "{\"translate\": \"book.therift.journal_1.page_3\"}",
+                    "{\"translate\": \"book.therift.journal_1.page_4\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:custom_name": "{\"translate\": \"book.therift.journal_1.title\", \"italic\": false}"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Quartermaster's Notes",
+                  "author": "Oskar Lind",
+                  "generation": 3,
+                  "pages": [
+                    "{\"translate\": \"book.therift.journal_2.page_1\"}",
+                    "{\"translate\": \"book.therift.journal_2.page_2\"}",
+                    "{\"translate\": \"book.therift.journal_2.page_3\"}",
+                    "{\"translate\": \"book.therift.journal_2.page_4\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:custom_name": "{\"translate\": \"book.therift.journal_2.title\", \"italic\": false}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

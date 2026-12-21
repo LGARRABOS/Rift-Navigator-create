@@ -1,0 +1,100 @@
+{
+  "type": "therift:rift",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "therift:rift",
+    "biome_source": {
+      "type": "therift:rift",
+      "island_biome": "therift:crash_island",
+      "biomes": {
+        "type": "minecraft:multi_noise",
+        "biomes": [
+          {
+            "biome": "therift:rift_reefs",
+            "parameters": {
+              "temperature": [
+                -0.15,
+                0.35
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -0.35,
+                1.0
+              ],
+              "erosion": 0.0,
+              "weirdness": 0.0,
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "therift:petrified_forest",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                -0.15
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -0.35,
+                1.0
+              ],
+              "erosion": 0.0,
+              "weirdness": 0.0,
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "therift:crystal_fields",
+            "parameters": {
+              "temperature": [
+                0.35,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -0.35,
+                1.0
+              ],
+              "erosion": 0.0,
+              "weirdness": 0.0,
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          },
+          {
+            "biome": "therift:abyss",
+            "parameters": {
+              "temperature": [
+                -1.0,
+                1.0
+              ],
+              "humidity": [
+                -1.0,
+                1.0
+              ],
+              "continentalness": [
+                -1.0,
+                -0.35
+              ],
+              "erosion": 0.0,
+              "weirdness": 0.0,
+              "depth": 0.0,
+              "offset": 0.0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

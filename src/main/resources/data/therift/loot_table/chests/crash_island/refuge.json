@@ -203,6 +203,15 @@
           "weight": 2
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "therift:chests/crash_island/journals_refuge"
+        }
+      ]
     }
   ],
   "random_sequence": "therift:chests/crash_island/refuge"
