@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:cobbled_rift_slate"
+  },
+  "result": {
+    "id": "therift:polished_rift_slate_slab",
+    "count": 2
+  }
+}

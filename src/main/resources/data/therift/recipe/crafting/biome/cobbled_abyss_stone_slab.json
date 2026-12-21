@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:cobbled_abyss_stone"
+    }
+  },
+  "result": {
+    "id": "therift:cobbled_abyss_stone_slab",
+    "count": 6
+  }
+}

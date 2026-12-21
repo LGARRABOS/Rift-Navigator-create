@@ -310,6 +310,26 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   des blocs de pierre polie devant le joueur (armures cristal et écorce complètes, planeur, grappin). Compilé et vérifié au serveur
   le 20 décembre 2026 (`/rift blocks` 192 blocs en 19 rangées, 4 porte-armures ; `clear` copie la liste des entités avant
   de les retirer, sinon une sur deux restait).
+- Blocs des biomes de The Rift (21 décembre 2026, planche `planche_biomes_v4` validée par Luc, `blockbench/biomes` :
+  textures (font foi), `biomes*.py` (dépendent de fichiers temporaires, non relançables tels quels)) :
+  `dimension/content/BiomeContent` (onglet après les machines), 46 blocs + 2 corps de plantes pendantes + 24 dalles /
+  escaliers / murets (`CUTS` : galets de faille, d'ardoise et d'abîme, ardoise polie, briques d'ardoise, strates, grès de
+  cristal, planches d'os). Récifs (`golden_moss_block` sur terre de faille, tapis, `golden_grass`, `mossy_riftstone`,
+  `cobbled_riftstone`, `rift_moss_block` + tapis, `rift_ivy` = `VineBlock`, `hanging_roots` + `_plant`, fleurs
+  `golden_reef_flower`, `blue_reef_flower`, `golden_lantern_flower`), forêt (`rift_ash`, `rift_ash_layer` =
+  `SnowLayerBlock` sans tick aléatoire donc sans fonte, `ash_gravel` qui tombe, `rift_slate` (colonne, donne les galets
+  sauf soie), galets / polie / briques d'ardoise, `bone_log`, `bone_planks`, `dead_rift_bush`, `pale_lichen` =
+  `GlowLichenBlock` lumière 7, `ash_mushroom`), cristaux (`crystal_sand` qui tombe, `crystal_sandstone`, strates
+  mêlées / roses / blanches / mauves, blocs de cristal cyan et magenta, `geode_shell`, `budding_magenta_crystal`
+  (`BuddingCrystalBlock` : fait pousser `magenta_crystal_cluster`), grappes cyan et magenta (éclats de cristal sauf
+  soie), `crystal_sprouts`), abîme (`abyss_moss` et `veined_abyss_moss` sur pierre d'abîme, tapis, galets, pierre
+  fissurée, `crimson_pulse_mushroom_block`, `abyss_tendrils` + `_plant`, `black_fern`, `red_bulb`). Plantes :
+  `BiomePlantBlock` sur le tag `therift:biome_soil` (contient `therift:rift_soil`, où sont ajoutées les mousses) ;
+  plantes pendantes `HangingPlantBlock` / `HangingPlantBodyBlock` (comme les lianes pleureuses). Lueurs : calque `_glow`
+  (même géométrie pour les croix, gonflé de 0,01 pour les cubes). Ressources par `tools/make_biomes.py` (`make_terrain.py`
+  fusionne maintenant `rift_soil` au lieu de l'écraser). Familles « Rift Reefs », « Petrified Forest Biome »,
+  « Crystal Fields », « The Abyss », « Biome Stone Cuts » dans `/rift blocks` (lierre et lichen posés avec une face).
+  Écrit le 21 décembre 2026, **pas encore compilé**. Génération dans le monde : fil de la 6a.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.

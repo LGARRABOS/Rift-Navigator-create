@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:abyss_moss"
+    }
+  },
+  "result": {
+    "id": "therift:abyss_moss_carpet",
+    "count": 3
+  }
+}

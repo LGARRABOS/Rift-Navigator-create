@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:rift_ash"
+    }
+  },
+  "result": {
+    "id": "therift:rift_ash_layer",
+    "count": 6
+  }
+}

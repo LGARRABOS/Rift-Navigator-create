@@ -2,6 +2,7 @@ package fr.luc.therift.dimension;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.command.DimensionCommands;
+import fr.luc.therift.dimension.content.BiomeContent;
 import fr.luc.therift.dimension.content.CrystalContent;
 import fr.luc.therift.dimension.content.DecoContent;
 import fr.luc.therift.dimension.content.DungeonContent;
@@ -56,6 +57,7 @@ public final class RiftDimension {
         ItemContent.register(modBus);
         TravelContent.register(modBus);
         MachineContent.register(modBus);
+        BiomeContent.register(modBus);
         RiftWorld.register(modBus);
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
     }

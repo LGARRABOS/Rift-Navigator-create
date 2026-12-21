@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "therift:block/cobbled_abyss_stone"
+  }
+}

@@ -14,6 +14,14 @@
     "therift:smooth_crystal_dungeon_stone_stairs",
     "therift:abyss_dungeon_brick_stairs",
     "therift:abyss_dungeon_tile_stairs",
-    "therift:smooth_abyss_dungeon_stone_stairs"
+    "therift:smooth_abyss_dungeon_stone_stairs",
+    "therift:cobbled_riftstone_stairs",
+    "therift:cobbled_rift_slate_stairs",
+    "therift:polished_rift_slate_stairs",
+    "therift:rift_slate_brick_stairs",
+    "therift:banded_stone_stairs",
+    "therift:crystal_sandstone_stairs",
+    "therift:bone_plank_stairs",
+    "therift:cobbled_abyss_stone_stairs"
   ]
 }

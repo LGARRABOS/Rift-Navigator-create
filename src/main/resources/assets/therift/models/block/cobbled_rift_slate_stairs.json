@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "therift:block/cobbled_rift_slate",
+    "top": "therift:block/cobbled_rift_slate",
+    "side": "therift:block/cobbled_rift_slate"
+  }
+}

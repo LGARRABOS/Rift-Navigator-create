@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/bone_plank_slab"
+    },
+    "type=top": {
+      "model": "therift:block/bone_plank_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/bone_planks"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "ingredient": {
+    "item": "therift:cobbled_rift_slate"
+  },
+  "result": {
+    "id": "therift:rift_slate"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XX",
+    "XX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:crystal_sand"
+    }
+  },
+  "result": {
+    "id": "therift:crystal_sandstone",
+    "count": 1
+  }
+}

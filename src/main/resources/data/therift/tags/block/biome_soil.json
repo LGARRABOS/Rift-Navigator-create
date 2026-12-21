@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "#therift:rift_soil",
+    "therift:rift_ash",
+    "therift:ash_gravel",
+    "therift:crystal_sand",
+    "therift:crystal_sandstone",
+    "therift:banded_stone",
+    "therift:pink_banded_stone",
+    "therift:white_banded_stone",
+    "therift:mauve_banded_stone",
+    "therift:geode_shell",
+    "therift:abyss_stone",
+    "therift:cobbled_abyss_stone",
+    "therift:cracked_abyss_stone",
+    "therift:mossy_riftstone",
+    "therift:riftstone",
+    "therift:rift_slate"
+  ]
+}

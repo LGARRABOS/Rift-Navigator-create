@@ -15,6 +15,14 @@
     "therift:smooth_crystal_dungeon_stone_slab",
     "therift:abyss_dungeon_brick_slab",
     "therift:abyss_dungeon_tile_slab",
-    "therift:smooth_abyss_dungeon_stone_slab"
+    "therift:smooth_abyss_dungeon_stone_slab",
+    "therift:cobbled_riftstone_slab",
+    "therift:cobbled_rift_slate_slab",
+    "therift:polished_rift_slate_slab",
+    "therift:rift_slate_brick_slab",
+    "therift:banded_stone_slab",
+    "therift:crystal_sandstone_slab",
+    "therift:bone_plank_slab",
+    "therift:cobbled_abyss_stone_slab"
   ]
 }

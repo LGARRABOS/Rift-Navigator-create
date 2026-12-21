@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:cobbled_riftstone"
+    }
+  },
+  "result": {
+    "id": "therift:cobbled_riftstone_wall",
+    "count": 6
+  }
+}

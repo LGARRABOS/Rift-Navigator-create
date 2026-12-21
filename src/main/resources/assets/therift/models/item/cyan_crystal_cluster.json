@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "therift:block/cyan_crystal_cluster"
+  }
+}

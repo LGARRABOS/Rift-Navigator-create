@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/banded_stone_slab"
+    },
+    "type=top": {
+      "model": "therift:block/banded_stone_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/banded_stone"
+    }
+  }
+}

@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "therift:rift_dirt",
-    "therift:rift_grass_block"
+    "therift:rift_grass_block",
+    "therift:golden_moss_block",
+    "therift:rift_moss_block",
+    "therift:abyss_moss",
+    "therift:veined_abyss_moss"
   ]
 }

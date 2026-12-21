@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/cobbled_riftstone_slab"
+    },
+    "type=top": {
+      "model": "therift:block/cobbled_riftstone_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/cobbled_riftstone"
+    }
+  }
+}

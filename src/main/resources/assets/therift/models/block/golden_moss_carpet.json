@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "therift:block/golden_moss_block_top",
+    "particle": "therift:block/golden_moss_block_top"
+  }
+}
