@@ -14,7 +14,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -51,6 +54,57 @@ public final class CrashIsland {
 
     private static Optional<StructureTemplate> tile(StructureTemplateManager manager, int i, int j) {
         return manager.get(tileId(i, j));
+    }
+
+    // --- Generation de la dimension (CrashIslandFeature), appelee depuis les fils de generation ---
+
+    /** Tuiles chargees pour la generation (une tuile ~ 115 000 blocs : on en garde peu). */
+    private static final int CACHE_SIZE = 8;
+    private static final Map<Long, StructureTemplate> GEN_CACHE = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Long, StructureTemplate> eldest) {
+            return size() > CACHE_SIZE;
+        }
+    };
+    /** Tronçons deja poses par tuile : la tuile quitte le cache quand ses 16 tronçons sont poses. */
+    private static final Map<Long, Integer> GEN_DONE = new HashMap<>();
+
+    private static long key(int i, int j) {
+        return ((long) i << 32) | (j & 0xffffffffL);
+    }
+
+    /**
+     * Tuile (i, j) pour la generation, ou null si elle n'existe pas. Le cache des gabarits du serveur n'est pas
+     * utilise (il garderait les 156 tuiles) ; les listes de blocs filtres sont preparees ici, sous verrou, car le
+     * gabarit les remplit a la demande dans une table non synchronisee.
+     */
+    static synchronized StructureTemplate tileForGeneration(StructureTemplateManager manager, int i, int j) {
+        final long key = key(i, j);
+        StructureTemplate template = GEN_CACHE.get(key);
+        if (template == null) {
+            final ResourceLocation id = tileId(i, j);
+            final Optional<StructureTemplate> loaded = manager.get(id);
+            manager.remove(id);
+            if (loaded.isEmpty()) {
+                return null;
+            }
+            template = loaded.get();
+            final StructurePlaceSettings settings = new StructurePlaceSettings();
+            template.filterBlocks(BlockPos.ZERO, settings, Blocks.WATER);
+            template.filterBlocks(BlockPos.ZERO, settings, TerrainContent.RIFT_WATER_BLOCK.get());
+            template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
+            GEN_CACHE.put(key, template);
+        }
+        return template;
+    }
+
+    static synchronized void chunkDone(int i, int j) {
+        final long key = key(i, j);
+        final int done = GEN_DONE.merge(key, 1, Integer::sum);
+        if (done >= (TILE / 16) * (TILE / 16)) {
+            GEN_CACHE.remove(key);
+            GEN_DONE.remove(key);
+        }
     }
 
     /** Taille de l'ile d'apres les tuiles presentes (0 si aucune). */

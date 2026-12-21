@@ -1,0 +1,58 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.9,
+  "downfall": 0.4,
+  "effects": {
+    "sky_color": 10115808,
+    "fog_color": 5911684,
+    "water_color": 10510560,
+    "water_fog_color": 5911684,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:portal"
+      },
+      "probability": 0.006
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [
+      "therift:crystal_boulder"
+    ],
+    [],
+    [],
+    [],
+    [
+      "therift:ore_ember_crystal_ore",
+      "therift:ore_rift_iron_ore",
+      "therift:ore_rift_copper_ore",
+      "therift:ore_rift_zinc_ore",
+      "therift:ore_rift_gold_ore",
+      "therift:ore_rift_redstone_ore",
+      "therift:ore_rift_lapis_ore",
+      "therift:ore_rich_rift_ore",
+      "therift:ore_rich_rift_extra"
+    ],
+    [
+      "therift:rift_clouds",
+      "therift:floating_crystals"
+    ],
+    [],
+    [
+      "therift:patch_rift_grass",
+      "therift:patch_large_crystal_cluster",
+      "therift:patch_small_crystal_cluster"
+    ],
+    []
+  ]
+}

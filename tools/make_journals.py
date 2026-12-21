@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Journaux des anciens naufrages de The Rift (jalon 6a) : python tools/make_journals.py
+
+Ecrit loot_table/chests/crash_island/journals_<lieu>.json (un livre ecrit tire parmi ceux du lieu), ajoute une
+reserve qui y renvoie dans les tables des coffres de la colonie, et fusionne les textes (FR/EN) dans les fichiers de
+langue (cles book.therift.journal_<n>.*). Les pages sont des textes traduisibles : chaque joueur les lit dans sa
+langue. Modifier ce script puis le relancer.
+"""
+import json
+import os
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources')
+LOOT = os.path.join(ROOT, 'data', 'therift', 'loot_table', 'chests', 'crash_island')
+LANG = os.path.join(ROOT, 'assets', 'therift', 'lang')
+
+# (lieu, titre EN, titre FR, auteur, [(page EN, page FR), ...])
+JOURNALS = [
+    ('refuge', 'Captain\'s Log', 'Journal du capitaine', 'Capt. Ines Varga', [
+        ('Day 1. The jump went red. The vortex screamed and spat us out above this island. The Albatross landed '
+         'in a clearing as if a hand had set her down. Nothing broken. Yet she will not lift. The props spin, '
+         'the balloons pull, and the hull stays fixed to the ground.',
+         'Jour 1. Le saut a viré au rouge. Le vortex a hurlé et nous a recrachés au-dessus de cette île. '
+         'L\'Albatros s\'est posé dans une clairière comme si une main l\'avait déposé. Rien de cassé. Pourtant '
+         'il ne décolle plus. Les hélices tournent, les ballons tirent, et la coque reste clouée au sol.'),
+        ('The cells are empty, drained to the last unit. No jump is possible. East of the clearing we found a '
+         'colony built from the wrecks of other airships. Nobody lives there. We are not the first to fall '
+         'into the Rift.',
+         'Les cellules sont vides, jusqu\'à la dernière unité. Aucun saut n\'est possible. À l\'est de la '
+         'clairière, nous avons trouvé une colonie bâtie avec les épaves d\'autres dirigeables. Personne n\'y '
+         'vit. Nous ne sommes pas les premiers à tomber dans la faille.'),
+    ]),
+    ('refuge', 'Quartermaster\'s Notes', 'Notes de l\'intendant', 'Oskar Lind', [
+        ('Stores: seeds, a little bread, rope, tools from the old crews. Vanilla seeds will not take on the '
+         'violet soil. The greenhouse keeps a few beds of real earth: that is where we grow wheat for now.',
+         'Réserves : graines, un peu de pain, cordages, outils des anciens équipages. Les graines de chez nous '
+         'ne prennent pas sur la terre violette. La serre garde quelques carrés de vraie terre : c\'est là que '
+         'nous faisons pousser le blé pour l\'instant.'),
+        ('Shard wheat grows wild in the grass here. It wants tilled rift dirt and rift water. The berries on '
+         'the low bushes are sweet. Do not eat the mushrooms that pulse: we do not know them yet.',
+         'Le blé d\'éclat pousse à l\'état sauvage dans l\'herbe d\'ici. Il lui faut de la terre de faille '
+         'labourée et de l\'eau de faille. Les baies des petits buissons sont sucrées. Ne mangez pas les '
+         'champignons qui pulsent : on ne les connaît pas encore.'),
+    ]),
+    ('house', 'Diary of a Deckhand', 'Carnet d\'un matelot', 'Theo Marsh', [
+        ('I jumped off the dock today to test the air. I fell slowly, far too slowly, and landed without a '
+         'scratch. Everything here weighs less. You leap higher, you fall softer. Do not trust it near the '
+         'edge: below the islands there is only the void, and the void kills.',
+         'J\'ai sauté du quai aujourd\'hui pour essayer l\'air. Je suis tombé lentement, beaucoup trop '
+         'lentement, et j\'ai atterri sans une égratignure. Tout pèse moins ici. On saute plus haut, on tombe '
+         'plus doucement. Méfiance au bord : sous les îles, il n\'y a que le vide, et le vide tue.'),
+        ('The clouds between the islands bear your weight from above and bounce you like slime. From below you '
+         'pass straight through them. Crouch to stand on one. With a little nerve, one can hop from cloud to '
+         'cloud.',
+         'Les nuages entre les îles portent qui marche dessus et le font rebondir comme le slime. Par en '
+         'dessous, on passe au travers. Accroupi, on peut s\'y poser. Avec un peu de cran, on saute de nuage '
+         'en nuage.'),
+    ]),
+    ('house', 'The Pulse', 'La pulsation', 'Dr. Amara Quell', [
+        ('There is no sun and no night here. Instead the Rift breathes: about half a minute of calm light, '
+         'then the sky darkens for a few breaths. The glowing mushrooms go out at the same moment. Every time, '
+         'without fail.',
+         'Ici, ni soleil ni nuit. À la place, la faille respire : une demi-minute de lumière calme, puis le '
+         'ciel s\'assombrit quelques instants. Les champignons lumineux s\'éteignent au même moment. À chaque '
+         'fois, sans exception.'),
+        ('The old crews wrote that worse things roam during the dark phase. I believe them. Light your '
+         'houses, keep a bed close, and never stay out in the open when the sky goes black.',
+         'Les anciens équipages écrivaient que des choses pires rôdent pendant la phase sombre. Je les crois. '
+         'Éclairez vos maisons, gardez un lit à portée et ne restez jamais à découvert quand le ciel devient '
+         'noir.'),
+    ]),
+    ('house', 'Survey of the Islands', 'Relevé des îles', 'Lt. Corin Hale', [
+        ('From the lighthouse I counted four kinds of land. Near us, the floating reefs: violet trees, water, '
+         'plain ore. To the north, a forest turned to stone and crystal, silent and cold. Further, fields of '
+         'glowing crystal clusters.',
+         'Du phare, j\'ai compté quatre sortes de terres. Près de nous, les récifs flottants : arbres violets, '
+         'eau, minerais courants. Au nord, une forêt changée en pierre et en cristal, froide et silencieuse. '
+         'Plus loin, des champs de grappes de cristal lumineuses.'),
+        ('And then the abyss: almost no islands, a dark fog, and shapes moving inside it. Each wild land hides '
+         'a ruin older than any crew. Something guards each of them.',
+         'Et puis l\'abîme : presque plus d\'îles, une brume sombre, et des formes qui bougent dedans. Chaque '
+         'terre sauvage cache une ruine plus ancienne que tous les équipages. Quelque chose garde chacune '
+         'd\'elles.'),
+    ]),
+    ('house', 'Letter Never Sent', 'Lettre jamais envoyée', 'Mira', [
+        ('Dear Jonah, if this ever reaches you, know that we are alive. The island is beautiful in its strange '
+         'way. The water is violet and tastes of nothing. The grass hums when the sky pulses.',
+         'Cher Jonah, si cette lettre te parvient un jour, sache que nous sommes vivants. L\'île est belle à sa '
+         'façon étrange. L\'eau est violette et n\'a aucun goût. L\'herbe bourdonne quand le ciel pulse.'),
+        ('The captain says there is a way home: a beacon, built from pieces found in the ruins. I will keep '
+         'this letter until then. Do not wait for me at the anchor. Wait for me at home.',
+         'Le capitaine dit qu\'il existe un moyen de rentrer : une balise, faite de pièces trouvées dans les '
+         'ruines. Je garde cette lettre jusque-là. Ne m\'attends pas à l\'ancre. Attends-moi à la maison.'),
+    ]),
+    ('warehouse', 'Engineer\'s Ledger', 'Registre de l\'ingénieur', 'Hesper Kade', [
+        ('The machine in the hangar is a rift condenser. It drinks the Rift itself and gives back energy, in '
+         'the same units as our cells. It is broken: cracked core, torn coils. The parts must be on the '
+         'island or in the colony.',
+         'La machine du hangar est un condensateur de faille. Elle boit la faille elle-même et rend de '
+         'l\'énergie, dans les mêmes unités que nos cellules. Elle est cassée : cœur fêlé, bobines arrachées. '
+         'Les pièces doivent être sur l\'île ou dans la colonie.'),
+        ('Once it runs, conduits carry the energy from block to block, and a battery stores it. The crews '
+         'before us drew plans for machines that work on rift energy alone. No rotation needed. Find the '
+         'blueprints.',
+         'Une fois qu\'il marche, des conduits portent l\'énergie de bloc en bloc, et une batterie la stocke. '
+         'Les équipages d\'avant ont dessiné des machines qui marchent à l\'énergie de faille seule, sans '
+         'rotation. Trouvez les plans.'),
+    ]),
+    ('warehouse_parts', 'The Way Out', 'La sortie', 'Unknown', [
+        ('Three ruins, three guardians, three fragments of a beacon. With the heart of the Rift and eight full '
+         'cells, the workshop can make a return beacon. Set it on your ship and she will fly again.',
+         'Trois ruines, trois gardiens, trois fragments d\'une balise. Avec le cœur de la faille et huit '
+         'cellules pleines, l\'atelier peut fabriquer une balise de retour. Posez-la sur votre vaisseau et il '
+         'volera de nouveau.'),
+        ('She will finish the jump she began, to the anchor she was aiming for. We never made it. The heart '
+         'lies deep in the abyss, and what keeps it has no fixed shape. Good luck to whoever reads this.',
+         'Il finira le saut commencé, vers l\'ancre qu\'il visait. Nous n\'y sommes jamais arrivés. Le cœur '
+         'est au fond de l\'abîme, et ce qui le garde n\'a pas de forme fixe. Bonne chance à qui lira ceci.'),
+    ]),
+]
+
+
+def halves(text):
+    """Coupe un texte en deux a la fin de phrase la plus proche du milieu (une page de livre tient ~200 caracteres)."""
+    cuts = [i + 1 for i, ch in enumerate(text) if ch in '.:!?' and i + 1 < len(text) and text[i + 1] == ' ']
+    if not cuts:
+        return [text]
+    cut = min(cuts, key=lambda i: abs(i - len(text) / 2))
+    return [text[:cut].strip(), text[cut:].strip()]
+
+
+def split_pages(pages):
+    """Pages EN/FR coupees en deux des que l'une depasse 180 caracteres (meme nombre de pages dans les deux langues)."""
+    out = []
+    for en, fr in pages:
+        if max(len(en), len(fr)) > 180:
+            e, f = halves(en), halves(fr)
+            if len(e) == len(f) == 2:
+                out += list(zip(e, f))
+                continue
+        out.append((en, fr))
+    return out
+
+
+def key(n, part):
+    return f'book.therift.journal_{n}.{part}'
+
+
+def book_entry(n, title_en, author, pages):
+    content = {
+        'title': title_en[:32],
+        'author': author,
+        'generation': 3,
+        'pages': [json.dumps({'translate': key(n, f'page_{p + 1}')}) for p in range(len(pages))],
+        'resolved': True,
+    }
+    return {'type': 'minecraft:item', 'name': 'minecraft:written_book', 'functions': [{
+        'function': 'minecraft:set_components',
+        'components': {
+            'minecraft:written_book_content': content,
+            'minecraft:custom_name': json.dumps({'translate': key(n, 'title'), 'italic': False}),
+        }}]}
+
+
+def load(path):
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def save(path, data):
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write('\n')
+
+
+def main():
+    places = {}
+    en, fr = {}, {}
+    for n, (place, title_en, title_fr, author, pages) in enumerate(JOURNALS, 1):
+        pages = split_pages(pages)
+        places.setdefault(place, []).append(book_entry(n, title_en, author, pages))
+        en[key(n, 'title')] = title_en
+        fr[key(n, 'title')] = title_fr
+        for p, (page_en, page_fr) in enumerate(pages, 1):
+            en[key(n, f'page_{p}')] = page_en
+            fr[key(n, f'page_{p}')] = page_fr
+    for place, entries in places.items():
+        table = f'therift:chests/crash_island/journals_{place}'
+        save(os.path.join(LOOT, f'journals_{place}.json'), {
+            'type': 'minecraft:chest', 'random_sequence': table,
+            'pools': [{'rolls': 1, 'entries': entries}]})
+        chest_path = os.path.join(LOOT, f'{place}.json')
+        chest = load(chest_path)
+        chest['pools'] = [pool for pool in chest['pools'] if not any(
+            e.get('type') == 'minecraft:loot_table' and str(e.get('value', '')).startswith('therift:chests/crash_island/journals')
+            for e in pool.get('entries', []))]
+        chest['pools'].append({'rolls': 1, 'entries': [{'type': 'minecraft:loot_table', 'value': table}]})
+        save(chest_path, chest)
+    for lang, texts in (('en_us', en), ('fr_fr', fr)):
+        path = os.path.join(LANG, f'{lang}.json')
+        data = {k: v for k, v in load(path).items() if not k.startswith('book.therift.journal_')}
+        data.update(texts)
+        save(path, data)
+    print(f'{len(JOURNALS)} journaux, {len(places)} lieux')
+
+
+if __name__ == '__main__':
+    main()

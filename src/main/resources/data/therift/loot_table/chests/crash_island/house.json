@@ -243,6 +243,15 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "therift:chests/crash_island/journals_house"
+        }
+      ]
     }
   ],
   "random_sequence": "therift:chests/crash_island/house"

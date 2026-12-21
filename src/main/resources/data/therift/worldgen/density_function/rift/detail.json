@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:noise",
+  "noise": "therift:rift/detail",
+  "xz_scale": 1.0,
+  "y_scale": 1.5
+}

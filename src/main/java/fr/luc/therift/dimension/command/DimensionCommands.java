@@ -25,6 +25,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *     avec {@code edit}, les blocs de structure des reperes restent poses, pour retoucher puis exporter ;</li>
  *     <li>{@code /rift island export <origine> [sx sy sz]} : enregistre l'ile retouchee en tuiles (taille par defaut :
  *     celle des tuiles actuelles), dans {@code <monde>/generated/therift/structures/crash_island/}.</li>
+ *     <li>{@code /rift visit [landing|village]} : envoie le joueur dans The Rift, au centre de l'aire d'atterrissage
+ *     de l'ile de crash ou a la colonie ;</li>
+ *     <li>{@code /rift map [rayon]} : carte PNG de The Rift (terrain et biomes), voir {@link RiftMap}.</li>
  * </ul>
  */
 public final class DimensionCommands {
@@ -45,6 +48,14 @@ public final class DimensionCommands {
                 .then(Commands.literal("gate").requires(DimensionCommands::debug)
                         .then(Commands.literal("ruined").executes(ctx -> gate(ctx, false)))
                         .then(Commands.literal("repaired").executes(ctx -> gate(ctx, true))))
+                .then(Commands.literal("visit").requires(DimensionCommands::debug)
+                        .executes(ctx -> visit(ctx, false))
+                        .then(Commands.literal("landing").executes(ctx -> visit(ctx, false)))
+                        .then(Commands.literal("village").executes(ctx -> visit(ctx, true))))
+                .then(Commands.literal("map").requires(DimensionCommands::debug)
+                        .executes(ctx -> RiftMap.run(ctx, 256))
+                        .then(Commands.argument("radius", IntegerArgumentType.integer(16, 1024))
+                                .executes(ctx -> RiftMap.run(ctx, IntegerArgumentType.getInteger(ctx, "radius")))))
                 .then(Commands.literal("island").requires(DimensionCommands::debug)
                         .then(Commands.literal("place")
                                 .then(Commands.argument("origin", BlockPosArgument.blockPos())
@@ -60,6 +71,34 @@ public final class DimensionCommands {
                                                                         IntegerArgumentType.getInteger(ctx, "sx"),
                                                                         IntegerArgumentType.getInteger(ctx, "sy"),
                                                                         IntegerArgumentType.getInteger(ctx, "sz")))))))))));
+    }
+
+    private static int visit(CommandContext<CommandSourceStack> ctx, boolean village) throws CommandSyntaxException {
+        final net.minecraft.server.level.ServerPlayer player = ctx.getSource().getPlayerOrException();
+        final ServerLevel rift = ctx.getSource().getServer().getLevel(fr.luc.therift.dimension.world.RiftWorld.LEVEL);
+        if (rift == null) {
+            ctx.getSource().sendFailure(Component.literal("Dimension therift:rift absente"));
+            return 0;
+        }
+        final BlockPos guess = village ? fr.luc.therift.dimension.world.RiftWorld.VILLAGE
+                : fr.luc.therift.dimension.world.RiftWorld.LANDING;
+        // Genere le tronçon : la tuile de l'ile y est posee et son repere eventuel note
+        rift.getChunk(guess.getX() >> 4, guess.getZ() >> 4);
+        final String id = TheRift.MOD_ID + (village ? ":village_spawn" : ":landing_center");
+        final BlockPos marker = fr.luc.therift.dimension.world.RiftWorldData.get(rift).marker(id).orElse(null);
+        BlockPos target = marker != null ? marker.above() : guess;
+        if (marker == null) {
+            final int top = rift.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                    guess.getX(), guess.getZ());
+            if (top > rift.getMinBuildHeight()) {
+                target = new BlockPos(guess.getX(), top, guess.getZ());
+            }
+        }
+        player.teleportTo(rift, target.getX() + 0.5, target.getY(), target.getZ() + 0.5, player.getYRot(), player.getXRot());
+        final BlockPos at = target;
+        ctx.getSource().sendSuccess(() -> Component.literal("The Rift : " + at.getX() + " " + at.getY() + " " + at.getZ()
+                + (marker != null ? " (repere " + id + ")" : " (repere pas encore note)")), true);
+        return 1;
     }
 
     private static int gate(CommandContext<CommandSourceStack> ctx, boolean repaired) {

@@ -12,6 +12,7 @@ import fr.luc.therift.dimension.content.MechanicsContent;
 import fr.luc.therift.dimension.content.TerrainContent;
 import fr.luc.therift.dimension.content.TravelContent;
 import fr.luc.therift.dimension.content.WoodContent;
+import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -22,7 +23,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Partie « dimension » de The Rift : terrain, bois, cristaux et minerais, flore, deco, blocs a mecanique, ile de crash.
+ * Partie « dimension » de The Rift : terrain, bois, cristaux et minerais, flore, deco, blocs a mecanique, ile de crash,
+ * dimension {@code therift:rift} ({@link RiftWorld}).
  * <p>
  * Regle de separation (demande de Luc du 20 decembre 2026 : une version de The Rift sans Create: Aeronautics sera
  * publiee plus tard) : rien dans {@code fr.luc.therift.dimension} n'importe {@code fr.luc.therift.navigation}, Sable,
@@ -54,6 +56,7 @@ public final class RiftDimension {
         ItemContent.register(modBus);
         TravelContent.register(modBus);
         MachineContent.register(modBus);
+        RiftWorld.register(modBus);
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
     }
 }
