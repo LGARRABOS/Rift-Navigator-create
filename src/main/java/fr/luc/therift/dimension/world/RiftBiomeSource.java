@@ -12,20 +12,31 @@ import java.util.stream.Stream;
 
 /**
  * Source de biomes de The Rift ({@code therift:rift}) : le biome de l'ile de crash dans son emprise (seul biome qui
- * pose l'ile, sans arbre ni plante de la generation), la source {@code biomes} (multi-bruit) partout ailleurs.
+ * pose l'ile, sans arbre ni plante de la generation), le biome de chaque tres grande ile ({@link GiantIslands} :
+ * foret petrifiee, champs de cristaux, abime) sur elle et un peu au-dela de sa cote, et le biome des iles ordinaires
+ * (recifs flottants) partout ailleurs.
  */
 public final class RiftBiomeSource extends BiomeSource {
     public static final MapCodec<RiftBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            BiomeSource.CODEC.fieldOf("biomes").forGetter(source -> source.biomes),
-            Biome.CODEC.fieldOf("island_biome").forGetter(source -> source.island)
+            Biome.CODEC.fieldOf("default_biome").forGetter(source -> source.normal),
+            Biome.CODEC.fieldOf("island_biome").forGetter(source -> source.island),
+            Biome.CODEC.fieldOf("forest_biome").forGetter(source -> source.forest),
+            Biome.CODEC.fieldOf("crystal_biome").forGetter(source -> source.crystal),
+            Biome.CODEC.fieldOf("abyss_biome").forGetter(source -> source.abyss)
     ).apply(instance, RiftBiomeSource::new));
 
-    private final BiomeSource biomes;
-    private final Holder<Biome> island;
+    /** Le biome d'une tres grande ile deborde un peu sur le vide autour (valeur de l'ile > EDGE). */
+    private static final double EDGE = -0.08;
 
-    public RiftBiomeSource(BiomeSource biomes, Holder<Biome> island) {
-        this.biomes = biomes;
+    private final Holder<Biome> normal, island, forest, crystal, abyss;
+
+    public RiftBiomeSource(Holder<Biome> normal, Holder<Biome> island, Holder<Biome> forest, Holder<Biome> crystal,
+                           Holder<Biome> abyss) {
+        this.normal = normal;
         this.island = island;
+        this.forest = forest;
+        this.crystal = crystal;
+        this.abyss = abyss;
     }
 
     @Override
@@ -35,14 +46,23 @@ public final class RiftBiomeSource extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.concat(biomes.possibleBiomes().stream(), Stream.of(island)).distinct();
+        return Stream.of(normal, island, forest, crystal, abyss).distinct();
     }
 
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
-        if (RiftWorld.inIsland(QuartPos.toBlock(x), QuartPos.toBlock(z), 0)) {
+        final int bx = QuartPos.toBlock(x), bz = QuartPos.toBlock(z);
+        if (RiftWorld.inIsland(bx, bz, 0)) {
             return island;
         }
-        return biomes.getNoiseBiome(x, y, z, sampler);
+        final GiantIslands.Island giant = GiantIslands.nearest(bx, bz);
+        if (giant != null && giant.value(bx, bz) > EDGE) {
+            return switch (giant.kind()) {
+                case FOREST -> forest;
+                case CRYSTAL -> crystal;
+                case ABYSS -> abyss;
+            };
+        }
+        return normal;
     }
 }

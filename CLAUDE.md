@@ -640,6 +640,15 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        de vide, une quinzaine de grandes îles de 50 à 150 blocs et des îlots, récifs, forêt pétrifiée, abîme ; pas de
        champs de cristaux dans cette zone (bruit de température à grande échelle). Pas d'entrée dans la dimension en
        jeu normal avant la 6b (naufrage).
+   - **Refonte de la 6a (21 décembre 2026, demandes de Luc ; poussée sur `main` à sa demande, pas encore compilée)** :
+     première génération refusée (« on dirait l'End »). Style A (grandes îles espacées, `make_rift_world.py` : `big`,
+     `coast`, `mask`, `surface`, `thickness`), îles ordinaires rapprochées (`ISLAND_LEVEL` 0,12, `ISLET_LEVEL` -0,4,
+     `COAST_REACH` 5, à vérifier sur carte), toutes en `rift_reefs`. Biomes à donjons sur des îles géantes
+     (`world/GiantIslands` : une par case de 2 048 blocs, rayon 360-440, biome au hasard, aucune à moins de 1 300 blocs
+     de l'aire ; densité `therift:giant_islands`, `RiftBiomeSource` sans multi-bruit ; debug `/rift giants`). Ciel refait
+     (`client/RiftSky` + `SkyTextures`, bruits calculés au premier rendu) : mer de nuages Y 12 et couche Y 232 suivant les
+     coordonnées du monde (deux passes : assombrissement puis lumière additive), tourbillon au zénith avec éclairs,
+     aurores, traînées plus rapides. Une autre version du ciel (`RiftSkyModel`) existe seulement dans la copie du PC de Luc.
 - **Jalon bonus (plus tard, décision de Luc du 7 décembre 2026)** : vrais portails transparents faits maison,
   compatibles avec Sable, qui montrent l'autre dimension en direct (comme Immersive Portals, qui est écarté). Très gros
   chantier (deux mondes chargés et dessinés côté client, découpe au bord de la faille). En attendant, la faille montre

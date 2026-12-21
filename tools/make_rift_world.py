@@ -68,24 +68,9 @@ DIMENSION_TYPE = {
     'effects': NS + ':rift',
 }
 
-# Climat : temperature -> foret petrifiee (froid), recifs, champs de cristaux (chaud) ; continents bas -> abime.
-ABYSS_BELOW = -0.35
-BIOME_POINTS = [
-    ('rift_reefs', [-0.15, 0.35]),
-    ('petrified_forest', [-1.0, -0.15]),
-    ('crystal_fields', [0.35, 1.0]),
-]
-
-
-def point(biome, temperature, continentalness):
-    return {'biome': NS + ':' + biome, 'parameters': {
-        'temperature': temperature, 'humidity': [-1.0, 1.0], 'continentalness': continentalness,
-        'erosion': 0.0, 'weirdness': 0.0, 'depth': 0.0, 'offset': 0.0}}
-
-
-points = [point(b, t, [ABYSS_BELOW, 1.0]) for b, t in BIOME_POINTS]
-points.append(point('abyss', [-1.0, 1.0], [-1.0, ABYSS_BELOW]))
-
+# Biomes (decision de Luc du 21 decembre 2026) : toutes les iles ordinaires sont des recifs flottants ; la foret
+# petrifiee, les champs de cristaux et l'abime sont des tres grandes iles (~800 blocs, comme l'ile de crash), une tous
+# les 2 048 blocs environ, biome tire au hasard (GiantIslands.java).
 DIMENSION = {
     'type': NS + ':rift',
     'generator': {
@@ -93,8 +78,11 @@ DIMENSION = {
         'settings': NS + ':rift',
         'biome_source': {
             'type': NS + ':rift',
+            'default_biome': NS + ':rift_reefs',
             'island_biome': NS + ':crash_island',
-            'biomes': {'type': 'minecraft:multi_noise', 'biomes': points},
+            'forest_biome': NS + ':petrified_forest',
+            'crystal_biome': NS + ':crystal_fields',
+            'abyss_biome': NS + ':abyss',
         },
     },
 }
@@ -104,11 +92,13 @@ DIMENSION = {
 # ---------------------------------------------------------------------------------------------------------------
 
 NOISES = {
-    'island_mask': (-7, [1.0, 0.7, 0.35, 0.15]),      # plan des grandes iles (~128 blocs)
-    'island_center': (-8, [1.0, 0.5]),                # hauteur du milieu des grandes iles
-    'high_mask': (-6, [1.0, 0.6, 0.3]),               # petites iles hautes (~64 blocs)
-    'high_center': (-7, [1.0, 0.5]),
-    'detail': (-5, [1.0, 0.5, 0.25, 0.12]),           # relief 3D (bords dechiquetes, surplombs)
+    'island_mask': (-8, [1.0, 1.0, 0.5, 0.25]),       # plan des grandes iles (~256 blocs)
+    'island_edge': (-6, [1.0, 0.5]),                  # bords decoupes des grandes iles
+    'islets': (-5, [1.0, 0.5]),                       # ilots, seulement pres des bords des grandes iles
+    'surface_base': (-10, [1.0, 0.5]),                # hauteur moyenne des iles (~1 000 blocs)
+    'hills': (-7, [1.0, 0.5, 0.25, 0.12]),            # collines sur les iles
+    'underside': (-4, [1.0, 0.5]),                    # dessous en stalactites
+    'detail': (-5, [1.0, 0.5, 0.25]),                 # relief 3D (surplombs, bords dechiquetes)
     'continents': (-9, [1.0, 0.5, 0.25]),             # zones d'abime (~512 blocs)
     'temperature': (-9, [1.0, 0.6, 0.3]),             # biomes
     'vegetation': (-8, [1.0, 0.5]),
@@ -143,33 +133,62 @@ def fmin(a, b):
     return {'type': 'minecraft:min', 'argument1': a, 'argument2': b}
 
 
+def clamp(a, lo, hi):
+    # minecraft:clamp n'accepte pas de reference en entree : passer par un add
+    if isinstance(a, str):
+        a = add(a, 0.0)
+    return {'type': 'minecraft:clamp', 'input': a, 'min': lo, 'max': hi}
+
+
+def fabs(a):
+    return {'type': 'minecraft:abs', 'argument': a}
+
+
 def grad(y0, y1, v0, v1):
     return {'type': 'minecraft:y_clamped_gradient', 'from_y': y0, 'to_y': y1, 'from_value': v0, 'to_value': v1}
 
 
+def ref(name):
+    return f'{NS}:rift/{name}'
+
+
 Y = grad(-64, 320, -64.0, 320.0)
 
-
-def layer(mask, center, mid, swing, top, bottom, weight, detail, offset):
-    """Etage d'iles : galettes centrees sur mid + swing x bruit, dessus plat (pente 1/top), dessous en cone (1/bottom)."""
-    d = add(Y, mul(-1.0, add(mid, mul(swing, flat(center)))))   # y - milieu de l'ile
-    return add(mul(weight, flat(mask)), mul(detail, f'{NS}:rift/detail'),
-               mul(-1.0 / top, fmax(d, 0.0)), mul(-1.0 / bottom, fmax(mul(-1.0, d), 0.0)), offset)
-
-
+# Style A (choix de Luc du 21 decembre 2026, apres une premiere version jugee trop proche de l'End) : grandes iles
+# de 200 a 500 blocs, epaisses, separees par de larges gouffres, quelques ilots seulement pres de leurs bords.
+# Tout est en blocs : la densite vaut min(surface - y, y - dessous), positive entre les deux.
+# Iles ordinaires rapprochees (demande de Luc du 21 decembre 2026, pour se deplacer plus facilement au debut) :
+# seuil plus bas et ilots-relais plus nombreux et plus loin des cotes (0,2 / -0,5 / 8 : 33 % de terre, gouffres de
+# 100 a 400 blocs).
+ISLAND_LEVEL = 0.12           # seuil du plan des iles ordinaires (plus haut = moins de terre)
+ISLET_LEVEL = -0.4            # seuil des ilots (plus haut = plus d'ilots)
+COAST_REACH = 5.0             # les ilots vont jusqu'a |big| < 1 / COAST_REACH de la cote
 DENSITY = {
+    # plan des iles (> 0 sur l'ile) ; l'ile de crash le fait tomber dans son emprise
+    # tres grandes iles (GiantIslands.java) : 1 au centre, 0 sur la cote, -1 loin
+    'giant': {'type': f'{NS}:giant_islands'},
+    # iles ordinaires, ecartees a ~150 blocs des tres grandes iles, puis reunion avec celles-ci
+    'big': fmax(add(flat('island_mask'), mul(0.12, flat('island_edge')), -ISLAND_LEVEL,
+                    mul(-3.0, fmax(add(ref('giant'), 0.3), 0.0)),
+                    {'type': f'{NS}:crash_island_mask'}),
+                mul(0.8, ref('giant'))),
+    # 1 sur la cote d'une grande ile, 0 a quelques dizaines de blocs de la
+    'coast': clamp(add(1.0, mul(-COAST_REACH, fabs(ref('big')))), 0.0, 1.0),
+    # ilots : seulement pres des cotes (loin des cotes, le terme vaut -1 : pas de terre)
+    'mask': fmax(ref('big'), add(mul(add(flat('islets'), ISLET_LEVEL), ref('coast')), ref('coast'), -1.0)),
+    # surface : niveau moyen 100 +/- 25, bombee vers le milieu des iles, collines
+    'surface': add(100.0, mul(25.0, flat('surface_base')), mul(30.0, clamp(ref('big'), 0.0, 1.0)),
+                   mul(14.0, flat('hills'))),
+    # epaisseur : 6 blocs au bord, jusqu'a 140 au milieu (dessous en cone), stalactites
+    'thickness': add(6.0, mul(140.0, clamp(ref('mask'), -1.0, 1.0)),
+                     mul(mul(18.0, flat('underside')), clamp(ref('mask'), 0.0, 1.0))),
     'detail': noise('detail', 1.0, 1.5),
-    'low_islands': layer('island_mask', 'island_center', 105.0, 30.0, 9.0, 38.0, 2.4, 0.35, -0.55),
-    'high_islands': layer('high_mask', 'high_center', 165.0, 14.0, 6.0, 20.0, 2.2, 0.3, -0.9),
-    # Abime : les iles disparaissent quand les continents descendent sous le seuil de l'abime
-    'abyss_bias': mul(3.0, fmin(add(flat('continents'), -ABYSS_BELOW), 0.0)),
 }
 FINAL = {'type': 'minecraft:interpolated', 'argument': add(
-    fmax(f'{NS}:rift/low_islands', f'{NS}:rift/high_islands'),
-    f'{NS}:rift/abyss_bias',
-    grad(ISLAND_MIN - 4, ISLAND_MIN + 16, -3.0, 0.0),
-    grad(ISLAND_MAX - 16, ISLAND_MAX + 4, 0.0, -3.0),
-    {'type': f'{NS}:crash_island_mask'},
+    fmin(add(ref('surface'), mul(-1.0, Y)), add(Y, mul(-1.0, ref('surface')), ref('thickness'))),
+    mul(3.0, ref('detail')),
+    grad(ISLAND_MIN - 4, ISLAND_MIN + 12, -60.0, 0.0),
+    grad(ISLAND_MAX - 12, ISLAND_MAX + 4, 0.0, -60.0),
 )}
 
 # Surface : herbe et terre de faille ; pierre des abimes sous les iles et dans l'abime (avec des taches d'herbe) ;
@@ -242,13 +261,15 @@ def in_biome(*mods):
     return list(mods) + [{'type': 'minecraft:biome'}]
 
 
-def surface(count, heightmap='MOTION_BLOCKING', rarity=None):
+def surface(count, heightmap='MOTION_BLOCKING', rarity=None, spread=True):
     mods = []
     if rarity:
         mods.append({'type': 'minecraft:rarity_filter', 'chance': rarity})
     if count != 1:
         mods.append({'type': 'minecraft:count', 'count': count})
-    mods += [{'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': heightmap}]
+    if spread:
+        mods.append({'type': 'minecraft:in_square'})
+    mods.append({'type': 'minecraft:heightmap', 'heightmap': heightmap})
     return mods
 
 
@@ -356,7 +377,7 @@ add_feature('raw_generation', 'crash_island', 'crash_island')
 
 add_feature('lakes', feature('rift_water_lake', 'minecraft:lake',
                              {'fluid': simple(block('rift_water', level=0)), 'barrier': simple(STONE)},
-                             surface(1, 'WORLD_SURFACE_WG', rarity=5)), R, P)
+                             surface(1, 'WORLD_SURFACE_WG', rarity=5, spread=False)), R, P)  # lac : lit le biome a 15 blocs, pas d'in_square
 add_feature('local_modifications', feature('crystal_boulder', 'minecraft:forest_rock',
                                            {'state': block('rift_crystal_block')}, surface(2)), C)
 
