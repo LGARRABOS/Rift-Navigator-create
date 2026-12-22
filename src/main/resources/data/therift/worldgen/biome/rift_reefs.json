@@ -26,7 +26,57 @@
       "replace_current_music": false
     }
   },
-  "spawners": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "therift:rift_gleaner",
+        "weight": 8,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "therift:cloud_bird",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "therift:rift_ray",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "ambient": [
+      {
+        "type": "therift:rift_firefly",
+        "weight": 8,
+        "minCount": 4,
+        "maxCount": 8
+      },
+      {
+        "type": "therift:prism_moth",
+        "weight": 8,
+        "minCount": 3,
+        "maxCount": 6
+      },
+      {
+        "type": "therift:isle_glider",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "therift:rift_fish",
+        "weight": 10,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ]
+  },
+  "creature_spawn_probability": 0.08,
   "spawn_costs": {},
   "carvers": {
     "air": [

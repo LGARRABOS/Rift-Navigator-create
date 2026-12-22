@@ -108,6 +108,23 @@
           "value": "therift:chests/crash_island/journals_warehouse_parts"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "therift:blueprint",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "therift:blueprint_machine": "therift:rift_conduit_t1"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "random_sequence": "therift:chests/crash_island/warehouse_parts"

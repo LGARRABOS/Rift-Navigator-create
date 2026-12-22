@@ -1,0 +1,181 @@
+package fr.luc.therift.dimension.compat;
+
+import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.content.CrystalContent;
+import fr.luc.therift.dimension.content.ItemContent;
+import fr.luc.therift.dimension.content.MachineContent;
+import fr.luc.therift.dimension.machine.MachineKind;
+import fr.luc.therift.dimension.machine.MachineRecipe;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
+import mezz.jei.api.ingredients.subtypes.UidContext;
+import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.ItemLike;
+
+/**
+ * JEI (optionnel) pour les machines de faille : une categorie par machine a recettes, les machines comme catalyseurs des
+ * categories de Create qu'elles savent lire, un plan distinct par machine.
+ */
+@JeiPlugin
+public final class DimensionJei implements IModPlugin {
+    private static final List<MachineKind> KINDS = Arrays.stream(MachineKind.values()).filter(MachineKind::hasRecipes).toList();
+
+    @Override
+    public ResourceLocation getPluginUid() {
+        return TheRift.id("dimension_jei_plugin");
+    }
+
+    private static RecipeType<MachineRecipe> type(MachineKind kind) {
+        return RecipeType.create(TheRift.MOD_ID, "machine_" + kind.name().toLowerCase(Locale.ROOT), MachineRecipe.class);
+    }
+
+    @Override
+    public void registerItemSubtypes(ISubtypeRegistration registration) {
+        registration.registerSubtypeInterpreter(ItemContent.BLUEPRINT.get(), new ISubtypeInterpreter<ItemStack>() {
+            @Override
+            public Object getSubtypeData(ItemStack stack, UidContext context) {
+                return stack.get(ItemContent.BLUEPRINT_MACHINE.get());
+            }
+
+            @Override
+            public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+                return String.valueOf(stack.get(ItemContent.BLUEPRINT_MACHINE.get()));
+            }
+        });
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        KINDS.forEach(kind -> registration.addRecipeCategories(new Category(kind, registration.getJeiHelpers().getGuiHelper())));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        KINDS.forEach(kind -> registration.addRecipeCatalyst(MachineContent.blockOf(kind), type(kind)));
+        create(registration, MachineKind.CRUSHER, "crushing", "milling");
+        create(registration, MachineKind.PRESS, "pressing");
+        create(registration, MachineKind.MIXER, "mixing");
+        create(registration, MachineKind.WORKSHOP, "mechanical_crafting");
+    }
+
+    private static void create(IRecipeCatalystRegistration registration, MachineKind kind, String... names) {
+        for (String name : names) {
+            registration.getJeiHelpers().getRecipeType(ResourceLocation.fromNamespaceAndPath("create", name))
+                    .ifPresent(type -> registration.addRecipeCatalyst(MachineContent.blockOf(kind), type));
+        }
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+        if (Minecraft.getInstance().level != null) {
+            // nos recettes seulement : celles de Create ont deja leur categorie
+            KINDS.forEach(kind -> registration.addRecipes(type(kind), Minecraft.getInstance().level.getRecipeManager()
+                    .getAllRecipesFor(MachineContent.RECIPE_TYPES.get(kind).get()).stream().map(RecipeHolder::value).toList()));
+        }
+        info(registration, "condenser", MachineContent.RIFT_CONDENSER.get(), CrystalContent.RIFT_DUST.get(), ItemContent.RIFT_CRYSTAL.get());
+        info(registration, "battery", MachineContent.RIFT_BATTERY.get());
+        info(registration, "conduit", MachineContent.RIFT_CONDUIT_T1.get(), MachineContent.RIFT_CONDUIT_T2.get(), MachineContent.RIFT_CONDUIT_T3.get());
+        info(registration, "drill", MachineContent.RIFT_DRILL.get());
+        info(registration, "converter", MachineContent.ROTATION_TO_RIFT_CONVERTER.get(), MachineContent.RIFT_TO_ROTATION_CONVERTER.get());
+        registration.addIngredientInfo(MachineContent.BLUEPRINTS.stream()
+                .map(id -> fr.luc.therift.dimension.content.BlueprintItem.of(TheRift.id(id))).toList(), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.therift.info.blueprint"));
+    }
+
+    private static void info(IRecipeRegistration registration, String key, ItemLike... items) {
+        for (ItemLike item : items) {
+            registration.addIngredientInfo(item, Component.translatable("jei.therift.info.machine." + key));
+        }
+    }
+
+    private static final class Category implements IRecipeCategory<MachineRecipe> {
+        private final MachineKind kind;
+        private final IDrawable icon;
+
+        Category(MachineKind kind, IGuiHelper helper) {
+            this.kind = kind;
+            this.icon = helper.createDrawableItemLike(MachineContent.blockOf(kind));
+        }
+
+        @Override
+        public RecipeType<MachineRecipe> getRecipeType() {
+            return type(kind);
+        }
+
+        @Override
+        public Component getTitle() {
+            return MachineContent.blockOf(kind).getName();
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public int getWidth() {
+            return 160;
+        }
+
+        @Override
+        public int getHeight() {
+            return kind == MachineKind.WORKSHOP ? 66 : 50;
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder builder, MachineRecipe recipe, IFocusGroup focuses) {
+            final int columns = kind == MachineKind.WORKSHOP ? 4 : 3;
+            for (int i = 0; i < recipe.ingredients().size(); i++) {
+                builder.addInputSlot(2 + i % columns * 18, 2 + i / columns * 18).setStandardSlotBackground()
+                        .addItemStacks(List.of(recipe.ingredients().get(i).getItems()));
+            }
+            recipe.fluid().ifPresent(fluid -> builder.addInputSlot(58, 2).setStandardSlotBackground()
+                    .setFluidRenderer(fluid.amount(), true, 16, 16)
+                    .addIngredients(NeoForgeTypes.FLUID_STACK, List.of(fluid.getFluids())));
+            int i = 0;
+            for (MachineRecipe.Result result : recipe.results()) {
+                final var slot = builder.addOutputSlot(112 + i % 2 * 20, 2 + i / 2 * 18).setStandardSlotBackground().addItemStack(result.stack());
+                if (result.chance() < 1) {
+                    slot.addRichTooltipCallback((view, tooltip) -> tooltip.add(
+                            Component.translatable("machine.therift.chance", Math.round(result.chance() * 100))));
+                }
+                i++;
+            }
+            if (!recipe.fluidResult().isEmpty()) {
+                builder.addOutputSlot(112 + i % 2 * 20, 2 + i / 2 * 18).setStandardSlotBackground()
+                        .setFluidRenderer(recipe.fluidResult().getAmount(), true, 16, 16)
+                        .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.fluidResult());
+            }
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder builder, MachineRecipe recipe, IFocusGroup focuses) {
+            builder.addRecipeArrow().setPosition(82, 3);
+            builder.addText(Component.translatable("machine.therift.recipe", String.format(Locale.ROOT, "%.2f", recipe.energy() / 1000f),
+                            recipe.duration() / 20), 160, 10)
+                    .setPosition(0, getHeight() - 10).setColor(0xFF404040).setTextAlignment(HorizontalAlignment.CENTER);
+        }
+    }
+}

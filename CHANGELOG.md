@@ -4,7 +4,26 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- **Natural rifts** (off by default, `naturalRifts.enabled` in `therift-dimension-server.toml`): once the Ender Dragon has been
+  defeated, a rift sometimes opens near a player, pulls them in and drops them on the crash island.
+- Dying in The Rift keeps inventory and experience; you wake up in your bed there, or in the colony.
+- The Distress Beacon opens a rift for your friends where you came in; the Return Beacon brings you home.
+- **Rift machines**: the condenser gathers rift energy in The Rift or burns rift dust and crystals; conduits carry it to the
+  battery (which recharges cells), crusher, press, mixer, workshop and drill. Hoppers feed them from the top and sides and
+  empty them from below. JEI and Jade are supported. Settings in the `machines` section of the config.
+- Crafting a machine needs its blueprint, which is not used up: look in the colony warehouse and in ruins.
+- The colony's broken condenser can be repaired with iron, copper and rift crystals.
+- **Peaceful creatures**: Rift Gleaner, Crystal Turtle (shear it for shards), Cloud Bird, Rift Fish, Rift Firefly, Prism Moth,
+  Isle Glider, the very rare Sky Whale, and the Rift Ray: tame it with Rift Berries, saddle it and fly where you look. A tired
+  ray lands by itself and never drops you into the void. New food, eggs, fish bucket and Rift Ray Saddle.
+- **Hostile creatures** in the three dungeon biomes, twice as frequent when the rift goes dark: Petrified Sentinel, Crystal Bramble
+  and Bark Larva; Shard Swarm, Prismatic Strider and Crystal Shooter; Abyss Prowler, Void Jelly and Torn Shade. Health, damage and
+  numbers are set in the `monsters` section of the config. None spawns on the crash island.
+- Converters turn Create rotation into rift energy and back (a quarter is lost each way), and rift machines also read
+  crushing, milling, pressing, mixing and mechanical crafting recipes. Sequenced assembly is not supported.
+- New Rift Alloy (ingot, nugget, sheet), the metal of the rift machines.
 - The ship now waits inside the arrival rift during the vortex and flies out of it when the vortex ends.
+- Fixed: a ship with players aboard came to rest tilted by about 14 degrees after a jump. It is now kept level until it stops.
 - The rift interior is drawn as the same swirling vortex.
 - The vortex is now a swirling tunnel of blue-grey clouds with a violet heart and lightning flashes.
 - **Rift vortex replaces subspace**: the ship now jumps straight to the anchor. Players aboard see a full-screen

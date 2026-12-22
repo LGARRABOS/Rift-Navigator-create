@@ -45,8 +45,6 @@ public final class RiftNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.showConsole(payload)));
         registrar.playToClient(JumpSettlePayload.TYPE, JumpSettlePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.settleAfterJump(payload.ticks())));
-        registrar.playToClient(PassagePayload.TYPE, PassagePayload.CODEC,
-                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.passage(payload)));
         registrar.playToClient(AnchorScanPayload.TYPE, AnchorScanPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.showAnchorScan(payload)));
         registrar.playToServer(AnchorSettingsPayload.TYPE, AnchorSettingsPayload.CODEC,

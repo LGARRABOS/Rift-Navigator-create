@@ -53,6 +53,13 @@ public final class ArrivalHold {
         }
         if (push > 0 && exit.lengthSquared() > 1.0e-6) {
             ShipStabilizer.holdStill(level, ship, exit);
+            if (push == 1) {
+                // La remise a plat lancee au saut s'est usee pendant l'attente : sans celle-ci, la trainee fait basculer
+                // le vaisseau pendant qu'il freine, et il s'immobilise penche (14 degres vus avec un joueur a bord).
+                ShipStabilizer.hold(level, shipId, ShipStabilizer.AFTER_JUMP_TICKS,
+                        ShipStabilizer.levelTarget(ship.logicalPose().orientation()));
+                return;
+            }
             DeferredRiderMoves.later(1, () -> step(level, shipId, 0, push - 1, exit, null));
         }
     }

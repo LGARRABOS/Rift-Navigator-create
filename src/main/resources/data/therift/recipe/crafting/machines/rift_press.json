@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SOS",
+    "SPS",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "item": "therift:rift_alloy_sheet"
+    },
+    "O": {
+      "item": "minecraft:piston"
+    },
+    "B": {
+      "tag": "c:storage_blocks/iron"
+    },
+    "P": {
+      "type": "neoforge:components",
+      "items": "therift:blueprint",
+      "components": {
+        "therift:blueprint_machine": "therift:rift_press"
+      }
+    }
+  },
+  "result": {
+    "id": "therift:rift_press",
+    "count": 1
+  }
+}

@@ -2,44 +2,76 @@ package fr.luc.therift.dimension.content;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.RiftDimension;
+import fr.luc.therift.dimension.machine.BatteryBlockEntity;
+import fr.luc.therift.dimension.machine.CondenserBlockEntity;
+import fr.luc.therift.dimension.machine.DrillBlockEntity;
+import fr.luc.therift.dimension.machine.MachineBlockEntity;
+import fr.luc.therift.dimension.machine.MachineKind;
+import fr.luc.therift.dimension.machine.MachineMenu;
+import fr.luc.therift.dimension.machine.MachineRecipe;
+import fr.luc.therift.dimension.machine.ProcessorBlockEntity;
+import fr.luc.therift.dimension.machine.RiftNetworks;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Machines du Rift Create (modeles du fil Blockbench valides par Luc le 20 decembre 2026, {@code blockbench/machines} :
- * {@code PARTS.md} decrit les parties animees). Blocs et etats seulement : l'energie de faille (UC, conduits, batterie),
- * les recettes et les convertisseurs vers la rotation de Create viendront plus tard. Pas d'import de Create ici : les
- * convertisseurs ne sont que des blocs, leur lien avec la rotation sera fait cote navigation / compat. Ressources par
- * {@code tools/make_machines.py}.
+ * Machines de faille (modeles du fil Blockbench valides par Luc le 20 decembre 2026, {@code blockbench/machines} ;
+ * {@code PARTS.md} decrit les parties animees) : blocs, entites de bloc, types de recettes, menu. Le fonctionnement est dans
+ * {@code dimension/machine}. Pas d'import de Create : les convertisseurs vers la rotation sont de simples blocs, remplaces
+ * par {@code fr.luc.therift.create} ({@link #converters}) et caches sans lui. Ressources par {@code tools/make_machines.py}.
  */
 public final class MachineContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
     private static final List<Supplier<? extends Item>> TAB_ORDER = new ArrayList<>();
 
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TheRift.MOD_ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, TheRift.MOD_ID);
+    private static final DeferredRegister<RecipeType<?>> TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, TheRift.MOD_ID);
+    private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, TheRift.MOD_ID);
+
+    /** Fabrique des convertisseurs, donnee par la partie Create avant l'enregistrement : (vers la faille ?, proprietes). */
+    public static BiFunction<Boolean, BlockBehaviour.Properties, Block> converters = (toRift, p) -> new RiftMachineBlock(p);
+
     public static final DeferredBlock<RiftMachineBlock.Condenser> RIFT_CONDENSER = block("rift_condenser",
             RiftMachineBlock.Condenser::new, machine().lightLevel(s -> s.getValue(RiftMachineBlock.Condenser.BROKEN) ? 0 : 7));
     public static final DeferredBlock<RiftMachineBlock.Battery> RIFT_BATTERY = block("rift_battery",
             RiftMachineBlock.Battery::new, machine().lightLevel(s -> s.getValue(RiftMachineBlock.Battery.LEVEL) * 2));
     public static final DeferredBlock<RiftConduitBlock> RIFT_CONDUIT_T1 = block("rift_conduit_t1",
-            p -> new RiftConduitBlock(3 / 16f, p), conduit());
+            p -> new RiftConduitBlock(1, p), conduit());
     public static final DeferredBlock<RiftConduitBlock> RIFT_CONDUIT_T2 = block("rift_conduit_t2",
-            p -> new RiftConduitBlock(4 / 16f, p), conduit());
+            p -> new RiftConduitBlock(2, p), conduit());
     public static final DeferredBlock<RiftConduitBlock> RIFT_CONDUIT_T3 = block("rift_conduit_t3",
-            p -> new RiftConduitBlock(5 / 16f, p), conduit());
+            p -> new RiftConduitBlock(3, p), conduit());
     public static final DeferredBlock<RiftMachineBlock> RIFT_CRUSHER = block("rift_crusher", RiftMachineBlock::new, machine());
     public static final DeferredBlock<RiftMachineBlock> RIFT_PRESS = block("rift_press", RiftMachineBlock::new, machine());
     public static final DeferredBlock<RiftMachineBlock> RIFT_MIXER = block("rift_mixer", RiftMachineBlock::new, machine());
@@ -49,26 +81,102 @@ public final class MachineContent {
             machine().lightLevel(s -> 5));
     public static final DeferredBlock<RiftMachineBlock> RIFT_PROTECTOR = block("rift_protector", RiftMachineBlock::new,
             machine().lightLevel(s -> 9));
-    public static final DeferredBlock<RiftMachineBlock> ROTATION_TO_RIFT_CONVERTER = block("rotation_to_rift_converter",
-            RiftMachineBlock::new, machine());
-    public static final DeferredBlock<RiftMachineBlock> RIFT_TO_ROTATION_CONVERTER = block("rift_to_rotation_converter",
-            RiftMachineBlock::new, machine());
+    public static final DeferredBlock<Block> ROTATION_TO_RIFT_CONVERTER = block("rotation_to_rift_converter",
+            p -> converters.apply(true, p), machine());
+    public static final DeferredBlock<Block> RIFT_TO_ROTATION_CONVERTER = block("rift_to_rotation_converter",
+            p -> converters.apply(false, p), machine());
     /** Ancre de The Rift (modele du fil Blockbench ; role a definir avec la version independante). */
     public static final DeferredBlock<RiftMachineBlock> THE_RIFT_ANCHOR = block("the_rift_anchor", RiftMachineBlock::new,
             machine().lightLevel(s -> 8));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CondenserBlockEntity>> CONDENSER_BE = ENTITIES.register(
+            "rift_condenser", () -> BlockEntityType.Builder.of(CondenserBlockEntity::new, RIFT_CONDENSER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY_BE = ENTITIES.register(
+            "rift_battery", () -> BlockEntityType.Builder.of(BatteryBlockEntity::new, RIFT_BATTERY.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorBlockEntity>> PROCESSOR_BE = ENTITIES.register(
+            "rift_processor", () -> BlockEntityType.Builder.of(ProcessorBlockEntity::new, RIFT_CRUSHER.get(), RIFT_PRESS.get(),
+                    RIFT_MIXER.get(), RIFT_WORKSHOP.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DrillBlockEntity>> DRILL_BE = ENTITIES.register(
+            "rift_drill", () -> BlockEntityType.Builder.of(DrillBlockEntity::new, RIFT_DRILL.get()).build(null));
+    public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> MACHINE_MENU = MENUS.register("machine",
+            () -> IMenuTypeExtension.create(MachineMenu::new));
+
+    /** Types de recettes {@code therift:crushing}, {@code pressing}, {@code mixing} et {@code workshop}. */
+    public static final Map<MachineKind, DeferredHolder<RecipeType<?>, RecipeType<MachineRecipe>>> RECIPE_TYPES = new EnumMap<>(MachineKind.class);
+    public static final Map<MachineKind, DeferredHolder<RecipeSerializer<?>, MachineRecipe.Serializer>> RECIPE_SERIALIZERS = new EnumMap<>(MachineKind.class);
+
+    static {
+        Map.of(MachineKind.CRUSHER, "crushing", MachineKind.PRESS, "pressing", MachineKind.MIXER, "mixing", MachineKind.WORKSHOP, "workshop")
+                .forEach((kind, name) -> {
+                    RECIPE_TYPES.put(kind, TYPES.register(name, () -> RecipeType.simple(TheRift.id(name))));
+                    RECIPE_SERIALIZERS.put(kind, SERIALIZERS.register(name, () -> new MachineRecipe.Serializer(kind)));
+                });
+    }
+
+    /** Machines qui demandent un plan, dans l'ordre de l'onglet creatif. */
+    public static final List<String> BLUEPRINTS = List.of("rift_condenser", "rift_conduit_t1", "rift_battery", "rift_press",
+            "rift_drill", "rift_crusher", "rift_mixer", "rift_workshop");
+
     private MachineContent() {
+    }
+
+    public static MachineKind kindOf(BlockState state) {
+        return state.is(RIFT_PRESS.get()) ? MachineKind.PRESS : state.is(RIFT_MIXER.get()) ? MachineKind.MIXER
+                : state.is(RIFT_WORKSHOP.get()) ? MachineKind.WORKSHOP : MachineKind.CRUSHER;
+    }
+
+    /** Machine de chaque sorte (recettes de JEI). */
+    public static Block blockOf(MachineKind kind) {
+        return switch (kind) {
+            case CONDENSER -> RIFT_CONDENSER.get();
+            case BATTERY -> RIFT_BATTERY.get();
+            case CRUSHER -> RIFT_CRUSHER.get();
+            case PRESS -> RIFT_PRESS.get();
+            case MIXER -> RIFT_MIXER.get();
+            case DRILL -> RIFT_DRILL.get();
+            case WORKSHOP -> RIFT_WORKSHOP.get();
+        };
+    }
+
+    /** Entite du bloc, ou null pour les blocs sans fonctionnement (protecteur, ancre). */
+    @Nullable
+    public static BlockEntity createEntity(BlockPos pos, BlockState state) {
+        for (Supplier<? extends BlockEntityType<?>> type : List.<Supplier<? extends BlockEntityType<?>>>of(CONDENSER_BE, BATTERY_BE, PROCESSOR_BE, DRILL_BE)) {
+            if (type.get().isValid(state)) {
+                return type.get().create(pos, state);
+            }
+        }
+        return null;
+    }
+
+    private static void capabilities(RegisterCapabilitiesEvent event) {
+        capabilities(event, CONDENSER_BE.get());
+        capabilities(event, BATTERY_BE.get());
+        capabilities(event, PROCESSOR_BE.get());
+        capabilities(event, DRILL_BE.get());
+    }
+
+    private static <T extends MachineBlockEntity> void capabilities(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (machine, side) -> machine.automation(side));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, (machine, side) -> machine.tank());
     }
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        ENTITIES.register(modBus);
+        MENUS.register(modBus);
+        TYPES.register(modBus);
+        SERIALIZERS.register(modBus);
         modBus.addListener(MachineContent::fillTab);
+        modBus.addListener((RegisterCapabilitiesEvent event) -> capabilities(event));
+        RiftNetworks.register();
     }
 
     private static void fillTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey().equals(RiftDimension.TAB.getKey())) {
             TAB_ORDER.forEach(item -> event.accept(item.get()));
+            BLUEPRINTS.forEach(machine -> event.accept(BlueprintItem.of(TheRift.id(machine))));
         }
     }
 

@@ -1,5 +1,6 @@
 package fr.luc.therift.navigation.content;
 
+import fr.luc.therift.dimension.content.RiftCellItem;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;

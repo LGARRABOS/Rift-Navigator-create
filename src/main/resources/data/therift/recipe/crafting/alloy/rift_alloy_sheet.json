@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:ingots/rift_alloy"
+    },
+    {
+      "tag": "c:ingots/rift_alloy"
+    }
+  ],
+  "result": {
+    "id": "therift:rift_alloy_sheet",
+    "count": 2
+  }
+}

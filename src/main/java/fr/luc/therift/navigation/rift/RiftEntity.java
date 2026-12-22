@@ -1,5 +1,6 @@
 package fr.luc.therift.navigation.rift;
 
+import fr.luc.therift.dimension.rift.RiftView;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import fr.luc.therift.navigation.jump.JumpService;
 import net.minecraft.nbt.CompoundTag;
@@ -28,7 +29,7 @@ import java.util.UUID;
  * </ul>
  * Purement visuelle cote client (pas de collision). Non sauvegardee : une faille ouverte disparait au redemarrage.
  */
-public class RiftEntity extends Entity {
+public class RiftEntity extends Entity implements RiftView {
 
     /** Duree de l'animation de fermeture (et d'ouverture d'une faille d'arrivee), en ticks. */
     public static final int ANIM_TICKS = 20;
@@ -48,8 +49,6 @@ public class RiftEntity extends Entity {
     private static final EntityDataAccessor<Integer> CLOSING_AT = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
     /** Fissure d'annonce (alerte d'arrivee) : avancement de la charge, ou -1 pour une vraie faille. */
     private static final EntityDataAccessor<Float> PREVIEW = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
-    /** Part de l'ouverture occupee par la fissure seule (voir le rendu) : une annonce ne va pas plus loin. */
-    public static final float CRACK_END = 0.35f;
     /** Duree de l'ouverture, en ticks. */
     private static final EntityDataAccessor<Integer> OPEN_ANIM = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
 
@@ -262,7 +261,7 @@ public class RiftEntity extends Entity {
             if (isPreview()) {
                 shownPreview += (entityData.get(PREVIEW) - shownPreview) * 0.08f;
             }
-            RiftEffects.clientTick(this);
+            fr.luc.therift.dimension.rift.RiftEffects.clientTick(this);
             if (!isPreview() && !isClosing()) {
                 // La faille ouverte gronde : on ne s'en approche pas par erreur. Portee : 16 x volume blocs.
                 fr.luc.therift.navigation.client.ClientHooks.loop(this,
@@ -312,15 +311,9 @@ public class RiftEntity extends Entity {
         return new AABB(getX() - ex, getY() - ey, getZ() - ez, getX() + ex, getY() + ey, getZ() + ez);
     }
 
-    /**
-     * Axes du plan de la faille : [0] = largeur, [1] = hauteur. La hauteur suit la verticale du monde, sauf pour
-     * une faille horizontale (vaisseau qui monte ou descend), ou elle suit le nord.
-     */
+    /** Axes du plan de la faille, voir {@link fr.luc.therift.dimension.rift.RiftShape#axes}. */
     public static Vec3[] axes(Vec3 normal) {
-        final Vec3 reference = Math.abs(normal.y) > 0.9 ? new Vec3(0, 0, -1) : new Vec3(0, 1, 0);
-        final Vec3 widthAxis = reference.cross(normal).normalize();
-        final Vec3 heightAxis = normal.cross(widthAxis).normalize();
-        return new Vec3[]{widthAxis, heightAxis};
+        return fr.luc.therift.dimension.rift.RiftShape.axes(normal);
     }
 
     @Override

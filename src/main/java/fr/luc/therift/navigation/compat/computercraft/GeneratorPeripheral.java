@@ -4,7 +4,7 @@ import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import fr.luc.therift.navigation.anchor.AnchorRecord;
 import fr.luc.therift.navigation.anchor.AnchorRegistry;
-import fr.luc.therift.navigation.content.RiftCellItem;
+import fr.luc.therift.dimension.content.RiftCellItem;
 import fr.luc.therift.navigation.content.RiftGeneratorBlockEntity;
 import net.minecraft.world.item.ItemStack;
 

@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 /**
  * Plan : un seul modele, la machine dessinee est dans le data component {@link ItemContent#BLUEPRINT_MACHINE}
- * (identifiant de l'objet de la machine). Son usage (reconstruire les machines de l'ile de crash) viendra a l'etape 6b.
+ * (identifiant de l'objet de la machine). Demande dans la recette de la machine, et rendu apres.
  */
 public class BlueprintItem extends Item {
     public BlueprintItem(Properties properties) {
@@ -23,6 +23,17 @@ public class BlueprintItem extends Item {
         ItemStack stack = new ItemStack(ItemContent.BLUEPRINT.get());
         stack.set(ItemContent.BLUEPRINT_MACHINE.get(), machine);
         return stack;
+    }
+
+    /** Un plan sert autant de fois qu'on veut : il reste dans la grille. */
+    @Override
+    public boolean hasCraftingRemainingItem(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public ItemStack getCraftingRemainingItem(ItemStack stack) {
+        return stack.copyWithCount(1);
     }
 
     @Override

@@ -61,8 +61,7 @@ public final class CrashIslandFeature extends Feature<NoneFeatureConfiguration> 
             if (box.isInside(info.pos()) && info.nbt() != null
                     && info.nbt().getString("metadata").startsWith(TheRift.MOD_ID + ":")) {
                 final String id = info.nbt().getString("metadata");
-                level.setBlock(info.pos(), (id.equals(CrashIsland.LANDING_CENTER) ? TerrainContent.RIFT_GRASS_BLOCK.get()
-                        : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+                level.setBlock(info.pos(), CrashIsland.replacement(id), Block.UPDATE_CLIENTS);
                 RiftWorldData.markLater(id, info.pos().immutable());
             }
         }

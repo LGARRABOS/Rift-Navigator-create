@@ -10,27 +10,10 @@
     },
     {
       "when": {
-        "facing": "north"
-      },
-      "apply": {
-        "model": "therift:block/rift_workshop_hologram"
-      }
-    },
-    {
-      "when": {
         "facing": "east"
       },
       "apply": {
         "model": "therift:block/rift_workshop",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east"
-      },
-      "apply": {
-        "model": "therift:block/rift_workshop_hologram",
         "y": 90
       }
     },
@@ -45,28 +28,10 @@
     },
     {
       "when": {
-        "facing": "south"
-      },
-      "apply": {
-        "model": "therift:block/rift_workshop_hologram",
-        "y": 180
-      }
-    },
-    {
-      "when": {
         "facing": "west"
       },
       "apply": {
         "model": "therift:block/rift_workshop",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west"
-      },
-      "apply": {
-        "model": "therift:block/rift_workshop_hologram",
         "y": 270
       }
     }

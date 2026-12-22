@@ -2,10 +2,12 @@ package fr.luc.therift.dimension;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.command.DimensionCommands;
+import fr.luc.therift.dimension.content.AlloyContent;
 import fr.luc.therift.dimension.content.BiomeContent;
 import fr.luc.therift.dimension.content.CrystalContent;
 import fr.luc.therift.dimension.content.DecoContent;
 import fr.luc.therift.dimension.content.DungeonContent;
+import fr.luc.therift.dimension.content.EnergyContent;
 import fr.luc.therift.dimension.content.FloraContent;
 import fr.luc.therift.dimension.content.ItemContent;
 import fr.luc.therift.dimension.content.MachineContent;
@@ -14,12 +16,17 @@ import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.TerrainContent;
 import fr.luc.therift.dimension.content.TravelContent;
 import fr.luc.therift.dimension.content.WoodContent;
+import fr.luc.therift.dimension.entity.RiftCreatures;
+import fr.luc.therift.dimension.network.DimensionNetwork;
+import fr.luc.therift.dimension.rift.RiftTravel;
 import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -29,8 +36,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * dimension {@code therift:rift} ({@link RiftWorld}).
  * <p>
  * Regle de separation (demande de Luc du 20 decembre 2026 : une version de The Rift sans Create: Aeronautics sera
- * publiee plus tard) : rien dans {@code fr.luc.therift.dimension} n'importe {@code fr.luc.therift.navigation}, Sable,
- * Simulated ou Aeronautics. La navigation peut utiliser la dimension, jamais l'inverse.
+ * publiee plus tard) : rien dans {@code fr.luc.therift.dimension} n'importe {@code fr.luc.therift.navigation}, Create,
+ * Sable, Simulated ou Aeronautics. La navigation peut utiliser la dimension, jamais l'inverse.
  */
 public final class RiftDimension {
     private static final DeferredRegister<CreativeModeTab> TABS =
@@ -46,7 +53,10 @@ public final class RiftDimension {
     private RiftDimension() {
     }
 
-    public static void register(IEventBus modBus) {
+    public static void register(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, DimensionConfig.SPEC, DimensionConfig.FILE);
+        modBus.addListener(DimensionNetwork::register);
+        RiftTravel.register(modBus);
         TABS.register(modBus);
         DecoContent.register(modBus);
         TerrainContent.register(modBus);
@@ -56,9 +66,13 @@ public final class RiftDimension {
         MechanicsContent.register(modBus);
         DungeonContent.register(modBus);
         ItemContent.register(modBus);
+        AlloyContent.register(modBus);
+        EnergyContent.register(modBus);
         TravelContent.register(modBus);
         MachineContent.register(modBus);
         BiomeContent.register(modBus);
+        RiftCreatures.register(modBus);
+        fr.luc.therift.dimension.loot.RiftFishing.register(modBus);
         SoundContent.register(modBus);
         RiftWorld.register(modBus);
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);

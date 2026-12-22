@@ -1,22 +1,36 @@
 package fr.luc.therift.dimension.content;
 
 import com.mojang.serialization.MapCodec;
+import fr.luc.therift.dimension.machine.CondenserBlockEntity;
+import fr.luc.therift.dimension.machine.DrillBlockEntity;
+import fr.luc.therift.dimension.machine.MachineBehavior;
+import fr.luc.therift.dimension.machine.MachineBlockEntity;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.fluids.FluidUtil;
 
 /**
  * Machine du Rift Create (modeles du fil Blockbench, face au nord), tournee vers le joueur a la pose. Les parties animees
- * (roues, tete, fouet, hologramme, cristal) sont dessinees fixes par le blockstate en attendant leur rendu anime.
- * Variantes : {@link Condenser} (etat en panne) et {@link Battery} (jauge 0 a 4). Le fonctionnement (energie de faille en
- * UC, recettes, conduits) viendra plus tard.
+ * (roues, tete, fouet, hologramme) sont dessinees par {@code dimension/client/MachineRenderer}. Variantes :
+ * {@link Condenser} (etat en panne), {@link Battery} (jauge 0 a 4) et {@link Drill} (six directions). Le fonctionnement est
+ * dans {@code dimension/machine}, branche par {@link MachineBehavior}.
  */
-public class RiftMachineBlock extends HorizontalDirectionalBlock {
+public class RiftMachineBlock extends HorizontalDirectionalBlock implements MachineBehavior {
     public RiftMachineBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaults(stateDefinition.any().setValue(FACING, Direction.NORTH)));
@@ -41,6 +55,31 @@ public class RiftMachineBlock extends HorizontalDirectionalBlock {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        return open(level, pos, player);
+    }
+    
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        removed(state, level, pos, newState);
+        super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                              InteractionHand hand, BlockHitResult hit) {
+        // seau : remplit ou vide la cuve du melangeur
+        if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine && machine.tank() != null
+                && FluidUtil.getFluidHandler(stack).isPresent()) {
+            if (!level.isClientSide) {
+                FluidUtil.interactWithFluidHandler(player, hand, machine.tank());
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     /** Condensateur de faille : {@code broken} pour celui de l'entrepot du village, a reparer. */
     public static class Condenser extends RiftMachineBlock {
         public static final BooleanProperty BROKEN = BooleanProperty.create("broken");
@@ -62,6 +101,18 @@ public class RiftMachineBlock extends HorizontalDirectionalBlock {
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(FACING, BROKEN);
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                                  InteractionHand hand, BlockHitResult hit) {
+            if (!state.getValue(BROKEN)) {
+                return super.useItemOn(stack, state, level, pos, player, hand, hit);
+            }
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof CondenserBlockEntity condenser) {
+                condenser.repair(player, stack);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
     }
 
@@ -90,7 +141,7 @@ public class RiftMachineBlock extends HorizontalDirectionalBlock {
     }
 
     /** Foreuse : tournee dans les six directions (le foret pointe vers l'avant). */
-    public static class Drill extends net.minecraft.world.level.block.DirectionalBlock {
+    public static class Drill extends net.minecraft.world.level.block.DirectionalBlock implements MachineBehavior {
         public Drill(Properties properties) {
             super(properties);
             registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
@@ -110,6 +161,24 @@ public class RiftMachineBlock extends HorizontalDirectionalBlock {
         public BlockState getStateForPlacement(BlockPlaceContext context) {
             return defaultBlockState().setValue(FACING, context.getNearestLookingDirection());
         }
-    }
 
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            return open(level, pos, player);
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            removed(state, level, pos, newState);
+            super.onRemove(state, level, pos, newState, moved);
+        }
+
+        @Override
+        public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+            super.setPlacedBy(level, pos, state, placer, stack);
+            if (placer instanceof Player player && level.getBlockEntity(pos) instanceof DrillBlockEntity drill) {
+                drill.setOwner(player);
+            }
+        }
+    }
 }

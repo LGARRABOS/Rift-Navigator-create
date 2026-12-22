@@ -1,0 +1,17 @@
+{
+  "type": "therift:crushing",
+  "ingredients": [
+    {
+      "item": "therift:abyss_stone",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:cobbled_abyss_stone",
+      "count": 1
+    }
+  ],
+  "energy": 0.25,
+  "duration": 100
+}

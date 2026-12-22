@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "therift:rift_fish"
+  },
+  "cookingtime": 100,
+  "experience": 0.35,
+  "result": {
+    "id": "therift:cooked_rift_fish"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "therift:cloud_bird",
+    "therift:rift_firefly",
+    "therift:prism_moth",
+    "therift:isle_glider",
+    "therift:rift_ray",
+    "therift:sky_whale",
+    "therift:shard_swarm",
+    "therift:prismatic_strider",
+    "therift:crystal_shooter",
+    "therift:abyss_prowler",
+    "therift:void_jelly",
+    "therift:torn_shade"
+  ]
+}

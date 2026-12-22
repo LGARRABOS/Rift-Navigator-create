@@ -1,9 +1,10 @@
 package fr.luc.therift.navigation.compat.jei;
 
+import fr.luc.therift.dimension.content.EnergyContent;
 import fr.luc.therift.dimension.content.CrystalContent;
 
 import fr.luc.therift.navigation.RiftConfig;
-import fr.luc.therift.navigation.content.RiftCellItem;
+import fr.luc.therift.dimension.content.RiftCellItem;
 import fr.luc.therift.navigation.content.RiftContent;
 import net.minecraft.world.item.ItemStack;
 
@@ -24,7 +25,7 @@ public record CellChargingRecipe(ItemStack emptyCell, ItemStack dust, ItemStack 
     public static final int REFERENCE_RPM = 128;
 
     public static List<CellChargingRecipe> all() {
-        return List.of(of(RiftContent.RIFT_CELL.get()), of(RiftContent.RIFT_CELL_REINFORCED.get()));
+        return List.of(of(EnergyContent.RIFT_CELL.get()), of(EnergyContent.RIFT_CELL_REINFORCED.get()));
     }
 
     private static CellChargingRecipe of(RiftCellItem cell) {

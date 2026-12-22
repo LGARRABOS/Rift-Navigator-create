@@ -1,0 +1,25 @@
+{
+  "type": "therift:mixing",
+  "ingredients": [
+    {
+      "item": "therift:rift_dust",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "fluid": "minecraft:lava",
+    "amount": 250
+  },
+  "results": [
+    {
+      "id": "therift:rift_core",
+      "count": 1
+    }
+  ],
+  "energy": 0.5,
+  "duration": 100
+}

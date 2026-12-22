@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "CPC",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "therift:rift_alloy_nugget"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "P": {
+      "type": "neoforge:components",
+      "items": "therift:blueprint",
+      "components": {
+        "therift:blueprint_machine": "therift:rift_conduit_t1"
+      }
+    }
+  },
+  "result": {
+    "id": "therift:rift_conduit_t1",
+    "count": 8
+  }
+}

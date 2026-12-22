@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "GKG",
+    "SAS"
+  ],
+  "key": {
+    "S": {
+      "item": "therift:rift_alloy_sheet"
+    },
+    "A": {
+      "item": "create:shaft"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "K": {
+      "item": "therift:rift_core"
+    },
+    "C": {
+      "item": "therift:rift_crystal"
+    }
+  },
+  "result": {
+    "id": "therift:rift_to_rotation_converter",
+    "count": 1
+  }
+}

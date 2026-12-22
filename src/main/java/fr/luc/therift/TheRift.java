@@ -1,6 +1,7 @@
 package fr.luc.therift;
 
 import com.mojang.logging.LogUtils;
+import fr.luc.therift.create.RiftCreate;
 import fr.luc.therift.dimension.RiftDimension;
 import fr.luc.therift.navigation.RiftNavigation;
 import java.util.function.BooleanSupplier;
@@ -15,7 +16,8 @@ import org.slf4j.Logger;
  * <p>
  * Deux parties separees, pour publier plus tard une version avec la dimension seule (demande de Luc) :
  * {@link RiftDimension} ({@code fr.luc.therift.dimension}, sans Sable ni Aeronautics) et {@link RiftNavigation}
- * ({@code fr.luc.therift.navigation}, dirigeables et sauts, qui peut utiliser la dimension).
+ * ({@code fr.luc.therift.navigation}, dirigeables et sauts, qui peut utiliser la dimension). {@link RiftCreate} relie les
+ * machines de faille a Create.
  */
 @Mod(TheRift.MOD_ID)
 public final class TheRift {
@@ -29,7 +31,9 @@ public final class TheRift {
     public static BooleanSupplier testCommands = () -> Boolean.getBoolean("therift.testCommands");
 
     public TheRift(IEventBus modBus, ModContainer container) {
-        RiftDimension.register(modBus);
+        // avant la dimension : branche ses convertisseurs sur Create
+        RiftCreate.register(modBus);
+        RiftDimension.register(modBus, container);
         RiftNavigation.register(modBus, container);
         LOGGER.info("The Rift charge");
     }

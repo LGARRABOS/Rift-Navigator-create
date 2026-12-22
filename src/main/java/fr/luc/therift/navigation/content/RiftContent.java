@@ -1,6 +1,8 @@
 package fr.luc.therift.navigation.content;
 
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.content.EnergyContent;
+import fr.luc.therift.dimension.content.RiftCellItem;
 import fr.luc.therift.navigation.anchor.AnchorKeyData;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -12,8 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.entity.EntityType;
@@ -120,12 +120,6 @@ public final class RiftContent {
     public static final DeferredItem<BlockItem> FLYWHEEL_BEARING_ITEM = ITEMS.registerSimpleBlockItem(FLYWHEEL_BEARING);
     public static final DeferredItem<BlockItem> FLYWHEEL_MASS_ITEM = ITEMS.registerSimpleBlockItem(FLYWHEEL_MASS);
     public static final DeferredItem<BlockItem> RIFT_ORE_ITEM = ITEMS.registerSimpleBlockItem(RIFT_ORE);
-    public static final DeferredItem<RiftCellItem> RIFT_CELL = ITEMS.registerItem("rift_cell",
-            p -> new RiftCellItem(RiftCellItem.CAPACITY, p), new Item.Properties().stacksTo(16));
-    public static final DeferredItem<RiftCellItem> RIFT_CELL_REINFORCED = ITEMS.registerItem("rift_cell_reinforced",
-            p -> new RiftCellItem(RiftCellItem.REINFORCED_CAPACITY, p), new Item.Properties().stacksTo(16));
-    /** Noyau de faille : mixage chauffe, ingredient de toutes les machines. */
-    public static final DeferredItem<Item> RIFT_CORE = ITEMS.registerSimpleItem("rift_core");
     public static final DeferredItem<BlockItem> CELL_CHARGER_ITEM = ITEMS.registerSimpleBlockItem(CELL_CHARGER);
 
     // Objets en cours d'assemblage sequence (Create)
@@ -196,12 +190,6 @@ public final class RiftContent {
                     .persistent(AnchorKeyData.CODEC)
                     .networkSynchronized(AnchorKeyData.STREAM_CODEC));
 
-    /** Charge d'une cellule d'energie, en unites de charge (UC). Absent : cellule vide. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CELL_CHARGE =
-            COMPONENTS.registerComponentType("cell_charge", b -> b
-                    .persistent(ExtraCodecs.NON_NEGATIVE_INT)
-                    .networkSynchronized(ByteBufCodecs.VAR_INT));
-
     // --- Menus ---
 
     public static final DeferredHolder<MenuType<?>, MenuType<GeneratorMenu>> GENERATOR_MENU =
@@ -230,11 +218,11 @@ public final class RiftContent {
                         output.accept(CONNECTOR_ANCHOR_ITEM.get());
                         output.accept(RIFT_CONNECTOR_ITEM.get());
                         output.accept(ANCHOR_KEY.get());
-                        output.accept(RiftCellItem.full(RIFT_CELL.get()));
-                        output.accept(RIFT_CELL.get());
-                        output.accept(RiftCellItem.full(RIFT_CELL_REINFORCED.get()));
-                        output.accept(RIFT_CELL_REINFORCED.get());
-                        output.accept(RIFT_CORE.get());
+                        output.accept(RiftCellItem.full(EnergyContent.RIFT_CELL.get()));
+                        output.accept(EnergyContent.RIFT_CELL.get());
+                        output.accept(RiftCellItem.full(EnergyContent.RIFT_CELL_REINFORCED.get()));
+                        output.accept(EnergyContent.RIFT_CELL_REINFORCED.get());
+                        output.accept(EnergyContent.RIFT_CORE.get());
                         output.accept(RIFT_ORE_ITEM.get());
                     })
                     .build());

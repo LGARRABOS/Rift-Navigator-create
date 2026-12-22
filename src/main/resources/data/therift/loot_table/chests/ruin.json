@@ -1,0 +1,48 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "therift:chests/crash_island/house"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "therift:blueprint",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "therift:blueprint_machine": "therift:rift_press"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "therift:blueprint",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "therift:blueprint_machine": "therift:rift_drill"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_sequence": "therift:chests/ruin"
+}

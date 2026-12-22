@@ -1,0 +1,265 @@
+package fr.luc.therift.dimension.rift;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.content.ItemContent;
+import fr.luc.therift.dimension.content.SoundContent;
+import fr.luc.therift.dimension.network.PassagePayload;
+import fr.luc.therift.dimension.world.RiftWorld;
+import fr.luc.therift.dimension.world.RiftWorldData;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/**
+ * Entrer dans The Rift et en sortir a pied : point d'entree de chaque joueur (garde apres la mort et la deconnexion),
+ * vortex, arrivee sur l'aire de l'ile de crash, retour au point d'entree. The Rift n'est jamais effacee.
+ */
+public final class RiftTravel {
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, TheRift.MOD_ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, TheRift.MOD_ID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<NaturalRiftEntity>> NATURAL_RIFT = ENTITIES.register("natural_rift",
+            () -> EntityType.Builder.<NaturalRiftEntity>of(NaturalRiftEntity::new, MobCategory.MISC).sized(0.5f, 0.5f)
+                    .clientTrackingRange(12).updateInterval(20).noSave().fireImmune().build("natural_rift"));
+
+    /**
+     * D'ou vient le joueur : endroit ou la faille l'a pris, et son lit d'alors (dormir dans The Rift le remplace ; il est
+     * rendu au retour).
+     */
+    public record Entry(ResourceKey<Level> level, Vec3 pos, float yaw, Optional<GlobalPos> bed, float bedAngle, boolean bedForced) {
+        public static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ResourceKey.codec(Registries.DIMENSION).fieldOf("level").forGetter(Entry::level),
+                Vec3.CODEC.fieldOf("pos").forGetter(Entry::pos),
+                Codec.FLOAT.fieldOf("yaw").forGetter(Entry::yaw),
+                GlobalPos.CODEC.optionalFieldOf("bed").forGetter(Entry::bed),
+                Codec.FLOAT.optionalFieldOf("bed_angle", 0f).forGetter(Entry::bedAngle),
+                Codec.BOOL.optionalFieldOf("bed_forced", false).forGetter(Entry::bedForced)
+        ).apply(i, Entry::new));
+    }
+
+    /** Lu par {@link #entry} seulement (pas de valeur par defaut utile). */
+    private static final Supplier<AttachmentType<Entry>> ENTRY = ATTACHMENTS.register("rift_entry",
+            () -> AttachmentType.builder(() -> new Entry(Level.OVERWORLD, Vec3.ZERO, 0f, Optional.empty(), 0f, false))
+                    .serialize(Entry.CODEC).copyOnDeath().build());
+    /** Inventaire et experience mis de cote entre la mort dans The Rift et la reapparition ({@link RiftDeath}). */
+    static final Supplier<AttachmentType<CompoundTag>> KEPT = ATTACHMENTS.register("kept_on_death",
+            () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).build());
+    /** Heure du monde a partir de laquelle la balise de detresse peut resservir. */
+    public static final Supplier<AttachmentType<Long>> DISTRESS_READY = ATTACHMENTS.register("distress_ready",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).copyOnDeath().build());
+
+    /** Duree minimale du vortex, a l'aller et au retour. */
+    private static final int VORTEX_MS = 4000;
+    /** Aucun degat pendant que le vortex cache l'ecran, puis un court repit (ticks). */
+    private static final int PROTECTED_TICKS = 160;
+    private static final int LANDING_SCATTER = 14;
+
+    /** Fin de la protection, et moment ou une faille peut reprendre le joueur (ticks du serveur). */
+    private static final Map<UUID, Integer> PROTECTED = new HashMap<>();
+    private static final Map<UUID, Integer> AWAY = new HashMap<>();
+
+    private RiftTravel() {
+    }
+
+    public static void register(IEventBus modBus) {
+        ENTITIES.register(modBus);
+        ATTACHMENTS.register(modBus);
+        NeoForge.EVENT_BUS.addListener(RiftTravel::onDamage);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            PROTECTED.clear();
+            AWAY.clear();
+        });
+        NeoForge.EVENT_BUS.addListener(NaturalRifts::onServerTick);
+        RiftDeath.register();
+    }
+
+    public static Optional<Entry> entry(ServerPlayer player) {
+        return player.hasData(ENTRY.get()) ? Optional.of(player.getData(ENTRY.get())) : Optional.empty();
+    }
+
+    // --- aller -------------------------------------------------------------------------------------------------------
+
+    /** Une faille a pris ce joueur : point d'entree note, vortex, arrivee sur l'aire de l'ile de crash. */
+    public static boolean enter(ServerPlayer player) {
+        final ServerLevel from = player.serverLevel();
+        final ServerLevel rift = from.getServer().getLevel(RiftWorld.LEVEL);
+        if (rift == null || from == rift) {
+            return false;
+        }
+        player.stopRiding();
+        player.ejectPassengers();
+        final Optional<GlobalPos> bed = Optional.ofNullable(player.getRespawnPosition())
+                .map(pos -> GlobalPos.of(player.getRespawnDimension(), pos));
+        final Entry entry = new Entry(from.dimension(), player.position(), player.getYRot(), bed, player.getRespawnAngle(),
+                player.isRespawnForced());
+        final Vec3 landing = landing(rift);
+        if (!travel(player, rift, landing, -90f)) {
+            return false;
+        }
+        player.setData(ENTRY.get(), entry);
+        final ItemStack beacon = new ItemStack(ItemContent.DISTRESS_BEACON.get());
+        if (!player.getInventory().hasAnyMatching(stack -> stack.is(ItemContent.DISTRESS_BEACON.get()))) {
+            if (!player.getInventory().add(beacon)) {
+                player.drop(beacon, false);
+            }
+            player.sendSystemMessage(Component.translatable("message.therift.arrival"));
+        }
+        TheRift.LOGGER.info("{} entre dans The Rift depuis {} {}", player.getScoreboardName(), entry.level().location(), entry.pos());
+        return true;
+    }
+
+    /** Charge en avance les tronçons de l'aire : le vortex attend moins longtemps. */
+    static void preloadLanding(MinecraftServer server) {
+        final ServerLevel rift = server.getLevel(RiftWorld.LEVEL);
+        if (rift != null) {
+            rift.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(RiftWorld.LANDING), 3, RiftWorld.LANDING);
+        }
+    }
+
+    private static Vec3 landing(ServerLevel rift) {
+        final BlockPos center = marker(rift, "landing_center", RiftWorld.LANDING);
+        return SafeSpots.scattered(rift, center, LANDING_SCATTER).orElseGet(() -> Vec3.atBottomCenterOf(SafeSpots.surface(rift, center)));
+    }
+
+    /** Place de la colonie ou reapparaissent les naufrages. */
+    static Vec3 village(ServerLevel rift) {
+        final BlockPos center = marker(rift, "village_spawn", RiftWorld.VILLAGE);
+        return SafeSpots.near(rift, center, 10).orElseGet(() -> Vec3.atBottomCenterOf(SafeSpots.surface(rift, center)));
+    }
+
+    private static BlockPos marker(ServerLevel rift, String name, BlockPos fallback) {
+        rift.getChunk(fallback.getX() >> 4, fallback.getZ() >> 4);
+        RiftWorldData.flush(rift);
+        return RiftWorldData.get(rift).marker(TheRift.MOD_ID + ":" + name).orElse(fallback);
+    }
+
+    // --- retour ------------------------------------------------------------------------------------------------------
+
+    /**
+     * Ramene le joueur a son point d'entree, sinon a la place sure la plus proche, sinon a son lit, sinon au point
+     * d'apparition du monde. Vrai si le retour a eu lieu.
+     */
+    public static boolean returnHome(ServerPlayer player) {
+        if (!RiftWorld.isRift(player.level())) {
+            return false;
+        }
+        final MinecraftServer server = player.server;
+        final Optional<Entry> entry = entry(player);
+        ServerLevel level = entry.map(e -> server.getLevel(e.level())).orElse(null);
+        Optional<Vec3> target = Optional.empty();
+        float yaw = entry.map(Entry::yaw).orElse(player.getYRot());
+        if (level != null) {
+            final Vec3 pos = entry.get().pos();
+            loadAround(level, pos);
+            target = SafeSpots.safe(level, pos) ? Optional.of(pos) : SafeSpots.near(level, BlockPos.containing(pos), 12);
+        }
+        if (target.isEmpty()) {
+            final Optional<GlobalPos> bed = entry.isPresent() ? entry.get().bed() : Optional.ofNullable(player.getRespawnPosition())
+                    .map(pos -> GlobalPos.of(player.getRespawnDimension(), pos));
+            level = bed.map(b -> server.getLevel(b.dimension())).orElse(null);
+            if (level != null && !RiftWorld.isRift(level)) {
+                loadAround(level, Vec3.atCenterOf(bed.get().pos()));
+                target = SafeSpots.near(level, bed.get().pos(), 4);
+            }
+        }
+        if (target.isEmpty()) {
+            level = server.overworld();
+            final BlockPos spawn = SafeSpots.surface(level, level.getSharedSpawnPos());
+            target = SafeSpots.near(level, spawn, 12);
+        }
+        if (target.isEmpty() || !travel(player, level, target.get(), yaw)) {
+            return false;
+        }
+        // Un lit pose dans The Rift ne doit pas y ramener un joueur qui meurt ensuite ailleurs.
+        if (player.getRespawnDimension() == RiftWorld.LEVEL) {
+            final Optional<GlobalPos> bed = entry.flatMap(Entry::bed);
+            player.setRespawnPosition(bed.map(GlobalPos::dimension).orElse(Level.OVERWORLD), bed.map(GlobalPos::pos).orElse(null),
+                    entry.map(Entry::bedAngle).orElse(0f), entry.map(Entry::bedForced).orElse(false), false);
+        }
+        player.removeData(ENTRY.get());
+        TheRift.LOGGER.info("{} quitte The Rift vers {} {}", player.getScoreboardName(), level.dimension().location(), target.get());
+        return true;
+    }
+
+    private static void loadAround(ServerLevel level, Vec3 pos) {
+        final ChunkPos chunk = new ChunkPos(BlockPos.containing(pos));
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                level.getChunk(chunk.x + dx, chunk.z + dz);
+            }
+        }
+    }
+
+    // --- commun ------------------------------------------------------------------------------------------------------
+
+    private static boolean travel(ServerPlayer player, ServerLevel to, Vec3 pos, float yaw) {
+        final ServerLevel from = player.serverLevel();
+        final Vec3 left = player.position();
+        final BlockPos ticket = BlockPos.containing(pos);
+        to.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(ticket), 3, ticket);
+        PacketDistributor.sendToPlayer(player, new PassagePayload(VORTEX_MS, true));
+        final int now = player.server.getTickCount();
+        PROTECTED.put(player.getUUID(), now + PROTECTED_TICKS);
+        AWAY.put(player.getUUID(), now + PROTECTED_TICKS);
+        if (player.changeDimension(new DimensionTransition(to, pos, Vec3.ZERO, yaw, 0f, DimensionTransition.DO_NOTHING)) == null) {
+            PROTECTED.remove(player.getUUID());
+            TheRift.LOGGER.warn("{} n'a pas pu changer de monde", player.getScoreboardName());
+            return false;
+        }
+        player.resetFallDistance();
+        from.playSound(null, left.x, left.y, left.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
+        to.playSound(null, pos.x, pos.y, pos.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
+        return true;
+    }
+
+    /** Vient de voyager, ou est encore dans la faille d'ou il sort : elle ne le reprend pas. */
+    static boolean justTravelled(ServerPlayer player) {
+        return AWAY.getOrDefault(player.getUUID(), 0) > player.server.getTickCount();
+    }
+
+    /** Tant qu'il touche la faille, le delai recommence : il doit d'abord s'en ecarter. */
+    static void keepAway(ServerPlayer player) {
+        final int now = player.server.getTickCount();
+        AWAY.merge(player.getUUID(), now + 20, Math::max);
+    }
+
+    private static void onDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && PROTECTED.getOrDefault(player.getUUID(), 0) > player.server.getTickCount()) {
+            event.setCanceled(true);
+        }
+    }
+}

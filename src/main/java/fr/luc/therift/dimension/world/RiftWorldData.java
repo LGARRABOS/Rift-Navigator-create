@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -13,6 +12,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
@@ -25,6 +25,7 @@ public final class RiftWorldData extends SavedData {
     private static final ConcurrentLinkedQueue<Map.Entry<String, BlockPos>> PENDING = new ConcurrentLinkedQueue<>();
 
     private final Map<String, BlockPos> markers = new HashMap<>();
+    private final Map<Long, UUID> whales = new HashMap<>();
 
     public static RiftWorldData get(ServerLevel rift) {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RiftWorldData::new, RiftWorldData::load, null), FILE);
@@ -39,10 +40,17 @@ public final class RiftWorldData extends SavedData {
         if (PENDING.isEmpty()) {
             return;
         }
-        final MinecraftServer server = event.getServer();
-        final ServerLevel rift = server.getLevel(RiftWorld.LEVEL);
+        final ServerLevel rift = event.getServer().getLevel(RiftWorld.LEVEL);
         if (rift == null) {
             PENDING.clear();
+            return;
+        }
+        flush(rift);
+    }
+
+    /** Note les reperes en attente (fil du serveur). */
+    public static void flush(ServerLevel rift) {
+        if (PENDING.isEmpty()) {
             return;
         }
         final RiftWorldData data = get(rift);
@@ -58,11 +66,20 @@ public final class RiftWorldData extends SavedData {
         return Optional.ofNullable(markers.get(id));
     }
 
+    /** Baleine de chaque zone, dechargee ou non (voir SkyWhale) ; appeler {@code setDirty} apres un changement. */
+    public Map<Long, UUID> whales() {
+        return whales;
+    }
+
     private static RiftWorldData load(CompoundTag tag, HolderLookup.Provider registries) {
         final RiftWorldData data = new RiftWorldData();
         final CompoundTag list = tag.getCompound("markers");
         for (String key : list.getAllKeys()) {
             NbtUtils.readBlockPos(list, key).ifPresent(pos -> data.markers.put(key, pos));
+        }
+        final CompoundTag whales = tag.getCompound("whales");
+        for (String key : whales.getAllKeys()) {
+            data.whales.put(Long.parseLong(key), whales.getUUID(key));
         }
         return data;
     }
@@ -72,6 +89,9 @@ public final class RiftWorldData extends SavedData {
         final CompoundTag list = new CompoundTag();
         markers.forEach((key, pos) -> list.put(key, NbtUtils.writeBlockPos(pos)));
         tag.put("markers", list);
+        final CompoundTag zones = new CompoundTag();
+        whales.forEach((key, id) -> zones.putUUID(Long.toString(key), id));
+        tag.put("whales", zones);
         return tag;
     }
 }

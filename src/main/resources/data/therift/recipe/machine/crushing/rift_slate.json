@@ -1,0 +1,17 @@
+{
+  "type": "therift:crushing",
+  "ingredients": [
+    {
+      "item": "therift:rift_slate",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:cobbled_rift_slate",
+      "count": 1
+    }
+  ],
+  "energy": 0.25,
+  "duration": 100
+}

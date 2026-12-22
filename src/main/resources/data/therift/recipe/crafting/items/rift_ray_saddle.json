@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "LCL",
+    "N N"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "C": {
+      "item": "therift:rift_crystal"
+    },
+    "N": {
+      "item": "therift:rift_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "therift:rift_ray_saddle",
+    "count": 1
+  }
+}

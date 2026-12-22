@@ -1,6 +1,8 @@
 package fr.luc.therift.dimension.world;
 
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.content.MachineContent;
+import fr.luc.therift.dimension.content.RiftMachineBlock;
 import fr.luc.therift.dimension.content.TerrainContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -8,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -38,6 +41,7 @@ public final class CrashIsland {
     public static final int TILE = 64;
     private static final String PREFIX = "crash_island/tile_";
     public static final String LANDING_CENTER = TheRift.MOD_ID + ":landing_center";
+    public static final String CONDENSER = TheRift.MOD_ID + ":condenser";
 
     private CrashIsland() {
     }
@@ -129,6 +133,15 @@ public final class CrashIsland {
         return new Vec3i(sx, sy, sz);
     }
 
+    /** Bloc a la place d'un repere : herbe de l'aire, condensateur en panne du hangar, air sinon. */
+    static BlockState replacement(String marker) {
+        if (marker.equals(LANDING_CENTER)) {
+            return TerrainContent.RIFT_GRASS_BLOCK.get().defaultBlockState();
+        }
+        return marker.equals(CONDENSER) ? MachineContent.RIFT_CONDENSER.get().defaultBlockState()
+                .setValue(RiftMachineBlock.Condenser.BROKEN, true) : Blocks.AIR.defaultBlockState();
+    }
+
     /**
      * Pose l'ile avec son coin nord-ouest du bas en {@code origin}. Les blocs deja la et absents de l'ile ne sont pas
      * touches. L'eau recoit un tick pour couler (cascade). Sans {@code keepMarkers}, les blocs de structure des
@@ -160,8 +173,7 @@ public final class CrashIsland {
                         final String id = info.nbt().getString("metadata");
                         markers.add(new Marker(id, info.pos()));
                         if (!keepMarkers) {
-                            level.setBlock(info.pos(), (id.equals(LANDING_CENTER) ? TerrainContent.RIFT_GRASS_BLOCK.get() : Blocks.AIR)
-                                    .defaultBlockState(), Block.UPDATE_CLIENTS);
+                            level.setBlock(info.pos(), replacement(id), Block.UPDATE_CLIENTS);
                         }
                     }
                 }

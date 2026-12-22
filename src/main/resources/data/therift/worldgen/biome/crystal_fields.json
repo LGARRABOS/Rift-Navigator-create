@@ -20,7 +20,59 @@
       "probability": 0.002
     }
   },
-  "spawners": {},
+  "spawners": {
+    "creature": [
+      {
+        "type": "therift:crystal_turtle",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "therift:rift_ray",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "monster": [
+      {
+        "type": "therift:shard_swarm",
+        "weight": 7,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "therift:prismatic_strider",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "therift:crystal_shooter",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "ambient": [
+      {
+        "type": "therift:prism_moth",
+        "weight": 10,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "therift:rift_fish",
+        "weight": 10,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ]
+  },
+  "creature_spawn_probability": 0.04,
   "spawn_costs": {},
   "carvers": {
     "air": [

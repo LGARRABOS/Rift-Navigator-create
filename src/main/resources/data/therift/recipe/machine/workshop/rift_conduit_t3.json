@@ -1,0 +1,25 @@
+{
+  "type": "therift:workshop",
+  "ingredients": [
+    {
+      "item": "therift:rift_conduit_t2",
+      "count": 4
+    },
+    {
+      "item": "therift:rift_core",
+      "count": 1
+    },
+    {
+      "item": "therift:abyss_dust",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:rift_conduit_t3",
+      "count": 4
+    }
+  ],
+  "energy": 1,
+  "duration": 200
+}

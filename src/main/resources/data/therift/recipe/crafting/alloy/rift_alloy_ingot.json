@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "tag": "c:ingots/copper"
+    },
+    {
+      "item": "therift:rift_dust"
+    }
+  ],
+  "result": {
+    "id": "therift:rift_alloy_ingot",
+    "count": 2
+  }
+}

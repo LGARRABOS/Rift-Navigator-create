@@ -1,5 +1,6 @@
 package fr.luc.therift.navigation.content;
 
+import fr.luc.therift.dimension.content.RiftCellItem;
 import fr.luc.therift.dimension.content.CrystalContent;
 
 import com.simibubi.create.content.equipment.wrench.WrenchItem;

@@ -1,0 +1,29 @@
+{
+  "type": "therift:workshop",
+  "ingredients": [
+    {
+      "item": "therift:rift_alloy_ingot",
+      "count": 4
+    },
+    {
+      "item": "therift:rift_crystal",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_core",
+      "count": 1
+    },
+    {
+      "item": "minecraft:string",
+      "count": 4
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:rift_grapple",
+      "count": 1
+    }
+  ],
+  "energy": 1,
+  "duration": 200
+}

@@ -4,7 +4,7 @@ import fr.luc.therift.navigation.anchor.AccessMode;
 import fr.luc.therift.navigation.anchor.AnchorRecord;
 import fr.luc.therift.navigation.anchor.AnchorRegistry;
 import fr.luc.therift.navigation.anchor.AnchorRules;
-import fr.luc.therift.navigation.content.RiftCellItem;
+import fr.luc.therift.dimension.content.RiftCellItem;
 import fr.luc.therift.navigation.content.RiftConsoleBlock;
 import fr.luc.therift.navigation.content.RiftConsoleBlockEntity;
 import net.minecraft.core.Direction;
@@ -65,7 +65,7 @@ public final class ServerViews {
             if (problem == null) {
                 problem = ship.emitterProblem(from, anchor);
             }
-            if (problem == null && cost > RiftGeneratorBlockEntity.CELL_SLOTS * fr.luc.therift.navigation.content.RiftCellItem.REINFORCED_CAPACITY) {
+            if (problem == null && cost > RiftGeneratorBlockEntity.CELL_SLOTS * fr.luc.therift.dimension.content.RiftCellItem.REINFORCED_CAPACITY) {
                 problem = "status.therift.beyond_capacity";
             }
             final int height = AnchorRules.effectiveHeight(server, anchor);

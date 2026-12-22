@@ -30,7 +30,7 @@ public final class JumpCost {
                 * (crossDimension ? RiftConfig.COST_CROSS_DIMENSION.get() : 1.0)
                 * (connector ? RiftConfig.COST_CONNECTOR.get() : 1.0);
         final int units = Math.max(1, (int) Math.ceil(c - 1e-9));
-        final int cell = fr.luc.therift.navigation.content.RiftCellItem.CAPACITY;
+        final int cell = fr.luc.therift.dimension.content.RiftCellItem.CAPACITY;
         return (units + cell - 1) / cell * cell;
     }
 

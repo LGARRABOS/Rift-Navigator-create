@@ -42,7 +42,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
 
     private static final int MAX_FOUNDATION = 6;
     private static final ResourceKey<LootTable> LOOT =
-            ResourceKey.create(Registries.LOOT_TABLE, TheRift.id("chests/crash_island/house"));
+            ResourceKey.create(Registries.LOOT_TABLE, TheRift.id("chests/ruin"));
 
     public RuinFeature(Codec<Config> codec) {
         super(codec);

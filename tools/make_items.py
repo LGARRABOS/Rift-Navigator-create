@@ -110,11 +110,40 @@ def recipes():
         shaped(f"{series}_boots", ["M M", "M M"], {"M": m})
 
 
+# Failles a pied et balises (dimension/rift, DistressBeaconItem, ReturnBeaconItem) : cle -> (francais, anglais)
+TEXTS = {
+    "entity.therift.natural_rift": ("Faille", "Rift"),
+    "message.therift.arrival": (
+        "La faille vous a recraché sur une île inconnue. Une balise de détresse gît à vos pieds.",
+        "The rift has spat you out on an unknown island. A distress beacon was lying at your feet."),
+    "message.therift.distress.not_here": (
+        "La balise de détresse ne répond que dans The Rift", "The distress beacon only responds inside The Rift"),
+    "message.therift.distress.no_entry": (
+        "Aucune faille ne vous a amené ici : la balise ne sait pas où ouvrir",
+        "No rift brought you here: the beacon does not know where to open"),
+    "message.therift.distress.wait": ("La balise se recharge : encore %s", "The beacon is recharging: %s left"),
+    "message.therift.distress.open": (
+        "%s appelle à l'aide : une faille est ouverte en %s %s %s (%s) pendant 10 minutes",
+        "%s is calling for help: a rift is open at %s %s %s (%s) for 10 minutes"),
+    "message.therift.return.not_here": (
+        "La balise de retour ne répond que dans The Rift", "The return beacon only responds inside The Rift"),
+    "message.therift.return.failed": (
+        "La faille se referme : aucun endroit sûr où vous ramener", "The rift closes: no safe place to bring you back to"),
+    "item.therift.distress_beacon.hint": (
+        "Dans The Rift : ouvre 10 min une faille là où vous êtes entré, pour vos amis",
+        "In The Rift: opens a rift where you came in for 10 min, for your friends"),
+    "item.therift.return_beacon.hint": (
+        "Dans The Rift : maintenir 5 s pour rentrer. Se brise au retour",
+        "In The Rift: hold for 5 s to go home. Breaks on the way back"),
+}
+
+
 def lang(names):
-    for file in ("fr_fr", "en_us"):
+    for i, file in enumerate(("fr_fr", "en_us")):
         path = ASSETS / f"lang/{file}.json"
         obj = json.loads(path.read_text(encoding="utf-8"))
         obj.update(names)
+        obj.update({key: texts[i] for key, texts in TEXTS.items()})
         path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 

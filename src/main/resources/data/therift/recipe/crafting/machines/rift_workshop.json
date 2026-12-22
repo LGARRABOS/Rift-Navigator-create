@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "STS",
+    "CPC",
+    "SKS"
+  ],
+  "key": {
+    "S": {
+      "item": "therift:rift_alloy_sheet"
+    },
+    "T": {
+      "item": "minecraft:crafting_table"
+    },
+    "C": {
+      "item": "therift:rift_crystal"
+    },
+    "K": {
+      "item": "therift:rift_core"
+    },
+    "P": {
+      "type": "neoforge:components",
+      "items": "therift:blueprint",
+      "components": {
+        "therift:blueprint_machine": "therift:rift_workshop"
+      }
+    }
+  },
+  "result": {
+    "id": "therift:rift_workshop",
+    "count": 1
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SIS",
+    "IPI",
+    "SKS"
+  ],
+  "key": {
+    "S": {
+      "item": "therift:rift_alloy_sheet"
+    },
+    "I": {
+      "tag": "c:ingots/copper"
+    },
+    "K": {
+      "item": "therift:rift_core"
+    },
+    "P": {
+      "type": "neoforge:components",
+      "items": "therift:blueprint",
+      "components": {
+        "therift:blueprint_machine": "therift:rift_battery"
+      }
+    }
+  },
+  "result": {
+    "id": "therift:rift_battery",
+    "count": 1
+  }
+}

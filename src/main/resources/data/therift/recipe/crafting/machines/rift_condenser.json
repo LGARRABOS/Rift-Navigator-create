@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "CPC",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "therift:rift_alloy_sheet"
+    },
+    "C": {
+      "item": "therift:rift_crystal"
+    },
+    "P": {
+      "type": "neoforge:components",
+      "items": "therift:blueprint",
+      "components": {
+        "therift:blueprint_machine": "therift:rift_condenser"
+      }
+    }
+  },
+  "result": {
+    "id": "therift:rift_condenser",
+    "count": 1
+  }
+}

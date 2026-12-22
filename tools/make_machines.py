@@ -1,6 +1,6 @@
 # Ressources des machines du Rift Create (MachineContent) : modeles du fil Blockbench (blockbench/machines/models,
-# valides par Luc le 20 decembre 2026 ; PARTS.md pour les parties animees, dessinees fixes ici), textures sous
-# textures/block/machine, blockstates, butin, tags, langues. Lancer depuis la racine : python -I tools/make_machines.py
+# valides par Luc le 20 decembre 2026 ; PARTS.md pour les parties animees, dessinees par MachineRenderer), textures sous
+# textures/block/machine, blockstates, butin, tags, recettes (etabli avec plan, machines), plans des coffres, langues. Lancer depuis la racine : python -I tools/make_machines.py
 import json
 import shutil
 import sys
@@ -45,15 +45,16 @@ def assets():
         shutil.copy(png, MACHINE_TEX / png.name)
     for model in (SRC / "models").glob("*.json"):
         shutil.copy(model, ASSETS / f"models/block/{model.name}")
-    # machines a partie animee : base + partie, fixes pour l'instant
+    # partie animee dessinee par MachineRenderer ; le cristal du protecteur reste fixe pour l'instant
     for name, part in WITH_PART.items():
-        bs(name, {"multipart": [{"when": {"facing": f}, "apply": rot(m, y)} for f, y in H.items() for m in (name, part)]})
+        models = (name, part) if name == "rift_protector" else (name,)
+        bs(name, {"multipart": [{"when": {"facing": f}, "apply": rot(m, y)} for f, y in H.items() for m in models]})
         item(name)
     for name in PLAIN:
         bs(name, {"variants": {f"facing={f}": rot(name, y) for f, y in H.items()}})
         item(name)
     bs("rift_drill", {"multipart": [{"when": {"facing": f}, "apply": rot(m, y, x)}
-                                    for f, (x, y) in ALL6.items() for m in ("rift_drill", "rift_drill_bit")]})
+                                    for f, (x, y) in ALL6.items() for m in ("rift_drill",)]})
     item("rift_drill")
     bs("rift_condenser", {"variants": {f"broken={br},facing={f}": rot("broken_rift_condenser" if br == "true"
                                                                        else "rift_condenser", y)
@@ -78,16 +79,181 @@ def data():
     merge_tag(RES / "data/minecraft/tags/block/mineable/pickaxe.json", ids(MACHINES + CONDUITS))
 
 
+# ------------------------------------------------------------------ recettes
+
+def full(name):
+    return name if ":" in name else f"{NS}:{name}"
+
+
+def ing(name, count=None):
+    out = dict(name) if isinstance(name, dict) else {"tag": name[1:]} if name[0] == "#" else {"item": full(name)}
+    return out if count is None else {**out, "count": count}
+
+
+def components(item_name, **values):
+    return {"type": "neoforge:components", "items": full(item_name), "components": {full(k): v for k, v in values.items()}}
+
+
+def shaped(name, count, pattern, key, blueprint=True):
+    keys = {k: ing(v) for k, v in key.items()}
+    if blueprint:
+        keys["P"] = components("blueprint", blueprint_machine=full(name))
+    write(DATA / f"recipe/crafting/machines/{name}.json", {
+        "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern, "key": keys,
+        "result": {"id": full(name), "count": count}})
+
+
+def machine(kind, name, ingredients, results, energy, ticks, fluid=None):
+    """Recette d'une machine ; ingredients et resultats : (nom, nombre[, chance])."""
+    obj = {"type": f"{NS}:{kind}", "ingredients": [ing(n, c) for n, c in ingredients]}
+    if fluid:
+        obj["fluid"] = {"fluid": fluid[0], "amount": fluid[1]}
+    obj["results"] = [{"id": full(r[0]), "count": r[1], **({"chance": r[2]} if len(r) > 2 else {})} for r in results]
+    # dossier a part : recipe/crushing/raw_rift et recipe/mixing/rift_core existent deja pour Create
+    write(DATA / f"recipe/machine/{kind}/{name}.json", obj | {"energy": energy, "duration": ticks})
+
+
+def recipes():
+    S, N, K, C = "rift_alloy_sheet", "rift_alloy_nugget", "rift_core", "rift_crystal"
+    shaped("rift_condenser", 1, ["SCS", "CPC", "SCS"], {"S": S, "C": C})
+    shaped("rift_conduit_t1", 8, ["NNN", "CPC", "NNN"], {"N": N, "C": "#c:ingots/copper"})
+    shaped("rift_battery", 1, ["SIS", "IPI", "SKS"], {"S": S, "I": "#c:ingots/copper", "K": K})
+    shaped("rift_press", 1, ["SOS", "SPS", "SBS"], {"S": S, "O": "minecraft:piston", "B": "#c:storage_blocks/iron"})
+    shaped("rift_drill", 1, ["SIS", "CPC", " D "], {"S": S, "I": "#c:storage_blocks/iron", "C": C, "D": "#c:gems/diamond"})
+    shaped("rift_crusher", 1, ["SIS", "FPF", "SKS"], {"S": S, "I": "#c:storage_blocks/iron", "F": "minecraft:flint", "K": K})
+    shaped("rift_mixer", 1, ["SIS", "GPG", "SUS"], {"S": S, "I": "#c:ingots/iron", "G": "#c:glass_blocks", "U": "minecraft:cauldron"})
+    shaped("rift_workshop", 1, ["STS", "CPC", "SKS"], {"S": S, "T": "minecraft:crafting_table", "C": C, "K": K})
+    # convertisseurs : sans plan (aucun coffre ne le donne)
+    shaped("rotation_to_rift_converter", 1, ["SAS", "GKG", "SCS"], {"S": S, "A": "create:shaft", "G": "create:cogwheel",
+           "K": K, "C": C}, blueprint=False)
+    shaped("rift_to_rotation_converter", 1, ["SCS", "GKG", "SAS"], {"S": S, "A": "create:shaft", "G": "create:cogwheel",
+           "K": K, "C": C}, blueprint=False)
+
+    def crush(name, source, *results):
+        machine("crushing", name, [(source, 1)], results, 0.25, 100)
+
+    crush("raw_rift", "raw_rift", ("rift_dust", 2))
+    crush("rich_rift_ore", "rich_rift_ore", ("raw_rift", 6))
+    crush("ember_crystal_ore", "ember_crystal_ore", ("ember_crystal", 2))
+    crush("iron_ore", "#c:ores/iron", ("minecraft:raw_iron", 2))
+    crush("copper_ore", "#c:ores/copper", ("minecraft:raw_copper", 7))
+    # l'or du Nether ne donne que des pepites : pas dans la liste
+    for ore in ("minecraft:gold_ore", "minecraft:deepslate_gold_ore", "rift_gold_ore"):
+        crush(ore.split(":")[-1], ore, ("minecraft:raw_gold", 2))
+    crush("redstone_ore", "#c:ores/redstone", ("minecraft:redstone", 9))
+    crush("lapis_ore", "#c:ores/lapis", ("minecraft:lapis_lazuli", 13))
+    crush("coal_ore", "#c:ores/coal", ("minecraft:coal", 2))
+    crush("diamond_ore", "#c:ores/diamond", ("minecraft:diamond", 2))
+    crush("emerald_ore", "#c:ores/emerald", ("minecraft:emerald", 2))
+    crush("quartz_ore", "#c:ores/quartz", ("minecraft:quartz", 2))
+    crush("zinc_ore", "#c:ores/zinc", ("create:raw_zinc", 2))
+    for stone in ("riftstone", "rift_slate", "abyss_stone"):
+        crush(stone, stone, (f"cobbled_{stone}", 1))
+        crush(f"cobbled_{stone}", f"cobbled_{stone}", ("minecraft:gravel", 1))
+    crush("stone", "minecraft:stone", ("minecraft:cobblestone", 1))
+    crush("cobblestone", "minecraft:cobblestone", ("minecraft:gravel", 1))
+    crush("gravel", "minecraft:gravel", ("minecraft:sand", 1), ("minecraft:flint", 1, 0.1))
+    crush("bone", "minecraft:bone", ("minecraft:bone_meal", 6))
+
+    machine("pressing", "rift_alloy_sheet", [("#c:ingots/rift_alloy", 1)], [("rift_alloy_sheet", 1)], 0.15, 40)
+    machine("mixing", "rift_alloy_ingot", [("#c:ingots/iron", 1), ("#c:ingots/copper", 1), ("rift_dust", 1)],
+            [("rift_alloy_ingot", 3)], 0.5, 100)
+    # comme le melange de Create, sans bruleur
+    machine("mixing", "rift_core", [("rift_dust", 4), ("minecraft:ender_pearl", 1)], [("rift_core", 1)], 0.5, 100,
+            fluid=("minecraft:lava", 250))
+
+    machine("workshop", "rift_conduit_t2", [("rift_conduit_t1", 4), (S, 2), (C, 1)], [("rift_conduit_t2", 4)], 1, 200)
+    machine("workshop", "rift_conduit_t3", [("rift_conduit_t2", 4), (K, 1), ("abyss_dust", 2)], [("rift_conduit_t3", 4)], 1, 200)
+    machine("workshop", "rift_grapple", [("rift_alloy_ingot", 4), (C, 1), (K, 1), ("minecraft:string", 4)],
+            [("rift_grapple", 1)], 1, 200)
+    # decision de Luc : trois fragments, le coeur et huit cellules pleines
+    full_cell = components("rift_cell", cell_charge=8)
+    machine("workshop", "return_beacon", [("forest_fragment", 1), ("crystal_fragment", 1), ("abyss_fragment", 1),
+                                          ("rift_heart", 1), (full_cell, 8)], [("return_beacon", 1)], 2, 400)
+
+
+def chests():
+    """Plans : ceux du depart dans l'entrepot de la colonie, presse et foreuse dans les ruines."""
+    def plan(name):
+        return {"type": "minecraft:item", "name": f"{NS}:blueprint", "functions": [
+            {"function": "minecraft:set_components", "components": {f"{NS}:blueprint_machine": full(name)}}]}
+
+    folder = DATA / "loot_table/chests"
+    for table_name, plans in (("warehouse", ("rift_condenser", "rift_battery")), ("warehouse_parts", ("rift_conduit_t1",))):
+        path = folder / f"crash_island/{table_name}.json"
+        obj = json.loads(path.read_text(encoding="utf-8"))
+        obj["pools"] = [p for p in obj["pools"] if p["entries"][0].get("name") != f"{NS}:blueprint"]
+        obj["pools"] += [{"rolls": 1, "entries": [plan(p)]} for p in plans]
+        write(path, obj)
+    write(folder / "ruin.json", {"type": "minecraft:chest", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:loot_table", "value": f"{NS}:chests/crash_island/house"}]},
+        {"rolls": 1, "entries": [plan("rift_press"), plan("rift_drill"), {"type": "minecraft:empty", "weight": 2}]},
+    ], "random_sequence": f"{NS}:chests/ruin"})
+
+
+# textes : (francais, anglais)
+TEXTS = {
+    "machine.therift.energy": ("%s / %s UC", "%s / %s UC"),
+    "machine.therift.tank.empty": ("Cuve vide", "Empty tank"),
+    "machine.therift.chance": ("%s %% de chance", "%s%% chance"),
+    "machine.therift.recipe": ("%s UC, %s s", "%s UC, %s s"),
+    "machine.therift.conduit.rate": ("Débit : %s UC/s. Un réseau suit son conduit le plus faible.",
+                                     "Throughput: %s UC/s. A network follows its weakest conduit."),
+    "machine.therift.converter.produces": ("Produit %s UC/s", "Produces %s UC/s"),
+    "machine.therift.condenser.missing": ("Pour le réparer, il manque : %s", "Still needed to repair it: %s"),
+    "machine.therift.condenser.repaired": ("Le condensateur repart.", "The condenser hums back to life."),
+    "machine.therift.status.idle": ("En attente", "Idle"),
+    "machine.therift.status.working": ("En marche", "Working"),
+    "machine.therift.status.no_energy": ("Pas assez d'énergie", "Not enough energy"),
+    "machine.therift.status.output_full": ("Sortie pleine", "Output full"),
+    "machine.therift.status.no_recipe": ("Aucune recette", "No recipe"),
+    "machine.therift.status.blocked": ("Bloc impossible", "Cannot drill"),
+    "machine.therift.status.full": ("Plein", "Full"),
+    "machine.therift.status.ambient": ("Flux ambiant", "Ambient flow"),
+    "machine.therift.status.no_flow": ("Aucun flux ici", "No flow here"),
+    "machine.therift.status.broken": ("En panne", "Broken"),
+    "jei.therift.info.blueprint": (
+        "Posé dans la grille avec les matériaux de la machine, le plan n'est pas consommé. Condensateur, batterie et conduits : "
+        "entrepôt de la colonie. Presse et foreuse : ruines.",
+        "Placed in the grid with the machine's materials, the blueprint is not used up. Condenser, battery and conduits: the "
+        "colony warehouse. Press and drill: ruins."),
+    "jei.therift.info.machine.condenser": (
+        "Le condensateur donne de l'énergie de faille (UC). Dans The Rift, il en capte lentement tout seul, plus vite dans les "
+        "champs de cristaux. Il brûle aussi la poussière de faille (4 UC), le cristal de faille (8 UC) et le cristal de braise (1 UC).",
+        "The condenser provides rift energy (UC). In The Rift it slowly gathers some by itself, faster in the crystal fields. It "
+        "also burns rift dust (4 UC), rift crystals (8 UC) and ember crystals (1 UC)."),
+    "jei.therift.info.machine.battery": (
+        "La batterie garde l'énergie du réseau dans huit cellules. C'est aussi là qu'on recharge une cellule : un entonnoir "
+        "dessous ne sort que les cellules pleines.",
+        "The battery stores the network's energy in eight cells. It is also how cells are recharged: a hopper below only takes "
+        "full cells."),
+    "jei.therift.info.machine.conduit": (
+        "Les conduits relient condensateurs, batteries et machines. Le débit d'un réseau est celui de son conduit le plus faible.",
+        "Conduits link condensers, batteries and machines. A network's throughput is that of its weakest conduit."),
+    "jei.therift.info.machine.drill": (
+        "La foreuse casse le bloc devant elle comme une pioche en fer. Elle range les objets dans son inventaire, puis dans le "
+        "conteneur derrière elle, et s'arrête quand tout est plein.",
+        "The drill breaks the block in front of it like an iron pickaxe. It stores items in its inventory, then in the container "
+        "behind it, and stops when everything is full."),
+    "jei.therift.info.machine.converter": (
+        "Les convertisseurs relient l'énergie de faille à la rotation de Create, avec un quart de perte dans chaque sens. "
+        "L'arbre se branche derrière, les conduits ailleurs.",
+        "Converters link rift energy and Create rotation, losing a quarter each way. The shaft goes at the back, conduits on any "
+        "other side."),
+}
+
+
 def lang():
     names = {f"block.{NS}.{k}": v for k, v in NAMES.items()}
-    for file in ("fr_fr", "en_us"):
+    for i, file in enumerate(("fr_fr", "en_us")):
         path = ASSETS / f"lang/{file}.json"
         obj = json.loads(path.read_text(encoding="utf-8"))
         obj.update(names)
+        obj.update({k: v[i] for k, v in TEXTS.items()})
         path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
     assert set(NAMES) == set(MACHINES + CONDUITS)
-    assets(); data(); lang()
+    assets(); data(); recipes(); chests(); lang()
     print(len(NAMES), "blocs")

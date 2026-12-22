@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "therift:raw_gleaner"
+  },
+  "cookingtime": 100,
+  "experience": 0.35,
+  "result": {
+    "id": "therift:cooked_gleaner"
+  }
+}

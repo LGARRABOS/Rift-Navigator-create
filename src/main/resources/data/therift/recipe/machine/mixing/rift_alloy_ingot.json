@@ -1,0 +1,25 @@
+{
+  "type": "therift:mixing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_dust",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:rift_alloy_ingot",
+      "count": 3
+    }
+  ],
+  "energy": 0.5,
+  "duration": 100
+}

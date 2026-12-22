@@ -1,5 +1,6 @@
 package fr.luc.therift.navigation.client.ponder;
 
+import fr.luc.therift.dimension.content.EnergyContent;
 import fr.luc.therift.dimension.content.CrystalContent;
 
 import fr.luc.therift.TheRift;
@@ -32,7 +33,7 @@ public final class RiftPonderPlugin implements PonderPlugin {
                 .addStoryBoard("rift_generator", RiftPonderScenes::generator, TAG);
         h.forComponents(RiftContent.ANCHOR_T1, RiftContent.ANCHOR_T2, RiftContent.ANCHOR_KEY)
                 .addStoryBoard("dimensional_anchor", RiftPonderScenes::anchor, TAG);
-        h.forComponents(RiftContent.CELL_CHARGER, RiftContent.RIFT_CELL, RiftContent.RIFT_CELL_REINFORCED,
+        h.forComponents(RiftContent.CELL_CHARGER, EnergyContent.RIFT_CELL, EnergyContent.RIFT_CELL_REINFORCED,
                         CrystalContent.RIFT_DUST)
                 .addStoryBoard("cell_charger", RiftPonderScenes::charger, TAG);
         h.forComponents(RiftContent.FLYWHEEL_BEARING, RiftContent.FLYWHEEL_MASS)

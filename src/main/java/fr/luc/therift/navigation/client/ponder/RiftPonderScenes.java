@@ -1,10 +1,11 @@
 package fr.luc.therift.navigation.client.ponder;
 
+import fr.luc.therift.dimension.content.EnergyContent;
 import fr.luc.therift.dimension.content.CrystalContent;
 
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import fr.luc.therift.navigation.content.CellChargerBlockEntity;
-import fr.luc.therift.navigation.content.RiftCellItem;
+import fr.luc.therift.dimension.content.RiftCellItem;
 import fr.luc.therift.navigation.content.RiftContent;
 import fr.luc.therift.navigation.content.RiftConnectorBlock;
 import fr.luc.therift.navigation.content.RiftGeneratorBlock;
@@ -76,7 +77,7 @@ public final class RiftPonderScenes {
 
         scene.overlay().showControls(util.vector().topOf(generator), Pointing.DOWN, 50)
                 .rightClick()
-                .withItem(RiftCellItem.full(RiftContent.RIFT_CELL.get()));
+                .withItem(RiftCellItem.full(EnergyContent.RIFT_CELL.get()));
         scene.idle(10);
         scene.overlay().showText(70)
                 .text("Rift Cells are its fuel. Open it to insert charged cells")
@@ -226,10 +227,10 @@ public final class RiftPonderScenes {
 
         scene.overlay().showControls(util.vector().topOf(charger), Pointing.DOWN, 40)
                 .rightClick()
-                .withItem(new ItemStack(RiftContent.RIFT_CELL.get()));
+                .withItem(new ItemStack(EnergyContent.RIFT_CELL.get()));
         scene.idle(10);
         scene.world().modifyBlockEntity(charger, CellChargerBlockEntity.class, be ->
-                be.inventory().setStackInSlot(CellChargerBlockEntity.CELL_SLOT, new ItemStack(RiftContent.RIFT_CELL.get())));
+                be.inventory().setStackInSlot(CellChargerBlockEntity.CELL_SLOT, new ItemStack(EnergyContent.RIFT_CELL.get())));
         scene.idle(35);
         scene.overlay().showControls(util.vector().topOf(charger), Pointing.DOWN, 40)
                 .rightClick()

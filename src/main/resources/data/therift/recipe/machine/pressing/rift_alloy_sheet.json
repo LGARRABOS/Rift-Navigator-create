@@ -1,0 +1,17 @@
+{
+  "type": "therift:pressing",
+  "ingredients": [
+    {
+      "tag": "c:ingots/rift_alloy",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:rift_alloy_sheet",
+      "count": 1
+    }
+  ],
+  "energy": 0.15,
+  "duration": 40
+}

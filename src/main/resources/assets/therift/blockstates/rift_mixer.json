@@ -10,27 +10,10 @@
     },
     {
       "when": {
-        "facing": "north"
-      },
-      "apply": {
-        "model": "therift:block/rift_mixer_whisk"
-      }
-    },
-    {
-      "when": {
         "facing": "east"
       },
       "apply": {
         "model": "therift:block/rift_mixer",
-        "y": 90
-      }
-    },
-    {
-      "when": {
-        "facing": "east"
-      },
-      "apply": {
-        "model": "therift:block/rift_mixer_whisk",
         "y": 90
       }
     },
@@ -45,28 +28,10 @@
     },
     {
       "when": {
-        "facing": "south"
-      },
-      "apply": {
-        "model": "therift:block/rift_mixer_whisk",
-        "y": 180
-      }
-    },
-    {
-      "when": {
         "facing": "west"
       },
       "apply": {
         "model": "therift:block/rift_mixer",
-        "y": 270
-      }
-    },
-    {
-      "when": {
-        "facing": "west"
-      },
-      "apply": {
-        "model": "therift:block/rift_mixer_whisk",
         "y": 270
       }
     }

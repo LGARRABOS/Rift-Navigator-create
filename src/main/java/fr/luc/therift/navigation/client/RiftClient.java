@@ -1,11 +1,12 @@
 package fr.luc.therift.navigation.client;
 
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.content.EnergyContent;
 import fr.luc.therift.navigation.content.RiftContent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import fr.luc.therift.navigation.content.RiftCellItem;
+import fr.luc.therift.dimension.content.RiftCellItem;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
@@ -58,10 +59,10 @@ public final class RiftClient {
             ItemProperties.register(RiftContent.ANCHOR_KEY.get(),
                     ResourceLocation.fromNamespaceAndPath(TheRift.MOD_ID, "blank"),
                     (stack, level, entity, seed) -> stack.has(RiftContent.ANCHOR_KEY_DATA.get()) ? 0f : 1f);
-            ItemProperties.register(RiftContent.RIFT_CELL.get(),
+            ItemProperties.register(EnergyContent.RIFT_CELL.get(),
                     ResourceLocation.fromNamespaceAndPath(TheRift.MOD_ID, "empty"),
                     (stack, level, entity, seed) -> RiftCellItem.charge(stack) == 0 ? 1f : 0f);
-            ItemProperties.register(RiftContent.RIFT_CELL_REINFORCED.get(),
+            ItemProperties.register(EnergyContent.RIFT_CELL_REINFORCED.get(),
                     ResourceLocation.fromNamespaceAndPath(TheRift.MOD_ID, "empty"),
                     (stack, level, entity, seed) -> RiftCellItem.charge(stack) == 0 ? 1f : 0f);
         });

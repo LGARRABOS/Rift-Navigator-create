@@ -26,11 +26,29 @@ public final class SoundContent {
     /** Musique des recifs et des iles ordinaires : « Aurora ». */
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_REEFS = sound("music.reefs");
 
+    // Sons de faille communs a la navigation et aux failles naturelles (identifiants navigation.* gardes).
+    public static final DeferredHolder<SoundEvent, SoundEvent> RIFT_WARNING = shared("rift_warning");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RIFT_OPEN = shared("rift_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RIFT_AMBIENT = shared("rift_ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RIFT_CLOSE = shared("rift_close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RIFT_TRANSIT = shared("rift_transit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PASSAGE_VORTEX = shared("passage_vortex");
+
+    /** Boucle des machines de faille (la meme que le chargeur de cellules). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> MACHINE_WORK = shared("charger_work");
+
     private SoundContent() {
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
-        final String path = "dimension." + name;
+        return register("dimension." + name);
+    }
+
+    private static DeferredHolder<SoundEvent, SoundEvent> shared(String name) {
+        return register("navigation." + name);
+    }
+
+    private static DeferredHolder<SoundEvent, SoundEvent> register(String path) {
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(TheRift.id(path)));
     }
 

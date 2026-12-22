@@ -26,14 +26,10 @@ public final class ClientHooks {
         AnchorScanClient.show(payload);
     }
 
-    public static void passage(fr.luc.therift.navigation.network.PassagePayload payload) {
-        RiftPassage.start(payload.minMillis(), payload.otherLevel());
-    }
-
-    /** Son en boucle a une position du monde (voir {@link LoopSounds}). */
+    /** Son en boucle a une position du monde (voir {@link fr.luc.therift.dimension.client.LoopSounds}). */
     public static void loop(Object key, net.minecraft.sounds.SoundEvent event, net.minecraft.world.phys.Vec3 pos,
                             float volume, float pitch) {
-        LoopSounds.keep(key, event, net.minecraft.sounds.SoundSource.BLOCKS, pos, volume, pitch);
+        fr.luc.therift.dimension.client.LoopSounds.keep(key, event, net.minecraft.sounds.SoundSource.BLOCKS, pos, volume, pitch);
     }
 
     public static void settleAfterJump(int ticks) {

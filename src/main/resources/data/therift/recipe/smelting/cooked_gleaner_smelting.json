@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "therift:raw_gleaner"
+  },
+  "cookingtime": 200,
+  "experience": 0.35,
+  "result": {
+    "id": "therift:cooked_gleaner"
+  }
+}

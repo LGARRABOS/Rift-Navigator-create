@@ -1,0 +1,17 @@
+{
+  "type": "therift:crushing",
+  "ingredients": [
+    {
+      "item": "therift:rich_rift_ore",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:raw_rift",
+      "count": 6
+    }
+  ],
+  "energy": 0.25,
+  "duration": 100
+}

@@ -1,0 +1,17 @@
+{
+  "type": "therift:crushing",
+  "ingredients": [
+    {
+      "tag": "c:ores/copper",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:raw_copper",
+      "count": 7
+    }
+  ],
+  "energy": 0.25,
+  "duration": 100
+}

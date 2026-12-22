@@ -4,6 +4,7 @@ import fr.luc.therift.dimension.content.CrystalContent;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.navigation.anchor.AnchorKeyData;
+import fr.luc.therift.dimension.content.EnergyContent;
 import fr.luc.therift.navigation.content.RiftContent;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -98,8 +99,8 @@ public class RiftJeiPlugin implements IModPlugin {
         info(registration, "connector_anchor", RiftContent.CONNECTOR_ANCHOR_ITEM.get());
         info(registration, "rift_connector", RiftContent.RIFT_CONNECTOR_ITEM.get());
         info(registration, "anchor_key", RiftContent.ANCHOR_KEY.get());
-        info(registration, "rift_cell", RiftContent.RIFT_CELL.get());
-        info(registration, "rift_cell_reinforced", RiftContent.RIFT_CELL_REINFORCED.get());
+        info(registration, "rift_cell", EnergyContent.RIFT_CELL.get());
+        info(registration, "rift_cell_reinforced", EnergyContent.RIFT_CELL_REINFORCED.get());
         info(registration, "rift_generator", RiftContent.GENERATOR_ITEM.get());
         info(registration, "rift_console", RiftContent.CONSOLE_ITEM.get());
         info(registration, "rift_emitter", RiftContent.EMITTER_ITEM.get());

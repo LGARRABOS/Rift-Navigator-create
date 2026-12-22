@@ -1,0 +1,17 @@
+{
+  "type": "therift:crushing",
+  "ingredients": [
+    {
+      "item": "therift:raw_rift",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:rift_dust",
+      "count": 2
+    }
+  ],
+  "energy": 0.25,
+  "duration": 100
+}

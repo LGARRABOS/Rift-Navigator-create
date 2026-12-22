@@ -58,7 +58,7 @@ public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlock
             return;
         }
         // Sifflement du rayon, qui monte avec la charge (appele a chaque image : LoopSounds ne garde qu'une instance).
-        LoopSounds.keep(emitter, fr.luc.therift.navigation.content.RiftSounds.EMITTER_BEAM.get(),
+        fr.luc.therift.dimension.client.LoopSounds.keep(emitter, fr.luc.therift.navigation.content.RiftSounds.EMITTER_BEAM.get(),
                 net.minecraft.sounds.SoundSource.BLOCKS,
                 dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(emitter.getLevel(),
                         Vec3.atCenterOf(emitter.getBlockPos())),

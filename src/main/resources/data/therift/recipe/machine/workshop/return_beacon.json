@@ -1,0 +1,37 @@
+{
+  "type": "therift:workshop",
+  "ingredients": [
+    {
+      "item": "therift:forest_fragment",
+      "count": 1
+    },
+    {
+      "item": "therift:crystal_fragment",
+      "count": 1
+    },
+    {
+      "item": "therift:abyss_fragment",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_heart",
+      "count": 1
+    },
+    {
+      "type": "neoforge:components",
+      "items": "therift:rift_cell",
+      "components": {
+        "therift:cell_charge": 8
+      },
+      "count": 8
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:return_beacon",
+      "count": 1
+    }
+  ],
+  "energy": 2,
+  "duration": 400
+}

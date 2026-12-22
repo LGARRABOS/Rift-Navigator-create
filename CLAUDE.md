@@ -37,7 +37,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     `raw_rift` et `rift_dust` y sont enregistrés (`CrystalContent`) car la dimension les produit.
   - `fr.luc.therift.navigation` (`RiftNavigation.register`) : tout le reste (ancres, console, générateur, émetteurs,
     sauts, failles, Sable, compat, `RiftConfig`), onglet `therift:navigation` (« The Rift: Navigation »).
-  - **Règle** : la dimension n'importe jamais `navigation`, Sable, Simulated ni Aeronautics ; la navigation peut utiliser
+  - **Règle** : la dimension n'importe jamais `navigation`, Create (package `create` à part), Sable, Simulated ni Aeronautics ; la navigation peut utiliser
     la dimension. `TheRift` (racine) ne garde que `MOD_ID`, `LOGGER`, `id()` et `testCommands()` (la navigation y
     branche l'option `debug.testCommands`). Les chemins de l'Architecture ci-dessous (`warp/`, `jump/`, `content/RiftContent`…)
     sont sous `navigation/` ; `content/*Content` de la Déchirure et `world/CrashIsland` sont sous `dimension/`.
@@ -149,6 +149,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Sortie (demande de Luc du 19 décembre 2026) : avec des joueurs à bord, `jump/ArrivalHold` garde le vaisseau immobile
   dans la faille d'arrivée pendant le vortex (durée minimale + 10 ticks, faille ouverte d'autant), puis le pousse le long
   de la normale (élan dans ce sens, 6 blocs/s au moins, 20 ticks) ; amarrage à une ancre connecteur lancé à la sortie.
+  Corrigé le 22 décembre 2026 : la remise à plat (`ShipStabilizer.hold`, 100 ticks) partait au saut et s'usait pendant l'attente ; le
+  vaisseau freinait sans elle et s'immobilisait penché de 13,9° (défaut présent depuis `ArrivalHold`, sans rapport avec le poids du
+  joueur). `ArrivalHold` la relance à la fin de la poussée. Mesuré au serveur, attente forcée sans joueur : 1,7° (1,6° avant le saut) ;
+  Nether et amarrage vérifiés. Pas encore revu avec un joueur à bord.
   Vortex refait le 19 décembre 2026 d'après une 2e vidéo de Luc (tunnel de nuages) : fumée bleu-gris tourbillonnante
   (bruit de sinus à fréquences angulaires entières, domaine déformé), bords sombres, nuages violets et reflets roses
   vers le fond, trou violet, éclairs aléatoires (`bolt`, créneaux de 1,8 s) avec éclat bleuté.
@@ -300,13 +304,13 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 - Machines du Rift Create (20 décembre 2026, modèles du fil Blockbench validés par Luc, `blockbench/machines` : `PARTS.md`,
   modèles, textures sous `textures/block/machine`, communes avec la porte de faille) : `dimension/content/MachineContent`
   (onglet après les déplacements ; pas d'import de Create). `RiftMachineBlock` (`facing` horizontal) : `rift_crusher`,
-  `rift_press`, `rift_mixer`, `rift_workshop`, `rift_protector` (base + partie animée dessinée fixe par un blockstate
-  multipart, rendu animé plus tard d'après `PARTS.md`), convertisseurs `rotation_to_rift_converter` /
+  `rift_press`, `rift_mixer`, `rift_workshop`, `rift_protector` (parties animées dessinées par
+  `client/MachineRenderer` d'après `PARTS.md`, sauf le cristal du protecteur, fixe), convertisseurs `rotation_to_rift_converter` /
   `rift_to_rotation_converter`, `the_rift_anchor` ; `Condenser` (`broken`, modèle `broken_rift_condenser` pour le village),
-  `Battery` (`level` 0-4, jauge), `Drill` (6 directions, foret en multipart). Conduits `rift_conduit_t1|t2|t3`
+  `Battery` (`level` 0-4, jauge), `Drill` (6 directions). Conduits `rift_conduit_t1|t2|t3`
   (`RiftConduitBlock extends PipeBlock`, cœur + bras multipart, se relient aux conduits et au tag `therift:rift_machine`).
-  Ressources par `tools/make_machines.py`. Famille « Rift Create » dans `/rift blocks`. Énergie (UC), recettes, plans et
-  convertisseurs : plus tard. `/rift stands [clear]` (`dimension/command/StandShowcase`, demande de Luc) : porte-armures sur
+  Ressources par `tools/make_machines.py`. Famille « Rift Create » dans `/rift blocks`. Fonctionnement :
+  voir jalon 6, partie 4. `/rift stands [clear]` (`dimension/command/StandShowcase`, demande de Luc) : porte-armures sur
   des blocs de pierre polie devant le joueur (armures cristal et écorce complètes, planeur, grappin). Compilé et vérifié au serveur
   le 20 décembre 2026 (`/rift blocks` 192 blocs en 19 rangées, 4 porte-armures ; `clear` copie la liste des entités avant
   de les retirer, sinon une sur deux restait).
@@ -657,6 +661,24 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    village ; 6b naufrage ; 6c Rift Create, énergie de base ; 6d machines ; 6e ressources, arbres, plantes, créatures
    passives, recettes ; 6f donjons, hostiles, boss ; 6g balise de retour ; 6h protecteur et ancre de The Rift ; 6i Ponder,
    JEI, traductions, progrès. Les blocs, objets et modèles de créatures sont déjà faits (voir Architecture).
+   **État au 22 décembre 2026** (testé par Claude, **rien de ce tableau n'est validé en jeu
+   par Luc**, d'où l'absence de ✅ ; détails dans « Parties 3, 4 et 5 » plus bas) :
+
+   | Étape | Présent | Manque |
+   | --- | --- | --- |
+   | 6a dimension | biomes, îles, ciel, île de crash, colonie, musiques (sur `main`) | validation en jeu |
+   | 6b naufrage | seulement l'arrivée à pied par une faille, la réapparition et l'inventaire gardé à la mort | tout le naufrage des vaisseaux |
+   | 6c énergie | condensateur réparable, conduits, batterie, énergie en UC | validation en jeu |
+   | 6d machines | broyeur, presse, mélangeur, foreuse, atelier, convertisseurs, plans, recettes de Create lues | plans du broyeur, du mélangeur et de l'atelier en survie (donnés par les boss) |
+   | 6e paisibles | 9 créatures, dont la raie à monter | cris et icônes définitifs |
+   | 6f hostiles | 9 créatures hostiles | donjons, épaves, 3 boss, donc fragments et cœur de la faille |
+   | 6g retour | balises de détresse et de retour, à pied | balise de retour impossible à fabriquer en survie (fragments, cœur, atelier) ; libération du vaisseau |
+   | 6h, 6i | pages JEI et Jade des machines | protecteur, ancre de The Rift, Ponder, progrès |
+
+   Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.
+   Mode sans Create : écrit et testé le 22 décembre 2026, puis retiré le même jour à la demande de Luc. Gardé hors du dépôt, sur le PC
+   de Luc : `C:\Users\garra\work\rift-standalone` (branche `work`, étiquettes `etape1` à `etape5b`) et les fichiers
+   `C:\Users\garra\work\rift-standalone-etape*.patch`.
    - **6a écrite le 21 décembre 2026, compilée sans correction et vérifiée au serveur** (poussée sur `main` à la demande
      de Luc, commit c061b50) ; à voir en jeu par Luc (ciel, brouillard, gravité, cartes). Package `dimension/world` :
      - `RiftWorld` : clé `therift:rift`, biomes, constantes de l'île (`ISLAND_ORIGIN` = -400 16 -384, 832 x 176 x 768 ;
@@ -705,6 +727,84 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      (`client/RiftSky` + `SkyTextures`, bruits calculés au premier rendu) : mer de nuages Y 12 et couche Y 232 suivant les
      coordonnées du monde (deux passes : assombrissement puis lumière additive), tourbillon au zénith avec éclairs,
      aurores, traînées plus rapides. Une autre version du ciel (`RiftSkyModel`) existe seulement dans la copie du PC de Luc.
+   - **Parties 3, 4 et 5 intégrées le 22 décembre 2026** (demande de Luc : entrer et sortir à pied, machines, créatures ; le mode
+     sans Create, essayé le même jour, n'est pas gardé : Create, Aeronautics, Sable et Dimensional Sable restent obligatoires).
+     Venu avec elles : alliage de faille (`AlloyContent`, `tools/make_alloy.py`, textures `blockbench/alloy` : lingot, pépite, plaque,
+     4 recettes à l'établi, tags `c:*/rift_alloy`), métal des machines et de la selle ; cellules, noyau et `cell_charge` déplacés
+     dans `dimension/content/EnergyContent` (la batterie s'en sert ; mêmes identifiants, toujours dans l'onglet de la navigation).
+     Recettes et butin d'avant inchangés, sauf des plans en plus dans `warehouse`, `warehouse_parts` et les ruines.
+     La balise de retour demande des fragments et le cœur, donnés par les boss (6f) : en survie, pas encore de sortie par elle.
+   - **Partie 3, entrer et sortir à pied**, package `dimension/rift` :
+     - Déplacés de la navigation, qui s'en sert toujours : `RiftShape` (et `axes`), `RiftEffects`, `RiftPassage`, `LoopSounds`,
+       `PassagePayload` (enregistré par `dimension/network/DimensionNetwork`), six sons de faille (`SoundContent`, identifiants
+       `navigation.*` gardés). Le dessin de la faille est `dimension/client/RiftMesh`, sur l'interface `RiftView` ;
+       `RiftRenderer` (vaisseaux, lueur de Veil) et `NaturalRiftRenderer` (sans Veil) l'appellent.
+     - `NaturalRiftEntity` (`therift:natural_rift`, 2,5 x 4, non sauvegardée, fermeture comptée en heure du monde). Attraction calculée
+       par le client du joueur (`pullLocalPlayer`) : à 2 blocs on n'avance plus en marchant, on s'échappe en courant.
+     - `NaturalRifts` (tirage chaque seconde) et `DimensionConfig` (`config/therift-dimension-server.toml`). **Failles naturelles
+       désactivées par défaut** (décision de Luc) : `naturalRifts.enabled = true` pour les activer.
+     - `RiftTravel` : attachements du joueur `rift_entry` (point d'entrée + lit d'alors, rendu au retour si le joueur a dormi dans
+       The Rift), `kept_on_death`, `distress_ready` ; `enter`, `returnHome` ; 8 s sans dégâts ni nouvelle prise par une faille
+       après un voyage (il faut s'en écarter). `SafeSpots` cherche les places sûres. The Rift n'est jamais effacée.
+     - `RiftDeath` : inventaire et expérience mis de côté à la mort, rendus à la réapparition (aussi après une déconnexion).
+     - `DistressBeaconItem`, `ReturnBeaconItem` (sans recette avant l'atelier) ; textes dans `tools/make_items.py` (`TEXTS` ; relancer
+       ensuite `make_travel.py`, qui refait les icônes du planeur et du grappin).
+     - Debug : `/rift natural open|attempt|status`, `/rift return`.
+     Vérifié avec un vrai client avant le retrait du mode sans Create (faille, attraction, vortex, arrivée, mort, réapparition à la colonie et au lit,
+     déconnexion vivant, mort et pendant le vortex, redémarrage, balises, retour avec point d'entrée bouché) . Pas testé : deux joueurs, tirage au hasard sur la durée, vrai dragon.
+   - **Partie 4, machines**, package `dimension/machine`, branché par `MachineContent` :
+     - Énergie en **mUC** entiers (1 UC = 1 000). `EnergyNode` : contrat d'une entité de bloc reliée ; `RiftNetworks` : réseaux de
+       conduits gardés en mémoire par monde, refaits seulement quand un conduit, un point ou un tronçon voisin change
+       (`RiftNetworks.changed`, à appeler dans `onLoad` et au retrait d'un nouveau point). Ne lit que les tronçons chargés. À chaque
+       tick : sources puis batteries vers les machines, à parts égales, puis surplus vers les batteries, dans la limite du
+       conduit le plus faible. Deux machines collées sans conduit n'échangent rien.
+     - `MachineBlockEntity` (base : objets, énergie, état, écran, entonnoirs : entrées partout sauf dessous, sorties dessous),
+       `CondenserBlockEntity` (flux ambiant, combustion, réparation), `BatteryBlockEntity` (la réserve est la charge des
+       cellules ; sortie automatique des pleines seulement), `ProcessorBlockEntity` (broyeur, presse, mélangeur, atelier : énergie
+       payée au fil du travail, ingrédients pris à la fin d'un coup avec les sorties), `DrillBlockEntity`. `MachineKind` : nombre et
+       place des emplacements ; menu et écran communs `MachineMenu` / `client/MachineScreen`.
+     - Recettes `therift:crushing|pressing|mixing|workshop` (`MachineRecipe` : `ingredients` avec `count`, `fluid`, `results` avec
+       `chance`, `fluid_result`, `energy` en UC, `duration` en ticks), dans `recipe/machine/<type>` (à part :
+       `recipe/crushing/raw_rift` et `recipe/mixing/rift_core` existent déjà pour Create). `MachineRecipes.EXTRA` :
+       recettes traduites d'un autre mod. Pas de recette de cellule : celles de Create ne changent pas.
+     - Package `fr.luc.therift.create` (`RiftCreate`, appelé **avant** `RiftDimension.register`) : convertisseurs
+       (`MachineContent.converters` remplace les blocs inertes) et `CreateRecipes` (concassage, mouture, pressage, mélange,
+       fabrication mécanique jusqu'à 12 objets ; pas l'assemblage séquencé).
+     - Plans : ingrédient `neoforge:components` dans la recette, rendu par `BlueprintItem`. Coffres : `warehouse` (condensateur,
+       batterie), `warehouse_parts` (conduits), `chests/ruin` (presse, foreuse, une chance sur deux). Broyeur, mélangeur et atelier :
+       `/give` ou créatif jusqu'aux boss (6f). Convertisseurs : sans plan.
+     - Repère `therift:condenser` de l'île remplacé à la pose par le condensateur en panne (`CrashIsland.replacement`) ; une île
+       déjà générée ne l'a pas.
+     - Config `machines` de `therift-dimension-server.toml`. Debug : `/rift networks`. JEI et Jade : `dimension/compat`.
+     - Vérifié : voir les tests du rapport d'étape (conservation de l'énergie, redémarrage, tronçon déchargé, entonnoirs, foreuse,
+       protection du spawn, rendement 0,5625 de la double conversion, 500 conduits et 50 machines en 0,03 ms par tick, écrans et
+       animations vus au client). Pas vérifié : sons à l'oreille, mods de zones protégées, plusieurs joueurs.
+     - Piège de test : deux serveurs complets en même temps depuis le même dossier plantent (bibliothèque native de Sable verrouillée).
+   - **Partie 5a, créatures paisibles**, package `dimension/entity`, registre `RiftCreatures` (types, attributs,
+     apparition, œufs, nourriture, selle). Modèles, textures, butin, recettes, tags, textes : `tools/make_creatures.py` (lit
+     `blockbench/creatures`, écrit `client/CreatureMeshes`) ; animations par code dans `client/CreatureAnimations`. Vitrine de dev gardée.
+     - `GroundCreature` (garde-fou du bord) : `rift_gleaner` (reproduction `shard_wheat`), `crystal_turtle` (cisailles : 1-3 éclats,
+       repousse 6 000 ticks ; `shadow_root`). `SkyCreature` (volants, sans gravité, attachés à un point) : `rift_firefly`,
+       `prism_moth`, `isle_glider`, `sky_whale` (une par zone de 512 blocs, notée dans `RiftWorldData.whales`, traverse tout).
+       `cloud_bird` (pond `cloud_egg`, graines `shard_wheat_seeds`), `rift_fish` (seau, pêche par `loot/RiftFishing`).
+     - `rift_ray` : une baie sur trois l'apprivoise ; selle ; vol au regard (~7,6 blocs/s), 90 s d'endurance, jauge à la place de
+       l'expérience ; épuisée, elle se pose seule sur l'île la plus proche, sinon plane ; ne passe jamais sous Y 24 ; on ne descend pas
+       au-dessus du vide. Mouvement calculé chez le client du cavalier.
+     - Pièges : `isNoGravity()` doit rester vrai pour une monture volante, sinon un serveur sans `allow-flight` expulse le cavalier ;
+       l'eau de faille a son propre `FluidType`, donc `isInWater` / `isEyeInFluid` sont redéfinis dans `RiftFish`.
+     - Apparition : table `SPAWNS` de `tools/make_rift_world.py`. Les animaux viennent surtout à la génération et se renouvellent très
+       lentement, comme dans Minecraft ; une région déjà explorée n'en reçoit presque pas.
+     - Icônes 16 px provisoires (viandes, poissons, œuf, seau, selle), cris = sons de Minecraft : à remplacer.
+   - **Partie 5b, créatures hostiles**, même package, base `RiftMonster` (volantes : `FloatingMonster`, ligne droite
+     vers un point, sans recherche de chemin). Forêt : `petrified_sentinel`, `crystal_bramble` (enfouie, 1 s d'avertissement, 2 s
+     d'immobilisation appliquées par le client du joueur tenu, comme une toile), `bark_larva` ; cristaux : `shard_swarm`,
+     `prismatic_strider` (escalade), `crystal_shooter` (ligne de visée figée 10 ticks avant le tir, projectile `CrystalSpike`) ;
+     abîme : `abyss_prowler` (transparent de loin, bond), `void_jelly` (lévitation 1,5 s + chute lente, jamais au-dessus du vide),
+     `torn_shade` (sauts de 14 blocs au plus, toujours sur un bloc plein).
+     - Apparition (`RiftMonster.canAppear`) : biomes de donjon seulement, jamais sur l'île de crash ; il fait toujours jour, donc une
+       rareté propre et un plafond local à 48 blocs (`monsters.maxNearby`, 12 en phase sombre, 6 sinon). Fréquence sombre / claire mesurée : 1,8 à 2,2.
+     - Config `monsters` : `healthFactor`, `damageFactor`, `maxNearby` ; appliquée quand la créature entre dans le monde.
+     - 100 créatures en combat : 5,0 ms par tick au lieu de 1,6.
 - **Jalon bonus (plus tard, décision de Luc du 7 décembre 2026)** : vrais portails transparents faits maison,
   compatibles avec Sable, qui montrent l'autre dimension en direct (comme Immersive Portals, qui est écarté). Très gros
   chantier (deux mondes chargés et dessinés côté client, découpe au bord de la faille). En attendant, la faille montre

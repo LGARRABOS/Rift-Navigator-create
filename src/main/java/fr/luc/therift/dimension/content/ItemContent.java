@@ -81,14 +81,16 @@ public final class ItemContent {
 
     // --- Parcours ---
 
-    public static final DeferredItem<Item> DISTRESS_BEACON = simple("distress_beacon", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<DistressBeaconItem> DISTRESS_BEACON = tab(ITEMS.register("distress_beacon",
+            () -> new DistressBeaconItem(new Item.Properties().stacksTo(16))));
     public static final DeferredItem<Item> RIFT_COMPASS = simple("rift_compass", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> FOREST_FRAGMENT = simple("forest_fragment", fragment());
     public static final DeferredItem<Item> CRYSTAL_FRAGMENT = simple("crystal_fragment", fragment());
     public static final DeferredItem<Item> ABYSS_FRAGMENT = simple("abyss_fragment", fragment());
     public static final DeferredItem<Item> RIFT_HEART = simple("rift_heart",
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
-    public static final DeferredItem<Item> RETURN_BEACON = simple("return_beacon", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<ReturnBeaconItem> RETURN_BEACON = tab(ITEMS.register("return_beacon",
+            () -> new ReturnBeaconItem(new Item.Properties().stacksTo(16))));
     public static final DeferredItem<BlueprintItem> BLUEPRINT = tab(ITEMS.register("blueprint",
             () -> new BlueprintItem(new Item.Properties().stacksTo(1))));
 

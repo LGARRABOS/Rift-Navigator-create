@@ -732,6 +732,36 @@ CARVER_REPLACEABLE = ['riftstone', 'abyss_stone', 'rift_dirt', 'rift_grass_block
                       'veined_abyss_moss', 'cracked_abyss_stone', 'cobbled_riftstone']
 
 
+# Creatures par biome (dimension/entity/RiftCreatures) : categorie, creature, poids, groupe minimal et maximal. La baleine
+# des nues a sa propre regle (SkyWhale). L'ile de crash n'a que des creatures paisibles.
+SPAWNS = {
+    'crash_island': [('creature', 'rift_gleaner', 10, 3, 5), ('ambient', 'rift_firefly', 10, 4, 8),
+                     ('ambient', 'prism_moth', 5, 3, 5), ('water_ambient', 'rift_fish', 10, 3, 6)],
+    'rift_isles': [('creature', 'rift_gleaner', 10, 3, 5), ('creature', 'cloud_bird', 6, 2, 4), ('creature', 'rift_ray', 2, 1, 2),
+                   ('ambient', 'rift_firefly', 10, 4, 8), ('ambient', 'prism_moth', 5, 3, 5), ('ambient', 'isle_glider', 3, 1, 1),
+                   ('water_ambient', 'rift_fish', 10, 3, 6)],
+    'rift_reefs': [('creature', 'rift_gleaner', 8, 3, 5), ('creature', 'cloud_bird', 8, 2, 4), ('creature', 'rift_ray', 3, 1, 2),
+                   ('ambient', 'rift_firefly', 8, 4, 8), ('ambient', 'prism_moth', 8, 3, 6), ('ambient', 'isle_glider', 3, 1, 1),
+                   ('water_ambient', 'rift_fish', 10, 3, 6)],
+    'petrified_forest': [('creature', 'crystal_turtle', 8, 2, 3), ('ambient', 'rift_firefly', 10, 4, 8),
+                         ('monster', 'petrified_sentinel', 6, 1, 1), ('monster', 'crystal_bramble', 5, 1, 2),
+                         ('monster', 'bark_larva', 4, 3, 5),
+                         ('water_ambient', 'rift_fish', 10, 3, 6)],
+    'crystal_fields': [('creature', 'crystal_turtle', 3, 1, 2), ('creature', 'rift_ray', 1, 1, 1),
+                       ('monster', 'shard_swarm', 7, 2, 4), ('monster', 'prismatic_strider', 12, 1, 2),
+                       ('monster', 'crystal_shooter', 5, 1, 1), ('ambient', 'prism_moth', 10, 3, 6), ('water_ambient', 'rift_fish', 10, 3, 6)],
+    'abyss': [('monster', 'abyss_prowler', 7, 1, 2), ('monster', 'void_jelly', 6, 1, 2), ('monster', 'torn_shade', 5, 1, 1),
+              ('ambient', 'rift_firefly', 6, 4, 8), ('water_ambient', 'rift_fish', 10, 3, 6)],
+}
+
+
+def spawners(name):
+    out = {}
+    for category, creature, weight, lo, hi in SPAWNS[name]:
+        out.setdefault(category, []).append({'type': f'{NS}:{creature}', 'weight': weight, 'minCount': lo, 'maxCount': hi})
+    return out
+
+
 def biome_json(name):
     temp, sky, fog, water, particle, prob = BIOMES[name]
     steps = [[] for _ in STEPS]
@@ -749,7 +779,8 @@ def biome_json(name):
             **({'music': {'sound': MUSIC[name], 'min_delay': 12000, 'max_delay': 24000,
                           'replace_current_music': False}} if name in MUSIC else {}),
         },
-        'spawners': {},
+        'spawners': spawners(name),
+        'creature_spawn_probability': 0.04 if name in ('petrified_forest', 'crystal_fields') else 0.08,
         'spawn_costs': {},
         'carvers': {'air': [f'{NS}:{c}' for c in CARVERS_BY_BIOME.get(name, ())]},
         'features': steps,

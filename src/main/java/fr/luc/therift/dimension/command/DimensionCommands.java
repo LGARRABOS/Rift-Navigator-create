@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.rift.NaturalRifts;
 import fr.luc.therift.dimension.world.CrashIsland;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -27,6 +28,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *     celle des tuiles actuelles), dans {@code <monde>/generated/therift/structures/crash_island/}.</li>
  *     <li>{@code /rift visit [landing|village]} : envoie le joueur dans The Rift, au centre de l'aire d'atterrissage
  *     de l'ile de crash ou a la colonie ;</li>
+ *     <li>{@code /rift natural open|attempt|status} : ouvre une faille naturelle 8 blocs devant le joueur sans condition,
+ *     en tente une avec toutes les conditions, ou affiche ces conditions et la derniere tentative ;</li>
+ *     <li>{@code /rift return} : ramene le joueur a son point d'entree, comme la balise de retour ;</li>
  *     <li>{@code /rift giants} : les tres grandes iles (biomes a donjons) les plus proches, avec leur centre ;</li>
  *     <li>{@code /rift map [rayon]} : carte PNG de The Rift (terrain et biomes), voir {@link RiftMap}.</li>
  * </ul>
@@ -53,6 +57,12 @@ public final class DimensionCommands {
                         .executes(ctx -> visit(ctx, false))
                         .then(Commands.literal("landing").executes(ctx -> visit(ctx, false)))
                         .then(Commands.literal("village").executes(ctx -> visit(ctx, true))))
+                .then(Commands.literal("natural").requires(DimensionCommands::debug)
+                        .then(Commands.literal("open").executes(DimensionCommands::naturalOpen))
+                        .then(Commands.literal("attempt").executes(DimensionCommands::naturalAttempt))
+                        .then(Commands.literal("status").executes(DimensionCommands::naturalStatus)))
+                .then(Commands.literal("return").requires(DimensionCommands::debug).executes(DimensionCommands::returnHome))
+                .then(Commands.literal("networks").requires(DimensionCommands::debug).executes(DimensionCommands::networks))
                 .then(Commands.literal("giants").requires(DimensionCommands::debug).executes(DimensionCommands::giants))
                 .then(Commands.literal("map").requires(DimensionCommands::debug)
                         .executes(ctx -> RiftMap.run(ctx, 256))
@@ -73,6 +83,40 @@ public final class DimensionCommands {
                                                                         IntegerArgumentType.getInteger(ctx, "sx"),
                                                                         IntegerArgumentType.getInteger(ctx, "sy"),
                                                                         IntegerArgumentType.getInteger(ctx, "sz")))))))))));
+    }
+
+    private static int naturalOpen(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final var player = ctx.getSource().getPlayerOrException();
+        final net.minecraft.world.phys.Vec3 ahead = player.position()
+                .add(net.minecraft.world.phys.Vec3.directionFromRotation(0, player.getYRot()).scale(8));
+        final BlockPos floor = fr.luc.therift.dimension.rift.SafeSpots.surface(player.serverLevel(), BlockPos.containing(ahead));
+        NaturalRifts.openFor(player, net.minecraft.world.phys.Vec3.atBottomCenterOf(floor));
+        ctx.getSource().sendSuccess(() -> Component.literal("Rift opened at " + floor.toShortString()), true);
+        return 1;
+    }
+
+    private static int naturalAttempt(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final var player = ctx.getSource().getPlayerOrException();
+        final boolean opened = NaturalRifts.attempt(player);
+        ctx.getSource().sendSuccess(() -> Component.literal(NaturalRifts.status(player)), false);
+        return opened ? 1 : 0;
+    }
+
+    private static int naturalStatus(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final var player = ctx.getSource().getPlayerOrException();
+        ctx.getSource().sendSuccess(() -> Component.literal(NaturalRifts.status(player)), false);
+        return 1;
+    }
+
+    private static int returnHome(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        final var player = ctx.getSource().getPlayerOrException();
+        if (!fr.luc.therift.dimension.rift.RiftTravel.returnHome(player)) {
+            ctx.getSource().sendFailure(Component.literal("Not in The Rift, or no safe place found"));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("Returned to " + player.serverLevel().dimension().location() + " "
+                + player.blockPosition().toShortString()), true);
+        return 1;
     }
 
     private static int giants(CommandContext<CommandSourceStack> ctx) {
@@ -183,4 +227,16 @@ public final class DimensionCommands {
         ctx.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
                 "%d tuiles enregistrees (%d x %d x %d) dans %s", tiles, size.getX(), size.getY(), size.getZ(), dir)), true);
         return tiles;
-    }}
+    }
+    /** Reseaux de conduits du monde : taille, debit, transport et duree du dernier tick. */
+    private static int networks(CommandContext<CommandSourceStack> ctx) {
+        final ServerLevel level = ctx.getSource().getLevel();
+        final var networks = fr.luc.therift.dimension.machine.RiftNetworks.of(level);
+        final StringBuilder text = new StringBuilder(String.format(java.util.Locale.ROOT, "%d networks, last tick %.1f us",
+                networks.size(), fr.luc.therift.dimension.machine.RiftNetworks.lastNanos(level) / 1000.0));
+        networks.stream().limit(20).forEach(n -> text.append(String.format("%n%d conduits, %d nodes, %d/%d mUC/t",
+                n.size(), n.nodes(), n.moved(), n.rate())));
+        ctx.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
+        return networks.size();
+    }
+}

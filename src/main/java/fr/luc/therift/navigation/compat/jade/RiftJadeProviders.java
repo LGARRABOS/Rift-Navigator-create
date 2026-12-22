@@ -9,7 +9,7 @@ import fr.luc.therift.navigation.content.AnchorHolder;
 import fr.luc.therift.navigation.content.CellChargerBlockEntity;
 import fr.luc.therift.navigation.content.ConnectorAnchorBlockEntity;
 import fr.luc.therift.navigation.content.FlywheelBearingBlockEntity;
-import fr.luc.therift.navigation.content.RiftCellItem;
+import fr.luc.therift.dimension.content.RiftCellItem;
 import fr.luc.therift.navigation.content.RiftConnectorBlockEntity;
 import fr.luc.therift.navigation.content.RiftConsoleBlockEntity;
 import fr.luc.therift.navigation.content.RiftEmitterBlockEntity;

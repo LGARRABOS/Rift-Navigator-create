@@ -2,7 +2,7 @@ package fr.luc.therift.navigation.jump;
 
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import fr.luc.therift.navigation.RiftConfig;
-import fr.luc.therift.navigation.network.PassagePayload;
+import fr.luc.therift.dimension.network.PassagePayload;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
