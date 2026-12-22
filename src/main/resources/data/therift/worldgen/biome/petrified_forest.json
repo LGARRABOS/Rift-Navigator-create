@@ -3,10 +3,10 @@
   "temperature": 0.3,
   "downfall": 0.4,
   "effects": {
-    "sky_color": 6969996,
-    "fog_color": 3945808,
-    "water_color": 7100584,
-    "water_fog_color": 3945808,
+    "sky_color": 7766159,
+    "fog_color": 6055283,
+    "water_color": 5923960,
+    "water_fog_color": 6055283,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -17,12 +17,16 @@
       "options": {
         "type": "minecraft:white_ash"
       },
-      "probability": 0.01
+      "probability": 0.03
     }
   },
   "spawners": {},
   "spawn_costs": {},
-  "carvers": {},
+  "carvers": {
+    "air": [
+      "therift:rift_caves_giant"
+    ]
+  },
   "features": [
     [],
     [
@@ -30,17 +34,17 @@
     ],
     [],
     [],
-    [],
+    [
+      "therift:ruin_forest"
+    ],
     [],
     [
-      "therift:ore_ember_crystal_ore",
-      "therift:ore_rift_iron_ore",
-      "therift:ore_rift_copper_ore",
-      "therift:ore_rift_zinc_ore",
-      "therift:ore_rift_gold_ore",
-      "therift:ore_rift_redstone_ore",
-      "therift:ore_rift_lapis_ore",
-      "therift:ore_rich_rift_ore"
+      "therift:ore_ember_crystal_ore_petrified_forest",
+      "therift:ore_rift_iron_ore_petrified_forest",
+      "therift:ore_rift_copper_ore_petrified_forest",
+      "therift:ore_rift_zinc_ore_petrified_forest",
+      "therift:ore_rift_gold_ore_petrified_forest",
+      "therift:ore_rift_redstone_ore_petrified_forest"
     ],
     [
       "therift:rift_clouds"
@@ -48,11 +52,13 @@
     [],
     [
       "therift:petrified_tree",
-      "therift:dusk_tree",
-      "therift:patch_rift_grass",
-      "therift:patch_mist_bulb",
+      "therift:bone_tree",
+      "therift:giant_petrified_tree",
+      "therift:patch_rift_ash_layer",
+      "therift:patch_dead_rift_bush",
+      "therift:patch_ash_mushroom",
       "therift:patch_glow_mushroom",
-      "therift:patch_small_crystal_cluster"
+      "therift:pale_lichen"
     ],
     []
   ]

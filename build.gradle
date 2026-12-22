@@ -60,6 +60,8 @@ neoForge {
         client {
             client()
             gameDirectory = project.file('run')
+            // 12 Go (demande de Luc, PC a 32 Go) : Chunky en grand rayon (5 000) epuisait le tas par defaut (1/4 de la RAM)
+            jvmArgument '-Xmx12G'
         }
         // Serveur dedie de test (verification que tout demarre)
         server {
@@ -157,6 +159,8 @@ dependencies {
 
     // JourneyMap (minicarte et waypoints), seulement pour tester en jeu
     if (!prodLike) localRuntime("maven.modrinth:journeymap:${journeymap_modrinth}") { transitive = false }
+    // Chunky (pregeneration du monde : /chunky world therift:rift, /chunky radius 1000, /chunky start), test en jeu uniquement
+    if (!prodLike) localRuntime("maven.modrinth:chunky:${chunky_modrinth}") { transitive = false }
 }
 
 tasks.withType(ProcessResources).configureEach {

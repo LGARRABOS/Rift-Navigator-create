@@ -3,7 +3,7 @@
   "placement": [
     {
       "type": "minecraft:rarity_filter",
-      "chance": 2
+      "chance": 3
     },
     {
       "type": "minecraft:in_square"
@@ -22,8 +22,8 @@
           0
         ],
         "blocks": [
-          "therift:rift_grass_block",
-          "therift:rift_dirt"
+          "therift:abyss_moss",
+          "therift:veined_abyss_moss"
         ]
       }
     },

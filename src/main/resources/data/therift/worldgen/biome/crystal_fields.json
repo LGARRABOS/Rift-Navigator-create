@@ -3,10 +3,10 @@
   "temperature": 0.9,
   "downfall": 0.4,
   "effects": {
-    "sky_color": 10115808,
-    "fog_color": 5911684,
-    "water_color": 10510560,
-    "water_fog_color": 5911684,
+    "sky_color": 5821132,
+    "fog_color": 14721224,
+    "water_color": 6349016,
+    "water_fog_color": 14721224,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -15,33 +15,39 @@
     },
     "particle": {
       "options": {
-        "type": "minecraft:portal"
+        "type": "minecraft:end_rod"
       },
-      "probability": 0.006
+      "probability": 0.002
     }
   },
   "spawners": {},
   "spawn_costs": {},
-  "carvers": {},
+  "carvers": {
+    "air": [
+      "therift:rift_caves_giant"
+    ]
+  },
   "features": [
     [],
     [],
     [
-      "therift:crystal_boulder"
+      "therift:crystal_boulder",
+      "therift:crystal_geode"
     ],
     [],
-    [],
+    [
+      "therift:ruin_crystal"
+    ],
     [],
     [
-      "therift:ore_ember_crystal_ore",
-      "therift:ore_rift_iron_ore",
-      "therift:ore_rift_copper_ore",
-      "therift:ore_rift_zinc_ore",
-      "therift:ore_rift_gold_ore",
-      "therift:ore_rift_redstone_ore",
-      "therift:ore_rift_lapis_ore",
-      "therift:ore_rich_rift_ore",
-      "therift:ore_rich_rift_extra"
+      "therift:ore_ember_crystal_ore_crystal_fields",
+      "therift:ore_rift_iron_ore_crystal_fields",
+      "therift:ore_rift_copper_ore_crystal_fields",
+      "therift:ore_rift_zinc_ore_crystal_fields",
+      "therift:ore_rift_gold_ore_crystal_fields",
+      "therift:ore_rift_redstone_ore_crystal_fields",
+      "therift:ore_rift_lapis_ore_crystal_fields",
+      "therift:ore_rich_rift_ore_crystal_fields"
     ],
     [
       "therift:rift_clouds",
@@ -49,9 +55,11 @@
     ],
     [],
     [
-      "therift:patch_rift_grass",
-      "therift:patch_large_crystal_cluster",
-      "therift:patch_small_crystal_cluster"
+      "therift:crystal_spire",
+      "therift:patch_crystal_sprouts",
+      "therift:patch_cyan_crystal_cluster",
+      "therift:patch_magenta_crystal_cluster",
+      "therift:patch_large_crystal_cluster"
     ],
     []
   ]

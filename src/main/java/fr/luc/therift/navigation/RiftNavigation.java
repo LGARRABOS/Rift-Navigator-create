@@ -35,6 +35,7 @@ public final class RiftNavigation {
         TheRift.testCommands = RiftConfig::testCommands;
         container.registerConfig(ModConfig.Type.SERVER, RiftConfig.SPEC);
         RiftContent.register(modBus);
+        fr.luc.therift.navigation.content.RiftSounds.register(modBus);
         modBus.addListener(RiftNetwork::register);
         modBus.addListener(RiftNavigation::registerCapabilities);
         // Display Link de Create (Create est obligatoire)

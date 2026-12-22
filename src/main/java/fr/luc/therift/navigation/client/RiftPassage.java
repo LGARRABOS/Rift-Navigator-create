@@ -16,9 +16,7 @@ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -83,7 +81,6 @@ public final class RiftPassage {
         startPos = mc.player == null ? Vec3.ZERO : mc.player.position();
         revealAt = -1;
         readyTicks = 0;
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PORTAL_TRAVEL, 1.6f, 0.35f));
     }
 
     private static boolean covering() {
@@ -109,6 +106,9 @@ public final class RiftPassage {
         final Minecraft mc = Minecraft.getInstance();
         final long now = System.currentTimeMillis();
         if (revealAt < 0) {
+            // Vent du tunnel (stereo, sans position) ; il s'eteint en fondu des que le vortex s'ouvre sur l'arrivee.
+            LoopSounds.keep(RiftPassage.class, fr.luc.therift.navigation.content.RiftSounds.PASSAGE_VORTEX.get(),
+                    net.minecraft.sounds.SoundSource.AMBIENT, null, 1.0f, 1.0f);
             // Minecraft aurait remplace l'ecran ouvert (console, inventaire...) par celui du chargement : on le ferme.
             if (otherLevel && mc.level != passageFrom && mc.screen != null && !(mc.screen instanceof ChatScreen)) {
                 if (mc.screen instanceof AbstractContainerScreen<?> && mc.player != null) {

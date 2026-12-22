@@ -33,6 +33,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public final class RiftWorld {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, TheRift.id("rift"));
+    /** Iles ordinaires : sol de l'ile de crash (herbe de faille). */
+    public static final ResourceKey<Biome> ISLES = biome("rift_isles");
     public static final ResourceKey<Biome> REEFS = biome("rift_reefs");
     public static final ResourceKey<Biome> PETRIFIED_FOREST = biome("petrified_forest");
     public static final ResourceKey<Biome> CRYSTAL_FIELDS = biome("crystal_fields");
@@ -60,11 +62,18 @@ public final class RiftWorld {
     static {
         DENSITY.register("crash_island_mask", () -> CrashIslandMask.MAP_CODEC);
         DENSITY.register("giant_islands", () -> GiantIslandDensity.MAP_CODEC);
+        DENSITY.register("giant_terrain", () -> GiantTerrain.MAP_CODEC);
         BIOME_SOURCES.register("rift", () -> RiftBiomeSource.CODEC);
     }
 
     public static final DeferredHolder<Feature<?>, CrashIslandFeature> CRASH_ISLAND_FEATURE =
             FEATURES.register("crash_island", () -> new CrashIslandFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, CrystalSpireFeature> CRYSTAL_SPIRE_FEATURE =
+            FEATURES.register("crystal_spire", () -> new CrystalSpireFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, StoneArchFeature> STONE_ARCH_FEATURE =
+            FEATURES.register("stone_arch", () -> new StoneArchFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, RuinFeature> RUIN_FEATURE =
+            FEATURES.register("ruin", () -> new RuinFeature(RuinFeature.Config.CODEC));
 
     private RiftWorld() {
     }
@@ -87,6 +96,28 @@ public final class RiftWorld {
     }
 
     /** Colonne (x, z) dans l'emprise de l'ile de crash, agrandie de {@code margin} blocs ? */
+    /** Marge de la zone degagee au-dela de l'ellipse qui contient l'ile (au plus juste sur les cotes). */
+    public static final double CRASH_CLEAR_PAD = 20.0;
+
+    /**
+     * Distance (en blocs) entre (x, z) et le bord de la zone degagee autour de l'ile de crash : negative dedans. Le bord
+     * suit l'ellipse inscrite dans l'emprise (demi-axes 416 et 384), ramenee a 0,9 a 1,02 fois sa taille (ondulation)
+     * et elargie de {@link #CRASH_CLEAR_PAD}, pour que les iles ordinaires s'arretent a distance irreguliere de l'ile,
+     * pas sur un carre.
+     */
+    public static double crashClearance(int x, int z) {
+        final double cx = ISLAND_ORIGIN.getX() + ISLAND_SX / 2.0, cz = ISLAND_ORIGIN.getZ() + ISLAND_SZ / 2.0;
+        final double dx = x - cx, dz = z - cz;
+        final double dist = Math.sqrt(dx * dx + dz * dz);
+        final double a = Math.atan2(dz, dx);
+        final double c = Math.cos(a) / (ISLAND_SX / 2.0), s = Math.sin(a) / (ISLAND_SZ / 2.0);
+        final double ellipse = 1.0 / Math.sqrt(c * c + s * s);
+        final double wobble = 0.5 + 0.2 * Math.sin(3 * a + 1.3) + 0.15 * Math.sin(5 * a + 4.1)
+                + 0.1 * Math.sin(8 * a + 2.2) + 0.05 * Math.sin(13 * a + 0.7);
+        // 0,9 + 0,12 x ondulation : au plus juste, 18 blocs entre la terre de l'ile et le bord (tuiles mesurees)
+        return dist - (ellipse * (0.9 + 0.12 * wobble) + CRASH_CLEAR_PAD);
+    }
+
     public static boolean inIsland(int x, int z, int margin) {
         return x >= ISLAND_ORIGIN.getX() - margin && x < ISLAND_ORIGIN.getX() + ISLAND_SX + margin
                 && z >= ISLAND_ORIGIN.getZ() - margin && z < ISLAND_ORIGIN.getZ() + ISLAND_SZ + margin;

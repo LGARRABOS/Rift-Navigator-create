@@ -223,6 +223,11 @@ public class RiftEntity extends Entity {
     public void close() {
         if (!isClosing()) {
             entityData.set(CLOSING_AT, tickCount);
+            if (!level().isClientSide) {
+                level().playSound(null, getX(), getY(), getZ(),
+                        fr.luc.therift.navigation.content.RiftSounds.RIFT_CLOSE.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS, isPreview() ? 1.5f : 3.0f, 1.0f);
+            }
         }
         if (shipId != null && DEPARTURES.get(shipId) == this) {
             DEPARTURES.remove(shipId);
@@ -258,6 +263,11 @@ public class RiftEntity extends Entity {
                 shownPreview += (entityData.get(PREVIEW) - shownPreview) * 0.08f;
             }
             RiftEffects.clientTick(this);
+            if (!isPreview() && !isClosing()) {
+                // La faille ouverte gronde : on ne s'en approche pas par erreur. Portee : 16 x volume blocs.
+                fr.luc.therift.navigation.client.ClientHooks.loop(this,
+                        fr.luc.therift.navigation.content.RiftSounds.RIFT_AMBIENT.get(), position(), 3.0f, 1.0f);
+            }
             return;
         }
         final int closingAt = entityData.get(CLOSING_AT);

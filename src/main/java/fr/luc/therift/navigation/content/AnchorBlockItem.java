@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
@@ -41,7 +40,7 @@ public class AnchorBlockItem extends BlockItem {
         if (level instanceof ServerLevel serverLevel && context.getPlayer() instanceof ServerPlayer player) {
             final BlockPos pos = new BlockPlaceContext(context).getClickedPos();
             PacketDistributor.sendToPlayer(player, AnchorScan.scan(serverLevel, pos, tier));
-            level.playSound(null, pos, SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 0.6f, 1.6f);
+            level.playSound(null, pos, RiftSounds.ANCHOR_SCAN.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

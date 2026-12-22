@@ -3,10 +3,11 @@ package fr.luc.therift.dimension.world;
 import net.minecraft.util.Mth;
 
 /**
- * Tres grandes iles des biomes a donjons (decision de Luc du 21 decembre 2026) : les iles ordinaires sont toutes des
- * recifs flottants ; la foret petrifiee, les champs de cristaux et l'abime sont chacun une tres grande ile, de la
- * taille de l'ile de crash (environ 800 blocs). Une par case de {@link #CELL} blocs, centre decale au hasard (graine
- * fixe, la meme dans tous les mondes), contour irregulier. Biome tire au hasard pour chaque ile, sans ordre (choix de
+ * Tres grandes iles des biomes a donjons (decision de Luc du 21 decembre 2026) : les iles ordinaires ont le sol de
+ * l'ile de crash (herbe de faille) ; les recifs, la foret petrifiee, les champs de cristaux et l'abime sont chacun une
+ * tres grande ile, de la
+ * taille de l'ile de crash (environ 800 blocs). Une par case de {@link #CELL} blocs, centre decale au hasard (d'apres
+ * la graine du monde, {@link RiftSeed}, depuis le 22 decembre 2026), contour irregulier. Biome tire au hasard pour chaque ile, sans ordre (choix de
  * Luc du 21 decembre 2026).
  */
 public final class GiantIslands {
@@ -14,7 +15,7 @@ public final class GiantIslands {
     /** Pas de tres grande ile a moins de cette distance du centre de l'ile de crash. */
     private static final int CRASH_CLEARANCE = 1300;
 
-    public enum Kind { FOREST, CRYSTAL, ABYSS }
+    public enum Kind { FOREST, CRYSTAL, ABYSS, REEFS }
 
     public record Island(int x, int z, double radius, Kind kind, long seed) {
         /** 1 au centre, 0 sur la cote, negatif dehors (-1 a deux rayons et plus). */
@@ -45,7 +46,7 @@ public final class GiantIslands {
 
     /** Ile de la case (i, j), ou null (case de l'ile de crash). */
     public static Island inCell(int i, int j) {
-        final long seed = ((long) i << 32) ^ (j & 0xffffffffL) ^ 0x5EED_6A_1E5L;
+        final long seed = ((long) i << 32) ^ (j & 0xffffffffL) ^ 0x5EED_6A_1E5L ^ RiftSeed.value();
         final int x = i * CELL + 512 + (int) (hash(seed, 11) * (CELL - 1024));
         final int z = j * CELL + 512 + (int) (hash(seed, 12) * (CELL - 1024));
         final int cx = RiftWorld.LANDING.getX(), cz = RiftWorld.LANDING.getZ();
@@ -53,7 +54,8 @@ public final class GiantIslands {
         if (dist < CRASH_CLEARANCE) {
             return null;
         }
-        final Kind kind = Kind.values()[(int) (hash(seed, 14) * Kind.values().length)];
+        // un quart de recifs ; les autres gardent le tirage d'avant l'ajout des recifs (memes iles qu'avant)
+        final Kind kind = hash(seed, 17) < 0.25 ? Kind.REEFS : Kind.values()[(int) (hash(seed, 14) * 3)];
         return new Island(x, z, 360 + hash(seed, 13) * 80, kind, seed);
     }
 

@@ -2,8 +2,8 @@
   "feature": "therift:mist_tree",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 2
+      "type": "minecraft:count",
+      "count": 3
     },
     {
       "type": "minecraft:in_square"
@@ -22,6 +22,7 @@
           0
         ],
         "blocks": [
+          "therift:golden_moss_block",
           "therift:rift_grass_block",
           "therift:rift_dirt"
         ]

@@ -9,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -64,6 +63,7 @@ public final class EntityTransit {
         moved.resetFallDistance();
         target.sendParticles(ParticleTypes.REVERSE_PORTAL, dest.x, dest.y + moved.getBbHeight() / 2, dest.z,
                 30, 0.4, 0.4, 0.4, 0.08);
-        target.playSound(null, dest.x, dest.y, dest.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 1.0f, 0.7f);
+        target.playSound(null, dest.x, dest.y, dest.z, fr.luc.therift.navigation.content.RiftSounds.RIFT_TRANSIT.get(),
+                SoundSource.NEUTRAL, 1.0f, 1.0f);
     }
 }

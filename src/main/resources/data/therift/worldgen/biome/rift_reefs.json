@@ -3,10 +3,10 @@
   "temperature": 0.7,
   "downfall": 0.4,
   "effects": {
-    "sky_color": 8015812,
-    "fog_color": 4862064,
+    "sky_color": 12618456,
+    "fog_color": 9466040,
     "water_color": 9063631,
-    "water_fog_color": 4862064,
+    "water_fog_color": 9466040,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -18,43 +18,59 @@
         "type": "minecraft:portal"
       },
       "probability": 0.002
+    },
+    "music": {
+      "sound": "therift:dimension.music.reefs",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
     }
   },
   "spawners": {},
   "spawn_costs": {},
-  "carvers": {},
+  "carvers": {
+    "air": [
+      "therift:rift_caves_giant"
+    ]
+  },
   "features": [
     [],
     [
       "therift:rift_water_lake"
     ],
-    [],
-    [],
-    [],
+    [
+      "therift:stone_arch_reefs"
+    ],
     [],
     [
-      "therift:ore_ember_crystal_ore",
-      "therift:ore_rift_iron_ore",
-      "therift:ore_rift_copper_ore",
-      "therift:ore_rift_zinc_ore",
-      "therift:ore_rift_gold_ore",
-      "therift:ore_rift_redstone_ore",
-      "therift:ore_rift_lapis_ore",
-      "therift:ore_rich_rift_ore"
+      "therift:ruin_isles"
+    ],
+    [],
+    [
+      "therift:ore_ember_crystal_ore_rift_reefs",
+      "therift:ore_rift_iron_ore_rift_reefs",
+      "therift:ore_rift_copper_ore_rift_reefs",
+      "therift:ore_rift_zinc_ore_rift_reefs",
+      "therift:ore_rift_gold_ore_rift_reefs",
+      "therift:ore_rift_lapis_ore_rift_reefs"
     ],
     [
       "therift:rift_clouds"
     ],
     [
-      "therift:rift_water_spring"
+      "therift:rift_water_spring_reefs"
     ],
     [
       "therift:rift_tree",
       "therift:mist_tree",
-      "therift:patch_rift_grass",
-      "therift:patch_tall_rift_grass",
+      "therift:patch_golden_grass",
+      "therift:patch_golden_moss_carpet",
+      "therift:patch_golden_reef_flower",
+      "therift:patch_blue_reef_flower",
+      "therift:patch_golden_lantern_flower",
       "therift:patch_rift_berry_bush",
-      "therift:patch_mist_bulb"
+      "therift:patch_mist_bulb_plant",
+      "therift:hanging_roots"
     ],
     []
   ]

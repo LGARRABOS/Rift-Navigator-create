@@ -1,0 +1,180 @@
+{
+  "navigation.generator_charge_start": {
+    "sounds": [
+      "therift:navigation/generator_charge_start_1",
+      "therift:navigation/generator_charge_start_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.generator_charge_start"
+  },
+  "navigation.generator_charge_loop": {
+    "sounds": [
+      "therift:navigation/generator_charge_loop"
+    ],
+    "subtitle": "subtitles.therift.navigation.generator_charge_loop"
+  },
+  "navigation.generator_charge_ready": {
+    "sounds": [
+      "therift:navigation/generator_charge_ready"
+    ],
+    "subtitle": "subtitles.therift.navigation.generator_charge_ready"
+  },
+  "navigation.jump_countdown": {
+    "sounds": [
+      "therift:navigation/jump_countdown_1",
+      "therift:navigation/jump_countdown_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.jump_countdown"
+  },
+  "navigation.rift_warning": {
+    "sounds": [
+      "therift:navigation/rift_warning_1",
+      "therift:navigation/rift_warning_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.rift_warning"
+  },
+  "navigation.rift_open": {
+    "sounds": [
+      "therift:navigation/rift_open_1",
+      "therift:navigation/rift_open_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.rift_open"
+  },
+  "navigation.rift_ambient": {
+    "sounds": [
+      "therift:navigation/rift_ambient"
+    ],
+    "subtitle": "subtitles.therift.navigation.rift_ambient"
+  },
+  "navigation.rift_close": {
+    "sounds": [
+      "therift:navigation/rift_close_1",
+      "therift:navigation/rift_close_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.rift_close"
+  },
+  "navigation.jump_depart": {
+    "sounds": [
+      "therift:navigation/jump_depart_1",
+      "therift:navigation/jump_depart_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.jump_depart"
+  },
+  "navigation.jump_arrive": {
+    "sounds": [
+      "therift:navigation/jump_arrive_1",
+      "therift:navigation/jump_arrive_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.jump_arrive"
+  },
+  "navigation.arrival_siren": {
+    "sounds": [
+      "therift:navigation/arrival_siren"
+    ],
+    "subtitle": "subtitles.therift.navigation.arrival_siren"
+  },
+  "navigation.arrival_bell": {
+    "sounds": [
+      "therift:navigation/arrival_bell"
+    ],
+    "subtitle": "subtitles.therift.navigation.arrival_bell"
+  },
+  "navigation.rift_tear": {
+    "sounds": [
+      "therift:navigation/rift_tear_1",
+      "therift:navigation/rift_tear_2",
+      "therift:navigation/rift_tear_3"
+    ],
+    "subtitle": "subtitles.therift.navigation.rift_tear"
+  },
+  "navigation.rift_transit": {
+    "sounds": [
+      "therift:navigation/rift_transit_1",
+      "therift:navigation/rift_transit_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.rift_transit"
+  },
+  "navigation.passage_vortex": {
+    "sounds": [
+      {
+        "name": "therift:navigation/passage_vortex",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.therift.navigation.passage_vortex"
+  },
+  "navigation.emitter_beam": {
+    "sounds": [
+      "therift:navigation/emitter_beam"
+    ],
+    "subtitle": "subtitles.therift.navigation.emitter_beam"
+  },
+  "navigation.console_learn": {
+    "sounds": [
+      "therift:navigation/console_learn_1",
+      "therift:navigation/console_learn_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.console_learn"
+  },
+  "navigation.anchor_engrave": {
+    "sounds": [
+      "therift:navigation/anchor_engrave_1",
+      "therift:navigation/anchor_engrave_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.anchor_engrave"
+  },
+  "navigation.anchor_scan": {
+    "sounds": [
+      "therift:navigation/anchor_scan"
+    ],
+    "subtitle": "subtitles.therift.navigation.anchor_scan"
+  },
+  "navigation.connector_extend": {
+    "sounds": [
+      "therift:navigation/connector_extend"
+    ],
+    "subtitle": "subtitles.therift.navigation.connector_extend"
+  },
+  "navigation.connector_dock": {
+    "sounds": [
+      "therift:navigation/connector_dock_1",
+      "therift:navigation/connector_dock_2"
+    ],
+    "subtitle": "subtitles.therift.navigation.connector_dock"
+  },
+  "navigation.charger_work": {
+    "sounds": [
+      "therift:navigation/charger_work"
+    ],
+    "subtitle": "subtitles.therift.navigation.charger_work"
+  },
+  "navigation.flywheel_spin": {
+    "sounds": [
+      "therift:navigation/flywheel_spin"
+    ],
+    "subtitle": "subtitles.therift.navigation.flywheel_spin"
+  },
+  "dimension.music.abyss": {
+    "sounds": [
+      {
+        "name": "therift:music/abyss",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.music.crash_island": {
+    "sounds": [
+      {
+        "name": "therift:music/crash_island",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.music.reefs": {
+    "sounds": [
+      {
+        "name": "therift:music/reefs",
+        "stream": true
+      }
+    ]
+  }
+}

@@ -172,10 +172,28 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         stressDirty = true;
     }
 
+    /** Bourdonnement de charge, plus aigu a mesure que la charge monte ; muet en pause (surcharge). */
+    private void clientSound() {
+        final var state = getBlockState();
+        if (!state.hasProperty(RiftGeneratorBlock.CHARGING) || !state.getValue(RiftGeneratorBlock.CHARGING)
+                || getSpeed() == 0) {
+            return;
+        }
+        final double fraction = chargeRequired <= 0 ? 0 : Math.min(1.0, chargeStored / chargeRequired);
+        final net.minecraft.world.phys.Vec3 pos = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
+                net.minecraft.world.phys.Vec3.atCenterOf(worldPosition));
+        fr.luc.therift.navigation.client.ClientHooks.loop(this, RiftSounds.GENERATOR_CHARGE_LOOP.get(), pos, 1.2f,
+                (float) (0.8 + 0.6 * fraction));
+    }
+
     @Override
     public void tick() {
         super.tick();
-        if (level == null || level.isClientSide) {
+        if (level != null && level.isClientSide) {
+            clientSound();
+            return;
+        }
+        if (level == null) {
             return;
         }
         if (stressDirty) {

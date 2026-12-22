@@ -102,8 +102,8 @@ public final class RiftPassengers {
         final DamageSource source = new DamageSource(
                 level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE));
         victim.hurt(source, Float.MAX_VALUE);
-        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.ENDERMAN_TELEPORT,
-                SoundSource.HOSTILE, 1.5f, 0.5f);
+        level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), fr.luc.therift.navigation.content.RiftSounds.RIFT_TEAR.get(),
+                SoundSource.HOSTILE, 1.5f, 1.0f);
         TheRift.LOGGER.info("{} dechire par la faille (vivant : {})", victim.getName().getString(),
                 victim.isAlive());
     }

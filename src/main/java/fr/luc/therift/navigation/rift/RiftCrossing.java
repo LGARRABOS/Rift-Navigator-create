@@ -75,18 +75,15 @@ public final class RiftCrossing {
                     fr.luc.therift.navigation.jump.RiftHud.banner(player, sit, 1);
                     player.displayClientMessage(sit, true);
                     if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                        serverPlayer.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BIT.value(),
-                                net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.4f);
+                        serverPlayer.playNotifySound(fr.luc.therift.navigation.content.RiftSounds.RIFT_WARNING.get(),
+                                net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
                     }
                 } else {
                     player.displayClientMessage(Component.translatable("message.therift.rift.open",
                             rift.ticksLeft() / 20).withStyle(ChatFormatting.LIGHT_PURPLE), true);
                 }
             }
-            // La faille ouverte grince : on ne s'en approche pas par erreur.
-            level.playSound(null, rift.getX(), rift.getY(), rift.getZ(),
-                    net.minecraft.sounds.SoundEvents.RESPAWN_ANCHOR_AMBIENT,
-                    net.minecraft.sounds.SoundSource.BLOCKS, 2.0f, 0.5f);
+            // La faille ouverte gronde : son en boucle cote client (RiftEntity.tick).
         }
         if (rift.tickCount == rift.crossableAt()) {
             // La faille devient traversable : meme annonce au milieu de l'ecran que l'arrivee imminente.

@@ -5,11 +5,12 @@
     "settings": "therift:rift",
     "biome_source": {
       "type": "therift:rift",
-      "default_biome": "therift:rift_reefs",
+      "default_biome": "therift:rift_isles",
       "island_biome": "therift:crash_island",
       "forest_biome": "therift:petrified_forest",
       "crystal_biome": "therift:crystal_fields",
-      "abyss_biome": "therift:abyss"
+      "abyss_biome": "therift:abyss",
+      "reefs_biome": "therift:rift_reefs"
     }
   }
 }

@@ -3,10 +3,10 @@
   "temperature": 0.1,
   "downfall": 0.4,
   "effects": {
-    "sky_color": 2758720,
-    "fog_color": 1510692,
-    "water_color": 4860536,
-    "water_fog_color": 1510692,
+    "sky_color": 1836810,
+    "fog_color": 2492685,
+    "water_color": 5902368,
+    "water_fog_color": 2492685,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -15,40 +15,56 @@
     },
     "particle": {
       "options": {
-        "type": "minecraft:reverse_portal"
+        "type": "minecraft:crimson_spore"
       },
-      "probability": 0.012
+      "probability": 0.02
+    },
+    "music": {
+      "sound": "therift:dimension.music.abyss",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
     }
   },
   "spawners": {},
   "spawn_costs": {},
-  "carvers": {},
+  "carvers": {
+    "air": [
+      "therift:rift_caves_giant"
+    ]
+  },
   "features": [
     [],
     [],
     [],
     [],
-    [],
+    [
+      "therift:ruin_abyss"
+    ],
     [],
     [
-      "therift:ore_ember_crystal_ore",
-      "therift:ore_rift_iron_ore",
-      "therift:ore_rift_copper_ore",
-      "therift:ore_rift_zinc_ore",
-      "therift:ore_rift_gold_ore",
-      "therift:ore_rift_redstone_ore",
-      "therift:ore_rift_lapis_ore",
-      "therift:ore_rich_rift_ore"
+      "therift:ore_ember_crystal_ore_abyss",
+      "therift:ore_rift_iron_ore_abyss",
+      "therift:ore_rift_copper_ore_abyss",
+      "therift:ore_rift_zinc_ore_abyss",
+      "therift:ore_rift_gold_ore_abyss",
+      "therift:ore_rift_redstone_ore_abyss",
+      "therift:ore_rift_lapis_ore_abyss",
+      "therift:ore_rich_rift_ore_abyss",
+      "therift:ore_rich_rift_extra"
     ],
     [
       "therift:floating_crystals"
     ],
     [],
     [
-      "therift:dusk_tree",
+      "therift:crimson_pulse_mushroom",
       "therift:pulse_mushroom",
-      "therift:patch_rift_grass",
-      "therift:patch_glow_mushroom"
+      "therift:patch_black_fern",
+      "therift:patch_red_bulb",
+      "therift:patch_abyss_moss_carpet",
+      "therift:patch_glow_mushroom",
+      "therift:abyss_tendrils"
     ],
     []
   ]

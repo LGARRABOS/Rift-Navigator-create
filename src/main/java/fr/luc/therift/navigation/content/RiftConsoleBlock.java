@@ -13,7 +13,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -154,7 +153,9 @@ public class RiftConsoleBlock extends BaseEntityBlock implements IWrenchable {
         // L'ancre note le vaisseau, pour que son proprietaire puisse l'autoriser en mode prive.
         record.knownShips.put(be.shipId(), be.shipName() + " (" + be.shipCode() + ")");
         registry.setDirty();
-        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0f, 1.2f);
+        final net.minecraft.world.phys.Vec3 at = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
+                net.minecraft.world.phys.Vec3.atCenterOf(pos));
+        level.playSound(null, at.x, at.y, at.z, RiftSounds.CONSOLE_LEARN.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
         player.displayClientMessage(Component.translatable(added
                         ? "message.therift.console.learned" : "message.therift.console.already_known",
                 record.name, record.code).withStyle(ChatFormatting.LIGHT_PURPLE), true);

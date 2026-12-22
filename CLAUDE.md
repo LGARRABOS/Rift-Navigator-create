@@ -330,6 +330,41 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   fusionne maintenant `rift_soil` au lieu de l'écraser). Familles « Rift Reefs », « Petrified Forest Biome »,
   « Crystal Fields », « The Abyss », « Biome Stone Cuts » dans `/rift blocks` (lierre et lichen posés avec une face).
   Écrit le 21 décembre 2026, **pas encore compilé**. Génération dans le monde : fil de la 6a.
+- Sons (21 décembre 2026, demandes de Luc ; plan sonore : https://claude.ai/artifact/NNYXHadtcY14ve9phS7YWw ; planche
+  d'écoute : https://claude.ai/artifact/S8jT7WRq4nWaoSYZunR3Rr). Décision de Luc : bruitages par synthèse, banques CC0 /
+  CC BY ensuite pour les cris des créatures ; musique de Scott Buckley (CC BY 4.0, crédit dans le mod, `CREDITS.md`, page
+  CurseForge ; choix pour l'abîme et les boss dans le plan sonore, rien d'intégré encore). Lot 1, navigation, branché :
+  23 sons `therift:navigation.<nom>` (`navigation/content/RiftSounds`, `SoundEvent.createVariableRangeEvent`), 36 Ogg
+  mono (vortex en stéréo, `stream`) dans `assets/therift/sounds/navigation`. **Tout est généré** par
+  `tools/make_sounds.py` (numpy + ffmpeg/libvorbis, pas encore lancé sous Windows : `pip install numpy`, ffmpeg dans le
+  PATH) : fichiers, `sounds.json` et sous-titres `subtitles.therift.navigation.*` FR/EN fusionnés dans les langues ;
+  ajouter un son = fonction `@sound(...)` dans le script + entrée dans `RiftSounds`. Plus aucun `SoundEvents.*` vanilla
+  dans `navigation/`. Boucles côté client : `client/LoopSounds.keep(clé, son, source, position, volume, hauteur)` à
+  appeler à chaque tick (fondu, arrêt sans nouvelle depuis 5 ticks, une instance par clé ; `ClientHooks.loop` depuis le
+  code commun) : charge du générateur (blockstate `charging`, hauteur 0,8 → 1,4 avec la charge), faille ouverte
+  (`RiftEntity`, remplace le grincement serveur de `RiftCrossing.tick`), rayon de l'émetteur (`EmitterBeamRenderer`),
+  chargeur, palier de volant (hauteur suit la vitesse), vortex (`RiftPassage`, sans position). Ponctuels : début et fin
+  de charge, compte à rebours, avertissement, ouverture et fermeture de faille (`RiftEntity.close`), départ, arrivée,
+  sirène et cloche d'arrivée, mort, voyageur isolé, apprentissage, gravure, scan, connecteur (bras puis verrou 10 ticks
+  après dans `dockTo`, bras qui rentre dans `clearDock`). Positions sur un vaisseau projetées par
+  `Sable.HELPER.projectOutOfSubLevel`. Compilé (une correction : `volume` protégé, `Loop.startQuiet()`) et vérifié au
+  serveur le 21 décembre 2026 (aucun avertissement, 23 sons = 23 entrées, 36 fichiers Ogg) ; pas encore écouté en jeu.
+  Musique de l'abîme : « Katabasis I » de Scott Buckley (CC BY 4.0), MP3 sources dans `blockbench/music` (avec
+  `CREDITS.md`), converti en `sounds/music/abyss.ogg` par `tools/make_sounds.py` (table `MUSIC`, il faut ffmpeg : pas
+  installé sur le PC, conversion faite par Claude dans le conteneur), événement `therift:dimension.music.abyss`
+  (`dimension/content/SoundContent`, enregistré dans `RiftDimension`), champ `effects.music` du biome abîme par
+  `tools/make_rift_world.py` (table `MUSIC`) ; crédits dans `neoforge.mods.toml` et `CREDITS.md`. 4 autres morceaux
+  (Balefire, Eyes In The Void, Juggernaut, Terminus) pour les boss et la sortie de donjon à l'étape 6f. Compilé et
+  vérifié au serveur le 21 décembre 2026 (aucun avertissement, `reload` sans erreur) ; pas encore écouté en jeu.
+  Ajoutés le 22 décembre 2026 (demande de Luc), aussi de Scott Buckley (CC BY 4.0) : « The Spaces Between » (île de crash,
+  son `dimension.music.crash_island`) et « Aurora » (récifs et îles ordinaires, `rift_isles`, son `dimension.music.reefs`).
+  Un nouveau morceau doit aussi être inscrit dans `SoundContent`, sinon les biomes ne chargent pas et le serveur ne
+  démarre pas. Compilé et vérifié au serveur le 22 décembre 2026 (`reload` sans erreur) ; pas encore écoutés en jeu.
+  `dimension/client/RiftMusic` (`SelectMusicEvent`, 22 décembre 2026, demande de Luc) : dans The Rift, musique du biome en
+  survie et en créatif (Minecraft joue sa musique « créatif » dans toutes les dimensions sauf le Nether quand on peut
+  voler), silence à la place de la musique vanilla dans un biome sans musique ; un morceau du mod en cours n'est pas
+  coupé. Musique `null` = arrêt du morceau en cours et délai remis à 0 (le morceau du biome part tout de suite en y
+  entrant). Compilé et serveur démarré le 22 décembre 2026 ; pas encore écouté en jeu.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
@@ -665,7 +700,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      `coast`, `mask`, `surface`, `thickness`), îles ordinaires rapprochées (`ISLAND_LEVEL` 0,12, `ISLET_LEVEL` -0,4,
      `COAST_REACH` 5, à vérifier sur carte), toutes en `rift_reefs`. Biomes à donjons sur des îles géantes
      (`world/GiantIslands` : une par case de 2 048 blocs, rayon 360-440, biome au hasard, aucune à moins de 1 300 blocs
-     de l'aire ; densité `therift:giant_islands`, `RiftBiomeSource` sans multi-bruit ; debug `/rift giants`). Ciel refait
+     de l'aire ; position, biome et relief (`GiantTerrain`) tirés de la graine du monde par `world/RiftSeed`, notée à
+     `ServerAboutToStartEvent` (demande de Luc du 22 décembre 2026 ; vérifié : même graine = mêmes îles, redémarrage compris) ; densité `therift:giant_islands`, `RiftBiomeSource` sans multi-bruit ; debug `/rift giants`). Ciel refait
      (`client/RiftSky` + `SkyTextures`, bruits calculés au premier rendu) : mer de nuages Y 12 et couche Y 232 suivant les
      coordonnées du monde (deux passes : assombrissement puis lumière additive), tourbillon au zénith avec éclairs,
      aurores, traînées plus rapides. Une autre version du ciel (`RiftSkyModel`) existe seulement dans la copie du PC de Luc.

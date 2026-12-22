@@ -11,14 +11,12 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.RiftPulse;
-import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -99,12 +97,8 @@ public final class RiftSky extends DimensionSpecialEffects {
 
     @Override
     public boolean isFoggyAt(int x, int z) {
-        final Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
-            return false;
-        }
-        final int y = (int) mc.gameRenderer.getMainCamera().getPosition().y;
-        return mc.level.getBiome(new BlockPos(x, y, z)).is(RiftWorld.ABYSS);
+        // brouillard par biome dans RiftFog
+        return false;
     }
 
     @Override
@@ -150,6 +144,11 @@ public final class RiftSky extends DimensionSpecialEffects {
         final float glow = glow(level, partialTick);
         final Vec3 cam = camera.getPosition();
         SkyTextures.init();
+        final Vec3 sky = level.getSkyColor(cam, partialTick);
+        tintR = (float) sky.x;
+        tintG = (float) sky.y;
+        tintB = (float) sky.z;
+        final float lum = Mth.clamp((tintR + tintG + tintB) / 3f / 0.55f, 0.2f, 1f);
 
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
@@ -165,7 +164,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         for (int k = 0; k < AURORAS; k++) {
-            aurora(buffer, m, k, seconds, glow);
+            aurora(buffer, m, k, seconds, glow * lum);
         }
         for (int k = 0; k < STREAKS; k++) {
             streak(buffer, m, k, seconds, glow);
@@ -177,11 +176,11 @@ public final class RiftSky extends DimensionSpecialEffects {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         final float flash = flash(seconds);
         RenderSystem.setShaderTexture(0, SkyTextures.SWIRL);
-        vortex(m, seconds, glow, flash);
+        vortex(m, seconds, glow * lum, flash);
         RenderSystem.setShaderTexture(0, SkyTextures.CLOUDS);
-        cloudLayer(m, cam, LOW_CLOUDS_Y, seconds, glow, 0.85f, 900f, -0.004f, 0.0025f,
+        cloudLayer(m, cam, LOW_CLOUDS_Y, seconds, glow * lum, 0.85f, 900f, -0.004f, 0.0025f,
                 new float[]{0.55f, 0.32f, 0.85f}, new float[]{0.30f, 0.12f, 0.45f});
-        cloudLayer(m, cam, HIGH_CLOUDS_Y, seconds, glow, 0.6f, 520f, 0.009f, 0.004f,
+        cloudLayer(m, cam, HIGH_CLOUDS_Y, seconds, glow * lum, 0.6f, 520f, 0.009f, 0.004f,
                 new float[]{0.75f, 0.45f, 0.95f}, new float[]{0.22f, 0.10f, 0.32f});
 
         RenderSystem.defaultBlendFunc();
@@ -372,25 +371,17 @@ public final class RiftSky extends DimensionSpecialEffects {
 
     // --- Voute ---
 
-    /** Couleur de la voute selon la hauteur e (-1 en bas, 1 au zenith), en 0..1. */
+    /** Teinte du ciel du biome sous la camera (couleur de ciel des biomes), relue a chaque image. */
+    private static float tintR = 0.75f, tintG = 0.54f, tintB = 0.85f;
+
+    /** Couleur de la voute selon la hauteur e (-1 en bas, 1 au zenith), en 0..1 : teinte du biome, plus sombre en haut et en bas. */
     private static void skyColor(float e, float lon, float seconds, float glow, float[] out) {
         final float wave = 1f + 0.07f * Mth.sin(lon * 3f + seconds * 0.15f) + 0.05f * Mth.sin(lon * 7f - seconds * 0.25f);
-        float r, g, b;
-        if (e >= 0f) {
-            final float t = (float) Math.pow(e, 0.6);
-            r = Mth.lerp(t, 0.47f, 0.13f);
-            g = Mth.lerp(t, 0.22f, 0.05f);
-            b = Mth.lerp(t, 0.58f, 0.27f);
-        } else {
-            final float t = (float) Math.pow(-e, 0.5);
-            r = Mth.lerp(t, 0.47f, 0.04f);
-            g = Mth.lerp(t, 0.22f, 0.015f);
-            b = Mth.lerp(t, 0.58f, 0.10f);
-        }
-        final float k = glow * wave;
-        out[0] = Math.min(1f, r * k);
-        out[1] = Math.min(1f, g * k);
-        out[2] = Math.min(1f, b * k);
+        final float k = e >= 0f ? Mth.lerp((float) Math.pow(e, 0.6), 0.72f, 0.26f) : Mth.lerp((float) Math.pow(-e, 0.5), 0.72f, 0.06f);
+        final float g = glow * wave * k;
+        out[0] = Math.min(1f, tintR * g);
+        out[1] = Math.min(1f, tintG * g);
+        out[2] = Math.min(1f, tintB * g);
     }
 
     private static void dome(BufferBuilder buffer, Matrix4f m, float seconds, float glow) {

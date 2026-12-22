@@ -57,6 +57,12 @@ public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlock
         if (!active) {
             return;
         }
+        // Sifflement du rayon, qui monte avec la charge (appele a chaque image : LoopSounds ne garde qu'une instance).
+        LoopSounds.keep(emitter, fr.luc.therift.navigation.content.RiftSounds.EMITTER_BEAM.get(),
+                net.minecraft.sounds.SoundSource.BLOCKS,
+                dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(emitter.getLevel(),
+                        Vec3.atCenterOf(emitter.getBlockPos())),
+                rift ? 1.5f : 0.6f + 0.6f * progress, 0.8f + 0.5f * progress);
         final Vec3 dir = new Vec3(facing.getStepX(), facing.getStepY(), facing.getStepZ());
         final Vec3 side1 = facing.getAxis() == Direction.Axis.Y ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         final Vec3 side2 = dir.cross(side1);

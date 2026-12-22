@@ -2,10 +2,6 @@
   "feature": "therift:patch_large_crystal_cluster",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 2
-    },
-    {
       "type": "minecraft:in_square"
     },
     {

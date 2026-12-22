@@ -1,0 +1,60 @@
+{
+  "type": "therift:ruin",
+  "config": {
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:forest_dungeon_bricks"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "therift:cracked_forest_dungeon_bricks"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "therift:rooted_forest_dungeon_bricks"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "therift:rift_slate_bricks"
+          },
+          "weight": 2
+        }
+      ]
+    },
+    "pillar": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:forest_dungeon_pillar",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "floor": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:forest_dungeon_paving"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "therift:cobbled_rift_slate"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

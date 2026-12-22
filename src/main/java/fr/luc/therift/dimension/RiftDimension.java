@@ -10,6 +10,7 @@ import fr.luc.therift.dimension.content.FloraContent;
 import fr.luc.therift.dimension.content.ItemContent;
 import fr.luc.therift.dimension.content.MachineContent;
 import fr.luc.therift.dimension.content.MechanicsContent;
+import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.TerrainContent;
 import fr.luc.therift.dimension.content.TravelContent;
 import fr.luc.therift.dimension.content.WoodContent;
@@ -58,7 +59,11 @@ public final class RiftDimension {
         TravelContent.register(modBus);
         MachineContent.register(modBus);
         BiomeContent.register(modBus);
+        SoundContent.register(modBus);
         RiftWorld.register(modBus);
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
+        // graine du monde pour les iles geantes et leur relief, notee avant la creation des mondes
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) ->
+                fr.luc.therift.dimension.world.RiftSeed.set(event.getServer().getWorldData().worldGenOptions().seed()));
     }
 }

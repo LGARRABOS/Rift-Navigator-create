@@ -200,7 +200,29 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
                 theirs == null ? "monde" : theirs.getUniqueId());
         onDockChanged();
         other.onDockChanged();
+        playDockSounds(other);
         return true;
+    }
+
+    /** Les deux bras sortent (10 ticks, comme le rendu), puis le verrou claque. */
+    private void playDockSounds(RiftConnectorBlockEntity other) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        final net.minecraft.world.phys.Vec3 a = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
+                net.minecraft.world.phys.Vec3.atCenterOf(worldPosition));
+        final net.minecraft.world.phys.Vec3 b = other.level == null ? a
+                : dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(other.level,
+                        net.minecraft.world.phys.Vec3.atCenterOf(other.worldPosition));
+        for (net.minecraft.world.phys.Vec3 p : new net.minecraft.world.phys.Vec3[] {a, b}) {
+            level.playSound(null, p.x, p.y, p.z, RiftSounds.CONNECTOR_EXTEND.get(),
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 1.0f);
+        }
+        final net.minecraft.world.phys.Vec3 mid = a.add(b).scale(0.5);
+        final var server = serverLevel.getServer();
+        server.tell(new net.minecraft.server.TickTask(server.getTickCount() + 10, () ->
+                serverLevel.playSound(null, mid.x, mid.y, mid.z, RiftSounds.CONNECTOR_DOCK.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS, 1.2f, 1.0f)));
     }
 
     private void link(RiftConnectorBlockEntity other, @Nullable ServerSubLevel otherSub, boolean leader) {
@@ -236,6 +258,13 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         partnerPos = null;
         updateBlock();
         onDockChanged();
+        if (level != null && !level.isClientSide) {
+            final net.minecraft.world.phys.Vec3 p = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
+                    net.minecraft.world.phys.Vec3.atCenterOf(worldPosition));
+            // Bras qui rentre : le meme verin, plus grave.
+            level.playSound(null, p.x, p.y, p.z, RiftSounds.CONNECTOR_EXTEND.get(),
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 0.8f);
+        }
     }
 
     /** Appele quand l'etat d'amarrage change (l'ancre connecteur s'en sert). */

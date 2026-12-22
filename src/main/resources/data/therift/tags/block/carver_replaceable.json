@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "therift:riftstone",
+    "therift:abyss_stone",
+    "therift:rift_dirt",
+    "therift:rift_grass_block",
+    "therift:golden_moss_block",
+    "therift:mossy_riftstone",
+    "therift:rift_slate",
+    "therift:rift_ash",
+    "therift:ash_gravel",
+    "therift:crystal_sand",
+    "therift:crystal_sandstone",
+    "therift:banded_stone",
+    "therift:pink_banded_stone",
+    "therift:white_banded_stone",
+    "therift:mauve_banded_stone",
+    "therift:abyss_moss",
+    "therift:veined_abyss_moss",
+    "therift:cracked_abyss_stone",
+    "therift:cobbled_riftstone"
+  ]
+}

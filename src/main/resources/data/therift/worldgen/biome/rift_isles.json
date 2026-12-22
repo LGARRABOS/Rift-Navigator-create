@@ -1,0 +1,73 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.7,
+  "downfall": 0.4,
+  "effects": {
+    "sky_color": 12618456,
+    "fog_color": 9466040,
+    "water_color": 9063631,
+    "water_fog_color": 9466040,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "particle": {
+      "options": {
+        "type": "minecraft:portal"
+      },
+      "probability": 0.002
+    },
+    "music": {
+      "sound": "therift:dimension.music.reefs",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": [
+      "therift:rift_caves"
+    ]
+  },
+  "features": [
+    [],
+    [
+      "therift:rift_water_lake"
+    ],
+    [
+      "therift:stone_arch_isles"
+    ],
+    [],
+    [
+      "therift:ruin_isles"
+    ],
+    [],
+    [
+      "therift:ore_ember_crystal_ore_rift_isles",
+      "therift:ore_rift_iron_ore_rift_isles",
+      "therift:ore_rift_copper_ore_rift_isles",
+      "therift:ore_rift_zinc_ore_rift_isles"
+    ],
+    [
+      "therift:rift_clouds"
+    ],
+    [
+      "therift:rift_water_spring"
+    ],
+    [
+      "therift:rift_tree",
+      "therift:dusk_tree",
+      "therift:patch_rift_short_grass",
+      "therift:patch_tall_rift_grass",
+      "therift:patch_rift_berry_bush",
+      "therift:patch_mist_bulb_plant",
+      "therift:patch_glow_mushroom",
+      "therift:hanging_roots"
+    ],
+    []
+  ]
+}

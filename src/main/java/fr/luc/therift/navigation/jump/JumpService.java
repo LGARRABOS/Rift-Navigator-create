@@ -30,7 +30,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -551,8 +550,8 @@ public final class JumpService {
         keepArrivalLoaded(server, anchorId, plan.ship().boundingBox());
         ArrivalAlert.pulse(server, plan.generator(), console.shipName(), emitterDirection(inspect(plan.ship())));
         chargeEffects(server, inspect(plan.ship()), plan.generator(), true);
-        plan.from().playSound(null, BlockPos.containing(plan.shipPos()), SoundEvents.BEACON_POWER_SELECT,
-                SoundSource.BLOCKS, 1.5f, 0.6f);
+        plan.from().playSound(null, BlockPos.containing(plan.shipPos()), fr.luc.therift.navigation.content.RiftSounds.GENERATOR_CHARGE_START.get(),
+                SoundSource.BLOCKS, 1.5f, 1.0f);
         TheRift.LOGGER.info("Charge du vaisseau {} vers l'ancre {} : {} kSU.s", console.shipCode(),
                 plan.anchor().code, kilo(energy));
         feedback.accept(Component.translatable("message.therift.charge.started", plan.anchor().name,
@@ -627,8 +626,8 @@ public final class JumpService {
                 }
                 RiftHud.status(player, sit);
                 if (alarm) {
-                    player.playNotifySound(SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 1.0f,
-                            remaining % 2 == 0 ? 1.4f : 1.1f);
+                    player.playNotifySound(fr.luc.therift.navigation.content.RiftSounds.JUMP_COUNTDOWN.get(), SoundSource.BLOCKS, 1.0f,
+                            remaining % 2 == 0 ? 1.0f : 0.8f);
                 }
                 continue;
             }
@@ -649,6 +648,9 @@ public final class JumpService {
         if (server == null || target == null) {
             return;
         }
+        final Vec3 at = Sable.HELPER.projectOutOfSubLevel(generator.getLevel(), Vec3.atCenterOf(generator.getBlockPos()));
+        generator.getLevel().playSound(null, at.x, at.y, at.z,
+                fr.luc.therift.navigation.content.RiftSounds.GENERATOR_CHARGE_READY.get(), SoundSource.BLOCKS, 2.0f, 1.0f);
         // Hors du tick de l'entite de bloc : le saut deplace (ou change de monde) le bloc qui est en train de tourner.
         server.tell(new TickTask(server.getTickCount(), () -> {
             if (generator.isRemoved()) {
@@ -711,8 +713,8 @@ public final class JumpService {
         rift.setDeparture(plan.ship().getUniqueId(), anchorId,
                 RiftEntity.FORMING_TICKS + RiftConfig.RIFT_OPEN_SECONDS.get() * 20);
         plan.from().addFreshEntity(rift);
-        plan.from().playSound(null, BlockPos.containing(center), SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS,
-                2.0f, 1.4f);
+        plan.from().playSound(null, BlockPos.containing(center), fr.luc.therift.navigation.content.RiftSounds.RIFT_OPEN.get(), SoundSource.BLOCKS,
+                4.0f, 1.0f);
         return new Outcome(true, Component.translatable("message.therift.rift.opened", plan.anchor().name,
                 RiftConfig.RIFT_OPEN_SECONDS.get()).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
@@ -750,8 +752,8 @@ public final class JumpService {
             return fail(Component.translatable("status.therift.charge_detail", cost, generator.totalCharge()));
         }
         console.setLastJumpTick(server.overworld().getGameTime());
-        plan.from().playSound(null, BlockPos.containing(plan.shipPos()), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(),
-                SoundSource.BLOCKS, 2.0f, 0.6f);
+        plan.from().playSound(null, BlockPos.containing(plan.shipPos()), fr.luc.therift.navigation.content.RiftSounds.JUMP_DEPART.get(),
+                SoundSource.BLOCKS, 3.0f, 1.0f);
 
         // Passagers debout : dechires au point d'entree, devant la faille (leurs objets tombent la, pas sur le pont).
         final BoundingBox3dc shipBox = plan.ship().boundingBox();
@@ -809,8 +811,8 @@ public final class JumpService {
             TheRift.LOGGER.warn("Saut vers l'ancre {} echoue : {}", anchor.code, warp.error());
             return fail(Component.translatable("status.therift.warp_failed", String.valueOf(warp.error())));
         }
-        plan.target().playSound(null, BlockPos.containing(plan.arrival()), SoundEvents.RESPAWN_ANCHOR_SET_SPAWN,
-                SoundSource.BLOCKS, 3.0f, 0.7f);
+        plan.target().playSound(null, BlockPos.containing(plan.arrival()), fr.luc.therift.navigation.content.RiftSounds.JUMP_ARRIVE.get(),
+                SoundSource.BLOCKS, 4.0f, 1.0f);
         final RiftEntity arrivalRift = RiftContent.RIFT.get().create(plan.target());
         if (arrivalRift != null) {
             if (docking != null) {

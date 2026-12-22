@@ -15,13 +15,17 @@
     {
       "type": "minecraft:block_predicate_filter",
       "predicate": {
-        "type": "minecraft:would_survive",
-        "state": {
-          "Name": "therift:rift_sapling",
-          "Properties": {
-            "stage": "0"
-          }
-        }
+        "type": "minecraft:matching_blocks",
+        "offset": [
+          0,
+          -1,
+          0
+        ],
+        "blocks": [
+          "therift:golden_moss_block",
+          "therift:rift_grass_block",
+          "therift:rift_dirt"
+        ]
       }
     },
     {

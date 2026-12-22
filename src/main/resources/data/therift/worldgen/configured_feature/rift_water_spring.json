@@ -12,7 +12,8 @@
     "hole_count": 1,
     "valid_blocks": [
       "therift:riftstone",
-      "therift:abyss_stone"
+      "therift:mossy_riftstone",
+      "therift:rift_dirt"
     ]
   }
 }

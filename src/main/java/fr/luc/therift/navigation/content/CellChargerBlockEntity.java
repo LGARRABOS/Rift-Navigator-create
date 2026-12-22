@@ -155,7 +155,16 @@ public class CellChargerBlockEntity extends KineticBlockEntity implements Cleara
     @Override
     public void tick() {
         super.tick();
-        if (level == null || level.isClientSide) {
+        if (level != null && level.isClientSide) {
+            if (getSpeed() != 0 && canWork()) {
+                fr.luc.therift.navigation.client.ClientHooks.loop(this, RiftSounds.CHARGER_WORK.get(),
+                        dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
+                                net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)),
+                        0.6f, 0.9f + Math.min(Math.abs(getSpeed()), 256f) / 640f);
+            }
+            return;
+        }
+        if (level == null) {
             return;
         }
         final float speed = Math.abs(getSpeed());

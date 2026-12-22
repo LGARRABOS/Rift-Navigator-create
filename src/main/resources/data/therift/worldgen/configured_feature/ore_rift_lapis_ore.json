@@ -19,6 +19,51 @@
         "state": {
           "Name": "therift:rift_lapis_ore"
         }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:rift_slate"
+        },
+        "state": {
+          "Name": "therift:rift_lapis_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:banded_stone"
+        },
+        "state": {
+          "Name": "therift:rift_lapis_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:pink_banded_stone"
+        },
+        "state": {
+          "Name": "therift:rift_lapis_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:white_banded_stone"
+        },
+        "state": {
+          "Name": "therift:rift_lapis_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:mauve_banded_stone"
+        },
+        "state": {
+          "Name": "therift:rift_lapis_ore"
+        }
       }
     ],
     "size": 7,

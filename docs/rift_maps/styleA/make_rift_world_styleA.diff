@@ -1,0 +1,92 @@
+107,111c107,114
+<     'island_mask': (-7, [1.0, 0.7, 0.35, 0.15]),      # plan des grandes iles (~128 blocs)
+<     'island_center': (-8, [1.0, 0.5]),                # hauteur du milieu des grandes iles
+<     'high_mask': (-6, [1.0, 0.6, 0.3]),               # petites iles hautes (~64 blocs)
+<     'high_center': (-7, [1.0, 0.5]),
+<     'detail': (-5, [1.0, 0.5, 0.25, 0.12]),           # relief 3D (bords dechiquetes, surplombs)
+---
+>     'island_mask': (-8, [1.0, 1.0, 0.5, 0.25]),
+>     'island_edge': (-6, [1.0, 0.5]),
+>     'islets': (-5, [1.0, 0.5]),
+>     'surface_base': (-10, [1.0, 0.5]),
+>     'hills': (-7, [1.0, 0.5, 0.25, 0.12]),
+>     'underside': (-4, [1.0, 0.5]),
+>     'detail': (-5, [1.0, 0.5, 0.25]),
+>     'stepping': (-6, [1.0, 0.5, 0.25]),               # iles relais des recifs (~60-120 blocs)
+145a149,163
+> def clamp(a, lo, hi):
+>     # minecraft:clamp lit son entree sans reference (codec direct) : une reference passe par un add neutre
+>     if isinstance(a, str):
+>         a = add(a, 0.0)
+>     return {'type': 'minecraft:clamp', 'input': a, 'min': lo, 'max': hi}
+> 
+> 
+> def fabs(a):
+>     return {'type': 'minecraft:abs', 'argument': a}
+> 
+> 
+> def ref(name):
+>     return f'{NS}:rift/{name}'
+> 
+> 
+153,159c171,179
+< def layer(mask, center, mid, swing, top, bottom, weight, detail, offset):
+<     """Etage d'iles : galettes centrees sur mid + swing x bruit, dessus plat (pente 1/top), dessous en cone (1/bottom)."""
+<     d = add(Y, mul(-1.0, add(mid, mul(swing, flat(center)))))   # y - milieu de l'ile
+<     return add(mul(weight, flat(mask)), mul(detail, f'{NS}:rift/detail'),
+<                mul(-1.0 / top, fmax(d, 0.0)), mul(-1.0 / bottom, fmax(mul(-1.0, d), 0.0)), offset)
+< 
+< 
+---
+> ISLAND_LEVEL = 0.2
+> ISLET_LEVEL = -0.5
+> # Recifs (seul biome sans donjon) : iles plus proches pour le debut de partie (demande de Luc du 21 decembre 2026).
+> # Poids 1 au coeur de la bande de temperature des recifs, 0 hors des recifs et dans l'abime.
+> REEF_T, REEF_HALF = 0.1, 0.25
+> REEF_BONUS = 0.05          # les grandes iles des recifs s'elargissent un peu
+> STEPPING_LEVEL = -0.3      # iles relais dans les gouffres des recifs (seuil du bruit stepping)
+> TEMPERATURE = {'type': 'minecraft:shifted_noise', 'noise': f'{NS}:rift/temperature', 'xz_scale': 1.0, 'y_scale': 0.0,
+>                'shift_x': 'minecraft:shift_x', 'shift_y': 0.0, 'shift_z': 'minecraft:shift_z'}
+160a181,198
+>     'reefs': {'type': 'minecraft:cache_2d', 'argument': mul(
+>         clamp(mul(8.0, add(REEF_HALF, mul(-1.0, fabs(add(TEMPERATURE, -REEF_T))))), 0.0, 1.0),
+>         clamp(mul(8.0, add(flat('continents'), -ABYSS_BELOW)), 0.0, 1.0))},
+>     'big': add(flat('island_mask'), mul(0.12, flat('island_edge')), -ISLAND_LEVEL,
+>                mul(REEF_BONUS, ref('reefs')),
+>                mul(2.0, fmin(add(flat('continents'), -ABYSS_BELOW), 0.0)),
+>                {'type': f'{NS}:crash_island_mask'}),
+>     # Ilots seulement dans la bande des cotes (|big| < 1/8, poids w) ; loin des iles w = 0 et le terme vaut -1
+>     # (sans le w - 1, il valait 0 partout et faisait de la terre partout).
+>     'coast': clamp(add(1.0, mul(-8.0, fabs(ref('big')))), 0.0, 1.0),
+>     # Iles relais : seulement dans les recifs (poids r), -1 ailleurs
+>     'stepping': add(mul(add(flat('stepping'), STEPPING_LEVEL), ref('reefs')), add(ref('reefs'), -1.0)),
+>     'mask': fmax(fmax(ref('big'), add(mul(add(flat('islets'), ISLET_LEVEL), ref('coast')), add(ref('coast'), -1.0))),
+>                  ref('stepping')),
+>     'surface': add(100.0, mul(25.0, flat('surface_base')), mul(30.0, clamp(ref('big'), 0.0, 1.0)),
+>                    mul(14.0, flat('hills'))),
+>     'thickness': add(6.0, mul(140.0, clamp(ref('mask'), -1.0, 1.0)),
+>                      mul(mul(18.0, flat('underside')), clamp(ref('mask'), 0.0, 1.0))),
+162,165d199
+<     'low_islands': layer('island_mask', 'island_center', 105.0, 30.0, 9.0, 38.0, 2.4, 0.35, -0.55),
+<     'high_islands': layer('high_mask', 'high_center', 165.0, 14.0, 6.0, 20.0, 2.2, 0.3, -0.9),
+<     # Abime : les iles disparaissent quand les continents descendent sous le seuil de l'abime
+<     'abyss_bias': mul(3.0, fmin(add(flat('continents'), -ABYSS_BELOW), 0.0)),
+168,172c202,205
+<     fmax(f'{NS}:rift/low_islands', f'{NS}:rift/high_islands'),
+<     f'{NS}:rift/abyss_bias',
+<     grad(ISLAND_MIN - 4, ISLAND_MIN + 16, -3.0, 0.0),
+<     grad(ISLAND_MAX - 16, ISLAND_MAX + 4, 0.0, -3.0),
+<     {'type': f'{NS}:crash_island_mask'},
+---
+>     fmin(add(ref('surface'), mul(-1.0, Y)), add(Y, mul(-1.0, ref('surface')), ref('thickness'))),
+>     mul(3.0, ref('detail')),
+>     grad(ISLAND_MIN - 4, ISLAND_MIN + 12, -60.0, 0.0),
+>     grad(ISLAND_MAX - 12, ISLAND_MAX + 4, 0.0, -60.0),
+359c392,396
+<                              surface(1, 'WORLD_SURFACE_WG', rarity=5)), R, P)
+---
+>                              # Sans in_square : minecraft:lake lit le biome jusqu'a +15 blocs de son origine (gel),
+>                              # au-dela du tronçon voisin si l'origine est decalee (crash « Requested chunk unavailable »)
+>                              [{'type': 'minecraft:rarity_filter', 'chance': 5},
+>                               {'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'},
+>                               {'type': 'minecraft:biome'}]), R, P)

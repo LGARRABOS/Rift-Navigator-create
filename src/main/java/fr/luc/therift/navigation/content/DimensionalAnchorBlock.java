@@ -16,7 +16,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -233,7 +232,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         } else if (!player.getInventory().add(engraved)) {
             player.drop(engraved, false);
         }
-        level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8f, 1.4f);
+        level.playSound(null, pos, RiftSounds.ANCHOR_ENGRAVE.get(), SoundSource.BLOCKS, 0.8f, 1.0f);
         player.displayClientMessage(Component.translatable("message.therift.anchor.key_engraved",
                 record.name, record.code).withStyle(ChatFormatting.LIGHT_PURPLE), true);
         return ItemInteractionResult.CONSUME;

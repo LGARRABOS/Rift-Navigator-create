@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -127,9 +126,9 @@ public final class ArrivalAlert {
         preview(level, alert, new Vec3(x, topY, z), direction, portal, color, progress);
 
         // Sirene et cloche : volume 6 = audible a 96 blocs.
-        final float pitch = 0.5f + (float) progress * 0.9f;
-        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.BLOCKS, 6.0f, pitch);
-        level.playSound(null, BlockPos.containing(x, topY, z), SoundEvents.NOTE_BLOCK_BELL.value(),
+        final float pitch = 0.75f + (float) progress * 0.5f;
+        level.playSound(null, pos, fr.luc.therift.navigation.content.RiftSounds.ARRIVAL_SIREN.get(), SoundSource.BLOCKS, 6.0f, pitch);
+        level.playSound(null, BlockPos.containing(x, topY, z), fr.luc.therift.navigation.content.RiftSounds.ARRIVAL_BELL.get(),
                 SoundSource.BLOCKS, 6.0f, pitch);
 
         // Colonne lumineuse et anneau de la zone d'arrivee, envoyes de loin.

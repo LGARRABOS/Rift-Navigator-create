@@ -2,8 +2,12 @@
   "feature": "therift:petrified_tree",
   "placement": [
     {
+      "type": "minecraft:rarity_filter",
+      "chance": 2
+    },
+    {
       "type": "minecraft:count",
-      "count": 5
+      "count": 2
     },
     {
       "type": "minecraft:in_square"
@@ -15,13 +19,16 @@
     {
       "type": "minecraft:block_predicate_filter",
       "predicate": {
-        "type": "minecraft:would_survive",
-        "state": {
-          "Name": "therift:crystal_sapling",
-          "Properties": {
-            "stage": "0"
-          }
-        }
+        "type": "minecraft:matching_blocks",
+        "offset": [
+          0,
+          -1,
+          0
+        ],
+        "blocks": [
+          "therift:rift_ash",
+          "therift:ash_gravel"
+        ]
       }
     },
     {

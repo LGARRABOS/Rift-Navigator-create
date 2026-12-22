@@ -116,7 +116,18 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level == null || level.isClientSide) {
+        if (level != null && level.isClientSide) {
+            final float spin = Math.abs(getSpeed());
+            if (spin != 0) {
+                // Ronronnement qui suit la vitesse : 64 tr/min = hauteur normale.
+                fr.luc.therift.navigation.client.ClientHooks.loop(this, RiftSounds.FLYWHEEL_SPIN.get(),
+                        dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
+                                net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)),
+                        0.8f, Math.max(0.5f, Math.min(2.0f, 0.6f + spin / 160f)));
+            }
+            return;
+        }
+        if (level == null) {
             return;
         }
         final float speed = getTheoreticalSpeed();
