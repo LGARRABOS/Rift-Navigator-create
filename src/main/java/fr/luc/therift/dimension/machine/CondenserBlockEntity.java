@@ -164,6 +164,13 @@ public class CondenserBlockEntity extends MachineBlockEntity {
         player.displayClientMessage(Component.translatable("machine.therift.condenser.repaired"), true);
     }
 
+    /** Assemblage en vaisseau : les pieces deja posees sont dans la copie, comme l'inventaire. */
+    @Override
+    public void clearContent() {
+        super.clearContent();
+        java.util.Arrays.fill(repaired, 0);
+    }
+
     @Override
     public void dropContents() {
         super.dropContents();
@@ -180,7 +187,8 @@ public class CondenserBlockEntity extends MachineBlockEntity {
         tag.putInt("burning", burning);
         tag.putInt("burning_total", burningTotal);
         tag.putInt("ambient_rest", ambientRest);
-        tag.putIntArray("repaired", repaired);
+        // copie : le tag garderait sinon le tableau lui-meme, vide aussitot par clearContent pendant un assemblage
+        tag.putIntArray("repaired", repaired.clone());
     }
 
     @Override

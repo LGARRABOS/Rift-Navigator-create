@@ -2,13 +2,13 @@ package fr.luc.therift.dimension.machine;
 
 /** Machines a ecran : nombre et place de leurs emplacements (entrees d'abord, sorties ensuite), dans la fenetre. */
 public enum MachineKind {
-    CONDENSER(1, 0, 1, 80, 36, 0, 0, 0, 0),
-    BATTERY(8, 0, 4, 53, 27, 0, 0, 0, 0),
-    CRUSHER(1, 4, 1, 48, 36, 2, 106, 27, 74),
-    PRESS(1, 2, 1, 48, 36, 1, 116, 27, 82),
-    MIXER(6, 3, 3, 26, 27, 1, 146, 18, 115),
-    DRILL(0, 9, 1, 0, 0, 3, 62, 18, 0),
-    WORKSHOP(12, 2, 4, 26, 18, 1, 140, 27, 108);
+    CONDENSER(1, 0, 1, 80, 41, 0, 0, 0, 0),
+    BATTERY(8, 0, 4, 53, 32, 0, 0, 0, 0),
+    CRUSHER(1, 4, 1, 48, 41, 2, 106, 32, 74),
+    PRESS(1, 2, 1, 48, 41, 1, 116, 32, 82),
+    MIXER(6, 3, 3, 26, 32, 1, 146, 23, 85),
+    DRILL(0, 9, 1, 0, 0, 3, 62, 23, 0),
+    WORKSHOP(12, 2, 4, 26, 23, 1, 140, 32, 108);
 
     public final int inputs;
     public final int outputs;

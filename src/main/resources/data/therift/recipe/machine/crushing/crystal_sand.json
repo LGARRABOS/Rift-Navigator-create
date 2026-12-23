@@ -1,0 +1,18 @@
+{
+  "type": "therift:crushing",
+  "ingredients": [
+    {
+      "item": "therift:crystal_sand",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:quartz",
+      "count": 1,
+      "chance": 0.25
+    }
+  ],
+  "energy": 0.25,
+  "duration": 100
+}

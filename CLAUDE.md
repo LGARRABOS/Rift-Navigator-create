@@ -668,15 +668,14 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    village ; 6b naufrage ; 6c Rift Create, énergie de base ; 6d machines ; 6e ressources, arbres, plantes, créatures
    passives, recettes ; 6f donjons, hostiles, boss ; 6g balise de retour ; 6h protecteur et ancre de The Rift ; 6i Ponder,
    JEI, traductions, progrès. Les blocs, objets et modèles de créatures sont déjà faits (voir Architecture).
-   **État au 22 décembre 2026** (testé par Claude, **rien de ce tableau n'est validé en jeu
-   par Luc**, d'où l'absence de ✅ ; détails dans « Parties 3, 4 et 5 » plus bas) :
+   **État au 23 décembre 2026** (testé par Claude ; ✅ = validé par Luc ; détails dans « Parties 3, 4 et 5 » plus bas) :
 
    | Étape | Présent | Manque |
    | --- | --- | --- |
    | 6a dimension | biomes, îles, ciel, île de crash, colonie, musiques (sur `main`) | validation en jeu |
-   | 6b naufrage | naufrage des vaisseaux, épave clouée, expédition, secours par les ancres ; arrivée à pied, réapparition, inventaire gardé | validation en jeu |
-   | 6c énergie | condensateur réparable, conduits, batterie, énergie en UC | validation en jeu |
-   | 6d machines | broyeur, presse, mélangeur, foreuse, atelier, convertisseurs, plans, recettes de Create lues | plans du broyeur, du mélangeur et de l'atelier en survie (donnés par les boss) |
+   | 6b naufrage ✅ (23 décembre 2026) | naufrage des vaisseaux, épave clouée, expédition, secours par les ancres ; arrivée à pied, réapparition, inventaire gardé | retour en survie (6f, 6g) |
+   | 6c énergie ✅ (23 décembre 2026) | condensateur réparable, conduits, batterie, énergie en UC ; tout ce qu'il faut est dans The Rift | sons à écouter en jeu |
+   | 6d machines ✅ (23 décembre 2026) | broyeur, presse, mélangeur, foreuse, atelier, convertisseurs, plans, recettes de Create lues (compactage et assemblage séquencé compris) | écrans et sons à voir en jeu ; plans du broyeur, du mélangeur et de l'atelier en survie (donnés par les boss) |
    | 6e paisibles | 9 créatures, dont la raie à monter | cris et icônes définitifs |
    | 6f hostiles | 9 créatures hostiles, voix des boss écrite | donjons, épaves, 3 boss (à leur mort : `RiftVoice.trigger`), donc fragments et cœur de la faille |
    | 6g retour | balises de détresse et de retour, à pied | balise de retour impossible à fabriquer en survie (fragments, cœur, atelier) ; libération du vaisseau |
@@ -800,7 +799,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        dans The Rift (chute dans le vide comprise) = expulsion par le serveur.
      Vérifié avec un vrai client avant le retrait du mode sans Create (faille, attraction, vortex, arrivée, mort, réapparition à la colonie et au lit,
      déconnexion vivant, mort et pendant le vortex, redémarrage, balises, retour avec point d'entrée bouché) . Pas testé : deux joueurs, tirage au hasard sur la durée, vrai dragon.
-   - **Naufrage des vaisseaux (6b, 23 décembre 2026)**, package `navigation/wreck`, config navigation `shipwreck` ; pas encore vu par Luc :
+   - **Naufrage des vaisseaux (6b, 23 décembre 2026)**, package `navigation/wreck`, config navigation `shipwreck` ; étape validée par Luc le 23 décembre 2026 (« 6b est terminé »), sur `main` (2c0c14d) :
      - `Shipwreck` (règles, descente, expédition, secours), `LandingPlan` (place et hauteur de repos), `WreckNail` (clouage),
        `ShipwreckData` (SavedData `therift_shipwrecks`). Chance commune 2 %, +1 % par saut réussi, 50 % au plus. Ni échec ni montée :
        option coupée, dragon pas mort, expédition en cours, vaisseau plus grand que 128 x 128 x 110 ou plus de place sur l'aire.
@@ -908,10 +907,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Recettes `therift:crushing|pressing|mixing|workshop` (`MachineRecipe` : `ingredients` avec `count`, `fluid`, `results` avec
        `chance`, `fluid_result`, `energy` en UC, `duration` en ticks), dans `recipe/machine/<type>` (à part :
        `recipe/crushing/raw_rift` et `recipe/mixing/rift_core` existent déjà pour Create). `MachineRecipes.EXTRA` :
-       recettes traduites d'un autre mod. Pas de recette de cellule : celles de Create ne changent pas.
+       recettes traduites d'un autre mod. Pas de recette de cellule à nous : l'atelier lit celles de Create.
      - Package `fr.luc.therift.create` (`RiftCreate`, appelé **avant** `RiftDimension.register`) : convertisseurs
        (`MachineContent.converters` remplace les blocs inertes) et `CreateRecipes` (concassage, mouture, pressage, mélange,
-       fabrication mécanique jusqu'à 12 objets ; pas l'assemblage séquencé).
+       fabrication mécanique jusqu'à 12 objets ; depuis le 23 décembre 2026, compactage et assemblage séquencé, voir plus bas).
      - Plans : ingrédient `neoforge:components` dans la recette, rendu par `BlueprintItem`. Coffres : `warehouse` (condensateur,
        batterie), `warehouse_parts` (conduits), `chests/ruin` (presse, foreuse, une chance sur deux). Broyeur, mélangeur et atelier :
        `/give` ou créatif jusqu'aux boss (6f). Convertisseurs : sans plan.
@@ -921,6 +920,26 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Vérifié : voir les tests du rapport d'étape (conservation de l'énergie, redémarrage, tronçon déchargé, entonnoirs, foreuse,
        protection du spawn, rendement 0,5625 de la double conversion, 500 conduits et 50 machines en 0,03 ms par tick, écrans et
        animations vus au client). Pas vérifié : sons à l'oreille, mods de zones protégées, plusieurs joueurs.
+     - **Vérification 6c et 6d (23 décembre 2026, demande de Luc)**, étapes closes par Luc le même jour :
+       - Survie dans The Rift, avant : ni perle de l'Ender, ni lave, ni pierre taillée de Minecraft, donc aucun noyau, piston ni quartz, et
+         batterie, presse, broyeur, atelier, convertisseurs et balise de retour impossibles, même après les boss. Maintenant, un cristal et un noyau à
+         coup sûr dans chacun des deux coffres `warehouse` ; noyau au mélangeur (`mixing/rift_core_from_crystals` : 4 poussières, 1 cristal, 2 braises) ;
+         broyeur : andésite (30 %) des trois pierres concassées, quartz du sable (25 %) et du grès de cristal ; tag `therift:cobblestones`, pierres
+         concassées dans `stone_crafting_materials` et `stone_tool_materials`, recette `piston_from_rift_cobblestone`. Tout est dans
+         `tools/make_machines.py`. Une île déjà générée garde ses anciens coffres. `rift_glider` n'a toujours pas de recette.
+       - Presse : recettes de compactage de Create sans fluide à un seul ingrédient, puis 4 ou 9 objets identiques (`packing`), sauf objets qui ont une
+         recette de pressage (un lingot donne une plaque, jamais un bloc). Atelier : assemblage séquencé sans fluide, ingrédients de tous les tours à la
+         fois, résultat principal avec sa chance, rebuts perdus.
+       - Corrigé à l'assemblage d'un vaisseau : objets en attente de la foreuse et pièces déjà posées dans le condensateur en panne doublés
+         (`clearContent`). **Piège** : `CompoundTag.putIntArray` garde le tableau lui-même ; passer un `clone()`, sinon `clearContent` vide aussi la copie.
+       - Vérifié : serveur (conservation, débits, partage, coupure, entonnoirs, foreuse, redémarrage, tronçon déchargé, convertisseurs 0,5625, machines
+         en marche à bord d'un vaisseau) ; client (écrans, Jade, JEI, réparation en survie dans la colonie, écran ouvert à bord). Pas vérifié : sons,
+         mods de zones protégées, plusieurs joueurs, partie de survie complète (progression calculée à partir des recettes et des coffres).
+       - Piège de test : une machine posée par `/setblock` avec du NBT sans `items` ignore aussi `energy` et la cuve.
+     - Écrans des machines au style Create (23 décembre 2026, Luc n'aimait pas l'ancien violet et a choisi la maquette B) : `MachineScreen`
+       176 x 190, bandeau laiton, panneau gris, pied clair, jauge en tube, flèche jaune, état en bas du panneau. Palette recopiée de `CreateStyle`
+       (la dimension n'importe pas la navigation). Emplacements dans `MachineKind`. Aperçu dessiné par le vrai code de l'écran, sans lancer Minecraft :
+       `C:\Users\garra\work\rift-standalone-outils\ecrans` (`run.sh`), image `docs/captures/ecrans_machines_style_create.png`. Pas encore vu en jeu.
      - Piège de test : deux serveurs complets en même temps depuis le même dossier plantent (bibliothèque native de Sable verrouillée).
    - **Partie 5a, créatures paisibles**, package `dimension/entity`, registre `RiftCreatures` (types, attributs,
      apparition, œufs, nourriture, selle). Modèles, textures, butin, recettes, tags, textes : `tools/make_creatures.py` (lit
@@ -1076,6 +1095,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   le sous-espace dessiné dans le monde actuel (`RiftRenderer.tunnel`) et le changement de monde se cache dans le fondu.
 
 ## Compiler / tester
+
+- **Ne pas lancer de client Minecraft sur le PC de Luc sans son accord** (demande de Luc, 23 décembre 2026 : la fenêtre lui prend la souris
+  pendant qu'il fait autre chose). Tester au serveur sans fenêtre ; si un test exige un client (écrans, rendu, JEI), demander d'abord le
+  moment, regrouper ces tests, puis fermer le client.
 
 - Windows (Luc, nouveau PC depuis le 8 décembre 2026, utilisateur Windows `garra`) : projet dans
   `C:\Users\garra\Desktop\Rift-Navigator-create`. Seul Java installé : Temurin 21 (`JAVA_HOME` système =

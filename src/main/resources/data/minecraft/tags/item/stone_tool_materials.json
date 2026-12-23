@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "therift:cobbled_riftstone",
+    "therift:cobbled_rift_slate",
+    "therift:cobbled_abyss_stone"
+  ]
+}

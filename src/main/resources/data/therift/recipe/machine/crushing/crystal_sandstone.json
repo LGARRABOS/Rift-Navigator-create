@@ -1,0 +1,17 @@
+{
+  "type": "therift:crushing",
+  "ingredients": [
+    {
+      "item": "therift:crystal_sandstone",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:quartz",
+      "count": 1
+    }
+  ],
+  "energy": 0.25,
+  "duration": 100
+}

@@ -235,6 +235,24 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "therift:rift_crystal"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "therift:rift_core"
+        }
+      ]
     }
   ],
   "random_sequence": "therift:chests/crash_island/warehouse"

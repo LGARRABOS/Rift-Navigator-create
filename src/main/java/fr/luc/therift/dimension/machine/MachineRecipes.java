@@ -47,12 +47,16 @@ public final class MachineRecipes {
                 .computeIfAbsent(kind, k -> load(k, level));
     }
 
+    /** Nos recettes seulement, sans celles d'un autre mod. */
+    public static List<RecipeHolder<MachineRecipe>> own(MachineKind kind, Level level) {
+        return level.getRecipeManager().getAllRecipesFor(MachineContent.RECIPE_TYPES.get(kind).get());
+    }
+
     private static List<RecipeHolder<MachineRecipe>> load(MachineKind kind, Level level) {
         final Comparator<RecipeHolder<MachineRecipe>> order = Comparator.<RecipeHolder<MachineRecipe>>comparingInt(
                 r -> -r.value().ingredients().stream().mapToInt(net.neoforged.neoforge.common.crafting.SizedIngredient::count).sum())
                 .thenComparing(r -> r.id().toString());
-        final List<RecipeHolder<MachineRecipe>> list =
-                new ArrayList<>(level.getRecipeManager().getAllRecipesFor(MachineContent.RECIPE_TYPES.get(kind).get()));
+        final List<RecipeHolder<MachineRecipe>> list = new ArrayList<>(own(kind, level));
         list.sort(order);
         for (Source source : EXTRA) {
             final List<RecipeHolder<MachineRecipe>> extra = new ArrayList<>(source.recipes(kind, level));

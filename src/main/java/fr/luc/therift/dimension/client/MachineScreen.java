@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.client;
 
+import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.machine.MachineKind;
 import fr.luc.therift.dimension.machine.MachineMenu;
 import fr.luc.therift.dimension.machine.ProcessorBlockEntity;
@@ -11,32 +12,43 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
-/** Ecran commun des machines de faille : aplats violets, jauge d'energie a gauche, avancement, ligne d'etat. */
+/**
+ * Ecran commun des machines de faille, dans l'esprit de Create comme la console : bandeau laiton, panneau gris, pied
+ * clair pour l'inventaire. Palette de navigation.client.CreateStyle, recopiee car la dimension n'importe pas la navigation.
+ */
 public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
-    private static final int EDGE = 0xFF0E0916, PANEL = 0xFF2B2140, LIGHT = 0xFF4A3A6B, DARK = 0xFF1A1328;
-    private static final int SLOT = 0xFF17111F, GLOW = 0xFFB37BFF, GLOW_DARK = 0xFF6A35B8, TEXT = 0xFFE9DEFF, SOFT = 0xFFA796C6;
-    private static final int BAR_X = 8, BAR_Y = 18, BAR_W = 10, BAR_H = 54, TANK_X = 112;
+    private static final int OUTLINE = 0xFF000000, BRASS_LIGHT = 0xFFFFEB8C, BRASS = 0xFFE4B763, BRASS_SHADOW = 0xFF592424;
+    private static final int PANEL = 0xFF575757, PANEL_LIGHT = 0xFF6F6F6F, PANEL_DARK = 0xFF393939, DARK = 0xFF353434;
+    private static final int SLOT = 0xFF8B8B8B, SLOT_SHADOW = 0xFF373737, SLOT_EDGE = 0xFF7A7A7A;
+    private static final int FOOTER = 0xFFC6C6C6, FOOTER_LIGHT = 0xFFFFFFFF, FOOTER_SHADOW = 0xFF555555;
+    private static final int RIFT = 0xFFC58BFF, RIFT_DARK = 0xFF8A4FD0, PROGRESS = 0xFFFFD166, FIRE = 0xFFFF9A4D;
+    private static final int GOOD = 0xFF7BE07B, WARN = 0xFFFFC24A, DIM = 0xFFB0B0B0;
+    private static final ResourceLocation GEM = TheRift.id("textures/block/machine/port_violet.png");
+    /** Bas du panneau de la machine, haut du pied qui porte l'inventaire. */
+    private static final int PANEL_BOTTOM = 97, FOOTER_TOP = 98;
+    private static final int GAUGE_Y = 20, GAUGE_H = 60, BAR_X = 8, BAR_W = 12, TANK_X = 112, TANK_W = 14;
+    private static final int STATUS_X = 26, STATUS_Y = 83;
 
     public MachineScreen(MachineMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageHeight = 178;
-        inventoryLabelY = 85;
-        titleLabelY = 5;
+        imageHeight = 190;
+        titleLabelY = 4;
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
-        if (isHovering(BAR_X, BAR_Y, BAR_W, BAR_H, mouseX, mouseY)) {
+        if (isHovering(BAR_X, GAUGE_Y, BAR_W, GAUGE_H, mouseX, mouseY)) {
             g.renderTooltip(font, Component.translatable("machine.therift.energy", uc(menu.energy()), uc(menu.capacity())), mouseX, mouseY);
-        } else if (menu.kind() == MachineKind.MIXER && isHovering(TANK_X, BAR_Y, 14, BAR_H, mouseX, mouseY)) {
+        } else if (menu.kind() == MachineKind.MIXER && isHovering(TANK_X, GAUGE_Y, TANK_W, GAUGE_H, mouseX, mouseY)) {
             final Component fluid = menu.fluidAmount() == 0 ? Component.translatable("machine.therift.tank.empty")
                     : menu.fluid().getFluidType().getDescription();
             g.renderTooltip(font, List.of(fluid, Component.literal(menu.fluidAmount() + " / " + ProcessorBlockEntity.TANK + " mB")),
@@ -51,47 +63,85 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         final int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, EDGE);
-        box(g, x + 1, y + 1, imageWidth - 2, imageHeight - 2, PANEL, LIGHT, DARK);
-        g.fill(x + 3, y + 15, x + imageWidth - 3, y + 16, GLOW_DARK);
+        window(g, x, y);
         for (Slot slot : menu.slots) {
-            box(g, x + slot.x - 1, y + slot.y - 1, 18, 18, SLOT, DARK, LIGHT);
+            slot(g, x + slot.x - 1, y + slot.y - 1, slot.y > FOOTER_TOP ? FOOTER_LIGHT : SLOT_EDGE);
         }
-        // energie
-        box(g, x + BAR_X, y + BAR_Y, BAR_W, BAR_H, SLOT, DARK, LIGHT);
-        final int filled = menu.capacity() == 0 ? 0 : (int) ((long) (BAR_H - 2) * menu.energy() / menu.capacity());
-        g.fillGradient(x + BAR_X + 1, y + BAR_Y + BAR_H - 1 - filled, x + BAR_X + BAR_W - 1, y + BAR_Y + BAR_H - 1, GLOW, GLOW_DARK);
+        gauge(g, x + BAR_X, y + GAUGE_Y, BAR_W);
+        final int filled = menu.capacity() == 0 ? 0 : (int) ((long) (GAUGE_H - 2) * menu.energy() / menu.capacity());
+        final int bottom = y + GAUGE_Y + GAUGE_H - 1;
+        g.fill(x + BAR_X + 2, bottom - filled, x + BAR_X + BAR_W - 2, bottom, RIFT);
+        for (int mark = 6; mark <= filled; mark += 6) {
+            g.fill(x + BAR_X + 2, bottom - mark, x + BAR_X + BAR_W - 2, bottom - mark + 1, RIFT_DARK);
+        }
         final MachineKind kind = menu.kind();
         if (kind.arrowX > 0) {
-            arrow(g, x + kind.arrowX, y + 40, menu.progress());
+            arrow(g, x + kind.arrowX, y + 41, menu.progress());
         } else if (kind == MachineKind.DRILL) {
-            box(g, x + 26, y + 40, 30, 6, SLOT, DARK, LIGHT);
-            g.fill(x + 27, y + 41, x + 27 + Math.round(28 * menu.progress()), y + 45, GLOW);
+            bar(g, x + 26, y + 46, 30, menu.progress(), PROGRESS);
         } else if (kind == MachineKind.CONDENSER) {
-            box(g, x + 79, y + 57, 18, 5, SLOT, DARK, LIGHT);
-            g.fill(x + 80, y + 58, x + 80 + Math.round(16 * menu.burning()), y + 61, 0xFFFF9A4D);
+            bar(g, x + 79, y + 62, 18, menu.burning(), FIRE);
         }
         if (kind == MachineKind.MIXER) {
-            tank(g, x + TANK_X, y + BAR_Y);
+            tank(g, x + TANK_X, y + GAUGE_Y);
         }
     }
 
-    private static void box(GuiGraphics g, int x, int y, int w, int h, int fill, int topLeft, int bottomRight) {
-        g.fill(x, y, x + w, y + h, bottomRight);
-        g.fill(x, y, x + w - 1, y + h - 1, topLeft);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
+    private void window(GuiGraphics g, int x, int y) {
+        final int right = x + imageWidth, end = y + imageHeight;
+        g.fill(x, y, right, y + PANEL_BOTTOM, OUTLINE);
+        g.fill(x + 1, y + 1, right - 1, y + 15, BRASS);
+        g.fill(x + 1, y + 1, right - 1, y + 2, BRASS_LIGHT);
+        g.fill(x + 1, y + 14, right - 1, y + 15, BRASS_SHADOW);
+        g.blit(GEM, right - 19, y, 0, 0, 16, 16, 16, 16);
+        g.fill(x + 1, y + 16, right - 1, y + PANEL_BOTTOM - 1, PANEL_DARK);
+        g.fill(x + 1, y + 16, right - 2, y + PANEL_BOTTOM - 2, PANEL_LIGHT);
+        g.fill(x + 2, y + 17, right - 2, y + PANEL_BOTTOM - 2, PANEL);
+        g.fill(x, y + PANEL_BOTTOM, right, end, OUTLINE);
+        g.fill(x + 1, y + FOOTER_TOP + 1, right - 1, end - 1, FOOTER);
+        g.fill(x + 1, y + FOOTER_TOP + 1, right - 1, y + FOOTER_TOP + 2, FOOTER_LIGHT);
+        g.fill(x + 1, end - 2, right - 1, end - 1, FOOTER_SHADOW);
     }
 
+    private static void slot(GuiGraphics g, int x, int y, int edge) {
+        g.fill(x, y, x + 18, y + 18, edge);
+        g.fill(x, y, x + 17, y + 17, SLOT_SHADOW);
+        g.fill(x + 1, y + 1, x + 17, y + 17, SLOT);
+    }
+
+    /** Tube vide cercle de laiton. */
+    private static void gauge(GuiGraphics g, int x, int y, int w) {
+        g.fill(x, y, x + w, y + GAUGE_H, OUTLINE);
+        g.fill(x + 1, y + 1, x + w - 1, y + GAUGE_H - 1, DARK);
+        g.fill(x, y, x + w, y + 1, BRASS);
+        g.fill(x, y + GAUGE_H - 1, x + w, y + GAUGE_H, BRASS);
+    }
+
+    private static void bar(GuiGraphics g, int x, int y, int w, float value, int color) {
+        g.fill(x, y, x + w, y + 6, OUTLINE);
+        g.fill(x + 1, y + 1, x + w - 1, y + 5, DARK);
+        g.fill(x + 1, y + 1, x + 1 + Math.round((w - 2) * value), y + 5, color);
+    }
+
+    /** Fleche de 22 x 16, remplie de gauche a droite. */
     private static void arrow(GuiGraphics g, int x, int y, float progress) {
         final int width = 22;
         for (int i = 0; i < width; i++) {
-            final int half = i < 14 ? 1 : 7 - (i - 14);
-            g.fill(x + i, y + 4 - half, x + i + 1, y + 4 + half, i < progress * width ? GLOW : DARK);
+            final int half = arrowHalf(i);
+            g.fill(x + i - 1, y + 7 - half, x + i + 2, y + 9 + half, OUTLINE);
+        }
+        for (int i = 0; i < width; i++) {
+            final int half = arrowHalf(i);
+            g.fill(x + i, y + 8 - half, x + i + 1, y + 8 + half, i < progress * width ? PROGRESS : DARK);
         }
     }
 
+    private static int arrowHalf(int column) {
+        return column < 13 ? 2 : Math.max(1, 21 - column);
+    }
+
     private void tank(GuiGraphics g, int x, int y) {
-        box(g, x, y, 14, BAR_H, SLOT, DARK, LIGHT);
+        gauge(g, x, y, TANK_W);
         if (menu.fluidAmount() <= 0) {
             return;
         }
@@ -99,9 +149,9 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         final IClientFluidTypeExtensions look = IClientFluidTypeExtensions.of(fluid);
         final TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(look.getStillTexture());
         final int tint = look.getTintColor();
-        final int height = Math.max(1, (BAR_H - 2) * menu.fluidAmount() / ProcessorBlockEntity.TANK);
-        final int bottom = y + BAR_H - 1;
-        g.enableScissor(x + 1, bottom - height, x + 13, bottom);
+        final int height = Math.max(1, (GAUGE_H - 2) * menu.fluidAmount() / ProcessorBlockEntity.TANK);
+        final int bottom = y + GAUGE_H - 1;
+        g.enableScissor(x + 1, bottom - height, x + TANK_W - 1, bottom);
         for (int dy = 16; dy < height + 16; dy += 16) {
             g.blit(x + 1, bottom - dy, 0, 16, 16, sprite, (tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f, 1f);
         }
@@ -110,16 +160,12 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, title, titleLabelX, titleLabelY, TEXT, false);
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, SOFT, false);
-        final Component status = menu.status().text();
+        g.drawString(font, title, titleLabelX, titleLabelY, BRASS_SHADOW, false);
         final int color = switch (menu.status()) {
-            case WORKING, AMBIENT, FULL -> 0xFF9BE8B0;
-            case NO_ENERGY, OUTPUT_FULL, BLOCKED, BROKEN -> 0xFFFFB074;
-            case IDLE, NO_RECIPE, NO_FLOW -> SOFT;
+            case WORKING, AMBIENT, FULL -> GOOD;
+            case NO_ENERGY, OUTPUT_FULL, BLOCKED, BROKEN -> WARN;
+            case IDLE, NO_RECIPE, NO_FLOW -> DIM;
         };
-        final int room = imageWidth - 16 - font.width(playerInventoryTitle);
-        final String line = font.plainSubstrByWidth(status.getString(), room - 6);
-        g.drawString(font, line, imageWidth - 8 - font.width(line), inventoryLabelY, color, false);
+        g.drawString(font, menu.status().text(), STATUS_X, STATUS_Y, color, false);
     }
 }

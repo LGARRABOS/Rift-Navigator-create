@@ -194,6 +194,13 @@ public class DrillBlockEntity extends MachineBlockEntity {
         }
     }
 
+    /** Assemblage en vaisseau : ce qui attend est deja dans la copie, comme l'inventaire. */
+    @Override
+    public void clearContent() {
+        super.clearContent();
+        waiting.clear();
+    }
+
     @Override
     public void dropContents() {
         super.dropContents();

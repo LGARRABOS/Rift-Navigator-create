@@ -75,9 +75,9 @@ public final class DimensionJei implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         KINDS.forEach(kind -> registration.addRecipeCatalyst(MachineContent.blockOf(kind), type(kind)));
         create(registration, MachineKind.CRUSHER, "crushing", "milling");
-        create(registration, MachineKind.PRESS, "pressing");
+        create(registration, MachineKind.PRESS, "pressing", "automatic_packing");
         create(registration, MachineKind.MIXER, "mixing");
-        create(registration, MachineKind.WORKSHOP, "mechanical_crafting");
+        create(registration, MachineKind.WORKSHOP, "mechanical_crafting", "sequenced_assembly");
     }
 
     private static void create(IRecipeCatalystRegistration registration, MachineKind kind, String... names) {
@@ -97,6 +97,8 @@ public final class DimensionJei implements IModPlugin {
         info(registration, "condenser", MachineContent.RIFT_CONDENSER.get(), CrystalContent.RIFT_DUST.get(), ItemContent.RIFT_CRYSTAL.get());
         info(registration, "battery", MachineContent.RIFT_BATTERY.get());
         info(registration, "conduit", MachineContent.RIFT_CONDUIT_T1.get(), MachineContent.RIFT_CONDUIT_T2.get(), MachineContent.RIFT_CONDUIT_T3.get());
+        info(registration, "press", MachineContent.blockOf(MachineKind.PRESS));
+        info(registration, "workshop", MachineContent.blockOf(MachineKind.WORKSHOP));
         info(registration, "drill", MachineContent.RIFT_DRILL.get());
         info(registration, "converter", MachineContent.ROTATION_TO_RIFT_CONVERTER.get(), MachineContent.RIFT_TO_ROTATION_CONVERTER.get());
         registration.addIngredientInfo(MachineContent.BLUEPRINTS.stream()

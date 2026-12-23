@@ -871,5 +871,7 @@
   "message.therift.no_flight": "Impossible de voler dans The Rift",
   "message.therift.no_ship_flight": "Dans The Rift, aucun vaisseau ne vole : ni portance, ni poussée",
   "message.therift.no_flight_arrival": "Impossible de voler dans The Rift : ni élytres, ni jetpacks, ni dirigeables.",
-  "message.therift.ship_nailed": "Vaisseau naufragé, cloué au sol"
+  "message.therift.ship_nailed": "Vaisseau naufragé, cloué au sol",
+  "jei.therift.info.machine.press": "La presse fait des plaques. Un objet sans recette de plaque est compacté : 4 ou 9 objets identiques donnent leur bloc ou leur lingot, comme à l'établi.",
+  "jei.therift.info.machine.workshop": "L'atelier ne demande ni forme ni étapes : mettez tous les ingrédients, et rien d'autre. Pour un assemblage séquencé de Create, il faut ceux de tous les tours à la fois. Ceux qui versent un fluide restent réservés à Create."
 }

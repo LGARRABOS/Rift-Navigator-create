@@ -10,6 +10,11 @@
     {
       "id": "minecraft:gravel",
       "count": 1
+    },
+    {
+      "id": "minecraft:andesite",
+      "count": 1,
+      "chance": 0.3
     }
   ],
   "energy": 0.25,

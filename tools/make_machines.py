@@ -149,7 +149,11 @@ def recipes():
     crush("zinc_ore", "#c:ores/zinc", ("create:raw_zinc", 2))
     for stone in ("riftstone", "rift_slate", "abyss_stone"):
         crush(stone, stone, (f"cobbled_{stone}", 1))
-        crush(f"cobbled_{stone}", f"cobbled_{stone}", ("minecraft:gravel", 1))
+        # andesite : sans elle, pas d'alliage d'andesite, donc pas de Create, pour qui est bloque dans The Rift
+        crush(f"cobbled_{stone}", f"cobbled_{stone}", ("minecraft:gravel", 1), ("minecraft:andesite", 1, 0.3))
+    # quartz : tubes electroniques des cellules
+    crush("crystal_sand", "crystal_sand", ("minecraft:quartz", 1, 0.25))
+    crush("crystal_sandstone", "crystal_sandstone", ("minecraft:quartz", 1))
     crush("stone", "minecraft:stone", ("minecraft:cobblestone", 1))
     crush("cobblestone", "minecraft:cobblestone", ("minecraft:gravel", 1))
     crush("gravel", "minecraft:gravel", ("minecraft:sand", 1), ("minecraft:flint", 1, 0.1))
@@ -161,6 +165,8 @@ def recipes():
     # comme le melange de Create, sans bruleur
     machine("mixing", "rift_core", [("rift_dust", 4), ("minecraft:ender_pearl", 1)], [("rift_core", 1)], 0.5, 100,
             fluid=("minecraft:lava", 250))
+    # ni perle ni lave dans The Rift : le meme coeur avec ce qu'on y trouve
+    machine("mixing", "rift_core_from_crystals", [("rift_dust", 4), (C, 1), ("ember_crystal", 2)], [("rift_core", 1)], 1, 100)
 
     machine("workshop", "rift_conduit_t2", [("rift_conduit_t1", 4), (S, 2), (C, 1)], [("rift_conduit_t2", 4)], 1, 200)
     machine("workshop", "rift_conduit_t3", [("rift_conduit_t2", 4), (K, 1), ("abyss_dust", 2)], [("rift_conduit_t3", 4)], 1, 200)
@@ -172,8 +178,23 @@ def recipes():
                                           ("rift_heart", 1), (full_cell, 8)], [("return_beacon", 1)], 2, 400)
 
 
+def cobblestones():
+    """Pierres concassees de The Rift : four, outils de pierre et piston sans pierre de Minecraft."""
+    stones = ids(["cobbled_riftstone", "cobbled_rift_slate", "cobbled_abyss_stone"])
+    for tag in ("stone_crafting_materials", "stone_tool_materials"):
+        merge_tag(RES / f"data/minecraft/tags/item/{tag}.json", stones)
+    write(DATA / "tags/item/cobblestones.json", {"replace": False, "values": stones})
+    write(DATA / "recipe/crafting/piston_from_rift_cobblestone.json", {
+        "type": "minecraft:crafting_shaped", "category": "redstone", "pattern": ["TTT", "#X#", "#R#"],
+        "key": {"T": ing("#minecraft:planks"), "#": ing(f"#{NS}:cobblestones"), "X": ing("#c:ingots/iron"),
+                "R": ing("#c:dusts/redstone")},
+        "result": {"id": "minecraft:piston", "count": 1}})
+
+
 def chests():
-    """Plans : ceux du depart dans l'entrepot de la colonie, presse et foreuse dans les ruines."""
+    """Entrepot de la colonie : plans du depart et, a coup sur dans chacun des deux coffres, un cristal (reparer le
+    condensateur) et un coeur (batterie, puis broyeur : le melangeur qui en fabrique vient apres). Presse et foreuse dans
+    les ruines."""
     def plan(name):
         return {"type": "minecraft:item", "name": f"{NS}:blueprint", "functions": [
             {"function": "minecraft:set_components", "components": {f"{NS}:blueprint_machine": full(name)}}]}
@@ -182,8 +203,12 @@ def chests():
     for table_name, plans in (("warehouse", ("rift_condenser", "rift_battery")), ("warehouse_parts", ("rift_conduit_t1",))):
         path = folder / f"crash_island/{table_name}.json"
         obj = json.loads(path.read_text(encoding="utf-8"))
-        obj["pools"] = [p for p in obj["pools"] if p["entries"][0].get("name") != f"{NS}:blueprint"]
+        ours = {f"{NS}:blueprint", *ids(["rift_crystal", "rift_core"])}
+        obj["pools"] = [p for p in obj["pools"] if len(p["entries"]) > 1 or p["entries"][0].get("name") not in ours]
         obj["pools"] += [{"rolls": 1, "entries": [plan(p)]} for p in plans]
+        if table_name == "warehouse":
+            obj["pools"] += [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": full(n)}]}
+                             for n in ("rift_crystal", "rift_core")]
         write(path, obj)
     write(folder / "ruin.json", {"type": "minecraft:chest", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:loot_table", "value": f"{NS}:chests/crash_island/house"}]},
@@ -230,6 +255,16 @@ TEXTS = {
     "jei.therift.info.machine.conduit": (
         "Les conduits relient condensateurs, batteries et machines. Le débit d'un réseau est celui de son conduit le plus faible.",
         "Conduits link condensers, batteries and machines. A network's throughput is that of its weakest conduit."),
+    "jei.therift.info.machine.press": (
+        "La presse fait des plaques. Un objet sans recette de plaque est compacté : 4 ou 9 objets identiques donnent leur bloc "
+        "ou leur lingot, comme à l'établi.",
+        "The press makes sheets. An item without a sheet recipe is compacted: 4 or 9 identical items give their block or "
+        "ingot, as on a crafting table."),
+    "jei.therift.info.machine.workshop": (
+        "L'atelier ne demande ni forme ni étapes : mettez tous les ingrédients, et rien d'autre. Pour un assemblage séquencé de "
+        "Create, il faut ceux de tous les tours à la fois. Ceux qui versent un fluide restent réservés à Create.",
+        "The workshop needs no shape and no steps: put in all the ingredients, and nothing else. A Create sequenced assembly "
+        "needs those of every loop at once. Those that pour a fluid still need Create."),
     "jei.therift.info.machine.drill": (
         "La foreuse casse le bloc devant elle comme une pioche en fer. Elle range les objets dans son inventaire, puis dans le "
         "conteneur derrière elle, et s'arrête quand tout est plein.",
@@ -255,5 +290,5 @@ def lang():
 
 if __name__ == "__main__":
     assert set(NAMES) == set(MACHINES + CONDUITS)
-    assets(); data(); recipes(); chests(); lang()
+    assets(); data(); recipes(); cobblestones(); chests(); lang()
     print(len(NAMES), "blocs")

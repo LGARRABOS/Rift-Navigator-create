@@ -10,6 +10,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Only one shipwreck at a time: nothing else is diverted until every castaway has left The Rift.
 - The distress beacon also opens the target and departure anchors: their screen can open a one-way rift for rescuers.
 - The navigation console shows how unstable the rift is.
+- Rift machine screens redrawn in the brass and grey style of the navigation console.
 - New `shipwreck` section in the server config.
 - Ships built with the Physics Assembler: machine contents are no longer duplicated, drills turn with the ship, tier 1 and 2 anchors
   stay on the ground, a connector anchor works again after its ship is disassembled, and a docked connector no longer duplicates.
@@ -58,7 +59,12 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Sky Whales now pass near each player every three minutes or so (`whales.averageMinutes`), and no longer stall at the edge of the
   simulated area.
 - Converters turn Create rotation into rift energy and back (a quarter is lost each way), and rift machines also read
-  crushing, milling, pressing, mixing and mechanical crafting recipes. Sequenced assembly is not supported.
+  crushing, milling, pressing, mixing and mechanical crafting recipes. The press also compacts 4 or 9 identical items that have no sheet recipe, and the
+  workshop makes sequenced assemblies that need no fluid.
+- Every rift machine can now be built with what The Rift provides: guaranteed rift cores and crystals in the colony warehouse, a
+  rift core recipe without lava or ender pearls, andesite and quartz from the crusher, and rift cobblestones that work for
+  furnaces, stone tools and pistons.
+- Fixed: assembling a ship duplicated the items waiting in a full drill and the parts already put in a broken condenser.
 - New Rift Alloy (ingot, nugget, sheet), the metal of the rift machines.
 - The ship now waits inside the arrival rift during the vortex and flies out of it when the vortex ends.
 - Fixed: a ship with players aboard came to rest tilted by about 14 degrees after a jump. It is now kept level until it stops.

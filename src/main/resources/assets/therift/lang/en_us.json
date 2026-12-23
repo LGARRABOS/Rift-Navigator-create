@@ -871,5 +871,7 @@
   "message.therift.no_flight": "You cannot fly in The Rift",
   "message.therift.no_ship_flight": "In The Rift no ship can fly: no lift, no thrust",
   "message.therift.no_flight_arrival": "You cannot fly in The Rift: no elytra, no jetpacks, no airships.",
-  "message.therift.ship_nailed": "Shipwrecked, pinned to the ground"
+  "message.therift.ship_nailed": "Shipwrecked, pinned to the ground",
+  "jei.therift.info.machine.press": "The press makes sheets. An item without a sheet recipe is compacted: 4 or 9 identical items give their block or ingot, as on a crafting table.",
+  "jei.therift.info.machine.workshop": "The workshop needs no shape and no steps: put in all the ingredients, and nothing else. A Create sequenced assembly needs those of every loop at once. Those that pour a fluid still need Create."
 }

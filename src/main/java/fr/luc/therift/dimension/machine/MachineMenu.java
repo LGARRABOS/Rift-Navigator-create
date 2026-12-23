@@ -17,7 +17,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 /** Menu commun a toutes les machines de faille : emplacements places par {@link MachineKind}. */
 public class MachineMenu extends AbstractContainerMenu {
-    public static final int INVENTORY_Y = 96;
+    public static final int INVENTORY_Y = 105;
     private final MachineBlockEntity machine;
     private final MachineKind kind;
     private final ContainerData data;
