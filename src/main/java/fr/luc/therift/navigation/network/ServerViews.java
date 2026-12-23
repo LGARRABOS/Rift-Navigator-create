@@ -39,7 +39,9 @@ public final class ServerViews {
         }
         PacketDistributor.sendToPlayer(player, new AnchorViewPayload(blockPos, record.code, record.tier, record.name,
                 record.height, AnchorRules.minHeight(record), AnchorRules.maxHeight(server, record),
-                record.access == AccessMode.PRIVATE, ships));
+                record.access == AccessMode.PRIVATE, ships,
+                fr.luc.therift.navigation.content.DimensionalAnchorBlock.canEdit(player, record),
+                fr.luc.therift.navigation.wreck.Shipwreck.rescueOpen(server, record)));
     }
 
     public static void sendConsole(ServerPlayer player, RiftConsoleBlockEntity console) {
@@ -71,7 +73,7 @@ public final class ServerViews {
             final int height = AnchorRules.effectiveHeight(server, anchor);
             entries.add(new ConsoleViewPayload.Entry(id, anchor.name, anchor.code, anchor.tier,
                     anchor.dimension.location().toString(), distance, anchor.baseY() + Math.max(height, 0),
-                    cost, problem == null ? "" : problem, anchor.dimension == from.dimension(),
+                    JumpService.billed(ship, cost), problem == null ? "" : problem, anchor.dimension == from.dimension(),
                     (int) Math.round(anchor.pos.getX() + 0.5 - shipPos.x),
                     (int) Math.round(anchor.pos.getZ() + 0.5 - shipPos.z)));
         }
@@ -102,7 +104,7 @@ public final class ServerViews {
                 console.shipName(), console.shipCode(), shipProblem == null ? "" : shipProblem,
                 JumpService.cooldownSeconds(server, console), ship.blocks(),
                 (int) Math.ceil(JumpCost.energy(ship.blocks()) / 1000.0), heading(console, ship), console.selected(),
-                entries, dockedTo, motherName, fleet));
+                entries, dockedTo, motherName, fleet, fr.luc.therift.navigation.wreck.Shipwreck.instability(server)));
     }
 
     /**

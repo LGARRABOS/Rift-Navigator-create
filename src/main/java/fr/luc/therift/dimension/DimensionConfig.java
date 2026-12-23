@@ -41,6 +41,8 @@ public final class DimensionConfig {
     public static final ModConfigSpec.DoubleValue STORM_STRIKE_SECONDS;
     public static final ModConfigSpec.DoubleValue STORM_DAMAGE;
     public static final ModConfigSpec.BooleanValue STORM_RECHARGE;
+    public static final ModConfigSpec.BooleanValue NO_PLAYER_FLIGHT;
+    public static final ModConfigSpec.BooleanValue NO_FLYING_MOUNTS;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -107,6 +109,13 @@ public final class DimensionConfig {
                 .defineInRange("strikeDamage", 5.0, 0.0, 100.0);
         STORM_RECHARGE = b.comment("Un eclair remplit les cellules de faille a 4 blocs (au sol, ou dans un coffre a ciel ouvert)",
                 "A strike fills rift cells within 4 blocks (on the ground, or in a container under the open sky)").define("rechargeCells", true);
+        b.pop();
+        b.comment("Personne ne vole dans The Rift (Creatif et Spectateur exceptes)",
+                "Nobody flies in The Rift (Creative and Spectator aside)").push("noFlight");
+        NO_PLAYER_FLIGHT = b.comment("Bloquer les elytres, le vol donne par un mod et les objets du tag therift:no_flight",
+                "Block elytra, flight granted by a mod and the items of the therift:no_flight tag").define("players", true);
+        NO_FLYING_MOUNTS = b.comment("Refuser de monter sur les entites du tag therift:grounded_mounts",
+                "Refuse riding the entities of the therift:grounded_mounts tag").define("mounts", true);
         b.pop();
         SPEC = b.build();
     }

@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "fr.luc.therift.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": ["PhysicsAssemblerBlockMixin", "PhysicsAssemblerPacketMixin", "PhysicsAssemblerSearchMixin", "PlayerGlideMixin"],
+  "injectors": {"defaultRequire": 1}
+}

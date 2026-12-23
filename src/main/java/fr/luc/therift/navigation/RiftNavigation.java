@@ -38,6 +38,8 @@ public final class RiftNavigation {
         fr.luc.therift.navigation.content.RiftSounds.register(modBus);
         modBus.addListener(RiftNetwork::register);
         modBus.addListener(RiftNavigation::registerCapabilities);
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+                event.enqueueWork(fr.luc.therift.navigation.anchor.AnchorAssembly::register));
         // Display Link de Create (Create est obligatoire)
         fr.luc.therift.navigation.compat.create.RiftDisplaySources.register(modBus);
         // CC: Tweaked (optionnel) : la classe de compat n'est chargee que si le mod est present.
@@ -45,6 +47,8 @@ public final class RiftNavigation {
             fr.luc.therift.navigation.compat.computercraft.RiftComputerCraft.init(modBus);
         }
 
+        fr.luc.therift.navigation.wreck.Shipwreck.register();
+        fr.luc.therift.navigation.warp.LoginPoints.register();
         NeoForge.EVENT_BUS.addListener(RiftCommands::register);
         NeoForge.EVENT_BUS.addListener(RiftTestRunner::onServerTick);
         NeoForge.EVENT_BUS.addListener(RiftTestRunner::onServerStopping);

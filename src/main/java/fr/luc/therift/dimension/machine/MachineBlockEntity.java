@@ -8,6 +8,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * Base des machines de faille : reserve d'energie (mUC), objets (entrees puis sorties), etat, ecran et synchronisation.
  * Les entonnoirs inserent par le dessus et les cotes et sortent par le dessous ({@link #automation}).
  */
-public abstract class MachineBlockEntity extends BlockEntity implements EnergyNode, MenuProvider {
+public abstract class MachineBlockEntity extends BlockEntity implements EnergyNode, MenuProvider, Clearable {
     /** Valeurs envoyees a l'ecran (16 bits chacune : l'energie prend deux cases). */
     public static final int DATA = 9;
 
@@ -148,6 +149,17 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
         super.setRemoved();
         if (level != null) {
             RiftNetworks.changed(level, worldPosition);
+        }
+    }
+
+    /**
+     * Vide la machine sans rien lacher. Appele par Sable quand un vaisseau est assemble ou desassemble, apres la copie du bloc :
+     * sans cela, {@link #dropContents} lachait les objets en plus de la copie.
+     */
+    @Override
+    public void clearContent() {
+        for (int i = 0; i < items.getSlots(); i++) {
+            items.setStackInSlot(i, ItemStack.EMPTY);
         }
     }
 

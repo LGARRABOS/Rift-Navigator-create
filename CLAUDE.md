@@ -38,8 +38,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - `fr.luc.therift.navigation` (`RiftNavigation.register`) : tout le reste (ancres, console, générateur, émetteurs,
     sauts, failles, Sable, compat, `RiftConfig`), onglet `therift:navigation` (« The Rift: Navigation »).
   - **Règle** : la dimension n'importe jamais `navigation`, Create (package `create` à part), Sable, Simulated ni Aeronautics ; la navigation peut utiliser
-    la dimension. `TheRift` (racine) ne garde que `MOD_ID`, `LOGGER`, `id()` et `testCommands()` (la navigation y
-    branche l'option `debug.testCommands`). Les chemins de l'Architecture ci-dessous (`warp/`, `jump/`, `content/RiftContent`…)
+    la dimension. `TheRift` (racine) ne garde que `MOD_ID`, `LOGGER`, `id()` et des crochets que la navigation branche : `testCommands`
+    (option `debug.testCommands`), `jumpsCanFail` (naufrages actifs), `occupied` (place prise par un vaisseau). Les chemins de l'Architecture ci-dessous (`warp/`, `jump/`, `content/RiftContent`…)
     sont sous `navigation/` ; `content/*Content` de la Déchirure et `world/CrashIsland` sont sous `dimension/`.
   - Couplages restants à défaire pour la version « dimension seule » (dans les données, un seul espace de noms
     `therift`) : recettes de déco qui utilisent des objets de Create (alliage d'andésite, pépites) et `rift_dust`, zinc brut
@@ -674,13 +674,18 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    | Étape | Présent | Manque |
    | --- | --- | --- |
    | 6a dimension | biomes, îles, ciel, île de crash, colonie, musiques (sur `main`) | validation en jeu |
-   | 6b naufrage | seulement l'arrivée à pied par une faille, la réapparition et l'inventaire gardé à la mort | tout le naufrage des vaisseaux |
+   | 6b naufrage | naufrage des vaisseaux, épave clouée, expédition, secours par les ancres ; arrivée à pied, réapparition, inventaire gardé | validation en jeu |
    | 6c énergie | condensateur réparable, conduits, batterie, énergie en UC | validation en jeu |
    | 6d machines | broyeur, presse, mélangeur, foreuse, atelier, convertisseurs, plans, recettes de Create lues | plans du broyeur, du mélangeur et de l'atelier en survie (donnés par les boss) |
    | 6e paisibles | 9 créatures, dont la raie à monter | cris et icônes définitifs |
    | 6f hostiles | 9 créatures hostiles, voix des boss écrite | donjons, épaves, 3 boss (à leur mort : `RiftVoice.trigger`), donc fragments et cœur de la faille |
    | 6g retour | balises de détresse et de retour, à pied | balise de retour impossible à fabriquer en survie (fragments, cœur, atelier) ; libération du vaisseau |
    | 6h, 6i | pages JEI et Jade des machines | protecteur, ancre de The Rift, Ponder, progrès |
+
+   **À faire à la 6f** (demande de Luc, transmise le 23 décembre 2026) : un objet du boss final, consommé, lève l'interdiction de voler dans
+   The Rift ; déblocage **par joueur** (décision de Luc, 23 décembre 2026), permanent. `NoFlight` et `GroundedShips` devront le lire.
+   Rien n'est écrit. Encore à décider par Luc : quels vaisseaux volent (proposé : ceux dont le propriétaire est débloqué) et combien d'objets donne
+   le boss (proposé : un par joueur présent au combat).
 
    Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.
    Mode sans Create : écrit et testé le 22 décembre 2026, puis retiré le même jour à la demande de Luc. Gardé hors du dépôt, sur le PC
@@ -765,8 +770,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Debug : `/rift natural open|attempt|status`, `/rift return`.
      - `rift/RiftVoice` (demande de Luc, 23 décembre 2026) : le boss final parle une fois à chaque joueur (attachement `voice_heard`),
        5 s après la mort du dragon ou à la connexion suivante, dans tous les cas après la mort du dragon ; 4e réplique et ligne de
-       chat selon `naturalRifts.enabled` ; avec Aeronautics, la ligne de chat reste à ajouter avec le naufrage (6b). Le naufrage (6b)
-       devra vérifier `NaturalRifts.dragonDefeated` avant tout tirage, en plus. Scène `client/RiftVoiceOverlay` (œil aux couleurs de
+       chat selon `naturalRifts.enabled` ; failles naturelles coupées et naufrages actifs : `message.therift.shipwrecks_awake`. Scène `client/RiftVoiceOverlay` (œil aux couleurs de
        `rift_creature`, répliques `voice.therift.dragon_1..5` et `dragon_4_jump`), son `dimension.voice` (`tools/make_sounds.py --only
        voice`), textes dans `tools/make_items.py`. V2 (23 décembre 2026) : musique `dimension.voice_music` en boucle à la place de celle du
        jeu, bip `dimension.voice_letter` par lettre, brume noire (`SIGHT` 9 blocs) et ombre des bords (`drawShadow`) qui battent avec le
@@ -796,6 +800,100 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        dans The Rift (chute dans le vide comprise) = expulsion par le serveur.
      Vérifié avec un vrai client avant le retrait du mode sans Create (faille, attraction, vortex, arrivée, mort, réapparition à la colonie et au lit,
      déconnexion vivant, mort et pendant le vortex, redémarrage, balises, retour avec point d'entrée bouché) . Pas testé : deux joueurs, tirage au hasard sur la durée, vrai dragon.
+   - **Naufrage des vaisseaux (6b, 23 décembre 2026)**, package `navigation/wreck`, config navigation `shipwreck` ; pas encore vu par Luc :
+     - `Shipwreck` (règles, descente, expédition, secours), `LandingPlan` (place et hauteur de repos), `WreckNail` (clouage),
+       `ShipwreckData` (SavedData `therift_shipwrecks`). Chance commune 2 %, +1 % par saut réussi, 50 % au plus. Ni échec ni montée :
+       option coupée, dragon pas mort, expédition en cours, vaisseau plus grand que 128 x 128 x 110 ou plus de place sur l'aire.
+     - **Sans équipage, jamais de naufrage, mais la chance monte** (décision de Luc) : `judge` compte les joueurs vivants à bord au moment
+       du saut, après la mort des passagers debout. `/rift wreck force` ignore la chance et l'équipage, pas les autres conditions.
+     - Tirage secret dans `openDeparture` (tronçons de l'aire préchargés), gardé en mémoire jusqu'au saut. `Outcome.silent` : rien n'est dit
+       à bord avant que le vortex vire au rouge (`PassagePayload.wreck`, `RiftPassage.red`, entre 2,2 et 3,6 s).
+     - Pose : à plat, au quart de tour le plus proche, aligné sur la grille, hauteur calculée par colonne d'après les formes de collision.
+       Vortex de 8 à 15 s, faille 45 blocs plus haut, descente à 14 blocs/s au plus puis freinée (5 s). L'emprise de chaque épave est
+       sauvegardée : la place reste prise même quand elle est déchargée.
+     - Clouage : marque `therift_wreck` dans `ServerSubLevel.getUserDataTag()` (sauvegardée par Sable, suit les sauts), liaison fixe avec le
+       monde recréée si elle manque, remise en place si l'épave bouge de plus de 0,01 bloc. Morceaux : `SubLevelHeatMapManager.addSplitListener`
+       est appelé juste avant la création du morceau ; `getSplitFromSubLevel()` est effacé au tick suivant. Étape 6g : `Shipwreck.release`
+       (ne libère pas les morceaux détachés, qui sont des sous-niveaux à part).
+     - Expédition : membres à bord ou entrés à pied (`dimension/api/RiftEntryEvent`) ; un membre en vie hors de The Rift en sort ; hors ligne
+       `offlineDays` au plus. Une seule faille de secours toutes les 5 s par ancre, 30 s d'ouverture, sur le côté du joueur (l'ancre est
+       devant lui). `DistressBeaconEvent` ouvre l'ancre visée et l'ancre de départ (la plus proche à 96 blocs au plus).
+     - Debug : `/rift wreck status|force|chance <n>|end|release <vaisseau>` ; `/rift velocity` donne aussi le centre du plot.
+     - Mesuré au serveur : naufrage depuis l'Overworld et le Nether, bas de coque au contact exact du sol (Y 115,0), poussées de 60 blocs/s, TNT,
+       redémarrage, tronçons déchargés et vaisseau coupé en deux : 0 mouvement ; arrêt du serveur en pleine descente : posé au redémarrage ;
+       vaisseau-mère avec sa fille. Au client : assis et debout en Créatif, aucun dégât, sortie du siège sans projection, déconnexion à bord,
+       secours par un joueur qui n'est pas propriétaire de l'ancre.
+     - Hélice et ballon en marche sur une épave : 0 mouvement ; libérée, elle s'envole.
+     - Pas testé : plusieurs joueurs en même temps, émetteur T3 en survie, échec du
+       déplacement vers The Rift (cellules rendues), aire entièrement pleine, rappel de flotte, sons à l'oreille.
+     - Limites : une épave démontée (bloc par bloc ou à l'assembleur) et rebâtie n'est plus clouée, mais ne vole ni ne saute ; la scène de la voix protège 38 s, failles comprises
+       (une faille de secours ouverte pendant ce temps ne prend pas le joueur).
+     - Outils : `make_items.py` et `make_travel.py` importent numpy et PIL sans s'en servir ; absents du PC de Luc, deux modules vides dans
+       `PYTHONPATH` suffisent.
+     - Vu une fois : client de test qui ne démarre pas (« Found unused register callbacks », Create) ; relancé sans rien changer, il a démarré.
+   - **Vaisseaux assemblés au Physics Assembler (23 décembre 2026, demande de Luc)** : tout le mod repassé avec le vrai levier, sur mes vaisseaux et
+     sur l'« Airshark » (2 804 blocs, à vapeur, schéma d'un autre joueur : copie de test seulement, **ne jamais le mettre dans le dépôt ni le jar**).
+     Pas encore revu par Luc. Captures : `docs/captures/assembler_*.png`.
+     - L'assembleur passe par le même code de Sable que `sable assemble` : entité de bloc copiée, `Clearable` vidé, ancien bloc remplacé par de
+       l'air (`onRemove`). Démonter détruit le sous-niveau (UUID et `user_data` perdus), tourne les blocs (`rotate`), et n'est possible que près du
+       sol. L'identité `VSX-XXXX`, les ancres apprises, la flotte et les cellules vivent dans les blocs : elles survivent.
+     - Règles pour un nouveau bloc : objets dedans = `Clearable` ; orientation = `rotate` et `mirror` ; ne jamais remettre son propre bloc dans
+       `onRemove` ; bloc à fiche fixe = tag `non_movable` (`data/create` et `data/simulated`).
+     - Corrigés : contenu des machines dupliqué ; foreuse mal tournée ; ancres T1 et T2 emportées en perdant leur fiche (elles restent au sol) ; ancre
+       connecteur redevenue fixe après démontage (`MobileAnchors.landed`) ; connecteur amarré dupliqué quand on le démonte ou le casse
+       (`RiftConnectorBlockEntity.updateBlock`) ; vaisseau rappelé de loin jamais aspiré, sa faille étant hors des tronçons actifs
+       (`JumpService.keepDepartureLoaded`, à chaque charge et faille).
+     - Épave démontée : plus clouée, sa place est libérée, l'expédition continue. Rebâtie : ni vol ni saut.
+     - Pas corrigé, hors du mod : quelques composants de redstone de l'Airshark tombent en double à chaque assemblage ou démontage.
+     - Piège de test : poser un schéma Create retire l'eau des blocs (chaudière vide) ; des hélices deviennent des entités, le nombre de blocs baisse.
+     - Vol d'une ancre (confirmé en jeu puis corrigé) : une ancre au sol qui a un propriétaire ne part avec un vaisseau que si ce propriétaire (ou un op en
+       créatif) assemble ; sinon elle reste au sol et un message le dit. `navigation/anchor/AnchorAssembly`, branché par trois mixins facultatifs
+       (`mixin/PhysicsAssembler*`) : l'assembleur a son propre tri des blocs et n'utilise pas les `BlockMovementChecks` de Create. Pas testé :
+       assembleur actionné par un déployeur, ancre collée à une contraption de Create.
+     - Prix affiché = UC vraiment retirées (`RiftGeneratorBlockEntity.billed`) : les cellules se vident entières, une renforcée peut donner plus que le
+       prix. Vérifié identique sur console, message de saut, CC, Display Link et Jade.
+   - **Tests à deux joueurs (23 décembre 2026, demande de Luc)** : serveur local et deux clients de test, joueurs en survie. Pas encore revu par Luc.
+     - Bons : saut assis ou debout, vue du sol, naufrage à deux, mort et colonie, balise, secours par l'ancre, second vaisseau jamais dévié,
+       expédition finie au dernier sorti (risque à 2 %), voix et ligne de tchat une fois chacun, générateur ouvert à deux (12 cellules avant et après),
+       ancre privée, fille amarrée emportée par la mère, départ et rappel de la fille, vol d'un seul joueur suspendu puis rendu.
+     - Corrigé, reconnexion à bord après un changement de monde : Sable garde un point de connexion périmé et le joueur revenait dans le vide.
+       `navigation/warp/LoginPoints` efface celui du monde quitté.
+     - Corrigé, annonces coupées aux bords de l'écran : `client/RiftBanner` (paquet `BannerPayload`) remplace le sous-titre de Minecraft.
+     - Corrigé, passagers d'un vaisseau fille amarré jamais prévenus (compte à rebours, vortex, réussite) : `Passage.aboard` compte aussi les
+       vaisseaux emportés (`ShipGroup.carried`).
+     - Debout sur un vaisseau fille emporté, on meurt aussi (accord de Luc), avec « Asseyez-vous » et l'alarme avant ; mêmes épargnes, émetteur T3 de
+       celui qui saute. `RiftPassengers.isAboard` dit qui est à bord : siège, vaisseau suivi par Sable, sinon bloc aux pieds (échelle), bloc sous
+       le corps, flanc touché. Au sol contre la coque ou sur un vaisseau qui reste, on n'est ni tué, ni emporté (`SableShipWarpService.leftBehind`),
+       ni compté dans l'équipage du naufrage. Vérifié : debout, assis, T3, quai, même monde et Nether, naufrage, vaisseau seul, Airshark (1 126
+       places sur 1 128 sans l'aide de Sable, bords et ailes), « faille perdue » et « faille refermée » sur la fille.
+     - Hors du mod : rester immobile sur l'échelle d'un vaisseau en vol fait expulser le joueur (« Flying is not enabled ») si le serveur
+       interdit le vol ; Minecraft ne voit pas l'échelle de Sable.
+     - Corrigé, état du générateur qui dépassait de sa fenêtre (`CreateStyle.fitted`).
+     - Hors du mod : à bord d'un vaisseau en vol, Jade montre parfois un autre bloc que celui visé ; le client plante parfois au démarrage
+       (« Trying to access unbound value », NeoForge), le relancer suffit.
+     - Piège de test : deux joueurs au même endroit se gênent pour cliquer ; la voix fige 38 s ; une réponse RCON trop longue décale les suivantes.
+   - **Personne ne vole dans The Rift (23 décembre 2026, demande de Luc)** ; pas encore vu par Luc :
+     - Joueurs, `dimension/rift/NoFlight` : élytres refusées chez le client et au serveur par le premier mixin du mod
+       (`fr.luc.therift.mixin.PlayerGlideMixin`, `therift.mixins.json` ; NeoForge n'a pas d'événement au départ du vol plané), en Créatif aussi ;
+       vol donné par un mod en survie coupé (attribut `CREATIVE_FLIGHT` multiplié par zéro, `mayfly` retiré, noté dans `flight_lent` et rendu
+       à la sortie). Le droit `voice_hold` de la voix, le Créatif, le Spectateur et la raie ne sont pas touchés.
+     - Jetpacks qui poussent le joueur sans droit de vol : pas de blocage générique, tag d'objets `therift:no_flight` (armure retirée et remise
+       dans l'inventaire, clic droit refusé ; pas les emplacements Curios). Engins : tag d'entités `therift:grounded_mounts`. Les entrées
+       (Create Jetpack, Mekanism, Immersive Aircraft) sont facultatives et n'ont pas été essayées avec ces mods.
+     - Vaisseaux, `navigation/wreck/GroundedShips` : portance et poussée coupées à chaque pas de physique (`ForgeSablePrePhysicsTickEvent`), sans
+       clouer. Hélices et ballons : groupes `PROPULSION` et `BALLOON_LIFT` vidés avant application. Voiles et lévitite, déjà appliquées : le
+       suivi des forces de Sable (`enableIndividualQueuedForcesTracking`) donne leur détail, on applique l'opposé. Exceptions : descente du
+       naufrage, vaisseau libéré (`therift_free` dans `user_data`, posé par `release`, effacé hors de The Rift ou au clouage).
+     - Messages : une ligne de tchat par joueur à sa première entrée (attachement `no_flight_told`), après le vortex et la voix
+       (`RiftVoice.quiet`). Barre d'action à chaque essai bloqué ; le double saut est vu chez le client (`client/NoFlightClient`, d'après les
+       modificateurs synchronisés de `CREATIVE_FLIGHT`). À bord d'un vaisseau : 3 s après s'être assis (Minecraft écrit d'abord au même endroit), à l'assemblage avec de la lévitite, à la
+       mise en marche d'une hélice ou d'un ballon, 10 s au moins entre deux ; sur une épave, « Vaisseau naufragé, cloué au sol ».
+     - Config : `noFlight.players`, `noFlight.mounts` (dimension), `theRift.groundShips` (navigation).
+     - Mesuré : hélice à 256 tr/min 19 blocs/s vers le haut dans l'Overworld, chute dans The Rift ; ballon pareil ; lévitite : descente droite à
+       0,65 bloc/s (sa friction reste), sans avancer malgré une hélice ; redémarrage ; naufrage assis complet. Client : élytre et fusée, arrivée en
+       planant, attribut et `mayfly` retirés puis rendus, voix en l'air, raie.
+     - Pas testé : véhicules à roues d'Offroad, voiles symétriques, recul du canon à patates (poussée directe, non coupée), vrais mods de
+       jetpack, d'anneau de vol ou d'engins. Limite : un anneau retiré dans The Rift rend quand même le vol à la sortie si son mod ne le reprend pas.
    - **Partie 4, machines**, package `dimension/machine`, branché par `MachineContent` :
      - Énergie en **mUC** entiers (1 UC = 1 000). `EnergyNode` : contrat d'une entité de bloc reliée ; `RiftNetworks` : réseaux de
        conduits gardés en mémoire par monde, refaits seulement quand un conduit, un point ou un tronçon voisin change

@@ -78,6 +78,25 @@ public class AnchorScreen extends AbstractSimiScreen {
         final int x = guiLeft;
         final int y = guiTop;
 
+        final IconButton cancel = new IconButton(x + WIDTH - 50, y + FOOTER_Y + 4, AllIcons.I_DISABLE);
+        cancel.withCallback(this::onClose);
+        cancel.setToolTip(Component.translatable("gui.cancel"));
+        addRenderableWidget(cancel);
+        if (view.rescue()) {
+            // Naufrages dans The Rift : faille a pied pour aller les aider, ouverte a tous.
+            final IconButton rescue = new IconButton(x + WIDTH - 72, y + FOOTER_Y + 4, AllIcons.I_TARGET);
+            rescue.withCallback(() -> {
+                PacketDistributor.sendToServer(new fr.luc.therift.navigation.network.AnchorRescuePayload(view.pos()));
+                onClose();
+            });
+            rescue.setToolTip(Component.translatable("gui.therift.anchor.rescue"));
+            rescue.getToolTip().add(Component.translatable("gui.therift.anchor.rescue_hint").withStyle(net.minecraft.ChatFormatting.GRAY));
+            addRenderableWidget(rescue);
+        }
+        if (!view.editable()) {
+            return;
+        }
+
         // Nom : champ de texte sans bordure pose sur un champ de Create.
         final EditBox nameBox = new EditBox(font, x + PAD + 4, y + NAME_Y + 4, WIDTH - 2 * PAD - 8, 10,
                 Component.translatable("gui.therift.anchor.name"));
@@ -143,10 +162,6 @@ public class AnchorScreen extends AbstractSimiScreen {
         confirm.green = true;
         confirm.setToolTip(Component.translatable("gui.therift.save"));
         addRenderableWidget(confirm);
-        final IconButton cancel = new IconButton(x + WIDTH - 50, y + FOOTER_Y + 4, AllIcons.I_DISABLE);
-        cancel.withCallback(this::onClose);
-        cancel.setToolTip(Component.translatable("gui.cancel"));
-        addRenderableWidget(cancel);
     }
 
     private void save() {
@@ -165,6 +180,16 @@ public class AnchorScreen extends AbstractSimiScreen {
         CreateStyle.rail(graphics, x + 3, y + CreateStyle.HEADER_H + 2, x + 9, y + FOOTER_Y - 2);
         CreateStyle.rail(graphics, x + WIDTH - 9, y + CreateStyle.HEADER_H + 2, x + WIDTH - 3, y + FOOTER_Y - 2);
 
+        if (!view.editable()) {
+            // Ancre d'un autre joueur, consultable seulement pour son entree de secours.
+            CreateStyle.field(graphics, x + PAD, y + NAME_Y, x + WIDTH - PAD, y + NAME_Y + 16, false);
+            graphics.drawString(font, view.name(), x + PAD + 4, y + NAME_Y + 4, CreateStyle.TEXT_ON_LIGHT, false);
+            CreateStyle.inset(graphics, x + PAD, y + HEIGHT_Y + 4, x + WIDTH - PAD, y + HEIGHT_Y + 64);
+            graphics.drawWordWrap(font, Component.translatable("gui.therift.anchor.rescue_only"), x + PAD + 4, y + HEIGHT_Y + 9,
+                    WIDTH - 2 * PAD - 8, CreateStyle.TEXT);
+            renderFooter(graphics, x, y);
+            return;
+        }
         graphics.drawString(font, Component.translatable("gui.therift.anchor.name"), x + PAD, y + NAME_Y - 10,
                 CreateStyle.TEXT_DIM, false);
         CreateStyle.field(graphics, x + PAD, y + NAME_Y, x + WIDTH - PAD, y + NAME_Y + 16, false);
@@ -209,6 +234,10 @@ public class AnchorScreen extends AbstractSimiScreen {
                     x + PAD + 4, y + SHIPS_Y - 8, WIDTH - 2 * PAD - 8, CreateStyle.TEXT_DIM);
         }
 
+        renderFooter(graphics, x, y);
+    }
+
+    private void renderFooter(GuiGraphics graphics, int x, int y) {
         graphics.drawString(font, Component.translatable("gui.therift.anchor.footer", view.code()),
                 x + 10, y + FOOTER_Y + 9, CreateStyle.TEXT_ON_LIGHT, false);
 
@@ -237,7 +266,7 @@ public class AnchorScreen extends AbstractSimiScreen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (privateMode && button == 0) {
+        if (view.editable() && privateMode && button == 0) {
             final List<AnchorViewPayload.Ship> ships = view.ships();
             for (int i = 0; i < ROWS; i++) {
                 final int index = page * ROWS + i;

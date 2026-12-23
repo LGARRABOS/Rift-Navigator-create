@@ -12,8 +12,9 @@ import net.minecraft.resources.ResourceLocation;
  *
  * @param minMillis  duree minimale du vortex, en millisecondes (selon la distance)
  * @param otherLevel le joueur change de monde (le vortex attend le nouveau monde)
+ * @param wreck      saut devie : le vortex vire au rouge, avec secousses et alarme
  */
-public record PassagePayload(int minMillis, boolean otherLevel) implements CustomPacketPayload {
+public record PassagePayload(int minMillis, boolean otherLevel, boolean wreck) implements CustomPacketPayload {
 
     public static final Type<PassagePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(TheRift.MOD_ID, "passage"));
@@ -22,8 +23,9 @@ public record PassagePayload(int minMillis, boolean otherLevel) implements Custo
             (buf, p) -> {
                 buf.writeVarInt(p.minMillis());
                 buf.writeBoolean(p.otherLevel());
+                buf.writeBoolean(p.wreck());
             },
-            buf -> new PassagePayload(buf.readVarInt(), buf.readBoolean()));
+            buf -> new PassagePayload(buf.readVarInt(), buf.readBoolean(), buf.readBoolean()));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

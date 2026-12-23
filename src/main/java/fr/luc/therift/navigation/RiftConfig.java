@@ -61,6 +61,14 @@ public final class RiftConfig {
     public static final ModConfigSpec.DoubleValue PASSAGE_SECONDS_PER_1000;
     public static final ModConfigSpec.DoubleValue PASSAGE_MAX_SECONDS;
 
+    // Naufrages
+    public static final ModConfigSpec.BooleanValue SHIPWRECK_ENABLED;
+    public static final ModConfigSpec.BooleanValue GROUND_SHIPS;
+    public static final ModConfigSpec.DoubleValue SHIPWRECK_BASE;
+    public static final ModConfigSpec.DoubleValue SHIPWRECK_STEP;
+    public static final ModConfigSpec.DoubleValue SHIPWRECK_MAX;
+    public static final ModConfigSpec.DoubleValue SHIPWRECK_OFFLINE_DAYS;
+
     // Volants d'inertie
     public static final ModConfigSpec.DoubleValue FLYWHEEL_STORAGE_PER_MASS;
     public static final ModConfigSpec.IntValue FLYWHEEL_OUTPUT_PER_MASS;
@@ -152,6 +160,25 @@ public final class RiftConfig {
                 .defineInRange("maximumSeconds", 300.0, 0.3, 600.0);
         b.pop();
 
+        b.comment("Naufrages : apres la mort du dragon de l'End, un saut peut etre devie et finir sur l'ile de crash de The Rift",
+                "(jamais un vaisseau sans joueur vivant a bord, un seul naufrage a la fois)").push("shipwreck");
+        SHIPWRECK_ENABLED = b.comment("Active les naufrages")
+                .define("enabled", true);
+        SHIPWRECK_BASE = b.comment("Chance de depart, commune a tout le serveur (0.02 = 2 %)")
+                .defineInRange("baseChance", 0.02, 0.0, 1.0);
+        SHIPWRECK_STEP = b.comment("Chance ajoutee par chaque saut reussi, de n'importe quel vaisseau")
+                .defineInRange("chancePerJump", 0.01, 0.0, 1.0);
+        SHIPWRECK_MAX = b.comment("Chance maximale")
+                .defineInRange("maxChance", 0.5, 0.0, 1.0);
+        SHIPWRECK_OFFLINE_DAYS = b.comment("Un naufrage deconnecte dans The Rift retient l'expedition pendant au plus ce nombre de jours reels")
+                .defineInRange("offlineDays", 7.0, 0.0, 3650.0);
+        b.pop();
+
+        b.comment("Vaisseaux dans The Rift").push("theRift");
+        GROUND_SHIPS = b.comment("Aucun vaisseau n'y vole : portance et poussee annulees (les vehicules a roues roulent toujours)")
+                .define("groundShips", true);
+        b.pop();
+
         b.comment("Volants d'inertie").push("flywheel");
         FLYWHEEL_STORAGE_PER_MASS = b.comment("Stockage par masse, en kSU.s")
                 .defineInRange("storagePerMass", 32.0, 0.0, 1_000_000.0);
@@ -183,7 +210,7 @@ public final class RiftConfig {
 
         b.comment("Outils de developpement").push("debug");
         DEBUG_TEST_COMMANDS = b.comment("Active les commandes de test (/rift warp, jump, charge, push, level, velocity, "
-                        + "test), reservees aux operateurs de niveau 4. A laisser a false sur un vrai serveur.")
+                        + "test, wreck), reservees aux operateurs de niveau 4. A laisser a false sur un vrai serveur.")
                 .define("testCommands", false);
         b.pop();
 

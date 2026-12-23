@@ -276,7 +276,9 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
             final BlockState state = getBlockState();
-            if (state.hasProperty(RiftConnectorBlock.DOCKED) && state.getValue(RiftConnectorBlock.DOCKED) != docked) {
+            // Bloc deja retire (casse, vaisseau assemble ou desassemble) : ne pas le remettre dans le monde.
+            if (level.getBlockState(worldPosition).is(state.getBlock())
+                    && state.hasProperty(RiftConnectorBlock.DOCKED) && state.getValue(RiftConnectorBlock.DOCKED) != docked) {
                 level.setBlock(worldPosition, state.setValue(RiftConnectorBlock.DOCKED, docked), 3);
             }
         }

@@ -81,7 +81,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
 
     public ConsoleScreen(ConsoleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.view = new ConsoleViewPayload(menu.pos(), "...", "", "", 0, 0, 0, 0f, null, List.of(), "", "", List.of());
+        this.view = new ConsoleViewPayload(menu.pos(), "...", "", "", 0, 0, 0, 0f, null, List.of(), "", "", List.of(), 0);
     }
 
     public BlockPos pos() {
@@ -254,8 +254,8 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
             lines.add(Component.translatable("gui.therift.console.tooltip",
                     e.tier(), ClientHooks.dimensionName(e.dimension()), e.distance(), e.arrivalY())
                     .withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("gui.therift.console.cost_tooltip", e.cost(),
-                    (e.cost() + 7) / 8).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("gui.therift.console.cost_tooltip", e.cost())
+                    .withStyle(ChatFormatting.GRAY));
         }
         lines.add(status.isEmpty()
                 ? Component.translatable("status.therift.ready").withStyle(ChatFormatting.GREEN)
@@ -266,8 +266,10 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
-        // Cellules ajoutees ou retirees : on recalcule l'etat des lignes et du bouton.
+        // Cellules ajoutees ou retirees : on recalcule l'etat des lignes et du bouton, et on redemande les couts (les UC
+        // retirees dependent des cellules en place).
         if (menu.cells() != shownCharge) {
+            send(ConsoleActionPayload.Action.REFRESH, null);
             rebuildWidgets();
         }
         // Debut ou fin de charge : bouton Annuler / Charger, et etat du vaisseau (recharge) a redemander.
@@ -674,8 +676,31 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         final int x = leftPos + RADAR_X;
         final int y = topPos + (otherDimensions().isEmpty() ? DIMS_Y : STATE_Y);
         final int barY = y + 2 + CreateStyle.fitted(graphics, font, state, x, y, RADAR_SIZE, 2, color, 0.8f);
-        CreateStyle.progress(graphics, x, barY, x + RADAR_SIZE, barY + 6,
-                menu.charging() ? menu.chargeProgress() : 0f, 0xFFB46AE8);
+        // Etat sur deux lignes et autres dimensions : la barre et la jauge se disputent la meme place.
+        final int gaugeY = topPos + FOOTER_Y - 11;
+        final boolean room = barY + 7 <= gaugeY;
+        if (room || menu.charging()) {
+            CreateStyle.progress(graphics, x, barY, x + RADAR_SIZE, barY + 6,
+                    menu.charging() ? menu.chargeProgress() : 0f, 0xFFB46AE8);
+        }
+        if (room || !menu.charging()) {
+            renderInstability(graphics, x, gaugeY);
+        }
+    }
+
+    /** Risque de naufrage, volontairement vague : trois voyants et un mot, sans chiffre. */
+    private void renderInstability(GuiGraphics graphics, int x, int y) {
+        final int level = Math.max(0, Math.min(2, view.instability()));
+        final int color = level == 0 ? CreateStyle.GOOD : level == 1 ? CreateStyle.WARN : CreateStyle.BAD;
+        for (int i = 0; i < 3; i++) {
+            final int x0 = x + i * 9;
+            graphics.fill(x0, y, x0 + 8, y + 7, CreateStyle.OUTLINE);
+            graphics.fill(x0 + 1, y + 1, x0 + 7, y + 6, i <= level ? color : CreateStyle.DARK);
+            if (i <= level) {
+                graphics.fill(x0 + 1, y + 1, x0 + 7, y + 2, 0x60FFFFFF);
+            }
+        }
+        CreateStyle.small(graphics, font, Component.translatable("gui.therift.console.rift_" + level), x + 31, y, color, 0.8f);
     }
 
     // --- Fiche de la cible ---

@@ -27,6 +27,9 @@ rift vortex and come out above the anchor, in this dimension or another one.
 - Optional integrations: JEI, Jade, CC: Tweaked peripherals, Create Display Link sources, Ponder scenes.
 '''
 
+[[mixins]]
+config = "therift.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"

@@ -3,6 +3,7 @@ package fr.luc.therift.dimension.rift;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.api.RiftEntryEvent;
 import fr.luc.therift.dimension.content.ItemContent;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.network.PassagePayload;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
@@ -84,6 +86,14 @@ public final class RiftTravel {
     static final Supplier<AttachmentType<Boolean>> VOICE_HEARD = ATTACHMENTS.register("voice_heard",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
+    /** Vol donne par un mod et retire dans The Rift, a rendre a la sortie ({@link NoFlight}). */
+    static final Supplier<AttachmentType<Boolean>> FLIGHT_LENT = ATTACHMENTS.register("flight_lent",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
+
+    /** Le joueur sait qu'on ne vole pas dans The Rift ({@link NoFlight}). */
+    static final Supplier<AttachmentType<Boolean>> NO_FLIGHT_TOLD = ATTACHMENTS.register("no_flight_told",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
     /** Autres scenes de la voix : identifiant vers « en attente » ou « entendue » ({@link RiftVoice}). */
     static final Supplier<AttachmentType<CompoundTag>> VOICE_SCENES = ATTACHMENTS.register("voice_scenes",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).copyOnDeath().build());
@@ -112,6 +122,7 @@ public final class RiftTravel {
         NeoForge.EVENT_BUS.addListener(NaturalRifts::onServerTick);
         RiftDeath.register();
         RiftVoice.register();
+        NoFlight.register();
     }
 
     public static Optional<Entry> entry(ServerPlayer player) {
@@ -122,31 +133,60 @@ public final class RiftTravel {
 
     /** Une faille a pris ce joueur : point d'entree note, vortex, arrivee sur l'aire de l'ile de crash. */
     public static boolean enter(ServerPlayer player) {
-        final ServerLevel from = player.serverLevel();
-        final ServerLevel rift = from.getServer().getLevel(RiftWorld.LEVEL);
-        if (rift == null || from == rift) {
+        return enter(player, null, null);
+    }
+
+    /**
+     * Comme {@link #enter(ServerPlayer)}, avec un point d'entree et une arrivee choisis.
+     *
+     * @param from point d'entree a noter dans le monde du joueur, ou null pour sa position
+     * @param to   place d'arrivee dans The Rift, ou null pour l'aire de l'ile de crash
+     */
+    public static boolean enter(ServerPlayer player, @Nullable Vec3 from, @Nullable Vec3 to) {
+        final ServerLevel level = player.serverLevel();
+        final ServerLevel rift = level.getServer().getLevel(RiftWorld.LEVEL);
+        if (rift == null || level == rift) {
             return false;
         }
         player.stopRiding();
         player.ejectPassengers();
-        final Optional<GlobalPos> bed = Optional.ofNullable(player.getRespawnPosition())
-                .map(pos -> GlobalPos.of(player.getRespawnDimension(), pos));
-        final Entry entry = new Entry(from.dimension(), player.position(), player.getYRot(), bed, player.getRespawnAngle(),
-                player.isRespawnForced());
-        final Vec3 landing = landing(rift);
-        if (!travel(player, rift, landing, -90f)) {
+        final Entry entry = entryAt(player, level, from != null ? from : player.position());
+        if (!travel(player, rift, to != null ? to : landing(rift), -90f)) {
             return false;
         }
+        if (arrive(player, entry)) {
+            player.sendSystemMessage(Component.translatable("message.therift.arrival"));
+        }
+        NeoForge.EVENT_BUS.post(new RiftEntryEvent(player));
+        return true;
+    }
+
+    /**
+     * Un joueur vient d'arriver dans The Rift a bord d'un vaisseau (la navigation l'a deplace) : point d'entree et balise,
+     * comme pour une entree a pied. L'appelant envoie le message d'arrivee.
+     */
+    public static void boarded(ServerPlayer player, ServerLevel from, Vec3 pos) {
+        arrive(player, entryAt(player, from, pos));
+    }
+
+    private static Entry entryAt(ServerPlayer player, ServerLevel level, Vec3 pos) {
+        final Optional<GlobalPos> bed = Optional.ofNullable(player.getRespawnPosition())
+                .map(at -> GlobalPos.of(player.getRespawnDimension(), at));
+        return new Entry(level.dimension(), pos, player.getYRot(), bed, player.getRespawnAngle(), player.isRespawnForced());
+    }
+
+    /** Point d'entree note, balise de detresse donnee ; vrai si le joueur n'en avait pas. */
+    private static boolean arrive(ServerPlayer player, Entry entry) {
         player.setData(ENTRY.get(), entry);
+        TheRift.LOGGER.info("{} entre dans The Rift depuis {} {}", player.getScoreboardName(), entry.level().location(), entry.pos());
         final ItemStack beacon = new ItemStack(ItemContent.DISTRESS_BEACON.get());
         if (!player.getInventory().hasAnyMatching(stack -> stack.is(ItemContent.DISTRESS_BEACON.get()))) {
             if (!player.getInventory().add(beacon)) {
                 player.drop(beacon, false);
             }
-            player.sendSystemMessage(Component.translatable("message.therift.arrival"));
+            return true;
         }
-        TheRift.LOGGER.info("{} entre dans The Rift depuis {} {}", player.getScoreboardName(), entry.level().location(), entry.pos());
-        return true;
+        return false;
     }
 
     /** Charge en avance les tronçons de l'aire : le vortex attend moins longtemps. */
@@ -158,8 +198,22 @@ public final class RiftTravel {
     }
 
     private static Vec3 landing(ServerLevel rift) {
-        final BlockPos center = marker(rift, "landing_center", RiftWorld.LANDING);
-        return SafeSpots.scattered(rift, center, LANDING_SCATTER).orElseGet(() -> Vec3.atBottomCenterOf(SafeSpots.surface(rift, center)));
+        final BlockPos center = landingCenter(rift);
+        // Une epave peut couvrir le milieu de l'aire : on cherche a cote, de plus en plus loin.
+        for (int radius = LANDING_SCATTER; radius <= 4 * LANDING_SCATTER; radius += LANDING_SCATTER) {
+            for (int i = 0; i < 8; i++) {
+                final Optional<Vec3> at = SafeSpots.scattered(rift, center, radius);
+                if (at.isPresent() && !TheRift.occupied.test(rift, at.get())) {
+                    return at.get();
+                }
+            }
+        }
+        return Vec3.atBottomCenterOf(SafeSpots.surface(rift, center));
+    }
+
+    /** Centre de l'aire d'atterrissage de l'ile de crash. */
+    public static BlockPos landingCenter(ServerLevel rift) {
+        return marker(rift, "landing_center", RiftWorld.LANDING);
     }
 
     /** Place de la colonie ou reapparaissent les naufrages. */
@@ -239,7 +293,7 @@ public final class RiftTravel {
         final Vec3 left = player.position();
         final BlockPos ticket = BlockPos.containing(pos);
         to.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(ticket), 3, ticket);
-        PacketDistributor.sendToPlayer(player, new PassagePayload(VORTEX_MS, true));
+        PacketDistributor.sendToPlayer(player, new PassagePayload(VORTEX_MS, true, false));
         final int now = player.server.getTickCount();
         PROTECTED.put(player.getUUID(), now + PROTECTED_TICKS);
         AWAY.put(player.getUUID(), now + PROTECTED_TICKS);
@@ -255,7 +309,7 @@ public final class RiftTravel {
     }
 
     /** Ni degats ni prise par une faille pendant ce nombre de ticks. */
-    static void protect(ServerPlayer player, int ticks) {
+    public static void protect(ServerPlayer player, int ticks) {
         final int end = player.server.getTickCount() + ticks;
         PROTECTED.merge(player.getUUID(), end, Math::max);
         AWAY.merge(player.getUUID(), end, Math::max);

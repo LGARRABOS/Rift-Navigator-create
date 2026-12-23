@@ -18,11 +18,12 @@ import java.util.UUID;
  * @param cooldown    secondes de recharge restantes
  * @param shipBlocks  nombre de blocs du vaisseau (entre dans le cout)
  * @param energy      energie de rotation a accumuler avant un saut, en kSU.s
+ * @param instability etat vague de la faille : 0 calme, 1 instable, 2 tres instable (risque de naufrage)
  * @param heading     cap du vaisseau en degres (0 = nord, sens horaire), pour le radar
  */
 public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode, String shipProblem,
                                    int cooldown, int shipBlocks, int energy, float heading, @Nullable UUID selected,
-                                   List<Entry> anchors, String dockedTo, String motherName, List<Member> fleet)
+                                   List<Entry> anchors, String dockedTo, String motherName, List<Member> fleet, int instability)
         implements CustomPacketPayload {
 
     /**
@@ -36,7 +37,7 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
     /**
      * Une ancre connue.
      *
-     * @param cost   cout du saut en unites de charge
+     * @param cost   UC que le saut retirerait des cellules en place (le prix si elles ne suffisent pas)
      * @param status cle de traduction de la raison qui empeche le saut (hors charge des cellules, que le client
      *               compare lui-meme aux cellules en place), ou vide
      * @param local  ancre dans la dimension du vaisseau : {@code dx} et {@code dz} la placent sur le radar
@@ -93,6 +94,7 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
             buf.writeUtf(m.dimension());
             buf.writeVarInt(m.distance());
         }
+        buf.writeVarInt(instability);
     }
 
     private static ConsoleViewPayload read(FriendlyByteBuf buf) {
@@ -121,7 +123,7 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
                     buf.readVarInt()));
         }
         return new ConsoleViewPayload(pos, shipName, shipCode, shipProblem, cooldown, shipBlocks, energy, heading,
-                selected, anchors, dockedTo, motherName, fleet);
+                selected, anchors, dockedTo, motherName, fleet, buf.readVarInt());
     }
 
     @Override

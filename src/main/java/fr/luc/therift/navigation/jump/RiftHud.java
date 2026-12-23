@@ -1,15 +1,14 @@
 package fr.luc.therift.navigation.jump;
 
+import fr.luc.therift.navigation.network.BannerPayload;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Annonces a l'ecran, identiques au depart et a l'arrivee : une ligne au milieu de l'ecran (sous-titre, titre
- * vide : lisible sans couvrir l'ecran) aux moments cles, et la barre d'action pour le suivi continu. Le chat ne
+ * Annonces a l'ecran, identiques au depart et a l'arrivee : une annonce au milieu de l'ecran
+ * (client/RiftBanner : lisible sans couvrir l'ecran) aux moments cles, et la barre d'action pour le suivi continu. Le chat ne
  * garde que les comptes rendus (charge lancee, saut reussi ou refuse).
  */
 public final class RiftHud {
@@ -22,9 +21,7 @@ public final class RiftHud {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        serverPlayer.connection.send(new ClientboundSetTitlesAnimationPacket(4, seconds * 20, 8));
-        serverPlayer.connection.send(new ClientboundSetSubtitleTextPacket(text));
-        serverPlayer.connection.send(new ClientboundSetTitleTextPacket(Component.empty()));
+        PacketDistributor.sendToPlayer(serverPlayer, new BannerPayload(text, seconds * 20));
     }
 
     /** Suivi continu au-dessus de la barre d'objets. */

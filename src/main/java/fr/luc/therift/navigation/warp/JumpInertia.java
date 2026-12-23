@@ -46,7 +46,7 @@ public final class JumpInertia {
     }
 
     /** Entites vivantes a bord ou autour du groupe de vaisseaux, passagers compris. A appeler avant le saut. */
-    static Set<LivingEntity> collect(ServerLevel level, List<ServerSubLevel> group) {
+    public static Set<LivingEntity> collect(ServerLevel level, List<ServerSubLevel> group) {
         final Set<LivingEntity> found = new HashSet<>();
         for (ServerSubLevel subLevel : group) {
             final AABB box = subLevel.boundingBox().toMojang().inflate(2.0);
@@ -59,7 +59,7 @@ public final class JumpInertia {
     }
 
     /** A appeler apres un saut reussi. */
-    static void settle(Set<LivingEntity> entities) {
+    public static void settle(Set<LivingEntity> entities) {
         for (LivingEntity entity : entities) {
             clear(entity);
             PENDING.add(new Pending(entity, new int[]{SETTLE_TICKS}));

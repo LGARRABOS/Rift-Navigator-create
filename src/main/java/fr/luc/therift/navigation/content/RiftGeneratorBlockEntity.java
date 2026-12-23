@@ -265,6 +265,32 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         return total;
     }
 
+    /** Logements dans l'ordre ou un saut les vide : les cellules les moins chargees d'abord. */
+    private Integer[] drainOrder() {
+        final Integer[] order = new Integer[cells.getSlots()];
+        java.util.Arrays.setAll(order, i -> i);
+        java.util.Arrays.sort(order, java.util.Comparator.comparingInt(i -> RiftCellItem.charge(cells.getStackInSlot(i))));
+        return order;
+    }
+
+    /**
+     * UC vraiment retirees par {@link #drain} pour un saut a {@code cost} UC : les cellules se vident entieres, donc une
+     * cellule renforcee peut en donner plus que le prix. Le prix lui-meme si la charge ne suffit pas.
+     */
+    public int billed(int cost) {
+        if (totalCharge() < cost) {
+            return cost;
+        }
+        int paid = 0;
+        for (int i : drainOrder()) {
+            if (paid >= cost) {
+                break;
+            }
+            paid += RiftCellItem.charge(cells.getStackInSlot(i));
+        }
+        return paid;
+    }
+
     /**
      * Vide entierement les cellules utilisees pour payer {@code cost} UC, en commencant par les moins chargees
      * pour limiter le gaspillage. Renvoie une copie des cellules d'avant, pour annuler si le saut echoue,
@@ -276,12 +302,10 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
             return null;
         }
         final ItemStack[] before = new ItemStack[cells.getSlots()];
-        final Integer[] order = new Integer[cells.getSlots()];
+        final Integer[] order = drainOrder();
         for (int i = 0; i < before.length; i++) {
             before[i] = cells.getStackInSlot(i).copy();
-            order[i] = i;
         }
-        java.util.Arrays.sort(order, java.util.Comparator.comparingInt(i -> RiftCellItem.charge(before[i])));
         int paid = 0;
         for (int i : order) {
             if (paid >= cost) {

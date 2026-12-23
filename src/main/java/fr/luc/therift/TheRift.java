@@ -30,6 +30,13 @@ public final class TheRift {
      */
     public static BooleanSupplier testCommands = () -> Boolean.getBoolean("therift.testCommands");
 
+    /** Les sauts de vaisseaux peuvent-ils finir en naufrage dans The Rift ? Branche par la navigation. */
+    public static BooleanSupplier jumpsCanFail = () -> false;
+
+    /** Un vaisseau occupe-t-il cette place ? Branche par la navigation : la dimension ne connait pas les vaisseaux. */
+    public static java.util.function.BiPredicate<net.minecraft.server.level.ServerLevel, net.minecraft.world.phys.Vec3> occupied =
+            (level, pos) -> false;
+
     public TheRift(IEventBus modBus, ModContainer container) {
         // avant la dimension : branche ses convertisseurs sur Create
         RiftCreate.register(modBus);

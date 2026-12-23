@@ -87,6 +87,8 @@ public class ConnectorAnchorBlockEntity extends RiftConnectorBlockEntity impleme
                 record.mobile = true;
             }
             MobileAnchors.track(serverLevel, worldPosition, record);
+        } else if (serverLevel.getGameTime() % 10 == 0) {
+            MobileAnchors.landed(serverLevel, worldPosition, record());
         }
     }
 

@@ -188,6 +188,51 @@ TEXTS = {
     "voice.therift.boss_final_4": (
         "Je suis infini, petite chose. Pas toi.",
         "I am infinite, little thing. You are not."),
+    # naufrages des vaisseaux (navigation/wreck) ; le vortex (client/RiftPassage) affiche aussi « wreck.diverted »
+    "message.therift.shipwrecks_awake": (
+        "Un saut peut désormais être dévié et finir dans The Rift ; plus on saute, plus le risque monte.",
+        "A jump can now be diverted and end in The Rift; the more ships jump, the higher the risk."),
+    "message.therift.wreck.diverted": (
+        "Saut dévié : naufrage dans The Rift",
+        "Jump diverted: shipwreck in The Rift"),
+    "message.therift.wreck.arrival": (
+        "Votre vaisseau est cloué au sol, ses cellules sont vides. Une balise de détresse a roulé à vos pieds : elle ouvre une entrée à d'éventuels secours.",
+        "Your ship is pinned to the ground and its cells are empty. A distress beacon has rolled to your feet: it opens a way in for rescuers."),
+    "message.therift.rescue.open": (
+        "Naufrage dans The Rift : les secours peuvent partir de l'écran de l'ancre %s.",
+        "Shipwreck in The Rift: rescuers can leave from the screen of anchor %s."),
+    "message.therift.rescue.rift": (
+        "Une faille de secours s'ouvre près de vous : 30 secondes pour la traverser",
+        "A rescue rift opens near you: 30 seconds to step through"),
+    "message.therift.rescue.wait": (
+        "Cette ancre vient d'ouvrir une faille, attendez quelques secondes",
+        "This anchor has just opened a rift, wait a few seconds"),
+    # personne ne vole dans The Rift (dimension/rift/NoFlight, navigation/wreck/GroundedShips)
+    "message.therift.no_flight": (
+        "Impossible de voler dans The Rift",
+        "You cannot fly in The Rift"),
+    "message.therift.no_flight_arrival": (
+        "Impossible de voler dans The Rift : ni élytres, ni jetpacks, ni dirigeables.",
+        "You cannot fly in The Rift: no elytra, no jetpacks, no airships."),
+    "message.therift.ship_nailed": (
+        "Vaisseau naufragé, cloué au sol",
+        "Shipwrecked, pinned to the ground"),
+    "message.therift.no_ship_flight": (
+        "Dans The Rift, aucun vaisseau ne vole : ni portance, ni poussée",
+        "In The Rift no ship can fly: no lift, no thrust"),
+    "status.therift.wrecked": (
+        "vaisseau naufragé, cloué au sol",
+        "shipwrecked, pinned to the ground"),
+    "gui.therift.console.rift_0": ("Faille calme", "Rift calm"),
+    "gui.therift.console.rift_1": ("Faille instable", "Rift unstable"),
+    "gui.therift.console.rift_2": ("Faille très instable", "Rift very unstable"),
+    "gui.therift.anchor.rescue": ("Ouvrir une faille de secours", "Open a rescue rift"),
+    "gui.therift.anchor.rescue_hint": (
+        "Vers les naufragés de The Rift, à sens unique",
+        "To the castaways in The Rift, one way only"),
+    "gui.therift.anchor.rescue_only": (
+        "Un vaisseau a fait naufrage dans The Rift. Cette ancre ouvre une faille à pied, à sens unique, vers l'île où il est tombé.",
+        "A ship has been wrecked in The Rift. This anchor opens a one-way rift, on foot, to the island where it fell."),
     "message.therift.natural_rifts_awake": (
         "Des failles peuvent désormais s'ouvrir près de vous, en surface, et vous aspirer dans The Rift.",
         "Rifts can now open near you, on the surface, and pull you into The Rift."),

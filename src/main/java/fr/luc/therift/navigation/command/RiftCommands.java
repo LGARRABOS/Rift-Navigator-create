@@ -13,6 +13,7 @@ import fr.luc.therift.navigation.content.RiftConsoleBlockEntity;
 import fr.luc.therift.navigation.jump.JumpService;
 import fr.luc.therift.navigation.warp.ShipWarpService;
 import fr.luc.therift.navigation.warp.WarpResult;
+import fr.luc.therift.navigation.wreck.Shipwreck;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
@@ -33,6 +34,7 @@ import org.joml.Vector3d;
  *     <li>{@code /rift warp <vaisseau> <position> [dimension]} : un saut.</li>
  *     <li>{@code /rift test <vaisseau> <sauts> <distance> [dimension]} : une serie de sauts aller-retour,
  *     un toutes les 3 secondes, avec la mesure du temps de chaque saut.</li>
+ *     <li>{@code /rift wreck status|force|chance|end|release} : naufrages.</li>
  * </ul>
  * Le vaisseau se designe avec les selecteurs de Sable, par exemple {@code @s} quand on est a bord,
  * ou {@code @n} pour le plus proche.
@@ -43,7 +45,7 @@ public final class RiftCommands {
     }
 
     /**
-     * Commandes de test (warp, jump, charge, push, level, velocity, test) : operateurs de niveau 4, et seulement si
+     * Commandes de test (warp, jump, charge, push, level, velocity, wreck, test) : operateurs de niveau 4, et seulement si
      * l'option {@code debug.testCommands} est activee (ou en developpement, propriete therift.testCommands).
      * anchors et snapshot restent aux operateurs (niveau 2) : utiles sur un vrai serveur.
      */
@@ -89,6 +91,24 @@ public final class RiftCommands {
                 .then(Commands.literal("velocity").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .executes(RiftCommands::velocity)))
+                .then(Commands.literal("wreck").requires(RiftCommands::debug)
+                        .then(Commands.literal("status").executes(ctx -> say(ctx, Shipwreck.status(ctx.getSource().getServer()))))
+                        .then(Commands.literal("force").executes(ctx -> {
+                            final String idle = Shipwreck.force(ctx.getSource().getServer());
+                            return say(ctx, "The next jump will be diverted, crew or not"
+                                    + (idle == null ? "" : ", but not yet: " + idle));
+                        }))
+                        .then(Commands.literal("chance")
+                                .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(ctx -> {
+                                    Shipwreck.chance(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "percent") / 100.0);
+                                    return say(ctx, Shipwreck.status(ctx.getSource().getServer()));
+                                })))
+                        .then(Commands.literal("end").executes(ctx ->
+                                say(ctx, Shipwreck.stop(ctx.getSource().getServer()) ? "Expedition ended" : "No expedition")))
+                        .then(Commands.literal("release")
+                                .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel()).executes(ctx ->
+                                        say(ctx, Shipwreck.release(SubLevelArgumentType.getSingleSubLevel(ctx, "ship"))
+                                                ? "Ship released" : "This ship is not nailed")))))
                 .then(Commands.literal("test").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("jumps", IntegerArgumentType.integer(1, 100))
@@ -96,6 +116,11 @@ public final class RiftCommands {
                                                 .executes(ctx -> test(ctx, null))
                                                 .then(Commands.argument("dimension", DimensionArgument.dimension())
                                                         .executes(ctx -> test(ctx, DimensionArgument.getDimension(ctx, "dimension")))))))));
+    }
+
+    private static int say(CommandContext<CommandSourceStack> ctx, String text) {
+        ctx.getSource().sendSuccess(() -> Component.literal(text), true);
+        return 1;
     }
 
     private static int warp(CommandContext<CommandSourceStack> ctx, ServerLevel dimension) throws CommandSyntaxException {
@@ -155,9 +180,10 @@ public final class RiftCommands {
         final Vector3d up = ship.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
         final double tilt = Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, up.y))));
         ctx.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
-                "%s %s pos %.1f %.1f %.1f vit %.2f %.2f %.2f rot %.2f %.2f %.2f incl %.1f", ship.getUniqueId(),
+                "%s %s pos %.1f %.1f %.1f vit %.2f %.2f %.2f rot %.2f %.2f %.2f incl %.1f plot %s", ship.getUniqueId(),
                 ship.getLevel().dimension().location(), p.x(), p.y(), p.z(), v.x, v.y, v.z,
-                w == null ? 0 : w.x, w == null ? 0 : w.y, w == null ? 0 : w.z, tilt)), false);
+                w == null ? 0 : w.x, w == null ? 0 : w.y, w == null ? 0 : w.z, tilt,
+                ship.getPlot().getCenterBlock().toShortString())), false);
         return 1;
     }
 

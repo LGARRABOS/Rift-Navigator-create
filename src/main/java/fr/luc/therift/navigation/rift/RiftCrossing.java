@@ -11,6 +11,8 @@ import fr.luc.therift.navigation.content.RiftConsoleBlockEntity;
 import fr.luc.therift.navigation.content.RiftEmitterBlockEntity;
 import fr.luc.therift.navigation.jump.ArrivalAlert;
 import fr.luc.therift.navigation.jump.JumpService;
+import fr.luc.therift.navigation.jump.Passage;
+import fr.luc.therift.navigation.warp.ShipGroup;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -47,7 +49,7 @@ public final class RiftCrossing {
         final BoundingBox3dc box = ship.boundingBox();
         final AABB shipBox = new AABB(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
         if (shipBox.getCenter().distanceTo(rift.position()) > MAX_DISTANCE) {
-            tell(level, shipBox, Component.translatable("message.therift.rift.lost").withStyle(ChatFormatting.RED),
+            tell(level, ship, Component.translatable("message.therift.rift.lost").withStyle(ChatFormatting.RED),
                     false);
             rift.close();
             return;
@@ -66,9 +68,11 @@ public final class RiftCrossing {
                 emitter.setBeam(RiftEmitterBlockEntity.BEAM_RIFT, 1f, rift.color(), Math.min(48f, length));
             }
             JumpService.keepArrivalLoaded(level.getServer(), rift.anchorId(), box);
+            JumpService.keepDepartureLoaded(ship);
             final int emitterTier = state.emitterTier();
-            for (Player player : level.getEntitiesOfClass(Player.class, shipBox.inflate(3.0))) {
-                if (RiftPassengers.atRisk(player, emitterTier)) {
+            final List<ServerSubLevel> group = ShipGroup.carried(ship);
+            for (Player player : Passage.around(level, group)) {
+                if (RiftPassengers.atRisk(player, emitterTier, group)) {
                     // Debout sur le pont : il sera dechire. Consigne au milieu de l'ecran et alarme.
                     final Component sit = Component.translatable("message.therift.rift.sit_down_open")
                             .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
@@ -87,14 +91,14 @@ public final class RiftCrossing {
         }
         if (rift.tickCount == rift.crossableAt()) {
             // La faille devient traversable : meme annonce au milieu de l'ecran que l'arrivee imminente.
-            for (Player player : level.getEntitiesOfClass(Player.class, shipBox.inflate(3.0))) {
+            for (Player player : Passage.around(level, ShipGroup.carried(ship))) {
                 fr.luc.therift.navigation.jump.RiftHud.banner(player, Component.translatable("message.therift.rift.open",
                         rift.ticksLeft() / 20).withStyle(ChatFormatting.LIGHT_PURPLE), 3);
             }
         }
         if (rift.isCrossable()) {
             pull(level, ship, shipBox, rift);
-            transit(level, rift, shipBox);
+            transit(level, rift, ship);
         }
         if (rift.isCrossable() && touches(shipBox, rift) && rift.markCrossed()) {
             final MinecraftServer server = level.getServer();
@@ -147,7 +151,7 @@ public final class RiftCrossing {
     private static void cross(ServerLevel level, RiftEntity rift, ServerSubLevel ship, UUID anchorId, Vec3 normal) {
         final BoundingBox3dc box = ship.boundingBox();
         final AABB shipBox = new AABB(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
-        final List<Player> aboard = level.getEntitiesOfClass(Player.class, shipBox.inflate(3.0));
+        final List<? extends Player> aboard = ship.isRemoved() ? List.of() : Passage.aboard(level, ship);
         final JumpService.ShipState state = ship.isRemoved() ? null : JumpService.inspect(ship);
         final RiftConsoleBlockEntity console = state == null ? null : state.console();
         if (state != null && state.emitter() != null) {
@@ -165,7 +169,7 @@ public final class RiftCrossing {
         if (!outcome.success()) {
             TheRift.LOGGER.info("Traversee de faille refusee : {}", outcome.message().getString());
         }
-        for (Player player : aboard) {
+        for (Player player : outcome.silent() ? List.<Player>of() : aboard) {
             player.displayClientMessage(outcome.message(), false);
             if (outcome.success()) {
                 fr.luc.therift.navigation.jump.RiftHud.banner(player, outcome.message(), 3);
@@ -178,16 +182,16 @@ public final class RiftCrossing {
      * tombent (et les etres vivants epargnes : Creatif, tag rift_immune, faille non mortelle) ressortent au-dessus de
      * l'ancre avec leur vitesse ; les autres etres vivants sont dechires, les boss repousses.
      */
-    private static void transit(ServerLevel level, RiftEntity rift, AABB shipBox) {
+    private static void transit(ServerLevel level, RiftEntity rift, ServerSubLevel ship) {
         final Vec3 n = rift.normal();
         final Vec3 c = rift.position();
         final Vec3[] axes = RiftEntity.axes(n);
         final double hw = rift.riftWidth() / 2.0;
         final double hh = rift.riftHeight() / 2.0;
-        final AABB aboard = shipBox.inflate(2.0);
+        final List<AABB> aboard = ShipGroup.carried(ship).stream().map(s -> s.boundingBox().toMojang().inflate(2.0)).toList();
         final List<Entity> crossing = level.getEntities(rift, rift.riftBox().inflate(2.0), e -> e.isAlive()
                 && !(e instanceof RiftEntity) && !e.isPassenger() && !e.isSpectator()
-                && !Sable.HELPER.isInPlotGrid(e) && !e.getBoundingBox().intersects(aboard));
+                && !Sable.HELPER.isInPlotGrid(e) && aboard.stream().noneMatch(e.getBoundingBox()::intersects));
         if (crossing.isEmpty()) {
             return;
         }
@@ -219,9 +223,7 @@ public final class RiftCrossing {
         if (ship == null || ship.isRemoved()) {
             return;
         }
-        final BoundingBox3dc box = ship.boundingBox();
-        tell(level, new AABB(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()),
-                Component.translatable("message.therift.rift.closed").withStyle(ChatFormatting.RED), false);
+        tell(level, ship, Component.translatable("message.therift.rift.closed").withStyle(ChatFormatting.RED), false);
     }
 
     /** Le vaisseau touche-t-il le plan de la faille, a l'interieur de sa surface ? */
@@ -244,8 +246,8 @@ public final class RiftCrossing {
         return min <= 0 && max >= 0;
     }
 
-    private static void tell(ServerLevel level, AABB shipBox, Component message, boolean actionBar) {
-        for (Player player : level.getEntitiesOfClass(Player.class, shipBox.inflate(3.0))) {
+    private static void tell(ServerLevel level, ServerSubLevel ship, Component message, boolean actionBar) {
+        for (Player player : Passage.around(level, ShipGroup.carried(ship))) {
             player.displayClientMessage(message, actionBar);
         }
     }

@@ -61,6 +61,11 @@ public final class RiftPassage {
     private static long passageStart = -1;
     private static long minMillis;
     private static boolean otherLevel;
+    /** Saut devie : le vortex vire au rouge entre {@link #RED_FROM} et {@link #RED_TO} (secondes). */
+    private static boolean wreck;
+    private static final float RED_FROM = 2.2f;
+    private static final float RED_TO = 3.6f;
+    private static int alarm;
     /** Monde et position de depart. */
     private static ClientLevel passageFrom;
     private static Vec3 startPos = Vec3.ZERO;
@@ -74,11 +79,13 @@ public final class RiftPassage {
     }
 
     /** Le joueur va traverser une faille : le vortex couvre l'ecran tout de suite. */
-    public static void start(int minDuration, boolean changesLevel) {
+    public static void start(int minDuration, boolean changesLevel, boolean diverted) {
         final Minecraft mc = Minecraft.getInstance();
         passageStart = System.currentTimeMillis();
         minMillis = minDuration;
         otherLevel = changesLevel;
+        wreck = diverted;
+        alarm = 0;
         passageFrom = mc.level;
         startPos = mc.player == null ? Vec3.ZERO : mc.player.position();
         revealAt = -1;
@@ -123,7 +130,11 @@ public final class RiftPassage {
         if (revealAt < 0) {
             // Vent du tunnel (stereo, sans position) ; il s'eteint en fondu des que le vortex s'ouvre sur l'arrivee.
             LoopSounds.keep(RiftPassage.class, fr.luc.therift.dimension.content.SoundContent.PASSAGE_VORTEX.get(),
-                    net.minecraft.sounds.SoundSource.AMBIENT, null, 1.0f, 1.0f);
+                    net.minecraft.sounds.SoundSource.AMBIENT, null, 1.0f, 1.0f - 0.3f * red((now - passageStart) / 1000f));
+            if (red((now - passageStart) / 1000f) > 0f && mc.player != null && alarm++ % 14 == 0) {
+                mc.player.playNotifySound(fr.luc.therift.dimension.content.SoundContent.RIFT_WARNING.get(),
+                        net.minecraft.sounds.SoundSource.AMBIENT, 1.0f, alarm % 28 == 1 ? 1.0f : 0.75f);
+            }
             // Minecraft aurait remplace l'ecran ouvert (console, inventaire...) par celui du chargement : on le ferme.
             if (otherLevel && mc.level != passageFrom && mc.screen != null && !(mc.screen instanceof ChatScreen)) {
                 if (mc.screen instanceof AbstractContainerScreen<?> && mc.player != null) {
@@ -205,12 +216,56 @@ public final class RiftPassage {
             }
         }
         if (tunnel > 0f) {
-            drawTunnel(graphics, seconds);
+            final float red = red(seconds);
+            graphics.pose().pushPose();
+            if (red > 0f) {
+                // Secousses : tout le vortex tremble, agrandi pour ne pas decouvrir le bord de l'ecran.
+                final float shake = red * graphics.guiHeight() * 0.018f;
+                final float w = graphics.guiWidth() / 2f;
+                final float h = graphics.guiHeight() / 2f;
+                graphics.pose().translate(w + shake * Mth.sin(seconds * 47f) + shake * 0.6f * Mth.sin(seconds * 83f),
+                        h + shake * Mth.sin(seconds * 59f + 1f) + shake * 0.6f * Mth.sin(seconds * 71f), 0);
+                graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(red * 1.4f * Mth.sin(seconds * 13f)));
+                graphics.pose().scale(1f + 0.12f * red, 1f + 0.12f * red, 1f);
+                graphics.pose().translate(-w, -h, 0);
+            }
+            drawTunnel(graphics, seconds, red);
+            graphics.pose().popPose();
+            if (red > 0f) {
+                drawWarning(graphics, seconds, red);
+            }
         }
         if (white > 0f) {
             final int alpha = (int) (Mth.clamp(white, 0f, 1f) * 255);
             graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (alpha << 24) | 0xE8F0FF);
         }
+    }
+
+    /** Part de rouge (0 a 1) d'un saut devie. */
+    private static float red(float seconds) {
+        return wreck ? smooth((seconds - RED_FROM) / (RED_TO - RED_FROM)) : 0f;
+    }
+
+    /** Bords qui battent au rythme de l'alarme et message d'alerte. */
+    private static void drawWarning(GuiGraphics graphics, float seconds, float red) {
+        final int w = graphics.guiWidth();
+        final int h = graphics.guiHeight();
+        final float beat = 0.5f + 0.5f * Mth.sin(seconds * Mth.TWO_PI / 1.4f);
+        final int edge = ((int) (150 * red * beat) << 24) | 0xC01020;
+        graphics.fillGradient(0, 0, w, h / 4, edge, 0x00C01020);
+        graphics.fillGradient(0, h - h / 4, w, h, 0x00C01020, edge);
+        final var font = Minecraft.getInstance().font;
+        final var text = net.minecraft.network.chat.Component.translatable("message.therift.wreck.diverted");
+        final int alpha = (int) (255 * red * (0.7f + 0.3f * beat));
+        if (alpha < 8) {
+            return;
+        }
+        final float scale = Math.min(2f, (w - 20f) / Math.max(1, font.width(text)));
+        graphics.pose().pushPose();
+        graphics.pose().translate(w / 2f, h * 0.68f, 0);
+        graphics.pose().scale(scale, scale, 1f);
+        graphics.drawString(font, text, -font.width(text) / 2, 0, (alpha << 24) | 0xFFD8D0, true);
+        graphics.pose().popPose();
     }
 
     // --- Vortex ----------------------------------------------------------------------------------------------------
@@ -240,7 +295,7 @@ public final class RiftPassage {
      * tourbillonne et vient vers la camera, bords sombres, nuages violets et reflets roses vers le fond, trou violet
      * au centre, eclairs de temps en temps.
      */
-    private static void drawTunnel(GuiGraphics graphics, float seconds) {
+    private static void drawTunnel(GuiGraphics graphics, float seconds, float red) {
         graphics.flush();
         final int w = graphics.guiWidth();
         final int h = graphics.guiHeight();
@@ -265,11 +320,11 @@ public final class RiftPassage {
         final float[] px = new float[(SEGMENTS + 1) * 2];
         final float[] py = new float[(SEGMENTS + 1) * 2];
         final int[] col = new int[(SEGMENTS + 1) * 2];
-        ring(0, first, frac, seconds, cx, cy, ox, oy, reach, px, py, col, 0);
+        ring(0, first, frac, seconds, red, cx, cy, ox, oy, reach, px, py, col, 0);
         for (int k = 0; k < RINGS; k++) {
             final int a = (k & 1) * (SEGMENTS + 1);
             final int b = ((k + 1) & 1) * (SEGMENTS + 1);
-            ring(k + 1, first, frac, seconds, cx, cy, ox, oy, reach, px, py, col, b);
+            ring(k + 1, first, frac, seconds, red, cx, cy, ox, oy, reach, px, py, col, b);
             for (int j = 0; j < SEGMENTS; j++) {
                 vertex(buffer, m, px[a + j], py[a + j], col[a + j]);
                 vertex(buffer, m, px[b + j], py[b + j], col[b + j]);
@@ -281,7 +336,7 @@ public final class RiftPassage {
         }
         // Fond : le trou violet, qui reprend les couleurs du dernier anneau.
         final int last = (RINGS & 1) * (SEGMENTS + 1);
-        final int hole = 0xFF281E5F;
+        final int hole = 0xFF000000 | mix(0x281E5F, 0x50060C, red);
         for (int j = 0; j < SEGMENTS; j++) {
             vertex(buffer, m, cx + ox, cy + oy, hole);
             vertex(buffer, m, px[last + j], py[last + j], col[last + j]);
@@ -296,7 +351,7 @@ public final class RiftPassage {
             final float life = 1f - boltAge / BOLT_TIME;
             final float flicker = 0.55f + 0.45f * Mth.sin(boltAge * 90f);
             boltFlash = life * flicker;
-            bolt(buffer, m, slot, cx + ox * 0.3f, cy + oy * 0.3f, reach, boltFlash);
+            bolt(buffer, m, slot, cx + ox * 0.3f, cy + oy * 0.3f, reach, boltFlash, red);
         }
         final MeshData mesh = buffer.build();
         if (mesh != null) {
@@ -308,12 +363,12 @@ public final class RiftPassage {
         if (boltFlash > 0f) {
             // L'eclair eclaire tout le tunnel un instant.
             final int alpha = (int) (70 * boltFlash);
-            graphics.fill(0, 0, w, h, (alpha << 24) | 0xC8D8FF);
+            graphics.fill(0, 0, w, h, (alpha << 24) | mix(0xC8D8FF, 0xFFB0A0, red));
         }
     }
 
     /** Points et couleurs de l'anneau {@code k} (0 = le plus proche), ecrits a partir de {@code offset}. */
-    private static void ring(int k, int first, float frac, float seconds, float cx, float cy, float ox, float oy,
+    private static void ring(int k, int first, float frac, float seconds, float red, float cx, float cy, float ox, float oy,
                              float reach, float[] px, float[] py, int[] col, int offset) {
         final float z = NEAR + (k - frac) * STEP;
         final float radius = reach * NEAR / z;
@@ -356,6 +411,13 @@ public final class RiftPassage {
             r = Mth.lerp(holeHere, r, 40f) * vignette;
             g = Mth.lerp(holeHere, g, 30f) * vignette;
             bl = Mth.lerp(holeHere, bl, 95f) * vignette;
+            if (red > 0f) {
+                // La fumee garde son relief, sa couleur passe au rouge sang.
+                final float light = Math.max(r, Math.max(g, bl));
+                r = Mth.lerp(red, r, Math.min(255f, light * 1.15f));
+                g = Mth.lerp(red, g, light * light / 255f * 0.42f);
+                bl = Mth.lerp(red, bl, light * light / 255f * 0.38f);
+            }
             px[offset + j] = centerX + COS[j] * radius;
             py[offset + j] = centerY + SIN[j] * radius;
             col[offset + j] = 0xFF000000 | (channel(r) << 16) | (channel(g) << 8) | channel(bl);
@@ -378,7 +440,7 @@ public final class RiftPassage {
 
     /** Eclair en zigzag qui part du fond vers le bord de l'ecran, avec un halo. */
     private static void bolt(BufferBuilder buffer, Matrix4f m, int slot, float cx, float cy, float reach,
-                             float intensity) {
+                             float intensity, float red) {
         final java.util.Random random = new java.util.Random(slot * 0x9E3779B97F4A7C15L);
         final float angle = random.nextFloat() * Mth.TWO_PI;
         float x = cx + Mth.cos(angle) * reach * 0.12f;
@@ -386,7 +448,7 @@ public final class RiftPassage {
         final int pieces = 9;
         final float length = reach * (0.45f + random.nextFloat() * 0.35f) / pieces;
         final int core = ((int) (255 * intensity) << 24) | 0xEEF4FF;
-        final int glow = ((int) (70 * intensity) << 24) | 0xA9C4FF;
+        final int glow = ((int) (70 * intensity) << 24) | mix(0xA9C4FF, 0xFF6048, red);
         float heading = angle;
         for (int i = 0; i < pieces; i++) {
             heading += (random.nextFloat() - 0.5f) * 1.1f;
@@ -422,6 +484,11 @@ public final class RiftPassage {
         x *= 0x2C1B3C6D;
         x ^= x >>> 12;
         return (x & 0xFFFFFF) / (float) 0x1000000;
+    }
+
+    private static int mix(int a, int b, float t) {
+        return (channel(Mth.lerp(t, a >> 16 & 0xFF, b >> 16 & 0xFF)) << 16) | (channel(Mth.lerp(t, a >> 8 & 0xFF, b >> 8 & 0xFF)) << 8)
+                | channel(Mth.lerp(t, a & 0xFF, b & 0xFF));
     }
 
     private static float smooth(float v) {

@@ -77,6 +77,7 @@ public class DistressBeaconItem extends Item {
                 Component.translatableWithFallback("dimension." + target.dimension().location().toLanguageKey(),
                         target.dimension().location().toString())).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         TheRift.LOGGER.info("Balise de detresse de {} : faille en {}", player.getScoreboardName(), block.toShortString());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new fr.luc.therift.dimension.api.DistressBeaconEvent(player));
         return null;
     }
 

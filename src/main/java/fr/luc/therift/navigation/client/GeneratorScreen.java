@@ -69,7 +69,7 @@ public class GeneratorScreen extends AbstractSimiContainerScreen<GeneratorMenu> 
             state = Component.translatable("gui.therift.generator.idle", menu.speed());
             color = CreateStyle.GOOD;
         }
-        graphics.drawString(font, state, x + 14, y + 20, color, true);
+        CreateStyle.fitted(graphics, font, state, x + 14, y + 20, WIDTH - 28, 1, color, 1f);
         CreateStyle.progress(graphics, x + 14, y + 30, x + WIDTH - 14, y + 36,
                 menu.charging() ? menu.chargeProgress() : 0f, CreateStyle.RIFT);
 

@@ -58,6 +58,11 @@ final class SableShipWarpService implements ShipWarpService {
         if (ship.isRemoved()) {
             return WarpResult.fail(shipId, "vaisseau deja retire");
         }
+        for (ServerSubLevel member : ShipGroup.of(ship)) {
+            if (fr.luc.therift.navigation.wreck.Shipwreck.wrecked(member)) {
+                return WarpResult.fail(shipId, "vaisseau naufrage, cloue au sol");
+            }
+        }
 
         preloadDestination(target, position);
         final net.minecraft.server.MinecraftServer server = target.getServer();
@@ -83,15 +88,26 @@ final class SableShipWarpService implements ShipWarpService {
                 // l'arrivee). On les ecarte le temps du saut, dans la meme colonne de chunks pour qu'elles restent
                 // chargees, puis on les remet en place.
                 final List<ServerSubLevel> group = ShipGroup.of(ship);
-                final List<RiftEntity> rifts = new java.util.ArrayList<>();
-                final List<net.minecraft.world.phys.Vec3> riftPos = new java.util.ArrayList<>();
+                final List<Entity> aside = new java.util.ArrayList<>();
+                final List<net.minecraft.world.phys.Vec3> asidePos = new java.util.ArrayList<>();
                 for (ServerSubLevel sub : group) {
                     for (RiftEntity rift : ship.getLevel().getEntitiesOfClass(RiftEntity.class,
                             sub.boundingBox().toMojang().inflate(64.0))) {
-                        if (!rifts.contains(rift)) {
-                            rifts.add(rift);
-                            riftPos.add(rift.position());
+                        if (!aside.contains(rift)) {
+                            aside.add(rift);
+                            asidePos.add(rift.position());
                             rift.setPos(rift.getX(), rift.getY() + RIFT_ASIDE, rift.getZ());
+                        }
+                    }
+                }
+                // De meme pour ceux qui sont a cote sans etre a bord (au sol contre la coque, sur le vaisseau voisin).
+                for (ServerSubLevel sub : group) {
+                    for (Entity e : ship.getLevel().getEntities((Entity) null, sub.boundingBox().toMojang().inflate(1.5),
+                            e -> !e.isPassenger() && leftBehind(e, group))) {
+                        if (!aside.contains(e)) {
+                            aside.add(e);
+                            asidePos.add(e.position());
+                            e.setPos(e.getX(), e.getY() + RIFT_ASIDE, e.getZ());
                         }
                     }
                 }
@@ -99,10 +115,10 @@ final class SableShipWarpService implements ShipWarpService {
                 try {
                     moved = SubLevelWarper.warpConnectedSubLevels(ship, group, target, new Vector3d(position), turn);
                 } finally {
-                    for (int i = 0; i < rifts.size(); i++) {
-                        final net.minecraft.world.phys.Vec3 at = riftPos.get(i);
-                        if (!rifts.get(i).isRemoved()) {
-                            rifts.get(i).setPos(at.x, at.y, at.z);
+                    for (int i = 0; i < aside.size(); i++) {
+                        final net.minecraft.world.phys.Vec3 at = asidePos.get(i);
+                        if (!aside.get(i).isRemoved()) {
+                            aside.get(i).setPos(at.x, at.y, at.z);
                         }
                     }
                 }
@@ -143,6 +159,12 @@ final class SableShipWarpService implements ShipWarpService {
         return result;
     }
 
+    /** Etre vivant (ou monture occupee) proche du vaisseau sans etre a bord : il ne part pas avec lui. */
+    private static boolean leftBehind(Entity e, List<ServerSubLevel> group) {
+        return (e instanceof LivingEntity || e.isVehicle()) && !Sable.HELPER.isInPlotGrid(e)
+                && !fr.luc.therift.navigation.rift.RiftPassengers.isAboard(e, group);
+    }
+
     private static WarpResult warpSameLevel(ServerSubLevel ship, ServerLevel level, Vector3dc position,
                                             org.joml.Quaterniondc turn) {
         final SubLevelPhysicsSystem system = SubLevelPhysicsSystem.get(level);
@@ -168,6 +190,7 @@ final class SableShipWarpService implements ShipWarpService {
             for (Entity e : level.getEntities((Entity) null, box, e -> !e.isPassenger() && e.isAlive()
                     && !(e instanceof RiftEntity)
                     && !Sable.HELPER.isInPlotGrid(e)
+                    && !leftBehind(e, group)
                     && e.getPassengers().stream().noneMatch(p -> p instanceof ServerPlayer))) {
                 if (riders.add(e)) {
                     DeferredRiderMoves.schedule(level, e, subLevel);

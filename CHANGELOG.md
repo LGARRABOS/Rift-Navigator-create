@@ -4,6 +4,26 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Shipwrecks: once the Ender Dragon has fallen, a jump can be diverted and end on the crash island of The Rift. The chance starts at
+  2% and rises by 1% with every successful jump on the server, up to 50%. A ship without a living crew is never diverted.
+- A diverted ship comes down on its own, breaks nothing and hurts nobody, then stays pinned to the ground with empty cells.
+- Only one shipwreck at a time: nothing else is diverted until every castaway has left The Rift.
+- The distress beacon also opens the target and departure anchors: their screen can open a one-way rift for rescuers.
+- The navigation console shows how unstable the rift is.
+- New `shipwreck` section in the server config.
+- Ships built with the Physics Assembler: machine contents are no longer duplicated, drills turn with the ship, tier 1 and 2 anchors
+  stay on the ground, a connector anchor works again after its ship is disassembled, and a docked connector no longer duplicates.
+- Fixed: a ship recalled from far away, with nobody near it, never entered its rift.
+- Another player's anchor can no longer be carried off with glue and a Physics Assembler: only its owner can move it.
+- The price of a jump shown everywhere is now the charge really taken from the cells, which are always emptied whole.
+- Fixed: reconnecting aboard a ship that had changed dimension could drop you into the void.
+- Fixed: long announcements were cut off at the edges of the screen, and the generator status ran out of its window.
+- Anyone standing on a docked daughter ship is now torn apart too when the mothership jumps, after the same warning. People on the
+  ground beside a departing ship, or on a ship that stays, are neither killed nor taken along.
+- Fixed: passengers of a docked daughter ship got no countdown, vortex or message when the mothership jumped.
+- Nobody flies in The Rift: elytra do not open, flight granted by other mods is suspended until you leave, and ships get neither
+  lift nor thrust. The Rift Ray still flies. Pack makers can extend the `therift:no_flight` item tag and the
+  `therift:grounded_mounts` entity tag; each part can be turned off in the server config.
 - Once the Ender Dragon has fallen, something vast in The Rift opens its eye and speaks to each player, once. The world sinks into
   black fog, its own music takes over, and you cannot move or be hurt until it is done.
 - It speaks again, once per player each time: when you first enter The Rift, first die there, first set foot in the Abyss and

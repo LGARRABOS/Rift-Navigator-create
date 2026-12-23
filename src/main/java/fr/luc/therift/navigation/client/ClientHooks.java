@@ -22,6 +22,10 @@ public final class ClientHooks {
         }
     }
 
+    public static void showBanner(fr.luc.therift.navigation.network.BannerPayload payload) {
+        RiftBanner.show(payload);
+    }
+
     public static void showAnchorScan(fr.luc.therift.navigation.network.AnchorScanPayload payload) {
         AnchorScanClient.show(payload);
     }

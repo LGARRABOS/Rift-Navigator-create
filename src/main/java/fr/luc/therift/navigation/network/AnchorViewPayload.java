@@ -10,9 +10,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Serveur vers client : ouvre l'ecran de reglage d'une ancre. */
+/**
+ * Serveur vers client : ouvre l'ecran de reglage d'une ancre.
+ *
+ * @param editable le joueur peut changer les reglages (sinon l'ecran ne montre que l'entree de secours)
+ * @param rescue   l'ancre ouvre une faille de secours vers The Rift tant que l'expedition dure
+ */
 public record AnchorViewPayload(BlockPos pos, String code, int tier, String name, int height,
-                                int minHeight, int maxHeight, boolean privateMode, List<Ship> ships)
+                                int minHeight, int maxHeight, boolean privateMode, List<Ship> ships,
+                                boolean editable, boolean rescue)
         implements CustomPacketPayload {
 
     /** Un vaisseau qui a appris l'ancre, et s'il est autorise en mode prive. */
@@ -38,6 +44,8 @@ public record AnchorViewPayload(BlockPos pos, String code, int tier, String name
             buf.writeUtf(ship.name());
             buf.writeBoolean(ship.allowed());
         }
+        buf.writeBoolean(editable);
+        buf.writeBoolean(rescue);
     }
 
     private static AnchorViewPayload read(FriendlyByteBuf buf) {
@@ -54,7 +62,8 @@ public record AnchorViewPayload(BlockPos pos, String code, int tier, String name
         for (int i = 0; i < count; i++) {
             ships.add(new Ship(buf.readUUID(), buf.readUtf(), buf.readBoolean()));
         }
-        return new AnchorViewPayload(pos, code, tier, name, height, minHeight, maxHeight, privateMode, ships);
+        return new AnchorViewPayload(pos, code, tier, name, height, minHeight, maxHeight, privateMode, ships,
+                buf.readBoolean(), buf.readBoolean());
     }
 
     @Override

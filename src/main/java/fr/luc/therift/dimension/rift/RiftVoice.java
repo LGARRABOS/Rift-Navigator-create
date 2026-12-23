@@ -99,7 +99,7 @@ public final class RiftVoice {
     /** Joueurs au sol au depart de la scene, et moment ou verifier qu'ils n'ont pas saute dans le vide entre-temps. */
     private static final Map<UUID, Integer> LEAPING = new HashMap<>();
     /** Le client tient le joueur en l'air : sans ce droit de vol, le serveur l'expulserait. */
-    private static final ResourceLocation HOLD = TheRift.id("voice_hold");
+    static final ResourceLocation HOLD = TheRift.id("voice_hold");
 
     private RiftVoice() {
     }
@@ -152,6 +152,7 @@ public final class RiftVoice {
     public static void forget(ServerPlayer player) {
         player.removeData(RiftTravel.VOICE_HEARD.get());
         player.removeData(RiftTravel.VOICE_SCENES.get());
+        player.removeData(RiftTravel.NO_FLIGHT_TOLD.get());
         PLANNED.remove(player.getUUID());
     }
 
@@ -173,6 +174,11 @@ public final class RiftVoice {
             }
         }
         return null;
+    }
+
+    /** Ni scene en cours, ni scene sur le point de partir (un joueur assis n'en entend pas avant de se lever). */
+    static boolean quiet(ServerPlayer player) {
+        return !LISTENING.containsKey(player.getUUID()) && (player.isPassenger() || next(player) == null);
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
@@ -261,8 +267,8 @@ public final class RiftVoice {
         for (int i = 1; i <= scene.lines; i++) {
             lines.add("voice.therift." + scene.id() + "_" + i + (scene == Scene.DRAGON && i == 4 && !natural ? "_jump" : ""));
         }
-        // Sauts : l'avertissement viendra avec le naufrage (etape 6b), pas encore programme.
-        final String chat = scene == Scene.DRAGON && natural ? "message.therift.natural_rifts_awake" : "";
+        final String chat = scene != Scene.DRAGON ? "" : natural ? "message.therift.natural_rifts_awake"
+                : TheRift.jumpsCanFail.getAsBoolean() ? "message.therift.shipwrecks_awake" : "";
         PacketDistributor.sendToPlayer(player, new VoicePayload(lines, chat));
         RiftTravel.protect(player, scene.ticks());
         LISTENING.put(player.getUUID(), player.server.getTickCount() + scene.ticks());

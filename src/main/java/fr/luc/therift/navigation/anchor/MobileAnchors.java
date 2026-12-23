@@ -19,6 +19,20 @@ public final class MobileAnchors {
     private MobileAnchors() {
     }
 
+    /** Ancre connecteur au sol : si son vaisseau vient d'etre desassemble, elle redevient une ancre fixe, a cet endroit. */
+    public static void landed(ServerLevel level, BlockPos pos, @Nullable AnchorRecord record) {
+        if (record == null || !record.mobile && record.mothership == null && record.pos.equals(pos)
+                && record.dimension == level.dimension()) {
+            return;
+        }
+        record.mobile = false;
+        record.mothership = null;
+        record.dimension = level.dimension();
+        record.pos = pos.immutable();
+        record.blockPos = pos.immutable();
+        AnchorRegistry.get(level.getServer()).setDirty();
+    }
+
     /** A appeler deux fois par seconde cote serveur pour un bloc d'ancre embarquee. */
     public static void track(ServerLevel level, BlockPos blockPos, @Nullable AnchorRecord record) {
         if (record == null || !(Sable.HELPER.getContaining(level, blockPos) instanceof ServerSubLevel ship)

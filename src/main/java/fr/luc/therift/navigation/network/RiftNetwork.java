@@ -30,7 +30,7 @@ import java.util.UUID;
  */
 public final class RiftNetwork {
 
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     /** Distance maximale entre le joueur et le bloc qu'il pilote. */
     private static final double MAX_REACH = 10.0;
 
@@ -45,10 +45,14 @@ public final class RiftNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.showConsole(payload)));
         registrar.playToClient(JumpSettlePayload.TYPE, JumpSettlePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.settleAfterJump(payload.ticks())));
+        registrar.playToClient(BannerPayload.TYPE, BannerPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.showBanner(payload)));
         registrar.playToClient(AnchorScanPayload.TYPE, AnchorScanPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> ClientHooks.showAnchorScan(payload)));
         registrar.playToServer(AnchorSettingsPayload.TYPE, AnchorSettingsPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> onAnchorSettings(payload, ctx)));
+        registrar.playToServer(AnchorRescuePayload.TYPE, AnchorRescuePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> onAnchorRescue(payload, ctx)));
         registrar.playToServer(ConsoleActionPayload.TYPE, ConsoleActionPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> onConsoleAction(payload, ctx)));
     }
@@ -60,6 +64,14 @@ public final class RiftNetwork {
         }
         final double d2 = Sable.HELPER.distanceSquaredWithSubLevels(level, player.getEyePosition(), Vec3.atCenterOf(pos));
         return d2 <= MAX_REACH * MAX_REACH;
+    }
+
+    private static void onAnchorRescue(AnchorRescuePayload payload, IPayloadContext ctx) {
+        if (ctx.player() instanceof ServerPlayer player && inReach(player, payload.pos()) && player.isAlive()
+                && player.serverLevel().getBlockEntity(payload.pos()) instanceof fr.luc.therift.navigation.content.AnchorHolder be
+                && be.record() != null) {
+            fr.luc.therift.navigation.wreck.Shipwreck.openRescueRift(player, be.record());
+        }
     }
 
     private static void onAnchorSettings(AnchorSettingsPayload payload, IPayloadContext ctx) {

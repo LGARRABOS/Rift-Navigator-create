@@ -144,7 +144,7 @@ d'abord). Le chargeur de cellules arrive au jalon 4 : en attendant, les cellules
 | 1. Onglet créatif | Onglet **The Rift** | En plus : cellule pleine (brillante), cellule vide, fragment de faille brut, minerai de faille |
 | 2. Cellules | Infobulle d'une cellule pleine | « Charge : 8 / 8 UC », barre violette pleine |
 | 3. Écran du générateur | Clic droit sur le générateur du vaisseau | Ancres en haut, **12 logements** violets, inventaire du joueur en bas ; ligne « Cellules : 0 UC · vaisseau de N blocs » |
-| 4. Coût affiché | Survoler une ancre connue | « Coût : X UC, soit Y cellule(s) pleine(s) » ; la ligne est rouge « cellules insuffisantes » sans cellules |
+| 4. Coût affiché | Survoler une ancre connue | « Coût : X UC, cellules vidées entières » (X = UC vraiment retirées) ; la ligne est rouge « cellules insuffisantes » sans cellules |
 | 5. Charger | Glisser 1 cellule pleine (ou maj-clic) dans un logement | Le total passe à 8 UC, la ligne redevient blanche si le coût est couvert |
 | 6. Saut payé | Sauter vers une ancre à ~300 blocs | « Saut réussi …, N UC consommées » ; la cellule utilisée est vide (barre vide, nom « (vide) ») |
 | 7. Pas assez | Après la recharge, sauter sans cellule pleine | Bouton Sauter grisé, infobulle « cellules insuffisantes » |
@@ -356,6 +356,51 @@ damier sur les côtés, champs gris clair, pied clair avec les boutons-icônes d
 5. Clé de Create sur l'émetteur : clic sur une face latérale, il tourne autour de cet axe ; clic sur l'avant ou
    l'arrière, demi-tour. Sur la console : quart de tour horizontal, l'écran ne s'ouvre pas. Sur un vaisseau
    assemblé aussi. Vérifier ensuite que la faille s'ouvre du côté où pointe l'émetteur.
+
+## Tester le naufrage des vaisseaux (étape 6b)
+
+Commandes d'opérateur, en jeu de test. Le dragon de l'End doit avoir été vaincu ; `/rift wreck status` dit ce qui bloque sinon.
+
+1. Faire apparaître un vaisseau (`/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship`), lui apprendre une ancre.
+2. Ouvrir la console : la jauge « Faille calme » est en bas à gauche. `/rift wreck chance 20` puis `45` : instable, très instable.
+3. `/rift wreck force`, s'asseoir, lancer le saut : le vortex commence bleu, vire au rouge et tremble, avec une alarme.
+4. Le vaisseau descend sur l'île de crash et se pose à plat, sans dégât. Se lever : pas de projection.
+5. Le pousser, allumer le moteur, tenter un saut : il ne bouge pas, la console dit « vaisseau naufragé, cloué au sol ».
+6. Quitter le monde, revenir : toujours cloué. Casser une tranche de coque : le morceau détaché reste en place.
+7. Utiliser la balise de détresse. Un autre joueur ouvre l'écran de l'ancre visée ou de départ, clique le bouton de secours et entre.
+8. `/rift return` pour chacun : l'expédition finit, la chance revient à 2 %.
+9. Sans joueur à bord, `/rift wreck chance 100` puis un saut : jamais dévié.
+
+## Tester l'interdiction de voler dans The Rift
+
+1. `/rift visit` : à la première entrée d'un joueur, après la voix, le tchat dit qu'on ne peut pas voler ici. Mettre des élytres, sauter d'une hauteur et appuyer sur Espace : rien ne s'ouvre, un message l'explique.
+2. Planer dans l'Overworld : les élytres marchent toujours.
+3. Dans The Rift, assembler un petit engin avec ballon ou hélice : il ne décolle pas, retombe s'il est en l'air, et un message le dit à bord.
+4. Le même engin dans l'Overworld : il vole.
+5. Monter une raie sellée : elle vole toujours.
+6. Avec un véhicule à roues (Offroad), vérifier qu'il roule encore dans The Rift (pas testé).
+
+## Tester avec le Physics Assembler
+
+1. Bâtir au sol un petit vaisseau (console, générateur, émetteur, connecteur, colle), poser l'assembleur et tirer son levier : tout part ensemble.
+2. Lui apprendre une ancre, garnir le générateur, s'asseoir et sauter ; recommencer vers le Nether (émetteur T2).
+3. Se poser, démonter au levier, rebâtir : même code `VSX-XXXX`, mêmes ancres apprises, mêmes cellules.
+4. Démonter pendant la charge, puis faille ouverte : le saut s'annule, les cellules restent pleines.
+5. Avec une machine pleine à bord (broyeur, batterie) : son contenu reste dedans, rien ne tombe.
+6. Coller une ancre T1 ou T2 au vaisseau : elle reste au sol.
+7. Amarrer deux vaisseaux, casser un connecteur : un seul objet tombe. Démonter la mère : la fille se détache.
+8. Rappeler une fille partie à plus de 300 blocs : elle revient s'arrimer sans personne à côté d'elle.
+9. Dans The Rift, démonter puis rebâtir une épave : elle ne vole pas, ne saute pas, et un message le dit.
+10. En survie, coller l'ancre connecteur d'un autre joueur et assembler : elle reste au sol et un message le dit. Le propriétaire, lui, peut l'emporter.
+
+## Tester à deux joueurs
+
+1. Sauter à deux, l'un assis, l'autre debout : seul celui qui est debout meurt.
+2. Faire naufrage à deux ; l'un quitte la partie et revient : il est toujours dans l'épave.
+3. Un troisième joueur (ou celui qui est sorti) ouvre la faille de secours depuis l'écran de l'ancre et rejoint l'autre. L'expédition finit quand le dernier est sorti.
+4. Amarrer une fille à un vaisseau-mère, un joueur dans chacun, et faire sauter la mère : les deux voient le compte à rebours et le vortex.
+   Recommencer debout sur la fille : « Asseyez-vous » s'affiche, puis la faille tue. Un joueur au sol à côté reste là, vivant.
+5. Rendre une ancre privée : le vaisseau de l'autre joueur est refusé, le vôtre passe.
 
 ## Compiler le jar
 

@@ -157,9 +157,11 @@ final class RiftJadeProviders {
             if (selected != null && remaining <= 0) {
                 // Refus du saut vers l'ancre choisie (zone protegee, espace bloque...), recalcule au plus une fois par
                 // seconde : l'apercu scanne le volume d'arrivee.
-                final Component failure = JumpProblems.get(level, console);
-                if (failure != null) {
-                    data.putString("problem", Component.Serializer.toJson(failure, level.registryAccess()));
+                final var preview = JumpProblems.get(level, console);
+                if (preview != null && preview.failure() != null) {
+                    data.putString("problem", Component.Serializer.toJson(preview.failure(), level.registryAccess()));
+                } else if (preview != null) {
+                    data.putInt("cost", preview.cost());
                 }
             }
             data.putInt("known", console.knownAnchors().size());
@@ -190,6 +192,9 @@ final class RiftJadeProviders {
                 tooltip.add(problem.copy().withStyle(ChatFormatting.RED));
             } else {
                 tooltip.add(line("console.ready").withStyle(ChatFormatting.GREEN));
+                if (data.contains("cost")) {
+                    tooltip.add(line("console.cost", value(data.getInt("cost"))));
+                }
             }
             tooltip.add(line("console.known", value(data.getInt("known"))));
             if (data.getInt("daughters") > 0) {

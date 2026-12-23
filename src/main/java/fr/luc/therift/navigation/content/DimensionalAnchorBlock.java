@@ -258,7 +258,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
                     .withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.CONSUME;
         }
-        if (canEdit(player, record)) {
+        if (canEdit(player, record) || fr.luc.therift.navigation.wreck.Shipwreck.rescueOpen(serverPlayer.server, record)) {
             ServerViews.openAnchor(serverPlayer, record, pos);
         } else {
             player.displayClientMessage(Component.translatable("message.therift.anchor.info",

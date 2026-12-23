@@ -26,7 +26,7 @@ recharge, espace libre à l'arrivée.
 | `selectAnchor(code)` | `true`, ou `false` si le code n'est pas une ancre apprise |
 | `getCooldown()` | Secondes de recharge restantes avant le prochain saut (0 = prêt) |
 | `getMaxRange()` | Portée maximale d'un saut (2147483647 si le serveur n'en fixe pas) |
-| `inspect([code])` | Aperçu du saut vers l'ancre donnée ou sélectionnée, sans rien lancer : `ok`, `reason` et `reasonKey` si impossible, `anchor`, `cost` (UC, -1 si inconnu), `distance` (-1 si inconnue), `range`, `charge` (UC dans les cellules), `cooldown`, `blocks`, `emitterTier` |
+| `inspect([code])` | Aperçu du saut vers l'ancre donnée ou sélectionnée, sans rien lancer : `ok`, `reason` et `reasonKey` si impossible, `anchor`, `cost` (UC vraiment retirées, les cellules se vidant entières ; -1 si inconnu), `distance` (-1 si inconnue), `range`, `charge` (UC dans les cellules), `cooldown`, `blocks`, `emitterTier` |
 | `canJump([code])` | `true`, ou `false` et le motif |
 | `jump([code])` | Lance la charge puis le saut, comme le bouton de la console. `true` si la charge a commencé, sinon `false` et le motif |
 | `cancel()` | Annule la charge en cours ; `true` si une charge a été annulée |
@@ -41,7 +41,7 @@ utilisable dans un script.
 Après chaque saut réussi, les ordinateurs reliés à la console du vaisseau reçoivent :
 
 ```
-rift_jump, <nom du périphérique>, <code de l'ancre>, <nom de l'ancre>, <dimension d'arrivée>, <distance>, <coût en UC>
+rift_jump, <nom du périphérique>, <code de l'ancre>, <nom de l'ancre>, <dimension d'arrivée>, <distance>, <UC retirées des cellules>
 ```
 
 L'événement arrive juste après le saut, quand le vaisseau est à destination.

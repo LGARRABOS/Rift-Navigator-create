@@ -23,6 +23,7 @@ import fr.luc.therift.navigation.content.RiftGeneratorBlockEntity;
 import fr.luc.therift.navigation.protection.ZoneProtection;
 import fr.luc.therift.navigation.warp.ShipWarpService;
 import fr.luc.therift.navigation.warp.WarpResult;
+import fr.luc.therift.navigation.wreck.Shipwreck;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -93,6 +94,9 @@ public final class JumpService {
         public String problem() {
             if (ship == null) {
                 return "status.therift.not_on_ship";
+            }
+            if (Shipwreck.wrecked(ship)) {
+                return "status.therift.wrecked";
             }
             if (consoles == 0) {
                 return "status.therift.no_console";
@@ -342,16 +346,41 @@ public final class JumpService {
         if (target == null || arrival == null) {
             return;
         }
-        final double size = shipBox == null ? 16 : Math.max(shipBox.maxX() - shipBox.minX(),
-                Math.max(shipBox.maxY() - shipBox.minY(), shipBox.maxZ() - shipBox.minZ()));
-        final int radius = Math.min(4, 1 + (int) Math.ceil(size / 32.0));
-        final BlockPos pos = BlockPos.containing(arrival);
+        final double size = shipBox == null ? 16 : longestSide(shipBox);
+        keepLoaded(target, arrival, Math.min(4, 1 + (int) Math.ceil(size / 32.0)));
+    }
+
+    /**
+     * Garde actifs les chunks autour du vaisseau qui part, sur le meme principe : sans joueur a cote (vaisseau fille
+     * rappele de loin), la faille de depart restait figee et le vaisseau n'etait pas aspire. Le rayon va jusqu'a la
+     * faille, qui s'ouvre devant le vaisseau : ses entites ne sont actives qu'a deux chunks du bord du ticket.
+     */
+    public static void keepDepartureLoaded(@Nullable ServerSubLevel ship) {
+        if (ship != null && !ship.isRemoved()) {
+            final BoundingBox3dc box = ship.boundingBox();
+            keepLoaded(ship.getLevel(), new Vec3((box.minX() + box.maxX()) / 2, (box.minY() + box.maxY()) / 2,
+                    (box.minZ() + box.maxZ()) / 2), 2 + (int) Math.ceil((longestSide(box) / 2 + 8) / 16));
+        }
+    }
+
+    private static double longestSide(BoundingBox3dc box) {
+        return Math.max(box.maxX() - box.minX(), Math.max(box.maxY() - box.minY(), box.maxZ() - box.minZ()));
+    }
+
+    private static void keepLoaded(ServerLevel target, Vec3 center, int radius) {
+        final BlockPos pos = BlockPos.containing(center);
         target.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.PORTAL,
                 new net.minecraft.world.level.ChunkPos(pos), radius, pos);
     }
 
-    /** Resultat d'une tentative de saut, avec le message pour le joueur. */
-    public record Outcome(boolean success, Component message) {
+    /**
+     * Resultat d'une tentative de saut, avec le message pour le joueur. {@code silent} : reussi, mais l'equipage ne doit
+     * pas encore savoir ce qui l'attend (saut devie).
+     */
+    public record Outcome(boolean success, Component message, boolean silent) {
+        public Outcome(boolean success, Component message) {
+            this(success, message, false);
+        }
     }
 
     /** La console de navigation d'un vaisseau, ou null s'il n'en a pas. */
@@ -476,7 +505,7 @@ public final class JumpService {
      *
      * @param failure  le refus (message complet, comme pour le joueur), ou null si le saut peut partir
      * @param distance distance en equivalent Overworld, -1 si inconnue (ancre absente, pas de vaisseau)
-     * @param cost     cout en UC, -1 si inconnu
+     * @param cost     UC que le saut retirerait des cellules en place (entieres), -1 si inconnu
      */
     public record Preview(@Nullable Component failure, int distance, int cost) {
     }
@@ -488,7 +517,7 @@ public final class JumpService {
         int cost = -1;
         if (anchor != null && console.getLevel() instanceof ServerLevel from && state.ship() != null) {
             distance = distance(server, from, worldPosition(console), anchor);
-            cost = cost(from, anchor, distance, state.blocks());
+            cost = billed(state, cost(from, anchor, distance, state.blocks()));
         }
         if ((state.generator() != null && state.generator().isCharging())
                 || (state.ship() != null && RiftEntity.departureOf(state.ship().getUniqueId()) != null)) {
@@ -498,7 +527,12 @@ public final class JumpService {
         if (check.plan() == null) {
             return new Preview(check.failure().message(), distance, cost);
         }
-        return new Preview(null, check.plan().distance(), check.plan().cost());
+        return new Preview(null, check.plan().distance(), check.plan().generator().billed(check.plan().cost()));
+    }
+
+    /** UC que ce prix retirerait vraiment des cellules du vaisseau ({@link RiftGeneratorBlockEntity#billed}). */
+    public static int billed(ShipState state, int cost) {
+        return state.generator() == null ? cost : state.generator().billed(cost);
     }
 
     // --- Charge en rotation ---
@@ -548,6 +582,7 @@ public final class JumpService {
         }
         plan.generator().startCharge(anchorId, energy, player);
         keepArrivalLoaded(server, anchorId, plan.ship().boundingBox());
+        keepDepartureLoaded(plan.ship());
         ArrivalAlert.pulse(server, plan.generator(), console.shipName(), emitterDirection(inspect(plan.ship())));
         chargeEffects(server, inspect(plan.ship()), plan.generator(), true);
         plan.from().playSound(null, BlockPos.containing(plan.shipPos()), fr.luc.therift.navigation.content.RiftSounds.GENERATOR_CHARGE_START.get(),
@@ -587,6 +622,7 @@ public final class JumpService {
         }
         ArrivalAlert.pulse(server, generator, state.console().shipName(), emitterDirection(state));
         keepArrivalLoaded(server, generator.chargeTarget(), state.ship() == null ? null : state.ship().boundingBox());
+        keepDepartureLoaded(state.ship());
         chargeEffects(server, state, generator, false);
     }
 
@@ -615,10 +651,9 @@ public final class JumpService {
         final boolean banner = first || (generator.getSpeed() != 0 && remaining >= 1 && remaining <= 5);
         // Passagers debout : ils mourront au passage de la faille. Alarme et consigne les 10 dernieres secondes.
         final boolean alarm = generator.getSpeed() != 0 && remaining >= 1 && remaining <= 10;
-        final BoundingBox3dc box = state.ship().boundingBox();
-        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new net.minecraft.world.phys.AABB(
-                box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()).inflate(3.0))) {
-            if (fr.luc.therift.navigation.rift.RiftPassengers.atRisk(player, state.emitterTier())) {
+        final java.util.List<ServerSubLevel> group = fr.luc.therift.navigation.warp.ShipGroup.carried(state.ship());
+        for (ServerPlayer player : Passage.around(level, group)) {
+            if (fr.luc.therift.navigation.rift.RiftPassengers.atRisk(player, state.emitterTier(), group)) {
                 final Component sit = Component.translatable("message.therift.rift.sit_down", Math.max(remaining, 0))
                         .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
                 if (first || alarm) {
@@ -699,6 +734,7 @@ public final class JumpService {
         final Plan plan = check.plan();
         // Amarre a une ancre connecteur : le saut le detache, sinon l'aspiration ne peut pas l'emmener.
         ConnectorDocking.release(plan.ship());
+        Shipwreck.onDeparture(server, plan.ship());
         final ShipState state = inspect(plan.ship());
         final Vec3 dir = emitterDirection(state);
         final BoundingBox3dc box = plan.ship().boundingBox();
@@ -712,6 +748,7 @@ public final class JumpService {
         rift.setup(center, dir, size[0], size[1], RiftConfig.riftColor(plan.anchor().dimension));
         rift.setDeparture(plan.ship().getUniqueId(), anchorId,
                 RiftEntity.FORMING_TICKS + RiftConfig.RIFT_OPEN_SECONDS.get() * 20);
+        keepDepartureLoaded(plan.ship());
         plan.from().addFreshEntity(rift);
         plan.from().playSound(null, BlockPos.containing(center), fr.luc.therift.navigation.content.RiftSounds.RIFT_OPEN.get(), SoundSource.BLOCKS,
                 4.0f, 1.0f);
@@ -742,12 +779,14 @@ public final class JumpService {
         final float[] riftSize = RiftCrossing.size(plan.ship().boundingBox(), dir,
                 AnchorScan.portalWidth(plan.anchor().tier));
         final AnchorRecord anchor = plan.anchor();
-        final int cost = plan.cost();
         final RiftGeneratorBlockEntity generator = plan.generator();
+        // Annonce partout ce qui part vraiment des cellules, pas seulement le prix.
+        final int cost = generator.billed(plan.cost());
+        final int chargeBefore = generator.totalCharge();
 
         final long previousJump = console.lastJumpTick();
         // Avant le saut : les donnees de la console et du generateur (recharge, cellules videes) voyagent avec le vaisseau.
-        final ItemStack[] cellsBefore = generator.drain(cost);
+        final ItemStack[] cellsBefore = generator.drain(plan.cost());
         if (cellsBefore == null) {
             return fail(Component.translatable("status.therift.charge_detail", cost, generator.totalCharge()));
         }
@@ -765,7 +804,8 @@ public final class JumpService {
         // Emetteur tier 3 : la faille epargne aussi les passagers debout.
         final int emitterTier = inspect(plan.ship()).emitterTier();
         for (net.minecraft.world.entity.LivingEntity victim : emitterTier >= 3 ? java.util.List.<net.minecraft.world.entity.LivingEntity>of()
-                : fr.luc.therift.navigation.rift.RiftPassengers.victims(plan.from(), shipBox.toMojang())) {
+                : fr.luc.therift.navigation.rift.RiftPassengers.victims(plan.from(),
+                        fr.luc.therift.navigation.warp.ShipGroup.carried(plan.ship()))) {
             fr.luc.therift.navigation.rift.RiftPassengers.kill(plan.from(), victim, killPoint);
             victims++;
         }
@@ -778,6 +818,23 @@ public final class JumpService {
             console.setLastJumpTick(previousJump);
             generator.restoreCells(cellsBefore);
             return fail("status.therift.connector_unloaded");
+        }
+        // Naufrage : meme depart, mais le vaisseau finit sur l'ile de crash de The Rift.
+        final Shipwreck.Verdict verdict = Shipwreck.judge(server, plan.ship());
+        if (verdict.landing() != null) {
+            generator.drain(generator.totalCharge());
+            final WarpResult wreck = Shipwreck.divert(server, plan.ship(), verdict, plan.distance(), anchor);
+            if (!wreck.success()) {
+                console.setLastJumpTick(previousJump);
+                generator.restoreCells(cellsBefore);
+                TheRift.LOGGER.warn("Naufrage du vaisseau {} impossible : {}", console.shipCode(), wreck.error());
+                return fail(Component.translatable("status.therift.warp_failed", String.valueOf(wreck.error())));
+            }
+            final ServerLevel riftLevel = server.getLevel(fr.luc.therift.dimension.world.RiftWorld.LEVEL);
+            final net.minecraft.world.phys.Vec3 landed = verdict.landing().box().getCenter();
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new fr.luc.therift.navigation.api.RiftJumpEvent(
+                    wreck.shipId(), plan.from(), riftLevel, boxCenter, landed, anchor.id, plan.distance(), chargeBefore));
+            return new Outcome(true, Component.translatable("message.therift.wreck.diverted").withStyle(ChatFormatting.RED), true);
         }
         // Joueurs a bord : vortex pendant le saut, sans ecran de chargement (client/RiftPassage). Le vaisseau attend
         // alors dans la faille d'arrivee jusqu'a la fin du vortex, puis en sort (ArrivalHold).
@@ -811,6 +868,7 @@ public final class JumpService {
             TheRift.LOGGER.warn("Saut vers l'ancre {} echoue : {}", anchor.code, warp.error());
             return fail(Component.translatable("status.therift.warp_failed", String.valueOf(warp.error())));
         }
+        Shipwreck.jumped(server, verdict);
         plan.target().playSound(null, BlockPos.containing(plan.arrival()), fr.luc.therift.navigation.content.RiftSounds.JUMP_ARRIVE.get(),
                 SoundSource.BLOCKS, 4.0f, 1.0f);
         final RiftEntity arrivalRift = RiftContent.RIFT.get().create(plan.target());
