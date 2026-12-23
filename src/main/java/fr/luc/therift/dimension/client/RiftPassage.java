@@ -93,6 +93,11 @@ public final class RiftPassage {
         revealAt = -1;
     }
 
+    /** Le vortex, ou son fondu, est encore a l'ecran. */
+    static boolean active() {
+        return passageStart >= 0;
+    }
+
     private static boolean covering() {
         return passageStart >= 0 && revealAt < 0;
     }

@@ -1,0 +1,35 @@
+{
+  "structures": [
+    {
+      "structure": "therift:ruin_forest_common",
+      "weight": 3
+    },
+    {
+      "structure": "therift:ruin_forest_watchtower",
+      "weight": 4
+    },
+    {
+      "structure": "therift:ruin_forest_ossuary",
+      "weight": 2
+    },
+    {
+      "structure": "therift:ruin_forest_fallen_avenue",
+      "weight": 3
+    },
+    {
+      "structure": "therift:ruin_forest_graves",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 5,
+    "separation": 2,
+    "salt": 72026102,
+    "locate_offset": [
+      8,
+      0,
+      8
+    ]
+  }
+}

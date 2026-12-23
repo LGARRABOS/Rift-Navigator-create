@@ -1,0 +1,31 @@
+{
+  "structures": [
+    {
+      "structure": "therift:ruin_isles_common",
+      "weight": 2
+    },
+    {
+      "structure": "therift:ruin_isles_airship_wreck",
+      "weight": 4
+    },
+    {
+      "structure": "therift:ruin_isles_camp",
+      "weight": 2
+    },
+    {
+      "structure": "therift:ruin_isles_standing_stones",
+      "weight": 3
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 4,
+    "separation": 2,
+    "salt": 72026100,
+    "locate_offset": [
+      8,
+      0,
+      8
+    ]
+  }
+}

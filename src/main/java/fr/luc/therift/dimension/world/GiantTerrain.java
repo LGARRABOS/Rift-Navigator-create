@@ -128,7 +128,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
      * Zone de dunes des champs de cristaux (demande de Luc du 22 decembre 2026 : « pas de variete dans le terrain ») :
      * 1 dans les grandes zones de dunes de sable de cristal (environ un tiers de l'ile), 0 dans les terrasses.
      */
-    private static double dunes(int x, int z) {
+    static double dunes(int x, int z) {
         final double n = noise(x, z, 240, 60) + 0.35 * noise(x, z, 90, 61);
         double t = Mth.clamp((-n - 0.1) / 0.25, 0.0, 1.0);
         return t * t * (3 - 2 * t);

@@ -14,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -21,12 +22,15 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.common.NeoForge;
@@ -57,7 +61,7 @@ public final class RiftCreatures {
             0xECE4FA, 0xB08CEC, () -> stats(6, 0.22).add(Attributes.FLYING_SPEED, 0.7));
     public static final DeferredHolder<EntityType<?>, EntityType<CrystalTurtle>> CRYSTAL_TURTLE = mob("crystal_turtle",
             EntityType.Builder.of(CrystalTurtle::new, MobCategory.CREATURE).sized(1.0f, 0.9f).clientTrackingRange(10),
-            0x78C8D2, 0x5AAF78, () -> stats(24, 0.12).add(Attributes.ARMOR, 6).add(Attributes.KNOCKBACK_RESISTANCE, 0.5));
+            0x78C8D2, 0x5AAF78, () -> stats(24, 0.12).add(Attributes.ARMOR, 6).add(Attributes.KNOCKBACK_RESISTANCE, 0.4));
     public static final DeferredHolder<EntityType<?>, EntityType<RiftFish>> RIFT_FISH = mob("rift_fish",
             EntityType.Builder.of(RiftFish::new, MobCategory.WATER_AMBIENT).sized(0.5f, 0.5f).clientTrackingRange(4),
             0x965AE6, 0x82E6FF, () -> stats(4, 0.7));
@@ -77,12 +81,12 @@ public final class RiftCreatures {
     /** Categorie MISC : la baleine n'entre dans aucun plafond, elle a sa propre regle (une par zone). */
     public static final DeferredHolder<EntityType<?>, EntityType<SkyWhale>> SKY_WHALE = mob("sky_whale",
             EntityType.Builder.of(SkyWhale::new, MobCategory.MISC).sized(4.95f, 4.0f).clientTrackingRange(20),
-            0x96A8DE, 0x82EBFF, () -> stats(200, 0.2).add(Attributes.FLYING_SPEED, 0.16));
+            0x96A8DE, 0x82EBFF, () -> stats(200, 0.2).add(Attributes.FLYING_SPEED, 0.16).add(Attributes.KNOCKBACK_RESISTANCE, 0.85));
 
     // hostiles, du niveau d'un zombie (foret) a celui d'un enderman (abime)
     public static final DeferredHolder<EntityType<?>, EntityType<PetrifiedSentinel>> PETRIFIED_SENTINEL = mob("petrified_sentinel",
             EntityType.Builder.of(PetrifiedSentinel::new, MobCategory.MONSTER).sized(1.1f, 2.8f).clientTrackingRange(10),
-            0x6E6478, 0xB450DC, () -> monster(30, 0.19, 5).add(Attributes.ARMOR, 6).add(Attributes.KNOCKBACK_RESISTANCE, 1)
+            0x6E6478, 0xB450DC, () -> monster(30, 0.19, 5).add(Attributes.ARMOR, 6).add(Attributes.KNOCKBACK_RESISTANCE, 0.4)
                     .add(Attributes.ATTACK_KNOCKBACK, 2.5));
     public static final DeferredHolder<EntityType<?>, EntityType<CrystalBramble>> CRYSTAL_BRAMBLE = mob("crystal_bramble",
             EntityType.Builder.of(CrystalBramble::new, MobCategory.MONSTER).sized(1.0f, 1.7f).clientTrackingRange(8),
@@ -149,15 +153,16 @@ public final class RiftCreatures {
 
     private static void placements(RegisterSpawnPlacementsEvent event) {
         for (var type : List.of(RIFT_GLEANER, CLOUD_BIRD, CRYSTAL_TURTLE)) {
-            ground(event, type.get());
+            ground(event, type.get(), 4);
         }
         event.register(RIFT_FISH.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (type, level, reason, pos, random) -> level.getFluidState(pos).is(FluidTags.WATER)
-                        && level.getFluidState(pos.below()).is(FluidTags.WATER), RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        air(event, RIFT_FIREFLY.get(), 6);
-        air(event, PRISM_MOTH.get(), 10);
-        air(event, ISLE_GLIDER.get(), 30);
-        air(event, RIFT_RAY.get(), 16);
+                        && level.getFluidState(pos.below()).is(FluidTags.WATER) && roomFor(type, level, reason, pos, 4),
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        air(event, RIFT_FIREFLY.get(), 6, 5);
+        air(event, PRISM_MOTH.get(), 10, 3);
+        air(event, ISLE_GLIDER.get(), 30, 1);
+        air(event, RIFT_RAY.get(), 16, 3);
         for (var type : List.of(PETRIFIED_SENTINEL, CRYSTAL_BRAMBLE, BARK_LARVA, PRISMATIC_STRIDER, ABYSS_PROWLER, TORN_SHADE)) {
             event.register(type.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     RiftMonster::canAppear, RegisterSpawnPlacementsEvent.Operation.REPLACE);
@@ -169,16 +174,37 @@ public final class RiftCreatures {
         }
     }
 
-    private static <T extends Mob> void ground(RegisterSpawnPlacementsEvent event, EntityType<T> type) {
+    private static <T extends Mob> void ground(RegisterSpawnPlacementsEvent event, EntityType<T> type, int most) {
         event.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (t, level, reason, pos, random) -> MobSpawnType.isSpawner(reason) || level.canSeeSky(pos),
+                (t, level, reason, pos, random) -> MobSpawnType.isSpawner(reason) || level.canSeeSky(pos) && roomFor(t, level, reason, pos, most),
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
-    private static <T extends Mob> void air(RegisterSpawnPlacementsEvent event, EntityType<T> type, int height) {
+    private static <T extends Mob> void air(RegisterSpawnPlacementsEvent event, EntityType<T> type, int height, int most) {
         event.register(type, SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING,
-                (t, level, reason, pos, random) -> inAir(t, level, pos, random, height),
+                (t, level, reason, pos, random) -> inAir(t, level, pos, random, height) && roomInSky(t, level, reason, pos, most),
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
+    /**
+     * Pas plus de {@code most} de cette espece a 64 blocs a la ronde. Seulement pour les apparitions au fil du temps : a la
+     * generation, sur un autre fil d'execution, on ne peut pas compter (le nombre vient alors du biome).
+     */
+    private static boolean roomFor(EntityType<?> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, int most) {
+        return reason != MobSpawnType.NATURAL || count(type, level, Vec3.atCenterOf(pos), 64) < most;
+    }
+
+    /** Meme regle pour les volantes, qui vont et viennent : comptees autour du joueur le plus proche, aussi loin qu'il en apparait. */
+    private static boolean roomInSky(EntityType<?> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, int most) {
+        if (reason != MobSpawnType.NATURAL) {
+            return true;
+        }
+        final Player player = level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 160, false);
+        return player != null && count(type, level, player.position(), 128) < most;
+    }
+
+    private static int count(EntityType<?> type, ServerLevelAccessor level, Vec3 around, double range) {
+        return level.getLevel().getEntities(type, AABB.ofSize(around, range * 2, range * 2, range * 2), Entity::isAlive).size();
     }
 
     /** Dans l'air, a {@code height} blocs au plus au-dessus d'une ile ; lucioles : surtout pendant la phase sombre. */

@@ -1,0 +1,35 @@
+{
+  "structures": [
+    {
+      "structure": "therift:ruin_abyss_common",
+      "weight": 2
+    },
+    {
+      "structure": "therift:ruin_abyss_broken_bridge",
+      "weight": 4
+    },
+    {
+      "structure": "therift:ruin_abyss_oozing_altar",
+      "weight": 2
+    },
+    {
+      "structure": "therift:ruin_abyss_cages",
+      "weight": 2
+    },
+    {
+      "structure": "therift:ruin_abyss_palisade",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 5,
+    "separation": 2,
+    "salt": 72026104,
+    "locate_offset": [
+      8,
+      0,
+      8
+    ]
+  }
+}

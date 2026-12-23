@@ -1,0 +1,87 @@
+{
+  "type": "therift:micro_island",
+  "config": {
+    "top": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:golden_moss_block"
+      }
+    },
+    "soil": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:rift_dirt"
+      }
+    },
+    "stone": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:mossy_riftstone"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "therift:riftstone"
+          },
+          "weight": 2
+        }
+      ]
+    },
+    "plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:golden_grass"
+          },
+          "weight": 4
+        },
+        {
+          "data": {
+            "Name": "therift:golden_reef_flower"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "therift:blue_reef_flower"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:air"
+          },
+          "weight": 2
+        }
+      ]
+    },
+    "trees": [
+      "therift:mist_tree"
+    ],
+    "tree_chance": 0.45,
+    "spring_chance": 0.2,
+    "bridge": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:mist_log",
+        "Properties": {
+          "axis": "x"
+        }
+      }
+    },
+    "hanging": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:hanging_roots"
+      }
+    },
+    "loot": "therift:chests/rift_ruins/reefs",
+    "chain_chance": 0.55,
+    "land_clearance": 22,
+    "land_chance": 0.35
+  }
+}

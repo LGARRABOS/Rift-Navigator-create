@@ -25,7 +25,8 @@
       "direction_of_search": "up",
       "max_steps": 32,
       "target_condition": {
-        "type": "minecraft:solid"
+        "type": "minecraft:has_sturdy_face",
+        "direction": "down"
       },
       "allowed_search_condition": {
         "type": "minecraft:matching_blocks",

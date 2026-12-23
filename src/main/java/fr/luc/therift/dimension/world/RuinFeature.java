@@ -50,13 +50,15 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
 
     @Override
     public boolean place(FeaturePlaceContext<Config> context) {
-        final WorldGenLevel level = context.level();
-        final RandomSource random = context.random();
-        final BlockPos origin = context.origin();
+        return build(context.level(), context.random(), context.origin(), context.config());
+    }
+
+    /** Construit la ruine en {@code origin} (element ou piece de structure {@link RuinStructure}). */
+    public static boolean build(WorldGenLevel level, RandomSource random, BlockPos origin, Config config) {
         if (level.isEmptyBlock(origin.below()) || !level.getFluidState(origin.below()).isEmpty()) {
             return false;
         }
-        final Config p = context.config();
+        final Config p = config;
         final int kind = random.nextInt(3);
         // emprise : disque de rayon 7 (colonnade, tour) ou bande le long du mur ; le sol doit etre partout assez pres
         final int reach = kind == 1 ? 7 : 6;
@@ -128,6 +130,12 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
                 final BlockPos pos = origin.offset(dx, -1, dz);
                 foundation(level, pos.getX(), pos.getY(), pos.getZ(), p.wall().getState(random, pos));
                 level.setBlock(pos, p.floor().getState(random, pos), 2);
+                // plante d'un tronçon voisin deja decore : le dallage ne la porte plus
+                final BlockPos above = pos.above();
+                final BlockState plant = level.getBlockState(above);
+                if (!plant.isAir() && !plant.canSurvive(level, above)) {
+                    level.setBlock(above, Blocks.AIR.defaultBlockState(), 2);
+                }
             }
         }
     }

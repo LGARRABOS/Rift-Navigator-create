@@ -39,14 +39,14 @@
       {
         "type": "therift:shard_swarm",
         "weight": 7,
-        "minCount": 2,
-        "maxCount": 4
+        "minCount": 1,
+        "maxCount": 3
       },
       {
         "type": "therift:prismatic_strider",
         "weight": 12,
         "minCount": 1,
-        "maxCount": 2
+        "maxCount": 1
       },
       {
         "type": "therift:crystal_shooter",
@@ -59,24 +59,25 @@
       {
         "type": "therift:prism_moth",
         "weight": 10,
-        "minCount": 3,
-        "maxCount": 6
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "water_ambient": [
       {
         "type": "therift:rift_fish",
         "weight": 10,
-        "minCount": 3,
-        "maxCount": 6
+        "minCount": 2,
+        "maxCount": 3
       }
     ]
   },
-  "creature_spawn_probability": 0.04,
+  "creature_spawn_probability": 0.025,
   "spawn_costs": {},
   "carvers": {
     "air": [
-      "therift:rift_caves_giant"
+      "therift:rift_caves_giant",
+      "therift:rift_halls"
     ]
   },
   "features": [
@@ -84,22 +85,29 @@
     [],
     [
       "therift:crystal_boulder",
-      "therift:crystal_geode"
+      "therift:crystal_geode",
+      "therift:micro_island_crystal"
     ],
     [],
-    [
-      "therift:ruin_crystal"
-    ],
+    [],
     [],
     [
       "therift:ore_ember_crystal_ore_crystal_fields",
+      "therift:exposed_ember_crystal_ore_crystal_fields",
       "therift:ore_rift_iron_ore_crystal_fields",
+      "therift:exposed_rift_iron_ore_crystal_fields",
       "therift:ore_rift_copper_ore_crystal_fields",
+      "therift:exposed_rift_copper_ore_crystal_fields",
       "therift:ore_rift_zinc_ore_crystal_fields",
+      "therift:exposed_rift_zinc_ore_crystal_fields",
       "therift:ore_rift_gold_ore_crystal_fields",
+      "therift:exposed_rift_gold_ore_crystal_fields",
       "therift:ore_rift_redstone_ore_crystal_fields",
+      "therift:exposed_rift_redstone_ore_crystal_fields",
       "therift:ore_rift_lapis_ore_crystal_fields",
-      "therift:ore_rich_rift_ore_crystal_fields"
+      "therift:exposed_rift_lapis_ore_crystal_fields",
+      "therift:ore_rich_rift_ore_crystal_fields",
+      "therift:exposed_rich_rift_ore_crystal_fields"
     ],
     [
       "therift:rift_clouds",

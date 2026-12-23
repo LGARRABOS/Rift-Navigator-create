@@ -1,0 +1,67 @@
+{
+  "type": "therift:ruin",
+  "biomes": [
+    "therift:abyss"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "ruin": "common",
+  "materials": {
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:abyss_dungeon_bricks"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "therift:cracked_abyss_dungeon_bricks"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "therift:oozing_abyss_dungeon_bricks"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "therift:cobbled_abyss_stone"
+          },
+          "weight": 2
+        }
+      ]
+    },
+    "pillar": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:abyss_dungeon_pillar",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "floor": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:abyss_dungeon_paving"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "therift:cracked_abyss_stone"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

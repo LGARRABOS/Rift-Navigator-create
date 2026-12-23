@@ -1,0 +1,102 @@
+{
+  "type": "therift:micro_island",
+  "config": {
+    "top": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:crystal_sandstone"
+      }
+    },
+    "soil": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:pink_banded_stone"
+      }
+    },
+    "stone": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:pink_banded_stone"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "therift:white_banded_stone"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "therift:banded_stone"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "therift:mauve_banded_stone"
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:small_rift_crystal_cluster",
+            "Properties": {
+              "facing": "up",
+              "waterlogged": "false"
+            }
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "therift:medium_rift_crystal_cluster",
+            "Properties": {
+              "facing": "up",
+              "waterlogged": "false"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:air"
+          },
+          "weight": 3
+        }
+      ]
+    },
+    "trees": [
+      "therift:crystal_spire"
+    ],
+    "tree_chance": 0.3,
+    "spring_chance": 0.0,
+    "bridge": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:cyan_crystal_block"
+      }
+    },
+    "hanging": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:magenta_crystal_cluster",
+        "Properties": {
+          "facing": "down",
+          "waterlogged": "false"
+        }
+      }
+    },
+    "loot": "therift:chests/rift_ruins/crystal",
+    "chain_chance": 0.55,
+    "land_clearance": 22,
+    "land_chance": 0.35
+  }
+}

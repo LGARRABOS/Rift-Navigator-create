@@ -26,6 +26,12 @@ public final class RiftWorldData extends SavedData {
 
     private final Map<String, BlockPos> markers = new HashMap<>();
     private final Map<Long, UUID> whales = new HashMap<>();
+    /** Heure du dernier signe de vie de la baleine d'une zone ; pas sauvegarde. */
+    private final Map<Long, Long> whalesSeen = new HashMap<>();
+    /** Decalage du cycle de pulsation ({@code RiftPulse}), avance quand les joueurs dorment pendant la phase sombre. */
+    public long pulseOffset;
+    /** Tempete de faille ({@link RiftWeather}) : heures de debut et de fin (heure du jeu), 0 sans tempete. */
+    public long stormStart, stormEnd;
 
     public static RiftWorldData get(ServerLevel rift) {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RiftWorldData::new, RiftWorldData::load, null), FILE);
@@ -66,9 +72,41 @@ public final class RiftWorldData extends SavedData {
         return Optional.ofNullable(markers.get(id));
     }
 
-    /** Baleine de chaque zone, dechargee ou non (voir SkyWhale) ; appeler {@code setDirty} apres un changement. */
-    public Map<Long, UUID> whales() {
-        return whales;
+    /**
+     * Vrai si une baleine tient deja cette zone. Sans nouvelle d'elle depuis {@code patience} ticks (dechargee au loin, ou
+     * disparue), la zone est rendue libre.
+     */
+    public boolean whaleIn(long zone, long now, int patience) {
+        if (!whales.containsKey(zone)) {
+            return false;
+        }
+        final long seen = whalesSeen.computeIfAbsent(zone, z -> now);
+        if (now - seen < patience) {
+            return true;
+        }
+        whales.remove(zone);
+        whalesSeen.remove(zone);
+        setDirty();
+        return false;
+    }
+
+    /** Signe de vie d'une baleine ; faux si une autre a pris sa zone entre-temps. */
+    public boolean whaleSeen(long zone, UUID id, long now) {
+        final UUID holder = whales.putIfAbsent(zone, id);
+        if (holder == null) {
+            setDirty();
+        } else if (!holder.equals(id)) {
+            return false;
+        }
+        whalesSeen.put(zone, now);
+        return true;
+    }
+
+    public void whaleGone(long zone, UUID id) {
+        if (whales.remove(zone, id)) {
+            whalesSeen.remove(zone);
+            setDirty();
+        }
     }
 
     private static RiftWorldData load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -81,6 +119,9 @@ public final class RiftWorldData extends SavedData {
         for (String key : whales.getAllKeys()) {
             data.whales.put(Long.parseLong(key), whales.getUUID(key));
         }
+        data.pulseOffset = tag.getLong("pulseOffset");
+        data.stormStart = tag.getLong("stormStart");
+        data.stormEnd = tag.getLong("stormEnd");
         return data;
     }
 
@@ -92,6 +133,9 @@ public final class RiftWorldData extends SavedData {
         final CompoundTag zones = new CompoundTag();
         whales.forEach((key, id) -> zones.putUUID(Long.toString(key), id));
         tag.put("whales", zones);
+        tag.putLong("pulseOffset", pulseOffset);
+        tag.putLong("stormStart", stormStart);
+        tag.putLong("stormEnd", stormEnd);
         return tag;
     }
 }

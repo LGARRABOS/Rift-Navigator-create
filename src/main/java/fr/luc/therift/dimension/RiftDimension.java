@@ -75,6 +75,7 @@ public final class RiftDimension {
         fr.luc.therift.dimension.loot.RiftFishing.register(modBus);
         SoundContent.register(modBus);
         RiftWorld.register(modBus);
+        fr.luc.therift.dimension.world.RiftWeather.register();
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
         // graine du monde pour les iles geantes et leur relief, notee avant la creation des mondes
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) ->

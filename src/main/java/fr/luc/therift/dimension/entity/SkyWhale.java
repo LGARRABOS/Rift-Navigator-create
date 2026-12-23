@@ -1,7 +1,11 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.DimensionConfig;
 import fr.luc.therift.dimension.world.RiftWorld;
 import fr.luc.therift.dimension.world.RiftWorldData;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,11 +15,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Baleine des nues : rare, enorme et inoffensive. Une au plus par zone de {@link #ZONE} blocs, zone qu'elle ne quitte pas
@@ -25,9 +32,18 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 public class SkyWhale extends SkyCreature {
     public static final int ZONE = 512;
     private static final int MARGIN = 48;
-    private static final int CHECK = 600;
-    /** Une chance sur ce nombre par joueur et par controle : vingt minutes en moyenne. */
-    private static final int RARITY = 40;
+    private static final int CHECK = 100;
+    /** Zone rendue libre apres cinq minutes sans nouvelle de sa baleine. */
+    private static final int PATIENCE = 6000;
+    /** Pas deux baleines en vue au meme endroit. */
+    private static final double APART = 192;
+    /** Heure de la prochaine visite, par joueur. */
+    private static final Map<UUID, Long> NEXT = new HashMap<>();
+
+    /** Une nouvelle venue rejoint, un peu plus vite, le joueur qui l'a fait venir ; une minute et demie au plus. */
+    private static final int VISIT = 1800;
+    @Nullable
+    private UUID visited;
 
     public SkyWhale(EntityType<? extends SkyWhale> type, Level level) {
         super(type, level, 0.7f, 0.03);
@@ -44,27 +60,54 @@ public class SkyWhale extends SkyCreature {
                 || !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) {
             return;
         }
+        final double minutes = DimensionConfig.WHALE_MINUTES.get();
+        if (minutes <= 0) {
+            return;
+        }
+        final long now = level.getGameTime();
+        final double average = minutes * 1200;
         for (ServerPlayer player : level.players()) {
-            if (!player.isSpectator() && level.random.nextInt(RARITY) == 0) {
-                attempt(level, player.position());
+            if (player.isSpectator()) {
+                continue;
+            }
+            final Long due = NEXT.get(player.getUUID());
+            // premiere fois, ou heure d'un autre monde
+            if (due == null || due - now > average * 1.5 || now - due > 24000) {
+                NEXT.put(player.getUUID(), now + (long) (average * (0.6 + 0.6 * level.random.nextDouble())));
+            } else if (now >= due && attempt(level, player)) {
+                NEXT.put(player.getUUID(), now + (long) (average * (0.5 + level.random.nextDouble())));
             }
         }
     }
 
-    /** Fait venir une baleine a une centaine de blocs, si sa zone n'en a pas deja une. */
-    public static boolean attempt(ServerLevel level, Vec3 near) {
-        final double angle = level.random.nextDouble() * Math.PI * 2;
-        final double x = near.x + Math.cos(angle) * 96, z = near.z + Math.sin(angle) * 96;
-        final BlockPos at = BlockPos.containing(x, near.y, z);
-        if (!level.isPositionEntityTicking(at) || RiftWorldData.get(level).whales().containsKey(zone(x, z))) {
+    /**
+     * Fait venir une baleine du plus loin que la distance de simulation permet : devant ou sur les cotes du joueur si c'est
+     * assez loin, sinon dans son dos, pour qu'on ne la voie pas surgir. Elle passe ensuite pres de lui.
+     */
+    public static boolean attempt(ServerLevel level, ServerPlayer player) {
+        final Vec3 near = player.position();
+        final RiftWorldData data = RiftWorldData.get(level);
+        if (!level.getEntities(RiftCreatures.SKY_WHALE.get(), AABB.ofSize(near, APART * 2, 512, APART * 2), Entity::isAlive).isEmpty()) {
             return false;
         }
-        final SkyWhale whale = RiftCreatures.SKY_WHALE.get().create(level);
-        if (whale == null) {
-            return false;
+        final double far = Mth.clamp(level.getServer().getPlayerList().getSimulationDistance() * 16 - 24, 40, 144);
+        for (int i = 0; i < 12; i++) {
+            final double distance = far * (1 - i * 0.04);
+            final double side = (level.random.nextDouble() - 0.5) * (distance >= 100 ? 200 : 120);
+            final double angle = (player.getYRot() + (distance >= 100 ? 90 : 270) + side) * Mth.DEG_TO_RAD;
+            final double x = near.x + Math.cos(angle) * distance, z = near.z + Math.sin(angle) * distance;
+            if (!level.isPositionEntityTicking(BlockPos.containing(x, near.y, z)) || data.whaleIn(zone(x, z), level.getGameTime(), PATIENCE)) {
+                continue;
+            }
+            final SkyWhale whale = RiftCreatures.SKY_WHALE.get().create(level);
+            if (whale == null) {
+                return false;
+            }
+            whale.moveTo(x, whale.altitude(x, z, x, z), z, (float) (angle * Mth.RAD_TO_DEG) + 90f, 0f);
+            whale.visited = player.getUUID();
+            return level.addFreshEntity(whale);
         }
-        whale.moveTo(x, whale.altitude(x, z, x, z), z, level.random.nextFloat() * 360f, 0f);
-        return level.addFreshEntity(whale);
+        return false;
     }
 
     private double altitude(double fromX, double fromZ, double toX, double toZ) {
@@ -86,11 +129,22 @@ public class SkyWhale extends SkyCreature {
             final double angle = (getYRot() + 90 + (random.nextDouble() - 0.5) * (40 + 32 * i)) * Mth.DEG_TO_RAD;
             final double x = getX() + Math.cos(angle) * 80, z = getZ() + Math.sin(angle) * 80;
             if (x > x0 + MARGIN && x < x0 + ZONE - MARGIN && z > z0 + MARGIN && z < z0 + ZONE - MARGIN
-                    && level().hasChunk(Mth.floor(x) >> 4, Mth.floor(z) >> 4)) {
+                    && active(x, z)) {
                 return new Vec3(x, altitude(getX(), getZ(), x, z), z);
             }
         }
-        return new Vec3(x0 + ZONE / 2.0, altitude(getX(), getZ(), x0 + ZONE / 2.0, z0 + ZONE / 2.0), z0 + ZONE / 2.0);
+        // au bord de ce que le jeu simule : demi-tour vers le joueur, sans quitter sa zone ; sinon elle resterait figee la
+        final Player player = level().getNearestPlayer(this, 256);
+        if (player == null) {
+            return null;
+        }
+        final double x = Mth.clamp(player.getX(), x0 + MARGIN, x0 + ZONE - MARGIN);
+        final double z = Mth.clamp(player.getZ(), z0 + MARGIN, z0 + ZONE - MARGIN);
+        return active(x, z) ? new Vec3(x, altitude(getX(), getZ(), x, z), z) : null;
+    }
+
+    private boolean active(double x, double z) {
+        return level() instanceof ServerLevel level && level.isPositionEntityTicking(BlockPos.containing(x, getY(), z));
     }
 
     @Override
@@ -99,15 +153,28 @@ public class SkyWhale extends SkyCreature {
     }
 
     @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (visited == null || tickCount % 20 != 0) {
+            return;
+        }
+        final Player player = level().getPlayerByUUID(visited);
+        if (player == null || tickCount > VISIT || player.position().subtract(position()).horizontalDistanceSqr() < 24 * 24) {
+            visited = null;
+            return;
+        }
+        moveControl.setWantedPosition(player.getX(), altitude(getX(), getZ(), player.getX(), player.getZ()), player.getZ(), 2.0);
+    }
+
+    @Override
     public void tick() {
         noPhysics = true;
         super.tick();
         if (level() instanceof ServerLevel level && RiftWorld.isRift(level) && tickCount % 100 == 1) {
             final Vec3 home = home();
-            final var whales = RiftWorldData.get(level).whales();
-            final var known = whales.putIfAbsent(zone(home.x, home.z), getUUID());
-            if (known == null) {
-                RiftWorldData.get(level).setDirty();
+            if (!RiftWorldData.get(level).whaleSeen(zone(home.x, home.z), getUUID(), level.getGameTime())
+                    && level.getNearestPlayer(this, 160) == null) {
+                discard(); // une autre a pris la zone pendant qu'elle etait dechargee
             }
         }
     }
@@ -116,9 +183,7 @@ public class SkyWhale extends SkyCreature {
     public void remove(Entity.RemovalReason reason) {
         if (reason.shouldDestroy() && level() instanceof ServerLevel level && RiftWorld.isRift(level)) {
             final Vec3 home = home();
-            if (RiftWorldData.get(level).whales().remove(zone(home.x, home.z), getUUID())) {
-                RiftWorldData.get(level).setDirty();
-            }
+            RiftWorldData.get(level).whaleGone(zone(home.x, home.z), getUUID());
         }
         super.remove(reason);
     }

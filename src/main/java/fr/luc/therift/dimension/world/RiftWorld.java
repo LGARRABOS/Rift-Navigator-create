@@ -58,6 +58,18 @@ public final class RiftWorld {
     private static final DeferredRegister<MapCodec<? extends BiomeSource>> BIOME_SOURCES =
             DeferredRegister.create(Registries.BIOME_SOURCE, TheRift.MOD_ID);
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, TheRift.MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURES =
+            DeferredRegister.create(Registries.STRUCTURE_TYPE, TheRift.MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> PIECES =
+            DeferredRegister.create(Registries.STRUCTURE_PIECE, TheRift.MOD_ID);
+    /** Ruines en structures (pour /locate structure), voir {@link RuinStructure}. */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
+            net.minecraft.world.level.levelgen.structure.StructureType<RuinStructure>> RUIN_STRUCTURE =
+            STRUCTURES.register("ruin", () -> () -> RuinStructure.CODEC);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType,
+            net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> RUIN_PIECE =
+            PIECES.register("ruin", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
+                    RuinStructure.Piece::new);
 
     static {
         DENSITY.register("crash_island_mask", () -> CrashIslandMask.MAP_CODEC);
@@ -70,10 +82,24 @@ public final class RiftWorld {
             FEATURES.register("crash_island", () -> new CrashIslandFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, CrystalSpireFeature> CRYSTAL_SPIRE_FEATURE =
             FEATURES.register("crystal_spire", () -> new CrystalSpireFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, MicroIslandFeature> MICRO_ISLAND_FEATURE =
+            FEATURES.register("micro_island", () -> new MicroIslandFeature(MicroIslandFeature.Config.CODEC));
+    public static final DeferredHolder<Feature<?>, FallenTrunkFeature> FALLEN_TRUNK_FEATURE =
+            FEATURES.register("fallen_trunk", () -> new FallenTrunkFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, ChasmRimFeature> CHASM_RIM_FEATURE =
+            FEATURES.register("chasm_rim", () -> new ChasmRimFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, TerracedPoolsFeature> TERRACED_POOLS_FEATURE =
+            FEATURES.register("terraced_pools", () -> new TerracedPoolsFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, StoneArchFeature> STONE_ARCH_FEATURE =
             FEATURES.register("stone_arch", () -> new StoneArchFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, RuinFeature> RUIN_FEATURE =
             FEATURES.register("ruin", () -> new RuinFeature(RuinFeature.Config.CODEC));
+    public static final DeferredHolder<Feature<?>, BiomeRuinFeature> BIOME_RUIN_FEATURE =
+            FEATURES.register("biome_ruin", () -> new BiomeRuinFeature(BiomeRuinFeature.Config.CODEC));
+    /** Filons de minerai poses contre l'air (grottes, falaises, dessous des iles), voir {@link ExposedOreFeature}. */
+    public static final DeferredHolder<Feature<?>, ExposedOreFeature> EXPOSED_ORE_FEATURE =
+            FEATURES.register("exposed_ore", () -> new ExposedOreFeature(
+                    net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration.CODEC));
 
     private RiftWorld() {
     }
@@ -86,6 +112,8 @@ public final class RiftWorld {
         DENSITY.register(modBus);
         BIOME_SOURCES.register(modBus);
         FEATURES.register(modBus);
+        STRUCTURES.register(modBus);
+        PIECES.register(modBus);
         NeoForge.EVENT_BUS.addListener(RiftGravity::onJoin);
         NeoForge.EVENT_BUS.addListener(RiftWorldData::onServerTick);
         NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.command.RiftMap::onServerTick);

@@ -1,6 +1,15 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_end",
+  "biomes": {
+    "type": "neoforge:and",
+    "values": [
+      "#minecraft:is_end",
+      {
+        "type": "neoforge:not",
+        "value": "minecraft:the_end"
+      }
+    ]
+  },
   "features": "therift:rift_ore",
   "step": "underground_ores"
 }

@@ -1,0 +1,8 @@
+{
+  "feature": "therift:micro_island_crash",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

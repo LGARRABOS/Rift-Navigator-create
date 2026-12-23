@@ -44,6 +44,9 @@ abstract class FloatingMonster extends RiftMonster {
         } else if (goal.distanceToSqr(position()) < 1 || horizontalCollision) {
             goal = null;
         }
+        if (Flight.thrownBack(this)) {
+            return;
+        }
         Vec3 wanted = Vec3.ZERO;
         if (goal != null) {
             final Vec3 to = goal.subtract(position());

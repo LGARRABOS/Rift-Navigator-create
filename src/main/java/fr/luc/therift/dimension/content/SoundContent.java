@@ -26,6 +26,13 @@ public final class SoundContent {
     /** Musique des recifs et des iles ordinaires : « Aurora ». */
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_REEFS = sound("music.reefs");
 
+    /** Voix du boss final, sans paroles ({@code client/RiftVoiceOverlay}). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOICE = sound("voice");
+    /** Bip de chaque lettre qui s'ecrit pendant la scene de la voix. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOICE_LETTER = sound("voice_letter");
+    /** Musique sinistre de cette scene, en boucle. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> VOICE_MUSIC = sound("voice_music");
+
     // Sons de faille communs a la navigation et aux failles naturelles (identifiants navigation.* gardes).
     public static final DeferredHolder<SoundEvent, SoundEvent> RIFT_WARNING = shared("rift_warning");
     public static final DeferredHolder<SoundEvent, SoundEvent> RIFT_OPEN = shared("rift_open");

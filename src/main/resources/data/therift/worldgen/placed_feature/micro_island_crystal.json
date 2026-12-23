@@ -1,0 +1,8 @@
+{
+  "feature": "therift:micro_island_crystal",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

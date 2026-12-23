@@ -80,6 +80,13 @@ public final class RiftTravel {
     /** Heure du monde a partir de laquelle la balise de detresse peut resservir. */
     public static final Supplier<AttachmentType<Long>> DISTRESS_READY = ATTACHMENTS.register("distress_ready",
             () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).copyOnDeath().build());
+    /** Le joueur a entendu la voix apres la mort du dragon ({@link RiftVoice}). */
+    static final Supplier<AttachmentType<Boolean>> VOICE_HEARD = ATTACHMENTS.register("voice_heard",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
+    /** Autres scenes de la voix : identifiant vers « en attente » ou « entendue » ({@link RiftVoice}). */
+    static final Supplier<AttachmentType<CompoundTag>> VOICE_SCENES = ATTACHMENTS.register("voice_scenes",
+            () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).copyOnDeath().build());
 
     /** Duree minimale du vortex, a l'aller et au retour. */
     private static final int VORTEX_MS = 4000;
@@ -104,6 +111,7 @@ public final class RiftTravel {
         });
         NeoForge.EVENT_BUS.addListener(NaturalRifts::onServerTick);
         RiftDeath.register();
+        RiftVoice.register();
     }
 
     public static Optional<Entry> entry(ServerPlayer player) {
@@ -210,6 +218,7 @@ public final class RiftTravel {
                     entry.map(Entry::bedAngle).orElse(0f), entry.map(Entry::bedForced).orElse(false), false);
         }
         player.removeData(ENTRY.get());
+        RiftVoice.trigger(player, RiftVoice.Scene.RETURN);
         TheRift.LOGGER.info("{} quitte The Rift vers {} {}", player.getScoreboardName(), level.dimension().location(), target.get());
         return true;
     }
@@ -243,6 +252,13 @@ public final class RiftTravel {
         from.playSound(null, left.x, left.y, left.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
         to.playSound(null, pos.x, pos.y, pos.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
         return true;
+    }
+
+    /** Ni degats ni prise par une faille pendant ce nombre de ticks. */
+    static void protect(ServerPlayer player, int ticks) {
+        final int end = player.server.getTickCount() + ticks;
+        PROTECTED.merge(player.getUUID(), end, Math::max);
+        AWAY.merge(player.getUUID(), end, Math::max);
     }
 
     /** Vient de voyager, ou est encore dans la faille d'ou il sort : elle ne le reprend pas. */

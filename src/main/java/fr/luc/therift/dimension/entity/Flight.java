@@ -34,6 +34,18 @@ public final class Flight {
         return NONE;
     }
 
+    /**
+     * Recul des volantes : juste apres un coup, l'elan recu les emporte (il faiblit comme dans l'air) et elles ne pilotent
+     * plus ; sinon leur vol l'effacerait aussitot.
+     */
+    static boolean thrownBack(Mob mob) {
+        if (mob.hurtTime <= 2) {
+            return false;
+        }
+        mob.setDeltaMovement(mob.getDeltaMovement().scale(0.88));
+        return true;
+    }
+
     /** Trajet libre, en ligne droite, jusqu'a ce point ? */
     public static boolean clear(Mob mob, Vec3 to) {
         final Vec3 from = mob.position().add(0, mob.getBbHeight() / 2, 0);

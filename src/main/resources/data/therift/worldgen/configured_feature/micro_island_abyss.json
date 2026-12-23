@@ -1,0 +1,68 @@
+{
+  "type": "therift:micro_island",
+  "config": {
+    "top": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:abyss_moss"
+      }
+    },
+    "soil": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:abyss_stone"
+      }
+    },
+    "stone": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:abyss_stone"
+      }
+    },
+    "plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:black_fern"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "therift:red_bulb"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:air"
+          },
+          "weight": 3
+        }
+      ]
+    },
+    "trees": [
+      "therift:pulse_mushroom",
+      "therift:crimson_pulse_mushroom"
+    ],
+    "tree_chance": 0.4,
+    "spring_chance": 0.0,
+    "bridge": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:pulse_mushroom_stem"
+      }
+    },
+    "hanging": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:abyss_tendrils"
+      }
+    },
+    "loot": "therift:chests/rift_ruins/abyss",
+    "chain_chance": 0.55,
+    "land_clearance": 22,
+    "land_chance": 0.35
+  }
+}

@@ -1,10 +1,12 @@
 package fr.luc.therift.dimension.command;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.rift.NaturalRifts;
+import fr.luc.therift.dimension.rift.RiftVoice;
 import fr.luc.therift.dimension.world.CrashIsland;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -31,6 +33,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *     <li>{@code /rift natural open|attempt|status} : ouvre une faille naturelle 8 blocs devant le joueur sans condition,
  *     en tente une avec toutes les conditions, ou affiche ces conditions et la derniere tentative ;</li>
  *     <li>{@code /rift return} : ramene le joueur a son point d'entree, comme la balise de retour ;</li>
+ *     <li>{@code /rift voice [scene]} : joue une scene de la voix du boss final, sans la compter comme entendue ;
+ *     {@code /rift voice reset} les oublie toutes, pour les revoir en jeu ;</li>
  *     <li>{@code /rift giants} : les tres grandes iles (biomes a donjons) les plus proches, avec leur centre ;</li>
  *     <li>{@code /rift map [rayon]} : carte PNG de The Rift (terrain et biomes), voir {@link RiftMap}.</li>
  * </ul>
@@ -61,9 +65,13 @@ public final class DimensionCommands {
                         .then(Commands.literal("open").executes(DimensionCommands::naturalOpen))
                         .then(Commands.literal("attempt").executes(DimensionCommands::naturalAttempt))
                         .then(Commands.literal("status").executes(DimensionCommands::naturalStatus)))
+                .then(voice())
                 .then(Commands.literal("return").requires(DimensionCommands::debug).executes(DimensionCommands::returnHome))
                 .then(Commands.literal("networks").requires(DimensionCommands::debug).executes(DimensionCommands::networks))
                 .then(Commands.literal("giants").requires(DimensionCommands::debug).executes(DimensionCommands::giants))
+                .then(WeatherCommands.storm().requires(DimensionCommands::debug))
+                .then(WeatherCommands.strike().requires(DimensionCommands::debug))
+                .then(WeatherCommands.pulse().requires(DimensionCommands::debug))
                 .then(Commands.literal("map").requires(DimensionCommands::debug)
                         .executes(ctx -> RiftMap.run(ctx, 256))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(16, 1024))
@@ -105,6 +113,25 @@ public final class DimensionCommands {
     private static int naturalStatus(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         final var player = ctx.getSource().getPlayerOrException();
         ctx.getSource().sendSuccess(() -> Component.literal(NaturalRifts.status(player)), false);
+        return 1;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> voice() {
+        final LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("voice").requires(DimensionCommands::debug)
+                .executes(ctx -> speak(ctx, RiftVoice.Scene.DRAGON))
+                .then(Commands.literal("reset").executes(ctx -> {
+                    RiftVoice.forget(ctx.getSource().getPlayerOrException());
+                    ctx.getSource().sendSuccess(() -> Component.literal("Voice scenes forgotten"), false);
+                    return 1;
+                }));
+        for (RiftVoice.Scene scene : RiftVoice.Scene.values()) {
+            node.then(Commands.literal(scene.id()).executes(ctx -> speak(ctx, scene)));
+        }
+        return node;
+    }
+
+    private static int speak(CommandContext<CommandSourceStack> ctx, RiftVoice.Scene scene) throws CommandSyntaxException {
+        RiftVoice.speak(ctx.getSource().getPlayerOrException(), scene);
         return 1;
     }
 

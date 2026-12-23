@@ -1,0 +1,27 @@
+{
+  "values": [
+    "therift:ruin_isles_common",
+    "therift:ruin_reefs_common",
+    "therift:ruin_forest_common",
+    "therift:ruin_crystal_common",
+    "therift:ruin_abyss_common",
+    "therift:ruin_isles_airship_wreck",
+    "therift:ruin_isles_camp",
+    "therift:ruin_isles_standing_stones",
+    "therift:ruin_reefs_aqueduct",
+    "therift:ruin_reefs_terrace_shrine",
+    "therift:ruin_reefs_buried_statue",
+    "therift:ruin_forest_watchtower",
+    "therift:ruin_forest_ossuary",
+    "therift:ruin_forest_fallen_avenue",
+    "therift:ruin_forest_graves",
+    "therift:ruin_crystal_obelisk",
+    "therift:ruin_crystal_observatory",
+    "therift:ruin_crystal_buried_stair",
+    "therift:ruin_crystal_geode_altar",
+    "therift:ruin_abyss_broken_bridge",
+    "therift:ruin_abyss_oozing_altar",
+    "therift:ruin_abyss_cages",
+    "therift:ruin_abyss_palisade"
+  ]
+}

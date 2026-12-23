@@ -550,7 +550,9 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         final int w = (int) Math.ceil(font.width(clipped) * scale);
         final int h = 6;
         final int[][] spots = {
-                {p[0] + 5, p[1] - 3}, {p[0] - 5 - w, p[1] - 3}, {p[0] - w / 2, p[1] - 10}, {p[0] - w / 2, p[1] + 5}};
+                {p[0] + 5, p[1] - 3}, {p[0] - 5 - w, p[1] - 3}, {p[0] - w / 2, p[1] - 10}, {p[0] - w / 2, p[1] + 5},
+                // Un cran plus loin : une ancre au bord, a la hauteur du vaisseau, a un nom qui passerait sous sa fleche.
+                {p[0] - w / 2, p[1] - 16}, {p[0] - w / 2, p[1] + 11}};
         int[] chosen = null;
         for (int[] spot : spots) {
             final int[] box = {Math.max(rx0 + 2, Math.min(rx1 - 2 - w, spot[0])),
@@ -671,9 +673,8 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         }
         final int x = leftPos + RADAR_X;
         final int y = topPos + (otherDimensions().isEmpty() ? DIMS_Y : STATE_Y);
-        CreateStyle.small(graphics, font, Component.literal(font.plainSubstrByWidth(state.getString(),
-                (int) (RADAR_SIZE / 0.8f))), x, y, color, 0.8f);
-        CreateStyle.progress(graphics, x, y + 10, x + RADAR_SIZE, y + 16,
+        final int barY = y + 2 + CreateStyle.fitted(graphics, font, state, x, y, RADAR_SIZE, 2, color, 0.8f);
+        CreateStyle.progress(graphics, x, barY, x + RADAR_SIZE, barY + 6,
                 menu.charging() ? menu.chargeProgress() : 0f, 0xFFB46AE8);
     }
 
@@ -717,8 +718,8 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         final Component state = ok ? Component.translatable("status.therift.ready")
                 : blockingReason(target);
         graphics.fill(x + 3, ly + 2, x + 8, ly + 7, ok ? CreateStyle.GOOD : CreateStyle.BAD);
-        CreateStyle.small(graphics, font, Component.literal(font.plainSubstrByWidth(state.getString(),
-                (int) ((COL_W - 12) / 0.85f))), x + 11, ly + 1, ok ? CreateStyle.GOOD : CreateStyle.BAD, 0.85f);
+        CreateStyle.fitted(graphics, font, state, x + 11, ly + 1, COL_W - 12, 1,
+                ok ? CreateStyle.GOOD : CreateStyle.BAD, 0.85f);
     }
 
     /** Direction de l'ancre : rose des vents et ecart au cap du vaisseau. */

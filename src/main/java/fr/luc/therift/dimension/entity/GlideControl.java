@@ -30,6 +30,9 @@ final class GlideControl extends MoveControl {
             stop();
             return;
         }
+        if (Flight.thrownBack(mob)) {
+            return;
+        }
         if (operation != Operation.MOVE_TO) {
             mob.setDeltaMovement(mob.getDeltaMovement().scale(0.9));
             mob.setXRot(mob.getXRot() * 0.9f);

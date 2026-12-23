@@ -31,14 +31,14 @@
       {
         "type": "therift:rift_gleaner",
         "weight": 8,
-        "minCount": 3,
-        "maxCount": 5
+        "minCount": 2,
+        "maxCount": 4
       },
       {
         "type": "therift:cloud_bird",
         "weight": 8,
-        "minCount": 2,
-        "maxCount": 4
+        "minCount": 1,
+        "maxCount": 3
       },
       {
         "type": "therift:rift_ray",
@@ -51,14 +51,14 @@
       {
         "type": "therift:rift_firefly",
         "weight": 8,
-        "minCount": 4,
-        "maxCount": 8
+        "minCount": 2,
+        "maxCount": 5
       },
       {
         "type": "therift:prism_moth",
         "weight": 8,
-        "minCount": 3,
-        "maxCount": 6
+        "minCount": 2,
+        "maxCount": 4
       },
       {
         "type": "therift:isle_glider",
@@ -71,16 +71,17 @@
       {
         "type": "therift:rift_fish",
         "weight": 10,
-        "minCount": 3,
-        "maxCount": 6
+        "minCount": 2,
+        "maxCount": 3
       }
     ]
   },
-  "creature_spawn_probability": 0.08,
+  "creature_spawn_probability": 0.05,
   "spawn_costs": {},
   "carvers": {
     "air": [
-      "therift:rift_caves_giant"
+      "therift:rift_caves_giant",
+      "therift:rift_halls"
     ]
   },
   "features": [
@@ -89,20 +90,26 @@
       "therift:rift_water_lake"
     ],
     [
-      "therift:stone_arch_reefs"
+      "therift:stone_arch_reefs",
+      "therift:micro_island_reefs",
+      "therift:terraced_pools"
     ],
     [],
-    [
-      "therift:ruin_isles"
-    ],
+    [],
     [],
     [
       "therift:ore_ember_crystal_ore_rift_reefs",
+      "therift:exposed_ember_crystal_ore_rift_reefs",
       "therift:ore_rift_iron_ore_rift_reefs",
+      "therift:exposed_rift_iron_ore_rift_reefs",
       "therift:ore_rift_copper_ore_rift_reefs",
+      "therift:exposed_rift_copper_ore_rift_reefs",
       "therift:ore_rift_zinc_ore_rift_reefs",
+      "therift:exposed_rift_zinc_ore_rift_reefs",
       "therift:ore_rift_gold_ore_rift_reefs",
-      "therift:ore_rift_lapis_ore_rift_reefs"
+      "therift:exposed_rift_gold_ore_rift_reefs",
+      "therift:ore_rift_lapis_ore_rift_reefs",
+      "therift:exposed_rift_lapis_ore_rift_reefs"
     ],
     [
       "therift:rift_clouds"

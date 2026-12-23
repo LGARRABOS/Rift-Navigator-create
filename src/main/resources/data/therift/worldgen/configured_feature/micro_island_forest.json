@@ -1,0 +1,81 @@
+{
+  "type": "therift:micro_island",
+  "config": {
+    "top": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:rift_ash"
+      }
+    },
+    "soil": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:rift_ash"
+      }
+    },
+    "stone": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:rift_slate",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:dead_rift_bush"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "therift:ash_mushroom"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:air"
+          },
+          "weight": 3
+        }
+      ]
+    },
+    "trees": [
+      "therift:bone_tree",
+      "therift:petrified_tree"
+    ],
+    "tree_chance": 0.4,
+    "spring_chance": 0.0,
+    "bridge": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:bone_log",
+        "Properties": {
+          "axis": "x"
+        }
+      }
+    },
+    "hanging": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:rift_ivy",
+        "Properties": {
+          "up": "true",
+          "north": "false",
+          "east": "false",
+          "south": "false",
+          "west": "false"
+        }
+      }
+    },
+    "loot": "therift:chests/rift_ruins/forest",
+    "chain_chance": 0.55,
+    "land_clearance": 22,
+    "land_chance": 0.35
+  }
+}

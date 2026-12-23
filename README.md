@@ -134,7 +134,7 @@ la clé, et ne peuvent venir que s'ils sont cochés.
 
 ## Tester le jalon 2b en jeu
 
-Le coût d'un saut se compte en unités de charge (UC) : `C = ⌈(4 + D/250) × (1 + N/1000) × k⌉`, arrondi au multiple de 8 supérieur (cellules entières), avec D la distance
+Le coût d'un saut se compte en unités de charge (UC) : `C = (4 + D/250) × (1 + N/1000) × k`, arrondi au multiple de 8 supérieur (cellules entières) et plafonné à 96 UC (12 cellules de 8 UC). Au-delà de 2 000 blocs, D est remplacé par `2 000 × (2 × √(D/2 000) − 1)` : les longs trajets coûtent de moins en moins par bloc. D est la distance
 (équivalent Overworld), N le nombre de blocs du vaisseau et k = 1,5 si le saut change de dimension. Une cellule vaut
 8 UC ; le générateur a 12 logements. Chaque saut vide entièrement les cellules qu'il utilise (les moins chargées
 d'abord). Le chargeur de cellules arrive au jalon 4 : en attendant, les cellules pleines viennent de l'onglet créatif.
@@ -149,10 +149,10 @@ d'abord). Le chargeur de cellules arrive au jalon 4 : en attendant, les cellules
 | 6. Saut payé | Sauter vers une ancre à ~300 blocs | « Saut réussi …, N UC consommées » ; la cellule utilisée est vide (barre vide, nom « (vide) ») |
 | 7. Pas assez | Après la recharge, sauter sans cellule pleine | Bouton Sauter grisé, infobulle « cellules insuffisantes » |
 | 8. Inter-dimensions | Saut vers une ancre tier 2 du Nether | Coût multiplié par 1,5 par rapport à la même distance |
-| 9. Trop loin | Ancre à plus de ~23 000 blocs (petit vaisseau) | « hors de portée : plus que 12 cellules pleines » |
+| 9. Très loin | Ancre à 1 000 000 de blocs | Coût de 96 UC, saut possible avec 12 cellules de 8 UC pleines (vortex de 5 min, durée maximale) |
 | 10. Entonnoir | Entonnoir posé sur le générateur, cellules dedans | Les cellules entrent dans les logements |
 | 11. Casser le générateur | Casser un générateur qui contient des cellules | Les cellules tombent au sol |
-| 12. Minerai | Aller dans l'End (`/execute in minecraft:the_end run tp @s 100 80 0`), creuser la pierre de l'End | Filons violets assez courants ; pioche en fer minimum ; 1-2 fragments, Fortune applicable, Toucher de soie rend le minerai |
+| 12. Minerai | Aller dans l'End (`/execute in minecraft:the_end run tp @s 1500 80 0`) sur une île extérieure, creuser la pierre de l'End | Filons violets assez courants ; pioche en fer minimum ; 1-2 fragments, Fortune applicable, Toucher de soie rend le minerai |
 
 ## Tester le jalon 2c en jeu
 

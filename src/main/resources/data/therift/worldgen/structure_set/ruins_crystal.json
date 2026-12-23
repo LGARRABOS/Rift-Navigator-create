@@ -1,0 +1,35 @@
+{
+  "structures": [
+    {
+      "structure": "therift:ruin_crystal_common",
+      "weight": 2
+    },
+    {
+      "structure": "therift:ruin_crystal_obelisk",
+      "weight": 1
+    },
+    {
+      "structure": "therift:ruin_crystal_observatory",
+      "weight": 4
+    },
+    {
+      "structure": "therift:ruin_crystal_buried_stair",
+      "weight": 6
+    },
+    {
+      "structure": "therift:ruin_crystal_geode_altar",
+      "weight": 4
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 5,
+    "separation": 2,
+    "salt": 72026103,
+    "locate_offset": [
+      8,
+      0,
+      8
+    ]
+  }
+}

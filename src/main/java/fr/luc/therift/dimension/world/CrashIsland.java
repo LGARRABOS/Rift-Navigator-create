@@ -16,7 +16,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.material.Fluids;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -100,6 +105,51 @@ public final class CrashIsland {
             GEN_CACHE.put(key, template);
         }
         return template;
+    }
+
+    /** Haut de l'ile par colonne de chaque tuile (y relatif, -1 = colonne vide), calcule une fois par tuile. */
+    private static final Map<Long, short[]> FOOTPRINT = new HashMap<>();
+
+    private static synchronized short[] footprint(StructureTemplateManager manager, int i, int j) {
+        final long key = key(i, j);
+        short[] top = FOOTPRINT.get(key);
+        if (top != null) {
+            return top;
+        }
+        top = new short[TILE * TILE];
+        Arrays.fill(top, (short) -1);
+        StructureTemplate template = GEN_CACHE.get(key);
+        if (template == null) {
+            final ResourceLocation id = tileId(i, j);
+            template = manager.get(id).orElse(null);
+            manager.remove(id);
+        }
+        if (template != null) {
+            // l'air n'est pas stocke : chaque bloc du gabarit compte
+            final ListTag blocks = template.save(new CompoundTag()).getList("blocks", Tag.TAG_COMPOUND);
+            for (int k = 0; k < blocks.size(); k++) {
+                final ListTag p = blocks.getCompound(k).getList("pos", Tag.TAG_INT);
+                final int x = p.getInt(0), y = p.getInt(1), z = p.getInt(2);
+                if (x >= 0 && x < TILE && z >= 0 && z < TILE && y > top[z * TILE + x]) {
+                    top[z * TILE + x] = (short) y;
+                }
+            }
+        }
+        FOOTPRINT.put(key, top);
+        return top;
+    }
+
+    /**
+     * Y du plus haut bloc de l'ile de crash dans la colonne (x, z), d'apres les tuiles (meme pas encore posees), ou
+     * {@link Integer#MIN_VALUE} hors de l'ile. Sert aux micro-iles, pour ne jamais toucher l'ile.
+     */
+    static int islandTop(StructureTemplateManager manager, int x, int z) {
+        final int lx = x - RiftWorld.ISLAND_ORIGIN.getX(), lz = z - RiftWorld.ISLAND_ORIGIN.getZ();
+        if (lx < 0 || lz < 0 || lx >= RiftWorld.ISLAND_SX || lz >= RiftWorld.ISLAND_SZ) {
+            return Integer.MIN_VALUE;
+        }
+        final short y = footprint(manager, lx / TILE, lz / TILE)[(lz % TILE) * TILE + lx % TILE];
+        return y < 0 ? Integer.MIN_VALUE : RiftWorld.ISLAND_ORIGIN.getY() + y;
     }
 
     static synchronized void chunkDone(int i, int j) {

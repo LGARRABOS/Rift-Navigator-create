@@ -1,0 +1,8 @@
+{
+  "feature": "therift:chasm_rim",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

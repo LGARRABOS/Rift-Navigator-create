@@ -57,7 +57,10 @@ public final class RiftSky extends DimensionSpecialEffects {
     /** Demi-ouverture du tourbillon autour du zenith, en radians (~55 degres). */
     private static final float VORTEX_ANGLE = 0.96f;
     /** Montee et descente de la phase sombre, en ticks. */
-    private static final float RAMP = 40f;
+    private static final float RAMP = 300f; // 15 s (2 s quand le cycle durait 40 s)
+
+    private static long lastFrame;
+    private static float stormClock;
 
     public RiftSky() {
         super(Float.NaN, false, SkyType.NONE, false, false);
@@ -70,7 +73,11 @@ public final class RiftSky extends DimensionSpecialEffects {
 
     /** 0 pendant le calme, 1 au plus noir de la phase sombre, avec des rampes de {@link #RAMP} ticks. */
     public static float darkness(Level level, float partialTick) {
-        final float p = (level.getGameTime() % RiftPulse.PERIOD) + partialTick;
+        return Math.max(pulse(level, partialTick), 0.75f * fr.luc.therift.dimension.world.RiftWeather.storm(level, partialTick));
+    }
+
+    private static float pulse(Level level, float partialTick) {
+        final float p = Math.floorMod(RiftPulse.time(level), RiftPulse.PERIOD) + partialTick;
         final float start = RiftPulse.PERIOD - RiftPulse.DARK;
         if (p < start - RAMP) {
             return 0f;
@@ -84,15 +91,26 @@ public final class RiftSky extends DimensionSpecialEffects {
         return Math.max(0f, (RiftPulse.PERIOD - p) / RAMP);
     }
 
+    /**
+     * Voute et brouillard : presque noirs au plus sombre (Luc, 23 decembre 2026 : « on ne voit pas vraiment de
+     * difference entre le jour et la nuit » ; avant, 0,5).
+     */
     private static float glow(Level level, float partialTick) {
-        return 1f - 0.5f * darkness(level, partialTick);
+        return 1f - 0.8f * darkness(level, partialTick);
+    }
+
+    /** Aurores, trainees, eclats et eclairs du tourbillon : plus lumineux dans la phase sombre, par contraste. */
+    private static float shine(Level level, float partialTick) {
+        return 1f + 0.9f * darkness(level, partialTick);
     }
 
     @Override
     public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
         final ClientLevel level = Minecraft.getInstance().level;
         final float g = level == null ? 1f : glow(level, 0f);
-        return fogColor.scale(g);
+        final Vec3 color = fogColor.scale(g);
+        // eclair de tempete : le brouillard blanchit un instant
+        return level != null && level.getSkyFlashTime() > 0 ? color.lerp(new Vec3(0.85, 0.8, 1.0), 0.55) : color;
     }
 
     @Override
@@ -126,9 +144,10 @@ public final class RiftSky extends DimensionSpecialEffects {
     @Override
     public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float blockLightRedFlicker,
                                      float skyLight, int pixelX, int pixelY, Vector3f colors) {
-        // Lumiere du ciel teintee de violet, plus faible pendant la phase sombre ; la lumiere des blocs reste.
-        final float sky = pixelY / 15f;
-        final float dim = 1f - 0.45f * darkness(level, partialTicks) * sky;
+        // Lumiere du ciel teintee de violet, tres baissee pendant la phase sombre (8 % au plus noir avant le gamma, environ 20 % a l'ecran, pas le noir
+        // total) ; la ou la lumiere des blocs domine, presque rien ne change : lanternes, champignons et cristaux ressortent.
+        final float sky = pixelY / 15f, block = pixelX / 15f;
+        final float dim = 1f - 0.92f * darkness(level, partialTicks) * sky * (1f - 0.9f * block);
         final float tint = 1f - 0.12f * sky;
         colors.set(Mth.clamp(colors.x() * dim, 0f, 1f), Mth.clamp(colors.y() * dim * tint, 0f, 1f),
                 Mth.clamp(colors.z() * dim, 0f, 1f));
@@ -140,15 +159,23 @@ public final class RiftSky extends DimensionSpecialEffects {
         final PoseStack pose = new PoseStack();
         pose.mulPose(modelViewMatrix);
         final Matrix4f m = pose.last().pose();
-        final float seconds = (level.getGameTime() + partialTick) / 20f;
+        // pendant une tempete, le ciel s'agite : son horloge avance plus vite (temps ajoute, sans saut)
+        final long now = System.nanoTime();
+        final float dt = lastFrame == 0 ? 0f : Math.min(0.1f, (now - lastFrame) / 1e9f);
+        lastFrame = now;
+        stormClock += dt * 2.5f * fr.luc.therift.dimension.world.RiftWeather.storm(level, partialTick);
+        final float seconds = (level.getGameTime() + partialTick) / 20f + stormClock;
         final float glow = glow(level, partialTick);
+        final float shine = shine(level, partialTick);
+        final float dark = darkness(level, partialTick);
         final Vec3 cam = camera.getPosition();
         SkyTextures.init();
         final Vec3 sky = level.getSkyColor(cam, partialTick);
-        tintR = (float) sky.x;
-        tintG = (float) sky.y;
-        tintB = (float) sky.z;
-        final float lum = Mth.clamp((tintR + tintG + tintB) / 3f / 0.55f, 0.2f, 1f);
+        final float lum = Mth.clamp((float) (sky.x + sky.y + sky.z) / 3f / 0.55f, 0.2f, 1f);
+        // phase sombre : la voute vire au violet profond
+        tintR = Mth.lerp(dark, (float) sky.x, 0.42f);
+        tintG = Mth.lerp(dark, (float) sky.y, 0.16f);
+        tintB = Mth.lerp(dark, (float) sky.z, 0.62f);
 
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
@@ -164,21 +191,21 @@ public final class RiftSky extends DimensionSpecialEffects {
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         for (int k = 0; k < AURORAS; k++) {
-            aurora(buffer, m, k, seconds, glow * lum);
+            aurora(buffer, m, k, seconds, shine * lum);
         }
         for (int k = 0; k < STREAKS; k++) {
-            streak(buffer, m, k, seconds, glow);
+            streak(buffer, m, k, seconds, shine);
         }
-        sparkles(buffer, m, seconds, glow);
+        sparkles(buffer, m, seconds, shine * (1f + 0.6f * dark));
         draw(buffer);
 
         // Couches texturees : tourbillon au zenith, mer de nuages dessous, nuages au-dessus (du plus loin au plus pres)
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         final float flash = flash(seconds);
         RenderSystem.setShaderTexture(0, SkyTextures.SWIRL);
-        vortex(m, seconds, glow * lum, flash);
+        vortex(m, seconds, Mth.lerp(dark, 1f, 0.8f) * lum, Math.min(1f, flash * shine));
         RenderSystem.setShaderTexture(0, SkyTextures.CLOUDS);
-        cloudLayer(m, cam, LOW_CLOUDS_Y, seconds, glow * lum, 0.85f, 900f, -0.004f, 0.0025f,
+        cloudLayer(m, cam, LOW_CLOUDS_Y, seconds, glow * lum, 0.85f + 0.15f * dark, 900f, -0.004f, 0.0025f,
                 new float[]{0.55f, 0.32f, 0.85f}, new float[]{0.30f, 0.12f, 0.45f});
         cloudLayer(m, cam, HIGH_CLOUDS_Y, seconds, glow * lum, 0.6f, 520f, 0.009f, 0.004f,
                 new float[]{0.75f, 0.45f, 0.95f}, new float[]{0.22f, 0.10f, 0.32f});

@@ -1,6 +1,7 @@
 package fr.luc.therift.dimension.network;
 
 import fr.luc.therift.dimension.client.RiftPassage;
+import fr.luc.therift.dimension.client.RiftVoiceOverlay;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -15,5 +16,9 @@ public final class DimensionNetwork {
         final PayloadRegistrar registrar = event.registrar(VERSION);
         registrar.playToClient(PassagePayload.TYPE, PassagePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> RiftPassage.start(payload.minMillis(), payload.otherLevel())));
+        registrar.playToClient(RiftStatePayload.TYPE, RiftStatePayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
+                fr.luc.therift.dimension.world.RiftWeather.receive(payload.pulseOffset(), payload.stormStart(), payload.stormEnd())));
+        registrar.playToClient(VoicePayload.TYPE, VoicePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> RiftVoiceOverlay.start(payload.lines(), payload.chat())));
     }
 }

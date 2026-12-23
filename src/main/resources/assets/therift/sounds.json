@@ -153,6 +153,30 @@
     ],
     "subtitle": "subtitles.therift.navigation.flywheel_spin"
   },
+  "dimension.voice": {
+    "sounds": [
+      "therift:dimension/voice_1",
+      "therift:dimension/voice_2",
+      "therift:dimension/voice_3"
+    ],
+    "subtitle": "subtitles.therift.dimension.voice"
+  },
+  "dimension.voice_letter": {
+    "sounds": [
+      "therift:dimension/voice_letter_1",
+      "therift:dimension/voice_letter_2",
+      "therift:dimension/voice_letter_3",
+      "therift:dimension/voice_letter_4"
+    ]
+  },
+  "dimension.voice_music": {
+    "sounds": [
+      {
+        "name": "therift:dimension/voice_music",
+        "stream": true
+      }
+    ]
+  },
   "dimension.music.abyss": {
     "sounds": [
       {

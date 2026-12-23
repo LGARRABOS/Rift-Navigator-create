@@ -38,9 +38,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public abstract class RiftMonster extends Monster {
     private static final ResourceLocation TUNING = TheRift.id("config");
-    private static final double CROWD = 48;
+    private static final double CROWD = 64;
     /** Une tentative d'apparition sur ce nombre aboutit pendant la phase sombre, deux fois moins sinon. */
-    private static final int RARITY = 12;
+    private static final int RARITY = 20;
 
     /** Cris provisoires, pris dans le jeu. */
     record Voice(@Nullable SoundEvent ambient, SoundEvent hurt, SoundEvent death, float pitch) {
@@ -64,9 +64,18 @@ public abstract class RiftMonster extends Monster {
         // il fait toujours jour : sans ce frein, le plafond du jeu (70) serait plein en trois secondes, partout, tout le temps
         final boolean dark = !RiftPulse.lit(level.getLevel());
         final int crowd = DimensionConfig.MONSTER_CROWD.get();
-        return random.nextInt(dark ? RARITY : RARITY * 2) == 0 && !level.getBiome(pos).is(RiftWorld.CRASH_ISLAND)
-                && level.getLevel().getEntitiesOfClass(RiftMonster.class, new AABB(pos).inflate(CROWD)).size()
-                < (dark ? crowd : (crowd + 1) / 2);
+        final int most = dark ? crowd : (crowd + 1) / 2;
+        if (random.nextInt(dark ? RARITY : RARITY * 2) != 0 || level.getBiome(pos).is(RiftWorld.CRASH_ISLAND)
+                || count(level, Vec3.atCenterOf(pos), CROWD) >= most) {
+            return false;
+        }
+        // et trois fois ce nombre au plus autour du joueur, aussi loin qu'il en apparait
+        final Player player = level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 160, false);
+        return player == null || count(level, player.position(), 128) < most * 3;
+    }
+
+    private static int count(ServerLevelAccessor level, Vec3 around, double range) {
+        return level.getLevel().getEntitiesOfClass(RiftMonster.class, AABB.ofSize(around, range * 2, range * 2, range * 2)).size();
     }
 
     /** Cibles communes, et promenade pour celles qui marchent. */

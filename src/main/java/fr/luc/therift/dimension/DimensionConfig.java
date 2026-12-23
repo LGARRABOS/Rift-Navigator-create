@@ -34,6 +34,13 @@ public final class DimensionConfig {
     public static final ModConfigSpec.DoubleValue MONSTER_HEALTH;
     public static final ModConfigSpec.DoubleValue MONSTER_DAMAGE;
     public static final ModConfigSpec.IntValue MONSTER_CROWD;
+    public static final ModConfigSpec.DoubleValue WHALE_MINUTES;
+    public static final ModConfigSpec.DoubleValue STORM_AVERAGE_MINUTES;
+    public static final ModConfigSpec.IntValue STORM_MIN_SECONDS;
+    public static final ModConfigSpec.IntValue STORM_MAX_SECONDS;
+    public static final ModConfigSpec.DoubleValue STORM_STRIKE_SECONDS;
+    public static final ModConfigSpec.DoubleValue STORM_DAMAGE;
+    public static final ModConfigSpec.BooleanValue STORM_RECHARGE;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -81,8 +88,25 @@ public final class DimensionConfig {
         b.comment("Creatures hostiles de The Rift", "Hostile creatures of The Rift").push("monsters");
         MONSTER_HEALTH = b.comment("Multiplicateur de leur vie", "Health multiplier").defineInRange("healthFactor", 1.0, 0.1, 20.0);
         MONSTER_DAMAGE = b.comment("Multiplicateur de leurs degats", "Damage multiplier").defineInRange("damageFactor", 1.0, 0.0, 20.0);
-        MONSTER_CROWD = b.comment("Pendant la phase sombre, aucune n'apparait la ou il y en a deja autant a 48 blocs a la ronde ; moitie moins sinon (0 : aucune)",
-                "In the dark phase, none spawns where this many already are within 48 blocks; half as many otherwise (0: none)").defineInRange("maxNearby", 12, 0, 200);
+        MONSTER_CROWD = b.comment("Pendant la phase sombre, aucune n'apparait la ou il y en a deja autant a 64 blocs a la ronde ; trois fois plus au total autour du joueur ; moitie moins sinon (0 : aucune)",
+                "In the dark phase, none spawns where this many already are within 64 blocks, or three times as many around the player; half as many otherwise (0: none)").defineInRange("maxNearby", 12, 0, 200);
+        b.pop();
+        b.comment("Baleines des nues", "Sky Whales").push("whales");
+        WHALE_MINUTES = b.comment("Minutes, en moyenne, avant que la suivante passe pres d'un joueur (0 : aucune)",
+                "Average minutes before the next one passes near a player (0: none)").defineInRange("averageMinutes", 3.0, 0.0, 600.0);
+        b.pop();
+        b.comment("Tempetes de faille : brouillard, eclairs qui blessent et rechargent les cellules laissees a l'air libre",
+                "Rift storms: fog, lightning that hurts and recharges cells left in the open").push("storms");
+        STORM_AVERAGE_MINUTES = b.comment("Minutes, en moyenne, entre deux tempetes quand un joueur est dans The Rift (0 : aucune)",
+                "Average minutes between two storms while a player is in The Rift (0: none)").defineInRange("averageMinutes", 45.0, 0.0, 10000.0);
+        STORM_MIN_SECONDS = b.comment("Duree minimale, en secondes", "Minimum length, in seconds").defineInRange("minSeconds", 150, 10, 3600);
+        STORM_MAX_SECONDS = b.comment("Duree maximale, en secondes", "Maximum length, in seconds").defineInRange("maxSeconds", 330, 10, 3600);
+        STORM_STRIKE_SECONDS = b.comment("Secondes, en moyenne, entre deux eclairs pres d'un joueur",
+                "Average seconds between two lightning strikes near a player").defineInRange("strikeSeconds", 6.0, 1.0, 600.0);
+        STORM_DAMAGE = b.comment("Degats d'un eclair (points de vie) a 3 blocs", "Damage of a strike within 3 blocks (health points)")
+                .defineInRange("strikeDamage", 5.0, 0.0, 100.0);
+        STORM_RECHARGE = b.comment("Un eclair remplit les cellules de faille a 4 blocs (au sol, ou dans un coffre a ciel ouvert)",
+                "A strike fills rift cells within 4 blocks (on the ground, or in a container under the open sky)").define("rechargeCells", true);
         b.pop();
         SPEC = b.build();
     }

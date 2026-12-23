@@ -4,8 +4,20 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Once the Ender Dragon has fallen, something vast in The Rift opens its eye and speaks to each player, once. The world sinks into
+  black fog, its own music takes over, and you cannot move or be hurt until it is done.
+- It speaks again, once per player each time: when you first enter The Rift, first die there, first set foot in the Abyss and
+  first come home. Lines for the three dungeon bosses are ready for when the bosses arrive.
+- If the voice catches you in mid-air (gliding or falling), you are held in place, get your momentum back when it ends, and take no
+  damage on that landing.
+- Rift Ore no longer generates on the dragon's island, only on the outer End islands.
+- **Very long jumps**: the 100,000 block limit is gone, distance costs less and less per block beyond 2,000 blocks, and a jump
+  never costs more than 96 CU (a generator full of basic cells). Settings: `jumps.rangeLimit` (0 = no limit, replaces
+  `maxRange`), `cost.fullPriceDistance` and `cost.maxCost`.
+- Navigation console: long messages are no longer cut off, and an anchor's name no longer hides under the ship arrow.
 - **Natural rifts** (off by default, `naturalRifts.enabled` in `therift-dimension-server.toml`): once the Ender Dragon has been
-  defeated, a rift sometimes opens near a player, pulls them in and drops them on the crash island.
+  defeated, a rift sometimes opens near a player, pulls them in and drops them on the crash island. Run while you are far: within
+  4.5 blocks there is no escape, and walls or holes will not save you.
 - Dying in The Rift keeps inventory and experience; you wake up in your bed there, or in the colony.
 - The Distress Beacon opens a rift for your friends where you came in; the Return Beacon brings you home.
 - **Rift machines**: the condenser gathers rift energy in The Rift or burns rift dust and crystals; conduits carry it to the
@@ -19,6 +31,12 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - **Hostile creatures** in the three dungeon biomes, twice as frequent when the rift goes dark: Petrified Sentinel, Crystal Bramble
   and Bark Larva; Shard Swarm, Prismatic Strider and Crystal Shooter; Abyss Prowler, Void Jelly and Torn Shade. Health, damage and
   numbers are set in the `monsters` section of the config. None spawns on the crash island.
+- About half as many creatures around the player, peaceful and hostile, with a limit per species. Only flying creatures live on the
+  crash island.
+- The Petrified Sentinel is now knocked back when hit, and flying creatures keep the momentum of a hit.
+- Fixed: hanging roots grew under leaves and dropped to the ground as items in newly explored areas.
+- Sky Whales now pass near each player every three minutes or so (`whales.averageMinutes`), and no longer stall at the edge of the
+  simulated area.
 - Converters turn Create rotation into rift energy and back (a quarter is lost each way), and rift machines also read
   crushing, milling, pressing, mixing and mechanical crafting recipes. Sequenced assembly is not supported.
 - New Rift Alloy (ingot, nugget, sheet), the metal of the rift machines.

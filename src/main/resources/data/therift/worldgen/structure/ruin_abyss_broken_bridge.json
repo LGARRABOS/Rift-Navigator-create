@@ -1,0 +1,11 @@
+{
+  "type": "therift:ruin",
+  "biomes": [
+    "therift:abyss"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "ruin": "broken_bridge",
+  "loot": "therift:chests/rift_ruins/abyss"
+}

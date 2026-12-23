@@ -1,0 +1,31 @@
+{
+  "structures": [
+    {
+      "structure": "therift:ruin_reefs_common",
+      "weight": 2
+    },
+    {
+      "structure": "therift:ruin_reefs_aqueduct",
+      "weight": 5
+    },
+    {
+      "structure": "therift:ruin_reefs_terrace_shrine",
+      "weight": 4
+    },
+    {
+      "structure": "therift:ruin_reefs_buried_statue",
+      "weight": 2
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 5,
+    "separation": 2,
+    "salt": 72026101,
+    "locate_offset": [
+      8,
+      0,
+      8
+    ]
+  }
+}

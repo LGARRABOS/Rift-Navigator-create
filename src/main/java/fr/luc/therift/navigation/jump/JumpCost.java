@@ -5,8 +5,9 @@ import fr.luc.therift.navigation.RiftConfig;
 /**
  * Prix d'un saut. Les coefficients sont dans {@link RiftConfig}.
  * <ul>
- *     <li>Cellules (distance) : {@code C = ceil((4 + D / 250) x (1 + N / 1000) x k_dim)} unites de charge (UC),
- *     D distance horizontale en equivalent Overworld, N blocs du vaisseau, k_dim = 1,5 entre deux dimensions.</li>
+ *     <li>Cellules (distance) : {@code C = min(96, (4 + D' / 250) x (1 + N / 1000) x k_dim)} unites de charge (UC),
+ *     D' distance facturee ({@link #billedDistance}), N blocs du vaisseau, k_dim = 1,5 entre deux dimensions. Le plafond
+ *     est un generateur plein de cellules simples (demande de Luc, 23 decembre 2026).</li>
  *     <li>Rotation (charge) : {@code E = 128 x (1 + N / 500)} kSU.s, aspires a 16 384 SU.</li>
  * </ul>
  */
@@ -25,13 +26,22 @@ public final class JumpCost {
 
     /** @param connector saut vers une ancre connecteur (alignement et verrouillage : x {@code cost.connector}) */
     public static int cost(int distance, int shipBlocks, boolean crossDimension, boolean connector) {
-        final double c = (RiftConfig.COST_BASE.get() + distance / RiftConfig.COST_BLOCKS_PER_UNIT.get())
+        final double c = (RiftConfig.COST_BASE.get() + billedDistance(distance) / RiftConfig.COST_BLOCKS_PER_UNIT.get())
                 * (1.0 + shipBlocks / RiftConfig.COST_SHIP_SIZE_DIVISOR.get())
                 * (crossDimension ? RiftConfig.COST_CROSS_DIMENSION.get() : 1.0)
                 * (connector ? RiftConfig.COST_CONNECTOR.get() : 1.0);
-        final int units = Math.max(1, (int) Math.ceil(c - 1e-9));
+        final int units = (int) Math.ceil(Math.max(1.0, Math.min(RiftConfig.COST_MAX.get(), c - 1e-9)));
         final int cell = fr.luc.therift.dimension.content.RiftCellItem.CAPACITY;
         return (units + cell - 1) / cell * cell;
+    }
+
+    /**
+     * Distance facturee : la distance reelle jusqu'a {@code cost.fullPriceDistance}, puis une croissance en racine
+     * carree (raccordee sans saut ni cassure) pour que les longs trajets coutent de moins en moins par bloc.
+     */
+    private static double billedDistance(int distance) {
+        final double full = RiftConfig.COST_FULL_PRICE_DISTANCE.get();
+        return distance <= full ? distance : full * (2.0 * Math.sqrt(distance / full) - 1.0);
     }
 
     /** Energie de rotation a accumuler avant d'ouvrir la faille, en SU.s. */

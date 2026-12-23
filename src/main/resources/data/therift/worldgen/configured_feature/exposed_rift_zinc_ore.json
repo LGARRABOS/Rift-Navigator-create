@@ -1,0 +1,72 @@
+{
+  "type": "therift:exposed_ore",
+  "config": {
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:riftstone"
+        },
+        "state": {
+          "Name": "therift:rift_zinc_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:abyss_stone"
+        },
+        "state": {
+          "Name": "therift:rift_zinc_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:rift_slate"
+        },
+        "state": {
+          "Name": "therift:rift_zinc_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:banded_stone"
+        },
+        "state": {
+          "Name": "therift:rift_zinc_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:pink_banded_stone"
+        },
+        "state": {
+          "Name": "therift:rift_zinc_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:white_banded_stone"
+        },
+        "state": {
+          "Name": "therift:rift_zinc_ore"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "therift:mauve_banded_stone"
+        },
+        "state": {
+          "Name": "therift:rift_zinc_ore"
+        }
+      }
+    ],
+    "size": 9,
+    "discard_chance_on_air_exposure": 0.0
+  }
+}

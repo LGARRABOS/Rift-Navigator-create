@@ -112,6 +112,85 @@ def recipes():
 
 # Failles a pied et balises (dimension/rift, DistressBeaconItem, ReturnBeaconItem) : cle -> (francais, anglais)
 TEXTS = {
+    # voix du boss final (rift/RiftVoice) : <scene>_<replique>
+    "voice.therift.dragon_1": (
+        "Le dragon est tombé...",
+        "The dragon has fallen..."),
+    "voice.therift.dragon_2": (
+        "Pauvre créature. C'est lui qui gardait ma porte fermée.",
+        "Poor creature. It was the one keeping my door shut."),
+    "voice.therift.dragon_3": (
+        "Je te vois, maintenant. Chacun de tes pas fait trembler le voile.",
+        "I can see you now. Every step you take makes the veil tremble."),
+    "voice.therift.dragon_4": (
+        "Bientôt, le ciel se déchirera près de toi. Tu courras. Ils courent tous.",
+        "Soon the sky will tear open beside you. You will run. They all do."),
+    "voice.therift.dragon_4_jump": (
+        "Un jour, l'un de tes sauts ne finira pas où tu l'attends. Il finira chez moi.",
+        "One day, one of your jumps will not end where you expect. It will end with me."),
+    "voice.therift.dragon_5": (
+        "Mes failles sont patientes... et moi, j'ai faim.",
+        "My rifts are patient... and I am hungry."),
+    "voice.therift.entry_1": (
+        "Enfin. Te voilà chez moi.",
+        "At last. You are in my home."),
+    "voice.therift.entry_2": (
+        "D'autres sont tombés avant toi. Leurs épaves dorment encore sur mes îles.",
+        "Others fell before you. Their wrecks still sleep on my islands."),
+    "voice.therift.entry_3": (
+        "Cherche la sortie, petite chose. J'aime quand ça se débat.",
+        "Go on, look for the way out, little thing. I like it when they struggle."),
+    "voice.therift.death_1": (
+        "Déjà mort ?",
+        "Dead already?"),
+    "voice.therift.death_2": (
+        "Non. Ici, on ne meurt pas sans ma permission. Relève-toi.",
+        "No. Nobody dies here without my leave. Get up."),
+    "voice.therift.abyss_1": (
+        "Tu sens ce froid ? C'est mon souffle.",
+        "Do you feel that cold? It is my breath."),
+    "voice.therift.abyss_2": (
+        "Mes îles s'arrêtent ici. Plus bas, il n'y a que moi.",
+        "My islands end here. Further down, there is only me."),
+    "voice.therift.return_1": (
+        "Tu crois être parti ?",
+        "Do you think you have left?"),
+    "voice.therift.return_2": (
+        "Regarde bien ton ombre, ce soir. J'y ai laissé un œil.",
+        "Watch your shadow tonight. I left an eye in it."),
+    "voice.therift.boss_forest_1": (
+        "Mon Gardien... Il veillait sur cette forêt depuis qu'elle est de pierre.",
+        "My Guardian... It watched over this forest ever since it turned to stone."),
+    "voice.therift.boss_forest_2": (
+        "Ce fragment que tu ramasses vient de moi. Je le sens battre dans ta main.",
+        "That fragment you are picking up is a piece of me. I can feel it beating in your hand."),
+    "voice.therift.boss_forest_3": (
+        "Garde-le. Il te mènera jusqu'à ma porte.",
+        "Keep it. It will lead you to my door."),
+    "voice.therift.boss_crystal_1": (
+        "Ma Reine... brisée.",
+        "My Queen... shattered."),
+    "voice.therift.boss_crystal_2": (
+        "Son chant me gardait endormi. Tu ne sais pas ce que tu viens de faire.",
+        "Her song kept me asleep. You do not know what you have just done."),
+    "voice.therift.boss_crystal_3": (
+        "Écoute. Ce silence, c'est moi qui m'éveille.",
+        "Listen. That silence is me, waking up."),
+    "voice.therift.boss_final_1": (
+        "Tu appelles ça une victoire ?",
+        "You call this a victory?"),
+    "voice.therift.boss_final_2": (
+        "Tu as crevé un œil. J'en ai autant qu'il y a d'îles dans ce ciel.",
+        "You put out one eye. I have as many as there are islands in this sky."),
+    "voice.therift.boss_final_3": (
+        "Prends ce cœur, si tu veux. Un autre bat déjà, plus loin.",
+        "Take this heart, if you like. Another is already beating, further away."),
+    "voice.therift.boss_final_4": (
+        "Je suis infini, petite chose. Pas toi.",
+        "I am infinite, little thing. You are not."),
+    "message.therift.natural_rifts_awake": (
+        "Des failles peuvent désormais s'ouvrir près de vous, en surface, et vous aspirer dans The Rift.",
+        "Rifts can now open near you, on the surface, and pull you into The Rift."),
     "entity.therift.natural_rift": ("Faille", "Rift"),
     "message.therift.arrival": (
         "La faille vous a recraché sur une île inconnue. Une balise de détresse gît à vos pieds.",

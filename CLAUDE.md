@@ -73,6 +73,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 - `RiftConfig` : config **SERVER** NeoForge (`config/therift-server.toml`, pas `world/serverconfig` en 21.1) :
   portée, recharge, espacement, dimensions, coefficients de coût, charge (16 384 SU, 128 kSU·s, diviseur 500),
   volants (32 kSU·s et 1 024 SU par masse, 64 masses).
+- **Longs sauts** (demande de Luc, 23 décembre 2026) : un saut ne coûte jamais plus d'un générateur plein de cellules simples, `cost.maxCost` = 96 UC, tous
+  multiplicateurs compris. Au-delà de `cost.fullPriceDistance` (2 000 blocs), `JumpCost.billedDistance` croît en racine carrée. Plus de portée
+  maximale par défaut : `jumps.rangeLimit` = 0 remplace `maxRange` (renommé pour que les anciens fichiers perdent la limite de 100 000). Console :
+  `CreateStyle.fitted` (retour à la ligne puis réduction) à la place des textes coupés. Vérifié au serveur sans joueur : sauts de 595, 9 995 et 999 995 blocs
+  (16, 56 et 96 UC). Pas vus : affichage de la console, joueur à bord, long saut entre deux dimensions, arrivée dans une zone non chargée.
 - `content/RiftContent` : tous les registres (blocs, objets, entités de bloc, data component, **onglet créatif
   dédié** « The Rift » : tout nouvel objet doit y être ajouté). Blocs : `dimensional_anchor(_t2)`,
   `rift_console`, `rift_generator`, `rift_emitter` (FACING 6 directions), `flywheel_bearing`, `flywheel_mass`, objet `anchor_key`. Registres NeoForge simples
@@ -260,8 +265,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   (`FloatingCrystalBlock` : miné par un joueur, ses objets s'envolent sans gravité, `playerDestroy`), champignon pulsant
   `pulse_mushroom_block` (`PulseMushroomBlock`, `lit`, lumière 12/2 ; butin : soie ou 0-2 champignons lumineux) et
   `pulse_mushroom_stem`, `drift_core` (lumière 8, résistant ; le mouvement des îles dérivantes viendra avec la dimension).
-  Pulsation (`content/RiftPulse`) : cycle commun lu dans l'heure du monde, 800 ticks dont 200 éteints ; chaque bloc `lit`
-  (champignon lumineux et chapeau pulsant) se recale par un tick programmé au changement de phase (`onPlace` puis `tick`).
+  Pulsation (`content/RiftPulse`) : cycle commun lu dans l'heure du monde (plus un décalage dans The Rift, voir le sommeil), 15 600 ticks dont 3 600 éteints
+  (10 min calme, 3 min sombre ; choix de Luc du 23 décembre 2026, avant 800 dont 200) ; chaque bloc `lit`
+  (champignon lumineux et chapeau pulsant) se recale par un tick programmé au changement de phase, et au plus toutes les 20 s (`RESYNC`, pour suivre un
+  sommeil qui décale le cycle). Rampes du ciel : 15 s.
   Famille « Rift Mechanics » dans `/rift blocks`. Compilé et vérifié au serveur avec le renommage (20 décembre 2026).
 - Blocs de donjon de The Rift (20 décembre 2026, planches `planche_donjons_v1` / `v2` validées par Luc, `blockbench/dungeons` :
   textures (font foi), `dungeon.py`, `dungeon2.py` (chemins absolus de leur fil)) : `dimension/content/DungeonContent`
@@ -396,10 +403,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      sur le générateur (pas de logement) ; le radar est une liste ; pas encore de scan fantôme, d'alerte d'arrivée,
      de copie de clé ni de recette ; vitesse non réappliquée après le saut.
    - **2b écrit et vérifié au serveur** (6 décembre 2026), à valider en jeu (README, 12 étapes) : `rift_ore` (pierre de
-     l'End, worldgen `data/therift/worldgen` + biome modifier `#minecraft:is_end`, ~15-30 blocs par chunk,
+     l'End, worldgen `data/therift/worldgen` + biome modifier `#minecraft:is_end`, îles extérieures seulement, biome `the_end` exclu (demande de Luc, 23 décembre 2026), ~15-30 blocs par chunk,
      pioche en fer), `raw_rift`, `rift_cell` (data component `cell_charge`, 8 UC). Générateur : 12 logements
      (`ItemStackHandler`, capacité d'objets pour les entonnoirs), l'écran est devenu un **menu** (`GeneratorMenu`,
-     `AbstractContainerScreen`) + la vue par paquet. Coût `jump/JumpCost` : C = ⌈(4 + D/250)(1 + N/1000)k_dim⌉ arrondi au multiple de 8 supérieur (toujours des cellules entières, demande de Luc du 7 décembre 2026), N compté
+     `AbstractContainerScreen`) + la vue par paquet. Coût `jump/JumpCost` : C = ⌈(4 + D/250)(1 + N/1000)k_dim⌉ (plafond et longs trajets : voir « Longs sauts ») arrondi au multiple de 8 supérieur (toujours des cellules entières, demande de Luc du 7 décembre 2026), N compté
      par palette sur les sections du plot. Les cellules sont vidées **avant** le saut (elles voyagent avec le
      vaisseau) et restaurées si le saut échoue. Serveur : 599 blocs = 7 UC, cellule vidée, 2e saut refusé.
    - **2c écrit et vérifié au serveur** (6 décembre 2026), à valider en jeu (README, 12 étapes) : générateur cinétique,
@@ -671,7 +678,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    | 6c énergie | condensateur réparable, conduits, batterie, énergie en UC | validation en jeu |
    | 6d machines | broyeur, presse, mélangeur, foreuse, atelier, convertisseurs, plans, recettes de Create lues | plans du broyeur, du mélangeur et de l'atelier en survie (donnés par les boss) |
    | 6e paisibles | 9 créatures, dont la raie à monter | cris et icônes définitifs |
-   | 6f hostiles | 9 créatures hostiles | donjons, épaves, 3 boss, donc fragments et cœur de la faille |
+   | 6f hostiles | 9 créatures hostiles, voix des boss écrite | donjons, épaves, 3 boss (à leur mort : `RiftVoice.trigger`), donc fragments et cœur de la faille |
    | 6g retour | balises de détresse et de retour, à pied | balise de retour impossible à fabriquer en survie (fragments, cœur, atelier) ; libération du vaisseau |
    | 6h, 6i | pages JEI et Jade des machines | protecteur, ancre de The Rift, Ponder, progrès |
 
@@ -740,7 +747,13 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        `navigation.*` gardés). Le dessin de la faille est `dimension/client/RiftMesh`, sur l'interface `RiftView` ;
        `RiftRenderer` (vaisseaux, lueur de Veil) et `NaturalRiftRenderer` (sans Veil) l'appellent.
      - `NaturalRiftEntity` (`therift:natural_rift`, 2,5 x 4, non sauvegardée, fermeture comptée en heure du monde). Attraction calculée
-       par le client du joueur (`pullLocalPlayer`) : à 2 blocs on n'avance plus en marchant, on s'échappe en courant.
+       par le client du joueur (`pullLocalPlayer`), renforcée le 23 décembre 2026 (demande de Luc) : elle grandit du bord du rayon
+       (`PULL_EDGE` 0,02) à la zone de prise (`GRIP` 4,5 blocs, `PULL_CENTER` 0,24), où la faille emporte et soulève le joueur : plus
+       d'évasion, même en courant et en sautant. Joueur sous la faille ou derrière un mur (jusqu'à 80 % du rayon) : soulevé par-dessus ;
+       retenu 60 ticks à moins de 60 % du rayon (80 % derrière un mur) : absorbé (`heldTooLong`, serveur). Épargnés, par la donnée
+       synchronisée `SPARED` : qui vient de voyager ou écoute la voix, tant qu'il n'est pas sorti du rayon ; créatif, spectateur et
+       monture ne sont pas attirés. Mesuré en survie sur un client de test, vol interdit au serveur : immobile à 8 blocs, pris en
+       23 ticks ; course sautée, pris depuis 4 blocs, échappé depuis 5 ; trous de 1 à 3 blocs, murs, joueur emmuré : toujours pris.
      - `NaturalRifts` (tirage chaque seconde) et `DimensionConfig` (`config/therift-dimension-server.toml`). **Failles naturelles
        désactivées par défaut** (décision de Luc) : `naturalRifts.enabled = true` pour les activer.
      - `RiftTravel` : attachements du joueur `rift_entry` (point d'entrée + lit d'alors, rendu au retour si le joueur a dormi dans
@@ -750,6 +763,37 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - `DistressBeaconItem`, `ReturnBeaconItem` (sans recette avant l'atelier) ; textes dans `tools/make_items.py` (`TEXTS` ; relancer
        ensuite `make_travel.py`, qui refait les icônes du planeur et du grappin).
      - Debug : `/rift natural open|attempt|status`, `/rift return`.
+     - `rift/RiftVoice` (demande de Luc, 23 décembre 2026) : le boss final parle une fois à chaque joueur (attachement `voice_heard`),
+       5 s après la mort du dragon ou à la connexion suivante, dans tous les cas après la mort du dragon ; 4e réplique et ligne de
+       chat selon `naturalRifts.enabled` ; avec Aeronautics, la ligne de chat reste à ajouter avec le naufrage (6b). Le naufrage (6b)
+       devra vérifier `NaturalRifts.dragonDefeated` avant tout tirage, en plus. Scène `client/RiftVoiceOverlay` (œil aux couleurs de
+       `rift_creature`, répliques `voice.therift.dragon_1..5` et `dragon_4_jump`), son `dimension.voice` (`tools/make_sounds.py --only
+       voice`), textes dans `tools/make_items.py`. V2 (23 décembre 2026) : musique `dimension.voice_music` en boucle à la place de celle du
+       jeu, bip `dimension.voice_letter` par lettre, brume noire (`SIGHT` 9 blocs) et ombre des bords (`drawShadow`) qui battent avec le
+       cœur de la musique (`HEART_TICKS` 40), champ de vision resserré de 15 % ; joueur figé (déplacement, regard, actions, touches jeter /
+       échanger / barre rapide, inventaire ; pause et chat possibles) et protégé côté serveur 760 ticks (`RiftTravel.protect`). La voix
+       attend que le joueur soit posé et sans monture. La brume passe après `RiftFog` (`receiveCanceled`). Debug : `/rift voice`. Vérifié sur un client de test, un seul joueur : scène seule
+       5 à 6 s après la mort du dragon dans les deux cas, silence avant, pas rejouée après une mort ni un retour dans le monde, captures
+       à cinq tailles d'interface ; son chargé sans erreur mais pas jugé à l'oreille ; plusieurs joueurs et serveur dédié avec joueur
+       pas testés.
+       **Autres scènes** (même jour, demande de Luc) : `RiftVoice.Scene` DRAGON (toujours `voice_heard`), ENTRY (première entrée), DEATH
+       (première mort dans The Rift, à la réapparition), ABYSS (biome `therift:abyss`), RETURN (premier retour), BOSS_FOREST,
+       BOSS_CRYSTAL, BOSS_FINAL ; une fois par joueur, attachement `voice_scenes` (1 = en attente, 2 = entendue). Répliques
+       `voice.therift.<scène>_<n>`, envoyées par `VoicePayload` ; le client attend la fin du vortex. **Étape 6f : chaque boss appelle à sa
+       mort `RiftVoice.trigger(joueur, Scene.BOSS_x)` pour chaque joueur présent au combat** ; un joueur en l'air l'entend une fois posé.
+       BOSS_FINAL : le boss final existe en autant d'exemplaires que de donjons de l'abîme, il ne s'avoue jamais vaincu et se dit infini.
+       Sécurité en vol (Luc mourait de chute, `/rift voice` lancé en élytres) : le client tient le joueur en place (`heldAt`) puis lui rend
+       son élan ; le serveur donne `CREATIVE_FLIGHT` passager (sinon expulsion), retiré dès que le joueur repart (`HELD`, sinon un double
+       saut donnait le vol créatif), et annule chute et collision en vol jusqu'au sol (`AIRBORNE`).
+       Debug : `/rift voice [scène]` (ne compte pas comme entendue), `/rift voice reset` (tout oublier).
+       Vérifié sur un client de test, un joueur en survie, vol interdit au serveur : tenu sans bouger, élytres
+       toujours déployées ensuite, aucun dégât au premier contact (le même piqué sans la voix tue), une chute suivante blesse. Pas testé :
+       plusieurs joueurs, serveur dédié, scènes de boss déclenchées par un vrai boss.
+       Corrigé le même jour (Luc : scène DEATH 2 min 20 après une mort dans le vide) : l'attente de 5 s repartait de zéro à chaque contrôle en
+       l'air, donc jamais finie en courant et sautant ; elle continue maintenant, et la voix part au premier contact avec le sol (`settled`).
+       Saut dans le vide pendant que la scène s'ouvre : `LEAPING` donne le vol passager 30 ticks après ; `released` (client) refuse le vol
+       créatif au double saut juste après la scène. **Limite de Minecraft** (vue en test) : avec `allow-flight=false`, plus de 133 ticks en l'air
+       dans The Rift (chute dans le vide comprise) = expulsion par le serveur.
      Vérifié avec un vrai client avant le retrait du mode sans Create (faille, attraction, vortex, arrivée, mort, réapparition à la colonie et au lit,
      déconnexion vivant, mort et pendant le vortex, redémarrage, balises, retour avec point d'entrée bouché) . Pas testé : deux joueurs, tirage au hasard sur la durée, vrai dragon.
    - **Partie 4, machines**, package `dimension/machine`, branché par `MachineContent` :
@@ -802,9 +846,132 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      abîme : `abyss_prowler` (transparent de loin, bond), `void_jelly` (lévitation 1,5 s + chute lente, jamais au-dessus du vide),
      `torn_shade` (sauts de 14 blocs au plus, toujours sur un bloc plein).
      - Apparition (`RiftMonster.canAppear`) : biomes de donjon seulement, jamais sur l'île de crash ; il fait toujours jour, donc une
-       rareté propre et un plafond local à 48 blocs (`monsters.maxNearby`, 12 en phase sombre, 6 sinon). Fréquence sombre / claire mesurée : 1,8 à 2,2.
+       rareté propre et un plafond local à 64 blocs (`monsters.maxNearby`, 12 en phase sombre, 6 sinon). Fréquence sombre / claire mesurée : 1,8 à 2,2.
      - Config `monsters` : `healthFactor`, `damageFactor`, `maxNearby` ; appliquée quand la créature entre dans le monde.
      - 100 créatures en combat : 5,0 ms par tick au lieu de 1,6.
+   - **Réglages des créatures (22 décembre 2026, retours en jeu de Luc)** :
+     - Île de crash : seulement ce qui vole (`rift_ray`, `cloud_bird`, `rift_firefly`, `prism_moth`, `isle_glider`, baleine). `HERDS`
+       de `tools/make_rift_world.py` : part des tronçons qui reçoivent des animaux à la génération.
+     - Nombre : groupes réduits ; plafond par espèce (`RiftCreatures.roomFor`, à 64 blocs du point d'apparition ; `roomInSky` pour les
+       volantes, à 128 blocs du joueur ; apparitions au fil du temps seulement, jamais à la génération) ; plafond des hostiles compté à 64 blocs au lieu de 48, plus trois fois ce nombre au total à 128 blocs du joueur
+       (`monsters.maxNearby` garde ses valeurs), rareté 20 au lieu de 12.
+     - Recul au coup : résistance de la sentinelle 1 -> 0,4 (elle ne reculait pas du tout), tortue 0,4, baleine 0,85 ; les volantes ne
+       pilotent plus pendant 8 ticks après un coup (`Flight.thrownBack`), sinon leur vol effaçait l'élan. La ronce, enracinée, ne recule pas (choix de Luc).
+   - **Ruines propres à chaque biome (22 décembre 2026, demande de Luc)** : `world/BiomeRuinFeature` (élément `therift:biome_ruin`,
+     configuration `type` + table `loot` facultative), 18 types : îles (`airship_wreck`, `camp`, `standing_stones`), récifs
+     (`aqueduct` qui déverse de l'eau de faille, `terrace_shrine`, `buried_statue`), forêt (`watchtower`, `ossuary`, `fallen_avenue`,
+     `graves`), cristaux (`obelisk`, `observatory`, `buried_stair` seulement dans les dunes, `geode_altar`), abîme (`broken_bridge` au
+     bord du vide, `oozing_altar`, `cages`, `palisade`). Emprise contrôlée (sol partout, pente bornée), fondations jusqu'au sol, rien
+     posé si le sol est à plus de 8 blocs. Raretés (`BIOME_RUINS` de `make_rift_world.py`) réglées sur des zones de 512 x 512 (graine
+     2026 : 8 à 30 ruines du biome par zone) ; ruines communes (`RuinFeature`) passées à une sur 30 tronçons. Butin par biome
+     `loot_table/chests/rift_ruins/<biome>` (suit la courbe des minerais, une chance sur quatre de tirer aussi `chests/ruin`).
+     Debug : propriété système `therift.logRuins` (une ligne de journal par ruine). Pas encore vu en jeu.
+     **Ruines devenues des structures** (le même soir, demande de Luc : `/locate structure`) : `world/RuinStructure` (type
+     `therift:ruin`, pièce `therift:ruin` sauvegardée avec type, butin, matériaux, origine, graine ; `postProcess` appelle
+     `BiomeRuinFeature.build` / `RuinFeature.build` une fois, quand le tronçon de départ est décoré, en essayant 9 points à
+     4 blocs au plus puis une pente plus forte). 23 structures `worldgen/structure/ruin_<biome>_<type>` (biomes `isles`,
+     `reefs`, `forest`, `crystal`, `abyss` ; `common` = ruine commune aux matériaux du biome), un `structure_set`
+     `ruins_<biome>` par biome (un seul tirage par case : pas de ruines superposées ; espacement `RUIN_SET_SPACING`, poids
+     dans `BIOME_RUINS` / `COMMON_RUIN_WEIGHT`), tags `#therift:ruins` et `#therift:ruins/<biome>`. Plus aucun élément de
+     ruine dans les biomes (les classes d'élément restent enregistrées). `findGenerationPoint` teste d'abord le biome
+     (pas cher), puis la colonne de terrain (vide, eau) et 8 hauteurs autour : sans ce tri la génération était 7 fois plus lente.
+     Vérifié au serveur (graine 2026) : `/locate` répond pour les 23, ruine bien posée au point donné (4 blocs au plus),
+     rien ne flotte, environ 5 % de points de structure où rien n'a pu se poser.
+   - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
+     `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
+     (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`
+     (`ORE_EXPOSED_SHARE` 0,65, `ORE_EXPOSED_TRIES` 1,6, 3 dans les récifs) : 35 % des filons restent cachés, le reste est
+     exposé ; or, redstone, lapis et faille riche seulement sous Y 120. Progression par biome (`ORE_COUNTS`) inchangée.
+     Mesuré (graine 2026, zones de 128 x 128) : part du minerai à l'air de 4-9 % à 16-39 %, blocs visibles par tronçon
+     x 2,6 à 3,9 ; génération des cartes un peu plus rapide (moins de minerai caché).
+     Réglé le 23 décembre 2026 (Luc : « trop de minerais dans les grottes ») : `ORE_EXPOSED_SHARE` 0,3, tous les filons
+     x 0,55 (`ORE_TOTAL`, îles ordinaires) ou x 0,42 (`ORE_TOTAL_GIANT`, îles géantes, qui ont plus de grottes) ; mesuré
+     12 à 17,5 blocs visibles par tronçon (26 à 44 la veille).
+   - **Dessous des îles géantes et grottes (23 décembre 2026, demandes de Luc : « seul le centre a de la profondeur »,
+     « ça manque de grottes »)** : dans `make_rift_world.py`, `giant_under` (= clamp(6 x giant), 1 dès un sixième du rayon)
+     ajoute à `thickness` 34 blocs ± les grands lobes du bruit `underside_big` et des pointes ; fond limité par
+     `giant_floor` (Y 18 à 64 selon les bruits) au lieu de la coupe plate en Y 40, coupe du bas en Y 12 sous les îles
+     géantes seulement. Îles ordinaires et île de crash inchangées (`giant_under` = 0). Épaisseur à 10 % du rayon : 31-40
+     blocs (12-18 avant). Grottes : `rift_caves` 0,32 (0,12), `rift_caves_giant` 0,38 (0,22), nouvelles grandes salles
+     `rift_halls` (îles géantes, au-dessus de Y 66) ; volume x 1,3 sur les îles ordinaires, x 1,7 à 2,5 sur les géantes,
+     génération des cartes ~20 % plus lente. Coupes avant / après : `docs/rift_maps/dessous_23dec/`.
+   - **Fin de la 6a (23 décembre 2026, demandes de Luc ; ciel, brouillard et gravité validés par Luc le même jour, île de
+     crash à ajuster à la fin)** :
+     - Micro-îles (`world/MicroIslandFeature`, élément `therift:micro_island`, une configuration par biome dans
+       `MICRO_ISLANDS` de `make_rift_world.py` : dessus, terre, pierre, plantes, arbres, chance d'arbre et de source) :
+       gouttes de 3 à 14 blocs, seulement au-dessus du vide (colonne vide au centre et à 4 points du bord), refusées si
+       un bloc est à 4 blocs ou moins ; 0 ou 1 essai par tronçon, hauteur en trapèze Y 55-195. Mesuré (graine 2026, îles
+       ordinaires vers 1700 -200) : îlot voisin à 17 blocs bord à bord (médiane), 28 (90 %) ; côte → îlot 12 blocs
+       (médiane) à l'horizontale, 25 (90 %) ; hauteurs de Y 60 à 190. Avec un essai par tronçon et sans le test du vide,
+       ils couvraient aussi le dessus des îles géantes (un tous les 16 blocs).
+       Ajout du même jour (demande de Luc : îlots au-dessus des îles géantes et près de l'île de crash) : champs
+       `land_clearance` (22 dans les biomes géants : dessous de l'îlot à 22 blocs au moins au-dessus du sol, hauteur max
+       relevée sur 9 points), `land_chance` (0,3 par essai) et `crash_ring` (élément `micro_island_crash`, biomes îles et
+       île de crash, 0 à 2 essais par tronçon jusqu'à 150 blocs du bord dégagé, chance 0,35 au-dessus de l'île). Les tuiles
+       de l'île de crash n'étant posées qu'à la décoration de chaque tronçon, `CrashIsland.islandTop` lit leur empreinte
+       (haut par colonne, calculé une fois par tuile par `StructureTemplate.save`) ; cylindres libres de 100 blocs
+       au-dessus de l'aire et de 90 au-dessus de la colonie ; pas de source au-dessus d'un sol. Mesuré (graine 2026) :
+       19 à 21 îlots par 256 x 256 au-dessus des îles géantes (forêt, cristaux, récifs), Y 126 à 188, 32 à 95 blocs
+       au-dessus du sol (médiane 56-61) ; autour de l'île de crash, premier îlot à 12 blocs du bord de la terre (médiane
+       sur 36 secteurs, 20 au plus), voisin à 20 blocs (médiane), 38 îlots au-dessus de l'île, aucun dans les cylindres.
+       **Refaites le même soir** (Luc : « beaucoup trop, et elles se ressemblent trop ») : placement en **chaînes** (cases de
+       40 blocs, une part `chain_chance` porte un segment de 40 à 90 blocs avec hauteur, pente et ondulation tirées de la
+       graine du monde ; un îlot par tronçon que le segment frôle, donc des archipels de 2 à 5) ; **8 formes** (`Shape` :
+       goutte, table, aiguille, anneau, jumeaux reliés par un pont de bûches du biome avec lianes, inclinée, amas de
+       rochers, creuse avec grotte et une fois sur deux un coffre `chests/rift_ruins/<biome>`), rayons jusqu'à 9,5 ; plantes
+       pendantes (`hanging` : racines, lierre, grappes de cristal vers le bas, vrilles) ; arbres par biome (faille, brume,
+       os et pétrifié, flèche de cristal, champignons pulsants). Sol et côte lus dans le **bruit du terrain**
+       (`ChunkGenerator.getBaseHeight`, qui ne voit pas les autres îlots) : un îlot au-dessus du vide reste à `COAST` = 14
+       blocs de la terre ; au-dessus d'une île géante, il est remonté au lieu d'être refusé. Réglages dans
+       `make_rift_world.py` : `MICRO_CHAINS` 0,55 (0,95 îles ordinaires), `MICRO_LAND_CHANCE` 0,35, île de crash : chaînes
+       0,55, chance au-dessus de l'île 0,12. Mesuré (graine 2026) : îles ordinaires 85 îlots par 512 x 512 (273 avant),
+       côte → premier îlot 28 blocs (médiane), 53 (90 %) ; îles géantes 7 à 11 par 256 x 256 (19 à 21 avant) ; île de crash :
+       premier îlot à 30 blocs du bord (médiane sur 36 secteurs, 44 à 90 %), zone ouest + centre 158 îlots (601 avant).
+     - Détails : `FallenTrunkFeature` (forêt, troncs pétrifiés couchés 2 x 2 ou 3 x 3, 12-24 blocs, à demi enfoncés,
+       souche, cristaux et lichen dessus), `TerracedPoolsFeature` (récifs, 2 à 4 bassins d'eau de faille étagés ; vers le
+       bord si le vide est à 22 blocs au plus, ruisseau en escalier puis cascade : rare, 1 à 2 pour 170 lagons, les récifs
+       étant des îles géantes), `ChasmRimFeature` (abîme, mousse veinée sur 2-4 blocs au bord des chutes, quelques vrilles).
+       **Piège** : un élément ne lit et n'écrit qu'à 24 blocs du centre de son tronçon (le tronçon et ses voisins) ;
+       au-delà, la hauteur lue vaut le bas du monde (faux « vide », vu sur les lagons).
+     - Tempêtes (`world/RiftWeather`, config `storms` de `therift-dimension-server.toml` : 45 min en moyenne entre deux
+       tempêtes quand un joueur est dans The Rift, 150-330 s, un éclair toutes les 6 s en moyenne près de chaque joueur,
+       5 points de dégâts à 3 blocs, cellules remplies à 4 blocs) : état dans `RiftWorldData` (`stormStart`, `stormEnd`),
+       envoyé par `network/RiftStatePayload`. Client : brouillard x 0,25 (`RiftFog`), ciel assombri et animé plus vite
+       (`RiftSky`), éclair qui blanchit le brouillard, poussière et étincelles, vent (son d'élytre de Minecraft en
+       attendant un son du mod, `client/RiftStormClient`). Éclairs `LightningBolt` en visuel seul (pas de feu), dégâts
+       et recharge faits à la main ; cellules au sol et dans les conteneurs à ciel ouvert (`Container`). Événement
+       `dimension/api/RiftStormStrikeEvent` (la navigation n'en a pas besoin : les cellules sont dans la dimension).
+       Debug : `/rift storm start [s]|stop|status`, `/rift strike`. Vérifié au serveur : cellule au sol 0 → 8 UC, cellule
+       renforcée dans un coffre 3 → 32 UC.
+     - Sommeil : on ne dort que pendant la phase sombre (`CanPlayerSleepEvent`, message `message.therift.sleep_calm`),
+       réveil si elle se termine ; quand assez de joueurs dorment (`SleepFinishedTimeEvent`), `RiftWeather.skipDark`
+       avance `RiftWorldData.pulseOffset` jusqu'au début de la phase calme. `RiftPulse.time(level)` = heure du jeu +
+       décalage (dans The Rift seulement ; client par le paquet). Debug : `/rift pulse [skip]`. Vérifié au serveur par
+       `/rift pulse skip` (et `/rift pulse dark` pour y aller) ; pas encore testé avec un vrai lit. Cycle allongé à
+       10 min + 3 min le même jour (choix de Luc) ; champignon lumineux recalé en moins de 20 s après `dark` puis `skip`.
+       **Lit corrigé le même soir** (Luc : « les lits ne marchent pas », aucun message) : `dimension_type` `natural` = false,
+       donc Minecraft refusait le lit avec NOT_POSSIBLE_HERE (sans message, avant même le point de réapparition), et l'heure
+       figée à midi réveillait tout dormeur (`CanContinueSleepingEvent` reçoit NOT_POSSIBLE_NOW). `RiftWeather.canSleep`
+       refait portée et place au-dessus du lit, fixe la réapparition (« Point de réapparition défini »), refuse en phase
+       calme avec le temps restant (`sleep_calm`, « dans 9 min »), vérifie les monstres en phase sombre ;
+       `canContinueSleeping` garde couché pendant la phase sombre. Vérifié au client de test : message et réapparition en
+       phase calme, couché en phase sombre, réveil et phase calme après 5 s (journal « Phase sombre passee par le sommeil »). Lit et phase sombre validés en jeu par Luc le 23 décembre 2026.
+     - **Phase sombre plus marquée** (même soir, Luc : « pas vraiment de différence entre le jour et la nuit ») : voûte
+       virée au violet profond et assombrie (`glow` 1 - 0,8 d au lieu de 0,5), aurores, traînées, éclats et éclairs du
+       tourbillon plus lumineux (`shine` 1 + 0,9 d), lumière du ciel à 8 % avant le gamma (`adjustLightmapColors`,
+       1 - 0,92 d x ciel x (1 - 0,9 x blocs) : les lumières de blocs ressortent), brouillard 35 % plus proche
+       (`RiftFog`), annonce « La faille s'assombrit / s'apaise » et son grave (balise de Minecraft) dans
+       `RiftStormClient`. Avant / après : `docs/captures/phase_*.png` (sol loin des lumières 3,3 fois plus sombre, ciel 8 fois
+       avec le gamma moyen).
+     - Îles qui dérivent (`drift_core`) : reportées à la 6e (décision de Luc).
+   - **Racines tombées au sol (22 décembre 2026, vu dans la sauvegarde de Luc)** : `hanging()` de `tools/make_rift_world.py` cherche
+     un plafond à face pleine (`has_sturdy_face`), pas `solid` : les feuilles sont « solides » mais ne portent pas une plante pendante.
+     `RuinFeature.floor` retire les plantes que son dallage ne porte plus. Il reste quelques mousses et fleurs emportées par l'eau
+     des cascades, comme dans Minecraft. Zone déjà explorée : inchangée.
+   - **Baleines (22 décembre 2026, Luc n'en croisait aucune)** : une visite par joueur toutes les 3 min en moyenne (config
+     `whales.averageMinutes`, avant 20 min), née aussi loin que la distance de simulation le permet (`SkyWhale.attempt`), puis elle rejoint
+     le joueur (24 blocs). Toujours une par zone de 512, jamais deux à moins de 192 blocs du joueur à la naissance ; zone libérée après 5 min sans
+     nouvelle (`RiftWorldData.whaleIn`). Elle fait demi-tour au bord de la zone simulée. Marche dans un monde existant.
 - **Jalon bonus (plus tard, décision de Luc du 7 décembre 2026)** : vrais portails transparents faits maison,
   compatibles avec Sable, qui montrent l'autre dimension en direct (comme Immersive Portals, qui est écarté). Très gros
   chantier (deux mondes chargés et dessinés côté client, découpe au bord de la faille). En attendant, la faille montre

@@ -39,9 +39,10 @@ public final class AnchorRules {
         return RiftConfig.ANCHOR_SPACING.get();
     }
 
-    /** Portee maximale absolue d'un saut, en blocs equivalent Overworld. */
+    /** Portee maximale d'un saut, en blocs equivalent Overworld ({@code Integer.MAX_VALUE} sans limite). */
     public static int maxRange() {
-        return RiftConfig.MAX_RANGE.get();
+        final int limit = RiftConfig.RANGE_LIMIT.get();
+        return limit == 0 ? Integer.MAX_VALUE : limit;
     }
 
     /** Temps de recharge apres un saut, en ticks. */

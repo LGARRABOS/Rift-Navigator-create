@@ -1,0 +1,8 @@
+{
+  "feature": "therift:micro_island_abyss",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

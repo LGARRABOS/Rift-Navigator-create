@@ -1,0 +1,126 @@
+package fr.luc.therift.dimension.world;
+
+import com.mojang.serialization.Codec;
+import fr.luc.therift.TheRift;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+/**
+ * Tronc geant couche de la foret petrifiee (plan : « geants petrifies et troncs couches ») : buches petrifiees de
+ * 2 x 2 ou 3 x 3 sur 12 a 24 blocs, a demi enfoncees dans le sol, souche dressee a un bout, grappes de cristal et lichen
+ * pale dessus. Refuse si le sol varie de plus de 3 blocs sous le tronc ou s'il manque (bord du vide). Centre au milieu
+ * du troncon : le tronc reste dans la zone qu'un element a le droit de modifier.
+ */
+public final class FallenTrunkFeature extends Feature<NoneFeatureConfiguration> {
+    public FallenTrunkFeature(Codec<NoneFeatureConfiguration> codec) {
+        super(codec);
+    }
+
+    static BlockState state(String name) {
+        return BuiltInRegistries.BLOCK.get(TheRift.id(name)).defaultBlockState();
+    }
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        final WorldGenLevel level = context.level();
+        final RandomSource random = context.random();
+        final BlockPos origin = context.origin();
+        final int size = random.nextInt(3) == 0 ? 3 : 2;
+        final int length = 12 + random.nextInt(13);
+        final Direction along = random.nextBoolean() ? Direction.EAST : Direction.SOUTH;
+        final Direction across = along.getClockWise();
+        final int cx = (origin.getX() & ~15) + 8, cz = (origin.getZ() & ~15) + 8;
+        final int start = -length / 2;
+        // sol sous le tronc et sous la souche (un bloc d'ecart avant le tronc)
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+        final int stumpAt = start - 1 - size;
+        for (int a = stumpAt; a < start + length; a++) {
+            for (int c = 0; c < size; c++) {
+                final int x = cx + along.getStepX() * a + across.getStepX() * c;
+                final int z = cz + along.getStepZ() * a + across.getStepZ() * c;
+                final int h = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                if (h <= level.getMinBuildHeight() + 2 || h < origin.getY() - 6
+                        || level.getBlockState(new BlockPos(x, h - 1, z)).is(state("petrified_log").getBlock())) {
+                    return false; // bord du vide, ou un autre tronc deja couche la (troncons voisins)
+                }
+                if (a >= start) {
+                    min = Math.min(min, h);
+                    max = Math.max(max, h);
+                }
+            }
+        }
+        if (max - min > 3) {
+            return false;
+        }
+        final BlockState ground = level.getBlockState(new BlockPos(cx, min - 1, cz));
+        if (!ground.is(state("rift_ash").getBlock()) && !ground.is(state("ash_gravel").getBlock())
+                && !ground.is(state("rift_slate").getBlock())) {
+            return false;
+        }
+        final BlockState log = state("petrified_log").setValue(RotatedPillarBlock.AXIS, along.getAxis());
+        final BlockState upright = state("petrified_log").setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
+        final int bottom = min - 1; // a demi enfonce : la rangee du bas remplace le sol au point le plus bas
+        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int a = start; a < start + length; a++) {
+            // le bout casse s'amincit un peu
+            final boolean tip = a >= start + length - 2;
+            for (int c = 0; c < size; c++) {
+                for (int y = 0; y < size; y++) {
+                    if (size == 3 && (c != 1 && y == 2) || tip && y == size - 1 && c != size / 2) {
+                        continue;
+                    }
+                    pos.set(cx + along.getStepX() * a + across.getStepX() * c, bottom + y,
+                            cz + along.getStepZ() * a + across.getStepZ() * c);
+                    level.setBlock(pos, log, Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        // souche : colonne debout, enfoncee de 2 blocs, hauteur irreguliere par colonne
+        for (int s = 0; s < size; s++) {
+            for (int c = 0; c < size; c++) {
+                final int x = cx + along.getStepX() * (stumpAt + s) + across.getStepX() * c;
+                final int z = cz + along.getStepZ() * (stumpAt + s) + across.getStepZ() * c;
+                final int h = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                final int top = h + 2 + random.nextInt(3);
+                for (int y = h - 2; y < top; y++) {
+                    level.setBlock(pos.set(x, y, z), upright, Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        // decor sur le dessus du tronc : grappes de cristal et lichen pale
+        final BlockState small = state("small_rift_crystal_cluster").setValue(BlockStateProperties.FACING, Direction.UP);
+        final BlockState medium = state("medium_rift_crystal_cluster").setValue(BlockStateProperties.FACING, Direction.UP);
+        final BlockState lichen = state("pale_lichen").setValue(BlockStateProperties.DOWN, true);
+        final int decor = 4 + random.nextInt(length / 2);
+        for (int i = 0; i < decor; i++) {
+            // 3 x 3 : seule la rangee du milieu monte jusqu'en haut (dessus arrondi)
+            final int a = start + random.nextInt(length - 2), c = size == 3 ? 1 : random.nextInt(size);
+            final int x = cx + along.getStepX() * a + across.getStepX() * c;
+            final int z = cz + along.getStepZ() * a + across.getStepZ() * c;
+            pos.set(x, bottom + size, z);
+            while (!level.isEmptyBlock(pos) && pos.getY() < bottom + size + 2) {
+                pos.move(Direction.UP);
+            }
+            if (!level.isEmptyBlock(pos) || !level.getBlockState(pos.below()).is(log.getBlock())) {
+                continue;
+            }
+            final int roll = random.nextInt(5);
+            level.setBlock(pos, roll < 2 ? lichen : roll < 4 ? small : medium, Block.UPDATE_CLIENTS);
+        }
+        if (Boolean.getBoolean("therift.logRuins")) {
+            TheRift.LOGGER.info("Tronc couche en {} {} {} ({} x {}, {} blocs)", cx, bottom, cz, size, size, length);
+        }
+        return true;
+    }
+}

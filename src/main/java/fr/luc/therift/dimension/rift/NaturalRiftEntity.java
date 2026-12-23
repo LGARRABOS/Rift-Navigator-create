@@ -2,6 +2,9 @@ package fr.luc.therift.dimension.rift;
 
 import fr.luc.therift.dimension.client.LoopSounds;
 import fr.luc.therift.dimension.content.SoundContent;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -9,6 +12,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -28,15 +32,32 @@ public class NaturalRiftEntity extends Entity implements RiftView {
     public static final int FORMING_TICKS = 80;
     public static final int CLOSING_TICKS = 20;
     private static final int COLOR = 0xB44CFF;
-    /** Attraction par tick au bord du rayon et au centre : au centre, seul un joueur qui court s'echappe. */
-    private static final double PULL_EDGE = 0.012;
-    private static final double PULL_CENTER = 0.095;
+    /** Attraction par tick au bord du rayon, et juste avant la zone de prise (plus fort qu'un joueur qui court en sautant). */
+    private static final double PULL_EDGE = 0.02;
+    private static final double PULL_CENTER = 0.24;
+    /** Zone de prise, en blocs autour du centre : la faille y emporte le joueur, on ne s'en echappe plus. */
+    private static final double GRIP = 4.5;
+    private static final double GRIP_SPEED = 0.45;
+    private static final double GRIP_SPEED_CENTER = 0.8;
+    /** Vitesse a laquelle un joueur bloque par un mur, ou sous la faille, est souleve. */
+    private static final double LIFT = 0.35;
+    /** Un joueur reste trop pres aussi longtemps (ticks) est absorbe, meme si un bloc le retient. */
+    private static final int HOLD_TICKS = 60;
+    private static final double HOLD_SHARE = 0.6;
+    /** Part du rayon ou un mur entre le joueur et la faille ne le protege plus : il est souleve, et compte comme retenu. */
+    private static final double WALL_SHARE = 0.8;
 
     private static final EntityDataAccessor<Boolean> CLOSING =
             SynchedEntityData.defineId(NaturalRiftEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> PULL_RADIUS =
             SynchedEntityData.defineId(NaturalRiftEntity.class, EntityDataSerializers.INT);
 
+    /** Joueurs que la faille laisse tranquilles (ils viennent de voyager, ou ecoutent la voix), par identifiant. */
+    private static final EntityDataAccessor<CompoundTag> SPARED =
+            SynchedEntityData.defineId(NaturalRiftEntity.class, EntityDataSerializers.COMPOUND_TAG);
+
+    /** Serveur : depuis combien de ticks chaque joueur est retenu pres de la faille. */
+    private final Map<UUID, Integer> held = new HashMap<>();
     /** Heure du monde de la fermeture (compte meme quand le monde ne tourne plus faute de joueur). */
     private long closesAt = Long.MAX_VALUE;
     /** Tick local (serveur ou client) du debut de la fermeture, -1 avant. */
@@ -65,6 +86,7 @@ public class NaturalRiftEntity extends Entity implements RiftView {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(CLOSING, false);
         builder.define(PULL_RADIUS, 0);
+        builder.define(SPARED, new CompoundTag());
     }
 
     @Override
@@ -95,17 +117,46 @@ public class NaturalRiftEntity extends Entity implements RiftView {
         if (tickCount % 100 == 20 && level.hasNearbyAlivePlayer(getX(), getY(), getZ(), 32)) {
             RiftTravel.preloadLanding(level.getServer());
         }
+        final int radius = entityData.get(PULL_RADIUS);
+        final CompoundTag spared = new CompoundTag();
         for (Player player : level.players().toArray(Player[]::new)) {
-            if (!(player instanceof ServerPlayer traveller) || !player.isAlive() || player.isSpectator()
-                    || !player.getBoundingBox().intersects(box().inflate(0.5))) {
+            if (!(player instanceof ServerPlayer traveller) || !player.isAlive() || player.isSpectator()) {
+                continue;
+            }
+            final double distance = toCenter(player).length();
+            final boolean near = player.getBoundingBox().intersects(box().inflate(0.5));
+            if (!near && distance > radius) {
+                held.remove(player.getUUID());
                 continue;
             }
             if (RiftTravel.justTravelled(traveller)) {
                 RiftTravel.keepAway(traveller);
-            } else if (tickCount >= FORMING_TICKS && touches(player)) {
+                spared.putBoolean(player.getStringUUID(), true);
+                held.remove(player.getUUID());
+            } else if (tickCount >= FORMING_TICKS && (near && touches(player) || heldTooLong(player, distance, radius))) {
+                held.remove(player.getUUID());
                 RiftTravel.enter(traveller);
             }
         }
+        if (!spared.equals(entityData.get(SPARED))) {
+            entityData.set(SPARED, spared);
+        }
+    }
+
+    /** Un bloc peut retenir le joueur a cote ou en dessous de la faille : elle finit quand meme par le prendre. */
+    private boolean heldTooLong(Player player, double distance, int radius) {
+        final boolean close = distance <= radius * HOLD_SHARE
+                || distance <= radius * WALL_SHARE && blocked(player, toCenter(player));
+        if (!close || player.isCreative() || player.isPassenger()) {
+            held.remove(player.getUUID());
+            return false;
+        }
+        return held.merge(player.getUUID(), 1, Integer::sum) >= HOLD_TICKS;
+    }
+
+    /** Du milieu du corps du joueur au centre de la faille. */
+    private Vec3 toCenter(Player player) {
+        return position().subtract(player.getBoundingBox().getCenter());
     }
 
     /** Le joueur touche-t-il le plan de la faille, dans son ouverture ? */
@@ -117,8 +168,10 @@ public class NaturalRiftEntity extends Entity implements RiftView {
     }
 
     /**
-     * Attraction, calculee par le client du joueur (c'est lui qui decide de son mouvement) : faible au bord, forte au
-     * centre, reduite en l'air et dans l'eau ou le frottement est faible. Rien en creatif, spectateur ou sur une monture.
+     * Attraction, calculee par le client du joueur (c'est lui qui decide de son mouvement). Du bord du rayon a la zone de
+     * prise elle grandit jusqu'a depasser un joueur qui court ; dans cette zone elle le souleve et l'emporte au centre. Un
+     * mur ou une marche entre lui et la faille ne l'arrete pas : il est tire par-dessus. Rien en creatif, en spectateur,
+     * sur une monture, ni pour un joueur epargne ({@link #SPARED}).
      */
     private void pullLocalPlayer() {
         final int radius = entityData.get(PULL_RADIUS);
@@ -126,19 +179,46 @@ public class NaturalRiftEntity extends Entity implements RiftView {
             return;
         }
         for (Player player : level().players()) {
-            if (!player.isLocalPlayer() || player.isCreative() || player.isSpectator() || player.isPassenger()) {
+            if (!player.isLocalPlayer() || !player.isAlive() || player.isCreative() || player.isSpectator()
+                    || player.isPassenger() || entityData.get(SPARED).contains(player.getStringUUID())) {
                 continue;
             }
-            final Vec3 to = position().subtract(player.getX(), getY(), player.getZ());
+            final Vec3 to = toCenter(player);
             final double distance = to.length();
-            if (distance > radius || distance < 0.05 || Math.abs(player.getY() - getY()) > radius) {
+            if (distance > radius || distance < 0.05) {
                 continue;
             }
-            final double near = 1.0 - distance / radius;
-            double pull = PULL_EDGE + (PULL_CENTER - PULL_EDGE) * near * near;
-            pull *= player.isInWater() ? 0.4 : player.onGround() ? 1.0 : 0.2;
-            player.setDeltaMovement(player.getDeltaMovement().add(to.scale(pull / distance)));
+            final double grip = Math.min(GRIP, radius * 0.45);
+            final Vec3 speed = player.getDeltaMovement();
+            if (distance <= grip) {
+                final double pull = Mth.lerp(distance / grip, GRIP_SPEED_CENTER, GRIP_SPEED);
+                Vec3 wanted = to.scale(Math.min(pull, distance) / distance);
+                if (blocked(player, to)) {
+                    wanted = new Vec3(wanted.x, Math.max(wanted.y, LIFT), wanted.z);
+                }
+                player.setDeltaMovement(speed.lerp(wanted, 0.6));
+                player.resetFallDistance();
+                continue;
+            }
+            final double flat = to.horizontalDistance();
+            double pull = Mth.lerp((radius - distance) / (radius - grip), PULL_EDGE, PULL_CENTER);
+            // Meme vitesse finale au sol, en l'air et dans l'eau, ou le frottement n'est pas le meme.
+            pull *= player.isInWater() ? 0.45 : player.onGround() ? 1.0 : 0.2;
+            final Vec3 pulled = flat < 0.05 ? speed : speed.add(to.x / flat * pull, 0, to.z / flat * pull);
+            final boolean below = to.y > 1.2;
+            final boolean lifted = below && flat < 1.5 || (below || distance <= radius * WALL_SHARE) && blocked(player, to);
+            player.setDeltaMovement(lifted ? new Vec3(pulled.x, Math.max(pulled.y, LIFT), pulled.z) : pulled);
+            if (lifted) {
+                player.resetFallDistance();
+            }
         }
+    }
+
+    /** Un bloc empeche-t-il le joueur d'avancer vers la faille ? */
+    private boolean blocked(Player player, Vec3 to) {
+        final double flat = to.horizontalDistance();
+        return flat > 0.3 && !level().noCollision(player,
+                player.getBoundingBox().deflate(0.01).move(to.x / flat * 0.3, 0, to.z / flat * 0.3));
     }
 
     public void close() {

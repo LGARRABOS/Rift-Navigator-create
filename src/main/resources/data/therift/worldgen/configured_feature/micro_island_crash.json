@@ -1,0 +1,94 @@
+{
+  "type": "therift:micro_island",
+  "config": {
+    "top": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:rift_grass_block",
+        "Properties": {
+          "snowy": "false"
+        }
+      }
+    },
+    "soil": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:rift_dirt"
+      }
+    },
+    "stone": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:riftstone"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "therift:mossy_riftstone"
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "plant": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:rift_short_grass"
+          },
+          "weight": 4
+        },
+        {
+          "data": {
+            "Name": "therift:rift_berry_bush",
+            "Properties": {
+              "age": "3"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "therift:glow_mushroom"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "minecraft:air"
+          },
+          "weight": 3
+        }
+      ]
+    },
+    "trees": [
+      "therift:rift_tree"
+    ],
+    "tree_chance": 0.45,
+    "spring_chance": 0.15,
+    "bridge": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:rift_log",
+        "Properties": {
+          "axis": "x"
+        }
+      }
+    },
+    "hanging": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:hanging_roots"
+      }
+    },
+    "loot": "therift:chests/rift_ruins/isles",
+    "chain_chance": 0.55,
+    "land_clearance": 22,
+    "land_chance": 0.12,
+    "crash_ring": 150
+  }
+}

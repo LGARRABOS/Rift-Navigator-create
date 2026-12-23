@@ -476,6 +476,94 @@ def flywheel_spin(rng):
     return reverb(x * 0.4 + whirr, 0.5, 0.15, rng, loop=True)
 
 
+# ------------------------------------------------------------ dimension
+
+@sound("dimension", "voice", variants=3, sub=('Une voix immense gronde', 'A vast voice rumbles'))
+def voice(rng):
+    """Voix du boss final, sans paroles : harmoniques graves passees dans des formants qui glissent, par syllabes."""
+    dur = 3.2
+    n = int(dur * SR)
+    t = T(dur)
+    count = int(rng.integers(5, 8))
+    cuts = np.linspace(0.15, 2.5, count + 1) + rng.uniform(-0.06, 0.06, count + 1)
+    knots = np.linspace(0, dur, count + 2)
+    f0 = lerp_curve([(k, rng.uniform(42, 58)) for k in knots], n) * (1 + 0.012 * np.sin(TAU * 5.1 * t))
+    f0 *= lerp_curve([(0, 1.08), (dur, 0.85)], n)
+    formants = [(lerp_curve([(k, rng.uniform(lo, hi)) for k in knots], n), bw, a)
+                for lo, hi, bw, a in ((260, 620, 90, 1.0), (750, 1500, 140, 0.45), (2200, 2700, 250, 0.12))]
+    x = np.zeros(n)
+    phase = TAU * np.cumsum(f0) / SR
+    for k in range(1, 55):
+        fk = f0 * k
+        amp = 0.12 / k + sum(a * np.exp(-((fk - fc) / bw) ** 2) for fc, bw, a in formants) / k ** 0.35
+        x += amp * np.sin(phase * k + rng.uniform(0, TAU))
+    x *= 0.8 + 0.2 * np.sin(phase / 2)
+    env = np.zeros(n)
+    for a, b in zip(cuts[:-1], cuts[1:]):
+        m = (t >= a) & (t < b)
+        env[m] = np.sin(np.pi * (t[m] - a) / (b - a)) ** 0.6 * rng.uniform(0.7, 1.0)
+    breath = noise(dur, lambda tt, f: bp(f, 900, 1.2), rng) * env * 0.12
+    sub = osc(lerp_curve([(0, 34), (dur, 28)], n)) * lerp_curve([(0, 0), (0.4, 0.35), (2.4, 0.3), (dur, 0)], n)
+    x = tanh_sat(x / np.max(np.abs(x)) * env, 2.2) * 0.8 + breath + sub
+    return reverb(x, 2.6, 0.45, rng, tone=2200)
+
+
+@sound("dimension", "voice_letter", variants=4)
+def voice_letter(rng):
+    """Une lettre dite par le boss : syllabe grave et tres courte (pas de sous-titre, il y en aurait un par lettre)."""
+    dur = 0.11
+    n = int(dur * SR)
+    f0 = lerp_curve([(0, rng.uniform(118, 135)), (dur, rng.uniform(92, 104))], n)
+    phase = TAU * np.cumsum(f0) / SR
+    f1, f2 = rng.uniform(420, 640), rng.uniform(1000, 1500)
+    x = np.zeros(n)
+    for k in range(1, 26):
+        fk = k * 110
+        x += (0.1 / k + np.exp(-((fk - f1) / 130) ** 2) + 0.5 * np.exp(-((fk - f2) / 200) ** 2)) * np.sin(phase * k)
+    x = x / np.max(np.abs(x)) + 0.4 * np.sin(phase / 2)
+    return reverb(tanh_sat(x, 1.8) * env_ad(n, 0.006, 0.08, 4), 0.35, 0.18, rng, tone=2500)
+
+
+@sound("dimension", "voice_music", loop=True, stereo=True)
+def voice_music(rng):
+    """Musique de la scene : nappe grave et triton (re, la bemol), battement de coeur, cloches fausses, souffles."""
+    dur = 32.0
+    n = int(dur * SR)
+    t = T(dur)
+
+    def swell(cycles, phase):
+        return 0.55 + 0.45 * np.sin(TAU * cycles * t / dur + phase)
+
+    def channel(r):
+        pad_ = np.zeros(n)
+        for f, a in ((36.7, .9), (55.0, .35), (73.4, .55), (103.8, .4), (110.0, .18), (146.8, .16), (155.6, .14), (207.7, .08)):
+            for cents in (-9, 7):
+                fd = periodic_f(f * 2 ** (cents / 1200), dur)
+                p = r.uniform(0, TAU)
+                tone = sum(np.sin(TAU * fd * h * t + p * h) / h ** 1.4 for h in range(1, 7))
+                pad_ += a * tone * swell(int(r.integers(1, 5)), r.uniform(0, TAU))
+        wind = noise(dur, lambda tt, f: bp(f, 700 + 350 * np.sin(TAU * 3 * tt / dur), 3), r, loop=True) * swell(4, 1.0)
+        return pad_ * 0.16 + wind * 0.1
+
+    left, right = channel(np.random.default_rng(11)), channel(np.random.default_rng(12))
+    both = np.zeros(n)
+    beat = thump(62, 34, 0.7, 0.3)
+
+    def put(sample, start, gain):
+        i = (int(start * SR) + np.arange(len(sample))) % n
+        np.add.at(both, i, sample * gain)
+
+    for k in range(16):
+        put(beat, k * 2.0, 0.75)
+        put(beat, k * 2.0 + 0.34, 0.45)
+    # Comptine desaccordee : re, fa, la bemol, sol, re, do diese...
+    notes = (293.7, 349.2, 415.3, 392.0, 293.7, 277.2, 415.3, 311.1)
+    for k, f in enumerate(notes):
+        put(bell(f * 2 ** (rng.uniform(-22, 22) / 1200), 3.5, decay=1.6, rng=rng), 1.0 + k * 4.0, 0.16)
+        put(bell(f * 2 ** (-1 / 12) / 2, 3.5, decay=1.8, rng=rng), 2.5 + k * 4.0, 0.07)
+    return np.stack([reverb(c + both, 3.0, 0.4, rng, loop=True, tone=2200) for c in (left, right)])
+
+
 # ----------------------------------------------------------------- musique
 
 # Musique : morceaux libres convertis, pas de synthese. Source : blockbench/music/<fichier>.mp3 (CREDITS.md a cote).

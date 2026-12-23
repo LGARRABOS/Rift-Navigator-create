@@ -28,15 +28,17 @@ public final class RiftConfig {
     }
 
     // Ancres et sauts
-    public static final ModConfigSpec.IntValue MAX_RANGE;
+    public static final ModConfigSpec.IntValue RANGE_LIMIT;
     public static final ModConfigSpec.IntValue COOLDOWN_SECONDS;
     public static final ModConfigSpec.IntValue ANCHOR_SPACING;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ALLOWED_DIMENSIONS;
     public static final ModConfigSpec.IntValue END_DRAGON_RADIUS;
 
-    // Cout en cellules : C = ceil((base + D / blocksPerUnit) x (1 + N / shipSizeDivisor) x crossDimension)
+    // Cout en cellules : C = min(maxCost, (base + D' / blocksPerUnit) x (1 + N / shipSizeDivisor) x crossDimension)
     public static final ModConfigSpec.DoubleValue COST_BASE;
     public static final ModConfigSpec.DoubleValue COST_BLOCKS_PER_UNIT;
+    public static final ModConfigSpec.IntValue COST_FULL_PRICE_DISTANCE;
+    public static final ModConfigSpec.IntValue COST_MAX;
     public static final ModConfigSpec.DoubleValue COST_SHIP_SIZE_DIVISOR;
     public static final ModConfigSpec.DoubleValue COST_CROSS_DIMENSION;
     public static final ModConfigSpec.DoubleValue COST_CONNECTOR;
@@ -81,8 +83,9 @@ public final class RiftConfig {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
         b.comment("Ancres et sauts").push("jumps");
-        MAX_RANGE = b.comment("Portee maximale absolue d'un saut, en blocs equivalent Overworld")
-                .defineInRange("maxRange", 100_000, 100, 30_000_000);
+        // Remplace "maxRange" (100 000 par defaut) : nouveau nom, pour que les fichiers deja crees perdent l'ancienne limite.
+        RANGE_LIMIT = b.comment("Portee maximale d'un saut, en blocs equivalent Overworld (0 = aucune limite)")
+                .defineInRange("rangeLimit", 0, 0, Integer.MAX_VALUE);
         COOLDOWN_SECONDS = b.comment("Temps de recharge d'un vaisseau apres un saut, en secondes")
                 .defineInRange("cooldownSeconds", 60, 0, 3600);
         ANCHOR_SPACING = b.comment("Distance minimale entre deux ancres d'une meme dimension")
@@ -100,6 +103,10 @@ public final class RiftConfig {
         COST_BASE = b.defineInRange("base", 4.0, 0.0, 1000.0);
         COST_BLOCKS_PER_UNIT = b.comment("Blocs parcourus par UC")
                 .defineInRange("blocksPerUnit", 250.0, 1.0, 1_000_000.0);
+        COST_FULL_PRICE_DISTANCE = b.comment("Distance (blocs) payee au plein tarif ; au-dela, le cout augmente de moins en moins vite")
+                .defineInRange("fullPriceDistance", 2000, 1, Integer.MAX_VALUE);
+        COST_MAX = b.comment("Cout maximal d'un saut, tous multiplicateurs compris (96 = 12 cellules de 8 UC : un generateur plein)")
+                .defineInRange("maxCost", 96, 8, 1_000_000);
         COST_SHIP_SIZE_DIVISOR = b.comment("Le cout est multiplie par (1 + blocs du vaisseau / cette valeur)")
                 .defineInRange("shipSizeDivisor", 1000.0, 1.0, 1_000_000.0);
         COST_CROSS_DIMENSION = b.comment("Multiplicateur d'un saut qui change de dimension")

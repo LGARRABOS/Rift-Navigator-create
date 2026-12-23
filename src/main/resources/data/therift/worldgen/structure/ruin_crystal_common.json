@@ -1,0 +1,67 @@
+{
+  "type": "therift:ruin",
+  "biomes": [
+    "therift:crystal_fields"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "ruin": "common",
+  "materials": {
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:crystal_dungeon_bricks"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "therift:cracked_crystal_dungeon_bricks"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "therift:inlaid_crystal_dungeon_bricks"
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "therift:crystal_sandstone"
+          },
+          "weight": 2
+        }
+      ]
+    },
+    "pillar": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:crystal_dungeon_pillar",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "floor": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:crystal_dungeon_tiles"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "therift:crystal_sandstone"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

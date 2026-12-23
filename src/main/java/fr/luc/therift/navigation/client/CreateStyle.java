@@ -5,7 +5,10 @@ import net.createmod.catnip.gui.element.GuiGameElement;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
 
 /**
  * Habillage des ecrans dans l'esprit de Create : bandeau laiton, panneau gris biseaute, rails en damier,
@@ -137,6 +140,32 @@ public final class CreateStyle {
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(63));
         GuiGameElement.of(state).render(g);
         pose.popPose();
+    }
+
+    /**
+     * Texte affiche en entier dans une largeur donnee : passe a la ligne, puis reduit l'echelle s'il depasse
+     * {@code maxLines}.
+     *
+     * @return hauteur occupee, en pixels
+     */
+    public static int fitted(GuiGraphics g, Font font, Component text, int x, int y, int width, int maxLines, int color,
+                             float maxScale) {
+        float scale = maxScale;
+        List<FormattedCharSequence> lines = font.split(text, (int) (width / scale));
+        while (lines.size() > maxLines && scale > 0.5f) {
+            scale -= 0.05f;
+            lines = font.split(text, (int) (width / scale));
+        }
+        final int count = Math.min(maxLines, lines.size());
+        final PoseStack pose = g.pose();
+        pose.pushPose();
+        pose.translate(x, y, 0);
+        pose.scale(scale, scale, 1f);
+        for (int i = 0; i < count; i++) {
+            g.drawString(font, lines.get(i), 0, i * 10, color, false);
+        }
+        pose.popPose();
+        return Math.round(count * 10 * scale);
     }
 
     /** Texte reduit (etiquettes du radar). */

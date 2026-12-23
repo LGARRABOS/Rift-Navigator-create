@@ -1,0 +1,73 @@
+{
+  "type": "therift:ruin",
+  "biomes": [
+    "therift:rift_isles"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "ruin": "common",
+  "materials": {
+    "wall": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:riftstone_bricks"
+          },
+          "weight": 4
+        },
+        {
+          "data": {
+            "Name": "therift:mossy_riftstone"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "therift:cobbled_riftstone"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "therift:small_riftstone_bricks"
+          },
+          "weight": 1
+        }
+      ]
+    },
+    "pillar": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "therift:riftstone_pillar",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    "floor": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "therift:polished_riftstone"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "therift:cobbled_riftstone"
+          },
+          "weight": 2
+        },
+        {
+          "data": {
+            "Name": "therift:mossy_riftstone"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

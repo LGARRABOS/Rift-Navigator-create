@@ -1,0 +1,11 @@
+{
+  "type": "therift:ruin",
+  "biomes": [
+    "therift:crystal_fields"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "ruin": "obelisk",
+  "loot": "therift:chests/rift_ruins/crystal"
+}
