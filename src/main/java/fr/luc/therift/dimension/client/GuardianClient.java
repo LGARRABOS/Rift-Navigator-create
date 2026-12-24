@@ -36,8 +36,6 @@ public final class GuardianClient {
     private static final ModelLayerLocation GUARDIAN = new ModelLayerLocation(TheRift.id("sylvan_guardian"), "main");
     private static final ModelLayerLocation SPIKE = new ModelLayerLocation(TheRift.id("petrified_root_spike"), "main");
     private static final ModelLayerLocation GOLEM = new ModelLayerLocation(TheRift.id("bark_golem"), "main");
-    /** Plaques d'ecorce devant le coeur : pivotees de tant quand il est a nu. */
-    private static final float OPEN = 105 * Mth.DEG_TO_RAD;
 
     private GuardianClient() {
     }
@@ -54,12 +52,25 @@ public final class GuardianClient {
         event.registerEntityRenderer(RiftCreatures.SYLVAN_GUARDIAN.get(), GuardianRenderer::new);
         event.registerEntityRenderer(RiftCreatures.ROOT_SPIKE.get(), SpikeRenderer::new);
         event.registerEntityRenderer(RiftCreatures.BARK_GOLEM.get(), GolemRenderer::new);
+        // un bloc pose au sol est dessine au quart de sa taille : le rocher fait un bloc et demi
+        event.registerEntityRenderer(RiftCreatures.HURLED_STONE.get(),
+                context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 6f, false));
     }
 
     private static void play(HierarchicalModel<?> model, AnimationDefinition animation, float ticks, float weight) {
         if (animation != null && weight > 0) {
             KeyframeAnimations.animate(model, animation, (long) (Math.max(0, ticks) * 50), weight, new Vector3f());
         }
+    }
+
+    /** Les attaques a distance reprennent des animations existantes : bras abattus pour le rocher, rugissement pour les eclats et le souffle. */
+    private static String pose(SylvanGuardian.Action action) {
+        return switch (action) {
+            case IMMORTAL, GATHER -> "roots";
+            case HURL -> "slam";
+            case VOLLEY, BURST -> "roar";
+            default -> action.name().toLowerCase(Locale.ROOT);
+        };
     }
 
     private static final class GuardianModel extends HierarchicalModel<SylvanGuardian> {
@@ -94,14 +105,14 @@ public final class GuardianClient {
                     head.xRot += headPitch * Mth.DEG_TO_RAD * 0.5f;
                 });
             } else {
-                // immortel : l'animation des racines, en boucle
-                final boolean rooted = action == SylvanGuardian.Action.IMMORTAL;
-                play(this, animations.get(rooted ? "roots" : action.name().toLowerCase(Locale.ROOT)), rooted ? since % 70 : since, 1);
+                // enracine : l'animation des racines, en boucle
+                final boolean rooted = action == SylvanGuardian.Action.IMMORTAL || action == SylvanGuardian.Action.GATHER;
+                play(this, animations.get(pose(action)), rooted ? since % 70 : since, 1);
             }
-            // derniere phase : l'ecorce ne se referme plus
-            if (guardian.phase() == 3) {
-                getAnyDescendantWithName("heart_bark_left").ifPresent(p -> p.yRot = OPEN);
-                getAnyDescendantWithName("heart_bark_right").ifPresent(p -> p.yRot = -OPEN);
+            // derniere phase : l'ecorce se referme sur le coeur, meme quand les animations l'ouvrent
+            if (guardian.sealed()) {
+                getAnyDescendantWithName("heart_bark_left").ifPresent(p -> p.yRot = 0);
+                getAnyDescendantWithName("heart_bark_right").ifPresent(p -> p.yRot = 0);
             }
         }
     }
@@ -120,12 +131,13 @@ public final class GuardianClient {
                     return GLOW;
                 }
             });
-            // coque de cristal pendant l'enigme : comme l'armure du Wither
+            // coque de cristal pendant l'enigme et la derniere phase (elle tombe quand un pilier l'assomme) : comme l'armure du Wither
             addLayer(new RenderLayer<>(this) {
                 @Override
                 public void render(PoseStack stack, MultiBufferSource buffers, int light, SylvanGuardian guardian, float step, float stride,
                                    float partial, float age, float headYaw, float headPitch) {
-                    if (guardian.action() == SylvanGuardian.Action.IMMORTAL) {
+                    if (guardian.action() == SylvanGuardian.Action.IMMORTAL
+                            || guardian.sealed() && guardian.action() != SylvanGuardian.Action.STUNNED && guardian.deathTime == 0) {
                         final float shift = age * 0.01f % 1;
                         stack.pushPose();
                         stack.scale(1.04f, 1.02f, 1.04f);

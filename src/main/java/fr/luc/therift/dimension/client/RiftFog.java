@@ -40,12 +40,12 @@ public final class RiftFog {
             far = 0.35f;
             near = 0.05f;
         }
-        // tempete de faille : brouillard bien plus court
-        final float storm = fr.luc.therift.dimension.world.RiftWeather.storm(mc.level, (float) event.getPartialTick());
+        // tempete de faille : brouillard bien plus court, sauf sous terre
+        final float storm = RiftStormClient.felt(mc.level, (float) event.getPartialTick());
         far *= 1f - 0.75f * storm;
         near *= 1f - 0.9f * storm;
         // phase sombre : brouillard un peu plus proche (sa couleur assombrie dans RiftSky)
-        final float dark = RiftSky.darkness(mc.level, (float) event.getPartialTick());
+        final float dark = RiftSky.felt(mc.level, (float) event.getPartialTick());
         far *= 1f - 0.35f * dark;
         near *= 1f - 0.5f * dark;
         current += (far - current) * 0.02f;

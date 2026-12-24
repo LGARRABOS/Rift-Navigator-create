@@ -38,27 +38,36 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Gardien sylvestre, boss du donjon de la foret petrifiee (combat valide par Luc le 24 decembre 2026). Son ecorce arrete
- * les trois quarts des coups ; son coeur s'ouvre 7 s apres deux attaques (ou 12 s de combat), quand il heurte un pilier, et tout
- * le temps sous 25 % de vie.
+ * les trois quarts des coups ; son coeur s'ouvre 7 s apres deux attaques (ou 12 s de combat).
  * <p>
  * Phase 1 : coup de poing au sol, balayage, racines contre ceux qui restent loin. A 70 % puis 40 %, il s'enracine et devient
- * immortel jusqu'a ce qu'une enigme soit resolue dans une salle laterale ({@link ArenaTrial}). Phase 2 : larves. Phase 3 (25 %) :
- * charge, piliers brises, blocs qui tombent du plafond. L'arene se ferme 20 s apres son reveil. Chaque attaque s'annonce une seconde. Pas sauvegarde : {@link ForestArena} le remet,
+ * immortel jusqu'a ce qu'une enigme soit resolue dans une salle laterale ({@link ArenaTrial}). Phase 2 : larves, rochers, souffle
+ * dont seul un pilier protege. Phase 3 (25 %) : immortel ({@link #sealed}), seule une charge dans un pilier debout le blesse (cinq au
+ * plus, pour huit grands piliers et quatre courts) ; blocs qui tombent du plafond. L'arene se ferme 20 s apres son reveil. Chaque attaque s'annonce une seconde. Pas sauvegarde : {@link ForestArena} le remet,
  * endormi et a pleine vie, quand un joueur approche de l'arene.
  */
 public class SylvanGuardian extends RiftMonster {
     public enum Action {
         SLEEP(0), WAKE(60), IDLE(0), SLAM(40), SWEEP(36), ROOTS(50), ROAR(40), EXHAUSTED(140), CHARGE(70), STUNNED(100),
-        IMMORTAL(0);
+        IMMORTAL(0),
+        /** Eclats de cristal en eventail, en trois salves. */
+        VOLLEY(48),
+        /** Rocher lance en cloche. */
+        HURL(40),
+        /** Il rassemble la lumiere au milieu de l'arene, puis le souffle : a l'abri d'un pilier ou blesse. */
+        GATHER(110), BURST(30);
 
         final int ticks;
 
@@ -69,6 +78,16 @@ public class SylvanGuardian extends RiftMonster {
 
     private static final EntityDataAccessor<Byte> ACTION = SynchedEntityData.defineId(SylvanGuardian.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> PHASE = SynchedEntityData.defineId(SylvanGuardian.class, EntityDataSerializers.BYTE);
+    /** Derniere phase dans une arene : plus rien ne l'atteint, sauf un pilier. */
+    private static final EntityDataAccessor<Boolean> SEALED = SynchedEntityData.defineId(SylvanGuardian.class, EntityDataSerializers.BOOLEAN);
+    /** Part de vie qu'un pilier lui coute. Il entre en derniere phase avec 17 a 25 % de vie : quatre ou cinq piliers. */
+    private static final float PILLAR_COST = 0.055f;
+    /** Vie (part) sous laquelle les coups ne le font pas descendre avant la derniere phase. */
+    private static final float LAST_STAND = 0.17f;
+    /** Vie (part) qu'il reprend quand une enigme n'est pas resolue a temps. */
+    private static final float TRIAL_HEAL = 0.1f;
+    /** Ticks entre deux souffles, en phase 2 puis 3. */
+    private static final int GATHER_EVERY = 700, LAST_GATHER_EVERY = 480;
     /** Part des degats qui traverse l'ecorce. */
     private static final float BARK = 0.25f;
     /** Vie (part) sous laquelle il ne descend pas avant l'enigme, et vie que l'enigme lui coute. */
@@ -87,6 +106,8 @@ public class SylvanGuardian extends RiftMonster {
     @Nullable
     private Vec3 home;
     private int left, attacks, rest, alone, crowd = 1, nextLarvae, lastSlow, awake, tired, trials, lessons, stamina = 3;
+    /** Attaques depuis la derniere charge, prochain souffle, derniere attaque a distance. */
+    private int calm, nextGather, lastRanged = -1;
     @Nullable
     private ArenaTrial trial;
     private Vec3 heading = Vec3.ZERO;
@@ -109,6 +130,7 @@ public class SylvanGuardian extends RiftMonster {
         super.defineSynchedData(builder);
         builder.define(ACTION, (byte) 0);
         builder.define(PHASE, (byte) 1);
+        builder.define(SEALED, false);
     }
 
     @Override
@@ -139,7 +161,13 @@ public class SylvanGuardian extends RiftMonster {
     /** Coeur decouvert : le seul moment ou les coups portent. */
     public boolean heartOpen() {
         final Action a = action();
-        return a == Action.EXHAUSTED || a == Action.STUNNED || phase() == 3 && a != Action.SLEEP && a != Action.WAKE && a != Action.IMMORTAL;
+        return !sealed() && (a == Action.EXHAUSTED || a == Action.STUNNED
+                || phase() == 3 && a != Action.SLEEP && a != Action.WAKE && a != Action.IMMORTAL);
+    }
+
+    /** Derniere phase : les coups ne portent plus, il faut le faire charger dans un pilier. */
+    public boolean sealed() {
+        return entityData.get(SEALED);
     }
 
     private void act(Action action) {
@@ -262,6 +290,18 @@ public class SylvanGuardian extends RiftMonster {
                 }
             }
             case CHARGE -> charge(server, target);
+            case VOLLEY -> volley(server, target, reachable(players));
+            case HURL -> {
+                turn(target, 6);
+                if (left == 34) {
+                    sound(SoundContent.GUARDIAN_SWEEP, 2f);
+                }
+                if (left == 18) {
+                    hurl(reachable(players));
+                }
+            }
+            case GATHER -> gather(server, players);
+            case BURST -> wave(server);
             default -> {
             }
         }
@@ -270,6 +310,10 @@ public class SylvanGuardian extends RiftMonster {
             if (done == Action.EXHAUSTED || done == Action.STUNNED) {
                 attacks = 0;
                 tired = tickCount;
+            }
+            if (done == Action.GATHER) {
+                burst(server, players);
+                return;
             }
             act(Action.IDLE);
             rest = done == Action.EXHAUSTED ? 10 : phase() == 3 ? 12 : 22;
@@ -296,14 +340,7 @@ public class SylvanGuardian extends RiftMonster {
 
     /** Enracine au milieu, intouchable, jusqu'a la fin de l'enigme. */
     private void immortal(ServerLevel server, List<Player> players) {
-        final Vec3 back = home.subtract(position());
-        if (back.horizontalDistance() > 0.7) {
-            final Vec3 step = new Vec3(back.x, 0, back.z).normalize().scale(0.45);
-            setDeltaMovement(step.x, getDeltaMovement().y, step.z);
-            hasImpulse = true;
-        } else {
-            setDeltaMovement(0, getDeltaMovement().y, 0);
-        }
+        center();
         if (trial == null) {
             act(Action.IDLE);
             return;
@@ -312,10 +349,21 @@ public class SylvanGuardian extends RiftMonster {
         if (tickCount % 70 == 0) {
             roots(reachable(players));
         }
-        if (!trial.tick(server, this, players, crowd)) {
+        final ArenaTrial.Outcome outcome = trial.tick(server, this, players, crowd);
+        if (outcome == ArenaTrial.Outcome.RUNNING) {
             return;
         }
         trial = null;
+        if (outcome == ArenaTrial.Outcome.FAILED) {
+            // il repart au combat avec un peu de vie : l'enigme l'attendra de nouveau au meme seuil
+            setHealth(Math.min(getMaxHealth(), getHealth() + getMaxHealth() * TRIAL_HEAL));
+            server.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 4, getZ(), 80, 1.8, 2.5, 1.8, 0);
+            attacks = 0;
+            tired = tickCount;
+            act(Action.ROAR);
+            tell(players, "trial_failed");
+            return;
+        }
         trials++;
         setHealth(Math.max(1, getHealth() - getMaxHealth() * TRIAL_COST));
         sound(SoundContent.GUARDIAN_SHIELD_BREAK, 3f);
@@ -323,6 +371,26 @@ public class SylvanGuardian extends RiftMonster {
         act(Action.STUNNED);
         left = 120;
         tell(players, "guardian_broken");
+    }
+
+    /** Le ramene au milieu de l'arene. */
+    private void center() {
+        final Vec3 back = home.subtract(position());
+        if (back.horizontalDistance() > 0.7) {
+            final Vec3 step = new Vec3(back.x, 0, back.z).normalize().scale(0.45);
+            setDeltaMovement(step.x, getDeltaMovement().y, step.z);
+            hasImpulse = true;
+        } else {
+            setDeltaMovement(0, getDeltaMovement().y, 0);
+        }
+    }
+
+    /** Cercle d'avertissement au sol. */
+    static void ring(ServerLevel server, Vec3 at, double radius) {
+        for (int i = 0; i < 28; i++) {
+            final double a = i * Math.PI / 14;
+            server.sendParticles(WARNING, at.x + Math.cos(a) * radius, at.y + 0.15, at.z + Math.sin(a) * radius, 1, 0.05, 0, 0.05, 0);
+        }
     }
 
     /** Contour au sol de la zone qui va etre frappee ({@code ahead} : seulement devant lui). */
@@ -356,8 +424,14 @@ public class SylvanGuardian extends RiftMonster {
         if (wanted > phase()) {
             entityData.set(PHASE, (byte) wanted);
             nextLarvae = tickCount + 500;
+            nextGather = tickCount + 240;
             act(Action.ROAR);
             larvae(server);
+            if (wanted == 3 && ForestArena.site(server, blockPosition()) != null) {
+                entityData.set(SEALED, true);
+                sound(SoundContent.GUARDIAN_IMMORTAL, 3f);
+                tell(players(), "guardian_final");
+            }
             return;
         }
         if (target == null) {
@@ -393,12 +467,28 @@ public class SylvanGuardian extends RiftMonster {
             larvae(server);
             return;
         }
-        // hors de portee (perche, ou loin) : les racines d'abord, la charge ensuite
-        if (phase() == 3 && distance > 7 && random.nextInt(3) > 0) {
+        if (phase() >= 2 && tickCount > nextGather && ForestArena.site(server, blockPosition()) != null) {
+            nextGather = tickCount + (phase() == 3 ? LAST_GATHER_EVERY : GATHER_EVERY);
+            attacks++;
+            calm++;
+            act(Action.GATHER);
+            sound(SoundContent.GUARDIAN_IMMORTAL, 3f);
+            return;
+        }
+        // derniere phase : au plus deux autres attaques entre deux charges, meme contre ceux qui restent colles a lui
+        if (phase() == 3 && (calm >= 2 || distance > 7 && random.nextInt(3) > 0)) {
             heading = new Vec3(target.getX() - getX(), 0, target.getZ() - getZ()).normalize();
             attacks++;
+            calm = 0;
             act(Action.CHARGE);
-        } else if (distance > 9 || phase() >= 2 && random.nextInt(4) == 0) {
+            return;
+        }
+        calm++;
+        // hors de portee (perche, ou loin) : racines, eclats ou rocher
+        if (distance > 9) {
+            attacks++;
+            act(ranged());
+        } else if (phase() >= 2 && random.nextInt(4) == 0) {
             attacks++;
             act(Action.ROOTS);
         } else if (distance < 7.5) {
@@ -407,6 +497,17 @@ public class SylvanGuardian extends RiftMonster {
         } else {
             follow(target, distance);
         }
+    }
+
+    /** Attaque a distance, jamais deux fois de suite la meme ; le rocher a partir de la phase 2. */
+    private Action ranged() {
+        final int kinds = phase() == 1 ? 2 : 3;
+        int kind = random.nextInt(kinds);
+        if (kind == lastRanged) {
+            kind = (kind + 1) % kinds;
+        }
+        lastRanged = kind;
+        return kind == 0 ? Action.ROOTS : kind == 1 ? Action.VOLLEY : Action.HURL;
     }
 
     private void follow(Player target, double distance) {
@@ -514,6 +615,124 @@ public class SylvanGuardian extends RiftMonster {
         }
     }
 
+    /** Hauteur de son coeur, d'ou partent les eclats et le souffle. */
+    private Vec3 chest() {
+        return new Vec3(getX(), home.y + 4.1, getZ());
+    }
+
+    /** Une seconde d'annonce, puis trois eventails d'eclats ; un pilier les arrete. */
+    private void volley(ServerLevel server, @Nullable Player target, List<Player> players) {
+        turn(target, 8);
+        final Vec3 from = front(2.2).add(0, 4.1, 0);
+        if (left > 28) {
+            if (left == 47) {
+                sound(SoundContent.GUARDIAN_ROAR, 2f);
+            }
+            server.sendParticles(ParticleTypes.END_ROD, from.x, from.y, from.z, 3, 0.5, 0.5, 0.5, 0.02);
+            return;
+        }
+        if (players.isEmpty() || left != 28 && left != 20 && left != 12) {
+            return;
+        }
+        final Player aim = left == 28 && target != null ? target : players.get(random.nextInt(players.size()));
+        final Vec3 to = aim.position().add(0, aim.getBbHeight() * 0.6, 0).subtract(from);
+        for (int i = -2; i <= 2; i++) {
+            final CrystalSpike spike = new CrystalSpike(level(), this, power() * 0.6f);
+            spike.setPos(from);
+            final Vec3 dir = to.yRot(i * 0.16f);
+            spike.shoot(dir.x, dir.y, dir.z, 1.05f, 0);
+            level().addFreshEntity(spike);
+        }
+        level().playSound(null, from.x, from.y, from.z, SoundContent.GUARDIAN_SHIELD_HIT.value(), SoundSource.HOSTILE, 2f, 1.3f);
+    }
+
+    /** Un rocher la ou se trouve sa cible ; deux en derniere phase, le second un peu a cote. */
+    private void hurl(List<Player> players) {
+        for (int i = 0; i < (phase() == 3 ? 2 : 1) && !players.isEmpty(); i++) {
+            final Vec3 at = players.get(random.nextInt(players.size())).position();
+            final double a = random.nextDouble() * Math.PI * 2, r = i * 4;
+            HurledStone.hurl(this, front(2).add(0, 6.5, 0), new Vec3(at.x + Math.cos(a) * r, home.y, at.z + Math.sin(a) * r), power() * 1.1f);
+        }
+    }
+
+    /** Il rassemble la lumiere ; des etincelles vertes montrent les abris derriere les piliers. */
+    private void gather(ServerLevel server, List<Player> players) {
+        center();
+        final Vec3 heart = chest();
+        if (left % 20 == 0) {
+            tell(players, "guardian_gather");
+            level().playSound(null, heart.x, heart.y, heart.z, SoundContent.ARENA_WARNING.value(), SoundSource.HOSTILE, 3f, 1.6f - left / 200f);
+        }
+        if (left % 4 != 0) {
+            return;
+        }
+        // un cercle de lumiere se resserre sur lui
+        final double r = 2 + 24.0 * left / Action.GATHER.ticks;
+        for (int i = 0; i < 48; i++) {
+            final double a = i * Math.PI / 24;
+            server.sendParticles(WARNING, getX() + Math.cos(a) * r, home.y + 0.3, getZ() + Math.sin(a) * r, 1, 0.05, 0.1, 0.05, 0);
+        }
+        server.sendParticles(ParticleTypes.END_ROD, heart.x, heart.y, heart.z, 8, 0.8, 0.8, 0.8, 0.05);
+        for (Vec3 spot : shelters(server)) {
+            server.sendParticles(ParticleTypes.HAPPY_VILLAGER, spot.x, spot.y + 1, spot.z, 5, 0.5, 0.7, 0.5, 0);
+        }
+    }
+
+    /** Places a l'abri du souffle, derriere chaque pilier vu de lui. */
+    public List<Vec3> shelters(ServerLevel server) {
+        return ForestArena.pillars(ForestArena.site(server, BlockPos.containing(home))).stream()
+                .map(p -> p.add(new Vec3(p.x - getX(), 0, p.z - getZ()).normalize().scale(2)))
+                .filter(p -> home(p.x, p.z) < ForestArena.RADIUS - 0.5 && sheltered(p, 1.62)).toList();
+    }
+
+    /**
+     * A l'abri : au moins deux des trois lignes de son coeur aux pieds, au corps et aux yeux butent sur le donjon. Un bloc pose par
+     * un joueur ne compte pas.
+     */
+    private boolean sheltered(Vec3 feet, double eyes) {
+        int hidden = 0;
+        for (double height : new double[]{0.2, eyes * 0.55, eyes}) {
+            final BlockHitResult hit = level().clip(new ClipContext(chest(), feet.add(0, height, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (hit.getType() == HitResult.Type.BLOCK && !ForestArena.placedByPlayer(level(), hit.getBlockPos())) {
+                hidden++;
+            }
+        }
+        return hidden >= 2;
+    }
+
+    /** Le souffle : dix points de degats a travers l'armure pour qui n'est pas a l'abri. */
+    private void burst(ServerLevel server, List<Player> players) {
+        act(Action.BURST);
+        sound(SoundContent.GUARDIAN_SHIELD_BREAK, 4f);
+        final Vec3 heart = chest();
+        server.sendParticles(ParticleTypes.FLASH, heart.x, heart.y, heart.z, 3, 0.6, 0.6, 0.6, 0);
+        for (Player player : players) {
+            if (!sheltered(player.position(), player.getEyeHeight())
+                    && player.hurt(damageSources().indirectMagic(this, this), power() * 10 / 7)) {
+                final Vec3 away = new Vec3(player.getX() - getX(), 0, player.getZ() - getZ()).normalize().scale(1.2);
+                player.setDeltaMovement(away.x, 0.4, away.z);
+                player.hurtMarked = true;
+            }
+        }
+    }
+
+    /** Le souffle qui s'etend : un mur de lumiere, coupe net par les piliers. */
+    private void wave(ServerLevel server) {
+        final double reach = (Action.BURST.ticks - left) * 1.6;
+        if (reach > ForestArena.RADIUS) {
+            return;
+        }
+        final Vec3 heart = chest();
+        for (int i = 0; i < 90; i++) {
+            final double a = i * Math.PI / 45;
+            final Vec3 at = home.add(Math.cos(a) * reach, 1.2, Math.sin(a) * reach);
+            if (level().clip(new ClipContext(heart, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) {
+                server.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 3, 0.15, 0.8, 0.15, 0.01);
+                server.sendParticles(WARNING, at.x, at.y - 0.8, at.z, 1, 0.1, 0.1, 0.1, 0);
+            }
+        }
+    }
+
     private void larvae(ServerLevel server) {
         final int living = level().getEntitiesOfClass(BarkLarva.class, new AABB(home, home).inflate(ForestArena.RADIUS, 12, ForestArena.RADIUS)).size();
         for (int i = living; i < Math.min(8, 2 + 2 * crowd); i++) {
@@ -563,6 +782,14 @@ public class SylvanGuardian extends RiftMonster {
             if (left % 5 == 0) {
                 final Vec3 back = front(-1.5);
                 server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, back.x, getY() + 0.2, back.z, 4, 0.8, 0.1, 0.8, 0.02);
+                // sa trajectoire au sol : de quoi viser un pilier
+                for (double d = 3; d < 50; d += 1.2) {
+                    final Vec3 at = front(d);
+                    if (home(at.x, at.z) > ForestArena.RADIUS) {
+                        break;
+                    }
+                    server.sendParticles(WARNING, at.x, home.y + 0.15, at.z, 1, 0.1, 0, 0.1, 0);
+                }
             }
             return;
         }
@@ -578,10 +805,19 @@ public class SylvanGuardian extends RiftMonster {
         }
         smash(front(2), 3);
         final Vec3 ahead = front(2.4);
-        if (ForestArena.breakPillar(server, this, front(1.2))) {
+        final ForestArena.Impact impact = ForestArena.breakPillar(server, this, front(1.2));
+        if (impact != ForestArena.Impact.NONE) {
             rubble(server, players(), 4);
             sound(SoundContent.GUARDIAN_SLAM, 3f);
             act(Action.STUNNED);
+            if (sealed()) {
+                left = 60;
+                if (impact == ForestArena.Impact.PILLAR) {
+                    crack(server, target);
+                } else {
+                    tell(players(), "guardian_stump");
+                }
+            }
         } else if (home(ahead.x, ahead.z) > ForestArena.RADIUS - 0.5) {
             sound(SoundContent.GUARDIAN_SLAM, 2f);
             rubble(server, players(), 2);
@@ -590,6 +826,16 @@ public class SylvanGuardian extends RiftMonster {
         if (action() == Action.STUNNED) {
             setDeltaMovement(heading.scale(-0.3));
         }
+    }
+
+    /** Un pilier vient de le briser : le seul degat de la derniere phase. */
+    private void crack(ServerLevel server, @Nullable Player lure) {
+        sound(SoundContent.GUARDIAN_SHIELD_BREAK, 3f);
+        sound(SoundContent.GUARDIAN_HURT_HEART, 3f);
+        server.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 4, getZ(), 80, 1.8, 2.5, 1.8, 0.25);
+        tell(players(), "guardian_cracked");
+        invulnerableTime = 0;
+        super.hurt(lure == null ? damageSources().generic() : damageSources().playerAttack(lure), getMaxHealth() * PILLAR_COST);
     }
 
     // --- Coups recus ---
@@ -628,9 +874,22 @@ public class SylvanGuardian extends RiftMonster {
             }
             return false;
         }
+        if (sealed()) {
+            if (tickCount % 4 == 0) {
+                sound(SoundContent.GUARDIAN_SHIELD_HIT, 1.5f);
+            }
+            if (attacker instanceof Player player) {
+                player.displayClientMessage(Component.translatable("message.therift.guardian_sealed"), true);
+            }
+            return false;
+        }
         float dealt = heart ? amount : amount * BARK;
         // une enigme l'attend a ce seuil : aucun coup ne peut le faire descendre plus bas
-        final boolean guarded = trials < TRIALS.length && home != null && ForestArena.site(level(), blockPosition()) != null;
+        final boolean arena = home != null && ForestArena.site(level(), blockPosition()) != null, guarded = arena && trials < TRIALS.length;
+        if (arena && !guarded) {
+            // la derniere phase ne se saute pas
+            dealt = Math.min(dealt, getHealth() - getMaxHealth() * LAST_STAND);
+        }
         if (guarded) {
             dealt = Math.min(dealt, getHealth() - getMaxHealth() * TRIALS[trials] + 0.01f);
         }

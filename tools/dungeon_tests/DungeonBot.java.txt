@@ -30,6 +30,11 @@ public final class DungeonBot {
     private static final List<ServerPlayer> BOTS = new ArrayList<>();
     private static final List<EmbeddedChannel> CHANNELS = new ArrayList<>();
     private static boolean fight;
+    /** Repond aux enigmes ; se cache du souffle (le deuxieme joueur reste toujours a decouvert). */
+    private static boolean solve = true, hide = true;
+    /** Support invisible qui suit le combat de cote, pour filmer avec /spectate depuis un vrai client. */
+    private static net.minecraft.world.entity.decoration.ArmorStand cam;
+    private static double camSide = 1;
     private static double keep = 4.5, spin = 0.03;
     private static String last = "";
     private static float hp;
@@ -78,7 +83,21 @@ public final class DungeonBot {
             final var r = p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).add(0, .5, 0), Direction.UP, pos, false));
             c.getSource().sendSuccess(() -> Component.literal("" + r), false);
             return 1;
-        }))).then(Commands.literal("next").executes(c -> {
+        }))).then(Commands.literal("cam").executes(c -> {
+            final ServerPlayer p = BOTS.get(0);
+            cam = new net.minecraft.world.entity.decoration.ArmorStand(p.level(), p.getX(), p.getY() + 3, p.getZ());
+            cam.setInvisible(true);
+            cam.setNoGravity(true);
+            cam.setInvulnerable(true);
+            cam.addTag("cam");
+            cam.noPhysics = true;
+            p.level().addFreshEntity(cam);
+            return 1;
+        })).then(Commands.literal("mode").then(Commands.argument("solve", BoolArgumentType.bool()).then(Commands.argument("hide", BoolArgumentType.bool()).executes(c -> {
+            solve = BoolArgumentType.getBool(c, "solve");
+            hide = BoolArgumentType.getBool(c, "hide");
+            return 1;
+        })))).then(Commands.literal("next").executes(c -> {
             final BlockPos at = BlockPos.containing(c.getSource().getPosition());
             final BlockPos n = fr.luc.therift.dimension.dungeon.DungeonHeart.next(c.getSource().getLevel(), DungeonSite.at(at.getX(), at.getZ()));
             c.getSource().sendSuccess(() -> Component.literal(n == null ? "fini" : n.getX() + " " + n.getY() + " " + n.getZ()), false);
@@ -133,9 +152,16 @@ public final class DungeonBot {
                 }
                 continue;
             }
+            if (i == 0 && cam != null && !cam.isRemoved()) {
+                film(p, g);
+            }
             if (i == 0) {
                 final String now = g.action() + " p" + g.phase() + (g.heartOpen() ? " COEUR" : "");
                 if (!now.equals(last)) {
+                    if (last.startsWith("IMMORTAL")) {
+                        final var at = DungeonSite.at(p.getBlockX(), p.getBlockZ());
+                        LOG.info(String.format(Locale.ROOT, "fin d'enigme : joueur a %.1f du centre de l'arene", ForestArena.center(at).distanceTo(p.position())));
+                    }
                     final var a = DungeonSite.at(g.getBlockX(), g.getBlockZ());
                     final double d = a == null ? -1 : ForestArena.center(a).distanceTo(g.position());
                     LOG.info(String.format(Locale.ROOT, "t=%d %s vie %.0f/%.0f (-%.0f) centre %.1f y %.1f", t, now, g.getHealth(), g.getMaxHealth(), hp - g.getHealth(), d, g.getY()));
@@ -145,7 +171,10 @@ public final class DungeonBot {
             }
             if (fight && g.isAlive() && g.action() == SylvanGuardian.Action.IMMORTAL && i == 0) {
                 final BlockPos n = ArenaTrial.next(DungeonSite.at(g.getBlockX(), g.getBlockZ()));
-                if (n != null && t % 25 == 0) {
+                if (n != null && !solve) {
+                    // il attend dans la salle, sans repondre
+                    p.teleportTo(p.serverLevel(), n.getX() + 1.5, n.getY() - 1, n.getZ() + .5, 0, 0);
+                } else if (n != null && t % 25 == 0) {
                     p.teleportTo(p.serverLevel(), n.getX() + 1.5, n.getY() - 1, n.getZ() + .5, 0, 0);
                     final var ev = net.neoforged.neoforge.common.CommonHooks.onRightClickBlock(p, InteractionHand.MAIN_HAND, n, new BlockHitResult(Vec3.atCenterOf(n), Direction.UP, n, false));
                     LOG.info("enigme {} {} golems {}", n.toShortString(), ev.isCanceled(), p.serverLevel().getEntitiesOfClass(BarkGolem.class, g.getBoundingBox().inflate(70)).size());
@@ -160,11 +189,32 @@ public final class DungeonBot {
                 if (g.heartOpen() && keep < 8) {
                     to = g.position().add(Vec3.directionFromRotation(0, g.getYRot()).scale(3));
                 }
+                final boolean blast = g.action() == SylvanGuardian.Action.GATHER || g.action() == SylvanGuardian.Action.BURST;
+                if (g.sealed() && !blast && g.action() != SylvanGuardian.Action.STUNNED) {
+                    // l'attire dans le pilier debout le plus proche de lui
+                    final Vec3 pillar = ForestArena.pillars(site).stream().filter(v -> !p.serverLevel().getBlockState(BlockPos.containing(v.x, c.y + 3, v.z)).isAir())
+                            .min(Comparator.comparingDouble(v -> v.distanceToSqr(g.position()))).orElse(c);
+                    to = pillar.add(new Vec3(pillar.x - g.getX(), 0, pillar.z - g.getZ()).normalize().scale(3));
+                }
+                if (hide && i == 0 && blast) {
+                    final var spots = g.shelters(p.serverLevel());
+                    if (g.action() == SylvanGuardian.Action.GATHER && t % 40 == 0) {
+                        LOG.info("abris {} {}", spots.size(), spots);
+                    }
+                    if (!spots.isEmpty()) {
+                        to = spots.get(0);
+                    }
+                }
                 final Vec3 off = to.subtract(c);
                 if (off.horizontalDistance() > 27) {
                     to = c.add(off.scale(27 / off.horizontalDistance()));
                 }
-                p.teleportTo(p.serverLevel(), to.x, c.y, to.z, 0, 0);
+                // en courant, le regard sur le gardien
+                final Vec3 step = to.subtract(p.position()).multiply(1, 0, 1);
+                if (step.length() > 0.45 && p.position().distanceTo(c) < 30) {
+                    to = p.position().add(step.normalize().scale(0.45));
+                }
+                p.teleportTo(p.serverLevel(), to.x, c.y, to.z, (float) Math.toDegrees(Math.atan2(g.getZ() - to.z, g.getX() - to.x)) - 90, 0);
                 p.setOnGround(true);
                 if (t % 13 == 0 && keep < 8) {
                     p.resetAttackStrengthTicker();
@@ -172,5 +222,24 @@ public final class DungeonBot {
                 }
             }
         }
+    }
+
+    /** A douze blocs du milieu du duel, du cote du centre de l'arene. */
+    private static void film(ServerPlayer p, SylvanGuardian g) {
+        final var site = DungeonSite.at(g.getBlockX(), g.getBlockZ());
+        final Vec3 c = ForestArena.center(site), mid = p.position().add(g.position()).scale(0.5);
+        final Vec3 line = p.position().subtract(g.position()).multiply(1, 0, 1).normalize();
+        final Vec3 side = new Vec3(-line.z, 0, line.x);
+        if (Math.abs(side.dot(c.subtract(mid))) > 3) {
+            camSide = Math.signum(side.dot(c.subtract(mid)));
+        }
+        final Vec3 to = mid.add(side.scale(camSide * 13)).multiply(1, 0, 1).add(0, c.y + 4.5, 0);
+        final Vec3 at = cam.position().distanceTo(to) > 40 ? to : cam.position().lerp(to, 0.08);
+        final Vec3 look = mid.add(0, 3, 0).subtract(at.add(0, cam.getEyeHeight(), 0));
+        final float yaw = (float) Math.toDegrees(Math.atan2(look.z, look.x)) - 90, pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
+        cam.moveTo(at.x, at.y, at.z, yaw, pitch);
+        cam.setYHeadRot(yaw);
+        cam.setYBodyRot(yaw);
+        cam.hasImpulse = true;
     }
 }

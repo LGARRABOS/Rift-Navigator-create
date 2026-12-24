@@ -933,7 +933,7 @@
   "book.therift.forest_note_4.page_2": "Compte les bougies. Une stèle à deux bougies recopie le symbole qui a deux bougies sur la fresque. Mais chaque stèle entraîne la suivante : commence par celle à une bougie.",
   "book.therift.forest_note_5.title": "Carnet, page des prisons",
   "book.therift.forest_note_5.page_1": "Son écorce détourne les lames. Son cœur, non. Il s'ouvre quand le Gardien se fatigue, après trois ou quatre coups, ou quand il charge dans un pilier. Place-toi devant lui, et frappe.",
-  "book.therift.forest_note_5.page_2": "Quand il s'enracine et que plus rien ne le blesse, laisse-le. Cherche la salle qui vient de s'ouvrir. Et n'entre que si tu es prêt : les racines se referment derrière toi.",
+  "book.therift.forest_note_5.page_2": "Quand il s'enracine et que plus rien ne le blesse, laisse-le. Cherche la salle qui vient de s'ouvrir. Mais n'y traîne pas : elle ne te supporte qu'un temps, et le Gardien guérit si tu échoues.",
   "book.therift.forest_note_6.title": "Carnet, page du temple",
   "book.therift.forest_note_6.page_1": "Quatre sources, un seul cœur. Quand une source brûle, sa lumière court au sol et s'arrête là où le conduit est rompu.",
   "book.therift.forest_note_6.page_2": "Tourne les morceaux à la main, jusqu'à ce que la lumière touche le cœur. Quand les quatre lignes brûlent, la grande porte se défait.",
@@ -1001,5 +1001,15 @@
   "book.therift.journal_gear.page_3": "CRISTAL DE FAILLE\n\nIl se répare seul, lentement, tant que vous êtes dans la faille : environ un point toutes les dix secondes. Portez-le ou rangez-le dans le sac, mais pas dans les mains.",
   "book.therift.journal_gear.page_4": "Pendant une tempête, le cristal boit la foudre qui est dans l'air et se répare quatre fois plus vite. Hors de la faille, il ne se répare plus.",
   "book.therift.journal_gear.page_5": "ÉCORCE PÉTRIFIÉE\n\nLourde et patiente. Ses armes ralentissent ce qu'elles touchent pendant trois secondes. Son armure vous garde debout : chaque pièce retire un dixième du recul.",
-  "book.therift.journal_gear.page_6": "MON CONSEIL\n\nLe cristal pour les longues journées de mine. L'écorce près du bord, là où une poussée suffit à perdre un ami."
+  "book.therift.journal_gear.page_6": "MON CONSEIL\n\nLe cristal pour les longues journées de mine. L'écorce près du bord, là où une poussée suffit à perdre un ami.",
+  "message.therift.guardian_final": "Il se referme sur son cœur : fais-le charger dans un pilier !",
+  "message.therift.guardian_sealed": "Rien ne l'atteint : seul un pilier peut le briser",
+  "message.therift.guardian_cracked": "Le pilier a fendu le Gardien !",
+  "message.therift.guardian_stump": "Ce pilier est déjà brisé : trouve-en un debout",
+  "message.therift.guardian_gather": "Cache-toi derrière un pilier !",
+  "message.therift.trial_clock": "Énigme : %s s",
+  "message.therift.trial_failed": "Trop tard : la salle te rejette et le Gardien reprend des forces",
+  "entity.therift.hurled_stone": "Hurled Stone",
+  "book.therift.forest_note_5.page_3": "Quand il rassemble la lumière dans sa poitrine, passe derrière un pilier, même brisé. Rien d'autre n'arrête ce souffle.",
+  "book.therift.forest_note_5.page_4": "Vers la fin, il se referme sur son cœur, et aucune lame n'y peut rien. Mets un pilier entier derrière toi, laisse-le charger, écarte-toi. N'entre que si tu es prêt : les racines se referment derrière toi."
 }

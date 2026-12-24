@@ -3,6 +3,7 @@ package fr.luc.therift.dimension.entity;
 import fr.luc.therift.dimension.content.ItemContent;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -41,6 +42,10 @@ public class CrystalSpike extends ThrowableItemProjectile {
         super.tick();
         if (!level().isClientSide && tickCount > 60) {
             discard();
+        }
+        // ceux du gardien se voient de loin, dans la brume de l'arene
+        if (level() instanceof ServerLevel server && getOwner() instanceof SylvanGuardian) {
+            server.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.1, getZ(), 2, 0.08, 0.08, 0.08, 0.005);
         }
     }
 

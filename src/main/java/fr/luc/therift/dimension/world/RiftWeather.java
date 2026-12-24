@@ -24,6 +24,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -121,7 +122,7 @@ public final class RiftWeather {
             final double chance = 1.0 / Math.max(1.0, DimensionConfig.STORM_STRIKE_SECONDS.get());
             if (now - data.stormStart > RAMP / 2) {
                 for (ServerPlayer player : rift.players()) {
-                    if (!player.isSpectator() && random.nextDouble() < chance) {
+                    if (!player.isSpectator() && !underground(rift, player) && random.nextDouble() < chance) {
                         strikeNear(rift, player, random);
                     }
                 }
@@ -160,6 +161,13 @@ public final class RiftWeather {
             data.setDirty();
             sync(rift);
         }
+    }
+
+    /** Sous terre : ni lumiere du ciel, ni surface proche. Une maison fermee n'en est pas un : ses coffres dehors se rechargent. */
+    private static boolean underground(ServerLevel rift, ServerPlayer player) {
+        final BlockPos eye = BlockPos.containing(player.getEyePosition());
+        return rift.getBrightness(LightLayer.SKY, eye) == 0
+                && rift.getHeight(Heightmap.Types.MOTION_BLOCKING, eye.getX(), eye.getZ()) - eye.getY() > 12;
     }
 
     private static void strikeNear(ServerLevel rift, ServerPlayer player, RandomSource random) {

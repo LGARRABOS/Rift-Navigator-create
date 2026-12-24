@@ -16,10 +16,13 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.MobSpawnType;
@@ -37,12 +40,19 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * est immortel et leve des mini golems. Trois enigmes, une par salle, jamais deux fois la meme dans un combat :
  * cristaux qui chantent (rejouer cinq notes), conduit brise (tourner sept morceaux), steles (recopier la fresque, les
  * bougies donnent la correspondance ; une stele entraine la suivante). Durcies a sa demande. Sans reponse au bout de 60 s, la suite est montree par des etincelles.
+ * Le temps est compte ({@link #LIMIT_TICKS}, affiche par une barre) : passe ce delai, la salle rejette ses occupants dans l'arene et
+ * se referme ; le Gardien reprend de la vie et le combat, une enigme l'attendra de nouveau au meme seuil.
  */
 public final class ArenaTrial {
     private static final Map<DungeonSite, ArenaTrial> RUNNING = new HashMap<>();
     /** Salles deja servies pendant le combat en cours. */
     private static final Map<DungeonSite, Integer> USED = new HashMap<>();
-    private static final int HINT_TICKS = 1200, GOLEM_TICKS = 160;
+    private static final int HINT_TICKS = 1200, LIMIT_TICKS = 2000, HURRY_TICKS = 400, GOLEM_TICKS = 160;
+
+    public enum Outcome {
+        RUNNING, SOLVED, FAILED
+    }
+
     private static final List<Holder<SoundEvent>> NOTES = List.of(SoundContent.PUZZLE_NOTE_1, SoundContent.PUZZLE_NOTE_2,
             SoundContent.PUZZLE_NOTE_3, SoundContent.PUZZLE_NOTE_4);
 
@@ -64,7 +74,10 @@ public final class ArenaTrial {
     /** Steles : symbole voulu et montre. */
     private final int[] symbols = new int[3], shown = new int[3];
     private int age, step;
+    /** Temps passe, a part de {@link #age}, que les cristaux recalent sur leur chant. */
+    private int spent;
     private boolean solved;
+    private final ServerBossEvent clock = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
 
     private ArenaTrial(DungeonSite site, int kind) {
         this.site = site;
@@ -91,8 +104,17 @@ public final class ArenaTrial {
 
     /** Fin du combat : plus d'enigme, salles refermees. */
     static void forget(DungeonSite site) {
-        RUNNING.remove(site);
+        final ArenaTrial trial = RUNNING.remove(site);
+        if (trial != null) {
+            trial.clock.removeAllPlayers();
+        }
         USED.remove(site);
+    }
+
+    /** Monde ferme. */
+    static void clear() {
+        RUNNING.clear();
+        USED.clear();
     }
 
     static boolean running(DungeonSite site, ForestDungeon.Side side) {
@@ -181,14 +203,22 @@ public final class ArenaTrial {
 
     // --- Deroulement ---
 
-    /** Un tick d'enigme ; vrai quand elle est resolue. */
-    public boolean tick(ServerLevel level, SylvanGuardian guardian, List<Player> players, int crowd) {
+    /** Un tick d'enigme. */
+    public Outcome tick(ServerLevel level, SylvanGuardian guardian, List<Player> players, int crowd) {
         age++;
-        if (solved) {
+        spent++;
+        if (solved || spent >= LIMIT_TICKS) {
             RUNNING.remove(site, this);
+            clock.removeAllPlayers();
             level.getEntitiesOfClass(BarkGolem.class, guardian.getBoundingBox().inflate(70, 20, 70)).forEach(BarkGolem::crumble);
-            return true;
+            if (!solved) {
+                expel(level);
+                // elle pourra revenir
+                USED.computeIfPresent(site, (s, used) -> used & ~(1 << kind));
+            }
+            return solved ? Outcome.SOLVED : Outcome.FAILED;
         }
+        count(level, players);
         if (age % GOLEM_TICKS == 40) {
             golem(level, guardian, players, Math.min(6, 2 + crowd));
         }
@@ -199,7 +229,7 @@ public final class ArenaTrial {
                 level.sendParticles(ParticleTypes.END_ROD, door.x, door.y + h, door.z, 3, 0.9, 0.3, 0.9, 0.01);
             }
         }
-        final boolean hint = age > HINT_TICKS;
+        final boolean hint = spent > HINT_TICKS;
         if (kind == 0) {
             // les cinq notes, une par demi-seconde, toutes les huit secondes
             final int beat = age % 160 - 20;
@@ -233,7 +263,52 @@ public final class ArenaTrial {
                 }
             }
         }
-        return false;
+        return Outcome.RUNNING;
+    }
+
+    /** Barre du temps restant, rouge sur la fin, avec une alerte sonore chaque seconde. */
+    private void count(ServerLevel level, List<Player> players) {
+        final int left = LIMIT_TICKS - spent;
+        clock.setProgress(left / (float) LIMIT_TICKS);
+        if (left % 20 != 0) {
+            return;
+        }
+        clock.setName(Component.translatable("message.therift.trial_clock", left / 20));
+        for (ServerPlayer player : List.copyOf(clock.getPlayers())) {
+            if (!players.contains(player)) {
+                clock.removePlayer(player);
+            }
+        }
+        for (Player player : players) {
+            if (player instanceof ServerPlayer p) {
+                clock.addPlayer(p);
+            }
+        }
+        if (left <= HURRY_TICKS) {
+            clock.setColor(BossEvent.BossBarColor.RED);
+            if (left <= HURRY_TICKS / 2 || left == HURRY_TICKS) {
+                for (Player player : players) {
+                    level.playSound(null, player.blockPosition(), SoundContent.ARENA_WARNING.get(), SoundSource.HOSTILE, 0.6f, 1.3f);
+                }
+            }
+        }
+    }
+
+    /** Temps ecoule : tous ceux de la salle se retrouvent dans l'arene, devant la porte qui se referme. */
+    private void expel(ServerLevel level) {
+        final Vec3 out = Vec3.atBottomCenterOf(world(0, 1, -7)), inward = ForestArena.center(site).subtract(out).normalize();
+        for (ServerPlayer player : List.copyOf(level.players())) {
+            if (!player.isSpectator() && side.contains(site.toLocal(player.blockPosition()))) {
+                player.stopRiding();
+                player.teleportTo(level, out.x, out.y, out.z, (float) Math.toDegrees(Math.atan2(inward.z, inward.x)) - 90, 0);
+                player.setDeltaMovement(inward.x * 0.6, 0.25, inward.z * 0.6);
+                player.hurtMarked = true;
+            }
+        }
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, out.x, out.y + 2, out.z, 60, 1.5, 1.5, 1.5, 0.05);
+        ForestArena.door(level, site, side, true);
+        level.playSound(null, BlockPos.containing(out), SoundContent.ARENA_LOCK.get(), SoundSource.BLOCKS, 3f, 1.2f);
+        TheRift.LOGGER.info("Enigme {} de l'arene en {} {} : temps ecoule", kind, site.cx(), site.cz());
     }
 
     private static void spark(ServerLevel level, BlockPos pos) {

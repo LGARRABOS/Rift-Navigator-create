@@ -708,8 +708,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        Create fixes ou mobiles par `CreateDrillMixin` / `CreateMovingDrillMixin`) ; coffres, générateurs, conduits, minerais et blocs posés
        par un joueur se cassent. **Piège** : quand un piston collant rentre, le calcul de Minecraft échoue ; `pulls` le refait.
      - `ForestArena` : gardien endormi remis quand un joueur est à 56 blocs, retiré 30 s après le départ de tous, piliers relevés d'après le plan.
-       `entity/SylvanGuardian` (250 PV, +50 % par joueur en plus ; écorce presque invulnérable, cœur ouvert quand il s'épuise ou s'étourdit
-       contre un pilier, toujours en phase 3 ; larves, racines `RootSpike`, charge). Butin : un fragment par combattant, plan du broyeur, écorce, alliage.
+       `entity/SylvanGuardian` (250 PV, +50 % par joueur en plus ; écorce presque invulnérable, cœur ouvert quand il s'épuise ou s'étourdit ;
+       phase 3 changée depuis, voir « Combat durci » ; larves, racines `RootSpike`, charge). Butin : un fragment par combattant, plan du broyeur, écorce, alliage.
      - Modèles : `tools/make_guardian.py` lit `blockbench/creatures/*.bbmodel` et écrit `client/GuardianModels` ; données : `tools/make_forest_dungeon.py`.
        Musique du combat et sons : `SoundContent` (`GUARDIAN_*`, `DUNGEON_*`, `MUSIC_FOREST_BOSS`).
      - Debug : `/rift dungeon` (donjon le plus proche et téléportations), `generate`, `reset` (rejouer le combat).
@@ -750,6 +750,17 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Combat essayé en jeu par Luc (24 décembre 2026) : « vraiment top », salles d'énigme « cool ». Réglages à sa demande, pas encore revus par lui :
        phase 1, cœur ouvert 4 s (7 avant) après 3 ou 4 attaques (2 avant), au plus tard 23 s ; phases 2 et 3 inchangées. Énigmes durcies : cinq notes,
        sept morceaux de conduit, une stèle entraîne la suivante, indice à 60 s. Vérifié au serveur (`t40.py`), sans rebuild nécessaire.
+     - **Combat durci (24 décembre 2026, demandes de Luc ; fait dans le cloud, pas encore joué par lui)** :
+       - Phase 3 : `SylvanGuardian.sealed()` (donnée synchronisée), aucun coup ne porte ; une charge dans un pilier debout coûte 5,5 % de la vie
+         (`crack`), il en faut 4 ou 5 sur 12. Un pilier brisé (socle de 2 blocs, `ForestArena.Impact.STUMP`) l'étourdit sans le blesser. Une
+         charge au plus tard après deux autres attaques. Hors d'un donjon (œuf), l'ancien comportement reste.
+       - De loin (plus de 9 blocs) : `VOLLEY` (trois éventails de `CrystalSpike`), et `HURL` dès la phase 2 (`entity/HurledStone`, cercle rose).
+       - Souffle dès la phase 2 : `GATHER` (110 ticks, abris montrés par `shelters`) puis `BURST`, 10 points à travers l'armure pour qui n'est pas
+         `sheltered` (deux lignes sur trois coupées par le donjon ; un bloc posé ne compte pas).
+       - Énigmes : `ArenaTrial.LIMIT_TICKS` 100 s, barre `clock`, indice à 60 s ; trop lent : salle vidée et refermée, golems détruits, +10 % de vie,
+         puis une énigme de nouveau au même seuil.
+       - Vérifié au serveur (`t41.py`, seul et à deux : combat complet, temps écoulé, abri et découvert) et filmé avec un vrai client dans le cloud
+         (`docs/captures/gardien_v5_*.png`). Pas vu : sons, difficulté pour un vrai joueur. Pas besoin de `rebuild`, sauf la page 5 du carnet.
      - Outils de test : `C:\Users\garra\work\rift-donjons` (`java/DungeonBot.java`, `t*.py`, `verif.js`, `vues.js`, `gardien.js`).
 
    Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.
@@ -1125,6 +1136,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        attendant un son du mod, `client/RiftStormClient`). Éclairs `LightningBolt` en visuel seul (pas de feu), dégâts
        et recharge faits à la main ; cellules au sol et dans les conteneurs à ciel ouvert (`Container`). Événement
        `dimension/api/RiftStormStrikeEvent` (la navigation n'en a pas besoin : les cellules sont dans la dimension).
+       Corrigé le 24 décembre 2026 (Luc) : rien ne se sent sous terre (`RiftStormClient.felt` = tempête x lumière du ciel à la caméra, à utiliser
+       pour tout nouvel effet ; pas d'éclair près d'un joueur enterré). Le ciel n'a pas de brouillard, donc les îles noyées s'y découpaient :
+       `RiftSky.veil` le recouvre à la couleur du brouillard. Vu en jeu, îles à la dérive comprises.
        Debug : `/rift storm start [s]|stop|status`, `/rift strike`. Vérifié au serveur : cellule au sol 0 → 8 UC, cellule
        renforcée dans un coffre 3 → 32 UC.
      - Sommeil : on ne dort que pendant la phase sombre (`CanPlayerSleepEvent`, message `message.therift.sleep_calm`),
@@ -1247,6 +1261,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   chunks utilisés, puis `sable spawn platform 8 minecraft:oak_planks` et `rift test @n 20 500 minecraft:the_nether`.
 - Serveur de test bridé depuis le 24 décembre 2026 (PC figé puis redémarré pendant un lancement, cause non prouvée) : 6 cœurs, priorité basse
   (`build.gradle` de la copie, `lance.sh`, `compile.sh`). Un seul serveur à la fois.
+- Cloud (essayé le 24 décembre 2026, 4 cœurs, 16 Go) : autoriser dans l'environnement les dépôts Maven du projet, `api.modrinth.com`,
+  `cdn.modrinth.com`, `libraries.minecraft.net`, `piston-meta` et `piston-data.mojang.com`, `resources.download.minecraft.net`. Dans la copie seulement :
+  `neoForge { neoFormRuntime { launcherManifestUrl = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json' } }`. Compilation en
+  1 min. Le vrai client y tourne aussi, sans son (`Xvfb` + `LIBGL_ALWAYS_SOFTWARE=1`, ~15 images/s) : captures et vidéos sans toucher au PC de Luc
+  (`/dbot cam` puis `/spectate`, `tick rate 10` et vidéo accélérée deux fois). Ce que ça ne remplace pas : le jugement de Luc en jeu.
 - Windows (Claude sur le PC de Luc) : copie dans `C:\Users\garra\work\rift` (tar sans build/run/.gradle/.git), `gradlew.bat
   compileJava` ou `runServer`. Dans le shell de Claude, recharger le PATH depuis le registre et définir `JAVA_HOME`
   (lu dans les variables Machine) avant `gradlew.bat`. Premier `compileJava` sur ce PC : 3 min 36 (décompilation de NeoForge) (dossier `run-server` de la copie : eula, monde plat, RCON 25575 / `test`).

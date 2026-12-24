@@ -76,6 +76,11 @@ public final class RiftSky extends DimensionSpecialEffects {
         return Math.max(pulse(level, partialTick), 0.75f * fr.luc.therift.dimension.world.RiftWeather.storm(level, partialTick));
     }
 
+    /** La meme, pour le brouillard autour de la camera : une tempete n'assombrit pas un souterrain. */
+    static float felt(Level level, float partialTick) {
+        return Math.max(pulse(level, partialTick), 0.75f * RiftStormClient.felt(level, partialTick));
+    }
+
     private static float pulse(Level level, float partialTick) {
         final float p = Math.floorMod(RiftPulse.time(level), RiftPulse.PERIOD) + partialTick;
         final float start = RiftPulse.PERIOD - RiftPulse.DARK;
@@ -107,10 +112,10 @@ public final class RiftSky extends DimensionSpecialEffects {
     @Override
     public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
         final ClientLevel level = Minecraft.getInstance().level;
-        final float g = level == null ? 1f : glow(level, 0f);
+        final float g = level == null ? 1f : 1f - 0.8f * felt(level, 0f);
         final Vec3 color = fogColor.scale(g);
-        // eclair de tempete : le brouillard blanchit un instant
-        return level != null && level.getSkyFlashTime() > 0 ? color.lerp(new Vec3(0.85, 0.8, 1.0), 0.55) : color;
+        // eclair de tempete : le brouillard blanchit un instant (pas sous terre)
+        return level != null && level.getSkyFlashTime() > 0 ? color.lerp(new Vec3(0.85, 0.8, 1.0), 0.55 * RiftStormClient.felt(level, 0f)) : color;
     }
 
     @Override
@@ -211,10 +216,35 @@ public final class RiftSky extends DimensionSpecialEffects {
                 new float[]{0.75f, 0.45f, 0.95f}, new float[]{0.22f, 0.10f, 0.32f});
 
         RenderSystem.defaultBlendFunc();
+        veil(m, Mth.clamp(RiftStormClient.felt(level, partialTick) * 2.5f, 0f, 1f));
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         return true;
+    }
+
+    /**
+     * Tempete : le ciel disparait derriere la couleur du brouillard. Sans ce voile, une ile noyee dans le brouillard se
+     * decoupait en silhouette grise sur le ciel, qui, lui, est dessine sans brouillard : on la voyait a travers la tempete.
+     */
+    private static void veil(Matrix4f m, float cover) {
+        if (cover <= 0f) {
+            return;
+        }
+        final float[] fog = RenderSystem.getShaderFogColor();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        final float r = 50f;
+        // les six faces d'un cube autour de la camera
+        for (int face = 0; face < 6; face++) {
+            for (int corner = 0; corner < 4; corner++) {
+                final float a = corner == 1 || corner == 2 ? r : -r, b = corner >= 2 ? r : -r, c = face % 2 == 0 ? r : -r;
+                final int axis = face / 2;
+                buffer.addVertex(m, axis == 0 ? c : a, axis == 1 ? c : axis == 0 ? a : b, axis == 2 ? c : b)
+                        .setColor(fog[0], fog[1], fog[2], cover);
+            }
+        }
+        draw(buffer);
     }
 
     private static void draw(BufferBuilder buffer) {

@@ -1314,6 +1314,15 @@ public final class ForestDungeon {
         }
     }
 
+    /** Piliers de l'arene, en cercle. */
+    static final int PILLARS = 12;
+
+    /** Coin (le plus petit x, le plus petit z) du pilier {@code i}, de deux blocs de cote, au ras du sol. */
+    static BlockPos pillar(int i) {
+        final double t = i * Math.PI / 6 + 0.26;
+        return new BlockPos((int) Math.round(ARENA_X + 22 * Math.cos(t)), ARENA_Y, (int) Math.round(ARENA_Z + 22 * Math.sin(t)));
+    }
+
     private void arena() {
         final int r = ARENA_R;
         for (int x = ARENA_X - r - 2; x <= ARENA_X + r + 2; x++) {
@@ -1364,9 +1373,8 @@ public final class ForestDungeon {
         // piliers, certains deja brises ; un brasero de cristal entre deux
         final int[] heights = {14, 13, 4, 3, 13, 14, 5, 14, 14, 13, 3, 14};
         final int shift = random.nextInt(12);
-        for (int a = 0; a < 12; a++) {
-            final double t = a * Math.PI / 6 + 0.26;
-            final int x = (int) Math.round(ARENA_X + 22 * Math.cos(t)), z = (int) Math.round(ARENA_Z + 22 * Math.sin(t));
+        for (int a = 0; a < PILLARS; a++) {
+            final int x = pillar(a).getX(), z = pillar(a).getZ();
             final int h = heights[(a + shift) % 12];
             column(x, 1, z, h, 2);
             if (h > 9) {

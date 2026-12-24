@@ -129,6 +129,11 @@ public final class RiftCreatures {
             () -> EntityType.Builder.<RootSpike>of(RootSpike::new, MobCategory.MISC).sized(0.9f, 1.8f).fireImmune().noSave().noSummon()
                     .clientTrackingRange(6).updateInterval(20).build("petrified_root_spike"));
 
+    /** Rocher lance par le gardien. */
+    public static final DeferredHolder<EntityType<?>, EntityType<HurledStone>> HURLED_STONE = TYPES.register("hurled_stone",
+            () -> EntityType.Builder.<HurledStone>of(HurledStone::new, MobCategory.MISC).sized(0.9f, 0.9f).fireImmune().noSave().noSummon()
+                    .clientTrackingRange(6).updateInterval(5).build("hurled_stone"));
+
     /** Crochet du grappin de faille (pas une creature, mais le registre d'entites est ici). */
     public static final DeferredHolder<EntityType<?>, EntityType<fr.luc.therift.dimension.travel.RiftGrappleHook>> RIFT_GRAPPLE_HOOK =
             TYPES.register("rift_grapple_hook", () -> EntityType.Builder.<fr.luc.therift.dimension.travel.RiftGrappleHook>of(

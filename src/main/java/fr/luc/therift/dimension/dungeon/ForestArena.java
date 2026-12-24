@@ -78,7 +78,10 @@ public final class ForestArena {
                 player.teleportTo(out.x + 4, out.y, out.z);
             }
         });
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> LOCKED.clear());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> {
+            LOCKED.clear();
+            ArenaTrial.clear();
+        });
     }
 
     /** Arenes fermees. */
@@ -223,26 +226,43 @@ public final class ForestArena {
         }
     }
 
-    /** Brise le pilier que le corps du gardien touche, devant lui ; faux s'il n'y en a pas. */
-    public static boolean breakPillar(ServerLevel level, SylvanGuardian guardian, Vec3 at) {
+    /** Ce que le corps du gardien a heurte. */
+    public enum Impact {
+        NONE, STUMP, PILLAR
+    }
+
+    /** Brise le pilier que le corps du gardien touche, devant lui ; {@link Impact#STUMP} s'il n'en restait que le socle. */
+    public static Impact breakPillar(ServerLevel level, SylvanGuardian guardian, Vec3 at) {
         final Block pillar = BuiltInRegistries.BLOCK.get(TheRift.id("forest_dungeon_pillar"));
         final BlockPos center = BlockPos.containing(at.x, guardian.getY(), at.z);
-        boolean broken = false;
+        Impact impact = Impact.NONE;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, 1, -2), center.offset(2, 1, 2))) {
             if (level.getBlockState(pos).is(pillar)) {
+                impact = Impact.STUMP;
                 // le socle de deux blocs reste
                 for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 1, -1), pos.offset(1, 15, 1))) {
                     final BlockState state = level.getBlockState(p);
                     if (state.is(pillar) || state.is(BuiltInRegistries.BLOCK.get(TheRift.id("forest_dungeon_lamp")))) {
                         level.levelEvent(2001, p, Block.getId(state));
                         level.setBlock(p.immutable(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                        impact = Impact.PILLAR;
                     }
                 }
-                broken = true;
                 break;
             }
         }
-        return broken;
+        return impact;
+    }
+
+    /** Milieu des douze piliers, au sol. */
+    public static List<Vec3> pillars(DungeonSite site) {
+        final List<Vec3> all = new java.util.ArrayList<>();
+        for (int i = 0; i < ForestDungeon.PILLARS; i++) {
+            final BlockPos p = ForestDungeon.pillar(i);
+            // deux blocs de cote : le milieu est entre deux coins opposes
+            all.add(Vec3.atBottomCenterOf(site.toWorld(p)).add(Vec3.atBottomCenterOf(site.toWorld(p.offset(1, 0, 1)))).scale(0.5));
+        }
+        return all;
     }
 
     public static BlockState rubble() {

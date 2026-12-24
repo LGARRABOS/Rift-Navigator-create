@@ -9,7 +9,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,13 +22,21 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /**
  * Tempete de faille cote client (le brouillard et le ciel sont dans {@link RiftFog} et {@link RiftSky}) : poussiere et
  * etincelles violettes portees par le vent autour du joueur, souffle du vent (son de Minecraft en attendant un son propre).
+ * Sous terre, la tempete ne se sent pas : {@link #felt} suit la lumiere du ciel a l'endroit de la camera.
  * Annonce aussi le debut et la fin de la phase sombre (barre d'action et son grave).
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftStormClient {
     private static Boolean lastLit;
+    /** Part de la tempete qui atteint la camera : 1 a l'air libre, 0 la ou la lumiere du ciel n'arrive plus. */
+    private static float open = 1f, openBefore = 1f;
 
     private RiftStormClient() {
+    }
+
+    /** Force de la tempete telle qu'on la ressent a l'endroit de la camera (0 dans un souterrain). */
+    static float felt(Level level, float partialTick) {
+        return RiftWeather.storm(level, partialTick) * Mth.lerp(partialTick, openBefore, open);
     }
 
     @SubscribeEvent
@@ -43,7 +54,11 @@ public final class RiftStormClient {
         }
         lastLit = lit;
         WellWind.tick(mc);
-        final float storm = RiftWeather.storm(mc.level, 0f);
+        // une seconde pour passer de l'air libre au souterrain, et l'inverse
+        final int sky = mc.level.getBrightness(LightLayer.SKY, mc.gameRenderer.getMainCamera().getBlockPosition());
+        openBefore = open;
+        open = Mth.approach(open, Mth.clamp(sky / 8f, 0f, 1f), 0.05f);
+        final float storm = felt(mc.level, 0f);
         if (storm <= 0f) {
             return;
         }
