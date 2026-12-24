@@ -37,6 +37,10 @@ public class ReturnBeaconItem extends Item {
             }
             return InteractionResultHolder.fail(stack);
         }
+        if (fr.luc.therift.dimension.dungeon.ForestArena.isLocked(level, player.blockPosition())) {
+            fr.luc.therift.dimension.dungeon.ForestArena.refuse(player);
+            return InteractionResultHolder.fail(stack);
+        }
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(stack);
     }

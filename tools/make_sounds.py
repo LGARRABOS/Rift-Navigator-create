@@ -572,6 +572,7 @@ MUSIC = {
     "abyss": "katabasis_i",  # 'Katabasis I' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
     "crash_island": "the_spaces_between",  # 'The Spaces Between' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
     "reefs": "aurora",  # 'Aurora' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (recifs et iles ordinaires)
+    "forest_boss": "juggernaut",  # 'Juggernaut' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (Gardien sylvestre)
 }
 
 
@@ -630,7 +631,12 @@ def write_index(assets):
         events[key] = entry
     for name in MUSIC:
         events[f"dimension.music.{name}"] = {"sounds": [{"name": f"therift:music/{name}", "stream": True}]}
-    write_json(os.path.join(assets, "sounds.json"), events)
+    # les autres scripts (cris, donjons) ecrivent aussi dans ce fichier : on garde leurs entrees
+    index = os.path.join(assets, "sounds.json")
+    if os.path.exists(index):
+        with open(index, encoding="utf-8") as fh:
+            events = {**json.load(fh), **events}
+    write_json(index, events)
     for file, idx in (("fr_fr", 0), ("en_us", 1)):
         path = os.path.join(assets, "lang", file + ".json")
         with open(path, encoding="utf-8") as fh:

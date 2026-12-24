@@ -1,0 +1,12 @@
+{
+  "structures": [
+    {
+      "structure": "therift:forest_dungeon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "therift:giant_island",
+    "salt": 72026200
+  }
+}

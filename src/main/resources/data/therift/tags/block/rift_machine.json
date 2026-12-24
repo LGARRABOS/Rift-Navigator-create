@@ -11,6 +11,7 @@
     "therift:rift_drill",
     "therift:rotation_to_rift_converter",
     "therift:rift_to_rotation_converter",
-    "therift:the_rift_anchor"
+    "therift:the_rift_anchor",
+    "therift:dungeon_mechanism"
   ]
 }

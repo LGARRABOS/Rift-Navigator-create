@@ -75,7 +75,7 @@ def data():
     for name in MACHINES + CONDUITS:
         table(name, [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
                       "conditions": [{"condition": "minecraft:survives_explosion"}]}])
-    write(DATA / "tags/block/rift_machine.json", {"replace": False, "values": ids(MACHINES)})
+    write(DATA / "tags/block/rift_machine.json", {"replace": False, "values": ids(MACHINES + ["dungeon_mechanism"])})
     merge_tag(RES / "data/minecraft/tags/block/mineable/pickaxe.json", ids(MACHINES + CONDUITS))
 
 
@@ -172,6 +172,10 @@ def recipes():
     machine("workshop", "rift_conduit_t3", [("rift_conduit_t2", 4), (K, 1), ("abyss_dust", 2)], [("rift_conduit_t3", 4)], 1, 200)
     machine("workshop", "rift_grapple", [("rift_alloy_ingot", 4), (C, 1), (K, 1), ("minecraft:string", 4)],
             [("rift_grapple", 1)], 1, 200)
+    # forge du donjon de la foret : l'equipement de cristal devient de l'ecorce petrifiee, avec le butin du gardien
+    for part, bark in (("sword", 1), ("pickaxe", 2), ("axe", 2), ("shovel", 1), ("hoe", 1), ("helmet", 2), ("chestplate", 4), ("leggings", 3), ("boots", 2)):
+        machine("workshop", f"petrified_bark_{part}", [(f"rift_crystal_{part}", 1), ("petrified_bark", bark), ("rift_alloy_ingot", 1)],
+                [(f"petrified_bark_{part}", 1)], 1, 200)
     # decision de Luc : trois fragments, le coeur et huit cellules pleines
     full_cell = components("rift_cell", cell_charge=8)
     machine("workshop", "return_beacon", [("forest_fragment", 1), ("crystal_fragment", 1), ("abyss_fragment", 1),

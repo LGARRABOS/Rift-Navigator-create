@@ -26,6 +26,7 @@ public final class MachineClient {
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(MachineContent.PROCESSOR_BE.get(), MachineRenderer::new);
         event.registerBlockEntityRenderer(MachineContent.DRILL_BE.get(), MachineRenderer::new);
+        event.registerBlockEntityRenderer(fr.luc.therift.dimension.content.DungeonContent.CREATURE_GENERATOR_BE.get(), GeneratorCageRenderer::new);
     }
 
     @SubscribeEvent

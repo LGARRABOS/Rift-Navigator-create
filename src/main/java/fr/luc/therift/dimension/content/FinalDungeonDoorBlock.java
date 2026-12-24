@@ -19,9 +19,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Porte finale de donjon : scellee (pleine) ou ouverte (cadre seul, traversable). Son ouverture quand tous les
- * mecanismes sont alimentes viendra avec les donjons (etape 6f du plan). En attendant, en creatif, un clic droit main
- * vide l'ouvre ou la referme.
+ * Porte finale de donjon : scellee (pleine) ou ouverte (cadre seul, traversable). Elle s'ouvre quand le
+ * mecanisme du donjon est alimente ; en creatif, un clic droit main vide l'ouvre ou la referme.
  */
 public class FinalDungeonDoorBlock extends Block {
     public static final MapCodec<FinalDungeonDoorBlock> CODEC = simpleCodec(FinalDungeonDoorBlock::new);

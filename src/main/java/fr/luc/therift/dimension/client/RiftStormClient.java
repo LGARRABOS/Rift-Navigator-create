@@ -42,6 +42,7 @@ public final class RiftStormClient {
             mc.player.playSound(lit ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, 0.6f, 0.5f);
         }
         lastLit = lit;
+        WellWind.tick(mc);
         final float storm = RiftWeather.storm(mc.level, 0f);
         if (storm <= 0f) {
             return;

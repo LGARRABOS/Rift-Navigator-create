@@ -1,0 +1,176 @@
+package fr.luc.therift.dev;
+
+import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.arguments.*;
+import fr.luc.therift.dimension.dungeon.*;
+import fr.luc.therift.dimension.entity.*;
+import fr.luc.therift.dimension.world.RiftWorld;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.*;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.*;
+import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.*;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.*;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
+
+/** Copie de test seulement : joueurs sans client pour le donjon et le combat. */
+@EventBusSubscriber(modid = "therift")
+public final class DungeonBot {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("DBOT");
+    private static final List<ServerPlayer> BOTS = new ArrayList<>();
+    private static final List<EmbeddedChannel> CHANNELS = new ArrayList<>();
+    private static boolean fight;
+    private static double keep = 4.5, spin = 0.03;
+    private static String last = "";
+    private static float hp;
+    private static String said = "";
+    private static final Map<String, Float> TAKEN = new TreeMap<>();
+    private static final Map<UUID, Float> BEFORE = new HashMap<>();
+    private static long t;
+
+    @SubscribeEvent
+    public static void commands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("dbot").then(Commands.literal("join").executes(c -> {
+            final var server = c.getSource().getServer();
+            final var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Testeur" + BOTS.size()), false);
+            final Connection connection = new Connection(PacketFlow.SERVERBOUND);
+            CHANNELS.add(new EmbeddedChannel(connection));
+            NetworkRegistry.configureMockConnection(connection);
+            final ServerPlayer p = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation()) {
+                @Override
+                public void sendSystemMessage(Component message, boolean bar) {
+                    if (bar && !message.toString().equals(said)) {
+                        said = message.toString();
+                        LOG.info("BARRE {}", said);
+                    }
+                }
+            };
+            server.getPlayerList().placeNewPlayer(connection, p, cookie);
+            BOTS.add(p);
+            return 1;
+        })).then(Commands.literal("rejoin").executes(c -> {
+            // deconnexion puis retour du premier joueur
+            final var server = c.getSource().getServer();
+            final ServerPlayer old = BOTS.get(0);
+            server.getPlayerList().remove(old);
+            final var cookie = CommonListenerCookie.createInitial(old.getGameProfile(), false);
+            final Connection connection = new Connection(PacketFlow.SERVERBOUND);
+            CHANNELS.add(new EmbeddedChannel(connection));
+            NetworkRegistry.configureMockConnection(connection);
+            final ServerPlayer p = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation());
+            server.getPlayerList().placeNewPlayer(connection, p, cookie);
+            BOTS.set(0, p);
+            c.getSource().sendSuccess(() -> Component.literal(p.level().dimension().location() + " " + p.blockPosition().toShortString()), false);
+            return 1;
+        })).then(Commands.literal("use").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+            final BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+            final ServerPlayer p = BOTS.get(0);
+            final var r = p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).add(0, .5, 0), Direction.UP, pos, false));
+            c.getSource().sendSuccess(() -> Component.literal("" + r), false);
+            return 1;
+        }))).then(Commands.literal("next").executes(c -> {
+            final BlockPos at = BlockPos.containing(c.getSource().getPosition());
+            final BlockPos n = fr.luc.therift.dimension.dungeon.DungeonHeart.next(c.getSource().getLevel(), DungeonSite.at(at.getX(), at.getZ()));
+            c.getSource().sendSuccess(() -> Component.literal(n == null ? "fini" : n.getX() + " " + n.getY() + " " + n.getZ()), false);
+            return 1;
+        })).then(Commands.literal("break").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+            final BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+            final ServerPlayer p = BOTS.get(0);
+            final var before = p.serverLevel().getBlockState(pos);
+            final boolean r = p.gameMode.destroyBlock(pos);
+            c.getSource().sendSuccess(() -> Component.literal(before.getBlock() + " protege=" + DungeonRules.isProtected(p.serverLevel(), pos) + " casse=" + r + "/" + p.serverLevel().getBlockState(pos).isAir()), false);
+            return 1;
+        }))).then(Commands.literal("fight").then(Commands.argument("keep", DoubleArgumentType.doubleArg()).then(Commands.argument("spin", DoubleArgumentType.doubleArg()).executes(c -> {
+            keep = DoubleArgumentType.getDouble(c, "keep");
+            spin = DoubleArgumentType.getDouble(c, "spin");
+            fight = keep > 0;
+            TAKEN.clear();
+            return 1;
+        })))).then(Commands.literal("local").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("y", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer()).executes(c -> {
+            final BlockPos at = BlockPos.containing(c.getSource().getPosition());
+            final BlockPos w = DungeonSite.at(at.getX(), at.getZ()).toWorld(IntegerArgumentType.getInteger(c, "x"), IntegerArgumentType.getInteger(c, "y"), IntegerArgumentType.getInteger(c, "z"));
+            c.getSource().sendSuccess(() -> Component.literal(w.getX() + " " + w.getY() + " " + w.getZ()), false);
+            return 1;
+        }))))));
+    }
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        t++;
+        for (int i = 0; i < BOTS.size(); i++) {
+            ServerPlayer p = BOTS.get(i);
+            CHANNELS.get(i).releaseOutbound();
+            if (p.isDeadOrDying() || p.isRemoved()) {
+                continue;
+            }
+            p.hasChangedDimension();
+            p.serverLevel().getChunkSource().move(p);
+            p.doTick();
+            final float was = BEFORE.getOrDefault(p.getUUID(), 20f);
+            SylvanGuardian g = p.serverLevel().getEntitiesOfClass(SylvanGuardian.class, p.getBoundingBox().inflate(70)).stream().findFirst().orElse(null);
+            if (p.getHealth() < was) {
+                final var s = p.getLastDamageSource();
+                TAKEN.merge((g == null ? "?" : g.action() + "") + "/" + (s == null ? "?" : s.getMsgId() + (s.getDirectEntity() == null ? "" : ":" + s.getDirectEntity().getType().toShortString())), was - p.getHealth(), Float::sum);
+            }
+            if (p.getHealth() < 20 && fight) {
+                p.setHealth(20);
+            }
+            BEFORE.put(p.getUUID(), p.getHealth());
+            if (g == null) {
+                if (!last.isEmpty()) {
+                    LOG.info("t={} plus de gardien, degats recus {}", t, TAKEN);
+                    last = "";
+                }
+                continue;
+            }
+            if (i == 0) {
+                final String now = g.action() + " p" + g.phase() + (g.heartOpen() ? " COEUR" : "");
+                if (!now.equals(last)) {
+                    final var a = DungeonSite.at(g.getBlockX(), g.getBlockZ());
+                    final double d = a == null ? -1 : ForestArena.center(a).distanceTo(g.position());
+                    LOG.info(String.format(Locale.ROOT, "t=%d %s vie %.0f/%.0f (-%.0f) centre %.1f y %.1f", t, now, g.getHealth(), g.getMaxHealth(), hp - g.getHealth(), d, g.getY()));
+                    last = now;
+                    hp = g.getHealth();
+                }
+            }
+            if (fight && g.isAlive() && g.action() == SylvanGuardian.Action.IMMORTAL && i == 0) {
+                final BlockPos n = ArenaTrial.next(DungeonSite.at(g.getBlockX(), g.getBlockZ()));
+                if (n != null && t % 25 == 0) {
+                    p.teleportTo(p.serverLevel(), n.getX() + 1.5, n.getY() - 1, n.getZ() + .5, 0, 0);
+                    final var ev = net.neoforged.neoforge.common.CommonHooks.onRightClickBlock(p, InteractionHand.MAIN_HAND, n, new BlockHitResult(Vec3.atCenterOf(n), Direction.UP, n, false));
+                    LOG.info("enigme {} {} golems {}", n.toShortString(), ev.isCanceled(), p.serverLevel().getEntitiesOfClass(BarkGolem.class, g.getBoundingBox().inflate(70)).size());
+                }
+                continue;
+            }
+            if (fight && keep < 90 && g.isAlive()) {
+                final var site = DungeonSite.at(g.getBlockX(), g.getBlockZ());
+                final Vec3 c = ForestArena.center(site);
+                final double a = t * spin + i * 2.1;
+                Vec3 to = g.position().add(Math.cos(a) * keep, 0, Math.sin(a) * keep);
+                if (g.heartOpen() && keep < 8) {
+                    to = g.position().add(Vec3.directionFromRotation(0, g.getYRot()).scale(3));
+                }
+                final Vec3 off = to.subtract(c);
+                if (off.horizontalDistance() > 27) {
+                    to = c.add(off.scale(27 / off.horizontalDistance()));
+                }
+                p.teleportTo(p.serverLevel(), to.x, c.y, to.z, 0, 0);
+                p.setOnGround(true);
+                if (t % 13 == 0 && keep < 8) {
+                    p.resetAttackStrengthTicker();
+                    g.hurt(p.damageSources().playerAttack(p), 8);
+                }
+            }
+        }
+    }
+}

@@ -58,6 +58,12 @@ public final class RiftWorld {
     private static final DeferredRegister<MapCodec<? extends BiomeSource>> BIOME_SOURCES =
             DeferredRegister.create(Registries.BIOME_SOURCE, TheRift.MOD_ID);
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, TheRift.MOD_ID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.placement.PlacementModifierType<?>> MODIFIERS =
+            DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, TheRift.MOD_ID);
+    /** Rien ne deborde dans un donjon, voir {@link fr.luc.therift.dimension.dungeon.OutsideDungeon}. */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.placement.PlacementModifierType<?>,
+            net.minecraft.world.level.levelgen.placement.PlacementModifierType<fr.luc.therift.dimension.dungeon.OutsideDungeon>> OUTSIDE_DUNGEON =
+            MODIFIERS.register("outside_dungeon", () -> () -> fr.luc.therift.dimension.dungeon.OutsideDungeon.CODEC);
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURES =
             DeferredRegister.create(Registries.STRUCTURE_TYPE, TheRift.MOD_ID);
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> PIECES =
@@ -71,7 +77,23 @@ public final class RiftWorld {
             PIECES.register("ruin", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
                     RuinStructure.Piece::new);
 
+    /** Donjons (etape 6f), voir {@link fr.luc.therift.dimension.dungeon.DungeonStructure}. */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
+            net.minecraft.world.level.levelgen.structure.StructureType<fr.luc.therift.dimension.dungeon.DungeonStructure>> DUNGEON_STRUCTURE =
+            STRUCTURES.register("forest_dungeon", () -> () -> fr.luc.therift.dimension.dungeon.DungeonStructure.CODEC);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType,
+            net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> DUNGEON_PIECE =
+            PIECES.register("forest_dungeon", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
+                    fr.luc.therift.dimension.dungeon.DungeonStructure.Piece::new);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>> PLACEMENTS =
+            DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, TheRift.MOD_ID);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>,
+            net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<fr.luc.therift.dimension.dungeon.GiantIslandPlacement>>
+            GIANT_ISLAND_PLACEMENT = PLACEMENTS.register("giant_island",
+            () -> () -> fr.luc.therift.dimension.dungeon.GiantIslandPlacement.CODEC);
+
     static {
+        DENSITY.register("dungeon_rock", () -> fr.luc.therift.dimension.dungeon.DungeonRock.MAP_CODEC);
         DENSITY.register("crash_island_mask", () -> CrashIslandMask.MAP_CODEC);
         DENSITY.register("giant_islands", () -> GiantIslandDensity.MAP_CODEC);
         DENSITY.register("giant_terrain", () -> GiantTerrain.MAP_CODEC);
@@ -112,11 +134,14 @@ public final class RiftWorld {
         DENSITY.register(modBus);
         BIOME_SOURCES.register(modBus);
         FEATURES.register(modBus);
+        MODIFIERS.register(modBus);
         STRUCTURES.register(modBus);
         PIECES.register(modBus);
+        PLACEMENTS.register(modBus);
         NeoForge.EVENT_BUS.addListener(RiftGravity::onJoin);
         NeoForge.EVENT_BUS.addListener(RiftWorldData::onServerTick);
         NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.command.RiftMap::onServerTick);
+        NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.command.DungeonCommands::onServerTick);
     }
 
     public static boolean isRift(Level level) {

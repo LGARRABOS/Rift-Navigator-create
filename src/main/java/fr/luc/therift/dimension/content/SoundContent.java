@@ -55,6 +55,44 @@ public final class SoundContent {
     public static final Cries RIFT_RAY = cries("rift_ray");
     public static final Cries SKY_WHALE = cries("sky_whale");
 
+    // Gardien sylvestre et donjon de la foret petrifiee (valides par Luc le 24 decembre 2026).
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_AMBIENT = sound("creature.sylvan_guardian.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_WAKE = sound("creature.sylvan_guardian.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_SLAM = sound("creature.sylvan_guardian.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_SWEEP = sound("creature.sylvan_guardian.sweep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_ROOTS = sound("creature.sylvan_guardian.roots");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_EXHAUSTED = sound("creature.sylvan_guardian.exhausted");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_HURT_HEART = sound("creature.sylvan_guardian.hurt_heart");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_HURT_BARK = sound("creature.sylvan_guardian.hurt_bark");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_ROAR = sound("creature.sylvan_guardian.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_STEP = sound("creature.sylvan_guardian.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_DEATH = sound("creature.sylvan_guardian.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_IMMORTAL = sound("creature.sylvan_guardian.immortal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_SHIELD_HIT = sound("creature.sylvan_guardian.shield_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_SHIELD_BREAK = sound("creature.sylvan_guardian.shield_break");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARENA_LOCK = sound("dungeon.arena_lock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARENA_UNLOCK = sound("dungeon.arena_unlock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARENA_WARNING = sound("dungeon.arena_warning");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_NOTE_1 = sound("dungeon.puzzle_note_1");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_NOTE_2 = sound("dungeon.puzzle_note_2");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_NOTE_3 = sound("dungeon.puzzle_note_3");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_NOTE_4 = sound("dungeon.puzzle_note_4");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_TURN = sound("dungeon.puzzle_turn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_WRONG = sound("dungeon.puzzle_wrong");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_SOLVED = sound("dungeon.puzzle_solved");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BRAZIER_LIGHT = sound("dungeon.brazier_light");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WELL_AMBIENT = sound("dungeon.well_ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOLEM_AMBIENT = sound("creature.bark_golem.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOLEM_HURT = sound("creature.bark_golem.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOLEM_DEATH = sound("creature.bark_golem.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOLEM_SPAWN = sound("creature.bark_golem.spawn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_PART_PLACED = sound("dungeon.part_placed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_MECHANISM_REPAIRED = sound("dungeon.mechanism_repaired");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_MECHANISM_CHARGE = sound("dungeon.mechanism_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_DOOR_OPEN = sound("dungeon.door_open");
+    /** Musique du combat : « Juggernaut ». */
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_FOREST_BOSS = sound("music.forest_boss");
+
     /** Les trois sons d'une creature : cri habituel, coup recu, mort. */
     public record Cries(DeferredHolder<SoundEvent, SoundEvent> ambient, DeferredHolder<SoundEvent, SoundEvent> hurt,
                         DeferredHolder<SoundEvent, SoundEvent> death) {

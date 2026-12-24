@@ -50,6 +50,8 @@ public final class RiftVoice {
         ABYSS(2),
         /** Premier retour chez soi. */
         RETURN(2),
+        /** Premiers pas dans la caverne du donjon de la foret petrifiee ; aucun indice (demande de Luc). */
+        DUNGEON_FOREST(3),
         /** Premiere victoire sur chaque boss : a declencher par {@link #trigger} quand ils existeront (etape 6f). */
         BOSS_FOREST(3),
         BOSS_CRYSTAL(3),
@@ -166,7 +168,7 @@ public final class RiftVoice {
                 case DRAGON -> NaturalRifts.dragonDefeated(player.server);
                 case ENTRY -> inRift;
                 case ABYSS -> inRift && player.level().getBiome(player.blockPosition()).is(RiftWorld.ABYSS);
-                case DEATH -> inRift && state == WAITING;
+                case DEATH, DUNGEON_FOREST -> inRift && state == WAITING;
                 case RETURN -> !inRift && state == WAITING;
                 case BOSS_FOREST, BOSS_CRYSTAL, BOSS_FINAL -> state == WAITING;
             }) {

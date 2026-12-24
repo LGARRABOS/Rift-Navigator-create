@@ -208,16 +208,18 @@ DENSITY = {
                       add(ref('surface'), mul(-1.0, ref('giant_floor')),
                           mul(1000.0, add(1.0, mul(-1.0, ref('giant_under')))))),
     'detail': noise('detail', 1.0, 1.5),
+    # roche ajoutee sous les donjons (DungeonRock.java), nulle ailleurs
+    'dungeon_rock': {'type': f'{NS}:dungeon_rock'},
 }
 # le decalage net des tres grandes iles (aiguilles, paliers, gouffres) reste hors de l'interpolation
-FINAL = add({'type': 'minecraft:interpolated', 'argument': add(
+FINAL = add({'type': 'minecraft:interpolated', 'argument': fmax(ref('dungeon_rock'), add(
     fmin(add(ref('surface'), mul(-1.0, Y)), add(Y, mul(-1.0, ref('surface')), ref('thickness'))),
     mul(3.0, ref('detail')),
     # coupe du bas : Y 40 pour les iles ordinaires, Y 12 sous les tres grandes iles (leur fond irregulier descend plus bas)
     mul(add(1.0, mul(-1.0, ref('giant_under'))), grad(ISLAND_MIN - 4, ISLAND_MIN + 12, -60.0, 0.0)),
     mul(ref('giant_under'), grad(8, 20, -60.0, 0.0)),
     grad(ISLAND_MAX - 12, ISLAND_MAX + 4, 0.0, -60.0),
-)}, ref('giant_sharp'))
+))}, ref('giant_sharp'))
 
 # Surface : herbe et terre de faille ; pierre des abimes sous les iles et dans l'abime (avec des taches d'herbe) ;
 # pierre de faille nue avec des taches d'herbe dans les champs de cristaux.
@@ -332,7 +334,8 @@ placed = {}
 
 
 def in_biome(*mods):
-    return list(mods) + [{'type': 'minecraft:biome'}]
+    # rien dans l'emprise souterraine d'un donjon : nuages, amas, minerais... y debordaient des troncons voisins
+    return list(mods) + [{'type': 'minecraft:biome'}, {'type': f'{NS}:outside_dungeon'}]
 
 
 def surface(count, heightmap='MOTION_BLOCKING', rarity=None, spread=True):
@@ -714,6 +717,14 @@ for rb, bname in RUIN_BIOME_NAMES.items():
     write(f'tags/worldgen/structure/ruins/{bname}.json',
           {'values': [f'{NS}:{n}' for n, b, *_ in RUIN_STRUCTURES if b == rb]})
 
+
+# Donjon de la foret petrifiee (etape 6f, DungeonStructure.java) : un au centre de chaque ile geante de foret
+write('worldgen/structure/forest_dungeon.json', {
+    'type': f'{NS}:forest_dungeon', 'biomes': [f'{NS}:petrified_forest'], 'step': 'top_layer_modification',  # apres nuages, minerais et arbres : rien ne pousse dedans
+    'spawn_overrides': {}, 'terrain_adaptation': 'none'})
+write('worldgen/structure_set/forest_dungeon.json', {
+    'structures': [{'structure': f'{NS}:forest_dungeon', 'weight': 1}],
+    'placement': {'type': f'{NS}:giant_island', 'salt': 72026200}})
 
 # Butin des ruines par biome, d'apres la courbe des minerais (iles < recifs < foret < cristaux < abime), avec une
 # chance de tirer aussi dans la table des ruines communes (plans de machines)

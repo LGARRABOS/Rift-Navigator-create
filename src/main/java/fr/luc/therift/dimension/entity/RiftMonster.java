@@ -61,6 +61,9 @@ public abstract class RiftMonster extends Monster {
         if (MobSpawnType.isSpawner(reason)) {
             return true;
         }
+        if (fr.luc.therift.dimension.dungeon.DungeonRules.isQuiet(level.getLevel(), pos)) {
+            return false;
+        }
         // il fait toujours jour : sans ce frein, le plafond du jeu (70) serait plein en trois secondes, partout, tout le temps
         final boolean dark = !RiftPulse.lit(level.getLevel());
         final int crowd = DimensionConfig.MONSTER_CROWD.get();

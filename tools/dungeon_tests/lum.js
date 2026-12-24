@@ -1,0 +1,18 @@
+const {id,nm,names,h}=require('../verif.js');
+// 1. blocs etrangers dans les volumes du donjon
+const ex={};const vols={surface_arbre:[2,77,2,50,125,50],caverne:[-2,42,-2,94,75,94],n1a:[98,42,2,186,52,56],n1b:[2,42,98,56,52,186],n2a:[133,21,68,189,31,118],n2b:[68,21,133,118,31,189],temple:[97,21,97,131,34,131],arene:[145,1,137,201,25,193],puits:[136,1,122,156,33,142],chant:[126,1,158,139,8,172],conduit:[166,1,118,180,8,131],steles:[166,1,199,180,8,212]};
+for(const k in vols){const[a,b,c,d,e,f]=vols[k];const n={};let first={};for(let x=a;x<=d;x++)for(let z=c;z<=f;z++)for(let y=b;y<=e;y++){const m=nm[id(x,y,z)];if(/cloud|floating|leaves|_ore$|crystal_cluster|crystal_block|log|dirt|grass|moss|sapling|riftstone|abyss/.test(m)){n[m]=(n[m]||0)+1;first[m]??=[x,y,z]}}ex[k]=Object.entries(n).map(([m,q])=>m+':'+q+(/cloud|floating|leaves|dirt|grass|riftstone/.test(m)?JSON.stringify(first[m]):''))}
+console.log(ex);
+// 2. lumiere
+const E=n=>/dungeon_lamp/.test(n)?15:/glow_mushroom/.test(n)?3:/pulse_mushroom_block/.test(n)?2:/magma/.test(n)?3:/large_rift/.test(n)?5:/cyan_crystal_cluster/.test(n)?4:/lichen/.test(n)?7:/generator/.test(n)?0:0;
+const MIN=-20,S=240,MY=-20,SY=175,I=(x,y,z)=>((x-MIN)*S+z-MIN)*SY+y-MY;const L=new Uint8Array(S*S*SY);const Q=Array.from({length:16},()=>[]);
+for(let x=MIN;x<MIN+S;x++)for(let z=MIN;z<MIN+S;z++)for(let y=MY;y<MY+SY;y++){const e=E(nm[id(x,y,z)]);if(e){L[I(x,y,z)]=e;Q[e].push([x,y,z])}}
+for(let l=15;l>1;l--)for(const[x,y,z]of Q[l]){if(L[I(x,y,z)]!=l)continue;for(const[a,b,c]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const X=x+a,Y=y+b,Z=z+c;if(X<MIN||Z<MIN||X>=MIN+S||Z>=MIN+S||Y<MY||Y>=MY+SY)continue;const hh=h(X,Y,Z);if(hh==1&&!/glass/.test(nm[id(X,Y,Z)]))continue;const i=I(X,Y,Z);if(L[i]<l-1){L[i]=l-1;Q[l-1].push([X,Y,Z])}}}
+module.exports={L,I};
+const st=(n,a,y,c,d,f,cond)=>{let v=[];for(let x=a;x<=d;x++)for(let z=c;z<=f;z++)if((!cond||cond(x,z))){let yy=y;if(n=='marches'){yy=21-(x-133)}if(h(x,yy,z)==0)v.push(L[I(x,yy,z)])}v.sort((p,q)=>p-q);console.log(n.padEnd(20),'moyenne',(v.reduce((p,q)=>p+q,0)/v.length).toFixed(1),'median',v[v.length>>1],'sombre(<=3)',(100*v.filter(q=>q<=3).length/v.length).toFixed(0)+'%')};
+st('caverne',4,42,4,88,88);st('temple',97,21,97,131,131);st('puits',128,1,128,148,148);st('chant',122,1,161,134,175);st('conduit',161,1,122,175,134);st('steles',161,1,202,175,214);
+{let v=[];for(let x=74;x<=114;x++)for(let z=74;z<=114;z++){const q=x+z-160,sd=Math.abs(x-z);if(q<0||q>42||sd>5)continue;const y=Math.floor(42-q/2);v.push(Math.max(L[I(x,y,z)],L[I(x,y+1,z)]))}v.sort((a,b)=>a-b);console.log('grand escalier','moyenne',(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1),'min',v[0],'sombre',v.filter(q=>q<=3).length)}
+{let v=[];for(let x=120;x<=138;x++)for(let z=120;z<=138;z++){const n=x+z-254,w=Math.abs(x-z)*.707;if(n<1||n>9||w>5)continue;const y=Math.floor(Math.max(17,21-n/2));v.push(Math.max(L[I(x,y,z)],L[I(x,y+1,z)]))}v.sort((a,b)=>a-b);console.log('derriere la porte','moyenne',(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1),'min',v[0])}
+const r=(x,z)=>Math.hypot(x-168,z-168);st('arene bord',139,1,139,197,197,(x,z)=>r(x,z)>18&&r(x,z)<29);st('arene milieu',139,1,139,197,197,(x,z)=>r(x,z)<=18&&r(x,z)>9);st('arene centre',139,1,139,197,197,(x,z)=>r(x,z)<=9);
+[[98,2,122,26],[127,2,151,22],[156,2,180,22],[127,28,151,50],[156,28,186,56]].forEach((q,i)=>{st('cryptes '+i,q[0]+1,42,q[1]+1,q[2]-1,q[3]-1);st('galeries '+i,q[1]+1,42,q[0]+1,q[3]-1,q[2]-1)});
+[[138,68,160,92],[165,68,189,92],[140,98,166,118]].forEach((q,i)=>{st('archives '+i,q[0]+1,21,q[1]+1,q[2]-1,q[3]-1);st('prisons '+i,q[1]+1,21,q[0]+1,q[3]-1,q[2]-1)});

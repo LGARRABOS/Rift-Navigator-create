@@ -13,7 +13,7 @@ The tracks are converted to Ogg Vorbis for the mod, otherwise unchanged.
 | Aurora | The Rift, reefs and ordinary islands |
 | Balefire | Boss music (planned) |
 | Eyes In The Void | Boss music (planned) |
-| Juggernaut | Boss music (planned) |
+| Juggernaut | Sylvan Guardian fight (petrified forest dungeon) |
 | Terminus | Dungeon exit (planned) |
 
 ## Sound effects

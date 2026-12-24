@@ -398,5 +398,239 @@
     "sounds": [
       "therift:creature/sky_whale_death1"
     ]
+  },
+  "dimension.creature.sylvan_guardian.ambient": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.ambient",
+    "sounds": [
+      "therift:creature/sylvan_guardian_ambient1",
+      "therift:creature/sylvan_guardian_ambient2",
+      "therift:creature/sylvan_guardian_ambient3"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.wake": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.wake",
+    "sounds": [
+      "therift:creature/sylvan_guardian_wake"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.slam": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.slam",
+    "sounds": [
+      "therift:creature/sylvan_guardian_slam1",
+      "therift:creature/sylvan_guardian_slam2"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.sweep": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.sweep",
+    "sounds": [
+      "therift:creature/sylvan_guardian_sweep1",
+      "therift:creature/sylvan_guardian_sweep2"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.roots": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.roots",
+    "sounds": [
+      "therift:creature/sylvan_guardian_roots1",
+      "therift:creature/sylvan_guardian_roots2"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.exhausted": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.exhausted",
+    "sounds": [
+      "therift:creature/sylvan_guardian_exhausted"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.hurt_heart": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.hurt_heart",
+    "sounds": [
+      "therift:creature/sylvan_guardian_hurt_heart1",
+      "therift:creature/sylvan_guardian_hurt_heart2",
+      "therift:creature/sylvan_guardian_hurt_heart3"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.hurt_bark": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.hurt_bark",
+    "sounds": [
+      "therift:creature/sylvan_guardian_hurt_bark1",
+      "therift:creature/sylvan_guardian_hurt_bark2",
+      "therift:creature/sylvan_guardian_hurt_bark3"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.roar": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.roar",
+    "sounds": [
+      "therift:creature/sylvan_guardian_roar"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.step": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.step",
+    "sounds": [
+      "therift:creature/sylvan_guardian_step1",
+      "therift:creature/sylvan_guardian_step2",
+      "therift:creature/sylvan_guardian_step3",
+      "therift:creature/sylvan_guardian_step4"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.death": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.death",
+    "sounds": [
+      "therift:creature/sylvan_guardian_death"
+    ]
+  },
+  "dimension.dungeon.part_placed": {
+    "subtitle": "subtitles.therift.dungeon.part_placed",
+    "sounds": [
+      "therift:dungeon/part_placed1",
+      "therift:dungeon/part_placed2"
+    ]
+  },
+  "dimension.dungeon.mechanism_repaired": {
+    "subtitle": "subtitles.therift.dungeon.mechanism_repaired",
+    "sounds": [
+      "therift:dungeon/mechanism_repaired"
+    ]
+  },
+  "dimension.dungeon.mechanism_charge": {
+    "subtitle": "subtitles.therift.dungeon.mechanism_charge",
+    "sounds": [
+      "therift:dungeon/mechanism_charge"
+    ]
+  },
+  "dimension.dungeon.door_open": {
+    "subtitle": "subtitles.therift.dungeon.door_open",
+    "sounds": [
+      "therift:dungeon/door_open"
+    ]
+  },
+  "dimension.music.forest_boss": {
+    "sounds": [
+      {
+        "name": "therift:music/forest_boss",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.creature.sylvan_guardian.immortal": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.immortal",
+    "sounds": [
+      "therift:creature/sylvan_guardian_immortal"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.shield_hit": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.shield_hit",
+    "sounds": [
+      "therift:creature/sylvan_guardian_shield_hit1",
+      "therift:creature/sylvan_guardian_shield_hit2",
+      "therift:creature/sylvan_guardian_shield_hit3"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.shield_break": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.shield_break",
+    "sounds": [
+      "therift:creature/sylvan_guardian_shield_break"
+    ]
+  },
+  "dimension.dungeon.arena_lock": {
+    "subtitle": "subtitles.therift.dungeon.arena_lock",
+    "sounds": [
+      "therift:dungeon/arena_lock"
+    ]
+  },
+  "dimension.dungeon.arena_unlock": {
+    "subtitle": "subtitles.therift.dungeon.arena_unlock",
+    "sounds": [
+      "therift:dungeon/arena_unlock"
+    ]
+  },
+  "dimension.dungeon.arena_warning": {
+    "subtitle": "subtitles.therift.dungeon.arena_warning",
+    "sounds": [
+      "therift:dungeon/arena_warning"
+    ]
+  },
+  "dimension.dungeon.puzzle_note_1": {
+    "subtitle": "subtitles.therift.dungeon.puzzle_note_1",
+    "sounds": [
+      "therift:dungeon/puzzle_note_1"
+    ]
+  },
+  "dimension.dungeon.puzzle_note_2": {
+    "subtitle": "subtitles.therift.dungeon.puzzle_note_2",
+    "sounds": [
+      "therift:dungeon/puzzle_note_2"
+    ]
+  },
+  "dimension.dungeon.puzzle_note_3": {
+    "subtitle": "subtitles.therift.dungeon.puzzle_note_3",
+    "sounds": [
+      "therift:dungeon/puzzle_note_3"
+    ]
+  },
+  "dimension.dungeon.puzzle_note_4": {
+    "subtitle": "subtitles.therift.dungeon.puzzle_note_4",
+    "sounds": [
+      "therift:dungeon/puzzle_note_4"
+    ]
+  },
+  "dimension.dungeon.puzzle_turn": {
+    "subtitle": "subtitles.therift.dungeon.puzzle_turn",
+    "sounds": [
+      "therift:dungeon/puzzle_turn1",
+      "therift:dungeon/puzzle_turn2"
+    ]
+  },
+  "dimension.dungeon.puzzle_wrong": {
+    "subtitle": "subtitles.therift.dungeon.puzzle_wrong",
+    "sounds": [
+      "therift:dungeon/puzzle_wrong"
+    ]
+  },
+  "dimension.dungeon.puzzle_solved": {
+    "subtitle": "subtitles.therift.dungeon.puzzle_solved",
+    "sounds": [
+      "therift:dungeon/puzzle_solved"
+    ]
+  },
+  "dimension.dungeon.brazier_light": {
+    "subtitle": "subtitles.therift.dungeon.brazier_light",
+    "sounds": [
+      "therift:dungeon/brazier_light1",
+      "therift:dungeon/brazier_light2"
+    ]
+  },
+  "dimension.creature.bark_golem.ambient": {
+    "subtitle": "subtitles.therift.creature.bark_golem.ambient",
+    "sounds": [
+      "therift:creature/bark_golem_ambient1",
+      "therift:creature/bark_golem_ambient2"
+    ]
+  },
+  "dimension.creature.bark_golem.hurt": {
+    "subtitle": "subtitles.therift.creature.bark_golem.hurt",
+    "sounds": [
+      "therift:creature/bark_golem_hurt1",
+      "therift:creature/bark_golem_hurt2"
+    ]
+  },
+  "dimension.creature.bark_golem.death": {
+    "subtitle": "subtitles.therift.creature.bark_golem.death",
+    "sounds": [
+      "therift:creature/bark_golem_death"
+    ]
+  },
+  "dimension.creature.bark_golem.spawn": {
+    "subtitle": "subtitles.therift.creature.bark_golem.spawn",
+    "sounds": [
+      "therift:creature/bark_golem_spawn"
+    ]
+  },
+  "dimension.dungeon.well_ambient": {
+    "subtitle": "subtitles.therift.dungeon.well_ambient",
+    "sounds": [
+      {
+        "name": "therift:dungeon/well_ambient",
+        "stream": true
+      }
+    ]
   }
 }

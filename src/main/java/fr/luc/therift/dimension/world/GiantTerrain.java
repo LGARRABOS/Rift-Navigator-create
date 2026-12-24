@@ -98,7 +98,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
     }
 
     /** Bruit de valeur lisse, -1..1, grille de pas scale. */
-    static double noise(double x, double z, double scale, long salt) {
+    public static double noise(double x, double z, double scale, long salt) {
         final double fx = x / scale, fz = z / scale;
         final long i = (long) Math.floor(fx), j = (long) Math.floor(fz);
         double u = fx - i, t = fz - j;
@@ -110,6 +110,18 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
     }
 
     // --- Surface ---
+
+    /** Le meme plateau sans la butte du donjon. */
+    public static double naturalForest(int x, int z) {
+        return 92.0 + 4.0 * noise(x, z, 96, 1) + 1.5 * noise(x, z, 24, 2);
+    }
+
+    /** Plateau bas et calme, releve en butte sous l'arbre du donjon. */
+    private static double forestSurface(int x, int z) {
+        final double natural = naturalForest(x, z);
+        final var site = fr.luc.therift.dimension.dungeon.DungeonSite.around(x, z);
+        return site == null ? natural : site.surface(x, z, natural);
+    }
 
     /** Hauteur des paliers des champs de cristaux. */
     private static final double TERRACE = 4.0;
@@ -144,9 +156,9 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
         return 9 * crest * crest * (0.6 + 0.4 * noise(x, z, 45, 63));
     }
 
-    static double surface(GiantIslands.Kind kind, int x, int z) {
+    public static double surface(GiantIslands.Kind kind, int x, int z) {
         return switch (kind) {
-            case FOREST -> 92.0 + 4.0 * noise(x, z, 96, 1) + 1.5 * noise(x, z, 24, 2);
+            case FOREST -> forestSurface(x, z);
             case CRYSTAL -> crystalHeight(x, z) - canyon(x, z) * (1 - dunes(x, z)) + dunes(x, z) * duneRipple(x, z);
             case ABYSS -> 112.0 + 22.0 * noise(x, z, 140, 5) + 9.0 * noise(x, z, 36, 6);
             case REEFS -> 100 + 24 * noise(x, z, 170, 9) + 10 * noise(x, z, 52, 10) + 3 * noise(x, z, 17, 11);
@@ -157,7 +169,11 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
 
     static double sharp(GiantIslands.Kind kind, int x, int z, double v) {
         return switch (kind) {
-            case FOREST -> needles(x, z, v);
+            case FOREST -> {
+                // pas d'aiguilles autour de l'arbre du donjon
+                final var site = fr.luc.therift.dimension.dungeon.DungeonSite.around(x, z);
+                yield site != null && site.hillDistance(x, z) < 50 ? 0.0 : needles(x, z, v);
+            }
             case CRYSTAL -> {
                 // tables etagees (mesas) en plus des paliers, coupees aux memes paliers
                 final double h = crystalHeight(x, z) + 1.0 * noise(x, z, 20, 8) + mesas(x, z, v);

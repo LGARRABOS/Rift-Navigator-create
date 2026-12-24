@@ -119,6 +119,11 @@ public final class RuinStructure extends Structure {
         if (ruin.equals("broken_bridge") && !voidNear(context, x, z, floor)) {
             return Optional.empty();
         }
+        // jamais contre l'arbre d'un donjon
+        final var dungeon = fr.luc.therift.dimension.dungeon.DungeonSite.at(x, z);
+        if (dungeon != null && dungeon.hillDistance(x, z) < 48) {
+            return Optional.empty();
+        }
         final BlockPos origin = new BlockPos(x, y, z);
         final long seed = context.random().nextLong();
         return Optional.of(new GenerationStub(origin, builder -> builder.addPiece(new Piece(this, origin, seed))));

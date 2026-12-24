@@ -26,6 +26,17 @@ public final class RiftMusic {
         if (mc.level == null || mc.level.dimension() != RiftWorld.LEVEL) {
             return;
         }
+        // combat de boss : sa musique, coupee avec le combat
+        final var battle = fr.luc.therift.dimension.content.SoundContent.MUSIC_FOREST_BOSS;
+        final boolean fighting = mc.gui.getBossOverlay().shouldPlayMusic();
+        if (fighting) {
+            event.overrideMusic(new Music(battle, 0, 0, true));
+            return;
+        }
+        if (event.getPlayingMusic() != null && event.getPlayingMusic().getLocation().equals(battle.getId())) {
+            event.overrideMusic(null);
+            return;
+        }
         Music music = event.getMusic();
         if (music != null && ours(music)) {
             return;

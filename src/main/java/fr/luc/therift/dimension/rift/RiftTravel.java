@@ -235,7 +235,8 @@ public final class RiftTravel {
      * d'apparition du monde. Vrai si le retour a eu lieu.
      */
     public static boolean returnHome(ServerPlayer player) {
-        if (!RiftWorld.isRift(player.level())) {
+        if (!RiftWorld.isRift(player.level())
+                || fr.luc.therift.dimension.dungeon.ForestArena.isLocked(player.level(), player.blockPosition())) {
             return false;
         }
         final MinecraftServer server = player.server;

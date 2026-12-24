@@ -157,7 +157,7 @@ public class DrillBlockEntity extends MachineBlockEntity {
 
     private boolean allowed(ServerLevel server, BlockPos pos, BlockState state) {
         final FakePlayer player = player(server);
-        return !server.getServer().isUnderSpawnProtection(server, pos, player) && server.getWorldBorder().isWithinBounds(pos)
+        return !server.getServer().isUnderSpawnProtection(server, pos, player) && !fr.luc.therift.dimension.dungeon.DungeonRules.isProtected(server, pos) && server.getWorldBorder().isWithinBounds(pos)
                 && !CommonHooks.fireBlockBreak(server, GameType.SURVIVAL, player, pos, state).isCanceled();
     }
 

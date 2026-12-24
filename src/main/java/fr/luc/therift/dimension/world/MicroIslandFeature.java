@@ -212,6 +212,9 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                 || overLand && top - depth - config.landClearance() < ground) {
             return false;
         }
+        if (fr.luc.therift.dimension.dungeon.OutsideDungeon.blocks(cx, top - depth, cz, reach + 6)) {
+            return false;
+        }
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         final int scan = reach + MARGIN;
         for (int dx = -scan; dx <= scan; dx += 2) {

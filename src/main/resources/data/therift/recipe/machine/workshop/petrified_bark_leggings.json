@@ -1,0 +1,25 @@
+{
+  "type": "therift:workshop",
+  "ingredients": [
+    {
+      "item": "therift:rift_crystal_leggings",
+      "count": 1
+    },
+    {
+      "item": "therift:petrified_bark",
+      "count": 3
+    },
+    {
+      "item": "therift:rift_alloy_ingot",
+      "count": 1
+    }
+  ],
+  "results": [
+    {
+      "id": "therift:petrified_bark_leggings",
+      "count": 1
+    }
+  ],
+  "energy": 1,
+  "duration": 200
+}

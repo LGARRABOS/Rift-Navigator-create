@@ -15,11 +15,10 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Mecanisme de donjon : casse, repare, alimente (energie de faille). Sa reparation et son alimentation viendront avec
- * les donjons (etape 6f du plan). En attendant, en creatif, un clic droit main vide passe a l'etat suivant (pour voir
- * les trois etats).
+ * Mecanisme de donjon : casse, repare, alimente ({@link fr.luc.therift.dimension.dungeon.DungeonMechanismBlockEntity}).
+ * Hors d'un donjon, en creatif, un clic droit main vide passe a l'etat suivant (pour voir les trois etats).
  */
-public class DungeonMechanismBlock extends Block {
+public class DungeonMechanismBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
     public static final MapCodec<DungeonMechanismBlock> CODEC = simpleCodec(DungeonMechanismBlock::new);
 
     public enum State implements StringRepresentable {
@@ -52,6 +51,21 @@ public class DungeonMechanismBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(STATE);
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new fr.luc.therift.dimension.dungeon.DungeonMechanismBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        return level.isClientSide ? null : (l, p, s, e) -> {
+            if (e instanceof fr.luc.therift.dimension.dungeon.DungeonMechanismBlockEntity mechanism) {
+                mechanism.tick();
+            }
+        };
     }
 
     @Override

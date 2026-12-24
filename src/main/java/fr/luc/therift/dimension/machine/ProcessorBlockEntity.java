@@ -65,6 +65,10 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
 
     @Override
     protected boolean work() {
+        if (energy < CAPACITY && kind() == MachineKind.WORKSHOP && level.getGameTime() % 20 == 0
+                && fr.luc.therift.dimension.dungeon.DungeonHeart.isForge(level, worldPosition)) {
+            energy = CAPACITY;
+        }
         if (dirty) {
             dirty = false;
             found = MachineRecipes.find(kind(), level, items, tank.getFluid());

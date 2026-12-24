@@ -116,6 +116,19 @@ public final class RiftCreatures {
             () -> EntityType.Builder.<CrystalSpike>of(CrystalSpike::new, MobCategory.MISC).sized(0.3f, 0.3f)
                     .clientTrackingRange(6).updateInterval(5).build("crystal_spike"));
 
+    /** Boss du donjon de la foret petrifiee ; jamais sauvegarde, l'arene le remet. Environ 9 blocs avec sa couronne. */
+    public static final DeferredHolder<EntityType<?>, EntityType<SylvanGuardian>> SYLVAN_GUARDIAN = mob("sylvan_guardian",
+            EntityType.Builder.of(SylvanGuardian::new, MobCategory.MONSTER).sized(3.2f, 7.0f).fireImmune().noSave().clientTrackingRange(12),
+            0x4A4456, 0x82F0E6, () -> monster(250, 0.24, 7).add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                    .add(Attributes.STEP_HEIGHT, 1.5).add(Attributes.FOLLOW_RANGE, 64));
+    /** Mini golem leve par le gardien pendant l'enigme. */
+    public static final DeferredHolder<EntityType<?>, EntityType<BarkGolem>> BARK_GOLEM = mob("bark_golem",
+            EntityType.Builder.of(BarkGolem::new, MobCategory.MONSTER).sized(0.8f, 1.2f).noSave().clientTrackingRange(8),
+            0x5A5064, 0x82F0E6, () -> monster(12, 0.3, 3));
+    public static final DeferredHolder<EntityType<?>, EntityType<RootSpike>> ROOT_SPIKE = TYPES.register("petrified_root_spike",
+            () -> EntityType.Builder.<RootSpike>of(RootSpike::new, MobCategory.MISC).sized(0.9f, 1.8f).fireImmune().noSave().noSummon()
+                    .clientTrackingRange(6).updateInterval(20).build("petrified_root_spike"));
+
     /** Crochet du grappin de faille (pas une creature, mais le registre d'entites est ici). */
     public static final DeferredHolder<EntityType<?>, EntityType<fr.luc.therift.dimension.travel.RiftGrappleHook>> RIFT_GRAPPLE_HOOK =
             TYPES.register("rift_grapple_hook", () -> EntityType.Builder.<fr.luc.therift.dimension.travel.RiftGrappleHook>of(

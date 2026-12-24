@@ -11,7 +11,7 @@ authors = "${mod_authors}"
 displayURL = "https://github.com/LGARRABOS/Rift-Navigator-create"
 logoFile = "therift_logo.png"
 enumExtensions = "META-INF/enumextensions.json"
-credits = "Built on Create (Simibubi and the Create team), Create: Aeronautics and Simulated (the Simulated Team), Sable (RyanHCode) and Dimensional Sable. Music by Scott Buckley (www.scottbuckley.com.au), CC BY 4.0."
+credits = "Built on Create (Simibubi and the Create team), Create: Aeronautics and Simulated (the Simulated Team), Sable (RyanHCode) and Dimensional Sable. Music by Scott Buckley (www.scottbuckley.com.au), CC BY 4.0: Katabasis I, The Spaces Between, Aurora, Juggernaut."
 description = '''
 ${mod_description}
 

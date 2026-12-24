@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Paquets de la dimension (le vortex sert aussi aux sauts de la navigation). */
 public final class DimensionNetwork {
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
 
     private DimensionNetwork() {
     }
@@ -24,6 +24,8 @@ public final class DimensionNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> RiftPassage.start(payload.minMillis(), payload.otherLevel(), payload.wreck())));
         registrar.playToClient(RiftStatePayload.TYPE, RiftStatePayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
                 fr.luc.therift.dimension.world.RiftWeather.receive(payload.pulseOffset(), payload.stormStart(), payload.stormEnd())));
+        registrar.playToClient(WellPayload.TYPE, WellPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(fr.luc.therift.dimension.client.WellWind::hear));
         registrar.playToClient(VoicePayload.TYPE, VoicePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> RiftVoiceOverlay.start(payload.lines(), payload.chat())));
     }

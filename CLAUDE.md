@@ -684,14 +684,73 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    | 6c énergie ✅ (23 décembre 2026) | condensateur réparable, conduits, batterie, énergie en UC ; tout ce qu'il faut est dans The Rift | sons à écouter en jeu |
    | 6d machines ✅ (23 décembre 2026) | broyeur, presse, mélangeur, foreuse, atelier, convertisseurs, plans, recettes de Create lues (compactage et assemblage séquencé compris) | écrans et sons à voir en jeu ; plans du broyeur, du mélangeur et de l'atelier en survie (donnés par les boss) |
    | 6e paisibles ✅ (24 décembre 2026) | 9 créatures, dont la raie à monter, icônes refaites ; planeur, grappin, îles qui dérivent, effets des séries, usure des outils de Minecraft, cris, plat de fruits | rien |
-   | 6f hostiles | 9 créatures hostiles, voix des boss écrite | donjons, épaves, 3 boss (à leur mort : `RiftVoice.trigger`), donc fragments et cœur de la faille |
+   | 6f hostiles | 9 créatures hostiles, voix des boss écrite, donjon de la forêt pétrifiée et Gardien sylvestre (à valider en jeu par Luc) | donjons des cristaux et de l'abîme, épaves, 2 boss (à leur mort : `RiftVoice.trigger`), donc deux fragments et le cœur de la faille |
    | 6g retour | balises de détresse et de retour, à pied | balise de retour impossible à fabriquer en survie (fragments, cœur, atelier) ; libération du vaisseau |
    | 6h, 6i | pages JEI et Jade des machines | protecteur, ancre de The Rift, Ponder, progrès |
 
    **À faire à la 6f** (demande de Luc, transmise le 23 décembre 2026) : un objet du boss final, consommé, lève l'interdiction de voler dans
    The Rift ; déblocage **par joueur** (décision de Luc, 23 décembre 2026), permanent. `NoFlight` et `GroundedShips` devront le lire.
-   Rien n'est écrit. Encore à décider par Luc : quels vaisseaux volent (proposé : ceux dont le propriétaire est débloqué) et combien d'objets donne
-   le boss (proposé : un par joueur présent au combat).
+   Rien n'est écrit. Décisions de Luc du 24 décembre 2026 : un vaisseau vole si son propriétaire est débloqué ; un objet par joueur présent au combat ;
+   un vaisseau naufragé est libéré (`Shipwreck.release`) dès qu'un premier boss de l'abîme est vaincu, sans attendre la balise de retour ; blocs de donjon
+   incassables tant que le boss est vivant. **Un donjon à la fois** : proposition illustrée, avis de Luc, code, validation, puis le suivant.
+   Premier : forêt pétrifiée, proposition https://claude.ai/artifact/VCNCXvEse9DbWuPeomNCDG, combat validé par Luc, taille refaite en
+   beaucoup plus grand à sa demande, **v2 validée par Luc** (200 x 190 x 75, caverne centrale et quatre quartiers). Images de la proposition dans
+   `blockbench/dungeons/proposition_foret`. Blocs, objets, créatures ou sons en plus : les demander aux fils adéquats (consigne de Luc).
+
+   - **Donjon de la forêt pétrifiée (24 décembre 2026)**, package `dimension/dungeon` ; première version vue en jeu par Luc, la suivante (« v2 » plus bas) pas encore :
+     - Un par île géante de forêt (`GiantIslandPlacement`, structure `therift:forest_dungeon`, donc `/locate`), posé en dernier
+       (`top_layer_modification`, après nuages, minerais et arbres). `DungeonSite` : centre et orientation (8) tirés de la graine ;
+       `ForestDungeon` dessine tout en coordonnées locales dans un `DungeonPlan` gardé en mémoire (85 ms), chaque tronçon en pose sa part.
+       `GiantTerrain` épaissit l'île dessous. Un donjon n'apparaît que sur une île jamais explorée.
+     - Parcours : arbre mort géant, caverne, quatre quartiers (cryptes, galeries, archives, prisons), un levier au bout de
+       chacun, temple (quatre lignes à relier : la grande porte s'ouvre), arène. État dans `DungeonData` (SavedData).
+     - `DungeonRules` : les blocs du plan sont incassables tant que le boss vit (joueur, explosion, pistons, foreuse de faille, foreuses de
+       Create fixes ou mobiles par `CreateDrillMixin` / `CreateMovingDrillMixin`) ; coffres, générateurs, conduits, minerais et blocs posés
+       par un joueur se cassent. **Piège** : quand un piston collant rentre, le calcul de Minecraft échoue ; `pulls` le refait.
+     - `ForestArena` : gardien endormi remis quand un joueur est à 56 blocs, retiré 30 s après le départ de tous, piliers relevés d'après le plan.
+       `entity/SylvanGuardian` (250 PV, +50 % par joueur en plus ; écorce presque invulnérable, cœur ouvert quand il s'épuise ou s'étourdit
+       contre un pilier, toujours en phase 3 ; larves, racines `RootSpike`, charge). Butin : un fragment par combattant, plan du broyeur, écorce, alliage.
+     - Modèles : `tools/make_guardian.py` lit `blockbench/creatures/*.bbmodel` et écrit `client/GuardianModels` ; données : `tools/make_forest_dungeon.py`.
+       Musique du combat et sons : `SoundContent` (`GUARDIAN_*`, `DUNGEON_*`, `MUSIC_FOREST_BOSS`).
+     - Debug : `/rift dungeon` (donjon le plus proche et téléportations), `generate`, `reset` (rejouer le combat).
+     - Vérifié au serveur : trois donjons dans trois orientations (toutes salles accessibles, aucune fuite), mécanisme, porte, combat seul et à deux,
+       abandon, redémarrage, coffres, voix `BOSS_FOREST`, générateurs éteints après la victoire. Poses du modèle contrôlées hors du jeu.
+       Pas vu : rendu et sons en jeu, difficulté pour un vrai joueur (le joueur de test frappait sans arrêt et ne mourait pas).
+     - **V2 (même jour, plan validé par Luc : https://claude.ai/artifact/8ePJKBVL1wQbyN1nR2FnTV)**, vérifiée au serveur sans client :
+       - Combat : cœur ouvert 7 s après deux attaques ou 12 s (avant, il fallait rester au contact, Luc ne l'avait jamais vu), dégâts baissés,
+         écorce moins dure. À 70 % et 40 % de vie, `ArenaTrial` : gardien invulnérable et enraciné, ses racines continuent, mini golems
+         (`entity/BarkGolem`), une des trois salles d'énigme s'ouvre (cristaux dans l'ordre, conduit à tourner, stèles) ; indice après 45 s.
+         Porte fermée 20 s après le réveil, avec un message (choix de Luc) ; déconnecté en plein combat = remis devant l'arène.
+       - Puits du Gardien entre la grande porte et l'arène ; engrenages de Create tournés par `create/DungeonDriveBlock` quand le mécanisme est
+         alimenté (choix de Luc : la dimension reste sans Sable ni Aeronautics). Vent : `WellPayload`, `client/WellWind`.
+       - `ForestRooms` : 20 salles ; caverne : cascade, colosse, village, bosquet, tour, 8 tanières ; couloirs à arcs et alcôves.
+       - Indices seulement dans les six pages de `DungeonNotes` (pupitres), jamais dans la voix (Luc) ; lampes de l'entrée d'un quartier roses
+         quand on ouvre le coffre de sa pièce (retiré depuis). Voix `dungeon_forest` : système de `RiftVoice`, donc joueur figé.
+       - `OutsideDungeon` : nuages, îlots, ruines, arbres et minerais ne se posent plus dans l'emprise.
+       - `/rift dungeon rebuild` : refait un donjon déjà généré (~20 s) ; coffres et blocs ajoutés dans l'emprise sont remplacés. Deux passages
+         (blocs sans mise à jour des voisins, puis `join`), sinon des plantes tombaient en objets. Des nuages d'avant restent hors des salles.
+       - Pas vu : rendu, sons, difficulté pour un vrai joueur. Images : `docs/captures/donjon_foret_v2_*.png`.
+     - Retours de Luc sur la v2 (même jour, pas encore revus par lui) : grande porte (`ForestDungeon.DOOR`, cases et distance au sceau) en biais dans le
+       coin du temple, dans l'axe escalier, mécanisme, porte ; elle se défait en anneaux (`DungeonMechanismBlockEntity.openDoor`, reprend après un
+       redémarrage). Puits en (138,138), arène en (168,168). (L'alimentation par batteries de cette version est remplacée, voir plus bas.)
+       Lampes du grand escalier jamais posées avant (erreur de parité). Soluce pour Luc : https://claude.ai/artifact/1Tsm6Kjz4ZZuzcJVKZ4Qcm
+       Vérifié au serveur : alimentation, porte, accès, combat, reconnexion, `rebuild` sur une copie du monde de Luc. Rendu en jeu pas vu.
+     - Énigme du temple refaite (même jour, demande de Luc ; pas encore revue par lui), `dungeon/DungeonHeart` : plus de pièces, de batteries ni de
+       cellules (objet `dungeon_mechanism_part` supprimé). Un levier au fond de chaque quartier rallume une des quatre sources du temple ; chaque ligne
+       a cinq morceaux de conduit à tourner au clic, la lumière au sol montre où le courant s'arrête ; quatre lignes complètes ouvrent la porte.
+       Sources au milieu des côtés, pas aux coins comme Luc le proposait : la grande porte et l'escalier occupent deux coins. État dans
+       `DungeonData` (`sources`, `turns`), blocs remis d'accord par `refresh` ; `DungeonPlan.dynamic` = blocs protégés qui changent.
+       Coffres = butin seul. Forge : toujours dans la première salle des prisons, atelier `plan.forge` fermé jusqu'à la victoire, puis sans énergie et
+       incassable. Recettes `workshop/petrified_bark_*` (objet de cristal + écorce + lingot d'alliage ; les enchantements ne suivent pas).
+       Terrain : la butte était coupée net à `REACH` (falaise vue par Luc) ; `DungeonSite.around` sert au relief, `at` aux blocs, et
+       `rebuild` raccorde les anciens mondes (`DungeonRebuild.raise`, sans effet sur un terrain déjà en pente ; ~45 s en tout).
+       Vérifié au serveur : énigme complète dans deux donjons, engrenages, forge avant et après, `rebuild` sur une copie du monde de Luc.
+       Victoire obtenue par `/kill` dans ce test, combat inchangé. Pas vu : rendu en jeu. Images : `docs/captures/donjon_foret_v4_*.png`.
+       Pas de rôle encore pour les autres salles : propositions faites à Luc, attendre sa réponse.
+     - Combat essayé en jeu par Luc (24 décembre 2026) : « vraiment top », salles d'énigme « cool ». Réglages à sa demande, pas encore revus par lui :
+       phase 1, cœur ouvert 4 s (7 avant) après 3 ou 4 attaques (2 avant), au plus tard 23 s ; phases 2 et 3 inchangées. Énigmes durcies : cinq notes,
+       sept morceaux de conduit, une stèle entraîne la suivante, indice à 60 s. Vérifié au serveur (`t40.py`), sans rebuild nécessaire.
+     - Outils de test : `C:\Users\garra\work\rift-donjons` (`java/DungeonBot.java`, `t*.py`, `verif.js`, `vues.js`, `gardien.js`).
 
    Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.
    Mode sans Create : écrit et testé le 22 décembre 2026, puis retiré le même jour à la demande de Luc. Gardé hors du dépôt, sur le PC
@@ -1186,6 +1245,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `-Dorg.gradle.jvmargs=-Xmx600m`. Les tâches de fond meurent à la fin de chaque appel : tout lancer au
   premier plan, moins de 3 minutes. Serveur de test : RCON sur 25575 (mot de passe `test`), forceload des
   chunks utilisés, puis `sable spawn platform 8 minecraft:oak_planks` et `rift test @n 20 500 minecraft:the_nether`.
+- Serveur de test bridé depuis le 24 décembre 2026 (PC figé puis redémarré pendant un lancement, cause non prouvée) : 6 cœurs, priorité basse
+  (`build.gradle` de la copie, `lance.sh`, `compile.sh`). Un seul serveur à la fois.
 - Windows (Claude sur le PC de Luc) : copie dans `C:\Users\garra\work\rift` (tar sans build/run/.gradle/.git), `gradlew.bat
   compileJava` ou `runServer`. Dans le shell de Claude, recharger le PATH depuis le registre et définir `JAVA_HOME`
   (lu dans les variables Machine) avant `gradlew.bat`. Premier `compileJava` sur ce PC : 3 min 36 (décompilation de NeoForge) (dossier `run-server` de la copie : eula, monde plat, RCON 25575 / `test`).

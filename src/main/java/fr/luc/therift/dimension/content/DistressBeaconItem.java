@@ -53,6 +53,9 @@ public class DistressBeaconItem extends Item {
         if (!RiftWorld.isRift(player.level())) {
             return Component.translatable("message.therift.distress.not_here");
         }
+        if (fr.luc.therift.dimension.dungeon.ForestArena.isLocked(player.level(), player.blockPosition())) {
+            return Component.translatable("message.therift.arena_no_escape");
+        }
         final RiftTravel.Entry entry = RiftTravel.entry(player).orElse(null);
         final ServerLevel target = entry == null ? null : player.server.getLevel(entry.level());
         if (target == null) {

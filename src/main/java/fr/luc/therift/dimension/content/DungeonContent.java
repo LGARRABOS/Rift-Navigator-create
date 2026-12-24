@@ -28,8 +28,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Blocs de donjon de The Rift (jalon 6 ; planches {@code planche_donjons_v1} et {@code v2} validees par Luc le
  * 20 decembre 2026, {@code blockbench/dungeons}). Une famille de 19 blocs par type de donjon ({@link Theme} : foret
  * petrifiee, champs de cristaux, abime) et les blocs communs : mecanisme (casse, repare, alimente), porte finale
- * (scellee, ouverte) et generateur de creatures. Le fonctionnement du mecanisme, de la porte et du generateur viendra
- * avec les donjons (etape 6f du plan) : pour l'instant, seulement les blocs et leurs etats. Ressources generees par
+ * (scellee, ouverte) et generateur de creatures. Leur fonctionnement est dans
+ * {@code dimension/dungeon}. Ressources generees par
  * {@code tools/make_dungeons.py}.
  */
 public final class DungeonContent {
@@ -87,19 +87,34 @@ public final class DungeonContent {
                     .isViewBlocking((s, l, p) -> !s.getValue(FinalDungeonDoorBlock.OPEN))
                     .isSuffocating((s, l, p) -> !s.getValue(FinalDungeonDoorBlock.OPEN))
                     .lightLevel(s -> 6));
-    /** Generateur de creatures : cage comme le generateur de monstres vanilla (comportement a l'etape 6f). */
-    public static final DeferredBlock<Block> CREATURE_GENERATOR = block("creature_generator", Block::new,
+    /** Generateur de creatures : cage comme le generateur de monstres vanilla. */
+    public static final DeferredBlock<Block> CREATURE_GENERATOR = block("creature_generator",
+            fr.luc.therift.dimension.dungeon.CreatureGeneratorBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(5.0f).sound(SoundType.METAL).noOcclusion()
                     .isRedstoneConductor((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)
                     .lightLevel(s -> 4));
 
+    private static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> ENTITIES =
+            DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, TheRift.MOD_ID);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>,
+            net.minecraft.world.level.block.entity.BlockEntityType<fr.luc.therift.dimension.dungeon.CreatureGeneratorBlockEntity>>
+            CREATURE_GENERATOR_BE = ENTITIES.register("creature_generator",
+            () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(
+                    fr.luc.therift.dimension.dungeon.CreatureGeneratorBlockEntity::new, CREATURE_GENERATOR.get()).build(null));
+
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>,
+            net.minecraft.world.level.block.entity.BlockEntityType<fr.luc.therift.dimension.dungeon.DungeonMechanismBlockEntity>>
+            DUNGEON_MECHANISM_BE = ENTITIES.register("dungeon_mechanism",
+            () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(
+                    fr.luc.therift.dimension.dungeon.DungeonMechanismBlockEntity::new, DUNGEON_MECHANISM.get()).build(null));
     private DungeonContent() {
     }
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        ENTITIES.register(modBus);
         modBus.addListener(DungeonContent::fillTab);
     }
 
