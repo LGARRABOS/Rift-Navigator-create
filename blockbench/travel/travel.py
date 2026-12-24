@@ -245,8 +245,8 @@ def main():
         os.makedirs(os.path.join(HERE, d), exist_ok=True)
     keep = set()
     for m in MODELS.values():
-        if m.name.startswith('pose_') or m.name == 'rift_glider_worn':
-            continue   # planeur : v2 dans glider2.py (v1 refusé par Luc le 20 décembre 2026)
+        if m.name.startswith('pose_') or m.name in ('rift_glider_worn', 'rift_grapple', 'rift_grapple_hook'):
+            continue   # grappin : v5, fichiers faits dans un autre fil ; planeur : v2 dans glider2.py (v1 refusé par Luc le 20 décembre 2026)
         save(m, HERE)
         keep |= set(m.used())
     for k in keep:

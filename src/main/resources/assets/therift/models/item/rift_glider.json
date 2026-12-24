@@ -35,5 +35,13 @@
         "layer0": "therift:item/rift_glider"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "therift:gliding": 1
+      },
+      "model": "therift:item/rift_glider_open"
+    }
+  ]
 }

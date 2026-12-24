@@ -64,6 +64,8 @@ public final class RiftConfig {
     // Naufrages
     public static final ModConfigSpec.BooleanValue SHIPWRECK_ENABLED;
     public static final ModConfigSpec.BooleanValue GROUND_SHIPS;
+    public static final ModConfigSpec.BooleanValue DRIFTING_ISLANDS;
+    public static final ModConfigSpec.DoubleValue DRIFT_SPEED;
     public static final ModConfigSpec.DoubleValue SHIPWRECK_BASE;
     public static final ModConfigSpec.DoubleValue SHIPWRECK_STEP;
     public static final ModConfigSpec.DoubleValue SHIPWRECK_MAX;
@@ -177,6 +179,8 @@ public final class RiftConfig {
         b.comment("Vaisseaux dans The Rift").push("theRift");
         GROUND_SHIPS = b.comment("Aucun vaisseau n'y vole : portance et poussee annulees (les vehicules a roues roulent toujours)")
                 .define("groundShips", true);
+        DRIFTING_ISLANDS = b.comment("Certains ilots derivent lentement quand un joueur approche").define("driftingIslands", true);
+        DRIFT_SPEED = b.comment("Leur vitesse au milieu du trajet, en blocs par seconde").defineInRange("driftBlocksPerSecond", 1.5, 0.05, 2.5);
         b.pop();
 
         b.comment("Volants d'inertie").push("flywheel");

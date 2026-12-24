@@ -44,8 +44,8 @@ public final class MechanicsContent {
     public static final DeferredBlock<Block> PULSE_MUSHROOM_STEM = block("pulse_mushroom_stem", Block::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).instrument(NoteBlockInstrument.BASS).strength(0.2f)
                     .sound(SoundType.WOOD));
-    /** Coeur de derive : cache au centre des iles derivantes, qu'il fait flotter (deplacement des iles : plus tard). */
-    public static final DeferredBlock<Block> DRIFT_CORE = block("drift_core", Block::new,
+    /** Coeur de derive : sous les iles derivantes, qu'il fait flotter et avancer ({@link DriftCoreBlock}). */
+    public static final DeferredBlock<DriftCoreBlock> DRIFT_CORE = block("drift_core", DriftCoreBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instrument(NoteBlockInstrument.BASEDRUM)
                     .requiresCorrectToolForDrops().strength(5.0f, 1200.0f).sound(SoundType.AMETHYST).lightLevel(s -> 8));
 

@@ -66,6 +66,11 @@ public final class RiftDimension {
         MechanicsContent.register(modBus);
         DungeonContent.register(modBus);
         ItemContent.register(modBus);
+        fr.luc.therift.dimension.content.GearEffects.register();
+        fr.luc.therift.dimension.travel.RiftGlider.register();
+        if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            fr.luc.therift.dimension.compat.DimensionCurios.register(modBus);
+        }
         AlloyContent.register(modBus);
         EnergyContent.register(modBus);
         TravelContent.register(modBus);

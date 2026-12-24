@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "SCS",
+    " S "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    },
+    "C": {
+      "item": "therift:rift_crystal"
+    }
+  },
+  "result": {
+    "id": "therift:rift_glider",
+    "count": 1
+  }
+}

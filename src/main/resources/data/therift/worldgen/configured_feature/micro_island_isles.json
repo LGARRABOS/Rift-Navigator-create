@@ -86,6 +86,7 @@
       }
     },
     "loot": "therift:chests/rift_ruins/isles",
-    "chain_chance": 0.95
+    "chain_chance": 0.95,
+    "drift_chance": 0.25
   }
 }

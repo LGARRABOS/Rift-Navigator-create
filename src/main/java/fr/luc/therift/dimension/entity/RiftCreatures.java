@@ -116,6 +116,12 @@ public final class RiftCreatures {
             () -> EntityType.Builder.<CrystalSpike>of(CrystalSpike::new, MobCategory.MISC).sized(0.3f, 0.3f)
                     .clientTrackingRange(6).updateInterval(5).build("crystal_spike"));
 
+    /** Crochet du grappin de faille (pas une creature, mais le registre d'entites est ici). */
+    public static final DeferredHolder<EntityType<?>, EntityType<fr.luc.therift.dimension.travel.RiftGrappleHook>> RIFT_GRAPPLE_HOOK =
+            TYPES.register("rift_grapple_hook", () -> EntityType.Builder.<fr.luc.therift.dimension.travel.RiftGrappleHook>of(
+                    fr.luc.therift.dimension.travel.RiftGrappleHook::new, MobCategory.MISC).sized(0.25f, 0.25f).noSave().noSummon()
+                    .clientTrackingRange(12).updateInterval(2).build("rift_grapple_hook"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<CloudEggEntity>> CLOUD_EGG_ENTITY = TYPES.register("cloud_egg",
             () -> EntityType.Builder.<CloudEggEntity>of(CloudEggEntity::new, MobCategory.MISC).sized(0.25f, 0.25f)
                     .clientTrackingRange(4).updateInterval(10).build("cloud_egg"));

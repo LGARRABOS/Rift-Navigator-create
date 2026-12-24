@@ -413,6 +413,7 @@ def recipes():
             cut("cobbled_rift_slate", f"{pre}_{kind}", n)
     shaped("crystal_sandstone", "crystal_sandstone", 1, ["XX", "XX"], {"X": "crystal_sand"})
     shapeless("bone_planks", "bone_planks", 4, ["bone_log"])
+    shapeless("rift_moss_block", "rift_moss_block", 1, ["rift_dirt", "rift_ivy", "rift_ivy"])
     shapeless("mossy_riftstone", "mossy_riftstone", 1, ["riftstone", "rift_moss_block"])
     for carpet, base in (("golden_moss_carpet", "golden_moss_block"), ("rift_moss_carpet", "rift_moss_block"),
                          ("abyss_moss_carpet", "abyss_moss")):

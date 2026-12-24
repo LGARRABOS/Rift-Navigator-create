@@ -200,5 +200,203 @@
         "stream": true
       }
     ]
+  },
+  "dimension.creature.cloud_bird.ambient": {
+    "subtitle": "subtitles.therift.creature.cloud_bird.ambient",
+    "sounds": [
+      "therift:creature/cloud_bird_ambient1",
+      "therift:creature/cloud_bird_ambient2",
+      "therift:creature/cloud_bird_ambient3",
+      "therift:creature/cloud_bird_ambient4"
+    ]
+  },
+  "dimension.creature.cloud_bird.hurt": {
+    "subtitle": "subtitles.therift.creature.cloud_bird.hurt",
+    "sounds": [
+      "therift:creature/cloud_bird_hurt1",
+      "therift:creature/cloud_bird_hurt2"
+    ]
+  },
+  "dimension.creature.cloud_bird.death": {
+    "subtitle": "subtitles.therift.creature.cloud_bird.death",
+    "sounds": [
+      "therift:creature/cloud_bird_death1"
+    ]
+  },
+  "dimension.creature.crystal_turtle.ambient": {
+    "subtitle": "subtitles.therift.creature.crystal_turtle.ambient",
+    "sounds": [
+      "therift:creature/crystal_turtle_ambient1",
+      "therift:creature/crystal_turtle_ambient2",
+      "therift:creature/crystal_turtle_ambient3",
+      "therift:creature/crystal_turtle_ambient4"
+    ]
+  },
+  "dimension.creature.crystal_turtle.hurt": {
+    "subtitle": "subtitles.therift.creature.crystal_turtle.hurt",
+    "sounds": [
+      "therift:creature/crystal_turtle_hurt1",
+      "therift:creature/crystal_turtle_hurt2"
+    ]
+  },
+  "dimension.creature.crystal_turtle.death": {
+    "subtitle": "subtitles.therift.creature.crystal_turtle.death",
+    "sounds": [
+      "therift:creature/crystal_turtle_death1"
+    ]
+  },
+  "dimension.creature.isle_glider.ambient": {
+    "subtitle": "subtitles.therift.creature.isle_glider.ambient",
+    "sounds": [
+      "therift:creature/isle_glider_ambient1",
+      "therift:creature/isle_glider_ambient2",
+      "therift:creature/isle_glider_ambient3",
+      "therift:creature/isle_glider_ambient4"
+    ]
+  },
+  "dimension.creature.isle_glider.hurt": {
+    "subtitle": "subtitles.therift.creature.isle_glider.hurt",
+    "sounds": [
+      "therift:creature/isle_glider_hurt1",
+      "therift:creature/isle_glider_hurt2"
+    ]
+  },
+  "dimension.creature.isle_glider.death": {
+    "subtitle": "subtitles.therift.creature.isle_glider.death",
+    "sounds": [
+      "therift:creature/isle_glider_death1"
+    ]
+  },
+  "dimension.creature.prism_moth.ambient": {
+    "subtitle": "subtitles.therift.creature.prism_moth.ambient",
+    "sounds": [
+      "therift:creature/prism_moth_ambient1",
+      "therift:creature/prism_moth_ambient2",
+      "therift:creature/prism_moth_ambient3",
+      "therift:creature/prism_moth_ambient4"
+    ]
+  },
+  "dimension.creature.prism_moth.hurt": {
+    "subtitle": "subtitles.therift.creature.prism_moth.hurt",
+    "sounds": [
+      "therift:creature/prism_moth_hurt1",
+      "therift:creature/prism_moth_hurt2"
+    ]
+  },
+  "dimension.creature.prism_moth.death": {
+    "subtitle": "subtitles.therift.creature.prism_moth.death",
+    "sounds": [
+      "therift:creature/prism_moth_death1"
+    ]
+  },
+  "dimension.creature.firefly.ambient": {
+    "subtitle": "subtitles.therift.creature.firefly.ambient",
+    "sounds": [
+      "therift:creature/firefly_ambient1",
+      "therift:creature/firefly_ambient2",
+      "therift:creature/firefly_ambient3",
+      "therift:creature/firefly_ambient4"
+    ]
+  },
+  "dimension.creature.firefly.hurt": {
+    "subtitle": "subtitles.therift.creature.firefly.hurt",
+    "sounds": [
+      "therift:creature/firefly_hurt1",
+      "therift:creature/firefly_hurt2"
+    ]
+  },
+  "dimension.creature.firefly.death": {
+    "subtitle": "subtitles.therift.creature.firefly.death",
+    "sounds": [
+      "therift:creature/firefly_death1"
+    ]
+  },
+  "dimension.creature.rift_fish.ambient": {
+    "subtitle": "subtitles.therift.creature.rift_fish.ambient",
+    "sounds": [
+      "therift:creature/rift_fish_ambient1",
+      "therift:creature/rift_fish_ambient2",
+      "therift:creature/rift_fish_ambient3",
+      "therift:creature/rift_fish_ambient4"
+    ]
+  },
+  "dimension.creature.rift_fish.hurt": {
+    "subtitle": "subtitles.therift.creature.rift_fish.hurt",
+    "sounds": [
+      "therift:creature/rift_fish_hurt1",
+      "therift:creature/rift_fish_hurt2"
+    ]
+  },
+  "dimension.creature.rift_fish.death": {
+    "subtitle": "subtitles.therift.creature.rift_fish.death",
+    "sounds": [
+      "therift:creature/rift_fish_death1"
+    ]
+  },
+  "dimension.creature.gleaner.ambient": {
+    "subtitle": "subtitles.therift.creature.gleaner.ambient",
+    "sounds": [
+      "therift:creature/gleaner_ambient1",
+      "therift:creature/gleaner_ambient2",
+      "therift:creature/gleaner_ambient3",
+      "therift:creature/gleaner_ambient4"
+    ]
+  },
+  "dimension.creature.gleaner.hurt": {
+    "subtitle": "subtitles.therift.creature.gleaner.hurt",
+    "sounds": [
+      "therift:creature/gleaner_hurt1",
+      "therift:creature/gleaner_hurt2"
+    ]
+  },
+  "dimension.creature.gleaner.death": {
+    "subtitle": "subtitles.therift.creature.gleaner.death",
+    "sounds": [
+      "therift:creature/gleaner_death1"
+    ]
+  },
+  "dimension.creature.rift_ray.ambient": {
+    "subtitle": "subtitles.therift.creature.rift_ray.ambient",
+    "sounds": [
+      "therift:creature/rift_ray_ambient1",
+      "therift:creature/rift_ray_ambient2",
+      "therift:creature/rift_ray_ambient3",
+      "therift:creature/rift_ray_ambient4"
+    ]
+  },
+  "dimension.creature.rift_ray.hurt": {
+    "subtitle": "subtitles.therift.creature.rift_ray.hurt",
+    "sounds": [
+      "therift:creature/rift_ray_hurt1",
+      "therift:creature/rift_ray_hurt2"
+    ]
+  },
+  "dimension.creature.rift_ray.death": {
+    "subtitle": "subtitles.therift.creature.rift_ray.death",
+    "sounds": [
+      "therift:creature/rift_ray_death1"
+    ]
+  },
+  "dimension.creature.sky_whale.ambient": {
+    "subtitle": "subtitles.therift.creature.sky_whale.ambient",
+    "sounds": [
+      "therift:creature/sky_whale_ambient1",
+      "therift:creature/sky_whale_ambient2",
+      "therift:creature/sky_whale_ambient3",
+      "therift:creature/sky_whale_ambient4"
+    ]
+  },
+  "dimension.creature.sky_whale.hurt": {
+    "subtitle": "subtitles.therift.creature.sky_whale.hurt",
+    "sounds": [
+      "therift:creature/sky_whale_hurt1",
+      "therift:creature/sky_whale_hurt2"
+    ]
+  },
+  "dimension.creature.sky_whale.death": {
+    "subtitle": "subtitles.therift.creature.sky_whale.death",
+    "sounds": [
+      "therift:creature/sky_whale_death1"
+    ]
   }
 }

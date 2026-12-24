@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from PIL import Image  # noqa: E402
 from make_terrain import ASSETS, DATA, NS, RES, ids, merge_tag, write, b, bs, item, table  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,26 +34,60 @@ def assets():
     MACHINE_TEX.mkdir(parents=True, exist_ok=True)
     machines = {p.name for p in (ROOT / "blockbench/machines/textures").glob("*.png")}
     for png in (SRC / "textures").glob("*.png"):
-        if png.name not in machines and png.name != "rift_glider_icon.png":   # textures communes : celles des machines
+        if png.name not in machines and png.name not in ("rift_glider_icon.png", "rift_grapple_icon.png"):   # textures communes : celles des machines
             shutil.copy(png, MACHINE_TEX / png.name)
     for model in (SRC / "models").glob("*.json"):
-        if model.stem != "rift_grapple":
+        if model.stem not in ("rift_grapple", "rift_grapple_fired"):
             shutil.copy(model, ASSETS / f"models/block/{model.name}")
-    # grappin : modele 3D en main, icone de la planche dans l'inventaire
-    shutil.copy(SRC / "models/rift_grapple.json", ASSETS / "models/item/rift_grapple_held.json")
-    write(ASSETS / "models/item/rift_grapple.json", {
-        "parent": "minecraft:item/handheld", "loader": "neoforge:separate_transforms",
-        "base": {"parent": f"{NS}:item/rift_grapple_held"},
-        "perspectives": {"gui": {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_grapple"}},
-                         "ground": {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_grapple"}},
-                         "fixed": {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_grapple"}}}})
+    # grappin (v5, valide par Luc le 23 decembre 2026, planche_grappin_v5.png) : modele 3D en main, sans crochet quand il est lance ; icone dans l'inventaire
+    shutil.copy(SRC / "textures/rift_grapple_icon.png", ASSETS / "textures/item/rift_grapple.png")
+    flat = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_grapple"}}
+    for name in ("rift_grapple", "rift_grapple_fired"):
+        # fixe a l'avant-bras (client/GrappleArm) : bras en x 6..10, y 4..8, z 2 (bout de la main) a 14
+        held = json.loads((SRC / f"models/{name}.json").read_text(encoding="utf-8"))
+        # reduit autour de l'axe du bras et avance vers la main : a sa taille d'origine il entrait dans la tete du joueur
+        # (memes valeurs dans client/GrappleArm : MUZZLE, OUTWARD ; client/GrappleClient : HOOK_SIZE)
+        smaller = lambda p: [round((v - c) * 0.7 + c + d, 3) for v, c, d in zip(p, (8, 6, 3), (0, 0, -2))]
+        for e in held["elements"]:
+            e["from"], e["to"] = smaller(e["from"]), smaller(e["to"])
+            if "rotation" in e:
+                e["rotation"]["origin"] = smaller(e["rotation"]["origin"])
+        # contre le cote exterieur du bras : 110 degres autour de son axe (x 8, y 6)
+        on_arm = {"rotation": [0, 0, -110], "translation": [1.879, -2.684, 6], "scale": [1, 1, 1]}
+        held["display"] = {"thirdperson_righthand": on_arm, "thirdperson_lefthand": on_arm}
+        write(ASSETS / f"models/item/{name}_held.json", held)
+        model = {"parent": "minecraft:item/handheld", "loader": "neoforge:separate_transforms",
+                 "base": {"parent": f"{NS}:item/{name}_held"}, "perspectives": {"gui": flat, "ground": flat, "fixed": flat}}
+        if name == "rift_grapple":
+            model["overrides"] = [{"predicate": {f"{NS}:fired": 1}, "model": f"{NS}:item/rift_grapple_fired"}]
+        write(ASSETS / f"models/item/{name}.json", model)
     # planeur (v2, blockbench/travel/glider2.py) : modele 3D tenu en main, icone dans l'inventaire et en premiere personne
     shutil.copy(SRC / "textures/rift_glider_icon.png", ASSETS / "textures/item/rift_glider.png")
+    # Curios (facultatif) : un emplacement pour le planeur, un pour le grappin, silhouette grise quand il est vide
+    (ASSETS / "textures/slot").mkdir(parents=True, exist_ok=True)
+    for order, name in ((85, "rift_glider"), (86, "rift_grapple")):
+        write(DATA / f"curios/slots/{name}.json", {"size": 1, "order": order, "icon": f"{NS}:slot/empty_{name}_slot",
+                                                  "validators": ["curios:tag"]})
+        write(DATA / f"curios/entities/{name}.json", {"entities": ["minecraft:player"], "slots": [name]})
+        write(RES / f"data/curios/tags/item/{name}.json", {"values": [f"{NS}:{name}"]})
+        shape = Image.open(SRC / f"textures/{name}_icon.png").convert("RGBA").getchannel("A").point(lambda v: 255 if v > 127 else 0)
+        slot = Image.new("RGBA", shape.size)
+        slot.paste((85, 85, 85, 255), mask=shape)
+        slot.save(ASSETS / f"textures/slot/empty_{name}_slot.png")
     icon = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_glider"}}
     hand = {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/rift_glider"}}
     write(ASSETS / "models/item/rift_glider.json", {
         "parent": "minecraft:item/generated", "loader": "neoforge:separate_transforms",
         "base": {"parent": f"{NS}:block/rift_glider_worn"},
+        "perspectives": {"gui": icon, "ground": icon, "fixed": icon,
+                         "firstperson_righthand": hand, "firstperson_lefthand": hand},
+        "overrides": [{"predicate": {f"{NS}:gliding": 1}, "model": f"{NS}:item/rift_glider_open"}]})
+    # ouvert, bras leves (GliderClient) : meme aile, tournee d'un demi-tour comme le bras, au milieu du corps
+    held = {"rotation": [-90, 0, 0], "translation": [-6, -2, -8], "scale": [1, 1, 1]}
+    write(ASSETS / "models/item/rift_glider_open.json", {
+        "parent": "minecraft:item/generated", "loader": "neoforge:separate_transforms",
+        "base": {"parent": f"{NS}:block/rift_glider_worn",
+                 "display": {"thirdperson_righthand": held, "thirdperson_lefthand": held}},
         "perspectives": {"gui": icon, "ground": icon, "fixed": icon,
                          "firstperson_righthand": hand, "firstperson_lefthand": hand}})
     for name in CUBES:

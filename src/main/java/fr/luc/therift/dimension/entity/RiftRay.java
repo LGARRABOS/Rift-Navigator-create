@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.FloraContent;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
@@ -437,7 +438,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PHANTOM_FLAP;
+        return SoundContent.RIFT_RAY.ambient().get();
     }
 
     @Override
@@ -447,12 +448,12 @@ public class RiftRay extends TamableAnimal implements Saddleable {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PHANTOM_HURT;
+        return SoundContent.RIFT_RAY.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PHANTOM_DEATH;
+        return SoundContent.RIFT_RAY.death().get();
     }
 
     @Override

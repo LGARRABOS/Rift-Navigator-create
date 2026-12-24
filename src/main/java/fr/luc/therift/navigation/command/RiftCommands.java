@@ -109,6 +109,22 @@ public final class RiftCommands {
                                 .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel()).executes(ctx ->
                                         say(ctx, Shipwreck.release(SubLevelArgumentType.getSingleSubLevel(ctx, "ship"))
                                                 ? "Ship released" : "This ship is not nailed")))))
+                .then(Commands.literal("drift").requires(RiftCommands::debug)
+                        .then(Commands.literal("visit").executes(ctx -> {
+                            final var player = ctx.getSource().getPlayerOrException();
+                            final Vec3 top = fr.luc.therift.navigation.drift.DriftingIslands.nearest(player.serverLevel(), player.position());
+                            if (top == null) {
+                                return say(ctx, "No drifting island within 12 chunks, move on and try again");
+                            }
+                            player.teleportTo(top.x, top.y, top.z);
+                            player.resetFallDistance();
+                            return say(ctx, "Drifting island at " + BlockPos.containing(top).toShortString());
+                        }))
+                        .then(Commands.literal("status").executes(ctx -> say(ctx, String.join("\n",
+                                fr.luc.therift.navigation.drift.DriftingIslands.status(ctx.getSource().getLevel())))))
+                        .then(Commands.literal("start").then(Commands.argument("core", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                .executes(ctx -> say(ctx, fr.luc.therift.navigation.drift.DriftingIslands.start(ctx.getSource().getLevel(),
+                                        net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos(ctx, "core")))))))
                 .then(Commands.literal("test").requires(RiftCommands::debug)
                         .then(Commands.argument("ship", SubLevelArgumentType.singleSubLevel())
                                 .then(Commands.argument("jumps", IntegerArgumentType.integer(1, 100))

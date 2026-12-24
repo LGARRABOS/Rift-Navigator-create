@@ -44,11 +44,32 @@ public final class SoundContent {
     /** Boucle des machines de faille (la meme que le chargeur de cellules). */
     public static final DeferredHolder<SoundEvent, SoundEvent> MACHINE_WORK = shared("charger_work");
 
+    // Cris des creatures paisibles (voix synthetiques, tools/creature_voices/ ; 4 cris habituels, 2 coups, 1 mort).
+    public static final Cries CLOUD_BIRD = cries("cloud_bird");
+    public static final Cries CRYSTAL_TURTLE = cries("crystal_turtle");
+    public static final Cries ISLE_GLIDER = cries("isle_glider");
+    public static final Cries PRISM_MOTH = cries("prism_moth");
+    public static final Cries FIREFLY = cries("firefly");
+    public static final Cries RIFT_FISH = cries("rift_fish");
+    public static final Cries GLEANER = cries("gleaner");
+    public static final Cries RIFT_RAY = cries("rift_ray");
+    public static final Cries SKY_WHALE = cries("sky_whale");
+
+    /** Les trois sons d'une creature : cri habituel, coup recu, mort. */
+    public record Cries(DeferredHolder<SoundEvent, SoundEvent> ambient, DeferredHolder<SoundEvent, SoundEvent> hurt,
+                        DeferredHolder<SoundEvent, SoundEvent> death) {
+    }
+
     private SoundContent() {
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return register("dimension." + name);
+    }
+
+    private static Cries cries(String id) {
+        return new Cries(sound("creature." + id + ".ambient"), sound("creature." + id + ".hurt"),
+                sound("creature." + id + ".death"));
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> shared(String name) {

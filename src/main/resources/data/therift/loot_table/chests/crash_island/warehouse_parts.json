@@ -104,6 +104,23 @@
       "rolls": 1,
       "entries": [
         {
+          "type": "minecraft:item",
+          "name": "therift:blueprint",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "therift:blueprint_machine": "therift:rift_conduit_t1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
           "type": "minecraft:loot_table",
           "value": "therift:chests/crash_island/journals_warehouse_parts"
         }
@@ -114,12 +131,26 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "therift:blueprint",
+          "name": "minecraft:written_book",
           "functions": [
             {
               "function": "minecraft:set_components",
               "components": {
-                "therift:blueprint_machine": "therift:rift_conduit_t1"
+                "minecraft:written_book_content": {
+                  "title": "Gear of the Rift",
+                  "author": "Quartermaster Lind",
+                  "generation": 3,
+                  "pages": [
+                    "{\"translate\": \"book.therift.journal_gear.page_1\"}",
+                    "{\"translate\": \"book.therift.journal_gear.page_2\"}",
+                    "{\"translate\": \"book.therift.journal_gear.page_3\"}",
+                    "{\"translate\": \"book.therift.journal_gear.page_4\"}",
+                    "{\"translate\": \"book.therift.journal_gear.page_5\"}",
+                    "{\"translate\": \"book.therift.journal_gear.page_6\"}"
+                  ],
+                  "resolved": true
+                },
+                "minecraft:custom_name": "{\"translate\": \"book.therift.journal_gear.title\", \"italic\": false}"
               }
             }
           ]

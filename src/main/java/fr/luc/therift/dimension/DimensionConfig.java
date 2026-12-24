@@ -42,6 +42,8 @@ public final class DimensionConfig {
     public static final ModConfigSpec.DoubleValue STORM_DAMAGE;
     public static final ModConfigSpec.BooleanValue STORM_RECHARGE;
     public static final ModConfigSpec.BooleanValue NO_PLAYER_FLIGHT;
+    public static final ModConfigSpec.DoubleValue VANILLA_WEAR;
+    public static final ModConfigSpec.DoubleValue CRYSTAL_MEND_SECONDS;
     public static final ModConfigSpec.BooleanValue NO_FLYING_MOUNTS;
 
     static {
@@ -116,6 +118,12 @@ public final class DimensionConfig {
                 "Block elytra, flight granted by a mod and the items of the therift:no_flight tag").define("players", true);
         NO_FLYING_MOUNTS = b.comment("Refuser de monter sur les entites du tag therift:grounded_mounts",
                 "Refuse riding the entities of the therift:grounded_mounts tag").define("mounts", true);
+        b.pop();
+        b.comment("Outils et armures", "Tools and armour").push("gear");
+        VANILLA_WEAR = b.comment("Usure des outils de Minecraft dans The Rift (tag therift:worn_by_the_rift), 1 : normale",
+                "Wear of Minecraft tools in The Rift (tag therift:worn_by_the_rift), 1: normal").defineInRange("vanillaToolWear", 2.0, 1.0, 20.0);
+        CRYSTAL_MEND_SECONDS = b.comment("Secondes pour que les pieces en cristal de faille regagnent un point dans The Rift, quatre fois moins pendant une tempete (0 : jamais)",
+                "Seconds for rift crystal gear to regain one point in The Rift, four times fewer during a storm (0: never)").defineInRange("crystalMendSeconds", 10.0, 0.0, 3600.0);
         b.pop();
         SPEC = b.build();
     }

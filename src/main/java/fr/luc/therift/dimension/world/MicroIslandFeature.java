@@ -3,6 +3,8 @@ package fr.luc.therift.dimension.world;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.content.DriftCoreBlock;
+import fr.luc.therift.dimension.content.MechanicsContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
@@ -62,7 +64,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                          BlockStateProvider plant, HolderSet<ConfiguredFeature<?, ?>> trees, float treeChance,
                          float springChance, int landClearance, float landChance,
                          int crashRing, BlockStateProvider bridge, BlockStateProvider hanging,
-                         Optional<ResourceLocation> loot, float chainChance) implements FeatureConfiguration {
+                         Optional<ResourceLocation> loot, float chainChance, float driftChance) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockStateProvider.CODEC.fieldOf("top").forGetter(Config::top),
                 BlockStateProvider.CODEC.fieldOf("soil").forGetter(Config::soil),
@@ -83,7 +85,9 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                         .forGetter(Config::hanging),
                 ResourceLocation.CODEC.optionalFieldOf("loot").forGetter(Config::loot),
                 // part des cases qui portent une chaine
-                Codec.FLOAT.optionalFieldOf("chain_chance", 0.5f).forGetter(Config::chainChance)
+                Codec.FLOAT.optionalFieldOf("chain_chance", 0.5f).forGetter(Config::chainChance),
+                // part des ilots d'un seul tenant, au-dessus du vide, qui derivent (coeur de derive dessous)
+                Codec.FLOAT.optionalFieldOf("drift_chance", 0f).forGetter(Config::driftChance)
         ).apply(i, Config::new));
     }
 
@@ -233,16 +237,21 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         if (shape == Shape.HOLLOW) {
             chest = hollow(level, random, config, blobs.get(0), cx, cz, top);
         }
+        final boolean drifts = !overLand && shape != Shape.RING && shape != Shape.TWIN && shape != Shape.BOULDERS
+                && random.nextFloat() < config.driftChance();
+        if (drifts) {
+            driftCore(level, bottoms, cx, cz);
+        }
         hang(level, random, config, bottoms);
         final Blob main = blobs.get(0);
         if (main.soil()) {
             decorate(level, random, config, context, cx + main.dx(), cz + main.dz(), top + main.dy(), main.radius(),
-                    !overLand, shape != Shape.SPIRE && shape != Shape.HOLLOW && shape != Shape.RING);
+                    !overLand && !drifts, shape != Shape.SPIRE && shape != Shape.HOLLOW && shape != Shape.RING);
         }
         if (Boolean.getBoolean("therift.logRuins")) {
             TheRift.LOGGER.info("Micro-ile en {} {} {} (forme {}, rayon {}, {}{})", cx, top, cz,
                     shape.name().toLowerCase(), Math.round(main.radius() * 10) / 10.0,
-                    overLand ? "sol " + (top - ground) + " blocs dessous" : "vide", chest ? ", coffre" : "");
+                    overLand ? "sol " + (top - ground) + " blocs dessous" : "vide", (chest ? ", coffre" : "") + (drifts ? ", derive" : ""));
         }
         return true;
     }
@@ -462,6 +471,19 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         RandomizableContainer.setBlockEntityLootTable(level, random, pos,
                 ResourceKey.create(Registries.LOOT_TABLE, config.loot().get()));
         return true;
+    }
+
+    /** Coeur de derive au point le plus bas de la colonne centrale : sa lueur se voit d'en dessous. */
+    private static void driftCore(WorldGenLevel level, List<int[]> bottoms, int cx, int cz) {
+        for (int[] b : bottoms) {
+            if (b[0] == cx && b[2] == cz) {
+                final BlockPos pos = new BlockPos(cx, b[1], cz);
+                final DriftCoreBlock core = MechanicsContent.DRIFT_CORE.get();
+                level.setBlock(pos, core.defaultBlockState().setValue(DriftCoreBlock.NATURAL, true), Block.UPDATE_CLIENTS);
+                level.scheduleTick(pos, core, DriftCoreBlock.CHECK_TICKS);
+                return;
+            }
+        }
     }
 
     /** Racines, vrilles ou grappes pendantes sous deux ilots sur trois. */

@@ -1,8 +1,8 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.RiftPulse;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -32,13 +32,18 @@ public class RiftFirefly extends SkyCreature {
     }
 
     @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundContent.FIREFLY.ambient().get();
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.BEE_HURT;
+        return SoundContent.FIREFLY.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.BEE_DEATH;
+        return SoundContent.FIREFLY.death().get();
     }
 
     @Override

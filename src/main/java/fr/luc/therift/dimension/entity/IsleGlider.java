@@ -1,7 +1,7 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.SoundContent;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -44,17 +44,17 @@ public class IsleGlider extends SkyCreature {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PHANTOM_FLAP;
+        return SoundContent.ISLE_GLIDER.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PARROT_HURT;
+        return SoundContent.ISLE_GLIDER.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PARROT_DEATH;
+        return SoundContent.ISLE_GLIDER.death().get();
     }
 
     @Override

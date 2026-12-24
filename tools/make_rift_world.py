@@ -793,9 +793,11 @@ MICRO_CHAINS = 0.55
 MICRO_LAND_CLEARANCE = 22
 MICRO_LAND_CHANCE = 0.35
 MICRO_CRASH_RING = 150
+MICRO_DRIFT_CHANCE = 0.25  # ilots d'un seul tenant au-dessus du vide qui derivent (navigation/drift/DriftingIslands)
 for b, cfg in MICRO_ISLANDS.items():
     name = 'micro_island_' + RUIN_BIOME_NAMES[b]
-    cfg = dict(cfg, loot=f'{NS}:chests/rift_ruins/{RUIN_BIOME_NAMES[b]}', chain_chance=MICRO_CHAINS)
+    cfg = dict(cfg, loot=f'{NS}:chests/rift_ruins/{RUIN_BIOME_NAMES[b]}', chain_chance=MICRO_CHAINS,
+               drift_chance=MICRO_DRIFT_CHANCE)
     if b == I:
         cfg["chain_chance"] = 0.95  # iles ordinaires : vides etroits, la regle de la cote en retire beaucoup
     if b != I:

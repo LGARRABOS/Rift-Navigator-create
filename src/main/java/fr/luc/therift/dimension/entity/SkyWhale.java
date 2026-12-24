@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.DimensionConfig;
 import fr.luc.therift.dimension.world.RiftWorld;
 import fr.luc.therift.dimension.world.RiftWorldData;
@@ -10,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -208,17 +208,17 @@ public class SkyWhale extends SkyCreature {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.CONDUIT_AMBIENT;
+        return SoundContent.SKY_WHALE.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ELDER_GUARDIAN_HURT_LAND;
+        return SoundContent.SKY_WHALE.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ELDER_GUARDIAN_DEATH_LAND;
+        return SoundContent.SKY_WHALE.death().get();
     }
 
     @Override

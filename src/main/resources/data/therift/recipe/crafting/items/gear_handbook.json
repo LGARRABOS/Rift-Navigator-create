@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:book"
+    },
+    {
+      "item": "therift:rift_crystal"
+    }
+  ],
+  "result": {
+    "id": "minecraft:written_book",
+    "count": 1,
+    "components": {
+      "minecraft:written_book_content": {
+        "title": "Gear of the Rift",
+        "author": "Quartermaster Lind",
+        "generation": 3,
+        "pages": [
+          "{\"translate\": \"book.therift.journal_gear.page_1\"}",
+          "{\"translate\": \"book.therift.journal_gear.page_2\"}",
+          "{\"translate\": \"book.therift.journal_gear.page_3\"}",
+          "{\"translate\": \"book.therift.journal_gear.page_4\"}",
+          "{\"translate\": \"book.therift.journal_gear.page_5\"}",
+          "{\"translate\": \"book.therift.journal_gear.page_6\"}"
+        ],
+        "resolved": true
+      },
+      "minecraft:custom_name": "{\"translate\": \"book.therift.journal_gear.title\", \"italic\": false}"
+    }
+  }
+}

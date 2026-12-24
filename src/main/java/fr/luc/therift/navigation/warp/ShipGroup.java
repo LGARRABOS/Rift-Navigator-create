@@ -1,5 +1,6 @@
 package fr.luc.therift.navigation.warp;
 
+import fr.luc.therift.navigation.drift.DriftingIslands;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
@@ -25,7 +26,7 @@ import java.util.UUID;
  * + dependances de connexion des acteurs, par exemple un connecteur de faille amarre), sauf qu'un autre vaisseau
  * <b>autonome</b> (qui porte sa propre console de navigation) n'est entraine que par une dependance de connexion,
  * jamais parce que sa boite touche la notre : sinon un vaisseau amarre coque contre coque emportait le vaisseau-mere en
- * repartant, meme une fois detache (bug vu au serveur le 7 decembre 2026).
+ * repartant, meme une fois detache (bug vu au serveur le 7 decembre 2026). Une ile derivante ne part jamais non plus.
  */
 public final class ShipGroup {
 
@@ -57,7 +58,7 @@ public final class ShipGroup {
             for (SubLevel neighbor : Sable.HELPER.getAllIntersecting(current.getLevel(),
                     new BoundingBox3d(current.boundingBox()))) {
                 if (neighbor instanceof ServerSubLevel s && !s.isRemoved() && !seen.contains(s.getUniqueId())
-                        && !hasConsole(s)) {
+                        && !hasConsole(s) && !DriftingIslands.isDrifting(s)) {
                     seen.add(s.getUniqueId());
                     frontier.add(s);
                 }

@@ -30,6 +30,7 @@ SIMPLE = {  # source -> identifiant, nom anglais
     "balise_de_retour": ("return_beacon", "Return Beacon"),
     "plan": ("blueprint", "Blueprint"),
     # deplacements (decision de Luc du 20 decembre 2026, concept rift_deplacements_v1)
+    "plat_de_fruits": ("fruit_platter", "Fruit Platter"),
     "planeur_de_faille": ("rift_glider", "Rift Glider"),
     "grappin_de_faille": ("rift_grapple", "Rift Grapple"),
 }
@@ -81,6 +82,15 @@ def tags():
                            ("helmet", "armors/helmets"), ("chestplate", "armors/chestplates"),
                            ("leggings", "armors/leggings"), ("boots", "armors/boots")):
             merge_tag(c / f"{tag}.json", ids([f"{series}_{piece}"]))
+    # effets des series et usure des outils de Minecraft (GearEffects)
+    own = RES / "data/therift/tags/item"
+    every = [p[0] for p in PIECES.values()]
+    merge_tag(own / "rift_crystal_gear.json", ids([f"rift_crystal_{p}" for p in every]))
+    merge_tag(own / "petrified_bark_weapons.json", ids(["petrified_bark_sword", "petrified_bark_axe"]))
+    merge_tag(own / "petrified_bark_armor.json", ids([f"petrified_bark_{p}" for p in every[5:]]))
+    merge_tag(own / "worn_by_the_rift.json", [f"minecraft:{m}_{t}" for m in (
+        "wooden", "stone", "iron", "golden", "diamond", "netherite") for t in every[:5]] + ["minecraft:shears"])
+    merge_tag(c / "foods.json", ids(["fruit_platter"]))
     merge_tag(c / "gems.json", ids(["rift_crystal"]))
     merge_tag(c / "dusts.json", ids(["abyss_dust"]))
 
@@ -97,6 +107,12 @@ def recipes():
     write(DATA / "recipe/crafting/items/rift_crystal_from_shards.json", {
         "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SS", "SS"],
         "key": {"S": I("crystal_shard")}, "result": {"id": f"{NS}:rift_crystal", "count": 1}})
+    # planeur : tout se trouve autour du village (cuir des volants et des coffres, eclats de cristal)
+    shaped("rift_glider", ["LLL", "SCS", " S "], {"L": "minecraft:leather", "S": "#c:rods/wooden", "C": "rift_crystal"})
+    write(DATA / "recipe/crafting/items/fruit_platter.json", {
+        "type": "minecraft:crafting_shapeless", "category": "misc",
+        "ingredients": [I(x) for x in ("rift_berries", "rift_berries", "lantern_berry", "mist_bulb", "minecraft:bowl")],
+        "result": {"id": f"{NS}:fruit_platter", "count": 1}})
     for series in ("rift_crystal", "petrified_bark"):
         m, s = series, "#c:rods/wooden"
         shaped(f"{series}_sword", ["M", "M", "S"], {"M": m, "S": s})
@@ -256,6 +272,32 @@ TEXTS = {
     "item.therift.distress_beacon.hint": (
         "Dans The Rift : ouvre 10 min une faille là où vous êtes entré, pour vos amis",
         "In The Rift: opens a rift where you came in for 10 min, for your friends"),
+    "item.therift.rift_glider.hint": (
+        "Double appui sur saut pour l'ouvrir, s'accroupir pour le fermer",
+        "Double-tap jump to open it, sneak to fold it"),
+    "item.therift.rift_grapple.hint": (
+        "%s : s'accroche à un bloc, à 50 blocs au plus, et vous y tire",
+        "%s: hooks a block up to 50 blocks away and pulls you to it"),
+    "item.therift.rift_grapple.hint_release": (
+        "Sauter lâche avec un élan. S'accroupir ou tirer encore lâche",
+        "Jump to let go with a leap. Sneak or fire again to let go"),
+    "entity.therift.rift_grapple_hook": ("Grappin de faille", "Rift Grapple"),
+    "curios.identifier.rift_glider": ("Planeur", "Glider"),
+    "curios.identifier.rift_grapple": ("Grappin", "Grapple"),
+    "key.categories.therift": ("The Rift", "The Rift"),
+    "key.therift.grapple": ("Tirer ou lâcher le grappin", "Fire or release the grapple"),
+    "item.therift.rift_glider.hint_worn": (
+        "S'ouvre seul quand vous lâchez le grappin",
+        "Opens by itself when you let go of the grapple"),
+    "tooltip.therift.rift_crystal_gear": (
+        "Résonance : se répare peu à peu dans The Rift",
+        "Resonance: slowly mends itself in The Rift"),
+    "tooltip.therift.petrified_bark_weapon": (
+        "Pétrification : les coups ralentissent la cible",
+        "Petrifying: hits slow the target"),
+    "tooltip.therift.petrified_bark_armor": (
+        "Poids de la pierre : moins de recul",
+        "Weight of stone: less knockback"),
     "item.therift.return_beacon.hint": (
         "Dans The Rift : maintenir 5 s pour rentrer. Se brise au retour",
         "In The Rift: hold for 5 s to go home. Breaks on the way back"),

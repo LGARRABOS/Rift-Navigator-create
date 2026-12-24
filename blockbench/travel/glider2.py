@@ -115,8 +115,8 @@ def glider():
     m.particle = 'glider_membrane'
     # tenu à la main (bras le long du corps) : barre dans la main, aile au-dessus de la tête, taille réelle
     m.display = {
-        'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 8, 0], 'scale': [1, 1, 1]},
-        'thirdperson_lefthand': {'rotation': [0, 0, 0], 'translation': [0, 8, 0], 'scale': [1, 1, 1]},
+        'thirdperson_righthand': {'rotation': [72, 0, 0], 'translation': [0, 2.5, 7.6], 'scale': [1, 1, 1]},
+        'thirdperson_lefthand': {'rotation': [72, 0, 0], 'translation': [0, 2.5, 7.6], 'scale': [1, 1, 1]},
     }
     return m
 

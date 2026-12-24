@@ -1,7 +1,7 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.SoundContent;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -31,13 +31,18 @@ public class PrismMoth extends SkyCreature {
     }
 
     @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundContent.PRISM_MOTH.ambient().get();
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.BAT_HURT;
+        return SoundContent.PRISM_MOTH.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.BAT_DEATH;
+        return SoundContent.PRISM_MOTH.death().get();
     }
 
     @Override

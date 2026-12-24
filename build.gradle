@@ -157,6 +157,10 @@ dependencies {
     compileOnly("maven.modrinth:jade:${jade_modrinth}") { transitive = false }
     if (!prodLike) localRuntime("maven.modrinth:jade:${jade_modrinth}") { transitive = false }
 
+    // Curios (emplacement reserve au planeur) : compat optionnelle, dimension/compat/DimensionCurios
+    compileOnly("maven.modrinth:curios:${curios_modrinth}") { transitive = false }
+    if (!prodLike && !project.hasProperty('rift.noCurios')) localRuntime("maven.modrinth:curios:${curios_modrinth}") { transitive = false }
+
     // JourneyMap (minicarte et waypoints), seulement pour tester en jeu
     if (!prodLike) localRuntime("maven.modrinth:journeymap:${journeymap_modrinth}") { transitive = false }
     // Chunky (pregeneration du monde : /chunky world therift:rift, /chunky radius 1000, /chunky start), test en jeu uniquement

@@ -37,6 +37,20 @@ public final class TheRift {
     public static java.util.function.BiPredicate<net.minecraft.server.level.ServerLevel, net.minecraft.world.phys.Vec3> occupied =
             (level, pos) -> false;
 
+    /**
+     * Met en mouvement l'ilot de ce coeur de derive ; vrai s'il faut reessayer plus tard. Branche par la navigation : sans
+     * vaisseaux Sable, les iles derivantes restent sur place.
+     */
+    public static java.util.function.BiPredicate<net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos> drift =
+            (level, core) -> false;
+
+    /**
+     * Ou se trouve vraiment ce point ? Branche par la navigation : un bloc d'ile derivante ou de vaisseau est range par Sable
+     * loin de l'endroit ou on le voit.
+     */
+    public static java.util.function.BiFunction<net.minecraft.world.level.Level, net.minecraft.world.phys.Vec3,
+            net.minecraft.world.phys.Vec3> worldPosition = (level, pos) -> pos;
+
     public TheRift(IEventBus modBus, ModContainer container) {
         // avant la dimension : branche ses convertisseurs sur Create
         RiftCreate.register(modBus);

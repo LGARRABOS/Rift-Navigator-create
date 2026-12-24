@@ -1,0 +1,60 @@
+package fr.luc.therift.dimension.compat;
+
+import fr.luc.therift.dimension.content.ItemContent;
+import fr.luc.therift.dimension.travel.RiftGlider;
+import fr.luc.therift.dimension.travel.RiftGrapple;
+import fr.luc.therift.dimension.world.RiftWorld;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.event.DropRulesEvent;
+import top.theillusivec4.curios.api.type.capability.ICurio;
+import top.theillusivec4.curios.api.type.capability.ICurioItem;
+
+/**
+ * Curios (facultatif) : un emplacement reserve au planeur, un autre au grappin ({@code data/therift/curios}). Charge
+ * seulement si le mod est la : rien d'autre ne doit nommer cette classe.
+ */
+public final class DimensionCurios {
+    private DimensionCurios() {
+    }
+
+    /** Lu dans l'emplacement meme : les recherches de Curios gardent leur reponse pendant un tick, meme si l'objet a change. */
+    private static ItemStack worn(LivingEntity entity, String slot) {
+        return CuriosApi.getCuriosInventory(entity).flatMap(worn -> worn.getStacksHandler(slot))
+                .filter(stacks -> stacks.getSlots() > 0).map(stacks -> stacks.getStacks().getStackInSlot(0)).orElse(ItemStack.EMPTY);
+    }
+
+    public static void register(IEventBus modBus) {
+        RiftGlider.extraSlot = entity -> worn(entity, "rift_glider");
+        RiftGrapple.extraSlot = entity -> worn(entity, "rift_grapple");
+        modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            // en l'air, le clic droit sert l'objet au lieu de le ranger
+            final ICurioItem curio = new ICurioItem() {
+                @Override
+                public boolean canEquipFromUse(SlotContext context, ItemStack stack) {
+                    return context.entity().onGround();
+                }
+
+                /** En creatif, Curios laisse aussi l'objet dans la main : on en avait deux. */
+                @Override
+                public void onEquipFromUse(SlotContext context, ItemStack stack) {
+                    ICurioItem.super.onEquipFromUse(context, stack);
+                    stack.setCount(0);
+                }
+            };
+            CuriosApi.registerCurio(ItemContent.RIFT_GLIDER.get(), curio);
+            CuriosApi.registerCurio(ItemContent.RIFT_GRAPPLE.get(), curio);
+        }));
+        // Dans The Rift, une mort ne fait rien perdre (RiftDeath) : les emplacements de Curios non plus
+        NeoForge.EVENT_BUS.addListener((DropRulesEvent event) -> {
+            if (RiftWorld.isRift(event.getEntity().level())) {
+                event.addOverride(stack -> true, ICurio.DropRule.ALWAYS_KEEP);
+            }
+        });
+    }
+}

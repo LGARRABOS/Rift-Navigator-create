@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "therift:petrified_bark_helmet",
+    "therift:petrified_bark_chestplate",
+    "therift:petrified_bark_leggings",
+    "therift:petrified_bark_boots"
+  ]
+}

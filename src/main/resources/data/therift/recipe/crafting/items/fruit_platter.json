@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "therift:rift_berries"
+    },
+    {
+      "item": "therift:rift_berries"
+    },
+    {
+      "item": "therift:lantern_berry"
+    },
+    {
+      "item": "therift:mist_bulb"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "therift:fruit_platter",
+    "count": 1
+  }
+}

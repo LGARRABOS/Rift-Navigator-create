@@ -62,6 +62,7 @@
     },
     "loot": "therift:chests/rift_ruins/abyss",
     "chain_chance": 0.55,
+    "drift_chance": 0.25,
     "land_clearance": 22,
     "land_chance": 0.35
   }

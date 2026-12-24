@@ -160,7 +160,8 @@ public final class NoFlight {
                 || flight.getModifiers().stream().anyMatch(m -> m.operation() == AttributeModifier.Operation.ADD_VALUE && m.amount() > 0));
     }
 
-    private static boolean held(Player player) {
+    /** La voix du boss tient-elle ce joueur en l'air ? */
+    public static boolean held(Player player) {
         final AttributeInstance flight = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         return flight != null && flight.hasModifier(RiftVoice.HOLD);
     }

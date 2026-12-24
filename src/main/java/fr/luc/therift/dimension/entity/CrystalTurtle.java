@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.FloraContent;
 import fr.luc.therift.dimension.content.ItemContent;
 import java.util.List;
@@ -105,16 +106,16 @@ public class CrystalTurtle extends GroundCreature implements IShearable {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.AMETHYST_BLOCK_CHIME;
+        return SoundContent.CRYSTAL_TURTLE.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.TURTLE_HURT;
+        return SoundContent.CRYSTAL_TURTLE.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.TURTLE_DEATH;
+        return SoundContent.CRYSTAL_TURTLE.death().get();
     }
 }

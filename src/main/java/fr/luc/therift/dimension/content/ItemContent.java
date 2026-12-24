@@ -2,6 +2,8 @@ package fr.luc.therift.dimension.content;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.RiftDimension;
+import fr.luc.therift.dimension.travel.RiftGlider;
+import fr.luc.therift.dimension.travel.RiftGrapple;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -13,12 +15,14 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
@@ -35,9 +39,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Objets de The Rift (planche {@code planche_objets_v1} validee par Luc le 20 decembre 2026, {@code blockbench/items}) :
  * matieres, deux series d'outils et d'armure (cristal de faille, puis ecorce petrifiee) et objets du parcours (balises,
- * boussole, fragments des donjons, coeur de la faille, plans). Les effets des series, l'usure plus rapide des outils
- * vanilla dans The Rift et le fonctionnement des balises, de la boussole et des plans viendront plus tard (etapes 6b,
- * 6f et 6g du plan) : pour l'instant, seulement les objets. Ressources generees par {@code tools/make_items.py}.
+ * boussole, fragments des donjons, coeur de la faille, plans). Effets des deux series et usure des outils de Minecraft :
+ * {@link GearEffects}. La boussole viendra avec les donjons (etape 6f du plan). Ressources generees par
+ * {@code tools/make_items.py}.
  * Le cristal de braise existe deja ({@link CrystalContent#EMBER_CRYSTAL}).
  */
 public final class ItemContent {
@@ -70,9 +74,9 @@ public final class ItemContent {
             () -> Ingredient.of(PETRIFIED_BARK.get()));
 
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> CRYSTAL_ARMOR = armorMaterial("rift_crystal",
-            new int[] {2, 5, 6, 2, 5}, 18, 0.0f, () -> Ingredient.of(RIFT_CRYSTAL.get()));
+            new int[] {2, 5, 6, 2, 5}, 18, 0.0f, 0.0f, () -> Ingredient.of(RIFT_CRYSTAL.get()));
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> BARK_ARMOR = armorMaterial("petrified_bark",
-            new int[] {3, 6, 8, 3, 11}, 12, 2.0f, () -> Ingredient.of(PETRIFIED_BARK.get()));
+            new int[] {3, 6, 8, 3, 11}, 12, 2.0f, 0.1f, () -> Ingredient.of(PETRIFIED_BARK.get()));
 
     public static final Series CRYSTAL = series("rift_crystal", CRYSTAL_TIER, CRYSTAL_ARMOR, 16,
             new float[] {3, -2.4f, 1, -2.8f, 6, -3.1f, 1.5f, -3.0f, -2, -1.0f});
@@ -94,12 +98,20 @@ public final class ItemContent {
     public static final DeferredItem<BlueprintItem> BLUEPRINT = tab(ITEMS.register("blueprint",
             () -> new BlueprintItem(new Item.Properties().stacksTo(1))));
 
-    // --- Deplacements (decision de Luc du 20 decembre 2026 ; vol plane et trait d'energie plus tard) ---
+    // --- Nourriture ---
+
+    /** Plat de fruits : baies de faille, baie lanterne et bulbe de brume dans un bol, qu'on recupere. */
+    public static final DeferredItem<Item> FRUIT_PLATTER = simple("fruit_platter", new Item.Properties().stacksTo(16)
+            .food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.8f).usingConvertsTo(Items.BOWL).build()));
+
+    // --- Deplacements (decision de Luc du 20 decembre 2026) ---
 
     /** Planeur de faille : fait au village, plane longtemps grace a la gravite faible de The Rift. */
-    public static final DeferredItem<Item> RIFT_GLIDER = simple("rift_glider", new Item.Properties().durability(432));
+    public static final DeferredItem<RiftGlider> RIFT_GLIDER = tab(ITEMS.register("rift_glider",
+            () -> new RiftGlider(new Item.Properties().durability(432))));
     /** Grappin de faille : fait a l'atelier, tire un trait d'energie et attire le joueur vers l'ile visee. */
-    public static final DeferredItem<Item> RIFT_GRAPPLE = simple("rift_grapple", new Item.Properties().durability(256));
+    public static final DeferredItem<RiftGrapple> RIFT_GRAPPLE = tab(ITEMS.register("rift_grapple",
+            () -> new RiftGrapple(new Item.Properties().durability(256))));
 
     /** Les cinq outils et quatre pieces d'armure d'une serie. */
     public record Series(DeferredItem<SwordItem> sword, DeferredItem<PickaxeItem> pickaxe, DeferredItem<AxeItem> axe,
@@ -141,7 +153,7 @@ public final class ItemContent {
 
     /** Defense dans l'ordre : casque, jambieres, plastron, bottes, armure de cheval. */
     private static DeferredHolder<ArmorMaterial, ArmorMaterial> armorMaterial(String name, int[] defense,
-                                                                             int enchantability, float toughness,
+                                                                             int enchantability, float toughness, float knockbackResistance,
                                                                              Supplier<Ingredient> repair) {
         return ARMOR_MATERIALS.register(name, () -> {
             Map<ArmorItem.Type, Integer> map = new EnumMap<>(ArmorItem.Type.class);
@@ -151,7 +163,7 @@ public final class ItemContent {
             map.put(ArmorItem.Type.BOOTS, defense[3]);
             map.put(ArmorItem.Type.BODY, defense[4]);
             return new ArmorMaterial(map, enchantability, SoundEvents.ARMOR_EQUIP_DIAMOND, repair,
-                    List.of(new ArmorMaterial.Layer(TheRift.id(name))), toughness, 0.0f);
+                    List.of(new ArmorMaterial.Layer(TheRift.id(name))), toughness, knockbackResistance);
         });
     }
 

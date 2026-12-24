@@ -23,5 +23,13 @@
         "layer0": "therift:item/rift_grapple"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "therift:fired": 1
+      },
+      "model": "therift:item/rift_grapple_fired"
+    }
+  ]
 }

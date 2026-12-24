@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.FloraContent;
 import fr.luc.therift.dimension.content.MechanicsContent;
 import java.util.EnumSet;
@@ -123,17 +124,17 @@ public class CloudBird extends GroundCreature implements FlyingAnimal {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PARROT_AMBIENT;
+        return SoundContent.CLOUD_BIRD.ambient().get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PARROT_HURT;
+        return SoundContent.CLOUD_BIRD.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PARROT_DEATH;
+        return SoundContent.CLOUD_BIRD.death().get();
     }
 
     @Override

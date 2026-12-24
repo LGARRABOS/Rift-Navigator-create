@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "therift:block/rift_glider_worn",
+    "display": {
+      "thirdperson_righthand": {
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "translation": [
+          -6,
+          -2,
+          -8
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          -90,
+          0,
+          0
+        ],
+        "translation": [
+          -6,
+          -2,
+          -8
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "therift:item/rift_glider"
+      }
+    },
+    "ground": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "therift:item/rift_glider"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "therift:item/rift_glider"
+      }
+    },
+    "firstperson_righthand": {
+      "parent": "minecraft:item/handheld",
+      "textures": {
+        "layer0": "therift:item/rift_glider"
+      }
+    },
+    "firstperson_lefthand": {
+      "parent": "minecraft:item/handheld",
+      "textures": {
+        "layer0": "therift:item/rift_glider"
+      }
+    }
+  }
+}

@@ -264,7 +264,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   par le dessous ; rebond comme le slime sans dégâts, accroupi on s'y pose ; butin au toucher de soie), `floating_crystal`
   (`FloatingCrystalBlock` : miné par un joueur, ses objets s'envolent sans gravité, `playerDestroy`), champignon pulsant
   `pulse_mushroom_block` (`PulseMushroomBlock`, `lit`, lumière 12/2 ; butin : soie ou 0-2 champignons lumineux) et
-  `pulse_mushroom_stem`, `drift_core` (lumière 8, résistant ; le mouvement des îles dérivantes viendra avec la dimension).
+  `pulse_mushroom_stem`, `drift_core` (lumière 8, résistant ; îles dérivantes : voir jalon 6, fin de la 6e).
   Pulsation (`content/RiftPulse`) : cycle commun lu dans l'heure du monde (plus un décalage dans The Rift, voir le sommeil), 15 600 ticks dont 3 600 éteints
   (10 min calme, 3 min sombre ; choix de Luc du 23 décembre 2026, avant 800 dont 200) ; chaque bloc `lit`
   (champignon lumineux et chapeau pulsant) se recale par un tick programmé au changement de phase, et au plus toutes les 20 s (`RESYNC`, pour suivre un
@@ -296,7 +296,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `forest|crystal|abyss_fragment` (rares, par 16), `rift_heart` (épique), `return_beacon`, `blueprint` (`BlueprintItem`,
   machine dans le data component `therift:blueprint_machine`, identifiant d'objet, affichée dans l'infobulle ;
   `BlueprintItem.of(id)`). Déplacements (décision de Luc du 20 décembre 2026, concept `blockbench/items/rift_deplacements_v1.png`) :
-  `rift_glider` et `rift_grapple` (objets simples avec durabilité, vol plané et trait d'énergie plus tard) ; planeur refait en v2 (demande de Luc du 20 décembre 2026, planche `blockbench/travel/planche_planeur_v2.png` « nettement mieux » : aile delta de 3 blocs, `blockbench/travel/glider2.py` → `rift_glider_worn` + textures `glider_*` + icône ; en main à la 3e personne = modèle 3D (barre dans la main, aile au-dessus de la tête, `separate_transforms`), icône dans l'inventaire et à la 1re personne ; porte-armure bras baissés) ; grappin en main = modèle 3D du fil Blockbench
+  `rift_glider` et `rift_grapple` (planeur : vol plané, voir jalon 6, fin de la 6e ; grappin : pareil) ; planeur refait en v2 (demande de Luc du 20 décembre 2026, planche `blockbench/travel/planche_planeur_v2.png` « nettement mieux » : aile delta de 3 blocs, `blockbench/travel/glider2.py` → `rift_glider_worn` + textures `glider_*` + icône ; en main à la 3e personne = modèle 3D (barre dans la main, aile au-dessus de la tête, `separate_transforms`), icône dans l'inventaire et à la 1re personne ; porte-armure bras baissés) ; grappin en main = modèle 3D du fil Blockbench
   (`rift_grapple_held`, chargeur `neoforge:separate_transforms`, icône dans l'inventaire). Porte de faille (modèles du fil
   Blockbench validés par Luc, `blockbench/travel` : `NOTES.md`, modèles, textures sous `textures/block/machine`) :
   `dimension/content/TravelContent`, `rift_gate_stone(_cracked|_mossy)`, `RiftGatePartBlock` (`facing`, `powered`,
@@ -304,7 +304,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `rift_gate_socle`), `rift_gate_veil` (`RiftGateVeilBlock`, axe, sans collision ni objet). `dimension/world/RiftGate.place`
   pose l'arche 5 x 7 en ruine ou réparée ; debug `/rift gate ruined|repaired` (3 blocs devant le joueur). Modèles
   `rift_glider_worn` et `rift_grapple_hook` copiés dans `models/block` pour plus tard. Ressources par `tools/make_travel.py`.
-  Réparation, alimentation, voyage rapide, vol plané et grappin : plus tard. Compilé et vérifié au serveur le 20 décembre 2026 (`/rift gate ruined` 17 blocs, `repaired` 35 blocs). Effets des séries, usure des outils vanilla dans The Rift, balises, boussole et plans : plus tard
+  Réparation, alimentation et voyage rapide de la porte : plus tard. Compilé et vérifié au serveur le 20 décembre 2026 (`/rift gate ruined` 17 blocs, `repaired` 35 blocs). Effets des séries, usure des outils vanilla dans The Rift, balises, boussole et plans : plus tard
   (étapes 6b, 6f, 6g). Ressources par `tools/make_items.py`. Noms en anglais. Compilé et vérifié au serveur le 20 décembre
   2026 sans correction (30 objets, armure sur un porte-armure, plan avec son data component, aucun avertissement) ; usage en
   jeu et recettes à l'établi non vus.
@@ -376,6 +376,13 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   voler), silence à la place de la musique vanilla dans un biome sans musique ; un morceau du mod en cours n'est pas
   coupé. Musique `null` = arrêt du morceau en cours et délai remis à 0 (le morceau du biome part tout de suite en y
   entrant). Compilé et serveur démarré le 22 décembre 2026 ; pas encore écouté en jeu.
+  Cris des 9 créatures paisibles (24 décembre 2026, demande de Luc : pas de vrais cris d'animaux ; planche d'écoute
+  https://claude.ai/artifact/R9Nxx5h7po6vphjkC4HkRY, v2 adoucie gardée « pour le moment ») : voix synthétiques (source
+  glottale + 3 formants, cloches) générées par `tools/creature_voices/build.py <dossier> --ogg` (numpy + ffmpeg) dans
+  `sounds/creature/<id>_<ambient|hurt|death><n>.ogg` (4 cris, 2 coups, 1 mort ; 63 Ogg mono). Événements
+  `therift:dimension.creature.<id>.<ambient|hurt|death>` (`SoundContent.Cries`, constantes `GLEANER`… `SKY_WHALE`),
+  sous-titres `subtitles.therift.creature.*` FR/EN, branchés dans les 9 classes de `dimension/entity`. Compilé et vérifié
+  au serveur le 24 décembre 2026 (27 entrées, créatures blessées et tuées sans erreur) ; pas encore écouté en jeu.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
@@ -668,7 +675,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    village ; 6b naufrage ; 6c Rift Create, énergie de base ; 6d machines ; 6e ressources, arbres, plantes, créatures
    passives, recettes ; 6f donjons, hostiles, boss ; 6g balise de retour ; 6h protecteur et ancre de The Rift ; 6i Ponder,
    JEI, traductions, progrès. Les blocs, objets et modèles de créatures sont déjà faits (voir Architecture).
-   **État au 23 décembre 2026** (testé par Claude ; ✅ = validé par Luc ; détails dans « Parties 3, 4 et 5 » plus bas) :
+   **État au 24 décembre 2026** (testé par Claude ; ✅ = validé par Luc ; détails dans « Parties 3, 4 et 5 » plus bas) :
 
    | Étape | Présent | Manque |
    | --- | --- | --- |
@@ -676,7 +683,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    | 6b naufrage ✅ (23 décembre 2026) | naufrage des vaisseaux, épave clouée, expédition, secours par les ancres ; arrivée à pied, réapparition, inventaire gardé | retour en survie (6f, 6g) |
    | 6c énergie ✅ (23 décembre 2026) | condensateur réparable, conduits, batterie, énergie en UC ; tout ce qu'il faut est dans The Rift | sons à écouter en jeu |
    | 6d machines ✅ (23 décembre 2026) | broyeur, presse, mélangeur, foreuse, atelier, convertisseurs, plans, recettes de Create lues (compactage et assemblage séquencé compris) | écrans et sons à voir en jeu ; plans du broyeur, du mélangeur et de l'atelier en survie (donnés par les boss) |
-   | 6e paisibles | 9 créatures, dont la raie à monter | cris et icônes définitifs |
+   | 6e paisibles ✅ (24 décembre 2026) | 9 créatures, dont la raie à monter, icônes refaites ; planeur, grappin, îles qui dérivent, effets des séries, usure des outils de Minecraft, cris, plat de fruits | rien |
    | 6f hostiles | 9 créatures hostiles, voix des boss écrite | donjons, épaves, 3 boss (à leur mort : `RiftVoice.trigger`), donc fragments et cœur de la faille |
    | 6g retour | balises de détresse et de retour, à pied | balise de retour impossible à fabriquer en survie (fragments, cœur, atelier) ; libération du vaisseau |
    | 6h, 6i | pages JEI et Jade des machines | protecteur, ancre de The Rift, Ponder, progrès |
@@ -926,7 +933,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
          coup sûr dans chacun des deux coffres `warehouse` ; noyau au mélangeur (`mixing/rift_core_from_crystals` : 4 poussières, 1 cristal, 2 braises) ;
          broyeur : andésite (30 %) des trois pierres concassées, quartz du sable (25 %) et du grès de cristal ; tag `therift:cobblestones`, pierres
          concassées dans `stone_crafting_materials` et `stone_tool_materials`, recette `piston_from_rift_cobblestone`. Tout est dans
-         `tools/make_machines.py`. Une île déjà générée garde ses anciens coffres. `rift_glider` n'a toujours pas de recette.
+         `tools/make_machines.py`. Une île déjà générée garde ses anciens coffres. Recette de `rift_glider` : voir la fin de la 6e.
        - Presse : recettes de compactage de Create sans fluide à un seul ingrédient, puis 4 ou 9 objets identiques (`packing`), sauf objets qui ont une
          recette de pressage (un lingot donne une plaque, jamais un bloc). Atelier : assemblage séquencé sans fluide, ingrédients de tous les tours à la
          fois, résultat principal avec sa chance, rebuts perdus.
@@ -955,7 +962,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        l'eau de faille a son propre `FluidType`, donc `isInWater` / `isEyeInFluid` sont redéfinis dans `RiftFish`.
      - Apparition : table `SPAWNS` de `tools/make_rift_world.py`. Les animaux viennent surtout à la génération et se renouvellent très
        lentement, comme dans Minecraft ; une région déjà explorée n'en reçoit presque pas.
-     - Icônes 16 px provisoires (viandes, poissons, œuf, seau, selle), cris = sons de Minecraft : à remplacer.
+     - Icônes 16 px refaites le 23 décembre 2026 (viandes, poissons, œuf, seau, selle ; `ICONS` de `tools/make_creatures.py`), validées par Luc le 24 décembre 2026 ;
+       cris : voir les sons.
    - **Partie 5b, créatures hostiles**, même package, base `RiftMonster` (volantes : `FloatingMonster`, ligne droite
      vers un point, sans recherche de chemin). Forêt : `petrified_sentinel`, `crystal_bramble` (enfouie, 1 s d'avertissement, 2 s
      d'immobilisation appliquées par le client du joueur tenu, comme une toile), `bark_larva` ; cristaux : `shard_swarm`,
@@ -1080,7 +1088,74 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        (`RiftFog`), annonce « La faille s'assombrit / s'apaise » et son grave (balise de Minecraft) dans
        `RiftStormClient`. Avant / après : `docs/captures/phase_*.png` (sol loin des lumières 3,3 fois plus sombre, ciel 8 fois
        avec le gamma moyen).
-     - Îles qui dérivent (`drift_core`) : reportées à la 6e (décision de Luc).
+     - Îles qui dérivent (`drift_core`) : reportées à la 6e (décision de Luc), faites (voir ci-dessous).
+   - **Fin de la 6e (23 décembre 2026)**, vérifiée au serveur sans fenêtre. Planeur et grappin (vol, vitesses, ouverture, accroche aux nuages) validés en
+     jeu par Luc le 24 décembre 2026 (« c'est parfait comme ça ») : ne plus changer ces réglages sans demande. Le reste n'est pas encore revu :
+     - Planeur (`dimension/travel/RiftGlider`, `client/GliderClient`, `client/GliderPose`) : il s'ouvre au double appui sur saut (10 ticks au plus entre les deux), ou à un seul en vraie chute libre (plus de
+       0,5 bloc par tick et 3 blocs de vide dessous ; appuis comptés par `InputEvent`, pas par tick),
+       porté ou en main, se ferme accroupi, au sol, dans l'eau ou en selle. 5 blocs/s, chute 2,4 blocs/s (x 1,3 hors de The Rift), 1 point d'usure
+       par seconde, réparé au cristal de faille. Mouvement calculé chez le client ; le serveur met un modificateur `GRAVITY` x 0, synchronisé :
+       il sert d'état « ouvert » pour tous et évite l'expulsion pour vol (Minecraft ne compte plus le temps en l'air sans gravité). Pose des bras
+       par extension d'enum (`META-INF/enumextensions.json`). Recette : 3 cuirs, 3 bâtons, 1 cristal de faille. Tenue au repos corrigée (l'aile
+       était 26 px devant le joueur au lieu d'être au-dessus de la tête ; calcul seulement).
+     - Planeur porté (demande de Luc, 23 décembre 2026) : à la place du plastron, ou dans un emplacement `rift_glider` à lui si Curios est
+       installé (facultatif, `dimension/compat/DimensionCurios`, données `data/therift/curios` par `tools/make_travel.py` ; mort dans The
+       Rift : les emplacements Curios sont gardés). Aile dessinée par `client/GliderLayer`. Vérifié au serveur en plastron et dans
+       l'emplacement Curios (plastron gardé, ouverture, usure, casse, règle de mort). Pas vu : l'aile et l'emplacement à l'écran. Curios
+       **9.5.1** dans les lancements de dev (`-Prift.noCurios` pour l'enlever) : la 9.6 exige NeoForge 21.1.265, nous sommes en 21.1.247.
+     - Grappin (avancé de la 6f à la demande de Luc, pour être testé avec le planeur ; `dimension/travel/RiftGrapple` et `RiftGrappleHook`,
+       `client/GrappleClient`) : clic droit, crochet à 3 blocs par tick, 50 blocs au plus (choix de Luc), traverse les créatures, se plante dans le premier bloc (nuages de faille compris) et
+       tire le joueur (1 bloc par tick au plus, validé par Luc), qui reste suspendu. Sauter lâche avec un élan (`GrappleReleasePayload`), s'accroupir ou recliquer
+       lâche ; accroché au dessus d'un bloc, il lâche à 2 blocs. Même principe que le planeur (gravité x 0 posée par le serveur, mouvement chez le
+       client) ; le planeur ne s'ouvre pas tant que le grappin tire. Crochet `therift:rift_grapple_hook`, non sauvegardé. Point d'accroche gardé
+       par bloc et projeté par le crochet `TheRift.worldPosition` (Sable) : il suit une île qui dérive. 1 point d'usure par accroche. Clic maintenu :
+       répétitions ignorées. Recette à l'atelier inchangée, donc en survie il attend le plan de l'atelier (boss, 6f). Vérifié au serveur avec un faux
+       joueur : accroche, portée, lâchers, bloc cassé, île en mouvement. Pas vu : traction, saut, trait d'énergie, modèle.
+     - Retours en jeu de Luc (23 décembre 2026) : le client décide d'ouvrir et de replier le planeur (`GliderPayload(open)`, le serveur
+       vérifie `canGlide`). Il s'ouvre aussi seul dans les 2 s après avoir lâché le grappin. Rangé au sol
+       par `RiftGlider.clear` : sans gravité, Minecraft ne met pas `onGround`. Vol refait le
+       24 décembre 2026 (Luc : trop rapide, « comme une élytra », presque sans perdre d'altitude) : une allure et une descente choisies par le
+       regard, aucune vitesse ne se change en hauteur (`GliderClient.fly`) ; seul l'élan du grappin s'use lentement (`slung`, `launched`).
+       Calculé : 61 blocs planés depuis 30 blocs de haut, 96 en sortie de grappin (3 blocs de montée ; la voile ralentit peu à peu vers 0,65 bloc par tick, `SLUNG_BRAKE`). La vitesse vient du grappin (demande de
+       Luc) : impulsion de 0,75 bloc par tick au plus quand le crochet se plante (`GrappleClient.KICK`). **Piège** : l'appui qui fait sauter n'est
+       vu qu'une fois le joueur en l'air ; il ouvrait le planeur à chaque saut.
+       **Piège** (24 décembre 2026) : le code défait le freinage de l'air, donc la touche avancer ajoutait sa vitesse à chaque tick (29 blocs/s sans
+       jamais ralentir, cause de tous les « trop rapide ») ; les touches de marche sont coupées en vol (`GliderClient.onInput`), pas pendant la traction.
+       Vérifié au serveur : portée (48 oui, 60 non), refus pendant la traction, ouverture après, rangement au sol.
+     - Grappin au bras (demande de Luc, 23 décembre 2026, d'après la fronde de Monster Hunter) : emplacement Curios `rift_grapple`, bras qui ne
+       tient pas l'arme ; sans Curios, en main. Touche R (`key.therift.grapple`) pour tirer ou lâcher ; en main, le clic droit aussi (au sol
+       avec Curios, il l'équipe). `client/GrappleArm` : couche du joueur, et en première personne l'avant-bras s'avance 4 ticks avant le tir
+       (`RenderHandEvent`, taille x 0,62, sinon il bouche l'écran). `GrapplePayload(fire)`, `RiftGrapple.set`. Modèle v5 validé par Luc
+       (`planche_grappin_v5.png`, fait dans un autre fil) : bras en x 6..10, y 4..8, z 2 (bout de la main)..14 ; crochet de z -1 à 15.
+       `rift_grapple_fired` : sans crochet, quand il est lancé (`therift:fired`). Vérifié au serveur (porté et en main : tir, usure, lâcher,
+       casse, planeur ensuite) ; vue en première personne simulée hors du jeu, jamais vue en jeu.
+       Réduit à 0,7 par `tools/make_travel.py` (24 décembre 2026, il entrait dans la tête), contre le côté extérieur du bras à la 3e personne,
+       corps tourné vers le tir. Le trait part de la bouche là où elle vient d'être dessinée (`GrappleArm.muzzle`). Calculé, pas vu en jeu.
+       **Pièges** : `findFirstCurio` de Curios garde sa réponse pendant un tick ; lire `getStacksHandler`. En Créatif, Curios équipe une copie et
+       laisse l'objet en main (doublon vu par Luc) : `onEquipFromUse` vide la main. Un planeur porté s'use avant celui tenu en main.
+     - Îles qui dérivent (`navigation/drift/DriftingIslands`, crochet `TheRift.drift`) : une part des micro-îles d'un seul tenant au-dessus du vide
+       (`MICRO_DRIFT_CHANCE` 0,25) porte un cœur `drift_core[natural=true]`. À 128 blocs d'un joueur, l'îlot devient un sous-niveau Sable et suit
+       un trajet libre tiré au sort (demande de Luc, 24 décembre 2026) : aller-retour à plat, vertical ou en pente (20 à 55°), 10 à 48 blocs, ou boucle à
+       plat, penchée ou debout, 10 à 24 blocs, entre Y 30 et 225. Une île partie avant ce changement (toutes à plat) tire un nouveau trajet quand elle se charge. Marque `therift_drift` dans `user_data`. Il s'arrête si un vaisseau est à moins de 6 blocs,
+       fait demi-tour après 4 s de blocage (et recule encore si un coin reste accroché), s'enfonce si on retire son cœur ; un saut ne l'emporte jamais (`ShipGroup`). Config navigation
+       `theRift.driftingIslands`, `theRift.driftBlocksPerSecond` (1,5 bloc/s au milieu du trajet ; 0,6 avant le 24 décembre 2026 : Luc n'a
+       jamais vu une île bouger, alors que dix étaient en route dans sa sauvegarde). Traînée d'étincelles sous le cœur (`trails`, vue à 160 blocs).
+       Debug : `/rift drift visit` (téléporte sur l'île la plus proche), `status`, `start <pos>`. **Piège** : la boîte d'un sous-niveau est fausse au
+       tick de son assemblage. Vérifié au serveur : 15 îlots des quatre sortes, passagers portés (porte-armures), murs, redémarrage, copie du monde de Luc.
+     - Séries (`dimension/content/GearEffects`, tags `rift_crystal_gear`, `petrified_bark_weapons`, `petrified_bark_armor`, `worn_by_the_rift`) :
+       le cristal porté ou rangé se répare dans The Rift (1 point par 10 s, x 4 pendant une tempête) ; les armes d'écorce ralentissent 3 s, son
+       armure retient le recul (0,1 par pièce) ; les outils de Minecraft s'usent deux fois plus vite dans The Rift (`mixin/ItemStackWearMixin`).
+       Config dimension `gear`. Validé par Luc le 24 décembre 2026.
+     - Livre « L'équipement de la faille » (demande de Luc, 24 décembre 2026) : 6 pages sur les effets des séries, `HANDBOOK` de `tools/make_journals.py` ;
+       à coup sûr dans `warehouse` et `warehouse_parts`, et à l'établi (livre + cristal de faille). À mettre à jour si un effet change.
+     - `fruit_platter` (2 baies de faille, baie lanterne, bulbe de brume, bol) ; recette de `rift_moss_block`, qui n'avait aucune source.
+     - Cris des neuf paisibles : faits par le fil des sons, voir « Cris des 9 créatures paisibles » dans les sons. `tools/creature_cries.py` :
+       ancien essai refusé.
+     - Mesuré : 1 024 tronçons générés, 7 îlots à cœur sur 30 micro-îles ; quatre îlots (85 à 1 638 blocs) en mouvement, 0° d'inclinaison,
+       passager porté au centième près, demi-tour contre un mur, arrêt devant un vaisseau puis reprise, cœur retiré, redémarrage, 1,6 ms par tick ; usure 20 contre 40 pour une pioche en
+       fer ; planeur simulé sur un faux joueur.
+     - Pas testé : tout ce qui demande un client (vol réel, pose, modèle en main, infobulles, joueur debout sur une île), réveil par l'approche d'un
+       joueur, déchargement des tronçons, multijoueur.
    - **Racines tombées au sol (22 décembre 2026, vu dans la sauvegarde de Luc)** : `hanging()` de `tools/make_rift_world.py` cherche
      un plafond à face pleine (`has_sturdy_face`), pas `solid` : les feuilles sont « solides » mais ne portent pas une plante pendante.
      `RuinFeature.floor` retire les plantes que son dallage ne porte plus. Il reste quelques mousses et fleurs emportées par l'eau

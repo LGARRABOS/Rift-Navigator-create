@@ -2,18 +2,24 @@ package fr.luc.therift.dimension.network;
 
 import fr.luc.therift.dimension.client.RiftPassage;
 import fr.luc.therift.dimension.client.RiftVoiceOverlay;
+import fr.luc.therift.dimension.travel.RiftGrapple;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Paquets de la dimension (le vortex sert aussi aux sauts de la navigation). */
 public final class DimensionNetwork {
-    private static final String VERSION = "2";
+    private static final String VERSION = "6";
 
     private DimensionNetwork() {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar(VERSION);
+        registrar.playToServer(GrapplePayload.TYPE, GrapplePayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
+                RiftGrapple.set((ServerPlayer) ctx.player(), payload.fire())));
+        registrar.playToServer(GliderPayload.TYPE, GliderPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
+                fr.luc.therift.dimension.travel.RiftGlider.set((ServerPlayer) ctx.player(), payload.open())));
         registrar.playToClient(PassagePayload.TYPE, PassagePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> RiftPassage.start(payload.minMillis(), payload.otherLevel(), payload.wreck())));
         registrar.playToClient(RiftStatePayload.TYPE, RiftStatePayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->

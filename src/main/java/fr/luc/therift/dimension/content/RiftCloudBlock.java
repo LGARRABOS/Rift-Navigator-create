@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.content;
 
+import fr.luc.therift.dimension.travel.RiftGrappleHook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Nuage de faille : translucide ; solide seulement pour ce qui arrive par le dessus (on le traverse en montant), on y
- * rebondit comme sur un bloc de slime, sans degats de chute. Accroupi, on s'y pose sans rebondir.
+ * rebondit comme sur un bloc de slime, sans degats de chute. Le crochet du grappin s'y plante de tous les cotes. Accroupi, on s'y pose sans rebondir.
  */
 public class RiftCloudBlock extends HalfTransparentBlock {
 
@@ -26,7 +27,7 @@ public class RiftCloudBlock extends HalfTransparentBlock {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (context instanceof EntityCollisionContext entityContext && entityContext.getEntity() != null
-                && context.isAbove(Shapes.block(), pos, true)) {
+                && (entityContext.getEntity() instanceof RiftGrappleHook || context.isAbove(Shapes.block(), pos, true))) {
             return Shapes.block();
         }
         return Shapes.empty();

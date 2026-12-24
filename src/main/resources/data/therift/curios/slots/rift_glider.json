@@ -1,0 +1,8 @@
+{
+  "size": 1,
+  "order": 85,
+  "icon": "therift:slot/empty_rift_glider_slot",
+  "validators": [
+    "curios:tag"
+  ]
+}

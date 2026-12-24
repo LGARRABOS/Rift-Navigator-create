@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.TerrainContent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -59,12 +60,17 @@ public class RiftFish extends AbstractSchoolingFish {
     }
 
     @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundContent.RIFT_FISH.ambient().get();
+    }
+
+    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.COD_HURT;
+        return SoundContent.RIFT_FISH.hurt().get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.COD_DEATH;
+        return SoundContent.RIFT_FISH.death().get();
     }
 }

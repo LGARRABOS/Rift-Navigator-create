@@ -119,6 +119,32 @@ JOURNALS = [
 ]
 
 
+# Manuel de l'equipement (demande de Luc, 24/12/2026) : a coup sur dans les entrepots, et a l'etabli (livre + cristal de faille)
+HANDBOOK = ('Gear of the Rift', 'L\'équipement de la faille', 'Quartermaster Lind', [
+    ('Tools and armour do not age here as they do at home. Three metals, three tempers. I have written down what we '
+     'learned, so that nobody breaks a last pickaxe far from the colony.',
+     'Ici, outils et armures ne vieillissent pas comme chez nous. Trois familles, trois caractères. J\'ai noté ce que '
+     'nous avons appris, pour que personne ne casse sa dernière pioche loin de la colonie.'),
+    ('TOOLS FROM HOME\n\nThe Rift gnaws at them: they wear out twice as fast here. Keep them for the trip back.',
+     'OUTILS DE CHEZ NOUS\n\nLa faille les ronge : ici, ils s\'usent deux fois plus vite. Gardez-les pour le retour.'),
+    ('RIFT CRYSTAL\n\nIt mends itself, slowly, as long as you are in the Rift: one point every ten seconds or so. Wear '
+     'it or keep it in your bag, but not in your hands.',
+     'CRISTAL DE FAILLE\n\nIl se répare seul, lentement, tant que vous êtes dans la faille : environ un point toutes les '
+     'dix secondes. Portez-le ou rangez-le dans le sac, mais pas dans les mains.'),
+    ('During a storm the crystal drinks the lightning in the air and mends four times faster. Away from the Rift, it no '
+     'longer mends at all.',
+     'Pendant une tempête, le cristal boit la foudre qui est dans l\'air et se répare quatre fois plus vite. Hors de la '
+     'faille, il ne se répare plus.'),
+    ('PETRIFIED BARK\n\nHeavy and patient. Its weapons slow whatever they hit for three seconds. Its armour keeps you on '
+     'your feet: each piece takes a tenth off the blows that push you back.',
+     'ÉCORCE PÉTRIFIÉE\n\nLourde et patiente. Ses armes ralentissent ce qu\'elles touchent pendant trois secondes. Son '
+     'armure vous garde debout : chaque pièce retire un dixième du recul.'),
+    ('MY ADVICE\n\nCrystal for the long days of digging. Bark near the edge, where one push is enough to lose a friend.',
+     'MON CONSEIL\n\nLe cristal pour les longues journées de mine. L\'écorce près du bord, là où une poussée suffit à '
+     'perdre un ami.'),
+])
+
+
 def halves(text):
     """Coupe un texte en deux a la fin de phrase la plus proche du milieu (une page de livre tient ~200 caracteres)."""
     cuts = [i + 1 for i, ch in enumerate(text) if ch in '.:!?' and i + 1 < len(text) and text[i + 1] == ' ']
@@ -195,6 +221,21 @@ def main():
             for e in pool.get('entries', []))]
         chest['pools'].append({'rolls': 1, 'entries': [{'type': 'minecraft:loot_table', 'value': table}]})
         save(chest_path, chest)
+    title_en, title_fr, author, pages = HANDBOOK
+    book = book_entry('gear', title_en, author, pages)
+    en[key('gear', 'title')], fr[key('gear', 'title')] = title_en, title_fr
+    for p, (page_en, page_fr) in enumerate(pages, 1):
+        en[key('gear', f'page_{p}')], fr[key('gear', f'page_{p}')] = page_en, page_fr
+    for place in ('warehouse', 'warehouse_parts'):
+        path = os.path.join(LOOT, f'{place}.json')
+        chest = load(path)
+        chest['pools'] = [pool for pool in chest['pools'] if 'journal_gear' not in json.dumps(pool)]
+        chest['pools'].append({'rolls': 1, 'entries': [book]})
+        save(path, chest)
+    save(os.path.join(ROOT, 'data', 'therift', 'recipe', 'crafting', 'items', 'gear_handbook.json'), {
+        'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+        'ingredients': [{'item': 'minecraft:book'}, {'item': 'therift:rift_crystal'}],
+        'result': {'id': 'minecraft:written_book', 'count': 1, 'components': book['functions'][0]['components']}})
     for lang, texts in (('en_us', en), ('fr_fr', fr)):
         path = os.path.join(LANG, f'{lang}.json')
         data = {k: v for k, v in load(path).items() if not k.startswith('book.therift.journal_')}

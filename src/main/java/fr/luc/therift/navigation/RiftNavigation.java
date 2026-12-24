@@ -48,6 +48,7 @@ public final class RiftNavigation {
         }
 
         fr.luc.therift.navigation.wreck.Shipwreck.register();
+        fr.luc.therift.navigation.drift.DriftingIslands.register();
         fr.luc.therift.navigation.warp.LoginPoints.register();
         NeoForge.EVENT_BUS.addListener(RiftCommands::register);
         NeoForge.EVENT_BUS.addListener(RiftTestRunner::onServerTick);
