@@ -1,7 +1,14 @@
 {
   "variants": {
-    "": {
-      "model": "therift:block/cracked_forest_dungeon_bricks"
-    }
+    "": [
+      {
+        "model": "therift:block/cracked_forest_dungeon_bricks",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/cracked_forest_dungeon_bricks_1",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "therift:block/forest_dungeon_paving"
-    }
+    "": [
+      {
+        "model": "therift:block/forest_dungeon_paving",
+        "weight": 3
+      },
+      {
+        "model": "therift:block/forest_dungeon_paving_1",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/forest_dungeon_paving_2",
+        "weight": 2
+      }
+    ]
   }
 }

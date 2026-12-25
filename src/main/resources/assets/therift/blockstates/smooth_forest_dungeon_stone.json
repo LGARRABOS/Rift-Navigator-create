@@ -1,7 +1,14 @@
 {
   "variants": {
-    "": {
-      "model": "therift:block/smooth_forest_dungeon_stone"
-    }
+    "": [
+      {
+        "model": "therift:block/smooth_forest_dungeon_stone",
+        "weight": 3
+      },
+      {
+        "model": "therift:block/smooth_forest_dungeon_stone_1",
+        "weight": 1
+      }
+    ]
   }
 }

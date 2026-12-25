@@ -284,6 +284,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Familles « Forest / Crystal / Abyss Dungeon » et « Dungeon Mechanisms » dans `/rift blocks`. Compilé et vérifié au serveur le
   20 décembre 2026 après une correction (`SoundType.SPAWNER` n'existe pas en 1.21.1 : `METAL` comme le générateur vanilla) :
   `/rift blocks` 170 blocs en 17 rangées, états posés par `setblock`, `clear` OK, aucun avertissement.
+  **Textures v3 de la forêt et des blocs communs (25 décembre 2026, retours de joueurs : « moche », « manque de relief » ; style
+  validé par Luc sur rendus)** : `blockbench/dungeons/dungeon3.py` (carte de hauteur éclairée depuis le haut à gauche, rampe de
+  couleurs) → `textures_v3`, que `make_dungeons.py` utilise pour les thèmes de `V3`. Variantes tirées au hasard dans les blockstates
+  (`WEIGHTS`) ; briques gravées, lampe et mécanisme : modèle `framed` (cadre de 2 px, fond en creux d'un pixel, cube toujours opaque). Vu avec un
+  vrai client dans le cloud : temple et arène (`docs/captures/donjon_textures_v3_*.png`). Le donjon pose les briques à racines
+  une par une : la racine doit commencer et finir dans le bloc. Cristaux et abîme : anciennes textures, à refaire avec leur donjon (choix de Luc).
 - Objets de The Rift (20 décembre 2026, planche `planche_objets_v1` validée par Luc, `blockbench/items/textures` ; armure
   portée de `blockbench/armor` (`armor.py`), provisoire, pas encore validée) : `dimension/content/ItemContent` (onglet après
   les donjons). Matières `rift_crystal`, `crystal_shard` (4 → 1 cristal), `abyss_dust`, `petrified_bark` (le cristal de braise

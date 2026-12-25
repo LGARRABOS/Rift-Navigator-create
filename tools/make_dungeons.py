@@ -1,6 +1,7 @@
 # Ressources des blocs de donjon de The Rift (DungeonContent) : textures, blockstates, modeles, butin, tags, recettes,
 # langues. Textures sources : blockbench/dungeons/textures (planches planche_donjons_v1 et v2 validees par Luc le
-# 20 decembre 2026 ; les PNG font foi). Lancer depuis la racine : python -I tools/make_dungeons.py
+# 20 decembre 2026 ; les PNG font foi). Le donjon de la foret et les blocs communs viennent de textures_v3 (dungeon3.py,
+# valide par Luc le 25 decembre 2026) : variantes tirees au hasard et cadres en relief ; cristaux et abime : a refaire. Lancer depuis la racine : python -I tools/make_dungeons.py
 import json
 import shutil
 import sys
@@ -8,10 +9,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, TEX, b, ids, item, merge_tag, model, bs, table, write  # noqa: E402
-from make_deco import slab_block, stairs_block, wall_block, pillar_states, I  # noqa: E402
+from make_deco import slab_block, stairs_block, wall_block, I  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "blockbench/dungeons/textures"
+
+SRC3 = ROOT / "blockbench/dungeons/textures_v3"
+# themes refaits : nombre de variantes et poids de chacune (les autres blocs n'en ont qu'une)
+V3 = {"forest"}
+WEIGHTS = {"bricks": [5, 3, 2], "cracked": [1, 1], "special": [1, 1], "tiles": [4, 4, 1], "paving": [3, 2, 2],
+           "smooth": [3, 1], "pillar": [6, 1]}
+FRAMED = ("chiseled", "lamp")
 
 # theme du mod -> suffixe des textures sources, briques speciales, nom anglais
 THEMES = {
@@ -64,11 +72,55 @@ def all_names():
 def textures():
     for t, (fr, _, _) in THEMES.items():
         n = names(t)
+        if t in V3:
+            for key, src in SRC_NAME.items():
+                for i, tex in enumerate(variants(n, t, key)):
+                    shutil.copy(SRC3 / (f"{src}_{fr}_{i}.png" if key in WEIGHTS else f"{src}_{fr}.png"), TEX / f"{tex}.png")
+            shutil.copy(SRC3 / f"pilier_{fr}_dessus.png", TEX / f"{n['pillar']}_top.png")
+            continue
         for key, src in SRC_NAME.items():
             shutil.copy(SRC / f"{src}_{fr}.png", TEX / f"{n[key]}.png")
         shutil.copy(SRC / f"pilier_{fr}_dessus.png", TEX / f"{n['pillar']}_top.png")
     for src, dst in COMMON_TEX.items():
-        shutil.copy(SRC / f"{src}.png", TEX / f"{dst}.png")
+        shutil.copy(SRC3 / f"{src}.png", TEX / f"{dst}.png")
+
+
+def variants(n, t, key):
+    """Noms des modeles et textures d'un bloc : nom, nom_1, nom_2."""
+    count = len(WEIGHTS[key]) if t in V3 and key in WEIGHTS else 1
+    return [n[key] + (f"_{i}" if i else "") for i in range(count)]
+
+
+def weighted(models, key, **rotation):
+    if len(models) == 1:
+        return {"model": b(models[0]), **rotation}
+    return [{"model": b(m), **rotation, "weight": w} for m, w in zip(models, WEIGHTS[key])]
+
+
+def framed(name):
+    """Cube plein dont le bord de 2 px depasse d'un pixel : le motif est au fond d'un vrai creux."""
+    face = {"texture": "#all"}
+    elements = [{"from": [1, 1, 1], "to": [15, 15, 15],
+                 "faces": {d: {**face, "cullface": d} for d in ("north", "south", "east", "west", "up", "down")}}]
+    low, high = (("west", "down", "north"), ("east", "up", "south"))
+    for axis in range(3):
+        others = [a for a in range(3) if a != axis]
+        for ends in ((0, 0), (0, 1), (1, 0), (1, 1)):
+            start, end = [2, 2, 2], [14, 14, 14]
+            if axis == 1:
+                start[1], end[1] = 0, 16
+            faces = {}
+            for a, e in zip(others, ends):
+                start[a], end[a] = (14, 16) if e else (0, 2)
+                out, inside = (high[a], low[a]) if e else (low[a], high[a])
+                faces[out] = {**face, "cullface": out}
+                faces[inside] = dict(face)
+            if axis == 1:
+                faces["up"] = {**face, "cullface": "up"}
+                faces["down"] = {**face, "cullface": "down"}
+            elements.append({"from": start, "to": end, "faces": faces})
+    model(name, {"parent": "minecraft:block/block", "textures": {"all": b(name), "particle": b(name)},
+                 "elements": elements})
 
 
 def cube(name, tex=None, render_type=None):
@@ -82,19 +134,24 @@ def models_and_states():
     for t in THEMES:
         n = names(t)
         for key in CUBES:
-            cube(n[key])
-            bs(n[key], {"variants": {"": {"model": b(n[key])}}})
+            models = variants(n, t, key)
+            for m in models:
+                framed(m) if t in V3 and key in FRAMED else cube(m)
+            bs(n[key], {"variants": {"": weighted(models, key)}})
             item(n[key])
-        model(n["pillar"], {"parent": "minecraft:block/cube_column",
-                            "textures": {"end": b(n["pillar"] + "_top"), "side": b(n["pillar"])}})
-        pillar_states(n["pillar"])
+        models = variants(n, t, "pillar")
+        for m in models:
+            model(m, {"parent": "minecraft:block/cube_column", "textures": {"end": b(n["pillar"] + "_top"), "side": b(m)}})
+        bs(n["pillar"], {"variants": {"axis=y": weighted(models, "pillar"), "axis=x": weighted(models, "pillar", x=90, y=90),
+                                      "axis=z": weighted(models, "pillar", x=90)}})
+        item(n["pillar"])
         for base, pre in (("bricks", "brick"), ("tiles", "tile"), ("smooth", "smooth")):
             slab_block(n[f"{pre}_slab"], n[base], n[base])
             stairs_block(n[f"{pre}_stairs"], n[base])
             wall_block(n[f"{pre}_wall"], n[base])
     # mecanisme : une texture par etat
     for state in ("broken", "repaired", "powered"):
-        cube(f"dungeon_mechanism_{state}")
+        framed(f"dungeon_mechanism_{state}")
     bs("dungeon_mechanism", {"variants": {f"state={s}": {"model": b(f"dungeon_mechanism_{s}")}
                                           for s in ("broken", "repaired", "powered")}})
     item("dungeon_mechanism", b("dungeon_mechanism_broken"))
