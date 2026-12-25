@@ -1132,7 +1132,6 @@ public final class ForestDungeon {
      */
     private void well() {
         final int top = H2 + 13;
-        final BlockState step = b("forest_dungeon_tile_stairs");
         for (int x = WELL_X - 12; x <= WELL_X + 12; x++) {
             for (int z = WELL_Z - 12; z <= WELL_Z + 12; z++) {
                 final double d = Math.hypot(x - WELL_X, z - WELL_Z);
@@ -1167,43 +1166,8 @@ public final class ForestDungeon {
                 }
             }
         }
-        // escaliers jumeaux : du balcon, un de chaque cote le long du mur, jusqu'au pied du passage
-        final double entry = Math.atan2(-1, -1), begin = 0.34;
-        for (int x = WELL_X - 11; x <= WELL_X + 11; x++) {
-            for (int z = WELL_Z - 11; z <= WELL_Z + 11; z++) {
-                final double d = Math.hypot(x - WELL_X, z - WELL_Z);
-                if (d > WELL_R || d < 6.4) {
-                    continue;
-                }
-                double a = Math.atan2(z - WELL_Z, x - WELL_X) - entry;
-                a = a < -Math.PI ? a + Math.PI * 2 : a > Math.PI ? a - Math.PI * 2 : a;
-                final double end = 2.5, t = Math.abs(a);
-                if (t > end) {
-                    continue;
-                }
-                final int stand = BALCONY - Mth.floor(Mth.clamp((t - begin) / (end - begin), 0, 0.9999) * BALCONY);
-                if (stand <= 1) {
-                    continue;
-                }
-                // marche tournee vers le haut de l'escalier
-                final double way = Math.signum(a), ux = way * (z - WELL_Z), uz = -way * (x - WELL_X);
-                final Direction up = Direction.getNearest(ux, 0, uz);
-                plan.set(x, stand - 1, z, stand == BALCONY ? tiles : step.setValue(StairBlock.FACING, up));
-                if (stand > 2) {
-                    plan.set(x, stand - 2, z, d < 7.4 ? chiseled : bricks);
-                }
-                if (stand > 4 && (d < 7.4 || d > 9.4)) {
-                    plan.set(x, stand - 3, z, bone);
-                }
-                if (d < 7.3) {
-                    final boolean post = Mth.floor(t * 4) % 3 == 0 && Mth.floor((t - 0.12) * 4) % 3 != 0;
-                    fill(x, stand, z, x, stand + (post ? 1 : 0), z, post ? pillar : brickWall);
-                    if (post) {
-                        plan.set(x, stand + 2, z, lamp);
-                    }
-                }
-            }
-        }
+        stairs(false);
+        stairs(true);
         // racine du milieu
         for (int y = -1; y < top; y++) {
             final double r = 2.6 + (y < 5 ? (5 - y) * 0.35 : 0) + 0.4 * Math.sin(y * 0.7);
@@ -1252,6 +1216,53 @@ public final class ForestDungeon {
         face();
         statues();
         gears();
+    }
+
+    /**
+     * Un des escaliers jumeaux, l'autre est son reflet par la diagonale : une volee droite le long d'un cote depuis le balcon, un
+     * palier dans l'angle, une seconde volee jusqu'au sol. Des volees droites, car une helice donnait des marches de travers et des
+     * trous de deux blocs. La premiere marche est au ras du balcon, la derniere pose sur le sol : on monte sans sauter.
+     */
+    private void stairs(boolean mirror) {
+        final BlockState step = b("forest_dungeon_tile_stairs");
+        final int landing = BALCONY - 9;
+        for (int p = -10; p <= 10; p++) {
+            for (int q = -10; q <= 2; q++) {
+                // la voie fait le tour d'un carre inscrit dans le puits : garde-corps a 6 du milieu, marches au-dela
+                final int ring = q <= -5 ? Math.max(Math.abs(p), -q) : p;
+                if (Math.hypot(p, q) > WELL_R || ring < 6 || p < -4 && q > -5) {
+                    continue;
+                }
+                final boolean first = q <= -5 && p >= -4 && p <= 4, second = q > -5;
+                // bloc sur lequel on marche
+                final int y = p < -4 ? BALCONY - 1 : first ? BALCONY - 1 - (p + 4) : second ? landing - 1 - (q + 4) : landing - 1;
+                final int x = WELL_X + (mirror ? q : p), z = WELL_Z + (mirror ? p : q);
+                if (ring == 6) {
+                    if (y < 3) {
+                        continue;
+                    }
+                    plan.set(x, y, z, chiseled);
+                    plan.set(x, y - 1, z, bricks);
+                    plan.set(x, y - 2, z, bone);
+                    final boolean post = first ? p % 4 == 0 : second ? q % 4 == 0 : Math.abs(p) == -q;
+                    plan.set(x, y + 1, z, post ? pillar : brickWall);
+                    if (post) {
+                        plan.set(x, y + 2, z, lamp);
+                    }
+                    continue;
+                }
+                // marche tournee vers le haut de sa volee
+                plan.set(x, y, z, first ? step.setValue(StairBlock.FACING, mirror ? Direction.NORTH : Direction.WEST)
+                        : second ? step.setValue(StairBlock.FACING, mirror ? Direction.WEST : Direction.NORTH) : tiles);
+                if (y > 1) {
+                    plan.set(x, y - 1, z, bricks);
+                }
+            }
+        }
+        // l'ouverture de la grande porte deborde d'un bloc sur la deuxieme marche
+        for (int y = BALCONY - 1; y < H2 + 11; y++) {
+            plan.set(WELL_X + (mirror ? -10 : -3), y, WELL_Z + (mirror ? -3 : -10), wall());
+        }
     }
 
     /** Visage du gardien, sculpte dans le mur au-dessus du passage : arcade, orbites eteintes, gueule qui est l'ogive. */

@@ -38,8 +38,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 /**
  * Enigme d'une salle laterale de l'arene (demande de Luc du 24 decembre 2026) : tant qu'elle n'est pas resolue, le Gardien
  * est immortel et leve des mini golems. Trois enigmes, une par salle, jamais deux fois la meme dans un combat :
- * cristaux qui chantent (rejouer cinq notes), conduit brise (tourner sept morceaux), steles (recopier la fresque, les
- * bougies donnent la correspondance ; une stele entraine la suivante). Durcies a sa demande. Sans reponse au bout de 60 s, la suite est montree par des etincelles.
+ * cristaux qui chantent (rejouer cinq notes), conduit brise (tourner sept morceaux), steles (recopier la fresque,
+ * chacune celle qui lui fait face ; une stele entraine la suivante). Durcies a sa demande. Sans reponse au bout de 30 s, la suite est montree par des etincelles.
  * Le temps est compte ({@link #LIMIT_TICKS}, affiche par une barre) : passe ce delai, la salle rejette ses occupants dans l'arene et
  * se referme ; le Gardien reprend de la vie et le combat, une enigme l'attendra de nouveau au meme seuil.
  */
@@ -47,7 +47,7 @@ public final class ArenaTrial {
     private static final Map<DungeonSite, ArenaTrial> RUNNING = new HashMap<>();
     /** Salles deja servies pendant le combat en cours. */
     private static final Map<DungeonSite, Integer> USED = new HashMap<>();
-    private static final int HINT_TICKS = 1200, LIMIT_TICKS = 2000, HURRY_TICKS = 400, GOLEM_TICKS = 160;
+    private static final int HINT_TICKS = 600, LIMIT_TICKS = 900, HURRY_TICKS = 200, GOLEM_TICKS = 160;
 
     public enum Outcome {
         RUNNING, SOLVED, FAILED
@@ -153,22 +153,18 @@ public final class ArenaTrial {
                 pipe(level, i);
             }
         } else if (kind == 2) {
-            final List<Integer> pool = new ArrayList<>(List.of(0, 1, 2, 3)), candles = new ArrayList<>(List.of(0, 1, 2));
+            final List<Integer> pool = new ArrayList<>(List.of(0, 1, 2, 3));
             for (int i = 3; i > 0; i--) {
                 Collections.swap(pool, i, random.nextInt(i + 1));
-            }
-            for (int i = 2; i > 0; i--) {
-                Collections.swap(candles, i, random.nextInt(i + 1));
             }
             for (int i = 0; i < 3; i++) {
                 symbols[i] = pool.get(i);
                 shown[i] = (symbols[i] + 1 + random.nextInt(3)) % 4;
                 level.setBlock(world(STELES[i], 2, STELE_V), block(SYMBOLS[shown[i]]), Block.UPDATE_ALL);
                 level.setBlock(world(STELES[i], 3, STELE_V), candles(i + 1), Block.UPDATE_ALL);
-                // la fresque montre les memes symboles, dans un autre ordre
-                final int place = candles.get(i);
-                level.setBlock(world(STELES[place], 3, FRESCO_V), block(SYMBOLS[symbols[i]]), Block.UPDATE_ALL);
-                level.setBlock(world(STELES[place], 4, FRESCO_V), candles(i + 1), Block.UPDATE_ALL);
+                // la fresque montre le symbole voulu juste derriere sa stele
+                level.setBlock(world(STELES[i], 3, FRESCO_V), block(SYMBOLS[symbols[i]]), Block.UPDATE_ALL);
+                level.setBlock(world(STELES[i], 4, FRESCO_V), candles(i + 1), Block.UPDATE_ALL);
             }
         }
     }

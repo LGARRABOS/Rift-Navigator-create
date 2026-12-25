@@ -567,7 +567,7 @@ public class SylvanGuardian extends RiftMonster {
         for (LivingEntity victim : near(at, 6.5, 2.5)) {
             // l'onde passe sous ceux qui sautent
             if (victim.onGround() || victim.distanceToSqr(at) < 9) {
-                hit(victim, power() * 1.2f, 0.7, 0.6);
+                hit(victim, power() * 1.4f, 0.7, 0.6);
             }
         }
         smash(at, 6);
@@ -578,7 +578,7 @@ public class SylvanGuardian extends RiftMonster {
         for (LivingEntity victim : near(position(), 7, 4)) {
             final Vec3 to = new Vec3(victim.getX() - getX(), 0, victim.getZ() - getZ()).normalize();
             if (look.dot(to) > 0.2) {
-                hit(victim, power(), 1.5, 0.35);
+                hit(victim, power() * 1.2f, 1.5, 0.35);
             }
         }
         smash(front(3), 4);
@@ -605,13 +605,13 @@ public class SylvanGuardian extends RiftMonster {
             for (int k = 0; k < 16; k++) {
                 final double r = 3.5 + k * 1.6, x = getX() + Math.cos(a) * r, z = getZ() + Math.sin(a) * r;
                 if (home(x, z) < ForestArena.RADIUS - 0.5) {
-                    RootSpike.grow(this, x, home.y, z, k, power() * 0.8f);
+                    RootSpike.grow(this, x, home.y, z, k, power() * 0.95f);
                 }
             }
         }
         // et une sous chaque joueur, ou qu'il soit au sol
         for (Player p : players) {
-            RootSpike.grow(this, p.getX(), home.y, p.getZ(), 4, power() * 0.8f);
+            RootSpike.grow(this, p.getX(), home.y, p.getZ(), 4, power() * 0.95f);
         }
     }
 
@@ -637,7 +637,7 @@ public class SylvanGuardian extends RiftMonster {
         final Player aim = left == 28 && target != null ? target : players.get(random.nextInt(players.size()));
         final Vec3 to = aim.position().add(0, aim.getBbHeight() * 0.6, 0).subtract(from);
         for (int i = -2; i <= 2; i++) {
-            final CrystalSpike spike = new CrystalSpike(level(), this, power() * 0.6f);
+            final CrystalSpike spike = new CrystalSpike(level(), this, power() * 0.7f);
             spike.setPos(from);
             final Vec3 dir = to.yRot(i * 0.16f);
             spike.shoot(dir.x, dir.y, dir.z, 1.05f, 0);
@@ -805,7 +805,7 @@ public class SylvanGuardian extends RiftMonster {
         }
         smash(front(2), 3);
         final Vec3 ahead = front(2.4);
-        final ForestArena.Impact impact = ForestArena.breakPillar(server, this, front(1.2));
+        final ForestArena.Impact impact = ForestArena.breakPillar(server, this, heading);
         if (impact != ForestArena.Impact.NONE) {
             rubble(server, players(), 4);
             sound(SoundContent.GUARDIAN_SLAM, 3f);

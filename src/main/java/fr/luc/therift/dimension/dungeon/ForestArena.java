@@ -208,11 +208,12 @@ public final class ForestArena {
         return guardian;
     }
 
-    /** Piliers et cristaux de l'arene, tels que sur le plan. */
+    /** Piliers et cristaux de l'arene, encadrements des salles compris, tels que sur le plan. */
     private static void restore(ServerLevel level, DungeonSite site) {
         final DungeonPlan plan = ForestDungeon.plan(site);
-        for (int x = ForestDungeon.ARENA_X - 25; x <= ForestDungeon.ARENA_X + 25; x++) {
-            for (int z = ForestDungeon.ARENA_Z - 25; z <= ForestDungeon.ARENA_Z + 25; z++) {
+        final int reach = RADIUS + 4;
+        for (int x = ForestDungeon.ARENA_X - reach; x <= ForestDungeon.ARENA_X + reach; x++) {
+            for (int z = ForestDungeon.ARENA_Z - reach; z <= ForestDungeon.ARENA_Z + reach; z++) {
                 for (int y = 1; y <= 16; y++) {
                     final short code = plan.code(x, y, z);
                     if (code > DungeonPlan.AIR) {
@@ -231,27 +232,37 @@ public final class ForestArena {
         NONE, STUMP, PILLAR
     }
 
-    /** Brise le pilier que le corps du gardien touche, devant lui ; {@link Impact#STUMP} s'il n'en restait que le socle. */
-    public static Impact breakPillar(ServerLevel level, SylvanGuardian guardian, Vec3 at) {
-        final Block pillar = BuiltInRegistries.BLOCK.get(TheRift.id("forest_dungeon_pillar"));
-        final BlockPos center = BlockPos.containing(at.x, guardian.getY(), at.z);
-        Impact impact = Impact.NONE;
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, 1, -2), center.offset(2, 1, 2))) {
-            if (level.getBlockState(pos).is(pillar)) {
-                impact = Impact.STUMP;
-                // le socle de deux blocs reste
-                for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, 1, -1), pos.offset(1, 15, 1))) {
-                    final BlockState state = level.getBlockState(p);
-                    if (state.is(pillar) || state.is(BuiltInRegistries.BLOCK.get(TheRift.id("forest_dungeon_lamp")))) {
-                        level.levelEvent(2001, p, Block.getId(state));
-                        level.setBlock(p.immutable(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                        impact = Impact.PILLAR;
-                    }
-                }
-                break;
-            }
+    /**
+     * Brise celui des douze piliers que le corps du gardien touche, devant lui ; {@link Impact#STUMP} s'il n'en restait que le socle.
+     * Les encadrements des salles laterales sont faits du meme bloc, mais font partie du mur : ils ne comptent pas.
+     */
+    public static Impact breakPillar(ServerLevel level, SylvanGuardian guardian, Vec3 heading) {
+        final DungeonSite site = site(level, guardian.blockPosition());
+        if (site == null) {
+            return Impact.NONE;
         }
-        return impact;
+        final Block pillar = BuiltInRegistries.BLOCK.get(TheRift.id("forest_dungeon_pillar"));
+        final Block lamp = BuiltInRegistries.BLOCK.get(TheRift.id("forest_dungeon_lamp"));
+        final AABB body = guardian.getBoundingBox().inflate(0.6, 0, 0.6);
+        for (int i = 0; i < ForestDungeon.PILLARS; i++) {
+            final BlockPos corner = ForestDungeon.pillar(i), a = site.toWorld(corner), b = site.toWorld(corner.offset(1, 0, 1));
+            final AABB foot = AABB.encapsulatingFullBlocks(a, b);
+            if (!body.intersects(foot.setMaxY(foot.maxY + 2)) || foot.getCenter().subtract(guardian.position()).multiply(1, 0, 1).dot(heading) <= 0) {
+                continue;
+            }
+            Impact impact = Impact.STUMP;
+            // le socle de deux blocs reste
+            for (BlockPos p : BlockPos.betweenClosed(a.above(2), b.above(16))) {
+                final BlockState state = level.getBlockState(p);
+                if (state.is(pillar) || state.is(lamp)) {
+                    level.levelEvent(2001, p, Block.getId(state));
+                    level.setBlock(p.immutable(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                    impact = Impact.PILLAR;
+                }
+            }
+            return impact;
+        }
+        return Impact.NONE;
     }
 
     /** Milieu des douze piliers, au sol. */

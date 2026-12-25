@@ -749,7 +749,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        Pas de rôle encore pour les autres salles : propositions faites à Luc, attendre sa réponse.
      - Combat essayé en jeu par Luc (24 décembre 2026) : « vraiment top », salles d'énigme « cool ». Réglages à sa demande, pas encore revus par lui :
        phase 1, cœur ouvert 4 s (7 avant) après 3 ou 4 attaques (2 avant), au plus tard 23 s ; phases 2 et 3 inchangées. Énigmes durcies : cinq notes,
-       sept morceaux de conduit, une stèle entraîne la suivante, indice à 60 s. Vérifié au serveur (`t40.py`), sans rebuild nécessaire.
+       sept morceaux de conduit, une stèle entraîne la suivante. Vérifié au serveur (`t40.py`), sans rebuild nécessaire.
      - **Combat durci (24 décembre 2026, demandes de Luc ; fait dans le cloud, pas encore joué par lui)** :
        - Phase 3 : `SylvanGuardian.sealed()` (donnée synchronisée), aucun coup ne porte ; une charge dans un pilier debout coûte 5,5 % de la vie
          (`crack`), il en faut 4 ou 5 sur 12. Un pilier brisé (socle de 2 blocs, `ForestArena.Impact.STUMP`) l'étourdit sans le blesser. Une
@@ -757,10 +757,20 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - De loin (plus de 9 blocs) : `VOLLEY` (trois éventails de `CrystalSpike`), et `HURL` dès la phase 2 (`entity/HurledStone`, cercle rose).
        - Souffle dès la phase 2 : `GATHER` (110 ticks, abris montrés par `shelters`) puis `BURST`, 10 points à travers l'armure pour qui n'est pas
          `sheltered` (deux lignes sur trois coupées par le donjon ; un bloc posé ne compte pas).
-       - Énigmes : `ArenaTrial.LIMIT_TICKS` 100 s, barre `clock`, indice à 60 s ; trop lent : salle vidée et refermée, golems détruits, +10 % de vie,
+       - Énigmes : `ArenaTrial.LIMIT_TICKS` (100 s, puis 45 s, voir plus bas), barre `clock` ; trop lent : salle vidée et refermée, golems détruits, +10 % de vie,
          puis une énigme de nouveau au même seuil.
        - Vérifié au serveur (`t41.py`, seul et à deux : combat complet, temps écoulé, abri et découvert) et filmé avec un vrai client dans le cloud
          (`docs/captures/gardien_v5_*.png`). Pas vu : sons, difficulté pour un vrai joueur. Pas besoin de `rebuild`, sauf la page 5 du carnet.
+     - **Retours de Luc après avoir joué le combat durci (25 décembre 2026)**, corrigés dans le cloud, pas encore revus par lui :
+       - Stèles : la fresque montrait les symboles dans un autre ordre (il fallait suivre les bougies), donc le même motif devant et derrière était
+         refusé. Maintenant chaque stèle copie le symbole juste derrière elle ; page 4 du carnet réécrite.
+       - Charge dans un mur : les encadrements des salles latérales sont en `forest_dungeon_pillar` et comptaient comme un pilier.
+         `ForestArena.breakPillar` ne regarde plus que les douze piliers de `ForestDungeon.pillar` ; `restore` relève aussi les encadrements cassés.
+       - Attaques de la phase 1 (coup au sol, balayage, racines, éclats) : +17 à 20 %, dans toutes les phases.
+       - Énigmes : 45 s (100 avant), indice à 30 s, barre rouge les 10 dernières secondes.
+       - Escaliers du puits (`ForestDungeon.stairs`) : l'hélice donnait des marches de travers et un bloc à sauter en haut ; deux volées droites et
+         un palier par côté. **Un donjon déjà généré demande `/rift dungeon rebuild`** (escaliers et page 4).
+       - Vérifié au serveur (`t41.py`, `t42.py` pour le mur, `puits.js` pour la montée sans saut) ; escaliers vus avec un vrai client.
      - Outils de test : `C:\Users\garra\work\rift-donjons` (`java/DungeonBot.java`, `t*.py`, `verif.js`, `vues.js`, `gardien.js`).
 
    Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.

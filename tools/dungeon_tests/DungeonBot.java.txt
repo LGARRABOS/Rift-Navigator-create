@@ -32,6 +32,7 @@ public final class DungeonBot {
     private static boolean fight;
     /** Repond aux enigmes ; se cache du souffle (le deuxieme joueur reste toujours a decouvert). */
     private static boolean solve = true, hide = true;
+    private static boolean wall;
     /** Support invisible qui suit le combat de cote, pour filmer avec /spectate depuis un vrai client. */
     private static net.minecraft.world.entity.decoration.ArmorStand cam;
     private static double camSide = 1;
@@ -97,7 +98,10 @@ public final class DungeonBot {
             solve = BoolArgumentType.getBool(c, "solve");
             hide = BoolArgumentType.getBool(c, "hide");
             return 1;
-        })))).then(Commands.literal("next").executes(c -> {
+        })))).then(Commands.literal("wall").then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> {
+            wall = BoolArgumentType.getBool(c, "on");
+            return 1;
+        }))).then(Commands.literal("next").executes(c -> {
             final BlockPos at = BlockPos.containing(c.getSource().getPosition());
             final BlockPos n = fr.luc.therift.dimension.dungeon.DungeonHeart.next(c.getSource().getLevel(), DungeonSite.at(at.getX(), at.getZ()));
             c.getSource().sendSuccess(() -> Component.literal(n == null ? "fini" : n.getX() + " " + n.getY() + " " + n.getZ()), false);
@@ -177,6 +181,13 @@ public final class DungeonBot {
                 } else if (n != null && t % 25 == 0) {
                     p.teleportTo(p.serverLevel(), n.getX() + 1.5, n.getY() - 1, n.getZ() + .5, 0, 0);
                     final var ev = net.neoforged.neoforge.common.CommonHooks.onRightClickBlock(p, InteractionHand.MAIN_HAND, n, new BlockHitResult(Vec3.atCenterOf(n), Direction.UP, n, false));
+                    final var at = DungeonSite.at(g.getBlockX(), g.getBlockZ());
+                    final var faces = new StringBuilder();
+                    for (int u = -4; u <= 4; u += 4) {
+                        faces.append(p.serverLevel().getBlockState(at.toWorld(168 - u, 2, 207)).getBlock().getDescriptionId().replace("block.therift.", "")).append('/')
+                                .append(p.serverLevel().getBlockState(at.toWorld(168 - u, 3, 213)).getBlock().getDescriptionId().replace("block.therift.", "")).append(' ');
+                    }
+                    LOG.info("steles devant/derriere {}", faces);
                     LOG.info("enigme {} {} golems {}", n.toShortString(), ev.isCanceled(), p.serverLevel().getEntitiesOfClass(BarkGolem.class, g.getBoundingBox().inflate(70)).size());
                 }
                 continue;
@@ -195,6 +206,10 @@ public final class DungeonBot {
                     final Vec3 pillar = ForestArena.pillars(site).stream().filter(v -> !p.serverLevel().getBlockState(BlockPos.containing(v.x, c.y + 3, v.z)).isAir())
                             .min(Comparator.comparingDouble(v -> v.distanceToSqr(g.position()))).orElse(c);
                     to = pillar.add(new Vec3(pillar.x - g.getX(), 0, pillar.z - g.getZ()).normalize().scale(3));
+                    if (wall) {
+                        // contre l'encadrement d'une salle laterale : du mur, pas un pilier
+                        to = Vec3.atBottomCenterOf(site.toWorld(171, 1, 141));
+                    }
                 }
                 if (hide && i == 0 && blast) {
                     final var spots = g.shelters(p.serverLevel());
