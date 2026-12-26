@@ -456,6 +456,22 @@
       "therift:creature/sylvan_guardian_hurt_bark3"
     ]
   },
+  "dimension.creature.sylvan_guardian.crit_heart": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.crit_heart",
+    "sounds": [
+      "therift:creature/sylvan_guardian_crit_heart1",
+      "therift:creature/sylvan_guardian_crit_heart2",
+      "therift:creature/sylvan_guardian_crit_heart3"
+    ]
+  },
+  "dimension.creature.sylvan_guardian.crit_bark": {
+    "subtitle": "subtitles.therift.creature.sylvan_guardian.crit_bark",
+    "sounds": [
+      "therift:creature/sylvan_guardian_crit_bark1",
+      "therift:creature/sylvan_guardian_crit_bark2",
+      "therift:creature/sylvan_guardian_crit_bark3"
+    ]
+  },
   "dimension.creature.sylvan_guardian.roar": {
     "subtitle": "subtitles.therift.creature.sylvan_guardian.roar",
     "sounds": [

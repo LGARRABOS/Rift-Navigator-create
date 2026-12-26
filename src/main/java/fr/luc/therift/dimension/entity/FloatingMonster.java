@@ -22,6 +22,13 @@ abstract class FloatingMonster extends RiftMonster {
         setNoGravity(true);
     }
 
+    @Override
+    public boolean flyTo(Vec3 to) {
+        goal = to;
+        pace = 0.3;
+        return true;
+    }
+
     /** Choisit {@link #goal} et {@link #pace} pendant un combat. */
     protected abstract void fight(LivingEntity target);
 

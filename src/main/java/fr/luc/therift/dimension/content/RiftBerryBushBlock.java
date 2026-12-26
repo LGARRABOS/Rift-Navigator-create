@@ -76,6 +76,10 @@ public class RiftBerryBushBlock extends BushBlock implements BonemealableBlock {
         }
     }
 
+    public static boolean isRipe(BlockState state) {
+        return state.getValue(AGE) == MAX_AGE;
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {

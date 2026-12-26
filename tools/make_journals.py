@@ -128,9 +128,9 @@ HANDBOOK = ('Gear of the Rift', 'L\'équipement de la faille', 'Quartermaster Li
     ('TOOLS FROM HOME\n\nThe Rift gnaws at them: they wear out twice as fast here. Keep them for the trip back.',
      'OUTILS DE CHEZ NOUS\n\nLa faille les ronge : ici, ils s\'usent deux fois plus vite. Gardez-les pour le retour.'),
     ('RIFT CRYSTAL\n\nIt mends itself, slowly, as long as you are in the Rift: one point every ten seconds or so. Wear '
-     'it or keep it in your bag, but not in your hands.',
+     'it or keep it in your bag, but not in your hands. Armour you wear waits for the fight to be over.',
      'CRISTAL DE FAILLE\n\nIl se répare seul, lentement, tant que vous êtes dans la faille : environ un point toutes les '
-     'dix secondes. Portez-le ou rangez-le dans le sac, mais pas dans les mains.'),
+     'dix secondes. Portez-le ou rangez-le dans le sac, mais pas dans les mains. L\'armure portée attend la fin du combat.'),
     ('During a storm the crystal drinks the lightning in the air and mends four times faster. Away from the Rift, it no '
      'longer mends at all.',
      'Pendant une tempête, le cristal boit la foudre qui est dans l\'air et se répare quatre fois plus vite. Hors de la '
@@ -139,6 +139,10 @@ HANDBOOK = ('Gear of the Rift', 'L\'équipement de la faille', 'Quartermaster Li
      'your feet: each piece takes a tenth off the blows that push you back.',
      'ÉCORCE PÉTRIFIÉE\n\nLourde et patiente. Ses armes ralentissent ce qu\'elles touchent pendant trois secondes. Son '
      'armure vous garde debout : chaque pièce retire un dixième du recul.'),
+    ('SHIELDS AND BOWS\n\nThe crystal bow draws fast, the bark bow slowly, but it hits harder and slows. A raised bark '
+     'shield slows whoever strikes it. The great Guardian knocks any shield down.',
+     'BOUCLIERS ET ARCS\n\nL\'arc de cristal se tend vite ; celui d\'écorce lentement, mais il frappe plus fort et ralentit. '
+     'Le bouclier d\'écorce ralentit qui le frappe. Le grand Gardien, lui, fait tomber tout bouclier.'),
     ('MY ADVICE\n\nCrystal for the long days of digging. Bark near the edge, where one push is enough to lose a friend.',
      'MON CONSEIL\n\nLe cristal pour les longues journées de mine. L\'écorce près du bord, là où une poussée suffit à '
      'perdre un ami.'),

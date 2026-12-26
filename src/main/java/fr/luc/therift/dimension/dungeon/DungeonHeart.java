@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.dungeon;
 
+import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.DungeonContent;
 import fr.luc.therift.dimension.content.DungeonMechanismBlock;
@@ -10,7 +11,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -23,28 +23,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import org.joml.Vector3f;
 
 /**
  * Enigme du temple (refaite a la demande de Luc le 24 decembre 2026) : un levier au fond de chaque quartier rallume une des quatre
- * sources du temple ; chaque source est reliee au coeur par un conduit dont cinq morceaux se tournent au clic. La lumiere au
+ * sources du temple ; chaque source est separee du coeur par une grille de conduits qui se tournent au clic ({@link PipeGrid}). La lumiere au
  * sol montre jusqu'ou le courant passe. Quatre lignes completes ouvrent la grande porte. Ni objet, ni batterie, ni attente.
  * L'avancement est dans {@link DungeonData} ; les blocs ne font que le montrer ({@link #refresh}).
  */
 public final class DungeonHeart {
     /** Ligne de chaque quartier : cryptes, galeries, archives, prisons. */
     static final List<String> QUARTERS = List.of("crypts", "galleries", "archives", "prisons");
-    /** Trace d'une ligne, de la source au coeur : distance au coeur, decalage. */
-    private static final int[][] PATH = {{13, 0}, {12, 0}, {11, 0}, {10, 0}, {9, 0}, {9, 1}, {9, 2}, {8, 2}, {7, 2}, {6, 2}, {5, 2}, {4, 2}, {4, 1},
-            {4, 0}, {3, 0}, {2, 0}, {1, 0}};
-    /** Morceaux qui se tournent ; le troisieme est droit. */
-    private static final int[] TURNING = {4, 6, 9, 11, 13};
+    /** Grille de chaque ligne : cinq cases sur cinq, entre deux bouts de conduit fixes ; distance au coeur de sa premiere case. */
+    private static final int WIDE = 5, CELLS = WIDE * WIDE, NEAR = 4, LEAST = 13;
     private static final int SOURCE = 14, FLOOR = ForestDungeon.H2, HEIGHT = 5;
-    private static final DustParticleOptions HINT = new DustParticleOptions(new Vector3f(1f, 0.25f, 0.85f), 1.3f);
-
     private DungeonHeart() {
     }
 
@@ -58,8 +51,27 @@ public final class DungeonHeart {
         };
     }
 
-    private static BlockPos path(int line, int i) {
-        return i < 0 ? cell(line, SOURCE, 0, FLOOR) : i == PATH.length ? cell(line, 0, 0, FLOOR) : cell(line, PATH[i][0], PATH[i][1], FLOOR);
+    private static BlockPos grid(int line, int c) {
+        return cell(line, NEAR + WIDE - 1 - c % WIDE, c / WIDE - WIDE / 2, FLOOR);
+    }
+
+    /** Bouts fixes d'une ligne : distances au coeur, du cote de la source puis du cote du coeur. */
+    private static final int[] FROM_SOURCE = {13, 12, 11, 10, 9}, TO_HEART = {3, 2, 1};
+
+    /** Grilles du dernier donjon regarde : elles viennent de sa graine. */
+    private static long drawn;
+    private static PipeGrid[] grids;
+
+    private static PipeGrid grid(DungeonSite site, int line) {
+        if (grids == null || drawn != site.seed()) {
+            final RandomSource random = RandomSource.create(site.seed() ^ 0x5EED);
+            grids = new PipeGrid[4];
+            for (int i = 0; i < 4; i++) {
+                grids[i] = PipeGrid.make(WIDE, WIDE, WIDE / 2, WIDE / 2, LEAST, random);
+            }
+            drawn = site.seed();
+        }
+        return grids[line];
     }
 
     private static BlockState b(String id) {
@@ -122,9 +134,15 @@ public final class DungeonHeart {
             }
         }
         for (int line = 0; line < 4; line++) {
-            for (int i = 0; i < PATH.length; i++) {
-                put(plan, path(line, i), conduit);
-                put(plan, path(line, i).below(), lamp(false));
+            for (int c = 0; c < CELLS; c++) {
+                put(plan, grid(line, c), conduit);
+                put(plan, grid(line, c).below(), lamp(false));
+            }
+            for (int[] part : new int[][]{FROM_SOURCE, TO_HEART}) {
+                for (int u : part) {
+                    put(plan, cell(line, u, 0, FLOOR), conduit);
+                    put(plan, cell(line, u, 0, FLOOR - 1), lamp(false));
+                }
             }
             for (int[] c : new int[][]{{SOURCE - 1, -1}, {SOURCE - 1, 1}, {SOURCE + 1, -1}, {SOURCE + 1, 1}}) {
                 for (int h = 0; h < 3; h++) {
@@ -133,7 +151,7 @@ public final class DungeonHeart {
                 }
             }
             source(line).forEach((p, big) -> put(plan, p, big ? crystal(false) : lamp(false)));
-            final BlockPos heart = path(line, PATH.length);
+            final BlockPos heart = cell(line, 0, 0, FLOOR);
             put(plan, heart, b("dungeon_mechanism"));
             for (int h = 1; h <= HEIGHT; h++) {
                 put(plan, heart.above(h), crystal(false));
@@ -145,45 +163,38 @@ public final class DungeonHeart {
     // --- Avancement ---
 
     private static void prepare(DungeonSite site, DungeonData.State state) {
-        if (state.turns != null) {
+        if (state.turns != null && state.turns.length == 4 * CELLS) {
             return;
         }
-        final RandomSource random = RandomSource.create(site.seed() ^ 0x5EED);
-        state.turns = new int[4 * TURNING.length];
-        for (int i = 0; i < state.turns.length; i++) {
-            state.turns[i] = i % TURNING.length == 2 ? 1 : 1 + random.nextInt(3);
+        state.turns = new int[4 * CELLS];
+        for (int line = 0; line < 4; line++) {
+            System.arraycopy(grid(site, line).start, 0, state.turns, line * CELLS, CELLS);
         }
     }
 
-    private static boolean right(DungeonData.State state, int line, int piece) {
-        final int off = state.turns[line * TURNING.length + piece];
-        return off == 0 || piece == 2 && off == 2;
+    private static int[] arms(DungeonData.State state, int line) {
+        return java.util.Arrays.copyOfRange(state.turns, line * CELLS, (line + 1) * CELLS);
     }
 
-    /** Nombre de cases parcourues par le courant depuis la source ; {@code PATH.length} : le coeur est atteint. */
-    private static int reach(DungeonData.State state, int line) {
-        if ((state.sources >> line & 1) == 0) {
-            return 0;
-        }
-        for (int piece = 0; piece < TURNING.length; piece++) {
-            if (!right(state, line, piece)) {
-                return TURNING[piece];
-            }
-        }
-        return PATH.length;
+    private static boolean lit(DungeonData.State state, int line) {
+        return (state.sources >> line & 1) != 0;
     }
 
-    private static int linked(DungeonData.State state) {
+    private static boolean linked(DungeonSite site, DungeonData.State state, int line) {
+        return lit(state, line) && grid(site, line).solved(arms(state, line));
+    }
+
+    private static int linked(DungeonSite site, DungeonData.State state) {
         int n = 0;
         for (int line = 0; line < 4; line++) {
-            n += reach(state, line) == PATH.length ? 1 : 0;
+            n += linked(site, state, line) ? 1 : 0;
         }
         return n;
     }
 
-    private static int side(DungeonSite site, BlockPos from, BlockPos to) {
+    private static Direction side(DungeonSite site, BlockPos from, BlockPos to) {
         final BlockPos a = site.toWorld(from), c = site.toWorld(to);
-        return Direction.getNearest(c.getX() - a.getX(), 0, c.getZ() - a.getZ()).get2DDataValue();
+        return Direction.getNearest(c.getX() - a.getX(), 0, c.getZ() - a.getZ());
     }
 
     private static void show(ServerLevel level, DungeonSite site, BlockPos local, BlockState state) {
@@ -198,26 +209,27 @@ public final class DungeonHeart {
     static void refresh(ServerLevel level, DungeonSite site, DungeonData.State state) {
         prepare(site, state);
         for (int line = 0; line < 4; line++) {
-            final boolean lit = (state.sources >> line & 1) != 0;
-            final int reach = reach(state, line);
-            for (int i = 0, piece = 0; i < PATH.length; i++) {
-                int arms = 1 << side(site, path(line, i), path(line, i - 1)) | 1 << side(site, path(line, i), path(line, i + 1));
-                if (piece < TURNING.length && TURNING[piece] == i) {
-                    arms = ArenaTrial.turn(arms, state.turns[line * TURNING.length + piece++]);
+            final boolean lit = lit(state, line), whole = linked(site, state, line);
+            final int[] arms = arms(state, line);
+            final boolean[] flow = lit ? grid(site, line).flow(arms) : new boolean[CELLS];
+            final Direction along = side(site, grid(line, 0), grid(line, 1)), across = side(site, grid(line, 0), grid(line, WIDE));
+            final BlockState conduit = b("rift_conduit_t1");
+            for (int c = 0; c < CELLS; c++) {
+                show(level, site, grid(line, c), PipeGrid.pipe(conduit, arms[c], along, across));
+                show(level, site, grid(line, c).below(), lamp(flow[c]));
+            }
+            for (int[] part : new int[][]{FROM_SOURCE, TO_HEART}) {
+                for (int u : part) {
+                    show(level, site, cell(line, u, 0, FLOOR), PipeGrid.pipe(conduit, 5, along, across));
+                    show(level, site, cell(line, u, 0, FLOOR - 1), lamp(part == FROM_SOURCE ? lit : whole));
                 }
-                BlockState conduit = b("rift_conduit_t1");
-                for (Direction d : Direction.Plane.HORIZONTAL) {
-                    conduit = conduit.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d), (arms >> d.get2DDataValue() & 1) != 0);
-                }
-                show(level, site, path(line, i), conduit);
-                show(level, site, path(line, i).below(), lamp(i < reach));
             }
             source(line).forEach((p, big) -> show(level, site, p, big ? crystal(lit) : lamp(lit)));
             for (int h = 1; h <= HEIGHT; h++) {
-                show(level, site, path(line, PATH.length).above(h), crystal(reach == PATH.length));
+                show(level, site, cell(line, 0, 0, FLOOR + h), crystal(whole));
             }
-            show(level, site, path(line, PATH.length), DungeonContent.DUNGEON_MECHANISM.get().defaultBlockState().setValue(DungeonMechanismBlock.STATE,
-                    state.open ? DungeonMechanismBlock.State.POWERED : reach == PATH.length ? DungeonMechanismBlock.State.REPAIRED
+            show(level, site, cell(line, 0, 0, FLOOR), DungeonContent.DUNGEON_MECHANISM.get().defaultBlockState().setValue(DungeonMechanismBlock.STATE,
+                    state.open ? DungeonMechanismBlock.State.POWERED : whole ? DungeonMechanismBlock.State.REPAIRED
                             : DungeonMechanismBlock.State.BROKEN));
         }
         for (var entry : ForestDungeon.plan(site).levers.entrySet()) {
@@ -231,17 +243,18 @@ public final class DungeonHeart {
         }
     }
 
-    /** Etincelles la ou le courant passe, nuage rose sur le morceau a tourner. */
+    /** Etincelles la ou le courant passe. Rien ne montre le morceau a tourner : ce serait donner la reponse. */
     static void sparks(ServerLevel level, DungeonSite site, DungeonData.State state) {
         for (int line = 0; line < 4; line++) {
-            final int reach = reach(state, line);
-            for (int i = 0; i < reach; i++) {
-                final BlockPos p = site.toWorld(path(line, i));
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.5, 1, 0.2, 0.1, 0.2, 0.02);
+            if (!lit(state, line)) {
+                continue;
             }
-            if (reach > 0 && reach < PATH.length) {
-                final BlockPos p = site.toWorld(path(line, reach));
-                level.sendParticles(HINT, p.getX() + 0.5, p.getY() + 0.9, p.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0);
+            final boolean[] flow = grid(site, line).flow(arms(state, line));
+            for (int c = 0; c < CELLS; c++) {
+                if (flow[c]) {
+                    final BlockPos p = site.toWorld(grid(line, c));
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.5, 1, 0.2, 0.1, 0.2, 0.02);
+                }
             }
         }
     }
@@ -266,7 +279,16 @@ public final class DungeonHeart {
                 return;
             }
             stop(event);
-            player.displayClientMessage(Component.translatable("message.therift.forge_asleep"), true);
+            NoticePayload.show(player, Component.translatable("message.therift.forge_asleep"));
+            return;
+        }
+        if ((local.equals(plan.library) || ForestDungeon.LIBRARY_DOOR.contains(local)) && !state.defeated && !level.getBlockState(event.getPos()).isAir()) {
+            stop(event);
+            NoticePayload.show(player, Component.translatable("message.therift.library_asleep"));
+            return;
+        }
+        if (ForestDungeon.SIDES[1].contains(local)) {
+            // panneau de l'arene : ArenaTrial en decide
             return;
         }
         if (!plan.dynamic.contains(local) || level.getBlockState(event.getPos()).isAir()) {
@@ -287,17 +309,17 @@ public final class DungeonHeart {
             text = Component.translatable("message.therift.source_lit", quarter(lever), Integer.bitCount(state.sources), 4);
         } else if (lever == null && !state.open) {
             for (int line = 0; line < 4 && text == null; line++) {
-                for (int piece = 0; piece < TURNING.length; piece++) {
-                    if (path(line, TURNING[piece]).equals(local)) {
-                        final int k = line * TURNING.length + piece, before = reach(state, line);
-                        state.turns[k] = (state.turns[k] + 1) % 4;
+                for (int c = 0; c < CELLS; c++) {
+                    if (grid(line, c).equals(local)) {
+                        final int k = line * CELLS + c;
+                        final boolean before = linked(site, state, line);
+                        state.turns[k] = PipeGrid.turn(state.turns[k]);
                         level.playSound(null, event.getPos(), SoundContent.PUZZLE_TURN.get(), SoundSource.BLOCKS, 1f, 1f);
-                        final int reach = reach(state, line);
-                        if (reach == PATH.length && before < reach) {
+                        if (!before && linked(site, state, line)) {
                             level.playSound(null, event.getPos(), SoundContent.PUZZLE_SOLVED.get(), SoundSource.BLOCKS, 2f, 1f);
                         }
-                        text = before == 0 ? Component.translatable("message.therift.source_dead", quarter(line))
-                                : Component.translatable("message.therift.heart_linked", linked(state), 4);
+                        text = !lit(state, line) ? Component.translatable("message.therift.source_dead", quarter(line))
+                                : Component.translatable("message.therift.heart_linked", linked(site, state), 4);
                         break;
                     }
                 }
@@ -307,25 +329,32 @@ public final class DungeonHeart {
             }
         }
         if (text == null) {
-            text = state.open ? Component.translatable("message.therift.mechanism_open")
+            text = state.open ? Component.translatable("message.therift." + (DungeonMechanismBlockEntity.isShut(level, site) ? "door_wakes" : "mechanism_open"))
                     : Integer.bitCount(state.sources) < 4 ? Component.translatable("message.therift.heart_sources", Integer.bitCount(state.sources), 4)
-                    : Component.translatable("message.therift.heart_linked", linked(state), 4);
+                    : Component.translatable("message.therift.heart_linked", linked(site, state), 4);
         }
         data.setDirty();
-        if (!state.open && linked(state) == 4) {
+        if (!state.open && linked(site, state) == 4) {
             state.open = true;
-            text = Component.translatable("message.therift.mechanism_open");
+            // la porte ne se defait que sous les yeux d'un joueur (DungeonMechanismBlockEntity)
+            text = Component.translatable("message.therift.door_wakes");
             final BlockPos heart = site.toWorld(ForestDungeon.MECHANISM);
             level.playSound(null, heart, SoundContent.DUNGEON_MECHANISM_REPAIRED.get(), SoundSource.BLOCKS, 2f, 1f);
-            level.playSound(null, site.toWorld(127, FLOOR + 5, 127), SoundContent.DUNGEON_DOOR_OPEN.get(), SoundSource.BLOCKS, 3f, 0.8f);
         }
         refresh(level, site, state);
-        player.displayClientMessage(text, true);
+        NoticePayload.show(player, text);
     }
 
     private static boolean near(int line, BlockPos local) {
-        for (int i = 0; i < PATH.length; i++) {
-            if (path(line, i).equals(local) || path(line, i).below().equals(local)) {
+        for (int[] part : new int[][]{FROM_SOURCE, TO_HEART}) {
+            for (int u : part) {
+                if (cell(line, u, 0, local.getY()).equals(local)) {
+                    return true;
+                }
+            }
+        }
+        for (int c = 0; c < CELLS; c++) {
+            if (grid(line, c).below().equals(local)) {
                 return true;
             }
         }
@@ -336,7 +365,7 @@ public final class DungeonHeart {
         return Component.translatable("dungeon.therift.quarter." + QUARTERS.get(line));
     }
 
-    private static void stop(PlayerInteractEvent.RightClickBlock event) {
+    static void stop(PlayerInteractEvent.RightClickBlock event) {
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
@@ -360,9 +389,8 @@ public final class DungeonHeart {
             }
         }
         for (int line = 0; line < 4; line++) {
-            final int reach = reach(state, line);
-            if (reach < PATH.length) {
-                return site.toWorld(path(line, reach));
+            if (!linked(site, state, line)) {
+                return site.toWorld(grid(line, grid(site, line).next(arms(state, line))));
             }
         }
         return null;

@@ -64,6 +64,8 @@ public final class SoundContent {
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_EXHAUSTED = sound("creature.sylvan_guardian.exhausted");
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_HURT_HEART = sound("creature.sylvan_guardian.hurt_heart");
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_HURT_BARK = sound("creature.sylvan_guardian.hurt_bark");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_CRIT_HEART = sound("creature.sylvan_guardian.crit_heart");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_CRIT_BARK = sound("creature.sylvan_guardian.crit_bark");
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_ROAR = sound("creature.sylvan_guardian.roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_STEP = sound("creature.sylvan_guardian.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_DEATH = sound("creature.sylvan_guardian.death");

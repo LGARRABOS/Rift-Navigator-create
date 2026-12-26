@@ -31,6 +31,8 @@ public class DistressBeaconItem extends Item {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("therift_distress",
             java.util.Comparator.comparingLong(ChunkPos::toLong), DURATION + 100);
 
+    private static final Component ARENA = Component.translatable("message.therift.arena_no_escape");
+
     public DistressBeaconItem(Properties properties) {
         super(properties);
     }
@@ -43,6 +45,10 @@ public class DistressBeaconItem extends Item {
         }
         final Component refusal = activate(player);
         if (refusal != null) {
+            if (refusal == ARENA) {
+                fr.luc.therift.dimension.network.NoticePayload.show(player, refusal);
+                return InteractionResultHolder.fail(stack);
+            }
             player.displayClientMessage(refusal.copy().withStyle(ChatFormatting.RED), true);
             return InteractionResultHolder.fail(stack);
         }
@@ -54,7 +60,8 @@ public class DistressBeaconItem extends Item {
             return Component.translatable("message.therift.distress.not_here");
         }
         if (fr.luc.therift.dimension.dungeon.ForestArena.isLocked(player.level(), player.blockPosition())) {
-            return Component.translatable("message.therift.arena_no_escape");
+            // sa plaque, pas le texte rouge des autres refus
+            return ARENA;
         }
         final RiftTravel.Entry entry = RiftTravel.entry(player).orElse(null);
         final ServerLevel target = entry == null ? null : player.server.getLevel(entry.level());

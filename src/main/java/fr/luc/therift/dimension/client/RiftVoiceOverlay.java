@@ -10,13 +10,9 @@ import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.SoundContent;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -29,18 +25,13 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
@@ -49,9 +40,8 @@ import org.joml.Matrix4f;
  * Le boss final parle au joueur : le haut de l'ecran s'assombrit, son oeil s'ouvre (memes couleurs que le modele
  * {@code rift_creature}), les repliques {@code voice.therift.<scene>_<n>} s'ecrivent lettre par lettre, puis l'oeil se
  * ferme. Le monde disparait dans une brume noire et une ombre vivante ronge les bords de l'ecran au rythme du coeur de la
- * musique. Une musique sinistre remplace celle du jeu, chaque lettre a son bip, et le joueur est fige : ni deplacement, ni
- * regard, ni action, ni inventaire (le serveur le protege, {@code rift/RiftVoice}). Pause et chat restent possibles ; la
- * scene s'arrete avec le jeu en pause.
+ * musique. Une musique sinistre remplace celle du jeu, chaque lettre a son bip, et le joueur est fige ({@link SceneHold}).
+ * Pause et chat restent possibles ; la scene s'arrete avec le jeu en pause.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftVoiceOverlay {
@@ -88,13 +78,16 @@ public final class RiftVoiceOverlay {
     private static String chat = "";
     /** Scene recue pendant le vortex : elle attend que l'arrivee soit visible. */
     private static boolean waiting;
-    /** Joueur pris en plein vol ou en chute : tenu a cette place, puis rendu a son elan. Null s'il est pose. */
-    private static Vec3 heldAt;
-    private static Vec3 momentum = Vec3.ZERO;
-    /** Ticks restants, une fois lache, ou un double saut ne doit pas donner le vol creatif prete par le serveur. */
-    private static int released;
 
     private RiftVoiceOverlay() {
+    }
+
+    /** Le joueur passe la scene : l'oeil se ferme d'ou il en est. */
+    private static void skip() {
+        lineAge = line < 0 ? Math.max(0, CLOSING - lineAge * CLOSING / OPENING) : 0;
+        line = lines.size();
+        Minecraft.getInstance().getSoundManager().stop(SoundContent.VOICE.get().getLocation(), SoundSource.AMBIENT);
+        play(SoundContent.RIFT_CLOSE.get(), 1f, 0.7f);
     }
 
     /** La brume se referme autour du joueur, un peu plus a chaque battement (aussi quand {@link RiftFog} a deja regle la sienne). */
@@ -139,78 +132,13 @@ public final class RiftVoiceOverlay {
         age = 0;
         line = -1;
         lineAge = 0;
-        final Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.screen instanceof AbstractContainerScreen<?>) {
-            mc.player.closeContainer();
-        }
-        heldAt = mc.player != null && inTheAir(mc.player) ? mc.player.position() : null;
-        momentum = heldAt == null ? Vec3.ZERO : mc.player.getDeltaMovement();
+        SceneHold.begin(RiftVoiceOverlay::skip);
         play(SoundContent.RIFT_OPEN.get(), 1f, 0.7f);
-    }
-
-    /** En vol plane, ou au-dessus de plus de 3 blocs de vide (un simple saut retombe tout seul). */
-    private static boolean inTheAir(LocalPlayer player) {
-        return !player.onGround() && !player.isInWater() && !player.isPassenger() && !player.getAbilities().flying
-                && (player.isFallFlying() || player.level().noCollision(player, player.getBoundingBox().expandTowards(0, -3, 0)));
     }
 
     /** Le joueur est-il fige par la scene ? */
     private static boolean holding() {
         return age >= 0;
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onMove(MovementInputUpdateEvent event) {
-        if (holding()) {
-            final var input = event.getInput();
-            input.forwardImpulse = 0f;
-            input.leftImpulse = 0f;
-            input.up = input.down = input.left = input.right = input.jumping = input.shiftKeyDown = false;
-        }
-    }
-
-    /** Sensibilite qui annule tout mouvement : Minecraft calcule (s x 0,6 + 0,2) au cube. */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLook(CalculatePlayerTurnEvent event) {
-        if (holding()) {
-            event.setMouseSensitivity(-1.0 / 3.0);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onAction(InputEvent.InteractionKeyMappingTriggered event) {
-        if (holding()) {
-            event.setSwingHand(false);
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onScreen(ScreenEvent.Opening event) {
-        if (holding() && event.getNewScreen() instanceof AbstractContainerScreen<?>) {
-            event.setCanceled(true);
-        }
-    }
-
-    /** Touches qui agissent sans passer par {@link #onAction} : jeter, changer de main, barre d'acces rapide, inventaire. */
-    @SubscribeEvent
-    public static void onKeys(ClientTickEvent.Pre event) {
-        if (!holding()) {
-            return;
-        }
-        final Options options = Minecraft.getInstance().options;
-        drain(options.keyDrop);
-        drain(options.keySwapOffhand);
-        drain(options.keyInventory);
-        for (KeyMapping key : options.keyHotbarSlots) {
-            drain(key);
-        }
-    }
-
-    private static void drain(KeyMapping key) {
-        while (key.consumeClick()) {
-            // appui oublie
-        }
     }
 
     /** La musique du jeu se tait : seule celle de la scene reste. */
@@ -232,8 +160,6 @@ public final class RiftVoiceOverlay {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         waiting = false;
-        heldAt = null;
-        released = 0;
         age = -1;
     }
 
@@ -263,30 +189,14 @@ public final class RiftVoiceOverlay {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         final Minecraft mc = Minecraft.getInstance();
-        if (waiting && mc.player != null && !mc.isPaused() && !RiftPassage.active()) {
+        if (waiting && mc.player != null && !mc.isPaused() && !RiftPassage.active() && !SceneHold.active()) {
             open();
-        }
-        if (released > 0 && mc.player != null && !mc.isPaused()) {
-            released--;
-            if (mc.player.getAbilities().flying && !mc.player.getAbilities().mayfly) {
-                mc.player.getAbilities().flying = false;
-                mc.player.onUpdateAbilities();
-            }
         }
         if (age < 0 || mc.isPaused() || mc.player == null) {
             return;
         }
         age++;
         lineAge++;
-        if (heldAt != null) {
-            // Mort ou teleporte par autre chose : on ne le ramene pas.
-            if (!mc.player.isAlive() || mc.player.position().distanceToSqr(heldAt) > 16) {
-                heldAt = null;
-            } else {
-                mc.player.setPos(heldAt);
-                mc.player.setDeltaMovement(Vec3.ZERO);
-            }
-        }
         if (line < lines.size()) {
             LoopSounds.keep(RiftVoiceOverlay.class, SoundContent.VOICE_MUSIC.get(), SoundSource.AMBIENT, null, 0.9f, 1f);
         }
@@ -302,15 +212,12 @@ public final class RiftVoiceOverlay {
             if (line == 0 || line == lines.size() - 1) {
                 play(SoundContent.VOICE.get(), 0.8f, line == 0 ? 1f : 0.85f);
             } else if (line == lines.size()) {
+                SceneHold.closing();
                 play(SoundContent.RIFT_CLOSE.get(), 1f, 0.7f);
             }
         } else if (lineAge >= CLOSING) {
             age = -1;
-            if (heldAt != null) {
-                mc.player.setDeltaMovement(momentum);
-                heldAt = null;
-                released = 40;
-            }
+            SceneHold.end();
             if (!chat.isEmpty()) {
                 mc.gui.getChat().addMessage(Component.translatable(chat)
                         .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
@@ -346,6 +253,7 @@ public final class RiftVoiceOverlay {
         if (line >= 0 && line < lines.size()) {
             drawLine(g, w, eyeY + (EYE_H + 7) * unit, phase, time);
         }
+        SceneHold.drawSkip(g, w, h, open, partial);
         g.flush();
         g.pose().popPose();
     }

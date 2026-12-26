@@ -22,7 +22,7 @@ let i0=0;const bfs=()=>{for(;i0<q.length;i0++){const[x,f,z]=q[i0];if(f>95)contin
 /*echelles*/for(;;){let add=0;for(const[x,f,z]of[...q]){for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[0,0]]){let y=Math.floor(f);if(nm[id(x+a,y,z+b)]!='ladder')continue;while(nm[id(x+a,y,z+b)]=='ladder')y++;for(const[c,d]of[[1,0],[-1,0],[0,1],[0,-1]])if(stand(x+a+c,y,z+b+d)){const k=key(x+a+c,y,z+b+d);if(!seen.has(k)){seen.add(k);q.push([x+a+c,y,z+b+d]);add++}}}}if(!add)break;bfs()}
 const zone=(n,x0,y0,z0,x1,y1,z1)=>{let c=0,t=0;for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)for(let f=y0;f<=y1;f+=.5)if(stand(x,f,z)){t++;if(seen.has(key(x,f,z)))c++}console.log(n.padEnd(24),c+'/'+t)};
 zone('caverne',4,42,4,88,43,88);
-const R1=[[98,2,122,26],[127,2,151,22],[156,2,180,22],[127,28,151,50],[156,28,186,56]],R2=[[138,68,160,92],[165,68,189,92],[140,98,166,118]];
+const R1=[[98,2,122,26],[127,4,151,24],[156,4,180,24],[127,28,151,50],[156,28,186,56]],R2=[[138,68,160,92],[165,68,189,92],[140,98,166,118]];
 R1.forEach((r,i)=>{zone('cryptes '+i,r[0],42,r[1],r[2],42,r[3]);zone('galeries '+i,r[1],42,r[0],r[3],42,r[2])});
 R2.forEach((r,i)=>{zone('archives '+i,r[0],21,r[1],r[2],21,r[3]);zone('prisons '+i,r[1],21,r[0],r[3],21,r[2])});
 zone('temple',97,21,97,131,21,131);zone("arene",140,1,140,196,1,196);zone("puits",128,1,128,148,1,148);zone("chant",122,1,161,134,1,175);zone("conduit",161,1,122,175,1,134);zone("steles",161,1,202,175,1,214);

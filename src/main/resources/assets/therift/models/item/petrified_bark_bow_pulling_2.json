@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "therift:item/petrified_bark_bow_pulling_2"
+  }
+}

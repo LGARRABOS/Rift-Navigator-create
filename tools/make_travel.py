@@ -118,12 +118,20 @@ def data():
     merge_tag(RES / "data/minecraft/tags/block/mineable/pickaxe.json", ids(blocks))
 
 
+# grappin dans un donjon ; la police des plaques n'a ni virgule ni lettres a chapeau, sauf e
+TEXTS = {
+    f"message.{NS}.grapple_dungeon": ("Le grappin s'éteint entre ces murs", "The grapple dies out within these walls"),
+    f"item.{NS}.rift_grapple.hint_dungeon": ("Sans effet dans les donjons", "Does not work in dungeons"),
+}
+
+
 def lang():
     names = {f"block.{NS}.{k}": v for k, v in NAMES.items()}
     for file in ("fr_fr", "en_us"):
         path = ASSETS / f"lang/{file}.json"
         obj = json.loads(path.read_text(encoding="utf-8"))
         obj.update(names)
+        obj.update({k: v[file == "en_us"] for k, v in TEXTS.items()})
         path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 

@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.dungeon;
 
+import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.entity.BarkGolem;
@@ -48,6 +49,9 @@ public final class ForestArena {
                             fr.luc.therift.dimension.rift.RiftVoice.trigger(player, fr.luc.therift.dimension.rift.RiftVoice.Scene.DUNGEON_FOREST);
                         }
                     }
+                    if (site != null) {
+                        CryptArena.tick(level, site, player);
+                    }
                     if (site != null && player.position().closerThan(center(site), 56)) {
                         sides(level, site);
                         if (prepare(level, site) == null && !fighting(level, site)) {
@@ -58,6 +62,7 @@ public final class ForestArena {
             }
         });
         NeoForge.EVENT_BUS.addListener(ArenaTrial::onUse);
+        NeoForge.EVENT_BUS.addListener(CryptArena::onUse);
         NeoForge.EVENT_BUS.addListener((EntityTeleportEvent event) -> {
             // perle, fruit de chorus... ; les commandes passent
             if (event instanceof EntityTeleportEvent.TeleportCommand || event instanceof EntityTeleportEvent.SpreadPlayersCommand
@@ -74,13 +79,19 @@ public final class ForestArena {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && isLocked(player.serverLevel(), player.blockPosition())) {
                 final DungeonSite site = site(player.level(), player.blockPosition());
-                final Vec3 out = Vec3.atBottomCenterOf(site.toWorld(ForestDungeon.WELL_X, 1, ForestDungeon.WELL_Z));
-                player.teleportTo(out.x + 4, out.y, out.z);
+                if (site == null) {
+                    final Vec3 crypt = CryptArena.outside(CryptArena.site(player.level(), player.blockPosition()));
+                    player.teleportTo(crypt.x, crypt.y, crypt.z);
+                    return;
+                }
+                final Vec3 out = Vec3.atBottomCenterOf(site.toWorld(ForestDungeon.gateFront()));
+                player.teleportTo(out.x, out.y, out.z);
             }
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> {
             LOCKED.clear();
             ArenaTrial.clear();
+            CryptArena.clear();
         });
     }
 
@@ -95,18 +106,18 @@ public final class ForestArena {
 
     /** Dans l'arene d'un donjon ou une de ses salles laterales. */
     public static boolean inFight(Level level, BlockPos pos) {
-        return site(level, pos) != null;
+        return site(level, pos) != null || CryptArena.site(level, pos) != null;
     }
 
     /** Dans une arene fermee : ni balise, ni perle, ni faille. */
     public static boolean isLocked(Level level, BlockPos pos) {
         final DungeonSite site = site(level, pos);
-        return site != null && LOCKED.contains(site);
+        return site != null && LOCKED.contains(site) || CryptArena.isLocked(level, pos);
     }
 
     public static void refuse(net.minecraft.world.entity.Entity entity) {
         if (entity instanceof ServerPlayer player) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.therift.arena_no_escape"), true);
+            NoticePayload.show(player, net.minecraft.network.chat.Component.translatable("message.therift.arena_no_escape"));
         }
     }
 
@@ -227,13 +238,13 @@ public final class ForestArena {
         }
     }
 
-    /** Ce que le corps du gardien a heurte. */
+    /** Ce que le corps du gardien a heurte : rien, un pilier qui le blesse, ou une bobine eteinte, detruite sans lui faire mal. */
     public enum Impact {
-        NONE, STUMP, PILLAR
+        NONE, HARMLESS, PILLAR
     }
 
     /**
-     * Brise celui des douze piliers que le corps du gardien touche, devant lui ; {@link Impact#STUMP} s'il n'en restait que le socle.
+     * Detruit en entier celui des douze piliers que le corps du gardien touche, devant lui.
      * Les encadrements des salles laterales sont faits du meme bloc, mais font partie du mur : ils ne comptent pas.
      */
     public static Impact breakPillar(ServerLevel level, SylvanGuardian guardian, Vec3 heading) {
@@ -241,37 +252,34 @@ public final class ForestArena {
         if (site == null) {
             return Impact.NONE;
         }
-        final Block pillar = BuiltInRegistries.BLOCK.get(TheRift.id("forest_dungeon_pillar"));
-        final Block lamp = BuiltInRegistries.BLOCK.get(TheRift.id("forest_dungeon_lamp"));
+        final int i = struck(guardian, site, false, heading);
+        return i >= 0 && shatter(level, guardian, site, false, i) ? Impact.PILLAR : Impact.NONE;
+    }
+
+    /** Pilier ou bobine encore la, contre le corps du gardien et devant lui ; -1 sinon. */
+    static int struck(SylvanGuardian guardian, DungeonSite site, boolean crypt, Vec3 heading) {
         final AABB body = guardian.getBoundingBox().inflate(0.6, 0, 0.6);
-        for (int i = 0; i < ForestDungeon.PILLARS; i++) {
-            final BlockPos corner = ForestDungeon.pillar(i), a = site.toWorld(corner), b = site.toWorld(corner.offset(1, 0, 1));
-            final AABB foot = AABB.encapsulatingFullBlocks(a, b);
-            if (!body.intersects(foot.setMaxY(foot.maxY + 2)) || foot.getCenter().subtract(guardian.position()).multiply(1, 0, 1).dot(heading) <= 0) {
-                continue;
+        for (int i = 0; i < ArenaPillars.count(crypt); i++) {
+            final BlockPos corner = ArenaPillars.corner(crypt, i);
+            final AABB foot = AABB.encapsulatingFullBlocks(site.toWorld(corner), site.toWorld(corner.offset(1, 0, 1)));
+            if (body.intersects(foot.setMaxY(foot.maxY + 1)) && foot.getCenter().subtract(guardian.position()).multiply(1, 0, 1).dot(heading) > 0
+                    && !guardian.level().getBlockState(site.toWorld(corner)).isAir()) {
+                return i;
             }
-            Impact impact = Impact.STUMP;
-            // le socle de deux blocs reste
-            for (BlockPos p : BlockPos.betweenClosed(a.above(2), b.above(16))) {
-                final BlockState state = level.getBlockState(p);
-                if (state.is(pillar) || state.is(lamp)) {
-                    level.levelEvent(2001, p, Block.getId(state));
-                    level.setBlock(p.immutable(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                    impact = Impact.PILLAR;
-                }
-            }
-            return impact;
         }
-        return Impact.NONE;
+        return -1;
+    }
+
+    static boolean shatter(ServerLevel level, SylvanGuardian guardian, DungeonSite site, boolean crypt, int i) {
+        guardian.pillars.broken(i);
+        return ArenaPillars.shatter(level, site, crypt, i);
     }
 
     /** Milieu des douze piliers, au sol. */
     public static List<Vec3> pillars(DungeonSite site) {
         final List<Vec3> all = new java.util.ArrayList<>();
         for (int i = 0; i < ForestDungeon.PILLARS; i++) {
-            final BlockPos p = ForestDungeon.pillar(i);
-            // deux blocs de cote : le milieu est entre deux coins opposes
-            all.add(Vec3.atBottomCenterOf(site.toWorld(p)).add(Vec3.atBottomCenterOf(site.toWorld(p.offset(1, 0, 1)))).scale(0.5));
+            all.add(ArenaPillars.middle(site, false, i));
         }
         return all;
     }
@@ -287,19 +295,32 @@ public final class ForestArena {
             return false;
         }
         final BlockPos p = site.toLocal(pos);
-        return DungeonRules.inArena(p) && !DungeonRules.isRoot(p) && ForestDungeon.plan(site).air(p.getX(), p.getY(), p.getZ());
+        return (DungeonRules.inArena(p) && !DungeonRules.isRoot(p) || CryptArena.inside(p)) && ForestDungeon.plan(site).air(p.getX(), p.getY(), p.getZ());
     }
 
-    /** Victoire : murs cassables, generateurs eteints, plus de gardien. */
+    /** La grille du fond de l'arene tombe ; {@link #restore} la remet si l'on rejoue le combat. */
+    static void openLibrary(ServerLevel level, DungeonSite site) {
+        for (BlockPos p : ForestDungeon.LIBRARY_DOOR) {
+            final BlockPos pos = site.toWorld(p);
+            if (level.getBlockState(pos).is(CryptArena.gateBlock().getBlock())) {
+                level.levelEvent(2001, pos, Block.getId(CryptArena.gateBlock()));
+                level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+        level.playSound(null, site.toWorld(ForestDungeon.LIBRARY_DOOR.get(12)), SoundContent.ARENA_UNLOCK.get(), SoundSource.BLOCKS, 3f, 0.8f);
+    }
+
+    /** Victoire : murs cassables, generateurs eteints, bibliotheque ouverte, plus de gardien. */
     public static void defeated(ServerLevel level, BlockPos pos) {
         final DungeonSite site = RiftWorld.isRift(level) ? DungeonSite.at(pos.getX(), pos.getZ()) : null;
         if (site != null && DungeonRules.inArena(site.toLocal(pos))) {
             final DungeonData data = DungeonData.get(level);
             data.of(site).defeated = true;
             data.setDirty();
+            openLibrary(level, site);
             for (ServerPlayer player : level.players()) {
                 if (player.blockPosition().closerThan(pos, 80)) {
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.therift.forge_awake"));
+                    NoticePayload.show(player, net.minecraft.network.chat.Component.translatable("message.therift.forge_awake"));
                 }
             }
             TheRift.LOGGER.info("Gardien sylvestre vaincu dans le donjon en {} {}", site.cx(), site.cz());

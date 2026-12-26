@@ -40,11 +40,17 @@ public final class DimensionCurios {
                     return context.entity().onGround();
                 }
 
-                /** En creatif, Curios laisse aussi l'objet dans la main : on en avait deux. */
+                /**
+                 * En creatif, le clic droit laisse aussi l'objet dans la main : on en avait deux. Curios appelle aussi cette methode
+                 * quand on depose l'objet dans l'emplacement, avec l'objet range lui-meme : ne vider que la main.
+                 */
                 @Override
                 public void onEquipFromUse(SlotContext context, ItemStack stack) {
                     ICurioItem.super.onEquipFromUse(context, stack);
-                    stack.setCount(0);
+                    final LivingEntity entity = context.entity();
+                    if ((stack == entity.getMainHandItem() || stack == entity.getOffhandItem()) && stack != worn(entity, context.identifier())) {
+                        stack.setCount(0);
+                    }
                 }
             };
             CuriosApi.registerCurio(ItemContent.RIFT_GLIDER.get(), curio);

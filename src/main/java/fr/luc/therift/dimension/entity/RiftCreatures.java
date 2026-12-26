@@ -116,6 +116,11 @@ public final class RiftCreatures {
             () -> EntityType.Builder.<CrystalSpike>of(CrystalSpike::new, MobCategory.MISC).sized(0.3f, 0.3f)
                     .clientTrackingRange(6).updateInterval(5).build("crystal_spike"));
 
+    /** Fleche de cristal des joueurs (pas une creature, mais le registre d'entites est ici). */
+    public static final DeferredHolder<EntityType<?>, EntityType<CrystalArrow>> CRYSTAL_ARROW = TYPES.register("crystal_arrow",
+            () -> EntityType.Builder.<CrystalArrow>of(CrystalArrow::new, MobCategory.MISC).sized(0.5f, 0.5f).eyeHeight(0.13f)
+                    .clientTrackingRange(4).updateInterval(20).build("crystal_arrow"));
+
     /** Boss du donjon de la foret petrifiee ; jamais sauvegarde, l'arene le remet. Environ 9 blocs avec sa couronne. */
     public static final DeferredHolder<EntityType<?>, EntityType<SylvanGuardian>> SYLVAN_GUARDIAN = mob("sylvan_guardian",
             EntityType.Builder.of(SylvanGuardian::new, MobCategory.MONSTER).sized(3.2f, 7.0f).fireImmune().noSave().clientTrackingRange(12),
@@ -172,6 +177,7 @@ public final class RiftCreatures {
             }
         });
         NeoForge.EVENT_BUS.addListener(SkyWhale::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, SylvanGuardian::onCritical);
         NeoForge.EVENT_BUS.addListener(RiftRay::onMount);
     }
 

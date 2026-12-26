@@ -12,9 +12,15 @@ public final class DungeonData extends SavedData {
     public static final class State {
         /** Sources rallumees, un bit par quartier ({@link DungeonHeart#QUARTERS}). */
         public int sources;
+        /** Salles d'apprentissage reussies, un bit par quartier ({@link DungeonLessons}). */
+        public int lessons;
         /** Quarts de tour en trop de chaque morceau de conduit ; null : pas encore tires. */
         public int[] turns;
         public boolean open, defeated;
+        /** Gisant des cryptes ouvert sur l'escalier de l'atelier oublie ({@link DungeonTomb}). */
+        public boolean tomb;
+        /** Match retour contre le gardien gagne : les filons de la mine se laissent miner ({@link CryptArena#conquered}). */
+        public boolean rematch;
     }
 
     private final Map<Long, State> dungeons = new HashMap<>();
@@ -33,9 +39,12 @@ public final class DungeonData extends SavedData {
             final CompoundTag one = tag.getCompound(key);
             final State state = new State();
             state.sources = one.getInt("sources");
-            state.turns = one.getIntArray("turns").length == 20 ? one.getIntArray("turns").clone() : null;
+            state.lessons = one.getInt("lessons");
+            state.turns = one.getIntArray("turns").length == 100 ? one.getIntArray("turns").clone() : null;
             state.open = one.getBoolean("open");
             state.defeated = one.getBoolean("defeated");
+            state.tomb = one.getBoolean("tomb");
+            state.rematch = one.getBoolean("rematch");
             data.dungeons.put(Long.parseLong(key), state);
         }
         return data;
@@ -46,11 +55,14 @@ public final class DungeonData extends SavedData {
         dungeons.forEach((key, state) -> {
             final CompoundTag one = new CompoundTag();
             one.putInt("sources", state.sources);
+            one.putInt("lessons", state.lessons);
             if (state.turns != null) {
                 one.putIntArray("turns", state.turns.clone());
             }
             one.putBoolean("open", state.open);
             one.putBoolean("defeated", state.defeated);
+            one.putBoolean("tomb", state.tomb);
+            one.putBoolean("rematch", state.rematch);
             tag.put(Long.toString(key), one);
         });
         return tag;

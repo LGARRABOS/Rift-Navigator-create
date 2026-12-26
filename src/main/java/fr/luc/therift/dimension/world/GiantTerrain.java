@@ -88,7 +88,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
     // --- Outils ---
 
     /** Hash de (i, j, salt), 0..1 (melange de type splitmix). */
-    static double hash(long i, long j, long salt) {
+    public static double hash(long i, long j, long salt) {
         // graine du monde en plus (RiftSeed) : relief different d'un monde a l'autre
         long h = i * 0x9E3779B97F4A7C15L + j * 0xC2B2AE3D27D4EB4FL + salt * 0x165667B19E3779F9L + RiftSeed.value();
         h ^= h >>> 31;

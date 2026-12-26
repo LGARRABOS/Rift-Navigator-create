@@ -576,6 +576,50 @@ MUSIC = {
 }
 
 
+# ---------------------------------------------- coups critiques du Gardien sylvestre (24-26 decembre 2026)
+# Pas de @sound : les sons du Gardien vivent dans sounds/creature/sylvan_guardian_<nom><n>.ogg avec des evenements
+# dimension.creature.sylvan_guardian.<nom>, ce que write_index ne sait pas nommer. Rendu : passe-bas 5 kHz,
+# RMS 0,16 (coeur) / 0,13 (ecorce), crete <= 0,7 ; graines : sum(map(ord, nom)) * 101 + variante * 7919.
+def crack(dur, rng, fc, q=1.4, decay=60):
+    return noise(dur, lambda t, f: bp(f, fc, q) * lp(f, 4500, 2) * np.exp(-t * decay), rng)
+
+def glass(f0, dur, decay, rng):
+    n = int(dur * SR); out = np.zeros(n)
+    for i, (r, a) in enumerate(((1, 1), (2.32, .45), (4.25, .09))):
+        out += a * osc(f0 * r * (1 + rng.uniform(-.002, .002)), dur, phase=i) * env_ad(n, 0.002, decay / (1 + i), 5)
+    return out
+
+def crit_heart(rng):
+    """Cristal qui se fend : attaque seche, grave court, resonance aigue qui retombe vite (une quinte au-dessus de hurt_heart)."""
+    d = 0.75; n = int(d * SR); f0 = rng.choice([784.0, 830.6, 880.0])
+    out = at(crack(0.05, rng, 2600, 1.2, 80), 0, n) * 0.55            # fente nette
+    out += at(crack(0.12, rng, 1300, 1.0, 35), 0.004, n) * 0.35        # corps du coup
+    out += at(thump(120, 55, 0.25, 0.08), 0, n) * 0.45                  # grave court
+    out += at(glass(f0, 0.7, 0.32, rng), 0.006, n) * 0.5               # resonance qui retombe vite
+    out += at(glass(f0 * 1.5, 0.5, 0.18, rng), 0.012, n) * 0.22
+    for k in range(3):                                                 # petits eclats qui suivent
+        out += at(glass(f0 * rng.uniform(1.9, 2.4), 0.15, 0.06, rng), 0.03 + 0.035 * k + rng.uniform(0, .01), n) * 0.08
+    return out
+
+def crit_bark(rng):
+    """Bois petrifie qui craque, plus sec et plus fort que hurt_bark, avec un petit eclat de cristal."""
+    d = 0.42; n = int(d * SR)
+    out = at(crack(0.04, rng, 1500, 1.5, 90), 0, n) * 0.6
+    out += at(thump(rng.uniform(210, 240), 110, 0.3, 0.06), 0, n)
+    out += at(noise(0.2, lambda t, f: (bp(f, 450, 3) + 0.6 * bp(f, 950, 4)) * np.exp(-t * 30), rng), 0, n) * 0.6
+    out += at(crackles_short(0.12, rng), 0.01, n) * 0.35
+    out += at(glass(rng.uniform(1050, 1180), 0.25, 0.08, rng), 0.008, n) * 0.12
+    return out
+
+def crackles_short(dur, rng):
+    def g(r):
+        m = int(r.uniform(0.002, 0.004) * SR)
+        return r.standard_normal(m) * np.exp(-np.arange(m) / m * 5) * r.uniform(0.4, 1)
+    x = grains(dur, 10, g, rng)
+    X = np.fft.rfft(x); fr = np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(X * bp(fr, 1400, 1.2) * lp(fr, 3500, 2), n=len(x))
+
+
 def convert_music(root, out):
     for name, src in MUSIC.items():
         mp3 = os.path.join(root, "blockbench", "music", src + ".mp3")

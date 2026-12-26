@@ -5,6 +5,7 @@ import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
@@ -21,7 +22,28 @@ public final class RiftFog {
     /** Facteurs actuels de la distance lointaine et proche du brouillard (1 = brouillard vanilla). */
     private static float current = 1f, currentNear = 1f;
 
+    /** Couleur du brouillard au plus noir de la phase sombre : celle du bas de la voute (voir RiftSky). */
+    private static final float NIGHT_R = 0.060f, NIGHT_G = 0.030f, NIGHT_B = 0.090f;
+
     private RiftFog() {
+    }
+
+    /**
+     * Phase sombre : Minecraft melange au brouillard la couleur de ciel du biome, qui, elle, ne s'assombrit pas ; les iles
+     * lointaines devenaient des silhouettes claires sur un ciel presque noir. Le brouillard prend la couleur du ciel de nuit.
+     */
+    @SubscribeEvent
+    public static void onFogColor(ViewportEvent.ComputeFogColor event) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.level.dimension() != RiftWorld.LEVEL
+                || event.getCamera().getFluidInCamera() != FogType.NONE) {
+            return;
+        }
+        final float dark = RiftSky.pulse(mc.level, (float) event.getPartialTick());
+        // jamais plus clair qu'avant : cecite et obscurite restent noires
+        event.setRed(Mth.lerp(dark, event.getRed(), Math.min(event.getRed(), NIGHT_R)));
+        event.setGreen(Mth.lerp(dark, event.getGreen(), Math.min(event.getGreen(), NIGHT_G)));
+        event.setBlue(Mth.lerp(dark, event.getBlue(), Math.min(event.getBlue(), NIGHT_B)));
     }
 
     @SubscribeEvent

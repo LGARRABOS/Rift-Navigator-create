@@ -90,7 +90,7 @@ public final class CreatureClient {
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         LOOKS.forEach(look -> look.register(event));
         event.registerEntityRenderer(RiftCreatures.CLOUD_EGG_ENTITY.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(RiftCreatures.CRYSTAL_SPIKE.get(), context -> new ThrownItemRenderer<>(context, 0.8f, true));
+        event.registerEntityRenderer(RiftCreatures.CRYSTAL_SPIKE.get(), BossEffects.ShardRenderer::new);
     }
 
     @SubscribeEvent

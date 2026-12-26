@@ -110,6 +110,11 @@ public abstract class RiftMonster extends Monster {
                 new AttributeModifier(TUNING, factor - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
+    /** Part en ligne droite vers ce point ; faux pour celles qui marchent. */
+    public boolean flyTo(Vec3 to) {
+        return false;
+    }
+
     /** Sinon les monstres refusent les endroits eclaires, c'est-a-dire toute la dimension. */
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {

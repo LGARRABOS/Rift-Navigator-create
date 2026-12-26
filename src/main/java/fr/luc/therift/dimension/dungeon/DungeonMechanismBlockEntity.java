@@ -1,17 +1,21 @@
 package fr.luc.therift.dimension.dungeon;
 
 import fr.luc.therift.dimension.content.DungeonContent;
+import fr.luc.therift.dimension.content.ParticleContent;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.DungeonMechanismBlock;
 import fr.luc.therift.dimension.content.DungeonMechanismBlock.State;
 import fr.luc.therift.dimension.world.RiftWorld;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Coeur du temple ({@link DungeonHeart}) : montre l'avancement et defait la grande porte. Pose ailleurs, il ne fait rien. */
 public final class DungeonMechanismBlockEntity extends BlockEntity {
@@ -21,9 +25,20 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
 
     /** Distance au sceau ou la grande porte est deja defaite. */
     private double opened;
+    /** La porte attend d'etre regardee aussi longtemps avant de s'ouvrir (ticks). */
+    private static final int GAZE = 8;
+    private int watched;
+    /** Ticks avant que la porte commence a se defaire : la cinematique s'installe ({@link DoorScene}). */
+    private int curtain;
+    private static final BlockPos SEAL = new BlockPos(127, ForestDungeon.H2 + 5, 127);
+    /** Points de la porte a regarder, un bloc sur deux : le coeur du temple en cache souvent une partie. */
+    private static final List<BlockPos> SEEN = ForestDungeon.DOOR.keySet().stream()
+            .filter(p -> p.getX() + p.getZ() == 253 && p.getX() % 2 == 0 && p.getY() % 2 == 0).toList();
+    /** Cosinus de l'angle entre le regard et un point de la porte (30 degres). */
+    private static final double SIGHT = 0.866;
 
     private static BlockPos door(DungeonSite site) {
-        return site.toWorld(127, ForestDungeon.H2 + 5, 127);
+        return site.toWorld(SEAL);
     }
 
     public void tick() {
@@ -37,9 +52,34 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
         }
         final DungeonData.State state = DungeonData.get(server).of(site);
         if (state.open && opened < 12) {
-            openDoor(server, site);
+            // la porte attend qu'un joueur la regarde (demande de Luc, 26 decembre 2026), puis tous ceux du donjon la voient s'ouvrir
+            if (opened > 0) {
+                openDoor(server, site);
+            } else if (curtain > 0) {
+                curtain -= 2;
+                if (curtain < 26 && curtain % 4 == 0) {
+                    // le sceau s'eveille
+                    DoorScene.particles(server, ParticleContent.SAP_GLOW.get(), DoorScene.point(site, 1.2, 0, 5.5), 5, 0.9, 0.05);
+                }
+                if (curtain <= 0) {
+                    DoorScene.sound(server, door(site), SoundContent.DUNGEON_DOOR_OPEN.get(), 3f, 0.8f);
+                    DoorScene.particles(server, ParticleContent.HEART_FLARE.get(), DoorScene.point(site, 1.2, 0, 5.5), 1, 0, 0);
+                    openDoor(server, site);
+                }
+            } else {
+                watched = watched(server, site) ? watched + 2 : 0;
+                if (watched >= GAZE && DoorScene.ready(server, site)) {
+                    if (isShut(server, site)) {
+                        DoorScene.play(server, site);
+                        curtain = DoorScene.OPENING;
+                    } else {
+                        // deja entamee avant un redemarrage
+                        openDoor(server, site);
+                    }
+                }
+            }
         } else if (!state.open) {
-            opened = 0;
+            opened = watched = curtain = 0;
         }
         if (time % 10 == 0 && !state.defeated && level.hasNearbyAlivePlayer(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 48)) {
             DungeonHeart.refresh(server, site, state);
@@ -47,10 +87,35 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
         }
     }
 
+    /** Le sceau de la grande porte est-il encore en place ? */
+    static boolean isShut(ServerLevel level, DungeonSite site) {
+        return !level.getBlockState(door(site)).isAir();
+    }
+
+    /** Un joueur est dans le temple et a la grande porte sous les yeux. */
+    private static boolean watched(ServerLevel level, DungeonSite site) {
+        for (ServerPlayer player : level.players()) {
+            final BlockPos at = site.toLocal(player.blockPosition());
+            if (!player.isAlive() || player.isSpectator() || at.getX() < 96 || at.getX() > 132 || at.getZ() < 96 || at.getZ() > 132
+                    || at.getY() < ForestDungeon.H2 - 1 || at.getY() > ForestDungeon.H2 + 14) {
+                continue;
+            }
+            final Vec3 eye = player.getEyePosition(), look = player.getLookAngle();
+            for (BlockPos point : SEEN) {
+                final Vec3 to = Vec3.atCenterOf(site.toWorld(point));
+                if (look.dot(to.subtract(eye).normalize()) > SIGHT && ForestDungeon.DOOR.containsKey(site.toLocal(level.clip(new ClipContext(eye, to,
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getBlockPos()))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** La grande porte se defait en anneaux, du sceau vers les bords. Reprend apres un redemarrage. */
     private void openDoor(ServerLevel server, DungeonSite site) {
         final double from = opened;
-        opened += 0.25;
+        opened += 0.2;
         final DungeonPlan plan = ForestDungeon.plan(site);
         boolean any = false;
         for (var cell : ForestDungeon.DOOR.entrySet()) {
@@ -64,13 +129,14 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
             if (code > DungeonPlan.AIR && state.is(plan.state(code).getBlock())) {
                 any = true;
                 level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5,
-                        pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.05);
-                server.sendParticles(ParticleTypes.REVERSE_PORTAL, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.08);
+                final Vec3 middle = Vec3.atCenterOf(pos);
+                DoorScene.particles(server, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state), middle, 6, 0.3, 0.05);
+                DoorScene.particles(server, ParticleContent.CRYSTAL_SHARD.get(), middle, 2, 0.3, 0.12);
+                DoorScene.particles(server, ParticleContent.RIFT_DUST_PUFF.get(), middle, 1, 0.3, 0.02);
             }
         }
         if (any && level.getGameTime() % 8 == 0) {
-            level.playSound(null, door(site), SoundContent.DUNGEON_MECHANISM_REPAIRED.get(), SoundSource.BLOCKS, 1.5f, 0.5f + (float) opened * 0.06f);
+            DoorScene.sound(server, door(site), SoundContent.DUNGEON_MECHANISM_REPAIRED.get(), 1.5f, 0.5f + (float) opened * 0.06f);
         }
     }
 }

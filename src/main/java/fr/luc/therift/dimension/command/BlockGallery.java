@@ -74,6 +74,12 @@ final class BlockGallery {
         if (path.startsWith("rift_gate")) {
             return "Rift Gate";
         }
+        if (path.startsWith("forest_coil") || path.startsWith("forest_workshop") || path.startsWith("forest_lever") || path.startsWith("forest_reactivation") || path.equals("forest_scrap_antenna")) {
+            return "Forest Workshop";
+        }
+        if (path.contains("canvas")) {
+            return "Airship Wreck";
+        }
         if (path.contains("dungeon_")) {
             return path.contains("forest") ? "Forest Dungeon" : path.contains("crystal") ? "Crystal Dungeon"
                     : path.contains("abyss") ? "Abyss Dungeon" : "Dungeon Mechanisms";

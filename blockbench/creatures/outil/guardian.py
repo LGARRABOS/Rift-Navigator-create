@@ -85,7 +85,18 @@ def faces_paint(p, size, veins=(0, 0, 0), moss=(2, 1, 4), top_moss=True):
 
 
 # --------------------------------------------------------------------------- gardien
-def guardian():
+# têtes sans visage (retour de Luc du 24 décembre 2026 : les yeux faisaient trop humain)
+FACES = {
+    "slit": {"title": "A · Fente", "light": [(-7, 87, 14, 2)], "core": [(-2, 87.5, 4, 1)]},
+    "cracks": {"title": "B · Fissures de cristal",
+               "light": [(0, 84, 1, 12), (1, 90, 5, 1), (-5, 86, 4, 1), (5, 88, 1, 2), (-6, 84, 1, 2), (-3, 92, 3, 1)],
+               "core": [(-0.5, 89, 2, 2)]},
+    "knot": {"title": "C · Nœud creux", "light": [(-4, 84, 8, 8)], "core": [(-1.5, 86.5, 3, 3)],
+             "rim": [((-5, 92, -16), (10, 2, 2)), ((-5, 82, -16), (10, 2, 2)), ((4, 84, -16), (1, 8, 2)), ((-5, 84, -16), (1, 8, 2))]},
+}
+
+
+def guardian(style="cracks"):
     m = Model("sylvan_guardian")
     p = Painter(21)
     root = m.bone("root", (0, 0, 0))
@@ -113,12 +124,20 @@ def guardian():
                          ([(6 if s > 0 else 0, 0, 1, 16, (56, 50, 64))])})
     # tête
     head = body.bone("head", (0, 80, -2))
+    lights = FACES[style]["light"]
+    face = [(10 - (x + w), 98 - (y + h), w, h, (20, 16, 28)) for (x, y, w, h) in lights]
     head.cube((-10, 80, -14), (20, 18, 18), ST, name="head", var=0.06, speck=(STD, 0.1),
-              paint={"north": [(3, 7, 5, 3, CYAN, True), (12, 7, 5, 3, CYAN, True), (4, 7, 2, 1, CYANL, True),
-                               (13, 7, 2, 1, CYANL, True), (2, 6, 7, 1, DARK), (11, 6, 7, 1, DARK),
-                               (5, 13, 10, 1, DARK), (6, 14, 8, 1, STD)] + p.grain(20, 18, 5) + p.cracks(20, 18, 2),
+              paint={"north": p.grain(20, 18, 6) + p.cracks(20, 18, 2) + p.moss(20, 18, 2) + face,
                      "east": p.bark(18, 18, 1, 2), "west": p.bark(18, 18, 1, 2), "south": p.bark(20, 18, 0, 3),
                      "up": p.moss(20, 18, 10) + p.lichen(20, 18, 6)})
+    for i, (f, sz) in enumerate(FACES[style].get("rim", [])):
+        head.cube(f, sz, BARK, name=f"face_rim_{i + 1}", var=0.1, paint={"north": p.moss(sz[0], sz[1], 1)})
+    # lumière de la tête : éteinte (échelle 0) pendant le sommeil, allumée au réveil
+    light = head.bone("head_light", (0, 88, -13))
+    for (x, y, w, h) in lights:
+        light.cube((x, y, -14.4), (w, h, 0.4), CYAN, name="light", glow=True, grad=CYANL)
+    for (x, y, w, h) in FACES[style].get("core", []):
+        light.cube((x, y, -14.6), (w, h, 0.4), CYANL, name="light_core", glow=True)
     head.cube((-11, 93, -15), (22, 3, 3), STD, name="brow", var=0.06, paint={"north": p.moss(22, 3, 3, True)})
     head.cube((-8, 77, -16), (16, 5, 5), BARK, name="beard", var=0.12, speck=(MOSS, 0.35),
               paint={"north": p.moss(16, 5, 5) + p.grain(16, 5, 4)})
@@ -248,6 +267,7 @@ def anim_defs():
         return tr
     # ---- sleep : assis avant le combat
     A["sleep"] = dict(length=6.0, loop="loop", tracks=hold(SIT, 0, 6, {
+        "head_light": {"scale": [K(0, 0, 0, 0), K(6, 0, 0, 0)]},
         "body": {"pos": [K(0, 0, -17, 0), K(3, 0, -17.8, 0), K(6, 0, -17, 0)], "rot": [K(0, -12), K(3, -14), K(6, -12)]},
         "head": {"rot": [K(0, -22), K(3, -25, 0, 2), K(6, -22)]}}))
 
@@ -268,7 +288,8 @@ def anim_defs():
     # ---- wake : se lève (3 s)
     A["wake"] = dict(length=3.0, loop="once", tracks=merge(
         blend(0, SIT), blend(0.4, SIT), blend(1.4, SIT, 0.5), blend(2.2, ZERO), blend(3.0, ZERO),
-        {"head": {"rot": [K(1.4, -6), K(2.2, 18), K(2.6, 18), K(3.0)]},
+        {"head_light": {"scale": [K(0, 0, 0, 0), K(1.1, 0, 0, 0), K(1.35, 1, 1, 1), K(1.5, 0.3, 0.3, 0.3), K(1.65, 1, 1, 1), K(3.0, 1, 1, 1)]},
+         "head": {"rot": [K(1.4, -6), K(2.2, 18), K(2.6, 18), K(3.0)]},
          "arm_left": {"rot": [K(2.2, 0, 0, 0), K(2.5, 10, 0, 30), K(3.0, 0, 0, 0)]},
          "arm_right": {"rot": [K(2.2, 0, 0, 0), K(2.5, 10, 0, -30), K(3.0, 0, 0, 0)]},
          "crown": {"rot": [K(2.2), K(2.4, 0, 0, 6), K(2.6, 0, 0, -6), K(3.0)]}}))
@@ -537,6 +558,39 @@ def pose_board(model, anims, picks, title, path, S=3, cols=6, yaw=35):
     bg.convert("RGB").save(path)
 
 
+def heads_board(path):
+    """Les trois têtes proposées : allumée de face, éteinte (sommeil) de face, allumée de trois quarts."""
+    from PIL import ImageDraw
+    off = {"tracks": {"head_light": {"scale": [K(0, 0, 0, 0)]}}}
+    rows = []
+    for style in FACES:
+        m = guardian(style); m.paint()
+        top = max(c.to[1] for c in m.cubes if c.bone.name != "debris")
+        bottom = min(c.frm[1] for c in m.cubes if c.bone.name != "debris")
+        shots = []
+        for label, anim, yaw in (("allumée", {"tracks": {}}, 0), ("éteinte (sleep)", off, 0), ("trois quarts", {"tracks": {}}, 35)):
+            base = pose(m, anim, 0)
+            im = render(m, yaw, 6, 10, refs=False)
+            unpose(m, base)
+            bb = im.getbbox(); H = bb[3] - bb[1]
+            y = bb[1] + (top - 89) / (top - bottom) * H
+            x = (bb[0] + bb[2]) / 2
+            shots.append((label, im.crop((int(x - 170), int(y - 150), int(x + 170), int(y + 110)))))
+        rows.append((FACES[style]["title"], shots))
+    cw, ch = rows[0][1][0][1].size
+    W = 3 * (cw + 20) + 220; H = len(rows) * (ch + 50) + 80
+    bg = Image.new("RGBA", (W, H), (22, 14, 40, 255))
+    d = ImageDraw.Draw(bg)
+    d.text((20, 16), "Gardien sylvestre : trois têtes sans visage", font=font(24, True), fill=(255, 255, 255))
+    for r, (title, shots) in enumerate(rows):
+        y = 70 + r * (ch + 50)
+        d.text((20, y + ch // 2 - 12), title, font=font(20, True), fill=(160, 230, 255))
+        for i, (label, im) in enumerate(shots):
+            x = 220 + i * (cw + 20)
+            bg.alpha_composite(im, (x, y)); d.text((x, y + ch + 6), label, font=font(15), fill=(230, 220, 255))
+    bg.convert("RGB").save(path)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
     os.makedirs(os.path.join(out, "renders"), exist_ok=True)
@@ -562,6 +616,7 @@ def main():
              ("wake", [1.4, 2.5], "3 s"), ("slam", [0.85, 1.1], "contact à 1,1 s, 2 s"), ("sweep", [0.75, 1.0], "bras devant à 1 s, 1,8 s"),
              ("roots", [0.5], "mains plantées à 0,5 s, 2,5 s"), ("exhausted", [0.4], "à genoux, cœur ouvert, boucle 5 s"), ("roar", [1.0], "2 s"),
              ("charge", [0.25, 0.75], "écorce écartée, boucle 1 s"), ("stunned", [0.75], "écorce écartée, boucle 3 s"), ("death", [1.8, 2.8, 4.0], "4 s, reste au sol")]
+    heads_board(os.path.join(out, "renders", "sylvan_guardian_tetes.png"))
     pose_board(g, A, picks, "Gardien sylvestre v2 — animations", os.path.join(out, "renders", "sylvan_guardian_animations.png"))
     pose_board(sp, SA, [("rise", [0.2, 0.7], "rise 1,5 s : sortie en 0,2 s, rentrée de 1,1 à 1,5 s")],
                "Racine pétrifiée — animations", os.path.join(out, "renders", "petrified_root_spike_animations.png"), S=7, cols=2)

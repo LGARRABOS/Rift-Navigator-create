@@ -81,7 +81,8 @@ public final class RiftSky extends DimensionSpecialEffects {
         return Math.max(pulse(level, partialTick), 0.75f * RiftStormClient.felt(level, partialTick));
     }
 
-    private static float pulse(Level level, float partialTick) {
+    /** Phase sombre seule, sans la tempete. */
+    static float pulse(Level level, float partialTick) {
         final float p = Math.floorMod(RiftPulse.time(level), RiftPulse.PERIOD) + partialTick;
         final float start = RiftPulse.PERIOD - RiftPulse.DARK;
         if (p < start - RAMP) {
@@ -216,6 +217,7 @@ public final class RiftSky extends DimensionSpecialEffects {
                 new float[]{0.75f, 0.45f, 0.95f}, new float[]{0.22f, 0.10f, 0.32f});
 
         RenderSystem.defaultBlendFunc();
+        nightVeil(m, pulse(level, partialTick));
         veil(m, Mth.clamp(RiftStormClient.felt(level, partialTick) * 2.5f, 0f, 1f));
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
@@ -245,6 +247,45 @@ public final class RiftSky extends DimensionSpecialEffects {
             }
         }
         draw(buffer);
+    }
+
+    /**
+     * Phase sombre : meme probleme que pendant une tempete (iles lointaines en silhouettes claires sur le ciel noir), mais le
+     * ciel de nuit doit rester visible : le voile couvre tout sous l'horizon, puis se fond
+     * au-dessus (aurores, trainees et eclats gardes).
+     */
+    private static void nightVeil(Matrix4f m, float dark) {
+        if (dark <= 0f) {
+            return;
+        }
+        final float[] fog = RenderSystem.getShaderFogColor();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < RINGS; i++) {
+            final float a0 = -Mth.HALF_PI + Mth.PI * i / RINGS, a1 = -Mth.HALF_PI + Mth.PI * (i + 1) / RINGS;
+            final float c0 = dark * nightCover(a0), c1 = dark * nightCover(a1);
+            if (c0 <= 0f && c1 <= 0f) {
+                break;
+            }
+            for (int j = 0; j < SEGMENTS; j++) {
+                final float l0 = Mth.TWO_PI * j / SEGMENTS, l1 = Mth.TWO_PI * (j + 1) / SEGMENTS;
+                veilVertex(buffer, m, a0, l0, fog, c0);
+                veilVertex(buffer, m, a1, l0, fog, c1);
+                veilVertex(buffer, m, a1, l1, fog, c1);
+                veilVertex(buffer, m, a0, l1, fog, c0);
+            }
+        }
+        draw(buffer);
+    }
+
+    /** Part du ciel cachee la nuit a cette hauteur (radians) : tout sous l'horizon, puis fondu jusqu'a 26 degres. */
+    private static float nightCover(float lat) {
+        return 1f - (float) Mth.smoothstep(Mth.clamp(lat / 0.45f, 0f, 1f));
+    }
+
+    private static void veilVertex(BufferBuilder buffer, Matrix4f m, float lat, float lon, float[] fog, float cover) {
+        final float r = 50f, h = r * Mth.cos(lat);
+        buffer.addVertex(m, h * Mth.cos(lon), r * Mth.sin(lat), h * Mth.sin(lon)).setColor(fog[0], fog[1], fog[2], cover);
     }
 
     private static void draw(BufferBuilder buffer) {

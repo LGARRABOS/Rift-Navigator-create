@@ -65,6 +65,7 @@ public final class RiftDimension {
         FloraContent.register(modBus);
         MechanicsContent.register(modBus);
         DungeonContent.register(modBus);
+        fr.luc.therift.dimension.content.WorkshopContent.register(modBus);
         ItemContent.register(modBus);
         fr.luc.therift.dimension.content.GearEffects.register();
         fr.luc.therift.dimension.travel.RiftGlider.register();
@@ -76,9 +77,11 @@ public final class RiftDimension {
         TravelContent.register(modBus);
         MachineContent.register(modBus);
         BiomeContent.register(modBus);
+        fr.luc.therift.dimension.content.VillageContent.register(modBus);
         RiftCreatures.register(modBus);
         fr.luc.therift.dimension.loot.RiftFishing.register(modBus);
         SoundContent.register(modBus);
+        fr.luc.therift.dimension.content.ParticleContent.register(modBus);
         RiftWorld.register(modBus);
         fr.luc.therift.dimension.world.RiftWeather.register();
         fr.luc.therift.dimension.dungeon.DungeonRules.register();

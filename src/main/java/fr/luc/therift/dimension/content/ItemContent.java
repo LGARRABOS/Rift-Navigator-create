@@ -29,7 +29,9 @@ import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.SimpleTier;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -78,10 +80,26 @@ public final class ItemContent {
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> BARK_ARMOR = armorMaterial("petrified_bark",
             new int[] {3, 6, 8, 3, 11}, 12, 2.0f, 0.1f, () -> Ingredient.of(PETRIFIED_BARK.get()));
 
-    public static final Series CRYSTAL = series("rift_crystal", CRYSTAL_TIER, CRYSTAL_ARMOR, 16,
+    // solidite des armures : 16 et 30 avant le 26 decembre 2026 (Luc : elles duraient bien plus longtemps que les armes)
+    public static final Series CRYSTAL = series("rift_crystal", CRYSTAL_TIER, CRYSTAL_ARMOR, 6,
             new float[] {3, -2.4f, 1, -2.8f, 6, -3.1f, 1.5f, -3.0f, -2, -1.0f});
-    public static final Series BARK = series("petrified_bark", BARK_TIER, BARK_ARMOR, 30,
+    public static final Series BARK = series("petrified_bark", BARK_TIER, BARK_ARMOR, 14,
             new float[] {3, -2.4f, 1, -2.8f, 5, -3.0f, 1.5f, -3.0f, -3, 0.0f});
+
+    // --- Boucliers, arcs et fleche (demande de Luc, planche_boucliers_arcs_v1 validee le 26 decembre 2026) ---
+
+    public static final DeferredItem<RiftShieldItem> CRYSTAL_SHIELD = tab(ITEMS.register("rift_crystal_shield",
+            () -> new RiftShieldItem(CRYSTAL_TIER, new Item.Properties().durability(336))));
+    public static final DeferredItem<RiftBowItem> CRYSTAL_BOW = tab(ITEMS.register("rift_crystal_bow",
+            () -> new RiftBowItem(CRYSTAL_TIER, 16, 1, new Item.Properties().durability(384))));
+    public static final DeferredItem<RiftShieldItem> BARK_SHIELD = tab(ITEMS.register("petrified_bark_shield",
+            () -> new RiftShieldItem(BARK_TIER, new Item.Properties().durability(1000))));
+    public static final DeferredItem<RiftBowItem> BARK_BOW = tab(ITEMS.register("petrified_bark_bow",
+            () -> new RiftBowItem(BARK_TIER, 25, 1.25, new Item.Properties().durability(1000))));
+    public static final DeferredItem<CrystalArrowItem> CRYSTAL_ARROW = tab(ITEMS.register("crystal_arrow",
+            () -> new CrystalArrowItem(new Item.Properties())));
+    public static final List<DeferredItem<RiftShieldItem>> SHIELDS = List.of(CRYSTAL_SHIELD, BARK_SHIELD);
+    public static final List<DeferredItem<RiftBowItem>> BOWS = List.of(CRYSTAL_BOW, BARK_BOW);
 
     // --- Parcours ---
 
@@ -128,6 +146,8 @@ public final class ItemContent {
         ARMOR_MATERIALS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(ItemContent::fillTab);
+        modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(
+                () -> DispenserBlock.registerProjectileBehavior(CRYSTAL_ARROW.get())));
     }
 
     private static void fillTab(BuildCreativeModeTabContentsEvent event) {

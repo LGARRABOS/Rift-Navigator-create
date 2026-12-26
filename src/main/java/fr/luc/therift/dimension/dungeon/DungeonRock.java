@@ -29,7 +29,7 @@ public final class DungeonRock implements DensityFunction.SimpleFunction {
         if (site == null) {
             return NONE;
         }
-        final double bottom = site.rockBottom(x, z) - 3 - 4 * GiantTerrain.noise(x, z, 22, 71) - 2 * GiantTerrain.noise(x, z, 9, 72);
+        final double bottom = site.underside(x, z);
         final double top = GiantTerrain.surface(fr.luc.therift.dimension.world.GiantIslands.Kind.FOREST, x, z);
         return Math.max(NONE, Math.min(y - bottom, top - y));
     }

@@ -129,6 +129,7 @@ def recipes():
 # Failles a pied et balises (dimension/rift, DistressBeaconItem, ReturnBeaconItem) : cle -> (francais, anglais)
 TEXTS = {
     # voix du boss final (rift/RiftVoice) : <scene>_<replique>
+    "voice.therift.skip": ("Maintiens Échap pour passer", "Hold Esc to skip"),
     "voice.therift.dragon_1": (
         "Le dragon est tombé...",
         "The dragon has fallen..."),

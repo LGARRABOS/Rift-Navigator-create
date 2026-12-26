@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "therift:block/atelier/forest_workshop_conduit_off"
+    },
+    "powered=true": {
+      "model": "therift:block/atelier/forest_workshop_conduit_on"
+    }
+  }
+}

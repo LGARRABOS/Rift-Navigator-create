@@ -1,0 +1,46 @@
+{
+ "model": "guardian_boulder",
+ "convention": "Blockbench : degrés (X+ vers l'avant/le bas), pixels (Y vers le haut), pivots dans le .bbmodel ; images clés [temps s, x, y, z]",
+ "animations": {
+  "spin": {
+   "length": 1.0,
+   "loop": "loop",
+   "bones": {
+    "boulder": {
+     "rotation": [
+      [
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0.25,
+       90,
+       -20,
+       0
+      ],
+      [
+       0.5,
+       180,
+       -40,
+       0
+      ],
+      [
+       0.75,
+       270,
+       -60,
+       0
+      ],
+      [
+       1.0,
+       360,
+       -80,
+       0
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

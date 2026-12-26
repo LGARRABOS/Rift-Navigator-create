@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/atelier/forest_lever_desk"
+    },
+    "facing=east": {
+      "model": "therift:block/atelier/forest_lever_desk",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/atelier/forest_lever_desk",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/atelier/forest_lever_desk",
+      "y": 270
+    }
+  }
+}

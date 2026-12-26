@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/airship_canvas_0",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/airship_canvas_1",
+        "weight": 1
+      }
+    ]
+  }
+}

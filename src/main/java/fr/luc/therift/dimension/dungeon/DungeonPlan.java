@@ -27,13 +27,15 @@ public final class DungeonPlan {
     public final Map<BlockPos, ResourceLocation> chests = new HashMap<>();
     public final Map<BlockPos, ResourceLocation> generators = new HashMap<>();
 
-    /** Pupitres et numero de leur page ; lampes a l'entree des quartiers. */
-    public final Map<BlockPos, Integer> notes = new HashMap<>();
+    /** Lampes a l'entree des quartiers. */
     public final List<BlockPos> entrances = new ArrayList<>();
     /** Leviers et leur quartier ; cases qui changent avec l'avancement ({@link DungeonHeart}) ; atelier de la forge. */
     public final Map<BlockPos, Integer> levers = new HashMap<>();
     public final java.util.Set<BlockPos> dynamic = new java.util.HashSet<>();
     public BlockPos forge;
+    /** Table d'enchantement des archives, milieu du gisant des cryptes, filons de la mine : pour apres la victoire. */
+    public BlockPos library, tomb;
+    public final java.util.Set<BlockPos> veins = new java.util.HashSet<>();
 
     static boolean inside(int x, int y, int z) {
         return x >= MIN && x < MIN + SIZE && z >= MIN && z < MIN + SIZE && y >= MIN_Y && y < MIN_Y + SIZE_Y;

@@ -573,6 +573,10 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         public void tick() {
             left--;
             final LivingEntity target = getTarget();
+            if (target == null) {
+                // comme pour le rodeur : la cible peut etre retiree entre deux controles
+                return;
+            }
             flyTo(target.position().add(0, target.getBbHeight() * 0.4, 0), 1.4);
             if (getBoundingBox().inflate(0.4).intersects(target.getBoundingBox())) {
                 doHurtTarget(target);

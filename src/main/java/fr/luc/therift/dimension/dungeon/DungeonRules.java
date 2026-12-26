@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.dungeon;
 
+import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.DungeonContent;
 import fr.luc.therift.dimension.content.RiftConduitBlock;
@@ -11,15 +12,20 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractChestBlock;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
@@ -29,6 +35,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Murs incassables tant que le boss du donjon est vivant (decision de Luc du 24 decembre 2026). Un bloc est protege s'il est
@@ -45,8 +52,34 @@ public final class DungeonRules {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonRules::onBreak);
         NeoForge.EVENT_BUS.addListener(DungeonRules::onExplosion);
         NeoForge.EVENT_BUS.addListener(DungeonRules::onPiston);
+        DungeonLessons.register();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonHeart::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonTomb::onUse);
         ForestArena.register();
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonRules::onLeftClick);
+    }
+
+    /**
+     * Accessibilite (demande de Luc, 26 decembre 2026) : leviers, tuyaux, steles, tombe... repondent aussi au clic gauche. Ces blocs sont
+     * incassables, sauf en Creatif ou le clic gauche casse. Le reste du mod : {@code client/LeftClickUse}.
+     */
+    private static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
+        final Player player = event.getEntity();
+        final BlockPos pos = event.getPos();
+        if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START || !(event.getLevel() instanceof ServerLevel level) || player.isCreative()
+                || player.isSpectator() || !player.canInteractWithBlock(pos, 1) || !isInside(level, pos)) {
+            return;
+        }
+        final PlayerInteractEvent.RightClickBlock same = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos,
+                new BlockHitResult(Vec3.atCenterOf(pos), event.getFace() == null ? Direction.UP : event.getFace(), pos, false));
+        for (Consumer<PlayerInteractEvent.RightClickBlock> use : List.<Consumer<PlayerInteractEvent.RightClickBlock>>of(DungeonLessons::onUse, DungeonHeart::onUse,
+                DungeonTomb::onUse, ArenaTrial::onUse, CryptArena::onUse)) {
+            use.accept(same);
+            if (same.isCanceled()) {
+                event.setCanceled(true);
+                return;
+            }
+        }
     }
 
     public static boolean isProtected(Level level, BlockPos pos) {
@@ -63,8 +96,22 @@ public final class DungeonRules {
         if (local.equals(plan.forge) && level.getBlockState(pos).is(fr.luc.therift.dimension.content.MachineContent.RIFT_WORKSHOP.get())) {
             return true;
         }
-        if (DungeonData.get(rift).of(site).defeated) {
-            return false;
+        // ni la table des archives
+        if (local.equals(plan.library) && level.getBlockState(pos).is(Blocks.ENCHANTING_TABLE)) {
+            return true;
+        }
+        final DungeonData.State progress = DungeonData.get(rift).of(site);
+        // les filons de la mine attendent le match retour (demande de Luc du 25 decembre 2026)
+        if (!progress.rematch && isVein(rift, pos)) {
+            return true;
+        }
+        // son arene non plus ne se demonte pas avant
+        if (!progress.rematch && CryptArena.isProtected(level, plan, pos, local)) {
+            return true;
+        }
+        if (progress.defeated) {
+            // le gisant cache l'escalier : il s'ouvre, il ne se casse pas
+            return !progress.tomb && (DungeonTomb.isTomb(plan, local) || CryptArena.isHatch(local)) && same(level, pos, plan, local);
         }
         if (plan.dynamic.contains(local) && !level.getBlockState(pos).isAir()) {
             return true;
@@ -89,6 +136,18 @@ public final class DungeonRules {
                 || state.is(DungeonContent.FINAL_DUNGEON_DOOR.get()) && state.is(plan.state(code).getBlock());
     }
 
+    /** Un filon de la mine, encore en place. */
+    private static boolean isVein(ServerLevel level, BlockPos pos) {
+        final DungeonSite site = DungeonSite.at(pos.getX(), pos.getZ());
+        return site != null && ForestDungeon.plan(site).veins.contains(site.toLocal(pos)) && same(level, pos, ForestDungeon.plan(site), site.toLocal(pos));
+    }
+
+    /** Encore le bloc du plan. */
+    static boolean same(Level level, BlockPos pos, DungeonPlan plan, BlockPos local) {
+        final short code = plan.code(local.getX(), local.getY(), local.getZ());
+        return code > DungeonPlan.AIR && level.getBlockState(pos).is(plan.state(code).getBlock());
+    }
+
     /** Dans un donjon dont le boss est mort : les generateurs restent eteints. */
     static boolean isDefeated(ServerLevel level, BlockPos pos) {
         final DungeonSite site = RiftWorld.isRift(level) ? DungeonSite.at(pos.getX(), pos.getZ()) : null;
@@ -98,6 +157,9 @@ public final class DungeonRules {
     /** Dans un donjon dont le mecanisme est alimente. */
     public static boolean isPowered(ServerLevel level, BlockPos pos) {
         final DungeonSite site = RiftWorld.isRift(level) ? DungeonSite.at(pos.getX(), pos.getZ()) : null;
+        if (site != null && CryptArena.hasDrive(site.toLocal(pos))) {
+            return CryptArena.isRunning(site) || DungeonData.get(level).of(site).rematch;
+        }
         return site != null && DungeonData.get(level).of(site).open;
     }
 
@@ -113,7 +175,20 @@ public final class DungeonRules {
             return true;
         }
         return p.getX() >= 96 && p.getX() <= 132 && p.getZ() >= 96 && p.getZ() <= 132 && p.getY() >= ForestDungeon.H2 - 1 && p.getY() <= ForestDungeon.H2 + 14
-                || inArena(p) || p.getY() >= 0 && p.getY() < 40 && Math.hypot(p.getX() - ForestDungeon.WELL_X, p.getZ() - ForestDungeon.WELL_Z) < 12;
+                || inArena(p) || CryptArena.inside(p) || p.getY() >= 0 && p.getY() < 40 && Math.hypot(p.getX() - ForestDungeon.WELL_X, p.getZ() - ForestDungeon.WELL_Z) < 12;
+    }
+
+    /**
+     * Dans un donjon, murs compris : le grappin de faille n'y marche pas (demande de Luc, 26 decembre 2026). Chaque nouveau donjon s'ajoute ici.
+     * L'arbre mort et le haut de son escalier restent dehors. Serveur seulement : le client ne connait pas la graine du monde.
+     */
+    public static boolean isInside(Level level, BlockPos pos) {
+        final DungeonSite site = RiftWorld.isRift(level) ? DungeonSite.at(pos.getX(), pos.getZ()) : null;
+        if (site == null) {
+            return false;
+        }
+        final BlockPos p = site.toLocal(pos);
+        return p.getY() < ForestDungeon.SURFACE - 4 && ForestDungeon.plan(site).touched(p.getX(), p.getY(), p.getZ());
     }
 
     /** Position locale dans l'arene ou une de ses salles laterales. */
@@ -147,7 +222,7 @@ public final class DungeonRules {
     private static void onBreak(BlockEvent.BreakEvent event) {
         if (event.getLevel() instanceof ServerLevel level && !event.getPlayer().isCreative() && isProtected(level, event.getPos())) {
             event.setCanceled(true);
-            event.getPlayer().displayClientMessage(Component.translatable("message.therift.dungeon_protected"), true);
+            NoticePayload.show(event.getPlayer(), Component.translatable(isVein(level, event.getPos()) ? "message.therift.veins_sealed" : "message.therift.dungeon_protected"));
         }
     }
 

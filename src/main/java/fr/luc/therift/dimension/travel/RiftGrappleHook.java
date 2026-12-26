@@ -1,6 +1,7 @@
 package fr.luc.therift.dimension.travel;
 
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.dungeon.DungeonRules;
 import fr.luc.therift.dimension.entity.RiftCreatures;
 import java.util.HashMap;
 import java.util.Map;
@@ -148,6 +149,12 @@ public final class RiftGrappleHook extends Projectile {
         entityData.set(ANCHOR, Optional.of(block.immutable()));
         setDeltaMovement(Vec3.ZERO);
         setPos(anchor());
+        // tire depuis dehors dans un donjon
+        if (DungeonRules.isInside(level(), BlockPos.containing(position()))) {
+            RiftGrapple.fizzle(player);
+            discard();
+            return;
+        }
         playSound(SoundEvents.TRIDENT_HIT_GROUND, 0.8f, 1.4f);
         RiftGrapple.setPulled(player, true);
         RiftGrapple.wear(player);
@@ -158,6 +165,11 @@ public final class RiftGrappleHook extends Projectile {
         final double distance = grip(player).distanceTo(anchor);
         if (player.isShiftKeyDown() || distance > RANGE + SLACK || face == Direction.UP && distance < LANDS_AT
                 || !level().isLoaded(block) || level().getBlockState(block).isAir()) {
+            discard();
+            return;
+        }
+        if (DungeonRules.isInside(level(), player.blockPosition())) {
+            RiftGrapple.fizzle(player);
             discard();
             return;
         }

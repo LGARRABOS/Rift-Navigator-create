@@ -1,9 +1,8 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.ParticleContent;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.dungeon.ForestArena;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -48,6 +47,9 @@ public final class HurledStone extends ThrowableItemProjectile {
         }
         stone.setDeltaMovement((goal.x - from.x) / reach, (goal.y - from.y + drop) / reach, (goal.z - from.z) / reach);
         owner.level().addFreshEntity(stone);
+        if (owner.level() instanceof ServerLevel server) {
+            new Telegraph(server, owner, goal, 64).circle(goal, RADIUS, FLIGHT);
+        }
     }
 
     @Override
@@ -64,12 +66,11 @@ public final class HurledStone extends ThrowableItemProjectile {
     public void tick() {
         super.tick();
         if (level() instanceof ServerLevel server) {
-            if (tickCount % 4 == 1) {
-                SylvanGuardian.ring(server, goal, RADIUS);
-            }
             if (tickCount > FLIGHT * 3) {
                 discard();
             }
+            server.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), getX(), getY() + 0.4, getZ(), 1, 0.3, 0.3, 0.3, 0.01);
+            server.sendParticles(ParticleContent.BARK_CHIP.get(), getX(), getY() + 0.4, getZ(), 1, 0.4, 0.4, 0.4, 0.05);
         }
     }
 
@@ -94,7 +95,12 @@ public final class HurledStone extends ThrowableItemProjectile {
                 victim.hurtMarked = true;
             }
         }
-        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ForestArena.rubble()), at.x, at.y + 0.3, at.z, 80, 1.4, 0.4, 1.4, 0.15);
+        for (int i = 0; i < 24; i++) {
+            final double a = i * Math.PI / 12;
+            server.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), at.x + Math.cos(a), at.y + 0.3, at.z + Math.sin(a), 0, Math.cos(a), 0.25, Math.sin(a), 0.16);
+        }
+        server.sendParticles(ParticleContent.BARK_CHIP.get(), at.x, at.y + 0.4, at.z, 40, 0.8, 0.3, 0.8, 0.35);
+        server.sendParticles(ParticleContent.shard(owner instanceof SylvanGuardian guardian && guardian.awakened()), at.x, at.y + 0.4, at.z, 24, 0.6, 0.3, 0.6, 0.4);
         playSound(SoundContent.GUARDIAN_SLAM.get(), 1.2f, 1.4f);
         discard();
     }

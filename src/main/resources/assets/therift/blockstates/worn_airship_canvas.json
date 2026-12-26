@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/worn_airship_canvas_0",
+        "weight": 6
+      },
+      {
+        "model": "therift:block/worn_airship_canvas_1",
+        "weight": 6
+      },
+      {
+        "model": "therift:block/worn_airship_canvas_2",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/worn_airship_canvas_3",
+        "weight": 1
+      }
+    ]
+  }
+}

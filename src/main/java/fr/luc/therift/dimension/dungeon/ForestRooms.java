@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  */
 final class ForestRooms {
     enum Room {
-        HALL(Form.NAVE), TOMBS(Form.CROSS), STATUES(Form.ROUND), GARDEN(Form.OCTAGON), OSSUARY(Form.ROUND), CHAPEL(Form.NAVE),
+        HALL(Form.NAVE), TOMBS(Form.NAVE), STATUES(Form.ROUND), GARDEN(Form.OCTAGON), OSSUARY(Form.ROUND), CHAPEL(Form.NAVE),
         COLLAPSE(Form.CAVE), PIT(Form.OCTAGON), MINE(Form.CAVE), CAMP(Form.CAVE), MUSHROOMS(Form.CAVE), ROOTS(Form.CAVE),
         BOOKS(Form.BOX), POOL(Form.OCTAGON), SCRIPTORIUM(Form.NAVE), LABYRINTH(Form.BOX),
         CELLS(Form.BOX), WORKSHOP(Form.NAVE), GUARD(Form.OCTAGON), FORGE(Form.ROUND);
@@ -53,8 +53,11 @@ final class ForestRooms {
         this.plan = dungeon.plan;
     }
 
+    private List<Door> doors;
+
     void build(Room room, int x0, int z0, int x1, int z1, int y, int high, List<Door> doors) {
         this.kind = room;
+        this.doors = doors;
         this.x0 = x0;
         this.z0 = z0;
         this.x1 = x1;
@@ -154,7 +157,7 @@ final class ForestRooms {
             for (int a = -A + 1; a < A; a++) {
                 if (Math.floorMod((fx + fz) * a, 6) == 3) {
                     for (int s : new int[]{1 - B, B - 1}) {
-                        for (int h = 0; h < 6; h++) {
+                        for (int h = 0; h < (kind == Room.TOMBS ? 10 : 6); h++) {
                             put(a, s, h, d.pillar);
                         }
                     }
@@ -276,6 +279,9 @@ final class ForestRooms {
                 }
             }
         }
+        if (kind == Room.TOMBS) {
+            return;
+        }
         for (int x = mx - 7; x <= mx + 7; x += 7) {
             for (int z = mz - 7; z <= mz + 7; z += 7) {
                 hang(x, z, Math.min(6, ceiling(x, z) - 2), d.lamp);
@@ -364,7 +370,11 @@ final class ForestRooms {
         }
     }
 
-    /** Croix de tombeaux autour d'un gisant pose sur une grille eclairee par-dessous. */
+    /**
+     * Mausolee du gisant ({@link DungeonTomb}) : la plus grande salle des cryptes (demande de Luc, 26 decembre 2026). La tombe est au milieu,
+     * sur une grille eclairee par-dessous, sous un dais a quatre piliers et un cristal suspendu ; un colosse la regarde de chaque bout.
+     * Le gisant et la grille ne changent pas de place : l'escalier de l'atelier oublie est dessous ({@link CryptArena}).
+     */
     private void tombs() {
         disc(4.3, -2, d.lamp);
         disc(4.3, -1, d.grate);
@@ -372,26 +382,109 @@ final class ForestRooms {
         box(-2, 0, 1, 2, 0, 1, d.chiseled);
         put(2, 0, 2, d.smooth);
         put(-1, 0, 2, d.cluster);
-        for (int a = -A + 2; a <= A - 2; a++) {
-            for (int s = -B + 2; s <= B - 2; s++) {
-                final int ax = Math.abs(a), as = Math.abs(s);
-                // sarcophages dans les quatre bras, de part et d'autre du passage
-                if (ax > 5 && (as == 3 || as == 4) && ax % 4 != 1 || as > 5 && (ax == 3 || ax == 4) && as % 4 != 1) {
-                    final boolean head = (ax > as ? ax : as) % 4 == 2;
-                    put(a, s, 0, head ? d.chiseled : d.smooth);
-                    put(a, s, 1, d.random.nextInt(6) == 0 ? AIR : head ? d.tileSlab : d.brickSlab);
+        plan.tomb = new BlockPos(wx(0, 0), y + 1, wz(0, 0));
+        // dais : quatre piliers, un cadre de poutres, des lampes aux angles
+        for (int e : new int[]{-1, 1}) {
+            for (int f : new int[]{-1, 1}) {
+                box(Math.min(5 * e, 6 * e), Math.min(5 * f, 6 * f), 0, Math.max(5 * e, 6 * e), Math.max(5 * f, 6 * f), 0, d.chiseled);
+                box(Math.min(5 * e, 6 * e), Math.min(5 * f, 6 * f), 1, Math.max(5 * e, 6 * e), Math.max(5 * f, 6 * f), 8, d.pillar);
+                put(5 * e, 5 * f, 8, d.lamp);
+                put(6 * e, 6 * f, 11, d.lamp);
+            }
+            box(Math.min(5 * e, 6 * e), -6, 9, Math.max(5 * e, 6 * e), 6, 9, d.smooth);
+            box(-6, Math.min(5 * e, 6 * e), 9, 6, Math.max(5 * e, 6 * e), 9, d.smooth);
+            box(6 * e, -6, 10, 6 * e, 6, 10, d.chiseled);
+            box(-6, 6 * e, 10, 6, 6 * e, 10, d.chiseled);
+        }
+        // cristal suspendu au-dessus du gisant : on le voit des deux portes
+        for (int h = 6; h <= 14; h++) {
+            final int r = h < 9 ? (h - 5) / 2 + (h == 8 ? 1 : 0) : (14 - h + 1) / 2;
+            for (int a = -r; a <= r; a++) {
+                for (int s = -r; s <= r; s++) {
+                    if (Math.abs(a) + Math.abs(s) <= r) {
+                        put(a, s, h, a == 0 && s == 0 && h % 3 == 1 ? d.lamp : d.crystal);
+                    }
                 }
             }
         }
-        // niches a ossements dans les massifs d'angle
-        for (int x = x0 + 1; x < x1; x++) {
-            for (int z = z0 + 1; z < z1; z++) {
-                if (!inside(x, z) && (inside(x + 1, z) || inside(x - 1, z) || inside(x, z + 1) || inside(x, z - 1)) && (x + z) % 2 == 0) {
-                    plan.set(x, y + 1, z, Blocks.BONE_BLOCK.defaultBlockState());
-                    plan.set(x, y + 4, z, d.bone);
+        for (int h = 15; h <= high && plan.air(wx(0, 0), y + h, wz(0, 0)); h++) {
+            put(0, 0, h, Blocks.CHAIN.defaultBlockState());
+        }
+        for (int e : new int[]{-1, 1}) {
+            // de chaque porte a la tombe : allee dans l'axe, linteau entre les deux colonnes de l'entree
+            for (int s = 5; s < B; s++) {
+                box(-2, e * s, -1, 2, e * s, -1, d.smooth);
+                put(-3, e * s, -1, s % 3 == 0 ? d.lamp : d.chiseled);
+                put(3, e * s, -1, s % 3 == 0 ? d.lamp : d.chiseled);
+            }
+            box(-3, e * (B - 1), 6, 3, e * (B - 1), 7, d.chiseled);
+            put(0, e * (B - 1), 6, d.lamp);
+            // allee eclairee, de la tombe au colosse
+            for (int a = 8; a <= 16; a++) {
+                box(e * a, -2, -1, e * a, 2, -1, d.smooth);
+                put(e * a, -3, -1, a % 4 == 0 ? d.lamp : d.chiseled);
+                put(e * a, 3, -1, a % 4 == 0 ? d.lamp : d.chiseled);
+            }
+            colossus(e);
+            // sarcophages le long des murs
+            for (int a = 6; a <= 18; a++) {
+                for (int s : new int[]{-9, -8, 8, 9}) {
+                    if (a % 4 != 1) {
+                        put(e * a, s, 0, a % 4 == 2 ? d.chiseled : d.smooth);
+                        put(e * a, s, 1, d.random.nextInt(8) == 0 ? AIR : a % 4 == 2 ? d.tileSlab : d.brickSlab);
+                    }
+                }
+            }
+            // niches a ossements entre les colonnes, lampes de part et d'autre du colosse
+            for (int a = 5; a < A; a++) {
+                for (int s : new int[]{-B, B}) {
+                    if (a % 6 != 3 && a % 2 == 0) {
+                        carve(e * a, s, 1, d.bone);
+                        carve(e * a, s, 3, d.lamp);
+                        carve(e * a, s, 7, d.bone);
+                    }
+                }
+            }
+            for (int s : new int[]{-8, 8}) {
+                for (int h = 2; h <= 10; h += 4) {
+                    carve(e * A, s, h, d.lamp);
                 }
             }
         }
+    }
+
+    /** Gardien de pierre de seize blocs, les mains sur son epee, tourne vers la tombe ; {@code e} : le bout de la salle. */
+    private void colossus(int e) {
+        final BlockState stone = d.smooth;
+        final int back = 22;
+        side(e, 17, back, -5, 5, 0, 0, d.tiles);
+        side(e, 18, back, -4, 4, 1, 1, d.chiseled);
+        // epee plantee devant lui
+        side(e, 18, 18, 0, 0, 2, 7, d.pillar);
+        side(e, 18, 18, -1, 1, 8, 8, d.chiseled);
+        put(e * 18, 0, 9, d.crystal);
+        for (int f : new int[]{-1, 1}) {
+            side(e, 20, 21, Math.min(2 * f, 3 * f), Math.max(2 * f, 3 * f), 2, 6, d.pillar);
+            side(e, 20, 21, 4 * f, 4 * f, 8, 12, stone);
+            side(e, 19, 19, Math.min(2 * f, 4 * f), Math.max(2 * f, 4 * f), 8, 8, stone);
+            side(e, 18, 18, 2 * f, 2 * f, 8, 8, stone);
+            put(e * 20, 4 * f, 13, d.cluster);
+            // ramure du gardien
+            put(e * 20, 2 * f, 15, d.bone);
+            put(e * 20, 3 * f, 16, d.bone);
+            put(e * 20, 3 * f, 15, d.bone);
+        }
+        side(e, 20, 21, -3, 3, 7, 12, stone);
+        side(e, 20, 20, -2, 2, 7, 7, d.chiseled);
+        put(e * 20, 0, 10, d.lamp);
+        side(e, 19, 21, -1, 1, 13, 15, stone);
+        put(e * 19, -1, 14, d.lamp);
+        put(e * 19, 1, 14, d.lamp);
+        put(e * 19, 0, 15, d.chiseled);
+    }
+
+    private void side(int e, int a0, int a1, int s0, int s1, int h0, int h1, BlockState state) {
+        box(e > 0 ? a0 : -a1, s0, h0, e > 0 ? a1 : -a0, s1, h1, state);
     }
 
     /** Rotonde : colosse de huit blocs au milieu, douze bustes autour. */
@@ -613,7 +706,7 @@ final class ForestRooms {
         }
     }
 
-    /** Mine : portiques de bois, veines a l'air, chevalement et cage au-dessus du puits de travail. */
+    /** Mine : portiques de bois, veines a l'air, chevalement et cage au-dessus du puits de travail ; des filons pour apres la victoire. */
     private void mine() {
         for (int a = -A + 4; a <= A - 4; a += 5) {
             for (int s : new int[]{-5, 5}) {
@@ -642,23 +735,50 @@ final class ForestRooms {
         }
         put(0, 0, 2, b("rich_rift_ore"));
         put(0, 0, 0, d.grate);
-        final String[] ores = {"rift_iron_ore", "rift_redstone_ore", "rift_iron_ore", "rift_copper_ore", "ember_crystal_ore"};
-        for (int i = 0; i < 9; i++) {
-            final int x = d.between(x0 + 1, x1 - 1), z = d.between(z0 + 1, z1 - 1);
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    for (int k = 0; k < 4; k++) {
-                        if (!inside(x + dx, z + dz) && x + dx > x0 && x + dx < x1 && z + dz > z0 && z + dz < z1 && d.random.nextInt(3) == 0) {
-                            plan.set(x + dx, y + k, z + dz, b(ores[i % ores.length]));
-                        }
-                    }
-                }
-            }
-        }
+        veins(doors);
         for (int i = 0; i < 5; i++) {
             final int a = d.between(-A + 4, A - 4), s = i % 2 == 0 ? B - 4 : -B + 4;
             box(a, s, 0, a + 1, s, 0, d.gravel);
             put(a, s, 1, d.gravel);
+        }
+    }
+
+    /** Filons de la mine, les plus precieux d'abord : si les portes prennent de la place, ce sont les derniers qui manquent. */
+    private static final String[] VEINS = {"rift_lapis_ore", "rift_gold_ore", "rich_rift_ore", "rift_iron_ore", "rift_redstone_ore", "rift_zinc_ore",
+            "rift_copper_ore", "ember_crystal_ore"};
+
+    /** De vrais filons, qui affleurent aux parois et s'enfoncent de six blocs ; ils ne se minent qu'apres le match retour contre le gardien. */
+    private void veins(List<Door> doors) {
+        int n = 0;
+        for (int i = 0; i < 12 && n < VEINS.length; i++) {
+            // d'un cote puis de l'autre, pour que les filons precieux ne soient pas tous ensemble
+            final double t = Math.toRadians(15 + 30 * (i * 5 % 12)), dx = Math.cos(t), dz = Math.sin(t);
+            double r = 3;
+            while (inside((int) Math.round(mx + dx * r), (int) Math.round(mz + dz * r))) {
+                r += 0.5;
+            }
+            final double wall = r;
+            if (doors.stream().anyMatch(door -> Math.hypot(mx + dx * wall - door.x, mz + dz * wall - door.z) < 5.5)) {
+                continue;
+            }
+            final BlockState ore = b(VEINS[n]);
+            final double long2 = n == 2 ? 2 : 4, h = 2 + n % 3 * 0.5;
+            n++;
+            final double cx = mx + dx * (r + 2), cz = mz + dz * (r + 2);
+            for (int x = (int) cx - 6; x <= cx + 6; x++) {
+                for (int z = (int) cz - 6; z <= cz + 6; z++) {
+                    if (inside(x, z)) {
+                        continue;
+                    }
+                    for (int k = -2; k <= 6; k++) {
+                        final double along = (x - cx) * dx + (z - cz) * dz, side = (z - cz) * dx - (x - cx) * dz, up = k - h + along * 0.35;
+                        if (along * along / (long2 * long2) + side * side / 5 + up * up / 5 < 1 && d.random.nextInt(4) > 0 && !plan.air(x, y + k, z)) {
+                            plan.set(x, y + k, z, ore);
+                            plan.veins.add(new BlockPos(x, y + k, z));
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -806,17 +926,26 @@ final class ForestRooms {
             put(A - 4, B - 6 - w, 6, AIR);
             box(A - 5, B - 6 - w, 0, A - 5, B - 6 - w, 4, d.bone);
         }
-        disc(2.4, 0, d.smooth);
-        put(0, 0, 1, d.pillar);
+        // au milieu, la table d'enchantement dans son alcove de livres ; elle dort tant que le gardien vit
+        disc(3.2, 0, d.smooth);
+        put(-3, 0, 0, stair(ahead()));
+        for (int s = -2; s <= 2; s++) {
+            box(2, s, 1, 2, s, 2, Math.abs(s) == 2 ? d.bone : Blocks.BOOKSHELF.defaultBlockState());
+        }
+        for (int s : new int[]{-2, 2}) {
+            box(-1, s, 1, 1, s, 2, Blocks.BOOKSHELF.defaultBlockState());
+            put(2, s, 3, d.lamp);
+        }
+        put(0, 0, 1, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        plan.library = new BlockPos(wx(0, 0), y + 1, wz(0, 0));
+        // sphere armillaire suspendue au-dessus
         for (int i = 0; i < 24; i++) {
             final double t = i * Math.PI / 12;
             final int p = (int) Math.round(2.6 * Math.cos(t)), q = (int) Math.round(2.6 * Math.sin(t));
-            put(p, q, 4, d.grate);
-            put(p, 0, 4 + q, d.grate);
+            put(p, q, 8, d.grate);
+            put(p, 0, 8 + q, d.grate);
         }
-        put(0, 0, 4, d.crystalLight());
-        put(0, 0, 3, d.brickWall);
-        put(0, 0, 2, d.brickWall);
+        put(0, 0, 8, d.crystalLight());
     }
 
     /** Bains : bassin a gradins, fontaine et gardienne de pierre, piliers dans l'eau. */
@@ -1081,14 +1210,5 @@ final class ForestRooms {
             put(p[0], p[1], 0, p[0] > 0 ? Blocks.DAMAGED_ANVIL.defaultBlockState() : Blocks.SMITHING_TABLE.defaultBlockState());
             put(p[0], p[1] + (p[1] > 0 ? 1 : -1), 0, p[0] > 0 ? Blocks.CAULDRON.defaultBlockState() : d.planks);
         }
-        // atelier ancien, tourne vers les portes : il se rallume quand le gardien tombe
-        for (int k = -1; k <= 1; k += 2) {
-            put(-5, 5 + k, 0, d.chiseled);
-            put(-5, 5 + k, 1, d.lamp);
-        }
-        put(-5, 5, 0, d.chiseled);
-        put(-5, 5, 1, ForestDungeon.b("rift_workshop").setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
-                Direction.getNearest(-fx, 0, -fz)));
-        plan.forge = new BlockPos(wx(-5, 5), y + 1, wz(-5, 5));
     }
 }

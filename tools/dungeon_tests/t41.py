@@ -32,5 +32,5 @@ for l in L:
         acts[f'p{m[3]} {m[2]}'] += 1
         if before != m[5] or m[2] in ('IMMORTAL', 'GATHER'): print(m[1], f'p{m[3]}', m[2], m[5] + '/' + m[6])
         before = m[5]
-    elif re.search('Enigme|enigme :|vaincu|abris|degats recus|Exception|ERROR', l): print('  ', l[l.find(']: ') + 3:][:400])
+    elif re.search('Enigme|enigme :|vaincu|abris|masque|degats recus|Exception|ERROR', l): print('  ', l[l.find(']: ') + 3:][:400])
 print(dict(acts)); r('dbot fight 0 0')

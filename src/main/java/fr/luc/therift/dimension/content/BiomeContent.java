@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -63,7 +62,7 @@ public final class BiomeContent {
             soft(MapColor.COLOR_GREEN, SoundType.MOSS, 0.1f));
     public static final DeferredBlock<CarpetBlock> RIFT_MOSS_CARPET = block("rift_moss_carpet", CarpetBlock::new,
             carpet(MapColor.COLOR_GREEN));
-    public static final DeferredBlock<VineBlock> RIFT_IVY = block("rift_ivy", VineBlock::new,
+    public static final DeferredBlock<RiftIvyBlock> RIFT_IVY = block("rift_ivy", RiftIvyBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollission().randomTicks()
                     .strength(0.2f).sound(SoundType.VINE).ignitedByLava().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<HangingPlantBodyBlock> HANGING_ROOTS_PLANT = BLOCKS.register("hanging_roots_plant",

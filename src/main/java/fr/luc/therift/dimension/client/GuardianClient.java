@@ -52,25 +52,13 @@ public final class GuardianClient {
         event.registerEntityRenderer(RiftCreatures.SYLVAN_GUARDIAN.get(), GuardianRenderer::new);
         event.registerEntityRenderer(RiftCreatures.ROOT_SPIKE.get(), SpikeRenderer::new);
         event.registerEntityRenderer(RiftCreatures.BARK_GOLEM.get(), GolemRenderer::new);
-        // un bloc pose au sol est dessine au quart de sa taille : le rocher fait un bloc et demi
-        event.registerEntityRenderer(RiftCreatures.HURLED_STONE.get(),
-                context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 6f, false));
+        event.registerEntityRenderer(RiftCreatures.HURLED_STONE.get(), BossEffects.BoulderRenderer::new);
     }
 
     private static void play(HierarchicalModel<?> model, AnimationDefinition animation, float ticks, float weight) {
         if (animation != null && weight > 0) {
             KeyframeAnimations.animate(model, animation, (long) (Math.max(0, ticks) * 50), weight, new Vector3f());
         }
-    }
-
-    /** Les attaques a distance reprennent des animations existantes : bras abattus pour le rocher, rugissement pour les eclats et le souffle. */
-    private static String pose(SylvanGuardian.Action action) {
-        return switch (action) {
-            case IMMORTAL, GATHER -> "roots";
-            case HURL -> "slam";
-            case VOLLEY, BURST -> "roar";
-            default -> action.name().toLowerCase(Locale.ROOT);
-        };
     }
 
     private static final class GuardianModel extends HierarchicalModel<SylvanGuardian> {
@@ -96,7 +84,7 @@ public final class GuardianClient {
             }
             final SylvanGuardian.Action action = guardian.action();
             final float since = guardian.since(partial);
-            if (action == SylvanGuardian.Action.IDLE) {
+            if (action == SylvanGuardian.Action.IDLE || action == SylvanGuardian.Action.RETURN || action == SylvanGuardian.Action.RETREAT) {
                 final float walk = Math.min(1, stride * 2.5f);
                 play(this, animations.get("idle"), age, 1 - walk);
                 play(this, animations.get("walk"), step * 2.4f, walk);
@@ -104,10 +92,22 @@ public final class GuardianClient {
                     head.yRot += Mth.clamp(headYaw, -40, 40) * Mth.DEG_TO_RAD;
                     head.xRot += headPitch * Mth.DEG_TO_RAD * 0.5f;
                 });
+            } else if (action == SylvanGuardian.Action.CHARGE) {
+                // une seconde d'elan, puis la course
+                if (since < 20) {
+                    play(this, animations.get("charge_start"), since, 1);
+                } else {
+                    play(this, animations.get("charge"), since - 20, 1);
+                }
+            } else if (action == SylvanGuardian.Action.IMMORTAL) {
+                play(this, animations.get("rooted"), since, Math.min(1, since / 10));
+            } else if (action == SylvanGuardian.Action.RECHARGE) {
+                play(this, animations.get(since < 20 ? "recharge_start" : "recharge"), since < 20 ? since : since - 20, 1);
+            } else if (action == SylvanGuardian.Action.STUNNED && guardian.unplugged()) {
+                // les bobines viennent de lacher : le sursaut finit la ou commence l'etourdissement
+                play(this, animations.get(since < 20 ? "recharge_break" : "stunned"), since < 20 ? since : since - 20, 1);
             } else {
-                // enracine : l'animation des racines, en boucle
-                final boolean rooted = action == SylvanGuardian.Action.IMMORTAL || action == SylvanGuardian.Action.GATHER;
-                play(this, animations.get(pose(action)), rooted ? since % 70 : since, 1);
+                play(this, animations.get(action.name().toLowerCase(Locale.ROOT)), since, 1);
             }
             // derniere phase : l'ecorce se referme sur le coeur, meme quand les animations l'ouvrent
             if (guardian.sealed()) {
@@ -121,7 +121,9 @@ public final class GuardianClient {
         private static final ResourceLocation TEXTURE = TheRift.id("textures/entity/sylvan_guardian.png");
         private static final RenderType GLOW = RenderType.eyes(TheRift.id("textures/entity/sylvan_guardian_glow.png"));
 
-        private static final ResourceLocation SHELL = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither_armor.png");
+        /** Match retour : la meme machine, abimee (demande de Luc du 25 decembre 2026). */
+        private static final ResourceLocation REACTIVATED = TheRift.id("textures/entity/sylvan_guardian_reactivated.png");
+        private static final RenderType REACTIVATED_GLOW = RenderType.eyes(TheRift.id("textures/entity/sylvan_guardian_reactivated_glow.png"));
 
         GuardianRenderer(EntityRendererProvider.Context context) {
             super(context, new GuardianModel(context.bakeLayer(GUARDIAN)), 2.4f);
@@ -130,20 +132,52 @@ public final class GuardianClient {
                 public RenderType renderType() {
                     return GLOW;
                 }
+
+                @Override
+                public void render(PoseStack stack, MultiBufferSource buffers, int light, SylvanGuardian guardian, float step, float stride,
+                                   float partial, float age, float headYaw, float headPitch) {
+                    // la machine eteinte n'a aucune lueur
+                    if (guardian.awakened() && guardian.action() != SylvanGuardian.Action.SLEEP) {
+                        getParentModel().renderToBuffer(stack, buffers.getBuffer(REACTIVATED_GLOW), 0xF00000, OverlayTexture.NO_OVERLAY);
+                    } else if (!guardian.awakened()) {
+                        super.render(stack, buffers, light, guardian, step, stride, partial, age, headYaw, headPitch);
+                    }
+                    // coup critique sur le coeur : toutes ses lueurs flamboient un instant
+                    final float flash = guardian.critFlash(partial);
+                    for (int i = 0; i < 2 && flash > 0; i++) {
+                        final int v = (int) (255 * flash);
+                        getParentModel().renderToBuffer(stack, buffers.getBuffer(guardian.awakened() ? REACTIVATED_GLOW : GLOW), 0xF00000,
+                                OverlayTexture.NO_OVERLAY, 0xFF000000 | v << 16 | v << 8 | v);
+                    }
+                }
             });
-            // coque de cristal pendant l'enigme et la derniere phase (elle tombe quand un pilier l'assomme) : comme l'armure du Wither
+            // coque de cristal pendant l'enigme et la phase des charges (elle tombe quand un pilier l'assomme)
             addLayer(new RenderLayer<>(this) {
                 @Override
                 public void render(PoseStack stack, MultiBufferSource buffers, int light, SylvanGuardian guardian, float step, float stride,
                                    float partial, float age, float headYaw, float headPitch) {
-                    if (guardian.action() == SylvanGuardian.Action.IMMORTAL
+                    if (guardian.action() == SylvanGuardian.Action.IMMORTAL || guardian.action() == SylvanGuardian.Action.RECHARGE || guardian.action() == SylvanGuardian.Action.RETREAT
                             || guardian.sealed() && guardian.action() != SylvanGuardian.Action.STUNNED && guardian.deathTime == 0) {
                         final float shift = age * 0.01f % 1;
                         stack.pushPose();
                         stack.scale(1.04f, 1.02f, 1.04f);
-                        getParentModel().renderToBuffer(stack, buffers.getBuffer(RenderType.energySwirl(SHELL, shift, shift)), light,
-                                OverlayTexture.NO_OVERLAY, 0xFF60D8E8);
+                        getParentModel().renderToBuffer(stack, buffers.getBuffer(BossEffects.shell(guardian.awakened(), shift)), light,
+                                OverlayTexture.NO_OVERLAY, 0xFFB0B0B0);
                         stack.popPose();
+                    }
+                }
+            });
+            final BossEffects.Carried carried = new BossEffects.Carried(context);
+            addLayer(new RenderLayer<>(this) {
+                @Override
+                public void render(PoseStack stack, MultiBufferSource buffers, int light, SylvanGuardian guardian, float step, float stride,
+                                   float partial, float age, float headYaw, float headPitch) {
+                    if (guardian.deathTime == 0) {
+                        if (guardian.awakened()) {
+                            ZoneRenderer.hands(guardian, stack.last().pose().transformPosition(BossEffects.Carried.tip(getParentModel().root(), "left")),
+                                    stack.last().pose().transformPosition(BossEffects.Carried.tip(getParentModel().root(), "right")));
+                        }
+                        carried.render(getParentModel().root(), guardian.action(), guardian.since(partial) / 20, BossEffects.tint(guardian), stack, buffers, light, getTextureLocation(guardian));
                     }
                 }
             });
@@ -151,7 +185,7 @@ public final class GuardianClient {
 
         @Override
         public ResourceLocation getTextureLocation(SylvanGuardian entity) {
-            return TEXTURE;
+            return entity.awakened() ? REACTIVATED : TEXTURE;
         }
 
         /** Sa mort est une animation, pas une bascule sur le cote. */
@@ -206,12 +240,26 @@ public final class GuardianClient {
         private static final ResourceLocation TEXTURE = TheRift.id("textures/entity/bark_golem.png");
         private static final RenderType GLOW = RenderType.eyes(TheRift.id("textures/entity/bark_golem_glow.png"));
 
+        private static final RenderType CHARGE = RenderType.eyes(TEXTURE);
+
         GolemRenderer(EntityRendererProvider.Context context) {
             super(context, new GolemModel(context.bakeLayer(GOLEM)), 0.4f);
             addLayer(new EyesLayer<>(this) {
                 @Override
                 public RenderType renderType() {
                     return GLOW;
+                }
+
+                @Override
+                public void render(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light, BarkGolem golem,
+                                   float step, float stride, float partial, float age, float headYaw, float headPitch) {
+                    super.render(pose, buffers, light, golem, step, stride, partial, age, headYaw, headPitch);
+                    if (golem.isCharged() && !golem.isCrumbling()) {
+                        // charge : le bleu des bobines allumees court sur toute l'ecorce
+                        final int beat = (int) (110 + 70 * Mth.sin(age * 0.6f));
+                        getParentModel().renderToBuffer(pose, buffers.getBuffer(CHARGE), 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                                0xFF000000 | beat / 4 << 16 | beat * 3 / 4 << 8 | beat);
+                    }
                 }
             });
         }
@@ -253,6 +301,9 @@ public final class GuardianClient {
     private static final class SpikeRenderer extends EntityRenderer<RootSpike> {
         private static final ResourceLocation TEXTURE = TheRift.id("textures/entity/petrified_root_spike.png");
         private static final RenderType GLOW = RenderType.eyes(TheRift.id("textures/entity/petrified_root_spike_glow.png"));
+        /** Racines du Gardien reactive : ce qui luit passe au bleu. */
+        private static final ResourceLocation BLUE = TheRift.id("textures/entity/petrified_root_spike_blue.png");
+        private static final RenderType BLUE_GLOW = RenderType.eyes(TheRift.id("textures/entity/petrified_root_spike_blue_glow.png"));
         private final SpikeModel model;
 
         SpikeRenderer(EntityRendererProvider.Context context) {
@@ -264,6 +315,9 @@ public final class GuardianClient {
         public void render(RootSpike spike, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
             final float out = spike.out(partial);
             if (out < 0) {
+                if (out > -RootSpike.WARN) {
+                    ZoneRenderer.root(stack, buffers, 1 + out / RootSpike.WARN);
+                }
                 return;
             }
             stack.pushPose();
@@ -271,14 +325,14 @@ public final class GuardianClient {
             stack.scale(-1, -1, 1);
             stack.translate(0, -1.501f, 0);
             model.rise(out);
-            model.renderToBuffer(stack, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, OverlayTexture.NO_OVERLAY, -1);
-            model.renderToBuffer(stack, buffers.getBuffer(GLOW), light, OverlayTexture.NO_OVERLAY, -1);
+            model.renderToBuffer(stack, buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(spike))), light, OverlayTexture.NO_OVERLAY, -1);
+            model.renderToBuffer(stack, buffers.getBuffer(spike.isBlue() ? BLUE_GLOW : GLOW), light, OverlayTexture.NO_OVERLAY, -1);
             stack.popPose();
         }
 
         @Override
         public ResourceLocation getTextureLocation(RootSpike spike) {
-            return TEXTURE;
+            return spike.isBlue() ? BLUE : TEXTURE;
         }
     }
 }

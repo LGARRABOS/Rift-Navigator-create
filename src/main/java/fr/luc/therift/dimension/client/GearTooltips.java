@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.client;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.GearEffects;
+import fr.luc.therift.dimension.content.ItemContent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -20,8 +21,13 @@ public final class GearTooltips {
     public static void onTooltip(ItemTooltipEvent event) {
         final ItemStack stack = event.getItemStack();
         final String key = stack.is(GearEffects.CRYSTAL_GEAR) ? "rift_crystal_gear"
-                : stack.is(GearEffects.BARK_WEAPONS) ? "petrified_bark_weapon"
+                : stack.is(GearEffects.BARK_WEAPONS) || stack.is(GearEffects.BARK_BOWS) ? "petrified_bark_weapon"
+                : stack.is(GearEffects.BARK_SHIELDS) ? "petrified_bark_shield"
                 : stack.is(GearEffects.BARK_ARMOR) ? "petrified_bark_armor" : null;
+        if (stack.is(ItemContent.CRYSTAL_ARROW.get())) {
+            event.getToolTip().add(Math.min(1, event.getToolTip().size()),
+                    Component.translatable("item.therift.crystal_arrow.hint").withStyle(ChatFormatting.GRAY));
+        }
         if (key != null) {
             event.getToolTip().add(Math.min(1, event.getToolTip().size()),
                     Component.translatable("tooltip.therift." + key).withStyle(ChatFormatting.LIGHT_PURPLE));

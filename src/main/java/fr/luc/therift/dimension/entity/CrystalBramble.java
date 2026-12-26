@@ -65,6 +65,12 @@ public class CrystalBramble extends RiftMonster {
         return tickCount - changedAt + partial;
     }
 
+    /** Enracinee : elle ne recule pas. */
+    @Override
+    public boolean flyTo(Vec3 to) {
+        return true;
+    }
+
     private void phase(byte phase, int duration) {
         entityData.set(PHASE, phase);
         ticks = duration;

@@ -29,16 +29,18 @@ public final class DungeonRebuild {
 
     public static void begin(ServerLevel level, DungeonSite site) {
         ForestArena.reopen(level, site.toWorld(ForestDungeon.ARENA_X, ForestDungeon.ARENA_Y, ForestDungeon.ARENA_Z));
+        CryptArena.dismiss(level, site);
         final DungeonData data = DungeonData.get(level);
         final DungeonData.State state = data.of(site);
         state.sources = 0;
+        state.lessons = 0;
         state.turns = null;
-        state.open = state.defeated = false;
+        state.open = state.defeated = state.tomb = state.rematch = false;
         data.setDirty();
     }
 
     /** Blocs dont le relief est fait, sous les plantes et les arbres. */
-    private static final TagKey<Block> TERRAIN = TagKey.create(Registries.BLOCK, TheRift.id("carver_replaceable"));
+    static final TagKey<Block> TERRAIN = TagKey.create(Registries.BLOCK, TheRift.id("carver_replaceable"));
 
     private static int ground(ServerLevel level, int x, int z) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -124,6 +126,41 @@ public final class DungeonRebuild {
         }
     }
 
+    /** Troncon ou la roche du donjon peut descendre plus bas que l'ile. */
+    public static boolean deep(DungeonSite site, ChunkPos chunk) {
+        for (int i = 0; i <= 16; i += 4) {
+            for (int j = 0; j <= 16; j += 4) {
+                if (site.underside(chunk.getMinBlockX() + i, chunk.getMinBlockZ() + j) < DungeonSite.BASE + 38) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Dessous de l'ile, dans l'emprise et autour : la roche descend jusqu'au fond voulu. Avant le 26 decembre 2026 elle s'arretait
+     * net au bord de l'emprise. Rien n'est retire, et les grottes ne sont pas comblees : on part d'en bas, jusqu'au premier bloc de terrain.
+     */
+    public static void deepen(ServerLevel level, DungeonSite site, ChunkPos chunk) {
+        level.getChunk(chunk.x, chunk.z);
+        final BlockState rock = BuiltInRegistries.BLOCK.get(TheRift.id("rift_slate")).defaultBlockState();
+        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
+            for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
+                final int from = (int) Math.ceil(site.underside(x, z)), end = DungeonSite.BASE + ForestDungeon.SURFACE - 16;
+                int to = level.getMinBuildHeight();
+                while (to < end && level.getBlockState(pos.set(x, to, z)).isAir()) {
+                    to++;
+                }
+                // colonne vide : hors de l'ile
+                for (int y = from; y < to && to < end; y++) {
+                    level.setBlock(pos.set(x, y, z), rock, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
+    }
+
     public static void chunk(ServerLevel level, DungeonSite site, ChunkPos chunk) {
         level.getChunk(chunk.x, chunk.z);
         final int low = DungeonSite.BASE + DungeonPlan.MIN_Y, high = low + DungeonPlan.SIZE_Y;
@@ -146,15 +183,18 @@ public final class DungeonRebuild {
                     pos.set(x, y, z);
                     final short code = plan.code(lx, y - DungeonSite.BASE, lz);
                     final BlockState old = level.getBlockState(pos);
+                    // la bibliotheque etait ici, sous les cryptes, avant le 26 decembre 2026 : ni livres ni coffre mures dans la roche
+                    final int ly = y - DungeonSite.BASE;
+                    final boolean moved = code <= DungeonPlan.SHELL && lx >= 92 && lx <= 118 && lz >= 21 && lz <= 48 && ly >= 6 && ly <= 22 && !old.is(TERRAIN);
                     if (old.hasBlockEntity()) {
                         // vide avant d'etre remplace : rien ne tombe par terre
-                        if (code != DungeonPlan.NOTHING || old.is(OLD)) {
+                        if (code != DungeonPlan.NOTHING || old.is(OLD) || moved) {
                             Clearable.tryClear(level.getBlockEntity(pos));
                             level.removeBlockEntity(pos);
                         }
                     }
                     // l'ancien plan depassait ici : rebouche
-                    if (code == DungeonPlan.NOTHING && y < ground && y >= bottom && (old.isAir() || !old.getFluidState().isEmpty() || old.is(OLD))) {
+                    if (moved || code == DungeonPlan.NOTHING && y < ground && y >= bottom && (old.isAir() || !old.getFluidState().isEmpty() || old.is(OLD))) {
                         level.setBlock(pos, rock, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     }
                 }

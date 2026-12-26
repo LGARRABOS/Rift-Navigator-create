@@ -16,6 +16,8 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -73,6 +75,8 @@ public final class RiftVoice {
         }
     }
 
+    /** Fermeture de l'oeil chez le client (30 ticks), et une seconde pour se remettre. */
+    private static final int SKIP_TICKS = 50;
     /** Silence avant la voix (ticks). */
     private static final int DELAY_TICKS = 100;
     private static final byte WAITING = 1;
@@ -107,6 +111,7 @@ public final class RiftVoice {
     }
 
     static void register() {
+        VoiceHush.register();
         NeoForge.EVENT_BUS.addListener(RiftVoice::onServerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RiftVoice::onDeath);
         NeoForge.EVENT_BUS.addListener(RiftVoice::onDamage);
@@ -178,6 +183,33 @@ public final class RiftVoice {
         return null;
     }
 
+    /** L'oeil est en train de parler a ce joueur, ou il regarde une cinematique. */
+    public static boolean listening(ServerPlayer player) {
+        return LISTENING.containsKey(player.getUUID());
+    }
+
+    /**
+     * Un generateur de creatures se tait tant que l'oeil parle a un joueur proche et que personne d'autre ne joue autour (demande de Luc,
+     * 26 decembre 2026) ; creatifs et spectateurs ne comptent pas.
+     */
+    public static boolean stopsSpawner(ServerLevel level, BlockPos pos, int range) {
+        if (LISTENING.isEmpty()) {
+            return false;
+        }
+        boolean heard = false;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isAlive() || player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) >= range * range) {
+                continue;
+            }
+            if (listening(player)) {
+                heard = true;
+            } else if (!player.isCreative() && !player.isSpectator()) {
+                return false;
+            }
+        }
+        return heard;
+    }
+
     /** Ni scene en cours, ni scene sur le point de partir (un joueur assis n'en entend pas avant de se lever). */
     static boolean quiet(ServerPlayer player) {
         return !LISTENING.containsKey(player.getUUID()) && (player.isPassenger() || next(player) == null);
@@ -196,6 +228,12 @@ public final class RiftVoice {
             }
             return true;
         });
+        for (UUID id : LISTENING.keySet()) {
+            final ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player != null && player.isAlive()) {
+                VoiceHush.scatter(player, now);
+            }
+        }
         LEAPING.entrySet().removeIf(leap -> {
             if (now < leap.getValue()) {
                 return false;
@@ -272,8 +310,13 @@ public final class RiftVoice {
         final String chat = scene != Scene.DRAGON ? "" : natural ? "message.therift.natural_rifts_awake"
                 : TheRift.jumpsCanFail.getAsBoolean() ? "message.therift.shipwrecks_awake" : "";
         PacketDistributor.sendToPlayer(player, new VoicePayload(lines, chat));
-        RiftTravel.protect(player, scene.ticks());
-        LISTENING.put(player.getUUID(), player.server.getTickCount() + scene.ticks());
+        stage(player, scene.ticks());
+    }
+
+    /** Le client fige ce joueur pour une scene, voix ou cinematique : protege, laisse par les monstres, et tenu s'il est en l'air. */
+    public static void stage(ServerPlayer player, int ticks) {
+        RiftTravel.protect(player, ticks);
+        LISTENING.put(player.getUUID(), player.server.getTickCount() + ticks);
         // La voix attend le sol, mais la commande de debug, ou un saut juste avant l'arrivee du paquet, peuvent la lancer en vol.
         AIRBORNE.add(player.getUUID());
         if (!player.onGround() && !player.isInWater()) {
@@ -283,6 +326,14 @@ public final class RiftVoice {
             allowHold(player, false);
             HELD.remove(player.getUUID());
             LEAPING.put(player.getUUID(), player.server.getTickCount() + LEAP_TICKS);
+        }
+    }
+
+    /** Le joueur passe la scene : elle se ferme chez lui ({@link #SKIP_TICKS}), puis protection, vol prete et recul des monstres s'arretent. */
+    public static void skip(ServerPlayer player) {
+        final int end = player.server.getTickCount() + SKIP_TICKS;
+        if (LISTENING.computeIfPresent(player.getUUID(), (id, old) -> Math.min(old, end)) != null) {
+            RiftTravel.shorten(player, SKIP_TICKS);
         }
     }
 

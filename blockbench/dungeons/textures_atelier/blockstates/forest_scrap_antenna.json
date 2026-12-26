@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "therift:block/atelier/forest_scrap_antenna"
+   },
+   {
+    "model": "therift:block/atelier/forest_scrap_antenna",
+    "y": 90
+   },
+   {
+    "model": "therift:block/atelier/forest_scrap_antenna",
+    "y": 180
+   },
+   {
+    "model": "therift:block/atelier/forest_scrap_antenna",
+    "y": 270
+   }
+  ]
+ }
+}

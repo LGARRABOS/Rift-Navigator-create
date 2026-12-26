@@ -43,6 +43,22 @@ write('loot_table/entities/sylvan_guardian.json', {'type': 'minecraft:entity', '
     {'rolls': 1, 'entries': [item('blueprint', 1, components={'therift:blueprint_machine': 'therift:rift_crusher'})]},
     {'rolls': 1, 'entries': [item('petrified_bark', 1, 8, 14)]},
     {'rolls': 1, 'entries': [item('rift_alloy_ingot', 1, 4, 8)]}]})
+# Tombeau des cryptes, ouvert quand l'ancien gardien est vaincu : le meilleur coffre du donjon.
+LEVELS = {'type': 'minecraft:uniform', 'min': 24, 'max': 32}
+def enchanted(name):
+    return {'type': 'minecraft:item', 'name': name, 'functions': [
+        {'function': 'minecraft:enchant_with_levels', 'levels': LEVELS, 'options': '#minecraft:on_random_loot'}]}
+# Match retour contre le gardien : un coffre par combattant.
+LEVELS = {'type': 'minecraft:uniform', 'min': 32, 'max': 39}
+GEAR = [f'therift:petrified_bark_{n}' for n in ('sword', 'axe', 'pickaxe', 'helmet', 'chestplate', 'leggings', 'boots', 'shield', 'bow')]
+write('loot_table/chests/forest_dungeon/rematch.json', {'type': 'minecraft:chest', 'pools': [
+    {'rolls': 2, 'entries': [enchanted(n) for n in GEAR]},
+    {'rolls': 3, 'entries': [enchanted('minecraft:book')]},
+    {'rolls': 1, 'entries': [item('minecraft:golden_apple', 1, 2, 4)]},
+    {'rolls': 1, 'entries': [item('rift_core', 1, 2, 4)]},
+    {'rolls': 2, 'entries': [item('rift_cell_reinforced', 1, components={'therift:cell_charge': 32})]},
+    {'rolls': 1, 'entries': [item('petrified_bark', 1, 12, 20)]},
+    {'rolls': 1, 'entries': [item('rift_alloy_ingot', 1, 8, 14)]}]})
 print('tables de butin du donjon ecrites')
 
 # --- Piece du mecanisme : icone (blockbench/dungeons/textures), modele, textes ---
@@ -58,77 +74,37 @@ TEXTS = {
     'entity.therift.bark_golem': ('Bark Golem', 'Bark Golem'),
     'item.therift.bark_golem_spawn_egg': ('Bark Golem Spawn Egg', 'Bark Golem Spawn Egg'),
     'block.therift.dungeon_drive': ('Dungeon Drive', 'Dungeon Drive'),
-    'message.therift.arena_closing': ("L'arène se referme dans %s s", 'The arena closes in %s s'),
-    'message.therift.arena_locked': ("Les racines ferment l'arène : plus de fuite", 'Roots seal the arena: no way out'),
-    'message.therift.arena_no_escape': ("Les racines de l'arène retiennent tout ce qui veut partir", 'The roots of the arena hold back anything that tries to leave'),
-    'message.therift.guardian_heart': ('Son cœur est à nu : frappe-le de face !', 'Its heart is exposed: strike from the front!'),
-    'message.therift.guardian_shielded': ("Le Gardien s'enracine : une salle s'est ouverte au bord de l'arène", 'The Guardian takes root: a room has opened at the edge of the arena'),
-    'message.therift.guardian_immortal': ("Rien ne l'atteint : la réponse est dans la salle ouverte", 'Nothing can hurt it: the answer lies in the open room'),
-    'message.therift.guardian_broken': ("L'écorce se brise : frappe son cœur !", 'The bark shatters: strike its heart!'),
-    'message.therift.guardian_final': ("Il se referme sur son cœur : fais-le charger dans un pilier !", 'It closes over its heart: make it charge into a pillar!'),
-    'message.therift.guardian_sealed': ("Rien ne l'atteint : seul un pilier peut le briser", 'Nothing can hurt it: only a pillar can break it'),
-    'message.therift.guardian_cracked': ('Le pilier a fendu le Gardien !', 'The pillar cracked the Guardian!'),
-    'message.therift.guardian_stump': ('Ce pilier est déjà brisé : trouve-en un debout', 'That pillar is already broken: find one still standing'),
-    'message.therift.guardian_gather': ('Cache-toi derrière un pilier !', 'Hide behind a pillar!'),
+    'message.therift.arena_closing': ("L'arène se referme", "The arena is closing"),
+    'message.therift.arena_locked': ("Plus de fuite", "No way out"),
+    'message.therift.arena_no_escape': ("Les racines de l'arène te retiennent", "The roots of the arena hold you back"),
     'message.therift.trial_clock': ('Énigme : %s s', 'Puzzle: %s s'),
-    'message.therift.trial_failed': ("Trop tard : la salle te rejette et le Gardien reprend des forces", 'Too late: the room casts you out and the Guardian regains strength'),
     'entity.therift.hurled_stone': ('Hurled Stone', 'Hurled Stone'),
-    'message.therift.puzzle_wrong': ('Fausse note : écoute les cristaux et recommence', 'Wrong note: listen to the crystals and start again'),
-    'message.therift.dungeon_protected': ('Le gardien de ce lieu protège ses murs', 'The guardian of this place protects its walls'),
-    'message.therift.source_lit': ('%s : source rallumée (%s sur %s). Relie-la au cœur du temple', '%s: source lit again (%s of %s). Link it to the heart of the temple'),
+    'message.therift.dungeon_protected': ("Le Gardien protège ces murs", "The Guardian protects these walls"),
+    'message.therift.source_lit': ("%s : source %s sur %s rallumée. Elle attend d'être reliée au temple", "%s: source %s of %s lit. It waits to be linked to the temple"),
     'message.therift.source_dead': ("Source éteinte : %s. Son levier est au fond de ce quartier", 'Dead source: %s. Its lever is at the far end of that quarter'),
     'message.therift.heart_sources': ('Sources rallumées : %s sur %s. Un levier attend au fond de chaque quartier', 'Sources lit: %s of %s. A lever waits at the far end of each quarter'),
-    'message.therift.heart_linked': ('Sources reliées au cœur : %s sur %s', 'Sources linked to the heart: %s of %s'),
-    'message.therift.forge_asleep': ('La forge dort tant que le Gardien vit', 'The forge sleeps as long as the Guardian lives'),
-    'message.therift.forge_awake': ("La forge du donjon s'est rallumée, dans la première salle des prisons", 'The dungeon forge is burning again, in the first room of the prisons'),
+    'message.therift.heart_linked': ("Sources reliées : %s sur %s", "Sources linked: %s of %s"),
+    'message.therift.forge_asleep': ("L'atelier dort tant que le Gardien vit", 'The workshop sleeps as long as the Guardian lives'),
+    'message.therift.forge_awake': ("Le donjon s'apaise. La bibliothèque s'ouvre derrière l'arène. Le sceau du tombeau des cryptes est rompu", "The dungeon grows quiet. The library opens behind the arena. The seal on the tomb in the crypts is broken"),
+    'message.therift.rematch_won': ("La machine s'est arrêtée pour de bon. La grille de la mine s'est ouverte", "The machine has stopped for good. The gate of the mine has opened"),
+    'message.therift.mine_sealed': ("La grille tient encore à la machine endormie plus bas",
+                                    'The gate is still bound to the machine asleep below'),
+    'message.therift.veins_sealed': ("La machine endormie plus bas tient encore ces filons",
+                                     "The machine sleeping below still holds these veins"),
+    'entity.therift.sylvan_guardian_reactivated': ('Reactivated Guardian', 'Reactivated Guardian'),
+    'message.therift.rematch_warning': ('Cette machine est bien plus forte que la première. Actionne encore le levier pour la réactiver',
+                                        'This machine is far stronger than the first. Pull the lever again to reactivate it'),
+    'message.therift.library_asleep': ('Les livres se taisent tant que le Gardien vit', 'The books keep silent as long as the Guardian lives'),
+    'message.therift.tomb_sealed': ('Ce tombeau reste scellé tant que le Gardien vit', 'This tomb stays sealed as long as the Guardian lives'),
+    'message.therift.tomb_open': ("Le tombeau cachait un escalier", 'The tomb was hiding a staircase'),
     'dungeon.therift.quarter.crypts': ('Cryptes', 'Crypts'),
     'dungeon.therift.quarter.galleries': ('Galeries', 'Galleries'),
     'dungeon.therift.quarter.archives': ('Archives', 'Archives'),
     'dungeon.therift.quarter.prisons': ('Prisons', 'Prisons'),
+    'message.therift.door_wakes': ('La grande porte se réveille', 'The great door awakens'),
     'message.therift.mechanism_open': ('La grande porte est ouverte', 'The great door is open'),
 }
 
-# --- Carnet du dernier gardien : les indices, sur les pupitres (DungeonNotes) ---
-NOTES = {
-    1: (('Notebook, first page', 'Carnet, première page'),
-        ('They called this hamlet Hollow. We were forty to look after the tree. I am the last one, so I write, and I leave a page wherever someone might need it.',
-         "On appelait ce hameau le Creux. Nous étions quarante à veiller sur l'arbre. Je suis le dernier, alors j'écris, et je laisse une page partout où quelqu'un pourrait en avoir besoin."),
-        ('Before leaving, my brothers put out the four sources of the temple, one for each quarter. At the far end of each quarter, a lever lights its own again.',
-         'Avant de partir, mes frères ont éteint les quatre sources du temple, une par quartier. Au fond de chaque quartier, un levier rallume la sienne.')),
-    2: (('Notebook, page of the crypts', 'Carnet, page des cryptes'),
-        ('The Guardian sleeps under the temple. In a room at the edge of its arena, four crystals used to sing it to sleep.',
-         "Le Gardien dort sous le temple. Dans une salle au bord de son arène, quatre cristaux chantaient pour l'endormir."),
-        ('They sing first, always five notes, and then fall silent. Touch them in the same order. One wrong note and they start again: listen, do not hurry.',
-         "Ils chantent d'abord, toujours cinq notes, puis se taisent. Touche-les dans le même ordre. Une fausse note, et ils recommencent : écoute, ne te presse pas.")),
-    3: (('Notebook, page of the galleries', 'Carnet, page des galeries'),
-        ('We dug these galleries to feed the arena. One conduit still runs through a small room there, from one crystal to another.',
-         "Nous avons creusé ces galeries pour nourrir l'arène. Un conduit traverse encore une petite salle là-bas, d'un cristal à l'autre."),
-        ('Its pieces have turned with the quakes. Turn them by hand, starting from the first crystal, until each one touches the next. Sparks run where the current passes.',
-         "Ses morceaux ont tourné avec les secousses. Tourne-les à la main, en partant du premier cristal, jusqu'à ce que chacun touche le suivant. Des étincelles courent là où le courant passe.")),
-    4: (('Notebook, page of the archives', 'Carnet, page des archives'),
-        ('Three steles, three symbols. The fresco behind them tells what each one must show.',
-         'Trois stèles, trois symboles. La fresque derrière elles dit ce que chacune doit montrer.'),
-        ('Each stele copies the symbol straight behind it, the one with as many candles. But each stele drags the next one along: begin with the single candle.',
-         'Chaque stèle recopie le symbole juste derrière elle, celui qui a autant de bougies. Mais chaque stèle entraîne la suivante : commence par celle à une bougie.')),
-    5: (('Notebook, page of the prisons', 'Carnet, page des prisons'),
-        ('Its bark turns blades aside. Its heart does not. It opens when the Guardian tires, after three or four blows, or when it charges into a pillar. Stand in front of it, then strike.',
-         "Son écorce détourne les lames. Son cœur, non. Il s'ouvre quand le Gardien se fatigue, après trois ou quatre coups, ou quand il charge dans un pilier. Place-toi devant lui, et frappe."),
-        ('When it takes root and nothing hurts it any more, leave it. Look for the room that has just opened. But do not linger there: it only bears you for so long, and the Guardian heals if you fail.',
-         "Quand il s'enracine et que plus rien ne le blesse, laisse-le. Cherche la salle qui vient de s'ouvrir. Mais n'y traîne pas : elle ne te supporte qu'un temps, et le Gardien guérit si tu échoues."),
-        ('When it gathers light in its chest, get behind a pillar, even a broken one. Nothing else stops that breath.',
-         "Quand il rassemble la lumière dans sa poitrine, passe derrière un pilier, même brisé. Rien d'autre n'arrête ce souffle."),
-        ('Near its end it closes over its heart, and no blade will do. Put a whole pillar at your back, let it charge, step aside. Enter only when you are ready: the roots close behind you.',
-         "Vers la fin, il se referme sur son cœur, et aucune lame n'y peut rien. Mets un pilier entier derrière toi, laisse-le charger, écarte-toi. N'entre que si tu es prêt : les racines se referment derrière toi.")),
-    6: (('Notebook, page of the temple', 'Carnet, page du temple'),
-        ('Four sources, a single heart. When a source burns, its light runs along the floor and stops where the conduit is broken.',
-         "Quatre sources, un seul cœur. Quand une source brûle, sa lumière court au sol et s'arrête là où le conduit est rompu."),
-        ('Turn the pieces by hand until the light reaches the heart. When all four lines burn, the great door comes undone.',
-         "Tourne les morceaux à la main, jusqu'à ce que la lumière touche le cœur. Quand les quatre lignes brûlent, la grande porte se défait.")),
-}
-for n, (title, *pages) in NOTES.items():
-    TEXTS[f'book.therift.forest_note_{n}.title'] = title[::-1]
-    for p, page in enumerate(pages, 1):
-        TEXTS[f'book.therift.forest_note_{n}.page_{p}'] = page[::-1]
 # --- Voix du boss final a la premiere entree (texte valide par Luc, sans aucun indice) ---
 TEXTS.update({
     'voice.therift.dungeon_forest_1': ("Une forêt morte, et un gardien qui dort dessous. Voilà ce qu'il reste d'elle.",
@@ -142,7 +118,7 @@ for i, lang in enumerate(('fr_fr', 'en_us')):
     p = os.path.join(ASSETS, 'lang', f'{lang}.json')
     with open(p, encoding='utf8') as f:
         obj = json.load(f)
-    for old in [k for k in obj if 'dungeon_mechanism_part' in k or k.split('.')[-1] in ('mechanism_parts', 'mechanism_energy', 'mechanism_holes', 'mechanism_battery')]:
+    for old in [k for k in obj if 'dungeon_mechanism_part' in k or 'forest_note_' in k or k.split('.')[-1] in ('mechanism_parts', 'mechanism_energy', 'mechanism_holes', 'mechanism_battery')]:
         del obj[old]
     obj.update({k: v[i] for k, v in TEXTS.items()})
     with open(p, 'w', encoding='utf8', newline='\n') as f:
@@ -151,7 +127,8 @@ print('piece du mecanisme et textes ecrits')
 
 # --- Moteur cache des engrenages, oeuf du mini golem ---
 write('../../assets/therift/blockstates/dungeon_drive.json', {'variants': {'': {'model': 'therift:block/chiseled_forest_dungeon_bricks'}}})
-write('../../assets/therift/models/item/bark_golem_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
+for egg in ('bark_golem',):
+    write(f'../../assets/therift/models/item/{egg}_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
 
 # --- Sons du combat et des enigmes (fil des sons, valides par Luc le 24 decembre 2026) ---
 SOUNDS = {

@@ -3,6 +3,7 @@ package fr.luc.therift.dimension.dungeon;
 import com.mojang.serialization.MapCodec;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.world.GiantIslands;
+import fr.luc.therift.dimension.world.GiantTerrain;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -84,6 +85,35 @@ public final class DungeonStructure extends Structure {
         }
     }
 
+    /**
+     * Des grottes naturelles s'ouvraient dans la butte, au pied de l'arbre, en trous beants (capture de Luc du 25 decembre 2026) : chaque
+     * colonne creuse sous la surface voulue est rebouchee jusqu'au premier bloc de terrain. Entree et salles du plan ne sont pas touchees.
+     */
+    private static void closeMouths(WorldGenLevel level, DungeonSite site, DungeonPlan plan, BoundingBox box, int flags) {
+        final BlockState rock = BuiltInRegistries.BLOCK.get(TheRift.id("rift_slate")).defaultBlockState(), ash = BuiltInRegistries.BLOCK.get(TheRift.id("rift_ash")).defaultBlockState();
+        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = Math.max(box.minX(), site.cx() - DungeonSite.REACH); x <= Math.min(box.maxX(), site.cx() + DungeonSite.REACH); x++) {
+            for (int z = Math.max(box.minZ(), site.cz() - DungeonSite.REACH); z <= Math.min(box.maxZ(), site.cz() + DungeonSite.REACH); z++) {
+                final int lx = site.localX(x, z), lz = site.localZ(x, z);
+                final int top = (int) Math.floor(GiantTerrain.surface(GiantIslands.Kind.FOREST, x, z));
+                int y = top;
+                while (y > DungeonSite.BASE && plan.code(lx, y - DungeonSite.BASE, lz) == DungeonPlan.NOTHING && !level.getBlockState(pos.set(x, y, z)).is(DungeonRebuild.TERRAIN)) {
+                    y--;
+                }
+                // une marche d'un bloc est le relief normal ; une mare se garde
+                if (top - y < 2 || !level.getBlockState(pos.set(x, top, z)).getFluidState().isEmpty() || !level.getBlockState(pos.set(x, top - 1, z)).getFluidState().isEmpty()) {
+                    continue;
+                }
+                for (int h = y + 1; h <= top; h++) {
+                    final BlockState old = level.getBlockState(pos.set(x, h, z));
+                    if (old.isAir() || old.canBeReplaced() || !old.getFluidState().isEmpty() || !old.isSolid()) {
+                        level.setBlock(pos, h > top - 2 ? ash : rock, flags);
+                    }
+                }
+            }
+        }
+    }
+
     /** Recopie la part du plan comprise dans {@code box} : a la generation, ou pour refaire un donjon sur place. */
     static void paste(WorldGenLevel level, DungeonSite site, BoundingBox box, int flags) {
         final DungeonPlan plan = ForestDungeon.plan(site);
@@ -120,6 +150,7 @@ public final class DungeonStructure extends Structure {
                 }
             }
         }
+        closeMouths(level, site, plan, box, flags);
         plan.chests.forEach((at, table) -> {
             final BlockPos p = site.toWorld(at);
             if (box.isInside(p)) {
@@ -133,11 +164,5 @@ public final class DungeonStructure extends Structure {
                 cage.setCreature(entry.getValue(), entry.getKey().getX() < 95 && entry.getKey().getZ() < 95 ? 30 : 14);
             }
         }
-        plan.notes.forEach((at, note) -> {
-            final BlockPos p = site.toWorld(at);
-            if (box.isInside(p) && level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity lectern) {
-                lectern.setBook(DungeonNotes.book(note));
-            }
-        });
     }
 }

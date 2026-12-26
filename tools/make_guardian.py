@@ -4,12 +4,19 @@ import json
 import math
 import os
 import shutil
+import struct
+import zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'blockbench', 'creatures')
 OUT = os.path.join(ROOT, 'src/main/java/fr/luc/therift/dimension/client/GuardianModels.java')
 TEX = os.path.join(ROOT, 'src/main/resources/assets/therift/textures/entity')
-MODELS = ['sylvan_guardian', 'petrified_root_spike', 'bark_golem']
+MODELS = ['sylvan_guardian', 'petrified_root_spike', 'bark_golem', 'guardian_boulder']
+FX = os.path.join(ROOT, 'blockbench/dungeons/effets_boss')
+ASSETS = os.path.join(ROOT, 'src/main/resources/assets/therift')
+# particule : images ; une version bleue pour le Gardien reactive, teintee en jeu (client/BossEffects)
+PARTICLES = {'crystal_shard': 4, 'bark_chip': 4, 'sap_glow': 4, 'rift_dust_puff': 6, 'heart_flare': 5, 'electric_spark': 6}
+BLUE = ('crystal_shard', 'sap_glow', 'heart_flare')
 
 
 def f(v):
@@ -45,7 +52,9 @@ def mesh(m):
                 f"{f(e['from'][2] - p[2])}, {f(w[0])}, {f(w[1])}, {f(w[2])}{grow}){back}")
 
     def emit(name, pivot, rot, children, parent, origin):
-        assert name not in seen, f'os en double : {name}'
+        # le rocher a plusieurs racines du meme nom ; les os animes, eux, ont tous le leur
+        while name in seen:
+            name += '_'
         seen.add(name)
         count[0] += 1
         var = f'p{count[0]}'
@@ -150,3 +159,32 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 /** Gardien sylvestre et sa racine. FICHIER GENERE par tools/make_guardian.py : ne pas modifier a la main. */
 final class GuardianModels {
 """ + '\n'.join(heights) + '\n' + '\n'.join(puts) + '\n\n    private GuardianModels() {\n    }\n\n' + '\n\n'.join(parts) + '\n}\n')
+
+
+def png(path, size, pixels):
+    raw = b''.join(b'\0' + bytes(c for x in range(size) for c in pixels[y][x]) for y in range(size))
+    chunk = lambda k, d: struct.pack('>I', len(d)) + k + d + struct.pack('>I', zlib.crc32(k + d))
+    with open(path, 'wb') as out:
+        out.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+
+
+# eclat tire et cristaux du bras : blanc a la pointe, plus sombre au pied et sur l'arete ; teinte en jeu
+png(os.path.join(TEX, 'guardian_shard.png'), 16, [[(v, v, v, 255) for v in (
+    min(255, (255 if x % 3 == 0 else 225 if x % 3 == 1 else 190) - (y // 3) * 9 + (30 if x >= 12 else 0)) for x in range(16))] for y in range(16)])
+
+for folder in ('particles', 'textures/particle', 'textures/effect'):
+    os.makedirs(os.path.join(ASSETS, folder), exist_ok=True)
+for name, count in PARTICLES.items():
+    for i in range(count):
+        shutil.copy(os.path.join(FX, 'particle', f'{name}_{i}.png'), os.path.join(ASSETS, 'textures/particle'))
+    for full in (name, name + '_blue') if name in BLUE else (name,):
+        with open(os.path.join(ASSETS, 'particles', full + '.json'), 'w', encoding='utf8', newline='\n') as fh:
+            json.dump({'textures': [f'therift:{name}_{i}' for i in range(count)]}, fh, indent=2)
+# coup critique sur le coeur : les images de l'eclat du coeur, en plus grand
+for full in ('crit_flare', 'crit_flare_blue'):
+    with open(os.path.join(ASSETS, 'particles', full + '.json'), 'w', encoding='utf8', newline='\n') as fh:
+        json.dump({'textures': [f'therift:heart_flare_{i}' for i in range(PARTICLES['heart_flare'])]}, fh, indent=2)
+for name in ('petrified_root_spike_blue', 'petrified_root_spike_blue_glow'):
+    shutil.copy(os.path.join(SRC, 'textures', name + '.png'), TEX)
+for name in ('crystal_shell', 'crystal_wave', 'quake_wave', 'grasp_beam', 'electric_arc', 'reactivated_shell'):
+    shutil.copy(os.path.join(FX, 'effect', name + '.png'), os.path.join(ASSETS, 'textures/effect'))

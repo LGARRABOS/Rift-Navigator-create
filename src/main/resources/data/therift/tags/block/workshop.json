@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "therift:forest_coil_base",
+    "therift:forest_coil_switch",
+    "therift:forest_coil_collar",
+    "therift:forest_coil_winding",
+    "therift:forest_coil_crown",
+    "therift:forest_lever_desk",
+    "therift:forest_reactivation_lever",
+    "therift:forest_workshop_plate",
+    "therift:forest_workshop_conduit",
+    "therift:forest_workshop_grate",
+    "therift:forest_scrap_antenna"
+  ]
+}

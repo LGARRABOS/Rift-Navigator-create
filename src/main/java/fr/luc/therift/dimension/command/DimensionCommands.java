@@ -71,6 +71,7 @@ public final class DimensionCommands {
                 .then(Commands.literal("giants").requires(DimensionCommands::debug).executes(DimensionCommands::giants))
                 .then(Commands.literal("dungeon").requires(DimensionCommands::debug).executes(DungeonCommands::nearest)
                         .then(Commands.literal("reset").executes(DungeonCommands::reset))
+                        .then(Commands.literal("skip").executes(DungeonCommands::skip))
                         .then(Commands.literal("rebuild").executes(DungeonCommands::rebuild))
                         .then(Commands.literal("generate").executes(DungeonCommands::generate)))
                 .then(WeatherCommands.storm().requires(DimensionCommands::debug))

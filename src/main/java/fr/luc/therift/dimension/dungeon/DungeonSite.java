@@ -1,6 +1,7 @@
 package fr.luc.therift.dimension.dungeon;
 
 import fr.luc.therift.dimension.world.GiantIslands;
+import fr.luc.therift.dimension.world.GiantTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -27,9 +28,11 @@ public record DungeonSite(int cx, int cz, int orientation, long seed) {
 
     /** Volumes creuses, vus de dessus, et leur sol le plus bas (coordonnees locales) : la roche descend en dessous. */
     private static final int[][] PARTS = {
-            {-3, -3, 95, 95, ForestDungeon.H1 - 5}, {98, 2, 186, 56, ForestDungeon.H1 - 6}, {2, 98, 56, 186, ForestDungeon.H1 - 6},
+            {-3, -3, 95, 95, ForestDungeon.H1 - 5}, {98, -10, 122, 38, ForestDungeon.H1 - 6}, {98, 2, 186, 56, ForestDungeon.H1 - 6}, {2, 98, 56, 186, ForestDungeon.H1 - 6},
             {84, 84, 132, 132, ForestDungeon.H2 - 3}, {138, 68, 189, 120, ForestDungeon.H2 - 4}, {68, 138, 120, 189, ForestDungeon.H2 - 4},
-            {124, 124, 152, 152, -3}, {121, 121, 200, 216, -3}};
+            {160, 56, 182, 84, ForestDungeon.H1 - 6}, {56, 160, 84, 182, ForestDungeon.H1 - 6}, {168, 92, 190, 120, ForestDungeon.H2 - 4}, {92, 168, 120, 190, ForestDungeon.H2 - 4},
+            {124, 124, 152, 152, -3}, {121, 121, 200, 216, -3}, {197, 155, 217, 181, -3},
+            {104, -7, 173, 47, CryptArena.FLOOR - 3}, {72, -3, 104, 32, CryptArena.FLOOR}, {90, 26, 120, 50, CryptArena.FLOOR - 3}};
 
     @Nullable
     public static DungeonSite of(@Nullable GiantIslands.Island island) {
@@ -130,5 +133,43 @@ public record DungeonSite(int cx, int cz, int orientation, long seed) {
             best = Math.min(best, p[4] + 1.3 * Math.max(0, Math.sqrt(dx * dx + dz * dz) - 5));
         }
         return BASE + best - 5;
+    }
+
+    /**
+     * Dessous de l'ile (monde) : un massif irregulier, toujours au moins aussi bas que {@link #rockBottom}. Les salles sont des
+     * rectangles, et la roche en suivait les bords : murailles droites et fond plat vus de dessous (capture de Luc du 26 decembre 2026).
+     */
+    public double underside(int x, int z) {
+        // les bords des salles ondulent : aucune arete droite
+        final double lx = localX(x, z) + 11 * GiantTerrain.noise(x, z, 34, 82), lz = localZ(x, z) + 11 * GiantTerrain.noise(x, z, 34, 83);
+        // le massif deborde plus ou moins loin des salles
+        final double spread = 17 + 13 * GiantTerrain.noise(x, z, 46, 73) + 6 * GiantTerrain.noise(x, z, 17, 74);
+        double best = 200;
+        for (int[] p : PARTS) {
+            final double dx = Math.max(0, Math.max(p[0] - lx, lx - p[2])), dz = Math.max(0, Math.max(p[1] - lz, lz - p[3]));
+            final double d = Math.max(0, Math.sqrt(dx * dx + dz * dz) - 5 - Math.max(0, spread));
+            // en pente de plus en plus raide, puis fondu avec les salles voisines
+            final double one = p[4] + 1.15 * d * d / (d + 9), h = Math.max(0, 14 - Math.abs(best - one)) / 14;
+            best = Math.min(best, one) - h * h * 3.5;
+        }
+        final double lobes = 7 + 7 * GiantTerrain.noise(x, z, 37, 75) + 3 * GiantTerrain.noise(x, z, 12, 76);
+        return Math.max(3, Math.min(BASE + best - 5 - Math.max(0, lobes) - spikes(x, z), rockBottom(x, z)));
+    }
+
+    /** Pointes de roche qui pendent : cases de 26 blocs, deux sur cinq vides. */
+    private static double spikes(int x, int z) {
+        final int ci = Math.floorDiv(x, 26), cj = Math.floorDiv(z, 26);
+        double most = 0;
+        for (int i = ci - 1; i <= ci + 1; i++) {
+            for (int j = cj - 1; j <= cj + 1; j++) {
+                if (GiantTerrain.hash(i, j, 77) < 0.4) {
+                    continue;
+                }
+                final double r = 4 + 4 * GiantTerrain.hash(i, j, 78);
+                final double d = Math.hypot(x - i * 26 - 26 * GiantTerrain.hash(i, j, 79), z - j * 26 - 26 * GiantTerrain.hash(i, j, 80));
+                most = Math.max(most, d < r ? (6 + 9 * GiantTerrain.hash(i, j, 81)) * (1 - d / r) : 0);
+            }
+        }
+        return most;
     }
 }

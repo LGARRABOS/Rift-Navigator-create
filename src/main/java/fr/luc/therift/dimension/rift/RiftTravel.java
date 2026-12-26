@@ -316,6 +316,13 @@ public final class RiftTravel {
         AWAY.merge(player.getUUID(), end, Math::max);
     }
 
+    /** Une protection plus longue que ce nombre de ticks y est ramenee : sinon, passer une scene rendrait intouchable. */
+    static void shorten(ServerPlayer player, int ticks) {
+        final int end = player.server.getTickCount() + ticks;
+        PROTECTED.computeIfPresent(player.getUUID(), (id, old) -> Math.min(old, end));
+        AWAY.computeIfPresent(player.getUUID(), (id, old) -> Math.min(old, end));
+    }
+
     /** Vient de voyager, ou est encore dans la faille d'ou il sort : elle ne le reprend pas. */
     static boolean justTravelled(ServerPlayer player) {
         return AWAY.getOrDefault(player.getUUID(), 0) > player.server.getTickCount();

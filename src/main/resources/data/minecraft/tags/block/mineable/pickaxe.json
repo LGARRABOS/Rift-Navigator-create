@@ -98,6 +98,7 @@
     "therift:bone_plank_wall",
     "therift:cobbled_abyss_stone_slab",
     "therift:cobbled_abyss_stone_stairs",
-    "therift:cobbled_abyss_stone_wall"
+    "therift:cobbled_abyss_stone_wall",
+    "#therift:workshop"
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "corner=north_west": {
+      "model": "therift:block/atelier/forest_coil_base"
+    },
+    "corner=north_east": {
+      "model": "therift:block/atelier/forest_coil_base",
+      "y": 90
+    },
+    "corner=south_east": {
+      "model": "therift:block/atelier/forest_coil_base",
+      "y": 180
+    },
+    "corner=south_west": {
+      "model": "therift:block/atelier/forest_coil_base",
+      "y": 270
+    }
+  }
+}

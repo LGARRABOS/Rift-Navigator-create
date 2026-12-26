@@ -1,8 +1,7 @@
 package fr.luc.therift.dimension.entity;
 
+import fr.luc.therift.dimension.content.ParticleContent;
 import fr.luc.therift.dimension.content.SoundContent;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -20,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 public final class RootSpike extends Entity {
     public static final int WARN = 20, LIFE = 30, HOLD = 30;
     private static final EntityDataAccessor<Integer> DELAY = SynchedEntityData.defineId(RootSpike.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> BLUE = SynchedEntityData.defineId(RootSpike.class, EntityDataSerializers.BOOLEAN);
 
     @Nullable
     private LivingEntity owner;
@@ -36,8 +36,14 @@ public final class RootSpike extends Entity {
         spike.owner = owner;
         spike.damage = damage;
         spike.entityData.set(DELAY, delay);
+        spike.entityData.set(BLUE, owner.awakened());
         spike.moveTo(x, y, z, owner.getRandom().nextFloat() * 360, 0);
         owner.level().addFreshEntity(spike);
+    }
+
+    /** Racine du Gardien reactive. */
+    public boolean isBlue() {
+        return entityData.get(BLUE);
     }
 
     /** Ticks depuis que la racine a perce, negatif avant. */
@@ -48,6 +54,7 @@ public final class RootSpike extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DELAY, 0);
+        builder.define(BLUE, false);
     }
 
     @Override
@@ -58,10 +65,11 @@ public final class RootSpike extends Entity {
             final BlockState ground = level().getBlockState(getOnPosLegacy());
             if (out < 0 && out >= -WARN && !ground.isAir()) {
                 for (int i = 0; i < 3; i++) {
-                    level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX() + (random.nextDouble() - 0.5) * 1.2,
+                    level().addParticle(ParticleContent.BARK_CHIP.get(), getX() + (random.nextDouble() - 0.5) * 1.2,
                             getY() + 0.1, getZ() + (random.nextDouble() - 0.5) * 1.2, 0, 0.2, 0);
                 }
-                level().addParticle(ParticleTypes.WITCH, getX() + (random.nextDouble() - 0.5), getY() + 0.1, getZ() + (random.nextDouble() - 0.5), 0, 0.05, 0);
+                // la marque au sol est dessinee avec la racine (GuardianClient)
+                level().addParticle(ParticleContent.RIFT_DUST_PUFF.get(), getX() + (random.nextDouble() - 0.5), getY() + 0.2, getZ() + (random.nextDouble() - 0.5), 0, 0.02, 0);
             }
             return;
         }

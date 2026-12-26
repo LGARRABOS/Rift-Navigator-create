@@ -30,7 +30,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -38,7 +37,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 /**
  * Enigme d'une salle laterale de l'arene (demande de Luc du 24 decembre 2026) : tant qu'elle n'est pas resolue, le Gardien
  * est immortel et leve des mini golems. Trois enigmes, une par salle, jamais deux fois la meme dans un combat :
- * cristaux qui chantent (rejouer cinq notes), conduit brise (tourner sept morceaux), steles (recopier la fresque,
+ * cristaux qui chantent (rejouer cinq notes), conduit brise (relier deux cristaux sur un panneau de vingt morceaux, {@link PipeGrid}), steles (recopier la fresque,
  * chacune celle qui lui fait face ; une stele entraine la suivante). Durcies a sa demande. Sans reponse au bout de 30 s, la suite est montree par des etincelles.
  * Le temps est compte ({@link #LIMIT_TICKS}, affiche par une barre) : passe ce delai, la salle rejette ses occupants dans l'arene et
  * se referme ; le Gardien reprend de la vie et le combat, une enigme l'attendra de nouveau au meme seuil.
@@ -58,10 +57,10 @@ public final class ArenaTrial {
 
     /** Places des elements dans le repere d'une salle : u en largeur, v en profondeur, h en hauteur. */
     static final int[] CRYSTALS = {-5, -2, 2, 5};
-    static final int CRYSTAL_V = 8, STELE_V = 6, FRESCO_V = 12, CONDUIT_H = 2;
+    static final int CRYSTAL_V = 8, STELE_V = 6, FRESCO_V = 12;
     static final int[] STELES = {-4, 0, 4};
-    /** Chemin du conduit (u, v), extremites comprises. */
-    static final int[][] LINE = {{-3, 6}, {-2, 6}, {-2, 5}, {-1, 5}, {0, 5}, {0, 6}, {0, 7}, {1, 7}, {2, 7}};
+    /** Panneau du conduit, dresse contre le mur du fond : largeur, hauteur, profondeur ; entree en haut, sortie en bas. */
+    static final int PANEL_W = 5, PANEL_H = 4, PANEL_V = 12, PANEL_LEAST = 11;
     private static final String[] SYMBOLS = {"cyan_crystal_block", "magenta_crystal_block", "bone_log", "forest_dungeon_lamp"};
 
     private final DungeonSite site;
@@ -69,8 +68,9 @@ public final class ArenaTrial {
     private final int kind;
     /** Cinq notes parmi quatre cristaux, jamais deux fois de suite la meme. */
     private final int[] order = new int[5];
-    /** Conduit : bras voulus et actuels, un bit par direction horizontale. */
-    private final int[] wanted = new int[LINE.length], turned = new int[LINE.length];
+    /** Conduit : la grille et les bras actuels. */
+    private PipeGrid grid;
+    private int[] arms;
     /** Steles : symbole voulu et montre. */
     private final int[] symbols = new int[3], shown = new int[3];
     private int age, step;
@@ -136,22 +136,9 @@ public final class ArenaTrial {
             order[i] = (order[i - 1] + 1 + random.nextInt(CRYSTALS.length - 1)) % CRYSTALS.length;
         }
         if (kind == 1) {
-            // un donjon genere avant garde l'ancien trace, plus court
-            for (int u = -2; u <= 1; u++) {
-                for (int v = 5; v <= 7; v++) {
-                    final BlockPos pos = world(u, CONDUIT_H, v);
-                    if (level.getBlockState(pos).getBlock() instanceof PipeBlock) {
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-                    }
-                }
-            }
-            for (int i = 1; i < LINE.length - 1; i++) {
-                final int back = toward(i, i - 1), ahead = toward(i, i + 1);
-                wanted[i] = 1 << back | 1 << ahead;
-                // jamais juste au depart
-                turned[i] = turn(wanted[i], (back + ahead) % 2 == 0 ? 1 : 1 + random.nextInt(3));
-                pipe(level, i);
-            }
+            grid = PipeGrid.make(PANEL_W, PANEL_H, 0, PANEL_H - 1, PANEL_LEAST, random);
+            arms = grid.start.clone();
+            panel(level);
         } else if (kind == 2) {
             final List<Integer> pool = new ArrayList<>(List.of(0, 1, 2, 3));
             for (int i = 3; i > 0; i--) {
@@ -169,32 +156,44 @@ public final class ArenaTrial {
         }
     }
 
+    static BlockState symbol(int i) {
+        return block(SYMBOLS[i]);
+    }
+
+    static SoundEvent note(int i) {
+        return NOTES.get(i).value();
+    }
+
     private static BlockState candles(int count) {
         return Blocks.MAGENTA_CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, count).setValue(CandleBlock.LIT, true);
     }
 
     // --- Conduit ---
 
-    /** Direction du monde (indice horizontal) entre deux cases du chemin. */
-    private int toward(int from, int to) {
-        final BlockPos a = world(LINE[from][0], CONDUIT_H, LINE[from][1]), b = world(LINE[to][0], CONDUIT_H, LINE[to][1]);
-        return Direction.getNearest(b.getX() - a.getX(), 0, b.getZ() - a.getZ()).get2DDataValue();
+    /** Case du panneau, dans le repere de la salle ; {@code v} : le conduit, ou la lampe derriere lui. */
+    static int panelU(int c) {
+        return c % PANEL_W - PANEL_W / 2;
     }
 
-    static int turn(int arms, int quarters) {
-        for (int i = 0; i < quarters; i++) {
-            arms = (arms << 1 | arms >> 3) & 15;
-        }
-        return arms;
+    static int panelH(int c) {
+        return PANEL_H - c / PANEL_W;
     }
 
-    private void pipe(ServerLevel level, int i) {
-        BlockState state = block("rift_conduit_t2");
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(d), (turned[i] >> d.get2DDataValue() & 1) != 0);
+    private BlockPos cell(int c) {
+        return world(panelU(c), panelH(c), PANEL_V);
+    }
+
+    private void panel(ServerLevel level) {
+        final BlockPos a = cell(0), b = cell(1);
+        final Direction along = Direction.getNearest(b.getX() - a.getX(), 0, b.getZ() - a.getZ());
+        final boolean[] flow = grid.flow(arms);
+        final int still = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        for (int c = 0; c < arms.length; c++) {
+            // sans prevenir les voisins : un conduit se relierait tout seul
+            level.setBlock(cell(c), PipeGrid.pipe(block("rift_conduit_t2"), arms[c], along, Direction.DOWN), still);
+            level.setBlock(world(panelU(c), panelH(c), PANEL_V + 1), block(flow[c] ? "crystal_dungeon_lamp" : "chiseled_forest_dungeon_bricks"), still);
         }
-        // sans prevenir les voisins : un conduit se relierait tout seul
-        level.setBlock(world(LINE[i][0], CONDUIT_H, LINE[i][1]), state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        level.setBlock(world(PANEL_W / 2 + 1, 1, PANEL_V), block(grid.solved(arms) ? "magenta_crystal_block" : "geode_shell"), still);
     }
 
     // --- Deroulement ---
@@ -236,20 +235,17 @@ public final class ArenaTrial {
                 spark(level, world(CRYSTALS[order[step]], 3, CRYSTAL_V));
             }
         } else if (kind == 1 && age % 10 == 0) {
-            boolean linked = true;
-            for (int i = 1; i < LINE.length - 1; i++) {
-                final BlockPos pos = world(LINE[i][0], CONDUIT_H, LINE[i][1]);
-                if (turned[i] == wanted[i]) {
-                    if (linked) {
-                        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0.02);
-                    }
-                } else {
-                    linked = false;
-                    if (hint) {
-                        spark(level, pos);
-                        break;
-                    }
+            final boolean[] flow = grid.flow(arms);
+            for (int c = 0; c < arms.length; c++) {
+                if (flow[c]) {
+                    final BlockPos pos = cell(c);
+                    level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1, 0.2, 0.2, 0.2, 0.02);
                 }
+            }
+            final int next = hint ? grid.next(arms) : -1;
+            if (next >= 0) {
+                final Vec3 front = Vec3.atCenterOf(cell(next)).add(inward().scale(0.6));
+                level.sendParticles(ParticleTypes.END_ROD, front.x, front.y, front.z, 4, 0.2, 0.2, 0.2, 0.01);
             }
         } else if (kind == 2 && hint && age % 10 == 0) {
             for (int i = 0; i < 3; i++) {
@@ -263,6 +259,25 @@ public final class ArenaTrial {
     }
 
     /** Barre du temps restant, rouge sur la fin, avec une alerte sonore chaque seconde. */
+    /** Milieu du cadran, sur le mur du fond, au-dessus de l'enigme. */
+    public Vec3 dial() {
+        // plus haut au-dessus du panneau de conduits
+        return Vec3.atCenterOf(world(0, 6, ForestDungeon.Side.DEPTH - 1)).add(inward().scale(-0.4)).add(0, kind == 1 ? 0.6 : 0, 0);
+    }
+
+    /** Du fond de la salle vers l'arene. */
+    public Vec3 inward() {
+        return Vec3.atCenterOf(world(0, 0, 0)).subtract(Vec3.atCenterOf(world(0, 0, 1)));
+    }
+
+    public int left() {
+        return LIMIT_TICKS - spent;
+    }
+
+    public static int limit() {
+        return LIMIT_TICKS;
+    }
+
     private void count(ServerLevel level, List<Player> players) {
         final int left = LIMIT_TICKS - spent;
         clock.setProgress(left / (float) LIMIT_TICKS);
@@ -367,9 +382,10 @@ public final class ArenaTrial {
                 }
             }
         } else if (kind == 1) {
-            for (int i = 1; i < LINE.length - 1; i++) {
-                if (side.at(LINE[i][0], CONDUIT_H, LINE[i][1]).equals(local)) {
-                    return i;
+            for (int c = 0; c < PANEL_W * PANEL_H; c++) {
+                // la lampe derriere compte aussi : on clique facilement entre deux bras
+                if (side.at(panelU(c), panelH(c), PANEL_V).equals(local) || side.at(panelU(c), panelH(c), PANEL_V + 1).equals(local)) {
+                    return c;
                 }
             }
         } else {
@@ -400,13 +416,12 @@ public final class ArenaTrial {
                 // les notes reprennent une seconde plus tard
                 age -= age % 160;
                 level.playSound(null, pos, SoundContent.PUZZLE_WRONG.get(), SoundSource.BLOCKS, 1.5f, 1f);
-                player.displayClientMessage(Component.translatable("message.therift.puzzle_wrong"), true);
             }
         } else if (kind == 1) {
-            turned[i] = turn(turned[i], 1);
-            pipe(level, i);
+            arms[i] = PipeGrid.turn(arms[i]);
+            panel(level);
             level.playSound(null, pos, SoundContent.PUZZLE_TURN.get(), SoundSource.BLOCKS, 1f, 1f);
-            solved = java.util.Arrays.equals(turned, wanted);
+            solved = grid.solved(arms);
         } else {
             // chaque stele entraine sa voisine de droite : il faut commencer par la premiere
             for (int k = i; k <= Math.min(i + 1, 2); k++) {
@@ -431,11 +446,8 @@ public final class ArenaTrial {
             return t.world(CRYSTALS[t.order[t.step]], 2, CRYSTAL_V);
         }
         if (t.kind == 1) {
-            for (int i = 1; i < LINE.length - 1; i++) {
-                if (t.turned[i] != t.wanted[i]) {
-                    return t.world(LINE[i][0], CONDUIT_H, LINE[i][1]);
-                }
-            }
+            final int c = t.grid.next(t.arms);
+            return c < 0 ? null : t.cell(c);
         }
         for (int i = 0; i < 3; i++) {
             if (t.shown[i] != t.symbols[i]) {

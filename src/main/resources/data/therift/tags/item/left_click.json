@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "therift:rift_glider",
+    "therift:rift_grapple",
+    "therift:distress_beacon",
+    "therift:cloud_egg"
+  ]
+}

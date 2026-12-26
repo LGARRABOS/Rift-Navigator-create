@@ -234,6 +234,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   d'atterrissage en Y origine + 98, coffres avec table de butin, aucun avertissement) ; poussé sur `main` à la demande de Luc.
   Île agrandie vérifiée au serveur le même jour : pose en 44 s (le serveur est figé pendant ce temps : à étaler sur
   plusieurs ticks si l'île doit être posée en jeu normal), aucun avertissement ; poussée sur `main` à la demande de Luc.
+  **Village refait (26 décembre 2026, demande de Luc ; direction et maquette « abandonné » validées par Luc, pas encore vu en jeu)** : la colonie décrite
+  ci-dessus est remplacée par un village abandonné sous la carcasse d'un dirigeable géant, `tools/village` (`village.js`, `kit.js`, `ruine.js`,
+  `grid.js` ; `pose.js` retire ce qui ne tiendrait pas en jeu), appelé par `make_island.js`. Un seul endroit éclairé : le refuge dans la nacelle (lits,
+  réapparition `village_spawn`), avec une lanterne sur un mât. Hangar du condensateur au nord, serre et champs au sud-est, cimetière au
+  sud-ouest, quai à l'est ; 17 coffres ; sentier de l'aire en blocs du mod. Visible seulement là où l'île n'est pas encore générée.
+  Toile de l'enveloppe : `content/VillageContent` (`airship_canvas`, `worn_airship_canvas`, variantes au hasard, brûle comme la laine, pas de
+  recette), ressources par `tools/make_village.py`, textures `blockbench/village`. Seules 17 tuiles changent ; les autres ne diffèrent que par l'ordre de leur palette.
+  Vérifié au serveur (monde neuf) : pose, coffres et butin, condensateur, mort puis réapparition dans le refuge, rien qui tombe après
+  12 000 ticks, tous les lieux accessibles à pied. Outils de maquette et de test hors du dépôt : `C:\Users\garra\work\rift-village` (`essai.js`,
+  `vues.js`, `marche.js`, `tv.py`, `monde.py`, `compare.js`).
 - Cristaux et minerais de The Rift (20 décembre 2026, planche validée par Luc, `blockbench/crystals` : `ores.py`, textures) :
   `content/CrystalContent` (registres à part, onglet après le bois). Bloc de cristal = `rift_crystal_block` de la déco,
   texture reprise de la planche (`deco.py` la lit dans `blockbench/crystals/textures`, `make_deco.py` l'anime). Grappes
@@ -314,6 +324,17 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   (étapes 6b, 6f, 6g). Ressources par `tools/make_items.py`. Noms en anglais. Compilé et vérifié au serveur le 20 décembre
   2026 sans correction (30 objets, armure sur un porte-armure, plan avec son data component, aucun avertissement) ; usage en
   jeu et recettes à l'établi non vus.
+- Boucliers, arcs et flèche (26 décembre 2026, planche validée par Luc, `blockbench/ranged` : `planche_boucliers_arcs_v1.png`, textures,
+  modèles, `outil/draw.py` et `outil/models.py`) : dans `ItemContent`, classes `RiftShieldItem`, `RiftBowItem`, `CrystalArrowItem`, entité
+  `entity/CrystalArrow`, client `client/RangedClient`. `rift_crystal_shield` (336 utilisations, 5 cristaux + 2 planches) et `rift_crystal_bow` (384,
+  tendu en 0,8 s, dégâts normaux) se réparent dans The Rift ; `petrified_bark_shield` (1 000, ralentit 3 s qui le frappe) et `petrified_bark_bow` (1 000,
+  tendu en 1,25 s, +25 %, ralentit 3 s) viennent de l'atelier. `crystal_arrow` (par 4) tombe deux fois moins vite. Effets dans `GearEffects`, tags
+  `petrified_bark_bows` / `petrified_bark_shields`. Ressources par `tools/make_ranged.py` ; bouclier et arc d'écorce enchantés ajoutés au coffre du second
+  Gardien (`GEAR` de `make_forest_dungeon.py`), page 6 du livre de l'équipement.
+  **Règle des Gardiens** (choix de Luc) : un projectile, même d'un arc de Minecraft, fait la moitié de ses dégâts sur le cœur ouvert (`SylvanGuardian.SHOT`,
+  avant les limites de vie) ; le coup au sol et la charge sont parés, mais le bouclier tombe 5 s et le joueur recule (`hit(..., heavy)`, `onBlockedBy`).
+  Vérifié au serveur (tir, chute, dégâts, ralentissement, parades, joueur protégé, recettes, combat des deux Gardiens) et vu en main avec un vrai client
+  dans le cloud. Pas vérifié : difficulté pour un vrai joueur, auto-réparation mesurée, distributeur.
 - Machines du Rift Create (20 décembre 2026, modèles du fil Blockbench validés par Luc, `blockbench/machines` : `PARTS.md`,
   modèles, textures sous `textures/block/machine`, communes avec la porte de faille) : `dimension/content/MachineContent`
   (onglet après les déplacements ; pas d'import de Create). `RiftMachineBlock` (`facing` horizontal) : `rift_crusher`,
@@ -730,7 +751,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - Puits du Gardien entre la grande porte et l'arène ; engrenages de Create tournés par `create/DungeonDriveBlock` quand le mécanisme est
          alimenté (choix de Luc : la dimension reste sans Sable ni Aeronautics). Vent : `WellPayload`, `client/WellWind`.
        - `ForestRooms` : 20 salles ; caverne : cascade, colosse, village, bosquet, tour, 8 tanières ; couloirs à arcs et alcôves.
-       - Indices seulement dans les six pages de `DungeonNotes` (pupitres), jamais dans la voix (Luc) ; lampes de l'entrée d'un quartier roses
+       - Aucun texte d'indice nulle part, ni dans la voix : les six pupitres à carnet ont été retirés le 26 décembre 2026 (demande de Luc ; vérifié
+         au serveur, donjon refait et donjon neuf, `rebuild` nécessaire) ; lampes de l'entrée d'un quartier roses
          quand on ouvre le coffre de sa pièce (retiré depuis). Voix `dungeon_forest` : système de `RiftVoice`, donc joueur figé.
        - `OutsideDungeon` : nuages, îlots, ruines, arbres et minerais ne se posent plus dans l'emprise.
        - `/rift dungeon rebuild` : refait un donjon déjà généré (~20 s) ; coffres et blocs ajoutés dans l'emprise sont remplacés. Deux passages
@@ -738,7 +760,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - Pas vu : rendu, sons, difficulté pour un vrai joueur. Images : `docs/captures/donjon_foret_v2_*.png`.
      - Retours de Luc sur la v2 (même jour, pas encore revus par lui) : grande porte (`ForestDungeon.DOOR`, cases et distance au sceau) en biais dans le
        coin du temple, dans l'axe escalier, mécanisme, porte ; elle se défait en anneaux (`DungeonMechanismBlockEntity.openDoor`, reprend après un
-       redémarrage). Puits en (138,138), arène en (168,168). (L'alimentation par batteries de cette version est remplacée, voir plus bas.)
+       redémarrage). Depuis le 26 décembre 2026 (demande de Luc), elle attend qu'un joueur soit dans le temple et la regarde 8 ticks (un de ses
+       blocs à moins de 30° du regard, sans rien devant) : `watched`, test `t54.py`. Puits en (138,138), arène en (168,168). (L'alimentation par
+       batteries de cette version est remplacée, voir plus bas.)
        Lampes du grand escalier jamais posées avant (erreur de parité). Soluce pour Luc : https://claude.ai/artifact/1Tsm6Kjz4ZZuzcJVKZ4Qcm
        Vérifié au serveur : alimentation, porte, accès, combat, reconnexion, `rebuild` sur une copie du monde de Luc. Rendu en jeu pas vu.
      - Énigme du temple refaite (même jour, demande de Luc ; pas encore revue par lui), `dungeon/DungeonHeart` : plus de pièces, de batteries ni de
@@ -752,31 +776,172 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        `rebuild` raccorde les anciens mondes (`DungeonRebuild.raise`, sans effet sur un terrain déjà en pente ; ~45 s en tout).
        Vérifié au serveur : énigme complète dans deux donjons, engrenages, forge avant et après, `rebuild` sur une copie du monde de Luc.
        Victoire obtenue par `/kill` dans ce test, combat inchangé. Pas vu : rendu en jeu. Images : `docs/captures/donjon_foret_v4_*.png`.
-       Pas de rôle encore pour les autres salles : propositions faites à Luc, attendre sa réponse.
      - Combat essayé en jeu par Luc (24 décembre 2026) : « vraiment top », salles d'énigme « cool ». Réglages à sa demande, pas encore revus par lui :
        phase 1, cœur ouvert 4 s (7 avant) après 3 ou 4 attaques (2 avant), au plus tard 23 s ; phases 2 et 3 inchangées. Énigmes durcies : cinq notes,
        sept morceaux de conduit, une stèle entraîne la suivante. Vérifié au serveur (`t40.py`), sans rebuild nécessaire.
      - **Combat durci (24 décembre 2026, demandes de Luc ; fait dans le cloud, pas encore joué par lui)** :
        - Phase 3 : `SylvanGuardian.sealed()` (donnée synchronisée), aucun coup ne porte ; une charge dans un pilier debout coûte 5,5 % de la vie
-         (`crack`), il en faut 4 ou 5 sur 12. Un pilier brisé (socle de 2 blocs, `ForestArena.Impact.STUMP`) l'étourdit sans le blesser. Une
+         (`crack`), il en faut 4 ou 5 sur 12. (Socle des piliers brisés : supprimé le 26 décembre, voir `ArenaPillars`.) Une
          charge au plus tard après deux autres attaques. Hors d'un donjon (œuf), l'ancien comportement reste.
        - De loin (plus de 9 blocs) : `VOLLEY` (trois éventails de `CrystalSpike`), et `HURL` dès la phase 2 (`entity/HurledStone`, cercle rose).
-       - Souffle dès la phase 2 : `GATHER` (110 ticks, abris montrés par `shelters`) puis `BURST`, 10 points à travers l'armure pour qui n'est pas
+       - Souffle dès la phase 2 : `GATHER` (110 ticks, abris laissés sans rouge) puis `BURST`, 10 points à travers l'armure pour qui n'est pas
          `sheltered` (deux lignes sur trois coupées par le donjon ; un bloc posé ne compte pas).
        - Énigmes : `ArenaTrial.LIMIT_TICKS` (100 s, puis 45 s, voir plus bas), barre `clock` ; trop lent : salle vidée et refermée, golems détruits, +10 % de vie,
          puis une énigme de nouveau au même seuil.
        - Vérifié au serveur (`t41.py`, seul et à deux : combat complet, temps écoulé, abri et découvert) et filmé avec un vrai client dans le cloud
-         (`docs/captures/gardien_v5_*.png`). Pas vu : sons, difficulté pour un vrai joueur. Pas besoin de `rebuild`, sauf la page 5 du carnet.
+         (`docs/captures/gardien_v5_*.png`). Pas vu : sons, difficulté pour un vrai joueur. Pas besoin de `rebuild`.
      - **Retours de Luc après avoir joué le combat durci (25 décembre 2026)**, corrigés dans le cloud, pas encore revus par lui :
        - Stèles : la fresque montrait les symboles dans un autre ordre (il fallait suivre les bougies), donc le même motif devant et derrière était
-         refusé. Maintenant chaque stèle copie le symbole juste derrière elle ; page 4 du carnet réécrite.
+         refusé. Maintenant chaque stèle copie le symbole juste derrière elle.
        - Charge dans un mur : les encadrements des salles latérales sont en `forest_dungeon_pillar` et comptaient comme un pilier.
          `ForestArena.breakPillar` ne regarde plus que les douze piliers de `ForestDungeon.pillar` ; `restore` relève aussi les encadrements cassés.
        - Attaques de la phase 1 (coup au sol, balayage, racines, éclats) : +17 à 20 %, dans toutes les phases.
        - Énigmes : 45 s (100 avant), indice à 30 s, barre rouge les 10 dernières secondes.
        - Escaliers du puits (`ForestDungeon.stairs`) : l'hélice donnait des marches de travers et un bloc à sauter en haut ; deux volées droites et
-         un palier par côté. **Un donjon déjà généré demande `/rift dungeon rebuild`** (escaliers et page 4).
+         un palier par côté. **Un donjon déjà généré demande `/rift dungeon rebuild`** (escaliers).
        - Vérifié au serveur (`t41.py`, `t42.py` pour le mur, `puits.js` pour la montée sans saut) ; escaliers vus avec un vrai client.
+     - **Salles utiles et match retour (25 décembre 2026, demandes de Luc ; vérifié au serveur, rien vu en jeu)** ; un donjon déjà généré demande
+       `/rift dungeon rebuild` :
+       - Première salle garantie : cryptes = tombeau, prisons = forge. Mine à filons : près de l'atelier oublié,
+         `CryptArena.rooms` et `passages`, sur l'avant-dernier palier de l'escalier caché. Bibliothèque : derrière l'arène (voir plus bas).
+       - Après la première victoire, toucher le gisant du tombeau ouvre un escalier (`DungeonTomb`) vers l'atelier oublié (`CryptArena`,
+         centre local 146, 20, sol à y = 7) : deuxième Gardien, même classe (`SylvanGuardian.awakened()`, 500 PV, +50 % par joueur, force +40 %),
+         machine abandonnée que l'on réactive au levier (deux coups). Textures `sylvan_guardian_reactivated(_glow)`, choisies par Luc.
+       - Mécaniques : `RECHARGE` (20 s, bobines à couper au clic, sinon +6 % de vie et un souffle), `OVERLOAD` (une dalle sur deux électrifiée),
+         `QUAKE`, `RAIN`, `GRASP`, `SPIRAL`, triple charge ; phase finale : rallumer une bobine (15 s, deux à la fois) et l'y faire charger.
+       - `DungeonData.State.rematch` : victoire, donc filons des galeries minables, un coffre `rematch` par combattant, arène cassable.
+         Joueurs partis 30 s ou redémarrage : la machine revient éteinte, bobines et grille remises.
+       - Vérifié : combat seul complet et à deux (jusqu'à la phase finale), sans couper les bobines, reconnexion, premier combat, `rebuild` sur une
+         copie du monde de Luc. Pas vu : rendu, sons, difficulté pour un vrai joueur. Tests `t43.py`, `t44.py`, `escalier.js`.
+     - **Végétation de ruine et escaliers du puits (25 décembre 2026, demandes de Luc ; vérifié au serveur, pas vu en jeu, `rebuild` nécessaire)** :
+       `ForestDungeon.overgrowth` pose à la fin lierre `rift_ivy`, racines, lichen et mousse sur les cases vides contre un mur (tirage `late` à part :
+       le reste du plan ne bouge pas). Aucune liane sous 7 blocs dans les deux arènes (on y grimperait hors d'atteinte) ni devant les portes.
+       `RiftIvyBlock` ne pousse pas dans un donjon. Palier d'angle des deux escaliers du puits creusé dans le mur : trois blocs de large au lieu d'un.
+     - **Trou au pied de l'arbre (25 décembre 2026, capture de Luc)** : des grottes naturelles s'ouvraient dans la butte et `rebuild` ne rebouchait que
+       sous la surface trouvée au fond du trou. `DungeonStructure.closeMouths` comble toute colonne creuse sous la surface voulue, à la génération et au
+       `rebuild`. Vérifié au serveur sur une copie du monde de Luc et une génération neuve ; pas vu en jeu. Plan : `docs/captures/donjon_salles_regroupees.png`.
+     - **Premier combat réordonné, blocs de l'atelier, grille de la mine (26 décembre 2026, demandes de Luc ; vérifié au serveur, pas vu en jeu,
+       `rebuild` nécessaire)** ; remplace les seuils et l'ordre des phases décrits plus haut :
+       - Premier Gardien : énigmes à 75 % et 50 % ; entre les deux, phase des charges (`sealed`, 4 ou 5 piliers à 3,5 %, au moins deux autres
+         attaques entre deux charges) ; ensuite, l'ancienne phase 2 jusqu'à la mort (cœur ouvert 4 s). `phase()` = façon de combattre (3 = charges),
+         `stage` = avancement. Seconde énigme ratée : il ne charge plus (les piliers manqueraient) et l'énigme revient à 50 %.
+         Aucun conseil à l'écran, dans aucun des deux combats (voir « Textes à l'écran »).
+       - `dimension/content/WorkshopContent` : 11 blocs `forest_coil_*`, `forest_lever_desk`, `forest_reactivation_lever`, `forest_workshop_*`,
+         `forest_scrap_antenna` (règle de Luc : que des blocs du mod dans l'atelier). Dessins d'un autre fil, `blockbench/dungeons/atelier.py`
+         (refait tout `textures_atelier`, ne rien y retoucher à la main), ressources par `tools/make_workshop.py`. Style pas encore validé par Luc.
+         Bobine : `state` off / charging (rouge) / lit (bleu) / broken sur ses étages, `corner` suit les rotations du donjon.
+       - Grille `CryptArena.MINE_DOOR` : la mine se voit mais ne s'ouvre qu'après le match retour (`openMine`) ; ses murs sont incassables d'ici là.
+       - Debug : `/rift dungeon skip` (demande de Luc) : premier Gardien battu, escalier ouvert, joueur devant l'atelier ; à relancer pour rejouer le
+         match retour, même gagné.
+       - Tests : `t41.py`, `t45.py` (seconde énigme ratée), `coins.py`, `etats.py`.
+     - **Visuel des combats (26 décembre 2026, demandes de Luc ; dessins validés par lui, vérifié au serveur et par un dessin hors du jeu, pas vu en jeu)** :
+       - Barres de vie à nous : `client/BossBars` remplace celle de Minecraft dès qu'une barre a pour nom `entity.therift.<id>` et que
+         `textures/gui/boss_bar/<id>_frame|_fill|_sealed.png` existent (rien d'autre à coder pour un nouveau boss) ; barre blanche côté serveur =
+         intouchable. Un temps qui passe
+         (énigme, fermeture de l'arène) est un fil fin de 90 px sans cadre ni chiffre (`BossBars.clock`, même jour, Luc : la barre du temps
+         ressemblait trop à une vie ; `docs/captures/barre_du_temps.png`). Police `therift:title`. Plus de nom au-dessus du Gardien ; le second s'appelle « Reactivated Guardian ».
+       - Annonces d'attaque : `entity/Telegraph` (serveur) envoie un `ZonePayload` par attaque, `client/ZoneRenderer` le dessine. Règle : la zone est
+         pleine exactement quand le coup part, rouge = danger, rien là où l'on est à l'abri (plus de vert, voir plus bas). À réutiliser pour les prochains boss, sans particules d'avertissement.
+         Salve d'éclats : chaque éventail vise l'endroit annoncé 8 ticks avant.
+       - Bobines (`coilTime`) : 17 s pour les couper, 13 s allumées en phase finale, 2 s de moins par joueur en plus (11 s et 9 s au moins).
+       - Dessins : `blockbench/dungeons/effets_boss`. Aperçu avec le vrai code du client, sans Minecraft :
+         `C:\Users\garra\work\rift-standalone-outils\zones` (`run.sh`), images `docs/captures/gardien_zones_attaque.png` et `gardien_barres_de_vie.png`.
+     - **Apprendre avant le boss (26 décembre 2026, règle de Luc pour tous les donjons ; vérifié au serveur, pas vu en jeu, `rebuild` nécessaire)** :
+       chaque mécanique du premier Gardien est présentée avant, en plus simple, sans texte ni limite de temps. **Jamais celles d'un boss amélioré**
+       (deuxième Gardien) : on les découvre pendant le combat (Luc). `dungeon/DungeonLessons` : une salle de plus au fond de chaque quartier,
+       levier et coffre du quartier dans son alcôve fermée. Cryptes : trois notes ; galeries : trois morceaux de conduit ; archives : deux stèles
+       liées ; prisons : grand golem invulnérable (`BarkGolem.ram`, un coup de 4 points au plus par charge) à faire foncer dans des piliers.
+       Étincelles sur la bonne réponse après 45 s sans réussir. Acquis dans `DungeonData.State.lessons`. Image :
+       `docs/captures/donjon_salles_apprentissage.png` ; test `t46.py` (`/dbot lesson <0-3>`).
+     - **Textes à l'écran (26 décembre 2026, demande de Luc : plus de texte blanc de Minecraft, ni de compteur qui double un dessin ; vérifié au
+       serveur et sur dessin, pas vu en jeu)** : `displayClientMessage` n'est plus utilisé dans `dungeon` ni par le Gardien. En combat : aucune consigne ;
+       une bobine montre son temps par l'anneau à son pied, et sonne faux si elle ne répond pas. Fermeture de l'arène : barre `gate`, même fil que le temps
+       des énigmes (`BossBars.CLOCKS`). Autres messages d'un donjon : `NoticePayload.show(joueur, clé, ...)`, plaque dessinée par
+       `client/NoticeOverlay`. La police `therift:title` n'a ni virgule, ni parenthèses, ni î, û, â, œ : écrire les textes sans.
+       Aperçu : `docs/captures/donjon_messages.png` (`work/rift-standalone-outils/zones/n`).
+     - **Coupure entre les phases (26 décembre 2026, règle de Luc pour les boss : la fin d'une phase arrête les dégâts, la suivante commence vie intacte ;
+       vérifié au serveur, pas vu en jeu)** : `SylvanGuardian.phaseOver` bloque la vie pile au seuil, referme le cœur, puis il rugit 2 s, intouchable.
+       Premier : énigmes à 75 % et 50 %, reprise à 65 % et 45 % sans être sonné. Second : 60 % et 26 % (`AWAKENED_PHASES`). Donc cinq piliers, cinq bobines.
+     - **Mini golems chargés (26 décembre 2026, demande de Luc : phase finale trop facile ; vérifié au serveur seul et à deux jusqu'à la victoire, pas vu en
+       jeu)** : au second Gardien, dernière phase, une bobine ne s'allume plus au clic. Un `BarkGolem` chargé (`carry`, bleu, 20 PV, deux seul,
+       un de plus par joueur, un de plus sous 15 % de vie, 5 au plus) la rallume si un joueur l'abat à 5 blocs au plus ; ailleurs son énergie est perdue.
+       Ils remplacent les larves. Tant qu'une bobine est allumée : pas de souffle, une seule attaque avant la charge. Test `t47.py`.
+     - **Reconnexion en plein combat (26 décembre 2026, corrigé)** : au premier Gardien, le joueur revenait dans la racine du milieu du puits dans 32 plans
+       sur 40 (décalage de 4 blocs, posé sans regarder le plan). `ForestDungeon.gateFront()` le remet devant le passage de l'arène. Atelier : déjà bon. Vérifié au
+       serveur dans deux donjons et 40 plans, test `t48.py`. Pas de `rebuild`.
+     - **Monstres pendant la voix, grappin dans les donjons (26 décembre 2026, demandes de Luc ; vérifié au serveur, pas vu en jeu)** :
+       `rift/VoiceHush` : tant que l'œil parle, plus aucun monstre ne vise le joueur, et ils reculent à 12 blocs (jamais poussés dans le vide ; boss et ronce
+       enracinée ne bougent pas). Générateurs (les nôtres et ceux de Minecraft) arrêtés pendant ce temps si personne d'autre ne joue à leur portée ; créatifs et
+       spectateurs ne comptent pas (`RiftVoice.stopsSpawner`, `mixin/BaseSpawnerMixin`, test `t57.py`). **Piège** : un but qui
+       tourne à chaque tick (`requiresUpdateEveryTick`) doit accepter une cible nulle dans `tick` ; le rôdeur de l'abîme faisait planter le serveur (test `t58.py`). `DungeonRules.isInside` : le grappin s'y éteint, même tiré depuis dehors, et même après la victoire ; **y ajouter chaque nouveau
+       donjon**. Signe : bras levé, étincelles, note fausse, plaque (`RiftGrapple.fizzle`). Textes dans `make_travel.py`. Test `t49.py`.
+     - **Retours après l'essai avec un bêta-testeur (26 décembre 2026, demandes de Luc ; vérifié au serveur et sur dessin, pas vu en jeu, `rebuild` nécessaire)** :
+       - Énigmes de l'arène : le temps est aussi un cadran au mur de la salle (`ZonePayload.Shape.CLOCK`, `ArenaTrial.dial`). La barre était bien envoyée ; cause
+         de son absence chez Luc non prouvée. La barre `gate` est masquée pendant une énigme (Minecraft n'affiche pas une troisième barre).
+       - `SylvanGuardian.atCenter` : il marche jusqu'au milieu (`RETURN`, ou `RETREAT` déjà intouchable) ; énigme, bobines, souffle, spirale et dalles ne
+         commencent qu'à son arrivée. À reprendre pour les prochains boss. Pas de `teleport` ni de glissade vers le centre.
+       - Salle du golem (`DungeonLessons`, charge) : quatre piliers, trois à briser, chacun assomme le golem ; l'entrée se ferme par des racines derrière le
+         joueur (pas en Créatif), se rouvre à la réussite, à la mort et au départ.
+       - Tombeau : lueurs au sol et ouverture automatique essayées puis retirées le soir même (choix de Luc) : il ne s'ouvre qu'au clic, la salle le signale.
+         Trois blocs de hauteur dans tout l'escalier.
+       - Grand escalier : portique, parapet et lampes (`ForestDungeon.stairGate`). Le soir même (capture de Luc) : `porch` relie le portique à la paroi (murs, toit),
+         et la voûte de l'escalier part à 9 blocs au-dessus du sol de la caverne. Coupe : `grandescalier.js`. Tests `t50.py`, `t51.py`, `portique.js`.
+     - **Bibliothèque derrière l'arène (26 décembre 2026, demande de Luc : zone du boss amélioré indépendante ; vérifié au serveur dans deux donjons, pas vu
+       en jeu, `rebuild` nécessaire)** : `ForestDungeon.library`, à l'est de l'arène ; grille `LIBRARY_DOOR` ouverte à la mort du premier Gardien
+       (`ForestArena.openLibrary`), remise par `restore`. Sous les cryptes, il ne reste que l'atelier et la mine, récompense du second. `rebuild` rebouche
+       l'ancienne salle. Pour les prochains donjons : récompense d'un boss derrière sa salle, zone du boss amélioré à part. Test `t52.py`.
+     - **Atelier déplacé (26 décembre 2026, demande de Luc, qui le trouvait laid au milieu de la salle ; vérifié au serveur, pas vu en jeu, `rebuild`
+       nécessaire)** : plus d'atelier dans la première salle des prisons (four et enclumes gardés). `plan.forge` est dans la bibliothèque, sous la galerie en
+       face de l'escalier (`ForestDungeon.workbench`), au ras du sol ; toujours sans énergie, incassable, utilisable après la victoire. Remplace la « forge
+       des prisons » décrite plus haut. Test `t31.py`.
+     - **Mausolée du tombeau (26 décembre 2026, demande de Luc : salle plus grande et reconnaissable ; vérifié au serveur dans deux donjons, pas vu en jeu,
+       `rebuild` nécessaire)** : première salle des cryptes portée à 24 x 48 x 20 (`ForestRooms.tombs`, `colossus`) : dais à quatre piliers, grand cristal
+       suspendu, deux colosses tournés vers la tombe. Le gisant reste au même endroit, l'escalier est dessous. Lumière : test `lumiere.js`.
+       Entrée recentrée le même jour (capture de Luc) : les couloirs du haut des cryptes et des galeries sont en z 12-16, dans l'axe de la tombe (décalés de
+       2 blocs avant), allée de chaque porte au gisant, rien ne pend devant lui. Une salle à point central doit avoir ses portes dans l'axe.
+     - **Dessous de l'île (26 décembre 2026, capture de Luc ; vérifié au serveur sur un monde neuf et la copie de son monde, pas vu en jeu, `rebuild`
+       nécessaire)** : la roche sous le donjon suivait les rectangles des salles, et le `rebuild` la coupait net au bord de l'emprise (muraille de 40 blocs).
+       `DungeonSite.underside` = massif irrégulier avec pointes, utilisé par la génération (`DungeonRock`) et par `DungeonRebuild.deepen`, qui dépasse
+       de l'emprise, n'ajoute que de la roche et ne comble pas les grottes. `rockBottom` reste la profondeur minimale. Agrandir une salle = `PARTS`.
+       Cartes : `dessous.py`, vue : `dessous_vue.js`, image `docs/captures/dessous_ile_avant_apres.png`.
+     - **Rouge seulement là où ça touche, tuyaux durcis, `rebuild` sans blocage (26 décembre 2026, demandes de Luc ; vérifié au serveur, pas vu en jeu,
+       `rebuild` nécessaire)** :
+       - Souffle : le serveur calcule les cases à l'abri (`SylvanGuardian.safe`, demi-bloc) et les envoie dans `ZonePayload.safe` ; le client laisse ces cases
+         vides. Points tirés dans les cases sans rouge : 1 touché sur 4 200 au second Gardien, 0 sur 9 000 au premier. Plus aucune marque verte : à reprendre pour les prochains
+         boss. Emprise du second Gardien : trait et cercle disparaissent dès qu'on est caché.
+       - Tuyaux : `PipeGrid`, grille où tout tourne, avec fausses pistes et sans raccourci (`least`). Temple : quatre grilles 5 x 5 au sol, plus d'étincelle qui
+         donne la réponse ; arène : panneau 5 x 4 au mur (toujours 45 s) ; galeries : panneau 5 x 3. Remplace les cinq et sept morceaux décrits plus haut.
+         `DungeonData.turns` = bras de 100 cases. Test : `t56.py`.
+       - `/rift dungeon rebuild` demande ses tronçons d'avance par tickets (`DungeonCommands.loaded`), sans bloquer : terrain jamais exploré 87 s, attente de
+         0,04 s au plus (57 s avant). **Ne jamais appeler `level.getChunk` en série sur du terrain neuf dans un tick.** Test : `t55.py`.
+       - Nombre de joueurs : spectateurs et créatifs jamais comptés ; le compte monte avec les arrivées et ne redescend pas.
+     - **Gestes et effets à nous, premier Gardien (26 décembre 2026, demande de Luc ; images validées par lui ; vérifié au serveur et sur dessin,
+       pas vu en jeu, pas de `rebuild`)** : animations `hurl`, `volley`, `charge_start`, `rooted` (le minutage vient du serveur : une animation s'y plie, jamais
+       l'inverse), et pour le souffle `gather` (bras levés en V ; le repli sur lui-même a été refusé par Luc) puis `burst`, avec la crête `ZoneRenderer.crest`. `client/BossEffects` : rocher en main puis
+       lancé (`guardian_boulder`), cristaux du bras, éclats longs, racines autour des poings, coque de cristal, particules. `content/ParticleContent` :
+       `crystal_shard`, `sap_glow`, `heart_flare` (et leurs `_blue` pour le deuxième), `bark_chip`, `rift_dust_puff`. Tout est copié par `tools/make_guardian.py`.
+       Les deux Gardiens partagent rocher, éclats, charge et souffle (vague bleue sans crête pour le deuxième).
+     - **Gestes et effets propres au deuxième Gardien (26 décembre 2026, GIF validés par Luc ; vérifié au serveur et sur dessin, pas vu en jeu, pas de
+       `rebuild`)** : animations `quake`, `rain`, `grasp`, `spiral`, `overload`, `recharge_start` / `recharge` / `recharge_break` (nom = `Action` en
+       minuscules, le serveur donne le minutage ; `unplugged()` = sonné par les bobines coupées). `ZoneRenderer` : `quake` (dalles soulevées, rouge au sol derrière), `beam` (trait
+       d'étreinte), arcs `BOLT` depuis ses mains (`hands`, posées par la couche de `GuardianClient`), dans les dalles qui touchent et des bobines vers lui. Coque
+       `reactivated_shell`, racines bleues (`RootSpike.isBlue`), particule `electric_spark` à la place de celle de Minecraft. Bobines rouges = à couper, arcs bleus = lui.
+       L'anneau d'arcs des GIF de la décharge n'est pas repris : il passait sur les dalles sans danger. Aperçu : `zones/runx.sh`, `docs/captures/gardien_ex_gestes.png`.
+       Énigmes de l'arène : encore des particules de Minecraft. Aperçu avec le vrai code : `work/rift-standalone-outils/zones/rung.sh`, images `docs/captures/gardien_gestes.png` et `gardien_souffle.png`.
+     - **Cinématique de la porte, piliers, clic gauche, coups critiques (26 décembre 2026, demandes de Luc ; vérifié au serveur, rien vu en jeu ; protocole
+       réseau 11, donc même jar pour tous)** :
+       - Porte du boss : `DoorScene` (serveur) envoie `ScenePayload` à tous les vivants du donjon ; `client/SceneCamera` et `mixin/CameraMixin` mènent la
+         caméra, `client/SceneHold` fige le joueur (commun avec la voix) et gère Échap maintenu. À reprendre pour toute cinématique.
+       - `ArenaPillars` (les deux Gardiens) : une charge détruit le pilier ou la bobine en entier ; sous 4 debout, un autre repousse. Remplace les
+         « socles » décrits plus haut. Une bobine éteinte heurtée est détruite sans le blesser.
+       - Clic gauche : énigmes des donjons au serveur (`DungeonRules.onLeftClick`, **y ajouter le `onUse` de chaque nouveau donjon**) ; le reste chez le
+         client (`client/LeftClickUse`) : blocs du tag `left_click` (appui bref ; maintenu, il casse), objets `left_click` et `left_click_crouched`,
+         créatures qui attendent l'objet tenu. Sans clic gauche : blocs en Créatif, énigmes en mode Aventure (Minecraft n'envoie rien), arcs,
+         boucliers, balise de retour, nourriture, seaux, pose de blocs, clé de Create, raie en s'accroupissant.
+       - Coup critique : `SylvanGuardian.critical` (couronne d'éclats, `CRIT_FLARE`, lueurs qui flamboient), sons `crit_heart` et `crit_bark` (fil des sons ; ne pas
+         lancer `make_sounds.py` sans argument, il réécrit tout `sounds.json`).
+       - Solidité des armures : cristal 16 -> 6, écorce 30 -> 14 ; l'armure de cristal portée ne se répare pas pendant les 20 s qui suivent un coup.
+       - Tests : `t60.py` (porte, 5 joueurs), `t61.py` (repousse), `t62.py` (clic gauche), `t63.py` (critiques), `t64.py` (armures).
      - Outils de test : `C:\Users\garra\work\rift-donjons` (`java/DungeonBot.java`, `t*.py`, `verif.js`, `vues.js`, `gardien.js`).
 
    Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.
@@ -881,6 +1046,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        Sécurité en vol (Luc mourait de chute, `/rift voice` lancé en élytres) : le client tient le joueur en place (`heldAt`) puis lui rend
        son élan ; le serveur donne `CREATIVE_FLIGHT` passager (sinon expulsion), retiré dès que le joueur repart (`HELD`, sinon un double
        saut donnait le vol créatif), et annule chute et collision en vol jusqu'au sol (`AIRBORNE`).
+       **Passer une scène (26 décembre 2026, demande de Luc)** : Échap maintenu 2,5 s (choix de Luc) ; appui bref = menu pause (`mixin/MinecraftPauseMixin`, `keepsEscape`),
+       chat de fin gardé. `RiftVoice.skip` ramène protection, vol prêté et recul des monstres à 2,5 s. Vérifié au serveur (`t59.py`) ; touche et jauge pas vues
+       avec un vrai client. Le vortex ne se passe pas : il cache le chargement.
        Debug : `/rift voice [scène]` (ne compte pas comme entendue), `/rift voice reset` (tout oublier).
        Vérifié sur un client de test, un joueur en survie, vol interdit au serveur : tenu sans bouger, élytres
        toujours déployées ensuite, aucun dégât au premier contact (le même piqué sans la voix tue), une chute suivante blesse. Pas testé :
@@ -1155,6 +1323,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        Corrigé le 24 décembre 2026 (Luc) : rien ne se sent sous terre (`RiftStormClient.felt` = tempête x lumière du ciel à la caméra, à utiliser
        pour tout nouvel effet ; pas d'éclair près d'un joueur enterré). Le ciel n'a pas de brouillard, donc les îles noyées s'y découpaient :
        `RiftSky.veil` le recouvre à la couleur du brouillard. Vu en jeu, îles à la dérive comprises.
+       Même défaut la nuit, corrigé le 26 décembre 2026 (Luc) : Minecraft mélange au brouillard la couleur de ciel du biome, jamais assombrie.
+       `RiftFog.onFogColor` lui donne la couleur du ciel de nuit, `RiftSky.nightVeil` voile sous l'horizon et se fond jusqu'à 26° (aurores
+       gardées). Vu avec un vrai client dans le cloud, nuit pleine et fin de nuit (`docs/captures/nuit_iles_avant_apres.png`) ; pas encore revu par Luc.
        Debug : `/rift storm start [s]|stop|status`, `/rift strike`. Vérifié au serveur : cellule au sol 0 → 8 UC, cellule
        renforcée dans un coffre 3 → 32 UC.
      - Sommeil : on ne dort que pendant la phase sombre (`CanPlayerSleepEvent`, message `message.therift.sleep_calm`),
@@ -1221,7 +1392,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        Réduit à 0,7 par `tools/make_travel.py` (24 décembre 2026, il entrait dans la tête), contre le côté extérieur du bras à la 3e personne,
        corps tourné vers le tir. Le trait part de la bouche là où elle vient d'être dessinée (`GrappleArm.muzzle`). Calculé, pas vu en jeu.
        **Pièges** : `findFirstCurio` de Curios garde sa réponse pendant un tick ; lire `getStacksHandler`. En Créatif, Curios équipe une copie et
-       laisse l'objet en main (doublon vu par Luc) : `onEquipFromUse` vide la main. Un planeur porté s'use avant celui tenu en main.
+       laisse l'objet en main (doublon vu par Luc) : `onEquipFromUse` vide la main. Mais Curios
+       l'appelle aussi quand on dépose l'objet dans l'emplacement (souris, touche, maj-clic), avec l'objet rangé lui-même : planeur et grappin
+       étaient effacés (vidéo de Luc, corrigé le 26 décembre 2026 : on ne vide que la main). Test `t53.py`. Un planeur porté s'use avant celui tenu en main.
      - Îles qui dérivent (`navigation/drift/DriftingIslands`, crochet `TheRift.drift`) : une part des micro-îles d'un seul tenant au-dessus du vide
        (`MICRO_DRIFT_CHANCE` 0,25) porte un cœur `drift_core[natural=true]`. À 128 blocs d'un joueur, l'îlot devient un sous-niveau Sable et suit
        un trajet libre tiré au sort (demande de Luc, 24 décembre 2026) : aller-retour à plat, vertical ou en pente (20 à 55°), 10 à 48 blocs, ou boucle à

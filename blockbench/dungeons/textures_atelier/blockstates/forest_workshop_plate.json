@@ -1,0 +1,14 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "therift:block/atelier/forest_workshop_plate_0",
+    "weight": 3
+   },
+   {
+    "model": "therift:block/atelier/forest_workshop_plate_1",
+    "weight": 2
+   }
+  ]
+ }
+}

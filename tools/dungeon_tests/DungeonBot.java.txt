@@ -31,6 +31,16 @@ public final class DungeonBot {
     private static final List<EmbeddedChannel> CHANNELS = new ArrayList<>();
     private static boolean fight;
     /** Repond aux enigmes ; se cache du souffle (le deuxieme joueur reste toujours a decouvert). */
+    private static final java.util.List<String> HEARD = new java.util.ArrayList<>();
+    private static boolean listen;
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onSound(net.neoforged.neoforge.event.PlayLevelSoundEvent event) {
+        if (listen && event.getSound() != null) {
+            HEARD.add(event.getSound().value().getLocation().getPath());
+        }
+    }
+
     private static boolean solve = true, hide = true;
     private static boolean wall;
     /** Support invisible qui suit le combat de cote, pour filmer avec /spectate depuis un vrai client. */
@@ -44,6 +54,52 @@ public final class DungeonBot {
     private static final Map<UUID, Float> BEFORE = new HashMap<>();
     private static long t;
 
+    /** Pieds et tete dans l'air, sol dessous. */
+    private static boolean free(Object plan, BlockPos p) throws ReflectiveOperationException {
+        final var air = plan.getClass().getDeclaredMethod("air", int.class, int.class, int.class);
+        air.setAccessible(true);
+        return (boolean) air.invoke(plan, p.getX(), p.getY(), p.getZ()) && (boolean) air.invoke(plan, p.getX(), p.getY() + 1, p.getZ())
+                && !(boolean) air.invoke(plan, p.getX(), p.getY() - 1, p.getZ());
+    }
+
+    private static String wear(ServerPlayer p, net.minecraft.world.item.Item item, String name, String way) throws ReflectiveOperationException {
+        final var type = Class.forName("top.theillusivec4.curios.common.inventory.container.CuriosContainer");
+        final var menu = (net.minecraft.world.inventory.AbstractContainerMenu)
+                type.getConstructor(int.class, net.minecraft.world.entity.player.Inventory.class).newInstance(9, p.getInventory());
+        p.getInventory().clearContent();
+        p.getInventory().selected = 0;
+        net.minecraft.world.inventory.Slot worn = null, hand = null;
+        for (var slot : menu.slots) {
+            if (slot.getClass().getSimpleName().equals("CurioSlot") && name.equals(slot.getClass().getMethod("getIdentifier").invoke(slot))) {
+                worn = slot;
+            } else if (slot.container == p.getInventory() && slot.getContainerSlot() == 0) {
+                hand = slot;
+            }
+        }
+        if (worn == null || hand == null) {
+            return "emplacement introuvable";
+        }
+        worn.set(net.minecraft.world.item.ItemStack.EMPTY);
+        p.setOnGround(true);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(item));
+        final var pickup = net.minecraft.world.inventory.ClickType.PICKUP;
+        switch (way) {
+            case "souris" -> {
+                menu.clicked(hand.index, 0, pickup, p);
+                menu.clicked(worn.index, 0, pickup, p);
+            }
+            case "touche 1" -> menu.clicked(worn.index, 0, net.minecraft.world.inventory.ClickType.SWAP, p);
+            case "maj-clic" -> menu.clicked(hand.index, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, p);
+            default -> p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+        }
+        final int on = worn.getItem().is(item) ? worn.getItem().getCount() : 0, left = p.getInventory().countItem(item) + menu.getCarried().getCount();
+        // puis le reprendre a la souris
+        menu.clicked(worn.index, 0, pickup, p);
+        final int back = menu.getCarried().is(item) ? menu.getCarried().getCount() : 0;
+        menu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
+        return (on == 1 && left == 0 && back == 1 ? "BON" : "FAUX") + " (porte " + on + ", reste " + left + ", repris " + back + ")";
+    }
+
     @SubscribeEvent
     public static void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("dbot").then(Commands.literal("join").executes(c -> {
@@ -52,7 +108,7 @@ public final class DungeonBot {
             final Connection connection = new Connection(PacketFlow.SERVERBOUND);
             CHANNELS.add(new EmbeddedChannel(connection));
             NetworkRegistry.configureMockConnection(connection);
-            final ServerPlayer p = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation()) {
+            final ServerPlayer p = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), new net.minecraft.server.level.ClientInformation("en_us", 10, net.minecraft.world.entity.player.ChatVisiblity.FULL, true, 0, net.minecraft.world.entity.player.Player.DEFAULT_MAIN_HAND, false, false)) {
                 @Override
                 public void sendSystemMessage(Component message, boolean bar) {
                     if (bar && !message.toString().equals(said)) {
@@ -73,10 +129,158 @@ public final class DungeonBot {
             final Connection connection = new Connection(PacketFlow.SERVERBOUND);
             CHANNELS.add(new EmbeddedChannel(connection));
             NetworkRegistry.configureMockConnection(connection);
-            final ServerPlayer p = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), cookie.clientInformation());
+            final ServerPlayer p = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), new net.minecraft.server.level.ClientInformation("en_us", 10, net.minecraft.world.entity.player.ChatVisiblity.FULL, true, 0, net.minecraft.world.entity.player.Player.DEFAULT_MAIN_HAND, false, false));
             server.getPlayerList().placeNewPlayer(connection, p, cookie);
             BOTS.set(0, p);
             c.getSource().sendSuccess(() -> Component.literal(p.level().dimension().location() + " " + p.blockPosition().toShortString()), false);
+            return 1;
+        })).then(Commands.literal("grapple").executes(c -> {
+            // tire le grappin de Testeur0, droit devant lui : crochet sorti ou non
+            final ServerPlayer p = c.getSource().getServer().getPlayerList().getPlayerByName("Testeur0");
+            fr.luc.therift.dimension.travel.RiftGrapple.set(p, true);
+            final boolean out = fr.luc.therift.dimension.travel.RiftGrappleHook.of(p) != null, in = DungeonRules.isInside(p.level(), p.blockPosition());
+            c.getSource().sendSuccess(() -> Component.literal("dans un donjon " + in + ", crochet " + out), false);
+            return 1;
+        })).then(Commands.literal("wear").executes(c -> {
+            // planeur et grappin poses dans leur emplacement Curios de toutes les facons, en survie et en creatif
+            final ServerPlayer p = BOTS.get(0);
+            for (var mode : new net.minecraft.world.level.GameType[]{net.minecraft.world.level.GameType.SURVIVAL, net.minecraft.world.level.GameType.CREATIVE}) {
+                p.setGameMode(mode);
+                for (String name : new String[]{"rift_grapple", "rift_glider"}) {
+                    final var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(fr.luc.therift.TheRift.id(name));
+                    for (String way : new String[]{"souris", "touche 1", "maj-clic", "clic droit"}) {
+                        String said;
+                        try {
+                            said = wear(p, item, name, way);
+                        } catch (ReflectiveOperationException e) {
+                            said = "ERREUR " + e;
+                        }
+                        final String line = mode.getName() + ", " + name + ", " + way + " : " + said;
+                        c.getSource().sendSuccess(() -> Component.literal(line + " | "), false);
+                    }
+                }
+            }
+            return 1;
+        })).then(Commands.literal("surface").executes(c -> {
+            // cases de surface de l'emprise que le grappin prendrait pour l'interieur du donjon
+            final var level = c.getSource().getLevel();
+            final BlockPos at = BlockPos.containing(c.getSource().getPosition());
+            int all = 0, in = 0;
+            String where = "";
+            for (int dx = -119; dx <= 119; dx += 3) {
+                for (int dz = -119; dz <= 119; dz += 3) {
+                    level.getChunk(at.offset(dx, 0, dz));
+                    final int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX() + dx, at.getZ() + dz);
+                    final BlockPos p = new BlockPos(at.getX() + dx, y, at.getZ() + dz);
+                    all++;
+                    if (DungeonRules.isInside(level, p)) {
+                        in++;
+                        where += p.toShortString() + " ; ";
+                    }
+                }
+            }
+            final String text = in + " sur " + all + " " + (where.length() > 300 ? where.substring(0, 300) : where);
+            c.getSource().sendSuccess(() -> Component.literal(text), false);
+            return 1;
+        })).then(Commands.literal("hooked").executes(c -> {
+            final ServerPlayer p = c.getSource().getServer().getPlayerList().getPlayerByName("Testeur0");
+            final var hook = fr.luc.therift.dimension.travel.RiftGrappleHook.of(p);
+            c.getSource().sendSuccess(() -> Component.literal(hook == null ? "aucun" : "accroche " + hook.attached()), false);
+            return 1;
+        })).then(Commands.literal("skip").executes(c -> {
+            fr.luc.therift.dimension.rift.RiftVoice.skip(c.getSource().getServer().getPlayerList().getPlayerByName("Testeur0"));
+            return 1;
+        })).then(Commands.literal("scene").executes(c -> {
+            // chaque faux joueur : pris par une scene ou non, vie, monstres qui le visent
+            final StringBuilder out = new StringBuilder();
+            for (ServerPlayer p : BOTS) {
+                final long hunters = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(40), m -> m.getTarget() == p).size();
+                out.append(p.getGameProfile().getName()).append('=').append(fr.luc.therift.dimension.rift.RiftVoice.listening(p) ? "scene" : "libre").append('/').append(p.getHealth()).append('/').append(hunters).append(' ');
+            }
+            c.getSource().sendSuccess(() -> Component.literal(out.toString()), false);
+            return 1;
+        })).then(Commands.literal("skipall").executes(c -> {
+            BOTS.forEach(fr.luc.therift.dimension.rift.RiftVoice::skip);
+            return 1;
+        })).then(Commands.literal("piliers").executes(c -> {
+            // piliers (ou bobines) debout, et ceux dont il reste quelque chose
+            final BlockPos at = BlockPos.containing(c.getSource().getPosition());
+            final DungeonSite site = DungeonSite.at(at.getX(), at.getZ());
+            final var level = c.getSource().getLevel();
+            final StringBuilder out = new StringBuilder();
+            for (boolean crypt : new boolean[]{false, true}) {
+                final var up = fr.luc.therift.dimension.dungeon.ArenaPillars.standing(level, site, crypt);
+                final var feet = crypt ? java.util.stream.IntStream.range(0, 8).mapToObj(k -> CryptArena.middle(site, k)).toList() : ForestArena.pillars(site);
+                final long base = feet.stream().filter(v -> !level.getBlockState(BlockPos.containing(v.x - 0.5, v.y, v.z - 0.5)).isAir()).count();
+                out.append(up.size()).append('/').append(base).append(' ');
+            }
+            c.getSource().sendSuccess(() -> Component.literal(out.toString()), false);
+            return 1;
+        })).then(Commands.literal("left").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+            // clic gauche bref de Testeur0
+            final BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+            final ServerPlayer p = BOTS.get(0);
+            for (var action : new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action[]{net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK}) {
+                p.gameMode.handleBlockBreakAction(pos, action, net.minecraft.core.Direction.UP, 320, 0);
+            }
+            return 1;
+        }))).then(Commands.literal("crit").then(Commands.argument("air", BoolArgumentType.bool()).executes(c -> {
+            // vrai coup d'epee de Testeur0, en retombant ou non, place devant le Gardien
+            final ServerPlayer p = BOTS.get(0);
+            final SylvanGuardian g = p.serverLevel().getEntitiesOfClass(SylvanGuardian.class, p.getBoundingBox().inflate(60)).get(0);
+            final Vec3 out = Vec3.directionFromRotation(0, g.getYRot()), at = g.position().add(out.scale(3.2));
+            p.teleportTo(p.serverLevel(), at.x, at.y + 0.6, at.z, g.getYRot() + 180, -20);
+            final boolean air = BoolArgumentType.getBool(c, "air");
+            p.setOnGround(!air);
+            p.fallDistance = air ? 0.5f : 0;
+            g.invulnerableTime = 0;
+            final float hp = g.getHealth();
+            HEARD.clear();
+            listen = true;
+            p.attack(g);
+            listen = false;
+            c.getSource().sendSuccess(() -> Component.literal("coeur " + g.heartOpen() + " vie -" + (hp - g.getHealth()) + " sons " + HEARD), false);
+            return 1;
+        }))).then(Commands.literal("near").executes(c -> {
+            // distance de chaque creature a Testeur0, et sa cible
+            final ServerPlayer p = c.getSource().getServer().getPlayerList().getPlayerByName("Testeur0");
+            final StringBuilder text = new StringBuilder();
+            for (var m : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(40))) {
+                text.append(String.format(java.util.Locale.ROOT, "%s %.1f%s, ", m.getType().toShortString(), m.distanceTo(p), m.getTarget() == null ? "" : "*"));
+            }
+            c.getSource().sendSuccess(() -> Component.literal(text.toString()), false);
+            return 1;
+        })).then(Commands.literal("respawn").executes(c -> {
+            final ServerPlayer back = c.getSource().getServer().getPlayerList().respawn(BOTS.get(0), false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+            back.connection.player = back;
+            BOTS.set(0, back);
+            c.getSource().sendSuccess(() -> Component.literal("vie " + BOTS.get(0).getHealth()), false);
+            return 1;
+        })).then(Commands.literal("spots").executes(c -> {
+            // points de retour apres une deconnexion : ancien (4 blocs a cote du centre du puits), nouveau, atelier ; 40 plans
+            int old = 0, now = 0, crypt = 0, total = 0;
+            try {
+                final var planOf = Class.forName("fr.luc.therift.dimension.dungeon.ForestDungeon").getDeclaredMethod("plan", DungeonSite.class);
+                planOf.setAccessible(true);
+                final var front = Class.forName("fr.luc.therift.dimension.dungeon.ForestDungeon").getDeclaredMethod("gateFront");
+                front.setAccessible(true);
+                final BlockPos f = (BlockPos) front.invoke(null);
+                for (int o = 0; o < 8; o++) {
+                    for (long seed = 1; seed <= 5; seed++) {
+                        final DungeonSite site = new DungeonSite(0, 0, o, seed * 7919 + o);
+                        final Object plan = planOf.invoke(null, site);
+                        final BlockPos w = site.toLocal(site.toWorld(138, 1, 138).offset(4, 0, 0));
+                        total++;
+                        old += free(plan, w) ? 1 : 0;
+                        now += free(plan, f) ? 1 : 0;
+                        crypt += free(plan, new BlockPos(116, 8, 20)) ? 1 : 0;
+                    }
+                }
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+            final String text = "libres sur " + total + " : ancien " + old + ", nouveau " + now + ", atelier " + crypt;
+            c.getSource().sendSuccess(() -> Component.literal(text), false);
             return 1;
         })).then(Commands.literal("use").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
             final BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
@@ -100,6 +304,11 @@ public final class DungeonBot {
             return 1;
         })))).then(Commands.literal("wall").then(Commands.argument("on", BoolArgumentType.bool()).executes(c -> {
             wall = BoolArgumentType.getBool(c, "on");
+            return 1;
+        }))).then(Commands.literal("lesson").then(Commands.argument("kind", IntegerArgumentType.integer()).executes(c -> {
+            final BlockPos at = BlockPos.containing(c.getSource().getPosition());
+            final BlockPos n = fr.luc.therift.dimension.dungeon.DungeonLessons.next(DungeonSite.at(at.getX(), at.getZ()), IntegerArgumentType.getInteger(c, "kind"));
+            c.getSource().sendSuccess(() -> Component.literal(n == null ? "fini" : n.getX() + " " + n.getY() + " " + n.getZ()), false);
             return 1;
         }))).then(Commands.literal("next").executes(c -> {
             final BlockPos at = BlockPos.containing(c.getSource().getPosition());
@@ -167,7 +376,7 @@ public final class DungeonBot {
                         LOG.info(String.format(Locale.ROOT, "fin d'enigme : joueur a %.1f du centre de l'arene", ForestArena.center(at).distanceTo(p.position())));
                     }
                     final var a = DungeonSite.at(g.getBlockX(), g.getBlockZ());
-                    final double d = a == null ? -1 : ForestArena.center(a).distanceTo(g.position());
+                    final double d = a == null ? -1 : (g.awakened() ? CryptArena.center(a) : ForestArena.center(a)).distanceTo(g.position());
                     LOG.info(String.format(Locale.ROOT, "t=%d %s vie %.0f/%.0f (-%.0f) centre %.1f y %.1f", t, now, g.getHealth(), g.getMaxHealth(), hp - g.getHealth(), d, g.getY()));
                     last = now;
                     hp = g.getHealth();
@@ -180,7 +389,7 @@ public final class DungeonBot {
                     p.teleportTo(p.serverLevel(), n.getX() + 1.5, n.getY() - 1, n.getZ() + .5, 0, 0);
                 } else if (n != null && t % 25 == 0) {
                     p.teleportTo(p.serverLevel(), n.getX() + 1.5, n.getY() - 1, n.getZ() + .5, 0, 0);
-                    final var ev = net.neoforged.neoforge.common.CommonHooks.onRightClickBlock(p, InteractionHand.MAIN_HAND, n, new BlockHitResult(Vec3.atCenterOf(n), Direction.UP, n, false));
+                    final var ev = net.neoforged.neoforge.common.CommonHooks.onLeftClickBlock(p, n, Direction.UP, net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
                     final var at = DungeonSite.at(g.getBlockX(), g.getBlockZ());
                     final var faces = new StringBuilder();
                     for (int u = -4; u <= 4; u += 4) {
@@ -194,7 +403,41 @@ public final class DungeonBot {
             }
             if (fight && keep < 90 && g.isAlive()) {
                 final var site = DungeonSite.at(g.getBlockX(), g.getBlockZ());
-                final Vec3 c = ForestArena.center(site);
+                final Vec3 c = g.awakened() ? CryptArena.center(site) : ForestArena.center(site);
+                if (g.awakened() && (g.action() == SylvanGuardian.Action.RECHARGE && solve || g.sealed() && CryptArena.lit(p.serverLevel(), site).isEmpty())) {
+                    // court a la bobine la plus proche et la touche
+                    final boolean off = g.action() == SylvanGuardian.Action.RECHARGE;
+                    int best = -1;
+                    for (int k = 0; k < CryptArena.COILS; k++) {
+                        if ((off ? CryptArena.isLit(p.serverLevel(), site, k) : CryptArena.isStanding(p.serverLevel(), site, k))
+                                && (best < 0 || CryptArena.middle(site, k).distanceToSqr(p.position()) < CryptArena.middle(site, best).distanceToSqr(p.position()))) {
+                            best = k;
+                        }
+                    }
+                    if (best >= 0) {
+                        final Vec3 go = CryptArena.middle(site, best).subtract(p.position()).multiply(1, 0, 1);
+                        if (go.length() > 3) {
+                            final Vec3 n = p.position().add(go.normalize().scale(0.28));
+                            p.teleportTo(p.serverLevel(), n.x, c.y, n.z, 0, 0);
+                            p.setOnGround(true);
+                        } else if (!off) {
+                            // attend qu'un golem charge arrive a portee, puis l'abat
+                            if (t % 13 == 0) {
+                                final Vec3 m = CryptArena.middle(site, best);
+                                p.serverLevel().getEntitiesOfClass(BarkGolem.class, p.getBoundingBox().inflate(2.5), b -> b.isAlive() && b.isCharged() && b.distanceTo(p) < 3.2 && b.position().subtract(m).horizontalDistance() < 4.9)
+                                        .stream().findFirst().ifPresent(b -> {
+                                            b.hurt(p.damageSources().playerAttack(p), 12);
+                                            LOG.info("golem frappe, vivant {} bobines {}", b.isAlive(), CryptArena.lit(p.serverLevel(), site));
+                                        });
+                            }
+                        } else if (t % 6 == 0) {
+                            final Vec3 m = CryptArena.middle(site, best);
+                            final BlockPos b = BlockPos.containing(m.x - 0.4, c.y + 1, m.z - 0.4);
+                            net.neoforged.neoforge.common.CommonHooks.onLeftClickBlock(p, b, Direction.UP, net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
+                        }
+                        continue;
+                    }
+                }
                 final double a = t * spin + i * 2.1;
                 Vec3 to = g.position().add(Math.cos(a) * keep, 0, Math.sin(a) * keep);
                 if (g.heartOpen() && keep < 8) {
@@ -203,7 +446,7 @@ public final class DungeonBot {
                 final boolean blast = g.action() == SylvanGuardian.Action.GATHER || g.action() == SylvanGuardian.Action.BURST;
                 if (g.sealed() && !blast && g.action() != SylvanGuardian.Action.STUNNED) {
                     // l'attire dans le pilier debout le plus proche de lui
-                    final Vec3 pillar = ForestArena.pillars(site).stream().filter(v -> !p.serverLevel().getBlockState(BlockPos.containing(v.x, c.y + 3, v.z)).isAir())
+                    final Vec3 pillar = (g.awakened() ? CryptArena.lit(p.serverLevel(), site).stream().map(k -> CryptArena.middle(site, k)).toList() : ForestArena.pillars(site)).stream().filter(v -> !p.serverLevel().getBlockState(BlockPos.containing(v.x, c.y + 3, v.z)).isAir())
                             .min(Comparator.comparingDouble(v -> v.distanceToSqr(g.position()))).orElse(c);
                     to = pillar.add(new Vec3(pillar.x - g.getX(), 0, pillar.z - g.getZ()).normalize().scale(3));
                     if (wall) {
@@ -213,6 +456,9 @@ public final class DungeonBot {
                 }
                 if (hide && i == 0 && blast) {
                     final var spots = g.shelters(p.serverLevel());
+                    if (g.action() == SylvanGuardian.Action.GATHER && (g.tickCount % 50 == 0)) {
+                        mask(g, c);
+                    }
                     if (g.action() == SylvanGuardian.Action.GATHER && t % 40 == 0) {
                         LOG.info("abris {} {}", spots.size(), spots);
                     }
@@ -221,8 +467,9 @@ public final class DungeonBot {
                     }
                 }
                 final Vec3 off = to.subtract(c);
-                if (off.horizontalDistance() > 27) {
-                    to = c.add(off.scale(27 / off.horizontalDistance()));
+                final double max = g.awakened() ? 22 : 27;
+                if (off.horizontalDistance() > max) {
+                    to = c.add(off.scale(max / off.horizontalDistance()));
                 }
                 // en courant, le regard sur le gardien
                 final Vec3 step = to.subtract(p.position()).multiply(1, 0, 1);
@@ -237,6 +484,25 @@ public final class DungeonBot {
                 }
             }
         }
+    }
+
+    /** Le rouge du souffle dit-il vrai ? Points au hasard : aucun ne doit etre touche hors du rouge. */
+    private static void mask(SylvanGuardian g, Vec3 c) {
+        final long start = System.nanoTime();
+        final byte[] safe = g.safe();
+        final double ms = (System.nanoTime() - start) / 1e6, radius = g.awakened() ? CryptArena.RADIUS : ForestArena.RADIUS;
+        final int n = fr.luc.therift.dimension.network.ZonePayload.cells(radius);
+        int free = 0, lies = 0, wide = 0;
+        for (int k = 0; k < 6000; k++) {
+            final double a = g.getRandom().nextDouble() * Math.PI * 2, r = Math.sqrt(g.getRandom().nextDouble()) * (radius - 0.5);
+            final double x = Math.cos(a) * r, z = Math.sin(a) * r;
+            final int cell = (int) ((z + n / 4.0) * 2) * n + (int) ((x + n / 4.0) * 2);
+            final boolean clear = (safe[cell >> 3] >> (cell & 7) & 1) != 0, hidden = g.sheltered(c.add(x, 0, z), 1.62);
+            free += clear ? 1 : 0;
+            lies += clear && !hidden ? 1 : 0;
+            wide += !clear && hidden ? 1 : 0;
+        }
+        LOG.info("masque : {} ms, {} octets, sans rouge {} sur 6000, touches hors du rouge {}, abri sous le rouge {}", String.format("%.1f", ms), safe.length, free, lies, wide);
     }
 
     /** A douze blocs du milieu du duel, du cote du centre de l'arene. */

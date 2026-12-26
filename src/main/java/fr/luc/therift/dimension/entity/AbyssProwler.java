@@ -97,6 +97,10 @@ public class AbyssProwler extends RiftMonster {
         public void tick() {
             final LivingEntity target = getTarget();
             ticks++;
+            if (target == null) {
+                // cible perdue entre deux controles de canContinueToUse (l'oeil qui parle la lui retire)
+                return;
+            }
             getLookControl().setLookAt(target, 30f, 30f);
             if (ticks == CROUCH_TICKS) {
                 entityData.set(CROUCHED, false);
