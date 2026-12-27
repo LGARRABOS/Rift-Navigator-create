@@ -65,6 +65,22 @@ public final class ReefRules {
         return Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) <= 20 && p.getY() >= ReefDungeon.FLOOR - 1 && p.getY() <= ReefDungeon.FLOOR + 14;
     }
 
+    /** Une salle hors des deux cercles : coins des ailes, fontaine, premiere salle d'apprentissage. Il faut un plafond : le jardin et ses ruines restent libres. */
+    private static boolean room(ReefSite site, BlockPos p) {
+        final ReefPlan plan = ReefDungeon.plan(site);
+        final short code = plan.code(p);
+        if (code != ReefPlan.AIR && code != ReefPlan.LAKE || p.getY() < ReefDungeon.AY - 5
+                || p.getY() >= TOP && Math.hypot(p.getX() - plan.valves[0].getX(), p.getZ() - plan.valves[0].getZ()) > 30) {
+            return false;
+        }
+        for (int up = 1; up <= 40; up++) {
+            if (plan.code(p.above(up)) > ReefPlan.LAKE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean isDefeated(ServerLevel level, BlockPos pos) {
         final ReefSite site = RiftWorld.isRift(level) ? ReefSite.at(pos.getX(), pos.getZ()) : null;
         return site != null && ReefData.get(level).of(site).defeated;
@@ -87,6 +103,6 @@ public final class ReefRules {
             return false;
         }
         final BlockPos p = site.toLocal(pos);
-        return Math.hypot(p.getX(), p.getZ()) < ReefSite.GROUND - 10 || Math.hypot(p.getX() - ReefDungeon.AX, p.getZ() - ReefDungeon.AZ) < ReefDungeon.AR + 8;
+        return Math.hypot(p.getX(), p.getZ()) < ReefSite.GROUND - 10 || Math.hypot(p.getX() - ReefDungeon.AX, p.getZ() - ReefDungeon.AZ) < ReefDungeon.AR + 8 || room(site, p);
     }
 }

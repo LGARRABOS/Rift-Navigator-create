@@ -224,8 +224,9 @@ public final class RiftSky extends DimensionSpecialEffects {
         // brume des biomes, meme defaut en plein jour : la foret garde le haut du ciel, l'abime (vue bien plus courte) ne garde rien
         horizonVeil(m, RiftFog.forest, 0.52f, 1.05f);
         veil(m, RiftFog.abyss);
-        GazeClient.sky(m, cam, partialTick);
         veil(m, Mth.clamp(RiftStormClient.felt(level, partialTick) * 2.5f, 0f, 1f));
+        // l'oeil apres tous les voiles : on ne doit jamais etre rejete sans l'avoir vu, meme en pleine tempete
+        GazeClient.sky(m, cam, partialTick);
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);

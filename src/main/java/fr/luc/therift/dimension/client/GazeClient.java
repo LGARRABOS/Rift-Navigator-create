@@ -263,7 +263,7 @@ public final class GazeClient {
 
     // --- dans le ciel ------------------------------------------------------------------------------------------------
 
-    /** Appele par {@link RiftSky} : dessines avec le ciel, donc derriere tout le terrain, et caches comme lui par une tempete. */
+    /** Appele par {@link RiftSky} : dessines avec le ciel, donc derriere tout le terrain, mais devant ses voiles (brume, tempete). */
     static void sky(Matrix4f m, Vec3 cam, float partial) {
         for (Eye eye : EYES) {
             final Vec3 to = new Vec3(eye.island.x() + 0.5 - cam.x, HEIGHT - cam.y, eye.island.z() + 0.5 - cam.z);

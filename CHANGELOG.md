@@ -16,7 +16,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Worlds already started: `/rift temple build` (operators, with `debug.testCommands` on) adds the temple, the trail and the forge, once.
 - Rifts redrawn: the sky cracks like glass, pieces break off and float, then the air tears open on the islands of the world beyond, which
   shift as you move. Threads stitch the tear shut when it closes. Crossing rules are unchanged.
-- Inside The Rift, rifts now show the Overworld. The eye that watches closed biomes breaks the sky like glass when it appears.
+- Inside The Rift, rifts now show the Overworld. The eye that watches closed biomes breaks the sky like glass when it appears, and a storm no longer hides it.
 - `/rift wreck force` no longer needs the Ender Dragon to be defeated.
 - New title screen: an airship entering a huge rift, with its own buttons and music. The button in the top right corner switches between it
   and Minecraft's title screen, and your choice is remembered (`therift-client.toml`).

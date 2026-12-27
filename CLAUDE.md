@@ -1028,6 +1028,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        Musique : « Balefire ».
      - Debug : `/rift reef [visit <lieu>|valve 1-4|boss first|deep|generate|rebuild]` (`rebuild` ~15 s), `/rift scene hermit|deep_hermit|hermit_victory|deep_victory`
        (les scènes de victoire marquent les boss vaincus : `rebuild` ensuite).
+     - Grappin : `ReefRules.isInside` = deux cercles, plus toute salle du plan qui a un plafond (coins des ailes, fontaine). Reconnexion en plein combat : devant
+       la porte, l'Ermite se rendort 30 s après ; `ForestArena` compte aussi les arènes des récifs comme fermées, donc y tester `ReefArena.isLocked` d'abord.
      - Vérifié : les énigmes, les deux combats, victoire, redémarrage, reconstruction, protection avant victoire. Pas vérifié : plusieurs joueurs, sons à l'oreille,
        difficulté pour un vrai joueur, fluidité (client du cloud trop lent pour la mesurer), tir du grappin.
      - Captures : `docs/captures/donjon_recifs_*.png`. Progression : le grappin et le planeur sont supposés acquis à l'arrivée (autre fil).
@@ -1454,7 +1456,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        après un déplacement forcé, un paquet du client peut dater d'avant. Tests : `g20.py`, `g21.py` (grappin avec retard), `g22.py` (sol retiré).
        Vu une fois, non expliqué : serveur de test bloqué à l'arrêt après « Saving worlds » (boucle `ChunkMap.scheduleUnload`) ; pas revu en six arrêts.
      - **Rien ne se voit du dehors** (demande de Luc). À l'entrée, l'œil naît dans le ciel : la vitre du ciel se fissure (`client/BrokenSky`), fente de lumière, paupières qui se forment, il s'entrouvre puis
-       s'ouvre d'un coup avec une onde (4 s, `GazeClient.eye`, tout suit `Eye.age`) ; à la sortie il se referme et se défait. Ombre, cœur et silence de la musique (encore 8 s après,
+       s'ouvre d'un coup avec une onde (4 s, `GazeClient.eye`, tout suit `Eye.age` ; dessiné après tous les voiles du ciel : une tempête le cachait) ; à la sortie il se referme et se défait. Ombre, cœur et silence de la musique (encore 8 s après,
        `GazeClient.silent`, lu par `RiftMusic`, en Créatif aussi) commencent avec lui. Aperçu avec le vrai code : `prev/PrevBirth.java`, `docs/captures/regard_naissance.png`.
        Sous le regard : ni bloc cassé, ni coffre, ni lit ; perle et chorus refusés, réapparition au village, saut refusé (`status.therift.biome_closed`).
        Créatif et Spectateur épargnés ; jamais pendant une scène de la voix ni dans une arène.

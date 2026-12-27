@@ -81,7 +81,9 @@ public final class ForestArena {
         });
         // reconnexion au milieu d'un combat : devant la porte
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
-            if (event.getEntity() instanceof ServerPlayer player && isLocked(player.serverLevel(), player.blockPosition())) {
+            // une arene des recifs fermee compte aussi comme fermee, mais c'est ReefArena qui remet ses joueurs dehors
+            if (event.getEntity() instanceof ServerPlayer player && isLocked(player.serverLevel(), player.blockPosition())
+                    && !fr.luc.therift.dimension.reef.ReefArena.isLocked(player.level(), player.blockPosition())) {
                 final DungeonSite site = site(player.level(), player.blockPosition());
                 if (site == null) {
                     final Vec3 crypt = CryptArena.outside(CryptArena.site(player.level(), player.blockPosition()));
