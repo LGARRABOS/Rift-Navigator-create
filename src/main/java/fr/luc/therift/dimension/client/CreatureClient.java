@@ -26,6 +26,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
@@ -92,6 +93,12 @@ public final class CreatureClient {
         LOOKS.forEach(look -> look.register(event));
         event.registerEntityRenderer(RiftCreatures.CLOUD_EGG_ENTITY.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(RiftCreatures.CRYSTAL_SPIKE.get(), BossEffects.ShardRenderer::new);
+    }
+
+    /** Clips de Blockbench relus apres F3+T. */
+    @SubscribeEvent
+    public static void reload(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(CreatureClips.RELOAD);
     }
 
     @SubscribeEvent

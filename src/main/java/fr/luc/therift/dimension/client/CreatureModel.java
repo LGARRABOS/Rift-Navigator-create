@@ -74,6 +74,13 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             }
         }
 
+        /** Clip de Blockbench ({@link CreatureClips}) ; os trouves par {@link #part}, « root » compris. */
+        void clip(@Nullable AnimationDefinition clip, float ticks, float weight) {
+            if (clip != null && weight > 0) {
+                CreatureClips.apply(clip, ticks, weight, this::part, animationVector);
+            }
+        }
+
         float locomotionPhase(float blocksPerCycle, boolean walking) {
             final var position = currentEntity.getPosition(partial);
             final var clock = walkCycles.computeIfAbsent(currentEntity, ignored -> new DistanceWalkCycle());

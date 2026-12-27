@@ -17,10 +17,10 @@ MODELS = ['sylvan_guardian', 'petrified_root_spike', 'bark_golem', 'guardian_bou
 # Animation validee dans Blockbench -> action utilisee en jeu. Les essais du
 # .bbmodel restent intacts ; seul l'export choisit la version de reference.
 ANIMATION_OVERRIDES = {'bark_golem': {'spawn': 'spawn4'}}
-# Les animations retravaillees dans Blockbench utilisent le meme changement de
-# repere que mesh() : X/Y inverses, Z conserve. Les exports historiques des
-# autres creatures attendent leur propre verification visuelle.
-BLOCKBENCH_ANIMATION_AXES = {'bark_golem', 'abyss_prowler'}
+# Clips dans le repere de Blockbench 5, comme mesh() : X/Y inverses, Z conserve.
+# Tous les modeles depuis le 27 decembre 2026 (les anciens clips, au signe du jeu,
+# ont ete retournes par blockbench/creatures/outil/flip_axes.py).
+BLOCKBENCH_ANIMATION_AXES = set(MODELS)
 FX = os.path.join(ROOT, 'blockbench/dungeons/effets_boss')
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets/therift')
 # particule : images ; une version bleue pour le Gardien reactive, teintee en jeu (client/BossEffects)

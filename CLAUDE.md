@@ -185,9 +185,15 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 - **Animations des créatures : dans Blockbench, plus dans le code**. Toute nouvelle animation ou retouche se fait en clips dans le `.bbmodel` (format de Thibaud : `animation.<id>.<clip>`, repère de
   Blockbench 5), puis le jeu joue les clips exportés ; le code ne garde que ce qui dépend du jeu en direct (regard, inclinaison, transparence).
   Le 27 décembre 2026, les formules de `CreatureAnimations` et `ReefDungeonClient` ont été recopiées en clips dans 23 `.bbmodel` par
-  `blockbench/creatures/outil/bake_anims.py` (modèles inchangés) ; le jeu joue encore les formules tant que chaque créature n'est pas passée à
-  l'export des clips (`tools/make_guardian.py`, `BLOCKBENCH_ANIMATION_AXES`). Anciens clips au signe du jeu (Gardien, veilleur, rocher, racines,
-  récifs) : en miroir dans Blockbench 5, à corriger avec l'export dans le même changement.
+  `blockbench/creatures/outil/bake_anims.py` (modèles inchangés ; ne plus le relancer sur un fichier retouché, il remplacerait les clips du
+  même nom). **Le jeu joue maintenant ces clips** : `tools/make_creature_clips.py` (ou `gradlew generateCreatureClips`) les exporte dans
+  `assets/therift/animations/creature/<id>.json`, lus par `client/CreatureClips` (relus par F3+T, sans relancer le jeu) ; `CreatureAnimations`
+  et `ReefDungeonClient` ne gardent que le choix du clip, son temps et son poids (vitesse, état, action du serveur), le regard, l'inclinaison
+  et la transparence. Nouvelle créature : l'ajouter à `CREATURES` de l'export. `Pose.clip` trouve « root » comme l'os du `.bbmodel` (chez
+  Minecraft, `KeyframeAnimations` envoie « root » sur la racine du modèle). Comparé aux formules dans le cloud (même modèle, mêmes états) :
+  2,5° d'écart au plus, 0,05° en moyenne ; vitesses arrondies de 0,5 % au plus pour refermer les boucles (mâchoire de la baleine : 31 s au
+  lieu de 24). Pas vu en jeu. Anciens clips au signe du jeu (Gardien, veilleur, rocher, racines, récifs) retournés par `outil/flip_axes.py`,
+  et `make_guardian.py` / `make_reef_creatures.py` convertissent tout : Java généré identique, octet pour octet.
 - Créatures de The Rift (jalon 6, modèles seulement, 19-20 décembre 2026) : `blockbench/creatures/` (18 `.bbmodel`
   « Modded Entity », textures + calques `_glow`, générés par `outil/creatures.py`). Vitrine de dev (demande de Luc) :
   `src/dev/java/.../dev/showcase` (source set `dev`, hors du jar ; `ShowcaseModels` et `ShowcaseCreatures` générés par

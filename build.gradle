@@ -36,6 +36,17 @@ def generateGuardianModels = tasks.register('generateGuardianModels', Exec) {
     workingDir = projectDir
     commandLine guardianPython.get(), '-B', file('tools/make_guardian.py').absolutePath
 }
+// Clips des creatures faits dans Blockbench -> assets/therift/animations/creature (relus en jeu par F3+T).
+def generateCreatureClips = tasks.register('generateCreatureClips', Exec) {
+    group = 'mod development'
+    description = 'Exporte les clips Blockbench des creatures (tools/make_creature_clips.py).'
+    inputs.file('tools/make_creature_clips.py')
+    inputs.files(fileTree('blockbench/creatures') { include '*.bbmodel' })
+    outputs.dir('src/main/resources/assets/therift/animations/creature')
+    workingDir = projectDir
+    commandLine guardianPython.get(), '-B', file('tools/make_creature_clips.py').absolutePath
+}
+tasks.named('processResources') { mustRunAfter generateCreatureClips }
 tasks.named('compileJava') { mustRunAfter generateGuardianModels }
 tasks.named('processResources') { mustRunAfter generateGuardianModels }
 

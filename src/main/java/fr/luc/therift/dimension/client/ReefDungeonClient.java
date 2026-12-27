@@ -13,6 +13,7 @@ import fr.luc.therift.dimension.entity.RollingBoulder;
 import fr.luc.therift.dimension.entity.SpittingJar;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.animation.KeyframeAnimations;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -104,18 +105,29 @@ public final class ReefDungeonClient {
         void reset() {
             root.getAllParts().forEach(ModelPart::resetPose);
         }
+
+        /** Joue le clip Blockbench {@code animation.<creature>.<clip>} (voir {@link CreatureClips}) a {@code ticks}. */
+        void play(String creature, String clip, float ticks, float weight) {
+            final var definition = CreatureClips.get(creature, clip);
+            if (definition != null && weight > 0) {
+                KeyframeAnimations.animate(this, definition, (long) (Math.max(0, ticks) * 50), weight, CACHE);
+            }
+        }
     }
+
+    private static final org.joml.Vector3f CACHE = new org.joml.Vector3f();
 
     // --- Les Ermites ---
 
     private static final class HermitModel extends Model<HermitBoss> {
-        private final boolean deep;
+        /** Clips du .bbmodel : reef_hermit, reef_hermit_bare ou reef_hermit_deep. */
+        private final String id;
         /** Mourant : pas de voile rouge pendant toute la chute. */
         private boolean dying;
 
-        HermitModel(ModelPart root, boolean deep) {
+        HermitModel(ModelPart root, String id) {
             super(root);
-            this.deep = deep;
+            this.id = id;
         }
 
         @Override
@@ -123,180 +135,26 @@ public final class ReefDungeonClient {
             super.renderToBuffer(stack, out, light, dying ? OverlayTexture.NO_OVERLAY : overlay, color);
         }
 
-        /** Pattes : {@code walk} avance en alternance, {@code fold} les replie sous la coquille. */
-        private void legs(float phase, float walk, float fold) {
-            for (int side : new int[]{1, -1}) {
-                for (int i = 0; i < 3; i++) {
-                    final ModelPart leg = part("leg_" + side + "_" + i), foot = part("foot_" + side + "_" + i);
-                    final float p = phase + i * Mth.PI * 0.66f + (side > 0 ? 0 : Mth.PI);
-                    leg.yRot += side * Mth.sin(p) * 0.34f * walk;
-                    leg.zRot += side * (Math.max(0, Mth.cos(p)) * 0.3f * walk + fold * 0.7f);
-                    foot.zRot -= side * fold * 1.5f;
-                }
-            }
-        }
-
-        /** Leve une pince ({@code side} 1 : la grosse) de {@code up} radians, l'ouvre de {@code open}. */
-        private void claw(int side, float up, float in, float open) {
-            part("arm" + side).xRot -= up;
-            part("arm" + side).yRot -= side * in;
-            part("claw" + side).xRot -= up * 0.35f;
-            part("jaw" + side).xRot += open;
-        }
-
-        private void sink(float blocks) {
-            part("root").y += blocks * 16 / (deep ? DEEP_SCALE : SCALE);
-        }
-
+        // Mouvements : clips faits dans Blockbench, un par action du serveur, joues depuis le debut de l'action.
+        // « idle » (antennes, souffle) toujours ; « waddle » (coquille, petits sauts) et « walk » (pattes) selon le pas.
         @Override
         public void setupAnim(HermitBoss boss, float step, float stride, float age, float headYaw, float headPitch) {
             reset();
             final float partial = age - boss.tickCount, since = boss.since(partial);
             final Action action = boss.action();
-            final float breath = Mth.sin(age * 0.07f), walk = Math.min(1, stride * 3f);
-            for (int side : new int[]{1, -1}) {
-                part("ant" + side).xRot += Mth.sin(age * 0.11f + side) * 0.12f;
-                part("ant" + side).zRot += Mth.cos(age * 0.09f + side) * 0.08f;
-            }
-            part("body").y += breath * 0.5f;
-            if (has("shell")) {
-                part("shell").y += breath * 0.4f;
-                part("shell").zRot += Mth.sin(step * 0.55f) * 0.05f * walk;
-            }
-            final float hop = Math.abs(Mth.sin(step * 0.55f)) * walk;
-            part("root").y -= hop * 1.2f;
-            float legSpeed = step * 0.8f, legs = walk, fold = 0;
+            final float walk = Math.min(1, stride * 3f);
+            play(id, "idle", age, 1);
+            play(id, "waddle", step * 0.55f * 20 / Mth.TWO_PI, walk);
             if (boss.deathTime > 0) {
-                final float t = ease(boss.deathTime + partial, 0, 50);
-                legs(0, 0, t);
-                claw(1, -0.35f * t, 0, 0.4f * t);
-                claw(-1, -0.35f * t, 0, 0.4f * t);
-                part("root").zRot += 0.28f * t + Mth.sin(age * 1.4f) * 0.05f * (1 - t);
-                sink(1.3f * t);
+                play(id, "death", boss.deathTime + partial, 1);
                 return;
             }
             switch (action) {
-                case SLEEP -> {
-                    fold = 1;
-                    claw(1, -0.1f, 0.5f, 0);
-                    claw(-1, -0.1f, 0.5f, 0);
-                    sink(1.1f);
-                }
-                case WAKE, ROAR -> {
-                    final float rise = action == Action.WAKE ? ease(since, 0, 28) : 1;
-                    fold = 1 - rise;
-                    sink(1.1f * (1 - rise));
-                    final float up = action == Action.WAKE ? ease(since, 26, 14) * (1 - ease(since, 58, 12)) : ease(since, 0, 10) * (1 - ease(since, 30, 10));
-                    claw(1, 0.6f * up - 0.1f * fold, -0.7f * up + 0.5f * fold, 0.6f * up * (0.7f + 0.3f * Mth.sin(age * 1.1f)));
-                    claw(-1, 0.6f * up - 0.1f * fold, -0.7f * up + 0.5f * fold, 0.6f * up * (0.7f + 0.3f * Mth.sin(age * 1.1f)));
-                    part("root").xRot -= 0.14f * up;
-                }
-                case CLAW, VICE -> {
-                    final float hit = action == Action.CLAW ? 28 : 28, up = ease(since, 2, 18) * (1 - ease(since, hit - 3, 4)), down = ease(since, hit - 3, 4) * (1 - ease(since, 46, 8));
-                    claw(1, 1.1f * up - 0.42f * down, action == Action.VICE ? -0.5f * up + 0.45f * down : 0, 0.55f * up);
-                    if (action == Action.VICE) {
-                        claw(-1, 1.1f * up - 0.42f * down, -0.5f * up + 0.45f * down, 0.55f * up);
-                    } else {
-                        claw(-1, 0.2f * up, 0, 0.2f);
-                    }
-                    part("root").xRot += -0.16f * up + 0.12f * down;
-                }
-                case STUCK -> {
-                    final float out = ease(since, 88, 12), tug = Mth.sin(age * 0.8f) * 0.08f * (1 - out);
-                    claw(1, -0.42f * (1 - out) + tug, 0, 0);
-                    claw(-1, 0.35f * (1 - out) + tug, 0.2f, 0.3f);
-                    part("root").xRot += (0.12f - tug) * (1 - out);
-                    part("root").yRot += tug * 1.2f;
-                }
-                case SWEEP -> {
-                    final float back = ease(since, 2, 18) * (1 - ease(since, 24, 6)), through = ease(since, 24, 6) * (1 - ease(since, 34, 8));
-                    claw(1, 0.15f * back, -1.0f * back + 1.1f * through, 0.5f * back);
-                    part("root").yRot += 0.35f * back - 0.45f * through;
-                }
-                case JETS, INK, SWELL -> {
-                    final float swell = ease(since, 4, 30) * (1 - ease(since, action.ordinal() == Action.SWELL.ordinal() ? 90 : 40, 10));
-                    claw(1, 0.25f * swell, -0.5f * swell, 0.2f);
-                    claw(-1, 0.25f * swell, -0.5f * swell, 0.2f);
-                    part("body").xScale = 1 + 0.12f * swell;
-                    part("body").yScale = 1 + 0.12f * swell;
-                    part("root").xRot -= 0.12f * swell;
-                    part("root").z += Mth.sin(age * 2) * 0.4f * swell;
-                }
-                case ROLL, FLOOD -> {
-                    fold = ease(since, 0, 16);
-                    hide(fold);
-                }
-                case BACK -> {
-                    legs = 1;
-                    legSpeed = age * 0.7f;
-                    claw(1, 0.5f + Mth.sin(age * 0.5f) * 0.3f, -0.4f, 0.4f);
-                    claw(-1, 0.5f + Mth.cos(age * 0.5f) * 0.3f, -0.4f, 0.4f);
-                }
-                case STUNNED -> {
-                    final float t = ease(since, 0, 6) * (1 - ease(since, Math.max(80, 90), 10) * (deep ? 0 : 1));
-                    claw(1, -0.3f * t, -0.5f * t, 0.5f * t);
-                    claw(-1, -0.3f * t, -0.5f * t, 0.5f * t);
-                    part("root").zRot += Mth.sin(age * 0.18f) * 0.09f * t;
-                    part("root").xRot += 0.13f * t;
-                    fold = 0.35f * t;
-                    sink(0.7f * t);
-                }
-                case RUN -> {
-                    claw(1, 0.7f, -0.2f, 0.3f);
-                    claw(-1, 0.7f, -0.2f, 0.3f);
-                    legSpeed = age * 1.1f;
-                    legs = 1.2f;
-                }
-                case DRESS -> {
-                    final float t = ease(since, 0, 24);
-                    fold = 0.6f * (1 - Math.abs(2 * t - 1));
-                    sink(0.8f * fold);
-                }
-                case SURGE -> {
-                    final float beat = Math.max(0, Mth.sin((since - 8) * Mth.PI / 12));
-                    claw(1, 0.9f * beat - 0.2f, 0, 0.2f);
-                    claw(-1, 0.9f * beat - 0.2f, 0, 0.2f);
-                    part("root").y -= 3 * beat;
-                }
-                case BUBBLES, PEARLS -> {
-                    final float up = ease(since, 0, 12);
-                    claw(1, 0.8f * up + Mth.sin(age * 0.3f) * 0.1f, -0.2f, 0.3f);
-                    claw(-1, 0.8f * up + Mth.cos(age * 0.3f) * 0.1f, -0.2f, 0.3f);
-                }
-                case MAELSTROM -> {
-                    final float up = ease(since, 0, 20) * (1 - ease(since, 174, 5));
-                    claw(1, 0.5f * up, -0.9f * up, 0.4f * up);
-                    claw(-1, 0.5f * up, -0.9f * up, 0.4f * up);
-                }
-                default -> {
-                    claw(1, breath * 0.04f, 0, 0.08f + breath * 0.06f);
-                    claw(-1, -breath * 0.04f, 0, 0.08f - breath * 0.06f);
-                }
+                case IDLE, RETURN -> play(id, "rest", age, 1);
+                default -> play(id, action.name().toLowerCase(java.util.Locale.ROOT), since, 1);
             }
-            legs(legSpeed, legs, fold);
-        }
-
-        /** Rentre dans la coquille : corps, pattes et pinces se tassent. */
-        private void hide(float t) {
-            final float k = Math.max(0.05f, 1 - t);
-            for (String name : new String[]{"body", "arm1", "arm-1"}) {
-                final ModelPart part = part(name);
-                part.xScale = k;
-                part.yScale = k;
-                part.zScale = k;
-                part.z += 14 * t;
-            }
-            for (int side : new int[]{1, -1}) {
-                for (int i = 0; i < 3; i++) {
-                    final ModelPart leg = part("leg_" + side + "_" + i);
-                    leg.xScale = k;
-                    leg.yScale = k;
-                    leg.zScale = k;
-                }
-            }
-            if (has("shell")) {
-                part("shell").y += 14 * t;
-                part("shell").z -= 14 * t;
+            if (action != Action.BACK && action != Action.RUN) {
+                play(id, "walk", step * 0.8f * 20 / Mth.TWO_PI, walk);
             }
         }
     }
@@ -309,10 +167,10 @@ public final class ReefDungeonClient {
         private boolean bare;
 
         HermitRenderer(EntityRendererProvider.Context context, boolean deep) {
-            super(context, new HermitModel(context.bakeLayer(deep ? DEEP : HERMIT), deep), deep ? 4.5f : 3f);
+            super(context, new HermitModel(context.bakeLayer(deep ? DEEP : HERMIT), deep ? "reef_hermit_deep" : "reef_hermit"), deep ? 4.5f : 3f);
             this.deep = deep;
             dressed = model;
-            naked = deep ? null : new HermitModel(context.bakeLayer(BARE), false);
+            naked = deep ? null : new HermitModel(context.bakeLayer(BARE), "reef_hermit_bare");
             addLayer(new EyesLayer<>(this) {
                 @Override
                 public RenderType renderType() {
@@ -376,18 +234,9 @@ public final class ReefDungeonClient {
                 @Override
                 public void setupAnim(MossCrab crab, float step, float stride, float age, float headYaw, float headPitch) {
                     reset();
-                    final float walk = Math.min(1, stride * 3);
-                    for (int side : new int[]{1, -1}) {
-                        for (int i = 0; i < 3; i++) {
-                            final ModelPart leg = part("l" + side * (10 + i));
-                            final float p = step * 1.6f + i * 2.1f + (side > 0 ? 0 : Mth.PI);
-                            leg.yRot += side * Mth.sin(p) * 0.4f * walk;
-                            leg.zRot += side * Math.max(0, Mth.cos(p)) * 0.4f * walk;
-                        }
-                        final ModelPart claw = part("c" + side);
-                        claw.xRot -= 0.15f + Mth.sin(age * 0.12f + side) * 0.08f + Mth.sin(attackTime * Mth.PI) * 0.9f;
-                    }
-                    part("body").y -= Math.abs(Mth.sin(step * 0.8f)) * walk;
+                    play("moss_crab", "idle", age, 1);
+                    play("moss_crab", "walk", step * 1.6f * 20 / Mth.TWO_PI, Math.min(1, stride * 3));
+                    play("moss_crab", "attack", attackTime * 6, attackTime > 0 ? 1 : 0);
                 }
             }, 0.5f);
             addLayer(glow(this, "moss_crab_glow"));
@@ -415,12 +264,7 @@ public final class ReefDungeonClient {
                 @Override
                 public void setupAnim(SpittingJar jar, float step, float stride, float age, float headYaw, float headPitch) {
                     reset();
-                    final ModelPart body = part("body");
-                    final float k = jar.swollen() ? 1 + 0.08f * Mth.sin(age * 1.6f) : 1;
-                    body.xScale = jar.swollen() ? 1.12f * k : 1;
-                    body.zScale = body.xScale;
-                    body.yScale = jar.swollen() ? 0.94f / k : 1 + 0.01f * Mth.sin(age * 0.1f);
-                    body.zRot = jar.swollen() ? Mth.sin(age * 2.2f) * 0.06f : 0;
+                    play("spitting_jar", jar.swollen() ? "swollen" : "idle", age, 1);
                 }
             }, 0.45f);
             addLayer(glow(this, "spitting_jar_glow"));
@@ -439,7 +283,7 @@ public final class ReefDungeonClient {
                 public void setupAnim(ReefShell shell, float step, float stride, float age, float headYaw, float headPitch) {
                     reset();
                     if (shell.hurtTime > 0) {
-                        part("shell").zRot += Mth.sin(age * 2.5f) * 0.05f;
+                        play("reef_shell", "hurt", age, 1);
                     }
                 }
             }, 0.6f);

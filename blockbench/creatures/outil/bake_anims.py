@@ -98,6 +98,9 @@ def whale(p):
 
 def gleaner_idle(p):
     p.move("body", 0, p.wave(0.1, 0) * 0.15, 0)
+
+
+def gleaner_graze(p):
     graze = clamp((p.wave(0.012, 1) - 0.75) * 8, 0, 1)
     p.rot("head", graze * (0.7 + p.wave(0.5, 0) * 0.08), 0, 0)
     p.move("head", 0, graze * 3, 0)
@@ -147,9 +150,12 @@ def fish_flop(p):
     p.move("body", 0, 3, 0)
 
 
+def firefly_flap(p):
+    p.pair("wing", 0, 0, p.wave(2.2, 0) * 0.7)
+
+
 def firefly(p):
     p.move("body", 0, p.wave(0.15, 0) * 0.8, 0)
-    p.pair("wing", 0, 0, p.wave(2.2, 0) * 0.7)
     p.pair("antenna", p.wave(0.2, 0) * 0.15, 0, 0)
 
 
@@ -202,21 +208,28 @@ def sentinel_attack(p):
     p.rot("head", h * 0.5, 0, 0)
 
 
-def bramble_at(out, warning=False):
+def bramble_idle(p):
+    for i in range(1, 7):
+        p.rot(f"tendril_{i}", -0.15 + p.wave(0.12, i) * 0.08, 0, 0)
+        p.rot(f"tendril_{i}_tip", p.wave(0.15, i * 2) * 0.2 - 0.3, 0, 0)
+    p.rot("stalk", p.wave(0.09, 0) * 0.08, 0, p.wave(0.07, 1) * 0.08)
+    p.rot("jaw", 0.15 + p.wave(0.2, 0) * 0.15, 0, 0)
+
+
+def bramble_buried(depth):
+    """Ronce enfoncée de depth (0 : sortie, 1 : sous terre), vrilles refermées."""
     def f(p):
-        o = out(p) if callable(out) else out
-        if warning:
-            o = 0.12 + p.wave(1.5, 0) * 0.04
+        d = depth(p) if callable(depth) else depth
         for part in ("base", "stalk"):
-            p.move(part, 0, (1 - o) * 30, 0)
-        grab = 1 - o
+            p.move(part, 0, d * 30, 0)
         for i in range(1, 7):
-            p.move(f"tendril_{i}", 0, (1 - o) * 30, 0)
-            p.rot(f"tendril_{i}", -0.15 - grab * 0.8 + p.wave(0.12, i) * 0.08, 0, 0)
-            p.rot(f"tendril_{i}_tip", p.wave(0.15, i * 2) * 0.2 - 0.3, 0, 0)
-        p.rot("stalk", p.wave(0.09, 0) * 0.08 + hit(p) * 0.6, 0, p.wave(0.07, 1) * 0.08)
-        p.rot("jaw", 0.15 + p.wave(0.2, 0) * 0.15, 0, 0)
+            p.move(f"tendril_{i}", 0, d * 30, 0)
+            p.rot(f"tendril_{i}", -d * 0.8, 0, 0)
     return f
+
+
+def bramble_attack(p):
+    p.rot("stalk", hit(p) * 0.6, 0, 0)
 
 
 def larva_idle(p):
@@ -229,6 +242,9 @@ def larva_idle(p):
 def larva_walk(p):
     for i in range(1, 8):
         p.rot(f"segment_{i}", 0, p.cs(0.9, i * 0.9) * 0.16 * p.stride, 0)
+
+
+def larva_legs(p):
     for i in range(1, 7):
         swing = p.cs(1.6, i) * 0.6 * p.stride
         p.rot(f"leg_{i}_left", 0, swing, 0)
@@ -263,19 +279,21 @@ def strider_attack(p):
     p.rot("leg_4_upper", -hit(p) * 0.9, 0, 0)
 
 
-def shooter_at(aiming):
-    def f(p):
-        o = min(1, p.age / 10) if aiming else 0
-        p.move("root", 0, p.wave(0.08, 0) * 1.2, 0)
-        for side in ("north", "east", "south", "west"):
-            p.rot(f"petal_{side}", 0.45 - o * 0.55 + p.wave(0.06, 0) * 0.04, 0, 0)
-        if aiming:   # la vitesse du cœur monte avec l'ouverture : angle intégré
-            a = 0.05 * p.age + 0.25 * (p.age * p.age / 20 if p.age < 10 else p.age - 5)
-            p.rot("core", 0, a, 0)
-        else:
-            p.rot("core", 0, p.spin(0.05), 0)
-        p.rot("orbit", 0, p.spin(0.06), 0)
-    return f
+def shooter_idle(p):
+    p.move("root", 0, p.wave(0.08, 0) * 1.2, 0)
+    for side in ("north", "east", "south", "west"):
+        p.rot(f"petal_{side}", 0.45 + p.wave(0.06, 0) * 0.04, 0, 0)
+    p.rot("core", 0, p.spin(0.05), 0)
+    p.rot("orbit", 0, p.spin(0.06), 0)
+
+
+def shooter_open(p):
+    for side in ("north", "east", "south", "west"):
+        p.rot(f"petal_{side}", -min(1, p.age / 10) * 0.55, 0, 0)
+
+
+def shooter_spin(p):
+    p.rot("core", 0, p.spin(0.25), 0)
 
 
 def jelly(p):
@@ -292,19 +310,25 @@ def jelly(p):
         p.rot(f"arm_{i}", p.wave(0.08, i) * 0.12, 0, p.wave(0.06, i * 2) * 0.1)
 
 
-def shade_state(aggressive=False, walking=False):
-    def f(p):
-        for part in ("body", "head", "arm_left", "arm_right"):
-            p.move(part, 0, p.wave(0.07, 0) * 1.2, 0)
-        p.rot("head", 0, 0, p.wave(0.05, 0) * 0.06)
-        st = 1 if walking else 0
-        p.rot("body", st * 0.3, 0, 0)
-        raise_ = -1.1 if aggressive else 0
-        p.rot("arm_left", raise_ + p.wave(0.08, 0) * 0.08, 0, 0)
-        p.rot("arm_right", raise_ + p.wave(0.08, 1) * 0.08, 0, 0)
-        for i in range(1, 5):
-            p.rot(f"tatter_{i}", p.wave(0.12, i * 1.3) * 0.2 + st * 0.4, 0, 0)
-    return f
+def shade_idle(p):
+    for part in ("body", "head", "arm_left", "arm_right"):
+        p.move(part, 0, p.wave(0.07, 0) * 1.2, 0)
+    p.rot("head", 0, 0, p.wave(0.05, 0) * 0.06)
+    p.rot("arm_left", p.wave(0.08, 0) * 0.08, 0, 0)
+    p.rot("arm_right", p.wave(0.08, 1) * 0.08, 0, 0)
+    for i in range(1, 5):
+        p.rot(f"tatter_{i}", p.wave(0.12, i * 1.3) * 0.2, 0, 0)
+
+
+def shade_walk(p):
+    p.rot("body", 0.3, 0, 0)
+    for i in range(1, 5):
+        p.rot(f"tatter_{i}", 0.4, 0, 0)
+
+
+def shade_aggressive(p):
+    p.rot("arm_left", -1.1, 0, 0)
+    p.rot("arm_right", -1.1, 0, 0)
 
 
 def shade_attack(p):
@@ -368,12 +392,19 @@ class Hermit:
         b = p.wave(0.07, 0)
         p.move("body", 0, b * 0.5, 0)
         p.move("shell", 0, b * 0.4, 0)
+
+    def rest(self, p):
+        """Pinces au repos : seulement sans action (IDLE, RETURN)."""
+        b = p.wave(0.07, 0)
         self.claw(p, 1, b * 0.04, 0, 0.08 + b * 0.06)
         self.claw(p, -1, -b * 0.04, 0, 0.08 - b * 0.06)
 
-    def walk(self, p):
+    def waddle(self, p):
+        """Coquille qui balance et petits sauts : un balancement par clip, donc deux sauts."""
         p.rot("shell", 0, 0, p.cs(0.55, 0, S) * 0.05)
-        p.move("root", 0, -abs(p.cs(0.55, 0, S)) * 1.2, 0)
+        p.move("root", 0, -abs(S(p.step * 0.55)) * 1.2, 0)
+
+    def walk(self, p):
         for side in (1, -1):
             for i in range(3):
                 q = i * PI * 0.66 + (0 if side > 0 else PI)
@@ -466,6 +497,8 @@ class Hermit:
                 up = ease(t, 0, 20) * (1 - ease(t, 174, 5))
                 for side in (1, -1):
                     self.claw(p, side, 0.5 * up, -0.9 * up, 0.4 * up)
+            if speed:
+                p.speeds.append(speed)   # pattes rapides : assez d'images clés
             self.legs(p, age * speed, legs, fold)
         return fn
 
@@ -477,14 +510,10 @@ DEEP_ACTIONS = {"vice": 52, "ink": 46, "surge": 90, "swell": 110, "bubbles": 60,
 
 def hermit_clips(deep, bare=False):
     h = Hermit(deep)
-    acts = dict(HERMIT_ACTIONS)
-    if deep:
-        acts.update(DEEP_ACTIONS)
-        for n in ("run", "dress"):
-            acts.pop(n)
-    if bare:
-        acts = {n: acts[n] for n in ("run", "dress", "stunned", "death", "claw", "sweep")}
-    out = [("idle", None, "loop", h.idle, 0), ("walk", WALK_TICKS, "loop", h.walk, 2 * PI / 0.8 / WALK_TICKS)]
+    acts = dict(HERMIT_ACTIONS, **DEEP_ACTIONS)   # toutes les actions partout : le jeu choisit, un clip ne manque jamais
+    out = [("idle", None, "loop", h.idle, 0), ("rest", None, "loop", h.rest, 0),
+           ("walk", WALK_TICKS, "loop", h.walk, 2 * PI / 0.8 / WALK_TICKS),
+           ("waddle", WALK_TICKS, "loop", h.waddle, 2 * PI / 0.55 / WALK_TICKS)]
     for n, ticks in acts.items():
         loop = "loop" if n == "sleep" else ("hold" if n in ("flood", "death", "sleep") else "once")
         out.append((n, ticks, loop, h.action(n), 0))
@@ -501,7 +530,7 @@ def crab_walk(p):
         for i in range(3):
             q = i * 2.1 + (0 if side > 0 else PI)
             p.rot(f"l{side * (10 + i)}", 0, side * p.cs(1.6, -q, S) * 0.4, side * max(0, p.cs(1.6, -q)) * 0.4)
-    p.move("body", 0, -abs(p.cs(0.8, 0, S)), 0)
+    p.move("body", 0, -abs(S(p.step * 0.8)), 0)   # même période que les pattes : pas d'arrondi
 
 
 def crab_attack(p):
@@ -520,7 +549,7 @@ def jar_swollen(p):
 
 
 def shell_hurt(p):
-    p.rot("shell", 0, 0, S(p.age * 2.5) * 0.05)
+    p.rot("shell", 0, 0, p.wave(2.5, 0) * 0.05)
 
 
 def W(fn, f=0.6662):
@@ -540,52 +569,55 @@ CLIPS = {
     "reef_hermit_bare": hermit_clips(False, bare=True),
     "reef_hermit_deep": hermit_clips(True),
     "moss_crab": [I("idle", crab_idle), W(crab_walk, 1.6), A_(crab_attack)],
-    "spitting_jar": [I("idle", jar_idle), I("swollen", jar_swollen, 40)],
-    "reef_shell": [("hurt", 10, "once", shell_hurt, 0)],
+    "spitting_jar": [I("idle", jar_idle), I("swollen", jar_swollen)],
+    "reef_shell": [I("hurt", shell_hurt)],
     "sky_whale": [I("swim", whale, 628)],
-    "rift_gleaner": [I("idle", gleaner_idle), W(gleaner_walk)],
+    "rift_gleaner": [I("idle", gleaner_idle), I("graze", gleaner_graze), W(gleaner_walk)],
     "cloud_bird": [I("idle", bird_ground), W(bird_walk, 1.1), I("fly", bird_fly)],
     "crystal_turtle": [I("idle", turtle_idle), W(turtle_walk)],
     "rift_fish": [I("swim", fish_swim), I("flop", fish_flop)],
-    "rift_firefly": [I("fly", firefly)],
+    "rift_firefly": [I("fly", firefly), I("flap", firefly_flap)],
     "prism_moth": [I("fly", moth)],
     "isle_glider": [I("glide", glider)],
-    "rift_ray": [I("fly", ray_state(False, False)), I("fly_tired", ray_state(False, True)), I("landed", ray_state(True, False))],
+    "rift_ray": [I("fly", ray_state(False, False)), I("fly_tired", ray_state(False, True)), I("landed", ray_state(True, False)),
+                 I("landed_tired", ray_state(True, True))],
     "petrified_sentinel": [I("idle", sentinel_idle), W(sentinel_walk), A_(sentinel_attack)],
-    "crystal_bramble": [("emerge", 4, "hold", bramble_at(lambda p: min(1, p.age / 4)), 0),
-                        I("idle", bramble_at(1)), I("warning", bramble_at(0, warning=True)),
-                        ("retreat", 8, "hold", bramble_at(lambda p: 1 - min(1, p.age / 8)), 0),
-                        ("attack", ATTACK_TICKS, "once", bramble_at(1), 0)],
-    "bark_larva": [I("idle", larva_idle), W(larva_walk, 0.9), A_(larva_attack)],
+    "crystal_bramble": [I("idle", bramble_idle),
+                        ("emerge", 4, "hold", bramble_buried(lambda p: 1 - min(1, p.age / 4)), 0),
+                        I("warning", bramble_buried(lambda p: 0.88 - p.wave(1.5, 0) * 0.04), 21),
+                        ("retreat", 8, "hold", bramble_buried(lambda p: min(1, p.age / 8)), 0),
+                        A_(bramble_attack)],
+    "bark_larva": [I("idle", larva_idle), W(larva_walk, 0.9), ("walk_legs", WALK_TICKS, "loop", larva_legs, 2 * PI / 1.6 / WALK_TICKS),
+                   A_(larva_attack)],
     "shard_swarm": [I("idle", swarm)],
     "prismatic_strider": [I("idle", strider_idle), W(strider_walk, 0.5), A_(strider_attack)],
-    "crystal_shooter": [I("idle", shooter_at(False)), ("aim", 32, "hold", shooter_at(True), 0)],
+    "crystal_shooter": [I("idle", shooter_idle), ("aim", 10, "hold", shooter_open, 0), I("aim_spin", shooter_spin)],
     "void_jelly": [I("idle", jelly)],
-    "torn_shade": [I("idle", shade_state()), I("walk", shade_state(walking=True)), I("aggressive", shade_state(aggressive=True)),
+    "torn_shade": [I("idle", shade_idle), ("walk", 20, "loop", shade_walk, 0), ("aggressive", 20, "loop", shade_aggressive, 0),
                    A_(shade_attack)],
 }
 
 NOTES = {
     "sky_whale": "Inclinaison du corps selon le regard et le virage : calculées en jeu. Mâchoire : une fois par boucle (31,4 s) au lieu de 24 s.",
-    "rift_gleaner": "Regard calculé en jeu ; en jeu il ne broute qu'à l'arrêt (le clip idle broute toujours). walk = ce que la marche ajoute.",
+    "rift_gleaner": "Regard calculé en jeu. graze = broutage, effacé par le jeu pendant la marche. walk = ce que la marche ajoute, dosé par la vitesse.",
     "cloud_bird": "Regard calculé en jeu. idle et walk au sol, fly en l'air.",
     "crystal_turtle": "Regard calculé en jeu ; cristaux montrés ou cachés par le jeu (tonte).",
     "rift_fish": "swim dans l'eau, flop hors de l'eau.",
     "isle_glider": "Inclinaison selon le regard et le virage : calculées en jeu.",
-    "rift_ray": "Inclinaison selon le regard et le virage : calculées en jeu. Trois états : en vol, fatiguée, posée.",
+    "rift_ray": "Inclinaison selon le regard et le virage : calculées en jeu. Quatre états : en vol, fatiguée, posée, posée fatiguée.",
     "petrified_sentinel": "Regard (cou et tête) calculé en jeu. attack = coup de 6 ticks.",
-    "crystal_bramble": "Phases suivies par le jeu (sortie 4 ticks, alerte, retour 8 ticks) ; regard calculé en jeu ; disparaît tout à fait sous terre (transparence) en jeu.",
-    "bark_larva": "Regard calculé en jeu ; la marche suit la distance parcourue.",
+    "crystal_bramble": "emerge (4 ticks) et retreat (8 ticks) suivent les phases du serveur, warning tant qu'elle guette ; ce sont des ajouts à idle. Regard et disparition sous terre (transparence) calculés en jeu.",
+    "bark_larva": "Regard calculé en jeu ; walk (corps) et walk_legs (pattes) suivent la distance parcourue.",
     "shard_swarm": "Rotations continues : vitesses arrondies pour que la boucle se referme.",
     "prismatic_strider": "Le corps tourne sans fin : vitesse arrondie pour refermer la boucle.",
-    "crystal_shooter": "aim = 32 ticks d'ouverture avant le tir, minutés par le serveur.",
-    "reef_hermit": "Un clip par action du serveur, temps = depuis le début de l'action ; idle se joue en dessous. Roulade (roll) et renversement (back) : le corps entier tourne dans le rendu, pas dans le modèle, donc absent des clips.",
+    "crystal_shooter": "aim = ouverture des pétales (10 ticks) ; aim_spin = cœur qui tourne plus vite, dosé par l'ouverture. Minutés par le serveur.",
+    "reef_hermit": "Un clip par action du serveur, temps = depuis le début de l'action. Toujours : idle (antennes, souffle) ; waddle (coquille, petits sauts) et walk (pattes) dosés par le pas ; rest = pinces au repos sans action. Roulade et renversement : le corps entier tourne dans le rendu, hors des clips.",
     "reef_hermit_deep": "Comme reef_hermit, plus les attaques du second Ermite ; étourdi sans fin (stunned ne se relève pas).",
-    "reef_hermit_bare": "Sans coquille : course (run), habillage (dress), étourdi, coups, mort.",
+    "reef_hermit_bare": "Comme reef_hermit, sans coquille (toutes les actions sont là, le jeu choisit).",
     "moss_crab": "Marche suivant la distance parcourue ; attack = pinces levées.",
     "spitting_jar": "swollen = gonflée avant de cracher.",
     "reef_shell": "hurt = tremblement quand on la frappe ; la taille (petite ou grande) est donnée par le rendu.",
-    "torn_shade": "Transparence qui vacille et regard : calculés en jeu. walk et aggressive sont des états complets (pas des ajouts).",
+    "torn_shade": "Transparence qui vacille et regard : calculés en jeu. walk (dosé par la vitesse) et aggressive (bras levés) s'ajoutent à idle.",
 }
 
 
@@ -601,6 +633,8 @@ def bake_clip(model, creature, clip):
             err = max((abs(max(1, round(s * L / (2 * PI))) * 2 * PI / L - s) / s for s in speeds), default=0)
             if best is None or err < best[0] - 1e-9:
                 best = (err, L)
+            if err < 0.005:   # la plus courte boucle à moins de 0,5 % des vitesses du jeu
+                break
         ticks = best[1]
         if best[0] > 0.05:
             print(f"  {creature}.{name} : vitesses arrondies jusqu'à {best[0] * 100:.0f} %")
@@ -617,6 +651,9 @@ def bake_clip(model, creature, clip):
         fn(p)
         return p
     keys = 64 if loop == "loop" and ticks > 40 else max(8, ticks)
+    probe = at(0.0)   # au moins 12 images clés par oscillation la plus rapide, sinon le clip perd des battements
+    fastest = max(probe.speeds, default=0)
+    keys = max(keys, math.ceil(12 * ticks * fastest / (2 * PI)))
     return bake(model, creature, name, ticks, loop, at, keys)
 
 
@@ -641,9 +678,13 @@ def rnd(v):
     return 0 if v == 0 else v
 
 
-def keyframe(channel, t, v):
+def keyframe(channel, t, v, interp="catmullrom"):
     return {"channel": channel, "data_points": [{"x": rnd(v[0]), "y": rnd(v[1]), "z": rnd(v[2])}],
-            "uuid": str(uuid.uuid4()), "time": t, "color": -1, "interpolation": "catmullrom"}
+            "uuid": str(uuid.uuid4()), "time": t, "color": -1, "interpolation": interp}
+
+
+# Clips en rampe droite (sortie, retour, ouverture) : interpolation linéaire, sinon catmullrom les arrondit aux bouts.
+LINEAR = {"emerge", "retreat", "aim"}
 
 
 def bake(model, creature, name, ticks, loop, fn, keys=64):
@@ -664,7 +705,7 @@ def bake(model, creature, name, ticks, loop, fn, keys=64):
         kfs = []
         for t, p in poses:
             for ch, v in to_bb(p, bone).items():
-                kfs.append(keyframe(ch, t, v))
+                kfs.append(keyframe(ch, t, v, "linear" if name in LINEAR else "catmullrom"))
         if not kfs:
             continue
         animators[gid] = {"name": bone, "type": "bone", "rotation_global": False, "quaternion_interpolation": False,
