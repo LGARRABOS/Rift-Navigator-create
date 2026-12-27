@@ -8,8 +8,15 @@ Tu importes un petit pack une seule fois, puis le jeu télécharge tout seul les
 
 - **Un compte Minecraft Java officiel.** Le serveur refuse les autres comptes.
 - **Un lanceur** : CurseForge, Prism Launcher ou l’application Modrinth.
-- **Le pack**, envoyé par Luc : `The-Rift-test-CurseForge.zip` pour CurseForge, ou le fichier `.mrpack` pour Prism et Modrinth. N’en prends qu’un.
-- **Le mot de passe du serveur**, à demander aussi à Luc.
+- **Le pack**, à télécharger ci-dessous selon ton lanceur.
+- **Le mot de passe du serveur**, à demander à Luc.
+
+| Ton lanceur | Pack à télécharger |
+| --- | --- |
+| CurseForge | [The-Rift-test-CurseForge.zip](https://github.com/LGARRABOS/Rift-Navigator-create/raw/main/docs/guide-testeurs/packs/The-Rift-test-CurseForge.zip) (14 Mo) |
+| Prism Launcher ou Modrinth | [The-Rift-test.mrpack](https://github.com/LGARRABOS/Rift-Navigator-create/raw/main/docs/guide-testeurs/packs/The-Rift-test.mrpack) (1 Ko) |
+
+Le fichier `.mrpack` est tout petit, c’est normal : le lanceur télécharge le reste.
 
 Le pack contient déjà la bonne version du jeu (Minecraft 1.21.1 avec NeoForge) et l’adresse du serveur. Tu n’as aucun mod à chercher toi-même.
 
@@ -21,19 +28,19 @@ Suis seulement la partie de ton lanceur. Ne décompresse pas le fichier.
 
 1. Ouvre CurseForge et choisis **Minecraft**.
 2. Clique sur **Create Custom Profile**, puis sur **Import**. Selon la version, le bouton **Import** est directement visible.
-3. Choisis `The-Rift-test-CurseForge.zip`.
+3. Choisis le fichier `The-Rift-test-CurseForge.zip` téléchargé plus haut.
 4. Attends la fin de l’installation, puis clique sur **Play**.
 
 ### Prism Launcher
 
 1. Clique sur **Add Instance**, puis sur **Import** dans la colonne de gauche.
-2. Clique sur **Browse**, choisis le fichier `.mrpack` et valide avec **OK**.
+2. Clique sur **Browse**, choisis le fichier `The-Rift-test.mrpack` et valide avec **OK**.
 3. Lance la nouvelle instance.
 
 ### Application Modrinth
 
 1. Crée une instance avec le bouton **+**.
-2. Choisis **Upload a modpack**, puis le fichier `.mrpack`.
+2. Choisis **Upload a modpack**, puis le fichier `The-Rift-test.mrpack`.
 3. Lance la nouvelle instance.
 
 Si ton PC a 16 Go de mémoire ou plus, donne environ 6 Go au jeu. Dans CurseForge, ce réglage est dans **Profile Options**, sous **Custom RAM Allocation** ([aide de CurseForge](https://blog.curseforge.com/how-to-allocate-more-ram-to-minecraft/)).
@@ -55,7 +62,9 @@ Le jeu se lance deux fois : la première pour télécharger les mods, la seconde
 
 L’avertissement est utile : si un autre fichier apparaît dans la liste, annule et préviens Luc.
 
-Le téléchargement dépasse 100 Mo. Tu reçois The Rift, Create, Create: Aeronautics, Sable, Dimensional Sable, Curios, JEI, Jade, JourneyMap, CC: Tweaked et Open Parties and Claims. Distant Horizons, qui affiche les îles lointaines, s’ajoutera tout seul, déjà réglé, à une prochaine mise à jour. Garde ses réglages pour que tous les testeurs jouent dans les mêmes conditions.
+Le téléchargement dépasse 100 Mo. Tu reçois The Rift, Create, Create: Aeronautics, Sable, Dimensional Sable, Curios, JEI, Jade, JourneyMap, CC: Tweaked, Open Parties and Claims et Distant Horizons.
+
+Distant Horizons affiche les îles lointaines. Au loin, le décor apparaît en gros blocs, puis s’affine. Il est déjà réglé, et ses réglages sont remis à chaque lancement pour que tous les testeurs jouent dans les mêmes conditions.
 
 ### Relancer et entrer
 
@@ -107,7 +116,7 @@ Prends la boussole **Menu de test**, dans la dernière case de ta barre, et cliq
 
 ⚠️ Il n’y a qu’un donjon pour tout le monde. Préviens les autres avant de le refaire : ceux qui sont dedans sont renvoyés au relais.
 
-Une île jamais visitée peut demander un peu de préparation. Attends que le jeu t’y emmène. Si un pourcentage s’affiche, un second clic sur le même bouton te fait partir tout de suite.
+Le départ vers une île est presque immédiat si elle est prête. Sinon, attends que le jeu t’y emmène. Si un pourcentage s’affiche, un second clic sur le même bouton te fait partir tout de suite.
 
 ## 5. Quoi tester
 
@@ -176,13 +185,13 @@ Quand une nouvelle version sort, l’écran de téléchargement revient à la co
 | Problème | Solution |
 | --- | --- |
 | Le serveur dit qu’il a besoin de mods ou de Forge | Lance bien le profil **The Rift** depuis ton lanceur, pas Minecraft normal |
-| Le serveur est introuvable | Vérifie que l’adresse est `therift.useless.ovh`, sans rien après. Si elle finit par `:25566`, demande le nouveau pack à Luc. |
+| Le serveur est introuvable | Vérifie que l’adresse est `therift.useless.ovh`, sans rien après. Si elle finit par `:25566`, télécharge de nouveau le pack en haut de ce guide. |
 | Tu es déconnecté avant d’entrer | Tu as dépassé les 90 secondes. Reviens et donne le mot de passe. |
 | Une commande est refusée ou tu ne peux pas bouger | Le mot de passe n’a pas encore été accepté |
 | Tu ne peux plus entrer après une mise à jour | Ferme complètement le jeu et relance-le depuis ton lanceur |
 | Tu es coincé | Ouvre `/menu` et clique sur **Relais** |
 
-Si un écran **Vérification de Certificat** apparaît, ne passe pas la vérification. Réinstalle le pack envoyé par Luc : il contient déjà ce qu’il faut.
+Si un écran **Vérification de Certificat** apparaît, ne passe pas la vérification. Réinstalle le pack de ce guide : il contient déjà ce qu’il faut.
 
 ### Signaler un bug
 
@@ -192,3 +201,7 @@ Envoie à Luc :
 - l’heure et l’endroit (**F3** affiche tes coordonnées) ;
 - une capture d’écran, avec **F2** ;
 - si le jeu a planté, le fichier `latest.log` du dossier `logs` de ton profil.
+
+---
+
+Les packs contiennent ou téléchargent [AutoModpack](https://modrinth.com/project/k68glP2e), le mod qui installe les autres (licence LGPL-3.0, [code source](https://github.com/Skidamek/AutoModpack)).
