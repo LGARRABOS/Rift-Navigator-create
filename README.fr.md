@@ -177,5 +177,7 @@ Créé par **Luc**. Musique de [Scott Buckley](https://www.scottbuckley.com.au),
 The Rift s'appuie sur Create, Create: Aeronautics et Simulated, Sable et Dimensional Sable. Il n'est affilié ni à leurs
 auteurs, ni à Mojang, ni à Microsoft.
 
-Le mod est publié sous [licence MIT](LICENSE). Presque toutes les images de cette page ont été filmées dans le jeu avec un pack
-de shaders ; la bannière est une illustration faite avec les modèles du mod.
+Le mod est publié sous [licence MIT](LICENSE). Presque toutes les images de cette page ont été filmées dans le jeu pour le
+trailer, avec le pack de shaders Complementary Reimagined. Un outil de tournage qui n'est pas dans le mod y ajoute le ciel et
+les failles de The Rift par-dessus les shaders : votre jeu n'aura pas exactement le même rendu. La bannière est une illustration
+faite avec les modèles du mod.

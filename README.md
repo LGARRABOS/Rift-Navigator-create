@@ -175,4 +175,6 @@ The Rift builds on Create, Create: Aeronautics and Simulated, Sable and Dimensio
 authors, nor with Mojang or Microsoft.
 
 The mod is released under the [MIT license](LICENSE). Almost every picture on this page was filmed in
-the game with a shader pack; the banner is an illustration made from the mod's own models.
+the game for the trailer, with the Complementary Reimagined shader pack. A filming tool that is not part of the mod draws the
+sky and the rifts of The Rift over the shaders, so your game will not look exactly the same. The banner is an illustration made
+from the mod's own models.
