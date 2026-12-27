@@ -1,7 +1,0 @@
-{
-  "parent": "therift:block/rift_emitter_frame",
-  "textures": {
-    "0": "create:block/copper_casing",
-    "particle": "create:block/copper_casing"
-  }
-}
