@@ -26,8 +26,8 @@ THEMES = {
 class Tex:
     """h : hauteur ; tone : ecart de teinte ; mat : matiere ; lum : niveau impose (lueurs)."""
 
-    def __init__(self, th, wrap=True):
-        self.th, self.wrap = th, wrap
+    def __init__(self, th, wrap=True, *, smooth_stone=False):
+        self.th, self.wrap, self.smooth_stone = th, wrap, smooth_stone
         self.h = np.zeros((16, 16)); self.tone = np.zeros((16, 16))
         self.mat = np.full((16, 16), "stone", dtype=object); self.fix = np.full((16, 16), -1)
 
@@ -51,8 +51,15 @@ class Tex:
         for y in range(16):
             for x in range(16):
                 m = self.mat[y, x]; r = self.th[m]
-                i = self.fix[y, x] if self.fix[y, x] >= 0 else int(round(base[m] + lv[y, x]))
-                out[y, x, :3] = r[max(0, min(len(r) - 1, i))]
+                level = max(0, min(len(r) - 1, base[m] + lv[y, x]))
+                if self.smooth_stone and m == "stone" and self.fix[y, x] < 0:
+                    # Nuances intermediaires de la meme palette, sans lisser les pixels.
+                    lo = int(np.floor(level)); hi = min(len(r) - 1, lo + 1)
+                    out[y, x, :3] = np.round(np.array(r[lo]) * (1 - (level - lo))
+                                             + np.array(r[hi]) * (level - lo)).astype(np.uint8)
+                else:
+                    i = self.fix[y, x] if self.fix[y, x] >= 0 else int(round(base[m] + lv[y, x]))
+                    out[y, x, :3] = r[max(0, min(len(r) - 1, i))]
         return Image.fromarray(out, "RGBA")
 
 
@@ -104,48 +111,120 @@ def moss(t, r, spots):
             else: y += 1
 
 
-def bricks_moss(th, v):
-    t = bricks(th, v)
-    if v == 1: moss(t, rng(5), [(6, 3, 6)])
-    if v == 2: moss(t, rng(9), [(14, 11, 7)])
+def bricks_moss(th, v, *, mossy=True):
+    """Briques courantes : raccord commun, biseaux marques et grain discret.
+
+    Base commune aux briques normales, fissurees et enracinees.
+    Les variantes ne changent que l'interieur : ni le contour ni les
+    ombres des raccords ne doivent dependre du tirage aleatoire du bloc voisin.
+    """
+    t = Tex(th, smooth_stone=True)
+    block(t, 0, 0, 15, 7, height=.95)
+    # Cette pierre traverse le bord du cube ; un seul joint, decale de 8 px.
+    block(t, 8, 8, 15, 7, height=.95)
+    # Le relief reste proche du dessin d'origine ; seul le profil aux raccords
+    # est commun. Les eclats interieurs peuvent varier sans couper une pierre.
+    for q in ((0, 0), (6, 14), (8, 8), (14, 6)):
+        t.h[q] = .40
+    grain(t, rng(810), t.h > .3, 22, amount=.22)
+    # Meme la pierre qui traverse le bord garde la meme teinte de fond.
+    # Les variations et la mousse restent a l'interieur d'une bordure de 3 px.
+    yy, xx = np.mgrid[0:16, 0:16]
+    interior = (xx >= 3) & (xx <= 12) & (yy >= 3) & (yy <= 12)
+    common = [a.copy() for a in (t.h, t.tone, t.mat, t.fix)]
+    grain(t, rng(820 + v), interior & (t.h > .3), 16, amount=.28)
+    for y, x in (((3, 5), (11, 10)), ((4, 10), (12, 4)), ((3, 11), (11, 3)))[v]:
+        t.h[y, x] = .60
+        t.tone[y, x] -= .16
+    t.h[6, (11, 4, 10)[v]] = .40
+    if mossy and v == 1: moss(t, rng(5), [(6, 4, 5)])
+    if mossy and v == 2: moss(t, rng(9), [(11, 10, 5)])
+    return restore_brick_rim(t, common)
+
+
+def restore_brick_rim(t, common, *, margin=3):
+    """Garde le bord et ses ombres compatibles ; les grands motifs ont une marge de 2 px."""
+    yy, xx = np.mgrid[0:16, 0:16]
+    interior = (xx >= margin) & (xx < 16 - margin) & (yy >= margin) & (yy < 16 - margin)
+    for a, ref in zip((t.h, t.tone, t.mat, t.fix), common):
+        a[~interior] = ref[~interior]
     return t
 
 
 def cracked(th, v=0):
-    t = bricks(th, v); r = rng(40 + v)
+    t = bricks_moss(th, v, mossy=False)
+    common = [a.copy() for a in (t.h, t.tone, t.mat, t.fix)]
     path = [[(0, 5), (1, 5), (2, 6), (3, 6), (3, 7), (4, 8), (5, 8), (6, 9), (7, 9), (8, 9), (9, 10), (10, 10), (10, 11), (11, 12), (12, 12), (13, 13), (4, 5), (5, 4), (5, 3), (11, 9), (12, 8)],
             [(1, 11), (2, 11), (3, 10), (4, 10), (4, 9), (5, 8), (6, 8), (7, 7), (8, 6), (9, 6), (10, 5), (11, 5), (11, 4), (12, 3), (13, 3), (4, 12), (5, 13), (10, 8), (10, 9)]][v % 2]
-    for q in path: t.h[q] = -.2; t.tone[q] = -1.2
+    # Des ramifications longues rendent la cassure lisible a distance.
+    branches = [[(5, 2), (11, 8), (12, 7), (13, 6)],
+                [(11, 10), (12, 11), (13, 12)]][v % 2]
+    for q in path + branches: t.h[q] = -.2; t.tone[q] = -1.2
     # un eclat de pierre parti, plus creux que la face
     for q in ([(12, 13), (12, 14), (13, 14), (13, 12), (14, 13), (14, 14), (11, 13)] if v % 2 == 0 else [(0, 11), (0, 12), (0, 10), (1, 12), (1, 10), (2, 12)]):
         t.h[q] = .25; t.tone[q] = -.3
-    return t
+    return restore_brick_rim(t, common, margin=2)
 
 
 def rooted(th, v=0):
-    """Racine petrifiee qui sort d'un joint et rentre dans un autre : le donjon pose ces blocs un par un, au hasard,
-    donc rien n'est coupe au bord ; empiles, on dirait une racine qui passe derriere certaines pierres."""
-    t = bricks(th, 0 if v == 0 else 2)
-    main = [[4, 4, 4, 4, 3, 3, 4, 5, 6, 7, 8, 8, 8, 7, 7, 7], [10, 10, 10, 9, 8, 7, 6, 6, 5, 5, 5, 6, 6, 7, 7, 7]][v]
-    width = [0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 1, 0]
-    shade = {1: [-.6], 2: [.9, -1], 3: [.9, .2, -1.1]}
-    light = lambda y: -1.6 if y in (1, 14) else -.6 if y in (2, 13) else 0      # elle s'enfonce dans le joint
-    for y, x in enumerate(main):
-        w = width[y]
+    """Racine verticale a ecorce mate, raccordable du bas au haut."""
+    # Ecorce mate : creux bruns, fibres chaudes et rares eclats, sans centre blanc.
+    theme = th | {"vein": ramp("413b35", "4d453a", "5b4f40", "6a5a47", "796853", "88775f", "98876e")}
+    t = bricks_moss(theme, 0 if v == 0 else 2, mossy=False)
+    common = [a.copy() for a in (t.h, t.tone, t.mat, t.fix)]
+    # Une croissance verticale avec quelques deviations longues, sans oscillation.
+    paths = [[7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7],
+             [7, 7, 7, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7]]
+    widths = [[2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 3, 3, 2, 2],
+              [2, 2, 3, 3, 2, 3, 3, 2, 3, 2, 3, 3, 2, 2, 2, 2]]
+    for y, (x, w) in enumerate(zip(paths[v], widths[v])):
         for k in range(w):
-            q = (y, x + k); t.mat[q] = "vein"; t.h[q] = 1.5; t.tone[q] = shade[w][k] + light(y)
-        for k in (0, 1):                                                       # ombre portee, puis trou aux bouts
-            if w and k == 0: t.tone[y, (x + w) % 16] -= 1.1
-            if not w: t.h[y, x + k] = 0; t.tone[y, x + k] = -2
-    # deux racines fines, qui suivent les joints au lieu de partir de la grosse (sinon on croit voir des bonshommes)
-    side = [[(7, 11), (7, 12), (8, 13), (9, 13), (10, 12), (11, 12), (12, 11), (13, 11), (8, 1), (9, 2), (10, 2), (11, 1), (12, 1)],
-            [(1, 2), (2, 2), (3, 1), (4, 1), (5, 2), (6, 2), (7, 1), (9, 13), (10, 13), (11, 12), (12, 12), (13, 13)]][v]
-    for n, q in enumerate(side):
-        t.mat[q] = "vein"; t.h[q] = 1.3; t.tone[q] = -.9 - .4 * (n % 2)
-        d = (q[0], (q[1] + 1) % 16)
-        if t.mat[d] == "stone": t.tone[d] -= .8
-    for y, x in ([(6, 5), (11, 9)] if v == 0 else [(5, 8), (10, 6)]): t.tone[y, x] = -1.6    # noeuds
-    moss(t, rng(3 + v), [(8, 0, 4)] if v == 0 else [(7, 13, 4)])
+            t.mat[y, x + k] = "vein"
+            # Relief peu saillant. Le modele de lumiere n'ajoute pas un cerne noir.
+            t.h[y, x + k] = 1.18 if y != 7 else .70
+            t.fix[y, x + k] = ([3, 2] if w == 2 else [3, 4, 2])[k] if y != 7 else 2
+        # Des touches d'ecorce localisees plutot qu'un liseret clair continu.
+        if y in ((3, 4, 10, 11) if v == 0 else (4, 5, 11, 12)):
+            t.fix[y, x] = 4
+        # Courts sillons longitudinaux, et non du bruit sur chaque pixel.
+        if w == 3 and y in ((3, 4, 8, 9) if v == 0 else (5, 6, 10, 11)):
+            t.fix[y, x + 1] = 2
+        if y in ((5, 12) if v == 0 else (3, 11)):
+            t.fix[y, x] = 5
+        # Contact doux et discontinu avec la pierre, sans contour noir uniforme.
+        if 2 <= y <= 13 and y not in (6, 7, 11) and t.mat[y, x + w] == "stone":
+            t.tone[y, x + w] -= .16
+
+    branches = [[[(5, 6), (6, 5), (7, 5), (8, 4), (9, 4), (10, 3)],
+                 [(10, 8), (10, 9), (11, 10), (12, 11)]],
+                [[(4, 9), (4, 10), (5, 11), (6, 11), (7, 12)],
+                 [(9, 7), (10, 6), (11, 5), (12, 5), (13, 4)]]][v]
+    for branch in branches:
+        for i, (y, x) in enumerate(branch):
+            if t.mat[y, x] == "vein":
+                continue
+            t.mat[y, x] = "vein"
+            t.h[y, x] = 1.10 if y != 7 else .50
+            t.fix[y, x] = 3 if i < 2 else 2 if i < len(branch) - 1 else 1
+            if y == 7:
+                t.fix[y, x] = 1
+
+    # Quelques empreintes discretes donnent une impression d'incrustation.
+    for y, x in (((5, 5), (10, 9)), ((5, 10), (11, 6)))[v]:
+        if t.mat[y, x] == "stone":
+            t.h[y, x] = .82
+            t.tone[y, x] -= .18
+
+    # Comme dans le jeu, la pierre garde ses raccords et la racine traverse
+    # seulement le haut/bas, dans un couloir commun aux deux variantes.
+    painted = [a.copy() for a in (t.h, t.tone, t.mat, t.fix)]
+    restore_brick_rim(t, common, margin=2)
+    for a, ref in zip((t.h, t.tone, t.mat, t.fix), painted):
+        a[:2, 7:10] = ref[:2, 7:10]
+        a[14:, 7:10] = ref[14:, 7:10]
+    t.h[[0, 1, 14, 15], 7:9] = 1.18
+    t.fix[[0, 1, 14, 15], 7] = 3
+    t.fix[[0, 1, 14, 15], 8] = 2
     return t
 
 

@@ -15,6 +15,30 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
+// Reexport explicite des modeles et animations Blockbench avant les tests dans
+// IntelliJ. Le build normal peut toujours utiliser les sources Java deja generees.
+def bundledGuardianPython = new File(System.getProperty('user.home'),
+        '.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe')
+def guardianPython = providers.gradleProperty('rift.python').orElse(
+        bundledGuardianPython.isFile() ? bundledGuardianPython.absolutePath :
+                (System.getProperty('os.name').toLowerCase().contains('windows') ? 'python' : 'python3'))
+def generateGuardianModels = tasks.register('generateGuardianModels', Exec) {
+    group = 'mod development'
+    description = 'Exporte les modeles et animations Blockbench du Gardien, du golem et du prowler.'
+    inputs.file('tools/make_guardian.py')
+    inputs.file('tools/blockbench_ik.py')
+    inputs.files(fileTree('blockbench/creatures') {
+        include '*.bbmodel', 'textures/*.png'
+    })
+    inputs.files(fileTree('blockbench/dungeons/effets_boss') { include '**/*.png' })
+    outputs.file('src/main/java/fr/luc/therift/dimension/client/GuardianModels.java')
+    outputs.file('src/main/java/fr/luc/therift/dimension/entity/ProwlerGait.java')
+    workingDir = projectDir
+    commandLine guardianPython.get(), '-B', file('tools/make_guardian.py').absolutePath
+}
+tasks.named('compileJava') { mustRunAfter generateGuardianModels }
+tasks.named('processResources') { mustRunAfter generateGuardianModels }
+
 // -Prift.prodLike : lancements proches d'une installation de joueur, pour verifier que le mod demarre seul : seulement
 // les dependances obligatoires (sans JEI, Jade, CC: Tweaked, OPaC, JourneyMap), sans vaisseaux de test ni commandes de test.
 def prodLike = project.hasProperty('rift.prodLike')

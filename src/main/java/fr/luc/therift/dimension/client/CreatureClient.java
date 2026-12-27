@@ -82,7 +82,8 @@ public final class CreatureClient {
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        LOOKS.forEach(look -> event.registerLayerDefinition(layer(look.id), () -> CreatureMeshes.get(look.id)));
+        LOOKS.forEach(look -> event.registerLayerDefinition(layer(look.id),
+                () -> look.id.equals("abyss_prowler") ? GuardianModels.abyssProwler() : CreatureMeshes.get(look.id)));
         event.registerLayerDefinition(SADDLE, () -> CreatureMeshes.get("rift_ray_saddle"));
     }
 

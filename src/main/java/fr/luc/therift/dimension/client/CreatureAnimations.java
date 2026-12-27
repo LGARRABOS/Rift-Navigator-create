@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.client;
 
 import fr.luc.therift.dimension.client.CreatureModel.Pose;
 import fr.luc.therift.dimension.entity.AbyssProwler;
+import fr.luc.therift.dimension.entity.ProwlerGait;
 import fr.luc.therift.dimension.entity.CloudBird;
 import fr.luc.therift.dimension.entity.CrystalBramble;
 import fr.luc.therift.dimension.entity.CrystalShooter;
@@ -207,31 +208,43 @@ final class CreatureAnimations {
         final double far = Math.sqrt(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()
                 .distanceToSqr(prowler.position()));
         p.alpha = prowler.crouched() || prowler.hurtTime > 0 ? 1f : (float) Mth.clamp(1.0 - (far - 6) / 10, 0.25, 1);
-        p.walk(1.0f);
-        final boolean air = !prowler.onGround();
-        if (air) {
-            p.rot("leg_front_left", -1f, 0, 0);
-            p.rot("leg_front_right", -1f, 0, 0);
-            p.rot("leg_back_left", 0.9f, 0, 0);
-            p.rot("leg_back_right", 0.9f, 0, 0);
+        final var clips = GuardianModels.ABYSS_PROWLER;
+        final var walkClip = clips.get("walk");
+        final var runClip = clips.get("run");
+        final var attackClip = clips.get("attack");
+        final float attackTicks = attackClip == null ? -1 : p.attackTime(attackClip);
+        // walkAnimation.speed est une distance par tick multipliee par quatre et lissee.
+        final float speed = Math.max(0, p.stride * 5);
+        final float moving = Mth.clamp((float) (speed / ProwlerGait.WALK_BLOCKS_PER_SECOND), 0, 1);
+        final float running = Mth.clamp((float) ((speed - ProwlerGait.WALK_BLOCKS_PER_SECOND)
+                / (ProwlerGait.RUN_BLOCKS_PER_SECOND - ProwlerGait.WALK_BLOCKS_PER_SECOND)), 0, 1);
+        final float distance = Mth.lerp(running, GuardianModels.ABYSS_PROWLER_WALK_BLOCKS_PER_CYCLE,
+                GuardianModels.ABYSS_PROWLER_RUN_BLOCKS_PER_CYCLE);
+        final float phase = p.locomotionPhase(distance, prowler.onGround() && !prowler.crouched());
+        if (!prowler.onGround()) {
+            // Le clip leap reste dans Blockbench pour reference, sans etre joue en jeu.
+            p.actionTime("air");
+            p.play(clips.get("idle"), p.entityAge, 1);
         } else if (prowler.crouched()) {
-            for (String part : new String[] {"body", "neck"}) {
-                p.move(part, 0, 4, 0);
+            p.play(clips.get("crouch"), p.actionTime("crouch"), 1);
+        } else {
+            p.actionTime("ground");
+            p.play(clips.get("idle"), p.entityAge, 1 - moving);
+            if (walkClip != null) {
+                p.play(walkClip, phase * walkClip.lengthInSeconds() * 20, moving * (1 - running));
             }
-            for (String leg : new String[] {"front_left", "front_right", "back_left", "back_right"}) {
-                final float bend = leg.startsWith("front") ? -0.9f : 0.9f;
-                p.move("leg_" + leg, 0, 4, 0);
-                p.rot("leg_" + leg, bend, 0, 0);
-                p.rot("leg_" + leg + "_lower", -bend * 1.7f, 0, 0);
+            if (runClip != null) {
+                p.play(runClip, phase * runClip.lengthInSeconds() * 20, moving * running);
+            }
+            if (attackClip != null && attackTicks >= 0) {
+                final float remaining = attackClip.lengthInSeconds() * 20 - attackTicks;
+                final float blend = Mth.clamp(Math.min(attackTicks / 1.2f, remaining / 2.4f), 0, 1);
+                p.playOverride(attackClip, attackTicks, blend);
             }
         }
+        // Les clips contiennent les poses ; seul le regard reste dynamique.
         p.rot("neck", p.headPitch * 0.5f, p.headYaw * 0.5f, 0);
         p.rot("head", p.headPitch * 0.5f, p.headYaw * 0.5f, 0);
-        p.rot("jaw", air ? 0.5f : Mth.sin(p.attack * Mth.PI) * 0.7f, 0, 0);
-        p.rot("tail", 0, p.wave(0.08f, 0) * 0.15f, 0);
-        p.rot("tail_2", 0, p.wave(0.08f, -0.6f) * 0.18f, 0);
-        p.rot("tail_3", 0, p.wave(0.08f, -1.2f) * 0.2f, 0);
-        p.rot("tail_4", 0, p.wave(0.08f, -1.8f) * 0.22f, 0);
     }
 
     static void jelly(Mob mob, Pose p) {
