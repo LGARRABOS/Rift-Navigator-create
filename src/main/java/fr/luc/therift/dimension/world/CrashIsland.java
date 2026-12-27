@@ -183,7 +183,7 @@ public final class CrashIsland {
         return new Vec3i(sx, sy, sz);
     }
 
-    /** Bloc a la place d'un repere : herbe de l'aire, condensateur en panne du hangar, air sinon. */
+    /** Bloc a la place d'un repere : herbe de l'aire, condensateur en panne de l'atelier, air sinon. */
     static BlockState replacement(String marker) {
         if (marker.equals(LANDING_CENTER)) {
             return TerrainContent.RIFT_GRASS_BLOCK.get().defaultBlockState();

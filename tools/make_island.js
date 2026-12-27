@@ -382,6 +382,83 @@ function trail(ax, az, bx, bz, width = 1) {
     console.log('coffres :', k.chests.length);
 }
 
+// ===== Vallee du ruisseau (27 decembre 2026, demande de Luc) =====
+// Le lit etait creuse a la verticale dans les collines : on ouvre une vallee en pente douce autour de l'eau, on epaissit
+// le dessous la ou le lit perce l'ile et on replante. Fait apres coup, pour ne changer que les tuiles du ruisseau.
+{
+    const RAYON = 48, x0 = POND.x - 80, x1 = Math.min(SX - 2, POND.x + 90), z0 = 1, z1 = POND.z + 60, BANK = WATER_Y + 1;
+    // le ruisseau commencait un bloc trop loin de l'etang : on les relie
+    for (let z = POND.z - POND.r - 1; z < POND.z - 5; z++) for (let dx = -1; dx <= 1; dx++) {
+        const x = POND.x + dx, c = col(x, z), k = W.key(x, WATER_Y, z); if (water.has(k)) continue;
+        for (let y = WATER_Y + 1; y <= WATER_Y + 24; y++) W.air(x, y, z);
+        W.put(x, WATER_Y, z, 'minecraft:water', { level: 0 }); W.put(x, WATER_Y - 1, z, 'therift:riftstone'); water.add(k); top[c] = WATER_Y - 1;
+    }
+    const wet = [], isWet = new Set();
+    for (const k of water) { const c = col(k % SX, Math.floor(k / SX) % SZ); if (!isWet.has(c)) { isWet.add(c); wet.push(c); } }
+    const old = top.slice(), h = new Float32Array(SX * SZ), dist = new Float32Array(SX * SZ).fill(1e3), libre = [];
+    for (const c of wet) { const wx = c % SX, wz = Math.floor(c / SX);
+        for (let x = Math.max(x0, wx - RAYON); x <= Math.min(x1, wx + RAYON); x++) for (let z = Math.max(z0, wz - RAYON); z <= Math.min(z1, wz + RAYON); z++)
+            dist[col(x, z)] = Math.min(dist[col(x, z)], Math.hypot(x - wx, z - wz)); }
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const c = col(x, z); h[c] = old[c];
+        if (old[c] < 0 || isWet.has(c) || dist[c] > RAYON) continue;
+        const d = dist[c] - 1.5 + (fbm(x / 9, z / 9, 95) - 0.5) * 5 * smooth(2, 6, dist[c]);
+        // hauteur du relief autour, sans les murs du lit ; plus la colline est haute, plus la vallee est large
+        const w = clamp(Math.abs(old[c] - BANK) * 1.9, 7, RAYON - 4);
+        h[c] = dist[c] < 2.3 ? BANK : BANK + (old[c] - BANK) * smooth(0, w, d);
+        if (dist[c] >= 2.3) libre.push(c);
+    }
+    for (let n = 0; n < 24; n++) for (const c of libre) {
+        let t = 0, k = 0; for (const e of [c - 1, c + 1, c - SX, c + SX]) if (old[e] >= 0 && !isWet.has(e)) { t += h[e]; k++; }
+        if (k && Math.abs(h[c] - old[c]) > 0.3) h[c] = h[c] * 0.5 + t / k * 0.5;
+    }
+    const mod = new Set();
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const c = col(x, z); if (old[c] < 0 || dist[c] > RAYON) continue;
+        const t = isWet.has(c) ? old[c] : Math.round(h[c]), a = old[c];
+        // epaisseur sous le lit
+        const need = t - 7 - Math.round(fbm(x / 6, z / 6, 96) * 9);
+        if (bottom[c] > need && dist[c] < 14) { for (let y = Math.max(1, need); y < Math.min(bottom[c], t); y++) if (!W.get(x, y, z)) W.put(x, y, z, stoneAt(x, y, z)); bottom[c] = Math.max(1, need); }
+        if (isWet.has(c)) { if (!W.get(x, t, z)) W.put(x, t, z, 'therift:riftstone'); continue; }
+        if (t === a) continue;
+        mod.add(c);
+        const old1 = W.get(x, a, z), rocky = old1 && !/grass_block|rift_dirt/.test(old1);
+        if (/_log$/.test(W.get(x, a + 1, z) || '')) for (let y = a + 1; /_log$/.test(W.get(x, y, z) || ''); y++) W.air(x, y, z);
+        for (const y of [a + 2, a + 1]) if (/_slab$|_grass$|_flower$|mushroom$/.test(W.get(x, y, z) || '')) W.air(x, y, z);
+        for (let y = t + 1; y <= a; y++) W.air(x, y, z);
+        for (let y = Math.max(1, Math.min(a, t) - 3); y < t; y++) W.put(x, y, z, t - y < 4 && !rocky ? 'minecraft:dirt' : y > a || t - y < 4 ? 'therift:riftstone' : W.get(x, y, z) || 'therift:riftstone');
+        const rive = dist[c] < 3.6 && fbm(x / 3, z / 3, 97) > 0.52;
+        W.put(x, t, z, rive ? pick(['therift:rift_dirt', 'therift:mossy_riftstone', 'therift:rift_dirt']) : rocky ? pick(['minecraft:stone', 'minecraft:stone', 'therift:riftstone', 'therift:mossy_riftstone']) : 'therift:rift_grass_block', !rive && !rocky ? { snowy: false } : {});
+        top[c] = t;
+    }
+    // feuilles restees sans tronc, puis quelques arbres sur les nouvelles pentes
+    const tronc = new Set();
+    for (let x = x0 - 6; x <= Math.min(SX - 1, x1 + 6); x++) for (let z = 0; z <= z1 + 6; z++) if (top[col(x, z)] >= 0 && /_log$/.test(W.get(x, top[col(x, z)] + 1, z) || '')) tronc.add(col(x, z));
+    for (const c of mod) for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) {
+        const x = c % SX + dx, z = Math.floor(c / SX) + dz; if (x < 0 || z < 0 || x >= SX || z >= SZ) continue;
+        let ok = false; for (let a = -4; a <= 4 && !ok; a++) for (let b = -4; b <= 4; b++) if (Math.abs(a) + Math.abs(b) < 6 && tronc.has(col(x + a, z + b))) { ok = true; break; }
+        if (!ok) for (let y = BASE - 6; y < SY; y++) if (/_leaves$/.test(W.get(x, y, z) || '')) W.air(x, y, z);
+    }
+    for (const c of mod) {
+        const x = c % SX, z = Math.floor(c / SX); if (dist[c] < 5 || !isGrass(x, z) || W.get(x, top[c] + 1, z)) continue;
+        const dens = fbm(x / 22, z / 22, 71); if (dens < 0.42 || !chance((dens - 0.42) * 0.12)) continue;
+        let near = false; for (let a = -4; a <= 4 && !near; a++) for (let b = -4; b <= 4; b++) if (tronc.has(col(x + a, z + b))) { near = true; break; }
+        if (near) continue;
+        const n = fbm(x / 30, z / 30, 73); tree(x, z, top[c] - BASE > 18 ? 'petrified' : n > 0.6 ? 'mist' : n < 0.36 ? 'dusk' : 'rift'); tronc.add(c);
+    }
+    // brins de feuillage restes seuls en l'air
+    for (let pass = 0; pass < 2; pass++) for (let x = x0 - 8; x <= Math.min(SX - 2, x1 + 8); x++) for (let z = 1; z <= z1 + 8; z++) for (let y = BASE; y < SY - 1; y++) {
+        if (!/_leaves$/.test(W.get(x, y, z) || '')) continue;
+        const vu = new Set([W.key(x, y, z)]), file = [[x, y, z]];
+        for (let i = 0; i < file.length && file.length < 24; i++) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let d = -1; d <= 1; d++) {
+            if (Math.abs(a) + Math.abs(b) + Math.abs(d) > 2) continue; const q = [file[i][0] + a, file[i][1] + b, file[i][2] + d];
+            if (q[0] < 0 || q[2] < 0 || q[0] >= SX || q[2] >= SZ || q[1] >= SY || !W.get(...q) || vu.has(W.key(...q))) continue; vu.add(W.key(...q)); file.push(q);
+        }
+        if (file.length < 24) for (const q of file) W.air(...q);
+    }
+    console.log('vallee du ruisseau :', mod.size, 'colonnes');
+}
+
 // repere du centre de l'aire (sur le sol : le vaisseau se pose dessus)
 marker(AREA.x, surfaceY(AREA.x, AREA.z), AREA.z, 'therift:landing_center');
 
