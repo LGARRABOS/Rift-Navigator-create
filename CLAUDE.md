@@ -177,6 +177,13 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `recipe/crafting/deco` et `recipe/stonecutting`, noms FR/EN) : modifier le script puis le relancer, pas les JSON.
   Lueurs = calque gonflé de 0,01 avec `neoforge_data` block_light 15 (comme le minerai). Vérifié au serveur (butin,
   tags, chargement sans erreur) ; modèles non vus en jeu.
+- **Animations des créatures : dans Blockbench, plus dans le code** (règle de Luc du 27 décembre 2026 : « le résultat est bien mieux sur
+  Blockbench »). Toute nouvelle animation ou retouche se fait en clips dans le `.bbmodel` (format de Thibaud : `animation.<id>.<clip>`, repère de
+  Blockbench 5), puis le jeu joue les clips exportés ; le code ne garde que ce qui dépend du jeu en direct (regard, inclinaison, transparence).
+  Le 27 décembre 2026, les formules de `CreatureAnimations` et `ReefDungeonClient` ont été recopiées en clips dans 23 `.bbmodel` par
+  `blockbench/creatures/outil/bake_anims.py` (modèles inchangés) ; le jeu joue encore les formules tant que chaque créature n'est pas passée à
+  l'export des clips (`tools/make_guardian.py`, `BLOCKBENCH_ANIMATION_AXES`). Anciens clips au signe du jeu (Gardien, veilleur, rocher, racines,
+  récifs) : en miroir dans Blockbench 5, à corriger avec l'export dans le même changement.
 - Créatures de The Rift (jalon 6, modèles seulement, 19-20 décembre 2026) : `blockbench/creatures/` (18 `.bbmodel`
   « Modded Entity », textures + calques `_glow`, générés par `outil/creatures.py`). Vitrine de dev (demande de Luc) :
   `src/dev/java/.../dev/showcase` (source set `dev`, hors du jar ; `ShowcaseModels` et `ShowcaseCreatures` générés par
