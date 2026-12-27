@@ -23,6 +23,9 @@ public final class SoundContent {
     /** Musique de l'ile de crash : « The Spaces Between ». */
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_CRASH_ISLAND = sound("music.crash_island");
 
+    /** Musique de l'ecran titre : « Celestial » (choix de Luc, 27 decembre 2026). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_TITLE = sound("music.title");
+
     /** Musique des recifs et des iles ordinaires : « Aurora ». */
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_REEFS = sound("music.reefs");
 

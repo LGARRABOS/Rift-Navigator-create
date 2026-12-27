@@ -72,6 +72,21 @@
     "therift:bone_plank_wall",
     "therift:cobbled_abyss_stone_slab",
     "therift:cobbled_abyss_stone_stairs",
-    "therift:cobbled_abyss_stone_wall"
+    "therift:cobbled_abyss_stone_wall",
+    "therift:reef_sand",
+    "therift:shell_gravel",
+    "therift:reef_sandstone",
+    "therift:rose_coral_block",
+    "therift:amber_coral_block",
+    "therift:turquoise_coral_block",
+    "therift:bleached_coral_block",
+    "therift:rose_coral",
+    "therift:amber_coral",
+    "therift:turquoise_coral",
+    "therift:bleached_coral",
+    "therift:sea_anemone",
+    "therift:tube_sponge",
+    "therift:giant_kelp",
+    "therift:barnacled_planks"
   ]
 }

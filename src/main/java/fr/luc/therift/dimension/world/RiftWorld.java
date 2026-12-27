@@ -85,6 +85,14 @@ public final class RiftWorld {
             net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> DUNGEON_PIECE =
             PIECES.register("forest_dungeon", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
                     fr.luc.therift.dimension.dungeon.DungeonStructure.Piece::new);
+    /** Epaves et port des recifs, voir {@link ReefRuinStructure}. */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
+            net.minecraft.world.level.levelgen.structure.StructureType<ReefRuinStructure>> REEF_RUIN_STRUCTURE =
+            STRUCTURES.register("reef_ruin", () -> () -> ReefRuinStructure.CODEC);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType,
+            net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> REEF_RUIN_PIECE =
+            PIECES.register("reef_ruin", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
+                    ReefRuinStructure.Piece::new);
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>> PLACEMENTS =
             DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, TheRift.MOD_ID);
     public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>,
@@ -108,12 +116,16 @@ public final class RiftWorld {
             FEATURES.register("micro_island", () -> new MicroIslandFeature(MicroIslandFeature.Config.CODEC));
     public static final DeferredHolder<Feature<?>, FallenTrunkFeature> FALLEN_TRUNK_FEATURE =
             FEATURES.register("fallen_trunk", () -> new FallenTrunkFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, AshDunesFeature> ASH_DUNES_FEATURE =
+            FEATURES.register("ash_dunes", () -> new AshDunesFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, ChasmRimFeature> CHASM_RIM_FEATURE =
             FEATURES.register("chasm_rim", () -> new ChasmRimFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, TerracedPoolsFeature> TERRACED_POOLS_FEATURE =
             FEATURES.register("terraced_pools", () -> new TerracedPoolsFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, StoneArchFeature> STONE_ARCH_FEATURE =
-            FEATURES.register("stone_arch", () -> new StoneArchFeature(NoneFeatureConfiguration.CODEC));
+            FEATURES.register("stone_arch", () -> new StoneArchFeature(StoneArchFeature.Config.CODEC));
+    public static final DeferredHolder<Feature<?>, ReefDecorFeature> REEF_DECOR_FEATURE =
+            FEATURES.register("reef_decor", () -> new ReefDecorFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, RuinFeature> RUIN_FEATURE =
             FEATURES.register("ruin", () -> new RuinFeature(RuinFeature.Config.CODEC));
     public static final DeferredHolder<Feature<?>, BiomeRuinFeature> BIOME_RUIN_FEATURE =

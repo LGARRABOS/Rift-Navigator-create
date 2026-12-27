@@ -92,6 +92,9 @@ public final class GrappleClient {
         if (!(event.getEntity() instanceof LocalPlayer player)) {
             return;
         }
+        if (SceneHold.active()) {
+            return;
+        }
         final boolean jump = player.input != null && player.input.jumping;
         final boolean leaps = jump && !jumped;
         jumped = jump;
@@ -151,8 +154,15 @@ public final class GrappleClient {
                 FIRED.add(hook.getOwner().getId());
             }
         }
+        // une scene fige le joueur, ou le vortex cache l'ecran : l'appui est oublie, le tir en preparation aussi
+        final boolean busy = SceneHold.active() || RiftPassage.active();
+        if (busy) {
+            raising = awaiting = 0;
+        }
         while (KEY.consumeClick()) {
-            trigger(player);
+            if (!busy) {
+                trigger(player);
+            }
         }
         arm(player);
     }

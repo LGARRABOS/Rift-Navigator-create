@@ -41,6 +41,8 @@ public final class SceneCamera {
     private static ScenePayload scene;
     private static ClientLevel level;
     private static int age;
+    /** Moment du trajet montre a l'image precedente, moment vrai, et duree habituelle d'une image (ticks). */
+    private static float shown, clock, frame;
 
     private SceneCamera() {
     }
@@ -58,6 +60,7 @@ public final class SceneCamera {
         scene = payload;
         level = mc.level;
         age = 0;
+        shown = clock = frame = 0;
         SceneHold.begin(SceneCamera::leave);
     }
 
@@ -102,7 +105,28 @@ public final class SceneCamera {
     /** Vue a donner a la camera de Minecraft, ou null hors cinematique. */
     @Nullable
     public static View view(float partial) {
-        return away() ? view(scene.keys(), age + (Minecraft.getInstance().isPaused() ? 0 : partial)) : null;
+        return away() ? view(scene.keys(), advance(age + (Minecraft.getInstance().isPaused() ? 0 : partial))) : null;
+    }
+
+    /**
+     * Une image en retard (decor a dessiner derriere la porte) ne fait pas sauter la camera : elle garde son allure, puis rattrape le temps
+     * perdu en allant un peu plus vite (Luc, 27 decembre 2026 : la cinematique saccadait).
+     */
+    static float advance(float now) {
+        final float passed = now - clock;
+        if (passed <= 0) {
+            return shown;
+        }
+        clock = now;
+        if (frame == 0) {
+            // premiere image du trajet
+            shown = now;
+            frame = Math.min(passed, 1);
+            return shown;
+        }
+        shown = Math.min(now, shown + Math.min(passed, frame * 1.5f) * 1.15f);
+        frame += (Math.min(passed, 3) - frame) * 0.1f;
+        return shown;
     }
 
     static View view(List<ScenePayload.Key> keys, float time) {
@@ -113,9 +137,10 @@ public final class SceneCamera {
         final ScenePayload.Key a = keys.get(i), b = keys.get(Math.min(i + 1, keys.size() - 1));
         final float t = b.tick() <= a.tick() ? 1 : smooth(Mth.clamp((time - a.tick()) / (b.tick() - a.tick()), 0, 1));
         final float shake = Mth.lerp(t, a.shake(), b.shake());
-        final Vec3 at = a.at().lerp(b.at(), t).add(shake * Mth.sin(time * 2.1f), shake * Mth.sin(time * 2.7f + 1), shake * Mth.sin(time * 2.4f + 2));
-        final Vec3 to = a.look().lerp(b.look(), t).subtract(at);
-        return new View(at, (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90, (float) (-Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG));
+        // grondement lent, qui deplace la camera sans tourner le regard : a huit battements par seconde, il passait pour des saccades
+        final Vec3 at = a.at().lerp(b.at(), t), to = a.look().lerp(b.look(), t).subtract(at);
+        return new View(at.add(shake * Mth.sin(time * 0.47f), shake * Mth.sin(time * 0.61f + 1), shake * Mth.sin(time * 0.53f + 2)),
+                (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90, (float) (-Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG));
     }
 
     /** Depart et arrivee en douceur. */

@@ -140,6 +140,27 @@ public final class DungeonCommands {
         return 1;
     }
 
+    /** Revoir la cinematique de la grande porte : porte refermee, joueur devant. L'enigme du temple compte comme faite. */
+    static int door(CommandContext<CommandSourceStack> ctx) {
+        final CommandSourceStack source = ctx.getSource();
+        final DungeonSite site = closest(BlockPos.containing(source.getPosition()));
+        final ServerLevel level = source.getServer().getLevel(RiftWorld.LEVEL);
+        if (site == null || level == null || !REBUILD.isEmpty() || !RAISE.isEmpty()
+                || !fr.luc.therift.dimension.dungeon.DungeonMechanismBlockEntity.replay(level, site)) {
+            source.sendFailure(Component.literal("No forest dungeon nearby, or still rebuilding"));
+            return 0;
+        }
+        if (source.getPlayer() != null) {
+            final var at = net.minecraft.world.phys.Vec3.atBottomCenterOf(site.toWorld(118, ForestDungeon.H2 + 1, 118));
+            final var to = net.minecraft.world.phys.Vec3.atCenterOf(site.toWorld(127, ForestDungeon.H2 + 5, 127)).subtract(at.add(0, 1.62, 0));
+            source.getPlayer().stopRiding();
+            source.getPlayer().teleportTo(level, at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-to.x, to.z)),
+                    (float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+        }
+        source.sendSuccess(() -> Component.literal("Great door shut again in the dungeon at " + site.cx() + " " + site.cz() + ", look at it"), true);
+        return 1;
+    }
+
     /**
      * Refait sur place le donjon le plus proche avec le plan actuel, un tronçon par tick : murs, coffres et generateurs remis a
      * neuf, combat et mecanisme a refaire. Efface ce que les joueurs ont pose dans son emprise.

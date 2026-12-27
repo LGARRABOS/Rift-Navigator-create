@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
@@ -38,6 +39,15 @@ public final class RiftFog {
         if (mc.level == null || mc.level.dimension() != RiftWorld.LEVEL
                 || event.getCamera().getFluidInCamera() != FogType.NONE) {
             return;
+        }
+        final float reefs = ReefLight.amount((float) event.getPartialTick(), RiftSky.felt(mc.level, (float) event.getPartialTick()));
+        if (reefs > 0f && mc.player != null && !mc.player.hasEffect(MobEffects.BLINDNESS) && !mc.player.hasEffect(MobEffects.DARKNESS)
+                && mc.level.getSkyFlashTime() <= 0) {
+            // pas sous terre : le brouillard d'une grotte reste sombre
+            final float open = reefs * RiftStormClient.openSky((float) event.getPartialTick());
+            event.setRed(ReefLight.fog(0, event.getRed(), open));
+            event.setGreen(ReefLight.fog(1, event.getGreen(), open));
+            event.setBlue(ReefLight.fog(2, event.getBlue(), open));
         }
         final float dark = RiftSky.pulse(mc.level, (float) event.getPartialTick());
         // jamais plus clair qu'avant : cecite et obscurite restent noires

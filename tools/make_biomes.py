@@ -367,6 +367,8 @@ def tags():
         ["rift_ash", "ash_gravel", "crystal_sand", "crystal_sandstone", "banded_stone", "pink_banded_stone",
          "white_banded_stone", "mauve_banded_stone", "geode_shell", "abyss_stone", "cobbled_abyss_stone",
          "cracked_abyss_stone", "mossy_riftstone", "riftstone", "rift_slate"]))
+    # un arbre pousse a travers une couche de cendre
+    merge_tag(RES / "data/minecraft/tags/block/replaceable_by_trees.json", ids(["rift_ash_layer"]))
 
 
 # ------------------------------------------------------------------ recettes

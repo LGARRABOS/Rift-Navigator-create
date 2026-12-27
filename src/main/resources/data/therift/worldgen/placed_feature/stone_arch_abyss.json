@@ -1,0 +1,18 @@
+{
+  "feature": "therift:stone_arch_abyss",
+  "placement": [
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR_WG"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "therift:outside_dungeon"
+    }
+  ]
+}

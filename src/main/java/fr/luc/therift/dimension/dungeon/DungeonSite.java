@@ -57,6 +57,12 @@ public record DungeonSite(int cx, int cz, int orientation, long seed) {
         return site != null && Math.abs(x - site.cx) <= REACH && Math.abs(z - site.cz) <= REACH ? site : null;
     }
 
+    /** Le plan du donjon occupe-t-il cette case (salle, coque ou passage) ? */
+    public static boolean covers(int x, int y, int z) {
+        final DungeonSite site = at(x, z);
+        return site != null && ForestDungeon.plan(site).code(site.localX(x, z), y - BASE, site.localZ(x, z)) != DungeonPlan.NOTHING;
+    }
+
     public ChunkPos chunk() {
         return new ChunkPos(cx >> 4, cz >> 4);
     }

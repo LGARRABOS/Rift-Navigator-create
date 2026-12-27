@@ -116,6 +116,15 @@ public final class RuinStructure extends Structure {
         if (ruin.equals("buried_stair") && GiantTerrain.dunes(x, z) < 0.5) {
             return Optional.empty();
         }
+        // recifs : le bruit du terrain ne montre pas l'eau des mers
+        for (int dx = -reach; dx <= reach; dx += reach) {
+            for (int dz = -reach; dz <= reach; dz += reach) {
+                final ReefTerrain.Column c = ReefTerrain.at(x + dx, z + dz);
+                if (c != null && (c.t() > -0.12 || c.stream() < 9)) {
+                    return Optional.empty();
+                }
+            }
+        }
         if (ruin.equals("broken_bridge") && !voidNear(context, x, z, floor)) {
             return Optional.empty();
         }

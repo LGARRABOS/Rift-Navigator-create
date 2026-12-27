@@ -1,10 +1,6 @@
 {
-  "feature": "therift:stone_arch",
+  "feature": "therift:stone_arch_reefs",
   "placement": [
-    {
-      "type": "minecraft:rarity_filter",
-      "chance": 7
-    },
     {
       "type": "minecraft:in_square"
     },

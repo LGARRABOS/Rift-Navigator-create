@@ -279,7 +279,9 @@ SURFACE_RULE = {'type': 'minecraft:sequence', 'sequence': [
     cond(biome_is('rift_reefs'), {'type': 'minecraft:sequence', 'sequence': [
         cond(depth('ceiling', False, 2), res(MOSSY)),
         cond(STEEP, cond(depth('floor', True), res(MOSSY))),
-        soil(GOLDEN_MOSS, DIRT)]}),
+        # ancien fond marin (decisions de Luc du 27/12/2026) : gres de recif sous la terre ; rivages et mers : ReefSea
+        cond(depth('floor'), res(GOLDEN_MOSS)), cond(depth('floor', False, 2), res(DIRT)),
+        cond(depth('floor', False, 7), res(block('reef_sandstone')))]}),
     cond(biome_is('petrified_forest'), {'type': 'minecraft:sequence', 'sequence': [
         cond(depth('floor'), {'type': 'minecraft:sequence', 'sequence': [
             cond(RARE_PATCH, res(block('ash_gravel'))), res(block('rift_ash'))]}),
@@ -499,7 +501,7 @@ add_feature('raw_generation', 'crash_island', 'crash_island')
 
 add_feature('lakes', feature('rift_water_lake', 'minecraft:lake',
                              {'fluid': simple(block('rift_water', level=0)), 'barrier': simple(STONE)},
-                             surface(1, 'WORLD_SURFACE_WG', rarity=5, spread=False)), R, P, I)  # lac : lit le biome a 15 blocs, pas d'in_square
+                             surface(1, 'WORLD_SURFACE_WG', rarity=5, spread=False)), P, I)  # lac : lit le biome a 15 blocs, pas d'in_square
 add_feature('local_modifications', feature('crystal_boulder', 'minecraft:forest_rock',
                                            {'state': block('rift_crystal_block')}, surface(2)), C)
 
@@ -551,7 +553,9 @@ add_feature('underground_ores', feature('ore_rich_rift_extra', 'minecraft:ore', 
 
 # Nuages-tremplins et cristaux flottants : blobs de minerai poses dans l'air
 add_feature('underground_decoration', feature('rift_clouds', 'minecraft:ore', in_air(block('rift_cloud'), 48),
-                                              uniform_height(1, 60, 190, rarity=2)), R, P, C, I)
+                                              uniform_height(1, 60, 190, rarity=2)), P, C, I)
+add_feature('underground_decoration', feature('rift_clouds_reefs', 'minecraft:ore', in_air(block('rift_cloud'), 48),
+                                              uniform_height(1, 60, 190, rarity=3)), R)
 add_feature('underground_decoration', feature('floating_crystals', 'minecraft:ore', in_air(block('floating_crystal'), 5),
                                               uniform_height(3, 50, 190)), C, A)
 
@@ -560,14 +564,14 @@ add_feature('fluid_springs', feature('rift_water_spring', 'minecraft:spring_feat
     'requires_block_below': False, 'rock_count': 4, 'hole_count': 1,
     'valid_blocks': [NS + ':riftstone', NS + ':mossy_riftstone', NS + ':rift_dirt']}, uniform_height(14)), I)
 add_feature('fluid_springs', feature('rift_water_spring_reefs', 'minecraft:spring_feature', None,
-                                     uniform_height(40), 'rift_water_spring'), R)  # cascades des recifs
+                                     uniform_height(4), 'rift_water_spring'), R)  # 40 avant les mers
 
 SAPLING = block('rift_sapling', stage=0)
 REEF_SOIL = ('golden_moss_block', 'rift_grass_block', 'rift_dirt')
 add_feature('vegetal_decoration', feature('rift_tree', 'minecraft:tree', None,
-                                          surface(3, 'OCEAN_FLOOR') + [on_soil(*REEF_SOIL)]), R, I)
-add_feature('vegetal_decoration', feature('mist_tree', 'minecraft:tree', None,
-                                          surface(3, 'OCEAN_FLOOR') + [on_soil(*REEF_SOIL)]), R)
+                                          surface(3, 'OCEAN_FLOOR') + [on_soil(*REEF_SOIL)]), I)
+# recifs : rift_tree et mist_tree en bosquets, coraux geants, mares, varech (ReefDecorFeature)
+add_feature('vegetal_decoration', feature('reef_decor', f'{NS}:reef_decor', {}, []), R)
 add_feature('vegetal_decoration', feature('dusk_tree', 'minecraft:tree', None,
                                           surface(1, 'OCEAN_FLOOR', rarity=3) + [on_soil('rift_grass_block', 'rift_dirt')]), I)
 add_feature('vegetal_decoration', feature('petrified_tree', 'minecraft:tree', None,
@@ -661,7 +665,7 @@ RUIN_BIOME_NAMES = {I: 'isles', R: 'reefs', P: 'forest', C: 'crystal', A: 'abyss
 RUIN_STRUCTURES = []  # (nom, biome, champs propres, espacement)
 
 
-RUIN_SET_SPACING = {I: 4, R: 5, P: 5, C: 5, A: 5}  # cote des cases, en tronçons (zones de 512 x 512, graine 2026)
+RUIN_SET_SPACING = {I: 4, R: 6, P: 5, C: 5, A: 5}  # cote des cases, en tronçons (zones de 512 x 512, graine 2026)
 COMMON_RUIN_WEIGHT = {I: 2, R: 2, P: 3, C: 2, A: 2}
 
 
@@ -712,10 +716,20 @@ for salt, (rb, bname) in enumerate(RUIN_BIOME_NAMES.items()):
         'structures': [{'structure': f'{NS}:{n}', 'weight': wt} for n, b, _, wt in RUIN_STRUCTURES if b == rb],
         'placement': {'type': 'minecraft:random_spread', 'spacing': spacing, 'separation': max(1, spacing // 2),
                       'salt': 72026100 + salt, 'locate_offset': [8, 0, 8]}})
-write('tags/worldgen/structure/ruins.json', {'values': [f'{NS}:{n}' for n, *_ in RUIN_STRUCTURES]})
+# Epaves et port des recifs (ReefRuinStructure) : trop grands pour RuinStructure
+REEF_WRECKS = {'ship': 4, 'whale': 4, 'harbour': 3}
+for wreck in REEF_WRECKS:
+    write(f'worldgen/structure/reef_{wreck}.json', {
+        'type': f'{NS}:reef_ruin', 'biomes': [f'{NS}:rift_reefs'], 'step': 'surface_structures', 'spawn_overrides': {},
+        'terrain_adaptation': 'none', 'ruin': wreck})
+write('worldgen/structure_set/reef_wrecks.json', {
+    'structures': [{'structure': f'{NS}:reef_{w}', 'weight': k} for w, k in REEF_WRECKS.items()],
+    'placement': {'type': 'minecraft:random_spread', 'spacing': 9, 'separation': 6, 'salt': 72026150}})
+write('tags/worldgen/structure/ruins.json', {'values': [f'{NS}:{n}' for n, *_ in RUIN_STRUCTURES] + [f'{NS}:reef_{w}' for w in REEF_WRECKS]})
 for rb, bname in RUIN_BIOME_NAMES.items():
     write(f'tags/worldgen/structure/ruins/{bname}.json',
-          {'values': [f'{NS}:{n}' for n, b, *_ in RUIN_STRUCTURES if b == rb]})
+          {'values': [f'{NS}:{n}' for n, b, *_ in RUIN_STRUCTURES if b == rb]
+           + ([f'{NS}:reef_{w}' for w in REEF_WRECKS] if rb == R else [])})
 
 
 # Donjon de la foret petrifiee (etape 6f, DungeonStructure.java) : un au centre de chaque ile geante de foret
@@ -757,12 +771,13 @@ for lname, entries in RUIN_LOOT.items():
                   {'rolls': 1, 'entries': [{'type': 'minecraft:empty', 'weight': 3},
                                            {'type': 'minecraft:loot_table', 'value': f'{NS}:chests/ruin', 'weight': 1}]}]})
 
-# Arches de pierre moussue (StoneArchFeature) : recifs et iles ordinaires
-configured['stone_arch'] = {'type': f'{NS}:stone_arch', 'config': {}}
-add_feature('local_modifications', feature('stone_arch_reefs', f'{NS}:stone_arch', {},
-                                           surface(1, 'OCEAN_FLOOR_WG', rarity=7), 'stone_arch'), R)  # « beaucoup trop » a 2
-add_feature('local_modifications', feature('stone_arch_isles', f'{NS}:stone_arch', {},
-                                           surface(1, 'OCEAN_FLOOR_WG', rarity=6), 'stone_arch'), I)
+# Arches de pierre naturelles (StoneArchFeature ; demande de Luc du 27/12/2026 : neuf formes, pierres et plantes de chaque
+# biome), aussi rares qu'avant (« beaucoup trop » a 2 dans les recifs). Le tirage est fait en Java : part des troncons
+# candidats (recifs : trois fois moins, entre deux essais juges trop charge puis trop allege par Luc), et jamais deux troncons voisins ; l'arche peut encore etre refusee faute de place.
+ARCHES = {I: ('isles', 0.22), R: ('reefs', 0.065), P: ('forest', 0.13), C: ('crystal', 0.22), A: ('abyss', 0.18)}
+for b, (style, chance) in ARCHES.items():
+    add_feature('local_modifications', feature(f'stone_arch_{style}', f'{NS}:stone_arch', {'style': style, 'chance': chance},
+                                               surface(1, 'OCEAN_FLOOR_WG')), b)
 
 
 # Micro-iles (MicroIslandFeature, demandes de Luc du 23/12/2026 : des ilots entre les grandes iles, a des hauteurs
@@ -812,7 +827,7 @@ for b, cfg in MICRO_ISLANDS.items():
     if b == I:
         cfg["chain_chance"] = 0.95  # iles ordinaires : vides etroits, la regle de la cote en retire beaucoup
     if b != I:
-        cfg.update(land_clearance=MICRO_LAND_CLEARANCE, land_chance=MICRO_LAND_CHANCE)
+        cfg.update(land_clearance=MICRO_LAND_CLEARANCE, land_chance=0.23 if b == R else MICRO_LAND_CHANCE)
     add_feature('local_modifications', feature(name, f'{NS}:micro_island', cfg, []), b)
 add_feature('local_modifications', feature('micro_island_crash', f'{NS}:micro_island', dict(
     MICRO_ISLANDS[I], loot=f'{NS}:chests/rift_ruins/isles', chain_chance=0.55,
@@ -823,8 +838,10 @@ add_feature('local_modifications', feature('micro_island_crash', f'{NS}:micro_is
 add_feature('local_modifications', feature('fallen_trunk', f'{NS}:fallen_trunk', {},
                                            surface(1, 'OCEAN_FLOOR_WG', rarity=5)), P)
 add_feature('local_modifications', feature('terraced_pools', f'{NS}:terraced_pools', {},
-                                           surface(1, 'OCEAN_FLOOR_WG', rarity=4)), R)
+                                           surface(1, 'OCEAN_FLOOR_WG', rarity=10)), R)
 add_feature('top_layer_modification', feature('chasm_rim', f'{NS}:chasm_rim', {}, []), A)
+# Foret petrifiee : couches de cendre en dunes et en tas contre les obstacles (AshDunesFeature, demande de Luc du 27/12/2026)
+add_feature('top_layer_modification', feature('ash_dunes', f'{NS}:ash_dunes', {}, []), P)
 
 
 # Plantes et tapis
@@ -837,8 +854,8 @@ def plant(name, biomes, count=2, rarity=None, tries=24, spread=6, state=None, on
 
 plant('rift_short_grass', (I,), 6, tries=40)
 plant('tall_rift_grass', (I,), 3, tries=20, state=block('tall_rift_grass', half='lower'))
-plant('golden_grass', (R,), 10, tries=48)
-plant('golden_moss_carpet', (R,), 3, tries=24, on=('golden_moss_block',))
+plant('golden_grass', (R,), 7, tries=48)
+plant('golden_moss_carpet', (R,), 2, tries=24, on=('golden_moss_block',))
 plant('golden_reef_flower', (R,), 1, tries=16)
 plant('blue_reef_flower', (R,), 1, tries=16)
 plant('golden_lantern_flower', (R,), 1, rarity=2, tries=10)
@@ -872,7 +889,7 @@ add_feature('vegetal_decoration', feature('pale_lichen', 'minecraft:multiface_gr
 for existing in ('rift_tree', 'petrified_tree'):
     configured.pop(existing, None)
     placed[existing]['feature'] = f'{NS}:{existing}'
-for n in ('mist_tree', 'dusk_tree', 'pulse_mushroom', 'bone_tree', 'giant_petrified_tree', 'crimson_pulse_mushroom', 'crystal_spire'):
+for n in ('dusk_tree', 'pulse_mushroom', 'bone_tree', 'giant_petrified_tree', 'crimson_pulse_mushroom', 'crystal_spire'):
     placed[n]['feature'] = f'{NS}:{n}'
 for k in [k for k, v in configured.items() if v.get('config') is None]:
     del configured[k]
@@ -928,7 +945,7 @@ CARVERS_BY_BIOME = {I: ('rift_caves',), R: ('rift_caves_giant', 'rift_halls'), P
 CARVER_REPLACEABLE = ['riftstone', 'abyss_stone', 'rift_dirt', 'rift_grass_block', 'golden_moss_block',
                       'mossy_riftstone', 'rift_slate', 'rift_ash', 'ash_gravel', 'crystal_sand', 'crystal_sandstone',
                       'banded_stone', 'pink_banded_stone', 'white_banded_stone', 'mauve_banded_stone', 'abyss_moss',
-                      'veined_abyss_moss', 'cracked_abyss_stone', 'cobbled_riftstone']
+                      'veined_abyss_moss', 'cracked_abyss_stone', 'cobbled_riftstone', 'reef_sandstone']
 
 
 # Creatures par biome (dimension/entity/RiftCreatures) : categorie, creature, poids, groupe minimal et maximal. La baleine
@@ -940,9 +957,10 @@ SPAWNS = {
     'rift_isles': [('creature', 'rift_gleaner', 10, 2, 4), ('creature', 'cloud_bird', 6, 1, 3), ('creature', 'rift_ray', 2, 1, 2),
                    ('ambient', 'rift_firefly', 10, 2, 5), ('ambient', 'prism_moth', 5, 2, 3), ('ambient', 'isle_glider', 3, 1, 1),
                    ('water_ambient', 'rift_fish', 10, 2, 3)],
-    'rift_reefs': [('creature', 'rift_gleaner', 8, 2, 4), ('creature', 'cloud_bird', 8, 1, 3), ('creature', 'rift_ray', 3, 1, 2),
-                   ('ambient', 'rift_firefly', 8, 2, 5), ('ambient', 'prism_moth', 8, 2, 4), ('ambient', 'isle_glider', 3, 1, 1),
-                   ('water_ambient', 'rift_fish', 10, 2, 3)],
+    # ancien fond marin : ses sept creatures a lui, plus la raie et la baleine des nues (Luc, 27 decembre 2026)
+    'rift_reefs': [('creature', 'tide_grazer', 10, 2, 4), ('creature', 'mist_seahorse', 5, 1, 2), ('creature', 'coralback_turtle', 4, 1, 1),
+                   ('creature', 'rift_ray', 3, 1, 2), ('ambient', 'air_minnow', 10, 5, 9), ('water_creature', 'rift_moray', 10, 1, 1),
+                   ('water_ambient', 'reef_angelfish', 10, 2, 4), ('water_ambient', 'lantern_jelly', 7, 1, 3)],
     'petrified_forest': [('creature', 'crystal_turtle', 8, 1, 3), ('ambient', 'rift_firefly', 10, 2, 5),
                          ('monster', 'petrified_sentinel', 6, 1, 1), ('monster', 'crystal_bramble', 5, 1, 1),
                          ('monster', 'bark_larva', 4, 2, 3),

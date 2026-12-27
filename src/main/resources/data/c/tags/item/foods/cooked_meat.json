@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "therift:cooked_gleaner"
+    "therift:cooked_gleaner",
+    "therift:cooked_tide_grazer"
   ]
 }

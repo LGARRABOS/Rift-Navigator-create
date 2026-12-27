@@ -76,8 +76,7 @@ def textures():
             for key, src in SRC_NAME.items():
                 for i, tex in enumerate(variants(n, t, key)):
                     shutil.copy(SRC3 / (f"{src}_{fr}_{i}.png" if key in WEIGHTS else f"{src}_{fr}.png"), TEX / f"{tex}.png")
-            shutil.copy(SRC3 / f"pilier_{fr}_dessus.png", TEX / f"{n['pillar']}_top.png")
-            continue
+            continue  # dessus des piliers : le motif des briques gravees (demande de Luc, 27 decembre 2026)
         for key, src in SRC_NAME.items():
             shutil.copy(SRC / f"{src}_{fr}.png", TEX / f"{n[key]}.png")
         shutil.copy(SRC / f"pilier_{fr}_dessus.png", TEX / f"{n['pillar']}_top.png")
@@ -140,8 +139,9 @@ def models_and_states():
             bs(n[key], {"variants": {"": weighted(models, key)}})
             item(n[key])
         models = variants(n, t, "pillar")
+        end = n["chiseled"] if t in V3 else n["pillar"] + "_top"
         for m in models:
-            model(m, {"parent": "minecraft:block/cube_column", "textures": {"end": b(n["pillar"] + "_top"), "side": b(m)}})
+            model(m, {"parent": "minecraft:block/cube_column", "textures": {"end": b(end), "side": b(m)}})
         bs(n["pillar"], {"variants": {"axis=y": weighted(models, "pillar"), "axis=x": weighted(models, "pillar", x=90, y=90),
                                       "axis=z": weighted(models, "pillar", x=90)}})
         item(n["pillar"])

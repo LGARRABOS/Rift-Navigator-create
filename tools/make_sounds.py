@@ -572,6 +572,7 @@ MUSIC = {
     "abyss": "katabasis_i",  # 'Katabasis I' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
     "crash_island": "the_spaces_between",  # 'The Spaces Between' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
     "reefs": "aurora",  # 'Aurora' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (recifs et iles ordinaires)
+    "title": "celestial",  # 'Celestial' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (ecran titre)
     "forest_boss": "juggernaut",  # 'Juggernaut' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (Gardien sylvestre)
 }
 

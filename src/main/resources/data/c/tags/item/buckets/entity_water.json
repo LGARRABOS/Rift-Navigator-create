@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "therift:rift_fish_bucket"
+    "therift:rift_fish_bucket",
+    "therift:reef_angelfish_bucket"
   ]
 }

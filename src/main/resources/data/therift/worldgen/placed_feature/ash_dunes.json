@@ -1,0 +1,11 @@
+{
+  "feature": "therift:ash_dunes",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "therift:outside_dungeon"
+    }
+  ]
+}

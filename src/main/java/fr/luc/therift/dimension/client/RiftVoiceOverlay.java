@@ -54,7 +54,7 @@ public final class RiftVoiceOverlay {
 
     /** Oeil, en pixels de dessin : demi-largeur et demi-hauteur. */
     private static final int EYE_W = 26;
-    private static final int EYE_H = 13;
+    static final int EYE_H = 13;
     private static final int LID = 0xE39CCB;
     private static final int LID_DARK = 0x9C5A8C;
     private static final int VOID = 0x0B0612;
@@ -65,7 +65,7 @@ public final class RiftVoiceOverlay {
     private static final int TEXT = 0xF0C8FF;
     /** Ombre des bords : segments du contour, et battement de coeur de {@code dimension.voice_music} (ticks). */
     private static final int SEGMENTS = 72;
-    private static final int HEART_TICKS = 40;
+    static final int HEART_TICKS = 40;
     /** Distance de vue, en blocs, quand la brume est refermee. */
     private static final float SIGHT = 9f;
 
@@ -124,6 +124,7 @@ public final class RiftVoiceOverlay {
         lines = List.copyOf(keys);
         chat = chatLine;
         waiting = true;
+        SceneHold.prepare();
         age = -1;
     }
 
@@ -137,7 +138,7 @@ public final class RiftVoiceOverlay {
     }
 
     /** Le joueur est-il fige par la scene ? */
-    private static boolean holding() {
+    static boolean holding() {
         return age >= 0;
     }
 
@@ -280,7 +281,7 @@ public final class RiftVoiceOverlay {
     }
 
     /** Ombre qui ronge l'ecran depuis les bords : contour irregulier qui ondule, resserre a chaque battement. */
-    private static void drawShadow(GuiGraphics g, int w, int h, float time, float open) {
+    static void drawShadow(GuiGraphics g, int w, int h, float time, float open) {
         if (open <= 0f) {
             return;
         }
@@ -334,7 +335,7 @@ public final class RiftVoiceOverlay {
     }
 
     /** Oeil en amande, dessine colonne par colonne ; l'iris derive lentement, comme s'il cherchait le joueur. */
-    private static void drawEye(GuiGraphics g, int cx, int cy, int unit, float time, float open) {
+    static void drawEye(GuiGraphics g, int cx, int cy, int unit, float time, float open) {
         final int lookX = Math.round(Mth.sin(time * 0.045f) * 3f + Mth.sin(time * 0.017f) * 2f);
         final int lookY = Math.round(Mth.sin(time * 0.031f) * 1.5f);
         for (int x = -EYE_W; x <= EYE_W; x++) {
@@ -370,7 +371,7 @@ public final class RiftVoiceOverlay {
     }
 
     /** Eclats qui tournent autour de l'oeil, comme les cubes flottants du boss. */
-    private static void drawShards(GuiGraphics g, int cx, int cy, int unit, float time, float open) {
+    static void drawShards(GuiGraphics g, int cx, int cy, int unit, float time, float open) {
         for (int i = 0; i < 9; i++) {
             final float angle = i * Mth.TWO_PI / 9f + time * 0.012f * (i % 2 == 0 ? 1f : 0.7f);
             final float reach = (1.5f - 0.5f * open) * (1f + 0.1f * Mth.sin(time * 0.05f + i * 2f));

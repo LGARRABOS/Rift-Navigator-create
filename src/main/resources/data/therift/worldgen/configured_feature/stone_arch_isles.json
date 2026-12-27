@@ -1,0 +1,7 @@
+{
+  "type": "therift:stone_arch",
+  "config": {
+    "style": "isles",
+    "chance": 0.22
+  }
+}

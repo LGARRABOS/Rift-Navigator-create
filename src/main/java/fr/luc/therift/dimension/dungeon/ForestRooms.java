@@ -128,7 +128,7 @@ final class ForestRooms {
                 if (!inside(x, z)) {
                     final boolean face = inside(x + 1, z) || inside(x - 1, z) || inside(x, z + 1) || inside(x, z - 1);
                     for (int k = -1; k <= high; k++) {
-                        plan.set(x, y + k, z, !face ? d.slate : cave ? rubble() : k <= 0 ? d.tiles : k == 5 ? d.chiseled : d.wall());
+                        plan.set(x, y + k, z, !face ? d.slate : cave ? rubble() : k <= 0 ? d.tiles : k == 5 ? d.bricks : d.wall());
                     }
                     continue;
                 }
@@ -148,7 +148,7 @@ final class ForestRooms {
                     case CAVE -> false;
                 };
                 if (rib) {
-                    plan.set(x, y + c - 1, z, kind.form == Form.BOX ? d.bone : d.chiseled);
+                    plan.set(x, y + c - 1, z, kind.form == Form.BOX ? d.bone : d.smooth);
                 }
             }
         }
@@ -175,7 +175,7 @@ final class ForestRooms {
         final double r = Math.hypot(x - mx, z - mz);
         return switch (kind) {
             case HALL, CHAPEL -> Math.abs(fx != 0 ? z - mz : x - mx) < 2 ? d.smooth : (x + z) % 2 == 0 ? d.tiles : d.ground();
-            case STATUES, GUARD, FORGE, OSSUARY -> Math.abs(r - 5) < 0.6 || Math.abs(r - 9) < 0.6 ? d.chiseled : r < 5 ? d.smooth : d.ground();
+            case STATUES, GUARD, FORGE, OSSUARY -> Math.abs(r - 5) < 0.6 || Math.abs(r - 9) < 0.6 ? d.tiles : r < 5 ? d.smooth : d.ground();
             case GARDEN -> d.random.nextInt(4) == 0 ? d.sproutSoil() : d.moss;
             case COLLAPSE, MINE -> d.random.nextInt(3) == 0 ? d.gravel : d.random.nextInt(3) == 0 ? d.cobble : d.slate;
             case CAMP -> d.random.nextInt(4) == 0 ? d.gravel : d.ash;
@@ -393,8 +393,8 @@ final class ForestRooms {
             }
             box(Math.min(5 * e, 6 * e), -6, 9, Math.max(5 * e, 6 * e), 6, 9, d.smooth);
             box(-6, Math.min(5 * e, 6 * e), 9, 6, Math.max(5 * e, 6 * e), 9, d.smooth);
-            box(6 * e, -6, 10, 6 * e, 6, 10, d.chiseled);
-            box(-6, 6 * e, 10, 6, 6 * e, 10, d.chiseled);
+            box(6 * e, -6, 10, 6 * e, 6, 10, d.tiles);
+            box(-6, 6 * e, 10, 6, 6 * e, 10, d.tiles);
         }
         // cristal suspendu au-dessus du gisant : on le voit des deux portes
         for (int h = 6; h <= 14; h++) {
@@ -414,23 +414,24 @@ final class ForestRooms {
             // de chaque porte a la tombe : allee dans l'axe, linteau entre les deux colonnes de l'entree
             for (int s = 5; s < B; s++) {
                 box(-2, e * s, -1, 2, e * s, -1, d.smooth);
-                put(-3, e * s, -1, s % 3 == 0 ? d.lamp : d.chiseled);
-                put(3, e * s, -1, s % 3 == 0 ? d.lamp : d.chiseled);
+                put(-3, e * s, -1, s % 3 == 0 ? d.lamp : d.tiles);
+                put(3, e * s, -1, s % 3 == 0 ? d.lamp : d.tiles);
             }
-            box(-3, e * (B - 1), 6, 3, e * (B - 1), 7, d.chiseled);
+            box(-3, e * (B - 1), 6, 3, e * (B - 1), 7, d.smooth);
+            box(-1, e * (B - 1), 6, 1, e * (B - 1), 6, d.chiseled);
             put(0, e * (B - 1), 6, d.lamp);
             // allee eclairee, de la tombe au colosse
             for (int a = 8; a <= 16; a++) {
                 box(e * a, -2, -1, e * a, 2, -1, d.smooth);
-                put(e * a, -3, -1, a % 4 == 0 ? d.lamp : d.chiseled);
-                put(e * a, 3, -1, a % 4 == 0 ? d.lamp : d.chiseled);
+                put(e * a, -3, -1, a % 4 == 0 ? d.lamp : d.tiles);
+                put(e * a, 3, -1, a % 4 == 0 ? d.lamp : d.tiles);
             }
             colossus(e);
             // sarcophages le long des murs
             for (int a = 6; a <= 18; a++) {
                 for (int s : new int[]{-9, -8, 8, 9}) {
                     if (a % 4 != 1) {
-                        put(e * a, s, 0, a % 4 == 2 ? d.chiseled : d.smooth);
+                        put(e * a, s, 0, a % 4 == 2 ? d.tiles : d.smooth);
                         put(e * a, s, 1, d.random.nextInt(8) == 0 ? AIR : a % 4 == 2 ? d.tileSlab : d.brickSlab);
                     }
                 }
@@ -458,7 +459,7 @@ final class ForestRooms {
         final BlockState stone = d.smooth;
         final int back = 22;
         side(e, 17, back, -5, 5, 0, 0, d.tiles);
-        side(e, 18, back, -4, 4, 1, 1, d.chiseled);
+        side(e, 18, back, -4, 4, 1, 1, d.smooth);
         // epee plantee devant lui
         side(e, 18, 18, 0, 0, 2, 7, d.pillar);
         side(e, 18, 18, -1, 1, 8, 8, d.chiseled);
@@ -1188,7 +1189,7 @@ final class ForestRooms {
                     if (e <= Math.max(1.6, r)) {
                         final boolean core = e < Math.max(1.6, r) - 1.1;
                         put(a, s, h, core ? h == 0 || h == 3 ? Blocks.MAGMA_BLOCK.defaultBlockState() : h < 4 ? d.crystalLight() : d.cobble
-                                : h == 4 ? d.chiseled : h % 3 == 0 ? d.cracked : d.cobble);
+                                : h == 4 ? d.smooth : h % 3 == 0 ? d.cracked : d.cobble);
                     }
                 }
             }

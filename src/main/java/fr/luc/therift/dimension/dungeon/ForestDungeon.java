@@ -549,7 +549,7 @@ public final class ForestDungeon {
                 for (int k = 0; k <= 18; k++) {
                     final boolean solid = r > 3.4 ? k <= high : k == 12;
                     if (solid || plan.touched(x, H1 + k, z)) {
-                        plan.set(x, H1 + k, z, !solid ? AIR : k % 6 == 5 ? chiseled : k == 12 ? planks : wall());
+                        plan.set(x, H1 + k, z, !solid ? AIR : k % 6 == 5 ? bricks : k == 12 ? planks : wall());
                     }
                 }
             }
@@ -822,7 +822,7 @@ public final class ForestDungeon {
         }
         for (int d = -1; d <= 1; d++) {
             for (int[] p : new int[][]{{d, -2}, {d, 2}, {-2, d}, {2, d}}) {
-                plan.set(x + p[0], y + 4, z + p[1], chiseled);
+                plan.set(x + p[0], y + 4, z + p[1], smooth);
             }
         }
         plan.set(x, y + 5, z, crystal);
@@ -888,7 +888,7 @@ public final class ForestDungeon {
                 // plafond : caissons de tuiles et de briques
                 plan.set(x, y + h, z, edge || (x - x0) % 6 == 0 || (z - z0) % 6 == 0 ? tiles : wall());
                 for (int k = 0; k < h; k++) {
-                    plan.set(x, y + k, z, !edge ? AIR : k == h - 1 ? chiseled : k == 0 ? tiles : wall());
+                    plan.set(x, y + k, z, !edge ? AIR : k == h - 1 || k == 0 ? tiles : wall());
                 }
             }
         }
@@ -931,8 +931,8 @@ public final class ForestDungeon {
             if (along ? x > x1 : z > z1) {
                 break;
             }
-            plan.set(x, y + 4, z, chiseled);
-            plan.set(along ? x : x1, y + 4, along ? z1 : z, chiseled);
+            plan.set(x, y + 4, z, smooth);
+            plan.set(along ? x : x1, y + 4, along ? z1 : z, smooth);
         }
         // arcs tous les quatre blocs, alcoves entre eux
         final int length = along ? x1 - x0 : z1 - z0;
@@ -966,7 +966,8 @@ public final class ForestDungeon {
             }
             if (k % 4 == 0) {
                 final int x = along ? x0 + k : (x0 + x1) / 2, z = along ? (z0 + z1) / 2 : z0 + k;
-                fill(along ? x : x0, y + 4, along ? z0 : z, along ? x : x1, y + 4, along ? z1 : z, chiseled);
+                fill(along ? x : x0, y + 4, along ? z0 : z, along ? x : x1, y + 4, along ? z1 : z,
+                        k == 0 || k + 4 > length ? chiseled : smooth);
                 plan.set(x, y + 4, z, lamp);
             }
         }
@@ -1015,7 +1016,7 @@ public final class ForestDungeon {
                 if (n > 252 || n < 204 || w > 3 || Math.max(x, z) >= 108 && Math.min(x, z) <= 119 && n < 240) {
                     continue;
                 }
-                plan.set(x, H2 - 1, z, w < 1.5 ? smooth : n % 5 < 2 ? lamp : chiseled);
+                plan.set(x, H2 - 1, z, w < 1.5 ? smooth : n % 5 < 2 ? lamp : tiles);
             }
         }
         DOOR.forEach((p, d) -> {
@@ -1113,7 +1114,7 @@ public final class ForestDungeon {
                         }
                     }
                     for (int y = roof; y <= roof + 2; y++) {
-                        unless(x, y, z, y > roof ? tiles : side == 0 && s % 6 == 0 ? lamp : s % 6 == 3 ? chiseled : tiles);
+                        unless(x, y, z, y > roof ? tiles : side == 0 && s % 6 == 0 ? lamp : tiles);
                     }
                 } else {
                     for (int y = block - 3; y < Math.max(block + 8, H1 + 11 - Math.max(0, s - 14)); y++) {
@@ -1121,7 +1122,7 @@ public final class ForestDungeon {
                     }
                     if (side == 7 && s > 0 && s < 22 && cavernEdge(x, z) < 1) {
                         // le trou se voyait mal en passant (demande de Luc, 26 decembre 2026) : parapet et lampes au-dessus du sol
-                        plan.set(x, H1, z, chiseled);
+                        plan.set(x, H1, z, smooth);
                         plan.set(x, H1 + 1, z, s % 5 == 2 ? pillar : brickWall);
                         plan.set(x, H1 + 2, z, s % 5 == 2 ? lamp : AIR);
                     }
@@ -1162,7 +1163,7 @@ public final class ForestDungeon {
         for (int k = 0; k <= 10; k++) {
             for (int w = 0; w < 3; w++) {
                 final int x = 75 + k + (w > 0 ? 1 : 0), z = 85 - k + (w > 1 ? 1 : 0);
-                fill(x, H1 + 9, z, x, H1 + 10, z, w == 1 ? chiseled : tiles);
+                fill(x, H1 + 9, z, x, H1 + 10, z, w == 1 && k == 5 ? chiseled : tiles);
                 plan.set(x, H1 + 11, z, tileSlab);
             }
             if (k == 2 || k == 5 || k == 8) {
@@ -1196,7 +1197,7 @@ public final class ForestDungeon {
                     } else if (y >= H1 + 9) {
                         plan.set(x, y, z, side == 0 && s % 6 == 0 && y == H1 + 9 ? lamp : y == H1 + 10 ? wall() : tiles);
                     } else if (side > 8) {
-                        plan.set(x, y, z, y == H1 || y == H1 + 8 ? chiseled : s % 6 == 1 ? pillar : side == 9 && y == H1 + 4 && s % 6 == 4 ? lamp : wall());
+                        plan.set(x, y, z, y == H1 ? tiles : y == H1 + 8 ? smooth : s % 6 == 1 ? pillar : side == 9 && y == H1 + 4 && s % 6 == 4 ? lamp : wall());
                     } else {
                         plan.set(x, y, z, AIR);
                     }
@@ -1309,12 +1310,12 @@ public final class ForestDungeon {
                 }
                 final boolean in = d <= WELL_R, entry = inEntry(x, z);
                 fill(x, -2, z, x, -1, z, slate);
-                plan.set(x, 0, z, d < 4.6 ? moss : Math.abs(d - 7.5) < 0.6 ? ((x * 3 + z * 5) % 4 == 0 ? lamp : chiseled) : in ? ground() : tiles);
+                plan.set(x, 0, z, d < 4.6 ? moss : Math.abs(d - 7.5) < 0.6 ? ((x * 3 + z * 5) % 4 == 0 ? lamp : smooth) : in ? ground() : tiles);
                 for (int y = 1; y <= top; y++) {
                     if (in) {
                         plan.set(x, y, z, y == top ? tiles : AIR);
                     } else if (!(entry && y >= BALCONY && y < H2 + 11)) {
-                        plan.set(x, y, z, y % 7 == 0 ? chiseled : wall());
+                        plan.set(x, y, z, y % 7 == 0 ? bricks : wall());
                     }
                 }
             }
@@ -1375,7 +1376,7 @@ public final class ForestDungeon {
                     if (y <= high) {
                         plan.set(x, y, z, AIR);
                     } else if (s > 10) {
-                        plan.set(x, y, z, y == high + 1 ? chiseled : wall());
+                        plan.set(x, y, z, y == high + 1 ? s < 11.2 ? chiseled : smooth : wall());
                     }
                 }
                 fill(x, -2, z, x, -1, z, slate);
@@ -1410,7 +1411,7 @@ public final class ForestDungeon {
                     if (y < 3) {
                         continue;
                     }
-                    plan.set(x, y, z, chiseled);
+                    plan.set(x, y, z, smooth);
                     plan.set(x, y - 1, z, bricks);
                     plan.set(x, y - 2, z, bone);
                     final boolean post = first ? p % 4 == 0 : second ? q % 4 == 0 : Math.abs(p) == -q;
@@ -1531,13 +1532,13 @@ public final class ForestDungeon {
                 final double a = Math.atan2(z - ARENA_Z, x - ARENA_X);
                 final int step = (int) Math.floor((a + Math.PI) * d / 3);
                 final boolean ring = Math.abs(d - 9) < 0.6 || Math.abs(d - 18) < 0.6 || Math.abs(d - 26.5) < 0.6;
-                plan.set(x, 0, z, d > r - 1 ? tiles : ring ? (step % 2 == 0 ? lamp : chiseled) : d < 5 ? moss
+                plan.set(x, 0, z, d > r - 1 ? tiles : ring ? (step % 2 == 0 ? lamp : smooth) : d < 5 ? moss
                         : Math.abs(d - 13.5) < 0.6 ? smooth : ground());
                 final int ceiling = 17 + (int) Math.round(8 * Math.sqrt(Math.max(0, 1 - (d / r) * (d / r))));
                 for (int y = 1; y <= ceiling + 1; y++) {
                     final boolean solid = d > r || y >= ceiling;
                     if (solid) {
-                        plan.set(x, y, z, y == 8 || y == 16 ? chiseled : (y == 5 || y == 12) && (x * 3 + z) % 6 == 0 && d <= r + 0.8 ? lamp
+                        plan.set(x, y, z, y == 8 || y == 16 ? bricks : (y == 5 || y == 12) && (x * 3 + z) % 6 == 0 && d <= r + 0.8 ? lamp
                                 : y > 17 ? (random.nextInt(5) == 0 ? log : slate) : wall());
                     } else {
                         plan.set(x, y, z, AIR);
@@ -1659,7 +1660,7 @@ public final class ForestDungeon {
                     }
                     for (int h = -1; h <= 7; h++) {
                         final boolean open = Math.abs(u) <= 2 && h >= 1 && h <= 5;
-                        put(side, u, h, v, h < 0 ? slate : open ? AIR : h == 0 ? smooth : h == 6 ? chiseled : Math.abs(u) == 3 ? pillar : wall());
+                        put(side, u, h, v, h < 0 ? slate : open ? AIR : h == 0 ? smooth : h == 6 ? v == -4 || v == -1 ? chiseled : smooth : Math.abs(u) == 3 ? pillar : wall());
                     }
                     continue;
                 }

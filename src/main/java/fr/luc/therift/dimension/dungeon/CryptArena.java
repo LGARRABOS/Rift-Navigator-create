@@ -227,7 +227,7 @@ public final class CryptArena {
                 final int spot = (int) Math.floor((Math.atan2(z - Z, x - X) + Math.PI) * r / 3);
                 final boolean ring = Math.abs(r - 9) < 0.6 || Math.abs(r - 19.5) < 0.6;
                 d.plan.set(x, FLOOR, z, r > RADIUS - 1 ? d.tiles : line(x, z) || Math.abs(r - 5) < 0.6 ? conduit : r < 4.5 ? grate
-                        : ring && spot % 3 == 0 ? d.lamp : ring ? d.chiseled : d.random.nextInt(14) == 0 ? plate : d.ground());
+                        : ring && spot % 3 == 0 ? d.lamp : ring ? d.smooth : d.random.nextInt(14) == 0 ? plate : d.ground());
                 if (r < 4.5) {
                     d.plan.set(x, FLOOR - 1, z, d.lamp);
                 }
@@ -241,7 +241,7 @@ public final class CryptArena {
                         continue;
                     }
                     final int up = h - FLOOR;
-                    d.plan.set(x, h, z, rib ? plate : up == 9 ? d.chiseled
+                    d.plan.set(x, h, z, rib ? plate : up == 9 ? d.bricks
                             : (up == 5 || up == 12) && (x * 3 + z) % 5 == 0 ? d.lamp : h >= ceiling && r < RADIUS && (x + z * 2) % 9 == 0 ? d.lamp : d.wall());
                 }
             }

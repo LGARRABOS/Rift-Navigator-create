@@ -14,7 +14,7 @@ import java.util.Locale;
  * <ul>
  * <li>{@code weight} : 0 hors des tres grandes iles, 1 a l'interieur (rampe lissee sur la cote) ; melange la surface
  * des iles ordinaires et celle des tres grandes iles ;</li>
- * <li>{@code surface} : hauteur du dessus de l'ile (foret : plateau bas et calme ; champs de cristaux : hautes terres
+ * <li>{@code surface} : hauteur du dessus de l'ile (foret : plateau bas couvert de dunes de cendre ; champs de cristaux : hautes terres
  * coupees de canyons ; abime : relief tourmente) ;</li>
  * <li>{@code sharp} : decalage de densite net, ajoute hors de l'interpolation (foret : aiguilles de pierre ; champs de
  * cristaux : paliers de 3 blocs ; abime : gouffres qui traversent l'ile).</li>
@@ -116,11 +116,43 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
         return 92.0 + 4.0 * noise(x, z, 96, 1) + 1.5 * noise(x, z, 24, 2);
     }
 
-    /** Plateau bas et calme, releve en butte sous l'arbre du donjon. */
-    private static double forestSurface(int x, int z) {
-        final double natural = naturalForest(x, z);
+    /** Plateau bas, releve en butte sous l'arbre du donjon, sans les dunes : reperes du donjon, valables aussi dans un monde d'avant. */
+    public static double calmForest(int x, int z) {
+        return forest(x, z, naturalForest(x, z));
+    }
+
+    /** Les dunes s'effacent sur la butte de l'arbre. */
+    private static double forest(int x, int z, double natural) {
         final var site = fr.luc.therift.dimension.dungeon.DungeonSite.around(x, z);
         return site == null ? natural : site.surface(x, z, natural);
+    }
+
+    /** Sens du vent dans la foret petrifiee : les dunes et les tas de cendre ({@link AshDunesFeature}) le suivent. */
+    static final double WIND_X = 0.6, WIND_Z = 0.8;
+
+    /** Champs de dunes de la foret (les trois quarts de l'ile environ) : 1 dedans, 0 dans les plaines de cendre entre eux. */
+    private static double ashFields(int x, int z) {
+        final double t = Mth.clamp((noise(x, z, 170, 64) + 0.4 * noise(x, z, 60, 65) + 0.62) / 0.45, 0.0, 1.0);
+        return t * t * (3 - 2 * t);
+    }
+
+    /** Part du sol recouverte de couches de cendre, 0..1. */
+    static double ashCover(int x, int z) {
+        return 0.3 + 0.7 * ashFields(x, z);
+    }
+
+    /**
+     * Dunes de cendre (demande de Luc du 27 decembre 2026), 0 a 8 blocs, jamais sous le sol d'avant : les salles du donjon gardent leur
+     * plafond. Longues cretes en travers du vent, qui serpentent et se cassent ; pente douce au vent, plus raide derriere.
+     */
+    private static double ashDunes(int x, int z) {
+        final double field = ashFields(x, z);
+        final double along = x * WIND_X + z * WIND_Z;
+        final double phase = (along + 26 * noise(x, z, 74, 66) + 7 * noise(x, z, 27, 67)) / 42.0;
+        final double f = phase - Math.floor(phase);
+        final double crest = f < 0.7 ? Math.pow(f / 0.7, 1.5) : (1 - f) / 0.3;
+        final double high = Mth.clamp(5.4 + 3.8 * noise(x, z, 52, 68), 1.5, 8.5);
+        return (0.3 + 0.7 * field) * high * crest;
     }
 
     /** Hauteur des paliers des champs de cristaux. */
@@ -158,10 +190,14 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
 
     public static double surface(GiantIslands.Kind kind, int x, int z) {
         return switch (kind) {
-            case FOREST -> forestSurface(x, z);
+            case FOREST -> forest(x, z, naturalForest(x, z) + ashDunes(x, z));
             case CRYSTAL -> crystalHeight(x, z) - canyon(x, z) * (1 - dunes(x, z)) + dunes(x, z) * duneRipple(x, z);
             case ABYSS -> 112.0 + 22.0 * noise(x, z, 140, 5) + 9.0 * noise(x, z, 36, 6);
-            case REEFS -> 100 + 24 * noise(x, z, 170, 9) + 10 * noise(x, z, 52, 10) + 3 * noise(x, z, 17, 11);
+            case REEFS -> {
+                final ReefTerrain.Column c = ReefTerrain.at(x, z);
+                // la densite s'annule en haut du dernier bloc plein
+                yield c == null ? 103.0 : c.height() + 0.5;
+            }
         };
     }
 
@@ -181,7 +217,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
                 yield (1 - dunes(x, z)) * (Math.floor(h / TERRACE) * TERRACE - crystalHeight(x, z));
             }
             case ABYSS -> chasms(x, z, v);
-            case REEFS -> knolls(x, z, v);
+            case REEFS -> 0.0; // coraux geants a la place des pitons (ReefDecorFeature)
         };
     }
 
@@ -228,36 +264,6 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
             }
         }
         return 0.0;
-    }
-
-    /**
-     * Pitons et tables rocheuses des recifs : une case de 40 blocs sur deux, rayon 4 a 13, 8 a 30 blocs de haut ;
-     * flancs raides (les rochers de la surface y affleurent), sommet arrondi.
-     */
-    private static double knolls(int x, int z, double v) {
-        if (v < 0.12) {
-            return 0;
-        }
-        final int cell = 40;
-        double best = 0;
-        final int ci = Math.floorDiv(x, cell), cj = Math.floorDiv(z, cell);
-        for (int i = ci - 1; i <= ci + 1; i++) {
-            for (int j = cj - 1; j <= cj + 1; j++) {
-                if (hash(i, j, 41) > 0.5) {
-                    continue;
-                }
-                final double px = i * cell + 8 + hash(i, j, 42) * (cell - 16);
-                final double pz = j * cell + 8 + hash(i, j, 43) * (cell - 16);
-                final double r = (4 + hash(i, j, 44) * 9) * (1 + 0.2 * noise(x, z, 7, 46));
-                final double d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
-                if (d < r) {
-                    final double t = 1 - d / r;
-                    final double shape = Math.min(1.0, t * 2.6);
-                    best = Math.max(best, (8 + hash(i, j, 45) * 22) * shape * (0.85 + 0.15 * t));
-                }
-            }
-        }
-        return best;
     }
 
     /** Tables des champs de cristaux : une case de 64 blocs sur deux, rayon 10 a 26, 8 a 24 blocs de haut. */

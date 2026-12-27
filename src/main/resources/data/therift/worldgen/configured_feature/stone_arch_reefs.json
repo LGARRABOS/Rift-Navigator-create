@@ -1,0 +1,7 @@
+{
+  "type": "therift:stone_arch",
+  "config": {
+    "style": "reefs",
+    "chance": 0.065
+  }
+}

@@ -98,6 +98,10 @@ public final class RiftTravel {
     static final Supplier<AttachmentType<CompoundTag>> VOICE_SCENES = ATTACHMENTS.register("voice_scenes",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).copyOnDeath().build());
 
+    /** Biomes ouverts a ce joueur et son dernier endroit sur ({@link BiomeGaze}). */
+    static final Supplier<AttachmentType<CompoundTag>> BIOMES = ATTACHMENTS.register("biomes",
+            () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).copyOnDeath().build());
+
     /** Duree minimale du vortex, a l'aller et au retour. */
     private static final int VORTEX_MS = 4000;
     /** Aucun degat pendant que le vortex cache l'ecran, puis un court repit (ticks). */
@@ -123,6 +127,7 @@ public final class RiftTravel {
         RiftDeath.register();
         RiftVoice.register();
         NoFlight.register();
+        BiomeGaze.register();
     }
 
     public static Optional<Entry> entry(ServerPlayer player) {

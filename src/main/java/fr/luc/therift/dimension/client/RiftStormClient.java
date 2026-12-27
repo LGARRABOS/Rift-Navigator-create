@@ -36,7 +36,12 @@ public final class RiftStormClient {
 
     /** Force de la tempete telle qu'on la ressent a l'endroit de la camera (0 dans un souterrain). */
     static float felt(Level level, float partialTick) {
-        return RiftWeather.storm(level, partialTick) * Mth.lerp(partialTick, openBefore, open);
+        return RiftWeather.storm(level, partialTick) * openSky(partialTick);
+    }
+
+    /** 1 a l'air libre, 0 dans un souterrain. */
+    static float openSky(float partialTick) {
+        return Mth.lerp(partialTick, openBefore, open);
     }
 
     @SubscribeEvent

@@ -45,6 +45,7 @@ public final class DimensionConfig {
     public static final ModConfigSpec.DoubleValue VANILLA_WEAR;
     public static final ModConfigSpec.DoubleValue CRYSTAL_MEND_SECONDS;
     public static final ModConfigSpec.BooleanValue NO_FLYING_MOUNTS;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> CLOSED_BIOMES;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -125,6 +126,13 @@ public final class DimensionConfig {
         CRYSTAL_MEND_SECONDS = b.comment("Secondes pour que les pieces en cristal de faille regagnent un point dans The Rift, quatre fois moins pendant une tempete (0 : jamais)",
                 "Seconds for rift crystal gear to regain one point in The Rift, four times fewer during a storm (0: never)").defineInRange("crystalMendSeconds", 10.0, 0.0, 3600.0);
         b.pop();
+        b.comment("Le regard : un oeil garde les grandes iles dont le joueur n'a pas encore battu le boss precedent",
+                "The gaze: an eye guards the giant islands until the player has beaten the previous boss").push("gaze");
+        CLOSED_BIOMES = b.comment("Biomes fermes au depart : forest, crystal, abyss (liste vide : tout est ouvert)",
+                "Biomes closed at first: forest, crystal, abyss (empty list: everything is open)")
+                .defineListAllowEmpty("closed", List.of("forest", "crystal", "abyss"), () -> "forest",
+                        o -> o instanceof String s && List.of("forest", "crystal", "abyss").contains(s));
+        b.pop();
         SPEC = b.build();
     }
 
@@ -139,6 +147,10 @@ public final class DimensionConfig {
     /** Debit d'un conduit de niveau 1 a 3, en mUC par tick. */
     public static int conduitRate(int tier) {
         return perTick(CONDUITS.get(tier - 1));
+    }
+
+    public static List<? extends String> closedBiomes() {
+        return CLOSED_BIOMES.get();
     }
 
     /** Failles naturelles permises par la config, sans tenir compte des autres conditions ? */

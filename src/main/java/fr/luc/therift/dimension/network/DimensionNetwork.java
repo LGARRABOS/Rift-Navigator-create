@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Paquets de la dimension (le vortex sert aussi aux sauts de la navigation). */
 public final class DimensionNetwork {
-    private static final String VERSION = "11";
+    private static final String VERSION = "13";
 
     private DimensionNetwork() {
     }
@@ -22,6 +22,8 @@ public final class DimensionNetwork {
                 fr.luc.therift.dimension.travel.RiftGlider.set((ServerPlayer) ctx.player(), payload.open())));
         registrar.playToServer(VoiceSkipPayload.TYPE, VoiceSkipPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
                 fr.luc.therift.dimension.rift.RiftVoice.skip((ServerPlayer) ctx.player())));
+        registrar.playToServer(SceneOverPayload.TYPE, SceneOverPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
+                fr.luc.therift.dimension.rift.RiftVoice.over((ServerPlayer) ctx.player())));
         registrar.playToClient(PassagePayload.TYPE, PassagePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> RiftPassage.start(payload.minMillis(), payload.otherLevel(), payload.wreck())));
         registrar.playToClient(RiftStatePayload.TYPE, RiftStatePayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
@@ -32,6 +34,10 @@ public final class DimensionNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.ZoneRenderer.add(payload)));
         registrar.playToClient(NoticePayload.TYPE, NoticePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.NoticeOverlay.show(payload.text())));
+        registrar.playToClient(GazeEyesPayload.TYPE, GazeEyesPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.GazeClient.receive(payload)));
+        registrar.playToClient(GazeStrainPayload.TYPE, GazeStrainPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.GazeClient.strain(payload.strain())));
         registrar.playToClient(ScenePayload.TYPE, ScenePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.SceneCamera.start(payload)));
         registrar.playToClient(VoicePayload.TYPE, VoicePayload.CODEC,

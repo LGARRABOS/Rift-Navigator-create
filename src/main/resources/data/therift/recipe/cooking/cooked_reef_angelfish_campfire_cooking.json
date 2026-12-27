@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "therift:reef_angelfish"
+  },
+  "cookingtime": 600,
+  "experience": 0.35,
+  "result": {
+    "id": "therift:cooked_reef_angelfish"
+  }
+}

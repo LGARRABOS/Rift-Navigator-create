@@ -1,10 +1,12 @@
 package fr.luc.therift.dimension.client;
 
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.client.menu.RiftMenu;
 import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.Music;
+import net.minecraft.sounds.Musics;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,6 +25,11 @@ public final class RiftMusic {
     @SubscribeEvent
     public static void selectMusic(SelectMusicEvent event) {
         Minecraft mc = Minecraft.getInstance();
+        // ecran titre et ses sous-ecrans
+        if (RiftMenu.active() && event.getOriginalMusic() == Musics.MENU) {
+            event.setMusic(RiftMenu.music());
+            return;
+        }
         if (mc.level == null || mc.level.dimension() != RiftWorld.LEVEL) {
             return;
         }
@@ -34,6 +41,11 @@ public final class RiftMusic {
             return;
         }
         if (event.getPlayingMusic() != null && event.getPlayingMusic().getLocation().equals(battle.getId())) {
+            event.overrideMusic(null);
+            return;
+        }
+        // sous le regard : silence, seul le coeur bat
+        if (GazeClient.silent()) {
             event.overrideMusic(null);
             return;
         }

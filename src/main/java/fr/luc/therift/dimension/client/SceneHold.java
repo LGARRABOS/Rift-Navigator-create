@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.network.SceneOverPayload;
 import fr.luc.therift.dimension.network.VoiceSkipPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -47,6 +48,9 @@ final class SceneHold {
     @Nullable
     private static Vec3 heldAt;
     private static Vec3 momentum = Vec3.ZERO;
+    /** Il volait au planeur ou au grappin : le planeur se rouvre seul a la fin, s'il en a un. */
+    private static boolean flown;
+    private static boolean gliding;
     /** Ticks restants, une fois lache, ou un double saut ne doit pas donner le vol creatif prete par le serveur. */
     private static int released;
 
@@ -57,6 +61,12 @@ final class SceneHold {
         return active;
     }
 
+    /** Une scene arrive : retenir s'il vole maintenant, car le serveur replie aussitot le planeur et la scene peut commencer apres. */
+    static void prepare() {
+        flown = GliderClient.lifted();
+        gliding = GliderClient.isOpen();
+    }
+
     static void begin(Runnable onSkip) {
         final Minecraft mc = Minecraft.getInstance();
         active = true;
@@ -65,7 +75,11 @@ final class SceneHold {
             mc.player.closeContainer();
         }
         heldAt = mc.player != null && inTheAir(mc.player) ? mc.player.position() : null;
-        momentum = heldAt == null ? Vec3.ZERO : mc.player.getDeltaMovement();
+        if (!flown) {
+            prepare();
+        }
+        // la traction du grappin ne doit pas le lancer dans le vide a la fin
+        momentum = heldAt == null || flown && !gliding ? Vec3.ZERO : mc.player.getDeltaMovement();
     }
 
     /** La scene se termine : il n'y a plus rien a passer. */
@@ -81,6 +95,13 @@ final class SceneHold {
             player.setDeltaMovement(momentum);
             released = 40;
         }
+        if (player != null) {
+            PacketDistributor.sendToServer(new SceneOverPayload());
+            if (flown && heldAt != null) {
+                GliderClient.reopen();
+            }
+        }
+        flown = false;
         heldAt = null;
     }
 
@@ -155,6 +176,7 @@ final class SceneHold {
         active = false;
         skip = null;
         heldAt = null;
+        flown = false;
         released = 0;
         escape = false;
         skipping = 0;

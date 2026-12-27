@@ -1,10 +1,6 @@
 {
-  "feature": "therift:stone_arch",
+  "feature": "therift:stone_arch_isles",
   "placement": [
-    {
-      "type": "minecraft:rarity_filter",
-      "chance": 6
-    },
     {
       "type": "minecraft:in_square"
     },

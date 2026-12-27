@@ -193,6 +193,14 @@
       }
     ]
   },
+  "dimension.music.title": {
+    "sounds": [
+      {
+        "name": "therift:music/title",
+        "stream": true
+      }
+    ]
+  },
   "dimension.music.reefs": {
     "sounds": [
       {

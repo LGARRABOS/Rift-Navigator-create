@@ -6,6 +6,7 @@ import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.dungeon.DungeonRules;
 import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.rift.NoFlight;
+import fr.luc.therift.dimension.rift.RiftVoice;
 import java.util.List;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -64,7 +65,7 @@ public final class RiftGrapple extends Item {
     /** Rien n'empeche-t-il de tirer ? (client et serveur) */
     public static boolean canFire(Player player) {
         return !stack(player).isEmpty() && player.isAlive() && !player.isSpectator() && !player.isPassenger()
-                && !player.isFallFlying() && !player.isSleeping() && !NoFlight.held(player);
+                && !player.isFallFlying() && !player.isSleeping() && !NoFlight.held(player) && !RiftVoice.frozen(player);
     }
 
     /** Le client du joueur tire ou lache le grappin ; le serveur verifie seulement qu'il le peut. */

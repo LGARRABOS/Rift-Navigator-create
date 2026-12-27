@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "therift:raw_tide_grazer"
+  },
+  "cookingtime": 600,
+  "experience": 0.35,
+  "result": {
+    "id": "therift:cooked_tide_grazer"
+  }
+}
