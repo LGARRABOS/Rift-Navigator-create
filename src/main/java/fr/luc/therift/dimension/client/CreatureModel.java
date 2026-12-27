@@ -4,7 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.animation.AnimationDefinition;
+import net.minecraft.client.animation.KeyframeAnimations;
+import org.joml.Vector3f;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.FastColor;
@@ -16,12 +19,18 @@ import org.jetbrains.annotations.Nullable;
  * Modele d'une creature : os generes ({@link CreatureMeshes}) remis a leur pose de repos a chaque image, puis animes par
  * une fonction de {@link CreatureAnimations}.
  */
-final class CreatureModel<T extends Mob> extends EntityModel<T> {
+final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
 
     /** Ce qu'une animation peut lire, et de quoi bouger les os par leur nom (un os absent est ignore). */
     static final class Pose {
         private final ModelPart root;
+        private final HierarchicalModel<?> model;
+        private final Vector3f animationVector = new Vector3f();
+        private Mob currentEntity;
+        float entityAge;
         private final Map<String, ModelPart> parts = new HashMap<>();
+        private final Map<Mob, DistanceWalkCycle> walkCycles = new java.util.WeakHashMap<>();
+        private final Map<Mob, AttackClipClock> attackClocks = new java.util.WeakHashMap<>();
         /** Marche : position et ampleur du pas. */
         float step, stride;
         /** Age en ticks, avec la fraction de l'image. */
@@ -35,8 +44,75 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
         /** Fraction de tick de l'image. */
         float partial;
 
-        Pose(ModelPart root) {
+        Pose(ModelPart root, HierarchicalModel<?> model) {
             this.root = root;
+            this.model = model;
+        }
+
+        /** Horloge relative a l'action, independante pour chaque entite rendue. */
+        private final Map<java.util.UUID, ActionClock> actionClocks = new java.util.LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<java.util.UUID, ActionClock> entry) {
+                return size() > 256;
+            }
+        };
+
+        private record ActionClock(String action, float started) { }
+
+        float actionTime(String name) {
+            var clock = actionClocks.get(currentEntity.getUUID());
+            if (clock == null || !clock.action().equals(name) || entityAge < clock.started()) {
+                clock = new ActionClock(name, entityAge);
+                actionClocks.put(currentEntity.getUUID(), clock);
+            }
+            return entityAge - clock.started();
+        }
+
+        void play(@Nullable AnimationDefinition clip, float ticks, float weight) {
+            if (clip != null && weight > 0) {
+                KeyframeAnimations.animate(model, clip, (long) (Math.max(0, ticks) * 50), weight, animationVector);
+            }
+        }
+
+        float locomotionPhase(float blocksPerCycle, boolean walking) {
+            final var position = currentEntity.getPosition(partial);
+            final var clock = walkCycles.computeIfAbsent(currentEntity, ignored -> new DistanceWalkCycle());
+            final double phase = clock.update(position.x, position.z, entityAge, walking,
+                    blocksPerCycle * currentEntity.getAgeScale());
+            return (float) phase;
+        }
+
+        float attackTime(AnimationDefinition clip) {
+            return attackClocks.computeIfAbsent(currentEntity, ignored -> new AttackClipClock())
+                    .update(entityAge, attack, clip.lengthInSeconds() * 20);
+        }
+
+        /** Remplace temporairement les os du clip au lieu d'additionner deux poses de machoire. */
+        void playOverride(AnimationDefinition clip, float ticks, float weight) {
+            if (weight <= 0) {
+                return;
+            }
+            final Map<ModelPart, float[]> base = new HashMap<>();
+            clip.boneAnimations().keySet().forEach(name -> {
+                final ModelPart part = part(name);
+                if (part != null) {
+                    base.put(part, new float[] {part.x, part.y, part.z, part.xRot, part.yRot, part.zRot,
+                            part.xScale, part.yScale, part.zScale});
+                    part.resetPose();
+                }
+            });
+            play(clip, ticks, 1);
+            base.forEach((part, pose) -> {
+                part.x = Mth.lerp(weight, pose[0], part.x);
+                part.y = Mth.lerp(weight, pose[1], part.y);
+                part.z = Mth.lerp(weight, pose[2], part.z);
+                part.xRot = Mth.lerp(weight, pose[3], part.xRot);
+                part.yRot = Mth.lerp(weight, pose[4], part.yRot);
+                part.zRot = Mth.lerp(weight, pose[5], part.zRot);
+                part.xScale = Mth.lerp(weight, pose[6], part.xScale);
+                part.yScale = Mth.lerp(weight, pose[7], part.yScale);
+                part.zScale = Mth.lerp(weight, pose[8], part.zScale);
+            });
         }
 
         @Nullable
@@ -104,7 +180,12 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
         super(RenderType::entityTranslucent);
         this.root = root;
         this.animation = animation;
-        this.pose = new Pose(root);
+        this.pose = new Pose(root, this);
+    }
+
+    @Override
+    public ModelPart root() {
+        return root;
     }
 
     @Override
@@ -116,6 +197,8 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
     public void setupAnim(T entity, float step, float stride, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         pose.step = step;
+        pose.currentEntity = entity;
+        pose.entityAge = age;
         pose.stride = stride;
         pose.age = age + (entity.getId() % 64) * 7; // une nuee ne bat pas des ailes d'un seul coup
         pose.headYaw = headYaw * Mth.DEG_TO_RAD;

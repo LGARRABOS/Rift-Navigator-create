@@ -1,17 +1,26 @@
 """Modele et animations du Gardien sylvestre et de sa racine : lit les .bbmodel de blockbench/creatures et ecrit
-client/GuardianModels.java (os, cubes, animations) et les textures. A relancer quand un modele change. Python seul suffit."""
+client/GuardianModels.java (os, cubes, animations) et les textures. A relancer quand un modele change.
+Le bake IK du prowler utilise NumPy (present dans le Python configure pour IntelliJ)."""
 import json
 import math
 import os
 import shutil
 import struct
 import zlib
+from blockbench_ik import bake_model, walk_distance_per_cycle, walk_speed_for_preview, attack_timing, gait_distance_per_cycle, gait_speed_for_preview
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'blockbench', 'creatures')
 OUT = os.path.join(ROOT, 'src/main/java/fr/luc/therift/dimension/client/GuardianModels.java')
 TEX = os.path.join(ROOT, 'src/main/resources/assets/therift/textures/entity')
-MODELS = ['sylvan_guardian', 'petrified_root_spike', 'bark_golem', 'guardian_boulder']
+MODELS = ['sylvan_guardian', 'petrified_root_spike', 'bark_golem', 'guardian_boulder', 'abyss_prowler']
+# Animation validee dans Blockbench -> action utilisee en jeu. Les essais du
+# .bbmodel restent intacts ; seul l'export choisit la version de reference.
+ANIMATION_OVERRIDES = {'bark_golem': {'spawn': 'spawn4'}}
+# Les animations retravaillees dans Blockbench utilisent le meme changement de
+# repere que mesh() : X/Y inverses, Z conserve. Les exports historiques des
+# autres creatures attendent leur propre verification visuelle.
+BLOCKBENCH_ANIMATION_AXES = {'bark_golem', 'abyss_prowler'}
 FX = os.path.join(ROOT, 'blockbench/dungeons/effets_boss')
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets/therift')
 # particule : images ; une version bleue pour le Gardien reactive, teintee en jeu (client/BossEffects)
@@ -88,27 +97,50 @@ def mesh(m):
     return out, seen, top[0]
 
 
-def animations(m, bones):
-    out = []
+def animations(m, bones, overrides=None, *, convert_axes=False, helper_prefix='animation'):
+    overrides = overrides or {}
+    available = {a['name'].split('.')[-1]: a for a in m.get('animations', [])}
+    for action, source in overrides.items():
+        if action not in available or source not in available:
+            raise ValueError(f'Animation absente : {action} -> {source}')
+    out, helpers = [], []
     for a in m.get('animations', []):
         name = a['name'].split('.')[-1]
+        if name in overrides:
+            a = available[overrides[name]]
+        elif name in overrides.values():
+            continue
         code = f'        map.put("{name}", AnimationDefinition.Builder.withLength({f(a["length"])})' + ('.looping()' if a.get('loop') == 'loop' else '')
         for an in a.get('animators', {}).values():
             if an.get('name') not in bones:
                 continue
             for channel, target, vec in (('rotation', 'ROTATION', 'degreeVec'), ('position', 'POSITION', 'posVec'), ('scale', 'SCALE', 'scaleVec')):
-                keys = sorted((k for k in an['keyframes'] if k['channel'] == channel), key=lambda k: k['time'])
+                keys = sorted((k for k in an.get('keyframes', []) if k['channel'] == channel), key=lambda k: k['time'])
                 if not keys:
                     continue
                 rows = []
                 for k in keys:
                     d = k['data_points'][0]
-                    v = ', '.join(f(num(d.get(c))) for c in 'xyz')
+                    x, y, z = (num(d.get(c)) for c in 'xyz')
+                    if convert_axes:
+                        if channel == 'rotation':
+                            x, y = -x, -y
+                        elif channel == 'position':
+                            # posVec inverse deja Y dans Minecraft ; pas X.
+                            x = -x
+                    v = ', '.join(f(c) for c in (x, y, z))
                     smooth = 'CATMULLROM' if k.get('interpolation') in ('catmullrom', 'bezier') else 'LINEAR'
                     rows.append(f'\n                new Keyframe({f(k["time"])}, KeyframeAnimations.{vec}({v}), AnimationChannel.Interpolations.{smooth})')
-                code += f'\n            .addAnimation("{an["name"]}", new AnimationChannel(AnimationChannel.Targets.{target},{",".join(rows)}))'
+                expression = f'new AnimationChannel(AnimationChannel.Targets.{target},{",".join(rows)})'
+                # Dense IK clips can exceed Java's 64 KiB method limit even
+                # with one method per clip. Keep dense channels in helpers.
+                if len(rows) > 96:
+                    helper = f'{helper_prefix}Channel{len(helpers)}'
+                    helpers.append(f'    private static AnimationChannel {helper}() {{\n        return {expression};\n    }}')
+                    expression = helper+'()'
+                code += f'\n            .addAnimation("{an["name"]}", {expression})'
         out.append(code + '.build());')
-    return out
+    return out, helpers
 
 
 parts, puts, heights = [], [], []
@@ -122,8 +154,42 @@ for name in MODELS:
         continue
     with open(path, encoding='utf8') as fh:
         m = json.load(fh)
+    if name == 'abyss_prowler':
+        distance = walk_distance_per_cycle(m)
+        heights.append('    /** Distance de marche par cycle, deduite des appuis Blockbench. */\n'
+                       f'    static final float ABYSS_PROWLER_WALK_BLOCKS_PER_CYCLE = {f(distance)};')
+        print(f'  Marche : {distance:.4f} blocs par cycle')
+        blocks_per_second, attribute = walk_speed_for_preview(m)
+        run_distance = gait_distance_per_cycle(m, 'run')
+        run_speed, run_attribute = gait_speed_for_preview(m, 'run')
+        run_multiplier = run_attribute/attribute
+        heights.append('    /** Distance de course par cycle, deduite des appuis Blockbench. */\n'
+                       f'    static final float ABYSS_PROWLER_RUN_BLOCKS_PER_CYCLE = {f(run_distance)};')
+        hit_ticks, attack_ticks = attack_timing(m)
+        gait_path = os.path.join(ROOT, 'src/main/java/fr/luc/therift/dimension/entity/ProwlerGait.java')
+        with open(gait_path, 'w', encoding='utf8', newline='\n') as gait:
+            gait.write('package fr.luc.therift.dimension.entity;\n\n'
+                       '/** FICHIER GENERE par tools/make_guardian.py depuis les clips Blockbench. */\n'
+                       'public final class ProwlerGait {\n'
+                       '    /** Cible sur sol plat ordinaire, a la cadence de lecture du clip. */\n'
+                       f'    public static final double WALK_BLOCKS_PER_SECOND = {blocks_per_second:.8f};\n'
+                       f'    public static final double WALK_MOVEMENT_SPEED = {attribute:.8f};\n'
+                       f'    public static final double RUN_BLOCKS_PER_SECOND = {run_speed:.8f};\n'
+                       f'    public static final double RUN_NAVIGATION_MULTIPLIER = {run_multiplier:.8f};\n'
+                       '    /** Marqueur impact et duree du clip attack, a 20 ticks/s. */\n'
+                       f'    public static final int ATTACK_IMPACT_TICKS = {hit_ticks};\n'
+                       f'    public static final int ATTACK_DURATION_TICKS = {attack_ticks};\n\n'
+                       '    private ProwlerGait() { }\n}\n')
+        print(f'  Allure Blockbench : {blocks_per_second:.4f} blocs/s, attribut {attribute:.6f}')
+        print(f'  Course : {run_distance:.4f} blocs/cycle, {run_speed:.4f} blocs/s, navigation x{run_multiplier:.4f}')
+        print(f'  Attaque : impact a {hit_ticks} ticks, duree {attack_ticks} ticks')
+        m = bake_model(m)
     code, bones, top = mesh(m)
-    anims = animations(m, bones)
+    # Avant BB5, les cles X position et X/Y rotation avaient les signes opposes.
+    modern_axes = int(m.get('meta', {}).get('format_version', '4').split('.')[0]) >= 5
+    anims, channel_helpers = animations(m, bones, ANIMATION_OVERRIDES.get(name),
+        convert_axes=name in BLOCKBENCH_ANIMATION_AXES and modern_axes, helper_prefix=camel(name))
+    parts.extend(channel_helpers)
     res = m['resolution']
     parts.append(f'    static LayerDefinition {camel(name)}() {{\n        MeshDefinition mesh = new MeshDefinition();\n        PartDefinition root = mesh.getRoot();\n'
                  + '\n'.join(code) + f'\n        return LayerDefinition.create(mesh, {res["width"]}, {res["height"]});\n    }}')

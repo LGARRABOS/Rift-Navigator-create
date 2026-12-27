@@ -105,7 +105,9 @@ public final class RiftCreatures {
             0xA05AC8, 0xFFB4F0, () -> monster(22, 0.2, 3).add(Attributes.FLYING_SPEED, 0.2));
     public static final DeferredHolder<EntityType<?>, EntityType<AbyssProwler>> ABYSS_PROWLER = mob("abyss_prowler",
             EntityType.Builder.of(AbyssProwler::new, MobCategory.MONSTER).sized(1.1f, 1.5f).clientTrackingRange(10),
-            0x1E1428, 0xFF3C5A, () -> monster(40, 0.3, 7));
+            0x1E1428, 0xFF3C5A, () -> monster(40, ProwlerGait.WALK_MOVEMENT_SPEED, 7)
+                    .add(Attributes.FOLLOW_RANGE, ProwlerPursuit.DETECTION_RANGE)
+                    .add(Attributes.KNOCKBACK_RESISTANCE, 0.35));
     public static final DeferredHolder<EntityType<?>, EntityType<VoidJelly>> VOID_JELLY = mob("void_jelly",
             EntityType.Builder.of(VoidJelly::new, MobCategory.MONSTER).sized(1.3f, 2.3f).clientTrackingRange(10),
             0x3C2864, 0x8CF0FF, () -> monster(30, 0.2, 4).add(Attributes.FLYING_SPEED, 0.17));
