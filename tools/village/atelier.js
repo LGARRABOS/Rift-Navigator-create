@@ -47,6 +47,20 @@ module.exports=function atelier(k,R,e){const X=k.VX,Z=k.VZ,F=74,x0=X+38,x1=X+54;
   k.put(x0+1,F+1,s-1,'minecraft:crafting_table');for(const q of[2,3])k.sl(x0+1,F+1,s-q,'dusk_slab','top');k.put(x0+1,F+2,s-3,'minecraft:candle',{candles:2,lit:false,waterlogged:false});k.barrel(x0+1,F+1,s-4,'warehouse_parts');
   for(let q=1;q<5;q++)k.sl(x0+1,F+3,s-q,'mist_slab')}
  {const x=X+50,z=Z-half(x,G);k.air(x,G+2,z);k.chest(x,G+1,z,'south','warehouse');k.gallery=[x,G+1,z]}
+ // forge de braise, adossee a la paroi sud : le coeur du temple cache la rallume (demande de Luc, 27 decembre 2026)
+ // posee en tout dernier (village.js) : le tirage au sort du reste du village ne bouge pas
+ k.poseForge=()=>{const fx=X+44,q=half(fx,F+1),bz=Z+q-2,cell=[],P=(x,y,z,n,p)=>{k.put(x,y,z,n,p);cell.push([x,y,z])},Ai=(x,y,z)=>{k.air(x,y,z);cell.push([x,y,z])};
+  for(let x=fx-3;x<=fx+3;x++)for(let z=bz-3;z<=bz+2;z++){if(x>=X+46&&z<bz-1)continue;for(let y=F+1;y<=F+5;y++)if(ins(x,y,z)&&!skin(x,y,z))Ai(x,y,z);if(x<X+46||z>bz-2)P(x,F,z,Math.abs(x-fx)==3||z==bz-3?'brass_hull_plating':'polished_rift_slate')}
+  // massif, foyer entre deux braseros, hotte et conduit jusqu'au toit
+  for(let y=F+1;y<=F+4;y++)for(let x=fx-2;x<=fx+2;x++)for(let z=bz;z<=bz+2;z++){const bord=Math.abs(x-fx)==2;if(y==F+4&&bord)continue;P(x,y,z,bord?(y==F+3?'polished_rift_slate':'rift_slate_bricks'):y==F+4?'brass_hull_plating':'rift_slate_bricks')}
+  for(const e of[-1,1])P(fx+e*2,F+4,bz,'therift:ember_brazier',{lit:false});
+  P(fx,F+2,bz,'therift:ember_forge',{facing:'north',lit:false});P(fx,F+1,bz,'engraved_brass');for(const e of[-1,1]){P(fx+e,F+1,bz,'therift:ember_channel',{lit:false});P(fx+e,F+2,bz,'polished_rift_slate');P(fx+e,F+3,bz,'brass_hull_plating')}P(fx,F+3,bz,'engraved_brass');
+  let haut=F+5;while(haut<132&&(ins(fx,haut,bz+1)||haut<F+6))haut++;for(let y=F+5;y<=haut+4;y++)for(let a=-1;a<=1;a++)for(let b=0;b<=2;b++){if(!a&&b==1){Ai(fx+a,y,bz+b);continue}P(fx+a,y,bz+b,y%5==0||y==haut+4?'brass_hull_plating':(a+b+y)%4==0?'cobbled_rift_slate':'rift_slate_bricks')}
+  P(fx,F+5,bz+1,'therift:ember_channel',{lit:false});
+  // enclume, bac et rigoles au sol vers le foyer
+  P(fx-3,F+1,bz-2,'minecraft:anvil',{facing:'west'});P(fx-3,F+1,bz+1,'minecraft:barrel',{facing:'up',open:false});
+  for(let z=bz-3;z<bz;z++)P(fx,F,z,'therift:ember_channel',{lit:false});
+  k.forge={p:[fx,F+2,bz],haut:[fx,haut+4,bz+1],cell}};
  // breches : le jour entre par le toit, gravats dessous
  R.bite(X+47,106,Z-10,4.5,{frame:.75,deb:.2,min:F+12});R.bite(X+41,100,Z+20,3.5,{frame:.7,deb:.2,min:F+12});
  for(let q=0;q<26;q++){const x=k.ri(x0+1,X+51),z=Z+k.ri(-15,15);if(ins(x,F+1,z)&&!k.is(x,F+1,z)&&k.is(x,F,z)&&Math.abs(z-cz)>1)k.put(x,F+1,z,k.pick(['minecraft:cobweb','rift_moss_carpet','rift_moss_carpet','glow_mushroom']),undefined)}

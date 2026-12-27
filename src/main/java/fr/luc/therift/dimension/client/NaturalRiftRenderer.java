@@ -33,8 +33,7 @@ public class NaturalRiftRenderer extends EntityRenderer<NaturalRiftEntity> {
 
     /** Couleur unie, sans texture ni eclairage, visible des deux cotes. */
     private static final class Types extends RenderType {
-        static final RenderType GLOW = type("therift_natural_glow", TRANSLUCENT_TRANSPARENCY);
-        /** Meme geometrie en addition : lueur simple, a la place de celle de Veil. */
+        /** Bords en addition : lueur simple, a la place de celle de Veil. */
         static final RenderType BLOOM = type("therift_natural_bloom", LIGHTNING_TRANSPARENCY);
 
         private Types(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort,
@@ -56,7 +55,7 @@ public class NaturalRiftRenderer extends EntityRenderer<NaturalRiftEntity> {
 
     @Override
     public void render(NaturalRiftEntity rift, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        RiftMesh.render(rift, partialTick, pose, buffers, Types.GLOW, Types.BLOOM);
+        RiftMesh.render(rift, partialTick, pose, buffers, Types.BLOOM);
         super.render(rift, yaw, partialTick, pose, buffers, light);
     }
 

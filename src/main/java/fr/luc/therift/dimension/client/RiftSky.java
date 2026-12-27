@@ -158,6 +158,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         colors.set(Mth.clamp(colors.x() * dim, 0f, 1f), Mth.clamp(colors.y() * dim * tint, 0f, 1f),
                 Mth.clamp(colors.z() * dim, 0f, 1f));
         ReefLight.lightmap(colors, sky, ReefLight.amount(partialTicks, darkness(level, partialTicks)));
+        ReefUnderwater.lightmap(level, partialTicks, sky, colors);
     }
 
     @Override
@@ -219,7 +220,10 @@ public final class RiftSky extends DimensionSpecialEffects {
                 new float[]{0.75f, 0.45f, 0.95f}, new float[]{0.22f, 0.10f, 0.32f});
 
         RenderSystem.defaultBlendFunc();
-        nightVeil(m, pulse(level, partialTick));
+        horizonVeil(m, pulse(level, partialTick), 0f, 0.45f);
+        // brume des biomes, meme defaut en plein jour : la foret garde le haut du ciel, l'abime (vue bien plus courte) ne garde rien
+        horizonVeil(m, RiftFog.forest, 0.52f, 1.05f);
+        veil(m, RiftFog.abyss);
         GazeClient.sky(m, cam, partialTick);
         veil(m, Mth.clamp(RiftStormClient.felt(level, partialTick) * 2.5f, 0f, 1f));
         RenderSystem.disableBlend();
@@ -229,11 +233,11 @@ public final class RiftSky extends DimensionSpecialEffects {
     }
 
     /**
-     * Tempete : le ciel disparait derriere la couleur du brouillard. Sans ce voile, une ile noyee dans le brouillard se
+     * Tempete, abime, scene de la voix : le ciel disparait derriere la couleur du brouillard. Sans ce voile, une ile noyee dans le brouillard se
      * decoupait en silhouette grise sur le ciel, qui, lui, est dessine sans brouillard : on la voyait a travers la tempete.
      */
-    private static void veil(Matrix4f m, float cover) {
-        if (cover <= 0f) {
+    static void veil(Matrix4f m, float cover) {
+        if (cover < 0.004f) {
             return;
         }
         final float[] fog = RenderSystem.getShaderFogColor();
@@ -255,10 +259,13 @@ public final class RiftSky extends DimensionSpecialEffects {
     /**
      * Phase sombre : meme probleme que pendant une tempete (iles lointaines en silhouettes claires sur le ciel noir), mais le
      * ciel de nuit doit rester visible : le voile couvre tout sous l'horizon, puis se fond
-     * au-dessus (aurores, trainees et eclats gardes).
+     * au-dessus (aurores, trainees et eclats gardes). Sert aussi a la brume de la foret petrifiee, plus haut sur l'horizon.
+     *
+     * @param full  hauteur jusqu'ou le ciel est entierement cache, en radians
+     * @param clear hauteur a partir de laquelle il est entierement visible
      */
-    private static void nightVeil(Matrix4f m, float dark) {
-        if (dark <= 0f) {
+    private static void horizonVeil(Matrix4f m, float strength, float full, float clear) {
+        if (strength < 0.004f) {
             return;
         }
         final float[] fog = RenderSystem.getShaderFogColor();
@@ -266,7 +273,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int i = 0; i < RINGS; i++) {
             final float a0 = -Mth.HALF_PI + Mth.PI * i / RINGS, a1 = -Mth.HALF_PI + Mth.PI * (i + 1) / RINGS;
-            final float c0 = dark * nightCover(a0), c1 = dark * nightCover(a1);
+            final float c0 = strength * cover(a0, full, clear), c1 = strength * cover(a1, full, clear);
             if (c0 <= 0f && c1 <= 0f) {
                 break;
             }
@@ -281,9 +288,9 @@ public final class RiftSky extends DimensionSpecialEffects {
         draw(buffer);
     }
 
-    /** Part du ciel cachee la nuit a cette hauteur (radians) : tout sous l'horizon, puis fondu jusqu'a 26 degres. */
-    private static float nightCover(float lat) {
-        return 1f - (float) Mth.smoothstep(Mth.clamp(lat / 0.45f, 0f, 1f));
+    /** Part du ciel cachee a cette hauteur (radians) ; la nuit, tout sous l'horizon puis fondu jusqu'a 26 degres. */
+    private static float cover(float lat, float full, float clear) {
+        return 1f - (float) Mth.smoothstep(Mth.clamp((lat - full) / (clear - full), 0f, 1f));
     }
 
     private static void veilVertex(BufferBuilder buffer, Matrix4f m, float lat, float lon, float[] fog, float cover) {

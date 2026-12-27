@@ -111,6 +111,9 @@ final class CreatureAnimations {
         p.rot("tail_mid", p.wave(0.05f, 0) * 0.16f, 0, 0);
         p.rot("fluke", p.wave(0.05f, -0.6f) * 0.25f, 0, 0);
         p.rot("jaw", Math.max(0, p.wave(0.013f, 0) - 0.8f), 0, 0);
+        // îlot : l'arbre plie un peu, la lanterne se balance avec retard
+        p.rot("tree", p.wave(0.04f, 0.6f) * 0.03f, 0, p.wave(0.05f, 0) * 0.025f);
+        p.rot("lantern", p.wave(0.05f, -0.8f) * 0.12f, 0, p.wave(0.06f, 0) * 0.1f);
     }
 
     // ------------------------------------------------------------------ hostiles

@@ -54,6 +54,10 @@ public final class ForestArena {
                     }
                     if (site != null && player.position().closerThan(center(site), 56)) {
                         sides(level, site);
+                        if (DungeonData.get(level).of(site).defeated && !FALLING.contains(site)) {
+                            // le serveur s'est arrete avant la fin de la scene de victoire
+                            openLibrary(level, site);
+                        }
                         if (prepare(level, site) == null && !fighting(level, site)) {
                             unlock(level, site);
                         }
@@ -90,6 +94,7 @@ public final class ForestArena {
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> {
             LOCKED.clear();
+            FALLING.clear();
             ArenaTrial.clear();
             CryptArena.clear();
         });
@@ -97,6 +102,8 @@ public final class ForestArena {
 
     /** Arenes fermees. */
     private static final Set<DungeonSite> LOCKED = new HashSet<>();
+    /** Gardien vaincu, grille du fond encore fermee : elle tombe pendant la scene de victoire. */
+    private static final Set<DungeonSite> FALLING = new HashSet<>();
 
     @Nullable
     public static DungeonSite site(Level level, BlockPos pos) {
@@ -106,13 +113,13 @@ public final class ForestArena {
 
     /** Dans l'arene d'un donjon ou une de ses salles laterales. */
     public static boolean inFight(Level level, BlockPos pos) {
-        return site(level, pos) != null || CryptArena.site(level, pos) != null;
+        return fr.luc.therift.dimension.reef.ReefArena.inFight(level, pos) || site(level, pos) != null || CryptArena.site(level, pos) != null;
     }
 
     /** Dans une arene fermee : ni balise, ni perle, ni faille. */
     public static boolean isLocked(Level level, BlockPos pos) {
         final DungeonSite site = site(level, pos);
-        return site != null && LOCKED.contains(site) || CryptArena.isLocked(level, pos);
+        return fr.luc.therift.dimension.reef.ReefArena.isLocked(level, pos) || site != null && LOCKED.contains(site) || CryptArena.isLocked(level, pos);
     }
 
     public static void refuse(net.minecraft.world.entity.Entity entity) {
@@ -124,7 +131,7 @@ public final class ForestArena {
     private static boolean fighting(ServerLevel level, DungeonSite site) {
         final Vec3 center = center(site);
         return level.getEntitiesOfClass(SylvanGuardian.class, new AABB(center, center).inflate(RADIUS + 20)).stream()
-                .anyMatch(g -> g.action() != SylvanGuardian.Action.SLEEP);
+                .anyMatch(g -> !g.dormant());
     }
 
     /** Ferme la grande porte de racines ; faux si c'etait deja fait. */
@@ -300,6 +307,10 @@ public final class ForestArena {
 
     /** La grille du fond de l'arene tombe ; {@link #restore} la remet si l'on rejoue le combat. */
     static void openLibrary(ServerLevel level, DungeonSite site) {
+        FALLING.remove(site);
+        if (ForestDungeon.LIBRARY_DOOR.stream().noneMatch(p -> level.getBlockState(site.toWorld(p)).is(CryptArena.gateBlock().getBlock()))) {
+            return;
+        }
         for (BlockPos p : ForestDungeon.LIBRARY_DOOR) {
             final BlockPos pos = site.toWorld(p);
             if (level.getBlockState(pos).is(CryptArena.gateBlock().getBlock())) {
@@ -311,17 +322,24 @@ public final class ForestArena {
     }
 
     /** Victoire : murs cassables, generateurs eteints, bibliotheque ouverte, plus de gardien. */
-    public static void defeated(ServerLevel level, BlockPos pos) {
+    public static void defeated(ServerLevel level, SylvanGuardian guardian) {
+        final BlockPos pos = guardian.blockPosition();
         final DungeonSite site = RiftWorld.isRift(level) ? DungeonSite.at(pos.getX(), pos.getZ()) : null;
         if (site != null && DungeonRules.inArena(site.toLocal(pos))) {
             final DungeonData data = DungeonData.get(level);
             data.of(site).defeated = true;
             data.setDirty();
-            openLibrary(level, site);
-            for (ServerPlayer player : level.players()) {
-                if (player.blockPosition().closerThan(pos, 80)) {
-                    NoticePayload.show(player, net.minecraft.network.chat.Component.translatable("message.therift.forge_awake"));
+            final Runnable notice = () -> {
+                for (ServerPlayer player : level.players()) {
+                    if (player.blockPosition().closerThan(pos, 80)) {
+                        NoticePayload.show(player, net.minecraft.network.chat.Component.translatable("message.therift.forge_awake"));
+                    }
                 }
+            };
+            FALLING.add(site);
+            if (!GuardianScene.victory(level, site, guardian, () -> openLibrary(level, site), notice)) {
+                openLibrary(level, site);
+                notice.run();
             }
             TheRift.LOGGER.info("Gardien sylvestre vaincu dans le donjon en {} {}", site.cx(), site.cz());
         }

@@ -22,6 +22,9 @@
     "therift:banded_stone_stairs",
     "therift:crystal_sandstone_stairs",
     "therift:bone_plank_stairs",
-    "therift:cobbled_abyss_stone_stairs"
+    "therift:cobbled_abyss_stone_stairs",
+    "therift:reef_dungeon_brick_stairs",
+    "therift:reef_dungeon_tile_stairs",
+    "therift:smooth_reef_dungeon_stone_stairs"
   ]
 }

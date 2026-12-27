@@ -8,6 +8,7 @@ import fr.luc.therift.dimension.network.GazeEyesPayload;
 import fr.luc.therift.dimension.network.GazeStrainPayload;
 import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.network.PassagePayload;
+import fr.luc.therift.dimension.travel.RiftGlider;
 import fr.luc.therift.dimension.travel.RiftGrapple;
 import fr.luc.therift.dimension.world.GiantIslands;
 import fr.luc.therift.dimension.world.GiantIslands.Island;
@@ -71,6 +72,12 @@ public final class BiomeGaze {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("therift_gaze", java.util.Comparator.comparingLong(ChunkPos::toLong), 60);
     private static final int VORTEX_MS = 1500;
     private static final int PROTECTED_TICKS = 100;
+    /** Apres l'arrivee : grappin refuse (vortex, plus le retard du reseau), puis fin de la surveillance ({@link #guard}). */
+    private static final int SETTLE_TICKS = 50, GUARD_TICKS = 100;
+    /** Sol voulu tout autour de la place, et le moins qu'on accepte faute de mieux (vu en jeu : depose a 2 blocs du vide). */
+    private static final int MARGIN = 5, EDGE = 2;
+    /** Tombe d'autant sans rien dessous sur cette hauteur : il est dans le vide. */
+    private static final int FALLEN = 3, VOID_BELOW = 24;
 
     private static final class Watch {
         /** 0 : tranquille ; 1 : l'oeil rejette le joueur. */
@@ -83,6 +90,9 @@ public final class BiomeGaze {
         @Nullable Search search;
         /** Dernier endroit connu, devenu dangereux. */
         @Nullable BlockPos spoiled;
+        /** Ou il vient d'etre depose, et quand (tick du serveur). */
+        @Nullable Vec3 landed;
+        int landedAt;
         /** Heure (ms) depuis laquelle il devrait etre parti, 0 sinon. */
         long waiting;
         List<GazeEyesPayload.Eye> eyes = List.of();
@@ -232,12 +242,16 @@ public final class BiomeGaze {
         final double depth = measured <= 0 && measured > -10 && inClosedBiome(player, at) ? 0.1 : measured;
         final boolean leapt = watch.last == null || watch.last.distanceToSqr(at) > LEAP * LEAP;
         watch.last = at;
+        if (watch.landed != null) {
+            guard(player, watch, at, leapt, now);
+        }
         if (spared(player)) {
             watch.strain = 0;
         } else if (depth <= 0) {
             watch.strain = Math.max(0, watch.strain - 1.0 / RECOVER_TICKS);
             if (now % 10 == 0 && outer(player, at) && player.onGround() && !player.isPassenger()
-                    && SafeSpots.safe(player.serverLevel(), player.position())) {
+                    && sure(player.serverLevel(), player.position())
+                    && SafeSpots.steady(player.serverLevel(), player.position(), MARGIN)) {
                 remember(player);
             }
         } else if (now >= watch.restUntil && !RiftVoice.listening(player) && !ForestArena.inFight(player.level(), player.blockPosition())) {
@@ -250,6 +264,13 @@ public final class BiomeGaze {
             watch.waiting = 0;
         } else {
             Vec3 to = refuge(player, watch, at, island);
+            if (to != null && watch.strain >= 1 && !sure(player.serverLevel(), to)) {
+                // prete depuis un moment, la place a change
+                if (watch.search != null) {
+                    watch.search.result = null;
+                }
+                to = null;
+            }
             if (watch.strain >= 1 && depth > 0 && now >= watch.restUntil && !RiftVoice.listening(player)
                     && !ForestArena.inFight(player.level(), player.blockPosition())) {
                 RiftTravel.protect(player, 40);
@@ -257,9 +278,12 @@ public final class BiomeGaze {
                     watch.waiting = Util.getMillis();
                 }
                 if (to == null && (watch.search != null && watch.search.next >= 0 && watch.search.failed() || Util.getMillis() - watch.waiting > PATIENCE)) {
-                    to = known(player);
+                    to = fallback(player);
                     if (to == null) {
-                        to = RiftTravel.village(player.serverLevel());
+                        // plutot attendre qu'etre depose dans le vide
+                        TheRift.LOGGER.warn("Aucun sol sur ou deposer {}", player.getScoreboardName());
+                        watch.strain = HURRIED;
+                        watch.waiting = 0;
                     }
                 }
                 if (to != null) {
@@ -272,6 +296,59 @@ public final class BiomeGaze {
             watch.sent = strain;
             PacketDistributor.sendToPlayer(player, new GazeStrainPayload(strain));
         }
+    }
+
+    /** Un joueur depose la y tient, et ne tombe pas au premier pas. */
+    private static boolean sure(ServerLevel rift, Vec3 at) {
+        return SafeSpots.safe(rift, at) && SafeSpots.steady(rift, at, EDGE);
+    }
+
+    /** Quand aucune ile n'est trouvee : dernier endroit connu, colonie, aire d'atterrissage ; null si aucun n'est sur. */
+    @Nullable
+    private static Vec3 fallback(ServerPlayer player) {
+        final ServerLevel rift = player.serverLevel();
+        Vec3 to = known(player);
+        if (to == null) {
+            to = RiftTravel.village(rift);
+        }
+        if (!SafeSpots.safe(rift, to)) {
+            to = RiftTravel.landing(rift);
+        }
+        return SafeSpots.safe(rift, to) ? to : null;
+    }
+
+    /** Vient-il d'etre depose par l'oeil ? Le client peut l'ignorer encore. */
+    public static boolean settling(ServerPlayer player) {
+        final Watch watch = WATCHES.get(player.getUUID());
+        return watch != null && watch.landed != null && player.server.getTickCount() - watch.landedAt < SETTLE_TICKS;
+    }
+
+    /** Juste apres l'arrivee, l'ecran encore cache : s'il tombe dans le vide, il est remis ou il a ete depose. */
+    private static void guard(ServerPlayer player, Watch watch, Vec3 at, boolean leapt, int now) {
+        final ServerLevel rift = player.serverLevel();
+        if (leapt || spared(player) || now - watch.landedAt >= GUARD_TICKS) {
+            watch.landed = null;
+        } else if (at.y < watch.landed.y - FALLEN
+                && rift.noCollision(player, player.getBoundingBox().expandTowards(0, -VOID_BELOW, 0))) {
+            final Vec3 to = sure(rift, watch.landed) ? watch.landed : fallback(player);
+            if (to != null) {
+                RiftGlider.set(player, false);
+                RiftGrapple.set(player, false);
+                place(player, to);
+                watch.last = watch.landed = to;
+                watch.landedAt = now;
+                TheRift.LOGGER.info("{} tombait dans le vide apres l'arrivee, remis en {}", player.getScoreboardName(), to);
+            }
+        }
+    }
+
+    /** Pose le joueur, sans vitesse ni chute. */
+    private static void place(ServerPlayer player, Vec3 to) {
+        player.teleportTo(player.serverLevel(), to.x, to.y, to.z, player.getYRot(), player.getXRot());
+        player.setDeltaMovement(Vec3.ZERO);
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+        player.resetFallDistance();
+        RiftTravel.protect(player, PROTECTED_TICKS);
     }
 
     private static void remember(ServerPlayer player) {
@@ -332,6 +409,8 @@ public final class BiomeGaze {
         private int ray;
         private double r;
         private int next = -1;
+        /** Premier passage : loin de tout bord ; second : le mieux qu'on trouve. */
+        private boolean wide = true;
         @Nullable private Vec3 result;
 
         Search(Island island, Vec3 from) {
@@ -351,13 +430,19 @@ public final class BiomeGaze {
                 scan(player, rift, urgent);
                 return null;
             }
-            if (result == null && !failed() && loaded(rift, found.get(next), 0)) {
+            // les voisins aussi : le client ne voit un troncon que quand ils sont la
+            if (result == null && !failed() && loaded(rift, found.get(next), 1)) {
                 final BlockPos top = SafeSpots.surface(rift, found.get(next));
-                result = top.getY() < 45 ? null : SafeSpots.near(rift, top, 6).orElse(null);
+                result = top.getY() < 45 ? null : SafeSpots.near(rift, top, 6,
+                        at -> SafeSpots.steady(rift, at, wide ? MARGIN : EDGE) && ground(rift, BlockPos.containing(at).getX(), BlockPos.containing(at).getZ())).orElse(null);
                 if (result == null) {
                     next++;
+                    if (failed() && wide) {
+                        wide = false;
+                        next = 0;
+                    }
                 }
-            } else if (result != null && !loaded(rift, BlockPos.containing(result), 0)) {
+            } else if (result != null && !loaded(rift, BlockPos.containing(result), 1)) {
                 return null;
             }
             return result;
@@ -404,10 +489,10 @@ public final class BiomeGaze {
             final Vec3 exact = Vec3.atBottomCenterOf(pos);
             if (outer(player, exact)) {
                 rift.getChunk(pos);
-                if (SafeSpots.safe(rift, exact)) {
+                if (sure(rift, exact)) {
                     return exact;
                 }
-                final Vec3 near = SafeSpots.near(rift, pos, 6).orElse(null);
+                final Vec3 near = SafeSpots.near(rift, pos, 6, at -> SafeSpots.steady(rift, at, EDGE)).orElse(null);
                 if (near != null && outer(player, near)) {
                     return near;
                 }
@@ -431,11 +516,10 @@ public final class BiomeGaze {
             mount.setDeltaMovement(Vec3.ZERO);
             mount.resetFallDistance();
         }
-        player.teleportTo(rift, to.x, to.y, to.z, player.getYRot(), player.getXRot());
-        player.setDeltaMovement(Vec3.ZERO);
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
-        player.resetFallDistance();
-        RiftTravel.protect(player, PROTECTED_TICKS);
+        RiftGlider.set(player, false);
+        place(player, to);
+        watch.landed = to;
+        watch.landedAt = player.server.getTickCount();
         rift.playSound(null, to.x, to.y, to.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 0.8f);
         watch.strain = 0;
         watch.last = to;
@@ -489,6 +573,7 @@ public final class BiomeGaze {
             watch.eyes = List.of();
             watch.sent = -1;
             watch.last = null;
+            watch.landed = null;
             watch.search = null;
         }
     }

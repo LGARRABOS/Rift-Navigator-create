@@ -23,6 +23,9 @@
     "therift:banded_stone_slab",
     "therift:crystal_sandstone_slab",
     "therift:bone_plank_slab",
-    "therift:cobbled_abyss_stone_slab"
+    "therift:cobbled_abyss_stone_slab",
+    "therift:reef_dungeon_brick_slab",
+    "therift:reef_dungeon_tile_slab",
+    "therift:smooth_reef_dungeon_stone_slab"
   ]
 }

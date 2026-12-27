@@ -43,6 +43,7 @@ Le jalon 6, la dimension The Rift, est en cours :
 
 ### Ce qui reste à faire
 
+- **Temple de l’île de départ** : codé et testé au serveur, à valider en jeu (forge du village, planeur et grappin).
 - **Donjons** : récifs (conçu), champs de cristaux et abîme (à concevoir), dans cet ordre de jeu, avec leurs boss : l'Ermite des lagons, la Reine des éclats et la Créature de la faille.
 - **Textures** des blocs de donjon des cristaux et de l'abîme, à refaire dans le style de la forêt.
 - **Épaves** de vaisseaux à explorer.

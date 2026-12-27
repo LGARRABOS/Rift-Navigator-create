@@ -36,11 +36,16 @@ public final class RiftMusic {
         // combat de boss : sa musique, coupee avec le combat
         final var battle = fr.luc.therift.dimension.content.SoundContent.MUSIC_FOREST_BOSS;
         final boolean fighting = mc.gui.getBossOverlay().shouldPlayMusic();
+        final var reef = fr.luc.therift.dimension.content.SoundContent.MUSIC_REEF_BOSS;
         if (fighting) {
-            event.overrideMusic(new Music(battle, 0, 0, true));
+            // le boss le plus proche dit laquelle
+            final boolean hermit = mc.player != null && !mc.level.getEntitiesOfClass(fr.luc.therift.dimension.entity.HermitBoss.class,
+                    mc.player.getBoundingBox().inflate(90)).isEmpty();
+            event.overrideMusic(new Music(hermit ? reef : battle, 0, 0, true));
             return;
         }
-        if (event.getPlayingMusic() != null && event.getPlayingMusic().getLocation().equals(battle.getId())) {
+        if (event.getPlayingMusic() != null && (event.getPlayingMusic().getLocation().equals(battle.getId())
+                || event.getPlayingMusic().getLocation().equals(reef.getId()))) {
             event.overrideMusic(null);
             return;
         }

@@ -64,6 +64,7 @@ public final class RiftVoice {
         /** Premiers pas dans la caverne du donjon de la foret petrifiee ; aucun indice (demande de Luc). */
         DUNGEON_FOREST(3),
         /** Premiere victoire sur chaque boss : a declencher par {@link #trigger} quand ils existeront (etape 6f). */
+        BOSS_REEF(3),
         BOSS_FOREST(3),
         BOSS_CRYSTAL(3),
         BOSS_FINAL(4);
@@ -216,7 +217,7 @@ public final class RiftVoice {
                         && player.level().getBiome(player.blockPosition()).is(RiftWorld.ABYSS);
                 case DEATH, DUNGEON_FOREST -> inRift && state == WAITING;
                 case RETURN -> !inRift && state == WAITING;
-                case BOSS_FOREST, BOSS_CRYSTAL, BOSS_FINAL -> state == WAITING;
+                case BOSS_REEF, BOSS_FOREST, BOSS_CRYSTAL, BOSS_FINAL -> state == WAITING;
             }) {
                 return scene;
             }
@@ -405,9 +406,9 @@ public final class RiftVoice {
 
     /** Le joueur passe la scene : elle se ferme chez lui ({@link #SKIP_TICKS}), puis protection, vol prete et recul des monstres s'arretent. */
     public static void skip(ServerPlayer player) {
-        final int end = player.server.getTickCount() + SKIP_TICKS;
+        final int ticks = SKIP_TICKS + SceneView.leave(player), end = player.server.getTickCount() + ticks;
         if (LISTENING.computeIfPresent(player.getUUID(), (id, old) -> Math.min(old, end)) != null) {
-            RiftTravel.shorten(player, SKIP_TICKS);
+            RiftTravel.shorten(player, ticks);
         }
     }
 

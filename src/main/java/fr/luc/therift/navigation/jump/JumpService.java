@@ -759,6 +759,8 @@ public final class JumpService {
         plan.from().addFreshEntity(rift);
         plan.from().playSound(null, BlockPos.containing(center), fr.luc.therift.navigation.content.RiftSounds.RIFT_OPEN.get(), SoundSource.BLOCKS,
                 4.0f, 1.0f);
+        fr.luc.therift.navigation.rift.CrossingScene.play(plan.from(), Passage.aboard(plan.from(), plan.ship()), rift,
+                center.subtract(dir.scale(size[2] + 4.0)), size[2]);
         return new Outcome(true, Component.translatable("message.therift.rift.opened", plan.anchor().name,
                 RiftConfig.RIFT_OPEN_SECONDS.get()).withStyle(ChatFormatting.LIGHT_PURPLE));
     }

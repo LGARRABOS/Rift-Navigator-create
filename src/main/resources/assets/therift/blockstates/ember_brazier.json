@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "therift:block/ember_brazier"
+    },
+    "lit=true": {
+      "model": "therift:block/ember_brazier_lit"
+    }
+  }
+}

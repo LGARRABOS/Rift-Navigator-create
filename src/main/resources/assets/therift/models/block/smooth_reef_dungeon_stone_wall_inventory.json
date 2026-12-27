@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "therift:block/smooth_reef_dungeon_stone"
+  }
+}

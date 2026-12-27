@@ -156,7 +156,7 @@ public final class RiftGlider extends Item {
 
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
-        return repair.is(ItemContent.RIFT_CRYSTAL.get());
+        return repair.is(ItemContent.RIFT_CRYSTAL.get()) || fr.luc.therift.dimension.temple.EmberForgeMenu.isCanvas(repair);
     }
 
     @Override

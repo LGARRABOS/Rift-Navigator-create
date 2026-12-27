@@ -90,6 +90,19 @@ public final class RiftPassage {
         startPos = mc.player == null ? Vec3.ZERO : mc.player.position();
         revealAt = -1;
         readyTicks = 0;
+        SceneCamera.cut();
+    }
+
+    /** Le vortex cache encore tout : l'eclat d'arrivee n'est pas a son plus fort. */
+    static boolean hides() {
+        return passageStart >= 0 && (revealAt < 0 || System.currentTimeMillis() - revealAt < FLASH_IN_MS);
+    }
+
+    /** La scene qui attendait sous le vortex commence : le fondu de l'eclat part de maintenant. */
+    static void uncover() {
+        if (passageStart >= 0 && revealAt >= 0) {
+            revealAt = Math.max(revealAt, System.currentTimeMillis() - FLASH_IN_MS);
+        }
     }
 
     /** Deconnexion pendant un passage : rien ne doit rester a l'ecran du menu ou du prochain monde. */
@@ -178,14 +191,17 @@ public final class RiftPassage {
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderGui(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        overlay(event.getGuiGraphics(), event.getPartialTick());
+    }
+
+    static void overlay(GuiGraphics graphics, DeltaTracker delta) {
         if (passageStart < 0) {
             return;
         }
-        final GuiGraphics graphics = event.getGuiGraphics();
         graphics.flush();
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 2000);
-        renderPassage(graphics, event.getPartialTick());
+        renderPassage(graphics, delta);
         graphics.flush();
         graphics.pose().popPose();
     }
@@ -206,7 +222,8 @@ public final class RiftPassage {
             tunnel = 1f;
             white = 1f - Mth.clamp((now - passageStart - 60f) / 400f, 0f, 1f);
         } else {
-            final long e = now - revealAt;
+            // une scene attend : l'eclat reste plein jusqu'a sa premiere image, sinon on voit un instant par les yeux du joueur
+            final long e = SceneCamera.waiting() ? Math.min(now - revealAt, FLASH_IN_MS - 1) : now - revealAt;
             if (e < FLASH_IN_MS) {
                 tunnel = 1f;
                 white = e / (float) FLASH_IN_MS;

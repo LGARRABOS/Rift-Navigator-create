@@ -39,6 +39,7 @@ public final class DungeonContent {
 
     /** Type de donjon : prefixe des identifiants, nom des briques speciales, couleur de carte. */
     public enum Theme {
+        REEF("reef", "rooted", MapColor.SAND),
         FOREST("forest", "rooted", MapColor.COLOR_GRAY),
         CRYSTAL("crystal", "inlaid", MapColor.COLOR_LIGHT_GRAY),
         ABYSS("abyss", "oozing", MapColor.COLOR_BLACK);

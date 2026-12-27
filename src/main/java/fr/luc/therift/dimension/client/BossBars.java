@@ -29,13 +29,14 @@ import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 public final class BossBars {
     private static final int WIDTH = 224, HEIGHT = 40, FILL_X = 18, FILL_Y = 20, FILL_W = 188, FILL_H = 8;
     /** Temps des enigmes, et fermeture de l'arene. */
-    private static final String TRIAL = "message.therift.trial_clock";
-    private static final java.util.Set<String> CLOCKS = java.util.Set.of(TRIAL, "message.therift.arena_closing", "message.therift.arena_locked");
+    private static final String TRIAL = "message.therift.trial_clock", FLOOD = "message.therift.flood_clock";
+    private static final java.util.Set<String> CLOCKS = java.util.Set.of(TRIAL, FLOOD, "message.therift.arena_closing", "message.therift.arena_locked");
     /** Demi-longueur du fil du temps. */
     private static final int THREAD = 45;
     private static final ResourceLocation TITLE = TheRift.id("title");
     /** Seuils ou le combat change, en part de vie. */
-    private static final Map<String, float[]> MARKS = Map.of("sylvan_guardian", new float[]{0.75f, 0.5f}, "sylvan_guardian_reactivated", new float[]{0.6f, 0.26f});
+    private static final Map<String, float[]> MARKS = Map.of("sylvan_guardian", new float[]{0.75f, 0.5f}, "sylvan_guardian_reactivated", new float[]{0.6f, 0.26f},
+            "reef_hermit", new float[]{0.65f, 0.35f}, "deep_hermit", new float[]{0.7f, 0.35f});
     /** Vie que montre encore la trainee claire, et heure du dernier dessin. */
     private static final Map<UUID, float[]> TRAIL = new HashMap<>();
     private static long drawn;
@@ -51,7 +52,7 @@ public final class BossBars {
         }
         final String key = name.getKey();
         if (CLOCKS.contains(key)) {
-            clock(event, key.equals(TRIAL));
+            clock(event, key.equals(TRIAL) || key.equals(FLOOD));
             return;
         }
         final String id = key.startsWith("entity.therift.") ? key.substring("entity.therift.".length()) : null;

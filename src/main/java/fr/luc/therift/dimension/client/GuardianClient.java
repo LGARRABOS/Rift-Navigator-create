@@ -55,7 +55,7 @@ public final class GuardianClient {
         event.registerEntityRenderer(RiftCreatures.HURLED_STONE.get(), BossEffects.BoulderRenderer::new);
     }
 
-    private static void play(HierarchicalModel<?> model, AnimationDefinition animation, float ticks, float weight) {
+    static void play(HierarchicalModel<?> model, AnimationDefinition animation, float ticks, float weight) {
         if (animation != null && weight > 0) {
             KeyframeAnimations.animate(model, animation, (long) (Math.max(0, ticks) * 50), weight, new Vector3f());
         }

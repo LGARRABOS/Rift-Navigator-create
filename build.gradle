@@ -161,6 +161,9 @@ dependencies {
     compileOnly("maven.modrinth:curios:${curios_modrinth}") { transitive = false }
     if (!prodLike && !project.hasProperty('rift.noCurios')) localRuntime("maven.modrinth:curios:${curios_modrinth}") { transitive = false }
 
+    // Distant Horizons (terrain lointain) : compat optionnelle, dimension/compat/DimensionDistantHorizons (brouillard de nuit et de tempete)
+    compileOnly("maven.modrinth:distanthorizons:${distant_horizons_modrinth}") { transitive = false }
+
     // JourneyMap (minicarte et waypoints), seulement pour tester en jeu
     if (!prodLike) localRuntime("maven.modrinth:journeymap:${journeymap_modrinth}") { transitive = false }
     // Chunky (pregeneration du monde : /chunky world therift:rift, /chunky radius 1000, /chunky start), test en jeu uniquement

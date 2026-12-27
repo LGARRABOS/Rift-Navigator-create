@@ -44,7 +44,7 @@ import org.joml.Vector3f;
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class GazeClient {
     /** Ages de l'oeil, en ticks depuis sa naissance : paupieres formees, grand ouvert d'un coup, ouvert, fin de l'onde. */
-    private static final float FORMED = 54, WIDE = 72, OPENED = 82, AGE_END = 110;
+    static final float FORMED = 54, WIDE = 72, OPENED = 82, AGE_END = 110;
     /** Il regarde encore ce temps le joueur sorti (le vortex d'un rejet dure presque autant), puis se referme et se defait. */
     private static final int LINGER = 40;
     /** Hauteur de la fente dans le dessin. */
@@ -256,7 +256,7 @@ public final class GazeClient {
         g.pose().popPose();
     }
 
-    private static float smooth(float x) {
+    static float smooth(float x) {
         final float c = Mth.clamp(x, 0, 1);
         return c * c * (3 - 2 * c);
     }
@@ -304,8 +304,8 @@ public final class GazeClient {
     }
 
     /**
-     * L'oeil a cet age : des eclats de lumiere convergent, une fente s'allume et s'etire, les paupieres poussent autour d'elle, puis il
-     * s'ouvre en jetant une onde. {@code awake} faux : il se defait, sans eclats ni onde.
+     * L'oeil a cet age : le ciel se fissure comme une vitre ({@link BrokenSky}), une fente s'allume et s'etire, des morceaux tombent et les paupieres
+     * poussent dans le trou, puis il s'ouvre en jetant une onde et des eclats. {@code awake} faux : il se defait et la vitre se referme, sans onde.
      */
     static void eye(BufferBuilder buffer, Matrix4f m, Vector3f center, Vector3f right, Vector3f up, float age, boolean awake, float time) {
         final float open = open(age), line = smooth((age - 6) / 16), form = smooth((age - 18) / 30);
@@ -313,23 +313,14 @@ public final class GazeClient {
         final int glow = 0xF066F0;
         final float light = Math.min(1, Math.max(line * 0.16f + 0.3f * open, 0.55f * birth) + 0.5f * burst);
         final float wide = 66 * (0.35f + 0.65f * line) * (1 + 0.5f * burst), high = 42 * (0.35f + 0.65f * line) * (1 + 0.7f * burst);
+        final BrokenSky glass = new BrokenSky(buffer, m, center, right, up, age, time);
+        glass.behind();
         for (int i = 0; i < 24; i++) {
             final float a = Mth.TWO_PI * i / 24, b = Mth.TWO_PI * (i + 1) / 24;
             point(buffer, m, center, right, up, 0, 0, glow, light);
             point(buffer, m, center, right, up, wide * Mth.cos(a), high * Mth.sin(a), glow, 0);
             point(buffer, m, center, right, up, wide * Mth.cos(b), high * Mth.sin(b), glow, 0);
             point(buffer, m, center, right, up, 0, 0, glow, light);
-        }
-        if (awake && age < 48) {
-            for (int i = 0; i < 70; i++) {
-                final float t = (age - 26 * RiftSky.hash(i, 11)) / 20;
-                if (t > 0 && t < 1) {
-                    final float angle = Mth.TWO_PI * RiftSky.hash(i, 12), far = 80 + 60 * RiftSky.hash(i, 13);
-                    final float x = 44 * (2 * RiftSky.hash(i, 14) - 1) * line, r = far * (1 - t * t), tail = r + 5 + 16 * t;
-                    streak(buffer, m, center, right, up, x + r * Mth.cos(angle), SEAM + r * 0.7f * Mth.sin(angle), x + tail * Mth.cos(angle),
-                            SEAM + tail * 0.7f * Mth.sin(angle), 0.9f, i % 3 == 0 ? 0xFFFFFF : i % 3 == 1 ? 0xFF96F5 : 0xB06CFF, Math.min(1, 3 * t));
-                }
-            }
         }
         if (burst > 0) {
             // onde de l'ouverture
@@ -359,19 +350,10 @@ public final class GazeClient {
                 }
             }
         }
+        glass.front();
     }
 
-    /** Trait de lumiere, vif en (x, y) et eteint a l'autre bout. */
-    private static void streak(BufferBuilder buffer, Matrix4f m, Vector3f c, Vector3f right, Vector3f up, float x, float y, float x2, float y2,
-                               float half, int rgb, float alpha) {
-        final float dx = x2 - x, dy = y2 - y, d = Math.max(0.01f, Mth.sqrt(dx * dx + dy * dy)), nx = -dy / d * half, ny = dx / d * half;
-        point(buffer, m, c, right, up, x + nx, y + ny, rgb, alpha);
-        point(buffer, m, c, right, up, x2 + nx, y2 + ny, rgb, 0);
-        point(buffer, m, c, right, up, x2 - nx, y2 - ny, rgb, 0);
-        point(buffer, m, c, right, up, x - nx, y - ny, rgb, alpha);
-    }
-
-    private static void point(BufferBuilder buffer, Matrix4f m, Vector3f c, Vector3f right, Vector3f up, float x, float y, int rgb, float alpha) {
+    static void point(BufferBuilder buffer, Matrix4f m, Vector3f c, Vector3f right, Vector3f up, float x, float y, int rgb, float alpha) {
         buffer.addVertex(m, c.x + right.x * x + up.x * y, c.y + right.y * x + up.y * y, c.z + right.z * x + up.z * y)
                 .setColor((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, alpha);
     }

@@ -81,7 +81,7 @@ public final class RiftCreatures {
     /** Categorie MISC : la baleine n'entre dans aucun plafond, elle a sa propre regle (une par zone). */
     public static final DeferredHolder<EntityType<?>, EntityType<SkyWhale>> SKY_WHALE = mob("sky_whale",
             EntityType.Builder.of(SkyWhale::new, MobCategory.MISC).sized(4.95f, 4.0f).clientTrackingRange(20),
-            0x96A8DE, 0x82EBFF, () -> stats(200, 0.2).add(Attributes.FLYING_SPEED, 0.16).add(Attributes.KNOCKBACK_RESISTANCE, 0.85));
+            0x6870CA, 0xCE70DC, () -> stats(200, 0.2).add(Attributes.FLYING_SPEED, 0.16).add(Attributes.KNOCKBACK_RESISTANCE, 0.85));
 
     // hostiles, du niveau d'un zombie (foret) a celui d'un enderman (abime)
     public static final DeferredHolder<EntityType<?>, EntityType<PetrifiedSentinel>> PETRIFIED_SENTINEL = mob("petrified_sentinel",
@@ -130,6 +130,10 @@ public final class RiftCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<BarkGolem>> BARK_GOLEM = mob("bark_golem",
             EntityType.Builder.of(BarkGolem::new, MobCategory.MONSTER).sized(0.8f, 1.2f).noSave().clientTrackingRange(8),
             0x5A5064, 0x82F0E6, () -> monster(12, 0.3, 3));
+    /** Statue du temple cache ; jamais sauvegardee, {@code temple/Temple} la remet sur son socle. */
+    public static final DeferredHolder<EntityType<?>, EntityType<StoneWatcher>> STONE_WATCHER = mob("stone_watcher",
+            EntityType.Builder.of(StoneWatcher::new, MobCategory.MONSTER).sized(1.2f, 2.3f).fireImmune().noSave().clientTrackingRange(8),
+            0x4A4A5E, 0xFF8A3C, () -> monster(26, 0.24, 5).add(Attributes.ARMOR, 4).add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.STEP_HEIGHT, 1.1));
     public static final DeferredHolder<EntityType<?>, EntityType<RootSpike>> ROOT_SPIKE = TYPES.register("petrified_root_spike",
             () -> EntityType.Builder.<RootSpike>of(RootSpike::new, MobCategory.MISC).sized(0.9f, 1.8f).fireImmune().noSave().noSummon()
                     .clientTrackingRange(6).updateInterval(20).build("petrified_root_spike"));

@@ -19,7 +19,14 @@ public final class GiantIslandDensity implements DensityFunction.SimpleFunction 
 
     @Override
     public double compute(FunctionContext context) {
-        return GiantIslands.value(context.blockX(), context.blockZ());
+        final int x = context.blockX(), z = context.blockZ();
+        final GiantIslands.Island island = GiantIslands.nearest(x, z);
+        if (island == null) {
+            return -1.0;
+        }
+        final double value = island.value(x, z);
+        // baie devant l'arene du donjon des recifs
+        return value < -0.3 ? value : Math.max(-1.0, Math.min(value, fr.luc.therift.dimension.reef.ReefSite.shore(island, x, z)));
     }
 
     @Override

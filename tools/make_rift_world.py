@@ -740,6 +740,13 @@ write('worldgen/structure_set/forest_dungeon.json', {
     'structures': [{'structure': f'{NS}:forest_dungeon', 'weight': 1}],
     'placement': {'type': f'{NS}:giant_island', 'salt': 72026200}})
 
+# Donjon des recifs (etape 6f, premier donjon, dimension/reef) : un par ile geante de recifs, au bord, tourne vers le vide
+write('worldgen/structure/reef_dungeon.json', {
+    'type': f'{NS}:reef_dungeon', 'biomes': [f'{NS}:rift_reefs'], 'step': 'top_layer_modification', 'spawn_overrides': {}, 'terrain_adaptation': 'none'})
+write('worldgen/structure_set/reef_dungeon.json', {
+    'structures': [{'structure': f'{NS}:reef_dungeon', 'weight': 1}],
+    'placement': {'type': f'{NS}:giant_island', 'salt': 72026210, 'reef_shore': True}})
+
 # Butin des ruines par biome, d'apres la courbe des minerais (iles < recifs < foret < cristaux < abime), avec une
 # chance de tirer aussi dans la table des ruines communes (plans de machines)
 def loot_entry(item, weight, lo=1, hi=1):

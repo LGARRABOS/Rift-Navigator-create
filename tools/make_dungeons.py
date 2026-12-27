@@ -16,13 +16,14 @@ SRC = ROOT / "blockbench/dungeons/textures"
 
 SRC3 = ROOT / "blockbench/dungeons/textures_v3"
 # themes refaits : nombre de variantes et poids de chacune (les autres blocs n'en ont qu'une)
-V3 = {"forest"}
+V3 = {"forest", "reef"}
 WEIGHTS = {"bricks": [5, 3, 2], "cracked": [1, 1], "special": [1, 1], "tiles": [4, 4, 1], "paving": [3, 2, 2],
            "smooth": [3, 1], "pillar": [6, 1]}
 FRAMED = ("chiseled", "lamp")
 
 # theme du mod -> suffixe des textures sources, briques speciales, nom anglais
 THEMES = {
+    "reef": ("recifs", "rooted", "Reef"),  # premier donjon, demande de Luc du 27 decembre 2026
     "forest": ("foret", "rooted", "Forest"),
     "crystal": ("cristaux", "inlaid", "Crystal"),
     "abyss": ("abime", "oozing", "Abyss"),

@@ -25,7 +25,7 @@ public class RiftRenderer extends EntityRenderer<RiftEntity> {
     @Override
     public void render(RiftEntity rift, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light) {
-        RiftMesh.render(rift, partialTick, pose, buffers, RiftRenderTypes.GLOW, RiftRenderTypes.BLOOM);
+        RiftMesh.render(rift, partialTick, pose, buffers, RiftRenderTypes.BLOOM);
         super.render(rift, yaw, partialTick, pose, buffers, light);
     }
 

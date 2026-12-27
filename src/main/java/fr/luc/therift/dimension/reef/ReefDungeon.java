@@ -1,0 +1,1847 @@
+package fr.luc.therift.dimension.reef;
+
+import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.content.BiomeContent;
+import fr.luc.therift.dimension.content.DungeonContent;
+import fr.luc.therift.dimension.content.MechanicsContent;
+import fr.luc.therift.dimension.content.ReefContent;
+import fr.luc.therift.dimension.content.ReefDungeonContent;
+import fr.luc.therift.dimension.content.TerrainContent;
+import fr.luc.therift.dimension.content.WoodContent;
+import fr.luc.therift.dimension.world.GiantTerrain;
+import fr.luc.therift.dimension.world.ReefTerrain;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.material.Fluids;
+
+/**
+ * Donjon des recifs (premier des quatre, proposition version 3 validee par Luc le 27 decembre 2026), dessine en memoire dans un
+ * {@link ReefPlan} : un lac de 90 blocs ou dort un temple noye, un colosse qui y verse l'eau, une ville haute, des jardins en terrasses,
+ * trois ailes enterrees, l'arene de l'Ermite des lagons suspendue au-dessus du vide et la citerne de l'Ermite des profondeurs sous le lac.
+ * Coordonnees : voir {@link ReefSite}. Maquette d'origine : {@code vue3.js}, {@code ailes2.js}, {@code arene2.js}, {@code ex2.js}.
+ */
+public final class ReefDungeon {
+    /** Dernier bloc de sol autour du lac ; rayon du lac ; fond. */
+    public static final int SURFACE = 102, R = 45, FLOOR = 42;
+    /** Dernier bloc d'eau selon le nombre de vannes fermees ; corniche decouverte a chaque etage. */
+    public static final int[] WATER = {100, 85, 70, 55, FLOOR}, LEDGE = {86, 71, 56};
+    /** Arene : milieu, rayon, sol ; hauteur d'un socle ; niveau d'eau le plus haut pendant la crue (blocs au-dessus du sol). */
+    public static final int AX = 83, AZ = 83, AR = 36, AY = 26, PLINTH = 6, FLOOD = 5;
+    /** Citerne, sous le lac : sol, plafond, rayon. Escalier exterieur au nord. */
+    public static final int CY = 8, CTOP = 34, CR = 40, SHAFT_Z = -54, TUNNEL = 36;
+    public static final int[][] MOUTHS = {{-37, 0}, {0, -37}, {37, 4}, {4, 37}};
+    public static final int[][] EMPTY_SHELLS = {{-25, -13}, {18, -24}, {-13, 27}};
+    public static final int[][] BELLS = {{-20, 2}, {2, -20}, {20, -1}, {-1, 20}};
+    /** Noms des portes. */
+    public static final String BOTTOM = "bottom", ARENA = "arena", FOUNTAIN = "fountain", SLAB = "slab", PEARLS = "pearls", TEMPLE = "temple";
+    private static final double SQRT2 = Math.sqrt(2), RAD = Math.PI / 180;
+    /** Angle, hauteur et demi-largeur des arches, dans l'ordre ou elles tarissent. */
+    private static final int[][] ARCHES = {{300, 56, 15}, {150, 56, 15}, {263, 64, 17}, {187, 64, 17}};
+
+    private static final ReefPlan[] CACHE = new ReefPlan[2];
+    private static final ReefSite[] KEYS = new ReefSite[2];
+
+    private final ReefPlan plan = new ReefPlan();
+    private final ReefSite site;
+    private final RandomSource random;
+
+    private final BlockState bricks, cracked, rooted, mossy, chiseled, pillar, tiles, paving, smooth, lamp, bronze, grille, water, fall, stone, mossStone,
+            moss, dirt, sand, gravel, sandstone, plank, log, glass, cloud, slab;
+
+    private ReefDungeon(ReefSite site) {
+        this.site = site;
+        this.random = RandomSource.create(site.seed());
+        final DungeonContent.Family f = DungeonContent.FAMILIES.get(DungeonContent.Theme.REEF);
+        bricks = f.bricks().get().defaultBlockState();
+        cracked = f.crackedBricks().get().defaultBlockState();
+        rooted = f.specialBricks().get().defaultBlockState();
+        mossy = ReefDungeonContent.MOSSY_BRICKS.get().defaultBlockState();
+        chiseled = f.chiseledBricks().get().defaultBlockState();
+        pillar = f.pillar().get().defaultBlockState();
+        tiles = f.tiles().get().defaultBlockState();
+        paving = f.paving().get().defaultBlockState();
+        smooth = f.smoothStone().get().defaultBlockState();
+        lamp = f.lamp().get().defaultBlockState();
+        slab = f.smoothSlab().get().defaultBlockState();
+        bronze = ReefDungeonContent.BRONZE.get().defaultBlockState();
+        grille = ReefDungeonContent.GRILLE.get().defaultBlockState();
+        water = water();
+        fall = falling();
+        stone = block("riftstone");
+        mossStone = BiomeContent.MOSSY_RIFTSTONE.get().defaultBlockState();
+        moss = BiomeContent.GOLDEN_MOSS_BLOCK.get().defaultBlockState();
+        dirt = TerrainContent.RIFT_DIRT.get().defaultBlockState();
+        sand = ReefContent.REEF_SAND.get().defaultBlockState();
+        gravel = ReefContent.SHELL_GRAVEL.get().defaultBlockState();
+        sandstone = ReefContent.REEF_SANDSTONE.get().defaultBlockState();
+        plank = ReefContent.BARNACLED_PLANKS.get().defaultBlockState();
+        log = block("mist_log");
+        glass = block("rift_glass");
+        cloud = block("rift_cloud");
+    }
+
+    private static BlockState block(String name) {
+        return BuiltInRegistries.BLOCK.get(TheRift.id(name)).defaultBlockState();
+    }
+
+    public static BlockState water() {
+        return TerrainContent.RIFT_WATER_BLOCK.get().defaultBlockState();
+    }
+
+    public static BlockState falling() {
+        return water().setValue(LiquidBlock.LEVEL, 8);
+    }
+
+    public static ReefPlan plan(ReefSite site) {
+        synchronized (CACHE) {
+            for (int i = 0; i < CACHE.length; i++) {
+                if (site.equals(KEYS[i])) {
+                    return CACHE[i];
+                }
+            }
+            final ReefDungeon made = new ReefDungeon(site);
+            made.draw();
+            CACHE[1] = CACHE[0];
+            KEYS[1] = KEYS[0];
+            CACHE[0] = made.plan;
+            KEYS[0] = site;
+            return made.plan;
+        }
+    }
+
+    // --- Outils ---
+
+    private void set(double x, double y, double z, BlockState state) {
+        plan.set((int) Math.round(x), (int) Math.round(y), (int) Math.round(z), state);
+    }
+
+    private void air(int x, int y, int z) {
+        plan.put(x, y, z, ReefPlan.AIR);
+    }
+
+    private boolean free(int x, int y, int z) {
+        final short c = plan.code(x, y, z);
+        return c == ReefPlan.NOTHING || c == ReefPlan.AIR || c == ReefPlan.LAKE;
+    }
+
+    private BlockState brick() {
+        final float k = random.nextFloat();
+        return k < 0.07f ? cracked : k < 0.12f ? mossy : bricks;
+    }
+
+    private static double noise(double x, double z, double scale, int salt) {
+        return 0.5 + 0.5 * GiantTerrain.noise(x, z, scale, 5000 + salt);
+    }
+
+    private static double hypot(double a, double b) {
+        return Math.sqrt(a * a + b * b);
+    }
+
+    private ResourceLocation table(String name) {
+        return TheRift.id("chests/reef_dungeon/" + name);
+    }
+
+    private void chest(int x, int y, int z, Direction facing, String table) {
+        final BlockState at = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing);
+        final short old = plan.code(x, y, z);
+        plan.set(x, y, z, old == ReefPlan.LAKE || old > ReefPlan.LAKE && plan.state(old).is(water.getBlock()) ? at.setValue(BlockStateProperties.WATERLOGGED, false) : at);
+        plan.chests.put(new BlockPos(x, y, z), table(table));
+    }
+
+    private void valve(int x, int y, int z, Direction facing) {
+        plan.set(x, y, z, ReefDungeonContent.VALVE.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing));
+        plan.dynamic.add(new BlockPos(x, y, z));
+    }
+
+    private void gate(String name, int x, int y, int z, BlockState state) {
+        plan.set(x, y, z, state);
+        final BlockPos p = new BlockPos(x, y, z);
+        plan.gate(name).add(p);
+        plan.dynamic.add(p);
+    }
+
+    private void mob(int x, int y, int z, String type) {
+        plan.mobs.put(new BlockPos(x, y, z), TheRift.id(type));
+    }
+
+    private void tree(int x, int y, int z, int height, int r) {
+        final BlockState leaves = block("rift_leaves").setValue(BlockStateProperties.PERSISTENT, true);
+        for (int i = 0; i < height; i++) {
+            set(x, y + i, z, block("rift_log"));
+        }
+        for (int a = -r; a <= r; a++) {
+            for (int b = -r; b <= r; b++) {
+                for (int c = -1; c <= 2; c++) {
+                    if (Math.sqrt(a * a + b * b + 2.25 * c * c) < r + 0.2 - random.nextDouble() * 0.8 && free(x + a, y + height + c, z + b)) {
+                        set(x + a, y + height + c, z + b, leaves);
+                    }
+                }
+            }
+        }
+    }
+
+    private void plant(int x, int y, int z, double chance) {
+        if (random.nextDouble() < chance && free(x, y, z)) {
+            final int k = random.nextInt(8);
+            set(x, y, z, (k < 5 ? BiomeContent.GOLDEN_GRASS : k == 5 ? BiomeContent.GOLDEN_REEF_FLOWER : k == 6 ? BiomeContent.BLUE_REEF_FLOWER
+                    : BiomeContent.GOLDEN_LANTERN_FLOWER).get().defaultBlockState());
+        }
+    }
+
+    private BlockState coral() {
+        return switch (random.nextInt(4)) {
+            case 0 -> ReefContent.ROSE_CORAL_BLOCK.get().defaultBlockState();
+            case 1 -> ReefContent.AMBER_CORAL_BLOCK.get().defaultBlockState();
+            case 2 -> ReefContent.TURQUOISE_CORAL_BLOCK.get().defaultBlockState();
+            default -> ReefContent.BLEACHED_CORAL_BLOCK.get().defaultBlockState();
+        };
+    }
+
+    // --- Dessin ---
+
+    private void draw() {
+        ground();
+        lake();
+        cistern();
+        temple();
+        colossus();
+        for (int i = 0; i < 4; i++) {
+            arch(i);
+        }
+        gardens();
+        city();
+        final Wing canals = new Wing(false, 72, LEDGE[0], 98), wheels = new Wing(true, 58, LEDGE[1], 84), drowned = new Wing(false, 44, LEDGE[2], 70);
+        canals(canals);
+        wheels(wheels);
+        drowned(drowned);
+        tower();
+        descent();
+        arena();
+        fountainRoom();
+        clouds();
+        plan.addShell(SURFACE - 2);
+        bowl();
+    }
+
+    /** Terrain du plateau : raccorde au relief de l'ile sur le bord, ouvert sur le vide dans la baie. */
+    private void ground() {
+        for (int x = ReefPlan.MIN; x < ReefPlan.MIN + ReefPlan.SIZE; x++) {
+            for (int z = ReefPlan.MIN; z < ReefPlan.MIN + ReefPlan.SIZE; z++) {
+                final double d = hypot(x - ReefSite.MIDDLE, z - ReefSite.MIDDLE), lake = hypot(x, z);
+                if (d >= ReefSite.GROUND || lake < R) {
+                    continue;
+                }
+                final double bay = ReefSite.bay(x, z, site.seed());
+                if (bay > 0) {
+                    plan.outside(x, z);
+                    for (int y = ReefPlan.MIN_Y; y < ReefPlan.MIN_Y + ReefPlan.SIZE_Y; y++) {
+                        air(x, y, z);
+                    }
+                    continue;
+                }
+                final BlockPos w = site.toWorld(x, 0, z);
+                final ReefTerrain.Column c = ReefTerrain.at(w.getX(), w.getZ());
+                final double natural = c == null ? SURFACE : c.ground();
+                final double blend = Mth.clamp((d - 94) / 22, 0, 1), k = blend * blend * (3 - 2 * blend);
+                final double hill = lake > R + 16 ? Math.max(0, (noise(x, z, 24, 8) - 0.4) * 10 * Math.min(1, (lake - R - 16) / 24)) * (built(x, z) ? 0 : 1) : 0;
+                final int top = (int) Math.round((SURFACE + hill) * (1 - k) + natural * k);
+                for (int y = top + 1; y < ReefPlan.MIN_Y + ReefPlan.SIZE_Y; y++) {
+                    air(x, y, z);
+                }
+                final boolean sandy = lake < R + 20 + noise(x, z, 14, 51) * 16 || noise(x, z, 26, 52) > 0.68, way = lake < R + 9;
+                plan.set(x, top, z, way ? paving : sandy ? noise(x, z, 7, 53) > 0.75 ? gravel : sand : noise(x, z, 8, 5) > 0.76 ? mossStone : moss);
+                for (int y = top - 1; y > top - 4; y--) {
+                    plan.set(x, y, z, sandy ? sandstone : dirt);
+                }
+                // au bord du vide, une falaise pleine ; ailleurs, seulement les trous
+                final int depth = bay > -26 ? (int) (14 + 34 * Math.min(1, -bay / 26) + 10 * noise(x, z, 9, 3)) : 12;
+                for (int y = top - 4; y > top - depth; y--) {
+                    plan.rock(x, y, z);
+                }
+                if (!way && !sandy) {
+                    plant(x, top + 1, z, 0.12);
+                } else if (!way && random.nextInt(60) == 0 && !built(x, z)) {
+                    set(x, top + 1, z, (random.nextBoolean() ? ReefContent.ROSE_CORAL : random.nextBoolean() ? ReefContent.AMBER_CORAL : ReefContent.SEA_ANEMONE).get().defaultBlockState());
+                }
+            }
+        }
+        // arbres et coraux geants, hors des monuments
+        for (int i = 0; i < 260; i++) {
+            final int x = -95 + random.nextInt(210), z = -95 + random.nextInt(210);
+            final double lake = hypot(x, z), d = hypot(x - ReefSite.MIDDLE, z - ReefSite.MIDDLE);
+            if (d > ReefSite.GROUND - 12 || lake < R + 20 || built(x, z) || ReefSite.bay(x, z, site.seed()) > -9) {
+                continue;
+            }
+            int y = SURFACE + 12;
+            while (y > SURFACE - 14 && free(x, y, z)) {
+                y--;
+            }
+            final short c = plan.code(x, y, z);
+            if (c <= ReefPlan.LAKE) {
+                continue;
+            }
+            final BlockState under = plan.state(c);
+            if (under.is(moss.getBlock())) {
+                tree(x, y + 1, z, 6 + random.nextInt(4), 3);
+            } else if (under.is(sand.getBlock()) || under.is(gravel.getBlock())) {
+                giantCoral(x, y, z);
+            }
+        }
+    }
+
+    private void giantCoral(int x, int y, int z) {
+        final BlockState c = coral();
+        final double kind = random.nextDouble();
+        if (kind < 0.4) {
+            final int h = 5 + random.nextInt(5);
+            for (int j = 1; j <= h; j++) {
+                set(x, y + j, z, c);
+                set(x + 1, y + j, z, c);
+            }
+            for (int a = -5; a <= 5; a++) {
+                for (int b = -5; b <= 5; b++) {
+                    if (hypot(a, b) < 4.4) {
+                        set(x + a, y + h, z + b, c);
+                    }
+                    if (hypot(a, b) < 2.6) {
+                        set(x + a, y + h - 3, z + b, c);
+                    }
+                }
+            }
+        } else {
+            final double r = 2.5 + random.nextDouble() * 2.5;
+            for (int a = -5; a <= 5; a++) {
+                for (int b = -5; b <= 5; b++) {
+                    for (int j = 0; j < 5; j++) {
+                        if (Math.sqrt(a * a + b * b + 1.7 * j * j) < r) {
+                            set(x + a, y + 1 + j, z + b, c);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Emprise des monuments de surface : sol plat, ni arbre ni butte. */
+    private static boolean built(int x, int z) {
+        return x > 40 && x < 102 && z > -106 && z < -30 || x > -98 && x < -44 && z > -44 && z < 74
+                || Math.abs(x - z) / SQRT2 < 30 && x + z < 0 || Math.abs(x - z) / SQRT2 < 20 && x + z > 0 || x > 40 && x < 64 && Math.abs(z) < 12;
+    }
+
+    /** Bassin a gradins : murs, corniches et fond ; l'eau est mise a la generation. */
+    private void lake() {
+        for (int x = -R - 5; x <= R + 5; x++) {
+            for (int z = -R - 5; z <= R + 5; z++) {
+                final double d = hypot(x, z);
+                final int an = (int) Math.round(Math.atan2(z, x) * 45);
+                if (d < R) {
+                    plan.set(x, FLOOR, z, d > R - 4 || d > 27 && d < 30 ? tiles : paving);
+                    plan.set(x, FLOOR - 1, z, smooth);
+                    for (int y = FLOOR + 1; y <= SURFACE + 108; y++) {
+                        plan.put(x, y, z, y <= WATER[0] ? ReefPlan.LAKE : ReefPlan.AIR);
+                    }
+                    if (d > R - 3.2) {
+                        for (int ledge : LEDGE) {
+                            plan.set(x, ledge, z, d > R - 1.4 || an % 3 != 0 ? smooth : mossy);
+                            plan.set(x, ledge - 1, z, chiseled);
+                        }
+                    }
+                } else if (d < R + 3.4) {
+                    for (int y = FLOOR - 2; y <= SURFACE; y++) {
+                        final boolean band = y == LEDGE[0] || y == LEDGE[1] || y == LEDGE[2] || y == WATER[0];
+                        plan.set(x, y, z, y == SURFACE ? mossy : band ? chiseled : Math.floorMod(an, 11) == 0 ? pillar : brick());
+                    }
+                }
+            }
+        }
+        for (final int y : new int[]{48, 62, 77, 92}) {
+            for (int a = 0; a < 360; a += 12) {
+                final int x = (int) Math.round((R + 0.4) * Math.cos(a * RAD)), z = (int) Math.round((R + 0.4) * Math.sin(a * RAD));
+                if (hypot(x, z) >= R) {
+                    plan.set(x, y, z, lamp);
+                }
+            }
+        }
+        // au fond : ruines basses et algues
+        for (int i = 0; i < 26; i++) {
+            final double a = random.nextDouble() * Math.PI * 2, r = 23 + random.nextDouble() * 16;
+            final int x = (int) (r * Math.cos(a)), z = (int) (r * Math.sin(a)), h = 2 + random.nextInt(7);
+            if (x > 0 && Math.abs(z) < 5 || x > 10 && Math.abs(x - z) < 14) {
+                continue; // passages vers l'escalier et la porte du fond
+            }
+            for (int k = 1; k <= h; k++) {
+                plan.set(x, FLOOR + k, z, i % 3 == 0 ? coral() : k == h ? mossy : pillar);
+            }
+        }
+    }
+
+    /** Roche du bassin et de la citerne : l'ile est trop mince a cet endroit. */
+    private void bowl() {
+        for (int x = -78; x <= 78; x++) {
+            for (int z = -78; z <= 78; z++) {
+                final double d = hypot(x, z), k = d / 74;
+                if (k > 1 || ReefSite.bay(x, z, site.seed()) > 0) {
+                    continue;
+                }
+                final int bottom = (int) (4 + 66 * Math.pow(k, 4) + 5 * noise(x, z, 8, 4) * k);
+                for (int y = Math.max(bottom, ReefPlan.MIN_Y); y < SURFACE - 2; y++) {
+                    plan.rock(x, y, z);
+                }
+            }
+        }
+    }
+
+    /** Temple noye : trois etages creux et un clocher vide. La meme silhouette que la coquille de l'Ermite. */
+    private void temple() {
+        final int[] half = {19, 14, 9}, height = {14, 15, 15};
+        int y = FLOOR + 1;
+        for (int i = 0; i < 3; i++) {
+            final int s = half[i], roof = y + height[i] - 1;
+            for (int x = -s; x <= s; x++) {
+                for (int z = -s; z <= s; z++) {
+                    final int e = Math.max(Math.abs(x), Math.abs(z));
+                    for (int h = y; h <= roof; h++) {
+                        if (h == roof) {
+                            plan.set(x, h, z, e == s ? mossy : i < 2 && e > half[i + 1] ? tiles : smooth);
+                        } else if (e >= s - 1) {
+                            final boolean corner = Math.abs(x) > s - 2 && Math.abs(z) > s - 2, rib = e == s && Math.floorMod(Math.abs(x) == s ? z : x, 6) == 0;
+                            final int across = Math.abs(x) >= s - 1 ? Math.abs(z) : Math.abs(x);
+                            final boolean door = across < 4 && h - y < (i == 0 ? 9 : 7) - across && (i > 0 || x > 0 && Math.abs(x) >= s - 1);
+                            if (door) {
+                                continue; // reste de l'eau du lac
+                            }
+                            plan.set(x, h, z, h == roof - 1 ? chiseled : corner || rib ? pillar : brick());
+                        } else if (h == roof - 1 && Math.floorMod(x, 5) == 0) {
+                            plan.set(x, h, z, smooth);
+                        }
+                    }
+                }
+            }
+            for (int a = -1; a <= 1; a += 2) {
+                for (int b = -1; b <= 1; b += 2) {
+                    for (int k = 1; k < 5; k++) {
+                        plan.set(a * s, roof + k, b * s, k == 4 ? lamp : pillar);
+                    }
+                    // colonnes et lampes de l'interieur
+                    for (int k = y; k < roof; k++) {
+                        plan.set(a * (s - 5), k, b * (s - 5), k == y + 5 ? lamp : pillar);
+                    }
+                }
+            }
+            // fresque : le meme mur dans chaque etage, une scene par etage (motifs graves, sans texte)
+            for (int a = -4; a <= 4; a++) {
+                for (int k = 2; k <= 7; k++) {
+                    plan.set(-s + 1, y + k, a, fresco(i, a, k));
+                }
+            }
+            if (i > 0) {
+                chest(-s + 3, y, 0, Direction.EAST, "temple");
+            }
+            y = roof + 1;
+        }
+        // clocher : quatre piles et un toit, sans cloche
+        for (int a = -1; a <= 1; a += 2) {
+            for (int b = -1; b <= 1; b += 2) {
+                for (int k = 0; k < 9; k++) {
+                    for (int e = 0; e < 4; e++) {
+                        plan.set(a * (4 + (e & 1)), y + k, b * (4 + (e >> 1)), pillar);
+                    }
+                }
+            }
+        }
+        for (int x = -6; x <= 6; x++) {
+            for (int z = -6; z <= 6; z++) {
+                final int e = Math.max(Math.abs(x), Math.abs(z));
+                plan.set(x, y + 9, z, e == 6 ? mossy : chiseled);
+                if (e < 5) {
+                    plan.set(x, y + 10, z, e == 4 ? smooth : tiles);
+                }
+                if (e < 3) {
+                    plan.set(x, y + 11, z, bronze);
+                }
+            }
+        }
+        for (int k = 5; k < 9; k++) {
+            plan.set(0, y + k, 0, bronze); // l'attache de la cloche disparue
+        }
+        chest(0, y, 0, Direction.EAST, "temple");
+        // gong du rez-de-chaussee, et la dalle devant lui
+        for (int a = -2; a <= 2; a += 4) {
+            for (int k = 1; k <= 6; k++) {
+                plan.set(-8, FLOOR + k, a, pillar);
+            }
+        }
+        for (int a = -3; a <= 3; a++) {
+            plan.set(-8, FLOOR + 7, a, chiseled);
+        }
+        plan.set(-8, FLOOR + 4, 0, ReefDungeonContent.GONG.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+        plan.dynamic.add(gong());
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -13; z <= -7; z++) {
+                gate(SLAB, x, FLOOR, z, chiseled);
+            }
+        }
+    }
+
+    public static BlockPos gong() {
+        return new BlockPos(-8, FLOOR + 4, 0);
+    }
+
+    /** Dessins des fresques : 0, la mer et le temple ; 1, quatre vannes et l'eau ; 2, une roue. */
+    private BlockState fresco(int scene, int a, int k) {
+        final String[][] art = {
+                {".........", "....o....", "...ooo...", "..ooooo..", "~~~~~~~~~", "~~~~~~~~~"},
+                {"o...o...o", ".........", "~.~.~.~.~", "~~~~~~~~~", "~~~~~~~~~", "....o...."},
+                {"..ooooo..", ".o..o..o.", ".ooooooo.", ".o..o..o.", "..ooooo..", "~~~~~~~~~"}};
+        final char c = art[scene][7 - k].charAt(a + 4);
+        return c == 'o' ? bronze : c == '~' ? ReefContent.TURQUOISE_CORAL_BLOCK.get().defaultBlockState() : smooth;
+    }
+
+    /** Colosse verseur, face au lac, cent blocs de haut. */
+    private void colossus() {
+        final double v0 = -(R + 20);
+        final int t = SURFACE;
+        for (int x = -90; x <= 0; x++) {
+            for (int z = -90; z <= 0; z++) {
+                final double u = (x - z) / SQRT2, v = (x + z) / SQRT2 - v0;
+                if (Math.abs(u) > 24 || v < -16 || v > 24) {
+                    continue;
+                }
+                for (int y = 1; y <= 104; y++) {
+                    BlockState b = null;
+                    if (y <= 8 && Math.abs(u) < 21 && Math.abs(v) < 13) {
+                        b = y == 8 ? mossy : y == 7 ? chiseled : Math.floorMod(Math.round(u), 6) == 0 ? pillar : brick();
+                    } else if (y > 8 && y <= 52) {
+                        final double k = (y - 8) / 44.0, rx = 15 - 5 * k + (y < 16 ? 1.5 : 0), rv = 10 - 3 * k;
+                        if (sq(u / rx) + sq(v / rv) < 1) {
+                            b = y > 48 ? bronze : Math.floorMod(Math.round(u), 4) == 0 ? pillar : smooth;
+                        }
+                    } else if (y > 52 && y <= 76) {
+                        final double k = (y - 52) / 24.0, rx = 10 + 5.5 * Math.sin(k * 1.7), rv = 7 + 1.5 * k;
+                        if (sq(u / rx) + sq(v / rv) < 1) {
+                            b = k > 0.86 ? chiseled : smooth;
+                        }
+                    } else if (y > 76 && y <= 81) {
+                        final double k = (y - 76) / 5.0, rx = 15.5 - 10.5 * k * k - 1.5 * k, rv = 8.5 - 3.5 * k;
+                        if (sq(u / rx) + sq(v / rv) < 1) {
+                            b = y < 78 ? mossy : smooth;
+                        }
+                    }
+                    if (y >= 79 && y <= 98) {
+                        if (y <= 95 && sq(u / 7.4) + sq((v - 1) / 7.4) + sq((y - 87) / 8.4) < 1) {
+                            b = smooth;
+                            if (v > 5 && Math.abs(Math.abs(u) - 2.9) < 1.1 && Math.abs(y - 88) < 1.2) {
+                                b = lamp;
+                            } else if (v > 5.6 && Math.abs(u) < 0.8 && y < 88 && y > 84) {
+                                b = chiseled;
+                            }
+                        }
+                        if (sq(u / 9) + sq((v + 1.5) / 8.6) + sq((y - 87) / 11.0) < 1 && (v < 1.5 || y > 93) && !(b != null && v > 4)) {
+                            b = y % 5 == 0 ? chiseled : tiles;
+                        }
+                    }
+                    final double head = hypot(u, v);
+                    if (y > 94 && y <= 100 && head < 9 && head > 7) {
+                        b = y > 97 && Math.floorMod(Math.round(Math.atan2(v, u) * 5), 2) == 1 ? null : bronze;
+                    }
+                    if (Math.min(arm(1, u, y, v), arm(-1, u, y, v)) < 3.8) {
+                        b = smooth;
+                    }
+                    final double jy = (y - 54) / 8.5, rr = hypot(u, v - 13);
+                    if (Math.abs(jy) < 1 && rr < 7.6 * Math.sqrt(1 - jy * jy * 0.65)) {
+                        b = Math.abs(y - 54) < 1.2 ? bronze : y % 5 == 0 ? chiseled : tiles;
+                    }
+                    if (y >= 61 && y <= 64 && rr < 5.5) {
+                        b = y > 62 && rr < 4 ? y == 64 ? null : water : pillar;
+                    }
+                    if (b != null) {
+                        plan.set(x, t + y, z, b.is(smooth.getBlock()) && random.nextInt(20) == 0 ? mossy : b);
+                    }
+                }
+                // le flot, de la jarre au lac
+                if (Math.abs(u) < 4.5 && v > 16 && v <= 20.6 && hypot(u, v - 13) > 3) {
+                    plan.set(x, t + 62, z, smooth);
+                    plan.set(x, t + 63, z, water);
+                    plan.springs.get(4).add(new BlockPos(x, t + 63, z));
+                } else if (Math.abs(u) < 4.6 && v > 20.6 && v < 23.4 && hypot(x, z) < R) {
+                    plan.falls.get(4).add(new BlockPos(x, t + 63, z));
+                }
+            }
+        }
+        pour(4);
+    }
+
+    private static double sq(double a) {
+        return a * a;
+    }
+
+    private static double arm(int side, double u, double y, double v) {
+        final double px = side * 15, dx = side * 8 - px, dy = 54 - 70, dz = 13 - 1;
+        final double t = Mth.clamp(((u - px) * dx + (y - 70) * dy + (v - 1) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1);
+        return Math.sqrt(sq(u - px - t * dx) + sq(y - 70 - t * dy) + sq(v - 1 - t * dz));
+    }
+
+    /** Fait tomber l'eau des colonnes de cette chute jusqu'a la surface du lac plein. */
+    private void pour(int which) {
+        for (BlockPos p : plan.falls.get(which)) {
+            for (int y = WATER[0] + 1; y <= p.getY(); y++) {
+                plan.set(p.getX(), y, p.getZ(), fall);
+            }
+        }
+    }
+
+    /** Arche-aqueduc qui verse dans le lac. */
+    private void arch(int i) {
+        final double ang = ARCHES[i][0] * RAD, cx = (R + 6) * Math.cos(ang), cz = (R + 6) * Math.sin(ang);
+        final int top = ARCHES[i][1], half = ARCHES[i][2], inner = half - 4;
+        final double ax = -Math.sin(ang), az = Math.cos(ang), nx = -Math.cos(ang), nz = -Math.sin(ang);
+        final java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (double t = -half; t <= half; t += 0.5) {
+            for (double n = -2; n <= 2; n += 0.5) {
+                final int x = (int) Math.round(cx + ax * t + nx * n), z = (int) Math.round(cz + az * t + nz * n);
+                if (!seen.add(BlockPos.asLong(x, 0, z))) {
+                    continue;
+                }
+                final double a = Math.abs(t);
+                final boolean edge = Math.abs(n) > 1.4;
+                if (!edge) {
+                    plan.springs.get(i).add(new BlockPos(x, SURFACE + top, z));
+                }
+                final int open = a < inner ? (int) (top - 6 - Math.round((1 - Math.sqrt(Math.max(0, 1 - sq(a / inner)))) * inner * 0.9)) : -9;
+                for (int y = Math.max(-3, open); y <= top; y++) {
+                    plan.set(x, SURFACE + y, z, y == top ? edge ? mossy : water : y == top - 1 ? chiseled
+                            : a > half - 1.2 || a > inner - 0.1 && a < inner + 1 ? pillar : brick());
+                }
+                if (edge && random.nextInt(5) > 0) {
+                    plan.set(x, SURFACE + top + 1, z, slab);
+                }
+                if (a > half - 4 && a < half - 1 && random.nextInt(9) == 0) {
+                    plan.set(x, SURFACE + 5 + random.nextInt(top / 2), z, lamp);
+                }
+            }
+        }
+        for (double t = -2.5; t <= 2.5; t += 0.25) {
+            for (double n = 3; n < 13; n += 0.5) {
+                final int x = (int) Math.round(cx + ax * t + nx * n), z = (int) Math.round(cz + az * t + nz * n);
+                final double d = hypot(x, z);
+                if (d >= R - 1.5) {
+                    // rigole qui avance jusqu'au-dessus du lac
+                    plan.set(x, SURFACE + top - 1, z, chiseled);
+                    plan.set(x, SURFACE + top, z, Math.abs(t) > 2 ? mossy : water);
+                    if (Math.abs(t) <= 2) {
+                        plan.springs.get(i).add(new BlockPos(x, SURFACE + top, z));
+                    }
+                } else if (d > R - 4.4 && Math.abs(t) <= 2) {
+                    final BlockPos p = new BlockPos(x, SURFACE + top, z);
+                    if (!plan.falls.get(i).contains(p)) {
+                        plan.falls.get(i).add(p);
+                    }
+                }
+            }
+        }
+        pour(i);
+        plan.falls.get(i).forEach(p -> {
+            for (int y = WATER[0] + 1; y <= p.getY(); y++) {
+                plan.dynamic.add(new BlockPos(p.getX(), y, p.getZ()));
+            }
+        });
+    }
+
+    /** Jardins suspendus : sept terrasses, le puits de l'ecluse, et la source tout en haut ou l'on apprend a fermer une vanne. */
+    private void gardens() {
+        for (int i = 0; i < 7; i++) {
+            final int z1 = -36 - i * 6, z0 = z1 - 5, y = SURFACE + i * 5;
+            for (int x = 44; x <= 98; x++) {
+                for (int z = z0; z <= z1; z++) {
+                    if (hypot(x - ReefSite.MIDDLE, z - ReefSite.MIDDLE) > 122) {
+                        continue;
+                    }
+                    final boolean channel = x > 69 && x < 77, edge = z == z1 || x == 44 || x == 98;
+                    for (int k = SURFACE - 2; k <= y; k++) {
+                        plan.set(x, k, z, k == y ? edge && !channel ? mossy : channel && !edge ? water : x % 9 == 1 ? paving : moss
+                                : k == y - 1 ? channel ? smooth : edge ? chiseled : dirt : x % 8 == 0 ? pillar : edge ? brick() : stone);
+                    }
+                    if (channel && edge) {
+                        plan.set(x, y, z, water);
+                    }
+                    if (!channel && !edge) {
+                        plant(x, y + 1, z, 0.3);
+                    }
+                }
+            }
+            if (i > 0) {
+                for (int x = 71; x < 76; x++) {
+                    for (int k = y - 4; k < y; k++) {
+                        plan.set(x, k, z1 + 1, fall);
+                    }
+                    plan.set(x, y, z1 + 1, fall);
+                }
+                // escaliers de marches pleines ; entre la 3e et la 4e terrasse, il faut remplir le puits
+                if (i != 4) {
+                    final int sx = i % 2 == 0 ? 60 : 84;
+                    for (int k = 0; k < 5; k++) {
+                        for (int x = sx; x < sx + 4; x++) {
+                            for (int h = y - 5; h <= y - 4 + k; h++) {
+                                plan.set(x, h, z1 + 5 - k, h == y - 4 + k ? smooth : bricks);
+                            }
+                            for (int h = 1; h < 4; h++) {
+                                air(x, y - 4 + k + h, z1 + 5 - k);
+                            }
+                        }
+                    }
+                }
+            }
+            for (int x : new int[]{47, 57, 90, 96}) {
+                for (int k = 1; k < 6; k++) {
+                    plan.set(x, y + k, z1 - 1, pillar);
+                }
+                plan.set(x, y + 6, z1 - 1, lamp);
+            }
+            if (i % 2 == 1) {
+                tree(52, y + 1, z1 - 3, 5, 3);
+            }
+        }
+        // puits : trois murs contre la quatrieme terrasse, une vanne devant
+        final int wellZ = -36 - 4 * 6 + 2, base = SURFACE + 15;
+        for (int x = 60; x <= 64; x++) {
+            for (int z = wellZ - 1; z <= wellZ + 1; z++) {
+                for (int k = 1; k <= 6; k++) {
+                    final boolean wall = x == 60 || x == 64 || z == wellZ + 1;
+                    if (wall) {
+                        plan.set(x, base + k, z, k == 6 ? mossy : x == 62 && k <= 2 ? Blocks.AIR.defaultBlockState() : brick());
+                    } else {
+                        air(x, base + k, z);
+                        if (k <= 5) {
+                            plan.well.add(new BlockPos(x, base + k, z));
+                            plan.dynamic.add(new BlockPos(x, base + k, z));
+                        }
+                    }
+                }
+            }
+        }
+        plan.set(66, base + 1, wellZ, chiseled);
+        valve(66, base + 2, wellZ, Direction.SOUTH);
+        plan.wellValve = new BlockPos(66, base + 2, wellZ);
+        // alcove secrete derriere la cascade de la 3e terrasse
+        secret(0, 71, SURFACE + 11, -48, Direction.SOUTH);
+        // la source : une tour, sa petite salle, l'alcove de la vanne
+        final int y = SURFACE + 30;
+        for (int x = 62; x <= 82; x++) {
+            for (int z = -101; z <= -77; z++) {
+                final boolean wall = x == 62 || x == 82 || z == -101 || z == -77, corner = (x == 62 || x == 82) && (z == -101 || z == -77);
+                for (int k = SURFACE - 2; k <= y; k++) {
+                    plan.set(x, k, z, k == y ? paving : corner ? pillar : wall ? k == y - 1 ? chiseled : brick() : stone);
+                }
+                for (int k = 1; k <= 9; k++) {
+                    final boolean partition = z == -93;
+                    if (wall || partition) {
+                        plan.set(x, y + k, z, k == 9 ? mossy : k == 8 ? chiseled : corner || Math.floorMod(x, 5) == 2 ? pillar : brick());
+                    } else {
+                        air(x, y + k, z);
+                    }
+                }
+                plan.set(x, y + 10, z, wall ? mossy : tiles);
+            }
+        }
+        opening(70, 74, y + 1, y + 4, -77, -77);
+        for (int x = 70; x <= 74; x++) {
+            for (int k = 1; k <= 4; k++) {
+                gate("lesson0", x, y + k, -93, grille);
+            }
+        }
+        for (int[] l : new int[][]{{65, -80}, {79, -80}, {65, -90}, {79, -90}, {66, -99}, {78, -99}}) {
+            plan.set(l[0], y + 5, l[1], lamp);
+            plan.set(l[0], y + 6, l[1], bronze);
+            plan.set(l[0], y + 7, l[1], bronze);
+            plan.set(l[0], y + 8, l[1], bronze);
+            plan.set(l[0], y + 9, l[1], bronze);
+        }
+        plan.set(79, y + 1, -85, pillar);
+        plan.set(79, y + 2, -85, pillar);
+        valve(79, y + 3, -85, Direction.WEST);
+        plan.lessons[0] = new ReefPlan.Lesson(new BlockPos(63, y + 1, -92), new BlockPos(81, y + 8, -78), List.of(new BlockPos(79, y + 3, -85)), new BlockPos(72, y + 1, -75));
+        greatValve(0, 72, y, -99, Direction.SOUTH);
+        chest(66, y + 1, -97, Direction.EAST, "wing");
+    }
+
+    private void opening(int x0, int x1, int y0, int y1, int z0, int z1) {
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                for (int y = y0; y <= y1; y++) {
+                    air(x, y, z);
+                }
+            }
+        }
+    }
+
+    private void greatValve(int wing, int x, int floor, int z, Direction facing) {
+        plan.set(x, floor + 1, z, chiseled);
+        plan.set(x, floor + 2, z, pillar);
+        valve(x, floor + 3, z, facing);
+        plan.valves[wing] = new BlockPos(x, floor + 3, z);
+    }
+
+    /** Petite alcove creusee derriere un rideau d'eau, trois blocs de profondeur, avec un sceau de bronze au fond. */
+    private void secret(int wing, int x, int y, int z, Direction out) {
+        final Direction in = out.getOpposite(), side = out.getClockWise();
+        for (int d = 0; d < 4; d++) {
+            for (int s = -2; s <= 2; s++) {
+                for (int k = -1; k <= 3; k++) {
+                    final int px = x + in.getStepX() * d + side.getStepX() * s, pz = z + in.getStepZ() * d + side.getStepZ() * s;
+                    if (Math.abs(s) == 2 || k == -1 || k == 3 || d == 3) {
+                        plan.set(px, y + k, pz, k == -1 ? paving : bricks);
+                    } else {
+                        air(px, y + k, pz);
+                    }
+                }
+            }
+        }
+        final BlockPos seal = new BlockPos(x + in.getStepX() * 2, y, z + in.getStepZ() * 2);
+        plan.set(seal.getX(), seal.getY(), seal.getZ(), ReefDungeonContent.BELL.get().defaultBlockState());
+        plan.seals[wing] = seal;
+        plan.dynamic.add(seal);
+    }
+
+    /** Ville haute en ruine, et la grande coupole ou attend le coffre des gardiens. */
+    private void city() {
+        dome(-72, -8, 12, 13, true);
+        dome(-66, 58, 9, 10, false);
+        for (int[] h : new int[][]{{-62, -34, 11, 11, 14}, {-92, -34, 12, 10, 12}, {-92, 14, 11, 12, 16}, {-70, 14, 12, 10, 12}, {-88, 34, 12, 11, 15}, {-68, 34, 10, 10, 12}}) {
+            house(h[0], h[1], h[2], h[3], h[4]);
+        }
+        for (int[] t : new int[][]{{-90, -16, 32}, {-50, 64, 28}, {-52, 4, 24}}) {
+            for (int a = -3; a <= 3; a++) {
+                for (int b = -3; b <= 3; b++) {
+                    final int e = Math.max(Math.abs(a), Math.abs(b));
+                    for (int k = -4; k <= t[2]; k++) {
+                        if (e == 3 && !(k > 0 && k < 4 && a == 3 && Math.abs(b) < 2)) {
+                            plan.set(t[0] + a, SURFACE + k, t[1] + b, k == t[2] ? mossy : k == t[2] - 1 || k % 10 == 0 ? chiseled : Math.abs(a) == 3 && Math.abs(b) == 3 ? pillar : brick());
+                        } else if (k > 0) {
+                            air(t[0] + a, SURFACE + k, t[1] + b);
+                        } else {
+                            plan.set(t[0] + a, SURFACE + k, t[1] + b, paving);
+                        }
+                    }
+                    if (e < 3) {
+                        plan.set(t[0] + a, SURFACE + t[2] - 1, t[1] + b, tiles);
+                    }
+                }
+            }
+            plan.set(t[0], SURFACE + t[2], t[1], lamp);
+        }
+        // voie des colonnes, du bord de l'ile au lac
+        for (int x = -52; x > -96; x -= 9) {
+            for (int z : new int[]{-26, 10}) {
+                final int h = 5 + (int) (noise(x, z, 3, 40) * 7);
+                for (int k = 1; k <= h; k++) {
+                    plan.set(x, SURFACE + k, z, k == h ? mossy : pillar);
+                }
+            }
+        }
+        for (int[] m : new int[][]{{-56, -20}, {-78, 24}, {-60, 46}}) {
+            for (int i = 0; i < 3; i++) {
+                mob(m[0] + i * 2, SURFACE + 1, m[1] + i % 2 * 2, "moss_crab");
+            }
+        }
+    }
+
+    private void house(int x0, int z0, int sx, int sz, int h) {
+        final int y = SURFACE + 1;
+        for (int x = 0; x < sx; x++) {
+            for (int z = 0; z < sz; z++) {
+                final boolean edge = x == 0 || z == 0 || x == sx - 1 || z == sz - 1, corner = (x == 0 || x == sx - 1) && (z == 0 || z == sz - 1);
+                plan.set(x0 + x, y - 1, z0 + z, paving);
+                plan.set(x0 + x, y - 2, z0 + z, smooth);
+                for (int k = 0; k < h + 6; k++) {
+                    air(x0 + x, y + k, z0 + z);
+                }
+                if (!edge) {
+                    if (noise(x0 + x, z0 + z, 4, 21) < 0.6) {
+                        plan.set(x0 + x, y + h - 2, z0 + z, tiles);
+                    }
+                    continue;
+                }
+                final boolean door = x == sx / 2 && z == sz - 1 || z == sz / 2 && x == sx - 1;
+                final int tall = Math.max(2, (int) Math.round(h * (0.55 + 0.6 * noise(x0 + x, z0 + z, 4, 20))));
+                for (int k = 0; k < Math.min(tall, h); k++) {
+                    final boolean window = (x + z) % 4 == 2 && k % 5 > 1 && k % 5 < 4;
+                    if (!window && !(door && k < 3)) {
+                        plan.set(x0 + x, y + k, z0 + z, corner ? pillar : k == Math.min(tall, h) - 1 ? mossy : brick());
+                    }
+                }
+            }
+        }
+        if (random.nextInt(3) == 0) {
+            chest(x0 + 1, y, z0 + 1, Direction.SOUTH, "room");
+        }
+    }
+
+    private void dome(int cx, int cz, int r, int h, boolean great) {
+        for (int x = -r; x <= r; x++) {
+            for (int z = -r; z <= r; z++) {
+                final double d = hypot(x, z), an = Math.atan2(z, x);
+                if (d > r + 0.3) {
+                    continue;
+                }
+                final int roof = (int) Math.round(Math.sqrt(Math.max(0, r * r - d * d)));
+                for (int k = 0; k < h + roof + 1; k++) {
+                    air(cx + x, SURFACE + 1 + k, cz + z);
+                }
+                plan.set(cx + x, SURFACE, cz + z, d > r - 3 ? tiles : paving);
+                plan.set(cx + x, SURFACE - 1, cz + z, smooth);
+                if (d > r - 1.3) {
+                    for (int k = 0; k < h; k++) {
+                        if (k < h - 4 && Math.abs(Math.sin(an * 2)) < 0.22) {
+                            continue; // quatre portes
+                        }
+                        plan.set(cx + x, SURFACE + 1 + k, cz + z, Math.floorMod(Math.round(an * r), 4) == 0 ? pillar : k == h - 1 ? chiseled : brick());
+                    }
+                }
+                for (int k = Math.max(0, roof - 1); k <= roof; k++) {
+                    plan.set(cx + x, SURFACE + 1 + h + k, cz + z, random.nextInt(3) == 0 ? mossy : tiles);
+                }
+            }
+        }
+        for (int k = 0; k < 6; k++) {
+            plan.set(cx, SURFACE + 1 + h + r + k, cz, k == 5 ? lamp : bronze);
+        }
+        if (great) {
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    plan.set(cx + x, SURFACE + 1, cz + z, Math.max(Math.abs(x), Math.abs(z)) == 2 ? smooth : chiseled);
+                }
+            }
+            chest(cx, SURFACE + 2, cz, Direction.EAST, "guardians");
+            plan.guardians = new BlockPos(cx, SURFACE + 2, cz);
+            plan.dynamic.add(plan.guardians);
+            for (int[] c : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}}) {
+                plan.set(cx + c[0], SURFACE + 1, cz + c[1], pillar);
+                plan.set(cx + c[0], SURFACE + 2, cz + c[1], pillar);
+                plan.set(cx + c[0], SURFACE + 3, cz + c[1], lamp);
+            }
+        }
+    }
+
+    // --- Ailes ---
+
+    /** Une aile enterree de 57 x 57 : une grande salle de 36 x 36 et cinq petites en equerre. {@code a} et {@code b} s'eloignent du lac. */
+    private final class Wing {
+        final boolean right;
+        final int floor, top, balcony;
+        final Direction towardA, towardB;
+
+        Wing(boolean right, int floor, int ledge, int top) {
+            this.right = right;
+            this.floor = floor;
+            this.top = top - floor;
+            this.balcony = ledge - floor;
+            this.towardA = right ? Direction.EAST : Direction.WEST;
+            this.towardB = right ? Direction.NORTH : Direction.SOUTH;
+        }
+
+        int x(int a) {
+            return right ? 40 + a : -29 - a;
+        }
+
+        int z(int b) {
+            return right ? -29 - b : 40 + b;
+        }
+
+        void put(int a, int h, int b, BlockState state) {
+            plan.set(x(a), floor + h, z(b), state);
+        }
+
+        void clear(int a, int h, int b) {
+            air(x(a), floor + h, z(b));
+        }
+
+        BlockPos pos(int a, int h, int b) {
+            return new BlockPos(x(a), floor + h, z(b));
+        }
+
+        void fill(int a0, int a1, int h0, int h1, int b0, int b1, BlockState state) {
+            for (int a = a0; a <= a1; a++) {
+                for (int b = b0; b <= b1; b++) {
+                    for (int h = h0; h <= h1; h++) {
+                        if (state.isAir()) {
+                            clear(a, h, b);
+                        } else {
+                            put(a, h, b, state);
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Salle : interieur a0..a1, b0..b1, sol a la hauteur h0, plafond a h1. */
+        void room(int a0, int a1, int b0, int b1, int h0, int h1, boolean big) {
+            for (int a = a0 - 1; a <= a1 + 1; a++) {
+                for (int b = b0 - 1; b <= b1 + 1; b++) {
+                    final boolean wall = a < a0 || a > a1 || b < b0 || b > b1;
+                    final int along = a < a0 || a > a1 ? b - b0 : a - a0;
+                    put(a, h0 - 1, b, smooth);
+                    // dans les grandes salles, les lampes des murs n'eclairent pas le milieu : il y en a aussi dans le dallage
+                    put(a, h0, b, wall ? smooth : big && (a - a0) % 9 == 4 && (b - b0) % 9 == 4 ? lamp : paving);
+                    put(a, h1, b, tiles);
+                    for (int h = h0 + 1; h < h1; h++) {
+                        if (!wall) {
+                            clear(a, h, b);
+                        } else {
+                            final boolean light = big ? along % 8 == 4 && (h == h0 + 4 || h == h0 + 13 || h == h0 + 21) : along % 12 == 2 && h == h0 + 4;
+                            put(a, h, b, light ? lamp : h == h1 - 1 ? mossy : h == h1 - 2 || big && (h - h0) % 9 == 0 ? chiseled : along % 6 == 5 ? pillar : brick());
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Les six salles, les portes, l'entree depuis la corniche, le balcon et l'escalier. */
+        void shape(int last) {
+            room(0, 35, 0, 35, 0, top, true);
+            room(0, 16, 38, 54, 0, 9, false);
+            room(19, 35, 38, 54, 0, 9, false);
+            room(38, 54, 38, 54, 0, 9, false);
+            room(38, 54, 19, 35, 0, 9, false);
+            room(38, 54, 0, 16, last, last + 9, false);
+            final BlockState air = Blocks.AIR.defaultBlockState();
+            fill(7, 9, 1, 4, 36, 37, air);
+            fill(17, 18, 1, 4, 45, 47, air);
+            fill(36, 37, 1, 4, 45, 47, air);
+            fill(45, 47, 1, 4, 36, 37, air);
+            if (last == 0) {
+                fill(45, 47, 1, 4, 17, 18, air);
+            }
+            // cloison de l'alcove, au fond de la derniere salle
+            for (int a = 38; a <= 54; a++) {
+                for (int h = last + 1; h < last + 9; h++) {
+                    put(a, h, 4, h == last + 8 ? mossy : a % 6 == 4 ? pillar : brick());
+                }
+            }
+            put(40, last + 5, 1, lamp);
+            put(52, last + 5, 1, lamp);
+            // entree : tunnel depuis la corniche
+            tunnel();
+            for (int a = 0; a <= 6; a++) {
+                for (int b = 0; b <= 4; b++) {
+                    put(a, balcony, b, b == 4 || a == 6 && b > 3 ? mossy : tiles);
+                    put(a, balcony - 1, b, chiseled);
+                }
+            }
+            for (int k = 0; k < balcony; k++) {
+                for (int b = 0; b < 4; b++) {
+                    final int h = balcony - 1 - k;
+                    for (int g = 0; g <= h; g++) {
+                        put(7 + k, g, b, g == h ? smooth : g == 0 ? smooth : bricks);
+                    }
+                }
+            }
+        }
+
+        private void tunnel() {
+            for (int along = -9; along < 0; along++) {
+                for (int side = -1; side <= 5; side++) {
+                    final int a = right ? along : side, b = right ? side : along;
+                    if (hypot(x(a), z(b)) < R - 0.5) {
+                        continue;
+                    }
+                    for (int h = balcony - 1; h <= balcony + 8; h++) {
+                        final boolean wall = side < 0 || side > 4 || h <= balcony || h > balcony + 6;
+                        if (wall) {
+                            put(a, h, b, h <= balcony ? tiles : side < 0 || side > 4 ? pillar : chiseled);
+                        } else {
+                            clear(a, h, b);
+                        }
+                    }
+                }
+            }
+            // percee du mur de la salle et du mur du lac
+            for (int side = 0; side <= 4; side++) {
+                for (int h = balcony + 1; h <= balcony + 6; h++) {
+                    clear(right ? -1 : side, h, right ? side : -1);
+                    clear(right ? -2 : side, h, right ? side : -2);
+                }
+                put(right ? -1 : side, balcony, right ? side : -1, tiles);
+            }
+        }
+
+        /** Grille de cette ouverture, dans l'un des murs. */
+        void bars(String name, int a0, int a1, int h0, int h1, int b0, int b1) {
+            for (int a = a0; a <= a1; a++) {
+                for (int b = b0; b <= b1; b++) {
+                    for (int h = h0; h <= h1; h++) {
+                        gate(name, x(a), floor + h, z(b), grille);
+                    }
+                }
+            }
+        }
+
+        void pond(int a0, int a1, int b0, int b1) {
+            for (int a = a0; a <= a1; a++) {
+                for (int b = b0; b <= b1; b++) {
+                    put(a, 0, b, water);
+                    put(a, -1, b, smooth);
+                    put(a, -2, b, smooth);
+                }
+            }
+        }
+
+        void curtain(List<BlockPos> into, int a0, int a1, int h1, int b) {
+            for (int a = a0; a <= a1; a++) {
+                for (int h = 1; h <= h1; h++) {
+                    put(a, h, b, fall);
+                    into.add(pos(a, h, b));
+                    plan.dynamic.add(pos(a, h, b));
+                }
+            }
+        }
+
+        void smallValve(List<BlockPos> into, int a, int b, Direction facing) {
+            put(a, 1, b, chiseled);
+            final BlockPos p = pos(a, 2, b);
+            valve(p.getX(), p.getY(), p.getZ(), facing);
+            into.add(p);
+        }
+
+        void crabs(int a, int h, int b) {
+            for (int i = 0; i < 3; i++) {
+                plan.mobs.put(pos(a + i * 2 - 2, h, b + i % 2 * 2), TheRift.id("moss_crab"));
+            }
+        }
+
+        void jar(int a, int h, int b) {
+            plan.mobs.put(pos(a, h, b), TheRift.id("spitting_jar"));
+        }
+
+        /** Vanne de l'aile, coffre et raccourci vers la grande salle, derriere la cloison. */
+        void alcove(int wing, int last, boolean shortcut) {
+            final BlockPos v = pos(46, last, 1);
+            greatValve(wing, v.getX(), v.getY(), v.getZ(), towardB);
+            final BlockPos c = pos(50, last + 1, 1);
+            chest(c.getX(), c.getY(), c.getZ(), towardB, "wing");
+            if (shortcut) {
+                bars("lesson" + wing, 36, 37, last + 1, last + 4, 1, 3);
+            }
+        }
+    }
+
+    /** Premier etage : deux aqueducs superposes, trois courants a couper, une salle ou l'on ferme deux vannes en sautant de socle en socle. */
+    private void canals(Wing w) {
+        w.shape(0);
+        aqueduct(w, 11, 20, true);
+        aqueduct(w, 26, 12, false);
+        w.pond(0, 35, 22, 24);
+        // trois courants coupent la salle devant la porte du fond ; chaque vanne en change deux
+        for (int i = 0; i < 3; i++) {
+            w.curtain(plan.curtains.get(i), 0, 25, 7, 27 + i * 3);
+        }
+        for (int a = 0; a <= 25; a++) {
+            for (int i = 0; i < 3; i++) {
+                w.put(a, 8, 27 + i * 3, chiseled);
+            }
+        }
+        w.fill(26, 26, 1, 8, 25, 35, bricks);
+        w.fill(27, 35, 1, 8, 25, 25, bricks);
+        w.smallValve(plan.curtainValves, 6, 19, w.towardB.getOpposite());
+        w.smallValve(plan.curtainValves, 14, 19, w.towardB.getOpposite());
+        w.smallValve(plan.curtainValves, 22, 19, w.towardB.getOpposite());
+        w.bars("canals", 7, 9, 1, 4, 36, 36);
+        w.crabs(20, 1, 6);
+        w.crabs(30, 1, 16);
+        // salles : barque, rideau et son secret, puits aux quatre piles, cascade et jarre
+        w.pond(1, 15, 44, 49);
+        w.put(6, 0, 46, plank);
+        w.put(7, 0, 46, plank);
+        w.put(7, 0, 47, plank);
+        w.put(10, 0, 45, plank);
+        w.jar(14, 1, 52);
+        w.curtain(new ArrayList<>(), 24, 30, 5, 53);
+        final BlockPos s = w.pos(27, 1, 55);
+        secret(1, s.getX(), s.getY(), s.getZ(), w.towardB.getOpposite());
+        final BlockPos c = w.pos(21, 1, 41);
+        chest(c.getX(), c.getY(), c.getZ(), w.towardB, "room");
+        w.crabs(29, 1, 44);
+        w.pond(42, 50, 42, 50);
+        for (int[] p : new int[][]{{44, 44}, {48, 48}, {44, 48}, {48, 44}}) {
+            w.fill(p[0], p[0], 0, 3, p[1], p[1], pillar);
+        }
+        w.jar(46, 0, 46);
+        w.put(46, -1, 46, smooth);
+        w.put(46, 0, 46, smooth);
+        w.pond(40, 43, 19, 35);
+        w.jar(51, 1, 27);
+        w.crabs(49, 1, 31);
+        // epreuve : deux vannes, cinq socles, l'eau monte
+        for (int[] p : new int[][]{{40, 14}, {43, 10}, {47, 12}, {50, 8}, {53, 12}}) {
+            w.fill(p[0], p[0], 1, 3, p[1], p[1], pillar);
+            w.put(p[0], 4, p[1], mossy);
+        }
+        final List<BlockPos> marks = new ArrayList<>();
+        for (int[] p : new int[][]{{40, 6}, {52, 6}}) {
+            w.fill(p[0], p[0], 1, 3, p[1], p[1], pillar);
+            final BlockPos v = w.pos(p[0], 4, p[1]);
+            valve(v.getX(), v.getY(), v.getZ(), w.towardB);
+            marks.add(v);
+        }
+        w.bars("lesson1", 45, 47, 1, 4, 4, 4);
+        plan.lessons[1] = lesson(w, 0, marks);
+        w.alcove(1, 0, true);
+    }
+
+    private ReefPlan.Lesson lesson(Wing w, int last, List<BlockPos> marks) {
+        final BlockPos p = w.pos(38, last + 1, 5), q = w.pos(54, last + 8, 16);
+        return new ReefPlan.Lesson(new BlockPos(Math.min(p.getX(), q.getX()), p.getY(), Math.min(p.getZ(), q.getZ())),
+                new BlockPos(Math.max(p.getX(), q.getX()), q.getY(), Math.max(p.getZ(), q.getZ())), marks, w.pos(46, last + 1, last == 0 ? 20 : 16));
+    }
+
+    private void aqueduct(Wing w, int at, int height, boolean alongA) {
+        for (int t = 0; t < 36; t++) {
+            for (int n = 0; n < 5; n++) {
+                final double q = (t % 12 - 6) / 5.0;
+                final int open = Math.abs(q) < 1 ? (int) (height - 4 - Math.round((1 - Math.sqrt(1 - q * q)) * 5)) : 0;
+                for (int k = 1; k <= height; k++) {
+                    if (k <= open && t % 12 != 0) {
+                        continue;
+                    }
+                    final BlockState b = k == height ? n == 0 || n == 4 ? mossy : water : k == height - 1 ? chiseled : t % 12 == 0 ? pillar : brick();
+                    if (alongA) {
+                        w.put(t, k, at + n, b);
+                    } else {
+                        w.put(at + n, k, t, b);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Deuxieme etage : la grande roue de 24 blocs, trois roues a lancer de la plus petite a la plus grande, puis la boule et le mur fissure. */
+    private void wheels(Wing w) {
+        w.shape(0);
+        w.pond(0, 35, 12, 20);
+        final Direction across = w.towardB;
+        for (int[] q : new int[][]{{29, 4, 27, 3}, {27, 6, 31, 5}, {17, 13, 14, 11}}) {
+            final BlockPos p = w.pos(q[0], q[1], q[2]);
+            plan.set(p.getX(), p.getY(), p.getZ(), ReefDungeonContent.WHEEL.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, across)
+                    .setValue(ReefDungeonContent.WheelBlock.TURNING, false).setValue(ReefDungeonContent.WheelBlock.SIZE, q[3]));
+            plan.wheels.add(p);
+            plan.dynamic.add(p);
+            for (int side = -1; side <= 1; side += 2) {
+                for (int h = 1; h <= q[1]; h++) {
+                    w.put(q[0], h, q[2] + side * (q[3] > 8 ? 4 : 2), h == q[1] ? bronze : pillar);
+                }
+            }
+        }
+        // conduite haute qui arrive sur la grande roue
+        for (int a = 0; a <= 8; a++) {
+            for (int b = 12; b <= 16; b++) {
+                w.put(a, 24, b, b == 12 || b == 16 ? mossy : water);
+                w.put(a, 23, b, chiseled);
+            }
+        }
+        w.put(8, 24, 13, chiseled);
+        w.put(8, 24, 14, chiseled);
+        w.put(8, 24, 15, chiseled);
+        w.smallValve(plan.wheelValves, 24, 23, w.towardB.getOpposite());
+        w.smallValve(plan.wheelValves, 32, 23, w.towardB.getOpposite());
+        w.smallValve(plan.wheelValves, 8, 23, w.towardB.getOpposite());
+        // plates-formes suspendues
+        for (int[] q : new int[][]{{31, 6, 10}, {4, 30, 7}}) {
+            w.fill(q[0] - 2, q[0] + 2, q[2], q[2], q[1] - 2, q[1] + 2, plank);
+            w.fill(q[0], q[0], q[2] + 1, 25, q[1], q[1], bronze);
+        }
+        w.bars("wheels", 7, 9, 1, 4, 36, 36);
+        w.crabs(28, 1, 8);
+        w.crabs(14, 1, 30);
+        w.pond(5, 11, 38, 54);
+        w.put(7, 0, 46, plank);
+        w.put(8, 0, 46, plank);
+        w.put(9, 0, 46, plank);
+        w.jar(2, 1, 52);
+        // engrenages de bois, rideau et secret
+        for (int[] q : new int[][]{{22, 41, 2}, {26, 44, 4}, {31, 48, 2}}) {
+            w.fill(q[0] - 1, q[0] + 1, q[2], q[2], q[1] - 1, q[1] + 1, plank);
+        }
+        w.curtain(new ArrayList<>(), 24, 30, 5, 53);
+        final BlockPos s = w.pos(27, 1, 55);
+        secret(2, s.getX(), s.getY(), s.getZ(), w.towardB.getOpposite());
+        w.crabs(24, 1, 48);
+        for (int n = 0; n < 4; n++) {
+            w.fill(41 + n * 3, 41 + n * 3, 1, 2 + n, 42, 42, pillar);
+            w.put(41 + n * 3, 3 + n, 42, bronze);
+        }
+        final BlockPos c = w.pos(52, 1, 52);
+        chest(c.getX(), c.getY(), c.getZ(), w.towardB.getOpposite(), "room");
+        w.jar(42, 1, 51);
+        w.crabs(46, 1, 27);
+        w.jar(52, 1, 22);
+        // epreuve : la boule sort au-dessus de la porte, le mur fissure est en face
+        for (int a = 43; a <= 49; a++) {
+            for (int h = 1; h <= 5; h++) {
+                gate("lesson2", w.x(a), w.floor + h, w.z(4), cracked);
+            }
+        }
+        for (int a = 45; a <= 47; a++) {
+            for (int h = 6; h <= 8; h++) {
+                w.clear(a, h, 17);
+                w.put(a, h, 18, bronze);
+            }
+        }
+        w.fill(44, 48, 0, 0, 9, 12, chiseled);
+        plan.lessons[2] = lesson(w, 0, List.of(w.pos(46, 6, 16)));
+        w.alcove(2, 0, true);
+    }
+
+    /** Troisieme etage : un quartier entier sous l'eau, des poches d'air sous les plafonds, une salle a sec ou des crabes courent vers des coquilles. */
+    private void drowned(Wing w) {
+        w.shape(5);
+        final int level = WATER[3] - w.floor;
+        for (int[] h : new int[][]{{24, 6, 8, 8, 14}, {15, 7, 7, 7, 9}, {2, 16, 7, 8, 8}, {4, 27, 7, 7, 12}, {27, 17, 7, 7, 8}, {24, 27, 9, 7, 6}}) {
+            for (int i = 0; i < h[2]; i++) {
+                for (int j = 0; j < h[3]; j++) {
+                    final boolean edge = i == 0 || j == 0 || i == h[2] - 1 || j == h[3] - 1, corner = (i == 0 || i == h[2] - 1) && (j == 0 || j == h[3] - 1);
+                    for (int k = 1; k <= h[4]; k++) {
+                        if (!edge && k < h[4] || edge && !corner && (i + j) % 3 == 1 && k % 4 == 2) {
+                            continue;
+                        }
+                        w.put(h[0] + i, k, h[1] + j, k == h[4] ? mossy : corner ? pillar : brick());
+                    }
+                }
+            }
+            for (int k = 1; k < 4; k++) {
+                w.clear(h[0] + h[2] / 2, k, h[1] + h[3] - 1);
+                w.clear(h[0] + h[2] / 2, k, h[1]);
+            }
+        }
+        for (int k = 1; k < 11; k++) {
+            w.fill(17, 18, k, k, 19, 20, k == 10 ? lamp : pillar);
+        }
+        // l'eau, partout sauf la salle a sec ; poches d'air pres des plafonds
+        for (int a = 0; a <= 54; a++) {
+            for (int b = 0; b <= 54; b++) {
+                final boolean big = a <= 35 && b <= 35, last = a >= 38 && b <= 16;
+                for (int h = 1; h <= (big ? level : 8); h++) {
+                    final boolean pocket = !big && h > 6 && a % 19 > 5 && a % 19 < 11 && (b - 38 + 57) % 19 > 5 && (b - 38 + 57) % 19 < 11;
+                    if (!last && !pocket && plan.code(w.x(a), w.floor + h, w.z(b)) == ReefPlan.AIR) {
+                        w.put(a, h, b, water);
+                    }
+                }
+            }
+        }
+        for (int[] c : new int[][]{{8, 46}, {27, 46}, {46, 46}, {46, 27}}) {
+            w.put(c[0], 8, c[1], lamp);
+            for (int[] p : new int[][]{{-5, -5}, {5, -5}, {-5, 5}, {5, 5}}) {
+                w.fill(c[0] + p[0], c[0] + p[0], 1, 3 + (p[0] + 2 * p[1] + c[0]) % 3 + 2, c[1] + p[1], c[1] + p[1], pillar);
+            }
+        }
+        final BlockPos c = w.pos(8, 1, 52);
+        chest(c.getX(), c.getY(), c.getZ(), w.towardB.getOpposite(), "room");
+        final BlockPos s = w.pos(27, 1, 55);
+        secret(3, s.getX(), s.getY(), s.getZ(), w.towardB.getOpposite());
+        w.fill(26, 28, 1, 3, 54, 54, water);
+        w.fill(26, 28, 1, 3, 55, 55, water);
+        // passage noye sous la salle a sec, et le trou par ou l'on sort de l'eau
+        for (int b = 11; b <= 18; b++) {
+            for (int a = 44; a <= 48; a++) {
+                for (int h = 0; h <= 4; h++) {
+                    final boolean wall = a == 44 || a == 48 || h == 0 || b == 11;
+                    if (!(b > 16 && wall)) {
+                        w.put(a, h, b, wall ? h == 0 ? paving : bricks : water);
+                    }
+                }
+            }
+        }
+        w.fill(45, 47, 1, 4, 17, 18, water);
+        w.fill(45, 47, 5, 5, 12, 14, water);
+        for (int a = 44; a <= 48; a++) {
+            w.put(a, 5, 11, mossy);
+            w.put(a, 5, 15, mossy);
+        }
+        w.bars("lesson3", 45, 47, 6, 9, 4, 4);
+        plan.lessons[3] = lesson(w, 5, List.of(w.pos(40, 6, 7), w.pos(52, 6, 7), w.pos(52, 6, 15), w.pos(41, 6, 15), w.pos(50, 6, 11), w.pos(42, 6, 11)));
+        w.alcove(3, 5, false);
+    }
+
+    // --- Passages ---
+
+    /** Tour d'escalier dans le mur du lac : de la surface au fond, une porte par corniche, grillee tant que l'eau n'est pas descendue. */
+    private void tower() {
+        final int cx = 54, h = 4;
+        for (int x = cx - h - 1; x <= cx + h + 1; x++) {
+            for (int z = -h - 1; z <= h + 1; z++) {
+                final boolean wall = Math.abs(x - cx) > h || Math.abs(z) > h, corner = Math.abs(x - cx) > h && Math.abs(z) > h;
+                for (int y = FLOOR - 1; y <= SURFACE + 9; y++) {
+                    if (wall && y <= SURFACE) {
+                        plan.set(x, y, z, corner ? pillar : y % 15 == 7 ? chiseled : brick());
+                    } else if (wall && (corner || y > SURFACE + 7)) {
+                        plan.set(x, y, z, y > SURFACE + 7 ? mossy : pillar);
+                    } else if (y <= FLOOR) {
+                        plan.set(x, y, z, paving);
+                    } else if (y == SURFACE + 9) {
+                        plan.set(x, y, z, tiles);
+                    } else {
+                        air(x, y, z);
+                    }
+                }
+            }
+        }
+        spiral(cx, 0, h, FLOOR + 1, SURFACE + 1, 7.5, Math.PI, LEDGE[0] + 1);
+        for (int i = 0; i < 4; i++) {
+            final int level = i < 3 ? LEDGE[i] : FLOOR;
+            for (int z = -1; z <= 1; z++) {
+                for (int y = level + 1; y <= level + 4; y++) {
+                    for (int x = R - 1; x <= cx - h - 1; x++) {
+                        if (hypot(x, z) >= R) {
+                            air(x, y, z);
+                        }
+                    }
+                    gate("tower" + i, cx - h - 1, y, z, grille);
+                }
+                for (int x = R - 1; x < cx - h; x++) {
+                    plan.set(x, level, z, tiles);
+                }
+            }
+            plan.set(cx - h - 2, level + 5, 0, lamp);
+        }
+    }
+
+    /**
+     * Escalier en colimacon a demi-marches, sans saut : tour carree de demi-cote {@code h} autour d'une pile, un tour tous les {@code rise}
+     * blocs, au niveau {@code anchor} dans la direction {@code from}.
+     */
+    private void spiral(int cx, int cz, int h, int y0, int y1, double rise, double from, int anchor) {
+        for (int x = -h; x <= h; x++) {
+            for (int z = -h; z <= h; z++) {
+                if (Math.max(Math.abs(x), Math.abs(z)) < 2) {
+                    for (int y = y0; y < y1; y++) {
+                        plan.set(cx + x, y, cz + z, y % 8 == 0 && Math.abs(x) + Math.abs(z) == 1 ? lamp : pillar);
+                    }
+                    continue;
+                }
+                final double turn = Mth.positiveModulo((Math.atan2(z, x) - from) / (Math.PI * 2), 1.0);
+                for (double t = anchor + turn * rise - 40 * rise; t < y1 + rise; t += rise) {
+                    final double top = Math.floor(t * 2 + 0.25) / 2;
+                    if (top <= y0 || top > y1) {
+                        continue;
+                    }
+                    final int full = (int) Math.floor(top);
+                    plan.set(cx + x, full - 1, cz + z, smooth);
+                    if (top > full) {
+                        plan.set(cx + x, full, cz + z, slab);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Porte du fond, antichambre et escalier vers l'arene. */
+    private void descent() {
+        for (int x = 28; x <= 70; x++) {
+            for (int z = 28; z <= 70; z++) {
+                final double u = (x + z) / SQRT2, v = (x - z) / SQRT2, w = Math.abs(v);
+                if (u < R - 1 || u > 84 || w > 9.4) {
+                    continue;
+                }
+                final boolean hall = u >= 50 && u < 61;
+                final double floor = u < 61 ? FLOOR : Math.max(AY, FLOOR - (u - 61) * 0.75);
+                final double inner = hall ? 8 : 5.2;
+                if (w > inner + 1.4 || hypot(x, z) < R) {
+                    continue;
+                }
+                final int base = (int) Math.floor(floor);
+                final boolean wall = w > inner;
+                final int height = hall ? 9 : u < 50 ? 8 : u < 66 ? 8 : wall ? 2 : 14;
+                for (int y = base - 3; y <= base; y++) {
+                    plan.set(x, y, z, y == base ? wall ? mossy : tiles : smooth);
+                }
+                if (!wall && floor > base + 0.5) {
+                    plan.set(x, base + 1, z, slab);
+                }
+                for (int y = base + 1; y <= base + height; y++) {
+                    final boolean step = y == base + 1 && !wall && floor > base + 0.5;
+                    if (wall || y == base + height && u < 66) {
+                        plan.set(x, y, z, y == base + height ? mossy : Math.floorMod(Math.round(u), 5) == 0 ? pillar : brick());
+                    } else if (!step) {
+                        air(x, y, z);
+                    }
+                }
+                if (wall && u >= 66 && Math.floorMod(Math.round(u), 6) == 0) {
+                    for (int y = base + 3; y < base + 7; y++) {
+                        plan.set(x, y, z, y == base + 6 ? lamp : pillar);
+                    }
+                }
+                if (hall && !wall && w > 6.6 && Math.floorMod(Math.round(u), 4) == 0) {
+                    plan.set(x, base + 4, z, lamp);
+                }
+            }
+        }
+        for (int x = 28; x <= 38; x++) {
+            for (int z = 28; z <= 38; z++) {
+                final double u = (x + z) / SQRT2, w = Math.abs(x - z) / SQRT2, d = hypot(x, z);
+                if (d >= R && u < R + 5 && w <= 9) {
+                    for (int y = FLOOR + 1; y <= FLOOR + 14; y++) {
+                        if (w < 5.2 && y < FLOOR + 9) {
+                            gate(BOTTOM, x, y, z, d < R + 1.6 ? chiseled : bricks);
+                        } else {
+                            plan.set(x, y, z, y == FLOOR + 14 ? mossy : y == FLOOR + 13 ? chiseled : w > 7.6 || w < 6.4 ? pillar : bronze);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // --- Arenes ---
+
+    private void arena() {
+        final int reach = AR + 3;
+        for (int x = -reach; x <= reach; x++) {
+            for (int z = -reach; z <= reach; z++) {
+                final double d = hypot(x, z);
+                final int px = AX + x, pz = AZ + z;
+                if (d < AR + 0.5) {
+                    final boolean ring = Math.abs(d - 12) < 0.6 || Math.abs(d - 30) < 0.6;
+                    plan.set(px, AY, pz, d < 3 ? smooth : ring ? chiseled : d > AR - 3 ? tiles : paving);
+                    final int bottom = AY - (int) (4 + 15 * Math.sqrt(Math.max(0, 1 - sq(d / (AR + 1)))) + 4 * noise(x, z, 5, 9));
+                    for (int y = AY - 1; y > Math.max(bottom, ReefPlan.MIN_Y); y--) {
+                        plan.set(px, y, pz, y > AY - 3 ? bricks : noise(x + y, z, 5, 7) > 0.65 ? mossStone : stone);
+                    }
+                    for (int y = AY + 1; y < AY + 40; y++) {
+                        air(px, y, pz);
+                    }
+                } else if (d < AR + 2.6) {
+                    final int rib = Math.floorMod(Math.round(Math.atan2(z, x) * 36), 9);
+                    for (int y = AY - 3; y <= AY + 7; y++) {
+                        plan.set(px, y, pz, y == AY + 7 ? mossy : y == AY + 6 ? chiseled : rib == 0 ? pillar : brick());
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < 8; i++) {
+            final double a = (i * 45 + 22.5) * RAD;
+            final int cx = AX + (int) Math.round(23 * Math.cos(a)), cz = AZ + (int) Math.round(23 * Math.sin(a));
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    for (int k = 1; k <= PLINTH; k++) {
+                        plan.set(cx + x, AY + k, cz + z, k == PLINTH ? mossy : k == PLINTH - 1 ? chiseled : k == 3 && Math.abs(x) == 2 && Math.abs(z) == 2 ? lamp : pillar);
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            final int mx = MOUTHS[i][0], mz = MOUTHS[i][1];
+            final boolean alongZ = Math.abs(mx) > Math.abs(mz);
+            final int sx = alongZ ? Integer.signum(mx) : 0, sz = alongZ ? 0 : Integer.signum(mz);
+            for (int s = -5; s <= 5; s++) {
+                for (int e = -1; e < 3; e++) {
+                    final int x = AX + mx + (alongZ ? sx * e : s), z = AZ + mz + (alongZ ? s : sz * e);
+                    for (int k = -2; k <= 14; k++) {
+                        if (e == -1 && (Math.abs(s) < 4 || k < 1)) {
+                            continue;
+                        }
+                        final boolean mouth = Math.abs(s) <= 2 && k >= 4 && k <= 11 && e < 2;
+                        plan.set(x, AY + k, z, mouth ? e == 0 ? grille : bronze : k == 14 ? mossy : k == 13 ? chiseled : Math.abs(s) >= 4 ? pillar : brick());
+                    }
+                }
+            }
+            final BlockPos v = arenaValve(i);
+            plan.set(v.getX(), v.getY() - 3, v.getZ(), pillar);
+            plan.set(v.getX(), v.getY() - 2, v.getZ(), pillar);
+            plan.set(v.getX(), v.getY() - 1, v.getZ(), chiseled);
+            valve(v.getX(), v.getY(), v.getZ(), alongZ ? mx > 0 ? Direction.WEST : Direction.EAST : mz > 0 ? Direction.NORTH : Direction.SOUTH);
+        }
+        // porte de l'arene et grille de la salle de la fontaine
+        for (int x = -reach; x <= reach; x++) {
+            for (int z = -reach; z <= reach; z++) {
+                final double d = hypot(x, z), u = (x + z) / SQRT2, w = Math.abs(x - z) / SQRT2;
+                if (d < AR + 0.5 || d >= AR + 2.6 || w > 7.4) {
+                    continue;
+                }
+                for (int k = 1; k <= 11; k++) {
+                    if (w < 5 && k <= 8) {
+                        if (u < 0) {
+                            air(AX + x, AY + k, AZ + z);
+                            plan.gate(ARENA).add(new BlockPos(AX + x, AY + k, AZ + z));
+                            plan.dynamic.add(new BlockPos(AX + x, AY + k, AZ + z));
+                        } else if (k <= 6 && w < 3) {
+                            gate(FOUNTAIN, AX + x, AY + k, AZ + z, grille);
+                        }
+                    } else if (u < 0) {
+                        plan.set(AX + x, AY + k, AZ + z, k == 11 ? mossy : k == 10 ? chiseled : pillar);
+                    }
+                }
+                plan.set(AX + x, AY, AZ + z, tiles);
+            }
+        }
+        // crue : toutes les cases que l'eau remplira
+        for (int k = 1; k <= FLOOD; k++) {
+            for (int x = -AR; x <= AR; x++) {
+                for (int z = -AR; z <= AR; z++) {
+                    if (hypot(x, z) < AR + 0.5) {
+                        plan.dynamic.add(new BlockPos(AX + x, AY + k, AZ + z));
+                    }
+                }
+            }
+        }
+    }
+
+    /** Vanne de l'arene a cote de la bouche {@code i}. */
+    public static BlockPos arenaValve(int i) {
+        final int mx = MOUTHS[i][0], mz = MOUTHS[i][1];
+        final boolean alongZ = Math.abs(mx) > Math.abs(mz);
+        final int in = 5, side = 9;
+        return alongZ ? new BlockPos(AX + mx - Integer.signum(mx) * in, AY + 4, AZ + mz + side) : new BlockPos(AX + mx + side, AY + 4, AZ + mz - Integer.signum(mz) * in);
+    }
+
+    /** Salle de la fontaine des marees, derriere l'arene. */
+    private void fountainRoom() {
+        for (int x = 105; x <= 124; x++) {
+            for (int z = 105; z <= 124; z++) {
+                final double u = (x + z) / SQRT2 - (AX + AZ) / SQRT2, w = Math.abs(x - z) / SQRT2, d = hypot(x - AX, z - AZ);
+                if (d < AR + 2.6 || u > 51.5 || w > (u < 42 ? 4.4 : 7.4)) {
+                    continue;
+                }
+                final boolean wall = u > 50 || w > (u < 42 ? 3 : 6) || u >= 42 && u < 43.4 && w > 3;
+                for (int k = -5; k <= 8; k++) {
+                    plan.set(x, AY + k, z, k < 0 ? k > -3 ? bricks : stone : k == 0 ? tiles : k == 8 ? mossy : wall ? k == 7 ? chiseled : k == 3 && w < 1 ? lamp : brick() : Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        final BlockPos p = fountain();
+        plan.set(p.getX(), p.getY(), p.getZ(), ReefDungeonContent.FOUNTAIN.get().defaultBlockState());
+        plan.dynamic.add(p);
+        chest(p.getX() + 3, p.getY(), p.getZ() - 3, Direction.NORTH, "fountain");
+        plan.set(p.getX() - 3, p.getY(), p.getZ() + 3, lamp);
+    }
+
+    public static BlockPos fountain() {
+        return new BlockPos(AX + 33, AY + 1, AZ + 33);
+    }
+
+    /** Nuages sous l'arene, et marches de nuage jusqu'au haut du mur. */
+    private void clouds() {
+        for (int x = -56; x <= 44; x++) {
+            for (int z = -56; z <= 44; z++) {
+                final double d = hypot(x, z);
+                final int px = AX + x, pz = AZ + z;
+                if (d > AR + 3 && d < AR + 13 + 5 * noise(x, z, 9, 12) && ReefSite.bay(px, pz, site.seed()) > 0) {
+                    final int y = AY - 13 + (int) Math.round(noise(x, z, 12, 13) * 3);
+                    for (int k = 0; k < 2; k++) {
+                        if (free(px, y - k, pz)) {
+                            plan.set(px, y - k, pz, cloud);
+                        }
+                    }
+                }
+            }
+        }
+        for (int s = 0; s <= 21; s++) {
+            final double a = (170 + s * 4.2) * RAD; // vers l'entree
+            for (double r = AR + 3; r <= AR + 6; r += 0.5) {
+                for (double q = -0.03; q <= 0.05; q += 0.01) {
+                    final int x = (int) Math.round(AX + r * Math.cos(a + q)), z = (int) Math.round(AZ + r * Math.sin(a + q));
+                    if (free(x, AY - 12 + s, z)) {
+                        plan.set(x, AY - 12 + s, z, cloud);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Citerne de l'Ermite des profondeurs, escalier qui y mene et jardin de nacre. */
+    private void cistern() {
+        for (int x = -CR - 3; x <= CR + 3; x++) {
+            for (int z = -CR - 3; z <= CR + 3; z++) {
+                final double d = hypot(x, z), an = Math.atan2(z, x);
+                if (d < CR + 0.5) {
+                    plan.set(x, CY, z, d < 5 ? d < 4 ? grille : bronze : Math.abs(d - 14) < 0.6 || Math.abs(d - 26) < 0.6 ? smooth : d > CR - 4 ? tiles : paving);
+                    plan.set(x, CY - 1, z, smooth);
+                    for (int y = CY + 1; y < CTOP; y++) {
+                        air(x, y, z);
+                    }
+                    plan.set(x, CTOP, z, d % 10 < 1.5 ? chiseled : tiles);
+                    plan.set(x, CTOP + 1, z, smooth);
+                } else if (d < CR + 2.6) {
+                    final double rib = Mth.positiveModulo(an / (Math.PI / 14), 1.0);
+                    for (int y = CY - 1; y <= CTOP + 1; y++) {
+                        plan.set(x, y, z, rib > 0.86 ? pillar : y == CY + 18 || y == CTOP - 1 ? chiseled : y == CY + 11 && Math.abs(rib - 0.43) < 0.1 ? lamp : brick());
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < 10; i++) {
+            final BlockPos c = column(i);
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    if (Math.abs(x) == 2 && Math.abs(z) == 2) {
+                        continue;
+                    }
+                    for (int y = CY + 1; y <= CY + columnHeight(i); y++) {
+                        final int k = y - CY;
+                        plan.set(c.getX() + x, y, c.getZ() + z, k == 1 || k == columnHeight(i) ? mossy : k == 12 ? lamp : pillar);
+                    }
+                }
+            }
+        }
+        for (int[] b : BELLS) {
+            for (int s = -1; s <= 1; s += 2) {
+                for (int k = 1; k <= 13; k++) {
+                    plan.set(b[0] + s * 4, CY + k, b[1] - s * 4, k > 12 ? mossy : pillar);
+                }
+            }
+            for (int t = -4; t <= 4; t++) {
+                plan.set(b[0] + t, CY + 13, b[1] - t, chiseled);
+                plan.set(b[0] + t, CY + 14, b[1] - t, mossy);
+                plan.set(b[0] + t + 1, CY + 14, b[1] - t, mossy);
+            }
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    final double d = hypot(x, z);
+                    for (int k = 0; k < 8; k++) {
+                        final double r = k == 0 ? 3.4 : k < 3 ? 2.9 : k < 6 ? 2.3 : 1.5;
+                        if (d <= r && (d > r - 1.3 || k == 7)) {
+                            plan.set(b[0] + x, CY + 5 + k, b[1] + z, bronze);
+                        }
+                    }
+                }
+            }
+            plan.set(b[0], CY + 4, b[1], ReefDungeonContent.BELL.get().defaultBlockState());
+            plan.dynamic.add(new BlockPos(b[0], CY + 4, b[1]));
+        }
+        // escalier : sous la dalle du temple, tunnel vers le nord, colimacon, porte de la citerne
+        for (int z = -7; z >= SHAFT_Z + 5; z--) {
+            final double floor = Math.max(TUNNEL, FLOOR + 0.5 - (-7 - z) * 1.0);
+            final int base = (int) Math.floor(floor);
+            for (int x = -3; x <= 3; x++) {
+                final boolean wall = Math.abs(x) == 3;
+                for (int y = base - 1; y <= (z < -14 ? TUNNEL + 5 : FLOOR); y++) {
+                    if (y == FLOOR && !wall && z >= -13) {
+                        continue; // la dalle
+                    }
+                    if (wall || y <= base || y == TUNNEL + 5 && z < -14) {
+                        plan.set(x, y, z, y == base && !wall ? smooth : Math.floorMod(z, 6) == 0 ? pillar : bricks);
+                    } else {
+                        air(x, y, z);
+                    }
+                }
+                if (Math.abs(x) == 3 && Math.floorMod(z, 6) == 3 && z < -14) {
+                    plan.set(x, TUNNEL + 3, z, lamp);
+                }
+            }
+        }
+        final int h = 4;
+        for (int x = -h - 1; x <= h + 1; x++) {
+            for (int z = SHAFT_Z - h - 1; z <= SHAFT_Z + h + 1; z++) {
+                final boolean wall = Math.abs(x) > h || Math.abs(z - SHAFT_Z) > h;
+                for (int y = CY - 1; y <= TUNNEL + 6; y++) {
+                    if (wall || y <= CY || y == TUNNEL + 6) {
+                        plan.set(x, y, z, y <= CY ? paving : brick());
+                    } else {
+                        air(x, y, z);
+                    }
+                }
+            }
+        }
+        spiral(0, SHAFT_Z, h, CY + 1, TUNNEL + 1, 7, Math.PI / 2, CY + 1);
+        for (int x = -2; x <= 2; x++) {
+            for (int y = 1; y <= 4; y++) {
+                air(x, TUNNEL + y, SHAFT_Z + h + 1);
+            }
+            plan.set(x, TUNNEL, SHAFT_Z + h + 1, smooth);
+            for (int z = SHAFT_Z + h + 1; z <= -CR + 1; z++) {
+                for (int y = -1; y <= 6; y++) {
+                    if (hypot(x, z) < CR + 0.5) {
+                        continue;
+                    }
+                    final boolean wall = false;
+                    if (y <= 0 || wall) {
+                        plan.set(x, CY + y, z, tiles);
+                    } else if (y == 6) {
+                        plan.set(x, CY + y, z, chiseled);
+                    } else {
+                        air(x, CY + y, z);
+                    }
+                }
+            }
+        }
+        pearlGarden();
+    }
+
+    public static BlockPos column(int i) {
+        final double a = (i * 36 + 9) * RAD;
+        return new BlockPos((int) Math.round(31 * Math.cos(a)), CY, (int) Math.round(31 * Math.sin(a)));
+    }
+
+    /** Colonnes hautes au fond, brisees devant. */
+    public static int columnHeight(int i) {
+        final BlockPos c = column(i);
+        return c.getX() + c.getZ() > 4 ? i % 2 == 0 ? 5 : 8 : CTOP - CY - 1;
+    }
+
+    private void pearlGarden() {
+        final int gx = -57, gz = 16;
+        for (int x = -15; x <= 15; x++) {
+            for (int z = -13; z <= 13; z++) {
+                final double d = hypot(x / 15.0, z / 13.0) + 0.16 * (noise(gx + x, gz + z, 6, 70) - 0.5);
+                if (d > 1 || hypot(gx + x, gz + z) < CR + 3) {
+                    continue;
+                }
+                final int roof = CY + 4 + (int) (9 * Math.sqrt(Math.max(0, 1 - d * d)));
+                plan.set(gx + x, CY, gz + z, noise(x, z, 5, 71) > 0.6 ? gravel : sand);
+                plan.set(gx + x, CY - 1, gz + z, sandstone);
+                for (int y = CY + 1; y < roof; y++) {
+                    air(gx + x, y, gz + z);
+                }
+                plan.set(gx + x, roof, gz + z, noise(x, z, 4, 72) > 0.72 ? lamp : coral());
+            }
+        }
+        for (int x = -45; x <= -37; x++) {
+            for (int z = 12; z <= 20; z++) {
+                final double d = hypot(x, z);
+                if (d < CR + 0.5) {
+                    continue;
+                }
+                for (int k = 1; k <= 8; k++) {
+                    final int e = Math.abs(z - 16);
+                    if (e > 3 || k == 8) {
+                        plan.set(x, CY + k, z, k == 8 ? mossy : pillar);
+                    } else if (d < CR + 1.7) {
+                        gate(PEARLS, x, CY + k, z, grille);
+                    } else {
+                        air(x, CY + k, z);
+                    }
+                }
+                plan.set(x, CY, z, tiles);
+            }
+        }
+        for (int i = 0; i < 9; i++) {
+            final double a = i * 40 * RAD;
+            final int x = gx + (int) Math.round(9 * Math.cos(a)) - 1, z = gz + (int) Math.round(8 * Math.sin(a));
+            if (x > -47 || i == 0) {
+                continue;
+            }
+            final Direction out = Direction.fromYRot(Math.toDegrees(Math.atan2(-(gx - x), gz - z)));
+            plan.set(x, CY + 1, z, ReefDungeonContent.SHELL.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, out));
+            plan.shells.add(new BlockPos(x, CY + 1, z));
+            plan.dynamic.add(new BlockPos(x, CY + 1, z));
+        }
+        for (int i = 0; i < 12; i++) {
+            final int x = gx + random.nextInt(22) - 12, z = gz + random.nextInt(18) - 9;
+            if (plan.code(x, CY, z) > ReefPlan.LAKE && free(x, CY + 1, z) && plan.code(x, CY + 1, z) == ReefPlan.AIR && x < -46) {
+                set(x, CY + 1, z, (random.nextBoolean() ? ReefContent.ROSE_CORAL : ReefContent.SEA_ANEMONE).get().defaultBlockState());
+            }
+        }
+    }
+}

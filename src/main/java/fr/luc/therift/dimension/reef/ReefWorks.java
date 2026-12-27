@@ -1,0 +1,651 @@
+package fr.luc.therift.dimension.reef;
+
+import fr.luc.therift.dimension.content.ParticleContent;
+import fr.luc.therift.dimension.content.DecoContent;
+import fr.luc.therift.dimension.content.ReefDungeonContent;
+import fr.luc.therift.dimension.content.SoundContent;
+import fr.luc.therift.dimension.network.NoticePayload;
+import fr.luc.therift.dimension.world.RiftWorld;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+
+/**
+ * Mecanique du donjon des recifs : quatre grandes vannes vident le lac etage par etage, chaque etage ouvre une aile, le fond ouvre
+ * l'arene. L'etat est dans {@link ReefData}, les blocs sont remis d'accord avec lui par {@link #refresh}. L'eau est posee sans
+ * reveiller ses voisines ({@link #QUIET}) : le lac ne coule nulle part.
+ */
+public final class ReefWorks {
+    static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    /** Ticks entre deux couches d'eau ; quarts de tour pour fermer une grande vanne. */
+    private static final int LAYER_TICKS = 10, GREAT_TURNS = 4, ACTIVE = 170, REFRESH_TICKS = 40;
+    private static final long SHELL_TICKS = 72000;
+    /** Rideaux que change chaque petite vanne. */
+    private static final int[] CURTAIN_MASKS = {3, 6, 1};
+    /** Allee seche sous l'eau revenue : du bas de l'escalier au temple, et a la porte de l'arene. */
+    private static final double[][] WALK = {{52, 0, 20, 0}, {40, 0, 38, 19}, {38, 19, 30, 30}, {30, 30, 38, 38}};
+    /** Tours deja donnes a une grande vanne. */
+    private static final Map<ReefSite, int[]> TURNS = new HashMap<>();
+
+    private ReefWorks() {
+    }
+
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
+            if (event.getLevel() instanceof ServerLevel level && RiftWorld.isRift(level)) {
+                tick(level);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, ReefWorks::onUse);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            TURNS.clear();
+            ReefLessons.clear();
+            ReefArena.clear();
+        });
+        ReefArena.register();
+    }
+
+    private static void tick(ServerLevel level) {
+        final Set<ReefSite> sites = new HashSet<>();
+        for (ServerPlayer player : level.players()) {
+            final ReefSite site = ReefSite.of(fr.luc.therift.dimension.world.GiantIslands.nearest(player.getBlockX(), player.getBlockZ()));
+            if (site != null && Math.hypot(player.getX() - site.cx(), player.getZ() - site.cz()) < ACTIVE) {
+                sites.add(site);
+            }
+        }
+        final long now = level.getGameTime();
+        for (ReefSite site : sites) {
+            final ReefPlan plan = ReefDungeon.plan(site);
+            final ReefData.State state = ReefData.get(level).of(site);
+            if (now % LAYER_TICKS == 0) {
+                flow(level, site, plan, state);
+            }
+            if (now % REFRESH_TICKS == 0) {
+                refresh(level, site);
+            }
+            if (now % 20 == 0) {
+                populate(level, site, plan, state);
+            }
+            current(level, site, plan, state);
+            ReefLessons.tick(level, site, plan, state);
+            ReefArena.tick(level, site, state);
+        }
+    }
+
+    // --- Le lac ---
+
+    static int valves(ReefData.State state) {
+        return Integer.bitCount(state.valves);
+    }
+
+    private static int goal(ReefData.State state) {
+        return state.defeated ? ReefDungeon.WATER[3] : ReefDungeon.WATER[valves(state)];
+    }
+
+    /** Le lac monte ou descend encore. */
+    static boolean flowing(ReefData.State state) {
+        return goal(state) != state.water;
+    }
+
+    private static boolean loaded(ServerLevel level, ReefSite site, int reach) {
+        for (int x = -reach; x <= reach + 15; x += 16) {
+            for (int z = -reach; z <= reach + 15; z += 16) {
+                if (!level.isLoaded(site.toWorld(Math.min(x, reach), 50, Math.min(z, reach)))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Une couche d'eau en moins, ou en plus. */
+    private static void flow(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
+        final int goal = goal(state);
+        if (goal == state.water || !loaded(level, site, ReefDungeon.R)) {
+            return;
+        }
+        final Vec3 middle = site.point(0, state.water, 0);
+        if (goal < state.water) {
+            layer(level, site, plan, state, state.water, false);
+            state.water--;
+            if (state.water % 5 == 0) {
+                level.playSound(null, middle.x, middle.y, middle.z, SoundContent.LAKE_DRAIN.get(), SoundSource.BLOCKS, 5f, 0.9f + state.water / 500f);
+            }
+        } else {
+            if (state.water == ReefDungeon.FLOOR) {
+                walkway(level, site, plan);
+            }
+            state.water++;
+            layer(level, site, plan, state, state.water, true);
+        }
+        if (state.water == goal) {
+            level.playSound(null, middle.x, middle.y, middle.z, SoundContent.PUZZLE_SOLVED.get(), SoundSource.BLOCKS, 4f, 0.7f);
+            refresh(level, site);
+        }
+        ReefData.get(level).setDirty();
+    }
+
+    private static void layer(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state, int y, boolean fill) {
+        final int r = ReefDungeon.R;
+        final Set<Long> falling = new HashSet<>();
+        if (!fill) {
+            for (int i = 0; i < 5; i++) {
+                if (running(state, i)) {
+                    plan.falls.get(i).forEach(p -> falling.add(BlockPos.asLong(p.getX(), 0, p.getZ())));
+                }
+            }
+        }
+        for (int x = -r; x <= r; x++) {
+            for (int z = -r; z <= r; z++) {
+                if (plan.code(x, y, z) != ReefPlan.LAKE) {
+                    continue;
+                }
+                final BlockPos pos = site.toWorld(x, y, z);
+                final BlockState old = level.getBlockState(pos);
+                if (fill) {
+                    if (kind(x, y, z) == 0 && old.canBeReplaced()) {
+                        level.setBlock(pos, ReefDungeon.water(), QUIET);
+                    }
+                } else if (old.is(ReefDungeon.water().getBlock())) {
+                    level.setBlock(pos, falling.contains(BlockPos.asLong(x, 0, z)) ? ReefDungeon.falling() : Blocks.AIR.defaultBlockState(), QUIET);
+                }
+            }
+        }
+        settle(level, site, new BlockPos(-r, y - 1, -r), new BlockPos(r, y + 1, r));
+    }
+
+    /** L'eau posee la ne coulera pas. */
+    static void settle(ServerLevel level, ReefSite site, BlockPos a, BlockPos b) {
+        level.getFluidTicks().clearArea(BoundingBox.fromCorners(site.toWorld(a), site.toWorld(b)));
+    }
+
+    /** Chute encore alimentee : celle du colosse tarit avec la quatrieme. */
+    private static boolean running(ReefData.State state, int fall) {
+        return !state.defeated && (fall < 4 ? fall >= valves(state) : valves(state) < 4);
+    }
+
+    /** Tarit une chute et son canal. */
+    private static void dry(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state, int fall) {
+        for (BlockPos p : plan.falls.get(fall)) {
+            for (int y = p.getY(); y > state.water; y--) {
+                erase(level, site.toWorld(p.getX(), y, p.getZ()));
+            }
+        }
+        plan.springs.get(fall).forEach(p -> erase(level, site.toWorld(p)));
+    }
+
+    private static void erase(ServerLevel level, BlockPos pos) {
+        if (level.isLoaded(pos) && level.getBlockState(pos).is(ReefDungeon.water().getBlock())) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+        }
+    }
+
+    // --- Le passage a sec, apres la victoire ---
+
+    /** Case du lac une fois l'eau revenue : 0, eau ; 1, air ; 2, verre. */
+    static int kind(int x, int y, int z) {
+        final int e = Math.max(Math.abs(x), Math.abs(z));
+        if (e <= 17 && y <= 56) {
+            return 1; // rez-de-chaussee du temple
+        }
+        double near = 99;
+        for (double[] s : WALK) {
+            final double dx = s[2] - s[0], dz = s[3] - s[1], t = Math.clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz), 0, 1);
+            near = Math.min(near, Math.hypot(x - s[0] - t * dx, z - s[1] - t * dz));
+        }
+        if (near <= 2 && y <= ReefDungeon.FLOOR + 4) {
+            return 1;
+        }
+        return near <= 3.2 && y <= ReefDungeon.FLOOR + 5 || e <= 19 ? 2 : 0;
+    }
+
+    private static BlockState glass() {
+        return DecoContent.RIFT_GLASS.get().defaultBlockState();
+    }
+
+    private static void walkway(ServerLevel level, ReefSite site, ReefPlan plan) {
+        for (int x = -ReefDungeon.R; x <= ReefDungeon.R; x++) {
+            for (int z = -ReefDungeon.R; z <= ReefDungeon.R; z++) {
+                for (int y = ReefDungeon.FLOOR + 1; y <= ReefDungeon.WATER[3]; y++) {
+                    if (plan.code(x, y, z) == ReefPlan.LAKE && kind(x, y, z) == 2) {
+                        level.setBlock(site.toWorld(x, y, z), glass(), QUIET);
+                    }
+                }
+            }
+        }
+    }
+
+    static boolean isWalkway(ReefPlan plan, BlockPos p) {
+        return plan.code(p) == ReefPlan.LAKE && p.getY() > ReefDungeon.FLOOR && p.getY() <= ReefDungeon.WATER[3] && kind(p.getX(), p.getY(), p.getZ()) == 2;
+    }
+
+    // --- Portes et blocs qui suivent l'etat ---
+
+    private static boolean isOpen(ReefSite site, ReefData.State s, String gate) {
+        if (gate.startsWith("tower")) {
+            final int i = gate.charAt(5) - '0';
+            return i == 3 ? s.open() : s.defeated || s.water <= ReefDungeon.WATER[i + 1];
+        }
+        if (gate.startsWith("lesson")) {
+            return (s.lessons >> gate.charAt(6) - '0' & 1) != 0;
+        }
+        return switch (gate) {
+            case ReefDungeon.BOTTOM -> s.open();
+            case ReefDungeon.ARENA -> !ReefArena.closed(site, false);
+            case ReefDungeon.FOUNTAIN -> s.defeated;
+            case ReefDungeon.SLAB -> s.slab;
+            case ReefDungeon.PEARLS -> s.deepDefeated;
+            case "canals" -> s.curtains == 0;
+            case "wheels" -> s.wheels == 7;
+            default -> false;
+        };
+    }
+
+    /** Remet portes, rideaux, roues, puits, sceaux et coquillages d'accord avec l'avancement. */
+    public static void refresh(ServerLevel level, ReefSite site) {
+        final ReefPlan plan = ReefDungeon.plan(site);
+        final ReefData.State s = ReefData.get(level).of(site);
+        plan.gates.keySet().forEach(name -> gate(level, site, name));
+        for (int i = 0; i < 3; i++) {
+            final boolean on = (s.curtains >> i & 1) != 0;
+            final List<BlockPos> cells = plan.curtains.get(i);
+            if (cells.isEmpty() || !level.isLoaded(site.toWorld(cells.getFirst())) || !level.isLoaded(site.toWorld(cells.getLast()))) {
+                continue;
+            }
+            boolean changed = false;
+            for (BlockPos p : cells) {
+                final BlockPos pos = site.toWorld(p);
+                final BlockState old = level.getBlockState(pos), wanted = on ? ReefDungeon.falling() : Blocks.AIR.defaultBlockState();
+                if (old != wanted && (old.isAir() || old.is(wanted.getBlock()) || old.is(ReefDungeon.water().getBlock()))) {
+                    level.setBlock(pos, wanted, QUIET);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                settle(level, site, cells.getFirst().offset(0, 0, -1), cells.getLast().offset(0, 0, 1));
+            }
+        }
+        for (int i = 0; i < plan.wheels.size(); i++) {
+            property(level, site.toWorld(plan.wheels.get(i)), ReefDungeonContent.WHEEL.get(), ReefDungeonContent.WheelBlock.TURNING, (s.wheels >> i & 1) != 0);
+        }
+        for (int i = 0; i < 4; i++) {
+            if (plan.seals[i] != null) {
+                property(level, site.toWorld(plan.seals[i]), ReefDungeonContent.BELL.get(), ReefDungeonContent.BellBlock.READY, (s.seals >> i & 1) == 0);
+            }
+        }
+        // tous les coquillages se rouvrent ensemble, quelques jours apres le premier ramasse
+        if (s.shellsAt != 0 && level.getGameTime() >= s.shellsAt && !plan.shells.isEmpty() && level.isLoaded(site.toWorld(plan.shells.getFirst()))) {
+            s.shellsAt = 0;
+            plan.shells.forEach(p -> property(level, site.toWorld(p), ReefDungeonContent.SHELL.get(), ReefDungeonContent.ShellBlock.OPEN, true));
+            ReefData.get(level).setDirty();
+        }
+        well(level, site, plan, s);
+    }
+
+    private static <T extends Comparable<T>> void property(ServerLevel level, BlockPos pos, Block block,
+                                                           net.minecraft.world.level.block.state.properties.Property<T> property, T value) {
+        if (level.isLoaded(pos)) {
+            final BlockState old = level.getBlockState(pos);
+            if (old.is(block) && !old.getValue(property).equals(value)) {
+                level.setBlock(pos, old.setValue(property, value), QUIET);
+            }
+        }
+    }
+
+    /** Ouvre ou ferme une porte selon l'etat ; vrai si un bloc a change. */
+    static boolean gate(ServerLevel level, ReefSite site, String name) {
+        final ReefPlan plan = ReefDungeon.plan(site);
+        final ReefData.State s = ReefData.get(level).of(site);
+        final boolean open = isOpen(site, s, name);
+        final BlockState grille = ReefDungeonContent.GRILLE.get().defaultBlockState();
+        boolean changed = false;
+        BlockPos last = null;
+        for (BlockPos p : plan.gate(name)) {
+            final BlockPos pos = site.toWorld(p);
+            if (!level.isLoaded(pos)) {
+                return false;
+            }
+            BlockState wanted = open ? Blocks.AIR.defaultBlockState() : plan.code(p) <= ReefPlan.LAKE ? grille : site.orient(plan.state(plan.code(p)));
+            // l'eau est revenue : la grande porte ne garde que son allee
+            if (open && name.equals(ReefDungeon.BOTTOM) && s.defeated && kind(p.getX(), p.getY(), p.getZ()) != 1) {
+                wanted = grille;
+            }
+            final BlockState old = level.getBlockState(pos);
+            if (!old.is(wanted.getBlock()) && !(wanted.isAir() && old.getCollisionShape(level, pos).isEmpty())) {
+                if (wanted.isAir() && level.random.nextInt(4) == 0) {
+                    level.levelEvent(2001, pos, Block.getId(old));
+                }
+                level.setBlock(pos, wanted, QUIET);
+                changed = true;
+                last = pos;
+            }
+        }
+        if (changed) {
+            level.playSound(null, last, open ? SoundContent.DUNGEON_DOOR_OPEN.get() : SoundContent.ARENA_LOCK.get(), SoundSource.BLOCKS, 2.5f, 1f);
+        }
+        return changed;
+    }
+
+    private static void well(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
+        if (plan.well.isEmpty() || !level.isLoaded(site.toWorld(plan.well.getFirst()))) {
+            return;
+        }
+        for (BlockPos p : plan.well) {
+            final BlockPos pos = site.toWorld(p);
+            final boolean wet = level.getBlockState(pos).is(ReefDungeon.water().getBlock());
+            if (wet != s.well) {
+                level.setBlock(pos, s.well ? ReefDungeon.water() : Blocks.AIR.defaultBlockState(), QUIET);
+            }
+        }
+        settle(level, site, plan.well.getFirst().offset(-2, -1, -2), plan.well.getLast().offset(2, 2, 2));
+    }
+
+    // --- Le courant des rideaux ---
+
+    private static void current(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
+        if (state.curtains == 0) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            if (player.isCreative() || player.isSpectator() || level != player.serverLevel()) {
+                continue;
+            }
+            final Vec3 at = site.local(player.position());
+            for (int i = 0; i < 3; i++) {
+                if ((state.curtains >> i & 1) == 0) {
+                    continue;
+                }
+                final BlockPos a = plan.curtains.get(i).getFirst(), b = plan.curtains.get(i).getLast();
+                final double off = at.z - a.getZ();
+                if (Math.abs(off) < 1.1 && at.x > Math.min(a.getX(), b.getX()) - 0.8 && at.x < Math.max(a.getX(), b.getX()) + 0.8 && at.y > a.getY() - 1 && at.y < b.getY() + 1) {
+                    // les ailes s'eloignent du lac vers +z : on est repousse du cote d'ou l'on vient
+                    final Vec3 out = site.point(0, 0, off > 0.6 ? 1 : -1).subtract(site.point(0, 0, 0)).scale(0.6);
+                    player.setDeltaMovement(out.x, 0.12, out.z);
+                    player.hurtMarked = true;
+                }
+            }
+        }
+    }
+
+    // --- Creatures du plan ---
+
+    private static void populate(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
+        if (state.defeated || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
+            return;
+        }
+        final List<Vec3> players = new ArrayList<>();
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator()) {
+                players.add(site.local(player.position()));
+            }
+        }
+        plan.mobs.forEach((at, type) -> {
+            if (state.spawned.contains(at.asLong()) || players.stream().noneMatch(p -> Math.abs(p.y - at.getY()) < 12 && Math.hypot(p.x - at.getX(), p.z - at.getZ()) < 28)) {
+                return;
+            }
+            final BlockPos pos = site.toWorld(at);
+            if (level.isLoaded(pos)) {
+                state.spawned.add(at.asLong());
+                ReefData.get(level).setDirty();
+                spawn(level, type, pos);
+            }
+        });
+    }
+
+    @org.jetbrains.annotations.Nullable
+    static Entity spawn(ServerLevel level, ResourceLocation type, BlockPos pos) {
+        final Entity entity = BuiltInRegistries.ENTITY_TYPE.get(type).create(level);
+        if (entity == null) {
+            return null;
+        }
+        entity.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.random.nextFloat() * 360, 0);
+        if (entity instanceof Mob mob) {
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
+            mob.setPersistenceRequired();
+        }
+        level.addFreshEntity(entity);
+        return entity;
+    }
+
+    /** Remplit ou vide une case ; les vannes et les cloches restent, noyees. Rien d'autre n'est touche. */
+    static void soak(ServerLevel level, BlockPos pos, boolean fill) {
+        final BlockState old = level.getBlockState(pos);
+        if (old.hasProperty(ReefDungeonContent.WET)) {
+            level.setBlock(pos, old.setValue(ReefDungeonContent.WET, fill), QUIET);
+        } else if (fill ? old.isAir() : old.is(ReefDungeon.water().getBlock())) {
+            level.setBlock(pos, fill ? ReefDungeon.water() : Blocks.AIR.defaultBlockState(), QUIET);
+        }
+    }
+
+    // --- Clics ---
+
+    static void stop(PlayerInteractEvent.RightClickBlock event) {
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+    }
+
+    static void play(ServerLevel level, BlockPos pos, SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch);
+    }
+
+    /** Tourne la vanne d'un cran, avec son bruit. */
+    static void turn(ServerLevel level, BlockPos pos) {
+        final BlockState state = level.getBlockState(pos);
+        if (state.is(ReefDungeonContent.VALVE.get())) {
+            level.setBlock(pos, state.cycle(ReefDungeonContent.ValveBlock.TURN), QUIET);
+        }
+        play(level, pos, SoundContent.PUZZLE_TURN.get(), 1.5f, 0.8f);
+        final Vec3 at = Vec3.atCenterOf(pos);
+        level.sendParticles(ParticleContent.RIFT_DROP.get(), at.x, at.y, at.z, 12, 0.4, 0.4, 0.4, 0.1);
+    }
+
+    public static void onUse(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !RiftWorld.isRift(level) || event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        final BlockPos pos = event.getPos();
+        final BlockState block = level.getBlockState(pos);
+        final boolean chest = block.is(Blocks.CHEST);
+        if (!chest && !block.is(ReefDungeonContent.VALVE.get()) && !block.is(ReefDungeonContent.BELL.get()) && !block.is(ReefDungeonContent.GONG.get())
+                && !block.is(ReefDungeonContent.SHELL.get())) {
+            return;
+        }
+        final ReefSite site = ReefSite.at(pos.getX(), pos.getZ());
+        if (site == null) {
+            return;
+        }
+        final ReefPlan plan = ReefDungeon.plan(site);
+        final BlockPos p = site.toLocal(pos);
+        final ReefData data = ReefData.get(level);
+        final ReefData.State s = data.of(site);
+        if (chest) {
+            if (p.equals(plan.guardians) && s.seals != 15) {
+                stop(event);
+                if (event.getHand() == InteractionHand.MAIN_HAND) {
+                    NoticePayload.show(player, "guardians_locked", Integer.bitCount(s.seals));
+                    play(level, pos, SoundContent.PUZZLE_WRONG.get(), 1f, 0.8f);
+                }
+            }
+            return;
+        }
+        if (!plan.dynamic.contains(p)) {
+            return;
+        }
+        stop(event);
+        if (event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+        if (block.is(ReefDungeonContent.GONG.get())) {
+            gong(level, site, s, pos);
+        } else if (block.is(ReefDungeonContent.SHELL.get())) {
+            shell(level, site, s, pos, player);
+        } else if (block.is(ReefDungeonContent.BELL.get())) {
+            bell(level, site, plan, s, pos, p, player);
+        } else if (!ReefArena.useValve(level, site, p, player) && !ReefLessons.useValve(level, site, plan, s, p, player)) {
+            valve(level, site, plan, s, pos, p, player);
+        }
+        data.setDirty();
+    }
+
+    private static void valve(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s, BlockPos pos, BlockPos p, ServerPlayer player) {
+        for (int i = 0; i < 4; i++) {
+            if (!p.equals(plan.valves[i])) {
+                continue;
+            }
+            if ((s.valves >> i & 1) != 0 || flowing(s)) {
+                play(level, pos, SoundContent.PUZZLE_WRONG.get(), 0.8f, 0.7f);
+                return;
+            }
+            turn(level, pos);
+            final int[] turns = TURNS.computeIfAbsent(site, k -> new int[4]);
+            if (++turns[i] >= GREAT_TURNS) {
+                turns[i] = 0;
+                closeGreatValve(level, site, i, player);
+            }
+            return;
+        }
+        final int curtain = plan.curtainValves.indexOf(p), wheel = plan.wheelValves.indexOf(p);
+        if (curtain >= 0) {
+            turn(level, pos);
+            if (s.curtains != 0) {
+                s.curtains ^= CURTAIN_MASKS[curtain];
+                if (s.curtains == 0) {
+                    play(level, pos, SoundContent.PUZZLE_SOLVED.get(), 2f, 1f);
+                }
+            }
+            refresh(level, site);
+        } else if (wheel >= 0) {
+            turn(level, pos);
+            if (s.wheels != 7) {
+                if (wheel == Integer.bitCount(s.wheels)) {
+                    s.wheels |= 1 << wheel;
+                    play(level, pos, s.wheels == 7 ? SoundContent.PUZZLE_SOLVED.get() : SoundContent.PUZZLE_NOTE_1.get(), 2f, 0.8f + 0.2f * wheel);
+                } else {
+                    s.wheels = 0;
+                    play(level, pos, SoundContent.PUZZLE_WRONG.get(), 2f, 1f);
+                }
+            }
+            refresh(level, site);
+        } else if (p.equals(plan.wellValve)) {
+            turn(level, pos);
+            s.well = !s.well;
+            well(level, site, plan, s);
+        } else {
+            turn(level, pos);
+        }
+    }
+
+    /** Une grande vanne vient de se fermer : une chute tarit, le lac descend d'un etage. */
+    public static void closeGreatValve(ServerLevel level, ReefSite site, int i, @org.jetbrains.annotations.Nullable ServerPlayer player) {
+        final ReefPlan plan = ReefDungeon.plan(site);
+        final ReefData data = ReefData.get(level);
+        final ReefData.State s = data.of(site);
+        if ((s.valves >> i & 1) != 0) {
+            return;
+        }
+        s.valves |= 1 << i;
+        data.setDirty();
+        final int count = valves(s);
+        dry(level, site, plan, s, count - 1);
+        if (count == 4) {
+            dry(level, site, plan, s, 4);
+        }
+        play(level, site.toWorld(plan.valves[i]), SoundContent.PUZZLE_SOLVED.get(), 3f, 0.8f);
+        ReefScene.lake(level, site, player, count);
+        fr.luc.therift.TheRift.LOGGER.info("Donjon des recifs {} {} : vanne {} fermee, {} sur 4", site.cx(), site.cz(), i, count);
+    }
+
+    private static void bell(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s, BlockPos pos, BlockPos p, ServerPlayer player) {
+        for (int i = 0; i < 4; i++) {
+            if (p.equals(plan.seals[i])) {
+                if ((s.seals >> i & 1) == 0) {
+                    s.seals |= 1 << i;
+                    play(level, pos, SoundContent.TIDE_BELL.get(), 2f, 1.2f);
+                    NoticePayload.show(player, "guardians_locked", Integer.bitCount(s.seals));
+                    refresh(level, site);
+                }
+                return;
+            }
+        }
+        ReefArena.ring(level, site, p, player);
+    }
+
+    private static void gong(ServerLevel level, ReefSite site, ReefData.State s, BlockPos pos) {
+        play(level, pos, SoundContent.REEF_GONG.get(), 4f, s.defeated ? 1f : 0.6f);
+        if (s.defeated && !s.slab) {
+            s.slab = true;
+            fr.luc.therift.dimension.rift.Cinematic.later(level, 40, () -> refresh(level, site));
+        }
+    }
+
+    private static void shell(ServerLevel level, ReefSite site, ReefData.State s, BlockPos pos, ServerPlayer player) {
+        final BlockState state = level.getBlockState(pos);
+        if (!state.getValue(ReefDungeonContent.ShellBlock.OPEN)) {
+            NoticePayload.show(player, "shell_closed");
+            return;
+        }
+        level.setBlock(pos, state.setValue(ReefDungeonContent.ShellBlock.OPEN, false), QUIET);
+        if (s.shellsAt == 0) {
+            s.shellsAt = level.getGameTime() + SHELL_TICKS;
+        }
+        play(level, pos, SoundContent.HERMIT_CLAW.get(), 0.8f, 1.6f);
+        final var table = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, fr.luc.therift.TheRift.id("gameplay/giant_shell")));
+        final LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                .withParameter(LootContextParams.THIS_ENTITY, player).create(LootContextParamSets.GIFT);
+        for (ItemStack stack : table.getRandomItems(params)) {
+            Block.popResource(level, pos.above(), stack);
+        }
+    }
+
+    // --- Remise a zero (debug) ---
+
+    /** Recopie tout le plan et oublie l'avancement. */
+    public static void rebuild(ServerLevel level, ReefSite site) {
+        final ReefPlan plan = ReefDungeon.plan(site);
+        ReefData.get(level).reset(site);
+        TURNS.remove(site);
+        ReefLessons.forget(site);
+        ReefArena.forget(level, site);
+        for (int x = site.cx() - ReefSite.REACH >> 4; x <= site.cx() + ReefSite.REACH >> 4; x++) {
+            for (int z = site.cz() - ReefSite.REACH >> 4; z <= site.cz() + ReefSite.REACH >> 4; z++) {
+                level.getChunk(x, z);
+                final BoundingBox box = new BoundingBox(Math.max(x << 4, site.cx() - ReefSite.REACH), ReefPlan.MIN_Y, Math.max(z << 4, site.cz() - ReefSite.REACH),
+                        Math.min((x << 4) + 15, site.cx() + ReefSite.REACH), ReefPlan.MIN_Y + ReefPlan.SIZE_Y - 1, Math.min((z << 4) + 15, site.cz() + ReefSite.REACH));
+                ReefStructure.paste(level, site, box, QUIET);
+                level.getFluidTicks().clearArea(box);
+            }
+        }
+        refresh(level, site);
+    }
+}

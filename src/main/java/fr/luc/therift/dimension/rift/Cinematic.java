@@ -1,0 +1,124 @@
+package fr.luc.therift.dimension.rift;
+
+import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.network.ScenePayload;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Cinematiques vues une seule fois par joueur (demande de Luc, 27 decembre 2026). Une scene de groupe se joue pour tous des qu'un seul
+ * ne l'a pas vue. Nouvelle scene : un {@link Id}, une liste d'etapes, {@link #play}, et une commande {@code /rift scene} pour la rejouer.
+ */
+public final class Cinematic {
+    public enum Id {
+        /** Reveil des deux Gardiens, victoire sur le premier. */
+        GUARDIAN, MACHINE, VICTORY,
+        /** Premiere arrivee a pied, premier passage d'une faille en vaisseau. */
+        ARRIVAL, CROSSING,
+        /** Donjon des recifs : le lac se vide, reveil et defaite de chaque Ermite. */
+        REEF_LAKE, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY,
+        /** Temple de l'ile de crash : sommet embrase ; forge du village rallumee. */
+        SUMMIT, FORGE,
+        /** Naufrage : se joue a chaque fois. */
+        WRECK
+    }
+
+    /** Repit entre le retour au joueur et la fin de sa protection (ticks). */
+    private static final int AFTER = 30;
+
+    private record Task(int at, Runnable run) {
+    }
+
+    /** Suite d'une scene au serveur (grille qui tombe, bobines...) ; perdue si le serveur s'arrete, l'etat du monde doit s'en passer. */
+    private static final List<Task> LATER = new ArrayList<>();
+
+    private Cinematic() {
+    }
+
+    static void register() {
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
+            final int now = event.getServer().getTickCount();
+            for (Task task : List.copyOf(LATER)) {
+                if (task.at() <= now) {
+                    LATER.remove(task);
+                    task.run().run();
+                }
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> LATER.clear());
+    }
+
+    public static void later(ServerLevel level, int ticks, Runnable run) {
+        LATER.add(new Task(level.getServer().getTickCount() + ticks, run));
+    }
+
+    private static String key(Id id) {
+        return "cinematic_" + id.name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Oublie avec les scenes de la voix par {@code /rift voice reset}. */
+    public static boolean seen(ServerPlayer player, Id id) {
+        return player.hasData(RiftTravel.VOICE_SCENES.get()) && player.getData(RiftTravel.VOICE_SCENES.get()).getBoolean(key(id));
+    }
+
+    public static void mark(ServerPlayer player, Id id, boolean seen) {
+        final CompoundTag scenes = player.getData(RiftTravel.VOICE_SCENES.get()).copy();
+        if (seen) {
+            scenes.putBoolean(key(id), true);
+        } else {
+            scenes.remove(key(id));
+        }
+        player.setData(RiftTravel.VOICE_SCENES.get(), scenes);
+    }
+
+    public static boolean wanted(Collection<ServerPlayer> players, Id id) {
+        return players.stream().anyMatch(p -> !seen(p, id));
+    }
+
+    /** @param wait ticks avant que le client puisse commencer (vortex) ; le joueur est deja fige et protege */
+    public static void play(Collection<ServerPlayer> players, Id id, ScenePayload scene, int wait) {
+        for (ServerPlayer player : players) {
+            mark(player, id, true);
+            PacketDistributor.sendToPlayer(player, scene);
+            RiftVoice.stage(player, wait + scene.length() + AFTER + (scene.cut() < 0 ? 0 : SceneView.EXTRA));
+        }
+        TheRift.LOGGER.info("Cinematique {} : {} joueur(s), {} ticks", id, players.size(), scene.length());
+    }
+
+    /** Rien entre ces deux points, a un demi-bloc pres : ni la camera ni ce qu'elle regarde ne sont dans un mur. */
+    public static boolean open(ServerLevel level, Vec3 from, Vec3 to) {
+        final int steps = Math.max(1, (int) Math.ceil(from.distanceTo(to) * 2));
+        for (int i = 0; i <= steps; i++) {
+            final BlockPos pos = BlockPos.containing(from.lerp(to, i / (double) steps));
+            if (!level.isLoaded(pos) || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Tout le trajet de la camera est libre. */
+    public static boolean open(ServerLevel level, List<ScenePayload.Key> keys) {
+        for (int i = 0; i < keys.size() - 1; i++) {
+            if (!open(level, keys.get(i).at(), keys.get(i + 1).at())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static ScenePayload.Key key(int tick, Vec3 at, Vec3 look) {
+        return new ScenePayload.Key(tick, at, look, 0);
+    }
+}

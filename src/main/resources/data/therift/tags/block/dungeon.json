@@ -1,6 +1,24 @@
 {
   "replace": false,
   "values": [
+    "therift:reef_dungeon_bricks",
+    "therift:cracked_reef_dungeon_bricks",
+    "therift:rooted_reef_dungeon_bricks",
+    "therift:chiseled_reef_dungeon_bricks",
+    "therift:reef_dungeon_pillar",
+    "therift:reef_dungeon_tiles",
+    "therift:reef_dungeon_paving",
+    "therift:smooth_reef_dungeon_stone",
+    "therift:reef_dungeon_lamp",
+    "therift:reef_dungeon_brick_slab",
+    "therift:reef_dungeon_brick_stairs",
+    "therift:reef_dungeon_brick_wall",
+    "therift:reef_dungeon_tile_slab",
+    "therift:reef_dungeon_tile_stairs",
+    "therift:reef_dungeon_tile_wall",
+    "therift:smooth_reef_dungeon_stone_slab",
+    "therift:smooth_reef_dungeon_stone_stairs",
+    "therift:smooth_reef_dungeon_stone_wall",
     "therift:forest_dungeon_bricks",
     "therift:cracked_forest_dungeon_bricks",
     "therift:rooted_forest_dungeon_bricks",
@@ -57,6 +75,15 @@
     "therift:smooth_abyss_dungeon_stone_wall",
     "therift:dungeon_mechanism",
     "therift:final_dungeon_door",
-    "therift:creature_generator"
+    "therift:creature_generator",
+    "therift:mossy_reef_dungeon_bricks",
+    "therift:reef_bronze",
+    "therift:reef_grille",
+    "therift:reef_valve",
+    "therift:reef_wheel",
+    "therift:tide_bell",
+    "therift:reef_gong",
+    "therift:giant_shell",
+    "therift:tide_fountain"
   ]
 }

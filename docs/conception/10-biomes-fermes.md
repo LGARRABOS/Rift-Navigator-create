@@ -18,7 +18,7 @@ L’île ressemble à toutes les autres. Rien n’annonce qu’elle est gardée.
 
 ### 2. On entre, l’œil naît
 
-Au premier pas dans le biome, la musique se tait. Des éclats de lumière convergent dans le ciel, une fente s’allume, des paupières se forment autour d’elle, puis l’œil s’entrouvre et s’ouvre d’un coup. Cela prend 4 secondes. Le ciel s’assombrit et un cœur se met à battre.
+Au premier pas dans le biome, la musique se tait. Le ciel se fissure comme une vitre, des morceaux tombent, une fente s’allume, des paupières se forment autour d’elle, puis l’œil s’entrouvre et s’ouvre d’un coup. Cela prend 4 secondes. Le ciel s’assombrit et un cœur se met à battre.
 
 ![Naissance de l’œil, image par image](../captures/regard_naissance.png)
 

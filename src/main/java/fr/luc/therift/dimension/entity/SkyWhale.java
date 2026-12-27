@@ -201,6 +201,12 @@ public class SkyWhale extends SkyCreature {
     protected void pushEntities() {
     }
 
+    /** Tete, queue et nageoires depassent de la boite de collision : sans cela elle disparait au bord de l'ecran. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(4);
+    }
+
     @Override
     public boolean isInWall() {
         return false;

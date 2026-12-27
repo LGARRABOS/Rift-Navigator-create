@@ -368,6 +368,13 @@ public final class CryptArena {
         level.playSound(null, at.x, at.y, at.z, (state.powered() ? SoundContent.PUZZLE_TURN : SoundContent.GUARDIAN_SHIELD_HIT).get(), SoundSource.BLOCKS, 2f, state.powered() ? 1.5f : 0.7f);
     }
 
+    /** Bobine bleue le temps de la cinematique ; eteinte ensuite, sauf si le combat s'en sert deja. */
+    static void show(ServerLevel level, DungeonSite site, int i, boolean on) {
+        if (level.isLoaded(coilAt(site, i, 0, 1)) && state(level, site, i) == (on ? CoilState.OFF : CoilState.LIT)) {
+            light(level, site, i, on ? CoilState.LIT : CoilState.OFF);
+        }
+    }
+
     private static void paint(ServerLevel level, DungeonSite site, int i, CoilState state) {
         for (int h = 1; h < TOP; h++) {
             for (int k = 0; k < 4; k++) {
@@ -509,7 +516,7 @@ public final class CryptArena {
         }
         final DungeonData.State state = DungeonData.get(level).of(site);
         final SylvanGuardian there = guardian(level, site);
-        if (there != null && there.action() != SylvanGuardian.Action.SLEEP) {
+        if (there != null && !there.dormant()) {
             return;
         }
         unlock(level, site);
@@ -676,7 +683,7 @@ public final class CryptArena {
     /** Deux coups de levier : le premier previent. */
     private static void pull(ServerLevel level, DungeonSite site, Player player) {
         final SylvanGuardian guardian = guardian(level, site);
-        if (guardian == null || guardian.action() != SylvanGuardian.Action.SLEEP) {
+        if (guardian == null || !guardian.dormant()) {
             return;
         }
         final long now = level.getGameTime();

@@ -10,6 +10,7 @@ import fr.luc.therift.dimension.dungeon.ArenaTrial;
 import fr.luc.therift.dimension.dungeon.CryptArena;
 import fr.luc.therift.dimension.dungeon.DungeonSite;
 import fr.luc.therift.dimension.dungeon.ForestArena;
+import fr.luc.therift.dimension.dungeon.GuardianScene;
 import fr.luc.therift.dimension.rift.RiftVoice;
 import java.util.HashSet;
 import java.util.List;
@@ -158,6 +159,8 @@ public class SylvanGuardian extends RiftMonster {
     private static final byte CRIT_EVENT = 71;
     /** Dernier coup critique recu : son tick et son auteur. */
     private int critTick = -100, critBy;
+    /** Ticks de cinematique avant qu'il se leve, puis jusqu'au debut du combat. */
+    private int intro, staged;
     private int locked, left, attacks, rest, alone, crowd = 1, nextLarvae, nextGolem, golemsLeft, lastSlow, awake, tired, trials, stage = 1, stamina = 3;
     /** Attaques depuis la derniere charge, prochain souffle, derniere attaque a distance. */
     private int calm, nextGather, lastRanged = -1;
@@ -277,9 +280,19 @@ public class SylvanGuardian extends RiftMonster {
 
     /** Le levier vient de la remettre en marche. */
     public void start() {
-        if (action() == Action.SLEEP) {
-            act(Action.WAKE);
+        if (dormant() && level() instanceof ServerLevel server) {
+            intro = GuardianScene.wake(server, this);
+            if (intro == 0) {
+                act(Action.WAKE);
+            } else {
+                staged = GuardianScene.busy(awakened());
+            }
         }
+    }
+
+    /** Endormi, et aucune cinematique ne le reveille. */
+    public boolean dormant() {
+        return action() == Action.SLEEP && intro == 0;
     }
 
     private double radius() {
@@ -348,8 +361,12 @@ public class SylvanGuardian extends RiftMonster {
                 : awakened() ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
         if (action() == Action.SLEEP) {
             tired = tickCount;
-            if (!awakened() && players.stream().anyMatch(p -> p.distanceToSqr(this) < 22 * 22)) {
-                act(Action.WAKE);
+            if (intro > 0) {
+                if (--intro == 0) {
+                    act(Action.WAKE);
+                }
+            } else if (!awakened() && players.stream().anyMatch(p -> p.distanceToSqr(this) < 22 * 22) && !GuardianScene.waits(server, this)) {
+                start();
             }
             return;
         }
@@ -365,7 +382,12 @@ public class SylvanGuardian extends RiftMonster {
             discard();
             return;
         }
-        lock(server, players);
+        if (staged > 0) {
+            // la scene de reveil : le combat attend que les joueurs soient rendus
+            staged--;
+        } else {
+            lock(server, players);
+        }
         final DungeonSite around = arena();
         if (around != null && action() != Action.GATHER && action() != Action.BURST) {
             pillars.tick(server, this, around);
@@ -458,6 +480,11 @@ public class SylvanGuardian extends RiftMonster {
         }
         if (left <= 0 && action() != Action.IDLE && action() != Action.IMMORTAL) {
             final Action done = action();
+            if (done == Action.WAKE && staged > 0) {
+                act(Action.ROAR);
+                left = Math.max(left, staged);
+                return;
+            }
             if (done == Action.EXHAUSTED || done == Action.STUNNED) {
                 attacks = 0;
                 tired = tickCount;
@@ -1540,7 +1567,7 @@ public class SylvanGuardian extends RiftMonster {
         if (action() == Action.SLEEP) {
             // eteinte, la machine ne repond qu'a son levier
             if (!awakened()) {
-                act(Action.WAKE);
+                start();
             }
             return false;
         }
@@ -1694,7 +1721,7 @@ public class SylvanGuardian extends RiftMonster {
         for (int i = 1; i < present; i++) {
             spawnAtLocation(ItemContent.FOREST_FRAGMENT.get());
         }
-        ForestArena.defeated(server, blockPosition());
+        ForestArena.defeated(server, this);
     }
 
     /** Match retour : son butin est dans les coffres qu'il laisse. */

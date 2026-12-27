@@ -8,12 +8,15 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.client.RiftMesh;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
@@ -42,7 +45,7 @@ public final class RiftBackdrop {
     private static final Sprite[] CLOSE = {
             new Sprite("mid_1", 1619, 637, 421, 399, 20, 4, 15, 1, 0),
             new Sprite("mid_2", 1073, 725, 185, 244, 17, 5, 12, 3, 0),
-            new Sprite("whale", 1598, 173, 213, 83, 13, 12, 9, 2, 2.2f),
+            new Sprite("whale", 1527, 108, 291, 150, 13, 12, 9, 2, 2.2f),
             new Sprite("airship", 696, 358, 532, 266, 16, 7, 8, 0, 0.8f),
             new Sprite("near_1", 732, 903, 1074, 267, 36, 0, 10, 0, 0),
             new Sprite("near_2", 1613, 946, 427, 224, 40, 0, 10, 0, 0)
@@ -58,7 +61,9 @@ public final class RiftBackdrop {
             129730, 130381, 131032, 133383, 134034, 134382, 135033, 135734, 136385, 138035
     };
     private static final ResourceLocation SKY = texture("sky"), RAYS = texture("rays"), HALO = texture("halo"), SHADE = texture("shade");
-    private static final RiftSwirl RIFT = new RiftSwirl("rift", 66, 214, 3, 0x220842, 0x762CC4, 0xE278FF, 0xFFF0FF);
+    /** Faille : le vrai dessin du jeu, un peu de biais. Taille en blocs, taille d'un bloc a l'ecran, tour (radians), forme, couleur. */
+    private static final float RIFT_WIDE = 25, RIFT_HIGH = 58, RIFT_SCALE = 13.2f, RIFT_TURN = -0.42f;
+    private static final int RIFT_SEED = 3, RIFT_COLOR = 0xB44CFF;
 
     private static double time;
     private static float slideX, slideY;
@@ -114,8 +119,7 @@ public final class RiftBackdrop {
             sprite(m, sprite, t, mx, my);
         }
         glow(m, HALO, RX - 430 + rx, RY - 540 + ry, 860, 1080, 0, 0.93f + 0.07f * Mth.cos((float) (t * 1.7 % Mth.TWO_PI)));
-        quad(m, RIFT.at(t), 1328 - RIFT.width * 2 + rx, 40 + ry, RIFT.width * 4, RIFT.height * 4, 0, 1);
-        shards(m, t, rx, ry);
+        rift(g, m, t, RX + rx, RY + 20 + ry, mx, my);
         for (Sprite sprite : CLOSE) {
             sprite(m, sprite, t, mx, my);
         }
@@ -139,10 +143,6 @@ public final class RiftBackdrop {
         RenderSystem.defaultBlendFunc();
     }
 
-    private static double random(int i, int k) {
-        return RiftSwirl.hash((int) (RiftSwirl.hash(i, k) * 1000003), i * 31 + k);
-    }
-
     private static void sprite(Matrix4f m, Sprite s, double t, float mx, float my) {
         final float wave = Mth.sin((float) ((t / s.period + s.shift / 6) % 1 * Mth.TWO_PI));
         final float lean = Mth.sin((float) ((t / s.period / 1.7 + s.shift / 6) % 1 * Mth.TWO_PI));
@@ -159,20 +159,32 @@ public final class RiftBackdrop {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
-    /** Eclats qui derivent vers les bords de la faille. */
-    private static void shards(Matrix4f m, double t, float dx, float dy) {
-        final BufferBuilder buffer = colors();
-        for (int i = 0; i < 150; i++) {
-            final int row = (int) (random(i, 53) * RIFT.height);
-            final boolean right = random(i, 54) >= 0.5;
-            final double life = (random(i, 55) + t * (0.03 + 0.05 * random(i, 58))) % 1, away = (1 - life) * (1 - life) * 34 + 1;
-            final int x = (int) Math.floor((right ? RIFT.right[row] : RIFT.left[row]) + (right ? away : -away));
-            final int y = (int) Math.floor(row + (random(i, 57) - 0.5) * 20 * (1 - life));
-            final int size = random(i, 56) < 0.25 ? 8 : 4;
-            square(buffer, m, 1328 + x * 4 + dx, 40 + y * 4 + dy, size, random(i, 9) < 0.4 ? 0xFFF0FF : 0xDE82FF,
-                    (float) ((0.9 - away / 50) * Math.min(1, life * 6)));
+    /** La faille du jeu, ouverte sur le monde normal et posee a plat. La souris deplace le regard : le paysage glisse dans l'ouverture. */
+    private static void rift(GuiGraphics g, Matrix4f m, double t, float x, float y, float mx, float my) {
+        final Vec3 normal = new Vec3(Mth.sin(RIFT_TURN), 0, Mth.cos(RIFT_TURN));
+        final Vec3 eye = new Vec3(16 + mx * 12, 4 - my * 9, RIFT_HIGH * 1.5);
+        // epaisseur ecrasee, et derriere le reste de l'interface : la faille ecrit sa profondeur
+        final Matrix4f place = new Matrix4f(m).translate(x, y, -40).scale(RIFT_SCALE, -RIFT_SCALE, 0.5f);
+        RiftMesh.draw(new RiftMesh.Look(RIFT_WIDE, RIFT_HIGH, RIFT_COLOR, normal, RIFT_SEED, 1, 0, false, (float) t, eye, true, true), place,
+                g.bufferSource(), Glow.TYPE);
+        g.flush();
+        // etat attendu par la suite du decor
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+    }
+
+    /** Lueur des bords de la faille, en addition. */
+    private static final class Glow extends RenderType {
+        static final RenderType TYPE = create("therift_title_glow", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 4096, false, false,
+                CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setTransparencyState(LIGHTNING_TRANSPARENCY)
+                        .setCullState(NO_CULL).setLightmapState(NO_LIGHTMAP).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+
+        private Glow(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort, Runnable setup,
+                     Runnable clear) {
+            super(name, format, mode, size, crumbling, sort, setup, clear);
         }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
     private static BufferBuilder colors() {

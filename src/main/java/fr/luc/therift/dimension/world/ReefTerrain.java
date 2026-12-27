@@ -17,7 +17,7 @@ public final class ReefTerrain {
     /** Part des iles dont une mer deborde vers le vide, et longueur maximale du ruisseau. */
     private static final double SPILL = 0.7;
     private static final int SPILL_LENGTH = 190;
-    /** Place gardee pour le futur temple : aucune mer dedans. */
+    /** Place gardee pour le donjon des recifs : aucune mer dedans. */
     private static final double[] DUNGEON = {-215, 215, 140};
 
     /** Au-dela de cette valeur de {@code t}, le sol est pose au bloc pres (voir {@link ReefSea}). */
@@ -96,9 +96,15 @@ public final class ReefTerrain {
         return made;
     }
 
-    private static Layout make(GiantIslands.Island island) {
+    /** Milieu du site du temple, (x, z) du monde ({@code dimension/reef/ReefSite}). */
+    public static double[] temple(GiantIslands.Island island) {
         final double turn = island.phase(31), c = Math.cos(turn), s = Math.sin(turn), k = island.radius() / 400.0;
-        final double dungeonX = island.x() + (DUNGEON[0] * c - DUNGEON[1] * s) * k, dungeonZ = island.z() + (DUNGEON[0] * s + DUNGEON[1] * c) * k;
+        return new double[]{island.x() + (DUNGEON[0] * c - DUNGEON[1] * s) * k, island.z() + (DUNGEON[0] * s + DUNGEON[1] * c) * k};
+    }
+
+    private static Layout make(GiantIslands.Island island) {
+        final double[] temple = temple(island);
+        final double k = island.radius() / 400.0, dungeonX = temple[0], dungeonZ = temple[1];
         final Draw draw = new Draw(island);
         final List<Sea> seas = new ArrayList<>();
         // la grande : assez loin de la cote et du temple pour garder sa taille
@@ -308,5 +314,11 @@ public final class ReefTerrain {
     static boolean tree(Column c, int i, int j, int x, int z) {
         return c.v > 0.03 && c.t < -0.3 && c.channel < 0.2 && c.stream > 9
                 && GiantTerrain.hash(i, j, 220) < Mth.clamp(0.14 + 0.26 * noise(x, z, 75, 260), 0.02, 0.36);
+    }
+
+    /** Arbre tombe de la case (i, j) de 19 blocs : dans les memes bosquets que les arbres debout, rare ailleurs. */
+    static boolean fallenTree(Column c, int i, int j, int x, int z) {
+        return c.v > 0.05 && c.t < -0.3 && c.channel < 0.2 && c.stream > 12
+                && GiantTerrain.hash(i, j, 270) < Mth.clamp(0.34 + 0.5 * noise(x, z, 75, 260), 0.08, 0.75);
     }
 }

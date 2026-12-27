@@ -170,8 +170,6 @@ def recipes():
 
     machine("workshop", "rift_conduit_t2", [("rift_conduit_t1", 4), (S, 2), (C, 1)], [("rift_conduit_t2", 4)], 1, 200)
     machine("workshop", "rift_conduit_t3", [("rift_conduit_t2", 4), (K, 1), ("abyss_dust", 2)], [("rift_conduit_t3", 4)], 1, 200)
-    machine("workshop", "rift_grapple", [("rift_alloy_ingot", 4), (C, 1), (K, 1), ("minecraft:string", 4)],
-            [("rift_grapple", 1)], 1, 200)
     # forge du donjon de la foret : l'equipement de cristal devient de l'ecorce petrifiee, avec le butin du gardien
     for part, bark in (("sword", 1), ("pickaxe", 2), ("axe", 2), ("shovel", 1), ("hoe", 1), ("helmet", 2), ("chestplate", 4), ("leggings", 3), ("boots", 2)):
         machine("workshop", f"petrified_bark_{part}", [(f"rift_crystal_{part}", 1), ("petrified_bark", bark), ("rift_alloy_ingot", 1)],

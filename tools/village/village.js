@@ -165,4 +165,4 @@ for(let q=0;q<40;q++){const x=X+k.ri(-44,44),z=Z+k.ri(-22,24),y=k.gy(x,z);if(!k.
 const champ=(x,z)=>x>X-87&&x<X-39&&Math.abs(z-Z)<30;k.grass((x,z)=>near(x,z)&&Math.abs(z-Z)<34&&!champ(x,z),.6);k.grass(champ,.12);k.grass((x,z)=>1,.22);
 for(const[x,y,z]of k.libre)k.air(x,y,z);RR.fall(X-107,66,Z-42,X+60,145,Z+42);
 k.portes=ALL.map(h=>[h.x+((h.ridge=="x"?h.L:h.W)>>1),h.y0+1,h.z+((h.ridge=="x"?h.W:h.L)>>1)]);
-k.portes.push(...k.ferme,...k.ruelles);k.serre=k.ferme[0];settle(k);lumiere(k);k.finish();return k};
+k.portes.push(...k.ferme,...k.ruelles);k.serre=k.ferme[0];settle(k);lumiere(k);k.poseForge();k.finish();return k};

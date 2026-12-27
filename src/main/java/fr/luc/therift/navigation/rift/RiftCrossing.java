@@ -54,6 +54,9 @@ public final class RiftCrossing {
             rift.close();
             return;
         }
+        if (touches(shipBox, rift)) {
+            rift.release();
+        }
         if (rift.tickCount % 20 == 1) {
             final JumpService.ShipState state = JumpService.inspect(ship);
             final RiftEmitterBlockEntity emitter = state.emitter();

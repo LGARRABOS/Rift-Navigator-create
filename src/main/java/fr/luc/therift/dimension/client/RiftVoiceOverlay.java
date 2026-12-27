@@ -32,6 +32,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
@@ -97,6 +98,7 @@ public final class RiftVoiceOverlay {
             final float partial = (float) event.getPartialTick();
             final float close = openness(partial);
             final float sight = SIGHT - 1.5f * heart(age + partial);
+            SteadyFog.claim(close);
             event.setNearPlaneDistance(Mth.lerp(close, event.getNearPlaneDistance(), 0f));
             event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), Mth.lerp(close, event.getFarPlaneDistance(), sight)));
             event.setCanceled(true);
@@ -111,6 +113,22 @@ public final class RiftVoiceOverlay {
             event.setGreen(Mth.lerp(close, event.getGreen(), 0.008f));
             event.setBlue(Mth.lerp(close, event.getBlue(), 0.050f));
         }
+    }
+
+    /** Le ciel est dessine sans brouillard : sans ce voile, les iles et le relief noyes dans la brume s'y decoupaient en noir. Dans tous les mondes. */
+    @SubscribeEvent
+    public static void onSky(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || !holding()) {
+            return;
+        }
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RiftSky.veil(event.getModelViewMatrix(), openness(event.getPartialTick().getGameTimeDeltaPartialTick(false)));
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
     }
 
     /**

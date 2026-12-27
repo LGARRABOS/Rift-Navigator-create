@@ -108,7 +108,6 @@ def recipes():
         "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SS", "SS"],
         "key": {"S": I("crystal_shard")}, "result": {"id": f"{NS}:rift_crystal", "count": 1}})
     # planeur : tout se trouve autour du village (cuir des volants et des coffres, eclats de cristal)
-    shaped("rift_glider", ["LLL", "SCS", " S "], {"L": "minecraft:leather", "S": "#c:rods/wooden", "C": "rift_crystal"})
     write(DATA / "recipe/crafting/items/fruit_platter.json", {
         "type": "minecraft:crafting_shapeless", "category": "misc",
         "ingredients": [I(x) for x in ("rift_berries", "rift_berries", "lantern_berry", "mist_bulb", "minecraft:bowl")],

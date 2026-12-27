@@ -104,6 +104,10 @@
     "therift:rose_coral_block",
     "therift:amber_coral_block",
     "therift:turquoise_coral_block",
-    "therift:bleached_coral_block"
+    "therift:bleached_coral_block",
+    "therift:ember_channel",
+    "therift:ember_brazier",
+    "therift:heart_plinth",
+    "therift:ember_forge"
   ]
 }

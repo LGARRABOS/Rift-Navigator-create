@@ -76,7 +76,7 @@ public final class ReefRuinStructure extends Structure {
 
     private Optional<GenerationStub> point(GenerationContext context, int x, int z) {
         final ReefTerrain.Column c = ReefTerrain.at(x, z);
-        if (c == null || c.v() < 0.14) {
+        if (c == null || c.v() < 0.14 || fr.luc.therift.dimension.reef.ReefSite.owns(x, z, 60)) {
             return Optional.empty();
         }
         final boolean harbour = ruin.equals("harbour");

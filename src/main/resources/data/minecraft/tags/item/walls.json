@@ -20,6 +20,9 @@
     "therift:banded_stone_wall",
     "therift:crystal_sandstone_wall",
     "therift:bone_plank_wall",
-    "therift:cobbled_abyss_stone_wall"
+    "therift:cobbled_abyss_stone_wall",
+    "therift:reef_dungeon_brick_wall",
+    "therift:reef_dungeon_tile_wall",
+    "therift:smooth_reef_dungeon_stone_wall"
   ]
 }

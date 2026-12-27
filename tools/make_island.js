@@ -24,7 +24,7 @@ const TILE = 64;
 // Ile agrandie le 20 decembre 2026 (demande de Luc) : cotes doubles (surface x 4), village deux fois plus loin.
 // L'aire (128 x 128) et la colonie gardent leur taille ; K multiplie les distances du relief autour de l'aire.
 const K = 2;
-const SX = 832, SY = 176, SZ = 768;
+const SX = 832, SY = 200, SZ = 768, SV = 176;   // SV : plafond du village et des cotes d'origine ; le temple monte plus haut
 const BASE = 96;                       // niveau du fond de l'aire (y local)
 const AREA = { x: 400, z: 384, half: 64 };
 const VILLAGE = { x: AREA.x + 144 * K, z: AREA.z, y: BASE + 8 };
@@ -354,6 +354,7 @@ function trail(ax, az, bx, bz, width = 1) {
     }
 }
 
+let forge;                                                             // forge de l'atelier, reliee au temple
 // ===== Village abandonne, sous la carcasse d'un dirigeable geant (tools/village) =====
 // Le chemin part du bord de l'aire et entre dans le village par la tranchee qu'a labouree le nez du dirigeable.
 {
@@ -361,7 +362,7 @@ function trail(ax, az, bx, bz, width = 1) {
         [AREA.x + 205, AREA.z - 10], [V.x - 60, V.z]];
     for (let i = 0; i + 1 < pts.length; i++) trail(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 1);
     const { Grid } = require('./village/grid.js');
-    const X0 = V.x - 108, Z0 = V.z - 94, Y0 = V.y - 74, g = new Grid(252, SY - Y0, 190);   // memes reperes que kit.js
+    const X0 = V.x - 108, Z0 = V.z - 94, Y0 = V.y - 74, g = new Grid(252, SV - Y0, 190);   // memes reperes que kit.js
     const each = (fn) => { for (let y = 0; y < g.h; y++) for (let z = 0; z < g.d; z++) for (let x = 0; x < g.w; x++) fn(x, y, z); };
     each((x, y, z) => {
         const c = W.cells[W.key(x + X0, y + Y0, z + Z0)];
@@ -379,6 +380,8 @@ function trail(ax, az, bx, bz, width = 1) {
         else W.air(x + X0, y + Y0, z + Z0);
     });
     for (const m of k.markers) markers.push({ id: m.id, x: m.x + X0, y: m.y + Y0, z: m.z + Z0 });
+    const mv = ([x, y, z]) => [x + X0, y + Y0, z + Z0];
+    forge = { p: mv(k.forge.p), haut: mv(k.forge.haut), cell: k.forge.cell.map(mv) };
     console.log('coffres :', k.chests.length);
 }
 
@@ -476,6 +479,31 @@ fixSlabs();
     });
 }
 
+// ===== Temple cache dans la montagne du nord-ouest (tools/temple, demande de Luc du 27 decembre 2026) =====
+// Pose en dernier : il recouvre la montagne et trace la voie des braseros jusqu'au village. Ecrit aussi, pour le jeu,
+// data/therift/temple : layout.json (salles, portes, feux...), interior.bits.gz (cases vides) et changed.bits.gz (cases a refaire dans un monde deja genere).
+{
+    const loot = (id, table) => compound([[STR, 'id', str('minecraft:' + id)], [STR, 'LootTable', str('therift:chests/crash_island/' + table)]]);
+    const { plan, m } = require('./temple/index.js')({ SX, SY, SZ, nom: (x, y, z) => W.get(x, y, z),
+        props: (x, y, z) => { const c = W.cells[W.key(x, y, z)]; return c ? Object.fromEntries(W.palette[c - 1][1]) : null; },
+        pose: (x, y, z, n, p = {}, nbt) => (n ? W.put(x, y, z, '!' + n, p, nbt) : W.air(x, y, z)) }, { chest: (t) => loot('chest', t) });
+    const DIR = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift', 'temple');
+    fs.mkdirSync(DIR, { recursive: true });
+    for (const [x, y, z] of forge.cell) { const k = W.key(x, y, z); m.touche[k >> 3] |= 1 << (k & 7); }
+    let lo = [1e9, 1e9, 1e9], hi = [-1, -1, -1];
+    const xyz = (k) => [k % SX, Math.floor(k / (SX * SZ)), Math.floor(k / SX) % SZ];
+    for (const k of plan.D) xyz(k).forEach((v, i) => { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); });
+    const w = hi[0] - lo[0] + 1, h = hi[1] - lo[1] + 1, d = hi[2] - lo[2] + 1, bits = Buffer.alloc((w * h * d + 7) >> 3);
+    for (const k of plan.D) { const [x, y, z] = xyz(k), i = ((y - lo[1]) * d + z - lo[2]) * w + x - lo[0]; bits[i >> 3] |= 1 << (i & 7); }
+    delete plan.D;
+    plan.box = [...lo, ...hi]; plan.size = [SX, SY, SZ];
+    plan.forge = forge.p; plan.cheminee = forge.haut;
+    plan.forgeFeux = forge.cell.filter(([x, y, z]) => /ember_(channel|brazier)$/.test(W.get(x, y, z) || ''));
+    const gz = (f, b) => { const o = zlib.gzipSync(b, { level: 9 }); fs.writeFileSync(path.join(DIR, f), o); return (o.length / 1024 | 0) + ' Ko'; };
+    fs.writeFileSync(path.join(DIR, 'layout.json'), JSON.stringify(plan));
+    console.log('temple : interieur', gz('interior.bits.gz', bits), ', cases changees', gz('changed.bits.gz', Buffer.from(m.touche.buffer)), ', boite', plan.box.join(' '));
+}
+
 // --- ecriture des tuiles ---
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(OUT)) if (/^tile_\d+_\d+\.nbt$/.test(f)) fs.unlinkSync(path.join(OUT, f));
@@ -492,7 +520,7 @@ for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
         if (!used.has(s)) { used.set(s, pal.length); pal.push(s); }
         local.push([x - ox, y, z - oz, used.get(s), W.nbt.get(k)]);
     }
-    const entries = local;
+    const entries = local; const hauteurs = [local.length ? local[local.length - 1][1] + 1 : 0];
     const palette = pal.map((s) => {
         const [block, props] = W.palette[s];
         const items = [[STR, 'Name', str(block)]];
@@ -507,7 +535,7 @@ for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const w = Math.min(TILE, SX - ox), d = Math.min(TILE, SZ - oz);
     const root = compound([
         [INT, 'DataVersion', int(3955)],
-        [LIST, 'size', list(INT, [int(w), int(SY), int(d)])],
+        [LIST, 'size', list(INT, [int(w), int(Math.max(SV, ...hauteurs)), int(d)])],
         [LIST, 'palette', list(COMP, palette)],
         [LIST, 'blocks', list(COMP, blocks)],
         [LIST, 'entities', list(COMP, [])],

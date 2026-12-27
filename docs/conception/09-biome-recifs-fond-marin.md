@@ -8,6 +8,8 @@
 >
 > - la mousse dorée couvre la majorité de l'île, le sable reste au bord des mers ;
 > - les arbres restent, en bosquets, aussi nombreux que dans la première version (retour en jeu de Luc, 27 décembre 2026) ;
+> - eau améthyste propre aux récifs : claire au bord, sombre au large, écume, et sous l’eau vue plus longue, rayons et reflets (choix de Luc, même jour) ;
+> - une centaine d’arbres tombés par île, dans les mêmes bosquets : cassés, déracinés ou vieux troncs moussus (demande de Luc, même jour) ;
 > - lumière plus claire que dans les autres biomes : ciel et brouillard mauve pâle, ombres douces (même retour) ;
 > - une grande mer est garantie, le nombre, la taille et la place des autres changent d'un récif à l'autre (1 à 7 mers sur 40 récifs comparés) ;
 > - environ 80 arches par île, jamais sur un squelette de baleine ;

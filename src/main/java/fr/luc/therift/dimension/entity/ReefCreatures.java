@@ -73,6 +73,28 @@ public final class ReefCreatures {
             EntityType.Builder.of(ReefAngelfish::new, MobCategory.WATER_AMBIENT).sized(0.6f, 0.8f).clientTrackingRange(4),
             0x28BCC8, 0xF4E68C, () -> stats(4, 0.7));
 
+    /** Boss du donjon des recifs et son match retour ; jamais sauvegardes, {@code ReefArena} les remet. */
+    public static final DeferredHolder<EntityType<?>, EntityType<ReefHermit>> REEF_HERMIT = mob("reef_hermit",
+            EntityType.Builder.of(ReefHermit::new, MobCategory.MONSTER).sized(5.0f, 7.5f).eyeHeight(3f).fireImmune().noSave().clientTrackingRange(12),
+            0x7A6A54, 0x6EA04A, () -> boss(200, 5.25));
+    public static final DeferredHolder<EntityType<?>, EntityType<DeepHermit>> DEEP_HERMIT = mob("deep_hermit",
+            EntityType.Builder.of(DeepHermit::new, MobCategory.MONSTER).sized(7.5f, 11.5f).eyeHeight(5f).fireImmune().noSave().clientTrackingRange(12),
+            0x33485C, 0xC88C3C, () -> boss(400, 7.35));
+    public static final DeferredHolder<EntityType<?>, EntityType<MossCrab>> MOSS_CRAB = mob("moss_crab",
+            EntityType.Builder.of(MossCrab::new, MobCategory.MONSTER).sized(1.2f, 0.8f).clientTrackingRange(8),
+            0x5F8A44, 0xD88C64, () -> monster(14, 0.26, 3).add(Attributes.ARMOR, 4).add(Attributes.STEP_HEIGHT, 1.1));
+    public static final DeferredHolder<EntityType<?>, EntityType<SpittingJar>> SPITTING_JAR = mob("spitting_jar",
+            EntityType.Builder.of(SpittingJar::new, MobCategory.MONSTER).sized(0.95f, 1.4f).clientTrackingRange(8),
+            0xA87850, 0x50A0D8, () -> monster(16, 0, 4));
+    public static final DeferredHolder<EntityType<?>, EntityType<ReefShell>> REEF_SHELL = plain("reef_shell",
+            EntityType.Builder.of(ReefShell::new, MobCategory.MISC).sized(1.3f, 1.4f).fireImmune().noSave().noSummon().clientTrackingRange(10), () -> monster(16, 0, 0));
+    public static final DeferredHolder<EntityType<?>, EntityType<RollingBoulder>> ROLLING_BOULDER = TYPES.register("rolling_boulder",
+            () -> EntityType.Builder.<RollingBoulder>of(RollingBoulder::new, MobCategory.MISC).sized(2.4f, 2.4f).fireImmune().noSave().noSummon()
+                    .clientTrackingRange(6).updateInterval(1).build("rolling_boulder"));
+    public static final DeferredHolder<EntityType<?>, EntityType<WaterBall>> WATER_BALL = TYPES.register("water_ball",
+            () -> EntityType.Builder.<WaterBall>of(WaterBall::new, MobCategory.MISC).sized(0.5f, 0.5f).noSave().noSummon()
+                    .clientTrackingRange(6).updateInterval(5).build("water_ball"));
+
     public static final DeferredItem<Item> RAW_TIDE_GRAZER = food("raw_tide_grazer", 3, 0.3f);
     public static final DeferredItem<Item> COOKED_TIDE_GRAZER = food("cooked_tide_grazer", 8, 0.8f);
     public static final DeferredItem<Item> RAW_REEF_ANGELFISH = food("reef_angelfish", 2, 0.1f);
@@ -137,6 +159,22 @@ public final class ReefCreatures {
 
     private static AttributeSupplier.Builder stats(double health, double speed) {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, health).add(Attributes.MOVEMENT_SPEED, speed);
+    }
+
+    private static AttributeSupplier.Builder monster(double health, double speed, double damage) {
+        return stats(health, speed).add(Attributes.ATTACK_DAMAGE, damage).add(Attributes.FOLLOW_RANGE, 24);
+    }
+
+    private static AttributeSupplier.Builder boss(double health, double damage) {
+        return stats(health, 0.25).add(Attributes.ATTACK_DAMAGE, damage).add(Attributes.FOLLOW_RANGE, 64).add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.STEP_HEIGHT, 1.1);
+    }
+
+    /** Sans oeuf. */
+    private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> plain(String name, EntityType.Builder<T> builder, Supplier<AttributeSupplier.Builder> stats) {
+        final DeferredHolder<EntityType<?>, EntityType<T>> type = TYPES.register(name, () -> builder.build(name));
+        ATTRIBUTES.put(type, stats);
+        return type;
     }
 
     private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> mob(String name, EntityType.Builder<T> builder,

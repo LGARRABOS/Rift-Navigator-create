@@ -87,7 +87,7 @@ public final class CrashIsland {
      * utilise (il garderait les 156 tuiles) ; les listes de blocs filtres sont preparees ici, sous verrou, car le
      * gabarit les remplit a la demande dans une table non synchronisee.
      */
-    static synchronized StructureTemplate tileForGeneration(StructureTemplateManager manager, int i, int j) {
+    public static synchronized StructureTemplate tileForGeneration(StructureTemplateManager manager, int i, int j) {
         final long key = key(i, j);
         StructureTemplate template = GEN_CACHE.get(key);
         if (template == null) {
@@ -152,7 +152,7 @@ public final class CrashIsland {
         return y < 0 ? Integer.MIN_VALUE : RiftWorld.ISLAND_ORIGIN.getY() + y;
     }
 
-    static synchronized void chunkDone(int i, int j) {
+    public static synchronized void chunkDone(int i, int j) {
         final long key = key(i, j);
         final int done = GEN_DONE.merge(key, 1, Integer::sum);
         if (done >= (TILE / 16) * (TILE / 16)) {

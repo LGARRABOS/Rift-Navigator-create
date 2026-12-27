@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Paquets de la dimension (le vortex sert aussi aux sauts de la navigation). */
 public final class DimensionNetwork {
-    private static final String VERSION = "13";
+    private static final String VERSION = "17";
 
     private DimensionNetwork() {
     }
@@ -39,7 +39,7 @@ public final class DimensionNetwork {
         registrar.playToClient(GazeStrainPayload.TYPE, GazeStrainPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.GazeClient.strain(payload.strain())));
         registrar.playToClient(ScenePayload.TYPE, ScenePayload.CODEC,
-                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.SceneCamera.start(payload)));
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.SceneCamera.receive(payload)));
         registrar.playToClient(VoicePayload.TYPE, VoicePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> RiftVoiceOverlay.start(payload.lines(), payload.chat())));
     }

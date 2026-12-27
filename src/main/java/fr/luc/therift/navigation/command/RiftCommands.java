@@ -96,7 +96,7 @@ public final class RiftCommands {
                         .then(Commands.literal("force").executes(ctx -> {
                             final String idle = Shipwreck.force(ctx.getSource().getServer());
                             return say(ctx, "The next jump will be diverted, crew or not"
-                                    + (idle == null ? "" : ", but not yet: " + idle));
+                                    + (idle == null ? "" : ", but not yet: " + idle + (Shipwreck.underWay(ctx.getSource().getServer()) ? " (/rift wreck end stops it)" : "")));
                         }))
                         .then(Commands.literal("chance")
                                 .then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(ctx -> {

@@ -96,7 +96,6 @@ public class NaturalRiftEntity extends Entity implements RiftView {
             closedAt = tickCount;
         }
         if (level().isClientSide) {
-            RiftEffects.clientTick(this);
             if (closedAt < 0) {
                 LoopSounds.keep(this, SoundContent.RIFT_AMBIENT.get(), SoundSource.AMBIENT, position(), 1.6f, 1.15f);
                 pullLocalPlayer();
@@ -269,13 +268,8 @@ public class NaturalRiftEntity extends Entity implements RiftView {
     }
 
     @Override
-    public float pixelSize() {
-        return 0.16f;
-    }
-
-    @Override
-    public float streakSpan() {
-        return 10f;
+    public float closing(float partialTick) {
+        return closedAt < FORMING_TICKS ? 0f : Math.min(1f, (tickCount + partialTick - closedAt) / CLOSING_TICKS);
     }
 
     // --- entite sans corps, jamais sauvegardee ------------------------------------------------------------------------

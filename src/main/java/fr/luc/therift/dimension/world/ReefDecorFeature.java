@@ -10,6 +10,7 @@ import fr.luc.therift.dimension.content.TerrainContent;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -31,7 +33,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
     /** Sol naturel des recifs. */
     public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, TheRift.id("reef_ground"));
-    private static final int CORAL_CELL = 22, POOL_CELL = 30, TREE_CELL = 7;
+    private static final int CORAL_CELL = 22, POOL_CELL = 30, TREE_CELL = 7, FALLEN_CELL = 19;
 
     public ReefDecorFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -75,7 +77,144 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
+        for (int i = Math.floorDiv(x0, FALLEN_CELL); i <= Math.floorDiv(x0 + 15, FALLEN_CELL); i++) {
+            for (int j = Math.floorDiv(z0, FALLEN_CELL); j <= Math.floorDiv(z0 + 15, FALLEN_CELL); j++) {
+                final int x = i * FALLEN_CELL + 2 + (int) (GiantTerrain.hash(i, j, 271) * 15), z = j * FALLEN_CELL + 2 + (int) (GiantTerrain.hash(i, j, 272) * 15);
+                final ReefTerrain.Column c = inside(x, z, x0, z0) ? ReefTerrain.at(x, z) : null;
+                if (c != null && ReefTerrain.fallenTree(c, i, j, x, z)) {
+                    final RandomSource r = RandomSource.create((long) (GiantTerrain.hash(i, j, 273) * 1e15));
+                    // sol trop inegal dans un sens : l'autre sens, puis un arbre plus petit
+                    final boolean old = r.nextInt(4) == 0, east = r.nextBoolean();
+                    if (!(old && (fallen(level, r, x, z, true, east) || fallen(level, r, x, z, true, !east)))
+                            && !fallen(level, r, x, z, false, east)) {
+                        fallen(level, r, x, z, false, !east);
+                    }
+                }
+            }
+        }
         return true;
+    }
+
+    // ---- Arbres tombes
+
+    /**
+     * Arbre tombe (demande de Luc, 27 decembre 2026), meme bois que les arbres debout. Ancien : tronc de 2 x 2 a demi enfonce, moussu,
+     * avec sa souche. Sinon : tronc d'un bloc, casse au-dessus de sa souche ou deracine, avec parfois ce qu'il reste de son feuillage.
+     */
+    private static boolean fallen(WorldGenLevel level, RandomSource r, int px, int pz, boolean old, boolean east) {
+        final int size = old ? 2 : 1, length = old ? 11 + r.nextInt(6) : 7 + r.nextInt(6), start = -length / 2, foot = start - 1 - size;
+        final Direction along = east ? Direction.EAST : Direction.SOUTH, across = along.getClockWise();
+        final boolean uprooted = !old && r.nextInt(2) == 0;
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE, resting = 0;
+        final int[] heights = new int[length];
+        for (int a = foot; a < start + length; a++) {
+            for (int b = 0; b < size; b++) {
+                final int x = px + along.getStepX() * a + across.getStepX() * b, z = pz + along.getStepZ() * a + across.getStepZ() * b;
+                final int h = floor(level, x, z);
+                // vide, eau, ruine, arche, tronc ou autre arbre tombe : pas ici
+                if (h < 30 || !level.getBlockState(new BlockPos(x, h, z)).is(GROUND) || !level.getFluidState(new BlockPos(x, h + 1, z)).isEmpty()) {
+                    return false;
+                }
+                if (a >= start) {
+                    min = Math.min(min, h);
+                    max = Math.max(max, h);
+                    heights[a - start] = Math.max(heights[a - start], h);
+                } else if (Math.abs(h - floor(level, px, pz)) > 2) {
+                    return false;
+                }
+            }
+        }
+        for (int h : heights) {
+            resting += h == max ? 1 : 0;
+        }
+        // le tronc repose sur la moitie de sa longueur au moins, et des deux cotes de son milieu
+        boolean head = false, tail = false;
+        for (int q = 0; q < length; q++) {
+            head |= heights[q] == max && q <= length / 2;
+            tail |= heights[q] == max && q >= length / 2;
+        }
+        if (max - min > (old ? 1 : 2) || !old && (resting * 2 < length || !head || !tail)) {
+            return false;
+        }
+        final String wood = r.nextBoolean() ? "rift" : "mist";
+        final BlockState log = FallenTrunkFeature.state(wood + "_log").setValue(RotatedPillarBlock.AXIS, along.getAxis());
+        final BlockState upright = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y), side = log.setValue(RotatedPillarBlock.AXIS, across.getAxis());
+        final BlockState leaves = FallenTrunkFeature.state(wood + "_leaves").setValue(LeavesBlock.PERSISTENT, true);
+        final BlockState carpet = BiomeContent.GOLDEN_MOSS_CARPET.get().defaultBlockState();
+        final int bottom = old ? max : max + 1; // ancien : a demi enfonce
+        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int a = start; a < start + length; a++) {
+            for (int b = 0; b < size; b++) {
+                for (int y = 0; y < size; y++) {
+                    if (old && y == 1 && a >= start + length - 2 && b == 0) {
+                        continue; // bout casse, plus mince
+                    }
+                    level.setBlock(pos.set(px + along.getStepX() * a + across.getStepX() * b, bottom + y, pz + along.getStepZ() * a + across.getStepZ() * b), log, 2);
+                }
+                cover(level, pos.set(px + along.getStepX() * a + across.getStepX() * b, bottom + (old && a >= start + length - 2 && b == 0 ? 1 : size), pz + along.getStepZ() * a + across.getStepZ() * b),
+                        r.nextFloat() < (old ? 0.6f : 0.25f) ? carpet : null);
+            }
+        }
+        if (uprooted) {
+            // motte de racines dressee contre le pied
+            for (int b = -1; b <= 1; b++) {
+                for (int y = -1; y <= 1; y++) {
+                    pos.set(px + along.getStepX() * (start - 1) + across.getStepX() * b, bottom + y, pz + along.getStepZ() * (start - 1) + across.getStepZ() * b);
+                    if ((b == 0 || y < 1 || r.nextInt(3) == 0) && soft(level.getBlockState(pos))) {
+                        level.setBlock(pos, b == 0 && y >= 0 ? log : r.nextInt(3) == 0 ? side : TerrainContent.RIFT_DIRT.get().defaultBlockState(), 2);
+                        cover(level, pos.move(Direction.UP), null);
+                    }
+                }
+            }
+        } else {
+            for (int s = 0; s < size; s++) {
+                for (int b = 0; b < size; b++) {
+                    final int x = px + along.getStepX() * (foot + s) + across.getStepX() * b, z = pz + along.getStepZ() * (foot + s) + across.getStepZ() * b;
+                    final int h = floor(level, x, z), top = h + 1 + r.nextInt(old ? 3 : 2);
+                    for (int y = h; y <= top; y++) {
+                        level.setBlock(pos.set(x, y, z), upright, 2);
+                    }
+                    cover(level, pos.set(x, top + 1, z), r.nextInt(3) == 0 ? carpet : null);
+                }
+            }
+        }
+        if (!old && r.nextInt(5) < 3) {
+            // feuillage ecrase au bout du tronc
+            final int tip = start + length - 1;
+            for (int a = tip - 4; a <= tip + 2; a++) {
+                for (int b = -3; b <= 3; b++) {
+                    for (int y = -2; y <= 2; y++) {
+                        final double q = Math.sqrt((a - tip + 1) * (a - tip + 1) * 0.8 + b * b + y * y * 2);
+                        pos.set(px + along.getStepX() * a + across.getStepX() * b, bottom + y, pz + along.getStepZ() * a + across.getStepZ() * b);
+                        if (q < 3.1 && r.nextFloat() < 1.3 - q * 0.27 && soft(level.getBlockState(pos))) {
+                            level.setBlock(pos, leaves, 2);
+                        }
+                    }
+                }
+            }
+        } else if (!old) {
+            // branches cassees
+            for (int n = 0, b = r.nextBoolean() ? 1 : -1; n < 3; n++, b = -b) {
+                final int a = start + length - 2 - n * 2;
+                pos.set(px + along.getStepX() * a + across.getStepX() * b, bottom, pz + along.getStepZ() * a + across.getStepZ() * b);
+                if (soft(level.getBlockState(pos))) {
+                    level.setBlock(pos, side, 2);
+                    cover(level, pos.move(Direction.UP), null);
+                }
+            }
+        }
+        if (Boolean.getBoolean("therift.logRuins")) {
+            TheRift.LOGGER.info("Arbre tombe en {} {} {} ({}, {}, {} blocs)", px, bottom, pz, wood, old ? "ancien" : uprooted ? "deracine" : "casse", length);
+        }
+        return true;
+    }
+
+    /** Une plante posee la ou le bois vient d'arriver ne tient plus : mousse a la place, ou rien. */
+    private static void cover(WorldGenLevel level, BlockPos pos, BlockState carpet) {
+        final BlockState there = level.getBlockState(pos);
+        if (there.isAir() ? carpet != null : soft(there) && there.getFluidState().isEmpty()) {
+            level.setBlock(pos, carpet == null ? Blocks.AIR.defaultBlockState() : carpet, 2);
+        }
     }
 
     /** Arches et rochers poses dans une mer : pas de mousse ni de terre sous l'eau, du sable et du gres. */

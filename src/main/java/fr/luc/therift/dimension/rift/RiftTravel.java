@@ -7,6 +7,7 @@ import fr.luc.therift.dimension.api.RiftEntryEvent;
 import fr.luc.therift.dimension.content.ItemContent;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.network.PassagePayload;
+import fr.luc.therift.dimension.network.ScenePayload;
 import fr.luc.therift.dimension.world.RiftWorld;
 import fr.luc.therift.dimension.world.RiftWorldData;
 import java.util.HashMap;
@@ -128,6 +129,7 @@ public final class RiftTravel {
         RiftVoice.register();
         NoFlight.register();
         BiomeGaze.register();
+        Cinematic.register();
     }
 
     public static Optional<Entry> entry(ServerPlayer player) {
@@ -163,6 +165,9 @@ public final class RiftTravel {
             player.sendSystemMessage(Component.translatable("message.therift.arrival"));
         }
         NeoForge.EVENT_BUS.post(new RiftEntryEvent(player));
+        if (!Cinematic.seen(player, Cinematic.Id.ARRIVAL)) {
+            ArrivalScene.play(player, ScenePayload.Entry.VORTEX, VORTEX_MS / 50 + 20);
+        }
         return true;
     }
 
@@ -202,7 +207,7 @@ public final class RiftTravel {
         }
     }
 
-    private static Vec3 landing(ServerLevel rift) {
+    static Vec3 landing(ServerLevel rift) {
         final BlockPos center = landingCenter(rift);
         // Une epave peut couvrir le milieu de l'aire : on cherche a cote, de plus en plus loin.
         for (int radius = LANDING_SCATTER; radius <= 4 * LANDING_SCATTER; radius += LANDING_SCATTER) {
@@ -224,7 +229,7 @@ public final class RiftTravel {
     /** Place de la colonie ou reapparaissent les naufrages. */
     static Vec3 village(ServerLevel rift) {
         final BlockPos center = marker(rift, "village_spawn", RiftWorld.VILLAGE);
-        return SafeSpots.near(rift, center, 10).orElseGet(() -> Vec3.atBottomCenterOf(SafeSpots.surface(rift, center)));
+        return SafeSpots.near(rift, center, 10).orElseGet(() -> landing(rift));
     }
 
     private static BlockPos marker(ServerLevel rift, String name, BlockPos fallback) {

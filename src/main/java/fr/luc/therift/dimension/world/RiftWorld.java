@@ -85,6 +85,14 @@ public final class RiftWorld {
             net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> DUNGEON_PIECE =
             PIECES.register("forest_dungeon", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
                     fr.luc.therift.dimension.dungeon.DungeonStructure.Piece::new);
+    /** Donjon des recifs, voir {@link fr.luc.therift.dimension.reef.ReefStructure}. */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
+            net.minecraft.world.level.levelgen.structure.StructureType<fr.luc.therift.dimension.reef.ReefStructure>> REEF_DUNGEON =
+            STRUCTURES.register("reef_dungeon", () -> () -> fr.luc.therift.dimension.reef.ReefStructure.CODEC);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType,
+            net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> REEF_DUNGEON_PIECE =
+            PIECES.register("reef_dungeon", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
+                    fr.luc.therift.dimension.reef.ReefStructure.Piece::new);
     /** Epaves et port des recifs, voir {@link ReefRuinStructure}. */
     public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
             net.minecraft.world.level.levelgen.structure.StructureType<ReefRuinStructure>> REEF_RUIN_STRUCTURE =
@@ -154,6 +162,8 @@ public final class RiftWorld {
         NeoForge.EVENT_BUS.addListener(RiftWorldData::onServerTick);
         NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.command.RiftMap::onServerTick);
         NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.command.DungeonCommands::onServerTick);
+        NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.command.ReefCommands::onServerTick);
+        NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.temple.TempleCommands::onServerTick);
     }
 
     public static boolean isRift(Level level) {

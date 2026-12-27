@@ -1,6 +1,7 @@
 package fr.luc.therift.dimension.dungeon;
 
 import fr.luc.therift.dimension.network.NoticePayload;
+import fr.luc.therift.dimension.temple.Temple;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.DungeonContent;
 import fr.luc.therift.dimension.content.RiftConduitBlock;
@@ -30,6 +31,8 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 
+import fr.luc.therift.dimension.reef.ReefRules;
+import fr.luc.therift.dimension.reef.ReefWorks;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
@@ -56,6 +59,7 @@ public final class DungeonRules {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonHeart::onUse);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonTomb::onUse);
         ForestArena.register();
+        ReefWorks.register();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonRules::onLeftClick);
     }
 
@@ -67,13 +71,13 @@ public final class DungeonRules {
         final Player player = event.getEntity();
         final BlockPos pos = event.getPos();
         if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START || !(event.getLevel() instanceof ServerLevel level) || player.isCreative()
-                || player.isSpectator() || !player.canInteractWithBlock(pos, 1) || !isInside(level, pos)) {
+                || player.isSpectator() || !player.canInteractWithBlock(pos, 1) || !RiftWorld.isRift(level) || !isInside(level, pos) && !Temple.isNear(level, pos)) {
             return;
         }
         final PlayerInteractEvent.RightClickBlock same = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos,
                 new BlockHitResult(Vec3.atCenterOf(pos), event.getFace() == null ? Direction.UP : event.getFace(), pos, false));
         for (Consumer<PlayerInteractEvent.RightClickBlock> use : List.<Consumer<PlayerInteractEvent.RightClickBlock>>of(DungeonLessons::onUse, DungeonHeart::onUse,
-                DungeonTomb::onUse, ArenaTrial::onUse, CryptArena::onUse)) {
+                DungeonTomb::onUse, ArenaTrial::onUse, CryptArena::onUse, ReefWorks::onUse, Temple::use)) {
             use.accept(same);
             if (same.isCanceled()) {
                 event.setCanceled(true);
@@ -85,6 +89,9 @@ public final class DungeonRules {
     public static boolean isProtected(Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel rift) || !RiftWorld.isRift(level)) {
             return false;
+        }
+        if (ReefRules.isProtected(rift, pos) || Temple.isProtected(rift, pos)) {
+            return true;
         }
         final DungeonSite site = DungeonSite.at(pos.getX(), pos.getZ());
         if (site == null) {
@@ -150,6 +157,9 @@ public final class DungeonRules {
 
     /** Dans un donjon dont le boss est mort : les generateurs restent eteints. */
     static boolean isDefeated(ServerLevel level, BlockPos pos) {
+        if (ReefRules.isDefeated(level, pos)) {
+            return true;
+        }
         final DungeonSite site = RiftWorld.isRift(level) ? DungeonSite.at(pos.getX(), pos.getZ()) : null;
         return site != null && DungeonData.get(level).of(site).defeated;
     }
@@ -167,7 +177,7 @@ public final class DungeonRules {
     public static boolean isQuiet(ServerLevel level, BlockPos pos) {
         final DungeonSite site = DungeonSite.at(pos.getX(), pos.getZ());
         if (site == null) {
-            return false;
+            return ReefRules.isQuiet(pos);
         }
         final BlockPos p = site.toLocal(pos);
         if (p.getY() < ForestDungeon.SURFACE && ForestDungeon.plan(site).touched(p.getX(), p.getY(), p.getZ())
@@ -183,9 +193,12 @@ public final class DungeonRules {
      * L'arbre mort et le haut de son escalier restent dehors. Serveur seulement : le client ne connait pas la graine du monde.
      */
     public static boolean isInside(Level level, BlockPos pos) {
+        if (level instanceof ServerLevel rift && RiftWorld.isRift(level) && Temple.isInside(rift, pos)) {
+            return true;
+        }
         final DungeonSite site = RiftWorld.isRift(level) ? DungeonSite.at(pos.getX(), pos.getZ()) : null;
         if (site == null) {
-            return false;
+            return ReefRules.isInside(level, pos);
         }
         final BlockPos p = site.toLocal(pos);
         return p.getY() < ForestDungeon.SURFACE - 4 && ForestDungeon.plan(site).touched(p.getX(), p.getY(), p.getZ());
@@ -222,7 +235,9 @@ public final class DungeonRules {
     private static void onBreak(BlockEvent.BreakEvent event) {
         if (event.getLevel() instanceof ServerLevel level && !event.getPlayer().isCreative() && isProtected(level, event.getPos())) {
             event.setCanceled(true);
-            NoticePayload.show(event.getPlayer(), Component.translatable(isVein(level, event.getPos()) ? "message.therift.veins_sealed" : "message.therift.dungeon_protected"));
+            NoticePayload.show(event.getPlayer(), Component.translatable(isVein(level, event.getPos()) ? "message.therift.veins_sealed"
+                    : ReefRules.isProtected(level, event.getPos()) ? "message.therift.reef_protected"
+                    : Temple.isProtected(level, event.getPos()) ? "message.therift.temple_protected" : "message.therift.dungeon_protected"));
         }
     }
 

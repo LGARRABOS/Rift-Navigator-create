@@ -21,6 +21,7 @@ public final class GearTooltips {
     public static void onTooltip(ItemTooltipEvent event) {
         final ItemStack stack = event.getItemStack();
         final String key = stack.is(GearEffects.CRYSTAL_GEAR) ? "rift_crystal_gear"
+                : stack.is(ItemContent.HERMIT_SHIELD.get()) ? "hermit_shield"
                 : stack.is(GearEffects.BARK_WEAPONS) || stack.is(GearEffects.BARK_BOWS) ? "petrified_bark_weapon"
                 : stack.is(GearEffects.BARK_SHIELDS) ? "petrified_bark_shield"
                 : stack.is(GearEffects.BARK_ARMOR) ? "petrified_bark_armor" : null;

@@ -21,18 +21,11 @@ public interface RiftView {
     /** Ouverture visible, de 0 (fermee) a 1 (grande ouverte). */
     float openness(float partialTick);
 
-    /** Simple fissure d'annonce : pas de tunnel a l'interieur. */
+    /** Avancement de la fermeture d'une faille qui s'etait ouverte en entier, de 0 (pas commencee) a 1. */
+    float closing(float partialTick);
+
+    /** Simple annonce : la vitre se fissure, rien ne s'ouvre. */
     default boolean isPreview() {
         return false;
-    }
-
-    /** Taille des gros pixels de la dechirure, en blocs. */
-    default float pixelSize() {
-        return 0.5f;
-    }
-
-    /** Longueur sur laquelle filent les trainees lumineuses derriere la faille, en blocs. */
-    default float streakSpan() {
-        return 48f;
     }
 }

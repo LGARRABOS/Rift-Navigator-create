@@ -1,0 +1,94 @@
+package fr.luc.therift.dimension.reef;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Avancement de chaque donjon des recifs ({@code therift_reef_dungeons}, dans le dossier de The Rift), par tronçon central. */
+public final class ReefData extends SavedData {
+    public static final class State {
+        /** Grandes vannes fermees, salles d'apprentissage reussies, sceaux sonnes : un bit par aile. */
+        public int valves, lessons, seals;
+        /** Rideaux de la salle des canaux encore ouverts, roues lancees. */
+        public int curtains = 7, wheels;
+        /** Hauteur de l'eau du lac, un bloc a la fois. */
+        public int water = ReefDungeon.WATER[0];
+        public boolean well;
+        /** Premier Ermite vaincu, dalle du temple ouverte, second Ermite vaincu. */
+        public boolean defeated, slab, deepDefeated;
+        /** Heure du monde a laquelle les coquillages du jardin de nacre se rouvrent. */
+        public long shellsAt;
+        /** Creatures du plan deja posees (positions locales). */
+        public final Set<Long> spawned = new HashSet<>();
+
+        /** La porte du fond : les quatre vannes, et le lac vide. */
+        public boolean open() {
+            return valves == 15 && (defeated || water <= ReefDungeon.FLOOR);
+        }
+    }
+
+    private final Map<Long, State> dungeons = new HashMap<>();
+
+    public static ReefData get(ServerLevel rift) {
+        return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(ReefData::new, ReefData::load, null), "therift_reef_dungeons");
+    }
+
+    public State of(ReefSite site) {
+        return dungeons.computeIfAbsent(site.chunk().toLong(), k -> new State());
+    }
+
+    void reset(ReefSite site) {
+        dungeons.remove(site.chunk().toLong());
+        setDirty();
+    }
+
+    private static ReefData load(CompoundTag tag, HolderLookup.Provider registries) {
+        final ReefData data = new ReefData();
+        for (String key : tag.getAllKeys()) {
+            final CompoundTag one = tag.getCompound(key);
+            final State s = new State();
+            s.valves = one.getInt("valves");
+            s.lessons = one.getInt("lessons");
+            s.seals = one.getInt("seals");
+            s.curtains = one.getInt("curtains");
+            s.wheels = one.getInt("wheels");
+            s.water = one.getInt("water");
+            s.well = one.getBoolean("well");
+            s.defeated = one.getBoolean("defeated");
+            s.slab = one.getBoolean("slab");
+            s.deepDefeated = one.getBoolean("deep_defeated");
+            s.shellsAt = one.getLong("shells_at");
+            for (long at : one.getLongArray("spawned")) {
+                s.spawned.add(at);
+            }
+            data.dungeons.put(Long.parseLong(key), s);
+        }
+        return data;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        dungeons.forEach((key, s) -> {
+            final CompoundTag one = new CompoundTag();
+            one.putInt("valves", s.valves);
+            one.putInt("lessons", s.lessons);
+            one.putInt("seals", s.seals);
+            one.putInt("curtains", s.curtains);
+            one.putInt("wheels", s.wheels);
+            one.putInt("water", s.water);
+            one.putBoolean("well", s.well);
+            one.putBoolean("defeated", s.defeated);
+            one.putBoolean("slab", s.slab);
+            one.putBoolean("deep_defeated", s.deepDefeated);
+            one.putLong("shells_at", s.shellsAt);
+            one.putLongArray("spawned", s.spawned.stream().mapToLong(Long::longValue).toArray());
+            tag.put(Long.toString(key), one);
+        });
+        return tag;
+    }
+}

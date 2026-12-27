@@ -10,15 +10,33 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Serveur vers client : la camera du joueur quitte ses yeux et suit un trajet ({@code client/SceneCamera}).
  *
- * @param keys   etapes du trajet, dans l'ordre ; la camera ralentit a chacune
+ * @param keys   etapes du trajet, dans l'ordre ; la camera passe par chacune sans s'arreter ; deux etapes au meme endroit font une pause
  * @param length duree en ticks, avant le retour au joueur
+ * @param entry  facon de quitter les yeux du joueur
+ * @param start  heure du jeu ou le trajet commence, pour suivre ce qui bouge au serveur ; -1 : des que possible
+ * @param aboard joueur a bord d'un vaisseau : il suit son mouvement, le client ne le tient pas en place
+ * @param cut    la camera passe a un autre endroit a ce tick, sous un noir complet ; -1 : un seul trajet. La derniere etape d'avant et la premiere
+ *               d'apres (a ce tick) ne sont pas reliees ; si le second lieu est loin du joueur, voir {@code rift/SceneView}
  */
-public record ScenePayload(List<Key> keys, int length) implements CustomPacketPayload {
+public record ScenePayload(List<Key> keys, int length, Entry entry, long start, boolean aboard, int cut) implements CustomPacketPayload {
+    /** Fondu au noir ; coupe nette ; ou a la sortie du vortex, sous son eclat blanc. */
+    public enum Entry {
+        FADE, CUT, VORTEX
+    }
+
+    public ScenePayload(List<Key> keys, int length, Entry entry, long start, boolean aboard) {
+        this(keys, length, entry, start, aboard, -1);
+    }
+
+    public ScenePayload(List<Key> keys, int length) {
+        this(keys, length, Entry.FADE, -1, false);
+    }
+
     /**
      * @param tick  moment de l'etape
      * @param at    place de la camera
      * @param look  point regarde
-     * @param shake tremblement, en blocs
+     * @param shake tremblement, en blocs ; seulement pour un choc de quelques ticks : plus long, il gene (Luc, 27 decembre 2026)
      */
     public record Key(int tick, Vec3 at, Vec3 look, float shake) {
     }
@@ -32,7 +50,12 @@ public record ScenePayload(List<Key> keys, int length) implements CustomPacketPa
             b.writeFloat(key.shake());
         });
         buf.writeVarInt(p.length());
-    }, buf -> new ScenePayload(buf.readList(b -> new Key(b.readVarInt(), b.readVec3(), b.readVec3(), b.readFloat())), buf.readVarInt()));
+        buf.writeEnum(p.entry());
+        buf.writeVarLong(p.start());
+        buf.writeBoolean(p.aboard());
+        buf.writeVarInt(p.cut());
+    }, buf -> new ScenePayload(buf.readList(b -> new Key(b.readVarInt(), b.readVec3(), b.readVec3(), b.readFloat())), buf.readVarInt(),
+            buf.readEnum(Entry.class), buf.readVarLong(), buf.readBoolean(), buf.readVarInt()));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

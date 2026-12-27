@@ -44,8 +44,8 @@ final class DoorScene {
     static void play(ServerLevel level, DungeonSite site) {
         final List<ScenePayload.Key> keys = List.of(
                 key(site, 0, 4.5, 1.6, 3.4, 0, 5.6, 0),
-                key(site, OPENING, 5.5, 1.3, 3.4, 0, 5.5, 0.015f),
-                key(site, 118, 13, 0, 4.6, 0, 5.2, 0.03f),
+                key(site, OPENING, 5.5, 1.3, 3.4, 0, 5.5, 0),
+                key(site, 118, 13, 0, 4.6, 0, 5.2, 0),
                 key(site, 130, 13, 0, 4.6, 0, 5.2, 0),
                 key(site, LENGTH, 1.5, 0, 4.6, -13, 6, 0));
         final List<ServerPlayer> audience = audience(level, site);

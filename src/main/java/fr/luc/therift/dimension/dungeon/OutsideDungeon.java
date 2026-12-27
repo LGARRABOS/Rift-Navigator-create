@@ -23,6 +23,9 @@ public final class OutsideDungeon extends PlacementFilter {
 
     /** Ce point gene-t-il un donjon, avec un element de ce rayon ? */
     public static boolean blocks(int x, int y, int z, int reach) {
+        if (fr.luc.therift.dimension.reef.ReefSite.owns(x, z, reach)) {
+            return true;
+        }
         for (int dx = -reach; dx <= reach; dx += reach) {
             for (int dz = -reach; dz <= reach; dz += reach) {
                 final DungeonSite site = DungeonSite.at(x + dx, z + dz);

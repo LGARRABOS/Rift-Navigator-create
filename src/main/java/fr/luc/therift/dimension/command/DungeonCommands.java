@@ -45,7 +45,7 @@ public final class DungeonCommands {
     }
 
     @Nullable
-    private static DungeonSite closest(BlockPos at) {
+    static DungeonSite closest(BlockPos at) {
         DungeonSite best = null;
         double distance = Double.MAX_VALUE;
         final int ci = Math.floorDiv(at.getX(), GiantIslands.CELL), cj = Math.floorDiv(at.getZ(), GiantIslands.CELL);
@@ -62,6 +62,10 @@ public final class DungeonCommands {
             }
         }
         return best;
+    }
+
+    static boolean busy() {
+        return !REBUILD.isEmpty() || !RAISE.isEmpty();
     }
 
     static int nearest(CommandContext<CommandSourceStack> ctx) {

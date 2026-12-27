@@ -656,5 +656,60 @@
         "stream": true
       }
     ]
+  },
+  "dimension.dungeon.tide_bell": {
+    "subtitle": "subtitles.therift.dungeon.tide_bell",
+    "sounds": [
+      "therift:dungeon/tide_bell"
+    ]
+  },
+  "dimension.dungeon.reef_gong": {
+    "subtitle": "subtitles.therift.dungeon.reef_gong",
+    "sounds": [
+      "therift:dungeon/reef_gong"
+    ]
+  },
+  "dimension.dungeon.lake_drain": {
+    "subtitle": "subtitles.therift.dungeon.lake_drain",
+    "sounds": [
+      "therift:dungeon/lake_drain"
+    ]
+  },
+  "dimension.creature.reef_hermit.ambient": {
+    "subtitle": "subtitles.therift.creature.reef_hermit.ambient",
+    "sounds": [
+      "therift:creature/reef_hermit_ambient1",
+      "therift:creature/reef_hermit_ambient2",
+      "therift:creature/reef_hermit_ambient3"
+    ]
+  },
+  "dimension.creature.reef_hermit.roar": {
+    "subtitle": "subtitles.therift.creature.reef_hermit.roar",
+    "sounds": [
+      "therift:creature/reef_hermit_roar"
+    ]
+  },
+  "dimension.creature.reef_hermit.claw": {
+    "subtitle": "subtitles.therift.creature.reef_hermit.claw",
+    "sounds": [
+      "therift:creature/reef_hermit_claw1",
+      "therift:creature/reef_hermit_claw2"
+    ]
+  },
+  "dimension.creature.moss_crab.ambient": {
+    "subtitle": "subtitles.therift.creature.moss_crab.ambient",
+    "sounds": [
+      "therift:creature/moss_crab_ambient1",
+      "therift:creature/moss_crab_ambient2",
+      "therift:creature/moss_crab_ambient3"
+    ]
+  },
+  "dimension.music.reef_boss": {
+    "sounds": [
+      {
+        "name": "therift:music/reef_boss",
+        "stream": true
+      }
+    ]
   }
 }

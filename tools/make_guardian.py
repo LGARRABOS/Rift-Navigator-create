@@ -11,7 +11,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'blockbench', 'creatures')
 OUT = os.path.join(ROOT, 'src/main/java/fr/luc/therift/dimension/client/GuardianModels.java')
 TEX = os.path.join(ROOT, 'src/main/resources/assets/therift/textures/entity')
-MODELS = ['sylvan_guardian', 'petrified_root_spike', 'bark_golem', 'guardian_boulder']
+MODELS = ['sylvan_guardian', 'petrified_root_spike', 'bark_golem', 'guardian_boulder', 'stone_watcher']
 FX = os.path.join(ROOT, 'blockbench/dungeons/effets_boss')
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets/therift')
 # particule : images ; une version bleue pour le Gardien reactive, teintee en jeu (client/BossEffects)
@@ -134,7 +134,7 @@ for name in MODELS:
     if anims:
         puts.append('    static {\n' + '\n'.join(f'        {camel(name)}{i}({name.upper()});' for i in range(len(anims))) + '\n    }')
     heights.append(f'    /** Haut du modele, en pixels. */\n    static final float {name.upper()}_HEIGHT = {f(top)};')
-    for suffix in ('', '_glow'):
+    for suffix in ('', '_glow', '_dormant'):
         t = os.path.join(SRC, 'textures', name + suffix + '.png')
         if os.path.exists(t):
             shutil.copy(t, TEX)

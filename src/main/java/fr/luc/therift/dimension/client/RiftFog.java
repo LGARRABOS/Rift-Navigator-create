@@ -16,15 +16,25 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * Brouillard par biome dans The Rift : epais dans l'abime, brume dans la foret petrifiee, normal ailleurs. La distance
- * glisse de 2 % par image vers la cible du biome sous la camera, pour ne pas sauter en passant d'un biome a l'autre.
+ * glisse en une seconde environ vers la cible du biome sous la camera, pour ne pas sauter en passant d'un biome a l'autre.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftFog {
     /** Facteurs actuels de la distance lointaine et proche du brouillard (1 = brouillard vanilla). */
     private static float current = 1f, currentNear = 1f;
 
+    /** Part de la brume de la foret et de celle de l'abime, de 0 a 1 : elles glissent avec la distance, pour les voiles du ciel (voir RiftSky). */
+    static float forest, abyss;
+
     /** Couleur du brouillard au plus noir de la phase sombre : celle du bas de la voute (voir RiftSky). */
     private static final float NIGHT_R = 0.060f, NIGHT_G = 0.030f, NIGHT_B = 0.090f;
+
+    /** Part de la vue retiree a partir de laquelle notre brouillard remplace entierement celui d'un autre mod (voir SteadyFog) : un peu moins que la nuit seule. */
+    private static final float FULL_CLAIM = 0.29f;
+
+    /** Vitesse du glissement, par seconde : comptee en temps et non en images, sinon un PC lent garde le brouillard bien apres la nuit ou la tempete. */
+    private static final float GLIDE = 2.4f;
+    private static long lastTime;
 
     private RiftFog() {
     }
@@ -80,11 +90,17 @@ public final class RiftFog {
         final float dark = RiftSky.felt(mc.level, (float) event.getPartialTick());
         far *= 1f - 0.35f * dark;
         near *= 1f - 0.5f * dark;
-        current += (far - current) * 0.02f;
-        currentNear += (near - currentNear) * 0.02f;
+        final long now = System.nanoTime();
+        final float k = 1f - (float) Math.exp(-GLIDE * Math.min(1f, (now - lastTime) / 1e9f));
+        lastTime = now;
+        current += (far - current) * k;
+        currentNear += (near - currentNear) * k;
+        forest += ((biome.is(RiftWorld.PETRIFIED_FOREST) ? 1f : 0f) - forest) * k;
+        abyss += ((biome.is(RiftWorld.ABYSS) ? 1f : 0f) - abyss) * k;
         if (current > 0.995f && currentNear > 0.995f) {
             return;
         }
+        SteadyFog.claim((1f - current) / FULL_CLAIM);
         final float newFar = Math.max(16f, event.getFarPlaneDistance() * current);
         event.setFarPlaneDistance(newFar);
         event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), newFar * 0.9f) * Math.max(0f, currentNear));

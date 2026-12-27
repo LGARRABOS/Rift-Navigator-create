@@ -68,13 +68,18 @@ final class SceneHold {
     }
 
     static void begin(Runnable onSkip) {
+        begin(onSkip, false);
+    }
+
+    /** @param aboard a bord d'un vaisseau qui bouge : ne pas le tenir en place */
+    static void begin(Runnable onSkip, boolean aboard) {
         final Minecraft mc = Minecraft.getInstance();
         active = true;
         skip = onSkip;
         if (mc.player != null && mc.screen instanceof AbstractContainerScreen<?>) {
             mc.player.closeContainer();
         }
-        heldAt = mc.player != null && inTheAir(mc.player) ? mc.player.position() : null;
+        heldAt = !aboard && mc.player != null && inTheAir(mc.player) ? mc.player.position() : null;
         if (!flown) {
             prepare();
         }
@@ -110,7 +115,7 @@ final class SceneHold {
      * jusqu'au relachement, car une touche maintenue se repete.
      */
     static boolean keepsEscape() {
-        if (!escapeDown() || !escape && skip == null) {
+        if (!escapeDown() || !escape && skip == null && !active) {
             return false;
         }
         escape = true;
@@ -126,7 +131,8 @@ final class SceneHold {
             skipping = Math.max(0, skipping - 2);
         } else if (!escapeDown()) {
             escape = false;
-            if (skipping < TAP_TICKS) {
+            // scene deja finie : la touche ne servait qu'a la passer
+            if (skipping < TAP_TICKS && skip != null) {
                 mc.pauseGame(false);
             }
         } else if (mc.screen == null && skip != null && ++skipping >= SKIP_TICKS) {

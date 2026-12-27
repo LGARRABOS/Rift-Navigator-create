@@ -66,6 +66,7 @@ public final class RiftDimension {
         FloraContent.register(modBus);
         MechanicsContent.register(modBus);
         DungeonContent.register(modBus);
+        fr.luc.therift.dimension.content.ReefDungeonContent.register(modBus);
         fr.luc.therift.dimension.content.WorkshopContent.register(modBus);
         ItemContent.register(modBus);
         fr.luc.therift.dimension.content.GearEffects.register();
@@ -80,6 +81,7 @@ public final class RiftDimension {
         BiomeContent.register(modBus);
         fr.luc.therift.dimension.content.ReefContent.register(modBus);
         fr.luc.therift.dimension.content.VillageContent.register(modBus);
+        fr.luc.therift.dimension.content.TempleContent.register(modBus);
         RiftCreatures.register(modBus);
         fr.luc.therift.dimension.entity.ReefCreatures.register(modBus);
         fr.luc.therift.dimension.loot.RiftFishing.register(modBus);
@@ -88,6 +90,7 @@ public final class RiftDimension {
         RiftWorld.register(modBus);
         fr.luc.therift.dimension.world.RiftWeather.register();
         fr.luc.therift.dimension.dungeon.DungeonRules.register();
+        fr.luc.therift.dimension.temple.Temple.register();
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
         // graine du monde pour les iles geantes et leur relief, notee avant la creation des mondes
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) ->

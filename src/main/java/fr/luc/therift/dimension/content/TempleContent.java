@@ -1,0 +1,183 @@
+package fr.luc.therift.dimension.content;
+
+import com.mojang.serialization.MapCodec;
+import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.RiftDimension;
+import fr.luc.therift.dimension.temple.EmberForgeMenu;
+import fr.luc.therift.dimension.temple.Temple;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Temple cache de l'ile de crash et forge du village (demande de Luc, 27 decembre 2026) ; ressources : {@code tools/make_temple.js}. */
+public final class TempleContent {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, TheRift.MOD_ID);
+    private static final List<Supplier<? extends Item>> TAB_ORDER = new ArrayList<>();
+
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final BooleanProperty HEART = BooleanProperty.create("heart");
+
+    public static final DeferredBlock<LitBlock> EMBER_CHANNEL = block("ember_channel", () -> new LitBlock(stone().lightLevel(s -> s.getValue(LIT) ? 13 : 0)));
+    public static final DeferredBlock<BrazierBlock> EMBER_BRAZIER = block("ember_brazier",
+            () -> new BrazierBlock(stone().noOcclusion().lightLevel(s -> s.getValue(LIT) ? 15 : 0)));
+    public static final DeferredBlock<PlinthBlock> HEART_PLINTH = block("heart_plinth", () -> new PlinthBlock(
+            stone().strength(-1, 3600000).pushReaction(PushReaction.BLOCK).noOcclusion().lightLevel(s -> s.getValue(HEART) ? 14 : 0)));
+    public static final DeferredBlock<ForgeBlock> EMBER_FORGE = block("ember_forge", () -> new ForgeBlock(
+            stone().strength(-1, 3600000).pushReaction(PushReaction.BLOCK).lightLevel(s -> s.getValue(LIT) ? 14 : 0)));
+    public static final DeferredItem<Item> EMBER_HEART = ITEMS.register("ember_heart",
+            () -> new HeartItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
+    public static final DeferredHolder<MenuType<?>, MenuType<EmberForgeMenu>> FORGE_MENU = MENUS.register("ember_forge",
+            () -> IMenuTypeExtension.create((id, inventory, buf) -> new EmberForgeMenu(id, inventory, buf.readBlockPos())));
+
+    private TempleContent() {
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        MENUS.register(modBus);
+        TAB_ORDER.add(EMBER_HEART);
+        modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey().equals(RiftDimension.TAB.getKey())) {
+                TAB_ORDER.forEach(item -> event.accept(item.get()));
+            }
+        });
+    }
+
+    private static BlockBehaviour.Properties stone() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).requiresCorrectToolForDrops().strength(2.5f, 6f).sound(SoundType.DEEPSLATE_BRICKS);
+    }
+
+    private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> factory) {
+        final DeferredBlock<B> block = BLOCKS.register(name, factory);
+        TAB_ORDER.add(ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties())));
+        return block;
+    }
+
+    /** Rigole de braise : froide, ou parcourue par le feu. */
+    public static class LitBlock extends Block {
+        public LitBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(LIT, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(LIT);
+        }
+    }
+
+    public static class BrazierBlock extends LitBlock {
+        private static final VoxelShape SHAPE = box(1, 0, 1, 15, 9, 15);
+
+        public BrazierBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+    }
+
+    /** Socle du coeur de braise ; tout se passe dans {@link Temple}. */
+    public static class PlinthBlock extends Block {
+        private static final VoxelShape SHAPE = box(1, 0, 1, 15, 14, 15);
+
+        public PlinthBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(HEART, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(HEART);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+    }
+
+    public static class ForgeBlock extends HorizontalDirectionalBlock {
+        private static final MapCodec<ForgeBlock> CODEC = simpleCodec(ForgeBlock::new);
+
+        public ForgeBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(LIT, false).setValue(FACING, net.minecraft.core.Direction.NORTH));
+        }
+
+        @Override
+        protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+            return CODEC;
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, LIT);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (player instanceof ServerPlayer server) {
+                Temple.useForge(server, state, pos);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+    }
+
+    public static class HeartItem extends Item {
+        public HeartItem(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+            lines.add(Component.translatable("item.therift.ember_heart.hint").withStyle(ChatFormatting.GRAY));
+        }
+    }
+}

@@ -128,6 +128,9 @@ public final class RuinStructure extends Structure {
         if (ruin.equals("broken_bridge") && !voidNear(context, x, z, floor)) {
             return Optional.empty();
         }
+        if (fr.luc.therift.dimension.reef.ReefSite.owns(x, z, 24)) {
+            return Optional.empty();
+        }
         // jamais contre l'arbre d'un donjon
         final var dungeon = fr.luc.therift.dimension.dungeon.DungeonSite.at(x, z);
         if (dungeon != null && dungeon.hillDistance(x, z) < 48) {

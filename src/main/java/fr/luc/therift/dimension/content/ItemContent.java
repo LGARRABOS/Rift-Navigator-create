@@ -65,6 +65,8 @@ public final class ItemContent {
     public static final DeferredItem<Item> CRYSTAL_SHARD = simple("crystal_shard", new Item.Properties());
     public static final DeferredItem<Item> ABYSS_DUST = simple("abyss_dust", new Item.Properties());
     public static final DeferredItem<Item> PETRIFIED_BARK = simple("petrified_bark", new Item.Properties());
+    /** Plaque de carapace de l'Ermite des lagons : bouclier de l'Ermite, fontaine des marees. */
+    public static final DeferredItem<Item> CARAPACE_PLATE = simple("carapace_plate", new Item.Properties().rarity(Rarity.UNCOMMON));
 
     // --- Outils et armure ---
 
@@ -74,6 +76,10 @@ public final class ItemContent {
     /** Ecorce petrifiee : deuxieme serie, au niveau du diamant. */
     public static final Tier BARK_TIER = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1400, 7.5f, 3.0f, 12,
             () -> Ingredient.of(PETRIFIED_BARK.get()));
+
+    /** Carapace de l'Ermite : un bouclier seulement. */
+    private static final Tier HERMIT_TIER = new SimpleTier(BlockTags.INCORRECT_FOR_IRON_TOOL, 560, 6.0f, 2.0f, 14,
+            () -> Ingredient.of(CARAPACE_PLATE.get()));
 
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> CRYSTAL_ARMOR = armorMaterial("rift_crystal",
             new int[] {2, 5, 6, 2, 5}, 18, 0.0f, 0.0f, () -> Ingredient.of(RIFT_CRYSTAL.get()));
@@ -98,7 +104,10 @@ public final class ItemContent {
             () -> new RiftBowItem(BARK_TIER, 25, 1.25, new Item.Properties().durability(1000))));
     public static final DeferredItem<CrystalArrowItem> CRYSTAL_ARROW = tab(ITEMS.register("crystal_arrow",
             () -> new CrystalArrowItem(new Item.Properties())));
-    public static final List<DeferredItem<RiftShieldItem>> SHIELDS = List.of(CRYSTAL_SHIELD, BARK_SHIELD);
+    /** Bouclier de l'Ermite : un coup pare repousse l'attaquant ({@link GearEffects}). */
+    public static final DeferredItem<RiftShieldItem> HERMIT_SHIELD = tab(ITEMS.register("hermit_shield",
+            () -> new RiftShieldItem(HERMIT_TIER, new Item.Properties().durability(560).rarity(Rarity.UNCOMMON))));
+    public static final List<DeferredItem<RiftShieldItem>> SHIELDS = List.of(CRYSTAL_SHIELD, BARK_SHIELD, HERMIT_SHIELD);
     public static final List<DeferredItem<RiftBowItem>> BOWS = List.of(CRYSTAL_BOW, BARK_BOW);
 
     // --- Parcours ---
@@ -106,6 +115,7 @@ public final class ItemContent {
     public static final DeferredItem<DistressBeaconItem> DISTRESS_BEACON = tab(ITEMS.register("distress_beacon",
             () -> new DistressBeaconItem(new Item.Properties().stacksTo(16))));
     public static final DeferredItem<Item> RIFT_COMPASS = simple("rift_compass", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> REEF_FRAGMENT = simple("reef_fragment", fragment());
     public static final DeferredItem<Item> FOREST_FRAGMENT = simple("forest_fragment", fragment());
     public static final DeferredItem<Item> CRYSTAL_FRAGMENT = simple("crystal_fragment", fragment());
     public static final DeferredItem<Item> ABYSS_FRAGMENT = simple("abyss_fragment", fragment());

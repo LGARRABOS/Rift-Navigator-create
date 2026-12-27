@@ -15,6 +15,7 @@
     "therift:dimensional_anchor_t2",
     "therift:mothership_anchor",
     "therift:connector_anchor",
-    "therift:rift_connector"
+    "therift:rift_connector",
+    "therift:ember_forge"
   ]
 }

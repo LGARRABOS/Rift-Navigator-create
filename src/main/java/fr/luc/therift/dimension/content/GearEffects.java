@@ -118,6 +118,15 @@ public final class GearEffects {
         if (event.getBlocked() && event.getDamageSource().getDirectEntity() instanceof SylvanGuardian guardian) {
             guardian.onBlockedBy(event.getEntity());
         }
+        if (event.getBlocked() && event.getDamageSource().getDirectEntity() instanceof fr.luc.therift.dimension.entity.HermitBoss hermit) {
+            hermit.onBlockedBy(event.getEntity());
+        }
+        // bouclier de l'Ermite : l'attaquant est repousse
+        if (event.getBlocked() && event.getEntity().getUseItem().is(ItemContent.HERMIT_SHIELD)
+                && event.getDamageSource().getDirectEntity() instanceof LivingEntity attacker && !attacker.level().isClientSide) {
+            attacker.knockback(1.3, event.getEntity().getX() - attacker.getX(), event.getEntity().getZ() - attacker.getZ());
+            attacker.hurtMarked = true;
+        }
         if (event.getBlocked() && event.getEntity().getUseItem().is(BARK_SHIELDS)
                 && event.getDamageSource().getDirectEntity() instanceof LivingEntity attacker && !attacker.level().isClientSide) {
             slow(attacker, event.getEntity());

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "therift:block/ember_channel"
+    },
+    "lit=true": {
+      "model": "therift:block/ember_channel_lit"
+    }
+  }
+}
