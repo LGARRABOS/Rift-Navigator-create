@@ -186,7 +186,7 @@ Sa coquille est une cloche : aucun coup ne la fend. Mais si une cloche de la cit
 | Dégâts | 25 % sous le Gardien | 40 % au-dessus du premier Ermite | référence | 40 % au-dessus du premier |
 | Idée centrale | l’attirer, fermer les vannes | sonner les cloches | piliers et énigmes | couper les bobines |
 
-La vie augmente de 50 % par joueur en plus. Le deuxième Ermite reste un peu plus facile que le deuxième Gardien, mais il vaut mieux revenir le battre mieux équipé.
+La vie augmente de 50 % par joueur en plus, jusqu’à quatre joueurs, puis reste fixe. Le deuxième Ermite reste un peu plus facile que le deuxième Gardien, mais il vaut mieux revenir le battre mieux équipé.
 
 ## Le butin
 

@@ -1,38 +1,36 @@
-# The Rift — biomes fermés (proposition)
+# The Rift — biomes fermés
 
 [← Sommaire](README.md)
 
-> **État : piste choisie, rien n'est codé, feu vert de Luc attendu.**
+> **État : codé et testé au serveur le 27 décembre 2026, pas encore vu en jeu.**
 >
-> Luc a choisi « le regard » le 27 décembre 2026. Les durées, les distances et les règles à plusieurs sont proposées, pas encore confirmées.
+> Luc a choisi « le regard » le 27 décembre 2026. Forêt, cristaux et abîme sont fermés dès le départ ; `/rift biome unlock` les ouvre. Seul le Gardien sylvestre ouvre un biome pour l'instant (les cristaux) : la progression en survie est à vérifier à la fin.
 
 27 déc. 2026 · Luc
 
 ## Le choix de Luc : le regard
 
-Pas de mur. La créature de la faille garde les morceaux de mondes qu’elle a volés : son œil veille au-dessus de chaque biome encore fermé. Le défaut de cette piste était qu’on ne voyait pas la limite. L’œil la montre maintenant de loin, avant même qu’on s’approche.
+Pas de mur. La créature de la faille garde les morceaux de mondes qu’elle a volés : son œil veille au-dessus de chaque biome encore fermé. L’œil n’apparaît que lorsqu’on entre (demande de Luc après essai en jeu).
 
-### 1. De loin, l’œil dort
+### 1. Du dehors, on ne voit rien
 
-Un œil immense et fermé flotte au-dessus de l’île. On comprend que ce biome est gardé. Un joueur qui l’a débloqué ne voit pas d’œil.
+L’île ressemble à toutes les autres. Rien n’annonce qu’elle est gardée.
 
-![Un œil géant fermé, fondu dans le ciel, au-dessus de la forêt pétrifiée](images/biomes-fermes/1-oeil-ferme.jpg)
+### 2. On entre, l’œil naît
 
-### 2. On approche, il s’ouvre
+Au premier pas dans le biome, la musique se tait. Des éclats de lumière convergent dans le ciel, une fente s’allume, des paupières se forment autour d’elle, puis l’œil s’entrouvre et s’ouvre d’un coup. Cela prend 4 secondes. Le ciel s’assombrit et un cœur se met à battre.
 
-À une soixantaine de blocs de la côte, la paupière se lève, la pupille suit le joueur, le ciel s’assombrit et un cœur se met à battre. Rien n’est encore bloqué : si on recule, l’œil se rendort.
+![Naissance de l’œil, image par image](../captures/regard_naissance.png)
 
-![Depuis un îlot proche de la côte, l’œil à moitié ouvert regarde le joueur dans un ciel sombre](images/biomes-fermes/2-oeil-qui-s-ouvre.jpg)
+### 3. Il nous fixe
 
-### 3. On entre, il nous fixe
-
-Dès qu’on passe la côte, l’œil est grand ouvert et les bords de l’écran se referment. On a environ 6 secondes pour ressortir.
+Les bords de l’écran se referment peu à peu. On a 10 secondes en tout pour ressortir. Si on ressort à temps, l’œil se referme et disparaît.
 
 ![L’œil grand ouvert au-dessus de la forêt, les bords de l’écran noircissent](images/biomes-fermes/3-oeil-ouvert.jpg)
 
 ### 4. La faille nous rejette
 
-Une faille s’ouvre sur le joueur et le dépose au dernier endroit sûr où il se tenait hors de l’île. Ni mort, ni dégât, ni objet perdu.
+Une faille s’ouvre sur le joueur et le dépose sur une île extérieure, de l’autre côté du vide. Ni mort, ni dégât, ni objet perdu.
 
 ![Une faille violette s’ouvre sur le joueur, sous le regard de l’œil](images/biomes-fermes/4-rejet.jpg)
 
@@ -42,12 +40,12 @@ Après la victoire sur le boss du biome précédent, une courte scène montre l�
 
 ### Pour que ça ferme vraiment
 
-- **Pas d’allers-retours.** Les 6 secondes ne reviennent que lentement, en une minute passée dehors.
-- **Pas de sprint au grappin.** À plus de 40 blocs à l’intérieur, le rejet est immédiat. Le donjon est bien plus loin.
+- **Pas d’allers-retours.** Les 10 secondes ne reviennent que lentement, en une minute passée dehors.
+- **Pas de sprint au grappin.** À plus de 120 blocs à l’intérieur, il ne reste que 5 secondes au plus. Le donjon est bien plus loin.
 - **Pas de pillage.** Sous le regard, on ne casse pas de bloc et on n’ouvre pas de coffre.
 - **Pas de passage par le haut ou le dessous.** La hauteur ne compte pas.
 
-Les récifs, les îles ordinaires et l’île de crash restent toujours ouverts. Les durées et distances sont des valeurs de départ, réglables. Les images sont dessinées hors du jeu, avec des distances resserrées ; rien n’est codé ni essayé en jeu.
+Les récifs, les îles ordinaires et l’île de crash restent toujours ouverts. Les durées et distances sont des valeurs de départ, réglables. Les images sont dessinées hors du jeu, avec des distances resserrées ; rien n’a encore été vu en jeu.
 
 ## Les quatre pistes étudiées au départ
 
@@ -117,7 +115,7 @@ Pas de mur : l’œil de la créature s’ouvre au-dessus de l’île, les bords
 | Porte de faille (pas encore codée) | Ne propose que les biomes débloqués |
 | Perle, fruit de chorus | Téléportation annulée |
 | Lit, réapparition | Refusé dans un biome fermé, retour au village |
-| `/tp`, reconnexion à l’intérieur | Rejet immédiat ; au village si aucun endroit sûr n’est connu |
+| `/tp`, reconnexion à l’intérieur | Rejet en 5 secondes ; au village si aucun endroit sûr n’est connu |
 
 ## Ce qui bloque aujourd’hui
 

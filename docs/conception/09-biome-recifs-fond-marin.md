@@ -2,9 +2,17 @@
 
 [← Sommaire](README.md)
 
-> **État : proposition, rien n'est codé, avis de Luc attendu.**
+> **État : codé le 27 décembre 2026, troisième version acceptée par Luc sur images, pas encore vue en jeu.**
 >
-> Décidé par Luc le 27 décembre 2026 : le boss final arrache des morceaux de mondes, et les récifs sont un ancien fond marin avec de grandes étendues d'eau et leurs propres créatures. Le relief, les blocs, les sept créatures et l'origine des autres biomes ne sont que des propositions.
+> Changé depuis la proposition ci-dessous, à la demande de Luc :
+>
+> - la mousse dorée couvre la majorité de l'île, le sable reste au bord des mers ;
+> - les arbres restent, en bosquets, aussi nombreux que dans la première version (retour en jeu de Luc, 27 décembre 2026) ;
+> - lumière plus claire que dans les autres biomes : ciel et brouillard mauve pâle, ombres douces (même retour) ;
+> - une grande mer est garantie, le nombre, la taille et la place des autres changent d'un récif à l'autre (1 à 7 mers sur 40 récifs comparés) ;
+> - environ 80 arches par île, jamais sur un squelette de baleine ;
+> - les sept créatures remplacent les anciennes ; la raie et la baleine des nues restent ;
+> - seule l'origine des récifs et de la forêt pétrifiée est retenue, les autres biomes plus tard.
 
 27 déc. 2026 · Luc
 
@@ -98,7 +106,7 @@ Le risque est l’eau qui coule, pas l’eau immobile. Les mers sont donc des ba
 - **Cascades** : une seule par mer au plus, et moins de sources isolées qu’aujourd’hui.
 - **Si un joueur perce le bord** : l’eau coule dans le vide, mais la mer ne se vide pas, comme un océan de Minecraft.
 
-**Reste à mesurer** : le temps de calcul réel d’une grande mer, d’un bord percé et d’une cascade, sur un serveur de test.
+**Mesuré au serveur** : une île entière se génère en 212 s contre 221 s avec l’ancien biome, et ses mers coûtent environ 1,4 ms par tick (4 ms avec un joueur et les créatures, sur 50 permis). Pas mesuré : un bord percé par un joueur.
 
 ## Accord avec le donjon des récifs
 

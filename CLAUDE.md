@@ -237,13 +237,28 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   **Village refait (26 décembre 2026, demande de Luc ; direction et maquette « abandonné » validées par Luc, pas encore vu en jeu)** : la colonie décrite
   ci-dessus est remplacée par un village abandonné sous la carcasse d'un dirigeable géant, `tools/village` (`village.js`, `kit.js`, `ruine.js`,
   `grid.js` ; `pose.js` retire ce qui ne tiendrait pas en jeu), appelé par `make_island.js`. Un seul endroit éclairé : le refuge dans la nacelle (lits,
-  réapparition `village_spawn`), avec une lanterne sur un mât. Hangar du condensateur au nord, serre et champs au sud-est, cimetière au
+  réapparition `village_spawn`), avec une lanterne sur un mât. Atelier du condensateur dans la queue du dirigeable, serre et champs au sud-est, cimetière au
   sud-ouest, quai à l'est ; 17 coffres ; sentier de l'aire en blocs du mod. Visible seulement là où l'île n'est pas encore générée.
   Toile de l'enveloppe : `content/VillageContent` (`airship_canvas`, `worn_airship_canvas`, variantes au hasard, brûle comme la laine, pas de
   recette), ressources par `tools/make_village.py`, textures `blockbench/village`. Seules 17 tuiles changent ; les autres ne diffèrent que par l'ordre de leur palette.
   Vérifié au serveur (monde neuf) : pose, coffres et butin, condensateur, mort puis réapparition dans le refuge, rien qui tombe après
   12 000 ticks, tous les lieux accessibles à pied. Outils de maquette et de test hors du dépôt : `C:\Users\garra\work\rift-village` (`essai.js`,
   `vues.js`, `marche.js`, `tv.py`, `monde.py`, `compare.js`).
+  **Raccords et atelier (27 décembre 2026, retours en jeu de Luc, maquette validée par lui, pas encore revu en jeu)** : `sol.js` calcule tout le
+  terrain du village (aucune marche de plus d'un bloc) ; le bas de l'enveloppe descend jusque dans la terre. `atelier.js` : salle des machines
+  fermée dans la queue (condensateur en 331 122 3, volant, moteurs, galerie), à la place du hangar du nord. Ruisseau de l'île, avant une
+  crevasse aux murs verticaux : vallée creusée à la fin de `make_island.js`, reliée à l'étang. 21 tuiles changent. À refaire après toute
+  retouche : `ile.js` puis `ilec.js` (morceaux en l'air, marches du sol sur toute l'île), `marches.js`. Vérifié au serveur, monde neuf.
+  **Village en hauteur (27 décembre 2026, demandes de Luc : dirigeable moins abîmé, plus de verticalité ; maquette acceptée par lui, pas encore vu en
+  jeu)** : enveloppe presque fermée, 57 blocs de haut et 128 de long, verrières, entrée par le nez ; aucune maison dehors. `etages.js` : tour
+  centrale avec escalier, terrasses à 14, 26, 38 et 50 blocs du sol, cabanes suspendues, vigie ; 25 maisons, 18 coffres. `k.libre` = cases gardées vides à
+  la fin (passages). 14 tuiles changent. **Piège** : l'île est posée tronçon par tronçon, un lit à cheval sur deux tronçons disparaît. Vérifié au serveur,
+  mondes neufs : pose, coffres, condensateur, réapparition, rien qui tombe après 12 000 ticks ; accès à pied (51 lieux) calculés hors du jeu.
+  **Allongé, ferme et ruelles (27 décembre 2026, demandes de Luc, maquette validée par lui, pas encore vu en jeu)** : 152 blocs de long, dos plus plat.
+  `ferme.js` : champs en gradins, rigoles, cascades et verger sous les verrières du nez, à la place des champs et de la serre du dehors ; au-dessus,
+  galerie, bacs suspendus et cabane du guetteur (`etages.js`). `ruelles.js` : échoppes, fontaine et barque derrière la nacelle et les maisons, vitres
+  basses. `lumiere.js` retire les cultures trop à l'ombre (une culture sous 8 de lumière se casse). Mêmes 14 tuiles. Vérifié au serveur, monde neuf : pose,
+  butin, condensateur, réapparition, eau et cultures intactes après 12 000 ticks ; 75 lieux accessibles à pied, calculés hors du jeu.
 - Cristaux et minerais de The Rift (20 décembre 2026, planche validée par Luc, `blockbench/crystals` : `ores.py`, textures) :
   `content/CrystalContent` (registres à part, onglet après le bois). Bloc de cristal = `rift_crystal_block` de la déco,
   texture reprise de la planche (`deco.py` la lit dans `blockbench/crystals/textures`, `make_deco.py` l'anime). Grappes
@@ -255,6 +270,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `needs_stone|iron_tool`. Ressources générées par `tools/make_crystals.py` (réutilise `make_terrain.py`). Pas encore de
   génération dans le monde, sauf l'île de crash : `make_island.js` y met ces minerais (cristal de braise à la place
   du charbon, faille riche plus rare que l'or ; demande de Luc du 20 décembre 2026, vérifié au serveur). Famille « Cristaux et minerais » dans `/rift blocks`.
+  **Cristaux façon glace (27 décembre 2026, à l’essai sur le serveur de test, pas encore validés par Luc)** : textures, modèles et blockstates faits par
+  `tools/make_ice_crystals.py`, à relancer après `make_deco`, `make_biomes`, `make_crystals` et `make_mechanics`, qui remettent les anciens.
+  Anciens fichiers : `C:\Users\garra\work\rift-serveur\glace\anciens`.
 - Flore et cultures de The Rift (préparées le 20 décembre 2026, planche `planche_flore_v1` ; noms affichés **en anglais
   dans toutes les langues**, comme le terrain et le bois (demande de Luc du 20 décembre 2026), `blockbench/flora` : `flora.py`, textures) : `content/FloraContent` (registres à part, onglet après les
   cristaux). `rift_farmland` (`RiftFarmlandBlock` : humidité comme la terre labourée, eau de faille comprise, redevient
@@ -411,6 +429,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   sous-titres `subtitles.therift.creature.*` FR/EN, branchés dans les 9 classes de `dimension/entity`. Compilé et vérifié
   au serveur le 24 décembre 2026 (27 entrées, créatures blessées et tuées sans erreur) ; pas encore écouté en jeu.
 - `client/ponder/` : scènes Ponder (jalon 4d). Packages prévus : `kinetics`, `compat`, `data`.
+- **Écran titre (27 décembre 2026, demande de Luc, maquette « à la faille » choisie par lui ; vérifié sur dessin avec le vrai code et au serveur, pas vu
+  en jeu)** : package `dimension/client/menu`. `RiftMenu` remplace l'écran titre exact de Minecraft (`ScreenEvent.Opening` ; celui d'un autre mod est
+  laissé), bouton en haut à droite pour passer de l'un à l'autre, choix gardé dans `config/therift-client.toml` (`MenuConfig`). `RiftTitleScreen` hérite
+  de celui de Minecraft et remplace ses boutons en gardant actions, états et noms (d'autres mods les cherchent par leur nom) ; pas de Realms.
+  `RiftBackdrop` : images de `textures/gui/title` dans un cadre de 1920 x 1080, glissement avec la souris, flottement ; vitesse = option « panorama » de
+  Minecraft. `RiftSwirl` : faille animée. Même décor derrière les options et la liste des mondes (`mixin/ScreenPanoramaMixin`), musique « Celestial » (Scott Buckley, choix de Luc, son
+  `dimension.music.title`).
+  **Pièges** : le shader `position_tex_color` jette tout ce qui a une opacité sous 0,1 (ombres douces : multiplier) ; la police `therift:title` se dessine
+  de y - 4 à y + 8. Images et rendu de contrôle, sans client visible : `C:\Users\garra\work\rift-menu` (`export.js`, `gen.js`, `essai.sh`), capture
+  `docs/captures/menu_titre.png`.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
 
@@ -711,7 +739,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
    | 6c énergie ✅ (23 décembre 2026) | condensateur réparable, conduits, batterie, énergie en UC ; tout ce qu'il faut est dans The Rift | sons à écouter en jeu |
    | 6d machines ✅ (23 décembre 2026) | broyeur, presse, mélangeur, foreuse, atelier, convertisseurs, plans, recettes de Create lues (compactage et assemblage séquencé compris) | écrans et sons à voir en jeu ; plans du broyeur, du mélangeur et de l'atelier en survie (donnés par les boss) |
    | 6e paisibles ✅ (24 décembre 2026) | 9 créatures, dont la raie à monter, icônes refaites ; planeur, grappin, îles qui dérivent, effets des séries, usure des outils de Minecraft, cris, plat de fruits | rien |
-   | 6f hostiles | 9 créatures hostiles, voix des boss écrite, donjon de la forêt pétrifiée et Gardien sylvestre (à valider en jeu par Luc) | donjons des cristaux et de l'abîme, épaves, 2 boss (à leur mort : `RiftVoice.trigger`), donc deux fragments et le cœur de la faille |
+   | 6f hostiles | biomes fermés par le regard, 9 créatures hostiles, voix des boss écrite, donjon de la forêt pétrifiée et Gardien sylvestre (à valider en jeu par Luc) | donjons des cristaux et de l'abîme, épaves, 2 boss (à leur mort : `RiftVoice.trigger`), donc deux fragments et le cœur de la faille |
    | 6g retour | balises de détresse et de retour, à pied | balise de retour impossible à fabriquer en survie (fragments, cœur, atelier) ; libération du vaisseau |
    | 6h, 6i | pages JEI et Jade des machines | protecteur, ancre de The Rift, Ponder, progrès |
 
@@ -932,6 +960,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        réseau 11, donc même jar pour tous)** :
        - Porte du boss : `DoorScene` (serveur) envoie `ScenePayload` à tous les vivants du donjon ; `client/SceneCamera` et `mixin/CameraMixin` mènent la
          caméra, `client/SceneHold` fige le joueur (commun avec la voix) et gère Échap maintenu. À reprendre pour toute cinématique.
+         Debug : `/rift dungeon door` referme la porte, place le joueur devant et rejoue la scène (l'énigme du temple compte alors comme faite ; `t67.py`).
        - `ArenaPillars` (les deux Gardiens) : une charge détruit le pilier ou la bobine en entier ; sous 4 debout, un autre repousse. Remplace les
          « socles » décrits plus haut. Une bobine éteinte heurtée est détruite sans le blesser.
        - Clic gauche : énigmes des donjons au serveur (`DungeonRules.onLeftClick`, **y ajouter le `onUse` de chaque nouveau donjon**) ; le reste chez le
@@ -942,6 +971,21 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
          lancer `make_sounds.py` sans argument, il réécrit tout `sounds.json`).
        - Solidité des armures : cristal 16 -> 6, écorce 30 -> 14 ; l'armure de cristal portée ne se répare pas pendant les 20 s qui suivent un coup.
        - Tests : `t60.py` (porte, 5 joueurs), `t61.py` (repousse), `t62.py` (clic gauche), `t63.py` (critiques), `t64.py` (armures).
+     - **Brique à motif (27 décembre 2026, demandes de Luc ; vérifié au serveur et sur dessin, pas vu en jeu, `rebuild` nécessaire)** : `chiseled_forest_dungeon_bricks`
+       seulement là où elle marque quelque chose (encadrement, clé de voûte, socle, autel, statue, support d'énigme), **jamais en longue ligne** : bandes de mur en
+       briques, haut des salles et bords d'allée en tuiles, poutres et cercles au sol en pierre lisse (6 113 -> 577 blocs). Son motif est aussi le dessus et le
+       dessous de `forest_dungeon_pillar` (`make_dungeons.py`, thèmes de `V3`). À reprendre pour les prochains donjons. Changer un bloc fixe ne touche pas au
+       tirage `random` : le plan reste le même, seules les plantes bougent. Image : `docs/captures/donjon_briques_motif_avant_apres.png`.
+     - **Renforts plus lents, porte sans saccades (27 décembre 2026, demandes de Luc ; vérifié au serveur et par calcul, pas vu en jeu, pas de `rebuild`)** :
+       - Temps entre deux renforts selon le nombre de joueurs, `SylvanGuardian.pace(seul, quatre et plus, joueurs)`, à reprendre pour les prochains boss : golems des
+         énigmes 16 s seul, 10 s à quatre (8 avant), larves 50 et 30 s (25 avant), golems chargés 9 et 6 s (5 avant). Pour un golem, l'attente repart quand l'un
+         d'eux tombe. Nombre maximal en vie inchangé. Test `t68.py`.
+       - `SceneCamera` : tremblement lent (0,5 rad par tick ; à plus de 2, il se voit comme des saccades) qui ne tourne pas le regard, et `advance` : une image en
+         retard ne fait plus sauter la caméra, elle rattrape en allant un peu plus vite. Mesure du trajet : `work/rift-standalone-outils/scene`.
+     - **Vie des boss (27 décembre 2026, règle de Luc pour tous les boss ; vérifié au serveur, pas vu en jeu)** : +50 % par joueur jusqu'à quatre, puis fixe
+       (donjons conçus pour quatre joueurs au plus) : 250 -> 625 et 500 -> 1 250. Minecraft plafonne la vie à 1 024 : `entity/BossHealth` (`share`,
+       `uncapped`) contourne ce plafond pour le boss seul, par `getAttributeValue` redéfini ; à reprendre pour chaque prochain boss. **Ne pas relever le plafond de
+       l'attribut**, il vaut pour toutes les créatures. Tests `t69.py` (vie), `t68.py` (combat à quatre).
      - Outils de test : `C:\Users\garra\work\rift-donjons` (`java/DungeonBot.java`, `t*.py`, `verif.js`, `vues.js`, `gardien.js`).
 
    Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.
@@ -1049,6 +1093,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        **Passer une scène (26 décembre 2026, demande de Luc)** : Échap maintenu 2,5 s (choix de Luc) ; appui bref = menu pause (`mixin/MinecraftPauseMixin`, `keepsEscape`),
        chat de fin gardé. `RiftVoice.skip` ramène protection, vol prêté et recul des monstres à 2,5 s. Vérifié au serveur (`t59.py`) ; touche et jauge pas vues
        avec un vrai client. Le vortex ne se passe pas : il cache le chargement.
+       **Gadgets coupés pendant une scène (27 décembre 2026, demande de Luc)** : tout passe par `RiftVoice.stage` (voix et `DoorScene`), donc une nouvelle
+       scène en profite sans rien faire. `RiftVoice.frozen` : grappin décroché, planeur replié, perle sans effet et rendue, chorus et souffle sans effet, objet en
+       cours d'usage relâché ; un nouvel objet qui déplace le joueur doit le lire (chez le client : `SceneHold.active()`). Tout remarche dès que la scène finit chez le client
+       (`SceneOverPayload`, protocole 13), même si la protection dure encore. Pris en plein vol : tenu sur place, puis chute lente 5 s et planeur rouvert
+       tout seul s'il en a un. Le grappin ne part pas non plus pendant le vortex. Test : `work/rift-barriere/g18.py`.
        Debug : `/rift voice [scène]` (ne compte pas comme entendue), `/rift voice reset` (tout oublier).
        Vérifié sur un client de test, un joueur en survie, vol interdit au serveur : tenu sans bouger, élytres
        toujours déployées ensuite, aucun dégât au premier contact (le même piqué sans la voix tue), une chute suivante blesse. Pas testé :
@@ -1256,6 +1305,38 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      (pas cher), puis la colonne de terrain (vide, eau) et 8 hauteurs autour : sans ce tri la génération était 7 fois plus lente.
      Vérifié au serveur (graine 2026) : `/locate` répond pour les 23, ruine bien posée au point donné (4 blocs au plus),
      rien ne flotte, environ 5 % de points de structure où rien n'a pu se poser.
+   - **Arches de pierre variées (27 décembre 2026, demande de Luc, maquettes validées par lui ; vérifié au serveur et sur dessin, pas vu en jeu, zones
+     jamais explorées seulement)** : `StoneArchFeature` a neuf formes (`Shape` : ronde, pont, double, œil, trompe, brisée, enfilade, trépied, cascade) et cinq
+     matières (`Style` : îles, récifs, forêt, cristaux, abîme ; avant : îles et récifs seulement). Cascade : îles et récifs seulement. Taille et orientation au
+     hasard. Réglage `ARCHES` de `make_rift_world.py` : part des tronçons candidats, de deux voisins un seul est gardé, donc deux arches ne se touchent
+     presque jamais. Mesuré : 133 arches sur cinq zones de 384 x 384 (162 emplacements avec l'ancienne règle), voisine à 41 blocs (médiane), 23 au moins ;
+     12 cascades sur 12 coulent dans leur bassin sans fuite. **Piège** : un canal d'eau tracé en biais ne coule pas, il faut des cases qui se touchent par
+     un côté. Outils : `C:\Users\garra\work\rift-arches` (`lance.sh`, `cartes.sh`, `ext.py`, `vue.js`, `eau2.py`), images `docs/captures/arches_*.png`.
+   - **Dunes de cendre de la forêt pétrifiée (27 décembre 2026, demande de Luc, validé par lui sur images ; vérifié au serveur et sur dessin, pas vu en jeu, zones jamais explorées
+     seulement)** : `GiantTerrain.ashDunes` ondule le sol (crêtes tous les 42 blocs environ, face au vent `WIND_X` / `WIND_Z`), `world/AshDunesFeature` (élément
+     `therift:ash_dunes`, en dernier) adoucit les marches avec les 8 épaisseurs de `rift_ash_layer` et entasse la cendre contre troncs, rochers et ruines, plus
+     loin derrière eux. Pas de dunes autour de l'arbre du donjon : le donjon lit `GiantTerrain.calmForest`, le relief sans dunes ; `DungeonSite.covers` = case
+     du plan. Minecraft refuse les apparitions sur plus d'une couche : les hostiles et paisibles au sol passent par `entity/AshGround`. Mesuré : génération
+     17 à 20 s contre 19 avant pour la même zone, pas de raccord visible entre tronçons, une seule couche en l'air sur 70 000, `rebuild` sans falaise vue.
+     Outils : `C:\Users\garra\work\rift-cendres` (`controle.js`, `zone.sh`), images `docs/captures/dunes_cendre_*.png`.
+   - **Récifs, ancien fond marin (27 décembre 2026, troisième version acceptée par Luc sur images ; vérifié au serveur et sur dessin, pas vu en jeu, îles
+     jamais explorées seulement)** : le boss final arrache des bouts de mondes, les récifs étaient un fond marin.
+     - `world/ReefTerrain` : tout le relief est une fonction de (x, z) et de la graine. Une grande mer garantie, 0 à 7 autres, toutes tirées au hasard par île
+       (`make`), lits à sec, un ruisseau vers le vide sur une partie des îles. `t` : 1 au milieu d'une mer, 0 au rivage. Deux mers de niveaux différents restent
+       séparées ; 40 îles contrôlées, aucun rebord plus bas que l'eau. Place du futur temple gardée libre (`DUNGEON`).
+     - `world/ReefSea` pose l'eau juste après les grottes (`mixin/CarversMixin`) : plus tard, elle coupait les arches et plantes des tronçons voisins.
+       L'eau est immobile : 1,4 ms par tick sur toute l'île, génération pas plus lente qu'avant.
+     - `ReefDecorFeature` (coraux géants, mares, algues, bosquets), `ReefRuinStructure` (navire, baleine, port), `content/ReefContent`, ressources par
+       `tools/make_reefs.py`. Sable au bord des mers, mousse dorée ailleurs (choix de Luc).
+     - Densité réglée par Luc : 174 arches par île = trop chargé, 32 = trop vide, environ 80 retenues. Aucune arche sur une baleine (`nearWhale`).
+     - Sept créatures (`entity/ReefCreatures`, `client/ReefClient`) remplacent les anciennes dans ce biome, sauf la raie et la baleine des nues :
+       `tide_grazer`, `air_minnow`, `coralback_turtle` (va de mer en mer), `mist_seahorse`, `lantern_jelly`, `rift_moray` (mord à moins de 2 blocs), `reef_angelfish`
+       (3 robes, seau, pêche). Modèles et `ReefModels` par `tools/make_reef_creatures.py`. Sons provisoires (cris d'autres créatures) ; la méduse n'éclaire pas
+       vraiment l'eau. Pas vérifié : seau et pêche par un joueur, reproduction, rendu en jeu ; une tortue peut rester coincée contre un relief.
+     - Arbres et lumière (même jour, retours de Luc en jeu ; vérifié sur dessin, pas vu en jeu) : bosquets remis à la densité de la première version
+       (`ReefTerrain`, 1 538 pieds de tronc contre 1 005 et 1 360 à la première version). `client/ReefLight` : ciel, brouillard et ombres plus clairs dans
+       ce biome seulement, en phase calme et sans tempête, fondu de 2 s ; marche aussi dans les îles déjà générées. Tortue corail : poids 4.
+     - Outils de test : `C:\Users\garra\work\rift-recifs` (`ETAT.md`, `lancef.sh`, `generef.sh`, `fusion.py`).
    - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
      `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
      (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`
@@ -1266,6 +1347,27 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      Réglé le 23 décembre 2026 (Luc : « trop de minerais dans les grottes ») : `ORE_EXPOSED_SHARE` 0,3, tous les filons
      x 0,55 (`ORE_TOTAL`, îles ordinaires) ou x 0,42 (`ORE_TOTAL_GIANT`, îles géantes, qui ont plus de grottes) ; mesuré
      12 à 17,5 blocs visibles par tronçon (26 à 44 la veille).
+   - **Biomes fermés : « le regard » (27 décembre 2026, scène validée par Luc ; vérifié au serveur, œil contrôlé sur dessin, pas vu en jeu ; protocole réseau
+     12)** : forêt, cristaux et abîme sont fermés à chaque joueur au départ (récifs, îles ordinaires, île de crash toujours ouverts).
+     `dimension/rift/BiomeGaze` (règles), `client/GazeClient` (œil dans le ciel, ombre, cœur, scène d'ouverture), `GazeEyesPayload` (jamais la graine), `GazeStrainPayload`.
+     - Réglé après les essais en jeu de Luc (même jour, dernier réglage pas encore revu par lui) : limite = bord exact du biome, sous les pieds (`GiantIslands.BORDER`, `Island.depth` ; avant,
+       30 blocs de biome étaient libres). Dedans, 10 s pour repartir (`LEAVE_TICKS`, regagnées en une minute dehors), sinon une faille dépose le joueur
+       sur une île extérieure, de l'autre côté du vide : son dernier endroit sûr s'il est à moins de 700 blocs, sinon la terre la plus proche (`shore`), sinon le
+       village. Le grappin est lâché au rejet. À plus de 120 blocs, après une téléportation ou à la connexion, il ne reste que 5 s (jamais de rejet sans avoir vu l'œil s'ouvrir). Ni dégâts ni perte.
+     - La place du dépôt se prépare dès 60 blocs du biome (`BiomeGaze.Search` : recherche étalée sur les ticks, tronçons demandés par tickets), sans bloquer le
+       serveur : prête en entrant à pied, environ 5 s d'attente après une téléportation dans une zone neuve (20 s au plus, puis le village). Test : `g14.py <n>`.
+     - **Rien ne se voit du dehors** (demande de Luc). À l'entrée, l'œil naît dans le ciel : éclats qui convergent, fente de lumière, paupières qui se forment, il s'entrouvre puis
+       s'ouvre d'un coup avec une onde (4 s, `GazeClient.eye`, tout suit `Eye.age`) ; à la sortie il se referme et se défait. Ombre, cœur et silence de la musique (encore 8 s après,
+       `GazeClient.silent`, lu par `RiftMusic`, en Créatif aussi) commencent avec lui. Aperçu avec le vrai code : `prev/PrevBirth.java`, `docs/captures/regard_naissance.png`.
+       Sous le regard : ni bloc cassé, ni coffre, ni lit ; perle et chorus refusés, réapparition au village, saut refusé (`status.therift.biome_closed`).
+       Créatif et Spectateur épargnés ; jamais pendant une scène de la voix ni dans une arène.
+     - Droits par joueur (attachement `biomes`). `SylvanGuardian.die` ouvre les cristaux à tous les combattants. **À la mort de chaque prochain boss :
+       `BiomeGaze.unlock(joueur, Kind.X, true)`** : boss des récifs → forêt, boss des cristaux → abîme. Le hub de test : ouvrir le biome du donjon (`Lobby.open`).
+     - Commandes (niveau 2) : `/rift biome [status <joueur>]`, `unlock|lock <forest|crystal|abyss|all> [joueurs] [quiet]` ; test : `/rift biome edge <biome>`.
+       Config dimension `gaze.closed` (liste vide : tout ouvert).
+     - **À vérifier à la fin** (Luc accepte que ça bloque pendant les tests) : pas encore de clé en survie pour la forêt ni l'abîme ; forêt fermée = presque plus
+       de cristaux de faille, donc pas de planeur, ni de redstone ; victoires d'avant pas comptées. Battement de cœur : son du Warden de Minecraft, en attendant un son à nous.
+     - Tests : `C:\Users\garra\work\rift-barriere` (`lance.sh <monde>`, `GazeBot.java`, `g2.py` à `g17.py`).
    - **Dessous des îles géantes et grottes (23 décembre 2026, demandes de Luc : « seul le centre a de la profondeur »,
      « ça manque de grottes »)** : dans `make_rift_world.py`, `giant_under` (= clamp(6 x giant), 1 dès un sixième du rayon)
      ajoute à `thickness` 34 blocs ± les grands lobes du bruit `underside_big` et des pointes ; fond limité par

@@ -4,6 +4,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- New title screen: an airship entering a huge rift, with its own buttons and music. The button in the top right corner switches between it
+  and Minecraft's title screen, and your choice is remembered (`therift-client.toml`).
 - Shipwrecks: once the Ender Dragon has fallen, a jump can be diverted and end on the crash island of The Rift. The chance starts at
   2% and rises by 1% with every successful jump on the server, up to 50%. A ship without a living crew is never diverted.
 - A diverted ship comes down on its own, breaks nothing and hurts nobody, then stays pinned to the ground with empty cells.
@@ -31,6 +33,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   first come home. Lines for the three dungeon bosses are ready for when the bosses arrive.
 - If the voice catches you in mid-air (gliding or falling), you are held in place, get your momentum back when it ends, and take no
   damage on that landing.
+- Grapple, glider, ender pearls and chorus fruit do nothing while a scene holds you, and a hook already out lets go. They work again
+  as soon as it ends; if you were flying, you drift down slowly and your glider reopens by itself.
 - Rift Ore no longer generates on the dragon's island, only on the outer End islands.
 - **Very long jumps**: the 100,000 block limit is gone, distance costs less and less per block beyond 2,000 blocks, and a jump
   never costs more than 96 CU (a generator full of basic cells). Settings: `jumps.rangeLimit` (0 = no limit, replaces

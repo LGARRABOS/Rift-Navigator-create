@@ -48,7 +48,7 @@ Le cœur est la colonne de cristal au centre du temple, face au grand escalier. 
 
 ## Le combat contre le Gardien
 
-Le Gardien n’est vraiment blessé qu’au cœur, de face. Son écorce n’encaisse qu’un quart des dégâts. Un coup critique, donné en retombant d’un saut, a son propre son et son propre éclat, bien plus forts sur le cœur. Il a 250 points de vie, et la moitié en plus par joueur supplémentaire.
+Le Gardien n’est vraiment blessé qu’au cœur, de face. Son écorce n’encaisse qu’un quart des dégâts. Un coup critique, donné en retombant d’un saut, a son propre son et son propre éclat, bien plus forts sur le cœur. Il a 250 points de vie, et la moitié en plus par joueur supplémentaire jusqu’à quatre joueurs (625 points, puis fixe au-delà).
 
 Une flèche fait la moitié de ses dégâts sur le cœur. Un bouclier pare ses coups, mais le coup au sol et la charge le font tomber 5 secondes et te repoussent. Le second Gardien suit la même règle.
 
@@ -128,7 +128,7 @@ Ce combat est facultatif et bien plus dur. Il ouvre la grille de la mine et donn
 2. Descends jusqu’à l’atelier oublié. Le Gardien y est éteint et ne réagit à rien.
 3. Actionne le levier à l’entrée deux fois pour le réactiver. La grille se ferme 20 secondes après.
 
-Il a 500 points de vie, la moitié en plus par joueur supplémentaire, et frappe 40 % plus fort que le premier. Il change de phase à 60 % et à 26 % de sa vie : son cœur se referme aussitôt et aucun coup ne porte pendant son rugissement.
+Il a 500 points de vie, la moitié en plus par joueur supplémentaire jusqu’à quatre joueurs (1 250 points, puis fixe au-delà), et frappe 40 % plus fort que le premier. Il change de phase à 60 % et à 26 % de sa vie : son cœur se referme aussitôt et aucun coup ne porte pendant son rugissement.
 
 **Les bobines**
 
