@@ -1646,6 +1646,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 
 ## Compiler / tester
 
+- Page d'accueil GitHub (27 décembre 2026, demande de Luc) : `README.md` (anglais) et `README.fr.md` (français) disent la même chose, à changer
+  ensemble ; images dans `docs/readme`. Les protocoles de test (« README » dans l'historique ci-dessus) sont dans `docs/tests-en-jeu.md`.
+  Tableau d'avancement à mettre à jour à chaque donjon ou étape finie.
+
 - **Ne pas lancer de client Minecraft sur le PC de Luc sans son accord** (demande de Luc, 23 décembre 2026 : la fenêtre lui prend la souris
   pendant qu'il fait autre chose). Tester au serveur sans fenêtre ; si un test exige un client (écrans, rendu, JEI), demander d'abord le
   moment, regrouper ces tests, puis fermer le client.

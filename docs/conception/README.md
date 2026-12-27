@@ -84,4 +84,4 @@ Il faut Java 21. Sous Windows, à la racine du dépôt :
 .\gradlew.bat build
 ```
 
-Le jar est créé dans `build/libs`. Les protocoles de test sont dans le [README](../../README.md) et les commandes utiles (`/rift visit`, `/rift dungeon`, `/rift blocks`…) dans [CLAUDE.md](../../CLAUDE.md).
+Le jar est créé dans `build/libs`. Les protocoles de test sont dans [tests-en-jeu.md](../tests-en-jeu.md) et les commandes utiles (`/rift visit`, `/rift dungeon`, `/rift blocks`…) dans [CLAUDE.md](../../CLAUDE.md).
