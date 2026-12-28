@@ -82,7 +82,12 @@ public final class CreatureClient {
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+<<<<<<< Updated upstream
         LOOKS.forEach(look -> event.registerLayerDefinition(layer(look.id), () -> CreatureMeshes.get(look.id)));
+=======
+        LOOKS.forEach(look -> event.registerLayerDefinition(layer(look.id),
+                () -> look.id.equals("abyss_prowler") ? GuardianModels.abyssProwler() : BlockbenchCreatures.layer(look.id)));
+>>>>>>> Stashed changes
         event.registerLayerDefinition(SADDLE, () -> CreatureMeshes.get("rift_ray_saddle"));
     }
 
@@ -115,10 +120,10 @@ public final class CreatureClient {
         private final ResourceLocation texture;
 
         Renderer(EntityRendererProvider.Context context, Look<T> look) {
-            super(context, new CreatureModel<>(context.bakeLayer(layer(look.id)), look.animation), look.shadow);
+            super(context, new CreatureModel<>(context.bakeLayer(layer(look.id)), look.animation, look.id), look.shadow);
             texture = texture(look.id);
             if (look.id.equals("rift_ray")) {
-                addLayer(new SaddleLayer<>(this, new CreatureModel<>(context.bakeLayer(SADDLE), look.animation)));
+                addLayer(new SaddleLayer<>(this, new CreatureModel<>(context.bakeLayer(SADDLE), look.animation, "rift_ray_saddle")));
             }
             if (look.glow) {
                 final RenderType glow = RenderType.eyes(texture(look.id + "_glow"));

@@ -19,6 +19,7 @@ PARTICLES = {'crystal_shard': 4, 'bark_chip': 4, 'sap_glow': 4, 'rift_dust_puff'
 BLUE = ('crystal_shard', 'sap_glow', 'heart_flare')
 
 
+<<<<<<< Updated upstream
 def f(v):
     return f'{round(float(v), 4) + 0.0}F'
 
@@ -109,6 +110,9 @@ def animations(m, bones):
                 code += f'\n            .addAnimation("{an["name"]}", new AnimationChannel(AnimationChannel.Targets.{target},{",".join(rows)}))'
         out.append(code + '.build());')
     return out
+=======
+from blockbench_java import f, camel, num, mesh, animations
+>>>>>>> Stashed changes
 
 
 parts, puts, heights = [], [], []

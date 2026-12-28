@@ -15,6 +15,66 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
+<<<<<<< Updated upstream
+=======
+// Reexport explicite des modeles et animations Blockbench avant les tests dans
+// IntelliJ. Le build normal peut toujours utiliser les sources Java deja generees.
+def bundledGuardianPython = new File(System.getProperty('user.home'),
+        '.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe')
+def guardianPython = providers.gradleProperty('rift.python').orElse(
+        bundledGuardianPython.isFile() ? bundledGuardianPython.absolutePath :
+                (System.getProperty('os.name').toLowerCase().contains('windows') ? 'python' : 'python3'))
+def generateGuardianModels = tasks.register('generateGuardianModels', Exec) {
+    group = 'mod development'
+    description = 'Exporte les modeles et animations Blockbench du Gardien, du golem et du prowler.'
+    inputs.file('tools/make_guardian.py')
+    inputs.file('tools/blockbench_ik.py')
+    inputs.file('tools/blockbench_java.py')
+    inputs.files(fileTree('blockbench/creatures') {
+        include '*.bbmodel', 'textures/*.png'
+    })
+    inputs.files(fileTree('blockbench/dungeons/effets_boss') { include '**/*.png' })
+    outputs.file('src/main/java/fr/luc/therift/dimension/client/GuardianModels.java')
+    outputs.file('src/main/java/fr/luc/therift/dimension/entity/ProwlerGait.java')
+    workingDir = projectDir
+    commandLine guardianPython.get(), '-B', file('tools/make_guardian.py').absolutePath
+}
+def generateBlockbenchCreatures = tasks.register('generateBlockbenchCreatures', Exec) {
+    group = 'mod development'
+    inputs.files('tools/make_blockbench_creatures.py', 'tools/blockbench_java.py', 'tools/blockbench_ik.py',
+            'src/main/java/fr/luc/therift/dimension/client/CreatureClient.java')
+    inputs.files(fileTree('blockbench/creatures') { include '*.bbmodel', 'textures/*.png' })
+    outputs.file('src/main/java/fr/luc/therift/dimension/client/BlockbenchCreatures.java')
+    outputs.files(fileTree('src/main/java/fr/luc/therift/dimension/client') { include 'Blockbench*.java' })
+    workingDir = projectDir
+    commandLine guardianPython.get(), '-B', file('tools/make_blockbench_creatures.py').absolutePath
+}
+def generateReefModels = tasks.register('generateReefModels') {
+    group = 'mod development'
+    inputs.files('tools/make_reef_creatures.py', 'tools/make_reef_dungeon_mobs.py')
+    inputs.files(fileTree('blockbench/creatures') { include '*.bbmodel', 'textures/*.png' })
+    outputs.files('src/main/java/fr/luc/therift/dimension/client/ReefModels.java',
+            'src/main/java/fr/luc/therift/dimension/client/ReefDungeonModels.java')
+    doLast {
+        exec {
+            workingDir projectDir
+            commandLine guardianPython.get(), '-B', file('tools/make_reef_creatures.py').absolutePath, '--models-only'
+        }
+        exec {
+            workingDir projectDir
+            commandLine guardianPython.get(), '-B', file('tools/make_reef_dungeon_mobs.py').absolutePath
+        }
+    }
+}
+generateGuardianModels.configure { dependsOn generateBlockbenchCreatures, generateReefModels }
+tasks.named('compileJava') { mustRunAfter generateReefModels }
+tasks.named('processResources') { mustRunAfter generateReefModels }
+tasks.named('compileJava') { mustRunAfter generateBlockbenchCreatures }
+tasks.named('processResources') { mustRunAfter generateBlockbenchCreatures }
+tasks.named('compileJava') { mustRunAfter generateGuardianModels }
+tasks.named('processResources') { mustRunAfter generateGuardianModels }
+
+>>>>>>> Stashed changes
 // -Prift.prodLike : lancements proches d'une installation de joueur, pour verifier que le mod demarre seul : seulement
 // les dependances obligatoires (sans JEI, Jade, CC: Tweaked, OPaC, JourneyMap), sans vaisseaux de test ni commandes de test.
 def prodLike = project.hasProperty('rift.prodLike')

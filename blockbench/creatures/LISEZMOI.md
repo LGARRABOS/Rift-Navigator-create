@@ -1,5 +1,33 @@
 # Créatures de The Rift : modèles Blockbench (v1, 19 décembre 2026)
 
+## Tester les modifications dans Minecraft
+
+Enregistrer le `.bbmodel`, puis sélectionner **The Rift - Client (Gradle)** dans
+IntelliJ et lancer la flèche verte. La configuration lance l'export avant le client.
+Le profil **Client** seul ne garantit pas la régénération.
+
+En terminal, utiliser `./gradlew.bat generateGuardianModels runClient`.
+Arrêter le client avant de relancer après une modification.
+`generateGuardianModels` déclenche aussi `generateBlockbenchCreatures` pour les
+créatures enregistrées dans `CreatureClient`. Les contrôleurs des états particuliers
+(combat, émergence, visée) peuvent encore dépendre du code Java. Les noms des clips
+standard doivent rester stables (`idle`, `walk`, `fly`, etc.).
+Les modèles sans entité associée ne sont pas jouables automatiquement.
+Le même lancement déclenche `generateReefModels` pour les créatures des récifs,
+dont `coralback_turtle`, ainsi que les modèles du donjon. Les animations du donjon
+restent pilotées dans `ReefDungeonClient.java`.
+
+Les fichiers `Blockbench*.java`, `GuardianModels.java` et `ProwlerGait.java` sont
+générés. Modifier les sources Blockbench ou les contrôleurs appropriés.
+Pour une pièce plate qui scintille, vérifier l'épaisseur et les faces coplanaires.
+Le champ Inflate permet une petite épaisseur si Size arrondit les valeurs.
+
+## Cloud Bird
+
+Idle de respiration avec petits twitchs d'ailes décalés. Le vol a été simplifié de
+1 285 à 55 clés. La marche est conservée. Le modèle a été exporté avec une
+épaisseur de 0,1 voxel aux pieds. Vérifier le scintillement après export et redémarrage.
+
 18 modèles d'après les concept arts validés (`concept/`). Noms provisoires.
 
 ## Contenu

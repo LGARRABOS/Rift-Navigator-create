@@ -1,0 +1,259 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.140'
+}
+
+version = "${minecraft_version}-${mod_version}"
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+// Reexport explicite des modeles et animations Blockbench avant les tests dans
+// IntelliJ. Le build normal peut toujours utiliser les sources Java deja generees.
+def bundledGuardianPython = new File(System.getProperty('user.home'),
+        '.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe')
+def guardianPython = providers.gradleProperty('rift.python').orElse(
+        bundledGuardianPython.isFile() ? bundledGuardianPython.absolutePath :
+                (System.getProperty('os.name').toLowerCase().contains('windows') ? 'python' : 'python3'))
+def generateGuardianModels = tasks.register('generateGuardianModels', Exec) {
+    group = 'mod development'
+    description = 'Exporte les modeles et animations Blockbench du Gardien, du golem et du prowler.'
+    inputs.file('tools/make_guardian.py')
+    inputs.file('tools/blockbench_ik.py')
+    inputs.file('tools/blockbench_java.py')
+    inputs.files(fileTree('blockbench/creatures') {
+        include '*.bbmodel', 'textures/*.png'
+    })
+    inputs.files(fileTree('blockbench/dungeons/effets_boss') { include '**/*.png' })
+    outputs.file('src/main/java/fr/luc/therift/dimension/client/GuardianModels.java')
+    outputs.file('src/main/java/fr/luc/therift/dimension/entity/ProwlerGait.java')
+    workingDir = projectDir
+    commandLine guardianPython.get(), '-B', file('tools/make_guardian.py').absolutePath
+}
+def generateBlockbenchCreatures = tasks.register('generateBlockbenchCreatures', Exec) {
+    group = 'mod development'
+    inputs.files('tools/make_blockbench_creatures.py', 'tools/blockbench_java.py',
+            'src/main/java/fr/luc/therift/dimension/client/CreatureClient.java')
+    inputs.files(fileTree('blockbench/creatures') { include '*.bbmodel', 'textures/*.png' })
+    outputs.file('src/main/java/fr/luc/therift/dimension/client/BlockbenchCreatures.java')
+    outputs.files(fileTree('src/main/java/fr/luc/therift/dimension/client') { include 'Blockbench*.java' })
+    workingDir = projectDir
+    commandLine guardianPython.get(), '-B', file('tools/make_blockbench_creatures.py').absolutePath
+}
+def generateReefModels = tasks.register('generateReefModels') {
+    group = 'mod development'
+    inputs.files('tools/make_reef_creatures.py', 'tools/make_reef_dungeon_mobs.py')
+    inputs.files(fileTree('blockbench/creatures') { include '*.bbmodel', 'textures/*.png' })
+    outputs.files('src/main/java/fr/luc/therift/dimension/client/ReefModels.java',
+            'src/main/java/fr/luc/therift/dimension/client/ReefDungeonModels.java')
+    doLast {
+        exec {
+            workingDir projectDir
+            commandLine guardianPython.get(), '-B', file('tools/make_reef_creatures.py').absolutePath, '--models-only'
+        }
+        exec {
+            workingDir projectDir
+            commandLine guardianPython.get(), '-B', file('tools/make_reef_dungeon_mobs.py').absolutePath
+        }
+    }
+}
+generateGuardianModels.configure { dependsOn generateBlockbenchCreatures, generateReefModels }
+tasks.named('compileJava') { mustRunAfter generateReefModels }
+tasks.named('processResources') { mustRunAfter generateReefModels }
+tasks.named('compileJava') { mustRunAfter generateBlockbenchCreatures }
+tasks.named('processResources') { mustRunAfter generateBlockbenchCreatures }
+tasks.named('compileJava') { mustRunAfter generateGuardianModels }
+tasks.named('processResources') { mustRunAfter generateGuardianModels }
+
+// -Prift.prodLike : lancements proches d'une installation de joueur, pour verifier que le mod demarre seul : seulement
+// les dependances obligatoires (sans JEI, Jade, CC: Tweaked, OPaC, JourneyMap), sans vaisseaux de test ni commandes de test.
+def prodLike = project.hasProperty('rift.prodLike')
+
+// Source set de developpement, charge par runClient / runServer, absent du jar publie : vaisseaux de test Sable
+// (src/dev/resources/data/sable/schematics) et vitrine des creatures de The Rift (src/dev/java, package dev.showcase,
+// classes et textures generees par creatures/outil/gen_java.py). -Prift.includeTestShips remet les vaisseaux dans le jar.
+sourceSets {
+    dev {
+        java.srcDirs = ['src/dev/java']
+        resources.srcDirs = ['src/dev/resources']
+    }
+}
+
+jar {
+    if (project.hasProperty('rift.includeTestShips')) {
+        from(sourceSets.dev.output) {
+            include 'data/sable/schematics/**'
+        }
+    }
+}
+
+neoForge {
+    enable {
+        version = project.neo_version
+        // -Prift.fastBuild : saute la decompilation de Minecraft (machines avec peu de memoire)
+        disableRecompilation = project.hasProperty('rift.fastBuild')
+    }
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            // Commandes de test (/rift warp, jump, test...) actives en developpement seulement
+            if (!prodLike) systemProperty 'therift.testCommands', 'true'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+        // Client de test : Minecraft + Create + Aeronautics + Sable + Dimensional Sable + ce mod
+        client {
+            client()
+            gameDirectory = project.file('run')
+            // 12 Go (demande de Luc, PC a 32 Go) : Chunky en grand rayon (5 000) epuisait le tas par defaut (1/4 de la RAM)
+            jvmArgument '-Xmx12G'
+        }
+        // Serveur dedie de test (verification que tout demarre)
+        server {
+            server()
+            programArgument '--nogui'
+            jvmArgument '-Xmx1800m'
+            gameDirectory = project.file('run-server')
+        }
+    }
+
+    // Classes de Minecraft et NeoForge pour la vitrine (src/dev/java)
+    addModdingDependenciesTo(sourceSets.dev)
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            // Vaisseaux de test, seulement en developpement (voir sourceSets.dev)
+            if (!prodLike) sourceSet(sourceSets.dev)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+repositories {
+    maven { url = 'https://maven.createmod.net' }
+    maven { url = 'https://maven.tterrag.com/' }
+    maven {
+        url = 'https://maven.ryanhcode.dev/releases'
+        content {
+            includeGroup('dev.ryanhcode.sable')
+            includeGroup('dev.ryanhcode.sable-companion')
+        }
+    }
+    maven {
+        // Veil (rendu, lueur), deja embarque dans Sable : seulement pour compiler
+        url = 'https://maven.blamejared.com'
+        content { includeGroup('foundry.veil'); includeGroup('mezz.jei') }
+    }
+    maven {
+        // CC: Tweaked
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup('cc.tweaked') }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup('maven.modrinth') }
+    }
+}
+
+dependencies {
+    // Create : API "slim" pour compiler, jar complet (avec Registrate inclus) pour lancer le jeu
+    compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
+    compileOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}") { transitive = false }
+    localRuntime("net.createmod.ponder:ponder-neoforge:${ponder_version}") { transitive = false }
+    // Flywheel : necessaire pour compiler l apercu 3D des blocs (GuiGameElement de catnip)
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}") { transitive = false }
+    localRuntime("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}") { transitive = false }
+
+    // Sable (physique des vaisseaux) et son API compagnon
+    implementation("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") { transitive = false }
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
+
+    // Veil : lueur des failles (fourni a l'execution par Sable, qui l'embarque)
+    compileOnly("foundry.veil:veil-neoforge-${minecraft_version}:${veil_version}") { transitive = false }
+
+    // Dimensional Sable : deplacement des sous-niveaux entre dimensions
+    implementation("maven.modrinth:dimensional-sable:${dimensional_sable_modrinth}") { transitive = false }
+
+    // Create: Aeronautics (inclut Simulated et Offroad), seulement pour tester en jeu
+    localRuntime("maven.modrinth:create-aeronautics:${aeronautics_modrinth}") { transitive = false }
+
+    // JEI (recettes) : compat optionnelle, package compat/jei ; API pour compiler, jar complet pour tester en jeu
+    compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}") { transitive = false }
+    compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}") { transitive = false }
+    if (!prodLike) localRuntime("mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}") { transitive = false }
+
+    // CC: Tweaked (ordinateurs) : compat optionnelle, package compat/computercraft. Pour 1.21.1, les artefacts
+    // « forge » de maven.squiddev.cc sont ceux de NeoForge.
+    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-core-api:${cc_tweaked_version}") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-common-api:${cc_tweaked_version}") { transitive = false }
+    compileOnly("cc.tweaked:cc-tweaked-${minecraft_version}-forge-api:${cc_tweaked_version}") { transitive = false }
+    if (!prodLike) localRuntime("cc.tweaked:cc-tweaked-${minecraft_version}-forge:${cc_tweaked_version}") { transitive = false }
+
+    // Open Parties and Claims : compat optionnelle, package compat/opac (zones protegees)
+    compileOnly("maven.modrinth:open-parties-and-claims:${opac_modrinth}") { transitive = false }
+    if (!prodLike) localRuntime("maven.modrinth:open-parties-and-claims:${opac_modrinth}") { transitive = false }
+
+    // Jade (infobulles des blocs) : compat optionnelle, package compat/jade
+    compileOnly("maven.modrinth:jade:${jade_modrinth}") { transitive = false }
+    if (!prodLike) localRuntime("maven.modrinth:jade:${jade_modrinth}") { transitive = false }
+
+    // Curios (emplacement reserve au planeur) : compat optionnelle, dimension/compat/DimensionCurios
+    compileOnly("maven.modrinth:curios:${curios_modrinth}") { transitive = false }
+    if (!prodLike && !project.hasProperty('rift.noCurios')) localRuntime("maven.modrinth:curios:${curios_modrinth}") { transitive = false }
+
+    // Distant Horizons (terrain lointain) : compat optionnelle, dimension/compat/DimensionDistantHorizons (brouillard de nuit et de tempete)
+    compileOnly("maven.modrinth:distanthorizons:${distant_horizons_modrinth}") { transitive = false }
+
+    // JourneyMap (minicarte et waypoints), seulement pour tester en jeu
+    if (!prodLike) localRuntime("maven.modrinth:journeymap:${journeymap_modrinth}") { transitive = false }
+    // Chunky (pregeneration du monde : /chunky world therift:rift, /chunky radius 1000, /chunky start), test en jeu uniquement
+    if (!prodLike) localRuntime("maven.modrinth:chunky:${chunky_modrinth}") { transitive = false }
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+        minecraft_version      : minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        neo_version            : neo_version,
+        neo_version_range      : neo_version_range,
+        loader_version_range   : loader_version_range,
+        mod_id                 : mod_id,
+        mod_name               : mod_name,
+        mod_license            : mod_license,
+        mod_version            : mod_version,
+        mod_authors            : mod_authors,
+        mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

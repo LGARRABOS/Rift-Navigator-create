@@ -26,6 +26,7 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
         float step, stride;
         /** Age en ticks, avec la fraction de l'image. */
         float age;
+        String creatureId;
         /** Tete par rapport au corps, en radians. */
         float headYaw, headPitch;
         /** Coup porte, de 0 a 1. */
@@ -37,6 +38,109 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
 
         Pose(ModelPart root) {
             this.root = root;
+<<<<<<< Updated upstream
+=======
+            this.model = model;
+        }
+
+        /** Horloge relative a l'action, independante pour chaque entite rendue. */
+        private final Map<java.util.UUID, ActionClock> actionClocks = new java.util.LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<java.util.UUID, ActionClock> entry) {
+                return size() > 256;
+            }
+        };
+
+        private record ActionClock(String action, float started) { }
+
+        float actionTime(String name) {
+            var clock = actionClocks.get(currentEntity.getUUID());
+            if (clock == null || !clock.action().equals(name) || entityAge < clock.started()) {
+                clock = new ActionClock(name, entityAge);
+                actionClocks.put(currentEntity.getUUID(), clock);
+            }
+            return entityAge - clock.started();
+        }
+
+        void play(@Nullable AnimationDefinition clip, float ticks, float weight) {
+            if (clip != null && weight > 0) {
+                KeyframeAnimations.animate(model, clip, (long) (Math.max(0, ticks) * 50), weight, animationVector);
+            }
+        }
+
+        boolean clip(String action, float ticks, float weight) {
+            var clips = BlockbenchCreatures.CLIPS.get(creatureId);
+            if (clips == null || !clips.containsKey(action)) {
+                return false;
+            }
+            play(clips.get(action), ticks, weight);
+            return true;
+        }
+
+        boolean walkClip(float weight) {
+            var clips = BlockbenchCreatures.CLIPS.get(creatureId);
+            var walk = clips == null ? null : clips.get("walk");
+            if (walk == null) {
+                return false;
+            }
+            float phase = (step * 0.6662f / Mth.TWO_PI) % 1;
+            play(walk, (phase < 0 ? phase + 1 : phase) * walk.lengthInSeconds() * 20, weight);
+            return true;
+        }
+
+        boolean hasClip(String action) {
+            var clips = BlockbenchCreatures.CLIPS.get(creatureId);
+            return clips != null && clips.containsKey(action);
+        }
+
+        boolean attackClip() {
+            var clips = BlockbenchCreatures.CLIPS.get(creatureId);
+            var attackClip = clips == null ? null : clips.get("attack");
+            if (attackClip == null) return false;
+            play(attackClip, attack * attackClip.lengthInSeconds() * 20, 1);
+            return true;
+        }
+
+        float locomotionPhase(float blocksPerCycle, boolean walking) {
+            final var position = currentEntity.getPosition(partial);
+            final var clock = walkCycles.computeIfAbsent(currentEntity, ignored -> new DistanceWalkCycle());
+            final double phase = clock.update(position.x, position.z, entityAge, walking,
+                    blocksPerCycle * currentEntity.getAgeScale());
+            return (float) phase;
+        }
+
+        float attackTime(AnimationDefinition clip) {
+            return attackClocks.computeIfAbsent(currentEntity, ignored -> new AttackClipClock())
+                    .update(entityAge, attack, clip.lengthInSeconds() * 20);
+        }
+
+        /** Remplace temporairement les os du clip au lieu d'additionner deux poses de machoire. */
+        void playOverride(AnimationDefinition clip, float ticks, float weight) {
+            if (weight <= 0) {
+                return;
+            }
+            final Map<ModelPart, float[]> base = new HashMap<>();
+            clip.boneAnimations().keySet().forEach(name -> {
+                final ModelPart part = part(name);
+                if (part != null) {
+                    base.put(part, new float[] {part.x, part.y, part.z, part.xRot, part.yRot, part.zRot,
+                            part.xScale, part.yScale, part.zScale});
+                    part.resetPose();
+                }
+            });
+            play(clip, ticks, 1);
+            base.forEach((part, pose) -> {
+                part.x = Mth.lerp(weight, pose[0], part.x);
+                part.y = Mth.lerp(weight, pose[1], part.y);
+                part.z = Mth.lerp(weight, pose[2], part.z);
+                part.xRot = Mth.lerp(weight, pose[3], part.xRot);
+                part.yRot = Mth.lerp(weight, pose[4], part.yRot);
+                part.zRot = Mth.lerp(weight, pose[5], part.zRot);
+                part.xScale = Mth.lerp(weight, pose[6], part.xScale);
+                part.yScale = Mth.lerp(weight, pose[7], part.yScale);
+                part.zScale = Mth.lerp(weight, pose[8], part.zScale);
+            });
+>>>>>>> Stashed changes
         }
 
         @Nullable
@@ -99,12 +203,23 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
     private final ModelPart root;
     private final Pose pose;
     private final Animation<? super T> animation;
+    private final String creatureId;
 
-    CreatureModel(ModelPart root, Animation<? super T> animation) {
+    CreatureModel(ModelPart root, Animation<? super T> animation, String creatureId) {
         super(RenderType::entityTranslucent);
         this.root = root;
         this.animation = animation;
+<<<<<<< Updated upstream
         this.pose = new Pose(root);
+=======
+        this.creatureId = creatureId;
+        this.pose = new Pose(root, this);
+    }
+
+    @Override
+    public ModelPart root() {
+        return root;
+>>>>>>> Stashed changes
     }
 
     @Override
@@ -116,13 +231,21 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
     public void setupAnim(T entity, float step, float stride, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         pose.step = step;
+<<<<<<< Updated upstream
+=======
+        pose.currentEntity = entity;
+        pose.creatureId = creatureId;
+        pose.entityAge = age;
+>>>>>>> Stashed changes
         pose.stride = stride;
         pose.age = age + (entity.getId() % 64) * 7; // une nuee ne bat pas des ailes d'un seul coup
         pose.headYaw = headYaw * Mth.DEG_TO_RAD;
         pose.headPitch = headPitch * Mth.DEG_TO_RAD;
         pose.attack = attackTime;
         pose.alpha = 1f;
-        animation.animate(entity, pose);
+        if (!CreatureAnimations.blockbench(entity, pose, creatureId)) {
+            animation.animate(entity, pose);
+        }
     }
 
     @Override

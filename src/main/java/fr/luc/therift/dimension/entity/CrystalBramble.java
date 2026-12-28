@@ -28,7 +28,8 @@ import org.joml.Vector3f;
  */
 public class CrystalBramble extends RiftMonster {
     public static final byte BURIED = 0, WARNING = 1, OUT = 2;
-    private static final int WARN_TICKS = 20, HOLD_TICKS = 40, OUT_TICKS = 140, REST_TICKS = 60;
+    public static final int WARN_TICKS = 20, OUT_TICKS = 140;
+    private static final int HOLD_TICKS = 40, REST_TICKS = 60;
     private static final double REACH = 12;
     private static final EntityDataAccessor<Byte> PHASE = SynchedEntityData.defineId(CrystalBramble.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(CrystalBramble.class, EntityDataSerializers.INT);

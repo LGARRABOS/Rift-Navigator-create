@@ -16,6 +16,84 @@ final class CreatureAnimations {
     private CreatureAnimations() {
     }
 
+    /** Clips Blockbench pour les mouvements ordinaires. Les états spéciaux gardent leur contrôleur. */
+    static boolean blockbench(Mob mob, Pose p, String id) {
+        if (id.equals("crystal_bramble") && mob instanceof CrystalBramble bramble) {
+            return brambleClips(bramble, p);
+        }
+        if (p.attack > 0) {
+            return switch (id) {
+                case "bark_larva", "petrified_sentinel", "prismatic_strider", "torn_shade" -> p.attackClip();
+                default -> false;
+            };
+        }
+        switch (id) {
+            case "abyss_prowler", "rift_ray_saddle" -> { return false; }
+            case "rift_ray" -> {
+                if (!(mob instanceof RiftRay ray)) return false;
+                return p.clip(ray.landed() ? "landed" : ray.tired() ? "fly_tired" : "fly", p.age, 1);
+            }
+            case "crystal_bramble" -> {
+                if (!(mob instanceof CrystalBramble bramble) || bramble.phase() != CrystalBramble.OUT
+                        || bramble.since(p.partial) < 4) return false;
+            }
+            case "crystal_shooter" -> {
+                if (!(mob instanceof CrystalShooter shooter) || shooter.aim() > 0) return false;
+            }
+            case "rift_fish" -> { return p.clip(mob.isInWater() ? "swim" : "flop", p.age, 1); }
+            case "rift_firefly", "prism_moth" -> { return p.clip("fly", p.age, 1); }
+            case "isle_glider" -> { return p.clip("glide", p.age, 1); }
+            case "sky_whale" -> { return p.clip("swim", p.age, 1); }
+            case "cloud_bird", "rift_gleaner", "crystal_turtle", "bark_larva", "petrified_sentinel",
+                    "prismatic_strider", "shard_swarm", "void_jelly", "torn_shade" -> { }
+            default -> { return false; }
+        }
+        if (id.equals("cloud_bird") && !mob.onGround()) {
+            return p.clip("fly", p.age, 1);
+        }
+        float moving = p.hasClip("walk") ? Mth.clamp(p.stride * 4, 0, 1) : 0;
+        if (!p.clip("idle", p.age, 1 - moving)) {
+            return false;
+        }
+        if (moving > 0 && !p.walkClip(moving)) {
+            return false;
+        }
+        p.rot("head", p.headPitch, p.headYaw, 0);
+        return true;
+    }
+
+    /** Les phases synchronisees de la ronce pilotent les clips Blockbench. */
+    private static boolean brambleClips(CrystalBramble bramble, Pose p) {
+        final float since = bramble.since(p.partial);
+        if (bramble.phase() == CrystalBramble.BURIED) {
+            p.alpha = 0;
+            return true;
+        }
+        if (bramble.phase() == CrystalBramble.WARNING) {
+            // Adapte la duree du clip d'atelier a la phase d'avertissement.
+            var clips = BlockbenchCreatures.CLIPS.get("crystal_bramble");
+            var warning = clips == null ? null : clips.get("warning");
+            if (warning != null) {
+                p.play(warning, Mth.clamp(since / CrystalBramble.WARN_TICKS, 0, 0.999f)
+                        * warning.lengthInSeconds() * 20, 1);
+                return true;
+            }
+        } else if (bramble.phase() == CrystalBramble.OUT) {
+            final float remaining = CrystalBramble.OUT_TICKS - since;
+            if (remaining <= 8 && p.clip("retreat", 8 - remaining, 1)) return true;
+            var clips = BlockbenchCreatures.CLIPS.get("crystal_bramble");
+            var emerge = clips == null ? null : clips.get("emerge");
+            if (emerge != null && since < emerge.lengthInSeconds() * 20) {
+                p.play(emerge, since, 1);
+                return true;
+            }
+            if (p.attack > 0 && p.attackClip()) return true;
+            if (p.clip("idle", p.age, 1)) return true;
+        }
+        bramble(bramble, p);
+        return true;
+    }
+
     static void gleaner(Mob mob, Pose p) {
         p.walk(1.2f);
         p.rot("head", p.headPitch, p.headYaw, 0);
