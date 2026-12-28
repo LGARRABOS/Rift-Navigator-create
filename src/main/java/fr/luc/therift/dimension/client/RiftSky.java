@@ -73,12 +73,12 @@ public final class RiftSky extends DimensionSpecialEffects {
 
     /** 0 pendant le calme, 1 au plus noir de la phase sombre, avec des rampes de {@link #RAMP} ticks. */
     public static float darkness(Level level, float partialTick) {
-        return Math.max(pulse(level, partialTick), 0.75f * fr.luc.therift.dimension.world.RiftWeather.storm(level, partialTick));
+        return Math.max(Math.max(pulse(level, partialTick), 0.85f * GazeClient.dread(partialTick)), 0.75f * fr.luc.therift.dimension.world.RiftWeather.storm(level, partialTick));
     }
 
     /** La meme, pour le brouillard autour de la camera : une tempete n'assombrit pas un souterrain. */
     static float felt(Level level, float partialTick) {
-        return Math.max(pulse(level, partialTick), 0.75f * RiftStormClient.felt(level, partialTick));
+        return Math.max(Math.max(pulse(level, partialTick), 0.85f * GazeClient.dread(partialTick)), 0.75f * RiftStormClient.felt(level, partialTick));
     }
 
     /** Phase sombre seule, sans la tempete. */
@@ -157,6 +157,8 @@ public final class RiftSky extends DimensionSpecialEffects {
         final float tint = 1f - 0.12f * sky;
         colors.set(Mth.clamp(colors.x() * dim, 0f, 1f), Mth.clamp(colors.y() * dim * tint, 0f, 1f),
                 Mth.clamp(colors.z() * dim, 0f, 1f));
+        ReefLight.lightmap(colors, sky, ReefLight.amount(partialTicks, darkness(level, partialTicks)));
+        ReefUnderwater.lightmap(level, partialTicks, sky, colors);
     }
 
     @Override
@@ -182,6 +184,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         tintR = Mth.lerp(dark, (float) sky.x, 0.42f);
         tintG = Mth.lerp(dark, (float) sky.y, 0.16f);
         tintB = Mth.lerp(dark, (float) sky.z, 0.62f);
+        reefs = ReefLight.amount(partialTick, dark);
 
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
@@ -217,8 +220,14 @@ public final class RiftSky extends DimensionSpecialEffects {
                 new float[]{0.75f, 0.45f, 0.95f}, new float[]{0.22f, 0.10f, 0.32f});
 
         RenderSystem.defaultBlendFunc();
-        nightVeil(m, pulse(level, partialTick));
+        horizonVeil(m, pulse(level, partialTick), 0f, 0.45f);
+        // brume des biomes, meme defaut en plein jour : la foret garde le haut du ciel, l'abime (vue bien plus courte) ne garde rien
+        horizonVeil(m, RiftFog.forest, 0.52f, 1.05f);
+        veil(m, RiftFog.abyss);
         veil(m, Mth.clamp(RiftStormClient.felt(level, partialTick) * 2.5f, 0f, 1f));
+        RiftStormClient.cracks(m, cam, level, partialTick);
+        // l'oeil apres tous les voiles : on ne doit jamais etre rejete sans l'avoir vu, meme en pleine tempete
+        GazeClient.sky(m, cam, partialTick);
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
@@ -226,11 +235,11 @@ public final class RiftSky extends DimensionSpecialEffects {
     }
 
     /**
-     * Tempete : le ciel disparait derriere la couleur du brouillard. Sans ce voile, une ile noyee dans le brouillard se
+     * Tempete, abime, scene de la voix : le ciel disparait derriere la couleur du brouillard. Sans ce voile, une ile noyee dans le brouillard se
      * decoupait en silhouette grise sur le ciel, qui, lui, est dessine sans brouillard : on la voyait a travers la tempete.
      */
-    private static void veil(Matrix4f m, float cover) {
-        if (cover <= 0f) {
+    static void veil(Matrix4f m, float cover) {
+        if (cover < 0.004f) {
             return;
         }
         final float[] fog = RenderSystem.getShaderFogColor();
@@ -252,10 +261,13 @@ public final class RiftSky extends DimensionSpecialEffects {
     /**
      * Phase sombre : meme probleme que pendant une tempete (iles lointaines en silhouettes claires sur le ciel noir), mais le
      * ciel de nuit doit rester visible : le voile couvre tout sous l'horizon, puis se fond
-     * au-dessus (aurores, trainees et eclats gardes).
+     * au-dessus (aurores, trainees et eclats gardes). Sert aussi a la brume de la foret petrifiee, plus haut sur l'horizon.
+     *
+     * @param full  hauteur jusqu'ou le ciel est entierement cache, en radians
+     * @param clear hauteur a partir de laquelle il est entierement visible
      */
-    private static void nightVeil(Matrix4f m, float dark) {
-        if (dark <= 0f) {
+    private static void horizonVeil(Matrix4f m, float strength, float full, float clear) {
+        if (strength < 0.004f) {
             return;
         }
         final float[] fog = RenderSystem.getShaderFogColor();
@@ -263,7 +275,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int i = 0; i < RINGS; i++) {
             final float a0 = -Mth.HALF_PI + Mth.PI * i / RINGS, a1 = -Mth.HALF_PI + Mth.PI * (i + 1) / RINGS;
-            final float c0 = dark * nightCover(a0), c1 = dark * nightCover(a1);
+            final float c0 = strength * cover(a0, full, clear), c1 = strength * cover(a1, full, clear);
             if (c0 <= 0f && c1 <= 0f) {
                 break;
             }
@@ -278,9 +290,9 @@ public final class RiftSky extends DimensionSpecialEffects {
         draw(buffer);
     }
 
-    /** Part du ciel cachee la nuit a cette hauteur (radians) : tout sous l'horizon, puis fondu jusqu'a 26 degres. */
-    private static float nightCover(float lat) {
-        return 1f - (float) Mth.smoothstep(Mth.clamp(lat / 0.45f, 0f, 1f));
+    /** Part du ciel cachee a cette hauteur (radians) ; la nuit, tout sous l'horizon puis fondu jusqu'a 26 degres. */
+    private static float cover(float lat, float full, float clear) {
+        return 1f - (float) Mth.smoothstep(Mth.clamp((lat - full) / (clear - full), 0f, 1f));
     }
 
     private static void veilVertex(BufferBuilder buffer, Matrix4f m, float lat, float lon, float[] fog, float cover) {
@@ -372,7 +384,10 @@ public final class RiftSky extends DimensionSpecialEffects {
                 }
             }
         }
-        final float[] dark = {0.85f - darkColor[0], 0.85f - darkColor[1], 0.85f - darkColor[2]};
+        // recifs : nuages plus legers, ils assombrissaient le ciel clair
+        final float body = 0.85f * (1f - 0.7f * reefs), share = 1f - 0.7f * reefs;
+        final float[] dark = {body - darkColor[0] * share, body - darkColor[1] * share, body - darkColor[2] * share};
+        lightColor = new float[]{lightColor[0] * (1f - 0.55f * reefs), lightColor[1] * (1f - 0.55f * reefs), lightColor[2] * (1f - 0.55f * reefs)};
         texturedPasses(m, xyz, uv, fade, n, 0.012f, 0.008f, dark, lightColor);
     }
 
@@ -471,6 +486,8 @@ public final class RiftSky extends DimensionSpecialEffects {
 
     /** Teinte du ciel du biome sous la camera (couleur de ciel des biomes), relue a chaque image. */
     private static float tintR = 0.75f, tintG = 0.54f, tintB = 0.85f;
+    /** Part de la lumiere claire des recifs (voir {@link ReefLight}), relue a chaque image. */
+    private static float reefs;
 
     /** Couleur de la voute selon la hauteur e (-1 en bas, 1 au zenith), en 0..1 : teinte du biome, plus sombre en haut et en bas. */
     private static void skyColor(float e, float lon, float seconds, float glow, float[] out) {
@@ -480,6 +497,9 @@ public final class RiftSky extends DimensionSpecialEffects {
         out[0] = Math.min(1f, tintR * g);
         out[1] = Math.min(1f, tintG * g);
         out[2] = Math.min(1f, tintB * g);
+        if (reefs > 0f) {
+            ReefLight.sky(out, e, wave, reefs);
+        }
     }
 
     private static void dome(BufferBuilder buffer, Matrix4f m, float seconds, float glow) {

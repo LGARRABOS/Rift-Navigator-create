@@ -38,6 +38,9 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
         final WorldGenLevel level = context.level();
         final RandomSource random = context.random();
         final int cx = (context.origin().getX() & ~15) + 8, cz = (context.origin().getZ() & ~15) + 8;
+        if (ReefTerrain.sea(cx, cz) > -0.7) {
+            return false; // la rive d'une mer reste entiere
+        }
         final int h0 = top(level, cx, cz);
         if (h0 < 0 || !level.getBlockState(new BlockPos(cx, h0, cz)).is(FallenTrunkFeature.state("golden_moss_block").getBlock())) {
             return false;

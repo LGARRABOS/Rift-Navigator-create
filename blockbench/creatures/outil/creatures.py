@@ -1107,52 +1107,9 @@ def bark_larva():
 # =============================================================== VOLANTS DU CIEL (demande de Luc du 20 décembre 2026)
 @creature
 def sky_whale():
-    """Grande baleine des nues : dérive lentement en petits groupes, un îlot sur le dos."""
-    m = Model("sky_whale")
-    SK = (150, 168, 222); SKL = (185, 200, 240); SKD = (104, 118, 180); BEL = (232, 236, 250)
-    CY = (130, 235, 255); GR = (96, 168, 92); GRD = (70, 130, 70); DIRT = (120, 92, 70); CRY = (190, 150, 255)
-    stripes = lambda w, h: [(i, h - 2, 1, 2, CY, True) for i in range(2, w - 1, 4)]
-    body = m.bone("body", (0, 14, 0))
-    body.cube((-9, 6, -12), (18, 16, 26), SK, var=0.05, speck=(SKL, 0.12), faces={"down": BEL},
-              paint={"down": [(8, i, 2, 2, CY, True) for i in range(2, 25, 5)],
-                     "east": [(i, 14, 2, 1, CY, True) for i in range(2, 25, 5)],
-                     "west": [(i, 14, 2, 1, CY, True) for i in range(2, 25, 5)]})
-    body.cube((-7, 22, -10), (14, 2, 20), SKL, name="back", var=0.05)
-    body.cube((-7, 5, -10), (14, 1, 22), BEL, name="belly_grooves",
-              paint={"down": [(i, 0, 1, 22, (200, 206, 235)) for i in range(1, 14, 2)]})
-    # îlot sur le dos : terre, herbe, deux cristaux
-    isle = body.bone("isle", (0, 24, 0))
-    isle.cube((-5, 24, -6), (10, 2, 10), DIRT, var=0.1, top=GR, name="isle_soil")
-    isle.cube((-4, 26, -5), (8, 1, 8), GR, var=0.1, speck=(GRD, 0.25), name="isle_grass")
-    isle.cube((-2, 27, -3), (2, 5, 2), CRY, glow=True, grad=(240, 220, 255), name="isle_crystal")
-    isle.cube((1, 27, 0), (1, 3, 1), CRY, glow=True, name="isle_crystal_small")
-    isle.cube((2, 27, -4), (1, 2, 1), GRD, name="isle_tuft")
-    head = body.bone("head", (0, 14, -12))
-    head.cube((-8, 7, -24), (16, 14, 12), SK, var=0.05, speck=(SKL, 0.12), faces={"down": BEL},
-              paint={"east": eye(3, 6, 2, 2) + [(3, 9, 2, 1, CY, True)], "west": eye(7, 6, 2, 2) + [(7, 9, 2, 1, CY, True)],
-                     "north": [(1, 9, 14, 1, SKD)]})
-    head.cube((-6, 21, -22), (12, 1, 9), SKL, name="brow")
-    head.cube((-1, 22, -18), (2, 1, 2), SKD, name="blowhole")
-    jaw = head.bone("jaw", (0, 9, -12))
-    jaw.cube((-7, 6, -23), (14, 3, 11), BEL, var=0.04, paint={"up": [(1, 0, 12, 1, SKD)]})
-    for side, s in (("left", 1), ("right", -1)):
-        fin = body.bone("fin_" + side, (9 * s, 10, -6), (0, 0, -8 * s))
-        x = 9 if s > 0 else -23
-        fin.cube((x, 9, -10), (14, 2, 8), SK, var=0.05, faces={"down": BEL}, name="fin",
-                 paint={"up": [(0 if s > 0 else 13, 0, 1, 8, CY, True)]})
-        tip = fin.bone("fin_" + side + "_tip", (23 * s, 10, -6), (0, 0, -6 * s))
-        x2 = 23 if s > 0 else -31
-        tip.cube((x2, 9.5, -9), (8, 1, 5), SKD, name="fin_tip")
-    tail = body.bone("tail", (0, 15, 14), (-6, 0, 0))
-    tail.cube((-6, 9, 14), (12, 11, 10), SK, var=0.05, faces={"down": BEL})
-    tail2 = tail.bone("tail_mid", (0, 15, 24), (-6, 0, 0))
-    tail2.cube((-4, 11, 24), (8, 8, 9), SK, var=0.05, faces={"down": BEL}, paint={"up": [(3, 1, 2, 2, CY, True), (3, 5, 2, 2, CY, True)]})
-    fluke = tail2.bone("fluke", (0, 15, 33), (-4, 0, 0))
-    fluke.cube((-3, 12, 33), (6, 6, 4), SKD, name="peduncle")
-    fluke.cube((-13, 14, 35), (26, 2, 7), SK, name="flukes", faces={"down": BEL},
-               paint={"up": [(0, 0, 1, 7, CY, True), (25, 0, 1, 7, CY, True)]})
-    m.scale(2)
-    return m, "Baleine des nues", "Passive · volante · rare et énorme (8 blocs de long) · dérive au-dessus des îles, un îlot pousse sur son dos"
+    """Baleine des nues, mascotte : modèle dans whale.py (27 décembre 2026, remplace la première version)."""
+    import whale
+    return whale.sky_whale()
 
 
 @creature

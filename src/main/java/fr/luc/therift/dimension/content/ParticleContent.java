@@ -26,6 +26,9 @@ public final class ParticleContent {
     /** Etincelle electrique du Gardien reactive et de ses bobines. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ELECTRIC_SPARK = particle("electric_spark");
 
+    /** Goutte d'eau de faille : celles de Minecraft sont bleues. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RIFT_DROP = particle("rift_drop");
+
     private ParticleContent() {
     }
 

@@ -83,6 +83,6 @@
     "chain_chance": 0.55,
     "drift_chance": 0.25,
     "land_clearance": 22,
-    "land_chance": 0.35
+    "land_chance": 0.23
   }
 }

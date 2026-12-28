@@ -45,7 +45,7 @@ public final class DungeonCommands {
     }
 
     @Nullable
-    private static DungeonSite closest(BlockPos at) {
+    static DungeonSite closest(BlockPos at) {
         DungeonSite best = null;
         double distance = Double.MAX_VALUE;
         final int ci = Math.floorDiv(at.getX(), GiantIslands.CELL), cj = Math.floorDiv(at.getZ(), GiantIslands.CELL);
@@ -62,6 +62,10 @@ public final class DungeonCommands {
             }
         }
         return best;
+    }
+
+    static boolean busy() {
+        return !REBUILD.isEmpty() || !RAISE.isEmpty();
     }
 
     static int nearest(CommandContext<CommandSourceStack> ctx) {
@@ -137,6 +141,27 @@ public final class DungeonCommands {
             source.getPlayer().teleportTo(level, at.x, at.y, at.z, source.getPlayer().getYRot(), 0);
         }
         source.sendSuccess(() -> Component.literal("First Guardian beaten, second one ready in the dungeon at " + site.cx() + " " + site.cz()), true);
+        return 1;
+    }
+
+    /** Revoir la cinematique de la grande porte : porte refermee, joueur devant. L'enigme du temple compte comme faite. */
+    static int door(CommandContext<CommandSourceStack> ctx) {
+        final CommandSourceStack source = ctx.getSource();
+        final DungeonSite site = closest(BlockPos.containing(source.getPosition()));
+        final ServerLevel level = source.getServer().getLevel(RiftWorld.LEVEL);
+        if (site == null || level == null || !REBUILD.isEmpty() || !RAISE.isEmpty()
+                || !fr.luc.therift.dimension.dungeon.DungeonMechanismBlockEntity.replay(level, site)) {
+            source.sendFailure(Component.literal("No forest dungeon nearby, or still rebuilding"));
+            return 0;
+        }
+        if (source.getPlayer() != null) {
+            final var at = net.minecraft.world.phys.Vec3.atBottomCenterOf(site.toWorld(118, ForestDungeon.H2 + 1, 118));
+            final var to = net.minecraft.world.phys.Vec3.atCenterOf(site.toWorld(127, ForestDungeon.H2 + 5, 127)).subtract(at.add(0, 1.62, 0));
+            source.getPlayer().stopRiding();
+            source.getPlayer().teleportTo(level, at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-to.x, to.z)),
+                    (float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z))));
+        }
+        source.sendSuccess(() -> Component.literal("Great door shut again in the dungeon at " + site.cx() + " " + site.cz() + ", look at it"), true);
         return 1;
     }
 

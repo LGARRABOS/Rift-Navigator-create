@@ -92,10 +92,10 @@ JOURNALS = [
          'ruines. Je garde cette lettre jusque-là. Ne m\'attends pas à l\'ancre. Attends-moi à la maison.'),
     ]),
     ('warehouse', 'Engineer\'s Ledger', 'Registre de l\'ingénieur', 'Hesper Kade', [
-        ('The machine in the hangar is a rift condenser. It drinks the Rift itself and gives back energy, in '
+        ('The machine in the airship\'s engine room is a rift condenser. It drinks the Rift itself and gives back energy, in '
          'the same units as our cells. It is broken: cracked core, torn coils. The parts must be on the '
          'island or in the colony.',
-         'La machine du hangar est un condensateur de faille. Elle boit la faille elle-même et rend de '
+         'La machine de l\'atelier, dans la queue du dirigeable, est un condensateur de faille. Elle boit la faille elle-même et rend de '
          'l\'énergie, dans les mêmes unités que nos cellules. Elle est cassée : cœur fêlé, bobines arrachées. '
          'Les pièces doivent être sur l\'île ou dans la colonie.'),
         ('Once it runs, conduits carry the energy from block to block, and a battery stores it. The crews '

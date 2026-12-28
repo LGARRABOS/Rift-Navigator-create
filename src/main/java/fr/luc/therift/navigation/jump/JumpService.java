@@ -449,6 +449,9 @@ public final class JumpService {
         if (arrival == null) {
             return Check.fail(fail("status.therift.too_high"));
         }
+        if (fr.luc.therift.dimension.rift.BiomeGaze.refusesJump(target, arrival, console.owner())) {
+            return Check.fail(fail("status.therift.biome_closed"));
+        }
         final BoundingBox3dc box = ship.boundingBox();
         final Vec3 boxCenter = new Vec3((box.minX() + box.maxX()) / 2, (box.minY() + box.maxY()) / 2, (box.minZ() + box.maxZ()) / 2);
         final Vector3d logical = new Vector3d(ship.logicalPose().position());
@@ -567,6 +570,10 @@ public final class JumpService {
         // Le joueur qui lance le saut doit aussi avoir le droit de construire a l'arrivee (le proprietaire est deja
         // controle par validate).
         if (player != null && !player.equals(console.owner())) {
+            if (fr.luc.therift.dimension.rift.BiomeGaze.refusesJump(plan.target(), plan.arrival(), player)) {
+                feedback.accept(fail("status.therift.biome_closed").message());
+                return false;
+            }
             final ServerPlayer launcher = server.getPlayerList().getPlayer(player);
             if (zoneProtected(server, plan.target(), plan.arrival(), plan.ship().boundingBox(), player,
                     launcher != null ? launcher.getGameProfile().getName() : null)) {
@@ -752,6 +759,8 @@ public final class JumpService {
         plan.from().addFreshEntity(rift);
         plan.from().playSound(null, BlockPos.containing(center), fr.luc.therift.navigation.content.RiftSounds.RIFT_OPEN.get(), SoundSource.BLOCKS,
                 4.0f, 1.0f);
+        fr.luc.therift.navigation.rift.CrossingScene.play(plan.from(), Passage.aboard(plan.from(), plan.ship()), rift,
+                center.subtract(dir.scale(size[2] + 4.0)), size[2]);
         return new Outcome(true, Component.translatable("message.therift.rift.opened", plan.anchor().name,
                 RiftConfig.RIFT_OPEN_SECONDS.get()).withStyle(ChatFormatting.LIGHT_PURPLE));
     }

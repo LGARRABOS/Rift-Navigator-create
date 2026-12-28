@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "heart=false": {
+      "model": "therift:block/heart_plinth"
+    },
+    "heart=true": {
+      "model": "therift:block/heart_plinth_heart"
+    }
+  }
+}

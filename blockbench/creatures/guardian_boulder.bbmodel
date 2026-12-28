@@ -3747,8 +3747,8 @@
        "channel": "rotation",
        "data_points": [
         {
-         "x": 90,
-         "y": -20,
+         "x": -90,
+         "y": 20,
          "z": 0
         }
        ],
@@ -3761,8 +3761,8 @@
        "channel": "rotation",
        "data_points": [
         {
-         "x": 180,
-         "y": -40,
+         "x": -180,
+         "y": 40,
          "z": 0
         }
        ],
@@ -3775,8 +3775,8 @@
        "channel": "rotation",
        "data_points": [
         {
-         "x": 270,
-         "y": -60,
+         "x": -270,
+         "y": 60,
          "z": 0
         }
        ],
@@ -3789,8 +3789,8 @@
        "channel": "rotation",
        "data_points": [
         {
-         "x": 360,
-         "y": -80,
+         "x": -360,
+         "y": 80,
          "z": 0
         }
        ],

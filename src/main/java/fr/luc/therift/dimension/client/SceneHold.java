@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.network.SceneOverPayload;
 import fr.luc.therift.dimension.network.VoiceSkipPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -47,6 +48,9 @@ final class SceneHold {
     @Nullable
     private static Vec3 heldAt;
     private static Vec3 momentum = Vec3.ZERO;
+    /** Il volait au planeur ou au grappin : le planeur se rouvre seul a la fin, s'il en a un. */
+    private static boolean flown;
+    private static boolean gliding;
     /** Ticks restants, une fois lache, ou un double saut ne doit pas donner le vol creatif prete par le serveur. */
     private static int released;
 
@@ -57,15 +61,30 @@ final class SceneHold {
         return active;
     }
 
+    /** Une scene arrive : retenir s'il vole maintenant, car le serveur replie aussitot le planeur et la scene peut commencer apres. */
+    static void prepare() {
+        flown = GliderClient.lifted();
+        gliding = GliderClient.isOpen();
+    }
+
     static void begin(Runnable onSkip) {
+        begin(onSkip, false);
+    }
+
+    /** @param aboard a bord d'un vaisseau qui bouge : ne pas le tenir en place */
+    static void begin(Runnable onSkip, boolean aboard) {
         final Minecraft mc = Minecraft.getInstance();
         active = true;
         skip = onSkip;
         if (mc.player != null && mc.screen instanceof AbstractContainerScreen<?>) {
             mc.player.closeContainer();
         }
-        heldAt = mc.player != null && inTheAir(mc.player) ? mc.player.position() : null;
-        momentum = heldAt == null ? Vec3.ZERO : mc.player.getDeltaMovement();
+        heldAt = !aboard && mc.player != null && inTheAir(mc.player) ? mc.player.position() : null;
+        if (!flown) {
+            prepare();
+        }
+        // la traction du grappin ne doit pas le lancer dans le vide a la fin
+        momentum = heldAt == null || flown && !gliding ? Vec3.ZERO : mc.player.getDeltaMovement();
     }
 
     /** La scene se termine : il n'y a plus rien a passer. */
@@ -81,6 +100,13 @@ final class SceneHold {
             player.setDeltaMovement(momentum);
             released = 40;
         }
+        if (player != null) {
+            PacketDistributor.sendToServer(new SceneOverPayload());
+            if (flown && heldAt != null) {
+                GliderClient.reopen();
+            }
+        }
+        flown = false;
         heldAt = null;
     }
 
@@ -89,7 +115,7 @@ final class SceneHold {
      * jusqu'au relachement, car une touche maintenue se repete.
      */
     static boolean keepsEscape() {
-        if (!escapeDown() || !escape && skip == null) {
+        if (!escapeDown() || !escape && skip == null && !active) {
             return false;
         }
         escape = true;
@@ -105,7 +131,8 @@ final class SceneHold {
             skipping = Math.max(0, skipping - 2);
         } else if (!escapeDown()) {
             escape = false;
-            if (skipping < TAP_TICKS) {
+            // scene deja finie : la touche ne servait qu'a la passer
+            if (skipping < TAP_TICKS && skip != null) {
                 mc.pauseGame(false);
             }
         } else if (mc.screen == null && skip != null && ++skipping >= SKIP_TICKS) {
@@ -155,6 +182,7 @@ final class SceneHold {
         active = false;
         skip = null;
         heldAt = null;
+        flown = false;
         released = 0;
         escape = false;
         skipping = 0;

@@ -278,6 +278,7 @@ public final class BossEffects {
         event.registerSpriteSet(ParticleContent.HEART_FLARE.get(), sprites -> new Kind(sprites, PINK, 10, 1.1f, 0, true, true, 0));
         event.registerSpriteSet(ParticleContent.HEART_FLARE_BLUE.get(), sprites -> new Kind(sprites, BLUE, 10, 1.1f, 0, true, true, 0));
         event.registerSpriteSet(ParticleContent.ELECTRIC_SPARK.get(), sprites -> new Kind(sprites, -1, 12, 0.2f, 0, true, true, 0));
+        event.registerSpriteSet(ParticleContent.RIFT_DROP.get(), sprites -> new Kind(sprites, 0xC49AFF, 26, 0.16f, 0.8f, false, false, 0));
         event.registerSpriteSet(ParticleContent.CRIT_FLARE.get(), sprites -> new Kind(sprites, PINK, 14, 2.6f, 0, true, true, 0));
         event.registerSpriteSet(ParticleContent.CRIT_FLARE_BLUE.get(), sprites -> new Kind(sprites, BLUE, 14, 2.6f, 0, true, true, 0));
     }

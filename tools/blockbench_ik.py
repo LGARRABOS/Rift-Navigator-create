@@ -217,7 +217,7 @@ def bake_model(model, rate=30):
         source_tracks = copy.deepcopy(animation['animators'])
         length = animation['length']
         # Fast whole-body attacks need finer sampling to keep their supporting feet stable.
-        sample_rate = max(rate, {'attack': 120, 'run': 60}.get(animation['name'].split('.')[-1], rate))
+        sample_rate = max(rate, 60) if animation['name'].split('.')[-1] in ('attack', 'run') else rate
         times = {round(min(length, i/sample_rate), 8) for i in range(math.ceil(length*sample_rate)+1)}
         times.update(k['time'] for tr in source_tracks.values() for k in tr.get('keyframes', []) if 0 <= k['time'] <= length)
         samples = {}

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -50,6 +51,28 @@ public final class SafeSpots {
 
     /** La place sure la plus proche, dans un cube de {@code radius} blocs autour. */
     public static Optional<Vec3> near(ServerLevel level, BlockPos center, int radius) {
+        return near(level, center, radius, at -> true);
+    }
+
+    /** Du sol tout autour, a peu pres a la meme hauteur : ni bord du vide, ni bloc isole, a {@code margin} blocs de chaque cote. */
+    public static boolean steady(ServerLevel level, Vec3 at, int margin) {
+        final BlockPos feet = BlockPos.containing(at);
+        int missing = (2 * margin + 1) * (2 * margin + 1) / 8;
+        for (BlockPos column : BlockPos.betweenClosed(feet.offset(-margin, 0, -margin), feet.offset(margin, 0, margin))) {
+            boolean held = false;
+            for (int y = 1; y >= -4 && !held; y--) {
+                final BlockPos pos = column.above(y);
+                held = !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+            }
+            if (!held && --missing < 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Comme {@link #near(ServerLevel, BlockPos, int)}, parmi les places acceptees par {@code wanted}. */
+    public static Optional<Vec3> near(ServerLevel level, BlockPos center, int radius, Predicate<Vec3> wanted) {
         final List<BlockPos> spots = new ArrayList<>();
         BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))
                 .forEach(pos -> spots.add(pos.immutable()));
@@ -58,7 +81,7 @@ public final class SafeSpots {
             final BlockPos below = pos.below();
             if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
                 final Vec3 at = Vec3.atBottomCenterOf(pos);
-                if (safe(level, at)) {
+                if (safe(level, at) && wanted.test(at)) {
                     return Optional.of(at);
                 }
             }

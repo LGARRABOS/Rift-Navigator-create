@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=stem": {
+      "model": "therift:block/giant_kelp_stem"
+    },
+    "part=bulb": {
+      "model": "therift:block/giant_kelp_bulb"
+    },
+    "part=tip": {
+      "model": "therift:block/giant_kelp_tip"
+    }
+  }
+}

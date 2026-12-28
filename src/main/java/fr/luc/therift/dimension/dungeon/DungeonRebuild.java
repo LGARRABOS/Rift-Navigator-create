@@ -2,7 +2,6 @@ package fr.luc.therift.dimension.dungeon;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.entity.RiftMonster;
-import fr.luc.therift.dimension.world.GiantIslands;
 import fr.luc.therift.dimension.world.GiantTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -57,7 +56,7 @@ public final class DungeonRebuild {
         if (DungeonSite.at(x, z) != null) {
             return 0;
         }
-        return (int) (Math.floor(GiantTerrain.surface(GiantIslands.Kind.FOREST, x, z)) - Math.floor(GiantTerrain.naturalForest(x, z)));
+        return (int) (Math.floor(GiantTerrain.calmForest(x, z)) - Math.floor(GiantTerrain.naturalForest(x, z)));
     }
 
     /** Bord de l'emprise : le terrain y est lisse sur quatre blocs, la marche s'y etale. */
@@ -92,7 +91,7 @@ public final class DungeonRebuild {
                 final int ground = ground(level, x, z), from = ground - 4;
                 int lift = old ? lift(x, z) : 0;
                 if (edge(site, x, z)) {
-                    lift = (int) Math.floor(GiantTerrain.surface(GiantIslands.Kind.FOREST, x, z)) - ground;
+                    lift = (int) Math.floor(GiantTerrain.calmForest(x, z)) - ground;
                     lift = lift < 2 || lift > 20 ? 0 : lift;
                 }
                 if (lift <= 0 || from < 60) {

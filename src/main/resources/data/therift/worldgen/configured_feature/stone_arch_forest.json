@@ -1,0 +1,7 @@
+{
+  "type": "therift:stone_arch",
+  "config": {
+    "style": "forest",
+    "chance": 0.13
+  }
+}

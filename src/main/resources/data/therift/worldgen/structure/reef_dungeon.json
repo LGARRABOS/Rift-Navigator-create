@@ -1,0 +1,9 @@
+{
+  "type": "therift:reef_dungeon",
+  "biomes": [
+    "therift:rift_reefs"
+  ],
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

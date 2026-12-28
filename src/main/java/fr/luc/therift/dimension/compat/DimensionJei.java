@@ -101,6 +101,8 @@ public final class DimensionJei implements IModPlugin {
         info(registration, "workshop", MachineContent.blockOf(MachineKind.WORKSHOP));
         info(registration, "drill", MachineContent.RIFT_DRILL.get());
         info(registration, "converter", MachineContent.ROTATION_TO_RIFT_CONVERTER.get(), MachineContent.RIFT_TO_ROTATION_CONVERTER.get());
+        registration.addIngredientInfo(ItemContent.RIFT_GLIDER.get(), Component.translatable("jei.therift.info.rift_glider"));
+        registration.addIngredientInfo(ItemContent.RIFT_GRAPPLE.get(), Component.translatable("jei.therift.info.rift_grapple"));
         registration.addIngredientInfo(MachineContent.BLUEPRINTS.stream()
                 .map(id -> fr.luc.therift.dimension.content.BlueprintItem.of(TheRift.id(id))).toList(), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.therift.info.blueprint"));

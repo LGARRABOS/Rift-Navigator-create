@@ -23,6 +23,9 @@ public final class SoundContent {
     /** Musique de l'ile de crash : « The Spaces Between ». */
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_CRASH_ISLAND = sound("music.crash_island");
 
+    /** Musique de l'ecran titre : « Celestial » (choix de Luc, 27 decembre 2026). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_TITLE = sound("music.title");
+
     /** Musique des recifs et des iles ordinaires : « Aurora ». */
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_REEFS = sound("music.reefs");
 
@@ -93,6 +96,11 @@ public final class SoundContent {
     public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_MECHANISM_CHARGE = sound("dungeon.mechanism_charge");
     public static final DeferredHolder<SoundEvent, SoundEvent> DUNGEON_DOOR_OPEN = sound("dungeon.door_open");
     /** Musique du combat : « Juggernaut ». */
+    /** Donjon des recifs (tools/make_reef_dungeon.py). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> TIDE_BELL = sound("dungeon.tide_bell"), REEF_GONG = sound("dungeon.reef_gong"),
+            LAKE_DRAIN = sound("dungeon.lake_drain"), HERMIT_AMBIENT = sound("creature.reef_hermit.ambient"),
+            HERMIT_ROAR = sound("creature.reef_hermit.roar"), HERMIT_CLAW = sound("creature.reef_hermit.claw"),
+            MOSS_CRAB_AMBIENT = sound("creature.moss_crab.ambient"), MUSIC_REEF_BOSS = sound("music.reef_boss");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_FOREST_BOSS = sound("music.forest_boss");
 
     /** Les trois sons d'une creature : cri habituel, coup recu, mort. */

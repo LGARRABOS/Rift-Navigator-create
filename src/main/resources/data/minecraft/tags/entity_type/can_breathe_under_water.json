@@ -1,6 +1,13 @@
 {
   "replace": false,
   "values": [
-    "therift:rift_fish"
+    "therift:rift_fish",
+    "therift:reef_angelfish",
+    "therift:lantern_jelly",
+    "therift:rift_moray",
+    "therift:coralback_turtle",
+    "therift:mist_seahorse",
+    "therift:air_minnow",
+    "therift:tide_grazer"
   ]
 }

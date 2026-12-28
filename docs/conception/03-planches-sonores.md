@@ -104,4 +104,5 @@ Toutes de Scott Buckley, licence CC BY 4.0. Crédits : [CREDITS.md](../../CREDIT
 | Abîme | Katabasis I | [1](../../src/main/resources/assets/therift/sounds/music/abyss.ogg) |
 | Île de crash | The Spaces Between | [1](../../src/main/resources/assets/therift/sounds/music/crash_island.ogg) |
 | Récifs et îles ordinaires | Aurora | [1](../../src/main/resources/assets/therift/sounds/music/reefs.ogg) |
+| Écran titre | Celestial | [1](../../src/main/resources/assets/therift/sounds/music/title.ogg) |
 | Combat du Gardien | Juggernaut | [1](../../src/main/resources/assets/therift/sounds/music/forest_boss.ogg) |

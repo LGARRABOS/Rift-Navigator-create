@@ -80,6 +80,7 @@
       "therift:rift_water_lake"
     ],
     [
+      "therift:stone_arch_forest",
       "therift:micro_island_forest",
       "therift:fallen_trunk"
     ],
@@ -114,6 +115,8 @@
       "therift:patch_glow_mushroom",
       "therift:pale_lichen"
     ],
-    []
+    [
+      "therift:ash_dunes"
+    ]
   ]
 }

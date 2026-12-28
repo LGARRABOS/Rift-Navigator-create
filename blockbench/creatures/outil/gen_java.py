@@ -27,7 +27,7 @@ NAME_EN = {
 KIND_EN = {"Passif": "Passive", "Passive": "Passive", "Neutre": "Neutral", "Hostile": "Hostile", "Boss": "Boss",
            "Boss final": "Final Boss"}
 EGG = {  # couleurs des œufs (fond, taches)
-    "sky_whale": (0x96A8DE, 0x82EBFF), "prism_moth": (0xEEE8F6, 0xE6A0FF), "isle_glider": (0x46968C, 0xFF965A),
+    "sky_whale": (0x6870CA, 0xCE70DC), "prism_moth": (0xEEE8F6, 0xE6A0FF), "isle_glider": (0x46968C, 0xFF965A),
     "gleaner": (0x969EAC, 0xF05FE1), "cloud_bird": (0xECE4FA, 0xB08CEC), "crystal_turtle": (0x78C8D2, 0x5AAF78),
     "rift_fish": (0x965AE6, 0x82E6FF), "rift_firefly": (0x3C285A, 0xE6FFA0), "rift_ray": (0x5848AF, 0x78F0FF),
     "bark_larva": (0x968AA0, 0xC85A78), "petrified_sentinel": (0x807E88, 0x82E6FF), "crystal_bramble": (0x5F3778, 0x82E6FF),

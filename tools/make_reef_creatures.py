@@ -98,13 +98,19 @@ def animations(m, bones):
             if an.get('name') not in bones:
                 continue
             for channel, target, vec in (('rotation', 'ROTATION', 'degreeVec'), ('position', 'POSITION', 'posVec'), ('scale', 'SCALE', 'scaleVec')):
-                keys = sorted((k for k in an.get('keyframes', []) if k['channel'] == channel), key=lambda k: k['time'])
+                keys = sorted((k for k in an['keyframes'] if k['channel'] == channel), key=lambda k: k['time'])
                 if not keys:
                     continue
                 rows = []
                 for k in keys:
                     d = k['data_points'][0]
-                    v = ', '.join(f(num(d.get(c))) for c in 'xyz')
+                    x, y, z = (num(d.get(c)) for c in 'xyz')
+                    # Repere de Blockbench 5 (outil/flip_axes.py, 27 decembre 2026) : rotations X et Y, position X inversees.
+                    if channel == 'rotation':
+                        x, y = -x, -y
+                    elif channel == 'position':
+                        x = -x
+                    v = ', '.join(f(c) for c in (x, y, z))
                     smooth = 'CATMULLROM' if k.get('interpolation') in ('catmullrom', 'bezier') else 'LINEAR'
                     rows.append(f'\n                new Keyframe({f(k["time"])}, KeyframeAnimations.{vec}({v}), AnimationChannel.Interpolations.{smooth})')
                 code += f'\n            .addAnimation("{an["name"]}", new AnimationChannel(AnimationChannel.Targets.{target},{",".join(rows)}))'

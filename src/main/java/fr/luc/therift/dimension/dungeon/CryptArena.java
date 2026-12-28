@@ -227,7 +227,7 @@ public final class CryptArena {
                 final int spot = (int) Math.floor((Math.atan2(z - Z, x - X) + Math.PI) * r / 3);
                 final boolean ring = Math.abs(r - 9) < 0.6 || Math.abs(r - 19.5) < 0.6;
                 d.plan.set(x, FLOOR, z, r > RADIUS - 1 ? d.tiles : line(x, z) || Math.abs(r - 5) < 0.6 ? conduit : r < 4.5 ? grate
-                        : ring && spot % 3 == 0 ? d.lamp : ring ? d.chiseled : d.random.nextInt(14) == 0 ? plate : d.ground());
+                        : ring && spot % 3 == 0 ? d.lamp : ring ? d.smooth : d.random.nextInt(14) == 0 ? plate : d.ground());
                 if (r < 4.5) {
                     d.plan.set(x, FLOOR - 1, z, d.lamp);
                 }
@@ -241,7 +241,7 @@ public final class CryptArena {
                         continue;
                     }
                     final int up = h - FLOOR;
-                    d.plan.set(x, h, z, rib ? plate : up == 9 ? d.chiseled
+                    d.plan.set(x, h, z, rib ? plate : up == 9 ? d.bricks
                             : (up == 5 || up == 12) && (x * 3 + z) % 5 == 0 ? d.lamp : h >= ceiling && r < RADIUS && (x + z * 2) % 9 == 0 ? d.lamp : d.wall());
                 }
             }
@@ -366,6 +366,13 @@ public final class CryptArena {
         final Vec3 at = middle(site, i).add(0, 1.5, 0);
         level.sendParticles(ParticleContent.ELECTRIC_SPARK.get(), at.x, at.y, at.z, 30, 0.9, 0.6, 0.9, 0.2);
         level.playSound(null, at.x, at.y, at.z, (state.powered() ? SoundContent.PUZZLE_TURN : SoundContent.GUARDIAN_SHIELD_HIT).get(), SoundSource.BLOCKS, 2f, state.powered() ? 1.5f : 0.7f);
+    }
+
+    /** Bobine bleue le temps de la cinematique ; eteinte ensuite, sauf si le combat s'en sert deja. */
+    static void show(ServerLevel level, DungeonSite site, int i, boolean on) {
+        if (level.isLoaded(coilAt(site, i, 0, 1)) && state(level, site, i) == (on ? CoilState.OFF : CoilState.LIT)) {
+            light(level, site, i, on ? CoilState.LIT : CoilState.OFF);
+        }
     }
 
     private static void paint(ServerLevel level, DungeonSite site, int i, CoilState state) {
@@ -509,7 +516,7 @@ public final class CryptArena {
         }
         final DungeonData.State state = DungeonData.get(level).of(site);
         final SylvanGuardian there = guardian(level, site);
-        if (there != null && there.action() != SylvanGuardian.Action.SLEEP) {
+        if (there != null && !there.dormant()) {
             return;
         }
         unlock(level, site);
@@ -676,7 +683,7 @@ public final class CryptArena {
     /** Deux coups de levier : le premier previent. */
     private static void pull(ServerLevel level, DungeonSite site, Player player) {
         final SylvanGuardian guardian = guardian(level, site);
-        if (guardian == null || guardian.action() != SylvanGuardian.Action.SLEEP) {
+        if (guardian == null || !guardian.dormant()) {
             return;
         }
         final long now = level.getGameTime();

@@ -42,12 +42,13 @@ class Bone:
 
 class Cube:
     def __init__(self, bone, frm, size, color, name=None, glow=False, var=0.07, speck=None, grad=None,
-                 paint=None, inflate=0.0, alpha=255, edge=None, faces=None, top=None, seed=None):
+                 paint=None, inflate=0.0, alpha=255, edge=None, faces=None, top=None, seed=None, skin=None):
         self.bone, self.frm, self.size = bone, list(frm), [int(round(s)) for s in size]
         self.color, self.glow, self.var, self.speck, self.grad = color, glow, var, speck, grad
         self.paint = paint or {}
         self.inflate, self.alpha, self.edge, self.top = inflate, alpha, edge, top
         self.faces = faces  # couleurs par face (facultatif)
+        self.skin = skin  # fonction (x, y, z, face) -> couleur ou (couleur, lumineux), pour un décor continu d'un cube à l'autre
         self.name = name or bone.name
         self.uuid = uid()
         self.uv = (0, 0)
@@ -152,6 +153,18 @@ class Model:
                 base = (c.faces or {}).get(f, c.color)
                 for j in range(fh):
                     for i in range(fw):
+                        if c.skin is not None:
+                            o, ua, va = FACE_GEOM[f]
+                            ends = {"0": c.frm, "1": c.to}
+                            p = [ends[o[k][1]][k] + ua[k] * (i + 0.5) + va[k] * (j + 0.5) for k in range(3)]
+                            col = c.skin(*p, f)
+                            g = False
+                            if isinstance(col[0], tuple):
+                                col, g = col
+                            tex[v0 + j, u0 + i] = clamp(col) + (255,)
+                            if g:
+                                glow[v0 + j, u0 + i] = clamp(col) + (255,)
+                            continue
                         col = base
                         if c.grad is not None and f not in ("up", "down"):
                             t = j / max(1, fh - 1)

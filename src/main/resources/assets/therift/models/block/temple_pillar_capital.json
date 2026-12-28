@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "therift:block/temple_pillar_capital",
+    "end": "therift:block/temple_pillar_top"
+  }
+}

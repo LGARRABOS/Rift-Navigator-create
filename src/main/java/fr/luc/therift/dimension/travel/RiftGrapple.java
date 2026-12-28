@@ -5,7 +5,9 @@ import fr.luc.therift.dimension.content.ItemContent;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.dungeon.DungeonRules;
 import fr.luc.therift.dimension.network.NoticePayload;
+import fr.luc.therift.dimension.rift.BiomeGaze;
 import fr.luc.therift.dimension.rift.NoFlight;
+import fr.luc.therift.dimension.rift.RiftVoice;
 import java.util.List;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -64,12 +66,16 @@ public final class RiftGrapple extends Item {
     /** Rien n'empeche-t-il de tirer ? (client et serveur) */
     public static boolean canFire(Player player) {
         return !stack(player).isEmpty() && player.isAlive() && !player.isSpectator() && !player.isPassenger()
-                && !player.isFallFlying() && !player.isSleeping() && !NoFlight.held(player);
+                && !player.isFallFlying() && !player.isSleeping() && !NoFlight.held(player) && !RiftVoice.frozen(player);
     }
 
     /** Le client du joueur tire ou lache le grappin ; le serveur verifie seulement qu'il le peut. */
     public static void set(ServerPlayer player, boolean fire) {
         final RiftGrappleHook out = RiftGrappleHook.of(player);
+        if (fire && BiomeGaze.settling(player)) {
+            // tir parti avant que le client sache qu'il a ete depose ailleurs : il l'arracherait a l'endroit sur, ecran cache
+            return;
+        }
         if (!fire && out != null) {
             out.discard();
         } else if (fire && out == null && canFire(player) && DungeonRules.isInside(player.level(), player.blockPosition())) {
@@ -139,7 +145,7 @@ public final class RiftGrapple extends Item {
 
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
-        return repair.is(ItemContent.RIFT_CRYSTAL.get());
+        return repair.is(ItemContent.RIFT_CRYSTAL.get()) || repair.is(net.minecraft.world.item.Items.IRON_INGOT);
     }
 
     @Override

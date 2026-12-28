@@ -55,6 +55,7 @@ public final class RiftDimension {
 
     public static void register(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, DimensionConfig.SPEC, DimensionConfig.FILE);
+        container.registerConfig(ModConfig.Type.CLIENT, MenuConfig.SPEC, MenuConfig.FILE);
         modBus.addListener(DimensionNetwork::register);
         RiftTravel.register(modBus);
         TABS.register(modBus);
@@ -65,6 +66,7 @@ public final class RiftDimension {
         FloraContent.register(modBus);
         MechanicsContent.register(modBus);
         DungeonContent.register(modBus);
+        fr.luc.therift.dimension.content.ReefDungeonContent.register(modBus);
         fr.luc.therift.dimension.content.WorkshopContent.register(modBus);
         ItemContent.register(modBus);
         fr.luc.therift.dimension.content.GearEffects.register();
@@ -77,14 +79,18 @@ public final class RiftDimension {
         TravelContent.register(modBus);
         MachineContent.register(modBus);
         BiomeContent.register(modBus);
+        fr.luc.therift.dimension.content.ReefContent.register(modBus);
         fr.luc.therift.dimension.content.VillageContent.register(modBus);
+        fr.luc.therift.dimension.content.TempleContent.register(modBus);
         RiftCreatures.register(modBus);
+        fr.luc.therift.dimension.entity.ReefCreatures.register(modBus);
         fr.luc.therift.dimension.loot.RiftFishing.register(modBus);
         SoundContent.register(modBus);
         fr.luc.therift.dimension.content.ParticleContent.register(modBus);
         RiftWorld.register(modBus);
         fr.luc.therift.dimension.world.RiftWeather.register();
         fr.luc.therift.dimension.dungeon.DungeonRules.register();
+        fr.luc.therift.dimension.temple.Temple.register();
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
         // graine du monde pour les iles geantes et leur relief, notee avant la creation des mondes
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) ->

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "therift:riftstone",
+    "therift:mossy_riftstone",
+    "therift:abyss_stone",
+    "therift:rift_dirt",
+    "therift:golden_moss_block",
+    "therift:reef_sand",
+    "therift:shell_gravel",
+    "therift:reef_sandstone"
+  ]
+}

@@ -1,7 +1,12 @@
 {
   "variants": {
-    "": {
-      "model": "therift:block/geode_shell"
-    }
+    "": [
+      {
+        "model": "therift:block/geode_shell"
+      },
+      {
+        "model": "therift:block/geode_shell_1"
+      }
+    ]
   }
 }

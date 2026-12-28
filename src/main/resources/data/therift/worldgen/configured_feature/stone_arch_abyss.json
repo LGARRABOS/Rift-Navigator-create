@@ -1,0 +1,7 @@
+{
+  "type": "therift:stone_arch",
+  "config": {
+    "style": "abyss",
+    "chance": 0.18
+  }
+}

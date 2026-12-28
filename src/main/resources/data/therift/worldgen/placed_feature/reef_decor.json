@@ -1,0 +1,11 @@
+{
+  "feature": "therift:reef_decor",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "therift:outside_dungeon"
+    }
+  ]
+}

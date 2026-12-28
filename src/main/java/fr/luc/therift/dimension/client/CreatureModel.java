@@ -4,7 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.animation.AnimationDefinition;
+import net.minecraft.client.animation.KeyframeAnimations;
+import org.joml.Vector3f;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.FastColor;
@@ -16,17 +19,22 @@ import org.jetbrains.annotations.Nullable;
  * Modele d'une creature : os generes ({@link CreatureMeshes}) remis a leur pose de repos a chaque image, puis animes par
  * une fonction de {@link CreatureAnimations}.
  */
-final class CreatureModel<T extends Mob> extends EntityModel<T> {
+final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
 
     /** Ce qu'une animation peut lire, et de quoi bouger les os par leur nom (un os absent est ignore). */
     static final class Pose {
         private final ModelPart root;
+        private final HierarchicalModel<?> model;
+        private final Vector3f animationVector = new Vector3f();
+        private Mob currentEntity;
+        float entityAge;
         private final Map<String, ModelPart> parts = new HashMap<>();
+        private final Map<Mob, DistanceWalkCycle> walkCycles = new java.util.WeakHashMap<>();
+        private final Map<Mob, AttackClipClock> attackClocks = new java.util.WeakHashMap<>();
         /** Marche : position et ampleur du pas. */
         float step, stride;
         /** Age en ticks, avec la fraction de l'image. */
         float age;
-        String creatureId;
         /** Tete par rapport au corps, en radians. */
         float headYaw, headPitch;
         /** Coup porte, de 0 a 1. */
@@ -36,10 +44,8 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
         /** Fraction de tick de l'image. */
         float partial;
 
-        Pose(ModelPart root) {
+        Pose(ModelPart root, HierarchicalModel<?> model) {
             this.root = root;
-<<<<<<< Updated upstream
-=======
             this.model = model;
         }
 
@@ -68,37 +74,11 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
             }
         }
 
-        boolean clip(String action, float ticks, float weight) {
-            var clips = BlockbenchCreatures.CLIPS.get(creatureId);
-            if (clips == null || !clips.containsKey(action)) {
-                return false;
+        /** Clip de Blockbench ({@link CreatureClips}) ; os trouves par {@link #part}, « root » compris. */
+        void clip(@Nullable AnimationDefinition clip, float ticks, float weight) {
+            if (clip != null && weight > 0) {
+                CreatureClips.apply(clip, ticks, weight, this::part, animationVector);
             }
-            play(clips.get(action), ticks, weight);
-            return true;
-        }
-
-        boolean walkClip(float weight) {
-            var clips = BlockbenchCreatures.CLIPS.get(creatureId);
-            var walk = clips == null ? null : clips.get("walk");
-            if (walk == null) {
-                return false;
-            }
-            float phase = (step * 0.6662f / Mth.TWO_PI) % 1;
-            play(walk, (phase < 0 ? phase + 1 : phase) * walk.lengthInSeconds() * 20, weight);
-            return true;
-        }
-
-        boolean hasClip(String action) {
-            var clips = BlockbenchCreatures.CLIPS.get(creatureId);
-            return clips != null && clips.containsKey(action);
-        }
-
-        boolean attackClip() {
-            var clips = BlockbenchCreatures.CLIPS.get(creatureId);
-            var attackClip = clips == null ? null : clips.get("attack");
-            if (attackClip == null) return false;
-            play(attackClip, attack * attackClip.lengthInSeconds() * 20, 1);
-            return true;
         }
 
         float locomotionPhase(float blocksPerCycle, boolean walking) {
@@ -140,7 +120,6 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
                 part.yScale = Mth.lerp(weight, pose[7], part.yScale);
                 part.zScale = Mth.lerp(weight, pose[8], part.zScale);
             });
->>>>>>> Stashed changes
         }
 
         @Nullable
@@ -203,23 +182,17 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
     private final ModelPart root;
     private final Pose pose;
     private final Animation<? super T> animation;
-    private final String creatureId;
 
-    CreatureModel(ModelPart root, Animation<? super T> animation, String creatureId) {
+    CreatureModel(ModelPart root, Animation<? super T> animation) {
         super(RenderType::entityTranslucent);
         this.root = root;
         this.animation = animation;
-<<<<<<< Updated upstream
-        this.pose = new Pose(root);
-=======
-        this.creatureId = creatureId;
         this.pose = new Pose(root, this);
     }
 
     @Override
     public ModelPart root() {
         return root;
->>>>>>> Stashed changes
     }
 
     @Override
@@ -231,21 +204,15 @@ final class CreatureModel<T extends Mob> extends EntityModel<T> {
     public void setupAnim(T entity, float step, float stride, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         pose.step = step;
-<<<<<<< Updated upstream
-=======
         pose.currentEntity = entity;
-        pose.creatureId = creatureId;
         pose.entityAge = age;
->>>>>>> Stashed changes
         pose.stride = stride;
         pose.age = age + (entity.getId() % 64) * 7; // une nuee ne bat pas des ailes d'un seul coup
         pose.headYaw = headYaw * Mth.DEG_TO_RAD;
         pose.headPitch = headPitch * Mth.DEG_TO_RAD;
         pose.attack = attackTime;
         pose.alpha = 1f;
-        if (!CreatureAnimations.blockbench(entity, pose, creatureId)) {
-            animation.animate(entity, pose);
-        }
+        animation.animate(entity, pose);
     }
 
     @Override

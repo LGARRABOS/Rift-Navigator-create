@@ -1,0 +1,11 @@
+const fs=require('fs'),R=require('./rendu.js'),U=require('./ui.js'),{scene,draw}=require('./vrai.js');const st=process.argv[2];
+const T={mod:['LA FAILLE DANS LE MOD','Dessinee avec le vrai code du jeu, hors de Minecraft.'],dosageA:['LE MELANGE - DOSAGE A','Le ciel casse a l\'ouverture. Ensuite la dechirure domine.'],dosageB:['LE MELANGE - DOSAGE B','Le ciel reste brise autour de la dechirure.'],dechirure:['1 - LA DECHIRURE','Le ciel se dechire comme une toile. On voit deja l\'autre monde dedans.'],brise:['2 - LE MIROIR BRISE','Le ciel casse comme une vitre. Les eclats flottent autour du trou.'],maelstrom:['3 - LE MAELSTROM','Un entonnoir de nuages qui tourne. Des eclairs courent dedans.'],geode:['4 - LA GEODE','Des cristaux poussent en couronne autour d\'une surface liquide.']}[st];
+const W=1500,G=12,F=new U.Full(W,90+900+G+340+G+400+G+400+G);F.each(()=>[22,14,36]);
+const txt=(s,x,y,k,c)=>{const P=new U.Low(Math.ceil(W/k),16);P.ttext(s,0,1,c||[255,250,255],c||[206,180,240]);for(let j=0;j<16*k;j++)for(let i=0;i<W-x;i++){const q=((j/k|0)*P.w+(i/k|0))*4,a=P.d[q+3];if(a>0){const m=((y+j)*W+x+i)*3;for(let e=0;e<3;e++)F.d[m+e]=F.d[m+e]*(1-a)+P.d[q+e]*a}}};
+const put=(I,x,y,cap)=>{for(let j=0;j<I.h&&y+j<F.h;j++)for(let i=0;i<I.w&&x+i<W;i++)for(let e=0;e<3;e++)F.d[((y+j)*W+x+i)*3+e]=I.d[(j*I.w+i)*3+e];if(cap)txt(cap,x+8,y+I.h-32,2)};
+txt(T[0],16,8,3);txt(T[1],16,54,2,[196,176,226]);let y=90;
+let sc=scene('hero');put(draw(sc,st,1,0,3.2),0,y);y+=900+G;txt('STABLE AVEC UN VAISSEAU',16,y-46,2);
+sc=scene('strip',{ss:3});const X=[[.22,0,'OUVERTURE'],[.48,0,''],[.72,0,''],[1,0,'STABLE'],[1,.4,'FERMETURE'],[1,.74,'']];X.forEach(([o,q,c],i)=>put(draw(sc,st,o,q,1+o*2.2+q),Math.round(i*251.2),y,c));y+=340+G;
+put(draw(scene('side'),st,1,0,3.6),0,y,'DE COTE');put(draw(scene('far'),st,1,0,2.4),572,y,'DE LOIN');put(draw(scene('small'),st,1,0,2.9),1136,y,'A PIED');y+=400+G;
+put(draw(scene('night',{night:1}),st,1,0,3.9),0,y,'LA NUIT');put(draw(scene('nether',{kind:'nether'}),st,1,0,3.2),503,y,'VERS LE NETHER');put(draw(scene('end',{kind:'end'}),st,1,0,3.2),1006,y,'VERS L\'END');
+F.save('planche_'+st+'.png');

@@ -1,0 +1,3 @@
+const S=require('./scene.js'),{R}=S,fs=require('fs');const P=S.SPILL[0][1],s=S.SPILL[0][0];const e=P[P.length-1],c=[s.x-8,s.z+20];let n=Math.hypot(e[0]-c[0],e[1]-c[1]);const f=[(e[0]-c[0])/n,(e[1]-c[1])/n];const o=[];
+for(let k=-105;k<n+22;k++){const x=c[0]+f[0]*k,z=c[1]+f[1]*k,i=R.info(x,z);if(i.v<=0){o.push(null);continue}let t=Math.floor(i.h),wl=i.t>=0?i.L:-99;let near=0;for(const p of P)if(Math.hypot(p[0]-x,p[1]-z)<6)near=1;if(k>0&&i.t<.03&&near){const L=S.stream(...P.reduce((a,b)=>Math.hypot(b[0]-x,b[1]-z)<Math.hypot(a[0]-x,a[1]-z)?b:a))[1];t=L-1;wl=L}o.push([t,wl,Math.floor(R.bottom(x,z,i.v,t))])}
+fs.writeFileSync('out/coupe.json',JSON.stringify({L:s.L,o}));console.log(o.length)

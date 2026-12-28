@@ -1,0 +1,13 @@
+{
+  "structures": [
+    {
+      "structure": "therift:reef_dungeon",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "therift:giant_island",
+    "salt": 72026210,
+    "reef_shore": true
+  }
+}

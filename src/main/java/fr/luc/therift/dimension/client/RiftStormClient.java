@@ -36,7 +36,62 @@ public final class RiftStormClient {
 
     /** Force de la tempete telle qu'on la ressent a l'endroit de la camera (0 dans un souterrain). */
     static float felt(Level level, float partialTick) {
-        return RiftWeather.storm(level, partialTick) * Mth.lerp(partialTick, openBefore, open);
+        return RiftWeather.storm(level, partialTick) * openSky(partialTick);
+    }
+
+    /** 1 a l'air libre, 0 dans un souterrain. */
+    static float openSky(float partialTick) {
+        return Mth.lerp(partialTick, openBefore, open);
+    }
+
+    /** Fissure du ciel au-dessus d'un eclair : duree en ticks, et taille d'une unite de {@link BrokenSky} dans le ciel. */
+    private static final float CRACK_TICKS = 14, CRACK_SIZE = 0.42f;
+    private static final java.util.List<Crack> CRACKS = new java.util.ArrayList<>();
+
+    private record Crack(Vec3 at, long born, float turn) {
+    }
+
+    /** Chaque eclair de faille fend le ciel un court instant, de son cote. */
+    @SubscribeEvent
+    public static void onBolt(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide && event.getEntity() instanceof net.minecraft.world.entity.LightningBolt bolt
+                && event.getLevel().dimension() == RiftWorld.LEVEL) {
+            CRACKS.add(new Crack(bolt.position(), event.getLevel().getGameTime(), event.getLevel().random.nextFloat() * Mth.TWO_PI));
+        }
+    }
+
+    /** Appele par {@link RiftSky} : dans le ciel, donc derriere le terrain. */
+    static void cracks(org.joml.Matrix4f m, Vec3 cam, Level level, float partial) {
+        CRACKS.removeIf(crack -> Math.abs(level.getGameTime() - crack.born) > CRACK_TICKS);
+        final float seen = openSky(partial);
+        if (CRACKS.isEmpty() || seen <= 0.01f) {
+            return;
+        }
+        com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionColorShader);
+        final com.mojang.blaze3d.vertex.BufferBuilder buffer = com.mojang.blaze3d.vertex.Tesselator.getInstance().begin(
+                com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
+        for (Crack crack : CRACKS) {
+            final double x = crack.at.x - cam.x, z = crack.at.z - cam.z, flat = Math.max(1, Math.sqrt(x * x + z * z));
+            // assez bas pour etre vu en regardant devant soi, l'eclair passant au travers
+            final double rise = 0.42 + 0.2 * Mth.sin(crack.turn);
+            final org.joml.Vector3f dir = new Vec3(x / flat, rise, z / flat).normalize().toVector3f();
+            final org.joml.Vector3f side = new org.joml.Vector3f(dir).cross(0, 1, 0).normalize(), top = new org.joml.Vector3f(side).cross(dir).normalize();
+            crack(buffer, m, dir.mul(92), side, top, level.getGameTime() - crack.born + partial, crack.turn, seen);
+        }
+        final com.mojang.blaze3d.vertex.MeshData mesh = buffer.build();
+        if (mesh != null) {
+            com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(mesh);
+        }
+    }
+
+    /** La fissure a cet age (ticks) : elle jaillit en deux ticks, brille avec l'eclair, puis s'efface ; aucun morceau ne tombe. */
+    static void crack(com.mojang.blaze3d.vertex.BufferBuilder buffer, org.joml.Matrix4f m, org.joml.Vector3f center, org.joml.Vector3f side,
+                      org.joml.Vector3f top, float age, float turn, float seen) {
+        final float cos = Mth.cos(turn) * CRACK_SIZE, sin = Mth.sin(turn) * CRACK_SIZE;
+        final BrokenSky glass = new BrokenSky((x, y, rgb, alpha) -> GazeClient.point(buffer, m, center, side, top, x * cos - y * sin, x * sin + y * cos,
+                rgb, alpha), 0, age, 1.25f * GazeClient.smooth(age / 2.5f) + 0.3f * GazeClient.smooth((age - 4) / 2));
+        glass.strength = 0.75f * seen * (1 - GazeClient.smooth((age - 4) / (CRACK_TICKS - 4)));
+        glass.behind();
     }
 
     @SubscribeEvent
@@ -54,6 +109,7 @@ public final class RiftStormClient {
         }
         lastLit = lit;
         WellWind.tick(mc);
+        CarriedEmber.tick(mc);
         // une seconde pour passer de l'air libre au souterrain, et l'inverse
         final int sky = mc.level.getBrightness(LightLayer.SKY, mc.gameRenderer.getMainCamera().getBlockPosition());
         openBefore = open;

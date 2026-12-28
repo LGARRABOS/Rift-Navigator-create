@@ -100,6 +100,8 @@ public class RiftEntity extends Entity implements RiftView {
         return entityData.get(PREVIEW) >= 0;
     }
 
+    private int hold;
+
     public void setDeparture(UUID shipId, UUID anchorId, int openTicks) {
         this.departure = true;
         this.shipId = shipId;
@@ -202,6 +204,13 @@ public class RiftEntity extends Entity implements RiftView {
         return open;
     }
 
+    @Override
+    public float closing(float partialTick) {
+        final int closingAt = entityData.get(CLOSING_AT);
+        return isPreview() || closingAt < entityData.get(OPEN_ANIM) ? 0f
+                : Math.max(0f, Math.min(1f, (tickCount + partialTick - closingAt) / ANIM_TICKS));
+    }
+
     /**
      * Vrai quand la faille peut etre traversee : a mi-formation, quand son contour s'est ecarte (et tant qu'elle ne
      * se referme pas). Un vaisseau qui la traverse avant ne saute pas : il doit faire demi-tour.
@@ -210,9 +219,22 @@ public class RiftEntity extends Entity implements RiftView {
         return tickCount >= crossableAt() && !isClosing();
     }
 
+    /** Cinematique : pas traversable avant ce tick, et ouverte d'autant plus longtemps. */
+    void holdUntil(int tick) {
+        openTicks += Math.max(0, tick - crossableAt());
+        hold = tick;
+    }
+
+    /** Le vaisseau est deja dans la faille formee : ne plus le faire attendre, il la depasserait. */
+    void release() {
+        if (hold > tickCount && tickCount >= entityData.get(OPEN_ANIM) / 2) {
+            hold = tickCount;
+        }
+    }
+
     /** Tick a partir duquel la faille peut etre traversee. */
     public int crossableAt() {
-        return entityData.get(OPEN_ANIM) / 2;
+        return Math.max(entityData.get(OPEN_ANIM) / 2, hold);
     }
 
     public boolean isClosing() {
@@ -261,7 +283,6 @@ public class RiftEntity extends Entity implements RiftView {
             if (isPreview()) {
                 shownPreview += (entityData.get(PREVIEW) - shownPreview) * 0.08f;
             }
-            fr.luc.therift.dimension.rift.RiftEffects.clientTick(this);
             if (!isPreview() && !isClosing()) {
                 // La faille ouverte gronde : on ne s'en approche pas par erreur. Portee : 16 x volume blocs.
                 fr.luc.therift.navigation.client.ClientHooks.loop(this,
@@ -318,9 +339,8 @@ public class RiftEntity extends Entity implements RiftView {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        // Les trainees lumineuses filent jusqu'a 48 blocs derriere la faille.
-        final AABB box = riftBox();
-        return box.minmax(box.move(normal().scale(-48.0))).inflate(4.0);
+        // Vitre brisee, eclats et poussieres depassent tout autour de la faille.
+        return riftBox().inflate(Math.max(riftWidth(), riftHeight() * 0.5));
     }
 
     @Override

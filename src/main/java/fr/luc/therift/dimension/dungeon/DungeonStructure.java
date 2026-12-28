@@ -95,7 +95,7 @@ public final class DungeonStructure extends Structure {
         for (int x = Math.max(box.minX(), site.cx() - DungeonSite.REACH); x <= Math.min(box.maxX(), site.cx() + DungeonSite.REACH); x++) {
             for (int z = Math.max(box.minZ(), site.cz() - DungeonSite.REACH); z <= Math.min(box.maxZ(), site.cz() + DungeonSite.REACH); z++) {
                 final int lx = site.localX(x, z), lz = site.localZ(x, z);
-                final int top = (int) Math.floor(GiantTerrain.surface(GiantIslands.Kind.FOREST, x, z));
+                final int top = (int) Math.floor(GiantTerrain.calmForest(x, z));
                 int y = top;
                 while (y > DungeonSite.BASE && plan.code(lx, y - DungeonSite.BASE, lz) == DungeonPlan.NOTHING && !level.getBlockState(pos.set(x, y, z)).is(DungeonRebuild.TERRAIN)) {
                     y--;
@@ -134,7 +134,7 @@ public final class DungeonStructure extends Structure {
                     pos.set(x, DungeonSite.BASE + y, z);
                     final BlockState old = level.getBlockState(pos);
                     if (code == DungeonPlan.SHELL) {
-                        if (old.isAir() || !old.getFluidState().isEmpty()) {
+                        if (old.isAir() || old.canBeReplaced() || !old.getFluidState().isEmpty()) {
                             level.setBlock(pos, rock, flags);
                         }
                         continue;

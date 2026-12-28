@@ -24,7 +24,7 @@ const TILE = 64;
 // Ile agrandie le 20 decembre 2026 (demande de Luc) : cotes doubles (surface x 4), village deux fois plus loin.
 // L'aire (128 x 128) et la colonie gardent leur taille ; K multiplie les distances du relief autour de l'aire.
 const K = 2;
-const SX = 832, SY = 176, SZ = 768;
+const SX = 832, SY = 216, SZ = 768, SV = 176;   // SV : plafond du village et des cotes d'origine ; le temple monte plus haut
 const BASE = 96;                       // niveau du fond de l'aire (y local)
 const AREA = { x: 400, z: 384, half: 64 };
 const VILLAGE = { x: AREA.x + 144 * K, z: AREA.z, y: BASE + 8 };
@@ -354,6 +354,7 @@ function trail(ax, az, bx, bz, width = 1) {
     }
 }
 
+let forge;                                                             // forge de l'atelier, reliee au temple
 // ===== Village abandonne, sous la carcasse d'un dirigeable geant (tools/village) =====
 // Le chemin part du bord de l'aire et entre dans le village par la tranchee qu'a labouree le nez du dirigeable.
 {
@@ -361,7 +362,7 @@ function trail(ax, az, bx, bz, width = 1) {
         [AREA.x + 205, AREA.z - 10], [V.x - 60, V.z]];
     for (let i = 0; i + 1 < pts.length; i++) trail(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 1);
     const { Grid } = require('./village/grid.js');
-    const X0 = V.x - 108, Z0 = V.z - 94, Y0 = V.y - 74, g = new Grid(252, SY - Y0, 190);   // memes reperes que kit.js
+    const X0 = V.x - 108, Z0 = V.z - 94, Y0 = V.y - 74, g = new Grid(252, SV - Y0, 190);   // memes reperes que kit.js
     const each = (fn) => { for (let y = 0; y < g.h; y++) for (let z = 0; z < g.d; z++) for (let x = 0; x < g.w; x++) fn(x, y, z); };
     each((x, y, z) => {
         const c = W.cells[W.key(x + X0, y + Y0, z + Z0)];
@@ -379,7 +380,86 @@ function trail(ax, az, bx, bz, width = 1) {
         else W.air(x + X0, y + Y0, z + Z0);
     });
     for (const m of k.markers) markers.push({ id: m.id, x: m.x + X0, y: m.y + Y0, z: m.z + Z0 });
+    const mv = ([x, y, z]) => [x + X0, y + Y0, z + Z0];
+    forge = { p: mv(k.forge.p), haut: mv(k.forge.haut), cell: k.forge.cell.map(mv) };
     console.log('coffres :', k.chests.length);
+}
+
+// ===== Vallee du ruisseau (27 decembre 2026, demande de Luc) =====
+// Le lit etait creuse a la verticale dans les collines : on ouvre une vallee en pente douce autour de l'eau, on epaissit
+// le dessous la ou le lit perce l'ile et on replante. Fait apres coup, pour ne changer que les tuiles du ruisseau.
+{
+    const RAYON = 48, x0 = POND.x - 80, x1 = Math.min(SX - 2, POND.x + 90), z0 = 1, z1 = POND.z + 60, BANK = WATER_Y + 1;
+    // le ruisseau commencait un bloc trop loin de l'etang : on les relie
+    for (let z = POND.z - POND.r - 1; z < POND.z - 5; z++) for (let dx = -1; dx <= 1; dx++) {
+        const x = POND.x + dx, c = col(x, z), k = W.key(x, WATER_Y, z); if (water.has(k)) continue;
+        for (let y = WATER_Y + 1; y <= WATER_Y + 24; y++) W.air(x, y, z);
+        W.put(x, WATER_Y, z, 'minecraft:water', { level: 0 }); W.put(x, WATER_Y - 1, z, 'therift:riftstone'); water.add(k); top[c] = WATER_Y - 1;
+    }
+    const wet = [], isWet = new Set();
+    for (const k of water) { const c = col(k % SX, Math.floor(k / SX) % SZ); if (!isWet.has(c)) { isWet.add(c); wet.push(c); } }
+    const old = top.slice(), h = new Float32Array(SX * SZ), dist = new Float32Array(SX * SZ).fill(1e3), libre = [];
+    for (const c of wet) { const wx = c % SX, wz = Math.floor(c / SX);
+        for (let x = Math.max(x0, wx - RAYON); x <= Math.min(x1, wx + RAYON); x++) for (let z = Math.max(z0, wz - RAYON); z <= Math.min(z1, wz + RAYON); z++)
+            dist[col(x, z)] = Math.min(dist[col(x, z)], Math.hypot(x - wx, z - wz)); }
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const c = col(x, z); h[c] = old[c];
+        if (old[c] < 0 || isWet.has(c) || dist[c] > RAYON) continue;
+        const d = dist[c] - 1.5 + (fbm(x / 9, z / 9, 95) - 0.5) * 5 * smooth(2, 6, dist[c]);
+        // hauteur du relief autour, sans les murs du lit ; plus la colline est haute, plus la vallee est large
+        const w = clamp(Math.abs(old[c] - BANK) * 1.9, 7, RAYON - 4);
+        h[c] = dist[c] < 2.3 ? BANK : BANK + (old[c] - BANK) * smooth(0, w, d);
+        if (dist[c] >= 2.3) libre.push(c);
+    }
+    for (let n = 0; n < 24; n++) for (const c of libre) {
+        let t = 0, k = 0; for (const e of [c - 1, c + 1, c - SX, c + SX]) if (old[e] >= 0 && !isWet.has(e)) { t += h[e]; k++; }
+        if (k && Math.abs(h[c] - old[c]) > 0.3) h[c] = h[c] * 0.5 + t / k * 0.5;
+    }
+    const mod = new Set();
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const c = col(x, z); if (old[c] < 0 || dist[c] > RAYON) continue;
+        const t = isWet.has(c) ? old[c] : Math.round(h[c]), a = old[c];
+        // epaisseur sous le lit
+        const need = t - 7 - Math.round(fbm(x / 6, z / 6, 96) * 9);
+        if (bottom[c] > need && dist[c] < 14) { for (let y = Math.max(1, need); y < Math.min(bottom[c], t); y++) if (!W.get(x, y, z)) W.put(x, y, z, stoneAt(x, y, z)); bottom[c] = Math.max(1, need); }
+        if (isWet.has(c)) { if (!W.get(x, t, z)) W.put(x, t, z, 'therift:riftstone'); continue; }
+        if (t === a) continue;
+        mod.add(c);
+        const old1 = W.get(x, a, z), rocky = old1 && !/grass_block|rift_dirt/.test(old1);
+        if (/_log$/.test(W.get(x, a + 1, z) || '')) for (let y = a + 1; /_log$/.test(W.get(x, y, z) || ''); y++) W.air(x, y, z);
+        for (const y of [a + 2, a + 1]) if (/_slab$|_grass$|_flower$|mushroom$/.test(W.get(x, y, z) || '')) W.air(x, y, z);
+        for (let y = t + 1; y <= a; y++) W.air(x, y, z);
+        for (let y = Math.max(1, Math.min(a, t) - 3); y < t; y++) W.put(x, y, z, t - y < 4 && !rocky ? 'minecraft:dirt' : y > a || t - y < 4 ? 'therift:riftstone' : W.get(x, y, z) || 'therift:riftstone');
+        const rive = dist[c] < 3.6 && fbm(x / 3, z / 3, 97) > 0.52;
+        W.put(x, t, z, rive ? pick(['therift:rift_dirt', 'therift:mossy_riftstone', 'therift:rift_dirt']) : rocky ? pick(['minecraft:stone', 'minecraft:stone', 'therift:riftstone', 'therift:mossy_riftstone']) : 'therift:rift_grass_block', !rive && !rocky ? { snowy: false } : {});
+        top[c] = t;
+    }
+    // feuilles restees sans tronc, puis quelques arbres sur les nouvelles pentes
+    const tronc = new Set();
+    for (let x = x0 - 6; x <= Math.min(SX - 1, x1 + 6); x++) for (let z = 0; z <= z1 + 6; z++) if (top[col(x, z)] >= 0 && /_log$/.test(W.get(x, top[col(x, z)] + 1, z) || '')) tronc.add(col(x, z));
+    for (const c of mod) for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) {
+        const x = c % SX + dx, z = Math.floor(c / SX) + dz; if (x < 0 || z < 0 || x >= SX || z >= SZ) continue;
+        let ok = false; for (let a = -4; a <= 4 && !ok; a++) for (let b = -4; b <= 4; b++) if (Math.abs(a) + Math.abs(b) < 6 && tronc.has(col(x + a, z + b))) { ok = true; break; }
+        if (!ok) for (let y = BASE - 6; y < SY; y++) if (/_leaves$/.test(W.get(x, y, z) || '')) W.air(x, y, z);
+    }
+    for (const c of mod) {
+        const x = c % SX, z = Math.floor(c / SX); if (dist[c] < 5 || !isGrass(x, z) || W.get(x, top[c] + 1, z)) continue;
+        const dens = fbm(x / 22, z / 22, 71); if (dens < 0.42 || !chance((dens - 0.42) * 0.12)) continue;
+        let near = false; for (let a = -4; a <= 4 && !near; a++) for (let b = -4; b <= 4; b++) if (tronc.has(col(x + a, z + b))) { near = true; break; }
+        if (near) continue;
+        const n = fbm(x / 30, z / 30, 73); tree(x, z, top[c] - BASE > 18 ? 'petrified' : n > 0.6 ? 'mist' : n < 0.36 ? 'dusk' : 'rift'); tronc.add(c);
+    }
+    // brins de feuillage restes seuls en l'air
+    for (let pass = 0; pass < 2; pass++) for (let x = x0 - 8; x <= Math.min(SX - 2, x1 + 8); x++) for (let z = 1; z <= z1 + 8; z++) for (let y = BASE; y < SY - 1; y++) {
+        if (!/_leaves$/.test(W.get(x, y, z) || '')) continue;
+        const vu = new Set([W.key(x, y, z)]), file = [[x, y, z]];
+        for (let i = 0; i < file.length && file.length < 24; i++) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let d = -1; d <= 1; d++) {
+            if (Math.abs(a) + Math.abs(b) + Math.abs(d) > 2) continue; const q = [file[i][0] + a, file[i][1] + b, file[i][2] + d];
+            if (q[0] < 0 || q[2] < 0 || q[0] >= SX || q[2] >= SZ || q[1] >= SY || !W.get(...q) || vu.has(W.key(...q))) continue; vu.add(W.key(...q)); file.push(q);
+        }
+        if (file.length < 24) for (const q of file) W.air(...q);
+    }
+    console.log('vallee du ruisseau :', mod.size, 'colonnes');
 }
 
 // repere du centre de l'aire (sur le sol : le vaisseau se pose dessus)
@@ -399,6 +479,31 @@ fixSlabs();
     });
 }
 
+// ===== Temple cache dans la montagne du nord-ouest (tools/temple, demande de Luc du 27 decembre 2026) =====
+// Pose en dernier : il recouvre la montagne et trace la voie des braseros jusqu'au village. Ecrit aussi, pour le jeu,
+// data/therift/temple : layout.json (salles, portes, feux...), interior.bits.gz (cases vides). Ensuite, tools/temple_update.js prepare la mise a jour des mondes deja generes.
+{
+    const loot = (id, table) => compound([[STR, 'id', str('minecraft:' + id)], [STR, 'LootTable', str('therift:chests/crash_island/' + table)]]);
+    const { plan, m } = require('./temple/index.js')({ SX, SY, SZ, nom: (x, y, z) => W.get(x, y, z),
+        props: (x, y, z) => { const c = W.cells[W.key(x, y, z)]; return c ? Object.fromEntries(W.palette[c - 1][1]) : null; },
+        pose: (x, y, z, n, p = {}, nbt) => (n ? W.put(x, y, z, '!' + n, p, nbt) : W.air(x, y, z)) }, { chest: (t) => loot('chest', t) });
+    const DIR = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift', 'temple');
+    fs.mkdirSync(DIR, { recursive: true });
+    for (const [x, y, z] of forge.cell) { const k = W.key(x, y, z); m.touche[k >> 3] |= 1 << (k & 7); }
+    let lo = [1e9, 1e9, 1e9], hi = [-1, -1, -1];
+    const xyz = (k) => [k % SX, Math.floor(k / (SX * SZ)), Math.floor(k / SX) % SZ];
+    for (const k of plan.D) xyz(k).forEach((v, i) => { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); });
+    const w = hi[0] - lo[0] + 1, h = hi[1] - lo[1] + 1, d = hi[2] - lo[2] + 1, bits = Buffer.alloc((w * h * d + 7) >> 3);
+    for (const k of plan.D) { const [x, y, z] = xyz(k), i = ((y - lo[1]) * d + z - lo[2]) * w + x - lo[0]; bits[i >> 3] |= 1 << (i & 7); }
+    delete plan.D;
+    plan.box = [...lo, ...hi]; plan.size = [SX, SY, SZ];
+    plan.forge = forge.p; plan.cheminee = forge.haut;
+    plan.forgeFeux = forge.cell.filter(([x, y, z]) => /ember_(channel|brazier)$/.test(W.get(x, y, z) || ''));
+    const gz = (f, b) => { const o = zlib.gzipSync(b, { level: 9 }); fs.writeFileSync(path.join(DIR, f), o); return (o.length / 1024 | 0) + ' Ko'; };
+    fs.writeFileSync(path.join(DIR, 'layout.json'), JSON.stringify(plan));
+    console.log('temple : interieur', gz('interior.bits.gz', bits), ', boite', plan.box.join(' '));
+}
+
 // --- ecriture des tuiles ---
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(OUT)) if (/^tile_\d+_\d+\.nbt$/.test(f)) fs.unlinkSync(path.join(OUT, f));
@@ -415,7 +520,7 @@ for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
         if (!used.has(s)) { used.set(s, pal.length); pal.push(s); }
         local.push([x - ox, y, z - oz, used.get(s), W.nbt.get(k)]);
     }
-    const entries = local;
+    const entries = local; const hauteurs = [local.length ? local[local.length - 1][1] + 1 : 0];
     const palette = pal.map((s) => {
         const [block, props] = W.palette[s];
         const items = [[STR, 'Name', str(block)]];
@@ -430,7 +535,7 @@ for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const w = Math.min(TILE, SX - ox), d = Math.min(TILE, SZ - oz);
     const root = compound([
         [INT, 'DataVersion', int(3955)],
-        [LIST, 'size', list(INT, [int(w), int(SY), int(d)])],
+        [LIST, 'size', list(INT, [int(w), int(Math.max(SV, ...hauteurs)), int(d)])],
         [LIST, 'palette', list(COMP, palette)],
         [LIST, 'blocks', list(COMP, blocks)],
         [LIST, 'entities', list(COMP, [])],

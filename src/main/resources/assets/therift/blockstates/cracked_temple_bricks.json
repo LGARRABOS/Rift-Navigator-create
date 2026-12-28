@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/cracked_temple_bricks_0",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/cracked_temple_bricks_1",
+        "weight": 1
+      }
+    ]
+  }
+}

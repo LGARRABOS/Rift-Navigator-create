@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "therift:block/ember_forge_front_lit",
+    "side": "therift:block/ember_forge_side",
+    "top": "therift:block/ember_forge_top_lit"
+  }
+}

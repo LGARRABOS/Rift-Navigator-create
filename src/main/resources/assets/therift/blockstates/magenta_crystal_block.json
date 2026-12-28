@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "therift:block/magenta_crystal_block"
-    }
+    "": [
+      {
+        "model": "therift:block/magenta_crystal_block"
+      },
+      {
+        "model": "therift:block/magenta_crystal_block_1"
+      },
+      {
+        "model": "therift:block/magenta_crystal_block_2"
+      },
+      {
+        "model": "therift:block/magenta_crystal_block_3"
+      }
+    ]
   }
 }

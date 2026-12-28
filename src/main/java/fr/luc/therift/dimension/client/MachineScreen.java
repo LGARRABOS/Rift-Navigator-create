@@ -63,7 +63,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         final int x = leftPos, y = topPos;
-        window(g, x, y);
+        window(g, x, y, imageWidth, imageHeight);
         for (Slot slot : menu.slots) {
             slot(g, x + slot.x - 1, y + slot.y - 1, slot.y > FOOTER_TOP ? FOOTER_LIGHT : SLOT_EDGE);
         }
@@ -87,7 +87,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         }
     }
 
-    private void window(GuiGraphics g, int x, int y) {
+    static void window(GuiGraphics g, int x, int y, int imageWidth, int imageHeight) {
         final int right = x + imageWidth, end = y + imageHeight;
         g.fill(x, y, right, y + PANEL_BOTTOM, OUTLINE);
         g.fill(x + 1, y + 1, right - 1, y + 15, BRASS);
@@ -103,7 +103,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         g.fill(x + 1, end - 2, right - 1, end - 1, FOOTER_SHADOW);
     }
 
-    private static void slot(GuiGraphics g, int x, int y, int edge) {
+    static void slot(GuiGraphics g, int x, int y, int edge) {
         g.fill(x, y, x + 18, y + 18, edge);
         g.fill(x, y, x + 17, y + 17, SLOT_SHADOW);
         g.fill(x + 1, y + 1, x + 17, y + 17, SLOT);

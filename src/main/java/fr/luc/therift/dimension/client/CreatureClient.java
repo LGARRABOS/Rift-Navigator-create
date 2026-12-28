@@ -26,6 +26,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
@@ -82,12 +83,8 @@ public final class CreatureClient {
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-<<<<<<< Updated upstream
-        LOOKS.forEach(look -> event.registerLayerDefinition(layer(look.id), () -> CreatureMeshes.get(look.id)));
-=======
         LOOKS.forEach(look -> event.registerLayerDefinition(layer(look.id),
-                () -> look.id.equals("abyss_prowler") ? GuardianModels.abyssProwler() : BlockbenchCreatures.layer(look.id)));
->>>>>>> Stashed changes
+                () -> look.id.equals("abyss_prowler") ? GuardianModels.abyssProwler() : BlockbenchMeshes.get(look.id)));
         event.registerLayerDefinition(SADDLE, () -> CreatureMeshes.get("rift_ray_saddle"));
     }
 
@@ -96,6 +93,12 @@ public final class CreatureClient {
         LOOKS.forEach(look -> look.register(event));
         event.registerEntityRenderer(RiftCreatures.CLOUD_EGG_ENTITY.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(RiftCreatures.CRYSTAL_SPIKE.get(), BossEffects.ShardRenderer::new);
+    }
+
+    /** Clips de Blockbench relus apres F3+T. */
+    @SubscribeEvent
+    public static void reload(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(CreatureClips.RELOAD);
     }
 
     @SubscribeEvent
@@ -120,10 +123,10 @@ public final class CreatureClient {
         private final ResourceLocation texture;
 
         Renderer(EntityRendererProvider.Context context, Look<T> look) {
-            super(context, new CreatureModel<>(context.bakeLayer(layer(look.id)), look.animation, look.id), look.shadow);
+            super(context, new CreatureModel<>(context.bakeLayer(layer(look.id)), look.animation), look.shadow);
             texture = texture(look.id);
             if (look.id.equals("rift_ray")) {
-                addLayer(new SaddleLayer<>(this, new CreatureModel<>(context.bakeLayer(SADDLE), look.animation, "rift_ray_saddle")));
+                addLayer(new SaddleLayer<>(this, new CreatureModel<>(context.bakeLayer(SADDLE), look.animation)));
             }
             if (look.glow) {
                 final RenderType glow = RenderType.eyes(texture(look.id + "_glow"));

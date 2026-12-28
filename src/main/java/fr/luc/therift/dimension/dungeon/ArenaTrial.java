@@ -46,7 +46,9 @@ public final class ArenaTrial {
     private static final Map<DungeonSite, ArenaTrial> RUNNING = new HashMap<>();
     /** Salles deja servies pendant le combat en cours. */
     private static final Map<DungeonSite, Integer> USED = new HashMap<>();
-    private static final int HINT_TICKS = 600, LIMIT_TICKS = 900, HURRY_TICKS = 200, GOLEM_TICKS = 160;
+    private static final int HINT_TICKS = 600, LIMIT_TICKS = 900, HURRY_TICKS = 200;
+    /** Temps entre deux golems, seul puis a quatre et plus ; il repart de zero quand l'un d'eux tombe. */
+    private static final int GOLEM_ALONE = 320, GOLEM_TEAM = 200;
 
     public enum Outcome {
         RUNNING, SOLVED, FAILED
@@ -73,7 +75,7 @@ public final class ArenaTrial {
     private int[] arms;
     /** Steles : symbole voulu et montre. */
     private final int[] symbols = new int[3], shown = new int[3];
-    private int age, step;
+    private int age, step, nextGolem = 40, golemsLeft;
     /** Temps passe, a part de {@link #age}, que les cristaux recalent sur leur chant. */
     private int spent;
     private boolean solved;
@@ -214,7 +216,13 @@ public final class ArenaTrial {
             return solved ? Outcome.SOLVED : Outcome.FAILED;
         }
         count(level, players);
-        if (age % GOLEM_TICKS == 40) {
+        final int living = level.getEntitiesOfClass(BarkGolem.class, guardian.getBoundingBox().inflate(70, 20, 70)).size();
+        if (living < golemsLeft) {
+            nextGolem = age + SylvanGuardian.pace(GOLEM_ALONE, GOLEM_TEAM, crowd);
+        }
+        golemsLeft = living;
+        if (age >= nextGolem) {
+            nextGolem = age + SylvanGuardian.pace(GOLEM_ALONE, GOLEM_TEAM, crowd);
             golem(level, guardian, players, Math.min(6, 2 + crowd));
         }
         if (age % 20 == 0) {

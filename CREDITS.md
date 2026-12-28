@@ -11,7 +11,8 @@ The tracks are converted to Ogg Vorbis for the mod, otherwise unchanged.
 | Katabasis I | The Rift, abyss biome |
 | The Spaces Between | The Rift, crash island biome |
 | Aurora | The Rift, reefs and ordinary islands |
-| Balefire | Boss music (planned) |
+| Celestial | Title screen |
+| Balefire | Hermit fights (reef dungeon) |
 | Eyes In The Void | Boss music (planned) |
 | Juggernaut | Sylvan Guardian fight (petrified forest dungeon) |
 | Terminus | Dungeon exit (planned) |

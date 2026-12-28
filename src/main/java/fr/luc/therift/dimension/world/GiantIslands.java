@@ -15,25 +15,38 @@ public final class GiantIslands {
     /** Pas de tres grande ile a moins de cette distance du centre de l'ile de crash. */
     private static final int CRASH_CLEARANCE = 1300;
 
+    /** Valeur de l'ile a la limite de son biome : il deborde un peu sur le vide autour (30 blocs environ). */
+    public static final double BORDER = -0.08;
+
     public enum Kind { FOREST, CRYSTAL, ABYSS, REEFS }
 
     public record Island(int x, int z, double radius, Kind kind, long seed) {
         /** 1 au centre, 0 sur la cote, negatif dehors (-1 a deux rayons et plus). */
         public double value(double px, double pz) {
-            final double dx = px - x, dz = pz - z;
-            final double d = Math.sqrt(dx * dx + dz * dz);
-            final double angle = Math.atan2(dz, dx);
-            final double r = radius * (1.0 + 0.14 * Math.sin(3 * angle + phase(1)) + 0.09 * Math.sin(5 * angle + phase(2))
-                    + 0.05 * Math.sin(9 * angle + phase(3)) + 0.03 * Math.sin(17 * angle + phase(4)));
-            return Mth.clamp(1.0 - d / r, -1.0, 1.0);
+            return contour(px - x, pz - z, radius, phase(1), phase(2), phase(3), phase(4));
         }
 
-        private double phase(int salt) {
+        /** Blocs depuis la limite du biome, negatif dehors (jamais moins de -0,92 rayon). */
+        public double depth(double px, double pz) {
+            return (value(px, pz) - BORDER) * radius;
+        }
+
+        /** Phases 1 a 4 du contour. */
+        public double phase(int salt) {
             return hash(seed, salt) * Math.PI * 2;
         }
     }
 
     private GiantIslands() {
+    }
+
+    /** Valeur a (dx, dz) du centre d'une ile ; le client s'en sert aussi, sans connaitre la graine ({@code GazeEyesPayload}). */
+    public static double contour(double dx, double dz, double radius, double p1, double p2, double p3, double p4) {
+        final double d = Math.sqrt(dx * dx + dz * dz);
+        final double angle = Math.atan2(dz, dx);
+        final double r = radius * (1.0 + 0.14 * Math.sin(3 * angle + p1) + 0.09 * Math.sin(5 * angle + p2)
+                + 0.05 * Math.sin(9 * angle + p3) + 0.03 * Math.sin(17 * angle + p4));
+        return Mth.clamp(1.0 - d / r, -1.0, 1.0);
     }
 
     private static double hash(long a, long salt) {

@@ -3,6 +3,7 @@ package fr.luc.therift.dimension.travel;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.ItemContent;
 import fr.luc.therift.dimension.rift.NoFlight;
+import fr.luc.therift.dimension.rift.RiftVoice;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
@@ -80,7 +81,7 @@ public final class RiftGlider extends Item {
     public static boolean canGlide(Player player) {
         return (isHeld(player) || !worn(player).isEmpty()) && player.isAlive() && !player.onGround() && !player.isPassenger() && !player.isSpectator()
                 && !player.getAbilities().flying && !player.isFallFlying() && !player.isShiftKeyDown() && !player.isSleeping()
-                && !player.onClimbable() && !player.isInFluidType() && !NoFlight.held(player)
+                && !player.onClimbable() && !player.isInFluidType() && !NoFlight.held(player) && !RiftVoice.frozen(player)
                 && !RiftGrapple.pulled(player) && clear(player, 0.05);
     }
 
@@ -155,7 +156,7 @@ public final class RiftGlider extends Item {
 
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
-        return repair.is(ItemContent.RIFT_CRYSTAL.get());
+        return repair.is(ItemContent.RIFT_CRYSTAL.get()) || fr.luc.therift.dimension.temple.EmberForgeMenu.isCanvas(repair);
     }
 
     @Override

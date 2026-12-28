@@ -87,7 +87,7 @@ public final class CrashIsland {
      * utilise (il garderait les 156 tuiles) ; les listes de blocs filtres sont preparees ici, sous verrou, car le
      * gabarit les remplit a la demande dans une table non synchronisee.
      */
-    static synchronized StructureTemplate tileForGeneration(StructureTemplateManager manager, int i, int j) {
+    public static synchronized StructureTemplate tileForGeneration(StructureTemplateManager manager, int i, int j) {
         final long key = key(i, j);
         StructureTemplate template = GEN_CACHE.get(key);
         if (template == null) {
@@ -143,7 +143,7 @@ public final class CrashIsland {
      * Y du plus haut bloc de l'ile de crash dans la colonne (x, z), d'apres les tuiles (meme pas encore posees), ou
      * {@link Integer#MIN_VALUE} hors de l'ile. Sert aux micro-iles, pour ne jamais toucher l'ile.
      */
-    static int islandTop(StructureTemplateManager manager, int x, int z) {
+    public static int islandTop(StructureTemplateManager manager, int x, int z) {
         final int lx = x - RiftWorld.ISLAND_ORIGIN.getX(), lz = z - RiftWorld.ISLAND_ORIGIN.getZ();
         if (lx < 0 || lz < 0 || lx >= RiftWorld.ISLAND_SX || lz >= RiftWorld.ISLAND_SZ) {
             return Integer.MIN_VALUE;
@@ -152,7 +152,7 @@ public final class CrashIsland {
         return y < 0 ? Integer.MIN_VALUE : RiftWorld.ISLAND_ORIGIN.getY() + y;
     }
 
-    static synchronized void chunkDone(int i, int j) {
+    public static synchronized void chunkDone(int i, int j) {
         final long key = key(i, j);
         final int done = GEN_DONE.merge(key, 1, Integer::sum);
         if (done >= (TILE / 16) * (TILE / 16)) {
@@ -183,7 +183,7 @@ public final class CrashIsland {
         return new Vec3i(sx, sy, sz);
     }
 
-    /** Bloc a la place d'un repere : herbe de l'aire, condensateur en panne du hangar, air sinon. */
+    /** Bloc a la place d'un repere : herbe de l'aire, condensateur en panne de l'atelier, air sinon. */
     static BlockState replacement(String marker) {
         if (marker.equals(LANDING_CENTER)) {
             return TerrainContent.RIFT_GRASS_BLOCK.get().defaultBlockState();

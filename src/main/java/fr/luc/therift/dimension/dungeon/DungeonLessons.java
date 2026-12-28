@@ -147,8 +147,8 @@ public final class DungeonLessons {
                 put(d, kind, u, -1, v, wall ? d.tiles : Math.abs(u) < 2 || v == 1 || v == WALL - 1 ? d.smooth : (u + v) % 4 == 0 ? d.tiles : d.ground());
                 for (int h = 0; h <= HIGH; h++) {
                     final boolean lamp = h == 4 && (edge ? Math.floorMod(u + v, 4) == 2 : Math.abs(u) == 3 || Math.abs(u) == 8);
-                    put(d, kind, u, h, v, wall ? lamp ? d.lamp : h == 0 ? d.tiles : h == 6 ? d.chiseled : rib && v == WALL ? d.pillar : d.wall()
-                            : h == HIGH ? (Math.floorMod(u, 6) == 0 && v % 5 == 3 ? d.lamp : d.tiles) : h == HIGH - 1 && rib ? d.chiseled : air);
+                    put(d, kind, u, h, v, wall ? lamp ? d.lamp : h == 0 ? d.tiles : h == 6 ? d.bricks : rib && v == WALL ? d.pillar : d.wall()
+                            : h == HIGH ? (Math.floorMod(u, 6) == 0 && v % 5 == 3 ? d.lamp : d.tiles) : h == HIGH - 1 && rib ? d.smooth : air);
                 }
             }
         }
@@ -183,7 +183,7 @@ public final class DungeonLessons {
                 for (int u = -edge; u <= edge; u++) {
                     for (int v = PANEL_V; v <= PANEL_V + 1; v++) {
                         put(d, kind, u, 0, v, d.tiles);
-                        put(d, kind, u, PANEL_H + 1, v, d.chiseled);
+                        put(d, kind, u, PANEL_H + 1, v, d.smooth);
                         for (int h = 1; h <= PANEL_H; h++) {
                             live(d, kind, u, h, v, Math.abs(u) < edge ? v == PANEL_V ? ForestDungeon.b("rift_conduit_t2") : d.chiseled
                                     : v > PANEL_V ? d.pillar : u < 0 && h == PANEL_H ? ForestDungeon.b("magenta_crystal_block")

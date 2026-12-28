@@ -52,6 +52,8 @@ public final class RiftWorld {
     public static final BlockPos LANDING = ISLAND_ORIGIN.offset(400, 98, 384);
     /** Colonie des naufrages, a 288 blocs a l'est de l'aire (repere precis : marqueur therift:village_spawn). */
     public static final BlockPos VILLAGE = LANDING.offset(288, 8, 0);
+    /** Milieu de la montagne et du parvis du temple cache. */
+    public static final BlockPos TEMPLE = new BlockPos(-204, 128, -199);
 
     private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY =
             DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, TheRift.MOD_ID);
@@ -85,6 +87,22 @@ public final class RiftWorld {
             net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> DUNGEON_PIECE =
             PIECES.register("forest_dungeon", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
                     fr.luc.therift.dimension.dungeon.DungeonStructure.Piece::new);
+    /** Donjon des recifs, voir {@link fr.luc.therift.dimension.reef.ReefStructure}. */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
+            net.minecraft.world.level.levelgen.structure.StructureType<fr.luc.therift.dimension.reef.ReefStructure>> REEF_DUNGEON =
+            STRUCTURES.register("reef_dungeon", () -> () -> fr.luc.therift.dimension.reef.ReefStructure.CODEC);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType,
+            net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> REEF_DUNGEON_PIECE =
+            PIECES.register("reef_dungeon", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
+                    fr.luc.therift.dimension.reef.ReefStructure.Piece::new);
+    /** Epaves et port des recifs, voir {@link ReefRuinStructure}. */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
+            net.minecraft.world.level.levelgen.structure.StructureType<ReefRuinStructure>> REEF_RUIN_STRUCTURE =
+            STRUCTURES.register("reef_ruin", () -> () -> ReefRuinStructure.CODEC);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType,
+            net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> REEF_RUIN_PIECE =
+            PIECES.register("reef_ruin", () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
+                    ReefRuinStructure.Piece::new);
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>> PLACEMENTS =
             DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, TheRift.MOD_ID);
     public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType<?>,
@@ -108,12 +126,16 @@ public final class RiftWorld {
             FEATURES.register("micro_island", () -> new MicroIslandFeature(MicroIslandFeature.Config.CODEC));
     public static final DeferredHolder<Feature<?>, FallenTrunkFeature> FALLEN_TRUNK_FEATURE =
             FEATURES.register("fallen_trunk", () -> new FallenTrunkFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, AshDunesFeature> ASH_DUNES_FEATURE =
+            FEATURES.register("ash_dunes", () -> new AshDunesFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, ChasmRimFeature> CHASM_RIM_FEATURE =
             FEATURES.register("chasm_rim", () -> new ChasmRimFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, TerracedPoolsFeature> TERRACED_POOLS_FEATURE =
             FEATURES.register("terraced_pools", () -> new TerracedPoolsFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, StoneArchFeature> STONE_ARCH_FEATURE =
-            FEATURES.register("stone_arch", () -> new StoneArchFeature(NoneFeatureConfiguration.CODEC));
+            FEATURES.register("stone_arch", () -> new StoneArchFeature(StoneArchFeature.Config.CODEC));
+    public static final DeferredHolder<Feature<?>, ReefDecorFeature> REEF_DECOR_FEATURE =
+            FEATURES.register("reef_decor", () -> new ReefDecorFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, RuinFeature> RUIN_FEATURE =
             FEATURES.register("ruin", () -> new RuinFeature(RuinFeature.Config.CODEC));
     public static final DeferredHolder<Feature<?>, BiomeRuinFeature> BIOME_RUIN_FEATURE =
@@ -142,6 +164,8 @@ public final class RiftWorld {
         NeoForge.EVENT_BUS.addListener(RiftWorldData::onServerTick);
         NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.command.RiftMap::onServerTick);
         NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.command.DungeonCommands::onServerTick);
+        NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.command.ReefCommands::onServerTick);
+        NeoForge.EVENT_BUS.addListener(fr.luc.therift.dimension.temple.TempleCommands::onServerTick);
     }
 
     public static boolean isRift(Level level) {

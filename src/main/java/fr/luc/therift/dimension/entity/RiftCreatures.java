@@ -81,7 +81,7 @@ public final class RiftCreatures {
     /** Categorie MISC : la baleine n'entre dans aucun plafond, elle a sa propre regle (une par zone). */
     public static final DeferredHolder<EntityType<?>, EntityType<SkyWhale>> SKY_WHALE = mob("sky_whale",
             EntityType.Builder.of(SkyWhale::new, MobCategory.MISC).sized(4.95f, 4.0f).clientTrackingRange(20),
-            0x96A8DE, 0x82EBFF, () -> stats(200, 0.2).add(Attributes.FLYING_SPEED, 0.16).add(Attributes.KNOCKBACK_RESISTANCE, 0.85));
+            0x6870CA, 0xCE70DC, () -> stats(200, 0.2).add(Attributes.FLYING_SPEED, 0.16).add(Attributes.KNOCKBACK_RESISTANCE, 0.85));
 
     // hostiles, du niveau d'un zombie (foret) a celui d'un enderman (abime)
     public static final DeferredHolder<EntityType<?>, EntityType<PetrifiedSentinel>> PETRIFIED_SENTINEL = mob("petrified_sentinel",
@@ -105,7 +105,9 @@ public final class RiftCreatures {
             0xA05AC8, 0xFFB4F0, () -> monster(22, 0.2, 3).add(Attributes.FLYING_SPEED, 0.2));
     public static final DeferredHolder<EntityType<?>, EntityType<AbyssProwler>> ABYSS_PROWLER = mob("abyss_prowler",
             EntityType.Builder.of(AbyssProwler::new, MobCategory.MONSTER).sized(1.1f, 1.5f).clientTrackingRange(10),
-            0x1E1428, 0xFF3C5A, () -> monster(40, 0.3, 7));
+            0x1E1428, 0xFF3C5A, () -> monster(40, ProwlerGait.WALK_MOVEMENT_SPEED, 7)
+                    .add(Attributes.FOLLOW_RANGE, ProwlerPursuit.DETECTION_RANGE)
+                    .add(Attributes.KNOCKBACK_RESISTANCE, 0.35));
     public static final DeferredHolder<EntityType<?>, EntityType<VoidJelly>> VOID_JELLY = mob("void_jelly",
             EntityType.Builder.of(VoidJelly::new, MobCategory.MONSTER).sized(1.3f, 2.3f).clientTrackingRange(10),
             0x3C2864, 0x8CF0FF, () -> monster(30, 0.2, 4).add(Attributes.FLYING_SPEED, 0.17));
@@ -130,6 +132,10 @@ public final class RiftCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<BarkGolem>> BARK_GOLEM = mob("bark_golem",
             EntityType.Builder.of(BarkGolem::new, MobCategory.MONSTER).sized(0.8f, 1.2f).noSave().clientTrackingRange(8),
             0x5A5064, 0x82F0E6, () -> monster(12, 0.3, 3));
+    /** Statue du temple cache ; jamais sauvegardee, {@code temple/Temple} la remet sur son socle. */
+    public static final DeferredHolder<EntityType<?>, EntityType<StoneWatcher>> STONE_WATCHER = mob("stone_watcher",
+            EntityType.Builder.of(StoneWatcher::new, MobCategory.MONSTER).sized(1.2f, 2.3f).fireImmune().noSave().clientTrackingRange(8),
+            0x4A4A5E, 0xFF8A3C, () -> monster(26, 0.24, 5).add(Attributes.ARMOR, 4).add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.STEP_HEIGHT, 1.1));
     public static final DeferredHolder<EntityType<?>, EntityType<RootSpike>> ROOT_SPIKE = TYPES.register("petrified_root_spike",
             () -> EntityType.Builder.<RootSpike>of(RootSpike::new, MobCategory.MISC).sized(0.9f, 1.8f).fireImmune().noSave().noSummon()
                     .clientTrackingRange(6).updateInterval(20).build("petrified_root_spike"));
@@ -194,7 +200,7 @@ public final class RiftCreatures {
         air(event, ISLE_GLIDER.get(), 30, 1);
         air(event, RIFT_RAY.get(), 16, 3);
         for (var type : List.of(PETRIFIED_SENTINEL, CRYSTAL_BRAMBLE, BARK_LARVA, PRISMATIC_STRIDER, ABYSS_PROWLER, TORN_SHADE)) {
-            event.register(type.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            event.register(type.get(), AshGround.INSTANCE, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     RiftMonster::canAppear, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
         for (var type : List.of(SHARD_SWARM, CRYSTAL_SHOOTER, VOID_JELLY)) {
@@ -205,7 +211,7 @@ public final class RiftCreatures {
     }
 
     private static <T extends Mob> void ground(RegisterSpawnPlacementsEvent event, EntityType<T> type, int most) {
-        event.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        event.register(type, AshGround.INSTANCE, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (t, level, reason, pos, random) -> MobSpawnType.isSpawner(reason) || level.canSeeSky(pos) && roomFor(t, level, reason, pos, most),
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }

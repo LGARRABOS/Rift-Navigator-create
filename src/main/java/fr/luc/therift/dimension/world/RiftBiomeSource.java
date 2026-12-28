@@ -26,8 +26,6 @@ public final class RiftBiomeSource extends BiomeSource {
             Biome.CODEC.fieldOf("reefs_biome").forGetter(source -> source.reefs)
     ).apply(instance, RiftBiomeSource::new));
 
-    /** Le biome d'une tres grande ile deborde un peu sur le vide autour (valeur de l'ile > EDGE). */
-    private static final double EDGE = -0.08;
 
     private final Holder<Biome> normal, island, forest, crystal, abyss, reefs;
 
@@ -59,7 +57,7 @@ public final class RiftBiomeSource extends BiomeSource {
             return island;
         }
         final GiantIslands.Island giant = GiantIslands.nearest(bx, bz);
-        if (giant != null && giant.value(bx, bz) > EDGE) {
+        if (giant != null && giant.value(bx, bz) > GiantIslands.BORDER) {
             return switch (giant.kind()) {
                 case FOREST -> forest;
                 case CRYSTAL -> crystal;

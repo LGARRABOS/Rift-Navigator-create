@@ -89,7 +89,11 @@ public abstract class RiftMonster extends Monster {
     }
 
     protected void walkerGoals() {
-        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        walkerGoals(0.8);
+    }
+
+    protected void walkerGoals(double speedModifier) {
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, speedModifier));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8f));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }

@@ -18,8 +18,8 @@ Pour le détail technique (architecture, versions, pièges, tests), lire [CLAUDE
 | [06](06-donjon-foret-soluce.md) | Donjon de la forêt : parcours, combats, énigmes, butin | À jour |
 | [07](07-donjon-foret-gestes-gardiens.md) | Les deux Gardiens en mouvement | Dans le mod |
 | [08](08-donjon-recifs.md) | Donjon des récifs et ses deux boss | Validé, pas codé, en pause |
-| [09](09-biome-recifs-fond-marin.md) | Récifs refaits en ancien fond marin | Proposition, avis attendu |
-| [10](10-biomes-fermes.md) | Fermer les biomes pas encore débloqués | Piste choisie, pas codée |
+| [09](09-biome-recifs-fond-marin.md) | Récifs refaits en ancien fond marin | Codé, avis de Luc en jeu attendu |
+| [10](10-biomes-fermes.md) | Fermer les biomes pas encore débloqués | Codé, à voir en jeu |
 | [11](11-the-rift-sans-create.md) | The Rift sans Create | Abandonné |
 
 ## Où en est le mod
@@ -43,6 +43,7 @@ Le jalon 6, la dimension The Rift, est en cours :
 
 ### Ce qui reste à faire
 
+- **Temple de l’île de départ** : version 2 (intérieur refait, énigme de la flamme, chemin déplacé) codée et testée au serveur, à valider en jeu (forge du village, planeur et grappin).
 - **Donjons** : récifs (conçu), champs de cristaux et abîme (à concevoir), dans cet ordre de jeu, avec leurs boss : l'Ermite des lagons, la Reine des éclats et la Créature de la faille.
 - **Textures** des blocs de donjon des cristaux et de l'abîme, à refaire dans le style de la forêt.
 - **Épaves** de vaisseaux à explorer.
@@ -56,7 +57,8 @@ Le jalon 6, la dimension The Rift, est en cours :
 
 Au 27 décembre 2026, ces changements existent seulement sur le PC de Luc. Mieux vaut lui en parler avant de toucher aux mêmes fichiers :
 
-- raccords du village au terrain, atelier dans le dirigeable, ruisseau de l'île (`tools/village`, `tools/make_island.js`, tuiles `crash_island`) ;
+- village en hauteur dans un dirigeable presque entier (tour, quatre étages de terrasses, ferme en gradins dans le nez, ruelles), raccords au terrain, atelier dans la queue, ruisseau de l'île (`tools/village`, `tools/make_island.js`, tuiles `crash_island`) ;
+- écran titre à nous, un dirigeable qui entre dans une grande faille (`dimension/client/menu`, `textures/gui/title`), à voir en jeu : [image](../captures/menu_titre.png) ;
 - briques à motif du donjon de la forêt (`dimension/dungeon`, `tools/make_dungeons.py`) ;
 - arches de pierre variées dans cinq biomes (`StoneArchFeature`, `tools/make_rift_world.py`).
 
@@ -82,4 +84,4 @@ Il faut Java 21. Sous Windows, à la racine du dépôt :
 .\gradlew.bat build
 ```
 
-Le jar est créé dans `build/libs`. Les protocoles de test sont dans le [README](../../README.md) et les commandes utiles (`/rift visit`, `/rift dungeon`, `/rift blocks`…) dans [CLAUDE.md](../../CLAUDE.md).
+Le jar est créé dans `build/libs`. Les protocoles de test sont dans [tests-en-jeu.md](../tests-en-jeu.md) et les commandes utiles (`/rift visit`, `/rift dungeon`, `/rift blocks`…) dans [CLAUDE.md](../../CLAUDE.md).

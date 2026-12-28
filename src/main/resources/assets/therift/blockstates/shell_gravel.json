@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/shell_gravel",
+        "y": 0
+      },
+      {
+        "model": "therift:block/shell_gravel",
+        "y": 90
+      },
+      {
+        "model": "therift:block/shell_gravel",
+        "y": 180
+      },
+      {
+        "model": "therift:block/shell_gravel",
+        "y": 270
+      }
+    ]
+  }
+}

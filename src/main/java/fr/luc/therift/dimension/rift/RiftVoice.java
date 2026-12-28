@@ -3,6 +3,8 @@ package fr.luc.therift.dimension.rift;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.DimensionConfig;
 import fr.luc.therift.dimension.network.VoicePayload;
+import fr.luc.therift.dimension.travel.RiftGlider;
+import fr.luc.therift.dimension.travel.RiftGrapple;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,14 +23,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.ExplosionKnockbackEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -55,6 +64,7 @@ public final class RiftVoice {
         /** Premiers pas dans la caverne du donjon de la foret petrifiee ; aucun indice (demande de Luc). */
         DUNGEON_FOREST(3),
         /** Premiere victoire sur chaque boss : a declencher par {@link #trigger} quand ils existeront (etape 6f). */
+        BOSS_REEF(3),
         BOSS_FOREST(3),
         BOSS_CRYSTAL(3),
         BOSS_FINAL(4);
@@ -104,6 +114,11 @@ public final class RiftVoice {
     private static final Map<UUID, Held> HELD = new HashMap<>();
     /** Joueurs au sol au depart de la scene, et moment ou verifier qu'ils n'ont pas saute dans le vide entre-temps. */
     private static final Map<UUID, Integer> LEAPING = new HashMap<>();
+    /** Joueurs figes : ni grappin, ni planeur, ni perle, ni chorus, ni souffle (demande de Luc, 27 decembre 2026), jusqu'a la fin de la scene chez leur client. */
+    private static final Set<UUID> FROZEN = new HashSet<>();
+    /** Joueurs dont la scene a coupe le vol au grappin ou au planeur : ils retombent en douceur le temps de le rouvrir (ticks). */
+    private static final Set<UUID> CUT = new HashSet<>();
+    private static final int SOFT_TICKS = 100;
     /** Le client tient le joueur en l'air : sans ce droit de vol, le serveur l'expulserait. */
     static final ResourceLocation HOLD = TheRift.id("voice_hold");
 
@@ -115,7 +130,32 @@ public final class RiftVoice {
         NeoForge.EVENT_BUS.addListener(RiftVoice::onServerTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RiftVoice::onDeath);
         NeoForge.EVENT_BUS.addListener(RiftVoice::onDamage);
+        NeoForge.EVENT_BUS.addListener((EntityTeleportEvent.EnderPearl event) -> {
+            if (frozen(event.getPlayer()) && !event.isCanceled()) {
+                event.setCanceled(true);
+                if (!event.getPlayer().isCreative()) {
+                    event.getPlayer().getInventory().placeItemBackInInventory(Items.ENDER_PEARL.getDefaultInstance());
+                }
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((EntityTeleportEvent.ChorusFruit event) -> {
+            if (event.getEntityLiving() instanceof Player player && frozen(player)) {
+                event.setCanceled(true);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((ExplosionKnockbackEvent event) -> {
+            if (event.getAffectedEntity() instanceof Player player && frozen(player)) {
+                event.setKnockbackVelocity(Vec3.ZERO);
+            }
+        });
+        // son client a oublie la scene : rien ne la finirait
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
+            FROZEN.remove(event.getEntity().getUUID());
+            CUT.remove(event.getEntity().getUUID());
+        });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            FROZEN.clear();
+            CUT.clear();
             PLANNED.clear();
             LISTENING.clear();
             AIRBORNE.clear();
@@ -172,10 +212,12 @@ public final class RiftVoice {
             if (state != HEARD && switch (scene) {
                 case DRAGON -> NaturalRifts.dragonDefeated(player.server);
                 case ENTRY -> inRift;
-                case ABYSS -> inRift && player.level().getBiome(player.blockPosition()).is(RiftWorld.ABYSS);
+                // pas pendant que le regard chasse le joueur
+                case ABYSS -> inRift && BiomeGaze.isOpen(player, fr.luc.therift.dimension.world.GiantIslands.Kind.ABYSS)
+                        && player.level().getBiome(player.blockPosition()).is(RiftWorld.ABYSS);
                 case DEATH, DUNGEON_FOREST -> inRift && state == WAITING;
                 case RETURN -> !inRift && state == WAITING;
-                case BOSS_FOREST, BOSS_CRYSTAL, BOSS_FINAL -> state == WAITING;
+                case BOSS_REEF, BOSS_FOREST, BOSS_CRYSTAL, BOSS_FINAL -> state == WAITING;
             }) {
                 return scene;
             }
@@ -186,6 +228,37 @@ public final class RiftVoice {
     /** L'oeil est en train de parler a ce joueur, ou il regarde une cinematique. */
     public static boolean listening(ServerPlayer player) {
         return LISTENING.containsKey(player.getUUID());
+    }
+
+    /** Ce joueur est fige par une scene : aucun gadget ne le deplace (serveur ; chez le client, {@code SceneHold.active}). */
+    public static boolean frozen(Player player) {
+        return FROZEN.contains(player.getUUID()) && player instanceof ServerPlayer;
+    }
+
+    /** La scene est finie chez le client ({@code SceneOverPayload}) : tout remarche, meme si la protection dure encore un peu. */
+    public static void over(ServerPlayer player) {
+        if (!FROZEN.remove(player.getUUID())) {
+            return;
+        }
+        allowHold(player, false);
+        HELD.remove(player.getUUID());
+        LEAPING.remove(player.getUUID());
+        if (CUT.remove(player.getUUID()) && !player.onGround() && !player.isInWater()) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SOFT_TICKS, 0, false, false, true));
+        }
+    }
+
+    /** Grappin decroche, planeur replie, objet en cours d'usage relache. */
+    private static void freeze(ServerPlayer player) {
+        FROZEN.add(player.getUUID());
+        if (RiftGrapple.pulled(player) || RiftGlider.gliding(player)) {
+            CUT.add(player.getUUID());
+        } else {
+            CUT.remove(player.getUUID());
+        }
+        RiftGrapple.set(player, false);
+        RiftGlider.set(player, false);
+        player.stopUsingItem();
     }
 
     /**
@@ -224,6 +297,7 @@ public final class RiftVoice {
                 return false;
             }
             if (player != null) {
+                over(player);
                 allowHold(player, false);
             }
             return true;
@@ -317,6 +391,7 @@ public final class RiftVoice {
     public static void stage(ServerPlayer player, int ticks) {
         RiftTravel.protect(player, ticks);
         LISTENING.put(player.getUUID(), player.server.getTickCount() + ticks);
+        freeze(player);
         // La voix attend le sol, mais la commande de debug, ou un saut juste avant l'arrivee du paquet, peuvent la lancer en vol.
         AIRBORNE.add(player.getUUID());
         if (!player.onGround() && !player.isInWater()) {
@@ -331,9 +406,9 @@ public final class RiftVoice {
 
     /** Le joueur passe la scene : elle se ferme chez lui ({@link #SKIP_TICKS}), puis protection, vol prete et recul des monstres s'arretent. */
     public static void skip(ServerPlayer player) {
-        final int end = player.server.getTickCount() + SKIP_TICKS;
+        final int ticks = SKIP_TICKS + SceneView.leave(player), end = player.server.getTickCount() + ticks;
         if (LISTENING.computeIfPresent(player.getUUID(), (id, old) -> Math.min(old, end)) != null) {
-            RiftTravel.shorten(player, SKIP_TICKS);
+            RiftTravel.shorten(player, ticks);
         }
     }
 

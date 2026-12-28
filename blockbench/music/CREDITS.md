@@ -13,6 +13,7 @@ Le crédit doit figurer dans le mod et sur la page CurseForge.
 | `terminus.mp3` | 'Terminus' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au | https://www.scottbuckley.com.au/library/terminus/ | Sortie de donjon |
 | `the_spaces_between.mp3` | 'The Spaces Between' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au | https://www.scottbuckley.com.au/library/the-spaces-between/ | Île de crash |
 | `aurora.mp3` | 'Aurora' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au | https://www.scottbuckley.com.au/library/aurora/ | Récifs de faille |
+| `celestial.mp3` | 'Celestial' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au | https://www.scottbuckley.com.au/library/celestial/ | Écran titre (téléchargé le 27 décembre 2026) |
 
 ## Lignes de crédit (à copier)
 
@@ -23,5 +24,6 @@ Le crédit doit figurer dans le mod et sur la page CurseForge.
 'Terminus' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 'The Spaces Between' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 'Aurora' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+'Celestial' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 
 Fichiers téléchargés le 21 décembre 2026 (The Spaces Between et Aurora le 22 décembre 2026) depuis scottbuckley.com.au (MP3 320 kb/s, 44,1 kHz, stéréo).

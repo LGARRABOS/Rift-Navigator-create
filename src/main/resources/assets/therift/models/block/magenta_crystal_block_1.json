@@ -1,0 +1,115 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "all": "therift:block/magenta_crystal_block_1",
+    "particle": "therift:block/magenta_crystal_block_1"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "up",
+          "neoforge_data": {
+            "color": "FFFFFFFF",
+            "block_light": 10,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "down",
+          "neoforge_data": {
+            "color": "FFD1D1D1",
+            "block_light": 10,
+            "ambient_occlusion": false
+          }
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "north",
+          "neoforge_data": {
+            "color": "FFEDEDED",
+            "block_light": 10,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "south",
+          "neoforge_data": {
+            "color": "FFEDEDED",
+            "block_light": 10,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "east",
+          "neoforge_data": {
+            "color": "FFDBDBDB",
+            "block_light": 10,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all",
+          "cullface": "west",
+          "neoforge_data": {
+            "color": "FFDBDBDB",
+            "block_light": 10,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    }
+  ]
+}

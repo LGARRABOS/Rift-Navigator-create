@@ -32,6 +32,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
@@ -46,7 +47,7 @@ import org.joml.Matrix4f;
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftVoiceOverlay {
     /** Durees en ticks. */
-    private static final int OPENING = 40;
+    static final int OPENING = 40;
     private static final int CLOSING = 30;
     private static final int HOLD = 40;
     private static final int FADE = 8;
@@ -54,18 +55,17 @@ public final class RiftVoiceOverlay {
 
     /** Oeil, en pixels de dessin : demi-largeur et demi-hauteur. */
     private static final int EYE_W = 26;
-    private static final int EYE_H = 13;
+    static final int EYE_H = 13;
     private static final int LID = 0xE39CCB;
     private static final int LID_DARK = 0x9C5A8C;
     private static final int VOID = 0x0B0612;
     private static final int WHITE = 0xD2CDD8;
     private static final int IRIS = 0xB06CFF;
     private static final int IRIS_DARK = 0x7A3FD0;
-    private static final int SHARD = 0xF066F0;
     private static final int TEXT = 0xF0C8FF;
     /** Ombre des bords : segments du contour, et battement de coeur de {@code dimension.voice_music} (ticks). */
     private static final int SEGMENTS = 72;
-    private static final int HEART_TICKS = 40;
+    static final int HEART_TICKS = 40;
     /** Distance de vue, en blocs, quand la brume est refermee. */
     private static final float SIGHT = 9f;
 
@@ -97,6 +97,7 @@ public final class RiftVoiceOverlay {
             final float partial = (float) event.getPartialTick();
             final float close = openness(partial);
             final float sight = SIGHT - 1.5f * heart(age + partial);
+            SteadyFog.claim(close);
             event.setNearPlaneDistance(Mth.lerp(close, event.getNearPlaneDistance(), 0f));
             event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), Mth.lerp(close, event.getFarPlaneDistance(), sight)));
             event.setCanceled(true);
@@ -113,6 +114,22 @@ public final class RiftVoiceOverlay {
         }
     }
 
+    /** Le ciel est dessine sans brouillard : sans ce voile, les iles et le relief noyes dans la brume s'y decoupaient en noir. Dans tous les mondes. */
+    @SubscribeEvent
+    public static void onSky(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || !holding()) {
+            return;
+        }
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RiftSky.veil(event.getModelViewMatrix(), openness(event.getPartialTick().getGameTimeDeltaPartialTick(false)));
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+    }
+
     /**
      * @param keys     cles de traduction des repliques
      * @param chatLine cle du message de chat a la fin, ou vide
@@ -124,6 +141,7 @@ public final class RiftVoiceOverlay {
         lines = List.copyOf(keys);
         chat = chatLine;
         waiting = true;
+        SceneHold.prepare();
         age = -1;
     }
 
@@ -137,7 +155,7 @@ public final class RiftVoiceOverlay {
     }
 
     /** Le joueur est-il fige par la scene ? */
-    private static boolean holding() {
+    static boolean holding() {
         return age >= 0;
     }
 
@@ -248,8 +266,9 @@ public final class RiftVoiceOverlay {
 
         final int unit = h >= 300 ? 2 : 1;
         final int eyeY = Math.max(h / 5, (EYE_H + 6) * unit + 4);
-        drawShards(g, w / 2, eyeY, unit, time, open);
-        drawEye(g, w / 2, eyeY, unit, time, open * blink(time));
+        // ferme en pleine ouverture (scene passee) : la vitre se recolle d'ou elle en etait
+        final float left = line < lines.size() ? 1 : 1 - smooth(phase / CLOSING);
+        drawBrokenEye(g, w / 2, eyeY, unit, time, time, left, Math.max(0, 1.7f * left - 0.7f) * blink(time));
         if (line >= 0 && line < lines.size()) {
             drawLine(g, w, eyeY + (EYE_H + 7) * unit, phase, time);
         }
@@ -280,7 +299,7 @@ public final class RiftVoiceOverlay {
     }
 
     /** Ombre qui ronge l'ecran depuis les bords : contour irregulier qui ondule, resserre a chaque battement. */
-    private static void drawShadow(GuiGraphics g, int w, int h, float time, float open) {
+    static void drawShadow(GuiGraphics g, int w, int h, float time, float open) {
         if (open <= 0f) {
             return;
         }
@@ -334,7 +353,7 @@ public final class RiftVoiceOverlay {
     }
 
     /** Oeil en amande, dessine colonne par colonne ; l'iris derive lentement, comme s'il cherchait le joueur. */
-    private static void drawEye(GuiGraphics g, int cx, int cy, int unit, float time, float open) {
+    static void drawEye(GuiGraphics g, int cx, int cy, int unit, float time, float open) {
         final int lookX = Math.round(Mth.sin(time * 0.045f) * 3f + Mth.sin(time * 0.017f) * 2f);
         final int lookY = Math.round(Mth.sin(time * 0.031f) * 1.5f);
         for (int x = -EYE_W; x <= EYE_W; x++) {
@@ -369,16 +388,55 @@ public final class RiftVoiceOverlay {
         }
     }
 
-    /** Eclats qui tournent autour de l'oeil, comme les cubes flottants du boss. */
-    private static void drawShards(GuiGraphics g, int cx, int cy, int unit, float time, float open) {
-        for (int i = 0; i < 9; i++) {
-            final float angle = i * Mth.TWO_PI / 9f + time * 0.012f * (i % 2 == 0 ? 1f : 0.7f);
-            final float reach = (1.5f - 0.5f * open) * (1f + 0.1f * Mth.sin(time * 0.05f + i * 2f));
-            final int x = cx + Math.round(Mth.cos(angle) * 48f * unit * reach);
-            final int y = cy + Math.round(Mth.sin(angle) * 17f * unit * reach);
-            final int size = (2 + i % 3) * unit;
-            g.fill(x, y, x + size, y + size, argb(0.85f * open, i % 3 == 0 ? 0xF9C4F4 : SHARD));
+    /** Naissance de l'oeil : la vitre se fissure pendant ce temps (ticks) avant qu'il s'ouvre. */
+    private static final float CRACKING = 13;
+
+    /**
+     * L'oeil dans l'ecran fendu, comme celui du regard : la vitre se fissure, des morceaux tombent, l'oeil s'ouvre dans le trou et les eclats
+     * flottent autour de lui. {@code birth} : ticks depuis l'apparition, {@code left} : 1, puis vers 0 quand il se ferme et que la vitre se recolle.
+     */
+    static void drawBrokenEye(GuiGraphics g, int cx, int cy, int unit, float time, float birth, float left, float open) {
+        final float age = Math.min(1, birth / OPENING) * 110 * left, scale = 0.7f * unit;
+        final Matrix4f m = g.pose().last().pose();
+        final BrokenSky[] glass = new BrokenSky[1];
+        glass(g, buffer -> {
+            glass[0] = glass(buffer, m, cx, cy, scale, age, time, birth);
+            glass[0].behind();
+        });
+        final float born = smooth((birth - CRACKING) / (OPENING - CRACKING)), reveal = Math.min(1, 2.5f * born * left);
+        if (reveal > 0 && open > 0) {
+            // la fente s'etire du milieu vers les coins
+            final int half = Math.round((EYE_W + 1) * unit * reveal);
+            g.enableScissor(cx - half, 0, cx + half + unit, g.guiHeight());
+            drawEye(g, cx, cy, unit, time, open * born);
+            g.disableScissor();
         }
+        glass(g, buffer -> glass(buffer, m, cx, cy, scale, age, time, birth).front());
+    }
+
+    private static BrokenSky glass(BufferBuilder buffer, Matrix4f m, int cx, int cy, float scale, float age, float time, float birth) {
+        // sous l'oeil, la ou s'ecrit la replique, les fissures s'effacent une fois la vitre cassee
+        final float quiet = smooth((birth - OPENING) / 10);
+        return new BrokenSky((x, y, rgb, alpha) -> buffer.addVertex(m, cx + x * scale, cy - y * scale, 0)
+                .setColor(argb(alpha * (1 - quiet * (y < 0 ? 0.35f + 0.5f * smooth(-(y + 14) / 14) : 0.35f)), rgb)), age, time);
+    }
+
+    private static void glass(GuiGraphics g, java.util.function.Consumer<BufferBuilder> drawing) {
+        g.flush();
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        drawing.accept(buffer);
+        final var mesh = buffer.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
+        RenderSystem.enableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableBlend();
     }
 
     /** Lignes de longueurs proches : la plus petite largeur qui garde le meme nombre de lignes. */

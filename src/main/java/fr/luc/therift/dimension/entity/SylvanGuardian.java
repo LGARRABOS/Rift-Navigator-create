@@ -10,6 +10,7 @@ import fr.luc.therift.dimension.dungeon.ArenaTrial;
 import fr.luc.therift.dimension.dungeon.CryptArena;
 import fr.luc.therift.dimension.dungeon.DungeonSite;
 import fr.luc.therift.dimension.dungeon.ForestArena;
+import fr.luc.therift.dimension.dungeon.GuardianScene;
 import fr.luc.therift.dimension.rift.RiftVoice;
 import java.util.HashSet;
 import java.util.List;
@@ -116,7 +117,9 @@ public class SylvanGuardian extends RiftMonster {
     private static final float AWAKENED_PILLAR_COST = 0.055f, RECHARGE_HEAL = 0.06f;
     private static final int AWAKENED_STAMINA = 4, AWAKENED_TIRED_TICKS = 560, BROKEN_TICKS = 140, MAX_COILS = 2;
     /** Derniere phase du match retour : des mini golems charges, seuls capables de rallumer une bobine (demande de Luc, 26 decembre 2026). */
-    private static final int GOLEM_TICKS = 100, MOST_GOLEMS = 5;
+    private static final int MOST_GOLEMS = 5;
+    /** Temps entre deux renforts, seul puis a quatre et plus ; pour un golem, il repart de zero quand l'un d'eux tombe (demande de Luc, 27 decembre 2026). */
+    private static final int LARVAE_ALONE = 1000, LARVAE_TEAM = 600, GOLEM_ALONE = 180, GOLEM_TEAM = 120;
     private static final double GOLEM_REACH = 5;
     /** Bobines : temps pour couper celles qui le rechargent, et duree d'une bobine rallumee ; moins a plusieurs (demande de Luc, 26 decembre 2026). */
     private static final int RECHARGE_TICKS = 340, COIL_TICKS = 260, TICKS_PER_FIGHTER = 40, LEAST_RECHARGE = 220, LEAST_COIL = 180;
@@ -156,7 +159,9 @@ public class SylvanGuardian extends RiftMonster {
     private static final byte CRIT_EVENT = 71;
     /** Dernier coup critique recu : son tick et son auteur. */
     private int critTick = -100, critBy;
-    private int locked, left, attacks, rest, alone, crowd = 1, nextLarvae, nextGolem, lastSlow, awake, tired, trials, stage = 1, stamina = 3;
+    /** Ticks de cinematique avant qu'il se leve, puis jusqu'au debut du combat. */
+    private int intro, staged;
+    private int locked, left, attacks, rest, alone, crowd = 1, nextLarvae, nextGolem, golemsLeft, lastSlow, awake, tired, trials, stage = 1, stamina = 3;
     /** Attaques depuis la derniere charge, prochain souffle, derniere attaque a distance. */
     private int calm, nextGather, lastRanged = -1;
     @Nullable
@@ -275,9 +280,19 @@ public class SylvanGuardian extends RiftMonster {
 
     /** Le levier vient de la remettre en marche. */
     public void start() {
-        if (action() == Action.SLEEP) {
-            act(Action.WAKE);
+        if (dormant() && level() instanceof ServerLevel server) {
+            intro = GuardianScene.wake(server, this);
+            if (intro == 0) {
+                act(Action.WAKE);
+            } else {
+                staged = GuardianScene.busy(awakened());
+            }
         }
+    }
+
+    /** Endormi, et aucune cinematique ne le reveille. */
+    public boolean dormant() {
+        return action() == Action.SLEEP && intro == 0;
     }
 
     private double radius() {
@@ -346,8 +361,12 @@ public class SylvanGuardian extends RiftMonster {
                 : awakened() ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
         if (action() == Action.SLEEP) {
             tired = tickCount;
-            if (!awakened() && players.stream().anyMatch(p -> p.distanceToSqr(this) < 22 * 22)) {
-                act(Action.WAKE);
+            if (intro > 0) {
+                if (--intro == 0) {
+                    act(Action.WAKE);
+                }
+            } else if (!awakened() && players.stream().anyMatch(p -> p.distanceToSqr(this) < 22 * 22) && !GuardianScene.waits(server, this)) {
+                start();
             }
             return;
         }
@@ -363,7 +382,12 @@ public class SylvanGuardian extends RiftMonster {
             discard();
             return;
         }
-        lock(server, players);
+        if (staged > 0) {
+            // la scene de reveil : le combat attend que les joueurs soient rendus
+            staged--;
+        } else {
+            lock(server, players);
+        }
         final DungeonSite around = arena();
         if (around != null && action() != Action.GATHER && action() != Action.BURST) {
             pillars.tick(server, this, around);
@@ -456,6 +480,11 @@ public class SylvanGuardian extends RiftMonster {
         }
         if (left <= 0 && action() != Action.IDLE && action() != Action.IMMORTAL) {
             final Action done = action();
+            if (done == Action.WAKE && staged > 0) {
+                act(Action.ROAR);
+                left = Math.max(left, staged);
+                return;
+            }
             if (done == Action.EXHAUSTED || done == Action.STUNNED) {
                 attacks = 0;
                 tired = tickCount;
@@ -640,7 +669,13 @@ public class SylvanGuardian extends RiftMonster {
         }
     }
 
-    /** Vie : 250, et la moitie en plus par joueur supplementaire ; la part deja perdue le reste. */
+    @Override
+    public double getAttributeValue(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute) {
+        final var health = attribute.is(Attributes.MAX_HEALTH) ? getAttribute(attribute) : null;
+        return health == null ? super.getAttributeValue(attribute) : BossHealth.uncapped(health);
+    }
+
+    /** Vie : 250, et la moitie en plus par joueur supplementaire, jusqu'a quatre ({@link BossHealth}) ; la part deja perdue le reste. */
     private void join(int players) {
         if (players == crowd) {
             return;
@@ -648,7 +683,7 @@ public class SylvanGuardian extends RiftMonster {
         crowd = players;
         final float part = getHealth() / getMaxHealth();
         getAttribute(Attributes.MAX_HEALTH).addOrReplacePermanentModifier(new AttributeModifier(TheRift.id("fighters"),
-                0.5 * (players - 1), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                BossHealth.share(players), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         setHealth(getMaxHealth() * part);
     }
 
@@ -660,7 +695,7 @@ public class SylvanGuardian extends RiftMonster {
             // premier combat : les charges d'abord, puis la phase ou le coeur s'ouvre
             entityData.set(PHASE, (byte) (first && wanted > 1 ? 5 - wanted : wanted));
             calm = 0;
-            nextLarvae = tickCount + 500;
+            nextLarvae = tickCount + pace(LARVAE_ALONE, LARVAE_TEAM, crowd);
             nextGather = tickCount + 240;
             act(Action.ROAR);
             if (!charging()) {
@@ -705,7 +740,7 @@ public class SylvanGuardian extends RiftMonster {
             return;
         }
         if (phase() >= 2 && !charging() && tickCount > nextLarvae && random.nextInt(3) == 0) {
-            nextLarvae = tickCount + 500;
+            nextLarvae = tickCount + pace(LARVAE_ALONE, LARVAE_TEAM, crowd);
             act(Action.ROAR);
             larvae(server);
             return;
@@ -979,6 +1014,11 @@ public class SylvanGuardian extends RiftMonster {
         return awakened() && phase() == 3 && arena() != null;
     }
 
+    /** Attente entre deux renforts : `alone` pour un joueur seul, `team` a partir de quatre. */
+    public static int pace(int alone, int team, int fighters) {
+        return team + (alone - team) * Math.max(0, 4 - fighters) / 3;
+    }
+
     /** Leve les golems charges au milieu de l'arene, loin des bobines ; un arc court vers la bobine que leur mort rallumerait. */
     private void golems(ServerLevel server, List<Player> players) {
         if (!charging()) {
@@ -999,10 +1039,14 @@ public class SylvanGuardian extends RiftMonster {
                 }
             }
         }
+        if (living.size() < golemsLeft) {
+            nextGolem = tickCount + pace(GOLEM_ALONE, GOLEM_TEAM, crowd);
+        }
+        golemsLeft = living.size();
         if (players.isEmpty() || tickCount < nextGolem || living.size() >= Math.min(MOST_GOLEMS, 1 + crowd + (getHealth() < getMaxHealth() * 0.15f ? 1 : 0))) {
             return;
         }
-        nextGolem = tickCount + GOLEM_TICKS;
+        nextGolem = tickCount + pace(GOLEM_ALONE, GOLEM_TEAM, crowd);
         final BarkGolem golem = RiftCreatures.BARK_GOLEM.get().create(server);
         if (golem == null) {
             return;
@@ -1523,7 +1567,7 @@ public class SylvanGuardian extends RiftMonster {
         if (action() == Action.SLEEP) {
             // eteinte, la machine ne repond qu'a son levier
             if (!awakened()) {
-                act(Action.WAKE);
+                start();
             }
             return false;
         }
@@ -1656,6 +1700,12 @@ public class SylvanGuardian extends RiftMonster {
         level().getEntitiesOfClass(BarkLarva.class, new AABB(home, home).inflate(radius() + 4, 12, radius() + 4)).forEach(LivingEntity::kill);
         level().getEntitiesOfClass(RootSpike.class, new AABB(home, home).inflate(radius() + 4)).forEach(Entity::discard);
         level().getEntitiesOfClass(BarkGolem.class, new AABB(home, home).inflate(radius() + 4, 12, radius() + 4)).forEach(BarkGolem::crumble);
+        // les champs de cristaux s'ouvrent a tous ceux qui l'ont combattu
+        for (UUID id : fighters) {
+            if (server.getPlayerByUUID(id) instanceof ServerPlayer player) {
+                fr.luc.therift.dimension.rift.BiomeGaze.unlock(player, fr.luc.therift.dimension.world.GiantIslands.Kind.CRYSTAL, true);
+            }
+        }
         if (awakened()) {
             CryptArena.conquered(server, blockPosition(), (int) fighters.stream().filter(id -> server.getPlayerByUUID(id) != null).count());
             return;
@@ -1671,7 +1721,7 @@ public class SylvanGuardian extends RiftMonster {
         for (int i = 1; i < present; i++) {
             spawnAtLocation(ItemContent.FOREST_FRAGMENT.get());
         }
-        ForestArena.defeated(server, blockPosition());
+        ForestArena.defeated(server, this);
     }
 
     /** Match retour : son butin est dans les coffres qu'il laisse. */

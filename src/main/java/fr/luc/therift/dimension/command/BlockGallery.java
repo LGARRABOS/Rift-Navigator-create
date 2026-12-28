@@ -77,11 +77,14 @@ final class BlockGallery {
         if (path.startsWith("forest_coil") || path.startsWith("forest_workshop") || path.startsWith("forest_lever") || path.startsWith("forest_reactivation") || path.equals("forest_scrap_antenna")) {
             return "Forest Workshop";
         }
+        if (fr.luc.therift.dimension.content.ReefDungeonContent.MECHANISMS.contains(path)) {
+            return "Reef Mechanisms";
+        }
         if (path.contains("canvas")) {
             return "Airship Wreck";
         }
         if (path.contains("dungeon_")) {
-            return path.contains("forest") ? "Forest Dungeon" : path.contains("crystal") ? "Crystal Dungeon"
+            return path.contains("reef") ? "Reef Dungeon" : path.contains("forest") ? "Forest Dungeon" : path.contains("crystal") ? "Crystal Dungeon"
                     : path.contains("abyss") ? "Abyss Dungeon" : "Dungeon Mechanisms";
         }
         if (path.equals("dungeon_mechanism") || path.equals("creature_generator")) {

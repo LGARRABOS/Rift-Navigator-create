@@ -35,6 +35,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *     <li>{@code /rift return} : ramene le joueur a son point d'entree, comme la balise de retour ;</li>
  *     <li>{@code /rift voice [scene]} : joue une scene de la voix du boss final, sans la compter comme entendue ;
  *     {@code /rift voice reset} les oublie toutes, pour les revoir en jeu ;</li>
+ *     <li>{@code /rift scene <nom>} : rejoue une cinematique ({@link SceneCommands}) ;</li>
  *     <li>{@code /rift giants} : les tres grandes iles (biomes a donjons) les plus proches, avec leur centre ;</li>
  *     <li>{@code /rift map [rayon]} : carte PNG de The Rift (terrain et biomes), voir {@link RiftMap}.</li>
  * </ul>
@@ -66,12 +67,17 @@ public final class DimensionCommands {
                         .then(Commands.literal("attempt").executes(DimensionCommands::naturalAttempt))
                         .then(Commands.literal("status").executes(DimensionCommands::naturalStatus)))
                 .then(voice())
+                .then(SceneCommands.node().requires(DimensionCommands::debug))
+                .then(BiomeCommands.node())
                 .then(Commands.literal("return").requires(DimensionCommands::debug).executes(DimensionCommands::returnHome))
                 .then(Commands.literal("networks").requires(DimensionCommands::debug).executes(DimensionCommands::networks))
                 .then(Commands.literal("giants").requires(DimensionCommands::debug).executes(DimensionCommands::giants))
+                .then(ReefCommands.node().requires(DimensionCommands::debug))
+                .then(fr.luc.therift.dimension.temple.TempleCommands.node().requires(DimensionCommands::debug))
                 .then(Commands.literal("dungeon").requires(DimensionCommands::debug).executes(DungeonCommands::nearest)
                         .then(Commands.literal("reset").executes(DungeonCommands::reset))
                         .then(Commands.literal("skip").executes(DungeonCommands::skip))
+                        .then(Commands.literal("door").executes(DungeonCommands::door))
                         .then(Commands.literal("rebuild").executes(DungeonCommands::rebuild))
                         .then(Commands.literal("generate").executes(DungeonCommands::generate)))
                 .then(WeatherCommands.storm().requires(DimensionCommands::debug))

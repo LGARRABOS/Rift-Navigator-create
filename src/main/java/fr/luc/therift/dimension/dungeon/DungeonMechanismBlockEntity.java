@@ -92,6 +92,25 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
         return !level.getBlockState(door(site)).isAir();
     }
 
+    /** Debug : referme la grande porte, prete a se rouvrir des qu'elle est regardee. Faux si le coeur du temple manque. */
+    public static boolean replay(ServerLevel level, DungeonSite site) {
+        if (!(level.getBlockEntity(site.toWorld(ForestDungeon.MECHANISM)) instanceof DungeonMechanismBlockEntity heart)) {
+            return false;
+        }
+        final DungeonPlan plan = ForestDungeon.plan(site);
+        for (BlockPos local : ForestDungeon.DOOR.keySet()) {
+            final short code = plan.code(local.getX(), local.getY(), local.getZ());
+            if (code > DungeonPlan.AIR) {
+                level.setBlock(site.toWorld(local), plan.state(code), Block.UPDATE_ALL);
+            }
+        }
+        heart.opened = heart.watched = heart.curtain = 0;
+        final DungeonData data = DungeonData.get(level);
+        data.of(site).open = true;
+        data.setDirty();
+        return true;
+    }
+
     /** Un joueur est dans le temple et a la grande porte sous les yeux. */
     private static boolean watched(ServerLevel level, DungeonSite site) {
         for (ServerPlayer player : level.players()) {

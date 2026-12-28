@@ -1,0 +1,325 @@
+package fr.luc.therift.dimension.temple;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.content.MachineContent;
+import fr.luc.therift.dimension.content.TempleContent;
+import fr.luc.therift.dimension.content.TerrainContent;
+import fr.luc.therift.dimension.world.CrashIsland;
+import fr.luc.therift.dimension.world.RiftWorld;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.Clearable;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.AbstractChestBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** {@code /rift temple} : etat du temple ; {@code build} le pose ou le met a jour, avec la forge du village, sur une ile de crash deja generee, sans toucher aux blocs des joueurs ; {@code reset} recommence tout. */
+public final class TempleCommands {
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("therift_temple", Comparator.comparingLong(ChunkPos::toLong));
+    private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE, AT_ONCE = 12;
+    private static final int W = RiftWorld.ISLAND_SX, D = RiftWorld.ISLAND_SZ;
+
+    /** Plantes qui poussent d'elles-memes, et grilles que l'ancien temple ouvrait ou posait en marche. */
+    private static final Set<String> GROWN = Set.of("hanging_roots", "hanging_roots_plant", "rift_ivy", "brass_grate");
+    /** Blocs d'une micro-ile de cette region. */
+    private static final Set<String> ISLET = Set.of("riftstone", "mossy_riftstone", "rift_dirt", "rift_grass_block", "rift_log", "rift_leaves", "rift_ivy",
+            "hanging_roots", "hanging_roots_plant", "glow_mushroom");
+    /** Second passage : l'eau qui coulait n'a plus de source, il faut le lui dire. */
+    private static final Set<ChunkPos> WET = new LinkedHashSet<>();
+    private static final ArrayDeque<ChunkPos> TODO = new ArrayDeque<>(), ASKED = new ArrayDeque<>();
+    /** Cases a changer, par troncon : place dans l'ile, puis les blocs qu'elle pouvait avoir dans les versions d'avant. */
+    private static Map<Long, List<Cell>> changes = Map.of();
+    private static int replaced, kept;
+
+    private record Cell(int index, Block[] were) {
+    }
+    private static ServerLevel world;
+    private static long started;
+
+    private TempleCommands() {
+    }
+
+    public static LiteralArgumentBuilder<CommandSourceStack> node() {
+        return Commands.literal("temple").executes(TempleCommands::status)
+                .then(Commands.literal("build").executes(TempleCommands::build))
+                .then(Commands.literal("check").executes(ctx -> say(ctx, TempleScene.check(rift(ctx)))))
+                .then(Commands.literal("visit").executes(ctx -> {
+                    final BlockPos to = TempleLayout.get().entrance;
+                    ctx.getSource().getPlayerOrException().teleportTo(rift(ctx), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 180, 0);
+                    return 1;
+                }))
+                .then(Commands.literal("reset").executes(ctx -> {
+                    Temple.reset(rift(ctx));
+                    return say(ctx, "Temple reset (chests are not refilled)");
+                }));
+    }
+
+    private static ServerLevel rift(CommandContext<CommandSourceStack> ctx) {
+        return ctx.getSource().getServer().getLevel(RiftWorld.LEVEL);
+    }
+
+    private static int say(CommandContext<CommandSourceStack> ctx, String text) {
+        ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+        return 1;
+    }
+
+    private static int status(CommandContext<CommandSourceStack> ctx) {
+        final TempleLayout plan = TempleLayout.get();
+        return say(ctx, "Entrance " + plan.entrance.toShortString() + ", forge " + plan.forge.toShortString() + "; " + Temple.status(rift(ctx)));
+    }
+
+    /** Lit {@code update.bin.gz}, ecrit par {@code tools/temple_update.js}. */
+    private static Map<Long, List<Cell>> read() {
+        final ByteBuffer in = ByteBuffer.wrap(TempleLayout.unzip("update.bin.gz"));
+        final byte[] head = new byte[in.getInt()];
+        in.get(head);
+        final JsonObject o = JsonParser.parseString(new String(head, StandardCharsets.UTF_8)).getAsJsonObject();
+        final List<Block> blocks = new ArrayList<>();
+        o.getAsJsonArray("blocks").forEach(b -> blocks.add(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(b.getAsString()))));
+        final int versions = o.get("versions").getAsInt(), size = W * D * o.getAsJsonArray("size").get(1).getAsInt();
+        final byte[] bits = new byte[(size + 7) / 8];
+        in.get(bits);
+        final Map<Long, List<Cell>> out = new HashMap<>();
+        final Map<Integer, Block[]> shared = new HashMap<>();
+        final BlockPos origin = RiftWorld.ISLAND_ORIGIN;
+        for (int i = 0; i < size; i++) {
+            if (bits[i >> 3] == 0) {
+                i |= 7;
+            } else if ((bits[i >> 3] >> (i & 7) & 1) != 0) {
+                int key = 0;
+                final Block[] were = new Block[versions];
+                for (int v = 0; v < versions; v++) {
+                    final int b = in.get() & 255;
+                    were[v] = blocks.get(b);
+                    key = key << 8 | b;
+                }
+                out.computeIfAbsent(ChunkPos.asLong(origin.getX() + i % W >> 4, origin.getZ() + i / W % D >> 4), k -> new ArrayList<>())
+                        .add(new Cell(i, shared.computeIfAbsent(key, k -> were)));
+            }
+        }
+        return out;
+    }
+
+    private static BlockPos at(int index) {
+        return RiftWorld.ISLAND_ORIGIN.offset(index % W, index / W / D, index / W % D);
+    }
+
+    /** Ce bloc vient de l'ile d'avant, ou du temple en marche (feux, conduits, portes, eau qui coule) : il peut etre remplace. */
+    private static boolean ours(ServerLevel level, BlockPos pos, BlockState now, Cell cell) {
+        if (now.isAir()) {
+            return true;
+        }
+        if (now.getBlock() instanceof AbstractChestBlock && level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity chest
+                && chest.getLootTable() == null && !chest.isEmpty()) {
+            return false;
+        }
+        final boolean soil = now.is(TerrainContent.RIFT_DIRT.get()) || now.is(TerrainContent.RIFT_GRASS_BLOCK.get());
+        for (Block b : cell.were()) {
+            // l'herbe de faille gagne la terre voisine, ou meurt sous un bloc
+            if (now.is(b) || soil && (b == TerrainContent.RIFT_DIRT.get() || b == TerrainContent.RIFT_GRASS_BLOCK.get())) {
+                return true;
+            }
+        }
+        return GROWN.contains(BuiltInRegistries.BLOCK.getKey(now.getBlock()).getPath()) || now.getBlock() instanceof LiquidBlock || now.is(TempleContent.EMBER_CHANNEL.get()) || now.is(MachineContent.RIFT_CONDUIT_T2.get())
+                || now.is(TempleContent.HEART_PLINTH.get());
+    }
+
+    private static int build(CommandContext<CommandSourceStack> ctx) {
+        if (world != null) {
+            ctx.getSource().sendFailure(Component.literal("Already building"));
+            return 0;
+        }
+        changes = read();
+        replaced = 0;
+        kept = 0;
+        final BlockPos o = RiftWorld.ISLAND_ORIGIN;
+        // tuile par tuile : un gabarit a la fois en memoire
+        final List<ChunkPos> order = new ArrayList<>(changes.keySet().stream().map(ChunkPos::new).toList());
+        order.sort(Comparator.<ChunkPos>comparingInt(c -> tile(c.getMinBlockX(), o.getX())).thenComparingInt(c -> tile(c.getMinBlockZ(), o.getZ())));
+        TODO.addAll(order);
+        world = rift(ctx);
+        started = System.currentTimeMillis();
+        return say(ctx, "Building the temple and the forge: " + order.size() + " chunks");
+    }
+
+    private static int tile(int at, int origin) {
+        return Math.floorDiv(at - origin, CrashIsland.TILE);
+    }
+
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (world == null) {
+            return;
+        }
+        if (world != event.getServer().getLevel(RiftWorld.LEVEL)) {
+            TODO.clear();
+            ASKED.clear();
+            WET.clear();
+            changes = Map.of();
+            world = null;
+            return;
+        }
+        while (ASKED.size() < AT_ONCE && !TODO.isEmpty()) {
+            final ChunkPos c = TODO.poll();
+            world.getChunkSource().addRegionTicket(TICKET, c, 1, c);
+            ASKED.add(c);
+        }
+        final ChunkPos c = ASKED.peek();
+        if (c != null) {
+            if (world.getChunkSource().getChunkNow(c.x, c.z) != null) {
+                if (changes.isEmpty()) {
+                    drain(world, c);
+                } else {
+                    chunk(world, c);
+                }
+                world.getChunkSource().removeRegionTicket(TICKET, c, 1, c);
+                ASKED.poll();
+            }
+            return;
+        }
+        changes = Map.of();
+        if (!WET.isEmpty()) {
+            TODO.addAll(WET);
+            WET.clear();
+            return;
+        }
+        Temple.rebuilt();
+        world = null;
+        TheRift.LOGGER.info("Temple pose en {} s : {} blocs changes, {} blocs de joueurs gardes", (System.currentTimeMillis() - started) / 1000, replaced, kept);
+        event.getServer().getPlayerList().broadcastSystemMessage(Component.literal("Temple built"), false);
+    }
+
+    /** Ne garde du gabarit que les cases a changer. */
+    private static final class Mask extends StructureProcessor {
+        private final Set<BlockPos> cells;
+
+        private Mask(Set<BlockPos> cells) {
+            this.cells = cells;
+        }
+
+        @Override
+        public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos a, BlockPos b, StructureTemplate.StructureBlockInfo raw,
+                                                                 StructureTemplate.StructureBlockInfo info, StructurePlaceSettings settings) {
+            return cells.contains(info.pos()) && !info.state().is(Blocks.STRUCTURE_BLOCK) ? info : null;
+        }
+
+        @Override
+        protected StructureProcessorType<?> getType() {
+            return StructureProcessorType.BLOCK_IGNORE;
+        }
+    }
+
+    /**
+     * Une ile generee avant le temple peut porter une micro-ile la ou la montagne monte maintenant : elle flotterait devant le visage. Un troncon
+     * ou un joueur a bati reste intact.
+     */
+    private static void islets(ServerLevel level, ChunkPos c) {
+        final BlockPos o = RiftWorld.ISLAND_ORIGIN;
+        final List<BlockPos> found = new ArrayList<>();
+        for (int x = c.getMinBlockX(); x <= c.getMaxBlockX(); x++) {
+            for (int z = c.getMinBlockZ(); z <= c.getMaxBlockZ(); z++) {
+                if (x < o.getX() + 140 || x > o.getX() + 256 || z < o.getZ() + 100 || z > o.getZ() + 262) {
+                    continue;
+                }
+                for (int y = Math.max(o.getY(), CrashIsland.islandTop(level.getStructureManager(), x, z) + 1); y < level.getMaxBuildHeight(); y++) {
+                    final BlockPos p = new BlockPos(x, y, z);
+                    final BlockState now = level.getBlockState(p);
+                    if (now.isAir()) {
+                        continue;
+                    }
+                    if (!now.canBeReplaced() && !(now.getBlock() instanceof BushBlock) && !ISLET.contains(BuiltInRegistries.BLOCK.getKey(now.getBlock()).getPath())) {
+                        return;
+                    }
+                    found.add(p);
+                }
+            }
+        }
+        final BlockState air = Blocks.AIR.defaultBlockState();
+        found.reversed().forEach(p -> level.setBlock(p, air, STILL));
+    }
+
+    private static void drain(ServerLevel level, ChunkPos c) {
+        final int y0 = RiftWorld.ISLAND_ORIGIN.getY();
+        for (BlockPos p : BlockPos.betweenClosed(c.getMinBlockX(), y0, c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxBuildHeight() - 1, c.getMaxBlockZ())) {
+            final var fluid = level.getFluidState(p);
+            if (!fluid.isEmpty() && !fluid.isSource()) {
+                level.scheduleTick(p.immutable(), fluid.getType(), 1 + level.random.nextInt(10));
+            }
+        }
+    }
+
+    private static void chunk(ServerLevel level, ChunkPos c) {
+        WET.add(c);
+        final BlockPos o = RiftWorld.ISLAND_ORIGIN;
+        final Set<BlockPos> cells = new LinkedHashSet<>();
+        for (Cell cell : changes.getOrDefault(c.toLong(), List.of()).reversed()) {
+            final BlockPos p = at(cell.index());
+            if (ours(level, p, level.getBlockState(p), cell)) {
+                cells.add(p);
+            } else {
+                kept++;
+            }
+        }
+        replaced += cells.size();
+        // d'abord du vide, de haut en bas, puis le gabarit : l'air n'y est pas ecrit
+        final BlockState air = Blocks.AIR.defaultBlockState();
+        for (BlockPos p : cells) {
+            // un coffre jamais ouvert tirerait son butin en disparaissant
+            if (level.getBlockEntity(p) instanceof RandomizableContainerBlockEntity chest) {
+                chest.setLootTable(null);
+            }
+            if (level.getBlockEntity(p) instanceof Clearable full) {
+                full.clearContent();
+            }
+            level.setBlock(p, air, STILL);
+        }
+        final int i = tile(c.getMinBlockX(), o.getX()), j = tile(c.getMinBlockZ(), o.getZ());
+        final StructureTemplate template = CrashIsland.tileForGeneration(level.getStructureManager(), i, j);
+        if (template == null) {
+            return;
+        }
+        final BlockPos at = o.offset(i * CrashIsland.TILE, 0, j * CrashIsland.TILE);
+        template.placeInWorld(level, at, at, new StructurePlaceSettings().setKnownShape(true).setIgnoreEntities(true).addProcessor(new Mask(cells))
+                .setBoundingBox(new BoundingBox(c.getMinBlockX(), level.getMinBuildHeight(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxBuildHeight(),
+                        c.getMaxBlockZ())), level.random, STILL);
+        islets(level, c);
+        for (BlockPos p : cells) {
+            final var fluid = level.getFluidState(p);
+            if (!fluid.isEmpty()) {
+                level.scheduleTick(p, fluid.getType(), 1);
+            }
+        }
+        CrashIsland.chunkDone(i, j);
+    }
+}

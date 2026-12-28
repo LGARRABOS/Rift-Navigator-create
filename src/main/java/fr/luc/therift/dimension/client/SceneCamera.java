@@ -3,9 +3,11 @@ package fr.luc.therift.dimension.client;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.network.ScenePayload;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -29,6 +31,12 @@ import org.jetbrains.annotations.Nullable;
 public final class SceneCamera {
     /** Fondu, et noir garde ensuite le temps que le decor de la-bas se dessine (ticks). */
     private static final int FADE = 8, BLACK = 10;
+    /** Noir garde apres un changement de lieu, le temps que le nouveau decor se dessine (ticks). */
+    private static final int CUT_BLACK = 14;
+    /** Noir garde en plus, au changement de lieu puis au retour, tant que le decor n'est pas pret (ticks, au plus). */
+    private static final int WAIT = 40;
+    /** Images de suite ou tout doit etre dessine. */
+    private static final int STEADY = 4;
     /** Champ de vision, le meme pour tout le monde ; hauteur des bandes noires, en part de l'ecran. */
     private static final double FOV = 70;
     private static final float BARS = 0.11f;
@@ -41,6 +49,32 @@ public final class SceneCamera {
     private static ScenePayload scene;
     private static ClientLevel level;
     private static int age;
+    /** Heure du monde au debut de la scene : le client en saute des ticks sous 2 images par seconde, pas le serveur. */
+    private static long origin;
+    /** Ecart avec l'heure du monde a partir duquel la scene se recale (ticks). */
+    private static final int DRIFT = 5;
+    /** Moment du trajet montre a l'image precedente, temps du jeu a cette image, duree moyenne d'une image et duree de la derniere (ticks). */
+    private static float shown, clock, frame, last;
+    /** Au-dela de cette duree d'image, le PC est lent ; retard que la camera ne depasse alors jamais longtemps (ticks). */
+    private static final float SLOW = 2, LATE = 3;
+    private static long lastNano;
+    /** Etapes suivies maintenant ; la scene a change de lieu ; le joueur l'a passee, elle ne change plus de lieu. */
+    private static List<ScenePayload.Key> path = List.of();
+    private static boolean moved, leaving;
+    /** Moment ou le noir du changement de lieu se leve, -1 avant ; ticks passes dans le noir de la fin ; le decor du joueur est revenu. */
+    private static float lifted;
+    private static int waited;
+    private static boolean home;
+    /** Heure du monde ou le noir du changement de lieu a commence a durer plus que prevu ; -1 : pas encore. */
+    private static long stalled;
+    /** Images de suite ou le decor etait pret. */
+    private static int steady;
+    /** Centre des troncons envoyes par le serveur, en troncons. */
+    private static int centerX, centerZ;
+    private static boolean centered;
+    /** Scene qui attend la fin du vortex. */
+    @Nullable
+    private static ScenePayload pending;
 
     private SceneCamera() {
     }
@@ -50,39 +84,130 @@ public final class SceneCamera {
         return SceneHold.keepsEscape();
     }
 
-    public static void start(ScenePayload payload) {
+    public static void receive(ScenePayload payload) {
+        if (payload.entry() == ScenePayload.Entry.VORTEX) {
+            pending = payload;
+        } else {
+            start(payload, 0);
+        }
+    }
+
+    /** Le vortex s'ouvre sur l'arrivee : la scene prend la place des yeux du joueur sous l'eclat blanc. */
+    private static void startPending(Minecraft mc) {
+        if (pending == null || mc.level == null || RiftPassage.hides()) {
+            return;
+        }
+        final ScenePayload next = pending;
+        final long late = next.start() < 0 ? 0 : Math.max(0, mc.level.getGameTime() - next.start());
+        pending = null;
+        if (late > next.length() / 2 || SceneHold.active() || mc.player == null || !mc.player.isAlive()) {
+            // chargement trop long : il ne reste rien a voir, le joueur est rendu tout de suite
+            if (!SceneHold.active()) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new fr.luc.therift.dimension.network.SceneOverPayload());
+            }
+            return;
+        }
+        start(next, (int) late);
+    }
+
+    /** Une scene va prendre la place des yeux du joueur : le vortex doit couvrir l'ecran jusque-la. */
+    static boolean waiting() {
+        return pending != null;
+    }
+
+    /** Le vortex couvre l'ecran : la scene en cours s'arrete net. */
+    static void cut() {
+        pending = null;
+        stop();
+    }
+
+    private static void start(ScenePayload payload, int from) {
         final Minecraft mc = Minecraft.getInstance();
         if (payload.keys().isEmpty() || mc.level == null || SceneHold.active()) {
             return;
         }
         scene = payload;
         level = mc.level;
-        age = 0;
-        SceneHold.begin(SceneCamera::leave);
+        age = from;
+        origin = mc.level.getGameTime() - from;
+        shown = clock = frame = last = 0;
+        lastNano = 0;
+        moved = leaving = home = false;
+        lifted = -1;
+        stalled = -1;
+        waited = steady = 0;
+        path = payload.cut() < 0 ? payload.keys() : payload.keys().stream().filter(k -> k.tick() < payload.cut()).toList();
+        SceneHold.begin(SceneCamera::leave, payload.aboard());
+        RiftPassage.uncover();
     }
 
     /** Fondu de sortie, tout de suite. */
     private static void leave() {
+        leaving = true;
+        steady = 0;
         age = Math.max(age, scene.length() - FADE);
     }
 
     private static boolean away() {
-        return scene != null && age >= FADE && age < scene.length();
+        return scene != null && (age >= FADE || sharp()) && age < scene.length();
+    }
+
+    /** Sans fondu d'entree. */
+    private static boolean sharp() {
+        return scene.entry() != ScenePayload.Entry.FADE;
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         final Minecraft mc = Minecraft.getInstance();
+        startPending(mc);
         if (scene == null || mc.isPaused()) {
             return;
         }
-        age++;
-        if (age == scene.length() - FADE) {
+        final int before = age++;
+        final long due = mc.level.getGameTime() - origin;
+        if (due > age + DRIFT) {
+            age = (int) Math.min(due, scene.length() + FADE);
+        }
+        if (age > scene.cut() + CUT_BLACK && lifted < 0 && waitsForPlace(mc)) {
+            // la scene attend le decor sous le noir : le second lieu reste visible aussi longtemps que sur un PC rapide
+            if (stalled < 0) {
+                stalled = mc.level.getGameTime();
+            }
+            age = scene.cut() + CUT_BLACK;
+            origin = mc.level.getGameTime() - age;
+            if (mc.level.getGameTime() - stalled >= WAIT) {
+                lifted = age;
+            }
+        }
+        if (scene.cut() >= 0 && !home && age >= scene.length()) {
+            // retour au joueur : noir complet jusqu'a ce que son decor soit revenu
+            if (before < scene.length()) {
+                steady = 0;
+            }
+            if (waited++ < WAIT && (steady < STEADY || waited <= 4)) {
+                age = scene.length();
+            } else {
+                home = true;
+                age = scene.length() + 1;
+            }
+            origin = mc.level.getGameTime() - age;
+        }
+        if (before < scene.length() - FADE && age >= scene.length() - FADE) {
             SceneHold.closing();
         }
         if (age >= scene.length() + FADE || mc.level != level || mc.player == null || !mc.player.isAlive()) {
             stop();
         }
+    }
+
+    /**
+     * Le temps de la scene peut s'arreter a son changement de lieu : il y a quelque chose a voir ensuite, et le serveur ne montre pas un lieu
+     * lointain ({@code rift/SceneView}), qu'il retire a heure fixe.
+     */
+    private static boolean waitsForPlace(Minecraft mc) {
+        return scene.cut() >= 0 && !leaving && scene.length() - scene.cut() - CUT_BLACK > 2 * FADE && mc.player != null
+                && (!centered || Math.abs(centerX - mc.player.chunkPosition().x) <= 1 && Math.abs(centerZ - mc.player.chunkPosition().z) <= 1);
     }
 
     private static void stop() {
@@ -95,6 +220,7 @@ public final class SceneCamera {
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        pending = null;
         scene = null;
         level = null;
     }
@@ -102,7 +228,115 @@ public final class SceneCamera {
     /** Vue a donner a la camera de Minecraft, ou null hors cinematique. */
     @Nullable
     public static View view(float partial) {
-        return away() ? view(scene.keys(), age + (Minecraft.getInstance().isPaused() ? 0 : partial)) : null;
+        if (!away()) {
+            return null;
+        }
+        final float passed = elapsed();
+        if (scene.cut() >= 0 && !moved && !leaving && age + partial >= scene.cut()) {
+            // sous le noir : le second trajet part a l'heure
+            moved = true;
+            steady = 0;
+            path = scene.keys().stream().filter(k -> k.tick() >= scene.cut()).toList();
+            shown = clock = age + partial;
+        }
+        return view(path, Minecraft.getInstance().isPaused() ? shown : advance(age + partial, passed));
+    }
+
+    /** Centre recu du serveur ({@code mixin/ClientChunkCacheMixin}). */
+    public static void center(int x, int z) {
+        centerX = x;
+        centerZ = z;
+        centered = true;
+    }
+
+    /** Centre des troncons dessines : celui du serveur, qui n'est pas toujours le joueur ({@code rift/SceneView}). */
+    public static double middleX(double own) {
+        return scene == null || scene.cut() < 0 || !centered ? own : centerX * 16 + 8;
+    }
+
+    public static double middleZ(double own) {
+        return scene == null || scene.cut() < 0 || !centered ? own : centerZ * 16 + 8;
+    }
+
+    /** Une fois par image, sous le noir : le decor autour de la camera est-il recu et dessine ? */
+    private static void watch(float time) {
+        final Minecraft mc = Minecraft.getInstance();
+        if (scene.cut() < 0 || mc.player == null || mc.level == null) {
+            return;
+        }
+        final boolean back = age >= scene.length();
+        if (!back && (!moved || leaving || lifted >= 0)) {
+            return;
+        }
+        final BlockPos at = back ? BlockPos.containing(mc.player.getEyePosition()) : BlockPos.containing(path.getFirst().at());
+        steady = ready(mc, at, back ? at : BlockPos.containing(scene.keys().getLast().look()), back ? 4 : 2) ? steady + 1 : 0;
+        if (!back && (steady >= STEADY && time >= scene.cut() + CUT_BLACK || time >= scene.cut() + CUT_BLACK + WAIT)) {
+            lifted = time;
+        }
+    }
+
+    private static boolean ready(Minecraft mc, BlockPos at, BlockPos middle, int around) {
+        final int reach = Math.min(around, mc.options.getEffectiveRenderDistance() - 2);
+        final int x = middle.getX() >> 4, z = middle.getZ() >> 4;
+        for (int i = -reach; i <= reach; i++) {
+            for (int j = -reach; j <= reach; j++) {
+                if (!mc.level.getChunkSource().hasChunk(x + i, z + j)) {
+                    return false;
+                }
+            }
+        }
+        return mc.levelRenderer.isSectionCompiled(at) && mc.levelRenderer.hasRenderedAllSections();
+    }
+
+    /** Temps ecoule depuis l'image precedente, en ticks, mesure a l'horloge fine : celle de Minecraft compte en millisecondes entieres. */
+    private static float elapsed() {
+        final long nano = System.nanoTime();
+        final float ticks = lastNano == 0 ? 0 : (nano - lastNano) / 1e6f / level.tickRateManager().millisecondsPerTick();
+        lastNano = nano;
+        return ticks;
+    }
+
+    /**
+     * Moment du trajet a montrer. La camera avance a chaque image d'une duree d'image moyenne, donc du meme pas, au lieu de suivre les ticks ou
+     * une mesure qui varie d'une image a l'autre ; elle se recale sur le temps du jeu en allant au plus 15 % plus ou moins vite. Une image en
+     * retard ne la fait donc pas sauter (Luc, 27 decembre 2026 : saccades, puis tremblement).
+     *
+     * <p>Sur un PC lent (deux images de suite de plus de {@link #SLOW} ticks), la duree moyenne prend tout de suite la bonne valeur, et un
+     * retard de plus de {@link #LATE} ticks se rattrape vite : la camera arrive au bout avec la scene.
+     *
+     * @param now    temps du jeu depuis le debut de la scene, en ticks
+     * @param passed temps ecoule depuis l'image precedente, en ticks
+     */
+    static float advance(float now, float passed) {
+        if (now == clock) {
+            // meme image dessinee deux fois
+            return shown;
+        }
+        clock = now;
+        if (frame == 0) {
+            // les deux premieres images, encore sous le noir, donnent la duree d'une image
+            shown = now;
+            frame = Math.min(passed, 1);
+            return shown;
+        }
+        final float shorter = Math.min(passed, last), longer = Math.max(passed, last);
+        last = passed;
+        if (shorter > SLOW && shorter > frame) {
+            frame = shorter;
+        } else if (frame > SLOW && longer < frame / 2) {
+            frame = longer;
+        } else {
+            frame += (Math.min(passed, frame * 2) - frame) * 0.1f;
+        }
+        shown += frame * (1 + Mth.clamp((now - shown) * 0.1f, -0.15f, 0.15f));
+        if (now - shown > LATE) {
+            final float excess = (now - shown - LATE) * (1 - (float) Math.exp(-frame / 6));
+            // image fluide : une acceleration douce ; PC lent : tout de suite
+            shown += frame > SLOW ? excess : Math.min(excess, frame * 0.25f);
+        }
+        // temps du jeu arrete ou tres ralenti : ne pas partir devant
+        shown = Math.min(shown, now + 3);
+        return shown;
     }
 
     static View view(List<ScenePayload.Key> keys, float time) {
@@ -110,17 +344,48 @@ public final class SceneCamera {
         while (i < keys.size() - 2 && time >= keys.get(i + 1).tick()) {
             i++;
         }
-        final ScenePayload.Key a = keys.get(i), b = keys.get(Math.min(i + 1, keys.size() - 1));
-        final float t = b.tick() <= a.tick() ? 1 : smooth(Mth.clamp((time - a.tick()) / (b.tick() - a.tick()), 0, 1));
-        final float shake = Mth.lerp(t, a.shake(), b.shake());
-        final Vec3 at = a.at().lerp(b.at(), t).add(shake * Mth.sin(time * 2.1f), shake * Mth.sin(time * 2.7f + 1), shake * Mth.sin(time * 2.4f + 2));
-        final Vec3 to = a.look().lerp(b.look(), t).subtract(at);
-        return new View(at, (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90, (float) (-Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG));
+        final Vec3 to = along(keys, i, time, ScenePayload.Key::look);
+        Vec3 at = along(keys, i, time, ScenePayload.Key::at);
+        final Vec3 sight = to.subtract(at);
+        final float shake = shake(keys, i, time);
+        if (shake > 0) {
+            // deplace la camera sans tourner le regard
+            at = at.add(shake * Mth.sin(time * 0.47f), shake * Mth.sin(time * 0.61f + 1), shake * Mth.sin(time * 0.53f + 2));
+        }
+        return new View(at, (float) Math.toDegrees(Math.atan2(sight.z, sight.x)) - 90,
+                (float) -Math.toDegrees(Math.atan2(sight.y, sight.horizontalDistance())));
     }
 
-    /** Depart et arrivee en douceur. */
-    private static float smooth(float t) {
-        return t * t * (3 - 2 * t);
+    private static float shake(List<ScenePayload.Key> keys, int i, float time) {
+        final ScenePayload.Key a = keys.get(i), b = keys.get(Math.min(i + 1, keys.size() - 1));
+        return b.tick() <= a.tick() ? b.shake() : Mth.clampedLerp(a.shake(), b.shake(), (time - a.tick()) / (b.tick() - a.tick()));
+    }
+
+    /** Point du trajet entre les etapes {@code i} et {@code i + 1} : courbe qui passe par chaque etape sans a-coup de vitesse. */
+    private static Vec3 along(List<ScenePayload.Key> keys, int i, float time, Function<ScenePayload.Key, Vec3> point) {
+        final ScenePayload.Key a = keys.get(i), b = keys.get(Math.min(i + 1, keys.size() - 1));
+        final double span = b.tick() - a.tick();
+        if (span <= 0) {
+            return point.apply(b);
+        }
+        final double t = Mth.clamp((time - a.tick()) / span, 0, 1), t2 = t * t, t3 = t2 * t;
+        return point.apply(a).scale(2 * t3 - 3 * t2 + 1).add(point.apply(b).scale(3 * t2 - 2 * t3))
+                .add(speed(keys, i, point).scale((t3 - 2 * t2 + t) * span)).add(speed(keys, i + 1, point).scale((t3 - t2) * span));
+    }
+
+    /** Vitesse au passage d'une etape : nulle au depart, a l'arrivee, avant ou apres une pause et a un demi-tour, donc jamais de depassement. */
+    private static Vec3 speed(List<ScenePayload.Key> keys, int i, Function<ScenePayload.Key, Vec3> point) {
+        if (i <= 0 || i >= keys.size() - 1) {
+            return Vec3.ZERO;
+        }
+        final ScenePayload.Key a = keys.get(i - 1), b = keys.get(i), c = keys.get(i + 1);
+        final Vec3 in = point.apply(b).subtract(point.apply(a)).scale(1.0 / Math.max(1, b.tick() - a.tick()));
+        final Vec3 out = point.apply(c).subtract(point.apply(b)).scale(1.0 / Math.max(1, c.tick() - b.tick()));
+        return new Vec3(between(in.x, out.x), between(in.y, out.y), between(in.z, out.z));
+    }
+
+    private static double between(double in, double out) {
+        return in * out <= 0 ? 0 : 2 * in * out / (in + out);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -149,6 +414,8 @@ public final class SceneCamera {
     public static void onGui(RenderGuiEvent.Pre event) {
         if (away()) {
             draw(event.getGuiGraphics(), partial(event));
+            // l'eclat du vortex se dessine normalement apres l'interface
+            RiftPassage.overlay(event.getGuiGraphics(), event.getPartialTick());
             event.setCanceled(true);
         }
     }
@@ -167,7 +434,16 @@ public final class SceneCamera {
 
     /** Noir de l'ecran, de 0 a 1. */
     private static float darkness(float time) {
-        final int end = scene.length();
+        final int end = scene.length(), cut = scene.cut();
+        if (cut >= 0 && !leaving && time > cut - FADE && (lifted < 0 || time < lifted + FADE)) {
+            return Mth.clamp(time < cut ? 1 - (cut - time) / FADE : lifted < 0 ? 1 : 1 - (time - lifted) / FADE, 0, 1);
+        }
+        if (cut >= 0 && !home && age >= end) {
+            return 1;
+        }
+        if (sharp()) {
+            return Mth.clamp(1 - Math.abs(time - end) / FADE, 0, 1);
+        }
         if (time < FADE + BLACK) {
             return Math.min(1, time / FADE);
         }
@@ -176,6 +452,7 @@ public final class SceneCamera {
 
     private static void draw(GuiGraphics g, float partial) {
         final int w = g.guiWidth(), h = g.guiHeight();
+        watch(age + partial);
         final float dark = darkness(age + partial);
         g.pose().pushPose();
         g.pose().translate(0, 0, 1000);

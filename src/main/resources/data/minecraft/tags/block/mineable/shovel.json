@@ -8,6 +8,8 @@
     "therift:rift_ash",
     "therift:rift_ash_layer",
     "therift:ash_gravel",
-    "therift:crystal_sand"
+    "therift:crystal_sand",
+    "therift:reef_sand",
+    "therift:shell_gravel"
   ]
 }

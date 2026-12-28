@@ -17,14 +17,18 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
  */
 public final class GiantIslandPlacement extends RandomSpreadStructurePlacement {
     public static final MapCodec<GiantIslandPlacement> CODEC =
-            Codec.INT.fieldOf("salt").xmap(GiantIslandPlacement::new, GiantIslandPlacement::saltValue);
+            com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(Codec.INT.fieldOf("salt").forGetter(GiantIslandPlacement::saltValue),
+                    Codec.BOOL.optionalFieldOf("reef_shore", false).forGetter(p -> p.reefShore)).apply(i, GiantIslandPlacement::new));
     private static final int CELL_CHUNKS = GiantIslands.CELL / 16;
 
     private final int saltValue;
+    /** Au bord de l'ile, sur le site du donjon des recifs, au lieu du centre. */
+    private final boolean reefShore;
 
-    public GiantIslandPlacement(int salt) {
+    public GiantIslandPlacement(int salt, boolean reefShore) {
         super(Vec3i.ZERO, FrequencyReductionMethod.DEFAULT, 1.0f, salt, Optional.empty(), CELL_CHUNKS, 1, RandomSpreadType.LINEAR);
         this.saltValue = salt;
+        this.reefShore = reefShore;
     }
 
     private int saltValue() {
@@ -35,6 +39,10 @@ public final class GiantIslandPlacement extends RandomSpreadStructurePlacement {
     public ChunkPos getPotentialStructureChunk(long seed, int x, int z) {
         final int i = Math.floorDiv(x, CELL_CHUNKS), j = Math.floorDiv(z, CELL_CHUNKS);
         final GiantIslands.Island island = GiantIslands.inCell(i, j);
+        final var site = reefShore ? fr.luc.therift.dimension.reef.ReefSite.of(island) : null;
+        if (site != null) {
+            return site.chunk();
+        }
         return island == null ? new ChunkPos(i * CELL_CHUNKS, j * CELL_CHUNKS) : new ChunkPos(island.x() >> 4, island.z() >> 4);
     }
 

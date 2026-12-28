@@ -1,0 +1,374 @@
+package fr.luc.therift.dimension.entity;
+
+import fr.luc.therift.dimension.content.ParticleContent;
+import fr.luc.therift.dimension.content.SoundContent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Veilleur de pierre du temple cache (modele et gestes valides par Luc, 27 decembre 2026) : une statue appuyee sur son marteau, qui s'eveille.
+ * Coup rapide, ou coup au sol annonce par une zone rouge. C'est {@code temple/Temple} qui l'eveille et le renvoie dormir.
+ */
+public class StoneWatcher extends RiftMonster {
+    // Durees en ticks, celles des animations de stone_watcher.bbmodel : {@code _HIT} est l'instant du coup
+    private static final int AWAKEN = 44, QUICK = 24, QUICK_HIT = 12, HEAVY = 56, HEAVY_HIT = 40, TO_STATUE = 32, DEATH = 44;
+    /** Repos entre deux attaques. */
+    private static final int REST = 16;
+    private static final double REACH = 3.2, HEAVY_AHEAD = 2.4, HEAVY_RADIUS = 2.9;
+    private static final float HEAVY_DAMAGE = 1.6f;
+
+    public enum Pose {
+        SLEEP, AWAKEN, ROAM, QUICK, HEAVY, RETURN, TO_STATUE
+    }
+
+    private static final EntityDataAccessor<Byte> POSE = SynchedEntityData.defineId(StoneWatcher.class, EntityDataSerializers.BYTE);
+
+    /** Client : tick du dernier changement de pose et du dernier coup recu. */
+    public int changedAt = -1000, hurtAt = -1000;
+    private int ticks, delay, rest, blows;
+    @Nullable
+    private Vec3 home, blow;
+    private float homeYaw;
+
+    public StoneWatcher(EntityType<? extends StoneWatcher> type, Level level) {
+        super(type, level, new Voice(null, SoundContent.GOLEM_HURT.get(), SoundContent.GOLEM_DEATH.get(), 0.6f));
+        setPersistenceRequired();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(POSE, (byte) 0);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (POSE.equals(key)) {
+            changedAt = tickCount;
+        }
+    }
+
+    public Pose stance() {
+        return Pose.values()[entityData.get(POSE)];
+    }
+
+    private void set(Pose pose) {
+        entityData.set(POSE, (byte) pose.ordinal());
+        ticks = 0;
+    }
+
+    public boolean isAsleep() {
+        return stance() == Pose.SLEEP;
+    }
+
+    /** Statue sur son socle, tournee vers {@code yaw}. */
+    public void sleep(float yaw) {
+        home = position();
+        homeYaw = yaw;
+        face(yaw);
+        set(Pose.SLEEP);
+    }
+
+    public void wake(int delay) {
+        this.delay = delay + 1;
+    }
+
+    /** Retourne sur son socle et redevient statue. */
+    public void goHome() {
+        if (!isAsleep() && isAlive()) {
+            setTarget(null);
+            set(home == null ? Pose.ROAM : Pose.RETURN);
+        }
+        delay = 0;
+    }
+
+    private void face(float yaw) {
+        setYRot(yaw);
+        yRotO = yBodyRot = yBodyRotO = yHeadRot = yHeadRotO = yaw;
+    }
+
+    /** Oeuf ou commande : eveille d'emblee. */
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data) {
+        set(Pose.AWAKEN);
+        return super.finalizeSpawn(level, difficulty, reason, data);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("asleep", isAsleep());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        set(tag.getBoolean("asleep") ? Pose.SLEEP : Pose.ROAM);
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        final Pose pose = stance();
+        return super.isImmobile() || pose != Pose.ROAM && pose != Pose.RETURN;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level() instanceof ServerLevel server && isAlive()) {
+            act(server);
+        }
+    }
+
+    private void act(ServerLevel server) {
+        ticks++;
+        final LivingEntity prey = getTarget();
+        switch (stance()) {
+            case SLEEP -> {
+                if (delay > 0 && --delay == 0) {
+                    set(Pose.AWAKEN);
+                    playSound(SoundContent.GOLEM_SPAWN.get(), 1.6f, 0.6f);
+                    dust(server, position().add(0, 1.2, 0), 30, 0.5);
+                } else if (home != null && position().distanceToSqr(home) > 0.01) {
+                    moveTo(home.x, home.y, home.z, homeYaw, 0);
+                }
+            }
+            case AWAKEN -> {
+                if (ticks == 14) {
+                    playSound(SoundEvents.GRINDSTONE_USE, 1f, 0.6f);
+                    dust(server, position(), 14, 0.4);
+                }
+                if (ticks >= AWAKEN) {
+                    set(Pose.ROAM);
+                    final Player near = server.getNearestPlayer(this, 24);
+                    if (near != null && canAttack(near) && !near.isCreative() && !near.isSpectator()) {
+                        setTarget(near);
+                    }
+                    rest = 4;
+                }
+            }
+            case ROAM -> {
+                if (rest > 0) {
+                    rest--;
+                }
+                if (prey == null || !prey.isAlive()) {
+                    return;
+                }
+                getLookControl().setLookAt(prey, 30, 30);
+                final double far = flat(prey);
+                if (far > REACH - 0.7) {
+                    if (tickCount % 6 == 0 || getNavigation().isDone()) {
+                        getNavigation().moveTo(prey, 1);
+                    }
+                } else {
+                    getNavigation().stop();
+                }
+                if (rest == 0 && far < REACH && Math.abs(prey.getY() - getY()) < 2.5 && hasLineOfSight(prey)) {
+                    getNavigation().stop();
+                    turn(prey, 180);
+                    // un coup au sol tous les trois coups environ, jamais deux de suite
+                    if (blows >= 1 && random.nextInt(2) == 0 || blows >= 3) {
+                        blows = 0;
+                        blow = position().add(Vec3.directionFromRotation(0, getYRot()).scale(HEAVY_AHEAD));
+                        set(Pose.HEAVY);
+                        new Telegraph(server, this, position(), 24).circle(blow, HEAVY_RADIUS, HEAVY_HIT);
+                        playSound(SoundContent.GOLEM_AMBIENT.get(), 1.6f, 0.5f);
+                    } else {
+                        blows++;
+                        set(Pose.QUICK);
+                    }
+                }
+            }
+            case QUICK -> {
+                if (prey != null && ticks < QUICK_HIT - 4) {
+                    turn(prey, 12);
+                }
+                if (ticks == QUICK_HIT) {
+                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.6f);
+                    final Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
+                    for (Player victim : victims(position(), REACH + 0.3)) {
+                        final Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1).normalize();
+                        if (to.dot(ahead) > 0.4 && hasLineOfSight(victim)) {
+                            doHurtTarget(victim);
+                        }
+                    }
+                }
+                end(QUICK);
+            }
+            case HEAVY -> {
+                if (ticks == HEAVY_HIT && blow != null) {
+                    slam(server, blow);
+                }
+                end(HEAVY);
+            }
+            case RETURN -> {
+                if (home == null) {
+                    set(Pose.ROAM);
+                    return;
+                }
+                setTarget(null);
+                if (tickCount % 10 == 0 || getNavigation().isDone()) {
+                    getNavigation().moveTo(home.x, home.y, home.z, 1);
+                }
+                if (position().distanceTo(home) < 1.6 || ticks > 300) {
+                    getNavigation().stop();
+                    setDeltaMovement(Vec3.ZERO);
+                    moveTo(home.x, home.y, home.z, homeYaw, 0);
+                    face(homeYaw);
+                    set(Pose.TO_STATUE);
+                }
+            }
+            case TO_STATUE -> {
+                if (ticks >= TO_STATUE) {
+                    setHealth(getMaxHealth());
+                    set(Pose.SLEEP);
+                }
+            }
+        }
+    }
+
+    private void end(int length) {
+        if (ticks >= length) {
+            rest = REST + random.nextInt(8);
+            set(Pose.ROAM);
+        }
+    }
+
+    private double flat(LivingEntity to) {
+        return Math.hypot(to.getX() - getX(), to.getZ() - getZ());
+    }
+
+    private void turn(LivingEntity to, float most) {
+        final float yaw = (float) Math.toDegrees(Mth.atan2(to.getZ() - getZ(), to.getX() - getX())) - 90;
+        setYRot(Mth.approachDegrees(getYRot(), yaw, most));
+        yBodyRot = yHeadRot = getYRot();
+    }
+
+    private java.util.List<Player> victims(Vec3 at, double radius) {
+        return level().getEntitiesOfClass(Player.class, AABB.ofSize(at, radius * 2, 5, radius * 2), p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
+                && !(p instanceof ServerPlayer s && fr.luc.therift.dimension.rift.RiftVoice.listening(s))
+                && Math.hypot(p.getX() - at.x, p.getZ() - at.z) <= radius);
+    }
+
+    private void slam(ServerLevel server, Vec3 at) {
+        fr.luc.therift.dimension.temple.TempleTrials.slam(server, at);
+        playSound(SoundContent.GUARDIAN_SLAM.get(), 1.4f, 1.3f);
+        for (int i = 0; i < 24; i++) {
+            final double a = i * Math.PI / 12;
+            server.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), at.x + Math.cos(a), getY() + 0.2, at.z + Math.sin(a), 0, Math.cos(a), 0.2, Math.sin(a), 0.14);
+        }
+        dust(server, at, 40, 1.2);
+        server.sendParticles(ParticleTypes.SMALL_FLAME, at.x, getY() + 0.3, at.z, 12, 0.8, 0.1, 0.8, 0.03);
+        final float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * HEAVY_DAMAGE;
+        for (Player victim : victims(at, HEAVY_RADIUS)) {
+            // l'onde passe sous ceux qui sautent
+            if (!victim.onGround() && victim.getY() > getY() + 0.6 || Math.abs(victim.getY() - getY()) > 1.6) {
+                continue;
+            }
+            final DamageSource source = damageSources().mobAttack(this);
+            final boolean parried = victim.isDamageSourceBlocked(source);
+            if (victim.hurt(source, damage) || parried) {
+                if (parried) {
+                    victim.disableShield();
+                }
+                final Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.7);
+                victim.setDeltaMovement(away.x, 0.3, away.z);
+                victim.hurtMarked = true;
+            }
+        }
+    }
+
+    private void dust(ServerLevel server, Vec3 at, int count, double spread) {
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.POLISHED_DEEPSLATE.defaultBlockState()), at.x, at.y + 0.3, at.z, count, spread, 0.4,
+                spread, 0.1);
+    }
+
+    /** Une statue ne craint rien ; le feu des tetes non plus. */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return super.hurt(source, amount);
+        }
+        final Pose pose = stance();
+        if (pose == Pose.SLEEP || pose == Pose.RETURN || pose == Pose.TO_STATUE || pose == Pose.AWAKEN && ticks < 10) {
+            if (!level().isClientSide && source.getEntity() instanceof Player) {
+                playSound(SoundEvents.DEEPSLATE_BRICKS_HIT, 1f, 0.8f);
+            }
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
+
+    @Override
+    public void handleDamageEvent(DamageSource source) {
+        super.handleDamageEvent(source);
+        hurtAt = tickCount;
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(stance() == Pose.SLEEP || stance() == Pose.RETURN || stance() == Pose.TO_STATUE ? null : target);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !isAsleep() && super.isPushable();
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return isAsleep();
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
+    }
+
+    @Override
+    protected void tickDeath() {
+        deathTime++;
+        if (level() instanceof ServerLevel server) {
+            if (deathTime == 18) {
+                dust(server, position(), 40, 0.8);
+                playSound(SoundEvents.DEEPSLATE_BRICKS_BREAK, 1.5f, 0.6f);
+            }
+            if (deathTime >= DEATH && !isRemoved()) {
+                dust(server, position(), 60, 0.8);
+                level().broadcastEntityEvent(this, (byte) 60);
+                remove(RemovalReason.KILLED);
+            }
+        }
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        playSound(SoundEvents.DEEPSLATE_BRICKS_STEP, 0.8f, 0.6f);
+    }
+}

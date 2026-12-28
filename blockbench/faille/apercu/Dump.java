@@ -1,0 +1,14 @@
+package fr.luc.therift.dimension.client;
+import com.mojang.blaze3d.vertex.VertexConsumer;import net.minecraft.client.renderer.*;import net.minecraft.world.phys.Vec3;import java.io.*;import java.util.*;
+/** Lit des lignes « fichier largeur hauteur couleur nx ny nz graine ouverture fermeture annonce secondes ex ey ez » et ecrit les sommets du vrai RiftMesh. */
+public class Dump{static final class V implements VertexConsumer{final String n;final List<float[]> v=new ArrayList<>();V(String n){this.n=n;}
+ public VertexConsumer addVertex(float x,float y,float z){v.add(new float[]{x,y,z,0,0,1,1,1,1});return this;}public VertexConsumer setColor(int r,int g,int b,int a){float[] q=v.get(v.size()-1);q[5]=r/255f;q[6]=g/255f;q[7]=b/255f;q[8]=a/255f;return this;}
+ public VertexConsumer setUv(float u,float w){float[] q=v.get(v.size()-1);q[3]=u;q[4]=w;return this;}public VertexConsumer setUv1(int a,int b){return this;}public VertexConsumer setUv2(int a,int b){return this;}public VertexConsumer setNormal(float a,float b,float c){return this;}}
+ public static void main(String[] x)throws Exception{net.minecraft.SharedConstants.tryDetectVersion();PrintStream so=System.out;try{net.neoforged.fml.loading.LoadingModList.of(List.of(),List.of(),List.of(),List.of(),Map.of());}catch(Throwable e){}net.minecraft.server.Bootstrap.bootStrap();System.setOut(so);RenderType bloom=RenderType.lightning();BufferedReader in=new BufferedReader(new InputStreamReader(System.in));String l;long tot=0;int fr=0;
+  while((l=in.readLine())!=null){String[] p=l.trim().split(" ");if(p.length<15)continue;float[] f=new float[p.length];for(int i=1;i<p.length;i++)f[i]=i==3?0:Float.parseFloat(p[i]);List<V> L=new ArrayList<>();
+   MultiBufferSource B=t->{V v=new V(t==bloom?"bloom":t.toString().replaceAll("^.*?therift_rift_([a-z_]+).*$","$1"));if(!L.isEmpty()&&L.get(L.size()-1).n.equals(v.n))return L.get(L.size()-1);L.add(v);return v;};
+   RiftMesh.Look k=new RiftMesh.Look(f[1],f[2],Integer.parseInt(p[3],16),new Vec3(f[4],f[5],f[6]),(int)f[7],f[8],f[9],f[10]>0,f[11],new Vec3(f[12],f[13],f[14]),false,System.getenv("CHEZ")!=null);RiftMesh.draw(k,new org.joml.Matrix4f(),B,bloom);
+   long t0=System.nanoTime();for(int i=0;i<20;i++){L.clear();RiftMesh.draw(k,new org.joml.Matrix4f(),B,bloom);}tot+=(System.nanoTime()-t0)/20;fr++;int n=0;Set<String> seen=new HashSet<>();
+   try(DataOutputStream o=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(p[0])))){for(V v:L){if(!seen.add(v.n))System.out.println("TYPE DEUX FOIS "+v.n);if(v.v.size()%4!=0)System.out.println("PAS DES QUADS "+v.n);o.writeByte(v.n.length());o.writeBytes(v.n);o.writeInt(v.v.size());n+=v.v.size();for(float[] q:v.v)for(float e:q){if(!Float.isFinite(e))throw new Error("nan "+v.n);o.writeFloat(e);}}}
+   if(fr<8)System.out.println(p[0]+" sommets "+n);}
+  System.out.printf("%d images, %.2f ms par image%n",fr,tot/1e6/fr);}}

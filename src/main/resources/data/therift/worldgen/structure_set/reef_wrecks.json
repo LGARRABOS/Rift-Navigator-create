@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "therift:reef_ship",
+      "weight": 4
+    },
+    {
+      "structure": "therift:reef_whale",
+      "weight": 4
+    },
+    {
+      "structure": "therift:reef_harbour",
+      "weight": 3
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 9,
+    "separation": 6,
+    "salt": 72026150
+  }
+}

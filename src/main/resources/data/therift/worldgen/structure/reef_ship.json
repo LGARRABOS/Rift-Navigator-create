@@ -1,0 +1,10 @@
+{
+  "type": "therift:reef_ruin",
+  "biomes": [
+    "therift:rift_reefs"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "ruin": "ship"
+}

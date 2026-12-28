@@ -160,10 +160,16 @@ public final class Shipwreck {
     /** Raison pour laquelle aucun vaisseau ne peut faire naufrage (ni la chance monter), ou null. */
     @Nullable
     static String idle(MinecraftServer server) {
+        return idle(server, false);
+    }
+
+    /** {@code forced} : un naufrage force par commande n'attend pas la mort du dragon. */
+    @Nullable
+    private static String idle(MinecraftServer server, boolean forced) {
         if (!RiftConfig.SHIPWRECK_ENABLED.get()) {
             return "disabled in the config";
         }
-        if (!NaturalRifts.dragonDefeated(server)) {
+        if (!forced && !NaturalRifts.dragonDefeated(server)) {
             return "the Ender Dragon has not been defeated";
         }
         if (server.getLevel(RiftWorld.LEVEL) == null) {
@@ -175,13 +181,14 @@ public final class Shipwreck {
     /** La faille de depart s'ouvre : tirage secret, et tronçons de l'aire charges d'avance s'il est mauvais. */
     public static void onDeparture(MinecraftServer server, ServerSubLevel ship) {
         final ServerLevel rift = server.getLevel(RiftWorld.LEVEL);
-        if (idle(server) != null || rift == null) {
+        final boolean forced = ShipwreckData.get(server).forced;
+        if (idle(server, forced) != null || rift == null) {
             return;
         }
         if (!LandingPlan.hasRoom(rift, LandingPlan.shape(ship, ShipGroup.of(ship)), ShipwreckData.get(server))) {
             return;
         }
-        if (DRAWS.computeIfAbsent(ship.getUniqueId(), id -> draw(server)).wreck()) {
+        if (DRAWS.computeIfAbsent(ship.getUniqueId(), id -> draw(server)).wreck() || forced) {
             preload(rift);
         }
     }
@@ -203,10 +210,11 @@ public final class Shipwreck {
         final Draw early = DRAWS.remove(ship.getUniqueId());
         final ServerLevel rift = server.getLevel(RiftWorld.LEVEL);
         final Verdict normal = new Verdict(false, null, false);
-        if (idle(server) != null || rift == null) {
+        final ShipwreckData data = ShipwreckData.get(server);
+        final boolean forced = data.forced;
+        if (idle(server, forced) != null || rift == null) {
             return normal;
         }
-        final ShipwreckData data = ShipwreckData.get(server);
         final LandingPlan.Shape shape = LandingPlan.shape(ship, ShipGroup.of(ship));
         if (!LandingPlan.hasRoom(rift, shape, data)) {
             TheRift.LOGGER.info("Vaisseau {} trop grand ({} x {} x {}) ou plus de place sur l'aire : jamais devie", ship.getUniqueId(),
@@ -214,7 +222,6 @@ public final class Shipwreck {
             return normal;
         }
         final Verdict counted = new Verdict(true, null, false);
-        final boolean forced = data.forced;
         final Draw draw = forced ? new Draw(true, true) : early != null ? early : draw(server);
         if (!draw.wreck() || (!forced && crew(ship.getLevel(), ship).isEmpty())) {
             return counted;
@@ -288,6 +295,11 @@ public final class Shipwreck {
             }
         }
         DESCENTS.add(new Descent(shipId, landing, drop, holdTicks));
+        final List<ServerPlayer> watching = crew.stream().filter(p -> p.isAlive() && RiftWorld.isRift(p.level())).toList();
+        if (!watching.isEmpty()) {
+            final List<AABB> others = data.wrecks.entrySet().stream().filter(w -> !w.getKey().equals(shipId)).map(Map.Entry::getValue).toList();
+            WreckScene.play(rift, watching, landing.box(), others, drop, millis / 50, holdTicks - millis / 50, Descent.falls(drop));
+        }
 
         final Vec3 center = landing.box().getCenter().add(0, drop, 0);
         final RiftEntity arrival = RiftContent.RIFT.get().create(rift);
@@ -367,6 +379,23 @@ public final class Shipwreck {
             this.holdTicks = holdTicks;
         }
 
+        /** Vitesse au tick suivant (blocs/s), a cette hauteur au-dessus de la pose. */
+        static double faster(double speed, double left) {
+            return Math.min(Math.min(speed + ACCELERATION / 20, MAX_SPEED), Math.sqrt(2 * BRAKING * Math.max(0, left)) + TOUCH_SPEED);
+        }
+
+        /** Hauteur prevue a chaque tick de la chute, pour la camera. */
+        static List<Double> falls(double drop) {
+            final List<Double> heights = new ArrayList<>();
+            double left = drop, speed = 0;
+            while (left > 0.06 && heights.size() < MAX_DESCENT_TICKS) {
+                speed = faster(speed, left);
+                left -= speed / 20;
+                heights.add(Math.max(0, left));
+            }
+            return heights;
+        }
+
         /** Vrai quand c'est fini. */
         boolean tick(ServerLevel rift) {
             final ServerSubLevel main = WreckNail.find(rift, ship);
@@ -387,7 +416,7 @@ public final class Shipwreck {
                     land(rift, plan);
                     return true;
                 }
-                speed = Math.min(Math.min(speed + ACCELERATION / 20, MAX_SPEED), Math.sqrt(2 * BRAKING * Math.max(0, left)) + TOUCH_SPEED);
+                speed = faster(speed, left);
                 height = left;
             }
             final PhysicsPipeline pipeline = pipeline(rift);
@@ -733,7 +762,11 @@ public final class Shipwreck {
         final ShipwreckData data = ShipwreckData.get(server);
         data.forced = true;
         data.setDirty();
-        return idle(server);
+        return idle(server, true);
+    }
+
+    public static boolean underWay(MinecraftServer server) {
+        return ShipwreckData.get(server).expedition != null;
     }
 
     public static boolean stop(MinecraftServer server) {
@@ -746,7 +779,7 @@ public final class Shipwreck {
 
     public static String status(MinecraftServer server) {
         final ShipwreckData data = ShipwreckData.get(server);
-        final String idle = idle(server);
+        final String idle = idle(server, data.forced);
         final StringBuilder text = new StringBuilder(String.format(java.util.Locale.ROOT, "Shipwreck chance %.1f %%%s, %s",
                 chance(server) * 100, data.forced ? ", next jump forced" : "", idle == null ? "active" : "inactive: " + idle));
         if (data.expedition != null) {

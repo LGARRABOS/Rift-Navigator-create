@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "therift:cooked_rift_fish"
+    "therift:cooked_rift_fish",
+    "therift:cooked_reef_angelfish"
   ]
 }

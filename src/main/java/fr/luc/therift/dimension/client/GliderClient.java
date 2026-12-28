@@ -66,9 +66,30 @@ public final class GliderClient {
     private GliderClient() {
     }
 
+    static boolean isOpen() {
+        return gliding;
+    }
+
+    /** Porte par le planeur ou le grappin, ou vient de lacher le grappin. */
+    static boolean lifted() {
+        return gliding || pulled || openFor > 0;
+    }
+
+    /** Fin d'une scene qui l'a coupe en plein vol : il se rouvre seul, comme en sortie de grappin. */
+    static void reopen() {
+        openFor = AFTER_GRAPPLE;
+    }
+
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Pre event) {
         if (!(event.getEntity() instanceof LocalPlayer player)) {
+            return;
+        }
+        if (SceneHold.active()) {
+            // fige par une scene : le serveur a deja replie le planeur
+            gliding = pulled = launched = slung = false;
+            openFor = unconfirmed = presses = 0;
+            sinceTap = DOUBLE_TAP + 1;
             return;
         }
         final Vec3 v = player.getDeltaMovement();
