@@ -277,6 +277,7 @@ public class StoneWatcher extends RiftMonster {
     }
 
     private void slam(ServerLevel server, Vec3 at) {
+        fr.luc.therift.dimension.temple.TempleTrials.slam(server, at);
         playSound(SoundContent.GUARDIAN_SLAM.get(), 1.4f, 1.3f);
         for (int i = 0; i < 24; i++) {
             final double a = i * Math.PI / 12;

@@ -4,12 +4,12 @@
 module.exports=function exterieur(m){const{put,at,air,box,vn,r,pick,TOP,LOW,CX,FZ,GY,ROC,SA,AR,DAL,LA,GR}=m;
 let X0=110,X1=362,Y0=1,Y1=m.SY-2,Z0=60,Z1=364,W=X1-X0,D=Z1-Z0;const bornes=(a,b,c,d)=>{X0=a;X1=b;Z0=c;Z1=d;W=X1-X0;D=Z1-Z0};const CH='minecraft:coal_block';
 // ---- la montagne : plus haute au-dessus du temple, plus profonde dessous
-for(let z=Z0;z<Z1;z++)for(let x=X0;x<X1;x++){const d=Math.hypot((x-CX)/58,(z-148)/66);const bras=Math.max(0,1-Math.abs(Math.abs(x-CX)-46)/26)*Math.max(0,1-Math.max(0,z-FZ)/42);if(d<1.15&&z<=FZ-1||bras>.02&&z>FZ-20){const e=vn(x/9,z/9,3)*9+vn(x/4,z/4,4)*3,t=TOP[z*832+x],hh=Math.min(172,Math.round(Math.max(z>FZ+2?0:Math.abs(x-CX)<36&&z>FZ-34?Math.max(158-Math.abs(x-CX)*.12+e*.8,150):162-d*d*56+e,bras>.02?t+(152-t)*Math.min(1,bras*1.35)+e*.7-4:0)));
+for(let z=Z0;z<Z1;z++)for(let x=X0;x<X1;x++){const d=Math.hypot((x-CX)/58,(z-138)/72);const bras=Math.max(0,1-Math.abs(Math.abs(x-CX)-46)/(Math.abs(x-CX)>46?38:26))*Math.max(0,1-Math.max(0,z-FZ)/42)*Math.max(0,Math.min(1,(z-FZ+58)/40));if(d<1.15&&z<=FZ-1||bras>.02&&z>FZ-58){const e=vn(x/9,z/9,3)*9+vn(x/4,z/4,4)*3,t=TOP[z*832+x],hh=Math.min(172,Math.round(Math.max(z>FZ+2?0:Math.abs(x-CX)<36&&z>FZ-34?Math.max(158-Math.abs(x-CX)*.12+e*.8,150):162-d*d*56+e,bras>.02?t+(152-t)*Math.min(1,bras*1.35)+e*.7-4:0)));
  if(hh>t+1)for(let y=Math.max(t,Y0);y<Y1;y++)if(/log|leaves|wood/.test(at(x,y,z)||''))air(x,y,z);if(hh>t||t<0)for(let y=Math.max(t,86);y<=hh;y++)if(!/log|leaves/.test(at(x,y,z)||''))put(x,y,z,y==hh?'rift_grass_block':y>hh-3?'rift_dirt':ROC);
  if(d>=1.15)continue;const lo=t<0?88:LOW[z*832+x],bb=Math.round(20+d**4*75+vn(x/7,z/7,8)*16);for(let y=bb;y<=Math.max(lo,t<0?90:lo);y++)if(!at(x,y,z))put(x,y,z,ROC)}}
 // ---- la gorge
 const P=[[196,250],[201,270],[222,282],[236,304],[262,312],[284,330],[312,338],[340,346]];const pts=[];for(let i=0;i<P.length-1;i++)for(let k=0;k<24;k++){const t=k/24,p=[P[i-1]||P[i],P[i],P[i+1],P[i+2]||P[i+1]];pts.push([0,1].map(c=>.5*(2*p[1][c]+(p[2][c]-p[0][c])*t+(2*p[0][c]-5*p[1][c]+4*p[2][c]-p[3][c])*t*t+(3*p[1][c]-p[0][c]-3*p[2][c]+p[3][c])*t*t*t)))}
-const gd=(x,z)=>{let m=99,i=0;for(let k=0;k<pts.length;k++){const d=Math.hypot(x-pts[k][0],z-pts[k][1]);if(d<m){m=d;i=k}}return[m,i]};
+const gd=(x,z)=>{return[99,0];let m=99,i=0;for(let k=0;k<pts.length;k++){const d=Math.hypot(x-pts[k][0],z-pts[k][1]);if(d<m){m=d;i=k}}return[m,i]};
 const cir=(x,z)=>Math.hypot((x-CX)/36,(z-226)/29)+(vn(x/7,z/7,5)-.5)*.16;
 const wet=(x,z)=>Math.abs(x-CX)>6&&cir(x,z)<.86&&z>214;
 for(let z=Z0;z<Z1;z++)for(let x=X0;x<X1;x++){const t=TOP[z*832+x],c=cir(x,z);let[m,i]=gd(x,z);const w=4.2+vn(x/6,z/6,9)*2.6+(i>150?1.5:0)+(i<26?(26-i)*.28:0);const top=Math.max(t,GY)+26;const inC=c<1&&z>FZ;if(!inC&&m>w+4)continue;
@@ -19,9 +19,9 @@ for(let z=Z0;z<Z1;z++)for(let x=X0;x<X1;x++){const t=TOP[z*832+x],c=cir(x,z);let
 // parois : lierre
 for(let k=0;k<11000;k++){const x=X0+1+(r()*(W-2)|0),z=Z0+1+(r()*(D-2)|0),y=GY+4+(r()*30|0);if(z<FZ+3&&Math.abs(x-CX)<29)continue;if(gd(x,z)[0]>10&&cir(x,z)>1.1)continue;if(at(x,y,z))continue;for(const[f,i,j]of[['north',0,-1],['south',0,1],['west',-1,0],['east',1,0]])if(/stone|dirt|grass_block/.test(at(x+i,y,z+j)||'')){for(let q=0;q<2+r()*6;q++)if(!at(x,y-q,z)&&/stone|dirt/.test(at(x+i,y-q,z+j)||''))put(x,y-q,z,'rift_ivy',{[f]:true});break}}
 // rigole de feu eteinte et braseros le long de la gorge
-const bras=(x,y,z,lit)=>{box(x-1,x+1,y,y,z-1,z+1,'polished_rift_slate');put(x,y+1,z,'riftstone_pillar',{axis:'y'});put(x,y+2,z,'riftstone_pillar',{axis:'y'});box(x-1,x+1,y+3,y+3,z-1,z+1,LA);put(x,y+4,z,'ember_brazier')};
-pts.forEach(([x,z],i)=>{if(i%2)return;const q=pts[Math.min(i+1,pts.length-1)],p=pts[Math.max(i-1,0)],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1;const nx=-dz/l,nz=dx/l;for(const e of[0,.5,1])put(Math.round(x+nx*2.6+dx*e*.5),GY,Math.round(z+nz*2.6+dz*e*.5),'ember_channel');if(i%2==0){const a=Math.round(x+nx*2.6),c=Math.round(z+nz*2.6);put(a+1,GY,c,'ember_channel');put(a,GY,c+1,'ember_channel')}});
-for(const i of[14,60,108,146]){const[x,z]=pts[i],q=pts[i+1],dx=q[0]-x,dz=q[1]-z,l=Math.hypot(dx,dz);const nx=-dz/l,nz=dx/l;bras(Math.round(x-nx*3.6),GY+1,Math.round(z-nz*3.6),0)}
+const bras=(x,y,z)=>{put(x,y-1,z,'polished_rift_slate');put(x,y,z,'polished_rift_slate');for(const[i,j,f]of[[1,0,'west'],[-1,0,'east'],[0,1,'north'],[0,-1,'south']])put(x+i,y,z+j,'polished_rift_slate_stairs',{facing:f,half:'bottom',shape:'straight',waterlogged:false});put(x,y+1,z,'riftstone_pillar',{axis:'y'});put(x,y+2,z,GR);put(x,y+3,z,'ember_brazier')};
+if(0)pts.forEach(([x,z],i)=>{if(i%2)return;const q=pts[Math.min(i+1,pts.length-1)],p=pts[Math.max(i-1,0)],dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1;const nx=-dz/l,nz=dx/l;for(const e of[0,.5,1])put(Math.round(x+nx*2.6+dx*e*.5),GY,Math.round(z+nz*2.6+dz*e*.5),'ember_channel');if(i%2==0){const a=Math.round(x+nx*2.6),c=Math.round(z+nz*2.6);put(a+1,GY,c,'ember_channel');put(a,GY,c+1,'ember_channel')}});
+for(const i of[]){const[x,z]=pts[i],q=pts[i+1],dx=q[0]-x,dz=q[1]-z,l=Math.hypot(dx,dz);const nx=-dz/l,nz=dx/l;bras(Math.round(x-nx*3.6),GY+1,Math.round(z-nz*3.6),0)}
 const sol=(x,z)=>{let y=125;while(y>80&&!/stone|dirt|grass_block|slate/.test(at(x,y,z)||''))y--;return y};
 // ---- facade
 const PY=GY+9;
@@ -51,7 +51,6 @@ box(CX-29,CX+29,GY+1,Y1-1,FZ,FZ+26,null);
  for(const e of[-1,1])for(let x=-3;x<=3;x++)for(let y=-1;y<=1;y++)if(Math.abs(x)+Math.abs(y)*1.5<4){const X=e*9+x,d=Math.round(F(X,EY+y));for(let z=d;z<=d+3;z++)air(CX+X,EY+y,FZ+z);put(CX+X,EY+y,FZ+d,'ember_channel');m.yeux.push([CX+X,EY+y,FZ+d])}
  // bouche
  for(let x=-9;x<=9;x++)for(let y=GY+1;y<=113;y++){if(Math.hypot(x/7.4,(y-103.5)/8)<1||(y<103.5&&Math.abs(x)<7.4))for(let z=-7;z<=26;z++)air(CX+x,y,FZ+z)}
- for(let x=-6;x<=6;x+=2){const y=Math.round(103.5+8*Math.sqrt(1-(x/7.6)**2));for(let k=0;k<(Math.abs(x)==4?4:2);k++)for(const z of[8,9])put(CX+x,y-k,FZ+z,SA)}
  for(let i=0;i<8;i++)for(let x=-7;x<=7;x++){box(CX+x,CX+x,GY-2,GY+7-i,FZ+8+i,FZ+8+i,AR);st(CX+x,GY+8-i,FZ+8+i,'north');if(Math.abs(x)==7){put(CX+x,GY+9-i,FZ+8+i,'polished_rift_slate')}}box(CX-7,CX+7,GY-2,GY+8,FZ-6,FZ+7,DAL);
  // mains posees dans le bassin
  for(const e of[-1,1])for(let f=0;f<5;f++){const x=CX+e*(14+f*3.2),L=f==0?6:[0,9,10,9,7][f];for(let k=0;k<L;k++)for(let w=0;w<2;w++)for(let y=GY-1;y<=GY+3-(k>L-3?1:0)-(k>L-2?1:0);y++)put(Math.round(x)+w,y,FZ+16+k,PEAU(x,y,k));put(Math.round(x),GY+3,FZ+18,LA);put(Math.round(x)+1,GY+3,FZ+18,LA)}
@@ -59,6 +58,7 @@ box(CX-29,CX+29,GY+1,Y1-1,FZ,FZ+26,null);
 }
 // ---- la falaise enserre le visage
 const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+const sacres=new Set();                                                        // visage, mains, bras : on n'y touche plus
 {
  const VIS=new Set(),vk=(x,y,z)=>(x*512+y)*512+z;for(let x=CX-29;x<=CX+29;x++)for(let y=GY-1;y<=170;y++)for(let z=FZ;z<=FZ+30;z++)if(at(x,y,z)&&!/water/.test(at(x,y,z)))VIS.add(vk(x,y,z));
  const XC=56,ZC=16,ht=X=>X<28.4?126+41*Math.sqrt(1-(X/28.5)**2):0;
@@ -79,9 +79,9 @@ const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
  const PM=new Map(),PR=(x,y)=>{const k=x*512+y;let v=PM.get(k);if(v===undefined)PM.set(k,v=prof(x,y));return v};
  const BR=new Set(),PEAUX=(x,y,z)=>{const a=vn(x/5+z*.37,y/5-z*.21,31),b=vn(x/3+z*.37,y/3-z*.21,32);return a>.7?'mossy_riftstone':b>.72||r()<.1?'cobbled_rift_slate':'rift_slate'};
  // on ouvre la fente : l'ancienne paroi droite collee aux joues disparait
- for(let x=CX-62;x<=CX+62;x++){const X=Math.abs(x-CX);if(X<30)continue;for(let z=FZ;z<FZ+32;z++){if(cir(x,z)>1.62+vn(z/5,X/5,89)*.12)continue;let bas=0;for(let y=GY+1;y<Y1-2;y++)if(z>FZ+PR(x,y)+(vn(z/6,y/6,88)-.5)*3){if(at(x,y,z))air(x,y,z);if(y<GY+3)bas=1}if(bas)for(let y=GY-1;y<=GY;y++)put(x,y,z,'rift_water',{level:0})}}
+ for(let x=CX-62;x<=CX+62;x++){const X=Math.abs(x-CX);if(X<30)continue;for(let z=FZ;z<FZ+32;z++){if(cir(x,z)>1.62+vn(z/5,X/5,89)*.12)continue;let bas=0;for(let y=GY+1;y<Y1-2;y++)if(z>FZ+PR(x,y)+(vn(z/6,y/6,88)-.5)*3+sm((X-46)/17)**1.4*(26+(y-GY)*.12)*(X>59||y>GY+3?1:.6)+(X>46?(vn(x/3,y/4+z/5,87)-.5)*5:0)){if(at(x,y,z))air(x,y,z);if(y<GY+3)bas=1}if(bas)for(let y=GY-1;y<=GY;y++)put(x,y,z,'rift_water',{level:0})}}
  // montagne derriere et au-dessus
- for(let x=CX-66;x<=CX+66;x++)for(let z=FZ-46;z<FZ+34;z++){if(x<X0||x>=X1)continue;const c=Math.min(Y1-2,Math.round(Math.max(cime(x,z),0)));const X=Math.abs(x-CX);
+ for(let x=CX-66;x<=CX+66;x++)for(let z=FZ-46;z<FZ+34;z++){if(x<X0||x>=X1)continue;const c=Math.min(Y1-2,Math.round(Math.max(cime(x,z)-sm((Math.abs(x-CX)-34+vn(z/9,x/9,78)*9)/30)*74-sm((FZ-26-z)/22)*40,0)));const X=Math.abs(x-CX);
   for(let y=GY-2;y<=c;y++){if(z<FZ-1){if(y>140&&!at(x,y,z)||/dirt|grass/.test(at(x,y,z)||'')&&y<c-1)put(x,y,z,roc(x,y,z))}else if(X<64&&z<=FZ+PR(x,y)&&!at(x,y,z))put(x,y,z,roc(x,y,z))}}
  { // epaules, bras, avant-bras : le geant sort de la montagne jusqu'au menton
   const seg=(p,q,ra,rb)=>{const n=26;for(let k=0;k<=n;k++){const t=k/n,cx=p[0]+(q[0]-p[0])*t,cy=p[1]+(q[1]-p[1])*t,cz=p[2]+(q[2]-p[2])*t,R=ra+(rb-ra)*t;for(let i=-Math.ceil(R);i<=R;i++)for(let j=-Math.ceil(R);j<=R;j++)for(let l=-Math.ceil(R);l<=R;l++)if(Math.hypot(i,j,l)<=R+(vn((cx+i)/4,(cy+j)/4+l*.2,90)-.5)*(ra>9?3.4:.8)+(ra>9?(vn((cx+i)/9,(cy+j)/9,84)-.5)*4:0))for(const e of[-1,1]){const x=Math.round(CX+e*cx)+i,y=Math.round(cy)+j,z=Math.round(cz)+l;if(Math.abs(x-CX)>10&&y>=GY-1&&!VIS.has(vk(x,y,z))){put(x,y,z,k%26==9&&ra<9&&Math.hypot(i,j,l)>R-1.6?'rift_slate':PEAUX(x,y,z));BR.add(vk(x,y,z))}}}};
@@ -104,9 +104,8 @@ const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
  for(let k=0;k<9000;k++){const x=CX-46+(r()*93|0),y=GY+8+(r()*90|0);let z=FZ+30;while(z>FZ-20&&!at(x,y,z))z--;if(!/stone|slate|brick|dirt/.test(at(x,y,z)||'')||at(x,y,z+1))continue;const X=Math.abs(x-CX);if(VIS.has(vk(x,y,z)))continue;if(vn(x/5,y/9,84)<.6)continue;for(let q=0;q<2+r()*8;q++)if(!at(x,y-q,z+1)&&/stone|slate|brick|dirt/.test(at(x,y-q,z)||''))put(x,y-q,z+1,'rift_ivy',{north:true})}
  // cascades dans leur ravine
  for(const e of[-1,1])for(let w=-1;w<=1;w++){const x=CX+e*XC+w,top=e<0?141:133;for(let y=GY+1;y<top+9;y++)for(let z=FZ+ZC;z<FZ+ZC+9;z++)if(!/leaves/.test(at(x,y,z)||'')||1)air(x,y,z);for(let y=top+1;y<top+7-Math.abs(w);y++)for(let z=FZ+3;z<FZ+ZC;z++)air(x,y,z);for(let z=FZ+3;z<FZ+ZC;z++){put(x,top-1,z,'riftstone');put(x,top,z,'rift_water',{level:0})}for(let y=GY-1;y<=top;y++){put(x,y,FZ+ZC,'rift_water',{level:8});if(!at(x,y,FZ+ZC-1))put(x,y,FZ+ZC-1,'riftstone')}
+  if(w==1)for(let z=FZ+2;z<FZ+ZC;z++)for(const b of z==FZ+2?[-2,-1,0,1,2]:[-2,2])for(let y=top;y>top-14;y--){const q=at(CX+e*XC+b,y,z);if(q&&!/water|leaves|grass$|flower|ivy|roots|fern/.test(q))break;put(CX+e*XC+b,y,z,y==top?['mossy_riftstone','riftstone','cobbled_riftstone']:'riftstone')} // berges : l'eau ne tombe que devant
   for(let i=-1;i<=1;i++)for(let z=FZ+ZC;z<FZ+ZC+13;z++){const X=x+i-e*Math.max(0,(z-FZ-ZC-7)>>1);put(X,GY,z,'rift_water',{level:0});for(let y=GY+1;y<GY+6;y++)if(z>FZ+ZC)air(X,y,z)}}
+ for(const k of VIS)sacres.add(k);for(const k of BR)sacres.add(k);
 }
-// cristaux dans la falaise
-for(const[x,y,z,q,l]of[[156,97,214,'rift_crystal_block',9],[160,97,220,'cyan_crystal_block',6],[236,97,216,'rift_crystal_block',8],[231,97,240,'cyan_crystal_block',6],[164,97,240,'rift_crystal_block',7],[230,97,221,'magenta_crystal_block',5]])for(let k=0;k<l;k++){const e=x<CX?1:-1,R=k<l*.5?1:0;box(x+(e*k*.35|0)-R,x+(e*k*.35|0)+R,y+k-1,y+k-1,z-R,z+R,q)}
-
-return{gorge:pts,bras,sol}};
+return{gorge:pts,sacres,bras,sol}};

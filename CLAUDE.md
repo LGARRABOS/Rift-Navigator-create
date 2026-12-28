@@ -46,6 +46,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     de Create donné par le minerai de zinc, ressources de la navigation et de la dimension mélangées dans
     `assets/therift` et `data/therift` (à trier par liste ou par source set au moment de la séparation).
 - Ne pas copier de code d'AeroPortals ni de Sable (licences PolyForm). Dimensional Sable est MIT.
+- **Blockbench est l'outil de tout l'art** (règle de Luc, 27 décembre 2026) : modèles, textures et animations se font dans les `.bbmodel`
+  (MCP `bbmodel`), puis sont exportés ou lus par le jeu. Plus d'animation écrite à la main dans le code (« le résultat est bien mieux sur Blockbench »).
 
 ## Architecture (voir le plan)
 
@@ -138,8 +140,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   de bloc (`EMITTER_BE` valide pour les trois blocs), `RiftEmitterBlockEntity.tier()`. `inspect` garde le meilleur
   emetteur ; `ShipState.emitterTier()` / `emitterProblem` (changer de dimension = tier 2, appele dans `validate` et
   `ServerViews`) ; tier 3 : pas de victimes dans `jump`, pas d'avertissement (`RiftPassengers.atRisk(player, tier)`).
-  Modeles `block/rift_emitter_t2(_frame|_crystal)` et t3 definitifs (fil des modeles, valides par Luc ; provisoires
-  dans `blockbench/backup/provisoires/`), cristal choisi par tier dans `EmitterBeamRenderer` (le cristal T3 a 4 eclats
+  Modeles `block/rift_emitter_t2(_frame|_crystal)` et t3 definitifs (fil des modeles, valides par Luc), cristal choisi par tier dans `EmitterBeamRenderer` (le cristal T3 a 4 eclats
   satellites qui tournent avec lui). VoxelShape : T1 et T2 identiques, T3 avec l'anneau avant elargi (1..15, z 0..5).
 - **Passage (vortex), remplace le sous-espace** (demande de Luc, 19 décembre 2026, d'après une vidéo de porte des
   étoiles) : plus de dimension `therift:subspace` ni de `SubspaceTransit` ; le saut est direct (`JumpService.jump`).
@@ -182,6 +183,21 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   source, textures intégrées comprises ; le jeu est exporté depuis eux, jamais l'inverse. Ne plus dessiner de texture ni de mouvement par script
   ou dans le code : un script peut seulement exporter depuis les `.bbmodel`. Existant à reprendre peu à peu : les textures de blocs, d'objets et
   de terrain viennent encore de scripts Python (`blockbench/*/*.py`) et de PNG, hors de tout `.bbmodel`.
+- **Nouveaux modèles riggés en cinématique inverse** (demande de Luc, 27 décembre 2026 ; les modèles existants restent tels quels). Exemple à suivre :
+  `blockbench/creatures/abyss_prowler.bbmodel` (Thibaud). Marche à suivre dans Blockbench 5 :
+  1. Un os `rig_root` qui porte tout ; sous lui le corps et, à part, les contrôles (null objects) : ainsi les pieds restent posés quand le corps bouge.
+  2. Chaque membre = **deux segments et un bout** : os du haut (`leg_front_left`), os du bas (`leg_front_left_lower`), groupe vide au bout
+     (`front_left_tip`). Les pivots sont aux articulations ; aucune échelle sur les parents de la chaîne.
+  3. Un null object `<membre>_ik` : cible = le bout, **racine renseignée** = l'os du haut, « verrouiller la rotation de la cible » si le pied
+     doit rester à plat. Un null object `<membre>_pole` devant le genou ou derrière le coude, choisi comme pôle.
+  4. On anime les contrôles (position) et le corps ; pas d'images clés de rotation sur les os de la chaîne, Blockbench les calcule.
+     Images clés numériques en Linear ou Catmull-Rom (pas de Bézier ni de Molang), rotations locales, deux membres ne partagent aucun os.
+  5. Pieds au sol = Y 0 sur les images clés d'appui : l'export en déduit la vitesse de marche (`gait_distance_per_cycle`).
+  6. **Peu de rigs** (règle de Luc, 28 décembre 2026 : « il ne faut pas abuser sur le nombre de rigs pour que ça ne soit pas trop compliqué à
+     animer », « je pense aux genoux et aux coudes ») : cinématique inverse seulement pour les jambes et les bras, une chaîne par membre qui plie
+     au genou ou au coude ; le reste (queue, tête, ailes, mâchoire, doigts, décors) en os simples animés à la main. Le moins de contrôles possible.
+- Export : `tools/blockbench_ik.py` (`bake_model`, de Thibaud) refait le calcul de Blockbench et l'écrit en rotations ordinaires sur une copie ;
+  le `.bbmodel` garde ses contrôles. `tools/make_guardian.py` et `tools/make_creature_clips.py` l'appellent pour tous les modèles. `tools/test_blockbench_ik.py` vérifie le calcul.
 - **Animations des créatures : dans Blockbench, plus dans le code**. Toute nouvelle animation ou retouche se fait en clips dans le `.bbmodel` (format de Thibaud : `animation.<id>.<clip>`, repère de
   Blockbench 5), puis le jeu joue les clips exportés ; le code ne garde que ce qui dépend du jeu en direct (regard, inclinaison, transparence).
   Le 27 décembre 2026, les formules de `CreatureAnimations` et `ReefDungeonClient` ont été recopiées en clips dans 23 `.bbmodel` par
@@ -460,6 +476,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Vu en jeu par Luc le même jour : l'effet lui plaît, « à utiliser pour les éléments de même logique ». Depuis (pas encore revu par lui) : dans The Rift, une
   faille montre toujours le monde normal (`Look.home`), et le ciel casse autour de l'œil du regard (`BrokenSky`, tout suit `Eye.age` ; aperçu
   `blockbench/faille/apercu/PrevSix.java`, image `docs/captures/oeil_ciel_brise.png`). Le menu reste sans cassure.
+  Même vitre (27 décembre 2026, accord de Luc ; dessinée hors du jeu avec le vrai code, image `docs/captures/cassure_trois_effets.png`, pas vue en jeu) : vortex du
+  naufrage (`RiftPassage.shatter`), œil de la voix et scène d'ouverture d'un biome (`RiftVoiceOverlay.drawBrokenEye`), éclair de tempête (`RiftStormClient.crack`,
+  0,7 s, sans morceaux). Tous passent par `BrokenSky` : à réutiliser pour tout nouvel effet de ce genre. Aperçu : `blockbench/faille/apercu/PrevTrois.java`.
   Règles de traversée et tailles inchangées. **Piège** : chaque couche a son propre type de rendu, demandé une seule fois par faille ; l'ordre en dépend.
   À voir en jeu : Distant Horizons, shaders, lueur de Veil, cadrage de la première traversée. Pas encore refaits : plans du trailer.
   Sources copiées dans `blockbench/faille`. Outils : `C:\Users\garra\work\rift-portail` (`tex.js` textures, `essai.js`, `planchev.js`, `animv.js` dessin avec le vrai code), images
@@ -479,7 +498,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `docs/captures/menu_titre.png`.
 - **Visuels de promotion (27 décembre 2026, demande de Luc, menu et logo validés par lui)** : `docs/promo` (logo, avatar, bannières, miniature, autocollants,
   éléments détourés), scripts et mode d'emploi dans `blockbench/promo`. La baleine est la mascotte : toujours au premier plan ; sur une bannière, faille
-  (sans vitre brisée, ouverte sur le monde normal comme au menu ; versions d'avant dans `docs/promo/anciens`), dirigeable bien visible et îles derrière ; dirigeable aussi sur le logo et l'avatar (demande de Luc). Logo validé par Luc : `therift_logo.png` (jar, 256 px) et `docs/curseforge/logo.png` (512 px) sont `logo_1024.png` réduit.
+  (sans vitre brisée, ouverte sur le monde normal comme au menu), dirigeable bien visible et îles derrière ; dirigeable aussi sur le logo et l'avatar (demande de Luc). Logo validé par Luc : `therift_logo.png` (jar, 256 px) et `docs/curseforge/logo.png` (512 px) sont `logo_1024.png` réduit.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
 
@@ -763,7 +782,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        console 3,3,3 ; émetteur 3,3,0 ; ancre de vaisseau-mère 3,3,3). Générateur : ballon affiché au moment du saut.
    - **Page CurseForge** (9 décembre 2026) : publication **uniquement sur CurseForge** (décision de Luc : pas
      Modrinth, à cause de leur règle sur l'IA). Tout est dans `docs/curseforge` : `PAGE.md` (champs, description,
-     changelog, dépendances, liste de captures à faire), `logo.png` (512 px, voir « Visuels de promotion » ; `tools/make_logo.ps1` dessinait l'ancien, ne plus le lancer),
+     changelog, dépendances, liste de captures à faire), `logo.png` (512 px, voir « Visuels de promotion »),
      `screenshots/` (3 captures de test recadrées). Jar 0.5.0-beta : 722 Ko, 626 entrées. Rien envoyé en ligne.
      `main` sur GitHub n'a que le jalon 1 : fusionner avant de publier.
 6. **The Rift, dimension de la faille** (en cours ; décisions de Luc du 19 décembre 2026, plan : section « Jalon 6 »).
@@ -1203,7 +1222,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - **Sans équipage, jamais de naufrage, mais la chance monte** (décision de Luc) : `judge` compte les joueurs vivants à bord au moment
        du saut, après la mort des passagers debout. `/rift wreck force` ignore la chance et l'équipage, pas les autres conditions.
      - Tirage secret dans `openDeparture` (tronçons de l'aire préchargés), gardé en mémoire jusqu'au saut. `Outcome.silent` : rien n'est dit
-       à bord avant que le vortex vire au rouge (`PassagePayload.wreck`, `RiftPassage.red`, entre 2,2 et 3,6 s).
+       à bord avant que le vortex vire au rouge (`PassagePayload.wreck`, `RiftPassage.red`, entre 3,1 et 3,6 s, quand la vitre éclate).
      - Pose : à plat, au quart de tour le plus proche, aligné sur la grille, hauteur calculée par colonne d'après les formes de collision.
        Vortex de 8 à 15 s, faille 45 blocs plus haut, descente à 14 blocs/s au plus puis freinée (5 s). L'emprise de chaque épave est
        sauvegardée : la place reste prise même quand elle est déchargée.
@@ -1447,6 +1466,36 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Mesuré : 2 à 4 ms par tick, `build` 23 s. Un tick à 49 ms juste après un long trajet vient du déchargement des tronçons de Minecraft, qui n'utilise que le temps libre.
      - Provisoire : sons du veilleur et de la forge (sons existants). Pas vu : rendu, écran de la forge, cinématiques, difficulté, saut sur les nuages par un vrai joueur.
        Le village est hors de vue dans la scène du sommet. Outils de test : `C:\Users\garra\work\rift-temple` (`lancef.sh`, `a*.py`, `bot/`).
+     - **V2 (même jour, retours de Luc après sa visite ; salles validées par lui sur images, vérifié au serveur avec de faux joueurs, pas vu en jeu ; protocole 18)**, remplace ce qui la contredit
+       ci-dessus :
+       - Plus de statues au parvis ni de dents. Chemin : du nez du dirigeable au temple par le nord, à mi-distance du bord et de l'aire de crash ; `voie.js` ne touche à
+         aucune colonne bâtie (l'ancien tracé éventrait le nez). Intérieur redessiné sur une grille de huit blocs, avec 22 blocs `temple_*` (`tools/make_temple_blocks.js`,
+         textures `blockbench/temple`) ; `habille()` d'`interieur.js` choisit le bloc selon sa place. **Laiton sculpté : toujours seul, jamais en ligne ni en plaque** (Luc).
+       - **Aucune énigme déjà vue dans un donjon** (règle de Luc ; montrer les signes des boss, oui). Les tuyaux (`TemplePipes`) sont remplacés par `TempleFlame` : porter une
+         braise de brasero en brasero (8 s, courir l'use trois fois plus vite), deux courants d'air l'éteignent. Flamme en main : `client/CarriedEmber`, `EmberPayload`.
+       - Salle du cœur dans une lanterne de verre sous l'île, visible d'en bas, incassable pour toujours (`TempleLayout.Shell`) : on n'y entre jamais du dehors.
+       - `/rift temple build` met aussi à jour l'ancien temple (`update.bin.gz`, écrit par `tools/temple_update.js` à partir des anciennes tuiles : ne remplace qu'un bloc connu d'une
+         ancienne version, 35 s). Une énigme finie le reste : `/rift temple reset` pour rejouer. Aucune micro-île au-dessus du temple (`MicroIslandFeature`).
+       - **À relancer après toute retouche**, dans `C:\Users\garra\work\rift-temple` : `suite.sh` (dont `intact.js` : zéro bloc du village changé), `flot.js` (eau qui s'échappe),
+         `routem.js`, `marche.js`, `lumn.js` ; puis `make_island.js` et `temple_update.js` (anciennes tuiles : `v2_tuiles`, `v1_tuiles`, `avant_tuiles`). Tests : `c1.py`, `b8.py`, `b9.py`.
+     - **Retours sur la V2 (même jour, premier lot ; vérifié au serveur, pas vu en jeu)** : route pavée de l'aire de crash au nez du dirigeable (`route` de `voie.js`, sans braseros ;
+       le chemin du temple reste à part). `index.js` finit par `menage` : ni feuillage sans tronc, ni souche, ni bout de terrain en l'air ; `amincir` retire les colonnes minces du cirque.
+       Les courants d'air emportent le joueur au bout du couloir (`TempleFlame.PUSH`, paquet de vitesse à chaque tick), sans dégâts. Marches finales sur deux blocs d'épaisseur.
+       Contrôle : `ctl.sh`, dont `flotte.js` (morceaux détachés).
+     - **Second lot (même jour, demandes de Luc ; vérifié au serveur avec de faux joueurs, images du trajet de la caméra contrôlées, pas vu en jeu ; protocole inchangé, monde déjà
+       exploré : `/rift temple build` à relancer)** :
+       - `TempleDoor` : porte de 11 x 17 dans la bouche (événement `entree`), qui s'ouvre quand un joueur est devant, 7 s. La bouche est creusée dans la roche, jamais à moins de quatre blocs
+         de la peau du visage. Scènes `ENTRANCE` et `CLIMB` (`TempleScene`), une fois par joueur ; ensuite, la montée est courte. `TempleClimb` : arrivé au pied par le passage, le joueur est
+         déplacé un tour sous le sommet quand l'écran est noir ; redescendre à pied ne le renvoie pas en haut. Au changement de lieu d'une scène, `SceneCamera` arrête le temps tant que le décor n'est pas
+         dessiné (2 s au plus) : le sommet reste visible près de 3 s même sur un PC lent. Pas pour la tombe du Gardien, lieu lointain que le serveur retire à heure fixe (`SceneView`).
+       - `TempleTrials` : une vasque ne prend qu'une fois son aile finie. Nuages : trois feux perchés. Flamme : les cinq relais brûlent ensemble (55 s chacun). Veilleurs : trois sceaux au sol que
+         seul leur coup de marteau rallume (ils reviennent tant qu'il en manque). Souffle : trois braises à ouvrir au clic, que le grand masque enflamme. Vasque touchée trop tôt : ce qui manque luit.
+       - `TempleDoor.missing` (clef de voûte pas en laiton sculpté) : île pas encore mise à jour, les ailes gardent les anciennes règles. Tests : `l3.py` à `l8.py`. `temple_update.js` lit
+         quatre anciennes versions au plus (`v3_tuiles` = premier lot) : pour une cinquième, changer la clé de `TempleCommands.read`.
+     - **Coupes droites (28 décembre 2026, captures de Luc, résultat validé par lui sur images ; pas vu en jeu)** : `tools/temple/rive.js` refait les deux rives du bassin (eau en courbe, berge en gradins, éboulis,
+       falaise des cascades en retrait) et le talus derrière la tête, sans toucher au visage. Entre les deux salles des veilleurs,
+       le mur ne fait plus qu'un bloc, juste sur la ligne de la grille (x = 248), et seul le portail avance : les niches restent entières. Un mur posé ailleurs que sur une ligne coupe une
+       travée ; une niche rétrécie avec un pilastre d'angle a été refusée par Luc. Contrôle : `droites.js` (coupes d'au moins 7 cases alignées), à relancer après toute retouche du terrain. Reste voulu : le creux du sommet.
    - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
      `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
      (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`
@@ -1641,8 +1690,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Livre « L'équipement de la faille » (demande de Luc, 24 décembre 2026) : 6 pages sur les effets des séries, `HANDBOOK` de `tools/make_journals.py` ;
        à coup sûr dans `warehouse` et `warehouse_parts`, et à l'établi (livre + cristal de faille). À mettre à jour si un effet change.
      - `fruit_platter` (2 baies de faille, baie lanterne, bulbe de brume, bol) ; recette de `rift_moss_block`, qui n'avait aucune source.
-     - Cris des neuf paisibles : faits par le fil des sons, voir « Cris des 9 créatures paisibles » dans les sons. `tools/creature_cries.py` :
-       ancien essai refusé.
+     - Cris des neuf paisibles : faits par le fil des sons, voir « Cris des 9 créatures paisibles » dans les sons.
      - Mesuré : 1 024 tronçons générés, 7 îlots à cœur sur 30 micro-îles ; quatre îlots (85 à 1 638 blocs) en mouvement, 0° d'inclinaison,
        passager porté au centième près, demi-tour contre un mur, arrêt devant un vaisseau puis reprise, cœur retiré, redémarrage, 1,6 ms par tick ; usure 20 contre 40 pour une pioche en
        fer ; planeur simulé sur un faux joueur.

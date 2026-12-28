@@ -52,6 +52,8 @@ public final class RiftWorld {
     public static final BlockPos LANDING = ISLAND_ORIGIN.offset(400, 98, 384);
     /** Colonie des naufrages, a 288 blocs a l'est de l'aire (repere precis : marqueur therift:village_spawn). */
     public static final BlockPos VILLAGE = LANDING.offset(288, 8, 0);
+    /** Milieu de la montagne et du parvis du temple cache. */
+    public static final BlockPos TEMPLE = new BlockPos(-204, 128, -199);
 
     private static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY =
             DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, TheRift.MOD_ID);

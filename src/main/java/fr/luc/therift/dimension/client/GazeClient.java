@@ -241,17 +241,15 @@ public final class GazeClient {
             return;
         }
         final float t = scene + partial;
-        final float open = smooth(t / OPENING) * (1 - smooth((t - LOOK) / (CLOSED - LOOK)));
         final float veil = smooth(t / OPENING) * (1 - smooth((t - CLOSED) / (END - CLOSED)));
         g.pose().pushPose();
         g.pose().translate(0, 0, 900);
         g.fillGradient(0, 0, w, h * 2 / 3, (int) (190 * veil) << 24 | 0x07030D, 0x0007030D);
         final int unit = h >= 300 ? 2 : 1;
         final int y = Math.max(h / 5, (RiftVoiceOverlay.EYE_H + 6) * unit + 4);
-        RiftVoiceOverlay.drawShards(g, w / 2, y, unit, t, veil);
-        if (t < CLOSED) {
-            RiftVoiceOverlay.drawEye(g, w / 2, y, unit, t, open);
-        }
+        // l'oeil se ferme, puis la vitre se recolle
+        RiftVoiceOverlay.drawBrokenEye(g, w / 2, y, unit, t, t * RiftVoiceOverlay.OPENING / OPENING, 1 - smooth((t - CLOSED) / (END - CLOSED)),
+                1 - smooth((t - LOOK) / (CLOSED - LOOK)));
         g.flush();
         g.pose().popPose();
     }
@@ -313,7 +311,7 @@ public final class GazeClient {
         final int glow = 0xF066F0;
         final float light = Math.min(1, Math.max(line * 0.16f + 0.3f * open, 0.55f * birth) + 0.5f * burst);
         final float wide = 66 * (0.35f + 0.65f * line) * (1 + 0.5f * burst), high = 42 * (0.35f + 0.65f * line) * (1 + 0.7f * burst);
-        final BrokenSky glass = new BrokenSky(buffer, m, center, right, up, age, time);
+        final BrokenSky glass = new BrokenSky((x, y, rgb, alpha) -> point(buffer, m, center, right, up, x, y, rgb, alpha), age, time);
         glass.behind();
         for (int i = 0; i < 24; i++) {
             final float a = Mth.TWO_PI * i / 24, b = Mth.TWO_PI * (i + 1) / 24;

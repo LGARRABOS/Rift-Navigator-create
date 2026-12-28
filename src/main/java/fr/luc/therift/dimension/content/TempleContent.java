@@ -26,7 +26,12 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -52,6 +57,7 @@ public final class TempleContent {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, TheRift.MOD_ID);
     private static final List<Supplier<? extends Item>> TAB_ORDER = new ArrayList<>();
 
+    private static DeferredBlock<Block> keystone;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty HEART = BooleanProperty.create("heart");
 
@@ -66,6 +72,26 @@ public final class TempleContent {
             () -> new HeartItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
     public static final DeferredHolder<MenuType<?>, MenuType<EmberForgeMenu>> FORGE_MENU = MENUS.register("ember_forge",
             () -> IMenuTypeExtension.create((id, inventory, buf) -> new EmberForgeMenu(id, inventory, buf.readBlockPos())));
+
+    // blocs de l'interieur ; ressources : tools/make_temple_blocks.js
+    static {
+        for (String name : new String[]{"temple_bricks", "cracked_temple_bricks", "mossy_temple_bricks", "temple_panel", "temple_pillar_base", "temple_pillar_capital",
+                "temple_tiles", "temple_paving", "temple_medallion", "temple_ceiling"}) {
+            block(name, () -> new Block(masonry()));
+        }
+        block("temple_pillar", () -> new RotatedPillarBlock(masonry()));
+        final DeferredBlock<Block> stone = block("temple_stone", () -> new Block(masonry())), plate = block("temple_brass_plate", () -> new Block(brass()));
+        block("temple_brass_trim", () -> new RotatedPillarBlock(brass()));
+        block("temple_stone_slab", () -> new SlabBlock(masonry()));
+        block("temple_stone_stairs", () -> new StairBlock(stone.get().defaultBlockState(), masonry()));
+        block("temple_stone_wall", () -> new WallBlock(masonry().forceSolidOn()));
+        block("temple_brass_trim_slab", () -> new SlabBlock(brass()));
+        block("temple_brass_trim_stairs", () -> new StairBlock(plate.get().defaultBlockState(), brass()));
+        keystone = block("temple_carved_brass", () -> new Block(brass()));
+        block("temple_lamp", () -> new Block(brass().lightLevel(s -> 15)));
+        block("temple_glass", () -> new TransparentBlock(brass().sound(SoundType.GLASS).noOcclusion().isValidSpawn((s, l, p, t) -> false)
+                .isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false)));
+    }
 
     private TempleContent() {
     }
@@ -84,6 +110,14 @@ public final class TempleContent {
 
     private static BlockBehaviour.Properties stone() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).requiresCorrectToolForDrops().strength(2.5f, 6f).sound(SoundType.DEEPSLATE_BRICKS);
+    }
+
+    private static BlockBehaviour.Properties masonry() {
+        return stone().mapColor(MapColor.TERRACOTTA_GRAY).sound(SoundType.TUFF_BRICKS);
+    }
+
+    private static BlockBehaviour.Properties brass() {
+        return stone().mapColor(MapColor.TERRACOTTA_YELLOW).sound(SoundType.COPPER);
     }
 
     private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> factory) {
@@ -179,5 +213,10 @@ public final class TempleContent {
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             lines.add(Component.translatable("item.therift.ember_heart.hint").withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    /** Laiton sculpte : la clef de voute de la grande porte. */
+    public static Block keystone() {
+        return keystone.get();
     }
 }

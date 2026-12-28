@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/temple_bricks_0",
+        "weight": 4
+      },
+      {
+        "model": "therift:block/temple_bricks_1",
+        "weight": 4
+      },
+      {
+        "model": "therift:block/temple_bricks_2",
+        "weight": 4
+      },
+      {
+        "model": "therift:block/temple_bricks_3",
+        "weight": 1
+      }
+    ]
+  }
+}

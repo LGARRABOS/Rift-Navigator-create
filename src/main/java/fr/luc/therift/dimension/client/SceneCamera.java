@@ -65,6 +65,8 @@ public final class SceneCamera {
     private static float lifted;
     private static int waited;
     private static boolean home;
+    /** Heure du monde ou le noir du changement de lieu a commence a durer plus que prevu ; -1 : pas encore. */
+    private static long stalled;
     /** Images de suite ou le decor etait pret. */
     private static int steady;
     /** Centre des troncons envoyes par le serveur, en troncons. */
@@ -132,6 +134,7 @@ public final class SceneCamera {
         lastNano = 0;
         moved = leaving = home = false;
         lifted = -1;
+        stalled = -1;
         waited = steady = 0;
         path = payload.cut() < 0 ? payload.keys() : payload.keys().stream().filter(k -> k.tick() < payload.cut()).toList();
         SceneHold.begin(SceneCamera::leave, payload.aboard());
@@ -166,6 +169,17 @@ public final class SceneCamera {
         if (due > age + DRIFT) {
             age = (int) Math.min(due, scene.length() + FADE);
         }
+        if (age > scene.cut() + CUT_BLACK && lifted < 0 && waitsForPlace(mc)) {
+            // la scene attend le decor sous le noir : le second lieu reste visible aussi longtemps que sur un PC rapide
+            if (stalled < 0) {
+                stalled = mc.level.getGameTime();
+            }
+            age = scene.cut() + CUT_BLACK;
+            origin = mc.level.getGameTime() - age;
+            if (mc.level.getGameTime() - stalled >= WAIT) {
+                lifted = age;
+            }
+        }
         if (scene.cut() >= 0 && !home && age >= scene.length()) {
             // retour au joueur : noir complet jusqu'a ce que son decor soit revenu
             if (before < scene.length()) {
@@ -185,6 +199,15 @@ public final class SceneCamera {
         if (age >= scene.length() + FADE || mc.level != level || mc.player == null || !mc.player.isAlive()) {
             stop();
         }
+    }
+
+    /**
+     * Le temps de la scene peut s'arreter a son changement de lieu : il y a quelque chose a voir ensuite, et le serveur ne montre pas un lieu
+     * lointain ({@code rift/SceneView}), qu'il retire a heure fixe.
+     */
+    private static boolean waitsForPlace(Minecraft mc) {
+        return scene.cut() >= 0 && !leaving && scene.length() - scene.cut() - CUT_BLACK > 2 * FADE && mc.player != null
+                && (!centered || Math.abs(centerX - mc.player.chunkPosition().x) <= 1 && Math.abs(centerZ - mc.player.chunkPosition().z) <= 1);
     }
 
     private static void stop() {

@@ -25,6 +25,8 @@
     "therift:cobbled_abyss_stone_stairs",
     "therift:reef_dungeon_brick_stairs",
     "therift:reef_dungeon_tile_stairs",
-    "therift:smooth_reef_dungeon_stone_stairs"
+    "therift:smooth_reef_dungeon_stone_stairs",
+    "therift:temple_stone_stairs",
+    "therift:temple_brass_trim_stairs"
   ]
 }

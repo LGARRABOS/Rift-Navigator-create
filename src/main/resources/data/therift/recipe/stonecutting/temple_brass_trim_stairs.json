@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:temple_brass_trim"
+  },
+  "result": {
+    "id": "therift:temple_brass_trim_stairs",
+    "count": 1
+  }
+}

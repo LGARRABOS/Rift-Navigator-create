@@ -61,10 +61,16 @@ public final class RiftPassage {
     private static long passageStart = -1;
     private static long minMillis;
     private static boolean otherLevel;
-    /** Saut devie : le vortex vire au rouge entre {@link #RED_FROM} et {@link #RED_TO} (secondes). */
+    /**
+     * Saut devie : la vitre se fissure a chaque {@link #JOLTS}, vole en eclats a {@link #RED_FROM}, et le vortex est rouge a {@link #RED_TO}
+     * (secondes).
+     */
     private static boolean wreck;
-    private static final float RED_FROM = 2.2f;
+    private static final float[] JOLTS = {1.7f, 2.2f, 2.65f};
+    private static final float RED_FROM = 3.1f;
     private static final float RED_TO = 3.6f;
+    /** Nombre de coups deja entendus. */
+    private static int jolts;
     private static int alarm;
     /** Monde et position de depart. */
     private static ClientLevel passageFrom;
@@ -85,6 +91,7 @@ public final class RiftPassage {
         minMillis = minDuration;
         otherLevel = changesLevel;
         wreck = diverted;
+        jolts = 0;
         alarm = 0;
         passageFrom = mc.level;
         startPos = mc.player == null ? Vec3.ZERO : mc.player.position();
@@ -147,6 +154,12 @@ public final class RiftPassage {
             if (red((now - passageStart) / 1000f) > 0f && mc.player != null && alarm++ % 14 == 0) {
                 mc.player.playNotifySound(fr.luc.therift.dimension.content.SoundContent.RIFT_WARNING.get(),
                         net.minecraft.sounds.SoundSource.AMBIENT, 1.0f, alarm % 28 == 1 ? 1.0f : 0.75f);
+            }
+            // un craquement par coup, puis le fracas
+            while (wreck && jolts <= JOLTS.length && now - passageStart >= 1000 * (jolts < JOLTS.length ? JOLTS[jolts] : RED_FROM)) {
+                final boolean last = jolts++ == JOLTS.length;
+                mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                        net.minecraft.sounds.SoundEvents.GLASS_BREAK, last ? 0.5f : 0.7f + 0.1f * jolts, last ? 1.0f : 0.5f));
             }
             // Minecraft aurait remplace l'ecran ouvert (console, inventaire...) par celui du chargement : on le ferme.
             if (otherLevel && mc.level != passageFrom && mc.screen != null && !(mc.screen instanceof ChatScreen)) {
@@ -247,6 +260,9 @@ public final class RiftPassage {
                 graphics.pose().translate(-w, -h, 0);
             }
             drawTunnel(graphics, seconds, red);
+            if (wreck) {
+                drawGlass(graphics, seconds);
+            }
             graphics.pose().popPose();
             if (red > 0f) {
                 drawWarning(graphics, seconds, red);
@@ -256,6 +272,78 @@ public final class RiftPassage {
             final int alpha = (int) (Mth.clamp(white, 0f, 1f) * 255);
             graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), (alpha << 24) | 0xE8F0FF);
         }
+    }
+
+    /**
+     * Saut devie : le vortex etait vu a travers une vitre. Elle se fissure en trois coups, puis ses morceaux volent vers le joueur et
+     * decouvrent le vortex rouge ; ceux des bords restent en place, fendus.
+     */
+    private static void drawGlass(GuiGraphics graphics, float seconds) {
+        if (seconds < JOLTS[0]) {
+            return;
+        }
+        graphics.flush();
+        final int w = graphics.guiWidth();
+        final int h = graphics.guiHeight();
+        final Matrix4f m = graphics.pose().last().pose();
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        shatter(buffer, m, w, h, seconds);
+        final MeshData mesh = buffer.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
+        RenderSystem.enableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableBlend();
+        final float flash = seconds < RED_FROM ? 0f : 1f - Mth.clamp((seconds - RED_FROM) / 0.35f, 0f, 1f);
+        if (flash > 0f) {
+            graphics.fill(-w, -h, 2 * w, 2 * h, ((int) (150 * flash) << 24) | 0xFFE0E8);
+        }
+    }
+
+    static void shatter(BufferBuilder buffer, Matrix4f m, int w, int h, float seconds) {
+        float reached = 0f;
+        for (float jolt : JOLTS) {
+            reached += 0.95f * smooth((seconds - jolt) / 0.12f);
+        }
+        // la vitre couvre tout l'ecran : 2,7 tailles d'oeil jusqu'aux coins
+        final float sx = w / 2f / 105f;
+        final float sy = h / 2f / 72f;
+        final BrokenSky glass = new BrokenSky((x, y, rgb, alpha) -> vertex(buffer, m, w / 2f + x * sx, h / 2f - y * sy,
+                (Mth.clamp((int) (255 * alpha), 0, 255) << 24) | rgb), 0f, seconds * 20f, reached) {
+            @Override
+            float away(int j, int k) {
+                final float chance = hash(j * 7 + k + 1, 5);
+                if (k >= 4 || k == 3 && chance < 0.45f) {
+                    return 0f;
+                }
+                // du centre vers les bords, vite puis de moins en moins
+                final float t = Mth.clamp((seconds - RED_FROM - 0.07f * k - 0.12f * chance) / 1.3f, 0f, 1f);
+                return 1f - (1f - t) * (1f - t);
+            }
+
+            @Override
+            boolean floats(int j, int k) {
+                return false;
+            }
+
+            @Override
+            float[] place(int j, int k, float u, float cx, float cy) {
+                // vers la camera : il s'ecarte du centre et grandit
+                final float near = 1f + (1.6f + 1.4f * hash(j * 7 + k + 1, 6)) * u;
+                return new float[]{cx * near, cy * near - 14f * u * u, 0.92f + 0.55f * u};
+            }
+        };
+        glass.hot = mix(0xE79BFF, 0xFF4030, smooth((seconds - JOLTS[1]) / 0.8f));
+        glass.pane = 0x5A6C94;
+        glass.hollow = false;
+        glass.behind();
+        glass.front();
     }
 
     /** Part de rouge (0 a 1) d'un saut devie. */

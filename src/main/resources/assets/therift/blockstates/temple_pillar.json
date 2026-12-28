@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "axis=y": [
+      {
+        "model": "therift:block/temple_pillar_0",
+        "weight": 11
+      },
+      {
+        "model": "therift:block/temple_pillar_1",
+        "weight": 1
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "therift:block/temple_pillar_0",
+        "x": 90,
+        "weight": 11
+      },
+      {
+        "model": "therift:block/temple_pillar_1",
+        "x": 90,
+        "weight": 1
+      }
+    ],
+    "axis=x": [
+      {
+        "model": "therift:block/temple_pillar_0",
+        "x": 90,
+        "y": 90,
+        "weight": 11
+      },
+      {
+        "model": "therift:block/temple_pillar_1",
+        "x": 90,
+        "y": 90,
+        "weight": 1
+      }
+    ]
+  }
+}

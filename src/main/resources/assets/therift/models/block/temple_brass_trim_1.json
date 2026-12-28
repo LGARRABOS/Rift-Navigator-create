@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "therift:block/temple_brass_trim_1",
+    "north": "therift:block/temple_brass_trim_1",
+    "south": "therift:block/temple_brass_trim_1",
+    "east": "therift:block/temple_brass_trim_1",
+    "west": "therift:block/temple_brass_trim_1",
+    "up": "therift:block/temple_brass_trim_1",
+    "down": "therift:block/temple_brass_trim_1"
+  }
+}

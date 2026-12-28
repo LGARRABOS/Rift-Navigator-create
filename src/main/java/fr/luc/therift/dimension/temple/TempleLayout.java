@@ -18,9 +18,12 @@ import java.util.Map;
 import java.util.zip.GZIPInputStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.fml.ModList;
 
 /**
@@ -43,11 +46,17 @@ final class TempleLayout {
     record Breath(String name, BlockPos mouth, int x0, int z0, int x1, int z1, int floor, int height, List<int[]> pillars) {
     }
 
-    /** Panneau de conduits a tourner : {@code along} vers les sorties, {@code in} rangee d'arrivee, {@code outs} rangees de sortie. */
-    record Panel(String name, BlockPos origin, Direction along, int width, int height, int in, int[] outs, List<BlockPos> source, List<List<BlockPos>> lines,
-                 Direction back) {
-        BlockPos cell(int c) {
-            return origin.relative(along, c % width).above(c / width);
+    /** Courant d'air entre deux murs, le long de z. */
+    record Draft(int x, int z0, int z1, int floor) {
+    }
+
+    /** Lanterne de verre sous l'ile : centre et rayon. */
+    record Shell(BlockPos center, int radius) {
+        /** Verre, armature et roche autour : le coeur ne s'atteint jamais par dehors. */
+        boolean has(BlockPos p) {
+            final double x = p.getX() - center.getX(), z = p.getZ() - center.getZ(), flat = Math.hypot(x, z);
+            final int y = p.getY() - center.getY();
+            return y < 0 ? Math.hypot(flat, y) <= radius + 4 : y <= 46 && flat <= radius + 6;
         }
     }
 
@@ -73,13 +82,19 @@ final class TempleLayout {
     private static TempleLayout instance;
 
     final Map<String, Gate> gates = new LinkedHashMap<>();
-    final List<BlockPos> bowls, hearth, shaft, summit, eyes, forgeLights;
+    final List<BlockPos> bowls, hearth, shaft, summit, eyes, forgeLights, relays, cloudFires, breathFires;
+    /** Anneaux de braise au sol de la seconde salle des veilleurs. */
+    final List<List<BlockPos>> seals = new ArrayList<>();
+    /** Grande porte fermee ; sa clef de voute dit si l'ile l'a deja. Pied de la cheminee, arrivee un tour sous le sommet. */
+    final Map<BlockPos, BlockState> door = new LinkedHashMap<>();
+    final BlockPos keystone, foot, landing;
     final List<List<BlockPos>> channels = new ArrayList<>();
     final List<Watcher> watchers = new ArrayList<>();
     final List<Breath> breaths = new ArrayList<>();
-    final List<Panel> panels = new ArrayList<>();
+    final List<Draft> drafts = new ArrayList<>();
     final List<Light> road = new ArrayList<>();
-    final BlockPos plinth, belvedere, entrance, nave, forge, chimney;
+    final Shell shell;
+    final BlockPos source, plinth, belvedere, entrance, nave, forge, chimney;
     /** Cases vides des salles ; les memes avec leurs murs. */
     final Mask rooms, walls;
 
@@ -147,20 +162,29 @@ final class TempleLayout {
             breaths.add(new Breath(s.get("nom").getAsString(), pos(s.getAsJsonArray("bouche")), b.get(0).getAsInt() + ox, b.get(1).getAsInt() + oz,
                     b.get(2).getAsInt() + ox, b.get(3).getAsInt() + oz, s.get("y").getAsInt() + oy, s.get("h").getAsInt(), pillars));
         });
-        o.getAsJsonArray("tuyaux").forEach(v -> {
-            final JsonObject t = v.getAsJsonObject();
-            final JsonArray outs = t.getAsJsonArray("sorties");
-            final int[] rows = new int[outs.size()];
-            for (int i = 0; i < rows.length; i++) {
-                rows[i] = outs.get(i).getAsInt();
+        relays = list(o.getAsJsonArray("relais"));
+        cloudFires = list(o.getAsJsonArray("feuxNuages"));
+        breathFires = list(o.getAsJsonArray("braises"));
+        o.getAsJsonArray("sceaux").forEach(s -> seals.add(list(s.getAsJsonArray())));
+        o.getAsJsonArray("grandePorte").forEach(c -> {
+            final JsonArray a = c.getAsJsonArray();
+            BlockState state = BuiltInRegistries.BLOCK.get(TheRift.id(a.get(3).getAsString())).defaultBlockState();
+            if (!a.get(4).getAsString().isEmpty()) {
+                state = state.setValue(BlockStateProperties.AXIS, Direction.Axis.byName(a.get(4).getAsString()));
             }
-            final List<List<BlockPos>> lines = new ArrayList<>();
-            t.getAsJsonArray("lignes").forEach(l -> lines.add(list(l.getAsJsonArray())));
-            final Direction along = Direction.byName(t.get("a").getAsString());
-            // le fond du panneau : au nord pour le petit, a l'est pour le grand
-            panels.add(new Panel(t.get("nom").getAsString(), pos(t.getAsJsonArray("o")), along, t.get("w").getAsInt(), t.get("h").getAsInt(),
-                    t.get("entree").getAsInt(), rows, list(t.getAsJsonArray("source")), lines, along.getAxis() == Direction.Axis.X ? Direction.NORTH : Direction.EAST));
+            door.put(pos(a), state);
         });
+        keystone = pos(o.getAsJsonArray("clef"));
+        foot = pos(o.getAsJsonArray("pied"));
+        landing = pos(o.getAsJsonArray("montee"));
+        source = pos(o.getAsJsonArray("source"));
+        final JsonArray winds = o.getAsJsonArray("courants");
+        for (int i = 0; i + 1 < winds.size(); i += 2) {
+            final BlockPos a = pos(winds.get(i).getAsJsonArray()), c = pos(winds.get(i + 1).getAsJsonArray());
+            drafts.add(new Draft(a.getX(), a.getZ(), c.getZ(), a.getY() - 2));
+        }
+        final JsonObject glass = o.getAsJsonObject("coque");
+        shell = new Shell(pos(glass.getAsJsonArray("c")), glass.get("r").getAsInt());
         o.getAsJsonArray("voie").forEach(v -> road.add(new Light(pos(v.getAsJsonArray()), v.getAsJsonArray().get(3).getAsInt())));
         plinth = pos(o.getAsJsonArray("socle"));
         belvedere = pos(o.getAsJsonArray("belvedere"));

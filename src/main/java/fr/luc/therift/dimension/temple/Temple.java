@@ -1,7 +1,6 @@
 package fr.luc.therift.dimension.temple;
 
 import fr.luc.therift.TheRift;
-import fr.luc.therift.dimension.content.MachineContent;
 import fr.luc.therift.dimension.content.ParticleContent;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.TempleContent;
@@ -70,7 +69,6 @@ public final class Temple {
     private static final Map<Long, List<Cell>> CELLS = new HashMap<>();
     /** Troncons a jour jusqu'a cette heure. */
     private static final Map<Long, Long> SETTLED = new HashMap<>();
-    private static final Set<Long> PIPES_SHOWN = new HashSet<>();
     private static final StoneWatcher[] STATUES = new StoneWatcher[64];
     /** Salles en plein combat : statues eveillees ; ticks sans personne. */
     private static final Map<String, List<StoneWatcher>> FIGHTS = new HashMap<>();
@@ -92,7 +90,6 @@ public final class Temple {
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Unload event) -> {
             if (event.getLevel() instanceof ServerLevel level && RiftWorld.isRift(level)) {
                 SETTLED.remove(event.getChunk().getPos().toLong());
-                PIPES_SHOWN.clear();
             }
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> forget());
@@ -101,7 +98,10 @@ public final class Temple {
     private static void forget() {
         CELLS.clear();
         SETTLED.clear();
-        PIPES_SHOWN.clear();
+        TempleFlame.forget();
+        TempleTrials.forget();
+        TempleDoor.forget();
+        TempleClimb.forget();
         FIGHTS.clear();
         EMPTY.clear();
         BURNT.clear();
@@ -117,10 +117,14 @@ public final class Temple {
 
     /** Murs et decor, incassables tant que la forge est froide ; coffres et blocs des joueurs se cassent. */
     public static boolean isProtected(ServerLevel level, BlockPos pos) {
+        final TempleData data = TempleData.get(level);
+        // la lanterne du coeur reste fermee pour toujours (demande de Luc, 27 decembre 2026)
+        if (data.built && TempleLayout.get().shell.has(pos) && !TempleLayout.get().rooms.has(pos)) {
+            return true;
+        }
         if (!TempleLayout.get().walls.has(pos)) {
             return false;
         }
-        final TempleData data = TempleData.get(level);
         return active(data) && !data.placed.contains(pos.asLong()) && !(level.getBlockState(pos).getBlock() instanceof AbstractChestBlock);
     }
 
@@ -177,6 +181,21 @@ public final class Temple {
             final double far = plan.channels.get(i).stream().mapToDouble(p -> heart.distanceTo(Vec3.atCenterOf(p))).max().orElse(0);
             for (BlockPos p : plan.channels.get(i)) {
                 light(p, "bowl_" + i, 20 + (int) ((far - heart.distanceTo(Vec3.atCenterOf(p))) * 3), channel);
+            }
+        }
+        for (int i = 0; i < plan.relays.size(); i++) {
+            light(plan.relays.get(i), "relais_" + i, 0, brazier);
+        }
+        for (int i = 0; i < plan.cloudFires.size(); i++) {
+            light(plan.cloudFires.get(i), "nuage_" + i, 0, brazier);
+        }
+        for (int i = 0; i < plan.breathFires.size(); i++) {
+            light(plan.breathFires.get(i), "braise_" + i, 0, brazier);
+        }
+        for (int i = 0; i < plan.seals.size(); i++) {
+            final List<BlockPos> ring = plan.seals.get(i);
+            for (int k = 0; k < ring.size(); k++) {
+                light(ring.get(k), "sceau_" + i, 2 * k, channel);
             }
         }
         plan.hearth.forEach(p -> light(p, NAVE, (int) (heart.distanceTo(Vec3.atCenterOf(p)) * 5), channel));
@@ -245,7 +264,7 @@ public final class Temple {
     }
 
     /** Un evenement arrive dans {@code delay} ticks ; sans effet s'il est deja arrive. */
-    private static boolean start(ServerLevel level, String event, int delay) {
+    static boolean start(ServerLevel level, String event, int delay) {
         final TempleData data = TempleData.get(level);
         if (data.has(event)) {
             return false;
@@ -256,7 +275,8 @@ public final class Temple {
         return true;
     }
 
-    private static void stop(ServerLevel level, String event) {
+    /** Oublie un evenement : son decor s'eteint. */
+    static void stop(ServerLevel level, String event) {
         final TempleData data = TempleData.get(level);
         if (data.events.remove(event) != null) {
             data.setDirty();
@@ -302,7 +322,6 @@ public final class Temple {
             return;
         }
         if (now % 20 == 0) {
-            pipes(level, data, false);
             statues(level, data);
             plinth(level, data);
         }
@@ -312,6 +331,10 @@ public final class Temple {
                 players(level, p -> p.position().distanceTo(Vec3.atCenterOf(plan.summit.get(4))) < 4.5 && hasHeart(p)).stream().findFirst().ifPresent(p -> summit(level));
             }
         }
+        TempleDoor.tick(level, data);
+        TempleClimb.tick(level);
+        TempleTrials.tick(level, data);
+        TempleFlame.tick(level, data);
         plan.breaths.forEach(b -> breath(level, data, b));
     }
 
@@ -331,7 +354,7 @@ public final class Temple {
         use(event);
     }
 
-    /** Vasques, conduits, socle et sommet ; appele aussi pour le clic gauche. */
+    /** Vasques, braises, socle et sommet ; appele aussi pour le clic gauche. */
     public static void use(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player) || !RiftWorld.isRift(level) || player.isSpectator()
                 || event.isCanceled() || !isNear(level, event.getPos())) {
@@ -344,7 +367,7 @@ public final class Temple {
         boolean done = true;
         if (bowl >= 0) {
             if (event.getHand() == InteractionHand.MAIN_HAND) {
-                bowl(level, data, bowl);
+                bowl(level, data, player, bowl);
             }
         } else if (pos.equals(plan.plinth)) {
             if (event.getHand() == InteractionHand.MAIN_HAND) {
@@ -352,8 +375,12 @@ public final class Temple {
             }
         } else if (plan.summit.contains(pos) && !data.has(SUMMIT) && hasHeart(player)) {
             summit(level);
+        } else if (plan.cloudFires.contains(pos) || plan.breathFires.contains(pos)) {
+            if (event.getHand() == InteractionHand.MAIN_HAND) {
+                TempleTrials.use(level, data, pos);
+            }
         } else {
-            done = event.getHand() == InteractionHand.MAIN_HAND ? turn(level, data, pos) : isPipe(plan, pos);
+            done = event.getHand() == InteractionHand.MAIN_HAND ? TempleFlame.use(level, data, player, pos) : pos.equals(plan.source) || plan.relays.contains(pos);
         }
         if (done) {
             event.setCanceled(true);
@@ -362,18 +389,23 @@ public final class Temple {
     }
 
     /** Une vasque se rallume a la main, une fois l'epreuve de son aile passee. */
-    private static void bowl(ServerLevel level, TempleData data, int i) {
+    private static void bowl(ServerLevel level, TempleData data, ServerPlayer player, int i) {
         final BlockPos pos = TempleLayout.get().bowls.get(i);
         if (data.has("bowl_" + i)) {
             return;
         }
-        if (i == 1 && !data.has("flame") || i == 2 && !data.has("won_veilleurs_2")) {
+        if (i == 1 && !TempleFlame.carries(player) || !TempleTrials.done(level, data, i)) {
+            TempleTrials.hint(level, data, i);
             particles(level, ParticleTypes.SMOKE, Vec3.atCenterOf(pos).add(0, 0.3, 0), 8, 0.2, 0.01);
             sound(level, pos, SoundContent.PUZZLE_WRONG.get(), 0.7f, 0.9f);
             return;
         }
         start(level, "bowl_" + i, 0);
-        start(level, "sortie_" + i, 30);
+        if (i == 0) {
+            start(level, "retour", 30);
+        } else if (i == 1) {
+            TempleFlame.give(player);
+        }
         sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 1.5f, 1f);
         particles(level, ParticleTypes.FLAME, Vec3.atCenterOf(pos).add(0, 0.6, 0), 30, 0.3, 0.05);
         for (int k = 0; k < 4; k++) {
@@ -387,88 +419,6 @@ public final class Temple {
         fr.luc.therift.dimension.rift.Cinematic.later(level, 170, () -> {
             sound(level, TempleLayout.get().nave, SoundContent.DUNGEON_DOOR_OPEN.get(), 3f, 0.8f);
         });
-    }
-
-    // ------------------------------------------------------------------ conduits
-
-    private static boolean isPipe(TempleLayout plan, BlockPos pos) {
-        return plan.panels.stream().anyMatch(p -> index(p, pos) >= 0);
-    }
-
-    private static int index(TempleLayout.Panel panel, BlockPos pos) {
-        for (int c = 0; c < panel.width() * panel.height(); c++) {
-            if (panel.cell(c).equals(pos)) {
-                return c;
-            }
-        }
-        return -1;
-    }
-
-    private static boolean turn(ServerLevel level, TempleData data, BlockPos pos) {
-        for (TempleLayout.Panel panel : TempleLayout.get().panels) {
-            final int c = index(panel, pos);
-            if (c < 0) {
-                continue;
-            }
-            if (!data.has("solved_" + panel.name())) {
-                final int[] arms = data.arms.get(panel.name());
-                arms[c] = TemplePipes.turn(arms[c]);
-                data.setDirty();
-                sound(level, pos, SoundContent.PUZZLE_TURN.get(), 0.8f, 1f);
-                pipes(level, data, true);
-            }
-            return true;
-        }
-        return false;
-    }
-
-    /** Pose les conduits et leur lueur, et ouvre ce qu'ils alimentent. */
-    private static void pipes(ServerLevel level, TempleData data, boolean turned) {
-        for (TempleLayout.Panel panel : TempleLayout.get().panels) {
-            final long chunk = ChunkPos.asLong(panel.origin());
-            if (!ready(level, panel) || !turned && !PIPES_SHOWN.add(chunk ^ panel.name().hashCode())) {
-                continue;
-            }
-            final int w = panel.width(), h = panel.height();
-            final int[] arms = data.arms.computeIfAbsent(panel.name(), n -> {
-                data.setDirty();
-                return TemplePipes.make(w, h, panel.in(), panel.outs(), w > 3 ? 14 : 5, level.random);
-            });
-            final boolean[] lit = TemplePipes.flow(w, h, panel.in(), arms);
-            for (int c = 0; c < arms.length; c++) {
-                pipe(level, panel, panel.cell(c), arms[c], lit[c]);
-            }
-            panel.source().forEach(p -> pipe(level, panel, p, 0b0101, true));
-            boolean all = true;
-            for (int i = 0; i < panel.outs().length; i++) {
-                final boolean on = TemplePipes.reaches(w, panel.outs()[i], arms, lit);
-                all &= on;
-                panel.lines().get(i).forEach(p -> pipe(level, panel, p, 0b0101, on));
-                // petit panneau : une grille ; grand : le feu, la grille du fond, le pont
-                final String fed = panel.outs().length == 1 ? "conduits_1" : new String[]{"flame", "grille", "pont"}[i];
-                if (on) {
-                    if (start(level, fed, 0)) {
-                        sound(level, panel.lines().get(i).getLast(), SoundContent.DUNGEON_MECHANISM_REPAIRED.get(), 1.2f, 1f + i * 0.1f);
-                    }
-                } else {
-                    stop(level, fed);
-                }
-            }
-            if (all && start(level, "solved_" + panel.name(), 0)) {
-                sound(level, panel.origin(), SoundContent.PUZZLE_SOLVED.get(), 1.5f, 1f);
-            }
-        }
-    }
-
-    /** Tous les troncons du panneau et de ses lignes sont charges : poser un conduit ailleurs figerait le serveur. */
-    private static boolean ready(ServerLevel level, TempleLayout.Panel panel) {
-        return level.isLoaded(panel.cell(0)) && level.isLoaded(panel.cell(panel.width() * panel.height() - 1))
-                && panel.source().stream().allMatch(level::isLoaded) && panel.lines().stream().allMatch(line -> line.stream().allMatch(level::isLoaded));
-    }
-
-    private static void pipe(ServerLevel level, TempleLayout.Panel panel, BlockPos pos, int arms, boolean lit) {
-        level.setBlock(pos, TemplePipes.pipe(MachineContent.RIFT_CONDUIT_T2.get().defaultBlockState(), arms, panel.along()), STILL);
-        level.setBlock(pos.relative(panel.back()), TempleContent.EMBER_CHANNEL.get().defaultBlockState().setValue(TempleContent.LIT, lit), STILL);
     }
 
     // ------------------------------------------------------------------ veilleurs
@@ -493,6 +443,7 @@ public final class Temple {
             statue.sleep(slot.yaw());
             STATUES[i] = statue;
             level.addFreshEntity(statue);
+            particles(level, ParticleContent.RIFT_DUST_PUFF.get(), statue.position().add(0, 1.2, 0), 16, 0.6, 0.03);
         }
     }
 
@@ -559,6 +510,11 @@ public final class Temple {
         }
         if (fight.stream().allMatch(w -> w.isDeadOrDying())) {
             FIGHTS.remove(room);
+            // tant qu'un sceau est eteint, d'autres veilleurs reprennent leur place : il faut leur marteau
+            if (room.equals("veilleurs_2") && !TempleTrials.sealed(level, data)) {
+                TempleTrials.hint(level, data, 2);
+                return;
+            }
             start(level, "won_" + room, 0);
             sound(level, BlockPos.containing(middle(room)), SoundContent.PUZZLE_SOLVED.get(), 2f, 0.8f);
             if (gate != null) {
@@ -605,6 +561,9 @@ public final class Temple {
             sound(level, b.mouth(), SoundContent.GUARDIAN_AMBIENT.get(), 1.5f, 1.3f);
             BURNT.clear();
         }
+        if (t == REST + WARNING && b.name().equals("grand")) {
+            TempleTrials.breathed(level, data);
+        }
         if (t >= REST && t < REST + WARNING && t % 3 == 0) {
             particles(level, ParticleTypes.SMALL_FLAME, mouth, 3, 0.7, 0.02);
         }
@@ -628,7 +587,7 @@ public final class Temple {
             if (!p.isCreative() && !p.isSpectator() && p.isAlive() && !BURNT.contains(p) && exposed(b, p.position())
                     && p.getY() < b.floor() + b.height() && p.getY() > b.floor() - 1.5) {
                 BURNT.add(p);
-                if (p.hurt(level.damageSources().inFire(), b.name().equals("petit") ? 3 : 6)) {
+                if (p.hurt(level.damageSources().inFire(), 6)) {
                     p.igniteForSeconds(2);
                 }
             }
@@ -755,9 +714,8 @@ public final class Temple {
 
     // ------------------------------------------------------------------ debug
 
-    /** Tout recommence, comme dans un monde neuf (les coffres ne se remplissent pas). */
-    static void reset(ServerLevel level) {
-        final TempleData data = TempleData.get(level);
+    /** Les murs viennent d'etre poses : statues, feux et portes se remettent d'accord avec l'etat du temple. */
+    static void rebuilt() {
         FIGHTS.values().forEach(f -> f.forEach(StoneWatcher::discard));
         for (StoneWatcher statue : STATUES) {
             if (statue != null) {
@@ -765,8 +723,13 @@ public final class Temple {
             }
         }
         forget();
+    }
+
+    /** Tout recommence, comme dans un monde neuf (les coffres ne se remplissent pas). */
+    static void reset(ServerLevel level) {
+        final TempleData data = TempleData.get(level);
+        rebuilt();
         data.events.clear();
-        data.arms.clear();
         data.taken = false;
         data.regrows = 0;
         data.setDirty();

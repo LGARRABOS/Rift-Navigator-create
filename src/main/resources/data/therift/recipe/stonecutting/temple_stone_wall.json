@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "therift:temple_stone"
+  },
+  "result": {
+    "id": "therift:temple_stone_wall",
+    "count": 1
+  }
+}

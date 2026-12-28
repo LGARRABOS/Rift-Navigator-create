@@ -143,7 +143,7 @@ public final class CrashIsland {
      * Y du plus haut bloc de l'ile de crash dans la colonne (x, z), d'apres les tuiles (meme pas encore posees), ou
      * {@link Integer#MIN_VALUE} hors de l'ile. Sert aux micro-iles, pour ne jamais toucher l'ile.
      */
-    static int islandTop(StructureTemplateManager manager, int x, int z) {
+    public static int islandTop(StructureTemplateManager manager, int x, int z) {
         final int lx = x - RiftWorld.ISLAND_ORIGIN.getX(), lz = z - RiftWorld.ISLAND_ORIGIN.getZ();
         if (lx < 0 || lz < 0 || lx >= RiftWorld.ISLAND_SX || lz >= RiftWorld.ISLAND_SZ) {
             return Integer.MIN_VALUE;

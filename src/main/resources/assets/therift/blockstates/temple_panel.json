@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/temple_panel_0",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/temple_panel_1",
+        "weight": 1
+      }
+    ]
+  }
+}

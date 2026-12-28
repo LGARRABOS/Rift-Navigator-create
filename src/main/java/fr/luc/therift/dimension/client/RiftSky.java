@@ -225,6 +225,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         horizonVeil(m, RiftFog.forest, 0.52f, 1.05f);
         veil(m, RiftFog.abyss);
         veil(m, Mth.clamp(RiftStormClient.felt(level, partialTick) * 2.5f, 0f, 1f));
+        RiftStormClient.cracks(m, cam, level, partialTick);
         // l'oeil apres tous les voiles : on ne doit jamais etre rejete sans l'avoir vu, meme en pleine tempete
         GazeClient.sky(m, cam, partialTick);
         RenderSystem.disableBlend();

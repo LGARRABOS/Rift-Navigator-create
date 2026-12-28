@@ -11,6 +11,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from blockbench_ik import bake_model  # noqa: E402  (cinématique inverse de Blockbench, outil de Thibaud)
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'blockbench', 'creatures')
 OUT = os.path.join(ROOT, 'src/main/resources/assets/therift/animations/creature')
@@ -36,6 +39,8 @@ def r(v):
 def export(name):
     with open(os.path.join(SRC, name + '.bbmodel'), encoding='utf8') as fh:
         m = json.load(fh)
+    # Contrôles de cinématique inverse : Blockbench calcule les rotations des os de la chaîne, absentes du fichier.
+    m = bake_model(m)
     if int(m.get('meta', {}).get('format_version', '4').split('.')[0]) < 5:
         raise ValueError(f'{name} : format Blockbench < 5, repère non géré')
     bones = {g['name'] for g in m.get('groups', [])}

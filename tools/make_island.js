@@ -24,7 +24,7 @@ const TILE = 64;
 // Ile agrandie le 20 decembre 2026 (demande de Luc) : cotes doubles (surface x 4), village deux fois plus loin.
 // L'aire (128 x 128) et la colonie gardent leur taille ; K multiplie les distances du relief autour de l'aire.
 const K = 2;
-const SX = 832, SY = 200, SZ = 768, SV = 176;   // SV : plafond du village et des cotes d'origine ; le temple monte plus haut
+const SX = 832, SY = 216, SZ = 768, SV = 176;   // SV : plafond du village et des cotes d'origine ; le temple monte plus haut
 const BASE = 96;                       // niveau du fond de l'aire (y local)
 const AREA = { x: 400, z: 384, half: 64 };
 const VILLAGE = { x: AREA.x + 144 * K, z: AREA.z, y: BASE + 8 };
@@ -481,7 +481,7 @@ fixSlabs();
 
 // ===== Temple cache dans la montagne du nord-ouest (tools/temple, demande de Luc du 27 decembre 2026) =====
 // Pose en dernier : il recouvre la montagne et trace la voie des braseros jusqu'au village. Ecrit aussi, pour le jeu,
-// data/therift/temple : layout.json (salles, portes, feux...), interior.bits.gz (cases vides) et changed.bits.gz (cases a refaire dans un monde deja genere).
+// data/therift/temple : layout.json (salles, portes, feux...), interior.bits.gz (cases vides). Ensuite, tools/temple_update.js prepare la mise a jour des mondes deja generes.
 {
     const loot = (id, table) => compound([[STR, 'id', str('minecraft:' + id)], [STR, 'LootTable', str('therift:chests/crash_island/' + table)]]);
     const { plan, m } = require('./temple/index.js')({ SX, SY, SZ, nom: (x, y, z) => W.get(x, y, z),
@@ -501,7 +501,7 @@ fixSlabs();
     plan.forgeFeux = forge.cell.filter(([x, y, z]) => /ember_(channel|brazier)$/.test(W.get(x, y, z) || ''));
     const gz = (f, b) => { const o = zlib.gzipSync(b, { level: 9 }); fs.writeFileSync(path.join(DIR, f), o); return (o.length / 1024 | 0) + ' Ko'; };
     fs.writeFileSync(path.join(DIR, 'layout.json'), JSON.stringify(plan));
-    console.log('temple : interieur', gz('interior.bits.gz', bits), ', cases changees', gz('changed.bits.gz', Buffer.from(m.touche.buffer)), ', boite', plan.box.join(' '));
+    console.log('temple : interieur', gz('interior.bits.gz', bits), ', boite', plan.box.join(' '));
 }
 
 // --- ecriture des tuiles ---

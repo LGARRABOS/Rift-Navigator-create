@@ -1,0 +1,69 @@
+package fr.luc.therift.dimension.temple;
+
+import fr.luc.therift.dimension.rift.RiftVoice;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Montee de la cheminee (demande de Luc, 27 decembre 2026 : trop longue a pied) : qui arrive au pied par le passage voit la montee, et se retrouve
+ * un tour sous le sommet. Qui redescend du sommet a pied n'est pas renvoye en haut : il faut etre repasse par le passage.
+ */
+final class TempleClimb {
+    private static final double INSIDE = 6.4;
+
+    private static final Set<UUID> COMING = new HashSet<>();
+    /** Joueur vers tick du serveur ou l'ecran est noir. */
+    private static final Map<UUID, Integer> LIFTED = new HashMap<>();
+
+    private TempleClimb() {
+    }
+
+    static void forget() {
+        COMING.clear();
+        LIFTED.clear();
+    }
+
+    static void tick(ServerLevel level) {
+        final BlockPos foot = TempleLayout.get().foot;
+        final int now = level.getServer().getTickCount();
+        for (UUID id : List.copyOf(LIFTED.keySet())) {
+            if (!(level.getPlayerByUUID(id) instanceof ServerPlayer p) || !p.isAlive()) {
+                LIFTED.remove(id);
+            } else if (now >= LIFTED.get(id) || !RiftVoice.frozen(p)) {
+                LIFTED.remove(id);
+                place(level, p);
+            }
+        }
+        if (now % 2 != 0) {
+            return;
+        }
+        for (ServerPlayer p : level.players()) {
+            final double x = p.getX() - foot.getX() - 0.5, z = p.getZ() - foot.getZ() - 0.5, y = p.getY() - foot.getY();
+            if (p.isSpectator() || !p.isAlive() || y < -1 || y > 5 || Math.abs(x) > 8 || z > 24) {
+                COMING.remove(p.getUUID());
+            } else if (z > 9 && Math.abs(x) < 3) {
+                COMING.add(p.getUUID());
+            } else if (Math.hypot(x, z) < INSIDE && p.onGround() && COMING.contains(p.getUUID()) && !RiftVoice.listening(p)) {
+                COMING.remove(p.getUUID());
+                LIFTED.put(p.getUUID(), now + TempleScene.climb(p));
+            }
+        }
+    }
+
+    /** Un tour d'escalier sous le sommet, face a la montee. */
+    private static void place(ServerLevel level, ServerPlayer player) {
+        final BlockPos to = TempleLayout.get().landing;
+        player.stopRiding();
+        player.resetFallDistance();
+        player.teleportTo(level, to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 0, 0);
+        player.setDeltaMovement(Vec3.ZERO);
+    }
+}

@@ -180,7 +180,8 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         // ile de crash : ses tuiles ne sont posees qu'a la decoration de chaque troncon, on lit donc leur empreinte ;
         // jamais au-dessus de l'aire d'atterrissage ni de la colonie
         if (RiftWorld.inIsland(cx, cz, reach + COAST)) {
-            if (near(cx, cz, RiftWorld.LANDING, LANDING_FREE) || near(cx, cz, RiftWorld.VILLAGE, VILLAGE_FREE)) {
+            if (near(cx, cz, RiftWorld.LANDING, LANDING_FREE) || near(cx, cz, RiftWorld.VILLAGE, VILLAGE_FREE)
+                    || near(cx, cz, RiftWorld.TEMPLE, TEMPLE_FREE)) {
                 return false;
             }
             final var manager = level.getLevel().getStructureManager();
@@ -508,7 +509,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
     }
 
     /** Rayons gardes libres au-dessus de l'aire d'atterrissage (128 x 128) et de la colonie. */
-    private static final int LANDING_FREE = 100, VILLAGE_FREE = 90;
+    private static final int LANDING_FREE = 100, VILLAGE_FREE = 90, TEMPLE_FREE = 90;
 
     private static boolean near(int x, int z, BlockPos center, int radius) {
         final long dx = x - center.getX(), dz = z - center.getZ();

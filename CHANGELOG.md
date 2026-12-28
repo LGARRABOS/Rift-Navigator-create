@@ -10,13 +10,24 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   Tide Fountain that repairs gear, and four cutscenes. Reef islands you already explored do not get one.
 - The glider and the grapple are now made on the starting island, at the ember forge of the village workshop. The forge is cold: relight it
   with the ember heart, hidden in a temple inside the north-west mountain of the crash island. Their old recipes are gone.
-- New temple: a gorge, a giant stone face, four wings that each teach one thing (clouds, conduits, stone watchers, breath), a descent and a
+- New temple: a gorge, a giant stone face, four wings that each teach one thing (clouds, a flame to carry, stone watchers, breath), a descent and a
   way out at the summit. No boss. A trail of braziers lights up all the way to the village.
 - New creature: the Stone Watcher, a statue that wakes when you come close.
+- Temple, second version: rebuilt interior with its own set of 22 temple blocks, a new flame-carrying room instead of the conduits, a glass lantern
+  under the island around the heart, no more statues or teeth. The trail now goes through the village side and stops at the nose of the airship
+  (it used to tear it open). `/rift temple build` also updates a temple from the first version and repairs the airship.
+- Temple, after the first visits: a paved road from the crash site to the village again, drafts that really throw you down the corridor (no damage), and no
+  more floating leaves, stumps or rocks around the temple, the glass lantern and the last staircase.
+- Temple: a colossal door in the mouth of the stone face that opens as you arrive, a scene when you enter and another for the final climb, which now takes
+  you almost to the top. The four wings are longer: three fires above the clouds, five braziers burning together, seals only a watcher's hammer can light,
+  embers for the great mask to kindle.
+- Temple: natural banks on both sides of the pool, a softer mountain behind the head, and a properly finished corner in the watchers' wing.
 - Worlds already started: `/rift temple build` (operators, with `debug.testCommands` on) adds the temple, the trail and the forge, once.
 - Rifts redrawn: the sky cracks like glass, pieces break off and float, then the air tears open on the islands of the world beyond, which
   shift as you move. Threads stitch the tear shut when it closes. Crossing rules are unchanged.
 - Inside The Rift, rifts now show the Overworld. The eye that watches closed biomes breaks the sky like glass when it appears, and a storm no longer hides it.
+- The same breaking glass now appears in the vortex of a diverted ship, which shatters as it turns red, around the eye of the voice, and for an
+  instant in the sky behind each rift storm lightning.
 - `/rift wreck force` no longer needs the Ender Dragon to be defeated.
 - New title screen: an airship entering a huge rift, with its own buttons and music. The button in the top right corner switches between it
   and Minecraft's title screen, and your choice is remembered (`therift-client.toml`).

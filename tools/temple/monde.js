@@ -13,7 +13,7 @@ module.exports=function monde(brut){const{SX,SY,SZ}=brut;let sd=23;
  const TOP=new Int16Array(SX*SZ).fill(-1),LOW=new Int16Array(SX*SZ).fill(-1);
  // hauteur du sol, sans arbres ni plantes
  for(let z=0;z<SZ;z++)for(let x=0;x<SX;x++){let y=SY-1;while(y>=0&&(!at(x,y,z)||/log|leaves|wood|grass$|flower|mushroom|fern|carpet|ivy|roots/.test(at(x,y,z))))y--;TOP[z*SX+x]=y;if(y>=0){let b=0;while(!at(x,b,z))b++;LOW[z*SX+x]=b}}
- return{SX,SY,SZ,r,pick,put,at,air,box,vn,h3,TOP,LOW,inb,touche,props:(x,y,z)=>brut.props(x,y,z),yeux:[],CX:196,FZ:200,GY:96,
+ return{SX,SY,SZ,r,pick,put,at,air,box,vn,h3,TOP,LOW,inb,touche,props:(x,y,z)=>brut.props(x,y,z),yeux:[],CX:196,FZ:200,GY:112,
   ROC:['riftstone','riftstone','riftstone','riftstone','cobbled_riftstone','mossy_riftstone'],SA:'crystal_sandstone',
   AR:['rift_slate_bricks','rift_slate_bricks','rift_slate_bricks','cobbled_rift_slate','polished_rift_slate'],
   DAL:['polished_rift_slate','polished_rift_slate','rift_slate_bricks','cobbled_rift_slate'],LA:'brass_hull_plating',GR:'engraved_brass'}};

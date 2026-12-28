@@ -9,13 +9,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Etat du temple cache : ce qui s'est passe et quand (heure du jeu), orientation des conduits, blocs poses par les joueurs. */
+/** Etat du temple cache : ce qui s'est passe et quand (heure du jeu), blocs poses par les joueurs. */
 final class TempleData extends SavedData {
     private static final String FILE = "therift_temple";
+    /** Version du temple : la deuxieme (27 decembre 2026 au soir) est seize blocs plus haut, avec d'autres salles. */
+    private static final int LAYOUT = 2;
 
     /** Evenement vers heure du jeu ; les feux et les portes en decoulent. */
     final Map<String, Long> events = new HashMap<>();
-    final Map<String, int[]> arms = new HashMap<>();
     final LongSet placed = new LongOpenHashSet();
     /** Le temple existe dans ce monde (une ile generee avant lui ne l'a pas). */
     boolean built;
@@ -34,25 +35,34 @@ final class TempleData extends SavedData {
 
     private static TempleData load(CompoundTag tag, HolderLookup.Provider registries) {
         final TempleData data = new TempleData();
-        final CompoundTag events = tag.getCompound("events"), arms = tag.getCompound("arms");
+        final CompoundTag events = tag.getCompound("events");
         events.getAllKeys().forEach(k -> data.events.put(k, events.getLong(k)));
-        arms.getAllKeys().forEach(k -> data.arms.put(k, arms.getIntArray(k)));
         for (long p : tag.getLongArray("placed")) {
             data.placed.add(p);
         }
         data.built = tag.getBoolean("built");
         data.taken = tag.getBoolean("taken");
         data.regrows = tag.getLong("regrows");
+        if (tag.getInt("layout") < LAYOUT) {
+            // premiere version du temple : le nouveau n'est pas encore pose, et ses epreuves recommencent si la forge est froide
+            data.built = false;
+            data.placed.clear();
+            if (data.has("forge")) {
+                data.events.put("retour", 0L);
+            } else {
+                data.events.clear();
+                data.taken = false;
+            }
+        }
         return data;
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        final CompoundTag times = new CompoundTag(), turns = new CompoundTag();
+        final CompoundTag times = new CompoundTag();
         events.forEach(times::putLong);
-        arms.forEach((k, v) -> turns.putIntArray(k, v.clone()));
         tag.put("events", times);
-        tag.put("arms", turns);
+        tag.putInt("layout", LAYOUT);
         tag.putLongArray("placed", placed.toLongArray());
         tag.putBoolean("built", built);
         tag.putBoolean("taken", taken);

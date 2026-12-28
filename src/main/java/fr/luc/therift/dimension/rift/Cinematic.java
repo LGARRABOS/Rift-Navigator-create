@@ -28,8 +28,8 @@ public final class Cinematic {
         ARRIVAL, CROSSING,
         /** Donjon des recifs : le lac se vide, reveil et defaite de chaque Ermite. */
         REEF_LAKE, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY,
-        /** Temple de l'ile de crash : sommet embrase ; forge du village rallumee. */
-        SUMMIT, FORGE,
+        /** Temple de l'ile de crash : grande porte, montee de la cheminee, sommet embrase ; forge du village rallumee. */
+        ENTRANCE, CLIMB, SUMMIT, FORGE,
         /** Naufrage : se joue a chaque fois. */
         WRECK
     }
@@ -91,7 +91,7 @@ public final class Cinematic {
         for (ServerPlayer player : players) {
             mark(player, id, true);
             PacketDistributor.sendToPlayer(player, scene);
-            RiftVoice.stage(player, wait + scene.length() + AFTER + (scene.cut() < 0 ? 0 : SceneView.EXTRA));
+            RiftVoice.stage(player, wait + scene.length() + AFTER + (scene.cut() < 0 ? 0 : 2 * SceneView.EXTRA));
         }
         TheRift.LOGGER.info("Cinematique {} : {} joueur(s), {} ticks", id, players.size(), scene.length());
     }

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/temple_brass_plate_0",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/temple_brass_plate_1",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/temple_brass_plate_2",
+        "weight": 1
+      }
+    ]
+  }
+}

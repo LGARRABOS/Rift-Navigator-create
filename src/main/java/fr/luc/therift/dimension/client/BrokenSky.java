@@ -1,16 +1,19 @@
 package fr.luc.therift.dimension.client;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.util.Mth;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /**
- * La vitre du ciel qui casse autour de l'oeil du regard ({@link GazeClient}), dans le style des failles ({@link RiftMesh}) : fissures par
- * a-coups, morceaux du milieu qui tombent et laissent un trou noir, puis eclats projetes quand l'oeil s'ouvre. Tout depend de l'age
- * de l'oeil : quand il se defait, les morceaux reviennent et la vitre se referme.
+ * La vitre qui casse, dans le style des failles ({@link RiftMesh}) : fissures par a-coups, morceaux du milieu qui tombent et laissent un trou
+ * noir, puis eclats projetes. Autour de l'oeil du regard ({@link GazeClient}) et de celui de la voix ({@link RiftVoiceOverlay}), tout depend de
+ * l'age de l'oeil : quand il se defait, les morceaux reviennent et la vitre se referme. Sert aussi au vortex d'un naufrage
+ * ({@link RiftPassage}) et aux eclairs de tempete ({@link RiftStormClient}), qui donnent eux-memes l'etendue des fissures.
  */
-final class BrokenSky {
+class BrokenSky {
+    /** Pose un point de couleur ; x vers la droite, y vers le haut, l'oeil faisant 100 de large. */
+    interface Painter {
+        void point(float x, float y, int rgb, float alpha);
+    }
+
     private static final int SECTORS = 19;
     /** Rayon des anneaux, en tailles d'oeil ; le trou s'arrete au deuxieme. */
     private static final float[] RINGS = {0, 0.6f, 1.16f, 1.6f, 2.1f, 2.7f};
@@ -19,24 +22,32 @@ final class BrokenSky {
     private static final float[] JOLTS = {0, 9, 21, GazeClient.WIDE - 1}, STEPS = {0.75f, 0.75f, 0.6f, 1.1f};
     private static final int RIM = 0xFFF0FF, HOT = 0xE79BFF, VOID = 0x0A0412, SKY = 0x7A55A8;
 
-    private final BufferBuilder buffer;
-    private final Matrix4f m;
-    private final Vector3f center, right, up;
+    private final Painter painter;
     private final float age, time, spread;
+    /** Force de tout le dessin, couleur de la lueur des fissures et des morceaux detaches. */
+    float strength = 1;
+    int hot = HOT, pane = SKY;
+    /** Trou noir derriere les morceaux tombes ; faux : on voit ce qu'il y a derriere la vitre. */
+    boolean hollow = true;
 
-    BrokenSky(BufferBuilder buffer, Matrix4f m, Vector3f center, Vector3f right, Vector3f up, float age, float time) {
-        this.buffer = buffer;
-        this.m = m;
-        this.center = center;
-        this.right = right;
-        this.up = up;
+    BrokenSky(Painter painter, float age, float time) {
+        this(painter, age, time, spread(age));
+    }
+
+    /** @param spread rayon atteint par les fissures, en tailles d'oeil */
+    BrokenSky(Painter painter, float age, float time, float spread) {
+        this.painter = painter;
         this.age = age;
         this.time = time;
+        this.spread = spread;
+    }
+
+    private static float spread(float age) {
         float reached = 0;
         for (int i = 0; i < JOLTS.length; i++) {
             reached += STEPS[i] * GazeClient.smooth((age - JOLTS[i]) / 5);
         }
-        spread = reached;
+        return reached;
     }
 
     /** Trou et vitre fissuree, derriere l'oeil. */
@@ -46,11 +57,13 @@ final class BrokenSky {
                 final float gone = GazeClient.smooth(away(j, k) * 6);
                 if (gone > 0) {
                     final float[][] c = cell(j, k);
-                    quad(c, VOID, 0.9f * gone, 0.9f * gone);
-                    if (k == HOLE - 1) {
+                    if (hollow) {
+                        quad(c, VOID, 0.9f * gone, 0.9f * gone);
+                    }
+                    if (hollow && k == HOLE - 1) {
                         // lueur sur la cassure
                         final float[] a = mid(c[3], c[0], 0.3f), b = mid(c[2], c[1], 0.3f);
-                        quad(new float[][]{c[3], c[2], b, a}, HOT, 0.45f * gone, 0);
+                        quad(new float[][]{c[3], c[2], b, a}, hot, 0.45f * gone, 0);
                     }
                 }
             }
@@ -82,30 +95,41 @@ final class BrokenSky {
         for (int j = 0; j < SECTORS; j++) {
             for (int k = 0; k < RINGS.length - 1; k++) {
                 final float u = away(j, k);
-                final boolean stays = k >= HOLE || RiftSky.hash(j * 7 + k, 72) < 0.35f;
+                final boolean stays = floats(j, k);
                 final float life = u <= 0 ? 0 : stays ? 1 : 1 - GazeClient.smooth((u - 0.45f) / 0.55f);
                 if (life <= 0.01f) {
                     continue;
                 }
                 final float[][] c = cell(j, k);
                 final float cx = (c[0][0] + c[1][0] + c[2][0] + c[3][0]) / 4, cy = (c[0][1] + c[1][1] + c[2][1] + c[3][1]) / 4;
-                final float angle = (float) Mth.atan2(cy / 28, cx / 50), far = (k < HOLE ? 1.35f : 1.25f + 0.2f * k) + 0.45f * RiftSky.hash(j * 7 + k, 73);
-                final float px = Mth.lerp(u, cx, 50 * far * Mth.cos(angle)), py = Mth.lerp(u, cy, tall(far) * Mth.sin(angle))
-                        + 1.6f * u * Mth.sin(time * 0.045f + j * 2 + k);
+                final float[] at = place(j, k, u, cx, cy);
+                final float px = at[0], py = at[1];
                 final float turn = u * (2.4f * RiftSky.hash(j * 7 + k, 74) - 1.2f) + 0.12f * u * Mth.sin(time * 0.02f + j);
-                final float flat = Mth.cos(u * 1.15f * RiftSky.hash(j * 7 + k, 75)), size = 1 - (k < HOLE ? 0.6f : 0.42f) * u;
+                final float flat = Mth.cos(u * 1.15f * RiftSky.hash(j * 7 + k, 75)), size = at[2];
                 final float[][] p = new float[4][];
                 for (int i = 0; i < 4; i++) {
                     final float x = (c[i][0] - cx) * size * flat, y = (c[i][1] - cy) * size;
                     p[i] = new float[]{px + x * Mth.cos(turn) - y * Mth.sin(turn), py + x * Mth.sin(turn) + y * Mth.cos(turn)};
                 }
-                quad(p, SKY, 0.7f * life, 0.45f * life);
+                quad(p, pane, 0.7f * life, 0.45f * life);
                 reflection(p, RiftSky.hash(j * 7 + k, 76), 0.4f * life);
                 for (int i = 0; i < 4; i++) {
                     line(p[i], p[(i + 1) % 4], 0.4f, RIM, 0.95f * life, 0.95f * life);
                 }
             }
         }
+    }
+
+    /** Un morceau detache reste-t-il a flotter (sinon il s'efface en chemin) ? */
+    boolean floats(int j, int k) {
+        return k >= HOLE || RiftSky.hash(j * 7 + k, 72) < 0.35f;
+    }
+
+    /** Position (x, y) et taille d'un morceau parti de {@code cx}, {@code cy}, a la fraction {@code u} de son chemin. */
+    float[] place(int j, int k, float u, float cx, float cy) {
+        final float angle = (float) Mth.atan2(cy / 28, cx / 50), far = (k < HOLE ? 1.35f : 1.25f + 0.2f * k) + 0.45f * RiftSky.hash(j * 7 + k, 73);
+        return new float[]{Mth.lerp(u, cx, 50 * far * Mth.cos(angle)),
+                Mth.lerp(u, cy, tall(far) * Mth.sin(angle)) + 1.6f * u * Mth.sin(time * 0.045f + j * 2 + k), 1 - (k < HOLE ? 0.6f : 0.42f) * u};
     }
 
     private static float tall(float r) {
@@ -125,7 +149,7 @@ final class BrokenSky {
     }
 
     /** Chemin parcouru par un morceau : 0 en place, 1 flottant. */
-    private float away(int j, int k) {
+    float away(int j, int k) {
         final float chance = RiftSky.hash(j * 7 + k, 77);
         if (k < HOLE) {
             return GazeClient.smooth((age - 20 - 10 * k - 12 * chance) / 26);
@@ -147,7 +171,7 @@ final class BrokenSky {
         if (alpha <= 0.02f) {
             return;
         }
-        line(p, q, 1.5f, HOT, 0.28f * alpha, 0.28f * alpha);
+        line(p, q, 1.5f, hot, 0.28f * alpha, 0.28f * alpha);
         line(p, q, 0.42f, RIM, alpha, 0.85f * alpha);
     }
 
@@ -168,7 +192,7 @@ final class BrokenSky {
 
     private void quad(float[][] c, int rgb, float a0, float a1) {
         for (int i = 0; i < 4; i++) {
-            GazeClient.point(buffer, m, center, right, up, c[i][0], c[i][1], rgb, i < 2 ? a0 : a1);
+            painter.point(c[i][0], c[i][1], rgb, strength * (i < 2 ? a0 : a1));
         }
     }
 

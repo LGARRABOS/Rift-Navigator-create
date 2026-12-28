@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/temple_tiles_0",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/temple_tiles_1",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/temple_tiles_2",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/temple_tiles_3",
+        "weight": 1
+      }
+    ]
+  }
+}

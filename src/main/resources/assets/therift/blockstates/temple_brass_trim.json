@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "axis=x": [
+      {
+        "model": "therift:block/temple_brass_trim_0",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/temple_brass_trim_1",
+        "weight": 1
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "therift:block/temple_brass_trim_vertical_0",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/temple_brass_trim_vertical_1",
+        "weight": 1
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "therift:block/temple_brass_trim_0_z",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/temple_brass_trim_1_z",
+        "weight": 1
+      }
+    ]
+  }
+}
