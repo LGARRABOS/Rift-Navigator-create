@@ -2,6 +2,8 @@ package fr.luc.therift.dimension.client;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.network.ScenePayload;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
@@ -11,6 +13,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -76,6 +80,10 @@ public final class SceneCamera {
     private static boolean told;
     /** Troncons complets autour de la camera, en rangs ; -1 hors cinematique. */
     private static int whole = -1;
+    /** Troncons autour de la camera qui ont ete dessines au moins une fois depuis qu'ils sont recus ; vide au debut d'une scene. */
+    private static LongSet drawn = new LongOpenHashSet();
+    /** Ticks depuis la fin de la derniere scene. */
+    private static int since = Integer.MAX_VALUE;
     /** Heure du monde ou le noir du changement de lieu a commence a durer plus que prevu ; -1 : pas encore. */
     private static long stalled;
     /** Images de suite ou le decor etait pret. */
@@ -143,6 +151,8 @@ public final class SceneCamera {
         asked = -1;
         scene = payload;
         level = mc.level;
+        whole = -1;
+        drawn = new LongOpenHashSet();
         age = from;
         origin = mc.level.getGameTime() - from;
         shown = clock = frame = last = 0;
@@ -188,6 +198,9 @@ public final class SceneCamera {
     public static void onClientTick(ClientTickEvent.Post event) {
         final Minecraft mc = Minecraft.getInstance();
         startPending(mc);
+        if (scene == null && since < Integer.MAX_VALUE) {
+            since++;
+        }
         if (scene == null || mc.isPaused()) {
             return;
         }
@@ -273,20 +286,68 @@ public final class SceneCamera {
         if (!away()) {
             return -1;
         }
-        if (!mc.levelRenderer.hasRenderedAllSections()) {
-            // recus ne veut pas dire dessines : le terrain lointain doit rester dessous jusque-la, sinon il se perce autour de la camera
-            return 0;
-        }
         final ChunkPos at = new ChunkPos(mc.gameRenderer.getMainCamera().getBlockPosition());
         final int view = mc.options.getEffectiveRenderDistance();
+        remember(mc, at, view);
         for (int r = 0; r <= view; r++) {
             for (int i = -r; i <= r; i++) {
-                if (missing(mc, at.x, at.z, i, -r, view) || missing(mc, at.x, at.z, i, r, view) || missing(mc, at.x, at.z, -r, i, view) || missing(mc, at.x, at.z, r, i, view)) {
+                if (undrawn(mc, at, i, -r, view) || undrawn(mc, at, i, r, view) || undrawn(mc, at, -r, i, view) || undrawn(mc, at, r, i, view)) {
                     return r;
                 }
             }
         }
         return view + 1;
+    }
+
+    /**
+     * Recu ne veut pas dire dessine : le terrain lointain doit rester dessous jusque-la, sinon il se perce autour de la camera. Mais un troncon
+     * dessine une fois le reste : une flamme ou une lampe qui change fait redessiner un bout de terrain a tout moment, et tout le decor
+     * clignotait (Luc, 28 decembre 2026). Pas de delai, et ceux qui sont la au debut d'une scene ne comptent pas d'office : un troncon tenu
+     * trop tot pour dessine laisse un trou, alors que le terrain lointain ne se voit jamais devant celui de Minecraft.
+     */
+    private static void remember(Minecraft mc, ChunkPos at, int view) {
+        final LongSet now = new LongOpenHashSet();
+        for (int i = -view; i <= view; i++) {
+            for (int j = -view; j <= view; j++) {
+                final int x = at.x + i, z = at.z + j;
+                if (!mc.level.getChunkSource().hasChunk(x, z)) {
+                    continue;
+                }
+                final long key = ChunkPos.asLong(x, z);
+                if (drawn.contains(key) || ground(mc, x, z)) {
+                    now.add(key);
+                }
+            }
+        }
+        drawn = now;
+    }
+
+    /** Minecraft ne dessine pas ce que la camera ne voit pas : un troncon hors du champ n'est pas en retard. */
+    private static boolean inSight(Minecraft mc, int x, int z) {
+        return mc.levelRenderer.getFrustum().isVisible(new AABB(x * 16 - 8, mc.level.getMinBuildHeight(), z * 16 - 8, x * 16 + 24, mc.level.getMaxBuildHeight(), z * 16 + 24));
+    }
+
+    /** Le dessus de son terrain est dessine, au milieu et pres des coins. */
+    private static boolean ground(Minecraft mc, int x, int z) {
+        for (int k = 0; k < 5; k++) {
+            final int px = x * 16 + (k == 4 ? 8 : k % 2 * 13 + 1), pz = z * 16 + (k == 4 ? 8 : k / 2 * 13 + 1);
+            final int y = mc.level.getHeight(Heightmap.Types.WORLD_SURFACE, px, pz) - 1;
+            if (y >= mc.level.getMinBuildHeight() && !mc.levelRenderer.isSectionCompiled(new BlockPos(px, y, pz))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean undrawn(Minecraft mc, ChunkPos at, int i, int j, int view) {
+        final int x = at.x + i, z = at.z + j;
+        return ChunkTrackingView.isInViewDistance(0, 0, view, i, j) && !drawn.contains(ChunkPos.asLong(x, z))
+                && (!mc.level.getChunkSource().hasChunk(x, z) || inSight(mc, x, z));
+    }
+
+    /** Une cinematique se joue, ou vient de finir : la camera a saute d'un lieu a l'autre ({@code compat/DimensionDistantHorizons}). */
+    public static boolean recent() {
+        return scene != null || since < 60;
     }
 
     /** Les coins, hors de la distance d'affichage, ne sont jamais envoyes. */
@@ -306,6 +367,7 @@ public final class SceneCamera {
         if (scene != null) {
             scene = null;
             level = null;
+            since = 0;
             asked = -1;
             SceneHold.end();
         }

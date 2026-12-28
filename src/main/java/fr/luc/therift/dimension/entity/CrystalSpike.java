@@ -19,6 +19,7 @@ import net.minecraft.world.phys.HitResult;
 /** Eclat tire par le tireur de cristal : file tout droit, ignore les autres hostiles, disparait au bout de 3 s. */
 public class CrystalSpike extends ThrowableItemProjectile {
     private float damage = 4;
+    private final java.util.Set<Integer> pierced = new java.util.HashSet<>();
 
     public CrystalSpike(EntityType<? extends CrystalSpike> type, Level level) {
         super(type, level);
@@ -41,6 +42,14 @@ public class CrystalSpike extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
+        // ceux d'un boss traversent les petits monstres en les blessant : aucun ne sert de bouclier a un joueur
+        if (!level().isClientSide && getOwner() instanceof SylvanGuardian guardian) {
+            for (net.minecraft.world.entity.Mob minion : BossBlow.minions(level(), getBoundingBox().expandTowards(getDeltaMovement()))) {
+                if (pierced.add(minion.getId())) {
+                    BossBlow.hurt(minion, damageSources().mobProjectile(this, guardian), damage);
+                }
+            }
+        }
         super.tick();
         if (!level().isClientSide && tickCount > 60) {
             discard();

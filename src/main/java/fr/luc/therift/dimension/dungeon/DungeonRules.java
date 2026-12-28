@@ -1,11 +1,27 @@
 package fr.luc.therift.dimension.dungeon;
 
-import fr.luc.therift.dimension.network.NoticePayload;
-import fr.luc.therift.dimension.temple.Temple;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.DungeonContent;
 import fr.luc.therift.dimension.content.RiftConduitBlock;
+import fr.luc.therift.dimension.content.WakingStoneContent;
+import fr.luc.therift.dimension.network.NoticePayload;
+import fr.luc.therift.dimension.reef.ReefArena;
+import fr.luc.therift.dimension.reef.ReefDungeon;
+import fr.luc.therift.dimension.reef.ReefRules;
+import fr.luc.therift.dimension.reef.ReefSite;
+import fr.luc.therift.dimension.reef.ReefWorks;
+import fr.luc.therift.dimension.respawn.WakingStoneBlock;
+import fr.luc.therift.dimension.respawn.WakingShrine;
+import fr.luc.therift.dimension.respawn.WakingStones;
+import fr.luc.therift.dimension.temple.Temple;
 import fr.luc.therift.dimension.world.RiftWorld;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,15 +46,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
-
-import fr.luc.therift.dimension.reef.ReefRules;
-import fr.luc.therift.dimension.reef.ReefWorks;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Consumer;
 
 /**
  * Murs incassables tant que le boss du donjon est vivant (decision de Luc du 24 decembre 2026). Un bloc est protege s'il est
@@ -88,11 +95,60 @@ public final class DungeonRules {
         }
     }
 
+    /**
+     * Ou le jeu pose une pierre de reapparition ({@code respawn/WakingStones}) dans le donjon ou se trouve ce point : a l'entree et devant la
+     * porte de chaque boss, jamais dans une arene. Chaque nouveau donjon s'ajoute ici.
+     */
+    public static List<WakingStones.Place> wakingPlaces(ServerLevel level, BlockPos near) {
+        if (RiftWorld.inIsland(near.getX(), near.getZ(), 0)) {
+            return Temple.wakingPlaces(level);
+        }
+        final DungeonSite site = DungeonSite.at(near.getX(), near.getZ());
+        if (site != null) {
+            final String id = "forest_" + site.cx() + "_" + site.cz() + "_";
+            final BlockPos gate = site.toWorld(ForestDungeon.gateFront()), machine = BlockPos.containing(CryptArena.outside(site));
+            final Predicate<BlockPos> outside = pos -> {
+                final BlockPos p = site.toLocal(pos);
+                // un joueur reconnecte en plein combat est remis devant la porte : cette place reste libre
+                return pos.distSqr(gate) >= 5 && pos.distSqr(machine) >= 5 && !inArena(p) && !ForestDungeon.gate().contains(p)
+                        && Math.hypot(p.getX() - CryptArena.X, p.getZ() - CryptArena.Z) > CryptArena.RADIUS + 1;
+            };
+            return List.of(
+                    new WakingStones.Place(id + "entrance", site.toWorld(ForestDungeon.TREE + 7, ForestDungeon.SURFACE + 1, ForestDungeon.TREE + 6), outside,
+                            WakingShrine.forestNiche(site, ForestDungeon.TREE + 11, ForestDungeon.SURFACE + 1, ForestDungeon.TREE, 1, 0)),
+                    new WakingStones.Place(id + "guardian", site.toWorld(ForestDungeon.WELL_X - 8, ForestDungeon.BALCONY, ForestDungeon.WELL_Z - 8),
+                            outside, WakingShrine.belvedere(site, ForestDungeon.WELL_X, ForestDungeon.BALCONY, ForestDungeon.WELL_Z)),
+                    new WakingStones.Place(id + "machine", machine, outside,
+                            WakingShrine.forestNiche(site, CryptArena.X - 27, CryptArena.FLOOR + 1, CryptArena.Z + 3, 0, 1)));
+        }
+        final ReefSite reef = ReefSite.at(near.getX(), near.getZ());
+        if (reef == null) {
+            return List.of();
+        }
+        final String id = "reef_" + reef.cx() + "_" + reef.cz() + "_";
+        final BlockPos hermit = BlockPos.containing(ReefArena.outside(reef, false)), deep = BlockPos.containing(ReefArena.outside(reef, true));
+        final Predicate<BlockPos> outside = pos -> {
+            final BlockPos p = reef.toLocal(pos);
+            return pos.distSqr(hermit) >= 5 && pos.distSqr(deep) >= 5 && !ReefArena.inside(p, false) && !ReefArena.inside(p, true)
+                    && !ReefWorks.nearGate(reef, p);
+        };
+        return List.of(
+                new WakingStones.Place(id + "entrance", BlockPos.containing(reef.point(0, ReefDungeon.SURFACE + 2, -ReefDungeon.R - 5)), outside,
+                        WakingShrine.kiosk(reef, 0, ReefDungeon.SURFACE + 1, -ReefDungeon.R - 5)),
+                new WakingStones.Place(id + "hermit", hermit, outside, WakingShrine.kiosk(reef, 42, ReefDungeon.FLOOR + 1, 36)),
+                new WakingStones.Place(id + "deep_hermit", deep, outside,
+                        WakingShrine.reefNiche(reef, 3, ReefDungeon.CY + 1, -ReefDungeon.CR - 5, 1, 0)));
+    }
+
     public static boolean isProtected(Level level, BlockPos pos) {
+        final BlockState stone = level.getBlockState(pos);
+        if (stone.is(WakingStoneContent.STONE) && stone.getValue(WakingStoneBlock.NATURAL)) {
+            return true;
+        }
         if (!(level instanceof ServerLevel rift) || !RiftWorld.isRift(level)) {
             return false;
         }
-        if (ReefRules.isProtected(rift, pos) || Temple.isProtected(rift, pos)) {
+        if (WakingStones.isShrine(rift, pos) || ReefRules.isProtected(rift, pos) || Temple.isProtected(rift, pos)) {
             return true;
         }
         final DungeonSite site = DungeonSite.at(pos.getX(), pos.getZ());

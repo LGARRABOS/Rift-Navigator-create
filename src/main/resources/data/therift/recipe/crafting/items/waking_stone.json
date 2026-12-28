@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PEP",
+    "PCP",
+    "SSS"
+  ],
+  "key": {
+    "P": {
+      "item": "therift:polished_riftstone"
+    },
+    "E": {
+      "item": "therift:ember_crystal"
+    },
+    "C": {
+      "item": "therift:rift_crystal"
+    },
+    "S": {
+      "item": "therift:riftstone"
+    }
+  },
+  "result": {
+    "id": "therift:waking_stone",
+    "count": 1
+  }
+}

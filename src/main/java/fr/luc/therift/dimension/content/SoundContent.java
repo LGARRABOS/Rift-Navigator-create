@@ -111,6 +111,9 @@ public final class SoundContent {
     private SoundContent() {
     }
 
+    /** Pierre de reapparition qui s'ouvre. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> WAKING_STONE = sound("waking_stone");
+
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return register("dimension." + name);
     }

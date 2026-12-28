@@ -80,8 +80,8 @@ public final class RootSpike extends Entity {
         }
         if (out >= 0 && out < 4) {
             for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.2, 0, 0.2),
-                    e -> e.isAlive() && !(e instanceof RiftMonster))) {
-                if (victim.hurt(owner == null ? damageSources().magic() : damageSources().mobAttack(owner), damage)) {
+                    e -> e.isAlive() && (!(e instanceof RiftMonster) || BossBlow.isMinion(e)))) {
+                if (BossBlow.hurt(victim, owner == null ? damageSources().magic() : damageSources().mobAttack(owner), damage)) {
                     victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HOLD, 9, false, false, true), owner);
                 }
             }

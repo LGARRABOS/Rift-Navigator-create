@@ -1,0 +1,134 @@
+# Pierre de reapparition (content/WakingStoneContent) : tout est lu dans blockbench/waking_stone/waking_stone.bbmodel, textures et clips compris.
+# Ecrit les textures, un modele par partie animee (et sa lueur), les clips, le modele de l'objet, la recette, le butin, les tags et les noms.
+# Lancer depuis la racine : python -I tools/make_waking_stone.py
+import base64
+import io
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from make_terrain import ASSETS, DATA, NS, RES, bs, ids, merge_tag, write  # noqa: E402
+
+NAME = "waking_stone"
+SRC = Path(__file__).resolve().parent.parent / f"blockbench/{NAME}/{NAME}.bbmodel"
+LANG = {f"block.{NS}.{NAME}": ("Waking Stone", "Waking Stone"),
+        # police therift:title : ni virgule, ni parentheses, ni accents circonflexes sur i, u, a
+        f"message.{NS}.{NAME}_set": ("Tu te réveilleras ici", "You will wake up here"),
+        f"message.{NS}.{NAME}_already": ("Tu te réveilles déjà ici", "You already wake up here"),
+        f"message.{NS}.{NAME}_aboard": ("Cette pierre dort à bord d'un vaisseau", "This stone sleeps aboard a ship"),
+        f"message.{NS}.{NAME}_dungeon": ("Cette pierre dort dans un donjon", "This stone sleeps inside a dungeon")}
+
+model = json.loads(SRC.read_text(encoding="utf-8"))
+size = model["resolution"]["width"]
+body, glow = (Image.open(io.BytesIO(base64.b64decode(t["source"].split(",", 1)[1]))).convert("RGBA") for t in model["textures"])
+cubes = {e["uuid"]: e for e in model["elements"]}
+groups = {g["uuid"]: g for g in model["groups"]}
+
+
+def element(cube, bright, turn=0):
+    """Blockbench est centre sur 0, un bloc va de 0 a 16. turn : quarts de tour autour de l'axe du bloc."""
+    grow = 0.01 if bright else 0
+    a, z = [v - grow for v in cube["from"]], [v + grow for v in cube["to"]]
+    faces = {}
+    for side, face in cube["faces"].items():
+        if face["texture"] is None:
+            continue
+        x0, y0, x1, y1 = face["uv"]
+        if bright and glow.crop((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))).getbbox() is None:
+            continue
+        faces[side] = {"uv": [v * 16 / size for v in face["uv"]], "texture": "#glow" if bright else "#body"}
+    if not faces:
+        return None
+    out = {"from": [a[0] + 8, a[1], a[2] + 8], "to": [z[0] + 8, z[1], z[2] + 8], "faces": faces}
+    for axis, angle in zip("xyz", cube["rotation"]):
+        if angle:
+            out["rotation"] = {"angle": angle, "axis": axis, "origin": [cube["origin"][0] + 8, cube["origin"][1], cube["origin"][2] + 8]}
+    return out
+
+
+def part(name, nodes, bright=False):
+    elements = [e for e in (element(cubes[n], bright) for n in nodes if isinstance(n, str)) if e]
+    write(ASSETS / f"models/block/{name}{'_glow' if bright else ''}.json", {
+        "parent": "minecraft:block/block", "render_type": "minecraft:cutout", "ambientocclusion": not bright,
+        "textures": {"body": f"{NS}:block/{NAME}", "glow": f"{NS}:block/{NAME}_glow", "particle": f"{NS}:block/polished_riftstone"},
+        "elements": elements})
+    return elements
+
+
+def turned(e, eighth):
+    """L'element tourne de eighth x 45 degres autour de l'axe du bloc : quarts exacts, puis 45 degres permis par Minecraft."""
+    quarter, half = eighth // 2, eighth % 2
+    e = json.loads(json.dumps(e))
+    order = ["north", "west", "south", "east"]
+    for _ in range(quarter):
+        (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+        # +90 degres autour de y : x' = z, z' = 16 - x
+        e["from"], e["to"] = [z0, y0, 16 - x1], [z1, y1, 16 - x0]
+        faces = {}
+        for side, face in e["faces"].items():
+            if side in order:
+                faces[order[(order.index(side) + 1) % 4]] = face
+            else:
+                faces[side] = {**face, "rotation": (face.get("rotation", 0) + (270 if side == "up" else 90)) % 360}
+        e["faces"] = faces
+    if half:
+        e["rotation"] = {"angle": 45, "axis": "y", "origin": [8, 8, 8]}
+    return e
+
+
+if __name__ == "__main__":
+    body.save(ASSETS / f"textures/block/{NAME}.png")
+    glow.save(ASSETS / f"textures/block/{NAME}_glow.png")
+    base = model["outliner"][0]
+    item = part(NAME, base["children"])
+    part(NAME, base["children"], True)
+    done = set()
+    for node in (n for n in base["children"] if isinstance(n, dict)):
+        group = groups[node["uuid"]]
+        if group["name"] == "core":
+            part(f"{NAME}_core", node["children"])
+            part(f"{NAME}_core", node["children"], True)
+            continue
+        kind = "side" if len(group["name"]) == len("petal_n") else "corner"
+        shell = node["children"][0]["children"]
+        if kind not in done:
+            done.add(kind)
+            part(f"{NAME}_{kind}", shell)
+            part(f"{NAME}_{kind}", shell, True)
+        item += [turned(element(cubes[c], False), round(group["rotation"][1] / 45)) for c in shell]
+    write(ASSETS / f"models/item/{NAME}.json", {
+        "parent": "minecraft:block/block", "textures": {"body": f"{NS}:block/{NAME}", "particle": f"{NS}:block/polished_riftstone"},
+        "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, -1.2, 0], "scale": [0.56, 0.56, 0.56]}}, "elements": item})
+    bs(NAME, {"variants": {"": {"model": f"{NS}:block/{NAME}"}}})
+
+    clips = {}
+    for clip in model["animations"]:
+        bones = {}
+        for animator in clip["animators"].values():
+            channels = bones.setdefault(animator["name"], {})
+            for key in sorted(animator["keyframes"], key=lambda k: k["time"]):
+                point = key["data_points"][0]
+                channels.setdefault(key["channel"], []).append(
+                    [key["time"], *(float(point[axis]) for axis in "xyz"), int(key["interpolation"] == "catmullrom")])
+        clips[clip["name"].rsplit(".", 1)[1]] = {"length": clip["length"], "bones": bones}
+    write(ASSETS / f"animations/block/{NAME}.json", {"clips": clips})
+
+    write(DATA / f"loot_table/blocks/{NAME}.json", {"type": "minecraft:block", "pools": [{
+        "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{NAME}"}],
+        "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    write(DATA / f"recipe/crafting/items/{NAME}.json", {
+        "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["PEP", "PCP", "SSS"],
+        "key": {"P": {"item": f"{NS}:polished_riftstone"}, "E": {"item": f"{NS}:ember_crystal"}, "C": {"item": f"{NS}:rift_crystal"},
+                "S": {"item": f"{NS}:riftstone"}}, "result": {"id": f"{NS}:{NAME}", "count": 1}})
+    merge_tag(RES / "data/minecraft/tags/block/mineable/pickaxe.json", ids([NAME]))
+    merge_tag(DATA / "tags/block/left_click.json", ids([NAME]))
+    for mod in ("create", "simulated"):
+        merge_tag(RES / f"data/{mod}/tags/block/non_movable.json", ids([NAME]))
+    for i, lang in enumerate(("fr_fr", "en_us")):
+        path = ASSETS / f"lang/{lang}.json"
+        obj = json.loads(path.read_text(encoding="utf-8"))
+        obj.update({key: texts[i] for key, texts in LANG.items()})
+        write(path, obj)

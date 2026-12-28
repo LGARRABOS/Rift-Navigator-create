@@ -151,13 +151,13 @@ public final class GuardianClient {
                     }
                 }
             });
-            // coque de cristal pendant l'enigme et la phase des charges (elle tombe quand un pilier l'assomme)
+            // coque de cristal pendant l'enigme et la phase des charges, meme assomme par un pilier : il reste intouchable
             addLayer(new RenderLayer<>(this) {
                 @Override
                 public void render(PoseStack stack, MultiBufferSource buffers, int light, SylvanGuardian guardian, float step, float stride,
                                    float partial, float age, float headYaw, float headPitch) {
                     if (guardian.action() == SylvanGuardian.Action.IMMORTAL || guardian.action() == SylvanGuardian.Action.RECHARGE || guardian.action() == SylvanGuardian.Action.RETREAT
-                            || guardian.sealed() && guardian.action() != SylvanGuardian.Action.STUNNED && guardian.deathTime == 0) {
+                            || guardian.sealed() && guardian.deathTime == 0) {
                         final float shift = age * 0.01f % 1;
                         stack.pushPose();
                         stack.scale(1.04f, 1.02f, 1.04f);

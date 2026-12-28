@@ -1168,5 +1168,11 @@
   "message.therift.trunk_taken": "Castaway outfit received",
   "message.therift.trunk_empty": "You already took your outfit",
   "item.therift.temple_torch": "Temple Torch",
-  "block.therift.temple_torch_stand": "Temple Torch Stand"
+  "block.therift.temple_torch_stand": "Temple Torch Stand",
+  "block.therift.waking_stone": "Waking Stone",
+  "message.therift.waking_stone_set": "You will wake up here",
+  "message.therift.waking_stone_already": "You already wake up here",
+  "message.therift.waking_stone_aboard": "This stone sleeps aboard a ship",
+  "message.therift.waking_stone_dungeon": "This stone sleeps inside a dungeon",
+  "subtitles.therift.dimension.waking_stone": "A stone wakes"
 }

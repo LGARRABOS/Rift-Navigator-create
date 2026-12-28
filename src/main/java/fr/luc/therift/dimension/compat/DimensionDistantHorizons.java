@@ -1,15 +1,19 @@
 package fr.luc.therift.dimension.compat;
 
 import com.seibel.distanthorizons.api.DhApi;
+import com.seibel.distanthorizons.api.enums.config.EDhApiMcRenderingFadeMode;
 import com.seibel.distanthorizons.api.enums.rendering.EDhApiFogFalloff;
 import com.seibel.distanthorizons.api.enums.rendering.EDhApiHeightFogMixMode;
 import com.seibel.distanthorizons.api.interfaces.config.IDhApiConfigValue;
 import com.seibel.distanthorizons.api.interfaces.config.client.IDhApiGraphicsConfig;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBeforeFogRenderEvent;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBeforeRenderEvent;
+import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBeforeRenderPassEvent;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiCancelableEventParam;
+import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiEventParam;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiMutableFogRenderParam;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
+import com.seibel.distanthorizons.core.config.Config;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.client.SceneCamera;
 import fr.luc.therift.dimension.client.SteadyFog;
@@ -30,12 +34,15 @@ public final class DimensionDistantHorizons {
     private static boolean forced;
     /** Distance d'ou commence son terrain, en part de la distance d'affichage de Minecraft, changee le temps d'une cinematique ; -1 : son reglage. */
     private static float from = -1f;
+    /** Fondu du vrai terrain vers le sien coupe le temps d'une cinematique ({@link #solid}) ; impossible avec cette version du mod. */
+    private static boolean solid, stuck;
 
     private DimensionDistantHorizons() {
     }
 
     public static void register() {
         DhApi.events.bind(DhApiBeforeRenderEvent.class, new Before());
+        DhApi.events.bind(DhApiBeforeRenderPassEvent.class, new Pass());
         DhApi.events.bind(DhApiBeforeFogRenderEvent.class, new Fog());
         SteadyFog.farTerrain = DimensionDistantHorizons::range;
     }
@@ -72,9 +79,52 @@ public final class DimensionDistantHorizons {
         }
     }
 
+    /**
+     * Il remplace peu a peu le vrai terrain par le sien, a partir d'une distance qui depend de la precedente et de la vitesse de la camera : au
+     * plus pres, tout disparaissait a 30 blocs. Pendant une cinematique, le vrai terrain reste entier et le sien ne se voit que la ou il en
+     * manque. Ces deux reglages ne sont pas dans son API : sans eux, tout le reste marche encore.
+     */
+    private static void solid() {
+        final boolean wanted = SceneCamera.recent();
+        if (wanted == solid || stuck) {
+            return;
+        }
+        solid = wanted;
+        try {
+            Internal.set(wanted);
+        } catch (LinkageError | RuntimeException e) {
+            stuck = true;
+            TheRift.LOGGER.warn("Distant Horizons : fondu du terrain impossible a couper pendant les cinematiques", e);
+        }
+    }
+
+    private static final class Internal {
+        static void set(boolean solid) {
+            Config.Client.Advanced.Graphics.Quality.vanillaFadeMode.setApiValue(solid ? EDhApiMcRenderingFadeMode.NONE : null, solid ? "The Rift" : null);
+            Config.Client.Advanced.Graphics.Culling.reduceOverdrawWithFastMovement.setApiValue(solid ? false : null, solid ? "The Rift" : null);
+        }
+
+        static void keep() {
+            if (Config.Client.Advanced.Graphics.Quality.vanillaFadeMode.get() != EDhApiMcRenderingFadeMode.NONE) {
+                Config.Client.Advanced.Graphics.Quality.vanillaFadeMode.setApiValue(EDhApiMcRenderingFadeMode.NONE, "The Rift");
+            }
+        }
+    }
+
+    /** Il efface lui-meme ce reglage au debut de chaque image, apres nous (sa liste de dimensions ignorees) : on le remet avant le dessin. */
+    public static final class Pass extends DhApiBeforeRenderPassEvent {
+        @Override
+        public void beforeRender(DhApiEventParam<DhApiRenderParam> event) {
+            if (solid && !stuck) {
+                Internal.keep();
+            }
+        }
+    }
+
     public static final class Before extends DhApiBeforeRenderEvent {
         @Override
         public void beforeRender(DhApiCancelableEventParam<DhApiRenderParam> event) {
+            solid();
             fill();
             final boolean wanted = SteadyFog.farClaim() > 0f;
             if (wanted == forced || DhApi.Delayed.configs == null) {

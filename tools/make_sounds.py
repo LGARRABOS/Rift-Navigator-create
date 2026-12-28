@@ -478,6 +478,19 @@ def flywheel_spin(rng):
 
 # ------------------------------------------------------------ dimension
 
+@sound("dimension", "waking_stone", sub=("Une pierre s'éveille", 'A stone wakes'))
+def waking_stone(rng):
+    """Pierre de reapparition : les petales de pierre s'ecartent, puis un accord chaud monte avec le cristal."""
+    dur = 3.4
+    n = int(dur * SR)
+    grind = noise(1.2, lambda t, f: bp(f, 260, 1.2) + 0.4 * bp(f, 900, 2), rng) * lerp_curve(
+        [(0, 0), (0.08, 0.7), (0.5, 0.45), (0.9, 0.6), (1.2, 0)], int(1.2 * SR))
+    x = at(grind * 0.5, 0.05, n) + at(thump(95, 42, 0.5, 0.25) * 0.8, 0, n) + at(thump(80, 38, 0.5, 0.2) * 0.45, 0.95, n)
+    for i, f0 in enumerate([220.0, 329.63, 440.0, 554.37, 659.25]):
+        x += at(bell(f0, 2.4, ratios=(1, 2, 3), amps=(1, .3, .08), decay=2.2) * (0.3 - 0.035 * i), 0.35 + 0.14 * i, n)
+    return reverb(x, 1.6, 0.3, rng)
+
+
 @sound("dimension", "voice", variants=3, sub=('Une voix immense gronde', 'A vast voice rumbles'))
 def voice(rng):
     """Voix du boss final, sans paroles : harmoniques graves passees dans des formants qui glissent, par syllabes."""

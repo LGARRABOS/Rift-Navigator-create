@@ -204,6 +204,10 @@ public final class DeepHermit extends HermitBoss {
 
     /** Anneaux qui courent au sol : on les saute. */
     private void ripple(ServerLevel server, List<Player> players) {
+        if (waves.isEmpty()) {
+            return;
+        }
+        final List<LivingEntity> struck = struck(players);
         for (Iterator<Wave> it = waves.iterator(); it.hasNext(); ) {
             final Wave wave = it.next();
             final double r = 6 + (tickCount - wave.since()) * WAVE;
@@ -211,7 +215,7 @@ public final class DeepHermit extends HermitBoss {
                 it.remove();
                 continue;
             }
-            for (Player p : players) {
+            for (LivingEntity p : struck) {
                 if (Math.abs(Math.hypot(p.getX() - wave.from().x, p.getZ() - wave.from().z) - r) < 0.7 && p.getY() - home.y < 0.35 && wave.hit().add(p.getUUID())) {
                     hit(p, power() * 0.9f, 0.9, 0.5, false);
                 }
@@ -236,7 +240,7 @@ public final class DeepHermit extends HermitBoss {
                 final double a = i * Math.PI / 36;
                 server.sendParticles(ParticleTypes.CLOUD, getX(), home.y + 1.5, getZ(), 0, Math.cos(a), 0.05, Math.sin(a), 1.4);
             }
-            for (Player p : players) {
+            for (LivingEntity p : struck(players)) {
                 if (seen(chest(), p.position())) {
                     hit(p, power() * 1.3f, 2, 0.5, false);
                 }
@@ -263,7 +267,7 @@ public final class DeepHermit extends HermitBoss {
                 server.sendParticles(ParticleTypes.BUBBLE_POP, at.x, at.y + 1, at.z, 60, 1.6, 1.2, 1.6, 0.1);
                 server.playSound(null, at.x, at.y, at.z, SoundContent.PUZZLE_NOTE_2.get(), SoundSource.HOSTILE, 1.5f, 0.6f);
                 for (LivingEntity victim : near(at, 2.5, 3)) {
-                    if (victim.hurt(damageSources().mobAttack(this), power() * 0.4f)) {
+                    if (BossBlow.hurt(victim, damageSources().mobAttack(this), power() * 0.4f)) {
                         victim.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 40, 2));
                         victim.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100));
                     }

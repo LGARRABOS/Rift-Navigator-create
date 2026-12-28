@@ -4,6 +4,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Cutscenes no longer flicker with Distant Horizons (the back of a room vanished for a frame or two).
+- The terrain around the player no longer stays empty at times after a cutscene that showed another place.
 - Fixed a Minecraft bug that could freeze the server while stopping, right after new terrain was generated.
 - Cutscenes that show a place far from you no longer have missing chunks of terrain, with or without Distant Horizons: the terrain now follows the camera.
 - Travel redrawn: the vortex is now a tunnel of real clouds, and at its end a rift grows open on the world you are heading to. You fly through it to arrive.
@@ -17,6 +19,9 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Temple: torches are now picked up unlit from stands and lit, like every brazier, with a right click. The cloud room is deeper and cannot be crossed without
   bouncing, the lower hall is harder, watchers knock you back, and the glass lantern has real stairs. New scene when the fourth bowl burns: a great fire
   takes in the middle of the nave. Lighting the summit now shows the village and its cold forge, and the ember heart starts to glow.
+- Temple: torches burn much longer (30 seconds walking), and every wing that needs one now has a stand and a lit fire. The great fire of the nave and of the
+  summit is a real volume that fills its hearth. The lower hall is a real fight: fallen statues rise again, catch fire, and flames burst under your feet between two breaths.
+  Under the glass dome, all four watchers now fight, and the clouds only come back for a player who fell. Every brazier of the trail now lights up.
 - Rift clouds: walking or hopping on them no longer bounces you around; a real fall always does.
 - **Reef dungeon** (first playable version), one on each large reef island: a temple under a lake. Close the four great valves to empty the lake
   level by level, then find the way down to the hanging arena and the cistern below. Two bosses, the Lagoon Hermit and the Hermit of the Depths.
@@ -27,6 +32,9 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Both Hermits, the Stone Watcher and the reef creatures have reworked animations. The Air Minnow has a new model (by Piottry): it swims slowly when calm
   and darts away when it flees.
 - Reworked models and animations (by Thibaud): Bark Larva, Cloud Bird, Crystal Bramble, Crystal Turtle, Prism Moth, and new fins and horns for the Mist Seahorse.
+- Village: the workshop in the tail of the airship is rebuilt. A real front with a gear rose window, a relief gate and a balcony reached from both terraces;
+  inside, a great wheel in its pit, two tanks, two galleries, a crane and glass roofs. The broken condenser, the ember forge and the chests have not moved.
+  Worlds already started: `/rift temple build` (run it again).
 - New starting gear: the castaway outfit and its blade, free, once per player, in a trunk inside the village refuge.
 - The glider and the grapple are now made on the starting island, at the ember forge of the village workshop. The forge is cold: relight it
   with the ember heart, hidden in a temple inside the north-west mountain of the crash island. Their old recipes are gone.

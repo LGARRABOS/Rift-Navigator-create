@@ -239,8 +239,9 @@ public final class RiftWeather {
     /**
      * Lit dans The Rift (corrige le 23 decembre 2026, Luc : « les lits ne marchent pas ») : la dimension n'est pas
      * « naturelle » et son heure est figee a midi, donc Minecraft refusait le lit sans message (NOT_POSSIBLE_HERE, avant
-     * meme le point de reapparition). On refait ici les controles du lit (portee, place au-dessus), on fixe le point de
-     * reapparition, puis : phase calme, refus avec le temps restant ; phase sombre, sommeil permis sauf monstre proche.
+     * meme le point de reapparition). On refait ici les controles du lit (portee, place au-dessus), puis : phase calme, refus
+     * avec le temps restant ; phase sombre, sommeil permis sauf monstre proche. Le lit ne fixe plus la reapparition (demande de
+     * Luc, 28 decembre 2026) : c'est le role de la pierre ({@code respawn/WakingStones}).
      */
     private static void canSleep(CanPlayerSleepEvent event) {
         if (event.getLevel().dimension() != RiftWorld.LEVEL || !(event.getEntity() instanceof ServerPlayer player)) {
@@ -265,7 +266,6 @@ public final class RiftWeather {
             event.setProblem(Player.BedSleepingProblem.OBSTRUCTED);
             return;
         }
-        player.setRespawnPosition(level.dimension(), at, player.getYRot(), false, true);
         if (RiftPulse.lit(level)) {
             final int ticks = RiftPulse.untilChange(level);
             final String wait = ticks >= 1200 ? Mth.ceil(ticks / 1200.0) + " min" : Mth.ceil(ticks / 20.0) + " s";

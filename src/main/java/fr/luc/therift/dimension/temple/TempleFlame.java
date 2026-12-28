@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 final class TempleFlame {
     /** Duree d'une flamme en marchant ; ce qu'elle perd par tick en courant ; duree dans la salle des nuages, courir compris. */
-    static final int LIFE = 160, RUNNING = 3, CLOUDS = 900;
+    static final int LIFE = 600, RUNNING = 2, CLOUDS = 1500;
     private static final int REFILL = 160;
     /** Courant d'air : calme, avertissement, souffle. Les deux couloirs soufflent tour a tour. */
     private static final int CALM = 60, WARNING = 40, GUST = 30, CYCLE = CALM + WARNING + GUST;
@@ -71,7 +71,7 @@ final class TempleFlame {
     /** Support, ou feu que le flambeau touche. */
     static boolean isFire(BlockPos pos) {
         final TempleLayout plan = TempleLayout.get();
-        return pos.equals(plan.source) || pos.equals(plan.cloudSource) || plan.stands.contains(pos) || plan.relays.contains(pos) || plan.cloudFires.contains(pos)
+        return pos.equals(plan.source) || pos.equals(plan.cloudSource) || plan.sources.contains(pos) || plan.stands.contains(pos) || plan.relays.contains(pos) || plan.cloudFires.contains(pos)
                 || plan.breathFires.contains(pos) || plan.seals.stream().anyMatch(s -> s.contains(pos));
     }
 

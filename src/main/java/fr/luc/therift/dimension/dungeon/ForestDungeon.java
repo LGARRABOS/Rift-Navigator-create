@@ -1212,7 +1212,7 @@ public final class ForestDungeon {
     public static final int WELL_X = 138, WELL_Z = 138;
     private static final double WELL_R = 10.2;
     /** Hauteur du balcon ou debouche la grande porte. */
-    private static final int BALCONY = H2 - 4;
+    static final int BALCONY = H2 - 4;
 
     /** Salle laterale de l'arene : (x, z) premiere case dans l'axe, (dx, dz) vers le fond. u : largeur (-7..7), v : profondeur. */
     public record Side(int x, int z, int dx, int dz) {

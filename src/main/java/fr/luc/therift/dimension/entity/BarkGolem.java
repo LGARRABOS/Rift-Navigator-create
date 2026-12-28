@@ -159,7 +159,12 @@ public class BarkGolem extends RiftMonster {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        return (ram == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurt(source, amount);
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return super.hurt(source, amount);
+        }
+        // charge : seul un joueur peut l'achever, sinon les coups du gardien voleraient l'energie des bobines ; il lui reste la moitie de sa vie
+        final float most = isCharged() && !(source.getEntity() instanceof Player) ? getHealth() - getMaxHealth() / 2 : amount;
+        return ram == null && (most > 0 || amount <= 0) && super.hurt(source, Math.min(amount, most));
     }
 
     /** Sans lui, la salle ne s'ouvrirait pas en mode paisible. */

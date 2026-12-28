@@ -134,6 +134,8 @@ final class TempleLayout {
     final Shell shell;
     /** Supports de flambeaux ; feu toujours allume de la salle des nuages, et cette salle. */
     final List<BlockPos> stands;
+    /** Feux toujours allumes des autres salles, pres d'un support. */
+    final List<BlockPos> sources;
     final BlockPos cloudSource;
     final net.minecraft.world.phys.AABB clouds;
     final BlockPos source, plinth, belvedere, entrance, nave, forge, chimney;
@@ -243,6 +245,7 @@ final class TempleLayout {
         landing = pos(o.getAsJsonArray("montee"));
         source = pos(o.getAsJsonArray("source"));
         stands = list(o.getAsJsonArray("flambeaux"));
+        sources = list(o.getAsJsonArray("sources"));
         cloudSource = pos(o.getAsJsonArray("sourceNuages"));
         clouds = net.minecraft.world.phys.AABB.encapsulatingFullBlocks(cloudSource.offset(4, 14, 13), cloudSource.offset(-48, -24, -13));
         final JsonArray winds = o.getAsJsonArray("courants");

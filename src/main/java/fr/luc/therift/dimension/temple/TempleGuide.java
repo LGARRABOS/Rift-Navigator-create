@@ -68,7 +68,7 @@ final class TempleGuide {
     private static void torches(ServerLevel level, TempleData data, TempleLayout plan) {
         final List<BlockPos> stands = new ArrayList<>(), fires = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            if (data.has("bowl_" + i) || i > 1 && !TempleTrials.done(level, data, i)) {
+            if (data.has("bowl_" + i) || i == 2 && !TempleTrials.done(level, data, i)) {
                 continue;
             }
             final BlockPos bowl = plan.bowls.get(i);
@@ -76,7 +76,7 @@ final class TempleGuide {
             if (i < 2) {
                 fires.add(i == 0 ? plan.cloudSource : plan.source);
             } else {
-                fires.addAll(i == 2 ? plan.seals.stream().map(s -> s.get(s.size() / 2)).toList() : plan.breathFires);
+                plan.sources.stream().filter(p -> p.closerThan(bowl, 48) && Math.abs(p.getZ() - bowl.getZ()) < 13).forEach(fires::add);
             }
         }
         for (ServerPlayer p : level.players()) {

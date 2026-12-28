@@ -57,6 +57,11 @@ public class StoneWatcher extends RiftMonster {
     private int lost;
     private boolean strayed;
     private float homeYaw;
+    /** Embrase : plus rapide, moins de repos entre deux coups. */
+    private boolean ablaze;
+    /** Il ne poursuit personne hors de cette zone. */
+    @Nullable
+    private AABB leash;
 
     public StoneWatcher(EntityType<? extends StoneWatcher> type, Level level) {
         super(type, level, new Voice(null, SoundContent.GOLEM_HURT.get(), SoundContent.GOLEM_DEATH.get(), 0.6f));
@@ -103,6 +108,21 @@ public class StoneWatcher extends RiftMonster {
         lesson = at;
     }
 
+    public void leash(AABB room) {
+        leash = room;
+    }
+
+    public void ignite() {
+        if (!ablaze) {
+            ablaze = true;
+            playSound(SoundEvents.FIRECHARGE_USE, 1.4f, 0.7f);
+        }
+    }
+
+    public boolean isAblaze() {
+        return ablaze;
+    }
+
     public void wake(int delay) {
         this.delay = delay + 1;
     }
@@ -113,6 +133,7 @@ public class StoneWatcher extends RiftMonster {
             setTarget(null);
             set(home == null ? Pose.ROAM : Pose.RETURN);
         }
+        ablaze = false;
         delay = 0;
     }
 
@@ -161,6 +182,9 @@ public class StoneWatcher extends RiftMonster {
             kill();
             return;
         }
+        if (ablaze && tickCount % 3 == 0) {
+            server.sendParticles(ParticleContent.TEMPLE_FLAME.get(), getX(), getY() + 1.5, getZ(), 2, 0.4, 0.5, 0.4, 0.01);
+        }
         final LivingEntity prey = getTarget();
         switch (stance()) {
             case SLEEP -> {
@@ -201,7 +225,7 @@ public class StoneWatcher extends RiftMonster {
                 final double far = flat(prey);
                 if (far > REACH - 0.7) {
                     if (tickCount % 6 == 0 || getNavigation().isDone()) {
-                        getNavigation().moveTo(prey, 1);
+                        getNavigation().moveTo(prey, ablaze ? 1.3 : 1);
                     }
                 } else {
                     getNavigation().stop();
@@ -295,10 +319,10 @@ public class StoneWatcher extends RiftMonster {
             return false;
         }
         if (tickCount % 10 == 0) {
-            final boolean there = prey != null && prey.isAlive();
+            final boolean allowed = prey == null || leash == null || leash.contains(prey.position()), there = prey != null && prey.isAlive() && allowed;
             final net.minecraft.world.level.pathfinder.Path way = there && flat(prey) > REACH ? getNavigation().createPath(prey, 1) : null;
             lost = there && (flat(prey) <= REACH && Math.abs(prey.getY() - getY()) < 2.5 || way != null && way.canReach()) ? 0 : lost + 10;
-            strayed = lost >= 60 && (strayed ? position().distanceTo(home) > 3 : Math.abs(getY() - home.y) > 3 || position().distanceTo(home) > 22);
+            strayed = lost >= 60 && (strayed ? position().distanceTo(home) > 3 : Math.abs(getY() - home.y) > 3 || position().distanceTo(home) > 22 || !allowed);
             if (strayed) {
                 setTarget(null);
                 getNavigation().moveTo(home.x, home.y, home.z, 1);
@@ -322,7 +346,7 @@ public class StoneWatcher extends RiftMonster {
 
     private void end(int length) {
         if (ticks >= length) {
-            rest = REST + random.nextInt(8);
+            rest = (ablaze ? REST / 2 : REST) + random.nextInt(ablaze ? 4 : 8);
             set(Pose.ROAM);
         }
     }
@@ -353,6 +377,11 @@ public class StoneWatcher extends RiftMonster {
         dust(server, at, 40, 1.2);
         server.sendParticles(ParticleContent.TEMPLE_FLAME.get(), at.x, getY() + 0.3, at.z, 12, 0.8, 0.1, 0.8, 0.03);
         final float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * HEAVY_DAMAGE;
+        for (LivingEntity near : BossBlow.minions(level(), AABB.ofSize(at, HEAVY_RADIUS * 2, 3.2, HEAVY_RADIUS * 2))) {
+            if (Math.hypot(near.getX() - at.x, near.getZ() - at.z) <= HEAVY_RADIUS) {
+                BossBlow.hurt(near, damageSources().mobAttack(this), damage);
+            }
+        }
         for (Player victim : victims(at, HEAVY_RADIUS)) {
             // l'onde passe sous ceux qui sautent
             if (!victim.onGround() && victim.getY() > getY() + 0.6 || Math.abs(victim.getY() - getY()) > 1.6) {

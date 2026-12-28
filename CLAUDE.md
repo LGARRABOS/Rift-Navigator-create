@@ -187,11 +187,43 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `recipe/crafting/deco` et `recipe/stonecutting`, noms FR/EN) : modifier le script puis le relancer, pas les JSON.
   Lueurs = calque gonflé de 0,01 avec `neoforge_data` block_light 15 (comme le minerai). Vérifié au serveur (butin,
   tags, chargement sans erreur) ; modèles non vus en jeu.
+- **Pierre d'éveil, point de réapparition (28 décembre 2026, demande de Luc, dessin « cocon de pierre, ambre » choisi par lui ; vérifié au serveur et vu avec un vrai
+  client dans le cloud, pas encore par Luc ; protocole réseau 21, donc même jar pour tous)** : `waking_stone` (`content/WakingStoneContent`, package `dimension/respawn`,
+  rendu `client/WakingStoneRenderer`). Un clic en fait son point de réapparition ; chacun ne voit ouverte que la sienne (`WakingStonePayload`), lumière comprise.
+  - **Dans The Rift, un lit ne fixe plus la réapparition** (choix de Luc), il ne sert qu'à passer la phase sombre. Hors de The Rift, lit ou pierre : le dernier choisi.
+  - Posée par le jeu à l'approche d'un joueur, donc aussi dans un monde déjà exploré, et remise après un `rebuild` (`WakingStones.keep`) : refuge du village, entrée de chaque
+    donjon, devant la porte de chaque boss, première salle du temple de l'île et devant sa coupole (`Temple.wakingPlaces`), jamais là où un joueur reconnecté est remis ni dans le passage d'une porte. **Chaque nouveau donjon s'ajoute à
+    `DungeonRules.wakingPlaces`.** Ces pierres (`natural`) sont incassables.
+  - **Chaque pierre posée par le jeu a son petit lieu** (28 décembre 2026, demande de Luc : elles semblaient posées au milieu de nulle part ; vérifié au serveur et vu avec un vrai client
+    dans le cloud ; les neuf lieux validés par lui sur images) : `respawn/WakingShrine`, dessins en lignes de caractères vus de face : alcôve dans un mur (`forestNiche`, `reefNiche`), belvédère au bord du balcon du
+    puits (`belvedere`, dans l'axe de la grande porte : Luc craignait que la pierre du premier Gardien, au fond du puits et dans le dos des joueurs, soit manquée), kiosque des récifs (`kiosk`), renfoncement du refuge (`refuge`), niche à panneaux du temple (`temple`). Bâti par le code avec la pierre, jamais dans les plans ni les tuiles :
+    donc aussi dans un monde déjà exploré, et refait après un `rebuild`. Incassable (`WakingStones.isShrine`), même donjon vaincu. Un coffre n'est jamais remplacé ; au refuge, rien de ce qu'un
+    joueur a posé : si la place est prise, la pierre va seule au plus près. Pierre déplacée par une mise à jour : la réapparition des joueurs suit (`moved`). Nouveau donjon = donner un lieu à
+    chaque `WakingStones.Place`, contre un mur ou dans le décor, jamais au milieu du passage, visible en arrivant.
+  - Fabriquée à l'établi (pierre de faille, cristal de braise, cristal de faille), elle marche dans tous les mondes, sauf à bord d'un vaisseau et dans un donjon.
+  - Source `blockbench/waking_stone/waking_stone.bbmodel` (clips `wake` et `idle`), export par `tools/make_waking_stone.py`. Pas vérifié : son à l'oreille, plusieurs joueurs.
 - **Blockbench est l'outil de référence pour tout l'art du mod : modèles, textures et animations** (règles de Luc du 27 décembre 2026 : « le
   résultat est bien mieux sur Blockbench », « Blockbench doit être l'outil utilisé pour les textures, animations, etc. »). Les `.bbmodel` sont la
   source, textures intégrées comprises ; le jeu est exporté depuis eux, jamais l'inverse. Ne plus dessiner de texture ni de mouvement par script
   ou dans le code : un script peut seulement exporter depuis les `.bbmodel`. Existant à reprendre peu à peu : les textures de blocs, d'objets et
   de terrain viennent encore de scripts Python (`blockbench/*/*.py`) et de PNG, hors de tout `.bbmodel`.
+- **Textures des créatures** (règles tirées de l'hippocampe des brumes, 28 décembre 2026 : retour de Thibaud « manque de shading, trop de
+  bouillie de pixels », proposition validée par Luc « c'est parfait » ; avant / après dans `/mnt/project-files/creatures/hippocampe_texture/`).
+  Pour toute nouvelle texture ; les créatures existantes ne sont pas refaites (Thibaud et Piottry les reprennent) :
+  1. **Une rampe de 3 à 5 tons par matière** (corps, nageoires, cristal…), pas une couleur par pixel. Ombres plus bleues et plus saturées,
+     lumières plus chaudes et plus claires. Environ 48 couleurs au plus pour 128 x 64 (hippocampe : 484 → 47).
+  2. **Pas de bruit aléatoire** : moins de 5 % de pixels isolés (hippocampe : 24 % → 3 %). Le grain se fait en taches douces de 3 à 6 pixels
+     qui suivent la forme ; un détail fait au moins 2 pixels, sinon il scintille à distance.
+  3. **Lumière d'en haut sur les matières mates** : dessus un ton plus clair, côtés en dégradé du clair (haut) au foncé (bas), dessous deux
+     tons plus sombre. L'écart entre faces doit dépasser le grain d'une face (sinon le cube paraît plat). Un dos foncé et un ventre clair
+     voulus par le dessin (contre-ombrage, baleine de Thibaud) sont permis.
+  4. **Cristaux et matières lumineuses à part** : ils brillent par la pointe. Dégradé blanc à la pointe → couleur saturée au pied, en bandes
+     nettes, arête claire et reflet blanc d'un pixel sur la face avant, faces arrière un ton plus sombres. Leur appliquer le point 3 les éteint
+     (premier essai de l'hippocampe refusé pour ça).
+  5. **Reliefs** : un pixel d'ombre sous une arête, une rayure ou un surplomb ; rangée du bas des côtés un peu plus sombre ; yeux et motifs
+     forts gardés à fort contraste, lisibles à 8 blocs.
+  6. **Vérifier avant de livrer** : `python tools/check_texture.py blockbench/creatures/<nom>.bbmodel` (couleurs, pixels isolés, relief de
+     chaque cube) ; montrer à Luc l'actuel et le nouveau de près **et** à distance de jeu.
 - **Nouveaux modèles riggés en cinématique inverse** (demande de Luc, 27 décembre 2026 ; les modèles existants restent tels quels). Exemple à suivre :
   `blockbench/creatures/abyss_prowler.bbmodel` (Thibaud). Marche à suivre dans Blockbench 5 :
   1. Un os `rig_root` qui porte tout ; sous lui le corps et, à part, les contrôles (null objects) : ainsi les pieds restent posés quand le corps bouge.
@@ -318,6 +350,13 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   galerie, bacs suspendus et cabane du guetteur (`etages.js`). `ruelles.js` : échoppes, fontaine et barque derrière la nacelle et les maisons, vitres
   basses. `lumiere.js` retire les cultures trop à l'ombre (une culture sous 8 de lumière se casse). Mêmes 14 tuiles. Vérifié au serveur, monde neuf : pose,
   butin, condensateur, réapparition, eau et cultures intactes après 12 000 ticks ; 75 lieux accessibles à pied, calculés hors du jeu.
+  **Grand atelier (28 décembre 2026, demande de Luc : « de l'extérieur ça fait juste un mur, et l'intérieur est pas ouf » ; maquette validée par lui, vérifié au serveur, pas
+  encore vu en jeu)** : `grand_atelier.js` refait la queue du dirigeable après tout le reste du village, avec son propre tirage au hasard (aucun autre bloc du village ne bouge) : façade
+  avec portail en relief, rosace-engrenage et balcon relié aux deux terrasses ; dedans, grande roue dans sa fosse, deux cuves, deux galeries, pont roulant, verrières.
+  Condensateur, forge et coffres d'avant à la même place. 2 tuiles changent (11_5 et 11_6). Monde déjà exploré : `/rift temple build` à relancer. Vérifié sur un monde neuf et un monde à
+  l'ancien atelier : pose et mise à jour bloc par bloc, butin, condensateur, forge rallumée, réapparition au refuge, pierre d'éveil restée en place, bloc de joueur gardé, rien qui
+  tombe après 12 000 ticks, caméra de la forge libre ; accès à pied calculés hors du jeu. `update.bin.gz` contient maintenant sept anciennes versions (huit au plus) :
+  `node tools/temple_update.js --suite <tuiles du dernier commit>` ajoute la suivante sans avoir besoin des anciennes tuiles.
   **Tenue de naufragé, équipement gratuit du début (28 décembre 2026, demande de Luc, style « toile de dirigeable » choisi par lui sur images ; vérifié au serveur et vu avec
   un vrai client dans le cloud, pas encore joué par lui)** : `content/CastawayContent` : `castaway_cap|jacket|trousers|boots` (7 points d'armure et solidité du cuir, réparés
   à la toile de dirigeable), `castaway_blade` (5 de dégâts, niveau pierre, réparée au fer). Sans recette. Malle `castaway_trunk` (`village/CastawayTrunk`, incassable) entre les
@@ -1088,6 +1127,15 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - Pulsation : la phase sombre n'entre plus dans les donjons ni le temple. `dungeon/DungeonCalm` dit au client s'il est dedans (`CalmPayload`), `client/PulseCalm` fond en 2 s ;
          champignons allumés (`RiftPulse.lit(level, pos)`), pas de créatures en plus ni d'annonce. Tempête et regard inchangés.
        - **Chaque nouveau donjon s'ajoute à `DungeonRules.holds`** (liquides et pulsation). Tests : `t70.py`, `t71.py`, `t72.py`.
+     - **Attaques de zone et petits monstres, couleur de la barre (28 décembre 2026, demandes de Luc ; vérifié au serveur avec de faux joueurs, seul et à trois, pas vu en
+       jeu ; pas de `rebuild`, protocole inchangé)** :
+       - Les attaques de zone de tous les boss blessent aussi les petits monstres : `entity/BossBlow` (`isMinion`, `minions`, `hurt`), **à reprendre pour chaque prochain
+         boss**. Dégâts entiers ; le monstre touché ne vise jamais le boss. Épargnés : boss, veilleurs, coquilles vides (l'Ermite des lagons doit en remettre une). Les éclats d'un
+         Gardien traversent les monstres : aucun ne sert de bouclier.
+       - Golem chargé (bobines) : seul un joueur peut l'achever, il lui reste toujours la moitié de sa vie, sinon le Gardien volerait l'énergie des bobines.
+       - Effet sur la difficulté : une larve (8 points de vie) meurt au premier coup du boss, un souffle vide presque toute la vague. Vie et renforts inchangés (choix de Luc, 28 décembre 2026).
+       - Barre de vie : assommé par un pilier ou une bobine, le Gardien reprenait sa couleur et perdait sa coque alors qu'il restait intouchable. `untouchable()` (Gardiens et
+         Ermites) est maintenant la seule règle, lue par la barre et par les dégâts : ne plus écrire de condition à part. Test `t74.py`, `/dbot blows`.
      - Outils de test : `C:\Users\garra\work\rift-donjons` (`java/DungeonBot.java`, `t*.py`, `verif.js`, `vues.js`, `gardien.js`).
 
    - **Donjon des récifs (premier jet, 27 décembre 2026)**, package `dimension/reef` ; proposition v3 :
@@ -1249,6 +1297,13 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
          l'expulsion pour vol. Distant Horizons commence là où le terrain s'arrête, seulement s'il en manque (`DimensionDistantHorizons.fill`, pas essayé avec un vrai client).
          Mesuré à 10 tronçons de vue, rangs complets autour de la caméra, au pire (centre resté sur le joueur, puis suivi) : montée du temple 2, 7 ; sommet 0, 11 ; tombe 2, 8 ; victoire de l'Ermite 5, 8.
          Outils : `C:\Users\garra\work\rift-cine\run-dec` (`y2.py` à `y5.py`).
+       - **Clignotements avec Distant Horizons (28 décembre 2026, vidéo de Luc à l'arrivée au temple ; temple, Gardiens, récifs, forge et
+         arrivée à pied filmés image par image avec un vrai client dans le cloud ; pas encore : naufrage, passage en vaisseau ; pas encore revu par Luc ; client seulement, protocole inchangé)** : au moindre bloc redessiné (flamme, lampe), `SceneCamera.around` répondait 0, DH commençait contre la caméra et son fondu effaçait le
+         vrai décor dès 31 blocs. Maintenant un tronçon dessiné une fois le reste (`remember`), et pendant une scène puis 3 s, `DimensionDistantHorizons.solid` coupe ce fondu (`vanillaFadeMode`) et
+         le rapprochement selon la vitesse. **Piège** : DH dessine sous Minecraft, mais ce fondu remplace ensuite le vrai terrain ; ne jamais faire varier sa distance de départ d'un tick à l'autre.
+         DH efface aussi `vanillaFadeMode` lui-même au début de chaque image : on le remet dans `Pass`, juste avant son dessin. Un tronçon compte comme dessiné quand le dessus de son terrain
+         l'est (`ground`), jamais après un délai ni d'office au début d'une scène (trous au sommet et au lac des récifs). `LevelRendererMixin.therift$moved` : Minecraft ne recalcule ce qui se voit que si la caméra bouge ; au retour au
+         joueur, son terrain pouvait rester vide jusqu'à ce qu'il marche.
        - **D'autres cinématiques à prévoir** (demande de Luc) pour les éléments importants à venir : à proposer à Luc avec chaque donjon, boss ou grande étape ;
          la fin d'une scène de victoire montre où aller ensuite.
        - `ScenePayload.Entry` : fondu, coupe nette ou sortie du vortex (la scène commence sous son éclat). Joueur assis à bord : `CameraMixin` annule
@@ -1580,6 +1635,19 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
          (`StoneWatcher.comesBack`), phase sombre et tempête adoucies pendant une cinématique (`RiftSky.IN_SCENE`, `RiftStormClient.IN_SCENE`). `dome.js` refuse maintenant un trou d'un bloc.
        - Tests : `rift-temple/lot2/n1.py`, `n2.py` ; `saut.js` (joueur simulé dans les blocs, sauts et rebonds) et `dome.js` (escaliers sans saut). `temple_update.js` lit maintenant six anciennes versions ;
          la dernière est `v5_tuiles` (36e87fc).
+     - **Troisième essai de Luc (28 décembre 2026 au soir ; vérifié au serveur avec de faux joueurs, flammes vues seulement sur dessin, pas vu en jeu ; protocole inchangé ; monde déjà exploré :
+       `/rift temple build` à relancer)**, remplace ce qui la contredit ci-dessus :
+       - Flambeau : 30 s en marchant (8 avant), 15 s en courant, 75 s dans la salle des nuages (`TempleFlame.LIFE`, `RUNNING`, `CLOUDS`). Un feu qui brûle toujours près du support dans la seconde salle des veilleurs et
+         à l'entrée du souffle (`plan.sources`, `feuSource` d'`interieur.js`). Toute aile où l'on porte un flambeau doit avoir les deux : support et feu.
+       - Grand feu (nef et sommet) : un vrai volume posé dans le monde, `client/FireVolume`, qui ne tourne plus avec la caméra. Source `blockbench/temple/foyer/hearth_fire.bbmodel` (tranches horizontales). Dessiné à
+         `AFTER_LEVEL`, avec la profondeur : l'ancien, dessiné plus tôt et sans profondeur, laissait voir des îles à travers. Avec Distant Horizons, à contrôler sur un vrai client.
+       - Salle du bas : `TempleOrdeal`. Une statue tombée se reforme sur son socle jusqu'au compte (7 veilleurs seul, 3 de plus par joueur, quatre joueurs au plus) ; à la moitié, ils s'embrasent (plus rapides) ; entre deux
+         souffles, le feu jaillit sous chaque joueur (cercle rouge, 26 ticks). Points de vie et dégâts des coups inchangés. Combattants simulés en tenue de naufragé : seul, gagné 3 fois sur 3 (33 à 39 s, 1 à 7 points de vie au plus
+         bas) ; à deux, 2 fois sur 2.
+       - Coupole : seul, les veilleurs viennent par deux, le suivant se lève quand un tombe ; dès deux joueurs, les quatre ensemble (`Temple.together`). Les nuages n'apparaissent que si un joueur tombé est remonté au balcon du
+         nord (`Temple.steps`), et disparaissent quand il est revenu sur l'île.
+       - Neuf braseros du chemin, au nord de la façade, n'étaient pas dans `plan.voie` et ne s'allumaient jamais : tri d'`index.js` corrigé. Ils s'allument seuls dans un monde où le sommet brûle déjà.
+       - Test : `rift-temple/lot4/t1.py` (`build feux bas coupole voie`).
    - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
      `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
      (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`
@@ -1689,7 +1757,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        **Lit corrigé le même soir** (Luc : « les lits ne marchent pas », aucun message) : `dimension_type` `natural` = false,
        donc Minecraft refusait le lit avec NOT_POSSIBLE_HERE (sans message, avant même le point de réapparition), et l'heure
        figée à midi réveillait tout dormeur (`CanContinueSleepingEvent` reçoit NOT_POSSIBLE_NOW). `RiftWeather.canSleep`
-       refait portée et place au-dessus du lit, fixe la réapparition (« Point de réapparition défini »), refuse en phase
+       refait portée et place au-dessus du lit, fixe la réapparition (« Point de réapparition défini » ; plus depuis la pierre d'éveil, 28 décembre 2026), refuse en phase
        calme avec le temps restant (`sleep_calm`, « dans 9 min »), vérifie les monstres en phase sombre ;
        `canContinueSleeping` garde couché pendant la phase sombre. Vérifié au client de test : message et réapparition en
        phase calme, couché en phase sombre, réveil et phase calme après 5 s (journal « Phase sombre passee par le sommeil »). Lit et phase sombre validés en jeu par Luc le 23 décembre 2026.

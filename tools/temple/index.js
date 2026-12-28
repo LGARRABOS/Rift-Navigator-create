@@ -45,8 +45,9 @@ module.exports=function temple(brut,data){const m=require('./monde.js')(brut),{p
  console.log('menage :',menage(m),'blocs en l\'air retires');
  // ---- tout ce qui s'allume dehors, dans l'ordre du feu : sommet, visage, puis le chemin
  {const vus=new Set();for(const l of[...plan.feux,plan.foyer,plan.fut,plan.sommet,plan.vasques,plan.relais,[plan.source],[plan.ilot]])for(const p of l)vus.add(p.join());const dehors=[];
-  for(let y=60;y<SY;y++)for(let z=150;z<400;z++)for(let x=90;x<640;x++){const n=at(x,y,z);if(!n||!/ember_(channel|brazier)$/.test(n))continue;if(!(m.props(x,y,z)||{}).lit)put(x,y,z,n,{lit:false});if(!vus.has(x+','+y+','+z)&&!plan.D.has((y*SZ+z)*SX+x)&&z>198)dehors.push([x,y,z])}
-  const rang=([x,y,z])=>{if(z<232)return(196-y)*.2;let b=1e9,i=0;v.pts.forEach(([a,,c],k)=>{const d=Math.hypot(a-x,c-z);if(d<b){b=d;i=k}});return 24+i};plan.voie=dehors.map(p=>[...p,Math.round(rang(p))]).sort((a,b)=>a[3]-b[3])}
+  for(let y=60;y<SY;y++)for(let z=150;z<400;z++)for(let x=90;x<640;x++){const n=at(x,y,z);if(!n||!/ember_(channel|brazier)$/.test(n))continue;if(!(m.props(x,y,z)||{}).lit)put(x,y,z,n,{lit:false});if(!vus.has(x+','+y+','+z)&&!plan.D.has((y*SZ+z)*SX+x)&&(z>198||x>285))dehors.push([x,y,z])}
+  // le chemin repasse au nord de la facade (x > 285) : ses braseros aussi en sont (oublies jusqu'au 28 decembre 2026, ils restaient eteints)
+  const rang=([x,y,z])=>{if(z<232&&x<285)return(196-y)*.2;let b=1e9,i=0;v.pts.forEach(([a,,c],k)=>{const d=Math.hypot(a-x,c-z);if(d<b){b=d;i=k}});return 24+i};plan.voie=dehors.map(p=>[...p,Math.round(rang(p))]).sort((a,b)=>a[3]-b[3])}
  plan.yeux=m.yeux;plan.chemin=v.pts.filter((_,i)=>i%10==0);
  console.log('temple :',plan.salles.length,'salles,',plan.coffres.length,'coffres,',v.br.length,'braseros sur le chemin,',plan.D.size,'cases');
  return{plan,m}};

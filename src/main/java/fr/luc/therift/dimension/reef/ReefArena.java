@@ -79,7 +79,7 @@ public final class ReefArena {
 
     // --- Lieux ---
 
-    static boolean inside(BlockPos p, boolean deep) {
+    public static boolean inside(BlockPos p, boolean deep) {
         return deep ? p.getY() >= ReefDungeon.CY && p.getY() < ReefDungeon.CTOP + 1 && Math.hypot(p.getX(), p.getZ()) <= ReefDungeon.CR + 1
                 : p.getY() >= ReefDungeon.AY - 1 && p.getY() < ReefDungeon.AY + 40 && Math.hypot(p.getX() - ReefDungeon.AX, p.getZ() - ReefDungeon.AZ) <= ReefDungeon.AR + 1;
     }

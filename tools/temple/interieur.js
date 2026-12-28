@@ -6,7 +6,7 @@
 module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m,PY=GY+9,NY=GY-4,TY=NY-17,KY=62,HZ=140,SX=832,SZ=768;
  const poses=new Set(),put=(x,y,z,...q)=>{poses.add((y*SZ+z)*SX+x);pose(x,y,z,...q)},box=(x0,x1,y0,y1,z0,z1,q,p)=>{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)put(x,y,z,q,p)};
  const SA='crystal_sandstone',LA='brass_hull_plating',GR='engraved_brass',PO='polished_rift_slate',BQ='rift_slate_bricks',VI='riftstone_bricks',LP='crystal_dungeon_lamp';
- const plan={portes:{},vasques:[],feux:[[],[],[],[]],veilleurs:[],souffles:[],salles:[],coffres:[],foyer:[],nuages:[],relais:[],courants:[],feuxNuages:[],sceaux:[],braises:[],temoins:[],ponts:[],flambeaux:[]};
+ const plan={portes:{},vasques:[],feux:[[],[],[],[]],veilleurs:[],souffles:[],salles:[],coffres:[],foyer:[],nuages:[],relais:[],courants:[],feuxNuages:[],sceaux:[],braises:[],temoins:[],ponts:[],flambeaux:[],sources:[]};
  const brasero=(l,x,y,z)=>{put(x,y,z,'ember_brazier',{lit:false});plan[l].push([x,y,z])};
  // Habillage : les salles sont tracees avec les premiers blocs, puis chacun prend celui de la famille du temple qui convient a sa place
  // (sol, plafond, mur, pied ou tete de pilier). Ce qui n'est pas pose ici (montagne, facade) ne change pas. Laiton sculpte : toujours seul, jamais en ligne ni en plaque (demande de Luc).
@@ -77,6 +77,8 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
  const temoins=(i,l)=>{for(const p of l)put(...p,'ember_channel',{lit:false});plan.temoins[i]=l};
  // support ou l'on prend un flambeau eteint (Luc, 28 decembre 2026)
  const support=(x,y,z)=>{put(x,y,z,'temple_torch_stand',{filled:true});plan.flambeaux.push([x,y,z])};
+// feu qui brule toujours, a cote d'un support : dans chaque salle on prend un flambeau et on l'allume sur place (Luc, 28 decembre 2026)
+const feuSource=(x,y,z)=>{put(x,y,z,PO);for(const[a,b,f]of[[1,0,'west'],[-1,0,'east'],[0,1,'north'],[0,-1,'south']])st(x+a,y,z+b,f,LA+'_stairs');put(x,y+1,z,'ember_brazier',{lit:true});plan.sources.push([x,y+1,z])};
  const coffre=(x,y,z,f,t)=>{put(x,y,z,'minecraft:chest',{facing:f,type:'single',waterlogged:false},data.chest(t));plan.coffres.push([x,y,z])};
  // abside en demi-cercle au bout d'une aile : e = -1 vers l'ouest, 1 vers l'est ; soleil de laiton au fond
  const abside=(xb,e,cz,F,H)=>{const R=6;for(let a=0;a<=R+3;a++)for(let t=-R-3;t<=R+3;t++)for(let y=F-1;y<=F+H+3;y++){const x=xb+e*a,z=cz+t,dy=Math.max(0,y-F-H+R-1),q=Math.hypot(a,t,dy);if(vide(x,y,z))continue;if(y>F&&q<=R+.3){cr(x,y,z);continue}
@@ -209,13 +211,15 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
   for(const x of[256,266])for(const z of[117,131])socle(x,F+1,z,90,'veilleurs_2');
   // trois sceaux au sol : seul le coup de marteau d'un veilleur les rallume
   for(const[x,z]of[[254,124],[261,117],[261,131]]){const c=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const d=Math.max(Math.abs(i),Math.abs(j));if(d==1){put(x+i,F,z+j,'ember_channel',{lit:false});c.push([x+i,F,z+j])}else put(x+i,F,z+j,d?(Math.abs(i)==2&&Math.abs(j)==2?SA:LA):GR)}plan.sceaux.push(c)}
-  abside(273,1,124,F,12);vasque(2,277,F+1,124);temoins(2,[122,124,126].map(z=>[274,F,z]));coffre(276,F+1,120,'south','temple');support(276,F+1,128)}
+  abside(273,1,124,F,12);vasque(2,277,F+1,124);temoins(2,[122,124,126].map(z=>[274,F,z]));coffre(276,F+1,120,'south','temple');support(276,F+1,128);feuSource(273,F+1,129);feuSource(273,F+1,119)}
 
  // ================= aile du souffle : s'abriter quand le masque crache
  {const F=NY;abside(273,1,156,F,13);const abri=(x,z)=>{for(let y=F+1;y<=F+9;y++)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const h=y-F;put(x+i,y,z+j,h<=2||h==9?PO:h==3||h==8?LA:i&&j?'riftstone_pillar':use(x+i,y,z+j,BQ),i&&j&&h>3&&h<8?{axis:'y'}:undefined)}put(x,F+10,z,LP)},P=[];
   for(const[x,z]of[[240,156],[248,148],[248,164],[256,156],[264,148],[264,164]]){abri(x,z);P.push([x-1,z-1,x+1,z+1])}
   for(const[x,z]of[[244,151],[252,162],[260,150]]){put(x,F+1,z,PO);for(const[a,b,f]of[[1,0,'west'],[-1,0,'east'],[0,1,'north'],[0,-1,'south']])st(x+a,F+1,z+b,f);brasero('braises',x,F+2,z)}
-  masque(275,F,156,'o');eclaire(275,F,156,'o',3);eclaire(275,F,156,'o',5);lustre(267,F+10,152);lustre(267,F+10,160);vasque(3,268,F+1,156);temoins(3,[154,156,158].map(z=>[265,F,z]));plan.souffles.push({nom:'grand',bouche:[273,F+3,156],b:[236,145,272,167],y:F+1,h:10,piliers:P});coffre(270,F+1,146,'south','temple');support(270,F+1,166)}
+  masque(275,F,156,'o');eclaire(275,F,156,'o',3);eclaire(275,F,156,'o',5);lustre(267,F+10,152);lustre(267,F+10,160);vasque(3,268,F+1,156);temoins(3,[154,156,158].map(z=>[265,F,z]));plan.souffles.push({nom:'grand',bouche:[273,F+3,156],b:[236,145,272,167],y:F+1,h:10,piliers:P});coffre(270,F+1,146,'south','temple');support(270,F+1,166);
+ // a l'entree, hors de portee du souffle
+ for(const e of[-1,1]){feuSource(234,F+1,156+e*8);support(234,F+1,156+e*5)}}
 
  // ================= sous le balcon : descente dans l'axe
  for(let i=0;i<17;i++)for(let x=CX-6;x<=CX+6;x++){const z=165+i,y=NY-i;const t=Math.abs(x-CX);for(let q=y-2;q<=y+10;q++){if(t<=4&&q>y&&q<=y+8)cr(x,q,z);else if(!vide(x,q,z)&&(q<=NY+9||z>167))put(x,q,z,q<=y?(t==5&&q==y?PO:BQ):t==5&&q<=y+2?PO:i%4==0?(q==y+4&&t==5?LP:SA):q>y+8?PO:use(x,q,z,VI))}if(t<=4){t==0||t==4?st(x,y,z,'north',SA+'_stairs'):st(x,y,z,'north')}}

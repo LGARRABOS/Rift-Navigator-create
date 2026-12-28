@@ -242,6 +242,18 @@ public class SylvanGuardian extends RiftMonster {
                 || phase() == 3 && a != Action.SLEEP && a != Action.WAKE && a != Action.IMMORTAL && a != Action.RETURN && a != Action.RETREAT);
     }
 
+    /**
+     * Aucun coup ne porte : la barre et les degats lisent la meme regle, sinon l'une dement l'autre (vu par Luc, 28 decembre 2026 : assomme par
+     * une bobine, la barre reprenait sa couleur alors qu'il restait intouchable). Le rugissement annonce une phase : les coups de la precedente
+     * s'arretent la.
+     */
+    private boolean untouchable() {
+        return switch (action()) {
+            case SLEEP, IMMORTAL, RECHARGE, RETREAT, ROAR -> true;
+            default -> sealed() || phaseOver();
+        };
+    }
+
     /** Les coups ne portent plus, il faut le faire charger dans un pilier. */
     public boolean sealed() {
         return entityData.get(SEALED);
@@ -340,6 +352,11 @@ public class SylvanGuardian extends RiftMonster {
         return home(e.getX(), e.getZ()) <= radius() + 1 || ForestArena.inFight(level(), e.blockPosition());
     }
 
+    /** Petits monstres de la salle ronde : ses attaques de zone les blessent aussi. */
+    private List<net.minecraft.world.entity.Mob> minions() {
+        return BossBlow.minions(level(), new AABB(home, home).inflate(radius(), 12, radius())).stream().filter(m -> home(m.getX(), m.getZ()) <= radius()).toList();
+    }
+
     /** Ceux que ses racines atteignent : dans la salle ronde. */
     private List<Player> reachable(List<Player> players) {
         return players.stream().filter(p -> home(p.getX(), p.getZ()) <= radius()).toList();
@@ -357,7 +374,7 @@ public class SylvanGuardian extends RiftMonster {
         final List<Player> players = players();
         bar.setProgress(getHealth() / getMaxHealth());
         // blanche : intouchable (la barre du mod montre alors sa coque de cristal)
-        bar.setColor(sealed() && action() != Action.STUNNED || action() == Action.IMMORTAL || action() == Action.RECHARGE || action() == Action.RETREAT || action() == Action.ROAR ? BossEvent.BossBarColor.WHITE
+        bar.setColor(untouchable() ? BossEvent.BossBarColor.WHITE
                 : awakened() ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
         if (action() == Action.SLEEP) {
             tired = tickCount;
@@ -881,10 +898,15 @@ public class SylvanGuardian extends RiftMonster {
 
     /** Les ondes au sol s'elargissent jusqu'au mur : un saut suffit, les piliers n'arretent rien. */
     private void ripple(ServerLevel server, List<Player> players) {
+        if (waves.isEmpty()) {
+            return;
+        }
+        final List<LivingEntity> struck = new java.util.ArrayList<>(players);
+        struck.addAll(minions());
         waves.entrySet().removeIf(entry -> {
             final double[] wave = entry.getKey();
             wave[2] += WAVE_SPEED;
-            for (Player p : players) {
+            for (LivingEntity p : struck) {
                 if (p.getY() < home.y + 0.4 && Math.abs(Math.hypot(p.getX() - wave[0], p.getZ() - wave[1]) - wave[2]) < 0.6
                         && entry.getValue().add(p.getUUID())) {
                     hit(p, power() * 0.9f, 0.5, 0.5);
@@ -1131,7 +1153,9 @@ public class SylvanGuardian extends RiftMonster {
         } else if (time == 18) {
             CryptArena.spark(server, site, half, true);
             sound(SoundContent.GUARDIAN_SHIELD_BREAK, 2.5f);
-            for (Player p : players) {
+            final List<LivingEntity> struck = new java.util.ArrayList<>(players);
+            struck.addAll(minions());
+            for (LivingEntity p : struck) {
                 final int sector = CryptArena.sector(site, p.blockPosition());
                 if (sector >= 0 && sector % 2 == half && p.getY() < home.y + 1.3) {
                     hit(p, power(), 0.3, 0.5);
@@ -1152,7 +1176,7 @@ public class SylvanGuardian extends RiftMonster {
 
     private List<LivingEntity> near(Vec3 around, double radius, double height) {
         return level().getEntitiesOfClass(LivingEntity.class, new AABB(around, around).inflate(radius, height, radius),
-                e -> e.isAlive() && !(e instanceof RiftMonster) && Math.hypot(e.getX() - around.x, e.getZ() - around.z) <= radius + e.getBbWidth() / 2);
+                e -> e.isAlive() && (!(e instanceof RiftMonster) || BossBlow.isMinion(e)) && Math.hypot(e.getX() - around.x, e.getZ() - around.z) <= radius + e.getBbWidth() / 2);
     }
 
     private void hit(LivingEntity victim, float damage, double push, double lift) {
@@ -1167,7 +1191,7 @@ public class SylvanGuardian extends RiftMonster {
     /** @param heavy coup au sol ou charge : un bouclier encaisse les degats, mais il tombe et son porteur recule quand meme */
     private void hit(LivingEntity victim, float damage, double push, double lift, boolean heavy) {
         blocker = null;
-        final boolean hurt = victim.hurt(damageSources().mobAttack(this), damage);
+        final boolean hurt = BossBlow.hurt(victim, damageSources().mobAttack(this), damage);
         final boolean broken = heavy && blocker == victim;
         if (hurt || broken) {
             if (broken && victim instanceof Player player) {
@@ -1390,9 +1414,11 @@ public class SylvanGuardian extends RiftMonster {
         server.sendParticles(ParticleContent.flare(awakened()), core.x, core.y, core.z, 4, 0.5, 0.5, 0.5, 0);
         server.sendParticles(ParticleContent.shard(awakened()), core.x, core.y, core.z, 60, 0.6, 0.6, 0.6, 0.7);
         server.sendParticles(ParticleContent.BARK_CHIP.get(), core.x, core.y, core.z, 40, 0.8, 0.8, 0.8, 0.5);
-        for (Player player : players) {
+        final List<LivingEntity> struck = new java.util.ArrayList<>(players);
+        struck.addAll(minions());
+        for (LivingEntity player : struck) {
             if (!sheltered(player.position(), player.getEyeHeight())
-                    && player.hurt(damageSources().indirectMagic(this, this), power() * 10 / 7)) {
+                    && BossBlow.hurt(player, damageSources().indirectMagic(this, this), power() * 10 / 7)) {
                 final Vec3 away = new Vec3(player.getX() - getX(), 0, player.getZ() - getZ()).normalize().scale(1.2);
                 player.setDeltaMovement(away.x, 0.4, away.z);
                 player.hurtMarked = true;
@@ -1574,14 +1600,7 @@ public class SylvanGuardian extends RiftMonster {
         final boolean front = from == null || Vec3.directionFromRotation(0, getYRot())
                 .dot(new Vec3(from.x - getX(), 0, from.z - getZ()).normalize()) > -0.5;
         final boolean heart = heartOpen() && front;
-        if (action() == Action.IMMORTAL || action() == Action.RECHARGE || action() == Action.RETREAT) {
-            if (tickCount % 4 == 0) {
-                sound(SoundContent.GUARDIAN_SHIELD_HIT, 1.5f);
-            }
-            return false;
-        }
-        // le rugissement annonce une phase : les coups de la precedente s'arretent la
-        if (sealed() || action() == Action.ROAR || phaseOver()) {
+        if (untouchable()) {
             if (tickCount % 4 == 0) {
                 sound(SoundContent.GUARDIAN_SHIELD_HIT, 1.5f);
             }

@@ -33,9 +33,44 @@ public final class DungeonBot {
     /** Repond aux enigmes ; se cache du souffle (le deuxieme joueur reste toujours a decouvert). */
     private static final java.util.List<String> HEARD = new java.util.ArrayList<>();
     private static boolean listen;
+    /** Ce que le client de chaque joueur aurait recu : cadrans et barres ; notes chantees, avec leur tick et leur place. */
+    private static final int[] DIALS = new int[16];
+    private static final Map<Integer, Map<UUID, String>> BARS = new HashMap<>();
+    private static final List<String> CALMS = new ArrayList<>();
+    private static final List<String> SONGS = new ArrayList<>();
+
+    private static void read(int i) {
+        for (Object message : CHANNELS.get(i).outboundMessages()) {
+            if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet
+                    && packet.payload() instanceof fr.luc.therift.dimension.network.ZonePayload zone && zone.shape() == fr.luc.therift.dimension.network.ZonePayload.Shape.CLOCK) {
+                DIALS[i]++;
+            } else if (message instanceof net.minecraft.network.protocol.game.ClientboundBossEventPacket bar) {
+                final var bars = BARS.computeIfAbsent(i, k -> new LinkedHashMap<>());
+                bar.dispatch(new net.minecraft.network.protocol.game.ClientboundBossEventPacket.Handler() {
+                    @Override
+                    public void add(UUID id, Component name, float progress, net.minecraft.world.BossEvent.BossBarColor color, net.minecraft.world.BossEvent.BossBarOverlay overlay, boolean a, boolean b, boolean c) {
+                        bars.put(id, name.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents k ? k.getKey() : name.getString());
+                    }
+
+                    @Override
+                    public void remove(UUID id) {
+                        bars.remove(id);
+                    }
+                });
+            } else if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet && packet.payload() instanceof fr.luc.therift.dimension.network.CalmPayload calm) {
+                CALMS.add(i + (calm.calm() ? "dedans" : "dehors"));
+            } else if (message instanceof net.minecraft.network.protocol.BundlePacket<?>) {
+                continue;
+            }
+        }
+    }
 
     @net.neoforged.bus.api.SubscribeEvent
     public static void onSound(net.neoforged.neoforge.event.PlayLevelSoundEvent event) {
+        if (event.getSound() != null && event.getSound().value().getLocation().getPath().contains("puzzle")) {
+            final Vec3 at = event instanceof net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition where ? where.getPosition() : Vec3.ZERO;
+            SONGS.add(t + ":" + event.getSound().value().getLocation().getPath().replaceAll(".*puzzle_", "") + "@" + (int) Math.floor(at.x) + "," + (int) Math.floor(at.z));
+        }
         if (listen && event.getSound() != null) {
             HEARD.add(event.getSound().value().getLocation().getPath());
         }
@@ -100,9 +135,204 @@ public final class DungeonBot {
         return (on == 1 && left == 0 && back == 1 ? "BON" : "FAUX") + " (porte " + on + ", reste " + left + ", repris " + back + ")";
     }
 
+    // coups des boss sur les petits monstres
+    private static final Map<String, String> BLOWS = new TreeMap<>();
+    private static final Map<String, Integer> FALLS = new TreeMap<>();
+    private static final Set<String> TURNED = new TreeSet<>(), SELF = new TreeSet<>();
+    private static boolean boss(net.minecraft.world.entity.Entity e) {
+        return e instanceof SylvanGuardian || e instanceof HermitBoss || e instanceof StoneWatcher;
+    }
+    private static String act(net.minecraft.world.entity.Entity e) {
+        for (Class<?> k = e.getClass(); k != null; k = k.getSuperclass()) {
+            for (String n : new String[]{"action", "stance"}) {
+                try {
+                    final var m = k.getDeclaredMethod(n);
+                    m.setAccessible(true);
+                    return e.getType().toShortString() + "/" + m.invoke(e);
+                } catch (ReflectiveOperationException x) {
+                    // suivant
+                }
+            }
+        }
+        return "?";
+    }
+    @SubscribeEvent
+    public static void blow(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) {
+        final var by = e.getSource().getEntity();
+        if (by == null || !boss(by) || e.getEntity() instanceof net.minecraft.world.entity.player.Player) {
+            return;
+        }
+        final var direct = e.getSource().getDirectEntity();
+        final String key = act(by) + (direct == by || direct == null ? "" : ":" + direct.getType().toShortString()) + ">" + e.getEntity().getType().toShortString();
+        if (boss(e.getEntity())) {
+            SELF.add(key);
+        }
+        final String[] was = BLOWS.getOrDefault(key, "0x 0").split("x ");
+        BLOWS.put(key, (Integer.parseInt(was[0]) + 1) + "x " + (Float.parseFloat(was[1]) + Math.round(e.getNewDamage() * 10) / 10f));
+    }
+    @SubscribeEvent
+    public static void fall(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) {
+        if (e.getEntity() instanceof net.minecraft.world.entity.monster.Enemy) {
+            final var by = e.getSource().getEntity();
+            FALLS.merge(e.getEntity().getType().toShortString() + (e.getEntity() instanceof BarkGolem g && g.isCharged() ? " charge" : "") + " par " + (by == null ? e.getSource().getMsgId() : by.getType().toShortString()), 1, Integer::sum);
+        }
+    }
+    /** A chaque tick : couleur de la barre contre ce que ferait un vrai coup de joueur (annule avant tout effet). */
+    private static final Map<String, Integer> COLORS = new TreeMap<>();
+    private static boolean probing, through;
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void probed(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) {
+        if (probing) {
+            through = true;
+            e.setCanceled(true);
+        }
+    }
+    @SubscribeEvent
+    public static void colors(net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) {
+        if (!(e.getEntity() instanceof SylvanGuardian || e.getEntity() instanceof HermitBoss) || e.getEntity().level().isClientSide || BOTS.isEmpty() || !((net.minecraft.world.entity.LivingEntity) e.getEntity()).isAlive()) {
+            return;
+        }
+        final var boss = (net.minecraft.world.entity.LivingEntity) e.getEntity();
+        final var p = BOTS.get(0);
+        if (p.level() != boss.level() || p.distanceTo(boss) > 40 || act(boss).endsWith("SLEEP")) {
+            return;
+        }
+        try {
+            final var f = (boss instanceof SylvanGuardian ? SylvanGuardian.class : HermitBoss.class).getDeclaredField("bar");
+            f.setAccessible(true);
+            final var in = f.getDeclaringClass().getDeclaredMethod("fighting", net.minecraft.world.entity.Entity.class);
+            in.setAccessible(true);
+            if (!(boolean) in.invoke(boss, p)) {
+                return;
+            }
+            final boolean white = ((ServerBossEvent) f.get(boss)).getColor() == net.minecraft.world.BossEvent.BossBarColor.WHITE;
+            probing = true;
+            through = false;
+            boss.hurt(p.damageSources().playerAttack(p), 4);
+            probing = false;
+            if (white == through) {
+                COLORS.merge(act(boss) + (white ? " blanche mais blessable" : " coloree mais intouchable"), 1, Integer::sum);
+            } else {
+                COLORS.merge("juste", 1, Integer::sum);
+            }
+        } catch (ReflectiveOperationException x) {
+            throw new RuntimeException(x);
+        }
+    }
+    @SubscribeEvent
+    public static void turned(net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) {
+        if (e.getEntity() instanceof net.minecraft.world.entity.Mob m && !m.level().isClientSide && !boss(m) && (m.getTarget() != null && boss(m.getTarget()) || m.getLastHurtByMob() != null && boss(m.getLastHurtByMob()))) {
+            TURNED.add(m.getType().toShortString());
+        }
+    }
+
     @SubscribeEvent
     public static void commands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("dbot").then(Commands.literal("join").executes(c -> {
+        final java.util.function.Function<com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack>, ServerPlayer> who = c -> BOTS.get(IntegerArgumentType.getInteger(c, "i"));
+        event.getDispatcher().register(Commands.literal("dbot").then(Commands.literal("useby").then(Commands.argument("i", IntegerArgumentType.integer()).then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+            final BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+            final ServerPlayer p = who.apply(c);
+            final var r = p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).add(0, .5, 0), Direction.UP, pos, false));
+            c.getSource().sendSuccess(() -> Component.literal("" + r), false);
+            return 1;
+        })))).then(Commands.literal("pour").then(Commands.argument("i", IntegerArgumentType.integer()).then(Commands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.string()).then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+            // debout dans la case, il vide son seau a ses pieds
+            final BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+            final ServerPlayer p = who.apply(c);
+            final var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "item")));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(item));
+            p.teleportTo(p.serverLevel(), pos.getX() + .5, pos.getY(), pos.getZ() + .5, 0, 90);
+            net.minecraft.world.InteractionResult r = p.getMainHandItem().getItem() instanceof net.minecraft.world.item.BlockItem
+                    ? p.gameMode.useItemOn(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false))
+                    : p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+            final String text = r + " main " + p.getMainHandItem() + " case " + p.level().getBlockState(pos).getBlock();
+            c.getSource().sendSuccess(() -> Component.literal(text), false);
+            return 1;
+        }))))).then(Commands.literal("wire").executes(c -> {
+            final StringBuilder out = new StringBuilder();
+            for (int i = 0; i < BOTS.size(); i++) {
+                out.append(BOTS.get(i).getGameProfile().getName()).append(" cadrans ").append(DIALS[i]).append(" barres ").append(BARS.getOrDefault(i, Map.of()).values()).append(" | ");
+                DIALS[i] = 0;
+            }
+            c.getSource().sendSuccess(() -> Component.literal(out.toString()), false);
+            return 1;
+        })).then(Commands.literal("calm").executes(c -> {
+            c.getSource().sendSuccess(() -> Component.literal(String.join(" ", CALMS)), false);
+            CALMS.clear();
+            return 1;
+        })).then(Commands.literal("create").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+            // bout de tuyau et poulie de Create au-dessus de la case
+            final BlockPos pos = BlockPosArgument.getBlockPos(c, "pos");
+            final var level = c.getSource().getLevel();
+            String text;
+            try {
+                final var pipe = new com.simibubi.create.content.fluids.OpenEndedPipe(new net.createmod.catnip.math.BlockFace(pos.above(), Direction.DOWN));
+                pipe.manageSource(level, null);
+                final var pour = pipe.getClass().getDeclaredMethod("provideFluidToSpace", net.neoforged.neoforge.fluids.FluidStack.class, boolean.class);
+                pour.setAccessible(true);
+                text = "tuyau " + pour.invoke(pipe, new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), false) + " " + level.getBlockState(pos).getBlock();
+                level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(pos.above(), net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:hose_pulley")).defaultBlockState());
+                final var filler = com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour.get(level, pos.above(), com.simibubi.create.content.fluids.transfer.FluidFillingBehaviour.TYPE);
+                boolean done = false;
+                for (int k = 0; k < 40 && !done; k++) {
+                    done = filler.tryDeposit(net.minecraft.world.level.material.Fluids.WATER, pos, false);
+                    filler.tick();
+                }
+                text += ", poulie " + done + " " + level.getBlockState(pos).getBlock();
+                level.setBlockAndUpdate(pos.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                text = "erreur " + e;
+            }
+            final String all = text;
+            c.getSource().sendSuccess(() -> Component.literal(all), false);
+            return 1;
+        }))).then(Commands.literal("reef").executes(c -> {
+            // salles d'apprentissage du donjon des recifs le plus proche : coins, objets, sortie
+            final BlockPos at = BlockPos.containing(c.getSource().getPosition());
+            final var site = fr.luc.therift.dimension.reef.ReefSite.of(fr.luc.therift.dimension.world.GiantIslands.nearest(at.getX(), at.getZ()));
+            final StringBuilder out = new StringBuilder();
+            for (var l : fr.luc.therift.dimension.reef.ReefDungeon.plan(site).lessons) {
+                out.append(site.toWorld(l.min()).toShortString()).append(';').append(site.toWorld(l.max()).toShortString()).append(';').append(site.toWorld(l.back()).toShortString());
+                l.marks().forEach(m -> out.append(';').append(site.toWorld(m).toShortString()));
+                out.append('|');
+            }
+            c.getSource().sendSuccess(() -> Component.literal(out.toString()), false);
+            return 1;
+        })).then(Commands.literal("valves").executes(c -> {
+            // ferme les quatre vannes de la crue
+            int n = 0;
+            for (ReefHermit h : BOTS.get(0).serverLevel().getEntitiesOfClass(ReefHermit.class, BOTS.get(0).getBoundingBox().inflate(50))) {
+                for (int i = 0; i < 4; i++) {
+                    while (h.turnValve(i)) {
+                        n++;
+                    }
+                }
+            }
+            final int all = n;
+            c.getSource().sendSuccess(() -> Component.literal("crans " + all), false);
+            return 1;
+        })).then(Commands.literal("blows").executes(c -> {
+            LOG.info("coups {}", BLOWS);
+            LOG.info("morts {}", FALLS);
+            LOG.info("retournes {} boss blesse par lui-meme {}", TURNED, SELF);
+            c.getSource().sendSuccess(() -> Component.literal("coups " + BLOWS + " | morts " + FALLS + " | retournes " + TURNED + " | soi " + SELF), false);
+            LOG.info("couleurs {}", COLORS);
+            c.getSource().sendSuccess(() -> Component.literal("couleurs " + COLORS), false);
+            COLORS.clear();
+            BLOWS.clear(); FALLS.clear(); TURNED.clear(); SELF.clear();
+            return 1;
+        })).then(Commands.literal("songs").executes(c -> {
+            c.getSource().sendSuccess(() -> Component.literal(String.join(" ", SONGS)), false);
+            SONGS.clear();
+            return 1;
+        })).then(Commands.literal("trial").executes(c -> {
+            final BlockPos at = BlockPos.containing(c.getSource().getPosition());
+            final BlockPos n = ArenaTrial.next(DungeonSite.at(at.getX(), at.getZ()));
+            c.getSource().sendSuccess(() -> Component.literal(n == null ? "aucune" : n.getX() + " " + n.getY() + " " + n.getZ()), false);
+            return 1;
+        })).then(Commands.literal("join").executes(c -> {
             final var server = c.getSource().getServer();
             final var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Testeur" + BOTS.size()), false);
             final Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -125,9 +355,10 @@ public final class DungeonBot {
             final var server = c.getSource().getServer();
             final ServerPlayer old = BOTS.get(0);
             server.getPlayerList().remove(old);
+            BARS.remove(0);
             final var cookie = CommonListenerCookie.createInitial(old.getGameProfile(), false);
             final Connection connection = new Connection(PacketFlow.SERVERBOUND);
-            CHANNELS.add(new EmbeddedChannel(connection));
+            CHANNELS.set(0, new EmbeddedChannel(connection));
             NetworkRegistry.configureMockConnection(connection);
             final ServerPlayer p = new ServerPlayer(server, server.overworld(), cookie.gameProfile(), new net.minecraft.server.level.ClientInformation("en_us", 10, net.minecraft.world.entity.player.ChatVisiblity.FULL, true, 0, net.minecraft.world.entity.player.Player.DEFAULT_MAIN_HAND, false, false));
             server.getPlayerList().placeNewPlayer(connection, p, cookie);
@@ -341,6 +572,7 @@ public final class DungeonBot {
         t++;
         for (int i = 0; i < BOTS.size(); i++) {
             ServerPlayer p = BOTS.get(i);
+            read(i);
             CHANNELS.get(i).releaseOutbound();
             if (p.isDeadOrDying() || p.isRemoved()) {
                 continue;

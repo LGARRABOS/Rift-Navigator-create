@@ -1168,5 +1168,11 @@
   "message.therift.trunk_taken": "Tenue de naufragé reçue",
   "message.therift.trunk_empty": "Tu as déjà pris ta tenue",
   "item.therift.temple_torch": "Temple Torch",
-  "block.therift.temple_torch_stand": "Temple Torch Stand"
+  "block.therift.temple_torch_stand": "Temple Torch Stand",
+  "block.therift.waking_stone": "Waking Stone",
+  "message.therift.waking_stone_set": "Tu te réveilleras ici",
+  "message.therift.waking_stone_already": "Tu te réveilles déjà ici",
+  "message.therift.waking_stone_aboard": "Cette pierre dort à bord d'un vaisseau",
+  "message.therift.waking_stone_dungeon": "Cette pierre dort dans un donjon",
+  "subtitles.therift.dimension.waking_stone": "Une pierre s'éveille"
 }

@@ -284,7 +284,7 @@ public final class ReefHermit extends HermitBoss {
                 server.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 1, 0.3, 0.3, 0.3, 0.01);
             }
         }
-        for (Player victim : players) {
+        for (LivingEntity victim : struck(players)) {
             final Vec3 off = new Vec3(victim.getX() - getX(), 0, victim.getZ() - getZ());
             final double along = off.dot(look);
             if (along > 0 && off.subtract(look.scale(along)).length() < 1.9 && victim.getY() < home.y + 5 && victim.invulnerableTime <= 10 && seen(from, victim.position())) {
@@ -419,7 +419,7 @@ public final class ReefHermit extends HermitBoss {
         server.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 1, at.z, 24, 0.8, 1.4, 0.8, 0.05);
         server.playSound(null, at.x, at.y, at.z, SoundContent.LAKE_DRAIN.get(), net.minecraft.sounds.SoundSource.HOSTILE, 1f, 1.8f);
         for (LivingEntity victim : near(at, 2.6, 4)) {
-            if (victim.hurt(damageSources().mobAttack(this), power() * 0.6f)) {
+            if (BossBlow.hurt(victim, damageSources().mobAttack(this), power() * 0.6f)) {
                 victim.setDeltaMovement(victim.getDeltaMovement().add(0, 0.6, 0));
                 victim.hurtMarked = true;
             }

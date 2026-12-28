@@ -88,8 +88,8 @@ public final class HurledStone extends ThrowableItemProjectile {
         final Vec3 at = hit.getLocation();
         final LivingEntity owner = getOwner() instanceof LivingEntity living ? living : null;
         for (LivingEntity victim : server.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(RADIUS, 2.5, RADIUS),
-                e -> e.isAlive() && !(e instanceof RiftMonster) && Math.hypot(e.getX() - at.x, e.getZ() - at.z) <= RADIUS)) {
-            if (victim.hurt(damageSources().mobProjectile(this, owner), damage)) {
+                e -> e.isAlive() && (!(e instanceof RiftMonster) || BossBlow.isMinion(e)) && Math.hypot(e.getX() - at.x, e.getZ() - at.z) <= RADIUS)) {
+            if (BossBlow.hurt(victim, damageSources().mobProjectile(this, owner), damage)) {
                 final Vec3 away = new Vec3(victim.getX() - at.x, 0, victim.getZ() - at.z).normalize().scale(0.6);
                 victim.setDeltaMovement(away.x, 0.4, away.z);
                 victim.hurtMarked = true;

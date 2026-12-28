@@ -711,5 +711,11 @@
         "stream": true
       }
     ]
+  },
+  "dimension.waking_stone": {
+    "sounds": [
+      "therift:dimension/waking_stone"
+    ],
+    "subtitle": "subtitles.therift.dimension.waking_stone"
   }
 }

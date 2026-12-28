@@ -212,6 +212,13 @@ public abstract class HermitBoss extends RiftMonster {
                 p -> p.isAlive() && !p.isCreative() && !p.isSpectator() && fighting(p));
     }
 
+    /** Les joueurs, et les petits monstres de l'arene que ses attaques blessent aussi. */
+    protected List<LivingEntity> struck(List<Player> players) {
+        final List<LivingEntity> all = new java.util.ArrayList<>(players);
+        BossBlow.minions(level(), new AABB(home, home).inflate(radius(), 12, radius())).stream().filter(this::fighting).forEach(all::add);
+        return all;
+    }
+
     // --- Reveil ---
 
     /** Debug et coup recu : il se reveille tout de suite. */
@@ -241,7 +248,7 @@ public abstract class HermitBoss extends RiftMonster {
         wish = Vec3.ZERO;
         final List<Player> players = players();
         bar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0, 1));
-        bar.setColor(opening() <= 0 ? BossEvent.BossBarColor.WHITE : BossEvent.BossBarColor.BLUE);
+        bar.setColor(untouchable() ? BossEvent.BossBarColor.WHITE : BossEvent.BossBarColor.BLUE);
         if (action() == Action.SLEEP) {
             if (intro > 0) {
                 if (--intro == 0) {
@@ -352,6 +359,11 @@ public abstract class HermitBoss extends RiftMonster {
         }
     }
 
+    /** Aucun coup ne porte : la barre et les degats lisent la meme regle. */
+    private boolean untouchable() {
+        return stageOver() || opening() <= 0 || getHealth() <= getMaxHealth() * least() + 0.01f;
+    }
+
     /** Aucun coup ne porte plus jusqu'a la phase suivante. */
     protected boolean stageOver() {
         final float[] ends = ends();
@@ -449,7 +461,7 @@ public abstract class HermitBoss extends RiftMonster {
 
     protected List<LivingEntity> near(Vec3 around, double radius, double height) {
         return level().getEntitiesOfClass(LivingEntity.class, new AABB(around, around).inflate(radius, height, radius),
-                e -> e.isAlive() && (e instanceof Player || e instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerUUID() != null
+                e -> e.isAlive() && (e instanceof Player || BossBlow.isMinion(e) || e instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerUUID() != null
                         || e instanceof net.minecraft.world.entity.animal.AbstractGolem) && Math.hypot(e.getX() - around.x, e.getZ() - around.z) <= radius + e.getBbWidth() / 2);
     }
 
@@ -461,7 +473,7 @@ public abstract class HermitBoss extends RiftMonster {
     /** @param heavy un bouclier encaisse les degats, mais il tombe et son porteur recule quand meme ; vrai si le coup a porte */
     protected boolean hit(LivingEntity victim, float damage, double push, double lift, boolean heavy) {
         blocker = null;
-        final boolean hurt = victim.hurt(damageSources().mobAttack(this), damage);
+        final boolean hurt = BossBlow.hurt(victim, damageSources().mobAttack(this), damage);
         final boolean blocked = blocker == victim;
         if (hurt || heavy && blocked) {
             if (blocked && heavy && victim instanceof Player player) {
@@ -524,8 +536,8 @@ public abstract class HermitBoss extends RiftMonster {
             start();
             return false;
         }
-        final float open = stageOver() ? 0 : opening();
-        if (open <= 0) {
+        final float open = opening();
+        if (untouchable()) {
             if (tickCount % 4 == 0) {
                 sound(SoundContent.GUARDIAN_SHIELD_HIT, 1.5f, 1.2f);
             }

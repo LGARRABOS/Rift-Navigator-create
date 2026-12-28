@@ -20,8 +20,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Mort dans The Rift (decision de Luc du 19 decembre 2026) : inventaire et experience gardes, reapparition au lit du
- * joueur s'il est dans The Rift, sinon a la colonie. L'inventaire est mis de cote dans les donnees du joueur a sa mort
+ * Mort dans The Rift (decision de Luc du 19 decembre 2026) : inventaire et experience gardes, reapparition a la
+ * pierre du joueur si elle est dans The Rift ({@code respawn/WakingStones}), sinon a la colonie. L'inventaire est mis de cote dans les donnees du joueur a sa mort
  * (rien ne tombe, meme s'il se deconnecte avant de reapparaitre), puis rendu. Hors de The Rift, rien ne change.
  */
 final class RiftDeath {
@@ -107,7 +107,7 @@ final class RiftDeath {
         }
         event.setDimensionTransition(new DimensionTransition(rift, RiftTravel.village(rift), Vec3.ZERO, player.getYRot(), 0f,
                 DimensionTransition.DO_NOTHING));
-        // Garde le lit d'un autre monde ; un lit de The Rift detruit est oublie
+        // Garde le lit d'un autre monde ; une pierre de The Rift detruite est oubliee
         event.setCopyOriginalSpawnPosition(player.getRespawnDimension() != RiftWorld.LEVEL);
     }
 }

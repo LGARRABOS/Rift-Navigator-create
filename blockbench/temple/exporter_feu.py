@@ -54,3 +54,4 @@ if __name__ == '__main__':
         write('flambeau/models/temple_torch_%s.json' % (s or 'out'), torch(flambeau, s))
     images(load('souffle/temple_breath.bbmodel'), 'souffle')
     images(load('sommet/summit_fire.bbmodel'), 'sommet')
+    images(load('foyer/hearth_fire.bbmodel'), 'foyer')

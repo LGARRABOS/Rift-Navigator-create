@@ -71,6 +71,9 @@ final class BlockGallery {
         if (RIFT_CREATE.contains(path) || path.startsWith("rift_conduit")) {
             return "Rift Create";
         }
+        if (path.equals("waking_stone")) {
+            return "Rift Travel";
+        }
         if (path.startsWith("rift_gate")) {
             return "Rift Gate";
         }

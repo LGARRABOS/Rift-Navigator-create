@@ -323,6 +323,12 @@ public final class ReefWorks {
         }
     }
 
+    /** A deux cases ou moins d'une porte : tout bloc pose la serait efface, ou generait le passage. */
+    public static boolean nearGate(ReefSite site, BlockPos local) {
+        return ReefDungeon.plan(site).gates.values().stream().flatMap(List::stream).anyMatch(p -> local.getX() >= p.getX() - 2 && local.getX() <= p.getX() + 2
+                && local.getY() >= p.getY() - 2 && local.getY() <= p.getY() + 2 && local.getZ() >= p.getZ() - 2 && local.getZ() <= p.getZ() + 2);
+    }
+
     /** Ouvre ou ferme une porte selon l'etat ; vrai si un bloc a change. */
     static boolean gate(ServerLevel level, ReefSite site, String name) {
         final ReefPlan plan = ReefDungeon.plan(site);

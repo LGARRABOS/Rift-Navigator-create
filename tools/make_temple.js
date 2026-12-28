@@ -75,7 +75,7 @@ for (const n of ['ember_channel', 'ember_brazier', 'heart_plinth', 'ember_forge'
 I('ember_heart', { parent: 'minecraft:item/generated', textures: { layer0: 'therift:item/ember_heart' } });
 // flambeau, souffle et grand feu du sommet : dessins faits dans Blockbench (blockbench/temple/*.bbmodel, exporter_feu.py), copies ici
 const BB = path.join(__dirname, '..', 'blockbench', 'temple'), copie = (de, vers, ok) => { fs.mkdirSync(path.join(A, vers), { recursive: true }); for (const f of fs.readdirSync(path.join(BB, de))) if (ok.test(f)) fs.copyFileSync(path.join(BB, de, f), path.join(A, vers, f)); };
-copie('flambeau/models', 'models/item', /\.json$/); copie('flambeau/textures', 'textures/item', /\.png(\.mcmeta)?$/); copie('souffle', 'textures/particle', /\.png$/); copie('sommet', 'textures/effect', /\.png$/);
+copie('flambeau/models', 'models/item', /\.json$/); copie('flambeau/textures', 'textures/item', /\.png(\.mcmeta)?$/); copie('souffle', 'textures/particle', /\.png$/); copie('sommet', 'textures/effect', /^summit_ring\.png$/); copie('foyer', 'textures/effect', /\.png$/);
 // ce qui reste de la flamme, sur 100, choisit le dessin
 I('temple_torch', { ...JSON.parse(fs.readFileSync(path.join(BB, 'flambeau/models/temple_torch_out.json'), 'utf8')), overrides: [1, 25, 50, 75].map((v, i) => ({ predicate: { custom_model_data: v }, model: `therift:item/temple_torch_${i + 1}` })) });
 const flammes = [...Array(8).keys()].map((i) => 'therift:temple_flame_' + i), braises = [...Array(4).keys()].map((i) => 'therift:temple_ember_' + i);
