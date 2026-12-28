@@ -180,7 +180,7 @@ public final class BossEffects {
     /** Autour de l'origine, dans un repere de modele. */
     private static void boulder(ModelPart boulder, PoseStack stack, MultiBufferSource buffers, int light) {
         stack.translate(0, -BOULDER_MIDDLE, 0);
-        boulder.render(stack, buffers.getBuffer(RenderType.entityCutoutNoCull(BOULDER_TEXTURE)), light, OverlayTexture.NO_OVERLAY);
+        boulder.render(stack, buffers.getBuffer(RenderType.entityCutout(BOULDER_TEXTURE)), light, OverlayTexture.NO_OVERLAY);
         boulder.render(stack, buffers.getBuffer(BOULDER_GLOW), light, OverlayTexture.NO_OVERLAY);
     }
 

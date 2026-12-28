@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from make_terrain import ASSETS, DATA, NS, RES, ids, merge_tag, write  # noqa: E402
+from blockbench_ik import bake_model  # noqa: E402  (outil de Thibaud)
 
 SRC = ROOT / 'blockbench/creatures'
 OUT = ROOT / 'src/main/java/fr/luc/therift/dimension/client/ReefModels.java'
@@ -130,7 +131,8 @@ def animations(m, bones):
 def models():
     parts, layers, anims = [], [], []
     for name in MODELS:
-        m = json.loads((SRC / f'{name}.bbmodel').read_text(encoding='utf8'))
+        # controles de cinematique inverse (nageoires du petit poisson) changes en rotations ordinaires, comme pour les autres creatures
+        m = bake_model(json.loads((SRC / f'{name}.bbmodel').read_text(encoding='utf8')))
         code, bones, _ = mesh(m)
         res = m['resolution']
         parts.append(f'    private static LayerDefinition {camel(name)}() {{\n        MeshDefinition mesh = new MeshDefinition();\n'

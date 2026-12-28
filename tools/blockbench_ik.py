@@ -209,8 +209,9 @@ def bake_model(model, rate=30):
                 chain.insert(0, n)
                 if n == source: break
                 n = parents.get(n)
-            if not source or len(chain) != 3 or chain[0] != source:
-                raise ValueError(f'IK {c["name"]} : attendu deux segments et un tip, avec une racine explicite.')
+            # deux segments (patte : genou ou coude) ou un seul (nageoire, antenne : l'os vise la cible, comme Blockbench)
+            if not source or len(chain) not in (2, 3) or chain[0] != source:
+                raise ValueError(f'IK {c["name"]} : attendu un ou deux segments et un tip, avec une racine explicite.')
             if any(set(chain[:-1]) & set(other[:-1]) for _, other in chains):
                 raise ValueError('IK : les pattes doivent avoir des chaines independantes.')
             chains.append((c, chain))
@@ -251,7 +252,7 @@ def bake_model(model, rate=30):
                 points = [world(uid)[:3, 3].copy() for uid in chain]
                 start = points[0]
                 goal = world(controller['uuid'])[:3, 3]
-                lengths = [np.linalg.norm(points[i+1]-points[i]) for i in range(2)]
+                lengths = [np.linalg.norm(points[i+1]-points[i]) for i in range(len(points)-1)]
                 if min(lengths) < 1e-6:
                     raise ValueError('IK : segment de longueur nulle.')
                 pole_id = controller.get('ik_pole')

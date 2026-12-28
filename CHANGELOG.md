@@ -35,6 +35,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Village: the workshop in the tail of the airship is rebuilt. A real front with a gear rose window, a relief gate and a balcony reached from both terraces;
   inside, a great wheel in its pit, two tanks, two galleries, a crane and glass roofs. The broken condenser, the ember forge and the chests have not moved.
   Worlds already started: `/rift temple build` (run it again).
+- Village: the workshop entrance is redone, with a symmetrical porch, two open sliding doors and a slate forecourt that runs from the street to the
+  condenser. In a world already explored, run `/rift temple build` again.
 - New starting gear: the castaway outfit and its blade, free, once per player, in a trunk inside the village refuge.
 - The glider and the grapple are now made on the starting island, at the ember forge of the village workshop. The forge is cold: relight it
   with the ember heart, hidden in a temple inside the north-west mountain of the crash island. Their old recipes are gone.

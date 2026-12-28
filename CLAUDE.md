@@ -245,7 +245,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Faits ainsi : les trois Ermites et le forgeron (`stone_watcher`) ; récifs allégés sans rig. Ne pas relancer `make_guardian.py` en entier sans contrôler : il
   réécrit aussi les clips du Gardien, du petit golem et du rôdeur.
 - **Petit poisson des récifs** (`air_minnow`, modèle et nages de Piottry, 28 décembre 2026) : `swimslow` au calme, `swim` quand il file ou fuit
-  (`ReefClient.minnow`, seuils `MINNOW_CALM` et `MINNOW_FAST`, en blocs par tick). Ses nageoires sont des chaînes à un seul segment, que l'export ne calcule pas.
+  (`ReefClient.minnow`, seuils `MINNOW_CALM` et `MINNOW_FAST`, en blocs par tick). Ses nageoires sont des chaînes à un seul segment : `blockbench_ik.py` les calcule depuis le 28 décembre 2026 (l'os vise la cible, comme Blockbench) et `make_reef_creatures.py` appelle `bake_model`, sinon elles restaient figées en nage lente. **Plans d'épaisseur 0** (nageoires, ailes, membranes) : leurs deux faces sont au même endroit ; les modèles des créatures sont dessinés avec faces arrière cachées (`entityTranslucentCull`, `entityCutout` pour le Gardien et son rocher), sinon elles clignotaient (vu sur le serveur par Pio).
 - **Modèles des créatures lus dans Blockbench** (Thibaud, 28 décembre 2026) : `tools/make_blockbench_meshes.py` écrit `client/BlockbenchMeshes` d'après les
   `.bbmodel`, et `CreatureClient` s'en sert à la place de `CreatureMeshes` (qui ne garde que la selle de la raie). Larve d'écorce, oiseau des nuages, ronce, tortue de
   cristal et phalène refaites, hippocampe redessiné (nageoires, cornes). `gradlew generateGuardianModels` relance tous les exports (il faut numpy) : à
@@ -355,8 +355,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   avec portail en relief, rosace-engrenage et balcon relié aux deux terrasses ; dedans, grande roue dans sa fosse, deux cuves, deux galeries, pont roulant, verrières.
   Condensateur, forge et coffres d'avant à la même place. 2 tuiles changent (11_5 et 11_6). Monde déjà exploré : `/rift temple build` à relancer. Vérifié sur un monde neuf et un monde à
   l'ancien atelier : pose et mise à jour bloc par bloc, butin, condensateur, forge rallumée, réapparition au refuge, pierre d'éveil restée en place, bloc de joueur gardé, rien qui
-  tombe après 12 000 ticks, caméra de la forge libre ; accès à pied calculés hors du jeu. `update.bin.gz` contient maintenant sept anciennes versions (huit au plus) :
+  tombe après 12 000 ticks, caméra de la forge libre ; accès à pied calculés hors du jeu. `update.bin.gz` contient maintenant huit anciennes versions, le maximum (la clé de `TempleCommands.read` est pleine : l'élargir avant d'en ajouter une) :
   `node tools/temple_update.js --suite <tuiles du dernier commit>` ajoute la suivante sans avoir besoin des anciennes tuiles.
+  **Entrée de l'atelier (28 décembre 2026, retour de Luc en jeu : « pas top l'entrée » ; proposition validée par lui sur images, vérifiée au serveur, pas encore vue en
+  jeu)** : `entree.js`, posé après `grand_atelier.js` avec son propre tirage, remplace le porche : symétrique, deux vantaux ouverts, plafond de bois, un seul dallage du seuil au
+  condensateur, puis un parvis d'ardoise qui s'use jusqu'à la rue ; les deux bornes de cristal devant le condensateur sont retirées. Plus de plafond ni de sol rayés, ni de sol qui
+  s'arrête net dans l'herbe. Mêmes 2 tuiles, 446 cases. Monde déjà exploré : `/rift temple build` à relancer.
   **Tenue de naufragé, équipement gratuit du début (28 décembre 2026, demande de Luc, style « toile de dirigeable » choisi par lui sur images ; vérifié au serveur et vu avec
   un vrai client dans le cloud, pas encore joué par lui)** : `content/CastawayContent` : `castaway_cap|jacket|trousers|boots` (7 points d'armure et solidité du cuir, réparés
   à la toile de dirigeable), `castaway_blade` (5 de dégâts, niveau pierre, réparée au fer). Sans recette. Malle `castaway_trunk` (`village/CastawayTrunk`, incassable) entre les

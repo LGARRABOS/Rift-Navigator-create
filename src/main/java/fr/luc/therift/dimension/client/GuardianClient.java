@@ -65,6 +65,7 @@ public final class GuardianClient {
         private final ModelPart root;
 
         GuardianModel(ModelPart root) {
+            super(RenderType::entityCutout); // faces arriere cachees : les lumieres plates du gardien clignotaient
             this.root = root;
         }
 

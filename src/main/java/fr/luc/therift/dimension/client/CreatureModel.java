@@ -184,7 +184,8 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final Animation<? super T> animation;
 
     CreatureModel(ModelPart root, Animation<? super T> animation) {
-        super(RenderType::entityTranslucent);
+        // faces arriere cachees : une nageoire ou une aile plate (cube d'epaisseur 0) a deux faces au meme endroit, qui clignotaient sans ca
+        super(RenderType::entityTranslucentCull);
         this.root = root;
         this.animation = animation;
         this.pose = new Pose(root, this);

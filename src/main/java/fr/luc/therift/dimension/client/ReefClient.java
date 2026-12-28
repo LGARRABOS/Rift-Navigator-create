@@ -151,7 +151,8 @@ public final class ReefClient {
         private final Vector3f cache = new Vector3f();
 
         Model(ModelPart root, String id, Motion<T> motion) {
-            super(RenderType::entityTranslucent);
+            // faces arriere cachees : une nageoire ou une aile plate (cube d'epaisseur 0) a deux faces au meme endroit, qui clignotaient sans ca
+            super(RenderType::entityTranslucentCull);
             this.root = root;
             this.animations = ReefModels.ANIMATIONS.get(id);
             this.motion = motion;
