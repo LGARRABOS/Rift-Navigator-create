@@ -40,7 +40,8 @@ abstract class CameraMixin {
     private void therift$scene(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partialTick, CallbackInfo info) {
         final SceneCamera.View view = SceneCamera.view(partialTick);
         if (view != null) {
-            this.detached = true;
+            // partie des yeux du joueur, la camera serait dans sa tete : on ne le dessine qu'une fois qu'elle en est sortie
+            this.detached = entity.getEyePosition(partialTick).distanceToSqr(view.at()) > 1;
             setRotation(view.yaw(), view.pitch(), 0);
             // un joueur assis dans un vaisseau : Sable vient d'incliner la vue avec le vaisseau, la scene regarde ailleurs
             xRot = view.pitch();

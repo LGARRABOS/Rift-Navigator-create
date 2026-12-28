@@ -1640,7 +1640,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - Flambeau : 30 s en marchant (8 avant), 15 s en courant, 75 s dans la salle des nuages (`TempleFlame.LIFE`, `RUNNING`, `CLOUDS`). Un feu qui brûle toujours près du support dans la seconde salle des veilleurs et
          à l'entrée du souffle (`plan.sources`, `feuSource` d'`interieur.js`). Toute aile où l'on porte un flambeau doit avoir les deux : support et feu.
        - Grand feu (nef et sommet) : un vrai volume posé dans le monde, `client/FireVolume`, qui ne tourne plus avec la caméra. Source `blockbench/temple/foyer/hearth_fire.bbmodel` (tranches horizontales). Dessiné à
-         `AFTER_LEVEL`, avec la profondeur : l'ancien, dessiné plus tôt et sans profondeur, laissait voir des îles à travers. Avec Distant Horizons, à contrôler sur un vrai client.
+         `AFTER_LEVEL`, avec la profondeur : l'ancien, dessiné plus tôt et sans profondeur, laissait voir des îles à travers. Vu avec Distant Horizons sur un vrai client.
+         Le sommet a son propre feu depuis le même jour (Luc : l'autre rendait mal sur l'autel) : `autel/altar_fire.bbmodel`, cubes d'un huitième de bloc, pied de 3 x 3 blocs comme les braises, rien n'en déborde.
        - Salle du bas : `TempleOrdeal`. Une statue tombée se reforme sur son socle jusqu'au compte (7 veilleurs seul, 3 de plus par joueur, quatre joueurs au plus) ; à la moitié, ils s'embrasent (plus rapides) ; entre deux
          souffles, le feu jaillit sous chaque joueur (cercle rouge, 26 ticks). Points de vie et dégâts des coups inchangés. Combattants simulés en tenue de naufragé : seul, gagné 3 fois sur 3 (33 à 39 s, 1 à 7 points de vie au plus
          bas) ; à deux, 2 fois sur 2.

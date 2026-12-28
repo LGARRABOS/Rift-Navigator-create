@@ -55,3 +55,4 @@ if __name__ == '__main__':
     images(load('souffle/temple_breath.bbmodel'), 'souffle')
     images(load('sommet/summit_fire.bbmodel'), 'sommet')
     images(load('foyer/hearth_fire.bbmodel'), 'foyer')
+    images(load('autel/altar_fire.bbmodel'), 'autel')

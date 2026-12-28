@@ -37,27 +37,28 @@ import org.joml.Matrix4fStack;
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class SummitFire {
     /** Milieu de l'autel, comme {@code sommet} dans {@code tools/temple/interieur.js}. */
-    private static final SummitFire ALTAR = new SummitFire(RiftWorld.ISLAND_ORIGIN.offset(196, 169, 87), 0.62f, 0.95f, -1.9f, 512);
+    private static final SummitFire ALTAR = new SummitFire(FireVolume.ALTAR, RiftWorld.ISLAND_ORIGIN.offset(196, 169, 87), 0.5f, -1.9f, 512);
     /** Milieu du foyer de la nef. */
-    private static final SummitFire HEARTH = new SummitFire(RiftWorld.ISLAND_ORIGIN.offset(196, 112, 140), 1, 1, -2.9f, 80);
+    private static final SummitFire HEARTH = new SummitFire(FireVolume.HEARTH, RiftWorld.ISLAND_ORIGIN.offset(196, 112, 140), 1, -2.9f, 80);
     /** Part de la distance d'affichage ou il se dessine avec les blocs. */
     private static final float NEAR = 0.4f;
     private static final int RISE = 26, RING = 24;
     private static final ResourceLocation RING_TEXTURE = TheRift.id("textures/effect/summit_ring.png");
 
+    private final FireVolume shape;
     private final BlockPos pos;
-    /** Largeur et hauteur, 1 pour le foyer de la nef ; hauteur du sol sous l'autel, pour l'onde. */
-    private final float scale, tall, floor;
+    /** Etalement des etincelles, 1 pour le foyer de la nef ; hauteur du sol sous l'autel, pour l'onde. */
+    private final float spread, floor;
     /** Distance jusqu'ou il se dessine. */
     private final int seen;
     /** Ticks depuis l'allumage ; -1 : eteint. */
     private int age = -1;
     private boolean seenCold;
 
-    private SummitFire(BlockPos pos, float scale, float tall, float floor, int seen) {
+    private SummitFire(FireVolume shape, BlockPos pos, float spread, float floor, int seen) {
+        this.shape = shape;
         this.pos = pos;
-        this.scale = scale;
-        this.tall = tall;
+        this.spread = spread;
         this.floor = floor;
         this.seen = seen;
     }
@@ -94,7 +95,7 @@ public final class SummitFire {
         final RandomSource random = level.random;
         final int burst = age < RISE ? 10 : 3;
         for (int i = 0; i < burst; i++) {
-            level.addParticle(ParticleContent.TEMPLE_SPARK.get(), true, at.x + (random.nextDouble() - 0.5) * 6 * scale, at.y + 1 + random.nextDouble() * 5, at.z + (random.nextDouble() - 0.5) * 6 * scale,
+            level.addParticle(ParticleContent.TEMPLE_SPARK.get(), true, at.x + (random.nextDouble() - 0.5) * 6 * spread, at.y + 1 + random.nextDouble() * 5, at.z + (random.nextDouble() - 0.5) * 6 * spread,
                     (random.nextDouble() - 0.5) * 0.12, 0.25 + random.nextDouble() * 0.3, (random.nextDouble() - 0.5) * 0.12);
         }
         if (random.nextInt(3) == 0) {
@@ -138,11 +139,11 @@ public final class SummitFire {
         stack.translate(pos.getX() + 0.5 - eye.x, pos.getY() + 0.96 - eye.y, pos.getZ() + 0.5 - eye.z);
         // il jaillit plus haut qu'il ne restera, puis retombe
         final float t = Mth.clamp(time / RISE, 0, 1), height = t >= 1 ? 1 : (float) (Math.sin(t * Math.PI * 0.5) * (1 + 0.45 * Math.sin(t * Math.PI)));
-        final float wide = scale * (0.35f + 0.65f * Math.min(1, t * 2));
+        final float wide = 0.35f + 0.65f * Math.min(1, t * 2);
         RenderSystem.enableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        FireVolume.draw(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(stack.last().pose()).scale(wide, tall * height, wide), time);
+        shape.draw(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(stack.last().pose()).scale(wide, height, wide), time);
         final Matrix4f pose = stack.last().pose();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
