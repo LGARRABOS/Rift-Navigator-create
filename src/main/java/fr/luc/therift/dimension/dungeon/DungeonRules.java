@@ -53,9 +53,11 @@ public final class DungeonRules {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonRules::onBreak);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonRules::onIce);
         NeoForge.EVENT_BUS.addListener(DungeonRules::onExplosion);
         NeoForge.EVENT_BUS.addListener(DungeonRules::onPiston);
         DungeonLessons.register();
+        DungeonCalm.register();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonHeart::onUse);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonTomb::onUse);
         ForestArena.register();
@@ -202,6 +204,46 @@ public final class DungeonRules {
         }
         final BlockPos p = site.toLocal(pos);
         return p.getY() < ForestDungeon.SURFACE - 4 && ForestDungeon.plan(site).touched(p.getX(), p.getY(), p.getZ());
+    }
+
+    /** Dans un donjon ou le temple, vaincu ou non, arbre et salles souterraines compris. Chaque nouveau donjon s'ajoute ici. */
+    public static boolean holds(ServerLevel level, BlockPos pos) {
+        if (!RiftWorld.isRift(level)) {
+            return false;
+        }
+        final DungeonSite site = DungeonSite.at(pos.getX(), pos.getZ());
+        if (site != null) {
+            final BlockPos p = site.toLocal(pos);
+            return ForestDungeon.plan(site).touched(p.getX(), p.getY(), p.getZ());
+        }
+        return ReefRules.isInside(level, pos) || Temple.holds(level, pos);
+    }
+
+    /**
+     * Aucun liquide ne se verse dans un donjon, meme vaincu (demande de Luc, 28 decembre 2026) : seau, distributeur, tuyau ou poulie de
+     * Create. En Creatif, tout reste permis. Serveur seulement, comme {@link #isInside}.
+     */
+    public static boolean refusesLiquid(@org.jetbrains.annotations.Nullable Level level, BlockPos pos, @org.jetbrains.annotations.Nullable Player player) {
+        if (!(level instanceof ServerLevel rift) || !RiftWorld.isRift(level) || player != null && player.isCreative()) {
+            return false;
+        }
+        if (!holds(rift, pos)) {
+            return false;
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer to) {
+            NoticePayload.show(player, "no_liquid");
+            // son client croit deja le seau vide
+            to.inventoryMenu.sendAllDataToRemote();
+        }
+        return true;
+    }
+
+    /** La glace fond ou se casse en eau. */
+    private static void onIce(BlockEvent.EntityPlaceEvent event) {
+        if (event.getPlacedBlock().is(Blocks.ICE) && event.getLevel() instanceof Level level
+                && refusesLiquid(level, event.getPos(), event.getEntity() instanceof Player player ? player : null)) {
+            event.setCanceled(true);
+        }
     }
 
     /** Position locale dans l'arene ou une de ses salles laterales. */

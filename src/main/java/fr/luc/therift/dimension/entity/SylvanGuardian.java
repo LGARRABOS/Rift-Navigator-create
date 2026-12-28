@@ -461,8 +461,6 @@ public class SylvanGuardian extends RiftMonster {
                         server.sendParticles(ParticleContent.ELECTRIC_SPARK.get(), fist.x, home.y + 0.3, fist.z, 18, 0.7, 0.2, 0.7, 0.22);
                         server.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), fist.x, home.y + 0.2, fist.z, 6, 0.7, 0.1, 0.7, 0.04);
                     }
-                } else if (left == 75) {
-                    zones(server).circle(position(), 2.5, 21);
                 }
             }
             case RAIN -> {
@@ -564,7 +562,8 @@ public class SylvanGuardian extends RiftMonster {
         if (tickCount % 70 == 0) {
             roots(reachable(players));
         }
-        if (trial.left() % 40 == 0 || trial.left() == ArenaTrial.limit()) {
+        // renvoye chaque seconde : le client l'efface sans nouvelles, et celui qui arrive en cours de route le recoit aussi
+        if (trial.left() % 20 == 0 || trial.left() == ArenaTrial.limit()) {
             final Vec3 way = trial.inward();
             zones(server).clock(trial.dial(), Math.atan2(way.z, way.x), trial.left(), ArenaTrial.limit());
         }

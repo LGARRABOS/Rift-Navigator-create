@@ -163,6 +163,15 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   (bruit de sinus à fréquences angulaires entières, domaine déformé), bords sombres, nuages violets et reflets roses
   vers le fond, trou violet, éclairs aléatoires (`bolt`, créneaux de 1,8 s) avec éclat bleuté.
   Intérieur de la faille (`RiftRenderer`) : spirale du vortex (polaire sur l'ellipse, anneaux, cœur blanc) à la couleur de la dimension.
+  **Vortex redessiné et sortie (28 décembre 2026, demandes de Luc : « garder l'idée, en plus propre », puis une sortie à la place du rond violet ; vu avec un vrai
+  client dans le cloud, rendu validé par Luc sur vidéo)** : `client/RiftVortex` dessine le tunnel avec de vraies images de nuages, calculées à la connexion (environ 0,3 s, en
+  arrière-plan). Au bout, la faille du jeu (`RiftMesh`, `Look.bare`), ouverte sur le monde d'arrivée : fente tant qu'il n'est pas connu, elle grandit
+  peu à peu, puis le joueur passe dedans (`FLASH_IN_MS` 480). Protocole réseau inchangé : le client lit le monde où il vient d'être mis. Naufrage : elle montre le monde quitté (rien ne doit
+  trahir la suite), se referme quand la vitre éclate, se rouvre sur The Rift. **Refusé par Luc** : vitre brisée au départ, îles et déchirures dans les parois.
+  Retour de Luc le même jour (« l'ouverture s'intègre pas bien ») : les parois rejoignent le vrai bord de la faille (`RiftMesh.outline`), qui arrive petite du fond et s'ouvre, avec
+  la lumière du monde d'arrivée sur les nuages (`glow`) et de la brume sur le bord (`mist`).
+  **Pièges** : effacer la profondeur du HUD avant de dessiner la faille, sinon les cœurs s'y découpent ; fond opaque sous les nuages, qui s'ajoutent.
+  Vu aussi avec un vrai client dans le cloud : à bord d'un vaisseau, Nether, End et naufrage. Aperçu hors du jeu : `blockbench/faille/apercu/PrevVortex.java`.
 - Autres vaisseaux a l'arrivee (bug vu : deux vaisseaux a la meme ancre colles) : `ShipWarpService.otherShipIn` (Sable
   `ServerSubLevelContainer.getAllSubLevels()`, boites englobantes, groupe du vaisseau exclu) appele par
   `JumpService.otherShipAt` (volume de `findObstacle` + 2 blocs) dans `validate` (`status.therift.blocked_ship`). Verifie au serveur.
@@ -852,7 +861,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - **V2 (même jour, plan validé par Luc : https://claude.ai/artifact/8ePJKBVL1wQbyN1nR2FnTV)**, vérifiée au serveur sans client :
        - Combat : cœur ouvert 7 s après deux attaques ou 12 s (avant, il fallait rester au contact, Luc ne l'avait jamais vu), dégâts baissés,
          écorce moins dure. À 70 % et 40 % de vie, `ArenaTrial` : gardien invulnérable et enraciné, ses racines continuent, mini golems
-         (`entity/BarkGolem`), une des trois salles d'énigme s'ouvre (cristaux dans l'ordre, conduit à tourner, stèles) ; indice après 45 s.
+         (`entity/BarkGolem`), une des trois salles d'énigme s'ouvre (cristaux dans l'ordre, conduit à tourner, stèles).
          Porte fermée 20 s après le réveil, avec un message (choix de Luc) ; déconnecté en plein combat = remis devant l'arène.
        - Puits du Gardien entre la grande porte et l'arène ; engrenages de Create tournés par `create/DungeonDriveBlock` quand le mécanisme est
          alimenté (choix de Luc : la dimension reste sans Sable ni Aeronautics). Vent : `WellPayload`, `client/WellWind`.
@@ -902,7 +911,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - Charge dans un mur : les encadrements des salles latérales sont en `forest_dungeon_pillar` et comptaient comme un pilier.
          `ForestArena.breakPillar` ne regarde plus que les douze piliers de `ForestDungeon.pillar` ; `restore` relève aussi les encadrements cassés.
        - Attaques de la phase 1 (coup au sol, balayage, racines, éclats) : +17 à 20 %, dans toutes les phases.
-       - Énigmes : 45 s (100 avant), indice à 30 s, barre rouge les 10 dernières secondes.
+       - Énigmes : 45 s (100 avant), barre rouge les 10 dernières secondes.
        - Escaliers du puits (`ForestDungeon.stairs`) : l'hélice donnait des marches de travers et un bloc à sauter en haut ; deux volées droites et
          un palier par côté. **Un donjon déjà généré demande `/rift dungeon rebuild`** (escaliers).
        - Vérifié au serveur (`t41.py`, `t42.py` pour le mur, `puits.js` pour la montée sans saut) ; escaliers vus avec un vrai client.
@@ -957,7 +966,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        (deuxième Gardien) : on les découvre pendant le combat (Luc). `dungeon/DungeonLessons` : une salle de plus au fond de chaque quartier,
        levier et coffre du quartier dans son alcôve fermée. Cryptes : trois notes ; galeries : trois morceaux de conduit ; archives : deux stèles
        liées ; prisons : grand golem invulnérable (`BarkGolem.ram`, un coup de 4 points au plus par charge) à faire foncer dans des piliers.
-       Étincelles sur la bonne réponse après 45 s sans réussir. Acquis dans `DungeonData.State.lessons`. Image :
+       Plus aucune étincelle sur la bonne réponse (28 décembre 2026). Acquis dans `DungeonData.State.lessons`. Image :
        `docs/captures/donjon_salles_apprentissage.png` ; test `t46.py` (`/dbot lesson <0-3>`).
      - **Textes à l'écran (26 décembre 2026, demande de Luc : plus de texte blanc de Minecraft, ni de compteur qui double un dessin ; vérifié au
        serveur et sur dessin, pas vu en jeu)** : `displayClientMessage` n'est plus utilisé dans `dungeon` ni par le Gardien. En combat : aucune consigne ;
@@ -1066,6 +1075,19 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        (donjons conçus pour quatre joueurs au plus) : 250 -> 625 et 500 -> 1 250. Minecraft plafonne la vie à 1 024 : `entity/BossHealth` (`share`,
        `uncapped`) contourne ce plafond pour le boss seul, par `getAttributeValue` redéfini ; à reprendre pour chaque prochain boss. **Ne pas relever le plafond de
        l'attribut**, il vaut pour toutes les créatures. Tests `t69.py` (vie), `t68.py` (combat à quatre).
+     - **Retours d'une partie à plusieurs (28 décembre 2026, demandes de Luc ; vérifié au serveur avec trois faux joueurs, puis vu avec un vrai client, pas encore rejoué par Luc ; protocole
+       réseau 19, donc même jar pour tous ; pas de `rebuild`)** :
+       - Salles d'apprentissage (`DungeonLessons`) : vides, elles se mettent en pause au lieu de tout oublier ; l'arrivée d'un autre joueur ne change rien.
+         L'arène du boss, elle, repart toujours de zéro.
+         Même règle dans les récifs (`ReefLessons`, choix du coordinateur, test `t73.py`) : eau, vannes et crabes attendent le retour du joueur ; après 45 s, les étincelles
+         montrent la grille à ouvrir, jamais quoi toucher (rien pour la boule).
+       - Épreuves des sons : la mélodie reprend toujours après une erreur ou une suite abandonnée ; **aucune énigme ne montre plus sa réponse**, ni ici ni dans l'arène.
+       - Temps d'une énigme de l'arène : cadran renvoyé chaque seconde, barre rendue à un joueur reconnecté ; si la barre manque à l'écran, `BossBars` dessine le fil d'après le cadran.
+       - Aucun liquide ni glace dans les donjons et le temple, même vaincus (`DungeonRules.refusesLiquid` ; seau, distributeur, tuyau et poulie de Create par mixins ; Créatif permis).
+       - `QUAKE` : plus de cercle rouge aux pieds du second Gardien.
+       - Pulsation : la phase sombre n'entre plus dans les donjons ni le temple. `dungeon/DungeonCalm` dit au client s'il est dedans (`CalmPayload`), `client/PulseCalm` fond en 2 s ;
+         champignons allumés (`RiftPulse.lit(level, pos)`), pas de créatures en plus ni d'annonce. Tempête et regard inchangés.
+       - **Chaque nouveau donjon s'ajoute à `DungeonRules.holds`** (liquides et pulsation). Tests : `t70.py`, `t71.py`, `t72.py`.
      - Outils de test : `C:\Users\garra\work\rift-donjons` (`java/DungeonBot.java`, `t*.py`, `verif.js`, `vues.js`, `gardien.js`).
 
    - **Donjon des récifs (premier jet, 27 décembre 2026)**, package `dimension/reef` ; proposition v3 :

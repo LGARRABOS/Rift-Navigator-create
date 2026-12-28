@@ -15,20 +15,27 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Les quatre salles d'apprentissage : chaque mecanique du combat y est montree avant, en plus simple (regle de Luc pour tous les
  * donjons). Une vanne a fermer avant que l'eau monte ; deux vannes ; une boule a attirer dans un mur ; des crabes qui courent se
- * soigner dans des coquilles. Aucun texte ne dit quoi faire.
+ * soigner dans des coquilles. Aucun texte ne dit quoi faire, et rien ne montre la reponse. Salle vide : elle attend dans l'etat ou on
+ * l'a laissee (demande de Luc, 28 decembre 2026) ; un autre joueur qui entre n'y change rien.
  */
 public final class ReefLessons {
     /** Ticks par bloc d'eau, une vanne puis deux ; a quatre blocs, on recommence. */
     private static final int[] RISE = {80, 120};
-    private static final int DEEP = 4, TURNS = 4, BOULDER_EVERY = 100, HINT_AFTER = 900, GONE = 200;
+    private static final int DEEP = 4, TURNS = 4, BOULDER_EVERY = 100, GOAL_AFTER = 900;
+    /** Absence a partir de laquelle on laisse aux creatures de la salle le temps de se recharger avant de les compter. */
+    private static final int AWAY = 20, LOADING = 60;
 
     private static final class Run {
-        int ticks, depth, gone;
+        int ticks, depth, back;
+        /** Temps passe a chercher : contrairement a ticks, il continue quand la salle recommence. */
+        int searching;
+        long seen;
         final int[] turns = new int[2];
         final List<UUID> creatures = new ArrayList<>();
         int crabs;
@@ -64,29 +71,30 @@ public final class ReefLessons {
             final List<ServerPlayer> players = inside(level, site, lesson);
             final Run run = run(site, i);
             if (players.isEmpty()) {
-                if (run.ticks > 0 && (i < 2 || ++run.gone > GONE)) {
-                    reset(level, site, lesson, i, run);
-                }
                 continue;
             }
-            run.gone = 0;
+            if (level.getGameTime() - run.seen > AWAY) {
+                run.back = LOADING;
+            }
+            run.seen = level.getGameTime();
+            run.back--;
             run.ticks++;
-            if (run.ticks > HINT_AFTER && run.ticks % 20 == 0) {
-                hint(level, site, lesson);
+            if (++run.searching > GOAL_AFTER && run.searching % 20 == 0 && i != 2) {
+                goal(level, site, plan.gate("lesson" + i));
             }
             switch (i) {
                 case 0, 1 -> rise(level, site, lesson, i, run, players);
                 case 2 -> boulder(level, site, lesson, run, players);
-                default -> crabs(level, site, plan, state, lesson, run);
+                default -> crabs(level, site, plan, state, lesson, run, players);
             }
         }
     }
 
-    /** Quelques etincelles la ou regarder, jamais de texte. */
-    private static void hint(ServerLevel level, ReefSite site, ReefPlan.Lesson lesson) {
-        for (BlockPos mark : lesson.marks()) {
-            final Vec3 at = Vec3.atCenterOf(site.toWorld(mark));
-            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 4, 0.6, 0.6, 0.6, 0.02);
+    /** L'objectif, jamais la reponse : quelques etincelles sur la grille a ouvrir. Pas pour la boule, dont le mur fissure est la reponse. */
+    private static void goal(ServerLevel level, ReefSite site, List<BlockPos> gate) {
+        for (BlockPos p : gate) {
+            final Vec3 at = Vec3.atCenterOf(site.toWorld(p));
+            level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 1, 0.4, 0.4, 0.4, 0.01);
         }
     }
 
@@ -100,7 +108,9 @@ public final class ReefLessons {
                 entity.discard();
             }
         }
-        RUNS.get(site)[i] = new Run();
+        final Run again = new Run();
+        again.searching = run.searching;
+        RUNS.get(site)[i] = again;
     }
 
     private static void water(ServerLevel level, ReefSite site, ReefPlan.Lesson lesson, int from, int to, boolean fill) {
@@ -115,6 +125,10 @@ public final class ReefLessons {
     }
 
     private static void rise(ServerLevel level, ReefSite site, ReefPlan.Lesson lesson, int i, Run run, List<ServerPlayer> players) {
+        if (run.ticks == 1) {
+            // eau laissee par un arret du serveur en pleine epreuve
+            water(level, site, lesson, 1, DEEP, false);
+        }
         if (run.ticks % RISE[i] != 0) {
             return;
         }
@@ -203,8 +217,14 @@ public final class ReefLessons {
 
     // --- Les crabes ---
 
-    private static void crabs(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state, ReefPlan.Lesson lesson, Run run) {
+    private static void crabs(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state, ReefPlan.Lesson lesson, Run run, List<ServerPlayer> players) {
+        if (run.back > 0 && (!run.creatures.isEmpty() || players.stream().allMatch(p -> p.tickCount < LOADING))) {
+            return;
+        }
         if (run.creatures.isEmpty()) {
+            // celles d'avant un redemarrage du serveur
+            level.getEntitiesOfClass(Entity.class, AABB.encapsulatingFullBlocks(site.toWorld(lesson.min()), site.toWorld(lesson.max())),
+                    e -> e instanceof MossCrab || e instanceof ReefShell).forEach(Entity::discard);
             for (int k = 0; k < lesson.marks().size(); k++) {
                 final BlockPos pos = site.toWorld(lesson.marks().get(k));
                 final Entity made = k < 4 ? ReefShell.small(level, Vec3.atBottomCenterOf(pos)) : ReefWorks.spawn(level, ReefCreatures.MOSS_CRAB.getId(), pos);

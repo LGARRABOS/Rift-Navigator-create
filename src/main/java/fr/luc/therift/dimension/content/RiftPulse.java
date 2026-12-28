@@ -48,6 +48,11 @@ public final class RiftPulse {
         return Math.floorMod(time(level), PERIOD) < PERIOD - DARK;
     }
 
+    /** A cet endroit : dans un donjon, il fait toujours calme (demande de Luc, 28 decembre 2026). */
+    public static boolean lit(ServerLevel level, BlockPos pos) {
+        return lit(level) || fr.luc.therift.dimension.dungeon.DungeonRules.holds(level, pos);
+    }
+
     /** Ticks jusqu'au prochain changement de phase (au moins 1). */
     public static int untilChange(Level level) {
         long t = Math.floorMod(time(level), PERIOD);
@@ -57,7 +62,7 @@ public final class RiftPulse {
 
     /** Recale le bloc sur la phase et programme le prochain changement. */
     public static void sync(BlockState state, ServerLevel level, BlockPos pos) {
-        boolean lit = lit(level);
+        boolean lit = lit(level, pos);
         if (state.getValue(BlockStateProperties.LIT) != lit) {
             level.setBlock(pos, state.setValue(BlockStateProperties.LIT, lit), Block.UPDATE_CLIENTS);
         }

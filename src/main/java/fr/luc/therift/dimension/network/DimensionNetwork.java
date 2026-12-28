@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Paquets de la dimension (le vortex sert aussi aux sauts de la navigation). */
 public final class DimensionNetwork {
-    private static final String VERSION = "18";
+    private static final String VERSION = "19";
 
     private DimensionNetwork() {
     }
@@ -34,6 +34,8 @@ public final class DimensionNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.ZoneRenderer.add(payload)));
         registrar.playToClient(EmberPayload.TYPE, EmberPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.CarriedEmber.receive(payload)));
+        registrar.playToClient(CalmPayload.TYPE, CalmPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.PulseCalm.receive(payload.calm())));
         registrar.playToClient(NoticePayload.TYPE, NoticePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.NoticeOverlay.show(payload.text())));
         registrar.playToClient(GazeEyesPayload.TYPE, GazeEyesPayload.CODEC,

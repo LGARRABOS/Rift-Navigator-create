@@ -883,6 +883,7 @@
   "subtitles.therift.creature.sky_whale.hurt": "Sky Whale hurts",
   "subtitles.therift.creature.sky_whale.death": "Sky Whale dies",
   "message.therift.dungeon_protected": "The Guardian protects these walls",
+  "message.therift.no_liquid": "No liquid holds in this place",
   "message.therift.door_wakes": "The great door awakens",
   "message.therift.mechanism_open": "The great door is open",
   "entity.therift.sylvan_guardian": "Sylvan Guardian",

@@ -4,6 +4,14 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Travel redrawn: the vortex is now a tunnel of real clouds, and at its end a rift grows open on the world you are heading to. You fly through it to arrive.
+- Dungeons and the temple no longer darken during the dark phase: the light fades back in as you enter, and out as you leave.
+- Dungeon training rooms, forest and reefs, keep your progress when you leave, and another player coming in no longer resets them. A failed or abandoned
+  melody always plays again, and no puzzle gives its answer away any more.
+- The time left in an arena trial stays visible, including after reconnecting in the middle of it.
+- Liquids and ice can no longer be placed in the dungeons and the temple, by bucket, dispenser or Create pipes (Creative excepted).
+- Reactivated Guardian: no more misleading red circle at its feet during the triple quake.
+- Everyone must update: older versions of the mod cannot join.
 - **Reef dungeon** (first playable version), one on each large reef island: a temple under a lake. Close the four great valves to empty the lake
   level by level, then find the way down to the hanging arena and the cistern below. Two bosses, the Lagoon Hermit and the Hermit of the Depths.
   The fight mechanics are taught beforehand in small rooms, without a word. New reef blocks, creatures (Moss Crab, Spitting Jar), loot, the

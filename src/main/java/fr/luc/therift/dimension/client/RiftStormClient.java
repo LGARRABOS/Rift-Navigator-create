@@ -103,7 +103,7 @@ public final class RiftStormClient {
         }
         // annonce discrete du changement de phase, avec un son grave
         final boolean lit = RiftPulse.lit(mc.level);
-        if (lastLit != null && lastLit != lit) {
+        if (lastLit != null && lastLit != lit && !PulseCalm.isInside()) {
             mc.player.displayClientMessage(Component.translatable(lit ? "message.therift.dark_ends" : "message.therift.dark_begins"), true);
             mc.player.playSound(lit ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, 0.6f, 0.5f);
         }

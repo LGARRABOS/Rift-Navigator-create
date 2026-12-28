@@ -117,6 +117,11 @@ public final class Temple {
         return TempleLayout.get().rooms.has(pos) && active(TempleData.get(level));
     }
 
+    /** Dans le temple, murs compris, forge rallumee ou non. */
+    public static boolean holds(ServerLevel level, BlockPos pos) {
+        return TempleData.get(level).built && (TempleLayout.get().walls.has(pos) || TempleLayout.get().rooms.has(pos));
+    }
+
     /** Le flambeau ne sort pas du temple. */
     public static boolean lends(ServerLevel level, BlockPos pos) {
         return RiftWorld.isRift(level) && TempleLayout.get().walls.has(pos) && active(TempleData.get(level));

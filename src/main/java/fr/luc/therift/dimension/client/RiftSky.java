@@ -81,8 +81,12 @@ public final class RiftSky extends DimensionSpecialEffects {
         return Math.max(Math.max(pulse(level, partialTick), 0.85f * GazeClient.dread(partialTick)), 0.75f * RiftStormClient.felt(level, partialTick));
     }
 
-    /** Phase sombre seule, sans la tempete. */
+    /** Phase sombre seule, sans la tempete ; rien dans un donjon. */
     static float pulse(Level level, float partialTick) {
+        return cycle(level, partialTick) * (1f - PulseCalm.amount(partialTick));
+    }
+
+    private static float cycle(Level level, float partialTick) {
         final float p = Math.floorMod(RiftPulse.time(level), RiftPulse.PERIOD) + partialTick;
         final float start = RiftPulse.PERIOD - RiftPulse.DARK;
         if (p < start - RAMP) {

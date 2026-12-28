@@ -15,9 +15,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
  * Barres de vie des boss de The Rift (demande de Luc, 26 decembre 2026) a la place de celle de Minecraft. Une barre est reconnue a la
@@ -40,8 +43,38 @@ public final class BossBars {
     /** Vie que montre encore la trainee claire, et heure du dernier dessin. */
     private static final Map<UUID, float[]> TRAIL = new HashMap<>();
     private static long drawn;
+    /** Pour l'image en cours : bas de la derniere barre, et fil d'une enigme deja dessine. */
+    private static int bottom = 12;
+    private static boolean timed;
 
     private BossBars() {
+    }
+
+    @SubscribeEvent
+    public static void layers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, TheRift.id("trial_clock"), (graphics, delta) -> spare(graphics));
+    }
+
+    /**
+     * Minecraft arrete les barres au tiers de l'ecran et ne les donne pas a tout le monde : si le temps d'une enigme n'a pas ete dessine
+     * avec elles, il l'est ici, d'apres le cadran du mur (demande de Luc, 28 decembre 2026 : il a manque une fois).
+     */
+    private static void spare(GuiGraphics g) {
+        final int y = bottom - 5;
+        final boolean done = timed;
+        bottom = 12;
+        timed = false;
+        final Minecraft mc = Minecraft.getInstance();
+        final int[] time = done || mc.options.hideGui || mc.player == null ? null : ZoneRenderer.clock(mc.player);
+        if (time != null) {
+            thread(g, g.guiWidth() / 2, y, Mth.clamp(time[0] / (float) Math.max(1, time[1]), 0, 1), time[0] <= 200, Util.getMillis());
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void below(CustomizeGuiOverlayEvent.BossEventProgress event) {
+        bottom = event.getY() + event.getIncrement();
+        timed |= event.getBossEvent().getName().getContents() instanceof TranslatableContents name && name.getKey().equals(TRIAL);
     }
 
     @SubscribeEvent

@@ -38,7 +38,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * Enigme d'une salle laterale de l'arene (demande de Luc du 24 decembre 2026) : tant qu'elle n'est pas resolue, le Gardien
  * est immortel et leve des mini golems. Trois enigmes, une par salle, jamais deux fois la meme dans un combat :
  * cristaux qui chantent (rejouer cinq notes), conduit brise (relier deux cristaux sur un panneau de vingt morceaux, {@link PipeGrid}), steles (recopier la fresque,
- * chacune celle qui lui fait face ; une stele entraine la suivante). Durcies a sa demande. Sans reponse au bout de 30 s, la suite est montree par des etincelles.
+ * chacune celle qui lui fait face ; une stele entraine la suivante). Durcies a sa demande. La solution n'est jamais montree (demande de
+ * Luc, 28 decembre 2026) ; une suite de notes laissee en plan est a refaire, et le chant reprend.
  * Le temps est compte ({@link #LIMIT_TICKS}, affiche par une barre) : passe ce delai, la salle rejette ses occupants dans l'arene et
  * se referme ; le Gardien reprend de la vie et le combat, une enigme l'attendra de nouveau au meme seuil.
  */
@@ -46,7 +47,7 @@ public final class ArenaTrial {
     private static final Map<DungeonSite, ArenaTrial> RUNNING = new HashMap<>();
     /** Salles deja servies pendant le combat en cours. */
     private static final Map<DungeonSite, Integer> USED = new HashMap<>();
-    private static final int HINT_TICKS = 600, LIMIT_TICKS = 900, HURRY_TICKS = 200;
+    private static final int LIMIT_TICKS = 900, HURRY_TICKS = 200, SONG_IDLE = 100;
     /** Temps entre deux golems, seul puis a quatre et plus ; il repart de zero quand l'un d'eux tombe. */
     private static final int GOLEM_ALONE = 320, GOLEM_TEAM = 200;
 
@@ -76,8 +77,8 @@ public final class ArenaTrial {
     /** Steles : symbole voulu et montre. */
     private final int[] symbols = new int[3], shown = new int[3];
     private int age, step, nextGolem = 40, golemsLeft;
-    /** Temps passe, a part de {@link #age}, que les cristaux recalent sur leur chant. */
-    private int spent;
+    /** Temps passe ; temps du chant, et temps depuis la derniere note jouee. */
+    private int spent, song, idle;
     private boolean solved;
     private final ServerBossEvent clock = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
 
@@ -232,15 +233,15 @@ public final class ArenaTrial {
                 level.sendParticles(ParticleTypes.END_ROD, door.x, door.y + h, door.z, 3, 0.9, 0.3, 0.9, 0.01);
             }
         }
-        final boolean hint = spent > HINT_TICKS;
         if (kind == 0) {
             // les cinq notes, une par demi-seconde, toutes les huit secondes
-            final int beat = age % 160 - 20;
-            if (beat >= 0 && beat < 12 * order.length && beat % 12 == 0 && step == 0) {
-                sing(level, order[beat / 12], 1f);
+            if (step > 0 && ++idle > SONG_IDLE) {
+                step = 0;
+                song = 0;
             }
-            if (hint && age % 10 == 0) {
-                spark(level, world(CRYSTALS[order[step]], 3, CRYSTAL_V));
+            final int beat = step > 0 ? -1 : song++ % 160 - 20;
+            if (beat >= 0 && beat < 12 * order.length && beat % 12 == 0) {
+                sing(level, order[beat / 12], 1f);
             }
         } else if (kind == 1 && age % 10 == 0) {
             final boolean[] flow = grid.flow(arms);
@@ -248,18 +249,6 @@ public final class ArenaTrial {
                 if (flow[c]) {
                     final BlockPos pos = cell(c);
                     level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1, 0.2, 0.2, 0.2, 0.02);
-                }
-            }
-            final int next = hint ? grid.next(arms) : -1;
-            if (next >= 0) {
-                final Vec3 front = Vec3.atCenterOf(cell(next)).add(inward().scale(0.6));
-                level.sendParticles(ParticleTypes.END_ROD, front.x, front.y, front.z, 4, 0.2, 0.2, 0.2, 0.01);
-            }
-        } else if (kind == 2 && hint && age % 10 == 0) {
-            for (int i = 0; i < 3; i++) {
-                if (shown[i] != symbols[i]) {
-                    spark(level, world(STELES[i], 2, STELE_V));
-                    break;
                 }
             }
         }
@@ -294,7 +283,8 @@ public final class ArenaTrial {
         }
         clock.setName(Component.translatable("message.therift.trial_clock", left / 20));
         for (ServerPlayer player : List.copyOf(clock.getPlayers())) {
-            if (!players.contains(player)) {
+            // mort ou reconnecte depuis : Minecraft le croit deja servi, il faut le renvoyer
+            if (players.stream().noneMatch(p -> p == player)) {
                 clock.removePlayer(player);
             }
         }
@@ -328,10 +318,6 @@ public final class ArenaTrial {
         ForestArena.door(level, site, side, true);
         level.playSound(null, BlockPos.containing(out), SoundContent.ARENA_LOCK.get(), SoundSource.BLOCKS, 3f, 1.2f);
         TheRift.LOGGER.info("Enigme {} de l'arene en {} {} : temps ecoule", kind, site.cx(), site.cz());
-    }
-
-    private static void spark(ServerLevel level, BlockPos pos) {
-        level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0.02);
     }
 
     private void sing(ServerLevel level, int crystal, float volume) {
@@ -416,13 +402,14 @@ public final class ArenaTrial {
         final int i = find(pos);
         if (kind == 0) {
             sing(level, i, 0.8f);
+            idle = 0;
             if (i == order[step]) {
                 step++;
                 solved = step == order.length;
             } else {
                 step = 0;
                 // les notes reprennent une seconde plus tard
-                age -= age % 160;
+                song = 0;
                 level.playSound(null, pos, SoundContent.PUZZLE_WRONG.get(), SoundSource.BLOCKS, 1.5f, 1f);
             }
         } else if (kind == 1) {

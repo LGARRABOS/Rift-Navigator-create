@@ -65,7 +65,7 @@ public abstract class RiftMonster extends Monster {
             return false;
         }
         // il fait toujours jour : sans ce frein, le plafond du jeu (70) serait plein en trois secondes, partout, tout le temps
-        final boolean dark = !RiftPulse.lit(level.getLevel());
+        final boolean dark = !RiftPulse.lit(level.getLevel(), pos);
         final int crowd = DimensionConfig.MONSTER_CROWD.get();
         final int most = dark ? crowd : (crowd + 1) / 2;
         if (random.nextInt(dark ? RARITY : RARITY * 2) != 0 || level.getBiome(pos).is(RiftWorld.CRASH_ISLAND)

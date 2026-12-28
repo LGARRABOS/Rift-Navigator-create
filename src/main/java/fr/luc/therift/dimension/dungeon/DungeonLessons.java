@@ -46,11 +46,13 @@ public final class DungeonLessons {
     private static final int CRYSTAL_V = 9, STELE_V = 7, FRESCO_V = 12;
     /** Panneau du conduit, au milieu de la salle : comme celui de l'arene, en plus petit. */
     private static final int PANEL_W = 5, PANEL_H = 3, PANEL_V = 8, PANEL_LEAST = 8;
-    /** Sans reponse pendant ce temps, des etincelles montrent la suite ; salle vide pendant ce temps, elle s'oublie. */
     /** Piliers de la charge : (u, v) du coin, deux blocs de cote ; combien il en faut pour briser le golem. */
     private static final int[][] PILLARS = {{-7, 3}, {6, 3}, {-7, 8}, {6, 8}};
     private static final int NEEDED = 3;
-    private static final int HINT_TICKS = 900, FORGET_TICKS = 100;
+    /** Salle vide depuis ce temps : elle se met en pause, sans rien oublier (demande de Luc, 28 decembre 2026). */
+    private static final int PAUSE_TICKS = 100;
+    /** Suite de notes laissee en plan pendant ce temps : elle est a refaire, et le chant reprend. */
+    private static final int SONG_IDLE = 120;
 
     private record Key(DungeonSite site, int kind) {
     }
@@ -63,7 +65,10 @@ public final class DungeonLessons {
     private PipeGrid grid;
     private int[] arms;
     private final int[] symbols = new int[2], shown = new int[2];
-    private int age, step, empty, quiet;
+    private int age, step, empty;
+    /** Notes : temps du chant, et temps depuis la derniere note jouee. */
+    private int song, idle;
+    private boolean paused;
     /** Charge : l'entree s'est refermee, et depuis quand on l'attend. */
     private boolean closed;
     private int waiting;
@@ -248,7 +253,10 @@ public final class DungeonLessons {
                         final DungeonLessons lesson = ACTIVE.computeIfAbsent(new Key(site, kind), k -> new DungeonLessons(site, k.kind));
                         if (lesson.age == 0) {
                             lesson.set(level);
+                        } else if (lesson.paused) {
+                            lesson.resume(level);
                         }
+                        lesson.paused = false;
                         lesson.empty = 0;
                     }
                 }
@@ -288,7 +296,8 @@ public final class DungeonLessons {
     }
 
     private void set(ServerLevel level) {
-        final RandomSource random = level.random;
+        // la meme enigme pour un donjon donne, meme apres un redemarrage
+        final RandomSource random = RandomSource.create(site.seed() ^ 0x1E550L * (kind + 1));
         switch (kind) {
             case SONG -> {
                 final List<Integer> all = new ArrayList<>(List.of(0, 1, 2));
@@ -309,9 +318,8 @@ public final class DungeonLessons {
                 symbols[1] = (symbols[0] + 1 + random.nextInt(3)) % 4;
                 for (int i = 0; i < 2; i++) {
                     shown[i] = (symbols[i] + 1 + random.nextInt(3)) % 4;
-                    show(level, STANDS[i], 1, STELE_V, ArenaTrial.symbol(shown[i]));
-                    show(level, STANDS[i], 2, FRESCO_V, ArenaTrial.symbol(symbols[i]));
                 }
+                steles(level);
             }
             default -> {
                 // un golem reste d'une partie precedente
@@ -328,25 +336,55 @@ public final class DungeonLessons {
         }
     }
 
+    private void steles(ServerLevel level) {
+        for (int i = 0; i < 2; i++) {
+            show(level, STANDS[i], 1, STELE_V, ArenaTrial.symbol(shown[i]));
+            show(level, STANDS[i], 2, FRESCO_V, ArenaTrial.symbol(symbols[i]));
+        }
+    }
+
+    /** Quelqu'un revient : la salle est telle qu'on l'a laissee. */
+    private void resume(ServerLevel level) {
+        if (kind == CONDUIT) {
+            panel(level);
+        } else if (kind == STELES) {
+            steles(level);
+        }
+        song = 0;
+    }
+
     private AABB box() {
         return AABB.encapsulatingFullBlocks(world(1 - HALF, 0, 1), world(HALF - 1, HIGH - 1, WALL - 1));
     }
 
-    /** Faux quand la salle est finie ou vide depuis un moment. */
+    /** Faux quand la salle est finie. Vide depuis un moment, elle attend : seul le golem s'en va, les piliers brises le restent. */
     private boolean run(ServerLevel level) {
-        if (solved(level, site, kind) || ++empty > FORGET_TICKS) {
+        final boolean solved = solved(level, site, kind);
+        if (solved || !paused && ++empty > PAUSE_TICKS) {
             if (golem != null && !golem.isCrumbling()) {
                 golem.discard();
             }
-            close(level, site, false);
-            return false;
+            if (kind == CHARGE) {
+                golem = null;
+                closed = false;
+                waiting = 0;
+                close(level, site, false);
+            }
+            paused = true;
+        }
+        if (solved || paused) {
+            return !solved;
         }
         age++;
-        final boolean hint = ++quiet > HINT_TICKS;
         switch (kind) {
             case SONG -> {
-                final int beat = age % 120 - 20;
-                if (step == 0 && beat >= 0 && beat < 15 * order.length && beat % 15 == 0) {
+                // une suite abandonnee ou un retour dans la salle : le chant reprend toujours
+                if (step > 0 && ++idle > SONG_IDLE) {
+                    step = 0;
+                    song = 0;
+                }
+                final int beat = step > 0 ? -1 : song++ % 120 - 20;
+                if (beat >= 0 && beat < 15 * order.length && beat % 15 == 0) {
                     sing(level, order[beat / 15]);
                 }
             }
@@ -368,11 +406,6 @@ public final class DungeonLessons {
             default -> {
                 // les steles attendent
             }
-        }
-        final BlockPos next = hint && age % 10 == 0 ? next() : null;
-        if (next != null) {
-            final Vec3 front = kind != CONDUIT ? new Vec3(0, 0.7, 0) : Vec3.atCenterOf(world(0, 0, 0)).subtract(Vec3.atCenterOf(world(0, 0, 1))).scale(0.6);
-            level.sendParticles(ParticleTypes.END_ROD, next.getX() + 0.5 + front.x, next.getY() + 0.5 + front.y, next.getZ() + 0.5 + front.z, 4, 0.3, 0.3, 0.3, 0.02);
         }
         return true;
     }
@@ -465,7 +498,6 @@ public final class DungeonLessons {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
             level.playSound(null, body.getCenter().x, body.getCenter().y, body.getCenter().z, SoundContent.GUARDIAN_SLAM.get(), SoundSource.BLOCKS, 1.5f, 1.3f);
-            quiet = 0;
             if (java.util.Arrays.stream(PILLARS).filter(q -> !standing(level, q)).count() >= NEEDED) {
                 solve(level);
                 return BarkGolem.Crash.BROKEN;
@@ -509,12 +541,13 @@ public final class DungeonLessons {
                     continue;
                 }
                 sing(level, i);
+                idle = 0;
                 if (order[step] == i) {
                     done = ++step == order.length;
                 } else {
                     step = 0;
                     // le chant reprend une seconde plus tard
-                    age = 120;
+                    song = 0;
                     level.playSound(null, pos, SoundContent.PUZZLE_WRONG.get(), SoundSource.BLOCKS, 1.5f, 1f);
                 }
             }
@@ -564,7 +597,7 @@ public final class DungeonLessons {
         TheRift.LOGGER.info("Lecon {} apprise dans le donjon en {} {}", kind, site.cx(), site.cz());
     }
 
-    /** Prochaine bonne action (monde), ou null. */
+    /** Prochaine bonne action (monde), ou null : pour les essais seulement, jamais montree aux joueurs. */
     private BlockPos next() {
         if (kind == SONG) {
             return world(CRYSTALS[order[step]], 2, CRYSTAL_V);

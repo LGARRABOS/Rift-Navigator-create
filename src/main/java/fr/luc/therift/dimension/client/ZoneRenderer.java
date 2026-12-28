@@ -52,6 +52,8 @@ public final class ZoneRenderer {
     private static final double CROWN = 10.4, HEART = 4.1, ELECTRIC_INNER = 5.5;
     /** Ticks de l'eclat, une fois la zone pleine. */
     private static final int FLASH = 4;
+    /** Le serveur renvoie le temps d'une enigme chaque seconde : sans nouvelles depuis ce nombre de ticks, elle est finie. */
+    private static final int CLOCK_SILENCE = 100;
 
     private static final class Zone {
         final ZonePayload data;
@@ -180,6 +182,18 @@ public final class ZoneRenderer {
         ZONES.add(new Zone(data));
     }
 
+    /** Temps de l'enigme en cours autour de ce joueur : ticks restants et total, ou null. */
+    @Nullable
+    static int[] clock(Entity viewer) {
+        for (Zone zone : ZONES) {
+            final ZonePayload z = zone.data;
+            if (z.shape() == Shape.CLOCK && Math.hypot(viewer.getX() - z.clipX(), viewer.getZ() - z.clipZ()) < z.clipR() + 20 && Math.abs(viewer.getY() - z.y()) < 24) {
+                return new int[]{Math.max(0, z.ticks() - zone.age), z.total()};
+            }
+        }
+        return null;
+    }
+
     // --- Vie des zones ---
 
     @SubscribeEvent
@@ -212,8 +226,15 @@ public final class ZoneRenderer {
     private static boolean over(ClientLevel level, Zone zone) {
         final ZonePayload z = zone.data;
         zone.age++;
+        if (z.shape() == Shape.CLOCK && zone.age > CLOCK_SILENCE) {
+            return true;
+        }
         if (z.owner() != 0) {
             final Entity owner = level.getEntity(z.owner());
+            if (owner == null && z.shape() == Shape.CLOCK) {
+                // le Gardien n'est pas encore connu de ce client : le temps s'affiche quand meme
+                return zone.age > z.ticks();
+            }
             if (owner == null || !owner.isAlive()) {
                 return true;
             }
