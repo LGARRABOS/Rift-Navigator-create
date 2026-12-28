@@ -1,0 +1,13 @@
+> Task :generateBlockbenchCreatures UP-TO-DATE
+> Task :generateReefModels SKIPPED
+> Task :generateGuardianModels UP-TO-DATE
+> Task :createMinecraftArtifacts UP-TO-DATE
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+[Incubating] Problems report is available at: file:///C:/Users/thiba/WORKSPACE/Minecraft_Modding/1.20.X/Rift-Navigator-create/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 7s
+4 actionable tasks: 1 executed, 3 up-to-date

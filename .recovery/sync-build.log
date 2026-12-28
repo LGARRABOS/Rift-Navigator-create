@@ -1,0 +1,75 @@
+
+> Task :generateBlockbenchMeshes
+  IK : animation.crystal_bramble.emerge, 71 poses, 6 pattes
+
+> Task :generateCreatureClips
+sky_whale 1 clips, 14 Ko
+rift_gleaner 3 clips, 19 Ko
+cloud_bird 3 clips, 2 Ko
+crystal_turtle 2 clips, 3 Ko
+rift_fish 2 clips, 14 Ko
+rift_firefly 2 clips, 11 Ko
+prism_moth 1 clips, 81 Ko
+isle_glider 1 clips, 121 Ko
+rift_ray 4 clips, 64 Ko
+petrified_sentinel 3 clips, 6 Ko
+  IK : animation.crystal_bramble.emerge, 71 poses, 6 pattes
+crystal_bramble 5 clips, 89 Ko
+bark_larva 3 clips, 22 Ko
+shard_swarm 1 clips, 66 Ko
+prismatic_strider 3 clips, 6 Ko
+crystal_shooter 3 clips, 16 Ko
+void_jelly 1 clips, 87 Ko
+torn_shade 4 clips, 35 Ko
+reef_hermit 25 clips, 819 Ko
+reef_hermit_bare 25 clips, 811 Ko
+reef_hermit_deep 25 clips, 819 Ko
+moss_crab 3 clips, 6 Ko
+spitting_jar 2 clips, 9 Ko
+reef_shell 1 clips, 4 Ko
+
+> Task :generateReefModels
+8 modeles, 5 objets
+
+> Task :generateGuardianModels
+sylvan_guardian 36 os, 26 animations, haut 148
+petrified_root_spike 7 os, 1 animations, haut 33
+bark_golem 9 os, 6 animations, haut 19
+guardian_boulder 15 os, 1 animations, haut 29
+stone_watcher 9 os, 9 animations, haut 36
+  Marche : 0.9944 blocs par cycle
+  Allure Blockbench : 0.6921 blocs/s, attribut 0.126611
+  Course : 2.0842 blocs/cycle, 5.2104 blocs/s, navigation x2.7439
+  Attaque : impact a 7 ticks, duree 10 ticks
+  IK : animation.abyss_prowler.idle, 156 poses, 4 pattes
+  IK : animation.abyss_prowler.walk, 88 poses, 4 pattes
+  IK : animation.abyss_prowler.attack, 37 poses, 4 pattes
+  IK : animation.abyss_prowler.stalk, 81 poses, 4 pattes
+  IK : animation.abyss_prowler.attack_soft, 24 poses, 4 pattes
+  IK : animation.abyss_prowler.run, 113 poses, 4 pattes
+  IK : animation.abyss_prowler.rig_test, 61 poses, 4 pattes
+abyss_prowler 32 os, 10 animations, haut 25
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+
+> Task :compileJava
+C:\Users\thiba\WORKSPACE\Minecraft_Modding\1.20.X\Rift-Navigator-create\src\main\java\fr\luc\therift\dimension\client\SteadyFog.java:21: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+@EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+                                                                 ^
+C:\Users\thiba\WORKSPACE\Minecraft_Modding\1.20.X\Rift-Navigator-create\src\main\java\fr\luc\therift\dimension\client\SteadyFog.java:21: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+@EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+                                                                                         ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2 warnings
+
+[Incubating] Problems report is available at: file:///C:/Users/thiba/WORKSPACE/Minecraft_Modding/1.20.X/Rift-Navigator-create/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.12/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 17s
+6 actionable tasks: 5 executed, 1 up-to-date
