@@ -1,6 +1,8 @@
 package fr.luc.therift.dimension.temple;
 
+import fr.luc.therift.dimension.content.ParticleContent;
 import fr.luc.therift.dimension.content.SoundContent;
+import fr.luc.therift.dimension.content.TempleContent;
 import fr.luc.therift.dimension.network.EmberPayload;
 import fr.luc.therift.dimension.network.ZonePayload;
 import java.util.HashMap;
@@ -8,11 +10,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -56,6 +63,7 @@ final class TempleFlame {
         }
         if (relay < 0 || data.has("relais_" + relay)) {
             if (EMBERS.put(player.getUUID(), LIFE) == null) {
+                equip(player);
                 Temple.sound(level, pos, SoundEvents.FIRECHARGE_USE, 0.8f, 1.2f);
             }
         } else if (!carries(player)) {
@@ -68,6 +76,46 @@ final class TempleFlame {
     /** La braise passe dans la vasque. */
     static void give(ServerPlayer player) {
         EMBERS.remove(player.getUUID());
+        player.getInventory().clearOrCountMatchingItems(TempleFlame::isTorch, -1, player.inventoryMenu.getCraftSlots());
+    }
+
+    private static boolean isTorch(ItemStack stack) {
+        return stack.is(TempleContent.TEMPLE_TORCH.get());
+    }
+
+    /** Le flambeau passe dans la main ; ce qu'elle tenait va dans une case libre. Inventaire plein : la braise se porte sans lui. */
+    private static void equip(ServerPlayer player) {
+        final Inventory bag = player.getInventory();
+        int from = -1;
+        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+            if (isTorch(bag.items.get(i))) {
+                from = i;
+            }
+        }
+        final ItemStack held = player.getMainHandItem();
+        if (isTorch(held) || isTorch(player.getOffhandItem())) {
+            return;
+        }
+        final ItemStack torch = from >= 0 ? bag.items.get(from) : new ItemStack(TempleContent.TEMPLE_TORCH.get());
+        if (from >= 0) {
+            bag.items.set(from, held);
+        } else if (!held.isEmpty()) {
+            final int free = bag.getFreeSlot();
+            if (free < 0) {
+                return;
+            }
+            bag.items.set(free, held);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, torch);
+    }
+
+    private static void mark(ServerPlayer player, int percent) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            final ItemStack stack = player.getInventory().getItem(i);
+            if (isTorch(stack)) {
+                stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(percent));
+            }
+        }
     }
 
     static void tick(ServerLevel level, TempleData data) {
@@ -84,7 +132,8 @@ final class TempleFlame {
         for (UUID id : List.copyOf(EMBERS.keySet())) {
             final ServerPlayer player = (ServerPlayer) level.getPlayerByUUID(id);
             int life = EMBERS.get(id) - (player.isSprinting() ? RUNNING : 1);
-            if (player.isInWaterOrRain()) {
+            if (player.isInWaterOrRain() || player.getInventory().getFreeSlot() >= 0 && !player.getInventory().contains(TempleFlame::isTorch)) {
+                // noyee, ou flambeau jete
                 life = 0;
             }
             if (life <= 0) {
@@ -103,7 +152,7 @@ final class TempleFlame {
                 }
                 if (i >= 0 && Temple.start(level, "relais_" + i, 0)) {
                     Temple.sound(level, fire, SoundContent.BRAZIER_LIGHT.get(), 1.2f, 1.1f);
-                    Temple.particles(level, ParticleTypes.FLAME, Vec3.atCenterOf(fire).add(0, 0.6, 0), 16, 0.25, 0.04);
+                    Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(fire).add(0, 0.6, 0), 16, 0.25, 0.04);
                 } else if (life < LIFE / 2) {
                     Temple.sound(level, fire, SoundEvents.FIRECHARGE_USE, 0.5f, 1.3f);
                 }
@@ -111,6 +160,7 @@ final class TempleFlame {
             }
             EMBERS.put(id, life);
             if (level.getGameTime() % 4 == 0) {
+                mark(player, Math.max(1, 100 * life / LIFE));
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EmberPayload(player.getId(), 100 * life / LIFE));
             }
         }
@@ -122,6 +172,8 @@ final class TempleFlame {
 
     private static void quench(ServerLevel level, ServerPlayer player) {
         EMBERS.remove(player.getUUID());
+        mark(player, 0);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EmberPayload(player.getId(), 0));
         Temple.sound(level, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, 0.8f, 1.1f);
         Temple.particles(level, ParticleTypes.LARGE_SMOKE, player.position().add(player.getLookAngle().multiply(0.5, 0, 0.5)).add(0, 1.1, 0), 8, 0.12, 0.02);
     }

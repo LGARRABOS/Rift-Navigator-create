@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -145,7 +144,7 @@ final class TempleDoor {
         for (int side = -1; side <= 1; side += 2) {
             final double x = middle + 0.5 + side * (step - 199);
             level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), x, bottom + 0.3, at.getZ() + 1.1, 8, 0.4, 0.2, 0.3, 0.03);
-            level.sendParticles(ParticleTypes.SMALL_FLAME, x, bottom + 8, at.getZ() + 0.5, 6, 0.1, 4, 0.1, 0.01);
+            level.sendParticles(ParticleContent.TEMPLE_EMBER.get(), x, bottom + 8, at.getZ() + 0.5, 6, 0.1, 4, 0.1, 0.01);
         }
     }
 }

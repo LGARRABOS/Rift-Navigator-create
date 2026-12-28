@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Regles du donjon des recifs, appelees par {@code DungeonRules} : murs incassables tant que l'Ermite vit, ni grappin ni creatures
- * sauvages. Apres lui, seuls la citerne, le temple et le passage du lac restent proteges, jusqu'au second.
+ * sauvages. Apres lui, seuls la citerne, le temple et le passage du lac restent proteges, jusqu'au second. La cloche de l'arene l'est pour toujours.
  */
 public final class ReefRules {
     private static final TagKey<Block> BUILT = TagKey.create(Registries.BLOCK, TheRift.id("dungeon")), ROCK = TagKey.create(Registries.BLOCK, TheRift.id("carver_replaceable"));
@@ -43,10 +43,14 @@ public final class ReefRules {
                 || progress.defeated && ReefWorks.isWalkway(plan, p)) {
             return true;
         }
+        // on n'entre dans l'arene que par son escalier, meme apres la victoire
+        if (code > ReefPlan.LAKE && ReefDungeon.isSealed(p) && state.is(plan.state(code).getBlock()) && !(state.getBlock() instanceof AbstractChestBlock)) {
+            return true;
+        }
         if (progress.defeated && (progress.deepDefeated || !cistern(p) && !temple(p))) {
             return false;
         }
-        if (code == ReefPlan.ROCK) {
+        if (plan.isSoft(code)) {
             return state.is(ROCK);
         }
         if (code <= ReefPlan.LAKE || !state.is(plan.state(code).getBlock())) {

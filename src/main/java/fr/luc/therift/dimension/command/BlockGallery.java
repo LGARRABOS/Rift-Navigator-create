@@ -80,7 +80,7 @@ final class BlockGallery {
         if (fr.luc.therift.dimension.content.ReefDungeonContent.MECHANISMS.contains(path)) {
             return "Reef Mechanisms";
         }
-        if (path.contains("canvas")) {
+        if (path.contains("canvas") || path.startsWith("castaway")) {
             return "Airship Wreck";
         }
         if (path.contains("dungeon_")) {

@@ -30,11 +30,9 @@ final class RiftSwirl {
         this.palette = palette;
         left = new float[height];
         right = new float[height];
-        double drift = 0;
         for (int y = 0; y < height; y++) {
-            final double v = (y + 0.5) / height * 2 - 1, noise = hash(y, seed) - 0.5;
-            drift = drift * 0.8 + noise * 0.09;
-            final double half = profile(-v) * (1 + drift + noise * 0.03) * wide / 2, center = Math.sin(v * 2.1 + seed) * wide * 0.05;
+            // bords reguliers : le contour dessine dans logo.png suit exactement cette forme
+            final double v = (y + 0.5) / height * 2 - 1, half = profile(-v) * wide / 2, center = Math.sin(v * 2.1 + seed) * wide * 0.05;
             left[y] = (float) (center - half);
             right[y] = (float) (center + half);
         }

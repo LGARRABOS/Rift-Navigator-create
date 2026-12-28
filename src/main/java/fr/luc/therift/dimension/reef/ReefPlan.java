@@ -67,6 +67,39 @@ public final class ReefPlan {
         outside[(x - MIN) * SIZE + z - MIN] = true;
     }
 
+    /** Dernier bloc du sol pose par le plan, ou 0. */
+    private final short[] ground = new short[SIZE * SIZE];
+
+    void ground(int x, int z, int top) {
+        ground[(x - MIN) * SIZE + z - MIN] = (short) top;
+    }
+
+    int ground(int x, int z) {
+        return ground[(x - MIN) * SIZE + z - MIN];
+    }
+
+    boolean isOutside(int x, int z) {
+        return x >= MIN && x < MIN + SIZE && z >= MIN && z < MIN + SIZE && outside[(x - MIN) * SIZE + z - MIN];
+    }
+
+    /** Blocs poses seulement dans le vide : la roche de l'ile, si elle est deja la, les garde caches. */
+    private final Map<BlockState, Short> soft = new HashMap<>();
+    private final Set<Short> softCodes = new HashSet<>();
+
+    void soft(int x, int y, int z, BlockState state) {
+        if (code(x, y, z) == NOTHING) {
+            put(x, y, z, soft.computeIfAbsent(state, s -> {
+                palette.add(s);
+                softCodes.add((short) (palette.size() - 1));
+                return (short) (palette.size() - 1);
+            }));
+        }
+    }
+
+    boolean isSoft(short code) {
+        return code == ROCK || softCodes.contains(code);
+    }
+
     ReefPlan() {
         final BlockState none = Blocks.VOID_AIR.defaultBlockState();
         palette.addAll(List.of(none, none, Blocks.AIR.defaultBlockState(), none));
@@ -126,6 +159,9 @@ public final class ReefPlan {
             final short mark = (short) (Short.MAX_VALUE - pass);
             for (int x = 1; x < SIZE - 1; x++) {
                 for (int z = 1; z < SIZE - 1; z++) {
+                    if (outside[x * SIZE + z]) {
+                        continue;
+                    }
                     final int column = (x * SIZE + z) * SIZE_Y;
                     for (int y = 1; y < below - MIN_Y; y++) {
                         final int i = column + y;
@@ -145,6 +181,8 @@ public final class ReefPlan {
     }
 
     private boolean solid(int i, short mark) {
-        return cells[i] != NOTHING && cells[i] != mark && cells[i] != ROCK && !(cells[i] == AIR && outside[i / SIZE_Y]);
+        return cells[i] != NOTHING && cells[i] != mark && cells[i] != ROCK && !(cells[i] == AIR && outside[i / SIZE_Y])
+                // le sol n'est pas une salle : sinon un muret de roche en faisait le tour
+                && (ground[i / SIZE_Y] == 0 || i % SIZE_Y + MIN_Y < ground[i / SIZE_Y] - 5);
     }
 }

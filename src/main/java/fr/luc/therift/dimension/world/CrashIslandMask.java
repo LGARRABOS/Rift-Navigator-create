@@ -28,7 +28,8 @@ public final class CrashIslandMask implements DensityFunction.SimpleFunction {
         final int z = context.blockZ();
         final double d = RiftWorld.crashClearance(x, z);
         if (d >= MARGIN) {
-            return 0.0;
+            // ni ile ordinaire au-dessus de l'arene des recifs
+            return DEPTH * fr.luc.therift.dimension.reef.ReefSite.cove(x, z);
         }
         if (d <= 0) {
             return DEPTH;

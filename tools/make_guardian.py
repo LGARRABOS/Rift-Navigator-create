@@ -119,6 +119,16 @@ def animations(m, bones, overrides=None, *, convert_axes=False, helper_prefix='a
                 if not keys:
                     continue
                 rows = []
+                # Blockbench lisse un segment si l'une de ses deux clés est en Catmull-Rom ; Minecraft regarde la clé d'arrivée seulement.
+                smooth_of = lambda k: k.get('interpolation') in ('catmullrom', 'bezier')
+                keys = [dict(k, interpolation='catmullrom') if i and not smooth_of(k) and smooth_of(keys[i - 1]) else k for i, k in enumerate(keys)]
+                if a.get('loop') == 'loop' and len(keys) >= 3 \
+                        and all(abs(num(keys[0]['data_points'][0].get(c)) - num(keys[-1]['data_points'][0].get(c))) < 1e-3 for c in 'xyz'):
+                    # Blockbench prend, dans un clip en boucle, les voisines d'un bord à l'autre bout ; Minecraft garde le bord.
+                    # Deux clés hors du clip (jamais atteintes) donnent ces voisines au jeu : même courbe que dans Blockbench.
+                    # Seulement si la boucle se referme (même valeur au début et à la fin) : pas pour une rotation qui tourne sans fin.
+                    keys = [dict(keys[-2], time=keys[0]['time'] - (keys[-1]['time'] - keys[-2]['time']))] + keys \
+                        + [dict(keys[1], time=keys[-1]['time'] + (keys[1]['time'] - keys[0]['time']))]
                 for k in keys:
                     d = k['data_points'][0]
                     x, y, z = (num(d.get(c)) for c in 'xyz')
@@ -183,6 +193,9 @@ for name in MODELS:
         print(f'  Allure Blockbench : {blocks_per_second:.4f} blocs/s, attribut {attribute:.6f}')
         print(f'  Course : {run_distance:.4f} blocs/cycle, {run_speed:.4f} blocs/s, navigation x{run_multiplier:.4f}')
         print(f'  Attaque : impact a {hit_ticks} ticks, duree {attack_ticks} ticks')
+        m = bake_model(m)
+    if name == 'stone_watcher':
+        # Bras et jambes riggés (contrôles IK, 28 décembre 2026) : Blockbench calcule les rotations des os de la chaîne.
         m = bake_model(m)
     code, bones, top = mesh(m)
     # Avant BB5, les cles X position et X/Y rotation avaient les signes opposes.

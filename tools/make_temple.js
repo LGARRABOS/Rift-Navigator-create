@@ -69,6 +69,13 @@ for (const n of ['ember_channel', 'ember_brazier', 'heart_plinth', 'ember_forge'
     write(path.join(D, 'therift/loot_table/blocks', n + '.json'), { type: 'minecraft:block', pools: n === 'heart_plinth' || n === 'ember_forge' ? [] : [{ rolls: 1, entries: [{ type: 'minecraft:item', name: 'therift:' + n }], conditions: [{ condition: 'minecraft:survives_explosion' }] }] });
 }
 I('ember_heart', { parent: 'minecraft:item/generated', textures: { layer0: 'therift:item/ember_heart' } });
+// flambeau, souffle et grand feu du sommet : dessins faits dans Blockbench (blockbench/temple/*.bbmodel, exporter_feu.py), copies ici
+const BB = path.join(__dirname, '..', 'blockbench', 'temple'), copie = (de, vers, ok) => { fs.mkdirSync(path.join(A, vers), { recursive: true }); for (const f of fs.readdirSync(path.join(BB, de))) if (ok.test(f)) fs.copyFileSync(path.join(BB, de, f), path.join(A, vers, f)); };
+copie('flambeau/models', 'models/item', /\.json$/); copie('flambeau/textures', 'textures/item', /\.png(\.mcmeta)?$/); copie('souffle', 'textures/particle', /\.png$/); copie('sommet', 'textures/effect', /\.png$/);
+// ce qui reste de la flamme, sur 100, choisit le dessin
+I('temple_torch', { ...JSON.parse(fs.readFileSync(path.join(BB, 'flambeau/models/temple_torch_out.json'), 'utf8')), overrides: [1, 25, 50, 75].map((v, i) => ({ predicate: { custom_model_data: v }, model: `therift:item/temple_torch_${i + 1}` })) });
+const flammes = [...Array(8).keys()].map((i) => 'therift:temple_flame_' + i), braises = [...Array(4).keys()].map((i) => 'therift:temple_ember_' + i);
+for (const [f, l] of [['temple_blaze', flammes], ['temple_flame', flammes], ['temple_ember', braises], ['temple_spark', braises]]) write(path.join(A, 'particles', f + '.json'), { textures: l });
 I('stone_watcher_spawn_egg', { parent: 'minecraft:item/template_spawn_egg' });
 
 // ---------- butin
@@ -90,6 +97,7 @@ const L = {
     'block.therift.ember_channel': ['Ember Channel', 'Ember Channel'], 'block.therift.ember_brazier': ['Ember Brazier', 'Ember Brazier'],
     'block.therift.heart_plinth': ['Heart Plinth', 'Heart Plinth'], 'block.therift.ember_forge': ['Ember Forge', 'Ember Forge'],
     'item.therift.ember_heart': ['Ember Heart', 'Ember Heart'], 'item.therift.ember_heart.hint': ['Rallume une forge éteinte', 'Relights a cold forge'],
+    'item.therift.temple_torch': ['Temple Torch', 'Temple Torch'],
     'entity.therift.stone_watcher': ['Stone Watcher', 'Stone Watcher'], 'item.therift.stone_watcher_spawn_egg': ['Stone Watcher Spawn Egg', 'Stone Watcher Spawn Egg'],
     'jei.therift.info.rift_glider': ["Se fabrique à la forge de braise de l'atelier du village, une fois rallumée : 6 toiles de dirigeable, 4 bâtons, 2 ficelles. Se répare avec de la toile ou un cristal de faille.", 'Made at the ember forge in the village workshop, once it burns again: 6 airship canvas, 4 sticks, 2 string. Repaired with canvas or a rift crystal.'],
     'jei.therift.info.rift_grapple': ["Se fabrique à la forge de braise de l'atelier du village, une fois rallumée : 6 lingots de fer, 3 lingots de cuivre, 2 ficelles. Se répare avec du fer ou un cristal de faille.", 'Made at the ember forge in the village workshop, once it burns again: 6 iron ingots, 3 copper ingots, 2 string. Repaired with iron or a rift crystal.'],

@@ -10,26 +10,26 @@ def decor(t,k,cx,cy,gauche=False):
     p('isle_b',-.33,.42,.36,haze=.06); p('isle_a',.72,.47,.5)
     p('w_troisq',.36,.17,.6,ombre=.4)
 def banniere(texte=True):
-    t=Toile(1920,1080,.6,.5); t.etoiles(150,4,4,.8); t.put('isle_b',170,850,250,haze=.4)
+    t=Toile(1920,1080,.6,.5); t.etoiles(150,4,4,.8,logo=(400,500,620) if texte else None); t.put('isle_b',170,850,250,haze=.4)
     decor(t,1080,1130 if texte else 960,490,not texte)
     if texte:t.ombre_lin(0,800,.4)
     t.vignette()
     if texte:t.logo(400,500,620)
     return t.img()
 def social():
-    t=Toile(1280,640,.6,.5); t.etoiles(110,5,3,.8); decor(t,640,810,300); t.ombre_lin(0,560,.4); t.vignette(); t.logo(285,300,450); return t.img()
+    t=Toile(1280,640,.6,.5); t.etoiles(110,5,3,.8,logo=(285,300,450)); decor(t,640,810,300); t.ombre_lin(0,560,.4); t.vignette(); t.logo(285,300,450); return t.img()
 def entete():
-    t=Toile(1500,500,.6,.45); t.etoiles(120,6,3,.9); t.put('isle_b',90,430,150,haze=.4); decor(t,500,960,240); t.ombre_lin(0,700,.35); t.vignette(); t.logo(400,235,440); return t.img()
+    t=Toile(1500,500,.6,.45); t.etoiles(120,6,3,.9,logo=(400,235,440)); t.put('isle_b',90,430,150,haze=.4); decor(t,500,960,240); t.ombre_lin(0,700,.35); t.vignette(); t.logo(400,235,440); return t.img()
 def page():
-    t=Toile(1920,480,.6,.45); t.etoiles(130,7,4,.9); t.put('isle_b',120,420,170,haze=.4); t.put('isle_a',1800,410,250,haze=.3); decor(t,480,1230,228); t.ombre_lin(0,800,.35); t.vignette(); t.logo(520,225,440); return t.img()
+    t=Toile(1920,480,.6,.45); t.etoiles(130,7,4,.9,logo=(520,225,440)); t.put('isle_b',120,420,170,haze=.4); t.put('isle_a',1800,410,250,haze=.3); decor(t,480,1230,228); t.ombre_lin(0,800,.35); t.vignette(); t.logo(520,225,440); return t.img()
 def youtube():
     # seule la bande centrale 1546 x 423 est visible partout
-    t=Toile(2560,1440,.55,.5); t.etoiles(220,8,4,.9); cx,cy=1560,700
+    t=Toile(2560,1440,.55,.5); t.etoiles(220,8,4,.9,logo=(765,705,480)); cx,cy=1560,700
     t.rift('rift_monde',cx,cy,1240); p=t.put
     p('isle_d',960,330,150,haze=.55); p('isle_c',2310,380,330,haze=.4); p('isle_b',330,1010,380,haze=.3); p('isle_a',2250,1210,760); p('isle_b',980,1290,480,haze=.05); p('ship',1195,690,175,flip=True,haze=.03)
     p('w_troisq',1790,745,440,ombre=.4); t.vignette(.45); t.logo(765,705,480); return t.img()
 def miniature():
-    t=Toile(1280,720,.7,.5); t.etoiles(70,9,4,.8); cx,cy=600,330
+    t=Toile(1280,720,.7,.5); t.etoiles(70,9,4,.8,logo=(255,565,430)); cx,cy=600,330
     t.rift('rift_monde',cx,cy,860); t.put('ship',262,190,245,flip=True,haze=.03); t.put('isle_a',1180,640,430)
     t.put('w_troisq',858,375,640,ombre=.45); t.vignette(.4); t.logo(255,565,430); return t.img()
 # --- logo rond : anneau de laiton du logo d'origine, faille dedans, baleine qui en sort

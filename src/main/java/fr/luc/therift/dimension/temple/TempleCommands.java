@@ -112,13 +112,13 @@ public final class TempleCommands {
         final byte[] bits = new byte[(size + 7) / 8];
         in.get(bits);
         final Map<Long, List<Cell>> out = new HashMap<>();
-        final Map<Integer, Block[]> shared = new HashMap<>();
+        final Map<Long, Block[]> shared = new HashMap<>();
         final BlockPos origin = RiftWorld.ISLAND_ORIGIN;
         for (int i = 0; i < size; i++) {
             if (bits[i >> 3] == 0) {
                 i |= 7;
             } else if ((bits[i >> 3] >> (i & 7) & 1) != 0) {
-                int key = 0;
+                long key = 0;
                 final Block[] were = new Block[versions];
                 for (int v = 0; v < versions; v++) {
                     final int b = in.get() & 255;

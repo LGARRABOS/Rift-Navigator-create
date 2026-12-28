@@ -84,6 +84,10 @@ public final class ReefStructure extends Structure {
         for (short i = 0; i < states.length; i++) {
             states[i] = i == ReefPlan.LAKE ? ReefDungeon.water() : site.orient(plan.state(i));
         }
+        final boolean[] soft = new boolean[states.length];
+        for (short i = 0; i < states.length; i++) {
+            soft[i] = plan.isSoft(i);
+        }
         final BlockState rock = DecoContent.RIFTSTONE.get().defaultBlockState();
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = box.minX(); x <= box.maxX(); x++) {
@@ -95,9 +99,9 @@ public final class ReefStructure extends Structure {
                         continue;
                     }
                     final BlockState old = level.getBlockState(pos.set(x, y, z));
-                    if (code == ReefPlan.ROCK) {
+                    if (soft[code]) {
                         if (old.isAir() || old.canBeReplaced() || !old.getFluidState().isEmpty()) {
-                            level.setBlock(pos, rock, flags);
+                            level.setBlock(pos, code == ReefPlan.ROCK ? rock : states[code], flags);
                         }
                     } else if (states[code] != old) {
                         level.setBlock(pos, states[code], flags);

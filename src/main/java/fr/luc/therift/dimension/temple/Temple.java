@@ -56,7 +56,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * charge plus tard se met donc a jour tout seul.
  */
 public final class Temple {
-    private static final String NAVE = "nave", SUMMIT = "summit", FORGE = "forge";
+    static final String NAVE = "nave", SUMMIT = "summit", FORGE = "forge", BRIDGES = "ponts", STEPS = "marches";
     private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     /** Souffle : repos, avertissement, flammes (ticks). */
     private static final int REST = 70, WARNING = 50, FLAMES = 16;
@@ -105,6 +105,8 @@ public final class Temple {
         FIGHTS.clear();
         EMPTY.clear();
         BURNT.clear();
+        alone = 0;
+        TempleGates.forget();
         java.util.Arrays.fill(STATUES, null);
     }
 
@@ -113,6 +115,11 @@ public final class Temple {
     /** Dans une salle du temple, tant que la forge est froide : le grappin n'y marche pas. */
     public static boolean isInside(ServerLevel level, BlockPos pos) {
         return TempleLayout.get().rooms.has(pos) && active(TempleData.get(level));
+    }
+
+    /** Le flambeau ne sort pas du temple. */
+    public static boolean lends(ServerLevel level, BlockPos pos) {
+        return RiftWorld.isRift(level) && TempleLayout.get().walls.has(pos) && active(TempleData.get(level));
     }
 
     /** Murs et decor, incassables tant que la forge est froide ; coffres et blocs des joueurs se cassent. */
@@ -166,15 +173,21 @@ public final class Temple {
     private static void prepare(TempleLayout plan) {
         final Block channel = TempleContent.EMBER_CHANNEL.get(), brazier = TempleContent.EMBER_BRAZIER.get();
         final BlockState air = Blocks.AIR.defaultBlockState();
+        // les portes se tiennent a part : TempleGates
         plan.gates.forEach((name, gate) -> {
-            final BlockPos first = gate.cells().getFirst(), last = gate.cells().getLast();
-            final Vec3 middle = Vec3.atCenterOf(first).add(Vec3.atCenterOf(last)).scale(0.5);
-            for (BlockPos p : gate.cells()) {
-                final BlockState block = gate.block().defaultBlockState();
-                // elle se defait du milieu vers les bords
-                add(p, name, (int) (Vec3.atCenterOf(p).distanceTo(middle) * 4), gate.bridge() ? block : air, gate.bridge() ? air : block);
+            if (gate.bridge()) {
+                gate.cells().forEach((p, block) -> add(p, name, (int) (Vec3.atCenterOf(p).distanceTo(Vec3.atCenterOf(gate.middle())) * 4), block, air));
             }
         });
+        final Vec3 island = Vec3.atCenterOf(plan.plinth);
+        plan.bridges.forEach((p, block) -> add(p, BRIDGES, (int) ((Vec3.atCenterOf(p).multiply(1, 0, 1).distanceTo(island.multiply(1, 0, 1)) - 11) * 5), air, block));
+        plan.steps.forEach(p -> add(p, STEPS, 0, fr.luc.therift.dimension.content.MechanicsContent.RIFT_CLOUD.get().defaultBlockState(), air));
+        final String[] trials = {"nuage_", "relais_", "sceau_", "braise_"};
+        for (int i = 0; i < trials.length; i++) {
+            for (int k = 0; k < plan.witnesses.get(i).size(); k++) {
+                light(plan.witnesses.get(i).get(k), trials[i] + k, 12, channel);
+            }
+        }
         final Vec3 heart = Vec3.atCenterOf(plan.hearth.get(plan.hearth.size() / 2));
         for (int i = 0; i < plan.bowls.size(); i++) {
             light(plan.bowls.get(i), "bowl_" + i, 0, brazier);
@@ -243,7 +256,7 @@ public final class Temple {
                 level.setBlock(cell.pos(), now.setValue(TempleContent.LIT, on), STILL);
                 if (on && level.random.nextInt(3) == 0) {
                     final Vec3 at = Vec3.atCenterOf(cell.pos());
-                    particles(level, ParticleTypes.FLAME, at.add(0, 0.7, 0), 3, 0.3, 0.02);
+                    particles(level, ParticleContent.TEMPLE_FLAME.get(), at.add(0, 0.7, 0), 3, 0.3, 0.02);
                     level.playSound(null, cell.pos(), SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.25f, 0.7f + level.random.nextFloat() * 0.4f);
                 }
             }
@@ -259,8 +272,23 @@ public final class Temple {
             return !now.is(other.getBlock());
         }
         level.setBlock(cell.pos(), want, STILL);
+        if (on && cell.event().equals(BRIDGES)) {
+            crumble(level, cell.pos(), other);
+        }
         particles(level, ParticleContent.RIFT_DUST_PUFF.get(), Vec3.atCenterOf(cell.pos()), 2, 0.3, 0.02);
         return true;
+    }
+
+    /** Un bloc du pont sur trois tombe pour de bon ; il se brise en touchant les nuages. */
+    private static void crumble(ServerLevel level, BlockPos pos, BlockState state) {
+        if (Math.floorMod(pos.getX() + pos.getY() * 2 + pos.getZ(), 3) == 0) {
+            final net.minecraft.world.entity.item.FallingBlockEntity block = net.minecraft.world.entity.item.FallingBlockEntity.fall(level, pos, state);
+            block.disableDrop();
+            block.dropItem = false;
+        }
+        if (level.random.nextInt(4) == 0) {
+            sound(level, pos, SoundEvents.DEEPSLATE_BRICKS_BREAK, 1.4f, 0.6f + level.random.nextFloat() * 0.2f);
+        }
     }
 
     /** Un evenement arrive dans {@code delay} ticks ; sans effet s'il est deja arrive. */
@@ -314,6 +342,7 @@ public final class Temple {
         }
         if (now % 2 == 0) {
             decor(level, data);
+            TempleGates.tick(level, data);
         }
         if (now % 10 == 0) {
             smoke(level, data, plan);
@@ -324,16 +353,18 @@ public final class Temple {
         if (now % 20 == 0) {
             statues(level, data);
             plinth(level, data);
+            bridges(level, data);
         }
         if (now % 5 == 0) {
             watch(level, data);
             if (!data.has(SUMMIT)) {
-                players(level, p -> p.position().distanceTo(Vec3.atCenterOf(plan.summit.get(4))) < 4.5 && hasHeart(p)).stream().findFirst().ifPresent(p -> summit(level));
+                players(level, p -> p.position().distanceTo(Vec3.atCenterOf(plan.summit.get(4))) < 6.5 && hasHeart(p)).stream().findFirst().ifPresent(p -> summit(level));
             }
         }
         TempleDoor.tick(level, data);
         TempleClimb.tick(level);
         TempleTrials.tick(level, data);
+        TempleGuide.tick(level, data);
         TempleFlame.tick(level, data);
         plan.breaths.forEach(b -> breath(level, data, b));
     }
@@ -407,7 +438,7 @@ public final class Temple {
             TempleFlame.give(player);
         }
         sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 1.5f, 1f);
-        particles(level, ParticleTypes.FLAME, Vec3.atCenterOf(pos).add(0, 0.6, 0), 30, 0.3, 0.05);
+        particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(pos).add(0, 0.6, 0), 30, 0.3, 0.05);
         for (int k = 0; k < 4; k++) {
             if (!data.has("bowl_" + k)) {
                 return;
@@ -416,10 +447,25 @@ public final class Temple {
         // le quatrieme feu atteint le foyer : la descente s'ouvre
         start(level, NAVE, 110);
         start(level, "descente", 170);
-        fr.luc.therift.dimension.rift.Cinematic.later(level, 170, () -> {
-            sound(level, TempleLayout.get().nave, SoundContent.DUNGEON_DOOR_OPEN.get(), 3f, 0.8f);
-        });
     }
+
+    /** Les ponts de la coupole se reforment une fois qu'il n'y a plus personne dans la lanterne depuis trente secondes. */
+    private static void bridges(ServerLevel level, TempleData data) {
+        if (!data.has(BRIDGES)) {
+            return;
+        }
+        final Vec3 at = Vec3.atCenterOf(TempleLayout.get().plinth);
+        final boolean someone = level.players().stream().anyMatch(p -> p.isAlive() && !p.isSpectator() && Math.hypot(p.getX() - at.x, p.getZ() - at.z) < 27
+                && Math.abs(p.getY() - at.y) < 34);
+        alone = someone ? 0 : alone + 20;
+        if (alone >= 600) {
+            alone = 0;
+            stop(level, BRIDGES);
+            stop(level, STEPS);
+        }
+    }
+
+    private static int alone;
 
     // ------------------------------------------------------------------ veilleurs
 
@@ -467,9 +513,10 @@ public final class Temple {
         return sum.scale(1.0 / of.size());
     }
 
-    private static List<ServerPlayer> around(ServerLevel level, String room, double radius) {
+    /** @param high ecart de hauteur admis : dans la coupole, un joueur tombe dans les nuages combat encore */
+    private static List<ServerPlayer> around(ServerLevel level, String room, double radius, double high) {
         final Vec3 at = middle(room);
-        return players(level, p -> Math.abs(p.getY() - at.y) < 6 && p.position().multiply(1, 0, 1).distanceTo(at.multiply(1, 0, 1)) < radius);
+        return players(level, p -> Math.abs(p.getY() - at.y) < high && p.position().multiply(1, 0, 1).distanceTo(at.multiply(1, 0, 1)) < radius);
     }
 
     private static void watch(ServerLevel level, TempleData data) {
@@ -492,19 +539,26 @@ public final class Temple {
         }
         final List<StoneWatcher> fight = FIGHTS.get(room);
         if (fight == null) {
-            final List<ServerPlayer> close = around(level, room, near);
+            final List<ServerPlayer> close = around(level, room, near, 6);
             final List<StoneWatcher> statues = asleep(room);
             if (close.isEmpty() || statues.isEmpty()) {
                 return;
             }
             final ServerPlayer prey = close.getFirst();
             statues.sort(java.util.Comparator.comparingDouble(s -> s.distanceToSqr(prey)));
-            final int count = Math.min(Math.min(most, statues.size()), first + around(level, room, 24).size() - 1);
+            final int count = Math.min(Math.min(most, statues.size()), first + around(level, room, 24, room.equals("coeur") ? 28 : 6).size() - 1);
             final List<StoneWatcher> woken = new ArrayList<>(statues.subList(0, count));
             FIGHTS.put(room, woken);
             EMPTY.put(room, 0);
             for (int i = 0; i < woken.size(); i++) {
                 woken.get(i).wake(i * 12);
+            }
+            if (room.equals("veilleurs_2")) {
+                TempleTrials.lesson(level, data, woken.getFirst());
+            } else if (room.equals("coeur")) {
+                // les ponts tombent, trois ticks de repit pour quitter celui du sud
+                start(level, BRIDGES, 30);
+                start(level, STEPS, 90);
             }
             return;
         }
@@ -516,22 +570,33 @@ public final class Temple {
                 return;
             }
             start(level, "won_" + room, 0);
+            if (room.equals("coeur")) {
+                stop(level, STEPS);
+            }
             sound(level, BlockPos.containing(middle(room)), SoundContent.PUZZLE_SOLVED.get(), 2f, 0.8f);
             if (gate != null) {
                 start(level, gate, 20);
-                sound(level, TempleLayout.get().gates.get(gate).cells().getFirst(), SoundContent.DUNGEON_DOOR_OPEN.get(), 2f, 1f);
+                sound(level, TempleLayout.get().gates.get(gate).middle(), SoundContent.PUZZLE_SOLVED.get(), 1f, 1.2f);
             } else {
-                particles(level, ParticleTypes.FLAME, Vec3.atCenterOf(TempleLayout.get().bowls.get(2)).add(0, 0.4, 0), 12, 0.2, 0.02);
+                particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(TempleLayout.get().bowls.get(2)).add(0, 0.4, 0), 12, 0.2, 0.02);
             }
             return;
         }
         // tout le monde est parti ou mort : les statues retournent dormir ; de meme si leur troncon s'est decharge
         final boolean gone = fight.stream().anyMatch(w -> w.isRemoved() && !w.isDeadOrDying());
-        final int empty = around(level, room, 34).isEmpty() ? EMPTY.merge(room, 5, Integer::sum) : 0;
+        final int empty = around(level, room, 34, room.equals("coeur") ? 28 : 6).isEmpty() ? EMPTY.merge(room, 5, Integer::sum) : 0;
         EMPTY.put(room, empty);
         if (gone || empty > CALM) {
             fight.forEach(StoneWatcher::goHome);
             FIGHTS.remove(room);
+        }
+    }
+
+    /** Les trois sceaux brulent : les veilleurs encore debout tombent en morceaux, l'epreuve est finie. */
+    static void release(String room) {
+        final List<StoneWatcher> fight = FIGHTS.get(room);
+        if (fight != null) {
+            fight.stream().filter(w -> w.isAlive() && !w.isRemoved()).forEach(StoneWatcher::kill);
         }
     }
 
@@ -564,8 +629,15 @@ public final class Temple {
         if (t == REST + WARNING && b.name().equals("grand")) {
             TempleTrials.breathed(level, data);
         }
-        if (t >= REST && t < REST + WARNING && t % 3 == 0) {
-            particles(level, ParticleTypes.SMALL_FLAME, mouth, 3, 0.7, 0.02);
+        if (t >= REST && t < REST + WARNING && t % 2 == 0) {
+            // les braises de la salle sont aspirees dans la gueule, de plus en plus fort
+            for (int k = 0; k < 2 + (t - REST) / 8; k++) {
+                final Vec3 out = new Vec3(level.random.nextDouble() - 0.5, level.random.nextDouble() * 0.8 - 0.2, level.random.nextDouble() - 0.5).normalize().scale(3.5);
+                final Vec3 toRoom = new Vec3(cx - mouth.x, 0, cz - mouth.z).normalize().scale(3);
+                final Vec3 from = mouth.add(out).add(toRoom);
+                level.sendParticles(ParticleContent.TEMPLE_SPARK.get(), from.x, from.y, from.z, 0, mouth.x - from.x, mouth.y - from.y, mouth.z - from.z, 0.075);
+            }
+            particles(level, ParticleContent.TEMPLE_FLAME.get(), mouth, 1 + (t - REST) / 12, 0.6, 0.01);
         }
         if (t < REST + WARNING) {
             return;
@@ -574,13 +646,16 @@ public final class Temple {
             sound(level, b.mouth(), SoundEvents.BLAZE_SHOOT, 2f, 0.5f);
             sound(level, b.mouth(), SoundContent.GUARDIAN_ROAR.get(), 1f, 1.4f);
         }
-        for (int k = 0; k < 14; k++) {
-            final Vec3 to = new Vec3(b.x0() + level.random.nextDouble() * (b.x1() + 1 - b.x0()), b.floor() + 0.3 + level.random.nextDouble() * 2.5,
+        for (int k = 0; k < 22; k++) {
+            final Vec3 to = new Vec3(b.x0() + level.random.nextDouble() * (b.x1() + 1 - b.x0()), b.floor() + 0.5 + level.random.nextDouble() * 3,
                     b.z0() + level.random.nextDouble() * (b.z1() + 1 - b.z0()));
             if (exposed(b, to)) {
                 final Vec3 way = to.subtract(mouth);
-                level.sendParticles(ParticleTypes.FLAME, mouth.x, mouth.y, mouth.z, 0, way.x, way.y, way.z, 0.09);
-                particles(level, ParticleTypes.FLAME, to, 2, 0.3, 0.02);
+                level.sendParticles(ParticleContent.TEMPLE_BLAZE.get(), mouth.x, mouth.y, mouth.z, 0, way.x, way.y, way.z, 0.085);
+                particles(level, k % 3 == 0 ? ParticleContent.TEMPLE_BLAZE.get() : ParticleContent.TEMPLE_FLAME.get(), to, 1, 0.3, 0.02);
+                if (k % 2 == 0) {
+                    particles(level, ParticleContent.TEMPLE_EMBER.get(), to, 3, 0.4, 0.12);
+                }
             }
         }
         for (ServerPlayer p : close) {
@@ -645,7 +720,7 @@ public final class Temple {
         return player.getInventory().contains(s -> s.is(TempleContent.EMBER_HEART.get()));
     }
 
-    private static boolean offers(ServerLevel level, TempleData data) {
+    static boolean offers(ServerLevel level, TempleData data) {
         return !data.has(FORGE) && (!data.taken || data.has("won_coeur") && level.getGameTime() >= data.regrows);
     }
 
@@ -669,7 +744,7 @@ public final class Temple {
         player.getInventory().placeItemBackInInventory(new ItemStack(TempleContent.EMBER_HEART.get()));
         sound(level, pos, SoundContent.PUZZLE_NOTE_1.get(), 1.5f, 0.6f);
         sound(level, pos, SoundContent.ARENA_WARNING.get(), 1.2f, 0.8f);
-        particles(level, ParticleTypes.LAVA, Vec3.atCenterOf(pos).add(0, 1, 0), 14, 0.3, 0.1);
+        particles(level, ParticleContent.TEMPLE_EMBER.get(), Vec3.atCenterOf(pos).add(0, 1, 0), 14, 0.3, 0.1);
     }
 
     private static void summit(ServerLevel level) {
@@ -679,7 +754,8 @@ public final class Temple {
         final BlockPos pos = TempleLayout.get().summit.get(4);
         fr.luc.therift.dimension.rift.Cinematic.later(level, TempleScene.SUMMIT_AT, () -> {
             sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 4f, 0.7f);
-            particles(level, ParticleTypes.FLAME, Vec3.atCenterOf(pos).add(0, 1, 0), 80, 0.8, 0.12);
+            particles(level, ParticleContent.TEMPLE_BLAZE.get(), Vec3.atCenterOf(pos).add(0, 1, 0), 50, 1.2, 0.16);
+            particles(level, ParticleContent.TEMPLE_EMBER.get(), Vec3.atCenterOf(pos).add(0, 1.5, 0), 80, 0.8, 0.5);
         });
         TempleScene.summit(level);
     }
@@ -701,7 +777,7 @@ public final class Temple {
         }
         inventory.clearOrCountMatchingItems(s -> s.is(TempleContent.EMBER_HEART.get()), 1, player.inventoryMenu.getCraftSlots());
         sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 3f, 0.8f);
-        particles(level, ParticleTypes.LAVA, Vec3.atCenterOf(pos).add(0, 0.8, 0), 20, 0.5, 0.1);
+        particles(level, ParticleContent.TEMPLE_EMBER.get(), Vec3.atCenterOf(pos).add(0, 0.8, 0), 20, 0.5, 0.1);
         if (RiftWorld.isRift(level) && pos.equals(TempleLayout.get().forge)) {
             start(level, FORGE, TempleScene.FORGE_AT);
             start(level, SUMMIT, 0);

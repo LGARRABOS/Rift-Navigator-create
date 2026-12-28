@@ -98,10 +98,19 @@ def animations(m, bones):
             if an.get('name') not in bones:
                 continue
             for channel, target, vec in (('rotation', 'ROTATION', 'degreeVec'), ('position', 'POSITION', 'posVec'), ('scale', 'SCALE', 'scaleVec')):
-                keys = sorted((k for k in an['keyframes'] if k['channel'] == channel), key=lambda k: k['time'])
+                keys = sorted((k for k in an.get('keyframes', []) if k['channel'] == channel), key=lambda k: k['time'])
                 if not keys:
                     continue
                 rows = []
+                # Blockbench lisse un segment si l'une de ses deux clés est en Catmull-Rom ; Minecraft regarde la clé d'arrivée seulement.
+                smooth_of = lambda k: k.get('interpolation') in ('catmullrom', 'bezier')
+                keys = [dict(k, interpolation='catmullrom') if i and not smooth_of(k) and smooth_of(keys[i - 1]) else k for i, k in enumerate(keys)]
+                if a.get('loop') == 'loop' and len(keys) >= 3 \
+                        and all(abs(num(keys[0]['data_points'][0].get(c)) - num(keys[-1]['data_points'][0].get(c))) < 1e-3 for c in 'xyz'):
+                    # Blockbench prend, dans un clip en boucle qui se referme, les voisines d'un bord à l'autre bout ; Minecraft
+                    # garde le bord. Deux clés hors du clip (jamais atteintes) donnent ces voisines au jeu : même courbe.
+                    keys = [dict(keys[-2], time=keys[0]['time'] - (keys[-1]['time'] - keys[-2]['time']))] + keys \
+                        + [dict(keys[1], time=keys[-1]['time'] + (keys[1]['time'] - keys[0]['time']))]
                 for k in keys:
                     d = k['data_points'][0]
                     x, y, z = (num(d.get(c)) for c in 'xyz')

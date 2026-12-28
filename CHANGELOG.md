@@ -8,6 +8,12 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   level by level, then find the way down to the hanging arena and the cistern below. Two bosses, the Lagoon Hermit and the Hermit of the Depths.
   The fight mechanics are taught beforehand in small rooms, without a word. New reef blocks, creatures (Moss Crab, Spitting Jar), loot, the
   Tide Fountain that repairs gear, and four cutscenes. Reef islands you already explored do not get one.
+- Reef dungeon: the Lagoon Hermit's arena, its stairs and the fountain room are now under glass domes that never break. The only way in is
+  through the temple. Cliffs, gardens and shores now blend into the island (on islands not explored yet).
+- Both Hermits, the Stone Watcher and the reef creatures have reworked animations. The Air Minnow has a new model (by Piottry): it swims slowly when calm
+  and darts away when it flees.
+- Reworked models and animations (by Thibaud): Bark Larva, Cloud Bird, Crystal Bramble, Crystal Turtle, Prism Moth, and new fins and horns for the Mist Seahorse.
+- New starting gear: the castaway outfit and its blade, free, once per player, in a trunk inside the village refuge.
 - The glider and the grapple are now made on the starting island, at the ember forge of the village workshop. The forge is cold: relight it
   with the ember heart, hidden in a temple inside the north-west mountain of the crash island. Their old recipes are gone.
 - New temple: a gorge, a giant stone face, four wings that each teach one thing (clouds, a flame to carry, stone watchers, breath), a descent and a
@@ -22,6 +28,10 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   you almost to the top. The four wings are longer: three fires above the clouds, five braziers burning together, seals only a watcher's hammer can light,
   embers for the great mask to kindle.
 - Temple: natural banks on both sides of the pool, a softer mountain behind the head, and a properly finished corner in the watchers' wing.
+- Temple: ornate double doors that light up and slide into the walls instead of grates, a finished hall behind the great door, wider stairs, and jumps in the
+  cloud room that all work without any gear. The flame is carried on a temple torch that visibly burns down. Rising sparks and floor lights show what is left
+  to do. Taking the heart now collapses both bridges: you fight on an island above the clouds, and falling is part of it. New fire everywhere, and a
+  huge blaze at the summit.
 - Worlds already started: `/rift temple build` (operators, with `debug.testCommands` on) adds the temple, the trail and the forge, once.
 - Rifts redrawn: the sky cracks like glass, pieces break off and float, then the air tears open on the islands of the world beyond, which
   shift as you move. Threads stitch the tear shut when it closes. Crossing rules are unchanged.

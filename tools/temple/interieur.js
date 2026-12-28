@@ -6,7 +6,7 @@
 module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m,PY=GY+9,NY=GY-4,TY=NY-17,KY=62,HZ=140,SX=832,SZ=768;
  const poses=new Set(),put=(x,y,z,...q)=>{poses.add((y*SZ+z)*SX+x);pose(x,y,z,...q)},box=(x0,x1,y0,y1,z0,z1,q,p)=>{for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)put(x,y,z,q,p)};
  const SA='crystal_sandstone',LA='brass_hull_plating',GR='engraved_brass',PO='polished_rift_slate',BQ='rift_slate_bricks',VI='riftstone_bricks',LP='crystal_dungeon_lamp';
- const plan={portes:{},vasques:[],feux:[[],[],[],[]],veilleurs:[],souffles:[],salles:[],coffres:[],foyer:[],nuages:[],relais:[],courants:[],feuxNuages:[],sceaux:[],braises:[]};
+ const plan={portes:{},vasques:[],feux:[[],[],[],[]],veilleurs:[],souffles:[],salles:[],coffres:[],foyer:[],nuages:[],relais:[],courants:[],feuxNuages:[],sceaux:[],braises:[],temoins:[],ponts:[]};
  const brasero=(l,x,y,z)=>{put(x,y,z,'ember_brazier',{lit:false});plan[l].push([x,y,z])};
  // Habillage : les salles sont tracees avec les premiers blocs, puis chacun prend celui de la famille du temple qui convient a sa place
  // (sol, plafond, mur, pied ou tete de pilier). Ce qui n'est pas pose ici (montagne, facade) ne change pas. Laiton sculpte : toujours seul, jamais en ligne ni en plaque (demande de Luc).
@@ -58,13 +58,23 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
  // lustre : cage de laiton et cristal, pendue dans l'axe
  const lustre=(x,y,z)=>{let t=y+3;while(!at(x,t,z)&&t<y+40)t++;put(x,y,z,LP);put(x,y+1,z,LA);sl(x,y-1,z,LA+'_slab','top');for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])sl(x+i,y+1,z+j,LA+'_slab');chain(x,y+2,t-1,z)};
  // porte : cases posees fermees, retirees (ou posees, pour un pont) par le jeu
- const porte=(nom,x0,x1,y0,y1,z0,z1,bloc,ouverte,f)=>{const c=[];for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(f&&!f(x,y,z))continue;if(!ouverte)put(x,y,z,bloc);else air(x,y,z);D.add(kk(x,y,z));c.push([x,y,z])}plan.portes[nom]={bloc:'therift:'+bloc,pont:!!ouverte,c}};
+ const porte=(nom,x0,x1,y0,y1,z0,z1,bloc,ouverte,f)=>{const c=[];for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(f&&!f(x,y,z))continue;if(!ouverte)put(x,y,z,bloc);else air(x,y,z);D.add(kk(x,y,z));c.push([x,y,z])}plan.portes[nom]={pont:!!ouverte,axe:'x',c:c.map(p=>[...p,bloc])}};
+ // porte ornee a deux vantaux (Luc, 28 decembre 2026 : plus de grilles) : encadrement de laiton, verrou au milieu, soleil et panneaux ; le jeu la fait coulisser dans les murs
+ // u0..u1 : largeur le long de l'axe, w : place de la porte sur l'autre axe, haut(t) : hauteur libre a t blocs du milieu
+ const vantaux=(nom,ax,u0,u1,w,F,haut)=>{const m=(u0+u1)/2,W=(u1-u0)/2,H=haut(0),C=Math.round(H*.6)+(W>3?1:0),R=W>3?2.6:W>2?1.9:1.2,c=[];
+  for(let h=1;h<=H;h++)for(let u=u0;u<=u1;u++){const t=u-m,T=Math.abs(t);if(h>haut(T))continue;const d=Math.hypot(t,h-C);let q='temple_stone',a='';
+   if(d<.5)q=W>3?'temple_carved_brass':'ember_channel';else if(W>3&&T==2&&Math.abs(h-C)==1)q='ember_channel';else if(d<=R)q='temple_brass_plate';
+   else if(T==0||T==W&&W>2){q='temple_brass_trim';a='y'}else if(h==1||h==4&&C>5||h==haut(T)&&T<W){q='temple_brass_trim';a=ax}else if(h<4||h>C+R)q='temple_panel';
+   const p=ax=='x'?[u,F+h,w]:[w,F+h,u];put(...p,q,q=='ember_channel'?{lit:false}:a?{axis:a}:undefined);D.add(kk(...p));c.push([...p,a?q+'[axis='+a+']':q])}
+  plan.portes[nom]={pont:false,axe:ax,c}};
  // passage voute dans un mur, axe x ou z, centre c, demi-largeur w, hauteur h ; encadrement de gres et de laiton des deux cotes
  const passage=(ax,a0,a1,c,w,F,h,cadres)=>{const A=Math.min(a0,a1),B=Math.max(a0,a1),pt=(a,t,y,q,p)=>ax=='x'?put(a,y,c+t,q,p):put(c+t,y,a,q,p),pa=(a,t,y)=>ax=='x'?cr(a,y,c+t):cr(c+t,y,a),hh=t=>h-(Math.abs(t)==w?2:Math.abs(t)==w-1?1:0);
   for(let a=A;a<=B;a++)for(let t=-w-2;t<=w+2;t++)for(let y=F-1;y<=F+h+2;y++){const T=Math.abs(t);if(T<=w&&y>F&&y<=F+hh(t)){pa(a,t,y);continue}if(ax=='x'?vide(a,y,c+t):vide(c+t,y,a))continue;const e=cadres.includes(a),b=(a-A)%4==0;
     pt(a,t,y,y<=F?(T==0?SA:T<=w?PO:BQ):T==w+1&&y<=F+h-1||y>F+hh(t)&&T<=w&&y<=F+hh(t)+1?(e?(y>F+h&&T==0?GR:LA):b?SA:PO):e&&y<=F+h+2?SA:BQ)}
   for(let a=A;a<=B;a++)if((a-A)%4==2)for(const t of[-w-1,w+1])pt(a,t,F+3,LP)};
  const vasque=(i,x,y,z)=>{for(const[a,b,f]of[[1,0,'west'],[-1,0,'east'],[0,1,'north'],[0,-1,'south']])st(x+a,y,z+b,f,LA+'_stairs');for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])sl(x+a,y,z+b,PO+'_slab');put(x,y,z,PO);put(x,y+1,z,GR);put(x,y+2,z,'ember_brazier',{lit:false});plan.vasques[i]=[x,y+2,z]};
+ // une braise au sol devant la vasque pour chaque feu a gagner dans l'aile : on voit ce qui manque
+ const temoins=(i,l)=>{for(const p of l)put(...p,'ember_channel',{lit:false});plan.temoins[i]=l};
  const coffre=(x,y,z,f,t)=>{put(x,y,z,'minecraft:chest',{facing:f,type:'single',waterlogged:false},data.chest(t));plan.coffres.push([x,y,z])};
  // abside en demi-cercle au bout d'une aile : e = -1 vers l'ouest, 1 vers l'est ; soleil de laiton au fond
  const abside=(xb,e,cz,F,H)=>{const R=6;for(let a=0;a<=R+3;a++)for(let t=-R-3;t<=R+3;t++)for(let y=F-1;y<=F+H+3;y++){const x=xb+e*a,z=cz+t,dy=Math.max(0,y-F-H+R-1),q=Math.hypot(a,t,dy);if(vide(x,y,z))continue;if(y>F&&q<=R+.3){cr(x,y,z);continue}
@@ -96,8 +106,7 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
  salle('veilleurs_1',232,248,NY,NY+14,112,136,{est:1});salle('veilleurs_2',248,272,NY,NY+14,112,136,{ouest:1,plat:1});salle('souffle',232,272,NY,NY+14,144,168,{plat:1});
  // ---- entree : la bouche mene au vestibule, puis au balcon de la nef
  for(let z=195;z<FZ+8;z++)for(let x=CX-4;x<=CX+4;x++)for(let y=PY+1;y<=PY+11;y++)if(z<FZ-6||at(x,y,z))cr(x,y,z);
- passage('z',193,199,CX,4,PY,9,[193]);passage('z',169,175,CX,4,PY,8,[169,175]);
- for(let x=CX-4;x<=CX+4;x++)st(x,GY+9,FZ,'north');
+ passage('z',193,195,CX,4,PY,9,[193,195]);passage('z',169,175,CX,4,PY,8,[169,175]);
  // grande porte : deux vantaux de onze blocs sur dix-sept, un verrou au milieu ; le jeu la fait coulisser (TempleDoor). La voute de la bouche
  // est creusee derriere la levre du visage, qui ne change pas : du bas des marches on voit la porte entiere
  {const Z=FZ+3,Y=GY+9,M=[],HP=17,ajoute=(x,y,q,p={})=>{put(x,y,Z,q,p);D.add(kk(x,y,Z));M.push([x,y,Z,q,p.axis||''])};
@@ -112,14 +121,26 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
   for(let h=0;h<HP;h++)for(let t=-5;t<=5;t++){const T=Math.abs(t),y=Y+h,x=CX+t,d=Math.hypot(t,h-10),ang=Math.round(Math.atan2(h-10,T)*4/Math.PI);
    if(d<1.2||T==2&&h>=2&&h<=4||T==0&&Math.abs(h-10)==3||T==3&&h==10||T==2&&Math.abs(h-10)==2)ajoute(x,y,'ember_channel');else if(d<3.7)ajoute(x,y,'temple_brass_plate');
    else if(T==5||T==0)ajoute(x,y,'temple_brass_trim',{axis:'y'});else if(h==0||h==HP-1||h==5||h==HP-3&&T>2)ajoute(x,y,'temple_brass_trim',{axis:'x'});else if(h<5&&T>1&&T<4||h==HP-2)ajoute(x,y,'temple_panel');else ajoute(x,y,'temple_stone')}
+  // salle entre la porte et le vestibule : voute, pilastres, une niche de chaque cote (Luc, 28 decembre 2026 : la roche brute se voyait derriere la porte)
+  {const F=PY,H=t=>F+15-(t==7?4:t==6?2:t==5?1:0);for(let z=Z-7;z<=Z-1;z++)for(let t=-10;t<=10;t++)for(let y=F-1;y<=F+18;y++){const T=Math.abs(t),x=CX+t,h=y-F,bout=z==Z-1;if(T<=7&&h>0&&y<=H(T)&&(!bout||T<=5&&h<=12)){cr(x,y,z);continue}if(bout&&T<=6&&h>=0&&h<=HP)continue;
+    const cote=T==8&&h>0,rib=z==Z-7||z==Z-2,niche=T>=8&&!rib&&z>Z-7&&z<Z-2&&h>=3&&h<=8;
+    if(niche&&T==8){cr(x,y,z);continue}
+    put(x,y,z,h<=0?(h<0?BQ:T==0?SA:z==Z-7||bout||T==7?PO:(T+z)%4==0&&T==4?GR:BQ):niche?(z==Z-4&&T==9&&h==5?LP:'temple_panel'):h==1?PO:h==2?SA:cote?(h==11?LA:h==10||h==12||rib?SA:use(x,y,z,BQ)):rib?SA:T==0?LA:PO)}
+   for(const e of[-1,1])for(const z of[Z-7,Z-2])for(let h=1;h<=11;h++)h<=2?put(CX+e*7,F+h,z,PO):h==3||h==10?put(CX+e*7,F+h,z,LA):h==11?put(CX+e*7,F+h,z,SA):pil(CX+e*7,F+h,z);
+   // mur du vestibule, au-dessus du passage
+   for(let t=-7;t<=7;t++)for(let y=F+1;y<=F+15;y++){const T=Math.abs(t),h=y-F;if(vide(CX+t,y,Z-8))continue;if(T<=6&&h<=11)continue;put(CX+t,y,Z-8,h<=2?PO:h==12?LA:h==14&&T==0?GR:SA)}
+   for(let x=CX-5;x<=CX+5;x++){put(x,F-1,Z-1,BQ);st(x,F,Z-1,'north')}lustre(CX,F+11,Z-4)}
   plan.grandePorte=M;plan.clef=[CX,Y+HP+1,Z+1]}
  { // balcon et sa double volee
-  for(let x=184;x<=208;x++)for(let z=161;z<=168;z++){for(let y=NY+1;y<PY;y++)put(x,y,z,z==161?use(x,y,z,BQ):BQ);put(x,PY,z,z==161||x==184||x==208?SA:g8(x)==4&&g8(z)==4?LP:PO)}
-  for(let x=184;x<=208;x++){put(x,PY+1,161,SA+'_wall',{up:true,north:'none',south:'none',east:x<208?'low':'none',west:x>184?'low':'none',waterlogged:false});put(x,PY-1,161,LA)}for(const x of[184,192,200,208]){put(x,PY+1,161,SA);put(x,PY+2,161,'rift_lantern',{hanging:false,waterlogged:false});for(let y=NY+1;y<PY-1;y++)put(x,y,160,y<=NY+2?PO:y==PY-2?SA:'riftstone_pillar',y>NY+2&&y<PY-2?{axis:'y'}:undefined);put(x,PY-1,160,SA)}
-  for(const e of[-1,1])for(let i=0;i<13;i++){const x=CX+e*(13+i),y=PY-i;for(let z=161;z<=168;z++){for(let q=NY+1;q<y;q++)put(x,q,z,z==161&&(q-NY)%4==0?SA:BQ);if(z==161){put(x,y,z,SA);put(x,y+1,z,SA+'_slab',{type:'bottom',waterlogged:false})}else st(x,y,z,e<0?'east':'west')}}
+  // neuf blocs de part et d'autre de l'axe : la volee finit a cinq blocs du mur, et passe derriere les piliers de la nef sans les toucher
+  const B=9,X0=CX-B,X1=CX+B;for(let x=X0;x<=X1;x++)for(let z=161;z<=169;z++){for(let y=NY+1;y<PY;y++)put(x,y,z,z==161||z<169&&Math.abs(x-CX)==B?use(x,y,z,BQ):BQ);put(x,PY,z,z==161||x==X0||x==X1?SA:Math.abs(x-CX)==4&&z==164?LP:PO)}
+  for(let x=X0;x<=X1;x++){put(x,PY+1,161,SA+'_wall',{up:true,north:'none',south:'none',east:x<X1?'low':'none',west:x>X0?'low':'none',waterlogged:false});put(x,PY-1,161,LA)}
+  for(const x of[X0,X1]){put(x,PY+1,162,SA+'_wall',{up:true,north:'low',south:'low',east:'none',west:'none',waterlogged:false});put(x,PY-1,162,LA);put(x,PY+1,163,SA)}
+  for(const x of[X0,192,200,X1]){put(x,PY+1,161,SA);put(x,PY+2,161,'rift_lantern',{hanging:false,waterlogged:false});for(let y=NY+1;y<PY-1;y++)put(x,y,160,y<=NY+2?PO:y==PY-2?SA:'riftstone_pillar',y>NY+2&&y<PY-2?{axis:'y'}:undefined);put(x,PY-1,160,SA)}
+  for(const e of[-1,1])for(let i=0;i<13;i++){const x=CX+e*(B+1+i),y=PY-i;for(let z=163;z<=169;z++){if(z==169&&at(x,y+1,z)&&at(x,NY+3,z))continue;for(let q=NY+1;q<y;q++)put(x,q,z,z==163?(q==NY+1?PO:q==y-1?SA:use(x,q,z,BQ)):BQ);if(z==163){put(x,y,z,SA);put(x,y+1,z,SA+'_slab',{type:'bottom',waterlogged:false})}else if(z==169){if(y>NY)put(x,y,z,BQ)}else if(!(z==168&&g8(x)==0))st(x,y,z,e<0?'east':'west')}}
   // grande porte sous le balcon : les quatre lignes de feu y descendent
   passage('z',160,167,CX,4,NY,9,[]);for(let y=NY+1;y<=NY+11;y++)for(let x=CX-7;x<=CX+7;x++){const t=Math.abs(x-CX),q=Math.max(t-4,0),arc=t<=4&&y<=NY+9-(t==4?2:t==3?1:0);if(arc){if(!vide(x,y,160))cr(x,y,160)}else if(t<=6)put(x,y,160,t==5||y==NY+10&&t<5?LA:SA)}
-  porte('descente',CX-4,CX+4,NY+1,NY+9,163,163,'brass_grate',false,(x,y)=>y<=NY+9-(Math.abs(x-CX)==4?2:Math.abs(x-CX)==3?1:0))}
+  vantaux('descente','x',CX-4,CX+4,163,NY,T=>9-(T==4?2:T==3?1:0))}
  // ---- foyer de la nef
  {const rond=(R,y,q)=>{for(let x=CX-R-1;x<=CX+R+1;x++)for(let z=HZ-R-1;z<=HZ+R+1;z++){const d=Math.hypot(x-CX,z-HZ);if(d<=R+.4)put(x,y,z,q(d,x,z))}};
   rond(15,NY,(d,x,z)=>d>14.4?LA:d>13.4?SA:d>10.5?(Math.round(Math.atan2(z-HZ,x-CX)*16/Math.PI)%4==0?SA:PO):BQ);
@@ -143,15 +164,20 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
   for(let y=B;y<=F;y++){for(let x=119;x<152;x++)for(const z of[111,137])if(!vide(x,y,z))put(x,y,z,y==F?SA:y==F-1?LA:g8(x)==0||g8(x)==1||g8(x)==7?SA:use(x,y,z,VI));for(let z=111;z<=137;z++)if(!vide(119,y,z))put(119,y,z,y==F?SA:g8(z)==0||g8(z)==1||g8(z)==7?SA:use(119,y,z,VI))}
   for(let x=120;x<152;x+=8)for(const z of[112,136]){for(let y=B+3;y<=F;y++)y==F-8?put(x,y,z,LP):y==F-9||y==F-7?put(x,y,z,GR):pil(x,y,z)}for(const z of[120,128])for(let y=B+3;y<=F-12;y++)pil(120,y,z);
   const tour=(cx,cz,R,Y,q)=>{for(let y=B+1;y<=Y;y++)for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++){const c=Math.abs(i)==R&&Math.abs(j)==R,b=Math.abs(i)==R||Math.abs(j)==R;put(cx+i,y,cz+j,y==Y?(b?SA:i||j?PO:q||GR):y==Y-1?LA:y==Y-4&&b&&(i==0||j==0)?LP:c?'riftstone_pillar':use(cx+i,y,cz+j,BQ),c&&y<Y-1?{axis:'y'}:undefined)}};
-  tour(140,124,2,F-9);                                                                      // premier rebond depuis le seuil
-  // marches suspendues, de chaque cote, vers deux plongeoirs
-  for(const e of[-1,1]){[[140,5],[136,7],[132,8],[128,8]].forEach(([x,d],k)=>{const y=F-8+k*2-(k?1:0);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)put(x+i,y,124+e*d+j,i||j?PO:LA);put(x,y-1,124+e*d,SA)});tour(130,124+e*8,1,F-2,LA);brasero('feuxNuages',129,F-1,124+e*9)}
-  tour(146,132,1,F-9);brasero('feuxNuages',147,F-8,133);                                       // celui-la s'atteint en rebondissant depuis le bord de la salle
+  // Survie (Luc, 28 decembre 2026 : plateaux hors d'atteinte) : une marche ne monte jamais de plus d'un bloc, un vide ne depasse pas deux blocs
+  tour(140,124,2,F-10);                                                                     // premier rebond depuis le seuil
+  const pied=(x,z,y)=>{put(x,y,z,SA);for(let k=y-1;k>B;k--)put(x,k,z,'riftstone_pillar',{axis:'y'})};   // une colonne jusque sous les nuages : rien ne flotte
+  const dalle=(x,z,y)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)put(x+i,y,z+j,i||j?PO:LA);pied(x,z,y-1)};
+  for(const e of[-1,1]){dalle(140,124+e*5,F-9);dalle(136,124+e*7,F-8);dalle(132,124+e*8,F-7);tour(128,124+e*8,1,F-6,LA);brasero('feuxNuages',127,F-5,124+e*9);
+   dalle(135,124+e*3,F-10);dalle(131,124+e*4,F-10);dalle(127,124+e*3,F-11)}                  // du premier plateau a la vasque, et retour
+  for(let x=143;x<=144;x++)for(let z=128;z<=129;z++)put(x,F-10,z,PO);pied(143,128,F-11);tour(146,132,1,F-10);brasero('feuxNuages',147,F-9,133);
   for(let y=F-12;y<=F-11;y++)for(let x=119;x<=123;x++)for(let z=118;z<=130;z++)if(!vide(x,y,z)||x>119)put(x,y,z,y==F-11?(x==123?SA:PO):LA);
-  abside(119,-1,124,F-11,13);vasque(0,115,F-10,124);coffre(116,F-10,120,'south','temple');coffre
-  for(let y=B+3;y<=F;y++)for(let z=121;z<=127;z++)if(z!=124&&!at(151,y,z)&&vn(z/2,y/5,55)>.3)put(151,y,z,'rift_ivy',{east:true});
+  abside(119,-1,124,F-11,13);vasque(0,115,F-10,124);temoins(0,[[119,F-11,122],[119,F-11,124],[119,F-11,126]]);coffre(116,F-10,120,'south','temple');coffre
+  // deux rideaux de lianes d'un seul tenant, du nuage jusqu'au seuil, de part et d'autre du pont ; quelques brins plus courts autour
+  for(const e of[-1,1])for(const[d,l]of[[2,99],[3,99],[4,99],[5,9],[6,4]])for(let y=F;y>=Math.max(B+3,F-l);y--)if(!at(151,y,124+e*d))put(151,y,124+e*d,'rift_ivy',{east:true});
+  lustre(134,F+7,124);lustre(146,F+7,124);
   // le pont de retour, qui se deroule quand la vasque brule
-  porte('retour',124,151,F-11,F,123,125,'brass_grate',1,(x,y)=>y==F-11+Math.min(11,Math.max(0,Math.round((x-124)*11/27))));plan.nuages=[F-2]}
+  porte('retour',124,151,F-11,F,123,125,'temple_stone',1,(x,y)=>y==F-11+Math.min(11,Math.max(0,Math.round((x-124)*11/27))));plan.nuages=[F-2]}
 
  // ================= aile de la flamme : porter une braise de relais en relais
  {const F=NY;put(156,F+1,156,PO);for(const[a,b,f]of[[1,0,'west'],[-1,0,'east'],[0,1,'north'],[0,-1,'south']])st(156+a,F+1,156+b,f,LA+'_stairs');put(156,F+2,156,'ember_brazier',{lit:true});plan.source=[156,F+2,156];
@@ -160,7 +186,7 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
   for(const[x,z]of[[144,148],[144,164],[136,156],[126,148],[126,164]]){put(x,F+1,z,PO);put(x,F+2,z,'ember_brazier',{lit:false});for(const[a,b,f]of[[1,0,'west'],[-1,0,'east'],[0,1,'north'],[0,-1,'south']])st(x+a,F+1,z+b,f);plan.relais.push([x,F+2,z])}
   // bouches de vent dans les murs des couloirs
   for(const x of[136,144]){for(const[z,s]of[[143,1],[169,-1]]){box(x-1,x+1,F+2,F+4,z,z,'brass_grate');plan.courants.push([x,F+3,z+s])}}
-  abside(119,-1,156,F,12);vasque(1,115,F+1,156);coffre(116,F+1,152,'south','temple')}
+  abside(119,-1,156,F,12);vasque(1,115,F+1,156);temoins(1,[152,154,156,158,160].map(z=>[118,F,z]));coffre(116,F+1,152,'south','temple')}
 
  // ================= aile des veilleurs : ils n'avancent que lorsqu'on ne les regarde pas
  const socle=(x,y,z,yaw,s)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)put(x+i,y,z+j,i||j?PO:GR);for(let i=-2;i<=2;i++)for(const[a,b,f]of[[i,2,'north'],[i,-2,'south'],[2,i,'west'],[-2,i,'east']])if(!at(x+a,y,z+b)&&Math.abs(i)<2)st(x+a,y,z+b,f);plan.veilleurs.push({salle:s,p:[x,y+1,z],yaw})};
@@ -169,18 +195,18 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
    const pan=t>=8&&t<=10&&h>=3&&h<=8;put(248,y,z,h>12?SA:h==12?LA:h==1?PO:h==2?SA:pan?(t==9&&h==5?LP:t==9&&(h==4||h==6)?GR:'temple_panel'):SA);
    for(const x of[247,249])if(t<=5&&h<=11){if(t==5)h<=2?put(x,y,z,PO):h==3||h==9?put(x,y,z,LA):h>9?put(x,y,z,SA):pil(x,y,z);else put(x,y,z,h>=10?SA:h<=2?PO:t==4||h==(t==3?7:8)?LA:SA)}else if(h==14&&g8(z))st(x,C,z,x==247?'east':'west',SA+'_stairs','top')}
   for(const x of[247,249]){for(let z=118;z<=130;z++)sl(x,F+12,z,LA+'_slab');put(x,F+10,124,GR)}
-  dig(247,249,F+1,F+7,122,126);dig(247,249,F+1,F+6,121,127);porte('veilleurs_1',248,248,F+1,F+7,121,127,'brass_grate',false,(x,y,z)=>y<=F+7-(Math.abs(z-124)==3?1:0));for(let x=247;x<=249;x++)for(let z=121;z<=127;z++)put(x,F,z,z==124?SA:PO);
+  dig(247,249,F+1,F+7,122,126);dig(247,249,F+1,F+6,121,127);vantaux('veilleurs_1','z',121,127,248,F,T=>7-(T==3?1:0));for(let x=247;x<=249;x++)for(let z=121;z<=127;z++)put(x,F,z,z==124?SA:PO);
   socle(243,F+1,124,90,'veilleurs_1');for(const z of[116,132])socle(236,F+1,z,90,'decor');
   for(const x of[256,266])for(const z of[117,131])socle(x,F+1,z,90,'veilleurs_2');
   // trois sceaux au sol : seul le coup de marteau d'un veilleur les rallume
   for(const[x,z]of[[254,124],[261,117],[261,131]]){const c=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const d=Math.max(Math.abs(i),Math.abs(j));if(d==1){put(x+i,F,z+j,'ember_channel',{lit:false});c.push([x+i,F,z+j])}else put(x+i,F,z+j,d?(Math.abs(i)==2&&Math.abs(j)==2?SA:LA):GR)}plan.sceaux.push(c)}
-  abside(273,1,124,F,12);vasque(2,277,F+1,124);coffre(276,F+1,120,'south','temple')}
+  abside(273,1,124,F,12);vasque(2,277,F+1,124);temoins(2,[122,124,126].map(z=>[274,F,z]));coffre(276,F+1,120,'south','temple')}
 
  // ================= aile du souffle : s'abriter quand le masque crache
  {const F=NY;abside(273,1,156,F,13);const abri=(x,z)=>{for(let y=F+1;y<=F+9;y++)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const h=y-F;put(x+i,y,z+j,h<=2||h==9?PO:h==3||h==8?LA:i&&j?'riftstone_pillar':use(x+i,y,z+j,BQ),i&&j&&h>3&&h<8?{axis:'y'}:undefined)}put(x,F+10,z,LP)},P=[];
   for(const[x,z]of[[240,156],[248,148],[248,164],[256,156],[264,148],[264,164]]){abri(x,z);P.push([x-1,z-1,x+1,z+1])}
   for(const[x,z]of[[244,151],[252,162],[260,150]]){put(x,F+1,z,PO);for(const[a,b,f]of[[1,0,'west'],[-1,0,'east'],[0,1,'north'],[0,-1,'south']])st(x+a,F+1,z+b,f);brasero('braises',x,F+2,z)}
-  masque(275,F,156,'o');eclaire(275,F,156,'o',3);eclaire(275,F,156,'o',5);lustre(267,F+10,152);lustre(267,F+10,160);vasque(3,268,F+1,156);plan.souffles.push({nom:'grand',bouche:[273,F+3,156],b:[236,145,272,167],y:F+1,h:10,piliers:P});coffre(270,F+1,146,'south','temple')}
+  masque(275,F,156,'o');eclaire(275,F,156,'o',3);eclaire(275,F,156,'o',5);lustre(267,F+10,152);lustre(267,F+10,160);vasque(3,268,F+1,156);temoins(3,[154,156,158].map(z=>[265,F,z]));plan.souffles.push({nom:'grand',bouche:[273,F+3,156],b:[236,145,272,167],y:F+1,h:10,piliers:P});coffre(270,F+1,146,'south','temple')}
 
  // ================= sous le balcon : descente dans l'axe
  for(let i=0;i<17;i++)for(let x=CX-6;x<=CX+6;x++){const z=165+i,y=NY-i;const t=Math.abs(x-CX);for(let q=y-2;q<=y+10;q++){if(t<=4&&q>y&&q<=y+8)cr(x,q,z);else if(!vide(x,q,z)&&(q<=NY+9||z>167))put(x,q,z,q<=y?BQ:t==5&&q<=y+2?PO:i%4==0?(q==y+4&&t==5?LP:SA):q>y+8?PO:use(x,q,z,VI))}if(t<=4){t==0||t==4?st(x,y,z,'north',SA+'_stairs'):st(x,y,z,'north')}}
@@ -205,27 +231,48 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
   for(const[i,j]of[[-7,-7],[7,-7],[-7,7],[7,7]]){put(CX+i,KY+1,HZ+j,SA);put(CX+i,KY+2,HZ+j,LP);put(CX+i,KY+3,HZ+j,GR);let t=KY+4;while(!at(CX+i,t,HZ+j)&&t<KY+34)t++;chain(CX+i,KY+4,t-1,HZ+j)}
   // ponts dans l'axe, au sud et au nord
   for(const e of[-1,1])for(let k=11;k<=24;k++)for(let x=CX-2;x<=CX+2;x++){const z=HZ+e*k;put(x,KY,z,Math.abs(x-CX)==2?SA:k%4==0?(x==CX?LP:LA):PO);put(x,KY-1,z,Math.abs(x-CX)==2?LA:BQ);if(k<21&&Math.abs(x-CX)==2)put(x,KY+1,z,k%4==0?SA:SA+'_wall',k%4==0?undefined:{up:true,north:'low',south:'low',east:'none',west:'none',waterlogged:false})}
-  passage('z',HZ+22,167,CX,2,KY,6,[HZ+22,167]);porte('coeur',CX-2,CX+2,KY+1,KY+6,165,165,'brass_grate',false,(x,y)=>y<=KY+6-(Math.abs(x-CX)==2?2:Math.abs(x-CX)==1?1:0));
+  // les ponts s'effondrent quand le coeur est pris ; il en reste un balcon a chaque porte
+  for(const e of[-1,1])for(let k=12;k<=19;k++)for(let x=CX-2;x<=CX+2;x++)for(let y=KY-1;y<=KY+1;y++)if(at(x,y,HZ+e*k)){plan.ponts.push([x,y,HZ+e*k]);D.add(kk(x,y,HZ+e*k))}
+  passage('z',HZ+22,167,CX,2,KY,6,[HZ+22,167]);vantaux('coeur','x',CX-2,CX+2,165,KY,T=>6-T);
   for(const[x,z,w]of[[CX-6,HZ-4,-45],[CX+6,HZ-4,45],[CX-6,HZ+4,-135],[CX+6,HZ+4,135]]){put(x,KY,z,GR);plan.veilleurs.push({salle:'coeur',p:[x,KY+1,z],yaw:w})}
   // filet de nuages au fond de la lanterne, marches de nuages pour remonter
   for(let x=CX-21;x<=CX+21;x++)for(let z=HZ-21;z<=HZ+21;z++){const h=Math.hypot(x-CX,z-HZ);for(const y of[39,40])if(vide(x,y,z)&&(y==39||h<13||vn(x/5,z/5,50)>.3))put(x,y,z,'rift_cloud')}
-  for(let i=0;i<22;i++){const a=1.30-(21-i)*.4,x=Math.round(CX+Math.cos(a)*15.5),z=Math.round(HZ+Math.sin(a)*15.5);for(let p=-1;p<=1;p++)for(let q=-1;q<=1;q++)if((i>20||!(p&&q))&&vide(x+p,41+i,z+q))put(x+p,41+i,z+q,'rift_cloud')}}
+  // on plonge de l'ile, le filet renvoie sur la corniche sous la porte du sud ; de la, un escalier de nuages de chaque cote monte au balcon du nord.
+  // sans elan, un second escalier part du filet, plus pres du centre
+  {const nuage=(x,y,z,g=0)=>{for(let p=-1;p<=1;p++)for(let q=-1;q<=1;q++)if(vide(x+p,y,z+q)&&!at(x+p,y,z+q)){put(x+p,y,z+q,'rift_cloud');if(g)g.push([x+p,y,z+q])}};
+   for(let x=CX-9;x<=CX+9;x++)for(let z=HZ+13;z<=HZ+22;z++){const h=Math.hypot(x-CX,z-HZ);if(h<14.6||h>21.4)continue;for(let y=47;y<=49;y++)if(vide(x,y,z))put(x,y,z,y==49?(h<15.6?LA:Math.abs(x-CX)==4&&z==HZ+17?LP:PO):y==48?(h<15.6?SA:BQ):h>17?BQ:null)}
+   for(const e of[-1,1]){for(let i=0;i<12;i++){const a=Math.PI/2-e*(.68+i*.2);nuage(Math.round(CX+Math.cos(a)*19),50+i,Math.round(HZ+Math.sin(a)*19))}
+    for(let i=0;i<8;i++){const a=Math.PI/2-e*(.32+(8-i)*.24);nuage(Math.round(CX+Math.cos(a)*12.3),41+i,Math.round(HZ+Math.sin(a)*12.3))}}
+   // pendant le combat seulement : un nuage de chaque cote pour revenir du balcon du nord a l'ile
+   plan.marches=[];for(const[x,z]of[[CX-4,HZ-13],[CX+4,HZ-13]])for(let p=-1;p<=1;p++)for(let q=-1;q<=1;q++)plan.marches.push([x+p,KY,z+q])}}
  // ================= cheminee : escalier autour d'un fut ou le feu remonte
  const QZ=99,S=166;plan.fut=[];for(let y=KY-1;y<=S+14;y++)for(let x=CX-10;x<=CX+10;x++)for(let z=QZ-10;z<=QZ+10;z++){const q=Math.hypot(x-CX,z-QZ);if(vide(x,y,z))continue;if(y<=KY)q<=9&&put(x,y,z,PO);else if(q<=7.2){air(x,y,z);if(y<S)D.add(kk(x,y,z))}else if(q<=9.2&&y<=S){const a=Math.round(Math.atan2(z-QZ,x-CX)*4/Math.PI*2);put(x,y,z,(y-KY)%12==0?LA:(y-KY)%12==1?SA:a%4==0&&q<8.3?SA:use(x,y,z,VI))}else if(y>S&&q<=10)air(x,y,z)}
  for(let y=KY+1;y<=S;y++)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){if(i&&j){put(CX+i,y,QZ+j,y%4==0?LA:SA);continue}if(i||j)put(CX+i,y,QZ+j,y%4==0?LA:'ember_channel',y%4==0?undefined:{lit:false});else put(CX,y,QZ,LA);if((i||j)&&y%4)plan.fut.push([CX+i,y,QZ+j])}
  {const t0=Math.PI/2,rise=9,haut=new Map(),dessous=[];for(let x=CX-8;x<=CX+8;x++)for(let z=QZ-8;z<=QZ+8;z++){const q=Math.hypot(x-CX,z-QZ);if(q<1.6||q>7.3)continue;let a=(Math.atan2(z-QZ,x-CX)-t0)/(2*Math.PI);if(a<0)a++;for(let t=0;t<14;t++){const v=KY+1+(a+t)*rise,h=Math.round(v*2)/2;if(h>S+1)break;const y=Math.ceil(h)-1;if(y<=KY)continue;if(Math.abs(x-CX)<=1&&Math.abs(z-QZ)<=1)continue;h%1!=0?sl(x,y,z,'rift_slate_brick_slab'):put(x,y,z,q>6.2?SA:BQ);haut.set(x*1000+z,h);if(y-1>KY)dessous.push([x,y-1,z])}}
   // deux blocs d'epaisseur (on voyait le jour entre les marches), et un plancher au-dessus du vide que la derniere volee laissait en haut
   for(const[x,y,z]of dessous)if(!at(x,y,z)||/_slab$/.test(at(x,y,z)))put(x,y,z,BQ);
-  for(const[k,h]of haut)if(S+1-h>=4){const x=Math.floor(k/1000),z=k%1000;put(x,S,z,PO);put(x,S-1,z,BQ)}
+  // la derniere volee est a ciel ouvert, sept blocs de hauteur au moins partout ; parapet autour du trou, sauf devant la derniere marche
+  const plein=new Set(),ouvert=new Set();for(const[k,h]of haut)(S+1-h>=8?plein:ouvert).add(k);
+  for(const k of plein){const x=Math.floor(k/1000),z=k%1000;put(x,S,z,PO);put(x,S-1,z,'temple_ceiling')}
+  for(let x=CX-9;x<=CX+9;x++)for(let z=QZ-9;z<=QZ+9;z++){const k=x*1000+z;if(ouvert.has(k)||Math.hypot(x-CX,z-QZ)<1.6||Math.hypot(x-CX,z-QZ)>8.6)continue;let creux=0,pas=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const h=haut.get((x+a)*1000+z+b);if(!ouvert.has((x+a)*1000+z+b))continue;if(S+1-h>1)creux=1;else pas=1}if(creux&&!pas)plan.parapet=(plan.parapet||[]).concat([[x,S+1,z]])}
+  // le bas de la premiere volee est plein : pas de recoin sous les marches
+  for(const[x,y,z]of dessous)if(y<KY+4)for(let v=y;v>KY;v--)if(!at(x,v,z))put(x,v,z,BQ);
   for(let k=0;;k++){const a=t0+k*Math.PI/2+.4,y=Math.round(KY+1+(k*.25+.064)*rise)+3;if(y>S-3)break;put(Math.round(CX+Math.cos(a)*7.7),y,Math.round(QZ+Math.sin(a)*7.7),LP)}}
  {const X=CX+4;let b=null;for(let z=QZ+1;z>QZ-3&&!b;z--){let y=S-5;while(!at(X,y,z))y--;if(!/_slab$/.test(at(X,y,z)))b=[X,y+1,z]}plan.montee=b;plan.pied=[CX,KY+1,QZ]}
- passage('z',107,HZ-22,CX,2,KY,6,[HZ-22]);porte('cheminee',CX-2,CX+2,KY+1,KY+6,113,113,'brass_grate',false,(x,y)=>y<=KY+6-(Math.abs(x-CX)==2?2:Math.abs(x-CX)==1?1:0));
+ passage('z',107,HZ-22,CX,2,KY,6,[107,HZ-22]);
+ for(let z=QZ+5;z<=QZ+7;z++)for(let t=-3;t<=3;t++){const T=Math.abs(t);if(Math.hypot(t,z-QZ)<=7.2)continue;for(let y=KY+1;y<=KY+8;y++)if(!vide(CX+t,y,z))T<=2&&y<=KY+6-T?cr(CX+t,y,z):put(CX+t,y,z,T==3&&y<=KY+5||y==KY+7-T?LA:SA);if(T<3)put(CX+t,KY,z,PO)}vantaux('cheminee','x',CX-2,CX+2,113,KY,T=>6-T);
  // ================= belvedere
- for(let x=CX-14;x<=CX+14;x++)for(let z=QZ-22;z<=QZ+12;z++){const q=Math.min(Math.hypot(x-CX,z-QZ)-1,Math.hypot(x-CX,z-QZ+11)),b=11+vn(x/4,z/4,51)*2;if(q>b)continue;for(let y=S+1;y<S+16;y++)air(x,y,z);if(Math.hypot(x-CX,z-QZ)<=7.2)continue;for(let y=S;y>S-34;y--){if(y<S-3&&at(x,y,z)&&/stone|dirt|slate/.test(at(x,y,z)))break;if(vide(x,y,z))break;put(x,y,z,y==S?(q>b-2?'rift_grass_block':g8(x)==4?SA:PO):y>S-3?BQ:'riftstone')}}
+ for(let x=CX-14;x<=CX+14;x++)for(let z=QZ-22;z<=QZ+12;z++){const q=Math.min(Math.hypot(x-CX,z-QZ)-1,Math.hypot(x-CX,z-QZ+11)),b=11+vn(x/4,z/4,51)*2;if(q>b)continue;for(let y=S+1;y<S+16;y++)air(x,y,z);const fut=Math.hypot(x-CX,z-QZ);if(fut<=7.2)continue;for(let y=S;y>S-34;y--){if(fut<=9.2&&y<S)break;if(y<S-3&&at(x,y,z)&&/stone|dirt|slate/.test(at(x,y,z)))break;if(vide(x,y,z))break;put(x,y,z,y==S?(q>b-2?'rift_grass_block':g8(x)==4?SA:PO):y>S-3?BQ:'riftstone')}}
  for(const e of[-1,1])for(const[i,j,h]of[[10,4,7],[11,-4,e<0?4:7],[10,-12,7],[6,-19,e<0?7:3]]){const x=CX+e*i,z=QZ+j;put(x,S+1,z,PO);for(let q=2;q<=h;q++)pil(x,S+q,z);if(h>6)put(x,S+h+1,z,SA)}
  for(let x=CX-34;x<=CX+34;x++)for(let z=QZ-40;z<=QZ+14;z++){const q=Math.min(Math.hypot(x-CX,z-QZ),Math.hypot(x-CX,z-QZ+11));if(q<=11)continue;const h=Math.round(S-2-(q-11)**1.12*1.55-vn(x/5,z/5,58)*7);let y=h,bas=h-60;while(y>bas&&!at(x,y,z))y--;if(y==bas||y==h||vide(x,y,z))continue;for(let v=y;v<=h;v++)if(!vide(x,v,z)&&(v>y||/grass|dirt/.test(at(x,v,z)||'')))put(x,v,z,v==h?'rift_grass_block':v>h-3?'rift_dirt':'riftstone')}
+ for(const p of plan.parapet)put(...p,SA+'_wall',{up:true,north:'none',south:'none',east:'none',west:'none',waterlogged:false});for(const[x,y,z]of plan.parapet){const v=(a,b)=>/_wall$/.test(at(x+a,y,z+b)||'')?'low':'none';put(x,y,z,SA+'_wall',{up:true,north:v(0,-1),south:v(0,1),east:v(1,0),west:v(-1,0),waterlogged:false})}delete plan.parapet;
  plan.sommet=[];box(CX-2,CX+2,S+1,S+1,QZ-14,QZ-10,PO);box(CX-1,CX+1,S+2,S+2,QZ-13,QZ-11,LA);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){put(CX+i,S+3,QZ-12+j,'ember_channel',{lit:false});plan.sommet.push([CX+i,S+3,QZ-12+j])}
+ plan.corniche=[CX,49,HZ+17];plan.balcon=[CX,KY,HZ-22];
  plan.belvedere=[CX,S+1,QZ-9];plan.entree=[CX,PY+1,FZ+4];plan.nef=[CX,NY+1,158];
 
  for(const l of plan.feux)for(const p of l)put(...p,'ember_channel',{lit:false}); // les sols poses apres les rigoles en recouvrent
- plan.D=D;habille();return plan};
+ plan.D=D;habille();
+ // blocs des ponts, tels que le jeu devra les reposer
+ plan.ponts=plan.ponts.map(p=>{const q=m.props(...p)||{},k=Object.keys(q);return[...p,at(...p).replace('therift:','')+(k.length?'['+k.map(n=>n+'='+q[n]).join(',')+']':'')]});
+ for(const p of plan.portes.retour.c)p[3]=p[2]==124?'temple_tiles':'temple_stone';
+ return plan};

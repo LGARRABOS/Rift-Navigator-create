@@ -1,0 +1,184 @@
+package fr.luc.therift.dimension.reef;
+
+import fr.luc.therift.dimension.content.BiomeContent;
+import fr.luc.therift.dimension.world.GiantTerrain;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Raccords du donjon des recifs avec son ile (retours de Luc du 28 decembre 2026 : « de nombreux soucis d'incrustation »). Le relief du
+ * site est donne une seule fois, par {@link #land}, a l'ile comme au plan : aucune couture possible. La roche qui porte les salles
+ * enterrees ({@link #rock}) suit leur contour en pente, au lieu d'une coque collee aux murs qui depassait de l'ile en boites.
+ */
+final class ReefRelief {
+    private static final int SURFACE = ReefDungeon.SURFACE, SIZE = ReefPlan.SIZE, MIN = ReefPlan.MIN;
+    private static final double SQRT2 = Math.sqrt(2);
+    /** Jardins suspendus : leur emprise, et le dos ou la colline monte. */
+    static final int GX0 = 43, GX1 = 99, GZ0 = -102, GZ1 = -34;
+    private static final double FAR = 1e6;
+
+    private ReefRelief() {
+    }
+
+    private static double noise(double x, double z, double scale, int salt) {
+        return 0.5 + 0.5 * GiantTerrain.noise(x, z, scale, 5000 + salt);
+    }
+
+    private static double smooth(double t) {
+        t = Mth.clamp(t, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    /** Distance a un rectangle, 0 dedans. */
+    private static double outside(double x, double z, double x0, double x1, double z0, double z1) {
+        return Math.hypot(Math.max(0, Math.max(x0 - x, x - x1)), Math.max(0, Math.max(z0 - z, z - z1)));
+    }
+
+    static double gardens(double x, double z) {
+        return outside(x, z, GX0, GX1, GZ0, GZ1);
+    }
+
+    /** Distance au monument le plus proche : jardins, socle du colosse, ville haute. */
+    static double monuments(double x, double z) {
+        final double u = (x - z) / SQRT2, v = (x + z) / SQRT2;
+        return Math.min(gardens(x, z), Math.min(outside(u, v, -23, 23, -80, -50), outside(x, z, -96, -46, -38, 70)));
+    }
+
+    /** Hauteur du sol en (x, z) locaux, d'apres celle de l'ile sans le donjon. */
+    static double land(int x, int z, double natural) {
+        final double d = Math.hypot(x - ReefSite.MIDDLE, z - ReefSite.MIDDLE);
+        if (d > 230) {
+            return natural;
+        }
+        final double lake = Math.hypot(x, z), near = monuments(x, z), k = Math.min(smooth((d - 94) / 22), smooth((near - 3) / 22));
+        double flat = SURFACE + 0.5;
+        if (lake > ReefDungeon.R + 16 && near > 0) {
+            flat += Math.max(0, (noise(x, z, 24, 8) - 0.4) * 10 * Math.min(1, (lake - ReefDungeon.R - 16) / 24)) * smooth(near / 10);
+        }
+        double top = flat + (natural - flat) * k;
+        // la colline monte contre le dos et les flancs des jardins, au lieu d'un mur nu
+        final double g = gardens(x, z);
+        if (g > 0) {
+            final double step = Mth.clamp((-36 - z) / 6.0, 0, 6), wave = noise(x, z, 17, 81), fine = noise(x, z, 6, 82);
+            final double slope = x < GX0 ? 3.4 : 1.05 + 0.75 * wave;
+            final double high = SURFACE + step * 5 - 3 + 4 * (fine - 0.5) - g * slope * smooth(0.35 + g / 14);
+            // le pied s'etale au lieu de finir en arete
+            top = high > top + 6 ? high : high < top - 6 ? top : top + Mth.square(high - top + 6) / 24;
+        }
+        return top;
+    }
+
+    /** Case du plan qui porte ou contient une salle enterree. */
+    private static boolean built(ReefPlan plan, int x, int y, int z) {
+        final short c = plan.code(x, y, z);
+        return c != ReefPlan.NOTHING && c != ReefPlan.ROCK && !(c == ReefPlan.AIR && plan.isOutside(x, z));
+    }
+
+    /**
+     * Roche sous et autour des salles enterrees. Deux nappes : {@code low} descend en cone sous la case batie la plus basse, {@code high}
+     * tombe en gradins depuis la plus haute. Entre les deux, tout ce qui est vide est comble.
+     */
+    static void rock(ReefPlan plan, long seed) {
+        final double[] low = new double[SIZE * SIZE], high = new double[SIZE * SIZE];
+        java.util.Arrays.fill(low, FAR);
+        java.util.Arrays.fill(high, -FAR);
+        for (int i = 0; i < SIZE; i++) {
+            for (int j = 0; j < SIZE; j++) {
+                final int x = MIN + i, z = MIN + j;
+                if (hangs(x, z)) {
+                    continue;
+                }
+                final int ground = plan.ground(x, z), cap = ground == 0 ? SURFACE - 6 : Math.min(SURFACE - 6, ground - 5); // le sol n'est pas une salle
+                for (int y = ReefPlan.MIN_Y; y < cap; y++) {
+                    if (built(plan, x, y, z)) {
+                        low[i * SIZE + j] = y - 4 - 3 * noise(x, z, 7, 83);
+                        break;
+                    }
+                }
+                for (int y = cap - 1; low[i * SIZE + j] < FAR && y >= ReefPlan.MIN_Y; y--) {
+                    if (built(plan, x, y, z)) {
+                        high[i * SIZE + j] = y + 3 + 2 * noise(x, z, 7, 84);
+                        break;
+                    }
+                }
+            }
+        }
+        spread(low, 1, 1.2, 85);
+        spread(high, -1, 2.1, 86);
+        final BlockState moss = BiomeContent.GOLDEN_MOSS_BLOCK.get().defaultBlockState(), damp = BiomeContent.MOSSY_RIFTSTONE.get().defaultBlockState();
+        final int[] tops = new int[SIZE * SIZE];
+        for (int i = 0; i < SIZE; i++) {
+            for (int j = 0; j < SIZE; j++) {
+                final int x = MIN + i, z = MIN + j, k = i * SIZE + j;
+                // gradins : la hauteur saute par paliers inegaux ; rien ne s'avance vers l'arene
+                final double tall = 5 + 3 * noise(x, z, 21, 87), near = Math.hypot(x - ReefDungeon.AX, z - ReefDungeon.AZ) - ReefDungeon.AR;
+                final double q = (high[k] - 3 * Math.max(0, 19 - near) * (plan.isOutside(x, z) ? 1 : 0)) / tall, part = q - Math.floor(q);
+                tops[k] = high[k] <= -FAR / 2 ? -9 : Math.min(SURFACE - 4, (int) Math.floor((Math.floor(q) + Math.min(1, part * 1.7)) * tall));
+            }
+        }
+        for (int i = 1; i < SIZE - 1; i++) {
+            for (int j = 1; j < SIZE - 1; j++) {
+                final int x = MIN + i, z = MIN + j, k = i * SIZE + j;
+                final double arena = Math.hypot(x - ReefDungeon.AX, z - ReefDungeon.AZ);
+                if (arena < ReefDungeon.AR + 9) {
+                    continue;
+                }
+                final int top = tops[k];
+                final int steep = Math.max(Math.abs(tops[k + 1] - tops[k - 1]), Math.abs(tops[k + SIZE] - tops[k - SIZE]));
+                final int bottom = Math.max(ReefPlan.MIN_Y, (int) Math.round(low[k] - 6 * Math.max(0, noise(x, z, 4, 88) - 0.55)));
+                if (top < bottom + (plan.isOutside(x, z) ? 6 : 1)) {
+                    continue;
+                }
+                final boolean open = plan.isOutside(x, z);
+                for (int y = bottom; y <= top; y++) {
+                    if (open && plan.code(x, y, z) == ReefPlan.AIR) {
+                        plan.put(x, y, z, ReefPlan.NOTHING);
+                    }
+                    if (y == top && open && steep < 4 && noise(x, z, 5, 89) > 0.3) {
+                        plan.soft(x, y, z, moss);
+                    } else if (y < bottom + 3) {
+                        plan.soft(x, y, z, damp);
+                    } else {
+                        plan.rock(x, y, z);
+                    }
+                }
+                if (open && GiantTerrain.hash(x, z, seed) < 0.09) {
+                    final int length = 2 + (int) (GiantTerrain.hash(z, x, seed) * 6);
+                    for (int y = bottom - 1; y >= Math.max(ReefPlan.MIN_Y, bottom - length); y--) {
+                        plan.soft(x, y, z, (y == Math.max(ReefPlan.MIN_Y, bottom - length) ? BiomeContent.HANGING_ROOTS : BiomeContent.HANGING_ROOTS_PLANT).get().defaultBlockState());
+                    }
+                }
+            }
+        }
+    }
+
+    /** L'arene, sa galerie et la salle de la fontaine pendent dans le vide : elles ont leur propre dessous. */
+    static boolean hangs(int x, int z) {
+        final double u = (x + z) / SQRT2, w = Math.abs(x - z) / SQRT2;
+        return Math.hypot(x - ReefDungeon.AX, z - ReefDungeon.AZ) < ReefDungeon.AR + 9 || u > 63 && w < 10 || u > 117 && w < 14;
+    }
+
+    /** Propage une nappe : {@code sign} 1 monte en s'eloignant, -1 descend ; pente irreguliere. */
+    private static void spread(double[] field, int sign, double slope, int salt) {
+        final double[] cost = new double[field.length];
+        for (int i = 0; i < SIZE; i++) {
+            for (int j = 0; j < SIZE; j++) {
+                cost[i * SIZE + j] = slope * (0.55 + 1.1 * noise(i, j, 13, salt) + 0.5 * noise(i, j, 4, salt + 20));
+            }
+        }
+        for (int pass = 0; pass < 4; pass++) {
+            final boolean back = pass % 2 == 1;
+            for (int a = 1; a < SIZE - 1; a++) {
+                for (int b = 1; b < SIZE - 1; b++) {
+                    final int i = back ? SIZE - 1 - a : a, j = back ? SIZE - 1 - b : b, at = i * SIZE + j, s = back ? -1 : 1;
+                    double best = sign * field[at];
+                    best = Math.min(best, sign * field[at - s * SIZE] + cost[at]);
+                    best = Math.min(best, sign * field[at - s] + cost[at]);
+                    best = Math.min(best, sign * field[at - s * SIZE - s] + cost[at] * SQRT2);
+                    best = Math.min(best, sign * field[at - s * SIZE + s] + cost[at] * SQRT2);
+                    field[at] = sign * best;
+                }
+            }
+        }
+    }
+}

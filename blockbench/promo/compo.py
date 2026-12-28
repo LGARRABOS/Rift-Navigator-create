@@ -34,10 +34,12 @@ class Toile:
             o,Y,X=q;c=o[...,:3]*light;al=o[...,3:]
             if haze:c=c*(1-haze)+np.array([120,70,185],np.float32)*haze*al
             s.a[Y,X]=s.a[Y,X]*(1-al)+c
-    def etoiles(s,n,seed,g=3,haut=1.):
+    def etoiles(s,n,seed,g=3,haut=1.,logo=None):
+        """logo=(cx,cy,w) : aucune etoile derriere ni autour du logo"""
         r=np.random.RandomState(seed)
         for _ in range(n):
             x,y=int(r.randint(0,s.w)//g*g),int(r.rand()**1.3*s.h*haut//g*g);k=r.choice([.35,.6,.9]);d=g if r.rand()<.8 else g*2
+            if logo and abs(x-logo[0])<logo[2]*.54 and abs(y-logo[1])<logo[2]*.31:continue
             s.a[y:y+d,x:x+d]+=(np.array([255,235,255])-s.a[y:y+d,x:x+d])*k
     def ombre_lin(s,x0,x1,k):
         """assombrit de x0 (fort) a x1 (rien)"""

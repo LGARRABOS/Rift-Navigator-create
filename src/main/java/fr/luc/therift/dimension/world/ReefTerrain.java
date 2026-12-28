@@ -264,7 +264,7 @@ public final class ReefTerrain {
                 + 0.9 * Math.sin((x * 0.55 + z * 0.83 + 9 * noise(x, z, 40, 162)) / 3.6);
         // lits a sec : anciens courants
         final double c = Math.abs(noise(x, z, 125, 163));
-        final double channel = c < 0.085 ? smooth(1 - c / 0.085) * smooth((-t - 0.42) / 0.25) : 0;
+        double channel = c < 0.085 ? smooth(1 - c / 0.085) * smooth((-t - 0.42) / 0.25) : 0;
         h -= 9 * channel;
         int water = DRY;
         double depth = 0;
@@ -305,6 +305,12 @@ public final class ReefTerrain {
             } else {
                 near = 99;
             }
+        }
+        if (t < 0 && near > 9) {
+            // le donjon : plateau, et colline derriere ses jardins
+            final double land = Mth.lerp(smooth((-t - 0.05) / 0.25), h, fr.luc.therift.dimension.reef.ReefSite.land(island, x, z, h));
+            channel *= 1 - Mth.clamp(Math.abs(land - h) / 3, 0, 1); // aucun lit a sec ne grimpe la colline
+            h = land;
         }
         final int ground = (int) Math.floor(h);
         return new Column(island.value(x, z), t, h, ground, water, channel, depth, near);

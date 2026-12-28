@@ -3,6 +3,7 @@ package fr.luc.therift.dimension.temple;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.io.IOException;
@@ -16,11 +17,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -35,7 +36,37 @@ final class TempleLayout {
     private static final int WALL = 3;
 
     /** Porte retiree quand elle s'ouvre ; {@code bridge} : pont, pose quand il est alimente. */
-    record Gate(Block block, boolean bridge, List<BlockPos> cells) {
+    record Gate(boolean bridge, boolean alongX, Map<BlockPos, BlockState> cells, BlockPos first, BlockPos middle, int half) {
+        static Gate of(boolean bridge, boolean alongX, Map<BlockPos, BlockState> cells) {
+            final List<BlockPos> all = List.copyOf(cells.keySet());
+            int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, top = Integer.MIN_VALUE;
+            for (BlockPos p : all) {
+                final int u = alongX ? p.getX() : p.getZ();
+                lo = Math.min(lo, u);
+                hi = Math.max(hi, u);
+                top = Math.max(top, p.getY());
+            }
+            final BlockPos first = all.getFirst();
+            final int mid = (lo + hi) / 2;
+            // hauteur du soleil de la porte : le bloc unique du milieu
+            int y = (first.getY() + top) / 2;
+            for (BlockPos p : all) {
+                final String id = BuiltInRegistries.BLOCK.getKey(cells.get(p).getBlock()).getPath();
+                if ((alongX ? p.getX() : p.getZ()) == mid && (id.equals("temple_carved_brass") || id.equals("ember_channel"))) {
+                    y = p.getY();
+                }
+            }
+            return new Gate(bridge, alongX, cells, first, alongX ? new BlockPos(mid, y, first.getZ()) : new BlockPos(first.getX(), y, mid), (hi - lo) / 2);
+        }
+
+        /** Place le long de la porte. */
+        int along(BlockPos p) {
+            return alongX ? p.getX() : p.getZ();
+        }
+
+        BlockPos at(BlockPos p, int shift) {
+            return alongX ? p.offset(shift, 0, 0) : p.offset(0, 0, shift);
+        }
     }
 
     /** Statue sur son socle. */
@@ -85,6 +116,13 @@ final class TempleLayout {
     final List<BlockPos> bowls, hearth, shaft, summit, eyes, forgeLights, relays, cloudFires, breathFires;
     /** Anneaux de braise au sol de la seconde salle des veilleurs. */
     final List<List<BlockPos>> seals = new ArrayList<>();
+    /** Devant chaque vasque, une braise au sol par feu a gagner dans son aile. */
+    final List<List<BlockPos>> witnesses = new ArrayList<>();
+    /** Ponts de la coupole, et nuages qui les remplacent pendant le combat. */
+    final Map<BlockPos, BlockState> bridges;
+    final List<BlockPos> steps;
+    /** Corniche sous la porte du sud, balcon du nord. */
+    final BlockPos ledge, balcony;
     /** Grande porte fermee ; sa clef de voute dit si l'ile l'a deja. Pied de la cheminee, arrivee un tour sous le sommet. */
     final Map<BlockPos, BlockState> door = new LinkedHashMap<>();
     final BlockPos keystone, foot, landing;
@@ -127,6 +165,24 @@ final class TempleLayout {
         return List.copyOf(out);
     }
 
+    /** Cases suivies de leur bloc, par exemple {@code temple_brass_trim[axis=y]}. */
+    private static Map<BlockPos, BlockState> states(JsonArray from) {
+        final Map<BlockPos, BlockState> out = new LinkedHashMap<>();
+        from.forEach(c -> {
+            final JsonArray a = c.getAsJsonArray();
+            try {
+                out.put(pos(a), BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), TheRift.MOD_ID + ":" + a.get(3).getAsString(), false).blockState());
+            } catch (CommandSyntaxException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        return out;
+    }
+
+    static Block oldGrate() {
+        return BuiltInRegistries.BLOCK.get(TheRift.id("brass_grate"));
+    }
+
     private TempleLayout() {
         final JsonObject o;
         try (InputStreamReader in = new InputStreamReader(open("layout.json"), StandardCharsets.UTF_8)) {
@@ -137,9 +193,13 @@ final class TempleLayout {
         final int ox = RiftWorld.ISLAND_ORIGIN.getX(), oy = RiftWorld.ISLAND_ORIGIN.getY(), oz = RiftWorld.ISLAND_ORIGIN.getZ();
         o.getAsJsonObject("portes").entrySet().forEach(e -> {
             final JsonObject g = e.getValue().getAsJsonObject();
-            gates.put(e.getKey(), new Gate(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(g.get("bloc").getAsString())), g.get("pont").getAsBoolean(),
-                    list(g.getAsJsonArray("c"))));
+            gates.put(e.getKey(), Gate.of(g.get("pont").getAsBoolean(), g.get("axe").getAsString().equals("x"), states(g.getAsJsonArray("c"))));
         });
+        o.getAsJsonArray("temoins").forEach(t -> witnesses.add(list(t.getAsJsonArray())));
+        bridges = states(o.getAsJsonArray("ponts"));
+        steps = list(o.getAsJsonArray("marches"));
+        ledge = pos(o.getAsJsonArray("corniche"));
+        balcony = pos(o.getAsJsonArray("balcon"));
         bowls = list(o.getAsJsonArray("vasques"));
         hearth = list(o.getAsJsonArray("foyer"));
         shaft = list(o.getAsJsonArray("fut"));

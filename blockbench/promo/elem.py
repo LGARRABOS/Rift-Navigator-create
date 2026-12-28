@@ -31,9 +31,9 @@ def noise(x,y):
     return (h2(i,j)*(1-u)+h2(i+1,j)*u)*(1-v)+(h2(i,j+1)*(1-u)+h2(i+1,j+1)*u)*v
 def swirl(wide,H,seed,pal,t):
     cl=lambda v:max(0,min(1,v)); prof=lambda v:max(0,math.sin(math.pi*cl((v+1)/2)**.85))**1.3
-    W=wide*3//2//2*2; L=[];Rr=[];dr=0
+    W=wide*3//2//2*2; L=[];Rr=[]
     for y in range(H):
-        v=(y+.5)/H*2-1;n=h2(y,seed)-.5;dr=dr*.8+n*.09;half=prof(-v)*(1+dr+n*.03)*wide/2;c=math.sin(v*2.1+seed)*wide*.05;L.append(c-half);Rr.append(c+half)
+        v=(y+.5)/H*2-1;half=prof(-v)*wide/2;c=math.sin(v*2.1+seed)*wide*.05;L.append(c-half);Rr.append(c+half)
     ins=lambda x,y:0<=y<H and L[y]<=x<=Rr[y]
     ring=lambda x,y,d:not ins(x-d,y) or not ins(x+d,y) or not ins(x,y-d) or not ins(x,y+d)
     cld=lambda x,y:noise(x,y)*.5+noise(x*2.1+9,y*2.1)*.28+noise(x*4.3,y*4.3+4)*.15+noise(x*9,y*9+7)*.07
@@ -56,7 +56,7 @@ def swirl(wide,H,seed,pal,t):
 def logotype(k):
     l=Image.open(R+'logo.png').convert('RGBA'); s=swirl(19,74,3,(0x6018A0,0xBE50F5,0xFAB0FF,0xFFFAFF),2.0)
     # dans le menu : logo en (left-2, top+3), lettre centree en (left+52, top+42)
-    c=Image.new('RGBA',(150,84)); c.alpha_composite(l,(0,2)); c.alpha_composite(s,(54-s.width//2,41-s.height//2)); c=c.crop(c.getbbox())
+    c=Image.new('RGBA',(150,84)); c.alpha_composite(l,(0,2)); c.alpha_composite(s,(54-s.width//2,41-s.height//2)); c=c.crop((0,2,148,82))
     return c.resize((c.width*k,c.height*k),Image.NEAREST)
 if __name__=='__main__':
     n=sys.argv[1]

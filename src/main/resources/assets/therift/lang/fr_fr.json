@@ -1157,5 +1157,14 @@
   "block.therift.temple_carved_brass": "Carved Temple Brass",
   "block.therift.temple_lamp": "Temple Lamp",
   "block.therift.temple_glass": "Temple Glass",
-  "block.therift.temple_brass_plate": "Temple Brass Plate"
+  "block.therift.temple_brass_plate": "Temple Brass Plate",
+  "block.therift.castaway_trunk": "Castaway's Trunk",
+  "item.therift.castaway_cap": "Castaway's Cap",
+  "item.therift.castaway_jacket": "Castaway's Jacket",
+  "item.therift.castaway_trousers": "Castaway's Trousers",
+  "item.therift.castaway_boots": "Castaway's Boots",
+  "item.therift.castaway_blade": "Castaway's Blade",
+  "message.therift.trunk_taken": "Tenue de naufragé reçue",
+  "message.therift.trunk_empty": "Tu as déjà pris ta tenue",
+  "item.therift.temple_torch": "Temple Torch"
 }

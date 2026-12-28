@@ -70,6 +70,8 @@ public final class TempleContent {
             stone().strength(-1, 3600000).pushReaction(PushReaction.BLOCK).lightLevel(s -> s.getValue(LIT) ? 14 : 0)));
     public static final DeferredItem<Item> EMBER_HEART = ITEMS.register("ember_heart",
             () -> new HeartItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
+    /** Prete par le temple : elle porte la braise de la salle de la flamme, et disparait dehors. */
+    public static final DeferredItem<Item> TEMPLE_TORCH = ITEMS.register("temple_torch", () -> new TorchItem(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<MenuType<?>, MenuType<EmberForgeMenu>> FORGE_MENU = MENUS.register("ember_forge",
             () -> IMenuTypeExtension.create((id, inventory, buf) -> new EmberForgeMenu(id, inventory, buf.readBlockPos())));
 
@@ -212,6 +214,55 @@ public final class TempleContent {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
             lines.add(Component.translatable("item.therift.ember_heart.hint").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    /** Flambeau du temple ; ce qui reste de sa flamme, sur 100, est dans {@code custom_model_data} (dessin et barre). */
+    public static class TorchItem extends Item {
+        public TorchItem(Properties properties) {
+            super(properties);
+        }
+
+        private static int life(ItemStack stack) {
+            final net.minecraft.world.item.component.CustomModelData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+            return data == null ? 0 : data.value();
+        }
+
+        @Override
+        public boolean isBarVisible(ItemStack stack) {
+            return life(stack) > 0;
+        }
+
+        @Override
+        public int getBarWidth(ItemStack stack) {
+            return Math.max(1, Math.round(life(stack) * 13 / 100f));
+        }
+
+        @Override
+        public int getBarColor(ItemStack stack) {
+            return life(stack) > 30 ? 0xFFB040 : 0xE84820;
+        }
+
+        /** La flamme baisse sans que la main se releve a chaque fois. */
+        @Override
+        public boolean shouldCauseReequipAnimation(ItemStack old, ItemStack now, boolean slotChanged) {
+            return slotChanged || !old.is(now.getItem());
+        }
+
+        @Override
+        public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+            if (level instanceof net.minecraft.server.level.ServerLevel server && entity.tickCount % 20 == 0
+                    && !(entity instanceof Player player && player.isCreative()) && !Temple.lends(server, entity.blockPosition())) {
+                stack.shrink(1);
+            }
+        }
+
+        @Override
+        public boolean onEntityItemUpdate(ItemStack stack, net.minecraft.world.entity.item.ItemEntity entity) {
+            if (!entity.level().isClientSide) {
+                entity.discard();
+            }
+            return true;
         }
     }
 

@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.temple;
 
+import fr.luc.therift.dimension.content.ParticleContent;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.HashSet;
@@ -73,10 +74,32 @@ public final class TempleTrials {
         }
     }
 
+    /** Feux qui manquent encore a cette aile. */
+    static List<BlockPos> missing(ServerLevel level, TempleData data, int bowl) {
+        final TempleLayout plan = TempleLayout.get();
+        final List<BlockPos> all = switch (bowl) {
+            case 0 -> plan.cloudFires;
+            case 1 -> plan.relays;
+            case 2 -> plan.seals.stream().map(TempleTrials::middle).toList();
+            default -> plan.breathFires;
+        };
+        final String prefix = new String[]{"nuage_", "relais_", "sceau_", "braise_"}[bowl];
+        return java.util.stream.IntStream.range(0, all.size()).filter(i -> !data.has(prefix + i)).mapToObj(all::get).toList();
+    }
+
+    /** Le premier veilleur eveille va frapper le sceau le plus proche : il s'allume, et l'on comprend que c'est son marteau qu'il faut attirer. */
+    static void lesson(ServerLevel level, TempleData data, fr.luc.therift.dimension.entity.StoneWatcher watcher) {
+        final List<List<BlockPos>> seals = TempleLayout.get().seals;
+        if (TempleDoor.missing(level) || seals.isEmpty() || missing(level, data, 2).size() < seals.size()) {
+            return;
+        }
+        seals.stream().map(s -> Vec3.atBottomCenterOf(middle(s).above())).min(java.util.Comparator.comparingDouble(watcher::distanceToSqr)).ifPresent(watcher::demonstrate);
+    }
+
     private static void glow(ServerLevel level, TempleData data, String prefix, List<BlockPos> fires) {
         for (int i = 0; i < fires.size(); i++) {
             if (!data.has(prefix + i)) {
-                Temple.particles(level, ParticleTypes.FLAME, Vec3.atCenterOf(fires.get(i)).add(0, 0.8, 0), 14, 0.25, 0.03);
+                Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(fires.get(i)).add(0, 0.8, 0), 14, 0.25, 0.03);
             }
         }
     }
@@ -95,7 +118,7 @@ public final class TempleTrials {
 
     private static void lit(ServerLevel level, TempleData data, BlockPos pos, String prefix, int count) {
         Temple.sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 1.3f, 1.1f);
-        Temple.particles(level, ParticleTypes.FLAME, Vec3.atCenterOf(pos).add(0, 0.7, 0), 20, 0.3, 0.04);
+        Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(pos).add(0, 0.7, 0), 20, 0.3, 0.04);
         if (all(data, prefix, count)) {
             Temple.sound(level, pos, SoundContent.PUZZLE_SOLVED.get(), 2f, 0.8f);
         }
@@ -123,6 +146,9 @@ public final class TempleTrials {
             final BlockPos middle = middle(seals.get(i));
             if (Math.abs(at.y - middle.getY()) < 3 && Math.hypot(at.x - middle.getX() - 0.5, at.z - middle.getZ() - 0.5) < SEAL && Temple.start(level, "sceau_" + i, 0)) {
                 lit(level, data, middle, "sceau_", seals.size());
+                if (sealed(level, data)) {
+                    fr.luc.therift.dimension.rift.Cinematic.later(level, 14, () -> Temple.release("veilleurs_2"));
+                }
             }
         }
     }
@@ -137,7 +163,8 @@ public final class TempleTrials {
         final long now = level.getGameTime();
         if (now % 5 == 0) {
             for (int i : OPENED) {
-                Temple.particles(level, ParticleTypes.SMALL_FLAME, Vec3.atCenterOf(plan.breathFires.get(i)).add(0, 0.6, 0), 2, 0.2, 0.01);
+                // ouverte : elle rougeoie en attendant le souffle
+                Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(plan.breathFires.get(i)).add(0, 0.4, 0), 2, 0.2, 0.01);
             }
         }
         if (data.has(FLAME) || data.has("bowl_1")) {
@@ -145,7 +172,7 @@ public final class TempleTrials {
         }
         if (all(data, "relais_", plan.relays.size())) {
             Temple.start(level, FLAME, 0);
-            plan.relays.forEach(p -> Temple.particles(level, ParticleTypes.FLAME, Vec3.atCenterOf(p).add(0, 0.8, 0), 20, 0.3, 0.05));
+            plan.relays.forEach(p -> Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(p).add(0, 0.8, 0), 20, 0.3, 0.05));
             Temple.sound(level, plan.bowls.get(1), SoundContent.PUZZLE_SOLVED.get(), 2f, 0.8f);
             return;
         }

@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.entity.AirMinnow;
 import fr.luc.therift.dimension.entity.CoralbackTurtle;
 import fr.luc.therift.dimension.entity.LanternJelly;
 import fr.luc.therift.dimension.entity.MistSeahorse;
@@ -11,6 +12,7 @@ import fr.luc.therift.dimension.entity.ReefCreatures;
 import fr.luc.therift.dimension.entity.RiftMoray;
 import fr.luc.therift.dimension.entity.TideGrazer;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.animation.KeyframeAnimations;
@@ -53,7 +55,7 @@ public final class ReefClient {
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ReefCreatures.TIDE_GRAZER.get(), GrazerRenderer::new);
         event.registerEntityRenderer(ReefCreatures.REEF_ANGELFISH.get(), AngelfishRenderer::new);
-        add(event, ReefCreatures.AIR_MINNOW, "air_minnow", 0.15f, (e, m, step, stride, age) -> m.play("swim", age, 1));
+        add(event, ReefCreatures.AIR_MINNOW, "air_minnow", 0.15f, ReefClient::minnow);
         add(event, ReefCreatures.CORALBACK_TURTLE, "coralback_turtle", 1.4f, ReefClient::turtle);
         add(event, ReefCreatures.MIST_SEAHORSE, "mist_seahorse", 0.45f, ReefClient::seahorse);
         add(event, ReefCreatures.LANTERN_JELLY, "lantern_jelly", 0.3f, (e, m, step, stride, age) -> m.play("pulse", age, 1));
@@ -75,6 +77,25 @@ public final class ReefClient {
 
     private static float since(ReefCreature creature, Mob mob, float age) {
         return age - creature.actionStart();
+    }
+
+    /** Allure de nage lissee de chaque petit poisson (0 = nage lente, 1 = nage rapide), et le tick ou elle a ete revue. */
+    private static final Map<AirMinnow, float[]> MINNOW_PACE = new WeakHashMap<>();
+    /** Vitesses en blocs par tick : le banc croise a 0,2 au plus (nage lente), il fuit un joueur a 0,36 (nage rapide). */
+    private static final float MINNOW_CALM = 0.2f, MINNOW_FAST = 0.32f;
+
+    // nage lente (swimslow) quand il est tranquille, rapide (swim) quand il file ou fuit ; passage doux en une demi-seconde environ
+    private static void minnow(AirMinnow e, Model<AirMinnow> m, float step, float stride, float age) {
+        final float[] pace = MINNOW_PACE.computeIfAbsent(e, k -> new float[] {0, -1});
+        if (pace[1] != e.tickCount) {
+            final double speed = Math.sqrt(e.distanceToSqr(e.xo, e.yo, e.zo));
+            final float target = Mth.clamp((float) (speed - MINNOW_CALM) / (MINNOW_FAST - MINNOW_CALM), 0, 1);
+            pace[0] = pace[1] < 0 ? target : pace[0] + (target - pace[0]) * 0.12f;
+            pace[1] = e.tickCount;
+        }
+        final float fast = pace[0] * pace[0] * (3 - 2 * pace[0]);
+        m.play("swimslow", age, 1 - fast);
+        m.play("swim", age, fast);
     }
 
     private static void grazer(TideGrazer e, Model<TideGrazer> m, float step, float stride, float age) {

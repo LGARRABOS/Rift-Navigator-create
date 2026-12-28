@@ -52,7 +52,7 @@ public class StoneWatcher extends RiftMonster {
     public int changedAt = -1000, hurtAt = -1000;
     private int ticks, delay, rest, blows;
     @Nullable
-    private Vec3 home, blow;
+    private Vec3 home, blow, lesson;
     private float homeYaw;
 
     public StoneWatcher(EntityType<? extends StoneWatcher> type, Level level) {
@@ -93,6 +93,11 @@ public class StoneWatcher extends RiftMonster {
         homeYaw = yaw;
         face(yaw);
         set(Pose.SLEEP);
+    }
+
+    /** Sa premiere attaque : un coup de marteau a cet endroit, ou que soit le joueur. */
+    public void demonstrate(Vec3 at) {
+        lesson = at;
     }
 
     public void wake(int delay) {
@@ -148,6 +153,11 @@ public class StoneWatcher extends RiftMonster {
 
     private void act(ServerLevel server) {
         ticks++;
+        if (home != null && getY() < home.y - 6) {
+            // pousse hors de l'ile du coeur
+            kill();
+            return;
+        }
         final LivingEntity prey = getTarget();
         switch (stance()) {
             case SLEEP -> {
@@ -177,6 +187,10 @@ public class StoneWatcher extends RiftMonster {
                 if (rest > 0) {
                     rest--;
                 }
+                if (lesson != null) {
+                    demonstrate(server);
+                    return;
+                }
                 if (prey == null || !prey.isAlive()) {
                     return;
                 }
@@ -196,9 +210,7 @@ public class StoneWatcher extends RiftMonster {
                     if (blows >= 1 && random.nextInt(2) == 0 || blows >= 3) {
                         blows = 0;
                         blow = position().add(Vec3.directionFromRotation(0, getYRot()).scale(HEAVY_AHEAD));
-                        set(Pose.HEAVY);
-                        new Telegraph(server, this, position(), 24).circle(blow, HEAVY_RADIUS, HEAVY_HIT);
-                        playSound(SoundContent.GOLEM_AMBIENT.get(), 1.6f, 0.5f);
+                        strike(server);
                     } else {
                         blows++;
                         set(Pose.QUICK);
@@ -253,6 +265,30 @@ public class StoneWatcher extends RiftMonster {
         }
     }
 
+    private void demonstrate(ServerLevel server) {
+        final double far = Math.hypot(lesson.x - getX(), lesson.z - getZ());
+        if (ticks > 120) {
+            lesson = null;
+        } else if (far > HEAVY_AHEAD + 0.5) {
+            if (tickCount % 6 == 0 || getNavigation().isDone()) {
+                getNavigation().moveTo(lesson.x, lesson.y, lesson.z, 1);
+            }
+        } else {
+            getNavigation().stop();
+            setYRot((float) Math.toDegrees(Mth.atan2(lesson.z - getZ(), lesson.x - getX())) - 90);
+            yBodyRot = yHeadRot = getYRot();
+            blow = lesson;
+            lesson = null;
+            strike(server);
+        }
+    }
+
+    private void strike(ServerLevel server) {
+        set(Pose.HEAVY);
+        new Telegraph(server, this, position(), 24).circle(blow, HEAVY_RADIUS, HEAVY_HIT);
+        playSound(SoundContent.GOLEM_AMBIENT.get(), 1.6f, 0.5f);
+    }
+
     private void end(int length) {
         if (ticks >= length) {
             rest = REST + random.nextInt(8);
@@ -284,7 +320,7 @@ public class StoneWatcher extends RiftMonster {
             server.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), at.x + Math.cos(a), getY() + 0.2, at.z + Math.sin(a), 0, Math.cos(a), 0.2, Math.sin(a), 0.14);
         }
         dust(server, at, 40, 1.2);
-        server.sendParticles(ParticleTypes.SMALL_FLAME, at.x, getY() + 0.3, at.z, 12, 0.8, 0.1, 0.8, 0.03);
+        server.sendParticles(ParticleContent.TEMPLE_FLAME.get(), at.x, getY() + 0.3, at.z, 12, 0.8, 0.1, 0.8, 0.03);
         final float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * HEAVY_DAMAGE;
         for (Player victim : victims(at, HEAVY_RADIUS)) {
             // l'onde passe sous ceux qui sautent

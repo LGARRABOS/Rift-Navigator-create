@@ -29,6 +29,10 @@ public final class ParticleContent {
     /** Goutte d'eau de faille : celles de Minecraft sont bleues. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RIFT_DROP = particle("rift_drop");
 
+    /** Feu du temple : grande bouffee du souffle, flamme, braise qui retombe, etincelle qui monte. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TEMPLE_BLAZE = particle("temple_blaze"), TEMPLE_FLAME = particle("temple_flame"),
+            TEMPLE_EMBER = particle("temple_ember"), TEMPLE_SPARK = particle("temple_spark");
+
     private ParticleContent() {
     }
 

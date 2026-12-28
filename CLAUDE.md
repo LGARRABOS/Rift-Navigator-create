@@ -198,6 +198,17 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      au genou ou au coude ; le reste (queue, tête, ailes, mâchoire, doigts, décors) en os simples animés à la main. Le moins de contrôles possible.
 - Export : `tools/blockbench_ik.py` (`bake_model`, de Thibaud) refait le calcul de Blockbench et l'écrit en rotations ordinaires sur une copie ;
   le `.bbmodel` garde ses contrôles. `tools/make_guardian.py` et `tools/make_creature_clips.py` l'appellent pour tous les modèles. `tools/test_blockbench_ik.py` vérifie le calcul.
+- **Modèles riggés et sobres** (28 décembre 2026) : dans un clip, on anime les contrôles et jamais les os qu'ils plient. Peu de clés : les poses qui comptent, en
+  Catmull-Rom (segments droits en linéaire), pas une clé tous les 1/20 s ; marche = 4 points par pied. Outils : `blockbench/creatures/outil/rig_ik.py`,
+  `finish_rig.py`, `reduce_keys.py`. Les exports ajoutent les clés qu'il faut pour que le jeu suive la même courbe que Blockbench (boucles, segments mêlés).
+  Faits ainsi : les trois Ermites et le forgeron (`stone_watcher`) ; récifs allégés sans rig. Ne pas relancer `make_guardian.py` en entier sans contrôler : il
+  réécrit aussi les clips du Gardien, du petit golem et du rôdeur.
+- **Petit poisson des récifs** (`air_minnow`, modèle et nages de Piottry, 28 décembre 2026) : `swimslow` au calme, `swim` quand il file ou fuit
+  (`ReefClient.minnow`, seuils `MINNOW_CALM` et `MINNOW_FAST`, en blocs par tick). Ses nageoires sont des chaînes à un seul segment, que l'export ne calcule pas.
+- **Modèles des créatures lus dans Blockbench** (Thibaud, 28 décembre 2026) : `tools/make_blockbench_meshes.py` écrit `client/BlockbenchMeshes` d'après les
+  `.bbmodel`, et `CreatureClient` s'en sert à la place de `CreatureMeshes` (qui ne garde que la selle de la raie). Larve d'écorce, oiseau des nuages, ronce, tortue de
+  cristal et phalène refaites, hippocampe redessiné (nageoires, cornes). `gradlew generateGuardianModels` relance tous les exports (il faut numpy) : à
+  relancer avec contrôle : l'export de ce lot lisse un peu autrement les clips pas encore réexportés (Gardien, golem, rôdeur, créatures d'avant). Méthode et état de son travail : `CONTEXTE_ANIMATIONS.md`.
 - **Animations des créatures : dans Blockbench, plus dans le code**. Toute nouvelle animation ou retouche se fait en clips dans le `.bbmodel` (format de Thibaud : `animation.<id>.<clip>`, repère de
   Blockbench 5), puis le jeu joue les clips exportés ; le code ne garde que ce qui dépend du jeu en direct (regard, inclinaison, transparence).
   Le 27 décembre 2026, les formules de `CreatureAnimations` et `ReefDungeonClient` ont été recopiées en clips dans 23 `.bbmodel` par
@@ -298,6 +309,13 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   galerie, bacs suspendus et cabane du guetteur (`etages.js`). `ruelles.js` : échoppes, fontaine et barque derrière la nacelle et les maisons, vitres
   basses. `lumiere.js` retire les cultures trop à l'ombre (une culture sous 8 de lumière se casse). Mêmes 14 tuiles. Vérifié au serveur, monde neuf : pose,
   butin, condensateur, réapparition, eau et cultures intactes après 12 000 ticks ; 75 lieux accessibles à pied, calculés hors du jeu.
+  **Tenue de naufragé, équipement gratuit du début (28 décembre 2026, demande de Luc, style « toile de dirigeable » choisi par lui sur images ; vérifié au serveur et vu avec
+  un vrai client dans le cloud, pas encore joué par lui)** : `content/CastawayContent` : `castaway_cap|jacket|trousers|boots` (7 points d'armure et solidité du cuir, réparés
+  à la toile de dirigeable), `castaway_blade` (5 de dégâts, niveau pierre, réparée au fer). Sans recette. Malle `castaway_trunk` (`village/CastawayTrunk`, incassable) entre les
+  deux coffres du refuge : un clic donne la tenue et l'enfile, une fois par joueur (attachement `castaway_claimed`, gardé à la mort), étincelles visibles du seul joueur qui ne l'a
+  pas prise. **Elle n'est pas dans les tuiles** : le jeu la pose à l'approche du refuge, donc aussi dans un monde déjà exploré ; place prise par un joueur = contre le mur libre le
+  plus proche. Modèle porté : `client/CastawayClient`, un modèle humanoïde à nous (lunettes, foulard, épaulière, sacoche), à reprendre pour toute armure avec du relief. Source
+  unique `blockbench/castaway/*.bbmodel` (textures et icônes intégrées), export par `tools/make_castaway.py`. Debug : `/rift trunk reset`.
 - Cristaux et minerais de The Rift (20 décembre 2026, planche validée par Luc, `blockbench/crystals` : `ores.py`, textures) :
   `content/CrystalContent` (registres à part, onglet après le bois). Bloc de cristal = `rift_crystal_block` de la déco,
   texture reprise de la planche (`deco.py` la lit dans `blockbench/crystals/textures`, `make_deco.py` l'anime). Grappes
@@ -1069,6 +1087,15 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Vérifié : les énigmes, les deux combats, victoire, redémarrage, reconstruction, protection avant victoire. Pas vérifié : plusieurs joueurs, sons à l'oreille,
        difficulté pour un vrai joueur, fluidité (client du cloud trop lent pour la mesurer), tir du grappin.
      - Captures : `docs/captures/donjon_recifs_*.png`. Progression : le grappin et le planeur sont supposés acquis à l'arrivée (autre fil).
+     - **Arène fermée et raccords à l'île (28 décembre 2026, retours de Luc en jeu ; pas encore revus par lui)** : l'arène est sous une verrière
+       (`ReefDungeon.bell`), l'escalier sous une voûte (`gallery`), la fontaine dans sa bulle (`fountainRoom`) ; `ReefDungeon.isSealed` les garde
+       incassables même après la victoire. `ReefRelief` : relief du sol autour du plan et roche sous les salles (rien n'avance vers l'arène).
+       `ReefSite` : `bay` (anse ronde autour de l'arène), `edge` (côte en pente), `cove` (pas d'île ordinaire au-dessus de l'arène, lu par
+       `CrashIslandMask`), `exact` (sol au bloc près au bord du plan). `ReefPlan.soft` : blocs posés seulement dans le vide.
+       Terrain nouveau sur une île jamais explorée seulement ; `/rift reef rebuild` ferme l'arène d'un ancien monde, mais laisse des marches
+       de terre au bord du plan (surtout derrière les jardins). Vérifié : aucune sortie d'air entre l'arène, l'escalier ou la fontaine et
+       l'extérieur (un trou d'un bloc entre l'escalier et la voûte bouché ensuite, `u < 67` dans `gallery`), casse refusée avant et après la victoire,
+       les deux combats gagnés par un faux joueur et vus avec un vrai client. Pas testé : plusieurs joueurs.
 
    Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.
    Mode sans Create : écrit et testé le 22 décembre 2026, puis retiré le même jour à la demande de Luc. Gardé hors du dépôt, sur le PC
@@ -1496,6 +1523,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        falaise des cascades en retrait) et le talus derrière la tête, sans toucher au visage. Entre les deux salles des veilleurs,
        le mur ne fait plus qu'un bloc, juste sur la ligne de la grille (x = 248), et seul le portail avance : les niches restent entières. Un mur posé ailleurs que sur une ligne coupe une
        travée ; une niche rétrécie avec un pilastre d'angle a été refusée par Luc. Contrôle : `droites.js` (coupes d'au moins 7 cases alignées), à relancer après toute retouche du terrain. Reste voulu : le creux du sommet.
+     - **Salles plus claires (28 décembre 2026, retours de Luc après son essai, coupole acceptée par lui avant de coder ; vérifié au serveur et vu avec un vrai client dans le cloud, pas encore par Luc ; protocole inchangé ; monde
+       déjà exploré : `/rift temple build` à relancer)**, remplace ce qui la contredit ci-dessus :
+       - `TempleGuide` : étincelles qui montent sur chaque objectif du moment ; `plan.temoins` : une braise au sol par feu gagné, devant la vasque. Toujours aucun texte. Nouvel objectif = l'ajouter à `goals`.
+       - `TempleGates` : portes ornées à deux vantaux qui coulissent dans les murs (`vantaux` d'`interieur.js`), à la place des grilles ; celle de la descente a une braise par vasque.
+       - Coupole : prendre le cœur fait tomber les deux ponts (`ponts`), deux nuages (`marches`) relient le balcon du nord à l'île le temps du combat ; après la victoire, on plonge dans les nuages. Ponts rendus après 30 s
+         sans personne dans la lanterne.
+       - Veilleurs, seconde salle : le premier va frapper un sceau (`StoneWatcher.demonstrate`) ; les trois sceaux allumés, les autres s'écroulent.
+       - `temple_torch` (`TorchItem`) : ce qui reste de la flamme, sur 100, est dans `custom_model_data` (dessin et barre) ; prêté, il disparaît hors du temple ou jeté. Particules `temple_*`, grand feu `client/SummitFire`.
+         Dessins validés par Luc, source `blockbench/temple/{flambeau,souffle,sommet}/*.bbmodel`, copiés par `make_temple.js`.
+       - Tout saut des salles se fait en Survie sans équipement : une marche d'un bloc, deux de vide au plus. `temple_update.js` lit cinq anciennes versions (huit au plus) ; la dernière est `v4_tuiles` (commit 7743175). Tests : `m1.py`, `m2.py`, `m3.py`.
    - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
      `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
      (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`

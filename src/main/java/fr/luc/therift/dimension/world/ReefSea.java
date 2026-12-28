@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.world;
 
 import fr.luc.therift.dimension.content.ReefContent;
 import fr.luc.therift.dimension.content.TerrainContent;
+import fr.luc.therift.dimension.reef.ReefSite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
@@ -29,7 +30,7 @@ public final class ReefSea {
         for (int x = x0; x < x0 + 16; x++) {
             for (int z = z0; z < z0 + 16; z++) {
                 final ReefTerrain.Column c = ReefTerrain.at(x, z);
-                if (c == null || c.t() <= ReefTerrain.BLEND && c.stream() > 9 && c.channel() <= 0.35) {
+                if (c == null || c.t() <= ReefTerrain.BLEND && c.stream() > 9 && c.channel() <= 0.35 && ReefSite.exact(x, z) <= 0) {
                     continue;
                 }
                 final int top = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 15, z & 15);
@@ -40,7 +41,7 @@ public final class ReefSea {
                 int ground = c.ground();
                 if (c.t() < ReefTerrain.EXACT && c.stream() > 9) {
                     ground = (int) Math.round(Mth.clampedLerp(top, ground,
-                            (c.t() - ReefTerrain.BLEND) / (ReefTerrain.EXACT - ReefTerrain.BLEND)));
+                            Math.max((c.t() - ReefTerrain.BLEND) / (ReefTerrain.EXACT - ReefTerrain.BLEND), ReefSite.exact(x, z))));
                 }
                 // roche au-dessus du sol voulu : retiree
                 for (int y = Math.max(top, c.wet() ? c.water() : ground) + 4; y > ground; y--) {

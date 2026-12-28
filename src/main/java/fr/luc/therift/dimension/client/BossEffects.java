@@ -279,6 +279,10 @@ public final class BossEffects {
         event.registerSpriteSet(ParticleContent.HEART_FLARE_BLUE.get(), sprites -> new Kind(sprites, BLUE, 10, 1.1f, 0, true, true, 0));
         event.registerSpriteSet(ParticleContent.ELECTRIC_SPARK.get(), sprites -> new Kind(sprites, -1, 12, 0.2f, 0, true, true, 0));
         event.registerSpriteSet(ParticleContent.RIFT_DROP.get(), sprites -> new Kind(sprites, 0xC49AFF, 26, 0.16f, 0.8f, false, false, 0));
+        event.registerSpriteSet(ParticleContent.TEMPLE_BLAZE.get(), sprites -> new Fire(sprites, -1, 22, 1.25f, -0.03f, true, true, 0.04f));
+        event.registerSpriteSet(ParticleContent.TEMPLE_FLAME.get(), sprites -> new Fire(sprites, -1, 16, 0.34f, -0.03f, true, true, 0));
+        event.registerSpriteSet(ParticleContent.TEMPLE_EMBER.get(), sprites -> new Kind(sprites, -1, 28, 0.09f, 0.35f, false, true, 0));
+        event.registerSpriteSet(ParticleContent.TEMPLE_SPARK.get(), sprites -> new Kind(sprites, -1, 46, 0.1f, -0.03f, false, true, 0));
         event.registerSpriteSet(ParticleContent.CRIT_FLARE.get(), sprites -> new Kind(sprites, PINK, 14, 2.6f, 0, true, true, 0));
         event.registerSpriteSet(ParticleContent.CRIT_FLARE_BLUE.get(), sprites -> new Kind(sprites, BLUE, 14, 2.6f, 0, true, true, 0));
     }
@@ -295,7 +299,40 @@ public final class BossEffects {
         }
     }
 
-    private static final class Bit extends TextureSheetParticle {
+    /** Bouffee de feu : elle gonfle en vieillissant, une sur deux est retournee, et sa fumee prend la lumiere du lieu. */
+    private record Fire(SpriteSet sprites, int color, int life, float size, float weight, boolean frames, boolean bright, float spin)
+            implements ParticleProvider<SimpleParticleType> {
+        @Override
+        public TextureSheetParticle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double dx, double dy, double dz) {
+            final Kind kind = new Kind(sprites, color, life, size, weight, frames, bright, spin);
+            return new Bit(level, x, y, z, dx, dy, dz, kind) {
+                private final boolean flipped = random.nextBoolean();
+
+                @Override
+                public float getQuadSize(float partial) {
+                    return super.getQuadSize(partial) * (0.4f + 0.6f * Math.min(1, (age + partial) / lifetime));
+                }
+
+                @Override
+                protected float getU0() {
+                    return flipped ? super.getU1() : super.getU0();
+                }
+
+                @Override
+                protected float getU1() {
+                    return flipped ? super.getU0() : super.getU1();
+                }
+
+                @Override
+                protected int getLightColor(float partial) {
+                    return age * 8 >= lifetime * 5 ? level.getRawBrightness(net.minecraft.core.BlockPos.containing(x, y, z), 0) << 4 | level.getRawBrightness(net.minecraft.core.BlockPos.containing(x, y, z), 0) << 20
+                            : super.getLightColor(partial);
+                }
+            };
+        }
+    }
+
+    private static class Bit extends TextureSheetParticle {
         private final Kind kind;
         private final float turn;
 

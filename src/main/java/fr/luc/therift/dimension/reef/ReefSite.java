@@ -46,7 +46,7 @@ public record ReefSite(int cx, int cz, int turn, long seed) {
     /** Terrain refait par le donjon a cet endroit, avec une marge. */
     public static boolean owns(int x, int z, int margin) {
         final ReefSite site = of(GiantIslands.nearest(x, z));
-        return site != null && Math.hypot(x - site.cx, z - site.cz) < GROUND + margin;
+        return site != null && (Math.hypot(x - site.cx, z - site.cz) < GROUND + margin || ReefRelief.gardens(site.localX(x, z), site.localZ(x, z)) < 4 + margin);
     }
 
     /**
@@ -58,14 +58,59 @@ public record ReefSite(int cx, int cz, int turn, long seed) {
         if (site == null || Math.abs(x - site.cx) > 420 || Math.abs(z - site.cz) > 420) {
             return 1;
         }
-        return 0.08 - 0.02 * bay(site.localX(x, z), site.localZ(x, z), site.seed);
+        return edge(bay(site.localX(x, z), site.localZ(x, z), site.seed));
+    }
+
+    /**
+     * Valeur de l'ile sous le plan : la baie, et la cote naturelle quand elle passe pres du site. Sous les monuments, il reste
+     * toujours du sol.
+     */
+    double value(int x, int z) {
+        final BlockPos w = toWorld(x, 0, z);
+        final double floor = 0.14 - 0.009 * ReefRelief.monuments(x, z), coast = GiantIslands.value(w.getX(), w.getZ());
+        return Math.min(edge(bay(x, z, seed)), Math.max(coast, floor));
+    }
+
+    /** 1 dans l'anse de l'arene, 0 ailleurs : aucune autre ile n'y pousse. */
+    public static double cove(int x, int z) {
+        final ReefSite site = of(GiantIslands.nearest(x, z));
+        return site == null || Math.abs(x - site.cx) > 260 || Math.abs(z - site.cz) > 260 ? 0
+                : Math.clamp(bay(site.localX(x, z), site.localZ(x, z), site.seed) / 12, 0, 1);
+    }
+
+    /** Valeur de l'ile (voir {@link GiantIslands}) selon la distance dans la baie : une cote en pente comme les autres, pas une coupe droite. */
+    static double edge(double bay) {
+        // au large, la valeur chute : sinon les petits ilots des cotes poussent au-dessus de l'arene
+        return 0.03 - 0.0065 * bay - 0.05 * Math.max(0, bay - 6);
+    }
+
+    /** Hauteur du sol de l'ile autour du donjon : voir {@link ReefRelief#land}. */
+    public static double land(GiantIslands.Island island, int x, int z, double natural) {
+        final ReefSite site = of(island);
+        return site == null || Math.abs(x - site.cx) > 240 || Math.abs(z - site.cz) > 240 ? natural : ReefRelief.land(site.localX(x, z), site.localZ(x, z), natural);
+    }
+
+    /** Part, 0 a 1, ou le sol de l'ile est mis au bloc pres a la hauteur voulue, pour que le plan du donjon s'y raccorde sans marche. */
+    public static double exact(int x, int z) {
+        final ReefSite site = of(GiantIslands.nearest(x, z));
+        if (site == null) {
+            return 0;
+        }
+        final double far = Math.min(Math.hypot(x - site.cx, z - site.cz) - GROUND, ReefRelief.gardens(site.localX(x, z), site.localZ(x, z)) - 6);
+        return Math.clamp((40 - far) / 30, 0, 1);
     }
 
     /** Distance dans la baie (positif : le vide), en coordonnees locales. */
     static double bay(int x, int z, long seed) {
         final double u = (x + z) / SQRT2, v = Math.abs(x - z) / SQRT2;
-        final double wave = 7 * GiantTerrain.noise(x, z, 23, 901 + (seed & 7)) + 3 * GiantTerrain.noise(x, z, 9, 902);
-        return Math.min(u - 60 + wave, 58 + 0.35 * (u - 58) - v + wave);
+        final double wave = 5 * GiantTerrain.noise(x, z, 34, 901 + (seed & 7)) + 2.5 * GiantTerrain.noise(x, z, 14, 903) + 1.2 * GiantTerrain.noise(x, z, 6, 902);
+        // une anse ronde autour de l'arene, qui s'ouvre vers le large
+        final double from = 117;
+        if (u > from) {
+            return 76 + 0.35 * (u - from) - v + wave;
+        }
+        final double w = v / 76, q = Math.hypot((u - from) / 57, w);
+        return (1 - q) * (57 + 19 * Math.min(1, w * w)) + wave;
     }
 
     public ChunkPos chunk() {
