@@ -87,6 +87,11 @@ final class SceneHold {
         momentum = heldAt == null || flown && !gliding ? Vec3.ZERO : mc.player.getDeltaMovement();
     }
 
+    /** Une autre scene prend la suite, le joueur reste fige. */
+    static void resume(Runnable onSkip) {
+        skip = onSkip;
+    }
+
     /** La scene se termine : il n'y a plus rien a passer. */
     static void closing() {
         skip = null;

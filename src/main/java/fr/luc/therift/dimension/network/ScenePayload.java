@@ -16,9 +16,11 @@ import net.minecraft.world.phys.Vec3;
  * @param start  heure du jeu ou le trajet commence, pour suivre ce qui bouge au serveur ; -1 : des que possible
  * @param aboard joueur a bord d'un vaisseau : il suit son mouvement, le client ne le tient pas en place
  * @param cut    la camera passe a un autre endroit a ce tick, sous un noir complet ; -1 : un seul trajet. La derniere etape d'avant et la premiere
- *               d'apres (a ce tick) ne sont pas reliees ; si le second lieu est loin du joueur, voir {@code rift/SceneView}
+ *               d'apres (a ce tick) ne sont pas reliees
+ * @param timed  le serveur fait quelque chose a heure fixe apres le changement de lieu : la scene n'attend pas que le decor soit pret
+ * @param more   une autre scene suit ({@code Cinematic.next}) : a la fin, le client reste dans le noir et la demande ; elle a {@code cut} 0
  */
-public record ScenePayload(List<Key> keys, int length, Entry entry, long start, boolean aboard, int cut) implements CustomPacketPayload {
+public record ScenePayload(List<Key> keys, int length, Entry entry, long start, boolean aboard, int cut, boolean timed, boolean more) implements CustomPacketPayload {
     /** Fondu au noir ; coupe nette ; ou a la sortie du vortex, sous son eclat blanc. */
     public enum Entry {
         FADE, CUT, VORTEX
@@ -26,6 +28,18 @@ public record ScenePayload(List<Key> keys, int length, Entry entry, long start, 
 
     public ScenePayload(List<Key> keys, int length, Entry entry, long start, boolean aboard) {
         this(keys, length, entry, start, aboard, -1);
+    }
+
+    public ScenePayload(List<Key> keys, int length, Entry entry, long start, boolean aboard, int cut) {
+        this(keys, length, entry, start, aboard, cut, false, false);
+    }
+
+    public ScenePayload onTime() {
+        return new ScenePayload(keys, length, entry, start, aboard, cut, true, more);
+    }
+
+    public ScenePayload followed() {
+        return new ScenePayload(keys, length, entry, start, aboard, cut, timed, true);
     }
 
     public ScenePayload(List<Key> keys, int length) {
@@ -54,8 +68,10 @@ public record ScenePayload(List<Key> keys, int length, Entry entry, long start, 
         buf.writeVarLong(p.start());
         buf.writeBoolean(p.aboard());
         buf.writeVarInt(p.cut());
+        buf.writeBoolean(p.timed());
+        buf.writeBoolean(p.more());
     }, buf -> new ScenePayload(buf.readList(b -> new Key(b.readVarInt(), b.readVec3(), b.readVec3(), b.readFloat())), buf.readVarInt(),
-            buf.readEnum(Entry.class), buf.readVarLong(), buf.readBoolean(), buf.readVarInt()));
+            buf.readEnum(Entry.class), buf.readVarLong(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean()));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

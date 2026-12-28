@@ -51,7 +51,7 @@ final class TempleClimb {
                 COMING.remove(p.getUUID());
             } else if (z > 9 && Math.abs(x) < 3) {
                 COMING.add(p.getUUID());
-            } else if (Math.hypot(x, z) < INSIDE && p.onGround() && COMING.contains(p.getUUID()) && !RiftVoice.listening(p)) {
+            } else if (Math.hypot(x, z) < INSIDE && p.onGround() && COMING.contains(p.getUUID()) && !RiftVoice.frozen(p)) {
                 COMING.remove(p.getUUID());
                 LIFTED.put(p.getUUID(), now + TempleScene.climb(p));
             }

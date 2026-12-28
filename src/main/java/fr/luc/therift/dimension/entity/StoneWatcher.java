@@ -53,6 +53,9 @@ public class StoneWatcher extends RiftMonster {
     private int ticks, delay, rest, blows;
     @Nullable
     private Vec3 home, blow, lesson;
+    /** Ticks sans joueur a rejoindre, et retour au socle en cours. */
+    private int lost;
+    private boolean strayed;
     private float homeYaw;
 
     public StoneWatcher(EntityType<? extends StoneWatcher> type, Level level) {
@@ -191,7 +194,7 @@ public class StoneWatcher extends RiftMonster {
                     demonstrate(server);
                     return;
                 }
-                if (prey == null || !prey.isAlive()) {
+                if (comesBack(server, prey) || prey == null || !prey.isAlive()) {
                     return;
                 }
                 getLookControl().setLookAt(prey, 30, 30);
@@ -227,7 +230,7 @@ public class StoneWatcher extends RiftMonster {
                     for (Player victim : victims(position(), REACH + 0.3)) {
                         final Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1).normalize();
                         if (to.dot(ahead) > 0.4 && hasLineOfSight(victim)) {
-                            doHurtTarget(victim);
+                            push(victim, doHurtTarget(victim) ? 0.55 : 0.4, 0.3);
                         }
                     }
                 }
@@ -283,6 +286,34 @@ public class StoneWatcher extends RiftMonster {
         }
     }
 
+    /**
+     * Loin de sa salle (il a suivi un joueur dans l'escalier) et plus personne a rejoindre : il revient a son socle, toujours eveille. Sans cela
+     * il restait la-haut, et la porte que sa chute ouvre restait fermee. Bloque en route, il y est remis quand personne n'est pres de lui.
+     */
+    private boolean comesBack(ServerLevel server, @Nullable LivingEntity prey) {
+        if (home == null) {
+            return false;
+        }
+        if (tickCount % 10 == 0) {
+            final boolean there = prey != null && prey.isAlive();
+            final net.minecraft.world.level.pathfinder.Path way = there && flat(prey) > REACH ? getNavigation().createPath(prey, 1) : null;
+            lost = there && (flat(prey) <= REACH && Math.abs(prey.getY() - getY()) < 2.5 || way != null && way.canReach()) ? 0 : lost + 10;
+            strayed = lost >= 60 && (strayed ? position().distanceTo(home) > 3 : Math.abs(getY() - home.y) > 3 || position().distanceTo(home) > 22);
+            if (strayed) {
+                setTarget(null);
+                getNavigation().moveTo(home.x, home.y, home.z, 1);
+                if (lost > 300 && !server.hasNearbyAlivePlayer(getX(), getY(), getZ(), 8)) {
+                    getNavigation().stop();
+                    moveTo(home.x, home.y, home.z, homeYaw, 0);
+                    dust(server, position(), 20, 0.5);
+                    strayed = false;
+                    lost = 0;
+                }
+            }
+        }
+        return strayed;
+    }
+
     private void strike(ServerLevel server) {
         set(Pose.HEAVY);
         new Telegraph(server, this, position(), 24).circle(blow, HEAVY_RADIUS, HEAVY_HIT);
@@ -333,11 +364,21 @@ public class StoneWatcher extends RiftMonster {
                 if (parried) {
                     victim.disableShield();
                 }
-                final Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1).normalize().scale(0.7);
-                victim.setDeltaMovement(away.x, 0.3, away.z);
-                victim.hurtMarked = true;
+                push(victim, 0.85, 0.35);
             }
         }
+    }
+
+    /** Repousse le joueur, d'environ quatre blocs pour 0,55 ; sur l'ile du coeur, plutot vers le bord. */
+    private void push(Player victim, double strength, double up) {
+        Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1).normalize();
+        final Vec3 edge = fr.luc.therift.dimension.temple.Temple.fromHeart(victim.position());
+        if (edge != null) {
+            away = away.add(edge.scale(0.8)).normalize();
+        }
+        final double held = strength * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+        victim.setDeltaMovement(away.x * held, up, away.z * held);
+        victim.hurtMarked = true;
     }
 
     private void dust(ServerLevel server, Vec3 at, int count, double spread) {

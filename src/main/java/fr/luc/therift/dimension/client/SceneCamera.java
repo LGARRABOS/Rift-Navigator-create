@@ -8,7 +8,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -33,7 +35,9 @@ public final class SceneCamera {
     private static final int FADE = 8, BLACK = 10;
     /** Noir garde apres un changement de lieu, le temps que le nouveau decor se dessine (ticks). */
     private static final int CUT_BLACK = 14;
-    /** Noir garde en plus, au changement de lieu puis au retour, tant que le decor n'est pas pret (ticks, au plus). */
+    /** Troncons qui doivent etre la autour de la camera, puis autour du joueur au retour. */
+    private static final int DECOR = 6, HOME = 4;
+    /** Noir garde en plus, au debut, au changement de lieu puis au retour, tant que le decor n'est pas pret (ticks, au plus). */
     private static final int WAIT = 40;
     /** Images de suite ou tout doit etre dessine. */
     private static final int STEADY = 4;
@@ -65,6 +69,13 @@ public final class SceneCamera {
     private static float lifted;
     private static int waited;
     private static boolean home;
+    /** Moment ou le noir du debut se leve, -1 avant ; le terrain a suivi la camera loin du joueur, il faudra attendre le sien au retour. */
+    private static float opened;
+    private static boolean strayed;
+    /** Le serveur sait que la scene est arretee. */
+    private static boolean told;
+    /** Troncons complets autour de la camera, en rangs ; -1 hors cinematique. */
+    private static int whole = -1;
     /** Heure du monde ou le noir du changement de lieu a commence a durer plus que prevu ; -1 : pas encore. */
     private static long stalled;
     /** Images de suite ou le decor etait pret. */
@@ -72,6 +83,8 @@ public final class SceneCamera {
     /** Centre des troncons envoyes par le serveur, en troncons. */
     private static int centerX, centerZ;
     private static boolean centered;
+    /** Fin d'une scene qui a une suite : ticks passes dans le noir a l'attendre ; -1 : pas encore. */
+    private static int asked = -1;
     /** Scene qui attend la fin du vortex. */
     @Nullable
     private static ScenePayload pending;
@@ -123,9 +136,11 @@ public final class SceneCamera {
 
     private static void start(ScenePayload payload, int from) {
         final Minecraft mc = Minecraft.getInstance();
-        if (payload.keys().isEmpty() || mc.level == null || SceneHold.active()) {
+        final boolean follows = scene != null && asked >= 0;
+        if (payload.keys().isEmpty() || mc.level == null || SceneHold.active() && !follows) {
             return;
         }
+        asked = -1;
         scene = payload;
         level = mc.level;
         age = from;
@@ -134,9 +149,15 @@ public final class SceneCamera {
         lastNano = 0;
         moved = leaving = home = false;
         lifted = -1;
+        opened = sharp() ? 0 : -1;
+        strayed = told = false;
         stalled = -1;
         waited = steady = 0;
         path = payload.cut() < 0 ? payload.keys() : payload.keys().stream().filter(k -> k.tick() < payload.cut()).toList();
+        if (follows) {
+            SceneHold.resume(SceneCamera::leave);
+            return;
+        }
         SceneHold.begin(SceneCamera::leave, payload.aboard());
         RiftPassage.uncover();
     }
@@ -144,12 +165,18 @@ public final class SceneCamera {
     /** Fondu de sortie, tout de suite. */
     private static void leave() {
         leaving = true;
+        opened = Math.max(opened, 0);
         steady = 0;
         age = Math.max(age, scene.length() - FADE);
     }
 
     private static boolean away() {
         return scene != null && (age >= FADE || sharp()) && age < scene.length();
+    }
+
+    /** La camera d'une scene montre un lieu : la tempete ne doit pas le cacher ({@link RiftStormClient#felt}). */
+    static boolean shows() {
+        return away();
     }
 
     /** Sans fondu d'entree. */
@@ -164,6 +191,8 @@ public final class SceneCamera {
         if (scene == null || mc.isPaused()) {
             return;
         }
+        strayed |= scene.cut() >= 0 || mc.player != null && centered && !near(mc);
+        whole = around(mc);
         final int before = age++;
         final long due = mc.level.getGameTime() - origin;
         if (due > age + DRIFT) {
@@ -173,6 +202,7 @@ public final class SceneCamera {
             // la scene attend le decor sous le noir : le second lieu reste visible aussi longtemps que sur un PC rapide
             if (stalled < 0) {
                 stalled = mc.level.getGameTime();
+                tell(true);
             }
             age = scene.cut() + CUT_BLACK;
             origin = mc.level.getGameTime() - age;
@@ -180,7 +210,25 @@ public final class SceneCamera {
                 lifted = age;
             }
         }
-        if (scene.cut() >= 0 && !home && age >= scene.length()) {
+        if (told && (lifted >= 0 || leaving)) {
+            tell(false);
+        }
+        if (scene.more() && !leaving && !home && age >= scene.length()) {
+            // noir complet jusqu'a la suite, que le serveur envoie
+            if (asked < 0) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new fr.luc.therift.dimension.network.SceneOverPayload());
+            }
+            if (asked++ < 2 * WAIT) {
+                asked = Math.max(asked, 0);
+                age = scene.length();
+                origin = mc.level.getGameTime() - age;
+                return;
+            }
+            asked = -1;
+            home = true;
+            age = scene.length() + 1;
+        }
+        if (strayed && !home && age >= scene.length()) {
             // retour au joueur : noir complet jusqu'a ce que son decor soit revenu
             if (before < scene.length()) {
                 steady = 0;
@@ -202,18 +250,63 @@ public final class SceneCamera {
     }
 
     /**
-     * Le temps de la scene peut s'arreter a son changement de lieu : il y a quelque chose a voir ensuite, et le serveur ne montre pas un lieu
-     * lointain ({@code rift/SceneView}), qu'il retire a heure fixe.
+     * Le temps de la scene peut s'arreter a son changement de lieu : il y a quelque chose a voir ensuite, et le serveur n'y fait rien a heure
+     * fixe ({@link ScenePayload#timed}).
      */
     private static boolean waitsForPlace(Minecraft mc) {
-        return scene.cut() >= 0 && !leaving && scene.length() - scene.cut() - CUT_BLACK > 2 * FADE && mc.player != null
-                && (!centered || Math.abs(centerX - mc.player.chunkPosition().x) <= 1 && Math.abs(centerZ - mc.player.chunkPosition().z) <= 1);
+        return scene.cut() >= 0 && !scene.timed() && !leaving && scene.length() - scene.cut() - CUT_BLACK > 2 * FADE && mc.player != null;
+    }
+
+    /** Le terrain recu est centre sur le joueur, a un troncon pres. */
+    private static boolean near(Minecraft mc) {
+        return Math.abs(centerX - mc.player.chunkPosition().x) <= 1 && Math.abs(centerZ - mc.player.chunkPosition().z) <= 1;
+    }
+
+    /** Le serveur arrete ou reprend la scene avec nous : le terrain doit partir et revenir au bon moment. */
+    private static void tell(boolean paused) {
+        told = paused;
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new fr.luc.therift.dimension.network.ScenePausePayload(paused));
+    }
+
+    /** Rangs de troncons recus et dessines tout autour de la camera, jusqu'a la distance d'affichage ; -1 si la vue est celle du joueur. */
+    private static int around(Minecraft mc) {
+        if (!away()) {
+            return -1;
+        }
+        if (!mc.levelRenderer.hasRenderedAllSections()) {
+            // recus ne veut pas dire dessines : le terrain lointain doit rester dessous jusque-la, sinon il se perce autour de la camera
+            return 0;
+        }
+        final ChunkPos at = new ChunkPos(mc.gameRenderer.getMainCamera().getBlockPosition());
+        final int view = mc.options.getEffectiveRenderDistance();
+        for (int r = 0; r <= view; r++) {
+            for (int i = -r; i <= r; i++) {
+                if (missing(mc, at.x, at.z, i, -r, view) || missing(mc, at.x, at.z, i, r, view) || missing(mc, at.x, at.z, -r, i, view) || missing(mc, at.x, at.z, r, i, view)) {
+                    return r;
+                }
+            }
+        }
+        return view + 1;
+    }
+
+    /** Les coins, hors de la distance d'affichage, ne sont jamais envoyes. */
+    private static boolean missing(Minecraft mc, int x, int z, int i, int j, int view) {
+        return ChunkTrackingView.isInViewDistance(0, 0, view, i, j) && !mc.level.getChunkSource().hasChunk(x + i, z + j);
+    }
+
+    /**
+     * Pendant une cinematique, distance en blocs jusqu'ou le terrain est complet autour de la camera ; au-dela, un mod de terrain lointain
+     * doit boucher les trous ({@code compat/DimensionDistantHorizons}). Negatif hors cinematique.
+     */
+    public static int whole() {
+        return scene == null || whole < 0 ? -1 : Math.max(0, whole - 1) * 16;
     }
 
     private static void stop() {
         if (scene != null) {
             scene = null;
             level = null;
+            asked = -1;
             SceneHold.end();
         }
     }
@@ -249,43 +342,63 @@ public final class SceneCamera {
         centered = true;
     }
 
-    /** Centre des troncons dessines : celui du serveur, qui n'est pas toujours le joueur ({@code rift/SceneView}). */
+    /** Centre des troncons dessines : celui du serveur, qui suit la camera et non le joueur ({@code rift/SceneView}). */
     public static double middleX(double own) {
-        return scene == null || scene.cut() < 0 || !centered ? own : centerX * 16 + 8;
+        return scene == null && pending == null || !centered ? own : centerX * 16 + 8;
     }
 
     public static double middleZ(double own) {
-        return scene == null || scene.cut() < 0 || !centered ? own : centerZ * 16 + 8;
+        return scene == null && pending == null || !centered ? own : centerZ * 16 + 8;
     }
 
     /** Une fois par image, sous le noir : le decor autour de la camera est-il recu et dessine ? */
     private static void watch(float time) {
         final Minecraft mc = Minecraft.getInstance();
-        if (scene.cut() < 0 || mc.player == null || mc.level == null) {
+        if (mc.player == null || mc.level == null) {
             return;
         }
-        final boolean back = age >= scene.length();
-        if (!back && (!moved || leaving || lifted >= 0)) {
+        final boolean back = strayed && age >= scene.length(), opening = opened < 0 && away();
+        if (!back && !opening && (!moved || leaving || lifted >= 0)) {
             return;
         }
-        final BlockPos at = back ? BlockPos.containing(mc.player.getEyePosition()) : BlockPos.containing(path.getFirst().at());
-        steady = ready(mc, at, back ? at : BlockPos.containing(scene.keys().getLast().look()), back ? 4 : 2) ? steady + 1 : 0;
-        if (!back && (steady >= STEADY && time >= scene.cut() + CUT_BLACK || time >= scene.cut() + CUT_BLACK + WAIT)) {
+        final BlockPos at = back ? BlockPos.containing(mc.player.getEyePosition()) : mc.gameRenderer.getMainCamera().getBlockPosition();
+        final boolean drawn = opening ? shows(mc, at, BlockPos.containing(scene.keys().getFirst().look()), DECOR)
+                : back ? shows(mc, at, mc.player.blockPosition().below(), HOME) : ready(mc, at, DECOR);
+        steady = drawn ? steady + 1 : 0;
+        if (opening) {
+            // le temps de la scene continue : le serveur la joue a heure fixe
+            if (steady >= STEADY && time >= FADE + BLACK || time >= FADE + BLACK + WAIT || scene.cut() >= 0 && time >= scene.cut() - FADE) {
+                opened = time;
+                steady = 0;
+            }
+        } else if (!back && (steady >= STEADY && time >= scene.cut() + CUT_BLACK || time >= scene.cut() + CUT_BLACK + WAIT)) {
             lifted = time;
         }
     }
 
-    private static boolean ready(Minecraft mc, BlockPos at, BlockPos middle, int around) {
+    /**
+     * Au debut et au retour, l'endroit est le plus souvent deja dessine : la camera et ce qu'elle regarde suffisent. Attendre que plus rien ne soit
+     * a dessiner, comme {@link #ready}, prendrait tout le delai des que la camera bouge, et mangeait le premier plan.
+     */
+    private static boolean shows(Minecraft mc, BlockPos at, BlockPos seen, int around) {
+        return received(mc, at, around) && mc.levelRenderer.isSectionCompiled(at) && mc.levelRenderer.isSectionCompiled(seen);
+    }
+
+    private static boolean ready(Minecraft mc, BlockPos at, int around) {
+        return received(mc, at, around) && mc.levelRenderer.isSectionCompiled(at) && mc.levelRenderer.hasRenderedAllSections();
+    }
+
+    private static boolean received(Minecraft mc, BlockPos at, int around) {
         final int reach = Math.min(around, mc.options.getEffectiveRenderDistance() - 2);
-        final int x = middle.getX() >> 4, z = middle.getZ() >> 4;
+        final int x = at.getX() >> 4, z = at.getZ() >> 4;
         for (int i = -reach; i <= reach; i++) {
             for (int j = -reach; j <= reach; j++) {
-                if (!mc.level.getChunkSource().hasChunk(x + i, z + j)) {
+                if (missing(mc, x, z, i, j, reach)) {
                     return false;
                 }
             }
         }
-        return mc.levelRenderer.isSectionCompiled(at) && mc.levelRenderer.hasRenderedAllSections();
+        return true;
     }
 
     /** Temps ecoule depuis l'image precedente, en ticks, mesure a l'horloge fine : celle de Minecraft compte en millisecondes entieres. */
@@ -435,19 +548,14 @@ public final class SceneCamera {
     /** Noir de l'ecran, de 0 a 1. */
     private static float darkness(float time) {
         final int end = scene.length(), cut = scene.cut();
+        final float in = sharp() ? 0 : Mth.clamp(opened < 0 ? time / FADE : 1 - (time - opened) / FADE, 0, 1);
         if (cut >= 0 && !leaving && time > cut - FADE && (lifted < 0 || time < lifted + FADE)) {
-            return Mth.clamp(time < cut ? 1 - (cut - time) / FADE : lifted < 0 ? 1 : 1 - (time - lifted) / FADE, 0, 1);
+            return time < cut ? Math.max(in, 1 - (cut - time) / FADE) : lifted < 0 ? 1 : Mth.clamp(1 - (time - lifted) / FADE, 0, 1);
         }
-        if (cut >= 0 && !home && age >= end) {
+        if ((strayed || scene.more() && !leaving) && !home && age >= end) {
             return 1;
         }
-        if (sharp()) {
-            return Mth.clamp(1 - Math.abs(time - end) / FADE, 0, 1);
-        }
-        if (time < FADE + BLACK) {
-            return Math.min(1, time / FADE);
-        }
-        return Mth.clamp(Math.max(1 - (time - FADE - BLACK) / FADE, 1 - Math.abs(time - end) / FADE), 0, 1);
+        return Math.max(in, Mth.clamp(1 - Math.abs(time - end) / FADE, 0, 1));
     }
 
     private static void draw(GuiGraphics g, float partial) {

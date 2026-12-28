@@ -1167,5 +1167,6 @@
   "item.therift.castaway_blade": "Castaway's Blade",
   "message.therift.trunk_taken": "Tenue de naufragé reçue",
   "message.therift.trunk_empty": "Tu as déjà pris ta tenue",
-  "item.therift.temple_torch": "Temple Torch"
+  "item.therift.temple_torch": "Temple Torch",
+  "block.therift.temple_torch_stand": "Temple Torch Stand"
 }

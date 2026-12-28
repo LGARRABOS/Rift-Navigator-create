@@ -3,6 +3,7 @@ package fr.luc.therift.dimension.dungeon;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.network.ScenePayload;
+import fr.luc.therift.dimension.rift.Cinematic;
 import fr.luc.therift.dimension.rift.RiftVoice;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -15,7 +16,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Cinematique de la grande porte (demande de Luc, 26 decembre 2026 : que tous les joueurs la voient s'ouvrir) : la camera de chaque joueur du
@@ -50,8 +50,7 @@ final class DoorScene {
                 key(site, LENGTH, 1.5, 0, 4.6, -13, 6, 0));
         final List<ServerPlayer> audience = audience(level, site);
         for (ServerPlayer player : audience) {
-            PacketDistributor.sendToPlayer(player, new ScenePayload(keys, LENGTH));
-            RiftVoice.stage(player, LENGTH + AFTER);
+            Cinematic.send(player, new ScenePayload(keys, LENGTH), LENGTH + AFTER);
         }
         // trop loin pour voir la porte : la plaque suffit
         for (ServerPlayer player : level.players()) {

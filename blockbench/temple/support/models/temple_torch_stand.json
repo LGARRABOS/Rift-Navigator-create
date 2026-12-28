@@ -1,0 +1,564 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "therift:block/temple_stone_0",
+    "stone": "therift:block/temple_stone_0",
+    "brass": "therift:block/ember_brazier"
+  },
+  "elements": [
+    {
+      "name": "socle",
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#stone",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "name": "pied",
+      "from": [
+        5,
+        2,
+        5
+      ],
+      "to": [
+        11,
+        4,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            5,
+            12,
+            11,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "montant_ouest",
+      "from": [
+        4,
+        2,
+        7
+      ],
+      "to": [
+        5,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            6,
+            12,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            4,
+            6,
+            5,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            7,
+            6,
+            9,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            7,
+            6,
+            9,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            4,
+            7,
+            5,
+            9
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            4,
+            7,
+            5,
+            9
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "montant_est",
+      "from": [
+        11,
+        2,
+        7
+      ],
+      "to": [
+        12,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            6,
+            5,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            11,
+            6,
+            12,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            7,
+            6,
+            9,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            7,
+            6,
+            9,
+            14
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            11,
+            7,
+            12,
+            9
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            11,
+            7,
+            12,
+            9
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "anneau_ouest",
+      "from": [
+        4,
+        10,
+        5
+      ],
+      "to": [
+        6,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            4,
+            12,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            6,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            5,
+            4,
+            11,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            5,
+            4,
+            11,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            4,
+            5,
+            6,
+            11
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            4,
+            5,
+            6,
+            11
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "anneau_est",
+      "from": [
+        10,
+        10,
+        5
+      ],
+      "to": [
+        12,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            4,
+            6,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            10,
+            4,
+            12,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            5,
+            4,
+            11,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            5,
+            4,
+            11,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            10,
+            5,
+            12,
+            11
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            10,
+            5,
+            12,
+            11
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "anneau_nord",
+      "from": [
+        6,
+        10,
+        5
+      ],
+      "to": [
+        10,
+        12,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            4,
+            10,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            6,
+            4,
+            10,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            5,
+            4,
+            6,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            10,
+            4,
+            11,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            6,
+            5,
+            10,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            6,
+            10,
+            10,
+            11
+          ],
+          "texture": "#brass"
+        }
+      }
+    },
+    {
+      "name": "anneau_sud",
+      "from": [
+        6,
+        10,
+        10
+      ],
+      "to": [
+        10,
+        12,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            4,
+            10,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "south": {
+          "uv": [
+            6,
+            4,
+            10,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "west": {
+          "uv": [
+            10,
+            4,
+            11,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "east": {
+          "uv": [
+            5,
+            4,
+            6,
+            6
+          ],
+          "texture": "#brass"
+        },
+        "up": {
+          "uv": [
+            6,
+            10,
+            10,
+            11
+          ],
+          "texture": "#brass"
+        },
+        "down": {
+          "uv": [
+            6,
+            5,
+            10,
+            6
+          ],
+          "texture": "#brass"
+        }
+      }
+    }
+  ]
+}

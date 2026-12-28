@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "filled=false": {
+      "model": "therift:block/temple_torch_stand"
+    },
+    "filled=true": {
+      "model": "therift:block/temple_torch_stand_torch"
+    }
+  }
+}

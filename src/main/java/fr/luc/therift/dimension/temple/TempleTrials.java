@@ -44,7 +44,7 @@ public final class TempleTrials {
 
     /** L'epreuve de cette aile est finie ; sa vasque attend. */
     static boolean done(ServerLevel level, TempleData data, int bowl) {
-        if (bowl != 2 && TempleDoor.missing(level)) {
+        if (bowl != 2 && TempleDoor.missing(level) || TempleFlame.missing(level)) {
             return true;
         }
         final TempleLayout plan = TempleLayout.get();
@@ -104,23 +104,37 @@ public final class TempleTrials {
         }
     }
 
-    /** Clic sur un feu des nuages ou une braise du souffle. Faux si ce n'en est pas un. */
-    static boolean use(ServerLevel level, TempleData data, BlockPos pos) {
-        final TempleLayout plan = TempleLayout.get();
-        final int cloud = plan.cloudFires.indexOf(pos), breath = plan.breathFires.indexOf(pos);
-        if (cloud >= 0 && Temple.start(level, "nuage_" + cloud, 0)) {
-            lit(level, data, pos, "nuage_", plan.cloudFires.size());
-        } else if (breath >= 0 && !data.has("braise_" + breath) && OPENED.add(breath)) {
+    /** Braise du souffle ouverte a la main ; faux si ce n'en est pas une, ou si elle brule deja. */
+    static boolean open(ServerLevel level, TempleData data, BlockPos pos) {
+        final int breath = TempleLayout.get().breathFires.indexOf(pos);
+        if (breath < 0 || data.has("braise_" + breath)) {
+            return false;
+        }
+        if (OPENED.add(breath)) {
             Temple.sound(level, pos, SoundContent.PUZZLE_NOTE_1.get(), 0.9f, 0.7f);
         }
-        return cloud >= 0 || breath >= 0;
+        return true;
+    }
+
+    /** Le flambeau touche un feu eteint ; faux s'il ne le prend pas. */
+    static boolean light(ServerLevel level, TempleData data, BlockPos pos) {
+        final TempleLayout plan = TempleLayout.get();
+        final int cloud = plan.cloudFires.indexOf(pos), relay = plan.relays.indexOf(pos), breath = plan.breathFires.indexOf(pos);
+        final String event = cloud >= 0 ? "nuage_" + cloud : relay >= 0 ? "relais_" + relay : breath >= 0 ? "braise_" + breath : null;
+        if (event == null || !Temple.start(level, event, 0)) {
+            return false;
+        }
+        OPENED.remove(breath);
+        lit(level, data, pos, cloud >= 0 ? "nuage_" : relay >= 0 ? "relais_" : "braise_", cloud >= 0 ? plan.cloudFires.size() : relay >= 0 ? plan.relays.size() : plan.breathFires.size());
+        return true;
     }
 
     private static void lit(ServerLevel level, TempleData data, BlockPos pos, String prefix, int count) {
         Temple.sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 1.3f, 1.1f);
         Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(pos).add(0, 0.7, 0), 20, 0.3, 0.04);
         if (all(data, prefix, count)) {
-            Temple.sound(level, pos, SoundContent.PUZZLE_SOLVED.get(), 2f, 0.8f);
+            // la vasque attend : une note, le vrai son de fin vient quand elle brule
+            Temple.sound(level, pos, SoundContent.PUZZLE_NOTE_1.get(), 1.4f, 1.3f);
         }
     }
 
@@ -173,7 +187,6 @@ public final class TempleTrials {
         if (all(data, "relais_", plan.relays.size())) {
             Temple.start(level, FLAME, 0);
             plan.relays.forEach(p -> Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(p).add(0, 0.8, 0), 20, 0.3, 0.05));
-            Temple.sound(level, plan.bowls.get(1), SoundContent.PUZZLE_SOLVED.get(), 2f, 0.8f);
             return;
         }
         for (int i = 0; i < plan.relays.size(); i++) {

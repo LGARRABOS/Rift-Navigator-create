@@ -237,9 +237,10 @@ public final class RiftVoice {
 
     /** La scene est finie chez le client ({@code SceneOverPayload}) : tout remarche, meme si la protection dure encore un peu. */
     public static void over(ServerPlayer player) {
-        if (!FROZEN.remove(player.getUUID())) {
+        if (!FROZEN.contains(player.getUUID()) || Cinematic.next(player)) {
             return;
         }
+        FROZEN.remove(player.getUUID());
         allowHold(player, false);
         HELD.remove(player.getUUID());
         LEAPING.remove(player.getUUID());
@@ -389,6 +390,7 @@ public final class RiftVoice {
 
     /** Le client fige ce joueur pour une scene, voix ou cinematique : protege, laisse par les monstres, et tenu s'il est en l'air. */
     public static void stage(ServerPlayer player, int ticks) {
+        Cinematic.drop(player);
         RiftTravel.protect(player, ticks);
         LISTENING.put(player.getUUID(), player.server.getTickCount() + ticks);
         freeze(player);
@@ -406,6 +408,7 @@ public final class RiftVoice {
 
     /** Le joueur passe la scene : elle se ferme chez lui ({@link #SKIP_TICKS}), puis protection, vol prete et recul des monstres s'arretent. */
     public static void skip(ServerPlayer player) {
+        Cinematic.drop(player);
         final int ticks = SKIP_TICKS + SceneView.leave(player), end = player.server.getTickCount() + ticks;
         if (LISTENING.computeIfPresent(player.getUUID(), (id, old) -> Math.min(old, end)) != null) {
             RiftTravel.shorten(player, ticks);

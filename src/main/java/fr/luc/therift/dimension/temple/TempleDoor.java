@@ -81,7 +81,7 @@ final class TempleDoor {
             }
         } else if (now % 10 == 0) {
             final List<ServerPlayer> late = near(level).stream().filter(p -> !fr.luc.therift.dimension.rift.Cinematic.seen(p, fr.luc.therift.dimension.rift.Cinematic.Id.ENTRANCE)
-                    && !fr.luc.therift.dimension.rift.RiftVoice.listening(p)).toList();
+                    && !fr.luc.therift.dimension.rift.RiftVoice.frozen(p)).toList();
             if (!late.isEmpty()) {
                 TempleScene.entrance(level, late, false);
             }

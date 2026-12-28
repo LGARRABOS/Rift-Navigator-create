@@ -66,7 +66,7 @@ final class SceneCommands {
                 fr.luc.therift.dimension.reef.ReefScene.replay(rift, site, player, id);
                 done = "Scene coming in three seconds";
             }
-            case ENTRANCE, CLIMB, SUMMIT, FORGE -> {
+            case ENTRANCE, CLIMB, SUMMIT, FORGE, HEARTH -> {
                 fr.luc.therift.dimension.temple.TempleScene.replay(rift, player, id);
                 done = "Scene coming in three seconds";
             }

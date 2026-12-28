@@ -59,6 +59,9 @@ public final class RiftSky extends DimensionSpecialEffects {
     /** Montee et descente de la phase sombre, en ticks. */
     private static final float RAMP = 300f; // 15 s (2 s quand le cycle durait 40 s)
 
+    /** Part du noir gardee pendant une cinematique : au plus sombre, le ciel et le village qu'elle montre ne se voyaient pas. */
+    private static final float IN_SCENE = 0.35f;
+
     private static long lastFrame;
     private static float stormClock;
 
@@ -73,7 +76,7 @@ public final class RiftSky extends DimensionSpecialEffects {
 
     /** 0 pendant le calme, 1 au plus noir de la phase sombre, avec des rampes de {@link #RAMP} ticks. */
     public static float darkness(Level level, float partialTick) {
-        return Math.max(Math.max(pulse(level, partialTick), 0.85f * GazeClient.dread(partialTick)), 0.75f * fr.luc.therift.dimension.world.RiftWeather.storm(level, partialTick));
+        return Math.max(Math.max(pulse(level, partialTick), 0.85f * GazeClient.dread(partialTick)), 0.75f * fr.luc.therift.dimension.world.RiftWeather.storm(level, partialTick) * (SceneCamera.shows() ? IN_SCENE : 1f));
     }
 
     /** La meme, pour le brouillard autour de la camera : une tempete n'assombrit pas un souterrain. */
@@ -83,7 +86,7 @@ public final class RiftSky extends DimensionSpecialEffects {
 
     /** Phase sombre seule, sans la tempete ; rien dans un donjon. */
     static float pulse(Level level, float partialTick) {
-        return cycle(level, partialTick) * (1f - PulseCalm.amount(partialTick));
+        return cycle(level, partialTick) * (1f - PulseCalm.amount(partialTick)) * (SceneCamera.shows() ? IN_SCENE : 1f);
     }
 
     private static float cycle(Level level, float partialTick) {

@@ -162,7 +162,6 @@ public final class GuardianScene {
             keys.add(Cinematic.key(TOMB - 1, close, beyond));
             keys.addAll(tomb(site));
             Cinematic.play(far, Cinematic.Id.VICTORY, new ScenePayload(keys, VICTORY_LENGTH, ScenePayload.Entry.CUT, -1, false, TOMB), 0);
-            SceneView.show(level, far, tomb, TOMB, VICTORY_LENGTH);
             Cinematic.later(level, STIRS, () -> stir(level, site, tomb));
         }
         Cinematic.later(level, GRATE, grate);

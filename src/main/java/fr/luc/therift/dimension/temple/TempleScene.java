@@ -3,7 +3,6 @@ package fr.luc.therift.dimension.temple;
 import fr.luc.therift.dimension.network.ScenePayload;
 import fr.luc.therift.dimension.rift.Cinematic;
 import fr.luc.therift.dimension.rift.RiftVoice;
-import fr.luc.therift.dimension.rift.SceneView;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,14 +15,21 @@ import net.minecraft.world.phys.Vec3;
 public final class TempleScene {
     /** Le sommet s'allume a ce tick de sa scene ; ensuite, depuis cet instant : les yeux, puis le reste du visage, la gorge et la voie. */
     static final int SUMMIT_AT = 34, EYES = 78, FACE = 92;
-    private static final int TO_FACE = 84, SUMMIT_LENGTH = 236, SUMMIT_SHORT = 84;
+    private static final int TO_FACE = 84, SUMMIT_LENGTH = 236;
     static final int FORGE_AT = 22;
     private static final int OUTSIDE = 84, FORGE_LENGTH = 200;
 
     /** La porte bouge a ce tick de sa scene ; duree quand elle s'ouvre, puis quand elle est deja ouverte. */
     private static final int DOOR_AT = 26, GLIDE = 104;
     /** Montee : la camera sort de la montagne a ce tick ; la premiere fois, puis ensuite. */
-    private static final int OUT = 46, CLIMB_LENGTH = 126, OUT_SHORT = 26, CLIMB_SHORT = 40;
+    private static final int OUT = 46, CLIMB_LENGTH = 126, OUT_SHORT = 26, CLIMB_SHORT = 86;
+    /** Le grand foyer : la camera y est a ce tick ; duree. Il prend au tick {@link #HEARTH_AT}, la porte de la descente s'ouvre au tick {@link #DOWN_AT}. */
+    private static final int HALL = 12, HEARTH_LENGTH = 236;
+    static final int HEARTH_AT = 84, DOWN_AT = 158;
+    /** Le village, puis sa forge froide, apres le sommet. */
+    private static final int VILLAGE = 96, COLD = 84;
+
+    static final List<Cinematic.Id> IDS = List.of(Cinematic.Id.ENTRANCE, Cinematic.Id.CLIMB, Cinematic.Id.SUMMIT, Cinematic.Id.FORGE, Cinematic.Id.HEARTH);
 
     private TempleScene() {
     }
@@ -33,9 +39,9 @@ public final class TempleScene {
         return Vec3.atLowerCornerOf(RiftWorld.ISLAND_ORIGIN).add(x, y, z);
     }
 
-    private static List<ServerPlayer> audience(ServerLevel level, BlockPos around, Cinematic.Id id) {
-        final List<ServerPlayer> players = level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.blockPosition().closerThan(around, 24)).toList();
-        return players.stream().anyMatch(RiftVoice::listening) || !Cinematic.wanted(players, id) ? List.of() : players;
+    /** Ce qui n'arrive qu'une fois au temple se montre a tous ceux qui sont la, deja vu ou non (Luc, 28 decembre 2026). */
+    private static List<ServerPlayer> audience(ServerLevel level, BlockPos around, int reach) {
+        return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.blockPosition().closerThan(around, reach) && !RiftVoice.frozen(p)).toList();
     }
 
     /** Du bas des marches a la porte, puis a travers elle jusqu'au-dessus de la nef. */
@@ -58,8 +64,8 @@ public final class TempleScene {
 
     /** Devant la grande porte. {@code opening} : elle s'ouvre maintenant, avec ou sans scene. */
     static void entrance(ServerLevel level, List<ServerPlayer> near, boolean opening) {
-        final List<ServerPlayer> free = near.stream().filter(p -> !RiftVoice.listening(p)).toList();
-        final boolean play = !free.isEmpty() && Cinematic.wanted(free, Cinematic.Id.ENTRANCE);
+        final List<ServerPlayer> free = near.stream().filter(p -> !RiftVoice.frozen(p)).toList();
+        final boolean play = !free.isEmpty() && (opening || Cinematic.wanted(free, Cinematic.Id.ENTRANCE));
         if (opening) {
             Temple.start(level, TempleDoor.EVENT, play ? DOOR_AT : 10);
         }
@@ -92,47 +98,76 @@ public final class TempleScene {
                     Cinematic.key(CLIMB_LENGTH, at(212, 184, 114), at(196.5, 169, 88))));
         } else {
             keys.add(Cinematic.key(OUT_SHORT, at(212, 184, 114), at(196.5, 169, 88)));
-            keys.add(Cinematic.key(CLIMB_SHORT, at(210, 183, 111), at(196.5, 169, 88)));
+            keys.add(Cinematic.key(CLIMB_SHORT, at(206, 180, 106), at(196.5, 170, 88)));
         }
         return keys;
     }
 
     /** Rend le nombre de ticks avant de deplacer le joueur, quand son ecran est noir. */
     static int climb(ServerPlayer player) {
-        final boolean whole = !Cinematic.seen(player, Cinematic.Id.CLIMB);
+        final boolean whole = !Cinematic.seen(player, Cinematic.Id.CLIMB) || !TempleData.get(player.serverLevel()).has(Temple.SUMMIT);
         Cinematic.play(List.of(player), Cinematic.Id.CLIMB, new ScenePayload(climbKeys(whole), whole ? CLIMB_LENGTH : CLIMB_SHORT, ScenePayload.Entry.FADE, -1, false,
                 whole ? OUT : OUT_SHORT), 0);
         return whole ? OUT : OUT_SHORT;
     }
 
     /** Sommet, puis le visage vu de la gorge ; la camera finit tournee vers le village, au bout de la voie qui s'allume. */
-    static List<ScenePayload.Key> summitKeys(boolean whole) {
-        final List<ScenePayload.Key> keys = new ArrayList<>(List.of(
+    static List<ScenePayload.Key> summitKeys() {
+        return List.of(
                 Cinematic.key(0, at(203, 172, 97), at(196.5, 169, 87.5)),
                 Cinematic.key(SUMMIT_AT + 10, at(202, 173, 96), at(196.5, 170, 87.5)),
-                Cinematic.key(TO_FACE - 1, at(206, 178, 101), at(196.5, 172, 87.5))));
-        if (whole) {
-            keys.addAll(List.of(
-                    Cinematic.key(TO_FACE, at(196.5, 138, 262), at(196.5, 144, 205)),
-                    Cinematic.key(SUMMIT_AT + EYES + 24, at(196.5, 142, 250), at(196.5, 147, 205)),
-                    Cinematic.key(SUMMIT_AT + EYES + 62, at(204, 162, 264), at(196.5, 144, 215)),
-                    Cinematic.key(SUMMIT_LENGTH - 24, at(222, 170, 272), at(330, 112, 200)),
-                    Cinematic.key(SUMMIT_LENGTH, at(224, 171, 274), at(500, 118, 240))));
+                Cinematic.key(TO_FACE - 1, at(206, 178, 101), at(196.5, 172, 87.5)),
+                Cinematic.key(TO_FACE, at(196.5, 138, 262), at(196.5, 144, 205)),
+                Cinematic.key(SUMMIT_AT + EYES + 24, at(196.5, 142, 250), at(196.5, 147, 205)),
+                Cinematic.key(SUMMIT_AT + EYES + 62, at(204, 162, 264), at(196.5, 144, 215)),
+                Cinematic.key(SUMMIT_LENGTH - 24, at(222, 170, 272), at(330, 112, 200)),
+                Cinematic.key(SUMMIT_LENGTH, at(224, 171, 274), at(500, 118, 240)));
+    }
+
+    /** Les quatre vasques brulent : le feu arrive au milieu de la nef, le grand foyer prend, puis la porte du sud s'ouvre. */
+    private static List<ScenePayload.Key> hearthKeys() {
+        return List.of(
+                Cinematic.key(HALL, at(213, 126, 122), at(197, 113, 140)),
+                Cinematic.key(HEARTH_AT - 4, at(209, 119, 127), at(196.5, 114, 140)),
+                Cinematic.key(HEARTH_AT + 36, at(210, 118.5, 128), at(196.5, 117, 140)),
+                Cinematic.key(DOWN_AT - 4, at(209, 118, 144), at(196.5, 113, 161)),
+                Cinematic.key(HEARTH_LENGTH, at(202, 115.5, 150), at(196.5, 112, 165)));
+    }
+
+    static void hearth(ServerLevel level) {
+        for (ServerPlayer p : level.players()) {
+            if (p.isAlive() && !p.isSpectator() && Temple.isInside(level, p.blockPosition()) && !RiftVoice.frozen(p)) {
+                final Vec3 eye = p.getEyePosition();
+                final List<ScenePayload.Key> keys = new ArrayList<>(List.of(Cinematic.key(0, eye, eye.add(p.getLookAngle().scale(5)))));
+                keys.addAll(hearthKeys());
+                Cinematic.play(List.of(p), Cinematic.Id.HEARTH, new ScenePayload(keys, HEARTH_LENGTH, ScenePayload.Entry.FADE, -1, false, HALL), 0);
+            }
         }
-        return keys;
+    }
+
+    private static List<ScenePayload.Key> villageKeys() {
+        final Vec3 out = Vec3.atCenterOf(TempleLayout.get().chimney);
+        return List.of(Cinematic.key(0, out.add(34, 24, 52), out.add(-20, -8, 0)), Cinematic.key(VILLAGE - 20, out.add(18, 9, 24), out), Cinematic.key(VILLAGE, out.add(16, 8, 21), out));
+    }
+
+    private static List<ScenePayload.Key> coldKeys() {
+        final Vec3 fire = Vec3.atCenterOf(TempleLayout.get().forge);
+        return List.of(Cinematic.key(0, fire.add(-0.8, 1.2, -6), fire), Cinematic.key(COLD - 16, fire.add(-0.3, 0.9, -3.4), fire), Cinematic.key(COLD, fire.add(-0.3, 0.9, -3.2), fire));
     }
 
     static void summit(ServerLevel level) {
-        final BlockPos face = BlockPos.containing(at(196, 141, 232));
-        final List<ServerPlayer> players = audience(level, TempleLayout.get().summit.get(4), Cinematic.Id.SUMMIT);
-        final List<ServerPlayer> far = players.stream().filter(p -> SceneView.reaches(p, face)).toList(), near = players.stream().filter(p -> !far.contains(p)).toList();
-        if (!near.isEmpty()) {
-            Cinematic.play(near, Cinematic.Id.SUMMIT, new ScenePayload(summitKeys(false), SUMMIT_SHORT), 0);
+        final List<ServerPlayer> players = audience(level, TempleLayout.get().summit.get(4), 40);
+        if (players.isEmpty()) {
+            return;
         }
-        if (!far.isEmpty()) {
-            Cinematic.play(far, Cinematic.Id.SUMMIT, new ScenePayload(summitKeys(true), SUMMIT_LENGTH, ScenePayload.Entry.FADE, -1, false, TO_FACE), 0);
-            SceneView.show(level, far, face, TO_FACE, SUMMIT_LENGTH);
+        final ScenePayload fire = new ScenePayload(summitKeys(), SUMMIT_LENGTH, ScenePayload.Entry.FADE, -1, false, TO_FACE);
+        if (TempleData.get(level).has(Temple.FORGE)) {
+            Cinematic.play(players, Cinematic.Id.SUMMIT, fire, 0);
+            return;
         }
+        // puis le village et sa forge froide : c'est la que le coeur doit aller
+        Cinematic.play(players, Cinematic.Id.SUMMIT, fire.followed(), List.of(new ScenePayload(villageKeys(), VILLAGE, ScenePayload.Entry.CUT, -1, false, 0).followed(),
+                new ScenePayload(coldKeys(), COLD, ScenePayload.Entry.CUT, -1, false, 0)));
     }
 
     /** La forge, puis sa cheminee qui fume au-dessus du dirigeable, puis le ciel ouvert : la suite se fera en planant. */
@@ -150,7 +185,7 @@ public final class TempleScene {
     }
 
     static void forge(ServerLevel level) {
-        final List<ServerPlayer> players = audience(level, TempleLayout.get().forge, Cinematic.Id.FORGE);
+        final List<ServerPlayer> players = audience(level, TempleLayout.get().forge, 24);
         if (!players.isEmpty()) {
             Cinematic.play(players, Cinematic.Id.FORGE, new ScenePayload(forgeKeys(), FORGE_LENGTH, ScenePayload.Entry.FADE, -1, false, OUTSIDE), 0);
         }
@@ -158,15 +193,27 @@ public final class TempleScene {
 
     /** Debug : la camera ne traverse aucun bloc. */
     static String check(ServerLevel level) {
-        final List<ScenePayload.Key> s = summitKeys(true), f = forgeKeys();
+        final List<ScenePayload.Key> s = summitKeys(), f = forgeKeys();
         final List<ScenePayload.Key> e = entranceKeys(true), c = climbKeys(true), b = climbKeys(false);
         return "entrance " + Cinematic.open(level, e) + " stairs " + Cinematic.open(level, c.subList(0, 7)) + " outside " + Cinematic.open(level, c.subList(7, c.size()))
                 + " short " + Cinematic.open(level, b.subList(4, 6)) + " summit " + Cinematic.open(level, s.subList(0, 3)) + " face " + Cinematic.open(level, s.subList(3, s.size())) + " forge " + Cinematic.open(level, f.subList(0, 3))
-                + " chimney " + Cinematic.open(level, f.subList(3, f.size()));
+                + " chimney " + Cinematic.open(level, f.subList(3, f.size())) + " hearth " + Cinematic.open(level, hearthKeys()) + " village " + Cinematic.open(level, villageKeys())
+                + " cold " + Cinematic.open(level, coldKeys());
     }
 
     /** Debug, {@code /rift scene summit|forge} : rejoue la scene devant ce joueur. */
     public static void replay(ServerLevel level, ServerPlayer player, Cinematic.Id id) {
+        if (id == Cinematic.Id.HEARTH) {
+            final Vec3 hall = Vec3.atBottomCenterOf(TempleLayout.get().nave);
+            player.stopRiding();
+            player.teleportTo(level, hall.x, hall.y, hall.z, 180, 0);
+            Cinematic.later(level, 60, () -> {
+                Temple.stop(level, Temple.NAVE);
+                Temple.stop(level, "descente");
+                Temple.hearth(level);
+            });
+            return;
+        }
         if (id == Cinematic.Id.ENTRANCE || id == Cinematic.Id.CLIMB) {
             final Vec3 start = id == Cinematic.Id.ENTRANCE ? at(196.5, 121, 206.5) : at(196.5, 63, 111.5);
             player.stopRiding();

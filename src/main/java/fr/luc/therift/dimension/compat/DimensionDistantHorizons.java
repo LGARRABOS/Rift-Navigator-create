@@ -11,7 +11,9 @@ import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhAp
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiMutableFogRenderParam;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiRenderParam;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.client.SceneCamera;
 import fr.luc.therift.dimension.client.SteadyFog;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 
 /**
@@ -22,8 +24,12 @@ import net.minecraft.util.Mth;
 public final class DimensionDistantHorizons {
     /** Son brouillard (exponentiel au carre, densite 2,5) etire pour suivre au plus pres celui de Minecraft entre les memes distances. */
     private static final float STRETCH = 1.3f, DENSITY = 2.5f;
+    /** Terrain de Minecraft complet jusqu'a cette part de sa distance d'affichage : rien a boucher ; plus petite valeur que le mod accepte. */
+    private static final float FULL = 0.85f, NEAREST = 0.05f;
     /** Brouillard du lointain coupe par le joueur dans ses reglages : remis le temps de l'effet. */
     private static boolean forced;
+    /** Distance d'ou commence son terrain, en part de la distance d'affichage de Minecraft, changee le temps d'une cinematique ; -1 : son reglage. */
+    private static float from = -1f;
 
     private DimensionDistantHorizons() {
     }
@@ -43,9 +49,33 @@ public final class DimensionDistantHorizons {
         return graphics.renderingEnabled().getValue() ? graphics.chunkRenderDistance().getValue() * 16f : 0f;
     }
 
+    /**
+     * Il laisse vide autour de la camera, ou il compte sur les troncons de Minecraft. Pendant une cinematique, tant qu'il en manque pres de la
+     * camera, son terrain commence la ou ils s'arretent : jamais de trou.
+     */
+    private static void fill() {
+        if (DhApi.Delayed.configs == null) {
+            return;
+        }
+        final int whole = SceneCamera.whole();
+        final float view = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16f;
+        final float wanted = whole < 0 || whole >= view * FULL ? -1f : Math.max(NEAREST, whole / view);
+        if (wanted == from) {
+            return;
+        }
+        from = wanted;
+        final IDhApiConfigValue<Float> start = DhApi.Delayed.configs.graphics().overdrawPreventionRadius();
+        if (wanted < 0f) {
+            start.clearValue();
+        } else {
+            start.setValue(wanted, "The Rift");
+        }
+    }
+
     public static final class Before extends DhApiBeforeRenderEvent {
         @Override
         public void beforeRender(DhApiCancelableEventParam<DhApiRenderParam> event) {
+            fill();
             final boolean wanted = SteadyFog.farClaim() > 0f;
             if (wanted == forced || DhApi.Delayed.configs == null) {
                 return;

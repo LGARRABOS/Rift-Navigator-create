@@ -20,24 +20,28 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Salle de la flamme (demande de Luc, 27 decembre 2026 : pas d'enigme deja vue dans un donjon) : prendre une braise au brasero qui brule et la
- * porter jusqu'a la vasque avant qu'elle meure. Courir l'use plus vite, un courant d'air l'eteint. Chaque relais atteint s'allume :
- * il ranime la braise, et on peut en reprendre une. Il s'eteint au bout d'un moment tant que les cinq ne brulent pas ensemble ({@link TempleTrials}). Le rouge du courant est celui des attaques de boss.
+ * Flambeau du temple (Luc, 27 et 28 decembre 2026) : il se prend eteint sur un support, s'allume d'un clic a un feu qui brule, et allume d'un clic
+ * braseros et vasques. Dans la salle de la flamme il faut faire vite : courir l'use, un courant d'air l'eteint, et un relais s'eteint au bout d'un
+ * moment tant que les cinq ne brulent pas ensemble ({@link TempleTrials}). Chaque feu le ranime. Le rouge du courant est celui des attaques de boss.
  */
 final class TempleFlame {
-    /** Duree d'une braise en marchant ; ce qu'elle perd par tick en courant. */
-    static final int LIFE = 160, RUNNING = 3;
+    /** Duree d'une flamme en marchant ; ce qu'elle perd par tick en courant ; duree dans la salle des nuages, courir compris. */
+    static final int LIFE = 160, RUNNING = 3, CLOUDS = 900;
+    private static final int REFILL = 160;
     /** Courant d'air : calme, avertissement, souffle. Les deux couloirs soufflent tour a tour. */
     private static final int CALM = 60, WARNING = 40, GUST = 30, CYCLE = CALM + WARNING + GUST;
-    private static final double HALF = 1.5, REACH = 2.7;
+    private static final double HALF = 1.5;
     /** Vitesse a laquelle un souffle emporte le joueur, en blocs par tick. */
     private static final double PUSH = 0.95;
 
-    private static final Map<UUID, Integer> EMBERS = new HashMap<>();
+    /** Joueur vers ce qui reste de sa flamme, de 1 a 0. Seule verite : un flambeau dont le porteur n'est pas ici est eteint ({@code TorchItem}). */
+    private static final Map<UUID, Float> EMBERS = new HashMap<>();
 
     private TempleFlame() {
     }
@@ -51,71 +55,154 @@ final class TempleFlame {
     }
 
     static int life(ServerPlayer player) {
-        return EMBERS.getOrDefault(player.getUUID(), 0);
+        return Math.round(100 * EMBERS.getOrDefault(player.getUUID(), 0f));
     }
 
-    /** Clic sur le premier brasero ou sur un relais. Faux si ce n'en est pas un. */
-    static boolean use(ServerLevel level, TempleData data, ServerPlayer player, BlockPos pos) {
+    static boolean holds(ServerPlayer player) {
+        return player.getInventory().contains(TempleFlame::isTorch);
+    }
+
+    /** Ile d'avant les supports, tant que {@code /rift temple build} n'est pas passe : pas de flambeau a prendre, les vasques s'allument a la main. */
+    static boolean missing(ServerLevel level) {
+        final BlockPos first = TempleLayout.get().stands.getFirst();
+        return level.isLoaded(first) && !level.getBlockState(first).is(TempleContent.TORCH_STAND.get());
+    }
+
+    /** Support, ou feu que le flambeau touche. */
+    static boolean isFire(BlockPos pos) {
         final TempleLayout plan = TempleLayout.get();
-        final int relay = plan.relays.indexOf(pos);
-        if (relay < 0 && !pos.equals(plan.source)) {
+        return pos.equals(plan.source) || pos.equals(plan.cloudSource) || plan.stands.contains(pos) || plan.relays.contains(pos) || plan.cloudFires.contains(pos)
+                || plan.breathFires.contains(pos) || plan.seals.stream().anyMatch(s -> s.contains(pos));
+    }
+
+    /** Clic sur un support ou un feu. Faux si ce n'en est pas un. */
+    static boolean use(ServerLevel level, TempleData data, ServerPlayer player, BlockPos pos) {
+        final BlockState state = level.getBlockState(pos);
+        if (state.is(TempleContent.TORCH_STAND.get())) {
+            stand(level, player, pos, state);
+            return true;
+        }
+        final boolean burning = state.hasProperty(TempleContent.LIT) && state.getValue(TempleContent.LIT);
+        if (!holds(player)) {
+            if (!isFire(pos)) {
+                return false;
+            }
+            if (!TempleTrials.open(level, data, pos)) {
+                hint(level, player);
+                refuse(level, pos);
+            }
+            return true;
+        }
+        if (!burning && !isFire(pos)) {
             return false;
         }
-        if (relay < 0 || data.has("relais_" + relay)) {
-            if (EMBERS.put(player.getUUID(), LIFE) == null) {
-                equip(player);
-                Temple.sound(level, pos, SoundEvents.FIRECHARGE_USE, 0.8f, 1.2f);
+        equip(player);
+        if (burning) {
+            final int relay = TempleLayout.get().relays.indexOf(pos);
+            if (relay >= 0 && carries(player) && !data.has(TempleTrials.FLAME)) {
+                // une flamme ravive un relais qui faiblit
+                data.events.put("relais_" + relay, level.getGameTime());
+                data.setDirty();
             }
-        } else if (!carries(player)) {
-            Temple.particles(level, ParticleTypes.SMOKE, Vec3.atCenterOf(pos).add(0, 0.3, 0), 6, 0.15, 0.01);
-            Temple.sound(level, pos, SoundContent.PUZZLE_WRONG.get(), 0.6f, 0.9f);
+            kindle(level, player, pos);
+        } else if (carries(player) && TempleTrials.light(level, data, pos)) {
+            EMBERS.put(player.getUUID(), 1f);
+        } else if (!TempleTrials.open(level, data, pos)) {
+            refuse(level, pos);
         }
         return true;
     }
 
-    /** La braise passe dans la vasque. */
+    /** Le flambeau quitte son support, ou y retourne. */
+    private static void stand(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
+        final boolean filled = state.getValue(TempleContent.StandBlock.FILLED);
+        if (holds(player)) {
+            if (carries(player)) {
+                equip(player);
+            } else if (!filled) {
+                give(player);
+                level.setBlock(pos, state.setValue(TempleContent.StandBlock.FILLED, true), Block.UPDATE_CLIENTS);
+                Temple.sound(level, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, 1f, 0.8f);
+            } else {
+                equip(player);
+            }
+            return;
+        }
+        if (!filled) {
+            return;
+        }
+        player.getInventory().placeItemBackInInventory(new ItemStack(TempleContent.TEMPLE_TORCH.get()));
+        equip(player);
+        level.setBlock(pos, state.setValue(TempleContent.StandBlock.FILLED, false), Block.UPDATE_CLIENTS);
+        level.scheduleTick(pos, state.getBlock(), REFILL);
+        Temple.sound(level, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1f, 0.8f);
+    }
+
+    private static void kindle(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        final Float before = EMBERS.put(player.getUUID(), 1f);
+        show(player, 1);
+        if (before == null || before < 0.9f) {
+            Temple.sound(level, pos, SoundEvents.FIRECHARGE_USE, 0.8f, 1.2f);
+            Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(pos).add(0, 0.6, 0), 6, 0.2, 0.02);
+        }
+    }
+
+    private static void refuse(ServerLevel level, BlockPos pos) {
+        Temple.particles(level, ParticleTypes.SMOKE, Vec3.atCenterOf(pos).add(0, 0.3, 0), 6, 0.15, 0.01);
+        Temple.sound(level, pos, SoundContent.PUZZLE_WRONG.get(), 0.6f, 0.9f);
+    }
+
+    /** Pas de flamme en main : les supports proches luisent. */
+    static void hint(ServerLevel level, ServerPlayer player) {
+        for (BlockPos p : TempleLayout.get().stands) {
+            if (p.closerThan(player.blockPosition(), 48)) {
+                Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(p).add(0, 0.8, 0), 10, 0.2, 0.02);
+            }
+        }
+    }
+
+    /** Ce joueur peut allumer une vasque. */
+    static boolean ready(ServerLevel level, ServerPlayer player) {
+        return carries(player) || missing(level);
+    }
+
+    /** Reprend le flambeau. */
     static void give(ServerPlayer player) {
         EMBERS.remove(player.getUUID());
         player.getInventory().clearOrCountMatchingItems(TempleFlame::isTorch, -1, player.inventoryMenu.getCraftSlots());
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EmberPayload(player.getId(), 0));
     }
 
     private static boolean isTorch(ItemStack stack) {
         return stack.is(TempleContent.TEMPLE_TORCH.get());
     }
 
-    /** Le flambeau passe dans la main ; ce qu'elle tenait va dans une case libre. Inventaire plein : la braise se porte sans lui. */
+    /** Le flambeau passe dans la main ; ce qu'elle tenait prend sa place. */
     private static void equip(ServerPlayer player) {
         final Inventory bag = player.getInventory();
-        int from = -1;
-        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
-            if (isTorch(bag.items.get(i))) {
-                from = i;
-            }
-        }
         final ItemStack held = player.getMainHandItem();
         if (isTorch(held) || isTorch(player.getOffhandItem())) {
             return;
         }
-        final ItemStack torch = from >= 0 ? bag.items.get(from) : new ItemStack(TempleContent.TEMPLE_TORCH.get());
-        if (from >= 0) {
-            bag.items.set(from, held);
-        } else if (!held.isEmpty()) {
-            final int free = bag.getFreeSlot();
-            if (free < 0) {
+        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+            final ItemStack stack = bag.items.get(i);
+            if (isTorch(stack)) {
+                bag.items.set(i, held);
+                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
                 return;
             }
-            bag.items.set(free, held);
         }
-        player.setItemInHand(InteractionHand.MAIN_HAND, torch);
     }
 
-    private static void mark(ServerPlayer player, int percent) {
+    private static void show(ServerPlayer player, float life) {
+        final int percent = life <= 0 ? 0 : Math.max(1, Math.round(100 * life));
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             final ItemStack stack = player.getInventory().getItem(i);
             if (isTorch(stack)) {
                 stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(percent));
             }
         }
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EmberPayload(player.getId(), percent));
     }
 
     static void tick(ServerLevel level, TempleData data) {
@@ -131,8 +218,8 @@ final class TempleFlame {
         EMBERS.keySet().removeIf(id -> !(level.getPlayerByUUID(id) instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator());
         for (UUID id : List.copyOf(EMBERS.keySet())) {
             final ServerPlayer player = (ServerPlayer) level.getPlayerByUUID(id);
-            int life = EMBERS.get(id) - (player.isSprinting() ? RUNNING : 1);
-            if (player.isInWaterOrRain() || player.getInventory().getFreeSlot() >= 0 && !player.getInventory().contains(TempleFlame::isTorch)) {
+            float life = EMBERS.get(id) - (plan.clouds.contains(player.position()) ? 1f / CLOUDS : (player.isSprinting() ? RUNNING : 1f) / LIFE);
+            if (player.isInWaterOrRain() || !holds(player)) {
                 // noyee, ou flambeau jete
                 life = 0;
             }
@@ -140,40 +227,16 @@ final class TempleFlame {
                 quench(level, player);
                 continue;
             }
-            for (int i = -1; i < plan.relays.size(); i++) {
-                final BlockPos fire = i < 0 ? plan.source : plan.relays.get(i);
-                if (!near(player, fire)) {
-                    continue;
-                }
-                if (i >= 0 && !data.has(TempleTrials.FLAME) && data.has("relais_" + i)) {
-                    // une braise ravive un relais qui faiblit
-                    data.events.put("relais_" + i, level.getGameTime());
-                    data.setDirty();
-                }
-                if (i >= 0 && Temple.start(level, "relais_" + i, 0)) {
-                    Temple.sound(level, fire, SoundContent.BRAZIER_LIGHT.get(), 1.2f, 1.1f);
-                    Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(fire).add(0, 0.6, 0), 16, 0.25, 0.04);
-                } else if (life < LIFE / 2) {
-                    Temple.sound(level, fire, SoundEvents.FIRECHARGE_USE, 0.5f, 1.3f);
-                }
-                life = LIFE;
-            }
             EMBERS.put(id, life);
             if (level.getGameTime() % 4 == 0) {
-                mark(player, Math.max(1, 100 * life / LIFE));
-                PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EmberPayload(player.getId(), 100 * life / LIFE));
+                show(player, life);
             }
         }
     }
 
-    private static boolean near(ServerPlayer player, BlockPos fire) {
-        return Math.abs(player.getY() - fire.getY()) < 3 && Math.hypot(player.getX() - fire.getX() - 0.5, player.getZ() - fire.getZ() - 0.5) < REACH;
-    }
-
     private static void quench(ServerLevel level, ServerPlayer player) {
         EMBERS.remove(player.getUUID());
-        mark(player, 0);
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new EmberPayload(player.getId(), 0));
+        show(player, 0);
         Temple.sound(level, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, 0.8f, 1.1f);
         Temple.particles(level, ParticleTypes.LARGE_SMOKE, player.position().add(player.getLookAngle().multiply(0.5, 0, 0.5)).add(0, 1.1, 0), 8, 0.12, 0.02);
     }

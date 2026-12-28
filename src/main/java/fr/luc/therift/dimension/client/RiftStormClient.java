@@ -34,9 +34,12 @@ public final class RiftStormClient {
     private RiftStormClient() {
     }
 
+    /** Part de la tempete gardee pendant une cinematique : a pleine force, son brouillard cachait tout le paysage montre. */
+    private static final float IN_SCENE = 0.1f;
+
     /** Force de la tempete telle qu'on la ressent a l'endroit de la camera (0 dans un souterrain). */
     static float felt(Level level, float partialTick) {
-        return RiftWeather.storm(level, partialTick) * openSky(partialTick);
+        return RiftWeather.storm(level, partialTick) * openSky(partialTick) * (SceneCamera.shows() ? IN_SCENE : 1f);
     }
 
     /** 1 a l'air libre, 0 dans un souterrain. */

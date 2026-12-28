@@ -4,6 +4,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Fixed a Minecraft bug that could freeze the server while stopping, right after new terrain was generated.
+- Cutscenes that show a place far from you no longer have missing chunks of terrain, with or without Distant Horizons: the terrain now follows the camera.
 - Travel redrawn: the vortex is now a tunnel of real clouds, and at its end a rift grows open on the world you are heading to. You fly through it to arrive.
 - Dungeons and the temple no longer darken during the dark phase: the light fades back in as you enter, and out as you leave.
 - Dungeon training rooms, forest and reefs, keep your progress when you leave, and another player coming in no longer resets them. A failed or abandoned
@@ -12,6 +14,10 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Liquids and ice can no longer be placed in the dungeons and the temple, by bucket, dispenser or Create pipes (Creative excepted).
 - Reactivated Guardian: no more misleading red circle at its feet during the triple quake.
 - Everyone must update: older versions of the mod cannot join.
+- Temple: torches are now picked up unlit from stands and lit, like every brazier, with a right click. The cloud room is deeper and cannot be crossed without
+  bouncing, the lower hall is harder, watchers knock you back, and the glass lantern has real stairs. New scene when the fourth bowl burns: a great fire
+  takes in the middle of the nave. Lighting the summit now shows the village and its cold forge, and the ember heart starts to glow.
+- Rift clouds: walking or hopping on them no longer bounces you around; a real fall always does.
 - **Reef dungeon** (first playable version), one on each large reef island: a temple under a lake. Close the four great valves to empty the lake
   level by level, then find the way down to the hanging arena and the cistern below. Two bosses, the Lagoon Hermit and the Hermit of the Depths.
   The fight mechanics are taught beforehand in small rooms, without a word. New reef blocks, creatures (Moss Crab, Spitting Jar), loot, the

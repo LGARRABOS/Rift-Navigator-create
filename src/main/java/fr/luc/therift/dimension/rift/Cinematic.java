@@ -4,8 +4,10 @@ import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.network.ScenePayload;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -28,11 +30,14 @@ public final class Cinematic {
         ARRIVAL, CROSSING,
         /** Donjon des recifs : le lac se vide, reveil et defaite de chaque Ermite. */
         REEF_LAKE, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY,
-        /** Temple de l'ile de crash : grande porte, montee de la cheminee, sommet embrase ; forge du village rallumee. */
-        ENTRANCE, CLIMB, SUMMIT, FORGE,
+        /** Temple de l'ile de crash : grande porte, montee de la cheminee, sommet embrase ; forge du village rallumee ; grand foyer de la nef. */
+        ENTRANCE, CLIMB, SUMMIT, FORGE, HEARTH,
         /** Naufrage : se joue a chaque fois. */
         WRECK
     }
+
+    /** Scenes ou le serveur agit a heure fixe apres le changement de lieu (sons, etincelles, yeux qui s'allument). */
+    private static final Set<Id> TIMED = EnumSet.of(Id.VICTORY, Id.HERMIT_VICTORY, Id.DEEP_VICTORY, Id.SUMMIT, Id.HEARTH);
 
     /** Repit entre le retour au joueur et la fin de sa protection (ticks). */
     private static final int AFTER = 30;
@@ -43,12 +48,16 @@ public final class Cinematic {
     /** Suite d'une scene au serveur (grille qui tombe, bobines...) ; perdue si le serveur s'arrete, l'etat du monde doit s'en passer. */
     private static final List<Task> LATER = new ArrayList<>();
 
+    /** Suites d'une scene ({@link ScenePayload#more}) : d'autres trajets, meme loin du joueur. */
+    private static final java.util.Map<java.util.UUID, java.util.ArrayDeque<ScenePayload>> NEXT = new java.util.HashMap<>();
+
     private Cinematic() {
     }
 
     static void register() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
             final int now = event.getServer().getTickCount();
+            SceneView.tick(event.getServer());
             for (Task task : List.copyOf(LATER)) {
                 if (task.at() <= now) {
                     LATER.remove(task);
@@ -56,7 +65,11 @@ public final class Cinematic {
                 }
             }
         });
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> LATER.clear());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            LATER.clear();
+            NEXT.clear();
+            SceneView.clear();
+        });
     }
 
     public static void later(ServerLevel level, int ticks, Runnable run) {
@@ -90,10 +103,44 @@ public final class Cinematic {
     public static void play(Collection<ServerPlayer> players, Id id, ScenePayload scene, int wait) {
         for (ServerPlayer player : players) {
             mark(player, id, true);
-            PacketDistributor.sendToPlayer(player, scene);
-            RiftVoice.stage(player, wait + scene.length() + AFTER + (scene.cut() < 0 ? 0 : 2 * SceneView.EXTRA));
+            send(player, TIMED.contains(id) ? scene.onTime() : scene, wait + scene.length() + AFTER);
         }
         TheRift.LOGGER.info("Cinematique {} : {} joueur(s), {} ticks", id, players.size(), scene.length());
+    }
+
+    /**
+     * Lance la scene chez ce joueur, le fige et fait suivre le terrain ; toute scene passe par ici.
+     *
+     * @param ticks duree de sa protection, sans le temps que le client peut garder le noir en plus
+     */
+    public static void send(ServerPlayer player, ScenePayload scene, int ticks) {
+        PacketDistributor.sendToPlayer(player, scene);
+        final boolean strays = SceneView.follow(player, scene);
+        RiftVoice.stage(player, ticks + (scene.cut() >= 0 ? 2 * SceneView.EXTRA : strays ? SceneView.EXTRA : 0));
+    }
+
+    /** {@code first} et les suites sauf la derniere sont {@link ScenePayload#more} : le client reste dans le noir, puis demande la suite. */
+    public static void play(Collection<ServerPlayer> players, Id id, ScenePayload first, List<ScenePayload> then) {
+        play(players, id, first, 0);
+        for (ServerPlayer player : players) {
+            NEXT.put(player.getUUID(), new java.util.ArrayDeque<>(then));
+        }
+    }
+
+    /** Un trajet se termine chez ce joueur. Vrai s'il y en a un autre, envoye tout de suite. */
+    static boolean next(ServerPlayer player) {
+        final java.util.ArrayDeque<ScenePayload> left = NEXT.remove(player.getUUID());
+        final ScenePayload next = left == null || !player.isAlive() ? null : left.poll();
+        if (next == null) {
+            return false;
+        }
+        send(player, next, next.length() + AFTER);
+        NEXT.put(player.getUUID(), left);
+        return true;
+    }
+
+    static void drop(ServerPlayer player) {
+        NEXT.remove(player.getUUID());
     }
 
     /** Rien entre ces deux points, a un demi-bloc pres : ni la camera ni ce qu'elle regarde ne sont dans un mur. */

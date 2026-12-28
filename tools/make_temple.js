@@ -64,6 +64,10 @@ M('heart_plinth', pl(0)); M('heart_plinth_heart', pl(1)); B('heart_plinth', { va
 const fo = (l) => ({ parent: 'minecraft:block/orientable', textures: { front: b('ember_forge_front' + l), side: b('ember_forge_side'), top: b('ember_forge_top' + l) } });
 M('ember_forge', fo('')); M('ember_forge_lit', fo('_lit'));
 B('ember_forge', { variants: Object.fromEntries([['north', 0], ['east', 90], ['south', 180], ['west', 270]].flatMap(([f, y]) => [false, true].map((l) => [`facing=${f},lit=${l}`, { model: b('ember_forge' + (l ? '_lit' : '')), ...(y ? { y } : {}) }]))) });
+// support de flambeau : socle de pierre, bague de laiton, et le flambeau eteint valide par Luc, dresse dedans (source : blockbench/temple/support/temple_torch_stand.bbmodel)
+{ const S = path.join(__dirname, '..', 'blockbench/temple/support/models'); for (const n of ['temple_torch_stand', 'temple_torch_stand_torch']) M(n, JSON.parse(fs.readFileSync(path.join(S, n + '.json'), 'utf8')));
+B('temple_torch_stand', { variants: { 'filled=false': { model: b('temple_torch_stand') }, 'filled=true': { model: b('temple_torch_stand_torch') } } }); I('temple_torch_stand', { parent: b('temple_torch_stand_torch') });
+write(path.join(D, 'therift/loot_table/blocks/temple_torch_stand.json'), { type: 'minecraft:block', pools: [] }); }
 for (const n of ['ember_channel', 'ember_brazier', 'heart_plinth', 'ember_forge']) {
     I(n, { parent: b(n) });
     write(path.join(D, 'therift/loot_table/blocks', n + '.json'), { type: 'minecraft:block', pools: n === 'heart_plinth' || n === 'ember_forge' ? [] : [{ rolls: 1, entries: [{ type: 'minecraft:item', name: 'therift:' + n }], conditions: [{ condition: 'minecraft:survives_explosion' }] }] });
@@ -89,14 +93,15 @@ write(path.join(D, 'therift/loot_table/entities/stone_watcher.json'), { type: 'm
 // le planeur et le grappin ne sortent plus que de la forge
 for (const f of ['crafting/items/rift_glider', 'machine/workshop/rift_grapple']) fs.rmSync(path.join(D, 'therift/recipe', f + '.json'), { force: true });
 const tag = (f, v) => { const p = path.join(D, f + '.json'), o = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : { replace: false, values: [] }; for (const x of v) if (!o.values.includes(x)) o.values.push(x); write(p, o); };
-tag('minecraft/tags/block/mineable/pickaxe', ['ember_channel', 'ember_brazier', 'heart_plinth', 'ember_forge'].map((x) => 'therift:' + x)); tag('therift/tags/block/left_click', ['therift:ember_forge']);
-tag('create/tags/block/non_movable', ['therift:ember_forge', 'therift:heart_plinth']);
+tag('minecraft/tags/block/mineable/pickaxe', ['ember_channel', 'ember_brazier', 'heart_plinth', 'ember_forge', 'temple_torch_stand'].map((x) => 'therift:' + x)); tag('therift/tags/block/left_click', ['therift:ember_forge']);
+tag('create/tags/block/non_movable', ['therift:ember_forge', 'therift:heart_plinth', 'therift:temple_torch_stand']);
 
 // ---------- textes ; ceux des plaques sans virgule ni î, û, â, œ (police therift:title)
 const L = {
     'block.therift.ember_channel': ['Ember Channel', 'Ember Channel'], 'block.therift.ember_brazier': ['Ember Brazier', 'Ember Brazier'],
     'block.therift.heart_plinth': ['Heart Plinth', 'Heart Plinth'], 'block.therift.ember_forge': ['Ember Forge', 'Ember Forge'],
     'item.therift.ember_heart': ['Ember Heart', 'Ember Heart'], 'item.therift.ember_heart.hint': ['Rallume une forge éteinte', 'Relights a cold forge'],
+    'block.therift.temple_torch_stand': ['Temple Torch Stand', 'Temple Torch Stand'],
     'item.therift.temple_torch': ['Temple Torch', 'Temple Torch'],
     'entity.therift.stone_watcher': ['Stone Watcher', 'Stone Watcher'], 'item.therift.stone_watcher_spawn_egg': ['Stone Watcher Spawn Egg', 'Stone Watcher Spawn Egg'],
     'jei.therift.info.rift_glider': ["Se fabrique à la forge de braise de l'atelier du village, une fois rallumée : 6 toiles de dirigeable, 4 bâtons, 2 ficelles. Se répare avec de la toile ou un cristal de faille.", 'Made at the ember forge in the village workshop, once it burns again: 6 airship canvas, 4 sticks, 2 string. Repaired with canvas or a rift crystal.'],

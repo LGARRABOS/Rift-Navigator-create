@@ -132,6 +132,10 @@ final class TempleLayout {
     final List<Draft> drafts = new ArrayList<>();
     final List<Light> road = new ArrayList<>();
     final Shell shell;
+    /** Supports de flambeaux ; feu toujours allume de la salle des nuages, et cette salle. */
+    final List<BlockPos> stands;
+    final BlockPos cloudSource;
+    final net.minecraft.world.phys.AABB clouds;
     final BlockPos source, plinth, belvedere, entrance, nave, forge, chimney;
     /** Cases vides des salles ; les memes avec leurs murs. */
     final Mask rooms, walls;
@@ -238,6 +242,9 @@ final class TempleLayout {
         foot = pos(o.getAsJsonArray("pied"));
         landing = pos(o.getAsJsonArray("montee"));
         source = pos(o.getAsJsonArray("source"));
+        stands = list(o.getAsJsonArray("flambeaux"));
+        cloudSource = pos(o.getAsJsonArray("sourceNuages"));
+        clouds = net.minecraft.world.phys.AABB.encapsulatingFullBlocks(cloudSource.offset(4, 14, 13), cloudSource.offset(-48, -24, -13));
         final JsonArray winds = o.getAsJsonArray("courants");
         for (int i = 0; i + 1 < winds.size(); i += 2) {
             final BlockPos a = pos(winds.get(i).getAsJsonArray()), c = pos(winds.get(i + 1).getAsJsonArray());

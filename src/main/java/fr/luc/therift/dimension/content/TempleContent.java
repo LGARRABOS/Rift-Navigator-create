@@ -64,13 +64,14 @@ public final class TempleContent {
     public static final DeferredBlock<LitBlock> EMBER_CHANNEL = block("ember_channel", () -> new LitBlock(stone().lightLevel(s -> s.getValue(LIT) ? 13 : 0)));
     public static final DeferredBlock<BrazierBlock> EMBER_BRAZIER = block("ember_brazier",
             () -> new BrazierBlock(stone().noOcclusion().lightLevel(s -> s.getValue(LIT) ? 15 : 0)));
+    public static final DeferredBlock<StandBlock> TORCH_STAND = block("temple_torch_stand", () -> new StandBlock(stone().noOcclusion()));
     public static final DeferredBlock<PlinthBlock> HEART_PLINTH = block("heart_plinth", () -> new PlinthBlock(
             stone().strength(-1, 3600000).pushReaction(PushReaction.BLOCK).noOcclusion().lightLevel(s -> s.getValue(HEART) ? 14 : 0)));
     public static final DeferredBlock<ForgeBlock> EMBER_FORGE = block("ember_forge", () -> new ForgeBlock(
             stone().strength(-1, 3600000).pushReaction(PushReaction.BLOCK).lightLevel(s -> s.getValue(LIT) ? 14 : 0)));
     public static final DeferredItem<Item> EMBER_HEART = ITEMS.register("ember_heart",
             () -> new HeartItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
-    /** Prete par le temple : elle porte la braise de la salle de la flamme, et disparait dehors. */
+    /** Prete par le temple : se prend eteint sur un support, s'allume a un feu ({@code temple/TempleFlame}), et disparait dehors. */
     public static final DeferredItem<Item> TEMPLE_TORCH = ITEMS.register("temple_torch", () -> new TorchItem(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<MenuType<?>, MenuType<EmberForgeMenu>> FORGE_MENU = MENUS.register("ember_forge",
             () -> IMenuTypeExtension.create((id, inventory, buf) -> new EmberForgeMenu(id, inventory, buf.readBlockPos())));
@@ -141,16 +142,49 @@ public final class TempleContent {
         }
     }
 
+    /** Support d'un flambeau eteint ; vide, il se regarnit au bout d'un moment. */
+    public static class StandBlock extends Block {
+        public static final BooleanProperty FILLED = BooleanProperty.create("filled");
+        private static final VoxelShape SHAPE = box(3, 0, 3, 13, 16, 13);
+
+        public StandBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(FILLED, true));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FILLED);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            level.setBlock(pos, state.setValue(FILLED, true), UPDATE_CLIENTS);
+        }
+    }
+
     public static class BrazierBlock extends LitBlock {
         private static final VoxelShape SHAPE = box(1, 0, 1, 15, 9, 15);
+        /** Allume, la flamme se vise aussi : un clic dessus passait a travers. On ne marche toujours que sur la coupelle. */
+        private static final VoxelShape FLAME = net.minecraft.world.phys.shapes.Shapes.or(SHAPE, box(4, 9, 4, 12, 16, 12));
 
         public BrazierBlock(Properties properties) {
             super(properties);
         }
 
         @Override
-        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return SHAPE;
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return state.getValue(LIT) ? FLAME : SHAPE;
         }
     }
 
@@ -254,6 +288,9 @@ public final class TempleContent {
             if (level instanceof net.minecraft.server.level.ServerLevel server && entity.tickCount % 20 == 0
                     && !(entity instanceof Player player && player.isCreative()) && !Temple.lends(server, entity.blockPosition())) {
                 stack.shrink(1);
+            } else if (life(stack) > 0 && entity instanceof ServerPlayer player && !fr.luc.therift.dimension.temple.Temple.burns(player)) {
+                // reconnexion, mort, temple refait : la flamme n'existe plus que sur le dessin
+                stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(0));
             }
         }
 

@@ -1239,11 +1239,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
          la scène de victoire ; serveur arrêté au milieu : elle s'ouvre au retour.
        - **La victoire finit sur la tombe** (même jour, demande de Luc : comprendre qu'il faut y aller ; vérifié au serveur et sur dessin, pas vu en jeu) : chute, grille,
          noir court, puis la caméra entre dans le mausolée jusqu'au gisant, qui reste fermé ; poussière, étincelles bleues et grondement dessous, aucun texte.
-         `ScenePayload.cut` = changement de lieu sous le noir. `rift/SceneView` : Minecraft n'envoie et ne dessine que les tronçons autour du joueur ; leur centre
-         se déplace juste assez, dès le début s'il reste 4 tronçons visibles autour du joueur, sinon seulement sous le noir, et revient sous celui de la fin
-         (`ChunkMapMixin`, `ClientChunkCacheMixin`, `LevelRendererMixin`). Le client garde le noir tant que le décor n'est pas dessiné (`SceneCamera.watch`, 2 s
-         de plus au maximum), au changement de lieu et au retour. Premier essai sur un vrai client (murs manquants à 6 et 7) : corrigé, à rejouer. Distance
-         d'affichage trop courte : la scène sans la tombe. À reprendre pour montrer un lieu éloigné.
+         `ScenePayload.cut` = changement de lieu sous le noir. À reprendre pour montrer un lieu éloigné (24 tronçons au plus).
+       - **Terrain manquant (28 décembre 2026, signalé par Luc : des bouts de terrain vides dès que la scène montre un lieu loin du joueur ; mesuré au serveur avec de faux joueurs, pas revu
+         à l'écran ; protocole réseau 20, donc même jar pour tous)** : Minecraft n'envoie et ne dessine que les tronçons autour du joueur, même si la caméra est ailleurs, et Distant Horizons
+         laisse vide autour de la caméra. `rift/SceneView` fait suivre la caméra au centre des tronçons, pour toute scène lancée par `Cinematic.play` ou `Cinematic.send` : **ne jamais envoyer
+         `ScenePayload` autrement**. Chargement d'avance par tickets (`ChunkMapMixin`, `PlayerChunkSenderMixin`, côté client `ClientChunkCacheMixin` et `LevelRendererMixin`). Le noir du début, du
+         changement de lieu et du retour dure tant que le décor n'est pas reçu et dessiné (2 s de plus au maximum). `ScenePausePayload` : le client arrête la scène au changement de lieu, le
+         serveur aussi ; pas pour les scènes de `Cinematic.TIMED`, où le serveur agit à heure fixe. Le client n'a alors plus les tronçons du joueur : `ServerGamePacketListenerMixin` évite
+         l'expulsion pour vol. Distant Horizons commence là où le terrain s'arrête, seulement s'il en manque (`DimensionDistantHorizons.fill`, pas essayé avec un vrai client).
+         Mesuré à 10 tronçons de vue, rangs complets autour de la caméra, au pire (centre resté sur le joueur, puis suivi) : montée du temple 2, 7 ; sommet 0, 11 ; tombe 2, 8 ; victoire de l'Ermite 5, 8.
+         Outils : `C:\Users\garra\work\rift-cine\run-dec` (`y2.py` à `y5.py`).
        - **D'autres cinématiques à prévoir** (demande de Luc) pour les éléments importants à venir : à proposer à Luc avec chaque donjon, boss ou grande étape ;
          la fin d'une scène de victoire montre où aller ensuite.
        - `ScenePayload.Entry` : fondu, coupe nette ou sortie du vortex (la scène commence sous son éclat). Joueur assis à bord : `CameraMixin` annule
@@ -1536,7 +1541,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - `TempleDoor` : porte de 11 x 17 dans la bouche (événement `entree`), qui s'ouvre quand un joueur est devant, 7 s. La bouche est creusée dans la roche, jamais à moins de quatre blocs
          de la peau du visage. Scènes `ENTRANCE` et `CLIMB` (`TempleScene`), une fois par joueur ; ensuite, la montée est courte. `TempleClimb` : arrivé au pied par le passage, le joueur est
          déplacé un tour sous le sommet quand l'écran est noir ; redescendre à pied ne le renvoie pas en haut. Au changement de lieu d'une scène, `SceneCamera` arrête le temps tant que le décor n'est pas
-         dessiné (2 s au plus) : le sommet reste visible près de 3 s même sur un PC lent. Pas pour la tombe du Gardien, lieu lointain que le serveur retire à heure fixe (`SceneView`).
+         dessiné (2 s au plus) : le sommet reste visible près de 3 s même sur un PC lent. Pas pour les scènes de `Cinematic.TIMED`.
        - `TempleTrials` : une vasque ne prend qu'une fois son aile finie. Nuages : trois feux perchés. Flamme : les cinq relais brûlent ensemble (55 s chacun). Veilleurs : trois sceaux au sol que
          seul leur coup de marteau rallume (ils reviennent tant qu'il en manque). Souffle : trois braises à ouvrir au clic, que le grand masque enflamme. Vasque touchée trop tôt : ce qui manque luit.
        - `TempleDoor.missing` (clef de voûte pas en laiton sculpté) : île pas encore mise à jour, les ailes gardent les anciennes règles. Tests : `l3.py` à `l8.py`. `temple_update.js` lit
@@ -1555,6 +1560,26 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - `temple_torch` (`TorchItem`) : ce qui reste de la flamme, sur 100, est dans `custom_model_data` (dessin et barre) ; prêté, il disparaît hors du temple ou jeté. Particules `temple_*`, grand feu `client/SummitFire`.
          Dessins validés par Luc, source `blockbench/temple/{flambeau,souffle,sommet}/*.bbmodel`, copiés par `make_temple.js`.
        - Tout saut des salles se fait en Survie sans équipement : une marche d'un bloc, deux de vide au plus. `temple_update.js` lit cinq anciennes versions (huit au plus) ; la dernière est `v4_tuiles` (commit 7743175). Tests : `m1.py`, `m2.py`, `m3.py`.
+     - **Deuxième essai de Luc (28 décembre 2026, dix captures ; vérifié au serveur avec de faux joueurs, pas vu en jeu ; protocole 20 ; monde déjà exploré : `/rift temple build` à relancer)**,
+       remplace ce qui la contredit ci-dessus :
+       - Flambeau : il se prend **éteint** sur un support (`temple_torch_stand`, `plan.flambeaux`, un par aile au moins, regarni après 8 s), s'allume au clic droit à un feu qui brûle, et allume au clic
+         droit braseros, relais, braises et vasques ; plus rien ne s'allume en s'approchant ni sans flambeau. `TempleFlame.EMBERS` est la seule vérité : un flambeau dessiné allumé sans être dans la
+         table s'éteint (`TorchItem.inventoryTick`), c'était la cause du flambeau impossible à rallumer. Il tient 45 s dans la salle des nuages (`CLOUDS`), qui a son propre feu (`sourceNuages`).
+       - `PUZZLE_SOLVED` seulement à la vasque du fond ; les feux du chemin finis ne donnent qu'une note.
+       - Salle des nuages plus creuse : on tombe de 18 blocs, on ne rejoint aucune tour sans rebondir ; un plongeoir pour la tour du nord. Le pont du retour est en demi-dalles et vraies marches.
+         `RiftCloudBlock` : on se pose sans rebondir après un pas ou un petit saut (`SETTLE`), rebond complet dès une chute de 5 blocs environ. Vaut pour tous les nuages du jeu.
+       - Zone rouge du souffle : elle part de la gueule du masque et gagne la salle. **À reprendre : une zone part de l'endroit d'où vient le danger.**
+       - Salle du bas : cinq veilleurs, deux debout seul (un de plus par joueur, quatre au plus), un autre se lève à chaque chute ; souffle plus fréquent. Les coups des veilleurs repoussent
+         (`StoneWatcher.push`), vers le bord sur l'île du cœur.
+       - Coupole : escalier de demi-dalles accroché au mur, du filet à la corniche puis au balcon du nord (plus de nuages en marches). Le cristal ne revient sur le socle que si plus personne n'a le cœur.
+         Le cœur brille (enchanté) une fois le sommet rallumé, au clic lui aussi (avant, en s'approchant).
+       - Scènes : porte, foyer (`HEARTH`, nouvelle : le grand foyer de la nef prend avec une vraie grande flamme, `SummitFire.HEARTH`, puis la descente s'ouvre), sommet et forge se jouent à chaque fois que
+         la chose arrive, déjà vues ou non ; la montée est entière tant que le sommet est froid. Après le sommet, la caméra montre le village puis la forge froide : scènes **enchaînées**
+         (`ScenePayload.followed`, `Cinematic.play(joueurs, id, première, suites)`), l'écran reste noir entre deux. `/rift temple reset` oublie les scènes du temple pour les joueurs connectés.
+       - Vu au vrai client dans le cloud, puis corrigé : dernier bloc de l'escalier de la coupole, flamme d'un brasero cliquable (`BrazierBlock.FLAME`), veilleur resté dans l'escalier qui revient à son socle
+         (`StoneWatcher.comesBack`), phase sombre et tempête adoucies pendant une cinématique (`RiftSky.IN_SCENE`, `RiftStormClient.IN_SCENE`). `dome.js` refuse maintenant un trou d'un bloc.
+       - Tests : `rift-temple/lot2/n1.py`, `n2.py` ; `saut.js` (joueur simulé dans les blocs, sauts et rebonds) et `dome.js` (escaliers sans saut). `temple_update.js` lit maintenant six anciennes versions ;
+         la dernière est `v5_tuiles` (36e87fc).
    - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
      `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
      (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`
@@ -1579,7 +1604,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        vortex ; la place était à 2 blocs du bord. `BiomeGaze.settling` : tir refusé 50 ticks. Place : sol sur 5 blocs autour (`MARGIN`), 2 faute de mieux, revérifiée
        au moment du rejet, tronçons voisins chargés. `guard` : tombé dans le vide dans les 5 s, il est remis au sol. Aucun sol sûr : il n'est pas déplacé. **Règle** :
        après un déplacement forcé, un paquet du client peut dater d'avant. Tests : `g20.py`, `g21.py` (grappin avec retard), `g22.py` (sol retiré).
-       Vu une fois, non expliqué : serveur de test bloqué à l'arrêt après « Saving worlds » (boucle `ChunkMap.scheduleUnload`) ; pas revu en six arrêts.
+       Serveur bloqué à l'arrêt après « Saving worlds » : défaut de Minecraft (un tronçon retenu par une génération se remet sans fin dans la file de déchargement), corrigé le
+       28 décembre 2026 par `mixin/ChunkMapUnloadMixin` ; 18 arrêts de suite sans blocage, dont plusieurs où des tronçons étaient retenus. `save-all flush` passait par la même boucle.
      - **Rien ne se voit du dehors** (demande de Luc). À l'entrée, l'œil naît dans le ciel : la vitre du ciel se fissure (`client/BrokenSky`), fente de lumière, paupières qui se forment, il s'entrouvre puis
        s'ouvre d'un coup avec une onde (4 s, `GazeClient.eye`, tout suit `Eye.age` ; dessiné après tous les voiles du ciel : une tempête le cachait) ; à la sortie il se referme et se défait. Ombre, cœur et silence de la musique (encore 8 s après,
        `GazeClient.silent`, lu par `RiftMusic`, en Créatif aussi) commencent avec lui. Aperçu avec le vrai code : `prev/PrevBirth.java`, `docs/captures/regard_naissance.png`.

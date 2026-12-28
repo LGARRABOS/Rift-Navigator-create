@@ -66,7 +66,6 @@ public final class ReefScene {
             return;
         }
         Cinematic.play(players, Cinematic.Id.REEF_LAKE, new ScenePayload(keys, LAKE_LENGTH), 0);
-        SceneView.show(level, players, center, 0, LAKE_LENGTH);
     }
 
     /** La voix parle encore a un joueur de l'arene : il dort jusque-la. */
@@ -184,7 +183,6 @@ public final class ReefScene {
                 keys.add(Cinematic.key(length, site.point(g.getX() + 6, g.getY() + 0.5, g.getZ() + 0.4), at.add(0, -0.5, 0)));
             }
             Cinematic.play(seeing, id, new ScenePayload(keys, length, ScenePayload.Entry.CUT, -1, false, BODY), 0);
-            SceneView.show(level, seeing, goal, BODY, length);
         }
         after(level, site, deep, BODY + 50);
     }
