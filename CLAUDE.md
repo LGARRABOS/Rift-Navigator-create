@@ -674,6 +674,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     - **Une ligne pointillée = le premier succès est indispensable au second en jouant normalement** (`NEEDS` de `tools/journey_map.py`) ; un succès libre est rangé par thème, sans ligne. Elle ne s'allume que si les deux
       sont obtenus. On ne bloque jamais un succès parce que le précédent manque.
     - **Nouveau progrès = une place dans `BANDS` de `tools/journey_map.py`** (le script s'arrête sinon), dans `NEEDS` s'il dépend d'un autre, dans `MAIN` s'il est sur le chemin ; nouveau lieu = `PLACES`, `ROADS` et une page.
+    - **Images des lieux (29 décembre 2026, Luc : « le temple ne ressemble pas vraiment à celui in-game » ; vues avec un vrai client dans le cloud, validées par lui sur images)** : temple, village, récifs et forêt sont
+      découpés dans les vrais blocs du jeu, plus jamais redessinés à la main. `blockbench/promo/succes/reels.js`, à relancer après une grosse retouche d'un lieu ; nouveau lieu = pareil.
   - À écrire avec leur contenu : retour à la maison, champs de cristaux, abîme, boss final.
 - **Invasions du village (29 décembre 2026, demande de Luc ; essayées au serveur avec de faux joueurs et vues avec un vrai client dans le cloud, dans la vraie ville, monde neuf et monde déjà exploré, pas encore par lui ;
   nouveaux blocs et entité, donc même jar pour tous)** : les monstres des biomes captifs attaquent le village pour étendre leur territoire. Attaque perdue = « un quartier pris, à libérer » ;

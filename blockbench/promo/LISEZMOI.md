@@ -12,4 +12,4 @@ Si la faille change : relancer `faille.js` puis `visuels.py`.
 
 ## Écran des succès (`succes/`)
 
-`iles.js` dessine les îles, `prev.py` les compose, `textures.py <dépôt>` écrit les images du jeu dans `textures/gui/journey`. `ecran.py` : la maquette. Mêmes fichiers voisins que pour les visuels.
+`reels.js` découpe le temple, le village, les récifs et la forêt dans leurs vrais blocs (`reel.js` lit les tuiles de l'île de départ, `mca.js` un monde sauvegardé, `decoupe.js` taille l'île) ; `iles.js` ne dessine plus que l'île inconnue ; `prev.py` les compose, `textures.py <dépôt>` écrit les images du jeu dans `textures/gui/journey`. `ecran.py` : la maquette. Mêmes fichiers voisins que pour les visuels. Après une retouche du temple ou du village : `node reels.js temple village`, `prev.py`, `textures.py`.

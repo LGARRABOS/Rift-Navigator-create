@@ -8,7 +8,7 @@ def save(im,n,w=None):
         a=np.asarray(im).astype(np.float32);p=a.copy();p[...,:3]*=p[...,3:]/255;h=round(im.height*w/im.width)
         p=np.stack([np.asarray(Image.fromarray(p[...,i]).resize((w,h),Image.LANCZOS)) for i in range(4)],-1);al=np.clip(p[...,3:],0,255);p[...,:3]/=np.maximum(al,1)/255;p[...,3:]=al;im=Image.fromarray(p.clip(0,255).astype('uint8'))
     im.save(O+n+'.png',optimize=True);print(n,im.size,os.path.getsize(O+n+'.png')//1024,'ko')
-for n in('village','temple','reef','forest'):save(Image.open(f'sp/{n}.png'),n)
+for n,w in dict(village=1150,temple=1040,reef=1200,forest=1000).items():save(Image.open(f'sp/{n}.png'),n,w)
 c=np.asarray(Image.open('sp/crystal.png')).astype(float);c[...,:3]=c[...,:3]*.38+np.array([98,56,158])*.62;c[...,3]*=.9;save(Image.fromarray(c.astype('uint8')),'unknown',400)
 save(Image.open(PR+'baleine_profil.png'),'whale',620);save(Image.open(PR+'baleine_troisq.png'),'whale_close',900);save(Image.open(PR+'element_ship.png'),'ship',900)
 # cadres : colonnes etape, objectif, defi (petit puis grand) ; lignes obtenu, prochain, a faire

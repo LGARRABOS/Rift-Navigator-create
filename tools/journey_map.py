@@ -5,10 +5,10 @@
 # lieu, dans l'ordre du voyage : image (rift : la faille du jeu), milieu et largeur sur la carte, milieu de sa plaque, largeur sur sa page, noms
 PLACES = {
     "arrival": ("rift", 190, 290, 210, (190, 480), 600, "L'arrivée", "The arrival"),
-    "temple": ("temple", 735, 335, 325, (745, 615), 500, "Le temple", "The temple"),
-    "village": ("village", 365, 755, 480, (365, 970), 690, "Le village", "The village"),
-    "reefs": ("reef", 1090, 725, 500, (1090, 970), 690, "Les récifs", "The reefs"),
-    "forest": ("forest", 1530, 370, 390, (1530, 680), 540, "La forêt pétrifiée", "The petrified forest"),
+    "temple": ("temple", 745, 325, 425, (745, 615), 680, "Le temple", "The temple"),
+    "village": ("village", 365, 775, 560, (365, 970), 725, "Le village", "The village"),
+    "reefs": ("reef", 1090, 706, 500, (1090, 985), 700, "Les récifs", "The reefs"),
+    "forest": ("forest", 1530, 385, 440, (1530, 680), 545, "La forêt pétrifiée", "The petrified forest"),
 }
 # route de la carte : detours entre la plaque du lieu d'avant et celle-ci
 ROADS = {"temple": [(460, 565)], "village": [(800, 740), (710, 880)], "reefs": [(730, 1000)], "forest": [(1370, 930), (1500, 810)]}
