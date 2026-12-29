@@ -160,8 +160,8 @@ public final class DimensionCommands {
     private static int giants(CommandContext<CommandSourceStack> ctx) {
         final CommandSourceStack source = ctx.getSource();
         final BlockPos at = BlockPos.containing(source.getPosition());
-        final int ci = Math.floorDiv(at.getX(), fr.luc.therift.dimension.world.GiantIslands.CELL);
-        final int cj = Math.floorDiv(at.getZ(), fr.luc.therift.dimension.world.GiantIslands.CELL);
+        final int ci = fr.luc.therift.dimension.world.GiantIslands.cellX(at.getX());
+        final int cj = fr.luc.therift.dimension.world.GiantIslands.cellZ(at.getZ());
         final java.util.List<fr.luc.therift.dimension.world.GiantIslands.Island> list = new java.util.ArrayList<>();
         for (int i = ci - 2; i <= ci + 2; i++) {
             for (int j = cj - 2; j <= cj + 2; j++) {

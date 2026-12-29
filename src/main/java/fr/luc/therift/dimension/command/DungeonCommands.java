@@ -48,7 +48,7 @@ public final class DungeonCommands {
     static DungeonSite closest(BlockPos at) {
         DungeonSite best = null;
         double distance = Double.MAX_VALUE;
-        final int ci = Math.floorDiv(at.getX(), GiantIslands.CELL), cj = Math.floorDiv(at.getZ(), GiantIslands.CELL);
+        final int ci = GiantIslands.cellX(at.getX()), cj = GiantIslands.cellZ(at.getZ());
         for (int i = ci - 4; i <= ci + 4; i++) {
             for (int j = cj - 4; j <= cj + 4; j++) {
                 final DungeonSite site = DungeonSite.of(GiantIslands.inCell(i, j));

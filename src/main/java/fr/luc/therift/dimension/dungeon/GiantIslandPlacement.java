@@ -7,6 +7,7 @@ import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.Optional;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
@@ -37,13 +38,31 @@ public final class GiantIslandPlacement extends RandomSpreadStructurePlacement {
 
     @Override
     public ChunkPos getPotentialStructureChunk(long seed, int x, int z) {
-        final int i = Math.floorDiv(x, CELL_CHUNKS), j = Math.floorDiv(z, CELL_CHUNKS);
+        return chunk(GiantIslands.cellX(x * 16), GiantIslands.cellZ(z * 16));
+    }
+
+    private ChunkPos chunk(int i, int j) {
         final GiantIslands.Island island = GiantIslands.inCell(i, j);
         final var site = reefShore ? fr.luc.therift.dimension.reef.ReefSite.of(island) : null;
         if (site != null) {
             return site.chunk();
         }
-        return island == null ? new ChunkPos(i * CELL_CHUNKS, j * CELL_CHUNKS) : new ChunkPos(island.x() >> 4, island.z() >> 4);
+        return island == null ? new ChunkPos(GiantIslands.corner(i, j)) : new ChunkPos(island.x() >> 4, island.z() >> 4);
+    }
+
+    /** Le site des recifs, au bord de l'ile, peut tomber dans la case d'a cote. */
+    @Override
+    protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int x, int z) {
+        final int ci = GiantIslands.cellX(x * 16), cj = GiantIslands.cellZ(z * 16);
+        for (int i = ci - 1; i <= ci + 1; i++) {
+            for (int j = cj - 1; j <= cj + 1; j++) {
+                final ChunkPos at = chunk(i, j);
+                if (at.x == x && at.z == z) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Override

@@ -96,6 +96,7 @@ DIMENSION = {
 
 NOISES = {
     'island_mask': (-7, [1.0, 1.0, 0.5, 0.25]),       # plan des iles ordinaires (~128 blocs ; -8 = trop grandes)
+    'island_broad': (-8, [1.0, 0.7, 0.5, 0.25]),      # plan des grandes iles ordinaires, dose par WorldCharacter
     'island_edge': (-5, [1.0, 0.5]),                  # bords decoupes des grandes iles
     'islets': (-4, [1.0, 0.5]),                       # ilots, seulement pres des bords des grandes iles
     'surface_base': (-10, [1.0, 0.5]),                # hauteur moyenne des iles (~1 000 blocs)
@@ -176,8 +177,11 @@ DENSITY = {
     'giant_weight': {'type': 'minecraft:cache_2d', 'argument': {'type': f'{NS}:giant_terrain', 'field': 'weight'}},
     'giant_surface': {'type': 'minecraft:cache_2d', 'argument': {'type': f'{NS}:giant_terrain', 'field': 'surface'}},
     'giant_sharp': {'type': 'minecraft:cache_2d', 'argument': {'type': f'{NS}:giant_terrain', 'field': 'sharp'}},
+    # caractere des iles ordinaires, par monde et par region (WorldCharacter.java) : terre, hauteur, relief
+    **{f'character_{f}': {'type': 'minecraft:cache_2d', 'argument': {'type': f'{NS}:world_character', 'field': f}}
+       for f in ('land', 'narrow', 'broad', 'height', 'relief')},
     # iles ordinaires, ecartees a ~150 blocs des tres grandes iles, puis reunion avec celles-ci
-    'big': fmax(add(flat('island_mask'), mul(0.12, flat('island_edge')), -ISLAND_LEVEL,
+    'big': fmax(add(mul(ref('character_narrow'), flat('island_mask')), mul(ref('character_broad'), flat('island_broad')), mul(0.12, flat('island_edge')), -ISLAND_LEVEL, ref('character_land'),
                     mul(-3.0, fmax(add(ref('giant'), 0.3), 0.0)),
                     {'type': f'{NS}:crash_island_mask'}),
                 mul(0.8, ref('giant'))),
@@ -187,12 +191,12 @@ DENSITY = {
     'mask': fmax(ref('big'), add(mul(add(flat('islets'), ISLET_LEVEL), ref('coast')), ref('coast'), -1.0)),
     # surface : niveau moyen 100 +/- 25, bombee vers le milieu des iles, collines
     # sur les tres grandes iles, melangee avec la surface de GiantTerrain
-    'surface': add(mul(add(100.0, mul(25.0, flat('surface_base')), mul(30.0, clamp(ref('big'), 0.0, 1.0)),
-                           mul(20.0, flat('hills')),
+    'surface': add(mul(add(100.0, mul(25.0, flat('surface_base')), ref('character_height'), mul(30.0, clamp(ref('big'), 0.0, 1.0)),
+                           mul(ref('character_relief'), add(mul(20.0, flat('hills')),
                            # buttes et pitons (demande de Luc du 22/12/2026 : « manque de relief, ca fait plat »),
                            # seulement a l'interieur des iles
                            mul(mul(34.0, clamp(add(flat('peaks'), -0.2), 0.0, 1.0)),
-                               clamp(mul(5.0, ref('big')), 0.0, 1.0))),
+                               clamp(mul(5.0, ref('big')), 0.0, 1.0))))),
                        add(1.0, mul(-1.0, ref('giant_weight')))),
                    mul(ref('giant_weight'), ref('giant_surface'))),
     # epaisseur : 6 blocs au bord, jusqu'a 140 au milieu (dessous en cone), stalactites

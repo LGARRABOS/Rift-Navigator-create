@@ -87,7 +87,7 @@ final class BiomeCommands {
         final ServerPlayer player = ctx.getSource().getPlayerOrException();
         final ServerLevel rift = ctx.getSource().getServer().getLevel(RiftWorld.LEVEL);
         final Vec3 from = ctx.getSource().getPosition();
-        final int ci = Math.floorDiv((int) from.x, GiantIslands.CELL), cj = Math.floorDiv((int) from.z, GiantIslands.CELL);
+        final int ci = GiantIslands.cellX((int) from.x), cj = GiantIslands.cellZ((int) from.z);
         final List<Island> islands = Stream.iterate(0, n -> n + 1).limit(81)
                 .map(n -> GiantIslands.inCell(ci - 4 + n % 9, cj - 4 + n / 9)).filter(i -> i != null && i.kind() == kind)
                 .sorted(java.util.Comparator.comparingDouble(i -> Math.hypot(i.x() - from.x, i.z() - from.z))).toList();

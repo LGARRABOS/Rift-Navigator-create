@@ -136,6 +136,7 @@ public final class RiftWorld {
         DENSITY.register("crash_island_mask", () -> CrashIslandMask.MAP_CODEC);
         DENSITY.register("giant_islands", () -> GiantIslandDensity.MAP_CODEC);
         DENSITY.register("giant_terrain", () -> GiantTerrain.MAP_CODEC);
+        DENSITY.register("world_character", () -> WorldCharacter.MAP_CODEC);
         BIOME_SOURCES.register("rift", () -> RiftBiomeSource.CODEC);
     }
 

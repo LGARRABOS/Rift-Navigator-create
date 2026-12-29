@@ -211,7 +211,7 @@ public final class BiomeGaze {
     }
 
     private static List<Island> around(Player player, Vec3 at) {
-        final int ci = Math.floorDiv((int) Math.floor(at.x), GiantIslands.CELL), cj = Math.floorDiv((int) Math.floor(at.z), GiantIslands.CELL);
+        final int ci = GiantIslands.cellX((int) Math.floor(at.x)), cj = GiantIslands.cellZ((int) Math.floor(at.z));
         final List<Island> closed = new ArrayList<>();
         for (int i = ci - 1; i <= ci + 1; i++) {
             for (int j = cj - 1; j <= cj + 1; j++) {

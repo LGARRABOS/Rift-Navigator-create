@@ -59,7 +59,7 @@ public final class Guide {
 
     @Nullable
     private static BlockPos nearest(ServerPlayer player, Function<GiantIslands.Island, BlockPos> entrance) {
-        final int ci = Math.floorDiv(player.getBlockX(), GiantIslands.CELL), cj = Math.floorDiv(player.getBlockZ(), GiantIslands.CELL);
+        final int ci = GiantIslands.cellX(player.getBlockX()), cj = GiantIslands.cellZ(player.getBlockZ());
         BlockPos best = null;
         for (int i = ci - REACH; i <= ci + REACH; i++) {
             for (int j = cj - REACH; j <= cj + REACH; j++) {

@@ -584,6 +584,14 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - Vérifié au serveur, monde neuf, graine 2026 : malle, boussole à chaque étape, forge rallumée, Ermite des lagons battu, forêt ouverte et entrée sans rejet, Gardien battu, plus rien à
     montrer ensuite ; monde sans le fichier : îles au hasard comme avant. Boussole et réveil de l'Ermite vus avec un vrai client. Trajets calculés sur le terrain généré (planeur puis grappin, avec
     marge) : possibles. Temple et énigmes pas rejoués, téléportations entre les étapes, trajets pas volés par un vrai joueur, combats faits par un faux joueur très résistant.
+- **Mondes plus variés (29 décembre 2026, demande de Luc : « ne pas voir deux fois le même monde » ; vérifié au serveur et sur cartes, pas vu en jeu ; protocole réseau 22, donc même jar pour
+  tous)** : la graine comptait, mais une île géante restait au milieu d'une case fixe de 2 048 blocs, donc toujours dans les quatre mêmes diagonales autour du départ.
+  - `GiantIslands` : quadrillage décalé par la graine, île n'importe où dans sa case, 1 500 blocs entre deux centres (1 250 au moins), rayon 365 à 500, contour `Shape` (envoyé au client pour le regard). **Trouver une
+    case par `GiantIslands.cellX` / `cellZ`, jamais en divisant par `CELL`** ; un donjon au bord de son île peut tomber dans la case d'à côté (`GiantIslandPlacement`). Premier récif puis forêt : règle gardée.
+  - `WorldCharacter` (densités `character_*`) : par monde et par région, nombre, taille (`island_broad`), hauteur et relief des îles ordinaires.
+  - Seulement dans un monde où The Rift n'a jamais été généré (`<monde>/therift/scattered_islands`, `RiftOpening`) ; ailleurs, terrain identique à avant, mesuré. Effacer la dimension d'un monde fait donc changer ses îles.
+  - Mesuré sur 5 000 graines : premier récif dans toutes les directions, centre à 1 427 blocs (médiane), 1 948 (99 %) ; forêt ensuite à 1 633 et 2 260. Vides à franchir pas plus larges qu'avant (10 graines). Même temps de génération.
+  - Toujours pareils d'un monde à l'autre : île de départ, temple, village, plan de chaque donjon (orientation et tirages à part).
 - **Progrès (29 décembre 2026, demande de Luc, parcours validé par lui ; vérifiés au serveur avec un faux joueur, écran vu avec un vrai client dans le cloud, pas encore joués par lui)** : 53 progrès
   en trois onglets, aventure (jusqu'au Gardien réactivé), vie, navigation. Une ligne droite à suivre, des branches facultatives autour, aucun objet donné, aucune solution dans les textes.
   - `tools/make_advancements.py` écrit tout (données, textes, place de chacun) : le modifier, jamais les JSON. Dans le code, `dimension/progress/Milestones.award(joueur, "onglet/nom")` au bon moment ;
