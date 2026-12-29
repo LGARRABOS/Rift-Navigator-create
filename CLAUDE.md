@@ -1275,11 +1275,14 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - `ReefDungeon.clouds` (banc de nuages sous les arènes), `bury` (sable, éboulis, lierre au pied des murs), `vestibule` (entrée du premier boss).
        - Vérifié avec un vrai client dans le cloud : monde neuf et monde déjà exploré, vidage complet, vantaux, réveil du premier boss, arène étanche.
          Pas vu : combat complet, plusieurs joueurs, sons.
-     - **Muraille fermée, quartiers et écluse (29 décembre 2026, demandes de Luc ; vérifié au serveur et avec un vrai client dans le cloud, pas encore revu par lui)** :
-       - `ReefWall` : tracé fermé par site (carré arrondi reculé de 8 blocs du vide), `at` = distance signée (positive dehors), source unique de l'emprise
-         (`ReefRelief.beyond`, `ReefSite.owns`). Front de mer plus bas au bord du vide, colonnade ouverte (`portico`) là où le lac le touche presque ; pas de porte sur le vide.
+     - **Muraille, quartiers et écluse (29 décembre 2026, demandes de Luc ; vérifié au serveur et avec un vrai client dans le cloud, pas encore revu par lui)** :
+       - `ReefWall` : carré arrondi par site ; la muraille va jusqu'au bord de l'île et s'y arrête par une tour (`ends`, demande de Luc du même soir : pas de
+         mur le long du vide). Au-dessus du vide le tracé continue sans mur (`open`), pour savoir ce qu'elle entoure : `at` = distance signée (positive dehors),
+         source unique de l'emprise (`ReefRelief.beyond`, `ReefSite.owns`). Pas de porte sur le vide.
+       - Relief : les bosses du sol (`ReefRelief.land`) s'effacent avant les limites carrées du village et des jardins, et la côte y ondule (`ReefSite.value`) ;
+         toute hauteur donnée « dans un rectangle » dessine une marche droite. Bassin rond au pied de la cascade (`landing`). Maison isolée : `settle` met le sol à niveau.
        - Terrains nus (`quarters`) : promenade, théâtre, maisons, rotondes, bassins, vergers, massifs de corail.
-       - Le grappin s'éteint sur la muraille et tout ce qu'elle entoure (`ReefRules.isInside`), jusqu'à 60 blocs au-dessus du sol.
+       - Le grappin s'éteint sur la muraille, tout ce qu'elle entoure et l'arrière du temple (`ReefRules.isInside`), jusqu'à 60 blocs au-dessus du sol.
        - Puits de verre de la façade supprimé. Entrée derrière la cascade de la 4e terrasse (`lock`) : trois bassins (`basins`, `basinValves`, niveaux 0 à 3) à régler
          comme la mosaïque d'en face (`basinGoal`, tiré de la graine) ; l'eau monte de 15 blocs (`ReefWorks.LIFT`), porte le joueur (`carry`, accroupi = redescendre)
          et ouvre la porte `source` du temple. Anciens mondes : ouverte dès qu'une leçon ou une vanne est faite (`isSourceOpen`).

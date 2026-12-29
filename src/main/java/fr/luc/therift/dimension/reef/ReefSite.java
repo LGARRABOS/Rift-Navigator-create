@@ -67,7 +67,8 @@ public record ReefSite(int cx, int cz, int turn, long seed) {
      */
     double value(int x, int z) {
         final BlockPos w = toWorld(x, 0, z);
-        final double floor = 0.14 - 0.009 * ReefRelief.monuments(x, z), coast = GiantIslands.value(w.getX(), w.getZ());
+        // la cote ne suit pas le contour, carre, du village : elle n'avance jamais sous lui, seulement au-dela
+        final double floor = 0.14 - 0.009 * (ReefRelief.monuments(x, z) - 11 * (0.5 + 0.5 * GiantTerrain.noise(x, z, 19, 904))), coast = GiantIslands.value(w.getX(), w.getZ());
         return Math.min(edge(bay(x, z, seed)), Math.max(coast, floor));
     }
 

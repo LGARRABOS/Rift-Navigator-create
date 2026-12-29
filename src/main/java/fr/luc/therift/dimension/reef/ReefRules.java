@@ -107,6 +107,6 @@ public final class ReefRules {
             return false;
         }
         final BlockPos p = site.toLocal(pos);
-        return ReefWall.of(site).at(p.getX(), p.getZ()) < 5 || Math.hypot(p.getX(), p.getZ()) < ReefSite.GROUND - 10 || Math.hypot(p.getX() - ReefDungeon.AX, p.getZ() - ReefDungeon.AZ) < ReefDungeon.AR + 8 || room(site, p);
+        return ReefWall.of(site).at(p.getX(), p.getZ()) < 5 || ReefRelief.gardens(p.getX(), p.getZ()) < 5 || Math.hypot(p.getX(), p.getZ()) < ReefSite.GROUND - 10 || Math.hypot(p.getX() - ReefDungeon.AX, p.getZ() - ReefDungeon.AZ) < ReefDungeon.AR + 8 || room(site, p);
     }
 }

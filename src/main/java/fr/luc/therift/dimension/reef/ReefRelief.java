@@ -65,14 +65,15 @@ final class ReefRelief {
         if (d > 230) {
             return natural;
         }
-        final double lake = Math.hypot(x, z), near = monuments(x, z), k = Math.min(smooth((d - 94) / 22), smooth((near - 3) / 26));
+        // bords irreguliers : a distance egale d'un monument carre, les marches du sol dessinaient son contour (Luc, 29 decembre 2026)
+        final double lake = Math.hypot(x, z), straight = monuments(x, z), near = straight + 12 * (noise(x, z, 13, 101) - 0.5) * Math.min(1, straight / 8);
+        final double pool = Math.hypot(x - ReefDungeon.GARDEN, z - GZ1), k = Math.min(smooth((d - 94) / 22), smooth((near - 3) / 26));
         double flat = SURFACE + 0.5;
         if (lake > ReefDungeon.R + 16 && near > 0) {
-            flat += Math.max(0, (noise(x, z, 24, 8) - 0.4) * 10 * Math.min(1, (lake - ReefDungeon.R - 16) / 24)) * smooth(near / 10);
+            flat += Math.max(0, (noise(x, z, 24, 8) - 0.4) * 10 * Math.min(1, (lake - ReefDungeon.R - 16) / 24)) * smooth((near - 5) / 20) * smooth((pool - 14) / 16);
         }
-        if (city(x, z) == 0) {
-            flat += 2.2 * (noise(x, z, 15, 96) - 0.45); // la ville n'est pas sur une dalle
-        }
+        // la ville n'est pas sur une dalle ; la butte s'efface avant ses limites et avant la promenade du lac, sinon elle finissait en marche droite
+        flat += 2.2 * (noise(x, z, 15, 96) - 0.45) * smooth(1 - city(x, z) / 16) * smooth((lake - ReefDungeon.R - 9) / 14);
         double top = flat + (natural - flat) * k;
         // la colline monte contre le dos et les flancs des jardins, et enterre a moitie le temple de la source
         if (gardens(x, z) > 0) {
@@ -84,7 +85,8 @@ final class ReefRelief {
             // jamais plus haut que la terrasse voisine : la terre entrait dans les jardins ; et rien contre les deux premieres, cote lac
             high = Math.min(high, SURFACE + Mth.clamp((-41 - z) / 6.0, 0, 6) * 5 - 0.6 + Math.min(g, z < GZ0 ? t + 5 : g) * 1.3);
             // le pied s'etale au lieu de finir en arete
-            top = high > top + 6 ? high : high < top - 6 ? top : top + Mth.square(high - top + 6) / 24;
+            final double hill = high > top + 6 ? high : high < top - 6 ? top : top + Mth.square(high - top + 6) / 24;
+            top += (hill - top) * smooth((GZ1 + 1 - z) / 8); // rien devant la premiere terrasse, cote lac
         }
         return top;
     }
