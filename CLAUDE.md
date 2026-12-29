@@ -2108,6 +2108,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 
 ## Compiler / tester
 
+- **Sodium (29 décembre 2026, bugs vus en tournant le trailer, corrigés à la demande de Luc ; vérifié avec un vrai client dans le cloud, avec et sans Sodium)** :
+  un mixin de `LevelRenderer` qui touche `setupRender` doit avoir une priorité au-dessus de 1000 (Sodium remplace la méthode, le jeu ne démarrait plus même avec
+  `require = 0`). Au dessin d'un bloc, Sodium renvoie de l'air pour les blocs trop loin de son tronçon : `ReefWater.isWet` demande alors au monde.
+
 - Page d'accueil GitHub (27 décembre 2026, demande de Luc) : `README.md` (anglais) et `README.fr.md` (français) disent la même chose, à changer
   ensemble ; images dans `docs/readme`. Les protocoles de test (« README » dans l'historique ci-dessus) sont dans `docs/tests-en-jeu.md`.
   Tableau d'avancement à mettre à jour à chaque donjon ou étape finie.

@@ -19,9 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Pendant une cinematique qui montre un lieu eloigne, dessine aussi ses troncons ({@code rift/SceneView}). Facultatif : un mod de rendu qui
- * remplace cette methode suit deja la camera.
+ * remplace cette methode suit deja la camera. Priorite 1500 : Sodium remplace la methode avec 1000, a egalite le jeu ne demarre pas.
  */
-@Mixin(LevelRenderer.class)
+@Mixin(value = LevelRenderer.class, priority = 1500)
 abstract class LevelRendererMixin implements SectionWatch {
     @Shadow
     @Final

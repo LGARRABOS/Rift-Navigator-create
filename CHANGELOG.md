@@ -4,6 +4,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Fixed: the game did not start when Sodium was installed, and reef waterfalls had dark bands every 16 blocks with it.
 - A small ruined town now surrounds the airship: ten quarters, each with its own use (trading, repairs, healing, meals, crates, ore, crops, forecasts, watch, wood).
   On an already explored world, run `/rift temple build` once.
 - Village invasions: once the forge is lit, monsters from the captured biomes attack a quarter shortly before some dark phases. A lost quarter is taken over and can

@@ -164,10 +164,19 @@ final class ReefWater {
             return 0;
         }
         int d = 1;
-        while (d < DEEPEST && isWater(getter.getBlockState(at.set(x, y - d - 1, z)))) {
+        while (d < DEEPEST && isWet(getter, at.set(x, y - d - 1, z))) {
             d += 2;
         }
-        return d < DEEPEST && isWater(getter.getBlockState(at.set(x, y - d, z))) ? d + 1 : d;
+        return d < DEEPEST && isWet(getter, at.set(x, y - d, z)) ? d + 1 : d;
+    }
+
+    /** Sodium ne donne que les blocs proches du troncon dessine, et de l'air plus loin : on demande alors au monde. */
+    private static boolean isWet(BlockAndTintGetter getter, BlockPos at) {
+        if (isWater(getter.getBlockState(at))) {
+            return true;
+        }
+        final Level level = Minecraft.getInstance().level;
+        return level != null && isWater(level.getBlockState(at));
     }
 
     /** Larges plages un peu plus sombres, sans rapport avec le dessin : la repetition se voit moins. */
