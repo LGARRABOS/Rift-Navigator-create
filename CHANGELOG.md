@@ -8,6 +8,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   On an already explored world, run `/rift temple build` once.
 - Village invasions: once the forge is lit, monsters from the captured biomes attack a quarter shortly before some dark phases. A lost quarter is taken over and can
   be freed at any time. After the Sylvan Guardian, the crystal fields attack too: they take nothing, they hunt the players. Attacks scale with the players present and the last dungeon beaten, and never come for idle players or players in a dungeon.
+- Village invasions have their own music: one track for attacks on a quarter, one for the hunt that follows the Sylvan Guardian.
 - Village invasions reworked after the first tests:
   - Invaders now come out of a real breach that tears open from the ground and closes behind them.
   - A lost quarter is clearly overgrown, and one of its buildings becomes the invaders' stronghold. It keeps producing monsters while you are there: slay the
