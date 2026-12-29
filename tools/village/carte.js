@@ -1,14 +1,16 @@
-// Carte des neuf quartiers pour les invasions : data/therift/village/quarters.json, en coordonnees de l'ile. Coeur, cases du service, places
+// Carte des dix quartiers pour les invasions : data/therift/village/quarters.json, en coordonnees de l'ile. Coeur, cases du service, places
 // d'arrivee des failles et acces sont cherches sur les blocs poses, a pied comme un joueur ou un monstre : une place qui manque arrete le script.
 'use strict';
 const VIDE=/_grass$|flower|carpet$|ivy$|roots|leaves$|_door$|rail$|candle|cobweb|mushroom$|sprouts|wheat$|berries$|shadow_roots$|_bush$|fence_gate$|structure_block/,BAS=/fence$|_wall$|pane$|lantern$|chain$|cluster|ladder|brazier|campfire|water$|_lamp$/;
 /** Reperes de chaque quartier : service, demi-axes de sa zone et cases du service cherchees au plus pres. */
-const Q={market:['trade','marche',[24,31]],gardens:['growth','jardins',[24,30]],watch:['lookout','guet',[42,28]],observatory:['forecast','observatoire',[28,26]],port:['salvage','port',[32,40]],artisans:['repair','artisans',[38,30]],chapel:['healing','chapelle',[38,24]],quarry:['ore','carriere',[28,24]],inn:['meal','auberge',[28,34]]};
-const CENTRES={market:[24,94],gardens:[78,56],watch:[134,50],observatory:[202,56],port:[230,114],artisans:[172,170],chapel:[104,178],quarry:[84,207],inn:[40,146]};
+const Q={market:['trade','marche',[24,31]],gardens:['growth','jardins',[24,30]],watch:['lookout','guet',[42,28]],observatory:['forecast','observatoire',[28,26]],port:['salvage','port',[32,40]],artisans:['repair','artisans',[38,30]],chapel:['healing','chapelle',[38,24]],quarry:['ore','carriere',[28,24]],inn:['meal','auberge',[28,34]],lumber:['timber','bois',[24,22]]};
+const CENTRES={market:[24,94],gardens:[78,56],watch:[134,50],observatory:[202,56],port:[230,114],artisans:[172,170],chapel:[104,178],quarry:[84,207],inn:[40,146],lumber:[42,22]};
+/** Batiment ou les envahisseurs s'installent, un par quartier : boite, place de la greffe et case devant la porte cherchees au plus pres. */
+const QG={market:[[29,40,102,43,60,116],[37,41,109],[36,41,100]],gardens:[[77,43,54,93,52,62],[85,44,58],[74,44,58]],watch:[[119,45,37,133,85,51],[126,46,47],[126,45,54]],observatory:[[190,45,41,208,65,61],[205,46,54],[198,46,64]],port:[[218,44,77,232,58,105],[225,45,90],[225,44,108]],artisans:[[147,45,163,156,60,171],[151,46,167],[159,46,167]],chapel:[[94,46,174,120,62,186],[107,47,180],[91,47,180]],quarry:[[81,46,211,87,51,218],[84,47,215],[84,47,208]],inn:[[20,42,137,31,58,151],[25,44,144],[34,43,142]],lumber:[[27,42,1,39,56,15],[36,43,11],[33,40,20]]};
 module.exports=function carte(g,S,nef,avant){
  // bloc temoin, enfoui sous la tour du guet : tant qu'il n'y est pas, ce monde n'a pas encore la ville
  const preuve={p:[126,S.guet[1]-4,44],b:'therift:polished_rift_slate'};g.set(...preuve.p,preuve.b);if(avant[g.i(...preuve.p)]==g.c[g.i(...preuve.p)])throw Error('temoin : meme bloc qu avant');
- S.utile={market:[21,S.marche[1],97],watch:[129,S.guet[1],54],observatory:[196,S.observatoire[1],51],port:[236,S.port[1],111],artisans:[183,46,163],chapel:S.bassin,inn:[44,S.auberge[1],138]};const N=(x,y,z)=>g.name(x,y,z)||'',W=g.w,Z=g.d,H=g.h,I=(x,y,z)=>(y*Z+z)*W+x;
+ S.utile={market:[21,S.marche[1],97],watch:[129,S.guet[1],54],observatory:[196,S.observatoire[1],51],port:[236,S.port[1],111],artisans:[183,46,163],chapel:S.bassin,inn:[44,S.auberge[1],138],lumber:[40,S.bois[1],22]};const N=(x,y,z)=>g.name(x,y,z)||'',W=g.w,Z=g.d,H=g.h,I=(x,y,z)=>(y*Z+z)*W+x;
  // case libre / sol : une dalle basse posee sur un bloc ne gene pas
  const C=new Uint8Array(W*H*Z);{const M=g.pal.map(([n,p])=>VIDE.test(n)?0:BAS.test(n)?2:/_slab$/.test(n)&&p.type=='bottom'||/_stairs$/.test(n)&&p.half!='top'?3:1);for(let i=0;i<C.length;i++)C[i]=g.c[i]?M[g.c[i]-1]:0}
  const c=(x,y,z)=>x<0||y<0||z<0||x>=W||y>=H||z>=Z?2:C[I(x,y,z)],libre=(x,y,z)=>{const v=c(x,y,z);return!v||v==3&&c(x,y-1,z)==1};
@@ -56,4 +58,11 @@ module.exports=function carte(g,S,nef,avant){
   for(const p of toutes)for(let v=0;v<3;v++)C[I(p[0],p[1]+v,p[2])]=1;const{v}=marche([liste[0].heart],large);
   for(const l of liste){for(const p of[l.heart,...l.arrivals])if(v[I(...p)]<0)manque.push(l.id+' : bornes en travers de '+p.join(' '));console.log(' ',l.id,'bornes',l.gates.map(p=>p.join(' ')).join(', '))}
   for(const p of toutes)for(let v=0;v<3;v++)C[I(p[0],p[1]+v,p[2])]=0}
+ // repaires : la greffe a de la place autour d'elle, et l'on va d'elle a la porte puis au coeur sur deux de large et trois de haut
+ for(const l of liste){const[B,G,P]=QG[l.id],dans=(x,y,z)=>x>=B[0]&&x<=B[3]&&y>=B[1]&&y<=B[4]&&z>=B[2]&&z<=B[5],place=(x,y,z)=>{let n=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(large(x+a,y,z+b)||large(x+a-1,y,z+b)||large(x+a,y,z+b-1)||large(x+a-1,y,z+b-1))n++;return n};
+  let gr=null;for(let x=B[0]+1;x<B[3];x++)for(let y=B[1];y<=B[1]+4;y++)for(let z=B[2]+1;z<B[5];z++)if(!C[I(x,y,z)]&&!C[I(x,y+1,z)]&&!C[I(x,y+2,z)]&&c(x,y-1,z)==1&&!l.useful.some(u=>Math.hypot(u[0]-x,u[2]-z)<2.5)){const s=place(x,y,z)-Math.hypot(x-G[0],z-G[2])*1.5-Math.abs(y-G[1])*4;if(!gr||s>gr[0])gr=[s,[x,y,z],place(x,y,z)]}
+  if(!gr){manque.push(l.id+' : greffe');continue}const p=gr[1],porte=pres(...P,4,(x,y,z)=>large(x,y,z)&&!dans(x,y,z)&&!dans(x+1,y,z+1));if(!porte){manque.push(l.id+' : porte du repaire');continue}
+  C[I(...p)]=1;C[I(p[0],p[1]+1,p[2])]=1;const{v,q}=marche([porte],large),ici=q.filter(o=>dans(...o)&&dans(o[0]+1,o[1],o[2]+1)&&Math.hypot(o[0]+.5-p[0],o[2]+.5-p[2])<=6&&Math.hypot(o[0]+.5-p[0],o[2]+.5-p[2])>=1.5),loin=ici.length?Math.min(...ici.map(o=>v[I(...o)])):-1;
+  if(ici.length<8)manque.push(l.id+' : '+ici.length+' places autour de la greffe');if(v[I(...l.heart)]<0)manque.push(l.id+' : de la porte du repaire au coeur');C[I(...p)]=C[I(p[0],p[1]+1,p[2])]=0;
+  l.stronghold={box:B,graft:p,door:porte};console.log(' ',l.id,'repaire greffe',p.join(' '),'libre',gr[2]+'/25','porte',porte.join(' '),'places',ici.length,'pas greffe-porte',loin,'porte-coeur',v[I(...l.heart)])}
  return{liste,manque,preuve,marche,libre,sol,large}};
