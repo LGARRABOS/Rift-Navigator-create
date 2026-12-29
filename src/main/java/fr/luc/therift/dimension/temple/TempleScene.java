@@ -27,7 +27,7 @@ public final class TempleScene {
     private static final int HALL = 12, HEARTH_LENGTH = 236;
     static final int HEARTH_AT = 84, DOWN_AT = 158;
     /** Le village, puis sa forge froide, apres le sommet. */
-    private static final int VILLAGE = 96, COLD = 84;
+    private static final int VILLAGE = 150, COLD = 84;
 
     static final List<Cinematic.Id> IDS = List.of(Cinematic.Id.ENTRANCE, Cinematic.Id.CLIMB, Cinematic.Id.SUMMIT, Cinematic.Id.FORGE, Cinematic.Id.HEARTH);
 
@@ -145,9 +145,11 @@ public final class TempleScene {
         }
     }
 
+    /** Toute la ville en ruine et le dirigeable vus du sud-est, port et artisans devant ; puis la camera descend vers la cheminee de la forge. */
     private static List<ScenePayload.Key> villageKeys() {
         final Vec3 out = Vec3.atCenterOf(TempleLayout.get().chimney);
-        return List.of(Cinematic.key(0, out.add(34, 24, 52), out.add(-20, -8, 0)), Cinematic.key(VILLAGE - 20, out.add(18, 9, 24), out), Cinematic.key(VILLAGE, out.add(16, 8, 21), out));
+        return List.of(Cinematic.key(0, at(787, 158, 484), at(690, 114, 404)), Cinematic.key(84, at(781, 153, 470), at(700, 115, 404)),
+                Cinematic.key(VILLAGE - 16, out.add(33, 17, 46), out), Cinematic.key(VILLAGE, out.add(31, 16, 43), out));
     }
 
     private static List<ScenePayload.Key> coldKeys() {

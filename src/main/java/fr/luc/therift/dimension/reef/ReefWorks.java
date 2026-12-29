@@ -150,6 +150,7 @@ public final class ReefWorks {
         if (goal == state.water) {
             return;
         }
+        lamps(level, site, state);
         final Vec3 middle = site.point(0, state.water, 0);
         if (goal < state.water) {
             layer(level, site, plan, state, state.water, false);
@@ -159,7 +160,7 @@ public final class ReefWorks {
             }
         } else {
             if (state.water == ReefDungeon.FLOOR) {
-                walkway(level, site, plan);
+                walkway(level, site, plan, state.defeated);
             }
             state.water++;
             layer(level, site, plan, state, state.water, true);
@@ -191,7 +192,7 @@ public final class ReefWorks {
                 final BlockPos pos = site.toWorld(x, y, z);
                 final BlockState old = level.getBlockState(pos);
                 if (fill) {
-                    if (kind(x, y, z) == 0 && old.canBeReplaced()) {
+                    if ((!state.defeated || kind(x, y, z) == 0) && old.canBeReplaced()) {
                         level.setBlock(pos, ReefDungeon.water(), QUIET);
                     }
                 } else if (old.is(ReefDungeon.water().getBlock())) {
@@ -322,12 +323,18 @@ public final class ReefWorks {
         return ReefDungeonContent.GLASS.get().defaultBlockState();
     }
 
-    private static void walkway(ServerLevel level, ReefSite site, ReefPlan plan) {
+    /** Passage de verre au sec, seulement apres la victoire ; avant, le lac ne remonte que par une repetition de debogage et ne doit rien laisser. */
+    private static void walkway(ServerLevel level, ReefSite site, ReefPlan plan, boolean built) {
         for (int x = -ReefDungeon.R; x <= ReefDungeon.R; x++) {
             for (int z = -ReefDungeon.R; z <= ReefDungeon.R; z++) {
                 for (int y = ReefDungeon.FLOOR + 1; y <= ReefDungeon.WATER[3]; y++) {
                     if (plan.code(x, y, z) == ReefPlan.LAKE && kind(x, y, z) == 2) {
-                        level.setBlock(site.toWorld(x, y, z), glass(), QUIET);
+                        final BlockPos pos = site.toWorld(x, y, z);
+                        if (built) {
+                            level.setBlock(pos, glass(), QUIET);
+                        } else if (level.getBlockState(pos).is(glass().getBlock())) {
+                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                        }
                     }
                 }
             }
@@ -373,12 +380,28 @@ public final class ReefWorks {
         return wing <= 0 || s.defeated || s.water <= ReefDungeon.WATER[wing];
     }
 
+    /** Lumiere sans source devant la grande porte du fond, tres sombre alors que la salle derriere est claire ; retiree avant que l'eau revienne. */
+    private static void lamps(ServerLevel level, ReefSite site, ReefData.State s) {
+        final int y = ReefDungeon.FLOOR + 9;
+        final boolean on = goal(s) < y;
+        if (s.water >= y) {
+            return;
+        }
+        for (BlockPos p : List.of(new BlockPos(28, y, 28), new BlockPos(32, y, 24), new BlockPos(24, y, 32))) {
+            final BlockPos pos = site.toWorld(p);
+            if (level.isLoaded(pos) && (on ? level.getBlockState(pos).isAir() : level.getBlockState(pos).is(Blocks.LIGHT))) {
+                level.setBlock(pos, on ? Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 13) : Blocks.AIR.defaultBlockState(), QUIET);
+            }
+        }
+    }
+
     /** Remet portes, rideaux, roues, puits, sceaux et coquillages d'accord avec l'avancement. */
     public static void refresh(ServerLevel level, ReefSite site) {
         final ReefPlan plan = ReefDungeon.plan(site);
         final ReefData.State s = ReefData.get(level).of(site);
         plan.gates.keySet().forEach(name -> gate(level, site, name));
         falls(level, site, plan, s);
+        lamps(level, site, s);
         if (s.water <= ReefDungeon.FLOOR || s.defeated) {
             // la salle du gong n'a de lampes que derriere lui : lumiere sans source, devant le gong et au-dessus de la dalle
             for (BlockPos p : List.of(ReefDungeon.gong().offset(4, 1, 0), new BlockPos(3, ReefDungeon.FLOOR + 5, 0), new BlockPos(0, ReefDungeon.FLOOR + 5, -6))) {

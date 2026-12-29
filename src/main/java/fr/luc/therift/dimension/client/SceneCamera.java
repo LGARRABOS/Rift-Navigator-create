@@ -44,7 +44,7 @@ public final class SceneCamera {
     /** Noir garde en plus, au debut, au changement de lieu puis au retour, tant que le decor n'est pas pret (ticks, au plus). */
     private static final int WAIT = 40;
     /** Le meme au changement de lieu, ou la scene s'arrete : rien n'est perdu a attendre (ticks, au plus ; moins que {@code SceneView.PAUSE}). */
-    private static final int PLACE = 100;
+    private static final int PLACE = 70;
     /** Le nouveau plan est tout pres du precedent ({@link #CLOSE} blocs) : son terrain est deja la, un noir plus long gene plus qu'il ne sert (ticks). */
     private static final int BESIDE = 24, CLOSE = 96;
     /** Images de suite ou tout doit etre dessine, et ticks au moins au changement de lieu : le decor se decouvre de proche en proche. */
@@ -473,7 +473,9 @@ public final class SceneCamera {
      */
     private static boolean ready(Minecraft mc, BlockPos at) {
         final ScenePayload.Key first = path.isEmpty() ? scene.keys().getLast() : path.getFirst();
-        final double away = first.at().subtract(first.look()).horizontalDistance(), range = away + (away > 64 ? 32 : 24);
+        final double away = first.at().subtract(first.look()).horizontalDistance();
+        // au-dela, un morceau visible dont le voisin n'est pas envoye ne se dessine jamais
+        final double range = Math.min(away + (away > 64 ? 32 : 24), (mc.options.getEffectiveRenderDistance() - 2) * 16);
         return received(mc, at, Math.max(DECOR, (int) Math.ceil(range / 16))) && mc.levelRenderer.isSectionCompiled(at)
                 && ((SectionWatch) mc.levelRenderer).therift$drawn(first.at(), range);
     }
