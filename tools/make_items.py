@@ -145,8 +145,8 @@ TEXTS = {
         "Un jour, l'un de tes sauts ne finira pas où tu l'attends. Il finira chez moi.",
         "One day, one of your jumps will not end where you expect. It will end with me."),
     "voice.therift.dragon_5": (
-        "Mes failles sont patientes... et moi, j'ai faim.",
-        "My rifts are patient... and I am hungry."),
+        "Mes failles sont patientes... et moi, je m'ennuie.",
+        "My rifts are patient... and I am bored."),
     "voice.therift.entry_1": (
         "Enfin. Te voilà chez moi.",
         "At last. You are in my home."),
@@ -166,8 +166,8 @@ TEXTS = {
         "Tu sens ce froid ? C'est mon souffle.",
         "Do you feel that cold? It is my breath."),
     "voice.therift.abyss_2": (
-        "Mes îles s'arrêtent ici. Plus bas, il n'y a que moi.",
-        "My islands end here. Further down, there is only me."),
+        "Te voilà enfin. Plus bas, il n'y a que moi.",
+        "Here you are at last. Further down, there is only me."),
     "voice.therift.return_1": (
         "Tu crois être parti ?",
         "Do you think you have left?"),
@@ -181,17 +181,17 @@ TEXTS = {
         "Ce fragment que tu ramasses vient de moi. Je le sens battre dans ta main.",
         "That fragment you are picking up is a piece of me. I can feel it beating in your hand."),
     "voice.therift.boss_forest_3": (
-        "Garde-le. Il te mènera jusqu'à ma porte.",
-        "Keep it. It will lead you to my door."),
+        "Tu m'amuses. Viens voir ma Reine. Elle est venue à moi de son plein gré.",
+        "You amuse me. Come and see my Queen. She came to me of her own free will."),
     "voice.therift.boss_crystal_1": (
         "Ma Reine... brisée.",
         "My Queen... shattered."),
     "voice.therift.boss_crystal_2": (
-        "Son chant me gardait endormi. Tu ne sais pas ce que tu viens de faire.",
-        "Her song kept me asleep. You do not know what you have just done."),
+        "Je n'ai rien de plus fort à t'envoyer.",
+        "I have nothing stronger to send you."),
     "voice.therift.boss_crystal_3": (
-        "Écoute. Ce silence, c'est moi qui m'éveille.",
-        "Listen. That silence is me, waking up."),
+        "Alors viens. Mes îles te sont ouvertes. Cette fois, c'est moi qui te reçois.",
+        "Then come. My islands are open to you. This time, I am your host."),
     "voice.therift.boss_final_1": (
         "Tu appelles ça une victoire ?",
         "You call this a victory?"),

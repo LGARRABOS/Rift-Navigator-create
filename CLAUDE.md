@@ -28,6 +28,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 | Dimensional Sable | 1.1.0 (Modrinth `qU6WVBqC`), **modId `dimensional_sable`** |
 
 - modId : `therift`, package : `fr.luc.therift`, licence MIT. Nom affiché « The Rift ».
+- **Histoire (décision de Luc, 29 décembre 2026, rectifiée par lui le même jour ; tout texte doit la suivre)** : la Créature de la faille s'ennuie ; elle enlève des morceaux de mondes avec
+  leurs créatures, et attire des gens, pour se divertir. Les boss sont des créatures enlevées avec leur biome (l'Ermite des lagons, puis le Gardien sylvestre), **pas ses créations**.
+  Exception : la Reine des éclats l'a rejointe de son plein gré, et pourra avoir de vrais dialogues. La Créature envoie ensuite chez la Reine, puis invite le joueur sur ses îles, l'abîme.
+  On ne la voit jamais entière : des morceaux de son corps passent par des failles, ce qu'on bat n'est qu'un fragment. La Reine ne la garde pas endormie. Aucun texte n'explique une
+  énigme ni une attaque. Après le Gardien, elle invite déjà chez la Reine (`voice.therift.boss_forest_3`) alors que ce donjon n'existe pas encore : choix de Luc, les bêta-testeurs seront prévenus.
+  Pourquoi on combat ces captifs : ils veulent étendre leur territoire et pourront attaquer le village (invasions, à concevoir).
 - **Deux parties séparées** (demande de Luc du 20 décembre 2026 : plus tard, une version de The Rift avec la dimension
   seule, sans Create: Aeronautics, avec un autre moyen d'y aller ; pour l'instant un seul mod qui combine les deux) :
   - `fr.luc.therift.dimension` (`RiftDimension.register`) : terrain, bois, cristaux et minerais, flore, déco, blocs à

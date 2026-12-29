@@ -20,14 +20,14 @@
 
 ## L’histoire
 
-Le boss final de The Rift arrache des morceaux de mondes et les enferme dans le sien. Les récifs sont un morceau d’océan : quand il a été arraché, l’eau s’est déversée par les bords, et seuls les creux en ont gardé.
+Le boss final de The Rift arrache des morceaux de mondes et les enferme dans le sien, pour se divertir. Les récifs sont un morceau d’océan : quand il a été arraché, l’eau s’est déversée par les bords, et seuls les creux en ont gardé.
 
 Ce que le joueur doit comprendre sans aucun texte :
 
 - il marche sur du sable, entre des coraux blanchis par l’air ;
 - autour des dernières mers, tout est encore vivant et coloré ;
 - des poissons nagent dans l’air, parce que l’eau est partie sans eux ;
-- le temple aquatique du premier donjon est là parce qu’il a coulé avant d’être enlevé. Son colosse verse de l’eau pour garder un bout de leur mer en vie.
+- le temple aquatique du premier donjon est là parce qu’il a coulé avant d’être enlevé. Son colosse verse de l’eau pour garder un bout de leur mer en vie. L’Ermite vient de cette mer : il a été enlevé avec elle (Luc, 29 décembre 2026).
 
 ## Le relief et les mers
 

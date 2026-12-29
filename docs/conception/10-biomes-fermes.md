@@ -10,7 +10,7 @@
 
 ## Le choix de Luc : le regard
 
-Pas de mur. La créature de la faille garde les morceaux de mondes qu’elle a volés : son œil veille au-dessus de chaque biome encore fermé. L’œil n’apparaît que lorsqu’on entre (demande de Luc après essai en jeu).
+Pas de mur. La créature de la faille garde les morceaux de mondes qu’elle a volés : son œil veille au-dessus de chaque biome encore fermé. Elle choisit l’ordre du spectacle : battre le boss d’un biome donne accès au suivant, puis à elle (Luc, 29 décembre 2026). L’œil n’apparaît que lorsqu’on entre (demande de Luc après essai en jeu).
 
 ### 1. Du dehors, on ne voit rien
 
