@@ -3,6 +3,8 @@ package fr.luc.therift.dimension.world;
 import fr.luc.therift.dimension.content.RiftGatePartBlock;
 import fr.luc.therift.dimension.content.RiftGateVeilBlock;
 import fr.luc.therift.dimension.content.TravelContent;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,27 +38,10 @@ public final class RiftGate {
         }
         Supplier<BlockState> stone = () -> TravelContent.RIFT_GATE_STONE.get().defaultBlockState();
         if (repaired) {
-            for (int x = 0; x < WIDTH; x++) {
-                count += set(level, origin, right, x, 0, x == 2 ? part(TravelContent.RIFT_GATE_SOCLE.get(), facing, true, false)
-                        : stone.get());
-                count += set(level, origin, right, x, 6, x == 2 ? part(TravelContent.RIFT_GATE_KEYSTONE.get(), facing, true, false)
-                        : stone.get());
+            for (Map.Entry<BlockPos, BlockState> e : repaired(origin, facing).entrySet()) {
+                level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_ALL);
+                count++;
             }
-            for (int y = 1; y <= 5; y++) {
-                BlockState pillar = y % 2 == 1 ? part(TravelContent.RIFT_GATE_STONE_LIT.get(), facing, false, false) : stone.get();
-                count += set(level, origin, right, 0, y, pillar);
-                count += set(level, origin, right, 4, y, pillar);
-            }
-            count += set(level, origin, right, 1, 5, part(TravelContent.RIFT_GATE_ARCH.get(), facing, true, false));
-            count += set(level, origin, right, 3, 5, part(TravelContent.RIFT_GATE_ARCH.get(), facing, true, true));
-            BlockState veil = TravelContent.RIFT_GATE_VEIL.get().defaultBlockState()
-                    .setValue(RiftGateVeilBlock.AXIS, right.getAxis());
-            for (int x = 1; x <= 3; x++) {
-                for (int y = 1; y <= 4; y++) {
-                    count += set(level, origin, right, x, y, veil);
-                }
-            }
-            count += set(level, origin, right, 2, 5, veil);
         } else {
             BlockState mossy = TravelContent.RIFT_GATE_STONE_MOSSY.get().defaultBlockState();
             BlockState cracked = TravelContent.RIFT_GATE_STONE_CRACKED.get().defaultBlockState();
@@ -81,6 +66,39 @@ public final class RiftGate {
             count++;
         }
         return count;
+    }
+
+    /** Blocs de la porte reparee ; le voile en dernier. */
+    public static Map<BlockPos, BlockState> repaired(BlockPos origin, Direction facing) {
+        final Direction right = facing.getClockWise();
+        final Map<BlockPos, BlockState> out = new LinkedHashMap<>();
+        final Supplier<BlockState> stone = () -> TravelContent.RIFT_GATE_STONE.get().defaultBlockState();
+        for (int x = 0; x < WIDTH; x++) {
+            put(out, origin, right, x, 0, x == 2 ? part(TravelContent.RIFT_GATE_SOCLE.get(), facing, true, false)
+                    : stone.get());
+            put(out, origin, right, x, 6, x == 2 ? part(TravelContent.RIFT_GATE_KEYSTONE.get(), facing, true, false)
+                    : stone.get());
+        }
+        for (int y = 1; y <= 5; y++) {
+            BlockState pillar = y % 2 == 1 ? part(TravelContent.RIFT_GATE_STONE_LIT.get(), facing, false, false) : stone.get();
+            put(out, origin, right, 0, y, pillar);
+            put(out, origin, right, 4, y, pillar);
+        }
+        put(out, origin, right, 1, 5, part(TravelContent.RIFT_GATE_ARCH.get(), facing, true, false));
+        put(out, origin, right, 3, 5, part(TravelContent.RIFT_GATE_ARCH.get(), facing, true, true));
+        BlockState veil = TravelContent.RIFT_GATE_VEIL.get().defaultBlockState()
+                .setValue(RiftGateVeilBlock.AXIS, right.getAxis());
+        for (int x = 1; x <= 3; x++) {
+            for (int y = 1; y <= 4; y++) {
+                put(out, origin, right, x, y, veil);
+            }
+        }
+        put(out, origin, right, 2, 5, veil);
+        return out;
+    }
+
+    private static void put(Map<BlockPos, BlockState> out, BlockPos origin, Direction right, int x, int y, BlockState state) {
+        out.put(at(origin, right, x, y), state);
     }
 
     private static BlockPos at(BlockPos origin, Direction right, int x, int y) {

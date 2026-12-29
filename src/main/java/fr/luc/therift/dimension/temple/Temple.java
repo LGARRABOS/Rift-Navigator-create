@@ -108,6 +108,7 @@ public final class Temple {
         TempleOrdeal.forget();
         TempleDoor.forget();
         TempleClimb.forget();
+        TempleReturn.forget();
         FIGHTS.clear();
         EMPTY.clear();
         BURNT.clear();
@@ -139,6 +140,9 @@ public final class Temple {
         final TempleData data = TempleData.get(level);
         // la lanterne du coeur reste fermee pour toujours (demande de Luc, 27 decembre 2026)
         if (data.built && TempleLayout.get().shell.has(pos) && !TempleLayout.get().rooms.has(pos)) {
+            return true;
+        }
+        if (data.built && TempleReturn.holds(level, pos)) {
             return true;
         }
         if (!TempleLayout.get().walls.has(pos)) {
@@ -414,6 +418,7 @@ public final class Temple {
         }
         TempleDoor.tick(level, data);
         TempleClimb.tick(level);
+        TempleReturn.tick(level, data);
         TempleTrials.tick(level, data);
         TempleGuide.tick(level, data);
         TempleFlame.tick(level, data);

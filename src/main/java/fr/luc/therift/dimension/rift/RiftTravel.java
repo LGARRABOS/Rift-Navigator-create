@@ -232,6 +232,29 @@ public final class RiftTravel {
         return SafeSpots.near(rift, center, 10).orElseGet(() -> landing(rift));
     }
 
+    /** Troncons du village demandes d'avance. */
+    public static void preloadVillage(ServerLevel rift) {
+        final BlockPos center = RiftWorldData.get(rift).marker(TheRift.MOD_ID + ":village_spawn").orElse(RiftWorld.VILLAGE);
+        rift.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(center), 3, center);
+    }
+
+    /** De The Rift au refuge du village, par le vortex, sans changer de monde. */
+    public static void toVillage(ServerPlayer player) {
+        final ServerLevel rift = player.serverLevel();
+        final Vec3 left = player.position(), to = village(rift);
+        PacketDistributor.sendToPlayer(player, new PassagePayload(VORTEX_MS, false, false));
+        fr.luc.therift.dimension.travel.RiftGrapple.set(player, false);
+        fr.luc.therift.dimension.travel.RiftGlider.set(player, false);
+        player.stopRiding();
+        player.ejectPassengers();
+        protect(player, PROTECTED_TICKS);
+        player.teleportTo(rift, to.x, to.y, to.z, player.getYRot(), 0);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        rift.playSound(null, left.x, left.y, left.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
+        rift.playSound(null, to.x, to.y, to.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
+    }
+
     private static BlockPos marker(ServerLevel rift, String name, BlockPos fallback) {
         rift.getChunk(fallback.getX() >> 4, fallback.getZ() >> 4);
         RiftWorldData.flush(rift);

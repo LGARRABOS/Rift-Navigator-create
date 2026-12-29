@@ -9,6 +9,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   cannot be felled while a floor seal is unlit, since its hammer is still needed.
 - Temple, glass dome: after a death or a fall, clouds now form in front of either balcony to bring you back to the heart island, whether or not the fight is still on.
   Once the last watcher falls, both bridges rebuild themselves.
+- Temple: once the summit burns, a rift gate rises next to the altar. Step through it to be back in the village shelter at once.
 - The bare islet west of the temple is now a small ruin of the same giant, with trees, ivy and a broken stairway facing the mountain. Its brazier lights up with
   the summit. Still only within reach of the grapple or the glider.
 - Temple: walls, bowl alcoves, doorways and the summit floor reworked by hand, and the net of clouds under the glass lantern no longer has holes along its edge.

@@ -1677,6 +1677,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        cours ou non (`Temple.steps`) ; ils partent 2 s après son passage. Avant : rien au sud, et rien du tout sans combat, alors que rester dans la lanterne empêchait les ponts de revenir.
        Tests : `rift-temple/lot5/m4.py`, `passe.js`.
        À la victoire, les deux ponts se reforment depuis l'île en 4 s environ (`BRIDGES_BACK`, demande de Luc du même jour, test `m5.py`), aussi dans un monde où le combat était déjà gagné.
+     - **Porte du sommet (29 décembre 2026, demande de Luc : revenir vite au village ; vérifiée au serveur et sur images, pas vue en jeu, protocole inchangé, pas de `build`)** : `TempleReturn` dresse la
+       porte de faille réparée (`RiftGate.repaired`) entre deux colonnes, à droite de l'autel, une douzaine de secondes après le feu ; aussi là où le sommet brûle déjà. La franchir mène au refuge
+       (`RiftTravel.toVillage`), par le vortex, cœur de braise gardé. Aller simple, incassable pour toujours, attend si un joueur a bâti à sa place. Tests : `rift-temple/lot5/m7.py`, `imgporte.js`.
    - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
      `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
      (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`
