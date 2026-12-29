@@ -1422,5 +1422,12 @@
   "message.therift.sky_ruin": "A ruin to the %1$s: %2$s blocks",
   "message.therift.pot_full": "The pot is full",
   "message.therift.pot_empty": "The pot is waiting for crops",
-  "message.therift.pot_later": "You have eaten plenty"
+  "message.therift.pot_later": "You have eaten plenty",
+  "message.therift.waking_map_none": "You do not have the waking map",
+  "message.therift.trunk_map": "Waking map received",
+  "item.therift.waking_map.key": "%s: opens the map",
+  "key.therift.waking_map": "Open the waking map",
+  "curios.identifier.waking_map": "Waking map",
+  "subtitles.therift.dimension.waking_cocoon": "A stone cocoon closes",
+  "subtitles.therift.dimension.waking_cocoon_open": "A stone cocoon opens"
 }

@@ -1,0 +1,8 @@
+{
+  "size": 1,
+  "order": 87,
+  "icon": "therift:slot/empty_waking_map_slot",
+  "validators": [
+    "curios:tag"
+  ]
+}

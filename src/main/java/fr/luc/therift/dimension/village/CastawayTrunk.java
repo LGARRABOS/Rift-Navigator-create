@@ -3,7 +3,9 @@ package fr.luc.therift.dimension.village;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.CastawayContent;
 import fr.luc.therift.dimension.content.ItemContent;
+import fr.luc.therift.dimension.content.WakingStoneContent;
 import fr.luc.therift.dimension.network.NoticePayload;
+import fr.luc.therift.dimension.respawn.WakingMapItem;
 import fr.luc.therift.dimension.world.RiftWorld;
 import fr.luc.therift.dimension.world.RiftWorldData;
 import java.util.Optional;
@@ -69,7 +71,7 @@ public final class CastawayTrunk {
         if (placed.pos == null) {
             place(level, center, placed);
         }
-        if (placed.pos != null && (!player.getData(CastawayContent.CLAIMED) || !hasCompass(player)) && level.getBlockState(placed.pos).is(CastawayContent.TRUNK)) {
+        if (placed.pos != null && (!player.getData(CastawayContent.CLAIMED) || !hasCompass(player) || !WakingMapItem.carries(player)) && level.getBlockState(placed.pos).is(CastawayContent.TRUNK)) {
             level.sendParticles(player, ParticleTypes.END_ROD, false,
                     placed.pos.getX() + 0.5, placed.pos.getY() + 0.9, placed.pos.getZ() + 0.5, 1, 0.25, 0.15, 0.25, 0.01);
         }
@@ -118,8 +120,8 @@ public final class CastawayTrunk {
     }
 
     /**
-     * Donne la tenue, une fois par joueur : chaque piece est enfilee si la place est libre, sinon rangee. La boussole de faille vient avec, et
-     * revient a qui n'en a plus : sans elle, rien ne dit ou aller.
+     * Donne la tenue, une fois par joueur : chaque piece est enfilee si la place est libre, sinon rangee. La boussole de faille et la carte des
+     * eveils viennent avec, et reviennent a qui n'en a plus : sans elles, rien ne dit ou aller ni comment revenir.
      */
     static void take(ServerLevel level, BlockPos pos, ServerPlayer player) {
         if (player.isSpectator()) {
@@ -129,9 +131,16 @@ public final class CastawayTrunk {
         if (compass) {
             give(player, ItemContent.RIFT_COMPASS.toStack());
         }
+        final boolean map = !WakingMapItem.carries(player);
+        if (map) {
+            final ItemStack chart = WakingStoneContent.MAP.toStack();
+            if (!WakingMapItem.wear.test(player, chart)) {
+                give(player, chart);
+            }
+        }
         if (player.getData(CastawayContent.CLAIMED)) {
-            NoticePayload.show(player, compass ? "trunk_compass" : "trunk_empty");
-            if (compass) {
+            NoticePayload.show(player, map ? "trunk_map" : compass ? "trunk_compass" : "trunk_empty");
+            if (compass || map) {
                 level.playSound(null, pos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 0.6f, 1.2f);
             }
             return;

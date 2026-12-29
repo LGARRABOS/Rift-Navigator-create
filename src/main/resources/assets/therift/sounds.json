@@ -717,5 +717,17 @@
       "therift:dimension/waking_stone"
     ],
     "subtitle": "subtitles.therift.dimension.waking_stone"
+  },
+  "dimension.waking_cocoon": {
+    "sounds": [
+      "therift:dimension/waking_cocoon"
+    ],
+    "subtitle": "subtitles.therift.dimension.waking_cocoon"
+  },
+  "dimension.waking_cocoon_open": {
+    "sounds": [
+      "therift:dimension/waking_cocoon_open"
+    ],
+    "subtitle": "subtitles.therift.dimension.waking_cocoon_open"
   }
 }

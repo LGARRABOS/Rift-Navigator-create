@@ -119,7 +119,7 @@ public final class RiftPassage {
 
     /** Le vortex cache encore tout : l'eclat d'arrivee n'est pas a son plus fort. */
     static boolean hides() {
-        return passageStart >= 0 && (revealAt < 0 || System.currentTimeMillis() - revealAt < FLASH_IN_MS);
+        return WakingCocoonClient.covers() || passageStart >= 0 && (revealAt < 0 || System.currentTimeMillis() - revealAt < FLASH_IN_MS);
     }
 
     /** La scene qui attendait sous le vortex commence : le fondu de l'eclat part de maintenant. */
@@ -137,9 +137,9 @@ public final class RiftPassage {
         revealAt = -1;
     }
 
-    /** Le vortex, ou son fondu, est encore a l'ecran. */
+    /** Le vortex, ou son fondu, est encore a l'ecran ; ou le cocon du voyage par la carte. */
     static boolean active() {
-        return passageStart >= 0;
+        return passageStart >= 0 || WakingCocoonClient.covers();
     }
 
     private static boolean covering() {

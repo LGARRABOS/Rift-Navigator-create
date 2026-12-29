@@ -491,6 +491,35 @@ def waking_stone(rng):
     return reverb(x, 1.6, 0.3, rng)
 
 
+@sound("dimension", "waking_cocoon", sub=("Un cocon de pierre se referme", "A stone cocoon closes"))
+def waking_cocoon(rng):
+    """Voyage par la carte : huit petales sortent du sol, montent, puis claquent au-dessus de la tete a 1,7 s."""
+    dur = 3.2
+    n = int(dur * SR)
+    grind = noise(1.8, lambda t, f: bp(f, 180 + 160 * t, 1.1) + 0.35 * bp(f, 800, 2), rng) * lerp_curve(
+        [(0, 0), (0.15, 0.5), (0.7, 0.6), (1.0, 0.35), (1.55, 0.8), (1.8, 0)], int(1.8 * SR))
+    x = at(grind * 0.5, 0, n)
+    for i in range(8):
+        x += at(thump(90 + 6 * i, 45, 0.25, 0.1) * 0.22, 0.12 + 0.065 * i, n)
+    x += at(thump(120, 36, 0.7, 0.3), 1.62, n) + at(thump(210, 90, 0.2, 0.05) * 0.6, 1.72, n)
+    for i, f0 in enumerate([220.0, 277.18, 329.63, 440.0, 554.37, 659.25]):
+        x += at(bell(f0, 1.8, ratios=(1, 2, 3), amps=(1, .3, .08), decay=1.5) * 0.14, 0.25 + 0.21 * i, n)
+    return reverb(x, 1.4, 0.3, rng)
+
+
+@sound("dimension", "waking_cocoon_open", sub=("Un cocon de pierre s'ouvre", "A stone cocoon opens"))
+def waking_cocoon_open(rng):
+    """Arrivee : la pierre craque, le cocon eclot sur un accord plein, puis rentre dans le sol."""
+    dur = 3.4
+    n = int(dur * SR)
+    snap = noise(0.12, lambda t, f: bp(f, 1400, 0.8), rng) * env_ad(int(0.12 * SR), 0.001, 0.06, 5)
+    slide = noise(0.9, lambda t, f: bp(f, 320 - 180 * t, 1.1), rng) * lerp_curve([(0, 0), (0.2, 0.5), (0.7, 0.4), (0.9, 0)], int(0.9 * SR))
+    x = at(snap * 0.8, 0, n) + at(thump(130, 40, 0.6, 0.25) * 0.8, 0.02, n) + at(slide * 0.35, 1.15, n)
+    for i, f0 in enumerate([220.0, 329.63, 440.0, 554.37, 659.25, 880.0]):
+        x += at(bell(f0, 2.6, ratios=(1, 2, 3), amps=(1, .3, .08), decay=2.4) * (0.28 - 0.03 * i), 0.05 + 0.035 * i, n)
+    return reverb(x, 1.8, 0.35, rng)
+
+
 @sound("dimension", "voice", variants=3, sub=('Une voix immense gronde', 'A vast voice rumbles'))
 def voice(rng):
     """Voix du boss final, sans paroles : harmoniques graves passees dans des formants qui glissent, par syllabes."""

@@ -1422,5 +1422,12 @@
   "message.therift.sky_ruin": "Une ruine %1$s : %2$s blocs",
   "message.therift.pot_full": "La marmite est pleine",
   "message.therift.pot_empty": "La marmite attend des récoltes",
-  "message.therift.pot_later": "Tu as bien assez mangé"
+  "message.therift.pot_later": "Tu as bien assez mangé",
+  "message.therift.waking_map_none": "Tu n'as pas la carte des éveils",
+  "message.therift.trunk_map": "Carte des éveils reçue",
+  "item.therift.waking_map.key": "%s : ouvre la carte",
+  "key.therift.waking_map": "Ouvrir la carte des éveils",
+  "curios.identifier.waking_map": "Carte des éveils",
+  "subtitles.therift.dimension.waking_cocoon": "Un cocon de pierre se referme",
+  "subtitles.therift.dimension.waking_cocoon_open": "Un cocon de pierre s'ouvre"
 }

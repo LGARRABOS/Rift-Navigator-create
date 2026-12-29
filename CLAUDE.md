@@ -212,9 +212,15 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     `waking_map` (`WakingMapItem`) : clic droit, écran `client/menu/WakingMapScreen`, choisir une pierre, voyager.
     - `respawn/WakingAtlas` : pierres connues par joueur (attachement `waking_known`, gardé à la mort) ; celles du jeu se découvrent en les voyant à moins de 10 blocs, celle d'un autre joueur en la
       touchant, la sienne à la pose. Son propriétaire peut la renommer. Pierre détruite : retirée des cartes.
-    - `respawn/WakingTrip` : seulement vers les pierres du monde où l'on est (sinon elle remplacerait la balise de retour) ; 2 s de préparation, un coup reçu l'annule ; 10 s entre deux voyages ; refusé
+    - `respawn/WakingTrip` : seulement vers les pierres du monde où l'on est (sinon elle remplacerait la balise de retour) ; 2 s de préparation, un coup reçu l'annule (voir le cocon) ; 10 s entre deux voyages ; refusé
       dans une arène fermée, pendant une scène et vers un biome encore fermé.
     - **Nouveau lieu de `WakingStones.Place` = un nom `waking.therift.place.*` dans `tools/make_waking_stone.py`**, et sa fin de clé dans `WakingMapScreen.lastWord`.
+    - **Emplacement, obtention et cocon (29 décembre 2026, demandes de Luc ; vérifié au serveur et vu avec un vrai client dans le cloud ; validé par lui sur vidéo ; protocole réseau 24, même jar pour tous)** :
+      - Donnée par la malle du refuge, avec la tenue ; rendue à qui n'en a plus, donc aussi aux joueurs d'avant. Plus de recette. `WakingMapItem.carries` est la seule façon de savoir si un joueur l'a.
+      - Emplacement Curios `waking_map` (la malle l'y range), touche K (`key.therift.waking_map`) ; sans Curios, dans l'inventaire. Le clic droit l'ouvre, il ne la range pas.
+      - Le vortex est remplacé par un cocon de huit pétales de pierre : `client/WakingCocoonClient` (étapes de `WakingCocoonPayload`, vues aussi par les autres joueurs). Il se ferme en 2 s, joueur retenu ; s'accroupir ou
+        prendre un coup annule. Clos, on n'en voit que l'intérieur, profondeur effacée, jusqu'à ce que l'arrivée soit dessinée. Source `blockbench/waking_stone/waking_cocoon.bbmodel` (clips `close`, `hold`, `open`, `sink`),
+        export par `make_waking_stone.py`, clips lus par `client/BlockClips` (à reprendre pour tout objet animé par clips). Sons `waking_cocoon`, `waking_cocoon_open` (`make_sounds.py --only`).
     - Écran, seconde version (Luc trouvait la première, des îles dessinées, belle mais trop vide : « une vraie carte » ; les deux maquettes gardées par lui, avec un bouton pour passer de l'une à l'autre ; vu
       avec un vrai client dans le cloud, pas encore par lui) : le vrai terrain, encre sur toile ou lumière sur la nuit (choix gardé dans `therift-client.toml`, `nightWakingMap`).
       - `respawn/WakingChart` note le terrain autour de chaque joueur à mesure qu'il le parcourt (une case = 8 blocs ; attachement `waking_seen`, terrain commun dans la SavedData `therift_waking_chart`) ;

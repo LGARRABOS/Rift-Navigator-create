@@ -253,6 +253,14 @@ public final class RiftTravel {
         final ServerLevel level = player.serverLevel();
         final Vec3 left = player.position();
         PacketDistributor.sendToPlayer(player, new PassagePayload(VORTEX_MS, false, false));
+        carry(player, to, yaw);
+        level.playSound(null, left.x, left.y, left.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
+        level.playSound(null, to.x, to.y, to.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
+    }
+
+    /** Le deplacement seul : l'appelant cache le chargement chez le joueur. */
+    public static void carry(ServerPlayer player, Vec3 to, float yaw) {
+        final ServerLevel level = player.serverLevel();
         fr.luc.therift.dimension.travel.RiftGrapple.set(player, false);
         fr.luc.therift.dimension.travel.RiftGlider.set(player, false);
         player.stopRiding();
@@ -261,8 +269,6 @@ public final class RiftTravel {
         player.teleportTo(level, to.x, to.y, to.z, yaw, 0);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
-        level.playSound(null, left.x, left.y, left.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
-        level.playSound(null, to.x, to.y, to.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
     }
 
     private static BlockPos marker(ServerLevel rift, String name, BlockPos fallback) {

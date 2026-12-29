@@ -1,5 +1,6 @@
 # Pierres d'eveil et carte des eveils (content/WakingStoneContent) : tout est lu dans les .bbmodel, textures et clips compris :
-# blockbench/waking_stone (posee par le jeu, sans recette), blockbench/wayfarer_stone (celle des joueurs), blockbench/items/waking_map.
+# blockbench/waking_stone (posee par le jeu, sans recette ; et waking_cocoon, le cocon du voyage), blockbench/wayfarer_stone (celle des
+# joueurs), blockbench/items/waking_map.
 # Ecrit les textures, un modele par partie animee (et sa lueur), les clips, le modele de l'objet, la recette, le butin, les tags et les noms.
 # Lancer depuis la racine : python -I tools/make_waking_stone.py
 import base64
@@ -30,6 +31,11 @@ LANG = {f"block.{NS}.{NAME}": ("Waking Stone", "Waking Stone"),
         f"message.{NS}.waking_map_gone": ("Cette pierre n'est plus là", "This stone is gone"),
         f"message.{NS}.waking_map_closed": ("Le regard interdit encore cette terre", "The gaze still forbids that land"),
         f"message.{NS}.waking_map_blocked": ("Aucune place libre autour de cette pierre", "No free space around that stone"),
+        f"message.{NS}.waking_map_none": ("Tu n'as pas la carte des éveils", "You do not have the waking map"),
+        f"message.{NS}.trunk_map": ("Carte des éveils reçue", "Waking map received"),
+        f"item.{NS}.waking_map.key": ("%s : ouvre la carte", "%s: opens the map"),
+        "key.therift.waking_map": ("Ouvrir la carte des éveils", "Open the waking map"),
+        "curios.identifier.waking_map": ("Carte des éveils", "Waking map"),
         # ecran de la carte (client/menu/WakingMapScreen)
         "waking.therift.list": ("Pierres d'éveil", "Waking stones"),
         "waking.therift.of": ("Pierre de %s", "%s's stone"),
@@ -72,8 +78,8 @@ def pixels(texture):
 def load(name):
     """La pierre en cours : tout le reste du script la lit ici."""
     global NAME, model, size, body, glow, cubes, groups
-    NAME = name
-    model = json.loads((ART / f"{name}/{name}.bbmodel").read_text(encoding="utf-8"))
+    NAME = name.rsplit("/", 1)[-1]
+    model = json.loads((ART / f"{name if '/' in name else name + '/' + name}.bbmodel").read_text(encoding="utf-8"))
     size = model["resolution"]["width"]
     body, glow = map(pixels, model["textures"])
     cubes = {e["uuid"]: e for e in model["elements"]}
@@ -132,6 +138,44 @@ def turned(e, eighth):
     return e
 
 
+def clips():
+    out = {}
+    for clip in model["animations"]:
+        bones = {}
+        for animator in clip["animators"].values():
+            channels = bones.setdefault(animator["name"], {})
+            for key in sorted(animator["keyframes"], key=lambda k: k["time"]):
+                point = key["data_points"][0]
+                channels.setdefault(key["channel"], []).append(
+                    [key["time"], *(float(point[axis]) for axis in "xyz"), int(key["interpolation"] == "catmullrom")])
+        out[clip["name"].rsplit(".", 1)[1]] = {"length": clip["length"], "bones": bones}
+    write(ASSETS / f"animations/block/{NAME}.json", {"clips": out})
+
+
+def cocoon():
+    """Cocon du voyage (client/WakingCocoonClient) : trop grand pour un modele de bloc, donc os et cubes tels quels."""
+    load("waking_stone/waking_cocoon")
+    body.save(ASSETS / "textures/entity/waking_cocoon.png")
+    glow.save(ASSETS / "textures/entity/waking_cocoon_glow.png")
+    bones = []
+
+    def walk(node, parent):
+        group = groups[node["uuid"]]
+        index = len(bones)
+        bone = {"name": group["name"], "parent": parent, "pivot": group["origin"], "rotation": group["rotation"], "cubes": []}
+        bones.append(bone)
+        for child in node["children"]:
+            if isinstance(child, dict):
+                walk(child, index)
+                continue
+            cube = cubes[child]
+            bone["cubes"].append({"from": cube["from"], "to": cube["to"], "origin": cube["origin"], "rotation": cube["rotation"], "faces": {
+                side: [round(v / size, 6) for v in face["uv"]] for side, face in cube["faces"].items() if face["texture"] is not None}})
+    walk(model["outliner"][0], -1)
+    write(ASSETS / "meshes/waking_cocoon.json", {"bones": bones})
+    clips()
+
+
 def stone(name):
     load(name)
     body.save(ASSETS / f"textures/block/{NAME}.png")
@@ -163,17 +207,7 @@ def stone(name):
         "overrides": [{"predicate": {"custom_model_data": 1}, "model": f"{NS}:item/{NAME}_awake"}], "elements": item})
     bs(NAME, {"variants": {"": {"model": f"{NS}:block/{NAME}"}}})
 
-    clips = {}
-    for clip in model["animations"]:
-        bones = {}
-        for animator in clip["animators"].values():
-            channels = bones.setdefault(animator["name"], {})
-            for key in sorted(animator["keyframes"], key=lambda k: k["time"]):
-                point = key["data_points"][0]
-                channels.setdefault(key["channel"], []).append(
-                    [key["time"], *(float(point[axis]) for axis in "xyz"), int(key["interpolation"] == "catmullrom")])
-        clips[clip["name"].rsplit(".", 1)[1]] = {"length": clip["length"], "bones": bones}
-    write(ASSETS / f"animations/block/{NAME}.json", {"clips": clips})
+    clips()
 
     write(DATA / f"loot_table/blocks/{NAME}.json", {"type": "minecraft:block", "pools": [{
         "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{NAME}"}],
@@ -192,15 +226,21 @@ def recipe(name, pattern, key):
 if __name__ == "__main__":
     for each in STONES:
         stone(each)
-    paper = [{"item": "minecraft:paper"}, {"item": f"{NS}:airship_canvas"}, {"item": f"{NS}:worn_airship_canvas"}]
+    cocoon()
     recipe("wayfarer_stone", ["IEI", "PCP", "SSS"], {
         "I": {"tag": "c:ingots/copper"}, "E": {"item": f"{NS}:ember_crystal"}, "C": {"item": f"{NS}:rift_crystal"},
         "P": {"tag": "minecraft:planks"}, "S": {"tag": "minecraft:stone_crafting_materials"}})
-    recipe("waking_map", ["BPB", "PEP", "BPB"], {
-        "B": {"tag": "c:rods/wooden"}, "P": paper, "E": {"item": f"{NS}:ember_crystal"}})
     chart = json.loads((ART / "items/waking_map/waking_map.bbmodel").read_text(encoding="utf-8"))
     pixels(chart["textures"][0]).save(ASSETS / "textures/item/waking_map.png")
     write(ASSETS / "models/item/waking_map.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/waking_map"}})
+    # emplacement Curios (facultatif), silhouette grise quand il est vide ; la carte vient de la malle du refuge, elle n'a pas de recette
+    write(DATA / "curios/slots/waking_map.json", {"size": 1, "order": 87, "icon": f"{NS}:slot/empty_waking_map_slot", "validators": ["curios:tag"]})
+    write(DATA / "curios/entities/waking_map.json", {"entities": ["minecraft:player"], "slots": ["waking_map"]})
+    write(RES / "data/curios/tags/item/waking_map.json", {"values": [f"{NS}:waking_map"]})
+    shape = pixels(chart["textures"][0]).getchannel("A").point(lambda v: 255 if v > 127 else 0)
+    slot = Image.new("RGBA", shape.size)
+    slot.paste((85, 85, 85, 255), mask=shape)
+    slot.save(ASSETS / "textures/slot/empty_waking_map_slot.png")
     screen = json.loads((ART / "items/waking_map/waking_map_screen.bbmodel").read_text(encoding="utf-8"))
     (ASSETS / "textures/gui/waking_map").mkdir(parents=True, exist_ok=True)
     for texture in screen["textures"]:

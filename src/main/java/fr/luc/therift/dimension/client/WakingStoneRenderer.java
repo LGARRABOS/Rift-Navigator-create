@@ -1,18 +1,11 @@
 package fr.luc.therift.dimension.client;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.WakingStoneContent;
 import fr.luc.therift.dimension.respawn.WakingStoneBlockEntity;
-import java.io.Reader;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -22,7 +15,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -32,7 +24,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 
@@ -49,16 +40,14 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
 
     /** Morceaux d'une des deux pierres. */
     private record Parts(String name, ModelResourceLocation baseGlow, ModelResourceLocation side, ModelResourceLocation sideGlow, ModelResourceLocation corner,
-                         ModelResourceLocation cornerGlow, ModelResourceLocation core, ModelResourceLocation coreGlow) {
+                         ModelResourceLocation cornerGlow, ModelResourceLocation core, ModelResourceLocation coreGlow, BlockClips clips) {
         static Parts of(String name) {
             return new Parts(name, part(name + "_glow"), part(name + "_side"), part(name + "_side_glow"), part(name + "_corner"), part(name + "_corner_glow"),
-                    part(name + "_core"), part(name + "_core_glow"));
+                    part(name + "_core"), part(name + "_core_glow"), new BlockClips(name));
         }
     }
 
     private static final Parts WAKING = Parts.of("waking_stone"), WAYFARER = Parts.of("wayfarer_stone");
-    /** Pierre, clip et os -> cles (temps, x, y, z, courbe). */
-    private static final Map<String, float[][]> KEYS = new HashMap<>();
 
     private final RandomSource random = RandomSource.create();
     private final Vector3f move = new Vector3f();
@@ -81,11 +70,6 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(WakingStoneContent.STONE_BE.get(), context -> new WakingStoneRenderer());
-    }
-
-    @SubscribeEvent
-    public static void reload(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener) manager -> KEYS.clear());
     }
 
     @Override
@@ -144,55 +128,9 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
         }
     }
 
-    // --- clips -------------------------------------------------------------------------------------------------------
-
-    /** Valeur du canal dans {@link #move}, meme courbe que Blockbench. */
+    /** Valeur du canal dans {@link #move}. */
     private void sample(String clip, String bone, String channel, float time) {
-        if (KEYS.isEmpty()) {
-            load(WAKING);
-            load(WAYFARER);
-        }
-        final float[][] keys = KEYS.get(parts.name + "/" + clip + "/" + bone + "/" + channel);
-        if (keys == null) {
-            move.zero();
-            return;
-        }
-        int next = 0;
-        while (next < keys.length && keys[next][0] <= time) {
-            next++;
-        }
-        if (next == 0 || next == keys.length) {
-            final float[] key = keys[Math.min(next, keys.length - 1)];
-            move.set(key[1], key[2], key[3]);
-            return;
-        }
-        final float[] a = keys[next - 1], b = keys[next], before = keys[Math.max(0, next - 2)], after = keys[Math.min(keys.length - 1, next + 1)];
-        final float f = (time - a[0]) / (b[0] - a[0]);
-        for (int i = 0; i < 3; i++) {
-            move.setComponent(i, a[4] == 0 ? Mth.lerp(f, a[i + 1], b[i + 1]) : Mth.catmullrom(f, before[i + 1], a[i + 1], b[i + 1], after[i + 1]));
-        }
-    }
-
-    private static void load(Parts of) {
-        KEYS.put("", new float[0][]);
-        try (Reader reader = Minecraft.getInstance().getResourceManager().openAsReader(TheRift.id("animations/block/" + of.name + ".json"))) {
-            for (Map.Entry<String, JsonElement> clip : JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("clips").entrySet()) {
-                for (Map.Entry<String, JsonElement> bone : clip.getValue().getAsJsonObject().getAsJsonObject("bones").entrySet()) {
-                    for (Map.Entry<String, JsonElement> channel : ((JsonObject) bone.getValue()).entrySet()) {
-                        final JsonArray rows = channel.getValue().getAsJsonArray();
-                        final float[][] keys = new float[rows.size()][5];
-                        for (int i = 0; i < keys.length; i++) {
-                            for (int k = 0; k < 5; k++) {
-                                keys[i][k] = rows.get(i).getAsJsonArray().get(k).getAsFloat();
-                            }
-                        }
-                        KEYS.put(of.name + "/" + clip.getKey() + "/" + bone.getKey() + "/" + channel.getKey(), keys);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            TheRift.LOGGER.error("Clips illisibles : {}", of.name, e);
-        }
+        parts.clips.sample(clip, bone, channel, time, move, 0);
     }
 
     // --- portee ------------------------------------------------------------------------------------------------------
