@@ -1397,7 +1397,7 @@ public final class ReefDungeon {
 
     /** Dernier bloc plein sous la muraille, ou la hauteur du sol voisin au-dessus du vide ; 0 : pas de mur la (temple de la source). */
     private int foot(int x, int z) {
-        if (x > 57 && x < 87 && z < -60) {
+        if (x > 61 && x < 83 && z < -60) { // le mur touche ses flancs
             return 0;
         }
         final int here = floor(x, z);
@@ -1409,12 +1409,21 @@ public final class ReefDungeon {
                 return near;
             }
         }
+        // bout du mur, plus loin que le bord : la terre la plus proche
+        for (int r = 1; here == 0 && r < 16; r++) {
+            for (int k = 0; k < 16; k++) {
+                final int near = floor((int) Math.round(x + r * Math.cos(k * Math.PI / 8)), (int) Math.round(z + r * Math.sin(k * Math.PI / 8)));
+                if (near > 0) {
+                    return near;
+                }
+            }
+        }
         return here;
     }
 
     private int floor(int x, int z) {
         final int known = x >= ReefPlan.MIN && z >= ReefPlan.MIN && x < ReefPlan.MIN + ReefPlan.SIZE && z < ReefPlan.MIN + ReefPlan.SIZE ? plan.ground(x, z) : 0;
-        if (known > 0 || site.value(x, z) <= 0) {
+        if (known > 0 || site.value(x, z) <= -0.02) { // comme ReefTerrain : une frange de terre depasse la valeur 0
             return known;
         }
         final BlockPos w = site.toWorld(x, 0, z);
@@ -1731,7 +1740,8 @@ public final class ReefDungeon {
                     } else {
                         final boolean door = front > 0 && side < 1.6 && y < ground + 4;
                         final boolean gap = side > 3 && Math.abs(front) < 1.6 && (y > walk && y < walk + 4 || y > other && y < other + 4);
-                        final boolean slit = !gap && Math.floorMod(Math.round(turn / (Math.PI / 4)), 2) == 0 && Math.abs(turn - Math.round(turn / (Math.PI / 4)) * Math.PI / 4) * r < 0.5 && (y - ground) % 9 > 4 && (y - ground) % 9 < 8;
+                        // jamais a portee du sol dehors : on entrait par la meurtriere
+                        final boolean slit = !gap && y > g + 5 && Math.floorMod(Math.round(turn / (Math.PI / 4)), 2) == 0 && Math.abs(turn - Math.round(turn / (Math.PI / 4)) * Math.PI / 4) * r < 0.5 && (y - ground) % 9 > 4 && (y - ground) % 9 < 8;
                         if (door || gap || slit) {
                             air(x, y, z);
                         } else {

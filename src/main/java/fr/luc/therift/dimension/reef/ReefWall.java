@@ -4,14 +4,17 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Trace de la muraille des recifs : un carre tres arrondi autour du site. Elle va jusqu'au bord de l'ile et s'y arrete par une tour ; au-dessus du
- * vide, le trace continue sans mur, pour savoir ce qu'elle entoure (Luc, 29 decembre 2026 : « aller jusqu'au bord, pas se rejoindre »).
+ * Trace de la muraille des recifs : un carre tres arrondi autour du site. Partout ou il croise de la terre, il porte un mur ; chaque bout depasse
+ * le bord de l'ile et finit par une tour en porte-a-faux : aucun passage au pied (Luc, 29 decembre 2026). Au-dessus du vide, le trace continue
+ * sans mur, pour savoir ce qu'elle entoure.
  */
 final class ReefWall {
     /** Demi-cote de l'enceinte. */
     private static final int HALF = 121;
-    /** Du milieu de la derniere tour au vide ; un vide plus court que {@code GAP} se franchit en porte-a-faux, une terre plus courte que {@code BIT} ne porte rien. */
-    private static final double BRINK = 4.5, GAP = 22, BIT = 26;
+    /** Un vide plus court que {@code GAP} se franchit en porte-a-faux ; un mur plus court que {@code BIT} n'est qu'une tour. */
+    private static final double GAP = 22, BIT = 14;
+    /** Terre (valeur au-dessus de -0,02, comme {@code ReefTerrain}) cherchee de chaque cote du trace : une cote en biais laissait un passage le long de la derniere tour. */
+    private static final int SIDE = 4;
     private static final int TURN = 1440, GRID_MIN = -160, GRID = 371, REACH = 60;
     private static final double STEP = 2 * Math.PI / TURN;
     private static final Map<ReefSite, ReefWall> KNOWN = new ConcurrentHashMap<>();
@@ -69,13 +72,18 @@ final class ReefWall {
             final double[] p = points.get(i % count);
             px[i] = p[0];
             pz[i] = p[1];
-            open[i] = site.value((int) Math.round(p[0]), (int) Math.round(p[1])) <= 0;
             run[i] = i == 0 ? 0 : run[i - 1] + Math.hypot(px[i] - px[i - 1], pz[i] - pz[i - 1]);
         }
-        stretches(false, BIT);
-        stretches(true, GAP);
-        stretches(false, BIT);
-        brinks();
+        for (int i = 0; i <= count; i++) {
+            final int a = Math.floorMod(i - 6, count), b = (i + 6) % count;
+            final double dx = px[b] - px[a], dz = pz[b] - pz[a], d = Math.hypot(dx, dz);
+            open[i] = true;
+            for (int k = -SIDE; k <= SIDE && open[i]; k++) {
+                open[i] = site.value((int) Math.round(px[i] - dz / d * k), (int) Math.round(pz[i] + dx / d * k)) <= -0.02;
+            }
+        }
+        bridge();
+        towers();
         java.util.Arrays.fill(far, REACH);
         for (int i = 0; i < count; i++) {
             final int cx = (int) Math.round(px[i]) - GRID_MIN, cz = (int) Math.round(pz[i]) - GRID_MIN;
@@ -99,53 +107,57 @@ final class ReefWall {
         }
     }
 
-    /** Efface les troncons de cette sorte (vide ou terre) plus courts que {@code least}. */
-    private void stretches(boolean kind, double least) {
+    /** Franchit les vides plus courts que {@code GAP}. */
+    private void bridge() {
         final int count = open.length - 1;
-        int start = 0;
-        while (start < count && open[start] == open[count - 1]) {
-            start++;
-        }
-        if (start == count) {
-            return; // tout pareil
-        }
-        for (int k = 0; k < count; ) {
-            int n = 0;
-            double length = 0;
-            final int from = start + k;
-            while (n < count - k && open[(from + n) % count] == open[from % count]) {
-                length += run[(from + n) % count + 1] - run[(from + n) % count];
-                n++;
-            }
-            if (open[from % count] == kind && length < least) {
-                for (int i = 0; i < n; i++) {
-                    open[(from + i) % count] = !kind;
+        for (int from : starts(true)) {
+            final int to = end(from);
+            if (length(from, to) < GAP) {
+                for (int i = from; i != to; i = (i + 1) % count) {
+                    open[i] = false;
                 }
             }
-            k += n;
         }
         open[count] = open[0];
     }
 
-    /** Recule chaque bout du mur jusqu'au milieu de sa derniere tour. */
-    private void brinks() {
+    /** Une tour a chaque bout du mur, au-dela du bord ; une seule pour un morceau tres court. */
+    private void towers() {
         final int count = open.length - 1;
-        final boolean[] was = open.clone();
-        for (int i = 0; i < count; i++) {
-            final int next = (i + 1) % count;
-            if (was[i] == was[next]) {
-                continue;
+        for (int from : starts(false)) {
+            final int to = end(from), last = Math.floorMod(to - 1, count);
+            if (length(from, to) < BIT) {
+                ends.add((from + Math.floorMod(to - from, count) / 2) % count);
+            } else {
+                ends.add(from);
+                ends.add(last);
             }
-            final int way = was[i] ? 1 : -1;
-            int at = was[i] ? next : i;
-            for (double gone = 0; gone < BRINK; at = Math.floorMod(at + way, count)) {
-                open[at] = true;
-                final int other = Math.floorMod(at + way, count);
-                gone += Math.hypot(px[other] - px[at], pz[other] - pz[at]);
-            }
-            ends.add(at);
         }
-        open[count] = open[0];
+    }
+
+    /** Premiers points des troncons de cette sorte (vide ou mur) ; aucun si tout le tour est pareil. */
+    private java.util.List<Integer> starts(boolean kind) {
+        final int count = open.length - 1;
+        final java.util.List<Integer> starts = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            if (open[i] == kind && open[(i + count - 1) % count] != kind) {
+                starts.add(i);
+            }
+        }
+        return starts;
+    }
+
+    /** Point qui suit le troncon commence en {@code from}. */
+    private int end(int from) {
+        int i = from;
+        while (open[i] == open[from]) {
+            i = (i + 1) % (open.length - 1);
+        }
+        return i;
+    }
+
+    private double length(int from, int to) {
+        return to > from ? run[to] - run[from] : run[open.length - 1] - run[from] + run[to];
     }
 
     private boolean contains(double x, double z) {

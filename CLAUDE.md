@@ -1283,6 +1283,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - `ReefWall` : carré arrondi par site ; la muraille va jusqu'au bord de l'île et s'y arrête par une tour (`ends`, demande de Luc du même soir : pas de
          mur le long du vide). Au-dessus du vide le tracé continue sans mur (`open`), pour savoir ce qu'elle entoure : `at` = distance signée (positive dehors),
          source unique de l'emprise (`ReefRelief.beyond`, `ReefSite.owns`). Pas de porte sur le vide.
+         Le même soir (Luc : « ne va pas jusqu'au bout »), mesuré sur une copie de son île : plus aucun passage au pied. Un point du tracé porte un mur dès qu'il y a de la terre à
+         4 blocs de chaque côté (`SIDE`, seuil -0,02 comme `ReefTerrain`), la tour du bout pend au-dessus du vide ; le mur touche les flancs du temple des jardins ; meurtrières hors
+         de portée du sol. Restent, voulus, les quatre portes et les brèches.
        - Relief : les bosses du sol (`ReefRelief.land`) s'effacent avant les limites carrées du village et des jardins, et la côte y ondule (`ReefSite.value`) ;
          toute hauteur donnée « dans un rectangle » dessine une marche droite. Bassin rond au pied de la cascade (`landing`). Maison isolée : `settle` met le sol à niveau.
        - Terrains nus (`quarters`) : promenade, théâtre, maisons, rotondes, bassins, vergers, massifs de corail.
