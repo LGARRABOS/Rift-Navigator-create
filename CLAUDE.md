@@ -1667,6 +1667,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        monde déjà exploré : `/rift temple build` à relancer)** : alcôves des vasques, murs et portails, nef, trous du second étage du filet de nuages de la lanterne, sol du sommet. `tools/temple/retouches.js` pose
        en tout dernier les fichiers `tools/temple/retouches/<date>.json` (un par envoi, tiré de son `releve.json`), sans toucher au tirage au hasard. **Ces blocs sont le choix de Luc : ils ont le dernier mot.**
        Un script du temple qui change une de ces cases est signalé par `make_island.js` (« à revoir »). Prochain envoi = un fichier de plus. `update.bin.gz` contient dix anciennes versions.
+     - **Un veilleur battu ne revient plus (29 décembre 2026, Luc : « les mobs respawn sans raison » ; vérifié au serveur avec de faux joueurs, pas vu en jeu ; ni `build` ni changement de
+       protocole)**, remplace ce qui la contredit ci-dessus : **jamais de renfort qui se relève sans signe**. Salle du bas : cinq statues, plus aucune ne se reforme ; leur vie est multipliée
+       (`StoneWatcher.toughen`) pour valoir en tout sept veilleurs seul, trois de plus par joueur. Seconde salle : le dernier veilleur est intouchable tant qu'un sceau est éteint
+       (`Temple.lastHammer`), le coup sonne et les sceaux éteints luisent. Salle quittée ou joueurs morts plus de 15 s : tout repart de zéro. Combattant simulé : seul 5 victoires sur 6,
+       à deux 1 sur 2. Tests : `rift-temple/lot5/m1.py v2`, `m3.py`.
+     - **Retour sur l'île du cœur (29 décembre 2026, signalé par Luc : après une mort ou une chute, un testeur ne pouvait plus y revenir ; vérifié au serveur et par calcul des sauts, pas vu en jeu)**,
+       remplace les règles des nuages ci-dessus : tant que les ponts sont tombés, un joueur sur le balcon du nord (chute) ou du sud (pierre d'éveil) fait apparaître les nuages de ce côté, combat en
+       cours ou non (`Temple.steps`) ; ils partent 2 s après son passage. Avant : rien au sud, et rien du tout sans combat, alors que rester dans la lanterne empêchait les ponts de revenir.
+       Tests : `rift-temple/lot5/m4.py`, `passe.js`.
+       À la victoire, les deux ponts se reforment depuis l'île en 4 s environ (`BRIDGES_BACK`, demande de Luc du même jour, test `m5.py`), aussi dans un monde où le combat était déjà gagné.
    - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
      `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
      (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`

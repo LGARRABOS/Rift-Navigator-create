@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -37,6 +38,7 @@ import org.jetbrains.annotations.Nullable;
 public class StoneWatcher extends RiftMonster {
     // Durees en ticks, celles des animations de stone_watcher.bbmodel : {@code _HIT} est l'instant du coup
     private static final int AWAKEN = 44, QUICK = 24, QUICK_HIT = 12, HEAVY = 56, HEAVY_HIT = 40, TO_STATUE = 32, DEATH = 44;
+    private static final net.minecraft.resources.ResourceLocation TOUGH = fr.luc.therift.TheRift.id("temple_ordeal");
     /** Repos entre deux attaques. */
     private static final int REST = 16;
     private static final double REACH = 3.2, HEAVY_AHEAD = 2.4, HEAVY_RADIUS = 2.9;
@@ -50,7 +52,7 @@ public class StoneWatcher extends RiftMonster {
 
     /** Client : tick du dernier changement de pose et du dernier coup recu. */
     public int changedAt = -1000, hurtAt = -1000;
-    private int ticks, delay, rest, blows;
+    private int ticks, delay, rest, blows, rang;
     @Nullable
     private Vec3 home, blow, lesson;
     /** Ticks sans joueur a rejoindre, et retour au socle en cours. */
@@ -117,6 +119,19 @@ public class StoneWatcher extends RiftMonster {
             ablaze = true;
             playSound(SoundEvents.FIRECHARGE_USE, 1.4f, 0.7f);
         }
+    }
+
+    /** Points de vie multiplies ; la part deja perdue reste perdue. */
+    public void toughen(double factor) {
+        final var health = getAttribute(Attributes.MAX_HEALTH);
+        final double wanted = getAttributeBaseValue(Attributes.MAX_HEALTH) * (factor - 1);
+        final var now = health == null ? null : health.getModifier(TOUGH);
+        if (health == null || !isAlive() || Math.abs((now == null ? 0 : now.amount()) - wanted) < 0.01) {
+            return;
+        }
+        final float share = getHealth() / getMaxHealth();
+        health.addOrReplacePermanentModifier(new AttributeModifier(TOUGH, wanted, AttributeModifier.Operation.ADD_VALUE));
+        setHealth(share * getMaxHealth());
     }
 
     public boolean isAblaze() {
@@ -425,6 +440,16 @@ public class StoneWatcher extends RiftMonster {
         if (pose == Pose.SLEEP || pose == Pose.RETURN || pose == Pose.TO_STATUE || pose == Pose.AWAKEN && ticks < 10) {
             if (!level().isClientSide && source.getEntity() instanceof Player) {
                 playSound(SoundEvents.DEEPSLATE_BRICKS_HIT, 1f, 0.8f);
+            }
+            return false;
+        }
+        if (level() instanceof ServerLevel server && fr.luc.therift.dimension.temple.Temple.lastHammer(server, this)) {
+            // son marteau manque encore a un sceau : le coup sonne, et les sceaux eteints luisent
+            if (source.getEntity() instanceof Player && tickCount - rang > 9) {
+                rang = tickCount;
+                playSound(SoundEvents.ANVIL_LAND, 0.5f, 1.5f);
+                server.sendParticles(ParticleContent.TEMPLE_SPARK.get(), getX(), getY() + 1.4, getZ(), 12, 0.4, 0.5, 0.4, 0.08);
+                fr.luc.therift.dimension.temple.TempleTrials.showSeals(server);
             }
             return false;
         }

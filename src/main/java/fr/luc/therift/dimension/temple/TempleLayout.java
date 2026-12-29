@@ -120,7 +120,8 @@ final class TempleLayout {
     final List<List<BlockPos>> witnesses = new ArrayList<>();
     /** Ponts de la coupole, et nuages qui les remplacent pendant le combat. */
     final Map<BlockPos, BlockState> bridges;
-    final List<BlockPos> steps;
+    /** Nuages de retour vers l'ile du coeur : au nord, et les memes en face, au sud. */
+    final List<BlockPos> steps, stepsSouth;
     /** Corniche sous la porte du sud, balcon du nord. */
     final BlockPos ledge, balcony;
     /** Grande porte fermee ; sa clef de voute dit si l'ile l'a deja. Pied de la cheminee, arrivee un tour sous le sommet. */
@@ -204,6 +205,8 @@ final class TempleLayout {
         o.getAsJsonArray("temoins").forEach(t -> witnesses.add(list(t.getAsJsonArray())));
         bridges = states(o.getAsJsonArray("ponts"));
         steps = list(o.getAsJsonArray("marches"));
+        final BlockPos heart = pos(o.getAsJsonArray("socle"));
+        stepsSouth = steps.stream().map(p -> new BlockPos(p.getX(), p.getY(), 2 * heart.getZ() - p.getZ())).toList();
         ledge = pos(o.getAsJsonArray("corniche"));
         balcony = pos(o.getAsJsonArray("balcon"));
         bowls = list(o.getAsJsonArray("vasques"));

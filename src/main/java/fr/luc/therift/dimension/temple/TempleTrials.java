@@ -74,6 +74,10 @@ public final class TempleTrials {
         }
     }
 
+    public static void showSeals(ServerLevel level) {
+        hint(level, TempleData.get(level), 2);
+    }
+
     /** Feux qui manquent encore a cette aile. */
     static List<BlockPos> missing(ServerLevel level, TempleData data, int bowl) {
         final TempleLayout plan = TempleLayout.get();

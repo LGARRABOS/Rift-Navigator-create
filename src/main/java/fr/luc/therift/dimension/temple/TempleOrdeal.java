@@ -16,13 +16,13 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Salle du bas, apres la deuxieme porte (Luc, 28 decembre 2026 : « toujours trop facile », a deux en tenue de naufrage). Les statues tombees se
- * reforment sur leur socle jusqu'au nombre a vaincre ; a la moitie, elles s'embrasent. Entre deux souffles du masque, le feu jaillit sous
+ * Salle du bas, apres la deuxieme porte (Luc, 28 decembre 2026 : « toujours trop facile », a deux en tenue de naufrage). Une statue tombee ne revient
+ * jamais (Luc, 29 decembre 2026) : la duree du combat tient a leur solidite. A la moitie, elles s'embrasent. Entre deux souffles du masque, le feu jaillit sous
  * chaque joueur : on ne tient jamais en place, et jamais les deux a la fois.
  */
 final class TempleOrdeal {
-    /** Veilleurs a vaincre seul, et de plus par joueur ; debout ensemble au plus (un par socle). */
-    private static final int ALONE = 7, EACH = 3, MOST = 5;
+    /** Une statue par socle. Leur solidite vaut, a elles toutes, celle de sept veilleurs seul, de trois de plus par joueur. */
+    private static final int STATUES = 5, ALONE = 7, EACH = 3;
     /** Jet de feu : rayon, avertissement, degats. Les heures sont celles du masque, qui se repose jusqu'au tick 44. */
     private static final double RADIUS = 2.4;
     private static final int WARNING = 26;
@@ -59,38 +59,34 @@ final class TempleOrdeal {
         woken.forEach(w -> w.leash(leash()));
     }
 
-    private static int quota() {
-        return ALONE + EACH * (Math.max(1, Math.min(4, crowd)) - 1);
+    private static double strength() {
+        return (ALONE + EACH * (Math.max(1, Math.min(4, crowd)) - 1)) / (double) STATUES;
+    }
+
+    private static boolean late(List<StoneWatcher> fight) {
+        return fallen(fight) * 2 >= STATUES;
     }
 
     private static long fallen(List<StoneWatcher> fight) {
         return fight.stream().filter(StoneWatcher::isDeadOrDying).count();
     }
 
-    static boolean more(List<StoneWatcher> fight) {
-        return fight.size() < quota();
-    }
-
-    /** Ce socle vide reprend une statue. */
-    static boolean reforms(List<StoneWatcher> fight, List<StoneWatcher> asleep, ServerLevel level, BlockPos pos) {
-        final long ready = asleep.stream().filter(w -> !fight.contains(w)).count();
-        return fight.size() + ready < quota() && !level.hasNearbyAlivePlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 2);
-    }
-
     /** Eveille le suivant s'il est temps. Vrai si l'un d'eux se leve. */
     static boolean next(ServerLevel level, List<StoneWatcher> fight, List<StoneWatcher> waiting, List<ServerPlayer> here) {
         crowd = Math.max(crowd, here.size());
         final long fallen = fallen(fight), up = fight.size() - fallen;
-        if (fallen * 2 >= quota()) {
+        fight.forEach(w -> w.toughen(strength()));
+        if (late(fight)) {
             fight.stream().filter(w -> w.isAlive() && !w.isAsleep()).forEach(StoneWatcher::ignite);
         }
         // deux d'abord, trois des que deux sont tombes ; un de plus par joueur
-        if (here.isEmpty() || waiting.isEmpty() || !more(fight) || up >= Math.min(MOST, (fallen < 2 ? 2 : 3) + crowd - 1)) {
+        if (here.isEmpty() || waiting.isEmpty() || up >= Math.min(STATUES, (fallen < 2 ? 2 : 3) + crowd - 1)) {
             return false;
         }
         waiting.sort(Comparator.comparingDouble(s -> s.distanceToSqr(here.getFirst())));
         final StoneWatcher woken = waiting.getFirst();
         woken.leash(leash());
+        woken.toughen(strength());
         woken.wake(10);
         fight.add(woken);
         return true;
@@ -104,8 +100,7 @@ final class TempleOrdeal {
             return;
         }
         final int t = Temple.lowBreath(level);
-        final boolean late = fallen(fight) * 2 >= quota();
-        if (t == TIMES[0] || late && t == TIMES[1]) {
+        if (t == TIMES[0] || late(fight) && t == TIMES[1]) {
             final TempleLayout.Breath b = room();
             final List<ServerPlayer> all = level.players().stream().filter(p -> p.blockPosition().closerThan(b.mouth(), 60)).toList();
             for (ServerPlayer p : all) {

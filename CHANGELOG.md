@@ -5,6 +5,10 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 ## Unreleased
 
 - Fall damage in The Rift now matches its weaker gravity: it starts above 5 blocks instead of 3, so ordinary jumps no longer hurt.
+- Temple: a beaten watcher stays beaten. In the lower hall the five statues are sturdier instead of rising again; in the second watcher room, the last one
+  cannot be felled while a floor seal is unlit, since its hammer is still needed.
+- Temple, glass dome: after a death or a fall, clouds now form in front of either balcony to bring you back to the heart island, whether or not the fight is still on.
+  Once the last watcher falls, both bridges rebuild themselves.
 - The bare islet west of the temple is now a small ruin of the same giant, with trees, ivy and a broken stairway facing the mountain. Its brazier lights up with
   the summit. Still only within reach of the grapple or the glider.
 - Temple: walls, bowl alcoves, doorways and the summit floor reworked by hand, and the net of clouds under the glass lantern no longer has holes along its edge.
@@ -26,7 +30,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   bouncing, the lower hall is harder, watchers knock you back, and the glass lantern has real stairs. New scene when the fourth bowl burns: a great fire
   takes in the middle of the nave. Lighting the summit now shows the village and its cold forge, and the ember heart starts to glow.
 - Temple: torches burn much longer (30 seconds walking), and every wing that needs one now has a stand and a lit fire. The great fire of the nave and of the
-  summit is a real volume that fills its hearth. The lower hall is a real fight: fallen statues rise again, catch fire, and flames burst under your feet between two breaths.
+  summit is a real volume that fills its hearth. The lower hall is a real fight: the statues catch fire, and flames burst under your feet between two breaths.
   Under the glass dome, all four watchers now fight, and the clouds only come back for a player who fell. Every brazier of the trail now lights up.
 - Rift clouds: walking or hopping on them no longer bounces you around; a real fall always does.
 - **Reef dungeon** (first playable version), one on each large reef island: a temple under a lake. Close the four great valves to empty the lake

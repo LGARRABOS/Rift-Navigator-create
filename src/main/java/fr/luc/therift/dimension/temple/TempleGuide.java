@@ -56,9 +56,8 @@ final class TempleGuide {
         if (Temple.offers(level, data)) {
             out.add(plan.plinth.above());
         }
-        if (data.has("won_coeur") && data.has(Temple.BRIDGES)) {
-            // plus de pont : la corniche ou le filet renvoie, puis le balcon du nord
-            out.add(plan.ledge);
+        if (data.has("won_coeur") && !data.has(Temple.SUMMIT)) {
+            // la suite est au nord, par le pont reforme
             out.add(plan.balcony);
         }
         return out;
