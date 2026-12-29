@@ -40,10 +40,13 @@ public final class ReefPlan {
     /** Sceaux des alcoves secretes, un par aile ; coffre des gardiens. */
     public final BlockPos[] seals = new BlockPos[4];
     public BlockPos guardians;
-    /** Rideaux et vannes de la salle des canaux, roues et vannes de la salle des roues, puits des jardins et sa vanne. */
+    /** Rideaux et vannes de la salle des canaux, roues et vannes de la salle des roues ; conduit de l'ecluse, du bas vers le haut. */
     public final List<List<BlockPos>> curtains = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     public final List<BlockPos> curtainValves = new ArrayList<>(), wheels = new ArrayList<>(), wheelValves = new ArrayList<>(), well = new ArrayList<>();
-    public BlockPos wellValve;
+    /** Les trois bassins de l'ecluse, leurs vannes, et la hauteur d'eau que montre la mosaique. */
+    public final List<List<BlockPos>> basins = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    public final List<BlockPos> basinValves = new ArrayList<>();
+    public final int[] basinGoal = new int[3];
     /** Coquillages du jardin de nacre. */
     public final List<BlockPos> shells = new ArrayList<>();
     /** Cases qui changent avec l'avancement : protegees meme si le bloc n'est plus celui du plan. */

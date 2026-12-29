@@ -74,7 +74,7 @@ public final class ReefRules {
         final ReefPlan plan = ReefDungeon.plan(site);
         final short code = plan.code(p);
         if (code != ReefPlan.AIR && code != ReefPlan.LAKE || p.getY() < ReefDungeon.AY - 5
-                || p.getY() >= TOP && Math.hypot(p.getX() - plan.valves[0].getX(), p.getZ() - plan.valves[0].getZ()) > 30) {
+                || p.getY() >= TOP && Math.hypot(p.getX() - plan.valves[0].getX(), p.getZ() - plan.valves[0].getZ()) > 46) {
             return false;
         }
         for (int up = 1; up <= 40; up++) {
@@ -97,16 +97,16 @@ public final class ReefRules {
             return false;
         }
         final BlockPos p = site.toLocal(pos);
-        return p.getY() < TOP && ReefDungeon.plan(site).code(p) != ReefPlan.NOTHING;
+        return (p.getY() < TOP || ReefDungeon.isLock(p)) && ReefDungeon.plan(site).code(p) != ReefPlan.NOTHING;
     }
 
-    /** Le grappin y est eteint : tout le lac et ses ailes, sous la surface comme au-dessus, et l'arene. */
+    /** Le grappin y est eteint : tout ce que la muraille entoure, elle comprise, sous la surface comme au-dessus, et l'arene. */
     public static boolean isInside(Level level, BlockPos pos) {
         final ReefSite site = RiftWorld.isRift(level) ? ReefSite.at(pos.getX(), pos.getZ()) : null;
         if (site == null || pos.getY() > ReefDungeon.SURFACE + 60) {
             return false;
         }
         final BlockPos p = site.toLocal(pos);
-        return Math.hypot(p.getX(), p.getZ()) < ReefSite.GROUND - 10 || Math.hypot(p.getX() - ReefDungeon.AX, p.getZ() - ReefDungeon.AZ) < ReefDungeon.AR + 8 || room(site, p);
+        return ReefWall.of(site).at(p.getX(), p.getZ()) < 5 || Math.hypot(p.getX(), p.getZ()) < ReefSite.GROUND - 10 || Math.hypot(p.getX() - ReefDungeon.AX, p.getZ() - ReefDungeon.AZ) < ReefDungeon.AR + 8 || room(site, p);
     }
 }

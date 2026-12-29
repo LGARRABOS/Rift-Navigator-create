@@ -238,8 +238,11 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
+    /** Ecart avec le donjon : la muraille y couperait un arbre en deux. */
+    private static final int DUNGEON = 14;
+
     private static boolean inside(int x, int z, int x0, int z0) {
-        return x >= x0 && x < x0 + 16 && z >= z0 && z < z0 + 16;
+        return x >= x0 && x < x0 + 16 && z >= z0 && z < z0 + 16 && !fr.luc.therift.dimension.reef.ReefSite.owns(x, z, DUNGEON);
     }
 
     /** Dernier bloc plein (l'eau et les feuilles ne comptent pas). */

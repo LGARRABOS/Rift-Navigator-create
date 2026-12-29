@@ -1255,6 +1255,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - `ReefDungeon.clouds` (banc de nuages sous les arènes), `bury` (sable, éboulis, lierre au pied des murs), `vestibule` (entrée du premier boss).
        - Vérifié avec un vrai client dans le cloud : monde neuf et monde déjà exploré, vidage complet, vantaux, réveil du premier boss, arène étanche.
          Pas vu : combat complet, plusieurs joueurs, sons.
+     - **Muraille fermée, quartiers et écluse (29 décembre 2026, demandes de Luc ; vérifié au serveur et avec un vrai client dans le cloud, pas encore revu par lui)** :
+       - `ReefWall` : tracé fermé par site (carré arrondi reculé de 8 blocs du vide), `at` = distance signée (positive dehors), source unique de l'emprise
+         (`ReefRelief.beyond`, `ReefSite.owns`). Front de mer plus bas au bord du vide, colonnade ouverte (`portico`) là où le lac le touche presque ; pas de porte sur le vide.
+       - Terrains nus (`quarters`) : promenade, théâtre, maisons, rotondes, bassins, vergers, massifs de corail.
+       - Le grappin s'éteint sur la muraille et tout ce qu'elle entoure (`ReefRules.isInside`), jusqu'à 60 blocs au-dessus du sol.
+       - Puits de verre de la façade supprimé. Entrée derrière la cascade de la 4e terrasse (`lock`) : trois bassins (`basins`, `basinValves`, niveaux 0 à 3) à régler
+         comme la mosaïque d'en face (`basinGoal`, tiré de la graine) ; l'eau monte de 15 blocs (`ReefWorks.LIFT`), porte le joueur (`carry`, accroupi = redescendre)
+         et ouvre la porte `source` du temple. Anciens mondes : ouverte dès qu'une leçon ou une vanne est faite (`isSourceOpen`).
+       - `ReefDecorFeature` : arbres, coraux et bassins du biome à 14 blocs au moins de l'emprise (un arbre était coupé en deux par la muraille).
+       - Mondes explorés : `/rift dungeon rebuild`. Pas vu : plusieurs joueurs, sons, reconstruction sur une copie du monde de Luc.
      - **Retouches du 29 décembre 2026, soir (retours de Luc en jeu ; vérifiées au serveur et avec un vrai client dans le cloud, pas encore revues par lui)** :
        - Aqueducs (`aqueducts`, `SPOUTS`, `PIERS`) : deux canaux partent des épaules du colosse et versent les quatre chutes ; chute i = vanne i+1, inchangé.
        - Temple du lac en rotonde (`HALL` 20, trois étages, dôme) ; gong, dalle, fresques et coffres à la même place.

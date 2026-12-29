@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -91,6 +92,10 @@ public final class ReefWorks {
             final ReefData.State state = ReefData.get(level).of(site);
             if (now % LAYER_TICKS == 0) {
                 flow(level, site, plan, state);
+                lift(level, site, plan, state);
+            }
+            if (now % 4 == 0) {
+                carry(level, site, plan, state);
             }
             if (now % REFRESH_TICKS == 0) {
                 refresh(level, site);
@@ -350,6 +355,7 @@ public final class ReefWorks {
         return switch (gate) {
             case ReefDungeon.BOTTOM -> s.open();
             case ReefDungeon.ARENA -> !ReefArena.closed(site, false);
+            case ReefDungeon.SOURCE -> isSourceOpen(s);
             case ReefDungeon.FOUNTAIN -> s.defeated;
             case ReefDungeon.SLAB -> s.slab;
             case ReefDungeon.PEARLS -> s.deepDefeated;
@@ -465,18 +471,80 @@ public final class ReefWorks {
         return changed;
     }
 
+    /** Blocs d'eau du conduit de l'ecluse, du sol de la salle a celui du temple de la source. */
+    static final int LIFT = 15;
+
+    /** L'ecluse des jardins est ouverte : son enigme, ou n'importe quel progres d'avant elle (anciens mondes). */
+    static boolean isSourceOpen(ReefData.State s) {
+        return s.well && s.lift >= LIFT || (s.lessons & 1) != 0 || (s.valves & 1) != 0 || s.defeated;
+    }
+
+    /** Bassins et conduit a la hauteur voulue. */
     private static void well(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
-        if (plan.well.isEmpty() || !level.isLoaded(site.toWorld(plan.well.getFirst()))) {
+        if (plan.well.isEmpty() || !level.isLoaded(site.toWorld(plan.well.getFirst())) || !level.isLoaded(site.toWorld(plan.basins.getFirst().getFirst()))) {
             return;
         }
+        if (isSourceOpen(s)) {
+            s.lift = LIFT;
+        }
+        final int floor = plan.well.getFirst().getY();
         for (BlockPos p : plan.well) {
-            final BlockPos pos = site.toWorld(p);
-            final boolean wet = level.getBlockState(pos).is(ReefDungeon.water().getBlock());
-            if (wet != s.well) {
-                level.setBlock(pos, s.well ? ReefDungeon.water() : Blocks.AIR.defaultBlockState(), QUIET);
+            soak(level, site.toWorld(p), p.getY() - floor < s.lift);
+        }
+        for (int i = 0; i < 3; i++) {
+            for (BlockPos p : plan.basins.get(i)) {
+                soak(level, site.toWorld(p), p.getY() - floor < (s.well ? plan.basinGoal[i] : s.basins[i]));
             }
         }
-        settle(level, site, plan.well.getFirst().offset(-2, -1, -2), plan.well.getLast().offset(2, 2, 2));
+        // rien ne coule par la porte du conduit
+        final BlockPos a = plan.well.getFirst(), b = plan.well.getLast();
+        for (int x = a.getX() - 1; x <= b.getX() + 1; x++) {
+            for (int z = a.getZ() + 1; z <= a.getZ() + 14; z++) {
+                for (int y = floor; y < floor + 3; y++) {
+                    if (plan.code(x, y, z) == ReefPlan.AIR && !plan.well.contains(new BlockPos(x, y, z))) {
+                        soak(level, site.toWorld(x, y, z), false);
+                    }
+                }
+            }
+        }
+        settle(level, site, a.offset(-10, -1, -4), new BlockPos(b.getX() + 10, b.getY() + 1, -60));
+    }
+
+    /** L'eau monte d'un bloc a la fois une fois les trois bassins regles ; en haut, la grille du temple s'ouvre. */
+    private static void lift(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
+        if (!s.well || s.lift >= LIFT || !level.isLoaded(site.toWorld(plan.well.getFirst()))) {
+            return;
+        }
+        s.lift++;
+        ReefData.get(level).setDirty();
+        well(level, site, plan, s);
+        play(level, site.toWorld(plan.well.getFirst().above(s.lift)), SoundContent.LAKE_DRAIN.get(), 1.5f, 0.8f + 0.04f * s.lift);
+        if (s.lift == LIFT) {
+            gate(level, site, ReefDungeon.SOURCE);
+        }
+    }
+
+    /** L'eau du conduit porte le joueur jusqu'en haut ; s'accroupir laisse redescendre. */
+    private static void carry(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
+        if (s.lift == 0 || plan.well.isEmpty()) {
+            return;
+        }
+        final BlockPos a = plan.well.getFirst(), b = plan.well.getLast();
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator() || player.isShiftKeyDown() || player.getAbilities().flying) {
+                continue;
+            }
+            final Vec3 at = site.local(player.position());
+            if (at.x > Math.min(a.getX(), b.getX()) - 0.5 && at.x < Math.max(a.getX(), b.getX()) + 0.5 && at.z > Math.min(a.getZ(), b.getZ()) - 0.5
+                    && at.z < Math.max(a.getZ(), b.getZ()) + 0.5 && at.y > a.getY() - 0.5 && at.y < a.getY() + s.lift - 1.2) {
+                final Vec3 speed = player.getDeltaMovement();
+                player.setDeltaMovement(speed.x, 0.32, speed.z);
+                player.hurtMarked = true;
+                player.resetFallDistance();
+                player.setAirSupply(player.getMaxAirSupply());
+                level.sendParticles(ParticleTypes.BUBBLE, player.getX(), player.getY(), player.getZ(), 3, 0.5, 0.3, 0.5, 0.05);
+            }
+        }
     }
 
     // --- Le courant des rideaux ---
@@ -673,9 +741,19 @@ public final class ReefWorks {
                 }
             }
             refresh(level, site);
-        } else if (p.equals(plan.wellValve)) {
+        } else if (plan.basinValves.contains(p)) {
+            if (isSourceOpen(s) || s.well) {
+                play(level, pos, SoundContent.PUZZLE_WRONG.get(), 0.6f, 1f);
+                return;
+            }
             turn(level, pos);
-            s.well = !s.well;
+            final int i = plan.basinValves.indexOf(p);
+            s.basins[i] = (s.basins[i] + 1) % 4;
+            play(level, pos, SoundContent.PUZZLE_NOTE_1.get(), 1.2f, 0.7f + 0.2f * s.basins[i]);
+            if (java.util.Arrays.equals(s.basins, plan.basinGoal)) {
+                s.well = true;
+                play(level, pos, SoundContent.PUZZLE_SOLVED.get(), 2f, 1f);
+            }
             well(level, site, plan, s);
         } else {
             turn(level, pos);

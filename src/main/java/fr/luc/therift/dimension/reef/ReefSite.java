@@ -46,7 +46,7 @@ public record ReefSite(int cx, int cz, int turn, long seed) {
     /** Terrain refait par le donjon a cet endroit, avec une marge. */
     public static boolean owns(int x, int z, int margin) {
         final ReefSite site = of(GiantIslands.nearest(x, z));
-        return site != null && (Math.hypot(x - site.cx, z - site.cz) < GROUND + margin || ReefRelief.beyond(site.localX(x, z), site.localZ(x, z)) < margin - 2);
+        return site != null && Math.abs(x - site.cx) < 260 && Math.abs(z - site.cz) < 260 && (Math.hypot(x - site.cx, z - site.cz) < GROUND + margin || ReefRelief.beyond(site, site.localX(x, z), site.localZ(x, z)) < margin - 2);
     }
 
     /**
@@ -93,10 +93,10 @@ public record ReefSite(int cx, int cz, int turn, long seed) {
     /** Part, 0 a 1, ou le sol de l'ile est mis au bloc pres a la hauteur voulue, pour que le plan du donjon s'y raccorde sans marche. */
     public static double exact(int x, int z) {
         final ReefSite site = of(GiantIslands.nearest(x, z));
-        if (site == null) {
+        if (site == null || Math.abs(x - site.cx) > 240 || Math.abs(z - site.cz) > 240) {
             return 0;
         }
-        final double far = Math.min(Math.hypot(x - site.cx, z - site.cz) - GROUND, ReefRelief.beyond(site.localX(x, z), site.localZ(x, z)));
+        final double far = Math.min(Math.hypot(x - site.cx, z - site.cz) - GROUND, ReefRelief.beyond(site, site.localX(x, z), site.localZ(x, z)));
         return Math.clamp((40 - far) / 30, 0, 1);
     }
 

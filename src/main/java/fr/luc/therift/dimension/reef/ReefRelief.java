@@ -48,18 +48,9 @@ final class ReefRelief {
         return Math.max(Math.max(0, Math.hypot(x, z) - 126), Math.min(outside(x, z, -101, -46, -42, 70), outside(x, z, -101, 2, 50, 128)));
     }
 
-    /** Demi-cote de l'enceinte, un carre tres arrondi autour du site. */
-    static final int RAMPART = 121;
-
-    /** Distance signee au milieu de la muraille, positive dehors. */
-    static double rampart(double x, double z) {
-        final double a = Math.abs(x - ReefSite.MIDDLE), b = Math.abs(z - ReefSite.MIDDLE), n = Math.pow(Math.pow(a, 4) + Math.pow(b, 4), 0.25);
-        return n < 20 ? -RAMPART : (n - RAMPART) * n * n * n / Math.hypot(a * a * a, b * b * b);
-    }
-
-    /** Distance a ce que le donjon refait au-dela de son disque : jardins, village, muraille. */
-    static double beyond(double x, double z) {
-        return Math.min(Math.min(gardens(x, z) - 6, city(x, z) - 2), Math.abs(rampart(x, z)) - 8);
+    /** Distance a ce que le donjon refait au-dela de son disque : jardins, village, et tout ce que la muraille entoure. */
+    static double beyond(ReefSite site, double x, double z) {
+        return Math.min(Math.min(gardens(x, z) - 6, city(x, z) - 2), ReefWall.of(site).at(x, z) - 8);
     }
 
     /** Distance au monument le plus proche : jardins, socle du colosse, ville haute. */

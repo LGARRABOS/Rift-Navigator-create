@@ -18,7 +18,10 @@ public final class ReefData extends SavedData {
         public int curtains = 7, wheels;
         /** Hauteur de l'eau du lac, un bloc a la fois. */
         public int water = ReefDungeon.WATER[0];
+        /** Ecluse des jardins : hauteur d'eau de chaque bassin, enigme reussie, blocs d'eau deja montes dans le conduit. */
+        public final int[] basins = new int[3];
         public boolean well;
+        public int lift;
         /** Blocs dont chaque chute s'est deja retiree : une vanne fermee la referme peu a peu, pendant que le lac descend. */
         public final int[] fade = new int[5];
         /** Premier Ermite vaincu, dalle du temple ouverte, second Ermite vaincu. */
@@ -61,6 +64,9 @@ public final class ReefData extends SavedData {
             s.wheels = one.getInt("wheels");
             s.water = one.getInt("water");
             s.well = one.getBoolean("well");
+            s.lift = one.getInt("lift");
+            final int[] basins = one.getIntArray("basins");
+            System.arraycopy(basins, 0, s.basins, 0, Math.min(basins.length, 3));
             final int[] fade = one.getIntArray("fade");
             System.arraycopy(fade, 0, s.fade, 0, Math.min(fade.length, s.fade.length));
             s.defeated = one.getBoolean("defeated");
@@ -86,6 +92,8 @@ public final class ReefData extends SavedData {
             one.putInt("wheels", s.wheels);
             one.putInt("water", s.water);
             one.putBoolean("well", s.well);
+            one.putInt("lift", s.lift);
+            one.putIntArray("basins", s.basins.clone());
             one.putIntArray("fade", s.fade.clone());
             one.putBoolean("defeated", s.defeated);
             one.putBoolean("slab", s.slab);
