@@ -131,13 +131,37 @@ public final class RiftWeather {
             data.stormStart = data.stormEnd = 0;
             data.setDirty();
             sync(rift);
-        } else if (DimensionConfig.STORM_AVERAGE_MINUTES.get() > 0 && !rift.players().isEmpty()
-                && random.nextDouble() < 1.0 / (DimensionConfig.STORM_AVERAGE_MINUTES.get() * 60)) {
-            start(rift, 0);
+        } else if (DimensionConfig.STORM_AVERAGE_MINUTES.get() > 0 && !rift.players().isEmpty()) {
+            draw(rift, data);
+            data.stormIn = Math.max(0, data.stormIn - 20);
+            data.setDirty();
+            if (data.stormIn == 0) {
+                start(rift, 0);
+            }
         }
         if (now % 200 == 0) {
             sync(rift);
         }
+    }
+
+    /** Tire l'attente avant la prochaine tempete, d'avance pour que la lunette du village puisse l'annoncer ; meme hasard qu'un tirage a chaque seconde. */
+    private static void draw(ServerLevel rift, RiftWorldData data) {
+        if (data.stormIn <= 0) {
+            data.stormIn = 40 + (long) (-Math.log(1 - rift.getRandom().nextDouble()) * DimensionConfig.STORM_AVERAGE_MINUTES.get() * 1200);
+        }
+    }
+
+    /** Ticks avant la prochaine tempete, 0 pendant une tempete, -1 si elles sont coupees. */
+    public static int untilStorm(ServerLevel rift) {
+        final RiftWorldData data = RiftWorldData.get(rift);
+        if (stormActive(rift)) {
+            return 0;
+        }
+        if (DimensionConfig.STORM_AVERAGE_MINUTES.get() <= 0) {
+            return -1;
+        }
+        draw(rift, data);
+        return (int) data.stormIn;
     }
 
     /** Lance une tempete ({@code seconds} = 0 : duree au hasard dans la config). */
@@ -147,6 +171,7 @@ public final class RiftWeather {
         final int length = seconds > 0 ? seconds : min + rift.getRandom().nextInt(max - min + 1);
         data.stormStart = rift.getGameTime();
         data.stormEnd = data.stormStart + length * 20L + RAMP;
+        data.stormIn = 0;
         data.setDirty();
         sync(rift);
         TheRift.LOGGER.info("Tempete de faille : {} s", length);

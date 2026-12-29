@@ -504,6 +504,26 @@ fixSlabs();
     console.log('temple : interieur', gz('interior.bits.gz', bits), ', boite', plan.box.join(' '));
 }
 
+// ===== Petite ville en ruine autour du dirigeable (29 decembre 2026, choix de Luc ; tools/village/quartiers.js) =====
+// Tout a la fin, sur l'ile finie : seules les cases qu'elle change sont recopiees. Ecrit data/therift/village/quarters.json pour les invasions.
+{
+    const { Grid } = require('./village/grid.js'), O = [540, 60, 270], g = new Grid(292, 130, 220);
+    for (let y = 0; y < g.h; y++) for (let z = 0; z < g.d; z++) for (let x = 0; x < g.w; x++) {
+        const k = W.key(x + O[0], y + O[1], z + O[2]), c = W.cells[k]; if (!c) continue;
+        const [n, p] = W.palette[c - 1]; g.set(x, y, z, n, Object.fromEntries(p), W.nbt.get(k));
+    }
+    const avant = g.c.slice(), { carte, maisons } = require('./village/quartiers.js')(g), mv = (p) => p.map((v, i) => v + O[i]); let n = 0;
+    for (let y = 0; y < g.h; y++) for (let z = 0; z < g.d; z++) for (let x = 0; x < g.w; x++) {
+        const i = g.i(x, y, z); if (g.c[i] === avant[i]) continue; n++;
+        const b = g.name(x, y, z); if (b) W.put(x + O[0], y + O[1], z + O[2], '!' + b, g.props(x, y, z), g.nbt.get(i) || null); else W.air(x + O[0], y + O[1], z + O[2]);
+    }
+    const quarters = carte.liste.map((q) => ({ id: q.id, service: q.service, box: [...mv(q.box.slice(0, 3)), ...mv(q.box.slice(3))], mask: q.mask, heart: mv(q.heart), useful: q.useful.map(mv), arrivals: q.arrivals.map(mv) }));
+    const DIR = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift', 'village');
+    fs.mkdirSync(DIR, { recursive: true });
+    fs.writeFileSync(path.join(DIR, 'quarters.json'), JSON.stringify({ proof: { pos: mv(carte.preuve.p), block: carte.preuve.b }, quarters }, null, 1).replace(/\[\s+(-?\d+(?:,\s+-?\d+)*)\s+\]/g, (m, l) => '[' + l.replace(/\s+/g, ' ') + ']') + '\n');
+    console.log('ville :', maisons.length, 'maisons,', n, 'cases, bloc temoin', mv(carte.preuve.p).join(' '));
+}
+
 // --- ecriture des tuiles ---
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(OUT)) if (/^tile_\d+_\d+\.nbt$/.test(f)) fs.unlinkSync(path.join(OUT, f));

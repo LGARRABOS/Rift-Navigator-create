@@ -3,7 +3,7 @@
   "package": "fr.luc.therift.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "mixins": ["BaseSpawnerMixin", "BucketItemMixin", "CarversMixin", "ChunkMapMixin", "ChunkMapUnloadMixin", "CreateDrillMixin", "CreateHosePulleyMixin", "CreateMovingDrillMixin", "CreatePipeMixin", "FluidUtilMixin", "ItemStackWearMixin", "PhysicsAssemblerBlockMixin", "PhysicsAssemblerPacketMixin", "PhysicsAssemblerSearchMixin", "PlayerChunkSenderMixin", "PlayerGlideMixin", "ServerGamePacketListenerMixin"],
+  "mixins": ["BaseSpawnerMixin", "BucketItemMixin", "CarversMixin", "ChunkMapMixin", "ChunkMapUnloadMixin", "CreateDrillMixin", "CreateHosePulleyMixin", "CreateMovingDrillMixin", "CreatePipeMixin", "FluidUtilMixin", "ItemStackWearMixin", "PhysicsAssemblerBlockMixin", "PhysicsAssemblerPacketMixin", "PhysicsAssemblerSearchMixin", "PlayerChunkSenderMixin", "PlayerGlideMixin", "ServerGamePacketListenerMixin", "StructureTemplateAccessor"],
   "client": ["CameraMixin", "ClientChunkCacheMixin", "FogRendererMixin", "LevelRendererMixin", "MinecraftPauseMixin", "ScreenPanoramaMixin", "ToastComponentMixin"],
   "injectors": {"defaultRequire": 1}
 }

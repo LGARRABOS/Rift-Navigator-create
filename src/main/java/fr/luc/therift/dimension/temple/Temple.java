@@ -134,6 +134,11 @@ public final class Temple {
         return hasHeart(player) ? new CompassGoal("forge", plan.forge) : new CompassGoal("temple", plan.entrance);
     }
 
+    /** La forge du village est rallumee : les invasions peuvent commencer. */
+    public static boolean isForgeLit(ServerLevel level) {
+        return TempleData.get(level).has(FORGE);
+    }
+
     /** Dans une salle du temple, tant que la forge est froide : le grappin n'y marche pas. */
     public static boolean isInside(ServerLevel level, BlockPos pos) {
         return TempleLayout.get().rooms.has(pos) && active(TempleData.get(level));

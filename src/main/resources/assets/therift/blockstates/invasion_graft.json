@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "hold=young,kind=reef": {
+      "model": "therift:block/invasion_graft_reef_young"
+    },
+    "hold=young,kind=forest": {
+      "model": "therift:block/invasion_graft_forest_young"
+    },
+    "hold=bare,kind=reef": {
+      "model": "therift:block/invasion_graft_reef_bare"
+    },
+    "hold=bare,kind=forest": {
+      "model": "therift:block/invasion_graft_forest_bare"
+    },
+    "hold=guarded,kind=reef": {
+      "model": "therift:block/invasion_graft_reef_guarded"
+    },
+    "hold=guarded,kind=forest": {
+      "model": "therift:block/invasion_graft_forest_guarded"
+    }
+  }
+}

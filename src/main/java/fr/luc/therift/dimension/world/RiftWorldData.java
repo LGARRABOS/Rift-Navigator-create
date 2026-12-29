@@ -32,6 +32,8 @@ public final class RiftWorldData extends SavedData {
     public long pulseOffset;
     /** Tempete de faille ({@link RiftWeather}) : heures de debut et de fin (heure du jeu), 0 sans tempete. */
     public long stormStart, stormEnd;
+    /** Temps de presence avant la prochaine tempete, en ticks ; 0 : pas encore tire. */
+    public long stormIn;
 
     public static RiftWorldData get(ServerLevel rift) {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RiftWorldData::new, RiftWorldData::load, null), FILE);
@@ -122,6 +124,7 @@ public final class RiftWorldData extends SavedData {
         data.pulseOffset = tag.getLong("pulseOffset");
         data.stormStart = tag.getLong("stormStart");
         data.stormEnd = tag.getLong("stormEnd");
+        data.stormIn = tag.getLong("stormIn");
         return data;
     }
 
@@ -136,6 +139,7 @@ public final class RiftWorldData extends SavedData {
         tag.putLong("pulseOffset", pulseOffset);
         tag.putLong("stormStart", stormStart);
         tag.putLong("stormEnd", stormEnd);
+        tag.putLong("stormIn", stormIn);
         return tag;
     }
 }

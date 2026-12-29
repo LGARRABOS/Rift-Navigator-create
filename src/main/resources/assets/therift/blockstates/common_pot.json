@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,stage=0": {
+      "model": "therift:block/common_pot_0"
+    },
+    "facing=north,stage=1": {
+      "model": "therift:block/common_pot_1"
+    },
+    "facing=north,stage=2": {
+      "model": "therift:block/common_pot_2"
+    },
+    "facing=north,stage=3": {
+      "model": "therift:block/common_pot_3"
+    },
+    "facing=east,stage=0": {
+      "model": "therift:block/common_pot_0",
+      "y": 90
+    },
+    "facing=east,stage=1": {
+      "model": "therift:block/common_pot_1",
+      "y": 90
+    },
+    "facing=east,stage=2": {
+      "model": "therift:block/common_pot_2",
+      "y": 90
+    },
+    "facing=east,stage=3": {
+      "model": "therift:block/common_pot_3",
+      "y": 90
+    },
+    "facing=south,stage=0": {
+      "model": "therift:block/common_pot_0",
+      "y": 180
+    },
+    "facing=south,stage=1": {
+      "model": "therift:block/common_pot_1",
+      "y": 180
+    },
+    "facing=south,stage=2": {
+      "model": "therift:block/common_pot_2",
+      "y": 180
+    },
+    "facing=south,stage=3": {
+      "model": "therift:block/common_pot_3",
+      "y": 180
+    },
+    "facing=west,stage=0": {
+      "model": "therift:block/common_pot_0",
+      "y": 270
+    },
+    "facing=west,stage=1": {
+      "model": "therift:block/common_pot_1",
+      "y": 270
+    },
+    "facing=west,stage=2": {
+      "model": "therift:block/common_pot_2",
+      "y": 270
+    },
+    "facing=west,stage=3": {
+      "model": "therift:block/common_pot_3",
+      "y": 270
+    }
+  }
+}

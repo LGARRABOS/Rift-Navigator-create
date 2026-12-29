@@ -1,0 +1,1274 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "petrified_log": "therift:block/petrified_log",
+    "petrified_log_top": "therift:block/petrified_log_top",
+    "rift_ash": "therift:block/rift_ash",
+    "magenta_crystal_block_0": "therift:block/magenta_crystal_block_0",
+    "rift_crystal_block_0": "therift:block/rift_crystal_block_0",
+    "dead_rift_bush": "therift:block/dead_rift_bush",
+    "magenta_crystal_cluster": "therift:block/magenta_crystal_cluster",
+    "particle": "therift:block/petrified_log"
+  },
+  "elements": [
+    {
+      "from": [
+        -3,
+        0,
+        -3
+      ],
+      "to": [
+        19,
+        1,
+        19
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            13,
+            16,
+            14
+          ],
+          "texture": "#rift_ash"
+        },
+        "south": {
+          "uv": [
+            0,
+            13,
+            16,
+            14
+          ],
+          "texture": "#rift_ash"
+        },
+        "east": {
+          "uv": [
+            0,
+            13,
+            16,
+            14
+          ],
+          "texture": "#rift_ash"
+        },
+        "west": {
+          "uv": [
+            0,
+            13,
+            16,
+            14
+          ],
+          "texture": "#rift_ash"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#rift_ash"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#rift_ash"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        1,
+        2
+      ],
+      "to": [
+        14,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5,
+            12,
+            13
+          ],
+          "texture": "#petrified_log"
+        },
+        "south": {
+          "uv": [
+            3,
+            5,
+            15,
+            13
+          ],
+          "texture": "#petrified_log"
+        },
+        "east": {
+          "uv": [
+            1,
+            5,
+            13,
+            13
+          ],
+          "texture": "#petrified_log"
+        },
+        "west": {
+          "uv": [
+            4,
+            5,
+            16,
+            13
+          ],
+          "texture": "#petrified_log"
+        },
+        "up": {
+          "uv": [
+            2,
+            0,
+            14,
+            12
+          ],
+          "texture": "#petrified_log"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ],
+          "texture": "#petrified_log"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        9,
+        4.5
+      ],
+      "to": [
+        11.5,
+        22,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            3,
+            14.0,
+            16
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "south": {
+          "uv": [
+            0,
+            3,
+            7.0,
+            16
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "east": {
+          "uv": [
+            3,
+            3,
+            10.0,
+            16
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "west": {
+          "uv": [
+            6,
+            3,
+            13.0,
+            16
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "up": {
+          "uv": [
+            9,
+            5,
+            16.0,
+            12.0
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "down": {
+          "uv": [
+            2,
+            5,
+            9.0,
+            12.0
+          ],
+          "texture": "#magenta_crystal_block_0"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          9,
+          8
+        ]
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
+        6,
+        22,
+        6
+      ],
+      "to": [
+        10,
+        26,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            8,
+            10,
+            12
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "south": {
+          "uv": [
+            9,
+            8,
+            13,
+            12
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "east": {
+          "uv": [
+            12,
+            8,
+            16,
+            12
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "west": {
+          "uv": [
+            2,
+            8,
+            6,
+            12
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "up": {
+          "uv": [
+            5,
+            8,
+            9,
+            12
+          ],
+          "texture": "#magenta_crystal_block_0"
+        },
+        "down": {
+          "uv": [
+            8,
+            8,
+            12,
+            12
+          ],
+          "texture": "#magenta_crystal_block_0"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          22,
+          8
+        ]
+      },
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      }
+    },
+    {
+      "from": [
+        5.5,
+        0,
+        -4
+      ],
+      "to": [
+        10.5,
+        9,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            1,
+            12.0,
+            10
+          ],
+          "texture": "#petrified_log"
+        },
+        "south": {
+          "uv": [
+            10,
+            1,
+            15.0,
+            10
+          ],
+          "texture": "#petrified_log"
+        },
+        "east": {
+          "uv": [
+            6,
+            1,
+            10,
+            10
+          ],
+          "texture": "#petrified_log"
+        },
+        "west": {
+          "uv": [
+            9,
+            1,
+            13,
+            10
+          ],
+          "texture": "#petrified_log"
+        },
+        "up": {
+          "uv": [
+            7,
+            0,
+            12.0,
+            4
+          ],
+          "texture": "#petrified_log"
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            15.0,
+            4
+          ],
+          "texture": "#petrified_log"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8.0,
+          0,
+          -2.0
+        ]
+      }
+    },
+    {
+      "from": [
+        1,
+        5,
+        1
+      ],
+      "to": [
+        3.5,
+        15,
+        3.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            10.5,
+            10
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "south": {
+          "uv": [
+            11,
+            0,
+            13.5,
+            10
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "east": {
+          "uv": [
+            14,
+            0,
+            16.5,
+            10
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            4.5,
+            10
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "up": {
+          "uv": [
+            5,
+            10,
+            7.5,
+            12.5
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "down": {
+          "uv": [
+            8,
+            10,
+            10.5,
+            12.5
+          ],
+          "texture": "#rift_crystal_block_0"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          2.25,
+          5,
+          2.25
+        ]
+      },
+      "neoforge_data": {
+        "block_light": 8,
+        "sky_light": 8
+      }
+    },
+    {
+      "from": [
+        -8.0,
+        0.5,
+        -2
+      ],
+      "to": [
+        4.0,
+        12.5,
+        -2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          -2,
+          0.5,
+          -2
+        ]
+      }
+    },
+    {
+      "from": [
+        -2,
+        0.5,
+        -8.0
+      ],
+      "to": [
+        -2,
+        12.5,
+        4.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          -2,
+          0.5,
+          -2
+        ]
+      }
+    },
+    {
+      "from": [
+        16,
+        0,
+        5.5
+      ],
+      "to": [
+        20,
+        9,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            5,
+            6,
+            14
+          ],
+          "texture": "#petrified_log"
+        },
+        "south": {
+          "uv": [
+            5,
+            5,
+            9,
+            14
+          ],
+          "texture": "#petrified_log"
+        },
+        "east": {
+          "uv": [
+            5,
+            5,
+            10.0,
+            14
+          ],
+          "texture": "#petrified_log"
+        },
+        "west": {
+          "uv": [
+            8,
+            5,
+            13.0,
+            14
+          ],
+          "texture": "#petrified_log"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            5,
+            6.0
+          ],
+          "texture": "#petrified_log"
+        },
+        "down": {
+          "uv": [
+            4,
+            1,
+            8,
+            6.0
+          ],
+          "texture": "#petrified_log"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          18.0,
+          0,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        12.5,
+        5,
+        1
+      ],
+      "to": [
+        15,
+        15,
+        3.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            6,
+            8.5,
+            16
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "south": {
+          "uv": [
+            9,
+            6,
+            11.5,
+            16
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "east": {
+          "uv": [
+            12,
+            6,
+            14.5,
+            16
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            2.5,
+            16
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "up": {
+          "uv": [
+            3,
+            0,
+            5.5,
+            2.5
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            8.5,
+            2.5
+          ],
+          "texture": "#rift_crystal_block_0"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          13.75,
+          5,
+          2.25
+        ]
+      },
+      "neoforge_data": {
+        "block_light": 8,
+        "sky_light": 8
+      }
+    },
+    {
+      "from": [
+        12.0,
+        0.5,
+        -2
+      ],
+      "to": [
+        24.0,
+        12.5,
+        -2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          18,
+          0.5,
+          -2
+        ]
+      }
+    },
+    {
+      "from": [
+        18,
+        0.5,
+        -8.0
+      ],
+      "to": [
+        18,
+        12.5,
+        4.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          18,
+          0.5,
+          -2
+        ]
+      }
+    },
+    {
+      "from": [
+        5.5,
+        0,
+        16
+      ],
+      "to": [
+        10.5,
+        9,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            1,
+            8.0,
+            10
+          ],
+          "texture": "#petrified_log"
+        },
+        "south": {
+          "uv": [
+            6,
+            1,
+            11.0,
+            10
+          ],
+          "texture": "#petrified_log"
+        },
+        "east": {
+          "uv": [
+            10,
+            1,
+            14,
+            10
+          ],
+          "texture": "#petrified_log"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            4,
+            10
+          ],
+          "texture": "#petrified_log"
+        },
+        "up": {
+          "uv": [
+            3,
+            1,
+            8.0,
+            5
+          ],
+          "texture": "#petrified_log"
+        },
+        "down": {
+          "uv": [
+            6,
+            1,
+            11.0,
+            5
+          ],
+          "texture": "#petrified_log"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8.0,
+          0,
+          18.0
+        ]
+      }
+    },
+    {
+      "from": [
+        12.5,
+        5,
+        12.5
+      ],
+      "to": [
+        15,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            5,
+            6.5,
+            15
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "south": {
+          "uv": [
+            7,
+            5,
+            9.5,
+            15
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "east": {
+          "uv": [
+            10,
+            5,
+            12.5,
+            15
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "west": {
+          "uv": [
+            13,
+            5,
+            15.5,
+            15
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "up": {
+          "uv": [
+            1,
+            5,
+            3.5,
+            7.5
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "down": {
+          "uv": [
+            4,
+            5,
+            6.5,
+            7.5
+          ],
+          "texture": "#rift_crystal_block_0"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          13.75,
+          5,
+          13.75
+        ]
+      },
+      "neoforge_data": {
+        "block_light": 8,
+        "sky_light": 8
+      }
+    },
+    {
+      "from": [
+        12.0,
+        0.5,
+        18
+      ],
+      "to": [
+        24.0,
+        12.5,
+        18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          18,
+          0.5,
+          18
+        ]
+      }
+    },
+    {
+      "from": [
+        18,
+        0.5,
+        12.0
+      ],
+      "to": [
+        18,
+        12.5,
+        24.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          18,
+          0.5,
+          18
+        ]
+      }
+    },
+    {
+      "from": [
+        -4,
+        0,
+        5.5
+      ],
+      "to": [
+        0,
+        9,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            5,
+            10,
+            14
+          ],
+          "texture": "#petrified_log"
+        },
+        "south": {
+          "uv": [
+            9,
+            5,
+            13,
+            14
+          ],
+          "texture": "#petrified_log"
+        },
+        "east": {
+          "uv": [
+            1,
+            5,
+            6.0,
+            14
+          ],
+          "texture": "#petrified_log"
+        },
+        "west": {
+          "uv": [
+            4,
+            5,
+            9.0,
+            14
+          ],
+          "texture": "#petrified_log"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            9,
+            10.0
+          ],
+          "texture": "#petrified_log"
+        },
+        "down": {
+          "uv": [
+            8,
+            5,
+            12,
+            10.0
+          ],
+          "texture": "#petrified_log"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          -2.0,
+          0,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        1,
+        5,
+        12.5
+      ],
+      "to": [
+        3.5,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            4,
+            4.5,
+            14
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "south": {
+          "uv": [
+            5,
+            4,
+            7.5,
+            14
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "east": {
+          "uv": [
+            8,
+            4,
+            10.5,
+            14
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "west": {
+          "uv": [
+            11,
+            4,
+            13.5,
+            14
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "up": {
+          "uv": [
+            14,
+            10,
+            16.5,
+            12.5
+          ],
+          "texture": "#rift_crystal_block_0"
+        },
+        "down": {
+          "uv": [
+            2,
+            10,
+            4.5,
+            12.5
+          ],
+          "texture": "#rift_crystal_block_0"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          2.25,
+          5,
+          13.75
+        ]
+      },
+      "neoforge_data": {
+        "block_light": 8,
+        "sky_light": 8
+      }
+    },
+    {
+      "from": [
+        -8.0,
+        0.5,
+        18
+      ],
+      "to": [
+        4.0,
+        12.5,
+        18
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          -2,
+          0.5,
+          18
+        ]
+      }
+    },
+    {
+      "from": [
+        -2,
+        0.5,
+        12.0
+      ],
+      "to": [
+        -2,
+        12.5,
+        24.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dead_rift_bush"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          -2,
+          0.5,
+          18
+        ]
+      }
+    }
+  ]
+}

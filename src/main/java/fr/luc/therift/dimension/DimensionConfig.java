@@ -41,6 +41,10 @@ public final class DimensionConfig {
     public static final ModConfigSpec.DoubleValue STORM_STRIKE_SECONDS;
     public static final ModConfigSpec.DoubleValue STORM_DAMAGE;
     public static final ModConfigSpec.BooleanValue STORM_RECHARGE;
+    public static final ModConfigSpec.BooleanValue INVASION_ENABLED;
+    public static final ModConfigSpec.DoubleValue INVASION_MINUTES;
+    public static final ModConfigSpec.DoubleValue INVASION_CHANCE;
+    public static final ModConfigSpec.DoubleValue INVASION_IDLE;
     public static final ModConfigSpec.BooleanValue NO_PLAYER_FLIGHT;
     public static final ModConfigSpec.DoubleValue VANILLA_WEAR;
     public static final ModConfigSpec.DoubleValue CRYSTAL_MEND_SECONDS;
@@ -112,6 +116,15 @@ public final class DimensionConfig {
                 .defineInRange("strikeDamage", 5.0, 0.0, 100.0);
         STORM_RECHARGE = b.comment("Un eclair remplit les cellules de faille a 4 blocs (au sol, ou dans un coffre a ciel ouvert)",
                 "A strike fills rift cells within 4 blocks (on the ground, or in a container under the open sky)").define("rechargeCells", true);
+        b.pop();
+        b.comment("Invasions du village, une fois la forge rallumee, quand un joueur y est",
+                "Village invasions, once the forge is lit, while a player is there").push("invasions");
+        INVASION_ENABLED = b.comment("Les activer", "Enable them").define("enabled", true);
+        INVASION_MINUTES = b.comment("Minutes, au moins, entre deux attaques", "Minimum minutes between two attacks").defineInRange("minMinutes", 60.0, 1.0, 10000.0);
+        INVASION_CHANCE = b.comment("Chance d'une attaque a chaque phase sombre ou elle est possible",
+                "Chance of an attack at each dark phase when one is possible").defineInRange("chance", 0.6, 0.0, 1.0);
+        INVASION_IDLE = b.comment("Minutes sans rien faire au bout desquelles un joueur ne compte plus : pas d'attaque s'il n'y a que lui",
+                "Minutes without doing anything after which a player no longer counts: no attack if nobody else is there").defineInRange("idleMinutes", 5.0, 0.5, 1000.0);
         b.pop();
         b.comment("Personne ne vole dans The Rift (Creatif et Spectateur exceptes)",
                 "Nobody flies in The Rift (Creative and Spectator aside)").push("noFlight");

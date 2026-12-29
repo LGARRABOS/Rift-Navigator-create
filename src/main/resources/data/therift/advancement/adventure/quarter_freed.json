@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/reef_repelled",
+  "display": {
+    "icon": {
+      "id": "therift:invasion_graft"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.quarter_freed.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.quarter_freed.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/quarter_freed"
+      }
+    }
+  }
+}

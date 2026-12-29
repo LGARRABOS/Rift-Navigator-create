@@ -1,0 +1,731 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "machine_brass": "therift:block/machine/brass",
+    "machine_metal": "therift:block/machine/metal",
+    "rift_log": "therift:block/rift_log",
+    "engraved_brass": "therift:block/engraved_brass",
+    "machine_crystal_cyan": "therift:block/machine/crystal_cyan",
+    "machine_casing_dark": "therift:block/machine/casing_dark",
+    "particle": "therift:block/machine/brass"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            10,
+            2
+          ],
+          "texture": "#engraved_brass"
+        },
+        "south": {
+          "uv": [
+            3,
+            0,
+            13,
+            2
+          ],
+          "texture": "#engraved_brass"
+        },
+        "east": {
+          "uv": [
+            6,
+            0,
+            16,
+            2
+          ],
+          "texture": "#engraved_brass"
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            12,
+            2
+          ],
+          "texture": "#engraved_brass"
+        },
+        "up": {
+          "uv": [
+            5,
+            0,
+            15,
+            10
+          ],
+          "texture": "#engraved_brass"
+        },
+        "down": {
+          "uv": [
+            1,
+            0,
+            11,
+            10
+          ],
+          "texture": "#engraved_brass"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2,
+        6
+      ],
+      "to": [
+        10,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            5,
+            11,
+            12
+          ],
+          "texture": "#rift_log"
+        },
+        "south": {
+          "uv": [
+            10,
+            5,
+            14,
+            12
+          ],
+          "texture": "#rift_log"
+        },
+        "east": {
+          "uv": [
+            0,
+            5,
+            4,
+            12
+          ],
+          "texture": "#rift_log"
+        },
+        "west": {
+          "uv": [
+            3,
+            5,
+            7,
+            12
+          ],
+          "texture": "#rift_log"
+        },
+        "up": {
+          "uv": [
+            6,
+            5,
+            10,
+            9
+          ],
+          "texture": "#rift_log"
+        },
+        "down": {
+          "uv": [
+            9,
+            5,
+            13,
+            9
+          ],
+          "texture": "#rift_log"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        8,
+        6
+      ],
+      "to": [
+        5.5,
+        15,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            0,
+            15.5,
+            7
+          ],
+          "texture": "#machine_metal"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            2.5,
+            7
+          ],
+          "texture": "#machine_metal"
+        },
+        "east": {
+          "uv": [
+            7,
+            0,
+            11,
+            7
+          ],
+          "texture": "#machine_metal"
+        },
+        "west": {
+          "uv": [
+            10,
+            0,
+            14,
+            7
+          ],
+          "texture": "#machine_metal"
+        },
+        "up": {
+          "uv": [
+            10,
+            10,
+            11.5,
+            14
+          ],
+          "texture": "#machine_metal"
+        },
+        "down": {
+          "uv": [
+            13,
+            10,
+            14.5,
+            14
+          ],
+          "texture": "#machine_metal"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        8,
+        6
+      ],
+      "to": [
+        12,
+        15,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            5,
+            6.5,
+            12
+          ],
+          "texture": "#machine_metal"
+        },
+        "south": {
+          "uv": [
+            8,
+            5,
+            9.5,
+            12
+          ],
+          "texture": "#machine_metal"
+        },
+        "east": {
+          "uv": [
+            1,
+            5,
+            5,
+            12
+          ],
+          "texture": "#machine_metal"
+        },
+        "west": {
+          "uv": [
+            4,
+            5,
+            8,
+            12
+          ],
+          "texture": "#machine_metal"
+        },
+        "up": {
+          "uv": [
+            1,
+            2,
+            2.5,
+            6
+          ],
+          "texture": "#machine_metal"
+        },
+        "down": {
+          "uv": [
+            4,
+            2,
+            5.5,
+            6
+          ],
+          "texture": "#machine_metal"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        8,
+        6
+      ],
+      "to": [
+        12,
+        9.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            4,
+            9,
+            5.5
+          ],
+          "texture": "#machine_metal"
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            12,
+            5.5
+          ],
+          "texture": "#machine_metal"
+        },
+        "east": {
+          "uv": [
+            8,
+            4,
+            12,
+            5.5
+          ],
+          "texture": "#machine_metal"
+        },
+        "west": {
+          "uv": [
+            11,
+            4,
+            15,
+            5.5
+          ],
+          "texture": "#machine_metal"
+        },
+        "up": {
+          "uv": [
+            4,
+            7,
+            12,
+            11
+          ],
+          "texture": "#machine_metal"
+        },
+        "down": {
+          "uv": [
+            7,
+            7,
+            15,
+            11
+          ],
+          "texture": "#machine_metal"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        10,
+        2
+      ],
+      "to": [
+        10.5,
+        15,
+        17
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            1,
+            16.0,
+            6
+          ],
+          "texture": "#machine_brass"
+        },
+        "south": {
+          "uv": [
+            2,
+            1,
+            7.0,
+            6
+          ],
+          "texture": "#machine_brass"
+        },
+        "east": {
+          "uv": [
+            1,
+            1,
+            16,
+            6
+          ],
+          "texture": "#machine_brass"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            15,
+            6
+          ],
+          "texture": "#machine_brass"
+        },
+        "up": {
+          "uv": [
+            11,
+            1,
+            16.0,
+            16
+          ],
+          "texture": "#machine_brass"
+        },
+        "down": {
+          "uv": [
+            2,
+            1,
+            7.0,
+            16
+          ],
+          "texture": "#machine_brass"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          12.5,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        5,
+        9.5,
+        12
+      ],
+      "to": [
+        11,
+        15.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            8,
+            15,
+            14.0
+          ],
+          "texture": "#engraved_brass"
+        },
+        "south": {
+          "uv": [
+            1,
+            8,
+            7,
+            14.0
+          ],
+          "texture": "#engraved_brass"
+        },
+        "east": {
+          "uv": [
+            3,
+            8,
+            5,
+            14.0
+          ],
+          "texture": "#engraved_brass"
+        },
+        "west": {
+          "uv": [
+            6,
+            8,
+            8,
+            14.0
+          ],
+          "texture": "#engraved_brass"
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            16,
+            2
+          ],
+          "texture": "#engraved_brass"
+        },
+        "down": {
+          "uv": [
+            2,
+            0,
+            8,
+            2
+          ],
+          "texture": "#engraved_brass"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          12.5,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        5,
+        9.5,
+        3
+      ],
+      "to": [
+        11,
+        15.5,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            2,
+            11,
+            8.0
+          ],
+          "texture": "#engraved_brass"
+        },
+        "south": {
+          "uv": [
+            8,
+            2,
+            14,
+            8.0
+          ],
+          "texture": "#engraved_brass"
+        },
+        "east": {
+          "uv": [
+            10,
+            2,
+            12,
+            8.0
+          ],
+          "texture": "#engraved_brass"
+        },
+        "west": {
+          "uv": [
+            13,
+            2,
+            15,
+            8.0
+          ],
+          "texture": "#engraved_brass"
+        },
+        "up": {
+          "uv": [
+            6,
+            5,
+            12,
+            7
+          ],
+          "texture": "#engraved_brass"
+        },
+        "down": {
+          "uv": [
+            9,
+            5,
+            15,
+            7
+          ],
+          "texture": "#engraved_brass"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          12.5,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        6.5,
+        11,
+        -1
+      ],
+      "to": [
+        9.5,
+        14,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12,
+            3.0,
+            15
+          ],
+          "texture": "#machine_casing_dark"
+        },
+        "south": {
+          "uv": [
+            3,
+            12,
+            6.0,
+            15
+          ],
+          "texture": "#machine_casing_dark"
+        },
+        "east": {
+          "uv": [
+            6,
+            12,
+            9,
+            15
+          ],
+          "texture": "#machine_casing_dark"
+        },
+        "west": {
+          "uv": [
+            9,
+            12,
+            12,
+            15
+          ],
+          "texture": "#machine_casing_dark"
+        },
+        "up": {
+          "uv": [
+            12,
+            12,
+            15.0,
+            15
+          ],
+          "texture": "#machine_casing_dark"
+        },
+        "down": {
+          "uv": [
+            1,
+            12,
+            4.0,
+            15
+          ],
+          "texture": "#machine_casing_dark"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          12.5,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        12,
+        11.5,
+        7
+      ],
+      "to": [
+        13.5,
+        14.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            8,
+            7.5,
+            11.0
+          ],
+          "texture": "#machine_brass"
+        },
+        "south": {
+          "uv": [
+            9,
+            8,
+            10.5,
+            11.0
+          ],
+          "texture": "#machine_brass"
+        },
+        "east": {
+          "uv": [
+            6,
+            8,
+            9,
+            11.0
+          ],
+          "texture": "#machine_brass"
+        },
+        "west": {
+          "uv": [
+            9,
+            8,
+            12,
+            11.0
+          ],
+          "texture": "#machine_brass"
+        },
+        "up": {
+          "uv": [
+            2,
+            8,
+            3.5,
+            11
+          ],
+          "texture": "#machine_brass"
+        },
+        "down": {
+          "uv": [
+            5,
+            8,
+            6.5,
+            11
+          ],
+          "texture": "#machine_brass"
+        }
+      }
+    }
+  ]
+}

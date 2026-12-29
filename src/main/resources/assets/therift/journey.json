@@ -199,6 +199,33 @@
           "from": "adventure/temple"
         },
         {
+          "id": "adventure/reef_repelled",
+          "icon": "therift:golden_grass",
+          "kind": "t",
+          "group": "village",
+          "x": 320,
+          "y": 900,
+          "from": "adventure/forge"
+        },
+        {
+          "id": "adventure/forest_repelled",
+          "icon": "therift:petrified_log",
+          "kind": "t",
+          "group": "village",
+          "x": 230,
+          "y": 945,
+          "from": "adventure/reef_repelled"
+        },
+        {
+          "id": "adventure/quarter_freed",
+          "icon": "therift:invasion_graft",
+          "kind": "t",
+          "group": "village",
+          "x": 215,
+          "y": 850,
+          "from": "adventure/reef_repelled"
+        },
+        {
           "id": "adventure/glider",
           "icon": "therift:rift_glider",
           "kind": "t",

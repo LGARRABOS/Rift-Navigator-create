@@ -4,6 +4,14 @@
     "therift:dimensional_anchor_t2",
     "therift:castaway_trunk",
     "therift:waking_stone",
-    "therift:wayfarer_stone"
+    "therift:wayfarer_stone",
+    "therift:invasion_graft",
+    "therift:salvage_crates",
+    "therift:watch_bell",
+    "therift:craftsmen_bench",
+    "therift:barter_counter",
+    "therift:observatory_eyepiece",
+    "therift:healing_crystal",
+    "therift:common_pot"
   ]
 }

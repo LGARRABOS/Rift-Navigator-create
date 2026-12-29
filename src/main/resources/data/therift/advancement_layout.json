@@ -27,6 +27,18 @@
     4,
     2
   ],
+  "adventure/reef_repelled": [
+    5,
+    4
+  ],
+  "adventure/forest_repelled": [
+    6,
+    4
+  ],
+  "adventure/quarter_freed": [
+    6,
+    5
+  ],
   "adventure/glider": [
     5,
     0

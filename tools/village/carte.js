@@ -1,0 +1,41 @@
+// Carte des neuf quartiers pour les invasions : data/therift/village/quarters.json, en coordonnees de l'ile. Coeur, cases du service, places
+// d'arrivee des failles et acces sont cherches sur les blocs poses, a pied comme un joueur ou un monstre : une place qui manque arrete le script.
+'use strict';
+const VIDE=/_grass$|flower|carpet$|ivy$|roots|leaves$|_door$|rail$|candle|cobweb|mushroom$|sprouts|wheat$|berries$|shadow_roots$|_bush$|fence_gate$|structure_block/,BAS=/fence$|_wall$|pane$|lantern$|chain$|cluster|ladder|brazier|campfire|water$|_lamp$/;
+/** Reperes de chaque quartier : service, demi-axes de sa zone et cases du service cherchees au plus pres. */
+const Q={market:['trade','marche',[24,31]],gardens:['growth','jardins',[24,30]],watch:['lookout','guet',[42,28]],observatory:['forecast','observatoire',[28,26]],port:['salvage','port',[32,40]],artisans:['repair','artisans',[38,30]],chapel:['healing','chapelle',[38,24]],quarry:['ore','carriere',[28,24]],inn:['meal','auberge',[28,34]]};
+const CENTRES={market:[24,94],gardens:[78,56],watch:[134,50],observatory:[202,56],port:[230,114],artisans:[172,170],chapel:[104,178],quarry:[84,207],inn:[40,146]};
+module.exports=function carte(g,S,nef,avant){
+ // bloc temoin, enfoui sous la tour du guet : tant qu'il n'y est pas, ce monde n'a pas encore la ville
+ const preuve={p:[126,S.guet[1]-4,44],b:'therift:polished_rift_slate'};g.set(...preuve.p,preuve.b);if(avant[g.i(...preuve.p)]==g.c[g.i(...preuve.p)])throw Error('temoin : meme bloc qu avant');
+ S.utile={market:[21,S.marche[1],97],watch:[129,S.guet[1],54],observatory:[196,S.observatoire[1],51],port:[236,S.port[1],111],artisans:[183,46,163],chapel:S.bassin,inn:[44,S.auberge[1],138]};const N=(x,y,z)=>g.name(x,y,z)||'',W=g.w,Z=g.d,H=g.h,I=(x,y,z)=>(y*Z+z)*W+x;
+ // case libre / sol : une dalle basse posee sur un bloc ne gene pas
+ const C=new Uint8Array(W*H*Z);{const M=g.pal.map(([n,p])=>VIDE.test(n)?0:BAS.test(n)?2:/_slab$/.test(n)&&p.type=='bottom'||/_stairs$/.test(n)&&p.half!='top'?3:1);for(let i=0;i<C.length;i++)C[i]=g.c[i]?M[g.c[i]-1]:0}
+ const c=(x,y,z)=>x<0||y<0||z<0||x>=W||y>=H||z>=Z?2:C[I(x,y,z)],libre=(x,y,z)=>{const v=c(x,y,z);return!v||v==3&&c(x,y-1,z)==1};
+ const sol=(x,y,z)=>{const v=c(x,y-1,z);return v==1||v==3};
+ const large=(x,y,z)=>{let s=0;for(let a=0;a<2;a++)for(let b=0;b<2;b++){for(let v=0;v<3;v++)if(!libre(x+a,y+v,z+b))return false;if(sol(x+a,y,z+b))s++;else if(!sol(x+a,y-1,z+b)||!libre(x+a,y-1,z+b))return false}return s>0};
+ const marche=(d,ok)=>{const v=new Int32Array(W*H*Z).fill(-1),q=[];for(const p of d)if(ok(...p)){v[I(...p)]=0;q.push(p)}for(let i=0;i<q.length;i++){const[x,y,z]=q[i],n=v[I(x,y,z)]+1;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(const e of[0,1,-1]){const X=x+a,Y=y+e,O=z+b;if(X<0||O<0||X>W-3||O>Z-3||Y<1||Y>H-4||v[I(X,Y,O)]>=0||!ok(X,Y,O))continue;v[I(X,Y,O)]=n;q.push([X,Y,O]);break}}return{v,q}};
+ const pres=(x,y,z,r,f)=>{let b=null;for(let a=-r;a<=r;a++)for(let e=-r;e<=r;e++)for(let v=-4;v<=5;v++){const d=Math.hypot(a,e)+Math.abs(v)*.4;if(f(x+a,y+v,z+e)&&(!b||d<b[0]))b=[d,[x+a,y+v,z+e]]}return b&&b[1]};
+ const carre=(x,y,z,r,h,part=.6)=>{let s=0;for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){for(let v=0;v<h;v++)if(C[I(x+a,y+v,z+b)]&&!(v==0&&libre(x+a,y,z+b)))return false;if(sol(x+a,y,z+b))s++;else if(!sol(x+a,y-1,z+b))return false}return s>=(2*r+1)**2*part};
+ // vraie terre sous une faille : ni quai sur pilotis, ni pont du petit dirigeable
+ const terre=([x,y,z])=>{for(let v=1;v<9;v++)if(!C[I(x,y-v,z)])return false;return true};
+ const ids=Object.keys(Q),manque=[],liste=[],dedans=new Map();
+ const masque=(x,z)=>{let b=null;for(const i of ids){const[X,Y]=CENTRES[i],[a,e]=Q[i][2],d=((x-X)/a)**2+((z-Y)/e)**2;if(d<1&&(!b||d<b[0]))b=[d,i]}return b&&!nef(x,z)&&!nef(x+3,z)&&!nef(x-3,z)&&!nef(x,z+3)&&!nef(x,z-3)?b[1]:null};
+ for(let x=0;x<W;x++)for(let z=0;z<Z;z++){const i=masque(x,z);if(i)dedans.set(z*W+x,i)}
+ for(const id of ids){const[service,cle]=Q[id],s=S[cle],coeur=pres(s[0],s[1],s[2],7,(x,y,z)=>carre(x,y,z,1,4,1)&&large(x,y,z));if(!coeur){manque.push(id+' : coeur');continue}
+  let x0=1e9,z0=1e9,x1=-1,z1=-1,y0=1e9,y1=-1;for(const[c2,i]of dedans)if(i==id){const x=c2%W,z=c2/W|0;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);for(let y=H-1;y>=30;y--)if(g.c[I(x,y,z)]){y1=Math.max(y1,y);break}for(let y=30;y<H;y++)if(g.c[I(x,y,z)]!=avant[I(x,y,z)]){y0=Math.min(y0,y);break}}
+  const mask=[];for(let z=z0;z<=z1;z++){let l='';for(let x=x0;x<=x1;x++)l+=dedans.get(z*W+x)==id?'#':'.';mask.push(l)}
+  // acces larges de deux, hauts de trois : jusqu'au dehors et jusque dans le dirigeable
+  const{v,q}=marche([coeur],large);const dehors=q.some(([x,,z])=>!x||x<2),nav=q.filter(([x,,z])=>((x-128)/76)**2+((z-114)/33)**2<1).length;
+  if(!dehors)manque.push(id+' : pas d acces depuis la route de l aire');if(nav<20)manque.push(id+' : pas d acces depuis le dirigeable');
+  // failles : 5 x 5, 7 de haut, a 26-46 pas du coeur, loin les unes des autres
+  const cand=q.map(p=>[p,Math.hypot(p[0]-coeur[0],p[2]-coeur[2])]).filter(([p,d])=>d>=25&&d<=45&&!nef(p[0],p[2])&&terre(p)&&p[0]>4&&p[2]>4&&p[0]<246&&p[2]<Z-4&&carre(p[0],p[1],p[2],2,7));
+  const arr=[];while(arr.length<3){let b=null;for(const[p,d]of cand){const m=arr.length?Math.min(...arr.map(o=>Math.hypot(o[0]-p[0],o[2]-p[2]))):d;if(m>=16&&(!b||m>b[0]))b=[m,p]}if(!b)break;arr.push(b[1])}
+  if(arr.length<2)manque.push(id+' : '+arr.length+' place(s) d arrivee');
+  const autre=(x,z)=>Math.max(Math.abs(x-coeur[0]),Math.abs(z-coeur[2]))>1;let utile=[];
+  if(service=='ore'){const P=[];for(const[x,y,z]of q){if(Math.hypot(x-84,z-207)>20)continue;for(const[a,b]of[[2,0],[-1,0],[0,2],[0,-1]])for(const e of[0,1]){const X=x+a,O=z+b,Y=y+e;if(/:(riftstone|cobbled_riftstone|.*_ore)$/.test(N(X,Y,O))&&/:(riftstone|cobbled_riftstone|.*_ore)$/.test(N(X,Y+1,O))&&!P.some(p=>Math.hypot(p[0]-X,p[1]-Y,p[2]-O)<4))P.push([X,Y,O])}}utile=P.slice(0,12);if(utile.length<8)manque.push(id+' : '+utile.length+' filons')
+   for(const p of utile)g.set(...p,null)}
+  else if(service!='growth'){const u=S.utile[id];const p=id=='chapel'?u:pres(...u,4,(x,y,z)=>!C[I(x,y,z)]&&!C[I(x,y+1,z)]&&c(x,y-1,z)==1&&autre(x,z));if(!p)manque.push(id+' : case du service');else{utile=[p];g.set(...p,null)}}
+  liste.push({id,service,box:[x0,Math.max(0,y0-1),z0,x1,Math.min(H-1,y1+2),z1],mask,heart:coeur,useful:utile,arrivals:arr});
+  console.log(' ',id,service,'coeur',coeur.join(' '),'cases',utile.map(p=>p.join(' ')).join(', '),'failles',arr.map(p=>p.join(' ')).join(', '),'atteint',q.length,'dirigeable',nav)}
+ return{liste,manque,preuve,marche,libre,sol,large}};

@@ -73,6 +73,7 @@ public class RiftBerryBushBlock extends BushBlock implements BonemealableBlock {
         int age = state.getValue(AGE);
         if (age < MAX_AGE && random.nextInt(5) == 0 && level.getRawBrightness(pos.above(), 0) >= 9) {
             level.setBlock(pos, state.setValue(AGE, age + 1), Block.UPDATE_CLIENTS);
+            fr.luc.therift.dimension.village.QuarterServices.grown(level, pos);
         }
     }
 

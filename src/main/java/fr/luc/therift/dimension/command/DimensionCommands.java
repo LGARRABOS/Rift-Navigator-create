@@ -69,6 +69,7 @@ public final class DimensionCommands {
                 .then(voice())
                 .then(SceneCommands.node().requires(DimensionCommands::debug))
                 .then(BiomeCommands.node())
+                .then(fr.luc.therift.dimension.invasion.InvasionCommands.node().requires(DimensionCommands::debug))
                 .then(Commands.literal("return").requires(DimensionCommands::debug).executes(DimensionCommands::returnHome))
                 .then(Commands.literal("networks").requires(DimensionCommands::debug).executes(DimensionCommands::networks))
                 .then(Commands.literal("giants").requires(DimensionCommands::debug).executes(DimensionCommands::giants))

@@ -1,0 +1,535 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "temple_stone_0": "therift:block/temple_stone_0",
+    "temple_medallion": "therift:block/temple_medallion",
+    "cyan_crystal_block_0": "therift:block/cyan_crystal_block_0",
+    "rift_crystal_block_0": "therift:block/rift_crystal_block_0",
+    "geode_shell": "therift:block/geode_shell",
+    "particle": "therift:block/temple_stone_0"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        3,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            12,
+            3
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "south": {
+          "uv": [
+            3,
+            0,
+            15,
+            3
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            13,
+            3
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "west": {
+          "uv": [
+            4,
+            0,
+            16,
+            3
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "up": {
+          "uv": [
+            2,
+            0,
+            14,
+            12
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            12,
+            12
+          ],
+          "texture": "#temple_stone_0"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        3,
+        4
+      ],
+      "to": [
+        12,
+        5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            5,
+            15,
+            7
+          ],
+          "texture": "#geode_shell"
+        },
+        "south": {
+          "uv": [
+            1,
+            5,
+            9,
+            7
+          ],
+          "texture": "#geode_shell"
+        },
+        "east": {
+          "uv": [
+            4,
+            5,
+            12,
+            7
+          ],
+          "texture": "#geode_shell"
+        },
+        "west": {
+          "uv": [
+            7,
+            5,
+            15,
+            7
+          ],
+          "texture": "#geode_shell"
+        },
+        "up": {
+          "uv": [
+            1,
+            5,
+            9,
+            13
+          ],
+          "texture": "#geode_shell"
+        },
+        "down": {
+          "uv": [
+            4,
+            5,
+            12,
+            13
+          ],
+          "texture": "#geode_shell"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        3,
+        1.5
+      ],
+      "to": [
+        9.5,
+        7,
+        3.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            3.0,
+            14
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "south": {
+          "uv": [
+            3,
+            10,
+            6.0,
+            14
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "east": {
+          "uv": [
+            5,
+            10,
+            7.0,
+            14
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "west": {
+          "uv": [
+            8,
+            10,
+            10.0,
+            14
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "up": {
+          "uv": [
+            12,
+            10,
+            15.0,
+            12.0
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "down": {
+          "uv": [
+            1,
+            10,
+            4.0,
+            12.0
+          ],
+          "texture": "#temple_stone_0"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          8.0,
+          3,
+          2.5
+        ]
+      }
+    },
+    {
+      "from": [
+        12.5,
+        3,
+        6.5
+      ],
+      "to": [
+        14.5,
+        7,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            2,
+            8.0,
+            6
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "south": {
+          "uv": [
+            9,
+            2,
+            11.0,
+            6
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "east": {
+          "uv": [
+            13,
+            2,
+            16.0,
+            6
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "west": {
+          "uv": [
+            2,
+            2,
+            5.0,
+            6
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "up": {
+          "uv": [
+            3,
+            1,
+            5.0,
+            4.0
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "down": {
+          "uv": [
+            6,
+            1,
+            8.0,
+            4.0
+          ],
+          "texture": "#temple_stone_0"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          13.5,
+          3,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        6.5,
+        3,
+        12.5
+      ],
+      "to": [
+        9.5,
+        7,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            7,
+            3.0,
+            11
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "south": {
+          "uv": [
+            3,
+            7,
+            6.0,
+            11
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "east": {
+          "uv": [
+            4,
+            7,
+            6.0,
+            11
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "west": {
+          "uv": [
+            7,
+            7,
+            9.0,
+            11
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "up": {
+          "uv": [
+            12,
+            5,
+            15.0,
+            7.0
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "down": {
+          "uv": [
+            1,
+            5,
+            4.0,
+            7.0
+          ],
+          "texture": "#temple_stone_0"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8.0,
+          3,
+          13.5
+        ]
+      }
+    },
+    {
+      "from": [
+        1.5,
+        3,
+        6.5
+      ],
+      "to": [
+        3.5,
+        7,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            12,
+            7.0,
+            16
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "south": {
+          "uv": [
+            8,
+            12,
+            10.0,
+            16
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "east": {
+          "uv": [
+            13,
+            12,
+            16.0,
+            16
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "west": {
+          "uv": [
+            2,
+            12,
+            5.0,
+            16
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "up": {
+          "uv": [
+            2,
+            11,
+            4.0,
+            14.0
+          ],
+          "texture": "#temple_stone_0"
+        },
+        "down": {
+          "uv": [
+            5,
+            11,
+            7.0,
+            14.0
+          ],
+          "texture": "#temple_stone_0"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          2.5,
+          3,
+          8.0
+        ]
+      }
+    },
+    {
+      "from": [
+        5.5,
+        5,
+        5.5
+      ],
+      "to": [
+        10.5,
+        13,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            5.0,
+            14
+          ],
+          "texture": "#geode_shell"
+        },
+        "south": {
+          "uv": [
+            3,
+            6,
+            8.0,
+            14
+          ],
+          "texture": "#geode_shell"
+        },
+        "east": {
+          "uv": [
+            6,
+            6,
+            11.0,
+            14
+          ],
+          "texture": "#geode_shell"
+        },
+        "west": {
+          "uv": [
+            9,
+            6,
+            14.0,
+            14
+          ],
+          "texture": "#geode_shell"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            5.0,
+            5.0
+          ],
+          "texture": "#geode_shell"
+        },
+        "down": {
+          "uv": [
+            3,
+            0,
+            8.0,
+            5.0
+          ],
+          "texture": "#geode_shell"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          5,
+          8
+        ]
+      }
+    }
+  ]
+}

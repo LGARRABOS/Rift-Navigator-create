@@ -384,6 +384,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   jeu)** : `entree.js`, posé après `grand_atelier.js` avec son propre tirage, remplace le porche : symétrique, deux vantaux ouverts, plafond de bois, un seul dallage du seuil au
   condensateur, puis un parvis d'ardoise qui s'use jusqu'à la rue ; les deux bornes de cristal devant le condensateur sont retirées. Plus de plafond ni de sol rayés, ni de sol qui
   s'arrête net dans l'herbe. Mêmes 2 tuiles, 446 cases. Monde déjà exploré : `/rift temple build` à relancer.
+  **Petite ville en ruine autour du dirigeable (29 décembre 2026, demandes de Luc : neuf quartiers « toujours en ruine », proposition choisie par lui sur images ; vérifiée au serveur sur un monde neuf et un monde déjà exploré, pas vue avec un vrai client ; protocole inchangé)** : `quartiers.js` (artisans, guet, port,
+  auberge), `ville.js` (marché, jardins, observatoire, chapelle, carrière, rues, 50 maisons, ruine), `carte.js` ; posés tout à la fin de `make_island.js`, avec leur propre tirage : le dirigeable, le temple et les cinq
+  braseros du chemin qui passent là ne bougent pas. `carte.js` écrit `data/therift/village/quarters.json` pour les invasions (cœur, cases du service laissées vides, places des failles, bloc témoin enfoui) et arrête
+  la génération si un quartier n'a plus d'accès large de deux blocs depuis la route de l'aire et depuis le dirigeable. Intérêts : troc, cultures, alerte, prévision, caisses, réparation, soin, filons, repas ; leur code est dans
+  les invasions. Noms : `quarter.therift.<id>`. 18 tuiles changent ; monde déjà exploré : `/rift temple build` à relancer. **Piège** : une autre version de Node recompresse toutes les tuiles ; ne garder que celles dont le contenu change.
   **Tenue de naufragé, équipement gratuit du début (28 décembre 2026, demande de Luc, style « toile de dirigeable » choisi par lui sur images ; vérifié au serveur et vu avec
   un vrai client dans le cloud, pas encore joué par lui)** : `content/CastawayContent` : `castaway_cap|jacket|trousers|boots` (7 points d'armure et solidité du cuir, réparés
   à la toile de dirigeable), `castaway_blade` (5 de dégâts, niveau pierre, réparée au fer). Sans recette. Malle `castaway_trunk` (`village/CastawayTrunk`, incassable) entre les
@@ -626,6 +631,24 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     **Nouveau progrès de l'aventure = une place dans `SPOTS` de `tools/journey_map.py`** (le script s'arrête sinon), et dans `MAIN` s'il est sur le chemin ; nouveau lieu = une île dans `PLACES`.
     Images : `blockbench/promo/succes` (`iles.js`, `prev.py`, puis `textures.py <dépôt>`). Fichier illisible : l'écran de Minecraft reste.
   - À écrire avec leur contenu : retour à la maison, champs de cristaux, abîme, boss final.
+- **Invasions du village (29 décembre 2026, demande de Luc ; essayées au serveur avec de faux joueurs et vues avec un vrai client dans le cloud, dans la vraie ville, monde neuf et monde déjà exploré, pas encore par lui ;
+  nouveaux blocs et entité, donc même jar pour tous)** : les monstres des biomes captifs attaquent le village pour étendre leur territoire. Attaque perdue = « un quartier pris, à libérer » ;
+  le dirigeable n'est jamais pris (choix de Luc). Rien d'indispensable à l'aventure n'est en jeu.
+  - Package `dimension/invasion` (`Invasion` = règles) : après la forge rallumée (10 min de répit), au plus une attaque par heure, une seule à la fois, juste avant une phase sombre et si un joueur est au village ;
+    récifs d'abord, forêt une fois l'Ermite battu, paix une fois le Gardien battu. Trois vagues, un porteur plante une greffe au cœur du quartier : arrachée à temps, rien n'est perdu. Nouveau biome = une valeur d'`Attacker`.
+  - `Defenders` (demande de Luc du même jour, essayé au serveur avec de faux joueurs) : ne comptent que les joueurs du village qui jouent vraiment, ni inactifs depuis 5 min (`invasions.idleMinutes` ; ni regard ni
+    action, marcher ne suffit pas), ni dans un donjon ou le temple. Aucun : pas d'attaque, et une alerte déjà donnée s'annule en 15 s. Force refaite à chaque vague : +50 % de monstres par joueur en plus (quatre au plus),
+    et par donjon battu au-delà de celui attendu (`progress`, joueur le plus avancé sur place) +20 % de vie, +10 % de dégâts et de nombre. **Chaque nouveau donjon s'ajoute à `Defenders.progress`.**
+  - `Occupation` change le décor du quartier pris et le rend bloc par bloc : seulement les blocs identiques à la tuile, jamais ceux d'un joueur. La greffe ne se plante que dans une case d'air. Le lierre ne pousse pas dans un quartier.
+  - `village/Quarter` lit `data/therift/village/quarters.json`, écrit par le fil qui bâtit la ville (contrat : `/mnt/project-files/invasions/quartiers.md`). `proof` = un bloc de la ville : absent, ni attaque ni
+    bloc de service (monde pas encore mis à jour). Sans ce fichier, aucune invasion.
+  - `village/QuarterServices` : l'intérêt de chaque quartier, coupé tant qu'il est pris : `salvage` caisses, `lookout` alerte 2 min avant au lieu de 30 s et quartier visé connu, `repair` établi (un objet par joueur,
+    12 min au plus), `trade` troc, `growth` cultures deux fois plus rapides, `forecast` tempête et ruine jamais vue, `healing` bassin, `ore` filons, `meal` marmite (cœurs en plus 10 min). Blocs posés par le jeu à
+    l'approche d'un joueur, jamais dans les tuiles. Un cycle = 13 min.
+  - Tempêtes : l'attente est maintenant tirée d'avance (`RiftWorldData.stormIn`), même hasard qu'avant.
+  - `RuinFinder` cherche une ruine sans demander de tronçon ni bloquer le serveur : à reprendre à la place de `findNearestMapStructure`.
+  - Sources `blockbench/invasion` et `blockbench/quarters` (premier jet), exports `tools/make_invasion.py` et `tools/make_quarters.py`. Debug : `/rift invasion status|start|take|free|stop|reset` ; le hub de test doit appeler
+    `reset` quand il remet l'aventure à neuf.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
 
