@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BPB",
+    "PEP",
+    "BPB"
+  ],
+  "key": {
+    "B": {
+      "tag": "c:rods/wooden"
+    },
+    "P": [
+      {
+        "item": "minecraft:paper"
+      },
+      {
+        "item": "therift:airship_canvas"
+      },
+      {
+        "item": "therift:worn_airship_canvas"
+      }
+    ],
+    "E": {
+      "item": "therift:ember_crystal"
+    }
+  },
+  "result": {
+    "id": "therift:waking_map",
+    "count": 1
+  }
+}

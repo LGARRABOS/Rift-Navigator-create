@@ -245,19 +245,24 @@ public final class RiftTravel {
 
     /** De The Rift au refuge du village, par le vortex, sans changer de monde. */
     public static void toVillage(ServerPlayer player) {
-        final ServerLevel rift = player.serverLevel();
-        final Vec3 left = player.position(), to = village(rift);
+        leap(player, village(player.serverLevel()), player.getYRot());
+    }
+
+    /** Vers cette place du meme monde, par le vortex. L'appelant a charge les troncons d'arrivee. */
+    public static void leap(ServerPlayer player, Vec3 to, float yaw) {
+        final ServerLevel level = player.serverLevel();
+        final Vec3 left = player.position();
         PacketDistributor.sendToPlayer(player, new PassagePayload(VORTEX_MS, false, false));
         fr.luc.therift.dimension.travel.RiftGrapple.set(player, false);
         fr.luc.therift.dimension.travel.RiftGlider.set(player, false);
         player.stopRiding();
         player.ejectPassengers();
         protect(player, PROTECTED_TICKS);
-        player.teleportTo(rift, to.x, to.y, to.z, player.getYRot(), 0);
+        player.teleportTo(level, to.x, to.y, to.z, yaw, 0);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
-        rift.playSound(null, left.x, left.y, left.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
-        rift.playSound(null, to.x, to.y, to.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
+        level.playSound(null, left.x, left.y, left.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
+        level.playSound(null, to.x, to.y, to.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
     }
 
     private static BlockPos marker(ServerLevel rift, String name, BlockPos fallback) {

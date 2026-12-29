@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Paquets de la dimension (le vortex sert aussi aux sauts de la navigation). */
 public final class DimensionNetwork {
-    private static final String VERSION = "22";
+    private static final String VERSION = "23";
 
     private DimensionNetwork() {
     }
@@ -42,6 +42,12 @@ public final class DimensionNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.NoticeOverlay.show(payload.text())));
         registrar.playToClient(fr.luc.therift.dimension.respawn.WakingStonePayload.TYPE, fr.luc.therift.dimension.respawn.WakingStonePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.respawn.WakingStoneBlockEntity.receive(payload.stone())));
+        registrar.playToClient(fr.luc.therift.dimension.respawn.WakingMapPayload.TYPE, fr.luc.therift.dimension.respawn.WakingMapPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.menu.WakingMapScreen.receive(payload)));
+        registrar.playToClient(fr.luc.therift.dimension.respawn.WakingChartPayload.TYPE, fr.luc.therift.dimension.respawn.WakingChartPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.menu.WakingChartClient.receive(payload)));
+        registrar.playToServer(fr.luc.therift.dimension.respawn.WakingMapActionPayload.TYPE, fr.luc.therift.dimension.respawn.WakingMapActionPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.respawn.WakingTrip.receive((ServerPlayer) ctx.player(), payload)));
         registrar.playToClient(GazeEyesPayload.TYPE, GazeEyesPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.GazeClient.receive(payload)));
         registrar.playToClient(GazeStrainPayload.TYPE, GazeStrainPayload.CODEC,

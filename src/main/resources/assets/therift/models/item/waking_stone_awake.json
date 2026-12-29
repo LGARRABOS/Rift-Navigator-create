@@ -1,0 +1,23 @@
+{
+  "parent": "therift:block/waking_stone_core_glow",
+  "gui_light": "front",
+  "display": {
+    "gui": {
+      "rotation": [
+        18,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        -4.6,
+        0
+      ],
+      "scale": [
+        1.02,
+        1.02,
+        1.02
+      ]
+    }
+  }
+}

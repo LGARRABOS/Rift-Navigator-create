@@ -227,7 +227,7 @@ public final class Milestones {
         }
         final ServerLevel level = player.getRespawnPosition() == null ? null : player.server.getLevel(player.getRespawnDimension());
         if (level != null && level.isLoaded(player.getRespawnPosition())
-                && level.getBlockState(player.getRespawnPosition()).is(WakingStoneContent.STONE.get())) {
+                && WakingStoneContent.isStone(level.getBlockState(player.getRespawnPosition()))) {
             award(player, "life/waking");
         }
     }

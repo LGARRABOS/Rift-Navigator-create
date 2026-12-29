@@ -1,4 +1,5 @@
-# Pierre de reapparition (content/WakingStoneContent) : tout est lu dans blockbench/waking_stone/waking_stone.bbmodel, textures et clips compris.
+# Pierres d'eveil et carte des eveils (content/WakingStoneContent) : tout est lu dans les .bbmodel, textures et clips compris :
+# blockbench/waking_stone (posee par le jeu, sans recette), blockbench/wayfarer_stone (celle des joueurs), blockbench/items/waking_map.
 # Ecrit les textures, un modele par partie animee (et sa lueur), les clips, le modele de l'objet, la recette, le butin, les tags et les noms.
 # Lancer depuis la racine : python -I tools/make_waking_stone.py
 import base64
@@ -12,20 +13,72 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, bs, ids, merge_tag, write  # noqa: E402
 
+ART = Path(__file__).resolve().parent.parent / "blockbench"
 NAME = "waking_stone"
-SRC = Path(__file__).resolve().parent.parent / f"blockbench/{NAME}/{NAME}.bbmodel"
+STONES = ("waking_stone", "wayfarer_stone")
 LANG = {f"block.{NS}.{NAME}": ("Waking Stone", "Waking Stone"),
+        f"block.{NS}.wayfarer_stone": ("Wayfarer Stone", "Wayfarer Stone"),
+        f"item.{NS}.waking_map": ("Waking Map", "Waking Map"),
+        f"item.{NS}.waking_map.hint": ("Mène aux pierres d'éveil que tu connais.", "Leads to the waking stones you know."),
         # police therift:title : ni virgule, ni parentheses, ni accents circonflexes sur i, u, a
         f"message.{NS}.{NAME}_set": ("Tu te réveilleras ici", "You will wake up here"),
         f"message.{NS}.{NAME}_already": ("Tu te réveilles déjà ici", "You already wake up here"),
         f"message.{NS}.{NAME}_aboard": ("Cette pierre dort à bord d'un vaisseau", "This stone sleeps aboard a ship"),
-        f"message.{NS}.{NAME}_dungeon": ("Cette pierre dort dans un donjon", "This stone sleeps inside a dungeon")}
+        f"message.{NS}.{NAME}_dungeon": ("Cette pierre dort dans un donjon", "This stone sleeps inside a dungeon"),
+        f"message.{NS}.waking_map_found": ("Pierre d'éveil ajoutée à tes cartes", "Waking stone added to your maps"),
+        f"message.{NS}.waking_map_cut": ("Le voyage est interrompu", "The journey is broken off"),
+        f"message.{NS}.waking_map_gone": ("Cette pierre n'est plus là", "This stone is gone"),
+        f"message.{NS}.waking_map_closed": ("Le regard interdit encore cette terre", "The gaze still forbids that land"),
+        f"message.{NS}.waking_map_blocked": ("Aucune place libre autour de cette pierre", "No free space around that stone"),
+        # ecran de la carte (client/menu/WakingMapScreen)
+        "waking.therift.list": ("Pierres d'éveil", "Waking stones"),
+        "waking.therift.of": ("Pierre de %s", "%s's stone"),
+        "waking.therift.far": ("%1$s blocs, %2$s", "%1$s blocks, %2$s"),
+        "waking.therift.here": ("Tu y es", "You are here"),
+        "waking.therift.wake": ("Réveil", "Wake up"),
+        "waking.therift.title": ("Carte des éveils", "Waking map"),
+        "waking.therift.blocks": ("%s blocs", "%s blocks"),
+        "waking.therift.to_night": ("Carte de nuit", "Night map"),
+        "waking.therift.to_canvas": ("Carte sur toile", "Canvas map"),
+        "waking.therift.at": ("X %1$s   Y %2$s   Z %3$s", "X %1$s   Y %2$s   Z %3$s"),
+        "waking.therift.north": ("N", "N"),
+        "waking.therift.go": ("Voyager", "Travel"),
+        "waking.therift.rename": ("Renommer", "Rename"),
+        "waking.therift.write": ("Valider", "Save"),
+        "waking.therift.pick": ("Choisis une pierre sur la carte ou ici.", "Pick a stone on the map or here."),
+        "waking.therift.hint": ("Molette : zoom. Glisser : déplacer.", "Wheel: zoom. Drag: move."),
+        "waking.therift.empty": ("Tu ne connais encore aucune pierre d'éveil dans ce monde. Approche-toi d'une pierre pour l'ajouter, ou fabrique la tienne.",
+                                 "You do not know any waking stone in this world yet. Walk up to one to add it, or craft your own."),
+        **{f"waking.therift.way.{i}": way for i, way in enumerate((
+            ("nord", "north"), ("nord-est", "north-east"), ("est", "east"), ("sud-est", "south-east"), ("sud", "south"), ("sud-ouest", "south-west"),
+            ("ouest", "west"), ("nord-ouest", "north-west")))},
+        # un lieu de WakingStones.Place = une ligne
+        **{f"waking.therift.place.{key}": names for key, names in {
+            "village": ("Refuge du village", "Village refuge"),
+            "temple_entrance": ("Temple, première salle", "Temple, first hall"),
+            "temple_heart": ("Temple, coupole", "Temple, dome"),
+            "forest_entrance": ("Entrée de la forêt", "Forest entrance"),
+            "forest_guardian": ("Gardien sylvestre", "Sylvan Guardian"),
+            "forest_machine": ("Atelier oublié", "Forgotten workshop"),
+            "reef_entrance": ("Entrée des récifs", "Reef entrance"),
+            "reef_hermit": ("Ermite des lagons", "Lagoon Hermit"),
+            "reef_deep_hermit": ("Ermite des profondeurs", "Hermit of the Depths")}.items()}}
 
-model = json.loads(SRC.read_text(encoding="utf-8"))
-size = model["resolution"]["width"]
-body, glow = (Image.open(io.BytesIO(base64.b64decode(t["source"].split(",", 1)[1]))).convert("RGBA") for t in model["textures"])
-cubes = {e["uuid"]: e for e in model["elements"]}
-groups = {g["uuid"]: g for g in model["groups"]}
+
+def pixels(texture):
+    return Image.open(io.BytesIO(base64.b64decode(texture["source"].split(",", 1)[1]))).convert("RGBA")
+
+
+def load(name):
+    """La pierre en cours : tout le reste du script la lit ici."""
+    global NAME, model, size, body, glow, cubes, groups
+    NAME = name
+    model = json.loads((ART / f"{name}/{name}.bbmodel").read_text(encoding="utf-8"))
+    size = model["resolution"]["width"]
+    body, glow = map(pixels, model["textures"])
+    cubes = {e["uuid"]: e for e in model["elements"]}
+    groups = {g["uuid"]: g for g in model["groups"]}
+
 
 
 def element(cube, bright, turn=0):
@@ -79,7 +132,8 @@ def turned(e, eighth):
     return e
 
 
-if __name__ == "__main__":
+def stone(name):
+    load(name)
     body.save(ASSETS / f"textures/block/{NAME}.png")
     glow.save(ASSETS / f"textures/block/{NAME}_glow.png")
     base = model["outliner"][0]
@@ -91,6 +145,10 @@ if __name__ == "__main__":
         if group["name"] == "core":
             part(f"{NAME}_core", node["children"])
             part(f"{NAME}_core", node["children"], True)
+            # le cristal seul : medaillon de la carte (WakingMapScreen), choisi par custom_model_data
+            write(ASSETS / f"models/item/{NAME}_awake.json", {
+                "parent": f"{NS}:block/{NAME}_core_glow", "gui_light": "front",
+                "display": {"gui": {"rotation": [18, 45, 0], "translation": [0, -4.6, 0], "scale": [1.02, 1.02, 1.02]}}})
             continue
         kind = "side" if len(group["name"]) == len("petal_n") else "corner"
         shell = node["children"][0]["children"]
@@ -101,7 +159,8 @@ if __name__ == "__main__":
         item += [turned(element(cubes[c], False), round(group["rotation"][1] / 45)) for c in shell]
     write(ASSETS / f"models/item/{NAME}.json", {
         "parent": "minecraft:block/block", "textures": {"body": f"{NS}:block/{NAME}", "particle": f"{NS}:block/polished_riftstone"},
-        "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, -1.2, 0], "scale": [0.56, 0.56, 0.56]}}, "elements": item})
+        "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, -1.2, 0], "scale": [0.56, 0.56, 0.56]}},
+        "overrides": [{"predicate": {"custom_model_data": 1}, "model": f"{NS}:item/{NAME}_awake"}], "elements": item})
     bs(NAME, {"variants": {"": {"model": f"{NS}:block/{NAME}"}}})
 
     clips = {}
@@ -119,14 +178,33 @@ if __name__ == "__main__":
     write(DATA / f"loot_table/blocks/{NAME}.json", {"type": "minecraft:block", "pools": [{
         "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{NAME}"}],
         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    write(DATA / f"recipe/crafting/items/{NAME}.json", {
-        "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["PEP", "PCP", "SSS"],
-        "key": {"P": {"item": f"{NS}:polished_riftstone"}, "E": {"item": f"{NS}:ember_crystal"}, "C": {"item": f"{NS}:rift_crystal"},
-                "S": {"item": f"{NS}:riftstone"}}, "result": {"id": f"{NS}:{NAME}", "count": 1}})
-    merge_tag(RES / "data/minecraft/tags/block/mineable/pickaxe.json", ids([NAME]))
+    merge_tag(RES / f"data/minecraft/tags/block/mineable/{'axe' if name == 'wayfarer_stone' else 'pickaxe'}.json", ids([NAME]))
     merge_tag(DATA / "tags/block/left_click.json", ids([NAME]))
     for mod in ("create", "simulated"):
         merge_tag(RES / f"data/{mod}/tags/block/non_movable.json", ids([NAME]))
+
+
+def recipe(name, pattern, key):
+    write(DATA / f"recipe/crafting/items/{name}.json", {
+        "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern, "key": key, "result": {"id": f"{NS}:{name}", "count": 1}})
+
+
+if __name__ == "__main__":
+    for each in STONES:
+        stone(each)
+    paper = [{"item": "minecraft:paper"}, {"item": f"{NS}:airship_canvas"}, {"item": f"{NS}:worn_airship_canvas"}]
+    recipe("wayfarer_stone", ["IEI", "PCP", "SSS"], {
+        "I": {"tag": "c:ingots/copper"}, "E": {"item": f"{NS}:ember_crystal"}, "C": {"item": f"{NS}:rift_crystal"},
+        "P": {"tag": "minecraft:planks"}, "S": {"tag": "minecraft:stone_crafting_materials"}})
+    recipe("waking_map", ["BPB", "PEP", "BPB"], {
+        "B": {"tag": "c:rods/wooden"}, "P": paper, "E": {"item": f"{NS}:ember_crystal"}})
+    chart = json.loads((ART / "items/waking_map/waking_map.bbmodel").read_text(encoding="utf-8"))
+    pixels(chart["textures"][0]).save(ASSETS / "textures/item/waking_map.png")
+    write(ASSETS / "models/item/waking_map.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/waking_map"}})
+    screen = json.loads((ART / "items/waking_map/waking_map_screen.bbmodel").read_text(encoding="utf-8"))
+    (ASSETS / "textures/gui/waking_map").mkdir(parents=True, exist_ok=True)
+    for texture in screen["textures"]:
+        pixels(texture).save(ASSETS / f"textures/gui/waking_map/{texture['name']}")
     for i, lang in enumerate(("fr_fr", "en_us")):
         path = ASSETS / f"lang/{lang}.json"
         obj = json.loads(path.read_text(encoding="utf-8"))

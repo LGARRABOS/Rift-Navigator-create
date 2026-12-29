@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "body": "therift:block/wayfarer_stone",
+    "glow": "therift:block/wayfarer_stone_glow",
+    "particle": "therift:block/polished_riftstone"
+  },
+  "elements": [
+    {
+      "from": [
+        4.99,
+        5.99,
+        0.2400000000000002
+      ],
+      "to": [
+        11.01,
+        12.01,
+        2.51
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.375,
+            3.5,
+            3.125,
+            4.25
+          ],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        6.99,
+        7.24,
+        -0.5099999999999998
+      ],
+      "to": [
+        9.01,
+        9.26,
+        0.009999999999999787
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.25,
+            3.5,
+            9.5,
+            3.75
+          ],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            3.5,
+            9.625,
+            3.75
+          ],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [
+            9.625,
+            3.5,
+            9.75,
+            3.75
+          ],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [
+            9.75,
+            3.5,
+            10.0,
+            3.625
+          ],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            3.5,
+            10.25,
+            3.625
+          ],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        5.49,
+        11.99,
+        0.9900000000000002
+      ],
+      "to": [
+        10.51,
+        15.51,
+        3.26
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.25,
+            3.5,
+            11.875,
+            4.0
+          ],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        6.49,
+        15.49,
+        2.49
+      ],
+      "to": [
+        9.51,
+        18.01,
+        5.01
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.25,
+            3.5,
+            14.625,
+            3.875
+          ],
+          "texture": "#glow"
+        }
+      }
+    }
+  ]
+}

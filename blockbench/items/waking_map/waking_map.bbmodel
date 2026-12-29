@@ -1,0 +1,122 @@
+{
+ "meta": {
+  "format_version": "5.0",
+  "model_format": "java_block",
+  "box_uv": false
+ },
+ "name": "waking_map",
+ "resolution": {
+  "width": 16,
+  "height": 16
+ },
+ "elements": [
+  {
+   "name": "map",
+   "box_uv": false,
+   "rescale": false,
+   "locked": false,
+   "from": [
+    0,
+    0,
+    7.5
+   ],
+   "to": [
+    16,
+    16,
+    8.5
+   ],
+   "autouv": 0,
+   "color": 0,
+   "origin": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    }
+   },
+   "type": "cube",
+   "uuid": "0ae00eb5-3d1f-5a27-9795-c266b62c8409"
+  }
+ ],
+ "groups": [],
+ "outliner": [
+  "0ae00eb5-3d1f-5a27-9795-c266b62c8409"
+ ],
+ "textures": [
+  {
+   "name": "waking_map.png",
+   "folder": "item",
+   "namespace": "therift",
+   "id": "0",
+   "width": 16,
+   "height": 16,
+   "uv_width": 16,
+   "uv_height": 16,
+   "particle": true,
+   "visible": true,
+   "internal": true,
+   "saved": false,
+   "uuid": "0e27ce50-3a0c-5178-8414-e1eab5f1cbe9",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABVUlEQVR4nKWTMUsCYRjHfydOTS5xohEKDVJ+goIgEIKo/AKBDUHQKC6Fo0RDOApRy0W5JILUUCEZDrc4epgRpEUn5nRTtNnSnefd21H0Lu/zPvz/P57n4Xnhn0cCiIciQzOh9bqSl8Gp9cdDkWGjnkYtl6hcvwIjgeg4tX4AtVyyBIqSJRyNCc16p41aPvVuoVo/8yqAxOKGFWu9ruQzA7s50zfI9A0hQFGy2D0+pyDTN2g2WjQbLZYvVSvfqS0IgS7AYTDA3MksADdr86STBkc7UwDW/SNA77QByFcCljlfCfCoa9xevLBdeHMB/PaHffqm2QSC2yxsAUAeFITiXwHkQQFm1jk/Lo7lzfaeHp7H8u492PxAXk3wflVFX9onHI2NmXMHI7DW60qSc5VTu1nCtT3ug1vCkpMrQUt71/4eon2VU6kcMAEUhYDJz2nvFv76G78AupOYq8uT8C8AAAAASUVORK5CYII="
+  }
+ ]
+}

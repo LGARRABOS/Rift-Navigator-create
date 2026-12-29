@@ -71,6 +71,7 @@ public final class WakingStones {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(WakingStones::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(WakingStones::onSetSpawn);
+        WakingTrip.register();
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> SENT.remove(event.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> SHRINES.clear());
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> SENT.remove(event.getEntity().getUUID()));
@@ -84,7 +85,7 @@ public final class WakingStones {
 
     static void wake(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
         final Vec3 center = Vec3.atCenterOf(pos);
-        if (TheRift.worldPosition.apply(level, center).distanceToSqr(center) > 1) {
+        if (WakingAtlas.aboard(level, pos)) {
             NoticePayload.show(player, "waking_stone_aboard");
             return;
         }
@@ -93,6 +94,7 @@ public final class WakingStones {
             NoticePayload.show(player, "waking_stone_dungeon");
             return;
         }
+        meet(level, pos, state, player);
         if (pos.equals(player.getRespawnPosition()) && player.getRespawnDimension() == level.dimension()) {
             NoticePayload.show(player, "waking_stone_already");
             return;
@@ -102,10 +104,29 @@ public final class WakingStones {
             return; // refuse par un autre mod
         }
         level.playSound(null, pos, SoundContent.WAKING_STONE.get(), SoundSource.BLOCKS, 0.9f, 1);
-        level.sendParticles(player, ParticleContent.TEMPLE_EMBER.get(), false, center.x, center.y + 0.6, center.z, 14, 0.3, 0.2, 0.3, 0.08);
+        level.sendParticles(player, state.is(WakingStoneContent.WAYFARER) ? ParticleContent.CRYSTAL_SHARD.get() : ParticleContent.TEMPLE_EMBER.get(), false, center.x, center.y + 0.6, center.z, 14, 0.3, 0.2, 0.3, 0.08);
         NoticePayload.show(player, "waking_stone_set");
         fr.luc.therift.dimension.progress.Milestones.award(player, "life/waking");
         sync(player);
+    }
+
+    /** Touchee : elle est desormais sur la carte de ce joueur. */
+    private static void meet(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
+        if (state.getValue(WakingStoneBlock.NATURAL)) {
+            placed(level).forEach((id, at) -> {
+                if (at.equals(pos)) {
+                    WakingAtlas.learn(player, id);
+                }
+            });
+        } else {
+            WakingAtlas.made(level, pos, player, "");
+            WakingAtlas.learn(player, WakingAtlas.key(pos));
+        }
+    }
+
+    /** Pierres posees par le jeu : nom du lieu, place. */
+    static Map<String, BlockPos> placed(ServerLevel level) {
+        return RiftWorld.isRift(level) ? Placed.get(level).stones : Map.of();
     }
 
     /** Dans The Rift, un lit ne change plus le point de reapparition. */
@@ -129,6 +150,8 @@ public final class WakingStones {
         }
         follow(player);
         sync(player);
+        WakingAtlas.look(player);
+        WakingChart.survey(player);
         if (!RiftWorld.isRift(player.level())) {
             return;
         }

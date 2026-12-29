@@ -44,18 +44,10 @@ import org.lwjgl.glfw.GLFW;
  * Luc, 29 decembre 2026). Tout est place dans un cadre de 1920 x 1080 agrandi ou reduit a la fenetre, en vrais pixels : la taille d'interface
  * de Minecraft ne change rien. Contenu : {@link Journey}. Les succes eux-memes restent ceux de Minecraft.
  */
-public final class JourneyScreen extends Screen implements ClientAdvancements.Listener {
-    private static final ResourceLocation TITLE = TheRift.id("title");
-    private static final float W = 1920, H = 1080, CLOSE_UP = 1.62f, LABEL = 56;
-    private static final int GOLD = 0xFFD678, BRASS = 0xE4B763, PALE = 0xE2D4F6, SOFT = 0xBEAAE0, DARK = 0x180A2C, PINK = 0xEC9CFF, PURPLE = 0x4A2E78;
+public final class JourneyScreen extends FrameScreen implements ClientAdvancements.Listener {
+    private static final float CLOSE_UP = 1.62f, LABEL = 56;
 
     private enum State {DONE, NEXT, TODO, SECRET}
-
-    private record Hit(float x, float y, float w, float h, Runnable action) {
-        boolean at(double mx, double my) {
-            return mx >= x && my >= y && mx < x + w && my < y + h;
-        }
-    }
 
     /** Gardes d'une ouverture a l'autre : onglet, et succes dont la lumiere a deja parcouru le chemin. */
     private static int lastTab;
@@ -73,14 +65,8 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
     private Journey.Node selected, hovered, next;
     /** Vue : milieu et agrandissement, actuels et voulus. */
     private float camX = W / 2, camY = H / 2, zoom = 1, toX = W / 2, toY = H / 2, toZoom = 1, sheet;
-    private double time;
     private long last;
     private boolean dragged;
-    /** Fenetre, en vrais pixels, et taille d'un pixel du cadre. */
-    private int ww, wh;
-    private float s;
-    private GuiGraphics g;
-    private Matrix4f m;
 
     public JourneyScreen(ClientAdvancements advancements, Screen parent) {
         super(Component.translatable("gui.advancements"));
@@ -194,20 +180,6 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
         return wh / 2f + (y - camY) * zoom * s;
     }
 
-    private double mouseX() {
-        return minecraft.mouseHandler.xpos() * ww / Math.max(1, minecraft.getWindow().getScreenWidth());
-    }
-
-    private double mouseY() {
-        return minecraft.mouseHandler.ypos() * wh / Math.max(1, minecraft.getWindow().getScreenHeight());
-    }
-
-    private void measure() {
-        ww = minecraft.getWindow().getWidth();
-        wh = minecraft.getWindow().getHeight();
-        s = Math.min(ww / W, wh / H);
-    }
-
     private void whole() {
         toX = W / 2;
         toY = H / 2;
@@ -249,10 +221,6 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
         click();
     }
 
-    private void click() {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
-    }
-
     private void step(int way) {
         final int at = selected == null ? next == null ? 0 : tab.nodes.indexOf(next) - way : tab.nodes.indexOf(selected);
         select(tab.nodes.get(Math.floorMod(at + way, tab.nodes.size())));
@@ -291,7 +259,7 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
         final double mx = mouseX(), my = mouseY();
         for (Hit hit : List.copyOf(hits)) {
             if (hit.at(mx, my)) {
-                hit.action.run();
+                hit.action().run();
                 dragged = true;
                 return true;
             }
@@ -360,10 +328,6 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
     // ------------------------------------------------------------------ dessin
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
-    }
-
-    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
         if (tab == null) {
             return;
@@ -372,14 +336,10 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
         measure();
         final List<Journey.Node> all = new ArrayList<>();
         journey.tabs.forEach(t -> all.addAll(t.nodes));
-        art.bake(g, all, 16 * Math.max(3, Math.round(6 * s)));
+        art.bake(g, all.stream().map(node -> node.icon).toList(), 16 * Math.max(3, Math.round(6 * s)));
         animate();
         hits.clear();
-        final float gui = (float) minecraft.getWindow().getGuiScale();
-        g.pose().pushPose();
-        g.pose().scale(1 / gui, 1 / gui, 1);
-        m = g.pose().last().pose();
-        state();
+        begin();
         backdrop();
         if (tab.map()) {
             islands();
@@ -402,17 +362,7 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
             tip();
         }
         bar();
-        g.pose().popPose();
-        RenderSystem.depthMask(true);
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableBlend();
-    }
-
-    private static void state() {
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        end();
     }
 
     private void animate() {
@@ -431,21 +381,8 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
         }
     }
 
-    private float wave(double period, double shift) {
-        return Mth.sin((float) ((time / period + shift) % 1 * Mth.TWO_PI));
-    }
-
     private void backdrop() {
-        final float k = Math.max(ww / W, wh / H), dx = (W / 2 - camX) * 0.03f * k, dy = (H / 2 - camY) * 0.03f * k;
-        RenderSystem.setShaderTexture(0, JourneyArt.SKY);
-        final float w = 2016 * k, h = 1134 * k;
-        JourneyArt.quad(m, (ww - w) / 2 + dx, (wh - h) / 2 + dy, w, h, 0, 0, 1, 1, 0, 0.62f, 0.62f, 0.62f, 1);
-        g.pose().pushPose();
-        g.pose().translate((ww - W * k) / 2 + dx, (wh - H * k) / 2 + dy, 0);
-        g.pose().scale(k, k, 1);
-        RiftBackdrop.stars(g.pose().last().pose(), time, 0, 0);
-        g.pose().popPose();
-        JourneyArt.shade(m, JourneyArt.VIGNETTE, 0, 0, ww, wh);
+        sky((W / 2 - camX) * 0.03f, (H / 2 - camY) * 0.03f);
     }
 
     private void rift(float x, float y, float high) {
@@ -574,7 +511,7 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
         if (state == State.SECRET) {
             text("?", x, y - 3.5f * k, k / s, 0xAA94D6, DARK, 0.5f, null);
         } else {
-            art.icon(m, node, state == State.TODO, x, y, 16 * k);
+            art.icon(m, node.rank, state == State.TODO, x, y, 16 * k);
         }
         if (picked) {
             final float r = Math.round((node.big() ? 13.5f : 11.5f) * k + 3 * k), t = Math.max(1, Math.round(k)), l = 5 * t;
@@ -798,7 +735,7 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
             }
             if (one == node || hit.at(mouseX(), mouseY())) {
                 final BufferBuilder buffer = colors();
-                box(buffer, hit.x, hit.y, hit.w, hit.h, one == node ? 0x5A3896 : 0x46296E, 150);
+                box(buffer, hit.x(), hit.y(), hit.w(), hit.h(), one == node ? 0x5A3896 : 0x46296E, 150);
                 BufferUploader.drawWithShader(buffer.buildOrThrow());
             }
             node(one, state, x + 66 * s, y + row / 2, Math.min(1.75f * s, row / 28), false);
@@ -893,84 +830,5 @@ public final class JourneyScreen extends Screen implements ClientAdvancements.Li
         }
         final Component hint = Component.translatable("journey.therift." + (selected != null ? "hint_sheet" : tab.map() ? "hint_map" : "hint_free"));
         text(hint, 44 * s, wh - 34 * s - 5 * k / 2, 2, SOFT, DARK, 0);
-    }
-
-    // ------------------------------------------------------------------ outils
-
-    private static int mix(int a, int b, float t) {
-        int out = 0;
-        for (int c = 0; c < 24; c += 8) {
-            out |= (int) Mth.lerp(t, a >> c & 255, b >> c & 255) << c;
-        }
-        return out;
-    }
-
-    private static BufferBuilder colors() {
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        return Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-    }
-
-    private void box(BufferBuilder buffer, float x, float y, float w, float h, int rgb, int alpha) {
-        final int color = alpha << 24 | rgb;
-        buffer.addVertex(m, x, y, 0).setColor(color);
-        buffer.addVertex(m, x, y + h, 0).setColor(color);
-        buffer.addVertex(m, x + w, y + h, 0).setColor(color);
-        buffer.addVertex(m, x + w, y, 0).setColor(color);
-    }
-
-    private void line(float x, float y, float w) {
-        final BufferBuilder buffer = colors();
-        box(buffer, x, Math.round(y), w, Math.max(1, Math.round(2 * s)), 0x6E4EA0, 255);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    /** Verre violet a coins de laiton, comme les boutons du menu. */
-    private void panel(float x, float y, float w, float h, float alpha, int corner) {
-        x = Math.round(x);
-        y = Math.round(y);
-        w = Math.round(w);
-        h = Math.round(h);
-        final float e = Math.max(1, Math.round(2 * s)), l = 7 * e;
-        final BufferBuilder buffer = colors();
-        box(buffer, x, y, w, h, 0x0E061E, (int) (255 * alpha));
-        box(buffer, x + e, y + e, w - 2 * e, h - 2 * e, PURPLE, (int) (255 * alpha));
-        box(buffer, x + 2 * e, y + 2 * e, w - 4 * e, h - 4 * e, 0x1B0E34, (int) (255 * alpha));
-        for (int i = 0; i < 4; i++) {
-            final boolean r = (i & 1) == 1, b = i > 1;
-            box(buffer, r ? x + w - l : x, b ? y + h - e : y, l, e, corner, 255);
-            box(buffer, r ? x + w - e : x, b ? y + h - l : y, e, l, corner, 255);
-        }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    /** Taille d'un pixel de texte : un nombre entier de vrais pixels, jamais illisible. */
-    private float px(float size) {
-        return size < 2 ? size * Math.max(2, Math.round(2 * s)) / 2f : Math.max(2, Math.round(size * s));
-    }
-
-    private static Component title(Component text) {
-        return text.copy().withStyle(style -> style.withFont(TITLE));
-    }
-
-    private void text(Component text, float x, float y, float size, int color, int shadow, float align) {
-        final boolean tall = TITLE.equals(text.getStyle().getFont());
-        // la police des titres depasse de quatre pixels au-dessus de la ligne
-        text(text.getVisualOrderText(), x, y + (tall ? 4 * px(size) : 0), size, color, shadow, align);
-    }
-
-    private void text(String text, float x, float y, float size, int color, int shadow, float align, Object ignored) {
-        text(Component.literal(text).getVisualOrderText(), x, y, size, color, shadow, align);
-    }
-
-    private void text(FormattedCharSequence text, float x, float y, float size, int color, int shadow, float align) {
-        final float k = px(size);
-        g.pose().pushPose();
-        g.pose().translate(Math.round(x - (font.width(text) - 1) * k * align), Math.round(y), 0);
-        g.pose().scale(k, k, 1);
-        g.drawString(font, text, 1, 1, 0xFF000000 | shadow, false);
-        g.drawString(font, text, 0, 0, 0xFF000000 | color, false);
-        g.pose().popPose();
-        g.flush();
-        state();
     }
 }

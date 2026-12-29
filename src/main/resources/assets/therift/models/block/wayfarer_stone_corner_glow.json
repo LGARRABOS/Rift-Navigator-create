@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "body": "therift:block/wayfarer_stone",
+    "glow": "therift:block/wayfarer_stone_glow",
+    "particle": "therift:block/polished_riftstone"
+  },
+  "elements": [
+    {
+      "from": [
+        4.99,
+        5.99,
+        0.2400000000000002
+      ],
+      "to": [
+        11.01,
+        12.01,
+        2.51
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.875,
+            4.25,
+            7.625,
+            5.0
+          ],
+          "texture": "#glow"
+        }
+      }
+    }
+  ]
+}

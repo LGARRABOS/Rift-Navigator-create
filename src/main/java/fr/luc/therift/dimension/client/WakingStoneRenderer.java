@@ -47,22 +47,34 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
     private static final float HINGE_Y = 3 / 16f, HINGE_Z = 3 / 16f;
     private static final float CORE_Y = 10 / 16f;
 
-    private static final ModelResourceLocation BASE_GLOW = part("_glow"), SIDE = part("_side"), SIDE_GLOW = part("_side_glow"), CORNER = part("_corner"),
-            CORNER_GLOW = part("_corner_glow"), CORE = part("_core"), CORE_GLOW = part("_core_glow");
-    /** Clip et os -> cles (temps, x, y, z, courbe). */
+    /** Morceaux d'une des deux pierres. */
+    private record Parts(String name, ModelResourceLocation baseGlow, ModelResourceLocation side, ModelResourceLocation sideGlow, ModelResourceLocation corner,
+                         ModelResourceLocation cornerGlow, ModelResourceLocation core, ModelResourceLocation coreGlow) {
+        static Parts of(String name) {
+            return new Parts(name, part(name + "_glow"), part(name + "_side"), part(name + "_side_glow"), part(name + "_corner"), part(name + "_corner_glow"),
+                    part(name + "_core"), part(name + "_core_glow"));
+        }
+    }
+
+    private static final Parts WAKING = Parts.of("waking_stone"), WAYFARER = Parts.of("wayfarer_stone");
+    /** Pierre, clip et os -> cles (temps, x, y, z, courbe). */
     private static final Map<String, float[][]> KEYS = new HashMap<>();
 
     private final RandomSource random = RandomSource.create();
     private final Vector3f move = new Vector3f();
+    /** Pierre en cours de dessin. */
+    private Parts parts = WAKING;
 
     private static ModelResourceLocation part(String name) {
-        return ModelResourceLocation.standalone(TheRift.id("block/waking_stone" + name));
+        return ModelResourceLocation.standalone(TheRift.id("block/" + name));
     }
 
     @SubscribeEvent
     public static void models(ModelEvent.RegisterAdditional event) {
-        for (ModelResourceLocation part : new ModelResourceLocation[]{BASE_GLOW, SIDE, SIDE_GLOW, CORNER, CORNER_GLOW, CORE, CORE_GLOW}) {
-            event.register(part);
+        for (Parts p : new Parts[]{WAKING, WAYFARER}) {
+            for (ModelResourceLocation part : new ModelResourceLocation[]{p.baseGlow, p.side, p.sideGlow, p.corner, p.cornerGlow, p.core, p.coreGlow}) {
+                event.register(part);
+            }
         }
     }
 
@@ -78,16 +90,17 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
 
     @Override
     public void render(WakingStoneBlockEntity stone, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        parts = stone.getBlockState().is(WakingStoneContent.WAYFARER) ? WAYFARER : WAKING;
         final float open = stone.open(partialTick), wake = open / 20, idle = stone.idle(partialTick) / 20;
         float glow = Mth.clamp((wake - 0.15f) / 1.1f, 0, 1);
         glow *= glow * (3 - 2 * glow) * (0.94f + 0.06f * Mth.sin(idle * Mth.PI));
-        draw(BASE_GLOW, pose, buffers, glow, overlay);
+        draw(parts.baseGlow, pose, buffers, glow, overlay);
         for (int i = 0; i < SHELLS.length; i++) {
             pose.pushPose();
             pose.rotateAround(Axis.YP.rotationDegrees(45 * i), 0.5f, 0, 0.5f);
             sample("wake", "shell_" + SHELLS[i], "rotation", wake);
             pose.rotateAround(Axis.XP.rotationDegrees(move.x), 0.5f, HINGE_Y, HINGE_Z);
-            draw(i % 2 == 0 ? SIDE : CORNER, i % 2 == 0 ? SIDE_GLOW : CORNER_GLOW, pose, buffers, glow, light, overlay);
+            draw(i % 2 == 0 ? parts.side : parts.corner, i % 2 == 0 ? parts.sideGlow : parts.cornerGlow, pose, buffers, glow, light, overlay);
             pose.popPose();
         }
         pose.pushPose();
@@ -106,7 +119,7 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
         }
         pose.translate(0, y / 16, 0);
         pose.rotateAround(Axis.YP.rotationDegrees(turn), 0.5f, CORE_Y, 0.5f);
-        draw(CORE, CORE_GLOW, pose, buffers, glow, light, overlay);
+        draw(parts.core, parts.coreGlow, pose, buffers, glow, light, overlay);
         pose.popPose();
     }
 
@@ -136,9 +149,10 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
     /** Valeur du canal dans {@link #move}, meme courbe que Blockbench. */
     private void sample(String clip, String bone, String channel, float time) {
         if (KEYS.isEmpty()) {
-            load();
+            load(WAKING);
+            load(WAYFARER);
         }
-        final float[][] keys = KEYS.get(clip + "/" + bone + "/" + channel);
+        final float[][] keys = KEYS.get(parts.name + "/" + clip + "/" + bone + "/" + channel);
         if (keys == null) {
             move.zero();
             return;
@@ -159,9 +173,9 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
         }
     }
 
-    private static void load() {
+    private static void load(Parts of) {
         KEYS.put("", new float[0][]);
-        try (Reader reader = Minecraft.getInstance().getResourceManager().openAsReader(TheRift.id("animations/block/waking_stone.json"))) {
+        try (Reader reader = Minecraft.getInstance().getResourceManager().openAsReader(TheRift.id("animations/block/" + of.name + ".json"))) {
             for (Map.Entry<String, JsonElement> clip : JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("clips").entrySet()) {
                 for (Map.Entry<String, JsonElement> bone : clip.getValue().getAsJsonObject().getAsJsonObject("bones").entrySet()) {
                     for (Map.Entry<String, JsonElement> channel : ((JsonObject) bone.getValue()).entrySet()) {
@@ -172,12 +186,12 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
                                 keys[i][k] = rows.get(i).getAsJsonArray().get(k).getAsFloat();
                             }
                         }
-                        KEYS.put(clip.getKey() + "/" + bone.getKey() + "/" + channel.getKey(), keys);
+                        KEYS.put(of.name + "/" + clip.getKey() + "/" + bone.getKey() + "/" + channel.getKey(), keys);
                     }
                 }
             }
         } catch (Exception e) {
-            TheRift.LOGGER.error("Clips de la pierre de reapparition illisibles", e);
+            TheRift.LOGGER.error("Clips illisibles : {}", of.name, e);
         }
     }
 

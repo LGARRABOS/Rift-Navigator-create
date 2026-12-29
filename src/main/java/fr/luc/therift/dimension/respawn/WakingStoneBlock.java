@@ -3,13 +3,17 @@ package fr.luc.therift.dimension.respawn;
 import com.mojang.serialization.MapCodec;
 import fr.luc.therift.dimension.content.WakingStoneContent;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -73,6 +77,22 @@ public final class WakingStoneBlock extends BaseEntityBlock {
             WakingStones.wake(sleeper.serverLevel(), pos, state, sleeper);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        if (placer instanceof ServerPlayer player && !WakingAtlas.useless(player.serverLevel(), pos)) {
+            WakingAtlas.made(player.serverLevel(), pos, player, stack.has(DataComponents.CUSTOM_NAME) ? stack.getHoverName().getString() : "");
+            WakingAtlas.learn(player, WakingAtlas.key(pos));
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (level instanceof ServerLevel server && !next.is(this) && !state.getValue(NATURAL)) {
+            WakingAtlas.unmade(server, pos);
+        }
+        super.onRemove(state, level, pos, next, moved);
     }
 
     @Override

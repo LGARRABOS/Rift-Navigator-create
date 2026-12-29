@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "body": "therift:block/wayfarer_stone",
+    "glow": "therift:block/wayfarer_stone_glow",
+    "particle": "therift:block/polished_riftstone"
+  },
+  "elements": [
+    {
+      "from": [
+        2.99,
+        -0.01,
+        -0.009999999999999787
+      ],
+      "to": [
+        13.01,
+        2.01,
+        16.009999999999998
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.5,
+            0.0,
+            7.75,
+            2.0
+          ],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.009999999999999787,
+        -0.01,
+        2.99
+      ],
+      "to": [
+        3.01,
+        2.01,
+        13.01
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11.0,
+            0.0,
+            11.375,
+            1.25
+          ],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        12.99,
+        -0.01,
+        2.99
+      ],
+      "to": [
+        16.009999999999998,
+        2.01,
+        13.01
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            13.75,
+            0.0,
+            14.125,
+            1.25
+          ],
+          "texture": "#glow"
+        }
+      }
+    },
+    {
+      "from": [
+        4.99,
+        2.99,
+        4.99
+      ],
+      "to": [
+        11.01,
+        4.01,
+        11.01
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            2.0,
+            10.75,
+            2.125
+          ],
+          "texture": "#glow"
+        },
+        "east": {
+          "uv": [
+            10.75,
+            2.0,
+            11.5,
+            2.125
+          ],
+          "texture": "#glow"
+        },
+        "south": {
+          "uv": [
+            11.5,
+            2.0,
+            12.25,
+            2.125
+          ],
+          "texture": "#glow"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            2.0,
+            13.0,
+            2.125
+          ],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [
+            13.0,
+            2.0,
+            13.75,
+            2.75
+          ],
+          "texture": "#glow"
+        }
+      }
+    }
+  ]
+}

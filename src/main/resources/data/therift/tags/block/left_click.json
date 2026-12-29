@@ -18,6 +18,7 @@
     "therift:rift_connector",
     "therift:ember_forge",
     "therift:castaway_trunk",
-    "therift:waking_stone"
+    "therift:waking_stone",
+    "therift:wayfarer_stone"
   ]
 }

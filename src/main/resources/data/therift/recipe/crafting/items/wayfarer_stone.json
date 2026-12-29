@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "PEP",
+    "IEI",
     "PCP",
     "SSS"
   ],
   "key": {
-    "P": {
-      "item": "therift:polished_riftstone"
+    "I": {
+      "tag": "c:ingots/copper"
     },
     "E": {
       "item": "therift:ember_crystal"
@@ -16,12 +16,15 @@
     "C": {
       "item": "therift:rift_crystal"
     },
+    "P": {
+      "tag": "minecraft:planks"
+    },
     "S": {
-      "item": "therift:riftstone"
+      "tag": "minecraft:stone_crafting_materials"
     }
   },
   "result": {
-    "id": "therift:waking_stone",
+    "id": "therift:wayfarer_stone",
     "count": 1
   }
 }

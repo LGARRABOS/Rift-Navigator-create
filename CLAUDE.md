@@ -206,8 +206,23 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     donc aussi dans un monde déjà exploré, et refait après un `rebuild`. Incassable (`WakingStones.isShrine`), même donjon vaincu. Un coffre n'est jamais remplacé ; au refuge, rien de ce qu'un
     joueur a posé : si la place est prise, la pierre va seule au plus près. Pierre déplacée par une mise à jour : la réapparition des joueurs suit (`moved`). Nouveau donjon = donner un lieu à
     chaque `WakingStones.Place`, contre un mur ou dans le décor, jamais au milieu du passage, visible en arrivant.
-  - Fabriquée à l'établi (pierre de faille, cristal de braise, cristal de faille), elle marche dans tous les mondes, sauf à bord d'un vaisseau et dans un donjon.
-  - Source `blockbench/waking_stone/waking_stone.bbmodel` (clips `wake` et `idle`), export par `tools/make_waking_stone.py`. Pas vérifié : son à l'oreille, plusieurs joueurs.
+  - Celle-ci n'a plus de recette (celles déjà fabriquées marchent toujours). Les joueurs fabriquent la leur, voir ci-dessous.
+  - **Pierre des joueurs et carte (29 décembre 2026, demande de Luc, dessin « bois et laiton, cristal violet » choisi par lui ; vérifié au serveur avec un faux joueur et avec un vrai client dans le
+    cloud, pas encore revu par lui ; protocole réseau 23, donc même jar pour tous)** : `wayfarer_stone`, même bloc et mêmes règles (tous les mondes, sauf à bord d'un vaisseau et dans un donjon).
+    `waking_map` (`WakingMapItem`) : clic droit, écran `client/menu/WakingMapScreen`, choisir une pierre, voyager.
+    - `respawn/WakingAtlas` : pierres connues par joueur (attachement `waking_known`, gardé à la mort) ; celles du jeu se découvrent en les voyant à moins de 10 blocs, celle d'un autre joueur en la
+      touchant, la sienne à la pose. Son propriétaire peut la renommer. Pierre détruite : retirée des cartes.
+    - `respawn/WakingTrip` : seulement vers les pierres du monde où l'on est (sinon elle remplacerait la balise de retour) ; 2 s de préparation, un coup reçu l'annule ; 10 s entre deux voyages ; refusé
+      dans une arène fermée, pendant une scène et vers un biome encore fermé.
+    - **Nouveau lieu de `WakingStones.Place` = un nom `waking.therift.place.*` dans `tools/make_waking_stone.py`**, et sa fin de clé dans `WakingMapScreen.lastWord`.
+    - Écran, seconde version (Luc trouvait la première, des îles dessinées, belle mais trop vide : « une vraie carte » ; les deux maquettes gardées par lui, avec un bouton pour passer de l'une à l'autre ; vu
+      avec un vrai client dans le cloud, pas encore par lui) : le vrai terrain, encre sur toile ou lumière sur la nuit (choix gardé dans `therift-client.toml`, `nightWakingMap`).
+      - `respawn/WakingChart` note le terrain autour de chaque joueur à mesure qu'il le parcourt (une case = 8 blocs ; attachement `waking_seen`, terrain commun dans la SavedData `therift_waking_chart`) ;
+        rien en Spectateur ni dans le Nether. **Un endroit visité avant cette version n'apparaît qu'en y repassant.**
+      - `client/menu/WakingChartArt` peint une feuille de 64 cases hors du fil principal, d'après la place dans le monde seulement : les feuilles se raccordent. Nouveau biome = une ligne dans `WakingChart.BIOMES`,
+        `DAY`, `NIGHT` et `PLANTS`. Nouveau donjon = un dessin dans l'atlas et une ligne dans `WakingMapScreen.PLACES`.
+      - Images : `blockbench/items/waking_map/waking_map_screen.bbmodel`. Base `client/menu/FrameScreen`, commune avec la carte du voyage (`JourneyScreen`), à reprendre pour tout nouvel écran de ce style.
+  - Sources `blockbench/waking_stone`, `blockbench/wayfarer_stone` (clips `wake` et `idle`) et `blockbench/items/waking_map`, export par `tools/make_waking_stone.py`. Pas vérifié : son à l'oreille, plusieurs joueurs.
 - **Blockbench est l'outil de référence pour tout l'art du mod : modèles, textures et animations** (règles de Luc du 27 décembre 2026 : « le
   résultat est bien mieux sur Blockbench », « Blockbench doit être l'outil utilisé pour les textures, animations, etc. »). Les `.bbmodel` sont la
   source, textures intégrées comprises ; le jeu est exporté depuis eux, jamais l'inverse. Ne plus dessiner de texture ni de mouvement par script

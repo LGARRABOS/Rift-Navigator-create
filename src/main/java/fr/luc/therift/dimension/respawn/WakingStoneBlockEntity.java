@@ -67,7 +67,7 @@ public final class WakingStoneBlockEntity extends BlockEntity {
         final RandomSource random = level.random;
         if (lit && random.nextInt(stone.open < WAKE_TICKS ? 2 : 7) == 0) {
             final double angle = random.nextDouble() * Math.PI * 2, r = 0.25 + random.nextDouble() * 0.35;
-            level.addParticle(ParticleContent.TEMPLE_SPARK.get(), pos.getX() + 0.5 + Math.cos(angle) * r, pos.getY() + 0.5 + random.nextDouble() * 0.6,
+            level.addParticle((state.is(WakingStoneContent.WAYFARER) ? ParticleContent.SAP_GLOW : ParticleContent.TEMPLE_SPARK).get(), pos.getX() + 0.5 + Math.cos(angle) * r, pos.getY() + 0.5 + random.nextDouble() * 0.6,
                     pos.getZ() + 0.5 + Math.sin(angle) * r, 0, 0.03, 0);
         }
     }

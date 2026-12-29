@@ -23,6 +23,14 @@
       ]
     }
   },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "therift:item/waking_stone_awake"
+    }
+  ],
   "elements": [
     {
       "from": [

@@ -26,11 +26,12 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
 
 /**
- * Images de l'ecran des succes. Les grandes sont lues en arriere-plan, avec des versions reduites (mipmaps) pour rester nettes a toute taille,
+ * Images des ecrans plein cadre (succes, carte des eveils). Les grandes sont lues en arriere-plan, avec des versions reduites (mipmaps) pour rester nettes a toute taille,
  * et leur couleur est deja multipliee par leur opacite : pas de bord sombre. Les icones sont les vrais objets du jeu, dessines une fois dans
  * une image, en couleur et en gris violet.
  */
@@ -154,13 +155,13 @@ final class JourneyArt implements AutoCloseable {
     // ------------------------------------------------------------------ icones
 
     /** Dessine les icones a cette taille, si ce n'est pas deja fait. A appeler pendant le dessin de l'ecran, avant tout le reste. */
-    void bake(GuiGraphics g, List<Journey.Node> nodes, int size) {
+    void bake(GuiGraphics g, List<ItemStack> items, int size) {
         if (icons != null && iconSize == size) {
             return;
         }
         closeIcons();
         iconSize = size;
-        rows = (nodes.size() + COLUMNS - 1) / COLUMNS;
+        rows = (items.size() + COLUMNS - 1) / COLUMNS;
         g.flush();
         final int unit = Math.max(1, size / 16), w = COLUMNS * CELL * unit, h = rows * CELL * unit;
         final TextureTarget target = new TextureTarget(w, h, true, Minecraft.ON_OSX);
@@ -172,8 +173,8 @@ final class JourneyArt implements AutoCloseable {
                 VertexSorting.ORTHOGRAPHIC_Z);
         g.pose().pushPose();
         g.pose().setIdentity();
-        for (Journey.Node node : nodes) {
-            g.renderFakeItem(node.icon, node.rank % COLUMNS * CELL + 2, node.rank / COLUMNS * CELL + 2);
+        for (int rank = 0; rank < items.size(); rank++) {
+            g.renderFakeItem(items.get(rank), rank % COLUMNS * CELL + 2, rank / COLUMNS * CELL + 2);
         }
         g.flush();
         g.pose().popPose();
@@ -195,8 +196,9 @@ final class JourneyArt implements AutoCloseable {
         grey = new Mips(shrink(dull));
     }
 
-    void icon(Matrix4f m, Journey.Node node, boolean dull, float cx, float cy, float size) {
-        final float u = (node.rank % COLUMNS * CELL + 2f) / (COLUMNS * CELL), v = (node.rank / COLUMNS * CELL + 2f) / (rows * CELL);
+    /** {@code rank} : place dans la liste donnee a {@link #bake}. */
+    void icon(Matrix4f m, int rank, boolean dull, float cx, float cy, float size) {
+        final float u = (rank % COLUMNS * CELL + 2f) / (COLUMNS * CELL), v = (rank / COLUMNS * CELL + 2f) / (rows * CELL);
         RenderSystem.setShaderTexture(0, (dull ? grey : icons).getId());
         premultiplied();
         quad(m, cx - size / 2, cy - size / 2, size, size, u, v, u + 16f / (COLUMNS * CELL), v + 16f / (rows * CELL), 0, 1, 1, 1, 1);
