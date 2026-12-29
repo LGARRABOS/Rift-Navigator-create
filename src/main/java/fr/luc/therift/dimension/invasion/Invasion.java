@@ -83,6 +83,8 @@ public final class Invasion {
     private static final int DESERTED = 600;
     /** Repit apres la forge rallumee. */
     private static final int GRACE = 12_000;
+    /** Pas a faire entre une breche et le coeur du quartier. */
+    static final int NEAREST = 28, FARTHEST = 54;
     private static final int SPAWN_EVERY = 12, SHUT_AFTER = 50, FIELD_EVERY = 200;
     /** Chasse : chemin refait plus souvent, la proie bouge ; un chasseur sans proie en vue depuis ce temps est rapproche par la faille. */
     private static final int TRACK_EVERY = 60, LOST = 400;
@@ -496,31 +498,17 @@ public final class Invasion {
         InvasionMusic.alert(level, a.attacker, a.begins);
     }
 
-    /** Une faille de plus, face au quartier, la ou l'on peut venir a pied. */
+    /** Une breche de plus, dans un endroit degage d'ou l'on vient a pied, tournee vers la rue ({@link BreachSite}). */
     private static void crack(ServerLevel level, Attack a) {
-        final RandomSource random = level.random;
-        final List<BlockPos> places = new ArrayList<>(a.quarter.arrivals().stream().filter(p -> a.field.steps(p) > 0
-                && a.rifts.stream().noneMatch(r -> r.position().closerThan(Vec3.atCenterOf(p), 9))).toList());
-        BlockPos at = places.isEmpty() ? null : places.get(random.nextInt(places.size()));
-        for (int i = 0; at == null && i < 12; i++) {
-            final BlockPos p = a.field.pick(random, i < 8 ? 28 : 3, 50);
-            if (p == null || i < 11 && !open(level, p)) {
-                continue;
-            }
-            at = p;
+        final List<Vec3> taken = a.rifts.stream().map(InvasionRift::position).toList();
+        BreachSite site = null;
+        for (int least = NEAREST; least > 0 && site == null; least -= 12) {
+            site = BreachSite.find(level, a.field.outskirts(least, FARTHEST), p -> Vec3.atBottomCenterOf(a.field.ahead(p, 12)), taken, level.random);
         }
-        if (at != null) {
-            a.rifts.add(InvasionRift.crack(level, Vec3.atBottomCenterOf(at), Vec3.atBottomCenterOf(a.field.goal), a.attacker));
+        if (site != null) {
+            a.rifts.add(InvasionRift.crack(level, site.floor(), site.yaw(), a.attacker));
+            TheRift.LOGGER.info("Breche en {}, defaut {}", site.floor(), site.flaw());
         }
-    }
-
-    private static boolean open(ServerLevel level, BlockPos at) {
-        for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, 1, -1), at.offset(1, 5, 1))) {
-            if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static void launch(ServerLevel level, Attack a, List<ServerPlayer> here, long now) {

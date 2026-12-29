@@ -55,10 +55,10 @@ public class InvasionRift extends Entity {
         setNoGravity(true);
     }
 
-    static InvasionRift crack(ServerLevel level, Vec3 floor, Vec3 towards, Attacker kind) {
+    static InvasionRift crack(ServerLevel level, Vec3 floor, float yaw, Attacker kind) {
         final InvasionRift rift = new InvasionRift(InvasionContent.RIFT.get(), level);
         rift.setPos(floor);
-        rift.setYRot((float) (Mth.atan2(towards.z - floor.z, towards.x - floor.x) * Mth.RAD_TO_DEG) - 90);
+        rift.setYRot(yaw);
         rift.entityData.set(KIND, kind.ordinal());
         level.addFreshEntity(rift);
         level.playSound(null, rift, SoundContent.RIFT_WARNING.get(), SoundSource.HOSTILE, 4, 0.7f);

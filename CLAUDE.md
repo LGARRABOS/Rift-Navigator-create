@@ -687,6 +687,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - **Brèche, repères et reprise (29 décembre 2026, retours de Luc en jeu ; QG et décor validés par lui sur images ; vus avec un vrai client dans le cloud, reprise jouée par de faux joueurs ; protocole réseau 25, même jar pour tous)**, remplace
     ce qui la contredit ci-dessus :
     - Brèche : volume fixe qui se déchire du sol (`client/BreachRenderer`, `blockbench/invasion/breach_*.bbmodel`), plus jamais tournée vers la caméra ; elle se referme une fois la vague passée.
+    - Place d'une brèche (29 décembre 2026, Luc : certaines s'ouvraient face à un mur ou dans le sol ; vérifié au serveur sur les dix quartiers et vu avec un vrai client dans le cloud) : `invasion/BreachSite` la cherche dans
+      les blocs du moment, à pied depuis le cœur (28 à 54 pas) : volume du modèle libre, sol plat, au moins neuf blocs de rue devant la gueule. `arrivals` de `quarters.json` ne sert plus à les placer.
     - Intérieur de la brèche (29 décembre 2026, demande de Luc : reprendre l'intérieur de l'ancienne faille, ouvert sur leur biome ; vu avec un vrai client dans le cloud, pas encore par lui ; client seulement) :
       `client/BreachView`, trois images par biome (ciel, loin, près) décalées selon le regard, posées dans l'os `view` du modèle. Ce sont de vraies vues du jeu, découpées d'après leur profondeur par
       `blockbench/invasion/outil/views.py`, rangées dans `breach_views.bbmodel`. Nouveau biome = trois images de plus, sinon la gueule est vide.

@@ -16,6 +16,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   back, without a restart.
 - Village invasions reworked after the first tests:
   - Invaders now come out of a real breach that tears open from the ground and closes behind them.
+  - Breaches open in a clear street, on level ground, facing the way in: no longer against a wall or half buried.
   - A lost quarter is clearly overgrown, and one of its buildings becomes the invaders' stronghold. It keeps producing monsters while you are there: slay the
     leader, then destroy the graft inside. The survivors run for their breach.
   - Quarters are easy to read: name on entering, visible border, banner posts at the entrances, and on-screen status, direction and distance during an attack.
