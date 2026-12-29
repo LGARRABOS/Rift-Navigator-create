@@ -22,6 +22,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -121,8 +122,25 @@ final class ClipMesh {
         }
     }
 
-    /** @param shine force de la lueur, de 0 a 1 */
-    void draw(PoseStack pose, MultiBufferSource buffers, int light, float shine, Play... plays) {
+    /** Repere d'un os au dernier dessin, pivot a l'origine, un bloc par unite ; {@code null} s'il n'existe pas. */
+    @Nullable
+    PoseStack.Pose bone(PoseStack.Pose[] poses, String bone) {
+        for (int i = 0; i < poses.length; i++) {
+            final Bone each = bones.get(i);
+            if (each.name.equals(bone)) {
+                final PoseStack.Pose at = poses[i].copy();
+                at.pose().translate(each.pivot.x / 16, each.pivot.y / 16, each.pivot.z / 16);
+                return at;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @param shine force de la lueur, de 0 a 1
+     * @return repere de chaque os, pour {@link #bone}
+     */
+    PoseStack.Pose[] draw(PoseStack pose, MultiBufferSource buffers, int light, float shine, Play... plays) {
         if (bones == null) {
             load();
         }
@@ -159,6 +177,7 @@ final class ClipMesh {
         if (shine > 0.01f) {
             quads(poses, buffers.getBuffer(glow), shine, LightTexture.FULL_BRIGHT, 0.002f, true);
         }
+        return poses;
     }
 
     private void quads(PoseStack.Pose[] poses, VertexConsumer buffer, float alpha, int light, float lift, boolean litOnly) {

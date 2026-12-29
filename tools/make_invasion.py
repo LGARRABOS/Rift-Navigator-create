@@ -101,6 +101,14 @@ def breach(kind):
     write(ASSETS / f"animations/block/{name}.json", {"clips": clips})
 
 
+def views():
+    """Ce qu'on voit dans la gueule des breches (client/BreachView) : ciel, loin et pres de chaque biome."""
+    out = ASSETS / "textures/misc/breach"
+    out.mkdir(parents=True, exist_ok=True)
+    for sheet in json.loads((SRC / "breach_views.bbmodel").read_text(encoding="utf-8"))["textures"]:
+        (out / sheet["name"]).write_bytes(base64.b64decode(sheet["source"].split(",", 1)[1]))
+
+
 def bulb(kind):
     """Bulbe des pousses : un cube, sa texture est celle du .bbmodel."""
     doc = json.loads((SRC / f"bulb_{kind}.bbmodel").read_text(encoding="utf-8"))
@@ -125,6 +133,7 @@ def main():
     bs("invasion_bulb", {"variants": {f"kind={kind}": {"model": f"{NS}:block/invasion_bulb_{kind}"} for kind in ("reef", "forest")}})
     for kind in ("reef", "forest", "crystal"):
         breach(kind)
+    views()
     bs(NAME, {"variants": {f"hold={hold},kind={kind}": {"model": f"{NS}:block/{NAME}_{kind}_{hold}"} for hold in PARTS for kind in ("reef", "forest")}})
     write(ASSETS / f"models/item/{NAME}.json", {"parent": f"{NS}:block/{NAME}_reef_young"})
     # un tirage par joueur qui a defendu ; liberer rapporte moins, sinon perdre expres paierait

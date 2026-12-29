@@ -672,6 +672,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - **Brèche, repères et reprise (29 décembre 2026, retours de Luc en jeu ; QG et décor validés par lui sur images ; vus avec un vrai client dans le cloud, reprise jouée par de faux joueurs ; protocole réseau 25, même jar pour tous)**, remplace
     ce qui la contredit ci-dessus :
     - Brèche : volume fixe qui se déchire du sol (`client/BreachRenderer`, `blockbench/invasion/breach_*.bbmodel`), plus jamais tournée vers la caméra ; elle se referme une fois la vague passée.
+    - Intérieur de la brèche (29 décembre 2026, demande de Luc : reprendre l'intérieur de l'ancienne faille, ouvert sur leur biome ; vu avec un vrai client dans le cloud, pas encore par lui ; client seulement) :
+      `client/BreachView`, trois images par biome (ciel, loin, près) décalées selon le regard, posées dans l'os `view` du modèle. Ce sont de vraies vues du jeu, découpées d'après leur profondeur par
+      `blockbench/invasion/outil/views.py`, rangées dans `breach_views.bbmodel`. Nouveau biome = trois images de plus, sinon la gueule est vide.
     - Quartier pris : décor par taches et grandes pousses (`Growths`), et un bâtiment devient le QG (`stronghold` de `quarters.json` : boîte, case de la greffe, porte ; absent = greffe au cœur). `Siege` : tant qu'un joueur est dans
       le quartier, la greffe fait naître des monstres, sans butin ni expérience ; le chef mort, on la frappe jusqu'à la détruire ; elle appelle à l'aide à chaque tiers perdu et se soigne si on la laisse.
       Quartier libéré : les survivants courent vers une brèche (`rout`).
