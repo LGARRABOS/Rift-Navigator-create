@@ -678,6 +678,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - **Brèche, repères et reprise (29 décembre 2026, retours de Luc en jeu ; QG et décor validés par lui sur images ; vus avec un vrai client dans le cloud, reprise jouée par de faux joueurs ; protocole réseau 25, même jar pour tous)**, remplace
     ce qui la contredit ci-dessus :
     - Brèche : volume fixe qui se déchire du sol (`client/BreachRenderer`, `blockbench/invasion/breach_*.bbmodel`), plus jamais tournée vers la caméra ; elle se referme une fois la vague passée.
+    - Intérieur de la brèche (29 décembre 2026, demande de Luc : reprendre l'intérieur de l'ancienne faille, ouvert sur leur biome ; vu avec un vrai client dans le cloud, pas encore par lui ; client seulement) :
+      `client/BreachView`, trois images par biome (ciel, loin, près) décalées selon le regard, posées dans l'os `view` du modèle. Ce sont de vraies vues du jeu, découpées d'après leur profondeur par
+      `blockbench/invasion/outil/views.py`, rangées dans `breach_views.bbmodel`. Nouveau biome = trois images de plus, sinon la gueule est vide.
     - Quartier pris : décor par taches et grandes pousses (`Growths`), et un bâtiment devient le QG (`stronghold` de `quarters.json` : boîte, case de la greffe, porte ; absent = greffe au cœur). `Siege` : tant qu'un joueur est dans
       le quartier, la greffe fait naître des monstres, sans butin ni expérience ; le chef mort, on la frappe jusqu'à la détruire ; elle appelle à l'aide à chaque tiers perdu et se soigne si on la laisse.
       Quartier libéré : les survivants courent vers une brèche (`rout`).
@@ -691,6 +694,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - `RuinFinder` cherche une ruine sans demander de tronçon ni bloquer le serveur : à reprendre à la place de `findNearestMapStructure`.
   - Sources `blockbench/invasion` et `blockbench/quarters` (premier jet), exports `tools/make_invasion.py` et `tools/make_quarters.py`. Debug : `/rift invasion status|start|take|free|stop|reset` ; le hub de test doit appeler
     `reset` quand il remet l'aventure à neuf.
+  - **Musique (29 décembre 2026, Luc a choisi les deux morceaux composés pour le mod plutôt que « Goliath », « plus combat de boss » ; reconnue dans le son d'un vrai client dans le cloud, pas encore
+    écoutée en jeu par lui ; protocole réseau 26, donc même jar pour tous)** : `siege` (récifs, forêt) et `hunt` (chasse des cristaux), chacun en quatre fichiers `invasion_<nom>_<alert|fight|won|lost>` :
+    montée des 30 dernières secondes de l'alerte, boucle de 80 s, une fin par issue. `invasion/InvasionMusic` dit aux joueurs du village où en est l'attaque, `client/InvasionMusicClient` joue ;
+    `RiftMusic` tait le biome pendant ce temps. Muette pendant une cinématique ou la musique d'un boss. Partitions et rendu : `tools/invasion_music` (`python rendre.py piste_a`, il faut fluidsynth).
+    **Piège** : ne jamais lancer un son `canStartSilent` quand son curseur est à zéro : Minecraft le coupe avant de l'avoir ouvert et garde son canal ; après huit, plus aucune musique ne passe
+    jusqu'au redémarrage. `LoopSounds` avait ce défaut (corrigé).
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
 

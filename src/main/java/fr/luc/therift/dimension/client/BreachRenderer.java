@@ -78,7 +78,13 @@ public final class BreachRenderer extends EntityRenderer<InvasionRift> {
         }
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180 - rift.getYRot()));
-        MESHES.get(rift.kind()).draw(pose, buffers, LevelRenderer.getLightColor(rift.level(), BlockPos.containing(rift.mouth().add(0, 2, 0))), shine, plays.toArray(ClipMesh.Play[]::new));
+        final ClipMesh mesh = MESHES.get(rift.kind());
+        final PoseStack.Pose[] bones = mesh.draw(pose, buffers, LevelRenderer.getLightColor(rift.level(), BlockPos.containing(rift.mouth().add(0, 2, 0))), shine, plays.toArray(ClipMesh.Play[]::new));
+        // la gueule ouverte laisse voir le biome d'ou ils viennent (Luc, 29 decembre 2026)
+        final PoseStack.Pose view = state == State.OPEN || rift.wasOpen() && since < InvasionRift.SHUTTING ? mesh.bone(bones, "view") : null;
+        if (view != null) {
+            BreachView.draw(rift.kind(), view, buffers, age / 20);
+        }
         pose.popPose();
         super.render(rift, yaw, partial, pose, buffers, light);
     }

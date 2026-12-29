@@ -49,6 +49,11 @@ public final class RiftMusic {
             event.overrideMusic(null);
             return;
         }
+        // invasion du village : sa musique est jouee a part
+        if (InvasionMusicClient.playing()) {
+            event.overrideMusic(null);
+            return;
+        }
         // sous le regard : silence, seul le coeur bat
         if (GazeClient.silent()) {
             event.overrideMusic(null);

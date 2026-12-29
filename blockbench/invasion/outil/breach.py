@@ -193,13 +193,12 @@ def build(kind):
     for k, (rx, ry, cy, z0, z1) in enumerate(((35, 42, MID, -3, 11), (32, 37, 35, 9, 23), (26, 29, 30, 21, 34), (18, 20, 24, 32, 43))):
         m.hoop("body", 13 - k, rx, ry, cy, z0, z1, 9, "hull", jitter=0.12, low=-14, start=0.5 + 0.3 * k)
     m.cube("body", "hull", [-17, 6, 42], [17, 44, 48], (0, 0, 12))
-    # couloir : anneaux qui tournent, chacun dans son sens, jusqu'a la lumiere du fond
+    # couloir : anneaux qui tournent, chacun dans son sens, la vue les couvre une fois ouverte
     for k, (r, cy, z0, z1) in enumerate(((33, 37, 1, 12), (27, 34, 11, 21), (21, 31, 20, 30), (15, 28, 29, 40))):
         name = m.bone(f"ring_{k}", "body", (0, cy, z0))
         m.hoop(name, 12 - k, r, r * (1.14 if k == 0 else 1), cy, z0, z1, 6, f"deep{k + 1 if k else 0}", f"deep{k + 1}", 0.16)
-    m.bone("core", "body", (0, 28, 40))
-    m.cube("core", "core", [-15, 13, 39], [15, 43, 39.4], faces={s: None for s in ("south", "east", "west", "up", "down")}, whole=True)
-    m.cube("core", "core", [-11, 17, 34], [11, 39, 34.2], (0, 0, 45), faces={s: None for s in ("south", "east", "west", "up", "down")}, whole=True)
+    # vue sur le biome d'ou viennent les envahisseurs (breach_views.bbmodel, dessinee par client/BreachView) : l'os donne sa place et son ouverture
+    m.bone("view", "body", (0, 37, 7))
     # bord de la dechirure, dents de lumiere entre la coque et le couloir
     for i in range(22):
         t = (i + rng.random() * 0.5) / 22 * math.tau
@@ -302,9 +301,9 @@ def build(kind):
                             **all_claws({0: 1, 1: 0.93, 2: 1, 3: 0.93, 4: 1}), **held})
     pop = {s: {"position": {0: (0, -5, 0), 0.2: (0, -5, 0), 0.5: (0, 7, 0), 0.8: (0, 0, 0), 1.6: (0, 0, 0)}, "rotation": {0: (0, 0, 0), 0.5: (16, 0, 0), 0.9: (0, 0, 0), 1.6: (0, 0, 0)}} for s in slabs}
     m.clip("open", 1.6, False, {"body": {"position": {0: (0, bud, 0), 0.2: (0, bud - 6, 0), 0.6: (0, 5, 0), 0.8: (0, -1, 0), 1: (0, 0, 0), 1.6: (0, 0, 0)}},
-                                "core": {"scale": {0: (.2, .2, 1), .7: (.2, .2, 1), 1.05: (1.2, 1.2, 1), 1.6: (1, 1, 1)}},
+                                "view": {"scale": {0: (.02, .05, 1), .35: (.02, .05, 1), .55: (.08, .8, 1), .7: (.14, 1, 1), 1.05: (1.12, 1.06, 1), 1.6: (1, 1, 1)}},
                                 **all_claws({0: 1, 0.55: 1.05, 0.95: -0.22, 1.2: 0.04, 1.6: 0}), **pop})
-    m.clip("shut", 1.2, False, {"body": {"position": {0: (0, 0, 0), 0.5: (0, 0, 0), 1.2: (0, bud, 0)}}, "core": {"scale": {0: (1, 1, 1), 0.5: (.2, .2, 1), 1.2: (.2, .2, 1)}},
+    m.clip("shut", 1.2, False, {"body": {"position": {0: (0, 0, 0), 0.5: (0, 0, 0), 1.2: (0, bud, 0)}}, "view": {"scale": {0: (1, 1, 1), 0.45: (.1, .9, 1), 0.7: (.02, .05, 1), 1.2: (.02, .05, 1)}},
                                 **all_claws({0: 0, 0.15: -0.1, 0.5: 1.05, 1.2: 1}), **{s: {"position": {0: (0, 0, 0), 0.5: (0, 0, 0), 1.2: (0, -5, 0)}} for s in slabs}})
     m.clip("sink", 1.4, False, {"body": {"position": {0: (0, bud, 0), 0.2: (0, bud + 5, 0), 1.4: (0, low - 6, 0)}}, **all_claws({0: 1, 1.4: 1.12}),
                                 **{s: {"position": {0: (0, -5, 0), 0.4: (0, -5, 0), 1.4: (0, -26, 0)}} for s in slabs}})
@@ -314,9 +313,8 @@ def build(kind):
         f = i * 2.4
         for j, bone in enumerate((a, b, c)):
             sway[bone] = {"rotation": {t: ((3 + 1.5 * j) * math.sin(math.tau * t / 12 * 3 + f - j * 0.8), 0, 0) for t in [n * 0.5 for n in range(25)]}}
-    m.clip("idle", 12, True, {**sway, **{f"ring_{k}": {"rotation": {0: (0, 0, 0), 12: (0, 0, (360, -360, 720, -720)[k])}} for k in range(1, 4)},
-                              "core": {"rotation": {0: (0, 0, 0), 12: (0, 0, -720)}}}, linear=("ring_0", "ring_1", "ring_2", "ring_3", "core"))
-    m.clip("spit", 0.8, False, {"core": {"scale": {0: (1, 1, 1), .25: (.55, .55, 1), .42: (1.5, 1.5, 1), .8: (1, 1, 1)}},
+    m.clip("idle", 12, True, {**sway, **{f"ring_{k}": {"rotation": {0: (0, 0, 0), 12: (0, 0, (360, -360, 720, -720)[k])}} for k in range(1, 4)}}, linear=("ring_0", "ring_1", "ring_2", "ring_3"))
+    m.clip("spit", 0.8, False, {"view": {"scale": {0: (1, 1, 1), .25: (.9, .95, 1), .42: (1.08, 1.05, 1), .8: (1, 1, 1)}},
                                 **{f"ring_{k}": {"scale": {0: (1, 1, 1), .25: (.93, .93, 1), .42 + .04 * (3 - k): (1.09, 1.09, 1), .8: (1, 1, 1)}} for k in range(4)},
                                 **{a: {"rotation": {0: (0, 0, 0), .25: (-9, 0, 0), .45: (15, 0, 0), .8: (0, 0, 0)}} for _, a, _, _ in claws}})
     m.save(KINDS[kind])
