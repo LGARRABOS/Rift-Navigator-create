@@ -1217,6 +1217,23 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        - `ReefDungeon.clouds` (banc de nuages sous les arènes), `bury` (sable, éboulis, lierre au pied des murs), `vestibule` (entrée du premier boss).
        - Vérifié avec un vrai client dans le cloud : monde neuf et monde déjà exploré, vidage complet, vantaux, réveil du premier boss, arène étanche.
          Pas vu : combat complet, plusieurs joueurs, sons.
+     - **Retouches du 29 décembre 2026, soir (retours de Luc en jeu ; vérifiées au serveur et avec un vrai client dans le cloud, pas encore revues par lui)** :
+       - Aqueducs (`aqueducts`, `SPOUTS`, `PIERS`) : deux canaux partent des épaules du colosse et versent les quatre chutes ; chute i = vanne i+1, inchangé.
+       - Temple du lac en rotonde (`HALL` 20, trois étages, dôme) ; gong, dalle, fresques et coffres à la même place.
+       - Village (`city`, `square`, `house`, `watchtower`) : rues, place, 25 à 30 maisons, deux dômes, trois tours. Muraille autour du donjon et du village
+         (`rampart`, `bastion`, `GATES`) : carré arrondi de demi-côté 121 (`ReefRelief.RAMPART`), quatre portes, brèches. L'emprise suit `ReefRelief.beyond`.
+         **Piège** : tirer les places avec `SplittableRandom`, pas `LegacyRandomSource` (points alignés, places jamais essayées).
+       - Vannes au flanc de leur pilier : `valve(...)` renvoie leur vraie position.
+       - Escalier du premier boss : `stairs(rang)`, une demi-marche par rang. Raccord de la voûte et du portail (`gallery`, rang 108 et plus) plein, sinon
+         on entre par le dehors ; contrôler l'étanchéité après toute retouche de l'escalier.
+       - Boss endormis dans leur salle dès qu'un joueur approche, vannes fermées ou non.
+       - Eau du combat : `ReefArena.ebb` la retire d'une couche toutes les 16 ticks (fin de crue, victoire, abandon). L'arène était à cheval sur deux biomes,
+         donc une eau de deux couleurs : `RiftBiomeSource` met tout le donjon en `rift_reefs`, et `ReefRegrow.biomes` le réécrit dans un monde exploré.
+       - Aucune créature sauvage dans les deux arènes (`MobSpawnEvent.PositionCheck`, `wildlife`) ; les renforts des boss restent.
+       - Tempête : dans un donjon et sous un toit, même de verre, ni brouillard ni poussière (`RiftStormClient.roof`) ; pas d'éclair près d'un joueur dans une arène.
+       - `ReefFinish.loose` : retire du plan les pans de toit et de mur que les brèches détachent (selon la graine).
+       - `ReefRegrow.trim` : retire après une reconstruction les coraux et miettes que plus rien ne porte (tronçon refait contre tronçon gardé).
+       - Pas vu : combat gagné de bout en bout dans cette version, plusieurs joueurs, sons.
      - **Arène fermée et raccords à l'île (28 décembre 2026, retours de Luc en jeu ; pas encore revus par lui)** : l'arène est sous une verrière
        (`ReefDungeon.bell`), l'escalier sous une voûte (`gallery`), la fontaine dans sa bulle (`fountainRoom`) ; `ReefDungeon.isSealed` les garde
        incassables même après la victoire. `ReefRelief` : relief du sol autour du plan et roche sous les salles (rien n'avance vers l'arène).

@@ -9,6 +9,11 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   it, lit rooms, a proper hall before the first boss, and both arenas resting on a bank of clouds. A wall of rock no longer blocks that hall.
 - Reef dungeon: the waterfalls shut little by little as you close the valves and always reach the lake. The side wings stay behind a bronze gate until the lake
   has dropped to their level.
+- Reef dungeon: the ruined village is now a real town with streets, a square, domes and towers, and an ancient wall with gates and breaches rings the town and
+  the dungeon. The lake temple is a round, three-storey hall, and the aqueducts run from the great statue to the waterfalls.
+- Reef dungeon: valves sit on the side of their posts, the stairs to the first boss are even from top to bottom, and loose blocks around the site are gone.
+- Reef dungeon bosses are asleep in their arena from the start. Flood water has a single look and drains layer by layer, wild creatures no longer spawn in the
+  arenas, and rift storms are no longer felt under a dungeon roof, glass included.
 - `/rift dungeon rebuild` and `generate` now work on the reef dungeon when it is the closest one. Rebuilding also refills the lake and redoes the land around it.
 - **Advancements**: 53 of them in three tabs. The adventure from your arrival to the reactivated Guardian is one line to follow, with optional and secret side
   branches; the two other tabs cover life in The Rift and navigation. They never appear over a cutscene.

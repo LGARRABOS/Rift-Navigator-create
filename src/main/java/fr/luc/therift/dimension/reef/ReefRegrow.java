@@ -8,8 +8,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import net.minecraft.Util;
@@ -76,6 +78,9 @@ public final class ReefRegrow {
         final Map<ChunkPos, CompletableFuture<ProtoChunk>> bare = new HashMap<>();
         /** Le plan prend une ou deux secondes : il se dessine a cote. */
         final CompletableFuture<?> drawn;
+        /** Tronçons refaits et leurs voisins : au bord, un corail a cheval perd son pied. */
+        final ArrayDeque<ChunkPos> edge = new ArrayDeque<>();
+        final Set<ChunkPos> renewed = new HashSet<>();
         int regrown, step;
 
         Work(ServerLevel level, ReefSite site, CommandSourceStack asked) {
@@ -137,6 +142,7 @@ public final class ReefRegrow {
         final long until = System.nanoTime() + BUDGET;
         if (w.step == 0) {
             w.step = 1;
+            biomes(w);
             ReefWorks.forget(w.level, w.site);
             clear(w);
         }
@@ -156,6 +162,7 @@ public final class ReefRegrow {
                 if (lay(w, done, w.bare.remove(done).join())) {
                     w.regrown++;
                     w.life.add(done);
+                    w.renewed.add(done);
                 }
             } else if (!w.life.isEmpty()) {
                 final ChunkPos c = w.life.poll();
@@ -169,9 +176,60 @@ public final class ReefRegrow {
                 w.level.getChunkSource().getGenerator().applyBiomeDecoration(w.level, w.level.getChunk(c.x, c.z), w.level.structureManager());
             } else if (!w.plan.isEmpty()) {
                 ReefWorks.paste(w.level, w.site, w.plan.poll());
+            } else if (w.step == 1) {
+                w.step = 2;
+                w.held.stream().filter(c -> ChunkPos.rangeClosed(c, 1).anyMatch(w.renewed::contains)).forEach(w.edge::add);
+            } else if (!w.edge.isEmpty()) {
+                trim(w.level, w.edge.poll());
             } else {
                 finish(w);
                 return;
+            }
+        }
+    }
+
+    private static final int LARGEST = 500, CRUMB = 12;
+
+    /** Retire les coraux et les miettes de roche que plus rien ne porte dans ce tronçon. Nuages, ilots et constructions des joueurs restent. */
+    private static void trim(ServerLevel level, ChunkPos c) {
+        final Set<BlockPos> known = new HashSet<>();
+        for (BlockPos start : BlockPos.betweenClosed(c.getMinBlockX(), 60, c.getMinBlockZ(), c.getMaxBlockX(), 200, c.getMaxBlockZ())) {
+            if (known.contains(start) || level.getBlockState(start).getCollisionShape(level, start).isEmpty()) {
+                continue;
+            }
+            final Set<BlockPos> piece = new HashSet<>();
+            final ArrayDeque<BlockPos> todo = new ArrayDeque<>();
+            piece.add(start.immutable());
+            todo.add(start.immutable());
+            boolean loose = true;
+            int rock = 0;
+            while (loose && !todo.isEmpty()) {
+                final BlockPos at = todo.poll();
+                final BlockState state = level.getBlockState(at);
+                rock += state.is(TERRAIN) ? 1 : 0;
+                loose = piece.size() < LARGEST && !state.hasBlockEntity() && !state.is(fr.luc.therift.dimension.content.MechanicsContent.RIFT_CLOUD.get())
+                        && BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(TheRift.MOD_ID);
+                for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                    if (known.contains(near) || !level.isLoaded(near)) {
+                        loose = false;
+                    } else if (!piece.contains(near) && !level.getBlockState(near).getCollisionShape(level, near).isEmpty()) {
+                        piece.add(near.immutable());
+                        todo.add(near.immutable());
+                    }
+                }
+            }
+            if (loose && (rock * 2 < piece.size() || piece.size() < CRUMB)) {
+                for (BlockPos p : piece) {
+                    // avec les plantes accrochees dessus
+                    for (BlockPos near : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+                        final BlockState plant = level.getBlockState(near);
+                        if (piece.contains(near) || !plant.isAir() && plant.getFluidState().isEmpty() && plant.getCollisionShape(level, near).isEmpty()) {
+                            level.setBlock(near, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), ReefWorks.QUIET);
+                        }
+                    }
+                }
+            } else {
+                known.addAll(piece);
             }
         }
     }
@@ -187,6 +245,20 @@ public final class ReefRegrow {
                 && BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getNamespace().equals(TheRift.MOD_ID))) {
             e.discard();
         }
+    }
+
+    /** Le biome des recifs couvre tout le donjon, arene comprise, aussi dans un monde d'avant. */
+    private static void biomes(Work w) {
+        final var source = w.level.getChunkSource().getGenerator().getBiomeSource();
+        final var sampler = w.level.getChunkSource().randomState().sampler();
+        final List<net.minecraft.world.level.chunk.ChunkAccess> chunks = new ArrayList<>();
+        for (ChunkPos c : w.plan) {
+            final LevelChunk chunk = w.level.getChunk(c.x, c.z);
+            chunk.fillBiomesFromNoise(source, sampler);
+            chunk.setUnsaved(true);
+            chunks.add(chunk);
+        }
+        w.level.getChunkSource().chunkMap.resendBiomesForChunks(chunks);
     }
 
     private static void finish(Work w) {

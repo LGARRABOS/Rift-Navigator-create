@@ -292,8 +292,8 @@ public final class ReefWorks {
 
     /** Case du lac une fois l'eau revenue : 0, eau ; 1, air ; 2, verre. */
     static int kind(int x, int y, int z) {
-        final int e = Math.max(Math.abs(x), Math.abs(z));
-        if (e <= 17 && y <= 56) {
+        final double r = Math.hypot(x, z);
+        if (r <= ReefDungeon.HALL - 1.6 && y <= 56) {
             return 1; // rez-de-chaussee du temple
         }
         double near = 99;
@@ -304,7 +304,7 @@ public final class ReefWorks {
         if (near <= 2 && y <= ReefDungeon.FLOOR + 4) {
             return 1;
         }
-        return near <= 3.2 && y <= ReefDungeon.FLOOR + 5 || e <= 19 ? 2 : 0;
+        return near <= 3.2 && y <= ReefDungeon.FLOOR + 5 || r <= ReefDungeon.HALL + 0.4 ? 2 : 0;
     }
 
     private static BlockState glass() {

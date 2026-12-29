@@ -46,7 +46,7 @@ public record ReefSite(int cx, int cz, int turn, long seed) {
     /** Terrain refait par le donjon a cet endroit, avec une marge. */
     public static boolean owns(int x, int z, int margin) {
         final ReefSite site = of(GiantIslands.nearest(x, z));
-        return site != null && (Math.hypot(x - site.cx, z - site.cz) < GROUND + margin || ReefRelief.gardens(site.localX(x, z), site.localZ(x, z)) < 4 + margin);
+        return site != null && (Math.hypot(x - site.cx, z - site.cz) < GROUND + margin || ReefRelief.beyond(site.localX(x, z), site.localZ(x, z)) < margin - 2);
     }
 
     /**
@@ -96,7 +96,7 @@ public record ReefSite(int cx, int cz, int turn, long seed) {
         if (site == null) {
             return 0;
         }
-        final double far = Math.min(Math.hypot(x - site.cx, z - site.cz) - GROUND, ReefRelief.gardens(site.localX(x, z), site.localZ(x, z)) - 6);
+        final double far = Math.min(Math.hypot(x - site.cx, z - site.cz) - GROUND, ReefRelief.beyond(site.localX(x, z), site.localZ(x, z)));
         return Math.clamp((40 - far) / 30, 0, 1);
     }
 

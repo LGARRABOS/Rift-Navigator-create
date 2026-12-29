@@ -20,6 +20,8 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -28,7 +30,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -44,6 +48,9 @@ public final class ReefArena {
     /** Cloches muettes de la citerne : heure ou elles se rallument. */
     private static final java.util.Map<BlockPos, Long> SILENT = new java.util.HashMap<>();
     private static final int BELL_TICKS = 400;
+    /** Arenes qui se vident : couche a retirer ensuite. L'eau baisse d'une couche a la fois (Luc, 29 decembre 2026). */
+    private static final java.util.Map<Key, Integer> EBB = new java.util.HashMap<>();
+    private static final int EBB_TICKS = 16, LAYERS = 6;
 
     private ReefArena() {
     }
@@ -51,6 +58,7 @@ public final class ReefArena {
     static void clear() {
         LOCKED.clear();
         SILENT.clear();
+        EBB.clear();
     }
 
     static void register() {
@@ -65,6 +73,19 @@ public final class ReefArena {
                 if (event.getEntity() instanceof ServerPlayer player) {
                     NoticePayload.show(player, "reef_no_escape");
                 }
+            }
+        });
+        // ni poisson ni autre bete sauvage dans une arene
+        NeoForge.EVENT_BUS.addListener((MobSpawnEvent.PositionCheck event) -> {
+            if (wild(event.getSpawnType()) && inFight(event.getLevel().getLevel(), BlockPos.containing(event.getX(), event.getY(), event.getZ()))) {
+                event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+            }
+        });
+        // un arret au milieu du reflux ne laisse pas l'arene a moitie pleine
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> {
+            final ServerLevel level = event.getServer().getLevel(RiftWorld.LEVEL);
+            for (Key key : level == null ? Set.<Key>of() : Set.copyOf(EBB.keySet())) {
+                drain(level, key.site, key.deep);
             }
         });
         // reconnexion au milieu d'un combat : devant la porte
@@ -124,8 +145,7 @@ public final class ReefArena {
 
     /** Hauteur des marches devant l'arene, au point {@link #outside}. */
     private static double stairs() {
-        final double u = 108 / Math.sqrt(2);
-        return Math.max(ReefDungeon.AY, ReefDungeon.FLOOR - (u - 61) * 0.75) + 1.6 - 27;
+        return ReefDungeon.stairs(108) + 1.6 - 27;
     }
 
     /** Angle de la porte vue du milieu, en radians du monde. */
@@ -190,6 +210,10 @@ public final class ReefArena {
             }
         }
         final long now = level.getGameTime();
+        if (now % EBB_TICKS == 0) {
+            ebbing(level, new Key(site, false));
+            ebbing(level, new Key(site, true));
+        }
         SILENT.entrySet().removeIf(e -> {
             if (now < e.getValue() || !level.isLoaded(e.getKey())) {
                 return false;
@@ -206,11 +230,13 @@ public final class ReefArena {
                     || !level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(center)))) {
                 continue;
             }
+            wildlife(level, site, deep);
             final List<? extends HermitBoss> bosses = bosses(level, site, HermitBoss.class, deep);
             if (bosses.stream().allMatch(HermitBoss::dormant)) {
                 unlock(level, site, deep);
             }
-            final boolean ready = deep ? state.slab && !state.deepDefeated : state.open() && !state.defeated;
+            // endormi dans sa salle des qu'un joueur approche, vannes fermees ou non, comme dans la foret (Luc, 29 decembre 2026)
+            final boolean ready = deep ? !state.deepDefeated : !state.defeated;
             if (ready && bosses.isEmpty()) {
                 prepare(level, site, deep);
             }
@@ -233,6 +259,9 @@ public final class ReefArena {
 
     @Nullable
     static HermitBoss prepare(ServerLevel level, ReefSite site, boolean deep) {
+        if (!EBB.containsKey(new Key(site, deep))) {
+            drain(level, site, deep);
+        }
         clean(level, site, deep);
         final HermitBoss boss = (deep ? ReefCreatures.DEEP_HERMIT : ReefCreatures.REEF_HERMIT).get().create(level);
         if (boss == null) {
@@ -248,7 +277,6 @@ public final class ReefArena {
     }
 
     private static void clean(ServerLevel level, ReefSite site, boolean deep) {
-        drain(level, site, deep);
         final Vec3 center = center(site, deep);
         level.getEntitiesOfClass(MossCrab.class, new AABB(center, center).inflate(radius(deep) + 2, 20, radius(deep) + 2)).forEach(net.minecraft.world.entity.Entity::discard);
         level.getEntitiesOfClass(fr.luc.therift.dimension.entity.ReefShell.class, new AABB(center, center).inflate(radius(deep) + 2, 20, radius(deep) + 2))
@@ -316,6 +344,7 @@ public final class ReefArena {
             level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> {
                 if (level.isLoaded(BlockPos.containing(center(site, deep)))) {
                     unlock(level, site, deep);
+                    ebb(site, deep);
                     clean(level, site, deep);
                 } else {
                     LOCKED.remove(new Key(site, deep));
@@ -335,6 +364,9 @@ public final class ReefArena {
 
     /** Couche {@code k} d'eau, comptee depuis le sol (1 est la premiere). */
     public static void flood(ServerLevel level, ReefSite site, boolean deep, int k, boolean fill) {
+        if (fill) {
+            EBB.remove(new Key(site, deep));
+        }
         final int r = (int) radius(deep), cx = deep ? 0 : ReefDungeon.AX, cz = deep ? 0 : ReefDungeon.AZ, y = (deep ? ReefDungeon.CY : ReefDungeon.AY) + k;
         final ReefPlan plan = ReefDungeon.plan(site);
         for (int x = -r; x <= r; x++) {
@@ -349,8 +381,61 @@ public final class ReefArena {
     }
 
     private static void drain(ServerLevel level, ReefSite site, boolean deep) {
-        for (int k = 1; k <= 6; k++) {
+        for (int k = 1; k <= LAYERS; k++) {
             flood(level, site, deep, k, false);
+        }
+        wildlife(level, site, deep);
+        EBB.remove(new Key(site, deep));
+    }
+
+    /** L'eau se retire, couche par couche. */
+    public static void ebb(ReefSite site, boolean deep) {
+        EBB.putIfAbsent(new Key(site, deep), LAYERS);
+    }
+
+    private static void ebbing(ServerLevel level, Key key) {
+        Integer k = EBB.get(key);
+        while (k != null && k > 0 && !wet(level, key, k)) {
+            k--;
+        }
+        if (k == null) {
+            return;
+        }
+        if (k > 0) {
+            flood(level, key.site, key.deep, k, false);
+            level.playSound(null, BlockPos.containing(center(key.site, key.deep)), SoundContent.LAKE_DRAIN.get(), SoundSource.BLOCKS, 3f, 0.7f + 0.05f * k);
+        }
+        if (k <= 1) {
+            EBB.remove(key);
+            wildlife(level, key.site, key.deep);
+        } else {
+            EBB.put(key, k - 1);
+        }
+    }
+
+    /** De l'eau dans cette couche, sur un des quatre points libres autour du milieu. */
+    private static boolean wet(ServerLevel level, Key key, int k) {
+        final Vec3 c = center(key.site, key.deep);
+        for (int[] d : new int[][]{{6, 0}, {-6, 0}, {0, 6}, {0, -6}}) {
+            if (!level.getFluidState(BlockPos.containing(c.x + d[0], c.y - 1 + k, c.z + d[1])).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean wild(@Nullable MobSpawnType type) {
+        return type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION;
+    }
+
+    /** Betes sauvages apparues dans l'arene ; les renforts du boss, et celles qu'un joueur a amenees ou nommees, restent. */
+    private static void wildlife(ServerLevel level, ReefSite site, boolean deep) {
+        final Vec3 center = center(site, deep);
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(center, center).inflate(radius(deep) + 2, 20, radius(deep) + 2),
+                m -> wild(m.getSpawnType()) && !m.isPersistenceRequired() && !(m instanceof net.minecraft.world.entity.OwnableEntity o && o.getOwnerUUID() != null)
+                        && inside(site.toLocal(m.blockPosition()), deep))) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, mob.getX(), mob.getY() + 0.3, mob.getZ(), 6, 0.3, 0.3, 0.3, 0.02);
+            mob.discard();
         }
     }
 
@@ -411,9 +496,11 @@ public final class ReefArena {
         final ReefData.State state = data.of(site);
         if (deep) {
             state.deepDefeated = true;
+            state.slab = true;
             chests(level, site, fighters);
         } else {
             state.defeated = true;
+            state.valves = 15; // vaincu par qui serait entre sans les vannes : le donjon suit
         }
         data.setDirty();
         LOCKED.remove(new Key(site, deep));

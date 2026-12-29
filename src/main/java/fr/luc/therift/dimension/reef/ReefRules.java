@@ -66,7 +66,7 @@ public final class ReefRules {
     }
 
     private static boolean temple(BlockPos p) {
-        return Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) <= 20 && p.getY() >= ReefDungeon.FLOOR - 1 && p.getY() <= ReefDungeon.FLOOR + 14;
+        return Math.hypot(p.getX(), p.getZ()) <= ReefDungeon.HALL + 6 && p.getY() >= ReefDungeon.FLOOR - 1 && p.getY() <= ReefDungeon.FLOOR + 14;
     }
 
     /** Une salle hors des deux cercles : coins des ailes, fontaine, premiere salle d'apprentissage. Il faut un plafond : le jardin et ses ruines restent libres. */

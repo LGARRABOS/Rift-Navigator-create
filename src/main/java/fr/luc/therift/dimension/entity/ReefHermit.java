@@ -442,9 +442,7 @@ public final class ReefHermit extends HermitBoss {
     }
 
     private void drain(ServerLevel server, ReefSite site) {
-        for (int k = 1; k <= depth; k++) {
-            ReefArena.flood(server, site, false, k, false);
-        }
+        ReefArena.ebb(site, false);
         depth = 0;
         clock.removeAllPlayers();
         sound(SoundContent.LAKE_DRAIN, 4f, 0.8f);

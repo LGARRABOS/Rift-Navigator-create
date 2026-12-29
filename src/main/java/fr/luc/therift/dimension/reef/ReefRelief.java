@@ -43,10 +43,29 @@ final class ReefRelief {
         return Math.min(outside(x, z, GX0, GX1, GZ0, GZ1), source(x, z));
     }
 
+    /** Distance au village : tout l'ouest et le sud-ouest de la rive. */
+    static double city(double x, double z) {
+        return Math.max(Math.max(0, Math.hypot(x, z) - 126), Math.min(outside(x, z, -101, -46, -42, 70), outside(x, z, -101, 2, 50, 128)));
+    }
+
+    /** Demi-cote de l'enceinte, un carre tres arrondi autour du site. */
+    static final int RAMPART = 121;
+
+    /** Distance signee au milieu de la muraille, positive dehors. */
+    static double rampart(double x, double z) {
+        final double a = Math.abs(x - ReefSite.MIDDLE), b = Math.abs(z - ReefSite.MIDDLE), n = Math.pow(Math.pow(a, 4) + Math.pow(b, 4), 0.25);
+        return n < 20 ? -RAMPART : (n - RAMPART) * n * n * n / Math.hypot(a * a * a, b * b * b);
+    }
+
+    /** Distance a ce que le donjon refait au-dela de son disque : jardins, village, muraille. */
+    static double beyond(double x, double z) {
+        return Math.min(Math.min(gardens(x, z) - 6, city(x, z) - 2), Math.abs(rampart(x, z)) - 8);
+    }
+
     /** Distance au monument le plus proche : jardins, socle du colosse, ville haute. */
     static double monuments(double x, double z) {
         final double u = (x - z) / SQRT2, v = (x + z) / SQRT2;
-        return Math.min(gardens(x, z), Math.min(outside(u, v, -23, 23, -80, -50), outside(x, z, -96, -46, -38, 70)));
+        return Math.min(gardens(x, z), Math.min(outside(u, v, -23, 23, -80, -50), city(x, z)));
     }
 
     /** Hauteur du sol en (x, z) locaux, d'apres celle de l'ile sans le donjon. */
@@ -60,17 +79,19 @@ final class ReefRelief {
         if (lake > ReefDungeon.R + 16 && near > 0) {
             flat += Math.max(0, (noise(x, z, 24, 8) - 0.4) * 10 * Math.min(1, (lake - ReefDungeon.R - 16) / 24)) * smooth(near / 10);
         }
-        if (outside(x, z, -96, -46, -38, 70) == 0) {
-            flat += 2.6 * (noise(x, z, 15, 96) - 0.45); // la ville n'est pas sur une dalle
+        if (city(x, z) == 0) {
+            flat += 2.2 * (noise(x, z, 15, 96) - 0.45); // la ville n'est pas sur une dalle
         }
         double top = flat + (natural - flat) * k;
         // la colline monte contre le dos et les flancs des jardins, et enterre a moitie le temple de la source
         if (gardens(x, z) > 0) {
             final double g = outside(x, z, GX0, GX1, GZ0, GZ1), t = source(x, z), wave = noise(x, z, 17, 81), fine = noise(x, z, 6, 82);
             final double shore = 1 - smooth((lake - ReefDungeon.R - 9) / 26), slope = 0.75 + 0.6 * wave + 2.6 * shore;
-            final double step = Mth.clamp((-36 - z) / 6.0, 0, 6), side = SURFACE + step * 5 - 1.5 - g * slope * smooth(0.35 + g / 14);
+            final double step = Mth.clamp((-36 - z) / 6.0, 0, 6), side = SURFACE + step * 5 - 1.5 - 14 * shore - g * slope * smooth(0.35 + g / 14);
             final double back = SURFACE + 36 - t * (0.7 + 0.5 * wave) * smooth(0.3 + t / 12) - 5 * shore;
-            final double high = Math.max(side, back) + 6 * (fine - 0.5) + 7 * (noise(x, z, 22, 99) - 0.5) * smooth(Math.min(g, t) / 9);
+            double high = Math.max(side, back) + 6 * (fine - 0.5) + 7 * (noise(x, z, 22, 99) - 0.5) * smooth(Math.min(g, t) / 9);
+            // jamais plus haut que la terrasse voisine : la terre entrait dans les jardins ; et rien contre les deux premieres, cote lac
+            high = Math.min(high, SURFACE + Mth.clamp((-41 - z) / 6.0, 0, 6) * 5 - 0.6 + Math.min(g, z < GZ0 ? t + 5 : g) * 1.3);
             // le pied s'etale au lieu de finir en arete
             top = high > top + 6 ? high : high < top - 6 ? top : top + Mth.square(high - top + 6) / 24;
         }

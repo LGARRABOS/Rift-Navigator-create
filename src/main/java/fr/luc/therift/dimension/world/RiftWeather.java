@@ -166,7 +166,8 @@ public final class RiftWeather {
     /** Sous terre : ni lumiere du ciel, ni surface proche. Une maison fermee n'en est pas un : ses coffres dehors se rechargent. */
     private static boolean underground(ServerLevel rift, ServerPlayer player) {
         final BlockPos eye = BlockPos.containing(player.getEyePosition());
-        return rift.getBrightness(LightLayer.SKY, eye) == 0
+        // les arenes des recifs ont un toit de verre
+        return fr.luc.therift.dimension.reef.ReefArena.inFight(rift, eye) || rift.getBrightness(LightLayer.SKY, eye) == 0
                 && rift.getHeight(Heightmap.Types.MOTION_BLOCKING, eye.getX(), eye.getZ()) - eye.getY() > 12;
     }
 

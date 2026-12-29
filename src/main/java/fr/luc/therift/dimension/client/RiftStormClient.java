@@ -30,6 +30,8 @@ public final class RiftStormClient {
     private static Boolean lastLit;
     /** Part de la tempete qui atteint la camera : 1 a l'air libre, 0 la ou la lumiere du ciel n'arrive plus. */
     private static float open = 1f, openBefore = 1f;
+    /** 1 sous le toit d'un donjon, meme une verriere : la lumiere passe, pas la tempete (Luc, 29 decembre 2026). */
+    private static float roof, roofBefore;
 
     private RiftStormClient() {
     }
@@ -39,7 +41,7 @@ public final class RiftStormClient {
 
     /** Force de la tempete telle qu'on la ressent a l'endroit de la camera (0 dans un souterrain). */
     static float felt(Level level, float partialTick) {
-        return RiftWeather.storm(level, partialTick) * openSky(partialTick) * (SceneCamera.shows() ? IN_SCENE : 1f);
+        return RiftWeather.storm(level, partialTick) * openSky(partialTick) * (1f - Mth.lerp(partialTick, roofBefore, roof)) * (SceneCamera.shows() ? IN_SCENE : 1f);
     }
 
     /** 1 a l'air libre, 0 dans un souterrain. */
@@ -117,6 +119,11 @@ public final class RiftStormClient {
         final int sky = mc.level.getBrightness(LightLayer.SKY, mc.gameRenderer.getMainCamera().getBlockPosition());
         openBefore = open;
         open = Mth.approach(open, Mth.clamp(sky / 8f, 0f, 1f), 0.05f);
+        final net.minecraft.core.BlockPos eyes = mc.gameRenderer.getMainCamera().getBlockPosition();
+        final boolean covered = PulseCalm.isInside()
+                && mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, eyes.getX(), eyes.getZ()) > eyes.getY() + 1;
+        roofBefore = roof;
+        roof = Mth.approach(roof, covered ? 1f : 0f, 0.05f);
         final float storm = felt(mc.level, 0f);
         if (storm <= 0f) {
             return;

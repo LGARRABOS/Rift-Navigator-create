@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.world;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fr.luc.therift.dimension.reef.ReefSite;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.biome.Biome;
@@ -65,6 +66,7 @@ public final class RiftBiomeSource extends BiomeSource {
                 case REEFS -> reefs;
             };
         }
-        return normal;
+        // l'arene des recifs pend au-dessus du vide, a cheval sur la cote : une eau de deux couleurs (Luc, 29 decembre 2026)
+        return ReefSite.at(bx, bz) != null ? reefs : normal;
     }
 }

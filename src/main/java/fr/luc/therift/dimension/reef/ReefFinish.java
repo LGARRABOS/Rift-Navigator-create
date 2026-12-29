@@ -1,6 +1,7 @@
 package fr.luc.therift.dimension.reef;
 
 import java.util.ArrayDeque;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,6 +36,44 @@ final class ReefFinish {
                             plan.set(x, last, z, capital);
                         }
                         from = 0;
+                    }
+                }
+            }
+        }
+    }
+
+    private static final int CRUMB = 60;
+
+    /** Pans de toit ou de mur que les breches ont detaches de leur maison : rien ne les porte, ils partent. */
+    static void loose(ReefPlan plan) {
+        final Set<BlockPos> known = new java.util.HashSet<>();
+        for (int x = MIN; x < MIN + SIZE; x++) {
+            for (int z = MIN; z < MIN + SIZE; z++) {
+                for (int y = Math.max(ReefDungeon.SURFACE, plan.ground(x, z)) + 2; plan.ground(x, z) > 0 && y < ReefDungeon.SURFACE + 50; y++) {
+                    final BlockPos start = new BlockPos(x, y, z);
+                    if (plan.code(start) <= ReefPlan.LAKE || known.contains(start)) {
+                        continue;
+                    }
+                    final Set<BlockPos> piece = new java.util.LinkedHashSet<>(List.of(start));
+                    final ArrayDeque<BlockPos> todo = new ArrayDeque<>(piece);
+                    boolean loose = true;
+                    while (loose && !todo.isEmpty()) {
+                        final BlockPos at = todo.poll();
+                        loose = piece.size() <= CRUMB && at.getY() > plan.ground(at.getX(), at.getZ()) + 1 && !plan.dynamic.contains(at)
+                                && plan.state(plan.code(at)).getFluidState().isEmpty() && !plan.chests.containsKey(at);
+                        for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                            if (known.contains(near)) {
+                                loose = false;
+                            } else if (plan.code(near) > ReefPlan.LAKE && !piece.contains(near)) {
+                                piece.add(near.immutable());
+                                todo.add(near.immutable());
+                            }
+                        }
+                    }
+                    if (loose) {
+                        piece.forEach(p -> plan.set(p.getX(), p.getY(), p.getZ(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
+                    } else {
+                        known.addAll(piece);
                     }
                 }
             }
@@ -90,11 +129,14 @@ final class ReefFinish {
                             continue;
                         }
                         for (Direction d : FACES) {
-                            if (aligned && !isAligned(d, x, y, z)) {
+                            if (aligned && !isAligned(d, x, y, z) || d == Direction.DOWN && isStairs(x, z, y)) {
                                 continue;
                             }
                             final int a = x + d.getStepX(), b = y + d.getStepY(), c = z + d.getStepZ();
                             final short code = plan.code(a, b, c);
+                            if (isStairs(a, c, b) && b < ReefDungeon.stairs(a + c) + 2) {
+                                continue; // face d'une marche
+                            }
                             if (code > ReefPlan.LAKE && walls.contains(plan.state(code)) && !plan.dynamic.contains(new BlockPos(a, b, c))) {
                                 plan.set(a, b, c, lamp);
                                 light[at(x, y, z)] = 14;
@@ -110,6 +152,11 @@ final class ReefFinish {
     }
 
     private static final Direction[] FACES = {Direction.UP, Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH, Direction.DOWN};
+
+    /** Escalier de la premiere arene : pas de lampe dans les marches. */
+    private static boolean isStairs(int x, int z, int y) {
+        return x + z > 78 && x + z < 120 && Math.abs(x - z) < 14 && y < ReefDungeon.FLOOR + 3;
+    }
 
     private static boolean isAligned(Direction d, int x, int y, int z) {
         final int i = Math.floorMod(x, 6), j = Math.floorMod(z, 6);
