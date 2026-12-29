@@ -2,6 +2,10 @@
   "type": "therift:workshop",
   "ingredients": [
     {
+      "item": "therift:reef_fragment",
+      "count": 1
+    },
+    {
       "item": "therift:forest_fragment",
       "count": 1
     },

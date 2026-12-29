@@ -174,9 +174,9 @@ def recipes():
     for part, bark in (("sword", 1), ("pickaxe", 2), ("axe", 2), ("shovel", 1), ("hoe", 1), ("helmet", 2), ("chestplate", 4), ("leggings", 3), ("boots", 2)):
         machine("workshop", f"petrified_bark_{part}", [(f"rift_crystal_{part}", 1), ("petrified_bark", bark), ("rift_alloy_ingot", 1)],
                 [(f"petrified_bark_{part}", 1)], 1, 200)
-    # decision de Luc : trois fragments, le coeur et huit cellules pleines
+    # decision de Luc (29 decembre 2026) : les quatre fragments, le coeur et huit cellules pleines
     full_cell = components("rift_cell", cell_charge=8)
-    machine("workshop", "return_beacon", [("forest_fragment", 1), ("crystal_fragment", 1), ("abyss_fragment", 1),
+    machine("workshop", "return_beacon", [("reef_fragment", 1), ("forest_fragment", 1), ("crystal_fragment", 1), ("abyss_fragment", 1),
                                           ("rift_heart", 1), (full_cell, 8)], [("return_beacon", 1)], 2, 400)
 
 

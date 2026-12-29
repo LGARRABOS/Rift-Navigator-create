@@ -1356,7 +1356,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      4 recettes à l'établi, tags `c:*/rift_alloy`), métal des machines et de la selle ; cellules, noyau et `cell_charge` déplacés
      dans `dimension/content/EnergyContent` (la batterie s'en sert ; mêmes identifiants, toujours dans l'onglet de la navigation).
      Recettes et butin d'avant inchangés, sauf des plans en plus dans `warehouse`, `warehouse_parts` et les ruines.
-     La balise de retour demande des fragments et le cœur, donnés par les boss (6f) : en survie, pas encore de sortie par elle.
+     La balise de retour demande les quatre fragments (récifs compris, choix de Luc du 29 décembre 2026) et le cœur, donnés par les boss (6f) : en survie, pas encore de sortie par elle.
    - **Partie 3, entrer et sortir à pied**, package `dimension/rift` :
      - Déplacés de la navigation, qui s'en sert toujours : `RiftShape` (et `axes`), `RiftEffects`, `RiftPassage`, `LoopSounds`,
        `PassagePayload` (enregistré par `dimension/network/DimensionNetwork`), six sons de faille (`SoundContent`, identifiants
