@@ -232,6 +232,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
         **Pour lire le relief sans générer** : `RandomState.router().finalDensity()` point par point, 8 fois plus rapide que `getBaseHeight` ou `fillFromNoise`.
       - `client/menu/WakingChartArt` peint une feuille de 64 cases hors du fil principal, d'après la place dans le monde seulement : les feuilles se raccordent. Nouveau biome = une ligne dans `WakingChart.BIOMES`,
         `DAY`, `NIGHT` et `PLANTS`. Nouveau donjon = un dessin dans l'atlas et une ligne dans `WakingMapScreen.PLACES`.
+      - **Quartiers du village (29 décembre 2026, demande de Luc ; vu avec un vrai client dans le cloud, sur les deux dessins, pas encore revu par lui ; client seulement, protocole inchangé)** : `WakingMapScreen.districts` et
+        `emblems` lisent tout dans `client/Districts` : un nouveau quartier apparaît donc seul. De près, contour à sa couleur, emblème et nom ; attaqué, couleur de l'envahisseur qui bat ; pris, couleur fixe et
+        hachures. De loin, seuls les quartiers attaqués ou pris se voient, par leur emblème au-dessus du village ; un clic dessus rapproche la carte. Trois crans de zoom en plus.
+      - **Le vrai village en zoomant (29 décembre 2026, demande de Luc : « sinon c'est moche » ; vu avec un vrai client dans le cloud, sur les deux dessins, validé par lui sur images ; client seulement)** : dès le sixième
+        cran, `WakingMapScreen.island` pose par-dessus les grosses cases l'île de départ à un pixel par bloc (`textures/gui/waking_map/island_day.png` et `island_night.png`), écrite par `make_waking_chart.js` d'après
+        le dessus des tuiles : même commande à relancer après une retouche de l'île. Couleurs par matière dans sa table `MATTER`. Monde qui a encore l'ancien village (`Districts.all()` vide) : rien ne change.
       - Images : `blockbench/items/waking_map/waking_map_screen.bbmodel`. Base `client/menu/FrameScreen`, commune avec la carte du voyage (`JourneyScreen`), à reprendre pour tout nouvel écran de ce style.
   - Sources `blockbench/waking_stone`, `blockbench/wayfarer_stone` (clips `wake` et `idle`) et `blockbench/items/waking_map`, export par `tools/make_waking_stone.py`. Pas vérifié : son à l'oreille, plusieurs joueurs.
 - **Blockbench est l'outil de référence pour tout l'art du mod : modèles, textures et animations** (règles de Luc du 27 décembre 2026 : « le

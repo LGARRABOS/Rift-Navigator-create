@@ -1458,5 +1458,8 @@
   "district.therift.wait": "In %s min",
   "district.therift.empty": "To be filled",
   "district.therift.off": "Stopped: district taken",
-  "message.therift.timber_empty": "Next cut in %s min"
+  "message.therift.timber_empty": "Next cut in %s min",
+  "waking.therift.quarter.alert": "An attack is coming",
+  "waking.therift.quarter.attacked": "Under attack",
+  "waking.therift.quarter.taken": "Quarter taken"
 }

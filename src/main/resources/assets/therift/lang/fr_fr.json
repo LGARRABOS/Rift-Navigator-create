@@ -1458,5 +1458,8 @@
   "district.therift.wait": "Dans %s min",
   "district.therift.empty": "À remplir",
   "district.therift.off": "Arrêté : quartier pris",
-  "message.therift.timber_empty": "Prochaine coupe dans %s min"
+  "message.therift.timber_empty": "Prochaine coupe dans %s min",
+  "waking.therift.quarter.alert": "Une attaque approche",
+  "waking.therift.quarter.attacked": "Attaqué",
+  "waking.therift.quarter.taken": "Quartier pris"
 }
