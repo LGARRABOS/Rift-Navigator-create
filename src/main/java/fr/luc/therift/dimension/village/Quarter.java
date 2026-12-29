@@ -39,6 +39,7 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
                       List<BlockPos> gates, @Nullable Stronghold stronghold) {
     private static final String FILE = "village/quarters.json";
     private static volatile List<Quarter> all = List.of();
+    private static volatile List<BlockPos> formerGates = List.of();
     @Nullable
     private static volatile Proof proof;
 
@@ -64,6 +65,11 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
 
     public static List<Quarter> all() {
         return all;
+    }
+
+    /** Places des bornes d'un ancien trace, a retirer des mondes deja explores. */
+    static List<BlockPos> formerGates() {
+        return formerGates;
     }
 
     /** {@code null} : rien a verifier. */
@@ -112,6 +118,7 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
 
     private static void load(MinecraftServer server) {
         final List<Quarter> list = new ArrayList<>();
+        List<BlockPos> former = List.of();
         Proof seen = null;
         if (server.getResourceManager().getResource(TheRift.id(FILE)).isPresent()) {
             try (Reader in = server.getResourceManager().openAsReader(TheRift.id(FILE))) {
@@ -120,6 +127,7 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
                     final JsonObject o = root.getAsJsonObject("proof");
                     seen = new Proof(pos(o.getAsJsonArray("pos"), 0), BuiltInRegistries.BLOCK.get(ResourceLocation.parse(o.get("block").getAsString())));
                 }
+                former = places(root, "former_gates");
                 for (JsonElement entry : root.getAsJsonArray("quarters")) {
                     list.add(read(entry.getAsJsonObject()));
                 }
@@ -129,6 +137,7 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
             }
         }
         proof = seen;
+        formerGates = former;
         all = List.copyOf(list);
     }
 

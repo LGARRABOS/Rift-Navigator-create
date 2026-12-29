@@ -421,6 +421,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   vrai client ; protocole inchangé)** : `repaires.js` bâtit une halle en ruine au marché et élargit les entrées de la grande auberge et de la serre. `quarters.json` a `stronghold` par quartier (`box`, `graft` = place de la
   greffe, `door`), cherché et contrôlé par `carte.js` (table `QG`) : place autour de la greffe, puis chemin de 2 de large et 3 de haut jusqu'à la porte et jusqu'au cœur. Le site de coupe y est calculé mais retenu par
   `ATTENTE` dans `make_island.js` tant que son service n'existe pas. 6 tuiles changent ; monde déjà exploré : `/rift temple build` à relancer. Après une retouche de l'île : relancer aussi `make_waking_chart.js`.
+  **Quartiers écartés (29 décembre 2026, demande de Luc : aucun collé à un autre ; vérifié au serveur, pas vu avec un vrai client ; protocole inchangé, aucune tuile changée)** : `carte.js` fait reculer ensemble les deux bords
+  jusqu'à laisser environ 12 blocs (`ECART`), 8 au moins, sinon le script s'arrête ; cœur, service et QG restent dedans. Les bornes suivent. `former_gates` (`tools/village/bornes_avant.json`) : bornes des anciens tracés, que
+  `QuarterServices` retire des mondes déjà explorés ; **y ajouter les bornes remplacées à chaque nouveau tracé**.
   **Tenue de naufragé, équipement gratuit du début (28 décembre 2026, demande de Luc, style « toile de dirigeable » choisi par lui sur images ; vérifié au serveur et vu avec
   un vrai client dans le cloud, pas encore joué par lui)** : `content/CastawayContent` : `castaway_cap|jacket|trousers|boots` (7 points d'armure et solidité du cuir, réparés
   à la toile de dirigeable), `castaway_blade` (5 de dégâts, niveau pierre, réparée au fer). Sans recette. Malle `castaway_trunk` (`village/CastawayTrunk`, incassable) entre les

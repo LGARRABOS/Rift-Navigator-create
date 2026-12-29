@@ -24,6 +24,19 @@ module.exports=function carte(g,S,nef,avant){
  const ids=Object.keys(Q),manque=[],liste=[],dedans=new Map();
  const masque=(x,z)=>{let b=null;for(const i of ids){const[X,Y]=CENTRES[i],[a,e]=Q[i][2],d=((x-X)/a)**2+((z-Y)/e)**2;if(d<1&&(!b||d<b[0]))b=[d,i]}return b&&!nef(x,z)&&!nef(x+3,z)&&!nef(x-3,z)&&!nef(x,z+3)&&!nef(x,z-3)?b[1]:null};
  for(let x=0;x<W;x++)for(let z=0;z<Z;z++){const i=masque(x,z);if(i)dedans.set(z*W+x,i)}
+ // jamais deux quartiers colles (Luc, 29 decembre 2026) : les deux bords reculent ensemble, une case a la fois, jusqu'a laisser ECART blocs. Coeur, service et repaire restent dedans
+ const ECART=12,tenu=new Set(),brut=new Map(dedans);{const tient=(id,x0,z0,x1,z1,m)=>{for(let x=x0-m;x<=x1+m;x++)for(let z=z0-m;z<=z1+m;z++)if(dedans.get(z*W+x)==id)tenu.add(z*W+x)};
+  for(const id of ids){const[B,G,P]=QG[id],s=S[Q[id][1]],u=S.utile[id];tient(id,B[0],B[2],B[3],B[5],1);tient(id,P[0],P[2],P[0],P[2],3);tient(id,s[0],s[2],s[0],s[2],5);if(u)tient(id,u[0],u[2],u[0],u[2],4)}tient('quarry',74,200,101,216,1);
+  const V=[];for(let a=-ECART;a<=ECART;a++)for(let b=-ECART;b<=ECART;b++)if(a*a+b*b<=ECART*ECART)V.push([a,b]);
+  for(let t=0;t<ECART*2;t++){const ote=[];for(const[c2,i]of dedans){if(tenu.has(c2))continue;const x=c2%W,z=c2/W|0;if([1,-1,W,-W].every(e=>dedans.get(c2+e)==i))continue;
+    if(V.some(([a,b])=>{const X=x+a,O=z+b;if(X<0||O<0||X>=W||O>=Z)return false;const o=dedans.get(O*W+X);return o&&o!=i}))ote.push(c2)}if(!ote.length)break;for(const c2 of ote)dedans.delete(c2)}
+  // un seul morceau par quartier, sans pointe
+  for(const id of ids){let maj=[];const vus=new Set();for(const[c2,i]of dedans){if(i!=id||vus.has(c2))continue;const f=[c2];vus.add(c2);for(let n=0;n<f.length;n++)for(const e of[1,-1,W,-W])if(dedans.get(f[n]+e)==id&&!vus.has(f[n]+e)){vus.add(f[n]+e);f.push(f[n]+e)}if(f.length>maj.length)maj=f}const M2=new Set(maj);for(const c2 of vus)if(!M2.has(c2))dedans.delete(c2)}
+  for(let t=0;t<4;t++)for(const c2 of[...dedans.keys()])if(!tenu.has(c2)&&[1,-1,W,-W].filter(e=>dedans.get(c2+e)==dedans.get(c2)).length<2)dedans.delete(c2);
+  // bord adouci : creux combles tant que l'ecart reste, pointes retirees
+  const R=[];for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++)if(a*a+b*b<=27)R.push([a,b]);const part=(x,z,i)=>{let n=0;for(const[a,b]of R)if(x+a>=0&&x+a<W&&dedans.get((z+b)*W+x+a)==i)n++;return n/R.length},loin=(x,z,i)=>!V.some(([a,b])=>{if(a*a+b*b>=100||x+a<0||x+a>=W)return false;const o=dedans.get((z+b)*W+x+a);return o&&o!=i});
+  for(let t=0;t<6;t++){const plus=[],moins=[];for(const[c2,i]of brut){const x=c2%W,z=c2/W|0,la=dedans.get(c2)==i;if(la?tenu.has(c2):0)continue;const q=part(x,z,i);if(!la&&q>.5&&loin(x,z,i))plus.push([c2,i]);else if(la&&q<.36&&[1,-1,W,-W].some(e=>!brut.has(c2+e)||dedans.get(c2+e)!=i))moins.push(c2)}for(const[c2,i]of plus)dedans.set(c2,i);for(const c2 of moins)dedans.delete(c2)}
+  let min=1e9,qui='';const E=[...dedans].filter(([c2,i])=>[1,-1,W,-W].some(e=>dedans.get(c2+e)!=i));for(const[c2,i]of E)for(const[c3,j]of E)if(i<j){const d=Math.hypot(c2%W-c3%W,(c2/W|0)-(c3/W|0));if(d<min){min=d;qui=i+' '+j}}console.log('  ecart entre quartiers',min.toFixed(1),qui);if(min<8)manque.push('quartiers trop proches : '+qui+' '+min.toFixed(1))}
  for(const id of ids){const[service,cle]=Q[id],s=S[cle],coeur=pres(s[0],s[1],s[2],7,(x,y,z)=>carre(x,y,z,1,4,1)&&large(x,y,z));if(!coeur){manque.push(id+' : coeur');continue}
   let x0=1e9,z0=1e9,x1=-1,z1=-1,y0=1e9,y1=-1;for(const[c2,i]of dedans)if(i==id){const x=c2%W,z=c2/W|0;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);for(let y=H-1;y>=30;y--)if(g.c[I(x,y,z)]){y1=Math.max(y1,y);break}for(let y=30;y<H;y++)if(g.c[I(x,y,z)]!=avant[I(x,y,z)]){y0=Math.min(y0,y);break}}
   const mask=[];for(let z=z0;z<=z1;z++){let l='';for(let x=x0;x<=x1;x++)l+=dedans.get(z*W+x)==id?'#':'.';mask.push(l)}
@@ -64,5 +77,6 @@ module.exports=function carte(g,S,nef,avant){
   if(!gr){manque.push(l.id+' : greffe');continue}const p=gr[1],porte=pres(...P,4,(x,y,z)=>large(x,y,z)&&!dans(x,y,z)&&!dans(x+1,y,z+1));if(!porte){manque.push(l.id+' : porte du repaire');continue}
   C[I(...p)]=1;C[I(p[0],p[1]+1,p[2])]=1;const{v,q}=marche([porte],large),ici=q.filter(o=>dans(...o)&&dans(o[0]+1,o[1],o[2]+1)&&Math.hypot(o[0]+.5-p[0],o[2]+.5-p[2])<=6&&Math.hypot(o[0]+.5-p[0],o[2]+.5-p[2])>=1.5),loin=ici.length?Math.min(...ici.map(o=>v[I(...o)])):-1;
   if(ici.length<8)manque.push(l.id+' : '+ici.length+' places autour de la greffe');if(v[I(...l.heart)]<0)manque.push(l.id+' : de la porte du repaire au coeur');C[I(...p)]=C[I(p[0],p[1]+1,p[2])]=0;
+  for(const[n,o]of[['coeur',l.heart],['greffe',p],...l.useful.map(o=>['service',o])])if(dedans.get(o[2]*W+o[0])!=l.id)manque.push(l.id+' : '+n+' hors du quartier');
   l.stronghold={box:B,graft:p,door:porte};console.log(' ',l.id,'repaire greffe',p.join(' '),'libre',gr[2]+'/25','porte',porte.join(' '),'places',ici.length,'pas greffe-porte',loin,'porte-coeur',v[I(...l.heart)])}
  return{liste,manque,preuve,marche,libre,sol,large}};
