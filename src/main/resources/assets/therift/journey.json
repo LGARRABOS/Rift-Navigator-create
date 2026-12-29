@@ -1,0 +1,614 @@
+{
+  "rift": [
+    105,
+    265
+  ],
+  "tabs": [
+    {
+      "id": "adventure",
+      "nodes": [
+        {
+          "id": "adventure/root",
+          "icon": "therift:rift_crystal",
+          "kind": "t",
+          "group": "village",
+          "x": 225,
+          "y": 455,
+          "main": true,
+          "via": [
+            [
+              115,
+              360
+            ]
+          ]
+        },
+        {
+          "id": "adventure/temple",
+          "icon": "therift:temple_medallion",
+          "kind": "t",
+          "group": "temple",
+          "x": 725,
+          "y": 520,
+          "main": true,
+          "via": [
+            [
+              380,
+              405
+            ],
+            [
+              560,
+              425
+            ]
+          ],
+          "from": "adventure/root"
+        },
+        {
+          "id": "adventure/ember_heart",
+          "icon": "therift:ember_heart",
+          "kind": "t",
+          "group": "temple",
+          "x": 855,
+          "y": 520,
+          "main": true,
+          "via": [],
+          "from": "adventure/temple"
+        },
+        {
+          "id": "adventure/forge",
+          "icon": "therift:ember_forge",
+          "kind": "g",
+          "group": "village",
+          "x": 500,
+          "y": 835,
+          "main": true,
+          "via": [
+            [
+              925,
+              590
+            ],
+            [
+              840,
+              690
+            ],
+            [
+              690,
+              730
+            ],
+            [
+              590,
+              800
+            ]
+          ],
+          "from": "adventure/ember_heart"
+        },
+        {
+          "id": "adventure/reefs",
+          "icon": "therift:golden_moss_block",
+          "kind": "t",
+          "group": "reefs",
+          "x": 985,
+          "y": 830,
+          "main": true,
+          "via": [
+            [
+              620,
+              860
+            ],
+            [
+              760,
+              900
+            ],
+            [
+              890,
+              870
+            ]
+          ],
+          "from": "adventure/forge"
+        },
+        {
+          "id": "adventure/reef_dungeon",
+          "icon": "therift:chiseled_reef_dungeon_bricks",
+          "kind": "t",
+          "group": "reefs",
+          "x": 1115,
+          "y": 850,
+          "main": true,
+          "via": [],
+          "from": "adventure/reefs"
+        },
+        {
+          "id": "adventure/lagoon_hermit",
+          "icon": "therift:reef_fragment",
+          "kind": "g",
+          "group": "reefs",
+          "x": 1250,
+          "y": 830,
+          "main": true,
+          "via": [],
+          "from": "adventure/reef_dungeon"
+        },
+        {
+          "id": "adventure/forest",
+          "icon": "therift:petrified_log",
+          "kind": "t",
+          "group": "forest",
+          "x": 1440,
+          "y": 640,
+          "main": true,
+          "via": [
+            [
+              1345,
+              790
+            ],
+            [
+              1385,
+              700
+            ]
+          ],
+          "from": "adventure/lagoon_hermit"
+        },
+        {
+          "id": "adventure/forest_dungeon",
+          "icon": "therift:chiseled_forest_dungeon_bricks",
+          "kind": "t",
+          "group": "forest",
+          "x": 1560,
+          "y": 660,
+          "main": true,
+          "via": [],
+          "from": "adventure/forest"
+        },
+        {
+          "id": "adventure/guardian",
+          "icon": "therift:forest_fragment",
+          "kind": "g",
+          "group": "forest",
+          "x": 1690,
+          "y": 640,
+          "main": true,
+          "via": [],
+          "from": "adventure/forest_dungeon"
+        },
+        {
+          "id": "adventure/castaway",
+          "icon": "therift:castaway_cap",
+          "kind": "t",
+          "group": "village",
+          "x": 80,
+          "y": 500,
+          "from": "adventure/root"
+        },
+        {
+          "id": "adventure/death",
+          "icon": "therift:rift_heart",
+          "kind": "t",
+          "group": "village",
+          "x": 85,
+          "y": 590,
+          "secret": true,
+          "from": "adventure/root"
+        },
+        {
+          "id": "adventure/islet",
+          "icon": "therift:temple_stone",
+          "kind": "t",
+          "group": "temple",
+          "x": 790,
+          "y": 625,
+          "secret": true,
+          "from": "adventure/temple"
+        },
+        {
+          "id": "adventure/glider",
+          "icon": "therift:rift_glider",
+          "kind": "t",
+          "group": "village",
+          "x": 410,
+          "y": 945,
+          "from": "adventure/forge"
+        },
+        {
+          "id": "adventure/grapple",
+          "icon": "therift:rift_grapple",
+          "kind": "t",
+          "group": "village",
+          "x": 500,
+          "y": 955,
+          "from": "adventure/forge"
+        },
+        {
+          "id": "adventure/sling",
+          "icon": "therift:rift_cloud",
+          "kind": "c",
+          "group": "village",
+          "x": 590,
+          "y": 945,
+          "from": "adventure/grapple"
+        },
+        {
+          "id": "adventure/gaze",
+          "icon": "therift:abyss_fragment",
+          "kind": "t",
+          "group": "reefs",
+          "x": 985,
+          "y": 940,
+          "secret": true,
+          "from": "adventure/reefs"
+        },
+        {
+          "id": "adventure/hermit_shield",
+          "icon": "therift:carapace_plate",
+          "kind": "t",
+          "group": "reefs",
+          "x": 1195,
+          "y": 950,
+          "from": "adventure/lagoon_hermit"
+        },
+        {
+          "id": "adventure/deep_hermit",
+          "icon": "therift:reef_gong",
+          "kind": "c",
+          "group": "reefs",
+          "x": 1305,
+          "y": 950,
+          "from": "adventure/lagoon_hermit"
+        },
+        {
+          "id": "adventure/bark_set",
+          "icon": "therift:petrified_bark_chestplate",
+          "kind": "t",
+          "group": "forest",
+          "x": 1810,
+          "y": 560,
+          "from": "adventure/guardian"
+        },
+        {
+          "id": "adventure/flawless",
+          "icon": "therift:castaway_blade",
+          "kind": "c",
+          "group": "forest",
+          "x": 1815,
+          "y": 655,
+          "from": "adventure/guardian"
+        },
+        {
+          "id": "adventure/reactivated",
+          "icon": "therift:forest_lever_desk",
+          "kind": "c",
+          "group": "forest",
+          "x": 1740,
+          "y": 745,
+          "from": "adventure/guardian"
+        },
+        {
+          "id": "adventure/power_cut",
+          "icon": "therift:forest_coil_crown",
+          "kind": "c",
+          "group": "forest",
+          "x": 1640,
+          "y": 770,
+          "secret": true,
+          "from": "adventure/reactivated"
+        }
+      ],
+      "places": [
+        {
+          "id": "village",
+          "image": "village",
+          "x": 385,
+          "y": 735,
+          "w": 600,
+          "name_x": 430,
+          "name_y": 462
+        },
+        {
+          "id": "temple",
+          "image": "temple",
+          "x": 790,
+          "y": 370,
+          "w": 330,
+          "name_x": 790,
+          "name_y": 88
+        },
+        {
+          "id": "reefs",
+          "image": "reef",
+          "x": 1130,
+          "y": 735,
+          "w": 545,
+          "name_x": 1130,
+          "name_y": 500
+        },
+        {
+          "id": "forest",
+          "image": "forest",
+          "x": 1560,
+          "y": 455,
+          "w": 410,
+          "name_x": 1560,
+          "name_y": 122
+        }
+      ]
+    },
+    {
+      "id": "life",
+      "nodes": [
+        {
+          "id": "life/root",
+          "icon": "therift:shard_bread",
+          "kind": "t",
+          "group": "life_2",
+          "x": 150,
+          "y": 570
+        },
+        {
+          "id": "life/ray",
+          "icon": "therift:rift_berries",
+          "kind": "t",
+          "group": "life_0",
+          "x": 375,
+          "y": 200,
+          "from": "life/root"
+        },
+        {
+          "id": "life/platter",
+          "icon": "therift:fruit_platter",
+          "kind": "t",
+          "group": "life_1",
+          "x": 375,
+          "y": 385,
+          "from": "life/root"
+        },
+        {
+          "id": "life/journal",
+          "icon": "therift:blueprint",
+          "kind": "t",
+          "group": "life_2",
+          "x": 375,
+          "y": 570,
+          "from": "life/root"
+        },
+        {
+          "id": "life/condenser",
+          "icon": "therift:rift_condenser",
+          "kind": "t",
+          "group": "life_3",
+          "x": 375,
+          "y": 755,
+          "from": "life/root"
+        },
+        {
+          "id": "life/ride",
+          "icon": "therift:rift_ray_saddle",
+          "kind": "g",
+          "group": "life_0",
+          "x": 600,
+          "y": 200,
+          "from": "life/ray"
+        },
+        {
+          "id": "life/waking",
+          "icon": "therift:waking_stone",
+          "kind": "t",
+          "group": "life_1",
+          "x": 600,
+          "y": 385,
+          "from": "life/platter"
+        },
+        {
+          "id": "life/ruins",
+          "icon": "therift:riftstone_bricks",
+          "kind": "g",
+          "group": "life_2",
+          "x": 600,
+          "y": 570,
+          "from": "life/journal"
+        },
+        {
+          "id": "life/machine",
+          "icon": "therift:rift_press",
+          "kind": "t",
+          "group": "life_3",
+          "x": 600,
+          "y": 755,
+          "from": "life/condenser"
+        },
+        {
+          "id": "life/storm",
+          "icon": "therift:rift_cell",
+          "kind": "c",
+          "group": "life_4",
+          "x": 600,
+          "y": 940,
+          "from": "life/condenser"
+        },
+        {
+          "id": "life/whale",
+          "icon": "therift:milestone_icon",
+          "kind": "t",
+          "group": "life_0",
+          "x": 825,
+          "y": 200,
+          "from": "life/ride"
+        },
+        {
+          "id": "life/sleep",
+          "icon": "therift:rift_compass",
+          "kind": "t",
+          "group": "life_1",
+          "x": 825,
+          "y": 385,
+          "from": "life/waking"
+        },
+        {
+          "id": "life/drift",
+          "icon": "therift:drift_core",
+          "kind": "t",
+          "group": "life_2",
+          "x": 825,
+          "y": 570,
+          "from": "life/ruins"
+        },
+        {
+          "id": "life/converter",
+          "icon": "therift:rift_to_rotation_converter",
+          "kind": "t",
+          "group": "life_3",
+          "x": 825,
+          "y": 755,
+          "from": "life/machine"
+        },
+        {
+          "id": "life/crystal_set",
+          "icon": "therift:rift_crystal_chestplate",
+          "kind": "t",
+          "group": "life_4",
+          "x": 825,
+          "y": 940,
+          "from": "life/storm"
+        },
+        {
+          "id": "life/aquarium",
+          "icon": "therift:reef_angelfish",
+          "kind": "c",
+          "group": "life_0",
+          "x": 1050,
+          "y": 200,
+          "from": "life/whale"
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "nodes": [
+        {
+          "id": "navigation/root",
+          "icon": "therift:raw_rift",
+          "kind": "t",
+          "group": "navigation_1",
+          "x": 150,
+          "y": 410
+        },
+        {
+          "id": "navigation/cell",
+          "icon": "therift:rift_cell_reinforced",
+          "kind": "t",
+          "group": "navigation_1",
+          "x": 355,
+          "y": 410,
+          "from": "navigation/root"
+        },
+        {
+          "id": "navigation/flywheel",
+          "icon": "therift:flywheel_bearing",
+          "kind": "t",
+          "group": "navigation_0",
+          "x": 560,
+          "y": 220,
+          "from": "navigation/cell"
+        },
+        {
+          "id": "navigation/anchor",
+          "icon": "therift:dimensional_anchor",
+          "kind": "t",
+          "group": "navigation_1",
+          "x": 560,
+          "y": 410,
+          "from": "navigation/cell"
+        },
+        {
+          "id": "navigation/route",
+          "icon": "therift:anchor_key",
+          "kind": "t",
+          "group": "navigation_1",
+          "x": 765,
+          "y": 410,
+          "from": "navigation/anchor"
+        },
+        {
+          "id": "navigation/rescue",
+          "icon": "therift:distress_beacon",
+          "kind": "g",
+          "group": "navigation_2",
+          "x": 765,
+          "y": 600,
+          "from": "navigation/anchor"
+        },
+        {
+          "id": "navigation/jump",
+          "icon": "therift:rift_console",
+          "kind": "g",
+          "group": "navigation_1",
+          "x": 970,
+          "y": 410,
+          "from": "navigation/route"
+        },
+        {
+          "id": "navigation/stand_t3",
+          "icon": "therift:rift_emitter_t3",
+          "kind": "t",
+          "group": "navigation_0",
+          "x": 1175,
+          "y": 220,
+          "from": "navigation/jump"
+        },
+        {
+          "id": "navigation/dimension",
+          "icon": "therift:dimensional_anchor_t2",
+          "kind": "t",
+          "group": "navigation_1",
+          "x": 1175,
+          "y": 410,
+          "from": "navigation/jump"
+        },
+        {
+          "id": "navigation/standing",
+          "icon": "therift:rift_emitter",
+          "kind": "t",
+          "group": "navigation_2",
+          "x": 1175,
+          "y": 600,
+          "secret": true,
+          "from": "navigation/jump"
+        },
+        {
+          "id": "navigation/far",
+          "icon": "therift:rift_generator",
+          "kind": "c",
+          "group": "navigation_0",
+          "x": 1380,
+          "y": 220,
+          "from": "navigation/dimension"
+        },
+        {
+          "id": "navigation/dock",
+          "icon": "therift:connector_anchor",
+          "kind": "t",
+          "group": "navigation_1",
+          "x": 1380,
+          "y": 410,
+          "from": "navigation/dimension"
+        },
+        {
+          "id": "navigation/wreck",
+          "icon": "therift:rift_ore",
+          "kind": "g",
+          "group": "navigation_2",
+          "x": 1380,
+          "y": 600,
+          "secret": true,
+          "from": "navigation/dimension"
+        },
+        {
+          "id": "navigation/fleet",
+          "icon": "therift:mothership_anchor",
+          "kind": "c",
+          "group": "navigation_1",
+          "x": 1585,
+          "y": 410,
+          "from": "navigation/dock"
+        }
+      ]
+    }
+  ]
+}

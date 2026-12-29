@@ -591,6 +591,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - Un progrès gagné pendant une cinématique, la voix ou une mort attend la fin (`RiftVoice.free`). Un joueur d'avant les progrès retrouve à la connexion l'arrivée, la tenue, la mort, l'Ermite des
     lagons et le Gardien ; pas les autres.
   - Place imposée au démarrage d'après `advancement_layout.json`, sinon Minecraft range l'arbre à sa façon. Icône de la baleine : objet `milestone_icon`, absent des onglets créatifs.
+  - **Écran « carte du voyage » (29 décembre 2026, demande de Luc, maquette validée par lui ; vu avec un vrai client dans le cloud, pas encore par lui ; client seulement, protocole inchangé)** :
+    `client/menu/JourneyScreen` remplace l'écran de Minecraft dès que l'aventure a commencé (`RiftMenu`, choix gardé dans `therift-client.toml`, bouton en haut à droite dans les deux sens).
+    Tout est placé dans un cadre de 1920 x 1080, indépendant de la taille d'interface. Le client lit `assets/therift/journey.json`, écrit par `make_advancements.py` : le serveur n'envoie que les progrès visibles.
+    **Nouveau progrès de l'aventure = une place dans `SPOTS` de `tools/journey_map.py`** (le script s'arrête sinon), et dans `MAIN` s'il est sur le chemin ; nouveau lieu = une île dans `PLACES`.
+    Images : `blockbench/promo/succes` (`iles.js`, `prev.py`, puis `textures.py <dépôt>`). Fichier illisible : l'écran de Minecraft reste.
   - À écrire avec leur contenu : retour à la maison, champs de cristaux, abîme, boss final.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.

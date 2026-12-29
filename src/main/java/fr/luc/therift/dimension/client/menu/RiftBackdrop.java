@@ -119,7 +119,7 @@ public final class RiftBackdrop {
             sprite(m, sprite, t, mx, my);
         }
         glow(m, HALO, RX - 430 + rx, RY - 540 + ry, 860, 1080, 0, 0.93f + 0.07f * Mth.cos((float) (t * 1.7 % Mth.TWO_PI)));
-        rift(g, m, t, RX + rx, RY + 20 + ry, mx, my);
+        rift(g, m, t, RX + rx, RY + 20 + ry, RIFT_SCALE, mx, my);
         for (Sprite sprite : CLOSE) {
             sprite(m, sprite, t, mx, my);
         }
@@ -149,7 +149,7 @@ public final class RiftBackdrop {
         quad(m, s.id, s.x - mx * s.slide, s.y - my * s.slide * 0.6f + wave * s.bob, s.w, s.h, lean * s.sway, 1);
     }
 
-    private static void stars(Matrix4f m, double t, float dx, float dy) {
+    static void stars(Matrix4f m, double t, float dx, float dy) {
         final BufferBuilder buffer = colors();
         for (int i = 0; i < STARS.length; i++) {
             final int x = (STARS[i] & 511) * 4, y = (STARS[i] >> 9) * 4;
@@ -160,11 +160,11 @@ public final class RiftBackdrop {
     }
 
     /** La faille du jeu, ouverte sur le monde normal et posee a plat. La souris deplace le regard : le paysage glisse dans l'ouverture. */
-    private static void rift(GuiGraphics g, Matrix4f m, double t, float x, float y, float mx, float my) {
+    static void rift(GuiGraphics g, Matrix4f m, double t, float x, float y, float scale, float mx, float my) {
         final Vec3 normal = new Vec3(Mth.sin(RIFT_TURN), 0, Mth.cos(RIFT_TURN));
         final Vec3 eye = new Vec3(16 + mx * 12, 4 - my * 9, RIFT_HIGH * 1.5);
         // epaisseur ecrasee, et derriere le reste de l'interface : la faille ecrit sa profondeur
-        final Matrix4f place = new Matrix4f(m).translate(x, y, -40).scale(RIFT_SCALE, -RIFT_SCALE, 0.5f);
+        final Matrix4f place = new Matrix4f(m).translate(x, y, -40).scale(scale, -scale, 0.5f * scale / RIFT_SCALE);
         RiftMesh.draw(new RiftMesh.Look(RIFT_WIDE, RIFT_HIGH, RIFT_COLOR, normal, RIFT_SEED, 1, 0, false, (float) t, eye, true, true), place,
                 g.bufferSource(), Glow.TYPE);
         g.flush();

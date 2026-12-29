@@ -12,6 +12,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - `/rift dungeon rebuild` and `generate` now work on the reef dungeon when it is the closest one. Rebuilding also refills the lake and redoes the land around it.
 - **Advancements**: 53 of them in three tabs. The adventure from your arrival to the reactivated Guardian is one line to follow, with optional and secret side
   branches; the two other tabs cover life in The Rift and navigation. They never appear over a cutscene.
+- **Advancement screen**: a full-screen map of your journey, with the village, the temple, the reefs and the petrified forest as floating islands that light up as you go. Click a
+  step for its details, zoom and drag to look around. A button in the top right corner switches back to Minecraft's own screen.
 - Fall damage in The Rift now matches its weaker gravity: it starts above 5 blocks instead of 3, so ordinary jumps no longer hurt.
 - Temple: a beaten watcher stays beaten. In the lower hall the five statues are sturdier instead of rising again; in the second watcher room, the last one
   cannot be felled while a floor seal is unlit, since its hammer is still needed.

@@ -9,3 +9,7 @@ Images finies : `docs/promo`. Tout est redessiné avec les vrais modèles, textu
 
 Les chemins des fichiers .js (dépôt, textures de Minecraft et de Create, liste des bibliothèques Java `cp.txt`) sont à adapter. Il faut numpy et Pillow.
 Si la faille change : relancer `faille.js` puis `visuels.py`.
+
+## Écran des succès (`succes/`)
+
+`iles.js` dessine les îles, `prev.py` les compose, `textures.py <dépôt>` écrit les images du jeu dans `textures/gui/journey`. `ecran.py` : la maquette. Mêmes fichiers voisins que pour les visuels.

@@ -10,6 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from journey_map import build  # noqa: E402
 from make_terrain import ASSETS, NS, write  # noqa: E402
 
 DATA = ASSETS.parent.parent / "data" / NS
@@ -212,9 +213,15 @@ square.save(ASSETS / "textures/item/milestone_whale.png")
 write(ASSETS / "models/item/milestone_icon.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/milestone_whale"}})
 texts[0][f"item.{NS}.milestone_icon"] = texts[1][f"item.{NS}.milestone_icon"] = "Sky Whale"
 
+# Ecran des succes : la carte du voyage (tools/journey_map.py)
+journey, words = build(TABS, name_of)
+write(ASSETS / "journey.json", journey)
+texts[0].update(words[0])
+texts[1].update(words[1])
+
 for i, lang in enumerate(("fr_fr", "en_us")):
     path = ASSETS / f"lang/{lang}.json"
-    known = {k: v for k, v in json.loads(path.read_text(encoding="utf-8")).items() if not k.startswith(f"advancements.{NS}.")}
+    known = {k: v for k, v in json.loads(path.read_text(encoding="utf-8")).items() if not k.startswith((f"advancements.{NS}.", f"journey.{NS}."))}
     known.update(texts[i])
     write(path, known)
 print(f"{len(layout)} progres")
