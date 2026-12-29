@@ -1449,6 +1449,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
          attend que tout le décor soit envoyé au joueur (`received`) ; aucune bannière (succès, aide) par-dessus une cinématique (`mixin/ToastComponentMixin`), donc jar à changer aussi chez les joueurs.
          Au changement de lieu d'une scène, le noir dure tant que ce que la caméra voit n'a pas été dessiné une fois (`SectionWatch`, scène arrêtée ; 5 s au plus, 1,2 s si le nouveau plan est à moins de 96 blocs), et plus tant que « tout » n'est pas
          redessiné ; une scène qui s'ouvre sur un décor lointain commence par un changement de lieu (`cut` 0, `Entry.CUT`), comme la découverte.
+         **Portes qui montent dans le mur (même jour, Luc : « la porte disparaît juste » ; vidéo validée par lui ; vérifié au serveur et avec un vrai client dans le cloud ; protocole inchangé ; reste : grande porte du fond à moitié sombre au début de son plan)** : `ReefGates`, pour toute porte de la liste du
+         plan, avec ou sans scène, sauf la dalle et le mur fissuré : grincement (14 ticks), puis montée de 2 à 3 s. La porte qu'on voit est faite de `block_display` (étiquette `therift_gate`, jamais relus après un
+         redémarrage) ; à leur place, des barrières gardent le passage fermé, s'effacent par le bas et laissent le client dessiner le couloir. Il faut un linteau plein au-dessus. Personne à 150 blocs : ouverte d'un coup.
+         Fermeture toujours immédiate. Dans une scène, `ReefWorks.raise(..., true)` la prépare
+         sous le noir, sinon le changement de lumière se voit. **Piège** : un `block_display` tire toujours la même variante de dessin et n'a qu'une lumière : le motif à coquille est un état (`SluiceBlock.SHELL`).
          Debug : `/rift scene reef_discovery|reef_valve_1..3|reef_lake|reef_gong`. Rejouer une vanne après avoir vidé le lac laisse un anneau sans eau autour du temple : `/rift reef rebuild` ensuite.
        - **D'autres cinématiques à prévoir** (demande de Luc) pour les éléments importants à venir : à proposer à Luc avec chaque donjon, boss ou grande étape ;
          la fin d'une scène de victoire montre où aller ensuite.

@@ -74,7 +74,24 @@ public final class ReefDungeonContent {
     public static final DeferredBlock<Block> CEILING = block("reef_ceiling", Block::new, stone());
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> TRIM =
             block("reef_bronze_trim", net.minecraft.world.level.block.RotatedPillarBlock::new, bronze());
-    public static final DeferredBlock<Block> SLUICE = block("reef_sluice", Block::new, bronze());
+    public static final DeferredBlock<Block> SLUICE = block("reef_sluice", SluiceBlock::new, bronze());
+
+    /** Vantail de bronze. Le motif a coquille est un etat, pas un tirage du client : un bloc qui monte ({@code ReefGates}) garde ainsi son dessin. */
+    public static class SluiceBlock extends Block {
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty SHELL =
+                net.minecraft.world.level.block.state.properties.BooleanProperty.create("shell");
+
+        public SluiceBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(stateDefinition.any().setValue(SHELL, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(SHELL);
+        }
+    }
+
     public static final DeferredBlock<Block> GLASS = block("reef_glass", net.minecraft.world.level.block.TransparentBlock::new,
             stone().sound(SoundType.GLASS).strength(1.0f, 6.0f).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)
                     .isValidSpawn((s, l, p, e) -> false));

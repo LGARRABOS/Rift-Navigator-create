@@ -73,8 +73,10 @@ public final class ReefWorks {
             ReefLessons.clear();
             ReefArena.clear();
             ReefScene.clear();
+            ReefGates.clear();
         });
         ReefArena.register();
+        ReefGates.register();
     }
 
     private static void tick(ServerLevel level) {
@@ -87,6 +89,7 @@ public final class ReefWorks {
         }
         final long now = level.getGameTime();
         ReefScene.tick(level);
+        ReefGates.tick(level);
         for (ReefSite site : sites) {
             final ReefPlan plan = ReefDungeon.plan(site);
             final ReefData.State state = ReefData.get(level).of(site);
@@ -437,12 +440,34 @@ public final class ReefWorks {
                 && local.getY() >= p.getY() - 2 && local.getY() <= p.getY() + 2 && local.getZ() >= p.getZ() - 2 && local.getZ() <= p.getZ() + 2);
     }
 
+    /** @param held seulement preparee, encore immobile : une scene la montrera bientot, et le client dessine deja ce qu'elle cache */
+    static boolean raise(ServerLevel level, ReefSite site, String name, boolean held) {
+        final List<BlockPos> shut = ReefDungeon.plan(site).gate(name).stream().map(site::toWorld).toList();
+        // fermee en entier ; deja entamee avant un redemarrage, elle s'ouvre sans facon
+        return ReefGates.slides(name) && !ReefGates.moving(site, name) && !shut.isEmpty() && shut.stream().allMatch(level::isLoaded)
+                && shut.stream().allMatch(p -> !level.getBlockState(p).is(Blocks.BARRIER) && !level.getBlockState(p).getCollisionShape(level, p).isEmpty())
+                && ReefGates.open(level, site, name, shut, held);
+    }
+
     /** Ouvre ou ferme une porte selon l'etat ; vrai si un bloc a change. */
     static boolean gate(ServerLevel level, ReefSite site, String name) {
         final ReefPlan plan = ReefDungeon.plan(site);
         final ReefData.State s = ReefData.get(level).of(site);
         final boolean open = isOpen(site, s, name);
         final BlockState grille = ReefDungeonContent.GRILLE.get().defaultBlockState();
+        if (ReefGates.moving(site, name)) {
+            if (open) {
+                ReefGates.release(site, name);
+                return false;
+            }
+            if (ReefGates.held(site, name)) {
+                return false;
+            }
+            ReefGates.stop(site, name);
+        }
+        if (open && !(name.equals(ReefDungeon.BOTTOM) && s.defeated) && raise(level, site, name, false)) {
+            return true;
+        }
         boolean changed = false;
         BlockPos last = null;
         for (BlockPos p : plan.gate(name)) {
@@ -456,6 +481,9 @@ public final class ReefWorks {
                 wanted = glass();
             }
             final BlockState old = level.getBlockState(pos);
+            if (old != wanted && old.is(wanted.getBlock()) && old.is(ReefDungeonContent.SLUICE.get())) {
+                level.setBlock(pos, wanted, QUIET); // monde d'avant : place des coquilles
+            }
             if (!old.is(wanted.getBlock()) && !(wanted.isAir() && old.getCollisionShape(level, pos).isEmpty())) {
                 if (wanted.isAir() && level.random.nextInt(4) == 0) {
                     level.levelEvent(2001, pos, Block.getId(old));
@@ -826,6 +854,7 @@ public final class ReefWorks {
     static void forget(ServerLevel level, ReefSite site) {
         ReefData.get(level).reset(site);
         TURNS.remove(site);
+        ReefDungeon.plan(site).gates.keySet().forEach(name -> ReefGates.stop(site, name));
         ReefLessons.forget(site);
         ReefArena.forget(level, site);
     }

@@ -1,14 +1,10 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "therift:block/reef_sluice",
-        "weight": 3
-      },
-      {
-        "model": "therift:block/reef_sluice_1",
-        "weight": 1
-      }
-    ]
+    "shell=false": {
+      "model": "therift:block/reef_sluice"
+    },
+    "shell=true": {
+      "model": "therift:block/reef_sluice_1"
+    }
   }
 }

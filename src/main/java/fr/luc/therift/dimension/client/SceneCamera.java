@@ -473,8 +473,7 @@ public final class SceneCamera {
      */
     private static boolean ready(Minecraft mc, BlockPos at) {
         final ScenePayload.Key first = path.isEmpty() ? scene.keys().getLast() : path.getFirst();
-        // de pres, ce qui est derriere le sujet (une porte fermee) ne se voit pas
-        final double away = first.at().subtract(first.look()).horizontalDistance(), range = away + (away > 64 ? 32 : 8);
+        final double away = first.at().subtract(first.look()).horizontalDistance(), range = away + (away > 64 ? 32 : 24);
         return received(mc, at, Math.max(DECOR, (int) Math.ceil(range / 16))) && mc.levelRenderer.isSectionCompiled(at)
                 && ((SectionWatch) mc.levelRenderer).therift$drawn(first.at(), range);
     }

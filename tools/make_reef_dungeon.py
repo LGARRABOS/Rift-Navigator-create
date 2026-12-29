@@ -150,6 +150,8 @@ def cubes():
              "reef_panel": (7, 1), "reef_medallion": (1,), "reef_ceiling": (1, 2), "reef_sluice": (3, 1)}
     for name, w in plain.items():
         bs(name, {"variants": {"": picked(name, w, full)}})
+    # le vantail choisit sa coquille par un etat : un bloc affiche tire toujours la meme variante
+    bs("reef_sluice", {"variants": {"shell=false": {"model": b("reef_sluice")}, "shell=true": {"model": b("reef_sluice_1")}}})
     for name, end in (("chiseled_reef_dungeon_bricks", "smooth_reef_dungeon_stone"), ("reef_pillar_base", "reef_pillar_top"), ("reef_pillar_capital", "smooth_reef_dungeon_stone")):
         bs(name, {"variants": {"": picked(name, (1,), column(end))}})
     bs("reef_grille", {"variants": {"": picked("reef_grille", (1,), clear("cutout"))}})

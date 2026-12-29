@@ -188,6 +188,11 @@ public final class ReefDungeon {
         return p;
     }
 
+    /** Une coquille sur quatre blocs environ, toujours aux memes places. */
+    private BlockState sluice(int x, int y, int z) {
+        return sluice.setValue(ReefDungeonContent.SluiceBlock.SHELL, Math.floorMod((x * 73 ^ y * 151 ^ z * 37) * 31 >> 3, 4) == 0);
+    }
+
     private void gate(String name, int x, int y, int z, BlockState state) {
         plan.set(x, y, z, state);
         final BlockPos p = new BlockPos(x, y, z);
@@ -2115,7 +2120,7 @@ public final class ReefDungeon {
                             put(a, h, b, h <= balcony ? tiles : side < 0 || side > 4 ? pillar : chiseled);
                         } else if (hypot(x(a), z(b)) < R + 0.8) {
                             // vantail de bronze, etanche, tant que le lac n'est pas descendu sous la corniche
-                            gate("wing" + number, x(a), floor + h, z(b), sluice);
+                            gate("wing" + number, x(a), floor + h, z(b), sluice(x(a), floor + h, z(b)));
                         } else {
                             clear(a, h, b);
                         }
@@ -2564,7 +2569,7 @@ public final class ReefDungeon {
                     }
                     if (open) {
                         if (facade) {
-                            gate(BOTTOM, x, f + k, z, sluice);
+                            gate(BOTTOM, x, f + k, z, sluice(x, f + k, z));
                         } else if (hall && k == 1 && w > 7.2 && bay == 0) {
                             plan.set(x, f + k, z, base);
                         } else if (hall && w > 7.2 && bay == 0) {

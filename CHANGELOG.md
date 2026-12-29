@@ -13,6 +13,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   it, lit rooms, a proper hall before the first boss, and both arenas resting on a bank of clouds. A wall of rock no longer blocks that hall.
 - Reef dungeon: the waterfalls shut little by little as you close the valves and always reach the lake. The side wings stay behind a bronze gate until the lake
   has dropped to their level.
+- Reef dungeon: gates now grind and slide up into the wall instead of vanishing.
 - Reef dungeon: the ruined village is now a real town with streets, a square, domes and towers, and an ancient wall with gates and breaches rings the town and
   the dungeon. The lake temple is a round, three-storey hall, and the aqueducts run from the great statue to the waterfalls.
 - Reef dungeon: the ancient wall now rings the whole site without a gap, along the edge of the island too, and the bare ground inside it has become quarters: a

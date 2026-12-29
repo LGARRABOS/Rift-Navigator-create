@@ -23,14 +23,14 @@ import org.jetbrains.annotations.Nullable;
  * (Luc, 29 decembre 2026).
  */
 public final class ReefScene {
-    private static final int LAKE_LENGTH = 190;
+    private static final int LAKE_LENGTH = 225;
     /** Reveil : l'Ermite bouge a ce tick, rugit ensuite, et le combat commence a la fin. */
     private static final int WAKES = 40, WAKE_LENGTH = 142;
     /** Premier Ermite : avant, toute la salle, et lui qui semble n'en etre que le temple. */
     private static final int HALL = 60;
     /** Victoire : le corps ; puis le lac qui revient et le gong du temple ; pour le second, la grille du jardin de nacre. */
     private static final int BODY = 100, RETURN_LENGTH = 130, RETURNS = 30, GONG_SHOT = 120, PEARLS_LENGTH = 180;
-    private static final int DISCOVERY_LENGTH = 240, VALVE_CUT = 135, VALVE_GATE = 178, VALVE_LENGTH = 220;
+    private static final int DISCOVERY_LENGTH = 240, VALVE_CUT = 135, VALVE_GATE = 166, VALVE_LENGTH = 256;
     /** Le gong : la cloche qui repond sous le sol, la dalle qui s'ouvre. */
     private static final int ANSWER = 42, SLAB_AT = 82, SLAB_LENGTH = 160;
     /** Nom de l'eau du lac dans {@link #holds}, a cote des portes. */
@@ -196,6 +196,8 @@ public final class ReefScene {
                 final ScenePayload scene = new ScenePayload(keys, VALVE_LENGTH, ScenePayload.Entry.FADE, -1, false, VALVE_CUT);
                 Cinematic.play(players, id, scene, 0);
                 cue(level, site, WATER, players, scene, 8, null);
+                // sous le noir : la porte peut alors changer de nature sans que cela se voie
+                cue(level, site, "ready", players, scene, VALVE_CUT + 1, () -> ReefWorks.raise(level, site, "wing" + count, true));
                 cue(level, site, "wing" + count, players, scene, VALVE_GATE, null);
                 return;
             }
@@ -240,7 +242,8 @@ public final class ReefScene {
         final ScenePayload scene = new ScenePayload(keys, LAKE_LENGTH);
         Cinematic.play(players, Cinematic.Id.REEF_LAKE, scene, 0);
         cue(level, site, WATER, players, scene, 10, null);
-        cue(level, site, ReefDungeon.BOTTOM, players, scene, 145, null);
+        cue(level, site, "ready", players, scene, 2, () -> ReefWorks.raise(level, site, ReefDungeon.BOTTOM, true));
+        cue(level, site, ReefDungeon.BOTTOM, players, scene, 138, null);
     }
 
     /** La voix parle encore a un joueur de l'arene : il dort jusque-la. */
