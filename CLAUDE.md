@@ -225,6 +225,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
       avec un vrai client dans le cloud, pas encore par lui) : le vrai terrain, encre sur toile ou lumière sur la nuit (choix gardé dans `therift-client.toml`, `nightWakingMap`).
       - `respawn/WakingChart` note le terrain autour de chaque joueur à mesure qu'il le parcourt (une case = 8 blocs ; attachement `waking_seen`, terrain commun dans la SavedData `therift_waking_chart`) ;
         rien en Spectateur ni dans le Nether. **Un endroit visité avant cette version n'apparaît qu'en y repassant.**
+      - **Déjà en partie dessinée par un explorateur (29 décembre 2026, demande de Luc ; vu avec un vrai client dans le cloud, monde neuf et monde déjà exploré, pas encore revu par lui ; protocole inchangé)** :
+        `respawn/WakingSketch`, montré à qui ouvre la carte, sous ce qu'il a relevé lui-même. Que du terrain : aucune pierre d'éveil, rien des biomes fermés. L'île de départ vient de `waking/crash_island.bin.gz`
+        (`node tools/make_waking_chart.js`, 10 s, **à relancer après un gros changement de l'île ou du village**). Plus loin : quatre endroits sur des îles ordinaires et la côte du premier récif, calculés une
+        fois par monde hors du fil du serveur (15 s environ), gardés dans la SavedData `therift_waking_sketch`. Comparé au vrai terrain : 96 à 98 % des cases pareilles.
+        **Pour lire le relief sans générer** : `RandomState.router().finalDensity()` point par point, 8 fois plus rapide que `getBaseHeight` ou `fillFromNoise`.
       - `client/menu/WakingChartArt` peint une feuille de 64 cases hors du fil principal, d'après la place dans le monde seulement : les feuilles se raccordent. Nouveau biome = une ligne dans `WakingChart.BIOMES`,
         `DAY`, `NIGHT` et `PLANTS`. Nouveau donjon = un dessin dans l'atlas et une ligne dans `WakingMapScreen.PLACES`.
       - Images : `blockbench/items/waking_map/waking_map_screen.bbmodel`. Base `client/menu/FrameScreen`, commune avec la carte du voyage (`JourneyScreen`), à reprendre pour tout nouvel écran de ce style.

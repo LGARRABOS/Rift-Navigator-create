@@ -10,6 +10,7 @@ import fr.luc.therift.dimension.respawn.WakingChart;
 import fr.luc.therift.dimension.respawn.WakingMapActionPayload;
 import fr.luc.therift.dimension.respawn.WakingMapPayload;
 import fr.luc.therift.dimension.respawn.WakingMapPayload.Stone;
+import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -21,6 +22,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -46,6 +48,7 @@ public final class WakingMapScreen extends FrameScreen {
             NIGHT = TheRift.id("textures/gui/waking_map/night.png");
     /** Vrais pixels par case de 8 blocs. */
     private static final double[] ZOOMS = {0.5, 1, 2, 3, 4, 6, 8, 12};
+    private static final int AROUND_HOME = 800;
     private static final int BOARD = 172, ROW = 31, INK = 0x4A2338, WOOD = 0x1D0F1C, COPPER = 0xA8732E;
     /** Lieux dessines : place dans l'atlas (colonne, largeur, hauteur). */
     private static final Map<String, int[]> PLACES = Map.of("village", new int[]{0, 60, 21}, "reef", new int[]{64, 34, 26}, "temple", new int[]{100, 36, 48},
@@ -215,6 +218,14 @@ public final class WakingMapScreen extends FrameScreen {
             x1 = Math.max(x1, stone.pos().getX());
             z0 = Math.min(z0, stone.pos().getZ());
             z1 = Math.max(z1, stone.pos().getZ());
+        }
+        final BlockPos home = RiftWorld.LANDING;
+        if (minecraft.level.dimension() == RiftWorld.LEVEL && minecraft.player.blockPosition().distSqr(home) < 700 * 700) {
+            // sur l'ile de depart : elle entiere, et ce que l'explorateur a dessine autour
+            x0 = Math.min(x0, home.getX() - AROUND_HOME);
+            x1 = Math.max(x1, home.getX() + AROUND_HOME);
+            z0 = Math.min(z0, home.getZ() - AROUND_HOME);
+            z1 = Math.max(z1, home.getZ() + AROUND_HOME);
         }
         zoom = ZOOMS.length - 1;
         while (ZOOMS[zoom] > 2 * u || ZOOMS[zoom] > u && !fits(x1 - x0, z1 - z0)) {
@@ -690,7 +701,10 @@ public final class WakingMapScreen extends FrameScreen {
         if (stones.isEmpty()) {
             float ty = top + tall * 0.2f;
             for (var row : font.split(Component.translatable("waking.therift.empty"), (int) (wide * 0.7f))) {
-                say(row, left + wide / 2f, ty, ink(), night ? 0x140A2A : -1, 0.5f);
+                for (int i = 0; i < 9; i++) { // le terrain passe dessous
+                    say(row, left + wide / 2f + i % 3 - 1, ty + i / 3 - 1, night ? 0x140A2A : 0xE9DCC0, -1, 0.5f);
+                }
+                say(row, left + wide / 2f, ty, ink(), -1, 0.5f);
                 ty += 11;
             }
         }

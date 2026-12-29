@@ -6,8 +6,10 @@ import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
@@ -27,7 +29,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Terrain dessine sur la carte des eveils (demande de Luc, 29 decembre 2026 : « une vraie carte ») : il se releve la ou le joueur passe, d'apres les
- * tronçons deja charges. Le calculer d'apres le bruit du terrain serait bien trop lent (10 ms par colonne, mesure).
+ * tronçons deja charges. Dessous, ce qu'un explorateur avait dessine avant lui ({@link WakingSketch}).
  * <p>
  * Une case = 8 x 8 blocs, deux octets : hauteur (0 : vide), puis nature. Une feuille = 64 x 64 cases (512 blocs). Le releve est commun au monde, ce que
  * chacun a vu est a lui (attachement {@code waking_seen}, un bit par tronçon).
@@ -88,6 +90,7 @@ public final class WakingChart {
         if (player.isSpectator() || !player.isAlive() || level.dimensionType().hasCeiling()) {
             return;
         }
+        WakingSketch.of(level); // pret avant qu'on lui donne la carte
         final CompoundTag all = player.getData(WakingStoneContent.SEEN);
         final String world = level.dimension().location().toString();
         CompoundTag seen = all.getCompound(world);
@@ -148,40 +151,43 @@ public final class WakingChart {
                 if (!state.getFluidState().isEmpty()) {
                     kind |= WATER;
                 }
-                cells[at] = (byte) Math.clamp((y - bottom) * 255L / level.getHeight(), 1, 255);
+                cells[at] = height(level, y);
                 cells[at + 1] = (byte) kind;
             }
         }
     }
 
+    static byte height(ServerLevel level, int y) {
+        return (byte) Math.clamp((y - level.getMinBuildHeight()) * 255L / level.getHeight(), 1, 255);
+    }
+
     // --- envoi -------------------------------------------------------------------------------------------------------
 
-    /** Ce que ce joueur a vu de son monde, les feuilles les plus proches d'abord. */
+    /** Ce que ce joueur a vu de son monde, sur ce que l'explorateur avait deja dessine ({@link WakingSketch}), les feuilles les plus proches d'abord. */
     static void send(ServerPlayer player) {
         final ServerLevel level = player.serverLevel();
         final CompoundTag seen = player.getData(WakingStoneContent.SEEN).getCompound(level.dimension().location().toString());
         final Survey survey = Survey.get(level);
+        final Map<Long, byte[]> sketch = WakingSketch.of(level);
         final int size = SHEET * CELL;
-        seen.getAllKeys().stream().map(Long::parseLong).sorted(Comparator.comparingDouble(sheet -> Math.hypot(
+        final Set<Long> sheets = new HashSet<>(sketch.keySet());
+        seen.getAllKeys().forEach(key -> sheets.add(Long.parseLong(key)));
+        sheets.stream().sorted(Comparator.comparingDouble(sheet -> Math.hypot(
                 (ChunkPos.getX(sheet) + 0.5) * size - player.getX(), (ChunkPos.getZ(sheet) + 0.5) * size - player.getZ()))).forEach(sheet -> {
-            final byte[] cells = survey.sheets.get(sheet), mask = seen.getByteArray(Long.toString(sheet));
-            if (cells == null || mask.length != CHUNKS * CHUNKS / 8) {
-                return;
-            }
-            // un tronçon jamais vu : hauteur 0 et nature 255
-            final byte[] out = cells.clone();
-            for (int i = 0; i < SHEET * SHEET; i++) {
+            final byte[] cells = survey.sheets.get(sheet), mask = seen.getByteArray(Long.toString(sheet)), known = sketch.get(sheet);
+            final byte[] out = known == null ? WakingSketch.blank() : known.clone();
+            for (int i = 0; cells != null && mask.length == CHUNKS * CHUNKS / 8 && i < SHEET * SHEET; i++) {
                 final int bit = i / SHEET / 2 * CHUNKS + i % SHEET / 2;
-                if ((mask[bit >> 3] >> (bit & 7) & 1) == 0) {
-                    out[i * 2] = 0;
-                    out[i * 2 + 1] = (byte) 255;
+                if ((mask[bit >> 3] >> (bit & 7) & 1) == 1) {
+                    out[i * 2] = cells[i * 2];
+                    out[i * 2 + 1] = cells[i * 2 + 1];
                 }
             }
             PacketDistributor.sendToPlayer(player, new WakingChartPayload(level.dimension().location(), sheet, deflate(out)));
         });
     }
 
-    private static byte[] deflate(byte[] cells) {
+    static byte[] deflate(byte[] cells) {
         final Deflater deflater = new Deflater(Deflater.BEST_SPEED);
         deflater.setInput(cells);
         deflater.finish();
