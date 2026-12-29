@@ -192,7 +192,9 @@ public final class RiftWorld {
         final double wobble = 0.5 + 0.2 * Math.sin(3 * a + 1.3) + 0.15 * Math.sin(5 * a + 4.1)
                 + 0.1 * Math.sin(8 * a + 2.2) + 0.05 * Math.sin(13 * a + 0.7);
         // 0,9 + 0,12 x ondulation : au plus juste, 18 blocs entre la terre de l'ile et le bord (tuiles mesurees)
-        return dist - (ellipse * (0.9 + 0.12 * wobble) + CRASH_CLEAR_PAD);
+        final double edge = dist - (ellipse * (0.9 + 0.12 * wobble) + CRASH_CLEAR_PAD);
+        // l'ilot secret du temple depasse au nord-ouest : sans cela, le troncon de son bord nord n'etait jamais pose
+        return Math.min(edge, Math.hypot(x - ISLAND_ORIGIN.getX() - 62, z - ISLAND_ORIGIN.getZ() - 149) - 28);
     }
 
     public static boolean inIsland(int x, int z, int margin) {

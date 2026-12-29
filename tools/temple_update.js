@@ -63,7 +63,7 @@ function suite(last) {
 }
 const next = process.argv[2] === '--suite', now = island(path.join(ROOT, 'structure', 'crash_island')), old = process.argv.slice(next ? 3 : 2).map(island);
 const before = next ? suite(old[0]) : { count: 0, were: new Map() }, versions = before.count + old.length;
-if (!old.length || versions > 8 || blocks.length > 256) throw new Error('versions ' + versions + ', blocs ' + blocks.length);
+if (!old.length || versions > 255 || blocks.length > 256) throw new Error('versions ' + versions + ', blocs ' + blocks.length);
 const bits = Buffer.alloc(N + 7 >> 3), cells = [];
 for (let i = 0; i < N; i++) if (before.were.has(i) || old.some((a) => a[i] !== now[i])) { bits[i >> 3] |= 1 << (i & 7); cells.push(i); }
 const were = Buffer.alloc(cells.length * versions);

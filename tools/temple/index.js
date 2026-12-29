@@ -38,8 +38,7 @@ module.exports=function temple(brut,data){const m=require('./monde.js')(brut),{p
  const v=require('./voie.js')(m);
  const plan=require('./interieur.js')(m,data);
  // ---- deux coffres pour qui a deja le grappin et le planeur : un ilot a l'ouest, une grotte derriere la cascade de l'est
- {const X=64,Y=120,Z=150;for(let x=X-9;x<=X+9;x++)for(let z=Z-9;z<=Z+9;z++){const q=Math.hypot(x-X,z-Z)/(7.5+vn(x/3,z/3,71)*2);if(q>=1)continue;const h=Math.round((1-q**2)*11+vn(x/2,z/2,72)*3);for(let y=Y-h;y<=Y;y++)put(x,y,z,y==Y?'rift_grass_block':y>Y-3?'rift_dirt':ROC)}
-  for(const[x,z,h]of[[X-4,Z-4,5],[X-4,Z+4,3],[X+4,Z-4,2]]){put(x,Y+1,z,'polished_rift_slate');for(let q=2;q<=h;q++)put(x,Y+q,z,'riftstone_pillar',{axis:'y'})}put(X-3,Y+1,Z,'minecraft:chest',{facing:'east',type:'single',waterlogged:false},data.chest('temple_secret'));put(X-5,Y+1,Z,'ember_brazier',{lit:false});plan.coffres.push([X-3,Y+1,Z]);plan.ilot=[X-5,Y+1,Z]}
+ {const i=require('./ilot.js')(m,data);plan.coffres.push(i.coffre);plan.ilot=i.feu}
  {const X=CX+56,Z=m.FZ+16,Y=m.GY;for(let z=Z-9;z<Z;z++)for(let x=X-2;x<=X+2;x++)for(let y=Y;y<=Y+4;y++){if(y==Y)put(x,y,z,'cobbled_rift_slate');else if(!(Math.abs(x-X)==2&&y==Y+4)&&(z<Z-1||Math.abs(x-X)<2))air(x,y,z)}put(X-2,Y+1,Z-6,'medium_rift_crystal_cluster',{facing:'up',waterlogged:false});put(X,Y+1,Z-8,'minecraft:chest',{facing:'south',type:'single',waterlogged:false},data.chest('temple_secret'));plan.coffres.push([X,Y+1,Z-8]);plan.grotte=[X,Y+1,Z-8]}
  plan.route=v.route().filter((_,i)=>i%6==0);
  console.log('menage :',menage(m),'blocs en l\'air retires');
@@ -47,7 +46,10 @@ module.exports=function temple(brut,data){const m=require('./monde.js')(brut),{p
  {const vus=new Set();for(const l of[...plan.feux,plan.foyer,plan.fut,plan.sommet,plan.vasques,plan.relais,[plan.source],[plan.ilot]])for(const p of l)vus.add(p.join());const dehors=[];
   for(let y=60;y<SY;y++)for(let z=150;z<400;z++)for(let x=90;x<640;x++){const n=at(x,y,z);if(!n||!/ember_(channel|brazier)$/.test(n))continue;if(!(m.props(x,y,z)||{}).lit)put(x,y,z,n,{lit:false});if(!vus.has(x+','+y+','+z)&&!plan.D.has((y*SZ+z)*SX+x)&&(z>198||x>285))dehors.push([x,y,z])}
   // le chemin repasse au nord de la facade (x > 285) : ses braseros aussi en sont (oublies jusqu'au 28 decembre 2026, ils restaient eteints)
-  const rang=([x,y,z])=>{if(z<232&&x<285)return(196-y)*.2;let b=1e9,i=0;v.pts.forEach(([a,,c],k)=>{const d=Math.hypot(a-x,c-z);if(d<b){b=d;i=k}});return 24+i};plan.voie=dehors.map(p=>[...p,Math.round(rang(p))]).sort((a,b)=>a[3]-b[3])}
+  const rang=([x,y,z])=>{if(z<232&&x<285)return(196-y)*.2;let b=1e9,i=0;v.pts.forEach(([a,,c],k)=>{const d=Math.hypot(a-x,c-z);if(d<b){b=d;i=k}});return 24+i};
+  // le brasier de l'ilot secret repond au sommet juste apres le visage : on le remarque de la montagne
+  plan.voie=[...dehors.map(p=>[...p,Math.round(rang(p))]),[...plan.ilot,20]].sort((a,b)=>a[3]-b[3])}
+ require('./retouches.js')(m);                                                     // en dernier : ce que Luc a refait a la main dans l'atelier
  plan.yeux=m.yeux;plan.chemin=v.pts.filter((_,i)=>i%10==0);
  console.log('temple :',plan.salles.length,'salles,',plan.coffres.length,'coffres,',v.br.length,'braseros sur le chemin,',plan.D.size,'cases');
  return{plan,m}};

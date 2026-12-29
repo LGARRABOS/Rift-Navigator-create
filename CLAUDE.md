@@ -244,6 +244,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   `finish_rig.py`, `reduce_keys.py`. Les exports ajoutent les clés qu'il faut pour que le jeu suive la même courbe que Blockbench (boucles, segments mêlés).
   Faits ainsi : les trois Ermites et le forgeron (`stone_watcher`) ; récifs allégés sans rig. Ne pas relancer `make_guardian.py` en entier sans contrôler : il
   réécrit aussi les clips du Gardien, du petit golem et du rôdeur.
+  **Corrigé le 29 décembre 2026** : l'export écrivait `false` au lieu de 0 dans les clips des trois Ermites ; le jeu refusait le fichier (« Clips illisibles » au journal du client)
+  et les Ermites restaient figés. Après tout export, chercher cette ligne au journal. Vu avec un vrai client : poses et pinces de Thibaud ; combat pas rejoué.
 - **Petit poisson des récifs** (`air_minnow`, modèle et nages de Piottry, 28 décembre 2026) : `swimslow` au calme, `swim` quand il file ou fuit
   (`ReefClient.minnow`, seuils `MINNOW_CALM` et `MINNOW_FAST`, en blocs par tick). Ses nageoires sont des chaînes à un seul segment : `blockbench_ik.py` les calcule depuis le 28 décembre 2026 (l'os vise la cible, comme Blockbench) et `make_reef_creatures.py` appelle `bake_model`, sinon elles restaient figées en nage lente. **Plans d'épaisseur 0** (nageoires, ailes, membranes) : leurs deux faces sont au même endroit ; les modèles des créatures sont dessinés avec faces arrière cachées (`entityTranslucentCull`, `entityCutout` pour le Gardien et son rocher), sinon elles clignotaient (vu sur le serveur par Pio).
 - **Modèles des créatures lus dans Blockbench** (Thibaud, 28 décembre 2026) : `tools/make_blockbench_meshes.py` écrit `client/BlockbenchMeshes` d'après les
@@ -355,7 +357,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   avec portail en relief, rosace-engrenage et balcon relié aux deux terrasses ; dedans, grande roue dans sa fosse, deux cuves, deux galeries, pont roulant, verrières.
   Condensateur, forge et coffres d'avant à la même place. 2 tuiles changent (11_5 et 11_6). Monde déjà exploré : `/rift temple build` à relancer. Vérifié sur un monde neuf et un monde à
   l'ancien atelier : pose et mise à jour bloc par bloc, butin, condensateur, forge rallumée, réapparition au refuge, pierre d'éveil restée en place, bloc de joueur gardé, rien qui
-  tombe après 12 000 ticks, caméra de la forge libre ; accès à pied calculés hors du jeu. `update.bin.gz` contient maintenant huit anciennes versions, le maximum (la clé de `TempleCommands.read` est pleine : l'élargir avant d'en ajouter une) :
+  tombe après 12 000 ticks, caméra de la forge libre ; accès à pied calculés hors du jeu. `update.bin.gz` contient maintenant huit anciennes versions :
   `node tools/temple_update.js --suite <tuiles du dernier commit>` ajoute la suivante sans avoir besoin des anciennes tuiles.
   **Entrée de l'atelier (28 décembre 2026, retour de Luc en jeu : « pas top l'entrée » ; proposition validée par lui sur images, vérifiée au serveur, pas encore vue en
   jeu)** : `entree.js`, posé après `grand_atelier.js` avec son propre tirage, remplace le porche : symétrique, deux vantaux ouverts, plafond de bois, un seul dallage du seuil au
@@ -1653,6 +1655,18 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
          nord (`Temple.steps`), et disparaissent quand il est revenu sur l'île.
        - Neuf braseros du chemin, au nord de la façade, n'étaient pas dans `plan.voie` et ne s'allumaient jamais : tri d'`index.js` corrigé. Ils s'allument seuls dans un monde où le sommet brûle déjà.
        - Test : `rift-temple/lot4/t1.py` (`build feux bas coupole voie`).
+     - **Îlot secret (28 décembre 2026, demande de Luc : « Quelle est cette île ? » ; images validées par lui, vérifié au serveur sur un monde neuf et un vieux monde, pas vu en jeu ;
+       protocole inchangé ; monde déjà exploré : `/rift temple build` à relancer)** : `tools/temple/ilot.js`, à l'ouest du temple. Petite tête du géant en ruine tournée vers la montagne, brasier dans la
+       bouche, coffre `temple_secret` devant, escalier rompu dont l'autre bout est au bord de la grande île. 13 blocs de vide au moins : grappin ou planeur obligatoires, ne pas les rapprocher.
+       Son brasier est dans `plan.voie` : il s'allume avec le sommet.
+       - `RiftWorld.crashClearance` contient maintenant l'îlot : le tronçon de son bord nord n'était jamais posé dans un monde neuf. **Piège** : une tuile hors de cette zone n'est pas posée
+         (`rift-temple/lot5/trous.js` le contrôle).
+       - `TempleCommands.wild` retire les arbres et herbes sauvages de l'îlot avant la mise à jour. `update.bin.gz` contient neuf anciennes versions ; plus de limite à huit (clé en texte, 255 au plus).
+       - Contrôle bloc par bloc : `rift-temple/lot5/i1.py`, brasier : `i8.py`.
+     - **Retouches de Luc dans l'atelier (29 décembre 2026, 1 075 blocs faits à la main par lui ; vérifié au serveur sur un monde déjà exploré et un monde neuf, pas vu avec un client ; protocole inchangé ;
+       monde déjà exploré : `/rift temple build` à relancer)** : alcôves des vasques, murs et portails, nef, trous du second étage du filet de nuages de la lanterne, sol du sommet. `tools/temple/retouches.js` pose
+       en tout dernier les fichiers `tools/temple/retouches/<date>.json` (un par envoi, tiré de son `releve.json`), sans toucher au tirage au hasard. **Ces blocs sont le choix de Luc : ils ont le dernier mot.**
+       Un script du temple qui change une de ces cases est signalé par `make_island.js` (« à revoir »). Prochain envoi = un fichier de plus. `update.bin.gz` contient dix anciennes versions.
    - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
      `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
      (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`

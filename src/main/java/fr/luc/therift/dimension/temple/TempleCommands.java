@@ -28,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelReader;
@@ -112,21 +113,20 @@ public final class TempleCommands {
         final byte[] bits = new byte[(size + 7) / 8];
         in.get(bits);
         final Map<Long, List<Cell>> out = new HashMap<>();
-        final Map<Long, Block[]> shared = new HashMap<>();
+        final Map<String, Block[]> shared = new HashMap<>();
         final BlockPos origin = RiftWorld.ISLAND_ORIGIN;
         for (int i = 0; i < size; i++) {
             if (bits[i >> 3] == 0) {
                 i |= 7;
             } else if ((bits[i >> 3] >> (i & 7) & 1) != 0) {
-                long key = 0;
+                final byte[] key = new byte[versions];
                 final Block[] were = new Block[versions];
                 for (int v = 0; v < versions; v++) {
-                    final int b = in.get() & 255;
-                    were[v] = blocks.get(b);
-                    key = key << 8 | b;
+                    key[v] = in.get();
+                    were[v] = blocks.get(key[v] & 255);
                 }
                 out.computeIfAbsent(ChunkPos.asLong(origin.getX() + i % W >> 4, origin.getZ() + i / W % D >> 4), k -> new ArrayList<>())
-                        .add(new Cell(i, shared.computeIfAbsent(key, k -> were)));
+                        .add(new Cell(i, shared.computeIfAbsent(new String(key, StandardCharsets.ISO_8859_1), k -> were)));
             }
         }
         return out;
@@ -269,6 +269,23 @@ public final class TempleCommands {
         found.reversed().forEach(p -> level.setBlock(p, air, STILL));
     }
 
+    /** Ilot secret a l'ouest : les arbres et les herbes que la nature y avait mis pousseraient au travers de la ruine. */
+    private static void wild(ServerLevel level, ChunkPos c) {
+        final BlockPos o = RiftWorld.ISLAND_ORIGIN;
+        final BlockState air = Blocks.AIR.defaultBlockState();
+        for (int x = Math.max(c.getMinBlockX(), o.getX() + 44); x <= Math.min(c.getMaxBlockX(), o.getX() + 82); x++) {
+            for (int z = Math.max(c.getMinBlockZ(), o.getZ() + 132); z <= Math.min(c.getMaxBlockZ(), o.getZ() + 168); z++) {
+                for (int y = o.getY() + 145; y > o.getY() + 118; y--) {
+                    final BlockPos p = new BlockPos(x, y, z);
+                    final BlockState now = level.getBlockState(p);
+                    if (now.is(BlockTags.LOGS) || now.is(BlockTags.LEAVES) || now.getBlock() instanceof BushBlock) {
+                        level.setBlock(p, air, STILL);
+                    }
+                }
+            }
+        }
+    }
+
     private static void drain(ServerLevel level, ChunkPos c) {
         final int y0 = RiftWorld.ISLAND_ORIGIN.getY();
         for (BlockPos p : BlockPos.betweenClosed(c.getMinBlockX(), y0, c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxBuildHeight() - 1, c.getMaxBlockZ())) {
@@ -281,6 +298,7 @@ public final class TempleCommands {
 
     private static void chunk(ServerLevel level, ChunkPos c) {
         WET.add(c);
+        wild(level, c);
         final BlockPos o = RiftWorld.ISLAND_ORIGIN;
         final Set<BlockPos> cells = new LinkedHashSet<>();
         for (Cell cell : changes.getOrDefault(c.toLong(), List.of()).reversed()) {

@@ -66,7 +66,7 @@ def export(name):
                     smooth = 1 if k.get('interpolation') in ('catmullrom', 'bezier') else 0
                     rows.append([r(num(k['time'])), r(x), r(y), r(z), smooth])
                 # Blockbench lisse un segment si l'une de ses deux clés est en Catmull-Rom ; Minecraft regarde la clé d'arrivée seulement.
-                rows = [row[:4] + [row[4] or (i > 0 and rows[i - 1][4])] for i, row in enumerate(rows)]
+                rows = [row[:4] + [int(row[4] or (i > 0 and rows[i - 1][4]))] for i, row in enumerate(rows)]
                 if loop and len(rows) >= 3 and rows[0][1:4] == rows[-1][1:4]:
                     # Blockbench, dans un clip en boucle, prend les voisines d'un bord à l'autre bout ; Minecraft garde le bord.
                     # Deux clés hors du clip (jamais atteintes) donnent ces voisines au jeu : même courbe que dans Blockbench.

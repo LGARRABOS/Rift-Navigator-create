@@ -4,6 +4,11 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- The bare islet west of the temple is now a small ruin of the same giant, with trees, ivy and a broken stairway facing the mountain. Its brazier lights up with
+  the summit. Still only within reach of the grapple or the glider.
+- Temple: walls, bowl alcoves, doorways and the summit floor reworked by hand, and the net of clouds under the glass lantern no longer has holes along its edge.
+- The Hermits move again: since their animations were reworked, the game failed to read them and both bosses stayed frozen in one pose. The Lagoon Hermit
+  also has new claws (by Thibaud).
 - Cutscenes no longer flicker with Distant Horizons (the back of a room vanished for a frame or two).
 - The terrain around the player no longer stays empty at times after a cutscene that showed another place.
 - Fixed a Minecraft bug that could freeze the server while stopping, right after new terrain was generated.
