@@ -29,8 +29,8 @@ public final class ReefScene {
     /** Premier Ermite : avant, toute la salle, et lui qui semble n'en etre que le temple. */
     private static final int HALL = 60;
     /** Victoire : le corps ; puis le lac qui revient et le gong du temple ; pour le second, la grille du jardin de nacre. */
-    private static final int BODY = 100, RETURN_LENGTH = 100, GONG_SHOT = 120, PEARLS_LENGTH = 180;
-    private static final int DISCOVERY_LENGTH = 240, VALVE_LENGTH = 195;
+    private static final int BODY = 100, RETURN_LENGTH = 130, RETURNS = 30, GONG_SHOT = 120, PEARLS_LENGTH = 180;
+    private static final int DISCOVERY_LENGTH = 240, VALVE_CUT = 135, VALVE_GATE = 178, VALVE_LENGTH = 220;
     /** Le gong : la cloche qui repond sous le sol, la dalle qui s'ouvre. */
     private static final int ANSWER = 42, SLAB_AT = 82, SLAB_LENGTH = 160;
     /** Nom de l'eau du lac dans {@link #holds}, a cote des portes. */
@@ -52,6 +52,7 @@ public final class ReefScene {
     }
 
     static void clear() {
+        READY.clear();
         CUES.clear();
     }
 
@@ -110,6 +111,23 @@ public final class ReefScene {
                 Cinematic.key(DISCOVERY_LENGTH, around(site, garden + Math.PI, 14, s + 24), around(site, garden, 72, s + 14)));
     }
 
+    /** Secondes de suite ou tout le decor etait chez ce joueur. */
+    private static final java.util.Map<UUID, Integer> READY = new java.util.HashMap<>();
+
+    /** Tout le donjon qu'il peut voir est genere et envoye : arrive par une faille ou une teleportation, il lui manquait des bouts de terrain. */
+    private static boolean received(ServerLevel level, ReefSite site, ServerPlayer player) {
+        final net.minecraft.world.level.ChunkPos middle = new net.minecraft.world.level.ChunkPos(site.toWorld(0, 0, 0));
+        for (int x = middle.x - 8; x <= middle.x + 8; x++) {
+            for (int z = middle.z - 8; z <= middle.z + 8; z++) {
+                if (player.getChunkTrackingView().contains(x, z)
+                        && (level.getChunkSource().getChunkNow(x, z) == null || player.connection.chunkSender.isPending(net.minecraft.world.level.ChunkPos.asLong(x, z)))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     /** Un joueur arrive au bord du lac, les pieds au sol. */
     static void discover(ServerLevel level, ReefSite site, ReefData.State state) {
         if (ReefWorks.valves(state) == 4 || state.defeated || ReefWorks.flowing(state)) {
@@ -121,9 +139,19 @@ public final class ReefScene {
                     || RiftVoice.frozen(player) || p.getY() < ReefDungeon.SURFACE - 4 || Math.hypot(p.getX(), p.getZ()) > ReefDungeon.R + 30) {
                 continue;
             }
+            // trois secondes de plus : son client doit encore le dessiner
+            if (!received(level, site, player)) {
+                READY.remove(player.getUUID());
+                continue;
+            }
+            if (READY.merge(player.getUUID(), 1, Integer::sum) < 4) {
+                continue;
+            }
+            READY.remove(player.getUUID());
             final List<ScenePayload.Key> keys = discovery(site);
             if (Cinematic.open(level, keys)) {
-                Cinematic.play(List.of(player), Cinematic.Id.REEF_DISCOVERY, new ScenePayload(keys, DISCOVERY_LENGTH), 0);
+                // « changement de lieu » des le debut : le noir dure tant que la statue et les aqueducs ne sont pas dessines
+                Cinematic.play(List.of(player), Cinematic.Id.REEF_DISCOVERY, new ScenePayload(keys, DISCOVERY_LENGTH, ScenePayload.Entry.CUT, -1, false, 0), 0);
             }
         }
     }
@@ -133,20 +161,26 @@ public final class ReefScene {
         return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && Math.hypot(p.getX() - center.getX(), p.getZ() - center.getZ()) < 110 && SceneView.reaches(p, center)).toList();
     }
 
-    /** La chute qui tarit, le lac qui descend le long du temple, puis la porte que l'eau decouvre. */
+    /** De l'autre cote du lac, la chute entiere qui tarit par le haut et le lac qui baisse autour du temple ; puis, dans l'axe du couloir, la porte. */
     private static List<ScenePayload.Key> valveKeys(ReefSite site, int count, int side) {
         final ReefPlan plan = ReefDungeon.plan(site);
-        final double fall = angle(plan.falls.get(count - 1)), gate = angle(plan.gate("wing" + count));
-        final int high = ReefDungeon.WATER[count - 1], low = ReefDungeon.WATER[count];
-        // la camera tourne autour du temple, jamais au-dessus : elle part de l'autre cote de la porte
-        final double start = gate + side * 1.9, mid = gate + side * 1.0;
+        final double fall = angle(plan.falls.get(count - 1)), from = fall + Math.PI + side * 0.45;
+        final int s = ReefDungeon.SURFACE, high = ReefDungeon.WATER[count - 1], low = ReefDungeon.WATER[count];
+        double x = 0, z = 0;
+        final List<BlockPos> gate = plan.gate("wing" + count);
+        for (BlockPos p : gate) {
+            x += (p.getX() + 0.5) / gate.size();
+            z += (p.getZ() + 0.5) / gate.size();
+        }
+        // le couloir de l'aile 2 part vers +x, les deux autres vers +z
+        final int ix = count == 2 ? -1 : 0, iz = count == 2 ? 0 : -1;
+        final Vec3 door = site.point(x - 6 * ix, low + 4.5, z - 6 * iz);
         return List.of(
-                Cinematic.key(0, around(site, start, 30, high + 19), around(site, fall, 40, high + 34)),
-                Cinematic.key(48, around(site, start - side * 0.15, 30, high + 16), around(site, fall, 40, high + 24)),
-                Cinematic.key(78, around(site, start - side * 0.4, 30, high + 13), around(site, fall, 38, high + 4)),
-                Cinematic.key(106, around(site, mid, 31, high + 6), site.point(0, high - 4, 0)),
-                Cinematic.key(138, around(site, gate + side * 0.35, 27, low + 7), around(site, gate, 46, low + 4)),
-                Cinematic.key(VALVE_LENGTH, around(site, gate + side * 0.2, 30, low + 5.5), around(site, gate, 46, low + 4)));
+                Cinematic.key(0, around(site, from, 38, s + 18), around(site, fall, 40, s + 27)),
+                Cinematic.key(88, around(site, from - side * 0.08, 36, s + 16), around(site, fall, 38, s + 14)),
+                Cinematic.key(VALVE_CUT - 1, around(site, from - side * 0.16, 33, s + 14), around(site, fall, 22, high - 2)),
+                Cinematic.key(VALVE_CUT, site.point(x + 19 * ix, low + 8, z + 19 * iz), door),
+                Cinematic.key(VALVE_LENGTH, site.point(x + 12 * ix, low + 5.5, z + 12 * iz), door));
     }
 
     private static void valve(ServerLevel level, ReefSite site, int count) {
@@ -157,12 +191,12 @@ public final class ReefScene {
         }
         for (int side : new int[]{1, -1}) {
             final List<ScenePayload.Key> keys = valveKeys(site, count, side);
-            // l'eau n'arrete pas la camera, mais elle descend plus vite qu'elle
-            if (Cinematic.open(level, keys)) {
-                final ScenePayload scene = new ScenePayload(keys, VALVE_LENGTH);
+            // deux plans : rien a controler entre les deux ; l'eau n'arrete pas la camera, mais elle descend plus vite qu'elle
+            if (Cinematic.open(level, keys.subList(0, 3)) && Cinematic.open(level, keys.subList(3, 5))) {
+                final ScenePayload scene = new ScenePayload(keys, VALVE_LENGTH, ScenePayload.Entry.FADE, -1, false, VALVE_CUT);
                 Cinematic.play(players, id, scene, 0);
-                cue(level, site, WATER, players, scene, 10, null);
-                cue(level, site, "wing" + count, players, scene, 145, null);
+                cue(level, site, WATER, players, scene, 8, null);
+                cue(level, site, "wing" + count, players, scene, VALVE_GATE, null);
                 return;
             }
         }
@@ -361,7 +395,7 @@ public final class ReefScene {
                 final boolean empty = ReefData.get(level).of(site).water < ReefDungeon.WATER[3];
                 Cinematic.play(seeing, id, body0.followed(), empty ? List.of(lake, last) : List.of(last));
                 if (empty) {
-                    cue(level, site, WATER, seeing, lake, 8, null);
+                    cue(level, site, WATER, seeing, lake, RETURNS, null);
                 }
                 cue(level, site, "gong", seeing, last, 45, () -> rings(level, site));
                 return;

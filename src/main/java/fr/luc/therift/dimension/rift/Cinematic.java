@@ -117,7 +117,7 @@ public final class Cinematic {
     public static void send(ServerPlayer player, ScenePayload scene, int ticks) {
         PacketDistributor.sendToPlayer(player, scene);
         final boolean strays = SceneView.follow(player, scene);
-        RiftVoice.stage(player, ticks + (scene.cut() >= 0 ? 2 * SceneView.EXTRA : strays ? SceneView.EXTRA : 0));
+        RiftVoice.stage(player, ticks + (scene.cut() >= 0 ? SceneView.PAUSE + SceneView.EXTRA : strays ? SceneView.EXTRA : 0));
     }
 
     /** {@code first} et les suites sauf la derniere sont {@link ScenePayload#more} : le client reste dans le noir, puis demande la suite. */

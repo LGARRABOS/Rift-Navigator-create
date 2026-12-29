@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "mixins": ["BaseSpawnerMixin", "BucketItemMixin", "CarversMixin", "ChunkMapMixin", "ChunkMapUnloadMixin", "CreateDrillMixin", "CreateHosePulleyMixin", "CreateMovingDrillMixin", "CreatePipeMixin", "FluidUtilMixin", "ItemStackWearMixin", "PhysicsAssemblerBlockMixin", "PhysicsAssemblerPacketMixin", "PhysicsAssemblerSearchMixin", "PlayerChunkSenderMixin", "PlayerGlideMixin", "ServerGamePacketListenerMixin"],
-  "client": ["CameraMixin", "ClientChunkCacheMixin", "FogRendererMixin", "LevelRendererMixin", "MinecraftPauseMixin", "ScreenPanoramaMixin"],
+  "client": ["CameraMixin", "ClientChunkCacheMixin", "FogRendererMixin", "LevelRendererMixin", "MinecraftPauseMixin", "ScreenPanoramaMixin", "ToastComponentMixin"],
   "injectors": {"defaultRequire": 1}
 }

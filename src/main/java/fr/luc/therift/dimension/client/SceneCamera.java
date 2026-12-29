@@ -43,8 +43,13 @@ public final class SceneCamera {
     private static final int DECOR = 6, HOME = 4;
     /** Noir garde en plus, au debut, au changement de lieu puis au retour, tant que le decor n'est pas pret (ticks, au plus). */
     private static final int WAIT = 40;
-    /** Images de suite ou tout doit etre dessine. */
-    private static final int STEADY = 4;
+    /** Le meme au changement de lieu, ou la scene s'arrete : rien n'est perdu a attendre (ticks, au plus ; moins que {@code SceneView.PAUSE}). */
+    private static final int PLACE = 100;
+    /** Le nouveau plan est tout pres du precedent ({@link #CLOSE} blocs) : son terrain est deja la, un noir plus long gene plus qu'il ne sert (ticks). */
+    private static final int BESIDE = 24, CLOSE = 96;
+    /** Images de suite ou tout doit etre dessine, et ticks au moins au changement de lieu : le decor se decouvre de proche en proche. */
+    private static final int STEADY = 4, CALM = 5;
+    private static long calm;
     /** Champ de vision, le meme pour tout le monde ; hauteur des bandes noires, en part de l'ecran. */
     private static final double FOV = 70;
     private static final float BARS = 0.11f;
@@ -219,7 +224,7 @@ public final class SceneCamera {
             }
             age = scene.cut() + CUT_BLACK;
             origin = mc.level.getGameTime() - age;
-            if (mc.level.getGameTime() - stalled >= WAIT) {
+            if (mc.level.getGameTime() - stalled >= patience()) {
                 lifted = age;
             }
         }
@@ -268,6 +273,19 @@ public final class SceneCamera {
      */
     private static boolean waitsForPlace(Minecraft mc) {
         return scene.cut() >= 0 && !scene.timed() && !leaving && scene.length() - scene.cut() - CUT_BLACK > 2 * FADE && mc.player != null;
+    }
+
+    /** Ticks a attendre au plus sous le noir du changement de lieu. */
+    private static int patience() {
+        ScenePayload.Key before = null, after = null;
+        for (ScenePayload.Key key : scene.keys()) {
+            if (key.tick() < scene.cut()) {
+                before = key;
+            } else if (after == null) {
+                after = key;
+            }
+        }
+        return before != null && after != null && before.at().distanceTo(after.at()) < CLOSE ? BESIDE : PLACE;
     }
 
     /** Le terrain recu est centre sur le joueur, a un troncon pres. */
@@ -425,15 +443,18 @@ public final class SceneCamera {
         }
         final BlockPos at = back ? BlockPos.containing(mc.player.getEyePosition()) : mc.gameRenderer.getMainCamera().getBlockPosition();
         final boolean drawn = opening ? shows(mc, at, BlockPos.containing(scene.keys().getFirst().look()), DECOR)
-                : back ? shows(mc, at, mc.player.blockPosition().below(), HOME) : ready(mc, at, DECOR);
+                : back ? shows(mc, at, mc.player.blockPosition().below(), HOME) : ready(mc, at);
         steady = drawn ? steady + 1 : 0;
+        if (steady <= 1) {
+            calm = mc.level.getGameTime();
+        }
         if (opening) {
             // le temps de la scene continue : le serveur la joue a heure fixe
             if (steady >= STEADY && time >= FADE + BLACK || time >= FADE + BLACK + WAIT || scene.cut() >= 0 && time >= scene.cut() - FADE) {
                 opened = time;
                 steady = 0;
             }
-        } else if (!back && (steady >= STEADY && time >= scene.cut() + CUT_BLACK || time >= scene.cut() + CUT_BLACK + WAIT)) {
+        } else if (!back && (steady >= STEADY && mc.level.getGameTime() - calm >= CALM && time >= scene.cut() + CUT_BLACK || time >= scene.cut() + CUT_BLACK + WAIT)) {
             lifted = time;
         }
     }
@@ -446,8 +467,16 @@ public final class SceneCamera {
         return received(mc, at, around) && mc.levelRenderer.isSectionCompiled(at) && mc.levelRenderer.isSectionCompiled(seen);
     }
 
-    private static boolean ready(Minecraft mc, BlockPos at, int around) {
-        return received(mc, at, around) && mc.levelRenderer.isSectionCompiled(at) && mc.levelRenderer.hasRenderedAllSections();
+    /**
+     * Tout ce que la camera voit, jusqu'un peu derriere ce qu'elle regarde. Pas « plus rien a dessiner » : un lac qui baisse redessine sans cesse
+     * et le noir durait jusqu'au bout du delai ; pas seulement les environs : la statue des recifs, a 110 blocs, manquait (29 decembre 2026).
+     */
+    private static boolean ready(Minecraft mc, BlockPos at) {
+        final ScenePayload.Key first = path.isEmpty() ? scene.keys().getLast() : path.getFirst();
+        // de pres, ce qui est derriere le sujet (une porte fermee) ne se voit pas
+        final double away = first.at().subtract(first.look()).horizontalDistance(), range = away + (away > 64 ? 32 : 8);
+        return received(mc, at, Math.max(DECOR, (int) Math.ceil(range / 16))) && mc.levelRenderer.isSectionCompiled(at)
+                && ((SectionWatch) mc.levelRenderer).therift$drawn(first.at(), range);
     }
 
     private static boolean received(Minecraft mc, BlockPos at, int around) {
@@ -582,6 +611,11 @@ public final class SceneCamera {
         if (away()) {
             event.setCanceled(true);
         }
+    }
+
+    /** Les bannieres (succes, recettes, aide) se dessinent apres l'interface : celles qui attendent passent apres la scene ({@code mixin/ToastComponentMixin}). */
+    public static boolean hidesToasts() {
+        return away();
     }
 
     /** Pendant le trajet, rien d'autre a l'ecran que l'image. */

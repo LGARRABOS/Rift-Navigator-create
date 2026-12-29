@@ -370,6 +370,15 @@ public final class ReefWorks {
         final ReefData.State s = ReefData.get(level).of(site);
         plan.gates.keySet().forEach(name -> gate(level, site, name));
         falls(level, site, plan, s);
+        if (s.water <= ReefDungeon.FLOOR || s.defeated) {
+            // la salle du gong n'a de lampes que derriere lui : lumiere sans source, devant le gong et au-dessus de la dalle
+            for (BlockPos p : List.of(ReefDungeon.gong().offset(4, 1, 0), new BlockPos(3, ReefDungeon.FLOOR + 5, 0), new BlockPos(0, ReefDungeon.FLOOR + 5, -6))) {
+                final BlockPos pos = site.toWorld(p);
+                if (level.isLoaded(pos) && level.getBlockState(pos).isAir()) {
+                    level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 13), QUIET);
+                }
+            }
+        }
         for (int i = 0; i < 3; i++) {
             final boolean on = (s.curtains >> i & 1) != 0;
             final List<BlockPos> cells = plan.curtains.get(i);

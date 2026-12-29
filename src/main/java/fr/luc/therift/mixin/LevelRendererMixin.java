@@ -2,10 +2,14 @@ package fr.luc.therift.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import fr.luc.therift.dimension.client.SceneCamera;
+import fr.luc.therift.dimension.client.SectionWatch;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SectionOcclusionGraph;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,7 +22,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * remplace cette methode suit deja la camera.
  */
 @Mixin(LevelRenderer.class)
-abstract class LevelRendererMixin {
+abstract class LevelRendererMixin implements SectionWatch {
+    @Shadow
+    @Final
+    private ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections;
+
+    /** Un bout deja dessine qui change (l'eau d'un lac qui baisse) ne compte pas comme en retard : l'ancien reste a l'ecran. */
+    @Override
+    public boolean therift$drawn(Vec3 from, double range) {
+        for (SectionRenderDispatcher.RenderSection section : this.visibleSections) {
+            if (section.getCompiled() == SectionRenderDispatcher.CompiledSection.UNCOMPILED
+                    && Math.hypot(section.getOrigin().getX() + 8 - from.x, section.getOrigin().getZ() + 8 - from.z) <= range) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Shadow
     @Final
     private SectionOcclusionGraph sectionOcclusionGraph;

@@ -16,6 +16,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   arenas, and rift storms are no longer felt under a dungeon roof, glass included.
 - Reef dungeon cutscenes: the first sight of the lake and its statue, each great valve lowering the water, a longer look at the first boss asleep in its hall, the lake
   coming back after its defeat, and the gong opening the way below. None plays during a fight, and all can be skipped.
+- Pop-ups (advancements, tips) no longer cover a cutscene: waiting ones show up once it is over.
 - `/rift dungeon rebuild` and `generate` now work on the reef dungeon when it is the closest one. Rebuilding also refills the lake and redoes the land around it.
 - **Advancements**: 53 of them in three tabs. The adventure from your arrival to the reactivated Guardian is one line to follow, with optional and secret side
   branches; the two other tabs cover life in The Rift and navigation. They never appear over a cutscene.

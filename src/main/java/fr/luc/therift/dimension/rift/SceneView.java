@@ -39,7 +39,7 @@ public final class SceneView {
     /** Le client peut garder le noir ce temps de plus (ticks), au changement de lieu et a la fin : le joueur reste protege. */
     public static final int EXTRA = 40;
     /** Un client arrete a un changement de lieu repart de lui-meme avant (ticks). */
-    private static final int PAUSE = EXTRA + 20;
+    static final int PAUSE = 120;
     /** Fondu du client au debut d'une scene, et quand il la passe. */
     private static final int FADE = 8;
 

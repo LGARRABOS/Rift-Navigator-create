@@ -1401,6 +1401,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
          `reef/ReefScene` : découverte du lac (`discover`, au sol, à 75 blocs du milieu au plus), une scène par grande vanne, réveil du premier Ermite précédé d'une vue de toute la salle, victoire avec le lac
          qui revient (sautée s'il n'a jamais été vidé), gong et dalle. `ReefScene.cue` : l'eau, une porte ou un son attend d'être sous la caméra (`SceneView.time`), et part tout de suite si plus personne ne
          regarde ; à reprendre pour tout ce qui doit bouger pendant une scène. Une nouvelle porte filmée = son nom dans `cue`, lu par `ReefWorks.isOpen`.
+         Retouches du même jour, après contrôle avec un vrai client dans le cloud (vues avec un vrai client lent, pas encore par Luc ; reste : couloir pas encore dessiné un instant quand la grille des vannes 1 et 2 tombe) : vannes en deux plans (toute la chute vue de l'autre rive,
+         puis la porte dans l'axe de son couloir) ; lumière sans source (`minecraft:light`) dans la salle du gong, posée par `ReefWorks.refresh` ; l'eau revient plus tard autour du passage de verre ; la découverte
+         attend que tout le décor soit envoyé au joueur (`received`) ; aucune bannière (succès, aide) par-dessus une cinématique (`mixin/ToastComponentMixin`), donc jar à changer aussi chez les joueurs.
+         Au changement de lieu d'une scène, le noir dure tant que ce que la caméra voit n'a pas été dessiné une fois (`SectionWatch`, scène arrêtée ; 5 s au plus, 1,2 s si le nouveau plan est à moins de 96 blocs), et plus tant que « tout » n'est pas
+         redessiné ; une scène qui s'ouvre sur un décor lointain commence par un changement de lieu (`cut` 0, `Entry.CUT`), comme la découverte.
          Debug : `/rift scene reef_discovery|reef_valve_1..3|reef_lake|reef_gong`. Rejouer une vanne après avoir vidé le lac laisse un anneau sans eau autour du temple : `/rift reef rebuild` ensuite.
        - **D'autres cinématiques à prévoir** (demande de Luc) pour les éléments importants à venir : à proposer à Luc avec chaque donjon, boss ou grande étape ;
          la fin d'une scène de victoire montre où aller ensuite.
