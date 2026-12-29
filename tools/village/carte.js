@@ -38,4 +38,22 @@ module.exports=function carte(g,S,nef,avant){
   else if(service!='growth'){const u=S.utile[id];const p=id=='chapel'?u:pres(...u,4,(x,y,z)=>!C[I(x,y,z)]&&!C[I(x,y+1,z)]&&c(x,y-1,z)==1&&autre(x,z));if(!p)manque.push(id+' : case du service');else{utile=[p];g.set(...p,null)}}
   liste.push({id,service,box:[x0,Math.max(0,y0-1),z0,x1,Math.min(H-1,y1+2),z1],mask,heart:coeur,useful:utile,arrivals:arr});
   console.log(' ',id,service,'coeur',coeur.join(' '),'cases',utile.map(p=>p.join(' ')).join(', '),'failles',arr.map(p=>p.join(' ')).join(', '),'atteint',q.length,'dirigeable',nav)}
+ // bornes : de chaque cote des rues, sur le bord de la zone, hors du pave ; posees par le jeu, jamais dans les tuiles
+ {const PAVE=/:(small_riftstone_bricks|cobbled_riftstone|mossy_riftstone|riftstone|polished_riftstone|polished_rift_slate|riftstone_bricks|small_riftstone_brick_slab|dusk_planks)$/,reel=marche([liste[0].heart],large).v,toutes=[],voie=[[63,11],[65,35],[50,52],[47,76],[30,93]];
+  const surf=(x,z)=>{for(let y=75;y>30;y--)if(reel[I(x,y,z)]>=0)return y;return-1},rue=(x,z)=>{const y=surf(x,z);return y>0&&(PAVE.test(N(x,y-1,z))||PAVE.test(N(x,y,z)))};
+  const occupe=new Set();for(const l of liste)for(const p of[l.heart,...l.useful,...l.arrivals])for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)occupe.add((p[2]+b)*W+p[0]+a);
+  const pied=(x,z)=>{for(let y=75;y>30;y--)if(C[I(x,y-1,z)]==1){for(let v=0;v<3;v++)if(C[I(x,y+v,z)])return-1;return/grass_block|_dirt$|riftstone|slate|planks$|moss_block/.test(N(x,y-1,z))?y:-1}return-1};
+  for(const l of liste){const bord=[];for(const[c2,i]of dedans){if(i!=l.id)continue;const x=c2%W,z=c2/W|0;if(x<2||z<2||x>W-3||z>Z-3)continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>dedans.get((z+b)*W+x+a)!=l.id))bord.push([x,z])}
+   const E=[],R=bord.filter(([x,z])=>rue(x,z)),vus=new Set();for(const p of R){if(vus.has(p))continue;vus.add(p);const q=[p];for(let i=0;i<q.length;i++)for(const o of R)if(!vus.has(o)&&Math.max(Math.abs(o[0]-q[i][0]),Math.abs(o[1]-q[i][1]))<=2){vus.add(o);q.push(o)}if(q.length>1)E.push(q)}
+   E.sort((a,b)=>b.length-a.length);l.gates=[];
+   for(const q of E){if(l.gates.length>8)break;const mx=q.reduce((s,p)=>s+p[0],0)/q.length,mz=q.reduce((s,p)=>s+p[1],0)/q.length,K=[];
+    for(const[x,z]of bord)for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,O=z+b,d=Math.hypot(X-mx,O-mz);if(dedans.get(O*W+X)!=l.id||d>q.length/2+6||occupe.has(O*W+X)||nef(X,O)||voie.some(v=>Math.abs(v[0]-X)<2&&Math.abs(v[1]-O)<2)||PAVE.test(N(X,(pied(X,O)||1)-1,O))||toutes.some(t=>Math.hypot(t[0]-X,t[2]-O)<3))continue;const y=pied(X,O),yr=surf(Math.round(mx),Math.round(mz));if(y<0||yr>0&&Math.abs(y-yr)>4)continue;K.push([d,[X,y,O]])}
+    K.sort((a,b)=>a[0]-b[0]);if(!K.length)continue;const u=K[0][1],w=K.map(e=>e[1]).find(p=>(p[0]-mx)*(u[0]-mx)+(p[2]-mz)*(u[2]-mz)<0&&Math.hypot(p[0]-u[0],p[2]-u[2])>=4);for(const p of w?[u,w]:[u]){l.gates.push(p);toutes.push(p)}}
+   // pas assez de rues au bord : bornes ecartees les unes des autres, la ou l'on passe a pied
+   while(l.gates.length<5){let b=null;for(const[x,z]of bord){const y=pied(x,z);if(y<0||surf(x,z)!=y||occupe.has(z*W+x)||nef(x,z)||voie.some(v=>Math.abs(v[0]-x)<2&&Math.abs(v[1]-z)<2))continue;const m=Math.min(99,...toutes.map(t=>Math.hypot(t[0]-x,t[2]-z)));if(m>=9&&(!b||m>b[0]))b=[m,[x,y,z]]}if(!b)break;l.gates.push(b[1]);toutes.push(b[1])}
+   if(l.gates.length<4)manque.push(l.id+' : '+l.gates.length+' borne(s)')}
+  // bornes posees, tout reste accessible en large
+  for(const p of toutes)for(let v=0;v<3;v++)C[I(p[0],p[1]+v,p[2])]=1;const{v}=marche([liste[0].heart],large);
+  for(const l of liste){for(const p of[l.heart,...l.arrivals])if(v[I(...p)]<0)manque.push(l.id+' : bornes en travers de '+p.join(' '));console.log(' ',l.id,'bornes',l.gates.map(p=>p.join(' ')).join(', '))}
+  for(const p of toutes)for(let v=0;v<3;v++)C[I(p[0],p[1]+v,p[2])]=0}
  return{liste,manque,preuve,marche,libre,sol,large}};

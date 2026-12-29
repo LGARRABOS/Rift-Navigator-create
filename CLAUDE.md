@@ -395,6 +395,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   braseros du chemin qui passent là ne bougent pas. `carte.js` écrit `data/therift/village/quarters.json` pour les invasions (cœur, cases du service laissées vides, places des failles, bloc témoin enfoui) et arrête
   la génération si un quartier n'a plus d'accès large de deux blocs depuis la route de l'aire et depuis le dirigeable. Intérêts : troc, cultures, alerte, prévision, caisses, réparation, soin, filons, repas ; leur code est dans
   les invasions. Noms : `quarter.therift.<id>`. 18 tuiles changent ; monde déjà exploré : `/rift temple build` à relancer. **Piège** : une autre version de Node recompresse toutes les tuiles ; ne garder que celles dont le contenu change.
+  **Site de coupe du bois et blocs flottants (29 décembre 2026, demande de Luc ; image acceptée par lui ; vérifié au serveur sur un monde neuf et un monde déjà exploré, pas vu avec un vrai client ; protocole inchangé)** :
+  `bucherons.js` : scierie effondrée et sa roue sur le ruisseau, grue, piles de bois, souches et cabane, au nord-ouest près de l'étang, avec son propre tirage. Dixième quartier accepté par Luc, qui donnera du bois : **pas
+  encore dans `quarters.json`**, il y entrera avec son service. `flottants.js`, passé après toute la ville, retire les morceaux de 14 blocs au plus qui ne tiennent que par une arête ou un coin (623 blocs), jamais ceux du
+  dirigeable ni du chemin du temple. `quarters.json` a aussi `gates` : 5 à 10 bornes au bord de chaque quartier. Retouches de Luc dans la ville : un fichier `tools/village/retouches/<date>.json` par envoi, posé en
+  dernier, comme pour le temple. Mêmes 18 tuiles ; monde déjà exploré : `/rift temple build` à relancer.
   **Tenue de naufragé, équipement gratuit du début (28 décembre 2026, demande de Luc, style « toile de dirigeable » choisi par lui sur images ; vérifié au serveur et vu avec
   un vrai client dans le cloud, pas encore joué par lui)** : `content/CastawayContent` : `castaway_cap|jacket|trousers|boots` (7 points d'armure et solidité du cuir, réparés
   à la toile de dirigeable), `castaway_blade` (5 de dégâts, niveau pierre, réparée au fer). Sans recette. Malle `castaway_trunk` (`village/CastawayTrunk`, incassable) entre les

@@ -517,12 +517,20 @@ fixSlabs();
         const i = g.i(x, y, z); if (g.c[i] === avant[i]) continue; n++;
         const b = g.name(x, y, z); if (b) W.put(x + O[0], y + O[1], z + O[2], '!' + b, g.props(x, y, z), g.nbt.get(i) || null); else W.air(x + O[0], y + O[1], z + O[2]);
     }
-    const quarters = carte.liste.map((q) => ({ id: q.id, service: q.service, box: [...mv(q.box.slice(0, 3)), ...mv(q.box.slice(3))], mask: q.mask, heart: mv(q.heart), useful: q.useful.map(mv), arrivals: q.arrivals.map(mv) }));
+    const quarters = carte.liste.map((q) => ({ id: q.id, service: q.service, box: [...mv(q.box.slice(0, 3)), ...mv(q.box.slice(3))], mask: q.mask, heart: mv(q.heart), useful: q.useful.map(mv), arrivals: q.arrivals.map(mv), gates: q.gates.map(mv) }));
     const DIR = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift', 'village');
     fs.mkdirSync(DIR, { recursive: true });
     fs.writeFileSync(path.join(DIR, 'quarters.json'), JSON.stringify({ proof: { pos: mv(carte.preuve.p), block: carte.preuve.b }, quarters }, null, 1).replace(/\[\s+(-?\d+(?:,\s+-?\d+)*)\s+\]/g, (m, l) => '[' + l.replace(/\s+/g, ' ') + ']') + '\n');
     console.log('ville :', maisons.length, 'maisons,', n, 'cases, bloc temoin', mv(carte.preuve.p).join(' '));
 }
+
+// ===== Retouches de Luc faites a la main dans la ville (atelier) : posees en tout dernier, elles ont le dernier mot =====
+// Un fichier par envoi, tools/village/retouches/<date>.json, meme forme que tools/temple/retouches (positions du monde, tirees du releve.json).
+require('./temple/retouches.js')({
+    at: (x, y, z) => W.get(x, y, z), air: (x, y, z) => W.air(x, y, z),
+    props: (x, y, z) => { const c = W.cells[W.key(x, y, z)]; return c ? Object.fromEntries(W.palette[c - 1][1]) : {}; },
+    put: (x, y, z, n, p) => W.put(x, y, z, '!' + (n.includes(':') ? n : 'therift:' + n), p, null),
+}, path.join(__dirname, 'village', 'retouches'));
 
 // --- ecriture des tuiles ---
 fs.mkdirSync(OUT, { recursive: true });
