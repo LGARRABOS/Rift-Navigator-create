@@ -75,14 +75,14 @@ final class WakingChartArt {
 
     // --- outils ------------------------------------------------------------------------------------------------------
 
-    private static int hash(int x, int z, int salt) {
+    static int hash(int x, int z, int salt) {
         int h = x * 0x2C1B3C6D ^ z * 0x297A2D39 ^ salt * 0x1B873593;
         h = (h ^ h >>> 15) * 0x85EBCA6B;
         h = (h ^ h >>> 13) * 0xC2B2AE35;
         return h ^ h >>> 16;
     }
 
-    private static float unit(int x, int z, int salt) {
+    static float unit(int x, int z, int salt) {
         return (hash(x, z, salt) & 0xFFFF) / 65535f;
     }
 

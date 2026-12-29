@@ -210,8 +210,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - **Pierre des joueurs et carte (29 décembre 2026, demande de Luc, dessin « bois et laiton, cristal violet » choisi par lui ; vérifié au serveur avec un faux joueur et avec un vrai client dans le
     cloud, pas encore revu par lui ; protocole réseau 23, donc même jar pour tous)** : `wayfarer_stone`, même bloc et mêmes règles (tous les mondes, sauf à bord d'un vaisseau et dans un donjon).
     `waking_map` (`WakingMapItem`) : clic droit, écran `client/menu/WakingMapScreen`, choisir une pierre, voyager.
-    - `respawn/WakingAtlas` : pierres connues par joueur (attachement `waking_known`, gardé à la mort) ; celles du jeu se découvrent en les voyant à moins de 10 blocs, celle d'un autre joueur en la
-      touchant, la sienne à la pose. Son propriétaire peut la renommer. Pierre détruite : retirée des cartes.
+    - `respawn/WakingAtlas` : pierres connues par joueur (attachement `waking_known`, gardé à la mort) ; toutes, celles des autres joueurs aussi, se découvrent sans clic en
+      passant à côté (demande de Luc, 29 décembre 2026 : 24 blocs si on la voit, 8 sinon), la sienne à la pose. Le point de réapparition, lui, ne change qu'au clic. Son propriétaire peut la renommer. Pierre détruite : retirée des cartes.
     - `respawn/WakingTrip` : seulement vers les pierres du monde où l'on est (sinon elle remplacerait la balise de retour) ; 2 s de préparation, un coup reçu l'annule (voir le cocon) ; 10 s entre deux voyages ; refusé
       dans une arène fermée, pendant une scène et vers un biome encore fermé.
     - **Nouveau lieu de `WakingStones.Place` = un nom `waking.therift.place.*` dans `tools/make_waking_stone.py`**, et sa fin de clé dans `WakingMapScreen.lastWord`.
@@ -238,6 +238,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
       - **Le vrai village en zoomant (29 décembre 2026, demande de Luc : « sinon c'est moche » ; vu avec un vrai client dans le cloud, sur les deux dessins, validé par lui sur images ; client seulement)** : dès le sixième
         cran, `WakingMapScreen.island` pose par-dessus les grosses cases l'île de départ à un pixel par bloc (`textures/gui/waking_map/island_day.png` et `island_night.png`), écrite par `make_waking_chart.js` d'après
         le dessus des tuiles : même commande à relancer après une retouche de l'île. Couleurs par matière dans sa table `MATTER`. Monde qui a encore l'ancien village (`Districts.all()` vide) : rien ne change.
+      - **Toutes les îles au bloc près en zoomant (29 décembre 2026, demande de Luc : partout le détail du village ; vérifié au serveur et vu avec un vrai client dans le cloud, sur les deux dessins, validé par lui sur
+        images ; protocole réseau 27, donc même jar pour tous)** : dès le sixième cran, la carte est faite de carreaux de 128 blocs, un pixel par bloc.
+        - `respawn/WakingDetail` relève le dessus de chaque colonne (matière et hauteur) avec `WakingChart`, dans un fichier `therift_waking_detail_<x>_<z>` par feuille de 512 blocs (80 Ko au plus mesurés). Envoyé seulement
+          quand la carte le montre, et seulement ce que le joueur a vu. Un endroit visité avant est relu dans les tronçons sauvegardés, hors du fil du serveur. Tout près du joueur, le relevé est refait : ses bâtiments apparaissent.
+        - `respawn/WakingMatter` : matières et couleurs, d'après le nom du bloc. **Codes sauvegardés : une nouvelle matière s'ajoute à la fin de la liste, jamais au milieu.** Mêmes tons que `MATTER` de `make_waking_chart.js`.
+        - `client/menu/WakingDetailArt` peint ; aux endroits de l'explorateur, pas relevés au bloc près, il adoucit les cases de 8 blocs et place des arbres au hasard. L'image de l'île de départ reste posée par-dessus.
       - Images : `blockbench/items/waking_map/waking_map_screen.bbmodel`. Base `client/menu/FrameScreen`, commune avec la carte du voyage (`JourneyScreen`), à reprendre pour tout nouvel écran de ce style.
   - Sources `blockbench/waking_stone`, `blockbench/wayfarer_stone` (clips `wake` et `idle`) et `blockbench/items/waking_map`, export par `tools/make_waking_stone.py`. Pas vérifié : son à l'oreille, plusieurs joueurs.
 - **Blockbench est l'outil de référence pour tout l'art du mod : modèles, textures et animations** (règles de Luc du 27 décembre 2026 : « le

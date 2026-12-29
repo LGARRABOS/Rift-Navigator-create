@@ -4,6 +4,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Waking Map: zoom in and every island is now drawn block by block, not only the village. Waking stones, other players' included, are added to the map when you
+  walk past them. Clicking one is only needed to respawn there. Server and players need the same jar.
 - Fixed: the game did not start when Sodium was installed, and reef waterfalls had dark bands every 16 blocks with it.
 - A small ruined town now surrounds the airship: ten quarters, each with its own use (trading, repairs, healing, meals, crates, ore, crops, forecasts, watch, wood).
   On an already explored world, run `/rift temple build` once.

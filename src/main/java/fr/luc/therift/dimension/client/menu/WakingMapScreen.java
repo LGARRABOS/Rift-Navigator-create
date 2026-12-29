@@ -9,6 +9,7 @@ import fr.luc.therift.dimension.client.Districts;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.invasion.District.State;
 import fr.luc.therift.dimension.respawn.WakingChart;
+import fr.luc.therift.dimension.respawn.WakingDetail;
 import fr.luc.therift.dimension.respawn.WakingMapActionPayload;
 import fr.luc.therift.dimension.respawn.WakingMapPayload;
 import fr.luc.therift.dimension.respawn.WakingMapPayload.Stone;
@@ -55,6 +56,8 @@ public final class WakingMapScreen extends FrameScreen {
     private static final double[] ZOOMS = {0.5, 1, 2, 3, 4, 6, 8, 16, 24, 32, 48};
     /** Cran d'un clic sur le village : deux pixels par bloc, il tient en entier sur la feuille. */
     private static final int CLOSE = 8;
+    /** Des ce cran, le terrain est dessine au bloc pres. */
+    private static final double DETAIL = 6;
     private static final int AROUND_HOME = 800;
     private static final int BOARD = 172, ROW = 31, INK = 0x4A2338, WOOD = 0x1D0F1C, COPPER = 0xA8732E;
     /** Lieux dessines : place dans l'atlas (colonne, largeur, hauteur). */
@@ -609,7 +612,10 @@ public final class WakingMapScreen extends FrameScreen {
         final double k = ZOOMS[zoom];
         final int side = (int) (WakingChart.SHEET * k);
         final long x0 = Math.round((left + wide / 2.0) * u - camX / WakingChart.CELL * k), y0 = Math.round((top + tall / 2.0) * u - camZ / WakingChart.CELL * k);
-        WakingChartClient.images(night).forEach((sheet, image) -> {
+        final Map<Long, ResourceLocation> images = WakingChartClient.images(night);
+        if (k >= DETAIL) {
+            plates(images, k, x0, y0);
+        } else images.forEach((sheet, image) -> {
             final long x = x0 + (long) ChunkPos.getX(sheet) * side, y = y0 + (long) ChunkPos.getZ(sheet) * side;
             if (x + side > left * u && y + side > top * u && x < (left + wide) * u && y < (top + tall) * u) {
                 // de tres loin, quatre cases par pixel : leur moyenne
@@ -631,6 +637,25 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
+    /** Le meme terrain vu de pres, un pixel par bloc (demande de Luc : partout le detail du village) ; les grosses cases en attendant. */
+    private void plates(Map<Long, ResourceLocation> images, double k, long x0, long y0) {
+        final int side = (int) (WakingDetail.PLATE / WakingChart.CELL * k), per = WakingChart.SHEET * WakingChart.CELL / WakingDetail.PLATE;
+        WakingDetailClient.begin(night);
+        for (int z = (int) Math.floorDiv(top * u - y0, side); y0 + (long) z * side < (top + tall) * u; z++) {
+            for (int x = (int) Math.floorDiv(left * u - x0, side); x0 + (long) x * side < (left + wide) * u; x++) {
+                final ResourceLocation near = WakingDetailClient.image(x, z, WakingChartClient::sheet);
+                final ResourceLocation image = near != null ? near : images.get(ChunkPos.asLong(Math.floorDiv(x, per), Math.floorDiv(z, per)));
+                if (image != null) {
+                    final float a = near != null ? 0 : Math.floorMod(x, per) / (float) per, b = near != null ? 0 : Math.floorMod(z, per) / (float) per, part = near != null ? 1 : 1f / per;
+                    minecraft.getTextureManager().getTexture(image).setFilter(near != null && k < WakingChart.CELL, false);
+                    RenderSystem.setShaderTexture(0, image);
+                    JourneyArt.quad(m, (x0 + (long) x * side) / (float) u, (y0 + (long) z * side) / (float) u, side / (float) u, side / (float) u, a, b, a + part, b + part, 0, 1, 1, 1, 1);
+                }
+            }
+        }
+        WakingDetailClient.end();
+    }
+
     /** L'ile de depart vue de pres, un pixel par bloc, telle que {@code tools/make_waking_chart.js} l'a relevee : rues, toits et dirigeable. */
     private void island() {
         if (!close()) {
@@ -647,7 +672,7 @@ public final class WakingMapScreen extends FrameScreen {
 
     /** Le vrai village se voit : son icone et son ruban s'effacent. Pas dans un monde qui a encore l'ancien. */
     private boolean close() {
-        return ZOOMS[zoom] >= 6 && !Districts.all().isEmpty();
+        return ZOOMS[zoom] >= DETAIL && !Districts.all().isEmpty();
     }
 
     private boolean real(Spot spot) {
@@ -875,7 +900,7 @@ public final class WakingMapScreen extends FrameScreen {
     private void furniture() {
         final Component name = title(Component.translatable("waking.therift.title"));
         final int line = night ? 0x8A5CF0 : 0x9B6A7A, wideName = font.width(name);
-        halo(name.getVisualOrderText(), left + 22, top + 10);
+        halo(name.getVisualOrderText(), left + 22, top + 14);
         say(name, left + 22, top + 10, ink(), night ? 0x140A2A : -1, 0);
         rect(left + 22, top + 27, wideName, 1, line);
         rect(left + 22, top + 29, wideName * 0.66f, 1, line);

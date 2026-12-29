@@ -73,7 +73,10 @@ public final class WakingStones {
         NeoForge.EVENT_BUS.addListener(WakingStones::onSetSpawn);
         WakingTrip.register();
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> SENT.remove(event.getEntity().getUUID()));
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> SHRINES.clear());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            SHRINES.clear();
+            WakingDetail.stop();
+        });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> SENT.remove(event.getEntity().getUUID()));
     }
 
@@ -145,7 +148,11 @@ public final class WakingStones {
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % PERIOD != 1) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        WakingDetail.tick(player);
+        if (player.tickCount % PERIOD != 1) {
             return;
         }
         follow(player);

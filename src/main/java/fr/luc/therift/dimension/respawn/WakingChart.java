@@ -40,7 +40,7 @@ public final class WakingChart {
     public static final int WATER = 0x80, COLOR = 0x40;
     public static final List<ResourceKey<Biome>> BIOMES = List.of(RiftWorld.ISLES, RiftWorld.CRASH_ISLAND, RiftWorld.REEFS, RiftWorld.PETRIFIED_FOREST,
             RiftWorld.CRYSTAL_FIELDS, RiftWorld.ABYSS);
-    private static final int CHUNKS = 32, REACH = 12, PER_SECOND = 96;
+    private static final int CHUNKS = 32, REACH = 12, PER_SECOND = 48, NEAR = 29;
     /** Tronçons autour du joueur, du plus proche au plus lointain. */
     private static final List<int[]> AROUND = new ArrayList<>();
 
@@ -98,6 +98,12 @@ public final class WakingChart {
         final ChunkPos here = player.chunkPosition();
         final int reach = Math.min(REACH, level.getServer().getPlayerList().getViewDistance());
         int done = 0;
+        // tout pres, un tronçon par seconde est releve de nouveau : ce que les joueurs batissent
+        final int[] again = AROUND.get(player.tickCount / 20 % NEAR);
+        final LevelChunk near = level.getChunkSource().getChunkNow(here.x + again[0], here.z + again[1]);
+        if (near != null) {
+            WakingDetail.draw(level, near);
+        }
         for (int[] at : AROUND) {
             if (at[0] * at[0] + at[1] * at[1] > reach * reach || done >= PER_SECOND) {
                 break;
@@ -106,7 +112,7 @@ public final class WakingChart {
             final long sheet = ChunkPos.asLong(Math.floorDiv(x, CHUNKS), Math.floorDiv(z, CHUNKS));
             final String key = Long.toString(sheet);
             byte[] mask = seen.getByteArray(key);
-            if (mask.length > 0 && (mask[bit >> 3] >> (bit & 7) & 1) == 1) {
+            if (mask.length > 0 && (mask[bit >> 3] >> (bit & 7) & 1) == 1 && WakingDetail.has(level, x, z)) {
                 continue;
             }
             final LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
@@ -116,6 +122,7 @@ public final class WakingChart {
             if (survey == null) {
                 survey = Survey.get(level);
             }
+            WakingDetail.draw(level, chunk);
             draw(level, chunk, survey.sheets.computeIfAbsent(sheet, k -> new byte[SHEET * SHEET * 2]));
             if (mask.length == 0) {
                 mask = new byte[CHUNKS * CHUNKS / 8];
@@ -203,8 +210,13 @@ public final class WakingChart {
     /** {@code null} si la feuille est illisible. */
     @org.jetbrains.annotations.Nullable
     public static byte[] inflate(byte[] packed) {
+        return inflate(packed, SHEET * SHEET * 2);
+    }
+
+    @org.jetbrains.annotations.Nullable
+    static byte[] inflate(byte[] packed, int size) {
         final Inflater inflater = new Inflater();
-        final byte[] cells = new byte[SHEET * SHEET * 2];
+        final byte[] cells = new byte[size];
         try {
             inflater.setInput(packed);
             return inflater.inflate(cells) == cells.length ? cells : null;

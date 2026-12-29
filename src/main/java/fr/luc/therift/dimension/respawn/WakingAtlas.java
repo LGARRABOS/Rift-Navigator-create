@@ -31,14 +31,14 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Pierres d'eveil que chaque joueur connait, pour sa carte ({@link WakingMapItem} ; demande de Luc, 29 decembre 2026). Celles du jeu se
- * decouvrent en les voyant de pres, celles d'un autre joueur en les touchant ; les siennes sont connues des la pose.
+ * decouvrent en passant a cote, sans les toucher, comme celles des autres joueurs (demande de Luc) ; les siennes sont connues des la pose.
  * <p>
  * Cle d'une pierre : son nom de lieu ({@code WakingStones.Place}) pour celles du jeu, qui peuvent changer de place, ou {@code @} et sa position
  * pour celles des joueurs.
  */
 public final class WakingAtlas {
-    /** De la, une pierre visible est decouverte. */
-    private static final double SEEN = 10;
+    /** De la, une pierre visible est decouverte ; de tout pres, meme si quelque chose la cache. */
+    private static final double SEEN = 24, BESIDE = 8;
     static final int NAME_LENGTH = 32;
     private static final char MADE = '@';
 
@@ -185,15 +185,19 @@ public final class WakingAtlas {
                 learn(player, key(home));
             }
         }
-        if (!RiftWorld.isRift(level)) {
-            return;
-        }
-        WakingStones.placed(level).forEach((id, pos) -> {
-            if (pos.closerToCenterThan(player.position(), SEEN) && !knows(player, id) && level.isLoaded(pos)
-                    && WakingStoneContent.isStone(level.getBlockState(pos)) && sees(player, level, pos)) {
-                discover(player, id);
+        WakingStones.placed(level).forEach((id, pos) -> pass(player, level, id, pos));
+        MadeStones.get(level).stones.keySet().forEach(pos -> {
+            if (pos.closerToCenterThan(player.position(), SEEN) && !useless(level, pos)) {
+                pass(player, level, key(pos), pos);
             }
         });
+    }
+
+    private static void pass(ServerPlayer player, ServerLevel level, String id, BlockPos pos) {
+        if (pos.closerToCenterThan(player.position(), SEEN) && !knows(player, id) && level.isLoaded(pos) && WakingStoneContent.isStone(level.getBlockState(pos))
+                && (pos.closerToCenterThan(player.position(), BESIDE) || sees(player, level, pos))) {
+            discover(player, id);
+        }
     }
 
     private static boolean sees(ServerPlayer player, ServerLevel level, BlockPos pos) {

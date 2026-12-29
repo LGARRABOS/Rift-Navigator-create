@@ -41,6 +41,7 @@ public final class WakingChartClient {
             return;
         }
         SHEETS.put(payload.sheet(), cells);
+        WakingDetailClient.stale();
         // les voisines debordent les unes sur les autres : dessous des iles, ondes, arbres
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
@@ -55,10 +56,16 @@ public final class WakingChartClient {
         if (mc.getConnection() != connection || mc.level == null || !mc.level.dimension().location().equals(world)) {
             clear();
         }
+        WakingDetailClient.open(mc.level == null ? null : mc.level.dimension().location());
+    }
+
+    static byte[] sheet(long sheet) {
+        return SHEETS.get(sheet);
     }
 
     private static void clear() {
         SHEETS.clear();
+        WakingDetailClient.clear();
         STALE.clear();
         PAINTING.clear();
         IMAGES.values().forEach(Minecraft.getInstance().getTextureManager()::release);
