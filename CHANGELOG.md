@@ -4,6 +4,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Fall damage in The Rift now matches its weaker gravity: it starts above 5 blocks instead of 3, so ordinary jumps no longer hurt.
 - The bare islet west of the temple is now a small ruin of the same giant, with trees, ivy and a broken stairway facing the mountain. Its brazier lights up with
   the summit. Still only within reach of the grapple or the glider.
 - Temple: walls, bowl alcoves, doorways and the summit floor reworked by hand, and the net of clouds under the glass lantern no longer has holes along its edge.

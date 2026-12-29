@@ -1189,7 +1189,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        Plus de gel du serveur : l'île se pose à mesure de l'exploration.
      - `RiftWorldData` (SavedData `therift_world` de la dimension) : reperes de l'île notés à la génération (file
        vidée au tick serveur). `RiftGravity` : modificateurs passagers sur les entités vivantes de la dimension
-       (gravité x 0,6, dégâts de chute x 0,6), à `EntityJoinLevelEvent` ; Sable n'est pas touché.
+       (gravité x 0,6, dégâts de chute x 0,6, et depuis le 29 décembre 2026, demande de Luc, dégâts à partir de 5 blocs au lieu de 3), à `EntityJoinLevelEvent` ; Sable n'est pas touché.
      - Données générées par `tools/make_rift_world.py` (ne pas modifier les JSON) : `dimension_type/rift` (Y 0-256,
        `fixed_time` 6000, lits OK, effets `therift:rift`), `dimension/rift`, `noise_settings/rift` (pas d'aquifère,
        pierre de faille, eau de faille), bruits `worldgen/noise/rift/*`, densités `worldgen/density_function/rift/*` :
