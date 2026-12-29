@@ -1,7 +1,14 @@
 {
   "variants": {
-    "": {
-      "model": "therift:block/reef_bronze"
-    }
+    "": [
+      {
+        "model": "therift:block/reef_bronze",
+        "weight": 3
+      },
+      {
+        "model": "therift:block/reef_bronze_1",
+        "weight": 1
+      }
+    ]
   }
 }

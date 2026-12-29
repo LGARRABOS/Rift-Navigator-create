@@ -73,6 +73,8 @@ def all_names():
 def textures():
     for t, (fr, _, _) in THEMES.items():
         n = names(t)
+        if t == "reef":
+            continue  # textures et cubes : tools/make_reef_blocks.py (29 decembre 2026)
         if t in V3:
             for key, src in SRC_NAME.items():
                 for i, tex in enumerate(variants(n, t, key)):
@@ -133,7 +135,7 @@ def cube(name, tex=None, render_type=None):
 def models_and_states():
     for t in THEMES:
         n = names(t)
-        for key in CUBES:
+        for key in () if t == "reef" else CUBES:
             models = variants(n, t, key)
             for m in models:
                 framed(m) if t in V3 and key in FRAMED else cube(m)

@@ -1,7 +1,6 @@
 package fr.luc.therift.dimension.reef;
 
 import fr.luc.therift.dimension.content.ParticleContent;
-import fr.luc.therift.dimension.content.DecoContent;
 import fr.luc.therift.dimension.content.ReefDungeonContent;
 import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.network.NoticePayload;
@@ -132,7 +131,12 @@ public final class ReefWorks {
     /** Une couche d'eau en moins, ou en plus. */
     private static void flow(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
         final int goal = goal(state);
-        if (goal == state.water || !loaded(level, site, ReefDungeon.R)) {
+        if (goal == state.water && !fading(plan, state) || !loaded(level, site, ReefDungeon.R)) {
+            return;
+        }
+        fade(level, site, plan, state);
+        ReefData.get(level).setDirty();
+        if (goal == state.water) {
             return;
         }
         final Vec3 middle = site.point(0, state.water, 0);
@@ -153,7 +157,6 @@ public final class ReefWorks {
             level.playSound(null, middle.x, middle.y, middle.z, SoundContent.PUZZLE_SOLVED.get(), SoundSource.BLOCKS, 4f, 0.7f);
             refresh(level, site);
         }
-        ReefData.get(level).setDirty();
     }
 
     private static void layer(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state, int y, boolean fill) {
@@ -161,9 +164,12 @@ public final class ReefWorks {
         final Set<Long> falling = new HashSet<>();
         if (!fill) {
             for (int i = 0; i < 5; i++) {
-                if (running(state, i)) {
-                    plan.falls.get(i).forEach(p -> falling.add(BlockPos.asLong(p.getX(), 0, p.getZ())));
-                }
+                final int fall = i;
+                plan.falls.get(i).forEach(p -> {
+                    if (top(plan, state, fall, p) > y) {
+                        falling.add(BlockPos.asLong(p.getX(), 0, p.getZ()));
+                    }
+                });
             }
         }
         for (int x = -r; x <= r; x++) {
@@ -195,14 +201,85 @@ public final class ReefWorks {
         return !state.defeated && (fall < 4 ? fall >= valves(state) : valves(state) < 4);
     }
 
-    /** Tarit une chute et son canal. */
-    private static void dry(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state, int fall) {
-        for (BlockPos p : plan.falls.get(fall)) {
-            for (int y = p.getY(); y > state.water; y--) {
-                erase(level, site.toWorld(p.getX(), y, p.getZ()));
+    /** Une chute se retire de {@link #RETREAT} blocs par couche d'eau ; ses bords partent {@link #NARROW} blocs plus tot par bloc de largeur. */
+    private static final int RETREAT = 7, NARROW = 9;
+
+    /** De combien de blocs ce filet est en retard sur le premier parti : le milieu du rideau tarit le dernier. */
+    private static int delay(ReefPlan plan, int fall, BlockPos p) {
+        final List<BlockPos> all = plan.falls.get(fall);
+        double x = 0, z = 0, far = 0;
+        for (BlockPos o : all) {
+            x += o.getX() / (double) all.size();
+            z += o.getZ() / (double) all.size();
+        }
+        for (BlockPos o : all) {
+            far = Math.max(far, Math.hypot(o.getX() - x, o.getZ() - z));
+        }
+        return (int) (NARROW * (far - Math.hypot(p.getX() - x, p.getZ() - z)));
+    }
+
+    /** Bloc le plus haut ou ce filet coule encore. */
+    private static int top(ReefPlan plan, ReefData.State state, int fall, BlockPos p) {
+        return state.fade[fall] == 0 ? p.getY() : p.getY() - Math.max(0, state.fade[fall] - delay(plan, fall, p));
+    }
+
+    private static boolean dried(ReefPlan plan, ReefData.State state, int fall) {
+        return plan.falls.get(fall).stream().allMatch(p -> top(plan, state, fall, p) <= state.water);
+    }
+
+    private static boolean fading(ReefPlan plan, ReefData.State state) {
+        for (int i = 0; i < 5; i++) {
+            if (!running(state, i) && !dried(plan, state, i)) {
+                return true;
             }
         }
-        plan.springs.get(fall).forEach(p -> erase(level, site.toWorld(p)));
+        return false;
+    }
+
+    /** Referme d'un cran les chutes dont la vanne est fermee : le rideau se resserre, et son haut tombe vers le lac. */
+    private static void fade(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
+        for (int i = 0; i < 5; i++) {
+            if (running(state, i) || dried(plan, state, i)) {
+                continue;
+            }
+            if (state.fade[i] == 0) {
+                plan.springs.get(i).forEach(p -> erase(level, site.toWorld(p)));
+            }
+            final int fall = i;
+            final int[] before = plan.falls.get(i).stream().mapToInt(p -> top(plan, state, fall, p)).toArray();
+            state.fade[i] += RETREAT;
+            for (int k = 0; k < before.length; k++) {
+                final BlockPos p = plan.falls.get(i).get(k);
+                for (int y = before[k]; y > Math.max(state.water, top(plan, state, i, p)); y--) {
+                    erase(level, site.toWorld(p.getX(), y, p.getZ()));
+                }
+            }
+        }
+    }
+
+    /** Remet chaque chute comme elle doit etre : pleine jusqu'au lac, ou retiree. Repare aussi les mondes ou elles pendaient dans le vide. */
+    private static void falls(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
+        if (!loaded(level, site, ReefDungeon.R)) {
+            return;
+        }
+        for (int i = 0; i < 5; i++) {
+            final boolean dry = !running(state, i) && dried(plan, state, i);
+            for (BlockPos p : plan.falls.get(i)) {
+                final int top = top(plan, state, i, p);
+                for (int y = p.getY(); y > state.water; y--) {
+                    final BlockPos pos = site.toWorld(p.getX(), y, p.getZ());
+                    final BlockState old = level.getBlockState(pos);
+                    if (y > top) {
+                        erase(level, pos);
+                    } else if (old.isAir()) {
+                        level.setBlock(pos, ReefDungeon.falling(), QUIET);
+                    }
+                }
+            }
+            if (dry) {
+                plan.springs.get(i).forEach(p -> erase(level, site.toWorld(p)));
+            }
+        }
     }
 
     private static void erase(ServerLevel level, BlockPos pos) {
@@ -231,7 +308,7 @@ public final class ReefWorks {
     }
 
     private static BlockState glass() {
-        return DecoContent.RIFT_GLASS.get().defaultBlockState();
+        return ReefDungeonContent.GLASS.get().defaultBlockState();
     }
 
     private static void walkway(ServerLevel level, ReefSite site, ReefPlan plan) {
@@ -257,6 +334,9 @@ public final class ReefWorks {
             final int i = gate.charAt(5) - '0';
             return i == 3 ? s.open() : s.defeated || s.water <= ReefDungeon.WATER[i + 1];
         }
+        if (gate.startsWith("wing")) {
+            return isWingOpen(s, gate.charAt(4) - '0');
+        }
         if (gate.startsWith("lesson")) {
             return (s.lessons >> gate.charAt(6) - '0' & 1) != 0;
         }
@@ -272,11 +352,17 @@ public final class ReefWorks {
         };
     }
 
+    /** L'aile est accessible : le lac est descendu sous sa corniche. Les jardins (0) le sont depuis le debut. */
+    static boolean isWingOpen(ReefData.State s, int wing) {
+        return wing <= 0 || s.defeated || s.water <= ReefDungeon.WATER[wing];
+    }
+
     /** Remet portes, rideaux, roues, puits, sceaux et coquillages d'accord avec l'avancement. */
     public static void refresh(ServerLevel level, ReefSite site) {
         final ReefPlan plan = ReefDungeon.plan(site);
         final ReefData.State s = ReefData.get(level).of(site);
         plan.gates.keySet().forEach(name -> gate(level, site, name));
+        falls(level, site, plan, s);
         for (int i = 0; i < 3; i++) {
             final boolean on = (s.curtains >> i & 1) != 0;
             final List<BlockPos> cells = plan.curtains.get(i);
@@ -345,7 +431,7 @@ public final class ReefWorks {
             BlockState wanted = open ? Blocks.AIR.defaultBlockState() : plan.code(p) <= ReefPlan.LAKE ? grille : site.orient(plan.state(plan.code(p)));
             // l'eau est revenue : la grande porte ne garde que son allee
             if (open && name.equals(ReefDungeon.BOTTOM) && s.defeated && kind(p.getX(), p.getY(), p.getZ()) != 1) {
-                wanted = grille;
+                wanted = glass();
             }
             final BlockState old = level.getBlockState(pos);
             if (!old.is(wanted.getBlock()) && !(wanted.isAir() && old.getCollisionShape(level, pos).isEmpty())) {
@@ -417,7 +503,7 @@ public final class ReefWorks {
             }
         }
         plan.mobs.forEach((at, type) -> {
-            if (state.spawned.contains(at.asLong()) || players.stream().noneMatch(p -> Math.abs(p.y - at.getY()) < 12 && Math.hypot(p.x - at.getX(), p.z - at.getZ()) < 28)) {
+            if (state.spawned.contains(at.asLong()) || !isWingOpen(state, plan.wingOf(at)) || players.stream().noneMatch(p -> Math.abs(p.y - at.getY()) < 12 && Math.hypot(p.x - at.getX(), p.z - at.getZ()) < 28)) {
                 return;
             }
             final BlockPos pos = site.toWorld(at);
@@ -495,6 +581,14 @@ public final class ReefWorks {
         final BlockPos p = site.toLocal(pos);
         final ReefData data = ReefData.get(level);
         final ReefData.State s = data.of(site);
+        // rien ne marche dans une aile avant que le lac y donne acces
+        if (!isWingOpen(s, plan.wingOf(p)) && (chest || plan.dynamic.contains(p))) {
+            stop(event);
+            if (event.getHand() == InteractionHand.MAIN_HAND) {
+                play(level, pos, SoundContent.PUZZLE_WRONG.get(), 0.8f, 0.6f);
+            }
+            return;
+        }
         if (chest) {
             if (p.equals(plan.guardians) && s.seals != 15) {
                 stop(event);
@@ -583,10 +677,6 @@ public final class ReefWorks {
         s.valves |= 1 << i;
         data.setDirty();
         final int count = valves(s);
-        dry(level, site, plan, s, count - 1);
-        if (count == 4) {
-            dry(level, site, plan, s, 4);
-        }
         play(level, site.toWorld(plan.valves[i]), SoundContent.PUZZLE_SOLVED.get(), 3f, 0.8f);
         ReefScene.lake(level, site, player, count);
         fr.luc.therift.TheRift.LOGGER.info("Donjon des recifs {} {} : vanne {} fermee, {} sur 4", site.cx(), site.cz(), i, count);
@@ -634,24 +724,23 @@ public final class ReefWorks {
         }
     }
 
-    // --- Remise a zero (debug) ---
+    // --- Remise a zero (debug, voir ReefRegrow) ---
 
-    /** Recopie tout le plan et oublie l'avancement. */
-    public static void rebuild(ServerLevel level, ReefSite site) {
-        final ReefPlan plan = ReefDungeon.plan(site);
+    /** Oublie tout l'avancement et ses creatures. */
+    static void forget(ServerLevel level, ReefSite site) {
         ReefData.get(level).reset(site);
         TURNS.remove(site);
         ReefLessons.forget(site);
         ReefArena.forget(level, site);
-        for (int x = site.cx() - ReefSite.REACH >> 4; x <= site.cx() + ReefSite.REACH >> 4; x++) {
-            for (int z = site.cz() - ReefSite.REACH >> 4; z <= site.cz() + ReefSite.REACH >> 4; z++) {
-                level.getChunk(x, z);
-                final BoundingBox box = new BoundingBox(Math.max(x << 4, site.cx() - ReefSite.REACH), ReefPlan.MIN_Y, Math.max(z << 4, site.cz() - ReefSite.REACH),
-                        Math.min((x << 4) + 15, site.cx() + ReefSite.REACH), ReefPlan.MIN_Y + ReefPlan.SIZE_Y - 1, Math.min((z << 4) + 15, site.cz() + ReefSite.REACH));
-                ReefStructure.paste(level, site, box, QUIET);
-                level.getFluidTicks().clearArea(box);
-            }
+    }
+
+    /** Recopie la part du plan d'un tronçon. */
+    static void paste(ServerLevel level, ReefSite site, net.minecraft.world.level.ChunkPos c) {
+        final BoundingBox box = new BoundingBox(Math.max(c.getMinBlockX(), site.cx() - ReefSite.REACH), ReefPlan.MIN_Y, Math.max(c.getMinBlockZ(), site.cz() - ReefSite.REACH),
+                Math.min(c.getMaxBlockX(), site.cx() + ReefSite.REACH), ReefPlan.MIN_Y + ReefPlan.SIZE_Y - 1, Math.min(c.getMaxBlockZ(), site.cz() + ReefSite.REACH));
+        if (box.minX() <= box.maxX() && box.minZ() <= box.maxZ()) {
+            ReefStructure.paste(level, site, box, QUIET);
+            level.getFluidTicks().clearArea(box);
         }
-        refresh(level, site);
     }
 }

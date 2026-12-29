@@ -15,49 +15,19 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, TEX, b, bs, ids, item, merge_tag, model, table, write  # noqa: E402
 from make_deco import I  # noqa: E402
+from make_dungeons import framed  # noqa: E402
 from make_ranged import RAISED, SHIELD  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "blockbench/dungeons/textures_v3"
 ITEMS = ASSETS / "textures/item"
 rng = np.random.default_rng(45)
 
 
 # ------------------------------------------------------------------ textures
-def grain(color, amount=9, size=16):
-    px = np.zeros((size, size, 4), np.uint8)
-    n = rng.normal(0, amount, (size, size, 1))
-    px[..., :3] = np.clip(np.array(color) + n, 0, 255)
-    px[..., 3] = 255
-    return Image.fromarray(px)
-
-
 def textures():
-    shutil.copy(SRC / "briques_mousse_recifs.png", TEX / "mossy_reef_dungeon_bricks.png")
-    bronze = Image.open(SRC / "bronze_recifs.png").convert("RGBA")
-    bronze.save(TEX / "reef_bronze.png")
-    grille = Image.new("RGBA", (16, 16))
-    for x in range(16):
-        for y in range(16):
-            v, h = x % 5, y % 8
-            if v in (0, 1) or h in (3, 4):
-                r, g, bl, _ = bronze.getpixel((x, y))
-                k = 1.12 if v == 0 or h == 3 else 0.72
-                grille.putpixel((x, y), (min(255, int(r * k)), min(255, int(g * k)), min(255, int(bl * k)), 255))
-    grille.save(TEX / "reef_grille.png")
-    shell = grain((232, 202, 188), 5)
-    for x in range(16):
-        for y in range(16):
-            r, g, bl, _ = shell.getpixel((x, y))
-            k = (1.06, 1.0, 0.86, 0.94)[x % 4] * (0.93 if y % 6 == 5 else 1)
-            shell.putpixel((x, y), (min(255, int(r * k)), min(255, int(g * k * 0.98)), min(255, int(bl * k)), 255))
-    shell.save(TEX / "giant_shell.png")
-    pearl = grain((236, 240, 255), 3)
-    ImageDraw.Draw(pearl).rectangle((2, 2, 6, 5), fill=(255, 255, 255, 255))
-    ImageDraw.Draw(pearl).rectangle((9, 11, 15, 15), fill=(196, 188, 236, 255))
-    pearl.save(TEX / "reef_pearl.png")
-    grain((250, 196, 92), 10).save(TEX / "tide_bell_glow.png")
-    grain((118, 96, 74), 8).save(TEX / "tide_bell_dim.png")
+    """Blocs du donjon, dessines par blockbench/dungeons/recifs.py (seconde version, 29 decembre 2026)."""
+    for path in (ROOT / "blockbench/dungeons/textures_recifs").glob("*.png"):
+        shutil.copy(path, TEX / path.name)
 
 
 def shift(src, dst, hue, sat=1.0, val=1.0):
@@ -115,9 +85,17 @@ def item_textures():
 
 
 # ------------------------------------------------------------------ modeles
+def face_uv(a, c, face):
+    """Un pixel de texture par pixel de modele : une barre fine ne montre qu'une bande du bronze, au lieu de l'ecraser."""
+    w, h = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}[face]
+    size = [min(16, max(1, round(c[i] - a[i]))) for i in (w, h)]
+    u, v = [round(a[i]) % (17 - n) for i, n in zip((w, h), size)]
+    return [u, v, u + size[0], v + size[1]]
+
+
 def box(a, c, tex, rot=None, skip=()):
     e = {"from": [round(v, 3) for v in a], "to": [round(v, 3) for v in c],
-         "faces": {f: {"uv": [0, 0, 16, 16], "texture": f"#{tex}"} for f in ("north", "south", "east", "west", "up", "down") if f not in skip}}
+         "faces": {f: {"uv": face_uv(a, c, f), "texture": f"#{tex}"} for f in ("north", "south", "east", "west", "up", "down") if f not in skip}}
     if rot:
         e["rotation"] = rot
     return e
@@ -137,22 +115,64 @@ Y = {"north": 0, "east": 90, "south": 180, "west": 270}
 
 def valve(turn):
     a = 22.5 * turn
-    parts = [box([5, 5, 6], [11, 11, 16], "bronze"), box([6, 6, 2.5], [10, 10, 6], "glow"),
-             box([3, 0, 12], [13, 16, 16], "stone")]
-    parts += [spin(a + 90 * k, 1, 12, 4, 5.5, 1, "bronze") for k in range(4)]
+    parts = [box([5.5, 5.5, 5.5], [10.5, 10.5, 12], "bronze"), box([5, 5, 7], [11, 11, 8.5], "trim"), box([6, 6, 3], [10, 10, 5.5], "trim"),
+             box([6.75, 6.75, 2.2], [9.25, 9.25, 3], "glow"), box([3, 0, 13], [13, 16, 16], "stone"), box([4, 4, 12], [12, 12, 13], "trim")]
+    parts += [spin(a + 90 * k, 1.5, 12, 4, 5.5, 0.9, "bronze") for k in range(4)]
     parts += [spin(a + 45 * k, 11 + 0.02 * (k % 2), 13.4 + 0.02 * (k % 2), 3.5 - 0.02 * (k % 2), 6 + 0.02 * (k % 2), 5.6, "bronze") for k in range(8)]
+    # poignees : on voit ainsi la vanne tourner
+    parts += [spin(a + 90 * k, 10.4, 15.2, 3.1, 6.4, 1.3, "trim") for k in range(4)]
     return parts
 
 
-def blocks():
-    tex = {"bronze": b("reef_bronze"), "stone": b("smooth_reef_dungeon_stone"), "glow": b("tide_bell_glow"), "particle": b("reef_bronze")}
-    for name in ("mossy_reef_dungeon_bricks", "reef_bronze"):
-        model(name, {"parent": "minecraft:block/cube_all", "textures": {"all": b(name)}})
-        bs(name, {"variants": {"": {"model": b(name)}}})
+def picked(name, weights, make, **rotation):
+    """Une texture par variante, tiree au hasard a la pose."""
+    out = []
+    for i, w in enumerate(weights):
+        m = name + (f"_{i}" if i else "")
+        make(m)
+        out.append({"model": b(m), "weight": w, **rotation})
+    return out if len(out) > 1 else {k: v for k, v in out[0].items() if k != "weight"}
+
+
+def cubes():
+    """Pierre, faience et bronze. Les dalles, escaliers et murets viennent de make_dungeons.py."""
+    def full(m):
+        model(m, {"parent": "minecraft:block/cube_all", "textures": {"all": b(m)}})
+
+    def column(end, down=None):
+        return lambda m: model(m, {"parent": "minecraft:block/cube_bottom_top", "textures": {"side": b(m), "top": b(end), "bottom": b(down or end)}})
+
+    def clear(kind):
+        return lambda m: model(m, {"parent": "minecraft:block/cube_all", "textures": {"all": b(m)}, "render_type": f"minecraft:{kind}"})
+
+    plain = {"reef_dungeon_bricks": (12, 1, 2, 1), "cracked_reef_dungeon_bricks": (1, 1), "rooted_reef_dungeon_bricks": (1, 1), "mossy_reef_dungeon_bricks": (3, 2),
+             "reef_dungeon_tiles": (3, 3, 1), "reef_dungeon_paving": (8, 1, 1), "smooth_reef_dungeon_stone": (4, 1), "reef_bronze": (3, 1),
+             "reef_panel": (7, 1), "reef_medallion": (1,), "reef_ceiling": (1, 2), "reef_sluice": (3, 1)}
+    for name, w in plain.items():
+        bs(name, {"variants": {"": picked(name, w, full)}})
+    for name, end in (("chiseled_reef_dungeon_bricks", "smooth_reef_dungeon_stone"), ("reef_pillar_base", "reef_pillar_top"), ("reef_pillar_capital", "smooth_reef_dungeon_stone")):
+        bs(name, {"variants": {"": picked(name, (1,), column(end))}})
+    bs("reef_grille", {"variants": {"": picked("reef_grille", (1,), clear("cutout"))}})
+    bs("reef_glass", {"variants": {"": picked("reef_glass", (1, 4), clear("translucent"))}})
+    framed("reef_dungeon_lamp")
+    bs("reef_dungeon_lamp", {"variants": {"": {"model": b("reef_dungeon_lamp")}}})
+    # colonnes : dans les trois sens
+    for name, w, end in (("reef_dungeon_pillar", (4, 1), "reef_pillar_top"), ("reef_bronze_trim", (3, 1), "reef_bronze_trim_top")):
+        def make(m, name=name, end=end):
+            side = m if name != "reef_bronze_trim" else m.replace("trim", "trim_vertical")
+            model(m, {"parent": "minecraft:block/cube_column", "textures": {"end": b(end), "side": b(side)}})
+        bs(name, {"variants": {"axis=y": picked(name, w, make), "axis=x": picked(name, w, make, x=90, y=90), "axis=z": picked(name, w, make, x=90)}})
+    for name in (*plain, "chiseled_reef_dungeon_bricks", "reef_pillar_base", "reef_pillar_capital", "reef_grille", "reef_glass", "reef_dungeon_lamp", "reef_dungeon_pillar",
+                 "reef_bronze_trim"):
         item(name)
-    model("reef_grille", {"parent": "minecraft:block/cube_all", "textures": {"all": b("reef_grille")}, "render_type": "minecraft:cutout"})
-    bs("reef_grille", {"variants": {"": {"model": b("reef_grille")}}})
-    item("reef_grille")
+
+
+def blocks():
+    # barres de la grande roue, etirees par ReefWheelRenderer
+    for name in ("reef_machine_bronze", "reef_machine_trim"):
+        model(name, {"parent": "minecraft:block/cube_all", "textures": {"all": b(name)}})
+    tex = {"bronze": b("reef_machine_bronze"), "trim": b("reef_machine_trim"), "stone": b("smooth_reef_dungeon_stone"), "glow": b("tide_bell_glow"), "particle": b("reef_bronze")}
+    cubes()
     display = {"gui": {"rotation": [20, 205, 0], "translation": [0, 0, 0], "scale": [0.52] * 3},
                "ground": {"scale": [0.3] * 3}, "fixed": {"scale": [0.5] * 3},
                "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.3] * 3},
@@ -162,42 +182,55 @@ def blocks():
     bs("reef_valve", {"variants": {f"facing={d},turn={t}": {"model": b(f"reef_valve_{t}"), "y": y} for d, y in Y.items() for t in range(4)}})
     item("reef_valve", b("reef_valve_0"))
     model("reef_wheel", {"parent": "minecraft:block/block", "textures": tex, "elements": [
-        box([2, 2, 0], [14, 14, 16], "bronze"), box([5, 5, -4], [11, 11, 20], "glow")]})
+        box([2.5, 2.5, 0], [13.5, 13.5, 16], "bronze"), box([1.5, 1.5, 1], [14.5, 14.5, 3], "trim"), box([1.5, 1.5, 13], [14.5, 14.5, 15], "trim"),
+        box([4.5, 4.5, -2], [11.5, 11.5, 18], "trim"), box([5.5, 5.5, -4], [10.5, 10.5, 20], "glow")]})
     bs("reef_wheel", {"variants": {f"facing={d}": {"model": b("reef_wheel"), "y": y} for d, y in Y.items()}})
     item("reef_wheel")
     # battant : tige et masse, lumineuse quand la cloche peut sonner
     for state in ("glow", "dim"):
         model(f"tide_bell_{state}", {"parent": "minecraft:block/block", "textures": {**tex, "glow": b(f"tide_bell_{state}")}, "elements": [
-            box([6.5, 9, 6.5], [9.5, 32, 9.5], "bronze"), box([1, 0, 1], [15, 12, 15], "bronze"), box([0, 3, 0], [16, 8, 16], "glow")], "display": display})
+            box([6.75, 13, 6.75], [9.25, 32, 9.25], "bronze"), box([5.5, 12, 5.5], [10.5, 14, 10.5], "trim"), box([6, 20, 6], [10, 21, 10], "trim"),
+            box([3, 0, 3], [13, 12, 13], "bronze"), box([1, 2, 1], [15, 10, 15], "bronze"),
+            box([0.5, 4, 0.5], [15.5, 8, 15.5], "trim"), box([0, 5, 0], [16, 7, 16], "glow")], "display": display})
     bs("tide_bell", {"variants": {"ready=true": {"model": b("tide_bell_glow")}, "ready=false": {"model": b("tide_bell_dim")}}})
     item("tide_bell", b("tide_bell_glow"))
     # gong : disque de 40 px et bosse centrale
-    disc = [spin(22.5 * k, 0, 20 + 0.01 * k, 7 - 0.01 * k, 9 + 0.01 * k, 4.2, "bronze") for k in range(16)]
+    disc = [spin(22.5 * k, 0, 19 + 0.01 * k, 7 - 0.01 * k, 9 + 0.01 * k, 4, "bronze") for k in range(16)]
+    disc += [spin(22.5 * k, 18 + 0.01 * (k % 2), 20, 6.2 - 0.02 * (k % 2), 9.8 + 0.02 * (k % 2), 4.05, "trim") for k in range(16)]
+    disc += [spin(22.5 * k, 10.5, 11.6, 6.5 - 0.02 * (k % 2), 9.5 + 0.02 * (k % 2), 2.35, "trim") for k in range(16)]
     model("reef_gong", {"parent": "minecraft:block/block", "textures": tex, "elements": disc + [
-        box([4, 4, 5], [12, 12, 11], "glow"), box([1, 26, 7.4], [2.5, 32, 8.6], "bronze"), box([13.5, 26, 7.4], [15, 32, 8.6], "bronze")],
+        box([2.5, 2.5, 6], [13.5, 13.5, 10], "bronze"), box([4, 4, 5], [12, 12, 11], "trim"), box([5.5, 5.5, 4.4], [10.5, 10.5, 11.6], "glow"),
+        box([1, 26, 7.4], [2.5, 32, 8.6], "trim"), box([13.5, 26, 7.4], [15, 32, 8.6], "trim")],
         "display": {**display, "gui": {"rotation": [0, 180, 0], "scale": [0.38] * 3}}})
     bs("reef_gong", {"variants": {f"facing={d}": {"model": b("reef_gong"), "y": y} for d, y in Y.items()}})
     item("reef_gong")
     st = {"shell": b("giant_shell"), "pearl": b("reef_pearl"), "particle": b("giant_shell")}
-    base = [box([0, 0, 0], [16, 3, 16], "shell"), box([-1, 2, -1], [17, 5, 2], "shell"), box([-1, 2, 2], [2, 5, 16], "shell"), box([14, 2, 2], [17, 5, 16], "shell")]
-    lid = [box([-1, 5, -1], [17, 8, 16], "shell"), box([2, 8, 2], [14, 10, 15], "shell")]
+    # cinq cotes en eventail, la plus longue au milieu : le bord est dentele comme une saint-jacques
+    ribs = [(-1, 2.4, 2, 0), (2.4, 5.8, 0, 1), (5.8, 10.2, -1, 1.8), (10.2, 13.6, 0, 1), (13.6, 17, 2, 0)]
+    base = [box([1, 0, 2], [15, 2, 15], "shell"), box([2, 2, 14], [14, 5, 16], "shell"), box([2.4, 2, 3], [13.6, 2.6, 14], "shell")]
+    base += [box([x0, 1, z], [x1, 5, z + 3], "shell") for x0, x1, z, _ in ribs] + [box([-1, 1, 5], [2.4, 5, 14], "shell"), box([13.6, 1, 5], [17, 5, 14], "shell")]
+    lid = [box([x0, 5, z], [x1, 7 + up, 15 - (1 if up == 0 else 0)], "shell") for x0, x1, z, up in ribs]
+    lid += [box([x0 + .5, 7 + up, z + 3], [x1 - .5, 8.2 + up, 14], "shell") for x0, x1, z, up in ribs] + [box([4, 5, 14.5], [12, 8, 16], "shell")]
     hinge = {"origin": [8, 5, 15], "axis": "x", "angle": 45}
     model("giant_shell_closed", {"parent": "minecraft:block/block", "textures": st, "elements": base + lid})
     model("giant_shell_open", {"parent": "minecraft:block/block", "textures": st, "elements": base + [{**e, "rotation": hinge} for e in lid] + [
-        box([5, 4, 5], [11, 10, 11], "pearl")]})
+        box([5.5, 2.6, 5], [10.5, 8.6, 10], "pearl"), box([5, 3.1, 5.5], [11, 8.1, 9.5], "pearl"), box([6, 3.1, 4.5], [10, 8.1, 10.5], "pearl")]})
     bs("giant_shell", {"variants": {f"facing={d},open={o}": {"model": b("giant_shell_open" if o == "true" else "giant_shell_closed"), "y": y}
                                     for d, y in Y.items() for o in ("true", "false")}})
     item("giant_shell", b("giant_shell_open"))
     model("tide_fountain", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "textures": {
-        **tex, "water": b("rift_water_still"), "ch": b("chiseled_reef_dungeon_bricks")}, "elements": [
-        box([2, 0, 2], [14, 8, 14], "stone"), box([0, 8, 0], [16, 14, 2], "ch"), box([0, 8, 14], [16, 14, 16], "ch"),
-        box([0, 8, 2], [2, 14, 14], "ch"), box([14, 8, 2], [16, 14, 14], "ch"), box([2, 8, 2], [14, 12.5, 14], "water"),
-        box([7, 8, 7], [9, 18, 9], "bronze"), box([6, 18, 6], [10, 20, 10], "glow")]})
+        **tex, "water": b("rift_water_still"), "scale": b("reef_panel")}, "elements": [
+        box([2, 0, 2], [14, 2, 14], "stone"), box([4, 2, 4], [12, 7, 12], "scale"), box([3, 7, 3], [13, 8, 13], "trim"),
+        box([0, 8, 0], [16, 13, 2], "stone"), box([0, 8, 14], [16, 13, 16], "stone"), box([0, 8, 2], [2, 13, 14], "stone"), box([14, 8, 2], [16, 13, 14], "stone"),
+        box([-0.3, 13, -0.3], [16.3, 14, 2.2], "trim"), box([-0.3, 13, 13.8], [16.3, 14, 16.3], "trim"), box([-0.3, 13, 2.2], [2.2, 14, 13.8], "trim"), box([13.8, 13, 2.2], [16.3, 14, 13.8], "trim"),
+        box([2, 8, 2], [14, 12.5, 14], "water"), box([7, 8, 7], [9, 17, 9], "bronze"), box([6, 17, 6], [10, 18, 10], "trim"), box([6.5, 18, 6.5], [9.5, 21, 9.5], "glow")]})
     bs("tide_fountain", {"variants": {"": {"model": b("tide_fountain")}}})
     item("tide_fountain")
 
 
-NAMES = {"mossy_reef_dungeon_bricks": "Mossy Reef Dungeon Bricks", "reef_bronze": "Reef Bronze", "reef_grille": "Reef Grille", "reef_valve": "Reef Valve",
+NAMES = {"reef_pillar_base": "Reef Pillar Base", "reef_pillar_capital": "Reef Pillar Capital", "reef_panel": "Reef Scale Tiles", "reef_medallion": "Reef Shell Medallion",
+         "reef_ceiling": "Reef Coffered Ceiling", "reef_bronze_trim": "Reef Bronze Trim", "reef_sluice": "Reef Sluice Gate", "reef_glass": "Reef Glass",
+         "mossy_reef_dungeon_bricks": "Mossy Reef Dungeon Bricks", "reef_bronze": "Reef Bronze", "reef_grille": "Reef Grille", "reef_valve": "Reef Valve",
          "reef_wheel": "Reef Water Wheel", "tide_bell": "Tide Bell", "reef_gong": "Reef Gong", "giant_shell": "Giant Shell", "tide_fountain": "Tide Fountain"}
 
 
@@ -427,5 +460,7 @@ def lang():
 
 
 if __name__ == "__main__":
-    textures(); item_textures(); blocks(); items(); tags(); tables(); bars(); sounds(); lang()
+    textures(); blocks(); tags(); lang()
+    if "blocks" not in sys.argv[1:]:  # "python tools/make_reef_dungeon.py blocks" : seulement les blocs, sans les objets, le butin ni les sons
+        item_textures(); items(); tables(); bars(); sounds()
     print(len(NAMES), "blocs,", len(TEXTS), "textes")

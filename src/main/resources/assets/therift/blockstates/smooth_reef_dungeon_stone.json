@@ -3,7 +3,7 @@
     "": [
       {
         "model": "therift:block/smooth_reef_dungeon_stone",
-        "weight": 3
+        "weight": 4
       },
       {
         "model": "therift:block/smooth_reef_dungeon_stone_1",

@@ -54,6 +54,12 @@ public final class ReefDungeonClient {
     }
 
     @SubscribeEvent
+    public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+        event.register(ReefWheelRenderer.BRONZE);
+        event.register(ReefWheelRenderer.TRIM);
+    }
+
+    @SubscribeEvent
     public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(HERMIT, ReefDungeonModels::reefHermit);
         event.registerLayerDefinition(BARE, ReefDungeonModels::reefHermitBare);

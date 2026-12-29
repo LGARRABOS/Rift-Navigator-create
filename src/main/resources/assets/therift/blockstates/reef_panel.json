@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/reef_panel",
+        "weight": 7
+      },
+      {
+        "model": "therift:block/reef_panel_1",
+        "weight": 1
+      }
+    ]
+  }
+}

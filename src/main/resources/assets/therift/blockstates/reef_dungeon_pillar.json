@@ -3,7 +3,7 @@
     "axis=y": [
       {
         "model": "therift:block/reef_dungeon_pillar",
-        "weight": 6
+        "weight": 4
       },
       {
         "model": "therift:block/reef_dungeon_pillar_1",
@@ -13,27 +13,27 @@
     "axis=x": [
       {
         "model": "therift:block/reef_dungeon_pillar",
+        "weight": 4,
         "x": 90,
-        "y": 90,
-        "weight": 6
+        "y": 90
       },
       {
         "model": "therift:block/reef_dungeon_pillar_1",
+        "weight": 1,
         "x": 90,
-        "y": 90,
-        "weight": 1
+        "y": 90
       }
     ],
     "axis=z": [
       {
         "model": "therift:block/reef_dungeon_pillar",
-        "x": 90,
-        "weight": 6
+        "weight": 4,
+        "x": 90
       },
       {
         "model": "therift:block/reef_dungeon_pillar_1",
-        "x": 90,
-        "weight": 1
+        "weight": 1,
+        "x": 90
       }
     ]
   }

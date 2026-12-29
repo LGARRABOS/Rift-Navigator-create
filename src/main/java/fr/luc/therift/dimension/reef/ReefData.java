@@ -19,6 +19,8 @@ public final class ReefData extends SavedData {
         /** Hauteur de l'eau du lac, un bloc a la fois. */
         public int water = ReefDungeon.WATER[0];
         public boolean well;
+        /** Blocs dont chaque chute s'est deja retiree : une vanne fermee la referme peu a peu, pendant que le lac descend. */
+        public final int[] fade = new int[5];
         /** Premier Ermite vaincu, dalle du temple ouverte, second Ermite vaincu. */
         public boolean defeated, slab, deepDefeated;
         /** Heure du monde a laquelle les coquillages du jardin de nacre se rouvrent. */
@@ -59,6 +61,8 @@ public final class ReefData extends SavedData {
             s.wheels = one.getInt("wheels");
             s.water = one.getInt("water");
             s.well = one.getBoolean("well");
+            final int[] fade = one.getIntArray("fade");
+            System.arraycopy(fade, 0, s.fade, 0, Math.min(fade.length, s.fade.length));
             s.defeated = one.getBoolean("defeated");
             s.slab = one.getBoolean("slab");
             s.deepDefeated = one.getBoolean("deep_defeated");
@@ -82,6 +86,7 @@ public final class ReefData extends SavedData {
             one.putInt("wheels", s.wheels);
             one.putInt("water", s.water);
             one.putBoolean("well", s.well);
+            one.putIntArray("fade", s.fade.clone());
             one.putBoolean("defeated", s.defeated);
             one.putBoolean("slab", s.slab);
             one.putBoolean("deep_defeated", s.deepDefeated);

@@ -3,15 +3,15 @@
     "": [
       {
         "model": "therift:block/reef_dungeon_paving",
-        "weight": 3
+        "weight": 8
       },
       {
         "model": "therift:block/reef_dungeon_paving_1",
-        "weight": 2
+        "weight": 1
       },
       {
         "model": "therift:block/reef_dungeon_paving_2",
-        "weight": 2
+        "weight": 1
       }
     ]
   }

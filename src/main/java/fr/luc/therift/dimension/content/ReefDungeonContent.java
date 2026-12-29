@@ -66,6 +66,18 @@ public final class ReefDungeonContent {
     public static final DeferredBlock<Block> BRONZE = block("reef_bronze", Block::new, bronze());
     public static final DeferredBlock<Block> GRILLE = block("reef_grille", Block::new, bronze().noOcclusion()
             .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false));
+    /** Seconde version des blocs (29 decembre 2026) : pieces de colonne, faience des niches et des plafonds, bronze ouvrage, vantaux et verre. */
+    public static final DeferredBlock<Block> PILLAR_BASE = block("reef_pillar_base", Block::new, stone());
+    public static final DeferredBlock<Block> PILLAR_CAPITAL = block("reef_pillar_capital", Block::new, stone());
+    public static final DeferredBlock<Block> PANEL = block("reef_panel", Block::new, stone());
+    public static final DeferredBlock<Block> MEDALLION = block("reef_medallion", Block::new, stone());
+    public static final DeferredBlock<Block> CEILING = block("reef_ceiling", Block::new, stone());
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> TRIM =
+            block("reef_bronze_trim", net.minecraft.world.level.block.RotatedPillarBlock::new, bronze());
+    public static final DeferredBlock<Block> SLUICE = block("reef_sluice", Block::new, bronze());
+    public static final DeferredBlock<Block> GLASS = block("reef_glass", net.minecraft.world.level.block.TransparentBlock::new,
+            stone().sound(SoundType.GLASS).strength(1.0f, 6.0f).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)
+                    .isValidSpawn((s, l, p, e) -> false));
     public static final DeferredBlock<ValveBlock> VALVE = block("reef_valve", ValveBlock::new, bronze().noOcclusion());
     public static final DeferredBlock<WheelBlock> WHEEL = block("reef_wheel", WheelBlock::new, bronze().noOcclusion());
     public static final DeferredBlock<BellBlock> BELL = block("tide_bell", BellBlock::new,

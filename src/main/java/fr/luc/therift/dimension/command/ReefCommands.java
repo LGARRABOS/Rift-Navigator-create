@@ -7,6 +7,7 @@ import fr.luc.therift.dimension.reef.ReefArena;
 import fr.luc.therift.dimension.reef.ReefData;
 import fr.luc.therift.dimension.reef.ReefDungeon;
 import fr.luc.therift.dimension.reef.ReefPlan;
+import fr.luc.therift.dimension.reef.ReefRegrow;
 import fr.luc.therift.dimension.reef.ReefScene;
 import fr.luc.therift.dimension.reef.ReefSite;
 import fr.luc.therift.dimension.reef.ReefWorks;
@@ -28,12 +29,11 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Debug du donjon des recifs : {@code /rift reef} (le plus proche et son avancement), {@code generate} (genere tous ses tronçons),
- * {@code visit <lieu>}, {@code valve <0-3>}, {@code boss first|deep} (combat a refaire, joueur devant), {@code rebuild} (tout remettre a neuf).
+ * {@code visit <lieu>}, {@code valve <0-3>}, {@code boss first|deep} (combat a refaire, joueur devant), {@code rebuild} (terrain et donjon remis a neuf, comme {@code /rift dungeon rebuild} quand c'est le plus proche).
  */
 public final class ReefCommands {
     private static final ArrayDeque<int[]> TODO = new ArrayDeque<>();
     private static final Map<String, Function<ReefSite, Vec3>> PLACES = new LinkedHashMap<>();
-    private static ReefSite rebuilt;
     private static CommandSourceStack asked;
 
     static {
@@ -86,8 +86,8 @@ public final class ReefCommands {
         }
         return Commands.literal("reef").executes(ctx -> with(ctx, (level, site, player) -> state(level, site)))
                 .then(visit).then(valve).then(boss)
-                .then(Commands.literal("generate").executes(ctx -> with(ctx, (level, site, player) -> start(site, null, ctx.getSource()))))
-                .then(Commands.literal("rebuild").executes(ctx -> with(ctx, (level, site, player) -> start(site, site, ctx.getSource()))));
+                .then(Commands.literal("generate").executes(ctx -> with(ctx, (level, site, player) -> start(site, ctx.getSource()))))
+                .then(Commands.literal("rebuild").executes(ctx -> with(ctx, (level, site, player) -> ReefRegrow.start(level, site, ctx.getSource()))));
     }
 
     private interface Job {
@@ -132,7 +132,7 @@ public final class ReefCommands {
                 + ", wheels " + s.wheels + ", first " + (s.defeated ? "beaten" : "alive") + ", slab " + s.slab + ", second " + (s.deepDefeated ? "beaten" : "alive");
     }
 
-    private static String start(ReefSite site, @Nullable ReefSite rebuild, CommandSourceStack source) {
+    private static String start(ReefSite site, CommandSourceStack source) {
         if (!TODO.isEmpty()) {
             return "Already working";
         }
@@ -142,12 +142,26 @@ public final class ReefCommands {
                 TODO.add(new int[]{(site.cx() >> 4) + i, (site.cz() >> 4) + j});
             }
         }
-        rebuilt = rebuild;
         asked = source;
-        return (rebuild == null ? "Generating " : "Rebuilding ") + TODO.size() + " chunks";
+        return "Generating " + TODO.size() + " chunks";
+    }
+
+    /** {@code /rift dungeon rebuild|generate} : vrai si le donjon des recifs est plus pres que {@code other}, celui de la foret. */
+    static boolean isCloser(BlockPos at, @Nullable BlockPos other) {
+        final ReefSite site = closest(at);
+        return site != null && (other == null || Math.hypot(site.cx() - at.getX(), site.cz() - at.getZ()) < Math.hypot(other.getX() - at.getX(), other.getZ() - at.getZ()));
+    }
+
+    static int rebuild(CommandContext<CommandSourceStack> ctx) {
+        return with(ctx, (level, site, player) -> ReefRegrow.start(level, site, ctx.getSource()));
+    }
+
+    static int generate(CommandContext<CommandSourceStack> ctx) {
+        return with(ctx, (level, site, player) -> start(site, ctx.getSource()));
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
+        ReefRegrow.tick(event.getServer());
         if (TODO.isEmpty()) {
             return;
         }
@@ -157,10 +171,7 @@ public final class ReefCommands {
             level.getChunk(c[0], c[1]);
         }
         if (TODO.isEmpty()) {
-            if (rebuilt != null) {
-                ReefWorks.rebuild(level, rebuilt);
-            }
-            TheRift.LOGGER.info("Donjon des recifs {}", rebuilt == null ? "genere" : "refait");
+            TheRift.LOGGER.info("Donjon des recifs genere");
             asked.sendSuccess(() -> Component.literal("Reef dungeon ready"), true);
         }
     }

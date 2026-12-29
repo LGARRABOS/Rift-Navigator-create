@@ -65,7 +65,7 @@ public final class ReefLessons {
     static void tick(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
         for (int i = 0; i < 4; i++) {
             final ReefPlan.Lesson lesson = plan.lessons[i];
-            if (lesson == null || (state.lessons >> i & 1) != 0) {
+            if (lesson == null || (state.lessons >> i & 1) != 0 || !ReefWorks.isWingOpen(state, i)) {
                 continue;
             }
             final List<ServerPlayer> players = inside(level, site, lesson);

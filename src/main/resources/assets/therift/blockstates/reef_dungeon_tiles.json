@@ -3,11 +3,11 @@
     "": [
       {
         "model": "therift:block/reef_dungeon_tiles",
-        "weight": 4
+        "weight": 3
       },
       {
         "model": "therift:block/reef_dungeon_tiles_1",
-        "weight": 4
+        "weight": 3
       },
       {
         "model": "therift:block/reef_dungeon_tiles_2",

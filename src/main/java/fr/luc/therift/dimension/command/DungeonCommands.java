@@ -169,9 +169,17 @@ public final class DungeonCommands {
      * Refait sur place le donjon le plus proche avec le plan actuel, un tronçon par tick : murs, coffres et generateurs remis a
      * neuf, combat et mecanisme a refaire. Efface ce que les joueurs ont pose dans son emprise.
      */
+    /** Le donjon le plus proche est celui des recifs. */
+    private static boolean isReef(CommandSourceStack source, @Nullable DungeonSite forest) {
+        return ReefCommands.isCloser(BlockPos.containing(source.getPosition()), forest == null ? null : new BlockPos(forest.cx(), 0, forest.cz()));
+    }
+
     static int rebuild(CommandContext<CommandSourceStack> ctx) {
         final CommandSourceStack source = ctx.getSource();
         final DungeonSite site = closest(BlockPos.containing(source.getPosition()));
+        if (isReef(source, site)) {
+            return ReefCommands.rebuild(ctx);
+        }
         final ServerLevel level = source.getServer().getLevel(RiftWorld.LEVEL);
         if (site == null || level == null || !REBUILD.isEmpty()) {
             source.sendFailure(Component.literal("No forest dungeon nearby, or already rebuilding"));
@@ -217,6 +225,9 @@ public final class DungeonCommands {
 
     static int generate(CommandContext<CommandSourceStack> ctx) {
         final DungeonSite site = closest(BlockPos.containing(ctx.getSource().getPosition()));
+        if (isReef(ctx.getSource(), site)) {
+            return ReefCommands.generate(ctx);
+        }
         if (site == null || !TODO.isEmpty()) {
             return 0;
         }

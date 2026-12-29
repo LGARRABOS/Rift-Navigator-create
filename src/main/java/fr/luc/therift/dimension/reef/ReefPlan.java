@@ -60,6 +60,19 @@ public final class ReefPlan {
         }
     }
 
+    /** Emprise de chaque aile enterree ; rien pour les jardins. */
+    final net.minecraft.world.level.levelgen.structure.BoundingBox[] wings = new net.minecraft.world.level.levelgen.structure.BoundingBox[4];
+
+    /** Aile qui contient cette case, 0 sinon. */
+    int wingOf(BlockPos p) {
+        for (int i = 1; i < 4; i++) {
+            if (wings[i] != null && wings[i].isInside(p)) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
     /** Colonnes de la baie : leur air est le vide de dehors, pas une salle. */
     private final boolean[] outside = new boolean[SIZE * SIZE];
 

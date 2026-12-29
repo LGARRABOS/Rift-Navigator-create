@@ -1293,5 +1293,13 @@
   "advancements.therift.navigation.wreck.title": "Course Correction",
   "advancements.therift.navigation.wreck.description": "End a jump in The Rift, without asking for it.",
   "advancements.therift.navigation.fleet.title": "Family Reunion",
-  "advancements.therift.navigation.fleet.description": "Jump a mothership with a daughter ship docked to it."
+  "advancements.therift.navigation.fleet.description": "Jump a mothership with a daughter ship docked to it.",
+  "block.therift.reef_pillar_base": "Reef Pillar Base",
+  "block.therift.reef_pillar_capital": "Reef Pillar Capital",
+  "block.therift.reef_panel": "Reef Scale Tiles",
+  "block.therift.reef_medallion": "Reef Shell Medallion",
+  "block.therift.reef_ceiling": "Reef Coffered Ceiling",
+  "block.therift.reef_bronze_trim": "Reef Bronze Trim",
+  "block.therift.reef_sluice": "Reef Sluice Gate",
+  "block.therift.reef_glass": "Reef Glass"
 }

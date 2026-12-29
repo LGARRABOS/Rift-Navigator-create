@@ -1184,6 +1184,20 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Vérifié : les énigmes, les deux combats, victoire, redémarrage, reconstruction, protection avant victoire. Pas vérifié : plusieurs joueurs, sons à l'oreille,
        difficulté pour un vrai joueur, fluidité (client du cloud trop lent pour la mesurer), tir du grappin.
      - Captures : `docs/captures/donjon_recifs_*.png`. Progression : le grappin et le planeur sont supposés acquis à l'arrivée (autre fil).
+     - **Refonte du 29 décembre 2026 (retours de Luc en jeu ; pas encore revus par lui)** :
+       - Blocs : dessins de `blockbench/dungeons/recifs.py` (`textures_recifs`, style validé par Luc), modèles et blockstates par
+         `tools/make_reef_dungeon.py` (`blocks` pour eux seuls ; `make_dungeons.py` ne touche plus aux récifs). Huit blocs en plus : socle et chapiteau,
+         écailles, médaillon, caissons, frise de bronze, vantail, verre. Poser frises et bronze en lignes continues, `reef_bronze` en petites pièces.
+       - Eau (`ReefWorks`) : chaque chute se retire peu à peu (`State.fade`, `RETREAT`, `NARROW`) et descend toujours jusqu'au lac, l'eau baisse avec elle.
+       - Ailes 1 à 3 : vantail étanche (`wing1..3`) tant que le lac n'est pas à leur niveau (`isWingOpen`) ; mécanismes et coffres refusés avant.
+       - `ReefRegrow` (`/rift dungeon rebuild` si le donjon des récifs est le plus proche, `/rift reef rebuild`) : refait aussi le terrain autour (calculé hors
+         du fil principal, comparé, puis posé), remplit le lac ; environ une minute, constructions des joueurs dans l'emprise effacées.
+       - `ReefFinish` : socles et chapiteaux, puis lumière calculée sur le plan (lampes sur une trame dans murs, plafonds et dallage). **Piège** : vérifier
+         l'éclairage sans vision nocturne. Lustres des grandes salles : `Wing.chandelier`.
+       - `ReefRelief.rock` bouchait le couloir du premier boss avec de la roche : ne pas y toucher aux cases `AIR` du couloir (`stairs`).
+       - `ReefDungeon.clouds` (banc de nuages sous les arènes), `bury` (sable, éboulis, lierre au pied des murs), `vestibule` (entrée du premier boss).
+       - Vérifié avec un vrai client dans le cloud : monde neuf et monde déjà exploré, vidage complet, vantaux, réveil du premier boss, arène étanche.
+         Pas vu : combat complet, plusieurs joueurs, sons.
      - **Arène fermée et raccords à l'île (28 décembre 2026, retours de Luc en jeu ; pas encore revus par lui)** : l'arène est sous une verrière
        (`ReefDungeon.bell`), l'escalier sous une voûte (`gallery`), la fontaine dans sa bulle (`fountainRoom`) ; `ReefDungeon.isSealed` les garde
        incassables même après la victoire. `ReefRelief` : relief du sol autour du plan et roche sous les salles (rien n'avance vers l'arène).

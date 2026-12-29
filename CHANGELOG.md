@@ -4,6 +4,11 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Reef dungeon reworked: new blocks throughout (stone, teal tiles, bronze, shells), gardens and ruined city that sit in the landscape instead of on top of
+  it, lit rooms, a proper hall before the first boss, and both arenas resting on a bank of clouds. A wall of rock no longer blocks that hall.
+- Reef dungeon: the waterfalls shut little by little as you close the valves and always reach the lake. The side wings stay behind a bronze gate until the lake
+  has dropped to their level.
+- `/rift dungeon rebuild` and `generate` now work on the reef dungeon when it is the closest one. Rebuilding also refills the lake and redoes the land around it.
 - **Advancements**: 53 of them in three tabs. The adventure from your arrival to the reactivated Guardian is one line to follow, with optional and secret side
   branches; the two other tabs cover life in The Rift and navigation. They never appear over a cutscene.
 - Fall damage in The Rift now matches its weaker gravity: it starts above 5 blocks instead of 3, so ordinary jumps no longer hurt.

@@ -2,12 +2,16 @@ package fr.luc.therift.dimension.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import fr.luc.therift.dimension.content.ReefDungeonContent;
+import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.ReefDungeonContent.WheelBlock;
 import fr.luc.therift.dimension.content.ReefDungeonContent.WheelEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
@@ -18,8 +22,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** Grande roue a eau autour de son moyeu : rayons, jantes et pales. Elle tourne tant que l'eau la pousse. */
 final class ReefWheelRenderer implements BlockEntityRenderer<WheelEntity> {
-    private final BlockState bronze = ReefDungeonContent.BRONZE.get().defaultBlockState();
-    private final BlockState wood = BuiltInRegistries.BLOCK.get(fr.luc.therift.TheRift.id("rift_planks")).defaultBlockState();
+    static final ModelResourceLocation BRONZE = ModelResourceLocation.standalone(TheRift.id("block/reef_machine_bronze"));
+    static final ModelResourceLocation TRIM = ModelResourceLocation.standalone(TheRift.id("block/reef_machine_trim"));
+    private final BlockState wood = BuiltInRegistries.BLOCK.get(TheRift.id("rift_planks")).defaultBlockState();
 
     ReefWheelRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -33,9 +38,9 @@ final class ReefWheelRenderer implements BlockEntityRenderer<WheelEntity> {
         final int size = state.getValue(WheelBlock.SIZE), sides = size > 6 ? 16 : 8;
         final float time = (wheel.getLevel().getGameTime() % 72000 + partial), turn = state.getValue(WheelBlock.TURNING) ? time * 4f / size : 0;
         // la lumiere du moyeu est celle d'un bloc plein : on prend le cote le plus clair
-        int lit = light;
+        int hub = light;
         for (var side : net.minecraft.core.Direction.values()) {
-            lit = Math.max(lit, net.minecraft.client.renderer.LevelRenderer.getLightColor(wheel.getLevel(), wheel.getBlockPos().relative(side)));
+            hub = Math.max(hub, net.minecraft.client.renderer.LevelRenderer.getLightColor(wheel.getLevel(), wheel.getBlockPos().relative(side)));
         }
         stack.pushPose();
         stack.translate(0.5, 0.5, 0.5);
@@ -45,21 +50,39 @@ final class ReefWheelRenderer implements BlockEntityRenderer<WheelEntity> {
         for (int i = 0; i < sides; i++) {
             stack.pushPose();
             stack.mulPose(Axis.ZP.rotationDegrees(i * 360f / sides));
+            // chaque rayon prend la lumiere de l'endroit ou il passe : la grande roue etait noire comme son moyeu
+            final double angle = Math.toRadians(turn + i * 360.0 / sides), across = -Math.sin(angle) * rim * 0.75, up = Math.cos(angle) * rim * 0.75;
+            final var side = state.getValue(HorizontalDirectionalBlock.FACING).getClockWise();
+            int lit = hub;
+            for (int s = -1; s <= 1; s += 2) {
+                final var at = net.minecraft.core.BlockPos.containing(Vec3.atCenterOf(wheel.getBlockPos()).add(side.getStepX() * s * across, up, side.getStepZ() * s * across));
+                lit = Math.max(lit, net.minecraft.client.renderer.LevelRenderer.getLightColor(wheel.getLevel(), at));
+            }
             for (int s = -1; s <= 1; s += 2) {
                 stack.pushPose();
                 stack.translate(0, rim / 2, s * 0.62f);
-                ReefDungeonClient.block(stack, buffers, bronze, 0.22f, rim, 0.18f, lit);
+                bar(stack, buffers, BRONZE, 0.22f, rim, 0.18f, lit);
                 stack.popPose();
                 stack.pushPose();
                 stack.mulPose(Axis.ZP.rotationDegrees(180f / sides));
                 stack.translate(0, rim * Mth.cos(Mth.PI / sides), s * 0.62f);
-                ReefDungeonClient.block(stack, buffers, bronze, piece, 0.3f, 0.2f, lit);
+                bar(stack, buffers, TRIM, piece, 0.3f, 0.2f, lit);
                 stack.popPose();
             }
             stack.translate(0, rim, 0);
             ReefDungeonClient.block(stack, buffers, wood, 0.16f, 1.5f, 1.4f, lit);
             stack.popPose();
         }
+        stack.popPose();
+    }
+
+    private static void bar(PoseStack stack, MultiBufferSource buffers, ModelResourceLocation model, float x, float y, float z, int light) {
+        final Minecraft minecraft = Minecraft.getInstance();
+        stack.pushPose();
+        stack.scale(x, y, z);
+        stack.translate(-0.5, -0.5, -0.5);
+        minecraft.getBlockRenderer().getModelRenderer().renderModel(stack.last(), buffers.getBuffer(RenderType.solid()), null,
+                minecraft.getModelManager().getModel(model), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
         stack.popPose();
     }
 

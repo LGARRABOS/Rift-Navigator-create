@@ -1293,5 +1293,13 @@
   "advancements.therift.navigation.wreck.title": "Erreur de trajectoire",
   "advancements.therift.navigation.wreck.description": "Finir un saut dans The Rift, sans l’avoir demandé.",
   "advancements.therift.navigation.fleet.title": "Réunion de famille",
-  "advancements.therift.navigation.fleet.description": "Faire sauter un vaisseau-mère avec un vaisseau fille amarré."
+  "advancements.therift.navigation.fleet.description": "Faire sauter un vaisseau-mère avec un vaisseau fille amarré.",
+  "block.therift.reef_pillar_base": "Reef Pillar Base",
+  "block.therift.reef_pillar_capital": "Reef Pillar Capital",
+  "block.therift.reef_panel": "Reef Scale Tiles",
+  "block.therift.reef_medallion": "Reef Shell Medallion",
+  "block.therift.reef_ceiling": "Reef Coffered Ceiling",
+  "block.therift.reef_bronze_trim": "Reef Bronze Trim",
+  "block.therift.reef_sluice": "Reef Sluice Gate",
+  "block.therift.reef_glass": "Reef Glass"
 }

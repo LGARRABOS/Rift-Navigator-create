@@ -14,7 +14,7 @@ final class ReefRelief {
     private static final int SURFACE = ReefDungeon.SURFACE, SIZE = ReefPlan.SIZE, MIN = ReefPlan.MIN;
     private static final double SQRT2 = Math.sqrt(2);
     /** Jardins suspendus : leur emprise, et le dos ou la colline monte. */
-    static final int GX0 = 43, GX1 = 99, GZ0 = -102, GZ1 = -34;
+    static final int GX0 = 45, GX1 = 99, GZ0 = -77, GZ1 = -36, TX0 = 62, TX1 = 82, TZ0 = -101;
     private static final double FAR = 1e6;
 
     private ReefRelief() {
@@ -34,8 +34,13 @@ final class ReefRelief {
         return Math.hypot(Math.max(0, Math.max(x0 - x, x - x1)), Math.max(0, Math.max(z0 - z, z - z1)));
     }
 
+    /** Distance au temple de la source, derriere la plus haute terrasse. */
+    private static double source(double x, double z) {
+        return outside(x, z, TX0, TX1, TZ0, GZ0);
+    }
+
     static double gardens(double x, double z) {
-        return outside(x, z, GX0, GX1, GZ0, GZ1);
+        return Math.min(outside(x, z, GX0, GX1, GZ0, GZ1), source(x, z));
     }
 
     /** Distance au monument le plus proche : jardins, socle du colosse, ville haute. */
@@ -50,18 +55,22 @@ final class ReefRelief {
         if (d > 230) {
             return natural;
         }
-        final double lake = Math.hypot(x, z), near = monuments(x, z), k = Math.min(smooth((d - 94) / 22), smooth((near - 3) / 22));
+        final double lake = Math.hypot(x, z), near = monuments(x, z), k = Math.min(smooth((d - 94) / 22), smooth((near - 3) / 26));
         double flat = SURFACE + 0.5;
         if (lake > ReefDungeon.R + 16 && near > 0) {
             flat += Math.max(0, (noise(x, z, 24, 8) - 0.4) * 10 * Math.min(1, (lake - ReefDungeon.R - 16) / 24)) * smooth(near / 10);
         }
+        if (outside(x, z, -96, -46, -38, 70) == 0) {
+            flat += 2.6 * (noise(x, z, 15, 96) - 0.45); // la ville n'est pas sur une dalle
+        }
         double top = flat + (natural - flat) * k;
-        // la colline monte contre le dos et les flancs des jardins, au lieu d'un mur nu
-        final double g = gardens(x, z);
-        if (g > 0) {
-            final double step = Mth.clamp((-36 - z) / 6.0, 0, 6), wave = noise(x, z, 17, 81), fine = noise(x, z, 6, 82);
-            final double slope = x < GX0 ? 3.4 : 1.05 + 0.75 * wave;
-            final double high = SURFACE + step * 5 - 3 + 4 * (fine - 0.5) - g * slope * smooth(0.35 + g / 14);
+        // la colline monte contre le dos et les flancs des jardins, et enterre a moitie le temple de la source
+        if (gardens(x, z) > 0) {
+            final double g = outside(x, z, GX0, GX1, GZ0, GZ1), t = source(x, z), wave = noise(x, z, 17, 81), fine = noise(x, z, 6, 82);
+            final double shore = 1 - smooth((lake - ReefDungeon.R - 9) / 26), slope = 0.75 + 0.6 * wave + 2.6 * shore;
+            final double step = Mth.clamp((-36 - z) / 6.0, 0, 6), side = SURFACE + step * 5 - 1.5 - g * slope * smooth(0.35 + g / 14);
+            final double back = SURFACE + 36 - t * (0.7 + 0.5 * wave) * smooth(0.3 + t / 12) - 5 * shore;
+            final double high = Math.max(side, back) + 6 * (fine - 0.5) + 7 * (noise(x, z, 22, 99) - 0.5) * smooth(Math.min(g, t) / 9);
             // le pied s'etale au lieu de finir en arete
             top = high > top + 6 ? high : high < top - 6 ? top : top + Mth.square(high - top + 6) / 24;
         }
@@ -120,9 +129,11 @@ final class ReefRelief {
             for (int j = 1; j < SIZE - 1; j++) {
                 final int x = MIN + i, z = MIN + j, k = i * SIZE + j;
                 final double arena = Math.hypot(x - ReefDungeon.AX, z - ReefDungeon.AZ);
-                if (arena < ReefDungeon.AR + 9) {
+                final double u = (x + z) / SQRT2, w = Math.abs(x - z) / SQRT2;
+                if (arena < ReefDungeon.AR + 9 || u > 66 && w < 9) {
                     continue;
                 }
+                final boolean stairs = u > 60 && w < 7.2; // couloir de l'arene : la roche l'entoure sans jamais le boucher
                 final int top = tops[k];
                 final int steep = Math.max(Math.abs(tops[k + 1] - tops[k - 1]), Math.abs(tops[k + SIZE] - tops[k - SIZE]));
                 final int bottom = Math.max(ReefPlan.MIN_Y, (int) Math.round(low[k] - 6 * Math.max(0, noise(x, z, 4, 88) - 0.55)));
@@ -131,6 +142,9 @@ final class ReefRelief {
                 }
                 final boolean open = plan.isOutside(x, z);
                 for (int y = bottom; y <= top; y++) {
+                    if (stairs && plan.code(x, y, z) == ReefPlan.AIR && y > ReefDungeon.AY && y < ReefDungeon.FLOOR + 18) {
+                        continue;
+                    }
                     if (open && plan.code(x, y, z) == ReefPlan.AIR) {
                         plan.put(x, y, z, ReefPlan.NOTHING);
                     }
