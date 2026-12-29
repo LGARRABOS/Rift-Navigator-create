@@ -685,6 +685,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - `RuinFinder` cherche une ruine sans demander de tronçon ni bloquer le serveur : à reprendre à la place de `findNearestMapStructure`.
   - Sources `blockbench/invasion` et `blockbench/quarters` (premier jet), exports `tools/make_invasion.py` et `tools/make_quarters.py`. Debug : `/rift invasion status|start|take|free|stop|reset` ; le hub de test doit appeler
     `reset` quand il remet l'aventure à neuf.
+  - **Musique (29 décembre 2026, Luc a choisi les deux morceaux composés pour le mod plutôt que « Goliath », « plus combat de boss » ; reconnue dans le son d'un vrai client dans le cloud, pas encore
+    écoutée en jeu par lui ; protocole réseau 26, donc même jar pour tous)** : `siege` (récifs, forêt) et `hunt` (chasse des cristaux), chacun en quatre fichiers `invasion_<nom>_<alert|fight|won|lost>` :
+    montée des 30 dernières secondes de l'alerte, boucle de 80 s, une fin par issue. `invasion/InvasionMusic` dit aux joueurs du village où en est l'attaque, `client/InvasionMusicClient` joue ;
+    `RiftMusic` tait le biome pendant ce temps. Muette pendant une cinématique ou la musique d'un boss. Partitions et rendu : `tools/invasion_music` (`python rendre.py piste_a`, il faut fluidsynth).
+    **Piège** : ne jamais lancer un son `canStartSilent` quand son curseur est à zéro : Minecraft le coupe avant de l'avoir ouvert et garde son canal ; après huit, plus aucune musique ne passe
+    jusqu'au redémarrage. `LoopSounds` avait ce défaut (corrigé).
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
 

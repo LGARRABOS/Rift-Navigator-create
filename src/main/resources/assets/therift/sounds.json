@@ -729,5 +729,69 @@
       "therift:dimension/waking_cocoon_open"
     ],
     "subtitle": "subtitles.therift.dimension.waking_cocoon_open"
+  },
+  "dimension.music.invasion_siege_alert": {
+    "sounds": [
+      {
+        "name": "therift:music/invasion_siege_alert",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.music.invasion_siege_fight": {
+    "sounds": [
+      {
+        "name": "therift:music/invasion_siege_fight",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.music.invasion_siege_won": {
+    "sounds": [
+      {
+        "name": "therift:music/invasion_siege_won",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.music.invasion_siege_lost": {
+    "sounds": [
+      {
+        "name": "therift:music/invasion_siege_lost",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.music.invasion_hunt_alert": {
+    "sounds": [
+      {
+        "name": "therift:music/invasion_hunt_alert",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.music.invasion_hunt_fight": {
+    "sounds": [
+      {
+        "name": "therift:music/invasion_hunt_fight",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.music.invasion_hunt_won": {
+    "sounds": [
+      {
+        "name": "therift:music/invasion_hunt_won",
+        "stream": true
+      }
+    ]
+  },
+  "dimension.music.invasion_hunt_lost": {
+    "sounds": [
+      {
+        "name": "therift:music/invasion_hunt_lost",
+        "stream": true
+      }
+    ]
   }
 }

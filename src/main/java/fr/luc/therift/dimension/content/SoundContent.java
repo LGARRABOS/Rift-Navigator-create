@@ -103,6 +103,14 @@ public final class SoundContent {
             MOSS_CRAB_AMBIENT = sound("creature.moss_crab.ambient"), MUSIC_REEF_BOSS = sound("music.reef_boss");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_FOREST_BOSS = sound("music.forest_boss");
 
+    /** Musique d'une invasion : montee pendant l'alerte, boucle pendant les vagues, fin selon l'issue ({@code tools/invasion_music}). */
+    public record Battle(DeferredHolder<SoundEvent, SoundEvent> alert, DeferredHolder<SoundEvent, SoundEvent> fight, DeferredHolder<SoundEvent, SoundEvent> won,
+                         DeferredHolder<SoundEvent, SoundEvent> lost) {
+    }
+
+    /** Recifs et foret : un quartier a defendre ; cristaux : la chasse aux joueurs. */
+    public static final Battle MUSIC_SIEGE = battle("siege"), MUSIC_HUNT = battle("hunt");
+
     /** Les trois sons d'une creature : cri habituel, coup recu, mort. */
     public record Cries(DeferredHolder<SoundEvent, SoundEvent> ambient, DeferredHolder<SoundEvent, SoundEvent> hurt,
                         DeferredHolder<SoundEvent, SoundEvent> death) {
@@ -118,6 +126,11 @@ public final class SoundContent {
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return register("dimension." + name);
+    }
+
+    private static Battle battle(String id) {
+        final String name = "music.invasion_" + id;
+        return new Battle(sound(name + "_alert"), sound(name + "_fight"), sound(name + "_won"), sound(name + "_lost"));
     }
 
     private static Cries cries(String id) {

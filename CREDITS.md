@@ -17,6 +17,12 @@ The tracks are converted to Ogg Vorbis for the mod, otherwise unchanged.
 | Juggernaut | Sylvan Guardian fight (petrified forest dungeon) |
 | Terminus | Dungeon exit (planned) |
 
+### Village invasion music
+
+The two village invasion tracks (`invasion_siege_*`, `invasion_hunt_*`) were composed for The Rift with Claude (MIT, like the mod); the scores
+are in `tools/invasion_music`. Instruments: **MuseScore_General** soundfont by S. Christian Collins (MIT, with CC0 and public domain parts), full
+notice in `tools/invasion_music/LICENCE_MuseScore_General.txt`.
+
 ## Sound effects
 
 All other sounds are synthesized by `tools/make_sounds.py` for The Rift (MIT, like the mod).

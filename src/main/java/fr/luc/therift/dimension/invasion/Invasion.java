@@ -139,6 +139,7 @@ public final class Invasion {
     }
 
     public static void register() {
+        InvasionMusic.register();
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
             if (event.getLevel() instanceof ServerLevel level && RiftWorld.isRift(level)) {
                 tick(level);
@@ -346,6 +347,7 @@ public final class Invasion {
             data.count++;
             data.last = now;
             data.setDirty();
+            InvasionMusic.fight(level, a.attacker);
             launch(level, a, here, now);
         }
         if (!a.felled.isEmpty() && here.isEmpty()) {
@@ -432,6 +434,7 @@ public final class Invasion {
     /** Toutes les proies sont tombees : la Reine a ce qu'elle voulait. */
     private static void hunted(ServerLevel level, Attack a) {
         TheRift.LOGGER.info("Chasse finie : {} joueur(s) tue(s)", a.felled.size());
+        InvasionMusic.over(level, false);
         end(level);
         tell(level, "invasion_hunted");
     }
@@ -472,6 +475,7 @@ public final class Invasion {
         QuarterServices.ring(level);
         tell(level, watched ? "invasion_alert_side" : "invasion_alert", a.quarter.displayName());
         sound(level, a.quarter.heart(), SoundContent.REEF_GONG.get(), 8, 0.7f);
+        InvasionMusic.alert(level, a.attacker, a.begins);
     }
 
     /** Une faille de plus, face au quartier, la ou l'on peut venir a pied. */
@@ -696,12 +700,14 @@ public final class Invasion {
 
     private static void cancel(ServerLevel level) {
         TheRift.LOGGER.info("Invasion annulee : plus personne au village");
+        InvasionMusic.stop(level);
         end(level);
     }
 
     private static void repel(ServerLevel level, Attack a) {
         end(level);
         TheRift.LOGGER.info("Invasion repoussee : {} contre {}", a.attacker, a.quarter.id());
+        InvasionMusic.over(level, true);
         tell(level, "invasion_repelled", a.quarter.displayName());
         sound(level, a.quarter.heart(), SoundEvents.PLAYER_LEVELUP, 3, 0.7f);
         for (UUID id : a.defenders) {
@@ -717,6 +723,7 @@ public final class Invasion {
         data.planted = null;
         end(level);
         TheRift.LOGGER.info("Quartier {} pris : {}", a.quarter.id(), a.attacker);
+        InvasionMusic.over(level, false);
         tell(level, "invasion_lost", a.quarter.displayName());
         sound(level, at, SoundEvents.WITHER_SPAWN, 2, 0.6f);
         take(level, data, a.quarter, a.attacker, at, a.players, a.progress);
@@ -877,6 +884,7 @@ public final class Invasion {
 
     static void stop(ServerLevel level) {
         end(level);
+        InvasionMusic.stop(level);
     }
 
     @Nullable
@@ -909,6 +917,7 @@ public final class Invasion {
     /** Tout rendre et tout oublier. */
     static void reset(ServerLevel level) {
         end(level);
+        InvasionMusic.stop(level);
         final InvasionData data = InvasionData.get(level);
         new ArrayList<>(data.held.keySet()).forEach(id -> release(level, id));
         data.last = 0;

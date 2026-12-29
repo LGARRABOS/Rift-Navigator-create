@@ -26,7 +26,8 @@ public final class LoopSounds {
     /** Garde le son {@code event} de la cle {@code key} en marche (position monde, ou null pour un son d'interface). */
     public static void keep(Object key, SoundEvent event, SoundSource source, Vec3 pos, float volume, float pitch) {
         final Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
+        // curseur a zero : Minecraft coupe le son avant de l'avoir ouvert et garde son canal ; relance a chaque tick, plus aucune musique ne passait
+        if (mc.level == null || mc.options.getSoundSourceVolume(source) <= 0) {
             return;
         }
         Loop loop = LOOPS.get(key);

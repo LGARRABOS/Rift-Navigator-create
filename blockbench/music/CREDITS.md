@@ -15,6 +15,8 @@ Le crédit doit figurer dans le mod et sur la page CurseForge.
 | `aurora.mp3` | 'Aurora' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au | https://www.scottbuckley.com.au/library/aurora/ | Récifs de faille |
 | `celestial.mp3` | 'Celestial' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au | https://www.scottbuckley.com.au/library/celestial/ | Écran titre (téléchargé le 27 décembre 2026) |
 
+Seules exceptions : les deux musiques d'invasion, composées pour le mod (`tools/invasion_music`, voir `CREDITS.md` à la racine).
+
 ## Lignes de crédit (à copier)
 
 'Katabasis I' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
