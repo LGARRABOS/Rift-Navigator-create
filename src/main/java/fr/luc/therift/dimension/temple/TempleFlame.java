@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -65,7 +66,7 @@ final class TempleFlame {
     /** Ile d'avant les supports, tant que {@code /rift temple build} n'est pas passe : pas de flambeau a prendre, les vasques s'allument a la main. */
     static boolean missing(ServerLevel level) {
         final BlockPos first = TempleLayout.get().stands.getFirst();
-        return level.isLoaded(first) && !level.getBlockState(first).is(TempleContent.TORCH_STAND.get());
+        return RiftWorld.here(level, first) && !level.getBlockState(first).is(TempleContent.TORCH_STAND.get());
     }
 
     /** Support, ou feu que le flambeau touche. */

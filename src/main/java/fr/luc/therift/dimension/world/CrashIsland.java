@@ -27,6 +27,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Ile de crash de la Dechirure (jalon 6a) : structure faite a la main, decoupee en tuiles de {@link #TILE} x
@@ -69,9 +71,9 @@ public final class CrashIsland {
 
     /** Tuiles chargees pour la generation (une tuile ~ 115 000 blocs : on en garde peu). */
     private static final int CACHE_SIZE = 8;
-    private static final Map<Long, StructureTemplate> GEN_CACHE = new LinkedHashMap<>(16, 0.75f, true) {
+    private static final Map<Long, CompletableFuture<StructureTemplate>> GEN_CACHE = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<Long, StructureTemplate> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<Long, CompletableFuture<StructureTemplate>> eldest) {
             return size() > CACHE_SIZE;
         }
     };
@@ -84,33 +86,44 @@ public final class CrashIsland {
 
     /**
      * Tuile (i, j) pour la generation, ou null si elle n'existe pas. Le cache des gabarits du serveur n'est pas
-     * utilise (il garderait les 156 tuiles) ; les listes de blocs filtres sont preparees ici, sous verrou, car le
-     * gabarit les remplit a la demande dans une table non synchronisee.
+     * utilise (il garderait les 156 tuiles) ; les listes de blocs filtres sont preparees ici, par le seul fil qui lit la
+     * tuile, car le gabarit les remplit a la demande dans une table non synchronisee. Lire une tuile prend une demi-seconde :
+     * jamais sous un verrou, le fil du serveur l'attendrait ({@link #chunkDone}).
      */
-    public static synchronized StructureTemplate tileForGeneration(StructureTemplateManager manager, int i, int j) {
+    public static StructureTemplate tileForGeneration(StructureTemplateManager manager, int i, int j) {
         final long key = key(i, j);
-        StructureTemplate template = GEN_CACHE.get(key);
-        if (template == null) {
-            final ResourceLocation id = tileId(i, j);
-            final Optional<StructureTemplate> loaded = manager.get(id);
-            manager.remove(id);
-            if (loaded.isEmpty()) {
-                return null;
-            }
-            template = loaded.get();
-            final StructurePlaceSettings settings = new StructurePlaceSettings();
-            template.filterBlocks(BlockPos.ZERO, settings, Blocks.WATER);
-            template.filterBlocks(BlockPos.ZERO, settings, TerrainContent.RIFT_WATER_BLOCK.get());
-            template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
-            GEN_CACHE.put(key, template);
+        final CompletableFuture<StructureTemplate> mine = new CompletableFuture<>(), known;
+        synchronized (CrashIsland.class) {
+            known = GEN_CACHE.putIfAbsent(key, mine);
         }
-        return template;
+        if (known != null) {
+            return known.join();
+        }
+        try {
+            final ResourceLocation id = tileId(i, j);
+            final StructureTemplate template = manager.get(id).orElse(null);
+            manager.remove(id);
+            if (template != null) {
+                final StructurePlaceSettings settings = new StructurePlaceSettings();
+                template.filterBlocks(BlockPos.ZERO, settings, Blocks.WATER);
+                template.filterBlocks(BlockPos.ZERO, settings, TerrainContent.RIFT_WATER_BLOCK.get());
+                template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK);
+            }
+            mine.complete(template);
+            return template;
+        } catch (RuntimeException | Error e) {
+            synchronized (CrashIsland.class) {
+                GEN_CACHE.remove(key, mine);
+            }
+            mine.completeExceptionally(e);
+            throw e;
+        }
     }
 
     /** Haut de l'ile par colonne de chaque tuile (y relatif, -1 = colonne vide), calcule une fois par tuile. */
-    private static final Map<Long, short[]> FOOTPRINT = new HashMap<>();
+    private static final Map<Long, short[]> FOOTPRINT = new ConcurrentHashMap<>();
 
-    private static synchronized short[] footprint(StructureTemplateManager manager, int i, int j) {
+    private static short[] footprint(StructureTemplateManager manager, int i, int j) {
         final long key = key(i, j);
         short[] top = FOOTPRINT.get(key);
         if (top != null) {
@@ -118,8 +131,12 @@ public final class CrashIsland {
         }
         top = new short[TILE * TILE];
         Arrays.fill(top, (short) -1);
-        StructureTemplate template = GEN_CACHE.get(key);
-        if (template == null) {
+        final CompletableFuture<StructureTemplate> cached;
+        synchronized (CrashIsland.class) {
+            cached = GEN_CACHE.get(key);
+        }
+        StructureTemplate template = cached == null ? null : cached.join();
+        if (cached == null) {
             final ResourceLocation id = tileId(i, j);
             template = manager.get(id).orElse(null);
             manager.remove(id);

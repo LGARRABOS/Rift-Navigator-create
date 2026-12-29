@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.world;
 
 import com.mojang.serialization.MapCodec;
 import fr.luc.therift.TheRift;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -32,6 +33,26 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * </ul>
  */
 public final class RiftWorld {
+    /** Ce troncon est vraiment en memoire. {@code isLoaded} dit deja oui quand il est seulement demande : lire un bloc le ferait attendre. */
+    public static boolean here(ServerLevel level, BlockPos pos) {
+        return level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
+    }
+
+    /**
+     * Ce troncon et ses huit voisins sont en memoire. A demander avant de poser un bloc sans joueur a cote : Sable lit les blocs autour de
+     * chaque bloc change, donc un voisin absent serait genere pendant que le serveur attend (gel de 15 s au temple, 29 decembre 2026).
+     */
+    public static boolean settled(ServerLevel level, int chunkX, int chunkZ) {
+        for (int x = chunkX - 1; x <= chunkX + 1; x++) {
+            for (int z = chunkZ - 1; z <= chunkZ + 1; z++) {
+                if (level.getChunkSource().getChunkNow(x, z) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, TheRift.id("rift"));
     /** Iles ordinaires : sol de l'ile de crash (herbe de faille). */
     public static final ResourceKey<Biome> ISLES = biome("rift_isles");

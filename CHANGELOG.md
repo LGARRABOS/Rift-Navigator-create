@@ -4,6 +4,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- `/rift temple build` no longer freezes the server for several seconds when the start island is not fully generated.
 - Reef dungeon reworked: new blocks throughout (stone, teal tiles, bronze, shells), gardens and ruined city that sit in the landscape instead of on top of
   it, lit rooms, a proper hall before the first boss, and both arenas resting on a bank of clouds. A wall of rock no longer blocks that hall.
 - Reef dungeon: the waterfalls shut little by little as you close the valves and always reach the lake. The side wings stay behind a bronze gate until the lake

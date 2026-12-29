@@ -5,6 +5,7 @@ import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.TempleContent;
 import java.util.HashMap;
 import java.util.Map;
+import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -33,10 +34,14 @@ final class TempleGates {
 
     static void tick(ServerLevel level, TempleData data) {
         TempleLayout.get().gates.forEach((name, gate) -> {
-            if (!gate.bridge() && level.isLoaded(gate.first())) {
+            if (!gate.bridge() && settled(level, gate.first()) && settled(level, gate.middle())) {
                 tick(level, data, name, gate);
             }
         });
+    }
+
+    private static boolean settled(ServerLevel level, BlockPos pos) {
+        return RiftWorld.settled(level, pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     private static void tick(ServerLevel level, TempleData data, String name, TempleLayout.Gate gate) {

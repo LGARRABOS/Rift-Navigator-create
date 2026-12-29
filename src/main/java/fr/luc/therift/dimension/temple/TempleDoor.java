@@ -6,6 +6,7 @@ import fr.luc.therift.dimension.content.TempleContent;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,7 +41,7 @@ final class TempleDoor {
     /** Ile d'avant la grande porte, tant que {@code /rift temple build} n'est pas passe : les epreuves ajoutees avec elle n'y sont pas. */
     static boolean missing(ServerLevel level) {
         final BlockPos key = TempleLayout.get().keystone;
-        return level.isLoaded(key) && !level.getBlockState(key).is(TempleContent.keystone());
+        return RiftWorld.here(level, key) && !level.getBlockState(key).is(TempleContent.keystone());
     }
 
     private static int slide() {
@@ -67,7 +68,7 @@ final class TempleDoor {
     static void tick(ServerLevel level, TempleData data) {
         final BlockPos key = TempleLayout.get().keystone;
         // ile pas encore mise a jour : sa bouche n'a pas de porte
-        if (!level.isLoaded(key) || !level.getBlockState(key).is(TempleContent.keystone())) {
+        if (!RiftWorld.settled(level, key.getX() >> 4, key.getZ() >> 4) || !level.getBlockState(key).is(TempleContent.keystone())) {
             shown = -1;
             return;
         }

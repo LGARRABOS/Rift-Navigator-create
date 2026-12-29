@@ -1715,6 +1715,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - **Porte du sommet (29 décembre 2026, demande de Luc : revenir vite au village ; vérifiée au serveur et sur images, pas vue en jeu, protocole inchangé, pas de `build`)** : `TempleReturn` dresse la
        porte de faille réparée (`RiftGate.repaired`) entre deux colonnes, à droite de l'autel, une douzaine de secondes après le feu ; aussi là où le sommet brûle déjà. La franchir mène au refuge
        (`RiftTravel.toVillage`), par le vortex, cœur de braise gardé. Aller simple, incassable pour toujours, attend si un joueur a bâti à sa place. Tests : `rift-temple/lot5/m7.py`, `imgporte.js`.
+     - **Gel pendant `/rift temple build` (29 décembre 2026, signalé sur le serveur de test ; mesuré au serveur, monde neuf, 3 cœurs)** : Sable lit les blocs autour de chaque bloc changé ; si le tronçon
+       voisin n'est pas en mémoire, le serveur attend sa génération. **Avant de poser des blocs loin d'un joueur : `RiftWorld.settled`** (tronçon et huit voisins), pas `getChunkNow` seul. **`isLoaded` et
+       `hasChunk` disent oui dès que le tronçon est demandé** : pour lire, `RiftWorld.here`. Tuiles de l'île lues hors du fil du serveur, jamais sous un verrou (`CrashIsland.tileForGeneration`).
+       Attente la plus longue : 7 s avant, 0,8 s après (lecture des cases au lancement). Même défaut dans `TempleRepair` du hub, corrigé en 1.6.3. Mesure : `rift-temple/lot5/gel2.py`.
    - **Minerais visibles (22 décembre 2026, demande de Luc : dans les grottes et sur les contours des îles)** :
      `world/ExposedOreFeature` (élément `therift:exposed_ore`, configuration de `minecraft:ore`) cherche autour de son point
      (48 essais, ±7 en x/z, ±10 en y) un bloc hôte qui touche l'air et y pose le filon. Dans `make_rift_world.py`

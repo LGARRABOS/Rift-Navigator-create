@@ -20,7 +20,8 @@ public final class Flight {
     /** Hauteur du dessus du premier bloc solide (ou de l'eau) sous le point, sur {@code depth} blocs ; {@link #NONE} sinon. */
     public static int floor(Level level, double x, double y, double z, int depth) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(Mth.floor(x), Mth.floor(y), Mth.floor(z));
-        if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) {
+        // un troncon seulement demande compterait comme present, et le lire figerait le serveur jusqu'a sa generation
+        if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) {
             return NONE;
         }
         final int bottom = Math.max(level.getMinBuildHeight(), pos.getY() - depth);

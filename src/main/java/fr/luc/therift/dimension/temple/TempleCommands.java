@@ -20,6 +20,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -62,6 +64,7 @@ public final class TempleCommands {
     private static final ArrayDeque<ChunkPos> TODO = new ArrayDeque<>(), ASKED = new ArrayDeque<>();
     /** Cases a changer, par troncon : place dans l'ile, puis les blocs qu'elle pouvait avoir dans les versions d'avant. */
     private static Map<Long, List<Cell>> changes = Map.of();
+    private static final Map<Long, CompletableFuture<StructureTemplate>> TILES = new HashMap<>();
     private static int replaced, kept;
 
     private record Cell(int index, Block[] were) {
@@ -120,13 +123,15 @@ public final class TempleCommands {
                 i |= 7;
             } else if ((bits[i >> 3] >> (i & 7) & 1) != 0) {
                 final byte[] key = new byte[versions];
-                final Block[] were = new Block[versions];
-                for (int v = 0; v < versions; v++) {
-                    key[v] = in.get();
-                    were[v] = blocks.get(key[v] & 255);
-                }
+                in.get(key);
                 out.computeIfAbsent(ChunkPos.asLong(origin.getX() + i % W >> 4, origin.getZ() + i / W % D >> 4), k -> new ArrayList<>())
-                        .add(new Cell(i, shared.computeIfAbsent(new String(key, StandardCharsets.ISO_8859_1), k -> were)));
+                        .add(new Cell(i, shared.computeIfAbsent(new String(key, StandardCharsets.ISO_8859_1), k -> {
+                            final Block[] were = new Block[versions];
+                            for (int v = 0; v < versions; v++) {
+                                were[v] = blocks.get(key[v] & 255);
+                            }
+                            return were;
+                        })));
             }
         }
         return out;
@@ -186,6 +191,7 @@ public final class TempleCommands {
             TODO.clear();
             ASKED.clear();
             WET.clear();
+            TILES.clear();
             changes = Map.of();
             world = null;
             return;
@@ -194,14 +200,20 @@ public final class TempleCommands {
             final ChunkPos c = TODO.poll();
             world.getChunkSource().addRegionTicket(TICKET, c, 1, c);
             ASKED.add(c);
+            if (!changes.isEmpty()) {
+                read(world, c);
+            }
         }
+        TILES.keySet().removeIf(k -> ASKED.stream().noneMatch(a -> tileKey(a) == k));
         final ChunkPos c = ASKED.peek();
         if (c != null) {
-            if (world.getChunkSource().getChunkNow(c.x, c.z) != null) {
+            if (RiftWorld.settled(world, c.x, c.z)) {
                 if (changes.isEmpty()) {
                     drain(world, c);
+                } else if (TILES.get(tileKey(c)).isDone()) {
+                    chunk(world, c, TILES.get(tileKey(c)).join());
                 } else {
-                    chunk(world, c);
+                    return;
                 }
                 world.getChunkSource().removeRegionTicket(TICKET, c, 1, c);
                 ASKED.poll();
@@ -296,7 +308,19 @@ public final class TempleCommands {
         }
     }
 
-    private static void chunk(ServerLevel level, ChunkPos c) {
+    private static long tileKey(ChunkPos c) {
+        return ChunkPos.asLong(tile(c.getMinBlockX(), RiftWorld.ISLAND_ORIGIN.getX()), tile(c.getMinBlockZ(), RiftWorld.ISLAND_ORIGIN.getZ()));
+    }
+
+    /** La tuile de ce troncon, et la hauteur de l'ile dessus, lues a cote : le serveur continue. */
+    private static void read(ServerLevel level, ChunkPos c) {
+        TILES.computeIfAbsent(tileKey(c), k -> CompletableFuture.supplyAsync(() -> {
+            CrashIsland.islandTop(level.getStructureManager(), c.getMinBlockX(), c.getMinBlockZ());
+            return CrashIsland.tileForGeneration(level.getStructureManager(), ChunkPos.getX(k), ChunkPos.getZ(k));
+        }, Util.backgroundExecutor()));
+    }
+
+    private static void chunk(ServerLevel level, ChunkPos c, StructureTemplate template) {
         WET.add(c);
         wild(level, c);
         final BlockPos o = RiftWorld.ISLAND_ORIGIN;
@@ -323,7 +347,6 @@ public final class TempleCommands {
             level.setBlock(p, air, STILL);
         }
         final int i = tile(c.getMinBlockX(), o.getX()), j = tile(c.getMinBlockZ(), o.getZ());
-        final StructureTemplate template = CrashIsland.tileForGeneration(level.getStructureManager(), i, j);
         if (template == null) {
             return;
         }

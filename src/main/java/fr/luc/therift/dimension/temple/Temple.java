@@ -128,7 +128,7 @@ public final class Temple {
         final TempleLayout plan = TempleLayout.get();
         // une ile qui n'est pas encore generee aura son temple
         final TempleData data = TempleData.get(level);
-        if (data.has(FORGE) || !data.built && level.isLoaded(plan.plinth)) {
+        if (data.has(FORGE) || !data.built && RiftWorld.here(level, plan.plinth)) {
             return null;
         }
         return hasHeart(player) ? new CompassGoal("forge", plan.forge) : new CompassGoal("temple", plan.entrance);
@@ -305,7 +305,7 @@ public final class Temple {
         final long now = level.getGameTime();
         final Long back = data.events.get(BRIDGES_BACK);
         CELLS.forEach((chunk, cells) -> {
-            if (SETTLED.getOrDefault(chunk, 0L) > now || level.getChunkSource().getChunkNow(ChunkPos.getX(chunk), ChunkPos.getZ(chunk)) == null) {
+            if (SETTLED.getOrDefault(chunk, 0L) > now || !RiftWorld.settled(level, ChunkPos.getX(chunk), ChunkPos.getZ(chunk))) {
                 return;
             }
             long next = Long.MAX_VALUE;
@@ -453,7 +453,7 @@ public final class Temple {
 
     /** La cheminee de l'atelier fume quand la forge brule. */
     private static void smoke(ServerLevel level, TempleData data, TempleLayout plan) {
-        if (data.has(FORGE) && level.isLoaded(plan.chimney)) {
+        if (data.has(FORGE) && RiftWorld.here(level, plan.chimney)) {
             final Vec3 at = Vec3.atCenterOf(plan.chimney).add(0, 0.8, 0);
             for (ServerPlayer p : level.players()) {
                 if (p.position().distanceTo(at) < 200) {
@@ -800,7 +800,7 @@ public final class Temple {
     }
 
     private static void breath(ServerLevel level, TempleData data, TempleLayout.Breath b) {
-        if (silent(data, b.name()) || !level.isLoaded(b.mouth())) {
+        if (silent(data, b.name()) || !RiftWorld.here(level, b.mouth())) {
             return;
         }
         final double cx = (b.x0() + b.x1() + 1) / 2.0, cz = (b.z0() + b.z1() + 1) / 2.0;
@@ -937,7 +937,7 @@ public final class Temple {
 
     private static void plinth(ServerLevel level, TempleData data) {
         final BlockPos pos = TempleLayout.get().plinth;
-        final BlockState state = level.isLoaded(pos) ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
+        final BlockState state = RiftWorld.here(level, pos) ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
         if (state.is(TempleContent.HEART_PLINTH.get()) && state.getValue(TempleContent.HEART) != offers(level, data)) {
             level.setBlock(pos, state.setValue(TempleContent.HEART, offers(level, data)), STILL);
         }
