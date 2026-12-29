@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -228,6 +229,45 @@ public final class WakingAtlas {
 
     /** @param open ouvre l'ecran ; sinon, ne fait que le mettre a jour */
     static void show(ServerPlayer player, boolean open) {
+        PacketDistributor.sendToPlayer(player, new WakingMapPayload(open, stones(player)));
+        if (open) {
+            WakingChart.send(player, null);
+        }
+    }
+
+    /** Ce que le client d'un joueur sait deja, pour sa petite carte en boussole : monde, pierres, avancee de l'explorateur. */
+    private static final class Told {
+        ServerLevel level;
+        List<WakingMapPayload.Stone> stones;
+        int sketch;
+    }
+
+    private static final Map<ServerPlayer, Told> TOLD = new WeakHashMap<>();
+
+    /** Chaque seconde : qui porte la carte la garde a jour sans l'ouvrir (demande de Luc, 29 decembre 2026 : la carte en boussole). */
+    static void follow(ServerPlayer player) {
+        if (!WakingMapItem.carries(player)) {
+            TOLD.remove(player);
+            return;
+        }
+        final Told told = TOLD.computeIfAbsent(player, key -> new Told());
+        final List<WakingMapPayload.Stone> stones = stones(player);
+        final int sketch = WakingSketch.of(player.serverLevel()).size();
+        final boolean all = told.level != player.serverLevel() || told.sketch != sketch;
+        if (all || !stones.equals(told.stones)) {
+            PacketDistributor.sendToPlayer(player, new WakingMapPayload(false, stones));
+        }
+        if (all) {
+            WakingChart.send(player, null);
+        } else if (player.tickCount / 20 % 3 == 0) {
+            WakingChart.sendFresh(player);
+        }
+        told.level = player.serverLevel();
+        told.stones = stones;
+        told.sketch = sketch;
+    }
+
+    private static List<WakingMapPayload.Stone> stones(ServerPlayer player) {
         final ServerLevel level = player.serverLevel();
         final Map<BlockPos, Made> stones = MadeStones.get(level).stones;
         final List<WakingMapPayload.Stone> list = new ArrayList<>();
@@ -245,9 +285,6 @@ public final class WakingAtlas {
             list.add(new WakingMapPayload.Stone(key, pos, made == null ? "" : made.name(), made == null ? "" : made.ownerName(),
                     made != null && made.owner().equals(player.getUUID()), home));
         }
-        PacketDistributor.sendToPlayer(player, new WakingMapPayload(open, list));
-        if (open) {
-            WakingChart.send(player);
-        }
+        return list;
     }
 }

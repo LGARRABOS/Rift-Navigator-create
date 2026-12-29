@@ -46,12 +46,12 @@ import org.lwjgl.glfw.GLFW;
  * Tout est en gros pixels entiers ({@code u} vrais pixels) ; l'atlas vient de {@code blockbench/items/waking_map/waking_map_screen.bbmodel}.
  */
 public final class WakingMapScreen extends FrameScreen {
-    private static final String MADE = "@";
+    static final String MADE = "@";
     private static final int NAME_LENGTH = 32;
-    private static final ResourceLocation ATLAS = TheRift.id("textures/gui/waking_map/atlas.png"), CANVAS = TheRift.id("textures/gui/waking_map/canvas.png"),
+    static final ResourceLocation ATLAS = TheRift.id("textures/gui/waking_map/atlas.png"), CANVAS = TheRift.id("textures/gui/waking_map/canvas.png"),
             NIGHT = TheRift.id("textures/gui/waking_map/night.png"), ISLAND_DAY = TheRift.id("textures/gui/waking_map/island_day.png"),
             ISLAND_NIGHT = TheRift.id("textures/gui/waking_map/island_night.png");
-    private static final int ISLAND_WIDE = 832, ISLAND_TALL = 768;
+    static final int ISLAND_WIDE = 832, ISLAND_TALL = 768;
     /** Vrais pixels par case de 8 blocs. */
     private static final double[] ZOOMS = {0.5, 1, 2, 3, 4, 6, 8, 16, 24, 32, 48};
     /** Cran d'un clic sur le village : deux pixels par bloc, il tient en entier sur la feuille. */
@@ -145,6 +145,7 @@ public final class WakingMapScreen extends FrameScreen {
 
     public static void receive(WakingMapPayload payload) {
         final Minecraft mc = Minecraft.getInstance();
+        WakingCompass.receive(payload.stones());
         if (mc.screen instanceof WakingMapScreen map) {
             map.fill(payload.stones());
         } else if (payload.open() && mc.screen == null) {
@@ -944,18 +945,34 @@ public final class WakingMapScreen extends FrameScreen {
         sprite(x - 2, y1 - 14, 64, 48, 13, 14);
     }
 
-    /** Passe d'un dessin a l'autre. */
+    /** Passe d'un dessin a l'autre ; montre ou cache la carte en boussole. */
     private void toggle() {
         final int x = left + wide - 34, y = top + 9;
-        final Hit hit = new Hit(x, y, 21, 21, this::redraw);
+        key(x, y, this::redraw, night ? "waking.therift.to_canvas" : "waking.therift.to_night");
+        sprite(x + 6, y + 6, night ? 116 : 132, 0, 9, 9);
+        final boolean shown = MenuConfig.compass();
+        key(x - 24, y, () -> {
+            click();
+            MenuConfig.setCompass(!shown);
+        }, shown ? "waking.therift.hide_compass" : "waking.therift.show_compass");
+        WakingCompass.icon(m, x - 18, y + 6);
+        if (!shown) { // barree : cachee
+            for (int i = 0; i < 9; i++) {
+                rect(x - 18 + i, y + 14 - i, 1, 1, 0xB0202E);
+            }
+        }
+    }
+
+    /** Bouton de laiton, et ce qu'il fait quand on le survole. */
+    private void key(int x, int y, Runnable action, String about) {
+        final Hit hit = new Hit(x, y, 21, 21, action);
         hits.add(hit);
         final boolean over = hit.at(mx(), my());
         brass(x, y, 21, 21, over);
-        sprite(x + 6, y + 6, night ? 116 : 132, 0, 9, 9);
         if (over) {
             hovered = null;
             quarter = null;
-            final Component text = Component.translatable(night ? "waking.therift.to_canvas" : "waking.therift.to_night");
+            final Component text = Component.translatable(about);
             card(x + 21 - font.width(text) - 12, y + 24, font.width(text) + 12, 17);
             say(text, x + 21 - font.width(text) - 6, y + 29, 0x3A1F30, -1, 0);
         }

@@ -244,6 +244,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
           quand la carte le montre, et seulement ce que le joueur a vu. Un endroit visité avant est relu dans les tronçons sauvegardés, hors du fil du serveur. Tout près du joueur, le relevé est refait : ses bâtiments apparaissent.
         - `respawn/WakingMatter` : matières et couleurs, d'après le nom du bloc. **Codes sauvegardés : une nouvelle matière s'ajoute à la fin de la liste, jamais au milieu.** Mêmes tons que `MATTER` de `make_waking_chart.js`.
         - `client/menu/WakingDetailArt` peint ; aux endroits de l'explorateur, pas relevés au bloc près, il adoucit les cases de 8 blocs et place des arbres au hasard. L'image de l'île de départ reste posée par-dessus.
+      - **Boussole en haut à droite (29 décembre 2026, demande de Luc ; vue avec un vrai client dans le cloud, jour et phase sombre, île de départ et récif, validée par lui sur images ; protocole inchangé)** : qui porte la
+        carte (inventaire ou emplacement) voit `client/menu/WakingCompass` (événements dans `client/WakingCompassHud`), cadran de 76 blocs de rayon tourné selon le regard, avec les mêmes feuilles et le même dessin que la grande
+        carte ; pierres trop loin posées au bord. Cachée avec F1, F3, pendant une scène et par un bouton de la carte (`wakingCompass` de `therift-client.toml`). `WakingAtlas.follow` envoie chaque seconde ce qui est nouveau.
+        Mini-cartes de JourneyMap et de Xaero : au même endroit, elles ne se dessinent pas (`JourneyMapMinimapMixin`, `XaeroMinimapMixin`, facultatifs) ; ailleurs, elles restent ; tout autre mod passe dessous.
+        Source `blockbench/items/waking_map/waking_compass.bbmodel`, export par `make_waking_stone.py`.
       - Images : `blockbench/items/waking_map/waking_map_screen.bbmodel`. Base `client/menu/FrameScreen`, commune avec la carte du voyage (`JourneyScreen`), à reprendre pour tout nouvel écran de ce style.
   - Sources `blockbench/waking_stone`, `blockbench/wayfarer_stone` (clips `wake` et `idle`) et `blockbench/items/waking_map`, export par `tools/make_waking_stone.py`. Pas vérifié : son à l'oreille, plusieurs joueurs.
 - **Blockbench est l'outil de référence pour tout l'art du mod : modèles, textures et animations** (règles de Luc du 27 décembre 2026 : « le

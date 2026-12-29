@@ -1461,5 +1461,10 @@
   "message.therift.timber_empty": "Next cut in %s min",
   "waking.therift.quarter.alert": "An attack is coming",
   "waking.therift.quarter.attacked": "Under attack",
-  "waking.therift.quarter.taken": "Quarter taken"
+  "waking.therift.quarter.taken": "Quarter taken",
+  "waking.therift.hide_compass": "Hide the compass",
+  "waking.therift.show_compass": "Show the compass",
+  "waking.therift.east": "E",
+  "waking.therift.south": "S",
+  "waking.therift.west": "W"
 }
