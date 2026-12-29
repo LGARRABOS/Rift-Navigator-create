@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.content;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.RiftDimension;
+import fr.luc.therift.dimension.invasion.BulbBlock;
 import fr.luc.therift.dimension.invasion.GraftBlock;
 import fr.luc.therift.dimension.invasion.Invasion;
 import fr.luc.therift.dimension.invasion.InvasionRift;
@@ -32,6 +33,11 @@ public final class InvasionContent {
                     .lightLevel(state -> 9).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
     /** Portee sur le dos par un envahisseur. */
     public static final DeferredItem<BlockItem> GRAFT_ITEM = ITEMS.registerSimpleBlockItem(GRAFT);
+
+    /** Pointe lumineuse des pousses d'un quartier pris ; ne donne rien. */
+    public static final DeferredBlock<BulbBlock> BULB = BLOCKS.registerBlock("invasion_bulb", BulbBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.4f).sound(SoundType.SHROOMLIGHT)
+                    .lightLevel(state -> 13).noLootTable());
 
     public static final DeferredHolder<EntityType<?>, EntityType<InvasionRift>> RIFT = ENTITIES.register("invasion_rift",
             () -> EntityType.Builder.<InvasionRift>of(InvasionRift::new, MobCategory.MISC).sized(0.5f, 0.5f)

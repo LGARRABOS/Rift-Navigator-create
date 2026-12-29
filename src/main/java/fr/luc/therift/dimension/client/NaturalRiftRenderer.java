@@ -30,7 +30,6 @@ public class NaturalRiftRenderer<T extends Entity & RiftView> extends EntityRend
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(RiftTravel.NATURAL_RIFT.get(), NaturalRiftRenderer::new);
             event.registerEntityRenderer(RiftTravel.VILLAGE_RIFT.get(), NaturalRiftRenderer::new);
-            event.registerEntityRenderer(fr.luc.therift.dimension.content.InvasionContent.RIFT.get(), NaturalRiftRenderer::new);
         }
     }
 

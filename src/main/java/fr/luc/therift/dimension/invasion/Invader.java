@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +39,9 @@ final class Invader {
         /** Marche vers le coeur et se bat en chemin. */ FIGHTER,
         /** Porte la greffe et ne se laisse pas distraire. */ CARRIER,
         /** Garde un quartier pris. */ GUARD,
+        /** Chef de ces gardes : lui vivant, la greffe est intouchable. */ LEADER,
+        /** Ne de la greffe d'un quartier pris ; ne rapporte rien. */ SPAWNED,
+        /** Son quartier est libere : il court vers la breche. */ FLEEING,
         /** Envoye par la Reine : va droit aux joueurs. */ HUNTER
     }
 
@@ -82,14 +86,16 @@ final class Invader {
         return tag.isEmpty() ? null : Role.valueOf(tag.getString("role"));
     }
 
-    static boolean guards(Entity entity, String quarter) {
-        return role(entity) == Role.GUARD && entity.getPersistentData().getCompound(TAG).getString("quarter").equals(quarter);
+    /** Du cote de ceux qui tiennent ce quartier, ou l'un de ses survivants. */
+    static boolean belongs(Entity entity, String quarter) {
+        final Role role = role(entity);
+        return (role == Role.GUARD || role == Role.LEADER || role == Role.SPAWNED) && entity.getPersistentData().getCompound(TAG).getString("quarter").equals(quarter);
     }
 
     /** Buts en plus de ceux de l'espece ; Minecraft ne les sauvegarde pas, ils reviennent quand un garde se recharge. */
     static void orders(Mob mob) {
         final Role role = role(mob);
-        if (role == Role.GUARD) {
+        if (role == Role.GUARD || role == Role.LEADER) {
             mob.restrictTo(BlockPos.of(mob.getPersistentData().getCompound(TAG).getLong("post")), 12);
             if (mob instanceof PathfinderMob walker) {
                 mob.goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(walker, 1));
@@ -98,8 +104,75 @@ final class Invader {
             mob.targetSelector.removeAllGoals(goal -> true);
             mob.goalSelector.removeAllGoals(goal -> goal.getFlags().contains(Goal.Flag.MOVE) || goal.getFlags().contains(Goal.Flag.LOOK));
             mob.goalSelector.addGoal(0, new March(mob, true));
+        } else if (role == Role.FLEEING) {
+            mob.targetSelector.removeAllGoals(goal -> true);
+            mob.goalSelector.removeAllGoals(goal -> true);
+            mob.goalSelector.addGoal(0, new FloatGoal(mob));
+            mob.goalSelector.addGoal(1, new Flee(mob));
         } else if (role == Role.FIGHTER || role == Role.HUNTER && !mob.isNoGravity()) {
             mob.goalSelector.addGoal(1, new March(mob, false));
+        }
+    }
+
+    static void flee(Mob mob) {
+        mob.getPersistentData().getCompound(TAG).putBoolean("worthless", worthless(mob));
+        mob.getPersistentData().getCompound(TAG).putString("role", Role.FLEEING.name());
+        mob.clearRestriction();
+        mob.setTarget(null);
+        mob.setGlowingTag(false);
+        mob.getNavigation().stop();
+        orders(mob);
+    }
+
+    /** Ni butin ni experience : on pourrait sinon rester la a l'infini. */
+    static boolean worthless(Entity entity) {
+        return role(entity) == Role.SPAWNED || role(entity) == Role.FLEEING && entity.getPersistentData().getCompound(TAG).getBoolean("worthless");
+    }
+
+    /** Vers la breche, sans plus s'occuper des joueurs. */
+    private static final class Flee extends Goal {
+        private final Mob mob;
+        private int least = Integer.MAX_VALUE, still;
+
+        Flee(Mob mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return Siege.routOf(mob) != null;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            final Siege.Rout rout = Siege.routOf(mob);
+            if (rout == null) {
+                return;
+            }
+            mob.setTarget(null);
+            final int left = rout.field.steps(mob.blockPosition());
+            if (left >= 0 && left < least) {
+                least = left;
+                still = 0;
+            } else if (++still > 120) {
+                still = 0;
+                final BlockPos to = rout.field.ahead(mob.blockPosition(), 6);
+                leap(mob, to == null ? rout.field.goal : to);
+            }
+            if (left >= 0 && left <= 2) {
+                mob.getMoveControl().setWantedPosition(rout.rift.getX(), rout.rift.getY(), rout.rift.getZ(), 1.3);
+            } else if (mob.tickCount % 10 == 0 || mob.getNavigation().isDone()) {
+                final BlockPos to = rout.field.ahead(mob.blockPosition(), 9);
+                if (to != null) {
+                    mob.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 1.5);
+                }
+            }
         }
     }
 

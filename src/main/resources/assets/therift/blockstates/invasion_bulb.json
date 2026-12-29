@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "kind=reef": {
+      "model": "therift:block/invasion_bulb_reef"
+    },
+    "kind=forest": {
+      "model": "therift:block/invasion_bulb_forest"
+    }
+  }
+}

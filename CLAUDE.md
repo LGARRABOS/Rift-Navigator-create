@@ -33,7 +33,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   Exception : la Reine des éclats l'a rejointe de son plein gré, et pourra avoir de vrais dialogues. La Créature envoie ensuite chez la Reine, puis invite le joueur sur ses îles, l'abîme.
   On ne la voit jamais entière : des morceaux de son corps passent par des failles, ce qu'on bat n'est qu'un fragment. La Reine ne la garde pas endormie. Aucun texte n'explique une
   énigme ni une attaque. Après le Gardien, elle invite déjà chez la Reine (`voice.therift.boss_forest_3`) alors que ce donjon n'existe pas encore : choix de Luc, les bêta-testeurs seront prévenus.
-  Pourquoi on combat ces captifs : ils veulent étendre leur territoire et pourront attaquer le village (invasions, à concevoir).
+  Pourquoi on combat ces captifs : ils veulent étendre leur territoire et pourront attaquer le village (invasions, voir plus bas).
 - **Deux parties séparées** (demande de Luc du 20 décembre 2026 : plus tard, une version de The Rift avec la dimension
   seule, sans Create: Aeronautics, avec un autre moyen d'y aller ; pour l'instant un seul mod qui combine les deux) :
   - `fr.luc.therift.dimension` (`RiftDimension.register`) : terrain, bois, cristaux et minerais, flore, déco, blocs à
@@ -669,6 +669,18 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - `village/QuarterServices` : l'intérêt de chaque quartier, coupé tant qu'il est pris : `salvage` caisses, `lookout` alerte 2 min avant au lieu de 30 s et quartier visé connu, `repair` établi (un objet par joueur,
     12 min au plus), `trade` troc, `growth` cultures deux fois plus rapides, `forecast` tempête et ruine jamais vue, `healing` bassin, `ore` filons, `meal` marmite (cœurs en plus 10 min). Blocs posés par le jeu à
     l'approche d'un joueur, jamais dans les tuiles. Un cycle = 13 min.
+  - **Brèche, repères et reprise (29 décembre 2026, retours de Luc en jeu ; QG et décor validés par lui sur images ; vus avec un vrai client dans le cloud, reprise jouée par de faux joueurs ; protocole réseau 25, même jar pour tous)**, remplace
+    ce qui la contredit ci-dessus :
+    - Brèche : volume fixe qui se déchire du sol (`client/BreachRenderer`, `blockbench/invasion/breach_*.bbmodel`), plus jamais tournée vers la caméra ; elle se referme une fois la vague passée.
+    - Quartier pris : décor par taches et grandes pousses (`Growths`), et un bâtiment devient le QG (`stronghold` de `quarters.json` : boîte, case de la greffe, porte ; absent = greffe au cœur). `Siege` : tant qu'un joueur est dans
+      le quartier, la greffe fait naître des monstres, sans butin ni expérience ; le chef mort, on la frappe jusqu'à la détruire ; elle appelle à l'aide à chaque tiers perdu et se soigne si on la laisse.
+      Quartier libéré : les survivants courent vers une brèche (`rout`).
+      Ni mur, ni chute, ni bousculade ne blessent un envahisseur (`Invasion.onHurt`) : le décor qui pousse étouffait le chef, et la greffe se dévoilait sans combat.
+    - État envoyé aux clients par `invasion/District` ; **chez le client, tout se lit dans `client/Districts`** (place, forme, couleur, état, emblème) : `DistrictHud` (nom en entrant, plaque du haut, repère et distance),
+      `DistrictLights` (limite, colonnes de lumière), bornes `quarter_post` aux `gates`, `ServiceSigns` (emblème, texte et état au-dessus de chaque service).
+    - Nouveau quartier = sa couleur dans `Quarter.color`, son nom et sa ligne dans `tools/make_quarters.py`, un emblème dans `blockbench/quarters/emblems.bbmodel`. Dixième quartier : `lumber`, service `timber` (pile de bois, une
+      fois par cycle).
+    - Le hub de test lit les lignes « - id (service): état » et « Attack: … » de `/rift invasion status` : ne pas changer leur forme.
   - Tempêtes : l'attente est maintenant tirée d'avance (`RiftWorldData.stormIn`), même hasard qu'avant.
   - `RuinFinder` cherche une ruine sans demander de tronçon ni bloquer le serveur : à reprendre à la place de `findNearestMapStructure`.
   - Sources `blockbench/invasion` et `blockbench/quarters` (premier jet), exports `tools/make_invasion.py` et `tools/make_quarters.py`. Debug : `/rift invasion status|start|take|free|stop|reset` ; le hub de test doit appeler

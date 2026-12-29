@@ -3,6 +3,7 @@ package fr.luc.therift.dimension.invasion;
 import com.mojang.serialization.Codec;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.BiomeContent;
+import fr.luc.therift.dimension.content.InvasionContent;
 import fr.luc.therift.dimension.content.ReefContent;
 import fr.luc.therift.dimension.content.WoodContent;
 import fr.luc.therift.dimension.entity.MossCrab;
@@ -10,13 +11,18 @@ import fr.luc.therift.dimension.entity.ReefCreatures;
 import fr.luc.therift.dimension.entity.RiftCreatures;
 import fr.luc.therift.dimension.rift.BiomeGaze;
 import fr.luc.therift.dimension.world.GiantIslands;
+import fr.luc.therift.dimension.content.ParticleContent;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -31,7 +37,7 @@ import java.util.function.Supplier;
  * sont ceux de la Reine, qui n'est pas captive : elle ne prend rien, elle fait chasser les joueurs (choix de Luc, 29 decembre 2026).
  */
 public enum Attacker implements StringRepresentable {
-    REEF(0xFFB45A, 0), FOREST(0xC8B4FF, 1), CRYSTAL(0xFF6AD5, 3);
+    REEF(0xFFB45A, 0), FOREST(0xB48CFF, 1), CRYSTAL(0xFF6AD5, 3);
 
     public static final Codec<Attacker> CODEC = StringRepresentable.fromEnum(Attacker::values);
 
@@ -46,14 +52,31 @@ public enum Attacker implements StringRepresentable {
 
     static final int WAVES = 3;
 
-    /** Couleur de ses failles. */
-    final int color;
+    /** Sa couleur, vue de loin et sur les cartes. */
+    public final int color;
     /** Dernier donjon battu ({@link Defenders#progress}) pour lequel ses vagues sont reglees : au-dela, elles sont renforcees. */
     private final int suited;
 
     Attacker(int color, int suited) {
         this.color = color;
         this.suited = suited;
+    }
+
+    /** Bruit de sa breche, et ce qui s'en echappe. */
+    SoundEvent voice() {
+        return switch (this) {
+            case REEF -> SoundEvents.CORAL_BLOCK_BREAK;
+            case FOREST -> SoundEvents.ROOTED_DIRT_BREAK;
+            case CRYSTAL -> SoundEvents.AMETHYST_CLUSTER_BREAK;
+        };
+    }
+
+    public SimpleParticleType spark() {
+        return switch (this) {
+            case REEF -> ParticleContent.SAP_GLOW_BLUE.get();
+            case FOREST -> ParticleContent.SAP_GLOW.get();
+            case CRYSTAL -> ParticleContent.CRYSTAL_SHARD.get();
+        };
     }
 
     /** Ses monstres cherchent les joueurs, et non un quartier : ni greffe, ni quartier pris. */
@@ -112,11 +135,26 @@ public enum Attacker implements StringRepresentable {
         return this == REEF ? List.of(CRAB, CRAB, CRAB, JAR) : List.of(SENTINEL, LARVA, LARVA, BRAMBLE);
     }
 
-    /** Chef des gardes d'un quartier pris. */
+    /** Monstre que fait naitre la greffe d'un quartier pris : toujours un marcheur. */
+    Unit reinforcement(int number) {
+        return this == REEF ? CRAB : number % 4 == 3 ? SENTINEL : LARVA;
+    }
+
+    /** Il ne se deplace pas : il ne peut pas fuir. */
+    boolean rooted(Mob mob) {
+        return mob.getType() == JAR.type.get() || mob.getType() == BRAMBLE.type.get();
+    }
+
+    /** Chef d'un quartier pris, qui protege la greffe : plus grand, deux fois plus solide, et entoure d'un trait que l'on voit de loin. */
     void lead(Mob first) {
         if (first instanceof MossCrab crab) {
             crab.elder();
+        } else if (first.getAttribute(Attributes.SCALE) != null) {
+            first.getAttribute(Attributes.SCALE).setBaseValue(1.3);
         }
+        first.getAttribute(Attributes.MAX_HEALTH).setBaseValue(first.getAttribute(Attributes.MAX_HEALTH).getBaseValue() * 3);
+        first.setHealth(first.getMaxHealth());
+        first.setGlowingTag(true);
     }
 
     ResourceKey<LootTable> reward(boolean freed) {
@@ -131,20 +169,26 @@ public enum Attacker implements StringRepresentable {
         return blocks[random.nextInt(blocks.length)].defaultBlockState();
     }
 
-    BlockState ground(RandomSource random) {
-        return this == REEF ? pick(random, BiomeContent.GOLDEN_MOSS_BLOCK.get(), BiomeContent.GOLDEN_MOSS_BLOCK.get(), BiomeContent.RIFT_MOSS_BLOCK.get())
-                : BiomeContent.RIFT_ASH.get().defaultBlockState();
+    /** Sol ; {@code patch} de -1 a 1, continu : une matiere par tache, et non un melange au hasard. */
+    BlockState ground(RandomSource random, double patch) {
+        if (this == REEF) {
+            return (patch > 0.6 ? ReefContent.ROSE_CORAL_BLOCK : patch < -0.65 ? BiomeContent.RIFT_MOSS_BLOCK : BiomeContent.GOLDEN_MOSS_BLOCK).get().defaultBlockState();
+        }
+        return (patch > 0.5 ? BiomeContent.COBBLED_RIFT_SLATE : BiomeContent.RIFT_ASH).get().defaultBlockState();
     }
 
-    BlockState wall(RandomSource random) {
-        return this == REEF ? pick(random, BiomeContent.MOSSY_RIFTSTONE.get(), BiomeContent.RIFT_MOSS_BLOCK.get(), ReefContent.ROSE_CORAL_BLOCK.get(),
-                ReefContent.TURQUOISE_CORAL_BLOCK.get()) : WoodContent.PETRIFIED.wood.get().defaultBlockState();
+    BlockState wall(RandomSource random, double patch) {
+        if (this == REEF) {
+            return (Math.abs(patch) < 0.12 ? ReefContent.AMBER_CORAL_BLOCK : patch < -0.75 ? ReefContent.TURQUOISE_CORAL_BLOCK : ReefContent.ROSE_CORAL_BLOCK).get().defaultBlockState();
+        }
+        return Math.abs(patch) < 0.08 ? BiomeContent.BONE_LOG.get().defaultBlockState() : patch < -0.5 ? BiomeContent.COBBLED_RIFT_SLATE.get().defaultBlockState()
+                : WoodContent.PETRIFIED.wood.get().defaultBlockState();
     }
 
     BlockState plant(RandomSource random) {
-        return this == REEF ? pick(random, ReefContent.ROSE_CORAL.get(), ReefContent.AMBER_CORAL.get(), ReefContent.TURQUOISE_CORAL.get(), BiomeContent.GOLDEN_GRASS.get(),
-                BiomeContent.GOLDEN_GRASS.get(), BiomeContent.RIFT_MOSS_CARPET.get()) : pick(random, BiomeContent.RIFT_ASH_LAYER.get(), BiomeContent.RIFT_ASH_LAYER.get(),
-                BiomeContent.ASH_MUSHROOM.get(), BiomeContent.DEAD_RIFT_BUSH.get());
+        return this == REEF ? pick(random, ReefContent.ROSE_CORAL.get(), ReefContent.AMBER_CORAL.get(), ReefContent.TURQUOISE_CORAL.get(), ReefContent.SEA_ANEMONE.get(),
+                ReefContent.TUBE_SPONGE.get(), BiomeContent.GOLDEN_GRASS.get(), BiomeContent.GOLDEN_GRASS.get()) : pick(random, BiomeContent.RIFT_ASH_LAYER.get(),
+                BiomeContent.RIFT_ASH_LAYER.get(), BiomeContent.RIFT_ASH_LAYER.get(), BiomeContent.ASH_MUSHROOM.get(), BiomeContent.DEAD_RIFT_BUSH.get());
     }
 
     /** Ce bloc vient d'une occupation : a remplacer quand le quartier est rendu. */
@@ -153,6 +197,8 @@ public enum Attacker implements StringRepresentable {
             growths = Set.of(BiomeContent.GOLDEN_MOSS_BLOCK.get(), BiomeContent.RIFT_MOSS_BLOCK.get(), BiomeContent.RIFT_ASH.get(), BiomeContent.MOSSY_RIFTSTONE.get(),
                     ReefContent.ROSE_CORAL_BLOCK.get(), ReefContent.TURQUOISE_CORAL_BLOCK.get(), WoodContent.PETRIFIED.wood.get(), ReefContent.ROSE_CORAL.get(),
                     ReefContent.AMBER_CORAL.get(), ReefContent.TURQUOISE_CORAL.get(), BiomeContent.GOLDEN_GRASS.get(), BiomeContent.RIFT_MOSS_CARPET.get(),
+                    ReefContent.AMBER_CORAL_BLOCK.get(), ReefContent.SEA_ANEMONE.get(), ReefContent.TUBE_SPONGE.get(), BiomeContent.BONE_LOG.get(),
+                    BiomeContent.COBBLED_RIFT_SLATE.get(), InvasionContent.BULB.get(),
                     BiomeContent.RIFT_ASH_LAYER.get(), BiomeContent.ASH_MUSHROOM.get(), BiomeContent.DEAD_RIFT_BUSH.get());
         }
         return growths.contains(state.getBlock());

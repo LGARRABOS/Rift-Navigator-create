@@ -30,6 +30,8 @@ final class InvasionData extends SavedData {
         final LinkedHashMap<BlockPos, BlockState> originals = new LinkedHashMap<>();
         /** La greffe est arrachee : les blocs reviennent. */
         boolean freed;
+        /** Vie de la greffe, de 1 a 0. */
+        float life = 1;
 
         Hold(Attacker attacker, BlockPos graft) {
             this.attacker = attacker;
@@ -59,6 +61,7 @@ final class InvasionData extends SavedData {
             final CompoundTag one = held.getCompound(id);
             final Hold hold = new Hold(Attacker.valueOf(one.getString("attacker")), BlockPos.of(one.getLong("graft")));
             hold.freed = one.getBoolean("freed");
+            hold.life = one.contains("life") ? one.getFloat("life") : 1;
             final ListTag palette = one.getList("palette", Tag.TAG_COMPOUND);
             final long[] places = one.getLongArray("places");
             final int[] states = one.getIntArray("states");
@@ -83,6 +86,7 @@ final class InvasionData extends SavedData {
             one.putString("attacker", hold.attacker.name());
             one.putLong("graft", hold.graft.asLong());
             one.putBoolean("freed", hold.freed);
+            one.putFloat("life", hold.life);
             final List<BlockState> palette = new ArrayList<>();
             final Map<BlockState, Integer> index = new HashMap<>();
             final long[] places = new long[hold.originals.size()];

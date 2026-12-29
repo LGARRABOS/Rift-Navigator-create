@@ -32,8 +32,11 @@ import java.util.List;
  * @param heart    case vide ou la greffe est plantee
  * @param useful   cases du service du quartier
  * @param arrivals places degagees ou s'ouvrent les failles
+ * @param gates    cases des bornes, aux entrees
+ * @param stronghold batiment ou s'installe celui qui prend le quartier ; {@code null} : aucun
  */
-public record Quarter(String id, String service, BoundingBox box, List<String> mask, BlockPos heart, List<BlockPos> useful, List<BlockPos> arrivals) {
+public record Quarter(String id, String service, BoundingBox box, List<String> mask, BlockPos heart, List<BlockPos> useful, List<BlockPos> arrivals,
+                      List<BlockPos> gates, @Nullable Stronghold stronghold) {
     private static final String FILE = "village/quarters.json";
     private static volatile List<Quarter> all = List.of();
     @Nullable
@@ -41,6 +44,13 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
 
     /** Bloc de la ville a une place ou une ile d'avant a autre chose : dit si ce monde a la ville. */
     public record Proof(BlockPos pos, Block block) {
+    }
+
+    /**
+     * @param graft case libre, dedans
+     * @param door  case libre devant l'entree, dehors
+     */
+    public record Stronghold(BoundingBox box, BlockPos graft, BlockPos door) {
     }
 
     public static void register() {
@@ -73,6 +83,23 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
         }
         final int row = pos.getZ() - box.minZ(), column = pos.getX() - box.minX();
         return mask.isEmpty() || row < mask.size() && column < mask.get(row).length() && mask.get(row).charAt(column) == '#';
+    }
+
+    /** Couleur du quartier : bornes, bandeau, limite et carte. */
+    public int color() {
+        return switch (id) {
+            case "market" -> 0xF2B84B;
+            case "gardens" -> 0x7ED957;
+            case "watch" -> 0x5AA9FF;
+            case "observatory" -> 0xB49BFF;
+            case "port" -> 0x3FD0C4;
+            case "artisans" -> 0xFF8A4C;
+            case "chapel" -> 0xFF9BD0;
+            case "quarry" -> 0xB8C4CC;
+            case "inn" -> 0xF0675C;
+            case "lumber" -> 0xC49A6C;
+            default -> 0xBFEFFF;
+        };
     }
 
     public AABB area() {
@@ -113,7 +140,17 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
             o.getAsJsonArray("mask").forEach(line -> mask.add(line.getAsString()));
         }
         return new Quarter(o.get("id").getAsString(), o.has("service") ? o.get("service").getAsString() : "none", BoundingBox.fromCorners(low, high),
-                List.copyOf(mask), pos(o.getAsJsonArray("heart"), 0), places(o, "useful"), places(o, "arrivals"));
+                List.copyOf(mask), pos(o.getAsJsonArray("heart"), 0), places(o, "useful"), places(o, "arrivals"), places(o, "gates"), stronghold(o));
+    }
+
+    @Nullable
+    private static Stronghold stronghold(JsonObject o) {
+        if (!o.has("stronghold")) {
+            return null;
+        }
+        final JsonObject s = o.getAsJsonObject("stronghold");
+        final JsonArray b = s.getAsJsonArray("box");
+        return new Stronghold(BoundingBox.fromCorners(pos(b, 0), pos(b, 3)), pos(s.getAsJsonArray("graft"), 0), pos(s.getAsJsonArray("door"), 0));
     }
 
     private static List<BlockPos> places(JsonObject o, String key) {

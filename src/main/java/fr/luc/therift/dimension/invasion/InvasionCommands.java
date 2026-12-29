@@ -12,6 +12,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import org.jetbrains.annotations.Nullable;
 
 /** Debug : {@code /rift invasion [status|start|take|free|stop|reset]}. */
 public final class InvasionCommands {
@@ -26,17 +27,17 @@ public final class InvasionCommands {
                 take.then(Commands.literal(attacker.getSerializedName()).then(quarter().executes(ctx -> say(ctx, Invasion.seize(rift(ctx), chosen(ctx), attacker)))));
             }
         }
-        return Commands.literal("invasion").executes(ctx -> say(ctx, true))
-                .then(Commands.literal("status").executes(ctx -> say(ctx, true)))
+        return Commands.literal("invasion").executes(ctx -> say(ctx, null))
+                .then(Commands.literal("status").executes(ctx -> say(ctx, null)))
                 .then(start).then(take)
-                .then(Commands.literal("free").then(quarter().executes(ctx -> say(ctx, Invasion.release(rift(ctx), chosen(ctx).id())))))
+                .then(Commands.literal("free").then(quarter().executes(ctx -> say(ctx, Invasion.release(rift(ctx), chosen(ctx).id()) ? null : "This quarter is not taken"))))
                 .then(Commands.literal("stop").executes(ctx -> {
                     Invasion.stop(rift(ctx));
-                    return say(ctx, true);
+                    return say(ctx, null);
                 }))
                 .then(Commands.literal("reset").executes(ctx -> {
                     Invasion.reset(rift(ctx));
-                    return say(ctx, true);
+                    return say(ctx, null);
                 }));
     }
 
@@ -57,9 +58,9 @@ public final class InvasionCommands {
         return ctx.getSource().getServer().getLevel(RiftWorld.LEVEL);
     }
 
-    private static int say(CommandContext<CommandSourceStack> ctx, boolean done) {
-        if (!done) {
-            ctx.getSource().sendFailure(Component.literal("Not possible now (attack running, quarter already taken, or its heart not reachable or not loaded)"));
+    private static int say(CommandContext<CommandSourceStack> ctx, @Nullable String refusal) {
+        if (refusal != null) {
+            ctx.getSource().sendFailure(Component.literal(refusal));
             return 0;
         }
         final String text = Invasion.status(rift(ctx)) + "\n" + QuarterServices.status(rift(ctx));

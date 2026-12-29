@@ -1,6 +1,7 @@
 package fr.luc.therift.dimension.invasion;
 
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.content.FloraContent;
 import fr.luc.therift.dimension.content.ParticleContent;
 import fr.luc.therift.dimension.village.Quarter;
 import fr.luc.therift.dimension.world.CrashIsland;
@@ -14,9 +15,18 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.levelgen.synth.SimplexNoise;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -32,11 +42,13 @@ import java.util.concurrent.CompletableFuture;
  * blocs restes tels que l'ile les a poses : rien de ce qu'un joueur a bati ou mis dans un coffre n'est touche.
  */
 final class Occupation {
-    private static final int TAKEN_PER_TICK = 6, FREED_PER_TICK = 16;
+    private static final int TAKEN_PER_TICK = 30, FREED_PER_TICK = 40;
     /** Ni mise a jour des voisins : une fleur ou une torche d'a cote tomberait. */
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-    private record Change(BlockPos pos, BlockState state) {
+    /** @param was ce que la ville a a cette place : autre chose vient d'un joueur, et reste
+     *  @param when ordre, depuis la greffe */
+    private record Change(BlockPos pos, BlockState was, BlockState state, double when) {
     }
 
     /** Quartiers dont le decor change en ce moment ; pas sauvegarde : une prise coupee par un arret reste incomplete, sans dommage. */
@@ -112,9 +124,8 @@ final class Occupation {
                 continue;
             }
             final BlockState now = level.getBlockState(change.pos);
-            // une plante ne pousse que dans une case restee vide, sur un sol qui la porte
-            if (change.state.isCollisionShapeFullBlock(level, change.pos) ? now.isAir() || level.getBlockEntity(change.pos) != null
-                    : !now.isAir() || !change.state.canSurvive(level, change.pos)) {
+            final boolean full = change.state.isCollisionShapeFullBlock(level, change.pos);
+            if (!same(now, change.was) || (full ? someone(level, change.pos) : !change.state.canSurvive(level, change.pos))) {
                 continue;
             }
             hold.originals.put(change.pos, now);
@@ -127,41 +138,164 @@ final class Occupation {
         return left.isEmpty();
     }
 
-    /** Ce qui pousse, du plus pres de la greffe au plus loin, en taches de moins en moins serrees. */
+    private static boolean same(BlockState now, BlockState was) {
+        return now == was || was.isAir() && now.isAir();
+    }
+
+    /** Rien ne pousse a travers un joueur. */
+    private static boolean someone(ServerLevel level, BlockPos pos) {
+        final AABB box = new AABB(pos).inflate(0.3);
+        return level.players().stream().anyMatch(p -> !p.isSpectator() && p.getBoundingBox().intersects(box));
+    }
+
+    /** Ce qui pousse, du plus pres de la greffe au plus loin. */
     private static List<Change> plan(ServerLevel level, Quarter quarter, InvasionData.Hold hold, Map<BlockPos, BlockState> tiles) {
         final RandomSource random = RandomSource.create(hold.graft.asLong());
-        final double reach = Math.max(12, Math.max(quarter.box().getXSpan(), quarter.box().getZSpan()) * 0.6);
+        final Attacker kind = hold.attacker;
+        final BoundingBox seat = quarter.stronghold() == null ? null : quarter.stronghold().box();
         final List<Change> out = new ArrayList<>();
-        final net.minecraft.world.level.levelgen.synth.SimplexNoise noise = new net.minecraft.world.level.levelgen.synth.SimplexNoise(random);
+        final SimplexNoise noise = new SimplexNoise(random), patches = new SimplexNoise(random);
+        final Map<Long, Integer> tops = new HashMap<>();
         tiles.forEach((pos, state) -> {
-            if (state.isAir() || !RiftWorld.here(level, pos) || level.getBlockState(pos) != state || state.hasBlockEntity()
-                    || !state.canOcclude() || !state.isCollisionShapeFullBlock(level, pos)) {
-                return;
-            }
-            final double far = Math.sqrt(pos.distSqr(hold.graft)) / reach;
-            if (noise.getValue(pos.getX() / 5.0, pos.getY() / 5.0, pos.getZ() / 5.0) * 0.5 + 0.5 < 0.25 + far * 0.55) {
-                return;
-            }
-            final BlockPos above = pos.above();
-            final boolean floor = !level.getBlockState(above).canOcclude();
-            if (floor) {
-                out.add(new Change(pos, hold.attacker.ground(random)));
-                if (random.nextInt(4) == 0 && level.getBlockState(above).isAir() && quarter.contains(above) && above.distManhattan(hold.graft) > 1) {
-                    out.add(new Change(above, hold.attacker.plant(random)));
-                }
-                return;
-            }
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                final BlockPos next = pos.relative(side);
-                if (RiftWorld.here(level, next) && !level.getBlockState(next).canOcclude()) {
-                    out.add(new Change(pos, hold.attacker.wall(random)));
-                    return;
-                }
+            if (!state.isAir() && !state.getCollisionShape(level, pos).isEmpty()) {
+                tops.merge(column(pos.getX(), pos.getZ()), pos.getY(), Math::max);
             }
         });
-        // le tri est stable : une plante reste derriere le sol qui la porte
-        out.sort(Comparator.comparingDouble(change -> Math.floor(Math.sqrt(change.pos.distSqr(hold.graft)) / 2) + (change.state.canOcclude() ? 0 : 0.5)));
+        tiles.forEach((pos, state) -> {
+            if (state.isAir() || !RiftWorld.here(level, pos) || level.getBlockState(pos) != state || state.hasBlockEntity()) {
+                return;
+            }
+            final boolean core = seat != null && seat.isInside(pos), full = state.canOcclude() && state.isCollisionShapeFullBlock(level, pos);
+            final BlockPos above = pos.above();
+            // un toit d'escaliers et de dalles : seulement le dessus, que personne n'emprunte
+            final boolean roof = !full && pos.getY() > quarter.heart().getY() + 4 && (core || tops.get(column(pos.getX(), pos.getZ())) == pos.getY())
+                    && (state.getBlock() instanceof StairBlock || state.getBlock() instanceof SlabBlock);
+            if (!full && !roof) {
+                // l'herbe des rues change avec le sol qui la porte
+                if (state.is(FloraContent.RIFT_SHORT_GRASS) || state.is(FloraContent.TALL_RIFT_GRASS)) {
+                    final boolean top = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER;
+                    out.add(new Change(pos, state, top ? Blocks.AIR.defaultBlockState() : kind.plant(random), Math.sqrt(pos.distSqr(hold.graft)) / 2 + 0.5));
+                }
+                return;
+            }
+            final double holes = noise.getValue(pos.getX() / 6.0, pos.getY() / 6.0, pos.getZ() / 6.0);
+            final double patch = patches.getValue(pos.getX() / 11.0, pos.getY() / 11.0, pos.getZ() / 11.0), when = Math.sqrt(pos.distSqr(hold.graft)) / 2;
+            final boolean floor = full && !level.getBlockState(above).canOcclude() && level.getBlockState(above).getCollisionShape(level, above).isEmpty();
+            if (floor) {
+                if (core || holes < 0.55) {
+                    out.add(new Change(pos, state, (pos.getY() > quarter.heart().getY() + 2 ? kind.wall(random, patch) : kind.ground(random, patch)), when));
+                    if (random.nextInt(3) == 0 && level.getBlockState(above).isAir() && quarter.contains(above) && above.distManhattan(hold.graft) > 2) {
+                        out.add(new Change(above, level.getBlockState(above), kind.plant(random), when + 0.5));
+                    }
+                }
+                return;
+            }
+            // les facades sont prises depuis le bas ; les toits, par plaques
+            final double height = Math.clamp((pos.getY() - quarter.heart().getY()) / 14.0, 0, 1);
+            if (!core && holes > (roof ? -0.15 : 0.5 - 0.6 * height)) {
+                return;
+            }
+            boolean seen = roof || !level.getBlockState(above).canOcclude();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                final BlockPos next = pos.relative(side);
+                seen |= RiftWorld.here(level, next) && !level.getBlockState(next).canOcclude();
+            }
+            if (seen) {
+                out.add(new Change(pos, state, kind.wall(random, patch), when));
+            }
+        });
+        growths(level, quarter, hold, tiles, tops, random, out);
+        out.sort(Comparator.comparingDouble(Change::when));
         return out;
+    }
+
+    private static long column(int x, int z) {
+        return BlockPos.asLong(x, 0, z);
+    }
+
+    /** Les grandes pousses : une couronne autour du batiment tenu, puis d'autres sur les toits et contre les murs, jamais dans un passage. */
+    private static void growths(ServerLevel level, Quarter quarter, InvasionData.Hold hold, Map<BlockPos, BlockState> tiles, Map<Long, Integer> tops, RandomSource random, List<Change> out) {
+        final Attacker kind = hold.attacker;
+        final List<BlockPos> kept = new ArrayList<>(quarter.useful());
+        kept.addAll(quarter.gates());
+        kept.addAll(quarter.arrivals());
+        kept.add(quarter.heart());
+        kept.add(hold.graft);
+        final List<BlockPos> feet = new ArrayList<>();
+        final Quarter.Stronghold seat = quarter.stronghold();
+        if (seat != null) {
+            kept.add(seat.door());
+            final BoundingBox box = seat.box();
+            final BlockPos middle = box.getCenter();
+            final Integer top = tops.get(column(middle.getX(), middle.getZ()));
+            final BlockPos crown = middle.atY((top == null ? box.maxY() : top) + 1);
+            sprout(level, tiles, out, hold, kind, random, crown, Vec3.ZERO, 15, 2.3);
+            feet.add(crown);
+            final int turns = 20;
+            for (int i = 0; i < turns; i++) {
+                final double angle = Math.PI * 2 * i / turns;
+                final int x = (int) Math.round(middle.getX() + Math.cos(angle) * (box.getXSpan() / 2.0 + 1.5)), z = (int) Math.round(middle.getZ() + Math.sin(angle) * (box.getZSpan() / 2.0 + 1.5));
+                final Integer y = tops.get(column(x, z));
+                final BlockPos foot = y == null ? null : new BlockPos(x, y + 1, z);
+                if (foot == null || near(kept, foot, 5) || near(feet, foot, 6)) {
+                    continue;
+                }
+                final Vec3 in = new Vec3(-Math.cos(angle), 0, -Math.sin(angle));
+                sprout(level, tiles, out, hold, kind, random, foot, in, Math.max(10, box.maxY() + 7 - foot.getY() + random.nextInt(5)), 1.7);
+                feet.add(foot);
+            }
+        }
+        final List<BlockPos> places = new ArrayList<>();
+        tops.forEach((column, y) -> places.add(new BlockPos(BlockPos.getX(column), y + 1, BlockPos.getZ(column))));
+        places.sort(Comparator.comparingLong(BlockPos::asLong));
+        Util.shuffle(places, random);
+        for (BlockPos foot : places) {
+            if (near(feet, foot, 9) || seat != null && seat.box().inflatedBy(4).isInside(foot)) {
+                continue;
+            }
+            final boolean roof = foot.getY() > quarter.heart().getY() + 5;
+            if (!roof && (near(kept, foot, 5) || !corner(tops, foot))) {
+                continue;
+            }
+            final double angle = random.nextDouble() * Math.PI * 2;
+            sprout(level, tiles, out, hold, kind, random, foot, new Vec3(Math.cos(angle), 0, Math.sin(angle)).scale(roof ? 0.5 : 0.3), roof ? 6 + random.nextInt(6) : 7 + random.nextInt(5), roof ? 1.1 : 0.7);
+            feet.add(foot);
+        }
+    }
+
+    private static boolean near(List<BlockPos> places, BlockPos pos, int reach) {
+        return places.stream().anyMatch(p -> Mth.square(p.getX() - pos.getX()) + Mth.square(p.getZ() - pos.getZ()) < reach * reach);
+    }
+
+    /** Contre un mur, avec trois cases libres de l'autre cote : on passe toujours. */
+    private static boolean corner(Map<Long, Integer> tops, BlockPos foot) {
+        for (Direction wall : Direction.Plane.HORIZONTAL) {
+            final Integer behind = tops.get(column(foot.getX() + wall.getStepX(), foot.getZ() + wall.getStepZ()));
+            if (behind == null || behind < foot.getY() + 2) {
+                continue;
+            }
+            boolean open = true;
+            for (int i = 1; i <= 3; i++) {
+                final Integer y = tops.get(column(foot.getX() - wall.getStepX() * i, foot.getZ() - wall.getStepZ() * i));
+                open &= y != null && Math.abs(y + 1 - foot.getY()) <= 1;
+            }
+            if (open) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void sprout(ServerLevel level, Map<BlockPos, BlockState> tiles, List<Change> out, InvasionData.Hold hold, Attacker kind, RandomSource random, BlockPos foot, Vec3 towards, int height, double thick) {
+        final double start = Math.sqrt(foot.distSqr(hold.graft)) / 2;
+        int i = 0;
+        for (Map.Entry<BlockPos, BlockState> e : Growths.grow(kind, random, foot, towards, height, thick).entrySet()) {
+            final BlockPos pos = e.getKey();
+            i++;
+            if (!tiles.containsKey(pos) && RiftWorld.here(level, pos) && level.getBlockState(pos).isAir()) {
+                out.add(new Change(pos, level.getBlockState(pos), e.getValue(), start + 1 + i * 0.02));
+            }
+        }
     }
 
     /** Rend quelques blocs, du plus loin au plus pres ; vrai quand tout est rendu. */

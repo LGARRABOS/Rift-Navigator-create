@@ -518,7 +518,7 @@ fixSlabs();
         const b = g.name(x, y, z); if (b) W.put(x + O[0], y + O[1], z + O[2], '!' + b, g.props(x, y, z), g.nbt.get(i) || null); else W.air(x + O[0], y + O[1], z + O[2]);
     }
     // le site de coupe attend son service (du bois) : sans lui, il ne doit pas etre attaque
-    const ATTENTE = ['lumber'], quarters = carte.liste.filter((q) => !ATTENTE.includes(q.id)).map((q) => ({ id: q.id, service: q.service, box: [...mv(q.box.slice(0, 3)), ...mv(q.box.slice(3))], mask: q.mask, heart: mv(q.heart), useful: q.useful.map(mv), arrivals: q.arrivals.map(mv), gates: q.gates.map(mv), stronghold: { box: [...mv(q.stronghold.box.slice(0, 3)), ...mv(q.stronghold.box.slice(3))], graft: mv(q.stronghold.graft), door: mv(q.stronghold.door) } }));
+    const ATTENTE = [], quarters = carte.liste.filter((q) => !ATTENTE.includes(q.id)).map((q) => ({ id: q.id, service: q.service, box: [...mv(q.box.slice(0, 3)), ...mv(q.box.slice(3))], mask: q.mask, heart: mv(q.heart), useful: q.useful.map(mv), arrivals: q.arrivals.map(mv), gates: q.gates.map(mv), stronghold: { box: [...mv(q.stronghold.box.slice(0, 3)), ...mv(q.stronghold.box.slice(3))], graft: mv(q.stronghold.graft), door: mv(q.stronghold.door) } }));
     const DIR = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift', 'village');
     fs.mkdirSync(DIR, { recursive: true });
     fs.writeFileSync(path.join(DIR, 'quarters.json'), JSON.stringify({ proof: { pos: mv(carte.preuve.p), block: carte.preuve.b }, quarters }, null, 1).replace(/\[\s+(-?\d+(?:,\s+-?\d+)*)\s+\]/g, (m, l) => '[' + l.replace(/\s+/g, ' ') + ']') + '\n');

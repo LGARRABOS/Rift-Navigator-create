@@ -2,11 +2,13 @@ package fr.luc.therift.dimension.content;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.RiftDimension;
+import fr.luc.therift.dimension.village.QuarterPostBlock;
 import fr.luc.therift.dimension.village.QuarterServices;
 import fr.luc.therift.dimension.village.ServiceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
@@ -24,6 +26,11 @@ public final class QuarterContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
     private static final Map<String, DeferredBlock<ServiceBlock>> BY_SERVICE = new LinkedHashMap<>();
 
+    /** Borne d'entree d'un quartier. */
+    public static final DeferredBlock<QuarterPostBlock> POST = BLOCKS.registerBlock("quarter_post", QuarterPostBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
+            .strength(-1, 3_600_000).sound(SoundType.POLISHED_DEEPSLATE).lightLevel(state -> state.getValue(QuarterPostBlock.HALF) == DoubleBlockHalf.UPPER ? 11 : 0)
+            .noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
+
     static {
         add(QuarterServices.SALVAGE, "salvage_crates", SoundType.WOOD, 0);
         add(QuarterServices.LOOKOUT, "watch_bell", SoundType.METAL, 0);
@@ -31,6 +38,7 @@ public final class QuarterContent {
         add(QuarterServices.TRADE, "barter_counter", SoundType.WOOD, 8);
         add(QuarterServices.FORECAST, "observatory_eyepiece", SoundType.COPPER, 6);
         add(QuarterServices.HEALING, "healing_crystal", SoundType.AMETHYST, 13);
+        add(QuarterServices.TIMBER, "timber_stack", SoundType.WOOD, 5);
         add(QuarterServices.MEAL, "common_pot", SoundType.COPPER, 9);
     }
 
@@ -48,6 +56,10 @@ public final class QuarterContent {
     public static Block block(String service) {
         final DeferredBlock<ServiceBlock> block = BY_SERVICE.get(service);
         return block == null ? null : block.get();
+    }
+
+    public static Block[] all() {
+        return BY_SERVICE.values().stream().map(DeferredBlock::get).toArray(Block[]::new);
     }
 
     public static void register(IEventBus modBus) {

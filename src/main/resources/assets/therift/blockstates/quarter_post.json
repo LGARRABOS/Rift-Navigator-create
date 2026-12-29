@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "axis=x,half=lower,mark=0": {
+      "model": "therift:block/quarter_post_lower"
+    },
+    "axis=x,half=lower,mark=1": {
+      "model": "therift:block/quarter_post_lower"
+    },
+    "axis=x,half=lower,mark=2": {
+      "model": "therift:block/quarter_post_lower"
+    },
+    "axis=x,half=upper,mark=0": {
+      "model": "therift:block/quarter_post_upper"
+    },
+    "axis=x,half=upper,mark=1": {
+      "model": "therift:block/quarter_post_upper"
+    },
+    "axis=x,half=upper,mark=2": {
+      "model": "therift:block/quarter_post_upper_taken"
+    },
+    "axis=z,half=lower,mark=0": {
+      "model": "therift:block/quarter_post_lower",
+      "y": 90
+    },
+    "axis=z,half=lower,mark=1": {
+      "model": "therift:block/quarter_post_lower",
+      "y": 90
+    },
+    "axis=z,half=lower,mark=2": {
+      "model": "therift:block/quarter_post_lower",
+      "y": 90
+    },
+    "axis=z,half=upper,mark=0": {
+      "model": "therift:block/quarter_post_upper",
+      "y": 90
+    },
+    "axis=z,half=upper,mark=1": {
+      "model": "therift:block/quarter_post_upper",
+      "y": 90
+    },
+    "axis=z,half=upper,mark=2": {
+      "model": "therift:block/quarter_post_upper_taken",
+      "y": 90
+    }
+  }
+}

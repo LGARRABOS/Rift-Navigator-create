@@ -23,6 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -41,8 +42,12 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -78,12 +83,12 @@ public final class Invasion {
     private static final int DESERTED = 600;
     /** Repit apres la forge rallumee. */
     private static final int GRACE = 12_000;
-    private static final int SPAWN_EVERY = 14, FIELD_EVERY = 200;
+    private static final int SPAWN_EVERY = 12, SHUT_AFTER = 50, FIELD_EVERY = 200;
     /** Chasse : chemin refait plus souvent, la proie bouge ; un chasseur sans proie en vue depuis ce temps est rapproche par la faille. */
     private static final int TRACK_EVERY = 60, LOST = 400;
     /** Autour du dirigeable ; le marche et la carriere en depassent, d'ou {@link #inVillage}. */
     private static final double VILLAGE = 125;
-    private static final int MOST_PLAYERS = 4;
+    static final int MOST_PLAYERS = 4;
     /** Monstres en plus : par defenseur au-dela du premier, a l'attaque puis parmi les gardes ; par donjon battu de plus que prevu. */
     private static final double PER_PLAYER = 0.5, GUARDS_PER_PLAYER = 0.25, PER_DUNGEON = 0.1;
     private static final TicketType<BlockPos> TICKET = TicketType.create("therift_invasion", BlockPos::compareTo, 60);
@@ -109,7 +114,9 @@ public final class Invasion {
         FlowField fresh;
         /** Vagues deja lancees. */
         int wave;
-        long nextWave, nextSpawn, plantedAt;
+        long nextWave, nextSpawn, plantedAt, announced;
+        /** La breche s'est gonflee pour le prochain monstre. */
+        boolean swollen;
         int deserted;
         /** Defenseurs actifs et dernier donjon battu, mesures a chaque vague. */
         int players = 1, progress;
@@ -127,8 +134,6 @@ public final class Invasion {
     private static Attack attack;
     /** Une seule chance par phase sombre. */
     private static long rolled = -1;
-    /** Quartier pris : controles de suite ou aucun garde n'a ete vu. */
-    private static final Map<String, Integer> UNGUARDED = new HashMap<>();
 
     private Invasion() {
     }
@@ -140,11 +145,17 @@ public final class Invasion {
             }
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Invasion::onJoin);
+        NeoForge.EVENT_BUS.addListener(Invasion::onHurt);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (CanPlayerSleepEvent event) -> {
             if (attack != null && event.getProblem() == null && RiftWorld.isRift(event.getLevel()) && inVillage(event.getEntity())) {
                 event.setProblem(Player.BedSleepingProblem.NOT_SAFE);
             }
         });
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, (LivingDropsEvent event) -> event.setCanceled(event.isCanceled() || Invader.worthless(event.getEntity())));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, (LivingExperienceDropEvent event) -> event.setCanceled(event.isCanceled() || Invader.worthless(event.getEntity())));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> District.forget(event.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent event) -> District.forget(event.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> District.forget(event.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> {
             final ServerLevel rift = event.getServer().getLevel(RiftWorld.LEVEL);
             if (rift != null && attack != null) {
@@ -154,7 +165,8 @@ public final class Invasion {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             attack = null;
             rolled = -1;
-            UNGUARDED.clear();
+            Siege.clear();
+            District.clear();
             Defenders.clear();
             Occupation.clear();
         });
@@ -165,6 +177,31 @@ public final class Invasion {
     /** Ce quartier rend-il son service ? */
     public static boolean isFree(ServerLevel level, String quarter) {
         return !InvasionData.get(level).held.containsKey(quarter);
+    }
+
+    static District.Status statusOf(ServerLevel level, Quarter quarter) {
+        final InvasionData data = InvasionData.get(level);
+        final InvasionData.Hold hold = data.held.get(quarter.id());
+        final int wait = QuarterServices.wait(level, quarter);
+        if (hold != null && !hold.freed) {
+            final BlockState graft = RiftWorld.here(level, hold.graft) ? level.getBlockState(hold.graft) : Blocks.AIR.defaultBlockState();
+            final boolean bare = graft.is(InvasionContent.GRAFT.get()) && graft.getValue(GraftBlock.HOLD) == GraftBlock.Hold.BARE;
+            return new District.Status(bare ? District.State.EXPOSED : District.State.TAKEN, hold.attacker, 0, 0, Math.round(hold.life * 100) / 100f, hold.graft, false, 0);
+        }
+        final Attack a = attack;
+        // la Reine ne vise pas un quartier, mais les joueurs
+        if (a != null && a.quarter == quarter && !a.attacker.hunts()) {
+            if (data.planted != null) {
+                return new District.Status(District.State.CAPTURING, a.attacker, a.plantedAt, a.plantedAt + GROWS, 0, data.planted, false, 0);
+            }
+            if (a.wave > 0) {
+                return new District.Status(District.State.ATTACKED, a.attacker, 0, 0, a.wave, a.field.goal, false, 0);
+            }
+            if (a.forced || QuarterServices.works(level, QuarterServices.LOOKOUT)) {
+                return new District.Status(District.State.ALERT, a.attacker, a.announced, a.begins, 0, quarter.heart(), wait == 0, Math.max(0, wait));
+            }
+        }
+        return new District.Status(District.State.CALM, null, 0, 0, 0, quarter.heart(), wait == 0, Math.max(0, wait));
     }
 
     /** Quartier vise en ce moment, des l'alerte. */
@@ -179,7 +216,7 @@ public final class Invasion {
     }
 
     static boolean owns(InvasionRift rift) {
-        return attack != null && attack.rifts.contains(rift);
+        return attack != null && attack.rifts.contains(rift) || Siege.owns(rift);
     }
 
     @Nullable
@@ -187,7 +224,7 @@ public final class Invasion {
         return attack == null || attack.rifts.isEmpty() ? null : BlockPos.containing(attack.rifts.getFirst().mouth());
     }
 
-    private static boolean inVillage(Entity entity) {
+    static boolean inVillage(Entity entity) {
         return entity.getY() > RiftWorld.VILLAGE.getY() - 50 && (entity.position().subtract(Vec3.atCenterOf(RiftWorld.VILLAGE)).horizontalDistance() < VILLAGE
                 || Quarter.all().stream().anyMatch(q -> q.area().inflate(24).contains(entity.position())));
     }
@@ -216,9 +253,11 @@ public final class Invasion {
             }
         }
         if (now % 20 == 0) {
-            data.held.forEach((id, hold) -> guard(level, id, hold));
+            data.held.forEach((id, hold) -> Siege.watch(level, id, hold));
         }
+        Siege.tick(level);
         Occupation.tick(level, data);
+        District.tick(level);
     }
 
     private static void watch(ServerLevel level, InvasionData data, long now) {
@@ -267,6 +306,7 @@ public final class Invasion {
         if (!attacker.hunts()) {
             Occupation.prepare(level, quarter);
         }
+        attack.announced = level.getGameTime();
         TheRift.LOGGER.info("Invasion : {} vise {} dans {} s", attacker, quarter.id(), alert / 20);
         return true;
     }
@@ -448,7 +488,7 @@ public final class Invasion {
             at = p;
         }
         if (at != null) {
-            a.rifts.add(InvasionRift.crack(level, Vec3.atBottomCenterOf(at), Vec3.atBottomCenterOf(a.field.goal), a.attacker.color));
+            a.rifts.add(InvasionRift.crack(level, Vec3.atBottomCenterOf(at), Vec3.atBottomCenterOf(a.field.goal), a.attacker));
         }
     }
 
@@ -500,33 +540,51 @@ public final class Invasion {
     }
 
     private static void spawn(ServerLevel level, Attack a, long now) {
+        if (a.arriving.isEmpty() && now == a.nextSpawn + SHUT_AFTER) {
+            // tous dehors : elles se referment jusqu'a la prochaine vague
+            a.rifts.forEach(InvasionRift::rest);
+        }
         if (a.arriving.isEmpty() || now < a.nextSpawn || a.rifts.isEmpty()) {
             return;
         }
-        a.nextSpawn = now + SPAWN_EVERY;
-        final Arrival next = a.arriving.poll();
+        final Arrival next = a.arriving.peek();
         final InvasionRift rift = a.rifts.get(next.rift % a.rifts.size());
-        Vec3 at = rift.mouth();
-        if (!next.unit.walks()) {
-            // elle ne marche pas : la faille la fait surgir a portee du coeur
-            final BlockPos near = a.field.pick(level.random, 6, 14);
-            at = near == null ? at : Vec3.atBottomCenterOf(near);
+        if (next.unit.walks() && !a.swollen) {
+            if (rift.ready()) {
+                rift.swell();
+                a.swollen = true;
+                a.nextSpawn = now + InvasionRift.SWELL;
+            }
+            return;
         }
-        final Mob mob = create(level, next.unit, at, rift.getYRot());
+        a.swollen = false;
+        a.arriving.poll();
+        a.nextSpawn = now + SPAWN_EVERY;
+        // celle qui ne marche pas surgit a portee du coeur
+        final BlockPos near = next.unit.walks() ? null : a.field.pick(level.random, 6, 14);
+        final Mob mob = create(level, next.unit, near == null ? rift.mouth() : Vec3.atBottomCenterOf(near), rift.getYRot());
         if (mob == null) {
             return;
+        }
+        if (near == null) {
+            final Vec3 at = rift.birth(mob);
+            mob.moveTo(at.x, at.y, at.z, rift.getYRot(), 0);
         }
         Invader.enlist(mob, a.quarter.id(), a.attacker.hunts() ? Invader.Role.HUNTER : next.carrier ? Invader.Role.CARRIER : Invader.Role.FIGHTER, null);
         Invader.strengthen(mob, a.attacker.excess(a.progress));
         if (level.addFreshEntity(mob)) {
             a.alive.add(mob.getUUID());
-            level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), at.x, at.y + 0.8, at.z, 14, 0.5, 0.6, 0.5, 0.05);
+            if (near == null) {
+                rift.emerge(mob);
+            } else {
+                level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), mob.getX(), mob.getY() + 0.8, mob.getZ(), 14, 0.5, 0.6, 0.5, 0.05);
+            }
             sound(level, mob.blockPosition(), SoundEvents.CHORUS_FLOWER_GROW, 1.5f, 0.6f);
         }
     }
 
     @Nullable
-    private static Mob create(ServerLevel level, Attacker.Unit unit, Vec3 at, float yaw) {
+    static Mob create(ServerLevel level, Attacker.Unit unit, Vec3 at, float yaw) {
         final Mob mob = unit.type().get().create(level);
         if (mob != null) {
             mob.moveTo(at.x, at.y, at.z, yaw, 0);
@@ -537,7 +595,7 @@ public final class Invasion {
 
     // ------------------------------------------------------------------ la greffe
 
-    private static BlockState graft(Attacker attacker, GraftBlock.Hold hold) {
+    static BlockState graft(Attacker attacker, GraftBlock.Hold hold) {
         return InvasionContent.GRAFT.get().defaultBlockState().setValue(GraftBlock.KIND, attacker).setValue(GraftBlock.HOLD, hold);
     }
 
@@ -602,7 +660,7 @@ public final class Invasion {
         });
     }
 
-    private static void burst(ServerLevel level, BlockPos pos) {
+    static void burst(ServerLevel level, BlockPos pos) {
         level.sendParticles(ParticleContent.SAP_GLOW.get(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 40, 0.4, 0.4, 0.4, 0.15);
         sound(level, pos, SoundEvents.CHORUS_FLOWER_DEATH, 2.5f, 0.6f);
     }
@@ -664,11 +722,12 @@ public final class Invasion {
         take(level, data, a.quarter, a.attacker, at, a.players, a.progress);
     }
 
-    private static void take(ServerLevel level, InvasionData data, Quarter quarter, Attacker attacker, BlockPos at, int players, int progress) {
+    private static void take(ServerLevel level, InvasionData data, Quarter quarter, Attacker attacker, BlockPos heart, int players, int progress) {
+        final BlockPos at = seat(level, quarter, heart);
         final InvasionData.Hold hold = new InvasionData.Hold(attacker, at.immutable());
         data.held.put(quarter.id(), hold);
         data.setDirty();
-        UNGUARDED.remove(quarter.id());
+        Siege.begin(quarter.id());
         level.setBlock(at, graft(attacker, GraftBlock.Hold.GUARDED), Block.UPDATE_ALL);
         final FlowField around = new FlowField(level, at);
         around.advance(400);
@@ -680,42 +739,28 @@ public final class Invasion {
             final BlockPos post = around.pick(level.random, 2, 8);
             final Mob mob = create(level, unit, Vec3.atBottomCenterOf(post == null ? at.above() : post), level.random.nextFloat() * 360);
             if (mob != null) {
+                Invader.enlist(mob, quarter.id(), leader ? Invader.Role.LEADER : Invader.Role.GUARD, at);
+                Invader.strengthen(mob, attacker.excess(progress));
                 if (leader) {
                     attacker.lead(mob);
                     leader = false;
                 }
-                Invader.enlist(mob, quarter.id(), Invader.Role.GUARD, at);
-                Invader.strengthen(mob, attacker.excess(progress));
                 level.addFreshEntity(mob);
             }
         }
         Occupation.take(level, quarter, hold);
     }
 
-    /** Un quartier pris : la greffe cede quand le dernier garde est tombe. */
-    private static void guard(ServerLevel level, String id, InvasionData.Hold hold) {
-        final Quarter quarter = Quarter.byId(id);
-        if (hold.freed || quarter == null || !level.isPositionEntityTicking(hold.graft) || !level.areEntitiesLoaded(ChunkPos.asLong(hold.graft))) {
-            return;
+    /** Le batiment ou l'envahisseur s'installe ; mure ou absent : la place du coeur. */
+    private static BlockPos seat(ServerLevel level, Quarter quarter, BlockPos heart) {
+        final Quarter.Stronghold hold = quarter.stronghold();
+        if (hold == null || !RiftWorld.here(level, hold.graft()) || !level.getBlockState(hold.graft()).canBeReplaced()) {
+            return heart;
         }
-        final BlockState state = level.getBlockState(hold.graft);
-        if (!state.is(InvasionContent.GRAFT.get())) {
-            level.setBlock(hold.graft, graft(hold.attacker, GraftBlock.Hold.GUARDED), Block.UPDATE_ALL);
-            return;
+        if (level.getBlockState(heart).is(InvasionContent.GRAFT.get())) {
+            level.setBlock(heart, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
-        if (level.random.nextInt(3) == 0) {
-            level.sendParticles(ParticleContent.SAP_GLOW.get(), hold.graft.getX() + 0.5, hold.graft.getY() + 1, hold.graft.getZ() + 0.5, 3, 0.4, 0.4, 0.4, 0.02);
-        }
-        if (state.getValue(GraftBlock.HOLD) != GraftBlock.Hold.GUARDED || !level.hasNearbyAlivePlayer(hold.graft.getX(), hold.graft.getY(), hold.graft.getZ(), 40)) {
-            return;
-        }
-        final boolean guarded = !level.getEntitiesOfClass(Mob.class, quarter.area().inflate(16), m -> m.isAlive() && Invader.guards(m, id)).isEmpty();
-        if (guarded) {
-            UNGUARDED.remove(id);
-        } else if (UNGUARDED.merge(id, 1, Integer::sum) >= 3) {
-            level.setBlock(hold.graft, graft(hold.attacker, GraftBlock.Hold.BARE), Block.UPDATE_ALL);
-            burst(level, hold.graft);
-        }
+        return hold.graft();
     }
 
     private static void free(ServerLevel level, InvasionData data, String id, InvasionData.Hold hold) {
@@ -725,6 +770,7 @@ public final class Invasion {
         final Quarter quarter = Quarter.byId(id);
         if (quarter != null) {
             tell(level, "invasion_freed", quarter.displayName());
+            Siege.rout(level, quarter, hold);
         }
         for (ServerPlayer player : defenders(level)) {
             if (player.position().closerThan(Vec3.atCenterOf(hold.graft), 40)) {
@@ -747,6 +793,13 @@ public final class Invasion {
 
     // ------------------------------------------------------------------ divers
 
+    /** Le decor pousse autour d'eux : ni un mur ni une chute ne doit tuer un garde, et surtout pas le chef, a la place des joueurs. */
+    private static void onHurt(LivingIncomingDamageEvent event) {
+        if (Invader.role(event.getEntity()) != null && (event.getSource().is(DamageTypes.IN_WALL) || event.getSource().is(DamageTypes.CRAMMING) || event.getSource().is(DamageTypes.FALL))) {
+            event.setCanceled(true);
+        }
+    }
+
     private static void onJoin(EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !event.loadedFromDisk() || !(event.getEntity() instanceof Mob mob)) {
             return;
@@ -755,7 +808,7 @@ public final class Invasion {
         if (role == null) {
             return;
         }
-        if (role != Invader.Role.GUARD) {
+        if (role != Invader.Role.GUARD && role != Invader.Role.LEADER) {
             // reste d'une attaque terminee ; un envahisseur de l'attaque en cours, lui, retrouve ses buts
             if (attack == null || !attack.alive.contains(mob.getUUID())) {
                 event.setCanceled(true);
@@ -793,25 +846,49 @@ public final class Invasion {
             out.append("\n- ").append(q.id()).append(" (").append(q.service()).append("): ").append(hold == null ? "free"
                     : (hold.freed ? "being restored, " : "taken by " + hold.attacker + ", ") + hold.originals.size() + " blocks changed");
         }
+        data.held.forEach((id, hold) -> out.append(Siege.describe(level, id, hold)));
         return out.toString();
     }
 
-    static boolean start(ServerLevel level, Quarter quarter, Attacker attacker) {
-        return attack == null && isFree(level, quarter.id()) && begin(level, quarter, attacker, SHORT_ALERT, true);
+    /** Pourquoi la commande est refusee, ou {@code null}. */
+    @Nullable
+    private static String refusal(ServerLevel level, Quarter quarter) {
+        if (attack != null) {
+            return "An attack is already running on " + attack.quarter.id() + ": wait for its end, or /rift invasion stop";
+        }
+        final InvasionData.Hold hold = InvasionData.get(level).held.get(quarter.id());
+        if (hold != null) {
+            return quarter.id() + (hold.freed ? " is still being restored" : " is already taken: choose another quarter, or /rift invasion free " + quarter.id());
+        }
+        if (!RiftWorld.here(level, quarter.heart())) {
+            return "The heart of " + quarter.id() + " is not loaded: come closer to " + quarter.heart().toShortString();
+        }
+        return goal(level, quarter) == null ? "The heart of " + quarter.id() + " cannot be reached on foot" : null;
+    }
+
+    @Nullable
+    static String start(ServerLevel level, Quarter quarter, Attacker attacker) {
+        final String refusal = refusal(level, quarter);
+        if (refusal == null) {
+            begin(level, quarter, attacker, SHORT_ALERT, true);
+        }
+        return refusal;
     }
 
     static void stop(ServerLevel level) {
         end(level);
     }
 
-    static boolean seize(ServerLevel level, Quarter quarter, Attacker attacker) {
-        final BlockPos at = goal(level, quarter);
-        if (attack != null || at == null || !isFree(level, quarter.id())) {
-            return false;
+    @Nullable
+    static String seize(ServerLevel level, Quarter quarter, Attacker attacker) {
+        final String refusal = refusal(level, quarter);
+        final BlockPos at = refusal == null ? goal(level, quarter) : null;
+        if (at == null) {
+            return refusal;
         }
         final List<ServerPlayer> ready = Defenders.ready(level, defenders(level));
         take(level, InvasionData.get(level), quarter, attacker, at, Math.clamp(ready.size(), 1, MOST_PLAYERS), Defenders.progress(ready));
-        return true;
+        return null;
     }
 
     static boolean release(ServerLevel level, String id) {
@@ -823,7 +900,7 @@ public final class Invasion {
         level.setBlock(hold.graft, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         final Quarter quarter = Quarter.byId(id);
         if (quarter != null) {
-            level.getEntitiesOfClass(Mob.class, quarter.area().inflate(16), m -> Invader.guards(m, id)).forEach(Invader::vanish);
+            level.getEntitiesOfClass(Mob.class, quarter.area().inflate(16), m -> Invader.belongs(m, id)).forEach(Invader::vanish);
         }
         free(level, data, id, hold);
         return true;

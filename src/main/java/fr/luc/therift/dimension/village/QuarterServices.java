@@ -3,6 +3,7 @@ package fr.luc.therift.dimension.village;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.QuarterContent;
 import fr.luc.therift.dimension.content.RiftPulse;
+import fr.luc.therift.dimension.invasion.District;
 import fr.luc.therift.dimension.invasion.Invasion;
 import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.world.RiftWeather;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -63,7 +65,7 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class QuarterServices {
     public static final String SALVAGE = "salvage", LOOKOUT = "lookout", REPAIR = "repair", TRADE = "trade", GROWTH = "growth", FORECAST = "forecast",
-            HEALING = "healing", ORE = "ore", MEAL = "meal";
+            HEALING = "healing", ORE = "ore", MEAL = "meal", TIMBER = "timber";
 
     private static final double NEAR = 80;
     /** Temps pour remettre a neuf un objet entierement use, en secondes. */
@@ -73,6 +75,7 @@ public final class QuarterServices {
     private static final int POT = 18, SERVING = 3, VARIED = 3, MEAL_TICKS = 12_000;
     private static final int RUIN_SEEN = 40;
     private static final ResourceKey<LootTable> CRATES = ResourceKey.create(Registries.LOOT_TABLE, TheRift.id("chests/village_crates"));
+    private static final ResourceKey<LootTable> TIMBERS = ResourceKey.create(Registries.LOOT_TABLE, TheRift.id("chests/village_timber"));
     private static final TagKey<Structure> RUINS = TagKey.create(Registries.STRUCTURE, TheRift.id("ruins"));
     private static final String[] VEINS = {"rift_iron_ore", "rift_iron_ore", "rift_iron_ore", "rift_iron_ore", "rift_copper_ore", "rift_copper_ore", "rift_zinc_ore",
             "rift_zinc_ore", "rift_gold_ore", "rift_redstone_ore", "rift_lapis_ore", "ember_crystal_ore", "ember_crystal_ore", "rich_rift_ore"};
@@ -148,6 +151,7 @@ public final class QuarterServices {
             if (level.players().stream().noneMatch(p -> quarter.area().inflate(NEAR).contains(p.position()))) {
                 continue;
             }
+            posts(level, quarter);
             final boolean free = Invasion.isFree(level, quarter.id());
             if (quarter.service().equals(ORE)) {
                 if (free) {
@@ -167,9 +171,50 @@ public final class QuarterServices {
         }
     }
 
+    /** Minutes avant que ce service revienne ; 0 s'il attend quelqu'un, -1 s'il est vide sans qu'il y ait rien a attendre. */
+    public static int wait(ServerLevel level, Quarter quarter) {
+        final ServiceData data = ServiceData.get(level);
+        return switch (quarter.service()) {
+            case SALVAGE -> data.crates < cycle(level) ? 0 : minutes(RiftPulse.PERIOD - Math.floorMod(RiftPulse.time(level), RiftPulse.PERIOD));
+            case TIMBER -> data.timber < cycle(level) ? 0 : minutes(RiftPulse.PERIOD - Math.floorMod(RiftPulse.time(level), RiftPulse.PERIOD));
+            case MEAL -> data.pot.size() >= SERVING ? 0 : -1;
+            default -> 0;
+        };
+    }
+
+    /** Bornes aux entrees d'un quartier, jamais a la place de ce qu'un joueur a mis la. */
+    private static void posts(ServerLevel level, Quarter quarter) {
+        final int mark = District.mark(level, quarter);
+        final Block block = QuarterContent.POST.get();
+        for (BlockPos pos : quarter.gates()) {
+            if (!RiftWorld.settled(level, pos.getX() >> 4, pos.getZ() >> 4)) {
+                continue;
+            }
+            final BlockState low = level.getBlockState(pos), high = level.getBlockState(pos.above());
+            if (low.is(block) && high.is(block)) {
+                if (high.getValue(QuarterPostBlock.MARK) != mark) {
+                    level.setBlock(pos.above(), high.setValue(QuarterPostBlock.MARK, mark), Block.UPDATE_ALL);
+                }
+                continue;
+            }
+            if (!low.is(block) && !free(low) || !high.is(block) && !free(high) || !free(level.getBlockState(pos.above(2)))) {
+                continue;
+            }
+            final BlockPos to = quarter.heart().subtract(pos);
+            final BlockState post = block.defaultBlockState().setValue(QuarterPostBlock.AXIS, Math.abs(to.getX()) > Math.abs(to.getZ()) ? Direction.Axis.X : Direction.Axis.Z);
+            level.setBlock(pos, post.setValue(QuarterPostBlock.HALF, DoubleBlockHalf.LOWER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            level.setBlock(pos.above(), post.setValue(QuarterPostBlock.HALF, DoubleBlockHalf.UPPER).setValue(QuarterPostBlock.MARK, mark), Block.UPDATE_ALL);
+        }
+    }
+
+    private static boolean free(BlockState state) {
+        return state.canBeReplaced() && state.getFluidState().isEmpty();
+    }
+
     private static int stage(ServerLevel level, ServiceData data, String service) {
         return switch (service) {
             case SALVAGE -> data.crates < cycle(level) ? 1 : 0;
+            case TIMBER -> data.timber < cycle(level) ? 3 : 1 + (int) (2L * Math.floorMod(RiftPulse.time(level), RiftPulse.PERIOD) / RiftPulse.PERIOD);
             case MEAL -> Mth.positiveCeilDiv(data.pot.size() * 3, POT);
             default -> 1;
         };
@@ -243,6 +288,7 @@ public final class QuarterServices {
         if (free) {
             switch (quarter.service()) {
                 case SALVAGE -> salvage(player, data, pos, state);
+                case TIMBER -> timber(player, data, pos, state);
                 case LOOKOUT -> sound(level, pos, SoundEvents.BELL_BLOCK, 2, 1);
                 case REPAIR -> bench(player, data, pos);
                 case TRADE -> Bartering.open(player, pos, Component.translatable(state.getBlock().getDescriptionId()));
@@ -267,10 +313,32 @@ public final class QuarterServices {
         data.setDirty();
         level.setBlock(pos, state.setValue(ServiceBlock.STAGE, 0), Block.UPDATE_ALL);
         sound(level, pos, SoundEvents.BARREL_OPEN, 0.8f);
+        spill(player, pos, state, CRATES);
+    }
+
+    // ------------------------------------------------------------------ le site de coupe
+
+    private static void timber(ServerPlayer player, ServiceData data, BlockPos pos, BlockState state) {
+        final ServerLevel level = player.serverLevel();
+        final long cycle = cycle(level);
+        if (data.timber >= cycle) {
+            NoticePayload.show(player, "timber_empty", minutes(RiftPulse.PERIOD - Math.floorMod(RiftPulse.time(level), RiftPulse.PERIOD)));
+            return;
+        }
+        data.timber = cycle;
+        data.setDirty();
+        level.setBlock(pos, state.setValue(ServiceBlock.STAGE, 1), Block.UPDATE_ALL);
+        sound(level, pos, SoundEvents.WOOD_BREAK, 0.7f);
+        spill(player, pos, state, TIMBERS);
+    }
+
+    /** Verse le butin d'une table devant le bloc. */
+    private static void spill(ServerPlayer player, BlockPos pos, BlockState state, ResourceKey<LootTable> table) {
+        final ServerLevel level = player.serverLevel();
         final Vec3 out = Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(state.getValue(HorizontalDirectionalBlock.FACING).getNormal()).scale(0.8));
         final LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, out)
                 .withOptionalParameter(LootContextParams.THIS_ENTITY, player).create(LootContextParamSets.CHEST);
-        level.getServer().reloadableRegistries().getLootTable(CRATES).getRandomItems(params, stack -> {
+        level.getServer().reloadableRegistries().getLootTable(table).getRandomItems(params, stack -> {
             final ItemEntity item = new ItemEntity(level, out.x, out.y, out.z, stack);
             item.setDefaultPickUpDelay();
             level.addFreshEntity(item);

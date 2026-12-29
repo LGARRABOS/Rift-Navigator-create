@@ -37,6 +37,8 @@ final class ServiceData extends SavedData {
     boolean built;
     /** Dernier cycle ou les caisses ont ete videes. */
     long crates = NEVER;
+    /** Dernier cycle ou la pile de bois a ete prise. */
+    long timber = NEVER;
     long offers = NEVER;
     int[] uses = {};
     final Map<String, Long> veins = new HashMap<>();
@@ -54,6 +56,7 @@ final class ServiceData extends SavedData {
         final ServiceData data = new ServiceData();
         data.built = tag.getBoolean("built");
         data.crates = tag.getLong("crates");
+        data.timber = tag.contains("timber") ? tag.getLong("timber") : NEVER;
         data.offers = tag.getLong("offers");
         data.uses = tag.getIntArray("uses").clone();
         data.ruin = tag.getLong("ruin");
@@ -75,6 +78,7 @@ final class ServiceData extends SavedData {
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("built", built);
         tag.putLong("crates", crates);
+        tag.putLong("timber", timber);
         tag.putLong("offers", offers);
         tag.putIntArray("uses", uses.clone());
         tag.putLong("ruin", ruin);
