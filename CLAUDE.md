@@ -1763,6 +1763,10 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - **À vérifier à la fin** (Luc accepte que ça bloque pendant les tests) : pas encore de clé en survie pour la forêt ni l'abîme ; forêt fermée = presque plus
        de cristaux de faille, donc pas de planeur, ni de redstone ; victoires d'avant pas comptées. Battement de cœur : son du Warden de Minecraft, en attendant un son à nous.
      - Tests : `C:\Users\garra\work\rift-barriere` (`lance.sh <monde>`, `GazeBot.java`, `g2.py` à `g17.py`).
+   - **Nuages de faille loin du sol (29 décembre 2026, signalé par Luc ; mesuré au serveur, graine du serveur de test, pas vu en jeu ; zones jamais explorées seulement)** : ils étaient posés comme
+     un filon (`minecraft:ore`) dans l'air. **Piège** : Minecraft ne pose un filon que si son bas est sous la surface ; tous les nuages finissaient donc au ras du sol, contre une falaise ou dans une
+     grotte. `world/RiftCloudFeature` les remonte à une douzaine de blocs au moins au-dessus de la terre ; au-dessus du vide, hauteur inchangée. Réglages `CLOUD_*` de `make_rift_world.py`, nombre total comme
+     avant. Les cristaux flottants (`floating_crystals`) ont le même défaut, pas corrigé. Nuages du temple et des récifs non concernés.
    - **Dessous des îles géantes et grottes (23 décembre 2026, demandes de Luc : « seul le centre a de la profondeur »,
      « ça manque de grottes »)** : dans `make_rift_world.py`, `giant_under` (= clamp(6 x giant), 1 dès un sixième du rayon)
      ajoute à `thickness` 34 blocs ± les grands lobes du bruit `underside_big` et des pointes ; fond limité par

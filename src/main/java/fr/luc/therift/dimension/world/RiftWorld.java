@@ -161,6 +161,9 @@ public final class RiftWorld {
             FEATURES.register("ruin", () -> new RuinFeature(RuinFeature.Config.CODEC));
     public static final DeferredHolder<Feature<?>, BiomeRuinFeature> BIOME_RUIN_FEATURE =
             FEATURES.register("biome_ruin", () -> new BiomeRuinFeature(BiomeRuinFeature.Config.CODEC));
+    /** Nuages de faille, toujours loin de tout relief, voir {@link RiftCloudFeature}. */
+    public static final DeferredHolder<Feature<?>, RiftCloudFeature> RIFT_CLOUD_FEATURE =
+            FEATURES.register("rift_cloud", () -> new RiftCloudFeature(RiftCloudFeature.Config.CODEC));
     /** Filons de minerai poses contre l'air (grottes, falaises, dessous des iles), voir {@link ExposedOreFeature}. */
     public static final DeferredHolder<Feature<?>, ExposedOreFeature> EXPOSED_ORE_FEATURE =
             FEATURES.register("exposed_ore", () -> new ExposedOreFeature(

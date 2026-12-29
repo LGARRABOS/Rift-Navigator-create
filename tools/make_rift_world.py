@@ -551,11 +551,14 @@ for name, counts in ORE_COUNTS.items():
 add_feature('underground_ores', feature('ore_rich_rift_extra', 'minecraft:ore', ore(block('rich_rift_ore'), 8),
                                         uniform_height(6), 'ore_rich_rift_extra'), A)
 
-# Nuages-tremplins et cristaux flottants : blobs de minerai poses dans l'air
-add_feature('underground_decoration', feature('rift_clouds', 'minecraft:ore', in_air(block('rift_cloud'), 48),
-                                              uniform_height(1, 60, 190, rarity=2)), P, C, I)
-add_feature('underground_decoration', feature('rift_clouds_reefs', 'minecraft:ore', in_air(block('rift_cloud'), 48),
-                                              uniform_height(1, 60, 190, rarity=3)), R)
+# Nuages-tremplins : therift:rift_cloud, jamais au ras du sol ni contre un relief (Luc, 29/12). Un filon minecraft:ore ne
+# se pose que si son bas est sous la surface : tous les nuages etaient donc colles au terrain.
+CLOUD_CLEARANCE = 14  # air entre le sol et le bas du nuage
+CLOUD_LAND, CLOUD_VOID = 0.24, 0.18  # part des essais gardes au-dessus de la terre et du vide : 18 a 29 nuages par 256 x 256, comme avant
+CLOUD = {'clearance': CLOUD_CLEARANCE, 'land_chance': CLOUD_LAND, 'void_chance': CLOUD_VOID}
+add_feature('underground_decoration', feature('rift_clouds', f'{NS}:rift_cloud', CLOUD, uniform_height(1, 60, 190, rarity=2)), P, C, I)
+add_feature('underground_decoration', feature('rift_clouds_reefs', f'{NS}:rift_cloud', CLOUD, uniform_height(1, 60, 190, rarity=3)), R)
+# Cristaux flottants : blobs de minerai poses dans l'air
 add_feature('underground_decoration', feature('floating_crystals', 'minecraft:ore', in_air(block('floating_crystal'), 5),
                                               uniform_height(3, 50, 190)), C, A)
 

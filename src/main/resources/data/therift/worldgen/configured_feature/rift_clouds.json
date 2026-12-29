@@ -1,18 +1,8 @@
 {
-  "type": "minecraft:ore",
+  "type": "therift:rift_cloud",
   "config": {
-    "targets": [
-      {
-        "target": {
-          "predicate_type": "minecraft:block_match",
-          "block": "minecraft:air"
-        },
-        "state": {
-          "Name": "therift:rift_cloud"
-        }
-      }
-    ],
-    "size": 48,
-    "discard_chance_on_air_exposure": 0.0
+    "clearance": 14,
+    "land_chance": 0.24,
+    "void_chance": 0.18
   }
 }
