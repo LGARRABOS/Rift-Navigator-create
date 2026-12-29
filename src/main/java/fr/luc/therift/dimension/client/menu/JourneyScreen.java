@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.world.RiftWorld;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -36,21 +37,20 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
-import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Ecran des succes de The Rift : l'aventure est une carte du voyage, les deux autres onglets sont des branches libres (maquette validee par
- * Luc, 29 decembre 2026). Tout est place dans un cadre de 1920 x 1080 agrandi ou reduit a la fenetre, en vrais pixels : la taille d'interface
+ * Ecran des succes de The Rift (demandes de Luc, 29 decembre 2026) : l'aventure est une carte des lieux, chacun ouvre sa page avec ses succes ; les
+ * deux autres onglets n'ont qu'une page. Tout est place dans un cadre de 1920 x 1080 agrandi ou reduit a la fenetre, en vrais pixels : la taille d'interface
  * de Minecraft ne change rien. Contenu : {@link Journey}. Les succes eux-memes restent ceux de Minecraft.
  */
 public final class JourneyScreen extends FrameScreen implements ClientAdvancements.Listener {
-    private static final float CLOSE_UP = 1.62f, LABEL = 56;
+    private static final float LABEL = 56;
 
     private enum State {DONE, NEXT, TODO, SECRET}
 
     /** Gardes d'une ouverture a l'autre : onglet, et succes dont la lumiere a deja parcouru le chemin. */
-    private static int lastTab;
+    private static String lastTab;
     private static final Set<ResourceLocation> SEEN = new HashSet<>();
 
     private final ClientAdvancements advancements;
@@ -63,10 +63,12 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
     private Journey journey;
     private Journey.Tab tab;
     private Journey.Node selected, hovered, next;
-    /** Vue : milieu et agrandissement, actuels et voulus. */
-    private float camX = W / 2, camY = H / 2, zoom = 1, toX = W / 2, toY = H / 2, toZoom = 1, sheet;
+    /** Lieu ouvert (null : la carte), celui dont l'ile est dessinee en grand, celui sous la souris ou choisi au clavier. */
+    private Journey.Place place, large, hoveredPlace, focus;
+    /** Milieu de la vue, actuel et voulu ; passage de la carte (0) a la page (1) ; ouverture de la fiche. */
+    private float camX = W / 2, toX = W / 2, enter, sheet;
     private long last;
-    private boolean dragged;
+    private boolean pressed;
 
     public JourneyScreen(ClientAdvancements advancements, Screen parent) {
         super(Component.translatable("gui.advancements"));
@@ -76,7 +78,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
 
     static void forget() {
         SEEN.clear();
-        lastTab = 0;
+        lastTab = null;
     }
 
     @Override
@@ -89,13 +91,19 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
                 RiftMenu.journeyBroken(parent);
                 return;
             }
-            tab = journey.tabs.get(Mth.clamp(lastTab, 0, journey.tabs.size() - 1));
         }
         advancements.setListener(this);
+        tab = tabs().stream().filter(t -> t.id.equals(lastTab)).findFirst().orElse(tabs().getFirst());
         refresh();
     }
 
     // ------------------------------------------------------------------ succes
+
+    /** Avant la premiere entree dans The Rift, seule la navigation se joue : les autres pages n'existent pas encore (demande de Luc). */
+    private List<Journey.Tab> tabs() {
+        return RiftWorld.isRift(minecraft.player.level()) || Journey.done(progress.get(TheRift.id("adventure/root"))) ? journey.tabs
+                : journey.tabs.stream().filter(t -> t.id.equals("navigation")).toList();
+    }
 
     private boolean done(Journey.Node node) {
         return Journey.done(progress.get(node.id));
@@ -105,7 +113,12 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return done(node) ? State.DONE : node == next ? State.NEXT : node.secret ? State.SECRET : State.TODO;
     }
 
-    /** Prochaine etape, et lumiere qui parcourt le chemin des succes pas encore vus. */
+    /** Ce qui est dessine : la page du lieu ouvert, sinon l'onglet. */
+    private Journey.Tab view() {
+        return place == null ? tab : place.page();
+    }
+
+    /** Prochaine etape, et lumiere qui parcourt les lignes pas encore vues. */
     private void refresh() {
         next = null;
         if (tab == null) {
@@ -117,11 +130,20 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
                 break;
             }
         }
-        long at = Util.getMillis() + 250;
-        for (Journey.Trail trail : tab.trails) {
-            if (done(trail.to()) && SEEN.add(trail.to().id)) {
+        long at = Util.getMillis() + 350;
+        if (place == null && tab.map()) {
+            for (Journey.Place to : tab.places) {
+                if (open(to) && SEEN.add(road(to))) {
+                    lighting.put(road(to), at);
+                    at += 300;
+                }
+            }
+            return;
+        }
+        for (Journey.Trail trail : view().trails) {
+            if (joined(trail) && SEEN.add(trail.to().id)) {
                 lighting.put(trail.to().id, at);
-                at += trail.main() && tab.map() ? 260 : 90;
+                at += 110;
             }
         }
         if (next != null) {
@@ -129,10 +151,25 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    /** Part du chemin vers ce succes deja allumee, de 0 a 1. */
-    private float lit(Journey.Node node) {
-        final Long from = lighting.get(node.id);
-        return state(node) == State.DONE || node == next ? from == null ? 1 : Mth.clamp((Util.getMillis() - from) / 450f, 0, 1) : 0;
+    private static ResourceLocation road(Journey.Place to) {
+        return TheRift.id("road/" + to.id());
+    }
+
+    /** La route vers ce lieu s'allume quand les etapes du lieu d'avant sont faites. */
+    private boolean open(Journey.Place to) {
+        final int at = tab.places.indexOf(to);
+        return at > 0 && tab.group(tab.places.get(at - 1).id()).stream().allMatch(node -> !node.main || done(node));
+    }
+
+    /** Une ligne ne s'allume que depuis un succes obtenu : jamais de chemin eclaire qui part d'un succes manquant. */
+    private boolean joined(Journey.Trail trail) {
+        return done(trail.to()) && done(trail.from());
+    }
+
+    /** Part de la ligne deja allumee, de 0 a 1. */
+    private float lit(boolean on, ResourceLocation id) {
+        final Long from = lighting.get(id);
+        return !on ? 0 : from == null ? 1 : Mth.clamp((Util.getMillis() - from) / 450f, 0, 1);
     }
 
     @Override
@@ -173,57 +210,70 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
     // ------------------------------------------------------------------ vue
 
     private float sx(float x) {
-        return ww / 2f + (x - camX) * zoom * s;
+        return ww / 2f + (x - camX) * s;
     }
 
     private float sy(float y) {
-        return wh / 2f + (y - camY) * zoom * s;
-    }
-
-    private void whole() {
-        toX = W / 2;
-        toY = H / 2;
-        toZoom = 1;
+        return wh / 2f + (y - H / 2) * s;
     }
 
     private void select(Journey.Node node) {
         selected = node;
-        if (node == null) {
-            whole();
-            return;
+        // un succes que la fiche cacherait se decale a gauche
+        toX = W / 2 + (node == null ? 0 : Math.max(0, node.x - 1100));
+        if (node != null) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f + 0.05f * (node.rank % 5), 0.6f));
+            minecraft.getNarrator().sayNow(name(node).copy().append(". ").append(text(node)));
         }
-        final Journey.Place place = tab.place(node.group);
-        if (place != null) {
-            toZoom = CLOSE_UP;
-            toX = place.x() + 152;
-            toY = place.y() - 27;
-        } else {
-            toZoom = 1;
-            toX = W / 2 + Math.max(0, node.x - 1100);
-            toY = H / 2;
+    }
+
+    /** Ouvre la page d'un lieu, ou revient a la carte (null). */
+    private void enter(Journey.Place to) {
+        select(null);
+        focus = to == null ? place : null;
+        place = to;
+        if (to != null) {
+            large = to;
+            minecraft.getNarrator().sayNow(Component.translatable("journey.therift.place." + to.id()));
         }
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f + 0.05f * (node.rank % 5), 0.6f));
-        minecraft.getNarrator().sayNow(name(node).copy().append(". ").append(text(node)));
+        hovered = null;
+        refresh();
+        click();
     }
 
     private void open(int index) {
-        if (tab != journey.tabs.get(index)) {
-            lastTab = index;
-            tab = journey.tabs.get(index);
-            selected = null;
-            whole();
+        final Journey.Tab to = tabs().get(index);
+        if (tab == to && place != null) {
+            enter(null);
+            return;
+        }
+        if (tab != to) {
+            tab = to;
+            lastTab = tab.id;
+            place = focus = null;
+            select(null);
             camX = toX;
-            camY = toY;
-            zoom = toZoom;
-            sheet = 0;
+            sheet = enter = 0;
             refresh();
         }
         click();
     }
 
     private void step(int way) {
-        final int at = selected == null ? next == null ? 0 : tab.nodes.indexOf(next) - way : tab.nodes.indexOf(selected);
-        select(tab.nodes.get(Math.floorMod(at + way, tab.nodes.size())));
+        if (view().map()) {
+            final Journey.Place from = focus != null ? focus : next == null ? null : placeOf(next);
+            final int at = from == null ? 0 : tab.places.indexOf(from) - (focus == null ? way : 0);
+            focus = tab.places.get(Math.floorMod(at + way, tab.places.size()));
+            minecraft.getNarrator().sayNow(Component.translatable("journey.therift.place." + focus.id()));
+            return;
+        }
+        final List<Journey.Node> nodes = view().nodes;
+        final int at = selected != null ? nodes.indexOf(selected) : nodes.contains(next) ? nodes.indexOf(next) - way : way > 0 ? -1 : 0;
+        select(nodes.get(Math.floorMod(at + way, nodes.size())));
+    }
+
+    private Journey.Place placeOf(Journey.Node node) {
+        return tab.places.stream().filter(p -> p.id().equals(node.group)).findFirst().orElse(null);
     }
 
     @Override
@@ -234,15 +284,22 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
         switch (key) {
             case GLFW.GLFW_KEY_ESCAPE -> {
-                if (selected == null) {
-                    onClose();
-                } else {
+                if (selected != null) {
                     select(null);
+                } else if (place != null) {
+                    enter(null);
+                } else {
+                    onClose();
+                }
+            }
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
+                if (view().map() && focus != null) {
+                    enter(focus);
                 }
             }
             case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_DOWN -> step(1);
             case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_UP -> step(-1);
-            case GLFW.GLFW_KEY_TAB -> open(Math.floorMod(journey.tabs.indexOf(tab) + (hasShiftDown() ? -1 : 1), journey.tabs.size()));
+            case GLFW.GLFW_KEY_TAB -> open(Math.floorMod(tabs().indexOf(tab) + (hasShiftDown() ? -1 : 1), tabs().size()));
             default -> {
                 return false;
             }
@@ -252,7 +309,8 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
-        dragged = false;
+        pressed = false;
+        focus = null;
         if (button != 0) {
             return false;
         }
@@ -260,53 +318,32 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         for (Hit hit : List.copyOf(hits)) {
             if (hit.at(mx, my)) {
                 hit.action().run();
-                dragged = true;
                 return true;
             }
         }
+        pressed = true;
         return true;
     }
 
+    /** La souris reprend la main sur le clavier. */
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        if (button == 0 && tab.map() && !overSheet() && toZoom > 1.001f) {
-            final double k = minecraft.getWindow().getGuiScale() / (toZoom * s);
-            toX = Mth.clamp((float) (toX - dx * k), 100, W);
-            toY = Mth.clamp((float) (toY - dy * k), 100, H);
-            camX = toX;
-            camY = toY;
-            dragged |= Math.abs(dx) + Math.abs(dy) > 0.5;
-        }
-        return true;
+    public void mouseMoved(double x, double y) {
+        focus = null;
     }
 
     @Override
     public boolean mouseReleased(double x, double y, int button) {
-        // clic simple sur un succes, ou a cote pour fermer la fiche ; pas apres un glissement
-        if (button == 0 && !dragged && !overSheet()) {
-            if (hovered != null) {
+        // clic sur un lieu ou un succes, ou a cote pour fermer la fiche
+        if (button == 0 && pressed && !overSheet()) {
+            if (hoveredPlace != null) {
+                enter(hoveredPlace);
+            } else if (hovered != null) {
                 select(hovered);
             } else if (selected != null) {
                 select(null);
             }
         }
-        return true;
-    }
-
-    @Override
-    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        if (!tab.map() || overSheet()) {
-            return true;
-        }
-        final float before = toZoom, wx = camX + (float) (mouseX() - ww / 2f) / (zoom * s), wy = camY + (float) (mouseY() - wh / 2f) / (zoom * s);
-        toZoom = Mth.clamp(toZoom * (float) Math.pow(1.18, vertical), 1, 2.2f);
-        if (toZoom <= 1.02f) {
-            whole();
-        } else {
-            // le point sous la souris ne bouge pas
-            toX = Mth.clamp(wx + (toX - wx) * before / toZoom, 100, W);
-            toY = Mth.clamp(wy + (toY - wy) * before / toZoom, 100, H);
-        }
+        pressed = false;
         return true;
     }
 
@@ -341,20 +378,35 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         hits.clear();
         begin();
         backdrop();
-        if (tab.map()) {
-            islands();
+        hovered = null;
+        hoveredPlace = null;
+        if (tab.map() && enter > 0.02f && enter < 0.98f) {
+            // l'ile grandit de la carte vers sa page, ou y retourne
+            island(large, enter);
+            bar();
+            end();
+            return;
+        }
+        if (view().map()) {
+            map();
+            bar();
+            end();
+            return;
+        }
+        if (place != null) {
+            island(place, 1);
         } else {
             scenery();
         }
+        bands();
         trails();
         findHovered();
-        for (Journey.Node node : tab.nodes) {
+        for (Journey.Node node : view().nodes) {
             node(node, state(node), sx(node.x), sy(node.y), nodeSize(node), node == selected || node == hovered);
         }
-        if (tab.map()) {
-            names();
-        } else {
-            labels();
+        labels();
+        if (place != null) {
+            header();
         }
         if (sheet > 0.01f) {
             sheet();
@@ -371,18 +423,12 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         last = now;
         time += dt * Math.min(1, minecraft.options.panoramaSpeed().get());
         camX += (toX - camX) * ease;
-        camY += (toY - camY) * ease;
-        zoom += (toZoom - zoom) * ease;
         sheet += ((selected == null ? 0 : 1) - sheet) * (1 - (float) Math.exp(-dt * 10));
-        if (Math.abs(toZoom - zoom) < 0.001f && Math.abs(toX - camX) + Math.abs(toY - camY) < 0.3f) {
-            camX = toX;
-            camY = toY;
-            zoom = toZoom;
-        }
+        enter = Mth.clamp(enter + (place == null ? -dt : dt) / 0.32f, 0, 1);
     }
 
     private void backdrop() {
-        sky((W / 2 - camX) * 0.03f, (H / 2 - camY) * 0.03f);
+        sky((W / 2 - camX) * 0.03f, 0);
     }
 
     private void rift(float x, float y, float high) {
@@ -392,22 +438,108 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         state();
     }
 
-    private void islands() {
-        final float k = zoom * s;
-        rift(sx(journey.rift.x), sy(journey.rift.y), 185 * k);
-        art.image(m, "whale", false, sx(1165 + 14 * wave(31, 0)), sy(255 + 9 * wave(9, 0.3)), 330 * k, 1.6f * wave(15, 0.1), 1);
-        island("unknown", false, 1812, 905, 230, 0.7f, 0.5f);
-        for (int i = 0; i < tab.places.size(); i++) {
-            final Journey.Place p = tab.places.get(i);
-            island(p.image(), tab.group(p.id()).stream().noneMatch(this::done), p.x(), p.y(), p.w(), 1, i * 0.27f);
+    /** Ile d'un lieu, a sa place sur la carte (0), sur sa page (1) ou entre les deux. */
+    private void island(Journey.Place p, float way) {
+        final float t = way * way * (3 - 2 * way), shift = tab.places.indexOf(p) * 0.27f;
+        final float x = Mth.lerp(t, p.x(), 1545), y = Mth.lerp(t, p.y(), 560), w = Mth.lerp(t, p.w(), p.close()), by = sy(y + Mth.lerp(t, 2.5f, 7) * wave(13, shift));
+        if (p.rift()) {
+            rift(sx(x), by, w * s);
+            return;
         }
-        text("?", sx(1812), sy(905 + 2.5f * wave(13, 0.5)), 5 * zoom, 0xD6BEFA, 0x34165C, 0.5f, null);
+        final boolean dim = tab.group(p.id()).stream().noneMatch(this::done);
+        JourneyArt.glow(m, sx(x), by, w * 0.75f * s, dim ? 0x462C6E : 0x9654DC, 0.45f);
+        art.image(m, p.image(), dim, sx(x), by, w * s, 0, 1);
     }
 
-    private void island(String image, boolean dim, float x, float y, float w, float power, float shift) {
-        final float k = zoom * s, by = sy(y + 2.5f * wave(13, shift));
-        JourneyArt.glow(m, sx(x), by, w * 0.75f * k, dim ? 0x462C6E : 0x9654DC, 0.45f * power);
-        art.image(m, image, dim, sx(x), by, w * k, 0, 1);
+    /** La carte : les lieux, la route qui les relie dans l'ordre du voyage, et sous chacun ce qu'on y gagne. */
+    private void map() {
+        art.image(m, "whale", false, sx(1095 + 14 * wave(31, 0)), sy(250 + 9 * wave(9, 0.3)), 310 * s, 1.6f * wave(15, 0.1), 1);
+        JourneyArt.glow(m, sx(1790), sy(875), 170 * s, 0x9654DC, 0.3f);
+        art.image(m, "unknown", false, sx(1790), sy(875 + 2.5f * wave(13, 0.5)), 220 * s, 0, 1);
+        text("?", sx(1790), sy(875 + 2.5f * wave(13, 0.5)), 5, 0xD6BEFA, 0x34165C, 0.5f, null);
+        final double mx = mouseX(), my = mouseY();
+        for (Journey.Place p : tab.places) {
+            final double dx = mx - sx(p.x()), dy = my - sy(p.y()), reach = p.w() * 0.52 * s;
+            if (dx * dx + dy * dy < reach * reach || plate(p).at(mx, my)) {
+                hoveredPlace = p;
+            }
+        }
+        if (focus != null) {
+            hoveredPlace = null;
+        }
+        for (Journey.Place p : tab.places) {
+            if (p == hoveredPlace || p == focus) {
+                JourneyArt.glow(m, sx(p.x()), sy(p.y()), p.w() * s, 0xC07CFF, 0.55f);
+            }
+            island(p, 0);
+        }
+        final List<Line> lines = new ArrayList<>();
+        for (Journey.Place p : tab.places) {
+            lines.add(new Line(p.road(), lit(open(p), road(p))));
+        }
+        dots(lines, List.of());
+        final Journey.Place goal = next == null ? null : placeOf(next);
+        for (Journey.Place p : tab.places) {
+            plate(p, p == goal, p == hoveredPlace || p == focus);
+        }
+    }
+
+    /** Une vignette par succes du lieu. */
+    private static final float ICON = 42;
+
+    private Hit plate(Journey.Place p) {
+        final int count = p.page().nodes.size();
+        final float k = px(2), w = Math.max(count * ICON * s, font.width(title(placeName(p))) * k + font.width(count + " / " + count) * k + 34 * s) + 40 * s,
+                h = 62 * s + 15 * k;
+        return new Hit(Mth.clamp(sx(p.plate().x) - w / 2, 8 * s, ww - w - 8 * s), sy(p.plate().y) - h / 2, w, h, null);
+    }
+
+    private static Component placeName(Journey.Place p) {
+        return Component.translatable("journey.therift.place." + p.id());
+    }
+
+    private void plate(Journey.Place p, boolean goal, boolean picked) {
+        final Hit box = plate(p);
+        final List<Journey.Node> nodes = p.page().nodes;
+        final long got = nodes.stream().filter(this::done).count();
+        final float k = px(2), beat = 0.85f + 0.15f * wave(1.9, 0);
+        if (goal) {
+            JourneyArt.glow(m, box.x() + box.w() / 2, box.y() + box.h() / 2, box.w() * 0.75f, 0xEC96FF, 0.6f * beat);
+        }
+        panel(box.x(), box.y(), box.w(), box.h(), 0.95f, picked ? 0xFFFFFF : goal ? PINK : got > 0 ? GOLD : 0x786096);
+        if (picked) {
+            final BufferBuilder buffer = colors();
+            box(buffer, box.x() + 4 * s, box.y() + 4 * s, box.w() - 8 * s, box.h() - 8 * s, 0x7A4CC0, 90);
+            BufferUploader.drawWithShader(buffer.buildOrThrow());
+        }
+        final int color = got > 0 || goal ? 0xFFE296 : 0xA490CC;
+        text(title(placeName(p)), box.x() + 20 * s, box.y() + 12 * s, 2, color, DARK, 0);
+        text(got + " / " + nodes.size(), box.x() + box.w() - 20 * s, box.y() + 12 * s + 2.5f * k, 2, color, DARK, 1, null);
+        for (int i = 0; i < nodes.size(); i++) {
+            final Journey.Node node = nodes.get(i);
+            node(node, state(node), box.x() + 20 * s + (i + 0.5f) * ICON * s, box.y() + box.h() - 31 * s, 1.42f * s, false);
+        }
+        if (goal) {
+            final Component tag = Component.translatable("journey.therift.next_tag", name(next));
+            final float w = font.width(tag) * k + 32 * s, h = 7 * k + 22 * s, x = Math.max(8 * s, box.x() + box.w() / 2 - w / 2), y = box.y() - h - 8 * s;
+            panel(x, y, w, h, 1, PINK);
+            text(tag, x + 16 * s, y + 11 * s, 2, 0xFFE2FF, DARK, 0);
+        }
+    }
+
+    /** Haut de la page d'un lieu : retour a la carte, nom et compte. */
+    private void header() {
+        final float k = px(2), y = 124 * s, h = Math.max(50 * s, 17 * k);
+        final Component back = Component.literal("< ").append(Component.translatable("journey.therift.back"));
+        final Hit hit = new Hit(sx(40), y, font.width(back) * k + 44 * s, h, () -> enter(null));
+        hits.add(hit);
+        panel(hit.x(), hit.y(), hit.w(), h, 0.95f, hit.at(mouseX(), mouseY()) ? 0xFFFFFF : BRASS);
+        text(back, hit.x() + 22 * s, y + h / 2 - 3.5f * k, 2, 0xFFF6FF, DARK, 0);
+        final Component name = title(placeName(place));
+        final float x = Math.max(sx(310), hit.x() + hit.w() + 30 * s), big = px(4) * 13 > h * 1.3f ? 3 : 4;
+        text(name, x, y + h / 2 - 6 * px(big), big, 0xFFE296, DARK, 0);
+        text(place.page().nodes.stream().filter(this::done).count() + " / " + place.page().nodes.size(), x + font.width(name) * px(big) + 26 * s,
+                y + h / 2 - 3.5f * px(3), 3, 0xD6C4F0, DARK, 0, null);
     }
 
     /** Decor des onglets sans carte. */
@@ -416,14 +548,32 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
             JourneyArt.glow(m, sx(1530), sy(560), 470 * s, 0xAA60EB, 0.6f);
             art.image(m, "whale_close", false, sx(1535 + 10 * wave(23, 0)), sy(560 + 12 * wave(9, 0.2)), 760 * s, 1.2f * wave(14, 0), 1);
         } else {
-            rift(sx(1600), sy(815), 400 * s);
-            JourneyArt.glow(m, sx(1130), sy(850), 420 * s, 0xAA60EB, 0.45f);
-            art.image(m, "ship", false, sx(1130 - 8 * wave(19, 0)), sy(850 + 7 * wave(8, 0.2)), 620 * s, 0.8f * wave(13, 0), 1);
+            rift(sx(1720), sy(815), 380 * s);
+            JourneyArt.glow(m, sx(1290), sy(840), 420 * s, 0xAA60EB, 0.45f);
+            art.image(m, "ship", false, sx(1290 - 8 * wave(19, 0)), sy(840 + 7 * wave(8, 0.2)), 620 * s, 0.8f * wave(13, 0), 1);
+        }
+    }
+
+    /** Themes : un bandeau par famille de succes, son nom a gauche. */
+    private void bands() {
+        final float k = px(2);
+        for (Journey.Band band : view().bands) {
+            final float x = sx(40), y = sy(band.y()), h = band.h() * s;
+            final boolean on = view().nodes.stream().filter(node -> node.band.equals(band.id())).anyMatch(this::done);
+            panel(x, y, band.w() * s, h, 0.42f, on ? 0x8A6CB4 : 0x55427E);
+            // petite fenetre : la police des titres ne tiendrait pas
+            final Component name = Component.translatable("journey.therift.place." + band.id());
+            final List<FormattedCharSequence> lines = font.split(s >= 0.6f ? title(name) : name, (int) (250 * s / k));
+            float at = y + h / 2 - lines.size() * 6.5f * k + k;
+            for (FormattedCharSequence line : lines) {
+                text(line, x + 26 * s, at, 2, on ? 0xFFE296 : 0xA490CC, DARK, 0);
+                at += 13 * k;
+            }
         }
     }
 
     private float nodeUnit() {
-        return Math.max(1.6f, (3 + (zoom - 1) * 1.6f) * s);
+        return Math.max(1.6f, 3 * s);
     }
 
     /** Taille d'un pixel du cadre de ce succes. */
@@ -438,7 +588,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
         final double mx = mouseX(), my = mouseY(), reach = nodeUnit() * 13;
         double best = reach * reach;
-        for (Journey.Node node : tab.nodes) {
+        for (Journey.Node node : view().nodes) {
             final double dx = mx - sx(node.x), dy = my - sy(node.y), d = dx * dx + dy * dy;
             if (d < best) {
                 best = d;
@@ -447,37 +597,44 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
+    /** Ligne pointillee a dessiner, et sa part allumee. */
+    private record Line(List<Vec2> dots, float lit) {
+    }
+
     private void trails() {
-        final float unit = Math.max(1, Math.round(nodeUnit()));
+        final List<Line> lines = new ArrayList<>();
+        for (Journey.Trail trail : view().trails) {
+            lines.add(new Line(trail.dots(), lit(joined(trail) || trail.to() == next && done(trail.from()), trail.to().id)));
+        }
+        dots(lines, labelBoxes());
+    }
+
+    private void dots(List<Line> lines, List<float[]> covered) {
+        final float r = Math.max(1, Math.round(nodeUnit())), edge = Math.max(1, Math.round(2 * s));
         final List<float[]> halos = new ArrayList<>();
-        final List<float[]> covered = labelBoxes();
         // lueur des parties allumees
-        for (Journey.Trail trail : tab.trails) {
-            final float on = lit(trail.to()) * trail.dots().size();
-            for (int i = 0; i < on; i += 2) {
-                final Vec2 p = trail.dots().get(i);
-                halos.add(new float[]{sx(p.x), sy(p.y), unit * (trail.main() ? 11 : 8), trail.main() ? 0.42f : 0.22f});
+        for (Line line : lines) {
+            for (int i = 0; i < line.lit() * line.dots().size(); i += 2) {
+                final Vec2 p = line.dots().get(i);
+                halos.add(new float[]{sx(p.x), sy(p.y), r * 11, 0.42f});
             }
         }
         JourneyArt.glows(m, halos, 0xEE96FF);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        final float edge = Math.max(1, Math.round(2 * s));
-        for (Journey.Trail trail : tab.trails) {
-            final List<Vec2> dots = trail.dots();
-            final float on = lit(trail.to()) * dots.size(), r = trail.main() ? unit : Math.max(1, Math.round(unit * 0.67f));
+        for (Line line : lines) {
+            final List<Vec2> dots = line.dots();
             for (int i = 0; i < dots.size(); i++) {
                 final float x = Math.round(sx(dots.get(i).x)), y = Math.round(sy(dots.get(i).y));
                 if (covered.stream().anyMatch(b -> x > b[0] && x < b[2] && y > b[1] && y < b[3])) {
                     continue;
                 }
-                final boolean lit = i < on;
+                final boolean lit = i < line.lit() * dots.size();
                 // une vague claire remonte le chemin
-                final float shine = lit && trail.main() ? (float) Math.pow(Math.max(0, wave(2.6, -i * 0.045)), 6) : 0;
-                final int color = lit ? trail.main() ? mix(0xFFE296, 0xFFFFFF, shine) : 0xD6AAEB : trail.main() ? 0x705C9C : 0x584682;
+                final float shine = lit ? (float) Math.pow(Math.max(0, wave(2.6, -i * 0.045)), 6) : 0;
                 box(buffer, x - r - edge, y - r - edge, 2 * (r + edge), 2 * (r + edge), 0x1C0C30, 255);
-                box(buffer, x - r, y - r, 2 * r, 2 * r, color, 255);
-                if (lit && trail.main()) {
+                box(buffer, x - r, y - r, 2 * r, 2 * r, lit ? mix(0xFFE296, 0xFFFFFF, shine) : 0x705C9C, 255);
+                if (lit) {
                     box(buffer, x - r, y - r, r, r, 0xFFFAE1, 255);
                 }
             }
@@ -503,7 +660,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
             JourneyArt.glow(m, x, y, k * 42 * beat, 0xEC96FF, 0.9f * beat);
             JourneyArt.glow(m, x, y, k * 24, 0xFFEBFF, 0.75f * beat);
         }
-        final int row = state == State.DONE ? 0 : state == State.NEXT ? 1 : 2, column = (node.kind == 't' ? 0 : node.kind == 'g' ? 2 : 4) + (node.big() ? 1 : 0);
+        final int row = state == State.DONE ? 0 : state == State.NEXT ? 1 : 2, column = node.kind == 't' ? 1 : node.kind == 'g' ? 3 : 5;
         RenderSystem.setShaderTexture(0, JourneyArt.FRAMES);
         final float light = picked && row != 1 ? 1.25f : 1, left = Math.round(x - 13.5f * k), top = Math.round(y - 13.5f * k);
         JourneyArt.quad(m, left, top, 28 * k, 28 * k, column / 6f, row / 3f, (column + 1) / 6f, (row + 1) / 3f, 0, Math.min(1, light), Math.min(1, light),
@@ -514,7 +671,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
             art.icon(m, node.rank, state == State.TODO, x, y, 16 * k);
         }
         if (picked) {
-            final float r = Math.round((node.big() ? 13.5f : 11.5f) * k + 3 * k), t = Math.max(1, Math.round(k)), l = 5 * t;
+            final float r = Math.round(13.5f * k + 3 * k), t = Math.max(1, Math.round(k)), l = 5 * t;
             final BufferBuilder buffer = colors();
             for (int i = 0; i < 4; i++) {
                 final float ax = (i & 1) == 0 ? x - r : x + r, ay = i < 2 ? y - r : y + r;
@@ -525,25 +682,9 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    private void names() {
-        final float size = 2 + (zoom - 1) * 1.6f, k = px(size);
-        for (Journey.Place place : tab.places) {
-            final boolean on = tab.group(place.id()).stream().anyMatch(this::done);
-            final Component name = title(Component.translatable("journey.therift.place." + place.id()));
-            final float x = sx(place.nameX()), y = sy(place.nameY()), half = font.width(name) * k / 2;
-            JourneyArt.shade(m, JourneyArt.SHADOW, x - half - 60 * s, y - 14 * s, half * 2 + 120 * s, 12 * k + 32 * s);
-            text(name, x, y, size, on ? 0xFFE296 : 0xA490CC, DARK, 0.5f);
-            final BufferBuilder buffer = colors();
-            final float h = Math.max(1, Math.round(2 * s)), gap = half + 16 * s;
-            box(buffer, x - gap - 34 * s, y + 7 * k, 34 * s, h, on ? BRASS : 0x6E5A96, 255);
-            box(buffer, x + gap, y + 7 * k, 34 * s, h, on ? BRASS : 0x6E5A96, 255);
-            BufferUploader.drawWithShader(buffer.buildOrThrow());
-        }
-    }
-
     /** Fenetre trop petite pour les noms sous les succes : la bulle les donne. */
     private boolean labelled() {
-        return !tab.map() && s >= 0.6f;
+        return s >= 0.6f;
     }
 
     private List<FormattedCharSequence> label(Journey.Node node) {
@@ -555,7 +696,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         final List<float[]> out = new ArrayList<>();
         if (labelled()) {
             final float k = px(2);
-            for (Journey.Node node : tab.nodes) {
+            for (Journey.Node node : view().nodes) {
                 final List<FormattedCharSequence> lines = label(node);
                 final float half = lines.stream().mapToInt(font::width).max().orElse(0) * k / 2 + 8 * s, y = sy(node.y) + LABEL * s;
                 out.add(new float[]{sx(node.x) - half, y - 10 * s, sx(node.x) + half, y + lines.size() * 10 * k + 4 * s});
@@ -564,12 +705,12 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return out;
     }
 
-    /** Noms sous les succes des deux autres onglets. */
+    /** Noms sous les succes. */
     private void labels() {
         if (!labelled()) {
             return;
         }
-        for (Journey.Node node : tab.nodes) {
+        for (Journey.Node node : view().nodes) {
             final State state = state(node);
             float y = sy(node.y) + LABEL * s;
             for (FormattedCharSequence line : label(node)) {
@@ -587,9 +728,9 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return state(node) == State.SECRET ? Component.translatable("journey.therift.secret_text") : node.text();
     }
 
-    /** Bulle du succes survole ; sinon, sur la carte, celle de la prochaine etape. */
+    /** Bulle du succes survole. */
     private void tip() {
-        final Journey.Node node = hovered != null ? hovered : tab.map() && zoom < 1.05f ? next : null;
+        final Journey.Node node = hovered;
         if (node == null) {
             return;
         }
@@ -600,9 +741,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
             lines.add(Component.translatable("journey.therift.next").getVisualOrderText());
         }
         lines.add(name(node).getVisualOrderText());
-        if (node == hovered) {
-            lines.addAll(font.split(text(node), (int) Math.max(120, 330 * s / k)));
-        }
+        lines.addAll(font.split(text(node), (int) Math.max(120, 330 * s / k)));
         float w = 0;
         for (FormattedCharSequence line : lines) {
             w = Math.max(w, font.width(line) * k);
@@ -716,8 +855,8 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
     /** Les succes du meme lieu, ou de la meme branche. */
     private void list(Journey.Node node, float x, float y, float w, float bottom) {
         final List<Journey.Node> group = tab.group(node.group);
-        final float k = px(2), row = Math.max(48 * s, 14 * k);
-        if (y + 34 * s + row > bottom) {
+        final float k = px(2), least = 14 * k;
+        if (y + 34 * s + least > bottom) {
             return;
         }
         line(x + 60 * s, y, w - 120 * s);
@@ -725,6 +864,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         text(Component.translatable("journey.therift.place." + node.group), x + 44 * s, y, 2, 0xFFE296, DARK, 0);
         text(group.stream().filter(this::done).count() + " / " + group.size(), x + w - 44 * s, y, 2, 0xFFE296, DARK, 1, null);
         y += 7 * k + 20 * s;
+        final float row = Math.max(least, Math.min(48 * s, (bottom - y) / group.size()));
         // fenetre basse : la liste suit le succes choisi
         final int fits = Math.min(group.size(), (int) ((bottom - y) / row)), first = Mth.clamp(group.indexOf(node) - fits / 2, 0, group.size() - fits);
         for (Journey.Node one : group.subList(first, first + fits)) {
@@ -754,32 +894,17 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
     // ------------------------------------------------------------------ bandeau
 
     private void bar() {
-        // le decor agrandi passe derriere le bandeau
-        final float dark = Mth.clamp((zoom - 1) * 3, 0, 1) * 225;
-        if (dark > 2) {
-            final BufferBuilder buffer = colors();
-            final Matrix4f p = m;
-            final int full = (int) dark << 24 | 0x140828, none = 0x140828;
-            buffer.addVertex(p, 0, 0, 0).setColor(full);
-            buffer.addVertex(p, 0, 150 * s, 0).setColor(none);
-            buffer.addVertex(p, ww, 150 * s, 0).setColor(none);
-            buffer.addVertex(p, ww, 0, 0).setColor(full);
-            buffer.addVertex(p, 0, wh - 110 * s, 0).setColor(none);
-            buffer.addVertex(p, 0, wh, 0).setColor(full);
-            buffer.addVertex(p, ww, wh, 0).setColor(full);
-            buffer.addVertex(p, ww, wh - 110 * s, 0).setColor(none);
-            BufferUploader.drawWithShader(buffer.buildOrThrow());
-        }
         final double mx = mouseX(), my = mouseY();
         final float k = px(2), high = Math.max(50 * s, 17 * k), y = 28 * s;
         float x = 40 * s;
-        for (int i = 0; i < journey.tabs.size(); i++) {
+        final List<Journey.Tab> tabs = tabs();
+        for (int i = 0; i < tabs.size(); i++) {
             final int index = i;
-            final Component name = title(Component.translatable("journey.therift.tab." + journey.tabs.get(i).id));
+            final Component name = title(Component.translatable("journey.therift.tab." + tabs.get(i).id));
             final float w = font.width(name) * k + 76 * s;
             final Hit hit = new Hit(x, y, w, high, () -> open(index));
             hits.add(hit);
-            final boolean on = journey.tabs.get(i) == tab, over = hit.at(mx, my);
+            final boolean on = tabs.get(i) == tab, over = hit.at(mx, my);
             panel(x, y, w, high, on ? 0.98f : 0.75f, on ? GOLD : over ? BRASS : 0x786096);
             final BufferBuilder buffer = colors();
             if (on) {
@@ -828,7 +953,12 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
             panel(ww - 40 * s - w, y + size + 10 * s, w, h, 1, BRASS);
             text(name, ww - 24 * s - w, y + size + 22 * s, 2, 0xFFFFFF, DARK, 0);
         }
-        final Component hint = Component.translatable("journey.therift." + (selected != null ? "hint_sheet" : tab.map() ? "hint_map" : "hint_free"));
+        final Component hint = Component.translatable("journey.therift." + (selected != null ? "hint_sheet" : place != null ? "hint_page" : tab.map() ? "hint_map" : "hint_free"));
         text(hint, 44 * s, wh - 34 * s - 5 * k / 2, 2, SOFT, DARK, 0);
+        final Component more = Component.translatable("journey.therift.hint_free");
+        final float after = 74 * s + font.width(hint) * k;
+        if (place != null && selected == null && after + font.width(more) * k < ww) {
+            text(more, after, wh - 34 * s - 5 * k / 2, 2, SOFT, DARK, 0);
+        }
     }
 }

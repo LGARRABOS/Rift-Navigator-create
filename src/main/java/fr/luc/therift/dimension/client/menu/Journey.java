@@ -24,11 +24,19 @@ import net.minecraft.world.phys.Vec2;
  * joueur que les succes proches de ceux qu'il a ; la carte, elle, les montre tous, donc le client garde sa propre liste.
  */
 final class Journey {
-    /** Ligne pointillee : ses points, un tous les quelques pixels. {@code main} : chemin a suivre. */
-    record Trail(Node to, boolean main, List<Vec2> dots) {
+    /** Ligne pointillee : ses points, un tous les quelques pixels. {@code from} est indispensable a {@code to}. */
+    record Trail(Node from, Node to, List<Vec2> dots) {
     }
 
-    record Place(String id, String image, int x, int y, int w, int nameX, int nameY) {
+    /** Lieu de la carte : son ile, sa plaque, la route qui y mene depuis le lieu d'avant, et sa page. {@code close} : largeur de l'ile sur sa page. */
+    record Place(String id, String image, int x, int y, int w, Vec2 plate, int close, List<Vec2> road, Tab page) {
+        boolean rift() {
+            return image.equals("rift");
+        }
+    }
+
+    /** Theme d'un onglet sans carte : bandeau qui porte son nom et range ses succes. */
+    record Band(String id, int y, int w, int h) {
     }
 
     static final class Node {
@@ -36,7 +44,7 @@ final class Journey {
         final ItemStack icon;
         final char kind;
         final boolean secret, main;
-        final String group;
+        final String group, band;
         final int x, y;
         /** Rang dans l'atlas des icones, et dans l'ordre d'allumage. */
         int rank;
@@ -48,6 +56,7 @@ final class Journey {
             secret = o.has("secret");
             main = o.has("main");
             group = o.get("group").getAsString();
+            band = o.get("band").getAsString();
             x = o.get("x").getAsInt();
             y = o.get("y").getAsInt();
         }
@@ -63,17 +72,14 @@ final class Journey {
         Component text() {
             return Component.translatable(key() + ".description");
         }
-
-        /** Dessine en grand : le chemin a suivre, les objectifs et les defis. */
-        boolean big() {
-            return main || kind != 't' || !id.getPath().startsWith("adventure/");
-        }
     }
 
+    /** Onglet, ou page d'un lieu. */
     static final class Tab {
         final String id;
         final List<Node> nodes = new ArrayList<>();
         final List<Place> places = new ArrayList<>();
+        final List<Band> bands = new ArrayList<>();
         final List<Trail> trails = new ArrayList<>();
 
         Tab(String id) {
@@ -84,31 +90,18 @@ final class Journey {
             return !places.isEmpty();
         }
 
-        Place place(String id) {
-            return places.stream().filter(p -> p.id.equals(id)).findFirst().orElse(null);
-        }
-
         List<Node> group(String group) {
             return nodes.stream().filter(n -> n.group.equals(group)).toList();
         }
     }
 
     final List<Tab> tabs = new ArrayList<>();
-    final Vec2 rift;
     int count;
 
     private Journey(JsonObject root) {
-        rift = point(root.getAsJsonArray("rift"));
         for (JsonElement t : root.getAsJsonArray("tabs")) {
             final JsonObject o = t.getAsJsonObject();
             final Tab tab = new Tab(o.get("id").getAsString());
-            if (o.has("places")) {
-                for (JsonElement p : o.getAsJsonArray("places")) {
-                    final JsonObject q = p.getAsJsonObject();
-                    tab.places.add(new Place(q.get("id").getAsString(), q.get("image").getAsString(), q.get("x").getAsInt(), q.get("y").getAsInt(),
-                            q.get("w").getAsInt(), q.get("name_x").getAsInt(), q.get("name_y").getAsInt()));
-                }
-            }
             final Map<String, Node> byId = new HashMap<>();
             for (JsonElement n : o.getAsJsonArray("nodes")) {
                 final Node node = new Node(n.getAsJsonObject());
@@ -118,28 +111,57 @@ final class Journey {
             }
             for (JsonElement n : o.getAsJsonArray("nodes")) {
                 final JsonObject q = n.getAsJsonObject();
-                final Node node = byId.get(q.get("id").getAsString());
-                final Node from = q.has("from") ? byId.get(q.get("from").getAsString()) : null;
-                final List<Vec2> points = new ArrayList<>();
-                if (from != null) {
-                    points.add(new Vec2(from.x, from.y));
+                if (q.has("from")) {
+                    final Node node = byId.get(q.get("id").getAsString());
+                    q.getAsJsonArray("from").forEach(f -> tab.trails.add(trail(byId.get(f.getAsString()), node)));
                 }
-                if (q.has("via")) {
-                    q.getAsJsonArray("via").forEach(v -> points.add(point(v.getAsJsonArray())));
-                } else if (from != null && !tab.map() && from.y != node.y && from.x == tab.nodes.getFirst().x) {
-                    // eventail depuis le premier succes : la ligne sort a plat, puis monte ou descend
-                    final float dy = node.y - from.y;
-                    points.add(new Vec2(from.x + 80, from.y + dy * 0.13f));
-                    points.add(new Vec2(node.x - 88, from.y + dy * 0.8f));
+            }
+            if (o.has("places")) {
+                Vec2 before = null;
+                for (JsonElement p : o.getAsJsonArray("places")) {
+                    final JsonObject q = p.getAsJsonObject();
+                    final Tab page = new Tab(q.get("id").getAsString());
+                    page.nodes.addAll(tab.group(page.id));
+                    tab.trails.stream().filter(l -> l.to.group.equals(page.id)).forEach(page.trails::add);
+                    bands(o, page);
+                    final Vec2 plate = point(q.getAsJsonArray("plate"));
+                    final List<Vec2> road = new ArrayList<>();
+                    if (before != null) {
+                        road.add(before);
+                        q.getAsJsonArray("road").forEach(v -> road.add(point(v.getAsJsonArray())));
+                        road.add(plate);
+                    }
+                    tab.places.add(new Place(page.id, q.get("image").getAsString(), q.get("x").getAsInt(), q.get("y").getAsInt(), q.get("w").getAsInt(),
+                            plate, q.get("close").getAsInt(), road.isEmpty() ? road : dots(road, 15), page));
+                    before = plate;
                 }
-                points.add(new Vec2(node.x, node.y));
-                if (points.size() > 1) {
-                    final boolean main = node.main || !tab.map();
-                    tab.trails.add(new Trail(node, main, dots(points, main ? 15 : 12)));
-                }
+            } else {
+                bands(o, tab);
             }
             tabs.add(tab);
         }
+    }
+
+    private static void bands(JsonObject tab, Tab page) {
+        for (JsonElement b : tab.getAsJsonArray("bands")) {
+            final JsonObject q = b.getAsJsonObject();
+            if (q.get("page").getAsString().equals(page.id)) {
+                page.bands.add(new Band(q.get("id").getAsString(), q.get("y").getAsInt(), q.get("w").getAsInt(), q.get("h").getAsInt()));
+            }
+        }
+    }
+
+    private static Trail trail(Node from, Node to) {
+        final List<Vec2> points = new ArrayList<>();
+        points.add(new Vec2(from.x, from.y));
+        if (from.y != to.y) {
+            // la ligne sort et arrive a plat
+            final float dx = to.x - from.x, dy = to.y - from.y;
+            points.add(new Vec2(from.x + dx * 0.3f, from.y + dy * 0.1f));
+            points.add(new Vec2(from.x + dx * 0.7f, from.y + dy * 0.9f));
+        }
+        points.add(new Vec2(to.x, to.y));
+        return new Trail(from, to, dots(points, 15));
     }
 
     private static Vec2 point(JsonArray a) {

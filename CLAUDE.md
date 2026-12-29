@@ -658,10 +658,14 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     lagons et le Gardien ; pas les autres.
   - Place imposée au démarrage d'après `advancement_layout.json`, sinon Minecraft range l'arbre à sa façon. Icône de la baleine : objet `milestone_icon`, absent des onglets créatifs.
   - **Écran « carte du voyage » (29 décembre 2026, demande de Luc, maquette validée par lui ; vu avec un vrai client dans le cloud, pas encore par lui ; client seulement, protocole inchangé)** :
-    `client/menu/JourneyScreen` remplace l'écran de Minecraft dès que l'aventure a commencé (`RiftMenu`, choix gardé dans `therift-client.toml`, bouton en haut à droite dans les deux sens).
+    `client/menu/JourneyScreen` remplace l'écran de Minecraft (`RiftMenu`, choix gardé dans `therift-client.toml`, bouton en haut à droite dans les deux sens).
     Tout est placé dans un cadre de 1920 x 1080, indépendant de la taille d'interface. Le client lit `assets/therift/journey.json`, écrit par `make_advancements.py` : le serveur n'envoie que les progrès visibles.
-    **Nouveau progrès de l'aventure = une place dans `SPOTS` de `tools/journey_map.py`** (le script s'arrête sinon), et dans `MAIN` s'il est sur le chemin ; nouveau lieu = une île dans `PLACES`.
     Images : `blockbench/promo/succes` (`iles.js`, `prev.py`, puis `textures.py <dépôt>`). Fichier illisible : l'écran de Minecraft reste.
+    - **Refonte (même jour, demandes de Luc ; vue avec un vrai client dans le cloud, pas encore validée par lui)** : l'aventure s'ouvre sur une carte des lieux ; un clic ouvre la page du lieu, dont la fiche ne liste que ses
+      succès. Avant la première entrée dans The Rift, seule la page Navigation existe (`JourneyScreen.tabs`).
+    - **Une ligne pointillée = le premier succès est indispensable au second en jouant normalement** (`NEEDS` de `tools/journey_map.py`) ; un succès libre est rangé par thème, sans ligne. Elle ne s'allume que si les deux
+      sont obtenus. On ne bloque jamais un succès parce que le précédent manque.
+    - **Nouveau progrès = une place dans `BANDS` de `tools/journey_map.py`** (le script s'arrête sinon), dans `NEEDS` s'il dépend d'un autre, dans `MAIN` s'il est sur le chemin ; nouveau lieu = `PLACES`, `ROADS` et une page.
   - À écrire avec leur contenu : retour à la maison, champs de cristaux, abîme, boss final.
 - **Invasions du village (29 décembre 2026, demande de Luc ; essayées au serveur avec de faux joueurs et vues avec un vrai client dans le cloud, dans la vraie ville, monde neuf et monde déjà exploré, pas encore par lui ;
   nouveaux blocs et entité, donc même jar pour tous)** : les monstres des biomes captifs attaquent le village pour étendre leur territoire. Attaque perdue = « un quartier pris, à libérer » ;

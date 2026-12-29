@@ -1,44 +1,77 @@
-# Ecran des succes (carte du voyage, maquette validee par Luc le 29 decembre 2026) : places dans un cadre de 1920 x 1080.
-# Lu par make_advancements.py, qui ecrit assets/therift/journey.json. Nouveau succes de l'aventure = une place dans SPOTS (et dans MAIN s'il est
-# sur le chemin a suivre) ; nouveau lieu = une ile dans PLACES, son image par blockbench/promo/succes.
-# lieu : image, milieu et largeur de l'ile, place du nom, nom FR et EN
+# Ecran des succes (carte du voyage, 29 decembre 2026) : places dans un cadre de 1920 x 1080. Lu par make_advancements.py, qui ecrit
+# assets/therift/journey.json. Aventure : une carte des lieux, et une page par lieu (demande de Luc). Les deux autres onglets : une seule page.
+# Nouveau succes = une place dans BANDS (et dans MAIN s'il est sur le chemin a suivre) ; nouveau lieu = une ligne dans PLACES, un bandeau dans
+# BANDS, un detour dans ROADS, son image par blockbench/promo/succes.
+# lieu, dans l'ordre du voyage : image (rift : la faille du jeu), milieu et largeur sur la carte, milieu de sa plaque, largeur sur sa page, noms
 PLACES = {
-    "village": ("village", 385, 735, 600, 430, 462, "Le village", "The village"),
-    "temple": ("temple", 790, 370, 330, 790, 88, "Le temple", "The temple"),
-    "reefs": ("reef", 1130, 735, 545, 1130, 500, "Les récifs", "The reefs"),
-    "forest": ("forest", 1560, 455, 410, 1560, 122, "La forêt pétrifiée", "The petrified forest"),
+    "arrival": ("rift", 190, 290, 210, (190, 480), 600, "L'arrivée", "The arrival"),
+    "temple": ("temple", 735, 335, 325, (745, 615), 500, "Le temple", "The temple"),
+    "village": ("village", 365, 755, 480, (365, 970), 690, "Le village", "The village"),
+    "reefs": ("reef", 1090, 725, 500, (1090, 970), 690, "Les récifs", "The reefs"),
+    "forest": ("forest", 1530, 370, 390, (1530, 680), 540, "La forêt pétrifiée", "The petrified forest"),
 }
-SPOTS = {
-    "village": dict(root=(225, 455), castaway=(80, 500), death=(85, 590), forge=(500, 835), glider=(410, 945), grapple=(500, 955), sling=(590, 945),
-                    reef_repelled=(320, 900), forest_repelled=(230, 945), crystal_repelled=(135, 910), quarter_freed=(215, 850)),
-    "temple": dict(temple=(725, 520), ember_heart=(855, 520), islet=(790, 625)),
-    "reefs": dict(reefs=(985, 830), gaze=(985, 940), reef_dungeon=(1115, 850), lagoon_hermit=(1250, 830), hermit_shield=(1195, 950), deep_hermit=(1305, 950)),
-    "forest": dict(forest=(1440, 640), forest_dungeon=(1560, 660), guardian=(1690, 640), bark_set=(1810, 560), flawless=(1815, 655), reactivated=(1740, 745),
-                   power_cut=(1640, 770)),
+# route de la carte : detours entre la plaque du lieu d'avant et celle-ci
+ROADS = {"temple": [(460, 565)], "village": [(800, 740), (710, 880)], "reefs": [(730, 1000)], "forest": [(1370, 930), (1500, 810)]}
+# chemin a suivre, dans l'ordre
+MAIN = ["root", "temple", "ember_heart", "forge", "reefs", "reef_dungeon", "lagoon_hermit", "forest", "forest_dungeon", "guardian"]
+# Pages : un bandeau par theme (haut, hauteur, nom FR et EN), et la place des succes dedans.
+BANDS = {
+    "arrival": {
+        "arrival": (374, 372, "Le premier jour", "Day one", dict(root=(420, 546), castaway=(720, 454), death=(720, 626))),
+    },
+    "temple": {
+        "heart": (380, 172, "La montagne", "The mountain", dict(temple=(420, 438), ember_heart=(720, 438))),
+        "aside": (570, 172, "À l'écart", "Off the path", dict(islet=(420, 628))),
+    },
+    "village": {
+        "forge": (280, 372, "La forge", "The forge", dict(forge=(420, 452), glider=(690, 360), grapple=(690, 532), sling=(960, 452))),
+        "defence": (670, 172, "Défendre le village", "Defending the village", dict(
+            reef_repelled=(400, 728), forest_repelled=(605, 728), crystal_repelled=(810, 728), quarter_freed=(1015, 728))),
+    },
+    "reefs": {
+        "hermits": (374, 372, "Le lac et les Ermites", "The lake and the Hermits", dict(
+            reefs=(390, 546), reef_dungeon=(595, 546), lagoon_hermit=(800, 546), hermit_shield=(1035, 454), deep_hermit=(1035, 626))),
+    },
+    "forest": {
+        "guardian": (230, 540, "L'arbre mort et son Gardien", "The dead tree and its Guardian", dict(
+            forest=(375, 486), forest_dungeon=(565, 486), guardian=(755, 486), bark_set=(970, 306), flawless=(970, 486), reactivated=(970, 646),
+            power_cut=(1165, 646))),
+        "gaze": (788, 172, "Sous le regard", "Under the gaze", dict(gaze=(400, 846))),
+    },
+    "life": {
+        "sky": (112, 172, "Le ciel et ses bêtes", "The sky and its beasts", dict(ray=(400, 170), ride=(605, 170), whale=(810, 170), aquarium=(1015, 170))),
+        "table": (292, 172, "Table et repos", "Food and rest", dict(life_root=(400, 350), platter=(605, 350), waking=(810, 350), sleep=(1015, 350))),
+        "traces": (472, 172, "Sur les traces des autres", "In others' footsteps", dict(journal=(400, 530), ruins=(605, 530), drift=(810, 530))),
+        "machines": (652, 172, "Les machines", "Machines", dict(condenser=(400, 710), machine=(605, 710), converter=(810, 710))),
+        "storm": (832, 172, "Éclats et orages", "Shards and storms", dict(storm=(400, 890), crystal_set=(605, 890))),
+    },
+    "navigation": {
+        "crossing": (112, 504, "La traversée", "The crossing", dict(
+            nav_root=(400, 330), cell=(640, 230), anchor=(640, 430), route=(870, 430), jump=(1110, 330), dimension=(1400, 172), far=(1400, 330), stand_t3=(1400, 488))),
+        "bigger": (640, 172, "Voir plus grand", "Thinking bigger", dict(flywheel=(400, 698), dock=(605, 698), fleet=(810, 698))),
+        "mishaps": (836, 172, "Les imprévus", "Mishaps", dict(rescue=(400, 894), standing=(605, 894), wreck=(810, 894))),
+    },
 }
-RIFT = (105, 265)
-# chemin a suivre, dans l'ordre, avec les detours de la ligne avant chaque etape
-MAIN = {
-    "root": [(115, 360)], "temple": [(380, 405), (560, 425)], "ember_heart": [], "forge": [(925, 590), (840, 690), (690, 730), (590, 800)],
-    "reefs": [(620, 860), (760, 900), (890, 870)], "reef_dungeon": [], "lagoon_hermit": [], "forest": [(1345, 790), (1385, 700)], "forest_dungeon": [],
-    "guardian": [],
+# Lignes pointillees (demande de Luc, 29 decembre 2026) : seulement quand le premier succes est indispensable au second en jouant normalement, et
+# jamais d'une page a l'autre. Un succes libre n'a pas de ligne : il est range par theme.
+NEEDS = {
+    "castaway": ["root"], "death": ["root"], "ember_heart": ["temple"], "glider": ["forge"], "grapple": ["forge"], "sling": ["glider", "grapple"],
+    "reef_dungeon": ["reefs"], "lagoon_hermit": ["reef_dungeon"], "hermit_shield": ["lagoon_hermit"], "deep_hermit": ["lagoon_hermit"],
+    "forest_dungeon": ["forest"], "guardian": ["forest_dungeon"], "bark_set": ["guardian"], "flawless": ["guardian"], "reactivated": ["guardian"],
+    "power_cut": ["reactivated"],
+    "ride": ["ray"],
+    "cell": ["nav_root"], "anchor": ["nav_root"], "route": ["anchor"], "jump": ["cell", "route"], "dimension": ["jump"], "far": ["jump"], "stand_t3": ["jump"],
 }
-# branches des deux autres onglets, par ligne
-ROWS = {
-    "life": {0: ("Le ciel et ses bêtes", "The sky and its beasts"), 1: ("Table et repos", "Food and rest"), 2: ("Sur les traces des autres", "In others' footsteps"),
-             3: ("Les machines", "Machines"), 4: ("L'orage", "The storm")},
-    "navigation": {0: ("Plus fort, plus loin", "Stronger, farther"), 1: ("La route", "The route"), 2: ("Les imprévus", "The unexpected")},
-}
-GRID = {"life": (150, 200, 225, 185), "navigation": (150, 220, 205, 190)}
 TEXTS = {
     "tab.adventure": ("Aventure", "Adventure"), "tab.life": ("Vie sur place", "Life here"), "tab.navigation": ("Navigation", "Navigation"),
-    "next": ("Prochaine étape", "Next step"), "next_long": ("Prochaine étape du voyage", "Next step of the journey"), "done": ("Obtenu", "Earned"),
+    "next_tag": ("Prochaine étape : %s", "Next step: %s"), "next": ("Prochaine étape", "Next step"), "next_long": ("Prochaine étape du voyage", "Next step of the journey"), "done": ("Obtenu", "Earned"),
     "done_on": ("Obtenu le %s", "Earned on %s"), "todo": ("Pas encore obtenu", "Not earned yet"), "part": ("%s sur %s", "%s of %s"),
     "secret": ("Succès secret", "Secret advancement"), "secret_text": ("Il se dévoile quand on l’obtient.", "It is revealed once earned."),
     "goal": ("Objectif", "Goal"), "challenge": ("Défi", "Challenge"),
-    "hint_map": ("Clic : ouvrir la fiche     Molette : approcher     Glisser : se déplacer", "Click: open the sheet     Wheel: zoom     Drag: move around"),
-    "hint_sheet": ("Échap : fermer la fiche", "Esc: close the sheet"), "hint_free": ("Aucun ordre imposé ici : chacun suit la branche qui lui plaît.",
-                                                                             "No set order here: follow whichever branch you like."),
+    "hint_map": ("Clic : ouvrir un lieu", "Click: open a place"), "hint_sheet": ("Échap : fermer la fiche", "Esc: close the sheet"),
+    "hint_page": ("Échap : revenir à la carte", "Esc: back to the map"), "back": ("La carte", "The map"),
+    "hint_free": ("Une ligne pointillée relie deux succès quand le premier est nécessaire au second.",
+                  "A dotted line joins two advancements when the first is needed for the second."),
     "to_minecraft": ("Succès de Minecraft", "Minecraft's advancements"), "to_rift": ("Succès de The Rift", "The Rift's advancements"),
 }
 
@@ -53,34 +86,34 @@ def build(tabs, name_of):
     for key, (fr, en) in TEXTS.items():
         text(key, fr, en)
     for tab, entries in tabs.items():
-        spots = {one: (place, at) for place, ones in SPOTS.items() for one, at in ones.items()} if tab == "adventure" else {}
+        pages = list(PLACES) if tab == "adventure" else [tab]
+        spots = {one: (page, f"{page}_{band}", at) for page in pages for band, v in BANDS[page].items() for one, at in v[4].items()}
         nodes = []
         for a in entries:
-            if tab == "adventure":
-                if a.id not in spots:
-                    raise SystemExit(f"journey_map.py : pas de place pour {a.id}")
-                group, (x, y) = spots[a.id]
-            else:
-                ox, oy, dx, dy = GRID[tab]
-                group, x, y = f"{tab}_{a.at[1]}", ox + a.at[0] * dx, oy + a.at[1] * dy
-            node = {"id": f"{tab}/{name_of(tab, a.id)}", "icon": f"therift:{a.icon if a.icon != 'whale' else 'milestone_icon'}", "kind": a.kind, "group": group,
-                    "x": x, "y": y}
+            if a.id not in spots:
+                raise SystemExit(f"journey_map.py : pas de place pour {a.id}")
+            page, band, (x, y) = spots[a.id]
+            node = {"id": f"{tab}/{name_of(tab, a.id)}", "icon": f"therift:{a.icon if a.icon != 'whale' else 'milestone_icon'}", "kind": a.kind,
+                    "group": page if tab == "adventure" else band, "band": band, "x": x, "y": y}
             if a.secret:
                 node["secret"] = True
             if tab == "adventure" and a.id in MAIN:
-                before = list(MAIN)[list(MAIN).index(a.id) - 1] if a.id != "root" else None
-                node.update(main=True, via=MAIN[a.id], **({"from": f"{tab}/{before}"} if before else {}))
-            elif a.parent:
-                node["from"] = f"{tab}/{'root' if a.id == 'castaway' else name_of(tab, a.parent)}"
+                node["main"] = True
+            if a.id in NEEDS:
+                node["from"] = [f"{tab}/{name_of(tab, one)}" for one in NEEDS[a.id]]
             nodes.append(node)
-        entry = {"id": tab, "nodes": nodes}
+        order = {f"{tab}/{name_of(tab, one)}": i for i, one in enumerate(spots)}
+        nodes.sort(key=lambda n: order[n["id"]])
+        entry = {"id": tab, "nodes": nodes, "bands": []}
+        for page in pages:
+            widths = {k: max(x for x, _ in v[4].values()) + 85 for k, v in BANDS[page].items()}
+            for k, v in BANDS[page].items():
+                entry["bands"].append({"id": f"{page}_{k}", "page": page, "y": v[0], "h": v[1], "w": widths[k] if page == "navigation" else max(widths.values())})
+                text(f"place.{page}_{k}", v[2], v[3])
         if tab == "adventure":
-            entry["places"] = [{"id": k, "image": v[0], "x": v[1], "y": v[2], "w": v[3], "name_x": v[4], "name_y": v[5]} for k, v in PLACES.items()]
+            entry["places"] = [{"id": k, "image": v[0], "x": v[1], "y": v[2], "w": v[3], "plate": v[4], "close": v[5], "road": ROADS.get(k, [])}
+                               for k, v in PLACES.items()]
             for k, v in PLACES.items():
                 text(f"place.{k}", v[6], v[7])
-            nodes.sort(key=lambda n: list(MAIN).index(n["id"].split("/")[1]) if n.get("main") else 99)
-        else:
-            for row, (fr, en) in ROWS[tab].items():
-                text(f"place.{tab}_{row}", fr, en)
         out.append(entry)
-    return {"rift": RIFT, "tabs": out}, texts
+    return {"tabs": out}, texts
