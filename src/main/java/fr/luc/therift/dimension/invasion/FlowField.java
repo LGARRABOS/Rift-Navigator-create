@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -47,6 +48,13 @@ final class FlowField {
 
     void advance() {
         advance(PER_TICK);
+    }
+
+    /** D'un coup, mais pas plus loin que ce nombre de pas. */
+    void reach(int steps) {
+        while (!open.isEmpty() && distance.get(open.firstLong()) < steps) {
+            advance(1);
+        }
     }
 
     void advance(int cells) {
@@ -113,13 +121,27 @@ final class FlowField {
     /** Une case atteignable, au hasard, a cette distance a pied. */
     @Nullable
     BlockPos pick(RandomSource random, int least, int most) {
+        final List<BlockPos> found = within(least, most);
+        return found.isEmpty() ? null : found.get(random.nextInt(found.size()));
+    }
+
+    /** Cases d'ou une breche peut attaquer ce but : assez loin a pied, et a vol d'oiseau. */
+    List<BlockPos> outskirts(int least, int most) {
+        final double far = least * 0.8;
+        final List<BlockPos> found = within(least, most);
+        found.removeIf(p -> Mth.square(p.getX() - goal.getX()) + Mth.square(p.getZ() - goal.getZ()) < far * far);
+        return found;
+    }
+
+    /** Toutes les cases a cette distance a pied du but. */
+    List<BlockPos> within(int least, int most) {
         final List<BlockPos> found = new ArrayList<>();
         distance.long2ShortEntrySet().fastForEach(e -> {
             if (e.getShortValue() >= least && e.getShortValue() <= most) {
                 found.add(BlockPos.of(e.getLongKey()));
             }
         });
-        return found.isEmpty() ? null : found.get(random.nextInt(found.size()));
+        return found;
     }
 
     /** Le but est assez degage pour qu'on y vienne : au moins ce nombre de cases autour. */

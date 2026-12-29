@@ -66,6 +66,8 @@ final class Siege {
         }
     }
 
+    /** La breche de fuite s'ouvre au moins a cette distance des joueurs. */
+    private static final int QUIET = 16;
     private static final Map<String, Watch> WATCHES = new HashMap<>();
     private static final List<Rout> ROUTS = new ArrayList<>();
 
@@ -254,14 +256,16 @@ final class Siege {
         if (mobs.isEmpty()) {
             return;
         }
-        final Vec3 from = Vec3.atCenterOf(hold.graft);
-        final BlockPos exit = quarter.arrivals().stream().filter(p -> FlowField.standable(level, p)).max(Comparator.comparingDouble(p ->
-                Math.min(20, Math.sqrt(level.players().stream().mapToDouble(o -> o.distanceToSqr(Vec3.atCenterOf(p))).min().orElse(400))) * 3 - from.distanceTo(Vec3.atCenterOf(p)))).orElse(null);
+        final FlowField ways = new FlowField(level, hold.graft);
+        ways.reach(Invasion.FARTHEST);
+        final List<BlockPos> all = ways.outskirts(Invasion.NEAREST, Invasion.FARTHEST);
+        final List<BlockPos> quiet = all.stream().filter(p -> level.players().stream().noneMatch(o -> o.distanceToSqr(Vec3.atCenterOf(p)) < QUIET * QUIET)).toList();
+        final BreachSite exit = BreachSite.find(level, quiet.isEmpty() ? all : quiet, p -> Vec3.atBottomCenterOf(ways.ahead(p, 12)), List.of(), level.random);
         if (exit == null) {
             mobs.forEach(Invader::vanish);
             return;
         }
-        final InvasionRift rift = InvasionRift.crack(level, Vec3.atBottomCenterOf(exit), from, hold.attacker);
+        final InvasionRift rift = InvasionRift.crack(level, exit.floor(), exit.yaw(), hold.attacker);
         rift.open();
         final Rout rout = new Rout(rift, new FlowField(level, BlockPos.containing(rift.mouth())), level.getGameTime() + ROUT);
         ROUTS.add(rout);

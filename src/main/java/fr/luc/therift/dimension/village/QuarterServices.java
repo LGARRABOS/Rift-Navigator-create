@@ -34,6 +34,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -141,6 +142,7 @@ public final class QuarterServices {
         }
         final ServiceData data = ServiceData.get(level);
         repair(level, data);
+        removeFormerPosts(level);
         if (now % 40 == 7) {
             explore(level, data);
         }
@@ -180,6 +182,21 @@ public final class QuarterServices {
             case MEAL -> data.pot.size() >= SERVING ? 0 : -1;
             default -> 0;
         };
+    }
+
+    /** Un trace a change : ses anciennes bornes partent. */
+    private static void removeFormerPosts(ServerLevel level) {
+        final Block block = QuarterContent.POST.get();
+        for (BlockPos pos : Quarter.formerGates()) {
+            if (!RiftWorld.settled(level, pos.getX() >> 4, pos.getZ() >> 4)) {
+                continue;
+            }
+            for (BlockPos at : List.of(pos.above(), pos)) {
+                if (level.getBlockState(at).is(block)) {
+                    level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
     }
 
     /** Bornes aux entrees d'un quartier, jamais a la place de ce qu'un joueur a mis la. */
