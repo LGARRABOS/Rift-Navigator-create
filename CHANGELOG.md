@@ -7,6 +7,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Advancement screen reworked: the adventure opens on a map of the places, and each place opens its own page with its advancements only. A dotted line is
   drawn only when the first advancement is needed for the second, and lights up only once both are earned. Before you first enter The Rift, only the
   Navigation page is shown.
+- Waking Map: carrying it shows a small round map at the top right, turned the way you look. It takes the place of JourneyMap's or Xaero's minimap in that corner; a
+  button in the map hides it.
 - Waking Map: zoom in and every island is now drawn block by block, not only the village. Waking stones, other players' included, are added to the map when you
   walk past them. Clicking one is only needed to respawn there. Server and players need the same jar.
 - Fixed: the game did not start when Sodium was installed, and reef waterfalls had dark bands every 16 blocks with it.

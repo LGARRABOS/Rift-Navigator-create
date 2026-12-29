@@ -48,6 +48,11 @@ LANG = {f"block.{NS}.{NAME}": ("Waking Stone", "Waking Stone"),
         "waking.therift.title": ("Carte des éveils", "Waking map"),
         "waking.therift.blocks": ("%s blocs", "%s blocks"),
         "waking.therift.to_night": ("Carte de nuit", "Night map"),
+        "waking.therift.hide_compass": ("Cacher la boussole", "Hide the compass"),
+        "waking.therift.show_compass": ("Montrer la boussole", "Show the compass"),
+        "waking.therift.east": ("E", "E"),
+        "waking.therift.south": ("S", "S"),
+        "waking.therift.west": ("O", "W"),
         "waking.therift.to_canvas": ("Carte sur toile", "Canvas map"),
         "waking.therift.at": ("X %1$s   Y %2$s   Z %3$s", "X %1$s   Y %2$s   Z %3$s"),
         "waking.therift.north": ("N", "N"),
@@ -244,9 +249,9 @@ if __name__ == "__main__":
     slot = Image.new("RGBA", shape.size)
     slot.paste((85, 85, 85, 255), mask=shape)
     slot.save(ASSETS / "textures/slot/empty_waking_map_slot.png")
-    screen = json.loads((ART / "items/waking_map/waking_map_screen.bbmodel").read_text(encoding="utf-8"))
     (ASSETS / "textures/gui/waking_map").mkdir(parents=True, exist_ok=True)
-    for texture in screen["textures"]:
+    for texture in [one for name in ("waking_map_screen", "waking_compass")
+                    for one in json.loads((ART / f"items/waking_map/{name}.bbmodel").read_text(encoding="utf-8"))["textures"]]:
         pixels(texture).save(ASSETS / f"textures/gui/waking_map/{texture['name']}")
     for i, lang in enumerate(("fr_fr", "en_us")):
         path = ASSETS / f"lang/{lang}.json"

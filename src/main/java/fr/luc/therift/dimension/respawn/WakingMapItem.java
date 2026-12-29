@@ -45,7 +45,7 @@ public final class WakingMapItem extends Item {
     }
 
     /** Dans l'inventaire, dans son emplacement ou au bout du curseur. */
-    public static boolean carries(ServerPlayer player) {
+    public static boolean carries(Player player) {
         return player.getInventory().contains(stack -> stack.is(WakingStoneContent.MAP)) || extraSlot.apply(player).is(WakingStoneContent.MAP)
                 || player.containerMenu.getCarried().is(WakingStoneContent.MAP);
     }

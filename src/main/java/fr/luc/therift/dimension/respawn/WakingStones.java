@@ -159,6 +159,7 @@ public final class WakingStones {
         sync(player);
         WakingAtlas.look(player);
         WakingChart.survey(player);
+        WakingAtlas.follow(player);
         if (!RiftWorld.isRift(player.level())) {
             return;
         }

@@ -57,6 +57,11 @@ public final class WakingDetailClient {
         world = now;
     }
 
+    /** Les carreaux montres a la derniere image seront redemandes : le terrain s'y est peut-etre complete. */
+    static void again() {
+        ASKED.removeAll(SHOWN);
+    }
+
     static void clear() {
         PLATES.clear();
         PAINTING.clear();

@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
@@ -41,6 +42,8 @@ public final class WakingChart {
     public static final List<ResourceKey<Biome>> BIOMES = List.of(RiftWorld.ISLES, RiftWorld.CRASH_ISLAND, RiftWorld.REEFS, RiftWorld.PETRIFIED_FOREST,
             RiftWorld.CRYSTAL_FIELDS, RiftWorld.ABYSS);
     private static final int CHUNKS = 32, REACH = 12, PER_SECOND = 48, NEAR = 29;
+    /** Feuilles completees depuis le dernier envoi. */
+    private static final Map<ServerPlayer, Set<Long>> FRESH = new WeakHashMap<>();
     /** Tronçons autour du joueur, du plus proche au plus lointain. */
     private static final List<int[]> AROUND = new ArrayList<>();
 
@@ -128,6 +131,7 @@ public final class WakingChart {
                 mask = new byte[CHUNKS * CHUNKS / 8];
                 seen.putByteArray(key, mask); // le tableau lui-meme : les bits suivants y vont tout droit
             }
+            FRESH.computeIfAbsent(player, k -> new HashSet<>()).add(sheet);
             mask[bit >> 3] |= (byte) (1 << (bit & 7));
             done++;
         }
@@ -170,8 +174,16 @@ public final class WakingChart {
 
     // --- envoi -------------------------------------------------------------------------------------------------------
 
-    /** Ce que ce joueur a vu de son monde, sur ce que l'explorateur avait deja dessine ({@link WakingSketch}), les feuilles les plus proches d'abord. */
-    static void send(ServerPlayer player) {
+    static void sendFresh(ServerPlayer player) {
+        final Set<Long> fresh = FRESH.get(player);
+        if (fresh != null && !fresh.isEmpty()) {
+            send(player, Set.copyOf(fresh));
+        }
+    }
+
+    /** Ce que ce joueur a vu de son monde (seulement ces feuilles, ou toutes si {@code null}), sur ce que l'explorateur avait deja dessine ({@link WakingSketch}), les feuilles les plus proches d'abord. */
+    static void send(ServerPlayer player, @org.jetbrains.annotations.Nullable Set<Long> only) {
+        FRESH.remove(player);
         final ServerLevel level = player.serverLevel();
         final CompoundTag seen = player.getData(WakingStoneContent.SEEN).getCompound(level.dimension().location().toString());
         final Survey survey = Survey.get(level);
@@ -179,6 +191,9 @@ public final class WakingChart {
         final int size = SHEET * CELL;
         final Set<Long> sheets = new HashSet<>(sketch.keySet());
         seen.getAllKeys().forEach(key -> sheets.add(Long.parseLong(key)));
+        if (only != null) {
+            sheets.retainAll(only);
+        }
         sheets.stream().sorted(Comparator.comparingDouble(sheet -> Math.hypot(
                 (ChunkPos.getX(sheet) + 0.5) * size - player.getX(), (ChunkPos.getZ(sheet) + 0.5) * size - player.getZ()))).forEach(sheet -> {
             final byte[] cells = survey.sheets.get(sheet), mask = seen.getByteArray(Long.toString(sheet)), known = sketch.get(sheet);
