@@ -119,7 +119,8 @@ public final class DimensionConfig {
         b.pop();
         b.comment("Invasions du village, une fois la forge rallumee, quand un joueur y est",
                 "Village invasions, once the forge is lit, while a player is there").push("invasions");
-        INVASION_ENABLED = b.comment("Les activer", "Enable them").define("enabled", true);
+        INVASION_ENABLED = b.comment("Les activer. false : plus aucune attaque, celle en cours s'arrete et les quartiers deja pris sont rendus. Pris en compte sans redemarrer",
+                "Enable them. false: no more attacks, a running one stops and quarters already taken are given back. Applied without a restart").define("enabled", true);
         INVASION_MINUTES = b.comment("Minutes, au moins, entre deux attaques", "Minimum minutes between two attacks").defineInRange("minMinutes", 60.0, 1.0, 10000.0);
         INVASION_CHANCE = b.comment("Chance d'une attaque a chaque phase sombre ou elle est possible",
                 "Chance of an attack at each dark phase when one is possible").defineInRange("chance", 0.6, 0.0, 1.0);

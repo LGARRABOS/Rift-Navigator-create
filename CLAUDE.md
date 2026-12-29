@@ -694,6 +694,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - `RuinFinder` cherche une ruine sans demander de tronçon ni bloquer le serveur : à reprendre à la place de `findNearestMapStructure`.
   - Sources `blockbench/invasion` et `blockbench/quarters` (premier jet), exports `tools/make_invasion.py` et `tools/make_quarters.py`. Debug : `/rift invasion status|start|take|free|stop|reset` ; le hub de test doit appeler
     `reset` quand il remet l'aventure à neuf.
+  - **Désactivation (29 décembre 2026, demande de Luc)** : `invasions.enabled = false` dans `therift-dimension-server.toml`, lu en direct (`Invasion.peace`) : plus d'attaque, celle en cours s'arrête, les
+    quartiers pris sont rendus à l'approche d'un joueur, sans récompense ; `start` et `take` sont refusés, `free`, `stop`, `reset` et `status` marchent. Le réactiver ne rend pas les quartiers aux monstres.
   - **Musique (29 décembre 2026, Luc a choisi les deux morceaux composés pour le mod plutôt que « Goliath », « plus combat de boss » ; reconnue dans le son d'un vrai client dans le cloud, pas encore
     écoutée en jeu par lui ; protocole réseau 26, donc même jar pour tous)** : `siege` (récifs, forêt) et `hunt` (chasse des cristaux), chacun en quatre fichiers `invasion_<nom>_<alert|fight|won|lost>` :
     montée des 30 dernières secondes de l'alerte, boucle de 80 s, une fin par issue. `invasion/InvasionMusic` dit aux joueurs du village où en est l'attaque, `client/InvasionMusicClient` joue ;

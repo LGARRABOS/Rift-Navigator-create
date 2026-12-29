@@ -241,6 +241,9 @@ public final class Invasion {
         final long now = level.getGameTime();
         if (now % 20 == 0) {
             Defenders.look(level, now);
+            if (!DimensionConfig.INVASION_ENABLED.get()) {
+                peace(level, data);
+            }
         }
         if (attack != null) {
             fight(level, data, attack, now);
@@ -259,6 +262,21 @@ public final class Invasion {
         Siege.tick(level);
         Occupation.tick(level, data);
         District.tick(level);
+    }
+
+    /** Invasions coupees dans la configuration, meme en pleine partie : l'attaque s'arrete et les quartiers pris sont rendus, sans recompense. */
+    private static void peace(ServerLevel level, InvasionData data) {
+        if (attack != null) {
+            TheRift.LOGGER.info("Invasions desactivees : attaque arretee");
+            stop(level);
+        }
+        for (Map.Entry<String, InvasionData.Hold> e : data.held.entrySet()) {
+            final BlockPos graft = e.getValue().graft;
+            // quartier hors de portee : rendu a l'approche d'un joueur
+            if (!e.getValue().freed && RiftWorld.settled(level, graft.getX() >> 4, graft.getZ() >> 4) && level.areEntitiesLoaded(ChunkPos.asLong(graft))) {
+                giveBack(level, data, e.getKey(), e.getValue());
+            }
+        }
     }
 
     private static void watch(ServerLevel level, InvasionData data, long now) {
@@ -770,6 +788,21 @@ public final class Invasion {
         return hold.graft();
     }
 
+    /** Retire la greffe et ses gardes, puis laisse le decor revenir ; ni annonce ni recompense. */
+    private static void giveBack(ServerLevel level, InvasionData data, String id, InvasionData.Hold hold) {
+        if (level.getBlockState(hold.graft).is(InvasionContent.GRAFT.get())) {
+            level.setBlock(hold.graft, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        final Quarter quarter = Quarter.byId(id);
+        if (quarter != null) {
+            level.getEntitiesOfClass(Mob.class, quarter.area().inflate(32), m -> Invader.belongs(m, id)).forEach(Invader::vanish);
+        }
+        Siege.begin(id);
+        hold.freed = true;
+        data.setDirty();
+        TheRift.LOGGER.info("Invasions desactivees : quartier {} rendu ({} blocs)", id, hold.originals.size());
+    }
+
     private static void free(ServerLevel level, InvasionData data, String id, InvasionData.Hold hold) {
         hold.freed = true;
         data.setDirty();
@@ -821,6 +854,10 @@ public final class Invasion {
                 event.setCanceled(true);
                 return;
             }
+        } else if (InvasionData.get(level).held.entrySet().stream().noneMatch(e -> !e.getValue().freed && Invader.belongs(mob, e.getKey()))) {
+            // son quartier a ete rendu pendant qu'il etait hors de portee
+            event.setCanceled(true);
+            return;
         }
         Invader.orders(mob);
     }
@@ -837,7 +874,7 @@ public final class Invasion {
 
     static String status(ServerLevel level) {
         final InvasionData data = InvasionData.get(level);
-        final StringBuilder out = new StringBuilder("Forge lit: ").append(Temple.isForgeLit(level)).append(", attacks so far: ").append(data.count)
+        final StringBuilder out = new StringBuilder(DimensionConfig.INVASION_ENABLED.get() ? "" : "Invasions are turned off in the config\n").append("Forge lit: ").append(Temple.isForgeLit(level)).append(", attacks so far: ").append(data.count)
                 .append(", last: ").append(data.last == 0 ? "never" : (level.getGameTime() - data.last) / 1200 + " min ago");
         final List<ServerPlayer> here = defenders(level), ready = Defenders.ready(level, here);
         out.append("\nDefenders: ").append(ready.size()).append(" ready of ").append(here.size()).append(" in the village, last dungeon ").append(Defenders.progress(ready));
@@ -860,6 +897,9 @@ public final class Invasion {
     /** Pourquoi la commande est refusee, ou {@code null}. */
     @Nullable
     private static String refusal(ServerLevel level, Quarter quarter) {
+        if (!DimensionConfig.INVASION_ENABLED.get()) {
+            return "Invasions are turned off: set invasions.enabled = true in config/therift-dimension-server.toml";
+        }
         if (attack != null) {
             return "An attack is already running on " + attack.quarter.id() + ": wait for its end, or /rift invasion stop";
         }
