@@ -571,6 +571,19 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 - **Visuels de promotion (27 décembre 2026, demande de Luc, menu et logo validés par lui)** : `docs/promo` (logo, avatar, bannières, miniature, autocollants,
   éléments détourés), scripts et mode d'emploi dans `blockbench/promo`. La baleine est la mascotte : toujours au premier plan ; sur une bannière, faille
   (sans vitre brisée, ouverte sur le monde normal comme au menu), dirigeable bien visible et îles derrière ; dirigeable aussi sur le logo et l'avatar (demande de Luc). Logo validé par Luc : `therift_logo.png` (jar, 256 px) et `docs/curseforge/logo.png` (512 px) sont `logo_1024.png` réduit.
+- **Aventure jouable jusqu'au boss de la forêt (29 décembre 2026, demande de Luc : un test de bout en bout sur le serveur, rien de plus après ce boss)** :
+  - `dimension/quest` : `Guide.next` donne l'étape suivante d'un joueur (temple, forge s'il porte le cœur, donjon des récifs puis de la forêt non vaincu le plus proche) ; la
+    boussole de faille (`RiftCompassItem`) la montre, clic droit = lieu et distance. **Chaque nouveau donjon s'ajoute à `Guide.next`.** Donnée par la malle du refuge, qui en rend une à
+    qui l'a perdue. Source `blockbench/items/compass/rift_compass.bbmodel`, export et textes par `tools/make_compass.py`, à relancer après `make_items.py` (qui remet l'ancien modèle).
+  - `world/RiftOpening` : dans un monde où The Rift n'a jamais été généré, l'île géante la plus proche de l'aire est un récif et sa plus proche voisine une forêt (choix de Luc) ;
+    `<monde>/therift/first_islands` le note, les mondes déjà explorés ne changent pas. Sur 3 000 graines : bord du récif à 1 050 blocs du départ (médiane), 1 597 (99 %), 2 761 au pire ;
+    puis 946 blocs de vide jusqu'à la forêt (médiane), 1 727 au pire.
+  - Journaux du village corrigés (`make_journals.py`) : durée de la phase sombre, place des terres, chemin à suivre.
+  - Hub du serveur de test (mod RiftGate, hors du dépôt, 1.6.0) : borne et menu « Aventure », qui remettent le parcours à neuf et le joueur à zéro (3 min), pour rejouer depuis le début dans le même monde.
+    **Un donjon ajouté à `Guide.next` s'y ajoute aussi (`Adventure.Step`)**, et toute nouvelle donnée gardée par joueur va dans `Adventure.MEMORY`.
+  - Vérifié au serveur, monde neuf, graine 2026 : malle, boussole à chaque étape, forge rallumée, Ermite des lagons battu, forêt ouverte et entrée sans rejet, Gardien battu, plus rien à
+    montrer ensuite ; monde sans le fichier : îles au hasard comme avant. Boussole et réveil de l'Ermite vus avec un vrai client. Trajets calculés sur le terrain généré (planeur puis grappin, avec
+    marge) : possibles. Temple et énigmes pas rejoués, téléportations entre les étapes, trajets pas volés par un vrai joueur, combats faits par un faux joueur très résistant.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
 

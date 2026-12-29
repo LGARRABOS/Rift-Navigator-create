@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.world;
 
+import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 
 /**
@@ -57,6 +58,50 @@ public final class GiantIslands {
         return (h >>> 11) * 0x1.0p-53;
     }
 
+    /**
+     * Debut de l'aventure (choix de Luc du 29 decembre 2026) : dans un monde neuf, l'ile geante la plus proche de l'aire est un recif et sa
+     * plus proche voisine une foret petrifiee, au lieu d'un recif a 1 500 blocs en moyenne et parfois 6 000. Les autres restent au hasard.
+     */
+    private record Opening(int reefI, int reefJ, int forestI, int forestJ) {
+    }
+
+    private static volatile Opening opening;
+
+    /** A appeler apres {@link RiftSeed#set}, avant la generation. {@code guided} : monde ne avec cette regle ({@link RiftOpening}). */
+    static void open(boolean guided) {
+        opening = null;
+        if (!guided) {
+            return;
+        }
+        final int[] reef = closest(RiftWorld.LANDING.getX(), RiftWorld.LANDING.getZ(), 0, 0, null);
+        final Island first = inCell(reef[0], reef[1]);
+        final int[] forest = closest(first.x(), first.z(), reef[0], reef[1], reef);
+        opening = new Opening(reef[0], reef[1], forest[0], forest[1]);
+    }
+
+    /** Case, a deux au plus de (ci, cj), dont l'ile a le centre le plus proche de (x, z). */
+    private static int[] closest(int x, int z, int ci, int cj, @Nullable int[] except) {
+        int[] best = null;
+        double least = Double.MAX_VALUE;
+        for (int i = ci - 2; i <= ci + 2; i++) {
+            for (int j = cj - 2; j <= cj + 2; j++) {
+                final Island island = except != null && except[0] == i && except[1] == j ? null : inCell(i, j);
+                final double d = island == null ? Double.MAX_VALUE : Math.hypot(island.x() - x, island.z() - z);
+                if (d < least) {
+                    least = d;
+                    best = new int[] {i, j};
+                }
+            }
+        }
+        return best;
+    }
+
+    @Nullable
+    private static Kind opening(int i, int j) {
+        final Opening now = opening;
+        return now == null ? null : i == now.reefI && j == now.reefJ ? Kind.REEFS : i == now.forestI && j == now.forestJ ? Kind.FOREST : null;
+    }
+
     /** Ile de la case (i, j), ou null (case de l'ile de crash). */
     public static Island inCell(int i, int j) {
         final long seed = ((long) i << 32) ^ (j & 0xffffffffL) ^ 0x5EED_6A_1E5L ^ RiftSeed.value();
@@ -66,6 +111,10 @@ public final class GiantIslands {
         final double dist = Math.sqrt((double) (x - cx) * (x - cx) + (double) (z - cz) * (z - cz));
         if (dist < CRASH_CLEARANCE) {
             return null;
+        }
+        final Kind drawn = opening(i, j);
+        if (drawn != null) {
+            return new Island(x, z, 360 + hash(seed, 13) * 80, drawn, seed);
         }
         // un quart de recifs ; les autres gardent le tirage d'avant l'ajout des recifs (memes iles qu'avant)
         final Kind kind = hash(seed, 17) < 0.25 ? Kind.REEFS : Kind.values()[(int) (hash(seed, 14) * 3)];

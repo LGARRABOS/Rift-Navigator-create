@@ -20,7 +20,7 @@ ITEMS = {  # icone dans le .bbmodel -> objet, nom, tags minecraft et c
     "sword": ("castaway_blade", "Castaway's Blade", "swords", "tools/melee_weapon"),
 }
 # police therift:title : ni virgule, ni parentheses, ni accents circonflexes
-TEXTS = {"message.therift.trunk_taken": ("Tenue de naufragé reçue", "Castaway outfit received"),
+TEXTS = {"message.therift.trunk_taken": ("Tenue et boussole de faille reçues", "Outfit and rift compass received"),
          "message.therift.trunk_empty": ("Tu as déjà pris ta tenue", "You already took your outfit")}
 
 

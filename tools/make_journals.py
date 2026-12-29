@@ -56,11 +56,11 @@ JOURNALS = [
          'en nuage.'),
     ]),
     ('house', 'The Pulse', 'La pulsation', 'Dr. Amara Quell', [
-        ('There is no sun and no night here. Instead the Rift breathes: about half a minute of calm light, '
-         'then the sky darkens for a few breaths. The glowing mushrooms go out at the same moment. Every time, '
+        ('There is no sun and no night here. Instead the Rift breathes: about ten minutes of calm light, '
+         'then the sky darkens for three. The glowing mushrooms go out at the same moment. Every time, '
          'without fail.',
-         'Ici, ni soleil ni nuit. À la place, la faille respire : une demi-minute de lumière calme, puis le '
-         'ciel s\'assombrit quelques instants. Les champignons lumineux s\'éteignent au même moment. À chaque '
+         'Ici, ni soleil ni nuit. À la place, la faille respire : environ dix minutes de lumière calme, puis le '
+         'ciel s\'assombrit pendant trois. Les champignons lumineux s\'éteignent au même moment. À chaque '
          'fois, sans exception.'),
         ('The old crews wrote that worse things roam during the dark phase. I believe them. Light your '
          'houses, keep a bed close, and never stay out in the open when the sky goes black.',
@@ -70,10 +70,10 @@ JOURNALS = [
     ]),
     ('house', 'Survey of the Islands', 'Relevé des îles', 'Lt. Corin Hale', [
         ('From the lighthouse I counted four kinds of land. Near us, the floating reefs: violet trees, water, '
-         'plain ore. To the north, a forest turned to stone and crystal, silent and cold. Further, fields of '
+         'plain ore. Past them, a forest turned to stone and crystal, silent and cold. Further, fields of '
          'glowing crystal clusters.',
          'Du phare, j\'ai compté quatre sortes de terres. Près de nous, les récifs flottants : arbres violets, '
-         'eau, minerais courants. Au nord, une forêt changée en pierre et en cristal, froide et silencieuse. '
+         'eau, minerais courants. Derrière eux, une forêt changée en pierre et en cristal, froide et silencieuse. '
          'Plus loin, des champs de grappes de cristal lumineuses.'),
         ('And then the abyss: almost no islands, a dark fog, and shapes moving inside it. Each wild land hides '
          'a ruin older than any crew. Something guards each of them.',
@@ -106,15 +106,22 @@ JOURNALS = [
          'rotation. Trouvez les plans.'),
     ]),
     ('warehouse_parts', 'The Way Out', 'La sortie', 'Unknown', [
-        ('Three ruins, three guardians, three fragments of a beacon. With the heart of the Rift and eight full '
-         'cells, the workshop can make a return beacon. Set it on your ship and she will fly again.',
-         'Trois ruines, trois gardiens, trois fragments d\'une balise. Avec le cœur de la faille et huit '
-         'cellules pleines, l\'atelier peut fabriquer une balise de retour. Posez-la sur votre vaisseau et il '
-         'volera de nouveau.'),
-        ('She will finish the jump she began, to the anchor she was aiming for. We never made it. The heart '
-         'lies deep in the abyss, and what keeps it has no fixed shape. Good luck to whoever reads this.',
-         'Il finira le saut commencé, vers l\'ancre qu\'il visait. Nous n\'y sommes jamais arrivés. Le cœur '
-         'est au fond de l\'abîme, et ce qui le garde n\'a pas de forme fixe. Bonne chance à qui lira ceci.'),
+        ('The compass in the refuge trunk always shows where to go next. First the temple hidden under the face of stone, '
+         'at the north-west of the island. Its heart of ember wakes the forge of the airship.',
+         'La boussole, dans la malle du refuge, montre toujours où aller ensuite. D\'abord le temple caché sous le visage de '
+         'pierre, au nord-ouest de l\'île. Son cœur de braise réveille la forge du dirigeable.'),
+        ('The forge makes a grapple and a glider. With both, the void is only a road. Hook an island, let go, open the wing, '
+         'and hook the next one.',
+         'La forge fabrique un grappin et un planeur. Avec les deux, le vide n\'est plus qu\'une route. Accrochez une île, '
+         'lâchez, ouvrez l\'aile, et accrochez la suivante.'),
+        ('Four ruins, four guardians. An eye watches the lands beyond the reefs and throws back whoever comes too soon. The '
+         'hermit of the reefs falls first, and the eye lets you into the forest.',
+         'Quatre ruines, quatre gardiens. Un œil surveille les terres au-delà des récifs et rejette qui vient trop tôt. '
+         'L\'ermite des récifs tombe en premier, et l\'œil vous laisse entrer dans la forêt.'),
+        ('We never went further. The heart of the Rift lies deep in the abyss, and what keeps it has no fixed shape. Good luck '
+         'to whoever reads this.',
+         'Nous ne sommes jamais allés plus loin. Le cœur de la faille est au fond de l\'abîme, et ce qui le garde n\'a pas de '
+         'forme fixe. Bonne chance à qui lira ceci.'),
     ]),
 ]
 

@@ -1,6 +1,203 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "therift:item/rift_compass"
-  }
+  "parent": "therift:item/rift_compass_00",
+  "overrides": [
+    {
+      "predicate": {
+        "therift:angle": 0
+      },
+      "model": "therift:item/rift_compass_00"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.015625
+      },
+      "model": "therift:item/rift_compass_01"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.046875
+      },
+      "model": "therift:item/rift_compass_02"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.078125
+      },
+      "model": "therift:item/rift_compass_03"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.109375
+      },
+      "model": "therift:item/rift_compass_04"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.140625
+      },
+      "model": "therift:item/rift_compass_05"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.171875
+      },
+      "model": "therift:item/rift_compass_06"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.203125
+      },
+      "model": "therift:item/rift_compass_07"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.234375
+      },
+      "model": "therift:item/rift_compass_08"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.265625
+      },
+      "model": "therift:item/rift_compass_09"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.296875
+      },
+      "model": "therift:item/rift_compass_10"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.328125
+      },
+      "model": "therift:item/rift_compass_11"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.359375
+      },
+      "model": "therift:item/rift_compass_12"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.390625
+      },
+      "model": "therift:item/rift_compass_13"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.421875
+      },
+      "model": "therift:item/rift_compass_14"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.453125
+      },
+      "model": "therift:item/rift_compass_15"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.484375
+      },
+      "model": "therift:item/rift_compass_16"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.515625
+      },
+      "model": "therift:item/rift_compass_17"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.546875
+      },
+      "model": "therift:item/rift_compass_18"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.578125
+      },
+      "model": "therift:item/rift_compass_19"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.609375
+      },
+      "model": "therift:item/rift_compass_20"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.640625
+      },
+      "model": "therift:item/rift_compass_21"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.671875
+      },
+      "model": "therift:item/rift_compass_22"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.703125
+      },
+      "model": "therift:item/rift_compass_23"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.734375
+      },
+      "model": "therift:item/rift_compass_24"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.765625
+      },
+      "model": "therift:item/rift_compass_25"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.796875
+      },
+      "model": "therift:item/rift_compass_26"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.828125
+      },
+      "model": "therift:item/rift_compass_27"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.859375
+      },
+      "model": "therift:item/rift_compass_28"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.890625
+      },
+      "model": "therift:item/rift_compass_29"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.921875
+      },
+      "model": "therift:item/rift_compass_30"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.953125
+      },
+      "model": "therift:item/rift_compass_31"
+    },
+    {
+      "predicate": {
+        "therift:angle": 0.984375
+      },
+      "model": "therift:item/rift_compass_00"
+    }
+  ]
 }

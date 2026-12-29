@@ -8,6 +8,7 @@ import fr.luc.therift.dimension.entity.RiftCreatures;
 import fr.luc.therift.dimension.entity.StoneWatcher;
 import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.network.ZonePayload;
+import fr.luc.therift.dimension.quest.CompassGoal;
 import fr.luc.therift.dimension.respawn.WakingShrine;
 import fr.luc.therift.dimension.respawn.WakingStones;
 import fr.luc.therift.dimension.world.RiftWorld;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -119,6 +121,18 @@ public final class Temple {
     }
 
     // ------------------------------------------------------------------ regles
+
+    /** Etape de l'aventure ({@code quest/Guide}) : la forge du village si le joueur porte le coeur, sinon le temple ; {@code null} une fois la forge rallumee, ou sans temple. */
+    @Nullable
+    public static CompassGoal goal(ServerLevel level, Player player) {
+        final TempleLayout plan = TempleLayout.get();
+        // une ile qui n'est pas encore generee aura son temple
+        final TempleData data = TempleData.get(level);
+        if (data.has(FORGE) || !data.built && level.isLoaded(plan.plinth)) {
+            return null;
+        }
+        return hasHeart(player) ? new CompassGoal("forge", plan.forge) : new CompassGoal("temple", plan.entrance);
+    }
 
     /** Dans une salle du temple, tant que la forge est froide : le grappin n'y marche pas. */
     public static boolean isInside(ServerLevel level, BlockPos pos) {

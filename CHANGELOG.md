@@ -10,6 +10,10 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Temple, glass dome: after a death or a fall, clouds now form in front of either balcony to bring you back to the heart island, whether or not the fight is still on.
   Once the last watcher falls, both bridges rebuild themselves.
 - Temple: once the summit burns, a rift gate rises next to the altar. Step through it to be back in the village shelter at once.
+- The rift compass works: found in the trunk of the airship refuge, it points each player to the next step of the adventure (hidden temple, ember forge, reef
+  dungeon, petrified forest dungeon). Right-click for the distance. Lost it? The trunk gives another one.
+- In a new world, the nearest great island is always a reef and its nearest neighbour a petrified forest. Worlds already explored keep their islands.
+- Journals of the wrecked village corrected: length of the dark phase, where the lands lie, and the way forward.
 - The bare islet west of the temple is now a small ruin of the same giant, with trees, ivy and a broken stairway facing the mountain. Its brazier lights up with
   the summit. Still only within reach of the grapple or the glider.
 - Temple: walls, bowl alcoves, doorways and the summit floor reworked by hand, and the net of clouds under the glass lantern no longer has holes along its edge.

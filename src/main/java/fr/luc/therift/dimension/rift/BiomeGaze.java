@@ -146,6 +146,11 @@ public final class BiomeGaze {
         return !isGuarded(kind) || player.getData(RiftTravel.BIOMES.get()).getBoolean(id(kind));
     }
 
+    /** Ce joueur a gagne l'entree de ce biome, meme si la config le laisse ouvert a tous. */
+    public static boolean hasKey(Player player, Kind kind) {
+        return player.getData(RiftTravel.BIOMES.get()).getBoolean(id(kind));
+    }
+
     /** Ouvre ce biome a ce joueur, pour toujours. {@code scene} : l'oeil se ferme sous ses yeux des qu'il est tranquille. */
     public static void unlock(ServerPlayer player, Kind kind, boolean scene) {
         final CompoundTag tag = player.getData(RiftTravel.BIOMES.get()).copy();

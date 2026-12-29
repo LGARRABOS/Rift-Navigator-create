@@ -20,7 +20,9 @@
                     "{\"translate\": \"book.therift.journal_8.page_1\"}",
                     "{\"translate\": \"book.therift.journal_8.page_2\"}",
                     "{\"translate\": \"book.therift.journal_8.page_3\"}",
-                    "{\"translate\": \"book.therift.journal_8.page_4\"}"
+                    "{\"translate\": \"book.therift.journal_8.page_4\"}",
+                    "{\"translate\": \"book.therift.journal_8.page_5\"}",
+                    "{\"translate\": \"book.therift.journal_8.page_6\"}"
                   ],
                   "resolved": true
                 },

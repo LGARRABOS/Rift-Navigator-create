@@ -2,6 +2,8 @@ package fr.luc.therift.dimension.content;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.RiftDimension;
+import fr.luc.therift.dimension.quest.CompassGoal;
+import fr.luc.therift.dimension.quest.RiftCompassItem;
 import fr.luc.therift.dimension.travel.RiftGlider;
 import fr.luc.therift.dimension.travel.RiftGrapple;
 import java.util.ArrayList;
@@ -42,7 +44,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Objets de The Rift (planche {@code planche_objets_v1} validee par Luc le 20 decembre 2026, {@code blockbench/items}) :
  * matieres, deux series d'outils et d'armure (cristal de faille, puis ecorce petrifiee) et objets du parcours (balises,
  * boussole, fragments des donjons, coeur de la faille, plans). Effets des deux series et usure des outils de Minecraft :
- * {@link GearEffects}. La boussole viendra avec les donjons (etape 6f du plan). Ressources generees par
+ * {@link GearEffects}. La boussole montre l'etape suivante ({@code quest/RiftCompassItem}). Ressources generees par
  * {@code tools/make_items.py}.
  * Le cristal de braise existe deja ({@link CrystalContent#EMBER_CRYSTAL}).
  */
@@ -58,6 +60,10 @@ public final class ItemContent {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> BLUEPRINT_MACHINE =
             COMPONENTS.registerComponentType("blueprint_machine", b -> b
                     .persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
+    /** Destination d'une boussole de faille ({@code quest/Guide}). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CompassGoal>> COMPASS_GOAL =
+            COMPONENTS.registerComponentType("compass_goal", b -> b.persistent(CompassGoal.CODEC).networkSynchronized(CompassGoal.STREAM_CODEC));
 
     // --- Matieres ---
 
@@ -114,7 +120,8 @@ public final class ItemContent {
 
     public static final DeferredItem<DistressBeaconItem> DISTRESS_BEACON = tab(ITEMS.register("distress_beacon",
             () -> new DistressBeaconItem(new Item.Properties().stacksTo(16))));
-    public static final DeferredItem<Item> RIFT_COMPASS = simple("rift_compass", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<RiftCompassItem> RIFT_COMPASS = tab(ITEMS.register("rift_compass",
+            () -> new RiftCompassItem(new Item.Properties().stacksTo(1))));
     public static final DeferredItem<Item> REEF_FRAGMENT = simple("reef_fragment", fragment());
     public static final DeferredItem<Item> FOREST_FRAGMENT = simple("forest_fragment", fragment());
     public static final DeferredItem<Item> CRYSTAL_FRAGMENT = simple("crystal_fragment", fragment());

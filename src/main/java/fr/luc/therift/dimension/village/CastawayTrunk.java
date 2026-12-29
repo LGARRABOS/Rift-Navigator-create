@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.village;
 
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.CastawayContent;
+import fr.luc.therift.dimension.content.ItemContent;
 import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.world.RiftWorld;
 import fr.luc.therift.dimension.world.RiftWorldData;
@@ -68,7 +69,7 @@ public final class CastawayTrunk {
         if (placed.pos == null) {
             place(level, center, placed);
         }
-        if (placed.pos != null && !player.getData(CastawayContent.CLAIMED) && level.getBlockState(placed.pos).is(CastawayContent.TRUNK)) {
+        if (placed.pos != null && (!player.getData(CastawayContent.CLAIMED) || !hasCompass(player)) && level.getBlockState(placed.pos).is(CastawayContent.TRUNK)) {
             level.sendParticles(player, ParticleTypes.END_ROD, false,
                     placed.pos.getX() + 0.5, placed.pos.getY() + 0.9, placed.pos.getZ() + 0.5, 1, 0.25, 0.15, 0.25, 0.01);
         }
@@ -112,13 +113,27 @@ public final class CastawayTrunk {
         return null;
     }
 
-    /** Donne la tenue, une fois par joueur : chaque piece est enfilee si la place est libre, sinon rangee. */
+    private static boolean hasCompass(ServerPlayer player) {
+        return player.getInventory().contains(stack -> stack.is(ItemContent.RIFT_COMPASS)) || player.containerMenu.getCarried().is(ItemContent.RIFT_COMPASS);
+    }
+
+    /**
+     * Donne la tenue, une fois par joueur : chaque piece est enfilee si la place est libre, sinon rangee. La boussole de faille vient avec, et
+     * revient a qui n'en a plus : sans elle, rien ne dit ou aller.
+     */
     static void take(ServerLevel level, BlockPos pos, ServerPlayer player) {
         if (player.isSpectator()) {
             return;
         }
+        final boolean compass = !hasCompass(player);
+        if (compass) {
+            give(player, ItemContent.RIFT_COMPASS.toStack());
+        }
         if (player.getData(CastawayContent.CLAIMED)) {
-            NoticePayload.show(player, "trunk_empty");
+            NoticePayload.show(player, compass ? "trunk_compass" : "trunk_empty");
+            if (compass) {
+                level.playSound(null, pos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 0.6f, 1.2f);
+            }
             return;
         }
         player.setData(CastawayContent.CLAIMED, true);

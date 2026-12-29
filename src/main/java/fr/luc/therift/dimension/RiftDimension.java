@@ -96,6 +96,6 @@ public final class RiftDimension {
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
         // graine du monde pour les iles geantes et leur relief, notee avant la creation des mondes
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) ->
-                fr.luc.therift.dimension.world.RiftSeed.set(event.getServer().getWorldData().worldGenOptions().seed()));
+                fr.luc.therift.dimension.world.RiftOpening.prepare(event.getServer()));
     }
 }
