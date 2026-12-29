@@ -311,6 +311,9 @@ public class RiftRay extends TamableAnimal implements Saddleable {
                 playSound(SoundEvents.PARROT_EAT, 1f, 0.6f);
                 if (random.nextInt(3) == 0) {
                     tame(player);
+                    if (player instanceof net.minecraft.server.level.ServerPlayer owner) {
+                        fr.luc.therift.dimension.progress.Milestones.award(owner, "life/ray");
+                    }
                     setTarget(null);
                     ((GlideControl) moveControl).stop();
                     level().broadcastEntityEvent(this, (byte) 7);

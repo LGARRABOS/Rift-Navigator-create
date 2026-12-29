@@ -1,0 +1,25 @@
+{
+  "parent": "therift:life/waking",
+  "display": {
+    "icon": {
+      "id": "therift:rift_compass"
+    },
+    "title": {
+      "translate": "advancements.therift.life.sleep.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.sleep.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/sleep"
+      }
+    }
+  }
+}

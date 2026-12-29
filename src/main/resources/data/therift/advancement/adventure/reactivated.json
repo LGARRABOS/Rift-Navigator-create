@@ -1,0 +1,28 @@
+{
+  "parent": "therift:adventure/guardian",
+  "display": {
+    "icon": {
+      "id": "therift:forest_lever_desk"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.reactivated.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.reactivated.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/reactivated"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

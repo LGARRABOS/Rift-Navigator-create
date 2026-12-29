@@ -1,0 +1,25 @@
+{
+  "parent": "therift:navigation/cell",
+  "display": {
+    "icon": {
+      "id": "therift:dimensional_anchor"
+    },
+    "title": {
+      "translate": "advancements.therift.navigation.anchor.title"
+    },
+    "description": {
+      "translate": "advancements.therift.navigation.anchor.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "navigation/anchor"
+      }
+    }
+  }
+}

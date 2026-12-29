@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/ember_heart",
+  "display": {
+    "icon": {
+      "id": "therift:ember_forge"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.forge.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.forge.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/forge"
+      }
+    }
+  }
+}

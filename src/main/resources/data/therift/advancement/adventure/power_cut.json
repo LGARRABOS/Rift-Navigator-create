@@ -1,0 +1,28 @@
+{
+  "parent": "therift:adventure/reactivated",
+  "display": {
+    "icon": {
+      "id": "therift:forest_coil_crown"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.power_cut.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.power_cut.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/power_cut"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

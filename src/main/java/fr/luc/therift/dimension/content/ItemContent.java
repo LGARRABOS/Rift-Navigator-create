@@ -133,6 +133,9 @@ public final class ItemContent {
     public static final DeferredItem<BlueprintItem> BLUEPRINT = tab(ITEMS.register("blueprint",
             () -> new BlueprintItem(new Item.Properties().stacksTo(1))));
 
+    /** Icone de progres sans objet a elle (baleine des nues) : ni onglet, ni recette. */
+    public static final DeferredItem<Item> MILESTONE_ICON = ITEMS.registerSimpleItem("milestone_icon");
+
     // --- Nourriture ---
 
     /** Plat de fruits : baies de faille, baie lanterne et bulbe de brume dans un bol, qu'on recupere. */

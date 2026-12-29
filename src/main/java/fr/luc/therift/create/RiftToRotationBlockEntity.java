@@ -65,6 +65,11 @@ public class RiftToRotationBlockEntity extends GeneratingKineticBlockEntity impl
             energy -= whole;
             due -= whole;
             setChanged();
+            // un mecanisme tourne vraiment avec cette energie
+            if (stress > 0 && level.getGameTime() % 20 == 0 && level instanceof net.minecraft.server.level.ServerLevel server) {
+                fr.luc.therift.dimension.progress.Milestones.awardAround(server, fr.luc.therift.TheRift.worldPosition.apply(level,
+                        worldPosition.getCenter()), 16, "life/converter");
+            }
         }
         // assez pour un tick au maximum, sinon arret ; reprise a demi-reserve
         final int reserve = (int) Math.ceil(OUTPUT * price()) + 1;

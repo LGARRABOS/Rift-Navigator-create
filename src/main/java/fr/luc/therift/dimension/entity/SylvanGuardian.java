@@ -154,6 +154,8 @@ public class SylvanGuardian extends RiftMonster {
     private final ServerBossEvent gate = new ServerBossEvent(Component.translatable("message.therift.arena_closing"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
     private final ServerBossEvent bar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
     private final Set<UUID> fighters = new HashSet<>();
+    /** Pour les progres : un combattant est mort, une recharge est allee au bout. */
+    private boolean fallen, refilled;
     @Nullable
     private Vec3 home;
     private static final byte CRIT_EVENT = 71;
@@ -390,6 +392,7 @@ public class SylvanGuardian extends RiftMonster {
         for (Player p : players) {
             fighters.add(p.getUUID());
         }
+        fallen |= fighters.stream().map(server::getPlayerByUUID).anyMatch(p -> p != null && p.isDeadOrDying());
         if (players.size() > crowd || crowd == 1 && tickCount % 20 == 0) {
             join(Math.max(1, players.size()));
         }
@@ -1015,6 +1018,7 @@ public class SylvanGuardian extends RiftMonster {
             CryptArena.dark(server, arena());
         }
         setHealth(Math.min(getMaxHealth(), getHealth() + getMaxHealth() * RECHARGE_HEAL));
+        refilled = true;
         attacks = 0;
         tired = tickCount;
         burst(server, players);
@@ -1722,6 +1726,11 @@ public class SylvanGuardian extends RiftMonster {
         for (UUID id : fighters) {
             if (server.getPlayerByUUID(id) instanceof ServerPlayer player) {
                 fr.luc.therift.dimension.rift.BiomeGaze.unlock(player, fr.luc.therift.dimension.world.GiantIslands.Kind.CRYSTAL, true);
+                final java.util.function.Consumer<String> won = name -> fr.luc.therift.dimension.progress.Milestones.award(player, "adventure/" + name);
+                won.accept(awakened() ? "reactivated" : "guardian");
+                if (awakened() ? !refilled : !fallen) {
+                    won.accept(awakened() ? "power_cut" : "flawless");
+                }
             }
         }
         if (awakened()) {

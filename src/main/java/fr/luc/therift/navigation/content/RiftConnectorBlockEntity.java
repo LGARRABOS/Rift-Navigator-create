@@ -201,6 +201,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         onDockChanged();
         other.onDockChanged();
         playDockSounds(other);
+        fr.luc.therift.navigation.progress.NavigationMilestones.docked(this, mine, other, theirs);
         return true;
     }
 

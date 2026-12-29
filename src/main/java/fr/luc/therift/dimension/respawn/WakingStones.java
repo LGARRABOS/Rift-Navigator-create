@@ -104,6 +104,7 @@ public final class WakingStones {
         level.playSound(null, pos, SoundContent.WAKING_STONE.get(), SoundSource.BLOCKS, 0.9f, 1);
         level.sendParticles(player, ParticleContent.TEMPLE_EMBER.get(), false, center.x, center.y + 0.6, center.z, 14, 0.3, 0.2, 0.3, 0.08);
         NoticePayload.show(player, "waking_stone_set");
+        fr.luc.therift.dimension.progress.Milestones.award(player, "life/waking");
         sync(player);
     }
 

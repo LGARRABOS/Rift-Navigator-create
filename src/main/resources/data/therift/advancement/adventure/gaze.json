@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/reefs",
+  "display": {
+    "icon": {
+      "id": "therift:abyss_fragment"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.gaze.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.gaze.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/gaze"
+      }
+    }
+  }
+}

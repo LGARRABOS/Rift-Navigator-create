@@ -1,0 +1,28 @@
+{
+  "parent": "therift:adventure/guardian",
+  "display": {
+    "icon": {
+      "id": "therift:castaway_blade"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.flawless.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.flawless.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/flawless"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

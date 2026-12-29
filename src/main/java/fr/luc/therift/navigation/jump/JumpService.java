@@ -819,6 +819,9 @@ public final class JumpService {
             victims++;
         }
 
+        // Avant le depart : qui est a bord, assis ou debout, et la flotte emportee.
+        final fr.luc.therift.navigation.progress.NavigationMilestones.Crew crew = fr.luc.therift.navigation.progress.NavigationMilestones.crew(plan.from(), plan.ship());
+
         // Detache d'une ancre connecteur (sinon Dimensional Sable emmenerait le vaisseau-mere avec lui).
         ConnectorDocking.release(plan.ship());
 
@@ -899,6 +902,7 @@ public final class JumpService {
                 victims);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new fr.luc.therift.navigation.api.RiftJumpEvent(
                 warp.shipId(), plan.from(), plan.target(), boxCenter, plan.arrival(), anchor.id, plan.distance(), cost));
+        crew.jumped(plan.from(), plan.target(), plan.distance(), emitterTier, holdTicks);
         return new Outcome(true, Component.translatable("message.therift.jump.success",
                 anchor.name, anchor.code, plan.distance(), cost).withStyle(ChatFormatting.LIGHT_PURPLE));
     }

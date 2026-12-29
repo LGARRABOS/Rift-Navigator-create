@@ -177,6 +177,11 @@ public final class RiftVoice {
         }
     }
 
+    /** Ce joueur a vecu ce moment, scene entendue ou encore en attente. */
+    public static boolean known(ServerPlayer player, Scene scene) {
+        return state(player, scene) != 0;
+    }
+
     private static byte state(ServerPlayer player, Scene scene) {
         // Ancienne donnee, d'avant les autres scenes.
         if (scene == Scene.DRAGON) {
@@ -282,6 +287,11 @@ public final class RiftVoice {
             }
         }
         return heard;
+    }
+
+    /** Comme {@link #quiet}, des que le client a fini la scene : la protection peut durer encore. */
+    public static boolean free(ServerPlayer player) {
+        return !FROZEN.contains(player.getUUID()) && (player.isPassenger() || next(player) == null);
     }
 
     /** Ni scene en cours, ni scene sur le point de partir (un joueur assis n'en entend pas avant de se lever). */

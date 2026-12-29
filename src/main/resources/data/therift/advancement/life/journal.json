@@ -1,0 +1,25 @@
+{
+  "parent": "therift:life/root",
+  "display": {
+    "icon": {
+      "id": "therift:blueprint"
+    },
+    "title": {
+      "translate": "advancements.therift.life.journal.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.journal.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/journal"
+      }
+    }
+  }
+}

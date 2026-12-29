@@ -1,0 +1,55 @@
+{
+  "parent": "therift:navigation/root",
+  "display": {
+    "icon": {
+      "id": "therift:rift_cell_reinforced"
+    },
+    "title": {
+      "translate": "advancements.therift.navigation.cell.title"
+    },
+    "description": {
+      "translate": "advancements.therift.navigation.cell.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "cell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "therift:rift_cell"
+            ],
+            "components": {
+              "therift:cell_charge": 8
+            }
+          }
+        ]
+      }
+    },
+    "reinforced": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "therift:rift_cell_reinforced"
+            ],
+            "components": {
+              "therift:cell_charge": 32
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cell",
+      "reinforced"
+    ]
+  ]
+}

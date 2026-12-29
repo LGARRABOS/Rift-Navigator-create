@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "therift:shard_bread"
+    },
+    "title": {
+      "translate": "advancements.therift.life.root.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.root.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "therift:textures/block/mossy_riftstone.png"
+  },
+  "criteria": {
+    "eaten": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "#therift:rift_foods"
+        }
+      }
+    }
+  }
+}

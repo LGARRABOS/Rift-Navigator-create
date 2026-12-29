@@ -1,0 +1,25 @@
+{
+  "parent": "therift:life/machine",
+  "display": {
+    "icon": {
+      "id": "therift:rift_to_rotation_converter"
+    },
+    "title": {
+      "translate": "advancements.therift.life.converter.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.converter.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/converter"
+      }
+    }
+  }
+}

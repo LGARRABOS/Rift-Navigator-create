@@ -137,6 +137,7 @@ public final class CastawayTrunk {
             return;
         }
         player.setData(CastawayContent.CLAIMED, true);
+        fr.luc.therift.dimension.progress.Milestones.award(player, "adventure/castaway");
         for (DeferredItem<ArmorItem> piece : CastawayContent.ARMOR) {
             final ItemStack stack = piece.toStack();
             final EquipmentSlot slot = piece.get().getEquipmentSlot();

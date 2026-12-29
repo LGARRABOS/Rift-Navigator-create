@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/root",
+  "display": {
+    "icon": {
+      "id": "therift:rift_heart"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.death.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.death.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/death"
+      }
+    }
+  }
+}

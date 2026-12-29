@@ -140,6 +140,9 @@ public final class RiftGrapple extends Item {
             } else {
                 gravity.removeModifier(ID);
             }
+            if (entity instanceof ServerPlayer player) {
+                fr.luc.therift.dimension.progress.Milestones.grapple(player, pulled);
+            }
         }
     }
 

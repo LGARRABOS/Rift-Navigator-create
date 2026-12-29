@@ -1,0 +1,28 @@
+{
+  "parent": "therift:life/condenser",
+  "display": {
+    "icon": {
+      "id": "therift:rift_cell"
+    },
+    "title": {
+      "translate": "advancements.therift.life.storm.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.storm.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/storm"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

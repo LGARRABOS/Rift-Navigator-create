@@ -1,0 +1,31 @@
+{
+  "parent": "therift:adventure/forge",
+  "display": {
+    "icon": {
+      "id": "therift:rift_glider"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.glider.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.glider.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "therift:rift_glider"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

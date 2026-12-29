@@ -530,6 +530,7 @@ public final class BiomeGaze {
         watch.last = to;
         watch.restUntil = player.server.getTickCount() + 40;
         NoticePayload.show(player, "gaze_" + id(island.kind()));
+        fr.luc.therift.dimension.progress.Milestones.award(player, "adventure/gaze", VORTEX_MS / 50 + 20);
         TheRift.LOGGER.info("Le regard rejette {} de {} ({} {}) vers {}, attente {} ms", player.getScoreboardName(), id(island.kind()), (int) at.x,
                 (int) at.z, to, Util.getMillis() - watch.waiting);
         watch.waiting = 0;

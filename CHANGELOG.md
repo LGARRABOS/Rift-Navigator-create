@@ -4,6 +4,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- **Advancements**: 53 of them in three tabs. The adventure from your arrival to the reactivated Guardian is one line to follow, with optional and secret side
+  branches; the two other tabs cover life in The Rift and navigation. They never appear over a cutscene.
 - Fall damage in The Rift now matches its weaker gravity: it starts above 5 blocks instead of 3, so ordinary jumps no longer hurt.
 - Temple: a beaten watcher stays beaten. In the lower hall the five statues are sturdier instead of rising again; in the second watcher room, the last one
   cannot be felled while a floor seal is unlit, since its hammer is still needed.

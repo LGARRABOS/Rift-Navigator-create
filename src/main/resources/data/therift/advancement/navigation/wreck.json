@@ -1,0 +1,25 @@
+{
+  "parent": "therift:navigation/dimension",
+  "display": {
+    "icon": {
+      "id": "therift:rift_ore"
+    },
+    "title": {
+      "translate": "advancements.therift.navigation.wreck.title"
+    },
+    "description": {
+      "translate": "advancements.therift.navigation.wreck.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "navigation/wreck"
+      }
+    }
+  }
+}

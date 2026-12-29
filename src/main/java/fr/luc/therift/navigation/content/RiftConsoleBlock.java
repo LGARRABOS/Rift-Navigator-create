@@ -150,6 +150,9 @@ public class RiftConsoleBlock extends BaseEntityBlock implements IWrenchable {
             return ItemInteractionResult.FAIL;
         }
         final boolean added = be.learn(record.id);
+        if (player instanceof ServerPlayer pilot) {
+            fr.luc.therift.dimension.progress.Milestones.award(pilot, "navigation/route");
+        }
         // L'ancre note le vaisseau, pour que son proprietaire puisse l'autoriser en mode prive.
         record.knownShips.put(be.shipId(), be.shipName() + " (" + be.shipCode() + ")");
         registry.setDirty();

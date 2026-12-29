@@ -1,0 +1,25 @@
+{
+  "parent": "therift:life/ride",
+  "display": {
+    "icon": {
+      "id": "therift:milestone_icon"
+    },
+    "title": {
+      "translate": "advancements.therift.life.whale.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.whale.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/whale"
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "therift:adventure/lagoon_hermit",
+  "display": {
+    "icon": {
+      "id": "therift:reef_gong"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.deep_hermit.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.deep_hermit.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/deep_hermit"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

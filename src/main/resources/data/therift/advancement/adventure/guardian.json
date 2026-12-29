@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/forest_dungeon",
+  "display": {
+    "icon": {
+      "id": "therift:forest_fragment"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.guardian.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.guardian.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/guardian"
+      }
+    }
+  }
+}

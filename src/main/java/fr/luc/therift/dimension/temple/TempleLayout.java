@@ -138,6 +138,8 @@ final class TempleLayout {
     /** Feux toujours allumes des autres salles, pres d'un support. */
     final List<BlockPos> sources;
     final BlockPos cloudSource;
+    /** Brasier de l'ilot secret. */
+    final BlockPos islet;
     final net.minecraft.world.phys.AABB clouds;
     final BlockPos source, plinth, belvedere, entrance, nave, forge, chimney;
     /** Cases vides des salles ; les memes avec leurs murs. */
@@ -260,6 +262,7 @@ final class TempleLayout {
         shell = new Shell(pos(glass.getAsJsonArray("c")), glass.get("r").getAsInt());
         o.getAsJsonArray("voie").forEach(v -> road.add(new Light(pos(v.getAsJsonArray()), v.getAsJsonArray().get(3).getAsInt())));
         plinth = pos(o.getAsJsonArray("socle"));
+        islet = pos(o.getAsJsonArray("ilot"));
         belvedere = pos(o.getAsJsonArray("belvedere"));
         entrance = pos(o.getAsJsonArray("entree"));
         nave = pos(o.getAsJsonArray("nef"));

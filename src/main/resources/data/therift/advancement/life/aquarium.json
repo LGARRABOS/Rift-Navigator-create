@@ -1,0 +1,64 @@
+{
+  "parent": "therift:life/whale",
+  "display": {
+    "icon": {
+      "id": "therift:reef_angelfish"
+    },
+    "title": {
+      "translate": "advancements.therift.life.aquarium.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.aquarium.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "tide_grazer": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/aquarium/tide_grazer"
+      }
+    },
+    "air_minnow": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/aquarium/air_minnow"
+      }
+    },
+    "coralback_turtle": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/aquarium/coralback_turtle"
+      }
+    },
+    "mist_seahorse": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/aquarium/mist_seahorse"
+      }
+    },
+    "lantern_jelly": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/aquarium/lantern_jelly"
+      }
+    },
+    "rift_moray": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/aquarium/rift_moray"
+      }
+    },
+    "reef_angelfish": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/aquarium/reef_angelfish"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

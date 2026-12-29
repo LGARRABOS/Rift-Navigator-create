@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/forge",
+  "display": {
+    "icon": {
+      "id": "therift:golden_moss_block"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.reefs.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.reefs.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/reefs"
+      }
+    }
+  }
+}

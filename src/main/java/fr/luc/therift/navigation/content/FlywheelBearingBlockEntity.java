@@ -138,6 +138,10 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         if (++timer >= 10) {
             timer = 0;
             refresh();
+            if (storageCapacity() > 0 && stored >= storageCapacity() && level instanceof net.minecraft.server.level.ServerLevel server) {
+                fr.luc.therift.dimension.progress.Milestones.awardAround(server, fr.luc.therift.TheRift.worldPosition.apply(level,
+                        worldPosition.getCenter()), 16, "navigation/flywheel");
+            }
         }
 
         if (releasing) {

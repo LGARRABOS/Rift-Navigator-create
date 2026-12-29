@@ -595,6 +595,7 @@ public abstract class HermitBoss extends RiftMonster {
             level().getEntitiesOfClass(MossCrab.class, new AABB(home, home).inflate(radius() + 2, 12, radius() + 2)).forEach(LivingEntity::kill);
             final List<ServerPlayer> present = fighters.stream().map(server::getPlayerByUUID).filter(ServerPlayer.class::isInstance).map(ServerPlayer.class::cast).toList();
             fallen(server, present);
+            present.forEach(p -> fr.luc.therift.dimension.progress.Milestones.award(p, deep ? "adventure/deep_hermit" : "adventure/lagoon_hermit"));
             ReefArena.defeated(server, this, deep, present.size());
         }
     }

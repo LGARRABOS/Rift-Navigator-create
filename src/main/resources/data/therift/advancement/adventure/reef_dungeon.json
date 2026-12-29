@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/reefs",
+  "display": {
+    "icon": {
+      "id": "therift:chiseled_reef_dungeon_bricks"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.reef_dungeon.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.reef_dungeon.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/reef_dungeon"
+      }
+    }
+  }
+}

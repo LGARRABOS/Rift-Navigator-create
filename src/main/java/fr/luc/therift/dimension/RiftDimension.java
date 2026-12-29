@@ -58,6 +58,7 @@ public final class RiftDimension {
         container.registerConfig(ModConfig.Type.CLIENT, MenuConfig.SPEC, MenuConfig.FILE);
         modBus.addListener(DimensionNetwork::register);
         RiftTravel.register(modBus);
+        fr.luc.therift.dimension.progress.Milestones.register(modBus);
         TABS.register(modBus);
         DecoContent.register(modBus);
         TerrainContent.register(modBus);

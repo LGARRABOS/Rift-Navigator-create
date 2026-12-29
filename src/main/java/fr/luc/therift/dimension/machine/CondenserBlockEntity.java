@@ -162,6 +162,9 @@ public class CondenserBlockEntity extends MachineBlockEntity {
         level.setBlock(worldPosition, getBlockState().setValue(RiftMachineBlock.Condenser.BROKEN, false), 3);
         level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.ANVIL_USE, net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.2f);
         player.displayClientMessage(Component.translatable("machine.therift.condenser.repaired"), true);
+        if (player instanceof net.minecraft.server.level.ServerPlayer mechanic) {
+            fr.luc.therift.dimension.progress.Milestones.award(mechanic, "life/condenser");
+        }
     }
 
     /** Assemblage en vaisseau : les pieces deja posees sont dans la copie, comme l'inventaire. */

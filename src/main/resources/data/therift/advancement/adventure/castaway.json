@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/root",
+  "display": {
+    "icon": {
+      "id": "therift:castaway_cap"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.castaway.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.castaway.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/castaway"
+      }
+    }
+  }
+}

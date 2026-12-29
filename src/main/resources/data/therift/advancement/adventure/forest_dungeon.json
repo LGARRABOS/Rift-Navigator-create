@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/forest",
+  "display": {
+    "icon": {
+      "id": "therift:chiseled_forest_dungeon_bricks"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.forest_dungeon.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.forest_dungeon.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/forest_dungeon"
+      }
+    }
+  }
+}

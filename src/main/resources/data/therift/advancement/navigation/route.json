@@ -1,0 +1,25 @@
+{
+  "parent": "therift:navigation/anchor",
+  "display": {
+    "icon": {
+      "id": "therift:anchor_key"
+    },
+    "title": {
+      "translate": "advancements.therift.navigation.route.title"
+    },
+    "description": {
+      "translate": "advancements.therift.navigation.route.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "navigation/route"
+      }
+    }
+  }
+}

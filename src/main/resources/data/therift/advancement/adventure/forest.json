@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/lagoon_hermit",
+  "display": {
+    "icon": {
+      "id": "therift:petrified_log"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.forest.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.forest.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/forest"
+      }
+    }
+  }
+}

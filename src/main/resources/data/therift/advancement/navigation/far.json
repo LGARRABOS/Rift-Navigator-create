@@ -1,0 +1,28 @@
+{
+  "parent": "therift:navigation/dimension",
+  "display": {
+    "icon": {
+      "id": "therift:rift_generator"
+    },
+    "title": {
+      "translate": "advancements.therift.navigation.far.title"
+    },
+    "description": {
+      "translate": "advancements.therift.navigation.far.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "navigation/far"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "therift:life/ruins",
+  "display": {
+    "icon": {
+      "id": "therift:drift_core"
+    },
+    "title": {
+      "translate": "advancements.therift.life.drift.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.drift.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/drift"
+      }
+    }
+  }
+}

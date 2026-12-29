@@ -144,6 +144,17 @@ public final class Temple {
         return TempleData.get(level).built && (TempleLayout.get().walls.has(pos) || TempleLayout.get().rooms.has(pos));
     }
 
+    /** Dans une salle du temple, forge rallumee ou non. */
+    public static boolean isVisited(ServerLevel level, BlockPos pos) {
+        return TempleData.get(level).built && TempleLayout.get().rooms.has(pos);
+    }
+
+    /** Sur l'ilot de la petite tete, a l'ouest. */
+    public static boolean isOnIslet(BlockPos pos) {
+        final BlockPos fire = TempleLayout.get().islet;
+        return Math.abs(pos.getY() - fire.getY()) < 24 && Math.hypot(pos.getX() - fire.getX(), pos.getZ() - fire.getZ()) < 18;
+    }
+
     /** Le flambeau ne sort pas du temple. */
     public static boolean lends(ServerLevel level, BlockPos pos) {
         return RiftWorld.isRift(level) && TempleLayout.get().walls.has(pos) && active(TempleData.get(level));
@@ -983,6 +994,8 @@ public final class Temple {
             start(level, FORGE, TempleScene.FORGE_AT);
             start(level, SUMMIT, 0);
             NoticePayload.show(player, "forge_lit");
+            fr.luc.therift.dimension.progress.Milestones.award(player, "adventure/forge");
+            fr.luc.therift.dimension.progress.Milestones.awardAround(level, Vec3.atCenterOf(pos), 48, "adventure/forge");
             TempleScene.forge(level);
         } else {
             level.setBlock(pos, state.setValue(TempleContent.LIT, true), Block.UPDATE_ALL);

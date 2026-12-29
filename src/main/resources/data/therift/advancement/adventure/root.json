@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "therift:rift_crystal"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.root.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.root.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "therift:textures/block/riftstone_bricks.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/root"
+      }
+    }
+  }
+}

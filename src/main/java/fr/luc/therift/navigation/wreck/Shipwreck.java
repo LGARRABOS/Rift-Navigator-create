@@ -292,6 +292,8 @@ public final class Shipwreck {
                 RiftTravel.boarded(player, from, entries.get(player.getUUID()));
                 RiftTravel.protect(player, holdTicks + 200);
                 expedition.members.put(player.getUUID(), 0L);
+                // une fois le vaisseau pose
+                fr.luc.therift.dimension.progress.Milestones.award(player, "navigation/wreck", holdTicks + 160);
             }
         }
         DESCENTS.add(new Descent(shipId, landing, drop, holdTicks));
@@ -751,6 +753,7 @@ public final class Shipwreck {
             floor = player.position().subtract(Vec3.directionFromRotation(0, player.getYRot()).scale(2));
         }
         NaturalRiftEntity.open(level, floor, yaw, RESCUE_TICKS, 0);
+        fr.luc.therift.dimension.progress.Milestones.award(player, "navigation/rescue");
         player.displayClientMessage(Component.translatable("message.therift.rescue.rift").withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 

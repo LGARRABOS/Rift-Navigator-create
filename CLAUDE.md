@@ -584,6 +584,14 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - Vérifié au serveur, monde neuf, graine 2026 : malle, boussole à chaque étape, forge rallumée, Ermite des lagons battu, forêt ouverte et entrée sans rejet, Gardien battu, plus rien à
     montrer ensuite ; monde sans le fichier : îles au hasard comme avant. Boussole et réveil de l'Ermite vus avec un vrai client. Trajets calculés sur le terrain généré (planeur puis grappin, avec
     marge) : possibles. Temple et énigmes pas rejoués, téléportations entre les étapes, trajets pas volés par un vrai joueur, combats faits par un faux joueur très résistant.
+- **Progrès (29 décembre 2026, demande de Luc, parcours validé par lui ; vérifiés au serveur avec un faux joueur, écran vu avec un vrai client dans le cloud, pas encore joués par lui)** : 53 progrès
+  en trois onglets, aventure (jusqu'au Gardien réactivé), vie, navigation. Une ligne droite à suivre, des branches facultatives autour, aucun objet donné, aucune solution dans les textes.
+  - `tools/make_advancements.py` écrit tout (données, textes, place de chacun) : le modifier, jamais les JSON. Dans le code, `dimension/progress/Milestones.award(joueur, "onglet/nom")` au bon moment ;
+    pour la navigation, `navigation/progress/NavigationMilestones`. **Chaque nouveau donjon, boss ou grande étape = une ligne dans le script et un appel.**
+  - Un progrès gagné pendant une cinématique, la voix ou une mort attend la fin (`RiftVoice.free`). Un joueur d'avant les progrès retrouve à la connexion l'arrivée, la tenue, la mort, l'Ermite des
+    lagons et le Gardien ; pas les autres.
+  - Place imposée au démarrage d'après `advancement_layout.json`, sinon Minecraft range l'arbre à sa façon. Icône de la baleine : objet `milestone_icon`, absent des onglets créatifs.
+  - À écrire avec leur contenu : retour à la maison, champs de cristaux, abîme, boss final.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
 

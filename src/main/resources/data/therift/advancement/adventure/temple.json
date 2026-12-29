@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/castaway",
+  "display": {
+    "icon": {
+      "id": "therift:temple_medallion"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.temple.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.temple.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/temple"
+      }
+    }
+  }
+}

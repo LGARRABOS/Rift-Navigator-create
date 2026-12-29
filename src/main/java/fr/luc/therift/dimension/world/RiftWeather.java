@@ -220,6 +220,9 @@ public final class RiftWeather {
                 }
             }
         }
+        if (charged > 0) {
+            fr.luc.therift.dimension.progress.Milestones.awardAround(rift, at, 32, "life/storm");
+        }
         NeoForge.EVENT_BUS.post(new RiftStormStrikeEvent(rift, pos.immutable()));
         if (Boolean.getBoolean("therift.logRuins")) {
             TheRift.LOGGER.info("Eclair de faille en {} ({} recharges)", pos.toShortString(), charged);
@@ -292,7 +295,11 @@ public final class RiftWeather {
     /** Minecraft reveille un dormeur quand il fait jour (toujours, ici) : on le garde couche pendant la phase sombre. */
     private static void canContinueSleeping(CanContinueSleepingEvent event) {
         if (event.getEntity().level().dimension() == RiftWorld.LEVEL) {
-            event.setContinueSleeping(!RiftPulse.lit(event.getEntity().level()));
+            final boolean lit = RiftPulse.lit(event.getEntity().level());
+            event.setContinueSleeping(!lit);
+            if (lit && event.getEntity() instanceof ServerPlayer player && player.isSleepingLongEnough()) {
+                fr.luc.therift.dimension.progress.Milestones.award(player, "life/sleep");
+            }
         }
     }
 
@@ -300,6 +307,7 @@ public final class RiftWeather {
         if (!(event.getLevel() instanceof ServerLevel rift) || rift.dimension() != RiftWorld.LEVEL || RiftPulse.lit(rift)) {
             return;
         }
+        rift.players().stream().filter(ServerPlayer::isSleepingLongEnough).forEach(p -> fr.luc.therift.dimension.progress.Milestones.award(p, "life/sleep"));
         skipDark(rift);
     }
 

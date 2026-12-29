@@ -1,0 +1,37 @@
+{
+  "parent": "therift:life/journal",
+  "display": {
+    "icon": {
+      "id": "therift:riftstone_bricks"
+    },
+    "title": {
+      "translate": "advancements.therift.life.ruins.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.ruins.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "isles": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/ruins/isles"
+      }
+    },
+    "reefs": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/ruins/reefs"
+      }
+    },
+    "forest": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/ruins/forest"
+      }
+    }
+  }
+}

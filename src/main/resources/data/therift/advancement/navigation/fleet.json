@@ -1,0 +1,28 @@
+{
+  "parent": "therift:navigation/dock",
+  "display": {
+    "icon": {
+      "id": "therift:mothership_anchor"
+    },
+    "title": {
+      "translate": "advancements.therift.navigation.fleet.title"
+    },
+    "description": {
+      "translate": "advancements.therift.navigation.fleet.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "navigation/fleet"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

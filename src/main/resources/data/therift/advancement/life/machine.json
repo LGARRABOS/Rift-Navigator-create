@@ -1,0 +1,25 @@
+{
+  "parent": "therift:life/condenser",
+  "display": {
+    "icon": {
+      "id": "therift:rift_press"
+    },
+    "title": {
+      "translate": "advancements.therift.life.machine.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.machine.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/machine"
+      }
+    }
+  }
+}

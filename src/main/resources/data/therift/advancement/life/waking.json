@@ -1,0 +1,25 @@
+{
+  "parent": "therift:life/platter",
+  "display": {
+    "icon": {
+      "id": "therift:waking_stone"
+    },
+    "title": {
+      "translate": "advancements.therift.life.waking.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.waking.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/waking"
+      }
+    }
+  }
+}

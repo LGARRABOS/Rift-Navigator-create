@@ -1,0 +1,25 @@
+{
+  "parent": "therift:navigation/cell",
+  "display": {
+    "icon": {
+      "id": "therift:flywheel_bearing"
+    },
+    "title": {
+      "translate": "advancements.therift.navigation.flywheel.title"
+    },
+    "description": {
+      "translate": "advancements.therift.navigation.flywheel.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "navigation/flywheel"
+      }
+    }
+  }
+}

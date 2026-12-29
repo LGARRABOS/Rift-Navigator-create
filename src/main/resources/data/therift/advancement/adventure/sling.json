@@ -1,0 +1,28 @@
+{
+  "parent": "therift:adventure/grapple",
+  "display": {
+    "icon": {
+      "id": "therift:rift_cloud"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.sling.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.sling.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/sling"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

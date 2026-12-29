@@ -1,0 +1,214 @@
+{
+  "adventure/root": [
+    0,
+    2
+  ],
+  "adventure/castaway": [
+    1,
+    2
+  ],
+  "adventure/death": [
+    1,
+    3
+  ],
+  "adventure/temple": [
+    2,
+    2
+  ],
+  "adventure/ember_heart": [
+    3,
+    2
+  ],
+  "adventure/islet": [
+    3,
+    3
+  ],
+  "adventure/forge": [
+    4,
+    2
+  ],
+  "adventure/glider": [
+    5,
+    0
+  ],
+  "adventure/grapple": [
+    5,
+    1
+  ],
+  "adventure/reefs": [
+    5,
+    2
+  ],
+  "adventure/sling": [
+    6,
+    1
+  ],
+  "adventure/reef_dungeon": [
+    6,
+    2
+  ],
+  "adventure/gaze": [
+    6,
+    3
+  ],
+  "adventure/lagoon_hermit": [
+    7,
+    2
+  ],
+  "adventure/hermit_shield": [
+    8,
+    1
+  ],
+  "adventure/forest": [
+    8,
+    2
+  ],
+  "adventure/deep_hermit": [
+    8,
+    3
+  ],
+  "adventure/forest_dungeon": [
+    9,
+    2
+  ],
+  "adventure/guardian": [
+    10,
+    2
+  ],
+  "adventure/bark_set": [
+    11,
+    1
+  ],
+  "adventure/flawless": [
+    11,
+    2
+  ],
+  "adventure/reactivated": [
+    11,
+    3
+  ],
+  "adventure/power_cut": [
+    12,
+    3
+  ],
+  "life/root": [
+    0,
+    2
+  ],
+  "life/ray": [
+    1,
+    0
+  ],
+  "life/platter": [
+    1,
+    1
+  ],
+  "life/journal": [
+    1,
+    2
+  ],
+  "life/condenser": [
+    1,
+    3
+  ],
+  "life/ride": [
+    2,
+    0
+  ],
+  "life/waking": [
+    2,
+    1
+  ],
+  "life/ruins": [
+    2,
+    2
+  ],
+  "life/machine": [
+    2,
+    3
+  ],
+  "life/storm": [
+    2,
+    4
+  ],
+  "life/whale": [
+    3,
+    0
+  ],
+  "life/sleep": [
+    3,
+    1
+  ],
+  "life/drift": [
+    3,
+    2
+  ],
+  "life/converter": [
+    3,
+    3
+  ],
+  "life/crystal_set": [
+    3,
+    4
+  ],
+  "life/aquarium": [
+    4,
+    0
+  ],
+  "navigation/root": [
+    0,
+    1
+  ],
+  "navigation/cell": [
+    1,
+    1
+  ],
+  "navigation/flywheel": [
+    2,
+    0
+  ],
+  "navigation/anchor": [
+    2,
+    1
+  ],
+  "navigation/route": [
+    3,
+    1
+  ],
+  "navigation/rescue": [
+    3,
+    2
+  ],
+  "navigation/jump": [
+    4,
+    1
+  ],
+  "navigation/stand_t3": [
+    5,
+    0
+  ],
+  "navigation/dimension": [
+    5,
+    1
+  ],
+  "navigation/standing": [
+    5,
+    2
+  ],
+  "navigation/far": [
+    6,
+    0
+  ],
+  "navigation/dock": [
+    6,
+    1
+  ],
+  "navigation/wreck": [
+    6,
+    2
+  ],
+  "navigation/fleet": [
+    7,
+    1
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "therift:life/ray",
+  "display": {
+    "icon": {
+      "id": "therift:rift_ray_saddle"
+    },
+    "title": {
+      "translate": "advancements.therift.life.ride.title"
+    },
+    "description": {
+      "translate": "advancements.therift.life.ride.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "life/ride"
+      }
+    }
+  }
+}

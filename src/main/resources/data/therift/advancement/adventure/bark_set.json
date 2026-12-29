@@ -1,0 +1,46 @@
+{
+  "parent": "therift:adventure/guardian",
+  "display": {
+    "icon": {
+      "id": "therift:petrified_bark_chestplate"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.bark_set.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.bark_set.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "worn": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "therift:petrified_bark_helmet"
+                },
+                "chest": {
+                  "items": "therift:petrified_bark_chestplate"
+                },
+                "legs": {
+                  "items": "therift:petrified_bark_leggings"
+                },
+                "feet": {
+                  "items": "therift:petrified_bark_boots"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

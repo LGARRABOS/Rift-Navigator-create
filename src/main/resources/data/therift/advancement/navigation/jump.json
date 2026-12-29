@@ -1,0 +1,25 @@
+{
+  "parent": "therift:navigation/route",
+  "display": {
+    "icon": {
+      "id": "therift:rift_console"
+    },
+    "title": {
+      "translate": "advancements.therift.navigation.jump.title"
+    },
+    "description": {
+      "translate": "advancements.therift.navigation.jump.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "navigation/jump"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "therift:navigation/jump",
+  "display": {
+    "icon": {
+      "id": "therift:dimensional_anchor_t2"
+    },
+    "title": {
+      "translate": "advancements.therift.navigation.dimension.title"
+    },
+    "description": {
+      "translate": "advancements.therift.navigation.dimension.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "navigation/dimension"
+      }
+    }
+  }
+}

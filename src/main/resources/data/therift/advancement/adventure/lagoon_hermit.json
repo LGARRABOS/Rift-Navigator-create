@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/reef_dungeon",
+  "display": {
+    "icon": {
+      "id": "therift:reef_fragment"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.lagoon_hermit.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.lagoon_hermit.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/lagoon_hermit"
+      }
+    }
+  }
+}
