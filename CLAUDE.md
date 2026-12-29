@@ -641,10 +641,14 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   nouveaux blocs et entité, donc même jar pour tous)** : les monstres des biomes captifs attaquent le village pour étendre leur territoire. Attaque perdue = « un quartier pris, à libérer » ;
   le dirigeable n'est jamais pris (choix de Luc). Rien d'indispensable à l'aventure n'est en jeu.
   - Package `dimension/invasion` (`Invasion` = règles) : après la forge rallumée (10 min de répit), au plus une attaque par heure, une seule à la fois, juste avant une phase sombre et si un joueur est au village ;
-    récifs d'abord, forêt une fois l'Ermite battu, paix une fois le Gardien battu. Trois vagues, un porteur plante une greffe au cœur du quartier : arrachée à temps, rien n'est perdu. Nouveau biome = une valeur d'`Attacker`.
+    récifs d'abord, forêt une fois l'Ermite battu, puis les cristaux (ci-dessous). Trois vagues, un porteur plante une greffe au cœur du quartier : arrachée à temps, rien n'est perdu. Nouveau biome = une valeur d'`Attacker`.
   - `Defenders` (demande de Luc du même jour, essayé au serveur avec de faux joueurs) : ne comptent que les joueurs du village qui jouent vraiment, ni inactifs depuis 5 min (`invasions.idleMinutes` ; ni regard ni
     action, marcher ne suffit pas), ni dans un donjon ou le temple. Aucun : pas d'attaque, et une alerte déjà donnée s'annule en 15 s. Force refaite à chaque vague : +50 % de monstres par joueur en plus (quatre au plus),
     et par donjon battu au-delà de celui attendu (`progress`, joueur le plus avancé sur place) +20 % de vie, +10 % de dégâts et de nombre. **Chaque nouveau donjon s'ajoute à `Defenders.progress`.**
+  - **Cristaux, après le Gardien (même jour, décision de Luc : « la Reine cherche juste à tuer les explorateurs » ; essayés au serveur avec de faux joueurs, pas vus avec un client)** :
+    `Attacker.CRYSTAL` (`hunts`) ne vise pas un quartier mais les joueurs. Ni greffe, ni quartier pris ; un joueur tué n'est plus poursuivi, tous tués = la chasse est finie, sans autre perte. Créatures
+    existantes : essaim d'éclats, arpenteur prismatique, tireur de cristal. Un chasseur qui ne voit personne depuis 20 s est rapproché par la faille, même d'un joueur perché. Paix quand la clé de
+    l'abîme est gagnée (Reine battue, à venir). `Invasion.inVillage` compte aussi les quartiers qui dépassent du rayon : au cœur du marché, un joueur n'était pas vu comme défenseur.
   - `Occupation` change le décor du quartier pris et le rend bloc par bloc : seulement les blocs identiques à la tuile, jamais ceux d'un joueur. La greffe ne se plante que dans une case d'air. Le lierre ne pousse pas dans un quartier.
   - `village/Quarter` lit `data/therift/village/quarters.json`, écrit par le fil qui bâtit la ville (contrat : `/mnt/project-files/invasions/quartiers.md`). `proof` = un bloc de la ville : absent, ni attaque ni
     bloc de service (monde pas encore mis à jour). Sans ce fichier, aucune invasion.

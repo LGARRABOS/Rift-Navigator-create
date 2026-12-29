@@ -217,6 +217,15 @@
           "from": "adventure/reef_repelled"
         },
         {
+          "id": "adventure/crystal_repelled",
+          "icon": "therift:crystal_shard",
+          "kind": "t",
+          "group": "village",
+          "x": 135,
+          "y": 910,
+          "from": "adventure/forest_repelled"
+        },
+        {
           "id": "adventure/quarter_freed",
           "icon": "therift:invasion_graft",
           "kind": "t",

@@ -10,7 +10,7 @@ PLACES = {
 }
 SPOTS = {
     "village": dict(root=(225, 455), castaway=(80, 500), death=(85, 590), forge=(500, 835), glider=(410, 945), grapple=(500, 955), sling=(590, 945),
-                    reef_repelled=(320, 900), forest_repelled=(230, 945), quarter_freed=(215, 850)),
+                    reef_repelled=(320, 900), forest_repelled=(230, 945), crystal_repelled=(135, 910), quarter_freed=(215, 850)),
     "temple": dict(temple=(725, 520), ember_heart=(855, 520), islet=(790, 625)),
     "reefs": dict(reefs=(985, 830), gaze=(985, 940), reef_dungeon=(1115, 850), lagoon_hermit=(1250, 830), hermit_shield=(1195, 950), deep_hermit=(1305, 950)),
     "forest": dict(forest=(1440, 640), forest_dungeon=(1560, 660), guardian=(1690, 640), bark_set=(1810, 560), flawless=(1815, 655), reactivated=(1740, 745),

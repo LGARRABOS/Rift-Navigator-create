@@ -16,6 +16,7 @@ LANG = {f"block.{NS}.{NAME}": ("Greffe d’invasion", "Invasion Graft"),
         f"message.{NS}.invasion_alert": ("Une faille se fissure près du village", "A rift is cracking open near the village"),
         f"message.{NS}.invasion_alert_side": ("Une faille se fissure : %s", "A rift is cracking open: %s"),
         f"message.{NS}.invasion_repelled": ("Le village tient bon", "The village holds"),
+        f"message.{NS}.invasion_hunted": ("La chasse est finie", "The hunt is over"),
         f"message.{NS}.invasion_lost": ("Quartier pris : %s", "District taken: %s"),
         f"message.{NS}.invasion_freed": ("Quartier libéré : %s", "District freed: %s")}
 
@@ -70,6 +71,8 @@ def main():
     table("reef_freed", [[("rift_crystal", 1, 1, 1)], [("ember_crystal", 1, 3, 1)]])
     table("forest_repelled", [[("petrified_bark", 2, 3, 1)], [("rift_alloy_ingot", 1, 2, 1)], [("rift_crystal", 1, 2, 1)], food])
     table("forest_freed", [[("petrified_bark", 1, 2, 1)], [("rift_alloy_ingot", 1, 1, 1)]])
+    # la Reine ne prend aucun quartier : rien a liberer
+    table("crystal_repelled", [[("rift_crystal", 2, 3, 1)], [("crystal_shard", 4, 8, 1)], [("rift_alloy_ingot", 1, 2, 1)], food])
     for mod in ("create", "simulated"):
         merge_tag(RES / f"data/{mod}/tags/block/non_movable.json", ids([NAME]))
     for i, lang in enumerate(("fr_fr", "en_us")):

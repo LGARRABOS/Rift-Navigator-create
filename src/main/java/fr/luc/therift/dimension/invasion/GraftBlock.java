@@ -31,7 +31,7 @@ public class GraftBlock extends Block {
     }
 
     public static final EnumProperty<Hold> HOLD = EnumProperty.create("hold", Hold.class);
-    public static final EnumProperty<Attacker> KIND = EnumProperty.create("kind", Attacker.class);
+    public static final EnumProperty<Attacker> KIND = EnumProperty.create("kind", Attacker.class, attacker -> !attacker.hunts());
     public static final MapCodec<GraftBlock> CODEC = simpleCodec(GraftBlock::new);
     /** Ticks pour l'arracher, quel que soit l'outil. */
     private static final float YOUNG_TICKS = 50, BARE_TICKS = 120;

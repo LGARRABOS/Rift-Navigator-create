@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/forest_repelled",
+  "display": {
+    "icon": {
+      "id": "therift:crystal_shard"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.crystal_repelled.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.crystal_repelled.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/crystal_repelled"
+      }
+    }
+  }
+}

@@ -37,7 +37,8 @@ final class Invader {
     enum Role {
         /** Marche vers le coeur et se bat en chemin. */ FIGHTER,
         /** Porte la greffe et ne se laisse pas distraire. */ CARRIER,
-        /** Garde un quartier pris. */ GUARD
+        /** Garde un quartier pris. */ GUARD,
+        /** Envoye par la Reine : va droit aux joueurs. */ HUNTER
     }
 
     private Invader() {
@@ -97,7 +98,7 @@ final class Invader {
             mob.targetSelector.removeAllGoals(goal -> true);
             mob.goalSelector.removeAllGoals(goal -> goal.getFlags().contains(Goal.Flag.MOVE) || goal.getFlags().contains(Goal.Flag.LOOK));
             mob.goalSelector.addGoal(0, new March(mob, true));
-        } else if (role == Role.FIGHTER) {
+        } else if (role == Role.FIGHTER || role == Role.HUNTER && !mob.isNoGravity()) {
             mob.goalSelector.addGoal(1, new March(mob, false));
         }
     }
@@ -119,6 +120,15 @@ final class Invader {
             level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), mob.getX(), mob.getY() + mob.getBbHeight() / 2, mob.getZ(), 16, 0.4, 0.5, 0.4, 0.05);
         }
         mob.discard();
+    }
+
+    /** La faille le deplace d'un coup jusqu'a cette case. */
+    static void leap(Mob mob, BlockPos to) {
+        final ServerLevel level = (ServerLevel) mob.level();
+        level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), mob.getX(), mob.getY() + 0.5, mob.getZ(), 10, 0.3, 0.4, 0.3, 0.04);
+        final Vec3 at = Vec3.atBottomCenterOf(to);
+        mob.teleportTo(at.x, at.y, at.z);
+        level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), at.x, at.y + 0.5, at.z, 10, 0.3, 0.4, 0.3, 0.04);
     }
 
     /** Suit le chemin commun ({@link FlowField}) par petits bouts, que la recherche de chemin de Minecraft sait faire. */
@@ -199,11 +209,7 @@ final class Invader {
                 to = Invasion.mouth();
             }
             if (to != null) {
-                final ServerLevel level = (ServerLevel) mob.level();
-                level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), mob.getX(), mob.getY() + 0.5, mob.getZ(), 10, 0.3, 0.4, 0.3, 0.04);
-                final Vec3 at = Vec3.atBottomCenterOf(to);
-                mob.teleportTo(at.x, at.y, at.z);
-                level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), at.x, at.y + 0.5, at.z, 10, 0.3, 0.4, 0.3, 0.04);
+                Invader.leap(mob, to);
             }
         }
 

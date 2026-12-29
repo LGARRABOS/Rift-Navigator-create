@@ -26,9 +26,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/** Biome captif qui veut s'etendre sur le village : ses monstres, vague par vague, et ce qu'il fait pousser dans un quartier pris. */
+/**
+ * Qui attaque le village, vague par vague. Les biomes captifs veulent s'etendre : ils prennent un quartier et y font pousser leur decor. Les cristaux
+ * sont ceux de la Reine, qui n'est pas captive : elle ne prend rien, elle fait chasser les joueurs (choix de Luc, 29 decembre 2026).
+ */
 public enum Attacker implements StringRepresentable {
-    REEF(0xFFB45A, 0), FOREST(0xC8B4FF, 1);
+    REEF(0xFFB45A, 0), FOREST(0xC8B4FF, 1), CRYSTAL(0xFF6AD5, 3);
 
     public static final Codec<Attacker> CODEC = StringRepresentable.fromEnum(Attacker::values);
 
@@ -38,7 +41,8 @@ public enum Attacker implements StringRepresentable {
 
     private static final Unit CRAB = new Unit(ReefCreatures.MOSS_CRAB, true), JAR = new Unit(ReefCreatures.SPITTING_JAR, false),
             SENTINEL = new Unit(RiftCreatures.PETRIFIED_SENTINEL, true), LARVA = new Unit(RiftCreatures.BARK_LARVA, true),
-            BRAMBLE = new Unit(RiftCreatures.CRYSTAL_BRAMBLE, false);
+            BRAMBLE = new Unit(RiftCreatures.CRYSTAL_BRAMBLE, false), SWARM = new Unit(RiftCreatures.SHARD_SWARM, true),
+            STRIDER = new Unit(RiftCreatures.PRISMATIC_STRIDER, true), SHOOTER = new Unit(RiftCreatures.CRYSTAL_SHOOTER, true);
 
     static final int WAVES = 3;
 
@@ -50,6 +54,11 @@ public enum Attacker implements StringRepresentable {
     Attacker(int color, int suited) {
         this.color = color;
         this.suited = suited;
+    }
+
+    /** Ses monstres cherchent les joueurs, et non un quartier : ni greffe, ni quartier pris. */
+    boolean hunts() {
+        return this == CRYSTAL;
     }
 
     /** Donjons battus en plus de ceux attendus face a lui. */
@@ -71,19 +80,31 @@ public enum Attacker implements StringRepresentable {
         if (defenders.stream().anyMatch(p -> !BiomeGaze.hasKey(p, GiantIslands.Kind.FOREST))) {
             return REEF;
         }
-        return defenders.stream().anyMatch(p -> !BiomeGaze.hasKey(p, GiantIslands.Kind.CRYSTAL)) ? FOREST : null;
+        if (defenders.stream().anyMatch(p -> !BiomeGaze.hasKey(p, GiantIslands.Kind.CRYSTAL))) {
+            return FOREST;
+        }
+        // la cle de l'abime viendra de la Reine battue
+        return defenders.stream().anyMatch(p -> !BiomeGaze.hasKey(p, GiantIslands.Kind.ABYSS)) ? CRYSTAL : null;
     }
 
     /** Pour un seul defenseur ; le premier marcheur de chaque vague porte la greffe. */
     List<Unit> wave(int number) {
-        return this == REEF ? switch (number) {
-            case 0 -> List.of(CRAB, CRAB, JAR);
-            case 1 -> List.of(CRAB, CRAB, CRAB, JAR);
-            default -> List.of(CRAB, CRAB, CRAB, JAR, JAR);
-        } : switch (number) {
-            case 0 -> List.of(SENTINEL, LARVA, LARVA, LARVA, LARVA);
-            case 1 -> List.of(SENTINEL, LARVA, LARVA, LARVA, BRAMBLE, LARVA);
-            default -> List.of(SENTINEL, LARVA, LARVA, BRAMBLE, SENTINEL, LARVA, LARVA, LARVA);
+        return switch (this) {
+            case REEF -> switch (number) {
+                case 0 -> List.of(CRAB, CRAB, JAR);
+                case 1 -> List.of(CRAB, CRAB, CRAB, JAR);
+                default -> List.of(CRAB, CRAB, CRAB, JAR, JAR);
+            };
+            case FOREST -> switch (number) {
+                case 0 -> List.of(SENTINEL, LARVA, LARVA, LARVA, LARVA);
+                case 1 -> List.of(SENTINEL, LARVA, LARVA, LARVA, BRAMBLE, LARVA);
+                default -> List.of(SENTINEL, LARVA, LARVA, BRAMBLE, SENTINEL, LARVA, LARVA, LARVA);
+            };
+            case CRYSTAL -> switch (number) {
+                case 0 -> List.of(SWARM, SWARM, STRIDER, SWARM);
+                case 1 -> List.of(STRIDER, SWARM, SWARM, SHOOTER, SWARM);
+                default -> List.of(STRIDER, SWARM, SHOOTER, SWARM, STRIDER, SWARM, SHOOTER);
+            };
         };
     }
 

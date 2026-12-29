@@ -6,6 +6,7 @@ import fr.luc.therift.dimension.content.InvasionContent;
 import fr.luc.therift.dimension.content.ParticleContent;
 import fr.luc.therift.dimension.content.RiftPulse;
 import fr.luc.therift.dimension.content.SoundContent;
+import fr.luc.therift.dimension.dungeon.DungeonRules;
 import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.progress.Milestones;
 import fr.luc.therift.dimension.rift.RiftVoice;
@@ -23,17 +24,20 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -46,6 +50,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -60,6 +65,9 @@ import java.util.function.Predicate;
  * rallumee, une phase sombre sur quelques-unes, si un joueur est au village, des failles s'ouvrent autour d'un quartier. A chaque vague, un
  * porteur vient planter une greffe en son coeur : arrachee a temps, rien n'est perdu ; sinon le quartier est pris, ses gardes s'installent, et on
  * peut le reprendre quand on veut (choix de Luc). Le dirigeable n'est jamais pris. Rien d'indispensable a l'aventure n'est en jeu.
+ * <p>
+ * Les cristaux ({@link Attacker#hunts}) n'ont pas de but au village : leurs monstres vont droit aux joueurs. Un joueur tue n'est plus poursuivi ; tous
+ * tues, la chasse est finie, sans autre perte.
  */
 public final class Invasion {
     /** Alerte avant la premiere vague, sans guet puis avec ; repit entre deux vagues ; au-dela, la faille reprend les derniers. */
@@ -71,6 +79,9 @@ public final class Invasion {
     /** Repit apres la forge rallumee. */
     private static final int GRACE = 12_000;
     private static final int SPAWN_EVERY = 14, FIELD_EVERY = 200;
+    /** Chasse : chemin refait plus souvent, la proie bouge ; un chasseur sans proie en vue depuis ce temps est rapproche par la faille. */
+    private static final int TRACK_EVERY = 60, LOST = 400;
+    /** Autour du dirigeable ; le marche et la carriere en depassent, d'ou {@link #inVillage}. */
     private static final double VILLAGE = 125;
     private static final int MOST_PLAYERS = 4;
     /** Monstres en plus : par defenseur au-dela du premier, a l'attaque puis parmi les gardes ; par donjon battu de plus que prevu. */
@@ -88,6 +99,9 @@ public final class Invasion {
         final boolean forced;
         final Set<UUID> defenders = new HashSet<>();
         final Set<UUID> alive = new HashSet<>();
+        /** Chasse : joueurs deja tues ; derniere heure ou chaque chasseur etait pres d'une proie. */
+        final Set<UUID> felled = new HashSet<>();
+        final Map<UUID, Long> contact = new HashMap<>();
         final List<InvasionRift> rifts = new ArrayList<>();
         final Deque<Arrival> arriving = new ArrayDeque<>();
         FlowField field;
@@ -174,7 +188,8 @@ public final class Invasion {
     }
 
     private static boolean inVillage(Entity entity) {
-        return entity.getY() > RiftWorld.VILLAGE.getY() - 50 && entity.position().subtract(Vec3.atCenterOf(RiftWorld.VILLAGE)).horizontalDistance() < VILLAGE;
+        return entity.getY() > RiftWorld.VILLAGE.getY() - 50 && (entity.position().subtract(Vec3.atCenterOf(RiftWorld.VILLAGE)).horizontalDistance() < VILLAGE
+                || Quarter.all().stream().anyMatch(q -> q.area().inflate(24).contains(entity.position())));
     }
 
     private static List<ServerPlayer> defenders(ServerLevel level) {
@@ -230,7 +245,12 @@ public final class Invasion {
         final Attacker attacker = Attacker.against(here);
         if (attacker != null && level.random.nextDouble() < DimensionConfig.INVASION_CHANCE.get()) {
             final List<Quarter> free = new ArrayList<>(Quarter.all().stream().filter(q -> isFree(level, q.id())).toList());
-            while (!free.isEmpty() && !begin(level, free.remove(level.random.nextInt(free.size())), attacker, left, false)) {
+            if (attacker.hunts()) {
+                // la ou sont les joueurs
+                final BlockPos prey = here.get(level.random.nextInt(here.size())).blockPosition();
+                free.sort(Comparator.comparingDouble(q -> q.heart().distSqr(prey)));
+            }
+            while (!free.isEmpty() && !begin(level, free.remove(attacker.hunts() ? 0 : level.random.nextInt(free.size())), attacker, left, false)) {
                 // ile pas encore a jour a cet endroit, ou coeur mure : un autre
             }
         }
@@ -244,7 +264,9 @@ public final class Invasion {
             return false;
         }
         attack = new Attack(quarter, attacker, level.getGameTime() + alert, forced, new FlowField(level, goal));
-        Occupation.prepare(level, quarter);
+        if (!attacker.hunts()) {
+            Occupation.prepare(level, quarter);
+        }
         TheRift.LOGGER.info("Invasion : {} vise {} dans {} s", attacker, quarter.id(), alert / 20);
         return true;
     }
@@ -263,8 +285,11 @@ public final class Invasion {
         if (now % 20 == 0) {
             level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(a.quarter.heart()), 6, a.quarter.heart());
         }
-        paths(level, a, now);
-        final List<ServerPlayer> here = defenders(level);
+        if (a.attacker.hunts() && a.wave > 0) {
+            level.players().stream().filter(p -> p.isDeadOrDying() && a.defenders.contains(p.getUUID())).forEach(p -> a.felled.add(p.getUUID()));
+        }
+        final List<ServerPlayer> here = a.attacker.hunts() ? prey(level, a) : defenders(level);
+        paths(level, a, here, now);
         here.forEach(p -> a.defenders.add(p.getUUID()));
         if (a.rifts.isEmpty() && a.field.done()) {
             announce(level, a);
@@ -283,11 +308,15 @@ public final class Invasion {
             data.setDirty();
             launch(level, a, here, now);
         }
+        if (!a.felled.isEmpty() && here.isEmpty()) {
+            hunted(level, a);
+            return;
+        }
         if (!a.forced || !a.defenders.isEmpty()) {
             a.deserted = here.isEmpty() ? a.deserted + 1 : 0;
         }
         if (a.deserted > DESERTED) {
-            if (a.defenders.stream().noneMatch(id -> level.getServer().getPlayerList().getPlayer(id) != null)) {
+            if (a.attacker.hunts() || a.defenders.stream().noneMatch(id -> level.getServer().getPlayerList().getPlayer(id) != null)) {
                 cancel(level);
             } else {
                 lose(level, data, a);
@@ -298,6 +327,9 @@ public final class Invasion {
         a.alive.removeIf(id -> !(level.getEntity(id) instanceof Mob mob) || !mob.isAlive() || fallen(level, mob));
         if (data.planted != null && planted(level, data, a, now)) {
             return;
+        }
+        if (a.attacker.hunts() && now % 10 == 0) {
+            hunt(level, a, here, now);
         }
         final boolean calm = a.alive.isEmpty() && a.arriving.isEmpty();
         if (a.wave < Attacker.WAVES) {
@@ -314,6 +346,56 @@ public final class Invasion {
         }
     }
 
+    /** Ceux que la Reine fait chasser : ni deja tues, ni a l'abri d'un donjon. */
+    private static List<ServerPlayer> prey(ServerLevel level, Attack a) {
+        return defenders(level).stream().filter(p -> !a.felled.contains(p.getUUID()) && !DungeonRules.holds(level, p.blockPosition())).toList();
+    }
+
+    /** Chaque chasseur vise la proie la plus proche, meme sans la voir. */
+    private static void hunt(ServerLevel level, Attack a, List<ServerPlayer> prey, long now) {
+        a.contact.keySet().retainAll(a.alive);
+        for (UUID id : a.alive) {
+            if (!(level.getEntity(id) instanceof Mob mob)) {
+                continue;
+            }
+            final ServerPlayer nearest = prey.stream().min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
+            final LivingEntity target = mob.getTarget();
+            // un joueur deja tue qui revient se battre s'expose de lui-meme
+            if (target == null || !target.isAlive() || a.felled.contains(target.getUUID()) && mob.getLastHurtByMob() != target) {
+                mob.setTarget(nearest);
+            }
+            if (nearest == null || mob.distanceToSqr(nearest) < 256 && mob.getSensing().hasLineOfSight(nearest)) {
+                a.contact.put(id, now);
+            } else if (now - a.contact.computeIfAbsent(id, key -> now) > LOST) {
+                final BlockPos near = a.field.goal.closerThan(nearest.blockPosition(), 8) ? a.field.pick(level.random, 5, 12) : mob.isNoGravity() ? aloft(level, nearest) : null;
+                if (near != null) {
+                    a.contact.put(id, now);
+                    Invader.leap(mob, near);
+                }
+            }
+        }
+    }
+
+    /** Proie perchee ou l'on ne vient pas a pied : une case d'air pres d'elle, d'ou on la voit. */
+    @Nullable
+    private static BlockPos aloft(ServerLevel level, ServerPlayer prey) {
+        for (int i = 0; i < 24; i++) {
+            final BlockPos p = prey.blockPosition().offset(level.random.nextInt(13) - 6, level.random.nextInt(5), level.random.nextInt(13) - 6);
+            if (RiftWorld.here(level, p) && level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && level.clip(new ClipContext(Vec3.atCenterOf(p),
+                    prey.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, prey)).getType() == HitResult.Type.MISS) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** Toutes les proies sont tombees : la Reine a ce qu'elle voulait. */
+    private static void hunted(ServerLevel level, Attack a) {
+        TheRift.LOGGER.info("Chasse finie : {} joueur(s) tue(s)", a.felled.size());
+        end(level);
+        tell(level, "invasion_hunted");
+    }
+
     private static boolean fallen(ServerLevel level, Mob mob) {
         if (mob.getY() < RiftWorld.VILLAGE.getY() - 60) {
             mob.discard();
@@ -323,7 +405,7 @@ public final class Invasion {
     }
 
     /** Les joueurs batissent et creusent pendant l'attaque : le chemin est refait sans cesse. */
-    private static void paths(ServerLevel level, Attack a, long now) {
+    private static void paths(ServerLevel level, Attack a, List<ServerPlayer> here, long now) {
         if (!a.field.done()) {
             a.field.advance();
         } else if (a.fresh != null) {
@@ -333,6 +415,11 @@ public final class Invasion {
                     a.field = a.fresh;
                 }
                 a.fresh = null;
+            }
+        } else if (a.attacker.hunts() && a.wave > 0) {
+            if (now % TRACK_EVERY == 0 && !here.isEmpty()) {
+                final BlockPos at = here.get((int) (now / TRACK_EVERY % here.size())).blockPosition();
+                BlockPos.findClosestMatch(at, 3, 5, p -> FlowField.standable(level, p)).ifPresent(p -> a.fresh = new FlowField(level, p.immutable()));
             }
         } else if (now % FIELD_EVERY == 0 && InvasionData.get(level).planted == null) {
             a.fresh = new FlowField(level, a.field.goal);
@@ -396,12 +483,12 @@ public final class Invasion {
         final int carriers = many >= 3 ? 2 : 1;
         for (int i = 0, given = 0; i < size; i++) {
             final Attacker.Unit unit = units.get(i % units.size());
-            final boolean carrier = unit.walks() && given < carriers;
+            final boolean carrier = !a.attacker.hunts() && unit.walks() && given < carriers;
             given += carrier ? 1 : 0;
             a.arriving.add(new Arrival(unit, carrier, i));
         }
         // le porteur sort au milieu des siens
-        for (int i = 0; i < carriers && a.arriving.size() > 2; i++) {
+        for (int i = 0; !a.attacker.hunts() && i < carriers && a.arriving.size() > 2; i++) {
             a.arriving.addLast(a.arriving.pollFirst());
             if (i == 0) {
                 a.arriving.addLast(a.arriving.pollFirst());
@@ -429,7 +516,7 @@ public final class Invasion {
         if (mob == null) {
             return;
         }
-        Invader.enlist(mob, a.quarter.id(), next.carrier ? Invader.Role.CARRIER : Invader.Role.FIGHTER, null);
+        Invader.enlist(mob, a.quarter.id(), a.attacker.hunts() ? Invader.Role.HUNTER : next.carrier ? Invader.Role.CARRIER : Invader.Role.FIGHTER, null);
         Invader.strengthen(mob, a.attacker.excess(a.progress));
         if (level.addFreshEntity(mob)) {
             a.alive.add(mob.getUUID());

@@ -7,7 +7,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - A small ruined town now surrounds the airship: nine quarters, each with its own use (trading, repairs, healing, meals, crates, ore, crops, forecasts, watch).
   On an already explored world, run `/rift temple build` once.
 - Village invasions: once the forge is lit, monsters from the captured biomes attack a quarter shortly before some dark phases. A lost quarter is taken over and can
-  be freed at any time. Attacks scale with the players present and the last dungeon beaten, and never come for idle players or players in a dungeon.
+  be freed at any time. After the Sylvan Guardian, the crystal fields attack too: they take nothing, they hunt the players. Attacks scale with the players present and the last dungeon beaten, and never come for idle players or players in a dungeon.
 - `/rift temple build` no longer freezes the server for several seconds when the start island is not fully generated.
 - Reef dungeon reworked: new blocks throughout (stone, teal tiles, bronze, shells), gardens and ruined city that sit in the landscape instead of on top of
   it, lit rooms, a proper hall before the first boss, and both arenas resting on a bank of clouds. A wall of rock no longer blocks that hall.

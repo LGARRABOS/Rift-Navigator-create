@@ -38,6 +38,8 @@ TABS["adventure"] = [
       "Repousser une attaque des récifs contre le village.", "Repel an attack from the reefs on the village."),
     A('forest_repelled', 'reef_repelled', 't', False, 'petrified_log', (6, 4), "Bois de chauffage", "Firewood",
       "Repousser une attaque de la forêt pétrifiée contre le village.", "Repel an attack from the petrified forest on the village."),
+    A('crystal_repelled', 'forest_repelled', 't', False, 'crystal_shard', (7, 4), "Service en cristal", "The Good Crystal",
+      "Repousser une attaque des champs de cristaux contre le village.", "Repel an attack from the crystal fields on the village."),
     A('quarter_freed', 'reef_repelled', 't', False, 'invasion_graft', (6, 5), "Rendez-moi mon quartier", "Give Me Back My District",
       "Libérer un quartier pris par les envahisseurs.", "Free a district taken by the invaders."),
     A('glider', 'forge', 't', False, 'rift_glider', (5, 0), "Tomber avec style", "Falling with Style",

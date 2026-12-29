@@ -22,7 +22,9 @@ public final class InvasionCommands {
         final LiteralArgumentBuilder<CommandSourceStack> start = Commands.literal("start"), take = Commands.literal("take");
         for (Attacker attacker : Attacker.values()) {
             start.then(Commands.literal(attacker.getSerializedName()).then(quarter().executes(ctx -> say(ctx, Invasion.start(rift(ctx), chosen(ctx), attacker)))));
-            take.then(Commands.literal(attacker.getSerializedName()).then(quarter().executes(ctx -> say(ctx, Invasion.seize(rift(ctx), chosen(ctx), attacker)))));
+            if (!attacker.hunts()) {
+                take.then(Commands.literal(attacker.getSerializedName()).then(quarter().executes(ctx -> say(ctx, Invasion.seize(rift(ctx), chosen(ctx), attacker)))));
+            }
         }
         return Commands.literal("invasion").executes(ctx -> say(ctx, true))
                 .then(Commands.literal("status").executes(ctx -> say(ctx, true)))
