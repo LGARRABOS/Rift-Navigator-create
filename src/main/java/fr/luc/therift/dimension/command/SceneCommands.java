@@ -57,14 +57,14 @@ final class SceneCommands {
                 Cinematic.later(rift, 40, () -> ArrivalScene.play(player, ScenePayload.Entry.FADE, 0));
                 done = "First arrival";
             }
-            case REEF_LAKE, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY -> {
+            case REEF_DISCOVERY, REEF_VALVE_1, REEF_VALVE_2, REEF_VALVE_3, REEF_LAKE, REEF_GONG, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY -> {
                 final fr.luc.therift.dimension.reef.ReefSite site = ReefCommands.closest(net.minecraft.core.BlockPos.containing(source.getPosition()));
                 if (site == null) {
                     source.sendFailure(Component.literal("No reef dungeon nearby"));
                     return 0;
                 }
                 fr.luc.therift.dimension.reef.ReefScene.replay(rift, site, player, id);
-                done = "Scene coming in three seconds";
+                done = "Scene coming in three seconds, or once the lake is back to its level (half a minute at most)";
             }
             case ENTRANCE, CLIMB, SUMMIT, FORGE, HEARTH -> {
                 fr.luc.therift.dimension.temple.TempleScene.replay(rift, player, id);

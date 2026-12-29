@@ -71,6 +71,7 @@ public final class ReefWorks {
             TURNS.clear();
             ReefLessons.clear();
             ReefArena.clear();
+            ReefScene.clear();
         });
         ReefArena.register();
     }
@@ -84,6 +85,7 @@ public final class ReefWorks {
             }
         }
         final long now = level.getGameTime();
+        ReefScene.tick(level);
         for (ReefSite site : sites) {
             final ReefPlan plan = ReefDungeon.plan(site);
             final ReefData.State state = ReefData.get(level).of(site);
@@ -94,6 +96,7 @@ public final class ReefWorks {
                 refresh(level, site);
             }
             if (now % 20 == 0) {
+                ReefScene.discover(level, site, state);
                 populate(level, site, plan, state);
             }
             current(level, site, plan, state);
@@ -131,7 +134,7 @@ public final class ReefWorks {
     /** Une couche d'eau en moins, ou en plus. */
     private static void flow(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
         final int goal = goal(state);
-        if (goal == state.water && !fading(plan, state) || !loaded(level, site, ReefDungeon.R)) {
+        if (goal == state.water && !fading(plan, state) || ReefScene.holds(site, ReefScene.WATER) || !loaded(level, site, ReefDungeon.R)) {
             return;
         }
         fade(level, site, plan, state);
@@ -330,6 +333,10 @@ public final class ReefWorks {
     // --- Portes et blocs qui suivent l'etat ---
 
     private static boolean isOpen(ReefSite site, ReefData.State s, String gate) {
+        // une cinematique va la montrer : elle s'ouvre sous la camera
+        if (ReefScene.holds(site, gate)) {
+            return false;
+        }
         if (gate.startsWith("tower")) {
             final int i = gate.charAt(5) - '0';
             return i == 3 ? s.open() : s.defeated || s.water <= ReefDungeon.WATER[i + 1];
@@ -697,11 +704,13 @@ public final class ReefWorks {
         ReefArena.ring(level, site, p, player);
     }
 
-    private static void gong(ServerLevel level, ReefSite site, ReefData.State s, BlockPos pos) {
+    static void gong(ServerLevel level, ReefSite site, ReefData.State s, BlockPos pos) {
         play(level, pos, SoundContent.REEF_GONG.get(), 4f, s.defeated ? 1f : 0.6f);
         if (s.defeated && !s.slab) {
             s.slab = true;
-            fr.luc.therift.dimension.rift.Cinematic.later(level, 40, () -> refresh(level, site));
+            if (!ReefScene.gong(level, site)) {
+                fr.luc.therift.dimension.rift.Cinematic.later(level, 40, () -> refresh(level, site));
+            }
         }
     }
 

@@ -28,7 +28,8 @@ public final class Cinematic {
         GUARDIAN, MACHINE, VICTORY,
         /** Premiere arrivee a pied, premier passage d'une faille en vaisseau. */
         ARRIVAL, CROSSING,
-        /** Donjon des recifs : le lac se vide, reveil et defaite de chaque Ermite. */
+        /** Donjon des recifs : decouverte, chaque grande vanne, le lac vide, reveil et defaite de chaque Ermite, le gong. */
+        REEF_DISCOVERY, REEF_VALVE_1, REEF_VALVE_2, REEF_VALVE_3, REEF_GONG,
         REEF_LAKE, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY,
         /** Temple de l'ile de crash : grande porte, montee de la cheminee, sommet embrase ; forge du village rallumee ; grand foyer de la nef. */
         ENTRANCE, CLIMB, SUMMIT, FORGE, HEARTH,
@@ -37,7 +38,7 @@ public final class Cinematic {
     }
 
     /** Scenes ou le serveur agit a heure fixe apres le changement de lieu (sons, etincelles, yeux qui s'allument). */
-    private static final Set<Id> TIMED = EnumSet.of(Id.VICTORY, Id.HERMIT_VICTORY, Id.DEEP_VICTORY, Id.SUMMIT, Id.HEARTH);
+    private static final Set<Id> TIMED = EnumSet.of(Id.VICTORY, Id.SUMMIT, Id.HEARTH);
 
     /** Repit entre le retour au joueur et la fin de sa protection (ticks). */
     private static final int AFTER = 30;

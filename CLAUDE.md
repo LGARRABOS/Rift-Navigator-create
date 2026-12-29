@@ -1381,6 +1381,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
          DH efface aussi `vanillaFadeMode` lui-même au début de chaque image : on le remet dans `Pass`, juste avant son dessin. Un tronçon compte comme dessiné quand le dessus de son terrain
          l'est (`ground`), jamais après un délai ni d'office au début d'une scène (trous au sommet et au lac des récifs). `LevelRendererMixin.therift$moved` : Minecraft ne recalcule ce qui se voit que si la caméra bouge ; au retour au
          joueur, son terrain pouvait rester vide jusqu'à ce qu'il marche.
+       - **Jamais de cinématique pendant un combat** (choix de Luc, 29 décembre 2026) : seulement avant le réveil d'un boss et après sa mort.
+       - **Donjon des récifs (29 décembre 2026, cinq scènes choisies par Luc ; vérifiées au serveur avec de faux joueurs et sur dessin, pas vues avec un vrai client ; client et protocole inchangés)**,
+         `reef/ReefScene` : découverte du lac (`discover`, au sol, à 75 blocs du milieu au plus), une scène par grande vanne, réveil du premier Ermite précédé d'une vue de toute la salle, victoire avec le lac
+         qui revient (sautée s'il n'a jamais été vidé), gong et dalle. `ReefScene.cue` : l'eau, une porte ou un son attend d'être sous la caméra (`SceneView.time`), et part tout de suite si plus personne ne
+         regarde ; à reprendre pour tout ce qui doit bouger pendant une scène. Une nouvelle porte filmée = son nom dans `cue`, lu par `ReefWorks.isOpen`.
+         Debug : `/rift scene reef_discovery|reef_valve_1..3|reef_lake|reef_gong`. Rejouer une vanne après avoir vidé le lac laisse un anneau sans eau autour du temple : `/rift reef rebuild` ensuite.
        - **D'autres cinématiques à prévoir** (demande de Luc) pour les éléments importants à venir : à proposer à Luc avec chaque donjon, boss ou grande étape ;
          la fin d'une scène de victoire montre où aller ensuite.
        - `ScenePayload.Entry` : fondu, coupe nette ou sortie du vortex (la scène commence sous son éclat). Joueur assis à bord : `CameraMixin` annule
