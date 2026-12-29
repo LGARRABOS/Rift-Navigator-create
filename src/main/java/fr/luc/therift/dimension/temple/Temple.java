@@ -310,7 +310,7 @@ public final class Temple {
             }
             long next = Long.MAX_VALUE;
             for (Cell cell : cells) {
-                final Long since = data.events.get(cell.event());
+                final Long since = data.time(cell.event());
                 boolean on = since != null && now >= since + cell.delay();
                 if (since != null && !on) {
                     next = Math.min(next, since + cell.delay());
@@ -394,6 +394,11 @@ public final class Temple {
         }
     }
 
+    /** Le decor se remet d'accord avec l'etat du temple. */
+    static void unsettle() {
+        SETTLED.clear();
+    }
+
     static void particles(ServerLevel level, ParticleOptions what, Vec3 at, int count, double spread, double speed) {
         level.sendParticles(what, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
@@ -427,6 +432,7 @@ public final class Temple {
             TempleGates.tick(level, data);
         }
         if (now % 10 == 0) {
+            TempleReturn.leave(level, data);
             smoke(level, data, plan);
         }
         if (level.players().stream().noneMatch(p -> p.blockPosition().closerThan(plan.nave, 180))) {
@@ -959,9 +965,14 @@ public final class Temple {
     }
 
     private static void summit(ServerLevel level) {
-        if (!start(level, SUMMIT, TempleScene.SUMMIT_AT)) {
+        if (TempleData.get(level).has(SUMMIT)) {
             return;
         }
+        if (TempleData.get(level).rehearsal >= 0) {
+            TempleReturn.endRehearsal(level);
+            TempleReturn.close(level);
+        }
+        start(level, SUMMIT, TempleScene.SUMMIT_AT);
         final BlockPos pos = TempleLayout.get().summit.get(4);
         fr.luc.therift.dimension.rift.Cinematic.later(level, TempleScene.SUMMIT_AT, () -> {
             sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 4f, 0.7f);
@@ -992,6 +1003,7 @@ public final class Temple {
         particles(level, ParticleContent.TEMPLE_EMBER.get(), Vec3.atCenterOf(pos).add(0, 0.8, 0), 20, 0.5, 0.1);
         if (RiftWorld.isRift(level) && pos.equals(TempleLayout.get().forge)) {
             start(level, FORGE, TempleScene.FORGE_AT);
+            TempleReturn.endRehearsal(level);
             start(level, SUMMIT, 0);
             NoticePayload.show(player, "forge_lit");
             fr.luc.therift.dimension.progress.Milestones.award(player, "adventure/forge");
@@ -1019,6 +1031,7 @@ public final class Temple {
     static void reset(ServerLevel level) {
         final TempleData data = TempleData.get(level);
         rebuilt();
+        TempleReturn.endRehearsal(level);
         data.events.clear();
         data.taken = false;
         data.regrows = 0;
@@ -1032,6 +1045,6 @@ public final class Temple {
     static String status(ServerLevel level) {
         final TempleData data = TempleData.get(level);
         return "built=" + data.built + " taken=" + data.taken + " offers=" + offers(level, data) + " fights=" + FIGHTS.keySet() + " placed=" + data.placed.size()
-                + " events=" + new java.util.TreeSet<>(data.events.keySet());
+                + " events=" + new java.util.TreeSet<>(data.events.keySet()) + " gate=" + TempleReturn.status(level);
     }
 }

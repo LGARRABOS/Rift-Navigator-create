@@ -260,7 +260,7 @@ public final class TempleScene {
         Cinematic.mark(player, id, false);
         Cinematic.later(level, 60, () -> {
             if (id == Cinematic.Id.SUMMIT) {
-                TempleReturn.close(level);
+                TempleReturn.rehearse(level);
                 summit(level);
             } else {
                 forge(level);

@@ -1763,6 +1763,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        **Dessin refait** (même jour, Luc : « il est vraiment moche » ; « arche brisée » choisie par lui sur images ; vérifié au serveur, pas vu avec un client ; nouvelle entité, donc même jar pour tous) :
        deux montants cassés, cristaux au pied, et une vraie faille permanente ouverte sur les îles (`VillageRiftEntity`, non sauvegardée, remise par `TempleReturn`) à la place des blocs `rift_gate_*`,
        retirés tout seuls là où l'ancienne porte était déjà posée. Une faille qui ne mène pas au monde normal : `RiftView.leadsHome`. Tests : `rift-temple/lot5/n1.py`, images `plan3.js`.
+       **Sommet froid** (même jour, Luc : `/rift scene summit` sans portail, après une « Nouvelle aventure » ; vérifié au serveur sur le coin du monde du serveur de test, pas vu avec un client) :
+       la commande joue une répétition (`TempleReturn.rehearse`) : feu, visage et arche se montrent, puis tout s'éteint quand plus personne n'est à 48 blocs. Jamais sauvegardée, l'aventure en cours
+       n'en sait rien. `/rift temple status` dit où en est l'arche (`gate=`) et ce qui occupe sa place. Test : `rift-temple/lot5/n2.py`.
      - **Gel pendant `/rift temple build` (29 décembre 2026, signalé sur le serveur de test ; mesuré au serveur, monde neuf, 3 cœurs)** : Sable lit les blocs autour de chaque bloc changé ; si le tronçon
        voisin n'est pas en mémoire, le serveur attend sa génération. **Avant de poser des blocs loin d'un joueur : `RiftWorld.settled`** (tronçon et huit voisins), pas `getChunkNow` seul. **`isLoaded` et
        `hasChunk` disent oui dès que le tronçon est demandé** : pour lire, `RiftWorld.here`. Tuiles de l'île lues hors du fil du serveur, jamais sous un verrou (`CrashIsland.tileForGeneration`).

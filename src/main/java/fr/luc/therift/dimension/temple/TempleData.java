@@ -29,6 +29,15 @@ final class TempleData extends SavedData {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(TempleData::new, TempleData::load, null), FILE);
     }
 
+    /** Repetition du sommet ({@code /rift scene summit}, sommet encore froid) : heure ou il prend feu, jamais sauvegardee ; -1 sinon. */
+    long rehearsal = -1;
+
+    /** Quand l'evenement est arrive, pour le decor seulement : une repetition compte ; {@code null} s'il n'est pas arrive. */
+    Long time(String event) {
+        final Long since = events.get(event);
+        return since == null && rehearsal >= 0 && event.equals(Temple.SUMMIT) ? Long.valueOf(rehearsal) : since;
+    }
+
     boolean has(String event) {
         return events.containsKey(event);
     }

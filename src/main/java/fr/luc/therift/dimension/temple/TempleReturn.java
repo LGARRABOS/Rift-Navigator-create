@@ -9,6 +9,7 @@ import fr.luc.therift.dimension.rift.RiftVoice;
 import fr.luc.therift.dimension.rift.SceneView;
 import fr.luc.therift.dimension.world.RiftGate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -113,7 +114,57 @@ final class TempleReturn {
     }
 
     static boolean holds(ServerLevel level, BlockPos pos) {
-        return cells().containsKey(pos) && TempleData.get(level).has(Temple.SUMMIT);
+        return cells().containsKey(pos) && TempleData.get(level).time(Temple.SUMMIT) != null;
+    }
+
+    /** Pendant une repetition, l'arche ne s'inscrit pas dans l'etat du temple : heure ou elle s'est dressee, -1 avant. */
+    private static long rehearsed = -1;
+
+    private static Long opened(TempleData data) {
+        return data.rehearsal < 0 ? data.events.get(UP) : rehearsed < 0 ? null : Long.valueOf(rehearsed);
+    }
+
+    /**
+     * {@code /rift scene summit} quand le sommet est froid (Luc, 29 decembre 2026 : l'arche n'apparaissait pas apres une « Nouvelle aventure ») :
+     * feu, visage et arche se montrent, puis tout s'eteint quand plus personne n'est la. L'aventure en cours n'en sait rien.
+     */
+    static void rehearse(ServerLevel level) {
+        final TempleData data = TempleData.get(level);
+        close(level);
+        if (!data.has(Temple.SUMMIT)) {
+            data.rehearsal = level.getGameTime() + TempleScene.SUMMIT_AT;
+            Temple.unsettle();
+        }
+    }
+
+    /** L'etat seulement : les blocs se retirent au prochain passage d'un joueur ({@link #tick}), le lieu n'est peut-etre plus charge. */
+    static void endRehearsal(ServerLevel level) {
+        final TempleData data = TempleData.get(level);
+        if (data.rehearsal >= 0) {
+            data.rehearsal = -1;
+            rehearsed = -1;
+            step = -1;
+            Temple.unsettle();
+        }
+    }
+
+    /** Tout le monde est parti : la repetition finit, meme si le sommet n'est plus actif. */
+    static void leave(ServerLevel level, TempleData data) {
+        cells();
+        if (data.rehearsal >= 0 && level.getGameTime() > data.rehearsal && level.players().stream().noneMatch(p -> p.position().distanceTo(rift) < 2 * NEAR)) {
+            endRehearsal(level);
+        }
+    }
+
+    /** Debug : dressee, prete, ou ce qui occupe sa place. */
+    static String status(ServerLevel level) {
+        if (!level.isPositionEntityTicking(cells().keySet().iterator().next())) {
+            return "far";
+        }
+        final TempleData data = TempleData.get(level);
+        final List<String> taken = cells().entrySet().stream().filter(e -> !fits(level, e.getKey(), e.getValue()))
+                .map(e -> e.getKey().toShortString() + " " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(e.getKey()).getBlock())).limit(5).toList();
+        return (data.rehearsal >= 0 ? "rehearsal " : "") + (opened(data) != null ? "up" : !taken.isEmpty() ? "blocked by " + taken : data.time(Temple.SUMMIT) == null ? "summit cold" : "waiting");
     }
 
     static void tick(ServerLevel level, TempleData data) {
@@ -124,21 +175,21 @@ final class TempleReturn {
             return;
         }
         if (now % 4 == 0) {
-            final Long lit = data.events.get(Temple.SUMMIT);
+            final Long lit = data.time(Temple.SUMMIT);
             if (lit == null) {
                 // remise a zero : l'etat est deja oublie, il reste les blocs
                 step = -1;
                 close(level, gate);
                 return;
             }
-            if (!data.has(UP) && (step >= 0 || shown(level) || now >= lit + RISES && !busy(level, middle))) {
+            if (opened(data) == null && (step >= 0 || shown(level) || now >= lit + RISES && !busy(level, middle))) {
                 rise(level, gate);
             }
         }
-        if (!data.has(UP)) {
+        final Long opened = opened(data);
+        if (opened == null) {
             return;
         }
-        final long opened = data.events.get(UP);
         if (now % 4 == 0 && level.getEntitiesOfClass(VillageRiftEntity.class, AABB.ofSize(middle, 2, 2, 2)).isEmpty()) {
             VillageRiftEntity.open(level, middle, opened);
         }
@@ -161,6 +212,7 @@ final class TempleReturn {
 
     static void forget() {
         step = -1;
+        rehearsed = -1;
     }
 
     /** Un joueur en est au plan de la porte. */
@@ -175,14 +227,18 @@ final class TempleReturn {
 
     /** Aucun bloc de joueur a sa place, et elle n'est pas deja la. */
     static boolean free(ServerLevel level) {
-        final int ground = TempleLayout.get().belvedere.getY() - 1;
-        return !TempleData.get(level).has(UP) && cells().entrySet().stream().allMatch(e -> e.getKey().getY() <= ground || level.getBlockState(e.getKey()).canBeReplaced()
-                || level.getBlockState(e.getKey()).is(e.getValue().getBlock()) || old.containsKey(e.getKey()) && level.getBlockState(e.getKey()).is(old.get(e.getKey()).getBlock()));
+        return opened(TempleData.get(level)) == null && cells().entrySet().stream().allMatch(e -> fits(level, e.getKey(), e.getValue()));
+    }
+
+    private static boolean fits(ServerLevel level, BlockPos pos, BlockState want) {
+        final BlockState now = level.getBlockState(pos);
+        return pos.getY() < TempleLayout.get().belvedere.getY() || now.canBeReplaced() || now.is(want.getBlock()) || old.containsKey(pos) && now.is(old.get(pos).getBlock());
     }
 
     /** Debug : la scene la montre de nouveau se dresser. */
     static void close(ServerLevel level) {
         step = -1;
+        rehearsed = -1;
         close(level, cells());
         Temple.stop(level, UP);
     }
@@ -216,7 +272,11 @@ final class TempleReturn {
         }
         if (done && step >= OPENS) {
             step = -1;
-            Temple.start(level, UP, 0);
+            if (TempleData.get(level).rehearsal >= 0) {
+                rehearsed = level.getGameTime();
+            } else {
+                Temple.start(level, UP, 0);
+            }
             Temple.sound(level, BlockPos.containing(rift), SoundContent.RIFT_OPEN.get(), 2, 0.9f);
         }
     }
