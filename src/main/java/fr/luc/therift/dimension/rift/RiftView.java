@@ -24,6 +24,16 @@ public interface RiftView {
     /** Avancement de la fermeture d'une faille qui s'etait ouverte en entier, de 0 (pas commencee) a 1. */
     float closing(float partialTick);
 
+    /** La dechirure seule, sans vitre brisee autour. */
+    default boolean isBare() {
+        return false;
+    }
+
+    /** Dans The Rift, une faille montre le monde normal, sauf si elle n'y mene pas. */
+    default boolean leadsHome() {
+        return true;
+    }
+
     /** Simple annonce : la vitre se fissure, rien ne s'ouvre. */
     default boolean isPreview() {
         return false;

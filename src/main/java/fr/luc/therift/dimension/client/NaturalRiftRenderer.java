@@ -4,21 +4,22 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import fr.luc.therift.TheRift;
-import fr.luc.therift.dimension.rift.NaturalRiftEntity;
 import fr.luc.therift.dimension.rift.RiftTravel;
+import fr.luc.therift.dimension.rift.RiftView;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Rendu des failles naturelles et de detresse : dessin commun ({@link RiftMesh}), sans Veil. */
-public class NaturalRiftRenderer extends EntityRenderer<NaturalRiftEntity> {
+/** Rendu des failles naturelles, de detresse et du sommet du temple : dessin commun ({@link RiftMesh}), sans Veil. */
+public class NaturalRiftRenderer<T extends Entity & RiftView> extends EntityRenderer<T> {
 
     @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
     public static final class Registration {
@@ -28,6 +29,7 @@ public class NaturalRiftRenderer extends EntityRenderer<NaturalRiftEntity> {
         @SubscribeEvent
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(RiftTravel.NATURAL_RIFT.get(), NaturalRiftRenderer::new);
+            event.registerEntityRenderer(RiftTravel.VILLAGE_RIFT.get(), NaturalRiftRenderer::new);
         }
     }
 
@@ -54,13 +56,13 @@ public class NaturalRiftRenderer extends EntityRenderer<NaturalRiftEntity> {
     }
 
     @Override
-    public void render(NaturalRiftEntity rift, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+    public void render(T rift, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         RiftMesh.render(rift, partialTick, pose, buffers, Types.BLOOM);
         super.render(rift, yaw, partialTick, pose, buffers, light);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(NaturalRiftEntity entity) {
+    public ResourceLocation getTextureLocation(T entity) {
         return InventoryMenu.BLOCK_ATLAS;
     }
 }

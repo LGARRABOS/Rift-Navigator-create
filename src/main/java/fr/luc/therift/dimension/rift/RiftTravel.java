@@ -17,6 +17,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import fr.luc.therift.dimension.temple.VillageRiftEntity;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -57,6 +58,10 @@ public final class RiftTravel {
     public static final DeferredHolder<EntityType<?>, EntityType<NaturalRiftEntity>> NATURAL_RIFT = ENTITIES.register("natural_rift",
             () -> EntityType.Builder.<NaturalRiftEntity>of(NaturalRiftEntity::new, MobCategory.MISC).sized(0.5f, 0.5f)
                     .clientTrackingRange(12).updateInterval(20).noSave().fireImmune().build("natural_rift"));
+    /** Sommet du temple, vers le village. */
+    public static final DeferredHolder<EntityType<?>, EntityType<VillageRiftEntity>> VILLAGE_RIFT = ENTITIES.register("village_rift",
+            () -> EntityType.Builder.<VillageRiftEntity>of(VillageRiftEntity::new, MobCategory.MISC).sized(0.5f, 0.5f)
+                    .clientTrackingRange(12).updateInterval(20).noSave().fireImmune().build("village_rift"));
 
     /**
      * D'ou vient le joueur : endroit ou la faille l'a pris, et son lit d'alors (dormir dans The Rift le remplace ; il est

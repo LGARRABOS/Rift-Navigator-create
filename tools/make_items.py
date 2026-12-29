@@ -253,6 +253,7 @@ TEXTS = {
         "Des failles peuvent désormais s'ouvrir près de vous, en surface, et vous aspirer dans The Rift.",
         "Rifts can now open near you, on the surface, and pull you into The Rift."),
     "entity.therift.natural_rift": ("Faille", "Rift"),
+    "entity.therift.village_rift": ("Faille", "Rift"),
     "message.therift.arrival": (
         "La faille vous a recraché sur une île inconnue. Une balise de détresse gît à vos pieds.",
         "The rift has spat you out on an unknown island. A distress beacon was lying at your feet."),

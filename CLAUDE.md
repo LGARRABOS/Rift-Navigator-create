@@ -1715,6 +1715,12 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - **Porte du sommet (29 décembre 2026, demande de Luc : revenir vite au village ; vérifiée au serveur et sur images, pas vue en jeu, protocole inchangé, pas de `build`)** : `TempleReturn` dresse la
        porte de faille réparée (`RiftGate.repaired`) entre deux colonnes, à droite de l'autel, une douzaine de secondes après le feu ; aussi là où le sommet brûle déjà. La franchir mène au refuge
        (`RiftTravel.toVillage`), par le vortex, cœur de braise gardé. Aller simple, incassable pour toujours, attend si un joueur a bâti à sa place. Tests : `rift-temple/lot5/m7.py`, `imgporte.js`.
+       **On la voit s'ouvrir** (même jour, Luc : elle se dressait pendant que la caméra était ailleurs ; vérifié au serveur, pas vu avec un client) : dernier plan de la scène du sommet
+       (`TempleScene.GATE`, 8 s), après le village et la forge. Elle attend que ce plan soit à l'écran (`SceneView.time`, à reprendre pour tout ce qui doit bouger sous la caméra) ; scène passée : elle se
+       dresse quand le joueur a repris la main. `/rift scene summit` la referme et rejoue tout.
+       **Dessin refait** (même jour, Luc : « il est vraiment moche » ; « arche brisée » choisie par lui sur images ; vérifié au serveur, pas vu avec un client ; nouvelle entité, donc même jar pour tous) :
+       deux montants cassés, cristaux au pied, et une vraie faille permanente ouverte sur les îles (`VillageRiftEntity`, non sauvegardée, remise par `TempleReturn`) à la place des blocs `rift_gate_*`,
+       retirés tout seuls là où l'ancienne porte était déjà posée. Une faille qui ne mène pas au monde normal : `RiftView.leadsHome`. Tests : `rift-temple/lot5/n1.py`, images `plan3.js`.
      - **Gel pendant `/rift temple build` (29 décembre 2026, signalé sur le serveur de test ; mesuré au serveur, monde neuf, 3 cœurs)** : Sable lit les blocs autour de chaque bloc changé ; si le tronçon
        voisin n'est pas en mémoire, le serveur attend sa génération. **Avant de poser des blocs loin d'un joueur : `RiftWorld.settled`** (tronçon et huit voisins), pas `getChunkNow` seul. **`isLoaded` et
        `hasChunk` disent oui dès que le tronçon est demandé** : pour lire, `RiftWorld.here`. Tuiles de l'île lues hors du fil du serveur, jamais sous un verrou (`CrashIsland.tileForGeneration`).

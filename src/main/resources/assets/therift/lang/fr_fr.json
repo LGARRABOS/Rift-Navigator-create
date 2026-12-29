@@ -711,6 +711,7 @@
   "item.therift.rift_alloy_nugget": "Rift Alloy Nugget",
   "item.therift.rift_alloy_sheet": "Rift Alloy Sheet",
   "entity.therift.natural_rift": "Faille",
+  "entity.therift.village_rift": "Faille",
   "message.therift.arrival": "La faille vous a recraché sur une île inconnue. Une balise de détresse gît à vos pieds.",
   "message.therift.distress.not_here": "La balise de détresse ne répond que dans The Rift",
   "message.therift.distress.no_entry": "Aucune faille ne vous a amené ici : la balise ne sait pas où ouvrir",

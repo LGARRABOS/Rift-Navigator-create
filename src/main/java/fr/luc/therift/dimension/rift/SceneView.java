@@ -141,6 +141,12 @@ public final class SceneView {
         }
     }
 
+    /** Moment ou en est cette scene chez ce joueur, arrets compris ; -1 : il ne la regarde pas. Pour qu'un evenement du monde tombe sous la camera. */
+    public static int time(ServerPlayer player, ScenePayload scene) {
+        final Track track = TRACKS.get(player.getUUID());
+        return track == null || track.scene != scene || !RiftVoice.frozen(player) ? -1 : track.time(player.server.getTickCount());
+    }
+
     /** Le joueur passe la scene : le centre revient une fois l'ecran noir ; duree de protection a ajouter. */
     static int leave(ServerPlayer player) {
         final Track track = TRACKS.get(player.getUUID());

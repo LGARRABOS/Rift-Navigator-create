@@ -155,19 +155,43 @@ public final class TempleScene {
         return List.of(Cinematic.key(0, fire.add(-0.8, 1.2, -6), fire), Cinematic.key(COLD - 16, fire.add(-0.3, 0.9, -3.4), fire), Cinematic.key(COLD, fire.add(-0.3, 0.9, -3.2), fire));
     }
 
+    /** La porte vers le village se dresse a ce tick de son plan ; duree du plan. */
+    static final int GATE_AT = 14;
+    private static final int GATE_LENGTH = GATE_AT + TempleReturn.LENGTH + 40;
+
+    /** Au-dessus des tetes, face a la porte, l'autel a gauche. */
+    private static List<ScenePayload.Key> gateKeys() {
+        return List.of(Cinematic.key(0, at(192.5, 171.5, 96), at(204.5, 169.4, 91.5)), Cinematic.key(GATE_AT + TempleReturn.LENGTH - 20, at(196, 170.9, 94.2), at(204.5, 170.8, 91.5)),
+                Cinematic.key(GATE_LENGTH, at(196.8, 170.6, 93.4), at(204.5, 171, 91.5)));
+    }
+
+    /** Dernier plan du sommet : le meme pour tous, {@link TempleReturn} attend qu'un joueur en soit la. */
+    static final ScenePayload GATE = new ScenePayload(gateKeys(), GATE_LENGTH, ScenePayload.Entry.CUT, -1, false, 0);
+
     static void summit(ServerLevel level) {
         final List<ServerPlayer> players = audience(level, TempleLayout.get().summit.get(4), 40);
         if (players.isEmpty()) {
             return;
         }
         final ScenePayload fire = new ScenePayload(summitKeys(), SUMMIT_LENGTH, ScenePayload.Entry.FADE, -1, false, TO_FACE);
-        if (TempleData.get(level).has(Temple.FORGE)) {
-            Cinematic.play(players, Cinematic.Id.SUMMIT, fire, 0);
-            return;
+        final List<ScenePayload> then = new ArrayList<>();
+        if (!TempleData.get(level).has(Temple.FORGE)) {
+            // le village et sa forge froide : c'est la que le coeur doit aller
+            then.add(new ScenePayload(villageKeys(), VILLAGE, ScenePayload.Entry.CUT, -1, false, 0).followed());
+            then.add(new ScenePayload(coldKeys(), COLD, ScenePayload.Entry.CUT, -1, false, 0));
         }
-        // puis le village et sa forge froide : c'est la que le coeur doit aller
-        Cinematic.play(players, Cinematic.Id.SUMMIT, fire.followed(), List.of(new ScenePayload(villageKeys(), VILLAGE, ScenePayload.Entry.CUT, -1, false, 0).followed(),
-                new ScenePayload(coldKeys(), COLD, ScenePayload.Entry.CUT, -1, false, 0)));
+        if (TempleReturn.free(level)) {
+            // enfin la porte qui y mene : elle se dresse sous la camera (Luc, 29 decembre 2026 : on ne la voyait pas s'ouvrir)
+            if (!then.isEmpty()) {
+                then.add(then.removeLast().followed());
+            }
+            then.add(GATE);
+        }
+        if (then.isEmpty()) {
+            Cinematic.play(players, Cinematic.Id.SUMMIT, fire, 0);
+        } else {
+            Cinematic.play(players, Cinematic.Id.SUMMIT, fire.followed(), then);
+        }
     }
 
     /** La forge, puis sa cheminee qui fume au-dessus du dirigeable, puis le ciel ouvert : la suite se fera en planant. */
@@ -198,7 +222,7 @@ public final class TempleScene {
         return "entrance " + Cinematic.open(level, e) + " stairs " + Cinematic.open(level, c.subList(0, 7)) + " outside " + Cinematic.open(level, c.subList(7, c.size()))
                 + " short " + Cinematic.open(level, b.subList(4, 6)) + " summit " + Cinematic.open(level, s.subList(0, 3)) + " face " + Cinematic.open(level, s.subList(3, s.size())) + " forge " + Cinematic.open(level, f.subList(0, 3))
                 + " chimney " + Cinematic.open(level, f.subList(3, f.size())) + " hearth " + Cinematic.open(level, hearthKeys()) + " village " + Cinematic.open(level, villageKeys())
-                + " cold " + Cinematic.open(level, coldKeys());
+                + " cold " + Cinematic.open(level, coldKeys()) + " gate " + Cinematic.open(level, gateKeys());
     }
 
     /** Debug, {@code /rift scene summit|forge} : rejoue la scene devant ce joueur. */
@@ -236,6 +260,7 @@ public final class TempleScene {
         Cinematic.mark(player, id, false);
         Cinematic.later(level, 60, () -> {
             if (id == Cinematic.Id.SUMMIT) {
+                TempleReturn.close(level);
                 summit(level);
             } else {
                 forge(level);
