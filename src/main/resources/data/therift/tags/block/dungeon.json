@@ -92,6 +92,27 @@
     "therift:tide_bell",
     "therift:reef_gong",
     "therift:giant_shell",
-    "therift:tide_fountain"
+    "therift:tide_fountain",
+    "therift:crystal_pillar_base",
+    "therift:crystal_pillar_capital",
+    "therift:crystal_panel",
+    "therift:crystal_medallion",
+    "therift:crystal_ceiling",
+    "therift:crystal_silver",
+    "therift:crystal_silver_trim",
+    "therift:queen_mirror",
+    "therift:crystal_glass",
+    "therift:crystal_floor_glass",
+    "therift:amber_crystal_block",
+    "therift:dull_crystal_block",
+    "therift:white_crystal_block",
+    "therift:cyan_crystal_glass",
+    "therift:magenta_crystal_glass",
+    "therift:amber_crystal_glass",
+    "therift:cyan_light_bridge",
+    "therift:magenta_light_bridge",
+    "therift:amber_light_bridge",
+    "therift:cyan_light_veil",
+    "therift:magenta_light_veil"
   ]
 }

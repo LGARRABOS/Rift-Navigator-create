@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "therift:block/magenta_light_veil"
+    },
+    "axis=z": {
+      "model": "therift:block/magenta_light_veil",
+      "y": 90
+    }
+  }
+}

@@ -40,6 +40,46 @@ public final class AbyssPlan extends AbyssCells {
         spots.forEach(s -> stops.add(new Stop(s.id(), s.fr(), s.en(), new BlockPos(s.x(), s.y(), s.z()), s.yaw())));
     }
 
+    /**
+     * Allege le plan : la roche a plus de {@code shell} blocs de tout vide n'est plus posee ({@code null}). Rien ne change a l'oeil ; il reste
+     * un creux derriere les murs. Renvoie le nombre de blocs restants. A appeler avant la pose, hors du fil du serveur.
+     */
+    public int hollow(int shell) {
+        final short[] cells = raw();
+        final byte[] near = new byte[cells.length];
+        final int layer = SIZE_X * SIZE_Z;
+        for (int i = 0; i < cells.length; i++) {
+            near[i] = (byte) (kind(cells[i]) == 1 ? 0 : shell + 1);
+        }
+        for (int level = shell; level > 0; level--) {
+            for (int i = 0; i < cells.length; i++) {
+                if (near[i] != level + 1) {
+                    continue;
+                }
+                final int x = i % SIZE_X;
+                final int z = i / SIZE_X % SIZE_Z;
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        for (int dx = -1; dx <= 1; dx++) {
+                            final int j = i + dy * layer + dz * SIZE_X + dx;
+                            if (x + dx >= 0 && x + dx < SIZE_X && z + dz >= 0 && z + dz < SIZE_Z && j >= 0 && j < cells.length && near[j] < level) {
+                                near[j] = (byte) level;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        int left = 0;
+        for (int i = 0; i < cells.length; i++) {
+            if (near[i] == 0) {
+                cells[i] = NONE;
+            }
+            left += cells[i] > AIR ? 1 : 0;
+        }
+        return left;
+    }
+
     /** Etat definitif de la case, ou {@code null} si le donjon n'y touche pas. */
     @Nullable
     public BlockState state(int x, int y, int z) {

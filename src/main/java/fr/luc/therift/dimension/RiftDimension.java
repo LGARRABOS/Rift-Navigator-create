@@ -69,6 +69,7 @@ public final class RiftDimension {
         DungeonContent.register(modBus);
         fr.luc.therift.dimension.content.ReefDungeonContent.register(modBus);
         fr.luc.therift.dimension.content.AbyssDungeonContent.register(modBus);
+        fr.luc.therift.dimension.content.CrystalDungeonContent.register(modBus);
         fr.luc.therift.dimension.content.WorkshopContent.register(modBus);
         ItemContent.register(modBus);
         fr.luc.therift.dimension.content.GearEffects.register();

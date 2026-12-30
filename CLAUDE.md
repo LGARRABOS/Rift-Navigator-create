@@ -1373,6 +1373,30 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        l'extérieur (un trou d'un bloc entre l'escalier et la voûte bouché ensuite, `u < 67` dans `gallery`), casse refusée avant et après la victoire,
        les deux combats gagnés par un faux joueur et vus avec un vrai client. Pas testé : plusieurs joueurs.
 
+   - **Donjon des cristaux, « La Couronne de la Reine » (30 décembre 2026, demande de Luc : le bâti seul, sans énigme, créature ni boss ; vérifié au serveur et vu avec un vrai client dans le cloud,
+     pas encore vu par lui ; nouveaux blocs, donc même jar pour tous)**, package `dimension/crystal` ; plan : https://claude.ai/artifact/12Bn258cqFmsqKmPrYUuQ6
+     - **Seulement dans l'atelier, jamais généré dans un monde** (choix de Luc) : ni structure, ni relief d'île. `CrystalDungeon.plan(graine)` (2 s, hors du fil du serveur, gardé en mémoire) rend un
+       `CrystalPlan` de 317 x 204 x 317, montagne comprise : `state(x, y, z)` (null = rien), `stops` (29 lieux à visiter), `gates` (portes à poser), `places` (pierres d'éveil, miroirs, voiles, sources,
+       statues, table à facettes) pour les mécanismes à venir. Même format que le donjon de l'abîme.
+     - `CrystalMountain` (relief, canyon, portail, couronne), `CrystalWing` (les trois ailes, dessinées vers le nord puis tournées), `CrystalDungeon` (géode, montée, arène, salle à l'envers), `CrystalBrush` (outils :
+       couloir, salle, colonne), `CrystalFinish` (morceaux détachés, murets, lampes jusqu'à 8 de lumière). `way` = cases de passage, où aucun meuble ne se pose.
+     - Étages : 68 (aile cyan), 88 (magenta), 106 (ambre), arène à 157 sous verrière, fermée ; salle à l'envers sous son sol de verre. Coffres vides (`chests`, à remplir).
+     - 21 blocs `content/CrystalDungeonContent`, dessins `blockbench/dungeons/cristaux.py`, ressources `tools/make_crystal_dungeon.py` (après `make_dungeons.py`). Style pas encore validé par Luc.
+     - Debug : `/rift crystal build <centre>` (13 s, dans un monde vide), `visit <lieu>`, `check`. Contrôlé sur quatre graines : tous les lieux accessibles à pied sans sauter, arène étanche.
+
+   - **Donjon de l'abîme, bâti seul (30 décembre 2026, demande de Luc : les murs seulement, sans monstre, énigme, mécanisme ni boss ; vérifié au serveur et vu avec un vrai client dans le cloud, pas encore vu
+     par lui ; nouveaux blocs, donc même jar pour tous)**, package `dimension/abyss` ; plan de conception validé par Luc le 29 décembre, à reprendre pour les épreuves et la Créature.
+     - **Seulement dans l'atelier, jamais généré dans un monde** (choix de Luc) : ni structure, ni relief d'île. `AbyssDungeon.plan(graine)` (5 s, hors du fil du serveur, gardé en mémoire) rend un `AbyssPlan` de
+       470 x 180 x 410, roche comprise : `state(x, y, z)` (null = rien), `chests` (11, butin d'attente), `stops` (21 lieux). 11,2 millions de blocs ; `AbyssDungeon.rock = 3` (ou `-Dtherift.abyssRock=3`) ne garde que
+       3 blocs de roche derrière les parois : 3,1 millions, rien ne change à l'œil.
+     - Puits à cinq gradins, un seul œil au centre (Luc a refusé les autres), quatre quartiers de huit salles (`AbyssQuarters` : failles et rayon à l'ouest, regard et chemins à l'est), puis sous l'œil les mondes engloutis
+       (`AbyssWorlds` : récif, forêt, cristaux, nœud), le nerf, l'arène finale (110 blocs de large) et la chambre du fond. L'œil est fermé et des murs coupent certaines salles : ce qui les ouvrira viendra avec les épreuves.
+     - **Dessin sans aucune classe de Minecraft** (blocs = textes) : `bash tools/abyss/voir.sh <sortie> <vues>` donne en 10 s des images et les contrôles (trous vers le dehors, salles superposées, accès à pied). À reprendre
+       pour tout nouveau donjon. Nouvelle salle = un `room(...)`, un `link`, une méthode de décor. `AbyssFinish` : miettes, lampes, plantes sur mauvaise terre, murets.
+     - 17 blocs `content/AbyssDungeonContent` (chair de l'œil, nerf, croûte noire, passerelle, failles, briques avalées), pierre de l'abîme redessinée ; dessins `blockbench/dungeons/abime.py`, ressources
+       `tools/make_abyss_dungeon.py` (après `make_dungeons.py`). Style pas encore validé par Luc.
+     - Debug : `/rift abyss build <centre>` (monde vide ou plat seulement, 1 min 30 environ), `visit <lieu>`, `check` (0 bloc instable au dernier essai).
+
    Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.
    Mode sans Create : écrit et testé le 22 décembre 2026, puis retiré le même jour à la demande de Luc. Gardé hors du dépôt, sur le PC
    de Luc : `C:\Users\garra\work\rift-standalone` (branche `work`, étiquettes `etape1` à `etape5b`) et les fichiers
