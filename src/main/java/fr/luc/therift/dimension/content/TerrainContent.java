@@ -74,7 +74,14 @@ public final class TerrainContent {
     public static final DeferredHolder<Fluid, FlowingFluid> RIFT_WATER =
             FLUIDS.register("rift_water", () -> new BaseFlowingFluid.Source(waterProperties()));
     public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_RIFT_WATER =
-            FLUIDS.register("flowing_rift_water", () -> new BaseFlowingFluid.Flowing(waterProperties()));
+            FLUIDS.register("flowing_rift_water", () -> new BaseFlowingFluid.Flowing(waterProperties()) {
+                @Override
+                public void tick(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.material.FluidState state) {
+                    if (!fr.luc.therift.dimension.reef.ReefWorks.holds(level, pos)) {
+                        super.tick(level, pos, state);
+                    }
+                }
+            });
 
     public static final DeferredBlock<LiquidBlock> RIFT_WATER_BLOCK = BLOCKS.register("rift_water",
             () -> new LiquidBlock(RIFT_WATER.get(), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)

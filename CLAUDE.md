@@ -2156,6 +2156,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
 
 ## Compiler / tester
 
+- **Haut des cascades des récifs (30 décembre 2026, demande de Luc)** : il sautait d'un bloc toutes les 2 s quand l'eau qui alimente la chute manquait. Minecraft
+  rabotait la chute par le haut, `ReefWorks.refresh` la remettait. Maintenant l'eau courante d'une chute qui coule n'est plus recalculée (`ReefWorks.holds`, lu par
+  `FLOWING_RIFT_WATER.tick`) et `falls` remet aussi les sources. Mesuré tick par tick, filmé avec et sans Sodium 0.8.13 (0.8.14-beta.2 et suivantes exigent NeoForge 21.1.262).
 - **Sodium (29 décembre 2026, bugs vus en tournant le trailer, corrigés à la demande de Luc ; vérifié avec un vrai client dans le cloud, avec et sans Sodium)** :
   un mixin de `LevelRenderer` qui touche `setupRender` doit avoir une priorité au-dessus de 1000 (Sodium remplace la méthode, le jeu ne démarrait plus même avec
   `require = 0`). Au dessin d'un bloc, Sodium renvoie de l'air pour les blocs trop loin de son tronçon : `ReefWater.isWet` demande alors au monde.

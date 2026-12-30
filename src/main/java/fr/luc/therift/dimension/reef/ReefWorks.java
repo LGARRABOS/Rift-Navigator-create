@@ -283,15 +283,44 @@ public final class ReefWorks {
                     final BlockState old = level.getBlockState(pos);
                     if (y > top) {
                         erase(level, pos);
-                    } else if (old.isAir()) {
+                    } else if (old.isAir() || old != ReefDungeon.falling() && old.is(ReefDungeon.water().getBlock())) {
                         level.setBlock(pos, ReefDungeon.falling(), QUIET);
                     }
                 }
             }
             if (dry) {
                 plan.springs.get(i).forEach(p -> erase(level, site.toWorld(p)));
+            } else if (running(state, i)) {
+                for (BlockPos p : plan.springs.get(i)) {
+                    final BlockPos pos = site.toWorld(p);
+                    final BlockState old = level.getBlockState(pos);
+                    if (level.isLoaded(pos) && (old.isAir() || old != ReefDungeon.water() && old.is(ReefDungeon.water().getBlock()))) {
+                        level.setBlock(pos, ReefDungeon.water(), QUIET);
+                    }
+                }
             }
         }
+    }
+
+    /**
+     * Bloc d'une chute qui coule encore ici : l'eau de Minecraft ne doit pas le recalculer. Rien ne coule au-dessus du haut d'une chute,
+     * donc Minecraft la rabotait par le haut et {@link #refresh} la remettait 2 s apres : elle sautait d'un bloc sans fin.
+     */
+    public static boolean holds(net.minecraft.world.level.Level world, BlockPos pos) {
+        if (!(world instanceof ServerLevel level) || !RiftWorld.isRift(level)) {
+            return false;
+        }
+        final ReefSite site = ReefSite.at(pos.getX(), pos.getZ());
+        if (site == null) {
+            return false;
+        }
+        final ReefPlan plan = ReefDungeon.plan(site);
+        final ReefPlan.Fall fall = plan.fallAt(site.localX(pos.getX(), pos.getZ()), site.localZ(pos.getX(), pos.getZ()));
+        if (fall == null) {
+            return false;
+        }
+        final ReefData.State state = ReefData.get(level).of(site);
+        return pos.getY() > state.water && pos.getY() <= top(plan, state, fall.which(), fall.top());
     }
 
     private static void erase(ServerLevel level, BlockPos pos) {

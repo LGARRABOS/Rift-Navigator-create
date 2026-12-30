@@ -30,6 +30,27 @@ public final class ReefPlan {
     public final Map<BlockPos, ResourceLocation> generators = new HashMap<>();
     /** Colonnes d'eau qui tombent dans le lac : une par arche (0 a 3, dans l'ordre ou elles tarissent), puis le colosse. */
     public final List<List<BlockPos>> falls = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    /** Haut du filet de chaque colonne qui tombe, par (x, z) ; rempli au premier appel de {@link #fallAt}. */
+    private Map<Long, Fall> columns;
+
+    record Fall(int which, BlockPos top) {
+    }
+
+    /** Filet qui tombe dans cette colonne, ou null. */
+    @javax.annotation.Nullable
+    Fall fallAt(int x, int z) {
+        if (columns == null) {
+            final Map<Long, Fall> all = new HashMap<>();
+            for (int i = 0; i < falls.size(); i++) {
+                for (BlockPos p : falls.get(i)) {
+                    all.put(net.minecraft.world.level.ChunkPos.asLong(p.getX(), p.getZ()), new Fall(i, p));
+                }
+            }
+            columns = all;
+        }
+        return columns.get(net.minecraft.world.level.ChunkPos.asLong(x, z));
+    }
+
     /** Eau qui alimente chaque chute : elle disparait avec elle. */
     public final List<List<BlockPos>> springs = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     /** Grandes vannes, dans l'ordre : jardins, canaux, roues, cite noyee. */
