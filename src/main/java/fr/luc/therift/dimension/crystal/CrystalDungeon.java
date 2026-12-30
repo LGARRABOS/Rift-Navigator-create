@@ -534,7 +534,7 @@ public final class CrystalDungeon extends CrystalBrush {
         for (int side = -1; side <= 1; side += 2) { // butte de roche sur chaque salle : rien ne depasse nu
             final int s = side;
             around(0, 161, side * 47, 17, 14, 16, (x, y, z) -> {
-                final double d = Math.sqrt(x * x / 170.0 + (z - s * 47) * (z - s * 47) / 150.0 + Math.pow((y - 152) / 17.5, 2)) + .1 * noise(x, y, z, 6, 91);
+                final double d = Math.sqrt(x * x / 225.0 + (z - s * 47) * (z - s * 47) / 196.0 + Math.pow((y - 152) / 19.0, 2)) + .1 * noise(x, y, z, 6, 91);
                 return d > 1 || !open(x, y, z) || Math.hypot(x, z) < 35 ? KEEP : b((y / 3) % 2 == 0 ? "white_banded_stone" : "pink_banded_stone");
             });
         }
