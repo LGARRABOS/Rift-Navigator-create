@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "therift:block/crystal_dungeon_paving"
-    }
+    "": [
+      {
+        "model": "therift:block/crystal_dungeon_paving",
+        "weight": 8
+      },
+      {
+        "model": "therift:block/crystal_dungeon_paving_1",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/crystal_dungeon_paving_2",
+        "weight": 2
+      }
+    ]
   }
 }

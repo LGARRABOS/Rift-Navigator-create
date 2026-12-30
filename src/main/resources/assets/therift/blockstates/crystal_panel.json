@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/crystal_panel",
+        "weight": 4
+      },
+      {
+        "model": "therift:block/crystal_panel_1",
+        "weight": 1
+      }
+    ]
+  }
+}

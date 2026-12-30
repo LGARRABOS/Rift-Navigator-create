@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/queen_mirror",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/queen_mirror_1",
+        "weight": 1
+      }
+    ]
+  }
+}

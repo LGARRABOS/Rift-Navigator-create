@@ -1373,6 +1373,17 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        l'extérieur (un trou d'un bloc entre l'escalier et la voûte bouché ensuite, `u < 67` dans `gallery`), casse refusée avant et après la victoire,
        les deux combats gagnés par un faux joueur et vus avec un vrai client. Pas testé : plusieurs joueurs.
 
+   - **Donjon des cristaux, « La Couronne de la Reine » (30 décembre 2026, demande de Luc : le bâti seul, sans énigme, créature ni boss ; vérifié au serveur et vu avec un vrai client dans le cloud,
+     pas encore vu par lui ; nouveaux blocs, donc même jar pour tous)**, package `dimension/crystal` ; plan : https://claude.ai/artifact/12Bn258cqFmsqKmPrYUuQ6
+     - **Seulement dans l'atelier, jamais généré dans un monde** (choix de Luc) : ni structure, ni relief d'île. `CrystalDungeon.plan(graine)` (2 s, hors du fil du serveur, gardé en mémoire) rend un
+       `CrystalPlan` de 317 x 204 x 317, montagne comprise : `state(x, y, z)` (null = rien), `stops` (29 lieux à visiter), `gates` (portes à poser), `places` (pierres d'éveil, miroirs, voiles, sources,
+       statues, table à facettes) pour les mécanismes à venir. Même format que le donjon de l'abîme.
+     - `CrystalMountain` (relief, canyon, portail, couronne), `CrystalWing` (les trois ailes, dessinées vers le nord puis tournées), `CrystalDungeon` (géode, montée, arène, salle à l'envers), `CrystalBrush` (outils :
+       couloir, salle, colonne), `CrystalFinish` (morceaux détachés, murets, lampes jusqu'à 8 de lumière). `way` = cases de passage, où aucun meuble ne se pose.
+     - Étages : 68 (aile cyan), 88 (magenta), 106 (ambre), arène à 157 sous verrière, fermée ; salle à l'envers sous son sol de verre. Coffres vides (`chests`, à remplir).
+     - 21 blocs `content/CrystalDungeonContent`, dessins `blockbench/dungeons/cristaux.py`, ressources `tools/make_crystal_dungeon.py` (après `make_dungeons.py`). Style pas encore validé par Luc.
+     - Debug : `/rift crystal build <centre>` (13 s, dans un monde vide), `visit <lieu>`, `check`. Contrôlé sur quatre graines : tous les lieux accessibles à pied sans sauter, arène étanche.
+
    Failles naturelles désactivées par défaut (décision de Luc) : sans le réglage, pas d'entrée à pied en survie.
    Mode sans Create : écrit et testé le 22 décembre 2026, puis retiré le même jour à la demande de Luc. Gardé hors du dépôt, sur le PC
    de Luc : `C:\Users\garra\work\rift-standalone` (branche `work`, étiquettes `etape1` à `etape5b`) et les fichiers

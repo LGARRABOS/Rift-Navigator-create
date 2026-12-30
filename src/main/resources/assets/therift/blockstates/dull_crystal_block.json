@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/dull_crystal_block",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/dull_crystal_block_1",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/dull_crystal_block_2",
+        "weight": 1
+      },
+      {
+        "model": "therift:block/dull_crystal_block_3",
+        "weight": 1
+      }
+    ]
+  }
+}

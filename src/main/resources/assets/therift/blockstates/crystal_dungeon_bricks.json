@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "therift:block/crystal_dungeon_bricks"
-    }
+    "": [
+      {
+        "model": "therift:block/crystal_dungeon_bricks",
+        "weight": 6
+      },
+      {
+        "model": "therift:block/crystal_dungeon_bricks_1",
+        "weight": 2
+      },
+      {
+        "model": "therift:block/crystal_dungeon_bricks_2",
+        "weight": 2
+      }
+    ]
   }
 }

@@ -74,6 +74,7 @@ public final class DimensionCommands {
                 .then(Commands.literal("networks").requires(DimensionCommands::debug).executes(DimensionCommands::networks))
                 .then(Commands.literal("giants").requires(DimensionCommands::debug).executes(DimensionCommands::giants))
                 .then(ReefCommands.node().requires(DimensionCommands::debug))
+                .then(fr.luc.therift.dimension.crystal.CrystalCommands.node().requires(DimensionCommands::debug))
                 .then(fr.luc.therift.dimension.temple.TempleCommands.node().requires(DimensionCommands::debug))
                 .then(Commands.literal("dungeon").requires(DimensionCommands::debug).executes(DungeonCommands::nearest)
                         .then(Commands.literal("reset").executes(DungeonCommands::reset))

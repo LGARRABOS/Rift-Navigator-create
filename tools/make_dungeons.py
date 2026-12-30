@@ -16,7 +16,9 @@ SRC = ROOT / "blockbench/dungeons/textures"
 
 SRC3 = ROOT / "blockbench/dungeons/textures_v3"
 # themes refaits : nombre de variantes et poids de chacune (les autres blocs n'en ont qu'une)
-V3 = {"forest", "reef"}
+V3 = {"forest", "reef", "crystal"}
+# textures et cubes faits ailleurs (make_reef_dungeon.py, make_crystal_dungeon.py) ; dalles, escaliers, murets, butin et recettes restent ici
+ELSEWHERE = {"reef", "crystal"}
 WEIGHTS = {"bricks": [5, 3, 2], "cracked": [1, 1], "special": [1, 1], "tiles": [4, 4, 1], "paving": [3, 2, 2],
            "smooth": [3, 1], "pillar": [6, 1]}
 FRAMED = ("chiseled", "lamp")
@@ -73,7 +75,7 @@ def all_names():
 def textures():
     for t, (fr, _, _) in THEMES.items():
         n = names(t)
-        if t == "reef":
+        if t in ELSEWHERE:
             continue  # textures et cubes : tools/make_reef_blocks.py (29 decembre 2026)
         if t in V3:
             for key, src in SRC_NAME.items():
@@ -135,7 +137,7 @@ def cube(name, tex=None, render_type=None):
 def models_and_states():
     for t in THEMES:
         n = names(t)
-        for key in () if t == "reef" else CUBES:
+        for key in () if t in ELSEWHERE else CUBES:
             models = variants(n, t, key)
             for m in models:
                 framed(m) if t in V3 and key in FRAMED else cube(m)
