@@ -1373,6 +1373,26 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        l'extérieur (un trou d'un bloc entre l'escalier et la voûte bouché ensuite, `u < 67` dans `gallery`), casse refusée avant et après la victoire,
        les deux combats gagnés par un faux joueur et vus avec un vrai client. Pas testé : plusieurs joueurs.
 
+   - **Donjon des récifs, monstres et énigmes refaits (30 décembre 2026, visite de Luc en Créatif sur le serveur de test ; vus avec un vrai client dans le cloud, pas encore revus par lui ;
+     nouvelles créatures, donc même jar pour tous, et `/rift reef rebuild` obligatoire sur une île explorée : les vannes ont changé de place)** :
+     - `ReefFoes` : table `SHARE` par zone (crabes, jarres, murènes, oursins, poissons-lances), 288 places tirées de la graine, jamais dans une salle d'apprentissage. Une créature naît quand un joueur est à portée et
+       revient 10 min après (`ReefData.spawned`). Deux créatures de Luc, **pas d'humanoïde** : `SpearFish` (ligne de bulles, charge, planté dans le mur ; un seul s'élance à la fois sur une même proie) et
+       `RollingUrchin` (gonfle, tire ses piquants en couronne, nu et fragile ensuite). Modèles et clips du fil des créatures.
+     - **Piège** : `isNoGravity()` est lu pendant la sauvegarde des entités ; y lire un bloc du monde fige le serveur à l'arrêt.
+     - Jarres : elles ne visent personne en Créatif ; repos, coup, crachat et mort sont maintenant des clips (`ReefDungeonClient`).
+     - Énigmes : colonnes (`ReefLessons.columns`, cinq chutes montrées dans un ordre, à refermer dans le même) ; roues (`ReefWorks`, `NEED` {1,2,3} : chaque vanne passe des jets à la roue suivante) ; courants
+       (`CURTAIN_MASKS`, quatre vannes dont deux entre les courants) ; bassins de l'écluse (`BASIN_MASKS`, au moins quatre tours) ; salle noyée (`ReefDive`, trois vannes en 32 s, anneaux du pilier central =
+       vannes tenues, poches d'air sous les toits) ; rocher annoncé par un grondement, tombé d'une galerie au-dessus de la porte, mur fissuré en face.
+     - L'eau d'une salle arrive par des grilles du plafond et monte par quarts de bloc (`rise`, `drain`). 37 vannes contrôlées sur le plan, aucune ne touche un bloc.
+     - Cinématiques des vannes, du lac et du gong : elles ne se jouaient qu'une fois par joueur, donc jamais dans un donjon refait ni dans un second, et pas depuis la première vanne (à 121 blocs du milieu, limite 110).
+       Elles arrivent une fois par donjon : plus de filtre « déjà vue », limite 160.
+     - **Temple central** (`ReefTemple`, accord de Luc : il était inutile) : passage obligé avant le boss. Un étage par baisse du lac, une épreuve par étage (haut : quatre chutes à couper dans l'ordre montré ;
+       milieu : vannes liées, `MASKS` ; bas : une vanne par étage, 32 s), puis un morceau de cloche posé dans le clocher (état `temple`, jamais un objet, donc impossible à perdre). Colonne d'eau au centre
+       (`ReefWorks.carry`) pour monter. Cloche sonnée (`rung`) : scène `REEF_BELL` et porte du fond. `ReefData.State.open()` = lac vide et cloche sonnée, ou boss battu.
+       Donjon bâti avant et non refait (`isBuilt` faux) : la porte s'ouvre au lac vide, comme avant. Debug : `/rift scene reef_bell`.
+     - `ReefRegrow.busy` : pas d'Ermite pendant une reconstruction, sinon il tombait dans l'arène sans sol et le donjon refait était noté vaincu (vu en essai avec un joueur resté dans l'arène).
+     - Vérifié avec un vrai client : les trois épreuves, la cloche, la porte, la colonne, sortie de l'eau à la nage aux deux niveaux, redémarrage, lac après victoire. Pas vérifié : plusieurs joueurs, sons, difficulté.
+
    - **Donjon des cristaux, « La Couronne de la Reine » (30 décembre 2026, demande de Luc : le bâti seul, sans énigme, créature ni boss ; vérifié au serveur et vu avec un vrai client dans le cloud,
      pas encore vu par lui ; nouveaux blocs, donc même jar pour tous)**, package `dimension/crystal` ; plan : https://claude.ai/artifact/12Bn258cqFmsqKmPrYUuQ6
      - **Seulement dans l'atelier, jamais généré dans un monde** (choix de Luc) : ni structure, ni relief d'île. `CrystalDungeon.plan(graine)` (2 s, hors du fil du serveur, gardé en mémoire) rend un

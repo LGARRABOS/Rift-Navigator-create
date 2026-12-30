@@ -1516,5 +1516,9 @@
   "block.therift.magenta_light_bridge": "Magenta Light Bridge",
   "block.therift.amber_light_bridge": "Amber Light Bridge",
   "block.therift.cyan_light_veil": "Cyan Light Veil",
-  "block.therift.magenta_light_veil": "Magenta Light Veil"
+  "block.therift.magenta_light_veil": "Magenta Light Veil",
+  "entity.therift.spear_fish": "Spear Fish",
+  "entity.therift.rolling_urchin": "Rolling Urchin",
+  "item.therift.spear_fish_spawn_egg": "Spear Fish Spawn Egg",
+  "item.therift.rolling_urchin_spawn_egg": "Rolling Urchin Spawn Egg"
 }

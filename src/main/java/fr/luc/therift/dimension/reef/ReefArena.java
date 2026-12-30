@@ -221,7 +221,8 @@ public final class ReefArena {
             light(level, e.getKey(), true);
             return true;
         });
-        if (now % 20 != 0) {
+        // pendant une reconstruction, l'arene n'a plus de sol : un Ermite y tomberait, et sa mort compterait comme une victoire
+        if (now % 20 != 0 || ReefRegrow.busy(site)) {
             return;
         }
         for (boolean deep : new boolean[]{false, true}) {

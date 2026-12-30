@@ -45,8 +45,8 @@ def main(path):
     bad = colors > limit or isolated > MAX_ISOLATED
     lum = luminance(rgb.astype(float))
     for e in model['elements']:
-        if not model['meta'].get('box_uv') and not e.get('box_uv'):
-            continue
+        if e.get('type', 'cube') != 'cube' or (not model['meta'].get('box_uv') and not e.get('box_uv')):
+            continue  # controles IK (null objects) : pas de texture
         w, h, d = (round(e['to'][i] - e['from'][i]) for i in range(3))
         if min(w, h, d) < 2:
             continue

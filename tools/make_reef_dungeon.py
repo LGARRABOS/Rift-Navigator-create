@@ -251,7 +251,7 @@ def items():
     write(DATA / f"recipe/crafting/items/{s}.json", {
         "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["PAP", " P ", " A "],
         "key": {"P": I("carapace_plate"), "A": I("rift_alloy_ingot")}, "result": {"id": f"{NS}:{s}", "count": 1}})
-    for egg in ("reef_hermit", "deep_hermit", "moss_crab", "spitting_jar"):
+    for egg in ("reef_hermit", "deep_hermit", "moss_crab", "spitting_jar", "spear_fish", "rolling_urchin"):
         write(models / f"{egg}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
 
 
@@ -310,6 +310,10 @@ def tables():
         {"rolls": 1, "entries": [loot("carapace_plate", 1, 6, 10)]}, {"rolls": 1, "entries": [loot("rift_alloy_ingot", 1, 3, 6)]}]})
     write(DATA / "loot_table/entities/moss_crab.json", {"type": "minecraft:entity", "pools": [
         {"rolls": 1, "entries": [loot("minecraft:cod", 2), loot("golden_moss_carpet", 2, 1, 2), {"type": "minecraft:empty", "weight": 3}]}]})
+    write(DATA / "loot_table/entities/spear_fish.json", {"type": "minecraft:entity", "pools": [
+        {"rolls": 1, "entries": [loot("minecraft:cod", 3), {"type": "minecraft:empty", "weight": 2}]}]})
+    write(DATA / "loot_table/entities/rolling_urchin.json", {"type": "minecraft:entity", "pools": [
+        {"rolls": 1, "entries": [loot("crystal_shard", 2, 1, 2), {"type": "minecraft:empty", "weight": 2}]}]})
     for name in ("spitting_jar", "deep_hermit", "reef_shell"):
         write(DATA / f"loot_table/entities/{name}.json", {"type": "minecraft:entity", "pools": []})
 
@@ -431,6 +435,10 @@ TEXTS = {
     "entity.therift.deep_hermit": ("Hermit of the Depths",) * 2,
     "entity.therift.moss_crab": ("Moss Crab",) * 2,
     "entity.therift.spitting_jar": ("Spitting Jar",) * 2,
+    "entity.therift.spear_fish": ("Spear Fish",) * 2,
+    "entity.therift.rolling_urchin": ("Rolling Urchin",) * 2,
+    "item.therift.spear_fish_spawn_egg": ("Spear Fish Spawn Egg",) * 2,
+    "item.therift.rolling_urchin_spawn_egg": ("Rolling Urchin Spawn Egg",) * 2,
     "entity.therift.reef_shell": ("Empty Shell",) * 2,
     "entity.therift.rolling_boulder": ("Rolling Boulder",) * 2,
     "entity.therift.water_ball": ("Water Ball",) * 2,

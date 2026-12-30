@@ -30,7 +30,7 @@ public final class Cinematic {
         ARRIVAL, CROSSING,
         /** Donjon des recifs : decouverte, chaque grande vanne, le lac vide, reveil et defaite de chaque Ermite, le gong. */
         REEF_DISCOVERY, REEF_VALVE_1, REEF_VALVE_2, REEF_VALVE_3, REEF_GONG,
-        REEF_LAKE, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY,
+        REEF_LAKE, REEF_BELL, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY,
         /** Temple de l'ile de crash : grande porte, montee de la cheminee, sommet embrase ; forge du village rallumee ; grand foyer de la nef. */
         ENTRANCE, CLIMB, SUMMIT, FORGE, HEARTH,
         /** Naufrage : se joue a chaque fois. */

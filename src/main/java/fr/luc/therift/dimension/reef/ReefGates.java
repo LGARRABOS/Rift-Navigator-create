@@ -103,9 +103,9 @@ final class ReefGates {
         return MOVING.containsKey(key(site, name));
     }
 
-    /** La dalle s'enfonce et le mur fissure s'ecroule : eux ne montent pas. */
+    /** La dalle s'enfonce, le mur fissure s'ecroule, et la grille noyee laisse de l'eau a sa place : eux ne montent pas. */
     static boolean slides(String name) {
-        return !name.equals(ReefDungeon.SLAB) && !name.equals("lesson2");
+        return !name.equals(ReefDungeon.SLAB) && !name.equals("lesson2") && !name.equals(ReefDungeon.DIVE);
     }
 
     static boolean held(ReefSite site, String name) {

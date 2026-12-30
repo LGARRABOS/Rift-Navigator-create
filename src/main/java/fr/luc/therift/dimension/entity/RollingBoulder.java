@@ -18,11 +18,14 @@ import net.minecraft.world.phys.Vec3;
 
 /** Boule de pierre d'une salle d'apprentissage : elle roule droit jusqu'au mur d'en face, comme l'Ermite le fera. */
 public final class RollingBoulder extends Entity {
-    private static final int AIM = 26;
+    /** Elle tombe de sa galerie, reste un instant sur place, puis roule. */
+    public static final int AIM = 40;
+    private static final int DROP = 14;
     private static final double SPEED = 0.62;
     private static final float DAMAGE = 4;
 
     private Vec3 from = Vec3.ZERO, to = Vec3.ZERO;
+    private double height;
     private final Set<UUID> hit = new HashSet<>();
 
     public RollingBoulder(EntityType<? extends RollingBoulder> type, Level level) {
@@ -30,12 +33,13 @@ public final class RollingBoulder extends Entity {
         noPhysics = true;
     }
 
-    public static void launch(ServerLevel level, Vec3 from, Vec3 to) {
+    public static void launch(ServerLevel level, Vec3 from, Vec3 to, double height) {
         final RollingBoulder boulder = new RollingBoulder(ReefCreatures.ROLLING_BOULDER.get(), level);
         boulder.from = from;
         boulder.to = to;
+        boulder.height = height;
         final float yaw = (float) Math.toDegrees(Math.atan2(to.z - from.z, to.x - from.x)) - 90;
-        boulder.moveTo(from.x, from.y, from.z, yaw, 0);
+        boulder.moveTo(from.x, from.y + height, from.z, yaw, 0);
         level.addFreshEntity(boulder);
         new Telegraph(level, boulder, from, from.distanceTo(to) / 2 + 1).lane(1.4, AIM);
     }
@@ -43,7 +47,17 @@ public final class RollingBoulder extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel server) || tickCount < AIM) {
+        if (!(level() instanceof ServerLevel server)) {
+            return;
+        }
+        if (tickCount < AIM) {
+            final double t = Math.min(1, tickCount / (double) DROP);
+            setPos(from.x, from.y + height * (1 - t * t), from.z);
+            if (tickCount == DROP) {
+                server.playSound(null, getX(), getY(), getZ(), SoundContent.GUARDIAN_SLAM.get(), getSoundSource(), 1.6f, 0.9f);
+                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, fr.luc.therift.dimension.content.ReefDungeonContent.MOSSY_BRICKS.get().defaultBlockState()),
+                        getX(), getY() + 0.2, getZ(), 50, 1, 0.1, 1, 0.1);
+            }
             return;
         }
         final Vec3 way = to.subtract(from).normalize();

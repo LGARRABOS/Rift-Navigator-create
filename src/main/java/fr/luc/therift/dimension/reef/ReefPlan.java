@@ -58,6 +58,10 @@ public final class ReefPlan {
     /** Portes, par nom ({@link ReefDungeon}) : cases fermees par une grille ou un sceau. */
     public final Map<String, List<BlockPos>> gates = new HashMap<>();
     public final Lesson[] lessons = new Lesson[4];
+    /** Bouches des deux premieres salles, sous le plafond : l'eau en tombe et monte dans la salle. Salle des colonnes : une par vanne, meme ordre. */
+    public final List<List<BlockPos>> spouts = List.of(new ArrayList<>(), new ArrayList<>());
+    /** Trappes des rigoles au-dessus de chaque roue, dans l'ordre ou elles s'ouvrent. */
+    public final List<List<BlockPos>> jets = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     /** Sceaux des alcoves secretes, un par aile ; coffre des gardiens. */
     public final BlockPos[] seals = new BlockPos[4];
     public BlockPos guardians;
@@ -67,6 +71,13 @@ public final class ReefPlan {
     /** Les trois bassins de l'ecluse, leurs vannes, et la hauteur d'eau que montre la mosaique. */
     public final List<List<BlockPos>> basins = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     public final List<BlockPos> basinValves = new ArrayList<>();
+    /** Vannes de la salle noyee, et temoins au-dessus de sa grille. */
+    public final List<BlockPos> diveValves = new ArrayList<>(), diveLamps = new ArrayList<>();
+    /** Temple du lac ({@link ReefTemple}), etages dans l'ordre ou le lac les decouvre : vannes, bouches du plafond, morceau de cloche a prendre, puis sa place au clocher. */
+    public final List<List<BlockPos>> templeValves = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>()), templeSpouts = List.of(new ArrayList<>(), new ArrayList<>()),
+            bell = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    public final BlockPos[] relics = new BlockPos[3];
+    public final List<BlockPos> templeLamps = new ArrayList<>();
     public final int[] basinGoal = new int[3];
     /** Coquillages du jardin de nacre. */
     public final List<BlockPos> shells = new ArrayList<>();

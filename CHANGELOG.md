@@ -36,6 +36,15 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - The great door at the bottom of the lake is lit from the front, and the summit cutscene shows the whole ruined town.
 - Reef dungeon: the ruined village is now a real town with streets, a square, domes and towers, and an ancient wall with gates and breaches rings the town and
   the dungeon. The lake temple is a round, three-storey hall, and the aqueducts run from the great statue to the waterfalls.
+- Reef dungeon, more to fight: hostile creatures are spread over every part of the dungeon, in groups, and come back after a while. Two new ones: the Spear Fish aims along
+  a line of bubbles, then charges, and gets stuck in walls; the Rolling Urchin swells up, fires its spines all around, then stays bare and vulnerable for a moment.
+- Reef dungeon: Spitting Jars now move, breathe, flinch, spit and break visibly, even when nobody is their target.
+- Reef dungeon, puzzles redone: five falls to close in the order they are shown, water to share between the three wheels, a boulder that warns before it falls, currents
+  opened by four valves, linked lock basins, and three valves to turn against the clock in the flooded district.
+- Reef dungeon: water now pours in from the ceiling and rises little by little. No valve is stuck in a block any more. The great valves always play their cutscene, for
+  everyone around the lake.
+- Reef dungeon: the sunken temple is now the way to the boss. Each floor the lake uncovers holds a short trial that rebuilds a piece of its bell; a column of water carries you
+  up to the belfry, and ringing the bell opens the great door in a new cutscene. On an already explored island, run `/rift reef rebuild` once (server and players need the same jar).
 - Reef dungeon: the ancient wall now closes the land completely: each end crosses the edge of the island and finishes on a tower over the void, and the bare ground inside it has become quarters: a
   promenade, houses, round temples, pools, orchards and a theatre. The grapple goes out on the wall and everything inside it.
 - Reef dungeon: the glass well on the garden front is gone. The way up to the first temple is now behind the waterfall, where a small puzzle makes the water rise

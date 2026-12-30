@@ -97,6 +97,11 @@ public final class ReefRegrow {
     private ReefRegrow() {
     }
 
+    /** Ce donjon est en cours de reconstruction. */
+    static boolean busy(ReefSite site) {
+        return work != null && work.site.equals(site);
+    }
+
     public static String start(ServerLevel level, ReefSite site, CommandSourceStack source) {
         if (work != null) {
             return "Already rebuilding";

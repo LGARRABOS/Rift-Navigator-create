@@ -10,6 +10,8 @@ import fr.luc.therift.dimension.entity.MossCrab;
 import fr.luc.therift.dimension.entity.ReefCreatures;
 import fr.luc.therift.dimension.entity.ReefShell;
 import fr.luc.therift.dimension.entity.RollingBoulder;
+import fr.luc.therift.dimension.entity.RollingUrchin;
+import fr.luc.therift.dimension.entity.SpearFish;
 import fr.luc.therift.dimension.entity.SpittingJar;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -38,7 +40,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class ReefDungeonClient {
     private static final ModelLayerLocation HERMIT = layer("reef_hermit"), BARE = layer("reef_hermit_bare"), DEEP = layer("deep_hermit"), CRAB = layer("moss_crab"),
-            JAR = layer("spitting_jar"), SHELL = layer("reef_shell");
+            JAR = layer("spitting_jar"), SHELL = layer("reef_shell"), SPEAR = layer("spear_fish"), URCHIN = layer("rolling_urchin");
     /** Les modeles sont faits a une echelle commode ; tailles voulues : environ 9 et 13 blocs de haut. */
     private static final float SCALE = 1.4f, DEEP_SCALE = 2.2f;
 
@@ -66,6 +68,8 @@ public final class ReefDungeonClient {
         event.registerLayerDefinition(DEEP, ReefDungeonModels::reefHermitDeep);
         event.registerLayerDefinition(CRAB, ReefDungeonModels::mossCrab);
         event.registerLayerDefinition(JAR, ReefDungeonModels::spittingJar);
+        event.registerLayerDefinition(SPEAR, ReefDungeonModels::spearFish);
+        event.registerLayerDefinition(URCHIN, ReefDungeonModels::rollingUrchin);
         event.registerLayerDefinition(SHELL, ReefDungeonModels::reefShell);
     }
 
@@ -75,6 +79,8 @@ public final class ReefDungeonClient {
         event.registerEntityRenderer(ReefCreatures.DEEP_HERMIT.get(), c -> new HermitRenderer(c, true));
         event.registerEntityRenderer(ReefCreatures.MOSS_CRAB.get(), CrabRenderer::new);
         event.registerEntityRenderer(ReefCreatures.SPITTING_JAR.get(), JarRenderer::new);
+        event.registerEntityRenderer(ReefCreatures.SPEAR_FISH.get(), SpearRenderer::new);
+        event.registerEntityRenderer(ReefCreatures.ROLLING_URCHIN.get(), UrchinRenderer::new);
         event.registerEntityRenderer(ReefCreatures.REEF_SHELL.get(), ShellRenderer::new);
         event.registerEntityRenderer(ReefCreatures.ROLLING_BOULDER.get(), BoulderRenderer::new);
         event.registerEntityRenderer(ReefCreatures.WATER_BALL.get(), c -> new ThrownItemRenderer<>(c, 1.3f, false));
@@ -270,15 +276,86 @@ public final class ReefDungeonClient {
                 @Override
                 public void setupAnim(SpittingJar jar, float step, float stride, float age, float headYaw, float headPitch) {
                     reset();
-                    play("spitting_jar", jar.swollen() ? "swollen" : "idle", age, 1);
+                    final float partial = age - jar.tickCount;
+                    if (jar.deathTime > 0) {
+                        play("spitting_jar", "death", jar.deathTime + partial, 1);
+                        return;
+                    }
+                    play("spitting_jar", jar.swollen() ? "swollen" : "idle", age + jar.getId() * 13, 1);
+                    if (jar.sinceSpit() < 12) {
+                        play("spitting_jar", "spit", jar.sinceSpit() + partial, 1);
+                    }
+                    if (jar.hurtTime > 0) {
+                        play("spitting_jar", "hurt", jar.hurtDuration - jar.hurtTime + partial, 1);
+                    }
                 }
             }, 0.45f);
             addLayer(glow(this, "spitting_jar_glow"));
         }
 
+        /** Elle s'effondre sur place : son clip remplace la chute sur le cote. */
+        @Override
+        protected float getFlipDegrees(SpittingJar jar) {
+            return CreatureClips.get("spitting_jar", "death") == null ? super.getFlipDegrees(jar) : 0;
+        }
+
         @Override
         public ResourceLocation getTextureLocation(SpittingJar jar) {
             return texture("spitting_jar");
+        }
+    }
+
+    private static final class SpearRenderer extends MobRenderer<SpearFish, Model<SpearFish>> {
+        private static final String[] CLIPS = {"swim", "aim", "charge", "stuck"};
+
+        SpearRenderer(EntityRendererProvider.Context context) {
+            super(context, new Model<>(context.bakeLayer(SPEAR)) {
+                @Override
+                public void setupAnim(SpearFish fish, float step, float stride, float age, float headYaw, float headPitch) {
+                    reset();
+                    play("spear_fish", CLIPS[fish.action()], age, 1);
+                }
+            }, 0.4f);
+            addLayer(glow(this, "spear_fish_glow"));
+        }
+
+        /** Tout le corps suit la pente de la nage, autour de son milieu. */
+        @Override
+        protected void setupRotations(SpearFish fish, PoseStack stack, float bob, float yaw, float partial, float scale) {
+            super.setupRotations(fish, stack, bob, yaw, partial, scale);
+            stack.translate(0, 0.3, 0);
+            stack.mulPose(Axis.XP.rotationDegrees(-fish.getViewXRot(partial)));
+            stack.translate(0, -0.3, 0);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(SpearFish fish) {
+            return texture("spear_fish");
+        }
+    }
+
+    private static final class UrchinRenderer extends MobRenderer<RollingUrchin, Model<RollingUrchin>> {
+        UrchinRenderer(EntityRendererProvider.Context context) {
+            super(context, new Model<>(context.bakeLayer(URCHIN)) {
+                @Override
+                public void setupAnim(RollingUrchin urchin, float step, float stride, float age, float headYaw, float headPitch) {
+                    reset();
+                    final float since = urchin.since(age - urchin.tickCount);
+                    switch (urchin.action()) {
+                        case RollingUrchin.SWELL -> play("rolling_urchin", "swell", since, 1);
+                        case RollingUrchin.FIRE -> play("rolling_urchin", "fire", since, 1);
+                        case RollingUrchin.BARE -> play("rolling_urchin", "bare", age, 1);
+                        // un tour de clip par tour de boule : il roule autant qu'il avance
+                        default -> play("rolling_urchin", "roll", step * 1.5f, 1);
+                    }
+                }
+            }, 0.5f);
+            addLayer(glow(this, "rolling_urchin_glow"));
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(RollingUrchin urchin) {
+            return texture("rolling_urchin");
         }
     }
 
@@ -322,7 +399,7 @@ public final class ReefDungeonClient {
             stack.pushPose();
             stack.translate(0, 1.2, 0);
             stack.mulPose(Axis.YP.rotationDegrees(-boulder.getYRot()));
-            stack.mulPose(Axis.XP.rotationDegrees(Math.max(0, boulder.tickCount + partial - 26) * 29));
+            stack.mulPose(Axis.XP.rotationDegrees(Math.max(0, boulder.tickCount + partial - RollingBoulder.AIM) * 29));
             for (float[] s : SLABS) {
                 block(stack, buffers, stone, s[0], s[1], s[2], light);
             }

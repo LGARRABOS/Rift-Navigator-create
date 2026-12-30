@@ -46,9 +46,8 @@ public final class ReefScene {
     }
 
     /** Sans ceux qui regardent deja autre chose : un ami qui decouvre le lac ne prive pas les autres de la scene. */
-    private static List<ServerPlayer> others(List<ServerPlayer> players, Cinematic.Id id) {
-        final List<ServerPlayer> there = players.stream().filter(p -> !RiftVoice.listening(p)).toList();
-        return Cinematic.wanted(there, id) ? there : List.of();
+    private static List<ServerPlayer> others(List<ServerPlayer> players) {
+        return players.stream().filter(p -> !RiftVoice.listening(p)).toList();
     }
 
     static void clear() {
@@ -158,7 +157,7 @@ public final class ReefScene {
 
     private static List<ServerPlayer> aroundLake(ServerLevel level, ReefSite site) {
         final BlockPos center = site.toWorld(0, 60, 0);
-        return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && Math.hypot(p.getX() - center.getX(), p.getZ() - center.getZ()) < 110 && SceneView.reaches(p, center)).toList();
+        return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && Math.hypot(p.getX() - center.getX(), p.getZ() - center.getZ()) < 160 && SceneView.reaches(p, center)).toList();
     }
 
     /** De l'autre cote du lac, la chute entiere qui tarit par le haut et le lac qui baisse autour du temple ; puis, dans l'axe du couloir, la porte. */
@@ -185,7 +184,7 @@ public final class ReefScene {
 
     private static void valve(ServerLevel level, ReefSite site, int count) {
         final Cinematic.Id id = Cinematic.Id.valueOf("REEF_VALVE_" + count);
-        final List<ServerPlayer> players = others(aroundLake(level, site), id);
+        final List<ServerPlayer> players = others(aroundLake(level, site));
         if (players.isEmpty()) {
             return;
         }
@@ -225,16 +224,16 @@ public final class ReefScene {
             valve(level, site, count);
             return;
         }
-        final List<ServerPlayer> players = others(aroundLake(level, site), Cinematic.Id.REEF_LAKE);
+        final List<ServerPlayer> players = others(aroundLake(level, site));
         if (players.isEmpty()) {
             return;
         }
-        final Vec3 gate = site.point(33, ReefDungeon.FLOOR + 5, 33);
+        final Vec3 door = site.point(19, ReefDungeon.FLOOR + 5, 0);
         final List<ScenePayload.Key> keys = List.of(
                 Cinematic.key(0, site.point(-16, 78, 38), site.point(6, 50, 10)),
-                Cinematic.key(70, site.point(-2, 66, 39), site.point(18, 46, 22)),
-                Cinematic.key(130, site.point(12, 53, 34), gate),
-                Cinematic.key(LAKE_LENGTH, site.point(18, 47.5, 27), gate));
+                Cinematic.key(70, site.point(6, 66, 39), site.point(12, 48, 8)),
+                Cinematic.key(130, site.point(33, 52, 20), door),
+                Cinematic.key(LAKE_LENGTH, site.point(37, 47.5, 6), door));
         if (!Cinematic.open(level, keys)) {
             fr.luc.therift.TheRift.LOGGER.info("Donjon des recifs : trajet de la camera du lac bouche, scene sautee");
             return;
@@ -242,8 +241,32 @@ public final class ReefScene {
         final ScenePayload scene = new ScenePayload(keys, LAKE_LENGTH);
         Cinematic.play(players, Cinematic.Id.REEF_LAKE, scene, 0);
         cue(level, site, WATER, players, scene, 10, null);
-        cue(level, site, "ready", players, scene, 2, () -> ReefWorks.raise(level, site, ReefDungeon.BOTTOM, true));
-        cue(level, site, ReefDungeon.BOTTOM, players, scene, 138, null);
+    }
+
+    /** La cloche du temple sonne : on la voit, reconstituee, dans son clocher, puis la grande porte du fond lui repond. */
+    private static final int BELL_CUT = 70, BELL_LENGTH = 190;
+
+    static void rings(ServerLevel level, ReefSite site, BlockPos bell) {
+        final List<ServerPlayer> players = others(aroundLake(level, site));
+        final Vec3 at = site.point(0, ReefDungeon.BELFRY + 4.5, 0), gate = site.point(33, ReefDungeon.FLOOR + 5, 33);
+        final int b = ReefDungeon.BELFRY;
+        final List<ScenePayload.Key> keys = List.of(
+                Cinematic.key(0, site.point(4.6, b + 1.6, 4.4), at),
+                Cinematic.key(BELL_CUT - 1, site.point(3.7, b + 1.9, 3.5), at),
+                Cinematic.key(BELL_CUT, site.point(12, 53, 34), gate),
+                Cinematic.key(BELL_LENGTH, site.point(18, 47.5, 27), gate));
+        if (players.isEmpty()) {
+            return;
+        }
+        if (!Cinematic.open(level, keys.subList(0, 2)) || !Cinematic.open(level, keys.subList(2, 4))) {
+            fr.luc.therift.TheRift.LOGGER.info("Donjon des recifs : trajet de la camera de la cloche bouche, scene sautee");
+            return;
+        }
+        final ScenePayload scene = new ScenePayload(keys, BELL_LENGTH, ScenePayload.Entry.FADE, -1, false, BELL_CUT);
+        Cinematic.play(players, Cinematic.Id.REEF_BELL, scene, 0);
+        cue(level, site, "toll", players, scene, 28, () -> ReefTemple.toll(level, site));
+        cue(level, site, "ready", players, scene, BELL_CUT + 1, () -> ReefWorks.raise(level, site, ReefDungeon.BOTTOM, true));
+        cue(level, site, ReefDungeon.BOTTOM, players, scene, BELL_CUT + 34, null);
     }
 
     /** La voix parle encore a un joueur de l'arene : il dort jusque-la. */
@@ -427,7 +450,7 @@ public final class ReefScene {
     /** Premier coup de gong apres la victoire : une cloche repond sous le sol, la dalle s'ouvre. Faux s'il n'y a pas de scene. */
     static boolean gong(ServerLevel level, ReefSite site) {
         final Vec3 at = Vec3.atCenterOf(site.toWorld(ReefDungeon.gong()));
-        final List<ServerPlayer> players = others(level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.position().closerThan(at, 40)).toList(), Cinematic.Id.REEF_GONG);
+        final List<ServerPlayer> players = others(level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.position().closerThan(at, 40)).toList());
         final int f = ReefDungeon.FLOOR;
         final List<ScenePayload.Key> keys = List.of(
                 Cinematic.key(0, site.point(1.5, f + 5.2, 1.3), at),
@@ -449,7 +472,8 @@ public final class ReefScene {
     /** Remet le lac et ses chutes comme apres {@code valves} vannes. */
     private static void rewind(ReefData.State s, int valves) {
         s.valves = (1 << valves) - 1;
-        s.defeated = s.slab = s.deepDefeated = false;
+        s.defeated = s.slab = s.deepDefeated = s.rung = false;
+        s.temple = 0;
         for (int i = 0; i < s.fade.length; i++) {
             s.fade[i] = i < valves ? 2000 : 0;
         }
@@ -503,6 +527,16 @@ public final class ReefScene {
             }
             return;
         }
+        if (id == Cinematic.Id.REEF_BELL) {
+            rewind(s, 4);
+            s.temple = 7;
+            data.setDirty();
+            ReefWorks.refresh(level, site);
+            final Vec3 to = site.point(-3, ReefDungeon.BELFRY, 0);
+            player.teleportTo(level, to.x, to.y, to.z, player.getYRot(), -30);
+            still(level, s, 60, () -> Cinematic.later(level, 40, () -> ReefTemple.ring(level, site, s)));
+            return;
+        }
         if (id == Cinematic.Id.REEF_LAKE) {
             rewind(s, 3);
             s.water = Math.min(s.water, ReefDungeon.WATER[3]);
@@ -534,6 +568,8 @@ public final class ReefScene {
         final ReefData data = ReefData.get(level);
         final ReefData.State s = data.of(site);
         s.valves = 15;
+        s.temple = 7;
+        s.rung = true;
         s.defeated = deep;
         s.slab = deep;
         s.deepDefeated = false;

@@ -32,6 +32,23 @@ public final class SpittingJar extends RiftMonster {
         builder.define(SWOLLEN, false);
     }
 
+    private static final byte SPIT = 70;
+    private int spitAt = -100;
+
+    /** Ticks depuis le dernier tir, vu du client. */
+    public int sinceSpit() {
+        return tickCount - spitAt;
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == SPIT) {
+            spitAt = tickCount;
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
     public boolean swollen() {
         return entityData.get(SWOLLEN);
     }
@@ -56,6 +73,7 @@ public final class SpittingJar extends RiftMonster {
             entityData.set(SWOLLEN, false);
             final Vec3 from = position().add(0, 1.5, 0);
             WaterBall.spit(this, from, prey.position(), (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
+            level().broadcastEntityEvent(this, SPIT);
             playSound(SoundEvents.LLAMA_SPIT, 1.2f, 0.7f);
             ((ServerLevel) level()).sendParticles(ParticleContent.RIFT_DROP.get(), from.x, from.y, from.z, 20, 0.2, 0.2, 0.2, 0.2);
         }

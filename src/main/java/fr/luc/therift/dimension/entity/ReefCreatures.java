@@ -86,6 +86,12 @@ public final class ReefCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<SpittingJar>> SPITTING_JAR = mob("spitting_jar",
             EntityType.Builder.of(SpittingJar::new, MobCategory.MONSTER).sized(0.95f, 1.4f).clientTrackingRange(8),
             0xA87850, 0x50A0D8, () -> monster(16, 0, 4));
+    public static final DeferredHolder<EntityType<?>, EntityType<SpearFish>> SPEAR_FISH = mob("spear_fish",
+            EntityType.Builder.of(SpearFish::new, MobCategory.MONSTER).sized(0.9f, 0.6f).clientTrackingRange(8),
+            0x3A4C66, 0xF0A030, () -> monster(12, 0.2, 5));
+    public static final DeferredHolder<EntityType<?>, EntityType<RollingUrchin>> ROLLING_URCHIN = mob("rolling_urchin",
+            EntityType.Builder.of(RollingUrchin::new, MobCategory.MONSTER).sized(0.95f, 0.95f).clientTrackingRange(8),
+            0x46305A, 0xE8A050, () -> monster(16, 0.24, 4).add(Attributes.STEP_HEIGHT, 1.1));
     public static final DeferredHolder<EntityType<?>, EntityType<ReefShell>> REEF_SHELL = plain("reef_shell",
             EntityType.Builder.of(ReefShell::new, MobCategory.MISC).sized(1.3f, 1.4f).fireImmune().noSave().noSummon().clientTrackingRange(10), () -> monster(16, 0, 0));
     public static final DeferredHolder<EntityType<?>, EntityType<RollingBoulder>> ROLLING_BOULDER = TYPES.register("rolling_boulder",

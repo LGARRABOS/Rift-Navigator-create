@@ -57,7 +57,7 @@ final class SceneCommands {
                 Cinematic.later(rift, 40, () -> ArrivalScene.play(player, ScenePayload.Entry.FADE, 0));
                 done = "First arrival";
             }
-            case REEF_DISCOVERY, REEF_VALVE_1, REEF_VALVE_2, REEF_VALVE_3, REEF_LAKE, REEF_GONG, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY -> {
+            case REEF_DISCOVERY, REEF_VALVE_1, REEF_VALVE_2, REEF_VALVE_3, REEF_LAKE, REEF_BELL, REEF_GONG, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY -> {
                 final fr.luc.therift.dimension.reef.ReefSite site = ReefCommands.closest(net.minecraft.core.BlockPos.containing(source.getPosition()));
                 if (site == null) {
                     source.sendFailure(Component.literal("No reef dungeon nearby"));
