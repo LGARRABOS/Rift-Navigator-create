@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "therift:block/smooth_abyss_dungeon_stone",
+    "side": "therift:block/abyss_pillar_base"
+  }
+}

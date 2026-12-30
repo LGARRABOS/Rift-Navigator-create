@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "therift:block/abyss_nerve_top",
+    "side": "therift:block/abyss_nerve"
+  }
+}

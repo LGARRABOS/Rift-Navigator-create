@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/black_crust"
+      },
+      {
+        "model": "therift:block/black_crust_1"
+      }
+    ]
+  }
+}

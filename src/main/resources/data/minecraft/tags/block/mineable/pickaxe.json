@@ -132,6 +132,16 @@
     "therift:temple_glass",
     "therift:temple_brass_plate",
     "therift:temple_torch_stand",
-    "therift:waking_stone"
+    "therift:waking_stone",
+    "therift:black_crust",
+    "therift:gaze_walkway",
+    "therift:rift_binding",
+    "therift:rift_edge",
+    "therift:rift_depth",
+    "therift:swallowed_reef_bricks",
+    "therift:swallowed_forest_bricks",
+    "therift:swallowed_crystal_bricks",
+    "therift:abyss_pillar_base",
+    "therift:abyss_pillar_capital"
   ]
 }

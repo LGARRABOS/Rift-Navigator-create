@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/abyss_eyelid"
+      },
+      {
+        "model": "therift:block/abyss_eyelid_1"
+      }
+    ]
+  }
+}

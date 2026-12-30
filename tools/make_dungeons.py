@@ -1,7 +1,7 @@
 # Ressources des blocs de donjon de The Rift (DungeonContent) : textures, blockstates, modeles, butin, tags, recettes,
 # langues. Textures sources : blockbench/dungeons/textures (planches planche_donjons_v1 et v2 validees par Luc le
 # 20 decembre 2026 ; les PNG font foi). Le donjon de la foret et les blocs communs viennent de textures_v3 (dungeon3.py,
-# valide par Luc le 25 decembre 2026) : variantes tirees au hasard et cadres en relief ; cristaux et abime : a refaire. Lancer depuis la racine : python -I tools/make_dungeons.py
+# valide par Luc le 25 decembre 2026) : variantes tirees au hasard et cadres en relief ; abime : textures_abime (abime.py) ; cristaux : a refaire. Lancer depuis la racine : python -I tools/make_dungeons.py
 import json
 import shutil
 import sys
@@ -16,7 +16,8 @@ SRC = ROOT / "blockbench/dungeons/textures"
 
 SRC3 = ROOT / "blockbench/dungeons/textures_v3"
 # themes refaits : nombre de variantes et poids de chacune (les autres blocs n'en ont qu'une)
-V3 = {"forest", "reef"}
+V3 = {"forest", "reef", "abyss"}
+SOURCES = {"abyss": ROOT / "blockbench/dungeons/textures_abime"}  # abime.py, 30 decembre 2026
 WEIGHTS = {"bricks": [5, 3, 2], "cracked": [1, 1], "special": [1, 1], "tiles": [4, 4, 1], "paving": [3, 2, 2],
            "smooth": [3, 1], "pillar": [6, 1]}
 FRAMED = ("chiseled", "lamp")
@@ -78,7 +79,7 @@ def textures():
         if t in V3:
             for key, src in SRC_NAME.items():
                 for i, tex in enumerate(variants(n, t, key)):
-                    shutil.copy(SRC3 / (f"{src}_{fr}_{i}.png" if key in WEIGHTS else f"{src}_{fr}.png"), TEX / f"{tex}.png")
+                    shutil.copy(SOURCES.get(t, SRC3) / (f"{src}_{fr}_{i}.png" if key in WEIGHTS else f"{src}_{fr}.png"), TEX / f"{tex}.png")
             continue  # dessus des piliers : le motif des briques gravees (demande de Luc, 27 decembre 2026)
         for key, src in SRC_NAME.items():
             shutil.copy(SRC / f"{src}_{fr}.png", TEX / f"{n[key]}.png")

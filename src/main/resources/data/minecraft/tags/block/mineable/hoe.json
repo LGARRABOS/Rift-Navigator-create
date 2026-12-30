@@ -10,6 +10,13 @@
     "therift:rift_moss_carpet",
     "therift:abyss_moss_carpet",
     "therift:crimson_pulse_mushroom_block",
-    "therift:golden_moss_block"
+    "therift:golden_moss_block",
+    "therift:abyss_eyelid",
+    "therift:abyss_eyelid_rim",
+    "therift:abyss_eye_white",
+    "therift:abyss_eye_iris",
+    "therift:abyss_eye_iris_light",
+    "therift:abyss_eye_pupil",
+    "therift:abyss_nerve"
   ]
 }

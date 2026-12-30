@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/cube_column",
   "textures": {
-    "end": "therift:block/abyss_dungeon_pillar_top",
+    "end": "therift:block/chiseled_abyss_dungeon_bricks",
     "side": "therift:block/abyss_dungeon_pillar"
   }
 }

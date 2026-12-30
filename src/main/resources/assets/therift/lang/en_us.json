@@ -1478,5 +1478,22 @@
   "journey.therift.place.life_storm": "Shards and storms",
   "journey.therift.place.navigation_crossing": "The crossing",
   "journey.therift.place.navigation_bigger": "Thinking bigger",
-  "journey.therift.place.navigation_mishaps": "Mishaps"
+  "journey.therift.place.navigation_mishaps": "Mishaps",
+  "block.therift.abyss_eyelid": "Abyss Eyelid",
+  "block.therift.abyss_eyelid_rim": "Abyss Eyelid Rim",
+  "block.therift.abyss_eye_white": "Abyss Eye White",
+  "block.therift.abyss_eye_iris": "Abyss Eye Iris",
+  "block.therift.abyss_eye_iris_light": "Bright Abyss Eye Iris",
+  "block.therift.abyss_eye_pupil": "Abyss Eye Pupil",
+  "block.therift.black_crust": "Black Crust",
+  "block.therift.gaze_walkway": "Gaze Walkway",
+  "block.therift.rift_binding": "Rift Binding",
+  "block.therift.rift_edge": "Rift Edge",
+  "block.therift.rift_depth": "Rift Depth",
+  "block.therift.swallowed_reef_bricks": "Swallowed Reef Bricks",
+  "block.therift.swallowed_forest_bricks": "Swallowed Forest Bricks",
+  "block.therift.swallowed_crystal_bricks": "Swallowed Crystal Bricks",
+  "block.therift.abyss_pillar_base": "Abyss Pillar Base",
+  "block.therift.abyss_pillar_capital": "Abyss Pillar Capital",
+  "block.therift.abyss_nerve": "Abyss Nerve"
 }

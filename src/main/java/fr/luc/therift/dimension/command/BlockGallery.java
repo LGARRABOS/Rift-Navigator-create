@@ -80,6 +80,9 @@ final class BlockGallery {
         if (path.startsWith("forest_coil") || path.startsWith("forest_workshop") || path.startsWith("forest_lever") || path.startsWith("forest_reactivation") || path.equals("forest_scrap_antenna")) {
             return "Forest Workshop";
         }
+        if (fr.luc.therift.dimension.content.AbyssDungeonContent.NAMES.contains(path)) {
+            return "Abyss Dungeon";
+        }
         if (fr.luc.therift.dimension.content.ReefDungeonContent.MECHANISMS.contains(path)) {
             return "Reef Mechanisms";
         }
