@@ -18,6 +18,7 @@ import fr.luc.therift.dimension.network.TownPayload.Site;
 import fr.luc.therift.dimension.town.Activity;
 import fr.luc.therift.dimension.town.Job;
 import fr.luc.therift.dimension.town.Resource;
+import fr.luc.therift.dimension.town.Town;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -579,6 +580,16 @@ public final class TownScreen extends FrameScreen {
         fill(x, 216, w, h, 0x2E1854, 255);
         picture("town/" + site.id() + "_" + level + "_close", x, 216, w, h);
         edge(x, 216, w, h, 3, rgb);
+        if (level == site.level() && site.full() > 0) {
+            // recoltes que personne n'a encore rapportees
+            final boolean full = site.waiting() >= site.full();
+            final Component text = tr("screen.waiting", site.waiting(), site.full());
+            fill(x + 3, 219, Math.min(w - 6, font.width(text) * px(2) / s + 20), 26, 0x180A2C, 210);
+            say(text, x + 12, 225, 2, full ? GOLD : site.waiting() > 0 ? WHITE : SOFT, 0, w - 24);
+            if (full && over(x, 216, w, h)) {
+                hint = tr("screen.waiting_full");
+            }
+        }
         say(level == 0 ? tr("screen.today") : tr("screen.level", level), x + 10, 216 + h - 26, 2, rgb == GOLD ? GOLD : WHITE, 0, w - 20);
     }
 
@@ -753,6 +764,14 @@ public final class TownScreen extends FrameScreen {
         for (int i = 1; i < all.length; i++) {
             final Job job = all[(at + i) % all.length];
             final Site site = job.quarter == null ? null : site(job.quarter);
+            final Site ship = site("airship");
+            if (job == Job.COURIER) {
+                if (ship == null || town.people().stream().filter(p -> p.job().equals(job.id())).count() >= Town.couriers(ship.level())) {
+                    continue;
+                }
+                send("job", person.id(), job.id());
+                return;
+            }
             if (job.quarter == null || site != null && town.people().stream().filter(p -> p.job().equals(job.id())).count() < site.jobs()) {
                 send("job", person.id(), job.id());
                 return;

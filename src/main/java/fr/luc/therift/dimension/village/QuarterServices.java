@@ -130,7 +130,7 @@ public final class QuarterServices {
 
     /** Un quartier rend ce service en ce moment. */
     public static boolean works(ServerLevel level, String service) {
-        return Quarter.all().stream().anyMatch(q -> q.service().equals(service) && Invasion.isFree(level, q.id()));
+        return Quarter.all().stream().anyMatch(q -> q.service().equals(service) && Invasion.isFree(level, q.id()) && !Town.isShut(level, q.id()));
     }
 
     // ------------------------------------------------------------------ a chaque seconde
@@ -167,8 +167,8 @@ public final class QuarterServices {
             if (block == null) {
                 continue;
             }
-            if (quarter.service().equals(STORE) && !Town.isRebuilt(level, quarter.id())) {
-                // en ruine, il n'y a pas encore de registre
+            if (Town.isShut(level, quarter.id())) {
+                // en ruine, personne n'y travaille encore
                 quarter.useful().stream().filter(p -> RiftWorld.here(level, p) && level.getBlockState(p).is(block)).forEach(p -> level.removeBlock(p, false));
                 continue;
             }
@@ -440,7 +440,7 @@ public final class QuarterServices {
 
     /** Une culture vient de pousser d'un stade : dans les jardins, elle en prend un second. */
     public static void grown(ServerLevel level, BlockPos pos) {
-        if (!RiftWorld.isRift(level) || Quarter.all().stream().noneMatch(q -> q.service().equals(GROWTH) && q.contains(pos) && Invasion.isFree(level, q.id()))) {
+        if (!RiftWorld.isRift(level) || Quarter.all().stream().noneMatch(q -> q.service().equals(GROWTH) && q.contains(pos) && Invasion.isFree(level, q.id()) && !Town.isShut(level, q.id()))) {
             return;
         }
         final BlockState state = level.getBlockState(pos);

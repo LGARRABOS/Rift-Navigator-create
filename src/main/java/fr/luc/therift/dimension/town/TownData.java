@@ -33,6 +33,11 @@ final class TownData extends SavedData {
         long healed;
         /** Joueurs auxquels il s'est deja presente. */
         final Set<UUID> met = new HashSet<>();
+        /** Coursier : quartier ou il va chercher les recoltes, ce qu'il porte, et secondes de marche depuis qu'il est parti. */
+        @Nullable
+        String from;
+        final double[] load = new double[Resource.values().length];
+        int walked;
 
         Folk(String id) {
             this.id = id;
@@ -68,6 +73,8 @@ final class TownData extends SavedData {
 
     long seconds, cycle = Long.MIN_VALUE, nextArrival, nextRequest;
     final double[] reserve = new double[Resource.values().length];
+    /** Recoltes qui attendent dans leur quartier qu'on les rapporte. */
+    final Map<String, double[]> piles = new HashMap<>();
     double morale = 50;
     boolean started, shortage;
     int plan = PLAN;
@@ -98,6 +105,10 @@ final class TownData extends SavedData {
         return site == null ? 0 : site.level;
     }
 
+    double[] pile(String id) {
+        return piles.computeIfAbsent(id, key -> new double[Resource.values().length]);
+    }
+
     @Nullable
     Folk folk(String id) {
         return folks.stream().filter(f -> f.id.equals(id)).findFirst().orElse(null);
@@ -115,6 +126,7 @@ final class TownData extends SavedData {
         seconds = nextArrival = nextRequest = 0;
         cycle = Long.MIN_VALUE;
         java.util.Arrays.fill(reserve, 0);
+        piles.clear();
         morale = 50;
         started = shortage = false;
         sites.values().forEach(site -> site.level = 0);
@@ -136,9 +148,9 @@ final class TownData extends SavedData {
         data.morale = tag.getDouble("morale");
         data.started = tag.getBoolean("started");
         data.shortage = tag.getBoolean("shortage");
-        for (Resource r : Resource.values()) {
-            data.reserve[r.ordinal()] = tag.getCompound("reserve").getDouble(r.id());
-        }
+        amounts(tag.getCompound("reserve"), data.reserve);
+        final CompoundTag piles = tag.getCompound("piles");
+        piles.getAllKeys().forEach(id -> amounts(piles.getCompound(id), data.pile(id)));
         final CompoundTag sites = tag.getCompound("sites");
         for (String id : sites.getAllKeys()) {
             final CompoundTag one = sites.getCompound(id);
@@ -159,6 +171,12 @@ final class TownData extends SavedData {
             }
             folk.healed = one.getLong("healed");
             one.getList("met", Tag.TAG_STRING).forEach(id -> folk.met.add(UUID.fromString(id.getAsString())));
+            folk.from = one.contains("from") ? one.getString("from") : null;
+            amounts(one.getCompound("load"), folk.load);
+            if (!tag.contains("piles") && folk.id.equals(Roster.COURIER)) {
+                // arrive avant que son metier existe
+                folk.job = Job.COURIER;
+            }
             data.folks.add(folk);
         }
         if (tag.contains("yard")) {
@@ -183,6 +201,20 @@ final class TownData extends SavedData {
         return data;
     }
 
+    private static void amounts(CompoundTag tag, double[] into) {
+        for (Resource r : Resource.values()) {
+            into[r.ordinal()] = tag.getDouble(r.id());
+        }
+    }
+
+    private static CompoundTag amounts(double[] from) {
+        final CompoundTag out = new CompoundTag();
+        for (Resource r : Resource.values()) {
+            out.putDouble(r.id(), from[r.ordinal()]);
+        }
+        return out;
+    }
+
     private static ListTag strings(java.util.Collection<String> values) {
         final ListTag out = new ListTag();
         values.forEach(v -> out.add(StringTag.valueOf(v)));
@@ -198,11 +230,10 @@ final class TownData extends SavedData {
         tag.putDouble("morale", morale);
         tag.putBoolean("started", started);
         tag.putBoolean("shortage", shortage);
-        final CompoundTag stock = new CompoundTag();
-        for (Resource r : Resource.values()) {
-            stock.putDouble(r.id(), reserve[r.ordinal()]);
-        }
-        tag.put("reserve", stock);
+        tag.put("reserve", amounts(reserve));
+        final CompoundTag heaps = new CompoundTag();
+        piles.forEach((id, pile) -> heaps.put(id, amounts(pile)));
+        tag.put("piles", heaps);
         final CompoundTag places = new CompoundTag();
         sites.forEach((id, site) -> {
             final CompoundTag one = new CompoundTag();
@@ -220,6 +251,10 @@ final class TownData extends SavedData {
             one.putString("job", folk.job.id());
             one.putLong("healed", folk.healed);
             one.put("met", strings(folk.met.stream().map(UUID::toString).toList()));
+            one.put("load", amounts(folk.load));
+            if (folk.from != null) {
+                one.putString("from", folk.from);
+            }
             people.add(one);
         }
         tag.put("folks", people);

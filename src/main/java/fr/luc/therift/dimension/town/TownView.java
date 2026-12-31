@@ -160,10 +160,11 @@ public final class TownView {
             sites.add(new TownPayload.Site(id, now, TownPlan.top(id), why == null ? "" : why, next == null ? new int[Resource.values().length] : next.cost(), next == null ? 0 : next.work(),
                     yard == null || next == null ? -1 : (int) (yard.done * 1000 / next.work()), yard == null || next == null ? 0 : (int) Math.ceil((next.work() - yard.done) / pace(level, data)),
                     !Invasion.isFree(level, id) ? 2 : target != null && target.id().equals(id) && !Invasion.hunting() ? 1 : 0, stuck == null ? "" : stuck.getX() + " " + stuck.getY() + " " + stuck.getZ(),
-                    here == null ? 0 : here.jobs(), next == null ? 0 : next.jobs(), here == null ? 0 : here.beds().size(), next == null ? 0 : next.beds().size()));
+                    here == null ? 0 : here.jobs(), next == null ? 0 : next.jobs(), here == null ? 0 : here.beds().size(), next == null ? 0 : next.beds().size(),
+                    (int) java.util.Arrays.stream(data.pile(id)).sum(), TownPlan.piles().containsKey(id) ? Town.heap(data, id) : 0));
         }
         final int tier = data.level(TownPlan.AIRSHIP), top = TownPlan.top(TownPlan.AIRSHIP);
-        sites.add(new TownPayload.Site(TownPlan.AIRSHIP, tier, top, tier >= top ? "top" : "airship_" + (tier + 1), new int[Resource.values().length], 0, -1, 0, 0, "", 0, 0, 0, 0));
+        sites.add(new TownPayload.Site(TownPlan.AIRSHIP, tier, top, tier >= top ? "top" : "airship_" + (tier + 1), new int[Resource.values().length], 0, -1, 0, 0, "", 0, 0, 0, 0, 0, 0));
         final List<TownPayload.Person> people = new ArrayList<>();
         for (TownData.Folk folk : data.folks) {
             final Roster.Person person = Roster.get(folk.id);

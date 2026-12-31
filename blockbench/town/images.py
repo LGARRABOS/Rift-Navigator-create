@@ -10,11 +10,14 @@ from PIL import Image, ImageFilter
 SRC, ROOT = Path(sys.argv[1]), Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src/main/resources/assets/therift"
 OUT = ASSETS / "textures/gui/town"
-CROP, WIDE = (90, 60, 1760, 1200), 1270
-# milieu des quartiers sur la vue entiere (1900 x 1300), ecarts choisis pour que les plaques ne se touchent pas
-SPOTS = {"airship": (860, 590), "market": (292, 616), "gardens": (519, 366), "watch": (878, 367), "observatory": (1265, 320), "port": (1501, 558), "artisans": (1228, 750), "chapel": (753, 836),
-         "quarry": (817, 973), "inn": (466, 740), "lumber": (310, 294), "warehouse": (405, 1010)}
-SHIP = (470, 330, 1290, 843)  # le dirigeable sur la vue entiere
+# cadre de la carte dans TownScreen : 1270 x 715, tout au-dessus du bandeau des quartiers
+CROP, WIDE = (225, 112, 1985, 1103), 1270
+# milieu des quartiers sur la vue entiere (2200 x 1300), ecarts choisis pour que les plaques ne se touchent pas
+SPOTS = {"airship": (1010, 590), "market": (442, 616), "gardens": (669, 366), "watch": (1028, 367), "observatory": (1415, 320), "port": (1651, 558), "artisans": (1378, 750), "chapel": (903, 836),
+         "quarry": (967, 973), "inn": (616, 740), "lumber": (460, 294), "warehouse": (555, 1010)}
+SHIP = (620, 330, 1440, 843)  # le dirigeable sur la vue entiere
+# du monde a la vue entiere (x puis y : une ligne de matrice chacun), d'apres la camera de vues.js : a refaire si elle change
+WORLD = ((5.64294, 0, 1.35577, -443.4667), (-0.92230, -4.25374, 3.83876, 1386.8103))
 CLOSE = {"lumber": (60, 90, 960, 690), "inn": (60, 60, 960, 660), "gardens": (60, 100, 960, 700), "warehouse": (60, 85, 960, 685)}
 
 
@@ -30,8 +33,7 @@ def main():
     ruin = Image.open(SRC / "ruine.png").convert("RGBA")
     light(ruin.crop(CROP).resize(size, Image.LANCZOS), OUT / "ruin.png")
     view = {"size": size, "labels": {q: [round((x - CROP[0]) * k), round((y - CROP[1]) * k)] for q, (x, y) in SPOTS.items()}, "over": {},
-            # du monde a l'image (x puis y : une ligne de matrice chacun), d'apres la camera de vues.js : a refaire si elle change
-            "world": [4.29137, 0, 1.03104, -519.7621, -0.7014, -3.23489, 2.91933, 1009.01146]}
+            "world": [round(v * k - (CROP[row] * k if i == 3 else 0), 5) for row, line in enumerate(WORLD) for i, v in enumerate(line)]}
     for q, frame in {**CLOSE, "airship": SHIP}.items():
         for n in range(4 if q == "airship" else 3):
             if q == "airship":

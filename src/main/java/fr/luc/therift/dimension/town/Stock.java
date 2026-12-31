@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Les piles de l'entrepot montent et baissent avec la vraie reserve de la ville, une a la fois. Un bloc de joueur est contourne. */
+/** Les piles de l'entrepot montent et baissent avec la vraie reserve de la ville, une a la fois ; celles des quartiers, avec les recoltes a rapporter. Un bloc de joueur est contourne. */
 final class Stock {
     private Stock() {
     }
@@ -29,24 +29,41 @@ final class Stock {
             final List<BlockPos> cells = cells(bay);
             // le sol des cases doit deja etre pose
             final double part = site.shown < 1 ? 0 : Math.min(1, data.reserve[i] / Town.capacity(data));
-            final int wanted = part <= 0 ? 0 : Math.max(data.reserve[i] >= 1 ? 1 : 0, (int) Math.floor(part * cells.size()));
-            for (int n = 0; n < cells.size(); n++) {
-                final BlockPos pos = cells.get(n);
-                final BlockState now = level.getBlockState(pos);
-                final boolean stocked = now.is(TownContent.STOCK.get());
-                if (n < wanted && !stocked && now.canBeReplaced() && !taken(level, pos)) {
-                    set(level, pos, TownContent.STOCK.get().defaultBlockState().setValue(StockBlock.KIND, i * StockBlock.LOOKS + look(pos)));
-                    break;
-                }
-                if (n >= wanted && stocked) {
-                    // la derniere posee part la premiere
-                    for (int last = cells.size() - 1; last >= n; last--) {
-                        if (level.getBlockState(cells.get(last)).is(TownContent.STOCK.get())) {
-                            set(level, cells.get(last), Blocks.AIR.defaultBlockState());
-                            break;
-                        }
+            final int kind = i;
+            fill(level, cells, part <= 0 ? 0 : Math.max(data.reserve[i] >= 1 ? 1 : 0, (int) Math.floor(part * cells.size())), n -> kind);
+        }
+        TownPlan.piles().forEach((id, pile) -> {
+            final BoundingBox box = pile.box();
+            if (!RiftWorld.settled(level, box.minX() >> 4, box.minZ() >> 4) || !RiftWorld.settled(level, box.maxX() >> 4, box.maxZ() >> 4)) {
+                return;
+            }
+            final double[] left = data.pile(id);
+            final double sum = java.util.Arrays.stream(left).sum();
+            final List<BlockPos> cells = cells(box);
+            final int most = Town.heap(data, id), main = id.equals("lumber") ? 0 : Resource.FOOD.ordinal();
+            final int wanted = most == 0 || sum < 1 ? 0 : (int) Math.ceil(Math.min(1, sum / most) * cells.size());
+            // un rouleau de toile sur la derniere place
+            fill(level, cells, wanted, n -> n > 0 && n == wanted - 1 && left[Resource.CANVAS.ordinal()] >= 1 ? Resource.CANVAS.ordinal() : main);
+        });
+    }
+
+    /** Un bloc de plus ou de moins vers ce compte. */
+    private static void fill(ServerLevel level, List<BlockPos> cells, int wanted, java.util.function.IntUnaryOperator kind) {
+        for (int n = 0; n < cells.size(); n++) {
+            final BlockPos pos = cells.get(n);
+            final BlockState now = level.getBlockState(pos);
+            final boolean stocked = now.is(TownContent.STOCK.get());
+            if (n < wanted && !stocked && now.canBeReplaced() && !taken(level, pos)) {
+                set(level, pos, TownContent.STOCK.get().defaultBlockState().setValue(StockBlock.KIND, kind.applyAsInt(n) * StockBlock.LOOKS + look(pos)));
+                return;
+            }
+            if (n >= wanted && stocked) {
+                // la derniere posee part la premiere
+                for (int last = cells.size() - 1; last >= n; last--) {
+                    if (level.getBlockState(cells.get(last)).is(TownContent.STOCK.get())) {
+                        set(level, cells.get(last), Blocks.AIR.defaultBlockState());
+                        return;
                     }
-                    break;
                 }
             }
         }
@@ -54,7 +71,7 @@ final class Stock {
 
     /** Aventure remise a neuf : tout part d'un coup la ou c'est charge, le reste a l'approche d'un joueur. */
     static void clear(ServerLevel level) {
-        TownPlan.stock().forEach(bay -> cells(bay).stream().filter(p -> RiftWorld.here(level, p) && level.getBlockState(p).is(TownContent.STOCK.get()))
+        java.util.stream.Stream.concat(TownPlan.stock().stream(), TownPlan.piles().values().stream().map(TownPlan.Pile::box)).forEach(bay -> cells(bay).stream().filter(p -> RiftWorld.here(level, p) && level.getBlockState(p).is(TownContent.STOCK.get()))
                 .forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)));
     }
 

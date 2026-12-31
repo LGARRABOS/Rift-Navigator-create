@@ -39,8 +39,8 @@ public final class ResidentClient {
             Map.entry("crane", Set.of("hair_bun", "satchel")));
     private static final List<String> CLOTHES = List.of("hair_long", "hair_bun", "hair_tail", "beard", "moustache", "hat_captain", "hat_knit", "hat_straw", "hat_sailor", "bandana", "goggles",
             "apron", "apron_low", "coat_tail", "epaulettes", "satchel"), TOOLS = List.of("tool_axe", "tool_hoe", "tool_hammer", "tool_ladle", "tool_mug", "tool_sabre", "crate");
-    /** Temps de clip par unite de pas : la foulee du clip fait 1,25 bloc. */
-    private static final float PACE = 4;
+    /** Temps de clip par unite de pas (un quart de bloc), et ampleur : la foulee du clip, 1,25 bloc, est allongee a la vitesse des habitants. */
+    private static final float PACE = 2.5f, STRIDE = 1.5f, LYING = 16;
     private static final int BLEND = 5;
 
     private ResidentClient() {
@@ -108,7 +108,9 @@ public final class ResidentClient {
             final String held = tool(folk), gesture = folk.gesture();
             TOOLS.forEach(name -> part(name).visible = name.equals(held));
             if (gesture.equals("sleep")) {
-                play("sleep", age, 1);
+                final float down = Mth.clamp((age - folk.changedAt) / LYING, 0, 1);
+                play("idle", age, 1 - down);
+                play("sleep", age, down * down * (3 - 2 * down));
                 return;
             }
             // decale d'un habitant a l'autre : ils ne bougent pas tous ensemble
@@ -120,7 +122,7 @@ public final class ResidentClient {
                 play(gesture, own, turn);
                 if (walk > 0.05f) {
                     legs(() -> {
-                        play("walk", step * PACE, walk);
+                        play("walk", step * PACE, walk * STRIDE);
                         play(gesture, own, still * turn);
                     });
                 }
@@ -129,7 +131,7 @@ public final class ResidentClient {
             } else {
                 final boolean idle = gesture.equals("idle");
                 play("idle", own, (1 - walk) * (idle ? 1 : 1 - turn));
-                play("walk", step * PACE, walk);
+                play("walk", step * PACE, walk * STRIDE);
                 if (!idle) {
                     play(gesture, gesture.equals("sit") || gesture.equals("talk") ? own : age, turn * (1 - walk));
                 }

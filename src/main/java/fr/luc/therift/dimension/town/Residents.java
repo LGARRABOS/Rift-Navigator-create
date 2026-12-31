@@ -30,7 +30,7 @@ import java.util.Set;
  */
 final class Residents {
     private static final double SEEN = 96, FORGOTTEN = 128;
-    private static final int BUDGET = 700, ROTATE = 900, COUNCIL = 10_600;
+    private static final int BUDGET = 700, ROTATE = 900;
 
     /** @param bed on s'y couche ; {@code spot} est alors la case d'ou l'on y monte */
     record Order(Activity activity, TownPlan.Spot spot, @Nullable BlockPos bed) {
@@ -111,6 +111,8 @@ final class Residents {
                 final String quarter = post(data, folk);
                 if (folk.id.equals(Roster.CAPTAIN)) {
                     spot = hall == null ? captain(level) : hall.captain();
+                } else if (folk.job == Job.COURIER) {
+                    spot = Courier.spot(level, data, folk);
                 } else if (quarter != null && Invasion.isFree(level, quarter)) {
                     final boolean builds = folk.job == Job.BUILD;
                     final TownPlan.Level site = TownPlan.level(quarter, builds ? data.yard.level : data.level(quarter));
@@ -120,11 +122,17 @@ final class Residents {
             }
             case EAT -> {
                 final TownPlan.Level inn = TownPlan.level("inn", data.level("inn"));
-                spot = inn == null || !Invasion.isFree(level, "inn") ? null : folk.job == Job.INN ? pick(inn.posts(), index) : pick(inn.eat(), index);
+                if (inn != null && Invasion.isFree(level, "inn")) {
+                    spot = folk.job == Job.INN ? pick(inn.posts(), index) : pick(inn.eat(), index);
+                } else {
+                    // pas encore d'auberge : chacun mange pres de son travail
+                    spot = near(level, data, folk, index);
+                    spot = spot == null ? pick(refuge, index) : spot;
+                    spot = spot == null ? null : new TownPlan.Spot(spot.pos(), spot.facing(), "eat");
+                }
             }
-            case SLEEP -> {
-                final List<TownPlan.Bed> beds = Town.beds(data);
-                final TownPlan.Bed own = index > 0 ? index <= beds.size() ? beds.get(index - 1) : null : hall == null || hall.beds().isEmpty() ? null : hall.beds().getLast();
+            case SLEEP, REST -> {
+                final TownPlan.Bed own = Town.bed(data, folk);
                 if (own != null) {
                     spot = new TownPlan.Spot(own.side(), Direction.SOUTH, "idle");
                     bed = own.pos();
@@ -132,8 +140,10 @@ final class Residents {
             }
             case FREE -> {
                 final List<String> lived = TownPlan.ids().stream().filter(id -> data.level(id) > 0 && Invasion.isFree(level, id)).toList();
-                if (hall != null && index <= hall.council().size() && Math.floorMod(RiftPulse.time(level), RiftPulse.PERIOD) >= COUNCIL) {
-                    // le soir, les chefs tiennent conseil autour de la table
+                final Roster.Person person = Roster.get(folk.id);
+                final boolean waits = Roster.chief(folk.id) && (index == 0 || person != null && person.gift().quarter != null && data.level(person.gift().quarter) == 0);
+                if (hall != null && index <= hall.council().size() && waits) {
+                    // Varga, et les chefs dont le quartier n'est pas encore ouvert, autour de la table
                     spot = index == 0 ? hall.captain() : hall.council().get(index - 1);
                 } else if (!lived.isEmpty()) {
                     final int mix = Math.floorMod(folk.id.hashCode() * 31 + (int) (turn / 2) * 17, 1 << 20);
@@ -151,13 +161,30 @@ final class Residents {
         }
         if (spot == null) {
             spot = pick(refuge, index);
-            if (spot != null && (activity == Activity.SHELTER || activity == Activity.REST)) {
-                spot = new TownPlan.Spot(spot.pos(), spot.facing(), activity == Activity.REST ? "sit" : "cower");
-            } else if (spot != null && activity == Activity.SLEEP) {
-                spot = new TownPlan.Spot(spot.pos(), spot.facing(), "sit");
+            if (spot != null && activity == Activity.SHELTER) {
+                spot = new TownPlan.Spot(spot.pos(), spot.facing(), "cower");
+            } else if (spot != null && (activity == Activity.SLEEP || activity == Activity.REST)) {
+                spot = new TownPlan.Spot(spot.pos(), spot.facing(), "sleep");
             }
         }
         return spot == null ? null : new Order(activity, spot, bed);
+    }
+
+    /** Un coin de son quartier, ou de son chantier. */
+    @Nullable
+    private static TownPlan.Spot near(ServerLevel level, TownData data, TownData.Folk folk, int index) {
+        final String quarter = post(data, folk);
+        if (quarter == null || !Invasion.isFree(level, quarter)) {
+            return null;
+        }
+        final TownPlan.Level lived = TownPlan.level(quarter, data.level(quarter)), built = data.yard == null ? null : TownPlan.level(quarter, data.yard.level);
+        return lived != null ? pick(lived.stroll(), index) : built == null ? null : pick(built.build(), index);
+    }
+
+    @Nullable
+    static Resident body(String id) {
+        final Resident body = LIVE.get(id);
+        return body == null || body.isRemoved() ? null : body;
     }
 
     /** La ou il est, ou la ou il serait si quelqu'un etait assez pres pour le voir. */
@@ -171,7 +198,7 @@ final class Residents {
     }
 
     @Nullable
-    private static TownPlan.Spot captain(ServerLevel level) {
+    static TownPlan.Spot captain(ServerLevel level) {
         final BlockPos desk = TownDesk.place(level);
         if (desk == null) {
             return pick(refuge, 0);
@@ -187,7 +214,7 @@ final class Residents {
     }
 
     @Nullable
-    private static TownPlan.Spot pick(List<TownPlan.Spot> spots, long index) {
+    static TownPlan.Spot pick(List<TownPlan.Spot> spots, long index) {
         return spots.isEmpty() ? null : spots.get((int) Math.floorMod(index, (long) spots.size()));
     }
 
@@ -250,7 +277,7 @@ final class Residents {
                 LIVE.put(folk.id, body);
                 level.addFreshEntity(body);
             }
-            body.obey(order, folk.job);
+            body.obey(order, folk.job, order.activity == Activity.WORK && (folk.job == Job.BUILD || folk.job == Job.WAREHOUSE) || Courier.loaded(folk) && order.activity != Activity.SHELTER && order.activity != Activity.SLEEP);
         }
     }
 
@@ -314,7 +341,7 @@ final class Residents {
                 }
             }
             // le dos au mur, sans barrer un passage
-            if (wall != null && steps.containsKey(pos.relative(wall.getOpposite())) && steps.get(pos) > 1 && out.stream().noneMatch(s -> s.pos().distManhattan(pos) < 2)) {
+            if (wall != null && steps.get(pos) > 4 && !door(level, pos) && !door(level, pos.relative(wall.getOpposite())) && steps.containsKey(pos.relative(wall.getOpposite())) && out.stream().noneMatch(s -> s.pos().distManhattan(pos) < 2)) {
                 out.add(new TownPlan.Spot(pos, wall.getOpposite(), "idle"));
             }
         }
@@ -324,11 +351,16 @@ final class Residents {
         refuge = List.copyOf(out);
     }
 
-    /** Tete du lit et sens ou l'on s'y allonge ; {@code null} : plus de lit a cette place. */
+    /** Une porte a cote : on ne s'installe pas devant. */
+    private static boolean door(ServerLevel level, BlockPos pos) {
+        return Direction.Plane.HORIZONTAL.stream().anyMatch(side -> level.getBlockState(pos.relative(side)).getBlock() instanceof net.minecraft.world.level.block.DoorBlock);
+    }
+
+    /** Tete du lit et sens ou l'on s'y allonge ; {@code null} : plus de lit a cette place, ou un joueur y dort. */
     @Nullable
     static TownPlan.Spot pillow(ServerLevel level, BlockPos bed) {
         final BlockState state = level.getBlockState(bed);
-        if (!(state.getBlock() instanceof BedBlock)) {
+        if (!(state.getBlock() instanceof BedBlock) || state.getValue(BedBlock.OCCUPIED)) {
             return null;
         }
         final Direction facing = state.getValue(BedBlock.FACING);

@@ -5,7 +5,7 @@ import java.util.Locale;
 
 /** Metier d'un habitant. L'ordre sert a l'ecran ; la sauvegarde garde les noms. */
 public enum Job {
-    NONE(null), LUMBER("lumber"), INN("inn"), GARDENS("gardens"), WAREHOUSE("warehouse"), BUILD(null);
+    NONE(null), LUMBER("lumber"), INN("inn"), GARDENS("gardens"), WAREHOUSE("warehouse"), COURIER(null), BUILD(null);
 
     /** Quartier ou il travaille, et qu'il defend ; {@code null} : aucun en propre. */
     @Nullable

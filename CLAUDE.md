@@ -753,6 +753,19 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     - Dessins `tools/village/entrepot.js`, niveaux dans `niveaux/quartiers.js`. Dans `carte.js`, `DERNIER` : le dernier quartier ajouté cède la place, le contour des autres ne bouge pas ; à reprendre pour tout nouveau quartier.
     - Forge froide alors que la ville avait démarré (temple remis à neuf, par la commande ou par le hub de test) : `Town.tick` remet aussi la ville et les invasions à neuf.
     - Relief de la table étendu à toute la table (demande de Luc) : `relief.js` prend le terrain autour de la ville et dessine une mer de nuages là où l'île s'arrête. `X0`, `W` et `GROUND` de `TownTableRenderer` vont avec `O` et `S` de `relief.js`.
+  - **Vie des habitants et coursier (31 décembre 2026, retours de Luc en jeu ; essayé au serveur sur un monde neuf et vu avec un vrai client dans le cloud, pas encore par lui ; protocole réseau 31, donc même jar pour tous ; pas de
+    `/rift temple build`)** :
+    - Allure : environ 4 blocs/s au travail, 3 en promenade, 5,5 en fuite (`Resident.PACE`, `STROLL`, `HASTE`). `Route` : la rue coûte 1, l'herbe 2,4, un champ 7 ; angles coupés ensuite (`straighten`) sans quitter la rue.
+      **Un habitant ne se téléporte jamais à moins de 40 blocs d'un joueur** (`stranded`) : il attend et cherche de nouveau.
+    - `Town.bed` : lit de son quartier, sinon couchettes du refuge et cabines (`places` de `paliers.js`), sinon couché par terre. Plus de geste assis sans siège : le corps entrait dans le sol.
+      Sans auberge, chacun mange près de son travail ; seuls Varga et les chefs sans quartier attendent autour de la table.
+    - Postes de coupe : souches isolées et vrais arbres seulement, cherchés par `niveaux.js`, jamais un bâtiment.
+    - **Quartier que la ville peut relever, encore en ruine = aucun service** (`Town.isShut`, choix de Luc) ; ceux que personne ne peut encore rebâtir gardent le leur.
+    - **Récoltes à rapporter** (demande de Luc) : bois et vivres restent dans leur quartier (`TownData.piles`, 64 puis 160 de chaque, travail perdu ensuite), en tas de `town_stock` à la place `pile` de `town.json`, cherchée par
+      `niveaux.js`, signalée par `ServiceSigns`. Un clic les met dans le sac, puis on les dépose à la table ou à l'entrepôt. Nouveau quartier qui produit = l'ajouter là.
+    - `Courier`, métier de l'Albatros (un, deux au deuxième palier) : Idris Vale arrive après Mira, va au tas le plus gros (8 au moins), porte 32 au plus à l'entrepôt, ou à la table tant qu'il est en ruine.
+    - Un chef bâtisseur prend son poste dès que son quartier ouvre. Carte de la ville élargie (`vues.js`, `images.py`) : l'entrepôt était coupé par le bord et caché par la frise.
+    - **À venir, demande de Luc : la chapelle deviendra un centre de soins** quand ce quartier sera refait (blessés soignés là plutôt qu'au lit). Le bâtiment est dessiné par le fil de la refonte visuelle.
   - Debug : `/rift town status|hurry <s>|give <ressource> <n>|start <quartier>|reset|rights …`. `/rift invasion reset` remet aussi la ville à neuf (le hub de test l'appelle déjà).
   - Vérifié : arrivées, chantiers, nuits dans les lits, redémarrage, attaque perdue puis quartier rendu, chasse, demande payée, remise à neuf (ruine rendue), mise à jour de l'île ; 2 à 7 ms par tick. Pas vérifié : plusieurs vrais joueurs,
     équilibre des coûts sur une vraie partie, sons (provisoires). Restent les sept autres quartiers, le port et les expéditions, les niveaux 3 et 4.

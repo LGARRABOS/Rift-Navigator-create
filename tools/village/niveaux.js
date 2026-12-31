@@ -54,8 +54,12 @@ IDS.forEach((id,qi)=>{const q=QJ.quarters.find(q=>q.id==id),r=C(id),N=r.niveaux,
   const espace=(l,k,e)=>{const s=[];for(const p of l){if(s.length>=k)break;if(s.every(o=>Math.hypot(o[0]-p[0],o[2]-p[2])>=e))s.push(p)}return s};
   const tout=[...A.entries()].map(([k,d])=>[...de(k),d]).filter(p=>ok(p)),pr=tout.slice().sort((a,b)=>a[3]-b[3]);const pose=(l,geste)=>l.map(p=>[...isl(p),p[4],geste]);
   let work=[];
-  if(id=='lumber'){const b=pr.map(p=>{const f=vers(p,/dusk_log$/,[0]);const d=D4.find(d=>d[2]==f);return f&&!g.name(p[0]+d[0],p[1]+1,p[2]+d[1])?[...p,f]:null}).filter(Boolean);const t=pr.map(p=>{const f=vers(p,/_log$/,[0]);const d=D4.find(d=>d[2]==f);return f&&/_log$/.test(g.name(p[0]+d[0],p[1]+2,p[2]+d[1])||'')&&/_log$/.test(g.name(p[0]+d[0],p[1]+3,p[2]+d[1])||'')?[...p,f]:null}).filter(Boolean);
-   work=[...pose(espace(b,n==1?3:4,3),'chop'),...pose(espace(t,3,6),'chop')]}
+  if(id=='lumber'){// un billot isole, pose pour fendre le bois, ou un vrai arbre : jamais une cabane, une pile ou une poutre
+   const nm=(x,y,z)=>g.name(x,y,z)||'',BATI=/_(planks|slab|stairs|fence|fence_gate|door|trapdoor|wall|bricks|pane|glass|canvas|bed)$|lantern|chain/;
+   const seul=(x,y,z)=>!nm(x,y+1,z)&&haut(g,x,y-1,z)==1&&!/_log$|_wood$/.test(nm(x,y-1,z))&&D4.every(([a,b])=>!/_log$|_wood$/.test(nm(x+a,y,z+b))&&!BATI.test(nm(x+a,y,z+b)))&&[2,3].every(v=>!nm(x,y+v,z));
+   const arbre=(x,y,z)=>{for(let v=0;v<4;v++)if(!/_log$/.test(nm(x,y+v,z)))return false;let f=0;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)for(let v=-1;v<14;v++){const m=nm(x+a,y+v,z+b);if(BATI.test(m))return false;if(/_leaves$/.test(m))f++}return f>=15};
+   const face=(p,t)=>{const d=D4.find(([a,b])=>t(p[0]+a,p[1],p[2]+b));return d?[...p,d[2]]:null},b=pr.map(p=>face(p,(x,y,z)=>/dusk_log$/.test(nm(x,y,z))&&seul(x,y,z))).filter(Boolean),t=[...A.entries()].map(([k,d])=>[...de(k),d]).filter(p=>dist[qi][p[2]*W+p[0]]<14&&!autres[p[2]*W+p[0]]).map(p=>face(p,arbre)).filter(Boolean);
+   work=[...pose(espace(b,n==1?3:4,3),'chop'),...pose(espace(t,4,6),'chop')]}
   if(id=='gardens'){const c=pr.map(p=>{const f=vers(p,/shard_wheat|lantern_berries|shadow_roots/,[0]);return f&&!/farmland/.test(g.name(p[0],p[1]-1,p[2])||'')?[...p,f]:null}).filter(Boolean);c.sort((a,b)=>((a[0]*7+a[2]*13)%17)-((b[0]*7+b[2]*13)%17));work=pose(espace(c,n==1?4:9,n==1?3:5),'farm')}
   if(id=='inn'){const u=loc(q.useful[0]);const c=pr.filter(p=>Math.abs(p[1]-u[1])<=1).map(p=>{const dx=u[0]-p[0],dz=u[2]-p[2];if(Math.abs(dx)+Math.abs(dz)>3)return null;return[...p,Math.abs(dx)>Math.abs(dz)?dx>0?'east':'west':dz>0?'south':'north']}).filter(Boolean);work=pose(espace(c,3,2),'cook')}
   // les magasiniers vont d'une case a l'autre, une caisse dans les bras
@@ -80,7 +84,14 @@ IDS.forEach((id,qi)=>{const q=QJ.quarters.find(q=>q.id==id),r=C(id),N=r.niveaux,
   for(const o of QJ.quarters)if(IDS.includes(o.id)){const p=loc(o.heart);if(!marche(N[n],heart).has(K(...p)))console.log('   COUPE de',o.id)}
   if(q.stronghold&&!A.has(K(...loc(q.stronghold.graft))))console.log('   greffe inaccessible',q.stronghold.graft);
   for(const g2 of q.gates)if(!debout(N[n],...loc(g2.slice(0,3)))&&debout(N[0],...loc(g2.slice(0,3))))console.log('   borne bouchee',g2)}
- out.quarters.push({id,...(id=='warehouse'?{stock:CASES.map(([,a,b])=>[...isl([a,48,209]),...isl([b,51,212])])}:{}),levels:lv});module.exports[id]=N});
+ // recoltes a rapporter : trois cases de front contre un mur, deux de haut, bien en vue, libres aux deux niveaux, sans couper le passage
+ let tas={};if(id=='lumber'||id=='gardens'){const A=[1,2].map(n=>marche(N[n],heart,60)),pris=new Set(lv.flatMap(l=>[...l.places.work,...l.places.eat,...l.places.stroll,...l.places.build,...l.places.beds.map(b=>b.slice(3))].map(p=>K(...loc(p)))));
+  const c=[...A[0].entries()].map(([k,d])=>[...de(k),d]).filter(p=>p[3]>4&&mien(qi,p[0],p[2])).sort((a,b)=>a[3]-b[3]);let bon=null;
+  for(const[x,y,z]of c){for(const[a,b,f]of D4){const l=[-1,0,1].map(i=>[x+b*i,y,z+a*i]),dv=l.map(([p,,r])=>[p-a,y,r-b]);
+    if(![1,2].every(n=>{const g=N[n];return l.every(([p,,r])=>A[n-1].has(K(p,y,r))&&!pris.has(K(p,y,r))&&!interdit.has(K(p,y,r))&&mien(qi,p,r)&&haut(g,p,y-1,r)==1&&!/farmland/.test(g.name(p,y-1,r))&&!g.name(p,y,r)&&!g.name(p,y+1,r)&&haut(g,p+a,y,r+b)>=1&&!/_door$|_log$/.test(g.name(p+a,y,r+b)||'')&&[-1,0,1].every(v=>[-1,0,1].every(w=>!/_door$/.test(g.name(p+v,y,r+w)||''))))&&dv.every(p=>A[n-1].has(K(...p)))&&[-1,0,1].every(i=>[1,2,3].every(v=>{const X=x+b*i-a*v,Z=z+a*i-b*v;return[0,1,2,3].every(h=>haut(g,X,y+h,Z)==0||h==0&&haut(g,X,y,Z)<=1&&v==3)}))&&[2,3,4,5,6].every(v=>!g.name(x,y+v,z))}))continue;
+    if([1,2].every(n=>{const g=N[n],av=l.map(p=>g.c[K(...p)]);l.forEach(p=>g.set(...p,'therift:dusk_log',{axis:'y'}));const apres=marche(g,heart,60).size;l.forEach((p,i)=>{g.c[K(...p)]=av[i]});return A[n-1].size-apres<=3})){bon={l,dv,f};break}}if(bon)break}
+  if(!bon)console.log('  AUCUNE PLACE pour les recoltes',id);else{const xs=bon.l.map(p=>p[0]),zs=bon.l.map(p=>p[2]),y=bon.l[0][1];tas={pile:[...isl([Math.min(...xs),y,Math.min(...zs)]),...isl([Math.max(...xs),y+1,Math.max(...zs)])],front:[...isl(bon.dv[1]),bon.f,'idle']};console.log(id,'recoltes',tas.pile.join(' '),'a',A[0].get(K(...bon.dv[1])),'pas du coeur')}}
+ out.quarters.push({id,...tas,...(id=='warehouse'?{stock:CASES.map(([,a,b])=>[...isl([a,48,209]),...isl([b,51,212])])}:{}),levels:lv});module.exports[id]=N});
 // ---------------------------------------------------------------- le dirigeable, sans chantier a payer : ses paliers suivent la ville
 {const PA=require('./niveaux/paliers.js'),N=PA(TU,{marche,debout,haut,K,de}),lv=[];let sol=0;const chez=new Set();for(const q of QJ.quarters)q.mask.forEach((l,j)=>[...l].forEach((v,i)=>{if(v=='#')chez.add((q.box[2]+j-O[2])*W+q.box[0]+i-O[0])}));
  for(let n=1;n<N.length;n++){const g=N[n],av=N[n-1],pal=[],ix=new Map(),P=(h,i)=>{const c=h.c[i];if(!c)return-1;const s=txt(...h.pal[c-1]);let k=ix.get(s);if(k===undefined){k=pal.length;pal.push(s);ix.set(s,k)}return k};const ch=[];

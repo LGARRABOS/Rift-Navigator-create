@@ -45,7 +45,10 @@ public final class StockBlock extends Block {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         if (player instanceof ServerPlayer user && !user.isSpectator() && RiftWorld.isRift(level)) {
-            if (Invasion.isFree(user.serverLevel(), Town.WAREHOUSE)) {
+            final String quarter = TownPlan.piles().entrySet().stream().filter(e -> e.getValue().box().isInside(pos)).map(java.util.Map.Entry::getKey).findFirst().orElse(null);
+            if (quarter != null) {
+                Town.collect(user, quarter);
+            } else if (Invasion.isFree(user.serverLevel(), Town.WAREHOUSE)) {
                 TownView.openStore(user, stack);
             } else {
                 NoticePayload.show(user, "quarter_taken", Component.translatable("quarter.therift." + Town.WAREHOUSE));

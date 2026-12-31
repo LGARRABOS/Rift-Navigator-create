@@ -106,6 +106,9 @@ public final class TownCommands {
             if (data.yard != null && data.yard.quarter.equals(id)) {
                 out.append(", works ").append(Math.round(data.yard.done)).append('/').append(TownPlan.level(id, data.yard.level).work());
             }
+            if (TownPlan.piles().containsKey(id)) {
+                out.append(", waiting ").append(Math.round(Arrays.stream(data.pile(id)).sum())).append('/').append(Town.heap(data, id));
+            }
             out.append(Builder.obstacle(id) == null ? "" : ", blocked at " + Builder.obstacle(id).toShortString());
         }
         final TownData.Site ship = data.site(TownPlan.AIRSHIP);
@@ -113,7 +116,8 @@ public final class TownCommands {
         for (TownData.Folk folk : data.folks) {
             final Resident body = Residents.live().stream().filter(r -> r.folk().equals(folk.id)).findFirst().orElse(null);
             out.append("\n* ").append(folk.id).append(' ').append(folk.job.id()).append(' ').append(Residents.activity(level, data, folk).id())
-                    .append(body == null ? " (unseen)" : " at " + body.blockPosition().toShortString() + " " + body.describe());
+                    .append(body == null ? " (unseen)" : " at " + body.blockPosition().toShortString() + " " + body.describe())
+                    .append(folk.job == Job.COURIER ? ", from " + folk.from + " carries " + Math.round(Arrays.stream(folk.load).sum()) : "");
         }
         if (data.request != null) {
             out.append("\nRequest: ").append(data.request);

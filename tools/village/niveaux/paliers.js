@@ -11,6 +11,7 @@ module.exports=(dir,{marche,debout,haut,K,de})=>{const ru=L.ruine(dir),nf=L.inta
      if(!d)break;let s=null;for(const[a,b]of D4)for(const e of[0,1,-1]){const q=K(x+a,y+e,z+b);if(avant.get(q)===d-1&&s===null){const h=e==1?haut(ru,x,y+2,z):e==-1?haut(ru,x+a,y+1,z+b):0;if(!h)s=q}}if(s===null)break;k=s}}
    if(!n)break}return g};
  const N=[ru];for(const n of[1,2,3]){const g=L.copie(ru),k=Object.create(Kit.prototype);k.g=g;k.s=3;k.top=top;require('./dirigeable.js')(n,g,nf,ru,k);N.push(ouvre(g))}return N};
-// places, dans la ville : table, capitaine, conseil (dans l'ordre bucherons, auberge, jardins), lits [tete, chevet] : les trois chefs puis Varga
+// places, dans la ville : table, capitaine, conseil (dans l'ordre bucherons, auberge, jardins), lits [tete, chevet, sens] : Varga a le dernier
 module.exports.places=n=>({desk:[142,54,107,'east'],captain:[139,54,107,'east','talk'],council:[[141,54,103,'south','talk'],[141,54,111,'north','talk'],[139,54,109,'east','talk']],
- beds:n>1?[[168,103,169],[170,103,171],[172,103,173],[172,110,171]].map(([x,z,c])=>[[x,47,z],[c,47,z==103?104:109],z==103?'north':'south']):[]});
+ // les couchettes du refuge servent des le premier palier ; Varga dort dans la derniere
+ beds:[...(n>1?[[168,103,169],[170,103,171],[172,103,173]]:[]),[157,103,158],[159,103,160],[161,103,162],...(n>1?[[155,103,156],[155,110,156],[172,110,171]]:[[155,103,156],[155,110,156]])].map(([x,z,c])=>[[x,47,z],[c,47,z],z==103?'north':'south'])});

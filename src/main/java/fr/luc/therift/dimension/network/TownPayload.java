@@ -26,16 +26,17 @@ public record TownPayload(boolean open, boolean manages, boolean operator, boole
      * @param progress pour mille du chantier en cours, -1 sans chantier
      * @param danger   0 calme, 1 attaque, 2 pris
      * @param stuck    coordonnees de ce qui gene le chantier, vide sinon
+     * @param waiting  recoltes qui attendent qu'on les rapporte ; {@code full} : la place pour chacune, 0 si ce quartier ne produit rien
      */
-    public record Site(String id, int level, int top, String why, int[] cost, int work, int progress, int left, int danger, String stuck, int jobs, int nextJobs, int beds, int nextBeds) {
+    public record Site(String id, int level, int top, String why, int[] cost, int work, int progress, int left, int danger, String stuck, int jobs, int nextJobs, int beds, int nextBeds, int waiting, int full) {
         void write(RegistryFriendlyByteBuf buf) {
             buf.writeUtf(id).writeVarInt(level).writeVarInt(top).writeUtf(why).writeVarIntArray(cost).writeVarInt(work).writeVarInt(progress + 1).writeVarInt(left)
-                    .writeVarInt(danger).writeUtf(stuck).writeVarInt(jobs).writeVarInt(nextJobs).writeVarInt(beds).writeVarInt(nextBeds);
+                    .writeVarInt(danger).writeUtf(stuck).writeVarInt(jobs).writeVarInt(nextJobs).writeVarInt(beds).writeVarInt(nextBeds).writeVarInt(waiting).writeVarInt(full);
         }
 
         static Site read(RegistryFriendlyByteBuf buf) {
             return new Site(buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readVarIntArray(), buf.readVarInt(), buf.readVarInt() - 1, buf.readVarInt(),
-                    buf.readVarInt(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+                    buf.readVarInt(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
         }
     }
 

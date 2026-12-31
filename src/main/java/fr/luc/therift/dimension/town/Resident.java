@@ -43,15 +43,15 @@ public final class Resident extends PathfinderMob {
     private static final EntityDataAccessor<String> FOLK = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> GESTURE = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> JOB = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.STRING);
-    private static final double PACE = 0.62, HASTE = 1.05, REACH = 2.4, SIGHT = 16;
-    private static final int STUCK = 50, STRIKE = 24;
+    private static final double STROLL = 0.8, PACE = 1.05, HASTE = 1.15, REACH = 2.4, SIGHT = 16;
+    private static final int STUCK = 50, STRIKE = 24, WITNESS = 40, RETRY = 200;
 
     @Nullable
     Route route;
     @Nullable
     private Residents.Order order;
-    private boolean settled;
-    private int still, strike, failures;
+    private boolean settled, loaded, careful;
+    private int still, strike, retry;
     private Vec3 last = Vec3.ZERO;
     private final Set<BlockPos> doors = new HashSet<>();
     /** Client : heure du dernier changement de geste, et du dernier coup recu. */
@@ -111,15 +111,17 @@ public final class Resident extends PathfinderMob {
 
     // ------------------------------------------------------------------ obeir
 
-    void obey(Residents.Order next, Job job) {
+    /** @param loaded il a une caisse dans les bras */
+    void obey(Residents.Order next, Job job, boolean loaded) {
+        this.loaded = loaded;
         entityData.set(JOB, job.id());
         if (order != null && next.activity() == order.activity() && next.spot().equals(order.spot()) && java.util.Objects.equals(next.bed(), order.bed())) {
             return;
         }
         order = next;
         rise();
-        settled = false;
-        failures = 0;
+        settled = careful = false;
+        retry = 0;
         depart();
     }
 
@@ -134,14 +136,14 @@ public final class Resident extends PathfinderMob {
             goal = BlockPos.findClosestMatch(goal, 5, 3, p -> Route.standable(level, p)).map(BlockPos::immutable).orElse(null);
         }
         final BlockPos here = Route.standable(level, blockPosition()) ? blockPosition()
-                : BlockPos.findClosestMatch(blockPosition(), 2, 2, p -> Route.standable(level, p)).map(BlockPos::immutable).orElse(null);
+                : BlockPos.findClosestMatch(blockPosition(), 6, 4, p -> Route.standable(level, p)).map(BlockPos::immutable).orElse(null);
         if (goal == null) {
             route = null;
             settled = true;
             return;
         }
         if (here == null) {
-            appear(goal);
+            stranded(goal);
             return;
         }
         route = new Route(here, goal);
@@ -161,6 +163,21 @@ public final class Resident extends PathfinderMob {
             }
         }
         setNoGravity(false);
+    }
+
+    /** Aucun chemin : il n'apparait a sa place que si personne ne le voit partir ni arriver ; sinon il attend et cherche de nouveau. */
+    private void stranded(BlockPos goal) {
+        route = null;
+        retry = RETRY;
+        final Vec3 there = Vec3.atBottomCenterOf(goal);
+        if (level().players().stream().noneMatch(p -> !p.isSpectator() && (p.distanceToSqr(this) < WITNESS * WITNESS || p.distanceToSqr(there) < WITNESS * WITNESS))) {
+            appear(goal);
+        }
+    }
+
+    /** Arrive, a quelques pas pres. */
+    boolean reached(BlockPos goal) {
+        return settled && blockPosition().distManhattan(goal) < 5;
     }
 
     private void appear(BlockPos at) {
@@ -186,6 +203,10 @@ public final class Resident extends PathfinderMob {
             work(level);
             return;
         }
+        if (route == null && --retry > 0) {
+            entityData.set(GESTURE, "idle");
+            return;
+        }
         if (route == null) {
             depart();
             return;
@@ -195,13 +216,12 @@ public final class Resident extends PathfinderMob {
             return;
         }
         if (route.failed) {
-            // enferme, ou trop loin : il apparait a sa place, si possible sans temoin
-            if (++failures > 1 || level.getNearestPlayer(this, 24) == null) {
-                appear(route.goal);
-            } else {
-                route = null;
-            }
+            stranded(route.goal);
             return;
+        }
+        if (!route.straight && !careful) {
+            route.straight = true;
+            route.straighten(level);
         }
         walk(level);
     }
@@ -214,23 +234,27 @@ public final class Resident extends PathfinderMob {
             return;
         }
         final double x = next.getX() + 0.5, z = next.getZ() + 0.5, y = Route.feet(level, next);
-        if (Math.abs(getX() - x) < 0.35 && Math.abs(getZ() - z) < 0.35 && Math.abs(getY() - y) < 1.1) {
+        if (Math.abs(getX() - x) < 0.4 && Math.abs(getZ() - z) < 0.4 && Math.abs(getY() - y) < 1.1) {
             route.steps.poll();
             still = 0;
             return;
         }
         for (BlockPos at : new BlockPos[]{blockPosition(), next}) {
-            open(level, at);
+            if (Vec3.atBottomCenterOf(at).closerThan(position(), 2.2)) {
+                open(level, at);
+            }
         }
         final boolean hurry = order.activity() == Activity.SHELTER || order.activity() == Activity.DEFEND;
-        entityData.set(GESTURE, order.activity() == Activity.WORK && (Job.BUILD.id().equals(job()) || Job.WAREHOUSE.id().equals(job())) ? "carry" : "idle");
-        getMoveControl().setWantedPosition(x, y, z, hurry ? HASTE : PACE);
+        entityData.set(GESTURE, loaded ? "carry" : "idle");
+        getMoveControl().setWantedPosition(x, y, z, hurry ? HASTE : order.activity() == Activity.FREE ? STROLL : PACE);
         getLookControl().setLookAt(x, getEyeY(), z);
         if (++still > STUCK) {
             if (position().distanceTo(last) < 0.6) {
-                // pousse contre un meuble ou un autre habitant : un pas de plus, et il repart
-                moveTo(x, y, z, getYRot(), 0);
-                if (!Route.standable(level, next)) {
+                // pousse contre un meuble ou un autre habitant : un pas de plus, ou un chemin case par case
+                if (position().distanceTo(new Vec3(x, y, z)) < 1.8 && Route.standable(level, next)) {
+                    moveTo(x, y, z, getYRot(), 0);
+                } else {
+                    careful = true;
                     route = null;
                 }
             }
@@ -255,18 +279,26 @@ public final class Resident extends PathfinderMob {
         if (order.bed() != null) {
             final TownPlan.Spot pillow = Residents.pillow((ServerLevel) level(), order.bed());
             if (pillow != null) {
-                setNoGravity(true);
-                turn(pillow.facing());
                 // couche, la tete sur l'oreiller
-                moveTo(pillow.pos().getX() + 0.5, pillow.pos().getY() + 0.5625, pillow.pos().getZ() + 0.5, pillow.facing().toYRot(), 0);
-                entityData.set(GESTURE, "sleep");
+                lie(pillow.pos(), pillow.pos().getY() + 0.5625, pillow.facing());
                 return;
             }
-            entityData.set(GESTURE, "sit");
+        }
+        if ("sleep".equals(order.spot().gesture())) {
+            // pas de lit pour lui : par terre, la tete contre le mur
+            final BlockPos at = order.spot().pos();
+            lie(at, Route.feet((ServerLevel) level(), at), order.spot().facing().getOpposite());
             return;
         }
         turn(order.spot().facing());
         entityData.set(GESTURE, order.spot().gesture());
+    }
+
+    private void lie(BlockPos head, double y, Direction facing) {
+        setNoGravity(true);
+        turn(facing);
+        moveTo(head.getX() + 0.5, y, head.getZ() + 0.5, facing.toYRot(), 0);
+        entityData.set(GESTURE, "sleep");
     }
 
     private void turn(Direction facing) {
@@ -291,7 +323,7 @@ public final class Resident extends PathfinderMob {
         setYRot(facing.toYRot());
         yBodyRot = facing.toYRot();
         final Player near = level.getNearestPlayer(this, 5);
-        if (near != null && ("talk".equals(gesture()) || "idle".equals(gesture()) || "sit".equals(gesture()))) {
+        if (near != null && ("talk".equals(gesture()) || "idle".equals(gesture()))) {
             getLookControl().setLookAt(near);
         }
         final int beat = tickCount % 40;

@@ -13,11 +13,11 @@ public final class Roster {
     public record Person(String id, Job gift) {
     }
 
-    static final String CAPTAIN = "varga", LUMBER = "holt", INN = "mira", GARDENS = "ferren";
+    static final String CAPTAIN = "varga", LUMBER = "holt", INN = "mira", GARDENS = "ferren", COURIER = "vale";
 
     public static final List<Person> ALL = List.of(
             new Person(CAPTAIN, Job.NONE), new Person(LUMBER, Job.LUMBER), new Person(INN, Job.INN), new Person(GARDENS, Job.GARDENS),
-            new Person("vale", Job.LUMBER), new Person("reed", Job.BUILD), new Person("brant", Job.GARDENS), new Person("sorel", Job.LUMBER),
+            new Person(COURIER, Job.COURIER), new Person("reed", Job.BUILD), new Person("brant", Job.GARDENS), new Person("sorel", Job.LUMBER),
             new Person("lowe", Job.WAREHOUSE), new Person("winter", Job.INN), new Person("ashe", Job.GARDENS), new Person("harrow", Job.BUILD),
             new Person("pike", Job.LUMBER), new Person("crane", Job.GARDENS));
 

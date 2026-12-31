@@ -54,6 +54,7 @@ LINES = {
     "job_inn": (("Essuie tes bottes.", "Wipe your boots."), ("Il reste du chaud, si tu veux.", "There is something hot left, if you like."), ("Une chambre pour chacun. Tu te rends compte ?", "A room for everyone. Can you imagine?")),
     "job_gardens": (("Marche entre les rangs, s'il te plaît.", "Walk between the rows, please."), ("Encore un peu et on pourra moissonner.", "A little longer and we can harvest."), ("La terre est bonne. Bizarre, mais bonne.", "The soil is good. Strange, but good.")),
     "job_warehouse": (("Pose ça là. Non, là. Voilà, tu apprends.", "Put it there. No, there. See, you are learning."), ("Tout est compté. Même ce que tu viens de reprendre.", "Everything is counted. Even what you just took back."), ("Une ville, c'est d'abord un endroit où l'on garde des choses pour demain.", "A town is first of all a place where you keep things for tomorrow.")),
+    "job_courier": (("Pardon, pardon. J'ai une tournée à finir.", "Sorry, sorry. I have a round to finish."), ("Je connais chaque pavé de cette ville. Surtout ceux qui bougent.", "I know every paving stone in this town. Mostly the loose ones."), ("Laisse, je m'en charge. C'est pour ça qu'on m'a gardé.", "Leave it, I'll take it. That is what they keep me for.")),
     "job_build": (("Tiens-moi ça une seconde. Non ? Bon.", "Hold this for a second. No? Fine."), ("Ça penche un peu. Ça a toujours penché un peu.", "It leans a bit. It always leaned a bit."), ("Repasse demain, tu ne reconnaîtras pas la rue.", "Come back tomorrow, you won't know this street.")),
     "eat": (("Assieds-toi, il y en a pour tout le monde.", "Sit down, there is enough for everyone."), ("Mira dit que c'est du poisson. Je n'ai rien demandé.", "Mira says it's fish. I didn't ask."), ("Un repas à l'heure. J'avais oublié ce que c'est.", "A meal on time. I had forgotten what that is.")),
     "free": (("Quand le ciel est comme ça, on se croirait presque en vacances.", "When the sky is like this, it almost feels like a holiday."), ("La faille a l'air de dormir, ce soir.", "The rift seems asleep tonight."),
@@ -63,6 +64,8 @@ JOURNAL = {
     "arrived_holt": ("%s arrive par la route du nord, sa hache sur l'épaule.", "%s arrives by the northern road, axe on shoulder."),
     "arrived_mira": ("%s a suivi l'odeur du bois coupé. Les cuisines ont quelqu'un.", "%s followed the smell of cut wood. The kitchens have someone."),
     "arrived_ferren": ("%s demande où est la terre. On lui montre les jardins.", "%s asks where the soil is. We show the gardens."),
+    "arrived_vale": ("%s connaît tous les raccourcis. Les récoltes rentreront toutes seules, ou presque.", "%s knows every shortcut. The harvests will come in by themselves, or nearly."),
+    "heap_full": ("Plus de place pour les récoltes : %s. Quelqu'un doit les rapporter.", "No room left for the harvest: %s. Someone must bring it in."),
     "arrived_sailor": ("%s a vu nos lumières et nous rejoint.", "%s saw our lights and joins us."),
     "opened": ("Ouvert : %s. On y travaille de nouveau.", "Open: %s. People work there again."), "rebuilt": ("Rebâti : %s. On ne voit plus la ruine.", "Rebuilt: %s. The ruin is gone."),
     "airship_1": ("On balaie le pont arrière de l'Albatros. Il y aura une table, et des places autour.", "The aft deck of the Albatros is being swept. There will be a table, and seats around it."),
@@ -85,6 +88,7 @@ NOTICES = {"town_opened": ("Quartier rouvert : %s", "District reopened: %s"), "t
            "town_hungry": ("La ville a faim : la réserve est vide", "The town is hungry: the stores are empty"),
            "town_arrival": ("%s rejoint la ville", "%s joins the town"), "town_arrival_varga": ("%s est de retour : salle du conseil en haut du dirigeable", "%s is back: council hall up in the airship"), "town_nobody": ("Personne ne tient encore le registre", "Nobody keeps the ledger yet"),
            "town_stored_wood": ("Bois mis en réserve : %s", "Timber stored: %s"), "town_stored_stone": ("Pierre mise en réserve : %s", "Stone stored: %s"), "town_stored_food": ("Vivres mis en réserve : %s", "Food stored: %s"),
+           "town_carry": ("À rapporter à la réserve : %s", "Bring to the stores: %s"), "town_carry_none": ("Rien à emporter pour l'instant", "Nothing to carry for now"), "town_heap_full": ("Récoltes à rapporter : %s", "Harvest waiting: %s"),
            "town_store_full": ("La réserve est pleine : %s", "The stores are full: %s"),
            "town_stored_metal": ("Métal mis en réserve : %s", "Metal stored: %s"), "town_stored_canvas": ("Toile mise en réserve : %s", "Canvas stored: %s")}
 SCREEN = {
@@ -109,22 +113,24 @@ SCREEN = {
     "gift_for": ("Doué pour : %s", "Gifted for: %s"), "mouths": ("Chacun mange un vivre par cycle.", "Everyone eats one food per cycle."), "shortage": ("La ville a faim : tout ralentit.", "The town is hungry: everything slows down."),
     "beds_short": ("Il manque des lits : le moral baisse.", "Beds are missing: morale drops."), "fine": ("Un lit et un repas pour chacun.", "A bed and a meal for everyone."),
     "new_pages": ("%s nouvelles depuis ta dernière visite", "%s entries since your last visit"), "no_pages": ("Rien d'écrit pour l'instant.", "Nothing written yet."),
+    "pile": ("Récoltes à rapporter", "Harvest to bring in"), "pile_take": ("Clic : tout prendre", "Click: take it all"),
+    "waiting": ("À rapporter : %1$s sur %2$s", "To bring in: %1$s of %2$s"), "waiting_full": ("Plus de place : va chercher les récoltes", "No room left: fetch the harvest"),
     "rights_all": ("Réserve gérée par tous", "Stores run by everyone"), "rights_some": ("Réserve gérée par les opérateurs et leurs élus", "Stores run by operators and those they chose")}
-JOBS = {"none": ("Sans poste", "No post"), "lumber": ("Site de coupe", "Lumber camp"), "inn": ("Auberge", "Inn"), "gardens": ("Jardins", "Gardens"), "warehouse": ("Entrepôt", "Warehouse"), "build": ("Chantiers", "Building sites"), "captain": ("Registre", "Ledger")}
+JOBS = {"none": ("Sans poste", "No post"), "lumber": ("Site de coupe", "Lumber camp"), "inn": ("Auberge", "Inn"), "gardens": ("Jardins", "Gardens"), "warehouse": ("Entrepôt", "Warehouse"), "courier": ("Coursier", "Courier"), "build": ("Chantiers", "Building sites"), "captain": ("Registre", "Ledger")}
 ACTS = {"work": ("Travail", "Work"), "eat": ("Repas", "Meals"), "free": ("Temps libre", "Free time"), "sleep": ("Sommeil", "Sleep"), "defend": ("Au combat", "Fighting"), "shelter": ("À l'abri", "Sheltering"), "rest": ("En convalescence", "Recovering")}
 GIVES = {"warehouse": ("la place", "storage"), "lumber": ("le bois", "timber"), "inn": ("les lits", "beds"), "gardens": ("les vivres", "food"), "port": ("les départs", "journeys"), "quarry": ("la pierre", "stone"), "artisans": ("les outils", "tools"), "watch": ("les gardes", "guards"),
          "market": ("les échanges", "trade"), "chapel": ("les soins", "care"), "observatory": ("les cartes", "charts")}
 SHORT = {"warehouse": ("ENTREPÔT", "WAREHOUSE"), "airship": ("ALBATROS", "ALBATROS"), "lumber": ("SITE DE COUPE", "LUMBER CAMP"), "inn": ("AUBERGE", "INN"), "gardens": ("JARDINS", "GARDENS"), "port": ("PORT", "HARBOR"), "quarry": ("CARRIÈRE", "QUARRY"), "artisans": ("ARTISANS", "CRAFTSMEN"), "watch": ("GUET", "WATCH"),
          "market": ("MARCHÉ", "MARKET"), "chapel": ("CHAPELLE", "CHAPEL"), "observatory": ("OBSERVATOIRE", "OBSERVATORY")}
-EFFECTS = {"airship_1": ("Le refuge, la réserve et la salle du conseil. Il se répare tout seul quand la ville avance.", "The refuge, the stores and the council hall. It repairs itself as the town grows."),
-           "airship_2": ("Trois cabines pour les chefs, et tous les étages remis en état.", "Three cabins for the chiefs, and every deck put right."),
+EFFECTS = {"airship_1": ("Le refuge, la salle du conseil et un poste de coursier, qui rapporte les récoltes. Il se répare tout seul quand la ville avance.", "The refuge, the council hall and a courier post, to bring the harvests in. It repairs itself as the town grows."),
+           "airship_2": ("Trois cabines pour les chefs, un second coursier, et tous les étages remis en état.", "Three cabins for the chiefs, a second courier, and every deck put right."),
            "airship_3": ("Toile neuve, laiton poli : l'Albatros tel qu'il était avant la faille.", "New canvas, polished brass: the Albatros as it was before the rift."),
-           "lumber_1": ("Trois places de bûcheron, et du bois à chaque cycle.", "Three woodcutting posts, and timber every cycle."),
+           "lumber_1": ("Trois places de bûcheron, et du bois à rapporter à chaque cycle.", "Three woodcutting posts, and timber to bring in every cycle."),
            "lumber_2": ("La scierie tourne : cinq places, deux fois plus de bois chacun.", "The sawmill runs: five posts, twice the timber each."),
            "inn_1": ("Six lits et une cuisine : d'autres pourront rester.", "Six beds and a kitchen: others can stay."), "inn_2": ("Douze lits au lieu de six, et une place de plus en cuisine.", "Twelve beds instead of six, and one more kitchen post."),
            "warehouse_1": ("Place pour 400 de chaque au lieu de 150. On peut y reprendre des matériaux.", "Room for 400 of each instead of 150. Materials can be taken back."),
            "warehouse_2": ("Place pour 999 de chaque, et un second magasinier : les récoltes rendent plus.", "Room for 999 of each, and a second keeper: harvests yield more."),
-           "gardens_1": ("Trois places aux champs : la ville se nourrit seule.", "Three field posts: the town feeds itself."), "gardens_2": ("Cinq places, de meilleures récoltes, et de la toile.", "Five posts, better harvests, and canvas.")}
+           "gardens_1": ("Trois places aux champs : de quoi nourrir la ville, une fois rapporté.", "Three field posts: enough to feed the town, once brought in."), "gardens_2": ("Cinq places, de meilleures récoltes, et de la toile.", "Five posts, better harvests, and canvas.")}
 
 
 def residents():

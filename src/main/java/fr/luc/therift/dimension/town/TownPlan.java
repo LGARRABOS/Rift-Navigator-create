@@ -67,7 +67,12 @@ public final class TownPlan {
 
     private static volatile Map<String, List<Level>> sites = Map.of();
     private static volatile List<Hall> halls = List.of();
+    /** Ou un quartier entasse ce qu'il produit. @param front d'ou on le prend */
+    public record Pile(BoundingBox box, Spot front) {
+    }
+
     private static volatile List<BoundingBox> stock = List.of();
+    private static volatile Map<String, Pile> piles = Map.of();
     private static final Map<String, Works> WORKS = new LinkedHashMap<>();
 
     private TownPlan() {
@@ -104,6 +109,33 @@ public final class TownPlan {
         return stock;
     }
 
+    /** Quartiers qui produisent, et la place de leurs recoltes. */
+    static Map<String, Pile> piles() {
+        return piles;
+    }
+
+    /** Les memes places, chez le client : lues dans le jar, le serveur ne les envoie pas. */
+    public static Map<String, BoundingBox> shownPiles() {
+        return Shown.PILES;
+    }
+
+    private static final class Shown {
+        private static final Map<String, BoundingBox> PILES = new LinkedHashMap<>();
+
+        static {
+            try (Reader in = new java.io.InputStreamReader(TownPlan.class.getResourceAsStream("/data/therift/village/town.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+                for (JsonElement entry : JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("quarters")) {
+                    final JsonArray box = entry.getAsJsonObject().getAsJsonArray("pile");
+                    if (box != null) {
+                        PILES.put(entry.getAsJsonObject().get("id").getAsString(), BoundingBox.fromCorners(pos(box, 0), pos(box, 3)));
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                TheRift.LOGGER.error("Places des recoltes illisibles", e);
+            }
+        }
+    }
+
     static synchronized Works works(ResourceManager manager, String id, int number) {
         return WORKS.computeIfAbsent(id + "_" + number, key -> {
             try (DataInputStream in = new DataInputStream(new GZIPInputStream(manager.open(TheRift.id("village/levels/" + key + ".bin.gz"))))) {
@@ -138,6 +170,7 @@ public final class TownPlan {
         final Map<String, List<Level>> out = new LinkedHashMap<>();
         final List<Hall> ship = new ArrayList<>();
         final List<BoundingBox> bays = new ArrayList<>();
+        final Map<String, Pile> heaps = new LinkedHashMap<>();
         synchronized (TownPlan.class) {
             WORKS.clear();
         }
@@ -152,6 +185,10 @@ public final class TownPlan {
                 final List<Level> levels = new ArrayList<>();
                 quarter.getAsJsonArray("levels").forEach(level -> levels.add(read(level.getAsJsonObject())));
                 out.put(quarter.get("id").getAsString(), List.copyOf(levels));
+                if (quarter.has("pile")) {
+                    final JsonArray box = quarter.getAsJsonArray("pile");
+                    heaps.put(quarter.get("id").getAsString(), new Pile(BoundingBox.fromCorners(pos(box, 0), pos(box, 3)), spot(quarter.getAsJsonArray("front"))));
+                }
                 if (quarter.has("stock")) {
                     quarter.getAsJsonArray("stock").forEach(e -> bays.add(BoundingBox.fromCorners(pos(e.getAsJsonArray(), 0), pos(e.getAsJsonArray(), 3))));
                 }
@@ -161,9 +198,11 @@ public final class TownPlan {
             out.clear();
             ship.clear();
             bays.clear();
+            heaps.clear();
         }
         halls = List.copyOf(ship);
         stock = List.copyOf(bays);
+        piles = Map.copyOf(heaps);
         sites = java.util.Collections.unmodifiableMap(out);
     }
 

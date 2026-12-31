@@ -1,10 +1,14 @@
 package fr.luc.therift.dimension.town;
 
+import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CartographyTableBlock;
 import net.minecraft.world.level.block.CraftingTableBlock;
@@ -16,15 +20,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 
 /**
- * Chemin a pied d'un habitant a travers la ville, bien plus long que ceux de Minecraft : cherche par petits bouts, tick apres tick. Portes de bois
+ * Chemin a pied d'un habitant a travers la ville, bien plus long que ceux de Minecraft : cherche par petits bouts, tick apres tick. Il prefere les rues et les
+ * chemins, et coupe les angles. Portes de bois
  * franchies, cultures contournees, jamais d'eau.
  */
 final class Route {
-    private static final int MOST = 24_000;
+    private static final int MOST = 40_000, STRAIGHT = 12;
+    /** Hors des rues, une case coute plus cher : on suit donc les chemins, sauf si le detour est vraiment long. */
+    private static final double SOIL = 2.4, FIELD = 7, DOOR = 3, EDGE = 0.4;
+    private static final TagKey<Block> SOFT = TagKey.create(Registries.BLOCK, TheRift.id("biome_soil"));
 
     private record Node(BlockPos pos, double cost, double left) {
     }
@@ -35,7 +44,7 @@ final class Route {
     private final Map<BlockPos, Double> costs = new HashMap<>();
     /** Cases a franchir, une fois le chemin trouve. */
     final Deque<BlockPos> steps = new ArrayDeque<>();
-    boolean found, failed;
+    boolean found, failed, straight;
 
     Route(BlockPos start, BlockPos goal) {
         this.goal = goal;
@@ -67,6 +76,9 @@ final class Route {
                 found = true;
                 break;
             }
+            int around = 0;
+            final double here = node.cost + 1;
+            final Map<BlockPos, Double> ways = new HashMap<>();
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 for (int dy = 1; dy >= -2; dy--) {
                     final BlockPos next = node.pos.relative(side).above(dy);
@@ -77,15 +89,21 @@ final class Route {
                     if (dy == 1 && !clear(level, node.pos.above(2)) || dy < 0 && !clear(level, next.above(2)) || dy < -1 && !clear(level, next.above(3))) {
                         continue;
                     }
-                    final double cost = node.cost + 1 + (dy == 0 ? 0 : 0.5) + (level.getBlockState(next.below()).getBlock() instanceof FarmBlock ? 6 : 0);
-                    if (cost < costs.getOrDefault(next, Double.MAX_VALUE)) {
-                        costs.put(next, cost);
-                        from.put(next, node.pos);
-                        open.add(new Node(next, cost, next.distManhattan(goal)));
-                    }
+                    ways.put(next, here + (dy == 0 ? 0 : 0.5) + ground(level, next) - 1);
+                    around++;
                     break;
                 }
             }
+            // au milieu de la rue plutot que contre ses murs
+            final double edge = around < 4 ? EDGE : 0;
+            ways.forEach((next, way) -> {
+                final double cost = way + edge;
+                if (cost < costs.getOrDefault(next, Double.MAX_VALUE)) {
+                    costs.put(next, cost);
+                    from.put(next, node.pos);
+                    open.add(new Node(next, cost, next.distManhattan(goal) * 1.2));
+                }
+            });
         }
         if (done()) {
             open.clear();
@@ -93,6 +111,52 @@ final class Route {
             costs.clear();
         }
         return seen;
+    }
+
+    private static double ground(ServerLevel level, BlockPos pos) {
+        if (level.getBlockState(pos).getBlock() instanceof DoorBlock) {
+            return DOOR;
+        }
+        final BlockState under = level.getBlockState(pos.below());
+        return under.getBlock() instanceof FarmBlock ? FIELD : under.is(SOFT) ? SOIL : 1;
+    }
+
+    /** Coupe les angles : la ou l'on va tout droit sans quitter la rue, il ne reste que le bout de la ligne. */
+    void straighten(ServerLevel level) {
+        final List<BlockPos> all = List.copyOf(steps);
+        steps.clear();
+        for (int i = 0; i < all.size(); ) {
+            steps.add(all.get(i));
+            int far = i + 1;
+            for (int j = i + 2; j < all.size() && j <= i + STRAIGHT && direct(level, all.subList(i, j + 1)); j++) {
+                far = j;
+            }
+            i = far;
+        }
+    }
+
+    private static boolean direct(ServerLevel level, List<BlockPos> part) {
+        final BlockPos a = part.getFirst(), b = part.getLast();
+        double worst = 1;
+        for (BlockPos pos : part) {
+            if (pos.getY() != a.getY() || level.getBlockState(pos).getBlock() instanceof DoorBlock) {
+                return false;
+            }
+            worst = Math.max(worst, ground(level, pos));
+        }
+        final double floor = feet(level, a);
+        final int dx = b.getX() - a.getX(), dz = b.getZ() - a.getZ(), n = 4 * Math.max(Math.abs(dx), Math.abs(dz));
+        BlockPos last = null;
+        for (int i = 0; i <= n; i++) {
+            for (int corner = 0; corner < 4; corner++) {
+                final BlockPos at = BlockPos.containing(a.getX() + 0.5 + (double) dx * i / n + (corner % 2 == 0 ? -0.35 : 0.35), a.getY(), a.getZ() + 0.5 + (double) dz * i / n + (corner < 2 ? -0.35 : 0.35));
+                if (!at.equals(last) && (!standable(level, at) || ground(level, at) > worst || Math.abs(feet(level, at) - floor) > 0.1)) {
+                    return false;
+                }
+                last = at;
+            }
+        }
+        return true;
     }
 
     /** Hauteur de ce qui gene le passage a cette case. */

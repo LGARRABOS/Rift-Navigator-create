@@ -6,6 +6,8 @@ import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.client.Districts.District;
 import fr.luc.therift.dimension.content.ParticleContent;
 import fr.luc.therift.dimension.content.QuarterContent;
+import fr.luc.therift.dimension.town.TownContent;
+import fr.luc.therift.dimension.town.TownPlan;
 import fr.luc.therift.dimension.village.QuarterServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -21,6 +23,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -111,6 +114,41 @@ public final class ServiceSigns {
                 sign(mc, pose, buffers, event, one, at, (float) Mth.clamp((SEEN - far) / 12, 0, 1), far, time);
             }
         }
+        TownPlan.shownPiles().forEach((id, box) -> pile(mc, pose, buffers, event, eye, time, id, box));
+    }
+
+    /** Recoltes qui attendent dans un quartier : l'embleme au-dessus du tas, et de pres ce qu'il faut en faire. */
+    private static void pile(Minecraft mc, PoseStack pose, MultiBufferSource.BufferSource buffers, RenderLevelStageEvent event, Vec3 eye, float time, String quarter, BoundingBox box) {
+        final District one = Districts.all().stream().filter(d -> d.id.equals(quarter)).findFirst().orElse(null);
+        final Vec3 at = new Vec3((box.minX() + box.maxX() + 1) / 2.0, box.minY(), (box.minZ() + box.maxZ() + 1) / 2.0).subtract(eye);
+        final double far = at.length();
+        if (one == null || one.isSilent() || one.state().isTaken() || far > SEEN || BlockPos.betweenClosedStream(box).noneMatch(p -> mc.level.getBlockState(p).is(TownContent.STOCK.get()))) {
+            return;
+        }
+        pose.pushPose();
+        final float size = (float) (0.8 * Mth.clamp(far / 16, 1, 2.2)), h = size / 2;
+        pose.translate(at.x, at.y + 2.5 + h + Mth.sin(time * 0.07f) * 0.06, at.z);
+        pose.mulPose(event.getCamera().rotation());
+        emblem(pose, buffers, one, h, (int) (Mth.clamp((SEEN - far) / 12, 0, 1) * 255) << 24 | one.color);
+        if (far < READ) {
+            final float near = (float) Mth.clamp((READ - far) / 2, 0, 1);
+            pose.translate(0, h + 0.4, 0);
+            pose.scale(0.021f, -0.021f, 0.021f);
+            line(mc.font, pose, buffers, Component.translatable("town.therift.screen.pile"), 0, PALE, near);
+            line(mc.font, pose, buffers, Component.translatable("town.therift.screen.pile_take"), 11, READY, near);
+            buffers.endBatch();
+        }
+        pose.popPose();
+    }
+
+    private static void emblem(PoseStack pose, MultiBufferSource.BufferSource buffers, District one, float h, int argb) {
+        final RenderType type = RenderType.entityTranslucentEmissive(one.emblem());
+        final VertexConsumer out = buffers.getBuffer(type);
+        corner(pose, out, -h, -h, 0, 1, argb);
+        corner(pose, out, h, -h, 1, 1, argb);
+        corner(pose, out, h, h, 1, 0, argb);
+        corner(pose, out, -h, h, 0, 0, argb);
+        buffers.endBatch(type);
     }
 
     private static void sign(Minecraft mc, PoseStack pose, MultiBufferSource.BufferSource buffers, RenderLevelStageEvent event, District one, Vec3 at, float alpha, double far, float time) {
@@ -131,15 +169,8 @@ public final class ServiceSigns {
         final float size = (float) (0.9 * Mth.clamp(far / 16, 1, 2.2));
         pose.translate(at.x, at.y + (whole(one) ? 2.6 : 2.15) + size / 2 + Mth.sin(time * 0.07f) * 0.06, at.z);
         pose.mulPose(event.getCamera().rotation());
-        final RenderType type = RenderType.entityTranslucentEmissive(one.emblem());
-        final VertexConsumer out = buffers.getBuffer(type);
-        final int argb = (int) (alpha * 255) << 24 | color;
         final float h = size / 2;
-        corner(pose, out, -h, -h, 0, 1, argb);
-        corner(pose, out, h, -h, 1, 1, argb);
-        corner(pose, out, h, h, 1, 0, argb);
-        corner(pose, out, -h, h, 0, 0, argb);
-        buffers.endBatch(type);
+        emblem(pose, buffers, one, h, (int) (alpha * 255) << 24 | color);
         if (far < READ) {
             final float near = (float) Mth.clamp((READ - far) / 2, 0, 1);
             pose.translate(0, h + 0.62, 0);
