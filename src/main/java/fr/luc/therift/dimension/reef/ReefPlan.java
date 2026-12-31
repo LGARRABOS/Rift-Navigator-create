@@ -60,14 +60,15 @@ public final class ReefPlan {
     public final Lesson[] lessons = new Lesson[4];
     /** Bouches des deux premieres salles, sous le plafond : l'eau en tombe et monte dans la salle. Salle des colonnes : une par vanne, meme ordre. */
     public final List<List<BlockPos>> spouts = List.of(new ArrayList<>(), new ArrayList<>());
-    /** Trappes des rigoles au-dessus de chaque roue, dans l'ordre ou elles s'ouvrent. */
-    public final List<List<BlockPos>> jets = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    /** Statues de la salle des canaux ; machine et epreuves de la zone des roues. */
+    final ReefStones.Plan stones = new ReefStones.Plan();
+    final ReefMill.Plan mill = new ReefMill.Plan();
     /** Sceaux des alcoves secretes, un par aile ; coffre des gardiens. */
     public final BlockPos[] seals = new BlockPos[4];
     public BlockPos guardians;
-    /** Rideaux et vannes de la salle des canaux, roues et vannes de la salle des roues ; conduit de l'ecluse, du bas vers le haut. */
+    /** Rideaux de la salle des canaux ; conduit de l'ecluse, du bas vers le haut. */
     public final List<List<BlockPos>> curtains = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-    public final List<BlockPos> curtainValves = new ArrayList<>(), wheels = new ArrayList<>(), wheelValves = new ArrayList<>(), well = new ArrayList<>();
+    public final List<BlockPos> well = new ArrayList<>();
     /** Les trois bassins de l'ecluse, leurs vannes, et la hauteur d'eau que montre la mosaique. */
     public final List<List<BlockPos>> basins = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     public final List<BlockPos> basinValves = new ArrayList<>();

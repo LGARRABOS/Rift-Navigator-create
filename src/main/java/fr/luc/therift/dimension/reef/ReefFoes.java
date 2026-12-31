@@ -27,14 +27,14 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Monstres du donjon (Luc, 30 decembre 2026 : « manque de creatures hostiles ») : places partout ou un joueur peut marcher, ils reviennent
- * quand personne n'est passe depuis {@link #RETURN}. Tires de la graine du site, sans toucher aux blocs : un donjon deja bati en profite.
+ * quand personne n'est passe depuis {@link #RETURN}. Deux fois moins nombreux depuis le 31 decembre 2026 (Luc : « y en a trop maintenant »). Tires de la graine du site, sans toucher aux blocs : un donjon deja bati en profite.
  */
 final class ReefFoes {
     static final ResourceLocation CRAB = TheRift.id("moss_crab"), JAR = TheRift.id("spitting_jar"), MORAY = TheRift.id("rift_moray"),
             SPEAR = TheRift.id("spear_fish"), URCHIN = TheRift.id("rolling_urchin");
     private static final String HOME = "therift_reef_home";
     /** Ticks sans joueur a proximite avant qu'une place vide soit reprise. */
-    private static final int RETURN = 12000, NEAR = 28, AWAY = 48;
+    private static final int RETURN = 24000, NEAR = 28, AWAY = 48;
 
     private ReefFoes() {
     }
@@ -44,10 +44,10 @@ final class ReefFoes {
     private enum Zone { VILLAGE, GARDENS, CANALS, WHEELS, DROWNED, LEDGES, LAKE }
 
     /** Nids de crabes, jarres et murenes de plus dans chaque zone, distance entre deux rencontres, groupes d'oursins, poissons-lances. */
-    private static final int[][] SHARE = {{16, 18, 0, 13, 9, 0}, {6, 7, 0, 10, 4, 0}, {3, 4, 6, 8, 4, 0}, {3, 4, 6, 8, 4, 0}, {5, 0, 12, 7, 3, 12},
-            {0, 8, 0, 12, 4, 0}, {7, 8, 0, 9, 5, 0}};
+    private static final int[][] SHARE = {{7, 8, 0, 20, 4, 0}, {3, 3, 0, 15, 2, 0}, {1, 2, 3, 12, 2, 0}, {1, 2, 3, 12, 2, 0}, {2, 0, 5, 10, 2, 6},
+            {0, 4, 0, 18, 2, 0}, {3, 4, 0, 14, 2, 0}};
     /** Poissons-lances du grand lac, tant qu'il en reste. */
-    private static final int LAKE_SPEARS = 14;
+    private static final int LAKE_SPEARS = 7;
 
     static void place(ReefPlan plan, ReefWall fence, long seed) {
         final Map<Zone, List<BlockPos>> floors = new HashMap<>();
@@ -87,7 +87,7 @@ final class ReefFoes {
                     } else {
                         nests--;
                     }
-                    int left = rolls ? 1 + random.nextInt(2) : 2 + random.nextInt(3);
+                    int left = rolls ? 1 : 1 + random.nextInt(3);
                     for (int[] o : new int[][]{{0, 0}, {2, 1}, {-1, 2}, {-2, -1}, {1, -2}}) {
                         final BlockPos q = p.offset(o[0], 0, o[1]);
                         if (left > 0 && reached.contains(q)) {
@@ -298,6 +298,12 @@ final class ReefFoes {
             }
         }
         final long now = level.getGameTime();
+        // places retirees du plan depuis : leurs occupants s'en vont, meme dans un donjon deja bati
+        for (Vec3 p : players) {
+            final Vec3 at = Vec3.atCenterOf(site.toWorld(BlockPos.containing(p)));
+            level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(at, at).inflate(AWAY),
+                    m -> m.getPersistentData().contains(HOME) && !plan.mobs.containsKey(BlockPos.of(m.getPersistentData().getLong(HOME)))).forEach(Entity::discard);
+        }
         plan.mobs.forEach((at, type) -> {
             double near = 1e9;
             boolean close = false;

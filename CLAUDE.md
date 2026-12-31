@@ -1394,9 +1394,17 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        `RollingUrchin` (gonfle, tire ses piquants en couronne, nu et fragile ensuite). Modèles et clips du fil des créatures.
      - **Piège** : `isNoGravity()` est lu pendant la sauvegarde des entités ; y lire un bloc du monde fige le serveur à l'arrêt.
      - Jarres : elles ne visent personne en Créatif ; repos, coup, crachat et mort sont maintenant des clips (`ReefDungeonClient`).
-     - Énigmes : colonnes (`ReefLessons.columns`, cinq chutes montrées dans un ordre, à refermer dans le même) ; roues (`ReefWorks`, `NEED` {1,2,3} : chaque vanne passe des jets à la roue suivante) ; courants
-       (`CURTAIN_MASKS`, quatre vannes dont deux entre les courants) ; bassins de l'écluse (`BASIN_MASKS`, au moins quatre tours) ; salle noyée (`ReefDive`, trois vannes en 32 s, anneaux du pilier central =
+     - Énigmes : colonnes (`ReefLessons.columns`, cinq chutes montrées dans un ordre, à refermer dans le même) ; roues et courants (refaits le 31 décembre, voir plus bas) ; bassins de l'écluse (`BASIN_MASKS`, au moins quatre tours) ; salle noyée (`ReefDive`, trois vannes en 32 s, anneaux du pilier central =
        vannes tenues, poches d'air sous les toits) ; rocher annoncé par un grondement, tombé d'une galerie au-dessus de la porte, mur fissuré en face.
+     - **Salles des canaux et de la grande roue refaites (31 décembre 2026, Luc : « c'est juste appuyer sur des valves au hasard » ; principes choisis par lui sur dessins ; vues et résolues avec un vrai
+       client dans le cloud, pas encore jouées par lui ; `/rift reef rebuild` obligatoire sur une île explorée, sinon ces deux passages restent simplement ouverts)** :
+       - Canaux (`ReefStones`, remplace `CURTAIN_MASKS`) : trois statues (`reef_statue`, 2 x 2 x 2, un seul bloc porte le dessin) à pousser d'un clic dans trois bouches ; chacune arrête sa chute. On ne tire
+         pas, les statues ne passent pas les canaux, la cloche de l'entrée remet tout. 21 poussées au moins (solveur).
+       - Grande roue (`ReefMill`, remplace `NEED`) : mur d'engrenages, cinq axes, trois roues, une seule solution ({0,4,2,3,0}) ; chaque clic essaie la roue suivante. Les roues sont un état du donjon, jamais des
+         objets. Elles se gagnent dans trois salles : contrepoids (jarres portées une à la fois), ponts tournants (cinq vannes, douze tours ; sans pont, le bassin aspire tout joueur en l'air, `drawDown`), bassins
+         de 5 et 3 mesures pour en peser 4. La leçon du rocher ne change pas.
+       - `ReefMoves` : pièces mobiles en `block_display` ; les vrais blocs sont remis à l'arrivée ou à l'arrêt.
+       - Monstres divisés par plus de deux (118 places, retour au bout de 20 min) : Luc en trouvait trop. Aucune reconstruction nécessaire ; une créature dont la place a disparu est retirée.
      - L'eau d'une salle arrive par des grilles du plafond et monte par quarts de bloc (`rise`, `drain`). 37 vannes contrôlées sur le plan, aucune ne touche un bloc.
      - Cinématiques des vannes, du lac et du gong : elles ne se jouaient qu'une fois par joueur, donc jamais dans un donjon refait ni dans un second, et pas depuis la première vanne (à 121 blocs du milieu, limite 110).
        Elles arrivent une fois par donjon : plus de filtre « déjà vue », limite 160.

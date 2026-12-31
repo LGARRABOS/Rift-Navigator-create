@@ -44,7 +44,7 @@ final class ReefGates {
     /** Une porte preparee que rien n'ouvre redevient une vraie porte (ticks). */
     private static final int PATIENCE = 800;
     private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-    private static final String TAG = "therift_gate";
+    static final String TAG = "therift_gate";
     /** Retrait des faces libres : dans le mur, elles seraient sinon confondues avec les siennes. */
     private static final float INSET = 0.0075f;
 

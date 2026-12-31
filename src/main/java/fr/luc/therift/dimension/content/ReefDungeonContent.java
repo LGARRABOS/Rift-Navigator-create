@@ -97,6 +97,12 @@ public final class ReefDungeonContent {
                     .isValidSpawn((s, l, p, e) -> false));
     public static final DeferredBlock<ValveBlock> VALVE = block("reef_valve", ValveBlock::new, bronze().noOcclusion());
     public static final DeferredBlock<WheelBlock> WHEEL = block("reef_wheel", WheelBlock::new, bronze().noOcclusion());
+    /** Zone des roues (31 decembre 2026) : roue dentee, jarre d'eau qui sert de poids, tige de bronze. */
+    public static final DeferredBlock<GearBlock> GEAR = block("reef_gear", GearBlock::new, bronze().noOcclusion());
+    public static final DeferredBlock<Block> AMPHORA = block("reef_amphora", AmphoraBlock::new, bronze().sound(SoundType.DECORATED_POT).noOcclusion());
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> ROD = block("reef_rod", RodBlock::new, bronze().noOcclusion());
+    /** Statue a pousser de la salle des canaux (31 decembre 2026) : deux blocs de cote ; un des huit porte tout le dessin. */
+    public static final DeferredBlock<StatueBlock> STATUE = block("reef_statue", StatueBlock::new, stone().noOcclusion());
     public static final DeferredBlock<BellBlock> BELL = block("tide_bell", BellBlock::new,
             bronze().noOcclusion().lightLevel(s -> s.getValue(BellBlock.READY) ? 12 : 2));
     public static final DeferredBlock<GongBlock> GONG = block("reef_gong", GongBlock::new, bronze().noOcclusion());
@@ -107,6 +113,9 @@ public final class ReefDungeonContent {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WheelEntity>> WHEEL_BE = ENTITIES.register("reef_wheel",
             () -> BlockEntityType.Builder.of(WheelEntity::new, WHEEL.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GearEntity>> GEAR_BE = ENTITIES.register("reef_gear",
+            () -> BlockEntityType.Builder.of(GearEntity::new, GEAR.get()).build(null));
 
     private ReefDungeonContent() {
     }
@@ -224,6 +233,85 @@ public final class ReefDungeonContent {
     public static class WheelEntity extends BlockEntity {
         public WheelEntity(BlockPos pos, BlockState state) {
             super(WHEEL_BE.get(), pos, state);
+        }
+    }
+
+    /** Axe d'un mur d'engrenages et la roue dentee qu'il porte ; dessinee par {@code client/ReefGearRenderer}. */
+    public static class GearBlock extends Facing implements EntityBlock {
+        /** Rayon de la roue ; 0, axe nu. */
+        public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, 4);
+        /** 0, arretee ; 1 et 2, un sens et l'autre ; 3, coincee : elle force. */
+        public static final IntegerProperty SPIN = IntegerProperty.create("spin", 0, 3);
+
+        public GearBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(SIZE, 3).setValue(SPIN, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(SIZE, SPIN);
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new GearEntity(pos, state);
+        }
+    }
+
+    public static class GearEntity extends BlockEntity {
+        public GearEntity(BlockPos pos, BlockState state) {
+            super(GEAR_BE.get(), pos, state);
+        }
+    }
+
+    public static class StatueBlock extends Block {
+        public static final BooleanProperty MAIN = BooleanProperty.create("main");
+
+        public StatueBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(MAIN, true));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(MAIN);
+        }
+
+        @Override
+        protected RenderShape getRenderShape(BlockState state) {
+            return state.getValue(MAIN) ? RenderShape.MODEL : RenderShape.INVISIBLE;
+        }
+    }
+
+    public static class AmphoraBlock extends Block {
+        private static final VoxelShape SHAPE = box(2, 0, 2, 14, 16, 14);
+
+        public AmphoraBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+    }
+
+    public static class RodBlock extends net.minecraft.world.level.block.RotatedPillarBlock {
+        private static final VoxelShape X = box(0, 6, 6, 16, 10, 10), Y = box(6, 0, 6, 10, 16, 10), Z = box(6, 6, 0, 10, 10, 16);
+
+        public RodBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return switch (state.getValue(AXIS)) {
+                case X -> X;
+                case Y -> Y;
+                default -> Z;
+            };
         }
     }
 

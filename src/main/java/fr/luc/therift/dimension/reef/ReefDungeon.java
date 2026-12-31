@@ -2365,7 +2365,7 @@ public final class ReefDungeon {
         }
 
         void crabs(int a, int h, int b) {
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 2; i++) {
                 plan.mobs.put(pos(a + i * 2 - 2, h, b + i % 2 * 2), TheRift.id("moss_crab"));
             }
         }
@@ -2389,26 +2389,19 @@ public final class ReefDungeon {
     /** Premier etage : deux aqueducs superposes, trois courants a couper, une salle ou l'on ferme cinq chutes dans l'ordre pendant que l'eau monte. */
     private void canals(Wing w) {
         w.shape(0);
-        aqueduct(w, 11, 20, true);
+        aqueduct(w, 5, 20, true);
         aqueduct(w, 26, 12, false);
-        w.pond(0, 35, 22, 24);
-        // trois courants coupent la salle devant la porte du fond ; chaque vanne en change plusieurs, et deux d'entre elles sont entre les courants
+        // trois chutes coupent la salle devant la porte du fond ; chacune sort d'une bouche ou l'on pousse une statue (voir ReefStones)
         for (int i = 0; i < 3; i++) {
-            w.curtain(plan.curtains.get(i), 0, 25, 7, 27 + i * 3);
-        }
-        for (int a = 0; a <= 25; a++) {
-            for (int i = 0; i < 3; i++) {
-                w.put(a, 8, 27 + i * 3, chiseled);
+            w.curtain(plan.curtains.get(i), 0, 25, 7, 29 + i * 2);
+            for (int a = 0; a <= 25; a++) {
+                w.put(a, 8, 29 + i * 2, chiseled);
             }
         }
-        w.fill(26, 26, 1, 8, 25, 35, bricks);
-        w.fill(27, 35, 1, 8, 25, 25, bricks);
-        w.smallValve(plan.curtainValves, 6, 19, w.towardB.getOpposite());
-        w.smallValve(plan.curtainValves, 20, 19, w.towardB.getOpposite());
-        w.smallValve(plan.curtainValves, 21, 29, w.towardB.getOpposite());
-        w.smallValve(plan.curtainValves, 4, 32, w.towardB.getOpposite());
+        w.fill(26, 26, 1, 8, 27, 35, bricks);
+        w.fill(27, 35, 1, 8, 27, 27, bricks);
+        stones(w);
         w.bars("canals", 7, 9, 1, 4, 36, 36);
-        w.crabs(20, 1, 6);
         w.crabs(30, 1, 16);
         // salles : barque, rideau et son secret, puits aux quatre piles, cascade et jarre
         w.pond(1, 15, 44, 49);
@@ -2472,87 +2465,93 @@ public final class ReefDungeon {
         }
     }
 
-    /** Rigole de la roue {@code wheel} : fond a la hauteur {@code h}, du mur jusqu'a {@code end}, trappes de bronze aux rangs donnes. */
-    private void trough(Wing w, int wheel, int h, int b, int end, int... holes) {
-        for (int a = end; a <= 36; a++) {
-            for (int side = -1; side <= 1; side++) {
-                w.put(a, h, b + side, chiseled);
-                w.put(a, h + 1, b + side, side == 0 && a > end ? water : mossy);
-            }
-        }
-        w.put(37, h + 1, b, smooth);
-        for (int a = end + 1; a < 35 && h < 24; a += 5) {
-            for (int side = -1; side <= 1; side += 2) {
-                w.fill(a, a, h + 2, w.top - 1, b + side, b + side, trim);
-            }
-        }
-        for (int a : holes) {
-            w.put(a, h, b, bronze);
-            plan.jets.get(wheel).add(w.pos(a, h, b));
-            for (int k = 1; k <= h; k++) {
-                plan.dynamic.add(w.pos(a, k, b));
-            }
-        }
-    }
-
-    /** Deuxieme etage : la grande roue de 24 blocs, six jets d'eau a partager entre trois roues, puis la boule et le mur fissure. */
-    private void wheels(Wing w) {
-        w.shape(0);
-        w.pond(0, 35, 12, 20);
-        final Direction across = w.towardB;
-        for (int[] q : new int[][]{{29, 4, 27, 3}, {27, 6, 31, 5}, {17, 13, 14, 11}}) {
-            final BlockPos p = w.pos(q[0], q[1], q[2]);
-            plan.set(p.getX(), p.getY(), p.getZ(), ReefDungeonContent.WHEEL.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, across)
-                    .setValue(ReefDungeonContent.WheelBlock.TURNING, false).setValue(ReefDungeonContent.WheelBlock.SIZE, q[3]));
-            plan.wheels.add(p);
-            plan.dynamic.add(p);
-            for (int side = -1; side <= 1; side += 2) {
-                for (int h = 1; h <= q[1]; h++) {
-                    w.put(q[0], h, q[2] + side * (q[3] > 8 ? 4 : 2), h == q[1] ? bronze : h % 6 == 4 ? lamp : pillar);
+    /** Damier des statues : cases de deux blocs, de la bouche (au fond) vers l'entree. */
+    private void stones(Wing w) {
+        final List<BlockPos> cells = plan.stones.cells;
+        for (int y = 0; y < ReefStones.DEEP; y++) {
+            for (int x = 0; x < ReefStones.WIDE; x++) {
+                final int a = 2 + 2 * x, b = 25 - 2 * y;
+                final char c = ReefStones.at(x + y * ReefStones.WIDE);
+                final BlockPos p = w.pos(a, 1, b), q = w.pos(a + 1, 1, b + 1);
+                cells.add(new BlockPos(Math.min(p.getX(), q.getX()), p.getY(), Math.min(p.getZ(), q.getZ())));
+                if (c == '~') {
+                    w.pond(a, a + 1, b, b + 1);
+                    continue;
+                }
+                w.fill(a, a + 1, 0, 0, b, b + 1, c == 'x' ? grille : c == '#' ? smooth : (x + y) % 2 == 0 ? tiles : paving);
+                if (c == '#') {
+                    // au fond, un mur bas entre les bouches ; ailleurs, des colonnes
+                    w.fill(a, a + 1, 1, y == 0 ? 2 : 3, b, b + 1, y == 0 ? bricks : pillar);
+                    w.fill(a, a + 1, y == 0 ? 3 : 4, y == 0 ? 3 : 4, b, b + 1, y == 0 ? smooth : chiseled);
+                } else {
+                    for (int k = 0; k < 8; k++) {
+                        plan.dynamic.add(w.pos(a + (k & 1), 1 + (k >> 2), b + (k >> 1 & 1)));
+                    }
+                    if (c == 'O') {
+                        w.fill(a, a + 1, 1, 2, b, b + 1, ReefStones.stone(false)); // ReefStones.place choisit celui qui porte le dessin
+                    }
+                }
+                if (c == 'x') {
+                    // conduit de la bouche a sa chute : la premiere bouche nourrit la chute la plus proche
+                    final int fall = 29 + 2 * ((x - 2) / 3);
+                    w.fill(a, a + 1, 0, 0, b + 2, b + 2, grille);
+                    w.fill(a, a + 1, 1, 9, b + 2, b + 2, trim);
+                    w.fill(a, a + 1, 9, 9, b + 3, fall, trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
                 }
             }
         }
-        // rigoles suspendues, nourries par le mur : quatre trappes chacune, les premieres au-dessus des pales, les autres a cote
-        trough(w, 0, 10, 27, 29, 30, 33, 34, 35);
-        trough(w, 1, 14, 31, 27, 28, 30, 33, 34);
-        trough(w, 2, 24, 14, 21, 22, 24, 26, 30);
-        // l'eau retombe dans deux caniveaux qui rejoignent le grand canal
-        w.pond(29, 35, 27, 27);
-        w.pond(27, 35, 31, 31);
-        w.pond(35, 35, 21, 31);
-        w.smallValve(plan.wheelValves, 29, 23, w.towardB.getOpposite());
-        w.smallValve(plan.wheelValves, 19, 31, w.towardB.getOpposite());
-        w.smallValve(plan.wheelValves, 17, 23, w.towardB.getOpposite());
-        // plates-formes suspendues
-        for (int[] q : new int[][]{{31, 6, 10}, {4, 30, 7}}) {
-            w.fill(q[0] - 2, q[0] + 2, q[2], q[2], q[1] - 2, q[1] + 2, plank);
-            w.fill(q[0], q[0], q[2] + 1, 25, q[1], q[1], bronze);
+        w.put(25, 1, 11, chiseled);
+        w.put(25, 2, 11, ReefDungeonContent.BELL.get().defaultBlockState());
+        plan.stones.bell = w.pos(25, 2, 11);
+        plan.dynamic.add(plan.stones.bell);
+    }
+
+    private BlockPos gear(Wing w, int a, int h, int b, Direction facing, int size) {
+        final BlockPos p = w.pos(a, h, b);
+        plan.set(p.getX(), p.getY(), p.getZ(), ReefDungeonContent.GEAR.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing)
+                .setValue(ReefDungeonContent.GearBlock.SIZE, size));
+        plan.dynamic.add(p);
+        return p;
+    }
+
+    private BlockPos tap(Wing w, int a, int h, int b) {
+        w.fill(a, a, 1, h - 1, b, b, pillar);
+        final BlockPos p = w.pos(a, h, b);
+        return valve(p.getX(), p.getY(), p.getZ(), w.towardB.getOpposite());
+    }
+
+    /**
+     * Deuxieme etage, refait le 31 decembre 2026 (Luc : « toute la zone est a refaire » ; principe « machine et trois epreuves ») : la grande roue
+     * tourne, il manque trois roues dentees entre elle et la porte. Contrepoids, ponts tournants et bassins en donnent une chacun ({@link ReefMill}).
+     */
+    private void wheels(Wing w) {
+        w.shape(0);
+        final BlockState air = Blocks.AIR.defaultBlockState(), shaft = trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
+        // deux petites salles rehaussees ; leurs portes sont recreusees
+        w.room(0, 16, 38, 54, 0, 18, true);
+        w.room(38, 54, 38, 54, 0, 12, true);
+        w.fill(7, 9, 1, 4, 36, 37, air);
+        w.fill(17, 18, 1, 4, 45, 47, bricks);
+        w.fill(36, 37, 1, 4, 45, 47, air);
+        w.fill(45, 47, 1, 4, 36, 37, bricks);
+        for (int a = 45; a <= 47; a++) {
+            for (int h = 1; h <= 4; h++) {
+                plan.mill.oldGate.add(w.pos(a, h, 36));
+                plan.mill.oldGate.add(w.pos(a, h, 37));
+            }
         }
-        w.bars("wheels", 7, 9, 1, 4, 36, 36);
-        w.crabs(28, 1, 8);
-        w.crabs(14, 1, 30);
-        w.pond(5, 11, 38, 54);
-        w.put(7, 0, 46, plank);
-        w.put(8, 0, 46, plank);
-        w.put(9, 0, 46, plank);
-        w.jar(2, 1, 52);
-        // engrenages de bois, rideau et secret
-        for (int[] q : new int[][]{{22, 41, 2}, {26, 44, 4}, {31, 48, 2}}) {
-            w.fill(q[0] - 1, q[0] + 1, q[2], q[2], q[1] - 1, q[1] + 1, plank);
-        }
-        w.curtain(new ArrayList<>(), 24, 30, 5, 53);
-        final BlockPos s = w.pos(27, 1, 55);
-        secret(2, s.getX(), s.getY(), s.getZ(), w.towardB.getOpposite());
-        w.crabs(24, 1, 48);
-        for (int n = 0; n < 4; n++) {
-            w.fill(41 + n * 3, 41 + n * 3, 1, 2 + n, 42, 42, pillar);
-            w.put(41 + n * 3, 3 + n, 42, bronze);
-        }
-        final BlockPos c = w.pos(52, 1, 52);
-        chest(c.getX(), c.getY(), c.getZ(), w.towardB.getOpposite(), "room");
-        w.jar(42, 1, 51);
+        w.fill(26, 28, 1, 4, 36, 37, air);
+        w.fill(36, 37, 1, 4, 26, 28, air);
+        w.bars("wheels", 36, 36, 1, 4, 26, 28);
+        machine(w, shaft);
+        weights(w);
+        bridges(w);
+        tubs(w);
+        w.crabs(24, 1, 30);
         w.crabs(46, 1, 27);
-        w.jar(52, 1, 22);
+        w.jar(52, 1, 33);
+        final BlockPos c = w.pos(52, 1, 21);
+        chest(c.getX(), c.getY(), c.getZ(), w.towardB, "room");
         // epreuve : la boule tombe d'une galerie au-dessus de la porte, la ou se tient le joueur ; le mur fissure est de cote, il faut l'y amener
         for (int a = 49; a <= 53; a++) {
             for (int h = 1; h <= 5; h++) {
@@ -2567,6 +2566,261 @@ public final class ReefDungeon {
         }
         plan.lessons[2] = lesson(w, 0, List.of(w.pos(46, 6, 16)));
         w.alcove(2, 0, true);
+    }
+
+    /** Grande salle : la roue de 24 blocs, son arbre, le mur d'engrenages, la galerie qui le longe et le ratelier des roues gagnees. */
+    private void machine(Wing w, BlockState shaft) {
+        w.pond(0, 35, 12, 20);
+        final BlockPos hub = w.pos(17, 13, 14);
+        plan.set(hub.getX(), hub.getY(), hub.getZ(), ReefDungeonContent.WHEEL.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, w.towardB)
+                .setValue(ReefDungeonContent.WheelBlock.TURNING, true).setValue(ReefDungeonContent.WheelBlock.SIZE, 11));
+        for (int side = -1; side <= 1; side += 2) {
+            for (int h = 1; h <= 13; h++) {
+                w.put(17, h, 14 + side * 4, h == 13 ? bronze : h % 6 == 4 ? lamp : pillar);
+            }
+        }
+        // rigole sous le plafond : l'eau tombe sur les pales, tout le temps
+        for (int a = 27; a <= 36; a++) {
+            for (int b = 12; b <= 16; b++) {
+                w.put(a, 23, b, chiseled);
+                w.put(a, 24, b, b == 12 || b == 16 || a == 27 ? mossy : water);
+            }
+        }
+        for (int b = 13; b <= 15; b++) {
+            w.put(37, 24, b, smooth);
+            for (int h = 1; h <= 23; h++) {
+                w.put(28, h, b, fall);
+            }
+        }
+        // arbre : du moyeu vers le mur des engrenages
+        for (int b = 9; b <= 13; b++) {
+            if (b != 10) {
+                w.put(17, 13, b, shaft);
+            }
+        }
+        w.put(17, 13, 8, bronze);
+        for (int a = 18; a <= 34; a++) {
+            w.put(a, 13, 8, a % 6 == 5 ? bronze : trim.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        }
+        final Direction out = w.towardA.getOpposite();
+        plan.mill.drive = gear(w, 35, ReefMill.DRIVE[1], ReefMill.DRIVE[0], out, 3);
+        plan.mill.door = gear(w, 35, ReefMill.DOOR[1], ReefMill.DOOR[0], out, 3);
+        for (int[] p : ReefMill.AXLES) {
+            plan.mill.axles.add(gear(w, 35, p[1], p[0], out, 0));
+        }
+        // galerie de bronze devant le mur, et son escalier
+        for (int b = 4; b <= 25; b++) {
+            for (int a = 31; a <= 33; a++) {
+                w.put(a, 8, b, a == 32 ? grille : bronze);
+            }
+            w.put(30, 8, b, trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            w.put(30, 9, b, b % 5 == 4 ? chiseled : grille);
+        }
+        w.fill(30, 33, 9, 9, 3, 3, grille);
+        w.fill(30, 33, 8, 8, 3, 3, bronze);
+        for (int b : new int[]{4, 10, 22}) {
+            w.fill(30, 30, 1, 7, b, b, pillar);
+        }
+        for (int k = 0; k < 8; k++) {
+            for (int a = 31; a <= 33; a++) {
+                w.put(a, 8 - k, 25 + k, k == 0 ? bronze : smooth);
+                if (k > 0) {
+                    w.put(a, 7 - k, 25 + k, bricks);
+                }
+            }
+        }
+        w.fill(31, 33, 1, 1, 32, 32, smooth);
+        // ratelier au-dessus de la porte des ponts : on y voit les roues gagnees
+        final int[] along = {16, 22, 30};
+        for (int g = 0; g < 3; g++) {
+            plan.mill.racks.add(gear(w, along[g], 9, 35, w.towardB.getOpposite(), 0));
+        }
+    }
+
+    /** Contrepoids : trois plateaux, trois paniers, trois jarres. */
+    private void weights(Wing w) {
+        final ReefMill.Plan mill = plan.mill;
+        mill.ceiling = w.floor + 18;
+        mill.roomMin = min(w.pos(0, 0, 38), w.pos(16, 0, 54));
+        mill.roomMax = max(w.pos(0, 17, 38), w.pos(16, 17, 54));
+        // paliers : quatre blocs entre chacun
+        w.fill(0, 5, 1, 3, 44, 54, bricks);
+        w.fill(0, 5, 4, 4, 44, 54, tiles);
+        w.fill(9, 16, 1, 7, 46, 54, bricks);
+        w.fill(9, 16, 8, 8, 46, 54, tiles);
+        w.fill(9, 16, 11, 11, 38, 42, chiseled);
+        w.fill(9, 16, 12, 12, 38, 42, tiles);
+        for (int[] p : new int[][]{{9, 41}, {16, 41}}) {
+            w.fill(p[0], p[0], 1, 10, p[1], p[1], pillar);
+        }
+        final int[][] plates = {{2, 0, 42}, {7, 4, 51}, {13, 8, 44}}, baskets = {{5, 0, 42}, {7, 4, 48}, {10, 8, 44}};
+        for (int i = 0; i < 3; i++) {
+            final int[] p = plates[i], q = baskets[i];
+            mill.plates[i] = w.pos(p[0], p[1], p[2]);
+            mill.baskets[i] = w.pos(q[0], q[1], q[2]);
+            for (int a = -1; a <= 1; a++) {
+                for (int b = -1; b <= 1; b++) {
+                    for (int h = 0; h <= ReefMill.LIFT + 1; h++) {
+                        plan.dynamic.add(w.pos(p[0] + a, p[1] + h, p[2] + b));
+                    }
+                    w.put(p[0] + a, p[1], p[2] + b, bronze);
+                }
+            }
+            for (int h = -1; q[1] + h < 18; h++) {
+                plan.dynamic.add(w.pos(q[0], q[1] + h, q[2]));
+                if (h != 0 || i > 0) {
+                    w.clear(q[0], q[1] + h, q[2]);
+                }
+                if (h > ReefMill.LIFT - 1) {
+                    w.put(q[0], q[1] + h, q[2], ReefDungeonContent.ROD.get().defaultBlockState());
+                }
+            }
+            w.put(q[0], q[1] + ReefMill.LIFT - 1, q[2], bronze);
+        }
+        w.put(5, 0, 42, grille);
+        w.put(5, -2, 42, smooth);
+        final int[][] stands = {{12, 1, 39}, {14, 1, 39}, {16, 1, 39}, {0, 5, 47}, {0, 5, 50}, {16, 9, 49}, {16, 9, 52}};
+        for (int i = 0; i < stands.length; i++) {
+            final int[] p = stands[i];
+            w.put(p[0], p[1], p[2], medallion);
+            final BlockPos top = w.pos(p[0], p[1] + 1, p[2]);
+            mill.stands[i < 3 ? i : i + 6] = top;
+            plan.dynamic.add(top);
+            if (i < 3) {
+                plan.set(top.getX(), top.getY(), top.getZ(), ReefDungeonContent.AMPHORA.get().defaultBlockState());
+            }
+        }
+        for (int[] p : new int[][]{{3, 4, 54}, {12, 8, 54}, {12, 0, 43}}) {
+            w.put(p[0], p[1], p[2], lamp);
+        }
+        mill.prizes.add(gear(w, 13, 15, 38, w.towardB, 2));
+    }
+
+    private static BlockPos min(BlockPos a, BlockPos b) {
+        return new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()));
+    }
+
+    private static BlockPos max(BlockPos a, BlockPos b) {
+        return new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
+    }
+
+    /** Ponts tournants : neuf ilots au-dessus d'un bassin, un bras pour cinq d'entre eux. */
+    private void bridges(Wing w) {
+        final ReefMill.Plan mill = plan.mill;
+        w.fill(18, 36, -7, -1, 37, 55, smooth);
+        w.fill(19, 35, -6, 0, 38, 54, Blocks.AIR.defaultBlockState());
+        w.fill(19, 35, -6, -3, 38, 54, water);
+        w.fill(19, 35, -7, -7, 38, 54, paving);
+        for (int[] p : new int[][]{{24, 41}, {30, 41}, {24, 50}, {30, 50}, {27, 44}}) {
+            w.put(p[0], -7, p[1], lamp);
+        }
+        for (int j = 0; j < 3; j++) {
+            for (int i = 0; i < 3; i++) {
+                final int a = 21 + 6 * i, b = 40 + 6 * j;
+                w.fill(a - 1, a + 1, -6, -1, b - 1, b + 1, bricks);
+                w.fill(a - 1, a + 1, 0, 0, b - 1, b + 1, tiles);
+                w.put(a, 0, b, lamp);
+                mill.isles[i + 3 * j] = w.pos(a, 0, b);
+            }
+        }
+        // devant la porte, a la sortie vers les bassins et devant l'alcove du sceau : le bord rejoint l'ilot
+        w.fill(26, 28, -6, -1, 38, 38, bricks);
+        w.fill(26, 28, 0, 0, 38, 38, tiles);
+        w.fill(35, 35, -6, -1, 45, 47, bricks);
+        w.fill(35, 35, 0, 0, 45, 47, tiles);
+        w.fill(26, 28, -6, -1, 54, 54, bricks);
+        w.fill(26, 28, 0, 0, 54, 54, tiles);
+        // sortie du bassin : quatre marches le long du mur, jusqu'au seuil de l'entree
+        final BlockState steps = DungeonContent.FAMILIES.get(DungeonContent.Theme.REEF).smoothStairs().get().defaultBlockState();
+        for (int k = 0; k < 4; k++) {
+            w.fill(32 - k, 32 - k, -6, -4 + k, 38, 38, bricks);
+            w.put(32 - k, -3 + k, 38, stair(steps, w.towardA.getOpposite()));
+        }
+        for (int a = 19; a <= 35; a++) {
+            for (int b = 38; b <= 54; b++) {
+                final BlockPos p = w.pos(a, 0, b);
+                if (plan.code(p) == ReefPlan.AIR) {
+                    mill.gaps.add(p);
+                }
+            }
+        }
+        for (int[] l : ReefMill.LEVERS) {
+            final int a = 21 + 6 * l[0], b = 40 + 6 * l[1];
+            w.put(a + 1, 1, b - 1, pillar);
+            final BlockPos p = w.pos(a + 1, 2, b - 1);
+            mill.levers.add(valve(p.getX(), p.getY(), p.getZ(), w.towardB));
+        }
+        for (int i = 0; i < ReefMill.ARMS.length; i++) {
+            for (int way = 0; way < 2; way++) {
+                final int a = 21 + 6 * ReefMill.ARMS[i][0], b = 40 + 6 * ReefMill.ARMS[i][1], da = ReefMill.WAYS[i][way][0], db = ReefMill.WAYS[i][way][1];
+                for (int far = 2; far <= 4; far++) {
+                    for (int side = -1; side <= 1; side++) {
+                        plan.dynamic.add(w.pos(a + da * far + db * side, 0, b + db * far + da * side));
+                        if (way == 0) {
+                            w.put(a + da * far + db * side, 0, b + db * far + da * side, side == 0 ? ceiling : bronze);
+                        }
+                    }
+                }
+            }
+        }
+        final BlockPos s = w.pos(27, 1, 55);
+        secret(2, s.getX(), s.getY(), s.getZ(), w.towardB.getOpposite());
+        w.fill(26, 28, 1, 3, 55, 55, Blocks.AIR.defaultBlockState());
+        mill.prizes.add(gear(w, 19, 5, 52, w.towardA, 3));
+    }
+
+    /** Bassins de cinq et trois mesures, balance qui en veut quatre. */
+    private void tubs(Wing w) {
+        final ReefMill.Plan mill = plan.mill;
+        final int[][] at = {{42, 46, 5}, {51, 46, 3}, {42, 52, 5}};
+        for (int i = 0; i < 3; i++) {
+            final int a = at[i][0], b = at[i][1], high = at[i][2];
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    final boolean edge = Math.max(Math.abs(x), Math.abs(z)) == 2, post = Math.abs(x) == 2 && Math.abs(z) == 2;
+                    w.put(a + x, 0, b + z, smooth);
+                    for (int h = 1; h <= high; h++) {
+                        if (edge) {
+                            w.put(a + x, h, b + z, post ? trim : i == 2 && h == ReefMill.WEIGHT ? bronze : glass);
+                        } else {
+                            plan.dynamic.add(w.pos(a + x, h, b + z));
+                        }
+                    }
+                    if (edge) {
+                        w.put(a + x, high + 1, b + z, post ? chiseled : slab);
+                    }
+                }
+            }
+            mill.tubs[i] = w.pos(a, 1, b);
+        }
+        for (int i = 0; i < 2; i++) {
+            final int a = at[i][0], b = at[i][1];
+            // la bouche au-dessus du bassin, et le conduit qui descend a sa vanne
+            w.put(a, 9, b, grille);
+            mill.spouts[i] = w.pos(a, 9, b);
+            for (int z = 42; z < b; z++) {
+                w.put(a, 9, z, trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            }
+            w.fill(a, a, 3, 8, 42, 42, trim);
+        }
+        // remplir et vider le grand, remplir et vider le petit, verser de l'un a l'autre, puis tout poser sur la balance
+        mill.taps.add(tap(w, 42, 2, 42));
+        mill.taps.add(tap(w, 40, 2, 43));
+        mill.taps.add(tap(w, 51, 2, 42));
+        mill.taps.add(tap(w, 53, 2, 43));
+        w.fill(40, 40, 0, 0, 42, 42, grille);
+        w.fill(53, 53, 0, 0, 42, 42, grille);
+        for (int[] p : new int[][]{{45, 5}, {48, 3}}) {
+            mill.taps.add(tap(w, p[0], 2, 43)); // assez loin du verre pour la roue de la vanne
+            w.fill(p[0], p[0], 3, 3, 43, 45, trim);
+        }
+        w.fill(45, 48, 3, 3, 46, 46, trim.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        mill.taps.add(tap(w, 46, 2, 50));
+        w.fill(45, 46, 1, 1, 51, 51, trim);
+        w.fill(42, 42, 1, 1, 49, 49, trim);
+        mill.prizes.add(gear(w, 50, 6, 54, w.towardB.getOpposite(), 4));
+        w.bars("scale", 49, 51, 5, 7, 53, 53);
+        w.jar(39, 1, 40);
     }
 
     private static boolean under(int a, int b, int h, int a0, int b0, int wide, int deep, int top) {

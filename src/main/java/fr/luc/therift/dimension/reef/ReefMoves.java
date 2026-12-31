@@ -1,0 +1,150 @@
+package fr.luc.therift.dimension.reef;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.DoubleFunction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/** Morceaux du donjon qui se deplacent sous les yeux du joueur : des blocs affiches font le trajet, les vrais blocs sont poses a l'arrivee. */
+final class ReefMoves {
+    /** Bloc en route : milieu de son dessous et angle (degres) selon l'avancement, 0 a 1. */
+    record Piece(BlockState state, DoubleFunction<Vec3> path, DoubleFunction<Float> yaw) {
+        static Piece straight(BlockState state, Vec3 from, Vec3 to) {
+            return new Piece(state, u -> from.lerp(to, u), u -> 0f);
+        }
+    }
+
+    private static final class Move {
+        final List<Entity> shown = new ArrayList<>();
+        final List<Piece> pieces = new ArrayList<>();
+        final int ticks;
+        final DoubleFunction<?> during;
+        final Runnable end;
+        int age;
+
+        Move(int ticks, @Nullable DoubleFunction<?> during, Runnable end) {
+            this.ticks = ticks;
+            this.during = during;
+            this.end = end;
+        }
+    }
+
+    private static final Map<String, Move> MOVING = new HashMap<>();
+
+    private ReefMoves() {
+    }
+
+    private static String key(ReefSite site, String name) {
+        return site.cx() + " " + site.cz() + " " + name;
+    }
+
+    static boolean moving(ReefSite site, String name) {
+        return MOVING.containsKey(key(site, name));
+    }
+
+    static void clear() {
+        MOVING.clear();
+    }
+
+    /** Le donjon est refait : plus rien ne bouge. */
+    static void stop(ReefSite site) {
+        MOVING.entrySet().removeIf(e -> {
+            if (!e.getKey().startsWith(site.cx() + " " + site.cz() + " ")) {
+                return false;
+            }
+            e.getValue().shown.forEach(Entity::discard);
+            return true;
+        });
+    }
+
+    static double ease(double u) {
+        return u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+    }
+
+    /** @param during appele a chaque tick avec l'avancement adouci ; {@code end} pose les vrais blocs */
+    static void start(ServerLevel level, ReefSite site, String name, List<Piece> pieces, int ticks, @Nullable DoubleFunction<?> during, Runnable end) {
+        final Move move = new Move(ticks, during, end);
+        for (Piece piece : pieces) {
+            final Vec3 at = piece.path().apply(0);
+            final Entity shown = show(level, piece.state(), at, 1, piece.yaw().apply(0));
+            if (shown != null) {
+                move.pieces.add(piece);
+                move.shown.add(shown);
+            }
+        }
+        MOVING.put(key(site, name), move);
+    }
+
+    /** Bloc affiche, dont {@code at} est le milieu du dessous ; jamais sauvegarde (voir {@link ReefGates#register}). */
+    @Nullable
+    static Entity show(ServerLevel level, BlockState state, Vec3 at, float scale, float yaw) {
+        final Entity shown = EntityType.BLOCK_DISPLAY.create(level);
+        if (shown == null) {
+            return null;
+        }
+        int block = 0, sky = 0;
+        for (int h = 0; h < 3; h++) {
+            final BlockPos lit = BlockPos.containing(at.x, at.y + h + 0.5, at.z);
+            block = Math.max(block, level.getBrightness(LightLayer.BLOCK, lit));
+            sky = Math.max(sky, level.getBrightness(LightLayer.SKY, lit));
+        }
+        final CompoundTag tag = new CompoundTag(), shape = new CompoundTag(), light = new CompoundTag();
+        shape.put("translation", floats(-scale / 2, 0, -scale / 2));
+        shape.put("scale", floats(scale, scale, scale));
+        shape.put("left_rotation", floats(0, 0, 0, 1));
+        shape.put("right_rotation", floats(0, 0, 0, 1));
+        light.putInt("block", block);
+        light.putInt("sky", sky);
+        tag.put("block_state", NbtUtils.writeBlockState(state));
+        tag.put("transformation", shape);
+        tag.put("brightness", light);
+        tag.putInt("teleport_duration", 2);
+        tag.putFloat("view_range", 3);
+        shown.load(tag);
+        shown.moveTo(at.x, at.y, at.z, yaw, 0);
+        shown.addTag(ReefGates.TAG);
+        level.addFreshEntity(shown);
+        return shown;
+    }
+
+    private static ListTag floats(float... values) {
+        final ListTag list = new ListTag();
+        for (float value : values) {
+            list.add(FloatTag.valueOf(value));
+        }
+        return list;
+    }
+
+    static void tick() {
+        for (String key : List.copyOf(MOVING.keySet())) {
+            final Move move = MOVING.get(key);
+            final double u = ease(++move.age / (double) move.ticks);
+            for (int i = 0; i < move.shown.size(); i++) {
+                final Vec3 at = move.pieces.get(i).path().apply(u);
+                move.shown.get(i).setPos(at);
+                move.shown.get(i).setYRot(move.pieces.get(i).yaw().apply(u));
+            }
+            if (move.during != null) {
+                move.during.apply(u);
+            }
+            if (move.age >= move.ticks) {
+                MOVING.remove(key);
+                move.end.run();
+                move.shown.forEach(Entity::discard);
+            }
+        }
+    }
+}

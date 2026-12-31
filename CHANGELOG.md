@@ -39,8 +39,12 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Reef dungeon, more to fight: hostile creatures are spread over every part of the dungeon, in groups, and come back after a while. Two new ones: the Spear Fish aims along
   a line of bubbles, then charges, and gets stuck in walls; the Rolling Urchin swells up, fires its spines all around, then stays bare and vulnerable for a moment.
 - Reef dungeon: Spitting Jars now move, breathe, flinch, spit and break visibly, even when nobody is their target.
-- Reef dungeon, puzzles redone: five falls to close in the order they are shown, water to share between the three wheels, a boulder that warns before it falls, currents
-  opened by four valves, linked lock basins, and three valves to turn against the clock in the flooded district.
+- Reef dungeon, puzzles redone: five falls to close in the order they are shown, a boulder that warns before it falls, linked lock basins, and three valves to turn against
+  the clock in the flooded district.
+- Reef dungeon, two halls rebuilt: in the canal hall, push three statues over the mouths that feed the waterfalls. In the great wheel hall, the wheel turns but three gears are
+  missing between it and the door: win them in three new rooms (counterweights, turning bridges, measuring basins), then find where each one goes. On an already explored
+  island, run `/rift reef rebuild` once.
+- Reef dungeon: far fewer creatures (118 places instead of 288), and each one takes twice as long to come back. No rebuild needed.
 - Reef dungeon: water now pours in from the ceiling and rises little by little. No valve is stuck in a block any more. The great valves always play their cutscene, for
   everyone around the lake.
 - Reef dungeon: the sunken temple is now the way to the boss. Each floor the lake uncovers holds a short trial that rebuilds a piece of its bell; a column of water carries you

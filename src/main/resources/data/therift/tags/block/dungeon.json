@@ -113,6 +113,10 @@
     "therift:magenta_light_bridge",
     "therift:amber_light_bridge",
     "therift:cyan_light_veil",
-    "therift:magenta_light_veil"
+    "therift:magenta_light_veil",
+    "therift:reef_gear",
+    "therift:reef_amphora",
+    "therift:reef_rod",
+    "therift:reef_statue"
   ]
 }

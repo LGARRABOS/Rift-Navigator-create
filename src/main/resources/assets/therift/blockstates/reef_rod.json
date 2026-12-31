@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "therift:block/reef_rod"
+    },
+    "axis=x": {
+      "model": "therift:block/reef_rod",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "therift:block/reef_rod",
+      "x": 90
+    }
+  }
+}

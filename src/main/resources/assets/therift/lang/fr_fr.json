@@ -1751,5 +1751,9 @@
   "journey.therift.place.life_storm": "Éclats et orages",
   "journey.therift.place.navigation_crossing": "La traversée",
   "journey.therift.place.navigation_bigger": "Voir plus grand",
-  "journey.therift.place.navigation_mishaps": "Les imprévus"
+  "journey.therift.place.navigation_mishaps": "Les imprévus",
+  "block.therift.reef_gear": "Reef Gear",
+  "block.therift.reef_amphora": "Reef Amphora",
+  "block.therift.reef_rod": "Reef Bronze Rod",
+  "block.therift.reef_statue": "Reef Statue"
 }

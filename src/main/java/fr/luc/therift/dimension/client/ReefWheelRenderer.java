@@ -76,7 +76,7 @@ final class ReefWheelRenderer implements BlockEntityRenderer<WheelEntity> {
         stack.popPose();
     }
 
-    private static void bar(PoseStack stack, MultiBufferSource buffers, ModelResourceLocation model, float x, float y, float z, int light) {
+    static void bar(PoseStack stack, MultiBufferSource buffers, ModelResourceLocation model, float x, float y, float z, int light) {
         final Minecraft minecraft = Minecraft.getInstance();
         stack.pushPose();
         stack.scale(x, y, z);

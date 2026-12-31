@@ -51,12 +51,6 @@ public final class ReefWorks {
     /** Ticks entre deux couches d'eau ; quarts de tour pour fermer une grande vanne. */
     private static final int LAYER_TICKS = 10, GREAT_TURNS = 4, ACTIVE = 170, REFRESH_TICKS = 40;
     private static final long SHELL_TICKS = 72000;
-    /** Rideaux que change chaque petite vanne. */
-    /**
-     * Courants que chaque vanne change ; deux vannes devant, une entre le premier et le deuxieme courant, une entre le deuxieme et le troisieme :
-     * il faut s'ouvrir un chemin pour les atteindre. Quatre tours au mieux, et jamais d'impasse (les 22 situations possibles ont ete controlees).
-     */
-    private static final int[] CURTAIN_MASKS = {3, 6, 7, 5};
     /** Bassins que monte chaque vanne de l'ecluse ; un bassin plein se vide. Toute mosaique a une seule suite de tours. */
     private static final int[] BASIN_MASKS = {3, 6, 7};
 
@@ -98,6 +92,8 @@ public final class ReefWorks {
             ReefArena.clear();
             ReefScene.clear();
             ReefGates.clear();
+            ReefMoves.clear();
+            ReefMill.clear();
         });
         ReefArena.register();
         ReefGates.register();
@@ -114,6 +110,8 @@ public final class ReefWorks {
         final long now = level.getGameTime();
         ReefScene.tick(level);
         ReefGates.tick(level);
+        ReefMoves.tick();
+        ReefMill.tickCarried(level);
         for (ReefSite site : sites) {
             final ReefPlan plan = ReefDungeon.plan(site);
             final ReefData.State state = ReefData.get(level).of(site);
@@ -134,6 +132,7 @@ public final class ReefWorks {
             current(level, site, plan, state);
             ReefDive.tick(level, site, plan, state);
             ReefTemple.tick(level, site, plan, state);
+            ReefMill.tick(level, site, plan, state);
             ReefLessons.tick(level, site, plan, state);
             ReefArena.tick(level, site, state);
         }
@@ -457,6 +456,7 @@ public final class ReefWorks {
             case ReefDungeon.PEARLS -> s.deepDefeated;
             case "canals" -> s.curtains == 0;
             case "wheels" -> s.wheels == 7;
+            case "scale" -> ReefMill.isWeighed(site, s);
             case ReefDungeon.DIVE -> s.dive || (s.lessons & 8) != 0 || (s.valves & 8) != 0 || s.defeated;
             default -> false;
         };
@@ -518,10 +518,8 @@ public final class ReefWorks {
                 settle(level, site, cells.getFirst().offset(0, 0, -1), cells.getLast().offset(0, 0, 1));
             }
         }
-        jets(level, site, plan, s);
-        for (int i = 0; i < plan.wheels.size(); i++) {
-            property(level, site.toWorld(plan.wheels.get(i)), ReefDungeonContent.WHEEL.get(), ReefDungeonContent.WheelBlock.TURNING, (s.wheels >> i & 1) != 0);
-        }
+        ReefStones.place(level, site, plan, s);
+        ReefMill.refresh(level, site, plan, s);
         for (int i = 0; i < 4; i++) {
             if (plan.seals[i] != null) {
                 property(level, site.toWorld(plan.seals[i]), ReefDungeonContent.BELL.get(), ReefDungeonContent.BellBlock.READY, (s.seals >> i & 1) == 0);
@@ -536,48 +534,6 @@ public final class ReefWorks {
         ReefDive.lamps(level, site, plan, s);
         ReefTemple.refresh(level, site, plan, s);
         well(level, site, plan, s);
-    }
-
-    /**
-     * Salle des roues : six jets a partager entre trois roues. Chaque roue tourne si assez d'eau tombe sur elle (un, deux ou trois jets,
-     * selon sa taille) ; sa vanne envoie autant de jets a la roue suivante. Six en tout : elles ne tournent ensemble que si rien ne tombe a cote.
-     */
-    static final int[] NEED = {1, 2, 3}, FIRST_JETS = {3, 3, 0};
-    private static final int JETS = 4;
-
-    static int driven(ReefData.State s) {
-        int all = 0;
-        for (int i = 0; i < 3; i++) {
-            all |= s.jets[i] >= NEED[i] ? 1 << i : 0;
-        }
-        return all;
-    }
-
-    private static void jets(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
-        final BlockState fall = ReefDungeon.falling(), air = Blocks.AIR.defaultBlockState();
-        for (int i = 0; i < plan.jets.size(); i++) {
-            final List<BlockPos> holes = plan.jets.get(i);
-            for (int k = 0; k < holes.size(); k++) {
-                final BlockPos hole = holes.get(k), top = site.toWorld(hole);
-                if (!level.isLoaded(top)) {
-                    continue;
-                }
-                final BlockState shut = plan.state(plan.code(hole)), old = level.getBlockState(top);
-                final boolean on = k < s.jets[i];
-                if (!old.is(shut.getBlock()) && !old.is(fall.getBlock()) || on == old.is(fall.getBlock())) {
-                    continue; // deja fait, ou donjon genere avant les rigoles
-                }
-                level.setBlock(top, on ? fall : shut, QUIET);
-                BlockPos p = hole.below();
-                for (; plan.code(p) == ReefPlan.AIR; p = p.below()) {
-                    final BlockPos pos = site.toWorld(p);
-                    if (level.getBlockState(pos).isAir() || level.getBlockState(pos).is(fall.getBlock())) {
-                        level.setBlock(pos, on ? fall : air, QUIET);
-                    }
-                }
-                settle(level, site, hole.offset(-1, 2, -1), p.offset(1, -1, 1));
-            }
-        }
     }
 
     private static <T extends Comparable<T>> void property(ServerLevel level, BlockPos pos, Block block,
@@ -839,6 +795,12 @@ public final class ReefWorks {
         level.sendParticles(ParticleContent.RIFT_DROP.get(), at.x, at.y, at.z, 12, 0.4, 0.4, 0.4, 0.1);
     }
 
+    /** Pieces des enigmes a manipuler : statues, plateaux et paniers, jarres, engrenages. */
+    private static boolean isPiece(BlockState block) {
+        return block.is(ReefDungeonContent.BRONZE.get()) || block.is(ReefDungeonContent.MEDALLION.get()) || block.is(ReefDungeonContent.AMPHORA.get())
+                || block.is(ReefDungeonContent.GEAR.get()) || block.is(ReefDungeonContent.STATUE.get());
+    }
+
     public static void onUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !RiftWorld.isRift(level) || event.isCanceled() || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
@@ -847,7 +809,7 @@ public final class ReefWorks {
         final BlockState block = level.getBlockState(pos);
         final boolean chest = block.is(Blocks.CHEST);
         if (!chest && !block.is(ReefDungeonContent.VALVE.get()) && !block.is(ReefDungeonContent.BELL.get()) && !block.is(ReefDungeonContent.GONG.get())
-                && !block.is(ReefDungeonContent.SHELL.get()) && !block.is(ReefTemple.metal().getBlock())) {
+                && !block.is(ReefDungeonContent.SHELL.get()) && !block.is(ReefTemple.metal().getBlock()) && !isPiece(block)) {
             return;
         }
         final ReefSite site = ReefSite.at(pos.getX(), pos.getZ());
@@ -876,11 +838,17 @@ public final class ReefWorks {
             }
             return;
         }
-        if (!plan.dynamic.contains(p) || block.is(ReefTemple.metal().getBlock()) && !ReefTemple.isBell(plan, p)) {
+        final boolean main = event.getHand() == InteractionHand.MAIN_HAND, bell = ReefTemple.isBell(plan, p);
+        if (main && !bell && (ReefStones.use(level, site, plan, s, p, event.getFace(), player) || ReefMill.use(level, site, plan, s, p, player))) {
+            stop(event);
+            data.setDirty();
+            return;
+        }
+        if (!plan.dynamic.contains(p) || !bell && (isPiece(block) || block.is(ReefTemple.metal().getBlock()))) {
             return;
         }
         stop(event);
-        if (event.getHand() != InteractionHand.MAIN_HAND) {
+        if (!main) {
             return;
         }
         if (block.is(ReefDungeonContent.GONG.get())) {
@@ -916,31 +884,7 @@ public final class ReefWorks {
             }
             return;
         }
-        final int curtain = plan.curtainValves.indexOf(p), wheel = plan.wheelValves.indexOf(p);
-        if (curtain >= 0) {
-            turn(level, pos);
-            if (s.curtains != 0) {
-                s.curtains ^= CURTAIN_MASKS[curtain];
-                if (s.curtains == 0) {
-                    play(level, pos, SoundContent.PUZZLE_SOLVED.get(), 2f, 1f);
-                }
-            }
-            refresh(level, site);
-        } else if (wheel >= 0) {
-            turn(level, pos);
-            if (s.wheels != 7) {
-                final int next = (wheel + 1) % 3, amount = NEED[wheel];
-                if (s.jets[wheel] >= amount && s.jets[next] + amount <= JETS) {
-                    s.jets[wheel] -= amount;
-                    s.jets[next] += amount;
-                    s.wheels = driven(s);
-                    play(level, pos, s.wheels == 7 ? SoundContent.PUZZLE_SOLVED.get() : SoundContent.LAKE_DRAIN.get(), 2f, s.wheels == 7 ? 1f : 1.4f);
-                } else {
-                    play(level, pos, SoundContent.PUZZLE_WRONG.get(), 1f, 1f);
-                }
-            }
-            refresh(level, site);
-        } else if (plan.diveValves.contains(p)) {
+        if (plan.diveValves.contains(p)) {
             ReefDive.turn(level, site, plan, s, pos, plan.diveValves.indexOf(p));
         } else if (plan.basinValves.contains(p)) {
             if (isSourceOpen(s) || s.well) {
@@ -1030,6 +974,8 @@ public final class ReefWorks {
         ReefData.get(level).reset(site);
         TURNS.remove(site);
         ReefDungeon.plan(site).gates.keySet().forEach(name -> ReefGates.stop(site, name));
+        ReefMoves.stop(site);
+        ReefMill.stop(site);
         ReefLessons.forget(site);
         ReefDive.forget(site);
         ReefTemple.forget(site);

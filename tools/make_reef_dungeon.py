@@ -188,6 +188,33 @@ def blocks():
         box([4.5, 4.5, -2], [11.5, 11.5, 18], "trim"), box([5.5, 5.5, -4], [10.5, 10.5, 20], "glow")]})
     bs("reef_wheel", {"variants": {f"facing={d}": {"model": b("reef_wheel"), "y": y} for d, y in Y.items()}})
     item("reef_wheel")
+    # axe nu ; la roue dentee est dessinee autour par ReefGearRenderer
+    model("reef_gear", {"parent": "minecraft:block/block", "textures": tex, "elements": [
+        box([4, 4, 0], [12, 12, 16], "bronze"), box([3, 3, 5], [13, 13, 11], "trim"), box([5.5, 5.5, -1], [10.5, 10.5, 17], "glow")], "display": display})
+    bs("reef_gear", {"variants": {f"facing={d}": {"model": b("reef_gear"), "y": y} for d, y in Y.items()}})
+    item("reef_gear")
+    model("reef_amphora", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {**tex, "water": b("rift_water_still"), "clay": b("reef_panel")}, "elements": [
+        box([5, 0, 5], [11, 1, 11], "trim"), box([4, 1, 4], [12, 3, 12], "clay"), box([2, 3, 2], [14, 10, 14], "clay"), box([1.7, 6, 1.7], [14.3, 8, 14.3], "trim"),
+        box([4, 10, 4], [12, 12, 12], "clay"), box([5, 12, 5], [11, 14, 11], "clay"), box([4, 14, 4], [12, 16, 5.5], "trim"), box([4, 14, 10.5], [12, 16, 12], "trim"),
+        box([4, 14, 5.5], [5.5, 16, 10.5], "trim"), box([10.5, 14, 5.5], [12, 16, 10.5], "trim"), box([5.5, 14, 5.5], [10.5, 15.2, 10.5], "water"),
+        box([1, 9, 7], [2.5, 13.5, 9], "trim"), box([2.5, 12, 7], [5, 13.5, 9], "trim"), box([13.5, 9, 7], [15, 13.5, 9], "trim"), box([11, 12, 7], [13.5, 13.5, 9], "trim")], "display": display})
+    bs("reef_amphora", {"variants": {"": {"model": b("reef_amphora")}}})
+    item("reef_amphora")
+    # statue de deux blocs : un socle, une coquille en eventail (des deux cotes) et sa perle
+    fan = [{"from": [12 - .02 * k, 10, 12 + .02 * k], "to": [20 + .02 * k, 31.5 - abs(k - 2) * 2, 20 - .02 * k], "shade": False,
+            "rotation": {"origin": [16, 11, 16], "axis": "z", "angle": 45 - 22.5 * k},
+            "faces": {f: {"texture": "#shell", "uv": [0, 0, 16, 16]} for f in ("north", "south", "east", "west", "up")}} for k in range(5)]
+    model("reef_statue", {"parent": "minecraft:block/block", "ambientocclusion": False,
+                          "textures": {**tex, "shell": b("giant_shell"), "pearl": b("reef_pearl"), "scale": b("reef_panel"), "particle": b("smooth_reef_dungeon_stone")}, "elements": [
+        box([0, 0, 0], [32, 5, 32], "stone"), box([1.5, 5, 1.5], [30.5, 9, 30.5], "scale"), box([0.5, 9, 0.5], [31.5, 11, 31.5], "trim"), *fan,
+        box([11, 11, 5], [21, 21, 27], "pearl"), box([9.5, 12.5, 6.5], [22.5, 19.5, 25.5], "pearl")],
+        "display": {**display, "gui": {"rotation": [20, 205, 0], "translation": [4, -4, 0], "scale": [0.36] * 3}}})
+    bs("reef_statue", {"variants": {"": {"model": b("reef_statue")}}})
+    item("reef_statue")
+    model("reef_rod", {"parent": "minecraft:block/block", "textures": tex, "elements": [
+        box([6, 0, 6], [10, 16, 10], "bronze"), box([5.5, 7, 5.5], [10.5, 9, 10.5], "trim")], "display": display})
+    bs("reef_rod", {"variants": {"axis=y": {"model": b("reef_rod")}, "axis=x": {"model": b("reef_rod"), "x": 90, "y": 90}, "axis=z": {"model": b("reef_rod"), "x": 90}}})
+    item("reef_rod")
     # battant : tige et masse, lumineuse quand la cloche peut sonner
     for state in ("glow", "dim"):
         model(f"tide_bell_{state}", {"parent": "minecraft:block/block", "textures": {**tex, "glow": b(f"tide_bell_{state}")}, "elements": [
@@ -233,7 +260,7 @@ def blocks():
 NAMES = {"reef_pillar_base": "Reef Pillar Base", "reef_pillar_capital": "Reef Pillar Capital", "reef_panel": "Reef Scale Tiles", "reef_medallion": "Reef Shell Medallion",
          "reef_ceiling": "Reef Coffered Ceiling", "reef_bronze_trim": "Reef Bronze Trim", "reef_sluice": "Reef Sluice Gate", "reef_glass": "Reef Glass",
          "mossy_reef_dungeon_bricks": "Mossy Reef Dungeon Bricks", "reef_bronze": "Reef Bronze", "reef_grille": "Reef Grille", "reef_valve": "Reef Valve",
-         "reef_wheel": "Reef Water Wheel", "tide_bell": "Tide Bell", "reef_gong": "Reef Gong", "giant_shell": "Giant Shell", "tide_fountain": "Tide Fountain"}
+         "reef_wheel": "Reef Water Wheel", "reef_gear": "Reef Gear", "reef_amphora": "Reef Amphora", "reef_rod": "Reef Bronze Rod", "reef_statue": "Reef Statue", "tide_bell": "Tide Bell", "reef_gong": "Reef Gong", "giant_shell": "Giant Shell", "tide_fountain": "Tide Fountain"}
 
 
 # ------------------------------------------------------------------ objets

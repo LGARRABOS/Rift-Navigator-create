@@ -85,6 +85,7 @@ public final class ReefDungeonClient {
         event.registerEntityRenderer(ReefCreatures.ROLLING_BOULDER.get(), BoulderRenderer::new);
         event.registerEntityRenderer(ReefCreatures.WATER_BALL.get(), c -> new ThrownItemRenderer<>(c, 1.3f, false));
         event.registerBlockEntityRenderer(ReefDungeonContent.WHEEL_BE.get(), ReefWheelRenderer::new);
+        event.registerBlockEntityRenderer(ReefDungeonContent.GEAR_BE.get(), ReefGearRenderer::new);
     }
 
     /** 0 au debut, 1 apres {@code ticks}, sans a-coup. */

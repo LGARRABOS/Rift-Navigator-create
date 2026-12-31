@@ -1751,5 +1751,9 @@
   "journey.therift.place.life_storm": "Shards and storms",
   "journey.therift.place.navigation_crossing": "The crossing",
   "journey.therift.place.navigation_bigger": "Thinking bigger",
-  "journey.therift.place.navigation_mishaps": "Mishaps"
+  "journey.therift.place.navigation_mishaps": "Mishaps",
+  "block.therift.reef_gear": "Reef Gear",
+  "block.therift.reef_amphora": "Reef Amphora",
+  "block.therift.reef_rod": "Reef Bronze Rod",
+  "block.therift.reef_statue": "Reef Statue"
 }
