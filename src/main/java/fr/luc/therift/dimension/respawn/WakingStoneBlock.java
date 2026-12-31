@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -28,7 +26,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -97,10 +94,7 @@ public final class WakingStoneBlock extends BaseEntityBlock {
 
     @Override
     public Optional<ServerPlayer.RespawnPosAngle> getRespawnPosition(BlockState state, EntityType<?> type, LevelReader level, BlockPos pos, float angle) {
-        return RespawnAnchorBlock.findStandUpPosition(type, level, pos).map(at -> {
-            final Vec3 to = Vec3.atBottomCenterOf(pos).subtract(at);
-            return new ServerPlayer.RespawnPosAngle(at, (float) Mth.wrapDegrees(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG - 90));
-        });
+        return WakingArrival.find(level, pos).map(spot -> new ServerPlayer.RespawnPosAngle(spot.at(), spot.yaw()));
     }
 
     // Eclaire seulement chez le joueur dont c'est la pierre : le serveur la voit toujours eteinte

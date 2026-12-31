@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
@@ -138,6 +139,33 @@ public final class DungeonRules {
                 new WakingStones.Place(id + "hermit", hermit, outside, WakingShrine.kiosk(reef, 42, ReefDungeon.FLOOR + 1, 36)),
                 new WakingStones.Place(id + "deep_hermit", deep, outside,
                         WakingShrine.reefNiche(reef, 3, ReefDungeon.CY + 1, -ReefDungeon.CR - 5, 1, 0)));
+    }
+
+    /** On n'arrive jamais, par une pierre d'eveil, dans une arene ni dans le passage d'une porte. */
+    public static boolean refusesArrival(ServerLevel level, BlockPos pos) {
+        if (!RiftWorld.isRift(level)) {
+            return false;
+        }
+        final DungeonSite site = DungeonSite.at(pos.getX(), pos.getZ());
+        if (site != null) {
+            final BlockPos p = site.toLocal(pos);
+            return inArena(p) || ForestDungeon.gate().contains(p)
+                    || p.getY() < 28 && Math.hypot(p.getX() - CryptArena.X, p.getZ() - CryptArena.Z) <= CryptArena.RADIUS + 1;
+        }
+        final ReefSite reef = ReefSite.at(pos.getX(), pos.getZ());
+        if (reef == null) {
+            return false;
+        }
+        final BlockPos p = reef.toLocal(pos);
+        return ReefArena.inside(p, false) || ReefArena.inside(p, true) || ReefWorks.nearGate(reef, p);
+    }
+
+    /** Ce que doit regarder un joueur arrive a cette pierre, quand la vue la plus degagee tourne le dos au donjon ; sinon null. */
+    @Nullable
+    public static Vec3 arrivalGoal(ServerLevel level, BlockPos stone) {
+        final ReefSite reef = RiftWorld.isRift(level) ? ReefSite.at(stone.getX(), stone.getZ()) : null;
+        final BlockPos entrance = reef == null ? null : reef.toWorld(0, ReefDungeon.SURFACE + 2, -ReefDungeon.R - 5);
+        return entrance != null && stone.closerThan(entrance, 6) ? reef.point(0, ReefDungeon.SURFACE, 0) : null;
     }
 
     public static boolean isProtected(Level level, BlockPos pos) {

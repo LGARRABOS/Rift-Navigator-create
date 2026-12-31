@@ -206,6 +206,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     donc aussi dans un monde déjà exploré, et refait après un `rebuild`. Incassable (`WakingStones.isShrine`), même donjon vaincu. Un coffre n'est jamais remplacé ; au refuge, rien de ce qu'un
     joueur a posé : si la place est prise, la pierre va seule au plus près. Pierre déplacée par une mise à jour : la réapparition des joueurs suit (`moved`). Nouveau donjon = donner un lieu à
     chaque `WakingStones.Place`, contre un mur ou dans le décor, jamais au milieu du passage, visible en arrivant.
+  - **Arrivée dégagée (31 décembre 2026, demande de Luc : on arrivait collé à un mur ; vérifié au serveur et vu avec un vrai client dans le cloud, monde neuf et monde déjà exploré ; aucune pierre déplacée, protocole
+    inchangé, rien à lancer dans un monde déjà exploré)** : `respawn/WakingArrival`, pour toutes les pierres, celles des joueurs aussi, par la carte ou après une mort. Minecraft prenait la première case contre la pierre.
+    On cherche à pied, à six pas au plus, la place la mieux dégagée (vers trois blocs de la pierre, sans eau, sol tout autour, jamais dans une arène ni une porte : `DungeonRules.refusesArrival`, **à compléter pour chaque
+    nouveau donjon**), regard vers l'espace ouvert (`arrivalGoal` pour en imposer un, comme le lac à l'entrée des récifs). **Règle pour poser une pierre** : devant elle, à trois ou quatre blocs, un carré libre de 5 x 5
+    (3 x 3 au moins), trois blocs de haut, sol plat à une marche près. Contrôle : `/rift waking` (`room` 1.8 ou plus voulu, 1.3 au moins), `/rift waking arrive` s'y place.
   - Celle-ci n'a plus de recette (celles déjà fabriquées marchent toujours). Les joueurs fabriquent la leur, voir ci-dessous.
   - **Pierre des joueurs et carte (29 décembre 2026, demande de Luc, dessin « bois et laiton, cristal violet » choisi par lui ; vérifié au serveur avec un faux joueur et avec un vrai client dans le
     cloud, pas encore revu par lui ; protocole réseau 23, donc même jar pour tous)** : `wayfarer_stone`, même bloc et mêmes règles (tous les mondes, sauf à bord d'un vaisseau et dans un donjon).

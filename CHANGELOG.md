@@ -4,6 +4,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Waking Stones: you now arrive a few blocks in front of the stone, in the clearest spot around and facing the open space, instead of pressed against it or a wall.
+  Works for every stone, crafted ones included, when travelling by map or respawning. Nothing to run on existing worlds.
 - Advancement screen reworked: the adventure opens on a map of the places, and each place opens its own page with its advancements only. A dotted line is
   drawn only when the first advancement is needed for the second, and lights up only once both are earned. Before you first enter The Rift, only the
   Navigation page is shown.

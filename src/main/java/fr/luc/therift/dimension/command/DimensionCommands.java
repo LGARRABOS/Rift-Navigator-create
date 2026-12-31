@@ -45,7 +45,7 @@ public final class DimensionCommands {
     private DimensionCommands() {
     }
 
-    private static boolean debug(CommandSourceStack source) {
+    static boolean debug(CommandSourceStack source) {
         return source.hasPermission(4) && TheRift.testCommands();
     }
 
@@ -53,6 +53,7 @@ public final class DimensionCommands {
         event.getDispatcher().register(Commands.literal("rift")
                 .then(Commands.literal("blocks").requires(DimensionCommands::debug).executes(BlockGallery::run)
                         .then(Commands.literal("clear").executes(BlockGallery::clear)))
+                .then(WakingCommands.node())
                 .then(Commands.literal("stands").requires(DimensionCommands::debug).executes(StandShowcase::run)
                         .then(Commands.literal("clear").executes(StandShowcase::clear)))
                 .then(Commands.literal("gate").requires(DimensionCommands::debug)

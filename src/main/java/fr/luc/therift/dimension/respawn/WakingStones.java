@@ -128,7 +128,7 @@ public final class WakingStones {
     }
 
     /** Pierres posees par le jeu : nom du lieu, place. */
-    static Map<String, BlockPos> placed(ServerLevel level) {
+    public static Map<String, BlockPos> placed(ServerLevel level) {
         return RiftWorld.isRift(level) ? Placed.get(level).stones : Map.of();
     }
 

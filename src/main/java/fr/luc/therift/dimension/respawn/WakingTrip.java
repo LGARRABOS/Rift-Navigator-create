@@ -18,10 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -193,15 +190,15 @@ public final class WakingTrip {
             NoticePayload.show(player, "waking_map_gone");
             return;
         }
-        final Optional<Vec3> at = RespawnAnchorBlock.findStandUpPosition(EntityType.PLAYER, trip.level, pos);
+        final Optional<WakingArrival.Spot> at = WakingArrival.find(trip.level, pos);
         if (at.isEmpty()) {
             cut(player);
             NoticePayload.show(player, "waking_map_blocked");
             return;
         }
-        final Vec3 to = at.get(), look = Vec3.atBottomCenterOf(pos).subtract(to);
+        final Vec3 to = at.get().at();
         player.getCooldowns().addCooldown(WakingStoneContent.MAP.get(), REST);
-        final float yaw = (float) Mth.wrapDegrees(Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG - 90);
+        final float yaw = at.get().yaw();
         final Vec3 left = player.position();
         final ServerLevel level = trip.level;
         PacketDistributor.sendToPlayer(player, new WakingCocoonPayload(WakingCocoonPayload.COVER, player.getId(), to, yaw));
