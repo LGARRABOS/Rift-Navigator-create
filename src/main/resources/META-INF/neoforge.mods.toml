@@ -1,14 +1,14 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
-issueTrackerURL = "https://github.com/LGARRABOS/Rift-Navigator-create/issues"
+issueTrackerURL = "https://github.com/The-Useless-Team/Rift-Navigator-create/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
-displayURL = "https://github.com/LGARRABOS/Rift-Navigator-create"
+displayURL = "https://github.com/The-Useless-Team/Rift-Navigator-create"
 logoFile = "therift_logo.png"
 enumExtensions = "META-INF/enumextensions.json"
 credits = "Built on Create (Simibubi and the Create team), Create: Aeronautics and Simulated (the Simulated Team), Sable (RyanHCode) and Dimensional Sable. Music by Scott Buckley (www.scottbuckley.com.au), CC BY 4.0: Katabasis I, The Spaces Between, Aurora, Celestial, Juggernaut, Balefire. Invasion music instruments: MuseScore_General soundfont (S. Christian Collins), MIT."

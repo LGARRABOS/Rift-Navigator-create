@@ -13,8 +13,8 @@ Tu importes un petit pack une seule fois, puis le jeu télécharge tout seul les
 
 | Ton lanceur | Pack à télécharger |
 | --- | --- |
-| CurseForge | [The-Rift-test-CurseForge.zip](https://github.com/LGARRABOS/Rift-Navigator-create/raw/main/docs/guide-testeurs/packs/The-Rift-test-CurseForge.zip) (14 Mo) |
-| Prism Launcher ou Modrinth | [The-Rift-test.mrpack](https://github.com/LGARRABOS/Rift-Navigator-create/raw/main/docs/guide-testeurs/packs/The-Rift-test.mrpack) (1 Ko) |
+| CurseForge | [The-Rift-test-CurseForge.zip](https://github.com/The-Useless-Team/Rift-Navigator-create/raw/main/docs/guide-testeurs/packs/The-Rift-test-CurseForge.zip) (14 Mo) |
+| Prism Launcher ou Modrinth | [The-Rift-test.mrpack](https://github.com/The-Useless-Team/Rift-Navigator-create/raw/main/docs/guide-testeurs/packs/The-Rift-test.mrpack) (1 Ko) |
 
 Le fichier `.mrpack` est tout petit, c’est normal : le lanceur télécharge le reste.
 

@@ -98,7 +98,7 @@ The full history is in the [changelog](CHANGELOG.md).
 There is no public release yet. To try the current state, build the mod yourself with **Java 21**:
 
 ```sh
-git clone https://github.com/LGARRABOS/Rift-Navigator-create.git
+git clone https://github.com/The-Useless-Team/Rift-Navigator-create.git
 cd Rift-Navigator-create
 ./gradlew build
 ```
@@ -163,7 +163,7 @@ Test commands need permission level 4 and `debug.testCommands = true` in `therif
 | Testers, in French | [Test server guide](docs/guide-testeurs/README.md) · [Test protocols](docs/tests-en-jeu.md) |
 | The curious, in French, with spoilers | [Design documents](docs/conception/README.md) |
 
-Found a bug? [Open an issue](https://github.com/LGARRABOS/Rift-Navigator-create/issues) and attach `logs/latest.log`.
+Found a bug? [Open an issue](https://github.com/The-Useless-Team/Rift-Navigator-create/issues) and attach `logs/latest.log`.
 English and French are both welcome.
 
 ## Credits and license

@@ -101,7 +101,7 @@ L'historique complet est dans le [journal des versions](CHANGELOG.md) (en anglai
 Il n'y a pas encore de version publique. Pour essayer l'état actuel, compilez le mod vous-même avec **Java 21** :
 
 ```sh
-git clone https://github.com/LGARRABOS/Rift-Navigator-create.git
+git clone https://github.com/The-Useless-Team/Rift-Navigator-create.git
 cd Rift-Navigator-create
 ./gradlew build
 ```
@@ -166,7 +166,7 @@ Les commandes de test demandent le niveau 4 et `debug.testCommands = true` dans 
 | Les testeurs | [Guide du serveur de test](docs/guide-testeurs/README.md) · [Protocoles de test](docs/tests-en-jeu.md) |
 | Les curieux (attention, tout est dévoilé) | [Documents de conception](docs/conception/README.md) |
 
-Un bug ? [Ouvrez un ticket](https://github.com/LGARRABOS/Rift-Navigator-create/issues) et joignez `logs/latest.log`, en
+Un bug ? [Ouvrez un ticket](https://github.com/The-Useless-Team/Rift-Navigator-create/issues) et joignez `logs/latest.log`, en
 français ou en anglais.
 
 ## Crédits et licence

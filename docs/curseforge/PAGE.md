@@ -15,8 +15,8 @@ Les champs à copier sont en anglais, les notes pour Luc en français.
 | Additional categories | Transportation, Dimensions, Server Utility |
 | License | MIT License |
 | Logo | `docs/curseforge/logo.png` (512 × 512, carré) |
-| Source | `https://github.com/LGARRABOS/Rift-Navigator-create` |
-| Issues | `https://github.com/LGARRABOS/Rift-Navigator-create/issues` |
+| Source | `https://github.com/The-Useless-Team/Rift-Navigator-create` |
+| Issues | `https://github.com/The-Useless-Team/Rift-Navigator-create/issues` |
 
 Note : si CurseForge propose une catégorie dédiée aux addons Create, l'ajouter aussi.
 
@@ -81,7 +81,7 @@ Stay seated: whatever stands on deck is torn apart by the crossing.
 ## Beta
 
 This is the first public release. Please report bugs (with `logs/latest.log`) on the
-[issue tracker](https://github.com/LGARRABOS/Rift-Navigator-create/issues). Make a backup of your world before
+[issue tracker](https://github.com/The-Useless-Team/Rift-Navigator-create/issues). Make a backup of your world before
 trying it in survival.
 
 ## Credits
@@ -92,7 +92,7 @@ Built on Create (Simibubi and the Create team), Create: Aeronautics and Simulate
 ## Development
 
 Designed and tested by Magickblack. The code, textures and models were written with the help of an AI assistant
-(Claude, by Anthropic). Source code on [GitHub](https://github.com/LGARRABOS/Rift-Navigator-create), MIT licence.
+(Claude, by Anthropic). Source code on [GitHub](https://github.com/The-Useless-Team/Rift-Navigator-create), MIT licence.
 ```
 
 Note sur la dernière section : CurseForge liste « AI Misleading Content Disclosure » dans ses motifs de modération,
@@ -139,7 +139,7 @@ First public beta.
 - Protected zones (spawn, world border, claim mods, Open Parties and Claims), ship snapshots before every jump.
 - Optional JEI, Jade, CC: Tweaked and Create Display Link integrations; Ponder scenes; English and French.
 
-Full changelog: https://github.com/LGARRABOS/Rift-Navigator-create/blob/main/CHANGELOG.md
+Full changelog: https://github.com/The-Useless-Team/Rift-Navigator-create/blob/main/CHANGELOG.md
 ```
 
 ## 4. Captures (galerie)
