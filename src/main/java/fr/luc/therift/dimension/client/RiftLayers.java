@@ -43,10 +43,6 @@ final class RiftLayers extends RenderType {
     static final RenderType DEPTH = color("depth", DEPTH_WRITE);
     static final RenderType FRONT = color("front", COLOR_WRITE);
     static final RenderType FRONT_EDGES = color("front_edges", COLOR_WRITE);
-    /** Lueur des bords, en addition, pour une faille dessinee dans l'interface. */
-    static final RenderType GLOW = create("therift_rift_glow", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 4096, false, false,
-            CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setTransparencyState(LIGHTNING_TRANSPARENCY)
-                    .setCullState(NO_CULL).setLightmapState(NO_LIGHTMAP).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
 
     private RiftLayers(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort,
                        Runnable setup, Runnable clear) {

@@ -84,7 +84,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - The terrain around the player no longer stays empty at times after a cutscene that showed another place.
 - Fixed a Minecraft bug that could freeze the server while stopping, right after new terrain was generated.
 - Cutscenes that show a place far from you no longer have missing chunks of terrain, with or without Distant Horizons: the terrain now follows the camera.
-- Travel redrawn: the vortex is now a tunnel of real clouds, and at its end a rift grows open on the world you are heading to. You fly through it to arrive.
+- Travel redrawn: the vortex is now a tunnel of real clouds, and the world you are heading to is set in the far end of it from the start. You fly into it to arrive.
 - Dungeons and the temple no longer darken during the dark phase: the light fades back in as you enter, and out as you leave.
 - Dungeon training rooms, forest and reefs, keep your progress when you leave, and another player coming in no longer resets them. A failed or abandoned
   melody always plays again, and no puzzle gives its answer away any more.

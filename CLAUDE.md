@@ -169,15 +169,15 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   (bruit de sinus à fréquences angulaires entières, domaine déformé), bords sombres, nuages violets et reflets roses
   vers le fond, trou violet, éclairs aléatoires (`bolt`, créneaux de 1,8 s) avec éclat bleuté.
   Intérieur de la faille (`RiftRenderer`) : spirale du vortex (polaire sur l'ellipse, anneaux, cœur blanc) à la couleur de la dimension.
-  **Vortex redessiné et sortie (28 décembre 2026, demandes de Luc : « garder l'idée, en plus propre », puis une sortie à la place du rond violet ; vu avec un vrai
-  client dans le cloud, rendu validé par Luc sur vidéo)** : `client/RiftVortex` dessine le tunnel avec de vraies images de nuages, calculées à la connexion (environ 0,3 s, en
-  arrière-plan). Au bout, la faille du jeu (`RiftMesh`, `Look.bare`), ouverte sur le monde d'arrivée : fente tant qu'il n'est pas connu, elle grandit
-  peu à peu, puis le joueur passe dedans (`FLASH_IN_MS` 480). Protocole réseau inchangé : le client lit le monde où il vient d'être mis. Naufrage : elle montre le monde quitté (rien ne doit
-  trahir la suite), se referme quand la vitre éclate, se rouvre sur The Rift. **Refusé par Luc** : vitre brisée au départ, îles et déchirures dans les parois.
-  Retour de Luc le même jour (« l'ouverture s'intègre pas bien ») : les parois rejoignent le vrai bord de la faille (`RiftMesh.outline`), qui arrive petite du fond et s'ouvre, avec
-  la lumière du monde d'arrivée sur les nuages (`glow`) et de la brume sur le bord (`mist`).
-  **Pièges** : effacer la profondeur du HUD avant de dessiner la faille, sinon les cœurs s'y découpent ; fond opaque sous les nuages, qui s'ajoutent.
-  Vu aussi avec un vrai client dans le cloud : à bord d'un vaisseau, Nether, End et naufrage. Aperçu hors du jeu : `blockbench/faille/apercu/PrevVortex.java`.
+  **Vortex redessiné (28 décembre 2026, demandes de Luc : « garder l'idée, en plus propre »)** : `client/RiftVortex` dessine le tunnel avec de vraies images de nuages,
+  calculées à la connexion (environ 0,3 s, en arrière-plan). **Refusés par Luc** : vitre brisée au départ, îles et déchirures dans les parois, puis (31 décembre) toute
+  faille ou ouverture au bout.
+  **Le monde d'arrivée est le fond du tunnel (31 décembre 2026, demande de Luc, idée validée puis vue de la sortie réduite ; vu avec un vrai client dans le cloud, taille
+  réduite validée par lui sur vidéo)** : ciel, îles lointaines et proches de `textures/misc/rift` (`world`, `layer`), pris dans des bras de nuages en spirale (`thick`, `shade`), visibles
+  dès le début ; on avance vers eux et on y entre (`FLASH_IN_MS` 480). Lueur seule tant que le monde n'est pas connu (le client lit celui où il vient d'être mis, protocole inchangé).
+  Naufrage : monde quitté (rien ne doit trahir la suite), effacé par le rouge, puis The Rift. Taille de la vue : `mouth` et le 1,15 de `thick`.
+  **Pièges** : effacer la profondeur du HUD avant de dessiner, sinon les cœurs se découpent dans l'éclat ; fond opaque sous les nuages, qui s'ajoutent.
+  Vus : même monde, Nether, naufrage, entrée et retour à pied. Pas vu en jeu : End. Aperçu hors du jeu : `blockbench/faille/apercu/PrevVortex.java`.
 - Autres vaisseaux a l'arrivee (bug vu : deux vaisseaux a la meme ancre colles) : `ShipWarpService.otherShipIn` (Sable
   `ServerSubLevelContainer.getAllSubLevels()`, boites englobantes, groupe du vaisseau exclu) appele par
   `JumpService.otherShipAt` (volume de `findObstacle` + 2 blocs) dans `validate` (`status.therift.blocked_ship`). Verifie au serveur.

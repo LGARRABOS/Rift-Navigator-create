@@ -447,17 +447,6 @@ public final class RiftMesh {
         return rows;
     }
 
-    /** Bords gauche et droit de la dechirure a {@code count + 1} hauteurs, de bas en haut, sans les pixels : pour raccorder un decor autour. */
-    static float[][] outline(Look look, int count) {
-        final RiftMesh mesh = new RiftMesh(look, null, null);
-        final float[][] sides = new float[count + 1][];
-        for (int i = 0; i <= count; i++) {
-            final float b = mesh.halfHeight * (2f * i / count - 1) * 0.999f, m = mesh.middle(b);
-            sides[i] = new float[]{m - mesh.half(b, -1), m + mesh.half(b, 1)};
-        }
-        return sides;
-    }
-
     /** Une ligne de pixels de la dechirure. */
     private final class Row {
         final float b0;

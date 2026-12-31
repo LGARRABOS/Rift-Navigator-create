@@ -1,13 +1,13 @@
 package fr.luc.therift.dimension.client;
 
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Dessin du vortex d'un passage ({@link RiftPassage}) : le tunnel de fumee bleu-gris d'avant, aux bords sombres, avec ses nuages violets et
  * roses vers le fond et ses eclairs, mais dessine avec de vraies images de nuages, lisses, au lieu d'un degrade entre
  * quelques points (qui faisait des dents de scie et des facettes). Demande de Luc, 28 decembre 2026 : « garder l'idee, en plus propre ».
- * Au bout, la vraie faille du mod ({@link RiftMesh}), ouverte sur le monde ou l'on va, remplace l'ancien rond violet (Luc, meme jour).
+ * Le monde ou l'on va est le fond meme du tunnel, visible des le depart et pris dans les nuages (Luc, 31 decembre 2026 : « l'interieur
+ * directement incruste dans le fond ») ; avant, une faille s'ouvrait au bout.
  *
  * <p>La profondeur {@code l} est un logarithme : le rayon vaut {@code reach * exp(-l)}. Les nuages gardent ainsi la meme finesse du bord au
  * fond. Les images sont calculees une fois ({@link #image}) ; cette classe ne touche pas au moteur de rendu, {@link Canvas} recoit des
@@ -15,57 +15,53 @@ import net.minecraft.world.phys.Vec3;
  */
 final class RiftVortex {
 
-    /** Recoit des carres, quatre points a la suite ; {@code clouds} et {@code color} commencent une couche. */
+    /** Recoit des carres, quatre points a la suite ; les autres methodes commencent une couche. */
     interface Canvas {
         /** @param light ajoutee a ce qui est derriere */
         void clouds(int image, boolean light);
 
+        /** Nuages qui assombrissent ce qui est derriere, d'autant plus qu'ils sont clairs. */
+        void shade(int image);
+
+        /** Image du decor d'arrivee ({@code textures/misc/rift}). */
+        void decor(String image);
+
         void color();
 
         void point(float x, float y, float u, float v, int rgb, float alpha);
-
-        /** La faille du bout, centree en x, y ; {@code scale} : taille d'une unite de la faille. */
-        void rift(RiftMesh.Look look, float x, float y, float scale);
     }
 
     /**
-     * La sortie du tunnel.
+     * Le bout du tunnel.
      *
-     * @param home    elle montre le monde normal ; sinon son decor suit sa couleur
-     * @param open    ouverture de la faille, comme dans le jeu ({@link #SLIT} : une fente)
-     * @param closing fermeture
-     * @param near    chemin parcouru, de 0 a 1 : elle grandit peu a peu
-     * @param rush    derniers instants, de 0 a 1 : elle fonce sur le joueur, qui passe dedans
+     * @param world monde que l'on y voit : {@code rift}, {@code overworld}, {@code nether} ou {@code end}
+     * @param seen  0 : seulement une lueur (monde pas encore connu) ; 1 : le monde se voit
+     * @param near  chemin parcouru, de 0 a 1 : il grandit peu a peu
+     * @param rush  derniers instants, de 0 a 1 : on entre dedans
      */
-    record Exit(int color, boolean home, float open, float closing, float near, float rush) {
+    record Exit(String world, float seen, float near, float rush) {
     }
-
-    /** Ouverture d'une faille qui n'est encore qu'une fente : on ne voit rien dedans. */
-    static final float SLIT = 0.36f;
 
     /** Images : la fumee, les nuages violets du fond, le rouge d'un saut devie. */
     static final int SMOKE = 0, VIOLET = 1, RED = 2;
     /** Cote des images, qui se repetent sans couture. */
     static final int SIZE = 512;
 
-    private static final float START = -0.12f, END = 2.6f;
+    private static final float START = -0.16f, END = 3.5f;
     /** Profondeur ou le serpentin est le plus large. */
     private static final float BEND = 2.2f;
-    /** Faille du bout, dans ses propres unites. */
-    private static final float RIFT_HIGH = 10, RIFT_WIDE = 4.8f;
-    private static final int RINGS = 56, SIDES = 96;
+    /** Le monde du fond va jusque sous les nuages les plus epais : son bord ne se voit jamais. En rayons de {@link #mouth}. */
+    private static final float FULL = 4.3f;
+    private static final int RINGS = 64, SIDES = 96;
     /** Un creneau d'eclair toutes les 1,8 s, dont une partie seulement s'allume. */
     private static final float BOLT_SLOT = 1.8f, BOLT_TIME = 0.38f;
 
     private final Canvas out;
     private final float w, h, t, red, reach;
     private final Exit exit;
-    /** Taille de la faille du bout, largeur de son ouverture (0 a 1) et grossissement de tout le tunnel quand on fonce dedans. */
-    private final float high, wide, zoom;
-    private final RiftMesh.Look look;
-    /** Bords de la faille, de bas en haut, et largeur vue quand elle pivote. */
-    private final float[][] outline;
-    private final float facing;
+    /** Rayon du fond, et grossissement de tout le tunnel quand on y entre. */
+    private final float mouth, zoom;
+    private final boolean home;
 
     RiftVortex(Canvas out, float w, float h, float seconds, float red, Exit exit) {
         this.out = out;
@@ -76,28 +72,8 @@ final class RiftVortex {
         this.exit = exit;
         reach = (float) Math.hypot(w, h) / 2 * 1.06f;
         zoom = 1 + 7 * exit.rush * exit.rush;
-        // meme calcul que RiftMesh
-        wide = (0.03f + 0.97f * smooth(((exit.open - 0.2f) / 0.5f - 0.35f) / 0.5f)) * (1 - 0.985f * smooth(exit.closing));
-        // elle arrive du fond du tunnel : petite et fine, puis large
-        high = h * (0.36f + 0.2f * exit.near) * (0.3f + 0.7f * smooth(t / 1.6f)) * zoom;
-        // elle se balance un peu et le decor glisse dedans
-        final float turn = 0.22f * Mth.sin(t * 0.45f) * (1 - exit.rush);
-        final Vec3 eye = new Vec3(3.2f * Mth.sin(t * 0.33f + 1), 1.4f * Mth.sin(t * 0.41f), RIFT_HIGH * 1.5f);
-        look = new RiftMesh.Look(RIFT_WIDE, RIFT_HIGH, exit.color, new Vec3(Mth.sin(turn), 0, Mth.cos(turn)), 7, exit.open, exit.closing, false, t, eye,
-                true, exit.home);
-        outline = RiftMesh.outline(look, 64);
-        // sans ses petites dents, qui plisseraient les nuages
-        for (int pass = 0; pass < 6; pass++) {
-            for (int side = 0; side < 2; side++) {
-                float before = outline[0][side];
-                for (int i = 1; i + 1 < outline.length; i++) {
-                    final float here = outline[i][side];
-                    outline[i][side] = (before + 2 * here + outline[i + 1][side]) / 4;
-                    before = here;
-                }
-            }
-        }
-        facing = Mth.cos(turn);
+        mouth = h * (0.27f + 0.09f * exit.near) * zoom;
+        home = exit.world.equals("overworld");
     }
 
     void draw() {
@@ -107,16 +83,19 @@ final class RiftVortex {
         out.point(-w, 2 * h, 0, 0, 0, 1);
         out.point(2 * w, 2 * h, 0, 0, 0, 1);
         out.point(2 * w, -h, 0, 0, 0, 1);
+        world();
+        // la fumee cache le monde vers les bords, en volutes
+        shade();
         // deux nappes de fumee qui tournent a des vitesses differentes : le melange change sans cesse
         for (int image = SMOKE; image <= RED; image++) {
             if (image == RED ? red > 0 : red < 1) {
-                skin(image, image > SMOKE, 1, 0.07f, 0.022f, 0.33f, 0, 0.74f, false);
-                skin(image, true, 2, 0.13f, 0.035f, 0.47f, 0.37f, 0.36f, false);
+                skin(image, 1, 0.07f, 0.022f, 0.33f, 0, 0.74f, false);
+                skin(image, 2, 0.13f, 0.035f, 0.47f, 0.37f, 0.36f, false);
             }
         }
-        glow();
-        rift();
-        mist();
+        // le jour de l'arrivee eclaire les nuages du fond
+        skin(SMOKE, 2, 0.1f, 0.03f, 0.4f, 0.61f, 0.6f, true);
+        skin(SMOKE, 3, 0.16f, 0.045f, 0.6f, 0.13f, 0.4f, true);
         // l'ombre des bords
         out.color();
         disc(w / 2, h / 2, reach * 0.3f, reach * 1.08f, mix(0x04060E, 0x080002, red), 0, 0.88f * (1 - exit.rush));
@@ -142,8 +121,8 @@ final class RiftVortex {
      * @param spin  rotation, en tours par seconde
      * @param speed avance, en unites de profondeur par seconde
      */
-    private void skin(int image, boolean light, int turns, float twist, float spin, float speed, float shift, float strength, boolean lit) {
-        out.clouds(image, light);
+    private void skin(int image, int turns, float twist, float spin, float speed, float shift, float strength, boolean lit) {
+        out.clouds(image, true);
         final float step = (END - START) / RINGS;
         float[][] near = null;
         for (int k = 0; k <= RINGS; k++) {
@@ -151,17 +130,20 @@ final class RiftVortex {
             // les nuages se tassent vers le fond : c'est ce qui donne la longueur du tunnel
             final float far = 1.7f * ((float) Math.exp(0.6f * l) - 1);
             // part de violet a cette profondeur, comme avant : fumee au bord, nuages violets vers le fond
-            final float violet = smooth((l - 0.85f) / 0.85f);
+            final float violet = smooth((l - 0.65f) / 0.9f);
             final float part = image == RED ? red : (1 - red) * (image == VIOLET ? violet : 1 - violet);
-            final int grey = (int) (255 * Mth.clamp(strength * part, 0, 1));
-            final int tint = lit ? mix(0, light(), strength * (float) Math.pow(join(l), 1.4)) : grey << 16 | grey << 8 | grey;
+            final int hue = image == RED ? 0xFFFFFF : mix(0xFFFFFF, light(), (home ? 0.5f : 1) * smooth((l - 0.95f) / 0.9f));
+            final float day = smooth((l - 0.65f) / 1.1f);
             final float[][] ring = new float[SIDES + 1][];
             for (int j = 0; j <= SIDES; j++) {
                 final float a = j * Mth.TWO_PI / SIDES;
                 // les nuages ondulent en avancant
                 final float along = far + t * speed;
                 final float bend = 0.035f * Mth.sin(2 * a + 1.3f * along + 0.5f * t + shift * 9) + 0.02f * Mth.sin(3 * a - 2.1f * along + shift * 5);
-                ring[j] = new float[]{x(l, a, cx), y(l, a, cy), turns * (a / Mth.TWO_PI + twist * l - spin * t) + bend + shift,
+                final float thick = thick(l, a);
+                final int tint = lit ? mix(0, light(), strength * day * (0.25f + 0.75f * thick) * thick) : mix(0, hue, strength * part * thick);
+                final float r = radius(l);
+                ring[j] = new float[]{cx + r * Mth.cos(a), cy + r * Mth.sin(a), turns * (a / Mth.TWO_PI + twist * l - spin * t) + bend + shift,
                         turns * along / Mth.TWO_PI * 1.25f + 0.03f * Mth.sin(a + 0.4f * t) + shift, tint};
             }
             for (int j = 0; near != null && j < SIDES; j++) {
@@ -174,24 +156,17 @@ final class RiftVortex {
         }
     }
 
-    /** Part de la faille dans la forme de la paroi : ronde pres du joueur, elle rejoint exactement le bord de la faille au bout. */
-    private static float join(float l) {
-        return smooth((l - 0.7f) / (END - 0.7f));
+    /** Rayon de la paroi : elle s'enfonce jusque devant le monde du fond, ou les nuages s'effilochent. */
+    private float radius(float l) {
+        return reach * (float) Math.exp(-0.75f * l) * zoom;
     }
 
-    private float x(float l, float a, float cx) {
-        return cx + Mth.lerp(join(l), reach * (float) Math.exp(-l) * zoom * Mth.cos(a), rim(a));
-    }
-
-    private float y(float l, float a, float cy) {
-        return cy + Mth.lerp(join(l), reach * (float) Math.exp(-l) * zoom, high * 0.5f) * Mth.sin(a);
-    }
-
-    /** Bord de la faille dans la direction {@code a}, a la hauteur {@code sin(a)} ; l'ecran compte les hauteurs vers le bas. */
-    private float rim(float a) {
-        final float v = (1 - Mth.sin(a)) / 2 * (outline.length - 1);
-        final int i = Mth.clamp((int) v, 0, outline.length - 2), side = Mth.cos(a) < 0 ? 0 : 1;
-        return Mth.lerp(v - i, outline[i][side], outline[i + 1][side]) * high / RIFT_HIGH * facing;
+    /** Epaisseur des nuages, de 1 sur la paroi a 0 au milieu : des bras de fumee en spirale, qui tournent avec eux, avancent sur le monde. */
+    private float thick(float l, float a) {
+        final float turn = a - 0.16f * t - 0.9f * l;
+        final float wave = 0.24f * Mth.sin(2 * turn + 0.5f) + 0.17f * Mth.sin(3 * turn - 0.21f * t + 2) + 0.1f * Mth.sin(5 * turn + 0.3f * t + 1.2f * l)
+                + 0.05f * Mth.sin(9 * turn - 0.4f * t);
+        return (1 - smooth((l - 1.15f + 0.45f * exit.near - wave) / 1.35f)) * (1 - 0.85f * exit.rush);
     }
 
     private void put(float[] p) {
@@ -200,42 +175,95 @@ final class RiftVortex {
 
     /** Lumiere qui vient du monde d'arrivee. */
     private int light() {
-        return exit.home ? 0xBFDCFF : mix(exit.color, 0xFFFFFF, 0.35f);
+        final int day = switch (exit.world) {
+            case "overworld" -> 0xB4D4FF;
+            case "nether" -> 0xFF8E5A;
+            case "end" -> 0xC4F0CC;
+            default -> 0xC08CFF;
+        };
+        return mix(mix(0xB9A8FF, 0xFF5A40, red), day, exit.seen);
     }
 
-    /** Le jour qui entre par la faille : il eclaire les nuages du fond, de plus en plus quand elle s'ouvre. */
-    private void glow() {
-        final float power = 0.3f + 0.7f * wide;
-        skin(SMOKE, true, 2, 0.1f, 0.03f, 0.4f, 0.61f, 0.7f * power, true);
-        skin(SMOKE, true, 3, 0.16f, 0.045f, 0.6f, 0.13f, 0.45f * power, true);
-    }
-
-    /** Brume lumineuse devant le bord de la faille : elle deborde dessus et s'effiloche vers l'interieur. */
-    private void mist() {
-        out.clouds(SMOKE, true);
-        final float cx = middleX(END), cy = middleY(END), ry = high * 0.5f, soft = 0.13f * high;
-        final int steps = 14;
-        final float fade = 1 - exit.rush;
-        for (int layer = 0; layer < 2; layer++) {
-            for (int k = 0; k < steps; k++) {
-                for (int j = 0; j < SIDES; j++) {
-                    for (int c = 0; c < 4; c++) {
-                        final float m = (k + (c < 2 ? 0 : 1)) / (float) steps, a = (c == 0 || c == 3 ? j : j + 1) * Mth.TWO_PI / SIDES;
-                        final float cos = Mth.cos(a), sin = Mth.sin(a), off = soft * (-1 + 3.4f * m);
-                        final float x = rim(a) + off * cos, y = ry * sin + off * 0.8f * sin;
-                        // au plus fort sur le bord meme
-                        final float power = smooth(m / 0.3f) * (float) Math.pow(1 - smooth((m - 0.3f) / 0.7f), 1.3) * fade;
-                        out.point(cx + x, cy + y, (layer + 1) * (a / Mth.TWO_PI) + (layer == 0 ? 0.05f : -0.04f) * t + 0.2f * m,
-                                0.45f * m - 0.09f * t * (layer + 1) + 0.4f * layer, mix(0, light(), 0.55f * power), 1);
-                    }
+    /**
+     * Le monde d'arrivee : ciel, iles lointaines, iles proches. Plus c'est proche, plus ca glisse quand le tunnel serpente et plus ca
+     * grandit quand on avance. Le ciel tourne avec les nuages ; pas celui du monde normal, qui a un horizon.
+     */
+    private void world() {
+        final float cx = middleX(END), cy = middleY(END);
+        if (exit.seen > 0) {
+            layer(exit.world + "_sky", cx, cy, 0.25f, home ? 0.245f : 0.27f, home ? 0.4f : 0.53f, 0.2f, 0.4f, 0, !home);
+            layer(exit.world + "_far", cx, cy, 0.5f, home ? 0.66f : 0.5f, home ? 0.8f : 1.6f, 0.45f, 0.8f, 0.25f, false);
+            layer(exit.world + "_near", cx, cy, 0.5f, home ? 0.6f : 0.56f, home ? 0.8f : 1.55f, 0.9f, 1.1f, 0.6f, false);
+        }
+        // une lueur tant qu'on ne sait pas ou l'on va, et toujours un peu de clarte au milieu
+        out.color();
+        final int core = mix(mix(0xF0EAFF, 0xFF9A78, red), light(), exit.seen), rest = mix(0x2C2068, 0x2A0406, red);
+        final float hide = 1 - exit.seen;
+        final int rings = 30;
+        for (int k = 0; k < rings; k++) {
+            for (int j = 0; j < SIDES; j++) {
+                for (int c = 0; c < 4; c++) {
+                    final float m = (k + (c < 2 ? 0 : 1)) / (float) rings, a = (c == 0 || c == 3 ? j : j + 1) * Mth.TWO_PI / SIDES;
+                    final float r = m * FULL * mouth, lit = (float) Math.exp(-59 * m * m);
+                    out.point(cx + r * Mth.cos(a), cy + r * Mth.sin(a), 0, 0, mix(rest, core, lit), Math.max(hide, 0.22f * lit));
                 }
             }
         }
     }
 
-    /** La sortie : la faille du jeu, sans vitre brisee, posee au bout du tunnel. */
-    private void rift() {
-        out.rift(look, middleX(END), middleY(END), high / RIFT_HIGH);
+    /**
+     * Une image du decor, sur un disque au bout du tunnel.
+     *
+     * @param span  part de l'image vue sur une hauteur d'ecran
+     * @param grow  ce qu'elle grandit pendant le trajet
+     * @param dive  ce qu'elle grandit quand on y entre
+     * @param slide glissement quand le tunnel serpente
+     * @param whirl elle tourne, de plus en plus tordue vers les nuages
+     */
+    private void layer(String image, float cx, float cy, float u, float v, float span, float grow, float dive, float slide, boolean whirl) {
+        out.decor(image);
+        final float scale = span / h / ((1 + grow * exit.near) * (float) Math.pow(zoom, dive));
+        final float dx = (w / 2 - cx) * slide, dy = (h / 2 - cy) * slide;
+        final int rings = 30;
+        for (int k = 0; k < rings; k++) {
+            for (int j = 0; j < SIDES; j++) {
+                for (int c = 0; c < 4; c++) {
+                    final float m = (k + (c < 2 ? 0 : 1)) / (float) rings, a = (c == 0 || c == 3 ? j : j + 1) * Mth.TWO_PI / SIDES, r = m * FULL * mouth;
+                    final float x = r * Mth.cos(a), y = r * Mth.sin(a);
+                    final float b = whirl ? a - 0.1f * t - 0.9f * Math.min(1, 8 * m * m) : a, q = whirl ? r : 0;
+                    final float down = v + (whirl ? q * Mth.sin(b) : y + dy) * scale;
+                    // le sol du monde normal ne doit pas se repeter dans le ciel
+                    out.point(cx + x, cy + y, u + (whirl ? q * Mth.cos(b) : x + dx) * scale, home ? Mth.clamp(down, 0.002f, 0.998f) : down, 0xFFFFFF, 1);
+                }
+            }
+        }
+    }
+
+    /** Ce qui cache le monde : noir derriere la paroi, volutes sombres devant le bord. */
+    private void shade() {
+        out.color();
+        wall(0, 0, 0, 0, false);
+        out.shade(SMOKE);
+        wall(1, 0.07f, 0.022f, 0.33f, true);
+        out.shade(SMOKE);
+        wall(2, 0.13f, 0.035f, 0.47f, true);
+    }
+
+    private void wall(int turns, float twist, float spin, float speed, boolean smoke) {
+        final float step = (END - START) / RINGS;
+        for (int k = 0; k < RINGS; k++) {
+            for (int j = 0; j < SIDES; j++) {
+                for (int c = 0; c < 4; c++) {
+                    final float l = START + (k + (c < 2 ? 0 : 1)) * step, a = (c == 0 || c == 3 ? j : j + 1) * Mth.TWO_PI / SIDES, r = radius(l);
+                    final float along = 1.7f * ((float) Math.exp(0.6f * l) - 1) + t * speed, thick = thick(l, a);
+                    // les volutes vont un peu plus loin que la paroi
+                    final float power = smoke ? (float) Math.sqrt(thick) : smooth(thick * 1.15f);
+                    final int grey = (int) (255 * power);
+                    out.point(middleX(l) + r * Mth.cos(a), middleY(l) + r * Mth.sin(a), turns * (a / Mth.TWO_PI + twist * l - spin * t),
+                            turns * along / Mth.TWO_PI * 1.25f, smoke ? grey << 16 | grey << 8 | grey : 0, smoke ? 1 : power);
+                }
+            }
+        }
     }
 
     /** Couronne en degrade doux entre deux rayons. */

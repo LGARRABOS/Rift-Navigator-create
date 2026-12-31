@@ -62,7 +62,7 @@ public final class RiftPassage {
     private static final double MOVED = 8.0;
     /** Ticks consecutifs ou le monde doit etre pret (laisse a Sable le temps d'envoyer le vaisseau). */
     private static final int READY_TICKS = 6;
-    /** Entree dans la faille du bout, sous l'eclat qui monte a partir de {@link #WHITE_AFTER_MS}, puis fondu sur le monde (ms). */
+    /** Entree dans le monde du bout, sous l'eclat qui monte a partir de {@link #WHITE_AFTER_MS}, puis fondu sur le monde (ms). */
     private static final long FLASH_IN_MS = 480L;
     private static final long WHITE_AFTER_MS = 220L;
     private static final long FADE_OUT_MS = 750L;
@@ -79,7 +79,7 @@ public final class RiftPassage {
     private static final float[] JOLTS = {1.7f, 2.2f, 2.65f};
     private static final float RED_FROM = 3.1f;
     private static final float RED_TO = 3.6f;
-    /** La faille du bout, refermee, se rouvre sur The Rift. */
+    /** Le monde du bout, efface par le rouge, laisse la place a The Rift. */
     private static final float REOPEN_FROM = 4.3f;
     /** Nombre de coups deja entendus. */
     private static int jolts;
@@ -238,7 +238,7 @@ public final class RiftPassage {
 
     /**
      * Passage : eclat blanc-violet, qui s'ouvre sur le vortex en 0,4 s ; le vortex tourne tant que le monde charge ;
-     * puis on entre dans la faille du bout, nouvel eclat (0,5 s en tout) et fondu sur le monde d'arrivee (0,75 s).
+     * puis on entre dans le monde du bout, nouvel eclat (0,5 s en tout) et fondu sur le monde d'arrivee (0,75 s).
      */
     private static void renderPassage(GuiGraphics graphics, DeltaTracker delta) {
         if (passageStart < 0) {
@@ -431,8 +431,8 @@ public final class RiftPassage {
     }
 
     /**
-     * La sortie au bout du vortex : une fente tant que le monde d'arrivee n'est pas connu, puis la faille s'ouvre dessus. Saut devie : elle
-     * montre le monde que l'on quitte (rien ne doit trahir le naufrage), se referme quand la vitre eclate et se rouvre sur The Rift.
+     * Le bout du vortex : une lueur tant que le monde d'arrivee n'est pas connu, puis ce monde, pris dans les nuages. Saut devie : on voit le
+     * monde que l'on quitte (rien ne doit trahir le naufrage), le rouge l'efface quand la vitre eclate, puis The Rift apparait.
      */
     private static RiftVortex.Exit exit(float seconds, float rush) {
         final Level level = Minecraft.getInstance().level;
@@ -441,18 +441,17 @@ public final class RiftPassage {
         }
         final boolean lured = wreck && seconds < REOPEN_FROM;
         final ResourceKey<Level> world = lured ? passageWorld : level == null ? null : level.dimension();
-        final boolean home = world == Level.OVERWORLD;
-        final int color = world == Level.NETHER ? 0xFF4A2A : world == Level.END ? 0xB8F0C0 : 0xB44CFF;
-        final float since = lured ? seconds - 0.3f : wreck ? seconds - REOPEN_FROM : exitAt < 0 ? 0f : seconds - Math.max(exitAt, 0.3f);
-        final float open = Mth.lerp(smooth(since / 1.1f), RiftVortex.SLIT, 1f);
-        // le vortex s'ouvre sur l'arrivee : la faille est ouverte, meme si le monde vient seulement d'etre connu
-        return new RiftVortex.Exit(color, home, Math.max(open, Mth.lerp(smooth(rush * 2f), 0f, 1f)),
-                lured ? Mth.clamp((seconds - RED_FROM) / (REOPEN_FROM - RED_FROM), 0f, 0.99f) : 0f,
-                1f - (float) Math.exp(-1600f * seconds / Math.max(1000, minMillis)), rush);
+        final String name = world == Level.OVERWORLD ? "overworld" : world == Level.NETHER ? "nether" : world == Level.END ? "end" : "rift";
+        final float since = wreck ? seconds - (lured ? 0.1f : REOPEN_FROM) : exitAt < 0 ? 0f : seconds - Math.max(exitAt, 0.1f);
+        final float seen = smooth(since / 0.7f) * (lured ? 1f - smooth((seconds - RED_FROM) / 0.6f) : 1f);
+        // le vortex s'ouvre sur l'arrivee : on la voit, meme si le monde vient seulement d'etre connu
+        return new RiftVortex.Exit(name, Math.max(seen, smooth(rush * 2f)), 1f - (float) Math.exp(-1600f * seconds / Math.max(1000, minMillis)), rush);
     }
 
     private static void drawTunnel(GuiGraphics graphics, float seconds, float red, RiftVortex.Exit exit) {
         graphics.flush();
+        // le HUD, deja recouvert, garde sa profondeur : sinon les coeurs et la barre d'objets se decoupent dans l'eclat
+        RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         final Screen screen = new Screen(graphics);
         RenderSystem.disableDepthTest();
         RenderSystem.disableCull();
@@ -472,6 +471,7 @@ public final class RiftPassage {
         private BufferBuilder buffer;
         private boolean textured;
         private boolean light;
+        private boolean dark;
 
         Screen(GuiGraphics graphics) {
             this.graphics = graphics;
@@ -483,6 +483,7 @@ public final class RiftPassage {
             flush();
             textured = true;
             light = added;
+            dark = false;
             buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
             RenderSystem.setShaderTexture(0, cloud(image));
@@ -491,24 +492,21 @@ public final class RiftPassage {
         @Override
         public void color() {
             flush();
-            textured = light = false;
+            textured = light = dark = false;
             buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
         }
 
         @Override
-        public void rift(RiftMesh.Look look, float x, float y, float scale) {
-            flush();
-            // la faille teste et ecrit la profondeur : epaisseur ecrasee, et un peu en retrait pour que l'eclat passe devant. Celle du HUD,
-            // deja recouvert, est effacee : sinon les coeurs et la barre d'objets se decoupent dans la faille
-            RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-            RenderSystem.enableDepthTest();
-            RiftMesh.draw(look, new Matrix4f(matrix).translate(x, y, -40).scale(scale, -scale, 0.5f), graphics.bufferSource(), RiftLayers.GLOW);
-            graphics.flush();
-            RenderSystem.disableDepthTest();
-            RenderSystem.depthMask(true);
-            RenderSystem.disableCull();
-            RenderSystem.enableBlend();
+        public void shade(int image) {
+            clouds(image, false);
+            dark = true;
+        }
+
+        @Override
+        public void decor(String image) {
+            clouds(RiftVortex.SMOKE, false);
+            RenderSystem.setShaderTexture(0, TheRift.id("textures/misc/rift/" + image + ".png"));
         }
 
         void flush() {
@@ -517,7 +515,9 @@ public final class RiftPassage {
             if (mesh == null) {
                 return;
             }
-            if (light) {
+            if (dark) {
+                RenderSystem.blendFunc(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
+            } else if (light) {
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             } else {
                 RenderSystem.defaultBlendFunc();
