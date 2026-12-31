@@ -21,7 +21,7 @@ OUT = os.path.join(ROOT, 'src/main/resources/assets/therift/animations/creature'
 CREATURES = ['sky_whale', 'rift_gleaner', 'cloud_bird', 'crystal_turtle', 'rift_fish', 'rift_firefly', 'prism_moth',
              'isle_glider', 'rift_ray', 'petrified_sentinel', 'crystal_bramble', 'bark_larva', 'shard_swarm',
              'prismatic_strider', 'crystal_shooter', 'void_jelly', 'torn_shade',
-             'reef_hermit', 'reef_hermit_bare', 'reef_hermit_deep', 'moss_crab', 'spitting_jar', 'spear_fish', 'rolling_urchin', 'reef_shell']
+             'reef_hermit', 'reef_hermit_bare', 'reef_hermit_deep', 'moss_crab', 'spitting_jar', 'spear_fish', 'rolling_urchin', 'reef_shell', 'resident']
 
 
 def num(v):

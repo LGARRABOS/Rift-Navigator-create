@@ -724,6 +724,20 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
     `RiftMusic` tait le biome pendant ce temps. Muette pendant une cinématique ou la musique d'un boss. Partitions et rendu : `tools/invasion_music` (`python rendre.py piste_a`, il faut fluidsynth).
     **Piège** : ne jamais lancer un son `canStartSilent` quand son curseur est à zéro : Minecraft le coupe avant de l'avoir ouvert et garde son canal ; après huit, plus aucune musique ne passe
     jusqu'au redémarrage. `LoopSounds` avait ce défaut (corrigé).
+- **Ville vivante, premier lot (30 décembre 2026, demande de Luc, plan, maquettes et intérieur du dirigeable validés par lui ; essayé au serveur et avec un vrai client dans le cloud, pas encore joué par lui ; protocole
+  réseau 28, donc même jar pour tous)** : la ville renaît avec des habitants, l'équipage de l'Albatros dispersé par la Créature. Plan : https://claude.ai/artifact/LVvraf1pnjFLJqv4yfnUw3
+  - Package `dimension/town`. `Town` (règles, une seconde à la fois), `TownData` (SavedData), `TownPlan` (lit `data/therift/village/town.json` et `levels/*.bin.gz`), `Builder` (pose bloc par bloc), `Residents` et `Resident`
+    (journée, repas, lits, défense), `Roster` (qui arrive et quand), `Route` (chemins longs), `TownDesk` (table de la ville, posée par le jeu), `Talk`. Écran `client/menu/TownScreen`, dialogue `client/TalkOverlay`.
+  - Commence après la forge rallumée. Lot 1 : site de coupe, auberge, jardins, ruine puis niveaux 1 et 2. Cinq ressources, moral, droits sur la réserve, demandes payées, journal. Aucune attaque avant l'ouverture des jardins.
+  - **L'Albatros se répare seul en trois paliers** (`Town.airship`), jamais de chantier payant (choix de Luc). Il garde réapparition, forge, pierre d'éveil, malle et coffres. Table de la ville et Varga dans la salle du conseil.
+  - **Les habitants tiennent, ils ne gagnent pas** : un défenseur ne retire jamais les 30 derniers pour cent de vie d'un envahisseur (`Resident.SPARED`). Sans joueur actif, l'attaque est perdue. Un habitant blessé se repose, personne ne meurt.
+  - Un bloc de joueur n'est jamais remplacé : le chantier s'arrête et le montre ; au dirigeable, la case est laissée. `Builder.soil` : la terre qui verdit ou se tasse n'est pas un obstacle. Un coffre de la ruine reste tant qu'il est plein.
+  - Dessins des niveaux : `tools/village/niveaux.js` et `niveaux/*.js` (`node`), sans toucher aux tuiles de l'île : aucun `/rift temple build` à relancer. Après un `build`, `Town.again` remet la ville. **Retouche de l'île sous un quartier
+    rebâti ou le dirigeable : relancer `niveaux.js`.** Textes et `town.json` des noms : `tools/make_town.py`. Images de l'écran : `blockbench/town/vues.js` puis `images.py`. Habitants : `blockbench/creatures/resident.bbmodel`.
+  - Nouveau quartier ou niveau = son dessin dans `niveaux/`, ses nombres, ses textes, ses images, et un progrès.
+  - Debug : `/rift town status|hurry <s>|give <ressource> <n>|start <quartier>|reset|rights …`. `/rift invasion reset` remet aussi la ville à neuf (le hub de test l'appelle déjà).
+  - Vérifié : arrivées, chantiers, nuits dans les lits, redémarrage, attaque perdue puis quartier rendu, chasse, demande payée, remise à neuf (ruine rendue), mise à jour de l'île ; 2 à 7 ms par tick. Pas vérifié : plusieurs vrais joueurs,
+    équilibre des coûts sur une vraie partie, sons (provisoires). Restent les sept autres quartiers, le port et les expéditions, les niveaux 3 et 4.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
 

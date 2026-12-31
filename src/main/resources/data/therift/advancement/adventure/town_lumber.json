@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/forge",
+  "display": {
+    "icon": {
+      "id": "therift:rift_log"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.town_lumber.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.town_lumber.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/town_lumber"
+      }
+    }
+  }
+}

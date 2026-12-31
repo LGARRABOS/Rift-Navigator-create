@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "therift:riftstone",
+    "therift:mossy_riftstone",
+    "therift:abyss_stone",
+    "therift:rift_slate",
+    "minecraft:stone",
+    "minecraft:deepslate"
+  ]
+}

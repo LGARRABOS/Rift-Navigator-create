@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/town_lumber",
+  "display": {
+    "icon": {
+      "id": "therift:shard_bread"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.town_inn.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.town_inn.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/town_inn"
+      }
+    }
+  }
+}

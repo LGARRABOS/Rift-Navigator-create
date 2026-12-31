@@ -11,6 +11,7 @@ import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.progress.Milestones;
 import fr.luc.therift.dimension.rift.RiftVoice;
 import fr.luc.therift.dimension.temple.Temple;
+import fr.luc.therift.dimension.town.Town;
 import fr.luc.therift.dimension.village.Quarter;
 import fr.luc.therift.dimension.village.QuarterServices;
 import fr.luc.therift.dimension.world.RiftWorld;
@@ -207,6 +208,16 @@ public final class Invasion {
         return new District.Status(District.State.CALM, null, 0, 0, 0, quarter.heart(), wait == 0, Math.max(0, wait));
     }
 
+    /** La Reine fait chasser les joueurs : aucun quartier n'est vise. */
+    public static boolean hunting() {
+        return attack != null && attack.attacker.hunts();
+    }
+
+    public static boolean isInvader(Entity entity) {
+        final Invader.Role role = Invader.role(entity);
+        return role != null && role != Invader.Role.FLEEING;
+    }
+
     /** Quartier vise en ce moment, des l'alerte. */
     @Nullable
     public static Quarter target() {
@@ -227,7 +238,7 @@ public final class Invasion {
         return attack == null || attack.rifts.isEmpty() ? null : BlockPos.containing(attack.rifts.getFirst().mouth());
     }
 
-    static boolean inVillage(Entity entity) {
+    public static boolean inVillage(Entity entity) {
         return entity.getY() > RiftWorld.VILLAGE.getY() - 50 && (entity.position().subtract(Vec3.atCenterOf(RiftWorld.VILLAGE)).horizontalDistance() < VILLAGE
                 || Quarter.all().stream().anyMatch(q -> q.area().inflate(24).contains(entity.position())));
     }
@@ -304,7 +315,7 @@ public final class Invasion {
         rolled = cycle;
         final Attacker attacker = Attacker.against(here);
         if (attacker != null && level.random.nextDouble() < DimensionConfig.INVASION_CHANCE.get()) {
-            final List<Quarter> free = new ArrayList<>(Quarter.all().stream().filter(q -> isFree(level, q.id())).toList());
+            final List<Quarter> free = new ArrayList<>(Quarter.all().stream().filter(q -> isFree(level, q.id()) && (attacker.hunts() ? Town.exposed(level, "gardens") : Town.exposed(level, q.id()))).toList());
             if (attacker.hunts()) {
                 // la ou sont les joueurs
                 final BlockPos prey = here.get(level.random.nextInt(here.size())).blockPosition();
@@ -528,7 +539,7 @@ public final class Invasion {
         a.rifts.forEach(InvasionRift::open);
         final List<Attacker.Unit> units = a.attacker.wave(number);
         // la toute premiere attaque d'un monde est plus legere
-        final int size = Math.max(2, (int) Math.round(units.size() * (1 + PER_PLAYER * (many - 1)) * (1 + PER_DUNGEON * a.attacker.excess(a.progress))
+        final int size = Math.max(2, (int) Math.round(units.size() * (1 + Town.drawn(level)) * (1 + PER_PLAYER * (many - 1)) * (1 + PER_DUNGEON * a.attacker.excess(a.progress))
                 * (InvasionData.get(level).count <= 1 ? 0.7 : 1)));
         final int carriers = many >= 3 ? 2 : 1;
         for (int i = 0, given = 0; i < size; i++) {
@@ -714,6 +725,7 @@ public final class Invasion {
         end(level);
         TheRift.LOGGER.info("Invasion repoussee : {} contre {}", a.attacker, a.quarter.id());
         InvasionMusic.over(level, true);
+        Town.repelled(level, a.quarter, a.attacker.hunts());
         tell(level, "invasion_repelled", a.quarter.displayName());
         sound(level, a.quarter.heart(), SoundEvents.PLAYER_LEVELUP, 3, 0.7f);
         for (UUID id : a.defenders) {
@@ -730,6 +742,7 @@ public final class Invasion {
         end(level);
         TheRift.LOGGER.info("Quartier {} pris : {}", a.quarter.id(), a.attacker);
         InvasionMusic.over(level, false);
+        Town.lost(level, a.quarter);
         tell(level, "invasion_lost", a.quarter.displayName());
         sound(level, at, SoundEvents.WITHER_SPAWN, 2, 0.6f);
         take(level, data, a.quarter, a.attacker, at, a.players, a.progress);
@@ -797,6 +810,7 @@ public final class Invasion {
         TheRift.LOGGER.info("Quartier {} libere ({} blocs a rendre)", id, hold.originals.size());
         final Quarter quarter = Quarter.byId(id);
         if (quarter != null) {
+            Town.freed(level, quarter);
             tell(level, "invasion_freed", quarter.displayName());
             Siege.rout(level, quarter, hold);
         }
@@ -951,6 +965,7 @@ public final class Invasion {
         data.last = 0;
         data.count = 0;
         QuarterServices.reset(level);
+        Town.reset(level);
         rolled = -1;
         data.setDirty();
     }

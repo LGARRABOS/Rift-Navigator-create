@@ -89,6 +89,7 @@ public final class RiftDimension {
         fr.luc.therift.dimension.content.WakingStoneContent.register(modBus);
         fr.luc.therift.dimension.content.InvasionContent.register(modBus);
         fr.luc.therift.dimension.content.QuarterContent.register(modBus);
+        fr.luc.therift.dimension.town.TownContent.register(modBus);
         RiftCreatures.register(modBus);
         fr.luc.therift.dimension.entity.ReefCreatures.register(modBus);
         fr.luc.therift.dimension.loot.RiftFishing.register(modBus);

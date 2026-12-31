@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/town_inn",
+  "display": {
+    "icon": {
+      "id": "therift:town_desk"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.town_rebuilt.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.town_rebuilt.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/town_rebuilt"
+      }
+    }
+  }
+}

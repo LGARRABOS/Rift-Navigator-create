@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Paquets de la dimension (le vortex sert aussi aux sauts de la navigation). */
 public final class DimensionNetwork {
-    private static final String VERSION = "27";
+    private static final String VERSION = "28";
 
     private DimensionNetwork() {
     }
@@ -56,6 +56,12 @@ public final class DimensionNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.respawn.WakingTrip.receive((ServerPlayer) ctx.player(), payload)));
         registrar.playToClient(fr.luc.therift.dimension.respawn.WakingCocoonPayload.TYPE, fr.luc.therift.dimension.respawn.WakingCocoonPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.WakingCocoonClient.receive(payload)));
+        registrar.playToClient(TownPayload.TYPE, TownPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.menu.TownScreen.receive(payload)));
+        registrar.playToServer(TownActionPayload.TYPE, TownActionPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
+                fr.luc.therift.dimension.town.TownView.receive((ServerPlayer) ctx.player(), payload)));
+        registrar.playToClient(TalkPayload.TYPE, TalkPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.TalkOverlay.show(payload)));
         registrar.playToClient(DistrictsPayload.TYPE, DistrictsPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> fr.luc.therift.dimension.client.Districts.receive(payload)));
         registrar.playToClient(DistrictStatePayload.TYPE, DistrictStatePayload.CODEC,

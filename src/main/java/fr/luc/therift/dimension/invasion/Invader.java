@@ -19,6 +19,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.town.Resident;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -110,6 +112,10 @@ final class Invader {
             mob.goalSelector.addGoal(0, new FloatGoal(mob));
             mob.goalSelector.addGoal(1, new Flee(mob));
         } else if (role == Role.FIGHTER || role == Role.HUNTER && !mob.isNoGravity()) {
+            if (role == Role.FIGHTER) {
+                // les habitants qui defendent leur quartier ; les joueurs d'abord
+                mob.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, Resident.class, 10, true, false, who -> who instanceof Resident resident && resident.fights()));
+            }
             mob.goalSelector.addGoal(1, new March(mob, false));
         }
     }
@@ -181,7 +187,7 @@ final class Invader {
         mob.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         mob.goalSelector.removeAllGoals(goal -> goal instanceof March);
         mob.getPersistentData().getCompound(TAG).putString("role", Role.FIGHTER.name());
-        mob.targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(mob, net.minecraft.world.entity.player.Player.class, true));
+        mob.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(mob, net.minecraft.world.entity.player.Player.class, true));
         if (mob instanceof PathfinderMob walker) {
             mob.goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.MeleeAttackGoal(walker, 1, true));
         }

@@ -116,7 +116,10 @@ final class Occupation {
                 TheRift.LOGGER.error("Tuiles du quartier {} illisibles : decor inchange", quarter.id(), reading.exceptionNow());
                 return true;
             }
-            left.addAll(plan(level, quarter, hold, reading.join()));
+            final Map<BlockPos, BlockState> tiles = new HashMap<>(reading.join());
+            // la ville rebatie est prise et rendue telle qu'elle est maintenant
+            fr.luc.therift.dimension.town.Town.overlay(level, quarter, tiles);
+            left.addAll(plan(level, quarter, hold, tiles));
         }
         for (int i = 0; i < TAKEN_PER_TICK && !left.isEmpty(); i++) {
             final Change change = left.poll();

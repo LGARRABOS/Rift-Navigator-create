@@ -31,7 +31,7 @@ import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
 
 /**
- * Images des ecrans plein cadre (succes, carte des eveils). Les grandes sont lues en arriere-plan, avec des versions reduites (mipmaps) pour rester nettes a toute taille,
+ * Images des ecrans plein cadre (succes, carte des eveils, ville : nom avec son dossier). Les grandes sont lues en arriere-plan, avec des versions reduites (mipmaps) pour rester nettes a toute taille,
  * et leur couleur est deja multipliee par leur opacite : pas de bord sombre. Les icones sont les vrais objets du jeu, dessines une fois dans
  * une image, en couleur et en gris violet.
  */
@@ -70,7 +70,7 @@ final class JourneyArt implements AutoCloseable {
     private int iconSize, rows;
 
     static ResourceLocation texture(String name) {
-        return TheRift.id("textures/gui/journey/" + name + ".png");
+        return TheRift.id("textures/gui/" + (name.contains("/") ? name : "journey/" + name) + ".png");
     }
 
     // ------------------------------------------------------------------ grandes images

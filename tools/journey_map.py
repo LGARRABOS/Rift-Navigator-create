@@ -24,9 +24,11 @@ BANDS = {
         "aside": (570, 172, "À l'écart", "Off the path", dict(islet=(420, 628))),
     },
     "village": {
-        "forge": (280, 372, "La forge", "The forge", dict(forge=(420, 452), glider=(690, 360), grapple=(690, 532), sling=(960, 452))),
-        "defence": (670, 172, "Défendre le village", "Defending the village", dict(
-            reef_repelled=(400, 728), forest_repelled=(605, 728), crystal_repelled=(810, 728), quarter_freed=(1015, 728))),
+        "forge": (146, 344, "La forge", "The forge", dict(forge=(420, 318), glider=(690, 234), grapple=(690, 402), sling=(960, 318))),
+        "town": (508, 172, "La ville revit", "The town comes back", dict(
+            town_lumber=(385, 566), town_inn=(580, 566), town_gardens=(775, 566), town_rebuilt=(970, 566), town_favor=(1165, 566))),
+        "defence": (698, 172, "Défendre le village", "Defending the village", dict(
+            reef_repelled=(400, 756), forest_repelled=(605, 756), crystal_repelled=(810, 756), quarter_freed=(1015, 756))),
     },
     "reefs": {
         "hermits": (374, 372, "Le lac et les Ermites", "The lake and the Hermits", dict(
@@ -55,7 +57,7 @@ BANDS = {
 # Lignes pointillees (demande de Luc, 29 decembre 2026) : seulement quand le premier succes est indispensable au second en jouant normalement, et
 # jamais d'une page a l'autre. Un succes libre n'a pas de ligne : il est range par theme.
 NEEDS = {
-    "castaway": ["root"], "death": ["root"], "ember_heart": ["temple"], "glider": ["forge"], "grapple": ["forge"], "sling": ["glider", "grapple"],
+    "castaway": ["root"], "death": ["root"], "ember_heart": ["temple"], "glider": ["forge"], "grapple": ["forge"], "sling": ["glider", "grapple"], "town_inn": ["town_lumber"], "town_gardens": ["town_inn"],
     "reef_dungeon": ["reefs"], "lagoon_hermit": ["reef_dungeon"], "hermit_shield": ["lagoon_hermit"], "deep_hermit": ["lagoon_hermit"],
     "forest_dungeon": ["forest"], "guardian": ["forest_dungeon"], "bark_set": ["guardian"], "flawless": ["guardian"], "reactivated": ["guardian"],
     "power_cut": ["reactivated"],

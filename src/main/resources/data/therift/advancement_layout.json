@@ -43,6 +43,26 @@
     6,
     5
   ],
+  "adventure/town_lumber": [
+    5,
+    6
+  ],
+  "adventure/town_inn": [
+    6,
+    6
+  ],
+  "adventure/town_gardens": [
+    7,
+    6
+  ],
+  "adventure/town_rebuilt": [
+    7,
+    7
+  ],
+  "adventure/town_favor": [
+    7,
+    8
+  ],
   "adventure/glider": [
     5,
     0

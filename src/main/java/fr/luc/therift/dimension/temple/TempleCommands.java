@@ -227,6 +227,7 @@ public final class TempleCommands {
             return;
         }
         Temple.rebuilt();
+        fr.luc.therift.dimension.town.Town.again(world);
         world = null;
         TheRift.LOGGER.info("Temple pose en {} s : {} blocs changes, {} blocs de joueurs gardes", (System.currentTimeMillis() - started) / 1000, replaced, kept);
         event.getServer().getPlayerList().broadcastSystemMessage(Component.literal("Temple built"), false);
