@@ -117,9 +117,9 @@ public final class TempleScene {
                 Cinematic.key(0, at(203, 172, 97), at(196.5, 169, 87.5)),
                 Cinematic.key(SUMMIT_AT + 10, at(202, 173, 96), at(196.5, 170, 87.5)),
                 Cinematic.key(TO_FACE - 1, at(206, 178, 101), at(196.5, 172, 87.5)),
-                Cinematic.key(TO_FACE, at(196.5, 142, 292), at(196.5, 164, 205)),
-                Cinematic.key(SUMMIT_AT + EYES + 24, at(196.5, 146, 302), at(196.5, 165, 205)),
-                Cinematic.key(SUMMIT_AT + EYES + 62, at(204, 156, 302), at(196.5, 161, 205)),
+                Cinematic.key(TO_FACE, at(196.5, 142, 292), at(196.5, 168, 205)),
+                Cinematic.key(SUMMIT_AT + EYES + 24, at(196.5, 146, 308), at(196.5, 173, 205)),
+                Cinematic.key(SUMMIT_AT + EYES + 62, at(204, 156, 308), at(196.5, 170, 205)),
                 Cinematic.key(SUMMIT_LENGTH - 24, at(222, 170, 272), at(330, 112, 200)),
                 Cinematic.key(SUMMIT_LENGTH, at(224, 171, 274), at(500, 118, 240)));
     }

@@ -2010,6 +2010,9 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        grande niche en flamme creusée dans la montagne, soleil de braise sur le porche, deux tours-torches dans le bassin, grand foyer au sommet, rond de braise sur la chaussée, cascades en gradins.
        - `tools/temple/facade.js`, appelé à la fin d'`index.js` : l'ancien extérieur est encore bâti (rives, parvis et intérieur en dépendent), puis `facade/vierge.js` l'efface et `facade/atre.js` bâtit le nouveau.
          **Aucune case à moins de deux blocs d'un vide de l'intérieur ne change** (`g.prot`, d'après `plan.D`) : salles, grande porte, retouches de Luc. Escalier, grotte secrète et son coffre gardés.
+       - Grandes flammes sur les deux tours-torches (31 décembre 2026, demande de Luc) et sur le grand foyer (accepté par lui sur images ; vues avec un vrai client dans le cloud, pas encore en jeu par lui ; ni `build` ni changement de protocole) :
+         `SummitFire.WEST`, `EAST` et `CROWN`, la forme du foyer de la nef agrandie, liée à une braise du tas (155 et 237, 174, 204 ; 196, 203, 201 dans l'île) : éteintes tant qu'elle l'est, elles jaillissent pendant la
+         scène du sommet, dont la caméra est relevée (`TempleScene.summitKeys`) pour que la flamme du haut tienne dans le cadre.
        - Méthode de l'essai, à reprendre pour refaire un lieu sans idée reçue : un modèle neuf reçoit un terrain vierge, les contraintes seules et l'outil de rendu (`blockbench/faille/rendu.js`), jamais l'existant.
          **Piège** : contrôler contre les vraies tuiles d'avant, pas contre le terrain vierge (le premier jet effaçait des murs derrière la porte).
        - `plan.yeux` = les braises du soleil, allumées les premières ; `plan.voie` compte 2 182 feux (108 avant), du grand foyer vers le bas. 6 tuiles changent ; `update.bin.gz` contient une version de plus.

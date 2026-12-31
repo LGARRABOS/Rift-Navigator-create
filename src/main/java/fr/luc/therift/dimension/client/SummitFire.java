@@ -31,7 +31,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
 /**
- * Grands feux du temple, au sommet et au milieu de la nef (demandes de Luc, 28 decembre 2026). Chacun brule tant que la braise du milieu est allumee ; s'il s'allume sous les yeux du joueur, il jaillit et une onde de feu balaie le sol.
+ * Grands feux du temple, au sommet, au milieu de la nef (demandes de Luc, 28 decembre 2026) et sur la facade, tours-torches et grand foyer (31 decembre 2026). Chacun brule tant que la braise du milieu est allumee ; s'il s'allume sous les yeux du joueur, il jaillit et une onde de feu balaie le sol.
  * Le feu est une vraie forme, fixe dans le monde ({@link FireVolume}), jamais une image tournee vers la camera.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
@@ -40,6 +40,12 @@ public final class SummitFire {
     private static final SummitFire ALTAR = new SummitFire(FireVolume.ALTAR, RiftWorld.ISLAND_ORIGIN.offset(196, 169, 87), 0.5f, -1.9f, 512);
     /** Milieu du foyer de la nef. */
     private static final SummitFire HEARTH = new SummitFire(FireVolume.HEARTH, RiftWorld.ISLAND_ORIGIN.offset(196, 112, 140), 1, -2.9f, 80);
+    /** Vasques des deux tours-torches de la facade ({@code pylon} dans {@code tools/temple/facade/atre.js}) : la braise suivie est dans le tas, la flamme part du fond de la vasque. */
+    private static final SummitFire WEST = new SummitFire(FireVolume.HEARTH, RiftWorld.ISLAND_ORIGIN.offset(155, 174, 204), 1.8f, 512, 1.6f, 1.7f, -2, 0);
+    private static final SummitFire EAST = new SummitFire(FireVolume.HEARTH, RiftWorld.ISLAND_ORIGIN.offset(237, 174, 204), 1.8f, 512, 1.6f, 1.7f, -2, 17);
+    /** Grand foyer au sommet de la facade, le plus grand des trois. */
+    private static final SummitFire CROWN = new SummitFire(FireVolume.HEARTH, RiftWorld.ISLAND_ORIGIN.offset(196, 203, 201), 2.2f, 512, 1.9f, 2.3f, -2, 9);
+    private static final SummitFire[] ALL = {ALTAR, HEARTH, CROWN, WEST, EAST};
     /** Part de la distance d'affichage ou il se dessine avec les blocs. */
     private static final float NEAR = 0.4f;
     private static final int RISE = 26, RING = 24;
@@ -51,6 +57,11 @@ public final class SummitFire {
     private final float spread, floor;
     /** Distance jusqu'ou il se dessine. */
     private final int seen;
+    /** Agrandissement de la forme ; decalage du pied, en blocs ; avance en ticks, pour que deux feux voisins ne bougent pas ensemble. */
+    private final float wide, tall, lift;
+    private final int shift;
+    /** Onde au sol a l'allumage. */
+    private final boolean ring;
     /** Ticks depuis l'allumage ; -1 : eteint. */
     private int age = -1;
     private boolean seenCold;
@@ -61,12 +72,32 @@ public final class SummitFire {
         this.spread = spread;
         this.floor = floor;
         this.seen = seen;
+        this.wide = 1;
+        this.tall = 1;
+        this.lift = 0;
+        this.shift = 0;
+        this.ring = true;
+    }
+
+    /** Feu en hauteur, sans sol autour : pas d'onde. */
+    private SummitFire(FireVolume shape, BlockPos pos, float spread, int seen, float wide, float tall, float lift, int shift) {
+        this.shape = shape;
+        this.pos = pos;
+        this.spread = spread;
+        this.floor = 0;
+        this.seen = seen;
+        this.wide = wide;
+        this.tall = tall;
+        this.lift = lift;
+        this.shift = shift;
+        this.ring = false;
     }
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
-        ALTAR.tick();
-        HEARTH.tick();
+        for (SummitFire fire : ALL) {
+            fire.tick();
+        }
     }
 
     private void tick() {
@@ -110,16 +141,26 @@ public final class SummitFire {
     public static void render(RenderLevelStageEvent event) {
         final RenderLevelStageEvent.Stage stage = event.getStage();
         final boolean last = stage == RenderLevelStageEvent.Stage.AFTER_LEVEL;
-        if ((last || stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) && (ALTAR.age >= 0 || HEARTH.age >= 0)) {
+        if ((last || stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) && anyLit()) {
             final Matrix4fStack view = RenderSystem.getModelViewStack();
             view.pushMatrix();
             view.set(event.getModelViewMatrix());
             RenderSystem.applyModelViewMatrix();
-            ALTAR.draw(event, last);
-            HEARTH.draw(event, last);
+            for (SummitFire fire : ALL) {
+                fire.draw(event, last);
+            }
             view.popMatrix();
             RenderSystem.applyModelViewMatrix();
         }
+    }
+
+    private static boolean anyLit() {
+        for (SummitFire fire : ALL) {
+            if (fire.age >= 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -136,19 +177,19 @@ public final class SummitFire {
         final float time = age + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         final PoseStack stack = new PoseStack();
         stack.pushPose();
-        stack.translate(pos.getX() + 0.5 - eye.x, pos.getY() + 0.96 - eye.y, pos.getZ() + 0.5 - eye.z);
+        stack.translate(pos.getX() + 0.5 - eye.x, pos.getY() + 0.96 + lift - eye.y, pos.getZ() + 0.5 - eye.z);
         // il jaillit plus haut qu'il ne restera, puis retombe
         final float t = Mth.clamp(time / RISE, 0, 1), height = t >= 1 ? 1 : (float) (Math.sin(t * Math.PI * 0.5) * (1 + 0.45 * Math.sin(t * Math.PI)));
-        final float wide = 0.35f + 0.65f * Math.min(1, t * 2);
+        final float open = 0.35f + 0.65f * Math.min(1, t * 2);
         RenderSystem.enableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        shape.draw(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(stack.last().pose()).scale(wide, height, wide), time);
+        shape.draw(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(stack.last().pose()).scale(open * wide, height * tall, open * wide), time + shift);
         final Matrix4f pose = stack.last().pose();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        if (time < RING) {
+        if (ring && time < RING) {
             final float r = 1.5f + time / RING * 13, fade = 1 - time / RING;
             RenderSystem.setShaderTexture(0, RING_TEXTURE);
             final BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
