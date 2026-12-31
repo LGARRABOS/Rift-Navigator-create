@@ -1,19 +1,90 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "therift:block/town_desk"
+  "multipart": [
+    {
+      "when": {
+        "council": "false",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "therift:block/town_desk"
+      }
     },
-    "facing=east": {
-      "model": "therift:block/town_desk",
-      "y": 90
+    {
+      "when": {
+        "council": "false",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "therift:block/town_desk",
+        "y": 90
+      }
     },
-    "facing=south": {
-      "model": "therift:block/town_desk",
-      "y": 180
+    {
+      "when": {
+        "council": "false",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "therift:block/town_desk",
+        "y": 180
+      }
     },
-    "facing=west": {
-      "model": "therift:block/town_desk",
-      "y": 270
+    {
+      "when": {
+        "council": "false",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "therift:block/town_desk",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "council": "true"
+      },
+      "apply": {
+        "model": "therift:block/town_table_top"
+      }
+    },
+    {
+      "when": {
+        "council": "true",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "therift:block/town_table_edge"
+      }
+    },
+    {
+      "when": {
+        "council": "true",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "therift:block/town_table_edge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "council": "true",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "therift:block/town_table_edge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "council": "true",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "therift:block/town_table_edge",
+        "y": 270
+      }
     }
-  }
+  ]
 }

@@ -12,5 +12,5 @@ module.exports=(dir,{marche,debout,haut,K,de})=>{const ru=L.ruine(dir),nf=L.inta
    if(!n)break}return g};
  const N=[ru];for(const n of[1,2,3]){const g=L.copie(ru),k=Object.create(Kit.prototype);k.g=g;k.s=3;k.top=top;require('./dirigeable.js')(n,g,nf,ru,k);N.push(ouvre(g))}return N};
 // places, dans la ville : table, capitaine, conseil (dans l'ordre bucherons, auberge, jardins), lits [tete, chevet] : les trois chefs puis Varga
-module.exports.places=n=>({desk:[142,54,107,'east'],captain:[140,54,107,'east','talk'],council:[[140,54,102,'south','talk'],[140,54,112,'north','talk'],[144,54,102,'south','talk']],
+module.exports.places=n=>({desk:[142,54,107,'east'],captain:[139,54,107,'east','talk'],council:[[141,54,103,'south','talk'],[141,54,111,'north','talk'],[139,54,109,'east','talk']],
  beds:n>1?[[168,103,169],[170,103,171],[172,103,173],[172,110,171]].map(([x,z,c])=>[[x,47,z],[c,47,z==103?104:109],z==103?'north':'south']):[]});

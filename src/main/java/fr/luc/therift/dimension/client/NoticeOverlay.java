@@ -2,6 +2,7 @@ package fr.luc.therift.dimension.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import fr.luc.therift.TheRift;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -29,11 +30,29 @@ public final class NoticeOverlay {
     private static Component text;
     private static long since, until;
 
+    private static final List<Component> LATER = new ArrayList<>();
+
     private NoticeOverlay() {
+    }
+
+    /** Une cinematique commence : la plaque en cours reviendra apres. */
+    static void hold() {
+        if (text != null && Util.getMillis() < until && !LATER.contains(text)) {
+            LATER.addFirst(text);
+        }
+        text = null;
+        until = 0;
     }
 
     public static void show(Component message) {
         final long now = Util.getMillis();
+        if (SceneHold.active()) {
+            // pendant une cinematique, personne ne la lirait : elle attend la fin
+            if (LATER.size() < 6 && !LATER.contains(message)) {
+                LATER.add(message);
+            }
+            return;
+        }
         // le meme message, ou un autre a la suite : la plaque reste, sans clignoter
         if (now >= until) {
             since = now;
@@ -50,6 +69,11 @@ public final class NoticeOverlay {
     private static void draw(GuiGraphics g) {
         final Minecraft mc = Minecraft.getInstance();
         final long now = Util.getMillis();
+        if (mc.level == null) {
+            LATER.clear();
+        } else if (!LATER.isEmpty() && now >= until && !SceneHold.active()) {
+            show(LATER.removeFirst());
+        }
         if (text == null || now >= until || mc.level == null) {
             text = null;
             return;

@@ -17,6 +17,10 @@ lumber:{box:[19,1,65,43],ordre:1,
  n2:u=>{gravats(u,[40,8,64,40]);const{k}=u;u.halle(47,9,13,7,{roof:'mist',H:4});u.pile(49,11,'x',5,3);u.pile(56,24,'x',6,3);u.pile(58,33,'z',5,3,['mist_planks','rift_planks']);billot(u,46,22);billot(u,53,24);billot(u,47,28);billot(u,52,29);lampe(u,44,19);lampe(u,56,29);lampe(u,50,34);u.caisses(43,12)}},
 inn:{box:[13,125,67,179],ordre:2,
  n1:null,n2:u=>{}},
-gardens:{box:[55,27,94,84],ordre:3,
+// meme tirage que la ruine : les bouts de toile du toit bouchent ses trous
+warehouse:{box:[0,187,44,219],ordre:3,
+ n1:u=>{u.k.s=31;require('../entrepot.js')(u.k,1,0)},
+ n2:u=>{u.k.s=31;require('../entrepot.js')(u.k,2,0)}},
+gardens:{box:[55,27,94,84],ordre:4,
  n1:u=>{u.habite([52,25,98,84],[[59,39,73,54],[75,52,95,64]]);gravats(u,[55,55,94,80]);u.tente(57,57);u.feu(66,58);u.caisses(72,62);champ(u,77,41,86,46,'shard_wheat')},
  n2:u=>{u.serre(77,54,94,63,4);champ(u,77,41,95,50,'shard_wheat');champ(u,77,66,94,73,'lantern_berries');champ(u,56,56,64,61,'shard_wheat')}}};

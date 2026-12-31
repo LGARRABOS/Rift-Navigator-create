@@ -43,7 +43,11 @@ public final class Town {
     private static final double GIFTED = 1.2;
     /** Attaques plus fortes d'autant, par niveau de quartier rebati, sans depasser le quart. */
     private static final double DRAWN = 0.05, MOST_DRAWN = 0.25;
-    private static final int STORE = 999, WELCOME_FOOD = 24;
+    /** Place pour chaque ressource tant que l'entrepot est en ruine : la cale du dirigeable. */
+    private static final int HOLD = 150, WELCOME_FOOD = 24;
+    /** Ce que chaque magasinier fait gagner a toutes les recoltes. */
+    private static final double CARRIED = 0.1;
+    public static final String WAREHOUSE = "warehouse";
 
     private record Wish(String item, int count, String reward, int paid) {
     }
@@ -82,6 +86,18 @@ public final class Town {
     public static boolean exposed(ServerLevel level, String quarter) {
         final TownData data = TownData.get(level);
         return data.level("gardens") > 0 && data.level(quarter) > 0;
+    }
+
+    /** Releve au moins une fois ; sinon ce n'est encore qu'une ruine. */
+    public static boolean isRebuilt(ServerLevel level, String quarter) {
+        return TownData.get(level).level(quarter) > 0;
+    }
+
+    /** La table de la ville, pour qui ne l'a encore jamais ouverte ; {@code null} : rien a y faire de nouveau. */
+    @Nullable
+    public static BlockPos invitation(ServerPlayer player) {
+        final TownData data = TownData.get(player.serverLevel());
+        return data.started && !data.read.containsKey(player.getUUID()) ? TownDesk.place(player.serverLevel()) : null;
     }
 
     /** Part de monstres en plus : une ville riche attire. */
@@ -129,6 +145,7 @@ public final class Town {
         Builder.clear();
         TownDesk.remove(level);
         TownData.get(level).forget();
+        Stock.clear(level);
     }
 
     // ------------------------------------------------------------------ le temps
@@ -139,11 +156,25 @@ public final class Town {
             return;
         }
         Builder.tick(level, data);
-        Residents.tick(level, data);
-        if (data.started && level.getGameTime() % 100 == 3) {
-            TownDesk.keep(level);
+        if (level.getGameTime() % 10 == 4) {
+            Stock.tick(level, data);
         }
-        if (level.getGameTime() % 20 != 3 || !QuarterServices.built(level) || !Temple.isForgeLit(level)) {
+        Residents.tick(level, data);
+        if (level.getGameTime() % 100 == 3) {
+            if (data.started) {
+                TownDesk.keep(level);
+            } else {
+                TownDesk.remove(level);
+            }
+        }
+        if (level.getGameTime() % 20 != 3 || !QuarterServices.built(level)) {
+            return;
+        }
+        if (!Temple.isForgeLit(level)) {
+            // la forge ne s'eteint jamais en jeu : le temple a ete remis a neuf (commande ou hub de test), la ville renait donc avec elle
+            if (data.started || data.seconds > 0) {
+                Invasion.reset(level);
+            }
             return;
         }
         data.seconds++;
@@ -170,7 +201,7 @@ public final class Town {
 
     /** Le dirigeable suit la ville : habitable au retour de Varga, repare quand les quartiers sont rouverts, remis a neuf quand ils sont rebatis. */
     static int tier(TownData data) {
-        return !data.started ? 0 : 1 + TownPlan.ids().stream().mapToInt(id -> Math.min(2, data.level(id))).min().orElse(0);
+        return !data.started ? 0 : 1 + TownPlan.ids().stream().filter(id -> !id.equals(WAREHOUSE)).mapToInt(id -> Math.min(2, data.level(id))).min().orElse(0);
     }
 
     private static void airship(ServerLevel level, TownData data) {
@@ -191,7 +222,7 @@ public final class Town {
 
     /** Travail d'une seconde : production et chantier. */
     private static void work(ServerLevel level, TownData data) {
-        final double mood = pace(data);
+        final double mood = pace(data) * carried(data, folk -> Residents.activity(level, data, folk) == Activity.WORK);
         for (TownData.Folk folk : data.folks) {
             final TownPlan.Level site = folk.job.quarter == null ? null : TownPlan.level(folk.job.quarter, data.level(folk.job.quarter));
             if (site == null || Residents.activity(level, data, folk) != Activity.WORK) {
@@ -230,7 +261,7 @@ public final class Town {
         for (TownData.Folk folk : data.folks) {
             final TownPlan.Level site = folk.job.quarter == null ? null : TownPlan.level(folk.job.quarter, data.level(folk.job.quarter));
             if (site != null) {
-                final double share = pace(data) * gift(folk);
+                final double share = pace(data) * carried(data, f -> true) * gift(folk);
                 out[(folk.job == Job.LUMBER ? Resource.WOOD : Resource.FOOD).ordinal()] += share * site.yield();
                 out[Resource.CANVAS.ordinal()] += share * site.canvas() / Math.max(1, site.jobs());
             }
@@ -287,9 +318,22 @@ public final class Town {
         return person != null && person.gift() == folk.job ? GIFTED : 1;
     }
 
+    /** Les magasiniers rentrent les recoltes : rien ne se perd en route. */
+    private static double carried(TownData data, java.util.function.Predicate<TownData.Folk> working) {
+        return 1 + CARRIED * data.folks.stream().filter(f -> f.job == Job.WAREHOUSE && working.test(f)).mapToDouble(Town::gift).sum();
+    }
+
+    /** Place pour chaque ressource. */
+    static int capacity(TownData data) {
+        final TownPlan.Level level = TownPlan.level(WAREHOUSE, data.level(WAREHOUSE));
+        return level == null ? HOLD : level.store();
+    }
+
     private static void add(TownData data, @Nullable Resource resource, double amount) {
         if (resource != null) {
-            data.reserve[resource.ordinal()] = Math.min(STORE, data.reserve[resource.ordinal()] + amount);
+            // ce qui depassait deja n'est jamais jete
+            final double had = data.reserve[resource.ordinal()];
+            data.reserve[resource.ordinal()] = Math.max(had, Math.min(capacity(data), had + amount));
         }
     }
 
@@ -379,7 +423,7 @@ public final class Town {
         data.folks.add(folk);
         Residents.arriving(id);
         data.write("arrived_" + (Roster.chief(id) ? id : "sailor"), "#resident.therift." + id);
-        tell(level, "town_arrival", Component.translatable("resident.therift." + id));
+        tell(level, id.equals(Roster.CAPTAIN) ? "town_arrival_varga" : "town_arrival", Component.translatable("resident.therift." + id));
         TheRift.LOGGER.info("Ville : {} arrive ({} habitants)", id, data.folks.size());
     }
 
@@ -400,7 +444,7 @@ public final class Town {
         if (busy(data, wished) < jobs(data, wished)) {
             return wished;
         }
-        for (Job job : List.of(Job.GARDENS, Job.LUMBER, Job.INN)) {
+        for (Job job : List.of(Job.GARDENS, Job.LUMBER, Job.INN, Job.WAREHOUSE)) {
             if (busy(data, job) < jobs(data, job)) {
                 return job;
             }
@@ -479,10 +523,12 @@ public final class Town {
             case "inn" -> Roster.INN;
             default -> Roster.GARDENS;
         });
-        if (chief == null) {
+        // l'entrepot n'a pas de chef : Varga tient deja le registre
+        final boolean store = quarter.equals(WAREHOUSE);
+        if (chief == null && !store) {
             return "chief_" + quarter;
         }
-        if (next > 1 && data.level("inn") == 0) {
+        if ((next > 1 || store) && data.level("inn") == 0) {
             return "inn_first";
         }
         if (stopped(level, quarter)) {
@@ -528,7 +574,7 @@ public final class Town {
         free.removeIf(f -> f.id.equals(Roster.CAPTAIN));
         free.forEach(f -> f.job = Job.NONE);
         for (boolean gifted : new boolean[]{true, false}) {
-            for (Job job : List.of(Job.INN, Job.GARDENS, Job.LUMBER)) {
+            for (Job job : List.of(Job.INN, Job.GARDENS, Job.LUMBER, Job.WAREHOUSE)) {
                 for (TownData.Folk folk : List.copyOf(free)) {
                     // un batisseur au moins des qu'un chantier attend
                     if (busy(data, job) < jobs(data, job) && (Roster.get(folk.id).gift() == job) == gifted && (gifted || data.yard == null || free.size() > 1)) {
@@ -548,7 +594,7 @@ public final class Town {
         if (worth <= 0) {
             return 0;
         }
-        final int count = (int) Math.min(stack.getCount(), Math.ceil((STORE - data.reserve[resource.ordinal()]) / worth));
+        final int count = (int) Math.min(stack.getCount(), Math.ceil((capacity(data) - data.reserve[resource.ordinal()]) / worth));
         if (count <= 0) {
             return 0;
         }
@@ -556,6 +602,38 @@ public final class Town {
         add(data, resource, worth * count);
         data.setDirty();
         return worth * count;
+    }
+
+    /** Ce que l'entrepot rend pour chaque ressource. */
+    public static Item good(Resource resource) {
+        return switch (resource) {
+            case WOOD -> item("rift_log");
+            case STONE -> item("cobbled_riftstone");
+            case FOOD -> item("shard_bread");
+            case METAL -> net.minecraft.world.item.Items.IRON_INGOT;
+            case CANVAS -> item("airship_canvas");
+        };
+    }
+
+    /** Reprend des objets a l'entrepot, jamais plus que le sac n'en prend ; rend leur nombre. */
+    static int withdraw(ServerPlayer player, TownData data, Resource resource, int count) {
+        final ItemStack one = new ItemStack(good(resource));
+        final double worth = resource.worth(one);
+        int left = (int) Math.min(Math.clamp(count, 0, 64), Math.floor(data.reserve[resource.ordinal()] / worth + 1e-6)), taken = 0;
+        while (left > 0) {
+            final ItemStack stack = one.copyWithCount(Math.min(left, one.getMaxStackSize()));
+            final int asked = stack.getCount();
+            player.getInventory().add(stack);
+            final int got = asked - stack.getCount();
+            taken += got;
+            left -= got;
+            if (got < asked) {
+                break;
+            }
+        }
+        data.reserve[resource.ordinal()] = Math.max(0, data.reserve[resource.ordinal()] - taken * worth);
+        data.setDirty();
+        return taken;
     }
 
     // ------------------------------------------------------------------ divers

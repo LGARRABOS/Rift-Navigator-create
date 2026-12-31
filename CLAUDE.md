@@ -735,6 +735,24 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   - Dessins des niveaux : `tools/village/niveaux.js` et `niveaux/*.js` (`node`), sans toucher aux tuiles de l'île : aucun `/rift temple build` à relancer. Après un `build`, `Town.again` remet la ville. **Retouche de l'île sous un quartier
     rebâti ou le dirigeable : relancer `niveaux.js`.** Textes et `town.json` des noms : `tools/make_town.py`. Images de l'écran : `blockbench/town/vues.js` puis `images.py`. Habitants : `blockbench/creatures/resident.bbmodel`.
   - Nouveau quartier ou niveau = son dessin dans `niveaux/`, ses nombres, ses textes, ses images, et un progrès.
+  - **Premiers retours de Luc (31 décembre 2026 ; vus avec un vrai client dans le cloud, monde déjà réparé et ville remise à neuf, pas encore par lui ; protocole réseau 29, donc même jar pour tous)** :
+    - Quartier encore en ruine et ni attaqué ni pris = silencieux (`District.Status.isSilent`) : ni nom, ni limite, ni bornes, ni panneau en s'y promenant. **La carte des pierres d'éveil ne montre plus aucun quartier** (remplace ce qui
+      est dit plus haut) : ils se voient sur la table du conseil et dans l'écran de la ville.
+    - Table du conseil : 15 cases (`TownTable`, une case est le `TownDesk` avec `council=true`), et dessus la ville en relief (`client/TownTableRenderer`), qui montre ce qui est rebâti. Le quartier visé s'allume, un clic l'ouvre. Relief :
+      `node tools/village/relief.js`, **à relancer après toute retouche de la ville ou d'un niveau**. Un mur de la salle reste libre pour la carte d'exploration, qui viendra avec le port (demande de Luc).
+    - Escalier de la cale dans l'axe de la porte, un seul bois par mur, vraies bannières : pas de laine ni de planches mélangées au hasard, même pour faire abîmé (Luc). **Après une retouche du dirigeable** : garder les anciens
+      `airship_1..3.bin.gz`, lancer `niveaux.js`, puis `correctif.js <anciens>` et monter `TownData.PLAN` : les mondes déjà réparés se corrigent seuls.
+    - Un message de `NoticeOverlay` attend la fin d'une cinématique. Portraits des habitants à leur vraie place sur le plan (`TownPayload.Person.at`, matrice `world` de `town_view.json`, à refaire si la caméra de `vues.js` change).
+      La boussole mène à la table tant que le joueur ne l'a jamais ouverte (`Town.invitation`).
+    - `/rift temple reset` remet aussi la ville et les invasions à neuf. `/rift temple build` garde la ville.
+  - **Entrepôt, nouveau quartier (31 décembre 2026, demande de Luc, images acceptées par lui ; vérifié au serveur sur un monde neuf et un monde déjà exploré, et vu avec un vrai client dans le cloud, pas encore par lui ; protocole
+    réseau 30, donc même jar pour tous ; monde déjà exploré : `/rift temple build` à relancer)** : `warehouse`, au sud-ouest entre l'auberge et la carrière, service `store` (`warehouse_ledger`, posé seulement une fois rebâti).
+    - Une seule réserve pour toute la ville (`TownData`) : la table du conseil paie avec elle, l'entrepôt en fixe la place (`Level.store` : 150 en ruine, 400, 999). Un surplus déjà gagné n'est jamais coupé. Retirer (8 ou 64) ne se fait
+      qu'au registre, par qui a le droit de dépenser, et pas pendant que le quartier est pris ; déposer se fait aussi à la table. Un bloc posé dans la réserve se rend sous une seule forme par ressource (`Town.good`).
+    - `town/Stock` : les tas (`town_stock`, `stock` de `town.json`) montent et descendent avec la vraie réserve, un bloc à la fois ; incassables, un clic ouvre la réserve. Ils ne comptent pas comme des blocs de joueur.
+    - Dessins `tools/village/entrepot.js`, niveaux dans `niveaux/quartiers.js`. Dans `carte.js`, `DERNIER` : le dernier quartier ajouté cède la place, le contour des autres ne bouge pas ; à reprendre pour tout nouveau quartier.
+    - Forge froide alors que la ville avait démarré (temple remis à neuf, par la commande ou par le hub de test) : `Town.tick` remet aussi la ville et les invasions à neuf.
+    - Relief de la table étendu à toute la table (demande de Luc) : `relief.js` prend le terrain autour de la ville et dessine une mer de nuages là où l'île s'arrête. `X0`, `W` et `GROUND` de `TownTableRenderer` vont avec `O` et `S` de `relief.js`.
   - Debug : `/rift town status|hurry <s>|give <ressource> <n>|start <quartier>|reset|rights …`. `/rift invasion reset` remet aussi la ville à neuf (le hub de test l'appelle déjà).
   - Vérifié : arrivées, chantiers, nuits dans les lits, redémarrage, attaque perdue puis quartier rendu, chasse, demande payée, remise à neuf (ruine rendue), mise à jour de l'île ; 2 à 7 ms par tick. Pas vérifié : plusieurs vrais joueurs,
     équilibre des coûts sur une vraie partie, sons (provisoires). Restent les sept autres quartiers, le port et les expéditions, les niveaux 3 et 4.

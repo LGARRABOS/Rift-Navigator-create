@@ -4,7 +4,8 @@
 'use strict';
 const fs=require('fs'),zlib=require('zlib'),path=require('path'),R=path.join(__dirname,'../..'),V=R+'/src/main/resources/data/therift/village/',TU=R+'/src/main/resources/data/therift/structure/crash_island';
 const{O,S}=require('./niveaux/lit.js'),{lit}=require('./niveaux/quartiers.js');
-const C=require('./niveaux/construit.js')(TU),DEF=require('./niveaux/quartiers.js'),QJ=JSON.parse(fs.readFileSync(V+'quarters.json')),IDS=['lumber','inn','gardens'];
+const C=require('./niveaux/construit.js')(TU),DEF=require('./niveaux/quartiers.js'),QJ=JSON.parse(fs.readFileSync(V+'quarters.json')),IDS=['lumber','inn','warehouse','gardens'];
+const CASES=require('./entrepot.js').CASES;
 const[W,H,D]=S,D4=[[0,-1,'north'],[1,0,'east'],[0,1,'south'],[-1,0,'west']];
 // ---------------------------------------------------------------- marche a pied (2 de haut, une marche d'un bloc, portes de bois franchies)
 const LIBRE=/:(rift_short_grass|tall_rift_grass|golden_grass|.*_flower|.*_sprouts|crystal_sprouts|rift_ivy|hanging_roots|hanging_roots_plant|.*_carpet|glow_mushroom|ash_mushroom|.*_door|shard_wheat|shadow_roots|lantern_berries|rift_berry_bush|mist_bulb_plant|black_fern|.*_sapling|pale_lichen|torch|wall_torch|ladder|.*_grass|.*_lichen)$/;
@@ -23,6 +24,8 @@ const meme=(g,a,h,b)=>{const p=g.c[a],q=h.c[b];if(!p||!q)return p==q;const A=g.p
 // ---------------------------------------------------------------- reglages de jeu : couts (bois, pierre, vivres, metal, toile), travail en secondes, effets
 const REGLE={lumber:[{cost:[0,0,0,0,0],work:100,jobs:3,yield:8},{cost:[96,64,0,0,0],work:480,jobs:5,yield:16}],
  inn:[{cost:[48,0,0,0,0],work:200,jobs:1,beds:6},{cost:[128,64,0,16,0],work:720,jobs:2,beds:12}],
+ // store : place pour chaque ressource
+ warehouse:[{cost:[64,32,0,0,0],work:300,jobs:1,yield:0,store:400},{cost:[128,96,0,16,8],work:720,jobs:2,yield:0,store:999}],
  gardens:[{cost:[48,0,8,0,0],work:200,jobs:3,yield:3},{cost:[96,48,0,8,0],work:600,jobs:5,yield:5,canvas:2}]};
 const out={comment:'Ecrit par tools/village/niveaux.js. Ressources : bois, pierre, vivres, metal, toile. Places : [x, y, z, regard] dans l\'ile.',quarters:[]};
 fs.mkdirSync(V+'levels',{recursive:true});
@@ -55,6 +58,8 @@ IDS.forEach((id,qi)=>{const q=QJ.quarters.find(q=>q.id==id),r=C(id),N=r.niveaux,
    work=[...pose(espace(b,n==1?3:4,3),'chop'),...pose(espace(t,3,6),'chop')]}
   if(id=='gardens'){const c=pr.map(p=>{const f=vers(p,/shard_wheat|lantern_berries|shadow_roots/,[0]);return f&&!/farmland/.test(g.name(p[0],p[1]-1,p[2])||'')?[...p,f]:null}).filter(Boolean);c.sort((a,b)=>((a[0]*7+a[2]*13)%17)-((b[0]*7+b[2]*13)%17));work=pose(espace(c,n==1?4:9,n==1?3:5),'farm')}
   if(id=='inn'){const u=loc(q.useful[0]);const c=pr.filter(p=>Math.abs(p[1]-u[1])<=1).map(p=>{const dx=u[0]-p[0],dz=u[2]-p[2];if(Math.abs(dx)+Math.abs(dz)>3)return null;return[...p,Math.abs(dx)>Math.abs(dz)?dx>0?'east':'west':dz>0?'south':'north']}).filter(Boolean);work=pose(espace(c,3,2),'cook')}
+  // les magasiniers vont d'une case a l'autre, une caisse dans les bras
+  if(id=='warehouse'){const c=pr.filter(p=>p[1]==48&&p[2]==208&&p[0]>3&&p[0]<27).map(p=>[...p,'south']);work=pose(espace(c,5,4),'carry')}
   const eat=[];if(id=='inn'){const u=loc(q.useful[0]);const c=pr.filter(p=>{const d=Math.hypot(p[0]-u[0],p[2]-u[2]);return d>=3.4&&d<9&&Math.abs(p[1]-u[1])<=2&&(()=>{for(let v=2;v<9;v++)if(g.name(p[0],p[1]+v,p[2]))return d<6;return true})()}).map(p=>{const dx=u[0]-p[0],dz=u[2]-p[2];return[...p,Math.abs(dx)>Math.abs(dz)?dx>0?'east':'west':dz>0?'south':'north']});eat.push(...pose(espace(c.sort((a,b)=>Math.hypot(a[0]-u[0],a[2]-u[2])-Math.hypot(b[0]-u[0],b[2]-u[2])),16,1.9),'eat'))}
   const libre=p=>{for(let v=2;v<20;v++)if(g.name(p[0],p[1]+v,p[2]))return false;return D4.every(([a,b])=>A.has(K(p[0]+a,p[1],p[2]+b)))};
   const prom=tout.filter(libre).filter(p=>!/farmland/.test(g.name(p[0],p[1]-1,p[2])||''));prom.sort((a,b)=>((a[0]*31+a[2]*17)%101)-((b[0]*31+b[2]*17)%101));const stroll=pose(espace(prom,8,6).map(p=>[...p,'south']),'talk');
@@ -75,7 +80,7 @@ IDS.forEach((id,qi)=>{const q=QJ.quarters.find(q=>q.id==id),r=C(id),N=r.niveaux,
   for(const o of QJ.quarters)if(IDS.includes(o.id)){const p=loc(o.heart);if(!marche(N[n],heart).has(K(...p)))console.log('   COUPE de',o.id)}
   if(q.stronghold&&!A.has(K(...loc(q.stronghold.graft))))console.log('   greffe inaccessible',q.stronghold.graft);
   for(const g2 of q.gates)if(!debout(N[n],...loc(g2.slice(0,3)))&&debout(N[0],...loc(g2.slice(0,3))))console.log('   borne bouchee',g2)}
- out.quarters.push({id,levels:lv});module.exports[id]=N});
+ out.quarters.push({id,...(id=='warehouse'?{stock:CASES.map(([,a,b])=>[...isl([a,48,209]),...isl([b,51,212])])}:{}),levels:lv});module.exports[id]=N});
 // ---------------------------------------------------------------- le dirigeable, sans chantier a payer : ses paliers suivent la ville
 {const PA=require('./niveaux/paliers.js'),N=PA(TU,{marche,debout,haut,K,de}),lv=[];let sol=0;const chez=new Set();for(const q of QJ.quarters)q.mask.forEach((l,j)=>[...l].forEach((v,i)=>{if(v=='#')chez.add((q.box[2]+j-O[2])*W+q.box[0]+i-O[0])}));
  for(let n=1;n<N.length;n++){const g=N[n],av=N[n-1],pal=[],ix=new Map(),P=(h,i)=>{const c=h.c[i];if(!c)return-1;const s=txt(...h.pal[c-1]);let k=ix.get(s);if(k===undefined){k=pal.length;pal.push(s);ix.set(s,k)}return k};const ch=[];

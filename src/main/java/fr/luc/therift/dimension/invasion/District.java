@@ -42,8 +42,14 @@ public final class District {
      * @param amount   vie de la greffe (pris), ou numero de la vague (attaque)
      * @param focus    ce qu'il faut rejoindre : le coeur, ou la greffe
      * @param ready    le service attend quelqu'un ; sinon, minutes avant qu'il revienne, 0 s'il n'y a rien a attendre
+     * @param rebuilt  la ville l'a releve ; sinon ce n'est qu'une ruine, et rien ne l'annonce tant qu'il est calme
      */
-    public record Status(State state, @Nullable Attacker attacker, long since, long until, float amount, BlockPos focus, boolean ready, int minutes) {
+    public record Status(State state, @Nullable Attacker attacker, long since, long until, float amount, BlockPos focus, boolean ready, int minutes, boolean rebuilt) {
+        /** Une ruine sans histoire : ni nom, ni limite, ni bornes, ni panneau pour qui s'y promene (Luc, 31 decembre 2026). */
+        public boolean isSilent() {
+            return !rebuilt && state == State.CALM;
+        }
+
         public void write(FriendlyByteBuf buf) {
             buf.writeEnum(state);
             buf.writeByte(attacker == null ? -1 : attacker.ordinal());
@@ -53,12 +59,13 @@ public final class District {
             buf.writeBlockPos(focus);
             buf.writeBoolean(ready);
             buf.writeVarInt(minutes);
+            buf.writeBoolean(rebuilt);
         }
 
         public static Status read(FriendlyByteBuf buf) {
             final State state = buf.readEnum(State.class);
             final int who = buf.readByte();
-            return new Status(state, who < 0 ? null : Attacker.values()[who], buf.readVarLong(), buf.readVarLong(), buf.readFloat(), buf.readBlockPos(), buf.readBoolean(), buf.readVarInt());
+            return new Status(state, who < 0 ? null : Attacker.values()[who], buf.readVarLong(), buf.readVarLong(), buf.readFloat(), buf.readBlockPos(), buf.readBoolean(), buf.readVarInt(), buf.readBoolean());
         }
     }
 
@@ -104,6 +111,11 @@ public final class District {
                 PacketDistributor.sendToPlayer(player, new DistrictStatePayload(now));
             }
         }
+    }
+
+    /** Rien n'annonce ce quartier : une ruine que personne n'a relevee. */
+    public static boolean isSilent(ServerLevel level, Quarter quarter) {
+        return Invasion.statusOf(level, quarter).isSilent();
     }
 
     /** Etat montre par les bornes : 0 calme, 1 attaque, 2 pris. */

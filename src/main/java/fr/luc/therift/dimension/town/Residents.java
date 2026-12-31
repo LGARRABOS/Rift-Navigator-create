@@ -160,6 +160,16 @@ final class Residents {
         return spot == null ? null : new Order(activity, spot, bed);
     }
 
+    /** La ou il est, ou la ou il serait si quelqu'un etait assez pres pour le voir. */
+    static BlockPos where(ServerLevel level, TownData data, TownData.Folk folk) {
+        final Resident body = LIVE.get(folk.id);
+        if (body != null && !body.isRemoved()) {
+            return body.blockPosition();
+        }
+        final Order order = order(level, data, folk);
+        return order == null ? RiftWorld.VILLAGE : order.spot.pos();
+    }
+
     @Nullable
     private static TownPlan.Spot captain(ServerLevel level) {
         final BlockPos desk = TownDesk.place(level);

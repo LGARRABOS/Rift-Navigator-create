@@ -7,7 +7,6 @@ import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.MenuConfig;
 import fr.luc.therift.dimension.client.Districts;
 import fr.luc.therift.dimension.content.SoundContent;
-import fr.luc.therift.dimension.invasion.District.State;
 import fr.luc.therift.dimension.respawn.WakingChart;
 import fr.luc.therift.dimension.respawn.WakingDetail;
 import fr.luc.therift.dimension.respawn.WakingMapActionPayload;
@@ -16,7 +15,6 @@ import fr.luc.therift.dimension.respawn.WakingMapPayload.Stone;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,8 +52,6 @@ public final class WakingMapScreen extends FrameScreen {
     static final int ISLAND_WIDE = 832, ISLAND_TALL = 768;
     /** Vrais pixels par case de 8 blocs. */
     private static final double[] ZOOMS = {0.5, 1, 2, 3, 4, 6, 8, 16, 24, 32, 48};
-    /** Cran d'un clic sur le village : deux pixels par bloc, il tient en entier sur la feuille. */
-    private static final int CLOSE = 8;
     /** Des ce cran, le terrain est dessine au bloc pres. */
     private static final double DETAIL = 6;
     private static final int AROUND_HOME = 800;
@@ -81,45 +77,6 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** Quartier du village, en traits : bandes pleines et bords, chacun {x, z, longueur, hauteur} en blocs. */
-    private record Outline(List<int[]> fill, List<int[]> rim) {
-        static Outline of(Districts.District one) {
-            final List<int[]> fill = new ArrayList<>(), rim = new ArrayList<>();
-            final var box = one.box;
-            for (int z = box.minZ(); z <= box.maxZ() + 1; z++) {
-                for (int x = box.minX(), from = x, top = x; x <= box.maxX() + 1; x++) {
-                    if (!one.inside(x, z)) {
-                        if (x > from) {
-                            fill.add(new int[]{from, z, x - from, 1});
-                        }
-                        from = x + 1;
-                    }
-                    if (one.inside(x, z) == one.inside(x, z - 1)) {
-                        if (x > top) {
-                            rim.add(new int[]{top, z, x - top, 0});
-                        }
-                        top = x + 1;
-                    }
-                }
-            }
-            for (int x = box.minX(); x <= box.maxX() + 1; x++) {
-                for (int z = box.minZ(), from = z; z <= box.maxZ() + 1; z++) {
-                    if (one.inside(x, z) == one.inside(x - 1, z)) {
-                        if (z > from) {
-                            rim.add(new int[]{x, from, 0, z - from});
-                        }
-                        from = z + 1;
-                    }
-                }
-            }
-            return new Outline(fill, rim);
-        }
-    }
-
-    private final Map<Districts.District, Outline> outlines = new IdentityHashMap<>();
-    /** Quartier sous la souris. */
-    @Nullable
-    private Districts.District quarter;
     private final List<Hit> hits = new ArrayList<>();
     private List<Stone> stones = List.of();
     private List<Spot> spots = List.of();
@@ -456,11 +413,6 @@ public final class WakingMapScreen extends FrameScreen {
     public boolean mouseReleased(double x, double y, int button) {
         if (button == 0 && !dragged && onSheet()) {
             select(stones.stream().filter(stone -> stone.key().equals(hovered)).findFirst().orElse(null));
-            if (hovered == null && quarter != null && !near()) { // vu de loin : la carte s'approche du village
-                toX = quarter.heart.getX();
-                toZ = quarter.heart.getZ();
-                zoom = CLOSE + (u > 2 ? 1 : 0);
-            }
         }
         return true;
     }
@@ -499,11 +451,9 @@ public final class WakingMapScreen extends FrameScreen {
         chart();
         island();
         spread();
-        districts();
         for (Spot spot : spots) {
             place(spot);
         }
-        emblems();
         path();
         hover();
         for (Spot spot : spots) {
@@ -687,111 +637,9 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** Assez pres pour distinguer les quartiers du village. */
+    /** Assez pres pour voir le village rue par rue. */
     private boolean near() {
         return scale() >= 0.7;
-    }
-
-    /** De 0 a 1 : bat vite pendant un combat, lentement avant ; fixe sinon. */
-    private float beat(Districts.District one) {
-        return switch (one.state()) {
-            case ATTACKED, CAPTURING -> 0.5f + 0.5f * Mth.sin(Util.getMillis() % 900 / 900f * Mth.TWO_PI);
-            case ALERT -> 0.5f + 0.5f * Mth.sin(Util.getMillis() % 2400 / 2400f * Mth.TWO_PI);
-            default -> 1;
-        };
-    }
-
-    private void districts() {
-        if (Districts.all().isEmpty() || scale() < 0.2) {
-            return;
-        }
-        final float k = (float) scale();
-        final boolean near = near();
-        final BufferBuilder buffer = colors();
-        box(buffer, -10, -10, 1, 1, 0, 255);
-        for (Districts.District one : Districts.all()) {
-            final boolean calm = one.state() == State.CALM, taken = one.state().isTaken();
-            if (calm && !near) {
-                continue;
-            }
-            final Outline outline = outlines.computeIfAbsent(one, Outline::of);
-            final int rgb = calm ? one.color : one.stateColor(), dark = night ? 0x0B0618 : mix(rgb, INK, 0.72f);
-            final int inside = calm ? one == quarter ? 60 : 16 : taken ? 80 : (int) (25 + 75 * beat(one));
-            for (int[] row : outline.fill) {
-                box(buffer, sx(row[0]), sy(row[1]), row[2] * k, k, rgb, inside);
-                if (taken) { // hachures : perdu, pas seulement attaque
-                    for (int x = row[0] + Math.floorMod(-row[0] - row[1], 7); x < row[0] + row[2]; x += 7) {
-                        box(buffer, sx(x), sy(row[1]), Math.min(2.5f, row[0] + row[2] - x) * k, k, 0x5A1026, 120);
-                    }
-                }
-            }
-            for (int layer = 0; layer < 2; layer++) {
-                final int color = layer == 0 ? dark : mix(rgb, 0xFFFFFF, night || calm ? 0 : 0.25f * beat(one)), alpha = layer == 0 ? calm ? 110 : 255 : calm ? 190 : 255;
-                final int grow = layer == 0 ? 1 : 0;
-                for (int[] rim : outline.rim) {
-                    final int x = Math.round(sx(rim[0])), y = Math.round(sy(rim[1])), w = Math.round(sx(rim[0] + rim[2])) - x, h = Math.round(sy(rim[1] + rim[3])) - y;
-                    box(buffer, x - grow, y - grow, w + 1 + 2 * grow, h + 1 + 2 * grow, color, alpha);
-                }
-            }
-        }
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-    }
-
-    /** Embleme de chaque quartier a son coeur ; de loin, seulement ceux qui ont besoin des joueurs, en rang au-dessus du village. */
-    private void emblems() {
-        quarter = near() && onSheet() ? Districts.at(camX + (mx() - left - wide / 2.0) / scale(), camZ + (my() - top - tall / 2.0) / scale()) : null;
-        if (near()) {
-            for (Districts.District one : Districts.all()) {
-                emblem(one, Math.round(sx(one.heart.getX() + 0.5)), Math.round(sy(one.heart.getZ() + 0.5)));
-            }
-            for (Districts.District one : Districts.all()) {
-                final boolean calm = one.state() == State.CALM;
-                if (scale() >= (calm ? 1.2 : 0.9)) {
-                    final int x = Math.round(sx(one.heart.getX() + 0.5)), y = Math.round(sy(one.heart.getZ() + 0.5)) + 12;
-                    outlined(one.name(), x, y, night ? 0xFFFFFF : INK);
-                    if (!calm) {
-                        outlined(doing(one), x, y + 10, night ? 0xFF8A8A : 0xB0202E);
-                    }
-                }
-            }
-            return;
-        }
-        final List<Districts.District> busy = Districts.all().stream().filter(one -> one.state() != State.CALM).toList();
-        if (busy.isEmpty()) {
-            return;
-        }
-        final Spot village = spots.stream().filter(spot -> spot.kind.equals("village")).findFirst().orElse(null);
-        final float x = village == null ? sx(RiftWorld.VILLAGE.getX()) : village.x, y = (village == null ? sy(RiftWorld.VILLAGE.getZ()) : village.y) - 32;
-        for (int i = 0; i < busy.size(); i++) {
-            final int at = Math.round(x + (i % 5 - (Math.min(5, busy.size() - i / 5 * 5) - 1) / 2f) * 22), row = Math.round(y - i / 5 * 22);
-            emblem(busy.get(i), at, row);
-            if (Math.abs(mx() - at) < 11 && Math.abs(my() - row) < 11 && onSheet()) {
-                quarter = busy.get(i);
-            }
-        }
-    }
-
-    private void emblem(Districts.District one, int x, int y) {
-        final boolean calm = one.state() == State.CALM;
-        final int rgb = calm ? one.color : one.stateColor(), rim = calm ? rgb : mix(WOOD, rgb, 0.35f + 0.65f * beat(one)), back = calm ? WOOD : mix(WOOD, rgb, 0.3f);
-        final BufferBuilder buffer = colors();
-        box(buffer, x - 10, y - 8, 20, 16, WOOD, 255);
-        box(buffer, x - 8, y - 10, 16, 20, WOOD, 255);
-        box(buffer, x - 9, y - 8, 18, 16, rim, 255);
-        box(buffer, x - 8, y - 9, 16, 18, rim, 255);
-        box(buffer, x - 8, y - 7, 16, 14, back, 255);
-        box(buffer, x - 7, y - 8, 14, 16, back, 255);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
-        final int light = mix(rgb, 0xFFFFFF, calm ? 0.15f : 0.55f);
-        RenderSystem.setShaderTexture(0, one.emblem());
-        JourneyArt.quad(m, x - 8, y - 8, 16, 16, 0, 0, 1, 1, 0, (light >> 16 & 255) / 255f, (light >> 8 & 255) / 255f, (light & 255) / 255f, 1);
-    }
-
-    /** Un mot sur ce qui s'y passe, ou sur son interet. */
-    private static Component doing(Districts.District one) {
-        final State state = one.state();
-        return Component.translatable(state == State.CALM ? "quarter.therift." + one.id + ".about"
-                : "waking.therift.quarter." + (state.isTaken() ? "taken" : state.isFight() ? "attacked" : "alert"));
     }
 
     /** Texte lisible par-dessus le terrain. */
@@ -848,7 +696,6 @@ public final class WakingMapScreen extends FrameScreen {
     private void hover() {
         hovered = null;
         if (!onSheet()) {
-            quarter = null;
             return;
         }
         double best = 100;
@@ -861,9 +708,6 @@ public final class WakingMapScreen extends FrameScreen {
                     hovered = spot.stones.get(i).key();
                 }
             }
-        }
-        if (hovered != null) {
-            quarter = null;
         }
     }
 
@@ -971,7 +815,6 @@ public final class WakingMapScreen extends FrameScreen {
         brass(x, y, 21, 21, over);
         if (over) {
             hovered = null;
-            quarter = null;
             final Component text = Component.translatable(about);
             card(x + 21 - font.width(text) - 12, y + 24, font.width(text) + 12, 17);
             say(text, x + 21 - font.width(text) - 6, y + 29, 0x3A1F30, -1, 0);
@@ -995,16 +838,8 @@ public final class WakingMapScreen extends FrameScreen {
         rect(x + 2, y + 2, w - 4, h - 4, 0xF6E8C6);
     }
 
-    /** Nom de la pierre survolee, ou du quartier et ce qui s'y passe. */
+    /** Nom de la pierre survolee. */
     private void bubble() {
-        if (quarter != null) {
-            final Component name = quarter.name(), what = doing(quarter);
-            final int w = Math.max(font.width(name), font.width(what)) + 14;
-            final int x = Mth.clamp((int) mx() - w / 2, left + 8, Math.max(left + 8, left + wide - w - 8)), y = my() - 42 < top + 6 ? (int) my() + 16 : (int) my() - 36;
-            card(x, y, w, 28);
-            say(name, x + 7, y + 5, 0x3A1F30, -1, 0);
-            say(what, x + 7, y + 15, quarter.state() == State.CALM ? 0x86647A : 0xB0202E, -1, 0);
-        }
         for (Spot spot : spots) {
             for (int i = 0; i < spot.stones.size(); i++) {
                 final Stone stone = spot.stones.get(i);

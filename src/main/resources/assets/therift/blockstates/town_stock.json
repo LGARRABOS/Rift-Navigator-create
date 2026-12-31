@@ -1,0 +1,53 @@
+{
+  "variants": {
+    "kind=0": {
+      "model": "therift:block/rift_log_horizontal",
+      "x": 90
+    },
+    "kind=1": {
+      "model": "therift:block/mist_log_horizontal",
+      "x": 90
+    },
+    "kind=2": {
+      "model": "therift:block/dusk_log_horizontal",
+      "x": 90
+    },
+    "kind=3": {
+      "model": "therift:block/riftstone_bricks"
+    },
+    "kind=4": {
+      "model": "therift:block/polished_riftstone"
+    },
+    "kind=5": {
+      "model": "therift:block/cobbled_riftstone"
+    },
+    "kind=6": {
+      "model": "minecraft:block/hay_block"
+    },
+    "kind=7": {
+      "model": "minecraft:block/barrel",
+      "x": 90
+    },
+    "kind=8": {
+      "model": "minecraft:block/barrel"
+    },
+    "kind=9": {
+      "model": "therift:block/brass_hull_plating"
+    },
+    "kind=10": {
+      "model": "minecraft:block/iron_block"
+    },
+    "kind=11": {
+      "model": "therift:block/brass_hull_plating"
+    },
+    "kind=12": {
+      "model": "therift:block/airship_canvas_0"
+    },
+    "kind=13": {
+      "model": "therift:block/worn_airship_canvas_0"
+    },
+    "kind=14": {
+      "model": "therift:block/airship_canvas_1"
+    }
+  }
+}

@@ -223,7 +223,7 @@ public final class Resident extends PathfinderMob {
             open(level, at);
         }
         final boolean hurry = order.activity() == Activity.SHELTER || order.activity() == Activity.DEFEND;
-        entityData.set(GESTURE, order.activity() == Activity.WORK && Job.BUILD.id().equals(job()) ? "carry" : "idle");
+        entityData.set(GESTURE, order.activity() == Activity.WORK && (Job.BUILD.id().equals(job()) || Job.WAREHOUSE.id().equals(job())) ? "carry" : "idle");
         getMoveControl().setWantedPosition(x, y, z, hurry ? HASTE : PACE);
         getLookControl().setLookAt(x, getEyeY(), z);
         if (++still > STUCK) {

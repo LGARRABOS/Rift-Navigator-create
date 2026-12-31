@@ -7,6 +7,8 @@ import fr.luc.therift.dimension.invasion.District;
 import fr.luc.therift.dimension.invasion.Invasion;
 import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.world.RiftWeather;
+import fr.luc.therift.dimension.town.Town;
+import fr.luc.therift.dimension.town.TownView;
 import fr.luc.therift.dimension.world.RiftWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,7 +68,7 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class QuarterServices {
     public static final String SALVAGE = "salvage", LOOKOUT = "lookout", REPAIR = "repair", TRADE = "trade", GROWTH = "growth", FORECAST = "forecast",
-            HEALING = "healing", ORE = "ore", MEAL = "meal", TIMBER = "timber";
+            HEALING = "healing", ORE = "ore", MEAL = "meal", TIMBER = "timber", STORE = "store";
 
     private static final double NEAR = 80;
     /** Temps pour remettre a neuf un objet entierement use, en secondes. */
@@ -165,6 +167,11 @@ public final class QuarterServices {
             if (block == null) {
                 continue;
             }
+            if (quarter.service().equals(STORE) && !Town.isRebuilt(level, quarter.id())) {
+                // en ruine, il n'y a pas encore de registre
+                quarter.useful().stream().filter(p -> RiftWorld.here(level, p) && level.getBlockState(p).is(block)).forEach(p -> level.removeBlock(p, false));
+                continue;
+            }
             for (BlockPos pos : quarter.useful()) {
                 if (keep(level, quarter, pos, block, free ? stage(level, data, quarter.service()) : 0) && free) {
                     alive(level, quarter.service(), pos, now);
@@ -186,8 +193,12 @@ public final class QuarterServices {
 
     /** Un trace a change : ses anciennes bornes partent. */
     private static void removeFormerPosts(ServerLevel level) {
+        removePosts(level, Quarter.formerGates());
+    }
+
+    private static void removePosts(ServerLevel level, java.util.Collection<BlockPos> gates) {
         final Block block = QuarterContent.POST.get();
-        for (BlockPos pos : Quarter.formerGates()) {
+        for (BlockPos pos : gates) {
             if (!RiftWorld.settled(level, pos.getX() >> 4, pos.getZ() >> 4)) {
                 continue;
             }
@@ -199,8 +210,12 @@ public final class QuarterServices {
         }
     }
 
-    /** Bornes aux entrees d'un quartier, jamais a la place de ce qu'un joueur a mis la. */
+    /** Bornes aux entrees d'un quartier releve, jamais a la place de ce qu'un joueur a mis la. */
     private static void posts(ServerLevel level, Quarter quarter) {
+        if (District.isSilent(level, quarter)) {
+            removePosts(level, quarter.gates());
+            return;
+        }
         final int mark = District.mark(level, quarter);
         final Block block = QuarterContent.POST.get();
         for (BlockPos pos : quarter.gates()) {
@@ -311,6 +326,7 @@ public final class QuarterServices {
                 case TRADE -> Bartering.open(player, pos, Component.translatable(state.getBlock().getDescriptionId()));
                 case FORECAST -> watchSky(player, data, pos);
                 case MEAL -> cook(player, data, pos);
+                case STORE -> TownView.openStore(player, player.getMainHandItem());
                 default -> {
                 }
             }

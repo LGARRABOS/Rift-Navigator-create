@@ -7,6 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -24,11 +25,20 @@ public final class TownContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
     private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, TheRift.MOD_ID);
 
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TheRift.MOD_ID);
+
     public static final DeferredHolder<EntityType<?>, EntityType<Resident>> RESIDENT = TYPES.register("resident", () -> EntityType.Builder.of(Resident::new, MobCategory.MISC)
             .sized(0.6f, 1.85f).eyeHeight(1.6f).noSave().noSummon().fireImmune().clientTrackingRange(8).build("resident"));
     /** Incassable : toute la ville se gere ici. */
     public static final DeferredBlock<TownDesk> DESK = BLOCKS.registerBlock("town_desk", TownDesk::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
             .strength(-1, 3_600_000).sound(SoundType.WOOD).lightLevel(state -> 9).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
+    /** Les autres cases de la table du conseil : ni objet ni recette. */
+    public static final DeferredBlock<TownTable> TABLE = BLOCKS.registerBlock("town_table", TownTable::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+            .strength(-1, 3_600_000).sound(SoundType.WOOD).lightLevel(state -> 5).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
+    /** Ce qui s'entasse dans l'entrepot : pose et retire par le jeu, un clic ouvre la reserve. Ni objet ni butin. */
+    public static final DeferredBlock<StockBlock> STOCK = BLOCKS.registerBlock("town_stock", StockBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+            .strength(-1, 3_600_000).sound(SoundType.WOOD).noLootTable().pushReaction(PushReaction.BLOCK));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TownDeskEntity>> DESK_ENTITY = ENTITIES.register("town_desk", () -> BlockEntityType.Builder.of(TownDeskEntity::new, DESK.get()).build(null));
     private static final DeferredItem<BlockItem> DESK_ITEM = ITEMS.registerSimpleBlockItem(DESK);
 
     private TownContent() {
@@ -38,6 +48,7 @@ public final class TownContent {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TYPES.register(modBus);
+        ENTITIES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(RESIDENT.get(), Resident.attributes().build()));
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey().equals(RiftDimension.TAB.getKey())) {

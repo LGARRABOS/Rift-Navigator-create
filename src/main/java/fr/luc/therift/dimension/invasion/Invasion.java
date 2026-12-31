@@ -186,26 +186,27 @@ public final class Invasion {
     static District.Status statusOf(ServerLevel level, Quarter quarter) {
         final InvasionData data = InvasionData.get(level);
         final InvasionData.Hold hold = data.held.get(quarter.id());
+        final boolean rebuilt = Town.isRebuilt(level, quarter.id());
         final int wait = QuarterServices.wait(level, quarter);
         if (hold != null && !hold.freed) {
             final BlockState graft = RiftWorld.here(level, hold.graft) ? level.getBlockState(hold.graft) : Blocks.AIR.defaultBlockState();
             final boolean bare = graft.is(InvasionContent.GRAFT.get()) && graft.getValue(GraftBlock.HOLD) == GraftBlock.Hold.BARE;
-            return new District.Status(bare ? District.State.EXPOSED : District.State.TAKEN, hold.attacker, 0, 0, Math.round(hold.life * 100) / 100f, hold.graft, false, 0);
+            return new District.Status(bare ? District.State.EXPOSED : District.State.TAKEN, hold.attacker, 0, 0, Math.round(hold.life * 100) / 100f, hold.graft, false, 0, rebuilt);
         }
         final Attack a = attack;
         // la Reine ne vise pas un quartier, mais les joueurs
         if (a != null && a.quarter == quarter && !a.attacker.hunts()) {
             if (data.planted != null) {
-                return new District.Status(District.State.CAPTURING, a.attacker, a.plantedAt, a.plantedAt + GROWS, 0, data.planted, false, 0);
+                return new District.Status(District.State.CAPTURING, a.attacker, a.plantedAt, a.plantedAt + GROWS, 0, data.planted, false, 0, rebuilt);
             }
             if (a.wave > 0) {
-                return new District.Status(District.State.ATTACKED, a.attacker, 0, 0, a.wave, a.field.goal, false, 0);
+                return new District.Status(District.State.ATTACKED, a.attacker, 0, 0, a.wave, a.field.goal, false, 0, rebuilt);
             }
             if (a.forced || QuarterServices.works(level, QuarterServices.LOOKOUT)) {
-                return new District.Status(District.State.ALERT, a.attacker, a.announced, a.begins, 0, quarter.heart(), wait == 0, Math.max(0, wait));
+                return new District.Status(District.State.ALERT, a.attacker, a.announced, a.begins, 0, quarter.heart(), wait == 0, Math.max(0, wait), rebuilt);
             }
         }
-        return new District.Status(District.State.CALM, null, 0, 0, 0, quarter.heart(), wait == 0, Math.max(0, wait));
+        return new District.Status(District.State.CALM, null, 0, 0, 0, quarter.heart(), wait == 0, Math.max(0, wait), rebuilt);
     }
 
     /** La Reine fait chasser les joueurs : aucun quartier n'est vise. */
@@ -957,7 +958,7 @@ public final class Invasion {
     }
 
     /** Tout rendre et tout oublier. */
-    static void reset(ServerLevel level) {
+    public static void reset(ServerLevel level) {
         end(level);
         InvasionMusic.stop(level);
         final InvasionData data = InvasionData.get(level);

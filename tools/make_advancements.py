@@ -48,6 +48,8 @@ TABS["adventure"] = [
       "Voir rouvrir l’auberge.", "See the inn reopen."),
     A('town_gardens', 'town_inn', 't', False, 'shard_wheat', (7, 6), "Mangez vos légumes", "Eat Your Greens",
       "Voir rouvrir les jardins.", "See the gardens reopen."),
+    A('town_warehouse', 'town_inn', 't', False, 'warehouse_ledger', (6, 7), "Chaque chose à sa place", "A Place for Everything",
+      "Voir rouvrir l’entrepôt.", "See the warehouse reopen."),
     A('town_rebuilt', 'town_inn', 'g', False, 'town_desk', (7, 7), "Comme neuf", "Good as New",
       "Voir un quartier rebâti au niveau 2.", "See a district rebuilt to level 2."),
     A('town_favor', 'town_inn', 't', False, 'rift_berries', (7, 8), "Entre voisins", "Being Neighbourly",

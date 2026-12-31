@@ -18,7 +18,7 @@ public final class Roster {
     public static final List<Person> ALL = List.of(
             new Person(CAPTAIN, Job.NONE), new Person(LUMBER, Job.LUMBER), new Person(INN, Job.INN), new Person(GARDENS, Job.GARDENS),
             new Person("vale", Job.LUMBER), new Person("reed", Job.BUILD), new Person("brant", Job.GARDENS), new Person("sorel", Job.LUMBER),
-            new Person("lowe", Job.BUILD), new Person("winter", Job.INN), new Person("ashe", Job.GARDENS), new Person("harrow", Job.BUILD),
+            new Person("lowe", Job.WAREHOUSE), new Person("winter", Job.INN), new Person("ashe", Job.GARDENS), new Person("harrow", Job.BUILD),
             new Person("pike", Job.LUMBER), new Person("crane", Job.GARDENS));
 
     private Roster() {

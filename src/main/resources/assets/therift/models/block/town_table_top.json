@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "dusk_planks": "therift:block/dusk_planks",
+    "dusk_log": "therift:block/dusk_log",
+    "temple_brass_plate_0": "therift:block/temple_brass_plate_0",
+    "particle": "therift:block/dusk_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dusk_planks"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#dusk_planks"
+        }
+      }
+    }
+  ]
+}

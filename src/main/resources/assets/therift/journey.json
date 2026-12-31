@@ -124,7 +124,7 @@
           "kind": "t",
           "group": "village",
           "band": "village_town",
-          "x": 385,
+          "x": 425,
           "y": 566
         },
         {
@@ -133,10 +133,22 @@
           "kind": "t",
           "group": "village",
           "band": "village_town",
-          "x": 580,
+          "x": 590,
           "y": 566,
           "from": [
             "adventure/town_lumber"
+          ]
+        },
+        {
+          "id": "adventure/town_warehouse",
+          "icon": "therift:warehouse_ledger",
+          "kind": "t",
+          "group": "village",
+          "band": "village_town",
+          "x": 755,
+          "y": 566,
+          "from": [
+            "adventure/town_inn"
           ]
         },
         {
@@ -145,7 +157,7 @@
           "kind": "t",
           "group": "village",
           "band": "village_town",
-          "x": 775,
+          "x": 920,
           "y": 566,
           "from": [
             "adventure/town_inn"
@@ -157,7 +169,7 @@
           "kind": "g",
           "group": "village",
           "band": "village_town",
-          "x": 970,
+          "x": 1085,
           "y": 566
         },
         {
@@ -166,7 +178,7 @@
           "kind": "t",
           "group": "village",
           "band": "village_town",
-          "x": 1165,
+          "x": 1250,
           "y": 566
         },
         {
@@ -388,21 +400,21 @@
           "page": "village",
           "y": 146,
           "h": 344,
-          "w": 1250
+          "w": 1335
         },
         {
           "id": "village_town",
           "page": "village",
           "y": 508,
           "h": 172,
-          "w": 1250
+          "w": 1335
         },
         {
           "id": "village_defence",
           "page": "village",
           "y": 698,
           "h": 172,
-          "w": 1250
+          "w": 1335
         },
         {
           "id": "reefs_hermits",

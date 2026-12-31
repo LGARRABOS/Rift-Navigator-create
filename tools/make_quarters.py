@@ -13,18 +13,18 @@ SRC = Path(__file__).resolve().parent.parent / "blockbench/quarters"
 BLOCKS = {"salvage_crates": ("Caisses échouées", "Washed-up Crates"), "watch_bell": ("Cloche du guet", "Watch Bell"),
           "craftsmen_bench": ("Établi des artisans", "Craftsmen's Bench"), "barter_counter": ("Comptoir de troc", "Barter Counter"),
           "observatory_eyepiece": ("Lunette de l'observatoire", "Observatory Eyepiece"), "healing_crystal": ("Cristal du bassin", "Basin Crystal"),
-          "common_pot": ("Marmite commune", "Common Pot"), "timber_stack": ("Pile de bois", "Timber Stack")}
+          "common_pot": ("Marmite commune", "Common Pot"), "timber_stack": ("Pile de bois", "Timber Stack"), "warehouse_ledger": ("Registre de l'entrepôt", "Warehouse Ledger")}
 TURN = {"north": 0, "east": 90, "south": 180, "west": 270}
 # plaques et alertes, police therift:title : apostrophe droite, ni virgule, ni pourcentage, ni accents circonflexes sur i, u, a
 QUARTERS = {"port": ("Le port", "The harbor"), "watch": ("Le guet", "The watch"), "artisans": ("Les artisans", "The craftsmen"),
             "market": ("Le marché", "The market"), "gardens": ("Les jardins", "The gardens"), "observatory": ("L'observatoire", "The observatory"),
-            "chapel": ("La chapelle", "The chapel"), "quarry": ("La carrière", "The quarry"), "inn": ("L'auberge", "The inn"), "lumber": ("Le site de coupe", "The lumber camp")}
+            "chapel": ("La chapelle", "The chapel"), "quarry": ("La carrière", "The quarry"), "inn": ("L'auberge", "The inn"), "lumber": ("Le site de coupe", "The lumber camp"), "warehouse": ("L'entrepôt", "The warehouse")}
 # une ligne sous le nom du quartier, et au-dessus de ce qui rend service
 ABOUT = {"port": ("Des caisses à fouiller à chaque marée", "Crates to search with every tide"), "watch": ("Prévient des attaques", "Warns of attacks"),
          "artisans": ("Réparent un objet usé", "Repair a worn item"), "market": ("Échange tes trouvailles", "Trade your finds"),
          "gardens": ("Les cultures poussent plus vite", "Crops grow faster"), "observatory": ("Annonce tempêtes et ruines", "Foretells storms and ruins"),
          "chapel": ("Son bassin soigne", "Its basin heals"), "quarry": ("Ses filons repoussent", "Its veins grow back"),
-         "inn": ("Un repas qui renforce", "A strengthening meal"), "lumber": ("Du bois coupé à prendre", "Cut timber to take")}
+         "inn": ("Un repas qui renforce", "A strengthening meal"), "lumber": ("Du bois coupé à prendre", "Cut timber to take"), "warehouse": ("Toute la réserve de la ville", "Everything the town stores")}
 STATES = {"alert": ("attaque proche", "attack incoming"), "attacked": ("attaqué", "under attack"), "capturing": ("capture en cours", "being captured"),
           "taken": ("abats le chef", "slay the leader"), "exposed": ("détruis la greffe", "destroy the graft"), "distance": ("%s m", "%s m"),
           "ready": ("Prêt", "Ready"), "always": ("Actif", "Active"), "wait": ("Dans %s min", "In %s min"), "empty": ("À remplir", "To be filled"),

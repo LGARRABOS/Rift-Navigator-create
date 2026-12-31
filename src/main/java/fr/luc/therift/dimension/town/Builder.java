@@ -50,6 +50,9 @@ final class Builder {
     /** Vrai : les blocs suivent l'avancement ; faux : gene, trop loin d'un joueur, ou quartier attaque. */
     static void tick(ServerLevel level, TownData data) {
         final TownData.Site ship = data.site(TownPlan.AIRSHIP);
+        if (data.plan < TownData.PLAN) {
+            correct(level, data, ship);
+        }
         if (ship.shown > ship.level || ship.shown == ship.level && ship.step > 0) {
             undo(level, data, ship, TownPlan.AIRSHIP);
         } else if (ship.shown < ship.level) {
@@ -170,6 +173,29 @@ final class Builder {
         }
     }
 
+    /** Un dirigeable repare d'apres d'anciens plans : seules les cases redessinees changent, jamais celles d'un joueur. Attend que tout soit charge. */
+    private static void correct(ServerLevel level, TownData data, TownData.Site ship) {
+        if (ship.shown > 0) {
+            final List<TownPlan.Change> all = TownPlan.works(level.getServer().getResourceManager(), TownPlan.AIRSHIP + "_fix", ship.shown).changes();
+            if (all.stream().map(c -> new net.minecraft.world.level.ChunkPos(c.pos())).distinct().anyMatch(c -> !RiftWorld.settled(level, c.x, c.z))) {
+                return;
+            }
+            // d'abord ce qui part : une banniere ou un tapis ne se pose que sur ce qui reste
+            for (boolean air : new boolean[]{true, false}) {
+                for (TownPlan.Change c : all) {
+                    final BlockState now = level.getBlockState(c.pos());
+                    if (c.to().isAir() == air && now.getBlock() == c.from().getBlock() && now != c.to() && !keeps(level, c.pos(), now)) {
+                        level.setBlock(c.pos(), c.to(), QUIET);
+                    }
+                }
+            }
+            ship.step = 0;
+            TheRift.LOGGER.info("Dirigeable : {} cases redessinees au palier {}", all.size(), ship.shown);
+        }
+        data.plan = TownData.PLAN;
+        data.setDirty();
+    }
+
     /** La mise a jour de l'ile a remis la ruine par endroits : ce que la ville avait rebati revient. Les blocs des joueurs restent. */
     static void again(ServerLevel level, TownData data) {
         for (Map.Entry<String, TownData.Site> entry : data.sites.entrySet()) {
@@ -215,7 +241,7 @@ final class Builder {
             }
             final BlockState now = level.getBlockState(c.pos());
             // la terre de la ville a pu verdir ou se tasser entre-temps
-            if ((now.is(c.to().getBlock()) || soil(now) && soil(c.to())) && !keeps(level, c.pos(), now)) {
+            if ((now.is(c.to().getBlock()) || soil(now) && soil(c.to()) || now.is(TownContent.STOCK.get())) && !keeps(level, c.pos(), now) || now.is(TownContent.DESK.get())) {
                 level.setBlock(c.pos(), c.from(), QUIET);
             }
             site.step--;
@@ -235,7 +261,7 @@ final class Builder {
 
     /** Un coffre de la ruine garde ce qu'il contient ; vide, il laisse la place. */
     private static boolean keeps(ServerLevel level, BlockPos pos, BlockState now) {
-        if (!now.hasBlockEntity() || now.getBlock() instanceof BedBlock || now.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock) {
+        if (!now.hasBlockEntity() || now.getBlock() instanceof BedBlock || now.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock || now.getBlock() instanceof net.minecraft.world.level.block.AbstractBannerBlock) {
             return false;
         }
         return !(level.getBlockEntity(pos) instanceof net.minecraft.world.Container box) || box instanceof RandomizableContainerBlockEntity chest && chest.getLootTable() != null || !box.isEmpty();

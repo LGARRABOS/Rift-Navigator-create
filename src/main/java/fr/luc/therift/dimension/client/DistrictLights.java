@@ -53,7 +53,7 @@ public final class DistrictLights {
         if (mc.level == null || mc.player == null || mc.isPaused()) {
             return;
         }
-        final District now = Districts.at(mc.player.getX(), mc.player.getZ());
+        final District at = Districts.at(mc.player.getX(), mc.player.getZ()), now = at == null || at.isSilent() ? null : at;
         if (now != here) {
             crossed = now == null ? here : now;
             crossedAt = ticks;

@@ -1,6 +1,7 @@
 package fr.luc.therift.dimension.network;
 
 import fr.luc.therift.TheRift;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -14,10 +15,11 @@ import java.util.List;
  * Serveur vers client, chaque seconde tant que l'ecran est ouvert : toute la ville.
  *
  * @param open    ouvrir l'ecran, sinon seulement le mettre a jour
+ * @param store   place pour chaque ressource ; {@code taking} : ce joueur est a l'entrepot, et peut y reprendre des objets
  * @param manages ce joueur peut depenser la reserve
  * @param journal de la page la plus recente a la plus ancienne
  */
-public record TownPayload(boolean open, boolean manages, boolean operator, boolean everyone, int[] reserve, int[] perCycle, int morale, boolean shortage, int beds,
+public record TownPayload(boolean open, boolean manages, boolean operator, boolean everyone, int store, boolean taking, int[] reserve, int[] perCycle, int morale, boolean shortage, int beds,
                           List<Site> sites, List<Person> people, List<Component> journal, int unread) implements CustomPacketPayload {
     /**
      * @param why      pourquoi le niveau suivant ne peut pas commencer, vide sinon
@@ -37,14 +39,17 @@ public record TownPayload(boolean open, boolean manages, boolean operator, boole
         }
     }
 
-    /** @param healed secondes avant d'etre remis d'une blessure */
-    public record Person(String id, String job, String gift, String activity, int healed) {
+    /**
+     * @param healed secondes avant d'etre remis d'une blessure
+     * @param at     ou le trouver
+     */
+    public record Person(String id, String job, String gift, String activity, int healed, BlockPos at) {
         void write(RegistryFriendlyByteBuf buf) {
-            buf.writeUtf(id).writeUtf(job).writeUtf(gift).writeUtf(activity).writeVarInt(healed);
+            buf.writeUtf(id).writeUtf(job).writeUtf(gift).writeUtf(activity).writeVarInt(healed).writeBlockPos(at);
         }
 
         static Person read(RegistryFriendlyByteBuf buf) {
-            return new Person(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt());
+            return new Person(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readBlockPos());
         }
     }
 
@@ -53,6 +58,7 @@ public record TownPayload(boolean open, boolean manages, boolean operator, boole
 
     private static void write(RegistryFriendlyByteBuf buf, TownPayload p) {
         buf.writeBoolean(p.open).writeBoolean(p.manages).writeBoolean(p.operator).writeBoolean(p.everyone);
+        buf.writeVarInt(p.store).writeBoolean(p.taking);
         buf.writeVarIntArray(p.reserve);
         // les gains peuvent etre negatifs
         for (int gain : p.perCycle) {
@@ -70,6 +76,8 @@ public record TownPayload(boolean open, boolean manages, boolean operator, boole
 
     private static TownPayload read(RegistryFriendlyByteBuf buf) {
         final boolean open = buf.readBoolean(), manages = buf.readBoolean(), operator = buf.readBoolean(), everyone = buf.readBoolean();
+        final int store = buf.readVarInt();
+        final boolean taking = buf.readBoolean();
         final int[] reserve = buf.readVarIntArray(), gains = new int[reserve.length];
         for (int i = 0; i < gains.length; i++) {
             gains[i] = buf.readInt();
@@ -89,7 +97,7 @@ public record TownPayload(boolean open, boolean manages, boolean operator, boole
         for (int n = buf.readVarInt(); n > 0; n--) {
             journal.add(ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf));
         }
-        return new TownPayload(open, manages, operator, everyone, reserve, gains, morale, shortage, beds, sites, people, journal, buf.readVarInt());
+        return new TownPayload(open, manages, operator, everyone, store, taking, reserve, gains, morale, shortage, beds, sites, people, journal, buf.readVarInt());
     }
 
     @Override

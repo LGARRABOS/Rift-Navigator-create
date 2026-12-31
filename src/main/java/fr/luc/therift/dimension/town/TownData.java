@@ -22,6 +22,8 @@ import java.util.UUID;
 final class TownData extends SavedData {
     private static final String FILE = "therift_town";
     private static final int PAGES = 40;
+    /** Version des dessins du dirigeable : un monde deja repare d'apres un plus ancien est corrige une fois ({@code tools/village/correctif.js}). */
+    static final int PLAN = 1;
 
     /** Un habitant. */
     static final class Folk {
@@ -68,6 +70,7 @@ final class TownData extends SavedData {
     final double[] reserve = new double[Resource.values().length];
     double morale = 50;
     boolean started, shortage;
+    int plan = PLAN;
     final Map<String, Site> sites = new HashMap<>();
     final List<Folk> folks = new ArrayList<>();
     @Nullable
@@ -171,6 +174,7 @@ final class TownData extends SavedData {
             final CompoundTag one = (CompoundTag) t;
             data.journal.add(new Page(one.getInt("number"), one.getLong("time"), one.getString("key"), one.getList("args", Tag.TAG_STRING).stream().map(Tag::getAsString).toList()));
         }
+        data.plan = tag.getInt("plan");
         data.pages = tag.getInt("pages");
         final CompoundTag read = tag.getCompound("read");
         read.getAllKeys().forEach(id -> data.read.put(UUID.fromString(id), read.getInt(id)));
@@ -247,6 +251,7 @@ final class TownData extends SavedData {
         }
         tag.put("journal", book);
         tag.putInt("pages", pages);
+        tag.putInt("plan", plan);
         final CompoundTag seen = new CompoundTag();
         read.forEach((id, page) -> seen.putInt(id.toString(), page));
         tag.put("read", seen);

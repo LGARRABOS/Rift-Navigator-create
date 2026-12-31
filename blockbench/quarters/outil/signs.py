@@ -61,6 +61,8 @@ ICONS = {
             ".....xOOx..xoOo.", "....xOOx...xoOo.", "...xOOx....xoOo.", "..xOOx......xo..", "..xOx.......xo..", "...x............", "................", "................"],
     "meal": ["....O....O......", "...O....O..O....", "...O....O...O...", "....O....O..O...", ".....O....O.....", "................", ".oooooooooooooo.", ".oOOOOOOOOOOOOo.",
              ".xooooooooooooox", "..oOOOOOOOOooo..", "..oOOOOOOOoooo..", "...oOOOOOoooo...", "....oOOOoooo....", ".....xxxxxx.....", "....xxxxxxxx....", "................"],
+    "store": ["................", ".......oo.......", ".....ooOOoo.....", "...ooOOOOOOoo...", ".ooOOOOOOOOOOoo.", ".xxxxxxxxxxxxxx.", "..OO........OO..", "..OO.oooooo.OO..",
+              "..OO.oOOOOo.OO..", "..OO.oOxxOo.OO..", "..OO.oOOOOo.OO..", "..OOooooooooOO..", "..OOoOOooOOoOO..", "..OOoOxooxOoOO..", ".oooooooooooooo.", "................"],
     "timber": ["................", "........oo......", ".......oOOo.....", "......oOOOOo....", ".....oOOOOOOo...", ".....oOOOOOOOo..", "......oOOOOOo...", "......xOOOOo....",
                ".....xOxooo.....", "....xOx..o......", "...xOx..........", "..xOx...........", ".xOx............", ".xx.............", "................", "................"]}
 
@@ -136,6 +138,30 @@ def post():
     m.save()
 
 
+def ledger():
+    """Registre de l'entrepot : pupitre du magasinier, grand livre ouvert et lampe."""
+    m = Model("quarters", "warehouse_ledger", ["dusk_planks", "dusk_log", "machine/brass", "airship_canvas_0", "quarter_glass", "rift_planks"])
+    m.cube("base", "coffre", "dusk_planks", [2, 1, 3], [14, 11, 13])
+    for x in (1.4, 12.6):
+        for z in (2.4, 11.6):
+            m.cube("base", "montant", "dusk_log", [x, 1, z], [x + 2, 11.6, z + 2])
+    m.cube("base", "plinthe", "machine/brass", [1.8, 2, 2.8], [14.2, 3, 13.2])
+    m.cube("base", "plateau", "rift_planks", [0.5, 11.6, 1.5], [15.5, 13, 14.5])
+    m.cube("base", "poignee", "machine/brass", [6.5, 7, 2.4], [9.5, 8, 3])
+    m.cube("base", "couverture", "dusk_planks", [2.4, 13, 3.6], [13.6, 13.5, 11.4])
+    for x in (2.8, 8.2):
+        m.cube("base", "pages", "airship_canvas_0", [x, 13.5, 4], [x + 5, 14.4, 11])
+    m.cube("base", "signet", "machine/brass", [7.7, 13.5, 3.2], [8.3, 14.6, 11.6])
+    m.cube("base", "pied", "machine/brass", [12.6, 13, 11.8], [14.4, 14, 13.6])
+    m.cube("base", "bras", "machine/brass", [13.2, 14, 12.4], [13.8, 18, 13])
+    start = len(m.cubes)
+    m.cube("on", "lampe", "quarter_glass", [12.3, 18, 11.5], [14.7, 21, 13.9], None, 15)
+    m.cube("off", "lampe", "quarter_glass", [12.3, 18, 11.5], [14.7, 21, 13.9])
+    tint(m, 0, start)
+    m.save()
+    plinth("warehouse_ledger")
+
+
 def emblems():
     m = Model("quarters", "emblems", ["quarter_glass"])
     for i in range(len(ICONS)):
@@ -144,6 +170,8 @@ def emblems():
     m.save()
     path = OUT / "emblems.bbmodel"
     doc = json.loads(path.read_text(encoding="utf-8"))
+    while len(doc["textures"]) < len(ICONS):
+        doc["textures"].append({**doc["textures"][-1], "id": str(len(doc["textures"]))})
     for t, (name, rows) in zip(doc["textures"], ICONS.items()):
         t.update(name=f"emblem_{name}.png", uuid=uid("emblem", name), source=packed(icon(rows)))
     path.write_text(json.dumps(doc), encoding="utf-8")

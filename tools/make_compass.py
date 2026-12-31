@@ -17,6 +17,7 @@ TURNS = 32
 LANG = {  # plaques en police therift:title : ni virgule, ni parentheses, ni accents circonflexes sur i, u, a, ni oe lie
     "message.therift.compass.temple": ("Temple caché", "Hidden Temple"),
     "message.therift.compass.forge": ("Forge de braise du village", "Ember Forge in the village"),
+    "message.therift.compass.council": ("Salle du conseil, en haut du dirigeable", "Council hall, up in the airship"),
     "message.therift.compass.reef": ("Donjon des récifs", "Reef Dungeon"),
     "message.therift.compass.forest": ("Donjon de la forêt pétrifiée", "Petrified Forest Dungeon"),
     "message.therift.compass.far": ("%1$s : %2$s blocs", "%1$s: %2$s blocks"),

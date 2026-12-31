@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -23,9 +24,12 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -37,13 +41,15 @@ import javax.annotation.Nullable;
  * Table de gestion de la ville, dans le dirigeable : un clic ouvre l'ecran, un clic avec de quoi remplir la reserve le depose. Le jeu la pose au retour de
  * Varga, contre un mur libre du refuge, puis au conseil des que cette salle est prete, donc aussi dans un monde deja explore.
  */
-public final class TownDesk extends HorizontalDirectionalBlock {
+public final class TownDesk extends HorizontalDirectionalBlock implements EntityBlock {
+    /** Vrai : une case de la grande table du conseil, et la ville en relief est dessinee dessus. */
+    public static final BooleanProperty COUNCIL = BooleanProperty.create("council");
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 15, 16);
     private static final int SEARCH = 8;
 
     public TownDesk(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COUNCIL, false));
     }
 
     @Override
@@ -53,7 +59,7 @@ public final class TownDesk extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, COUNCIL);
     }
 
     @Override
@@ -63,7 +69,12 @@ public final class TownDesk extends HorizontalDirectionalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return state.getValue(COUNCIL) ? TownTable.SHAPE : SHAPE;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TownDeskEntity(pos, state);
     }
 
     @Override
@@ -77,17 +88,28 @@ public final class TownDesk extends HorizontalDirectionalBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static void use(ServerPlayer player, BlockPos pos, ItemStack stack) {
+    static void use(ServerPlayer player, BlockPos pos, ItemStack stack) {
+        if (!store(player, pos, stack)) {
+            TownView.open(player);
+        }
+    }
+
+    /** Vrai : ce que le joueur tenait est alle a la reserve. */
+    static boolean store(ServerPlayer player, BlockPos pos, ItemStack stack) {
         final TownData data = TownData.get(player.serverLevel());
         for (Resource resource : Resource.values()) {
             final double paid = Town.deposit(data, resource, stack);
             if (paid > 0) {
                 NoticePayload.show(player, "town_stored_" + resource.id(), Math.max(1, Math.round(paid)));
                 player.level().playSound(null, pos, SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 1, 0.8f);
-                return;
+                return true;
+            }
+            if (resource.worth(stack) > 0) {
+                NoticePayload.show(player, "town_store_full", Component.translatable("town.therift.screen." + resource.id()));
+                return true;
             }
         }
-        TownView.open(player);
+        return false;
     }
 
     // ------------------------------------------------------------------ sa place
@@ -109,11 +131,20 @@ public final class TownDesk extends HorizontalDirectionalBlock {
                 && level.getBlockState(hall.desk().pos()).canBeReplaced()) {
             remove(level);
             put(level, placed, hall.desk().pos(), hall.desk().facing());
-            return;
         }
         if (placed.pos != null && RiftWorld.here(level, placed.pos)) {
             final BlockState now = level.getBlockState(placed.pos);
-            if (now.is(TownContent.DESK.get()) || !now.canBeReplaced()) {
+            if (now.is(TownContent.DESK.get())) {
+                final BlockState wanted = now.setValue(COUNCIL, hall != null && hall.desk().pos().equals(placed.pos) && level.getBlockState(placed.pos.relative(now.getValue(FACING).getOpposite())).is(TownContent.TABLE.get()));
+                if (now != wanted) {
+                    level.setBlock(placed.pos, wanted, Block.UPDATE_ALL);
+                }
+                if (level.getBlockEntity(placed.pos) instanceof TownDeskEntity table) {
+                    table.show(TownData.get(level));
+                }
+                return;
+            }
+            if (!now.canBeReplaced()) {
                 return;
             }
         } else if (placed.pos != null) {
@@ -136,7 +167,11 @@ public final class TownDesk extends HorizontalDirectionalBlock {
 
     static void remove(ServerLevel level) {
         final Placed placed = Placed.get(level);
-        if (placed.pos != null && RiftWorld.here(level, placed.pos) && level.getBlockState(placed.pos).is(TownContent.DESK.get())) {
+        if (placed.pos == null || !RiftWorld.here(level, placed.pos)) {
+            // remise a neuf loin du village : elle partira a l'approche d'un joueur
+            return;
+        }
+        if (level.getBlockState(placed.pos).is(TownContent.DESK.get())) {
             level.removeBlock(placed.pos, false);
         }
         placed.pos = null;

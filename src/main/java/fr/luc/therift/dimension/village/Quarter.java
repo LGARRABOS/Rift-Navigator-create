@@ -104,6 +104,7 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
             case "quarry" -> 0xB8C4CC;
             case "inn" -> 0xF0675C;
             case "lumber" -> 0xC49A6C;
+            case "warehouse" -> 0xD8C58E;
             default -> 0xBFEFFF;
         };
     }

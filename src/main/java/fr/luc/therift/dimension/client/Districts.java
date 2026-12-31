@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Les quartiers du village tels que ce client les connait ; vide hors de The Rift. Pour l'affichage, et pour la carte des pierres d'eveil. */
+/** Les quartiers du village tels que ce client les connait ; vide hors de The Rift. Pour l'affichage dans la ville, et la table du conseil. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class Districts {
     private static final int CALM = 0xBFEFFF;
@@ -59,7 +59,7 @@ public final class Districts {
             color = shape.color();
             mask = shape.mask();
             useful = shape.useful();
-            status = new Status(State.CALM, null, 0, 0, 0, heart, false, 0);
+            status = new Status(State.CALM, null, 0, 0, 0, heart, false, 0, false);
             for (int x = box.minX(); x <= box.maxX(); x++) {
                 for (int z = box.minZ(); z <= box.maxZ(); z++) {
                     for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -88,6 +88,11 @@ public final class Districts {
 
         public State state() {
             return status.state();
+        }
+
+        /** Encore une ruine : rien ne l'annonce a qui s'y promene. */
+        public boolean isSilent() {
+            return status.isSilent();
         }
 
         public Status status() {

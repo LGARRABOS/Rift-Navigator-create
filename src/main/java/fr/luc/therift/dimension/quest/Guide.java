@@ -8,6 +8,7 @@ import fr.luc.therift.dimension.reef.ReefDungeon;
 import fr.luc.therift.dimension.reef.ReefSite;
 import fr.luc.therift.dimension.rift.BiomeGaze;
 import fr.luc.therift.dimension.temple.Temple;
+import fr.luc.therift.dimension.town.Town;
 import fr.luc.therift.dimension.world.GiantIslands;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.function.Function;
@@ -37,6 +38,10 @@ public final class Guide {
         final CompassGoal temple = Temple.goal(level, player);
         if (temple != null) {
             return temple;
+        }
+        final BlockPos council = Town.invitation(player);
+        if (council != null) {
+            return new CompassGoal("council", council);
         }
         if (!BiomeGaze.hasKey(player, GiantIslands.Kind.FOREST)) {
             final BlockPos reef = nearest(player, island -> {

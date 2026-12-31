@@ -58,7 +58,7 @@ public final class ServiceSigns {
             return;
         }
         for (District one : Districts.all()) {
-            if (one.state().isTaken() || !one.status().ready()) {
+            if (one.isSilent() || one.state().isTaken() || !one.status().ready()) {
                 continue;
             }
             for (BlockPos pos : spots(one)) {
@@ -98,6 +98,9 @@ public final class ServiceSigns {
         final PoseStack pose = event.getPoseStack();
         final float time = mc.level.getGameTime() % 24000 + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         for (District one : Districts.all()) {
+            if (one.isSilent()) {
+                continue;
+            }
             for (BlockPos pos : spots(one)) {
                 final Vec3 at = Vec3.atBottomCenterOf(pos).subtract(eye);
                 final double far = at.length();

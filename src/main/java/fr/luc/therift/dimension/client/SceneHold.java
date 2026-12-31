@@ -75,6 +75,7 @@ final class SceneHold {
     static void begin(Runnable onSkip, boolean aboard) {
         final Minecraft mc = Minecraft.getInstance();
         active = true;
+        NoticeOverlay.hold();
         skip = onSkip;
         if (mc.player != null && mc.screen instanceof AbstractContainerScreen<?>) {
             mc.player.closeContainer();

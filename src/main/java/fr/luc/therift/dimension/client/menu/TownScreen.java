@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.client.TalkOverlay;
+import fr.luc.therift.dimension.client.TownTableRenderer;
 import fr.luc.therift.dimension.content.RiftPulse;
 import fr.luc.therift.dimension.network.TownActionPayload;
 import fr.luc.therift.dimension.network.TownPayload;
@@ -21,6 +22,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
@@ -44,9 +46,9 @@ import java.util.List;
 public final class TownScreen extends FrameScreen {
     private static final int GREEN = 0x78E0A2, RED = 0xFF7A78, WHITE = 0xFFFFFF, DIM = 0x8474AC, DEEP = 0x2A184C, LILAC = 0xC79CFF;
     private static final String KEY = "town.therift.";
-    private static final List<String> TABS = List.of("town", "people", "journal");
+    private static final List<String> TABS = List.of("town", "store", "people", "journal");
     /** Ordre de reouverture (plan valide par Luc), et embleme de chacun. */
-    private static final String[][] QUARTERS = {{"lumber", "timber"}, {"inn", "meal"}, {"gardens", "growth"}, {"port", "salvage"}, {"quarry", "ore"}, {"artisans", "repair"},
+    private static final String[][] QUARTERS = {{"lumber", "timber"}, {"inn", "meal"}, {"warehouse", "store"}, {"gardens", "growth"}, {"port", "salvage"}, {"quarry", "ore"}, {"artisans", "repair"},
             {"watch", "lookout"}, {"market", "trade"}, {"chapel", "healing"}, {"observatory", "forecast"}};
     private static final String[] ICONS = {"block/rift_log", "block/riftstone", "item/shard_wheat", "item/rift_alloy_ingot", "block/airship_canvas_0"};
     private static final int CARD = 1330, ROW = 92, SHOWN = 6, LINES = 13;
@@ -55,6 +57,8 @@ public final class TownScreen extends FrameScreen {
 
     private final JourneyArt art = new JourneyArt();
     private final List<Hit> hits = new ArrayList<>();
+    /** Etiquettes de la carte : gauche, haut, droite, bas. */
+    private final List<float[]> plates = new ArrayList<>();
     private TownPayload town;
     @Nullable
     private JsonObject view;
@@ -75,14 +79,18 @@ public final class TownScreen extends FrameScreen {
         // d'abord ce qui demande un choix : le quartier en travaux, sinon le premier qui peut avancer
         town.sites().stream().filter(s -> s.progress() >= 0).findFirst().or(() -> town.sites().stream().filter(s -> s.why().isEmpty() || s.why().equals("missing")).findFirst())
                 .ifPresent(s -> chosen = s.id());
+        // la grande table du conseil : le quartier qu'on y visait
+        final String aimed = TownTableRenderer.aimed();
+        chosen = aimed == null ? chosen : aimed;
     }
 
     public static void receive(TownPayload payload) {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof TownScreen screen) {
             screen.town = payload;
+            tab = payload.open() && payload.taking() ? "store" : tab;
         } else if (payload.open()) {
-            tab = payload.unread() > 1 ? "journal" : "town";
+            tab = payload.unread() > 1 && TownTableRenderer.aimed() == null ? "journal" : "town";
             mc.setScreen(new TownScreen(payload));
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
         } else {
@@ -297,6 +305,7 @@ public final class TownScreen extends FrameScreen {
         begin();
         sky(0, 0);
         switch (tab) {
+            case "store" -> store();
             case "people" -> people();
             case "journal" -> journal();
             default -> {
@@ -359,7 +368,7 @@ public final class TownScreen extends FrameScreen {
             icon(TheRift.id("textures/" + ICONS[i] + ".png"), x, 116, 36, 1);
             say(tr("screen." + resource.id()), x + 48, 114, 2, SOFT, 0, 170);
             final int have = town.reserve()[i];
-            final float w = say(Component.literal(String.valueOf(have)), x + 48, 134, 3, i == 2 && town.shortage() ? RED : WHITE, 0, 90);
+            final float w = say(Component.literal(String.valueOf(have)), x + 48, 134, 3, i == 2 && town.shortage() ? RED : have >= town.store() ? GOLD : WHITE, 0, 90);
             say(Component.literal((gain < 0 ? "" : "+") + gain), x + 58 + w, 140, 2, gain > 0 ? GREEN : gain < 0 ? RED : DIM, 0, 60);
             if (held > 0) {
                 fill(x + 206, 118, 14, 4, GOLD, 255);
@@ -391,6 +400,7 @@ public final class TownScreen extends FrameScreen {
     // ------------------------------------------------------------------ la ville
 
     private void map() {
+        plates.clear();
         if (view == null) {
             return;
         }
@@ -410,6 +420,7 @@ public final class TownScreen extends FrameScreen {
             final Component name = title(tr("short.airship"));
             final float wide = font.width(name) * px(2) / s + 44, x = left + at.get(0).getAsFloat() - wide / 2, y = top + at.get(1).getAsFloat() - 30;
             final boolean lit = hit(x, y, wide, 58, () -> choose("airship"));
+            plates.add(new float[]{x, y, x + wide, y + 58});
             frame(x, y, wide, 58, chosen.equals("airship") ? WHITE : lit ? PALE : LILAC);
             say(name, x + wide / 2, y + 16, 2, WHITE, 0.5f, wide);
             for (int i = 0; i < ship.top(); i++) {
@@ -419,6 +430,40 @@ public final class TownScreen extends FrameScreen {
         for (String[] quarter : QUARTERS) {
             final JsonArray at = view.getAsJsonObject("labels").getAsJsonArray(quarter[0]);
             plate(quarter, left + at.get(0).getAsFloat(), top + at.get(1).getAsFloat());
+        }
+        crowd(left, top, w, h);
+    }
+
+    /** Chaque habitant la ou il est en ce moment, sans cacher les noms ni les autres. */
+    private void crowd(float left, float top, float w, float h) {
+        final JsonArray at = view.getAsJsonArray("world");
+        final List<float[]> taken = new ArrayList<>(plates);
+        for (Person person : town.people()) {
+            final BlockPos p = person.at();
+            final double[] v = {p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, 1};
+            float x = left, y = top;
+            for (int i = 0; i < 4; i++) {
+                x += (float) (at.get(i).getAsDouble() * v[i]);
+                y += (float) (at.get(i + 4).getAsDouble() * v[i]);
+            }
+            x = Mth.clamp(x, left + 26, left + w - 26);
+            y = Mth.clamp(y, top + 26, top + h - 26);
+            // la place libre la plus proche, en tournant autour de la vraie
+            final float cx = x, cy = y;
+            for (int turn = 0; turn < 240; turn++) {
+                final double angle = turn * 2.4, far = 5 * Math.sqrt(turn);
+                x = Mth.clamp(cx + (float) (Math.cos(angle) * far), left + 26, left + w - 26);
+                y = Mth.clamp(cy + (float) (Math.sin(angle) * far), top + 26, top + h - 26);
+                final float fx = x, fy = y;
+                if (taken.stream().noneMatch(o -> fx + 24 > o[0] && fx - 24 < o[2] && fy + 24 > o[1] && fy - 24 < o[3])) {
+                    break;
+                }
+            }
+            taken.add(new float[]{x - 24, y - 24, x + 24, y + 24});
+            face(person.id(), x - 20, y - 20, 40, person.healed() > 0 ? RED : GOLD);
+            if (over(x - 23, y - 23, 46, 46)) {
+                hint = Component.translatable("resident.therift." + person.id()).append(" : ").append(tr("activity." + person.activity()));
+            }
         }
     }
 
@@ -432,6 +477,7 @@ public final class TownScreen extends FrameScreen {
         final Component name = site == null ? tr("short." + quarter[0]) : title(tr("short." + quarter[0]));
         final float w = font.width(name) * px(2) / s + (site == null ? 60 : 76), h = site == null ? 40 : 64, x = Mth.clamp(cx - w / 2, 40, 1285 - w), y = cy - h / 2;
         final boolean lit = hit(x, y, w, h, () -> choose(quarter[0]));
+        plates.add(new float[]{x, y, x + w, y + h});
         final boolean alarm = site != null && site.danger() > 0 && (site.danger() == 2 || time % 1 < 0.5);
         frame(x, y, w, h, alarm ? RED : on ? WHITE : site == null ? DIM : GOLD);
         if (on || lit) {
@@ -560,19 +606,55 @@ public final class TownScreen extends FrameScreen {
         for (int i = 0; i < QUARTERS.length; i++) {
             final String[] quarter = QUARTERS[i];
             final Site site = site(quarter[0]);
-            final float x = 90 + i * 184;
+            final float x = 84 + i * 168;
             final boolean open = site != null && site.level() > 0;
             if (i < QUARTERS.length - 1) {
-                for (int j = 0; j < 6; j++) {
-                    fill(x + 68 + j * 19, 962, 9, 9, open ? GOLD : 0x5A4688, 255);
+                for (int j = 0; j < 5; j++) {
+                    fill(x + 69 + j * 20, 962, 9, 9, open ? GOLD : 0x5A4688, 255);
                 }
             }
             final boolean lit = hit(x - 30, 930, 116, 112, () -> choose(quarter[0]));
             fill(x, 936, 58, 60, site == null ? 0x180E2E : 0x281650, 255);
             edge(x, 936, 58, 60, 4, quarter[0].equals(chosen) ? WHITE : open ? GOLD : site != null || lit ? LILAC : 0x604E8E);
             emblem(quarter, x + 9, 946, 40, site != null);
-            say(tr("gives." + quarter[0]), x + 29, 1010, 2, open ? GOLD : site != null ? WHITE : DIM, 0.5f, 170);
+            say(tr("gives." + quarter[0]), x + 29, 1010, 2, open ? GOLD : site != null ? WHITE : DIM, 0.5f, 158);
         }
+    }
+
+    // ------------------------------------------------------------------ la reserve
+
+    /** Tout ce que la ville garde : on y depose de partout, on n'y reprend qu'a l'entrepot. */
+    private void store() {
+        frame(40, 190, 1840, 862, LILAC);
+        head(tr("screen.stock"), 68, 206, GOLD, 0, 700);
+        say(tr("screen.room", town.store()), 1852, 214, 3, SOFT, 1, 900);
+        final boolean may = town.taking() && town.manages();
+        for (Resource resource : Resource.values()) {
+            final int i = resource.ordinal(), have = town.reserve()[i], gain = town.perCycle()[i], held = held(resource);
+            final float y = 272 + i * 136;
+            fill(64, y, 1792, 120, 0x1C0F38, 255);
+            icon(TheRift.id("textures/" + ICONS[i] + ".png"), 84, y + 24, 72, 1);
+            say(tr("screen." + resource.id()), 182, y + 22, 3, WHITE, 0, 300);
+            say(Component.literal(have + " / " + town.store()), 1010, y + 22, 3, have >= town.store() ? GOLD : WHITE, 1, 300);
+            bar(182, y + 56, 828, 26, have / (float) Math.max(1, town.store()), have >= town.store() ? GOLD : LILAC);
+            say(tr("screen.per_cycle", (gain < 0 ? "" : "+") + gain), 182, y + 92, 2, gain > 0 ? GREEN : gain < 0 ? RED : DIM, 0, 820);
+            if (held > 0) {
+                button(tr("screen.put", held), 1050, y + 32, 290, 58, () -> send("store", resource.id(), ""));
+            }
+            if (may) {
+                final net.minecraft.world.item.ItemStack good = new net.minecraft.world.item.ItemStack(fr.luc.therift.dimension.town.Town.good(resource));
+                final boolean any = have >= resource.worth(good);
+                say(good.getHoverName(), 1604, y + 10, 2, any ? SOFT : DIM, 0.5f, 460);
+                if (any) {
+                    button(tr("screen.take", 8), 1366, y + 32, 230, 58, () -> send("take", resource.id(), "8"));
+                    button(tr("screen.take", 64), 1612, y + 32, 230, 58, () -> send("take", resource.id(), "64"));
+                }
+            }
+        }
+        final Site site = site("warehouse");
+        final String note = may ? "screen.taking" : town.taking() ? "screen.no_rights_take" : site == null || site.level() == 0 ? "screen.no_warehouse" : "screen.take_there";
+        say(tr(note), 68, 976, 3, may ? GREEN : SOFT, 0, 1780);
+        say(tr("screen.good"), 68, 1010, 2, DIM, 0, 1780);
     }
 
     // ------------------------------------------------------------------ les habitants
@@ -650,7 +732,7 @@ public final class TownScreen extends FrameScreen {
             }
         }
         final boolean fights = switch (person.job()) {
-            case "lumber", "inn", "gardens", "build" -> true;
+            case "lumber", "inn", "gardens", "warehouse", "build" -> true;
             default -> false;
         };
         say(tr(captain ? "screen.role_captain" : fights ? "screen.role_defend" : "screen.role_shelter"), 1500, y + 28, 2, fights ? GOLD : LILAC, 0, 350);

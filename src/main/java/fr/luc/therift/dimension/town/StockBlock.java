@@ -1,0 +1,56 @@
+package fr.luc.therift.dimension.town;
+
+import com.mojang.serialization.MapCodec;
+import fr.luc.therift.dimension.network.NoticePayload;
+import fr.luc.therift.dimension.invasion.Invasion;
+import fr.luc.therift.dimension.world.RiftWorld;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/** Une caisse, un tronc ou un rouleau de toile de l'entrepot ; les dessins de {@code kind} sont dans {@code tools/make_town.py}. */
+public final class StockBlock extends Block {
+    public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 14);
+    /** Dessins par ressource. */
+    static final int LOOKS = 3;
+
+    public StockBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(KIND, 0));
+    }
+
+    @Override
+    protected MapCodec<StockBlock> codec() {
+        return simpleCodec(StockBlock::new);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(KIND);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (player instanceof ServerPlayer user && !user.isSpectator() && RiftWorld.isRift(level)) {
+            if (Invasion.isFree(user.serverLevel(), Town.WAREHOUSE)) {
+                TownView.openStore(user, stack);
+            } else {
+                NoticePayload.show(user, "quarter_taken", Component.translatable("quarter.therift." + Town.WAREHOUSE));
+            }
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+}

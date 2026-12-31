@@ -39,6 +39,7 @@ public final class QuarterContent {
         add(QuarterServices.FORECAST, "observatory_eyepiece", SoundType.COPPER, 6);
         add(QuarterServices.HEALING, "healing_crystal", SoundType.AMETHYST, 13);
         add(QuarterServices.TIMBER, "timber_stack", SoundType.WOOD, 5);
+        add(QuarterServices.STORE, "warehouse_ledger", SoundType.WOOD, 9);
         add(QuarterServices.MEAL, "common_pot", SoundType.COPPER, 9);
     }
 

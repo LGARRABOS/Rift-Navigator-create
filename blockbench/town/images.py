@@ -13,9 +13,9 @@ OUT = ASSETS / "textures/gui/town"
 CROP, WIDE = (90, 60, 1760, 1200), 1270
 # milieu des quartiers sur la vue entiere (1900 x 1300), ecarts choisis pour que les plaques ne se touchent pas
 SPOTS = {"airship": (860, 590), "market": (292, 616), "gardens": (519, 366), "watch": (878, 367), "observatory": (1265, 320), "port": (1501, 558), "artisans": (1228, 750), "chapel": (753, 836),
-         "quarry": (817, 973), "inn": (466, 740), "lumber": (310, 294)}
+         "quarry": (817, 973), "inn": (466, 740), "lumber": (310, 294), "warehouse": (405, 1010)}
 SHIP = (470, 330, 1290, 843)  # le dirigeable sur la vue entiere
-CLOSE = {"lumber": (60, 90, 960, 690), "inn": (60, 60, 960, 660), "gardens": (60, 100, 960, 700)}
+CLOSE = {"lumber": (60, 90, 960, 690), "inn": (60, 60, 960, 660), "gardens": (60, 100, 960, 700), "warehouse": (60, 85, 960, 685)}
 
 
 def light(im, path):
@@ -29,7 +29,9 @@ def main():
     size = (WIDE, round((CROP[3] - CROP[1]) * k))
     ruin = Image.open(SRC / "ruine.png").convert("RGBA")
     light(ruin.crop(CROP).resize(size, Image.LANCZOS), OUT / "ruin.png")
-    view = {"size": size, "labels": {q: [round((x - CROP[0]) * k), round((y - CROP[1]) * k)] for q, (x, y) in SPOTS.items()}, "over": {}}
+    view = {"size": size, "labels": {q: [round((x - CROP[0]) * k), round((y - CROP[1]) * k)] for q, (x, y) in SPOTS.items()}, "over": {},
+            # du monde a l'image (x puis y : une ligne de matrice chacun), d'apres la camera de vues.js : a refaire si elle change
+            "world": [4.29137, 0, 1.03104, -519.7621, -0.7014, -3.23489, 2.91933, 1009.01146]}
     for q, frame in {**CLOSE, "airship": SHIP}.items():
         for n in range(4 if q == "airship" else 3):
             if q == "airship":

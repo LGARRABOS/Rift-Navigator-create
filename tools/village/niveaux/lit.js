@@ -7,7 +7,7 @@ const nbt=f=>{const b=zlib.gunzipSync(fs.readFileSync(f));let p=0;const s=()=>{c
   case 9:{const e=b[p];n=b.readInt32BE(p+1);p+=5;const a=[];for(let i=0;i<n;i++)a.push(v(e));return a}case 10:{const o={};for(;;){const e=b[p++];if(!e)return o;const k=s();o[k]=v(e)}}case 11:n=b.readInt32BE(p);p+=4+4*n;return null;case 12:n=b.readInt32BE(p);p+=4+8*n;return null}};
  p=1;s();return v(10)};
 /** La ville d'aujourd'hui, en ruine, telle que les tuiles la posent. */
-const ruine=dir=>{const g=new Grid(...S),[x0,y0,z0]=O,[w,,d]=S;for(let i=x0>>6;i<=(x0+w-1)>>6;i++)for(let j=z0>>6;j<=(z0+d-1)>>6;j++){const f=`${dir}/tile_${i}_${j}.nbt`;if(!fs.existsSync(f))continue;const t=nbt(f),P=t.palette.map(e=>g.st(e.Name,e.Properties||{})+1);
+const ruine=(dir,o=O,s=S)=>{const g=new Grid(...s),[x0,y0,z0]=o,[w,,d]=s;for(let i=x0>>6;i<=(x0+w-1)>>6;i++)for(let j=z0>>6;j<=(z0+d-1)>>6;j++){const f=`${dir}/tile_${i}_${j}.nbt`;if(!fs.existsSync(f))continue;const t=nbt(f),P=t.palette.map(e=>g.st(e.Name,e.Properties||{})+1);
   for(const b of t.blocks){const x=b.pos[0]+i*64-x0,y=b.pos[1]-y0,z=b.pos[2]+j*64-z0;if(g.inb(x,y,z)){g.c[g.i(x,y,z)]=/^minecraft:(air|structure_block)$/.test(g.pal[P[b.state]-1][0])?0:P[b.state];if(b.nbt)g.nbt.set(g.i(x,y,z),b.nbt)}}}return g};
 /** La meme ville, dessinee entiere avant d'etre abimee (tools/village/niveaux/intacte.bin.gz). */
 const intacte=(f='intacte')=>{const b=zlib.gunzipSync(fs.readFileSync(__dirname+`/${f}.bin.gz`)),n=b.readUInt32LE(0),g=new Grid(...S),mp=JSON.parse(b.toString('utf8',4,4+n)).map(([a,p])=>/^minecraft:(air|structure_block)$/.test(a)?0:g.st(a,p)+1);for(let i=0;i<g.c.length;i++){const v=b.readUInt16LE(4+n+i*2);g.c[i]=v?mp[v-1]:0}return g};

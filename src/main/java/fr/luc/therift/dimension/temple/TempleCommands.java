@@ -8,6 +8,7 @@ import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.MachineContent;
 import fr.luc.therift.dimension.content.TempleContent;
 import fr.luc.therift.dimension.content.TerrainContent;
+import fr.luc.therift.dimension.invasion.Invasion;
 import fr.luc.therift.dimension.world.CrashIsland;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.nio.ByteBuffer;
@@ -86,7 +87,9 @@ public final class TempleCommands {
                 }))
                 .then(Commands.literal("reset").executes(ctx -> {
                     Temple.reset(rift(ctx));
-                    return say(ctx, "Temple reset (chests are not refilled)");
+                    // la ville renait de la forge : elle repart avec elle
+                    Invasion.reset(rift(ctx));
+                    return say(ctx, "Temple, town and invasions reset (chests are not refilled)");
                 }));
     }
 

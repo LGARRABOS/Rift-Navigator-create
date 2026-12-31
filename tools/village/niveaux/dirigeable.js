@@ -40,10 +40,12 @@ module.exports=(n,g,nf,ru,k)=>{const A=76,EX=128,Ry=54,Rz=34,CZ=114,cen=x=>47+(x
  for(let x=139;x<=183;x++)for(let z=99;z<=115;z++)for(let y=52;y<=57;y++){const a=g.name(x,y,z);if(!a||x==163&&z==107)continue;if(y>53&&/moss|ivy|fence|slab|lantern|cobweb|stairs/.test(a)&&!(x>158&&x<162&&y>55))AI(x,y,z)}
  // ---- cale arriere : reserve de la ville et grand escalier
  const dedans=(x,z)=>{for(let y=47;y<52;y++)if(!nf.name(x,y,z)||!nf.name(x-1,y,z)||!nf.name(x+1,y,z)||!nf.name(x,y,z-1)||!nf.name(x,y,z+1))return false;return true};
- for(let x=141;x<=152;x++)for(let z=100;z<=112;z++)if(dedans(x,z)){for(let y=47;y<=52;y++)AI(x,y,z);P(x,46,z,(x+z)%5?'rift_planks':'dusk_planks');P(x,53,z,'dusk_planks')}
- F(152,47,105,153,50,107,null);for(let z=105;z<=107;z++)P(152,46,z,'dusk_planks'),P(153,46,z,'dusk_planks');for(const z of[104,108])for(let y=47;y<=50;y++)LG(153,y,z);F(153,51,104,153,51,108,'dusk_log',{axis:'z'});AI(154,47,107);AI(154,48,107);
- for(let i=0;i<8;i++){const x=151-i,y=47+i;for(let z=106;z<=108;z++){for(let v=y+1;v<y+5;v++)AI(x,v,z);ST(x,y,z,n==3?'brass_hull_plating_stairs':'dusk_stairs','west');if(n==3&&z==107)ST(x,y,z,'dusk_stairs','west');if(y>47)ST(x,y-1,z,'dusk_stairs','east','top')}}
- for(const z of[104,105])for(let y=47;y<=49;y++)AI(151,y,z); // du refuge a la reserve, a cote de l'escalier
+ for(let x=141;x<=152;x++)for(let z=100;z<=112;z++)if(dedans(x,z)){for(let y=47;y<=52;y++)AI(x,y,z);P(x,46,z,'dusk_planks');P(x,53,z,'dusk_planks')}
+ // un seul bois dans toute la cale : la carcasse melangeait trois planches au hasard (Luc, 31 decembre 2026)
+ for(let x=139;x<=177;x++)for(let z=98;z<=116;z++)for(let y=46;y<=53;y++)if(/:(rift|mist|crystal)_planks$/.test(g.name(x,y,z)||'')&&!(y==46&&x>153))k.put(x,y,z,'dusk_planks');
+ F(151,47,104,152,51,110,null);for(let x=151;x<=152;x++)for(let z=104;z<=110;z++)P(x,46,z,'dusk_planks'),P(x,52,z,'dusk_planks');for(const z of[103,111])F(151,47,z,152,51,z,'dusk_planks');F(153,47,106,153,50,108,null);for(let z=106;z<=108;z++)P(153,46,z,'dusk_planks');for(const z of[105,109])for(let y=47;y<=50;y++)LG(153,y,z);F(153,51,105,153,51,109,'dusk_log',{axis:'z'});F(154,47,106,154,49,108,null);
+ for(let i=0;i<7;i++){const x=151-i,y=47+i;for(let z=106;z<=108;z++){for(let v=y+1;v<y+5;v++)AI(x,v,z);ST(x,y,z,n==3?'brass_hull_plating_stairs':'dusk_stairs','west');if(n==3&&z==107)ST(x,y,z,'dusk_stairs','west');if(y>47)ST(x,y-1,z,'dusk_stairs','east','top')}}
+ for(const z of[106,108])for(let y=47;y<=48;y++)LG(148,y,z); // l'escalier est porte ; de chaque cote, on passe du refuge a la reserve
  // murs de la cale
  for(let x=141;x<=152;x++)for(const s of[-1,1]){let z=107;while(z>99&&z<114&&dedans(x,z))z+=s;if(x==146||x==150)P(x,49,z,'rift_glass')}
  // caisses de la reserve : de plus en plus pleine
@@ -61,16 +63,15 @@ module.exports=(n,g,nf,ru,k)=>{const A=76,EX=128,Ry=54,Rz=34,CZ=114,cen=x=>47+(x
  // ================================================================ la salle du conseil, sur le pont arriere
  const X0=138,X1=157,Z0=100,Z1=114,Y=53,H=6,m=107;
  for(let x=X0-3;x<=X1+1;x++)for(let z=Z0-1;z<=Z1+1;z++)for(let y=Y+1;y<=Y+17;y++)if(!(y>Y+8&&(z<Z0+1||z>Z1-1)))if(!/chain/.test(g.name(x,y,z)||'')||y<Y+15)AI(x,y,z);
- for(let x=X0;x<=X1;x++)for(let z=Z0;z<=Z1;z++){const e=x==X0||x==X1||z==Z0||z==Z1;const trou=x>=145&&x<=150&&z>=106&&z<=108;if(trou)continue;if(x<=144&&z>=106&&z<=108&&x>=144)continue;
-  P(x,Y,z,e?'dusk_log':n==3?((z==105||z==109)&&x<X1-1?'brass_hull_plating':(x+z)%2?'dusk_planks':'rift_planks'):(x*3+z)%7?'dusk_planks':'mist_planks',e?{axis:z==Z0||z==Z1?'x':'z'}:undefined);
+ for(let x=X0;x<=X1;x++)for(let z=Z0;z<=Z1;z++){const e=x==X0||x==X1||z==Z0||z==Z1;const trou=x>=145&&x<=149&&z>=106&&z<=108;if(trou)continue;
+  P(x,Y,z,e?'dusk_log':n==3?((z==105||z==109)&&x<X1-1?'brass_hull_plating':(x+z)%2?'dusk_planks':'rift_planks'):n==2&&(z==104||z==110)&&x>X0+1&&x<X1-1?'rift_planks':'dusk_planks',e?{axis:z==Z0||z==Z1?'x':'z'}:undefined);
   if((z==Z0||z==Z1)&&x%3==0){ST(x,Y-1,z,'dusk_stairs',z==Z0?'south':'north','top')}if(x<142&&(z-Z0)%7==0)ST(x,Y-1,z,'dusk_stairs','east','top')}
- for(let z=106;z<=108;z++){ST(144,Y+1,z,'dusk_stairs','west');AI(144,Y+1,z);ST(144,Y,z,n==3?'brass_hull_plating_stairs':'dusk_stairs','west')}
  // le soutien de la poupe : console de coque sous la salle
  for(let x=X0;x<=142;x++)for(let z=Z0+2;z<=Z1-2;z++)for(let y=Y-1;y>Y-7;y--){const r=(Y-y)+Math.abs(z-m)*.35-(x-X0)*1.6;if(r>1.2||g.name(x,y,z))continue;P(x,y,z,y==Y-1?'brass_hull_plating':'dusk_planks')}
  // murs longs : une travee par quartier
- const long=n==1?['rift_planks','dusk_planks','mist_planks']:[mur];
+ const long=[n==1?'dusk_planks':mur];
  for(let x=X0;x<=X1;x++)for(const z of[Z0,Z1])for(let v=1;v<=H;v++){const y=Y+v,c=(x-X0)%4,po=c==0||x==X1;if(v==H){LG(x,y,z,'dusk_log','x');continue}if(po){LG(x,y,z);continue}
-  if(v>=3&&v<=4&&c==2){n==1&&(x+z)%5==0?P(x,y,z,'worn_airship_canvas'):P(x,y,z,'rift_glass');continue}if(v==1&&n==3){P(x,y,z,'brass_hull_plating');continue}P(x,y,z,long[(x*7+y*3+z)%long.length])}
+  if(v>=3&&v<=4&&c==2){P(x,y,z,n==1&&[142,150].includes(x)==(z==Z0)&&x%8==6?'worn_airship_canvas':'rift_glass');continue}if(v==1&&n==3){P(x,y,z,'brass_hull_plating');continue}P(x,y,z,long[(x*7+y*3+z)%long.length])}
  // pignons et toit
  const roof=n==1?null:'brass_hull_plating';
  for(let r=0;r<=8;r++){const a=Z0-1+r,b=Z1+1-r,y=Y+H+r;for(let x=X0-1;x<=X1+1;x++){const bord=x<X0||x>X1;if(a==b){P(x,y,a,bord||n==1?'dusk_planks':'brass_hull_plating');if(n==3&&!bord)SL(x,y+1,a,'brass_hull_plating_slab');continue}if(a>b)continue;
@@ -79,19 +80,18 @@ module.exports=(n,g,nf,ru,k)=>{const A=76,EX=128,Ry=54,Rz=34,CZ=114,cen=x=>47+(x
   // fermes de charpente
   if(r==1)for(const x of[142,146,150,154])for(let z=a+1;z<b;z++)LG(x,y-1,z,'dusk_log','z');if(r>1&&r<7)for(const x of[142,146,150,154]){P(x,y-1,m,'dusk_log',{axis:'y'})}}
  // grande verriere de poupe, ventrue, tournee vers la rue
- for(let z=Z0;z<=Z1;z++)for(let v=1;v<=H;v++){const y=Y+v,c=Math.abs(z-m),mont=c%3==0&&c||c==7;if(c==7){LG(X0,y,z);continue}AI(X0,y,z);const x=X0-(c<=5?(v<6?2:1):0)+(c==5||c==6?1:0);const b=v==1?'dusk_planks':v==H?'dusk_planks':mont?(n==1?'dusk_log':'brass_hull_plating'):n==1&&(z*3+v)%7==0?'dusk_planks':'rift_glass';P(x,y,z,b,b=='dusk_log'?{axis:'y'}:undefined);for(let u=x+1;u<=X0;u++){if(v==1){P(u,Y,z,'dusk_planks');AI(u,y,z)}if(v==H)P(u,y,z,'dusk_planks')}P(x,Y,z,n==1?'dusk_planks':'brass_hull_plating');if(v==1&&n>1)ST(x,Y-1,z,'brass_hull_plating_stairs','east','top')}
+ for(let z=Z0;z<=Z1;z++)for(let v=1;v<=H;v++){const y=Y+v,c=Math.abs(z-m),mont=c%3==0&&c||c==7;if(c==7){LG(X0,y,z);continue}AI(X0,y,z);const x=X0-(c<=5?(v<6?2:1):0)+(c==5||c==6?1:0);const b=v==1?'dusk_planks':v==H?'dusk_planks':mont?(n==1?'dusk_log':'brass_hull_plating'):'rift_glass';P(x,y,z,b,b=='dusk_log'?{axis:'y'}:undefined);for(let u=x+1;u<=X0;u++){if(v==1){P(u,Y,z,'dusk_planks');AI(u,y,z)}if(v==H)P(u,y,z,'dusk_planks')}P(x,Y,z,n==1?'dusk_planks':'brass_hull_plating');if(v==1&&n>1)ST(x,Y-1,z,'brass_hull_plating_stairs','east','top')}
  // facade sur le pont : porte double
  for(let z=Z0+1;z<Z1;z++)for(let v=1;v<=H;v++){const y=Y+v,c=Math.abs(z-m);if(c<=1&&v<=3){AI(X1,y,z);continue}if(c==2||c==5||v==H||v==4&&c<2){LG(X1,y,z,'dusk_log',v==H||v==4&&c<2?'z':'y');continue}if((v==3||v==2)&&(c==3||c==4)){P(X1,y,z,'rift_glass');continue}P(X1,y,z,v==1&&n==3?'brass_hull_plating':long[(z+y)%long.length])}
  for(const z of[104,110]){P(X1+1,Y+4,z,'dusk_fence',{});LA(X1+1,Y+3,z)}
  // garde-corps de l'escalier
- for(let x=145;x<=151;x++)for(const z of[105,109])P(x,Y+1,z,n==3?'brass_grate':'dusk_fence',{});for(const z of[105,109])for(const x of[145,151]){if(n==3)P(x,Y+1,z,'brass_crystal_pillar',{});}for(let z=106;z<=108;z++)P(151,Y+1,z,n==3?'brass_grate':'dusk_fence',{});if(n<3)for(const z of[105,109])LA(151,Y+2,z,false);
+ for(let x=145;x<=150;x++)for(const z of[105,109])P(x,Y+1,z,n==3?'brass_grate':'dusk_fence',{});for(const z of[105,109])for(const x of[145,150]){if(n==3)P(x,Y+1,z,'brass_crystal_pillar',{});}for(let z=106;z<=108;z++)P(150,Y+1,z,n==3?'brass_grate':'dusk_fence',{});if(n<3)for(const z of[105,109])LA(150,Y+2,z,false);
  // table du conseil : la carte de la ville au milieu, le capitaine derriere
- for(let z=104;z<=110;z++){const b=z==104||z==110;for(const x of[141,142])b?P(x,Y+1,z,n==3?'brass_hull_plating':'dusk_planks'):SL(x,Y+1,z,'dusk_slab','top')}
- P(141,Y+1,107,n==3?'engraved_brass':'minecraft:cartography_table');P(141,Y+2,104,'rift_lantern',{hanging:false,waterlogged:false});if(n>1)P(141,Y+2,110,'rift_lantern',{hanging:false,waterlogged:false});
+ for(let x=140;x<=142;x++)for(let z=105;z<=109;z++)if(x!=142||z!=107)P(x,Y+1,z,'town_table',{east:x==142,north:z==105,south:z==109,west:x==140}); // 3 x 5 : la carte en relief est dessinee par le jeu
  // une place par quartier : pupitre, banniere a sa couleur si le quartier est ouvert, toile roulee sinon
  const C={lumber:'orange',inn:'yellow',gardens:'lime',market:'pink',port:'light_blue',craftsmen:'brown',watch:'red',observatory:'blue',chapel:'white',quarry:'gray'},ouvert=n==1?['lumber']:['lumber','inn','gardens'];
  Object.keys(C).forEach((id,i)=>{const x=X0+2+((i>>1)*4)-(0),s=i%2?1:-1,z=s<0?Z0+1:Z1-1,wz=s<0?Z0:Z1;if(x>X1-1)return;const on=ouvert.includes(id);
-  if(!on&&n>1)for(const a of[-1,1]){P(x+a,Y+5,wz,'minecraft:light_gray_wool');if(n==3)P(x+a,Y+4,wz,'minecraft:light_gray_wool')}if(on)for(const a of[-1,1]){for(let v=2;v<=5;v++)P(x+a,Y+v,wz,'minecraft:'+(v==2||v==5?(n==3?'yellow':C[id]):C[id])+'_wool')}
+  if(on)P(x+1,Y+4,z,'minecraft:'+C[id]+'_wall_banner',{facing:s<0?'south':'north'});
   if(n>1||on){P(x-1,Y+1,z,'minecraft:barrel',{facing:s<0?'south':'north',open:false});SL(x,Y+1,z,'dusk_slab','top');if(on)LA(x,Y+2,z,false)}
   if(n==3&&!on)P(x+1,Y+1,z,'minecraft:barrel',{facing:'up',open:false})});
  // lumieres et etoffes : lampes prises dans les poutres et les panneaux du plafond
@@ -104,10 +104,8 @@ module.exports=(n,g,nf,ru,k)=>{const A=76,EX=128,Ry=54,Rz=34,CZ=114,cen=x=>47+(x
  if(n==3){for(let x=152;x<=156;x++)for(let z=106;z<=108;z++)P(x,Y+1,z,'minecraft:purple_carpet');for(let z=104;z<=110;z++)P(140,Y+1,z,'minecraft:purple_carpet');}
  if(n==3)for(const x of[142,146,150,154])for(const z of[Z0+1,Z1-1]){P(x,Y+1,z,'brass_hull_plating');for(let v=2;v<5;v++)LG(x,Y+v,z,'dusk_wood');P(x,Y+5,z,'rift_lamp',{lit:true})}
  for(let x=X0+4;x<X1;x+=4)for(const z of[Z0,Z1])LP(x,Y+4,z);
- if(n>1)for(const z of[Z0+3,Z1-3])for(let v=2;v<=5;v++)P(X1-1,Y+v,z,'minecraft:'+(v==2||v==5?'yellow':'purple')+'_wool');
- // carte en relief : la montagne, le dirigeable et les quartiers
- for(let z=105;z<=109;z++)for(const x of[141,142]){const u=(x*3+z*5)%7;if(z==107){P(x,Y+2,z,'brass_hull_plating_slab',{type:'bottom',waterlogged:false})}else if(u<2)P(x,Y+2,z,'small_rift_crystal_cluster',{facing:'up',waterlogged:false});else if(u<4&&n>1)P(x,Y+2,z,'minecraft:potted_azure_bluet')}
- for(const x of[141,142])AI(x,Y+2,107);AI(142,Y+1,107); // la table de la ville : le jeu la pose, face au conseil
+ if(n>1)for(const z of[Z0+3,Z1-3])P(X1-1,Y+4,z,'minecraft:purple_wall_banner',{facing:'west'});
+ AI(142,Y+1,107); // la table de la ville : le jeu la pose, face au conseil
  // le pont devant la salle : garde-corps, fanaux, plantes
  for(let x=158;x<=182;x++)for(const s of[-1,1]){let z=m;while(z>97&&z<116&&g.name(x,53,z)||z==m&&x<182&&Math.abs(z-m)<1)z+=s;z-=s;let y=54;while(y>50&&!g.name(x,y-1,z))y--;if(Math.abs(z-m)<2||g.name(x,y,z)||x>158&&x<162&&z<m)continue;x%5==0?(P(x,y,z,n==1?'dusk_log':'brass_hull_plating',n==1?{axis:'y'}:undefined),P(x,y+1,z,'rift_lantern',{hanging:false,waterlogged:false})):P(x,y,z,'dusk_fence',{})}
  k.finish()};

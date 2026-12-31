@@ -53,6 +53,7 @@ LINES = {
     "job_lumber": (("Attention à tes pieds, celui-là va tomber.", "Mind your feet, this one is coming down."), ("Dix bûches de plus et je m'assieds.", "Ten more logs and I sit down."), ("Ça vaut mieux que de compter les étoiles.", "Beats counting the stars.")),
     "job_inn": (("Essuie tes bottes.", "Wipe your boots."), ("Il reste du chaud, si tu veux.", "There is something hot left, if you like."), ("Une chambre pour chacun. Tu te rends compte ?", "A room for everyone. Can you imagine?")),
     "job_gardens": (("Marche entre les rangs, s'il te plaît.", "Walk between the rows, please."), ("Encore un peu et on pourra moissonner.", "A little longer and we can harvest."), ("La terre est bonne. Bizarre, mais bonne.", "The soil is good. Strange, but good.")),
+    "job_warehouse": (("Pose ça là. Non, là. Voilà, tu apprends.", "Put it there. No, there. See, you are learning."), ("Tout est compté. Même ce que tu viens de reprendre.", "Everything is counted. Even what you just took back."), ("Une ville, c'est d'abord un endroit où l'on garde des choses pour demain.", "A town is first of all a place where you keep things for tomorrow.")),
     "job_build": (("Tiens-moi ça une seconde. Non ? Bon.", "Hold this for a second. No? Fine."), ("Ça penche un peu. Ça a toujours penché un peu.", "It leans a bit. It always leaned a bit."), ("Repasse demain, tu ne reconnaîtras pas la rue.", "Come back tomorrow, you won't know this street.")),
     "eat": (("Assieds-toi, il y en a pour tout le monde.", "Sit down, there is enough for everyone."), ("Mira dit que c'est du poisson. Je n'ai rien demandé.", "Mira says it's fish. I didn't ask."), ("Un repas à l'heure. J'avais oublié ce que c'est.", "A meal on time. I had forgotten what that is.")),
     "free": (("Quand le ciel est comme ça, on se croirait presque en vacances.", "When the sky is like this, it almost feels like a holiday."), ("La faille a l'air de dormir, ce soir.", "The rift seems asleep tonight."),
@@ -82,17 +83,21 @@ WHY = {"airship_1": ("Il attend le retour de son équipage.", "It is waiting for
        "missing": ("Il manque des matériaux dans la réserve.", "The stores are short of materials.")}
 NOTICES = {"town_opened": ("Quartier rouvert : %s", "District reopened: %s"), "town_rebuilt": ("Quartier rebâti : %s", "District rebuilt: %s"), "town_airship_2": ("L'Albatros est réparé", "The Albatros is repaired"), "town_airship_3": ("L'Albatros est remis à neuf", "The Albatros is good as new"),
            "town_hungry": ("La ville a faim : la réserve est vide", "The town is hungry: the stores are empty"),
-           "town_arrival": ("%s rejoint la ville", "%s joins the town"), "town_nobody": ("Personne ne tient encore le registre", "Nobody keeps the ledger yet"),
+           "town_arrival": ("%s rejoint la ville", "%s joins the town"), "town_arrival_varga": ("%s est de retour : salle du conseil en haut du dirigeable", "%s is back: council hall up in the airship"), "town_nobody": ("Personne ne tient encore le registre", "Nobody keeps the ledger yet"),
            "town_stored_wood": ("Bois mis en réserve : %s", "Timber stored: %s"), "town_stored_stone": ("Pierre mise en réserve : %s", "Stone stored: %s"), "town_stored_food": ("Vivres mis en réserve : %s", "Food stored: %s"),
+           "town_store_full": ("La réserve est pleine : %s", "The stores are full: %s"),
            "town_stored_metal": ("Métal mis en réserve : %s", "Metal stored: %s"), "town_stored_canvas": ("Toile mise en réserve : %s", "Canvas stored: %s")}
 SCREEN = {
     # police therift:title
-    "tab_town": ("LA VILLE", "THE TOWN"), "tab_people": ("HABITANTS", "PEOPLE"), "tab_journal": ("JOURNAL", "JOURNAL"), "strip": ("ROUVRIR LA VILLE", "REOPENING THE TOWN"),
+    "tab_town": ("LA VILLE", "THE TOWN"), "tab_store": ("RÉSERVE", "STORES"), "tab_people": ("HABITANTS", "PEOPLE"), "stock": ("LA RÉSERVE DE LA VILLE", "THE TOWN STORES"), "take": ("PRENDRE %s", "TAKE %s"), "put": ("DÉPOSER %s", "STORE %s"), "tab_journal": ("JOURNAL", "JOURNAL"), "strip": ("ROUVRIR LA VILLE", "REOPENING THE TOWN"),
     "cycle": ("LEUR CYCLE DE 13 MINUTES", "THEIR 13 MINUTE CYCLE"), "attack": ("EN CAS D'ATTAQUE", "IF WE ARE ATTACKED"), "book": ("LE JOURNAL DE LA VILLE", "THE TOWN JOURNAL"),
     "start": ("LANCER LES TRAVAUX", "START THE WORKS"), "share": ("RÉPARTIR POUR MOI", "ASSIGN FOR ME"), "mood_0": ("ABATTU", "BROKEN"), "mood_1": ("INQUIET", "UNEASY"), "mood_2": ("SEREIN", "CALM"), "mood_3": ("JOYEUX", "CHEERFUL"),
     # police de Minecraft
     "wood": ("Bois", "Timber"), "stone": ("Pierre", "Stone"), "food": ("Vivres", "Food"), "metal": ("Métal", "Metal"), "canvas": ("Toile", "Canvas"),
     "store": ("Clic : déposer ce que ton sac contient (%s)", "Click: store what your bag holds (%s)"), "gain": ("Gain ou perte à chaque cycle de 13 minutes", "Gain or loss every 13 minute cycle"),
+    "room": ("Place pour %s de chaque", "Room for %s of each"), "per_cycle": ("%s par cycle", "%s per cycle"), "taking": ("Ce que tu prends ici quitte la réserve de la ville.", "What you take here leaves the town stores."),
+    "no_rights_take": ("Seuls les gérants de la réserve peuvent y prendre.", "Only the keepers of the stores can take from them."), "no_warehouse": ("Rebâtis l'entrepôt pour garder davantage et pouvoir reprendre des matériaux.", "Rebuild the warehouse to keep more and take materials back."),
+    "take_there": ("Pour reprendre des matériaux, va au registre de l'entrepôt.", "To take materials back, go to the warehouse ledger."), "good": ("Les travaux de la table du conseil sont payés avec cette réserve.", "Works ordered at the council table are paid from these stores."),
     "morale": ("Moral", "Morale"), "folks": ("Habitants %1$s / %2$s", "People %1$s / %2$s"), "dark_in": ("Sombre dans %s min", "Dark in %s min"), "calm_in": ("Calme dans %s min", "Calm in %s min"),
     "ruin": ("En ruine", "In ruins"), "level": ("Niveau %s", "Level %s"), "to": ("Niveau %1$s vers %2$s", "Level %1$s to %2$s"), "today": ("Aujourd'hui", "Today"), "materials": ("Matériaux", "Materials"),
     "free": ("Ces travaux ne coûtent rien.", "These works cost nothing."), "yard": ("Au chantier : %s %%", "On site: %s%%"), "done_in": ("Fini dans", "Done in"), "minutes": ("%s min", "%s min"),
@@ -105,11 +110,11 @@ SCREEN = {
     "beds_short": ("Il manque des lits : le moral baisse.", "Beds are missing: morale drops."), "fine": ("Un lit et un repas pour chacun.", "A bed and a meal for everyone."),
     "new_pages": ("%s nouvelles depuis ta dernière visite", "%s entries since your last visit"), "no_pages": ("Rien d'écrit pour l'instant.", "Nothing written yet."),
     "rights_all": ("Réserve gérée par tous", "Stores run by everyone"), "rights_some": ("Réserve gérée par les opérateurs et leurs élus", "Stores run by operators and those they chose")}
-JOBS = {"none": ("Sans poste", "No post"), "lumber": ("Site de coupe", "Lumber camp"), "inn": ("Auberge", "Inn"), "gardens": ("Jardins", "Gardens"), "build": ("Chantiers", "Building sites"), "captain": ("Registre", "Ledger")}
+JOBS = {"none": ("Sans poste", "No post"), "lumber": ("Site de coupe", "Lumber camp"), "inn": ("Auberge", "Inn"), "gardens": ("Jardins", "Gardens"), "warehouse": ("Entrepôt", "Warehouse"), "build": ("Chantiers", "Building sites"), "captain": ("Registre", "Ledger")}
 ACTS = {"work": ("Travail", "Work"), "eat": ("Repas", "Meals"), "free": ("Temps libre", "Free time"), "sleep": ("Sommeil", "Sleep"), "defend": ("Au combat", "Fighting"), "shelter": ("À l'abri", "Sheltering"), "rest": ("En convalescence", "Recovering")}
-GIVES = {"lumber": ("le bois", "timber"), "inn": ("les lits", "beds"), "gardens": ("les vivres", "food"), "port": ("les départs", "journeys"), "quarry": ("la pierre", "stone"), "artisans": ("les outils", "tools"), "watch": ("les gardes", "guards"),
+GIVES = {"warehouse": ("la place", "storage"), "lumber": ("le bois", "timber"), "inn": ("les lits", "beds"), "gardens": ("les vivres", "food"), "port": ("les départs", "journeys"), "quarry": ("la pierre", "stone"), "artisans": ("les outils", "tools"), "watch": ("les gardes", "guards"),
          "market": ("les échanges", "trade"), "chapel": ("les soins", "care"), "observatory": ("les cartes", "charts")}
-SHORT = {"airship": ("ALBATROS", "ALBATROS"), "lumber": ("SITE DE COUPE", "LUMBER CAMP"), "inn": ("AUBERGE", "INN"), "gardens": ("JARDINS", "GARDENS"), "port": ("PORT", "HARBOR"), "quarry": ("CARRIÈRE", "QUARRY"), "artisans": ("ARTISANS", "CRAFTSMEN"), "watch": ("GUET", "WATCH"),
+SHORT = {"warehouse": ("ENTREPÔT", "WAREHOUSE"), "airship": ("ALBATROS", "ALBATROS"), "lumber": ("SITE DE COUPE", "LUMBER CAMP"), "inn": ("AUBERGE", "INN"), "gardens": ("JARDINS", "GARDENS"), "port": ("PORT", "HARBOR"), "quarry": ("CARRIÈRE", "QUARRY"), "artisans": ("ARTISANS", "CRAFTSMEN"), "watch": ("GUET", "WATCH"),
          "market": ("MARCHÉ", "MARKET"), "chapel": ("CHAPELLE", "CHAPEL"), "observatory": ("OBSERVATOIRE", "OBSERVATORY")}
 EFFECTS = {"airship_1": ("Le refuge, la réserve et la salle du conseil. Il se répare tout seul quand la ville avance.", "The refuge, the stores and the council hall. It repairs itself as the town grows."),
            "airship_2": ("Trois cabines pour les chefs, et tous les étages remis en état.", "Three cabins for the chiefs, and every deck put right."),
@@ -117,6 +122,8 @@ EFFECTS = {"airship_1": ("Le refuge, la réserve et la salle du conseil. Il se r
            "lumber_1": ("Trois places de bûcheron, et du bois à chaque cycle.", "Three woodcutting posts, and timber every cycle."),
            "lumber_2": ("La scierie tourne : cinq places, deux fois plus de bois chacun.", "The sawmill runs: five posts, twice the timber each."),
            "inn_1": ("Six lits et une cuisine : d'autres pourront rester.", "Six beds and a kitchen: others can stay."), "inn_2": ("Douze lits au lieu de six, et une place de plus en cuisine.", "Twelve beds instead of six, and one more kitchen post."),
+           "warehouse_1": ("Place pour 400 de chaque au lieu de 150. On peut y reprendre des matériaux.", "Room for 400 of each instead of 150. Materials can be taken back."),
+           "warehouse_2": ("Place pour 999 de chaque, et un second magasinier : les récoltes rendent plus.", "Room for 999 of each, and a second keeper: harvests yield more."),
            "gardens_1": ("Trois places aux champs : la ville se nourrit seule.", "Three field posts: the town feeds itself."), "gardens_2": ("Cinq places, de meilleures récoltes, et de la toile.", "Five posts, better harvests, and canvas.")}
 
 
@@ -142,11 +149,28 @@ def desk():
             (ASSETS / f"textures/block/{t['name']}").write_bytes(base64.b64decode(t["source"].split(",")[1]))
     write(ASSETS / "models/block/town_desk.json", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
                                                    "textures": {**{n: f"{NS}:block/{n}" for n in names}, "particle": f"{NS}:block/dusk_planks"}, "elements": [element(c, names) for c in doc["elements"]]})
-    bs("town_desk", {"variants": {f"facing={side}": {"model": f"{NS}:block/town_desk", **({"y": turn} if turn else {})} for side, turn in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+    turns = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
+    part = lambda model, turn: {"model": f"{NS}:block/{model}", **({"y": turn} if turn else {})}
+    # table du conseil : un plateau par case, un rebord par cote libre, un pied a chaque coin
+    doc = json.loads((ROOT / "blockbench/town/town_table.bbmodel").read_text(encoding="utf-8"))
+    names, cubes = [t["name"].removesuffix(".png") for t in doc["textures"]], {c["uuid"]: c for c in doc["elements"]}
+    kinds = {g["uuid"]: g["name"] for g in doc["groups"]}
+    for g in doc["outliner"]:
+        write(ASSETS / f"models/block/town_table_{kinds[g['uuid']]}.json", {"parent": "minecraft:block/block", "textures": {**{n: f"{NS}:block/{n}" for n in names}, "particle": f"{NS}:block/dusk_planks"},
+                                                                          "elements": [element(cubes[c], names) for c in g["children"]]})
+    bs("town_table", {"multipart": [{"apply": part("town_table_top", 0)}, *({"when": {side: "true"}, "apply": part("town_table_edge", turn)} for side, turn in turns),
+                                    *({"when": {side: "true", turns[i - 1][0]: "true"}, "apply": part("town_table_leg", turn)} for i, (side, turn) in enumerate(turns))]})
+    bs("town_desk", {"multipart": [*({"when": {"council": "false", "facing": side}, "apply": part("town_desk", turn)} for side, turn in turns), {"when": {"council": "true"}, "apply": part("town_table_top", 0)},
+                                   *({"when": {"council": "true", "facing": side}, "apply": part("town_table_edge", turn)} for side, turn in turns)]})
     write(ASSETS / "models/item/town_desk.json", {"parent": f"{NS}:block/town_desk"})
+    # piles de l'entrepot (town/StockBlock) : les dessins des vrais blocs, trois par ressource
+    looks = [(f"{NS}:block/{log}_horizontal", {"x": 90}) for log in ("rift_log", "mist_log", "dusk_log")] + [(f"{NS}:block/{b}", {}) for b in ("riftstone_bricks", "polished_riftstone", "cobbled_riftstone")]
+    looks += [("minecraft:block/hay_block", {}), ("minecraft:block/barrel", {"x": 90}), ("minecraft:block/barrel", {})]
+    looks += [(f"{NS}:block/brass_hull_plating", {}), ("minecraft:block/iron_block", {}), (f"{NS}:block/brass_hull_plating", {})] + [(f"{NS}:block/{b}", {}) for b in ("airship_canvas_0", "worn_airship_canvas_0", "airship_canvas_1")]
+    bs("town_stock", {"variants": {f"kind={i}": {"model": model, **turn} for i, (model, turn) in enumerate(looks)}})
     for mod in ("create", "simulated"):
-        merge_tag(RES / f"data/{mod}/tags/block/non_movable.json", ids(["town_desk"]))
-    merge_tag(DATA / "tags/block/left_click.json", ids(["town_desk"]))
+        merge_tag(RES / f"data/{mod}/tags/block/non_movable.json", ids(["town_desk", "town_table", "town_stock"]))
+    merge_tag(DATA / "tags/block/left_click.json", ids(["town_desk", "town_table", "town_stock"]))
     merge_tag(DATA / "tags/item/town_canvas.json", ids(["airship_canvas", "worn_airship_canvas"]))
     merge_tag(DATA / "tags/item/town_stone.json", ids(["riftstone", "mossy_riftstone", "abyss_stone", "rift_slate"]) + ["minecraft:stone", "minecraft:deepslate"])
 
@@ -154,7 +178,7 @@ def desk():
 def main():
     residents()
     desk()
-    lang = {f"block.{NS}.town_desk": ("Table de la ville", "Town Table"), f"entity.{NS}.resident": ("Habitant", "Resident")}
+    lang = {f"block.{NS}.town_desk": ("Table de la ville", "Town Table"), f"block.{NS}.town_table": ("Table de la ville", "Town Table"), f"block.{NS}.town_stock": ("Réserve de la ville", "Town Stores"), f"entity.{NS}.resident": ("Habitant", "Resident")}
 
     def put(prefix, table):
         lang.update({f"{prefix}{k}": v if isinstance(v, tuple) else (v, v) for k, v in table.items()})

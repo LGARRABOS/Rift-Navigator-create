@@ -8,6 +8,8 @@ import fr.luc.therift.dimension.village.Quarter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -20,25 +22,45 @@ import java.util.UUID;
 /** L'ecran de la ville, vu du serveur : ce qu'il montre, a qui, et ce qu'on y decide. */
 public final class TownView {
     private static final Set<UUID> OPEN = new HashSet<>();
+    /** Ceux qui l'ont ouvert a l'entrepot : eux seuls peuvent y reprendre des objets. */
+    private static final Set<UUID> TAKING = new HashSet<>();
 
     private TownView() {
     }
 
     static void clear() {
         OPEN.clear();
+        TAKING.clear();
     }
 
     static void close(UUID player) {
         OPEN.remove(player);
     }
 
+    /** Au registre de l'entrepot, ou sur une pile : un clic avec de quoi remplir la reserve le depose, sinon l'ecran s'ouvre. */
+    public static void openStore(ServerPlayer player, ItemStack stack) {
+        if (TownDesk.store(player, player.blockPosition(), stack)) {
+            return;
+        }
+        open(player);
+        if (OPEN.contains(player.getUUID())) {
+            TAKING.add(player.getUUID());
+            send(player, TownData.get(player.serverLevel()), true);
+        }
+    }
+
     static void open(ServerPlayer player) {
+        TAKING.remove(player.getUUID());
         final TownData data = TownData.get(player.serverLevel());
         if (!data.started) {
             NoticePayload.show(player, "town_nobody");
             return;
         }
         OPEN.add(player.getUUID());
+        // la boussole n'a plus besoin de mener a la table
+        if (data.read.putIfAbsent(player.getUUID(), 0) == null) {
+            data.setDirty();
+        }
         send(player, data, true);
     }
 
@@ -58,6 +80,18 @@ public final class TownView {
             case "close" -> {
                 OPEN.remove(player.getUUID());
                 return;
+            }
+            case "take" -> {
+                if (Town.manages(player, data) && takes(player)) {
+                    for (Resource resource : Resource.values()) {
+                        if (resource.id().equals(action.who())) {
+                            final int taken = Town.withdraw(player, data, resource, action.value().equals("64") ? 64 : 8);
+                            if (taken > 0) {
+                                level.playSound(null, player.blockPosition(), SoundEvents.BUNDLE_REMOVE_ONE, SoundSource.PLAYERS, 1, 0.8f);
+                            }
+                        }
+                    }
+                }
             }
             case "read" -> {
                 data.read.put(player.getUUID(), data.pages);
@@ -88,6 +122,13 @@ public final class TownView {
             }
         }
         send(player, data, false);
+    }
+
+    /** Encore devant l'entrepot, et il n'est ni attaque ni pris. */
+    private static boolean takes(ServerPlayer player) {
+        final Quarter quarter = Quarter.byId(Town.WAREHOUSE);
+        return TAKING.contains(player.getUUID()) && quarter != null && quarter.area().inflate(8).contains(player.position()) && Town.isRebuilt(player.serverLevel(), Town.WAREHOUSE)
+                && Invasion.isFree(player.serverLevel(), Town.WAREHOUSE);
     }
 
     private static void decide(ServerLevel level, TownData data, TownActionPayload action) {
@@ -127,7 +168,7 @@ public final class TownView {
         for (TownData.Folk folk : data.folks) {
             final Roster.Person person = Roster.get(folk.id);
             final Activity activity = Residents.activity(level, data, folk);
-            people.add(new TownPayload.Person(folk.id, folk.job.id(), person == null ? "none" : person.gift().id(), activity.id(), (int) Math.max(0, folk.healed - data.seconds)));
+            people.add(new TownPayload.Person(folk.id, folk.job.id(), person == null ? "none" : person.gift().id(), activity.id(), (int) Math.max(0, folk.healed - data.seconds), Residents.where(level, data, folk)));
         }
         final List<Component> pages = new ArrayList<>();
         for (int i = data.journal.size() - 1; i >= 0; i--) {
@@ -138,7 +179,7 @@ public final class TownView {
         for (int i = 0; i < reserve.length; i++) {
             reserve[i] = (int) data.reserve[i];
         }
-        PacketDistributor.sendToPlayer(player, new TownPayload(open, Town.manages(player, data), player.hasPermissions(2), data.everyone, reserve, perCycle(data), (int) Math.round(data.morale),
+        PacketDistributor.sendToPlayer(player, new TownPayload(open, Town.manages(player, data), player.hasPermissions(2), data.everyone, Town.capacity(data), takes(player), reserve, perCycle(data), (int) Math.round(data.morale),
                 data.shortage, Town.beds(data).size() + 1, sites, people, pages, Math.min(data.journal.size(), data.pages - data.read.getOrDefault(player.getUUID(), 0))));
     }
 

@@ -15,6 +15,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
@@ -44,9 +45,9 @@ public final class TownPlan {
     /**
      * @param cost bois, pierre, vivres, metal, toile
      * @param work secondes de chantier pour un seul batisseur
-     * @param yield ressource du quartier par ouvrier et par cycle ; {@code canvas} : toile en plus
+     * @param yield ressource du quartier par ouvrier et par cycle ; {@code canvas} : toile en plus ; {@code store} : place pour chaque ressource
      */
-    public record Level(int[] cost, int work, int jobs, int yield, int canvas, List<Bed> beds, List<Spot> posts, List<Spot> eat, List<Spot> stroll, List<Spot> build) {
+    public record Level(int[] cost, int work, int jobs, int yield, int canvas, int store, List<Bed> beds, List<Spot> posts, List<Spot> eat, List<Spot> stroll, List<Spot> build) {
     }
 
     /** Un bloc du chantier, d'un niveau au suivant. */
@@ -66,6 +67,7 @@ public final class TownPlan {
 
     private static volatile Map<String, List<Level>> sites = Map.of();
     private static volatile List<Hall> halls = List.of();
+    private static volatile List<BoundingBox> stock = List.of();
     private static final Map<String, Works> WORKS = new LinkedHashMap<>();
 
     private TownPlan() {
@@ -95,6 +97,11 @@ public final class TownPlan {
     @Nullable
     static Hall hall(int number) {
         return number < 1 || number > halls.size() ? null : halls.get(number - 1);
+    }
+
+    /** Cases de l'entrepot, une par ressource, dans l'ordre de {@link Resource}. */
+    static List<BoundingBox> stock() {
+        return stock;
     }
 
     static synchronized Works works(ResourceManager manager, String id, int number) {
@@ -130,6 +137,7 @@ public final class TownPlan {
     private static void load(MinecraftServer server) {
         final Map<String, List<Level>> out = new LinkedHashMap<>();
         final List<Hall> ship = new ArrayList<>();
+        final List<BoundingBox> bays = new ArrayList<>();
         synchronized (TownPlan.class) {
             WORKS.clear();
         }
@@ -144,13 +152,18 @@ public final class TownPlan {
                 final List<Level> levels = new ArrayList<>();
                 quarter.getAsJsonArray("levels").forEach(level -> levels.add(read(level.getAsJsonObject())));
                 out.put(quarter.get("id").getAsString(), List.copyOf(levels));
+                if (quarter.has("stock")) {
+                    quarter.getAsJsonArray("stock").forEach(e -> bays.add(BoundingBox.fromCorners(pos(e.getAsJsonArray(), 0), pos(e.getAsJsonArray(), 3))));
+                }
             }
         } catch (IOException | RuntimeException e) {
             TheRift.LOGGER.error("Ville illisible : elle restera en ruine", e);
             out.clear();
             ship.clear();
+            bays.clear();
         }
         halls = List.copyOf(ship);
+        stock = List.copyOf(bays);
         sites = java.util.Collections.unmodifiableMap(out);
     }
 
@@ -161,7 +174,7 @@ public final class TownPlan {
             cost[i] = price.get(i).getAsInt();
         }
         final JsonObject places = o.getAsJsonObject("places");
-        return new Level(cost, o.get("work").getAsInt(), o.get("jobs").getAsInt(), number(o, "yield"), number(o, "canvas"), beds(places),
+        return new Level(cost, o.get("work").getAsInt(), o.get("jobs").getAsInt(), number(o, "yield"), number(o, "canvas"), number(o, "store"), beds(places),
                 spots(places, "work"), spots(places, "eat"), spots(places, "stroll"), spots(places, "build"));
     }
 
