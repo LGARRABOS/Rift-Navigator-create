@@ -42,11 +42,15 @@ module.exports=function temple(brut,data){const m=require('./monde.js')(brut),{p
  {const X=CX+56,Z=m.FZ+16,Y=m.GY;for(let z=Z-9;z<Z;z++)for(let x=X-2;x<=X+2;x++)for(let y=Y;y<=Y+4;y++){if(y==Y)put(x,y,z,'cobbled_rift_slate');else if(!(Math.abs(x-X)==2&&y==Y+4)&&(z<Z-1||Math.abs(x-X)<2))air(x,y,z)}put(X-2,Y+1,Z-6,'medium_rift_crystal_cluster',{facing:'up',waterlogged:false});put(X,Y+1,Z-8,'minecraft:chest',{facing:'south',type:'single',waterlogged:false},data.chest('temple_secret'));plan.coffres.push([X,Y+1,Z-8]);plan.grotte=[X,Y+1,Z-8]}
  plan.route=v.route().filter((_,i)=>i%6==0);
  console.log('menage :',menage(m),'blocs en l\'air retires');
+ // ---- la facade : le Temple de l'Atre remplace le visage du geant (31 decembre 2026, choix de Luc) ; plus d'yeux a ouvrir
+ require('./facade.js')(m,plan.D);m.yeux=[];
+ // le soleil de braise s'allume le premier, la ou le visage ouvrait les yeux
+ for(let y=153;y<=169;y++)for(let x=CX-8;x<=CX+8;x++)if(Math.hypot(x-CX,y-161)<8&&/ember_channel$/.test(at(x,y,206)||''))m.yeux.push([x,y,206]);
  // ---- tout ce qui s'allume dehors, dans l'ordre du feu : sommet, visage, puis le chemin
  {const vus=new Set();for(const l of[...plan.feux,plan.foyer,plan.fut,plan.sommet,plan.vasques,plan.relais,[plan.source],[plan.ilot]])for(const p of l)vus.add(p.join());const dehors=[];
   for(let y=60;y<SY;y++)for(let z=150;z<400;z++)for(let x=90;x<640;x++){const n=at(x,y,z);if(!n||!/ember_(channel|brazier)$/.test(n))continue;if(!(m.props(x,y,z)||{}).lit)put(x,y,z,n,{lit:false});if(!vus.has(x+','+y+','+z)&&!plan.D.has((y*SZ+z)*SX+x)&&(z>198||x>285))dehors.push([x,y,z])}
   // le chemin repasse au nord de la facade (x > 285) : ses braseros aussi en sont (oublies jusqu'au 28 decembre 2026, ils restaient eteints)
-  const rang=([x,y,z])=>{if(z<232&&x<285)return(196-y)*.2;let b=1e9,i=0;v.pts.forEach(([a,,c],k)=>{const d=Math.hypot(a-x,c-z);if(d<b){b=d;i=k}});return 24+i};
+  const rang=([x,y,z])=>{if(z<232&&x<285)return Math.max(0,212-y)*.2;let b=1e9,i=0;v.pts.forEach(([a,,c],k)=>{const d=Math.hypot(a-x,c-z);if(d<b){b=d;i=k}});return 24+i};
   // le brasier de l'ilot secret repond au sommet juste apres le visage : on le remarque de la montagne
   plan.voie=[...dehors.map(p=>[...p,Math.round(rang(p))]),[...plan.ilot,20]].sort((a,b)=>a[3]-b[3])}
  require('./retouches.js')(m);                                                     // en dernier : ce que Luc a refait a la main dans l'atelier

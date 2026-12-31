@@ -1884,7 +1884,7 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
      - Outils de test : `C:\Users\garra\work\rift-recifs` (`ETAT.md`, `lancef.sh`, `generef.sh`, `fusion.py`).
    - **Temple de l'île de départ et forge du village (27 décembre 2026, demande de Luc, extérieur validé par lui sur images ; vérifié au serveur sans client, monde neuf
      et monde déjà exploré, pas vu en jeu ; protocole réseau 16, donc même jar pour tous)** : planeur et grappin ne se fabriquent plus qu'à la forge de braise de l'atelier
-     (recettes de l'établi et de la machine atelier retirées), rallumée par le cœur de braise. **Aucun trait du visage de la façade ne change sans Luc.**
+     (recettes de l'établi et de la machine atelier retirées), rallumée par le cœur de braise. **Aucun trait de la façade ne change sans Luc** (depuis le 31 décembre 2026 : le Temple de l'Âtre, voir plus bas, à la place du visage du géant).
      - Package `dimension/temple` : `Temple` (énigmes, feux, salles, socle, sommet, forge), `TempleData` (état : événement -> heure ; un seul temple par monde),
        `TempleLayout` (lit `data/therift/temple/layout.json` et les masques `*.bits.gz`), `TemplePipes`, `TempleScene` (deux cinématiques), `EmberForgeMenu`.
        Blocs `content/TempleContent` ; créature `entity/StoneWatcher` (durées des gestes en tête de classe), modèle `stone_watcher` par `make_guardian.py`.
@@ -2005,6 +2005,16 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
        **Sommet froid** (même jour, Luc : `/rift scene summit` sans portail, après une « Nouvelle aventure » ; vérifié au serveur sur le coin du monde du serveur de test, pas vu avec un client) :
        la commande joue une répétition (`TempleReturn.rehearse`) : feu, visage et arche se montrent, puis tout s'éteint quand plus personne n'est à 48 blocs. Jamais sauvegardée, l'aventure en cours
        n'en sait rien. `/rift temple status` dit où en est l'arche (`gate=`) et ce qui occupe sa place. Test : `rift-temple/lot5/n2.py`.
+     - **Façade refaite, « le Temple de l'Âtre » (31 décembre 2026, essai de construction avec Fable, choisi par Luc sur images à la place du visage du géant ; vérifié au serveur sur un monde neuf et un monde
+       déjà exploré, et vu avec un vrai client dans le cloud, pas encore en jeu par lui ; protocole inchangé ; monde déjà exploré : `/rift temple build` à relancer)**, remplace ce qui parle du visage, des yeux, des bras et des mains ci-dessus :
+       grande niche en flamme creusée dans la montagne, soleil de braise sur le porche, deux tours-torches dans le bassin, grand foyer au sommet, rond de braise sur la chaussée, cascades en gradins.
+       - `tools/temple/facade.js`, appelé à la fin d'`index.js` : l'ancien extérieur est encore bâti (rives, parvis et intérieur en dépendent), puis `facade/vierge.js` l'efface et `facade/atre.js` bâtit le nouveau.
+         **Aucune case à moins de deux blocs d'un vide de l'intérieur ne change** (`g.prot`, d'après `plan.D`) : salles, grande porte, retouches de Luc. Escalier, grotte secrète et son coffre gardés.
+       - Méthode de l'essai, à reprendre pour refaire un lieu sans idée reçue : un modèle neuf reçoit un terrain vierge, les contraintes seules et l'outil de rendu (`blockbench/faille/rendu.js`), jamais l'existant.
+         **Piège** : contrôler contre les vraies tuiles d'avant, pas contre le terrain vierge (le premier jet effaçait des murs derrière la porte).
+       - `plan.yeux` = les braises du soleil, allumées les premières ; `plan.voie` compte 2 182 feux (108 avant), du grand foyer vers le bas. 6 tuiles changent ; `update.bin.gz` contient une version de plus.
+       - Scène du sommet recadrée de plus loin (`TempleScene.summitKeys`), foyer compris ; porte et montée inchangées. Sur un client lent, les feux se dessinent en retard pendant ce plan. Grotte accessible à pied, à travers la
+         cascade (calculé hors du jeu). Titre du progrès `temple` et page 2 du journal 8 ne parlent plus du visage ; la petite tête de l'îlot secret reste. Pas refaits : image du temple de la carte du voyage (`reels.js`), visuels du README et de la promo.
      - **Gel pendant `/rift temple build` (29 décembre 2026, signalé sur le serveur de test ; mesuré au serveur, monde neuf, 3 cœurs)** : Sable lit les blocs autour de chaque bloc changé ; si le tronçon
        voisin n'est pas en mémoire, le serveur attend sa génération. **Avant de poser des blocs loin d'un joueur : `RiftWorld.settled`** (tronçon et huit voisins), pas `getChunkNow` seul. **`isLoaded` et
        `hasChunk` disent oui dès que le tronçon est demandé** : pour lire, `RiftWorld.here`. Tuiles de l'île lues hors du fil du serveur, jamais sous un verrou (`CrashIsland.tileForGeneration`).

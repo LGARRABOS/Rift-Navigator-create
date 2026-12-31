@@ -11,9 +11,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** Les cinematiques du temple : la grande porte s'ouvre ; la cheminee se monte ; le sommet s'embrase et le visage ouvre les yeux ; la forge du village se rallume. */
+/** Les cinematiques du temple : la grande porte s'ouvre ; la cheminee se monte ; le sommet s'embrase et le soleil de la facade s'allume ; la forge du village se rallume. */
 public final class TempleScene {
-    /** Le sommet s'allume a ce tick de sa scene ; ensuite, depuis cet instant : les yeux, puis le reste du visage, la gorge et la voie. */
+    /** Le sommet s'allume a ce tick de sa scene ; ensuite, depuis cet instant : le soleil, puis le reste de la facade, la gorge et la voie. */
     static final int SUMMIT_AT = 34, EYES = 78, FACE = 92;
     private static final int TO_FACE = 84, SUMMIT_LENGTH = 236;
     static final int FORGE_AT = 22;
@@ -111,15 +111,15 @@ public final class TempleScene {
         return whole ? OUT : OUT_SHORT;
     }
 
-    /** Sommet, puis le visage vu de la gorge ; la camera finit tournee vers le village, au bout de la voie qui s'allume. */
+    /** Sommet, puis la facade entiere vue de la gorge ; la camera finit tournee vers le village, au bout de la voie qui s'allume. */
     static List<ScenePayload.Key> summitKeys() {
         return List.of(
                 Cinematic.key(0, at(203, 172, 97), at(196.5, 169, 87.5)),
                 Cinematic.key(SUMMIT_AT + 10, at(202, 173, 96), at(196.5, 170, 87.5)),
                 Cinematic.key(TO_FACE - 1, at(206, 178, 101), at(196.5, 172, 87.5)),
-                Cinematic.key(TO_FACE, at(196.5, 138, 262), at(196.5, 144, 205)),
-                Cinematic.key(SUMMIT_AT + EYES + 24, at(196.5, 142, 250), at(196.5, 147, 205)),
-                Cinematic.key(SUMMIT_AT + EYES + 62, at(204, 162, 264), at(196.5, 144, 215)),
+                Cinematic.key(TO_FACE, at(196.5, 142, 292), at(196.5, 164, 205)),
+                Cinematic.key(SUMMIT_AT + EYES + 24, at(196.5, 146, 302), at(196.5, 165, 205)),
+                Cinematic.key(SUMMIT_AT + EYES + 62, at(204, 156, 302), at(196.5, 161, 205)),
                 Cinematic.key(SUMMIT_LENGTH - 24, at(222, 170, 272), at(330, 112, 200)),
                 Cinematic.key(SUMMIT_LENGTH, at(224, 171, 274), at(500, 118, 240)));
     }

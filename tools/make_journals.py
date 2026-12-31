@@ -106,10 +106,10 @@ JOURNALS = [
          'rotation. Trouvez les plans.'),
     ]),
     ('warehouse_parts', 'The Way Out', 'La sortie', 'Unknown', [
-        ('The compass in the refuge trunk always shows where to go next. First the temple hidden under the face of stone, '
+        ('The compass in the refuge trunk always shows where to go next. First the temple carved into the mountain, '
          'at the north-west of the island. Its heart of ember wakes the forge of the airship.',
-         'La boussole, dans la malle du refuge, montre toujours où aller ensuite. D\'abord le temple caché sous le visage de '
-         'pierre, au nord-ouest de l\'île. Son cœur de braise réveille la forge du dirigeable.'),
+         'La boussole, dans la malle du refuge, montre toujours où aller ensuite. D\'abord le temple taillé dans la '
+         'montagne, au nord-ouest de l\'île. Son cœur de braise réveille la forge du dirigeable.'),
         ('The forge makes a grapple and a glider. With both, the void is only a road. Hook an island, let go, open the wing, '
          'and hook the next one.',
          'La forge fabrique un grappin et un planeur. Avec les deux, le vide n\'est plus qu\'une route. Accrochez une île, '
