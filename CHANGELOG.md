@@ -4,6 +4,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Fixed: the crystal and cracks of a lit Waking Stone turned grey when some other blocks were in view behind it. Client only.
 - Waking Stones: you now arrive a few blocks in front of the stone, in the clearest spot around and facing the open space, instead of pressed against it or a wall.
   Works for every stone, crafted ones included, when travelling by map or respawning. Nothing to run on existing worlds.
 - Advancement screen reworked: the adventure opens on a map of the places, and each place opens its own page with its advancements only. A dotted line is

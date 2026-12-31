@@ -256,6 +256,8 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
         Source `blockbench/items/waking_map/waking_compass.bbmodel`, export par `make_waking_stone.py`.
       - Images : `blockbench/items/waking_map/waking_map_screen.bbmodel`. Base `client/menu/FrameScreen`, commune avec la carte du voyage (`JourneyScreen`), à reprendre pour tout nouvel écran de ce style.
   - Sources `blockbench/waking_stone`, `blockbench/wayfarer_stone` (clips `wake` et `idle`) et `blockbench/items/waking_map`, export par `tools/make_waking_stone.py`. Pas vérifié : son à l'oreille, plusieurs joueurs.
+  - **Piège du rendu (31 décembre 2026, cristal gris filmé par Luc ; reproduit puis corrigé avec un vrai client dans le cloud)** : Minecraft garde `entityCutout(BLOCK_ATLAS)` pour la fin de l'image ; dessiné sous une lueur
+    (`entityTranslucentEmissive`), il la recouvre dès qu'un autre bloc animé est en vue. Corps d'un bloc à lueur : `entityCutoutNoCull`, en entier, puis toutes ses lueurs.
 - **Blockbench est l'outil de référence pour tout l'art du mod : modèles, textures et animations** (règles de Luc du 27 décembre 2026 : « le
   résultat est bien mieux sur Blockbench », « Blockbench doit être l'outil utilisé pour les textures, animations, etc. »). Les `.bbmodel` sont la
   source, textures intégrées comprises ; le jeu est exporté depuis eux, jamais l'inverse. Ne plus dessiner de texture ni de mouvement par script

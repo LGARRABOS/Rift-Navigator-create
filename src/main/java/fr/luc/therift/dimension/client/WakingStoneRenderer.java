@@ -78,13 +78,25 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
         final float open = stone.open(partialTick), wake = open / 20, idle = stone.idle(partialTick) / 20;
         float glow = Mth.clamp((wake - 0.15f) / 1.1f, 0, 1);
         glow *= glow * (3 - 2 * glow) * (0.94f + 0.06f * Mth.sin(idle * Mth.PI));
-        draw(parts.baseGlow, pose, buffers, glow, overlay);
+        // la pierre entiere, puis ses lueurs. Pas entityCutout : Minecraft garde ce tampon pour la fin, et la pierre recouvrait
+        // ses lueurs des qu'un autre bloc anime etait dessine apres elle
+        quads(false, open, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)), 1, light, overlay, idle);
+        if (glow > 0.01f) {
+            final VertexConsumer bright = buffers.getBuffer(RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS));
+            quads(parts.baseGlow, pose, bright, glow, LightTexture.FULL_BRIGHT, overlay);
+            quads(true, open, pose, bright, glow, LightTexture.FULL_BRIGHT, overlay, idle);
+        }
+    }
+
+    /** Petales et cristal, ou leurs lueurs. */
+    private void quads(boolean bright, float open, PoseStack pose, VertexConsumer buffer, float alpha, int light, int overlay, float idle) {
+        final float wake = open / 20;
         for (int i = 0; i < SHELLS.length; i++) {
             pose.pushPose();
             pose.rotateAround(Axis.YP.rotationDegrees(45 * i), 0.5f, 0, 0.5f);
             sample("wake", "shell_" + SHELLS[i], "rotation", wake);
             pose.rotateAround(Axis.XP.rotationDegrees(move.x), 0.5f, HINGE_Y, HINGE_Z);
-            draw(i % 2 == 0 ? parts.side : parts.corner, i % 2 == 0 ? parts.sideGlow : parts.cornerGlow, pose, buffers, glow, light, overlay);
+            quads(i % 2 == 0 ? bright ? parts.sideGlow : parts.side : bright ? parts.cornerGlow : parts.corner, pose, buffer, alpha, light, overlay);
             pose.popPose();
         }
         pose.pushPose();
@@ -103,19 +115,8 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
         }
         pose.translate(0, y / 16, 0);
         pose.rotateAround(Axis.YP.rotationDegrees(turn), 0.5f, CORE_Y, 0.5f);
-        draw(parts.core, parts.coreGlow, pose, buffers, glow, light, overlay);
+        quads(bright ? parts.coreGlow : parts.core, pose, buffer, alpha, light, overlay);
         pose.popPose();
-    }
-
-    private void draw(ModelResourceLocation body, ModelResourceLocation bright, PoseStack pose, MultiBufferSource buffers, float glow, int light, int overlay) {
-        quads(body, pose, buffers.getBuffer(RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS)), 1, light, overlay);
-        draw(bright, pose, buffers, glow, overlay);
-    }
-
-    private void draw(ModelResourceLocation bright, PoseStack pose, MultiBufferSource buffers, float glow, int overlay) {
-        if (glow > 0.01f) {
-            quads(bright, pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS)), glow, LightTexture.FULL_BRIGHT, overlay);
-        }
     }
 
     private void quads(ModelResourceLocation id, PoseStack pose, VertexConsumer buffer, float alpha, int light, int overlay) {
