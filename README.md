@@ -87,7 +87,7 @@ Fights scale from one to four players.
 | Shipwrecks, the abandoned village, rift machines, wildlife | Playable |
 | Petrified Forest dungeon and its two bosses | Playable, still being tuned |
 | Rift Reefs dungeon and its two bosses | First version, being tested |
-| Temple of the starting island | Being reworked |
+| Temple of the starting island | Playable, being tested |
 | Crystal Fields and Abyss dungeons, final boss | To do |
 | Coming home from The Rift in survival | To do: the Return Beacon needs items from the missing bosses |
 

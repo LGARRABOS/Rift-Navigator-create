@@ -90,7 +90,7 @@ les cryptes. Les combats s'adaptent, de un à quatre joueurs.
 | Naufrages, village abandonné, machines de faille, faune | Jouable |
 | Donjon de la forêt pétrifiée et ses deux boss | Jouable, réglages en cours |
 | Donjon des récifs et ses deux boss | Première version, en test |
-| Temple de l'île de départ | En pleine refonte |
+| Temple de l'île de départ | Jouable, en test |
 | Donjons des cristaux et de l'abîme, boss final | À faire |
 | Rentrer de The Rift en survie | À faire : la balise de retour demande des objets des boss manquants |
 
