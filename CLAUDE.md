@@ -14,7 +14,7 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
 - **Language (Luc's decision, 31 December 2026)**: English is the project's base language. Code comments, commit messages, this file and the
   design documents are written in English. `en_us.json` is the reference and `fr_fr.json` is always kept complete: the mod stays playable in French.
   Commits made before that date stay in French. Still in French on purpose: `README.fr.md`, the testers' guide, and the variable, function and file names of some scripts.
-  Not translated yet: config comments, log messages and the output of the debug commands. The charge unit is written CU (UC in French).
+  Not translated yet: log messages and the output of the debug commands. The charge unit is written CU (UC in French).
 - **Repository**: since 31 December 2026 in the GitHub organization `The-Useless-Team` (https://github.com/The-Useless-Team), like the website `the-rift-web`. The old
   `LGARRABOS/...` addresses redirect there: never create a repository with one of these names under `LGARRABOS`, it would break the redirect.
 - Full design plan (source of truth for the gameplay):
@@ -817,6 +817,15 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
   - Debug: `/rift town status|hurry <s>|give <resource> <n>|start <quarter>|reset|rights …`. `/rift invasion reset` also resets the town (the test hub already calls it).
   - Checked: arrivals, constructions, nights in the beds, restart, attack lost then quarter given back, hunt, paid request, reset (ruin given back), update of the island; 2 to 7 ms per tick. Not checked: several real players,
     balance of the costs over a real game, sounds (provisional). The expeditions of the port remain.
+- **Settings screen (1 January 2027, asked by Luc; approved by Luc on images, seen with a real client in the cloud; client only, protocol unchanged)**: `client/menu/SettingsScreen` shows every option of the mod, client and
+  server files alike. Opened by the gear of the title screen and of the pause menu, and by "Config" in the mod list (`RiftMenu`). Servers keep their plain files.
+  - `client/menu/Settings` reads the options from the config specs themselves, so nothing is listed by hand. No world open: the files are read and written directly; own world: applied live; on a server: the server's
+    values, read only. Only "My screen" (`therift-client.toml`) can always be changed.
+  - **New option = its declaration in the config class, with an English comment, then its line in `tools/make_settings.py`** (name, help and unit, FR and EN; the script lists what is missing). It then appears by
+    itself. New section = also its page in `SettingsScreen.PAGES`, otherwise it goes to "Server". An option that reads the config only at startup must say so in its help.
+  - Icon: `blockbench/menu/settings_button.bbmodel`, exported by the same script.
+  - **Pitfall**: in the texts, a percent sign is written `%%`.
+  - Not checked: guests of a game opened to LAN, who keep the values received when joining.
 - Server config: `config/therift-server.toml` (the old `riftnavigator-server.toml` is no longer read). Dev property
   `therift.testCommands`.
 

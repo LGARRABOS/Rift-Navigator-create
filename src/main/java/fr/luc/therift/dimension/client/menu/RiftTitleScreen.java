@@ -68,6 +68,7 @@ public final class RiftTitleScreen extends TitleScreen {
         menu.setTooltip(Tooltip.create(back));
         icon(vanilla.get("options.accessibility"), 2, "accessibility");
         icon(vanilla.get("options.language"), 1, "language");
+        addRenderableWidget(RiftMenu.settings(width - 24 - 3 * 22, 6, this));
         addRenderableWidget(menu);
         // Realms have no place in this menu
         if (vanilla.get("menu.online") != null) {
