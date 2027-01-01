@@ -204,6 +204,24 @@ def swallowed(name, seed):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
 
 
+def bars():
+    """Prison bars: one twisted rib of black crust per block, so that whoever is inside stays in sight, a thin nerve running inside, one tie."""
+    r = np.random.default_rng(31)
+    a = np.zeros((16, 16, 4), np.uint8)
+    dark, mid, edge, glow = (16, 9, 24), (52, 34, 70), (104, 76, 130), (222, 104, 174)
+    for c0 in (7,):
+        for y in range(16):
+            x = c0 + (1 if y in (5, 6, 7) else 0)
+            for k, col in ((-1, edge), (0, mid), (1, dark)):
+                a[y, x + k] = (*col, 255)
+            if (y + c0) % 16 in (1, 2, 3, 9):
+                a[y, x] = (*glow, 255)
+    for x in range(16):
+        if a[14, x, 3] == 0:
+            a[14, x] = (*(mid if x % 5 else edge), 255)
+    return Image.fromarray(a, "RGBA")
+
+
 def build():
     T = {}
     for v in range(3):
@@ -221,7 +239,7 @@ def build():
           "paupiere_bord": rim().image(), "nerf": nerve().image({"stone": 3}), "nerf_dessus": nerve_top().image(),
           "oeil_blanc": flat([(247, 236, 250), (255, 250, 255), (235, 214, 243)], 12, 1), "oeil_iris": flat([(168, 58, 236), (192, 88, 250), (140, 40, 214)], 16, 2),
           "oeil_iris_clair": flat([(238, 128, 255), (250, 164, 255), (222, 104, 246)], 14, 3), "oeil_pupille": flat([(12, 4, 22), (22, 8, 38), (8, 2, 14)], 10, 4),
-          "passerelle": ghost(), "attache": binding(), "faille": rift_depth(), "faille_bord": flat([(255, 206, 250), (255, 240, 255), (246, 160, 240)], 16, 5),
+          "barreaux": bars(), "passerelle": ghost(), "attache": binding(), "faille": rift_depth(), "faille_bord": flat([(255, 206, 250), (255, 240, 255), (246, 160, 240)], 16, 5),
           "recif_ronge": swallowed("reef_dungeon_bricks", 21), "foret_rongee": swallowed("forest_dungeon_bricks", 22), "cristal_ronge": swallowed("crystal_dungeon_bricks", 23)}
     return T
 

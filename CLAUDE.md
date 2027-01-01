@@ -1509,6 +1509,12 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
        for any new dungeon. New room = a `room(...)`, a `link`, a decoration method. `AbyssFinish`: crumbs, lamps, plants on wrong soil, walls.
      - 17 blocks `content/AbyssDungeonContent` (flesh of the eye, nerve, black crust, walkway, rifts, swallowed bricks), abyss stone redrawn; drawings `blockbench/dungeons/abime.py`, resources
        `tools/make_abyss_dungeon.py` (after `make_dungeons.py`). Style not approved by Luc yet.
+     - **Prison (1 January 2027, asked by Luc, approved by Luc on images; seen with a real client in the cloud; new block `abyss_bars`, so the same jar for everyone; the building alone, nothing opens or closes yet)**:
+       `AbyssPrison`, under the end of the nerve. Three cabins of the Albatros, from left to right Holt, Varga, Mira (`AbyssPlan.captives`: id, place, gaze), six cells already empty, and a barred balcony from which they are seen before the arena.
+       - To code with the boss: stairs closed (they leave the nerve at -28 26 75) until the Creature dies, noted once per world; the three grates (plane z = 119) fall together when a living player then walks in; way out through a
+         rift on the ring of nerve in the middle (-8 9 103). Residents go through `town.Captives` (`isFree`, `hold`, `release`). Cells empty and open in the other abyss dungeons, and for a resident already in town.
+       - Hang nothing between the balcony and the cells. Drawn open, for a picture: `FREE=1` in front of `voir.sh`.
+       - `AbyssFinish`: lone clouds of fewer than 40 blocks removed, bottom of the black pits faintly lit (`pits`). A visit place is no longer fooled by a plant (`ground`).
      - Debug: `/rift abyss build <centre>` (empty or flat world only, about 1 min 30), `visit <place>`, `check` (0 unstable blocks at the last try).
 
    Natural rifts disabled by default (Luc's decision): without the setting, no entry on foot in survival.

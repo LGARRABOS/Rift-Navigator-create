@@ -59,6 +59,17 @@ def main():
     bs("abyss_nerve", {"variants": {"axis=y": {"model": b("abyss_nerve")}, "axis=x": {"model": b("abyss_nerve"), "x": 90, "y": 90},
                                     "axis=z": {"model": b("abyss_nerve"), "x": 90}}})
     item("abyss_nerve")
+    names["abyss_bars"] = "Abyss Bars"
+    shutil.copy(SRC / "barreaux.png", TEX / "abyss_bars.png")
+    parts = [{"apply": {"model": b("abyss_bars_post")}}]
+    for side, suffix, turn in (("north", "side", 0), ("east", "side", 90), ("south", "side_alt", 0), ("west", "side_alt", 90)):
+        parts.append({"when": {side: "true"}, "apply": {"model": b(f"abyss_bars_{suffix}")} | ({"y": turn} if turn else {})})
+    for part in ("post", "side", "side_alt"):
+        model(f"abyss_bars_{part}", {"parent": f"minecraft:block/template_glass_pane_{part}", "render_type": "minecraft:cutout_mipped",
+                                     "textures": {"pane": b("abyss_bars"), "edge": b("black_crust"), "particle": b("abyss_bars")}})
+    bs("abyss_bars", {"multipart": parts})
+    path = ASSETS / "models/item/abyss_bars.json"
+    path.write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": b("abyss_bars")}}, indent=2) + "\n", newline="\n")
     for name in names:
         table(name, [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
                       "conditions": [{"condition": "minecraft:survives_explosion"}]}])

@@ -1749,6 +1749,7 @@
   "message.therift.town_store_full": "The stores are full: %s",
   "message.therift.town_stored_metal": "Metal stored: %s",
   "message.therift.town_stored_canvas": "Canvas stored: %s",
+  "block.therift.abyss_bars": "Abyss Bars",
   "message.therift.compass.captive_reef": "Someone is held deep under the reefs",
   "message.therift.compass.captive_temple": "Someone is held at the top of the temple",
   "message.therift.compass.captive_forest": "Someone is held under the forest",

@@ -31,6 +31,7 @@ public final class AbyssTool {
         draw.run();
         System.out.printf("dessin %.1f s, palette %d%n", (System.nanoTime() - t) / 1e9, c.paletteSize());
         check();
+        loose();
         textures();
         for (String line : Files.readAllLines(Path.of(a[3]))) {
             if (line.startsWith("SALLES")) {
@@ -186,6 +187,20 @@ public final class AbyssTool {
                 }
             }
         }
+        if (System.getProperty("marche") != null) { // where a corridor stops being walkable: -Dmarche=x,z of its start
+            for (AbyssBuild.Path p : b.paths) {
+                if (!(p.points.get(0)[0] + "," + p.points.get(0)[2]).equals(System.getProperty("marche"))) {
+                    continue;
+                }
+                for (double[] q : p.points) {
+                    final int x = (int) Math.round(q[0]);
+                    final int z = (int) Math.round(q[2]);
+                    final int y = (int) Math.floor(q[1] + 0.01);
+                    System.out.print(x + "," + y + "," + z + (seen[(int) AbyssCells.key(x, y + 1, z)] + seen[(int) AbyssCells.key(x, y + 2, z)] > 0 ? "+ " : "- "));
+                }
+                System.out.println();
+            }
+        }
         System.out.println("salles pas atteintes a pied depuis le sentier :" + miss);
         // can each corridor be walked through?
         for (AbyssBuild.Path p : b.paths) {
@@ -210,6 +225,60 @@ public final class AbyssTool {
             }
         }
         System.out.println(c.spots.size() + " points de visite");
+        if (System.getProperty("colonne") != null) { // what stands in one column: -Dcolonne=x,z
+            final String[] q = System.getProperty("colonne").split(",");
+            String last = "";
+            for (int y = 179; y >= 0; y--) {
+                final String n = c.name(c.cell(Integer.parseInt(q[0]), y, Integer.parseInt(q[1])));
+                if (!n.equals(last)) {
+                    System.out.println("  " + y + " " + n);
+                }
+                last = n;
+            }
+        }
+    }
+
+    /** Small pieces that touch nothing (six faces), then floors without any light. */
+    static void loose() {
+        final short[] raw = c.raw();
+        final boolean[] mark = new boolean[raw.length];
+        int pieces = 0;
+        int dark = 0;
+        for (int i = 0; i < raw.length; i++) {
+            final int[] p = AbyssCells.unkey(i);
+            if (c.air(p[0], p[1], p[2]) && c.air(p[0], p[1] + 1, p[2]) && c.kind(c.cell(p[0], p[1] - 1, p[2])) == 1 && draw.finish.lightAt(p[0], p[1], p[2]) == 0 && !sky(p[0], p[1], p[2])) {
+                if (dark++ < 12) {
+                    System.out.println("sans lumiere " + p[0] + " " + p[1] + " " + p[2] + " sur " + c.base(c.cell(p[0], p[1] - 1, p[2])));
+                }
+            }
+            if (raw[i] <= 1 || mark[i]) {
+                continue;
+            }
+            final ArrayDeque<int[]> queue = new ArrayDeque<>();
+            queue.add(p);
+            mark[i] = true;
+            int n = 0;
+            final Map<String, Integer> what = new TreeMap<>();
+            while (!queue.isEmpty()) {
+                final int[] q = queue.poll();
+                n++;
+                if (n < 400) {
+                    what.merge(c.base(c.cell(q[0], q[1], q[2])), 1, Integer::sum);
+                }
+                for (int[] d : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
+                    final int[] o = {q[0] + d[0], q[1] + d[1], q[2] + d[2]};
+                    if (c.cell(o[0], o[1], o[2]) > 1 && !mark[(int) AbyssCells.key(o[0], o[1], o[2])]) {
+                        mark[(int) AbyssCells.key(o[0], o[1], o[2])] = true;
+                        queue.add(o);
+                    }
+                }
+            }
+            if (n < 400) {
+                pieces++;
+                System.out.println("morceau " + p[0] + " " + p[1] + " " + p[2] + " : " + what);
+            }
+        }
+        System.out.println(pieces + " morceaux, " + dark + " cases sans lumiere");
     }
 
     static boolean free(int x, int y, int z) {
@@ -250,6 +319,10 @@ public final class AbyssTool {
                 {"_stone_stairs", "_stone"}, {"_moss_carpet", "_moss"}, {"mist_slab", "mist_planks"}, {"rift_ash_layer", "rift_ash"}, {"rift_water", "rift_water_still"}, {"grille", "bronze"}}) {
                 m = m.replace(r[0], r[1]);
             }
+            for (String[] r : new String[][] {{"airship_canvas", "_0"}, {"castaway_table", "_0"}, {"canvas_rug_violet", "_0"}, {"castaway_bunk", "_blanket"}, {"castaway_bunk_amber", "_blanket"}, {"castaway_crate", "_planks"}, {"castaway_shelf", "castaway_books"},
+                {"castaway_lamp", "_glow"}, {"castaway_stool", "castaway_table_1"}, {"castaway_workbench", "castaway_table_2"}, {"castaway_counter", "_front"}, {"castaway_stove", "castaway_iron"}, {"ship_wheel", "castaway_table_1"}, {"chart_rack", "castaway_books"}, {"sawdust", "castaway_table_0"}, {"drying_herbs", "black_fern"}}) {
+                m = m.equals(r[0]) || m.equals("worn_" + r[0]) ? r[1].startsWith("_") ? m + r[1] : r[1] : m;
+            }
             int[] side = load(m + "_side");
             if (side == null) {
                 side = load(m);
@@ -281,6 +354,21 @@ public final class AbyssTool {
         }
         if (n.contains("_carpet")) {
             return new double[] {0, 0.07, 0};
+        }
+        if (n.contains("abyss_bars")) {
+            return n.contains("north=true") || n.contains("south=true") ? new double[] {0, 1, 0.44, 0} : new double[] {0, 1, 0, 0.44};
+        }
+        if (n.contains("_rug") || n.contains("sawdust")) {
+            return new double[] {0, 0.07, 0};
+        }
+        if (n.contains("_bunk") || n.contains("_stool")) {
+            return new double[] {0, 0.5, 0.05};
+        }
+        if (n.contains("castaway_lamp")) {
+            return new double[] {0.2, 0.8, 0.3};
+        }
+        if (n.contains("castaway_") || n.contains("chart_")) {
+            return new double[] {0, 1, 0.02};
         }
         if (n.contains("_wall")) {
             return new double[] {0, 1, 0.25};
@@ -400,8 +488,8 @@ public final class AbyssTool {
                     double hi = 1e9;
                     final double[] o = {ox, oy, oz};
                     final double[] d = {dx, dy, dz};
-                    final double[] mn = {ix + q[2], iy + q[0], iz + q[2]};
-                    final double[] mx = {ix + 1 - q[2], iy + q[1], iz + 1 - q[2]};
+                    final double[] mn = {ix + q[2], iy + q[0], iz + q[q.length - 1 == 3 ? 3 : 2]};
+                    final double[] mx = {ix + 1 - q[2], iy + q[1], iz + 1 - q[q.length - 1 == 3 ? 3 : 2]};
                     for (int k = 0; k < 3; k++) {
                         double a = (mn[k] - o[k]) / d[k];
                         double b = (mx[k] - o[k]) / d[k];

@@ -22,12 +22,16 @@ final class AbyssFinish {
 
     void run() {
         crumbs();
+        pits();
         light();
         plants();
         walls();
     }
 
-    /** Pieces of fewer than 400 blocks touching nothing (the clouds, lower than everything, stay). */
+    /** A cloud under the island may float alone, but never as a few stray blocks. */
+    private static final int CLOUD = 40;
+
+    /** Pieces of fewer than 400 blocks touching nothing; the real clouds stay. */
     private void crumbs() {
         final short[] raw = c.raw();
         final int[] mark = new int[raw.length];
@@ -36,7 +40,7 @@ final class AbyssFinish {
         int[] queue = new int[1 << 16];
         int next = 1;
         for (int i = 0; i < raw.length; i++) {
-            if (raw[i] <= AbyssCells.AIR || mark[i] != 0 || c.base(raw[i]).equals("rift_cloud")) {
+            if (raw[i] <= AbyssCells.AIR || mark[i] != 0) {
                 continue;
             }
             int head = 0;
@@ -56,10 +60,11 @@ final class AbyssFinish {
                     }
                 }
             }
-            if (tail < 400) {
+            final boolean cloud = c.base(raw[i]).equals("rift_cloud");
+            if (tail < (cloud ? CLOUD : 400)) {
                 crumbs += tail;
                 for (int k = 0; k < tail; k++) {
-                    raw[queue[k]] = AbyssCells.AIR;
+                    raw[queue[k]] = (short) (cloud ? AbyssCells.NONE : AbyssCells.AIR);
                     c.chestCells.remove((long) queue[k]);
                 }
             }
@@ -85,6 +90,24 @@ final class AbyssFinish {
                         b.air(x, y, z);
                     } else if (n.equals("abyss_tendrils_plant") && !c.base(c.cell(x, y - 1, z)).startsWith("abyss_tendrils")) {
                         b.set(x, y, z, "abyss_tendrils");
+                    }
+                }
+            }
+        }
+    }
+
+    /** Bottom of the black pits: a faint rim along the walls and a few veins, so that whoever falls in still sees something. */
+    private void pits() {
+        for (int y = 1; y < AbyssWell.SURFACE; y++) {
+            for (int z = AbyssCells.MIN_Z + 1; z < AbyssCells.MIN_Z + AbyssCells.SIZE_Z - 1; z++) {
+                for (int x = AbyssCells.MIN_X + 1; x < AbyssCells.MIN_X + AbyssCells.SIZE_X - 1; x++) {
+                    if (c.cell(x, y, z) <= AbyssCells.AIR || !c.base(c.cell(x, y, z)).equals("abyss_eye_pupil") || !c.air(x, y + 1, z) || !c.air(x, y + 2, z)) {
+                        continue;
+                    }
+                    if (c.full(x + 1, y + 1, z) || c.full(x - 1, y + 1, z) || c.full(x, y + 1, z + 1) || c.full(x, y + 1, z - 1)) {
+                        b.set(x, y, z, "abyss_eyelid_rim");
+                    } else if (Math.abs(b.noise(x, y, z, 7, 123) - 0.5) < 0.035) {
+                        b.set(x, y, z, "abyss_nerve");
                     }
                 }
             }
@@ -257,7 +280,7 @@ final class AbyssFinish {
     // ------------------------------------------------------------------ walls
     private boolean joins(int x, int y, int z) {
         final int id = c.cell(x, y, z);
-        return c.kind(id) == 1 || id > AbyssCells.AIR && c.base(id).endsWith("_wall");
+        return c.kind(id) == 1 || id > AbyssCells.AIR && (c.base(id).endsWith("_wall") || c.base(id).equals("abyss_bars"));
     }
 
     private void walls() {
@@ -266,7 +289,7 @@ final class AbyssFinish {
             for (int z = AbyssCells.MIN_Z; z < AbyssCells.MIN_Z + AbyssCells.SIZE_Z; z++) {
                 for (int x = AbyssCells.MIN_X; x < AbyssCells.MIN_X + AbyssCells.SIZE_X; x++) {
                     final int id = c.cell(x, y, z);
-                    if (id > AbyssCells.AIR && c.base(id).endsWith("_wall")) {
+                    if (id > AbyssCells.AIR && (c.base(id).endsWith("_wall") || c.base(id).equals("abyss_bars"))) {
                         found.add(new int[] {x, y, z, id});
                     }
                 }
@@ -278,6 +301,10 @@ final class AbyssFinish {
             final boolean s = joins(q[0], q[1], q[2] + 1);
             final boolean e = joins(q[0] + 1, q[1], q[2]);
             final boolean w = joins(q[0] - 1, q[1], q[2]);
+            if (c.base(q[3]).equals("abyss_bars")) {
+                done.add("abyss_bars[east=" + e + ",north=" + n + ",south=" + s + ",waterlogged=false,west=" + w + "]");
+                continue;
+            }
             final int over = c.cell(q[0], q[1] + 1, q[2]);
             final boolean covered = c.kind(over) == 1;
             final boolean straight = n && s && !e && !w || e && w && !n && !s;

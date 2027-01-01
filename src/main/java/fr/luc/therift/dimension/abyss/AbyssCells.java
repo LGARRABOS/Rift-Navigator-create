@@ -34,6 +34,8 @@ public class AbyssCells {
     private final Map<String, Integer> ids = new HashMap<>(Map.of("", 0, "minecraft:air", 1));
     final Map<Long, String> chestCells = new LinkedHashMap<>();
     final List<Spot> spots = new ArrayList<>();
+    /** Where each captive of the prison stands ({@code id} = resident of the town). */
+    final List<Spot> held = new ArrayList<>();
 
     static boolean in(int x, int y, int z) {
         return x >= MIN_X && x < MIN_X + SIZE_X && z >= MIN_Z && z < MIN_Z + SIZE_Z && y >= MIN_Y && y < MIN_Y + SIZE_Y;
@@ -91,7 +93,7 @@ public class AbyssCells {
 
     /** Blocks that do not fill their cell: neither a support for walls nor an obstacle to light. */
     private static final String[] THIN = {"_slab", "_stairs", "_wall", "_fence", "_pane", "_carpet", "_cluster", "tendrils", "roots", "fern", "bulb", "_flower",
-            "_grass", "sprouts", "_veil", "rift_depth", "rift_edge", "walkway", "water", "lichen", "chest", "lantern", "ivy", "_layer", "lectern", "glass", "bush",
+            "_grass", "sprouts", "_veil", "rift_depth", "rift_edge", "walkway", "water", "lichen", "chest", "castaway_", "chart_rack", "ship_wheel", "sawmill_blade", "sawdust", "drying_herbs", "canvas_rug", "lantern", "ivy", "_layer", "lectern", "glass", "bush",
             "_mushroom", "bars", "chain", "barrier", "grille", "wheel", "valve", "kelp", "candle", "generator", "door", "giant_shell"};
     private byte[] solid = new byte[0];
 
@@ -149,6 +151,7 @@ public class AbyssCells {
             case "abyss_eye_iris_light" -> 12;
             case "rift_depth" -> 11;
             case "abyss_eye_white", "abyss_eye_iris" -> 10;
+            case "castaway_lamp" -> 14;
             case "gaze_walkway" -> 9;
             case "abyss_nerve", "pale_lichen" -> 7;
             case "abyss_eyelid_rim", "crimson_pulse_mushroom_block", "medium_rift_crystal_cluster" -> 4;

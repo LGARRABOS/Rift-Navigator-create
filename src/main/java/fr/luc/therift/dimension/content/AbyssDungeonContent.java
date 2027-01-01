@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TransparentBlock;
@@ -44,6 +45,8 @@ public final class AbyssDungeonContent {
     public static final DeferredBlock<Block> EYE_PUPIL = block("abyss_eye_pupil", Block::new, flesh());
     public static final DeferredBlock<RotatedPillarBlock> NERVE = block("abyss_nerve", RotatedPillarBlock::new, flesh().lightLevel(s -> 7));
     public static final DeferredBlock<Block> BLACK_CRUST = block("black_crust", Block::new, stone().sound(SoundType.BASALT).lightLevel(s -> 2));
+    /** Bars of the prison. */
+    public static final DeferredBlock<IronBarsBlock> BARS = block("abyss_bars", IronBarsBlock::new, stone().sound(SoundType.BASALT).noOcclusion());
     /** Walkway that will only be solid when looked at; full in the meantime. */
     public static final DeferredBlock<Block> GAZE_WALKWAY = block("gaze_walkway", TransparentBlock::new, clear().lightLevel(s -> 9));
     public static final DeferredBlock<Block> RIFT_BINDING = block("rift_binding", Block::new, stone().sound(SoundType.AMETHYST).lightLevel(s -> 13));

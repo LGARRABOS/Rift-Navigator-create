@@ -1749,6 +1749,7 @@
   "message.therift.town_store_full": "La réserve est pleine : %s",
   "message.therift.town_stored_metal": "Métal mis en réserve : %s",
   "message.therift.town_stored_canvas": "Toile mise en réserve : %s",
+  "block.therift.abyss_bars": "Abyss Bars",
   "message.therift.compass.captive_reef": "Quelqu'un est retenu au fond des récifs",
   "message.therift.compass.captive_temple": "Quelqu'un est retenu en haut du temple",
   "message.therift.compass.captive_forest": "Quelqu'un est retenu sous la forêt",

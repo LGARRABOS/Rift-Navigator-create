@@ -21,6 +21,8 @@ public final class AbyssPlan extends AbyssCells {
 
     public final Map<BlockPos, ResourceLocation> chests = new LinkedHashMap<>();
     public final List<Stop> stops = new ArrayList<>();
+    /** Who is held in each cell of the prison ({@code id} of a resident of the town), where they stand and which way they look. */
+    public final List<Stop> captives = new ArrayList<>();
     private final BlockState[] states;
 
     AbyssPlan(long seed) {
@@ -38,6 +40,7 @@ public final class AbyssPlan extends AbyssCells {
             chests.put(new BlockPos(p[0], p[1], p[2]), TheRift.id("chests/abyss_dungeon/" + table.substring("abyss_".length())));
         });
         spots.forEach(s -> stops.add(new Stop(s.id(), s.fr(), s.en(), new BlockPos(s.x(), s.y(), s.z()), s.yaw())));
+        held.forEach(s -> captives.add(new Stop(s.id(), s.fr(), s.en(), new BlockPos(s.x(), s.y(), s.z()), s.yaw())));
     }
 
     /**

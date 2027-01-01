@@ -955,10 +955,12 @@ class AbyssBuild {
         spike(x, y, z, r, height, lx, lz, block);
     }
 
-    /** First air cell above the floor, going down from {@code from}. */
+    private static final java.util.regex.Pattern PLANT = java.util.regex.Pattern.compile("fern|bulb|tendrils|sprouts|_carpet|flower|ash_mushroom");
+
+    /** First air cell (or plant) above the floor, going down from {@code from}. */
     int ground(int x, int from, int z) {
         for (int y = from; y > 1; y--) {
-            if (c.open(x, y, z) && c.full(x, y - 1, z)) {
+            if (c.full(x, y - 1, z) && (c.open(x, y, z) || PLANT.matcher(c.base(c.cell(x, y, z))).find())) {
                 return y;
             }
         }

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/template_glass_pane_post",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "pane": "therift:block/abyss_bars",
+    "edge": "therift:block/black_crust",
+    "particle": "therift:block/abyss_bars"
+  }
+}
