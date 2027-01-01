@@ -93,7 +93,7 @@ public class AbyssCells {
 
     /** Blocks that do not fill their cell: neither a support for walls nor an obstacle to light. */
     private static final String[] THIN = {"_slab", "_stairs", "_wall", "_fence", "_pane", "_carpet", "_cluster", "tendrils", "roots", "fern", "bulb", "_flower",
-            "_grass", "sprouts", "_veil", "rift_depth", "rift_edge", "walkway", "water", "lichen", "chest", "castaway_", "chart_rack", "ship_wheel", "sawmill_blade", "sawdust", "drying_herbs", "canvas_rug", "lantern", "ivy", "_layer", "lectern", "glass", "bush",
+            "_grass", "sprouts", "_veil", "rift_depth", "rift_edge", "walkway", "water", "vat_liquid", "lichen", "chest", "castaway_", "chart_rack", "ship_wheel", "sawmill_blade", "sawdust", "drying_herbs", "canvas_rug", "lantern", "ivy", "_layer", "lectern", "glass", "bush",
             "_mushroom", "bars", "chain", "barrier", "grille", "wheel", "valve", "kelp", "candle", "generator", "door", "giant_shell"};
     private byte[] solid = new byte[0];
 

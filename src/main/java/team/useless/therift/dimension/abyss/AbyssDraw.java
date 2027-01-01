@@ -22,6 +22,7 @@ final class AbyssDraw {
         build.stop("hands", "Le fond du puits, arène des Deux Mains", "Floor of the Well, the Two Hands", 0, 81, 34, 0, 0);
         quarters.declare();
         worlds.declare();
+        new AbyssFactory(build).declare();
         new AbyssPrison(build).declare();
         well.terrain();
         well.carve();

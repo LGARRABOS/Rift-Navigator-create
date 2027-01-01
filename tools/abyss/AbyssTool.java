@@ -289,7 +289,7 @@ public final class AbyssTool {
             return true;
         }
         final String n = c.base(id);
-        if (n.equals("rift_glass") || n.equals("gaze_walkway") || n.equals("rift_edge") || n.equals("reef_glass") || n.endsWith("_stairs") || n.endsWith("_wall") || n.equals("chest") || n.equals("reef_grille")
+        if (n.equals("rift_glass") || n.equals("gaze_walkway") || n.equals("rift_edge") || n.equals("reef_glass") || n.equals("vat_glass") || n.equals("vat_liquid") || n.endsWith("_stairs") || n.endsWith("_wall") || n.equals("chest") || n.equals("reef_grille")
                 || n.contains("_pane")) {
             return false;
         }
@@ -318,12 +318,12 @@ public final class AbyssTool {
             final String n = c.base(i);
             String m = n;
             for (String[] r : new String[][] {{"_brick_slab", "_bricks"}, {"_brick_wall", "_bricks"}, {"_brick_stairs", "_bricks"}, {"_tile_slab", "_tiles"}, {"_stone_slab", "_stone"},
-                {"_stone_stairs", "_stone"}, {"_moss_carpet", "_moss"}, {"mist_slab", "mist_planks"}, {"rift_ash_layer", "rift_ash"}, {"rift_water", "rift_water_still"}, {"grille", "bronze"}}) {
+                {"_stone_stairs", "_stone"}, {"_moss_carpet", "_moss"}, {"mist_slab", "mist_planks"}, {"rift_ash_layer", "rift_ash"}, {"rift_water", "rift_water_still"}, {"grille", "bronze"}, {"petrified_wood", "petrified_log"}, {"dusk_wood", "dusk_log"}, {"specimen_socket", "abyss_nerve"}}) {
                 m = m.replace(r[0], r[1]);
             }
             for (String[] r : new String[][] {{"airship_canvas", "_0"}, {"castaway_table", "_0"}, {"canvas_rug_violet", "_0"}, {"castaway_bunk", "_blanket"}, {"castaway_bunk_amber", "_blanket"}, {"castaway_crate", "_planks"}, {"castaway_shelf", "castaway_books"},
                 {"castaway_lamp", "_glow"}, {"castaway_stool", "castaway_table_1"}, {"castaway_workbench", "castaway_table_2"}, {"castaway_counter", "_front"}, {"castaway_stove", "castaway_iron"}, {"ship_wheel", "castaway_table_1"}, {"chart_rack", "castaway_books"}, {"sawdust", "castaway_table_0"}, {"drying_herbs", "black_fern"}}) {
-                m = m.equals(r[0]) || m.equals("worn_" + r[0]) ? r[1].startsWith("_") ? m + r[1] : r[1] : m;
+                m = m.equals(r[0]) || m.endsWith("_" + r[0]) ? r[1].startsWith("_") ? m + r[1] : r[1] : m;
             }
             int[] side = load(m + "_side");
             if (side == null) {
@@ -378,7 +378,7 @@ public final class AbyssTool {
         if (n.contains("chest")) {
             return new double[] {0, 0.87, 0.06};
         }
-        return c.kind(id) == 2 && !n.contains("stairs") && !n.contains("rift_edge") && !n.contains("rift_depth") && !n.contains("glass") && !n.contains("walkway") && !n.contains("water")
+        return c.kind(id) == 2 && !n.contains("stairs") && !n.contains("rift_edge") && !n.contains("rift_depth") && !n.contains("glass") && !n.contains("walkway") && !n.contains("water") && !n.contains("liquid")
                 && !n.contains("grille") ? new double[] {0, 0.9, 0.3} : null;
     }
 
@@ -519,7 +519,7 @@ public final class AbyssTool {
                     final int col = tx0[((int) Math.floor(v * 16) & 15) * 16 + ((int) Math.floor(u * 16) & 15)];
                     final String nm = c.base(id);
                     double alpha = (col >>> 24) / 255.0;
-                    if (nm.contains("glass") || nm.contains("water")) {
+                    if (nm.contains("glass") || nm.contains("water") || nm.contains("liquid")) {
                         alpha = Math.max(alpha * 0.8, 0.35);
                     }
                     if (alpha > 0.05) {

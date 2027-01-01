@@ -2245,5 +2245,8 @@
   "settings.therift.option.protection.opsBypass.help": "Les protections ne les arrêtent pas.",
   "settings.therift.section.debug": "Développement",
   "settings.therift.option.debug.testCommands": "Commandes de test",
-  "settings.therift.option.debug.testCommands.help": "Pour les opérateurs de niveau 4. À laisser sur Non sur un vrai serveur."
+  "settings.therift.option.debug.testCommands.help": "Pour les opérateurs de niveau 4. À laisser sur Non sur un vrai serveur.",
+  "block.therift.specimen_socket": "Specimen Socket",
+  "block.therift.vat_glass": "Vat Glass",
+  "block.therift.vat_liquid": "Vat Liquid"
 }

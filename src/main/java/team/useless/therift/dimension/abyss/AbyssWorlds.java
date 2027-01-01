@@ -604,8 +604,8 @@ final class AbyssWorlds {
         final Room e = room("knot_wheel", "La roue des yeux", "The Wheel of Eyes", -54, y, -106, 21, 20, 20, KNOT, Shape.ROUND, 1, 0, this::eyeWheel).low(7).ribs(12);
         b.enter(a, W, H, KNOT, 49, 33, -49, 50, 32, -62);
         chain(KNOT, a, d, e);
-        // the nerve: three stretches of chase, from the node to the arena door
-        nerve = b.path(9, 9, NERVE, -62, y, -88, -72, 30, -72, -92, 29, -58, -80, 28.5, -36, -96, 28, -14, -80, 27.5, 10, -92, 27, 34, -72, 27, 48, -54, 26.5, 72, -30, 26, 70, -10, 26, 78, 0, 26, 74, 0, 26, 52);
+        // the nerve: three stretches of chase, from the hall of the double to the arena door
+        nerve = b.path(9, 9, NERVE, -168, 20, -38, -168, 20, -28, -160, 21.5, -10, -168, 23.5, 10, -152, 25, 28, -126, 26, 34, -98, 27, 56, -72, 27, 54, -54, 26.5, 72, -30, 26, 70, -10, 26, 78, 0, 26, 74, 0, 26, 52);
     }
 
     private void fountain(Room r) {

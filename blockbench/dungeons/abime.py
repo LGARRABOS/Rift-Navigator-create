@@ -162,6 +162,23 @@ def nerve_top():
     return t
 
 
+def vat():
+    """Glass of the vats: almost nothing, two soft sheens, so that what sleeps behind stays readable."""
+    im = Image.new("RGBA", (16, 16), (206, 190, 236, 16))
+    for y in range(16):
+        for x, a in ((3, 34), (4, 46), (5, 30), (11, 26), (12, 20)):
+            im.putpixel(((x - y // 4) % 16, y), (236, 226, 255, a))
+    return im
+
+
+def vat_liquid():
+    """What fills the vats: a thin teal light with a few bubbles. The abyss has no other teal, so a vat is recognised from afar."""
+    im = Image.new("RGBA", (16, 16), (70, 226, 206, 54))
+    for x, y, a in ((2, 3, 96), (3, 3, 70), (2, 4, 70), (11, 9, 90), (6, 13, 80), (13, 1, 60), (8, 6, 54)):
+        im.putpixel((x, y), (190, 255, 240, a))
+    return im
+
+
 def ghost():
     """Footbridge: slab of light, sharp edge, almost transparent middle."""
     im = np.zeros((16, 16, 4), np.uint8); yy, xx = yx(); s = np.minimum(np.minimum(yy, xx), 15 - np.maximum(yy, xx))
@@ -239,7 +256,7 @@ def build():
           "paupiere_bord": rim().image(), "nerf": nerve().image({"stone": 3}), "nerf_dessus": nerve_top().image(),
           "oeil_blanc": flat([(247, 236, 250), (255, 250, 255), (235, 214, 243)], 12, 1), "oeil_iris": flat([(168, 58, 236), (192, 88, 250), (140, 40, 214)], 16, 2),
           "oeil_iris_clair": flat([(238, 128, 255), (250, 164, 255), (222, 104, 246)], 14, 3), "oeil_pupille": flat([(12, 4, 22), (22, 8, 38), (8, 2, 14)], 10, 4),
-          "barreaux": bars(), "passerelle": ghost(), "attache": binding(), "faille": rift_depth(), "faille_bord": flat([(255, 206, 250), (255, 240, 255), (246, 160, 240)], 16, 5),
+          "barreaux": bars(), "passerelle": ghost(), "verre_cuve": vat(), "liquide_cuve": vat_liquid(), "attache": binding(), "faille": rift_depth(), "faille_bord": flat([(255, 206, 250), (255, 240, 255), (246, 160, 240)], 16, 5),
           "recif_ronge": swallowed("reef_dungeon_bricks", 21), "foret_rongee": swallowed("forest_dungeon_bricks", 22), "cristal_ronge": swallowed("crystal_dungeon_bricks", 23)}
     return T
 
