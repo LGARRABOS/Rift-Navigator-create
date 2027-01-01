@@ -1,10 +1,10 @@
-package fr.luc.therift.dev;
+package team.useless.therift.dev;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.*;
-import fr.luc.therift.dimension.dungeon.*;
-import fr.luc.therift.dimension.entity.*;
-import fr.luc.therift.dimension.world.RiftWorld;
+import team.useless.therift.dimension.dungeon.*;
+import team.useless.therift.dimension.entity.*;
+import team.useless.therift.dimension.world.RiftWorld;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.*;
 import net.minecraft.commands.Commands;
@@ -42,7 +42,7 @@ public final class DungeonBot {
     private static void read(int i) {
         for (Object message : CHANNELS.get(i).outboundMessages()) {
             if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet
-                    && packet.payload() instanceof fr.luc.therift.dimension.network.ZonePayload zone && zone.shape() == fr.luc.therift.dimension.network.ZonePayload.Shape.CLOCK) {
+                    && packet.payload() instanceof team.useless.therift.dimension.network.ZonePayload zone && zone.shape() == team.useless.therift.dimension.network.ZonePayload.Shape.CLOCK) {
                 DIALS[i]++;
             } else if (message instanceof net.minecraft.network.protocol.game.ClientboundBossEventPacket bar) {
                 final var bars = BARS.computeIfAbsent(i, k -> new LinkedHashMap<>());
@@ -57,7 +57,7 @@ public final class DungeonBot {
                         bars.remove(id);
                     }
                 });
-            } else if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet && packet.payload() instanceof fr.luc.therift.dimension.network.CalmPayload calm) {
+            } else if (message instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket packet && packet.payload() instanceof team.useless.therift.dimension.network.CalmPayload calm) {
                 CALMS.add(i + (calm.calm() ? "dedans" : "dehors"));
             } else if (message instanceof net.minecraft.network.protocol.BundlePacket<?>) {
                 continue;
@@ -291,9 +291,9 @@ public final class DungeonBot {
         }))).then(Commands.literal("reef").executes(c -> {
             // salles d'apprentissage du donjon des recifs le plus proche : coins, objets, sortie
             final BlockPos at = BlockPos.containing(c.getSource().getPosition());
-            final var site = fr.luc.therift.dimension.reef.ReefSite.of(fr.luc.therift.dimension.world.GiantIslands.nearest(at.getX(), at.getZ()));
+            final var site = team.useless.therift.dimension.reef.ReefSite.of(team.useless.therift.dimension.world.GiantIslands.nearest(at.getX(), at.getZ()));
             final StringBuilder out = new StringBuilder();
-            for (var l : fr.luc.therift.dimension.reef.ReefDungeon.plan(site).lessons) {
+            for (var l : team.useless.therift.dimension.reef.ReefDungeon.plan(site).lessons) {
                 out.append(site.toWorld(l.min()).toShortString()).append(';').append(site.toWorld(l.max()).toShortString()).append(';').append(site.toWorld(l.back()).toShortString());
                 l.marks().forEach(m -> out.append(';').append(site.toWorld(m).toShortString()));
                 out.append('|');
@@ -368,8 +368,8 @@ public final class DungeonBot {
         })).then(Commands.literal("grapple").executes(c -> {
             // tire le grappin de Testeur0, droit devant lui : crochet sorti ou non
             final ServerPlayer p = c.getSource().getServer().getPlayerList().getPlayerByName("Testeur0");
-            fr.luc.therift.dimension.travel.RiftGrapple.set(p, true);
-            final boolean out = fr.luc.therift.dimension.travel.RiftGrappleHook.of(p) != null, in = DungeonRules.isInside(p.level(), p.blockPosition());
+            team.useless.therift.dimension.travel.RiftGrapple.set(p, true);
+            final boolean out = team.useless.therift.dimension.travel.RiftGrappleHook.of(p) != null, in = DungeonRules.isInside(p.level(), p.blockPosition());
             c.getSource().sendSuccess(() -> Component.literal("dans un donjon " + in + ", crochet " + out), false);
             return 1;
         })).then(Commands.literal("wear").executes(c -> {
@@ -378,7 +378,7 @@ public final class DungeonBot {
             for (var mode : new net.minecraft.world.level.GameType[]{net.minecraft.world.level.GameType.SURVIVAL, net.minecraft.world.level.GameType.CREATIVE}) {
                 p.setGameMode(mode);
                 for (String name : new String[]{"rift_grapple", "rift_glider"}) {
-                    final var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(fr.luc.therift.TheRift.id(name));
+                    final var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(team.useless.therift.TheRift.id(name));
                     for (String way : new String[]{"souris", "touche 1", "maj-clic", "clic droit"}) {
                         String said;
                         try {
@@ -415,23 +415,23 @@ public final class DungeonBot {
             return 1;
         })).then(Commands.literal("hooked").executes(c -> {
             final ServerPlayer p = c.getSource().getServer().getPlayerList().getPlayerByName("Testeur0");
-            final var hook = fr.luc.therift.dimension.travel.RiftGrappleHook.of(p);
+            final var hook = team.useless.therift.dimension.travel.RiftGrappleHook.of(p);
             c.getSource().sendSuccess(() -> Component.literal(hook == null ? "aucun" : "accroche " + hook.attached()), false);
             return 1;
         })).then(Commands.literal("skip").executes(c -> {
-            fr.luc.therift.dimension.rift.RiftVoice.skip(c.getSource().getServer().getPlayerList().getPlayerByName("Testeur0"));
+            team.useless.therift.dimension.rift.RiftVoice.skip(c.getSource().getServer().getPlayerList().getPlayerByName("Testeur0"));
             return 1;
         })).then(Commands.literal("scene").executes(c -> {
             // chaque faux joueur : pris par une scene ou non, vie, monstres qui le visent
             final StringBuilder out = new StringBuilder();
             for (ServerPlayer p : BOTS) {
                 final long hunters = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(40), m -> m.getTarget() == p).size();
-                out.append(p.getGameProfile().getName()).append('=').append(fr.luc.therift.dimension.rift.RiftVoice.listening(p) ? "scene" : "libre").append('/').append(p.getHealth()).append('/').append(hunters).append(' ');
+                out.append(p.getGameProfile().getName()).append('=').append(team.useless.therift.dimension.rift.RiftVoice.listening(p) ? "scene" : "libre").append('/').append(p.getHealth()).append('/').append(hunters).append(' ');
             }
             c.getSource().sendSuccess(() -> Component.literal(out.toString()), false);
             return 1;
         })).then(Commands.literal("skipall").executes(c -> {
-            BOTS.forEach(fr.luc.therift.dimension.rift.RiftVoice::skip);
+            BOTS.forEach(team.useless.therift.dimension.rift.RiftVoice::skip);
             return 1;
         })).then(Commands.literal("piliers").executes(c -> {
             // piliers (ou bobines) debout, et ceux dont il reste quelque chose
@@ -440,7 +440,7 @@ public final class DungeonBot {
             final var level = c.getSource().getLevel();
             final StringBuilder out = new StringBuilder();
             for (boolean crypt : new boolean[]{false, true}) {
-                final var up = fr.luc.therift.dimension.dungeon.ArenaPillars.standing(level, site, crypt);
+                final var up = team.useless.therift.dimension.dungeon.ArenaPillars.standing(level, site, crypt);
                 final var feet = crypt ? java.util.stream.IntStream.range(0, 8).mapToObj(k -> CryptArena.middle(site, k)).toList() : ForestArena.pillars(site);
                 final long base = feet.stream().filter(v -> !level.getBlockState(BlockPos.containing(v.x - 0.5, v.y, v.z - 0.5)).isAir()).count();
                 out.append(up.size()).append('/').append(base).append(' ');
@@ -491,9 +491,9 @@ public final class DungeonBot {
             // points de retour apres une deconnexion : ancien (4 blocs a cote du centre du puits), nouveau, atelier ; 40 plans
             int old = 0, now = 0, crypt = 0, total = 0;
             try {
-                final var planOf = Class.forName("fr.luc.therift.dimension.dungeon.ForestDungeon").getDeclaredMethod("plan", DungeonSite.class);
+                final var planOf = Class.forName("team.useless.therift.dimension.dungeon.ForestDungeon").getDeclaredMethod("plan", DungeonSite.class);
                 planOf.setAccessible(true);
-                final var front = Class.forName("fr.luc.therift.dimension.dungeon.ForestDungeon").getDeclaredMethod("gateFront");
+                final var front = Class.forName("team.useless.therift.dimension.dungeon.ForestDungeon").getDeclaredMethod("gateFront");
                 front.setAccessible(true);
                 final BlockPos f = (BlockPos) front.invoke(null);
                 for (int o = 0; o < 8; o++) {
@@ -538,12 +538,12 @@ public final class DungeonBot {
             return 1;
         }))).then(Commands.literal("lesson").then(Commands.argument("kind", IntegerArgumentType.integer()).executes(c -> {
             final BlockPos at = BlockPos.containing(c.getSource().getPosition());
-            final BlockPos n = fr.luc.therift.dimension.dungeon.DungeonLessons.next(DungeonSite.at(at.getX(), at.getZ()), IntegerArgumentType.getInteger(c, "kind"));
+            final BlockPos n = team.useless.therift.dimension.dungeon.DungeonLessons.next(DungeonSite.at(at.getX(), at.getZ()), IntegerArgumentType.getInteger(c, "kind"));
             c.getSource().sendSuccess(() -> Component.literal(n == null ? "fini" : n.getX() + " " + n.getY() + " " + n.getZ()), false);
             return 1;
         }))).then(Commands.literal("next").executes(c -> {
             final BlockPos at = BlockPos.containing(c.getSource().getPosition());
-            final BlockPos n = fr.luc.therift.dimension.dungeon.DungeonHeart.next(c.getSource().getLevel(), DungeonSite.at(at.getX(), at.getZ()));
+            final BlockPos n = team.useless.therift.dimension.dungeon.DungeonHeart.next(c.getSource().getLevel(), DungeonSite.at(at.getX(), at.getZ()));
             c.getSource().sendSuccess(() -> Component.literal(n == null ? "fini" : n.getX() + " " + n.getY() + " " + n.getZ()), false);
             return 1;
         })).then(Commands.literal("break").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
@@ -723,7 +723,7 @@ public final class DungeonBot {
         final long start = System.nanoTime();
         final byte[] safe = g.safe();
         final double ms = (System.nanoTime() - start) / 1e6, radius = g.awakened() ? CryptArena.RADIUS : ForestArena.RADIUS;
-        final int n = fr.luc.therift.dimension.network.ZonePayload.cells(radius);
+        final int n = team.useless.therift.dimension.network.ZonePayload.cells(radius);
         int free = 0, lies = 0, wide = 0;
         for (int k = 0; k < 6000; k++) {
             final double a = g.getRandom().nextDouble() * Math.PI * 2, r = Math.sqrt(g.getRandom().nextDouble()) * (radius - 0.5);

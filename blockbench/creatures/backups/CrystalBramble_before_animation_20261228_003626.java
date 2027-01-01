@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.entity;
+package team.useless.therift.dimension.entity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

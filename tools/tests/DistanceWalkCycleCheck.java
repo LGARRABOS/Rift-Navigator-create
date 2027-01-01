@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 
 /** Standalone regression check: no Minecraft process or test framework required. */
 public final class DistanceWalkCycleCheck {

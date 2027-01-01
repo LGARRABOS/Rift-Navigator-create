@@ -6,7 +6,7 @@
 >
 > It was written along with the project: the passages "Done", "Update" and "Change" correct what comes before them. When in doubt, the most recent one wins, then [CLAUDE.md](../../CLAUDE.md), then the code. Outdated points to know:
 >
-> - **Names**: `riftnavigator` and `fr.<toi>.riftnavigator` became `therift` and `fr.luc.therift`. The config is `config/therift-server.toml`.
+> - **Names**: `riftnavigator` and `fr.<toi>.riftnavigator` became `therift` and `team.useless.therift`. The config is `config/therift-server.toml`.
 > - **Subspace**: the transit dimension was removed on 19 December 2026. The jump is direct, hidden by a vortex on the screen.
 > - **Packages**: the list in the "Technical architecture" section is the one from the start. The code is now split into `dimension`, `navigation` and `create`.
 > - **Dependencies**: the current versions are NeoForge 21.1.247, Create 6.0.10, Aeronautics 1.3.3, Sable 2.0.6 and Dimensional Sable 1.1.0.
@@ -17,7 +17,7 @@
 
 5 Dec. 2026 · Useless Team
 
-**Name of the mod.** The mod has been called **The Rift** since 20 December 2026 (formerly "Create: Rift Navigator", asked by the team, for a more global name): identifier `therift`, package `fr.luc.therift`. The code is split into two parts: the **dimension** (`fr.luc.therift.dimension`: terrain, woods, crystals, flora, deco, crash island, creatures) and the **navigation** (`fr.luc.therift.navigation`: airships, anchors, generator, jumps, rifts). The dimension depends neither on Create: Aeronautics nor on Sable. For now a single mod combines both; later, the team will also publish a version with the dimension alone and another way to get there.
+**Name of the mod.** The mod has been called **The Rift** since 20 December 2026 (formerly "Create: Rift Navigator", asked by the team, for a more global name): identifier `therift`, package `team.useless.therift`. The code is split into two parts: the **dimension** (`team.useless.therift.dimension`: terrain, woods, crystals, flora, deco, crash island, creatures) and the **navigation** (`team.useless.therift.navigation`: airships, anchors, generator, jumps, rifts). The dimension depends neither on Create: Aeronautics nor on Sable. For now a single mod combines both; later, the team will also publish a version with the dimension alone and another way to get there.
 
 ## Concept and game loop
 

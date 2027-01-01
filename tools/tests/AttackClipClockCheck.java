@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 
 public final class AttackClipClockCheck {
     private static void equal(float value, float expected) {

@@ -1,13 +1,13 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 
-import fr.luc.therift.dimension.client.CreatureModel.Pose;
-import fr.luc.therift.dimension.entity.AbyssProwler;
-import fr.luc.therift.dimension.entity.ProwlerGait;
-import fr.luc.therift.dimension.entity.CloudBird;
-import fr.luc.therift.dimension.entity.CrystalBramble;
-import fr.luc.therift.dimension.entity.CrystalShooter;
-import fr.luc.therift.dimension.entity.CrystalTurtle;
-import fr.luc.therift.dimension.entity.RiftRay;
+import team.useless.therift.dimension.client.CreatureModel.Pose;
+import team.useless.therift.dimension.entity.AbyssProwler;
+import team.useless.therift.dimension.entity.ProwlerGait;
+import team.useless.therift.dimension.entity.CloudBird;
+import team.useless.therift.dimension.entity.CrystalBramble;
+import team.useless.therift.dimension.entity.CrystalShooter;
+import team.useless.therift.dimension.entity.CrystalTurtle;
+import team.useless.therift.dimension.entity.RiftRay;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 

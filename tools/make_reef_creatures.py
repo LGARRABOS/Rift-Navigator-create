@@ -13,7 +13,7 @@ from make_terrain import ASSETS, DATA, NS, RES, ids, merge_tag, write  # noqa: E
 from blockbench_ik import bake_model  # noqa: E402  (outil de Thibaud)
 
 SRC = ROOT / 'blockbench/creatures'
-OUT = ROOT / 'src/main/java/fr/luc/therift/dimension/client/ReefModels.java'
+OUT = ROOT / 'src/main/java/team/useless/therift/dimension/client/ReefModels.java'
 MODELS = ['tide_grazer', 'tide_grazer_baby', 'air_minnow', 'coralback_turtle', 'mist_seahorse', 'lantern_jelly', 'rift_moray', 'reef_angelfish']
 NAMES = {'tide_grazer': 'Tide Grazer', 'air_minnow': 'Air Minnow', 'coralback_turtle': 'Coralback Turtle', 'mist_seahorse': 'Mist Seahorse',
          'lantern_jelly': 'Lantern Jelly', 'rift_moray': 'Rift Moray', 'reef_angelfish': 'Reef Angelfish'}
@@ -144,7 +144,7 @@ def models():
         for i, a in enumerate(animations(m, bones)):
             parts.append(f'    private static void {camel(name)}{i}(Map<String, AnimationDefinition> map) {{\n{a}\n    }}')
             anims.append(f'        {camel(name)}{i}(ANIMATIONS.get("{name}"));')
-    OUT.write_text("""package fr.luc.therift.dimension.client;
+    OUT.write_text("""package team.useless.therift.dimension.client;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;

@@ -19,7 +19,7 @@ import creatures as CR  # noqa: E402
 from bbent import Bone  # noqa: E402
 
 SRC = ROOT / "blockbench/creatures/textures"
-JAVA = ROOT / "src/main/java/fr/luc/therift/dimension/client/CreatureMeshes.java"
+JAVA = ROOT / "src/main/java/team/useless/therift/dimension/client/CreatureMeshes.java"
 
 # creatures registered in RiftCreatures: English name (all languages, like the rest of the dimension)
 NAMES = {
@@ -107,7 +107,7 @@ def meshes():
     assert missing == set(models), missing ^ set(models)
     cases = "\n".join(f'            case "{n}" -> {camel(n)}();' for n in models)
     body = "\n\n".join(models.values())
-    JAVA.write_text(f"""package fr.luc.therift.dimension.client;
+    JAVA.write_text(f"""package team.useless.therift.dimension.client;
 
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;

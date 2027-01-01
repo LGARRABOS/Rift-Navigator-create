@@ -7,11 +7,11 @@ from blockbench_java import camel, f, mesh, animations
 
 root = Path(__file__).resolve().parents[1]
 src = root / 'blockbench/creatures'
-out = root / 'src/main/java/fr/luc/therift/dimension/client'
+out = root / 'src/main/java/team/useless/therift/dimension/client'
 client = (out / 'CreatureClient.java').read_text(encoding='utf-8')
 names = re.findall(r'look\("([a-z0-9_]+)"', client)
 names = [n for n in names if n != 'abyss_prowler']  # existing IK exporter
-header = """package fr.luc.therift.dimension.client;
+header = """package team.useless.therift.dimension.client;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 import org.lwjgl.glfw.*; import org.lwjgl.opengl.*; import org.lwjgl.*; import static org.lwjgl.opengl.GL33C.*;
 import java.nio.*; import java.util.*; import java.io.*; import java.awt.image.BufferedImage; import javax.imageio.ImageIO;
 /** Draws the real RiftVortex in a hidden OpenGL window. See the loop for the format of the lines read; "-": raw image on standard output. */

@@ -8,7 +8,7 @@ from blockbench_ik import bake_model
 
 root = Path(__file__).resolve().parents[1]
 src = root / 'blockbench/creatures'
-out = root / 'src/main/java/fr/luc/therift/dimension/client'
+out = root / 'src/main/java/team/useless/therift/dimension/client'
 names = re.findall(r'look\("([a-z0-9_]+)"', (out / 'CreatureClient.java').read_text(encoding='utf-8'))
 names = [name for name in names if name != 'abyss_prowler']
 names.append('resident')  # residents of the town: one texture per person, see tools/make_town.py
@@ -29,7 +29,7 @@ for name in names:
         target = root / 'src/main/resources/assets/therift/textures/entity' / texture.name
         if texture.exists() and (not target.exists() or texture.read_bytes() != target.read_bytes()):
             shutil.copyfile(texture, target)
-java = """package fr.luc.therift.dimension.client;
+java = """package team.useless.therift.dimension.client;
 
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;

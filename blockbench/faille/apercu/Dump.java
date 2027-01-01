@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 import com.mojang.blaze3d.vertex.VertexConsumer;import net.minecraft.client.renderer.*;import net.minecraft.world.phys.Vec3;import java.io.*;import java.util.*;
 /** Reads lines "file width height colour nx ny nz seed opening closing preview seconds ex ey ez" and writes the vertices of the real RiftMesh. */
 public class Dump{static final class V implements VertexConsumer{final String n;final List<float[]> v=new ArrayList<>();V(String n){this.n=n;}

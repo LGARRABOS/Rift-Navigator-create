@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.entity;
+package team.useless.therift.dimension.entity;
 
 public final class ProwlerPursuitCheck {
     private static void require(boolean value, String message) {

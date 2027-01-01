@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -9,9 +9,9 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import fr.luc.therift.TheRift;
-import fr.luc.therift.dimension.content.RiftPulse;
-import fr.luc.therift.dimension.world.RiftWorld;
+import team.useless.therift.TheRift;
+import team.useless.therift.dimension.content.RiftPulse;
+import team.useless.therift.dimension.world.RiftWorld;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;

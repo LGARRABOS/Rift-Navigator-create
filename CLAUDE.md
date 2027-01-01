@@ -1,7 +1,7 @@
 # The Rift — project context
 
 Formerly "Create: Rift Navigator", renamed **The Rift** on 20 December 2026 (asked by the team, full rename: mod id
-`riftnavigator` → `therift`, package `fr.luc.riftnavigator` → `fr.luc.therift`, resources, translation keys, NBT of the
+`riftnavigator` → `therift`, Java package included, resources, translation keys, NBT of the
 structures, Ponder and ships rewritten). Worlds created before this rename lose the mod's blocks. The GitHub repository and
 the Windows folder keep the name `Rift-Navigator-create`. In the history below, the names have been replaced.
 Compiled (with the `dev` source set) and checked on the server on 20 December 2026: no error or warning about `therift`,
@@ -33,7 +33,9 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
 | Sable | 2.0.6 (maven.ryanhcode.dev), modId `sable` |
 | Dimensional Sable | 1.1.0 (Modrinth `qU6WVBqC`), **modId `dimensional_sable`** |
 
-- modId: `therift`, package: `fr.luc.therift`, MIT licence. Displayed name "The Rift".
+- modId: `therift`, package: `team.useless.therift`, MIT licence. Displayed name "The Rift".
+  Package renamed on 1 January 2027 (asked by the team: no personal name in the jar). Ids, worlds and network protocol unchanged. Any other mod that
+  calls our classes (the test server's hub, the filming tool, test bots) must be updated and compiled again. Compiled, server and client started.
 - **Story (the team's decision, 29 December 2026, corrected by the team the same day; every text must follow it)**: the Rift Creature is bored; it snatches pieces of worlds with
   their creatures, and lures people, for its own amusement. The bosses are creatures snatched along with their biome (the Lagoon Hermit, then the Sylvan Guardian), **not its creations**.
   Exception: the Shard Queen joined it of her own free will, and may have real dialogue. The Creature then sends the player to the Queen, then invites them to its islands, the abyss.
@@ -42,12 +44,12 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
   Why these captives are fought: they want to extend their territory and may attack the village (invasions, see below).
 - **Two separate parts** (asked by the team on 20 December 2026: later, a version of The Rift with the dimension
   alone, without Create: Aeronautics, with another way to get there; for now a single mod that combines both):
-  - `fr.luc.therift.dimension` (`RiftDimension.register`): terrain, woods, crystals and ores, flora, deco, blocks with a
+  - `team.useless.therift.dimension` (`RiftDimension.register`): terrain, woods, crystals and ores, flora, deco, blocks with a
     mechanic (`dimension/content/*Content` and their blocks), crash island (`dimension/world`), terrain client
     (`dimension/client`), debug commands `/rift blocks` and `/rift island` (`dimension/command/DimensionCommands`,
     Brigadier merges them with the navigation's `/rift`), creative tab `therift:dimension` ("The Rift").
     `raw_rift` and `rift_dust` are registered there (`CrystalContent`) because the dimension produces them.
-  - `fr.luc.therift.navigation` (`RiftNavigation.register`): everything else (anchors, console, generator, emitters,
+  - `team.useless.therift.navigation` (`RiftNavigation.register`): everything else (anchors, console, generator, emitters,
     jumps, rifts, Sable, compat, `RiftConfig`), tab `therift:navigation` ("The Rift: Navigation").
   - **Rule**: the dimension never imports `navigation`, Create (the `create` package is apart), Sable, Simulated or Aeronautics; the navigation may use
     the dimension. `TheRift` (root) only keeps `MOD_ID`, `LOGGER`, `id()` and hooks that the navigation plugs in: `testCommands`
@@ -1117,7 +1119,7 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
      - `CHANGELOG.md` (English, milestones 1 to 5); README: English presentation (features, dependencies, compat,
        commands, licence) then the tests part in French.
      - Jar (`gradlew.bat build`): 666 KB, 625 entries, no schematic; `RiftTestRunner` stays (engine of
-       `/rift test`, locked). Provenance: packages all `fr.luc.therift`, no foreign licence
+       `/rift test`, locked). Provenance: packages all `team.useless.therift`, no foreign licence
        header, no texture identical to those of Create, Sable, Dimensional Sable, Aeronautics/Simulated
        (MD5 comparison). The recipe of the rift connector uses `simulated:docking_connector` (provided by
        Aeronautics).
@@ -1819,7 +1821,7 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
      - Testing pitfall: two players in the same spot get in each other's way when clicking; the voice freezes for 38 s; an RCON answer that is too long shifts the following ones.
    - **Nobody flies in The Rift (23 December 2026, asked by the team)**; not seen by the team yet. Merged with the temple (network protocol 17):
      - Players, `dimension/rift/NoFlight`: elytra refused on the client and on the server by the mod's first mixin
-       (`fr.luc.therift.mixin.PlayerGlideMixin`, `therift.mixins.json`; NeoForge has no event at the start of gliding), in Creative too;
+       (`team.useless.therift.mixin.PlayerGlideMixin`, `therift.mixins.json`; NeoForge has no event at the start of gliding), in Creative too;
        flight given by a mod in survival cut off (attribute `CREATIVE_FLIGHT` multiplied by zero, `mayfly` removed, noted in `flight_lent` and given back
        on leaving). The voice's right `voice_hold`, Creative, Spectator and the ray are not touched.
      - Jetpacks that push the player without a right to fly: no generic block, item tag `therift:no_flight` (armour taken off and put back
@@ -1854,7 +1856,7 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
        `chance`, `fluid_result`, `energy` in CU, `duration` in ticks), in `recipe/machine/<type>` (apart:
        `recipe/crushing/raw_rift` and `recipe/mixing/rift_core` already exist for Create). `MachineRecipes.EXTRA`:
        recipes translated from another mod. No cell recipe of our own: the workshop reads Create's.
-     - Package `fr.luc.therift.create` (`RiftCreate`, called **before** `RiftDimension.register`): converters
+     - Package `team.useless.therift.create` (`RiftCreate`, called **before** `RiftDimension.register`): converters
        (`MachineContent.converters` replaces the inert blocks) and `CreateRecipes` (crushing, milling, pressing, mixing,
        mechanical crafting up to 12 items; since 23 December 2026, compacting and sequenced assembly, see below).
      - Blueprints: `neoforge:components` ingredient in the recipe, given back by `BlueprintItem`. Chests: `warehouse` (condenser,

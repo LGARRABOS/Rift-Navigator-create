@@ -1,7 +1,7 @@
 // rift alone: premultiplied colour + alpha. node faille.js <output> <W> <H> <ex> <ey> <ez> <fov> <seed> <t> [kind] [width]
 const fs=require('fs'),{execFileSync}=require('child_process'),{decode}=require('./rendu.js');
 const[,,OUT,W0,H0,ex,ey,ez,fov,seed,t,kind='rift',wide=26]=process.argv,SS=2,W=W0*SS,H=H0*SS,COL={rift:'B44CFF',nether:'FF4A2A',end:'B8F0C0'};
-const f='dump/'+process.pid;console.log(execFileSync('java',['-Djava.awt.headless=true','@cp.txt','fr.luc.therift.dimension.client.Dump'],{input:[f,wide,58,COL[kind],0,0,1,seed,1,0,0,t,ex,ey,ez,process.env.NU?1:0,process.env.MONDE?1:0].join(' ')+'\n',stdio:['pipe','pipe','ignore']}).toString());
+const f='dump/'+process.pid;console.log(execFileSync('java',['-Djava.awt.headless=true','@cp.txt','team.useless.therift.dimension.client.Dump'],{input:[f,wide,58,COL[kind],0,0,1,seed,1,0,0,t,ex,ey,ez,process.env.NU?1:0,process.env.MONDE?1:0].join(' ')+'\n',stdio:['pipe','pipe','ignore']}).toString());
 const TX={},tex=n=>{const m=/shards_(.*)$/.exec(n),k=m?m[1]+'_sky':n=='veil'?n:n.replace(/^(sky|far|near)_(.*)$/,'$2_$1');return TX[k]??=decode(fs.readFileSync('/root/work/rift/src/main/resources/assets/therift/textures/misc/rift/'+k+'.png'))};
 const E=[+ex,+ey,+ez],sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nor=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const F=nor(E.map(v=>-v)),R=nor(cr(F,[0,1,0])),U=cr(R,F),foc=H/2/Math.tan(fov*Math.PI/360),im=new Float32Array(W*H*4),zb=new Float32Array(W*H).fill(1e9);

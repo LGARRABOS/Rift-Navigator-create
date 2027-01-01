@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 import com.mojang.blaze3d.vertex.*; import java.awt.image.BufferedImage; import java.lang.reflect.*; import java.util.function.*; import org.joml.*; import net.minecraft.util.Mth;
 public class PrevTrois {
     static float[][] im; static int W, H; static final int S = 2;

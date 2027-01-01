@@ -31,7 +31,7 @@ Minecraft 1.21.1, NeoForge 21.1.247, Java 21. Conversations in French. The colle
 ## Abyss Prowler at the time of the handover
 
 - `abyss_prowler.bbmodel` contains four leg controllers under rig_root. Animate body_motion to move the body independently of the supports. The run alternates extension and folding, with the tail as a counterweight and reactive ears. The offensive leap is disabled. Keep leap, stalk and attack_soft.
-- The code is under `src/main/java/fr/luc/therift/dimension/`. See `client/CreatureAnimations.java` for the blending according to the real speed and `entity/AbyssProwler.java` for the pursuit and the strike.
+- The code is under `src/main/java/team/useless/therift/dimension/`. See `client/CreatureAnimations.java` for the blending according to the real speed and `entity/AbyssProwler.java` for the pursuit and the strike.
 - Nominal detection at 64 blocks, walk at 0.69 block/s, run from 24 blocks, back to a walk beyond 28. Last run try at 5.21 blocks/s on flat ground, 0.4 s cycle.
 - 0.5 s attack. The impact marker opens the window at ticks 7 to 9. A single frontal hit with line of sight and a short advance on the ground. Reach of 2.7 blocks plus the radius of the target, so 3 blocks between centres for a player. Knockback resistance of 0.35. The vanilla delay between two attacks stays at 20 ticks.
 - Last setting exported. The 15 Python tests and the Java checks of pursuit, reach and strike passed. Full Gradle build and in-game try still to be confirmed for this setting. Test on a new prowler if the attributes have changed. Check the pursuit on foot, the response to repeated hits and the sideways dodge.

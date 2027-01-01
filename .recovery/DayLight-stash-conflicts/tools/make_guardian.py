@@ -9,7 +9,7 @@ import zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'blockbench', 'creatures')
-OUT = os.path.join(ROOT, 'src/main/java/fr/luc/therift/dimension/client/GuardianModels.java')
+OUT = os.path.join(ROOT, 'src/main/java/team/useless/therift/dimension/client/GuardianModels.java')
 TEX = os.path.join(ROOT, 'src/main/resources/assets/therift/textures/entity')
 MODELS = ['sylvan_guardian', 'petrified_root_spike', 'bark_golem', 'guardian_boulder']
 FX = os.path.join(ROOT, 'blockbench/dungeons/effets_boss')
@@ -145,7 +145,7 @@ for name in MODELS:
     print(name, len(bones), 'os,', len(anims), 'animations, haut', top)
 
 with open(OUT, 'w', encoding='utf8', newline='\n') as fh:
-    fh.write("""package fr.luc.therift.dimension.client;
+    fh.write("""package team.useless.therift.dimension.client;
 
 import java.util.HashMap;
 import java.util.Map;

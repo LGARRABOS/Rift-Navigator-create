@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.abyss;
+package team.useless.therift.dimension.abyss;
 
 import java.awt.image.BufferedImage;
 import java.io.File;

@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 import com.mojang.blaze3d.vertex.*;
 import java.awt.*; import java.awt.image.BufferedImage; import org.joml.*;
 public class PrevSix {

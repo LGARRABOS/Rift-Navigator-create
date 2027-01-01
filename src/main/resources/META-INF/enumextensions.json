@@ -5,7 +5,7 @@
       "name": "THERIFT_GLIDING",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "fr/luc/therift/dimension/client/GliderPose",
+        "class": "team/useless/therift/dimension/client/GliderPose",
         "field": "GLIDING"
       }
     },
@@ -14,7 +14,7 @@
       "name": "THERIFT_GRAPPLING",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "fr/luc/therift/dimension/client/GliderPose",
+        "class": "team/useless/therift/dimension/client/GliderPose",
         "field": "GRAPPLING"
       }
     }

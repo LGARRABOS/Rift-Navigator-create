@@ -1,7 +1,7 @@
 # Test tools of the dungeon
 
 Copy of the tools in `C:\Users\<user>\work` (Windows paths to be adapted elsewhere). Nothing here goes into the jar.
-`DungeonBot.java.txt`: fake player (`/dbot`), to copy to `src/main/java/fr/luc/therift/dev/DungeonBot.java` in a copy of the project, never in the repository.
+`DungeonBot.java.txt`: fake player (`/dbot`), to copy to `src/main/java/team/useless/therift/dev/DungeonBot.java` in a copy of the project, never in the repository.
 `lance.sh <world>`: compiles and starts the server (RCON 25575). `gen.sh <x> <z> <world> <orientation>`: generates a dungeon and checks the accesses.
 Seed 2026: dungeons 856 4760 (orientation 6), -696 -3064 (3), 4888 -1128 (1).
 `t30.py`: temple puzzle; `t31.py`: forge; `t40.py <x> <z> <fights>`: full fight, a single run of the script per server start.

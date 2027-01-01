@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 import net.minecraft.util.Mth;
 class OldTunnel {
     private static final int RINGS = 48;

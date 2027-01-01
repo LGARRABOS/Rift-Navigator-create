@@ -1,4 +1,4 @@
-package fr.luc.therift.dimension.client;
+package team.useless.therift.dimension.client;
 
 /**
  * Colours of The Rift's sky, computed per direction (unit vector, y up) and time (seconds). No Minecraft class: {@link

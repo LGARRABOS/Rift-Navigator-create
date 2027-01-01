@@ -5,7 +5,7 @@ import creatures as CR
 from bbent import Bone
 
 REPO = sys.argv[1]
-PKG = "fr.luc.therift.dev.showcase"
+PKG = "team.useless.therift.dev.showcase"
 JDIR = f"{REPO}/src/dev/java/" + PKG.replace(".", "/")
 RDIR = f"{REPO}/src/dev/resources/assets/therift"
 os.makedirs(JDIR, exist_ok=True)

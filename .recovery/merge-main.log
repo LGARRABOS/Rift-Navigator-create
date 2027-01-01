@@ -7,11 +7,11 @@ Auto-merging blockbench/creatures/crystal_turtle.bbmodel
 Auto-merging blockbench/creatures/mist_seahorse.bbmodel
 Auto-merging blockbench/creatures/prism_moth.bbmodel
 Auto-merging build.gradle
-Auto-merging src/main/java/fr/luc/therift/dimension/client/CreatureAnimations.java
-Auto-merging src/main/java/fr/luc/therift/dimension/client/CreatureClient.java
-Auto-merging src/main/java/fr/luc/therift/dimension/client/CreatureModel.java
-Auto-merging src/main/java/fr/luc/therift/dimension/client/GuardianModels.java
-Auto-merging src/main/java/fr/luc/therift/dimension/client/ReefModels.java
+Auto-merging src/main/java/team/useless/therift/dimension/client/CreatureAnimations.java
+Auto-merging src/main/java/team/useless/therift/dimension/client/CreatureClient.java
+Auto-merging src/main/java/team/useless/therift/dimension/client/CreatureModel.java
+Auto-merging src/main/java/team/useless/therift/dimension/client/GuardianModels.java
+Auto-merging src/main/java/team/useless/therift/dimension/client/ReefModels.java
 Auto-merging tools/blockbench_ik.py
 Auto-merging tools/make_guardian.py
 Auto-merging tools/make_reef_creatures.py

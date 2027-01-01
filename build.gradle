@@ -31,8 +31,8 @@ def generateGuardianModels = tasks.register('generateGuardianModels', Exec) {
         include '*.bbmodel', 'textures/*.png'
     })
     inputs.files(fileTree('blockbench/dungeons/effets_boss') { include '**/*.png' })
-    outputs.file('src/main/java/fr/luc/therift/dimension/client/GuardianModels.java')
-    outputs.file('src/main/java/fr/luc/therift/dimension/entity/ProwlerGait.java')
+    outputs.file('src/main/java/team/useless/therift/dimension/client/GuardianModels.java')
+    outputs.file('src/main/java/team/useless/therift/dimension/entity/ProwlerGait.java')
     workingDir = projectDir
     commandLine guardianPython.get(), '-B', file('tools/make_guardian.py').absolutePath
 }
@@ -49,9 +49,9 @@ def generateCreatureClips = tasks.register('generateCreatureClips', Exec) {
 def generateBlockbenchMeshes = tasks.register('generateBlockbenchMeshes', Exec) {
     group = 'mod development'
     inputs.files('tools/make_blockbench_meshes.py', 'tools/make_reef_creatures.py', 'tools/blockbench_ik.py',
-            'src/main/java/fr/luc/therift/dimension/client/CreatureClient.java')
+            'src/main/java/team/useless/therift/dimension/client/CreatureClient.java')
     inputs.files(fileTree('blockbench/creatures') { include '*.bbmodel', 'textures/*.png' })
-    outputs.file('src/main/java/fr/luc/therift/dimension/client/BlockbenchMeshes.java')
+    outputs.file('src/main/java/team/useless/therift/dimension/client/BlockbenchMeshes.java')
     workingDir projectDir
     commandLine guardianPython.get(), '-B', file('tools/make_blockbench_meshes.py').absolutePath
 }
@@ -59,8 +59,8 @@ def generateReefModels = tasks.register('generateReefModels') {
     group = 'mod development'
     inputs.files('tools/make_reef_creatures.py', 'tools/make_reef_dungeon_mobs.py', 'tools/blockbench_ik.py')
     inputs.files(fileTree('blockbench/creatures') { include '*.bbmodel', 'textures/*.png' })
-    outputs.files('src/main/java/fr/luc/therift/dimension/client/ReefModels.java',
-            'src/main/java/fr/luc/therift/dimension/client/ReefDungeonModels.java')
+    outputs.files('src/main/java/team/useless/therift/dimension/client/ReefModels.java',
+            'src/main/java/team/useless/therift/dimension/client/ReefDungeonModels.java')
     doLast {
         exec {
             workingDir projectDir

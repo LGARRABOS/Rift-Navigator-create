@@ -53,10 +53,10 @@ abyss_prowler 32 os, 10 animations, haut 25
 > Task :createMinecraftArtifacts UP-TO-DATE
 
 > Task :compileJava
-C:\Users\thiba\WORKSPACE\Minecraft_Modding\1.20.X\Rift-Navigator-create\src\main\java\fr\luc\therift\dimension\client\SteadyFog.java:21: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+C:\Users\thiba\WORKSPACE\Minecraft_Modding\1.20.X\Rift-Navigator-create\src\main\java\team\useless\therift\dimension\client\SteadyFog.java:21: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
                                                                  ^
-C:\Users\thiba\WORKSPACE\Minecraft_Modding\1.20.X\Rift-Navigator-create\src\main\java\fr\luc\therift\dimension\client\SteadyFog.java:21: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+C:\Users\thiba\WORKSPACE\Minecraft_Modding\1.20.X\Rift-Navigator-create\src\main\java\team\useless\therift\dimension\client\SteadyFog.java:21: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
                                                                                          ^
 Note: Some input files use or override a deprecated API.

@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/therift"
-JAVA = ROOT / "src/main/java/fr/luc/therift"
+JAVA = ROOT / "src/main/java/team/useless/therift"
 
 # key: (English, French)
 SCREEN = {
