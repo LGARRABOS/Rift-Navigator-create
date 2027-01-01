@@ -111,6 +111,8 @@ As soon as a ship starts a charge towards an anchor, the anchor warns the surrou
 
 *Done at milestone 2:* the alert sounds and is updated every second during the whole charge. The message is shown above the hotbar with the estimated time left, or "paused" if the generator no longer turns.
 
+**No rift at the arrival before the ship** (Luc's decision, 1 January 2027): during the charge, only the siren, the messages and the particles give the warning. The arrival rift opens when the ship arrives. If the ship is already above the anchor, the column of particles does not appear.
+
 **Mothership anchor**
 
 This end-game anchor is placed on an airship. The server updates its position when the ship moves. At the moment of the jump, the arrival portal opens above the mothership, at the chosen height, and follows its movement during the seconds of the opening. If the mothership is unloaded or disassembled, the anchor appears greyed out on the radars.
