@@ -22,8 +22,13 @@ final class Talk {
         final ServerLevel level = player.serverLevel();
         final TownData data = TownData.get(level);
         final TownData.Folk folk = data.folk(resident.folk());
-        if (folk == null) {
+        if (folk == null || Captives.holds(resident)) {
+            // behind bars: a few words, always the same
+            say(player, resident.folk(), resident.folk() + ".captive");
             return;
+        }
+        if (folk.id.equals(Roster.CAPTAIN)) {
+            Captives.equip(player, data);
         }
         final TownData.Request request = data.request;
         if (request != null && request.folk().equals(folk.id)) {
@@ -38,7 +43,9 @@ final class Talk {
         }
         if (folk.met.add(player.getUUID())) {
             data.setDirty();
-            if (Roster.chief(folk.id)) {
+            if (data.freed.contains(folk.id)) {
+                say(player, folk.id, folk.id + ".intro_freed");
+            } else if (Roster.chief(folk.id)) {
                 say(player, folk.id, folk.id + ".intro");
             } else {
                 say(player, folk.id, "line.intro_" + (1 + Math.floorMod(folk.id.hashCode(), LINES)));
@@ -67,7 +74,7 @@ final class Talk {
         }
     }
 
-    private static void say(ServerPlayer player, String folk, String key, Object... args) {
+    static void say(ServerPlayer player, String folk, String key, Object... args) {
         PacketDistributor.sendToPlayer(player, new TalkPayload(folk, Component.translatable("resident.therift." + key, args)));
     }
 }

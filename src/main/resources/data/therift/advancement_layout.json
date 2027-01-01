@@ -131,6 +131,26 @@
     12,
     3
   ],
+  "adventure/town_captives": [
+    11,
+    5
+  ],
+  "adventure/town_room": [
+    12,
+    5
+  ],
+  "adventure/town_flame": [
+    12,
+    6
+  ],
+  "adventure/town_cage": [
+    12,
+    7
+  ],
+  "adventure/both_repelled": [
+    12,
+    8
+  ],
   "life/root": [
     0,
     2

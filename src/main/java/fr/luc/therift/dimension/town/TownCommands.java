@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.util.Arrays;
 
-/** {@code /rift town}: rights over the reserve for operators; the rest is for tests. */
+/** {@code /rift town}: opening or closing the town, rights over the reserve, for operators; the rest is for tests. */
 public final class TownCommands {
     private TownCommands() {
     }
@@ -40,6 +40,7 @@ public final class TownCommands {
                 })));
         return Commands.literal("town").requires(s -> s.hasPermission(2)).executes(TownCommands::say)
                 .then(Commands.literal("status").executes(TownCommands::say))
+                .then(Commands.literal("open").executes(ctx -> open(ctx, true))).then(Commands.literal("close").executes(ctx -> open(ctx, false)))
                 .then(Commands.literal("rights").then(Commands.literal("all").executes(ctx -> rights(ctx, d -> d.everyone = true)))
                         .then(Commands.literal("list").executes(ctx -> rights(ctx, d -> d.everyone = false)))
                         .then(Commands.literal("add").then(Commands.argument("player", StringArgumentType.word()).executes(ctx -> rights(ctx, d -> d.trusted.add(StringArgumentType.getString(ctx, "player"))))))
@@ -68,6 +69,23 @@ public final class TownCommands {
                     Town.share(TownData.get(rift(ctx)));
                     return say(ctx);
                 }))
+                .then(debug("free").then(Commands.argument("who", StringArgumentType.word()).suggests((ctx, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(Roster.CAPTIVES.stream(), java.util.stream.Stream.of("abyss")), b)).executes(ctx -> {
+                    final String who = StringArgumentType.getString(ctx, "who");
+                    for (String id : who.equals("abyss") ? Roster.CAPTIVES.subList(0, 3) : java.util.List.of(who)) {
+                        Captives.free(rift(ctx), id);
+                    }
+                    return say(ctx);
+                })))
+                .then(debug("captive").then(Commands.argument("who", StringArgumentType.word()).suggests((ctx, b) -> SharedSuggestionProvider.suggest(Roster.CAPTIVES, b)).executes(ctx -> {
+                    // rehearses a release in front of the player
+                    final net.minecraft.server.level.ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    final net.minecraft.core.Direction front = player.getDirection();
+                    final net.minecraft.core.BlockPos at = player.blockPosition().relative(front, 4);
+                    final String who = StringArgumentType.getString(ctx, "who");
+                    Captives.hold(player.serverLevel(), who, at, front.getOpposite());
+                    Captives.release(player.serverLevel(), who, at, front.getOpposite(), at.relative(front.getClockWise(), 3).getBottomCenter());
+                    return 1;
+                })))
                 .then(debug("screen").executes(ctx -> {
                     TownView.open(ctx.getSource().getPlayerOrException());
                     return 1;
@@ -76,6 +94,11 @@ public final class TownCommands {
                     Town.reset(rift(ctx));
                     return say(ctx);
                 }));
+    }
+
+    private static int open(CommandContext<CommandSourceStack> ctx, boolean open) {
+        Town.open(rift(ctx), open);
+        return say(ctx);
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> debug(String name) {
@@ -96,7 +119,7 @@ public final class TownCommands {
     private static int say(CommandContext<CommandSourceStack> ctx) {
         final ServerLevel level = rift(ctx);
         final TownData data = TownData.get(level);
-        final StringBuilder out = new StringBuilder("Town: ").append(data.started ? "started" : "waiting").append(", ").append(data.seconds).append(" s, morale ").append(Math.round(data.morale))
+        final StringBuilder out = new StringBuilder("Town: ").append(data.isAwake() ? "open, " : "closed, ").append(data.started ? "started" : "waiting").append(", ").append(data.seconds).append(" s, morale ").append(Math.round(data.morale))
                 .append(data.shortage ? ", hungry" : "").append(", next arrival in ").append(data.nextArrival - data.seconds).append(" s, desk ").append(TownDesk.place(level))
                 .append("\nReserve ").append(Arrays.toString(Arrays.stream(data.reserve).mapToLong(Math::round).toArray())).append(", per cycle ")
                 .append(Arrays.toString(Arrays.stream(Town.income(data)).mapToLong(Math::round).toArray())).append(", spending: ").append(data.everyone ? "everyone" : "operators and " + data.trusted);
@@ -119,6 +142,7 @@ public final class TownCommands {
                     .append(body == null ? " (unseen)" : " at " + body.blockPosition().toShortString() + " " + body.describe())
                     .append(folk.job == Job.COURIER ? ", from " + folk.from + " carries " + Math.round(Arrays.stream(folk.load).sum()) : "");
         }
+        out.append("\nFreed: ").append(data.freed);
         if (data.request != null) {
             out.append("\nRequest: ").append(data.request);
         }

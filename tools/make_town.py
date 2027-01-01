@@ -35,6 +35,36 @@ CHIEFS = {
                "line_1": ("Le blé d'éclat pousse mieux quand on lui parle. Ne ris pas, essaie.", "Shard wheat grows better when you talk to it. Don't laugh, try it."),
                "line_2": ("Un jardin, c'est un pari : que quelqu'un sera là pour la récolte.", "A garden is a wager: that someone will be here for the harvest."),
                "line_3": ("Quand la faille s'assombrit, je rentre. Les plantes, elles, n'ont pas peur.", "When the rift darkens, I go in. The plants are not afraid.")}}
+# the crew the Creature keeps locked up (town/Captives): behind the bars, when the way opens, then once back in town
+CAPTIVES = {
+    "varga": {"captive": ("Quelqu'un ? Approche. Je suis Varga, capitaine de l'Albatros. Mes gens sont là, à côté. Commence par eux.", "Is someone there? Come closer. I am Varga, captain of the Albatros. My people are right here, beside me. Start with them."),
+              "released": ("Elle nous gardait pour plus tard. Comme on garde un livre. Viens me voir au village : il en manque encore six.", "She was saving us for later, the way one saves a book. Come and see me in the village: six are still missing."),
+              "intro_freed": ("J'ai compté en arrivant. Nous sommes trois. Il en manque six, et elle aime cacher ce qu'elle préfère. Prends ma longue-vue : ce verre a passé trop de nuits tourné vers la faille, il voit ce qu'elle dissimule.",
+                              "I counted as we came in. Three of us. Six are missing, and she likes to hide her favourites. Take my spyglass: that glass spent too many nights turned to the rift, it sees what she conceals.")},
+    "holt": {"captive": ("Ne force pas les barreaux. J'ai essayé. J'ai essayé longtemps.", "Don't force the bars. I tried. I tried for a long time."),
+             "released": ("De l'air. Bon. Montre-moi du bois, n'importe lequel, et dis-moi ce qu'il faut bâtir.", "Air. Good. Show me some wood, any wood, and tell me what needs building."),
+             "intro_freed": ("Holt, charpentier. Tu m'as sorti de là, alors je te dois un toit. Commençons par la scierie : sans bois, rien ne tiendra debout.", "Holt, carpenter. You got me out, so I owe you a roof. Let's start with the sawmill: without timber, nothing will stand.")},
+    "mira": {"captive": ("Tu as mangé, au moins ?", "Have you eaten, at least?"),
+             "released": ("Elle nous nourrissait, tu sais. Toujours le même plat. Je lui ferai payer celui-là en premier.", "She fed us, you know. Always the same dish. She will pay for that one first."),
+             "intro_freed": ("Mira. Je tenais les cuisines de l'Albatros. Donne-moi des murs et un toit, et les prochains qui rentrent trouveront une assiette chaude.", "Mira. I ran the galley of the Albatros. Give me walls and a roof, and the next ones home will find a hot plate.")},
+    "ferren": {"captive": ("Le mur a bougé ? Il ne bouge jamais, ce mur.", "Did the wall move? That wall never moves."),
+               "released": ("J'entendais l'eau derrière la pierre, et elle, qui frappait les cloches. Ma ceinture est toujours cousue. Mes graines aussi.", "I could hear the water behind the stone, and that thing striking the bells. My belt is still sewn shut. So are my seeds."),
+               "intro_freed": ("Salma Ferren. Montre-moi les jardins. J'ai promis à ces graines qu'elles verraient la lumière.", "Salma Ferren. Show me the gardens. I promised these seeds they would see the light.")},
+    "vale": {"captive": ("Je connais douze chemins pour sortir d'ici. Ils mènent tous ici.", "I know twelve ways out of here. They all lead back here."),
+             "released": ("Tu as porté le feu jusqu'en haut ? Alors je peux bien porter quelques caisses.", "You carried the fire all the way up? Then I can carry a few crates."),
+             "intro_freed": ("Idris Vale, coursier. Si quelque chose doit aller quelque part, c'est moi.", "Idris Vale, courier. If something has to get somewhere, I'm the one.")},
+    "reed": {"captive": ("Ce bruit, c'est toi ou c'est encore la machine ?", "That noise, is it you, or the machine again?"),
+             "released": ("Je l'écoutais se recharger, toutes les nuits. Le silence, c'est toi ? Merci.", "I listened to it recharge, every night. The silence, is that you? Thank you."),
+             "intro_freed": ("Edda Reed, bâtisseuse. J'ai eu le temps de penser à tout ce que je referais en mieux. Donne-moi une carrière et un établi.", "Edda Reed, builder. I had time to think of everything I would build better. Give me a quarry and a workbench.")},
+    "lowe": {"captive": ("Ne touche à rien ! Pardon. L'habitude.", "Don't touch anything! Sorry. Habit."),
+             "released": ("J'ai compté les reflets pour ne pas devenir fou. Il y en avait un de trop.", "I counted reflections to stay sane. There was one too many."),
+             "intro_freed": ("Percy Lowe. Je tiens des comptes et je lis le ciel. Il me faut un comptoir et un toit percé.", "Percy Lowe. I keep accounts and I read the sky. I need a counter and a roof with a hole in it.")},
+    "winter": {"captive": ("Baisse-toi. Ils reviennent toujours.", "Get down. They always come back."),
+               "released": ("Deux armées, et vous n'avez pas reculé. J'ai vu ça de ma cage. Il vous faut quelqu'un sur les murs.", "Two armies, and you did not step back. I saw it from my cage. You need someone on the walls."),
+               "intro_freed": ("June Winter. Je soigne les gens et je compte les ennemis. Rends-moi la tour et la chapelle, je m'occupe du reste.", "June Winter. I mend people and I count enemies. Give me the tower and the chapel, I will see to the rest.")},
+    "sorel": {"captive": ("Ne regarde pas en bas. Je l'ai fait pour nous deux.", "Don't look down. I did it for both of us."),
+              "released": ("Tu es monté jusqu'ici par l'air ? Il y a donc encore des marins.", "You came all the way up here through the air? Then there are still sailors."),
+              "intro_freed": ("Anton Sorel, gabier. Tant qu'il y a un quai, il y a un départ. Rends-moi le port.", "Anton Sorel, rigger. As long as there is a dock, there is a departure. Give me back the port.")}}
 LINES = {
     "thanks": ("Exactement ce qu'il me fallait. Tiens : %1$s x %2$s, c'est pour toi.", "Just what I needed. Here: %1$s x %2$s, for you."),
     "asks": ("Si tu trouves %1$s x %2$s, je t'en donne %3$s x %4$s.", "If you find %1$s x %2$s, I will give you %3$s x %4$s."),
@@ -65,6 +95,11 @@ JOURNAL = {
     "arrived_mira": ("%s a suivi l'odeur du bois coupé. Les cuisines ont quelqu'un.", "%s followed the smell of cut wood. The kitchens have someone."),
     "arrived_ferren": ("%s demande où est la terre. On lui montre les jardins.", "%s asks where the soil is. We show the gardens."),
     "arrived_vale": ("%s connaît tous les raccourcis. Les récoltes rentreront toutes seules, ou presque.", "%s knows every shortcut. The harvests will come in by themselves, or nearly."),
+    "freed_varga": ("%s est libre. La ville se réveille.", "%s is free. The town wakes up."), "freed_holt": ("%s est libre, sa hache avec lui.", "%s is free, axe and all."),
+    "freed_mira": ("%s est libre, et demande qui a faim.", "%s is free, and asks who is hungry."), "freed_ferren": ("%s était derrière un mur, au fond des récifs.", "%s was behind a wall, deep under the reefs."),
+    "freed_vale": ("%s était dans la montagne, sous le grand feu.", "%s was inside the mountain, under the great fire."), "freed_reed": ("%s était derrière un mur, sous la forêt.", "%s was behind a wall, under the forest."),
+    "freed_lowe": ("%s était derrière un mur, parmi les reflets.", "%s was behind a wall, among the reflections."), "freed_winter": ("%s a été relâchée au milieu de la bataille.", "%s was let go in the middle of the battle."),
+    "freed_sorel": ("%s était suspendu au-dessus du vide.", "%s was hanging over the void."),
     "heap_full": ("Plus de place pour les récoltes : %s. Quelqu'un doit les rapporter.", "No room left for the harvest: %s. Someone must bring it in."),
     "arrived_sailor": ("%s a vu nos lumières et nous rejoint.", "%s saw our lights and joins us."),
     "rebuilt": ("Rebâti : %s. On ne voit plus la ruine.", "Rebuilt: %s. The ruin is gone."),
@@ -78,9 +113,11 @@ WHY = {"airship_1": ("Il sera réparé quand le site de coupe, l'auberge et les 
        "top": ("Plus rien à réparer ici.", "Nothing left to repair here."), "running": ("Les travaux avancent.", "Works are under way."),
        "busy": ("Un seul chantier à la fois : l'autre doit finir.", "One building site at a time: the other must finish."), "chief_lumber": ("Il faut quelqu'un qui connaisse le bois. Le feu l'attirera.", "It takes someone who knows wood. The fire will draw them."),
        "chief_inn": ("Quelqu'un viendra quand la scierie tournera.", "Someone will come once the sawmill runs."), "chief_gardens": ("Quelqu'un viendra quand il y aura des lits.", "Someone will come once there are beds."),
+       **{f"held_{who}": (f"Impossible sans {short}.", f"Not without {short}.") for who, short in ((w, "Varga" if w == "varga" else n) for w, n in NAMES.items())},
        "inn_first": ("Il faut d'abord rouvrir l'auberge.", "The inn must reopen first."), "warehouse_first": ("La réserve est trop petite : répare d'abord l'entrepôt.", "The stores are too small: repair the warehouse first."), "attacked": ("Impossible tant que le quartier est menacé.", "Not while the district is under threat."),
        "missing": ("Il manque des matériaux dans la réserve.", "The stores are short of materials.")}
 NOTICES = {"town_rebuilt": ("Quartier réparé : %s", "District repaired: %s"), "town_airship_1": ("L'Albatros est réparé", "The Albatros is repaired"),
+           "town_freed": ("%s est libre", "%s is free"), "town_spyglass": ("Varga te prête sa longue-vue", "Varga lends you a spyglass"),
            "town_hungry": ("La ville a faim : la réserve est vide", "The town is hungry: the stores are empty"),
            "town_arrival": ("%s rejoint la ville", "%s joins the town"), "town_arrival_varga": ("%s est de retour : la table de la ville est au refuge", "%s is back: the town table is in the refuge"), "town_nobody": ("Personne ne tient encore le registre", "Nobody keeps the ledger yet"),
            "town_stored_wood": ("Bois mis en réserve : %s", "Timber stored: %s"), "town_stored_stone": ("Pierre mise en réserve : %s", "Stone stored: %s"), "town_stored_food": ("Vivres mis en réserve : %s", "Food stored: %s"),
@@ -190,6 +227,8 @@ def main():
         lang.update({f"{prefix}{k}": v if isinstance(v, tuple) else (v, v) for k, v in table.items()})
     put(f"resident.{NS}.", NAMES)
     for who, lines in CHIEFS.items():
+        put(f"resident.{NS}.{who}.", lines)
+    for who, lines in CAPTIVES.items():
         put(f"resident.{NS}.{who}.", lines)
     for key, lines in LINES.items():
         put(f"resident.{NS}.line.", {key: lines} if isinstance(lines[0], str) else {f"{key}_{i + 1}": line for i, line in enumerate(lines)})

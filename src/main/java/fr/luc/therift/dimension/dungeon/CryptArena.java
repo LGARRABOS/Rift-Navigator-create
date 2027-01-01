@@ -48,7 +48,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * then serve to break it (a golem's energy relights one, and it must be made to charge into it).
  */
 public final class CryptArena {
-    static final int X = 146, Z = 20, FLOOR = 7;
+    public static final int X = 146, Z = 20, FLOOR = 7;
     public static final int RADIUS = 24, COILS = 8;
     /** Stairwell (9 x 9 inside) and corridor. */
     private static final int WELL_X = 106, WELL_Z = 13, LANDING = 37;

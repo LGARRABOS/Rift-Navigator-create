@@ -8,6 +8,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import net.minecraft.core.BlockPos;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -87,6 +88,13 @@ final class TownData extends SavedData {
     final Map<String, double[]> piles = new HashMap<>();
     double morale = 50;
     boolean started, shortage;
+    /** Turned on by an operator ({@code /rift town open}). Without it the town sleeps: everything is kept, nothing moves. */
+    boolean open;
+    /** Crew members the players set free ({@link Captives}). */
+    final Set<String> freed = new LinkedHashSet<>();
+    /** Middle of the floor of the sky cage once it hangs there ({@link SkyCage}); kept by {@link #forget}, the blocks stay. */
+    @Nullable
+    BlockPos cage;
     int plan = PLAN;
     final Map<String, Site> sites = new HashMap<>();
     final List<Folk> folks = new ArrayList<>();
@@ -104,6 +112,11 @@ final class TownData extends SavedData {
 
     static TownData get(ServerLevel rift) {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(TownData::new, TownData::load, null), FILE);
+    }
+
+    /** The town is an end-game quest (Luc, 1 January 2027): it sleeps until the captain is set free, or an operator opens it. */
+    boolean isAwake() {
+        return open || freed.contains(Roster.CAPTAIN);
     }
 
     Site site(String id) {
@@ -141,6 +154,7 @@ final class TownData extends SavedData {
         started = shortage = false;
         sites.values().forEach(site -> site.level = 0);
         folks.clear();
+        freed.clear();
         yard = null;
         request = null;
         journal.clear();
@@ -158,6 +172,9 @@ final class TownData extends SavedData {
         data.morale = tag.getDouble("morale");
         data.started = tag.getBoolean("started");
         data.shortage = tag.getBoolean("shortage");
+        data.open = tag.getBoolean("open");
+        net.minecraft.nbt.NbtUtils.readBlockPos(tag, "cage").ifPresent(pos -> data.cage = pos);
+        tag.getList("freed", Tag.TAG_STRING).forEach(id -> data.freed.add(id.getAsString()));
         amounts(tag.getCompound("reserve"), data.reserve);
         final CompoundTag piles = tag.getCompound("piles");
         piles.getAllKeys().forEach(id -> amounts(piles.getCompound(id), data.pile(id)));
@@ -250,6 +267,11 @@ final class TownData extends SavedData {
         tag.putDouble("morale", morale);
         tag.putBoolean("started", started);
         tag.putBoolean("shortage", shortage);
+        tag.putBoolean("open", open);
+        tag.put("freed", strings(freed));
+        if (cage != null) {
+            tag.put("cage", net.minecraft.nbt.NbtUtils.writeBlockPos(cage));
+        }
         tag.put("reserve", amounts(reserve));
         final CompoundTag heaps = new CompoundTag();
         piles.forEach((id, pile) -> heaps.put(id, amounts(pile)));

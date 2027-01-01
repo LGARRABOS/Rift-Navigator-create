@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/guardian",
+  "display": {
+    "icon": {
+      "id": "therift:brass_grate"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.town_captives.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.town_captives.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/town_captives"
+      }
+    }
+  }
+}

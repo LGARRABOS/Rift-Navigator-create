@@ -49,6 +49,7 @@ final class TempleFlame {
 
     static void forget() {
         EMBERS.clear();
+        HearthFlame.forget();
     }
 
     static boolean carries(ServerPlayer player) {
@@ -78,6 +79,9 @@ final class TempleFlame {
 
     /** Click on a stand or a fire. False if it is not one. */
     static boolean use(ServerLevel level, TempleData data, ServerPlayer player, BlockPos pos) {
+        if (HearthFlame.use(level, player, pos)) {
+            return true;
+        }
         final BlockState state = level.getBlockState(pos);
         if (state.is(TempleContent.TORCH_STAND.get())) {
             stand(level, player, pos, state);
@@ -139,6 +143,12 @@ final class TempleFlame {
         Temple.sound(level, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1f, 0.8f);
     }
 
+    /** A fresh flame, in hand. */
+    static void take(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        equip(player);
+        kindle(level, player, pos);
+    }
+
     private static void kindle(ServerLevel level, ServerPlayer player, BlockPos pos) {
         final Float before = EMBERS.put(player.getUUID(), 1f);
         show(player, 1);
@@ -148,7 +158,7 @@ final class TempleFlame {
         }
     }
 
-    private static void refuse(ServerLevel level, BlockPos pos) {
+    static void refuse(ServerLevel level, BlockPos pos) {
         Temple.particles(level, ParticleTypes.SMOKE, Vec3.atCenterOf(pos).add(0, 0.3, 0), 6, 0.15, 0.01);
         Temple.sound(level, pos, SoundContent.PUZZLE_WRONG.get(), 0.6f, 0.9f);
     }
@@ -219,7 +229,7 @@ final class TempleFlame {
         EMBERS.keySet().removeIf(id -> !(level.getPlayerByUUID(id) instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator());
         for (UUID id : List.copyOf(EMBERS.keySet())) {
             final ServerPlayer player = (ServerPlayer) level.getPlayerByUUID(id);
-            float life = EMBERS.get(id) - (plan.clouds.contains(player.position()) ? 1f / CLOUDS : (player.isSprinting() ? RUNNING : 1f) / LIFE);
+            float life = EMBERS.get(id) - (HearthFlame.carries(player) ? HearthFlame.loss(player) : plan.clouds.contains(player.position()) ? 1f / CLOUDS : (player.isSprinting() ? RUNNING : 1f) / LIFE);
             if (player.isInWaterOrRain() || !holds(player)) {
                 // drowned, or torch thrown away
                 life = 0;

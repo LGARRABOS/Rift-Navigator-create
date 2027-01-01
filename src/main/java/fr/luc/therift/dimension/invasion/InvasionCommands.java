@@ -27,6 +27,7 @@ public final class InvasionCommands {
                 take.then(Commands.literal(attacker.getSerializedName()).then(quarter().executes(ctx -> say(ctx, Invasion.seize(rift(ctx), chosen(ctx), attacker)))));
             }
         }
+        start.then(Commands.literal("both").then(quarter().executes(ctx -> say(ctx, Invasion.both(rift(ctx), chosen(ctx))))));
         return Commands.literal("invasion").executes(ctx -> say(ctx, null))
                 .then(Commands.literal("status").executes(ctx -> say(ctx, null)))
                 .then(start).then(take)

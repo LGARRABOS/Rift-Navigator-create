@@ -21,12 +21,29 @@ public final class Roster {
             new Person("lowe", Job.WAREHOUSE), new Person("winter", Job.INN), new Person("ashe", Job.GARDENS), new Person("harrow", Job.BUILD),
             new Person("pike", Job.LUMBER), new Person("crane", Job.GARDENS));
 
+    /** Crew members the Creature keeps locked up, in the order they join the town once they are free ({@link Captives}); the others find their own way. */
+    public static final List<String> CAPTIVES = List.of(CAPTAIN, LUMBER, INN, GARDENS, COURIER, "reed", "lowe", "winter", "sorel");
+
     private Roster() {
     }
 
     @Nullable
     public static Person get(String id) {
         return ALL.stream().filter(p -> p.id.equals(id)).findFirst().orElse(null);
+    }
+
+    /** Who must be there before this district can be repaired, when the town is earned and not opened by a command. */
+    static String keeper(String quarter) {
+        return switch (quarter) {
+            case "lumber" -> LUMBER;
+            case "inn" -> INN;
+            case "gardens" -> GARDENS;
+            case "artisans", "quarry" -> "reed";
+            case "market", "observatory" -> "lowe";
+            case "watch", "chapel" -> "winter";
+            case "port" -> "sorel";
+            default -> CAPTAIN;
+        };
     }
 
     public static boolean chief(String id) {

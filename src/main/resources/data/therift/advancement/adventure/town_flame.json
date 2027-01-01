@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/town_captives",
+  "display": {
+    "icon": {
+      "id": "therift:temple_torch"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.town_flame.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.town_flame.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/town_flame"
+      }
+    }
+  }
+}

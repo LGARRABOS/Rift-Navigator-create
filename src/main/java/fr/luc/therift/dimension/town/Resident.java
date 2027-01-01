@@ -54,6 +54,8 @@ public final class Resident extends PathfinderMob {
     private int still, strike, retry;
     private Vec3 last = Vec3.ZERO;
     private final Set<BlockPos> doors = new HashSet<>();
+    /** Held or leaving: {@link Captives} moves him, not the town. */
+    boolean captive;
     /** Client: time of the last change of gesture, and of the last blow received. */
     public float changedAt, hurtAt = -100;
 
@@ -84,6 +86,10 @@ public final class Resident extends PathfinderMob {
 
     void become(String folk) {
         entityData.set(FOLK, folk);
+    }
+
+    void pose(String gesture) {
+        entityData.set(GESTURE, gesture);
     }
 
     public String folk() {
@@ -191,6 +197,12 @@ public final class Resident extends PathfinderMob {
         super.customServerAiStep();
         final ServerLevel level = (ServerLevel) level();
         if (order == null) {
+            if (captive && !getMoveControl().hasWanted()) {
+                final Player near = level.getNearestPlayer(this, 12);
+                if (near != null) {
+                    getLookControl().setLookAt(near);
+                }
+            }
             return;
         }
         if (!doors.isEmpty() && tickCount % 5 == 0) {

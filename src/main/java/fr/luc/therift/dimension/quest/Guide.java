@@ -8,6 +8,8 @@ import fr.luc.therift.dimension.reef.ReefDungeon;
 import fr.luc.therift.dimension.reef.ReefSite;
 import fr.luc.therift.dimension.rift.BiomeGaze;
 import fr.luc.therift.dimension.temple.Temple;
+import fr.luc.therift.dimension.town.Captives;
+import fr.luc.therift.dimension.town.HiddenRooms;
 import fr.luc.therift.dimension.town.Town;
 import fr.luc.therift.dimension.world.GiantIslands;
 import fr.luc.therift.dimension.world.RiftWorld;
@@ -24,6 +26,9 @@ import net.minecraft.server.level.ServerPlayer;
 public final class Guide {
     /** {@link GiantIslands} cells searched around the player: 8,000 blocks, the farthest measured over 3,000 seeds being at 6,600. */
     private static final int REACH = 4;
+
+    /** Inside a dungeon, the compass shows the hidden wall itself. */
+    private static final double CLOSE = 110;
 
     private Guide() {
     }
@@ -59,7 +64,41 @@ public final class Guide {
             });
             return forest == null ? null : new CompassGoal("forest", forest);
         }
-        return null;
+        return Captives.isQuestOn(level) ? captive(player, level) : null;
+    }
+
+    /** The end-game quest: who can be set free next. The village sends its own challenge, the compass has nothing to show for it. */
+    @Nullable
+    private static CompassGoal captive(ServerPlayer player, ServerLevel level) {
+        if (!Captives.isFree(level, "ferren")) {
+            final BlockPos reef = nearest(player, island -> {
+                final ReefSite site = ReefSite.of(island);
+                return site == null ? null : flatTo(player, site.cx(), site.cz()) < CLOSE && HiddenRooms.door(level, site) != null ? HiddenRooms.door(level, site)
+                        : BlockPos.containing(site.point(0, ReefDungeon.SURFACE + 2, -ReefDungeon.R - 5));
+            });
+            if (reef != null) {
+                return new CompassGoal("captive_reef", reef);
+            }
+        }
+        if (!Captives.isFree(level, "vale") && Temple.isForgeLit(level)) {
+            return new CompassGoal("captive_temple", Temple.entrance());
+        }
+        if (!Captives.isFree(level, "reed")) {
+            final BlockPos forest = nearest(player, island -> {
+                final DungeonSite site = DungeonSite.of(island);
+                return site == null ? null : flatTo(player, site.cx(), site.cz()) < CLOSE && HiddenRooms.door(level, site) != null ? HiddenRooms.door(level, site)
+                        : site.toWorld(ForestDungeon.TREE + 7, ForestDungeon.SURFACE + 1, ForestDungeon.TREE + 6);
+            });
+            if (forest != null) {
+                return new CompassGoal("captive_forest", forest);
+            }
+        }
+        final BlockPos cage = Captives.isFree(level, "sorel") ? null : Captives.cage(level);
+        return cage == null ? null : new CompassGoal("captive_sky", cage);
+    }
+
+    private static double flatTo(ServerPlayer player, int x, int z) {
+        return Math.hypot(player.getX() - x, player.getZ() - z);
     }
 
     @Nullable

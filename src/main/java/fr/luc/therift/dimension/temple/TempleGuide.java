@@ -88,7 +88,7 @@ final class TempleGuide {
         }
     }
 
-    private static void column(ServerLevel level, ServerPlayer p, BlockPos pos, int count, double speed, double seen) {
+    static void column(ServerLevel level, ServerPlayer p, BlockPos pos, int count, double speed, double seen) {
         final Vec3 at = Vec3.atCenterOf(pos);
         if (p.position().distanceTo(at) > seen) {
             return;

@@ -78,7 +78,7 @@
           "group": "village",
           "band": "village_forge",
           "x": 420,
-          "y": 318,
+          "y": 308,
           "main": true
         },
         {
@@ -87,8 +87,8 @@
           "kind": "t",
           "group": "village",
           "band": "village_forge",
-          "x": 690,
-          "y": 234,
+          "x": 780,
+          "y": 250,
           "from": [
             "adventure/forge"
           ]
@@ -99,8 +99,8 @@
           "kind": "t",
           "group": "village",
           "band": "village_forge",
-          "x": 690,
-          "y": 402,
+          "x": 600,
+          "y": 366,
           "from": [
             "adventure/forge"
           ]
@@ -111,12 +111,49 @@
           "kind": "c",
           "group": "village",
           "band": "village_forge",
-          "x": 960,
-          "y": 318,
+          "x": 1050,
+          "y": 340,
           "from": [
             "adventure/glider",
             "adventure/grapple"
           ]
+        },
+        {
+          "id": "adventure/town_captives",
+          "icon": "therift:brass_grate",
+          "kind": "g",
+          "group": "village",
+          "band": "village_crew",
+          "x": 425,
+          "y": 508,
+          "secret": true
+        },
+        {
+          "id": "adventure/town_room",
+          "icon": "therift:captain_spyglass",
+          "kind": "t",
+          "group": "village",
+          "band": "village_crew",
+          "x": 630,
+          "y": 508
+        },
+        {
+          "id": "adventure/town_flame",
+          "icon": "therift:temple_torch",
+          "kind": "t",
+          "group": "village",
+          "band": "village_crew",
+          "x": 835,
+          "y": 508
+        },
+        {
+          "id": "adventure/town_cage",
+          "icon": "therift:rigging_rope",
+          "kind": "t",
+          "group": "village",
+          "band": "village_crew",
+          "x": 1040,
+          "y": 508
         },
         {
           "id": "adventure/town_lumber",
@@ -124,8 +161,8 @@
           "kind": "t",
           "group": "village",
           "band": "village_town",
-          "x": 425,
-          "y": 566
+          "x": 405,
+          "y": 698
         },
         {
           "id": "adventure/town_inn",
@@ -133,8 +170,8 @@
           "kind": "t",
           "group": "village",
           "band": "village_town",
-          "x": 590,
-          "y": 566,
+          "x": 582,
+          "y": 698,
           "from": [
             "adventure/town_lumber"
           ]
@@ -145,8 +182,8 @@
           "kind": "t",
           "group": "village",
           "band": "village_town",
-          "x": 755,
-          "y": 566,
+          "x": 759,
+          "y": 698,
           "from": [
             "adventure/town_inn"
           ]
@@ -157,8 +194,8 @@
           "kind": "t",
           "group": "village",
           "band": "village_town",
-          "x": 920,
-          "y": 566,
+          "x": 936,
+          "y": 698,
           "from": [
             "adventure/town_inn"
           ]
@@ -169,8 +206,8 @@
           "kind": "g",
           "group": "village",
           "band": "village_town",
-          "x": 1085,
-          "y": 566,
+          "x": 1113,
+          "y": 698,
           "from": [
             "adventure/town_gardens"
           ]
@@ -181,8 +218,8 @@
           "kind": "t",
           "group": "village",
           "band": "village_town",
-          "x": 1250,
-          "y": 566
+          "x": 1285,
+          "y": 698
         },
         {
           "id": "adventure/reef_repelled",
@@ -191,7 +228,7 @@
           "group": "village",
           "band": "village_defence",
           "x": 400,
-          "y": 756
+          "y": 888
         },
         {
           "id": "adventure/forest_repelled",
@@ -200,7 +237,7 @@
           "group": "village",
           "band": "village_defence",
           "x": 605,
-          "y": 756
+          "y": 888
         },
         {
           "id": "adventure/crystal_repelled",
@@ -209,7 +246,7 @@
           "group": "village",
           "band": "village_defence",
           "x": 810,
-          "y": 756
+          "y": 888
         },
         {
           "id": "adventure/quarter_freed",
@@ -218,7 +255,16 @@
           "group": "village",
           "band": "village_defence",
           "x": 1015,
-          "y": 756
+          "y": 888
+        },
+        {
+          "id": "adventure/both_repelled",
+          "icon": "therift:invasion_graft",
+          "kind": "t",
+          "group": "village",
+          "band": "village_defence",
+          "x": 1220,
+          "y": 888
         },
         {
           "id": "adventure/reefs",
@@ -401,23 +447,30 @@
         {
           "id": "village_forge",
           "page": "village",
-          "y": 146,
-          "h": 344,
-          "w": 1335
+          "y": 180,
+          "h": 252,
+          "w": 1370
+        },
+        {
+          "id": "village_crew",
+          "page": "village",
+          "y": 450,
+          "h": 172,
+          "w": 1370
         },
         {
           "id": "village_town",
           "page": "village",
-          "y": 508,
+          "y": 640,
           "h": 172,
-          "w": 1335
+          "w": 1370
         },
         {
           "id": "village_defence",
           "page": "village",
-          "y": 698,
+          "y": 830,
           "h": 172,
-          "w": 1335
+          "w": 1370
         },
         {
           "id": "reefs_hermits",

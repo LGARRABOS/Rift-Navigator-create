@@ -110,6 +110,14 @@ public enum Attacker implements StringRepresentable {
         return defenders.stream().anyMatch(p -> !BiomeGaze.hasKey(p, GiantIslands.Kind.ABYSS)) ? CRYSTAL : null;
     }
 
+    /**
+     * The end-game quest (Luc, January 1st, 2027): every boss is beaten, the Creature itself sends its collection to take back those who were freed. The three
+     * of them in turn.
+     */
+    static Attacker sent(net.minecraft.util.RandomSource random) {
+        return values()[random.nextInt(values().length)];
+    }
+
     /** For a single defender; the first walker of each wave carries the graft. */
     List<Unit> wave(int number) {
         return switch (this) {

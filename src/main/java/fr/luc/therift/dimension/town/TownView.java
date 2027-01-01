@@ -33,6 +33,12 @@ public final class TownView {
         TAKING.clear();
     }
 
+    /** The town goes to sleep: nobody keeps its screen open. */
+    static void closeAll(ServerLevel level) {
+        level.players().stream().filter(p -> OPEN.contains(p.getUUID())).forEach(ServerPlayer::closeContainer);
+        clear();
+    }
+
     static void close(UUID player) {
         OPEN.remove(player);
     }
@@ -54,7 +60,7 @@ public final class TownView {
     static void open(ServerPlayer player) {
         TAKING.remove(player.getUUID());
         final TownData data = TownData.get(player.serverLevel());
-        if (!data.started) {
+        if (!data.started || !data.isAwake()) {
             NoticePayload.show(player, "town_nobody");
             return;
         }

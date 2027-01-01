@@ -121,6 +121,9 @@ public final class ItemContent {
             () -> new DistressBeaconItem(new Item.Properties().stacksTo(16))));
     public static final DeferredItem<RiftCompassItem> RIFT_COMPASS = tab(ITEMS.register("rift_compass",
             () -> new RiftCompassItem(new Item.Properties().stacksTo(1))));
+    /** Lent by the captain once she is free ({@code town/Captives}): it shows the walls that hide a cell. */
+    public static final DeferredItem<fr.luc.therift.dimension.town.SpyglassItem> CAPTAIN_SPYGLASS = tab(ITEMS.register("captain_spyglass",
+            () -> new fr.luc.therift.dimension.town.SpyglassItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant())));
     public static final DeferredItem<Item> REEF_FRAGMENT = simple("reef_fragment", fragment());
     public static final DeferredItem<Item> FOREST_FRAGMENT = simple("forest_fragment", fragment());
     public static final DeferredItem<Item> CRYSTAL_FRAGMENT = simple("crystal_fragment", fragment());

@@ -97,6 +97,9 @@ public final class TownDesk extends HorizontalDirectionalBlock implements Entity
     /** True: what the player was holding went to the reserve. */
     static boolean store(ServerPlayer player, BlockPos pos, ItemStack stack) {
         final TownData data = TownData.get(player.serverLevel());
+        if (!data.isAwake()) {
+            return false;
+        }
         for (Resource resource : Resource.values()) {
             final double paid = Town.deposit(data, resource, stack);
             if (paid > 0) {

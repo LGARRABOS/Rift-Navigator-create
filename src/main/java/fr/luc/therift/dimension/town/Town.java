@@ -38,7 +38,7 @@ import java.util.Map;
  */
 public final class Town {
     /** Town seconds: first arrival after Varga, then between two; between two requests, and patience of someone asking; convalescence. */
-    private static final int FIRST = 60, NEXT = 300, ASKS = 600, PATIENCE = 1500, HEALING = 780;
+    private static final int FIRST = 60, FREED_NEXT = 45, NEXT = 300, ASKS = 600, PATIENCE = 1500, HEALING = 780;
     /** Morale: per cycle, then at each event. */
     private static final double COOKED = 3, BEDDED = 2, HUNGRY = -8, RESTLESS = -3, VICTORY = 10, DEFEAT = -20, FREED = 15, KINDNESS = 2;
     private static final double GIFTED = 1.2;
@@ -84,6 +84,9 @@ public final class Town {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> TownView.close(event.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             Residents.clear();
+            Captives.clear();
+            HiddenRooms.clear();
+            SkyCage.clear();
             Builder.clear();
             TownView.clear();
         });
@@ -94,12 +97,31 @@ public final class Town {
     /** People live there, and the town can already be attacked: never before the gardens open (Luc, 29 December 2026). */
     public static boolean exposed(ServerLevel level, String quarter) {
         final TownData data = TownData.get(level);
-        return data.level("gardens") > 0 && data.level(quarter) > 0;
+        // earned as an end-game quest, the gardens come later: the first two districts are enough
+        return data.isAwake() && data.level(quarter) > 0 && (data.open ? data.level("gardens") > 0 : data.level("lumber") > 0 && data.level("inn") > 0);
     }
 
-    /** Raised again at least once; otherwise it is still only a ruin. */
+    /** False while the town sleeps: no people, no works, no services, no invasions. */
+    public static boolean isAwake(ServerLevel level) {
+        return TownData.get(level).isAwake();
+    }
+
+    /** Wakes the town up or puts it back to sleep. Whatever was rebuilt or stored is kept both ways. */
+    static void open(ServerLevel level, boolean open) {
+        final TownData data = TownData.get(level);
+        data.open = open;
+        data.setDirty();
+        if (!open) {
+            Residents.dismiss();
+            TownView.closeAll(level);
+        }
+        TheRift.LOGGER.info("Town {}", open ? "opened" : "closed");
+    }
+
+    /** Raised again at least once; otherwise, or while the town sleeps, it is still only a ruin. */
     public static boolean isRebuilt(ServerLevel level, String quarter) {
-        return TownData.get(level).level(quarter) > 0;
+        final TownData data = TownData.get(level);
+        return data.isAwake() && data.level(quarter) > 0;
     }
 
     /** Quarter the town can raise again, but still in ruins: its service does not exist (Luc, 31 December 2026). The other quarters always provide theirs. */
@@ -111,7 +133,7 @@ public final class Town {
     @Nullable
     public static BlockPos invitation(ServerPlayer player) {
         final TownData data = TownData.get(player.serverLevel());
-        return data.started && !data.read.containsKey(player.getUUID()) ? TownDesk.place(player.serverLevel()) : null;
+        return data.isAwake() && data.started && !data.read.containsKey(player.getUUID()) ? TownDesk.place(player.serverLevel()) : null;
     }
 
     /** Share of extra monsters: a rich town attracts. */
@@ -156,6 +178,7 @@ public final class Town {
     /** Adventure started afresh: nobody left, and the ruin returns. */
     public static void reset(ServerLevel level) {
         Residents.dismiss();
+        Captives.dismiss();
         Builder.clear();
         TownDesk.remove(level);
         TownData.get(level).forget();
@@ -173,11 +196,16 @@ public final class Town {
         if (level.getGameTime() % 10 == 4) {
             Stock.tick(level, data);
         }
-        Residents.tick(level, data);
+        if (data.isAwake()) {
+            Residents.tick(level, data);
+        }
+        Captives.tick(level);
+        HiddenRooms.tick(level);
+        SkyCage.tick(level, data);
         if (level.getGameTime() % 100 == 3) {
-            if (data.started) {
+            if (data.started && data.isAwake()) {
                 TownDesk.keep(level);
-            } else {
+            } else if (!data.started) {
                 TownDesk.remove(level);
             }
         }
@@ -190,6 +218,9 @@ public final class Town {
             if (data.started || data.seconds > 0) {
                 Invasion.reset(level);
             }
+            return;
+        }
+        if (!data.isAwake()) {
             return;
         }
         data.seconds++;
@@ -386,6 +417,10 @@ public final class Town {
             return;
         }
         final TownData data = TownData.get(level);
+        if (!data.isAwake()) {
+            NoticePayload.show(player, "town_nobody");
+            return;
+        }
         final double[] pile = data.pile(quarter);
         int taken = 0;
         for (Resource resource : Resource.values()) {
@@ -480,6 +515,9 @@ public final class Town {
             if (player.isSpectator() || !Invasion.inVillage(player)) {
                 continue;
             }
+            if (data.started) {
+                earned(player, "adventure/town_captives");
+            }
             for (String id : MARKED) {
                 if (data.level(id) > 0) {
                     earned(player, "adventure/town_" + id);
@@ -511,6 +549,10 @@ public final class Town {
         if (data.seconds < data.nextArrival) {
             return;
         }
+        if (!data.open) {
+            earned(level, data);
+            return;
+        }
         if (data.folk(Roster.LUMBER) == null) {
             welcome(level, data, Roster.LUMBER, Job.LUMBER);
             open(data, "lumber", 1);
@@ -527,6 +569,27 @@ public final class Town {
             return;
         }
         data.nextArrival = data.seconds + NEXT;
+    }
+
+    /** The end-game quest: whoever was set free comes home, then the sailors nobody had locked up, as long as there is a bed and food. */
+    private static void earned(ServerLevel level, TownData data) {
+        for (String id : Roster.CAPTIVES) {
+            final Roster.Person person = Roster.get(id);
+            if (data.freed.contains(id) && data.folk(id) == null && person != null) {
+                welcome(level, data, id, vacancy(data, person.gift()));
+                if (id.equals(Roster.LUMBER) && data.level("lumber") == 0 && data.yard == null) {
+                    open(data, "lumber", 1);
+                }
+                data.nextArrival = data.seconds + FREED_NEXT;
+                return;
+            }
+        }
+        if (data.level("inn") > 0 && data.folks.size() - 1 < beds(data).size() && data.reserve[Resource.FOOD.ordinal()] > data.folks.size()) {
+            Roster.ALL.stream().filter(p -> !Roster.CAPTIVES.contains(p.id()) && data.folk(p.id()) == null).findFirst().ifPresent(p -> {
+                welcome(level, data, p.id(), vacancy(data, p.gift()));
+                data.nextArrival = data.seconds + NEXT;
+            });
+        }
     }
 
     private static void welcome(ServerLevel level, TownData data, String id, Job job) {
@@ -645,6 +708,9 @@ public final class Town {
             case "gardens" -> Roster.GARDENS;
             default -> null;
         };
+        if (!data.open && data.folk(Roster.keeper(quarter)) == null) {
+            return "held_" + Roster.keeper(quarter);
+        }
         if (chief != null && data.folk(chief) == null) {
             return "chief_" + quarter;
         }

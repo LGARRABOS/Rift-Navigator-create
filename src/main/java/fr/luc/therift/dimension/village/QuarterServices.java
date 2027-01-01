@@ -158,7 +158,7 @@ public final class QuarterServices {
             posts(level, quarter);
             final boolean free = Invasion.isFree(level, quarter.id());
             if (quarter.service().equals(ORE)) {
-                if (free) {
+                if (free && !Town.isShut(level, quarter.id())) {
                     veins(level, data, quarter);
                 }
                 continue;

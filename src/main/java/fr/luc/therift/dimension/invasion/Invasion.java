@@ -11,6 +11,7 @@ import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.progress.Milestones;
 import fr.luc.therift.dimension.rift.RiftVoice;
 import fr.luc.therift.dimension.temple.Temple;
+import fr.luc.therift.dimension.town.Captives;
 import fr.luc.therift.dimension.town.Town;
 import fr.luc.therift.dimension.village.Quarter;
 import fr.luc.therift.dimension.village.QuarterServices;
@@ -94,6 +95,9 @@ public final class Invasion {
     /** Around the airship; the market and the quarry extend beyond it, hence {@link #inVillage}. */
     private static final double VILLAGE = 125;
     static final int MOST_PLAYERS = 4;
+    /** Whoever the attack of two biomes sets free once it is repelled, and the share of monsters the second one adds. */
+    private static final String CHALLENGED = "winter";
+    private static final double ALLIED = 0.6;
     /**
      * Extra monsters: per defender beyond the first, in the attack then among the guards; per dungeon beaten beyond what was
      * expected.
@@ -101,7 +105,7 @@ public final class Invasion {
     private static final double PER_PLAYER = 0.5, GUARDS_PER_PLAYER = 0.25, PER_DUNGEON = 0.1;
     private static final TicketType<BlockPos> TICKET = TicketType.create("therift_invasion", BlockPos::compareTo, 60);
 
-    private record Arrival(Attacker.Unit unit, boolean carrier, int rift) {
+    private record Arrival(Attacker.Unit unit, boolean carrier, int rift, Attacker kind) {
     }
 
     /** The attack in progress; not saved: stopping the server cancels it. */
@@ -110,6 +114,9 @@ public final class Invasion {
         final Attacker attacker;
         final long begins;
         final boolean forced;
+        /** The challenge of the village: another biome comes with the first one, through breaches of its own. */
+        @Nullable
+        Attacker ally;
         final Set<UUID> defenders = new HashSet<>();
         final Set<UUID> alive = new HashSet<>();
         /** Hunt: players already killed; last time each hunter was near a prey. */
@@ -260,7 +267,7 @@ public final class Invasion {
         final long now = level.getGameTime();
         if (now % 20 == 0) {
             Defenders.look(level, now);
-            if (!DimensionConfig.INVASION_ENABLED.get()) {
+            if (!isOn(level)) {
                 peace(level, data);
             }
         }
@@ -283,8 +290,14 @@ public final class Invasion {
         District.tick(level);
     }
 
+    /** Invasions belong to the town: none while it sleeps. */
+    private static boolean isOn(ServerLevel level) {
+        return DimensionConfig.INVASION_ENABLED.get() && Town.isAwake(level);
+    }
+
     /**
-     * Invasions turned off in the configuration, even in mid-game: the attack stops and the captured quarters are given back, without reward.
+     * Town asleep, or invasions turned off in the configuration, even in mid-game: the attack stops and the captured quarters are given back,
+     * without reward.
      */
     private static void peace(ServerLevel level, InvasionData data) {
         if (attack != null) {
@@ -301,7 +314,7 @@ public final class Invasion {
     }
 
     private static void watch(ServerLevel level, InvasionData data, long now) {
-        if (!DimensionConfig.INVASION_ENABLED.get() || level.getDifficulty() == Difficulty.PEACEFUL || !Temple.isForgeLit(level) || !QuarterServices.built(level)) {
+        if (!isOn(level) || level.getDifficulty() == Difficulty.PEACEFUL || !Temple.isForgeLit(level) || !QuarterServices.built(level)) {
             return;
         }
         final long gap = Math.round(DimensionConfig.INVASION_MINUTES.get() * 1200);
@@ -321,7 +334,8 @@ public final class Invasion {
             return;
         }
         rolled = cycle;
-        final Attacker attacker = Attacker.against(here);
+        final boolean quest = Captives.isQuestOn(level), both = quest && !Captives.isFree(level, CHALLENGED);
+        final Attacker attacker = both ? Attacker.REEF : quest ? Attacker.sent(level.random) : Attacker.against(here);
         if (attacker != null && level.random.nextDouble() < DimensionConfig.INVASION_CHANCE.get()) {
             final List<Quarter> free = new ArrayList<>(Quarter.all().stream().filter(q -> isFree(level, q.id()) && (attacker.hunts() ? Town.exposed(level, "gardens") : Town.exposed(level, q.id()))).toList());
             if (attacker.hunts()) {
@@ -331,6 +345,9 @@ public final class Invasion {
             }
             while (!free.isEmpty() && !begin(level, free.remove(attacker.hunts() ? 0 : level.random.nextInt(free.size())), attacker, left, false)) {
                 // island not up to date yet at this spot, or core walled in: another one
+            }
+            if (both && attack != null) {
+                attack.ally = Attacker.FOREST;
             }
         }
     }
@@ -512,20 +529,25 @@ public final class Invasion {
         crack(level, a);
         final boolean watched = QuarterServices.works(level, QuarterServices.LOOKOUT);
         QuarterServices.ring(level);
-        tell(level, watched ? "invasion_alert_side" : "invasion_alert", a.quarter.displayName());
+        tell(level, a.ally != null ? "invasion_alert_both" : watched ? "invasion_alert_side" : "invasion_alert", a.quarter.displayName());
         sound(level, a.quarter.heart(), SoundContent.REEF_GONG.get(), 8, 0.7f);
         InvasionMusic.alert(level, a.attacker, a.begins);
     }
 
     /** One more breach, in a clear spot from which one can come on foot, facing the street ({@link BreachSite}). */
     private static void crack(ServerLevel level, Attack a) {
+        // two biomes: one breach each, in turn
+        crack(level, a, a.ally != null && a.rifts.size() % 2 == 1 ? a.ally : a.attacker);
+    }
+
+    private static void crack(ServerLevel level, Attack a, Attacker kind) {
         final List<Vec3> taken = a.rifts.stream().map(InvasionRift::position).toList();
         BreachSite site = null;
         for (int least = NEAREST; least > 0 && site == null; least -= 12) {
             site = BreachSite.find(level, a.field.outskirts(least, FARTHEST), p -> Vec3.atBottomCenterOf(a.field.ahead(p, 12)), taken, level.random);
         }
         if (site != null) {
-            a.rifts.add(InvasionRift.crack(level, site.floor(), site.yaw(), a.attacker));
+            a.rifts.add(InvasionRift.crack(level, site.floor(), site.yaw(), kind));
             TheRift.LOGGER.info("Breche en {}, defaut {}", site.floor(), site.flaw());
         }
     }
@@ -544,6 +566,9 @@ public final class Invasion {
         if (a.rifts.isEmpty()) {
             crack(level, a);
         }
+        if (a.ally != null && a.rifts.size() < 2) {
+            crack(level, a);
+        }
         a.rifts.forEach(InvasionRift::open);
         final List<Attacker.Unit> units = a.attacker.wave(number);
         // the very first attack of a world is lighter
@@ -554,7 +579,13 @@ public final class Invasion {
             final Attacker.Unit unit = units.get(i % units.size());
             final boolean carrier = !a.attacker.hunts() && unit.walks() && given < carriers;
             given += carrier ? 1 : 0;
-            a.arriving.add(new Arrival(unit, carrier, i));
+            a.arriving.add(new Arrival(unit, carrier, i, a.attacker));
+        }
+        if (a.ally != null) {
+            final List<Attacker.Unit> others = a.ally.wave(number);
+            for (int i = 0, more = Math.max(2, (int) Math.round(size * ALLIED)); i < more; i++) {
+                a.arriving.add(new Arrival(others.get(i % others.size()), false, i, a.ally));
+            }
         }
         // the carrier comes out in the middle of its own
         for (int i = 0; !a.attacker.hunts() && i < carriers && a.arriving.size() > 2; i++) {
@@ -577,7 +608,8 @@ public final class Invasion {
             return;
         }
         final Arrival next = a.arriving.peek();
-        final InvasionRift rift = a.rifts.get(next.rift % a.rifts.size());
+        final List<InvasionRift> own = a.ally == null ? a.rifts : a.rifts.stream().filter(r -> r.kind() == next.kind).toList();
+        final InvasionRift rift = own.isEmpty() ? a.rifts.getFirst() : own.get(next.rift % own.size());
         if (next.unit.walks() && !a.swollen) {
             if (rift.ready()) {
                 rift.swell();
@@ -600,7 +632,7 @@ public final class Invasion {
             mob.moveTo(at.x, at.y, at.z, rift.getYRot(), 0);
         }
         Invader.enlist(mob, a.quarter.id(), a.attacker.hunts() ? Invader.Role.HUNTER : next.carrier ? Invader.Role.CARRIER : Invader.Role.FIGHTER, null);
-        Invader.strengthen(mob, a.attacker.excess(a.progress));
+        Invader.strengthen(mob, next.kind.excess(a.progress));
         if (level.addFreshEntity(mob)) {
             a.alive.add(mob.getUUID());
             if (near == null) {
@@ -734,11 +766,21 @@ public final class Invasion {
         TheRift.LOGGER.info("Invasion repoussee : {} contre {}", a.attacker, a.quarter.id());
         InvasionMusic.over(level, true);
         Town.repelled(level, a.quarter, a.attacker.hunts());
+        if (a.ally != null && !Captives.isFree(level, CHALLENGED)) {
+            // she was kept to watch: nobody is left to hold her
+            final BlockPos at = a.field.goal;
+            final BlockPos exit = BlockPos.betweenClosedStream(at.offset(-3, -1, -3), at.offset(3, 1, 3)).filter(p -> p.distManhattan(at) >= 3 && FlowField.standable(level, p))
+                    .map(BlockPos::immutable).findFirst().orElse(at);
+            Captives.release(level, CHALLENGED, at, net.minecraft.core.Direction.SOUTH, Vec3.atBottomCenterOf(exit));
+        }
         tell(level, "invasion_repelled", a.quarter.displayName());
         sound(level, a.quarter.heart(), SoundEvents.PLAYER_LEVELUP, 3, 0.7f);
         for (UUID id : a.defenders) {
             if (level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer player && player.isAlive() && player.level() == level && inVillage(player)) {
                 reward(level, player.blockPosition(), player, a.attacker, false);
+                if (a.ally != null) {
+                    Milestones.award(player, "adventure/both_repelled");
+                }
                 Milestones.award(player, "adventure/" + a.attacker.getSerializedName() + "_repelled");
             }
         }
@@ -888,7 +930,7 @@ public final class Invasion {
 
     static String status(ServerLevel level) {
         final InvasionData data = InvasionData.get(level);
-        final StringBuilder out = new StringBuilder(DimensionConfig.INVASION_ENABLED.get() ? "" : "Invasions are turned off in the config\n").append("Forge lit: ").append(Temple.isForgeLit(level)).append(", attacks so far: ").append(data.count)
+        final StringBuilder out = new StringBuilder(DimensionConfig.INVASION_ENABLED.get() ? "" : "Invasions are turned off in the config\n").append(Town.isAwake(level) ? "" : "The town is closed, so no invasions: /rift town open\n").append("Forge lit: ").append(Temple.isForgeLit(level)).append(", attacks so far: ").append(data.count)
                 .append(", last: ").append(data.last == 0 ? "never" : (level.getGameTime() - data.last) / 1200 + " min ago");
         final List<ServerPlayer> here = defenders(level), ready = Defenders.ready(level, here);
         out.append("\nDefenders: ").append(ready.size()).append(" ready of ").append(here.size()).append(" in the village, last dungeon ").append(Defenders.progress(ready));
@@ -914,6 +956,9 @@ public final class Invasion {
         if (!DimensionConfig.INVASION_ENABLED.get()) {
             return "Invasions are turned off: set invasions.enabled = true in config/therift-dimension-server.toml";
         }
+        if (!Town.isAwake(level)) {
+            return "The town is closed, so no invasions: run /rift town open first";
+        }
         if (attack != null) {
             return "An attack is already running on " + attack.quarter.id() + ": wait for its end, or /rift invasion stop";
         }
@@ -932,6 +977,16 @@ public final class Invasion {
         final String refusal = refusal(level, quarter);
         if (refusal == null) {
             begin(level, quarter, attacker, SHORT_ALERT, true);
+        }
+        return refusal;
+    }
+
+    /** Debug: the attack of two biomes. */
+    @Nullable
+    static String both(ServerLevel level, Quarter quarter) {
+        final String refusal = start(level, quarter, Attacker.REEF);
+        if (attack != null && refusal == null) {
+            attack.ally = Attacker.FOREST;
         }
         return refusal;
     }

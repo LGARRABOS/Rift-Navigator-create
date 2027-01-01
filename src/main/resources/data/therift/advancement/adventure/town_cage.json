@@ -1,0 +1,25 @@
+{
+  "parent": "therift:adventure/town_captives",
+  "display": {
+    "icon": {
+      "id": "therift:rigging_rope"
+    },
+    "title": {
+      "translate": "advancements.therift.adventure.town_cage.title"
+    },
+    "description": {
+      "translate": "advancements.therift.adventure.town_cage.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "therift:milestone",
+      "conditions": {
+        "id": "adventure/town_cage"
+      }
+    }
+  }
+}

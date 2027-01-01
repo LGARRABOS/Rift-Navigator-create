@@ -136,6 +136,10 @@ public final class Temple {
         return hasHeart(player) ? new CompassGoal("forge", plan.forge) : new CompassGoal("temple", plan.entrance);
     }
 
+    public static BlockPos entrance() {
+        return TempleLayout.get().entrance;
+    }
+
     /** The village forge is relit: the invasions can begin. */
     public static boolean isForgeLit(ServerLevel level) {
         return TempleData.get(level).has(FORGE);
@@ -164,7 +168,7 @@ public final class Temple {
 
     /** The torch does not leave the temple. */
     public static boolean lends(ServerLevel level, BlockPos pos) {
-        return RiftWorld.isRift(level) && TempleLayout.get().walls.has(pos) && active(TempleData.get(level));
+        return RiftWorld.isRift(level) && (TempleLayout.get().walls.has(pos) && active(TempleData.get(level)) || HearthFlame.lends(level, pos));
     }
 
     /** Walls and decor, unbreakable as long as the forge is cold; chests and players' blocks can be broken. */
@@ -174,7 +178,7 @@ public final class Temple {
         if (data.built && TempleLayout.get().shell.has(pos) && !TempleLayout.get().rooms.has(pos)) {
             return true;
         }
-        if (data.built && TempleReturn.holds(level, pos)) {
+        if (data.built && (HearthFlame.holds(level, pos) || TempleReturn.holds(level, pos))) {
             return true;
         }
         if (!TempleLayout.get().walls.has(pos)) {
@@ -459,6 +463,7 @@ public final class Temple {
         TempleReturn.tick(level, data);
         TempleTrials.tick(level, data);
         TempleGuide.tick(level, data);
+        HearthFlame.tick(level);
         TempleFlame.tick(level, data);
         plan.breaths.forEach(b -> breath(level, data, b));
         TempleOrdeal.tick(level, FIGHTS.get("descente"));

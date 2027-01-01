@@ -24,11 +24,13 @@ BANDS = {
         "aside": (570, 172, "À l'écart", "Off the path", dict(islet=(420, 628))),
     },
     "village": {
-        "forge": (146, 344, "La forge", "The forge", dict(forge=(420, 318), glider=(690, 234), grapple=(690, 402), sling=(960, 318))),
-        "town": (508, 172, "La ville revit", "The town comes back", dict(
-            town_lumber=(425, 566), town_inn=(590, 566), town_warehouse=(755, 566), town_gardens=(920, 566), town_rebuilt=(1085, 566), town_favor=(1250, 566))),
-        "defence": (698, 172, "Défendre le village", "Defending the village", dict(
-            reef_repelled=(400, 756), forest_repelled=(605, 756), crystal_repelled=(810, 756), quarter_freed=(1015, 756))),
+        "forge": (180, 252, "La forge", "The forge", dict(forge=(420, 308), glider=(780, 250), grapple=(600, 366), sling=(1050, 340))),
+        "crew": (450, 172, "L'équipage perdu", "The lost crew", dict(
+            town_captives=(425, 508), town_room=(630, 508), town_flame=(835, 508), town_cage=(1040, 508))),
+        "town": (640, 172, "La ville revit", "The town comes back", dict(
+            town_lumber=(405, 698), town_inn=(582, 698), town_warehouse=(759, 698), town_gardens=(936, 698), town_rebuilt=(1113, 698), town_favor=(1285, 698))),
+        "defence": (830, 172, "Défendre le village", "Defending the village", dict(
+            reef_repelled=(400, 888), forest_repelled=(605, 888), crystal_repelled=(810, 888), quarter_freed=(1015, 888), both_repelled=(1220, 888))),
     },
     "reefs": {
         "hermits": (374, 372, "Le lac et les Ermites", "The lake and the Hermits", dict(

@@ -1,5 +1,5 @@
 {
-  "parent": "therift:adventure/forge",
+  "parent": "therift:adventure/town_captives",
   "display": {
     "icon": {
       "id": "therift:rift_log"
