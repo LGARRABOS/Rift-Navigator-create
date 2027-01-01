@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/sawdust_0"
+      },
+      {
+        "model": "therift:block/sawdust_0",
+        "y": 90
+      },
+      {
+        "model": "therift:block/sawdust_0",
+        "y": 180
+      },
+      {
+        "model": "therift:block/sawdust_0",
+        "y": 270
+      },
+      {
+        "model": "therift:block/sawdust_1"
+      },
+      {
+        "model": "therift:block/sawdust_1",
+        "y": 90
+      },
+      {
+        "model": "therift:block/sawdust_1",
+        "y": 180
+      },
+      {
+        "model": "therift:block/sawdust_1",
+        "y": 270
+      },
+      {
+        "model": "therift:block/sawdust_2"
+      },
+      {
+        "model": "therift:block/sawdust_2",
+        "y": 90
+      },
+      {
+        "model": "therift:block/sawdust_2",
+        "y": 180
+      },
+      {
+        "model": "therift:block/sawdust_2",
+        "y": 270
+      }
+    ]
+  }
+}

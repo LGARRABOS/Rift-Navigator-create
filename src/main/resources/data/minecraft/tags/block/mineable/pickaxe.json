@@ -142,6 +142,23 @@
     "therift:swallowed_forest_bricks",
     "therift:swallowed_crystal_bricks",
     "therift:abyss_pillar_base",
-    "therift:abyss_pillar_capital"
+    "therift:abyss_pillar_capital",
+    "therift:engine_pipe",
+    "therift:engine_pipe_elbow",
+    "therift:engine_pipe_cap",
+    "therift:castaway_stove",
+    "therift:castaway_lamp",
+    "therift:castaway_hearth",
+    "therift:brass_instrument",
+    "therift:castaway_scale",
+    "therift:signal_lamp",
+    "therift:telescope_tube",
+    "therift:telescope_lens",
+    "therift:armillary_sphere",
+    "therift:propeller_gong",
+    "therift:weather_vane",
+    "therift:castaway_anvil",
+    "therift:castaway_grindstone",
+    "therift:sawmill_blade"
   ]
 }

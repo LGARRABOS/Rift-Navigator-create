@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PSP",
+    "SCS",
+    "PSP"
+  ],
+  "key": {
+    "P": {
+      "item": "therift:mist_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "C": {
+      "item": "therift:airship_canvas"
+    }
+  },
+  "result": {
+    "id": "therift:chart_rack",
+    "count": 2
+  }
+}

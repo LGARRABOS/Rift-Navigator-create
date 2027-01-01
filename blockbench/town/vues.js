@@ -1,21 +1,20 @@
-// La ville vue de haut pour l'ecran de gestion : la ruine, puis la ville avec chaque quartier a chaque niveau, d'apres les vrais blocs (tuiles et village/levels).
-//   node blockbench/town/vues.js <dossier du dessinateur : modele.js, mesh.js, photo.js, hors du depot> <sortie>, puis python blockbench/town/images.py <sortie>
+// La ville vue de haut pour l'ecran de gestion : la ruine, puis la ville avec chaque quartier repare, d'apres les vrais blocs (tuiles et village/levels).
+//   node --max-old-space-size=6000 blockbench/town/vues.js <dessinateur : blockbench/faille/rendu.js, chemins regles> <sortie> [quartier, airship ou ruine], puis python blockbench/town/images.py <sortie>
 'use strict';
-const fs=require('fs'),zlib=require('zlib'),path=require('path'),{execFileSync}=require('child_process');
-const R=path.join(__dirname,'../..'),V=path.resolve(process.argv[2]),OUT=path.resolve(process.argv[3]);fs.mkdirSync(OUT,{recursive:true});
+const fs=require('fs'),zlib=require('zlib'),path=require('path'),R=require(path.resolve(process.argv[2])),REPO=path.join(__dirname,'../..'),OUT=path.resolve(process.argv[3]);fs.mkdirSync(OUT,{recursive:true});
 // vue plus large que la ville : le terrain autour, pour qu'aucun quartier ne soit au bord de la coupe
-const L=require(R+'/tools/village/niveaux/lit.js'),M0=[60,0,20],O=L.O.map((v,i)=>v-M0[i]),S=[372,130,300],M=require(V+'/modele.js')(R),D=R+'/src/main/resources/data/therift/';
-const etat=s=>{const m=/^([^[]+)(?:\[(.*)\])?$/.exec(s);return[m[1],Object.fromEntries((m[2]||'').split(',').filter(Boolean).map(e=>e.split('=')))]};
-const chantier=(g,id,n)=>{const b=zlib.gunzipSync(fs.readFileSync(D+`village/levels/${id}_${n}.bin.gz`));let p=0;const i=()=>(p+=4,b.readInt32BE(p-4)),s=()=>(p+=2,b.readInt16BE(p-2)),pal=[];
- for(let k=i();k>0;k--){const l=b.readUInt16BE(p);p+=2;pal.push(etat(b.toString('utf8',p,p+l)));p+=l}
- for(let k=i();k>0;k--){const x=s()-O[0],y=s()-O[1],z=s()-O[2];s();const t=s();t<0?g.set(x,y,z,null):g.set(x,y,z,pal[t][0],pal[t][1])}};
-const vue=f=>[{f,p:[60+M0[0],330,420+M0[2]],t:[134+M0[0],36,112+M0[2]],ortho:112,w:2200,h:1300,clair:1}];
-const ruine=()=>L.ruine(D+'structure/crash_island',O,S);
-// de pres, pour l'avant et l'apres : cadre, bloc le plus bas dessine
-const B={lumber:[17,0,66,46],inn:[11,122,70,181],gardens:[52,24,97,87],warehouse:[0,184,48,220]};for(const b of Object.values(B)){b[0]+=M0[0];b[2]+=M0[0];b[1]+=M0[2];b[3]+=M0[2]}
-const pres=(id,f)=>{const b=B[id],cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2;return[{f,p:[cx+100,135,cz-70],t:[cx,50,cz],ortho:28,w:1000,h:800,clair:1}]};
-const photo=(g,nom,id)=>{const b=B[id];require(V+'/mesh.js')(g,M,V+'/ville_'+nom,b?{box:[b[0],20,b[1],b[2],130,b[3]],coupe:(x,y,z)=>y<38||id=='inn'&&((x-M0[0]-128)/80)**2+((z-M0[2]-114)/37)**2<1.12}:{});fs.writeFileSync(OUT+'/v.json',JSON.stringify((id?pres(id,OUT+'/'+nom+'.png'):vue(OUT+'/'+nom+'.png'))));execFileSync('node',['photo.js','ville_'+nom,OUT+'/v.json'],{cwd:V});for(const e of['bin','json','png'])fs.unlinkSync(V+`/ville_${nom}.${e}`);console.log(nom)};
-const choix=process.argv[4]; // un seul quartier, airship ou ruine
-if(!choix||choix=='ruine')photo(ruine(),'ruine');
-if(!choix||choix=='airship'){const g=ruine();for(const n of[1,2,3]){chantier(g,'airship',n);photo(g,'airship_'+n)}}
-for(const q of JSON.parse(fs.readFileSync(D+'village/town.json')).quarters)if(!choix||choix==q.id){const g=ruine();photo(g,`pres_${q.id}_0`,q.id);q.levels.forEach((_,k)=>{chantier(g,q.id,k+1);photo(g,`${q.id}_${k+1}`);photo(g,`pres_${q.id}_${k+1}`,q.id)})}
+const O=[480,60,250],S=[372,130,300],L=require(REPO+'/tools/village/niveaux/lit.js'),D=REPO+'/src/main/resources/data/therift/',{lire,etat}=require(REPO+'/tools/village/refonte.js');
+const base=L.ruine(D+'structure/crash_island',O,S),grille=()=>{const g=new R.Grid(...S);for(let y=0;y<S[1];y++)for(let z=0;z<S[2];z++)for(let x=0;x<S[0];x++){const n=base.name(x,y,z);if(n&&!/air$|structure_|light$|barrier/.test(n))g.set(x,y,z,n,base.props(x,y,z)||{})}return g};
+const chantier=(g,id)=>{for(const[x,y,z,,b]of lire(D+`village/levels/${id}_1.bin.gz`)){const[n,p]=b?etat(b):[null];g.set(x-O[0],y-O[1],z-O[2],n&&!/light$|air$/.test(n)?n:null,p)}};
+// vue sans perspective : la camera est tres loin
+const LOIN=9000,tire=(q,nom,p,t,demi,w,h)=>{const v=p.map((a,i)=>a-t[i]),l=Math.hypot(...v);const I=R.shoot(q,null,{eye:t.map((a,i)=>a+v[i]/l*LOIN),at:t,fov:Math.atan(demi/LOIN)*360/Math.PI,w,h,ss:2,fog:1e9,amb:.3,layer:1,skyC:[1.25,1.2,1.3]});fs.writeFileSync(OUT+`/${nom}.${I.w}x${I.h}.f32`,Buffer.from(I.d.buffer));console.log(nom)};
+const loin=(q,nom)=>tire(q,nom,[120,330,440],[194,36,132],112,2200,1300);
+const boites=Object.fromEntries(JSON.parse(fs.readFileSync(D+'village/quarters.json')).quarters.map(q=>[q.id,q.box]));
+// de pres : le quartier seul, sans ce qui le cache
+const pres=(g,nom,id)=>{const b=boites[id],x0=b[0]-O[0]-3,z0=b[2]-O[2]-3,x1=b[3]-O[0]+4,z1=b[5]-O[2]+4,cx=(x0+x1)/2,cz=(z0+z1)/2,cy=(b[1]+Math.min(b[4],b[1]+34))/2-O[1];
+ const k=new R.Grid(...S);k.pal=g.pal;k.ix=g.ix;for(let y=Math.max(0,b[1]-O[1]-4);y<S[1];y++)for(let z=Math.max(0,z0);z<Math.min(S[2],z1);z++)for(let x=Math.max(0,x0);x<Math.min(S[0],x1);x++){const X=x+O[0],Z=z+O[2];if(id!='airship'&&((X-668)/80)**2+((Z-384)/37)**2<1.12)continue;k.c[k.i(x,y,z)]=g.c[g.i(x,y,z)]}
+ tire(R.build(k),nom,[cx+100,cy+85,cz-(process.env.SUD?-70:70)],[cx,cy,cz],Math.max((x1-x0+z1-z0)*.25,18),960,600)};
+const choix=process.argv[4],veut=n=>!choix||choix.split(',').includes(n);
+if(veut('ruine'))loin(R.build(grille()),'ruine');
+if(veut('airship')){const g=grille();chantier(g,'airship');loin(R.build(g),'airship_1')}
+for(const id of Object.keys(boites))if(veut(id)){const g=grille();pres(g,`pres_${id}_0`,id);chantier(g,id);pres(g,`pres_${id}_1`,id);if(!process.env.PRES)loin(R.build(g),id+'_1')}

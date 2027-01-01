@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPI",
+    "DTD",
+    "D D"
+  ],
+  "key": {
+    "P": {
+      "item": "therift:mist_planks"
+    },
+    "D": {
+      "item": "therift:dusk_planks"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "T": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "result": {
+    "id": "therift:castaway_workbench",
+    "count": 1
+  }
+}

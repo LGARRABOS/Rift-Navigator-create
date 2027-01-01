@@ -67,26 +67,22 @@ JOURNAL = {
     "arrived_vale": ("%s connaît tous les raccourcis. Les récoltes rentreront toutes seules, ou presque.", "%s knows every shortcut. The harvests will come in by themselves, or nearly."),
     "heap_full": ("Plus de place pour les récoltes : %s. Quelqu'un doit les rapporter.", "No room left for the harvest: %s. Someone must bring it in."),
     "arrived_sailor": ("%s a vu nos lumières et nous rejoint.", "%s saw our lights and joins us."),
-    "opened": ("Ouvert : %s. On y travaille de nouveau.", "Open: %s. People work there again."), "rebuilt": ("Rebâti : %s. On ne voit plus la ruine.", "Rebuilt: %s. The ruin is gone."),
-    "airship_1": ("On balaie le pont arrière de l'Albatros. Il y aura une table, et des places autour.", "The aft deck of the Albatros is being swept. There will be a table, and seats around it."),
-    "airship_2": ("L'enveloppe est recousue, les rues sont éclairées. Les chefs ont leur cabine à bord.", "The envelope is sewn up, the streets are lit. The chiefs have cabins on board."),
-    "airship_3": ("L'Albatros brille comme au premier jour. Il ne volera pas. Personne ne demande à partir.", "The Albatros shines like the first day. It will not fly. Nobody asks to leave."),
+    "rebuilt": ("Rebâti : %s. On ne voit plus la ruine.", "Rebuilt: %s. The ruin is gone."),
+    "airship_1": ("L'enveloppe est recousue, les rues sont éclairées. L'Albatros ne volera plus, et personne ne demande à partir.", "The envelope is sewn up, the streets are lit. The Albatros will not fly again, and nobody asks to leave."),
     "works": ("Les travaux commencent : %s.", "Works begin: %s."), "hungry": ("La réserve est vide. On se couche sans souper.", "The stores are empty. We go to bed without supper."),
     "repelled": ("Attaque repoussée : %s. Personne n'a reculé.", "Attack repelled: %s. Nobody gave ground."), "hunt_over": ("Les chasseurs de cristal sont repartis bredouilles.", "The crystal hunters left empty-handed."),
     "lost": ("Quartier perdu : %s. Tout le monde est à l'abri.", "District lost: %s. Everyone is safe."), "freed": ("Quartier libéré : %s. On remet les lampes.", "District freed: %s. We put the lamps back."),
     "wounded": ("Un blessé, à l'abri : %s. Quelques jours de repos.", "Wounded and safe: %s. A few days of rest."), "asks": ("%1$s cherche : %2$s x %3$s.", "%1$s is looking for: %2$s x %3$s."),
     "creature_laugh": ("Une page que personne ici n'a écrite : « Écoute-les rire. Je les avais presque oubliés. »", "A page nobody here wrote: “Listen to them laugh. I had almost forgotten them.”")}
-WHY = {"airship_1": ("Il attend le retour de son équipage.", "It is waiting for its crew."),
-       "airship_2": ("Il sera réparé quand les trois premiers quartiers seront rouverts.", "It will be repaired once the first three districts are reopened."),
-       "airship_3": ("Il sera remis à neuf quand ces trois quartiers seront au niveau 2.", "It will be good as new once those three districts reach level 2."),
-       "top": ("Ce quartier ne peut pas monter plus haut pour l'instant.", "This district cannot go any higher for now."), "running": ("Les travaux avancent.", "Works are under way."),
+WHY = {"airship_1": ("Il sera réparé quand le site de coupe, l'auberge et les jardins le seront.", "It will be repaired once the lumber camp, the inn and the gardens are."),
+       "top": ("Plus rien à réparer ici.", "Nothing left to repair here."), "running": ("Les travaux avancent.", "Works are under way."),
        "busy": ("Un seul chantier à la fois : l'autre doit finir.", "One building site at a time: the other must finish."), "chief_lumber": ("Il faut quelqu'un qui connaisse le bois. Le feu l'attirera.", "It takes someone who knows wood. The fire will draw them."),
        "chief_inn": ("Quelqu'un viendra quand la scierie tournera.", "Someone will come once the sawmill runs."), "chief_gardens": ("Quelqu'un viendra quand il y aura des lits.", "Someone will come once there are beds."),
-       "inn_first": ("Il faut d'abord rouvrir l'auberge.", "The inn must reopen first."), "attacked": ("Impossible tant que le quartier est menacé.", "Not while the district is under threat."),
+       "inn_first": ("Il faut d'abord rouvrir l'auberge.", "The inn must reopen first."), "warehouse_first": ("La réserve est trop petite : répare d'abord l'entrepôt.", "The stores are too small: repair the warehouse first."), "attacked": ("Impossible tant que le quartier est menacé.", "Not while the district is under threat."),
        "missing": ("Il manque des matériaux dans la réserve.", "The stores are short of materials.")}
-NOTICES = {"town_opened": ("Quartier rouvert : %s", "District reopened: %s"), "town_rebuilt": ("Quartier rebâti : %s", "District rebuilt: %s"), "town_airship_2": ("L'Albatros est réparé", "The Albatros is repaired"), "town_airship_3": ("L'Albatros est remis à neuf", "The Albatros is good as new"),
+NOTICES = {"town_rebuilt": ("Quartier réparé : %s", "District repaired: %s"), "town_airship_1": ("L'Albatros est réparé", "The Albatros is repaired"),
            "town_hungry": ("La ville a faim : la réserve est vide", "The town is hungry: the stores are empty"),
-           "town_arrival": ("%s rejoint la ville", "%s joins the town"), "town_arrival_varga": ("%s est de retour : salle du conseil en haut du dirigeable", "%s is back: council hall up in the airship"), "town_nobody": ("Personne ne tient encore le registre", "Nobody keeps the ledger yet"),
+           "town_arrival": ("%s rejoint la ville", "%s joins the town"), "town_arrival_varga": ("%s est de retour : la table de la ville est au refuge", "%s is back: the town table is in the refuge"), "town_nobody": ("Personne ne tient encore le registre", "Nobody keeps the ledger yet"),
            "town_stored_wood": ("Bois mis en réserve : %s", "Timber stored: %s"), "town_stored_stone": ("Pierre mise en réserve : %s", "Stone stored: %s"), "town_stored_food": ("Vivres mis en réserve : %s", "Food stored: %s"),
            "town_carry": ("À rapporter à la réserve : %s", "Bring to the stores: %s"), "town_carry_none": ("Rien à emporter pour l'instant", "Nothing to carry for now"), "town_heap_full": ("Récoltes à rapporter : %s", "Harvest waiting: %s"),
            "town_store_full": ("La réserve est pleine : %s", "The stores are full: %s"),
@@ -103,11 +99,11 @@ SCREEN = {
     "no_rights_take": ("Seuls les gérants de la réserve peuvent y prendre.", "Only the keepers of the stores can take from them."), "no_warehouse": ("Rebâtis l'entrepôt pour garder davantage et pouvoir reprendre des matériaux.", "Rebuild the warehouse to keep more and take materials back."),
     "take_there": ("Pour reprendre des matériaux, va au registre de l'entrepôt.", "To take materials back, go to the warehouse ledger."), "good": ("Les travaux de la table du conseil sont payés avec cette réserve.", "Works ordered at the council table are paid from these stores."),
     "morale": ("Moral", "Morale"), "folks": ("Habitants %1$s / %2$s", "People %1$s / %2$s"), "dark_in": ("Sombre dans %s min", "Dark in %s min"), "calm_in": ("Calme dans %s min", "Calm in %s min"),
-    "ruin": ("En ruine", "In ruins"), "level": ("Niveau %s", "Level %s"), "to": ("Niveau %1$s vers %2$s", "Level %1$s to %2$s"), "today": ("Aujourd'hui", "Today"), "materials": ("Matériaux", "Materials"),
+    "ruin": ("En ruine", "In ruins"), "repaired": ("Réparé", "Repaired"), "today": ("Aujourd'hui", "Today"), "materials": ("Matériaux", "Materials"),
     "free": ("Ces travaux ne coûtent rien.", "These works cost nothing."), "yard": ("Au chantier : %s %%", "On site: %s%%"), "done_in": ("Fini dans", "Done in"), "minutes": ("%s min", "%s min"),
     "no_builder": ("Personne au chantier : il avance au ralenti.", "Nobody on site: progress is slow."), "no_rights": ("Seuls les gérants de la réserve lancent des travaux.", "Only the keepers of the stores can start works."),
     "stuck": ("Quelque chose gêne les travaux en %s", "Something blocks the works at %s"), "attacked": ("Quartier attaqué", "District under attack"), "taken": ("Quartier pris", "District taken"),
-    "later": ("Plus tard", "Later"), "closed": ("Personne n'est encore revenu pour ce quartier. Son service reste ouvert aux joueurs.", "Nobody has come back for this district yet. Its service stays open to players."),
+    "later": ("Plus tard", "Later"), "closed": ("Personne n'est encore revenu pour ce quartier.", "Nobody has come back for this district yet."),
     "calm": ("Phase calme", "Calm phase"), "dark": ("Phase sombre", "Dark phase"), "role_defend": ("Défend son quartier", "Defends their district"), "role_shelter": ("Se met à l'abri", "Takes shelter"),
     "role_captain": ("Fait rentrer tout le monde", "Brings everyone in"), "wounded": ("Se remet : %s min", "Recovering: %s min"), "change": ("Clic : changer de métier", "Click: change job"), "gift": ("Doué ici", "Gifted here"),
     "gift_for": ("Doué pour : %s", "Gifted for: %s"), "mouths": ("Chacun mange un vivre par cycle.", "Everyone eats one food per cycle."), "shortage": ("La ville a faim : tout ralentit.", "The town is hungry: everything slows down."),
@@ -122,15 +118,19 @@ GIVES = {"warehouse": ("la place", "storage"), "lumber": ("le bois", "timber"), 
          "market": ("les échanges", "trade"), "chapel": ("les soins", "care"), "observatory": ("les cartes", "charts")}
 SHORT = {"warehouse": ("ENTREPÔT", "WAREHOUSE"), "airship": ("ALBATROS", "ALBATROS"), "lumber": ("SITE DE COUPE", "LUMBER CAMP"), "inn": ("AUBERGE", "INN"), "gardens": ("JARDINS", "GARDENS"), "port": ("PORT", "HARBOR"), "quarry": ("CARRIÈRE", "QUARRY"), "artisans": ("ARTISANS", "CRAFTSMEN"), "watch": ("GUET", "WATCH"),
          "market": ("MARCHÉ", "MARKET"), "chapel": ("CHAPELLE", "CHAPEL"), "observatory": ("OBSERVATOIRE", "OBSERVATORY")}
-EFFECTS = {"airship_1": ("Le refuge, la salle du conseil et un poste de coursier, qui rapporte les récoltes. Il se répare tout seul quand la ville avance.", "The refuge, the council hall and a courier post, to bring the harvests in. It repairs itself as the town grows."),
-           "airship_2": ("Trois cabines pour les chefs, un second coursier, et tous les étages remis en état.", "Three cabins for the chiefs, a second courier, and every deck put right."),
-           "airship_3": ("Toile neuve, laiton poli : l'Albatros tel qu'il était avant la faille.", "New canvas, polished brass: the Albatros as it was before the rift."),
-           "lumber_1": ("Trois places de bûcheron, et du bois à rapporter à chaque cycle.", "Three woodcutting posts, and timber to bring in every cycle."),
-           "lumber_2": ("La scierie tourne : cinq places, deux fois plus de bois chacun.", "The sawmill runs: five posts, twice the timber each."),
-           "inn_1": ("Six lits et une cuisine : d'autres pourront rester.", "Six beds and a kitchen: others can stay."), "inn_2": ("Douze lits au lieu de six, et une place de plus en cuisine.", "Twelve beds instead of six, and one more kitchen post."),
-           "warehouse_1": ("Place pour 400 de chaque au lieu de 150. On peut y reprendre des matériaux.", "Room for 400 of each instead of 150. Materials can be taken back."),
-           "warehouse_2": ("Place pour 999 de chaque, et un second magasinier : les récoltes rendent plus.", "Room for 999 of each, and a second keeper: harvests yield more."),
-           "gardens_1": ("Trois places aux champs : de quoi nourrir la ville, une fois rapporté.", "Three field posts: enough to feed the town, once brought in."), "gardens_2": ("Cinq places, de meilleures récoltes, et de la toile.", "Five posts, better harvests, and canvas.")}
+EFFECTS = {"airship_0": ("Le refuge, des couchettes et un poste de coursier, qui rapporte les récoltes.", "The refuge, a few bunks and a courier post, to bring the harvests in."),
+           "airship_1": ("Il se répare tout seul : salle du conseil, cabines pour l'équipage et un second coursier.", "It repairs itself: council hall, cabins for the crew and a second courier."),
+           "lumber_1": ("La scierie tourne : cinq bûcherons, et du bois à rapporter à chaque cycle.", "The sawmill runs: five woodcutters, and timber to bring in every cycle."),
+           "inn_1": ("Des chambres et une cuisine : d'autres pourront rester. La marmite sert aussi les joueurs.", "Rooms and a kitchen: others can stay. The pot serves players too."),
+           "warehouse_1": ("Place pour 999 de chaque au lieu de 150, et deux magasiniers. On peut y reprendre des matériaux.", "Room for 999 of each instead of 150, and two keepers. Materials can be taken back."),
+           "gardens_1": ("Cinq jardiniers : des vivres et de la toile à rapporter, et des cultures plus rapides.", "Five gardeners: food and canvas to bring in, and faster crops."),
+           "quarry_1": ("Les filons rouvrent : du minerai à prendre à chaque cycle.", "The veins reopen: ore to take every cycle."),
+           "artisans_1": ("L'établi répare un objet abîmé pour chaque joueur, à chaque cycle.", "The workbench repairs one worn item for each player, every cycle."),
+           "market_1": ("Le comptoir reprend ses échanges avec les joueurs.", "The counter trades with players again."),
+           "chapel_1": ("Un centre de soins : les habitants blessés y sont couchés, et le bassin soigne les joueurs.", "A care centre: wounded townspeople rest here, and the basin heals players."),
+           "watch_1": ("Les guetteurs voient l'attaque venir plus tôt, et savent quel quartier est visé.", "The lookouts see attacks coming earlier, and know which district is the target."),
+           "port_1": ("Les quais rouvrent : des caisses repêchées à chaque cycle.", "The docks reopen: salvaged crates every cycle."),
+           "observatory_1": ("Prévoit les tempêtes et repère des ruines jamais vues.", "Forecasts storms and finds ruins nobody has seen.")}
 
 
 def residents():
@@ -200,6 +200,8 @@ def main():
     for i, code in enumerate(("fr_fr", "en_us")):
         path = ASSETS / f"lang/{code}.json"
         known = json.loads(path.read_text(encoding="utf-8"))
+        # les textes d'avant qui n'existent plus
+        known = {k: v for k, v in known.items() if not k.startswith((f"town.{NS}.", f"message.{NS}.town_"))}
         known.update({key: texts[i] for key, texts in lang.items()})
         write(path, known)
 

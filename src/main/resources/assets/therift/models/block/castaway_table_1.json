@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "therift:block/castaway_barrel_side",
+    "beam": "therift:block/castaway_crate_beam",
+    "drift": "therift:block/castaway_crate_planks",
+    "brass": "therift:block/castaway_brass",
+    "rope": "therift:block/rigging_rope",
+    "top": "therift:block/castaway_table_1",
+    "particle": "therift:block/castaway_table_0"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13.5,
+        0
+      ],
+      "to": [
+        16,
+        15.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.5,
+            16,
+            2.5
+          ],
+          "texture": "#top"
+        },
+        "south": {
+          "uv": [
+            0,
+            0.5,
+            16,
+            2.5
+          ],
+          "texture": "#top"
+        },
+        "east": {
+          "uv": [
+            0,
+            0.5,
+            16,
+            2.5
+          ],
+          "texture": "#top"
+        },
+        "west": {
+          "uv": [
+            0,
+            0.5,
+            16,
+            2.5
+          ],
+          "texture": "#top"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#top"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#top"
+        }
+      }
+    }
+  ]
+}

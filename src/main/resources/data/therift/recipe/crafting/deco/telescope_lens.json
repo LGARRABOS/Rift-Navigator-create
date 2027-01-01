@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "G",
+    "T"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "T": {
+      "item": "therift:telescope_tube"
+    }
+  },
+  "result": {
+    "id": "therift:telescope_lens",
+    "count": 1
+  }
+}

@@ -526,6 +526,12 @@ fixSlabs();
     console.log('ville :', maisons.length, 'maisons,', n, 'cases, bloc temoin', mv(carte.preuve.p).join(' '));
 }
 
+// ===== La ville et le dirigeable redessines (31 decembre 2026, choix de Luc ; tools/village/refonte.js) =====
+// Par-dessus les anciens dessins, dont dependent encore les quartiers des invasions et le chemin du temple.
+require('./village/refonte.js').ruine({
+    at: (x, y, z) => W.get(x, y, z), air: (x, y, z) => W.air(x, y, z), put: (x, y, z, n, p) => W.put(x, y, z, '!' + n, p, null),
+});
+
 // ===== Retouches de Luc faites a la main dans la ville (atelier) : posees en tout dernier, elles ont le dernier mot =====
 // Un fichier par envoi, tools/village/retouches/<date>.json, meme forme que tools/temple/retouches (positions du monde, tirees du releve.json).
 require('./temple/retouches.js')({

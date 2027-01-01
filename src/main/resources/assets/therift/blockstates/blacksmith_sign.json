@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,hang=wall": {
+      "model": "therift:block/blacksmith_sign_wall"
+    },
+    "facing=north,hang=ceiling": {
+      "model": "therift:block/blacksmith_sign_ceiling"
+    },
+    "facing=north,hang=line": {
+      "model": "therift:block/blacksmith_sign_line"
+    },
+    "facing=east,hang=wall": {
+      "model": "therift:block/blacksmith_sign_wall",
+      "y": 90
+    },
+    "facing=east,hang=ceiling": {
+      "model": "therift:block/blacksmith_sign_ceiling",
+      "y": 90
+    },
+    "facing=east,hang=line": {
+      "model": "therift:block/blacksmith_sign_line",
+      "y": 90
+    },
+    "facing=south,hang=wall": {
+      "model": "therift:block/blacksmith_sign_wall",
+      "y": 180
+    },
+    "facing=south,hang=ceiling": {
+      "model": "therift:block/blacksmith_sign_ceiling",
+      "y": 180
+    },
+    "facing=south,hang=line": {
+      "model": "therift:block/blacksmith_sign_line",
+      "y": 180
+    },
+    "facing=west,hang=wall": {
+      "model": "therift:block/blacksmith_sign_wall",
+      "y": 270
+    },
+    "facing=west,hang=ceiling": {
+      "model": "therift:block/blacksmith_sign_ceiling",
+      "y": 270
+    },
+    "facing=west,hang=line": {
+      "model": "therift:block/blacksmith_sign_line",
+      "y": 270
+    }
+  }
+}

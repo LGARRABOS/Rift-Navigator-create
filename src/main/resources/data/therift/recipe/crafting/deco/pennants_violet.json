@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R",
+    "X"
+  ],
+  "key": {
+    "R": {
+      "item": "therift:rigging_rope"
+    },
+    "X": {
+      "item": "therift:dyed_airship_canvas"
+    }
+  },
+  "result": {
+    "id": "therift:pennants_violet",
+    "count": 4
+  }
+}

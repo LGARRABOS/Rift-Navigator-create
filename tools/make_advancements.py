@@ -51,7 +51,7 @@ TABS["adventure"] = [
     A('town_warehouse', 'town_inn', 't', False, 'warehouse_ledger', (6, 7), "Chaque chose à sa place", "A Place for Everything",
       "Voir rouvrir l’entrepôt.", "See the warehouse reopen."),
     A('town_rebuilt', 'town_inn', 'g', False, 'town_desk', (7, 7), "Comme neuf", "Good as New",
-      "Voir un quartier rebâti au niveau 2.", "See a district rebuilt to level 2."),
+      "Voir toute la ville et l’Albatros réparés.", "See the whole town and the Albatros repaired."),
     A('town_favor', 'town_inn', 't', False, 'rift_berries', (7, 8), "Entre voisins", "Being Neighbourly",
       "Apporter à un habitant ce qu’il demande.", "Bring a townsperson what they ask for."),
     A('glider', 'forge', 't', False, 'rift_glider', (5, 0), "Tomber avec style", "Falling with Style",

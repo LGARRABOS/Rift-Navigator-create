@@ -1,0 +1,22 @@
+{
+  "parent": "therift:block/quay_winch",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        215,
+        0
+      ],
+      "translation": [
+        0.6,
+        0.6,
+        0
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.56
+      ]
+    }
+  }
+}

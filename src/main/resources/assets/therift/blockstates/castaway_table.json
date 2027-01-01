@@ -1,0 +1,91 @@
+{
+  "multipart": [
+    {
+      "apply": [
+        {
+          "model": "therift:block/castaway_table_0"
+        },
+        {
+          "model": "therift:block/castaway_table_1"
+        },
+        {
+          "model": "therift:block/castaway_table_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "therift:block/castaway_table_edge"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "therift:block/castaway_table_corner"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "therift:block/castaway_table_edge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "therift:block/castaway_table_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "therift:block/castaway_table_edge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "therift:block/castaway_table_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "therift:block/castaway_table_edge",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "therift:block/castaway_table_corner",
+        "y": 270
+      }
+    }
+  ]
+}

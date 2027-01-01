@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:airship_canvas"
+    }
+  },
+  "result": {
+    "id": "therift:airship_canvas_slab",
+    "count": 6
+  }
+}

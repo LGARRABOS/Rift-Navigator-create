@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CWC"
+  ],
+  "key": {
+    "C": {
+      "item": "therift:airship_canvas"
+    },
+    "W": {
+      "item": "therift:worn_airship_canvas"
+    }
+  },
+  "result": {
+    "id": "therift:canvas_rug",
+    "count": 6
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "therift:block/telescope_lens"
+    },
+    "facing=down": {
+      "model": "therift:block/telescope_lens",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "therift:block/telescope_lens",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "therift:block/telescope_lens",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "therift:block/telescope_lens",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "therift:block/telescope_lens",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

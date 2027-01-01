@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R R",
+    "PXP",
+    "PPP"
+  ],
+  "key": {
+    "R": {
+      "item": "therift:rigging_rope"
+    },
+    "P": {
+      "item": "therift:dusk_planks"
+    },
+    "X": {
+      "item": "therift:airship_canvas"
+    }
+  },
+  "result": {
+    "id": "therift:sailmaker_sign",
+    "count": 1
+  }
+}

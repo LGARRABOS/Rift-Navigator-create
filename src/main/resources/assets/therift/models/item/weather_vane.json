@@ -1,0 +1,22 @@
+{
+  "parent": "therift:block/weather_vane",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        125,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        0
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
+    }
+  }
+}

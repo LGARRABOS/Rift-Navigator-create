@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PBP",
+    "P P",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "therift:dusk_planks"
+    },
+    "B": {
+      "tag": "c:ingots/brass"
+    }
+  },
+  "result": {
+    "id": "therift:castaway_barrel",
+    "count": 2
+  }
+}

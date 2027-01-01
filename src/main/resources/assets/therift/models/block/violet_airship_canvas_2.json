@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "therift:block/violet_airship_canvas_2"
+  }
+}

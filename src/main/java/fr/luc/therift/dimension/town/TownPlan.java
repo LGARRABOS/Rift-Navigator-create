@@ -43,6 +43,8 @@ public final class TownPlan {
     }
 
     /**
+     * Un quartier n'a que deux etats, la ruine (0) et repare (1) : decision de Luc, 31 decembre 2026.
+     *
      * @param cost bois, pierre, vivres, metal, toile
      * @param work secondes de chantier pour un seul batisseur
      * @param yield ressource du quartier par ouvrier et par cycle ; {@code canvas} : toile en plus ; {@code store} : place pour chaque ressource
@@ -67,6 +69,7 @@ public final class TownPlan {
 
     private static volatile Map<String, List<Level>> sites = Map.of();
     private static volatile List<Hall> halls = List.of();
+    private static volatile List<Bed> refuge = List.of();
     /** Ou un quartier entasse ce qu'il produit. @param front d'ou on le prend */
     public record Pile(BoundingBox box, Spot front) {
     }
@@ -102,6 +105,11 @@ public final class TownPlan {
     @Nullable
     static Hall hall(int number) {
         return number < 1 || number > halls.size() ? null : halls.get(number - 1);
+    }
+
+    /** Couchettes du refuge, tant que le dirigeable est en ruine ; la derniere est celle de Varga. */
+    static List<Bed> refuge() {
+        return refuge;
     }
 
     /** Cases de l'entrepot, une par ressource, dans l'ordre de {@link Resource}. */
@@ -169,6 +177,7 @@ public final class TownPlan {
     private static void load(MinecraftServer server) {
         final Map<String, List<Level>> out = new LinkedHashMap<>();
         final List<Hall> ship = new ArrayList<>();
+        final List<Bed> bunks = new ArrayList<>();
         final List<BoundingBox> bays = new ArrayList<>();
         final Map<String, Pile> heaps = new LinkedHashMap<>();
         synchronized (TownPlan.class) {
@@ -180,6 +189,7 @@ public final class TownPlan {
                 final JsonObject hall = entry.getAsJsonObject();
                 ship.add(new Hall(spot(hall.getAsJsonArray("desk")), spot(hall.getAsJsonArray("captain")), spots(hall, "council"), beds(hall)));
             }
+            bunks.addAll(beds(all.getAsJsonArray("refuge")));
             for (JsonElement entry : all.getAsJsonArray("quarters")) {
                 final JsonObject quarter = entry.getAsJsonObject();
                 final List<Level> levels = new ArrayList<>();
@@ -197,10 +207,12 @@ public final class TownPlan {
             TheRift.LOGGER.error("Ville illisible : elle restera en ruine", e);
             out.clear();
             ship.clear();
+            bunks.clear();
             bays.clear();
             heaps.clear();
         }
         halls = List.copyOf(ship);
+        refuge = List.copyOf(bunks);
         stock = List.copyOf(bays);
         piles = Map.copyOf(heaps);
         sites = java.util.Collections.unmodifiableMap(out);
@@ -233,8 +245,12 @@ public final class TownPlan {
     }
 
     private static List<Bed> beds(JsonObject places) {
+        return beds(places.getAsJsonArray("beds"));
+    }
+
+    private static List<Bed> beds(JsonArray all) {
         final List<Bed> out = new ArrayList<>();
-        places.getAsJsonArray("beds").forEach(e -> out.add(new Bed(pos(e.getAsJsonArray(), 0), pos(e.getAsJsonArray(), 3))));
+        all.forEach(e -> out.add(new Bed(pos(e.getAsJsonArray(), 0), pos(e.getAsJsonArray(), 3))));
         return List.copyOf(out);
     }
 

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BPB",
+    "SLS",
+    "SSS"
+  ],
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "P": {
+      "item": "therift:engine_pipe"
+    },
+    "S": {
+      "item": "therift:cobbled_riftstone"
+    },
+    "L": {
+      "item": "minecraft:campfire"
+    }
+  },
+  "result": {
+    "id": "therift:castaway_hearth",
+    "count": 1
+  }
+}

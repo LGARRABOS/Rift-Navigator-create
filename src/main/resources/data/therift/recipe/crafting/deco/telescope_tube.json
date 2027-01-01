@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BLB",
+    "B B",
+    "BLB"
+  ],
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "L": {
+      "item": "minecraft:blue_dye"
+    }
+  },
+  "result": {
+    "id": "therift:telescope_tube",
+    "count": 4
+  }
+}

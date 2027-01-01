@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "therift:block/training_dummy"
+    },
+    "facing=north,half=upper": {
+      "model": "therift:block/training_dummy_upper"
+    },
+    "facing=east,half=lower": {
+      "model": "therift:block/training_dummy",
+      "y": 90
+    },
+    "facing=east,half=upper": {
+      "model": "therift:block/training_dummy_upper"
+    },
+    "facing=south,half=lower": {
+      "model": "therift:block/training_dummy",
+      "y": 180
+    },
+    "facing=south,half=upper": {
+      "model": "therift:block/training_dummy_upper"
+    },
+    "facing=west,half=lower": {
+      "model": "therift:block/training_dummy",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "therift:block/training_dummy_upper"
+    }
+  }
+}

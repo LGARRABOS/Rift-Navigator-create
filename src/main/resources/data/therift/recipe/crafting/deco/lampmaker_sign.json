@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R R",
+    "PXP",
+    "PPP"
+  ],
+  "key": {
+    "R": {
+      "item": "therift:rigging_rope"
+    },
+    "P": {
+      "item": "therift:dusk_planks"
+    },
+    "X": {
+      "item": "therift:castaway_lamp"
+    }
+  },
+  "result": {
+    "id": "therift:lampmaker_sign",
+    "count": 1
+  }
+}

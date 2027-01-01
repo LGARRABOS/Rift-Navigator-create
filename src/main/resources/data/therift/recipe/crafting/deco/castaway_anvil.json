@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    " P ",
+    "DDD"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "therift:engine_pipe"
+    },
+    "D": {
+      "item": "therift:dusk_planks"
+    }
+  },
+  "result": {
+    "id": "therift:castaway_anvil",
+    "count": 1
+  }
+}

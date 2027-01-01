@@ -27,6 +27,12 @@
     "therift:reef_dungeon_tile_stairs",
     "therift:smooth_reef_dungeon_stone_stairs",
     "therift:temple_stone_stairs",
-    "therift:temple_brass_trim_stairs"
+    "therift:temple_brass_trim_stairs",
+    "therift:airship_canvas_stairs",
+    "therift:worn_airship_canvas_stairs",
+    "therift:dyed_airship_canvas_stairs",
+    "therift:amber_airship_canvas_stairs",
+    "therift:teal_airship_canvas_stairs",
+    "therift:violet_airship_canvas_stairs"
   ]
 }

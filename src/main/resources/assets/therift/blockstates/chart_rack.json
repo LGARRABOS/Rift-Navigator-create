@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "therift:block/chart_rack_0"
+      },
+      {
+        "model": "therift:block/chart_rack_1"
+      },
+      {
+        "model": "therift:block/chart_rack_2"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "therift:block/chart_rack_0",
+        "y": 90
+      },
+      {
+        "model": "therift:block/chart_rack_1",
+        "y": 90
+      },
+      {
+        "model": "therift:block/chart_rack_2",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "therift:block/chart_rack_0",
+        "y": 180
+      },
+      {
+        "model": "therift:block/chart_rack_1",
+        "y": 180
+      },
+      {
+        "model": "therift:block/chart_rack_2",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "therift:block/chart_rack_0",
+        "y": 270
+      },
+      {
+        "model": "therift:block/chart_rack_1",
+        "y": 270
+      },
+      {
+        "model": "therift:block/chart_rack_2",
+        "y": 270
+      }
+    ]
+  }
+}

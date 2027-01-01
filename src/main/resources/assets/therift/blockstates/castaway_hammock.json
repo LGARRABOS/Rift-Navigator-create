@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,part=head": {
+      "model": "therift:block/castaway_hammock_head"
+    },
+    "facing=north,part=foot": {
+      "model": "therift:block/castaway_hammock_foot"
+    },
+    "facing=east,part=head": {
+      "model": "therift:block/castaway_hammock_head",
+      "y": 90
+    },
+    "facing=east,part=foot": {
+      "model": "therift:block/castaway_hammock_foot",
+      "y": 90
+    },
+    "facing=south,part=head": {
+      "model": "therift:block/castaway_hammock_head",
+      "y": 180
+    },
+    "facing=south,part=foot": {
+      "model": "therift:block/castaway_hammock_foot",
+      "y": 180
+    },
+    "facing=west,part=head": {
+      "model": "therift:block/castaway_hammock_head",
+      "y": 270
+    },
+    "facing=west,part=foot": {
+      "model": "therift:block/castaway_hammock_foot",
+      "y": 270
+    }
+  }
+}

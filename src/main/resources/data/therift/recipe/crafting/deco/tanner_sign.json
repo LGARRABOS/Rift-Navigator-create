@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R R",
+    "PXP",
+    "PPP"
+  ],
+  "key": {
+    "R": {
+      "item": "therift:rigging_rope"
+    },
+    "P": {
+      "item": "therift:dusk_planks"
+    },
+    "X": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "therift:tanner_sign",
+    "count": 1
+  }
+}

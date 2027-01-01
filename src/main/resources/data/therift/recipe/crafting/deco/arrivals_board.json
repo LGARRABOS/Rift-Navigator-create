@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "CKC",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "therift:dusk_planks"
+    },
+    "C": {
+      "item": "minecraft:coal"
+    },
+    "K": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "id": "therift:arrivals_board",
+    "count": 2
+  }
+}

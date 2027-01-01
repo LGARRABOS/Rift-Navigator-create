@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "therift:rift_ivy"
+    "therift:rift_ivy",
+    "therift:rope_ladder"
   ]
 }

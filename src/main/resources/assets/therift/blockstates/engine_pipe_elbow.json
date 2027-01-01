@@ -1,0 +1,53 @@
+{
+  "variants": {
+    "facing=north,turn=up": {
+      "model": "therift:block/engine_pipe_elbow"
+    },
+    "facing=north,turn=down": {
+      "model": "therift:block/engine_pipe_elbow",
+      "x": 180,
+      "y": 180
+    },
+    "facing=north,turn=side": {
+      "model": "therift:block/engine_pipe_elbow_side"
+    },
+    "facing=east,turn=up": {
+      "model": "therift:block/engine_pipe_elbow",
+      "y": 90
+    },
+    "facing=east,turn=down": {
+      "model": "therift:block/engine_pipe_elbow",
+      "x": 180,
+      "y": 270
+    },
+    "facing=east,turn=side": {
+      "model": "therift:block/engine_pipe_elbow_side",
+      "y": 90
+    },
+    "facing=south,turn=up": {
+      "model": "therift:block/engine_pipe_elbow",
+      "y": 180
+    },
+    "facing=south,turn=down": {
+      "model": "therift:block/engine_pipe_elbow",
+      "x": 180
+    },
+    "facing=south,turn=side": {
+      "model": "therift:block/engine_pipe_elbow_side",
+      "y": 180
+    },
+    "facing=west,turn=up": {
+      "model": "therift:block/engine_pipe_elbow",
+      "y": 270
+    },
+    "facing=west,turn=down": {
+      "model": "therift:block/engine_pipe_elbow",
+      "x": 180,
+      "y": 90
+    },
+    "facing=west,turn=side": {
+      "model": "therift:block/engine_pipe_elbow_side",
+      "y": 270
+    }
+  }
+}

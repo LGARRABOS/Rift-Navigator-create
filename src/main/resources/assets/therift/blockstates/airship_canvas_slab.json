@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "therift:block/airship_canvas_slab"
+    },
+    "type=top": {
+      "model": "therift:block/airship_canvas_slab_top"
+    },
+    "type=double": {
+      "model": "therift:block/airship_canvas_0"
+    }
+  }
+}

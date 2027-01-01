@@ -50,10 +50,9 @@ final class Builder {
     /** Vrai : les blocs suivent l'avancement ; faux : gene, trop loin d'un joueur, ou quartier attaque. */
     static void tick(ServerLevel level, TownData data) {
         final TownData.Site ship = data.site(TownPlan.AIRSHIP);
-        if (data.plan < TownData.PLAN) {
-            correct(level, data, ship);
-        }
-        if (ship.shown > ship.level || ship.shown == ship.level && ship.step > 0) {
+        if (ship.old) {
+            correct(level, data, ship, TownPlan.AIRSHIP);
+        } else if (ship.shown > ship.level || ship.shown == ship.level && ship.step > 0) {
             undo(level, data, ship, TownPlan.AIRSHIP);
         } else if (ship.shown < ship.level) {
             repair(level, data, ship);
@@ -61,7 +60,10 @@ final class Builder {
         for (String id : TownPlan.ids()) {
             final TownData.Site site = data.site(id);
             final TownData.Yard yard = data.yard != null && data.yard.quarter.equals(id) ? data.yard : null;
-            if (site.shown == site.level && site.step == 0 && yard == null || !Invasion.isFree(level, id) || attacked(id)) {
+            if (site.old && Invasion.isFree(level, id) && !attacked(id)) {
+                correct(level, data, site, id);
+            }
+            if (site.old || site.shown == site.level && site.step == 0 && yard == null || !Invasion.isFree(level, id) || attacked(id)) {
                 continue;
             }
             if (site.shown > site.level || site.shown == site.level && yard == null) {
@@ -105,7 +107,11 @@ final class Builder {
             }
             final BlockState now = level.getBlockState(c.pos());
             if (!now.is(c.to().getBlock()) || now.isAir() != c.to().isAir()) {
-                if (!yields(now, c.from(), works)) {
+                if (!yields(now, c.from(), works) && !(soil(now) && soil(c.to()))) {
+                    if (site.back) {
+                        site.step++;
+                        continue;
+                    }
                     if (OBSTACLES.put(id, c.pos()) == null) {
                         TheRift.LOGGER.info("Chantier de {} gene en {} par {}", id, c.pos().toShortString(), now.getBlock());
                     }
@@ -132,7 +138,7 @@ final class Builder {
         data.setDirty();
         if (yard == null && site.step >= all.size()) {
             dismantle(level, works);
-            site.scaffold = false;
+            site.scaffold = site.back = false;
             site.shown++;
             site.step = 0;
             TheRift.LOGGER.info("Quartier {} : blocs du niveau {} poses", id, site.shown);
@@ -173,41 +179,43 @@ final class Builder {
         }
     }
 
-    /** Un dirigeable repare d'apres d'anciens plans : seules les cases redessinees changent, jamais celles d'un joueur. Attend que tout soit charge. */
-    private static void correct(ServerLevel level, TownData data, TownData.Site ship) {
-        if (ship.shown > 0) {
-            final List<TownPlan.Change> all = TownPlan.works(level.getServer().getResourceManager(), TownPlan.AIRSHIP + "_fix", ship.shown).changes();
-            if (all.stream().map(c -> new net.minecraft.world.level.ChunkPos(c.pos())).distinct().anyMatch(c -> !RiftWorld.settled(level, c.x, c.z))) {
-                return;
-            }
-            // d'abord ce qui part : une banniere ou un tapis ne se pose que sur ce qui reste
-            for (boolean air : new boolean[]{true, false}) {
-                for (TownPlan.Change c : all) {
-                    final BlockState now = level.getBlockState(c.pos());
-                    if (c.to().isAir() == air && now.getBlock() == c.from().getBlock() && now != c.to() && !keeps(level, c.pos(), now)) {
-                        level.setBlock(c.pos(), c.to(), QUIET);
-                    }
+    /**
+     * Ce que la ville avait rebati d'apres d'anciens plans redevient la ruine d'aujourd'hui, puis le chantier normal remonte tout, sans rien demander.
+     * Jamais un bloc de joueur. Attend que toute la place soit chargee.
+     */
+    private static void correct(ServerLevel level, TownData data, TownData.Site site, String id) {
+        final List<TownPlan.Change> all = TownPlan.works(level.getServer().getResourceManager(), id, 0).changes();
+        if (all.stream().map(c -> new net.minecraft.world.level.ChunkPos(c.pos())).distinct().anyMatch(c -> !RiftWorld.settled(level, c.x, c.z))) {
+            return;
+        }
+        // d'abord ce qui part : une banniere ou un tapis ne se pose que sur ce qui reste
+        for (boolean air : new boolean[]{true, false}) {
+            for (TownPlan.Change c : all) {
+                final BlockState now = level.getBlockState(c.pos());
+                if (c.to().isAir() == air && (now.is(c.from().getBlock()) || soil(now) && soil(c.from())) && now != c.to() && !keeps(level, c.pos(), now)) {
+                    level.setBlock(c.pos(), c.to(), QUIET);
                 }
             }
-            ship.step = 0;
-            TheRift.LOGGER.info("Dirigeable : {} cases redessinees au palier {}", all.size(), ship.shown);
         }
-        data.plan = TownData.PLAN;
+        site.shown = site.step = 0;
+        site.scaffold = site.old = false;
+        site.back = true;
         data.setDirty();
+        TheRift.LOGGER.info("Ville : {} remis a la ruine d'aujourd'hui, {} etats connus", id, all.size());
     }
 
     /** La mise a jour de l'ile a remis la ruine par endroits : ce que la ville avait rebati revient. Les blocs des joueurs restent. */
     static void again(ServerLevel level, TownData data) {
         for (Map.Entry<String, TownData.Site> entry : data.sites.entrySet()) {
             final Map<BlockPos, BlockState> ruin = new HashMap<>(), town = new HashMap<>();
-            for (int n = 1; n <= entry.getValue().shown; n++) {
+            for (int n = 1; !entry.getValue().old && n <= entry.getValue().shown; n++) {
                 for (TownPlan.Change c : TownPlan.works(level.getServer().getResourceManager(), entry.getKey(), n).changes()) {
                     ruin.putIfAbsent(c.pos(), c.from());
                     town.put(c.pos(), c.to());
                 }
             }
             town.forEach((pos, state) -> {
-                if (RiftWorld.settled(level, pos.getX() >> 4, pos.getZ() >> 4) && level.getBlockState(pos) == ruin.get(pos) && !level.getBlockState(pos).hasBlockEntity()) {
+                if (RiftWorld.settled(level, pos.getX() >> 4, pos.getZ() >> 4) && (level.getBlockState(pos).is(ruin.get(pos).getBlock()) || soil(level.getBlockState(pos)) && soil(ruin.get(pos))) && !keeps(level, pos, level.getBlockState(pos))) {
                     level.setBlock(pos, state, QUIET);
                 }
             });
@@ -255,7 +263,7 @@ final class Builder {
 
     /** Ce bloc laisse-t-il la place ? Le decor de la ville, une plante, une case vide : oui. */
     private static boolean yields(BlockState now, BlockState from, TownPlan.Works works) {
-        return now.isAir() || now.is(from.getBlock()) || now.canBeReplaced() || now.getBlock() instanceof CropBlock || soil(now) && soil(from)
+        return now.isAir() || now.is(from.getBlock()) || now.canBeReplaced() || now.is(TownContent.STOCK.get()) || now.getBlock() instanceof CropBlock || soil(now) && soil(from)
                 || works.scaffold().stream().anyMatch(s -> s.to().is(now.getBlock()));
     }
 
@@ -280,7 +288,7 @@ final class Builder {
     /** Ce que la ville a maintenant dans ce quartier, par-dessus la ruine des tuiles : les invasions ne changent et ne rendent que cela. */
     static void overlay(ServerLevel level, TownData data, Quarter quarter, Map<BlockPos, BlockState> tiles) {
         final TownData.Site site = data.sites.get(quarter.id());
-        for (int n = 1; site != null && n <= site.shown + 1 && n <= TownPlan.top(quarter.id()); n++) {
+        for (int n = 1; site != null && !site.old && n <= site.shown + 1 && n <= TownPlan.top(quarter.id()); n++) {
             final List<TownPlan.Change> all = TownPlan.works(level.getServer().getResourceManager(), quarter.id(), n).changes();
             for (TownPlan.Change c : all.subList(0, n <= site.shown ? all.size() : Math.min(site.step, all.size()))) {
                 if (!quarter.contains(c.pos())) {

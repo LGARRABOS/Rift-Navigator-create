@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/castaway_stool_0"
+      },
+      {
+        "model": "therift:block/castaway_stool_0",
+        "y": 90
+      },
+      {
+        "model": "therift:block/castaway_stool_1"
+      },
+      {
+        "model": "therift:block/castaway_stool_1",
+        "y": 90
+      },
+      {
+        "model": "therift:block/castaway_stool_2"
+      },
+      {
+        "model": "therift:block/castaway_stool_2",
+        "y": 90
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/castaway_scale"
+    },
+    "facing=east": {
+      "model": "therift:block/castaway_scale",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/castaway_scale",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/castaway_scale",
+      "y": 270
+    }
+  }
+}

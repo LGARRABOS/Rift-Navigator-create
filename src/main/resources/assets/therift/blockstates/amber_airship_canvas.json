@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "therift:block/amber_airship_canvas_0",
+        "weight": 3
+      },
+      {
+        "model": "therift:block/amber_airship_canvas_1",
+        "weight": 3
+      },
+      {
+        "model": "therift:block/amber_airship_canvas_2",
+        "weight": 1
+      }
+    ]
+  }
+}

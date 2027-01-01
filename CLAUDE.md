@@ -390,6 +390,11 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
   sud-ouest, quai à l'est ; 17 coffres ; sentier de l'aire en blocs du mod. Visible seulement là où l'île n'est pas encore générée.
   Toile de l'enveloppe : `content/VillageContent` (`airship_canvas`, `worn_airship_canvas`, variantes au hasard, brûle comme la laine, pas de
   recette), ressources par `tools/make_village.py`, textures `blockbench/village`. Seules 17 tuiles changent ; les autres ne diffèrent que par l'ordre de leur palette.
+  **Blocs de la ville des naufragés (31 décembre 2026, 74 blocs validés par Luc sur captures en jeu)** : `content/RiggingContent` (toile, gréement, mobilier,
+  intérieurs, guet et observatoire, artisans et port, scierie), ressources par `tools/make_rigging.py`, textures par `blockbench/village/{toile,greement,mobilier,interieurs,guet,artisans,scierie}.py`
+  (enseignes : dessins en caractères dans `emblemes.py`, relief compris). `sawmill_blade` : un bloc posé au centre, dessin de 3 x 3. Blocs de
+  deux de haut (`TallFurnitureBlock`) : poser `half=lower` et `half=upper` dans une structure. Vérifié au serveur et avec un vrai client dans le cloud (poses,
+  clics, 75 recettes, sommeil). Pas essayé : feu, habitants dans les couchettes, son du gong.
   Vérifié au serveur (monde neuf) : pose, coffres et butin, condensateur, mort puis réapparition dans le refuge, rien qui tombe après
   12 000 ticks, tous les lieux accessibles à pied. Outils de maquette et de test hors du dépôt : `C:\Users\garra\work\rift-village` (`essai.js`,
   `vues.js`, `marche.js`, `tv.py`, `monde.py`, `compare.js`).
@@ -772,10 +777,21 @@ vers des **ancres dimensionnelles** posées au sol ; le vaisseau traverse et res
       `niveaux.js`, signalée par `ServiceSigns`. Un clic les met dans le sac, puis on les dépose à la table ou à l'entrepôt. Nouveau quartier qui produit = l'ajouter là.
     - `Courier`, métier de l'Albatros (un, deux au deuxième palier) : Idris Vale arrive après Mira, va au tas le plus gros (8 au moins), porte 32 au plus à l'entrepôt, ou à la table tant qu'il est en ruine.
     - Un chef bâtisseur prend son poste dès que son quartier ouvre. Carte de la ville élargie (`vues.js`, `images.py`) : l'entrepôt était coupé par le bord et caché par la frise.
-    - **À venir, demande de Luc : la chapelle deviendra un centre de soins** quand ce quartier sera refait (blessés soignés là plutôt qu'au lit). Le bâtiment est dessiné par le fil de la refonte visuelle.
+  - **Ville et dirigeable redessinés (1er janvier 2027, demande de Luc, dessins validés par lui sur images ; vérifiés au serveur sur un monde neuf et un monde déjà exploré, et vus avec un vrai client dans le cloud, pas encore joués par
+    lui ; 74 nouveaux blocs, donc même jar pour tous ; monde déjà exploré : `/rift temple build` à relancer)**, remplace ce qui la contredit plus haut (niveaux 1 et 2, trois paliers de l'Albatros, cabines, champs hors des jardins) :
+    - **Deux états seulement, la ruine et le réparé** (choix de Luc), pour les 11 quartiers et le dirigeable. Coûts et durées dans `tools/village/niveaux.js` (écrits dans `town.json`) ; tout ce qui dépasse 150 demande d'abord l'entrepôt. L'Albatros se répare seul et
+      gratuitement une fois le site de coupe, l'auberge et les jardins refaits. Quartier en ruine = aucun service. Progrès `town_rebuilt` : tout réparé.
+    - **Règles de Luc pour la ville** : seulement des blocs du mod ; aspect bâti par des naufragés, jamais trop neuf ; champs dans le quartier des jardins seulement ; enveloppe d'origine gardée, nez réparé en toile violette et crème.
+    - La chapelle est le centre de soins : les blessés s'y reposent (lits `places`).
+    - Dessins dans `tools/village/refonte/` : `ruine.bin.gz` (posé à la fin de `make_island.js`), `repare.bin.gz` (découpé par quartier par `niveaux.js`), `places.json` ; lus par `refonte.js`. Les grilles et scripts qui les ont faits
+      sont dans `/mnt/project-files/ville-fable/sources`. Après une retouche : `make_island.js` et `temple_update.js` si la ruine change, puis `niveaux.js`, `relief.js`, `make_waking_chart.js`, `vues.js` et `images.py`.
+    - Monde d'avant : ce qui était réparé selon les anciens dessins (`TownData.Site.old`, fichiers `<id>_0.bin.gz`, écrits par `anciens.js`) revient une fois à la ruine d'aujourd'hui, puis se reconstruit seul et gratuitement (`Site.back` :
+      une case occupée est laissée). **Prochaine retouche d'un dessin : garder les anciens de la même façon et monter `TownData.PLAN`.**
+    - **Piège** : `Builder.again` compare les blocs, pas leurs états, et remplace aussi les blocs à entité sans contenu, sinon des couchettes de la ruine restaient dans la ville réparée.
+    - Vérifié : les 11 quartiers jusqu'au bout et comparés bloc par bloc au dessin, nuit, quartier pris puis rendu, remise à neuf ; 3 ms par tick. Pas vérifié : plusieurs vrais joueurs, sons, dosage des prix.
   - Debug : `/rift town status|hurry <s>|give <ressource> <n>|start <quartier>|reset|rights …`. `/rift invasion reset` remet aussi la ville à neuf (le hub de test l'appelle déjà).
   - Vérifié : arrivées, chantiers, nuits dans les lits, redémarrage, attaque perdue puis quartier rendu, chasse, demande payée, remise à neuf (ruine rendue), mise à jour de l'île ; 2 à 7 ms par tick. Pas vérifié : plusieurs vrais joueurs,
-    équilibre des coûts sur une vraie partie, sons (provisoires). Restent les sept autres quartiers, le port et les expéditions, les niveaux 3 et 4.
+    équilibre des coûts sur une vraie partie, sons (provisoires). Restent les expéditions du port.
 - Config serveur : `config/therift-server.toml` (l'ancien `riftnavigator-server.toml` n'est plus lu). Propriété de dev
   `therift.testCommands`.
 

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "therift:block/engine_pipe"
+    },
+    "axis=z": {
+      "model": "therift:block/engine_pipe",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "therift:block/engine_pipe",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

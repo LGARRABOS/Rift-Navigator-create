@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,half=lower": {
+      "model": "therift:block/armillary_sphere"
+    },
+    "facing=north,half=upper": {
+      "model": "therift:block/armillary_sphere_upper"
+    },
+    "facing=east,half=lower": {
+      "model": "therift:block/armillary_sphere",
+      "y": 90
+    },
+    "facing=east,half=upper": {
+      "model": "therift:block/armillary_sphere_upper"
+    },
+    "facing=south,half=lower": {
+      "model": "therift:block/armillary_sphere",
+      "y": 180
+    },
+    "facing=south,half=upper": {
+      "model": "therift:block/armillary_sphere_upper"
+    },
+    "facing=west,half=lower": {
+      "model": "therift:block/armillary_sphere",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "therift:block/armillary_sphere_upper"
+    }
+  }
+}

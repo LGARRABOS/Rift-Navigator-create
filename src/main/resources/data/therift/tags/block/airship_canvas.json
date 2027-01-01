@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "therift:airship_canvas",
-    "therift:worn_airship_canvas"
+    "therift:worn_airship_canvas",
+    "therift:dyed_airship_canvas",
+    "therift:amber_airship_canvas",
+    "therift:teal_airship_canvas",
+    "therift:violet_airship_canvas"
   ]
 }

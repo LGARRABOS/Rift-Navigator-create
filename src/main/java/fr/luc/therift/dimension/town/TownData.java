@@ -22,8 +22,8 @@ import java.util.UUID;
 final class TownData extends SavedData {
     private static final String FILE = "therift_town";
     private static final int PAGES = 40;
-    /** Version des dessins du dirigeable : un monde deja repare d'apres un plus ancien est corrige une fois ({@code tools/village/correctif.js}). */
-    static final int PLAN = 1;
+    /** Version des dessins de la ville : ce qu'un monde a rebati d'apres de plus anciens redevient d'abord la ruine d'aujourd'hui ({@link Builder}, {@code tools/village/anciens.js}). */
+    static final int PLAN = 2;
 
     /** Un habitant. */
     static final class Folk {
@@ -50,6 +50,10 @@ final class TownData extends SavedData {
         /** Niveau dont tous les blocs sont poses, et nombre de changements deja faits vers le suivant. */
         int shown, step;
         boolean scaffold;
+        /** Rebati d'apres d'anciens plans : ses blocs repassent d'abord a la ruine d'aujourd'hui (Builder.correct). */
+        boolean old;
+        /** Remonte sans rien demander apres ce retour a la ruine : une case prise est laissee, rien ne l'attend. */
+        boolean back;
     }
 
     /** @param paid ressources deja prises dans la reserve */
@@ -159,6 +163,8 @@ final class TownData extends SavedData {
             site.shown = one.getInt("shown");
             site.step = one.getInt("step");
             site.scaffold = one.getBoolean("scaffold");
+            site.back = one.getBoolean("back");
+            site.old = one.getBoolean("old") || tag.getInt("plan") < PLAN && (site.shown > 0 || site.step > 0 || site.scaffold);
         }
         for (Tag t : tag.getList("folks", Tag.TAG_COMPOUND)) {
             final CompoundTag one = (CompoundTag) t;
@@ -194,6 +200,14 @@ final class TownData extends SavedData {
         }
         data.plan = tag.getInt("plan");
         data.pages = tag.getInt("pages");
+        if (data.plan < PLAN) {
+            // avant : deux niveaux par quartier et trois paliers au dirigeable
+            data.sites.values().forEach(site -> site.level = Math.min(1, site.level));
+            if (data.yard != null && data.level(data.yard.quarter) > 0) {
+                data.yard = null;
+            }
+            data.plan = PLAN;
+        }
         final CompoundTag read = tag.getCompound("read");
         read.getAllKeys().forEach(id -> data.read.put(UUID.fromString(id), read.getInt(id)));
         data.everyone = !tag.contains("everyone") || tag.getBoolean("everyone");
@@ -241,6 +255,8 @@ final class TownData extends SavedData {
             one.putInt("shown", site.shown);
             one.putInt("step", site.step);
             one.putBoolean("scaffold", site.scaffold);
+            one.putBoolean("old", site.old);
+            one.putBoolean("back", site.back);
             places.put(id, one);
         });
         tag.put("sites", places);

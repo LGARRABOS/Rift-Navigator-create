@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "SBS",
+    " S "
+  ],
+  "key": {
+    "C": {
+      "item": "therift:airship_canvas"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "B": {
+      "item": "therift:castaway_barrel"
+    }
+  },
+  "result": {
+    "id": "therift:training_dummy",
+    "count": 1
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,foot=true,open=false,top=true": {
+      "model": "therift:block/canvas_curtain_top_foot"
+    },
+    "facing=east,foot=true,open=false,top=true": {
+      "model": "therift:block/canvas_curtain_top_foot",
+      "y": 90
+    },
+    "facing=south,foot=true,open=false,top=true": {
+      "model": "therift:block/canvas_curtain_top_foot",
+      "y": 180
+    },
+    "facing=west,foot=true,open=false,top=true": {
+      "model": "therift:block/canvas_curtain_top_foot",
+      "y": 270
+    },
+    "facing=north,foot=false,open=false,top=true": {
+      "model": "therift:block/canvas_curtain_top"
+    },
+    "facing=east,foot=false,open=false,top=true": {
+      "model": "therift:block/canvas_curtain_top",
+      "y": 90
+    },
+    "facing=south,foot=false,open=false,top=true": {
+      "model": "therift:block/canvas_curtain_top",
+      "y": 180
+    },
+    "facing=west,foot=false,open=false,top=true": {
+      "model": "therift:block/canvas_curtain_top",
+      "y": 270
+    },
+    "facing=north,foot=true,open=false,top=false": {
+      "model": "therift:block/canvas_curtain_foot"
+    },
+    "facing=east,foot=true,open=false,top=false": {
+      "model": "therift:block/canvas_curtain_foot",
+      "y": 90
+    },
+    "facing=south,foot=true,open=false,top=false": {
+      "model": "therift:block/canvas_curtain_foot",
+      "y": 180
+    },
+    "facing=west,foot=true,open=false,top=false": {
+      "model": "therift:block/canvas_curtain_foot",
+      "y": 270
+    },
+    "facing=north,foot=false,open=false,top=false": {
+      "model": "therift:block/canvas_curtain"
+    },
+    "facing=east,foot=false,open=false,top=false": {
+      "model": "therift:block/canvas_curtain",
+      "y": 90
+    },
+    "facing=south,foot=false,open=false,top=false": {
+      "model": "therift:block/canvas_curtain",
+      "y": 180
+    },
+    "facing=west,foot=false,open=false,top=false": {
+      "model": "therift:block/canvas_curtain",
+      "y": 270
+    },
+    "facing=north,foot=true,open=true,top=true": {
+      "model": "therift:block/canvas_curtain_open_top_foot"
+    },
+    "facing=east,foot=true,open=true,top=true": {
+      "model": "therift:block/canvas_curtain_open_top_foot",
+      "y": 90
+    },
+    "facing=south,foot=true,open=true,top=true": {
+      "model": "therift:block/canvas_curtain_open_top_foot",
+      "y": 180
+    },
+    "facing=west,foot=true,open=true,top=true": {
+      "model": "therift:block/canvas_curtain_open_top_foot",
+      "y": 270
+    },
+    "facing=north,foot=false,open=true,top=true": {
+      "model": "therift:block/canvas_curtain_open_top"
+    },
+    "facing=east,foot=false,open=true,top=true": {
+      "model": "therift:block/canvas_curtain_open_top",
+      "y": 90
+    },
+    "facing=south,foot=false,open=true,top=true": {
+      "model": "therift:block/canvas_curtain_open_top",
+      "y": 180
+    },
+    "facing=west,foot=false,open=true,top=true": {
+      "model": "therift:block/canvas_curtain_open_top",
+      "y": 270
+    },
+    "facing=north,foot=true,open=true,top=false": {
+      "model": "therift:block/canvas_curtain_open_foot"
+    },
+    "facing=east,foot=true,open=true,top=false": {
+      "model": "therift:block/canvas_curtain_open_foot",
+      "y": 90
+    },
+    "facing=south,foot=true,open=true,top=false": {
+      "model": "therift:block/canvas_curtain_open_foot",
+      "y": 180
+    },
+    "facing=west,foot=true,open=true,top=false": {
+      "model": "therift:block/canvas_curtain_open_foot",
+      "y": 270
+    },
+    "facing=north,foot=false,open=true,top=false": {
+      "model": "therift:block/canvas_curtain_open"
+    },
+    "facing=east,foot=false,open=true,top=false": {
+      "model": "therift:block/canvas_curtain_open",
+      "y": 90
+    },
+    "facing=south,foot=false,open=true,top=false": {
+      "model": "therift:block/canvas_curtain_open",
+      "y": 180
+    },
+    "facing=west,foot=false,open=true,top=false": {
+      "model": "therift:block/canvas_curtain_open",
+      "y": 270
+    }
+  }
+}

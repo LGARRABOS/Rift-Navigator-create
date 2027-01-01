@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "therift:violet_airship_canvas"
+    }
+  },
+  "result": {
+    "id": "therift:violet_airship_canvas_stairs",
+    "count": 4
+  }
+}

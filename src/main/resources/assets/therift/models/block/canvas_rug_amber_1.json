@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "hem": "therift:block/canvas_rug_amber_hem",
+    "top": "therift:block/canvas_rug_amber_1",
+    "particle": "therift:block/canvas_rug_amber_0"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            15.1,
+            16,
+            16.0
+          ],
+          "texture": "#top"
+        },
+        "south": {
+          "uv": [
+            0,
+            15.1,
+            16,
+            16.0
+          ],
+          "texture": "#top"
+        },
+        "east": {
+          "uv": [
+            0,
+            15.1,
+            16,
+            16.0
+          ],
+          "texture": "#top"
+        },
+        "west": {
+          "uv": [
+            0,
+            15.1,
+            16,
+            16.0
+          ],
+          "texture": "#top"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#top"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#top"
+        }
+      }
+    }
+  ]
+}

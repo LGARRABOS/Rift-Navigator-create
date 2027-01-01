@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/potters_wheel"
+    },
+    "facing=east": {
+      "model": "therift:block/potters_wheel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/potters_wheel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/potters_wheel",
+      "y": 270
+    }
+  }
+}

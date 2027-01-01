@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "therift:block/worn_airship_canvas_0",
+    "top": "therift:block/worn_airship_canvas_0",
+    "side": "therift:block/worn_airship_canvas_0"
+  }
+}

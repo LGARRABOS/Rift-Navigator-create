@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R R",
+    "PBP",
+    " P "
+  ],
+  "key": {
+    "R": {
+      "item": "therift:rigging_rope"
+    },
+    "B": {
+      "tag": "c:ingots/brass"
+    },
+    "P": {
+      "item": "therift:mist_planks"
+    }
+  },
+  "result": {
+    "id": "therift:propeller_gong",
+    "count": 1
+  }
+}

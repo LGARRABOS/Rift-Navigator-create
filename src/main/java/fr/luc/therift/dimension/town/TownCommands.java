@@ -30,7 +30,7 @@ public final class TownCommands {
             })));
         }
         level.then(Commands.argument("quarter", StringArgumentType.word()).suggests((ctx, b) -> SharedSuggestionProvider.suggest(TownPlan.ids(), b))
-                .then(Commands.argument("level", IntegerArgumentType.integer(0, 3)).executes(ctx -> {
+                .then(Commands.argument("level", IntegerArgumentType.integer(0, 1)).executes(ctx -> {
                     final TownData data = TownData.get(rift(ctx));
                     final String id = StringArgumentType.getString(ctx, "quarter");
                     data.site(id).level = Math.min(TownPlan.top(id), IntegerArgumentType.getInteger(ctx, "level"));

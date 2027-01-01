@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "therift:mist_planks"
+    }
+  ],
+  "result": {
+    "id": "therift:sawdust",
+    "count": 8
+  }
+}

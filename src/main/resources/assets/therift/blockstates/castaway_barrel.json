@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "therift:block/castaway_barrel"
+    },
+    "axis=z": {
+      "model": "therift:block/castaway_barrel",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "therift:block/castaway_barrel",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/rope_ladder"
+    },
+    "facing=east": {
+      "model": "therift:block/rope_ladder",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/rope_ladder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/rope_ladder",
+      "y": 270
+    }
+  }
+}

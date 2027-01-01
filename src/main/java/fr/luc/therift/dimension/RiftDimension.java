@@ -84,6 +84,7 @@ public final class RiftDimension {
         BiomeContent.register(modBus);
         fr.luc.therift.dimension.content.ReefContent.register(modBus);
         fr.luc.therift.dimension.content.VillageContent.register(modBus);
+        fr.luc.therift.dimension.content.RiggingContent.register(modBus);
         fr.luc.therift.dimension.content.CastawayContent.register(modBus);
         fr.luc.therift.dimension.content.TempleContent.register(modBus);
         fr.luc.therift.dimension.content.WakingStoneContent.register(modBus);

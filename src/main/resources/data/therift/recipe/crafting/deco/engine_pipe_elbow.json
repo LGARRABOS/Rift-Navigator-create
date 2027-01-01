@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "therift:engine_pipe"
+    }
+  ],
+  "result": {
+    "id": "therift:engine_pipe_elbow",
+    "count": 1
+  }
+}

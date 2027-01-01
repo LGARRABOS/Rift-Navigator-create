@@ -63,15 +63,18 @@ function suite(last) {
 }
 const next = process.argv[2] === '--suite', now = island(path.join(ROOT, 'structure', 'crash_island')), old = process.argv.slice(next ? 3 : 2).map(island);
 const before = next ? suite(old[0]) : { count: 0, were: new Map() }, versions = before.count + old.length;
-if (!old.length || versions > 255 || blocks.length > 256) throw new Error('versions ' + versions + ', blocs ' + blocks.length);
+if (!old.length || versions > 255) throw new Error('versions ' + versions + ', blocs ' + blocks.length);
 const bits = Buffer.alloc(N + 7 >> 3), cells = [];
 for (let i = 0; i < N; i++) if (before.were.has(i) || old.some((a) => a[i] !== now[i])) { bits[i >> 3] |= 1 << (i & 7); cells.push(i); }
 const were = Buffer.alloc(cells.length * versions);
+// seuls comptent les blocs d'avant : ceux de l'ile d'aujourd'hui n'ont pas de numero (un octet, donc 256 au plus)
+const named = [], number = new Map(), short = (id) => { let n = number.get(id); if (n === undefined) { number.set(id, n = named.length); named.push(blocks[id]); if (n > 255) throw new Error('plus de 256 blocs differents'); } return n; };
+short(0);
 cells.forEach((i, k) => {
-    for (let v = 0; v < before.count; v++) were[k * versions + v] = before.were.get(i)?.[v] ?? blockOf[before.last[i]];
-    old.forEach((a, v) => { were[k * versions + before.count + v] = blockOf[a[i]]; });
+    for (let v = 0; v < before.count; v++) were[k * versions + v] = short(before.were.get(i)?.[v] ?? blockOf[before.last[i]]);
+    old.forEach((a, v) => { were[k * versions + before.count + v] = short(blockOf[a[i]]); });
 });
-const head = Buffer.from(JSON.stringify({ size: [SX, SY, SZ], versions, cells: cells.length, blocks })), n = Buffer.alloc(4);
+const head = Buffer.from(JSON.stringify({ size: [SX, SY, SZ], versions, cells: cells.length, blocks: named })), n = Buffer.alloc(4);
 n.writeUInt32BE(head.length);
 const out = zlib.gzipSync(Buffer.concat([n, head, bits, were]), { level: 9 });
 fs.writeFileSync(path.join(ROOT, 'temple', 'update.bin.gz'), out);

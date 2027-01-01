@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/quay_winch"
+    },
+    "facing=east": {
+      "model": "therift:block/quay_winch",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/quay_winch",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/quay_winch",
+      "y": 270
+    }
+  }
+}

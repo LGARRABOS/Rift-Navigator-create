@@ -1,0 +1,149 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "therift:block/castaway_barrel_side",
+    "beam": "therift:block/castaway_crate_beam",
+    "drift": "therift:block/castaway_crate_planks",
+    "brass": "therift:block/castaway_brass",
+    "rope": "therift:block/rigging_rope",
+    "particle": "therift:block/castaway_table_0"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13.2,
+        -0.3
+      ],
+      "to": [
+        16,
+        15.8,
+        0.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.2,
+            16,
+            2.8
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0,
+            0.2,
+            16,
+            2.8
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            14.8,
+            0.2,
+            16.0,
+            2.8
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            14.8,
+            0.2,
+            16.0,
+            2.8
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            0,
+            14.8,
+            16,
+            16.0
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            0,
+            14.8,
+            16,
+            16.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        1.8
+      ],
+      "to": [
+        16,
+        13.5,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2.5,
+            16,
+            5.0
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0,
+            2.5,
+            16,
+            5.0
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            1.8,
+            2.5,
+            3.0,
+            5.0
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            1.8,
+            2.5,
+            3.0,
+            5.0
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            0,
+            1.8,
+            16,
+            3.0
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            0,
+            1.8,
+            16,
+            3.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    }
+  ]
+}

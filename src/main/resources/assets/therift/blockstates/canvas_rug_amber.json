@@ -1,0 +1,52 @@
+{
+  "multipart": [
+    {
+      "apply": [
+        {
+          "model": "therift:block/canvas_rug_amber_0"
+        },
+        {
+          "model": "therift:block/canvas_rug_amber_1"
+        },
+        {
+          "model": "therift:block/canvas_rug_amber_2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "therift:block/canvas_rug_amber_edge"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "therift:block/canvas_rug_amber_edge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "therift:block/canvas_rug_amber_edge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "therift:block/canvas_rug_amber_edge",
+        "y": 270
+      }
+    }
+  ]
+}

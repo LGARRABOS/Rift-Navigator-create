@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/sawmill_blade"
+    },
+    "facing=east": {
+      "model": "therift:block/sawmill_blade",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/sawmill_blade",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/sawmill_blade",
+      "y": 270
+    }
+  }
+}

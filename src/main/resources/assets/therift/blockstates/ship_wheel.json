@@ -1,0 +1,160 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "broken": "false"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_stand"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "broken": "false"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_wheel"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "broken": "true"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_stump"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "broken": "true"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_fallen"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "broken": "false"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_stand",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "broken": "false"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_wheel",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "broken": "true"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_stump",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "broken": "true"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_fallen",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "broken": "false"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_stand",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "broken": "false"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_wheel",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "broken": "true"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_stump",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "broken": "true"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_fallen",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "broken": "false"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_stand",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "broken": "false"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_wheel",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "broken": "true"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_stump",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "broken": "true"
+      },
+      "apply": {
+        "model": "therift:block/ship_wheel_fallen",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "therift:block/telescope_tube"
+    },
+    "axis=z": {
+      "model": "therift:block/telescope_tube",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "therift:block/telescope_tube",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

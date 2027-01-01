@@ -1,4 +1,4 @@
-# Images de l'ecran de la ville, d'apres les vues de vues.js : la ruine, ce que chaque niveau y change, et chaque quartier de pres.
+# Images de l'ecran de la ville, d'apres les vues de vues.js : la ruine, ce que chaque reparation y change, et chaque quartier de pres.
 # python blockbench/town/images.py <dossier des vues>
 import json
 import sys
@@ -18,7 +18,14 @@ SPOTS = {"airship": (1010, 590), "market": (442, 616), "gardens": (669, 366), "w
 SHIP = (620, 330, 1440, 843)  # le dirigeable sur la vue entiere
 # du monde a la vue entiere (x puis y : une ligne de matrice chacun), d'apres la camera de vues.js : a refaire si elle change
 WORLD = ((5.64294, 0, 1.35577, -443.4667), (-0.92230, -4.25374, 3.83876, 1386.8103))
-CLOSE = {"lumber": (60, 90, 960, 690), "inn": (60, 60, 960, 660), "gardens": (60, 100, 960, 700), "warehouse": (60, 85, 960, 685)}
+
+
+def view_of(name):
+    """Une vue de vues.js : rouge, vert, bleu (0 a 255) et opacite (0 a 1) en nombres a virgule."""
+    f = next(SRC.glob(name + ".*x*.f32"))
+    w, h = map(int, f.name.split(".")[1].split("x"))
+    a = np.fromfile(f, "<f4").reshape(h, w, 4)
+    return Image.fromarray(np.dstack([np.clip(a[..., :3], 0, 255), np.clip(a[..., 3:] * 255, 0, 255)]).astype("uint8"))
 
 
 def light(im, path):
@@ -30,25 +37,22 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     k = WIDE / (CROP[2] - CROP[0])
     size = (WIDE, round((CROP[3] - CROP[1]) * k))
-    ruin = Image.open(SRC / "ruine.png").convert("RGBA")
+    ruin = view_of("ruine")
     light(ruin.crop(CROP).resize(size, Image.LANCZOS), OUT / "ruin.png")
     view = {"size": size, "labels": {q: [round((x - CROP[0]) * k), round((y - CROP[1]) * k)] for q, (x, y) in SPOTS.items()}, "over": {},
             "world": [round(v * k - (CROP[row] * k if i == 3 else 0), 5) for row, line in enumerate(WORLD) for i, v in enumerate(line)]}
-    for q, frame in {**CLOSE, "airship": SHIP}.items():
-        for n in range(4 if q == "airship" else 3):
-            if q == "airship":
-                (ruin if n == 0 else Image.open(SRC / f"airship_{n}.png").convert("RGBA")).crop(frame).resize((480, 300), Image.LANCZOS).save(OUT / f"{q}_{n}_close.png", optimize=True)
-                continue
-            Image.open(SRC / f"pres_{q}_{n}.png").convert("RGBA").crop(frame).resize((480, 320), Image.LANCZOS).crop((0, 0, 480, 300)).save(OUT / f"{q}_{n}_close.png", optimize=True)
-        for n in (1, 2, 3) if q == "airship" else (1, 2):
-            now = Image.open(SRC / f"{q}_{n}.png").convert("RGBA")
-            moved = np.abs(np.asarray(now).astype(int) - np.asarray(ruin).astype(int)).sum(2) > 12
-            mask = Image.fromarray((moved * 255).astype("uint8")).filter(ImageFilter.MaxFilter(5))
-            now.putalpha(Image.fromarray(np.minimum(np.asarray(mask), np.asarray(now)[..., 3])))
-            small = now.crop(CROP).resize(size, Image.LANCZOS)
-            box = small.getbbox()
-            light(small.crop(box), OUT / f"{q}_{n}.png")
-            view["over"][f"{q}_{n}"] = [box[0], box[1], box[2] - box[0], box[3] - box[1]]
+    for q in SPOTS:
+        now = view_of(q + "_1")
+        for n in (0, 1):
+            close = (now if n else ruin).crop(SHIP) if q == "airship" else view_of(f"pres_{q}_{n}")
+            light(close.resize((480, 300), Image.LANCZOS), OUT / f"{q}_{n}_close.png")
+        moved = np.abs(np.asarray(now).astype(int) - np.asarray(ruin).astype(int)).sum(2) > 12
+        mask = Image.fromarray((moved * 255).astype("uint8")).filter(ImageFilter.MaxFilter(5))
+        now.putalpha(Image.fromarray(np.minimum(np.asarray(mask), np.asarray(now)[..., 3])))
+        small = now.crop(CROP).resize(size, Image.LANCZOS)
+        box = small.getbbox()
+        light(small.crop(box), OUT / f"{q}_1.png")
+        view["over"][f"{q}_1"] = [box[0], box[1], box[2] - box[0], box[3] - box[1]]
     (ASSETS / "town_view.json").write_text(json.dumps(view) + "\n", encoding="utf-8")
 
 

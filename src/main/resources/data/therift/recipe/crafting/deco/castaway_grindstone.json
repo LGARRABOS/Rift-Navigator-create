@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SRS",
+    "RBR",
+    "D D"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "R": {
+      "item": "therift:cobbled_riftstone"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "D": {
+      "item": "therift:dusk_planks"
+    }
+  },
+  "result": {
+    "id": "therift:castaway_grindstone",
+    "count": 1
+  }
+}

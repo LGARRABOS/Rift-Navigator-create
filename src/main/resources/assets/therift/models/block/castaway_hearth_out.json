@@ -1,0 +1,223 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "therift:block/cobbled_riftstone",
+    "iron": "therift:block/castaway_iron",
+    "hood": "therift:block/engine_pipe",
+    "flange": "therift:block/engine_pipe_flange",
+    "soot": "therift:block/engine_pipe_soot",
+    "brass": "therift:block/castaway_brass",
+    "wood": "therift:block/castaway_barrel_side",
+    "end": "therift:block/castaway_hearth_log_end",
+    "flame": "therift:block/castaway_hearth_flame",
+    "particle": "therift:block/cobbled_riftstone",
+    "log": "therift:block/castaway_hearth_log_burnt",
+    "bed": "therift:block/castaway_hearth_ash"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        2.6,
+        5
+      ],
+      "to": [
+        15,
+        5.2,
+        7.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            10.8,
+            15,
+            13.4
+          ],
+          "texture": "#log"
+        },
+        "south": {
+          "uv": [
+            1,
+            10.8,
+            15,
+            13.4
+          ],
+          "texture": "#log"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#end"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#end"
+        },
+        "up": {
+          "uv": [
+            1,
+            5,
+            15,
+            7.6
+          ],
+          "texture": "#log"
+        },
+        "down": {
+          "uv": [
+            1,
+            5,
+            15,
+            7.6
+          ],
+          "texture": "#log"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2.6,
+        9
+      ],
+      "to": [
+        14.5,
+        5,
+        11.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            11,
+            14.5,
+            13.4
+          ],
+          "texture": "#log"
+        },
+        "south": {
+          "uv": [
+            2,
+            11,
+            14.5,
+            13.4
+          ],
+          "texture": "#log"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#end"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#end"
+        },
+        "up": {
+          "uv": [
+            2,
+            9,
+            14.5,
+            11.4
+          ],
+          "texture": "#log"
+        },
+        "down": {
+          "uv": [
+            2,
+            9,
+            14.5,
+            11.4
+          ],
+          "texture": "#log"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        1.6,
+        4
+      ],
+      "to": [
+        14.5,
+        2.4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.5,
+            13.6,
+            14.5,
+            14.4
+          ],
+          "texture": "#bed"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            13.6,
+            14.5,
+            14.4
+          ],
+          "texture": "#bed"
+        },
+        "east": {
+          "uv": [
+            4,
+            13.6,
+            13,
+            14.4
+          ],
+          "texture": "#bed"
+        },
+        "west": {
+          "uv": [
+            4,
+            13.6,
+            13,
+            14.4
+          ],
+          "texture": "#bed"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            4,
+            14.5,
+            13
+          ],
+          "texture": "#bed"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            4,
+            14.5,
+            13
+          ],
+          "texture": "#bed"
+        }
+      }
+    }
+  ]
+}

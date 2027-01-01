@@ -57,7 +57,7 @@ BANDS = {
 # Lignes pointillees (demande de Luc, 29 decembre 2026) : seulement quand le premier succes est indispensable au second en jouant normalement, et
 # jamais d'une page a l'autre. Un succes libre n'a pas de ligne : il est range par theme.
 NEEDS = {
-    "castaway": ["root"], "death": ["root"], "ember_heart": ["temple"], "glider": ["forge"], "grapple": ["forge"], "sling": ["glider", "grapple"], "town_inn": ["town_lumber"], "town_gardens": ["town_inn"], "town_warehouse": ["town_inn"],
+    "castaway": ["root"], "death": ["root"], "ember_heart": ["temple"], "glider": ["forge"], "grapple": ["forge"], "sling": ["glider", "grapple"], "town_inn": ["town_lumber"], "town_gardens": ["town_inn"], "town_warehouse": ["town_inn"], "town_rebuilt": ["town_gardens"],
     "reef_dungeon": ["reefs"], "lagoon_hermit": ["reef_dungeon"], "hermit_shield": ["lagoon_hermit"], "deep_hermit": ["lagoon_hermit"],
     "forest_dungeon": ["forest"], "guardian": ["forest_dungeon"], "bark_set": ["guardian"], "flawless": ["guardian"], "reactivated": ["guardian"],
     "power_cut": ["reactivated"],

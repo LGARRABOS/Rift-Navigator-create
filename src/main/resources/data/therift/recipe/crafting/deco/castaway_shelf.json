@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R R",
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "therift:mist_planks"
+    },
+    "R": {
+      "item": "therift:rigging_rope"
+    }
+  },
+  "result": {
+    "id": "therift:castaway_shelf",
+    "count": 2
+  }
+}

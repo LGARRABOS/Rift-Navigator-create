@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "therift:block/violet_airship_canvas_0",
+    "top": "therift:block/violet_airship_canvas_0",
+    "side": "therift:block/violet_airship_canvas_0"
+  }
+}

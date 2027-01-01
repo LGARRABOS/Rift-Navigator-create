@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=true": {
+      "model": "therift:block/castaway_lamp_hanging"
+    },
+    "hanging=false": {
+      "model": "therift:block/castaway_lamp"
+    }
+  }
+}

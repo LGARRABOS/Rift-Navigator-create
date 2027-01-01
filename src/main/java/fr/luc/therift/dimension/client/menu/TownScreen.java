@@ -424,9 +424,7 @@ public final class TownScreen extends FrameScreen {
             plates.add(new float[]{x, y, x + wide, y + 58});
             frame(x, y, wide, 58, chosen.equals("airship") ? WHITE : lit ? PALE : LILAC);
             say(name, x + wide / 2, y + 16, 2, WHITE, 0.5f, wide);
-            for (int i = 0; i < ship.top(); i++) {
-                fill(x + wide / 2 - ship.top() * 8 + i * 16 + 2, y + 38, 11, 11, i < ship.level() ? GOLD : 0x4A3870, 255);
-            }
+            say(state(ship), x + wide / 2, y + 36, 1.6f, ship.level() > 0 ? GOLD : SOFT, 0.5f, wide - 12);
         }
         for (String[] quarter : QUARTERS) {
             final JsonArray at = view.getAsJsonObject("labels").getAsJsonArray(quarter[0]);
@@ -494,13 +492,13 @@ public final class TownScreen extends FrameScreen {
         if (site.progress() >= 0) {
             bar(x + 60, y + 42, w - 76, 12, site.progress() / 1000f, GREEN);
         } else {
-            for (int i = 0; i < 4; i++) {
-                fill(x + 60 + i * 16, y + 43, 11, 11, i < site.level() ? GOLD : i < site.top() ? 0x9A74D8 : 0x4A3870, 255);
-                if (i >= site.level()) {
-                    fill(x + 62 + i * 16, y + 45, 7, 7, 0x180A2C, 255);
-                }
-            }
+            say(state(site), x + 60, y + 41, 1.6f, site.level() > 0 ? GREEN : SOFT, 0, w - 66);
         }
+    }
+
+    /** Deux etats seulement : en ruine, ou repare. */
+    private static Component state(Site site) {
+        return tr(site.level() > 0 ? "screen.repaired" : "screen.ruin");
     }
 
     private void card() {
@@ -520,14 +518,14 @@ public final class TownScreen extends FrameScreen {
         final boolean ship = site.id().equals("airship");
         final int next = Math.min(site.level() + 1, site.top());
         final boolean top = site.level() >= site.top();
-        say(top ? tr("screen.level", site.level()) : site.level() == 0 ? tr("screen.ruin") : tr("screen.to", site.level(), next), 1852, 180, 3, WHITE, 1, 200);
+        say(state(site), 1852, 180, 3, WHITE, 1, 200);
         if (top) {
             close(site, site.level(), CARD + 28, 494, GOLD);
         } else {
             close(site, site.level(), CARD + 28, 240, LILAC);
             close(site, next, CARD + 282, 240, GOLD);
         }
-        final int used = lines(tr("effect." + site.id() + "_" + (ship && !top ? Math.max(1, site.level()) : next)), CARD + 28, top ? 545 : 384, 3, WHITE, 494, 0);
+        final int used = lines(tr("effect." + site.id() + "_" + (ship && !top ? 0 : next)), CARD + 28, top ? 545 : 384, 3, WHITE, 494, 0);
         if (site.danger() > 0) {
             say(tr(site.danger() == 2 ? "screen.taken" : "screen.attacked"), CARD + 28, 800, 3, RED, 0, 494);
             return;
@@ -535,8 +533,8 @@ public final class TownScreen extends FrameScreen {
         if (ship) {
             if (!top) {
                 fill(CARD + 28, 552, 494, 3, 0x4A3870, 255);
-                say(tr("screen.level", next), CARD + 28, 574, 3, GOLD, 0, 494);
-                lines(tr("effect.airship_" + next), CARD + 28, 608, 3, WHITE, 494, 0);
+                say(tr("screen.repaired"), CARD + 28, 574, 3, GOLD, 0, 494);
+                lines(tr("effect.airship_1"), CARD + 28, 608, 3, WHITE, 494, 0);
                 lines(tr("why." + site.why()), CARD + 28, 738, 3, SOFT, 494, 0);
             }
             return;
@@ -590,7 +588,7 @@ public final class TownScreen extends FrameScreen {
                 hint = tr("screen.waiting_full");
             }
         }
-        say(level == 0 ? tr("screen.today") : tr("screen.level", level), x + 10, 216 + h - 26, 2, rgb == GOLD ? GOLD : WHITE, 0, w - 20);
+        say(tr(level == 0 ? "screen.today" : "screen.repaired"), x + 10, 216 + h - 26, 2, rgb == GOLD ? GOLD : WHITE, 0, w - 20);
     }
 
     private void yard(Site site) {

@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -48,9 +49,14 @@ public final class Town {
     /** Ce que chaque magasinier fait gagner a toutes les recoltes. */
     private static final double CARRIED = 0.1;
     /** Recoltes qui tiennent dans un quartier, par niveau ; ensuite le travail s'arrete. */
-    private static final int[] HEAP = {0, 64, 160};
+    private static final int[] HEAP = {0, 160};
     private static final int COURIERS = 2;
+    /** Rouverts par les trois premiers chefs ; ensuite l'Albatros se repare tout seul. */
+    /** Quartiers qui ont chacun leur progres ; la ville entiere a le sien. */
+    private static final List<String> MARKED = List.of("lumber", "inn", "gardens", "warehouse");
+    private static final List<String> FIRST_QUARTERS = List.of("lumber", "inn", "gardens");
     public static final String WAREHOUSE = "warehouse";
+    private static final String CARE = "chapel";
 
     private record Wish(String item, int count, String reward, int paid) {
     }
@@ -207,9 +213,9 @@ public final class Town {
         TownView.refresh(level, data);
     }
 
-    /** Le dirigeable suit la ville : habitable au retour de Varga, repare quand les quartiers sont rouverts, remis a neuf quand ils sont rebatis. */
+    /** Le dirigeable suit la ville : en ruine, puis repare quand les trois premiers quartiers sont rebatis. */
     static int tier(TownData data) {
-        return !data.started ? 0 : 1 + TownPlan.ids().stream().filter(id -> !id.equals(WAREHOUSE)).mapToInt(id -> Math.min(2, data.level(id))).min().orElse(0);
+        return data.started && FIRST_QUARTERS.stream().allMatch(id -> data.level(id) > 0) ? 1 : 0;
     }
 
     private static void airship(ServerLevel level, TownData data) {
@@ -222,9 +228,7 @@ public final class Town {
         data.setDirty();
         if (tier > was) {
             data.write("airship_" + tier);
-            if (tier > 1) {
-                tell(level, "town_airship_" + tier);
-            }
+            tell(level, "town_airship_" + tier);
         }
     }
 
@@ -288,7 +292,7 @@ public final class Town {
     private static void finish(ServerLevel level, TownData data, TownData.Yard yard) {
         data.yard = null;
         data.site(yard.quarter).level = yard.level;
-        if (yard.level == 1) {
+        {
             // le chef qui attendait son quartier s'y met tout de suite
             for (TownData.Folk folk : data.folks) {
                 final Roster.Person person = Roster.get(folk.id);
@@ -298,10 +302,10 @@ public final class Town {
             }
         }
         cheer(data, 5);
-        data.write(yard.level == 1 ? "opened" : "rebuilt", "#quarter.therift." + yard.quarter);
+        data.write("rebuilt", "#quarter.therift." + yard.quarter);
         final Quarter quarter = Quarter.byId(yard.quarter);
         if (quarter != null) {
-            tell(level, yard.level == 1 ? "town_opened" : "town_rebuilt", quarter.displayName());
+            tell(level, "town_rebuilt", quarter.displayName());
             level.playSound(null, quarter.heart(), SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 3, 0.8f);
         }
         data.nextArrival = Math.min(data.nextArrival, data.seconds + 20);
@@ -406,26 +410,41 @@ public final class Town {
     /** Lits de la ville ; Varga garde le sien dans le dirigeable. */
     static List<TownPlan.Bed> beds(TownData data) {
         final List<TownPlan.Bed> out = new ArrayList<>();
-        // les trois chefs, arrives les premiers, ont leur cabine
-        final TownPlan.Hall hall = TownPlan.hall(data.site(TownPlan.AIRSHIP).shown);
-        if (hall != null && !hall.beds().isEmpty()) {
-            out.addAll(hall.beds().subList(0, hall.beds().size() - 1));
+        // les premiers arrives ont leur cabine, ou une couchette du refuge
+        final List<TownPlan.Bed> aboard = aboard(data);
+        if (!aboard.isEmpty()) {
+            out.addAll(aboard.subList(0, aboard.size() - 1));
         }
         for (String id : TownPlan.ids()) {
             final TownPlan.Level level = TownPlan.level(id, data.level(id));
-            if (level != null) {
+            // ceux de la chapelle restent libres pour les blesses
+            if (level != null && !id.equals(CARE)) {
                 out.addAll(level.beds());
             }
         }
         return out;
     }
 
-    /** Son lit : dans son quartier s'il y en a un, sinon le premier qui reste, dans l'ordre d'arrivee ; {@code null} : il dort par terre au refuge. */
+    /** Lits du dirigeable : les couchettes du refuge, puis les cabines ; le dernier est celui de Varga. */
+    private static List<TownPlan.Bed> aboard(TownData data) {
+        final TownPlan.Hall hall = TownPlan.hall(data.site(TownPlan.AIRSHIP).shown);
+        return hall == null ? TownPlan.refuge() : hall.beds();
+    }
+
+    /** Son lit : au centre de soins s'il est blesse, dans son quartier s'il y en a un, sinon le premier qui reste, dans l'ordre d'arrivee ; {@code null} : il dort par terre au refuge. */
     @Nullable
     static TownPlan.Bed bed(TownData data, TownData.Folk who) {
-        final TownPlan.Hall hall = TownPlan.hall(data.site(TownPlan.AIRSHIP).shown);
+        if (who.healed > data.seconds) {
+            // les blesses sont soignes a la chapelle (Luc, 31 decembre 2026)
+            final TownPlan.Level care = TownPlan.level(CARE, data.level(CARE));
+            final int bed = (int) data.folks.stream().filter(f -> f.healed > data.seconds).takeWhile(f -> f != who).count();
+            if (care != null && bed < care.beds().size()) {
+                return care.beds().get(bed);
+            }
+        }
         if (who.id.equals(Roster.CAPTAIN)) {
-            return hall == null || hall.beds().isEmpty() ? null : hall.beds().getLast();
+            final List<TownPlan.Bed> aboard = aboard(data);
+            return aboard.isEmpty() ? null : aboard.getLast();
         }
         final List<TownPlan.Bed> left = beds(data);
         final List<TownData.Folk> late = new ArrayList<>();
@@ -457,13 +476,13 @@ public final class Town {
             if (player.isSpectator() || !Invasion.inVillage(player)) {
                 continue;
             }
-            for (String id : TownPlan.ids()) {
+            for (String id : MARKED) {
                 if (data.level(id) > 0) {
                     earned(player, "adventure/town_" + id);
                 }
-                if (data.level(id) > 1) {
-                    earned(player, "adventure/town_rebuilt");
-                }
+            }
+            if (data.level(TownPlan.AIRSHIP) > 0 && TownPlan.ids().stream().allMatch(id -> data.level(id) > 0)) {
+                earned(player, "adventure/town_rebuilt");
             }
         }
     }
@@ -516,9 +535,9 @@ public final class Town {
         TheRift.LOGGER.info("Ville : {} arrive ({} habitants)", id, data.folks.size());
     }
 
-    /** Coursiers que l'Albatros loge a ce palier : un, puis deux. */
+    /** Coursiers que l'Albatros loge : un dans la ruine, deux une fois repare. */
     public static int couriers(int tier) {
-        return Math.min(COURIERS, tier);
+        return Math.min(COURIERS, tier + 1);
     }
 
     /** Places de ce metier, prises ou non. */
@@ -615,18 +634,22 @@ public final class Town {
         if (data.yard != null) {
             return data.yard.quarter.equals(quarter) ? "running" : "busy";
         }
-        final TownData.Folk chief = data.folk(switch (quarter) {
+        // les autres quartiers n'ont pas de chef : Varga s'en charge
+        final String chief = switch (quarter) {
             case "lumber" -> Roster.LUMBER;
             case "inn" -> Roster.INN;
-            default -> Roster.GARDENS;
-        });
-        // l'entrepot n'a pas de chef : Varga tient deja le registre
-        final boolean store = quarter.equals(WAREHOUSE);
-        if (chief == null && !store) {
+            case "gardens" -> Roster.GARDENS;
+            default -> null;
+        };
+        if (chief != null && data.folk(chief) == null) {
             return "chief_" + quarter;
         }
-        if ((next > 1 || store) && data.level("inn") == 0) {
+        if (chief == null && data.level("inn") == 0) {
             return "inn_first";
+        }
+        if (Arrays.stream(goal.cost()).max().orElse(0) > capacity(data)) {
+            // la cale de l'Albatros ne peut pas en contenir autant
+            return "warehouse_first";
         }
         if (stopped(level, quarter)) {
             return "attacked";
