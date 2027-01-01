@@ -224,7 +224,9 @@ public final class AbyssTool {
                 System.out.println("POINT DE VISITE MAL POSE " + s);
             }
         }
-        System.out.println(c.spots.size() + " points de visite");
+        final StringBuilder heights = new StringBuilder(); // a visit place that lands one storey too low shows here
+        c.spots.forEach(s -> heights.append(' ').append(s.id()).append('=').append(s.y()));
+        System.out.println(c.spots.size() + " points de visite :" + heights);
         if (System.getProperty("colonne") != null) { // what stands in one column: -Dcolonne=x,z
             final String[] q = System.getProperty("colonne").split(",");
             String last = "";

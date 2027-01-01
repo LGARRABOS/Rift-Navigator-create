@@ -395,7 +395,7 @@ final class AbyssPrison {
                 }
             }
         }
-        final int[] p = b.at(r, EDGE - 1, 0);
+        final int[] p = b.at(r, EDGE - 3, 0);
         b.stop("prison_view", "Le balcon au-dessus de la prison", "Balcony over the Prison", p[0], r.y + 19, p[1], p[0], p[1] + 20);
     }
 }
