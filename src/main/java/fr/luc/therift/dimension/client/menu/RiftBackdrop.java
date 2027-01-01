@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Scenery of the title screen: an airship enters a large rift, between the islands (mock-up approved by Luc, 27 December 2026). The scenery
+ * Scenery of the title screen: an airship enters a large rift, between the islands (mock-up approved by the team, 27 December 2026). The scenery
  * is a stack of transparent images placed in a 1920 x 1080 frame, sliding with the mouse and floating. The speed follows Minecraft's
  * "Panorama Scroll Speed" option: at zero, nothing moves.
  */

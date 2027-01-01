@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class RiftCloudBlock extends HalfTransparentBlock {
     /**
      * Falling speed, in blocks per tick, below which you land (walking, jumping on the spot), and from which you bounce back as high as the fall allows. The
-     * slime block returns even the momentum of a step: you were never settled on it, and every other jump failed to go off (Luc, 28 December 2026).
+     * slime block returns even the momentum of a step: you were never settled on it, and every other jump failed to go off (the team, 28 December 2026).
      */
     private static final double SETTLE = 0.5, FULL = 0.7;
 

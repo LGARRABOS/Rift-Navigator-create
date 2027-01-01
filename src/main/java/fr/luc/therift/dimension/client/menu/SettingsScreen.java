@@ -25,7 +25,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Settings of the mod (asked by Luc, 1 January 2027), opened from the title screen, the pause menu and the mod list. The options come from the
+ * Settings of the mod (asked by the team, 1 January 2027), opened from the title screen, the pause menu and the mod list. The options come from the
  * config specs ({@link Settings}); their names and help from {@code tools/make_settings.py}. A section missing from {@link #PAGES} goes to the last
  * page. On someone else's server, the server options are only shown: its config files decide.
  */

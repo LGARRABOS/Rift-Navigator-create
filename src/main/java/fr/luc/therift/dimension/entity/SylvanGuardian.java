@@ -53,15 +53,15 @@ import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Sylvan Guardian, boss of the petrified forest dungeon (fight approved by Luc on 24 December 2026). Its bark stops three quarters of the blows; its heart
+ * Sylvan Guardian, boss of the petrified forest dungeon (fight approved by the team on 24 December 2026). Its bark stops three quarters of the blows; its heart
  * opens for 7 s after two attacks (or 12 s of fighting).
  * <p> Phase 1: punch to the ground, sweep, roots against those who stay far away. At 75% then 50%, it roots itself and becomes immortal until a puzzle is
  * solved in a side room ({@link ArenaTrial}). Between the two puzzles: no blow lands ({@link #sealed}), only a charge into a standing pillar hurts it (four or
  * five); between two charges, at least two other attacks; blocks falling from the ceiling. After the second: larvae, rocks, a blast from which only a pillar
- * protects, heart regularly open, until its death (order of the last two phases swapped at Luc's request, 25 December 2026). {@link #phase} says how it fights
- * (3: by charges), {@link #stage} where the fight stands. No advice on screen, at Luc's request. The arena closes 20 s after its awakening. Each attack is
+ * protects, heart regularly open, until its death (order of the last two phases swapped at the team's request, 25 December 2026). {@link #phase} says how it fights
+ * (3: by charges), {@link #stage} where the fight stands. No advice on screen, at the team's request. The arena closes 20 s after its awakening. Each attack is
  * announced a second ahead. Not saved: {@link ForestArena} puts it back, asleep and at full health, when a player approaches the arena.
- *  Optional rematch ({@link #awaken}, asked by Luc on 25 December 2026): the same, with twice the health, stronger and faster, in the forgotten workshop under
+ *  Optional rematch ({@link #awaken}, asked by the team on 25 December 2026): the same, with twice the health, stronger and faster, in the forgotten workshop under
  * the crypts ({@link CryptArena}), with extra attacks (waves to jump, crystal rain, grasp, root spiral, triple charge, electrified slabs). Its heart only opens
  * if the coils recharging it are cut in time; at the end, cutting down a charged golem near a coil lights it again, and the Guardian must be made to charge
  * into it before it goes out.
@@ -115,15 +115,15 @@ public class SylvanGuardian extends RiftMonster {
     public final fr.luc.therift.dimension.dungeon.ArenaPillars pillars = new fr.luc.therift.dimension.dungeon.ArenaPillars();
     private static final float AWAKENED_PILLAR_COST = 0.055f, RECHARGE_HEAL = 0.06f;
     private static final int AWAKENED_STAMINA = 4, AWAKENED_TIRED_TICKS = 560, BROKEN_TICKS = 140, MAX_COILS = 2;
-    /** Last phase of the rematch: charged mini golems, the only ones able to light a coil again (asked by Luc, 26 December 2026). */
+    /** Last phase of the rematch: charged mini golems, the only ones able to light a coil again (asked by the team, 26 December 2026). */
     private static final int MOST_GOLEMS = 5;
     /**
-     * Time between two reinforcements, alone then with four or more; for a golem, it starts from zero when one of them falls (asked by Luc, 27 December
+     * Time between two reinforcements, alone then with four or more; for a golem, it starts from zero when one of them falls (asked by the team, 27 December
      * 2026).
      */
     private static final int LARVAE_ALONE = 1000, LARVAE_TEAM = 600, GOLEM_ALONE = 180, GOLEM_TEAM = 120;
     private static final double GOLEM_REACH = 5;
-    /** Coils: time to cut those recharging it, and how long a relit coil lasts; less with several players (asked by Luc, 26 December 2026). */
+    /** Coils: time to cut those recharging it, and how long a relit coil lasts; less with several players (asked by the team, 26 December 2026). */
     private static final int RECHARGE_TICKS = 340, COIL_TICKS = 260, TICKS_PER_FIGHTER = 40, LEAST_RECHARGE = 220, LEAST_COIL = 180;
     /** Speed of a ground wave, in blocks per tick. */
     private static final double WAVE_SPEED = 0.65;
@@ -137,7 +137,7 @@ public class SylvanGuardian extends RiftMonster {
     private static final int GATHER_EVERY = 700, LAST_GATHER_EVERY = 480;
     /** Share of damage that gets through the bark. */
     private static final float BARK = 0.25f;
-    /** Share of a projectile's damage on the open heart (rule chosen by Luc, 26 December 2026). */
+    /** Share of a projectile's damage on the open heart (rule chosen by the team, 26 December 2026). */
     private static final float SHOT = 0.5f;
     @Nullable
     private LivingEntity blocker;
@@ -148,7 +148,7 @@ public class SylvanGuardian extends RiftMonster {
     private static final int LOCK_TICKS = 400;
     /** At the latest, the heart opens after this time of fighting. */
     private static final int TIRED_TICKS = 240;
-    /** First phase, more demanding (asked by Luc on 24 December 2026): three or four attacks, then 4 s of open heart (the last one too). */
+    /** First phase, more demanding (asked by the team on 24 December 2026): three or four attacks, then 4 s of open heart (the last one too). */
     private static final int FIRST_TIRED_TICKS = 460, FIRST_OPEN_TICKS = 80;
     private static final int LEAVE_TICKS = 600, DEATH_TICKS = 80;
 
@@ -247,7 +247,7 @@ public class SylvanGuardian extends RiftMonster {
     }
 
     /**
-     * No blow lands: the bar and the damage read the same rule, otherwise one contradicts the other (seen by Luc, 28 December 2026: stunned by
+     * No blow lands: the bar and the damage read the same rule, otherwise one contradicts the other (seen by the team, 28 December 2026: stunned by
      * a coil, the bar regained its colour although it was still untouchable). The roar announces a phase: the blows of the previous one stop
      * there.
      */
@@ -613,7 +613,7 @@ public class SylvanGuardian extends RiftMonster {
         act(Action.IDLE);
     }
 
-    /** Its health is at the end of the current phase: no blow lands until the next (asked by Luc, 26 December 2026). */
+    /** Its health is at the end of the current phase: no blow lands until the next (asked by the team, 26 December 2026). */
     private boolean phaseOver() {
         if (awakened()) {
             return stage <= AWAKENED_PHASES.length && getHealth() <= getMaxHealth() * AWAKENED_PHASES[stage - 1] + 0.01f;
@@ -622,7 +622,7 @@ public class SylvanGuardian extends RiftMonster {
     }
 
     /**
-     * Does {@code action} in the middle of the arena: it walks there first (asked by Luc, 26 December 2026), and nothing begins before.
+     * Does {@code action} in the middle of the arena: it walks there first (asked by the team, 26 December 2026), and nothing begins before.
      */
     private void atCenter(Action action) {
         planned = action;
@@ -1664,7 +1664,7 @@ public class SylvanGuardian extends RiftMonster {
         return hurt;
     }
 
-    /** Critical hit on the heart: big flash, crown of crystal shards and flaring glows (asked by Luc, 26 December 2026). */
+    /** Critical hit on the heart: big flash, crown of crystal shards and flaring glows (asked by the team, 26 December 2026). */
     private void critical(ServerLevel server, Vec3 at) {
         sound(SoundContent.GUARDIAN_CRIT_HEART, 2.5f);
         level().broadcastEntityEvent(this, CRIT_EVENT);

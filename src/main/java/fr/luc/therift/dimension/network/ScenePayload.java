@@ -49,7 +49,7 @@ public record ScenePayload(List<Key> keys, int length, Entry entry, long start, 
      * @param tick  moment of the step
      * @param at    position of the camera
      * @param look  point looked at
-     * @param shake shaking, in blocks; only for a shock of a few ticks: any longer, it is unpleasant (Luc, 27 December 2026)
+     * @param shake shaking, in blocks; only for a shock of a few ticks: any longer, it is unpleasant (the team, 27 December 2026)
      */
     public record Key(int tick, Vec3 at, Vec3 look, float shake) {
     }

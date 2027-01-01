@@ -3,7 +3,7 @@ package fr.luc.therift.dimension.abyss;
 import java.lang.ref.SoftReference;
 
 /**
- * Abyss dungeon, structure only (30 December 2026): no monster, no puzzle, no boss. <b>It is not generated in any world</b> (Luc's
+ * Abyss dungeon, structure only (30 December 2026): no monster, no puzzle, no boss. <b>It is not generated in any world</b> (the team's
  * choice): only the test server's workshop calls {@link #plan}.
  */
 public final class AbyssDungeon {

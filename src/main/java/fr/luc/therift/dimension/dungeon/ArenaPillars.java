@@ -17,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pillars of the arena, coils in the workshop (asked by Luc, 26 December 2026): a charge destroys them entirely, so they no longer shelter from
+ * Pillars of the arena, coils in the workshop (asked by the team, 26 December 2026): a charge destroys them entirely, so they no longer shelter from
  * the blast; as soon as fewer than {@link #LEAST} are left, another grows back from the floor. One fight at a time: each guardian keeps its
  * own.
  */

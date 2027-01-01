@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.Fluids;
 
 /**
- * Reef dungeon (first of the four, proposal version 3 approved by Luc on 27 December 2026), drawn in memory in a {@link ReefPlan}: a
+ * Reef dungeon (first of the four, proposal version 3 approved by the team on 27 December 2026), drawn in memory in a {@link ReefPlan}: a
  * 90-block lake where a drowned temple sleeps, a colossus pouring water into it, a high town, terraced gardens, three buried wings, the
  * arena of the Lagoon Hermit hung above the void and the cistern of the Deep Hermit under the lake. Coordinates: see {@link ReefSite}.
  * Original mock-up: {@code vue3.js}, {@code ailes2.js}, {@code arene2.js}, {@code ex2.js}.
@@ -183,7 +183,7 @@ public final class ReefDungeon {
         plan.chests.put(new BlockPos(x, y, z), table(table));
     }
 
-    /** Valve fixed to the side of a pillar whose head is ({@code x, y, z}); placed on top, it sank into it (Luc, 29 December 2026). */
+    /** Valve fixed to the side of a pillar whose head is ({@code x, y, z}); placed on top, it sank into it (the team, 29 December 2026). */
     private BlockPos valve(int x, int y, int z, Direction facing) {
         plan.set(x, y, z, chiseled);
         final BlockPos p = new BlockPos(x, y, z).relative(facing);
@@ -458,7 +458,7 @@ public final class ReefDungeon {
 
     /** Drowned temple: three hollow floors and an empty belfry. The same silhouette as the Hermit's shell. */
     private void temple() {
-        // rotunda with three smaller and smaller floors, each surrounded by a colonnade (Luc, 29 December 2026: "too
+        // rotunda with three smaller and smaller floors, each surrounded by a colonnade (the team, 29 December 2026: "too
         // square")
         final int[] wall = {HALL, 15, 10}, outer = {25, 20, 14}, height = {14, 15, 15}, ring = {16, 12, 8};
         int y = FLOOR + 1;
@@ -616,7 +616,7 @@ public final class ReefDungeon {
     }
 
     /**
-     * Trial of a floor of the temple (Luc, 30 December 2026: it was useless), in the order the lake uncovers them: 0 at the top, waterfalls to close
+     * Trial of a floor of the temple (the team, 30 December 2026: it was useless), in the order the lake uncovers them: 0 at the top, waterfalls to close
      * in the order shown; 1 in the middle, valves that drive others; 2 at the bottom, one valve per floor before time runs out. Behind the grate, a
      * piece of the bell and a chest; in the first two, a valve of the last trial.
      */
@@ -807,7 +807,7 @@ public final class ReefDungeon {
 
     /**
      * Two aqueducts start from the colossus's jar and follow the shore, one on each side; each pours twice into the lake
-     * (asked by Luc, 29 December 2026: before, four isolated arches poured water from nowhere).
+     * (asked by the team, 29 December 2026: before, four isolated arches poured water from nowhere).
      */
     private void aqueducts() {
         final double mid = R + 6, jar = -52 / SQRT2, end = PIERS[2] + 3;
@@ -1024,7 +1024,7 @@ public final class ReefDungeon {
     }
 
     /**
-     * Basin where the cascade ends, at the foot of the gardens: the canal ran into the earth (Luc, 29 December 2026).
+     * Basin where the cascade ends, at the foot of the gardens: the canal ran into the earth (the team, 29 December 2026).
      */
     private void landing() {
         for (int dx = -13; dx <= 13; dx++) {
@@ -1140,7 +1140,7 @@ public final class ReefDungeon {
     }
 
     /**
-     * Lock (Luc's idea, 29 December 2026, in place of a glazed shaft on the facade): the entrance is behind the cascade of the fourth terrace;
+     * Lock (the team's idea, 29 December 2026, in place of a glazed shaft on the facade): the entrance is behind the cascade of the fourth terrace;
      * three basins to the east, each with its valve; opposite each, the mosaic to the west shows the wanted water height. Then the water rises in
      * the conduit at the back, up into the temple of the spring.
      */
@@ -1306,7 +1306,7 @@ public final class ReefDungeon {
 
     /**
      * Ruined village, above the lake: paved streets, square and its well, about forty houses, two domes, three towers (enlarged on
-     * 29 December 2026 at Luc's request: before, six houses side by side).
+     * 29 December 2026 at the team's request: before, six houses side by side).
      */
     private void city() {
         final double[][] ways = new double[ReefPlan.SIZE][ReefPlan.SIZE];
@@ -1414,7 +1414,7 @@ public final class ReefDungeon {
     private static final int[][] GATES = {{-96, 20, -84, 18}, {8, -96, 6, -56}, {146, -12, 62, -9}, {-34, 145, -25, 100}};
 
     /**
-     * Rampart of the old city (asked by Luc, 29 December 2026): it surrounds the lake, the gardens, the colossus and the village, with a round tower every
+     * Rampart of the old city (asked by the team, 29 December 2026): it surrounds the lake, the gardens, the colossus and the village, with a round tower every
      * thirty-five blocks, four gates and gaps. It stops at the edge of the void, on a tower, and against the hill of the temple of the spring.
      */
     private void rampart() {
@@ -1623,7 +1623,7 @@ public final class ReefDungeon {
     }
 
     /**
-     * What the rampart surrounds besides the village and the gardens (Luc, 29 December 2026: "looks empty"): a promenade along the wall, a theatre
+     * What the rampart surrounds besides the village and the gardens (the team, 29 December 2026: "looks empty"): a promenade along the wall, a theatre
      * facing the arena, isolated houses, small round temples, basins, orchards and coral beds.
      */
     private void quarters() {
@@ -2543,7 +2543,7 @@ public final class ReefDungeon {
     }
 
     /**
-     * Second level, redone on 31 December 2026 (Luc: "the whole zone has to be redone"; "machine and three trials" principle): the great wheel turns,
+     * Second level, redone on 31 December 2026 (the team: "the whole zone has to be redone"; "machine and three trials" principle): the great wheel turns,
      * three gears are missing between it and the door. Counterweights, turning bridges and basins each give one ({@link ReefMill}).
      */
     private void wheels(Wing w) {
@@ -3065,7 +3065,7 @@ public final class ReefDungeon {
 
     /**
      * Entrance of the first arena: a portal cut into the wall of the lake, then a vaulted room. Everything is solid first, then
-     * hollowed out: no bare rock is left between the walls (Luc's feedback, 29 December 2026).
+     * hollowed out: no bare rock is left between the walls (the team's feedback, 29 December 2026).
      */
     private void vestibule() {
         final int f = FLOOR;
@@ -3116,7 +3116,7 @@ public final class ReefDungeon {
 
     /**
      * Height of the arena staircase: half a step per row, from the middle of the vaulted room to the threshold. Before, there were
-     * double steps and it stopped two and a half blocks too high (Luc's feedback, 29 December 2026).
+     * double steps and it stopped two and a half blocks too high (the team's feedback, 29 December 2026).
      */
     static double stairs(int rank) {
         return Math.max(AY, FLOOR - 0.5 * Math.max(0, rank - 79));
@@ -3409,7 +3409,7 @@ public final class ReefDungeon {
     }
 
     /**
-     * Bank of clouds where the arena, the end of its gallery and the fountain room rest (asked by Luc, 29 December 2026): big tight
+     * Bank of clouds where the arena, the end of its gallery and the fountain room rest (asked by the team, 29 December 2026): big tight
      * rolls, flat below and round on top, overflowing all around and rising against the wall.
      */
     private void clouds() {

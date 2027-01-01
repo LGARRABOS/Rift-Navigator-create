@@ -1,6 +1,6 @@
 """Lesson rooms. usage: t46.py dg.log cx cz [rebuild]"""
 import sys,time,re
-sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
+sys.path.insert(0,__import__('os').path.expanduser('~/work/rift-standalone-outils'))
 from t4lib import R
 r=R(25575); LOG,CX,CZ=sys.argv[1:4]; E='execute in therift:rift run '; N='Testeur0'; C=f'{CX} 100 {CZ}'
 P=lambda c:r(f'execute in therift:rift positioned {C} run dbot {c}')

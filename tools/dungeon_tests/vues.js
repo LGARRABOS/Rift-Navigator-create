@@ -1,5 +1,5 @@
 const V=require('./verif.js'),{World,B,def,render}=require('./vox.js');require('./blocs.js');
-const fs=require('fs'),TB='C:/Users/garra/Desktop/Rift-Navigator-create/src/main/resources/assets/therift/textures/block/';
+const fs=require('fs'),TB=(require('os').homedir()+'/Desktop/Rift-Navigator-create/src/main/resources/assets/therift/textures/block/');
 const van={bookshelf:'bone_planks',bone_block:'bone_log',barrel:'mist_planks',chest:'mist_planks',iron_bars:'forest_dungeon_pillar',stone:'rift_slate'};
 function reg(n,b){if(B[n])return;let t=van[b]||b;const s=k=>fs.existsSync(TB+k+'.png');const o={};
  if(/_slab$|_stairs$|_wall$|_fence$/.test(t)){t=t.replace(/_(slab|stairs|wall|fence)$/,'');for(const c of[t,t+'s',t+'_planks',t+'es'])if(s(c)){t=c;break}}

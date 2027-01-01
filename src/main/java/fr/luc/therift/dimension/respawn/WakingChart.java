@@ -29,7 +29,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Terrain drawn on the waking map (asked by Luc, 29 December 2026: "a real map"): it is surveyed where the player goes, from the chunks already loaded.
+ * Terrain drawn on the waking map (asked by the team, 29 December 2026: "a real map"): it is surveyed where the player goes, from the chunks already loaded.
  * Beneath, what an explorer had drawn before them ({@link WakingSketch}).
  * <p> One cell = 8 x 8 blocks, two bytes: height (0: void), then nature. One sheet = 64 x 64 cells (512 blocks). The survey is shared by the world,
  * what each has seen is their own (attachment {@code waking_seen}, one bit per chunk).

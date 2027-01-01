@@ -45,7 +45,7 @@ public final class TempleScene {
         return Vec3.atLowerCornerOf(RiftWorld.ISLAND_ORIGIN).add(x, y, z);
     }
 
-    /** What happens only once at the temple is shown to everyone present, already seen or not (Luc, 28 December 2026). */
+    /** What happens only once at the temple is shown to everyone present, already seen or not (the team, 28 December 2026). */
     private static List<ServerPlayer> audience(ServerLevel level, BlockPos around, int reach) {
         return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.blockPosition().closerThan(around, reach) && !RiftVoice.frozen(p)).toList();
     }
@@ -195,7 +195,7 @@ public final class TempleScene {
             then.add(new ScenePayload(coldKeys(), COLD, ScenePayload.Entry.CUT, -1, false, 0));
         }
         if (TempleReturn.free(level)) {
-            // finally the gate that leads there: it rises under the camera (Luc, 29 December 2026: it was not seen
+            // finally the gate that leads there: it rises under the camera (the team, 29 December 2026: it was not seen
             // opening)
             if (!then.isEmpty()) {
                 then.add(then.removeLast().followed());

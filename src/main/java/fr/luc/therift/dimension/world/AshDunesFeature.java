@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Ash of the petrified forest (asked by Luc on 27 December 2026: a dune effect with the ash layers). The relief of the dunes comes
+ * Ash of the petrified forest (asked by the team on 27 December 2026: a dune effect with the ash layers). The relief of the dunes comes
  * from {@link GiantTerrain}; here, once everything is placed, the layers soften each step of the ground, eight thicknesses per
  * block, and the ash piles up against trunks, ruins and arches, with a trail downwind.
  * <p> The ground is read from the height map from before the features ({@code OCEAN_FLOOR_WG}), the same whatever the order of the

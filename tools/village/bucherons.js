@@ -1,4 +1,4 @@
-// Ruined lumber site, on the shore of the north-west pond (asked by Luc, 29 December 2026): sawmill with a wheel on the stream, log yard,
+// Ruined lumber site, on the shore of the north-west pond (asked by the team, 29 December 2026): sawmill with a wheel on the stream, log yard,
 // log slide, crane, hut, stumps. Placed after the whole town with its own draw: no other block of the town moves. Plain scenery, not a quarter.
 'use strict';
 module.exports=function bucherons({g,top,ship,coupe,doux}){const{Kit}=require('./kit.js'),k=new Kit(g,1977);k.top=top;const R=require('./ruine.js')(k);

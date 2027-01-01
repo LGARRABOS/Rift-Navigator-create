@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A quarter of the village, around the airship (Luc, 29 December 2026: the airship itself is never captured). The list comes from
+ * A quarter of the village, around the airship (the team, 29 December 2026: the airship itself is never captured). The list comes from
  * {@code data/therift/village/quarters.json}, written with the island in tile coordinates: adding one requires no code.
  * @param mask     one row per z, one character per x, {@code #} in the quarter; empty = the whole box
  * @param heart    empty cell where the graft is planted

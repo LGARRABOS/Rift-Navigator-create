@@ -1,4 +1,4 @@
-"""Variants of the rift grass (Luc's feedback of 21 December 2026: the top looks like the Nether's warped nylium,
+"""Variants of the rift grass (the team's feedback of 21 December 2026: the top looks like the Nether's warped nylium,
 "but ugly"). Texture with thin blades like vanilla grass (pixel noise + small blades), instead of patches.
 
 python3 -I -B blockbench/terrain/grass2.py -> variantes/<id>_top.png, <id>_side.png, planche_herbe_v2.png

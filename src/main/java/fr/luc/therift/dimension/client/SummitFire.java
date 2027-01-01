@@ -31,7 +31,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
 /**
- * Large fires of the temple, at the summit, in the middle of the nave (asked by Luc, 28 December 2026) and on the facade, torch towers and great hearth (31
+ * Large fires of the temple, at the summit, in the middle of the nave (asked by the team, 28 December 2026) and on the facade, torch towers and great hearth (31
  * December 2026). Each burns as long as the ember in the middle is lit; if it lights before the player's eyes, it bursts out and a wave of fire sweeps the
  * floor. The fire is a real shape, fixed in the world ({@link FireVolume}), never an image turned towards the camera.
  */

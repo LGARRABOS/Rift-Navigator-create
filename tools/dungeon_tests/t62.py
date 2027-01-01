@@ -1,6 +1,6 @@
 """Left click: notes and temple. usage: t62.py cx cz"""
 import re,sys,time
-sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
+sys.path.insert(0,__import__('os').path.expanduser('~/work/rift-standalone-outils'))
 from t4lib import R
 r=R(25575); C=f'{sys.argv[1]} 100 {sys.argv[2]}'; N='Testeur0'
 P=lambda c:r(f'execute in therift:rift positioned {C} run dbot {c}')

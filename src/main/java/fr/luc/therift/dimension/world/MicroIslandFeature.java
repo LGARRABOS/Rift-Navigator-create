@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Floating micro-islands (asked by Luc on 23 December 2026: islets to cross with the grapple and the glider, at varied
+ * Floating micro-islands (asked by the team on 23 December 2026: islets to cross with the grapple and the glider, at varied
  * heights, then "far too many small islands and they look too much alike").
  * <p> Placement in chains: the world is cut into cells of {@link #CELL} blocks; some of the cells carry a chain
  * (segment of 40 to 90 blocks, starting height, slope and undulation drawn from the world seed). A chunk receives an

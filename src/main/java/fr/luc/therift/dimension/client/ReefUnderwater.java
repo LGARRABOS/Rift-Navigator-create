@@ -31,7 +31,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Under the water of the reefs (asked by Luc, 27 December 2026): longer, clearer view, reflections moving on the bottom, rays of light
+ * Under the water of the reefs (asked by the team, 27 December 2026): longer, clearer view, reflections moving on the bottom, rays of light
  * under the surface, floating dust. Everything goes out during the dark phase. The bottom around the camera is read little by little
  * ({@link #PER_TICK} columns per tick) into a grid that slides with it.
  */

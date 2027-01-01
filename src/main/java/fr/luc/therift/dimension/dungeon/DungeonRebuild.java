@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Dungeon rebuilt in place ({@code /rift dungeon rebuild}): Luc keeps his world from one version of the plan to the
+ * Dungeon rebuilt in place ({@code /rift dungeon rebuild}): the team keeps its world from one version of the plan to the
  * next.
  */
 public final class DungeonRebuild {

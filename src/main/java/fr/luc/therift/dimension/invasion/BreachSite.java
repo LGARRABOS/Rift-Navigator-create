@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Where a breach pierces the ground, and which way it faces (Luc, 29 December 2026: some opened against a wall or in the ground). Each place is judged on
+ * Where a breach pierces the ground, and which way it faces (the team, 29 December 2026: some opened against a wall or in the ground). Each place is judged on
  * the blocks of the moment, in sixteen directions: the whole volume of the model must be free, the ground flat beneath, and the street clear in front of
  * the maw. The least bad one is kept if there is no good one: an attack always has its breach.
  */

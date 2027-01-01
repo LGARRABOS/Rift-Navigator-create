@@ -55,7 +55,7 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
         }
         final DungeonData.State state = DungeonData.get(server).of(site);
         if (state.open && opened < 12) {
-            // the door waits for a player to look at it (asked by Luc, 26 December 2026), then everyone in the dungeon
+            // the door waits for a player to look at it (asked by the team, 26 December 2026), then everyone in the dungeon
             // sees it open
             if (opened > 0) {
                 openDoor(server, site);

@@ -1,9 +1,9 @@
 """Temple puzzle played by the fake player. usage: t30.py cx cz"""
 import sys,time,re
-sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
+sys.path.insert(0,__import__('os').path.expanduser('~/work/rift-standalone-outils'))
 from t4lib import R
 r=R(25575); E='execute in therift:rift run '; N='Testeur0'; C=f'{sys.argv[1]} 100 {sys.argv[2]}'
-LOG='C:/Users/garra/work/rift/run-server/dg.log'
+LOG=__import__('os').path.expanduser('~/work/rift/run-server/dg.log')
 def bar():
     time.sleep(.15); l=[x for x in open(LOG,encoding='utf8',errors='replace') if 'BARRE' in x]; return l[-1].split('BARRE')[1].strip() if l else ''
 def P(c): return r(f'execute in therift:rift positioned {C} run dbot {c}')

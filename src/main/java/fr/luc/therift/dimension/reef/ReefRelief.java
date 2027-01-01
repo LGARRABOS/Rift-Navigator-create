@@ -6,7 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Joins between the reef dungeon and its island (Luc's feedback of 28 December 2026: "many embedding problems"). The relief of the site
+ * Joins between the reef dungeon and its island (the team's feedback of 28 December 2026: "many embedding problems"). The relief of the site
  * is given only once, by {@link #land}, to the island as to the plan: no seam possible. The rock carrying the buried rooms ({@link
  * #rock}) follows their outline in a slope, instead of a shell stuck to the walls that stuck out of the island as boxes.
  */
@@ -65,7 +65,7 @@ final class ReefRelief {
         if (d > 230) {
             return natural;
         }
-        // irregular edges: at equal distance from a square monument, the steps in the ground drew its outline (Luc, 29
+        // irregular edges: at equal distance from a square monument, the steps in the ground drew its outline (the team, 29
         // December 2026)
         final double lake = Math.hypot(x, z), straight = monuments(x, z), near = straight + 12 * (noise(x, z, 13, 101) - 0.5) * Math.min(1, straight / 8);
         final double pool = Math.hypot(x - ReefDungeon.GARDEN, z - GZ1), k = Math.min(smooth((d - 94) / 22), smooth((near - 3) / 26));

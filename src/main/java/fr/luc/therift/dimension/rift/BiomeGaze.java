@@ -50,7 +50,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * "The gaze" (Luc's choice, 27 December 2026): a giant island the player is not yet entitled to is guarded by an eye. Nothing shows from outside; once past the
+ * "The gaze" (the team's choice, 27 December 2026): a giant island the player is not yet entitled to is guarded by an eye. Nothing shows from outside; once past the
  * biome boundary, it is born in the sky and opens, and the player has {@link #LEAVE_TICKS} ticks to leave, then a rift sets them down on another island,
  * outside ({@link #refuge}). No damage, no death, no item lost. Right per player, given by victory over a boss ({@link #unlock}); the reefs, the ordinary
  * islands and the crash island are always open.

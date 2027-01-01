@@ -1,6 +1,6 @@
 """/rift dungeon door: door closed again then cutscene, several times. usage: t67.py <cx> <cz>"""
 import re,sys,time
-sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
+sys.path[:0]=[__import__('os').path.expanduser('~/work/rift-standalone-outils'),__import__('os').path.expanduser('~/Desktop/Rift-Navigator-create/tools/dungeon_tests')]
 from t4lib import R
 r=R(25575); E='execute in therift:rift run '; C=f'execute in therift:rift positioned {sys.argv[1]} 100 {sys.argv[2]} run '; bad=0
 def ok(name,v):

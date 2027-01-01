@@ -143,7 +143,7 @@ public record DungeonSite(int cx, int cz, int orientation, long seed) {
 
     /**
      * Underside of the island (world): an irregular mass, always at least as low as {@link #rockBottom}. The rooms are rectangles, and
-     * the rock followed their edges: straight walls and a flat bottom seen from below (Luc's screenshot of 26 December 2026).
+     * the rock followed their edges: straight walls and a flat bottom seen from below (the team's screenshot of 26 December 2026).
      */
     public double underside(int x, int z) {
         // the edges of the rooms undulate: no straight ridge

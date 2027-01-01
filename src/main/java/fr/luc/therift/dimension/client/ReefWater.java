@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 /**
- * Surface of the reef water (asked by Luc, 27 December 2026): an 8 x 8 block drawing instead of one pattern per block, colour and transparency depending on
- * depth, foam at the edge. "Amethyst" colours chosen by Luc. Called while chunks are built, off the main thread: only reads blocks. Flowing water and its
+ * Surface of the reef water (asked by the team, 27 December 2026): an 8 x 8 block drawing instead of one pattern per block, colour and transparency depending on
+ * depth, foam at the edge. "Amethyst" colours chosen by the team. Called while chunks are built, off the main thread: only reads blocks. Flowing water and its
  * neighbours keep Minecraft's drawing, with the reef tint. Textures: tools/make_reef_water.py.
  */
 final class ReefWater {

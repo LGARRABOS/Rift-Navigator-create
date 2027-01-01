@@ -40,7 +40,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Blocks of the forgotten workshop (asked by Luc on 25 December 2026: no more Minecraft lightning rods, levers or copper): coil of 2
+ * Blocks of the forgotten workshop (asked by the team on 25 December 2026: no more Minecraft lightning rods, levers or copper): coil of 2
  * x 2 blocks in eleven tiers, desk and three-position lever, metal of the floor and walls. Models and textures: {@code
  * blockbench/dungeons/atelier.py}; resources: {@code tools/make_workshop.py}; placement and states: {@code dungeon/CryptArena}.
  */

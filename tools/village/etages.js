@@ -1,4 +1,4 @@
-// The storeys of the village (asked by Luc, 27 December 2026): wooden terraces hung on the airship's frame, houses
+// The storeys of the village (asked by the team, 27 December 2026): wooden terraces hung on the airship's frame, houses
 // on top, stairs, footbridges above the street, and at the very top a lookout above the envelope.
 'use strict';
 const{D}=require('./kit.js');

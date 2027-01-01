@@ -23,10 +23,10 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * Health bars of The Rift's bosses (asked by Luc, 26 December 2026) in place of Minecraft's. A bar is recognised by the key of its
+ * Health bars of The Rift's bosses (asked by the team, 26 December 2026) in place of Minecraft's. A bar is recognised by the key of its
  * name ({@code entity.therift.<id>}): adding {@code textures/gui/boss_bar/<id>_frame|_fill|_sealed.png} is enough to dress a new
  * boss. White bar on the server: the boss is untouchable. A running clock (puzzle, arena closing) is only a thin line, so that it
- * does not look like health (asked by Luc, the same day).
+ * does not look like health (asked by the team, the same day).
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class BossBars {
@@ -57,7 +57,7 @@ public final class BossBars {
 
     /**
      * Minecraft stops the bars at a third of the screen and does not give them to everyone: if a puzzle's time was not drawn with them,
-     * it is drawn here, from the dial on the wall (asked by Luc, 28 December 2026: it went missing once).
+     * it is drawn here, from the dial on the wall (asked by the team, 28 December 2026: it went missing once).
      */
     private static void spare(GuiGraphics g) {
         final int y = bottom - 5;

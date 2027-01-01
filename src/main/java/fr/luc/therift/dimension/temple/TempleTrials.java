@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Trials of the wings, lengthened at Luc's request (27 December 2026). The brazier only catches once its wing is finished: three fires perched above
+ * Trials of the wings, lengthened at the team's request (27 December 2026). The brazier only catches once its wing is finished: three fires perched above
  * the clouds; five relays burning at the same time; three seals that only a watcher's hammer relights; three embers set ablaze by the mask's blast.
  * No text: touching the brazier too early makes what is missing glow.
  */

@@ -1,7 +1,7 @@
 # v3 textures of the dungeon blocks (25 December 2026, players' feedback: "ugly", "lacks relief").
 # Each texture is a 16 x 16 height map lit from the top left, then brought back to a colour ramp:
 # the shadows lean towards blue, the lights towards beige.
-# Only the forest dungeon is redone for now (Luc's choice); the other two will follow with their palette.
+# Only the forest dungeon is redone for now (the team's choice); the other two will follow with their palette.
 # Run from the root: python blockbench/dungeons/dungeon3.py  -> blockbench/dungeons/textures_v3
 from pathlib import Path
 import numpy as np

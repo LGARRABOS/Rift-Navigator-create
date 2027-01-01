@@ -32,8 +32,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Waking stones each player knows, for their map ({@link WakingMapItem}; asked by Luc, 29 December 2026). The game's are discovered by passing
- * near them, without touching, like those of other players (asked by Luc); one's own are known as soon as they are placed.
+ * Waking stones each player knows, for their map ({@link WakingMapItem}; asked by the team, 29 December 2026). The game's are discovered by passing
+ * near them, without touching, like those of other players (asked by the team); one's own are known as soon as they are placed.
  * <p> Key of a stone: its place name ({@code WakingStones.Place}) for the game's, which may move, or {@code @} and its position for players'.
  */
 public final class WakingAtlas {
@@ -253,7 +253,7 @@ public final class WakingAtlas {
     private static final Map<ServerPlayer, Told> TOLD = new WeakHashMap<>();
 
     /**
-     * Every second: whoever carries the map keeps it up to date without opening it (asked by Luc, 29 December 2026: the compass
+     * Every second: whoever carries the map keeps it up to date without opening it (asked by the team, 29 December 2026: the compass
      * map).
      */
     static void follow(ServerPlayer player) {

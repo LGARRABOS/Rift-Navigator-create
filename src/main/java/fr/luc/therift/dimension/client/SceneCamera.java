@@ -340,7 +340,7 @@ public final class SceneCamera {
     /**
      * Received does not mean drawn: the distant terrain must stay underneath until then, otherwise it gets holes around the camera. But once
      * drawn, a chunk stays drawn: a flame or lamp that changes causes a bit of terrain to be redrawn at any moment, and the whole scenery
-     * flickered (Luc, 28 December 2026). No delay, and those present at the start of a scene do not count automatically: a chunk taken as drawn
+     * flickered (the team, 28 December 2026). No delay, and those present at the start of a scene do not count automatically: a chunk taken as drawn
      * too early leaves a hole, whereas the distant terrain never shows in front of Minecraft's.
      */
     private static void remember(Minecraft mc, ChunkPos at, int view) {
@@ -529,7 +529,7 @@ public final class SceneCamera {
     /**
      * Moment of the path to show. The camera advances on each frame by one average frame duration, so always by the same step, instead of
      * following ticks or a measurement that varies from frame to frame; it realigns with game time by going at most 15% faster or slower. A
-     * late frame therefore does not make it jump (Luc, 27 December 2026: stutters, then shaking).
+     * late frame therefore does not make it jump (the team, 27 December 2026: stutters, then shaking).
      * <p>On a slow PC (two consecutive frames longer than {@link #SLOW} ticks), the average duration takes the right value at once, and a delay
      * of more than {@link #LATE} ticks is caught up quickly: the camera reaches the end with the scene.
      * @param now    game time since the start of the scene, in ticks

@@ -108,7 +108,7 @@ TEXTS = {
     'message.therift.mechanism_open': ('La grande porte est ouverte', 'The great door is open'),
 }
 
-# --- Voice of the final boss at the first entry (text approved by Luc, without any hint) ---
+# --- Voice of the final boss at the first entry (text approved by the team, without any hint) ---
 TEXTS.update({
     'voice.therift.dungeon_forest_1': ("Une forêt morte, et un gardien qui dort dessous. Voilà ce qu'il reste d'elle.",
                                        'A dead forest, and a guardian sleeping beneath it. That is all that is left of her.'),
@@ -133,7 +133,7 @@ write('../../assets/therift/blockstates/dungeon_drive.json', {'variants': {'': {
 for egg in ('bark_golem',):
     write(f'../../assets/therift/models/item/{egg}_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
 
-# --- Sounds of the fight and the puzzles (sounds thread, approved by Luc on 24 December 2026) ---
+# --- Sounds of the fight and the puzzles (sounds thread, approved by the team on 24 December 2026) ---
 SOUNDS = {
     'creature.sylvan_guardian.immortal': ("Le Sylvan Guardian s'enracine", 'Sylvan Guardian takes root'),
     'creature.sylvan_guardian.shield_hit': ('La coque de cristal tient', 'Crystal shell holds'),

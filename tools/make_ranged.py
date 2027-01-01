@@ -1,5 +1,5 @@
 # Shields, bows and crystal arrow (ItemContent, GearEffects, client/RangedClient): textures, models, tags, recipes,
-# languages. Sources: blockbench/ranged (planche_boucliers_arcs_v1 approved by Luc on 26 December 2026; outil/draw.py then
+# languages. Sources: blockbench/ranged (planche_boucliers_arcs_v1 approved by the team on 26 December 2026; outil/draw.py then
 # outil/models.py). Run from the root: python -I tools/make_ranged.py
 import json
 import shutil

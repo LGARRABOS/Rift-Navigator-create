@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Attack warnings of the bosses: each struck zone is drawn on the ground and fills until the blow, at the exact moment it is full. Red everywhere the blow
- * hits, and nothing where one is sheltered: never a green mark (asked by Luc). The drawing is on the client, one packet per attack is enough.
+ * hits, and nothing where one is sheltered: never a green mark (asked by the team). The drawing is on the client, one packet per attack is enough.
  */
 public final class Telegraph {
     private static final double SEEN = 96;

@@ -30,7 +30,7 @@ module.exports=function carte(g,S,nef,avant){
  const ids=Object.keys(Q),manque=[],liste=[],dedans=new Map();
  const masque=(x,z)=>{let b=null;for(const i of ids){const[X,Y]=CENTRES[i],[a,e]=Q[i][2],d=((x-X)/a)**2+((z-Y)/e)**2;if(d<1&&(!b||d<b[0]))b=[d,i]}return b&&!nef(x,z)&&!nef(x+3,z)&&!nef(x-3,z)&&!nef(x,z+3)&&!nef(x,z-3)?b[1]:null};
  for(let x=0;x<W;x++)for(let z=0;z<Z;z++){const i=masque(x,z);if(i)dedans.set(z*W+x,i)}
- // never two quarters stuck together (Luc, 29 December 2026): both edges move back together, one cell at a time, until they leave ECART blocks. Heart, service
+ // never two quarters stuck together (the team, 29 December 2026): both edges move back together, one cell at a time, until they leave ECART blocks. Heart, service
  // and stronghold stay inside
  const ECART=12,tenu=new Set(),brut=new Map(dedans);{const tient=(id,x0,z0,x1,z1,m)=>{for(let x=x0-m;x<=x1+m;x++)for(let z=z0-m;z<=z1+m;z++)if(dedans.get(z*W+x)==id)tenu.add(z*W+x)};
   for(const id of ids){const[B,G,P]=QG[id],s=S[Q[id][1]],u=S.utile[id];tient(id,B[0],B[2],B[3],B[5],1);tient(id,P[0],P[2],P[0],P[2],3);tient(id,s[0],s[2],s[0],s[2],5);if(u)tient(id,u[0],u[2],u[0],u[2],4)}tient('quarry',74,200,101,216,1);

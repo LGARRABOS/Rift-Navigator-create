@@ -38,7 +38,7 @@ import java.util.UUID;
  * <li>title on the screen for players less than 96 blocks away (at the first alert, then countdown of the last 5
  * seconds), permanent message above the hotbar.</li>
  * </ul>
- * No rift opens there before the ship arrives (asked by Luc, 1 January 2027). Very short jump, the ship already being at
+ * No rift opens there before the ship arrives (asked by the team, 1 January 2027). Very short jump, the ship already being at
  * the arrival point: no column nor ring either, they would go through it.
  */
 public final class ArrivalAlert {

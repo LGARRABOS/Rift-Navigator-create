@@ -18,7 +18,7 @@ For the technical details (architecture, versions, pitfalls, tests), read [CLAUD
 | [06](06-donjon-foret-soluce.md) | Forest dungeon: course, fights, puzzles, loot | Up to date |
 | [07](07-donjon-foret-gestes-gardiens.md) | The two Guardians in motion | In the mod |
 | [08](08-donjon-recifs.md) | Reef dungeon and its two bosses | Approved, not coded, on hold |
-| [09](09-biome-recifs-fond-marin.md) | Reefs redone as a former seabed | Coded, Luc's opinion in game awaited |
+| [09](09-biome-recifs-fond-marin.md) | Reefs redone as a former seabed | Coded, the team's opinion in game awaited |
 | [10](10-biomes-fermes.md) | Closing the biomes not unlocked yet | Coded, to be seen in game |
 | [11](11-the-rift-sans-create.md) | The Rift without Create | Dropped |
 
@@ -39,7 +39,7 @@ Milestone 6, the dimension The Rift, is in progress:
 | 6g | Return beacon, release of the ship | Started: the return on foot exists, but the beacon cannot be crafted in survival yet |
 | 6h | Rift protector, The Rift anchor | Not started |
 | 6i | Ponder, JEI, translations, advancements | JEI and Jade done for the machines, the rest to be done |
-| 6j | Going over the whole progression and the distribution of the machine blueprints | At the very end, with Luc |
+| 6j | Going over the whole progression and the distribution of the machine blueprints | At the very end, with the team |
 
 ### What remains to be done
 
@@ -55,7 +55,7 @@ Milestone 6, the dimension The Rift, is in progress:
 
 ### Finished, but not on GitHub yet
 
-As of 27 December 2026, these changes only exist on Luc's PC. Better talk to them before touching the same files:
+As of 27 December 2026, these changes only exist on the team's PC. Better talk to them before touching the same files:
 
 - village going up inside a nearly whole airship (tower, four storeys of terraces, terraced farm in the nose, alleys), joins with the terrain, workshop in the tail, stream of the island (`tools/village`, `tools/make_island.js`, `crash_island` tiles);
 - title screen of our own, an airship entering a large rift (`dimension/client/menu`, `textures/gui/title`), to be seen in game: [image](../captures/menu_titre.png);
@@ -64,7 +64,7 @@ As of 27 December 2026, these changes only exist on Luc's PC. Better talk to the
 
 ## Project rules
 
-- Gameplay decisions belong to Luc. An important novelty goes through an illustrated proposal before the code.
+- Gameplay decisions belong to the team. An important novelty goes through an illustrated proposal before the code.
 - Each mechanic of a main boss is introduced beforehand, in a simpler form, in the dungeon. Those of the upgraded bosses are discovered in the fight.
 - No help text on screen during a fight or a puzzle.
 - The `dimension` part never imports `navigation`, Create, Sable, Simulated or Aeronautics.

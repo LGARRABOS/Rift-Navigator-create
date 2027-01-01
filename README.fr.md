@@ -91,7 +91,9 @@ les cryptes. Les combats s'adaptent, de un à quatre joueurs.
 | Donjon de la forêt pétrifiée et ses deux boss | Jouable, réglages en cours |
 | Donjon des récifs et ses deux boss | Première version, en test |
 | Temple de l'île de départ | Jouable, en test |
-| Donjons des cristaux et de l'abîme, boss final | À faire |
+| La ville en ruine : reconstruction, habitants, invasions | Jouable, en test ; elle s'ouvre avec le donjon de l'abîme, à venir |
+| Réglages en jeu, progrès, carte | Jouable |
+| Donjons des cristaux et de l'abîme, boss final | En cours : les bâtiments existent, pas les épreuves ni les boss |
 | Rentrer de The Rift en survie | À faire : la balise de retour demande des objets des boss manquants |
 
 L'historique complet est dans le [journal des versions](CHANGELOG.md) (en anglais).
@@ -173,7 +175,7 @@ français ou en anglais.
 
 ## Crédits et licence
 
-Créé par **Luc**. Musique de [Scott Buckley](https://www.scottbuckley.com.au), sous licence
+Créé par la **Useless Team**. Musique de [Scott Buckley](https://www.scottbuckley.com.au), sous licence
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) : les morceaux sont dans [CREDITS.md](CREDITS.md).
 
 The Rift s'appuie sur Create, Create: Aeronautics et Simulated, Sable et Dimensional Sable. Il n'est affilié ni à leurs

@@ -64,7 +64,7 @@ M('heart_plinth', pl(0)); M('heart_plinth_heart', pl(1)); B('heart_plinth', { va
 const fo = (l) => ({ parent: 'minecraft:block/orientable', textures: { front: b('ember_forge_front' + l), side: b('ember_forge_side'), top: b('ember_forge_top' + l) } });
 M('ember_forge', fo('')); M('ember_forge_lit', fo('_lit'));
 B('ember_forge', { variants: Object.fromEntries([['north', 0], ['east', 90], ['south', 180], ['west', 270]].flatMap(([f, y]) => [false, true].map((l) => [`facing=${f},lit=${l}`, { model: b('ember_forge' + (l ? '_lit' : '')), ...(y ? { y } : {}) }]))) });
-// torch stand: stone base, brass ring, and the unlit torch approved by Luc, standing in it (source: blockbench/temple/support/temple_torch_stand.bbmodel)
+// torch stand: stone base, brass ring, and the unlit torch approved by the team, standing in it (source: blockbench/temple/support/temple_torch_stand.bbmodel)
 { const S = path.join(__dirname, '..', 'blockbench/temple/support/models'); for (const n of ['temple_torch_stand', 'temple_torch_stand_torch']) M(n, JSON.parse(fs.readFileSync(path.join(S, n + '.json'), 'utf8')));
 B('temple_torch_stand', { variants: { 'filled=false': { model: b('temple_torch_stand') }, 'filled=true': { model: b('temple_torch_stand_torch') } } }); I('temple_torch_stand', { parent: b('temple_torch_stand_torch') });
 write(path.join(D, 'therift/loot_table/blocks/temple_torch_stand.json'), { type: 'minecraft:block', pools: [] }); }

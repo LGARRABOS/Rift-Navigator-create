@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 /**
- * Replaces Minecraft's title screen with The Rift's (asked by Luc, 27 December 2026). Only Minecraft's exact screen is replaced:
+ * Replaces Minecraft's title screen with The Rift's (asked by the team, 27 December 2026). Only Minecraft's exact screen is replaced:
  * another mod's stays its own. A button at the top right switches between the two, and the choice is kept. Same principle for the
  * advancement screen ({@link JourneyScreen}).
  */
@@ -40,7 +40,7 @@ public final class RiftMenu {
         return mc.level == null && !mc.isDemo() && MenuConfig.titleScreen();
     }
 
-    /** "Celestial", chosen by Luc. */
+    /** "Celestial", chosen by the team. */
     public static Music music() {
         return new Music(SoundContent.MUSIC_TITLE, 20, 600, true);
     }

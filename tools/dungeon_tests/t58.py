@@ -1,6 +1,6 @@
 """The voice starts in the middle of a fight, among all the monsters, 12 times: no crash. usage: t58.py <cx> <cz>"""
 import re,sys,time
-sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
+sys.path[:0]=[__import__('os').path.expanduser('~/work/rift-standalone-outils')]
 from t4lib import R
 X,Z=map(int,sys.argv[1:3]); r=R(25575); D='execute in therift:rift run '; Y=215
 OURS='therift:petrified_sentinel therift:bark_larva therift:abyss_prowler therift:prismatic_strider therift:torn_shade therift:shard_swarm therift:void_jelly therift:crystal_shooter therift:crystal_bramble therift:rift_ray'.split()

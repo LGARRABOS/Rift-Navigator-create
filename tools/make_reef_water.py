@@ -42,7 +42,7 @@ def net(n, seed, t, dx=0, dy=0):
 
 
 def surface(t):
-    """Surface: 128 pixels for 8 x 8 blocks. Net never interrupted (Luc, 27 December 2026: the lines "do not connect"),
+    """Surface: 128 pixels for 8 x 8 blocks. Net never interrupted (the team, 27 December 2026: the lines "do not connect"),
     with curved and uneven meshes; only the thickness of the lines changes from one place to another."""
     size, n = 128, 6
     y, x = (np.mgrid[0:size, 0:size] + .5) / size

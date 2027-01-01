@@ -1,5 +1,5 @@
 # Resources of The Rift's means of travel (TravelContent, glider and grapple of ItemContent): models of the Blockbench thread
-# (blockbench/travel/models, approved by Luc on 20 December 2026), textures under textures/block/machine, blockstates,
+# (blockbench/travel/models, approved by the team on 20 December 2026), textures under textures/block/machine, blockstates,
 # loot, tags, languages. Run from the root: python -I tools/make_travel.py (after make_items.py).
 import json
 import shutil
@@ -39,7 +39,7 @@ def assets():
     for model in (SRC / "models").glob("*.json"):
         if model.stem not in ("rift_grapple", "rift_grapple_fired"):
             shutil.copy(model, ASSETS / f"models/block/{model.name}")
-    # grapple (v5, approved by Luc on 23 December 2026, planche_grappin_v5.png): 3D model in the hand, without its hook once fired; icon in the inventory
+    # grapple (v5, approved by the team on 23 December 2026, planche_grappin_v5.png): 3D model in the hand, without its hook once fired; icon in the inventory
     shutil.copy(SRC / "textures/rift_grapple_icon.png", ASSETS / "textures/item/rift_grapple.png")
     flat = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_grapple"}}
     for name in ("rift_grapple", "rift_grapple_fired"):

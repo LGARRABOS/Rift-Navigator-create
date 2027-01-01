@@ -33,7 +33,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Ruins specific to each biome of The Rift (asked by Luc on 22 December 2026: "various ruins to make the biomes more
+ * Ruins specific to each biome of The Rift (asked by the team on 22 December 2026: "various ruins to make the biomes more
  * alive and unique"), in addition to the common ruins of {@link RuinFeature}. The type is in the configuration ({@code
  * type}, see make_rift_world.py):
  * <ul>

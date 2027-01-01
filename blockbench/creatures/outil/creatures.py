@@ -638,7 +638,7 @@ def rift_creature():
     return m, "Créature de la faille", "Boss final · abîme · œil géant, bras griffus, tentacules"
 
 
-# =============================================================== V2 (Luc's feedback of 20 December 2026)
+# =============================================================== V2 (the team's feedback of 20 December 2026)
 def taper(bone, cx, cz, y0, layers, col, name, **kw):
     """Stacks centred boxes (w, h, d) from y0; returns the y of the top."""
     y = y0
@@ -1104,7 +1104,7 @@ def bark_larva():
     return m, "Larve d'écorce", "Hostile · forêt pétrifiée · 7 segments à plaques, joints lumineux, pattes articulées, mandibules"
 
 
-# =============================================================== FLYERS OF THE SKY (asked by Luc on 20 December 2026)
+# =============================================================== FLYERS OF THE SKY (asked by the team on 20 December 2026)
 @creature
 def sky_whale():
     """Sky whale, mascot: model in whale.py (27 December 2026, replaces the first version)."""

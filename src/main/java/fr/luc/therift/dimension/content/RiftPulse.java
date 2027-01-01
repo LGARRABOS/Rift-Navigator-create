@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * Pulse of the rift: a cycle shared by everyone, read from the world time: 10 min of calm phase, 3 min of dark phase (Luc's
+ * Pulse of the rift: a cycle shared by everyone, read from the world time: 10 min of calm phase, 3 min of dark phase (the team's
  * choice of 23 December 2026, close to a Minecraft day; before: 30 s and 10 s). Pulsing blocks (property {@code lit})
  * realign at each change of phase through a scheduled tick, saved with the chunk. The sky and sounds of the pulse
  * (dimension, later) will read the same cycle.
@@ -51,7 +51,7 @@ public final class RiftPulse {
         return Math.floorMod(time(level), PERIOD) < PERIOD - DARK;
     }
 
-    /** At this place: in a dungeon, it is always calm (asked by Luc, 28 December 2026). */
+    /** At this place: in a dungeon, it is always calm (asked by the team, 28 December 2026). */
     public static boolean lit(ServerLevel level, BlockPos pos) {
         return lit(level) || fr.luc.therift.dimension.dungeon.DungeonRules.holds(level, pos);
     }

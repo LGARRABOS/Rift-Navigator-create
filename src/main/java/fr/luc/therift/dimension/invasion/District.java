@@ -47,7 +47,7 @@ public final class District {
      * calm
      */
     public record Status(State state, @Nullable Attacker attacker, long since, long until, float amount, BlockPos focus, boolean ready, int minutes, boolean rebuilt) {
-        /** A ruin of no interest: no name, no boundary, no posts, no sign for whoever walks there (Luc, 31 December 2026). */
+        /** A ruin of no interest: no name, no boundary, no posts, no sign for whoever walks there (the team, 31 December 2026). */
         public boolean isSilent() {
             return !rebuilt && state == State.CALM;
         }

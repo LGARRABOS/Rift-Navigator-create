@@ -1,4 +1,4 @@
-// Facade of the temple, "the Temple of the Hearth" (31 December 2026, Luc's choice: Fable's trial replaces the giant's face).
+// Facade of the temple, "the Temple of the Hearth" (31 December 2026, the team's choice: Fable's trial replaces the giant's face).
 // Runs after all the rest of the temple: the old outside is first built as before (banks, forecourt and interior depend on it),
 // then erased by facade/vierge.js, and facade/atre.js builds the new facade. Only the cells that differ are placed:
 // the door and its vault, the stairs, the secret cave and their chests are not touched.

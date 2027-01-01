@@ -2,7 +2,7 @@
 
 Usage: python tools/creature_voices/build.py src/main/resources/assets/therift/sounds/creature --ogg
 (ffmpeg required for --ogg). Sounds: therift:dimension.creature.<id>.<ambient|hurt|death>, declared in
-dimension/content/SoundContent and sounds.json. Version approved by Luc on 24 December 2026 (softened v2).
+dimension/content/SoundContent and sounds.json. Version approved by the team on 24 December 2026 (softened v2).
 """
 import sys, os, json, subprocess, wave
 import numpy as np

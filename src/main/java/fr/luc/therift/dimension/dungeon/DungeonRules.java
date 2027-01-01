@@ -50,7 +50,7 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 
 /**
- * Walls unbreakable as long as the dungeon's boss is alive (Luc's decision of 24 December 2026). A block is protected if it
+ * Walls unbreakable as long as the dungeon's boss is alive (the team's decision of 24 December 2026). A block is protected if it
  * is still the plan's ({@link ForestDungeon#plan}): blocks placed by players can be taken back. Exceptions: creature
  * spawners, chests, conduits to salvage, ores and plants.
  */
@@ -76,7 +76,7 @@ public final class DungeonRules {
     }
 
     /**
-     * Accessibility (asked by Luc, 26 December 2026): levers, pipes, steles, tomb... also answer to left click. These blocks are
+     * Accessibility (asked by the team, 26 December 2026): levers, pipes, steles, tomb... also answer to left click. These blocks are
      * unbreakable, except in Creative where left click breaks. The rest of the mod: {@code client/LeftClickUse}.
      */
     private static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
@@ -198,7 +198,7 @@ public final class DungeonRules {
             return true;
         }
         final DungeonData.State progress = DungeonData.get(rift).of(site);
-        // the mine's veins wait for the rematch (asked by Luc on 25 December 2026)
+        // the mine's veins wait for the rematch (asked by the team on 25 December 2026)
         if (!progress.rematch && isVein(rift, pos)) {
             return true;
         }
@@ -279,7 +279,7 @@ public final class DungeonRules {
     }
 
     /**
-     * In a dungeon, walls included: the rift grapple does not work there (asked by Luc, 26 December 2026). Each new dungeon is added here. The
+     * In a dungeon, walls included: the rift grapple does not work there (asked by the team, 26 December 2026). Each new dungeon is added here. The
      * dead tree and the top of its staircase stay outside. Server only: the client does not know the world seed.
      */
     public static boolean isInside(Level level, BlockPos pos) {
@@ -308,7 +308,7 @@ public final class DungeonRules {
     }
 
     /**
-     * No liquid can be poured in a dungeon, even a defeated one (asked by Luc, 28 December 2026): bucket, dispenser, Create pipe or
+     * No liquid can be poured in a dungeon, even a defeated one (asked by the team, 28 December 2026): bucket, dispenser, Create pipe or
      * pulley. In Creative, everything stays allowed. Server only, like {@link #isInside}.
      */
     public static boolean refusesLiquid(@org.jetbrains.annotations.Nullable Level level, BlockPos pos, @org.jetbrains.annotations.Nullable Player player) {

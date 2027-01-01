@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Death in The Rift (Luc's decision of 19 December 2026): inventory and experience kept, respawn at the player's stone if it is in The Rift ({@code
+ * Death in The Rift (the team's decision of 19 December 2026): inventory and experience kept, respawn at the player's stone if it is in The Rift ({@code
  * respawn/WakingStones}), otherwise at the colony. The inventory is set aside in the player's data at their death (nothing drops, even if they disconnect
  * before respawning), then given back. Outside The Rift, nothing changes.
  */

@@ -25,7 +25,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Crystals and ores of The Rift (milestone 6; sheet approved by Luc on 20 December 2026, {@code blockbench/crystals}).
+ * Crystals and ores of The Rift (milestone 6; sheet approved by the team on 20 December 2026, {@code blockbench/crystals}).
  * <p> The rift crystal block is the decoration one ({@code rift_crystal_block}, {@link DecoContent}): its texture now
  * comes from the sheet. Here: three clusters (like amethyst buds, oriented on the face they are placed on), eight ores
  * in riftstone that give the normal items (raw iron, Create's raw zinc...) and ember crystal, a fuel (data map {@code

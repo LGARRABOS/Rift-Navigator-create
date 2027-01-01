@@ -44,7 +44,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Rift machines (models of the Blockbench thread approved by Luc on 20 December 2026, {@code blockbench/machines}; {@code
+ * Rift machines (models of the Blockbench thread approved by the team on 20 December 2026, {@code blockbench/machines}; {@code
  * PARTS.md} describes the animated parts): blocks, block entities, recipe types, menu. How they work is in {@code
  * dimension/machine}. No Create import: the converters to rotation are simple blocks, replaced by {@code
  * fr.luc.therift.create} ({@link #converters}) and hidden without it. Resources by {@code tools/make_machines.py}.

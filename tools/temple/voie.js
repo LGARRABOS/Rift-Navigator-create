@@ -1,5 +1,5 @@
 // The temple path: from the nose of the village's airship to the forecourt, by the north, halfway between the edge of the island
-// and the crash area (asked by Luc on 27 December 2026: one must first think of going to the village). Returns the braziers, from the temple to the village.
+// and the crash area (asked by the team on 27 December 2026: one must first think of going to the village). Returns the braziers, from the temple to the village.
 'use strict';
 module.exports=function voie(m){const{put,at,air,r,vn,DAL,GY,bras,CX}=m;
  const mou=/log|leaves|wood|grass$|flower|mushroom|fern|carpet|ivy|roots|berry|bulb/;

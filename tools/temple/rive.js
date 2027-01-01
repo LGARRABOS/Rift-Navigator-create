@@ -1,4 +1,4 @@
-// Banks of the basin (28 December 2026, Luc's feedback: a straight cut on each side of the face). The water stops in a curve, a terraced bank
+// Banks of the basin (28 December 2026, the team's feedback: a straight cut on each side of the face). The water stops in a curve, a terraced bank
 // rises towards the hill, and the cliff around the cascades loses its sheer walls. The face, its hands and its arms do not move.
 'use strict';
 module.exports=function rive({put,at,air,vn,r,ROC,CX,FZ,GY},sacre){

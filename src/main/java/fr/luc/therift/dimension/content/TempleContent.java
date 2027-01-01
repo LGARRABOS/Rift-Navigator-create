@@ -53,7 +53,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** Hidden temple of the crash island and village forge (asked by Luc, 27 December 2026); resources: {@code tools/make_temple.js}. */
+/** Hidden temple of the crash island and village forge (asked by the team, 27 December 2026); resources: {@code tools/make_temple.js}. */
 public final class TempleContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);

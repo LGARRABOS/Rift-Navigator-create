@@ -1,7 +1,7 @@
 """Reconnection in the middle of a fight, with both Guardians. usage: t48.py <dg.log> <cx> <cz>
 Prints the cell of the return (local and world), whether feet and head are free and the floor solid, then the health after 8 s."""
 import re,sys,time
-sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
+sys.path[:0]=[__import__('os').path.expanduser('~/work/rift-standalone-outils')]
 from t4lib import R
 LOG,X,Z=sys.argv[1:4]
 r=R(25575); D='execute in therift:rift '; IN=D+f'positioned {X} 100 {Z} run '

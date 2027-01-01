@@ -22,7 +22,7 @@ import net.minecraft.util.Mth;
 import net.neoforged.fml.ModList;
 
 /**
- * Title screen of The Rift (mock-up A chosen by Luc, 27 December 2026). It inherits from Minecraft's and keeps its buttons, only redrawn
+ * Title screen of The Rift (mock-up A chosen by the team, 27 December 2026). It inherits from Minecraft's and keeps its buttons, only redrawn
  * and moved: their actions, states and names remain Minecraft's, and other mods find theirs there.
  */
 public final class RiftTitleScreen extends TitleScreen {

@@ -1,4 +1,4 @@
-# Textures of the abyss dungeon (30 December 2026, asked by Luc: the building first, textures made "by feel", to be reworked with the
+# Textures of the abyss dungeon (30 December 2026, asked by the team: the building first, textures made "by feel", to be reworked with the
 # complete dungeon). Same method as dungeon3.py: height map lit from above, ramps of a few tones.
 # Run from the root: python blockbench/dungeons/abime.py  -> blockbench/dungeons/textures_abime
 from pathlib import Path

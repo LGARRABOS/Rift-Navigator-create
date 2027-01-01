@@ -86,7 +86,7 @@ public final class DungeonStructure extends Structure {
     }
 
     /**
-     * Natural caves opened in the mound, at the foot of the tree, as gaping holes (Luc's screenshot of 25 December 2026): each hollow
+     * Natural caves opened in the mound, at the foot of the tree, as gaping holes (the team's screenshot of 25 December 2026): each hollow
      * column under the wanted surface is filled down to the first terrain block. The plan's entrance and rooms are not touched.
      */
     private static void closeMouths(WorldGenLevel level, DungeonSite site, DungeonPlan plan, BoundingBox box, int flags) {

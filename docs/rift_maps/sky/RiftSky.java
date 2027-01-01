@@ -32,7 +32,7 @@ import org.joml.Vector3f;
 
 /**
  * Sky of The Rift (effects {@code therift:rift} of the dimension type): no sun, moon, vanilla clouds or rain. Everything moves
- * (asked by Luc on 21 December 2026: the old sky looked painted):
+ * (asked by the team on 21 December 2026: the old sky looked painted):
  * <ul>
  * <li>purple dome with a nebula that turns (one turn in about 10 min) and distorts, a bright band and dark filaments ({@link
  * RiftSkyModel#sky});</li>

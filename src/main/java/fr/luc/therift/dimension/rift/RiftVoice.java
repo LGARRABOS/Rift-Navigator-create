@@ -43,7 +43,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The final boss of The Rift speaks at the great moments (asked by Luc, 23 December 2026): each {@link Scene} is played
+ * The final boss of The Rift speaks at the great moments (asked by the team, 23 December 2026): each {@link Scene} is played
  * only once per player, when they are settled and alive. An absent player hears it at their next connection. The client
  * freezes the player during the scene ({@code client/RiftVoiceOverlay}); here, they are protected.
  */
@@ -61,7 +61,7 @@ public final class RiftVoice {
         ABYSS(2),
         /** First return home. */
         RETURN(2),
-        /** First steps in the cavern of the petrified forest dungeon; no hint (asked by Luc). */
+        /** First steps in the cavern of the petrified forest dungeon; no hint (asked by the team). */
         DUNGEON_FOREST(3),
         /** First victory over each boss: to be triggered through {@link #trigger} when they exist (step 6f). */
         BOSS_REEF(3),
@@ -120,7 +120,7 @@ public final class RiftVoice {
      * meantime.
      */
     private static final Map<UUID, Integer> LEAPING = new HashMap<>();
-    /** Frozen players: no grapple, glider, pearl, chorus or wind charge (asked by Luc, 27 December 2026), until the end of the scene on their client. */
+    /** Frozen players: no grapple, glider, pearl, chorus or wind charge (asked by the team, 27 December 2026), until the end of the scene on their client. */
     private static final Set<UUID> FROZEN = new HashSet<>();
     /** Players whose grapple or glider flight was cut by the scene: they come down gently, time to open it again (ticks). */
     private static final Set<UUID> CUT = new HashSet<>();
@@ -277,7 +277,7 @@ public final class RiftVoice {
     }
 
     /**
-     * A creature spawner keeps quiet as long as the eye is speaking to a nearby player and nobody else is playing around (asked by Luc,
+     * A creature spawner keeps quiet as long as the eye is speaking to a nearby player and nobody else is playing around (asked by the team,
      * 26 December 2026); creative players and spectators do not count.
      */
     public static boolean stopsSpawner(ServerLevel level, BlockPos pos, int range) {

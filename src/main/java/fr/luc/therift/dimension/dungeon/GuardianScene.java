@@ -14,14 +14,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** Guardian cutscenes (agreed by Luc, 27 December 2026): awakening of the first, restarting of the second, victory over the first. */
+/** Guardian cutscenes (agreed by the team, 27 December 2026): awakening of the first, restarting of the second, victory over the first. */
 public final class GuardianScene {
     /** Awakening: the Guardian moves at this tick, roars sixty ticks later, and the fight resumes at the end. */
     private static final int WAKES = 42, WAKE_LENGTH = 146;
     /** Machine: first coil, gap between two coils, waking, end. */
     private static final int COILS_AT = 30, COIL_STEP = 4, RESTARTS = 62, MACHINE_LENGTH = 166;
     /**
-     * Victory: the back grate falls at this tick; the camera then moves to the tomb room, so that players know where to go (asked by Luc, 27
+     * Victory: the back grate falls at this tick; the camera then moves to the tomb room, so that players know where to go (asked by the team, 27
      * December 2026); down below, something stirs.
      */
     private static final int GRATE = 104, GRATE_LENGTH = 152, TOMB = 142, STIRS = TOMB + 72, VICTORY_LENGTH = TOMB + 126;

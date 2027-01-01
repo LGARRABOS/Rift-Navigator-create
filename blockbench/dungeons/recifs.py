@@ -1,4 +1,4 @@
-# Blocks of the reef dungeon, second version (29 December 2026, asked by Luc: on a par with the temple's blocks).
+# Blocks of the reef dungeon, second version (29 December 2026, asked by the team: on a par with the temple's blocks).
 # Before, they were those of the forest dungeon recoloured. Now: shell limestone with pinkish shadows, sea-blue faience for backgrounds and
 # ceilings, bronze with verdigris, amber pearls. Patterns: scales, waves, scallop shell.
 # Same method as blockbench/temple/temple.py: height map lit from the top left; the variants have the same outline.

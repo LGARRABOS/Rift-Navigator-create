@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The challenge of the temple, part of the end-game quest of the town (Luc, January 1st, 2027): a flame taken at the great hearth has to reach the
+ * The challenge of the temple, part of the end-game quest of the town (the team, January 1st, 2027): a flame taken at the great hearth has to reach the
  * summit without going out. No other fire feeds it, speed eats it, and on the open stairs the rift blows in gusts: whoever crouches shields it with
  * their body. At the summit it sets Idris Vale free. Nothing says so in words.
  */

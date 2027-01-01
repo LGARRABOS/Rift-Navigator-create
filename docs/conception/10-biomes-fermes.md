@@ -4,13 +4,13 @@
 
 > **State: coded and tested on the server on 27 December 2026, not seen in game yet.**
 >
-> Luc chose "the gaze" on 27 December 2026. Forest, crystals and abyss are closed from the start; `/rift biome unlock` opens them. Only the Sylvan Guardian opens a biome for now (the crystals): the progression in survival is to be checked at the end.
+> The team chose "the gaze" on 27 December 2026. Forest, crystals and abyss are closed from the start; `/rift biome unlock` opens them. Only the Sylvan Guardian opens a biome for now (the crystals): the progression in survival is to be checked at the end.
 
-27 Dec. 2026 · Luc
+27 Dec. 2026 · Useless Team
 
-## Luc's choice: the gaze
+## The team's choice: the gaze
 
-No wall. The Rift Creature guards the pieces of worlds it stole: its eye watches over each biome still closed. It chooses the order of the show: beating the boss of a biome gives access to the next one, then to the Creature itself (Luc, 29 December 2026). The eye only appears when you enter (asked by Luc after a try in game).
+No wall. The Rift Creature guards the pieces of worlds it stole: its eye watches over each biome still closed. It chooses the order of the show: beating the boss of a biome gives access to the next one, then to the Creature itself (the team, 29 December 2026). The eye only appears when you enter (asked by the team after a try in game).
 
 ### 1. From outside, you see nothing
 

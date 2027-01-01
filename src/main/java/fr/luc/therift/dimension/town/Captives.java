@@ -22,7 +22,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The crew of the Albatros, locked up by the Creature (Luc, 1 January 2027). Whoever builds a prison only needs three calls: {@link #isFree} to know if the cell is
+ * The crew of the Albatros, locked up by the Creature (the team, 1 January 2027). Whoever builds a prison only needs three calls: {@link #isFree} to know if the cell is
  * empty, {@link #hold} every second while someone may see the prisoner, and {@link #release} when the way out opens. The town takes over from there: it wakes up
  * with the captain, and everyone set free walks in ({@link Town}).
  */

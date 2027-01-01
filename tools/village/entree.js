@@ -1,4 +1,4 @@
-// The entrance of the great workshop (Luc's in-game feedback, 28 December 2026: "the entrance is not great here"). Replaces the porch of grand_atelier.js, which
+// The entrance of the great workshop (the team's in-game feedback, 28 December 2026: "the entrance is not great here"). Replaces the porch of grand_atelier.js, which
 // had only one leaf, a striped ceiling and floor and stopped dead in the grass: symmetrical porch, two open leaves on their rail, a
 // single paving from the threshold to the platform and a forecourt that joins the street. Placed after grand_atelier.js, with its own draw.
 'use strict';

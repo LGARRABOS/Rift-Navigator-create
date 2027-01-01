@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Who can defend the village, and what they are worth (asked by Luc, 29 December 2026): no attack against players away from their keyboard or
+ * Who can defend the village, and what they are worth (asked by the team, 29 December 2026): no attack against players away from their keyboard or
  * busy in a dungeon, and a strength that follows the last dungeon beaten and the number of players.
  */
 final class Defenders {

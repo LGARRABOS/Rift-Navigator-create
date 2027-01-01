@@ -39,7 +39,7 @@ import org.joml.Matrix4f;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Crossing of the rift, client side: replaces the subspace and the loading screen (asked by Luc, 19 December 2026,
+ * Crossing of the rift, client side: replaces the subspace and the loading screen (asked by the team, 19 December 2026,
  * after a stargate video: portal, white flash, vortex, white flash, arrival).
  * <p>Just before a jump, the server sends {@code PassagePayload} to the players on board (or to the traveller crossing
  * on foot). The client then covers the screen: purplish white flash, then an animated vortex in a HUD layer above

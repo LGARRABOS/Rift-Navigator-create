@@ -1,6 +1,6 @@
 # states of the workshop's blocks during the fight
 import re,sys,time,math,collections
-sys.path[:0]=['C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
+sys.path[:0]=[__import__('os').path.expanduser('~/Desktop/Rift-Navigator-create/tools/dungeon_tests')]
 from t4lib import R
 cx,cz,T=sys.argv[1],sys.argv[2],int(sys.argv[3]); r=R(25575); E='execute in therift:rift run '
 w=lambda x,y,z:re.search(r'(-?\d+ -?\d+ -?\d+)',r(f'execute in therift:rift positioned {cx} 100 {cz} run dbot local {x} {y} {z}')).group(1)

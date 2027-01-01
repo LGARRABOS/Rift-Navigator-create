@@ -2,15 +2,15 @@
 
 [← Contents](README.md)
 
-> **State: design approved by Luc on 26 December 2026, nothing is coded, on hold until their signal.**
+> **State: design approved by the team on 26 December 2026, nothing is coded, on hold until their signal.**
 >
 > The distribution of the machine blueprints is provisional (step 6j). To be read with the proposal for the biome itself: [reefs, former seabed](09-biome-recifs-fond-marin.md).
 
-25 Dec. 2026 · Step 6f, first of the four dungeons in the order of play. Design approved on 26 December 2026. Nothing is coded: on hold until Luc's signal.
+25 Dec. 2026 · Step 6f, first of the four dungeons in the order of play. Design approved on 26 December 2026. Nothing is coded: on hold until the team's signal.
 
 **In short.** A colossus of a hundred blocks pours the water of a lake 90 blocks wide, at the edge of the island. A whole temple sleeps at the bottom. Four wings each hide a valve: each closed valve lowers the lake by one storey and brings one storey of the temple out of the water. The empty lake opens the way to the arena, hanging above the void, where the **Lagoon Hermit** waits. After the victory, a bell wakes its upgraded version under the lake: the **Deep Hermit**.
 
-*Version 2 of 26 December 2026, after Luc's feedback: larger and more imposing dungeon, second boss added.*
+*Version 2 of 26 December 2026, after the team's feedback: larger and more imposing dungeon, second boss added.*
 
 ## Overview
 
@@ -77,7 +77,7 @@ Each wing has six rooms, including a monumental one of 36 × 36 blocks by 26 hig
 
 ## Learning before the first boss
 
-Rule asked by Luc on 26 December 2026: **each puzzle of the Lagoon Hermit is first met in the dungeon, in a simpler form.** The first time, a single thing to understand, without a boss, and a mistake costs almost nothing. No text explains it: the room teaches it. The Deep Hermit is not entitled to this: its mechanics are discovered during the fight, for the difficulty, and nothing in the dungeon gives them away.
+Rule asked by the team on 26 December 2026: **each puzzle of the Lagoon Hermit is first met in the dungeon, in a simpler form.** The first time, a single thing to understand, without a boss, and a mistake costs almost nothing. No text explains it: the room teaches it. The Deep Hermit is not entitled to this: its mechanics are discovered during the fight, for the difficulty, and nothing in the dungeon gives them away.
 
 | In the boss's room | Where you learn it | Simple version |
 | --- | --- | --- |
@@ -211,7 +211,7 @@ The sanctuary comes back to life and becomes a good place to settle:
 
 ## Its place in the progression
 
-Decided by Luc on 25 December 2026: four dungeons, the reefs first, one fragment each. The distribution of the machine blueprints below is provisional: Luc will go over it at the very end, with the whole progression (step 6j of the plan).
+Decided by the team on 25 December 2026: four dungeons, the reefs first, one fragment each. The distribution of the machine blueprints below is provisional: the team will go over it at the very end, with the whole progression (step 6j of the plan).
 
 | Order | Dungeon | Boss | Fragment | Blueprint given (provisional) | Today |
 | --- | --- | --- | --- | --- | --- |
@@ -226,7 +226,7 @@ This way each dungeon opens one step of Rift Create, and the first only requires
 
 The biome of each giant island is drawn at random, with one chance in four for the reefs. According to a simulation of 20,000 worlds, the nearest reef island is about 1,900 blocks from the starting point one time in two, and more than 3,400 blocks away one time in ten. That is far, on foot and with the glider, for a first dungeon.
 
-**Ideally, the giant island nearest to the crash island will always be a reef island (Luc's agreement).** It would generally be about 1,450 blocks away. This would only concern new worlds, so as not to change the biome of an island already visited.
+**Ideally, the giant island nearest to the crash island will always be a reef island (the team's agreement).** It would generally be about 1,450 blocks away. This would only concern new worlds, so as not to change the biome of an island already visited.
 
 ### What this changes elsewhere
 
@@ -250,7 +250,7 @@ The biome of each giant island is drawn at random, with one chance in four for t
 
 The riskiest point is the lake: with the new size, about 90,000 blocks of water must be removed per storey, five times more than before, without slowing down the server nor making the water flow everywhere. The water would go down layer by layer, one block every two seconds. This is what I would test first; if it is too heavy, I would reduce the width of the lake, not the monuments. The height will also have to be adjusted: the dungeon takes up almost all the space between the sea of clouds and the top of the world.
 
-## Luc's decisions (26 December 2026)
+## The team's decisions (26 December 2026)
 
 1. The new size and the Deep Hermit are approved.
 2. The distribution of the machine blueprints will be gone over at the very end, with the whole progression (step 6j of the plan).

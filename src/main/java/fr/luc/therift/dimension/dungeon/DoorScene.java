@@ -18,7 +18,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Cinematic of the great door (asked by Luc, 26 December 2026: that every player sees it open): the camera of each player in the dungeon
+ * Cinematic of the great door (asked by the team, 26 December 2026: that every player sees it open): the camera of each player in the dungeon
  * starts at the seal, moves back along the aisle while the door comes apart, then crosses the threshold towards the Guardian's well.
  */
 final class DoorScene {

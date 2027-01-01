@@ -14,7 +14,7 @@ os.makedirs(f"{RDIR}/models/item", exist_ok=True)
 
 FLYING = {"rift_firefly", "rift_fish", "rift_ray", "shard_swarm", "crystal_shooter", "void_jelly", "torn_shade", "rift_creature", "sky_whale", "prism_moth", "isle_glider"}
 
-# Names shown in game: in English (asked by Luc on 20 December 2026)
+# Names shown in game: in English (asked by the team on 20 December 2026)
 NAME_EN = {
     "rift_gleaner": "Gleaner", "cloud_bird": "Cloud Bird", "crystal_turtle": "Crystal Turtle", "rift_fish": "Rift Fish",
     "rift_firefly": "Rift Firefly", "rift_ray": "Rift Ray", "bark_larva": "Bark Larva",

@@ -55,7 +55,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Hidden temple of the crash island (asked by Luc, 27 December 2026): four wings, a brazier to relight at the end of each; the way down opens, the
+ * Hidden temple of the crash island (asked by the team, 27 December 2026): four wings, a brazier to relight at the end of each; the way down opens, the
  * ember heart is taken, the summit catches fire, and the village forge is relit for everyone. No help text, no time limit.
  * <p> Everything that changes in the decor is a {@link Cell}: its state is deduced from the time of an event ({@link TempleData#events}). A chunk
  * loaded later therefore updates itself.
@@ -140,7 +140,7 @@ public final class Temple {
         return canEnd(data, player) ? new CompassGoal("forge", plan.forge) : new CompassGoal("temple", plan.entrance);
     }
 
-    /** Where the waking map shows the temple, or {@code null}: this player has done it (asked by Luc, 1 January 2027), or this world has none. */
+    /** Where the waking map shows the temple, or {@code null}: this player has done it (asked by the team, 1 January 2027), or this world has none. */
     @Nullable
     public static BlockPos unfinished(ServerLevel level, ServerPlayer player) {
         final TempleLayout plan = TempleLayout.get();
@@ -212,7 +212,7 @@ public final class Temple {
     /** Walls and decor, unbreakable as long as the forge is cold; chests and players' blocks can be broken. */
     public static boolean isProtected(ServerLevel level, BlockPos pos) {
         final TempleData data = TempleData.get(level);
-        // the lantern of the heart stays closed forever (asked by Luc, 27 December 2026)
+        // the lantern of the heart stays closed forever (asked by the team, 27 December 2026)
         if (data.built && TempleLayout.get().shell.has(pos) && !TempleLayout.get().rooms.has(pos)) {
             return true;
         }
@@ -581,7 +581,7 @@ public final class Temple {
         if (i == 0) {
             start(level, "retour", 30);
         }
-        // the puzzle ends here, at the end of the wing (Luc, 28 December 2026), not at the fires along the way
+        // the puzzle ends here, at the end of the wing (the team, 28 December 2026), not at the fires along the way
         sound(level, pos, SoundContent.PUZZLE_SOLVED.get(), 2f, 0.8f);
         sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 1.5f, 1f);
         particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(pos).add(0, 0.6, 0), 30, 0.3, 0.05);
@@ -601,7 +601,7 @@ public final class Temple {
         TempleScene.hearth(level);
     }
 
-    /** The bridges of the dome form again at the victory (Luc, 29 December 2026), or when nobody has been in the lantern for thirty seconds. */
+    /** The bridges of the dome form again at the victory (the team, 29 December 2026), or when nobody has been in the lantern for thirty seconds. */
     private static void bridges(ServerLevel level, TempleData data) {
         if (!data.has(BRIDGES)) {
             return;
@@ -638,7 +638,7 @@ public final class Temple {
         final List<TempleLayout.Watcher> all = TempleLayout.get().watchers;
         for (int i = 0; i < all.size(); i++) {
             final TempleLayout.Watcher slot = all.get(i);
-            // a beaten watcher does not come back during the fight (Luc, 29 December 2026)
+            // a beaten watcher does not come back during the fight (the team, 29 December 2026)
             if (STATUES[i] != null && STATUES[i].isRemoved() && !FIGHTS.containsKey(slot.room())) {
                 STATUES[i] = null;
             }
@@ -696,7 +696,7 @@ public final class Temple {
     }
 
     /**
-     * Watchers standing together: one more per extra player; in the dome, all of them as soon as there are two players (Luc, 28
+     * Watchers standing together: one more per extra player; in the dome, all of them as soon as there are two players (the team, 28
      * December 2026).
      */
     private static int together(String room, int first, int most, int players) {
@@ -705,8 +705,8 @@ public final class Temple {
 
     /**
      * Clouds between a balcony and the island of the heart, as long as the bridges have fallen: only when a player is on that balcony, and until
-     * they have crossed (Luc, 28 December 2026: "why are there clouds during the fight?"). To the north one climbs back after a fall, to the
-     * south one returns after a death; whether the fight is still on or not, otherwise the island stayed out of reach (Luc, 29 December 2026).
+     * they have crossed (the team, 28 December 2026: "why are there clouds during the fight?"). To the north one climbs back after a fall, to the
+     * south one returns after a death; whether the fight is still on or not, otherwise the island stayed out of reach (the team, 29 December 2026).
      * @param side -1 to the north, 1 to the south
      */
     private static void steps(ServerLevel level, TempleData data, String event, int side) {
@@ -771,7 +771,7 @@ public final class Temple {
             return;
         }
         if (room.equals("coeur") || room.equals("veilleurs_2")) {
-            // in waves: a watcher falls, the next one rises; no statue watches the fight (Luc, 28 December 2026)
+            // in waves: a watcher falls, the next one rises; no statue watches the fight (the team, 28 December 2026)
             final List<ServerPlayer> here = around(level, room, 24, room.equals("coeur") ? 28 : 6);
             final List<StoneWatcher> waiting = asleep(room);
             waiting.removeAll(fight);
@@ -792,7 +792,7 @@ public final class Temple {
             }
         }
         if (room.equals("descente")) {
-            // lower room: a watcher falls, another rises, down to the last (Luc, 28 December 2026: harder)
+            // lower room: a watcher falls, another rises, down to the last (the team, 28 December 2026: harder)
             final List<ServerPlayer> here = around(level, room, 24, 6);
             final List<StoneWatcher> waiting = asleep(room);
             waiting.removeAll(fight);
@@ -836,7 +836,7 @@ public final class Temple {
 
     /**
      * The last standing watcher of the second room, as long as a seal is unlit: its hammer is still needed, no blow brings it down. Before, the
-     * whole room rose again (Luc, 29 December 2026: "the mobs respawn for no reason").
+     * whole room rose again (the team, 29 December 2026: "the mobs respawn for no reason").
      */
     public static boolean lastHammer(ServerLevel level, StoneWatcher watcher) {
         final List<StoneWatcher> fight = FIGHTS.get("veilleurs_2");
@@ -878,7 +878,7 @@ public final class Temple {
         final int rest = low ? REST_LOW : REST, warning = low ? WARNING_LOW : WARNING, t = low ? lowBreath(level) : Math.floorMod(level.getGameTime() + b.name().hashCode(), rest + warning + FLAMES);
         final Vec3 mouth = Vec3.atCenterOf(b.mouth());
         if (t == rest) {
-            // the red starts from the maw and spreads over the room, like the flames (Luc, 28 December 2026)
+            // the red starts from the maw and spreads over the room, like the flames (the team, 28 December 2026)
             final double r = Math.hypot(Math.max(mouth.x - b.x0(), b.x1() + 1 - mouth.x), Math.max(mouth.z - b.z0(), b.z1() + 1 - mouth.z)) + 0.5;
             final ZonePayload zone = new ZonePayload(ZonePayload.Shape.CIRCLE, ZonePayload.Tint.DANGER, 0, false, 0, mouth.x, b.floor(), mouth.z, 0, (float) r, 0, warning, warning,
                     mouth.x, mouth.z, (float) r, safe(b, mouth.x, mouth.z, r));
@@ -985,7 +985,7 @@ public final class Temple {
     }
 
     /**
-     * Someone has the heart, or it is lying on the ground: the base stays empty (Luc, 28 December 2026). If lost for good, it
+     * Someone has the heart, or it is lying on the ground: the base stays empty (the team, 28 December 2026). If lost for good, it
      * comes back there.
      */
     private static boolean held(ServerLevel level) {

@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
  * Density function {@code therift:crash_island_mask}: 0 far from the crash island, {@link #DEPTH} in its footprint, and
  * a gentle slope over {@link #MARGIN} blocks around it, so that the floating islands do not touch the placed island.
  * Round footprint with an irregular edge ({@link RiftWorld#crashClearance}): a rectangle drew an empty square around
- * the island, not natural at all (seen by Luc on 22 December 2026).
+ * the island, not natural at all (seen by the team on 22 December 2026).
  */
 public final class CrashIslandMask implements DensityFunction.SimpleFunction {
     public static final CrashIslandMask INSTANCE = new CrashIslandMask();

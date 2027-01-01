@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Music of the invasions (asked by Luc, 29 December 2026): the server tells the players of the village where the attack stands, the client plays
+ * Music of the invasions (asked by the team, 29 December 2026): the server tells the players of the village where the attack stands, the client plays
  * ({@code client/InvasionMusicClient}). {@link Invasion} calls {@link #alert}, {@link #fight}, then {@link #over} or {@link #stop}; whoever enters
  * the village, leaves it or reconnects is tracked here.
  */

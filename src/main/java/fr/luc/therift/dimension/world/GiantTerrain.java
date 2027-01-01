@@ -18,7 +18,7 @@ import java.util.Locale;
  * canyons; abyss: tormented relief);</li>
  * <li>{@code sharp}: sharp density offset, added outside the interpolation (forest: stone needles; crystal fields: steps of 3 blocks;
  * abyss: chasms going through the island).</li>
- * </ul> Reefs: marked hills, peaks and rocky tables (asked by Luc on 22 December 2026: "it looks flat").
+ * </ul> Reefs: marked hills, peaks and rocky tables (asked by the team on 22 December 2026: "it looks flat").
  */
 public final class GiantTerrain implements DensityFunction.SimpleFunction {
     public enum Field { WEIGHT, SURFACE, SHARP }
@@ -143,7 +143,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
     }
 
     /**
-     * Ash dunes (asked by Luc on 27 December 2026), 0 to 8 blocks, never below the previous ground: the dungeon rooms keep their
+     * Ash dunes (asked by the team on 27 December 2026), 0 to 8 blocks, never below the previous ground: the dungeon rooms keep their
      * ceiling. Long crests across the wind, which wind about and break; gentle slope facing the wind, steeper behind.
      */
     private static double ashDunes(int x, int z) {
@@ -170,7 +170,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
     }
 
     /**
-     * Dune zone of the crystal fields (asked by Luc on 22 December 2026: "no variety in the terrain"): 1 in the large
+     * Dune zone of the crystal fields (asked by the team on 22 December 2026: "no variety in the terrain"): 1 in the large
      * zones of crystal sand dunes (about a third of the island), 0 in the terraces.
      */
     static double dunes(int x, int z) {

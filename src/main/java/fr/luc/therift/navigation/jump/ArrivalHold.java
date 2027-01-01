@@ -10,7 +10,7 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 /**
- * Leaving the arrival rift when players are aboard (asked by Luc, 19 December 2026): during the vortex ({@link
+ * Leaving the arrival rift when players are aboard (asked by the team, 19 December 2026): during the vortex ({@link
  * Passage}), the ship waits still and level in the arrival rift; at the end of the vortex it comes out along its
  * normal. Without this it sped off with its momentum during the vortex, and the player never saw it come out.
  */

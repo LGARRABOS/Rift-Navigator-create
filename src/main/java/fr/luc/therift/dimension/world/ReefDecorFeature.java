@@ -28,7 +28,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 
 /**
  * Giant corals (alive near water, bleached far from it), pools, kelp and small corals, trees in groves: the forest
- * reclaims the former seabed (Luc, 27 December 2026). Each chunk places whatever has its centre inside it.
+ * reclaims the former seabed (the team, 27 December 2026). Each chunk places whatever has its centre inside it.
  */
 public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
     /** Natural ground of the reefs. */
@@ -98,7 +98,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
     // ---- Fallen trees
 
     /**
-     * Fallen tree (asked by Luc, 27 December 2026), same wood as the standing trees. Old: 2 x 2 trunk half sunk, mossy, with its
+     * Fallen tree (asked by the team, 27 December 2026), same wood as the standing trees. Old: 2 x 2 trunk half sunk, mossy, with its
      * stump. Otherwise: one-block trunk, broken above its stump or uprooted, sometimes with what is left of its foliage.
      */
     private static boolean fallen(WorldGenLevel level, RandomSource r, int px, int pz, boolean old, boolean east) {

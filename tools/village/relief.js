@@ -1,6 +1,6 @@
 // The town in relief set on the council table: textures/gui/town/relief_<state>.png, one cell = 2 x 2 blocks of the town, colour of the top and
 // height (in the opacity, 0: nothing). "ruin" is whole, the others carry only what a level changes.  node tools/village/relief.js  (10 s)
-// The view extends beyond the town to fill the whole table (Luc, 31 December 2026): the terrain around, and a sea of clouds where the island stops.
+// The view extends beyond the town to fill the whole table (the team, 31 December 2026): the terrain around, and a sea of clouds where the island stops.
 'use strict';
 const fs=require('fs'),zlib=require('zlib'),path=require('path'),R=path.join(__dirname,'../..'),L=require('./niveaux/lit.js'),O=[480,60,270],S=[376,130,220],D=R+'/src/main/resources/data/therift/',OUT=R+'/src/main/resources/assets/therift/textures/gui/town/';
 const src=fs.readFileSync(R+'/tools/make_waking_chart.js','utf8'),a=src.indexOf('const MATTER = ['),MATTER=eval(src.slice(a+15,src.indexOf('];',a)+1)),THROUGH=/air$|structure_|light$|barrier$|grass$|fern$|flower$|sprouts$|ivy$|roots|lichen|carpet$|torch|sapling|chain$|_fence|lantern$|cobweb|rail$|banner|scaffold|_pane$/;

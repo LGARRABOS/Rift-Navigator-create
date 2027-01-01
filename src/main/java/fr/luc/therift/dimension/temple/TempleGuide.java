@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What is left to do, without a word (asked by Luc, 28 December 2026: goals unclear): sparks rise in a column above each fire to relight, then
+ * What is left to do, without a word (asked by the team, 28 December 2026: goals unclear): sparks rise in a column above each fire to relight, then
  * above the brazier, the heart, the altar of the summit and the forge.
  */
 final class TempleGuide {

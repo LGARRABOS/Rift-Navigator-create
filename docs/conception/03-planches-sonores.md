@@ -38,7 +38,7 @@ All are made by synthesis, without any recording or sound bank. To change one, e
 
 ## Cries of the nine peaceful creatures
 
-Version 2, softened after Luc's feedback (the first one was too aggressive) and kept "for now". No real animal cry, at their request. A first try, with three proposals A, B and C per creature, was refused.
+Version 2, softened after the team's feedback (the first one was too aggressive) and kept "for now". No real animal cry, at their request. A first try, with three proposals A, B and C per creature, was refused.
 
 | Creature | Character | Usual cry | Hurt | Death |
 | --- | --- | --- | --- | --- |

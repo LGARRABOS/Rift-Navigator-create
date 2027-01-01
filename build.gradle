@@ -124,7 +124,7 @@ neoForge {
         client {
             client()
             gameDirectory = project.file('run')
-            // 12 GB (asked by Luc, PC with 32 GB): Chunky with a large radius (5,000) exhausted the default heap (1/4
+            // 12 GB (asked by the team, PC with 32 GB): Chunky with a large radius (5,000) exhausted the default heap (1/4
             // of the RAM)
             jvmArgument '-Xmx12G'
         }

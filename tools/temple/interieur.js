@@ -1,4 +1,4 @@
-// Interior of the temple, redone on 27 December 2026 after Luc's first try. Everything is laid on a grid of eight blocks: pilasters
+// Interior of the temple, redone on 27 December 2026 after the team's first try. Everything is laid on a grid of eight blocks: pilasters
 // and pillars on the lines (multiples of 8), doors, braziers and statues in the middle of the bays. The axis of the temple is x = 196.
 // The four wings are large rooms seen at a glance from their door, the brazier at the back, in an apse.
 // Heights tuned to The Rift's gravity: jump 1.87 blocks; fall onto a cloud of 6 / 9 / 13 / 17 / 24 blocks -> bounce of 4.5 / 6.1 / 7.7 / 9.5 / 12.
@@ -9,7 +9,7 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
  const plan={portes:{},vasques:[],feux:[[],[],[],[]],veilleurs:[],souffles:[],salles:[],coffres:[],foyer:[],nuages:[],relais:[],courants:[],feuxNuages:[],sceaux:[],braises:[],temoins:[],ponts:[],flambeaux:[],sources:[]};
  const brasero=(l,x,y,z)=>{put(x,y,z,'ember_brazier',{lit:false});plan[l].push([x,y,z])};
  // Dressing: the rooms are traced with the first blocks, then each one takes the block of the temple's family that suits its place
- // (floor, ceiling, wall, foot or head of a pillar). What is not placed here (mountain, facade) does not change. Sculpted brass: always alone, never in a line nor in a sheet (asked by Luc).
+ // (floor, ceiling, wall, foot or head of a pillar). What is not placed here (mountain, facade) does not change. Sculpted brass: always alone, never in a line nor in a sheet (asked by the team).
  const habille=()=>{const nom=(x,y,z)=>at(x,y,z)||'',neuf=[],L=(x,y,z)=>at(x,y,z)=='therift:'+LA,
    // brass: plate as soon as a visible face is two blocks wide and high, otherwise a band in the direction of the line
    laiton=(x,y,z)=>{const pl=(u,v,w)=>{for(const a of[-1,1])for(const b of[-1,1]){const c=[[0,0],[a,0],[0,b],[a,b]].map(([i,j])=>[x+u[0]*i+v[0]*j,y+u[1]*i+v[1]*j,z+u[2]*i+v[2]*j]);if(c.every(p=>L(...p))&&[-1,1].some(e=>c.every(p=>vide(p[0]+w[0]*e,p[1]+w[1]*e,p[2]+w[2]*e))))return true}return false},X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
@@ -59,7 +59,7 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
  const lustre=(x,y,z)=>{let t=y+3;while(!at(x,t,z)&&t<y+40)t++;put(x,y,z,LP);put(x,y+1,z,LA);sl(x,y-1,z,LA+'_slab','top');for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])sl(x+i,y+1,z+j,LA+'_slab');chain(x,y+2,t-1,z)};
  // door: cells placed closed, removed (or placed, for a bridge) by the game
  const porte=(nom,x0,x1,y0,y1,z0,z1,bloc,ouverte,f)=>{const c=[];for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){if(f&&!f(x,y,z))continue;if(!ouverte)put(x,y,z,bloc);else air(x,y,z);D.add(kk(x,y,z));c.push([x,y,z])}plan.portes[nom]={pont:!!ouverte,axe:'x',c:c.map(p=>[...p,bloc])}};
- // ornate door with two leaves (Luc, 28 December 2026: no more grates): brass frame, lock in the middle, sun and panels; the game slides it into the walls
+ // ornate door with two leaves (the team, 28 December 2026: no more grates): brass frame, lock in the middle, sun and panels; the game slides it into the walls
  // u0..u1: width along the axis, w: place of the door on the other axis, haut(t): clear height at t blocks from the middle
  const vantaux=(nom,ax,u0,u1,w,F,haut)=>{const m=(u0+u1)/2,W=(u1-u0)/2,H=haut(0),C=Math.round(H*.6)+(W>3?1:0),R=W>3?2.6:W>2?1.9:1.2,c=[];
   for(let h=1;h<=H;h++)for(let u=u0;u<=u1;u++){const t=u-m,T=Math.abs(t);if(h>haut(T))continue;const d=Math.hypot(t,h-C);let q='temple_stone',a='';
@@ -75,9 +75,9 @@ module.exports=function interieur(m,data){const{put:pose,at,air,vn,r,CX,FZ,GY}=m
  const vasque=(i,x,y,z)=>{for(const[a,b,f]of[[1,0,'west'],[-1,0,'east'],[0,1,'north'],[0,-1,'south']])st(x+a,y,z+b,f,LA+'_stairs');for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])sl(x+a,y,z+b,PO+'_slab');put(x,y,z,PO);put(x,y+1,z,GR);put(x,y+2,z,'ember_brazier',{lit:false});plan.vasques[i]=[x,y+2,z]};
  // an ember on the floor in front of the brazier for each fire to win in the wing: one sees what is missing
  const temoins=(i,l)=>{for(const p of l)put(...p,'ember_channel',{lit:false});plan.temoins[i]=l};
- // stand from which an unlit torch is taken (Luc, 28 December 2026)
+ // stand from which an unlit torch is taken (the team, 28 December 2026)
  const support=(x,y,z)=>{put(x,y,z,'temple_torch_stand',{filled:true});plan.flambeaux.push([x,y,z])};
-// fire that always burns, next to a stand: in each room one takes a torch and lights it on the spot (Luc, 28 December 2026)
+// fire that always burns, next to a stand: in each room one takes a torch and lights it on the spot (the team, 28 December 2026)
 const feuSource=(x,y,z)=>{put(x,y,z,PO);for(const[a,b,f]of[[1,0,'west'],[-1,0,'east'],[0,1,'north'],[0,-1,'south']])st(x+a,y,z+b,f,LA+'_stairs');put(x,y+1,z,'ember_brazier',{lit:true});plan.sources.push([x,y+1,z])};
  const coffre=(x,y,z,f,t)=>{put(x,y,z,'minecraft:chest',{facing:f,type:'single',waterlogged:false},data.chest(t));plan.coffres.push([x,y,z])};
  // semicircular apse at the end of a wing: e = -1 to the west, 1 to the east; brass sun at the back
@@ -125,7 +125,7 @@ const feuSource=(x,y,z)=>{put(x,y,z,PO);for(const[a,b,f]of[[1,0,'west'],[-1,0,'e
   for(let h=0;h<HP;h++)for(let t=-5;t<=5;t++){const T=Math.abs(t),y=Y+h,x=CX+t,d=Math.hypot(t,h-10),ang=Math.round(Math.atan2(h-10,T)*4/Math.PI);
    if(d<1.2||T==2&&h>=2&&h<=4||T==0&&Math.abs(h-10)==3||T==3&&h==10||T==2&&Math.abs(h-10)==2)ajoute(x,y,'ember_channel');else if(d<3.7)ajoute(x,y,'temple_brass_plate');
    else if(T==5||T==0)ajoute(x,y,'temple_brass_trim',{axis:'y'});else if(h==0||h==HP-1||h==5||h==HP-3&&T>2)ajoute(x,y,'temple_brass_trim',{axis:'x'});else if(h<5&&T>1&&T<4||h==HP-2)ajoute(x,y,'temple_panel');else ajoute(x,y,'temple_stone')}
-  // room between the door and the vestibule: vault, pilasters, a niche on each side (Luc, 28 December 2026: the raw rock was visible behind the door)
+  // room between the door and the vestibule: vault, pilasters, a niche on each side (the team, 28 December 2026: the raw rock was visible behind the door)
   {const F=PY,H=t=>F+15-(t==7?4:t==6?2:t==5?1:0);for(let z=Z-7;z<=Z-1;z++)for(let t=-10;t<=10;t++)for(let y=F-1;y<=F+18;y++){const T=Math.abs(t),x=CX+t,h=y-F,bout=z==Z-1;if(T<=7&&h>0&&y<=H(T)&&(!bout||T<=5&&h<=12)){cr(x,y,z);continue}if(bout&&T<=6&&h>=0&&h<=HP)continue;
     const cote=T==8&&h>0,rib=z==Z-7||z==Z-2,niche=T>=8&&!rib&&z>Z-7&&z<Z-2&&h>=3&&h<=8;
     if(niche&&T==8){cr(x,y,z);continue}
@@ -259,7 +259,7 @@ const feuSource=(x,y,z)=>{put(x,y,z,PO);for(const[a,b,f]of[[1,0,'west'],[-1,0,'e
   // one dives from the island, the net bounces back onto the ledge under the south door
   {
    for(let x=CX-9;x<=CX+9;x++)for(let z=HZ+13;z<=HZ+22;z++){const h=Math.hypot(x-CX,z-HZ);if(h<14.6||h>21.4)continue;for(let y=47;y<=49;y++)if(vide(x,y,z))put(x,y,z,y==49?(h<15.6?LA:Math.abs(x-CX)==4&&z==HZ+17?LP:PO):y==48?(h<15.6?SA:BQ):h>17?BQ:null)}
-   // stairs of half slabs clinging to the wall (Luc, 28 December 2026: going from cloud to cloud was impossible): from the net to the ledge by the west, from
+   // stairs of half slabs clinging to the wall (the team, 28 December 2026: going from cloud to cloud was impossible): from the net to the ledge by the west, from
    // the ledge to the north balcony by the east
    {const paroi=y=>y<Y0?Math.sqrt(R*R-(Y0-y)**2):R,volee=(a0,a1,h0,h1)=>{for(let x=CX-R;x<=CX+R;x++)for(let z=HZ-R;z<=HZ+R;z++){const r=Math.hypot(x-CX,z-HZ);let a=Math.atan2(z-HZ,x-CX)*180/Math.PI;if(a1>a0&&a<a0-90)a+=360;const t=(a-a0)/(a1-a0);if(t<0||t>1)continue;const h=Math.round(2*(h0+(h1-h0)*t))/2,y=Math.ceil(h)-1,W=paroi(y);if(r<W-3.4)continue;
       if(!vide(x,y,z)||at(x,y,z)&&at(x,y,z)!='therift:rift_cloud')continue;sl(x,y,z,PO+'_slab',h%1?'bottom':'double');for(let k=1;k<=(r>W-1.5?3:r>W-2.5?2:1);k++)if(vide(x,y-k,z)&&(!at(x,y-k,z)||at(x,y-k,z)=='therift:rift_cloud'))put(x,y-k,z,k==1?SA:BQ)}};

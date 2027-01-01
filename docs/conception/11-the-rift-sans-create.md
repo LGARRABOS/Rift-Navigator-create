@@ -2,11 +2,11 @@
 
 [← Contents](README.md)
 
-> **State: dropped, kept for the record.** This mode was written and tested on 22 December 2026, then removed the same day at Luc's request.
+> **State: dropped, kept for the record.** This mode was written and tested on 22 December 2026, then removed the same day at the team's request.
 >
 > Create, Aeronautics, Sable and Dimensional Sable stay mandatory. What stayed in the mod: the rift alloy, entering and leaving on foot, the machines' own recipes. The two points "to be settled" are settled: The Rift is never erased, and the dragon condition is kept. Natural rifts are disabled by default.
 
-22 Dec. 2026 · Luc
+22 Dec. 2026 · Useless Team
 
 The Rift becomes a mod playable on its own, with NeoForge as its only dependency. Create and Create: Aeronautics become extensions: if they are installed, they add content, and nothing that exists is removed.
 
@@ -48,7 +48,7 @@ The Java code of the dimension already does not use Create. It is the data and a
 
 ### Entering and leaving on foot
 
-- **Natural rift**: it opens rarely, warns through sound and light, then sucks the player in. The current vortex serves as the transition. It appears after the dragon's death, with a setting to do without it (Luc's decision of 20 December).
+- **Natural rift**: it opens rarely, warns through sound and light, then sucks the player in. The current vortex serves as the transition. It appears after the dragon's death, with a setting to do without it (the team's decision of 20 December).
 - **Arrival**: on the landing area of the crash island, without damage, with the distress beacon.
 - **Distress beacon**: it reopens a rift where the player was sucked in, so that their friends can join them.
 - **Return beacon**: it takes the player back to where they entered, or to their bed.
@@ -74,7 +74,7 @@ The first three come before the rest of milestone 6. The machines, creatures and
 
 The shipwreck (6b) now only concerns the version with airships. It can be done before or after step 4.
 
-## To be settled by Luc
+## To be settled by the team
 
 1. **Resetting the dimension.** The current plan erases The Rift if a crew leaves it without finishing it. With natural rifts, that would destroy the other players' bases. Proposal: never erase it any more. A new shipwreck would be possible as soon as the crew has left.
 2. **End dragon.** Proposal: keep the condition, as decided. Removing it would make the dimension accessible earlier, but its rewards would come before the end of the game.

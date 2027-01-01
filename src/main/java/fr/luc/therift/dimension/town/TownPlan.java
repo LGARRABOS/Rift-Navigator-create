@@ -43,7 +43,7 @@ public final class TownPlan {
     }
 
     /**
-     * A quarter has only two states, ruin (0) and repaired (1): Luc's decision, 31 December 2026.
+     * A quarter has only two states, ruin (0) and repaired (1): the team's decision, 31 December 2026.
      * @param cost wood, stone, food, metal, canvas
      * @param work seconds of construction for a single builder
      * @param yield resource of the quarter per worker and per cycle; {@code canvas}: canvas in addition; {@code store}: room for each resource

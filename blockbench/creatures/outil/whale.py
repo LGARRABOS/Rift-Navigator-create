@@ -133,7 +133,7 @@ def side_eye(head, base, x, y, z, w=5, h=5):
 
 
 def beluga_head(head):
-    """Beluga head (Luc's choice): round and short, melon forehead, small snout, very simple round eye."""
+    """Beluga head (the team's choice): round and short, melon forehead, small snout, very simple round eye."""
     mouth = lambda z: 21 if z < -37 else 21 + round((z + 37) * 0.4)      # slight smile
     K = dict(skin=section_skin(mouth, -30))
     head.cube((-20, 16, -34), (40, 24, 19), FLANK, name="head_wide", **K)

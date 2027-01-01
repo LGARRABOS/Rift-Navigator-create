@@ -1,4 +1,4 @@
-# Blocks of the forgotten workshop (arena of the second Sylvan Guardian, asked by Luc on 25 December 2026: no more of Minecraft's lightning
+# Blocks of the forgotten workshop (arena of the second Sylvan Guardian, asked by the team on 25 December 2026: no more of Minecraft's lightning
 # rods, levers or copper). 16 x 16 textures with the tools of dungeon3.py, JSON models and blockstates.
 # Delivered to the dungeons thread, which integrates them.
 # Coil: 2 x 2 blocks, 11 levels (foot, switch, ring, winding x 3, ring, winding x 3, crown). The model is the

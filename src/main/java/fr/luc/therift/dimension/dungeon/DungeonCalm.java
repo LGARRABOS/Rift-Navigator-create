@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The rift's dark phase does not darken the dungeons (asked by Luc, 28 December 2026): sky, fog and light stay those of the calm for
+ * The rift's dark phase does not darken the dungeons (asked by the team, 28 December 2026): sky, fog and light stay those of the calm for
  * whoever is inside, mushrooms stay lit there and creatures are not more numerous. The client does not know the world seed: the server
  * tells it whether it is in a dungeon, and it fades from one to the other ({@code client/PulseCalm}).
  */

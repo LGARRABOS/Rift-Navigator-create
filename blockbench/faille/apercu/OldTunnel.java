@@ -22,7 +22,7 @@ class OldTunnel {
     }
 
     /**
-     * Cloud tunnel in perspective (after the video Luc sent on 19 December 2026): blue-grey smoke swirling towards the
+     * Cloud tunnel in perspective (after the video the team sent on 19 December 2026): blue-grey smoke swirling towards the
      * camera, dark edges, purple clouds and pink highlights towards the far end, a purple hole in the centre, lightning
      * now and then.
      */

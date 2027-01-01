@@ -1,7 +1,7 @@
 """Attacks of the Hermits and the watcher on small monsters (dbot blows). t74.py <first|deep|watcher> <duration s>"""
 import re,sys,time,math,random
 
-sys.path[:0]=['C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
+sys.path[:0]=[__import__('os').path.expanduser('~/Desktop/Rift-Navigator-create/tools/dungeon_tests')]
 from t4lib import R
 KIND,MAX=sys.argv[1],int(sys.argv[2]); r=R(25575); E='execute in therift:rift positioned -1232 60 3664 run '
 if 'Testeur0' not in r('list'): r('dbot join'); time.sleep(1)

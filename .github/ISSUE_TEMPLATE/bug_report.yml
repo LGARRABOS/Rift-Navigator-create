@@ -1,0 +1,43 @@
+name: Bug report
+description: Something does not work as it should. English and French are both welcome.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you saw, and what you expected. Pictures help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1. Build a ship with...
+        2. Choose an anchor...
+        3. Press...
+  - type: input
+    id: version
+    attributes:
+      label: Version of The Rift
+      description: Shown in the mod list. If you built it yourself, give the commit.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options: [Single player, Dedicated server, Game opened to LAN]
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods and shaders
+      description: With their versions. Does it still happen with only the required mods?
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Attach `logs/latest.log`, and the crash report if there is one. Check that they hold nothing private.

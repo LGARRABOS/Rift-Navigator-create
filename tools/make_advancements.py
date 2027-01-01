@@ -1,4 +1,4 @@
-# Advancements of the mod (29 December 2026, course approved by Luc): data, texts, places in the tree and the whale's icon.
+# Advancements of the mod (29 December 2026, course approved by the team): data, texts, places in the tree and the whale's icon.
 # The game announces the moments through dimension/progress/Milestones (criterion therift:milestone); the other criteria are Minecraft's.
 # New advancement = a line here + a call award("tab/name") in the code. Run from the root: python tools/make_advancements.py
 import json

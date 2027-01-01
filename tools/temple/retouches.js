@@ -1,4 +1,4 @@
-// Touch-ups made by hand in the workshop dimension (batches approved by Luc), placed at the very end: they have the last word over the drawing of the
+// Touch-ups made by hand in the workshop dimension (batches approved by the team), placed at the very end: they have the last word over the drawing of the
 // other scripts and change nothing in their random draws. One file per batch, retouches/<date>.json, in the order of the dates: lines
 // {avant, apres, p: world positions}, taken from the batch's releve.json. A cell whose earlier block has changed since is reported, and placed
 // anyway: the script that draws it has moved, to be reviewed by hand.

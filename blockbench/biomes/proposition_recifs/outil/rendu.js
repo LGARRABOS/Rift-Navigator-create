@@ -1,6 +1,6 @@
 // Perspective rendering of an area of blocks with the real models and textures (mod, Minecraft, Create). No window.
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
-const REPO='C:/Users/garra/Desktop/Rift-Navigator-create/',ROOTS={therift:REPO+'src/main/resources/assets/therift/',minecraft:'C:/Users/garra/work/rift-village/assets_src/assets/minecraft/',create:'C:/Users/garra/work/rift-village/assets_src/assets/create/'};
+const REPO=(require('os').homedir()+'/Desktop/Rift-Navigator-create/'),ROOTS={therift:REPO+'src/main/resources/assets/therift/',minecraft:(require('os').homedir()+'/work/rift-village/assets_src/assets/minecraft/'),create:(require('os').homedir()+'/work/rift-village/assets_src/assets/create/')};
 const NEW=__dirname+'/assets/therift/';const root=(ns,p)=>ns=='therift'&&fs.existsSync(NEW+p)?NEW+p:(ROOTS[ns]||'')+p;
 // ---------- PNG ----------
 function decode(buf){let p=8,w,h,bd,ct,pal,trns,id=[];while(p<buf.length){const n=buf.readUInt32BE(p),t=buf.toString('latin1',p+4,p+8),d=buf.subarray(p+8,p+8+n);if(t=='IHDR'){w=d.readUInt32BE(0);h=d.readUInt32BE(4);bd=d[8];ct=d[9]}if(t=='PLTE')pal=d;if(t=='tRNS')trns=d;if(t=='IDAT')id.push(d);p+=12+n}

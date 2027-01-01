@@ -170,7 +170,7 @@ Y = grad(-64, 320, -64.0, 320.0)
 
 ISLAND_LEVEL = 0.2
 ISLET_LEVEL = -0.5
-# Reefs (only biome without a dungeon): closer islands for the early game (asked by Luc on 21 December 2026).
+# Reefs (only biome without a dungeon): closer islands for the early game (asked by l'équipe on 21 December 2026).
 # Weight 1 at the heart of the reefs' temperature band, 0 outside the reefs and in the abyss.
 REEF_T, REEF_HALF = 0.1, 0.25
 REEF_BONUS = 0.05          # the big islands of the reefs widen a little

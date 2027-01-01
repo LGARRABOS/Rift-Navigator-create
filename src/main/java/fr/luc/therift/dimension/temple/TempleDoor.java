@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Great door of the mouth (asked by Luc, 27 December 2026): its embers light up, the lock sinks into the ground, then the two leaves slide into
+ * Great door of the mouth (asked by the team, 27 December 2026): its embers light up, the lock sinks into the ground, then the two leaves slide into
  * the wall. What it shows is deduced from the time it opened, like the rest of the decor.
  */
 final class TempleDoor {

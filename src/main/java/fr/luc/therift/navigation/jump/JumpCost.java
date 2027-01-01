@@ -7,9 +7,9 @@ import fr.luc.therift.navigation.RiftConfig;
  * <ul>
  * <li>Cells (distance): {@code C = min(96, (4 + D' / 250) x (1 + N / 1000) x k_dim)} charge units (CU), D' billed
  * distance ({@link #billedDistance}), N blocks of the ship, k_dim = 1.5 between two dimensions. The cap is a generator
- * full of plain cells (asked by Luc, 23 December 2026).</li>
+ * full of plain cells (asked by the team, 23 December 2026).</li>
  * <li>Rotation (charge): {@code E = 128 x (1 + N / 500) x min(3, 0.25 + 0.75 x D' / 2,000)} kSU.s, drawn as fast as the
- * network can supply it (asked by Luc, 1 January 2027), at least 16,384 SU and at least 10 s.</li>
+ * network can supply it (asked by the team, 1 January 2027), at least 16,384 SU and at least 10 s.</li>
  * </ul>
  */
 public final class JumpCost {
@@ -19,7 +19,7 @@ public final class JumpCost {
 
     /**
      * Cost in charge units, rounded up to the next multiple of 8 (a whole cell): a jump is always paid in full cells
-     * (asked by Luc, 7 December 2026).
+     * (asked by the team, 7 December 2026).
      */
     public static int cost(int distance, int shipBlocks, boolean crossDimension) {
         return cost(distance, shipBlocks, crossDimension, false);

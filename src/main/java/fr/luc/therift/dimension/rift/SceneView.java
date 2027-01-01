@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Terrain during a cutscene. Minecraft sends and draws only the chunks around the player, even if the camera is elsewhere: so bits of
  * terrain were missing as soon as a scene moved away from them, and Distant Horizons, which relies on real chunks near the camera, put
- * nothing there either (Luc, 28 December 2026). For all scenes, the centre of these chunks now follows the camera, even if the player no
+ * nothing there either (the team, 28 December 2026). For all scenes, the centre of these chunks now follows the camera, even if the player no
  * longer receives their own; it comes back under the black at the end.
  * <p>Server: {@code mixin/ChunkMapMixin} and {@code PlayerChunkSenderMixin}. The client draws around the centre received ({@code
  * mixin/ClientChunkCacheMixin}, {@code LevelRendererMixin}) and keeps the black as long as the scenery is not ready ({@code

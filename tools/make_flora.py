@@ -269,7 +269,7 @@ NAMES = {
 }
 
 
-# Names in English in all languages (asked by Luc on 20 December 2026: "everything must be in English")
+# Names in English in all languages (asked by the team on 20 December 2026: "everything must be in English")
 def lang():
     for file, idx in (("fr_fr", 1), ("en_us", 1)):
         path = ASSETS / f"lang/{file}.json"

@@ -26,8 +26,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Monsters of the dungeon (Luc, 30 December 2026: "lacks hostile creatures"): places everywhere a player can walk, they come back when nobody has passed for
- * {@link #RETURN}. Half as many since 31 December 2026 (Luc: "there are too many now"). Drawn from the site's seed, without touching the blocks: a dungeon
+ * Monsters of the dungeon (the team, 30 December 2026: "lacks hostile creatures"): places everywhere a player can walk, they come back when nobody has passed for
+ * {@link #RETURN}. Half as many since 31 December 2026 (the team: "there are too many now"). Drawn from the site's seed, without touching the blocks: a dungeon
  * already built benefits from them.
  */
 final class ReefFoes {

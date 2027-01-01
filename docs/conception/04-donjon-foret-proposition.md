@@ -2,13 +2,13 @@
 
 [← Contents](README.md)
 
-> **State: history.** Proposal approved by Luc on 24 December 2026, coded since, then changed a lot.
+> **State: history.** Proposal approved by the team on 24 December 2026, coded since, then changed a lot.
 >
 > The size, the cavern, the four quarters, the temple and the arena stayed. What changed: the mechanism (no more parts, batteries or 32 CU), the phases of the fight, the door of the arena (it closes) and the loot of the chests. The current state is in the [walkthrough](06-donjon-foret-soluce.md).
 
 24 Dec. 2026 · Step 6f, first dungeon. Nothing is coded: everything can change depending on your opinion.
 
-**Approved by Luc on 24 December 2026.** The dungeon is coded and checked on the server; it remains to be approved in game.
+**Approved by the team on 24 December 2026.** The dungeon is coded and checked on the server; it remains to be approved in game.
 
 **In short.** Version 2, much bigger: about **200 × 190 blocks and 75 deep**, against 80 × 55 in the first one. A colossal dead tree serves as the entrance. Its roots pierce the vault of an immense cavern, with its own forest and river. Four quarters surround it on two storeys; each hides a part of the mechanism. Once repaired and powered, the mechanism opens the great door, and a staircase goes down to the arena of the Sylvan Guardian.
 
@@ -62,7 +62,7 @@ Everything can be done with what you find at the village: no boss blueprint is n
 
 ## The fight against the Sylvan Guardian
 
-Fight approved by Luc on 24 December 2026. Only the arena and the Guardian grew along with the dungeon.
+Fight approved by the team on 24 December 2026. Only the arena and the Guardian grew along with the dungeon.
 
 ![Arena of the Sylvan Guardian, with three players for scale](images/donjon-foret/4-arene.jpg)
 

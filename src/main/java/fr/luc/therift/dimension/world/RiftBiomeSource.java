@@ -66,7 +66,7 @@ public final class RiftBiomeSource extends BiomeSource {
                 case REEFS -> reefs;
             };
         }
-        // the reef arena hangs above the void, straddling the coast: water of two colours (Luc, 29 December 2026)
+        // the reef arena hangs above the void, straddling the coast: water of two colours (the team, 29 December 2026)
         return ReefSite.at(bx, bz) != null ? reefs : normal;
     }
 }

@@ -41,7 +41,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The seven creatures specific to the reefs, a former seabed (approved by Luc on 27 December 2026). Models, textures, loot,
+ * The seven creatures specific to the reefs, a former seabed (approved by the team on 27 December 2026). Models, textures, loot,
  * texts: tools/make_reef_creatures.py; share of each in the biome: SPAWNS table of tools/make_rift_world.py.
  */
 public final class ReefCreatures {

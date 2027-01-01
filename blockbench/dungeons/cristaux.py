@@ -1,4 +1,4 @@
-# Blocks of the crystal dungeon (night of 29 to 30 December 2026, first draft made without waiting for Luc's approval, to be reworked with them).
+# Blocks of the crystal dungeon (night of 29 to 30 December 2026, first draft made without waiting for the team's approval, to be reworked with them).
 # Lilac stone cut in facets, pink silver, plum tiling, coloured crystals. Patterns: prisms, diamonds and the Queen's crown.
 # Same method as recifs.py: height map lit from the top left; the variants have the same outline.
 # Run from the root: python blockbench/dungeons/cristaux.py -> textures_cristaux, then tools/make_crystal_dungeon.py

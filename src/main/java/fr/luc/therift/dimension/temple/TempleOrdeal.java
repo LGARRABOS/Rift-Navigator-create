@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Lower room, after the second door (Luc, 28 December 2026: "still too easy", with two players in castaway outfit). A fallen statue never comes back (Luc, 29
+ * Lower room, after the second door (the team, 28 December 2026: "still too easy", with two players in castaway outfit). A fallen statue never comes back (the team, 29
  * December 2026): the length of the fight comes from their sturdiness. At the halfway point, they catch fire. Between two blasts of the mask, fire springs up
  * under each player: one never stays in place, and never both at once.
  */

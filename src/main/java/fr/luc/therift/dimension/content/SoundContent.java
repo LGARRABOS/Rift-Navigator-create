@@ -23,7 +23,7 @@ public final class SoundContent {
     /** Crash island music: "The Spaces Between". */
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_CRASH_ISLAND = sound("music.crash_island");
 
-    /** Title screen music: "Celestial" (Luc's choice, 27 December 2026). */
+    /** Title screen music: "Celestial" (the team's choice, 27 December 2026). */
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_TITLE = sound("music.title");
 
     /** Music of the reefs and ordinary islands: "Aurora". */
@@ -58,7 +58,7 @@ public final class SoundContent {
     public static final Cries RIFT_RAY = cries("rift_ray");
     public static final Cries SKY_WHALE = cries("sky_whale");
 
-    // Sylvan Guardian and petrified forest dungeon (approved by Luc on 24 December 2026).
+    // Sylvan Guardian and petrified forest dungeon (approved by the team on 24 December 2026).
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_AMBIENT = sound("creature.sylvan_guardian.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_WAKE = sound("creature.sylvan_guardian.wake");
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARDIAN_SLAM = sound("creature.sylvan_guardian.slam");

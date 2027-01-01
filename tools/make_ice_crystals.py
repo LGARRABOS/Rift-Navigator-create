@@ -1,4 +1,4 @@
-# Ice-like crystals (trial asked by Luc on 27 December 2026): textures of blockbench/crystals/textures_glace, models and blockstates.
+# Ice-like crystals (trial asked by the team on 27 December 2026): textures of blockbench/crystals/textures_glace, models and blockstates.
 # To be run AFTER make_deco.py, make_biomes.py, make_crystals.py and make_mechanics.py, which put the old crystals back.
 # python tools/make_ice_crystals.py
 # A spike must read as a single mass of ice: no contact shadow, reduced light difference between the faces (LIGHT, instead of

@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * Tomb of the crypts, in the first room of the quarter: after the victory, touching the effigy opens the staircase going down to the forgotten
- * workshop, where the rematch awaits ({@link CryptArena}). Nothing leads to it and it does not open by itself (Luc's choice, 26 December 2026):
+ * workshop, where the rematch awaits ({@link CryptArena}). Nothing leads to it and it does not open by itself (the team's choice, 26 December 2026):
  * the room is what signals it ({@link ForestRooms}).
  */
 public final class DungeonTomb {

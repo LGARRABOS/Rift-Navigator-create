@@ -1,4 +1,4 @@
-// The workshop: the airship's engine room, in the tail that stayed closed and lies on the ground (asked by Luc, 27 December
+// The workshop: the airship's engine room, in the tail that stayed closed and lies on the ground (asked by the team, 27 December
 // 2026; it replaces the northern hangar). Broken condenser in the centre, flywheel and motors, gallery, overhead crane, propeller.
 'use strict';
 /** e: envelope {A,Ry,Rz,cen,rib}. Places the marker of the condenser and the chests. */
@@ -47,7 +47,7 @@ module.exports=function atelier(k,R,e){const X=k.VX,Z=k.VZ,F=74,x0=X+38,x1=X+54;
   k.put(x0+1,F+1,s-1,'minecraft:crafting_table');for(const q of[2,3])k.sl(x0+1,F+1,s-q,'dusk_slab','top');k.put(x0+1,F+2,s-3,'minecraft:candle',{candles:2,lit:false,waterlogged:false});k.barrel(x0+1,F+1,s-4,'warehouse_parts');
   for(let q=1;q<5;q++)k.sl(x0+1,F+3,s-q,'mist_slab')}
  {const x=X+50,z=Z-half(x,G);k.air(x,G+2,z);k.chest(x,G+1,z,'south','warehouse');k.gallery=[x,G+1,z]}
- // ember forge, backed against the south wall: the heart of the hidden temple lights it again (asked by Luc, 27 December 2026)
+ // ember forge, backed against the south wall: the heart of the hidden temple lights it again (asked by the team, 27 December 2026)
  // placed at the very end (village.js): the random draw of the rest of the village does not move
  k.poseForge=()=>{const fx=X+44,q=half(fx,F+1),bz=Z+q-2,cell=[],P=(x,y,z,n,p)=>{k.put(x,y,z,n,p);cell.push([x,y,z])},Ai=(x,y,z)=>{k.air(x,y,z);cell.push([x,y,z])};
   for(let x=fx-3;x<=fx+3;x++)for(let z=bz-3;z<=bz+2;z++){if(x>=X+46&&z<bz-1)continue;for(let y=F+1;y<=F+5;y++)if(ins(x,y,z)&&!skin(x,y,z))Ai(x,y,z);if(x<X+46||z>bz-2)P(x,F,z,Math.abs(x-fx)==3||z==bz-3?'brass_hull_plating':'polished_rift_slate')}

@@ -1,4 +1,4 @@
-// The village farm (asked by Luc, 27 December 2026): in the nose of the airship, under the glass roofs. Three terraces of
+// The village farm (asked by the team, 27 December 2026): in the nose of the airship, under the glass roofs. Three terraces of
 // crops on each side of the path, one channel per terrace, a cascade from one to the next. Fallow, still usable.
 'use strict';
 /** e: envelope {X,A,Ry,Rz,cen,rib}. Fills k.ferme (cells to reach, for the checks). */

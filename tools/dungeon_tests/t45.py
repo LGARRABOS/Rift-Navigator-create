@@ -1,6 +1,6 @@
 """Second puzzle failed then solved. usage: t45.py <dg.log> cx cz"""
 import re,sys,time
-sys.path[:0]=['C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
+sys.path[:0]=[__import__('os').path.expanduser('~/Desktop/Rift-Navigator-create/tools/dungeon_tests')]
 from t4lib import R,ok
 LOG,X,Z=sys.argv[1:4]; r=R(25575); IN=f'execute in therift:rift positioned {X} 100 {Z} run '
 L=lambda:open(LOG,encoding='utf8',errors='replace').read().split('\n')

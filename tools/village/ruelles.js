@@ -1,4 +1,4 @@
-// The two alleys behind the gondola and the houses (asked by Luc, 27 December 2026: empty and dark). Abandoned
+// The two alleys behind the gondola and the houses (asked by the team, 27 December 2026: empty and dark). Abandoned
 // stalls backed against the wall, fountain, boat, laundry, path, and glowing mushrooms.
 'use strict';
 const{D}=require('./kit.js');

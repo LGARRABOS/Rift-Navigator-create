@@ -30,7 +30,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 /**
- * Natural stone arches (asked by Luc on 27 December 2026: "increase the variety", models approved): nine shapes ({@link
+ * Natural stone arches (asked by the team on 27 December 2026: "increase the variety", models approved): nine shapes ({@link
  * Shape}), size, orientation and bumps drawn at random, stones and plants of the biome ({@link Style}). Each shape is a
  * signed distance (negative in the rock) in the frame of the arch: s along, y up, t across. All the feet must find the
  * ground, the middle may span the void. What does not hold to the ground is not placed. The arch is brought back towards
@@ -38,7 +38,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  */
 public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
     /**
-     * Maximum depth of the ground under each column of a foot (Luc's feedback of 22 December 2026: "badly anchored
+     * Maximum depth of the ground under each column of a foot (the team's feedback of 22 December 2026: "badly anchored
      * pillar").
      */
     private static final int FOOT_DEPTH = 5;

@@ -1,4 +1,4 @@
-// Secret islet west of the temple (28 December 2026, asked by Luc: one could not tell what this island was). The same giant as at the
+// Secret islet west of the temple (28 December 2026, asked by the team: one could not tell what this island was). The same giant as at the
 // temple, small and in ruins: brazier in the mouth, chest in front, broken stairs turned towards the mountain. Reached by grapple or glider.
 // Its own randomness: the rest of the island does not move when it is retouched.
 'use strict';

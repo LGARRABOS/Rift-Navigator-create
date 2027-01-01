@@ -1,5 +1,5 @@
 # Resources of the Rift Create machines (MachineContent): models of the Blockbench thread (blockbench/machines/models,
-# approved by Luc on 20 December 2026; PARTS.md for the animated parts, drawn by MachineRenderer), textures under
+# approved by the team on 20 December 2026; PARTS.md for the animated parts, drawn by MachineRenderer), textures under
 # textures/block/machine, blockstates, loot, tags, recipes (crafting with blueprint, machines), blueprints of the chests, languages. Run from the root: python -I tools/make_machines.py
 import json
 import shutil
@@ -174,7 +174,7 @@ def recipes():
     for part, bark in (("sword", 1), ("pickaxe", 2), ("axe", 2), ("shovel", 1), ("hoe", 1), ("helmet", 2), ("chestplate", 4), ("leggings", 3), ("boots", 2)):
         machine("workshop", f"petrified_bark_{part}", [(f"rift_crystal_{part}", 1), ("petrified_bark", bark), ("rift_alloy_ingot", 1)],
                 [(f"petrified_bark_{part}", 1)], 1, 200)
-    # Luc's decision (29 December 2026): the four fragments, the heart and eight full cells
+    # The team's decision (29 December 2026): the four fragments, the heart and eight full cells
     full_cell = components("rift_cell", cell_charge=8)
     machine("workshop", "return_beacon", [("reef_fragment", 1), ("forest_fragment", 1), ("crystal_fragment", 1), ("abyss_fragment", 1),
                                           ("rift_heart", 1), (full_cell, 8)], [("return_beacon", 1)], 2, 400)

@@ -1,4 +1,4 @@
-// The Temple of the Hearth: facade of the temple drawn by Fable on a blank wall (31 December 2026, trial chosen by Luc).
+// The Temple of the Hearth: facade of the temple drawn by Fable on a blank wall (31 December 2026, trial chosen by the team).
 // Called by ../facade.js: g = the area to build, V = the same before any change. Coordinates of the island, offset by X0 and Z0.
 // Concept: a giant flame-shaped niche dug into the mountain, a sun of embers at the back,
 // two torch towers carrying basins, a great hearth at the summit, and a path of fire on the water.

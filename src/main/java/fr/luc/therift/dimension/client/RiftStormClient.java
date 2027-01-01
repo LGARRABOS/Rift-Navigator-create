@@ -31,7 +31,7 @@ public final class RiftStormClient {
     /** Share of the storm reaching the camera: 1 in the open, 0 where sky light no longer arrives. */
     private static float open = 1f, openBefore = 1f;
     /**
-     * 1 under the roof of a dungeon, even a glass one: the light gets through, not the storm (Luc, 29 December 2026).
+     * 1 under the roof of a dungeon, even a glass one: the light gets through, not the storm (the team, 29 December 2026).
      */
     private static float roof, roofBefore;
 

@@ -1,4 +1,4 @@
-"""Finishes a model rigged by rig_ik.py (28 December 2026, asked by Luc: "too many animation points", rig at the knees and elbows).
+"""Finishes a model rigged by rig_ik.py (28 December 2026, asked by the team: "too many animation points", rig at the knees and elbows).
 
     python finish_rig.py <model name> <input.bbmodel> <output.bbmodel>
 

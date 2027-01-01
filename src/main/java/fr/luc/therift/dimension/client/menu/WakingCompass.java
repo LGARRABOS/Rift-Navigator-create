@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 /**
- * The waking map as a compass, at the top right, as long as it is carried (asked by Luc, 29 December 2026): the same terrain as {@link WakingMapScreen},
+ * The waking map as a compass, at the top right, as long as it is carried (asked by the team, 29 December 2026): the same terrain as {@link WakingMapScreen},
  * in a brass dial that turns with the look. Ahead is always up. The dial comes from {@code blockbench/items/waking_map/waking_compass.bbmodel}.
  * <p> Everything is in big pixels ({@code u} real pixels), like the large map: Minecraft's interface size changes nothing.
  */

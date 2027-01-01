@@ -122,7 +122,7 @@ public final class GuardianClient {
         private static final ResourceLocation TEXTURE = TheRift.id("textures/entity/sylvan_guardian.png");
         private static final RenderType GLOW = RenderType.eyes(TheRift.id("textures/entity/sylvan_guardian_glow.png"));
 
-        /** Rematch: the same machine, damaged (asked by Luc on 25 December 2026). */
+        /** Rematch: the same machine, damaged (asked by the team on 25 December 2026). */
         private static final ResourceLocation REACTIVATED = TheRift.id("textures/entity/sylvan_guardian_reactivated.png");
         private static final RenderType REACTIVATED_GLOW = RenderType.eyes(TheRift.id("textures/entity/sylvan_guardian_reactivated_glow.png"));
 

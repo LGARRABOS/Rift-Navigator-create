@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Grid of conduits to turn (asked by Luc on 26 December 2026: the old path, almost straight, could be solved without thinking). Every
+ * Grid of conduits to turn (asked by the team on 26 December 2026: the old path, almost straight, could be solved without thinking). Every
  * cell is a piece that turns; a single winding path links the entrance to the exit, the other pieces mislead. Any route linking the two
  * is fine, but none is shorter than {@code least} cells. Frame: a towards the exit, b sideways; arm 0 = +a, 1 = +b, 2 = -a, 3 = -b.
  */

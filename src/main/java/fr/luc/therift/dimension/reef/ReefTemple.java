@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Temple of the lake, compulsory passage before the arena (Luc, 30 December 2026): each completed wing uncovers a floor. A short trial there
+ * Temple of the lake, compulsory passage before the arena (the team, 30 December 2026): each completed wing uncovers a floor. A short trial there
  * takes up what has just been learnt, a piece of the bell goes back up to the belfry, and the whole bell opens the back door. Nothing goes in
  * the inventory: a piece cannot be lost.
  */

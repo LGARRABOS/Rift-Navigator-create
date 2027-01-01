@@ -28,7 +28,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.joml.Vector3d;
 
 /**
- * No ship flies in The Rift (asked by Luc, 23 December 2026): at each physics step, lift and thrust are cancelled
+ * No ship flies in The Rift (asked by the team, 23 December 2026): at each physics step, lift and thrust are cancelled
  * (propellers, balloons, sails, floating blocks such as levitite). Gravity, wheels, springs and constraints remain: a
  * land vehicle rolls, a craft in the air falls. Exceptions: the descent of the shipwreck, which drives the ships itself,
  * and a released ship ({@link Shipwreck#release}).

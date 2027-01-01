@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Cutscenes of the reef dungeon: the discovery, each great valve, the empty lake and the great door, the awakening of each Hermit,
- * their defeats, the gong. None decides anything: if it does not play, the dungeon moves on all the same. Never during a fight (Luc,
+ * their defeats, the gong. None decides anything: if it does not play, the dungeon moves on all the same. Never during a fight (the team,
  * 29 December 2026).
  */
 public final class ReefScene {

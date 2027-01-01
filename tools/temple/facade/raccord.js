@@ -1,4 +1,4 @@
-// Joins of the facade with the island (1 January 2027, Luc's captures). vierge.js clears a clean rectangle in front of the mountain
+// Joins of the facade with the island (1 January 2027, the team's captures). vierge.js clears a clean rectangle in front of the mountain
 // (x 118 to 274, z 200 to 218): outside the two rocky spurs it left a pit with sheer walls, a blade of stone along the basin and, to the
 // west, a strip of grass hanging over the void. Here the ground between spur, mountain and hill is stretched like a sheet from what
 // surrounds it: the pits are filled, the blades lowered, the coast gets its rock back. Called by ../facade.js after atre.js.

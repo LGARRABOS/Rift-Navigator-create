@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Course of the reef rampart: a heavily rounded square around the site. Wherever it crosses land, it carries a wall; each end goes past the edge
- * of the island and finishes with an overhanging tower: no way through at its foot (Luc, 29 December 2026). Above the void, the course goes on
+ * of the island and finishes with an overhanging tower: no way through at its foot (the team, 29 December 2026). Above the void, the course goes on
  * without a wall, to know what it surrounds.
  */
 final class ReefWall {

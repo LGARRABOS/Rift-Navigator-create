@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Rift connector (asked by Luc, 7 December 2026): docking without redstone, hull to hull. Two connectors (or a connector
+ * Rift connector (asked by the team, 7 December 2026): docking without redstone, hull to hull. Two connectors (or a connector
  * and a connector anchor) whose front faces touch, turned towards each other, link by themselves through a fixed Sable
  * constraint between the centres of their front faces. A jump also places the ship's connector against the target anchor
  * ({@link fr.luc.therift.navigation.jump.ConnectorDocking}) then calls {@link #dockTo}.
@@ -45,12 +45,12 @@ import java.util.UUID;
 public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntitySubLevelActor {
 
     /**
-     * Gap between the front faces of two docked connectors, in blocks (Luc, 7 December 2026: the effect of the
+     * Gap between the front faces of two docked connectors, in blocks (the team, 7 December 2026: the effect of the
      * extending connector is kept; each arm extends by half a block and they meet in the middle of this gap).
      */
     public static final double GAP = 1.0;
     /**
-     * Maximum distance between the two arm tips (extended) to dock automatically, in blocks. Wide (Luc, 8 December
+     * Maximum distance between the two arm tips (extended) to dock automatically, in blocks. Wide (the team, 8 December
      * 2026: too precise when piloting by hand): the constraint then brings the ship back into place.
      */
     public static final double CAPTURE_DISTANCE = 1.5;
@@ -78,7 +78,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
     /**
      * Relative orientation (partner in the frame of this block) set at the first docking and kept afterwards (leader).
      * Recomputing it each time the constraint is recreated (dimension change during a jump) froze the roll taken by the
-     * daughter ship during the tick without a constraint: it came out tilted (seen in game by Luc).
+     * daughter ship during the tick without a constraint: it came out tilted (seen in game by the team).
      */
     @Nullable
     private Quaterniond relative;

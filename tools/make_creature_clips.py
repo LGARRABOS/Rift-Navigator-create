@@ -3,7 +3,7 @@ client/CreatureClips (at the first render, and again after F3+T: a touch-up in B
 
     python3 tools/make_creature_clips.py [creature ...]     (without a name: all those of CREATURES)
 
-The .bbmodel files are the source (Luc's rule: Blockbench is the reference tool). Blockbench 5 frame: X and Y rotations
+The .bbmodel files are the source (the team's rule: Blockbench is the reference tool). Blockbench 5 frame: X and Y rotations
 of opposite sign to the game, X position too; the Y position is inverted in game by KeyframeAnimations.posVec. The JSON keeps
 the game's values (degrees, pixels, scale), one line per keyframe: [time in s, x, y, z, 0 linear / 1 catmullrom].
 """

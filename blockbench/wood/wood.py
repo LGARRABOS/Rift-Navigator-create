@@ -1,6 +1,6 @@
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-# Textures of The Rift's wood (approved by Luc on 20 December 2026). Run: python -I blockbench/wood/wood.py
+# Textures of The Rift's wood (approved by the team on 20 December 2026). Run: python -I blockbench/wood/wood.py
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = str(HERE / "textures") + "/"

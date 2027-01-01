@@ -1,4 +1,4 @@
-// The small ruined town around the airship: nine quarters, a ring street, houses (Luc's choice, 29 December 2026).
+// The small ruined town around the airship: nine quarters, a ring street, houses (the team's choice, 29 December 2026).
 // Called at the very end by make_island.js, with its own random draw: neither the airship's village nor the temple moves.
 // Grid: origin (540,60,270) of the island, 292 x 130 x 220. Here: artisans, watch, port, inn; ville.js: the rest, the streets, the houses, the ruin.
 'use strict';

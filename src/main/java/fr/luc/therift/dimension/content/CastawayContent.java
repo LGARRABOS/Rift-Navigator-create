@@ -35,7 +35,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Castaway outfit (asked by Luc, 28 December 2026; "airship canvas" style chosen by him): free starting equipment, at
+ * Castaway outfit (asked by the team, 28 December 2026; "airship canvas" style chosen by them): free starting equipment, at
  * leather level, with a blade at stone level. No recipe: the refuge's trunk gives it once to each player ({@link
  * CastawayTrunk}). Models and textures: {@code blockbench/castaway}, exported by {@code tools/make_castaway.py}.
  */

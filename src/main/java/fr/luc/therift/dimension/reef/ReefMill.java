@@ -26,7 +26,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Zone of the great wheels (principle chosen by Luc, 31 December 2026: "machine and three trials", the old one was solved by turning the valves at
+ * Zone of the great wheels (principle chosen by the team, 31 December 2026: "machine and three trials", the old one was solved by turning the valves at
  * random). Three gears are missing between the great wheel and the door; each room gives one: the counterweights, the turning bridges, the basins.
  * Nothing is an inventory item: an earned wheel hangs itself back on the wall of the large room, a dropped jar returns to its place.
  */

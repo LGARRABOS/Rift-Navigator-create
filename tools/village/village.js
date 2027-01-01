@@ -1,4 +1,4 @@
-// The abandoned village of the crash island: a street of ruined houses under the carcass of a giant airship (Luc's
+// The abandoned village of the crash island: a street of ruined houses under the carcass of a giant airship (the team's
 // choice, 26 December 2026). Called by tools/make_island.js on an area of the island still without a village.
 //
 // Places: ripped envelope (brass frames, wooden stringers, shreds of canvas), broken gondola with the refuge

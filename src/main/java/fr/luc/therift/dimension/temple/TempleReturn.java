@@ -28,8 +28,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Return to the village (Luc, 29 December 2026: "a quick way back to the village"). A broken arch rises from the ground to the right of the
- * altar when the summit is relit, then a real rift tears open between its two uprights ({@link VillageRiftEntity}): design chosen by Luc, who
+ * Return to the village (the team, 29 December 2026: "a quick way back to the village"). A broken arch rises from the ground to the right of the
+ * altar when the summit is relit, then a real rift tears open between its two uprights ({@link VillageRiftEntity}): design chosen by the team, who
  * found the previous rift gate "really ugly". One way, unbreakable. Placed by the game, so also in a world where the summit is already burning,
  * in place of the old gate.
  */
@@ -69,7 +69,7 @@ final class TempleReturn {
             for (int z = -6; z <= 6; z++) {
                 for (int x = -4; x <= 1; x++) {
                     final double r = Math.hypot(z / 6.3, x / 4.4);
-                    // neither the grass at the edge, nor the stair trapdoor and the slabs Luc placed around it
+                    // neither the grass at the edge, nor the stair trapdoor and the slabs the team placed around it
                     if (r <= 1 && !(z >= 3 && x <= -3) && !(z >= 5 && x == -2)) {
                         m.put(o.offset(x, 0, z), block(r > 0.8 ? "temple_bricks" : "temple_tiles"));
                     }
@@ -125,7 +125,7 @@ final class TempleReturn {
     }
 
     /**
-     * {@code /rift scene summit} when the summit is cold (Luc, 29 December 2026: the arch did not appear after a "New adventure"): fire, face and
+     * {@code /rift scene summit} when the summit is cold (the team, 29 December 2026: the arch did not appear after a "New adventure"): fire, face and
      * arch are shown, then everything goes out when nobody is left there. The adventure in progress knows nothing of it.
      */
     static void rehearse(ServerLevel level) {

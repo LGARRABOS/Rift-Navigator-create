@@ -1,5 +1,5 @@
 import sys,math
-sys.path.insert(0,'C:/Users/garra/Desktop/Rift-Navigator-create/blockbench/creatures/outil')
+sys.path.insert(0,__import__('os').path.expanduser('~/Desktop/Rift-Navigator-create/blockbench/creatures/outil'))
 from bbent import *
 D=(18,14,26);W=(245,245,250)
 def eye(x,y,w=2,h=2):return[(x,y,w,h,D),(x,y,1,1,W)]

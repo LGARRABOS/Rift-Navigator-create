@@ -1,4 +1,4 @@
-"""Animated GIFs of the gestures of the first Sylvan Guardian, with their effects (asked by Luc, 26 December 2026).
+"""Animated GIFs of the gestures of the first Sylvan Guardian, with their effects (asked by the team, 26 December 2026).
 
     python3 guardian_gifs.py <output folder> [name ...]      (names: rocher eclats souffle charge enracine)
 

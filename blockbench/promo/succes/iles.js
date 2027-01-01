@@ -39,7 +39,7 @@ if(W('reef')){const k=S.isle({R:16,H:18,seed:37,st:'reef',trees:0,hill:2,ax:1.3}
  // glass bell of the arena
  const cx=M-6,cz=M-6,cy=Y+1;ell(k,cx,cy,cz,9,11,9,(x,y,z,q)=>{if(y<cy)return;const o=Math.hypot((x-cx)/8,(y-cy)/10,(z-cz)/8);const rib=x==cx||z==cz||y==cy||y==cy+6;if(o>1)k.put(x,y,z,rib?'reef_bronze':'rift_glass');else if(y==cy)k.put(x,y,z,'reef_dungeon_tiles')});for(let q=0;q<3;q++)k.put(cx,cy+11+q,cz,'reef_bronze');
  for(let q=1;q<5;q++)for(const[a,b]of[[4,4],[-4,4],[4,-4]])k.put(cx+a,cy+q,cz+b,q==4?'reef_dungeon_lamp':'reef_dungeon_bricks',{lit:true});
- try{k.mobs=S.mob(S.BB.replace('C:/Users/garra/Desktop/Rift-Navigator-create','/home/user/Rift-Navigator-create')+'reef_hermit.bbmodel',[cx+.5,cy+1,cz+.5],0,[1,.5,1],.8)}catch(e){console.log(e.message)}
+ try{k.mobs=S.mob(S.BB.replace((require('os').homedir()+'/Desktop/Rift-Navigator-create'),'/home/user/Rift-Navigator-create')+'reef_hermit.bbmodel',[cx+.5,cy+1,cz+.5],0,[1,.5,1],.8)}catch(e){console.log(e.message)}
  // corals
  const cor=(x,z,b,h)=>{const t=Math.max(k.gy(x,z),Y-3);for(let y=1;y<=h;y++){k.put(x,t+y,z,b);if(y>h/2)for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])if(k.ch(.45)){k.put(x+a,t+y,z+c,b);if(k.ch(.4))k.put(x+a*2,t+y+1,z+c*2,b)}}};
  const cb=['amber_coral_block','turquoise_coral_block','violet_coral_block','rose_coral_block'].filter(b=>fs.existsSync('/home/user/Rift-Navigator-create/src/main/resources/assets/therift/blockstates/'+b+'.json'));console.log(cb);

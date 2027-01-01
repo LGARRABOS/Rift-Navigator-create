@@ -1,6 +1,6 @@
 """Map of the ground heights around a dungeon and largest steps. usage: haut.py world cx cz -> haut.png"""
 import sys,re,collections
-src=open('C:/Users/garra/work/rift-donjons/extrait.py',encoding='utf8').read()
+src=open(__import__('os').path.expanduser('~/work/rift-donjons/extrait.py'),encoding='utf8').read()
 head=src[:src.index('vol=array')]
 sys.argv=sys.argv[:4]+['0']; exec(head)
 files={};H={}
@@ -44,4 +44,4 @@ w=512;raw=b''
 for z in range(CZ-256,CZ+256):
     raw+=b'\0'+bytes(max(0,min(255,(H.get((x,z),60)-60)*4)) for x in range(CX-256,CX+256))
 def ch(t,d): return struct.pack('>I',len(d))+t+d+struct.pack('>I',Z.crc32(t+d))
-open('C:/Users/garra/work/rift-donjons/haut.png','wb').write(b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',w,w,8,0,0,0,0))+ch(b'IDAT',Z.compress(raw))+ch(b'IEND',b''))
+open(__import__('os').path.expanduser('~/work/rift-donjons/haut.png'),'wb').write(b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',w,w,8,0,0,0,0))+ch(b'IDAT',Z.compress(raw))+ch(b'IEND',b''))

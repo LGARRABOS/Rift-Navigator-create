@@ -1,6 +1,6 @@
 """Library behind the arena: closed before, open at the victory, closed again if replayed. usage: t52.py cx cz [skip] [garde: stops after the victory]"""
 import sys,time,re
-sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
+sys.path.insert(0,__import__('os').path.expanduser('~/work/rift-standalone-outils'))
 from t4lib import R
 r=R(25575); CX,CZ=sys.argv[1:3]; N='Testeur0'; I=f'execute in therift:rift positioned {CX} 100 {CZ} run '; D='execute in therift:rift '
 L=lambda *p:re.search(r'(-?\d+ -?\d+ -?\d+)',r(I+'dbot local %d %d %d'%p))[1]

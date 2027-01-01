@@ -1,4 +1,4 @@
-// The great workshop (asked by Luc, 28 December 2026: "from the outside it's just a wall at the back, and the inside isn't great").
+// The great workshop (asked by the team, 28 December 2026: "from the outside it's just a wall at the back, and the inside isn't great").
 // It dresses the engine room of atelier.js: facade in relief with a gate, gear rosette, exhaust columns and balcony;
 // inside, a great wheel in its pit, gears, two crystal tanks, an overhead crane and two levels of gallery.
 // Placed after everything else, with its own draw: no other block of the village moves. Condenser, chests and forge keep their place.

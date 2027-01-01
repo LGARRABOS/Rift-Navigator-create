@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Stone watcher of the hidden temple (model and gestures approved by Luc, 27 December 2026): a statue leaning on its hammer, which awakens.
+ * Stone watcher of the hidden temple (model and gestures approved by the team, 27 December 2026): a statue leaning on its hammer, which awakens.
  * Quick blow, or ground slam announced by a red zone. It is {@code temple/Temple} that wakes it and sends it back to sleep.
  */
 public class StoneWatcher extends RiftMonster {

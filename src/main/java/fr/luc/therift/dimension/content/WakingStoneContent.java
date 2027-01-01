@@ -27,9 +27,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Respawn stone (asked by Luc, 28 December 2026; "stone cocoon, amber" chosen by him). Model, textures and clips: {@code
+ * Respawn stone (asked by the team, 28 December 2026; "stone cocoon, amber" chosen by them). Model, textures and clips: {@code
  * blockbench/waking_stone}, exported by {@code tools/make_waking_stone.py}. Rules: {@link WakingStones}.
- * <p> The amber one is placed by the game; players craft {@link #WAYFARER}, in wood and brass (Luc's choice, 29 December 2026), which works the
+ * <p> The amber one is placed by the game; players craft {@link #WAYFARER}, in wood and brass (the team's choice, 29 December 2026), which works the
  * same way. {@link #MAP} leads from one to the other.
  */
 public final class WakingStoneContent {

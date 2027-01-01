@@ -33,7 +33,7 @@ import net.neoforged.neoforge.common.IShearable;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Accessibility (asked by Luc, 26 December 2026): what the mod does on right click also works on left click. The game sends exactly what a
+ * Accessibility (asked by the team, 26 December 2026): what the mod does on right click also works on left click. The game sends exactly what a
  * right click would send. Breaking and hitting remain possible: a block of {@link #BLOCKS} answers a brief press and breaks if you hold; a
  * creature only answers if you hold what it expects. Dungeon puzzles, unbreakable, are handled by the server ({@code dungeon/DungeonRules}).
  */

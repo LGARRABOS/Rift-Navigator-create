@@ -2,21 +2,21 @@
 
 [← Contents](README.md)
 
-> **State: coded on 27 December 2026, third version accepted by Luc on images, not seen in game yet.**
+> **State: coded on 27 December 2026, third version accepted by the team on images, not seen in game yet.**
 >
-> Changed since the proposal below, at Luc's request:
+> Changed since the proposal below, at the team's request:
 >
 > - golden moss covers most of the island, the sand stays at the edge of the seas;
-> - the trees stay, in groves, as many as in the first version (Luc's feedback in game, 27 December 2026);
-> - amethyst water specific to the reefs: light at the edge, dark offshore, foam, and under water a longer view, rays and reflections (Luc's choice, same day);
-> - about a hundred fallen trees per island, in the same groves: broken, uprooted or old mossy trunks (asked by Luc, same day);
+> - the trees stay, in groves, as many as in the first version (the team's feedback in game, 27 December 2026);
+> - amethyst water specific to the reefs: light at the edge, dark offshore, foam, and under water a longer view, rays and reflections (the team's choice, same day);
+> - about a hundred fallen trees per island, in the same groves: broken, uprooted or old mossy trunks (asked by the team, same day);
 > - lighter light than in the other biomes: pale mauve sky and fog, soft shadows (same feedback);
 > - one large sea is guaranteed, the number, size and place of the others change from one reef to the next (1 to 7 seas over 40 reefs compared);
 > - about 80 arches per island, never on a whale skeleton;
 > - the seven creatures replace the old ones; the ray and the sky whale stay;
 > - only the origin of the reefs and the petrified forest is settled, the other biomes later.
 
-27 Dec. 2026 · Luc
+27 Dec. 2026 · Useless Team
 
 ## The story
 
@@ -27,7 +27,7 @@ What the player must understand without any text:
 - they walk on sand, among corals bleached by the air;
 - around the last seas, everything is still alive and colourful;
 - fish swim in the air, because the water left without them;
-- the aquatic temple of the first dungeon is there because it sank before being taken. Its colossus pours water to keep a piece of their sea alive. The Hermit comes from that sea: it was taken along with it (Luc, 29 December 2026).
+- the aquatic temple of the first dungeon is there because it sank before being taken. Its colossus pours water to keep a piece of their sea alive. The Hermit comes from that sea: it was taken along with it (the team, 29 December 2026).
 
 ## The relief and the seas
 
@@ -126,7 +126,7 @@ A mere proposal, nothing is decided: the longer a piece has been locked up, the 
 | Abyss | nobody knows any more | the first theft: only The Rift is left |
 | Ordinary islands | crumbs fallen during the tearing | of all ages |
 
-## What Luc must choose
+## What the team must choose
 
 1. **The relief**: does this direction suit, with a fifth of the island under water? More water remains possible.
 2. **The creatures**: which ones to keep, change or remove among the seven? Once the list is approved, their models can be ordered.

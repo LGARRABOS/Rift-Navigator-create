@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Puzzle of the temple (redone at Luc's request on 24 December 2026): a lever at the end of each quarter relights one of the temple's four
+ * Puzzle of the temple (redone at the team's request on 24 December 2026): a lever at the end of each quarter relights one of the temple's four
  * sources; each source is separated from the heart by a grid of conduits turned by clicking ({@link PipeGrid}). The light on the floor shows
  * how far the current gets. Four complete lines open the great door. No item, battery or waiting. Progress is in {@link DungeonData}; the
  * blocks only show it ({@link #refresh}).
@@ -370,7 +370,7 @@ public final class DungeonHeart {
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
-    /** Forge of a defeated dungeon: its workshop runs without energy (asked by Luc on 24 December 2026). */
+    /** Forge of a defeated dungeon: its workshop runs without energy (asked by the team on 24 December 2026). */
     public static boolean isForge(Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel rift) || !RiftWorld.isRift(level)) {
             return false;

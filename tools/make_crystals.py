@@ -1,5 +1,5 @@
 # Resources of The Rift's crystals and ores (CrystalContent): textures, blockstates, models, loot, tags, languages.
-# Source textures: blockbench/crystals/textures (blockbench/crystals/ores.py, sheet approved by Luc on 20 December 2026).
+# Source textures: blockbench/crystals/textures (blockbench/crystals/ores.py, sheet approved by the team on 20 December 2026).
 # The rift crystal block is rift_crystal_block (DecoContent): its source texture is copied into
 # blockbench/deco/textures, then tools/make_deco.py animates it (highlight sweeping the diagonal).
 # Run from the root: python -I tools/make_crystals.py

@@ -114,7 +114,7 @@ final class TownData extends SavedData {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(TownData::new, TownData::load, null), FILE);
     }
 
-    /** The town is an end-game quest (Luc, 1 January 2027): it sleeps until the captain is set free, or an operator opens it. */
+    /** The town is an end-game quest (the team, 1 January 2027): it sleeps until the captain is set free, or an operator opens it. */
     boolean isAwake() {
         return Town.isOn() && (open || freed.contains(Roster.CAPTAIN));
     }

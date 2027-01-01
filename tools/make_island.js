@@ -4,7 +4,7 @@
 // tiles of 64 x 64 columns (TILE, same as in world/CrashIsland.java), the whole height in each tile.
 // Air is not saved: the island is placed in the void.
 //
-// It is a BASE: Luc retouches it in game (/rift island place, then /rift island export), and the exported tiles
+// It is a BASE: the team retouches it in game (/rift island place, then /rift island export), and the exported tiles
 // replace these. Do not run this script again after a touch-up, it would erase the work done in game.
 //
 // Layout (x to the east, z to the south, local coordinates):
@@ -21,7 +21,7 @@ const zlib = require('zlib');
 
 const OUT = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift', 'structure', 'crash_island');
 const TILE = 64;
-// Island enlarged on 20 December 2026 (asked by Luc): sides doubled (surface x 4), village twice as far.
+// Island enlarged on 20 December 2026 (asked by the team): sides doubled (surface x 4), village twice as far.
 // The area (128 x 128) and the colony keep their size; K multiplies the distances of the relief around the area.
 const K = 2;
 const SX = 832, SY = 216, SZ = 768, SV = 176;   // SV: ceiling of the village and of the original coasts; the temple rises higher
@@ -386,7 +386,7 @@ let forge;                                                             // forge 
     console.log('coffres :', k.chests.length);
 }
 
-// ===== Valley of the stream (27 December 2026, asked by Luc) =====
+// ===== Valley of the stream (27 December 2026, asked by the team) =====
 // The bed was dug vertically into the hills: we open a gently sloping valley around the water, thicken
 // the underside where the bed pierces the island and replant. Done afterwards, to change only the tiles of the stream.
 {
@@ -480,7 +480,7 @@ fixSlabs();
     });
 }
 
-// ===== Temple hidden in the north-west mountain (tools/temple, asked by Luc on 27 December 2026) =====
+// ===== Temple hidden in the north-west mountain (tools/temple, asked by the team on 27 December 2026) =====
 // Placed last: it covers the mountain and traces the path of the braziers to the village. Also writes, for the game,
 // data/therift/temple: layout.json (rooms, doors, fires...), interior.bits.gz (empty cells). Then tools/temple_update.js prepares the update of worlds already generated.
 {
@@ -505,7 +505,7 @@ fixSlabs();
     console.log('temple : interieur', gz('interior.bits.gz', bits), ', boite', plan.box.join(' '));
 }
 
-// ===== Small ruined town around the airship (29 December 2026, Luc's choice; tools/village/quartiers.js) =====
+// ===== Small ruined town around the airship (29 December 2026, the team's choice; tools/village/quartiers.js) =====
 // At the very end, on the finished island: only the cells it changes are copied back. Writes data/therift/village/quarters.json for the
 // invasions.
 {
@@ -528,13 +528,13 @@ fixSlabs();
     console.log('ville :', maisons.length, 'maisons,', n, 'cases, bloc temoin', mv(carte.preuve.p).join(' '));
 }
 
-// ===== The town and the airship redrawn (31 December 2026, Luc's choice; tools/village/refonte.js) =====
+// ===== The town and the airship redrawn (31 December 2026, the team's choice; tools/village/refonte.js) =====
 // On top of the old drawings, on which the invasion quarters and the temple path still depend.
 require('./village/refonte.js').ruine({
     at: (x, y, z) => W.get(x, y, z), air: (x, y, z) => W.air(x, y, z), put: (x, y, z, n, p) => W.put(x, y, z, '!' + n, p, null),
 });
 
-// ===== Luc's touch-ups made by hand in the town (workshop): placed at the very end, they have the last word =====
+// ===== the team's touch-ups made by hand in the town (workshop): placed at the very end, they have the last word =====
 // One file per batch, tools/village/retouches/<date>.json, same form as tools/temple/retouches (world positions, taken from releve.json).
 require('./temple/retouches.js')({
     at: (x, y, z) => W.get(x, y, z), air: (x, y, z) => W.air(x, y, z),

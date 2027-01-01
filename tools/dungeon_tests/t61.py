@@ -1,6 +1,6 @@
 """Pillars growing back (first Guardian). usage: t61.py <cx> <cz>: everything but 1 pillar is razed, 4 must come back, without walling anyone in."""
 import re,sys,time,math
-sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
+sys.path[:0]=[__import__('os').path.expanduser('~/work/rift-standalone-outils')]
 from t4lib import R
 r=R(25575); X,Z=sys.argv[1:3]; IN=f'execute in therift:rift positioned {X} 100 {Z} run '; E='execute in therift:rift run '
 w=lambda x,y,z:re.search(r'(-?\d+ -?\d+ -?\d+)',r(IN+f'dbot local {x} {y} {z}'))[1]

@@ -1,4 +1,4 @@
-const S=require('./scene.js');const{R,build,shoot}=S,{hash}=R;const{mob,player}=require('./mob.js'),ru=require('./ruines.js');const k=process.argv[2],D='mob/',CR='C:/Users/garra/Desktop/Rift-Navigator-create/blockbench/creatures/';
+const S=require('./scene.js');const{R,build,shoot}=S,{hash}=R;const{mob,player}=require('./mob.js'),ru=require('./ruines.js');const k=process.argv[2],D='mob/',CR=(require('os').homedir()+'/Desktop/Rift-Navigator-create/blockbench/creatures/');
 const L=[1,0,1],U=[.62,.12,1];
 const mk=(ox,oz,w,d,y0,h,o)=>{const W=S.world(ox,oz,w,d,y0,h,o);W.p=(x,y,z)=>[x-ox,y-y0,z-oz];W.top=(x,z)=>{const c=W.at(Math.floor(x),Math.floor(z));return c?c[0]+1:0};return W};
 function rendu(W,Q,f,eye,at,o={}){if(o.before)o.before(W);const q=build(W.g);if(o.min)for(const a of q)a.L=a.L.map(l=>[Math.max(l[0],o.min),l[1],l[2]]);shoot(q,`out/${f}.png`,{eye:W.p(...eye),at:W.p(...at),w:1600,h:900,ss:2,fog:420,fov:65,quads:Q,...o})}

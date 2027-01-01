@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * {@code /rift stands [clear]} (debug, asked by Luc on 20 December 2026): armour stands in front of the player, each on a
+ * {@code /rift stands [clear]} (debug, asked by the team on 20 December 2026): armour stands in front of the player, each on a
  * block of polished riftstone so as not to fall, turned towards them: full rift crystal armour (sword), full petrified bark
  * armour (pickaxe), glider and grapple held in hand. {@code clear} removes them with their blocks.
  */

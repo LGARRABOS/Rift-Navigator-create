@@ -1,6 +1,6 @@
 """Armours: durability, pause of the repair after a blow. (nothing else running)"""
 import re,sys,time
-sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
+sys.path.insert(0,__import__('os').path.expanduser('~/work/rift-standalone-outils'))
 from t4lib import R
 r=R(25575); N='Testeur0'; r(f'effect clear {N}'); r('tick rate 100')
 W={"rift_crystal":(66,96,90,78),"petrified_bark":(154,224,210,182)}

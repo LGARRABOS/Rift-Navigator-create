@@ -11,7 +11,7 @@
 > - **Not done yet**: background ambiences of the biomes, sounds specific to the storms, the machines and the blocks with a mechanic, music of the forest and the crystals, cries of the ordinary hostile creatures, sounds of the other bosses.
 > - The cries finally come from synthesis, not from sound banks.
 
-21 Dec. 2026 · Luc
+21 Dec. 2026 · Useless Team
 
 ## Current state
 
@@ -19,7 +19,7 @@ The mod has no sound of its own: no `sounds.json`, no `.ogg` file, no registered
 
 ## Navigation sounds
 
-The navigation needs 23 sounds, 15 of which replace a provisional vanilla sound. They have been plugged into the mod since 21 December 2026 (Luc's agreement), compiled and checked on the server, not listened to in game yet; [listening sheet](03-planches-sonores.md).
+The navigation needs 23 sounds, 15 of which replace a provisional vanilla sound. They have been plugged into the mod since 21 December 2026 (the team's agreement), compiled and checked on the server, not listened to in game yet; [listening sheet](03-planches-sonores.md).
 
 | Sound | Moment | Replaces | Wanted character |
 | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ Terrain, woods, crystals, ores, flora and deco keep their vanilla `SoundType`s, 
 
 ## Free ambient music
 
-The music will come from free tracks (Luc's decision of 21 December 2026), only under CC0 or CC BY: they can be put into the jar and published on CurseForge. Tracks found, for Luc to listen to:
+The music will come from free tracks (the team's decision of 21 December 2026), only under CC0 or CC BY: they can be put into the jar and published on CurseForge. Tracks found, for the team to listen to:
 
 | Track | Author | Licence | Character | Proposed biome |
 | --- | --- | --- | --- | --- |
@@ -81,11 +81,11 @@ The music will come from free tracks (Luc's decision of 21 December 2026), only 
 | [Only In The Milky Way](https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-1) (7 tracks) | HoliznaCC0 | CC0 | space electronica, rather lo-fi | to sort |
 | [Public Domain VGM](https://iamoneabe.itch.io/public-domain-vgm) (about 80 tracks) | iamoneabe | CC0 | varied game music | to sort |
 
-For the abyss, see the next section. Luc chose Scott Buckley on 21 December 2026 (orchestral quality); he asks for a credit: "'Title' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au", to put in a `CREDITS.md`, the CurseForge description and the `neoforge.mods.toml`.
+For the abyss, see the next section. The team chose Scott Buckley on 21 December 2026 (orchestral quality); they ask for a credit: "'Title' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au", to put in a `CREDITS.md`, the CurseForge description and the `neoforge.mods.toml`.
 
 - **Ruled out**: Pixabay (its licence forbids redistributing the files alone, which a jar does), any NC or ND licence (CurseForge earnings make the use commercial), Kevin MacLeod (CC BY but heard everywhere and claimed by Content ID on YouTube).
 - **Integration**: music in stereo, `"stream": true` in `sounds.json`, played by the `music` field of each biome (10 to 20 minutes between two tracks, like vanilla). Vorbis quality 3: about 1 MB per minute, so 15 to 25 MB more in the jar for 4 tracks.
-- **Download**: these sites are blocked from my machine; Luc downloads the chosen tracks (or I go through the browser of their PC), I convert them and plug them in.
+- **Download**: these sites are blocked from my machine; the team downloads the chosen tracks (or I go through the browser of their PC), I convert them and plug them in.
 
 ### Abyss and bosses
 
@@ -114,11 +114,11 @@ The sounds follow the rule of the two parts: each part has its registry and its 
 - **Format**: Ogg Vorbis 44.1 kHz. Mono for any sound placed in the world (otherwise Minecraft does not spatialize it), stereo only for the vortex and the music.
 - **Loops**: charge, open rift, beam, charger and flywheel go through an `AbstractTickableSoundInstance` on the client side, which follows the position, the volume and the pitch (charge, speed of the network). Shared class: `client/LoopSounds`.
 - **Generation**: `tools/make_sounds.py` makes all the sounds by synthesis (numpy, encoding by ffmpeg), just as the textures are made by script: edit the script then run it again. A sound sheet (web page) lets you listen to each sound and its variants before putting them into the mod.
-- **Licence**: sounds made by synthesis, except the music and later the cries of the creatures, taken from CC0 or CC BY banks and reworked (Luc's decision of 21 December 2026); each file coming from elsewhere is noted with its source in `CREDITS.md`. No sound copied from Minecraft, Create or another mod.
+- **Licence**: sounds made by synthesis, except the music and later the cries of the creatures, taken from CC0 or CC BY banks and reworked (the team's decision of 21 December 2026); each file coming from elsewhere is noted with its source in `CREDITS.md`. No sound copied from Minecraft, Create or another mod.
 
 ## Order of work
 
-Each batch goes through a sound sheet approved by Luc before entering the mod.
+Each batch goes through a sound sheet approved by the team before entering the mod.
 
 1. **Batch 1, navigation**: the 23 sounds of the jump, the rift, the alert, the anchors and the machines, plus the loops on the client side.
 2. **Batch 2, ambience of the dimension**: ambiences of the 5 biomes, pulsation, blocks with a mechanic.

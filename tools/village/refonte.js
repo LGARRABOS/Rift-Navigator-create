@@ -1,4 +1,4 @@
-// The town and the airship redrawn (31 December 2026, Luc's choice): only two states, the ruin and the repaired one. The drawings are in refonte/:
+// The town and the airship redrawn (31 December 2026, the team's choice): only two states, the ruin and the repaired one. The drawings are in refonte/:
 // ruine.bin.gz    cells of the island to change, at the very end of make_island.js   (earlier block, wanted block)
 // repare.bin.gz   from this ruin to the entirely repaired town, split by quarter in niveaux.js
 // places.json     beds and workstations of each quarter, lone houses

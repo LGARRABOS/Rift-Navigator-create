@@ -1,5 +1,5 @@
 # Resources of the blocks of The Rift's biomes (BiomeContent): textures, blockstates, models, loot, tags, recipes,
-# languages. Source textures: blockbench/biomes/textures (sheet planche_biomes_v4 approved by Luc on 21 December 2026;
+# languages. Source textures: blockbench/biomes/textures (sheet planche_biomes_v4 approved by the team on 21 December 2026;
 # the PNGs are authoritative, biomes*.py drew them). Run from the root: python -I tools/make_biomes.py
 import json
 import shutil
@@ -424,7 +424,7 @@ def recipes():
     shaped("rift_ash", "rift_ash", 1, ["XX", "XX"], {"X": "rift_ash_layer"})
 
 
-# ------------------------------------------------------------------ languages (English everywhere, asked by Luc)
+# ------------------------------------------------------------------ languages (English everywhere, asked by the team)
 def lang():
     for file in ("fr_fr", "en_us"):
         path = ASSETS / f"lang/{file}.json"

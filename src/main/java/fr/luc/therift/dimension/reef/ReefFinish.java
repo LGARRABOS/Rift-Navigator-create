@@ -8,7 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Last passes over the plan: bases and capitals of the columns, then light (asked by Luc, 29 December 2026). */
+/** Last passes over the plan: bases and capitals of the columns, then light (asked by the team, 29 December 2026). */
 final class ReefFinish {
     /** Light wanted against the walls of a room: on the grid of lamps, then anywhere. */
     private static final int WANTED = 8, LEAST = 4;

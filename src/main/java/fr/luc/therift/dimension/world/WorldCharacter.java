@@ -7,7 +7,7 @@ import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 /**
- * Density function {@code therift:world_character}: character of the ordinary islands (asked by Luc on 29 December 2026: do not see the same
+ * Density function {@code therift:world_character}: character of the ordinary islands (asked by the team on 29 December 2026: do not see the same
  * world twice). One part comes from the whole world, one part from the region (about a thousand blocks). Field {@code field}:
  * <ul>
  * <li>{@code land}: more or less land, from scattered islets to large joined islands; little less, so that trips by glider and grapple stay

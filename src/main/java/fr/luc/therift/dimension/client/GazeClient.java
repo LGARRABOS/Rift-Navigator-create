@@ -37,7 +37,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * The gaze, client side ({@code rift/BiomeGaze}): nothing shows from outside (asked by Luc). As soon as you enter a closed biome, an eye is born
+ * The gaze, client side ({@code rift/BiomeGaze}): nothing shows from outside (asked by the team). As soon as you enter a closed biome, an eye is born
  * in the sky above the island, opens, the sky darkens, the heart beats and the edges of the screen close in for as long as you stay. When a biome
  * opens, the eye closes one last time on screen and fades.
  */
@@ -362,7 +362,7 @@ public final class GazeClient {
     }
 
     /**
-     * Colour (ARGB) of a point of the eye, 0 outside it: drawing of the mock-up approved by Luc. {@code line}: length of the slit,
+     * Colour (ARGB) of a point of the eye, 0 outside it: drawing of the mock-up approved by the team. {@code line}: length of the slit,
      * {@code form}: share of the eyelids already formed.
      */
     static int pixel(float x, float y, float open, float gx, float gy, float time, float line, float form) {

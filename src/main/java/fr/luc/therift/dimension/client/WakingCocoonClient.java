@@ -58,7 +58,7 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Travel by the waking map (asked by Luc, 29 December 2026): eight stone petals rise from the ground around the player and close on them; they
+ * Travel by the waking map (asked by the team, 29 December 2026): eight stone petals rise from the ground around the player and close on them; they
  * see the inside, veined with amber, while the arrival is drawn; then the cocoon blooms in front of the chosen stone. Shapes, drawing and
  * movements: {@code blockbench/waking_stone/waking_cocoon.bbmodel}, exported by {@code tools/make_waking_stone.py}.
  */

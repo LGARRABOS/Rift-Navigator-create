@@ -1,5 +1,5 @@
 # Advancements screen (journey map, 29 December 2026): places in a frame of 1920 x 1080. Read by make_advancements.py, which writes
-# assets/therift/journey.json. Adventure: a map of the places, and one page per place (asked by Luc). The two other tabs: a single page.
+# assets/therift/journey.json. Adventure: a map of the places, and one page per place (asked by the team). The two other tabs: a single page.
 # New advancement = a place in BANDS (and in MAIN if it is on the path to follow); new place = a line in PLACES, a band in
 # BANDS, a detour in ROADS, its image through blockbench/promo/succes.
 # place, in the order of the journey: image (rift: the game's rift), middle and width on the map, middle of its plate, width on its page, names
@@ -56,7 +56,7 @@ BANDS = {
         "mishaps": (836, 172, "Les imprévus", "Mishaps", dict(rescue=(400, 894), standing=(605, 894), wreck=(810, 894))),
     },
 }
-# Dotted lines (asked by Luc, 29 December 2026): only when the first advancement is indispensable to the second when playing normally, and
+# Dotted lines (asked by the team, 29 December 2026): only when the first advancement is indispensable to the second when playing normally, and
 # never from one page to another. A free advancement has no line: it is arranged by theme.
 NEEDS = {
     "castaway": ["root"], "death": ["root"], "ember_heart": ["temple"], "glider": ["forge"], "grapple": ["forge"], "sling": ["glider", "grapple"], "town_inn": ["town_lumber"], "town_gardens": ["town_inn"], "town_warehouse": ["town_inn"], "town_rebuilt": ["town_gardens"],

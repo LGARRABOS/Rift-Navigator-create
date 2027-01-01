@@ -25,7 +25,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Nobody flies in The Rift (asked by Luc, 23 December 2026): no elytra, no "creative" flight given by a mod to a survival
+ * Nobody flies in The Rift (asked by the team, 23 December 2026): no elytra, no "creative" flight given by a mod to a survival
  * player, no items from {@link #ITEMS}, no mounts from {@link #MOUNTS}. Creative and Spectator modes keep their flight. The
  * Rift's ray, glider and grapple go through none of this. Ships are navigation's business.
  */

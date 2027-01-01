@@ -1,6 +1,6 @@
 // draws the model from GuardianModels.java: same frame and same operations as Minecraft
 const fs=require('fs'),zlib=require('zlib'),{tex}=require('./vox.js');
-const R='C:/Users/garra/Desktop/Rift-Navigator-create/src/main/',J=fs.readFileSync(R+'java/fr/luc/therift/dimension/client/GuardianModels.java','utf8');
+const R=(require('os').homedir()+'/Desktop/Rift-Navigator-create/src/main/'),J=fs.readFileSync(R+'java/fr/luc/therift/dimension/client/GuardianModels.java','utf8');
 const N='(-?[\\d.]+)F',nums=s=>s.match(/-?\d+\.\d+(?=F)/g).map(Number);
 function model(fn,anim){const body=J.split(`LayerDefinition ${fn}()`)[1].split('LayerDefinition.create(')[0],P={root:{c:[],b:[],pose:[0,0,0,0,0,0]}},by={};
  for(const st of body.split(';')){const m=st.match(/PartDefinition (\w+) = (\w+)\.addOrReplaceChild\("(\w+)"/);if(!m)continue;const p={n:m[3],c:[],b:[],pose:nums(st.split('offsetAndRotation(')[1])};

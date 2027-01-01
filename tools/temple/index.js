@@ -1,4 +1,4 @@
-// Hidden temple of the crash island (27 December 2026, asked by Luc; redone the same evening after Luc's first try): mountain with the
+// Hidden temple of the crash island (27 December 2026, asked by the team; redone the same evening after the team's first try): mountain with the
 // face, forecourt level with the terrain, path to the village, interior. Called by tools/make_island.js.
 // brut: access to the blocks (monde.js); data: data of the chests.
 'use strict';
@@ -44,7 +44,7 @@ module.exports=function temple(brut,data){const m=require('./monde.js')(brut),{p
  {const X=CX+56,Z=m.FZ+16,Y=m.GY;for(let z=Z-9;z<Z;z++)for(let x=X-2;x<=X+2;x++)for(let y=Y;y<=Y+4;y++){if(y==Y)put(x,y,z,'cobbled_rift_slate');else if(!(Math.abs(x-X)==2&&y==Y+4)&&(z<Z-1||Math.abs(x-X)<2))air(x,y,z)}put(X-2,Y+1,Z-6,'medium_rift_crystal_cluster',{facing:'up',waterlogged:false});put(X,Y+1,Z-8,'minecraft:chest',{facing:'south',type:'single',waterlogged:false},data.chest('temple_secret'));plan.coffres.push([X,Y+1,Z-8]);plan.grotte=[X,Y+1,Z-8]}
  plan.route=v.route().filter((_,i)=>i%6==0);
  console.log('menage :',menage(m),'blocs en l\'air retires');
- // ---- the facade: the Temple of the Hearth replaces the giant's face (31 December 2026, Luc's choice); no more eyes to
+ // ---- the facade: the Temple of the Hearth replaces the giant's face (31 December 2026, the team's choice); no more eyes to
  // open
  require('./facade.js')(m,plan.D);m.yeux=[];
  // the sun of embers lights first, where the face used to open its eyes
@@ -56,7 +56,7 @@ module.exports=function temple(brut,data){const m=require('./monde.js')(brut),{p
   const rang=([x,y,z])=>{if(z<232&&x<285)return Math.max(0,212-y)*.2;let b=1e9,i=0;v.pts.forEach(([a,,c],k)=>{const d=Math.hypot(a-x,c-z);if(d<b){b=d;i=k}});return 24+i};
   // the brazier of the secret islet answers the summit right after the face: it is noticed from the mountain
   plan.voie=[...dehors.map(p=>[...p,Math.round(rang(p))]),[...plan.ilot,20]].sort((a,b)=>a[3]-b[3])}
- require('./retouches.js')(m);                                                     // last: what Luc redid by hand in the workshop
+ require('./retouches.js')(m);                                                     // last: what the team redid by hand in the workshop
  plan.yeux=m.yeux;plan.chemin=v.pts.filter((_,i)=>i%10==0);
  console.log('temple :',plan.salles.length,'salles,',plan.coffres.length,'coffres,',v.br.length,'braseros sur le chemin,',plan.D.size,'cases');
  return{plan,m}};

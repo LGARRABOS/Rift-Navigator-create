@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * Plan of the crystal dungeon kept in memory ({@link CrystalDungeon#plan}): the whole mountain, dug and furnished, centred on 0 0, entrance to the
- * south. World generation places nothing for now (Luc's decision, 29 December 2026): only the workshop uses it.
+ * south. World generation places nothing for now (the team's decision, 29 December 2026): only the workshop uses it.
  */
 public final class CrystalPlan {
     public static final int MIN_X = -158, MIN_Z = -158, MIN_Y = 16, SIZE_X = 317, SIZE_Z = 317, SIZE_Y = 204;

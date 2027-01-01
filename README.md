@@ -88,7 +88,9 @@ Fights scale from one to four players.
 | Petrified Forest dungeon and its two bosses | Playable, still being tuned |
 | Rift Reefs dungeon and its two bosses | First version, being tested |
 | Temple of the starting island | Playable, being tested |
-| Crystal Fields and Abyss dungeons, final boss | To do |
+| The ruined town: rebuilding, residents, invasions | Playable, being tested; it opens with the Abyss dungeon, to come |
+| In-game settings, advancements, map | Playable |
+| Crystal Fields and Abyss dungeons, final boss | In progress: the buildings exist, not the trials nor the bosses |
 | Coming home from The Rift in survival | To do: the Return Beacon needs items from the missing bosses |
 
 The full history is in the [changelog](CHANGELOG.md).
@@ -170,7 +172,7 @@ English and French are both welcome.
 
 ## Credits and license
 
-Created by **Luc**. Music by [Scott Buckley](https://www.scottbuckley.com.au), licensed under
+Created by the **Useless Team**. Music by [Scott Buckley](https://www.scottbuckley.com.au), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the tracks are listed in [CREDITS.md](CREDITS.md).
 
 The Rift builds on Create, Create: Aeronautics and Simulated, Sable and Dimensional Sable. It is not affiliated with their

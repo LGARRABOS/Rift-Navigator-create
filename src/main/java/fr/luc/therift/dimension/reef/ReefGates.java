@@ -34,7 +34,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 /**
- * Opening of a reef door (asked by Luc, 29 December 2026: it disappeared all at once): it creaks, lifts off the ground then rises into the wall. What
+ * Opening of a reef door (asked by the team, 29 December 2026: it disappeared all at once): it creaks, lifts off the ground then rises into the wall. What
  * is seen rising is made of display blocks; in their place, barriers close the passage and disappear from the bottom up. A barrier hides nothing: the
  * client thus draws the corridor before the door uncovers it.
  */

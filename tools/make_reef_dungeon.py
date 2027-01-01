@@ -480,7 +480,7 @@ TEXTS = {
     "message.therift.flood_clock": ("Crue : %s s", "Flood: %s s"),
     "message.therift.guardians_locked": ("Quatre alcôves, quatre sceaux : %s sur 4", "Four alcoves, four seals: %s of 4"),
     "message.therift.shell_closed": ("Ce coquillage est refermé pour quelques jours", "This shell is closed for a few days"),
-    # voice of the final boss, first victory over the Hermit (draft, to be proofread by Luc)
+    # voice of the final boss, first victory over the Hermit (draft, to be proofread by the team)
     "voice.therift.boss_reef_1": ("Alors le vieil ermite a fini par lâcher sa coquille.", "So the old hermit has finally let go of its shell."),
     "voice.therift.boss_reef_2": ("Je lui avais laissé un lac entier. Il ne lui restait que ça de sa mer.", "I had left it a whole lake. It was all that remained of its sea."),
     "voice.therift.boss_reef_3": ("La forêt est à toi, maintenant. Elle est moins patiente que lui.", "The forest is yours now. It is less patient than he was."),

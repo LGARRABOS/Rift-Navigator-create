@@ -15,7 +15,7 @@ import java.util.UUID;
 /**
  * Levels a ship (heading kept, pitch and roll cancelled) by driving its angular speed: during the pull of the rift,
  * then for a few seconds after coming out. Without this, the drag of a platform pulled at 10 blocks/s tips it over and
- * it comes out of the rift on its edge (bug seen in game by Luc).
+ * it comes out of the rift on its edge (bug seen in game by the team).
  */
 public final class ShipStabilizer {
 

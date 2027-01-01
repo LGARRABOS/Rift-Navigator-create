@@ -39,7 +39,7 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 /**
- * The cells hidden behind the awakened bosses (Luc, 1 January 2027). Nothing of them exists until someone studies the right wall through the captain's spyglass:
+ * The cells hidden behind the awakened bosses (the team, 1 January 2027). Nothing of them exists until someone studies the right wall through the captain's spyglass:
  * the wall dissolves and the room is built there and then, so worlds explored long ago have them too. At the back, a cabin torn from the Albatros, behind bars that
  * sink when a living player comes in. A new dungeon is one more line in {@link #vault}.
  */

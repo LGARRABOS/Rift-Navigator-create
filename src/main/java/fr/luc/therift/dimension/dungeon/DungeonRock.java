@@ -8,7 +8,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 /**
  * Density function {@code therift:dungeon_rock}: rock added under the island around a dungeon (positive between the
  * wanted bottom and the surface), which the relief joins to the island. Giant islands are plenty wide enough, but not
- * thick enough everywhere (asked by Luc on 24 December 2026: check the size of the island).
+ * thick enough everywhere (asked by the team on 24 December 2026: check the size of the island).
  */
 public final class DungeonRock implements DensityFunction.SimpleFunction {
     public static final DungeonRock INSTANCE = new DungeonRock();

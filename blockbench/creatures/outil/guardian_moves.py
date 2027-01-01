@@ -1,4 +1,4 @@
-"""Gestures of the first Sylvan Guardian (26 December 2026, ordered by the dungeons thread, agreed by Luc):
+"""Gestures of the first Sylvan Guardian (26 December 2026, ordered by the dungeons thread, agreed by the team):
 six animations added to sylvan_guardian.bbmodel without touching the bones, the cubes, the UV or the 12 animations already there.
 
     python3 guardian_moves.py [folder]      (default ../: blockbench/creatures/)

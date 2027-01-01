@@ -1,5 +1,5 @@
 const fs=require('fs'),{Grid,build,shoot}=require('./rendu.js'),{mob}=require('./mob.js'),{Kit}=require('./kit.js');const T='therift:';
-const BB='C:/Users/garra/Desktop/Rift-Navigator-create/blockbench/creatures/';
+const BB=(require('os').homedir()+'/Desktop/Rift-Navigator-create/blockbench/creatures/');
 function kit(w,h,d,seed){const k=Object.create(Kit.prototype);k.g=new Grid(w,h,d);k.s=seed;k.top=new Int16Array(w*d).fill(-1);return k}
 const ST={nether:{top:'minecraft:crimson_nylium',dirt:'minecraft:netherrack',st:'minecraft:netherrack',pl:['minecraft:crimson_roots'],tr:['rift'],hang:null},end:{top:'minecraft:end_stone',dirt:'minecraft:end_stone',st:'minecraft:end_stone',pl:['minecraft:air'],tr:['rift'],hang:null},isles:{top:'rift_grass_block',dirt:'rift_dirt',st:'riftstone',pl:['rift_short_grass','rift_short_grass','rift_short_grass','golden_reef_flower','blue_reef_flower'],tr:['rift','rift','mist','dusk'],hang:'hanging_roots_plant'},
  reef:{top:'golden_moss_block',dirt:'rift_dirt',st:'mossy_riftstone',pl:['golden_grass','golden_grass','blue_reef_flower','golden_lantern_flower'],tr:['rift','mist'],hang:'hanging_roots_plant'},

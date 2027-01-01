@@ -1,4 +1,4 @@
-// The town's warehouse (asked by Luc, 31 December 2026), to the south-west, beside the road of the landing area: large hall with five bays, grain tower, crane
+// The town's warehouse (asked by the team, 31 December 2026), to the south-west, beside the road of the landing area: large hall with five bays, grain tower, crane
 // and loading yard. A single drawing for the three states: 0 ruin (in the tiles), 1 inhabited, 2 rebuilt (levels of the town).
 'use strict';
 const D4={north:[0,-1],south:[0,1],west:[-1,0],east:[1,0]};

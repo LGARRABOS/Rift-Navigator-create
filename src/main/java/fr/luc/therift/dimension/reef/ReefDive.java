@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Drowned room (Luc, 30 December 2026: "ultra easy"): three valves, in three distant houses. The first starts the clock; if the other two do not follow,
+ * Drowned room (the team, 30 December 2026: "ultra easy"): three valves, in three distant houses. The first starts the clock; if the other two do not follow,
  * they all release. Three indicators above the grate, and three rings on the middle pillar, tell how many are holding.
  */
 final class ReefDive {

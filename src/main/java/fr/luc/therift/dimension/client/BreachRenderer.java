@@ -25,7 +25,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
- * Breach the invaders come out of (Luc, 29 December 2026: the old, flat rift seemed to follow the player's eyes). A real volume fixed in the world,
+ * Breach the invaders come out of (the team, 29 December 2026: the old, flat rift seemed to follow the player's eyes). A real volume fixed in the world,
  * specific to each biome: {@code blockbench/invasion/breach_*.bbmodel}, exported by {@code tools/make_invasion.py}.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -80,7 +80,7 @@ public final class BreachRenderer extends EntityRenderer<InvasionRift> {
         pose.mulPose(Axis.YP.rotationDegrees(180 - rift.getYRot()));
         final ClipMesh mesh = MESHES.get(rift.kind());
         final PoseStack.Pose[] bones = mesh.draw(pose, buffers, LevelRenderer.getLightColor(rift.level(), BlockPos.containing(rift.mouth().add(0, 2, 0))), shine, plays.toArray(ClipMesh.Play[]::new));
-        // the open maw shows the biome they come from (Luc, 29 December 2026)
+        // the open maw shows the biome they come from (the team, 29 December 2026)
         final PoseStack.Pose view = state == State.OPEN || rift.wasOpen() && since < InvasionRift.SHUTTING ? mesh.bone(bones, "view") : null;
         if (view != null) {
             BreachView.draw(rift.kind(), view, buffers, age / 20);

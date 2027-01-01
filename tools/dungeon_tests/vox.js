@@ -1,5 +1,5 @@
 const fs=require('fs'),zlib=require('zlib'),path=require('path');
-const ROOT='C:/Users/garra/Desktop/Rift-Navigator-create/',A=ROOT+'src/main/resources/assets/therift/',TB=A+'textures/block/';
+const ROOT=(require('os').homedir()+'/Desktop/Rift-Navigator-create/'),A=ROOT+'src/main/resources/assets/therift/',TB=A+'textures/block/';
 function decode(buf){let p=8,w,h,bd,ct,pal,trns,id=[];while(p<buf.length){const n=buf.readUInt32BE(p),t=buf.toString('latin1',p+4,p+8),d=buf.subarray(p+8,p+8+n);
  if(t=='IHDR'){w=d.readUInt32BE(0);h=d.readUInt32BE(4);bd=d[8];ct=d[9];if(d[12])throw 'interlace'}if(t=='PLTE')pal=d;if(t=='tRNS')trns=d;if(t=='IDAT')id.push(d);p+=12+n}
  const raw=zlib.inflateSync(Buffer.concat(id)),ch={0:1,2:3,3:1,4:2,6:4}[ct],bpp=Math.max(1,ch*bd/8),st=Math.ceil(w*ch*bd/8);let prev=Buffer.alloc(st),o=new Uint8Array(w*h*4),q=0;

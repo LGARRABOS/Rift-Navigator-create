@@ -40,7 +40,7 @@
 ---
 > ISLAND_LEVEL = 0.2
 > ISLET_LEVEL = -0.5
-> # Recifs (seul biome sans donjon) : iles plus proches pour le debut de partie (demande de Luc du 21 decembre 2026).
+> # Recifs (seul biome sans donjon) : iles plus proches pour le debut de partie (demande de l'équipe du 21 decembre 2026).
 > # Poids 1 au coeur de la bande de temperature des recifs, 0 hors des recifs et dans l'abime.
 > REEF_T, REEF_HALF = 0.1, 0.25
 > REEF_BONUS = 0.05          # les grandes iles des recifs s'elargissent un peu

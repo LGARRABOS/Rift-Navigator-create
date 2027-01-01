@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 /**
- * Rift cloud hanging in the real sky (Luc, 29 December 2026: clouds at ground level). Before, it was a {@code
+ * Rift cloud hanging in the real sky (the team, 29 December 2026: clouds at ground level). Before, it was a {@code
  * minecraft:ore} vein placed in the air; but Minecraft places a vein only if its bottom is below the surface, so all the
  * clouds almost touched some relief: ground, cliff, cave or underside of an island. Here, the cloud is raised well above
  * the land it flies over; above the void, it keeps its height. Nothing touches it.

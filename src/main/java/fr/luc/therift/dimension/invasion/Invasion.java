@@ -68,9 +68,9 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Invasions of the village (asked by Luc, 29 December 2026): the monsters of the captive biomes want to extend their territory. Once the forge is
+ * Invasions of the village (asked by the team, 29 December 2026): the monsters of the captive biomes want to extend their territory. Once the forge is
  * relit, one dark phase in several, if a player is in the village, rifts open around a quarter. In each wave, a carrier comes to plant a graft in its
- * core: torn out in time, nothing is lost; otherwise the quarter is captured, its guards settle in, and it can be retaken at any time (Luc's choice).
+ * core: torn out in time, nothing is lost; otherwise the quarter is captured, its guards settle in, and it can be retaken at any time (the team's choice).
  * The airship is never captured. Nothing essential to the adventure is at stake.
  * <p> The crystals ({@link Attacker#hunts}) have no goal in the village: their monsters go straight to the players. A killed player is no longer
  * hunted; once all are killed, the hunt is over, with no other loss.

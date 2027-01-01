@@ -41,7 +41,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Respawn stones (asked by Luc, 28 December 2026): a click makes the stone the player's respawn point. In The Rift, they alone set it; a bed
+ * Respawn stones (asked by the team, 28 December 2026): a click makes the stone the player's respawn point. In The Rift, they alone set it; a bed
  * there only serves to skip the dark phase. Stone destroyed: the village ({@code rift/RiftDeath}).
  * <p> The game places some in the refuge of the village, at the entrance of the dungeons and in front of the boss doors. They are neither in
  * the island tiles nor in the plans: they are placed when a player approaches, so also in already explored worlds, and come back after a

@@ -1,4 +1,4 @@
-"""3D models of the Rift Create machines (from the concept art approved by Luc on 20 December 2026).
+"""3D models of the Rift Create machines (from the concept art approved by the team on 20 December 2026).
 
 python3 -I -B blockbench/machines/machines.py
 -> blockbench/machines/models/*.json (Minecraft models, textures therift:block/machine/*),

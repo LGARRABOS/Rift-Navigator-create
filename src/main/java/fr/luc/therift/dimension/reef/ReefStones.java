@@ -18,7 +18,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Canal room (principle chosen by Luc, 31 December 2026: the old puzzle was solved by turning the valves at random): three mouths feed three
+ * Canal room (principle chosen by the team, 31 December 2026: the old puzzle was solved by turning the valves at random): three mouths feed three
  * waterfalls; a statue pushed into a mouth stops its own. One pushes, never pulls; the bell puts everything back.
  */
 final class ReefStones {

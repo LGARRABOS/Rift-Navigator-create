@@ -30,7 +30,7 @@ import org.joml.Vector3f;
 
 /**
  * Sky of The Rift (effects {@code therift:rift} of the dimension type): no sun, moon, clouds or rain. The sky lives and
- * moves (asked by Luc: the first one looked painted): rippling purple dome, sea of clouds scrolling under the islands
+ * moves (asked by the team: the first one looked painted): rippling purple dome, sea of clouds scrolling under the islands
  * and a cloud layer above (texture following world coordinates, hence a true depth effect), great rift swirl turning at
  * the zenith with lightning, rippling auroras, streaks of light and twinkling sparks. Instead of day and night, the
  * rift pulses ({@link RiftPulse}: 30 s of calm, 10 s of dark phase): sky, fog and sky light darken during the dark
@@ -104,7 +104,7 @@ public final class RiftSky extends DimensionSpecialEffects {
     }
 
     /**
-     * Dome and fog: almost black at the darkest (Luc, 23 December 2026: "you can't really see a difference between day
+     * Dome and fog: almost black at the darkest (the team, 23 December 2026: "you can't really see a difference between day
      * and night"; 0.5 before).
      */
     private static float glow(Level level, float partialTick) {

@@ -1,4 +1,4 @@
-# Blocks of the starting island's temple (27 December 2026, asked by Luc: those of the mock-up were too simple).
+# Blocks of the starting island's temple (27 December 2026, asked by the team: those of the mock-up were too simple).
 # Old cut stone in warm brown, light pinkish-grey stone (yellow ivory belongs to the reefs), worn brass, cold light. Orange stays reserved for fire: no orange glow here.
 # Same method as v3 of the forest dungeon (dungeon3.py): height map lit from the top left, colour ramp.
 # The variants of a block have the same outline, so that stones are never cut between two blocks.

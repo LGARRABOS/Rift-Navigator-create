@@ -48,7 +48,7 @@ public final class ReefArena {
     /** Silent bells of the cistern: time when they light up again. */
     private static final java.util.Map<BlockPos, Long> SILENT = new java.util.HashMap<>();
     private static final int BELL_TICKS = 400;
-    /** Arenas draining: layer to remove next. The water drops one layer at a time (Luc, 29 December 2026). */
+    /** Arenas draining: layer to remove next. The water drops one layer at a time (the team, 29 December 2026). */
     private static final java.util.Map<Key, Integer> EBB = new java.util.HashMap<>();
     private static final int EBB_TICKS = 16, LAYERS = 6;
 
@@ -237,7 +237,7 @@ public final class ReefArena {
             if (bosses.stream().allMatch(HermitBoss::dormant)) {
                 unlock(level, site, deep);
             }
-            // asleep in its room as soon as a player approaches, valves closed or not, as in the forest (Luc, 29
+            // asleep in its room as soon as a player approaches, valves closed or not, as in the forest (the team, 29
             // December 2026)
             final boolean ready = deep ? !state.deepDefeated : !state.defeated;
             if (ready && bosses.isEmpty()) {

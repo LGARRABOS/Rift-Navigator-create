@@ -24,9 +24,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The temple for every new player (Luc, January 1st, 2027): when someone who has not done it comes near and nobody is inside, its trials close again and
+ * The temple for every new player (the team, January 1st, 2027): when someone who has not done it comes near and nobody is inside, its trials close again and
  * its chests refill, so that each player can forge a glider and a grapple. The village forge keeps burning, and the town that lives from it
- * is not touched. Not an option (Luc): a finished temple would block the next players; alone in a world, nobody is ever waiting for it. No clock and no worker: the decor already follows the state of the temple, chunk by chunk ({@link Temple}).
+ * is not touched. Not an option (the team): a finished temple would block the next players; alone in a world, nobody is ever waiting for it. No clock and no worker: the decor already follows the state of the temple, chunk by chunk ({@link Temple}).
  */
 final class TempleRenewal {
     /** Horizontal distance from the nave; the landing area and the village are beyond 250. */

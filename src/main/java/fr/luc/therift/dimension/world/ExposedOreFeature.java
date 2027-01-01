@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
 /**
- * Ore vein placed against the air (asked by Luc on 22 December 2026: ores visible in caves and on the outlines of the
+ * Ore vein placed against the air (asked by the team on 22 December 2026: ores visible in caves and on the outlines of the
  * islands). From the origin, searches at random (48 tries, +-7 blocks in x and z, +-10 in y) for a block that the ore
  * can replace and that touches air by a face: wall, ceiling or floor of a cave, cliff, underside of the island. The vein
  * is placed there by Minecraft's ore feature, with the same configuration. Nothing found: nothing is placed.

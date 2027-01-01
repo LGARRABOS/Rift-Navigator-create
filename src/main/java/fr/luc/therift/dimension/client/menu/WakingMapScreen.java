@@ -37,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Waking map (asked by Luc, 29 December 2026): a real map, on a canvas stretched between two brass rods. The terrain is what the player has travelled
+ * Waking map (asked by the team, 29 December 2026): a real map, on a canvas stretched between two brass rods. The terrain is what the player has travelled
  * ({@link WakingChartClient}); known stones are at their place on it, pick one and go. Two drawings to choose from, ink on canvas or light on the night,
  * kept in {@link MenuConfig}.
  * <p> Everything is in whole big pixels ({@code u} real pixels); the atlas comes from {@code blockbench/items/waking_map/waking_map_screen.bbmodel}.
@@ -587,7 +587,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** The same terrain up close, one pixel per block (asked by Luc: the village's detail everywhere); the big cells in the meantime. */
+    /** The same terrain up close, one pixel per block (asked by the team: the village's detail everywhere); the big cells in the meantime. */
     private void plates(Map<Long, ResourceLocation> images, double k, long x0, long y0) {
         final int side = (int) (WakingDetail.PLATE / WakingChart.CELL * k), per = WakingChart.SHEET * WakingChart.CELL / WakingDetail.PLATE;
         WakingDetailClient.begin(night);

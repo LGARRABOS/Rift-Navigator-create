@@ -4,9 +4,9 @@
 
 > **State: up to date, it is the most faithful description of the current dungeon.** Copy of 27 December 2026.
 >
-> Careful, it gives everything away. The latest settings are checked on the server; their approval in game by Luc is awaited.
+> Careful, it gives everything away. The latest settings are checked on the server; their approval in game by the team is awaited.
 
-24 Dec. 2026 · Luc
+24 Dec. 2026 · Useless Team
 
 ## The course in short
 

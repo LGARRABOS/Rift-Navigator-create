@@ -10,12 +10,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
 /**
- * Giant islands of the dungeon biomes (Luc's decision of 21 December 2026): ordinary islands have the ground of the crash island (rift grass); the reefs, the
+ * Giant islands of the dungeon biomes (the team's decision of 21 December 2026): ordinary islands have the ground of the crash island (rift grass); the reefs, the
  * petrified forest, the crystal fields and the abyss are each one giant island, the size of the crash island (about 800 blocks). One per cell of {@link #CELL}
  * blocks, irregular outline. Place drawn from the world seed ({@link RiftSeed}): in worlds born since 29 December 2026, the grid of cells is shifted at random
  * and the island can be anywhere in its own, at least {@link #APART} blocks from the others (before, always towards the middle of a fixed cell: all worlds
  * looked alike, see {@link RiftOpening}). A cell is found with {@link #cellX} and {@link #cellZ}, never by dividing by {@link #CELL}. Biome drawn at random for
- * each island, in no order (Luc's choice of 21 December 2026).
+ * each island, in no order (the team's choice of 21 December 2026).
  */
 public final class GiantIslands {
     public static final int CELL = 2048;
@@ -84,7 +84,7 @@ public final class GiantIslands {
     }
 
     /**
-     * Start of the adventure (Luc's choice of 29 December 2026): in a new world, the giant island nearest to the landing area is a reef and
+     * Start of the adventure (the team's choice of 29 December 2026): in a new world, the giant island nearest to the landing area is a reef and
      * its nearest neighbour a petrified forest, instead of a reef 1,500 blocks away on average and sometimes 6,000. The others stay random.
      */
     private record Opening(int reefI, int reefJ, int forestI, int forestJ) {

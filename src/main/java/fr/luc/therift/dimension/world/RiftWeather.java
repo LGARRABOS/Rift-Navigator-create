@@ -265,10 +265,10 @@ public final class RiftWeather {
     // ---- Sleep -------------------------------------------------------------------------------------------------
 
     /**
-     * Bed in The Rift (fixed on 23 December 2026, Luc: "beds don't work"): the dimension is not "natural" and its time is
+     * Bed in The Rift (fixed on 23 December 2026, the team: "beds don't work"): the dimension is not "natural" and its time is
      * frozen at noon, so Minecraft refused the bed without a message (NOT_POSSIBLE_HERE, before even the respawn point). The
      * bed checks are redone here (reach, room above), then: calm phase, refusal with the time left; dark phase, sleep allowed
-     * unless a monster is near. The bed no longer sets the respawn point (asked by Luc, 28 December 2026): that is the role of
+     * unless a monster is near. The bed no longer sets the respawn point (asked by the team, 28 December 2026): that is the role of
      * the stone ({@code respawn/WakingStones}).
      */
     private static void canSleep(CanPlayerSleepEvent event) {

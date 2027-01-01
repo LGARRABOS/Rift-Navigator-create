@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Village invasions (asked by Luc, 29 December 2026): the graft and the invaders' rift. Rules in {@link Invasion}. */
+/** Village invasions (asked by the team, 29 December 2026): the graft and the invaders' rift. Rules in {@link Invasion}. */
 public final class InvasionContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);

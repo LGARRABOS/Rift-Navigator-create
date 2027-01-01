@@ -31,7 +31,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * What an explorer had already drawn on the waking map (asked by Luc, 29 December 2026): the whole starting island and a few places further away, the real
+ * What an explorer had already drawn on the waking map (asked by the team, 29 December 2026): the whole starting island and a few places further away, the real
  * ones of this world. Shown to all who have the map, beneath what they have surveyed themselves ({@link WakingChart#send}). Terrain only: no waking stone,
  * and nothing of the closed biomes.
  * <p> The island is the same everywhere: it comes from a file ({@code tools/make_waking_chart.js}). The rest is computed once per world, off the server

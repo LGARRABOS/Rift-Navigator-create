@@ -1,7 +1,7 @@
 package fr.luc.therift.dimension.world;
 
 /**
- * World seed for the custom generation of The Rift (asked by Luc on 22 December 2026: the place of the giant islands
+ * World seed for the custom generation of The Rift (asked by the team on 22 December 2026: the place of the giant islands
  * and their relief must depend on the seed, like the rest of the world). Recorded when the server starts, before the
  * worlds are created ({@code ServerAboutToStartEvent}), and mixed to serve as salt for the hashes of {@link
  * GiantIslands} and {@link GiantTerrain}. The crash island stays at the centre whatever the seed.

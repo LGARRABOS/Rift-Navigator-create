@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Retaking a quarter (asked by Luc, 29 December 2026: "mobs should respawn as long as it has not been retaken", then "a building that would become
+ * Retaking a quarter (asked by the team, 29 December 2026: "mobs should respawn as long as it has not been retaken", then "a building that would become
  * their HQ and produce monsters"). The graft is in the HQ: it gives birth to a monster at regular intervals as long as a player is in the quarter.
  * The chief protects it; once it is dead, the graft is struck until destroyed, and it heals if left alone. Then the survivors flee through a
  * breach ({@link #rout}).

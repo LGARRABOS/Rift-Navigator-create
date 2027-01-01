@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The living town (asked by Luc, 29 December 2026): once the forge is relit, the scattered crew comes back, raises the quarters again one by one,
+ * The living town (asked by the team, 29 December 2026): once the forge is relit, the scattered crew comes back, raises the quarters again one by one,
  * works there and defends them. Here: time, resources, morale, constructions, arrivals and what players can decide. The bodies of the residents:
  * {@link Residents}; the blocks: {@link Builder}; the levels: {@link TownPlan}.
  */
@@ -95,7 +95,7 @@ public final class Town {
 
     // ------------------------------------------------------------------ read elsewhere
 
-    /** People live there, and the town can already be attacked: never before the gardens open (Luc, 29 December 2026). */
+    /** People live there, and the town can already be attacked: never before the gardens open (the team, 29 December 2026). */
     public static boolean exposed(ServerLevel level, String quarter) {
         final TownData data = TownData.get(level);
         // earned as an end-game quest, the gardens come later: the first two districts are enough
@@ -135,7 +135,7 @@ public final class Town {
         return Builder.isObstacle(pos);
     }
 
-    /** Quarter the town can raise again, but still in ruins: its service does not exist (Luc, 31 December 2026). The other quarters always provide theirs. */
+    /** Quarter the town can raise again, but still in ruins: its service does not exist (the team, 31 December 2026). The other quarters always provide theirs. */
     public static boolean isShut(ServerLevel level, String quarter) {
         return TownPlan.ids().contains(quarter) && !isRebuilt(level, quarter);
     }
@@ -263,7 +263,7 @@ public final class Town {
 
     /**
      * The airship follows the town, asleep or not: in ruins, then repaired when the first three quarters are rebuilt. A world from before the redesign
-     * remembered it as repaired, and the builder raised it again over a ruined town that slept (seen by Luc, 1 January 2027).
+     * remembered it as repaired, and the builder raised it again over a ruined town that slept (seen by the team, 1 January 2027).
      */
     static int tier(TownData data) {
         return FIRST_QUARTERS.stream().allMatch(id -> data.level(id) > 0) ? 1 : 0;
@@ -493,7 +493,7 @@ public final class Town {
     @Nullable
     static TownPlan.Bed bed(TownData data, TownData.Folk who) {
         if (who.healed > data.seconds) {
-            // the wounded are treated at the chapel (Luc, 31 December 2026)
+            // the wounded are treated at the chapel (the team, 31 December 2026)
             final TownPlan.Level care = TownPlan.level(CARE, data.level(CARE));
             final int bed = (int) data.folks.stream().filter(f -> f.healed > data.seconds).takeWhile(f -> f != who).count();
             if (care != null && bed < care.beds().size()) {

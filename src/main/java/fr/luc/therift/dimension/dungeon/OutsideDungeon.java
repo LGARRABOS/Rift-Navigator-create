@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
 /**
- * Refuses any terrain feature in a dungeon or against it (Luc found clouds in the great cavern): a neighbouring chunk, decorated
+ * Refuses any terrain feature in a dungeon or against it (the team found clouds in the great cavern): a neighbouring chunk, decorated
  * later, spilled over into it. Underground, the whole bounds; above, the tree and its branches.
  */
 public final class OutsideDungeon extends PlacementFilter {

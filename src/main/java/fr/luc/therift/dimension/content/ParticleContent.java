@@ -8,7 +8,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Boss particles (asked by Luc on 26 December 2026: effects of our own). Drawing and movement: {@code client/BossEffects}. */
+/** Boss particles (asked by the team on 26 December 2026: effects of our own). Drawing and movement: {@code client/BossEffects}. */
 public final class ParticleContent {
     private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, TheRift.MOD_ID);
 

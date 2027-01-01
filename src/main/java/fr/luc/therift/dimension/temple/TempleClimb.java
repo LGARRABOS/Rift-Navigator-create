@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Climb up the chimney (asked by Luc, 27 December 2026: too long on foot): whoever arrives at its foot through the passage sees the climb, and
+ * Climb up the chimney (asked by the team, 27 December 2026: too long on foot): whoever arrives at its foot through the passage sees the climb, and
  * ends up one turn below the summit. Whoever comes back down from the summit on foot is not sent back up: they must have gone through the passage
  * again.
  */

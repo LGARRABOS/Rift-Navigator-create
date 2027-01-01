@@ -42,14 +42,14 @@ import java.util.List;
 
 /**
  * Management of the town, opened from the airship's table: the town seen from above and its building sites, the residents and their day, the log.
- * Mock-ups approved by Luc on 30 December 2026. Everything is placed in the {@link FrameScreen} frame; the images come from {@code
+ * Mock-ups approved by the team on 30 December 2026. Everything is placed in the {@link FrameScreen} frame; the images come from {@code
  * blockbench/town/images.py}.
  */
 public final class TownScreen extends FrameScreen {
     private static final int GREEN = 0x78E0A2, RED = 0xFF7A78, WHITE = 0xFFFFFF, DIM = 0x8474AC, DEEP = 0x2A184C, LILAC = 0xC79CFF;
     private static final String KEY = "town.therift.";
     private static final List<String> TABS = List.of("town", "store", "people", "journal");
-    /** Reopening order (plan approved by Luc), and emblem of each. */
+    /** Reopening order (plan approved by the team), and emblem of each. */
     private static final String[][] QUARTERS = {{"lumber", "timber"}, {"inn", "meal"}, {"warehouse", "store"}, {"gardens", "growth"}, {"port", "salvage"}, {"quarry", "ore"}, {"artisans", "repair"},
             {"watch", "lookout"}, {"market", "trade"}, {"chapel", "healing"}, {"observatory", "forecast"}};
     private static final String[] ICONS = {"block/rift_log", "block/riftstone", "item/shard_wheat", "item/rift_alloy_ingot", "block/airship_canvas_0"};

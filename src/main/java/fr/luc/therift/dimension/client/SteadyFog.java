@@ -13,7 +13,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import java.util.function.DoubleSupplier;
 
 /**
- * Keeps the mod's fog when another mod erases Minecraft's (Luc, 27 December 2026: with Distant Horizons, night and storm no longer hid
+ * Keeps the mod's fog when another mod erases Minecraft's (the team, 27 December 2026: with Distant Horizons, night and storm no longer hid
  * anything). Distant Horizons pushes the fog to infinity at the end of {@code FogRenderer.setupFog}, after NeoForge's event: {@code
  * mixin/FogRendererMixin} notes here the distances coming out of that event, then puts them back last of all. Only when an effect of the
  * mod needs it ({@link #claim}): the rest of the time, the other mod's choice is respected.

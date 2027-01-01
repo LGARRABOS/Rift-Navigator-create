@@ -1,6 +1,6 @@
 """Last phase of the rematch only. final.py <dg.log> <cx> <cz> <players> <duration s>"""
 import re,sys,time
-sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
+sys.path[:0]=[__import__('os').path.expanduser('~/work/rift-standalone-outils'),__import__('os').path.expanduser('~/Desktop/Rift-Navigator-create/tools/dungeon_tests')]
 from t4lib import R
 LOG,X,Z,CROWD,MAX=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),int(sys.argv[5])
 r=R(25575); IN=f'execute in therift:rift positioned {X} 100 {Z} run '

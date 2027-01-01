@@ -1,6 +1,6 @@
 """Rooms after the victory: library, veins, stairs of the crypts. After gen.sh (volume.bin, palette.json). usage: t43.py <dg.log> cx cz avant|apres|relance|gagne (fight: t44.py)"""
 import sys,time,re,json,array
-sys.path[:0]=['.','C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
+sys.path[:0]=['.',__import__('os').path.expanduser('~/work/rift-standalone-outils'),__import__('os').path.expanduser('~/Desktop/Rift-Navigator-create/tools/dungeon_tests')]
 from t4lib import R,ok
 LOG,cx,cz,part=sys.argv[1:5]; r=R(25575); E='execute in therift:rift run '; N='Testeur0'; C=f'{cx} 100 {cz}'
 names=json.load(open('palette.json'))['names']; v=array.array('H'); v.frombytes(open('volume.bin','rb').read())

@@ -34,7 +34,7 @@ import java.util.function.Supplier;
 
 /**
  * Who attacks the village, wave by wave. The captive biomes want to expand: they take a quarter and make their decor grow there. The crystals are
- * those of the Queen, who is not captive: she takes nothing, she has the players hunted (Luc's choice, 29 December 2026).
+ * those of the Queen, who is not captive: she takes nothing, she has the players hunted (the team's choice, 29 December 2026).
  */
 public enum Attacker implements StringRepresentable {
     REEF(0xFFB45A, 0), FOREST(0xB48CFF, 1), CRYSTAL(0xFF6AD5, 3);
@@ -111,7 +111,7 @@ public enum Attacker implements StringRepresentable {
     }
 
     /**
-     * The end-game quest (Luc, January 1st, 2027): every boss is beaten, the Creature itself sends its collection to take back those who were freed. The three
+     * The end-game quest (the team, January 1st, 2027): every boss is beaten, the Creature itself sends its collection to take back those who were freed. The three
      * of them in turn.
      */
     static Attacker sent(net.minecraft.util.RandomSource random) {

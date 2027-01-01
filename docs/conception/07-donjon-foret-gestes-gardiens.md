@@ -2,7 +2,7 @@
 
 [← Contents](README.md)
 
-> **State: in the mod, to be approved in game.** Images and settings approved by Luc on 26 December 2026.
+> **State: in the mod, to be approved in game.** Images and settings approved by the team on 26 December 2026.
 >
 > For the blast, it is **version A, arms raised**, that is in the game; version B was not kept. The ring of arcs of the overload is not taken up either: it passed over harmless slabs. In game, the server gives the timing and the danger is shown in red on the ground.
 

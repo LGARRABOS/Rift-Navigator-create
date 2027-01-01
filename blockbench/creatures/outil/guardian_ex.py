@@ -1,4 +1,4 @@
-"""Gestures of the reactivated Guardian (EX boss of the Crypts, 26 December 2026, agreed by Luc, ordered by the dungeons thread).
+"""Gestures of the reactivated Guardian (EX boss of the Crypts, 26 December 2026, agreed by the team, ordered by the dungeons thread).
 
     python3 guardian_ex.py [folder]      (default ../: blockbench/creatures/)
 

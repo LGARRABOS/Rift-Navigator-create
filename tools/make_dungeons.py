@@ -1,7 +1,7 @@
 # Resources of The Rift's dungeon blocks (DungeonContent): textures, blockstates, models, loot, tags, recipes,
-# languages. Source textures: blockbench/dungeons/textures (sheets planche_donjons_v1 and v2 approved by Luc on
+# languages. Source textures: blockbench/dungeons/textures (sheets planche_donjons_v1 and v2 approved by the team on
 # 20 December 2026; the PNGs are authoritative). The forest dungeon and the common blocks come from textures_v3 (dungeon3.py,
-# approved by Luc on 25 December 2026): variants drawn at random and frames in relief; abyss: textures_abime (abime.py); crystals: to be redone. Run from the root: python -I tools/make_dungeons.py
+# approved by the team on 25 December 2026): variants drawn at random and frames in relief; abyss: textures_abime (abime.py); crystals: to be redone. Run from the root: python -I tools/make_dungeons.py
 import json
 import shutil
 import sys
@@ -26,7 +26,7 @@ FRAMED = ("chiseled", "lamp")
 
 # theme of the mod -> suffix of the source textures, special bricks, English name
 THEMES = {
-    "reef": ("recifs", "rooted", "Reef"),  # first dungeon, asked by Luc on 27 December 2026
+    "reef": ("recifs", "rooted", "Reef"),  # first dungeon, asked by the team on 27 December 2026
     "forest": ("foret", "rooted", "Forest"),
     "crystal": ("cristaux", "inlaid", "Crystal"),
     "abyss": ("abime", "oozing", "Abyss"),
@@ -82,7 +82,7 @@ def textures():
             for key, src in SRC_NAME.items():
                 for i, tex in enumerate(variants(n, t, key)):
                     shutil.copy(SOURCES.get(t, SRC3) / (f"{src}_{fr}_{i}.png" if key in WEIGHTS else f"{src}_{fr}.png"), TEX / f"{tex}.png")
-            continue  # top of the pillars: the pattern of the chiseled bricks (asked by Luc, 27 December 2026)
+            continue  # top of the pillars: the pattern of the chiseled bricks (asked by the team, 27 December 2026)
         for key, src in SRC_NAME.items():
             shutil.copy(SRC / f"{src}_{fr}.png", TEX / f"{n[key]}.png")
         shutil.copy(SRC / f"pilier_{fr}_dessus.png", TEX / f"{n['pillar']}_top.png")
@@ -236,7 +236,7 @@ def recipes():
             "result": {"id": f"{NS}:{n['cracked']}"}, "experience": 0.1, "cookingtime": 200})
 
 
-# Names in English in all languages (asked by Luc on 20 December 2026)
+# Names in English in all languages (asked by the team on 20 December 2026)
 def lang_names():
     out = {}
     for t, (_, sp, en) in THEMES.items():

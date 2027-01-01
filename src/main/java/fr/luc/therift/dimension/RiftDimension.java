@@ -34,7 +34,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * "Dimension" part of The Rift: terrain, woods, crystals and ores, flora, decoration, mechanic blocks, crash island,
  * dimension {@code therift:rift} ({@link RiftWorld}).
- * <p> Separation rule (asked by Luc on 20 December 2026: a version of The Rift without Create: Aeronautics will be
+ * <p> Separation rule (asked by the team on 20 December 2026: a version of The Rift without Create: Aeronautics will be
  * published later): nothing in {@code fr.luc.therift.dimension} imports {@code fr.luc.therift.navigation}, Create,
  * Sable, Simulated or Aeronautics. The navigation may use the dimension, never the other way round.
  */

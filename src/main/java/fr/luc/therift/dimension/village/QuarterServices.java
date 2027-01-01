@@ -63,7 +63,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Benefit of each quarter of the village (asked by Luc, 29 December 2026), cut off as long as it is captured. The blocks are not in the island
+ * Benefit of each quarter of the village (asked by the team, 29 December 2026), cut off as long as it is captured. The blocks are not in the island
  * tiles: the game places them in the {@code useful} cells when a player approaches. One cycle = a calm phase and a dark phase, 13 minutes.
  */
 public final class QuarterServices {

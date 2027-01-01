@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Ancient ruins of The Rift (asked by Luc on 22 December 2026: "ruined structures, that could be nice"): broken
+ * Ancient ruins of The Rift (asked by the team on 22 December 2026: "ruined structures, that could be nice"): broken
  * colonnade, section of wall pierced by an arch, or base of a round tower (sometimes with a chest). Eroded walls, fallen
  * stones around. Materials per biome in the configuration ({@code wall}, {@code pillar}, {@code floor}: weighted state
  * providers, see make_rift_world.py; cracked dungeon bricks on the dungeon islands, like collapsed outposts). Each placed

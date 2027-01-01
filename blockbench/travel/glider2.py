@@ -1,4 +1,4 @@
-"""Rift glider v2 (asked by Luc on 20 December 2026: "the item looks really bad", redo everything).
+"""Rift glider v2 (asked by the team on 20 December 2026: "the item looks really bad", redo everything).
 
 Swept delta wing (nose to the north), span 48 px (3 blocks), stepped dihedral, violet gradient membrane,
 leading edge in light metal with a crystal tube, energy ribs, cyan crystal fins at the tips,

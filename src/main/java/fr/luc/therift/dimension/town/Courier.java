@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 import java.util.Arrays;
 
 /**
- * The courier of the Albatros (asked by Luc, 31 December 2026): fetches the harvests from the quarters and brings them to the warehouse, or to the town table
+ * The courier of the Albatros (asked by the team, 31 December 2026): fetches the harvests from the quarters and brings them to the warehouse, or to the town table
  * as long as it is in ruins. Without the courier, it is up to the players. Seen up close, they pick up and put down when they have really arrived; from afar,
  * after the travel time.
  */

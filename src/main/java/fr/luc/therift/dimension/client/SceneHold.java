@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Player frozen during a scene ({@link RiftVoiceOverlay}, {@link SceneCamera}): no movement, look, action or inventory; the server
- * protects them ({@code rift/RiftVoice}). Holding Escape skips the scene (asked by Luc, 26 December 2026).
+ * protects them ({@code rift/RiftVoice}). Holding Escape skips the scene (asked by the team, 26 December 2026).
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 final class SceneHold {

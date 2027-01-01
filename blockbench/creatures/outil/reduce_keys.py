@@ -1,5 +1,5 @@
-"""Lightens the clips of a .bbmodel: a few key poses in Catmull-Rom instead of a key every 1/20 s (asked by Luc,
-28 December 2026: "too many animation points"). Plain Python, without numpy: also runs on Luc's PC.
+"""Lightens the clips of a .bbmodel: a few key poses in Catmull-Rom instead of a key every 1/20 s (asked by the team,
+28 December 2026: "too many animation points"). Plain Python, without numpy: also runs on the team's PC.
 
     python reduce_keys.py <file.bbmodel> [...] [--dry]
 

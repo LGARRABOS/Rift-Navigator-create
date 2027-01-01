@@ -16,7 +16,7 @@ CRY = [hx(c) for c in ("3e1462", "602496", "8a3ec8", "b468ec", "dea8ff", "fae4ff
 BRASS_EDGE = dict(hi=hx("ffeb8c"), mid=hx("f7cb6c"), lo=hx("cea05a"), sh=hx("9e6947"), dk=hx("724731"), cn=hx("592424"))
 BRASS = [hx(c) for c in ("724731", "9e6947", "bf8e55", "cea05a", "d7aa5e", "e4b763", "f7cb6c", "ffeb8c")]
 DARK = [hx(c) for c in ("291a0c", "301e0e", "3a2411", "442b15", "492f17", "4f3218", "53381a")]
-# Riftstone: palette of The Rift's terrain (blockbench/terrain/terrain.py; merge decided by Luc on
+# Riftstone: palette of The Rift's terrain (blockbench/terrain/terrain.py; merge decided by the team on
 # 20 December 2026). Stone, polished and bricks are taken as they are from the terrain sheet.
 STONE = [hx(c) for c in ("2e263c", "423854", "544968", "625678", "74688c", "867aa0")]
 TERRAIN = HERE.parent / "terrain" / "textures"
@@ -209,7 +209,7 @@ def grate():
 
 # ---------------------------------------------------------------- crystal
 def crystal_block():
-    # texture of the crystals sheet (approved by Luc on 20 December 2026, blockbench/crystals)
+    # texture of the crystals sheet (approved by the team on 20 December 2026, blockbench/crystals)
     im = Image.open(HERE.parent / "crystals" / "textures" / "bloc_de_cristal_de_faille.png").convert("RGBA")
     return save(im, "rift_crystal_block")
 

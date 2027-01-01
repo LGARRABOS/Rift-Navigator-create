@@ -5,9 +5,9 @@ import java.util.List;
 import net.minecraft.util.Mth;
 
 /**
- * Relief of the reefs (Luc's decisions of 27 December 2026): a former seabed torn from its world. An undulating plain, dry beds, and seas of rift
+ * Relief of the reefs (the team's decisions of 27 December 2026): a former seabed torn from its world. An undulating plain, dry beds, and seas of rift
  * water whose surface is flat and whose edge is always higher than the water. One large sea is guaranteed; the number, size, shape and place of
- * the others are drawn at random for each island (asked by Luc, same day). Everything is a function of (x, z) and the seed: each chunk computes
+ * the others are drawn at random for each island (asked by the team, same day). Everything is a function of (x, z) and the seed: each chunk computes
  * its share without reading its neighbours. Formulas taken from the model {@code blockbench/biomes/proposition_recifs/outil/relief.js}.
  */
 public final class ReefTerrain {
@@ -315,7 +315,7 @@ public final class ReefTerrain {
         return new Column(island.value(x, z), t, h, ground, water, channel, depth, near);
     }
 
-    /** Tree of the 7-block cell (i, j) at this spot: in groves (density of the first version, Luc's choice), never on sand. */
+    /** Tree of the 7-block cell (i, j) at this spot: in groves (density of the first version, the team's choice), never on sand. */
     static boolean tree(Column c, int i, int j, int x, int z) {
         return c.v > 0.03 && c.t < -0.3 && c.channel < 0.2 && c.stream > 9
                 && GiantTerrain.hash(i, j, 220) < Mth.clamp(0.14 + 0.26 * noise(x, z, 75, 260), 0.02, 0.36);

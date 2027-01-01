@@ -1,4 +1,4 @@
-// node feu.js: great fire of the temple as a volume (Luc, 28 December 2026: "a bigger flame that takes up the whole area and does not turn").
+// node feu.js: great fire of the temple as a volume (the team, 28 December 2026: "a bigger flame that takes up the whole area and does not turn").
 // Each frame is a volume of N x N x H points of a quarter of a block, stored as horizontal slices in hearth_fire_<i>.png; hearth_fire.bbmodel shows them stacked.
 // The game reads these images and makes fixed shapes out of them (client/SummitFire). Colours: one per degree of heat, transparent black = nothing.
 const fs = require('fs'), zlib = require('zlib'), path = require('path');

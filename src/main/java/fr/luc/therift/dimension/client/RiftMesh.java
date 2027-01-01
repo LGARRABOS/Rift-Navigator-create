@@ -25,7 +25,7 @@ public final class RiftMesh {
 
     /**
      * Everything needed to draw a rift; {@code eye} is the camera seen from the centre of the rift, in the world. {@code bare}: the tear
-     * alone, without a cracked pane or shards around it (title screen, Luc's choice). {@code home}: the normal world is seen in the
+     * alone, without a cracked pane or shards around it (title screen, the team's choice). {@code home}: the normal world is seen in the
      * rift, whatever its colour (in The Rift, and on the title screen, whose scenery is The Rift).
      */
     public record Look(float width, float height, int color, Vec3 normal, int seed, float open, float closing,

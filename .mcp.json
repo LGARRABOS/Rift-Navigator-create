@@ -9,7 +9,7 @@
         "-y",
         "github:jasonjgardner/blockbench-mcp-plugin#v1.10.1",
         "--root",
-        "C:/Users/garra/Desktop/Rift-Navigator-create/blockbench"
+        "${USERPROFILE}/Desktop/Rift-Navigator-create/blockbench"
       ]
     }
   }

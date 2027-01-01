@@ -1,4 +1,4 @@
-# Ice-like crystals (27 December 2026, asked by Luc: start from the look of ice, and make the difference between two blocks of a spike
+# Ice-like crystals (27 December 2026, asked by the team: start from the look of ice, and make the difference between two blocks of a spike
 # less abrupt). Our own drawing, nothing is taken from Minecraft's texture. Very low contrast, no line on the edges,
 # four variants identical around their outline: a spike reads as a single mass of ice.
 # Run: python blockbench/crystals/ice.py <output folder>

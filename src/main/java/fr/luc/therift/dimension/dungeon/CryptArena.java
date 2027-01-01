@@ -42,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Forgotten workshop under the crypts (asked by Luc on 25 December 2026): arena of the optional rematch against a second Sylvan
+ * Forgotten workshop under the crypts (asked by the team on 25 December 2026): arena of the optional rematch against a second Sylvan
  * Guardian, an abandoned machine that is reactivated. The tomb's recumbent effigy opens after the first victory ({@link DungeonTomb}),
  * a staircase goes down, a lever restarts the machine. Eight coils surround the room: they recharge the guardian (they must be cut),
  * then serve to break it (a golem's energy relights one, and it must be made to charge into it).

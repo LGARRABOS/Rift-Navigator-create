@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
- * Petrified forest dungeon (proposal approved by Luc on 24 December 2026, drawings in {@code
+ * Petrified forest dungeon (proposal approved by the team on 24 December 2026, drawings in {@code
  * blockbench/dungeons/proposition_foret}): colossal dead tree on the surface, large cavern into which its roots plunge,
  * four quarters on two floors, temple of the mechanism, great door and arena. Everything is drawn in a {@link DungeonPlan}
  * from the dungeon's seed: the 16 rooms of the quarters are drawn from 20 models.
@@ -37,7 +37,7 @@ public final class ForestDungeon {
     /** Mechanism (2 x 2, y = H2), in the middle of the temple, between the grand staircase and the great door. */
     public static final BlockPos MECHANISM = new BlockPos(113, H2, 113);
     /**
-     * Great door, at an angle in the corner of the temple, facing the grand staircase (asked by Luc on 24 December 2026). Two
+     * Great door, at an angle in the corner of the temple, facing the grand staircase (asked by the team on 24 December 2026). Two
      * rows of blocks, x + z = 253 and 254; the value is the distance to the seal in the middle: the door comes apart from
      * there.
      */
@@ -741,7 +741,7 @@ public final class ForestDungeon {
     }
 
     /**
-     * The dungeon reclaimed by the forest (asked by Luc on 25 December 2026): ivy in curtains along the walls, roots on the ceiling, pale
+     * The dungeon reclaimed by the forest (asked by the team on 25 December 2026): ivy in curtains along the walls, roots on the ceiling, pale
      * lichen, moss at the foot of the walls. Only on empty cells, against a dungeon wall; none of these plants stops the player.
      */
     private void overgrowth() {
@@ -1102,7 +1102,7 @@ public final class ForestDungeon {
                             plan.set(x, y, z, y == block - 1 ? tiles : slate);
                         }
                     }
-                    // high mouth in the wall, then the vault comes down faster than the steps (asked by Luc, 26
+                    // high mouth in the wall, then the vault comes down faster than the steps (asked by the team, 26
                     // December 2026)
                     final int roof = (inTemple ? block + 7 : Math.max(block + 7, H1 + 9 - Math.max(0, s - 14))) - (inTemple || side < 4 ? 0 : side < 6 ? 1 : 2);
                     for (int y = block; y < roof; y++) {
@@ -1128,7 +1128,7 @@ public final class ForestDungeon {
                         unless(x, y, z, y == block + 3 && s % 6 == 1 || y == block + 8 && s % 6 == 4 ? lamp : wall());
                     }
                     if (side == 7 && s > 0 && s < 22 && cavernEdge(x, z) < 1) {
-                        // the hole was hard to see when passing by (asked by Luc, 26 December 2026): parapet and lamps
+                        // the hole was hard to see when passing by (asked by the team, 26 December 2026): parapet and lamps
                         // above the floor
                         plan.set(x, H1, z, smooth);
                         plan.set(x, H1 + 1, z, s % 5 == 2 ? pillar : brickWall);
@@ -1186,7 +1186,7 @@ public final class ForestDungeon {
     }
 
     /**
-     * Walls and roof from the portico to the rock face: the portico is the facade of the staircase, not a frame placed in front (asked by Luc, 26
+     * Walls and roof from the portico to the rock face: the portico is the facade of the staircase, not a frame placed in front (asked by the team, 26
      * December 2026).
      */
     private void porch() {
@@ -1443,7 +1443,7 @@ public final class ForestDungeon {
                 }
             }
         }
-        // the corner of the landing, dug in the round wall: without it, only one block of width was left (Luc's feedback of 25
+        // the corner of the landing, dug in the round wall: without it, only one block of width was left (the team's feedback of 25
         // December 2026)
         for (int p = 5; p <= 10; p++) {
             for (int q = -10; q <= -5; q++) {
@@ -1617,7 +1617,7 @@ public final class ForestDungeon {
 
     /**
      * Workbench of the library, under the gallery, between two posts: the workshop is at floor level, its back to the books. It was in the first room
-     * of the prisons before 26 December 2026 (asked by Luc). It runs without energy after the victory ({@link DungeonHeart#isForge}).
+     * of the prisons before 26 December 2026 (asked by the team). It runs without energy after the victory ({@link DungeonHeart#isForge}).
      */
     private void workbench(int x, int z) {
         fill(x, 1, z, x + 3, 4, z + 2, AIR);
@@ -1635,7 +1635,7 @@ public final class ForestDungeon {
     }
 
     /**
-     * Library behind the arena (asked by Luc, 26 December 2026): the first guardian's reward is no longer found at the second's.
+     * Library behind the arena (asked by the team, 26 December 2026): the first guardian's reward is no longer found at the second's.
      */
     private void library() {
         final int x0 = ARENA_X + ARENA_R + 2, x1 = x0 + 18, z0 = ARENA_Z - 13, z1 = ARENA_Z + 13;

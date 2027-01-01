@@ -204,7 +204,7 @@ public final class Shipwreck {
 
     /**
      * Verdict at the moment of the jump, once the standing passengers are killed and the dockings released. A ship
-     * without a living crew is never wrecked (Luc's decision), except a shipwreck forced by command.
+     * without a living crew is never wrecked (the team's decision), except a shipwreck forced by command.
      */
     public static Verdict judge(MinecraftServer server, ServerSubLevel ship) {
         final Draw early = DRAWS.remove(ship.getUniqueId());

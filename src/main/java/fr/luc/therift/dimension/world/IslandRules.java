@@ -30,7 +30,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Crash Island cannot be built on (asked by Luc, 1 January 2027): in Survival nobody places or breaks a block there, neither on the ground, nor in the
+ * Crash Island cannot be built on (asked by the team, 1 January 2027): in Survival nobody places or breaks a block there, neither on the ground, nor in the
  * village, nor above. What is gathered stays free (tag {@code therift:island_harvest}: ores, crystals, crops, plants), otherwise the players would run out of
  * metal before they can leave the island. Creative is not concerned, nor is what the game does itself (town, invasions, temple). A wrecked ship is not the
  * island: its blocks live elsewhere. Breaking goes through {@code dungeon/DungeonRules#isProtected}.

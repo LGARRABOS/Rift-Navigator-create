@@ -19,7 +19,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Cutscenes seen only once per player (asked by Luc, 27 December 2026). A group scene plays for everyone as soon as a single one has not
+ * Cutscenes seen only once per player (asked by the team, 27 December 2026). A group scene plays for everyone as soon as a single one has not
  * seen it. New scene: an {@link Id}, a list of steps, {@link #play}, and a {@code /rift scene} command to play it again.
  */
 public final class Cinematic {

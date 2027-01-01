@@ -1,9 +1,9 @@
 """Forge: asleep, victory, then crafting without energy. usage: t31.py cx cz"""
 import sys,time,re,json,array
-sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
+sys.path.insert(0,__import__('os').path.expanduser('~/work/rift-standalone-outils'))
 from t4lib import R
 r=R(25575); E='execute in therift:rift run '; N='Testeur0'; C=f'{sys.argv[1]} 100 {sys.argv[2]}'
-LOG='C:/Users/garra/work/rift/run-server/dg.log'
+LOG=__import__('os').path.expanduser('~/work/rift/run-server/dg.log')
 pal=json.load(open('palette.json')); names=sorted(pal,key=pal.get) if isinstance(next(iter(pal.values())),int) else pal['names']
 v=array.array('H'); v.frombytes(open('volume.bin','rb').read())
 i=next(i for i,n in enumerate(v) if 'rift_workshop' in names[n]); y=i%175-20; z=i//175%240-20; x=i//175//240-20

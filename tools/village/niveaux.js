@@ -1,5 +1,5 @@
 // Living town: what changes block by block between the ruin and each repaired quarter, and the places of the residents (beds, workstations, meals, strolls,
-// construction). Two states per quarter, never an intermediate state (Luc, 31 December 2026). Writes data/therift/village/town.json and village/levels/<id>_1.bin.gz.
+// construction). Two states per quarter, never an intermediate state (the team, 31 December 2026). Writes data/therift/village/town.json and village/levels/<id>_1.bin.gz.
 // node tools/village/niveaux.js          (20 s; to be run again after any touch-up of the town in the tiles)
 'use strict';
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'../..'),V=R+'/src/main/resources/data/therift/village/',TU=R+'/src/main/resources/data/therift/structure/crash_island';
@@ -86,7 +86,7 @@ IDS.forEach((id,qi)=>{const q=QJ.find(q=>q.id==id),heart=loc(q.heart),L=REGLE[id
  if(id=='warehouse')for(const[n,a,b]of CASES)for(let x=a;x<=b;x++)for(let z=479;z<=482;z++)for(let y=107;y<=111;y++){const p=[x+540-O[0],y-O[1],z-O[2]];if(y==107?haut(g,...p)!=1:g.name(...p))console.log('   *** case de la reserve genee',n,isl(p).join(' '),g.name(...p))}
  out.quarters.push({id,...tas,...(id=='warehouse'?{stock:CASES.map(([,a,b])=>[a+540,108,479,b+540,111,482])}:{}),levels:[lv]})});
 // ---------------------------------------------------------------- the airship, without construction to pay for: it repairs itself as the town progresses
-// (asked by Luc)
+// (asked by the team)
 {const g=copie(RU);for(const c of lots[SHIP])mettre(g,loc(c),c[4]);const T=tri(lots[SHIP]),debut=loc([700,107,378]),A=marche(g,debut),B=marche(RU,debut);console.log('dirigeable blocs',T.length,(F.ecrire(V+'levels/airship_1.bin.gz',T)/1024|0)+' Ko, a pied',A.size,'avant',B.size);
  // Varga has the last bed; the three leaders, who arrived first, have their cabin
  const lits=(h,M,l)=>l.map(([x,y,z])=>{const n=h.name(...loc([x,y,z])),p=h.props(...loc([x,y,z]));if(!/bunk|hammock|_bed$/.test(n||'')){console.log('   *** pas de lit',x,y,z,n);return null}const f=D4.find(d=>d[2]==p.facing),s=p.part=='head'?-1:1,s2=cote(M,[loc([x,y,z]),loc([x+f[0]*s,y,z+f[1]*s])]);if(!s2){console.log('   *** lit inaccessible',x,y,z);return null}return[x,y,z,...isl(s2),p.facing]}).filter(Boolean);

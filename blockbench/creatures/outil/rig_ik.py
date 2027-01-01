@@ -1,6 +1,6 @@
 """Inverse kinematics rig of the legs and arms, in the manner of Thibaud's prowler (abyss_prowler.bbmodel).
 
-Luc's rules (27 December 2026): one chain per limb that bends at the knee or elbow, nothing else (tail, head, jaw,
+The team's rules (27 December 2026): one chain per limb that bends at the knee or elbow, nothing else (tail, head, jaw,
 claws, fingers, decorations stay as plain bones). Per limb:
   upper bone -> lower bone -> empty group `<limb>_tip` at the end;
   null `<limb>_ik` (targets the tip, root = upper bone), null `<limb>_pole` (the knee or elbow bends to its side).

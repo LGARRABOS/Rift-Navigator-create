@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Ornate doors of the rooms (asked by Luc, 28 December 2026: no more grates): their embers light up, then the two leaves slide into the walls.
+ * Ornate doors of the rooms (asked by the team, 28 December 2026: no more grates): their embers light up, then the two leaves slide into the walls.
  * That of the way down shows the four braziers: one ember per brazier relit.
  */
 final class TempleGates {

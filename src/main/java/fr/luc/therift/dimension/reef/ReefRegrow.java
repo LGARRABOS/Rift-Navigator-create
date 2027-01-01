@@ -57,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Reef dungeon rebuilt in place in an already explored world, with the terrain around it (Luc's feedback, 29 December 2026: copying the plan
+ * Reef dungeon rebuilt in place in an already explored world, with the terrain around it (the team's feedback, 29 December 2026: copying the plan
  * alone left the dungeon on a plinth). The bare terrain of each chunk is recomputed on the side, then only the blocks that differ are
  * changed: light and clients follow by themselves. Then come plants and ruins, then the plan. A distant chunk whose relief has not changed
  * stays as it is. What was built on the others is lost.

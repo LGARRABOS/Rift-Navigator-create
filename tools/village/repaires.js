@@ -1,4 +1,4 @@
-// Buildings where the invaders settle when a quarter is captured (Luc's idea, 29 December 2026): a ruined hall for the market, and widened
+// Buildings where the invaders settle when a quarter is captured (the team's idea, 29 December 2026): a ruined hall for the market, and widened
 // entrances at the great inn, the greenhouse and in the sawmill. Placed after the whole town with its own draw: nothing else moves.
 'use strict';
 module.exports=function repaires({g,top,ship}){const{Kit}=require('./kit.js'),k=new Kit(g,2029);k.top=top;const T='therift:';

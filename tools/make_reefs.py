@@ -1,5 +1,5 @@
 # Resources of the blocks of the old seabed (ReefContent): textures, blockstates, models, loot, tags, recipes, languages.
-# Source textures: blockbench/biomes/proposition_recifs/textures (approved by Luc on 27 December 2026).
+# Source textures: blockbench/biomes/proposition_recifs/textures (approved by the team on 27 December 2026).
 # Run from the root, after make_biomes.py: python -I tools/make_reefs.py
 import json
 import shutil

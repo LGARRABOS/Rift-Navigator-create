@@ -1,7 +1,7 @@
 import numpy as np, random
 from PIL import Image, ImageDraw, ImageFont
-# Sheet of The Rift's terrain textures (approved by Luc on 20 December 2026).
-# Grass (top and side) replaced on 21 December 2026 by v3 of grass3.py (Luc's texture): do not rewrite
+# Sheet of The Rift's terrain textures (approved by the team on 20 December 2026).
+# Grass (top and side) replaced on 21 December 2026 by v3 of grass3.py (the team's texture): do not rewrite
 # herbe_de_faille_*.png with this script.
 # Run: python -I blockbench/terrain/terrain.py; writes textures/ and planche_terrain_v1.png next to the script.
 from pathlib import Path

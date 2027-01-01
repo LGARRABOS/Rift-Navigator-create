@@ -1,4 +1,4 @@
-# Three directions for the crystals (27 December 2026: Luc liked neither the original stripes nor the prisms of crystals2.py).
+# Three directions for the crystals (27 December 2026: the team liked neither the original stripes nor the prisms of crystals2.py).
 # a = smooth translucent glass, b = plain, close to amethyst, c = dark rock veined with glowing crystal.
 # Run: python blockbench/crystals/directions.py <output folder>   -> <folder>/a, b, c
 import sys

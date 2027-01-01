@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Small place built around a respawn stone (asked by Luc, 28 December 2026: they seemed dropped in the middle of nowhere): alcove in a wall,
+ * Small place built around a respawn stone (asked by the team, 28 December 2026: they seemed dropped in the middle of nowhere): alcove in a wall,
  * belvedere of the shaft, kiosk of the reefs, corner of the refuge. Placed by the game with the stone, so also in an already explored world
  * or after a {@code rebuild}; nothing is in the dungeon plans or the island tiles.
  * <p> {@code blocks}: wanted state of each cell; {@code gentle}: replaces only empty space (refuge, where players settle).
@@ -67,7 +67,7 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
     }
 
     /**
-     * Belvedere at the edge of the shaft's balcony, in line with the great door: one walks straight to it before taking either staircase (Luc
+     * Belvedere at the edge of the shaft's balcony, in line with the great door: one walks straight to it before taking either staircase (the team
      * feared that at the bottom of the shaft, behind the players' backs, the stone would be missed). The giant root carries it. {@code (cx, y,
      * cz)}: middle of the shaft, at the height where one walks on the balcony.
      */

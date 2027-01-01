@@ -1,7 +1,7 @@
 """Rematch in the forgotten workshop (stairs already opened by t43.py apres). To be run from rift-donjons.
 usage: t44.py <dg.log> <cx> <cz> <distance> <cuts the coils 0/1> <max duration s> [players] [refaire]"""
 import collections,re,sys,time
-sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
+sys.path[:0]=[__import__('os').path.expanduser('~/work/rift-standalone-outils'),__import__('os').path.expanduser('~/Desktop/Rift-Navigator-create/tools/dungeon_tests')]
 from t4lib import R
 LOG,X,Z,KEEP,SOLVE,MAX=sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4],sys.argv[5]=='1',int(sys.argv[6]); CROWD=int(sys.argv[7]) if len(sys.argv)>7 and sys.argv[7].isdigit() else 1
 r=R(25575); IN=f'execute in therift:rift positioned {X} 100 {Z} run '

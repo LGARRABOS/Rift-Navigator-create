@@ -6,7 +6,7 @@ import net.minecraft.world.level.material.MapColor;
 
 /**
  * Drawing of a terrain sheet of the waking map, one pixel per 8-block cell: islands seen at an angle with their rocky underside, ripples in the void,
- * trees and corals. Two drawings (Luc's choice, 29 December 2026): ink on canvas, or light on a night background. Everything depends on the place in
+ * trees and corals. Two drawings (the team's choice, 29 December 2026): ink on canvas, or light on a night background. Everything depends on the place in
  * the world, never on the sheet: the sheets join up. Runs off the main thread.
  */
 final class WakingChartArt {

@@ -1,6 +1,6 @@
 """Cutscene of the great door with several players. usage: t60.py <cx> <cz> [passer]  (intact door)"""
 import re,sys,time
-sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
+sys.path[:0]=[__import__('os').path.expanduser('~/work/rift-standalone-outils')]
 from t4lib import R
 r=R(25575); E='execute in therift:rift run '; C=f'execute in therift:rift positioned {sys.argv[1]} 100 {sys.argv[2]} run '; bad=0
 def w(x,y,z): return re.search(r'(-?\d+ -?\d+ -?\d+)',r(C+f'dbot local {x} {y} {z}'))[1]

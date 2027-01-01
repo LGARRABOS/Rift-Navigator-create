@@ -35,7 +35,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dungeons that reset by themselves some time after their first boss is beaten (asked by Luc, 1 January 2027; config {@code dungeons.resetHours}, off by default). The
+ * Dungeons that reset by themselves some time after their first boss is beaten (asked by the team, 1 January 2027; config {@code dungeons.resetHours}, off by default). The
  * time is the world's own: a stopped server does not count. The renewal waits until nobody is around, then puts the plan back chunk by chunk: walls, chests, creatures,
  * puzzles and bosses. What players own stays theirs: keys to the biomes, advancements, scenes seen, captives freed.
  * <p> A new dungeon is one more {@link RenewableDungeon}, in {@link #all} and {@link #at}.

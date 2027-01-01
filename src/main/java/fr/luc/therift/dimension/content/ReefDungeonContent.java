@@ -50,7 +50,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Mechanic blocks of the reef dungeon (step 6f, first dungeon; proposal approved by Luc on 27 December 2026): valve,
+ * Mechanic blocks of the reef dungeon (step 6f, first dungeon; proposal approved by the team on 27 December 2026): valve,
  * grate, water wheel, bell, gong, giant shell, fountain of tides. How they work in the dungeon is in {@code
  * dimension/reef}. Resources: {@code tools/make_reef_dungeon.py}.
  */

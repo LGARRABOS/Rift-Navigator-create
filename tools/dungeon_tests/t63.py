@@ -1,6 +1,6 @@
 """Critical hits. usage: t63.py dg.log cx cz"""
 import re,sys,time
-sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
+sys.path.insert(0,__import__('os').path.expanduser('~/work/rift-standalone-outils'))
 from t4lib import R
 r=R(25575); LOG,X,Z=sys.argv[1:4]; N='Testeur0'
 w=lambda p:re.search(r'(-?\d+ -?\d+ -?\d+)',r(f'execute in therift:rift positioned {X} 100 {Z} run dbot local {p}'))[1]

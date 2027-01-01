@@ -15,7 +15,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 
 /**
- * While the eye is speaking, monsters leave the player alone and back away (asked by Luc, 26 December 2026): frozen and protected, they saw
+ * While the eye is speaking, monsters leave the player alone and back away (asked by the team, 26 December 2026): frozen and protected, they saw
  * them pile up on them. Bosses do not move.
  */
 final class VoiceHush {

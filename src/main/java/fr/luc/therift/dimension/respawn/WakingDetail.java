@@ -35,7 +35,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Terrain of the waking map seen up close (asked by Luc, 29 December 2026: the same detail everywhere as in the village): the top of each column of blocks,
+ * Terrain of the waking map seen up close (asked by the team, 29 December 2026: the same detail everywhere as in the village): the top of each column of blocks,
  * its material ({@link WakingMatter}) and its height. Surveyed at the same time as {@link WakingChart}, shared by the world; each player receives only the
  * chunks they have seen, and only the tiles their map shows.
  * <p> One tile = 128 x 128 blocks: a plane of materials, then a plane of heights. One file per 512-block sheet, kept compressed in memory. A place visited

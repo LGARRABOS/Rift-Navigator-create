@@ -1,5 +1,5 @@
 # Resources of The Rift's mechanical blocks (MechanicsContent): textures, blockstates, models, loot, tags, languages.
-# Source textures: blockbench/mechanics/textures (meca.py, planche_mecanique_v1 approved by Luc on 20 December 2026).
+# Source textures: blockbench/mechanics/textures (meca.py, planche_mecanique_v1 approved by the team on 20 December 2026).
 # Also copies the final icons of the rift berries and the shard bread (FloraContent).
 # Run from the root: python -I tools/make_mechanics.py
 import json
@@ -95,7 +95,7 @@ def tags():
     merge_tag(mc / "block/needs_stone_tool.json", ids(["floating_crystal"]))
 
 
-# Names in English in all languages (asked by Luc on 20 December 2026)
+# Names in English in all languages (asked by the team on 20 December 2026)
 NAMES = {
     "block.therift.rift_cloud": "Rift Cloud",
     "block.therift.floating_crystal": "Floating Crystal",

@@ -1,4 +1,4 @@
-"""Creatures of the reefs, a former seabed (27 December 2026, order approved by Luc on sketches).
+"""Creatures of the reefs, a former seabed (27 December 2026, order approved by the team on sketches).
 
     python3 reefs.py [folder] [name ...]      (default ../: blockbench/creatures/)
 

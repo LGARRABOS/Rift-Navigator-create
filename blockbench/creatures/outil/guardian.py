@@ -1,6 +1,6 @@
 """Sylvan Guardian v2 (boss of the petrified forest dungeon) and petrified root, with their animations.
 
-Asked by Luc (24 December 2026, through the dungeons thread): about 9 blocks high including the crown, heart that
+Asked by the team (24 December 2026, through the dungeons thread): about 9 blocks high including the crown, heart that
 is uncovered (separate bark bones), animations in the .bbmodel.
 
     python3 guardian.py [folder]      (default ../: blockbench/creatures/)
@@ -85,7 +85,7 @@ def faces_paint(p, size, veins=(0, 0, 0), moss=(2, 1, 4), top_moss=True):
 
 
 # --------------------------------------------------------------------------- guardian
-# heads without a face (Luc's feedback of 24 December 2026: the eyes looked too human)
+# heads without a face (the team's feedback of 24 December 2026: the eyes looked too human)
 FACES = {
     "slit": {"title": "A · Fente", "light": [(-7, 87, 14, 2)], "core": [(-2, 87.5, 4, 1)]},
     "cracks": {"title": "B · Fissures de cristal",

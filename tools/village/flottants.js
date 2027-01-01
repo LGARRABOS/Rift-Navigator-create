@@ -1,4 +1,4 @@
-// Last pass over the town: removes the small pieces that hold only by an edge or a corner (Luc saw them floating in game). Stairs and
+// Last pass over the town: removes the small pieces that hold only by an edge or a corner (the team saw them floating in game). Stairs and
 // slabs that follow one another as steps stay: that is how stairs and a roof are made. The airship and the temple path are not touched.
 'use strict';
 const MOU=/^(?!.*(grass_block|moss_block)).*(grass|flower|carpet|water|sprouts|bush|ivy|roots|roots_plant|mushroom|wheat|berries|cobweb)$/,MARCHE=/_stairs$|_slab$/,F=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];

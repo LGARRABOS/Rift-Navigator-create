@@ -13,7 +13,7 @@ import org.slf4j.Logger;
 
 /**
  * Entry point of The Rift (formerly Create: Rift Navigator, renamed on 20 December 2026).
- * <p> Two separate parts, so that a version with the dimension alone can be published later (asked by Luc): {@link
+ * <p> Two separate parts, so that a version with the dimension alone can be published later (asked by the team): {@link
  * RiftDimension} ({@code fr.luc.therift.dimension}, without Sable or Aeronautics) and {@link RiftNavigation} ({@code
  * fr.luc.therift.navigation}, airships and jumps, which may use the dimension). {@link RiftCreate} connects the rift
  * machines to Create.

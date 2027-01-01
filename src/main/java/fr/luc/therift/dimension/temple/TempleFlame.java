@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Torch of the temple (Luc, 27 and 28 December 2026): it is taken unlit from a stand, is lit with a click at a burning fire, and lights braziers
+ * Torch of the temple (the team, 27 and 28 December 2026): it is taken unlit from a stand, is lit with a click at a burning fire, and lights braziers
  * with a click. In the flame room one must be quick: running wears it out, a draught puts it out, and a relay goes out after a while as long as the
  * five do not burn together ({@link TempleTrials}). Each fire revives it. The red of the draught is that of boss attacks.
  */
@@ -276,7 +276,7 @@ final class TempleFlame {
             level.sendParticles(ParticleTypes.CLOUD, x + (level.random.nextDouble() - 0.5) * 2 * HALF, d.floor() + 0.4 + level.random.nextDouble() * 2.4,
                     d.z0() + level.random.nextDouble() * length * 0.7, 0, 0, 0, 1, 0.55);
         }
-        // a firm push first, then it holds to the end of the corridor (Luc: "make them really push"); no damage
+        // a firm push first, then it holds to the end of the corridor (the team: "make them really push"); no damage
         final int blown = t - CALM - WARNING;
         for (ServerPlayer p : close) {
             if (p.isSpectator() || Math.abs(p.getX() - x) >= HALF + 0.3 || p.getZ() <= d.z0() - 0.3 || p.getZ() >= d.z1() + 1 || p.getY() < d.floor() - 1

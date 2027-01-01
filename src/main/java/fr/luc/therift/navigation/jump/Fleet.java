@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Fleet of a mothership (asked by Luc, 7 December 2026): the console shows what the ship is docked to; a daughter ship
+ * Fleet of a mothership (asked by the team, 7 December 2026): the console shows what the ship is docked to; a daughter ship
  * docked to a connector anchor of the mother can be linked to it from the mother's console, which can then recall it.
  * The recall starts the daughter ship's charge towards a free connector anchor of the mother: it is an ordinary jump,
  * paid by the daughter with its own cells. Ships are recognised by the identifier of their console.

@@ -4,7 +4,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 /**
- * Health of a boss according to the number of fighters: half its health more per extra player, up to four players, then fixed (Luc's
+ * Health of a boss according to the number of fighters: half its health more per extra player, up to four players, then fixed (the team's
  * choice, 27 December 2026: dungeons designed for four players at most).
  */
 final class BossHealth {

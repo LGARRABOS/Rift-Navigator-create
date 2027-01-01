@@ -20,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Large council table (Luc, 31 December 2026): the relief town is set on it. The {@link TownDesk} is one of its cells; a click anywhere leads to it. */
+/** Large council table (the team, 31 December 2026): the relief town is set on it. The {@link TownDesk} is one of its cells; a click anywhere leads to it. */
 public final class TownTable extends Block {
     /** True: the table ends on this side. */
     static final BooleanProperty NORTH = BlockStateProperties.NORTH, EAST = BlockStateProperties.EAST, SOUTH = BlockStateProperties.SOUTH, WEST = BlockStateProperties.WEST;

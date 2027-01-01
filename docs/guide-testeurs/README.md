@@ -9,7 +9,7 @@ Tu importes un petit pack une seule fois, puis le jeu télécharge tout seul les
 - **Un compte Minecraft Java officiel.** Le serveur refuse les autres comptes.
 - **Un lanceur** : CurseForge, Prism Launcher ou l’application Modrinth.
 - **Le pack**, à télécharger ci-dessous selon ton lanceur.
-- **Le mot de passe du serveur**, à demander à Luc.
+- **Le mot de passe du serveur**, à demander à l'équipe.
 
 | Ton lanceur | Pack à télécharger |
 | --- | --- |
@@ -60,7 +60,7 @@ Le jeu se lance deux fois : la première pour télécharger les mods, la seconde
 
 *Vraie capture, en anglais, avec des repères ajoutés. Les textes sont en français si ton jeu est en français. La date dans le nom du fichier change à chaque version.*
 
-L’avertissement est utile : si un autre fichier apparaît dans la liste, annule et préviens Luc.
+L’avertissement est utile : si un autre fichier apparaît dans la liste, annule et préviens l'équipe.
 
 Le téléchargement dépasse 100 Mo. Tu reçois The Rift, Create, Create: Aeronautics, Sable, Dimensional Sable, Curios, JEI, Jade, JourneyMap, CC: Tweaked, Open Parties and Claims et Distant Horizons.
 
@@ -195,7 +195,7 @@ Si un écran **Vérification de Certificat** apparaît, ne passe pas la vérific
 
 ### Signaler un bug
 
-Envoie à Luc :
+Envoie à l'équipe :
 
 - ce que tu faisais, ce que tu attendais et ce qui s’est passé ;
 - l’heure et l’endroit (**F3** affiche tes coordonnées) ;

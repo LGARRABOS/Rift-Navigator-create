@@ -27,9 +27,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code /rift blocks} (debug): places every block of the mod in front of the player, one row per family, one block out
- * of two, with the family's name as floating text at the start of each row (asked by Luc on 20 December 2026). The
+ * of two, with the family's name as floating text at the start of each row (asked by the team on 20 December 2026). The
  * blocks are read from the registry: a new block appears by itself in its family. Running the command again first
- * removes the old gallery; {@code /rift blocks clear} only removes it (asked by Luc, same day).
+ * removes the old gallery; {@code /rift blocks clear} only removes it (asked by the team, same day).
  */
 final class BlockGallery {
     private static final String TAG = "rift_gallery";

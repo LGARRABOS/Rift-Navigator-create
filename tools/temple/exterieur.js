@@ -1,5 +1,5 @@
-// Outside of the temple: mountain, gorge, cirque, giant of the cliff. Taken from the mock-up chosen by Luc on 27 December 2026
-// ("jointure 1": the giant comes out of the mountain down to the shoulders). Local coordinates of the island; not one line of the face changes without Luc.
+// Outside of the temple: mountain, gorge, cirque, giant of the cliff. Taken from the mock-up chosen by the team on 27 December 2026
+// ("jointure 1": the giant comes out of the mountain down to the shoulders). Local coordinates of the island; not one line of the face changes without the team.
 'use strict';
 module.exports=function exterieur(m){const{put,at,air,box,vn,r,pick,TOP,LOW,CX,FZ,GY,ROC,SA,AR,DAL,LA,GR}=m;
 let X0=110,X1=362,Y0=1,Y1=m.SY-2,Z0=60,Z1=364,W=X1-X0,D=Z1-Z0;const bornes=(a,b,c,d)=>{X0=a;X1=b;Z0=c;Z1=d;W=X1-X0;D=Z1-Z0};const CH='minecraft:coal_block';

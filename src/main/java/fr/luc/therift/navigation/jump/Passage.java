@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Going through a rift on the player's side (replaces subspace, asked by Luc on 19 December 2026): just before the
+ * Going through a rift on the player's side (replaces subspace, asked by the team on 19 December 2026): just before the
  * jump, the players aboard are told; their client covers the jump with the vortex ({@code client/RiftPassage}) instead
  * of Minecraft's loading screen. The vortex lasts at least {@link #minMillis(int)}, more if the arrival world takes
  * longer to load.

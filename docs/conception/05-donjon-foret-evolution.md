@@ -2,15 +2,15 @@
 
 [← Contents](README.md)
 
-> **State: history.** Plan approved by Luc on 24 December 2026 and coded, then changed again.
+> **State: history.** Plan approved by the team on 24 December 2026 and coded, then changed again.
 >
 > What changed since: the thresholds of the puzzles (75% and 50%), their duration (45 seconds at most), the settings of the fight, the temple puzzle. The notebook pages and all the hint texts were removed. One lesson room per quarter, a second Guardian and a library were added. The current state is in the [walkthrough](06-donjon-foret-soluce.md).
 
-24 Dec. 2026 · Luc
+24 Dec. 2026 · Useless Team
 
-The dungeon keeps its size, its course and its four quarters. This plan redoes the light, the access to the arena, the fight, the cavern and the 20 room models. Plan approved by Luc on 24 December 2026, coded and checked on the server; it remains to be seen in game.
+The dungeon keeps its size, its course and its four quarters. This plan redoes the light, the access to the arena, the fight, the cavern and the 20 room models. Plan approved by the team on 24 December 2026, coded and checked on the server; it remains to be seen in game.
 
-## Three choices by Luc
+## Three choices by the team
 
 1. **Create in the boss's entrance.** Real Create gears turn on the walls, and the door is animated by the mod: the dimension stays usable without Sable or Aeronautics. A door made entirely as a Create contraption would be more fragile (chunk loading, parts that can be stolen).
 2. **The Guardian during the puzzle.** It stays rooted in the centre and goes on summoning its roots in the arena, on top of the mini golems.
@@ -164,7 +164,7 @@ In addition, a lamp above each quarter's entrance changes colour when the chest 
 
 ## Line at the first entry
 
-The final boss's voice speaks only once per player, on arrival in the great cavern. It uses the system of the other scenes, which freezes the player, and gives no hint (Luc's choice). Text:
+The final boss's voice speaks only once per player, on arrival in the great cavern. It uses the system of the other scenes, which freezes the player, and gives no hint (the team's choice). Text:
 
 > "A dead forest, and a guardian asleep beneath it. That is all that is left of it."
 >

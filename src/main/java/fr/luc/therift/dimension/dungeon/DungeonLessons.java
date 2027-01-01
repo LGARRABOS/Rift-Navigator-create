@@ -30,9 +30,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
- * Learn before the boss (Luc's rule of 26 December 2026): the last room of each quarter introduces, in a simpler form and without a time
+ * Learn before the boss (the team's rule of 26 December 2026): the last room of each quarter introduces, in a simpler form and without a time
  * limit, one of the first Guardian's puzzles ({@link ArenaTrial}) or its charge into the pillars. Passing it opens the lever's alcove. No
- * text. The second Guardian's surprises are not announced (asked by Luc). Coordinates of a room: u across, v from the entrance, h above the
+ * text. The second Guardian's surprises are not announced (asked by the team). Coordinates of a room: u across, v from the entrance, h above the
  * floor.
  */
 public final class DungeonLessons {
@@ -49,7 +49,7 @@ public final class DungeonLessons {
     /** Pillars of the charge: (u, v) of the corner, two blocks per side; how many it takes to break the golem. */
     private static final int[][] PILLARS = {{-7, 3}, {6, 3}, {-7, 8}, {6, 8}};
     private static final int NEEDED = 3;
-    /** Room empty for this long: it pauses, without forgetting anything (asked by Luc, 28 December 2026). */
+    /** Room empty for this long: it pauses, without forgetting anything (asked by the team, 28 December 2026). */
     private static final int PAUSE_TICKS = 100;
     /** Series of notes abandoned for this long: it must be redone, and the song starts again. */
     private static final int SONG_IDLE = 120;

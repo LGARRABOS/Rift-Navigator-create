@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * The twenty rooms of the petrified forest dungeon, redone at Luc's request ("too simplistic"): each has its shape (nave,
+ * The twenty rooms of the petrified forest dungeon, redone at the team's request ("too simplistic"): each has its shape (nave,
  * rotunda, octagon, cross, cave), its ceiling, a large scene in the middle and its own lights. A scene is drawn in
  * coordinates turned towards a wall without a door: {@code a} towards that wall, {@code b} sideways, {@code h} in height.
  */
@@ -371,7 +371,7 @@ final class ForestRooms {
     }
 
     /**
-     * Mausoleum of the effigy ({@link DungeonTomb}): the largest room of the crypts (asked by Luc, 26 December 2026). The tomb is in the
+     * Mausoleum of the effigy ({@link DungeonTomb}): the largest room of the crypts (asked by the team, 26 December 2026). The tomb is in the
      * middle, on a grating lit from below, under a canopy with four pillars and a hanging crystal; a colossus watches it from each end. The
      * effigy and the grating do not move: the staircase of the forgotten workshop is underneath ({@link CryptArena}).
      */

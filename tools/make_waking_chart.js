@@ -1,6 +1,6 @@
 // Starting island on the waking map: node tools/make_waking_chart.js (one minute at most). To be run again when the relief or the island's village changes
 // a lot; a small change does not show, and the map corrects itself where the player goes.
-// Also writes textures/gui/waking_map/island_day|night.png: the same island up close, one pixel per block (asked by Luc: see the village when zooming in).
+// Also writes textures/gui/waking_map/island_day|night.png: the same island up close, one pixel per block (asked by the team: see the village when zooming in).
 // Writes data/therift/waking/crash_island.bin.gz: 104 x 96 cells of 8 blocks, two bytes (height, nature) as in WakingChart; the same island in all
 // worlds, so surveyed once and for all from its tiles, without waiting for the game to place them.
 'use strict';

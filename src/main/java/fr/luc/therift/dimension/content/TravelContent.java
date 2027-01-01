@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Travel in The Rift (Luc's decision of 20 December 2026): blocks of the rift gate, a 5 x 7 arch, ruined then repaired
+ * Travel in The Rift (the team's decision of 20 December 2026): blocks of the rift gate, a 5 x 7 arch, ruined then repaired
  * ({@link fr.luc.therift.dimension.world.RiftGate} places it). Models of the Blockbench thread ({@code
  * blockbench/travel}), textures under {@code textures/block/machine}. The glider and the grapple are in {@link
  * ItemContent}. Repair, power and fast travel between visited gates: later. Resources by {@code tools/make_travel.py}.

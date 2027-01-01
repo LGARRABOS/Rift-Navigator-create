@@ -1,4 +1,4 @@
-"""Effects of the first Sylvan Guardian (26 December 2026, ordered by the dungeons thread, agreed by Luc).
+"""Effects of the first Sylvan Guardian (26 December 2026, ordered by the dungeons thread, agreed by the team).
 
     python3 guardian_fx.py [repository root]      (default ../../..: the repository root)
 
@@ -7,7 +7,7 @@ Writes:
   blockbench/dungeons/effets_boss/particle/<name>_<n>.png   crystal_shard, bark_chip, sap_glow, rift_dust_puff, heart_flare
   blockbench/dungeons/effets_boss/effect/crystal_wave.png  (64 x 48, 4 stacked frames, tileable left and right)
   blockbench/dungeons/effets_boss/effect/crystal_shell.png (64 x 64, tileable, light facets on a black background, additive)
-  blockbench/dungeons/effets_boss/planches/*.png           sheets for Luc (blast, boulder, shards, charge, particles)
+  blockbench/dungeons/effets_boss/planches/*.png           sheets for the team (blast, boulder, shards, charge, particles)
 
 crystal_shard, sap_glow and heart_flare are very pale pink, almost white: the game tints them (pink for this Guardian,
 electric blue for the second). Pixel art: a few solid shades, no smoothed gradient, alpha 0 or 255

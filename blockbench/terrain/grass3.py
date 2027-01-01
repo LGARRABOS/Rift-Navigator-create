@@ -1,5 +1,5 @@
-"""Rift grass v3, from the texture given by Luc on 21 December 2026 (isometric render of a block,
-reference/herbe_luc_21dec.png): we pick up the top and the side (16 x 16) from the render, remove the shading of the sides,
+"""Rift grass v3, from the texture given by the team on 21 December 2026 (isometric render of a block,
+reference/herbe_21dec.png): we pick up the top and the side (16 x 16) from the render, remove the shading of the sides,
 reduce to a clean palette, then make variants.
 
 python3 -I -B blockbench/terrain/grass3.py -> variantes_v3/<id>_top.png, <id>_side.png, planche_herbe_v3.png
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'machines'))
 from blockmodel import Model, render, board
 
 OUT = os.path.join(HERE, 'variantes_v3')
-REF = np.array(Image.open(os.path.join(HERE, 'reference', 'herbe_luc_21dec.png')).convert('RGB')).astype(float)
+REF = np.array(Image.open(os.path.join(HERE, 'reference', 'herbe_21dec.png')).convert('RGB')).astype(float)
 DIRT = np.array(Image.open(os.path.join(HERE, 'textures', 'terre_de_faille.png')).convert('RGB'))
 T, L, R, F, D = map(np.array, ([150, 2.], [16, 68.], [284, 68.], [150, 134.], [0, 163.]))
 
@@ -59,7 +59,7 @@ def sparkles(t, cols, n, seed):
 
 
 def on_rift_dirt(top, side):
-    """Side: Luc's grass border (green/blue pixels) laid on the mod's rift dirt."""
+    """Side: the team's grass border (green/blue pixels) laid on the mod's rift dirt."""
     s = DIRT.copy()
     green = side[:, :, 1].astype(int) > side[:, :, 0].astype(int) + 8
     s[green] = side[green]

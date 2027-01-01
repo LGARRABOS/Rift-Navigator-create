@@ -12,9 +12,9 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Leaning crystal spire of the crystal fields (biome identity approved by Luc on 21 December 2026): column of cyan or
+ * Leaning crystal spire of the crystal fields (biome identity approved by the team on 21 December 2026): column of cyan or
  * magenta crystal 22 to 40 blocks tall, which tapers and leans. Rooted 3 blocks into the ground. Refused if another
- * crystal is less than 7 blocks away (asked by Luc on 22 December 2026: spires were growing on other spires); offset
+ * crystal is less than 7 blocks away (asked by the team on 22 December 2026: spires were growing on other spires); offset
  * limited to 7 blocks so that it does not look like an arch.
  */
 public final class CrystalSpireFeature extends Feature<NoneFeatureConfiguration> {
@@ -38,7 +38,7 @@ public final class CrystalSpireFeature extends Feature<NoneFeatureConfiguration>
         final double lean = Math.min(7.0, height * (0.08 + random.nextDouble() * 0.17));
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         // anchored foot: each column of the foot must find the ground at most 4 blocks below the surface (edge of a step
-        // or canyon: otherwise part of the foot hung; Luc's feedback of 22 December 2026), and the foot goes down to it
+        // or canyon: otherwise part of the foot hung; the team's feedback of 22 December 2026), and the foot goes down to it
         final double base = radius + 0.45;
         final int rb = Mth.ceil(base);
         final int[] depth = new int[(2 * rb + 1) * (2 * rb + 1)];

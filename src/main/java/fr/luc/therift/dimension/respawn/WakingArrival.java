@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Where one arrives in front of a waking stone, through the map or after a death (asked by Luc, 31 December 2026: have room, without being
+ * Where one arrives in front of a waking stone, through the map or after a death (asked by the team, 31 December 2026: have room, without being
  * stuck to a wall). Minecraft took the first free cell against the stone, so often the back of an alcove. Here we search on foot, from the
  * stone, for the clearest cell, two or three blocks from it, then turn the player towards the open space.
  */

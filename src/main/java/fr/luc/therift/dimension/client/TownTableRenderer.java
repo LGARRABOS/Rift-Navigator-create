@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 /**
- * The town in relief on the council table (Luc, 31 December 2026): one cell = 2 x 2 blocks, uploaded once to the graphics card from {@code
+ * The town in relief on the council table (the team, 31 December 2026): one cell = 2 x 2 blocks, uploaded once to the graphics card from {@code
  * textures/gui/town/relief_*.png} ({@code tools/village/relief.js}). The targeted quarter lights up, and a click opens it in the town screen.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)

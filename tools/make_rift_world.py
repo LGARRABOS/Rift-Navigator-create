@@ -68,7 +68,7 @@ DIMENSION_TYPE = {
     'effects': NS + ':rift',
 }
 
-# Biomes (Luc's decision of 21 December 2026): all ordinary islands are floating reefs; the petrified
+# Biomes (the team's decision of 21 December 2026): all ordinary islands are floating reefs; the petrified
 # forest, the crystal fields and the abyss are very large islands (~800 blocks, like the crash island), one every
 # 2,048 blocks or so, biome drawn at random (GiantIslands.java).
 DIMENSION = {
@@ -160,10 +160,10 @@ def ref(name):
 
 Y = grad(-64, 320, -64.0, 320.0)
 
-# Style A (Luc's choice of 21 December 2026, after a first version judged too close to the End): large islands
+# Style A (the team's choice of 21 December 2026, after a first version judged too close to the End): large islands
 # of 200 to 500 blocks, thick, separated by wide chasms, a few islets only near their edges.
 # Everything is in blocks: the density is min(surface - y, y - underside), positive between the two.
-# Ordinary islands brought closer (asked by Luc on 21 December 2026, to move around more easily at the start):
+# Ordinary islands brought closer (asked by the team on 21 December 2026, to move around more easily at the start):
 # lower threshold and relay islets more numerous and further from the coasts (0.2 / -0.5 / 8: 33% of land, chasms of
 # 100 to 400 blocks).
 ISLAND_LEVEL = 0.15           # threshold of the plan of the ordinary islands (higher = less land)
@@ -193,14 +193,14 @@ DENSITY = {
     # on the very large islands, mixed with the surface of GiantTerrain
     'surface': add(mul(add(100.0, mul(25.0, flat('surface_base')), ref('character_height'), mul(30.0, clamp(ref('big'), 0.0, 1.0)),
                            mul(ref('character_relief'), add(mul(20.0, flat('hills')),
-                           # mounds and peaks (asked by Luc on 22/12/2026: "lacks relief, it looks flat"),
+                           # mounds and peaks (asked by the team on 22/12/2026: "lacks relief, it looks flat"),
                            # only inside the islands
                            mul(mul(34.0, clamp(add(flat('peaks'), -0.2), 0.0, 1.0)),
                                clamp(mul(5.0, ref('big')), 0.0, 1.0))))),
                        add(1.0, mul(-1.0, ref('giant_weight')))),
                    mul(ref('giant_weight'), ref('giant_surface'))),
     # thickness: 6 blocks at the edge, up to 140 in the middle (cone-shaped underside), stalactites
-    # ; very large islands (asked by Luc on 23/12/2026: "only the centre has depth"): thick underside from the
+    # ; very large islands (asked by the team on 23/12/2026: "only the centre has depth"): thick underside from the
     # first quarter of the radius, in large lobes and spikes, on top of the central cone (0 outside the very large islands)
     'giant_under': clamp(mul(6.0, ref('giant')), 0.0, 1.0),
     # irregular bottom of the very large islands (Y 18 to 64 or so) instead of the flat cut at Y 40
@@ -264,10 +264,10 @@ def y_below(y):
                                                  'surface_depth_multiplier': 0, 'add_stone_depth': False}}
 
 
-# Identity of the biomes (illustrations approved by Luc on 21 December 2026; they take precedence over earlier choices):
+# Identity of the biomes (illustrations approved by the team on 21 December 2026; they take precedence over earlier choices):
 # reefs = golden moss on rift dirt, mossy underside; forest = ash (ash gravel in patches) on
 # slate; fields = crystal sand on sandstone, rock in pink / white / mauve strata of 3 blocks; abyss = abyss
-# moss (veined in patches) on abyss stone, glowing cracked stone in patches. Luc's rift grass
+# moss (veined in patches) on abyss stone, glowing cracked stone in patches. The team's rift grass
 # stays the ground of the crash island, the village and the ordinary islands (rift_isles, default rule).
 GOLDEN_MOSS = block('golden_moss_block')
 SLATE = block('rift_slate', axis='y')
@@ -283,7 +283,7 @@ SURFACE_RULE = {'type': 'minecraft:sequence', 'sequence': [
     cond(biome_is('rift_reefs'), {'type': 'minecraft:sequence', 'sequence': [
         cond(depth('ceiling', False, 2), res(MOSSY)),
         cond(STEEP, cond(depth('floor', True), res(MOSSY))),
-        # old seabed (Luc's decisions of 27/12/2026): reef sandstone under the soil; shores and seas: ReefSea
+        # old seabed (the team's decisions of 27/12/2026): reef sandstone under the soil; shores and seas: ReefSea
         cond(depth('floor'), res(GOLDEN_MOSS)), cond(depth('floor', False, 2), res(DIRT)),
         cond(depth('floor', False, 7), res(block('reef_sandstone')))]}),
     cond(biome_is('petrified_forest'), {'type': 'minecraft:sequence', 'sequence': [
@@ -407,7 +407,7 @@ def patch(state, tries=32, spread=7, yspread=3, on=None):
     preds = [{'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:air'},
              {'type': 'minecraft:would_survive', 'state': state}]
     if on:
-        # carpet: a carpet holds on anything, even on grass; we require the right ground below (seen by Luc)
+        # carpet: a carpet holds on anything, even on grass; we require the right ground below (seen by the team)
         preds.append({'type': 'minecraft:matching_blocks', 'offset': [0, -1, 0], 'blocks': [NS + ':' + b for b in on]})
     return {'tries': tries, 'xz_spread': spread, 'y_spread': yspread, 'feature': {
         'feature': {'type': 'minecraft:simple_block', 'config': {'to_place': simple(state)}},
@@ -457,7 +457,7 @@ configured['bone_tree'] = {'type': 'minecraft:tree', 'config': tree(
 configured['giant_petrified_tree'] = {'type': 'minecraft:tree', 'config': tree(
     'petrified_log', block('crystal_leaves', distance=7, persistent=False, waterlogged=False),
     # 2 x 2 trunk with branches, tight crystal tufts at the end of the branches and at the top (before: scattered crystal
-    # blocks floating far from the trunk, seen in game by Luc on 22/12/2026)
+    # blocks floating far from the trunk, seen in game by the team on 22/12/2026)
     {'type': 'minecraft:mega_jungle_trunk_placer', 'base_height': 22, 'height_rand_a': 6, 'height_rand_b': 4},
     {'type': 'minecraft:jungle_foliage_placer', 'radius': 2, 'offset': 0, 'height': 2},
     {'type': 'minecraft:two_layers_feature_size', 'limit': 1, 'lower_size': 1, 'upper_size': 2}, ASH)}
@@ -510,7 +510,7 @@ add_feature('lakes', feature('rift_water_lake', 'minecraft:lake',
 add_feature('local_modifications', feature('crystal_boulder', 'minecraft:forest_rock',
                                            {'state': block('rift_crystal_block')}, surface(2)), C)
 
-# Ores per island, according to difficulty (asked by Luc on 22/12/2026: a progression curve). Chosen order:
+# Ores per island, according to difficulty (asked by the team on 22/12/2026: a progression curve). Chosen order:
 # ordinary islands (start: fuel, iron, copper, zinc for Create) < reefs (gold, lapis) < petrified forest
 # (redstone, a lot of iron) < crystal fields (lapis, gold, first rich rift ore) < abyss (rich rift ore in large
 # veins, gold, redstone). Number of veins per chunk, 0 = absent from the biome.
@@ -528,11 +528,11 @@ ORE_COUNTS = {
     'rich_rift_ore':     (0, 0, 0, 3, 8),
 }
 ORE_BIOMES = (I, R, P, C, A)
-# Visible veins (asked by Luc on 22/12/2026: ores in the caves and on the contours of the islands): a share
+# Visible veins (asked by the team on 22/12/2026: ores in the caves and on the contours of the islands): a share
 # of the veins is placed against the air by therift:exposed_ore (walls, ceilings and floors of the caves, cliffs, underside of the
 # islands), the rest hidden in the rock. The early ores are exposed over the whole height of the islands, the others
 # lower down (lower half and underside of the islands).
-ORE_EXPOSED_SHARE = 0.3  # 0.65 on 22/12: too much ore in the caves (Luc, 23/12)
+ORE_EXPOSED_SHARE = 0.3  # 0.65 on 22/12: too much ore in the caves (the team, 23/12)
 ORE_TOTAL_GIANT = 0.42  # giant islands: more caves, therefore more walls
 ORE_TOTAL = 0.55  # all the veins x 0.55 (same request; measured: 12-18 visible blocks per chunk)
 ORE_EXPOSED_TRIES = 1.6  # more attempts than wanted veins: about one attempt in three finds no air
@@ -556,7 +556,7 @@ for name, counts in ORE_COUNTS.items():
 add_feature('underground_ores', feature('ore_rich_rift_extra', 'minecraft:ore', ore(block('rich_rift_ore'), 8),
                                         uniform_height(6), 'ore_rich_rift_extra'), A)
 
-# Springboard clouds: therift:rift_cloud, never level with the ground nor against a relief (Luc, 29/12). A minecraft:ore vein is
+# Springboard clouds: therift:rift_cloud, never level with the ground nor against a relief (the team, 29/12). A minecraft:ore vein is
 # placed only if its bottom is under the surface: all the clouds were therefore stuck to the terrain.
 CLOUD_CLEARANCE = 14  # air between the ground and the bottom of the cloud
 CLOUD_LAND, CLOUD_VOID = 0.24, 0.18  # share of the attempts kept above land and void: 18 to 29 clouds per 256 x 256, as before
@@ -599,7 +599,7 @@ configured['crystal_spire'] = {'type': f'{NS}:crystal_spire', 'config': {}}
 add_feature('vegetal_decoration', feature('crystal_spire', f'{NS}:crystal_spire', {}, [
     {'type': 'minecraft:noise_threshold_count', 'noise_level': 0.1, 'below_noise': 0, 'above_noise': 3},
     {'type': 'minecraft:in_square'}, {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR'}]), C)
-# geodes refused if one of their centres is in air or water (shells floating at the edge of the steps, seen by Luc
+# geodes refused if one of their centres is in air or water (shells floating at the edge of the steps, seen by the team
 # on 22/12/2026); partly open when they touch the surface
 write('tags/block/geode_invalid_blocks.json', {'values': ['#minecraft:geode_invalid_blocks', 'minecraft:air',
                                                           NS + ':rift_water']})
@@ -625,7 +625,7 @@ GEODE = {
 add_feature('local_modifications', feature('crystal_geode', 'minecraft:geode', GEODE,
                                            surface(1, 'OCEAN_FLOOR_WG', rarity=2) +
                                            # buried (6 to 9 below the surface): only the top opens; any closer, the shell
-                                           # came out of the side of the steps and seemed to float (seen by Luc on 22/12/2026)
+                                           # came out of the side of the steps and seemed to float (seen by the team on 22/12/2026)
                                            [{'type': 'minecraft:random_offset', 'xz_spread': 0,
                                              'y_spread': {'type': 'minecraft:uniform', 'min_inclusive': -9,
                                                           'max_inclusive': -6}},
@@ -635,7 +635,7 @@ add_feature('local_modifications', feature('crystal_geode', 'minecraft:geode', G
                                                 'type': 'minecraft:all_of', 'predicates': [
                                                     {'type': 'minecraft:solid', 'offset': [dx, -6, dz]}
                                                     for dx in (0, 6, 12) for dz in (0, 6, 12)]}}]), C)
-# Ruins (RuinFeature, asked by Luc on 22/12/2026): materials of the biome; cracked dungeon bricks on the
+# Ruins (RuinFeature, asked by the team on 22/12/2026): materials of the biome; cracked dungeon bricks on the
 # dungeon islands, like collapsed outposts
 def weighted(*pairs):
     return {'type': 'minecraft:weighted_state_provider',
@@ -664,7 +664,7 @@ RUINS = {
               simple(block('abyss_dungeon_pillar', axis='y')),
               weighted((block('abyss_dungeon_paving'), 2), (block('cracked_abyss_stone'), 1))),
 }
-# The ruins are structures (RuinStructure, asked by Luc on 22/12/2026: to find them with /locate structure):
+# The ruins are structures (RuinStructure, asked by the team on 22/12/2026: to find them with /locate structure):
 # one structure per type and per biome, worldgen/structure/ruin_<biome>_<type>, and a single structure_set per biome
 # (ruins_<biome>, random_spread: one attempt per cell of spacing x spacing chunks, type drawn by weight; if the
 # drawn type refuses the place, Minecraft tries the others). A single draw per cell: two ruins are never placed
@@ -683,7 +683,7 @@ for rname, (rbiomes, rarity, wall, pillar, floor) in RUINS.items():
                                 {'ruin': 'common', 'materials': {'wall': wall, 'pillar': pillar, 'floor': floor}},
                                 COMMON_RUIN_WEIGHT[rb]))
 
-# Ruins specific to each biome (BiomeRuinFeature, asked by Luc on 22/12/2026: "various ruins to make the biomes more
+# Ruins specific to each biome (BiomeRuinFeature, asked by the team on 22/12/2026: "various ruins to make the biomes more
 # alive and unique"). They are structures (see above): type and loot table in their JSON,
 # weight in the biome's structure_set (tuned on zones of 512 x 512, seed 2026).
 BIOME_RUINS = [
@@ -786,16 +786,16 @@ for lname, entries in RUIN_LOOT.items():
                   {'rolls': 1, 'entries': [{'type': 'minecraft:empty', 'weight': 3},
                                            {'type': 'minecraft:loot_table', 'value': f'{NS}:chests/ruin', 'weight': 1}]}]})
 
-# Natural stone arches (StoneArchFeature; asked by Luc on 27/12/2026: nine shapes, stones and plants of each
+# Natural stone arches (StoneArchFeature; asked by the team on 27/12/2026: nine shapes, stones and plants of each
 # biome), as rare as before ("way too many" at 2 in the reefs). The draw is made in Java: share of candidate
-# chunks (reefs: three times fewer, between two trials judged too busy then too light by Luc), and never two neighbouring chunks; the arch can still be refused for lack of room.
+# chunks (reefs: three times fewer, between two trials judged too busy then too light by the team), and never two neighbouring chunks; the arch can still be refused for lack of room.
 ARCHES = {I: ('isles', 0.22), R: ('reefs', 0.065), P: ('forest', 0.13), C: ('crystal', 0.22), A: ('abyss', 0.18)}
 for b, (style, chance) in ARCHES.items():
     add_feature('local_modifications', feature(f'stone_arch_{style}', f'{NS}:stone_arch', {'style': style, 'chance': chance},
                                                surface(1, 'OCEAN_FLOOR_WG')), b)
 
 
-# Micro-islands (MicroIslandFeature, asked by Luc on 23/12/2026: islets between the large islands, at varied
+# Micro-islands (MicroIslandFeature, asked by the team on 23/12/2026: islets between the large islands, at varied
 # heights, to cross with grapple and glider; then "way too many, and they look too much alike"). Placed in
 # chains of 2 to 5 (cells of 40 blocks, a share chain_chance carries a chain, height and slope drawn from the seed),
 # eight shapes drawn in Java (drop, table, needle, ring, twins with a bridge, tilted, rocks, hollow with a
@@ -855,7 +855,7 @@ add_feature('local_modifications', feature('fallen_trunk', f'{NS}:fallen_trunk',
 add_feature('local_modifications', feature('terraced_pools', f'{NS}:terraced_pools', {},
                                            surface(1, 'OCEAN_FLOOR_WG', rarity=10)), R)
 add_feature('top_layer_modification', feature('chasm_rim', f'{NS}:chasm_rim', {}, []), A)
-# Petrified forest: layers of ash in dunes and in heaps against the obstacles (AshDunesFeature, asked by Luc on 27/12/2026)
+# Petrified forest: layers of ash in dunes and in heaps against the obstacles (AshDunesFeature, asked by the team on 27/12/2026)
 add_feature('top_layer_modification', feature('ash_dunes', f'{NS}:ash_dunes', {}, []), P)
 
 
@@ -925,7 +925,7 @@ BIOMES = {
 
 
 # Music per biome (sound of tools/make_sounds.py; vanilla delays, in ticks). Tracks by Scott Buckley, CC BY 4.0,
-# credits in CREDITS.md (Luc's decision of 21 December 2026).
+# credits in CREDITS.md (the team's decision of 21 December 2026).
 MUSIC = {
     'abyss': f'{NS}:dimension.music.abyss',
     'crash_island': f'{NS}:dimension.music.crash_island',
@@ -934,7 +934,7 @@ MUSIC = {
 }
 
 
-# Cave networks in the islands (asked by Luc on 22/12/2026: islands to explore): Minecraft's cave carvers
+# Cave networks in the islands (asked by the team on 22/12/2026: islands to explore): Minecraft's cave carvers
 # limited to the height of the islands, which dig only the rock and ground of The Rift (tag
 # therift:carver_replaceable). More caves in the giant islands, which are thick; none on the crash island.
 def cave(probability, y_scale_max=0.9, radius=(0.7, 1.4), y_min=ISLAND_MIN + 6):
@@ -951,7 +951,7 @@ def cave(probability, y_scale_max=0.9, radius=(0.7, 1.4), y_min=ISLAND_MIN + 6):
         'floor_level': {'type': 'minecraft:uniform', 'min_inclusive': -1.0, 'max_exclusive': -0.4}}}
 
 
-# more caves (asked by Luc on 23/12/2026): raised probabilities (0.12 and 0.22 before), and large
+# more caves (asked by the team on 23/12/2026): raised probabilities (0.12 and 0.22 before), and large
 # halls in the very large islands (rift_halls), high enough not to pierce their underside
 CARVERS = {'rift_caves': cave(0.32), 'rift_caves_giant': cave(0.38, 1.0, (0.9, 1.8)),
            'rift_halls': cave(0.07, 0.75, (2.2, 3.4), ISLAND_MIN + 26)}
@@ -966,13 +966,13 @@ CARVER_REPLACEABLE = ['riftstone', 'abyss_stone', 'rift_dirt', 'rift_grass_block
 # Creatures per biome (dimension/entity/RiftCreatures): category, creature, weight, minimum and maximum group. The sky
 # whale has its own rule (SkyWhale). The crash island has only peaceful creatures.
 SPAWNS = {
-    # crash island: only what flies (asked by Luc on 22 December 2026)
+    # crash island: only what flies (asked by the team on 22 December 2026)
     'crash_island': [('creature', 'rift_ray', 6, 1, 2), ('creature', 'cloud_bird', 4, 1, 2), ('ambient', 'rift_firefly', 8, 2, 4),
                      ('ambient', 'prism_moth', 5, 2, 3), ('ambient', 'isle_glider', 3, 1, 1)],
     'rift_isles': [('creature', 'rift_gleaner', 10, 2, 4), ('creature', 'cloud_bird', 6, 1, 3), ('creature', 'rift_ray', 2, 1, 2),
                    ('ambient', 'rift_firefly', 10, 2, 5), ('ambient', 'prism_moth', 5, 2, 3), ('ambient', 'isle_glider', 3, 1, 1),
                    ('water_ambient', 'rift_fish', 10, 2, 3)],
-    # old seabed: its own seven creatures, plus the ray and the sky whale (Luc, 27 December 2026)
+    # old seabed: its own seven creatures, plus the ray and the sky whale (the team, 27 December 2026)
     'rift_reefs': [('creature', 'tide_grazer', 10, 2, 4), ('creature', 'mist_seahorse', 5, 1, 2), ('creature', 'coralback_turtle', 4, 1, 1),
                    ('creature', 'rift_ray', 3, 1, 2), ('ambient', 'air_minnow', 10, 5, 9), ('water_creature', 'rift_moray', 10, 1, 1),
                    ('water_ambient', 'reef_angelfish', 10, 2, 4), ('water_ambient', 'lantern_jelly', 7, 1, 3)],

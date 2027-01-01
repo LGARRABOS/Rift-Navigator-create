@@ -1,6 +1,6 @@
 # Resources of The Rift's items (ItemContent): icons, models, worn armour textures, tags, recipes, languages.
-# Icons: blockbench/items/textures (planche_objets_v1 approved by Luc on 20 December 2026; the PNGs are authoritative).
-# Worn armour: blockbench/armor (armor.py, provisional until Luc approves it).
+# Icons: blockbench/items/textures (planche_objets_v1 approved by the team on 20 December 2026; the PNGs are authoritative).
+# Worn armour: blockbench/armor (armor.py, provisional until the team approves it).
 # Run from the root: python -I tools/make_items.py
 import json
 import shutil
@@ -29,7 +29,7 @@ SIMPLE = {  # source -> identifier, English name
     "coeur_de_la_faille": ("rift_heart", "Heart of the Rift"),
     "balise_de_retour": ("return_beacon", "Return Beacon"),
     "plan": ("blueprint", "Blueprint"),
-    # travel (Luc's decision of 20 December 2026, concept rift_deplacements_v1)
+    # travel (the team's decision of 20 December 2026, concept rift_deplacements_v1)
     "plat_de_fruits": ("fruit_platter", "Fruit Platter"),
     "planeur_de_faille": ("rift_glider", "Rift Glider"),
     "grappin_de_faille": ("rift_grapple", "Rift Grapple"),

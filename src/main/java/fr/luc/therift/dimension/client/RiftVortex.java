@@ -5,8 +5,8 @@ import net.minecraft.util.Mth;
 /**
  * Drawing of a crossing's vortex ({@link RiftPassage}): the earlier tunnel of blue-grey smoke, dark at the edges, with its purple and pink
  * clouds towards the far end and its lightning, but drawn with real, smooth cloud images instead of a gradient between a few points (which
- * made saw teeth and facets). Asked by Luc, 28 December 2026: "keep the idea, but cleaner". The world you are going to is the very end of
- * the tunnel, visible from the start and caught in the clouds (Luc, 31 December 2026: "the inside directly embedded in the background");
+ * made saw teeth and facets). Asked by the team, 28 December 2026: "keep the idea, but cleaner". The world you are going to is the very end of
+ * the tunnel, visible from the start and caught in the clouds (the team, 31 December 2026: "the inside directly embedded in the background");
  * before, a rift opened at the end.
  * <p>The depth {@code l} is a logarithm: the radius is {@code reach * exp(-l)}. The clouds thus keep the same fineness from edge to end.
  * The images are computed once ({@link #image}); this class does not touch the rendering engine, {@link Canvas} receives quads.

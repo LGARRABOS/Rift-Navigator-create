@@ -26,7 +26,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Docking to a connector anchor (milestone 4c, asked by Luc). The ship must carry a rift connector ({@link
+ * Docking to a connector anchor (milestone 4c, asked by the team). The ship must carry a rift connector ({@link
  * RiftConnectorBlockEntity}, without redstone): it is its jump connector. On arrival, it is turned and placed so that
  * this connector is one block from the front face of the anchor (the arms bridge the gap), then the fixed constraint is
  * created at once. On departure, a jump undocks the ship from everything its connectors are docked to; the ships docked
@@ -37,7 +37,7 @@ public final class ConnectorDocking {
     /** Distance between the centres of the two docked connectors (a one-block gap, bridged by the arms), in blocks. */
     public static final double DOCK_DISTANCE = 1.0 + RiftConnectorBlockEntity.GAP;
     /**
-     * Animated approach (Luc, 8 December 2026): the ship leaves the rift at this distance from its docking place, in
+     * Animated approach (the team, 8 December 2026): the ship leaves the rift at this distance from its docking place, in
      * line with the anchor, then moves forward to it and docks. If the corridor is not free, it arrives docked.
      */
     public static final double APPROACH_DISTANCE = 6.0;
@@ -67,7 +67,7 @@ public final class ConnectorDocking {
         }
 
         /**
-         * Arrival rift: behind the ship coming out of it (side opposite the anchor), turned towards the anchor. Luc, 8
+         * Arrival rift: behind the ship coming out of it (side opposite the anchor), turned towards the anchor. The team, 8
          * December 2026: it opened between the ship and the anchor, so in front of it.
          */
         public Vec3 riftCenter() {

@@ -10,7 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Area attacks of bosses: they also hurt the small monsters of the arena, without these turning against the boss (asked by Luc, 28
+ * Area attacks of bosses: they also hurt the small monsters of the arena, without these turning against the boss (asked by the team, 28
  * December 2026). To be reused for each coming boss.
  */
 final class BossBlow {

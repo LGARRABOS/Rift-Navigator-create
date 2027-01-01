@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 
 /**
- * Large volumetric fire (Luc, 28 December 2026): twenty shapes of small cubes, read from the slices of {@code blockbench/temple/foyer/hearth_fire.bbmodel}
+ * Large volumetric fire (the team, 28 December 2026): twenty shapes of small cubes, read from the slices of {@code blockbench/temple/foyer/hearth_fire.bbmodel}
  * (nave) and {@code autel/altar_fire.bbmodel} (summit), uploaded to the graphics card once, then drawn as they are. The shape is fixed in the world: you can
  * walk around it or look at it from above.
  */

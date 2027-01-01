@@ -37,7 +37,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Wood of The Rift (milestone 6, textures approved by Luc on 20 December 2026, {@code blockbench/wood}): four species.
+ * Wood of The Rift (milestone 6, textures approved by the team on 20 December 2026, {@code blockbench/wood}): four species.
  * Rift wood ({@code rift_*}) and petrified forest ({@code petrified_log}, {@code crystal_*}), decorative; mist wood
  * ({@code mist_*}) and dusk wood ({@code dusk_*}), for building. Resources: {@code tools/make_wood.py}. Trees of the
  * saplings: {@code data/therift/worldgen/configured_feature/<species>_tree.json}.

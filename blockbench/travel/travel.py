@@ -1,4 +1,4 @@
-"""Models of The Rift's means of travel (concept approved by Luc on 20 December 2026, rift_deplacements_v1).
+"""Models of The Rift's means of travel (concept approved by the team on 20 December 2026, rift_deplacements_v1).
 
 python3 -I -B blockbench/travel/travel.py -> models/, bbmodel/, textures/, rendus/, planche_deplacements_v1.png
 Reuses the tool of blockbench/machines (blockmodel.py, textures_gen.py).
@@ -246,7 +246,7 @@ def main():
     keep = set()
     for m in MODELS.values():
         if m.name.startswith('pose_') or m.name in ('rift_glider_worn', 'rift_grapple', 'rift_grapple_hook'):
-            continue   # grapple: v5, files made in another thread; glider: v2 in glider2.py (v1 refused by Luc on 20 December 2026)
+            continue   # grapple: v5, files made in another thread; glider: v2 in glider2.py (v1 refused by the team on 20 December 2026)
         save(m, HERE)
         keep |= set(m.used())
     for k in keep:

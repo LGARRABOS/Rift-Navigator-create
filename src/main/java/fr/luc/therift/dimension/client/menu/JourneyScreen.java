@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec2;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Advancement screen of The Rift (asked by Luc, 29 December 2026): the adventure is a map of places, each opening its page with its advancements; the other
+ * Advancement screen of The Rift (asked by the team, 29 December 2026): the adventure is a map of places, each opening its page with its advancements; the other
  * two tabs have a single page. Everything is placed in a 1920 x 1080 frame scaled to the window, in real pixels: Minecraft's interface size changes nothing.
  * Content: {@link Journey}. The advancements themselves remain Minecraft's.
  */
@@ -102,7 +102,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
 
     // ------------------------------------------------------------------ advancements
 
-    /** Before the first entry into The Rift, only the navigation is played: the other pages do not exist yet (asked by Luc). */
+    /** Before the first entry into The Rift, only the navigation is played: the other pages do not exist yet (asked by the team). */
     private List<Journey.Tab> tabs() {
         return RiftWorld.isRift(minecraft.player.level()) || Journey.done(progress.get(TheRift.id("adventure/root"))) ? journey.tabs
                 : journey.tabs.stream().filter(t -> t.id.equals("navigation")).toList();

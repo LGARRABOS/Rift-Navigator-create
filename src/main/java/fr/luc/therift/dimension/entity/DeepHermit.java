@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Deep Hermit, rematch in the cistern: its shell is a bronze bell. Only the four great bells of the room stun it, when it is near
  * them. At 70% the cistern fills; below 35% it takes three strikes, and a whirlpool sweeps towards it those no column shelters. Its
- * attacks are discovered during the fight (Luc's choice).
+ * attacks are discovered during the fight (the team's choice).
  */
 public final class DeepHermit extends HermitBoss {
     private static final float[] ENDS = {0.7f, 0.35f};

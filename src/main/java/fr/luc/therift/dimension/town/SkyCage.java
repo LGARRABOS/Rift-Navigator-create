@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * The challenge of the sky, part of the end-game quest of the town (Luc, January 1st, 2027): Anton Sorel hangs in a cage under a high islet, off the
+ * The challenge of the sky, part of the end-game quest of the town (the team, January 1st, 2027): Anton Sorel hangs in a cage under a high islet, off the
  * starting island. Stepping rocks lead up to it, out of reach of a jump: grapple and glider. The game builds all of it in empty air once the captain is
  * free, in any world, explored or not; nothing that stands is ever replaced.
  */

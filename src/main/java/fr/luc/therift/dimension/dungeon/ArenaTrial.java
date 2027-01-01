@@ -35,10 +35,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Puzzle of a side room of the arena (asked by Luc on 24 December 2026): as long as it is not solved, the Guardian is immortal and raises mini golems. Three
+ * Puzzle of a side room of the arena (asked by the team on 24 December 2026): as long as it is not solved, the Guardian is immortal and raises mini golems. Three
  * puzzles, one per room, never the same twice in a fight: singing crystals (replay five notes), broken conduit (link two crystals on a panel of twenty pieces,
  * {@link PipeGrid}), steles (copy the fresco, each one the symbol it faces; one stele drags the next along). Made harder at his request. The solution is never
- * shown (asked by Luc, 28 December 2026); an abandoned series of notes must be redone, and the song starts again. Time is counted ({@link #LIMIT_TICKS}, shown
+ * shown (asked by the team, 28 December 2026); an abandoned series of notes must be redone, and the song starts again. Time is counted ({@link #LIMIT_TICKS}, shown
  * by a bar): past that delay, the room throws its occupants back into the arena and closes; the Guardian regains health and resumes the fight, and a puzzle
  * will await it again at the same threshold.
  */

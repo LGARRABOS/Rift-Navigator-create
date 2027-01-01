@@ -1,4 +1,4 @@
-const fs=require('fs'),{decode,encode}=require('./rendu.js');const AS='C:/Users/garra/Desktop/Rift-Navigator-create/src/main/resources/assets/therift/';
+const fs=require('fs'),{decode,encode}=require('./rendu.js');const AS=(require('os').homedir()+'/Desktop/Rift-Navigator-create/src/main/resources/assets/therift/');
 const TF=decode(fs.readFileSync(AS+'textures/font/title.png')),MF=decode(fs.readFileSync('../rift-standalone-outils/ecrans/ascii.png'));
 const h2=(x,y)=>{let h=Math.imul((x|0)*374761393+(y|0)*668265263|0,1274126177);h^=h>>>15;return(h>>>0)/4294967296};
 const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j);return(h2(i,j)*(1-u)+h2(i+1,j)*u)*(1-v)+(h2(i,j+1)*(1-u)+h2(i+1,j+1)*u)*v};

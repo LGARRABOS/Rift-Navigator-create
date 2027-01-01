@@ -69,7 +69,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Advancements of the mod (29 December 2026, journey approved by Luc): data and texts written by {@code tools/make_advancements.py}, game
+ * Advancements of the mod (29 December 2026, journey approved by the team): data and texts written by {@code tools/make_advancements.py}, game
  * moments announced by {@link #award}. An advancement earned during a cutscene or while the eye is speaking waits for it to end.
  * <p> New advancement: add it to the script, then call {@code award(player, "tab/name")} in the right place.
  */
@@ -380,7 +380,7 @@ public final class Milestones {
 
     // ------------------------------------------------------------------ place in the tree
 
-    /** Minecraft lays out the tree by itself; we impose the journey approved by Luc (a main line, branches around it). */
+    /** Minecraft lays out the tree by itself; we impose the journey approved by the team (a main line, branches around it). */
     private static void layout(MinecraftServer server) {
         try (Reader in = server.getResourceManager().openAsReader(TheRift.id("advancement_layout.json"))) {
             for (Map.Entry<String, JsonElement> place : JsonParser.parseReader(in).getAsJsonObject().entrySet()) {

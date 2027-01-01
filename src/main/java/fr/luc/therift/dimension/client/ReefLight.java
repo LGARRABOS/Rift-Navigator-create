@@ -12,7 +12,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.joml.Vector3f;
 
 /**
- * Bright light of the reefs (Luc, 27 December 2026: the brighter look of his pictures "fits the mood of the biome better"): pale mauve sky
+ * Bright light of the reefs (the team, 27 December 2026: the brighter look of their pictures "fits the mood of the biome better"): pale mauve sky
  * and fog, soft shadows. Only in the calm phase and without a storm, only if the camera is in the reefs; two seconds to go from one light
  * to the other.
  */

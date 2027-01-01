@@ -13,7 +13,7 @@ public final class DimensionConfig {
     public static final String FILE = "therift-dimension-server.toml";
     public static final ModConfigSpec SPEC;
 
-    /** Disabled by default (Luc's decision: you come by airship). */
+    /** Disabled by default (the team's decision: you come by airship). */
     public static final ModConfigSpec.BooleanValue NATURAL_ENABLED;
     public static final ModConfigSpec.BooleanValue NATURAL_REQUIRE_DRAGON;
     public static final ModConfigSpec.DoubleValue NATURAL_AVERAGE_MINUTES;

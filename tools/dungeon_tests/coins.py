@@ -1,5 +1,5 @@
 import sys,re,math
-sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
+sys.path[:0]=[__import__('os').path.expanduser('~/work/rift-standalone-outils'),__import__('os').path.expanduser('~/Desktop/Rift-Navigator-create/tools/dungeon_tests')]
 from t4lib import R,ok
 cx,cz=sys.argv[1:3]; r=R(25575); E='execute in therift:rift run '
 w=lambda x,y,z:tuple(map(int,re.search(r'(-?\d+) (-?\d+) (-?\d+)',r(f'execute in therift:rift positioned {cx} 100 {cz} run dbot local {x} {y} {z}')).groups()))

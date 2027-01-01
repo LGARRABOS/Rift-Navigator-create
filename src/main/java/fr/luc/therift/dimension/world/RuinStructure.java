@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
- * Ruins of The Rift as real structures (asked by Luc on 22 December 2026: find them with {@code /locate structure}, for
+ * Ruins of The Rift as real structures (asked by the team on 22 December 2026: find them with {@code /locate structure}, for
  * example {@code /locate structure #therift:ruins}). One structure per type of ruin ({@code
  * worldgen/structure/ruin_<biome>_<type>}, written by make_rift_world.py, with their {@code structure_set} and the tags
  * {@code therift:ruins} and {@code therift:ruins/<biome>}). The construction stays that of the features: {@link

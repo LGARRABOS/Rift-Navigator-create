@@ -126,7 +126,7 @@ JOURNALS = [
 ]
 
 
-# Equipment handbook (asked by Luc, 24/12/2026): guaranteed in the warehouses, and at the crafting table (book + rift crystal)
+# Equipment handbook (asked by the team, 24/12/2026): guaranteed in the warehouses, and at the crafting table (book + rift crystal)
 HANDBOOK = ('Gear of the Rift', 'L\'équipement de la faille', 'Quartermaster Lind', [
     ('Tools and armour do not age here as they do at home. Three metals, three tempers. I have written down what we '
      'learned, so that nobody breaks a last pickaxe far from the colony.',

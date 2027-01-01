@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Server to client: a message from the dungeon, on its plaque ({@code client/NoticeOverlay}). Luc no longer wants Minecraft's white text
+ * Server to client: a message from the dungeon, on its plaque ({@code client/NoticeOverlay}). The team no longer wants Minecraft's white text
  * (26 December 2026). Never a combat instruction: an attack is announced in the arena ({@link ZonePayload}).
  */
 public record NoticePayload(Component text) implements CustomPacketPayload {

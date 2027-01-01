@@ -20,9 +20,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The four lesson rooms: each mechanic of the fight is shown there first, in simpler form (Luc's rule for all dungeons). A valve to
+ * The four lesson rooms: each mechanic of the fight is shown there first, in simpler form (the team's rule for all dungeons). A valve to
  * close before the water rises; five waterfalls to close in the order they flow; a ball to lure into a wall; crabs running to heal in
- * shells. No text says what to do, and nothing shows the answer. Empty room: it waits in the state it was left in (asked by Luc, 28
+ * shells. No text says what to do, and nothing shows the answer. Empty room: it waits in the state it was left in (asked by the team, 28
  * December 2026); another player coming in changes nothing.
  */
 public final class ReefLessons {

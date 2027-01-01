@@ -1,5 +1,5 @@
 import sys,time,re
-sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
+sys.path.insert(0,__import__('os').path.expanduser('~/work/rift-standalone-outils'))
 from t4lib import R
 r=R(25575); E='execute in therift:rift run '
 def w(x,y,z): return re.search(r'(-?\d+ -?\d+ -?\d+)',r(f'execute in therift:rift positioned -696 100 -3064 run dbot local {x} {y} {z}')).group(1)

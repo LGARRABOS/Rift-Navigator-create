@@ -1,6 +1,6 @@
 """The eye speaks: monsters back away; grapple disabled in a dungeon. usage: t49.py <cx> <cz>"""
 import re,sys,time
-sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
+sys.path[:0]=[__import__('os').path.expanduser('~/work/rift-standalone-outils')]
 from t4lib import R
 X,Z=map(int,sys.argv[1:3]); r=R(25575); D='execute in therift:rift '; IN=D+f'positioned {X} 100 {Z} run '
 def local(x,y,z): return re.search(r'(-?\d+ -?\d+ -?\d+)',r(IN+f'dbot local {x} {y} {z}'))[1]

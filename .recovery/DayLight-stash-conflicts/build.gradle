@@ -120,7 +120,7 @@ neoForge {
         client {
             client()
             gameDirectory = project.file('run')
-            // 12 Go (demande de Luc, PC a 32 Go) : Chunky en grand rayon (5 000) epuisait le tas par defaut (1/4 de la RAM)
+            // 12 Go (demande de l'équipe, PC a 32 Go) : Chunky en grand rayon (5 000) epuisait le tas par defaut (1/4 de la RAM)
             jvmArgument '-Xmx12G'
         }
         // Serveur dedie de test (verification que tout demarre)

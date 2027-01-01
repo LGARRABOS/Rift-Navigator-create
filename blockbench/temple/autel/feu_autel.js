@@ -1,4 +1,4 @@
-// node feu_autel.js [a|b]: great fire of the summit (Luc, 28 December 2026: the old one looked bad, it swelled wider than the altar).
+// node feu_autel.js [a|b]: great fire of the summit (the team, 28 December 2026: the old one looked bad, it swelled wider than the altar).
 // The foot exactly fills the nine embers (3 x 3 blocks) and nothing sticks out of it; above, separate tongues, tall and thin.
 // Same layout as foyer/feu.js: horizontal slices, here of N x N points of an eighth of a block.
 const fs = require('fs'), path = require('path');
