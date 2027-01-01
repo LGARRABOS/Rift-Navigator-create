@@ -102,6 +102,8 @@ public final class ReefDungeonContent {
     public static final DeferredBlock<WheelBlock> WHEEL = block("reef_wheel", WheelBlock::new, bronze().noOcclusion());
     /** Wheel area (31 December 2026): cogwheel, water jar used as a weight, bronze rod. */
     public static final DeferredBlock<GearBlock> GEAR = block("reef_gear", GearBlock::new, bronze().noOcclusion());
+    public static final DeferredBlock<ArrowBlock> COG_ARROW = block("reef_cog_arrow", ArrowBlock::new, bronze());
+    public static final DeferredBlock<BearingBlock> COG_BEARING = block("reef_cog_bearing", BearingBlock::new, bronze().noOcclusion());
     public static final DeferredBlock<Block> AMPHORA = block("reef_amphora", AmphoraBlock::new, bronze().sound(SoundType.DECORATED_POT).noOcclusion());
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> ROD = block("reef_rod", RodBlock::new, bronze().noOcclusion());
     /**
@@ -127,6 +129,9 @@ public final class ReefDungeonContent {
     }
 
     public static void register(IEventBus modBus) {
+        for (CogSize size : CogSize.values()) {
+            TAB_ORDER.add(size.item);
+        }
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
@@ -218,16 +223,23 @@ public final class ReefDungeonContent {
         public static final BooleanProperty TURNING = BooleanProperty.create("turning");
         /** Radius of the wheel, in blocks. */
         public static final IntegerProperty SIZE = IntegerProperty.create("size", 2, 11);
+        /** Strength of the water: the wheel turns two, then three times as fast. */
+        public static final IntegerProperty POWER = IntegerProperty.create("power", 1, 3);
 
         public WheelBlock(Properties properties) {
             super(properties);
-            registerDefaultState(defaultBlockState().setValue(TURNING, true).setValue(SIZE, 3));
+            registerDefaultState(defaultBlockState().setValue(TURNING, true).setValue(SIZE, 3).setValue(POWER, 1).setValue(WET, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             super.createBlockStateDefinition(builder);
-            builder.add(TURNING, SIZE);
+            builder.add(TURNING, SIZE, POWER, WET);
+        }
+
+        @Override
+        protected FluidState getFluidState(BlockState state) {
+            return soaked(state);
         }
 
         @Override
@@ -237,27 +249,102 @@ public final class ReefDungeonContent {
     }
 
     public static class WheelEntity extends BlockEntity {
+        /** Client only: angle already turned, when it was drawn last, current speed. */
+        public float angle, speed;
+        public double drawn;
+
         public WheelEntity(BlockPos pos, BlockState state) {
             super(WHEEL_BE.get(), pos, state);
         }
     }
 
-    /** Axle of a gear wall and the cogwheel it carries; drawn by {@code client/ReefGearRenderer}. */
-    public static class GearBlock extends Facing implements EntityBlock {
-        /** Radius of the wheel; 0, bare axle. */
-        public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, 4);
-        /** 0, stopped; 1 and 2, one direction and the other; 3, jammed: it strains. */
-        public static final IntegerProperty SPIN = IntegerProperty.create("spin", 0, 3);
+    /** Cogwheels to place on the axles of the temple, by radius in blocks. */
+    public enum CogSize {
+        SMALL, MEDIUM, LARGE;
 
-        public GearBlock(Properties properties) {
+        final net.neoforged.neoforge.registries.DeferredItem<Item> item = ITEMS.register("reef_cog_" + name().toLowerCase(java.util.Locale.ROOT),
+                () -> new Item(new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+
+        /** Radius of this cogwheel, 0 if it is something else. */
+        public static int of(net.minecraft.world.item.ItemStack stack) {
+            for (CogSize size : values()) {
+                if (stack.is(size.item.get())) {
+                    return size.ordinal() + 1;
+                }
+            }
+            return 0;
+        }
+
+        public static net.minecraft.world.item.ItemStack stack(int radius) {
+            return radius == 0 ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(values()[radius - 1].item.get());
+        }
+    }
+
+    /** Wall arrow: the way the wheel next to it must turn. */
+    public static class ArrowBlock extends Facing {
+        public static final BooleanProperty RIGHT = BooleanProperty.create("right");
+
+        public ArrowBlock(Properties properties) {
             super(properties);
-            registerDefaultState(defaultBlockState().setValue(SIZE, 3).setValue(SPIN, 0));
+            registerDefaultState(defaultBlockState().setValue(RIGHT, true));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             super.createBlockStateDefinition(builder);
-            builder.add(SIZE, SPIN);
+            builder.add(RIGHT);
+        }
+    }
+
+    /** Bearing at the end of a shaft, on the floor or on the ceiling. */
+    public static class BearingBlock extends Block {
+        public static final BooleanProperty HANGING = BlockStateProperties.HANGING;
+
+        public BearingBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(HANGING, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(HANGING);
+        }
+    }
+
+    /** Axle of a gear wall and the cogwheel it carries, or a turning shaft; drawn by {@code client/ReefGearRenderer}. */
+    public static class GearBlock extends Facing implements EntityBlock {
+        /** Radius of the wheel; 0, bare axle; 4, upright shaft. */
+        public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, 4);
+        /** 0, stopped; 1, counterclockwise for whoever faces it; 2, clockwise; 3, jammed: it strains. */
+        public static final IntegerProperty SPIN = IntegerProperty.create("spin", 0, 3);
+
+        public GearBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(SIZE, 0).setValue(SPIN, 0).setValue(WET, false));
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            if (state.getValue(SIZE) == 4) {
+                return box(3, 0, 3, 13, 16, 13);
+            }
+            return switch (state.getValue(FACING)) {
+                case SOUTH -> box(1, 1, 0, 15, 15, 9);
+                case EAST -> box(0, 1, 1, 9, 15, 15);
+                case WEST -> box(7, 1, 1, 16, 15, 15);
+                default -> box(1, 1, 7, 15, 15, 16);
+            };
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(SIZE, SPIN, WET);
+        }
+
+        @Override
+        protected FluidState getFluidState(BlockState state) {
+            return soaked(state);
         }
 
         @Override
@@ -267,6 +354,45 @@ public final class ReefDungeonContent {
     }
 
     public static class GearEntity extends BlockEntity {
+        /** Angle at world time 0, in degrees: the teeth of the wheels that mesh fall into the gaps. */
+        private float phase;
+
+        public float phase() {
+            return phase;
+        }
+
+        /** True if it changed. */
+        public boolean setPhase(float value) {
+            if (Math.abs(value - phase) < 0.01f) {
+                return false;
+            }
+            phase = value;
+            setChanged();
+            return true;
+        }
+
+        @Override
+        protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            tag.putFloat("phase", phase);
+        }
+
+        @Override
+        protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            phase = tag.getFloat("phase");
+        }
+
+        @Override
+        public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+            return saveCustomOnly(registries);
+        }
+
+        @Override
+        public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+            return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+        }
+
         public GearEntity(BlockPos pos, BlockState state) {
             super(GEAR_BE.get(), pos, state);
         }

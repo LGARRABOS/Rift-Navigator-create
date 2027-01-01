@@ -9,6 +9,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
+import team.useless.therift.dimension.content.ReefDungeonContent;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -27,6 +28,8 @@ public final class ReefPlan {
     /** Chests and their table; creatures placed when a player approaches; spawners. */
     public final Map<BlockPos, ResourceLocation> chests = new HashMap<>();
     public final Map<BlockPos, ResourceLocation> mobs = new HashMap<>();
+    /** Places of the ruined town where a creature always comes back. */
+    public final Map<BlockPos, ResourceLocation> posts = new HashMap<>();
     public final Map<BlockPos, ResourceLocation> generators = new HashMap<>();
     /** Columns of water falling into the lake: one per arch (0 to 3, in the order they dry up), then the colossus. */
     public final List<List<BlockPos>> falls = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
@@ -69,16 +72,15 @@ public final class ReefPlan {
     /** Curtains of the canal room; conduit of the lock, from bottom to top. */
     public final List<List<BlockPos>> curtains = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     public final List<BlockPos> well = new ArrayList<>();
+    /** Water falling from the ceiling of the temple of the spring into the conduit, while it fills. */
+    public final List<BlockPos> pour = new ArrayList<>();
+    /** Rooms that close on whoever walks in. */
+    final List<ReefTraps.Trap> traps = new ArrayList<>();
     /** The three basins of the lock, their valves, and the water height the mosaic shows. */
     public final List<List<BlockPos>> basins = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     public final List<BlockPos> basinValves = new ArrayList<>();
     /** Valves of the drowned room, and indicators above its grate. */
     public final List<BlockPos> diveValves = new ArrayList<>(), diveLamps = new ArrayList<>();
-    /** Temple of the lake ({@link ReefTemple}), floors in the order the lake uncovers them: valves, ceiling mouths, bell piece to take, then its place in the belfry. */
-    public final List<List<BlockPos>> templeValves = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>()), templeSpouts = List.of(new ArrayList<>(), new ArrayList<>()),
-            bell = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
-    public final BlockPos[] relics = new BlockPos[3];
-    public final List<BlockPos> templeLamps = new ArrayList<>();
     public final int[] basinGoal = new int[3];
     /** Shells of the pearl garden. */
     public final List<BlockPos> shells = new ArrayList<>();
@@ -147,6 +149,12 @@ public final class ReefPlan {
 
     boolean isSoft(short code) {
         return code == ROCK || softCodes.contains(code);
+    }
+
+    /** Openwork block of the lake, that carries the water of its own cell. */
+    boolean isSunk(short code) {
+        final BlockState state = state(code);
+        return state.hasProperty(ReefDungeonContent.WET) && state.getValue(ReefDungeonContent.WET);
     }
 
     ReefPlan() {

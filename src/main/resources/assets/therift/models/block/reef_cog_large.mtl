@@ -1,0 +1,4 @@
+newmtl face
+map_Kd #face
+newmtl edge
+map_Kd #edge

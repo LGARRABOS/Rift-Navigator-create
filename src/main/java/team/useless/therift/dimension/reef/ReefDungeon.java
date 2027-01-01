@@ -1,5 +1,9 @@
 package team.useless.therift.dimension.reef;
 
+import static team.useless.therift.dimension.reef.ReefFoes.CRAB;
+import static team.useless.therift.dimension.reef.ReefFoes.SPEAR;
+import static team.useless.therift.dimension.reef.ReefFoes.URCHIN;
+
 import team.useless.therift.TheRift;
 import team.useless.therift.dimension.content.BiomeContent;
 import team.useless.therift.dimension.content.DungeonContent;
@@ -49,6 +53,8 @@ public final class ReefDungeon {
     public static final int[][] BELLS = {{-20, 2}, {2, -20}, {20, -1}, {-1, 20}};
     /** Names of the doors. */
     static final String DIVE = "drowned";
+    /** Entrance of the column room, which falls behind the player. */
+    static final String COLUMNS = "columns";
     public static final String BOTTOM = "bottom", ARENA = "arena", FOUNTAIN = "fountain", SOURCE = "source", SLAB = "slab", PEARLS = "pearls", TEMPLE = "temple";
     private static final double SQRT2 = Math.sqrt(2), RAD = Math.PI / 180;
     /**
@@ -258,6 +264,7 @@ public final class ReefDungeon {
         lake();
         cistern();
         temple();
+        greatWheel();
         colossus();
         aqueducts();
         gardens();
@@ -456,13 +463,13 @@ public final class ReefDungeon {
         }
     }
 
-    /** Drowned temple: three hollow floors and an empty belfry. The same silhouette as the Hermit's shell. */
+    /** Drowned temple: four hollow floors, each with its gear wall ({@link ReefTemple}), and a belfry above the water. The same silhouette as the Hermit's shell. */
     private void temple() {
-        // rotunda with three smaller and smaller floors, each surrounded by a colonnade (the team, 29 December 2026: "too
+        // rotunda with smaller and smaller floors, each surrounded by a colonnade (the team, 29 December 2026: "too
         // square")
-        final int[] wall = {HALL, 15, 10}, outer = {25, 20, 14}, height = {14, 15, 15}, ring = {16, 12, 8};
+        final int[] wall = {HALL, 16, 13, 10}, outer = {25, 21, 17, 14}, height = {14, 15, 15, 15}, ring = {16, 14, 12, 8};
         int y = FLOOR + 1;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             final int s = wall[i], roof = y + height[i] - 1;
             final double shaft = outer[i] - 1.7;
             for (int x = -outer[i]; x <= outer[i]; x++) {
@@ -477,11 +484,11 @@ public final class ReefDungeon {
                     final int across = Math.min(Math.abs(x), Math.abs(z));
                     for (int h = y; h <= roof; h++) {
                         if (h == roof) {
-                            plan.set(x, h, z, r > outer[i] - 0.6 ? mossy : i < 2 && r > wall[i + 1] ? tiles : smooth);
+                            plan.set(x, h, z, r > outer[i] - 0.6 ? mossy : i < 3 && r > wall[i + 1] ? tiles : smooth);
                         } else if (h == roof - 1 && (r > outer[i] - 1.2 && r <= outer[i] - 0.4 || solid)) {
                             plan.set(x, h, z, chiseled);
                         } else if (solid) {
-                            final boolean door = across < 4 && h - y < (i == 0 ? 9 : 7) - across && (i > 0 || x > 0 && Math.abs(z) < 4);
+                            final boolean door = across < 4 && h - y < (i == 0 ? 9 : 7) - across && (i > 0 && (x > 0 || Math.abs(x) < 4) || x > 0 && Math.abs(z) < 4);
                             if (!door) {
                                 plan.set(x, h, z, r > s - 0.6 && off < 0.8 ? pillar : h == y ? smooth : brick());
                             }
@@ -489,9 +496,8 @@ public final class ReefDungeon {
                             plan.set(x, h, z, h == y || h == roof - 2 ? smooth : pillar);
                         } else if (r < s && h == roof - 1 && Math.floorMod(x, 5) == 0) {
                             plan.set(x, h, z, smooth);
-                        } else if (r < s && r > s - 2.7 && x < 0 && Math.abs(z) <= 4 && h - y >= 2 && h - y <= 7) {
-                            // fresco: the same wall on each floor, one scene per floor (engraved patterns, no text)
-                            plan.set(x, h, z, fresco(i, z, h - y));
+                        } else if (i == 0 && r < s && r > s - 2.7 && x < 0 && Math.abs(z) <= 4 && h - y >= 2 && h - y <= 7) {
+                            plan.set(x, h, z, fresco(z, h - y));
                         }
                     }
                 }
@@ -502,11 +508,17 @@ public final class ReefDungeon {
                 for (int h = 1; h < 5; h++) {
                     set(Math.cos(turn) * (outer[i] - 0.5), roof + h, Math.sin(turn) * (outer[i] - 0.5), h == 4 ? lamp : pillar);
                 }
-                for (int h = y; i < 2 && h < roof; h++) {
+                // none on the side of the gear wall
+                for (int h = y; (i == 0 ? Math.sin(turn) < 0 : i == 1 && Math.cos(turn) > 0) && h < roof; h++) {
                     set(Math.cos(turn) * (s - 6), h, Math.sin(turn) * (s - 6), h == y + 5 ? lamp : pillar);
                 }
             }
-            trial(2 - i, y, roof, s);
+            gearWall(3 - i, s - 1.6);
+            final int in = (int) (0.7 * (s - 3));
+            chest(i == 0 ? -in : in, y, i == 0 ? -in : in, i == 0 ? Direction.EAST : Direction.WEST, "temple");
+            for (int k = 0; i > 0 && k < 8; k++) {
+                set(Math.cos(k * 45 * RAD) * (s - 4), roof, Math.sin(k * 45 * RAD) * (s - 4), lamp);
+            }
             // ledge level with the water when the lake stops at this floor: swimmers can pull themselves up
             for (int x = -outer[i] - 2; x <= outer[i] + 2; x++) {
                 for (int z = -outer[i] - 2; z <= outer[i] + 2; z++) {
@@ -517,7 +529,7 @@ public final class ReefDungeon {
             }
             y = roof + 1;
         }
-        // belfry: eight columns and a dome, without a bell
+        // belfry: eight columns and a dome
         for (int x = -8; x <= 8; x++) {
             for (int z = -8; z <= 8; z++) {
                 final double r = hypot(x, z), turn = Math.toDegrees(Math.atan2(z, x)) + 360, off = hypot(Math.abs(turn % 45 - 22.5) * RAD * r, r - 6);
@@ -538,26 +550,24 @@ public final class ReefDungeon {
             }
         }
         for (int k = 9; k < 13; k++) {
-            plan.set(0, y + k, 0, bronze); // the attachment of the missing bell
+            plan.set(0, y + k, 0, bronze); // the attachment of the bell
         }
-        // the bell, in three pieces: the top, the body, the lip; empty as long as nobody has brought them up
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
                 final int far = Math.max(Math.abs(x), Math.abs(z));
                 if (far == 0) {
-                    bell(0, x, y + 8, z);
+                    plan.set(x, y + 8, z, bronze);
                 }
                 if (far < 2) {
-                    bell(0, x, y + 7, z);
+                    plan.set(x, y + 7, z, bronze);
                     if (far == 1) {
-                        bell(1, x, y + 6, z);
+                        plan.set(x, y + 6, z, bronze);
                     }
                 } else if (Math.abs(x) + Math.abs(z) < 4) {
-                    bell(2, x, y + 5, z);
+                    plan.set(x, y + 5, z, bronze);
                 }
             }
         }
-        chest(-4, y, 0, Direction.EAST, "temple");
         for (int k = -1; k <= 1; k += 2) {
             plan.set(-3, y - 1, 3 * k, lamp);
         }
@@ -567,7 +577,7 @@ public final class ReefDungeon {
                 if (Math.abs(x - LIFT[0]) == 2 || Math.abs(z - LIFT[1]) == 2) {
                     final boolean corner = Math.abs(x - LIFT[0]) == 2 && Math.abs(z - LIFT[1]) == 2;
                     plan.set(x, FLOOR + 1, z, corner ? lamp : smooth);
-                    for (int h : new int[]{FLOOR + 14, FLOOR + 29, BELFRY - 1}) {
+                    for (int h : new int[]{FLOOR + 14, FLOOR + 29, FLOOR + 44, BELFRY - 1}) {
                         plan.set(x, h, z, corner ? lamp : chiseled); // coping, lit at the corners
                     }
                     continue;
@@ -598,103 +608,136 @@ public final class ReefDungeon {
 
     /** Middle (x, z) of the temple's water column, and first free cell of the belfry. */
     static final int[] LIFT = {5, 0};
-    static final int BELFRY = FLOOR + 45;
+    static final int BELFRY = FLOOR + 60;
 
     static boolean isLift(BlockPos p) {
         return Math.abs(p.getX() - LIFT[0]) < 2 && Math.abs(p.getZ() - LIFT[1]) < 2 && p.getY() > FLOOR && p.getY() < BELFRY;
     }
 
-    private void bell(int part, int x, int y, int z) {
-        final BlockPos p = new BlockPos(x, y, z);
-        plan.bell.get(part).add(p);
-        plan.dynamic.add(p);
-    }
-
-    private void templeValve(int trial, int x, int y, int z, Direction facing) {
-        plan.set(x, y, z, lamp);
-        plan.templeValves.get(trial).add(valve(x, y + 1, z, facing));
-    }
-
-    /**
-     * Trial of a floor of the temple (the team, 30 December 2026: it was useless), in the order the lake uncovers them: 0 at the top, waterfalls to close
-     * in the order shown; 1 in the middle, valves that drive others; 2 at the bottom, one valve per floor before time runs out. Behind the grate, a
-     * piece of the bell and a chest; in the first two, a valve of the last trial.
-     */
-    private void trial(int which, int y, int roof, int s) {
-        final int[][] spouts = {{-5, -5, 5, -5, 5, 5, -5, 5}, {-6, -8, 0, 10, 9, -6}};
-        if (which < 2) {
-            for (int k = 0; k < spouts[which].length; k += 2) {
-                final int x = spouts[which][k], z = spouts[which][k + 1];
-                plan.set(x, roof, z, grille);
-                plan.set(x, y - 1, z, grille);
-                for (int h = y; h < roof; h++) {
-                    plan.put(x, h, z, ReefPlan.LAKE);
-                }
-                plan.templeSpouts.get(which).add(new BlockPos(x, roof - 1, z));
-            }
-        }
-        if (which == 0) {
-            for (int k = 0; k < 4; k++) {
-                final int x = spouts[0][2 * k] > 0 ? 3 : -2, side = spouts[0][2 * k + 1] > 0 ? 1 : -1;
-                templeValve(0, x, y, 4 * side, side > 0 ? Direction.NORTH : Direction.SOUTH);
-            }
-            for (int k = -1; k <= 1; k += 2) {
-                plan.set(3, roof, 7 * k, lamp);
-                plan.set(-3, roof, 7 * k, lamp);
-            }
-        } else if (which == 1) {
-            templeValve(1, -4, y, -6, Direction.SOUTH);
-            templeValve(1, 0, y, 7, Direction.NORTH);
-            templeValve(1, 7, y, -5, Direction.WEST);
-        }
-        // nook closed by a grate: against the fresco, or against the south wall on the ground floor
-        final int back = which == 2 ? 18 : -s + 1, front = which == 2 ? 14 : which == 1 ? -8 : -4, half = 2, step = which == 2 ? 1 : -1;
-        for (int d = front; d != back + step; d += step) {
-            for (int a = -half - 1; a <= half + 1; a++) {
-                for (int h = 0; h <= 5; h++) {
-                    final int x = which == 2 ? a : d, z = which == 2 ? d : a;
-                    final boolean side = Math.abs(a) > half;
-                    if (h == 5 || side) {
-                        plan.set(x, y + h, z, h == 5 ? d == front && !side ? bronze : chiseled : d == front ? pillar : bricks);
-                    } else if (d == front) {
-                        gate("temple" + which, x, y + h, z, grille);
-                    } else if (which < 2 && h < 2 && Math.abs(d) >= s - 2) {
-                        plan.set(x, y + h, z, smooth);
+    /** Gear wall of a floor ({@link ReefTemple.Floor}): wall, axles, shafts and the step one stands on to reach the highest axles. */
+    private void gearWall(int floor, double inside) {
+        final ReefTemple.Floor f = ReefTemple.FLOORS[floor];
+        final int high = floor == 3 ? 12 : 13;
+        for (int u = -4; u < f.width() + 4; u++) {
+            for (int h = 0; h <= high; h++) {
+                for (int depth = -2; depth <= 3; depth++) {
+                    final BlockPos p = f.at(u, h, depth);
+                    if (hypot(p.getX(), p.getZ()) > inside || isLift(p)) {
+                        continue;
+                    }
+                    BlockState b = null;
+                    if (depth < 0) {
+                        // friezes at the foot and at the top, lit at the top
+                        b = depth == -2 ? bricks : h == 0 ? smooth : h == 1 || h == high - 1 ? chiseled : h == high ? Math.floorMod(u - f.width() / 2, 4) == 0 ? lamp : smooth : brick();
+                    } else if (h == 0 && u >= 0 && u < f.width()) {
+                        b = depth == 3 ? slab : depth == 2 && Math.floorMod(u - f.width() / 2, 5) == 0 ? lamp : smooth;
+                    }
+                    if (b != null) {
+                        plan.set(p.getX(), p.getY(), p.getZ(), b);
                     }
                 }
             }
         }
-        plan.set(which == 2 ? -3 : front, y + 5, which == 2 ? front : -3, lamp);
-        plan.set(which == 2 ? 3 : front, y + 5, which == 2 ? front : 3, lamp);
-        final int in = front + 2 * step;
-        final BlockPos relic = which == 2 ? new BlockPos(0, y + 1, in) : new BlockPos(in, y + 1, 0);
-        plan.set(relic.getX(), y, relic.getZ(), lamp);
-        plan.set(relic.getX(), y + 1, relic.getZ(), bronze);
-        plan.relics[which] = relic;
-        plan.dynamic.add(relic);
-        chest(which == 2 ? 2 : in, y, which == 2 ? in : 2, which == 2 ? Direction.NORTH : Direction.EAST, "temple");
-        if (which == 2) {
-            templeValve(2, 0, y, -17, Direction.SOUTH);
-            for (int a = -1; a <= 1; a++) {
-                plan.templeLamps.add(new BlockPos(a, y + 5, front));
-                plan.dynamic.add(new BlockPos(a, y + 5, front));
-            }
-        } else {
-            templeValve(2, in, y, -1, Direction.EAST);
+        for (int i = 0; i < f.size(); i++) {
+            part(f.at(f.part(i)[0], f.part(i)[1], 0), ReefTemple.axle(f, i < 2 ? 2 : 0));
         }
+        // the shaft that drives A comes from the floor above; that of B goes down, except at the bottom, where it goes out to the great wheel
+        shaft(f, f.a()[0], f.a()[1] + 3, high - 1);
+        if (f.b()[1] > 5 && floor < 2) {
+            shaft(f, f.b()[0], 1, f.b()[1] - 3);
+        }
+        if (f.wanted() != 0) {
+            for (int side = -1; side <= 1; side += 2) {
+                final BlockPos p = f.at(f.b()[0], f.b()[1] + 3 * side, -1);
+                if (side > 0 || floor == 3) {
+                    // the top of the wheel goes left when it turns counterclockwise
+                    plan.set(p.getX(), p.getY(), p.getZ(), ReefDungeonContent.COG_ARROW.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, f.face())
+                            .setValue(ReefDungeonContent.ArrowBlock.RIGHT, f.wanted() == 2 == side > 0));
+                }
+            }
+        }
+    }
+
+    private void part(BlockPos p, BlockState state) {
+        plan.set(p.getX(), p.getY(), p.getZ(), state.hasProperty(ReefDungeonContent.WET) ? state.setValue(ReefDungeonContent.WET, true) : state);
+        plan.dynamic.add(p);
+    }
+
+    /** Upright shaft in a recess of the gear wall, between its two bearings. */
+    private void shaft(ReefTemple.Floor f, int u, int from, int to) {
+        final BlockState bearing = ReefDungeonContent.COG_BEARING.get().defaultBlockState();
+        for (int h = from; h <= to; h++) {
+            part(f.at(u, h, -1), h == from ? bearing : h == to ? bearing.setValue(ReefDungeonContent.BearingBlock.HANGING, true) : ReefTemple.axle(f, 4));
+        }
+    }
+
+    /** Great water wheel on the lake bed, its shaft out of the temple, and the channel that brings it the water of the arena. */
+    private void greatWheel() {
+        final BlockPos hub = ReefTemple.WHEEL;
+        final int cx = hub.getX(), cz = hub.getZ(), r = ReefTemple.WHEEL_SIZE;
+        for (int x = cx - r - 2; x <= cx + r + 2; x++) {
+            for (int z = cz - 5; z <= cz + 5; z++) {
+                for (int y = FLOOR + 1; y <= hub.getY() + r + 1 && hypot(x, z) < R - 3.2; y++) {
+                    plan.put(x, y, z, ReefPlan.LAKE);
+                }
+            }
+        }
+        // channel: from a mouth beside the great door to the basin under the wheel
+        final double ax = cx - 8, bx = 25, bz = 38;
+        for (int x = cx - r - 2; x <= 30; x++) {
+            for (int z = cz - 5; z <= 44; z++) {
+                final double t = Mth.clamp(((x - cx) * (bx - cx) + (z - cz) * (bz - cz)) / (sq(bx - cx) + sq(bz - cz)), 0, 1);
+                final double near = Math.min(hypot(x - cx - t * (bx - cx), z - cz - t * (bz - cz)) + 0.6, x >= ax && x <= cx + 8 ? Math.abs(z - cz) : 99);
+                if (hypot(x, z) >= R || near > 3.4) {
+                    continue;
+                }
+                plan.set(x, FLOOR, z, near < 2.4 ? water : chiseled);
+                plan.set(x, FLOOR - 1, z, smooth);
+                for (int y = FLOOR + 1; y < FLOOR + 9; y++) {
+                    plan.put(x, y, z, ReefPlan.LAKE);
+                }
+            }
+        }
+        for (int x = 20; x <= 32; x++) {
+            for (int z = 34; z <= 44; z++) {
+                final double d = hypot(x, z), off = Math.abs((x * bz - z * bx) / hypot(bx, bz));
+                if (d >= R && d < R + 1 && off < 3.2) {
+                    for (int k = 1; k <= 5; k++) {
+                        plan.set(x, FLOOR + k, z, off < 2.1 && k < 5 ? grille : bronze);
+                    }
+                }
+            }
+        }
+        final BlockState along = trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
+        for (int z = 13; z <= cz + 4; z++) {
+            plan.set(cx, hub.getY(), z, along);
+        }
+        for (int z : new int[]{27, cz - 4, cz + 4}) {
+            for (int y = FLOOR; y <= hub.getY(); y++) {
+                for (int x = cx - 1; x <= cx + 1; x++) {
+                    if (x == cx || y == FLOOR || y == FLOOR + 1 && z != cz) {
+                        plan.set(x, y, z, y == hub.getY() ? bronze : y == FLOOR ? smooth : x != cx ? slab : y % 4 == 0 ? lamp : pillar);
+                    }
+                }
+            }
+        }
+        part(hub, ReefDungeonContent.WHEEL.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH)
+                .setValue(ReefDungeonContent.WheelBlock.TURNING, false).setValue(ReefDungeonContent.WheelBlock.SIZE, r).setValue(ReefDungeonContent.WheelBlock.POWER, 2));
+    }
+
+    /** Around the great wheel: no creature, no spawner. */
+    static boolean isWheel(BlockPos p) {
+        return Math.abs(p.getX() - ReefTemple.WHEEL.getX()) < ReefTemple.WHEEL_SIZE + 3 && Math.abs(p.getZ() - ReefTemple.WHEEL.getZ()) < 8;
     }
 
     public static BlockPos gong() {
         return new BlockPos(-8, FLOOR + 4, 0);
     }
 
-    /** Drawings of the frescoes: 0, the sea and the temple; 1, four valves and the water; 2, a wheel. */
-    private BlockState fresco(int scene, int a, int k) {
-        final String[][] art = {
-                {".........", "....o....", "...ooo...", "..ooooo..", "~~~~~~~~~", "~~~~~~~~~"},
-                {"o...o...o", ".........", "~.~.~.~.~", "~~~~~~~~~", "~~~~~~~~~", "....o...."},
-                {"..ooooo..", ".o..o..o.", ".ooooooo.", ".o..o..o.", "..ooooo..", "~~~~~~~~~"}};
-        final char c = art[scene][7 - k].charAt(a + 4);
+    /** Fresco of the ground floor: the sea and the temple (engraved patterns, no text). */
+    private BlockState fresco(int a, int k) {
+        final String[] art = {".........", "....o....", "...ooo...", "..ooooo..", "~~~~~~~~~", "~~~~~~~~~"};
+        final char c = art[7 - k].charAt(a + 4);
         return c == 'o' ? bronze : c == '~' ? ReefContent.TURQUOISE_CORAL_BLOCK.get().defaultBlockState() : smooth;
     }
 
@@ -1124,7 +1167,7 @@ public final class ReefDungeon {
         plan.set(79, y + 1, -85, base);
         plan.set(79, y + 2, -85, capital);
         final BlockPos first = valve(79, y + 3, -85, Direction.WEST);
-        plan.lessons[0] = new ReefPlan.Lesson(new BlockPos(63, y + 1, -92), new BlockPos(81, y + 8, -78), List.of(first), new BlockPos(GARDEN + 4, y + 1, -75));
+        plan.lessons[0] = new ReefPlan.Lesson(new BlockPos(63, y + 1, -92), new BlockPos(81, y + 9, -78), List.of(first), new BlockPos(GARDEN + 4, y + 1, -75));
         // four mouths in the ceiling, against the walls: water falls from them as long as the valve is open
         for (int[] q : new int[][]{{64, -88}, {64, -82}, {80, -88}, {80, -82}}) {
             spout(0, new BlockPos(q[0], y + 1, q[1]));
@@ -1233,6 +1276,13 @@ public final class ReefDungeon {
                     plan.well.add(new BlockPos(x, f + k, z));
                     plan.dynamic.add(new BlockPos(x, f + k, z));
                 }
+            }
+        }
+        // the water of the conduit comes from the ceiling of the temple, straight above its back wall
+        for (int x = GARDEN - 1; x <= GARDEN + 1; x++) {
+            plan.set(x, f + 25, -87, grille);
+            for (int k = 16; k <= 24; k++) {
+                plan.pour.add(new BlockPos(x, f + k, -87));
             }
         }
         for (int k : new int[]{3, 8, 13}) {
@@ -2273,22 +2323,34 @@ public final class ReefDungeon {
 
         /** The six rooms, the doors, the entrance from the ledge, the balcony and the staircase. */
         void shape(int last) {
-            room(0, 35, 0, 35, 0, top, true);
+            shape(last, false);
+        }
+
+        /** {@code whole}: the large room takes the place of the two rooms behind it. */
+        void shape(int last, boolean whole) {
+            room(0, 35, 0, whole ? 54 : 35, 0, top, true);
             // chandeliers: without them the middle of the room, and the great wheel, stayed in the dark
             for (int a : new int[]{6, 16, 26}) {
                 chandelier(a, 6);
                 chandelier(a, 25);
+                if (whole) {
+                    chandelier(a, 44);
+                }
             }
-            room(0, 16, 38, 54, 0, 9, false);
-            room(19, 35, 38, 54, 0, 9, false);
+            if (!whole) {
+                room(0, 16, 38, 54, 0, 9, false);
+                room(19, 35, 38, 54, 0, 9, false);
+            }
             room(38, 54, 38, 54, 0, 9, false);
             room(38, 54, 19, 35, 0, 9, false);
             room(38, 54, 0, 16, last, last + 9, false);
             final BlockState air = Blocks.AIR.defaultBlockState();
-            fill(7, 9, 1, 4, 36, 37, air);
-            fill(17, 18, 1, 4, 45, 47, air);
-            fill(36, 37, 1, 4, 45, 47, air);
-            fill(45, 47, 1, 4, 36, 37, air);
+            if (!whole) {
+                fill(7, 9, 1, 4, 36, 37, air);
+                fill(17, 18, 1, 4, 45, 47, air);
+                fill(36, 37, 1, 4, 45, 47, air);
+                fill(45, 47, 1, 4, 36, 37, air);
+            }
             if (last == 0) {
                 fill(45, 47, 1, 4, 17, 18, air);
             }
@@ -2385,9 +2447,29 @@ public final class ReefDungeon {
             into.add(valve(p.getX(), p.getY(), p.getZ(), facing));
         }
 
-        void crabs(int a, int h, int b) {
-            for (int i = 0; i < 2; i++) {
-                plan.mobs.put(pos(a + i * 2 - 2, h, b + i % 2 * 2), TheRift.id("moss_crab"));
+        /** Creature spawner; the team, 1 January 2027: no more hostile creatures placed everywhere. */
+        void cage(int a, int h, int b, net.minecraft.resources.ResourceLocation type) {
+            ReefFoes.cage(plan, pos(a, h, b), type);
+        }
+
+        /** Room a0..a0+16, b0..b0+16 that closes on whoever walks in; {@code doors}: a0, a1, b0, b1 of each opening. */
+        void trap(int a0, int b0, int[][] doors, List<List<net.minecraft.resources.ResourceLocation>> waves) {
+            final String name = ReefTraps.gate(plan.traps.size());
+            plan.traps.add(new ReefTraps.Trap(min(pos(a0, 1, b0), pos(a0 + 16, 1, b0 + 16)), max(pos(a0, 8, b0), pos(a0 + 16, 8, b0 + 16)), waves));
+            for (int[] d : doors) {
+                falling(name, d);
+            }
+        }
+
+        /** Open grate, four blocks high, that only falls behind a player. */
+        void falling(String name, int[] d) {
+            for (int a = d[0]; a <= d[1]; a++) {
+                for (int b = d[2]; b <= d[3]; b++) {
+                    for (int h = 1; h <= 4; h++) {
+                        plan.gates.computeIfAbsent(name, k -> new ArrayList<>()).add(pos(a, h, b));
+                        plan.dynamic.add(pos(a, h, b));
+                    }
+                }
             }
         }
 
@@ -2424,7 +2506,9 @@ public final class ReefDungeon {
         w.fill(27, 35, 1, 8, 27, 27, bricks);
         stones(w);
         w.bars("canals", 7, 9, 1, 4, 36, 36);
-        w.crabs(30, 1, 16);
+        // the rooms with nothing in them close on whoever walks in (the team, 1 January 2027)
+        w.trap(0, 38, new int[][]{{7, 9, 37, 37}, {17, 17, 45, 47}}, List.of(List.of(CRAB, CRAB, CRAB), List.of(CRAB, URCHIN, CRAB, URCHIN)));
+        w.trap(38, 38, new int[][]{{37, 37, 45, 47}, {45, 47, 37, 37}}, List.of(List.of(CRAB, URCHIN, CRAB, CRAB), List.of(URCHIN, CRAB, URCHIN, CRAB, URCHIN)));
         // rooms: boat, curtain and its secret, well with four piers, cascade and jar
         w.pond(1, 15, 44, 49);
         w.put(6, 0, 46, plank);
@@ -2437,7 +2521,7 @@ public final class ReefDungeon {
         secret(1, s.getX(), s.getY(), s.getZ(), w.towardB.getOpposite());
         final BlockPos c = w.pos(21, 1, 41);
         chest(c.getX(), c.getY(), c.getZ(), w.towardB, "room");
-        w.crabs(29, 1, 44);
+        w.cage(34, 1, 39, CRAB);
         w.pond(42, 50, 42, 50);
         for (int[] p : new int[][]{{44, 44}, {48, 48}, {44, 48}, {48, 44}}) {
             w.fill(p[0], p[0], 0, 3, p[1], p[1], pillar);
@@ -2447,7 +2531,7 @@ public final class ReefDungeon {
         w.put(46, 0, 46, smooth);
         w.pond(40, 43, 19, 35);
         w.jar(51, 1, 27);
-        w.crabs(49, 1, 31);
+        w.cage(53, 1, 34, URCHIN);
         // trial: five columns, one valve and one waterfall per column; the waterfalls show in which order to close them
         final List<BlockPos> marks = new ArrayList<>();
         for (int[] p : new int[][]{{40, 13}, {41, 8}, {46, 10}, {51, 8}, {52, 13}}) {
@@ -2457,6 +2541,7 @@ public final class ReefDungeon {
             spout(1, w.pos(p[0], 1, p[1] - 1));
         }
         w.bars("lesson1", 45, 47, 1, 4, 4, 4);
+        w.falling(COLUMNS, new int[]{45, 47, 17, 17});
         plan.lessons[1] = lesson(w, 0, marks);
         w.alcove(1, 0, true);
     }
@@ -2528,52 +2613,29 @@ public final class ReefDungeon {
         plan.dynamic.add(plan.stones.bell);
     }
 
-    private BlockPos gear(Wing w, int a, int h, int b, Direction facing, int size) {
-        final BlockPos p = w.pos(a, h, b);
-        plan.set(p.getX(), p.getY(), p.getZ(), ReefDungeonContent.GEAR.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing)
-                .setValue(ReefDungeonContent.GearBlock.SIZE, size));
-        plan.dynamic.add(p);
-        return p;
-    }
 
-    private BlockPos tap(Wing w, int a, int h, int b) {
-        w.fill(a, a, 1, h - 1, b, b, pillar);
-        final BlockPos p = w.pos(a, h, b);
-        return valve(p.getX(), p.getY(), p.getZ(), w.towardB.getOpposite());
-    }
 
     /**
-     * Second level, redone on 31 December 2026 (the team: "the whole zone has to be redone"; "machine and three trials" principle): the great wheel turns,
-     * three gears are missing between it and the door. Counterweights, turning bridges and basins each give one ({@link ReefMill}).
+     * Second level, redone on 1 January 2027 (the team: "I do not understand what has to be done here, too many different mechanics"): one large zone,
+     * the great wheel on the shore, and behind it a basin with nine islets and six turning bridges. See {@link ReefMill}.
      */
     private void wheels(Wing w) {
-        w.shape(0);
-        final BlockState air = Blocks.AIR.defaultBlockState(), shaft = trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
-        // two small rooms raised; their doors are dug again
-        w.room(0, 16, 38, 54, 0, 18, true);
-        w.room(38, 54, 38, 54, 0, 12, true);
-        w.fill(7, 9, 1, 4, 36, 37, air);
-        w.fill(17, 18, 1, 4, 45, 47, bricks);
-        w.fill(36, 37, 1, 4, 45, 47, air);
-        w.fill(45, 47, 1, 4, 36, 37, bricks);
-        for (int a = 45; a <= 47; a++) {
-            for (int h = 1; h <= 4; h++) {
-                plan.mill.oldGate.add(w.pos(a, h, 36));
-                plan.mill.oldGate.add(w.pos(a, h, 37));
-            }
-        }
-        w.fill(26, 28, 1, 4, 36, 37, air);
+        w.shape(0, true);
+        machine(w);
+        bridges(w);
+        final BlockState air = Blocks.AIR.defaultBlockState();
+        // exit, in front of the last islet of the first row; room of the third jar, at the back
         w.fill(36, 37, 1, 4, 26, 28, air);
         w.bars("wheels", 36, 36, 1, 4, 26, 28);
-        machine(w, shaft);
-        weights(w);
-        bridges(w);
-        tubs(w);
-        w.crabs(24, 1, 30);
-        w.crabs(46, 1, 27);
+        w.fill(36, 37, 1, 4, 49, 51, air);
+        w.cage(34, 1, 2, CRAB);
+        w.trap(38, 19, new int[][]{{37, 37, 26, 28}, {45, 47, 18, 18}}, List.of(List.of(URCHIN, URCHIN, URCHIN), List.of(CRAB, CRAB, URCHIN, CRAB, CRAB)));
+        w.trap(38, 38, new int[][]{{37, 37, 49, 51}}, List.of(List.of(CRAB, CRAB, CRAB, CRAB), List.of(URCHIN, CRAB, URCHIN, CRAB, URCHIN)));
         w.jar(52, 1, 33);
-        final BlockPos c = w.pos(52, 1, 21);
-        chest(c.getX(), c.getY(), c.getZ(), w.towardB, "room");
+        for (int[] at : new int[][]{{52, 1, 21}, {52, 1, 40}}) {
+            final BlockPos c = w.pos(at[0], at[1], at[2]);
+            chest(c.getX(), c.getY(), c.getZ(), w.towardB, "room");
+        }
         // trial: the ball falls from a gallery above the door, where the player stands; the cracked wall is to the side, the ball must be
         // led there
         for (int a = 49; a <= 53; a++) {
@@ -2591,132 +2653,58 @@ public final class ReefDungeon {
         w.alcove(2, 0, true);
     }
 
-    /** Large room: the 24-block wheel, its shaft, the gear wall, the gallery along it and the rack of earned wheels. */
-    private void machine(Wing w, BlockState shaft) {
-        w.pond(0, 35, 12, 20);
+    /** Shore: the 24-block wheel above its canal, the channel that feeds it, the three pedestals. */
+    private void machine(Wing w) {
+        final ReefMill.Plan mill = plan.mill;
+        w.pond(0, 35, 12, 16);
         final BlockPos hub = w.pos(17, 13, 14);
         plan.set(hub.getX(), hub.getY(), hub.getZ(), ReefDungeonContent.WHEEL.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, w.towardB)
-                .setValue(ReefDungeonContent.WheelBlock.TURNING, true).setValue(ReefDungeonContent.WheelBlock.SIZE, 11));
+                .setValue(ReefDungeonContent.WheelBlock.TURNING, false).setValue(ReefDungeonContent.WheelBlock.SIZE, 11));
+        plan.dynamic.add(hub);
+        mill.hub = hub;
         for (int side = -1; side <= 1; side += 2) {
             for (int h = 1; h <= 13; h++) {
                 w.put(17, h, 14 + side * 4, h == 13 ? bronze : h % 6 == 4 ? lamp : pillar);
             }
+            for (int k = 1; k < 4; k++) {
+                w.put(17, 13, 14 + side * k, trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
+            }
         }
-        // channel under the ceiling: the water falls on the paddles, all the time
+        // channel under the ceiling: one waterfall for each jar brought back
         for (int a = 27; a <= 36; a++) {
-            for (int b = 12; b <= 16; b++) {
+            for (int b = 11; b <= 17; b++) {
                 w.put(a, 23, b, chiseled);
-                w.put(a, 24, b, b == 12 || b == 16 || a == 27 ? mossy : water);
+                w.put(a, 24, b, b == 11 || b == 17 || a == 27 ? mossy : water);
             }
         }
-        for (int b = 13; b <= 15; b++) {
-            w.put(37, 24, b, smooth);
-            for (int h = 1; h <= 23; h++) {
-                w.put(28, h, b, fall);
-            }
-        }
-        // shaft: from the hub to the gear wall
-        for (int b = 9; b <= 13; b++) {
-            if (b != 10) {
-                w.put(17, 13, b, shaft);
-            }
-        }
-        w.put(17, 13, 8, bronze);
-        for (int a = 18; a <= 34; a++) {
-            w.put(a, 13, 8, a % 6 == 5 ? bronze : trim.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        }
-        final Direction out = w.towardA.getOpposite();
-        plan.mill.drive = gear(w, 35, ReefMill.DRIVE[1], ReefMill.DRIVE[0], out, 3);
-        plan.mill.door = gear(w, 35, ReefMill.DOOR[1], ReefMill.DOOR[0], out, 3);
-        for (int[] p : ReefMill.AXLES) {
-            plan.mill.axles.add(gear(w, 35, p[1], p[0], out, 0));
-        }
-        // bronze gallery in front of the wall, and its staircase
-        for (int b = 4; b <= 25; b++) {
-            for (int a = 31; a <= 33; a++) {
-                w.put(a, 8, b, a == 32 ? grille : bronze);
-            }
-            w.put(30, 8, b, trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-            w.put(30, 9, b, b % 5 == 4 ? chiseled : grille);
-        }
-        w.fill(30, 33, 9, 9, 3, 3, grille);
-        w.fill(30, 33, 8, 8, 3, 3, bronze);
-        for (int b : new int[]{4, 10, 22}) {
-            w.fill(30, 30, 1, 7, b, b, pillar);
-        }
-        for (int k = 0; k < 8; k++) {
-            for (int a = 31; a <= 33; a++) {
-                w.put(a, 8 - k, 25 + k, k == 0 ? bronze : smooth);
-                if (k > 0) {
-                    w.put(a, 7 - k, 25 + k, bricks);
-                }
-            }
-        }
-        w.fill(31, 33, 1, 1, 32, 32, smooth);
-        // rack above the door of the bridges: the earned wheels are seen there
-        final int[] along = {16, 22, 30};
-        for (int g = 0; g < 3; g++) {
-            plan.mill.racks.add(gear(w, along[g], 9, 35, w.towardB.getOpposite(), 0));
-        }
-    }
-
-    /** Counterweights: three trays, three baskets, three jars. */
-    private void weights(Wing w) {
-        final ReefMill.Plan mill = plan.mill;
-        mill.ceiling = w.floor + 18;
-        mill.roomMin = min(w.pos(0, 0, 38), w.pos(16, 0, 54));
-        mill.roomMax = max(w.pos(0, 17, 38), w.pos(16, 17, 54));
-        // landings: four blocks between each
-        w.fill(0, 5, 1, 3, 44, 54, bricks);
-        w.fill(0, 5, 4, 4, 44, 54, tiles);
-        w.fill(9, 16, 1, 7, 46, 54, bricks);
-        w.fill(9, 16, 8, 8, 46, 54, tiles);
-        w.fill(9, 16, 11, 11, 38, 42, chiseled);
-        w.fill(9, 16, 12, 12, 38, 42, tiles);
-        for (int[] p : new int[][]{{9, 41}, {16, 41}}) {
-            w.fill(p[0], p[0], 1, 10, p[1], p[1], pillar);
-        }
-        final int[][] plates = {{2, 0, 42}, {7, 4, 51}, {13, 8, 44}}, baskets = {{5, 0, 42}, {7, 4, 48}, {10, 8, 44}};
         for (int i = 0; i < 3; i++) {
-            final int[] p = plates[i], q = baskets[i];
-            mill.plates[i] = w.pos(p[0], p[1], p[2]);
-            mill.baskets[i] = w.pos(q[0], q[1], q[2]);
-            for (int a = -1; a <= 1; a++) {
-                for (int b = -1; b <= 1; b++) {
-                    for (int h = 0; h <= ReefMill.LIFT + 1; h++) {
-                        plan.dynamic.add(w.pos(p[0] + a, p[1] + h, p[2] + b));
-                    }
-                    w.put(p[0] + a, p[1], p[2] + b, bronze);
+            final int b = new int[]{14, 12, 16}[i];
+            for (int a = 28; a <= 29; a++) {
+                w.put(a, 23, b, grille);
+                for (int h = 22; h >= 1; h--) {
+                    mill.falls.get(i).add(w.pos(a, h, b));
                 }
             }
-            for (int h = -1; q[1] + h < 18; h++) {
-                plan.dynamic.add(w.pos(q[0], q[1] + h, q[2]));
-                if (h != 0 || i > 0) {
-                    w.clear(q[0], q[1] + h, q[2]);
-                }
-                if (h > ReefMill.LIFT - 1) {
-                    w.put(q[0], q[1] + h, q[2], ReefDungeonContent.ROD.get().defaultBlockState());
-                }
-            }
-            w.put(q[0], q[1] + ReefMill.LIFT - 1, q[2], bronze);
+            plan.dynamic.addAll(mill.falls.get(i));
         }
-        w.put(5, 0, 42, grille);
-        w.put(5, -2, 42, smooth);
-        final int[][] stands = {{12, 1, 39}, {14, 1, 39}, {16, 1, 39}, {0, 5, 47}, {0, 5, 50}, {16, 9, 49}, {16, 9, 52}};
-        for (int i = 0; i < stands.length; i++) {
-            final int[] p = stands[i];
-            w.put(p[0], p[1], p[2], medallion);
-            final BlockPos top = w.pos(p[0], p[1] + 1, p[2]);
-            mill.stands[i < 3 ? i : i + 6] = top;
-            plan.dynamic.add(top);
-            if (i < 3) {
-                plan.set(top.getX(), top.getY(), top.getZ(), ReefDungeonContent.AMPHORA.get().defaultBlockState());
+        for (int b = 12; b <= 16; b++) {
+            w.put(37, 24, b, smooth);
+        }
+        // footbridge over the canal, beside the wheel
+        for (int b = 11; b <= 17; b++) {
+            for (int a = 1; a <= 4; a++) {
+                w.put(a, 0, b, a == 1 || a == 4 ? chiseled : tiles);
             }
         }
-        for (int[] p : new int[][]{{3, 4, 54}, {12, 8, 54}, {12, 0, 43}}) {
-            w.put(p[0], p[1], p[2], lamp);
+        for (int i = 0; i < 3; i++) {
+            final int a = 11 + 6 * i;
+            w.put(a, 1, 20, medallion);
+            mill.stands[i] = w.pos(a, 2, 20);
+            mill.lamps[i] = w.pos(a, 0, 19);
+            plan.dynamic.add(mill.stands[i]);
+            plan.dynamic.add(mill.lamps[i]);
+            w.put(a, 0, 19, bronze);
         }
-        mill.prizes.add(gear(w, 13, 15, 38, w.towardB, 2));
     }
 
     private static BlockPos min(BlockPos a, BlockPos b) {
@@ -2727,124 +2715,76 @@ public final class ReefDungeon {
         return new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
     }
 
-    /** Turning bridges: nine islets above a basin, an arm for five of them. */
+    /** Nine islets above a basin, an arm for six of them. */
     private void bridges(Wing w) {
         final ReefMill.Plan mill = plan.mill;
-        w.fill(18, 36, -7, -1, 37, 55, smooth);
-        w.fill(19, 35, -6, 0, 38, 54, Blocks.AIR.defaultBlockState());
-        w.fill(19, 35, -6, -3, 38, 54, water);
-        w.fill(19, 35, -7, -7, 38, 54, paving);
-        for (int[] p : new int[][]{{24, 41}, {30, 41}, {24, 50}, {30, 50}, {27, 44}}) {
-            w.put(p[0], -7, p[1], lamp);
+        final int b0 = 22, b1 = 54;
+        w.fill(-1, 36, -7, -1, b0 - 1, b1 + 1, smooth);
+        w.fill(0, 35, -6, 0, b0, b1, Blocks.AIR.defaultBlockState());
+        w.fill(0, 35, -6, -3, b0, b1, water);
+        w.fill(0, 35, -7, -7, b0, b1, paving);
+        for (int a = 11; a <= 35; a += 12) {
+            for (int b = 32; b <= 54; b += 12) {
+                w.put(a, -7, b, lamp);
+            }
         }
         for (int j = 0; j < 3; j++) {
             for (int i = 0; i < 3; i++) {
-                final int a = 21 + 6 * i, b = 40 + 6 * j;
-                w.fill(a - 1, a + 1, -6, -1, b - 1, b + 1, bricks);
-                w.fill(a - 1, a + 1, 0, 0, b - 1, b + 1, tiles);
+                final int a = 5 + ReefMill.PITCH * i, b = 26 + ReefMill.PITCH * j, r = ReefMill.HALF;
+                w.fill(a - r, a + r, -6, -1, b - r, b + r, bricks);
+                w.fill(a - r, a + r, 0, 0, b - r, b + r, tiles);
                 w.put(a, 0, b, lamp);
                 mill.isles[i + 3 * j] = w.pos(a, 0, b);
             }
         }
-        // in front of the door, at the exit to the basins and in front of the seal alcove: the edge meets the islet
-        w.fill(26, 28, -6, -1, 38, 38, bricks);
-        w.fill(26, 28, 0, 0, 38, 38, tiles);
-        w.fill(35, 35, -6, -1, 45, 47, bricks);
-        w.fill(35, 35, 0, 0, 45, 47, tiles);
-        w.fill(26, 28, -6, -1, 54, 54, bricks);
-        w.fill(26, 28, 0, 0, 54, 54, tiles);
-        // way out of the basin: four steps along the wall, up to the entrance threshold
+        // from the shore to the middle islet, in front of the exit, of the room of the third jar and of the seal alcove
+        for (int[] p : new int[][]{{16, 18, 22, 23}, {32, 35, 26, 28}, {32, 35, 49, 51}, {27, 31, 53, 54}}) {
+            w.fill(p[0], p[1], -6, -1, p[2], p[3], bricks);
+            w.fill(p[0], p[1], 0, 0, p[2], p[3], tiles);
+        }
+        // way out of the basin: four steps along the shore
         final BlockState steps = DungeonContent.FAMILIES.get(DungeonContent.Theme.REEF).smoothStairs().get().defaultBlockState();
         for (int k = 0; k < 4; k++) {
-            w.fill(32 - k, 32 - k, -6, -4 + k, 38, 38, bricks);
-            w.put(32 - k, -3 + k, 38, stair(steps, w.towardA.getOpposite()));
+            w.fill(13 - k, 13 - k, -6, -4 + k, b0, b0, bricks);
+            w.put(13 - k, -3 + k, b0, stair(steps, w.towardA.getOpposite()));
         }
-        for (int a = 19; a <= 35; a++) {
-            for (int b = 38; b <= 54; b++) {
+        for (int a = 0; a <= 35; a++) {
+            for (int b = 24; b <= b1; b++) {
                 final BlockPos p = w.pos(a, 0, b);
                 if (plan.code(p) == ReefPlan.AIR) {
                     mill.gaps.add(p);
                 }
             }
         }
-        for (int[] l : ReefMill.LEVERS) {
-            final int a = 21 + 6 * l[0], b = 40 + 6 * l[1];
-            w.put(a + 1, 1, b - 1, pillar);
-            final BlockPos p = w.pos(a + 1, 2, b - 1);
+        for (int isle : ReefMill.LEVERS) {
+            final int a = 5 + ReefMill.PITCH * (isle % 3) + 2, b = 26 + ReefMill.PITCH * (isle / 3) - 2;
+            w.put(a, 1, b, bronze);
+            mill.lights.add(w.pos(a, 1, b));
+            plan.dynamic.add(w.pos(a, 1, b));
+            final BlockPos p = w.pos(a, 2, b);
             mill.levers.add(valve(p.getX(), p.getY(), p.getZ(), w.towardB));
         }
+        plan.dynamic.addAll(ReefMill.sweep(plan));
         for (int i = 0; i < ReefMill.ARMS.length; i++) {
-            for (int way = 0; way < 2; way++) {
-                final int a = 21 + 6 * ReefMill.ARMS[i][0], b = 40 + 6 * ReefMill.ARMS[i][1], da = ReefMill.WAYS[i][way][0], db = ReefMill.WAYS[i][way][1];
-                for (int far = 2; far <= 4; far++) {
-                    for (int side = -1; side <= 1; side++) {
-                        plan.dynamic.add(w.pos(a + da * far + db * side, 0, b + db * far + da * side));
-                        if (way == 0) {
-                            w.put(a + da * far + db * side, 0, b + db * far + da * side, side == 0 ? ceiling : bronze);
-                        }
-                    }
-                }
+            final List<BlockPos> cells = ReefMill.first(plan, i);
+            for (int k = 0; k < cells.size(); k++) {
+                final BlockPos p = cells.get(k);
+                plan.set(p.getX(), p.getY(), p.getZ(), ReefMill.beam(k));
             }
         }
-        final BlockPos s = w.pos(27, 1, 55);
-        secret(2, s.getX(), s.getY(), s.getZ(), w.towardB.getOpposite());
-        w.fill(26, 28, 1, 3, 55, 55, Blocks.AIR.defaultBlockState());
-        mill.prizes.add(gear(w, 19, 5, 52, w.towardA, 3));
-    }
-
-    /** Basins of five and three measures, a scale that wants four. */
-    private void tubs(Wing w) {
-        final ReefMill.Plan mill = plan.mill;
-        final int[][] at = {{42, 46, 5}, {51, 46, 3}, {42, 52, 5}};
         for (int i = 0; i < 3; i++) {
-            final int a = at[i][0], b = at[i][1], high = at[i][2];
-            for (int x = -2; x <= 2; x++) {
-                for (int z = -2; z <= 2; z++) {
-                    final boolean edge = Math.max(Math.abs(x), Math.abs(z)) == 2, post = Math.abs(x) == 2 && Math.abs(z) == 2;
-                    w.put(a + x, 0, b + z, smooth);
-                    for (int h = 1; h <= high; h++) {
-                        if (edge) {
-                            w.put(a + x, h, b + z, post ? trim : i == 2 && h == ReefMill.WEIGHT ? bronze : glass);
-                        } else {
-                            plan.dynamic.add(w.pos(a + x, h, b + z));
-                        }
-                    }
-                    if (edge) {
-                        w.put(a + x, high + 1, b + z, post ? chiseled : slab);
-                    }
-                }
-            }
-            mill.tubs[i] = w.pos(a, 1, b);
+            final int a = i == 2 ? 46 : 3 + ReefMill.PITCH * (ReefMill.HOMES[i] % 3), b = i == 2 ? 46 : 28 + ReefMill.PITCH * (ReefMill.HOMES[i] / 3);
+            w.put(a, 1, b, medallion);
+            final BlockPos p = w.pos(a, 2, b);
+            plan.set(p.getX(), p.getY(), p.getZ(), ReefDungeonContent.AMPHORA.get().defaultBlockState());
+            plan.dynamic.add(p);
+            mill.homes[i] = p;
         }
-        for (int i = 0; i < 2; i++) {
-            final int a = at[i][0], b = at[i][1];
-            // the mouth above the basin, and the conduit going down to its valve
-            w.put(a, 9, b, grille);
-            mill.spouts[i] = w.pos(a, 9, b);
-            for (int z = 42; z < b; z++) {
-                w.put(a, 9, z, trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
-            }
-            w.fill(a, a, 3, 8, 42, 42, trim);
-        }
-        // fill and empty the large one, fill and empty the small one, pour from one into the other, then put everything
-        // on the scale
-        mill.taps.add(tap(w, 42, 2, 42));
-        mill.taps.add(tap(w, 40, 2, 43));
-        mill.taps.add(tap(w, 51, 2, 42));
-        mill.taps.add(tap(w, 53, 2, 43));
-        w.fill(40, 40, 0, 0, 42, 42, grille);
-        w.fill(53, 53, 0, 0, 42, 42, grille);
-        for (int[] p : new int[][]{{45, 5}, {48, 3}}) {
-            mill.taps.add(tap(w, p[0], 2, 43)); // far enough from the glass for the wheel of the valve
-            w.fill(p[0], p[0], 3, 3, 43, 45, trim);
-        }
-        w.fill(45, 48, 3, 3, 46, 46, trim.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
-        mill.taps.add(tap(w, 46, 2, 50));
-        w.fill(45, 46, 1, 1, 51, 51, trim);
-        w.fill(42, 42, 1, 1, 49, 49, trim);
-        mill.prizes.add(gear(w, 50, 6, 54, w.towardB.getOpposite(), 4));
-        w.bars("scale", 49, 51, 5, 7, 53, 53);
-        w.jar(39, 1, 40);
+        mill.min = min(w.pos(0, 0, 0), w.pos(54, 12, 54));
+        mill.max = max(w.pos(0, 0, 0), w.pos(54, 12, 54));
+        final BlockPos s = w.pos(29, 1, 55);
+        secret(2, s.getX(), s.getY(), s.getZ(), w.towardB.getOpposite());
+        w.fill(28, 30, 1, 3, 55, 55, Blocks.AIR.defaultBlockState());
     }
 
     private static boolean under(int a, int b, int h, int a0, int b0, int wide, int deep, int top) {
@@ -2881,6 +2821,9 @@ public final class ReefDungeon {
             plan.set(p.getX(), p.getY(), p.getZ(), plan.state(plan.code(p)).setValue(ReefDungeonContent.WET, true));
             plan.diveValves.add(p);
         }
+        w.cage(34, 1, 34, SPEAR);
+        w.cage(1, 1, 34, SPEAR);
+        w.cage(53, 1, 39, SPEAR);
         w.bars(DIVE, 7, 9, 1, 4, 36, 36);
         for (int a = 7; a <= 9; a++) {
             w.put(a, 6, 36, bronze);
@@ -3307,6 +3250,14 @@ public final class ReefDungeon {
 
     /** Radius and height of the glass bell, counted from the top of the arena wall. */
     private static final double BELL_R = AR + 2.6, BELL_H = 33;
+
+    /** Layers of water in the arena before the great wheel turns. */
+    static final int BRIM = 7 + (int) BELL_H - 1;
+
+    /** Hollow of the bell, {@code k} blocks above the floor. */
+    static boolean isHollow(int x, int k, int z) {
+        return k > 7 ? inBell(x, k - 7, z) : hypot(x, z) < AR + 0.5;
+    }
 
     /** In the bell, glass included; {@code k}: height above the wall. */
     private static boolean inBell(double x, double k, double z) {

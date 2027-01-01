@@ -117,6 +117,8 @@
     "therift:reef_gear",
     "therift:reef_amphora",
     "therift:reef_rod",
-    "therift:reef_statue"
+    "therift:reef_statue",
+    "therift:reef_cog_arrow",
+    "therift:reef_cog_bearing"
   ]
 }

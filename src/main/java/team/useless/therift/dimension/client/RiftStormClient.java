@@ -41,9 +41,39 @@ public final class RiftStormClient {
     /** Share of the storm kept during a cinematic: at full strength, its fog hid all the scenery being shown. */
     private static final float IN_SCENE = 0.1f;
 
+    /**
+     * Strength of the storm where the camera is: none in the reef dungeon, open courtyards included (the team, 1 January 2027: one saw nothing of the
+     * puzzles any more).
+     */
+    static float storm(Level level, float partialTick) {
+        return RiftWeather.storm(level, partialTick) * (1f - sheltered(partialTick));
+    }
+
+    private static float sheltered(float partialTick) {
+        return PulseCalm.amount(partialTick) * ReefLight.reefs(partialTick);
+    }
+
+    /**
+     * What is left of the storm in the open air of the reef dungeon: a slow throb of the light, two beats like a heart, nothing that hides the view (the
+     * team, 1 January 2027).
+     */
+    static float throb(Level level, float partialTick) {
+        final float storm = RiftWeather.storm(level, partialTick) * sheltered(partialTick) * openSky(partialTick) * (1f - Mth.lerp(partialTick, roofBefore, roof));
+        if (storm <= 0f || SceneCamera.shows()) {
+            return 0f;
+        }
+        final float t = (level.getGameTime() % 1200 + partialTick) % 60f;
+        return storm * (beat(t, 8) + 0.6f * beat(t, 22));
+    }
+
+    private static float beat(float t, float at) {
+        final float d = (t - at) / (t < at ? 4f : 9f);
+        return (float) Math.exp(-d * d);
+    }
+
     /** Strength of the storm as felt at the camera (0 in a tunnel). */
     static float felt(Level level, float partialTick) {
-        return RiftWeather.storm(level, partialTick) * openSky(partialTick) * (1f - Mth.lerp(partialTick, roofBefore, roof)) * (SceneCamera.shows() ? IN_SCENE : 1f);
+        return storm(level, partialTick) * openSky(partialTick) * (1f - Mth.lerp(partialTick, roofBefore, roof)) * (SceneCamera.shows() ? IN_SCENE : 1f);
     }
 
     /** 1 in the open, 0 in a tunnel. */
@@ -70,7 +100,7 @@ public final class RiftStormClient {
     /** Called by {@link RiftSky}: in the sky, so behind the terrain. */
     static void cracks(org.joml.Matrix4f m, Vec3 cam, Level level, float partial) {
         CRACKS.removeIf(crack -> Math.abs(level.getGameTime() - crack.born) > CRACK_TICKS);
-        final float seen = openSky(partial);
+        final float seen = openSky(partial) * (1f - sheltered(partial));
         if (CRACKS.isEmpty() || seen <= 0.01f) {
             return;
         }
@@ -127,6 +157,15 @@ public final class RiftStormClient {
         roofBefore = roof;
         roof = Mth.approach(roof, covered ? 1f : 0f, 0.05f);
         final float storm = felt(mc.level, 0f);
+        final float throb = throb(mc.level, 0f);
+        if (throb > 0.5f) {
+            final RandomSource random = mc.level.getRandom();
+            final Vec3 eye = mc.player.getEyePosition();
+            for (int i = 0; i < 3; i++) {
+                mc.level.addParticle(ParticleTypes.REVERSE_PORTAL, eye.x + (random.nextDouble() - 0.5) * 36, eye.y + random.nextDouble() * 14, eye.z + (random.nextDouble() - 0.5) * 36,
+                        0.2, 0, 0.05);
+            }
+        }
         if (storm <= 0f) {
             return;
         }

@@ -4,6 +4,15 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Reef dungeon, the central temple is now one great gear puzzle. It is one storey taller and its belfry always rises above the lake. Closing a great valve still lowers the water, but the next wing only
+  opens once the gears of the storey just uncovered link the driving wheel to the other one. At the bottom, the last gears start a great water wheel that empties the boss hall, flooded until then, and the
+  great door opens, in a new cutscene. Gears (small, medium, large) drop at random from the creatures of the dungeon, those still missing first, and one that is lost can always be found again. The
+  temple's own valves, falls, cage and bell puzzle are gone.
+- Reef dungeon: no more creatures out of nowhere. They come from spawners; only the ruined town keeps filling up again by itself. Empty rooms are now traps: the gates fall, and open once everything
+  inside is dead. The room of the five valves locks behind you and floods while you solve it.
+- Reef dungeon: the great wheel hall is larger and has a single idea. Carry the jars over turning bridges (no jumping with a jar) to open the way. Statues slide until something stops them, and running
+  into one is enough to push it. The first lesson room stays shut until its valve is turned, and fills up to the ceiling.
+- Reef dungeon: storms no longer reach inside. Outdoors, only a slow throb of the light is left. On an already explored island, run `/rift reef rebuild` once (server and players need the same jar).
 - Charging a jump now depends on the distance as well as the size of the ship, and goes as fast as your ship supplies rotation: the generator takes all the spare capacity of the network, flywheels
   included (16,384 SU at least, 10 seconds at least). Short jumps charge up to four times faster, very long ones ask for up to three times more energy. New options `shortJump`, `longJump` and
   `minSeconds` under `charge` in `config/therift-server.toml`. Server and players need the same jar.
@@ -71,8 +80,6 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Reef dungeon: far fewer creatures (118 places instead of 288), and each one takes twice as long to come back. No rebuild needed.
 - Reef dungeon: water now pours in from the ceiling and rises little by little. No valve is stuck in a block any more. The great valves always play their cutscene, for
   everyone around the lake.
-- Reef dungeon: the sunken temple is now the way to the boss. Each floor the lake uncovers holds a short trial that rebuilds a piece of its bell; a column of water carries you
-  up to the belfry, and ringing the bell opens the great door in a new cutscene. On an already explored island, run `/rift reef rebuild` once (server and players need the same jar).
 - Reef dungeon: the ancient wall now closes the land completely: each end crosses the edge of the island and finishes on a tower over the void, and the bare ground inside it has become quarters: a
   promenade, houses, round temples, pools, orchards and a theatre. The grapple goes out on the wall and everything inside it.
 - Reef dungeon: the glass well on the garden front is gone. The way up to the first temple is now behind the waterfall, where a small puzzle makes the water rise

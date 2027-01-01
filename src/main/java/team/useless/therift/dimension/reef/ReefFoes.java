@@ -1,8 +1,9 @@
 package team.useless.therift.dimension.reef;
 
 import team.useless.therift.TheRift;
-import team.useless.therift.dimension.entity.MossCrab;
+import team.useless.therift.dimension.content.DungeonContent;
 import team.useless.therift.dimension.entity.RiftMoray;
+import team.useless.therift.dimension.world.RiftWorld;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,16 +27,15 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Monsters of the dungeon (the team, 30 December 2026: "lacks hostile creatures"): places everywhere a player can walk, they come back when nobody has passed for
- * {@link #RETURN}. Half as many since 31 December 2026 (the team: "there are too many now"). Drawn from the site's seed, without touching the blocks: a dungeon
- * already built benefits from them.
+ * Hostile creatures of the dungeon. Since 1 January 2027 (the team: "remove the spawning of the hostile creatures and replace it with spawners"), they
+ * come out of spawners one can break, and of the trap rooms ({@link ReefTraps}). Only the jars and the morays, ambushes built into the walls, are
+ * placed once when a player approaches. Drawn from the site's seed.
  */
-final class ReefFoes {
+public final class ReefFoes {
     static final ResourceLocation CRAB = TheRift.id("moss_crab"), JAR = TheRift.id("spitting_jar"), MORAY = TheRift.id("rift_moray"),
             SPEAR = TheRift.id("spear_fish"), URCHIN = TheRift.id("rolling_urchin");
     private static final String HOME = "therift_reef_home";
-    /** Ticks without a player nearby before an empty place is filled again. */
-    private static final int RETURN = 24000, NEAR = 28, AWAY = 48;
+    private static final int NEAR = 28, AWAY = 48;
 
     private ReefFoes() {
     }
@@ -44,11 +44,21 @@ final class ReefFoes {
 
     private enum Zone { VILLAGE, GARDENS, CANALS, WHEELS, DROWNED, LEDGES, LAKE }
 
-    /** Extra crab nests, jars and morays in each zone, distance between two encounters, groups of urchins, spear fish. */
-    private static final int[][] SHARE = {{7, 8, 0, 20, 4, 0}, {3, 3, 0, 15, 2, 0}, {1, 2, 3, 12, 2, 0}, {1, 2, 3, 12, 2, 0}, {2, 0, 5, 10, 2, 6},
-            {0, 4, 0, 18, 2, 0}, {3, 4, 0, 14, 2, 0}};
-    /** Spear fish of the great lake, as long as there is some left. */
-    private static final int LAKE_SPEARS = 7;
+    /** Spawners and jars of each zone, distance between two of them. In the wings, {@link ReefDungeon} places the spawners itself. */
+    private static final int[][] SHARE = {{20, 8, 14}, {2, 3, 15}, {0, 2, 12}, {0, 2, 12}, {0, 0, 10}, {1, 4, 18}, {3, 4, 14}};
+    /**
+     * The ruined town has no spawner (the team, 1 January 2027): its creatures come back one by one, each to its own place, so many ticks after their death,
+     * never this close to a player.
+     */
+    private static final int BACK = 900, FACE = 14, POST = 44;
+    /** Morays hidden in the walls of each wing; spawners of spear fish at the bottom of the great lake. */
+    private static final int MORAYS = 3, DROWNED_MORAYS = 5, LAKE_SPEARS = 2;
+
+    /** Creature spawner: it stops for good when it is broken. */
+    static void cage(ReefPlan plan, BlockPos p, ResourceLocation type) {
+        plan.set(p.getX(), p.getY(), p.getZ(), DungeonContent.CREATURE_GENERATOR.get().defaultBlockState());
+        plan.generators.put(p, type);
+    }
 
     static void place(ReefPlan plan, ReefWall fence, long seed) {
         final Map<Zone, List<BlockPos>> floors = new HashMap<>();
@@ -68,78 +78,32 @@ final class ReefFoes {
             final List<BlockPos> free = floors.getOrDefault(zone, new ArrayList<>());
             Collections.sort(free);
             Collections.shuffle(free, random);
-            int nests = share[0], jars = share[1], urchins = share[4];
+            int cages = share[0], jars = share[1], spears = zone == Zone.LAKE ? LAKE_SPEARS : 0;
             for (BlockPos p : free) {
-                if (nests + jars + urchins == 0) {
+                if (cages + jars == 0) {
                     break;
                 }
-                if (!apart(used, p, share[3]) || !apart(keep, p, 4)) {
+                if (!apart(used, p, share[2]) || !apart(keep, p, 4)) {
                     continue;
                 }
-                used.add(p);
-                final int pick = random.nextInt(nests + jars + urchins);
-                if (pick < jars) {
+                if (jars > 0 && random.nextInt(cages + jars) < jars) {
+                    used.add(p);
                     jars--;
                     plan.mobs.put(p, JAR);
-                } else {
-                    final boolean rolls = pick < jars + urchins;
-                    if (rolls) {
-                        urchins--;
-                    } else {
-                        nests--;
+                } else if (cages > 0) {
+                    used.add(p);
+                    cages--;
+                    if (zone == Zone.VILLAGE) {
+                        plan.posts.put(p, cages % 2 == 0 ? CRAB : URCHIN);
+                        continue;
                     }
-                    int left = rolls ? 1 : 1 + random.nextInt(3);
-                    for (int[] o : new int[][]{{0, 0}, {2, 1}, {-1, 2}, {-2, -1}, {1, -2}}) {
-                        final BlockPos q = p.offset(o[0], 0, o[1]);
-                        if (left > 0 && reached.contains(q)) {
-                            plan.mobs.put(q, rolls ? URCHIN : CRAB);
-                            left--;
-                        }
-                    }
+                    cage(plan, p, spears-- > 0 ? SPEAR : cages % 2 == 0 ? CRAB : URCHIN);
                 }
             }
-            if (share[2] > 0) {
-                morays(plan, zone, random, share[2], used);
-            }
-            if (share[5] > 0) {
-                final var box = plan.wings[zone.ordinal() - 1];
-                spears(plan, random, share[5], 7, used, BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()));
+            if (zone == Zone.CANALS || zone == Zone.WHEELS || zone == Zone.DROWNED) {
+                morays(plan, zone, random, zone == Zone.DROWNED ? DROWNED_MORAYS : MORAYS, used);
             }
         }
-        final int r = ReefDungeon.R - 4;
-        spears(plan, random, LAKE_SPEARS, 14, used, BlockPos.betweenClosed(-r, ReefDungeon.FLOOR + 4, -r, r, ReefDungeon.WATER[0] - 3, r));
-    }
-
-    /** In open water, with room to gather speed. */
-    private static void spears(ReefPlan plan, Random random, int count, int far, List<BlockPos> used, Iterable<BlockPos> cells) {
-        final List<BlockPos> free = new ArrayList<>();
-        for (BlockPos p : cells) {
-            if (random.nextInt(12) == 0 && clear(plan, p) && deep(plan, p)) {
-                free.add(p.immutable());
-            }
-        }
-        Collections.shuffle(free, random);
-        for (BlockPos p : free) {
-            if (count > 0 && apart(used, p, far)) {
-                used.add(p);
-                plan.mobs.put(p, SPEAR);
-                count--;
-            }
-        }
-    }
-
-    private static boolean deep(ReefPlan plan, BlockPos p) {
-        for (int x = -2; x <= 2; x += 2) {
-            for (int z = -2; z <= 2; z += 2) {
-                for (int y = -1; y <= 1; y++) {
-                    final BlockPos q = p.offset(x, y, z);
-                    if (plan.code(q) != ReefPlan.LAKE && !wet(plan, q)) {
-                        return false;
-                    }
-                }
-            }
-        }
-        return true;
     }
 
     @javax.annotation.Nullable
@@ -170,7 +134,7 @@ final class ReefFoes {
                 return false;
             }
         }
-        return Math.abs(p.getX() - 54) > 8 || Math.abs(p.getZ()) > 8;
+        return !ReefDungeon.isWheel(p) && (Math.abs(p.getX() - 54) > 8 || Math.abs(p.getZ()) > 8);
     }
 
     private static boolean apart(Collection<BlockPos> all, BlockPos p, int far) {
@@ -298,53 +262,81 @@ final class ReefFoes {
                 players.add(site.local(player.position()));
             }
         }
-        final long now = level.getGameTime();
         // places removed from the plan since: their occupants leave, even in a dungeon already built
         for (Vec3 p : players) {
             final Vec3 at = Vec3.atCenterOf(site.toWorld(BlockPos.containing(p)));
             level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(at, at).inflate(AWAY),
-                    m -> m.getPersistentData().contains(HOME) && !plan.mobs.containsKey(BlockPos.of(m.getPersistentData().getLong(HOME)))).forEach(Entity::discard);
+                    m -> m.getPersistentData().contains(HOME) && !plan.mobs.containsKey(home(m)) && !plan.posts.containsKey(home(m))).forEach(Entity::discard);
         }
         plan.mobs.forEach((at, type) -> {
-            double near = 1e9;
             boolean close = false;
             for (Vec3 p : players) {
                 final double d = Math.hypot(p.x - at.getX(), p.z - at.getZ());
-                near = Math.min(near, d);
                 close |= d < NEAR && Math.abs(p.y - at.getY()) < 12;
             }
-            if (near > AWAY) {
-                return;
-            }
             final long key = at.asLong();
-            final Long last = state.spawned.get(key);
-            if (last != null && now - last < RETURN) {
-                state.spawned.put(key, now);
-                ReefData.get(level).setDirty();
-                return;
-            }
-            if (!close || !ReefWorks.isWingOpen(state, plan.wingOf(at))) {
+            // jars and morays are part of the walls: one each, and it never comes back
+            if (!close || state.spawned.containsKey(key) || !ReefWorks.isWingOpen(state, plan.wingOf(at))) {
                 return;
             }
             final BlockPos pos = site.toWorld(at);
             if (!level.isLoaded(pos) || !fits(level, pos, type)) {
                 return;
             }
-            state.spawned.put(key, now);
+            state.spawned.put(key, level.getGameTime());
             ReefData.get(level).setDirty();
-            if (last != null && !level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(pos).inflate(AWAY),
-                    m -> m.isAlive() && m.getPersistentData().contains(HOME) && m.getPersistentData().getLong(HOME) == key).isEmpty()) {
-                return; // the previous one is still there
-            }
             final Entity made = ReefWorks.spawn(level, type, pos);
-            if (made == null) {
-                return;
-            }
-            made.getPersistentData().putLong(HOME, key);
-            if (made instanceof MossCrab crab && Math.floorMod(at.hashCode() * 31 >> 3, 6) == 0) {
-                crab.elder();
+            if (made != null) {
+                made.getPersistentData().putLong(HOME, key);
             }
         });
+        plan.posts.forEach((at, type) -> post(level, site, state, players, at, type));
+    }
+
+    private static BlockPos home(Entity entity) {
+        return BlockPos.of(entity.getPersistentData().getLong(HOME));
+    }
+
+    /** One creature per place; {@code spawned} keeps the last time it was seen alive. */
+    private static void post(ServerLevel level, ReefSite site, ReefData.State state, List<Vec3> players, BlockPos at, ResourceLocation type) {
+        double near = 999;
+        for (Vec3 p : players) {
+            near = Math.min(near, p.distanceTo(Vec3.atCenterOf(at)));
+        }
+        final BlockPos pos = site.toWorld(at);
+        if (near > POST || !level.isLoaded(pos) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos))) {
+            return;
+        }
+        final long now = level.getGameTime(), key = at.asLong();
+        if (!level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(pos).inflate(POST), m -> m.isAlive() && m.getPersistentData().contains(HOME) && home(m).equals(at)).isEmpty()) {
+            state.spawned.put(key, now);
+            return;
+        }
+        if (near < FACE || now - state.spawned.getOrDefault(key, -99999L) < BACK || !fits(level, pos, type)) {
+            return;
+        }
+        final Entity made = ReefWorks.spawn(level, type, pos);
+        if (made != null) {
+            made.getPersistentData().putLong(HOME, key);
+            if (made instanceof net.minecraft.world.entity.Mob mob) {
+                mob.restrictTo(pos, 20);
+            }
+            state.spawned.put(key, now);
+            ReefData.get(level).setDirty();
+            level.sendParticles(team.useless.therift.dimension.content.ParticleContent.RIFT_DROP.get(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 14, 0.4, 0.4, 0.4, 0.1);
+        }
+    }
+
+    /** A spawner rests behind a closed wing; for a fish, as long as it is dry, for the others, as long as the lake covers it. */
+    public static boolean rests(ServerLevel level, BlockPos pos) {
+        final ReefSite site = RiftWorld.isRift(level) ? ReefSite.at(pos.getX(), pos.getZ()) : null;
+        if (site == null) {
+            return false;
+        }
+        final ReefPlan plan = ReefDungeon.plan(site);
+        final BlockPos p = site.toLocal(pos);
+        final ResourceLocation type = plan.generators.get(p);
+        return type != null && (!ReefWorks.isWingOpen(ReefData.get(level).of(site), plan.wingOf(p)) || type.equals(SPEAR) == level.getFluidState(pos.above()).isEmpty());
     }
 
     /** Not in a wall built since, nor under the lake still full; the moray, only in water. */
@@ -352,9 +344,6 @@ final class ReefFoes {
         final BlockState at = level.getBlockState(pos);
         if (type.equals(MORAY)) {
             return RiftMoray.hole(level, pos) != null;
-        }
-        if (type.equals(SPEAR)) {
-            return !at.getFluidState().isEmpty() && !level.getFluidState(pos.above()).isEmpty();
         }
         final ReefSite site = ReefSite.at(pos.getX(), pos.getZ());
         final boolean lake = site != null && Math.hypot(site.localX(pos.getX(), pos.getZ()), site.localZ(pos.getX(), pos.getZ())) < ReefDungeon.R;

@@ -23,13 +23,8 @@ public final class ReefData extends SavedData {
         public final int[] basins = new int[3];
         /** Statues of the canal room (cell of the checkerboard). */
         public final int[] stones = ReefStones.FIRST.clone();
-        /**
-         * Wheel zone ({@link ReefMill}): wheel on each axle, wheels earned, places of the jars, direction of the bridges, water of the basins,
-         * scale passed.
-         */
-        public final int[] axles = new int[5], jugs = {0, 1, 2}, tubs = new int[2];
-        public int gears, arms;
-        public boolean scale;
+        /** Wheel zone ({@link ReefMill}): pedestals with a jar, jars brought back, direction of the bridges. */
+        public int jars, taken, arms = ReefMill.FIRST;
         public boolean well;
         public int lift;
         /**
@@ -39,11 +34,15 @@ public final class ReefData extends SavedData {
         public final int[] fade = new int[5];
         /** First Hermit beaten, temple slab open, second Hermit beaten. */
         public boolean defeated, slab, deepDefeated;
+        /** Trap rooms already beaten ({@link ReefTraps}). */
+        public int traps;
         /** The grate of the drowned room is raised. */
         public boolean dive;
-        /** Bell pieces brought up to the belfry (one bit per floor of the temple); the bell has rung, the back door opens. */
-        public int temple;
-        public boolean rung;
+        /** Temple of the lake ({@link ReefTemple}): floors whose gears are linked, cogwheels placed on each, kills since the last one dropped. */
+        public int floors, luck;
+        public final int[] cogs = new int[4];
+        /** Highest layer of water in the arena, empty only once the great wheel has turned; -1, not filled yet. */
+        public int arena = -1;
         /** World time at which the shells of the pearl garden open again. */
         public long shellsAt;
         /** Creatures of the plan already placed (local positions), and last time a player was nearby. */
@@ -56,9 +55,9 @@ public final class ReefData extends SavedData {
             return valves == 15 && (defeated || water <= ReefDungeon.FLOOR);
         }
 
-        /** The back door: the lake empty, and the temple bell rung. */
+        /** The back door: the lake empty, the four floors linked and the arena drained. */
         public boolean open() {
-            return drained() && (rung || defeated);
+            return drained() && (floors == 15 && arena == 0 || defeated);
         }
     }
 
@@ -100,23 +99,34 @@ public final class ReefData extends SavedData {
             }
             if (one.contains("stones")) {
                 read(one, "stones", s.stones);
-                read(one, "axles", s.axles);
-                read(one, "jugs", s.jugs);
-                read(one, "tubs", s.tubs);
-                s.gears = one.getInt("gears");
-                s.arms = one.getInt("arms");
-                s.scale = one.getBoolean("scale");
             } else if (s.curtains != 0) {
                 s.curtains = 7; // puzzle from before the statues, started
+            }
+            if (one.contains("mill_arms")) {
+                s.jars = one.getInt("mill_jars");
+                s.taken = one.getInt("mill_taken");
+                s.arms = one.getInt("mill_arms");
             }
             final int[] basins = one.getIntArray("basins");
             System.arraycopy(basins, 0, s.basins, 0, Math.min(basins.length, 3));
             final int[] fade = one.getIntArray("fade");
             System.arraycopy(fade, 0, s.fade, 0, Math.min(fade.length, s.fade.length));
             s.defeated = one.getBoolean("defeated");
+            s.traps = one.getInt("traps");
             s.dive = one.getBoolean("dive");
-            s.temple = one.getInt("temple");
-            s.rung = one.getBoolean("rung");
+            if (one.contains("floors")) {
+                s.floors = one.getInt("floors");
+                s.luck = one.getInt("luck");
+                s.arena = one.getInt("arena");
+                read(one, "cogs", s.cogs);
+            } else {
+                // before the gears, the lake alone opened the wings: those already visited stay open
+                final int done = one.getBoolean("rung") || s.defeated ? 4 : Math.max(0, Integer.bitCount(s.valves) - 1);
+                for (int t = 0; t < done; t++) {
+                    ReefTemple.complete(s, t);
+                }
+                s.arena = done == 4 ? 0 : -1;
+            }
             s.slab = one.getBoolean("slab");
             s.deepDefeated = one.getBoolean("deep_defeated");
             s.shellsAt = one.getLong("shells_at");
@@ -149,17 +159,17 @@ public final class ReefData extends SavedData {
             one.putInt("lift", s.lift);
             one.putIntArray("basins", s.basins.clone());
             one.putIntArray("stones", s.stones.clone());
-            one.putIntArray("axles", s.axles.clone());
-            one.putIntArray("jugs", s.jugs.clone());
-            one.putIntArray("tubs", s.tubs.clone());
-            one.putInt("gears", s.gears);
-            one.putInt("arms", s.arms);
-            one.putBoolean("scale", s.scale);
+            one.putInt("mill_jars", s.jars);
+            one.putInt("mill_taken", s.taken);
+            one.putInt("mill_arms", s.arms);
             one.putIntArray("fade", s.fade.clone());
             one.putBoolean("defeated", s.defeated);
+            one.putInt("traps", s.traps);
             one.putBoolean("dive", s.dive);
-            one.putInt("temple", s.temple);
-            one.putBoolean("rung", s.rung);
+            one.putInt("floors", s.floors);
+            one.putInt("luck", s.luck);
+            one.putInt("arena", s.arena);
+            one.putIntArray("cogs", s.cogs.clone());
             one.putBoolean("slab", s.slab);
             one.putBoolean("deep_defeated", s.deepDefeated);
             one.putLong("shells_at", s.shellsAt);

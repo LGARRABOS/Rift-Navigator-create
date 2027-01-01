@@ -203,6 +203,9 @@ public final class RiftWeather {
         if (y <= rift.getMinBuildHeight() + 2) {
             return; // above the void
         }
+        if (team.useless.therift.dimension.reef.ReefRules.isInside(rift, new BlockPos(x, y, z))) {
+            return; // the reef dungeon is spared by the storm
+        }
         strike(rift, new BlockPos(x, y, z));
     }
 

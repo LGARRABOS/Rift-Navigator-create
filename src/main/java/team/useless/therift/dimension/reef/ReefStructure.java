@@ -109,6 +109,12 @@ public final class ReefStructure extends Structure {
                 }
             }
         }
+        plan.generators.forEach((at, type) -> {
+            final BlockPos p = site.toWorld(at);
+            if (box.isInside(p) && level.getBlockEntity(p) instanceof CreatureGeneratorBlockEntity cage) {
+                cage.setCreature(type, 16);
+            }
+        });
         plan.chests.forEach((at, table) -> {
             final BlockPos p = site.toWorld(at);
             if (box.isInside(p)) {

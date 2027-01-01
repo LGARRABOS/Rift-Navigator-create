@@ -128,11 +128,11 @@ final class ReefGates {
     static boolean open(ServerLevel level, ReefSite site, String name, List<BlockPos> cells, boolean held) {
         final BlockPos first = cells.getFirst();
         final Player near = level.getNearestPlayer(first.getX(), first.getY(), first.getZ(), 150, p -> true);
-        if (near == null) {
+        if (near == null && !held) { // held: a scene shows it, even to a player far away
             return false;
         }
         // the lake doors are looked at from the lake, even through a scene's camera
-        final Vec3 from = name.startsWith("wing") || name.equals(ReefDungeon.BOTTOM) ? Vec3.atCenterOf(site.toWorld(0, 60, 0)) : near.position();
+        final Vec3 from = name.startsWith("wing") || name.equals(ReefDungeon.BOTTOM) || near == null ? Vec3.atCenterOf(site.toWorld(0, 60, 0)) : near.position();
         final int bottom = cells.stream().mapToInt(BlockPos::getY).min().orElseThrow(), top = cells.stream().mapToInt(BlockPos::getY).max().orElseThrow();
         final Rising gate = new Rising(List.copyOf(cells), from, bottom, top - bottom + 1);
         gate.held = held ? 1 : 0;

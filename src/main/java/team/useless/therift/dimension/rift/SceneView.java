@@ -29,6 +29,8 @@ public final class SceneView {
     /** Renewed every second. */
     private static final TicketType<ChunkPos> TICKET = TicketType.create("therift_scene", Comparator.comparingLong(ChunkPos::toLong), 60);
     private static final int RENEW = 20;
+    /** Time between two searches for the creatures and moving blocks seen by the camera. */
+    private static final int TRACK = 4, SETTLE = 60;
     /** A place further away (chunks) is not shown. */
     private static final int REACH = 24;
     /** Camera at this distance from the player (chunks) or less: nothing changes. */
@@ -68,6 +70,8 @@ public final class SceneView {
     }
 
     private static final Map<UUID, Track> TRACKS = new ConcurrentHashMap<>();
+    /** Until when the entities around these players are searched again. */
+    private static final Map<UUID, Integer> AFTER = new ConcurrentHashMap<>();
 
     private SceneView() {
     }
@@ -111,6 +115,17 @@ public final class SceneView {
 
     static void tick(MinecraftServer server) {
         final int now = server.getTickCount();
+        if (now % TRACK == 0) {
+            // what lives or moves under the camera, and not near the player (a lake door opened unseen); then what surrounds them again
+            TRACKS.keySet().forEach(id -> AFTER.put(id, now + SETTLE));
+            AFTER.entrySet().removeIf(entry -> {
+                final ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+                if (player != null) {
+                    player.serverLevel().getChunkSource().move(player);
+                }
+                return player == null || now > entry.getValue();
+            });
+        }
         TRACKS.entrySet().removeIf(entry -> {
             final ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
             final Track track = entry.getValue();
@@ -163,6 +178,17 @@ public final class SceneView {
 
     public static void clear() {
         TRACKS.clear();
+        AFTER.clear();
+    }
+
+    /** Where this player sees from: the distance of creatures and moving blocks is counted from there ({@code mixin/TrackedEntityMixin}). */
+    public static Vec3 eye(ServerPlayer player, Vec3 own) {
+        final ChunkPos here = player.chunkPosition();
+        if (TRACKS.isEmpty() || center(player, here).equals(here)) {
+            return own;
+        }
+        final Track track = TRACKS.get(player.getUUID());
+        return track == null ? own : camera(track.scene, track.time(player.server.getTickCount()));
     }
 
     /** Centre of the chunks sent to this player. */

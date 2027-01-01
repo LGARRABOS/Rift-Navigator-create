@@ -59,6 +59,7 @@ public final class ReefArena {
         LOCKED.clear();
         SILENT.clear();
         EBB.clear();
+        FILL.clear();
     }
 
     static void register() {
@@ -209,6 +210,7 @@ public final class ReefArena {
                 }
             }
         }
+        tide(level, site, state);
         final long now = level.getGameTime();
         if (now % EBB_TICKS == 0) {
             ebbing(level, new Key(site, false));
@@ -239,7 +241,7 @@ public final class ReefArena {
             }
             // asleep in its room as soon as a player approaches, valves closed or not, as in the forest (the team, 29
             // December 2026)
-            final boolean ready = deep ? !state.deepDefeated : !state.defeated;
+            final boolean ready = deep ? !state.deepDefeated : !state.defeated && state.arena == 0;
             if (ready && bosses.isEmpty()) {
                 prepare(level, site, deep);
             }
@@ -361,9 +363,89 @@ public final class ReefArena {
             bosses(level, site, HermitBoss.class, deep).forEach(net.minecraft.world.entity.Entity::discard);
             LOCKED.remove(new Key(site, deep));
         }
+        FILL.remove(site);
     }
 
     // --- Water ---
+
+    /**
+     * Before the great wheel turns, the bell is full to the top (the team, 1 January 2027): layer being filled, lost if the server stops. Ticks per layer
+     * while it empties.
+     */
+    private static final java.util.Map<ReefSite, Integer> FILL = new java.util.HashMap<>();
+    private static final int DRAIN_TICKS = 3;
+
+    static boolean isFlooded(ReefData.State state) {
+        return state.arena != 0 && !state.defeated;
+    }
+
+    private static boolean loaded(ServerLevel level, ReefSite site) {
+        for (int x = -ReefDungeon.AR - 3; x <= ReefDungeon.AR + 3; x += 13) {
+            for (int z = -ReefDungeon.AR - 3; z <= ReefDungeon.AR + 3; z += 13) {
+                if (!level.isLoaded(site.toWorld(ReefDungeon.AX + x, ReefDungeon.AY, ReefDungeon.AZ + z))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static void brim(ServerLevel level, ReefSite site, int k, boolean fill) {
+        final int r = ReefDungeon.AR + 3, y = ReefDungeon.AY + k;
+        final ReefPlan plan = ReefDungeon.plan(site);
+        for (int x = -r; x <= r; x++) {
+            for (int z = -r; z <= r; z++) {
+                final int px = ReefDungeon.AX + x, pz = ReefDungeon.AZ + z;
+                if (ReefDungeon.isHollow(x, k, z) && (plan.code(px, y, pz) <= ReefPlan.LAKE || plan.dynamic.contains(new BlockPos(px, y, pz)))) {
+                    ReefWorks.soak(level, site.toWorld(px, y, pz), fill);
+                }
+            }
+        }
+        ReefWorks.settle(level, site, new BlockPos(ReefDungeon.AX - r, y - 1, ReefDungeon.AZ - r), new BlockPos(ReefDungeon.AX + r, y + 1, ReefDungeon.AZ + r));
+    }
+
+    /** Fills the bell once, then empties it when the four floors of the temple are linked. */
+    private static void tide(ServerLevel level, ReefSite site, ReefData.State state) {
+        if (!isFlooded(state) || ReefRegrow.busy(site) || !ReefTemple.isBuilt(level, site) || !loaded(level, site)) {
+            return;
+        }
+        if (state.floors == 15) {
+            if (level.getGameTime() % DRAIN_TICKS != 0 || ReefScene.holds(site, ReefScene.ARENA)) {
+                return;
+            }
+            FILL.remove(site);
+            state.arena = state.arena < 0 ? ReefDungeon.BRIM : state.arena;
+            brim(level, site, state.arena, false);
+            if (state.arena % 6 == 0) {
+                level.playSound(null, BlockPos.containing(center(site, false).add(0, state.arena, 0)), SoundContent.LAKE_DRAIN.get(), SoundSource.BLOCKS, 6f, 0.8f + state.arena / 200f);
+            }
+            state.arena--;
+            ReefData.get(level).setDirty();
+            if (state.arena == 0) {
+                wildlife(level, site, false);
+                ReefWorks.refresh(level, site);
+            }
+        } else if (state.arena < 0) {
+            final int k = FILL.merge(site, 1, Integer::sum);
+            brim(level, site, k, true);
+            if (k >= ReefDungeon.BRIM) {
+                FILL.remove(site);
+                state.arena = ReefDungeon.BRIM;
+                ReefData.get(level).setDirty();
+            }
+        }
+    }
+
+    /** No water left at once: the fight can begin, or has been won by someone who got in some other way. */
+    static void dry(ServerLevel level, ReefSite site, ReefData.State state) {
+        if (state.arena != 0 && loaded(level, site)) {
+            for (int k = ReefDungeon.BRIM; k > 0; k--) {
+                brim(level, site, k, false);
+            }
+        }
+        FILL.remove(site);
+        state.arena = 0;
+    }
 
     /** Water layer {@code k}, counted from the floor (1 is the first). */
     public static void flood(ServerLevel level, ReefSite site, boolean deep, int k, boolean fill) {
@@ -502,7 +584,9 @@ public final class ReefArena {
             state.slab = true;
             chests(level, site, fighters);
         } else {
+            dry(level, site, state);
             state.defeated = true;
+            state.floors = 15;
             state.valves = 15; // beaten by someone who got in without the valves: the dungeon follows
         }
         data.setDirty();

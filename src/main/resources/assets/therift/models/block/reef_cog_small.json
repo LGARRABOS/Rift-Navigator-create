@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "therift:models/block/reef_cog_small.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "ambientocclusion": false,
+  "textures": {
+    "face": "therift:block/reef_cog_small",
+    "edge": "therift:block/reef_cog_edge",
+    "particle": "therift:block/reef_bronze"
+  }
+}
