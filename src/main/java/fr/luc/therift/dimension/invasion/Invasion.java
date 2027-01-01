@@ -930,7 +930,7 @@ public final class Invasion {
 
     static String status(ServerLevel level) {
         final InvasionData data = InvasionData.get(level);
-        final StringBuilder out = new StringBuilder(DimensionConfig.INVASION_ENABLED.get() ? "" : "Invasions are turned off in the config\n").append(Town.isAwake(level) ? "" : "The town is closed, so no invasions: /rift town open\n").append("Forge lit: ").append(Temple.isForgeLit(level)).append(", attacks so far: ").append(data.count)
+        final StringBuilder out = new StringBuilder(DimensionConfig.INVASION_ENABLED.get() ? "" : "Invasions are turned off in the config\n").append(Town.isAwake(level) ? "" : !DimensionConfig.TOWN_ENABLED.get() ? "Village management is turned off in the config, so no invasions\n" : "The town is closed, so no invasions: /rift town open\n").append("Forge lit: ").append(Temple.isForgeLit(level)).append(", attacks so far: ").append(data.count)
                 .append(", last: ").append(data.last == 0 ? "never" : (level.getGameTime() - data.last) / 1200 + " min ago");
         final List<ServerPlayer> here = defenders(level), ready = Defenders.ready(level, here);
         out.append("\nDefenders: ").append(ready.size()).append(" ready of ").append(here.size()).append(" in the village, last dungeon ").append(Defenders.progress(ready));
@@ -955,6 +955,9 @@ public final class Invasion {
     private static String refusal(ServerLevel level, Quarter quarter) {
         if (!DimensionConfig.INVASION_ENABLED.get()) {
             return "Invasions are turned off: set invasions.enabled = true in config/therift-dimension-server.toml";
+        }
+        if (!DimensionConfig.TOWN_ENABLED.get()) {
+            return "Village management is turned off: set town.enabled = true in config/therift-dimension-server.toml";
         }
         if (!Town.isAwake(level)) {
             return "The town is closed, so no invasions: run /rift town open first";

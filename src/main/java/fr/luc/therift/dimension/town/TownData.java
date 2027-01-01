@@ -116,7 +116,7 @@ final class TownData extends SavedData {
 
     /** The town is an end-game quest (Luc, 1 January 2027): it sleeps until the captain is set free, or an operator opens it. */
     boolean isAwake() {
-        return open || freed.contains(Roster.CAPTAIN);
+        return Town.isOn() && (open || freed.contains(Roster.CAPTAIN));
     }
 
     Site site(String id) {
@@ -125,7 +125,7 @@ final class TownData extends SavedData {
 
     int level(String id) {
         final Site site = sites.get(id);
-        return site == null ? 0 : site.level;
+        return site == null || !Town.isOn() ? 0 : site.level;
     }
 
     double[] pile(String id) {

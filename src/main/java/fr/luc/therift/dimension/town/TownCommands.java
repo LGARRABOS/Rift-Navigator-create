@@ -29,13 +29,20 @@ public final class TownCommands {
                 return say(ctx);
             })));
         }
+        // the whole town at once: 1 rebuilds it for free, 0 puts it back in ruins; the airship follows, and a closed town stays closed
+        level.then(Commands.literal("all").then(Commands.argument("level", IntegerArgumentType.integer(0, 1)).executes(ctx -> {
+            if (!Town.isOn()) {
+                return off(ctx);
+            }
+            TownPlan.ids().forEach(id -> raise(TownData.get(rift(ctx)), id, IntegerArgumentType.getInteger(ctx, "level")));
+            return say(ctx);
+        })));
         level.then(Commands.argument("quarter", StringArgumentType.word()).suggests((ctx, b) -> SharedSuggestionProvider.suggest(TownPlan.ids(), b))
                 .then(Commands.argument("level", IntegerArgumentType.integer(0, 1)).executes(ctx -> {
-                    final TownData data = TownData.get(rift(ctx));
-                    final String id = StringArgumentType.getString(ctx, "quarter");
-                    data.site(id).level = Math.min(TownPlan.top(id), IntegerArgumentType.getInteger(ctx, "level"));
-                    data.yard = data.yard != null && data.yard.quarter.equals(id) ? null : data.yard;
-                    data.setDirty();
+                    if (!Town.isOn()) {
+                        return off(ctx);
+                    }
+                    raise(TownData.get(rift(ctx)), StringArgumentType.getString(ctx, "quarter"), IntegerArgumentType.getInteger(ctx, "level"));
                     return say(ctx);
                 })));
         return Commands.literal("town").requires(s -> s.hasPermission(2)).executes(TownCommands::say)
@@ -70,6 +77,9 @@ public final class TownCommands {
                     return say(ctx);
                 }))
                 .then(debug("free").then(Commands.argument("who", StringArgumentType.word()).suggests((ctx, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(Roster.CAPTIVES.stream(), java.util.stream.Stream.of("abyss")), b)).executes(ctx -> {
+                    if (!Town.isOn()) {
+                        return off(ctx);
+                    }
                     final String who = StringArgumentType.getString(ctx, "who");
                     for (String id : who.equals("abyss") ? Roster.CAPTIVES.subList(0, 3) : java.util.List.of(who)) {
                         Captives.free(rift(ctx), id);
@@ -96,7 +106,21 @@ public final class TownCommands {
                 }));
     }
 
+    private static int off(CommandContext<CommandSourceStack> ctx) {
+        ctx.getSource().sendFailure(Component.literal("Village management is turned off: set town.enabled = true in config/therift-dimension-server.toml"));
+        return 0;
+    }
+
+    private static void raise(TownData data, String id, int level) {
+        data.site(id).level = Math.min(TownPlan.top(id), level);
+        data.yard = data.yard != null && data.yard.quarter.equals(id) ? null : data.yard;
+        data.setDirty();
+    }
+
     private static int open(CommandContext<CommandSourceStack> ctx, boolean open) {
+        if (open && !Town.isOn()) {
+            return off(ctx);
+        }
         Town.open(rift(ctx), open);
         return say(ctx);
     }
@@ -119,7 +143,7 @@ public final class TownCommands {
     private static int say(CommandContext<CommandSourceStack> ctx) {
         final ServerLevel level = rift(ctx);
         final TownData data = TownData.get(level);
-        final StringBuilder out = new StringBuilder("Town: ").append(data.isAwake() ? "open, " : "closed, ").append(data.started ? "started" : "waiting").append(", ").append(data.seconds).append(" s, morale ").append(Math.round(data.morale))
+        final StringBuilder out = new StringBuilder(Town.isOn() ? "" : "Village management is turned off in the config\n").append("Town: ").append(data.isAwake() ? "open, " : "closed, ").append(data.started ? "started" : "waiting").append(", ").append(data.seconds).append(" s, morale ").append(Math.round(data.morale))
                 .append(data.shortage ? ", hungry" : "").append(", next arrival in ").append(data.nextArrival - data.seconds).append(" s, desk ").append(TownDesk.place(level))
                 .append("\nReserve ").append(Arrays.toString(Arrays.stream(data.reserve).mapToLong(Math::round).toArray())).append(", per cycle ")
                 .append(Arrays.toString(Arrays.stream(Town.income(data)).mapToLong(Math::round).toArray())).append(", spending: ").append(data.everyone ? "everyone" : "operators and " + data.trusted);

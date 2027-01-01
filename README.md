@@ -143,7 +143,7 @@ the client and on the server. To start a ready-made test game instead, run `./gr
 | File | Settings |
 | --- | --- |
 | `config/therift-server.toml` | Jumps, costs, cooldown, protected zones, shipwrecks |
-| `config/therift-dimension-server.toml` | Machines, monsters, storms, closed biomes, natural rifts |
+| `config/therift-dimension-server.toml` | Machines, monsters, storms, closed biomes, natural rifts, village management |
 
 | Command | Use |
 | --- | --- |

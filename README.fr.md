@@ -146,7 +146,7 @@ ci-dessous, sur le client et sur le serveur. Pour lancer directement un jeu de t
 | Fichier | Réglages |
 | --- | --- |
 | `config/therift-server.toml` | Sauts, coûts, recharge, zones protégées, naufrages |
-| `config/therift-dimension-server.toml` | Machines, monstres, tempêtes, biomes fermés, failles naturelles |
+| `config/therift-dimension-server.toml` | Machines, monstres, tempêtes, biomes fermés, failles naturelles, gestion du village |
 
 | Commande | Usage |
 | --- | --- |

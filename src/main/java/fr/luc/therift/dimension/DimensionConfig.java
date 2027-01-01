@@ -41,6 +41,7 @@ public final class DimensionConfig {
     public static final ModConfigSpec.DoubleValue STORM_STRIKE_SECONDS;
     public static final ModConfigSpec.DoubleValue STORM_DAMAGE;
     public static final ModConfigSpec.BooleanValue STORM_RECHARGE;
+    public static final ModConfigSpec.BooleanValue TOWN_ENABLED;
     public static final ModConfigSpec.BooleanValue INVASION_ENABLED;
     public static final ModConfigSpec.DoubleValue INVASION_MINUTES;
     public static final ModConfigSpec.DoubleValue INVASION_CHANCE;
@@ -116,6 +117,9 @@ public final class DimensionConfig {
                 .defineInRange("strikeDamage", 5.0, 0.0, 100.0);
         STORM_RECHARGE = b.comment("Un eclair remplit les cellules de faille a 4 blocs (au sol, ou dans un coffre a ciel ouvert)",
                 "A strike fills rift cells within 4 blocks (on the ground, or in a container under the open sky)").define("rechargeCells", true);
+        b.pop();
+        b.comment("Village management: residents, rebuilding and the end-game quest").push("town");
+        TOWN_ENABLED = b.comment("Enable it. false: the village always stays in ruins, without residents, prisoners or invasions, even after the abyss or /rift town open; progress is kept for when it is turned on again. Applied without a restart").define("enabled", true);
         b.pop();
         b.comment("Invasions du village, une fois la forge rallumee, quand un joueur y est",
                 "Village invasions, once the forge is lit, while a player is there").push("invasions");

@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -59,14 +60,15 @@ final class Builder {
         }
         for (String id : TownPlan.ids()) {
             final TownData.Site site = data.site(id);
-            final TownData.Yard yard = data.yard != null && data.yard.quarter.equals(id) ? data.yard : null;
+            final int goal = data.level(id);
+            final TownData.Yard yard = Town.isOn() && data.yard != null && data.yard.quarter.equals(id) ? data.yard : null;
             if (site.old && Invasion.isFree(level, id) && !attacked(id)) {
                 correct(level, data, site, id);
             }
-            if (site.old || site.shown == site.level && site.step == 0 && yard == null || !Invasion.isFree(level, id) || attacked(id)) {
+            if (site.old || site.shown == goal && site.step == 0 && yard == null || !Invasion.isFree(level, id) || attacked(id)) {
                 continue;
             }
-            if (site.shown > site.level || site.shown == site.level && yard == null) {
+            if (site.shown > goal || site.shown == goal && yard == null) {
                 undo(level, data, site, id);
             } else {
                 build(level, data, site, id, yard != null && yard.level == site.shown + 1 ? yard : null);
@@ -263,7 +265,7 @@ final class Builder {
 
     /** Does this block make way? The decor of the town, a plant, an empty cell: yes. */
     private static boolean yields(BlockState now, BlockState from, TownPlan.Works works) {
-        return now.isAir() || now.is(from.getBlock()) || now.canBeReplaced() || now.is(TownContent.STOCK.get()) || now.getBlock() instanceof CropBlock || soil(now) && soil(from)
+        return now.isAir() || now.is(from.getBlock()) || now.canBeReplaced() || now.is(TownContent.STOCK.get()) || now.getBlock() instanceof CropBlock || now.getBlock() instanceof GrowingPlantBlock || soil(now) && soil(from)
                 || works.scaffold().stream().anyMatch(s -> s.to().is(now.getBlock()));
     }
 

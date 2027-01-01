@@ -52,10 +52,10 @@ public final class Captives {
     private Captives() {
     }
 
-    /** Set free, or already living in the town: the cell is empty. */
+    /** Set free, already living in the town, or town turned off in the config: the cell is empty. */
     public static boolean isFree(ServerLevel rift, String id) {
         final TownData data = TownData.get(rift);
-        return data.freed.contains(id) || data.folk(id) != null && (data.open || data.isAwake() && !Roster.CAPTIVES.subList(0, 3).contains(id));
+        return !Town.isOn() || data.freed.contains(id) || data.folk(id) != null && (data.open || data.isAwake() && !Roster.CAPTIVES.subList(0, 3).contains(id));
     }
 
     /** The cage in the sky, for the compass; {@code null} while it does not hang there. */
@@ -67,7 +67,7 @@ public final class Captives {
     /** True once the captain is free: the quest for the others has begun. */
     public static boolean isQuestOn(ServerLevel rift) {
         final TownData data = TownData.get(rift);
-        return data.freed.contains(Roster.CAPTAIN) && !data.open;
+        return Town.isOn() && data.freed.contains(Roster.CAPTAIN) && !data.open;
     }
 
     /** Shows the prisoner standing there. To be called again at least every two seconds; does nothing once he is free. */
@@ -129,7 +129,7 @@ public final class Captives {
 
     /** Free without any scene. */
     public static void free(ServerLevel rift, String id) {
-        if (Roster.CAPTIVES.contains(id) && set(rift, id)) {
+        if (Town.isOn() && Roster.CAPTIVES.contains(id) && set(rift, id)) {
             announce(rift, id);
         }
     }

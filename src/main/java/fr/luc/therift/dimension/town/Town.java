@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.town;
 
+import fr.luc.therift.dimension.DimensionConfig;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.content.RiftPulse;
 import fr.luc.therift.dimension.invasion.Invasion;
@@ -101,6 +102,11 @@ public final class Town {
         return data.isAwake() && data.level(quarter) > 0 && (data.open ? data.level("gardens") > 0 : data.level("lumber") > 0 && data.level("inn") > 0);
     }
 
+    /** Turned off in the config: the village is a ruin for good, and nobody waits to be freed. What was rebuilt is only remembered. */
+    static boolean isOn() {
+        return DimensionConfig.TOWN_ENABLED.get();
+    }
+
     /** False while the town sleeps: no people, no works, no services, no invasions. */
     public static boolean isAwake(ServerLevel level) {
         return TownData.get(level).isAwake();
@@ -192,6 +198,12 @@ public final class Town {
         if (level.players().isEmpty()) {
             return;
         }
+        if (!isOn() && level.getGameTime() % 20 == 5) {
+            Residents.dismiss();
+            Captives.dismiss();
+            TownView.closeAll(level);
+        }
+        airship(level, data);
         Builder.tick(level, data);
         if (level.getGameTime() % 10 == 4) {
             Stock.tick(level, data);
@@ -205,7 +217,7 @@ public final class Town {
         if (level.getGameTime() % 100 == 3) {
             if (data.started && data.isAwake()) {
                 TownDesk.keep(level);
-            } else if (!data.started) {
+            } else if (!data.started || !isOn()) {
                 TownDesk.remove(level);
             }
         }
@@ -241,13 +253,15 @@ public final class Town {
             data.cycle = cycle;
         }
         requests(level, data);
-        airship(level, data);
         TownView.refresh(level, data);
     }
 
-    /** The airship follows the town: in ruins, then repaired when the first three quarters are rebuilt. */
+    /**
+     * The airship follows the town, asleep or not: in ruins, then repaired when the first three quarters are rebuilt. A world from before the redesign
+     * remembered it as repaired, and the builder raised it again over a ruined town that slept (seen by Luc, 1 January 2027).
+     */
     static int tier(TownData data) {
-        return data.started && FIRST_QUARTERS.stream().allMatch(id -> data.level(id) > 0) ? 1 : 0;
+        return FIRST_QUARTERS.stream().allMatch(id -> data.level(id) > 0) ? 1 : 0;
     }
 
     private static void airship(ServerLevel level, TownData data) {
@@ -258,7 +272,7 @@ public final class Town {
         }
         ship.level = tier;
         data.setDirty();
-        if (tier > was) {
+        if (tier > was && data.started && data.isAwake()) {
             data.write("airship_" + tier);
             tell(level, "town_airship_" + tier);
         }
@@ -555,7 +569,9 @@ public final class Town {
         }
         if (data.folk(Roster.LUMBER) == null) {
             welcome(level, data, Roster.LUMBER, Job.LUMBER);
-            open(data, "lumber", 1);
+            if (data.level("lumber") == 0) {
+                open(data, "lumber", 1);
+            }
         } else if (data.level("lumber") > 0 && data.folk(Roster.INN) == null) {
             welcome(level, data, Roster.INN, Job.BUILD);
         } else if (data.level("inn") > 0 && data.folk(Roster.GARDENS) == null) {
