@@ -8,6 +8,7 @@ import fr.luc.therift.dimension.entity.RiftCreatures;
 import fr.luc.therift.dimension.entity.StoneWatcher;
 import fr.luc.therift.dimension.network.NoticePayload;
 import fr.luc.therift.dimension.network.ZonePayload;
+import fr.luc.therift.dimension.progress.Milestones;
 import fr.luc.therift.dimension.quest.CompassGoal;
 import fr.luc.therift.dimension.respawn.WakingShrine;
 import fr.luc.therift.dimension.respawn.WakingStones;
@@ -30,9 +31,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -60,6 +61,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * loaded later therefore updates itself.
  */
 public final class Temple {
+    /** From the summit, flat: every room, and the way up. */
+    private static final double WHOLE_TEMPLE = 110;
     static final String NAVE = "nave", SUMMIT = "summit", FORGE = "forge", BRIDGES = "ponts", BRIDGES_BACK = "ponts_rendus", STEPS = "marches", STEPS_SOUTH = "marches_sud";
     private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     /** Blast: rest, warning, flames (ticks). */
@@ -134,6 +137,30 @@ public final class Temple {
             return null;
         }
         return hasHeart(player) ? new CompassGoal("forge", plan.forge) : new CompassGoal("temple", plan.entrance);
+    }
+
+    /** Where the waking map shows the temple, or {@code null}: this player has done it (asked by Luc, 1 January 2027), or this world has none. */
+    @Nullable
+    public static BlockPos unfinished(ServerLevel level, ServerPlayer player) {
+        final TempleLayout plan = TempleLayout.get();
+        return isDone(player) || !TempleData.get(level).built && RiftWorld.here(level, plan.plinth) ? null : plan.entrance;
+    }
+
+    /**
+     * Was this player there when the summit or the forge was relit? It is kept per player, whatever becomes of the temple afterwards: it can be made new
+     * for others. Before this was recorded, the advancement of the forge says so.
+     */
+    public static boolean isDone(ServerPlayer player) {
+        return player.hasData(TempleContent.DONE) ? player.getData(TempleContent.DONE) : Milestones.has(player, "adventure/forge");
+    }
+
+    /** Everyone in the temple, from the heart to the summit, or around the forge. */
+    private static void done(ServerLevel level, BlockPos at, double range) {
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator() && Math.hypot(player.getX() - at.getX(), player.getZ() - at.getZ()) <= range) {
+                player.setData(TempleContent.DONE, true);
+            }
+        }
     }
 
     public static BlockPos entrance() {
@@ -991,6 +1018,7 @@ public final class Temple {
         }
         start(level, SUMMIT, TempleScene.SUMMIT_AT);
         final BlockPos pos = TempleLayout.get().summit.get(4);
+        done(level, pos, WHOLE_TEMPLE);
         fr.luc.therift.dimension.rift.Cinematic.later(level, TempleScene.SUMMIT_AT, () -> {
             sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 4f, 0.7f);
             particles(level, ParticleContent.TEMPLE_BLAZE.get(), Vec3.atCenterOf(pos).add(0, 1, 0), 50, 1.2, 0.16);
@@ -1023,8 +1051,9 @@ public final class Temple {
             TempleReturn.endRehearsal(level);
             start(level, SUMMIT, 0);
             NoticePayload.show(player, "forge_lit");
-            fr.luc.therift.dimension.progress.Milestones.award(player, "adventure/forge");
-            fr.luc.therift.dimension.progress.Milestones.awardAround(level, Vec3.atCenterOf(pos), 48, "adventure/forge");
+            Milestones.award(player, "adventure/forge");
+            done(level, pos, 48);
+            Milestones.awardAround(level, Vec3.atCenterOf(pos), 48, "adventure/forge");
             TempleScene.forge(level);
         } else {
             level.setBlock(pos, state.setValue(TempleContent.LIT, true), Block.UPDATE_ALL);

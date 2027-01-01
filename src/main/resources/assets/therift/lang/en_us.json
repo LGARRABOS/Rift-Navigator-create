@@ -2230,5 +2230,7 @@
   "settings.therift.option.protection.opsBypass.help": "Protections do not stop them.",
   "settings.therift.section.debug": "Development",
   "settings.therift.option.debug.testCommands": "Test commands",
-  "settings.therift.option.debug.testCommands.help": "For operators of level 4. Leave it off on a real server."
+  "settings.therift.option.debug.testCommands.help": "For operators of level 4. Leave it off on a real server.",
+  "waking.therift.on_foot": "The map does not lead there: go on foot.",
+  "waking.therift.place.temple_goal": "Temple to explore"
 }

@@ -237,16 +237,16 @@ public final class WakingCompass {
     // ------------------------------------------------------------------ markers
 
     /**
-     * Under the glass, all of them; farther away, the player's own stone and the nearest ones. The nearest are drawn
+     * Under the glass, all of them; farther away, the player's own stone, the temple to be done and the nearest ones. The nearest are drawn
      * last.
      */
     private static List<Stone> near(Minecraft mc, Vec3 at) {
         if (stonesOf != mc.level) {
             return List.of();
         }
-        final List<Stone> sorted = stones.stream().filter(stone -> stone.home() || far(stone, at) < FAR).sorted(Comparator.comparingDouble(stone -> far(stone, at))).toList();
+        final List<Stone> sorted = stones.stream().filter(stone -> stone.home() || stone.goal() || far(stone, at) < FAR).sorted(Comparator.comparingDouble(stone -> far(stone, at))).toList();
         final long inside = sorted.stream().filter(stone -> far(stone, at) < REACH).count();
-        return java.util.stream.IntStream.range(0, sorted.size()).filter(i -> i < inside + FAR_STONES || sorted.get(i).home()).mapToObj(sorted::get).toList().reversed();
+        return java.util.stream.IntStream.range(0, sorted.size()).filter(i -> i < inside + FAR_STONES || sorted.get(i).home() || sorted.get(i).goal()).mapToObj(sorted::get).toList().reversed();
     }
 
     private static double far(Stone stone, Vec3 at) {
@@ -257,8 +257,10 @@ public final class WakingCompass {
         final float dx = (float) (stone.pos().getX() + 0.5 - at.x), dz = (float) (stone.pos().getZ() + 0.5 - at.z), d = Mth.sqrt(dx * dx + dz * dz);
         final int from = stone.key().startsWith(WakingMapScreen.MADE) ? 96 : 80;
         final boolean out = d > REACH * 0.84f;
-        final float k = out ? (GLASS - 4.5f) / d : GLASS / REACH, x = turnX(dx, dz) * k, y = turnY(dx, dz) * k;
-        if (out) {
+        final float k = out ? (GLASS - (stone.goal() ? 6 : 4.5f)) / d : GLASS / REACH, x = turnX(dx, dz) * k, y = turnY(dx, dz) * k;
+        if (stone.goal()) { // the temple still to be done
+            sprite(x - 5.5f, y - 5.5f, 112, 32, 11, 11);
+        } else if (out) {
             sprite(x - 3.5f, y - 3.5f, from, stone.home() ? 56 : 48, 7, 7);
         } else {
             sprite(x - 5.5f, y - 5.5f, from, stone.home() ? 32 : 16, 11, 11);

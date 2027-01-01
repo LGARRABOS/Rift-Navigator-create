@@ -90,6 +90,7 @@ public final class TempleCommands {
                 }))
                 .then(Commands.literal("reset").executes(ctx -> {
                     Temple.reset(rift(ctx));
+                    rift(ctx).players().forEach(player -> player.setData(TempleContent.DONE, false));
                     // the town is reborn from the forge: it starts again with it
                     Invasion.reset(rift(ctx));
                     return say(ctx, "Temple, town and invasions reset (chests are not refilled)");

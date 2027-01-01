@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.content;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.RiftDimension;
@@ -43,12 +44,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /** Hidden temple of the crash island and village forge (asked by Luc, 27 December 2026); resources: {@code tools/make_temple.js}. */
 public final class TempleContent {
@@ -69,6 +72,11 @@ public final class TempleContent {
             stone().strength(-1, 3600000).pushReaction(PushReaction.BLOCK).noOcclusion().lightLevel(s -> s.getValue(HEART) ? 14 : 0)));
     public static final DeferredBlock<ForgeBlock> EMBER_FORGE = block("ember_forge", () -> new ForgeBlock(
             stone().strength(-1, 3600000).pushReaction(PushReaction.BLOCK).lightLevel(s -> s.getValue(LIT) ? 14 : 0)));
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, TheRift.MOD_ID);
+    /** This player has done the temple; absent: never recorded, see {@code Temple.isDone}. */
+    public static final Supplier<AttachmentType<Boolean>> DONE = ATTACHMENTS.register("temple_done",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
     public static final DeferredItem<Item> EMBER_HEART = ITEMS.register("ember_heart",
             () -> new HeartItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
     /** Lent by the temple: taken unlit from a stand, lit at a fire ({@code temple/TempleFlame}), and disappears outside. */
@@ -103,6 +111,7 @@ public final class TempleContent {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         MENUS.register(modBus);
+        ATTACHMENTS.register(modBus);
         TAB_ORDER.add(EMBER_HEART);
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey().equals(RiftDimension.TAB.getKey())) {

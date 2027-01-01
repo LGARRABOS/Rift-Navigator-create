@@ -56,7 +56,7 @@ public final class WakingMapScreen extends FrameScreen {
     private static final int AROUND_HOME = 800;
     private static final int BOARD = 172, ROW = 31, INK = 0x4A2338, WOOD = 0x1D0F1C, COPPER = 0xA8732E;
     /** Drawn places: spot in the atlas (column, width, height). */
-    private static final Map<String, int[]> PLACES = Map.of("village", new int[]{0, 60, 21}, "reef", new int[]{64, 34, 26}, "temple", new int[]{100, 36, 48},
+    private static final Map<String, int[]> PLACES = Map.of("village", new int[]{0, 60, 21}, "reef", new int[]{64, 34, 26}, "temple", new int[]{100, 38, 40},
             "forest", new int[]{140, 46, 40});
 
     /** Stones of one place. */
@@ -125,7 +125,7 @@ public final class WakingMapScreen extends FrameScreen {
             spot.stones.sort(Comparator.comparingInt(WakingMapScreen::rank));
         }
         spots.sort(Comparator.comparingDouble((Spot spot) -> spot.stones.stream().mapToDouble(WakingMapScreen::distance).min().orElse(0)));
-        stones = spots.stream().flatMap(spot -> spot.stones.stream()).toList();
+        stones = spots.stream().flatMap(spot -> spot.stones.stream()).sorted(Comparator.comparing((Stone stone) -> !stone.goal())).toList();
         if (stones.stream().noneMatch(stone -> stone.key().equals(selected))) {
             selected = null;
         }
@@ -321,7 +321,7 @@ public final class WakingMapScreen extends FrameScreen {
 
     private void leave() {
         final Stone stone = chosen();
-        if (stone != null && distance(stone) >= 12) {
+        if (stone != null && !stone.goal() && distance(stone) >= 12) {
             PacketDistributor.sendToServer(new WakingMapActionPayload(stone.key(), Optional.empty()));
             onClose();
         }
@@ -670,10 +670,11 @@ public final class WakingMapScreen extends FrameScreen {
         return new int[]{Math.round(x), Math.round(y)};
     }
 
+    /** Dotted line to the chosen stone; to the temple still to be done as long as none is chosen. */
     private void path() {
         for (Spot spot : spots) {
             for (int i = 0; i < spot.stones.size(); i++) {
-                if (!spot.stones.get(i).key().equals(selected) || distance(spot.stones.get(i)) < 12) {
+                if (!(selected == null ? spot.stones.get(i).goal() : spot.stones.get(i).key().equals(selected)) || distance(spot.stones.get(i)) < 12) {
                     continue;
                 }
                 final int[] to = medal(spot, i), from = me();
@@ -714,6 +715,20 @@ public final class WakingMapScreen extends FrameScreen {
         final boolean on = onMap && stone.key().equals(selected), over = onMap && stone.key().equals(hovered);
         if (on) {
             sprite(x - 11, y - 11, 68, 0, 23, 23);
+        }
+        if (stone.goal()) { // the temple still to be done: its flame, between four corners that beat
+            if (onMap && !on) {
+                final int reach = 9 + Math.round(wave(1.6, 0));
+                for (int i = 0; i < 4; i++) {
+                    final int right = i % 2, low = i / 2, cx = right == 0 ? x - reach : x + reach, cy = low == 0 ? y - reach : y + reach;
+                    rect(cx - 1 - 3 * right, cy - 1, 6, 3, WOOD);
+                    rect(cx - 1, cy - 1 - 3 * low, 3, 6, WOOD);
+                    rect(cx - 3 * right, cy, 4, 1, 0xFFB03A);
+                    rect(cx, cy - 3 * low, 1, 4, 0xFFB03A);
+                }
+            }
+            sprite(x - 8, y - 8, on || over ? 166 : 148, 0, 17, 17);
+            return;
         }
         sprite(x - 8, y - 8, (stone.key().startsWith(MADE) ? 17 : 0) + (on || over ? 34 : 0), 0, 17, 17);
     }
@@ -767,7 +782,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
         final Component length = Component.translatable("waking.therift.blocks", blocks);
         outlined(length, (int) x + font.width(length) / 2, (int) y - 11, night ? 0xCDB4F4 : 0x6B4A5A);
-        if (stones.isEmpty()) {
+        if (known() == 0) {
             float ty = top + tall * 0.2f;
             for (var row : font.split(Component.translatable("waking.therift.empty"), (int) (wide * 0.7f))) {
                 for (int i = 0; i < 9; i++) { // the terrain passes underneath
@@ -858,6 +873,10 @@ public final class WakingMapScreen extends FrameScreen {
 
     // ------------------------------------------------------------------ list
 
+    private long known() {
+        return stones.stream().filter(stone -> !stone.goal()).count();
+    }
+
     private int fits() {
         return Math.max(1, (h - 20 - 30 - 88) / ROW);
     }
@@ -884,7 +903,7 @@ public final class WakingMapScreen extends FrameScreen {
             sprite(x + i % 2 * (BOARD - 9), y + i / 2 * (tall - 9), 96, 48, 9, 9);
         }
         say(title(Component.translatable("waking.therift.list")), x + 14, y + 8, 0xFFE296, WOOD, 0);
-        say(Component.literal(Integer.toString(stones.size())), x + BOARD - 14, y + 13, 0xC9A88A, -1, 1);
+        say(Component.literal(Long.toString(known())), x + BOARD - 14, y + 13, 0xC9A88A, -1, 1);
         final int fits = fits();
         first = Mth.clamp(first, 0, Math.max(0, stones.size() - fits));
         for (int i = first; i < Math.min(stones.size(), first + fits); i++) {
@@ -947,6 +966,14 @@ public final class WakingMapScreen extends FrameScreen {
         } else {
             fitted(name(stone), x + 14, y + 8, BOARD - 28, 0xFFF2D6, WOOD);
             say(Component.translatable("waking.therift.at", stone.pos().getX(), stone.pos().getY(), stone.pos().getZ()), x + 14, y + 20, 0xC9A88A, WOOD, 0);
+        }
+        if (stone.goal()) {
+            int ty = y + 42;
+            for (var line : font.split(Component.translatable("waking.therift.on_foot"), BOARD - 28)) {
+                say(line, x + 14, ty, 0xC9A88A, WOOD, 0);
+                ty += 10;
+            }
+            return;
         }
         int half = 0;
         if (stone.mine()) {

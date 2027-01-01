@@ -5,6 +5,7 @@ import fr.luc.therift.dimension.content.SoundContent;
 import fr.luc.therift.dimension.content.WakingStoneContent;
 import fr.luc.therift.dimension.dungeon.DungeonRules;
 import fr.luc.therift.dimension.network.NoticePayload;
+import fr.luc.therift.dimension.temple.Temple;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -281,6 +282,10 @@ public final class WakingAtlas {
         final ServerLevel level = player.serverLevel();
         final Map<BlockPos, Made> stones = MadeStones.get(level).stones;
         final List<WakingMapPayload.Stone> list = new ArrayList<>();
+        final BlockPos temple = RiftWorld.isRift(level) ? Temple.unfinished(level, player) : null;
+        if (temple != null) {
+            list.add(WakingMapPayload.Stone.temple(temple));
+        }
         for (String key : List.copyOf(known(player, level).getAllKeys())) {
             final Optional<BlockPos> at = find(player, key);
             if (at.isEmpty()) {
