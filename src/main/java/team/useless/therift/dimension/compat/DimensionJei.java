@@ -4,6 +4,7 @@ import team.useless.therift.TheRift;
 import team.useless.therift.dimension.bench.Bench;
 import team.useless.therift.dimension.bench.BenchBlock;
 import team.useless.therift.dimension.bench.BenchRecipe;
+import team.useless.therift.dimension.client.menu.BenchScreen;
 import team.useless.therift.dimension.content.BlueprintItem;
 import team.useless.therift.dimension.content.CrystalContent;
 import team.useless.therift.dimension.content.ItemContent;
@@ -14,11 +15,14 @@ import team.useless.therift.dimension.machine.MachineRecipe;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IClickableIngredientFactory;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.gui.placement.HorizontalAlignment;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -28,6 +32,8 @@ import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.runtime.IClickableIngredient;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -100,6 +106,18 @@ public final class DimensionJei implements IModPlugin {
             registration.getJeiHelpers().getRecipeType(ResourceLocation.fromNamespaceAndPath("create", name))
                     .ifPresent(type -> registration.addRecipeCatalyst(MachineContent.blockOf(kind), type));
         }
+    }
+
+    /** JEI's keys on the items of the benches, whose screen has no slots. */
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(BenchScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public Optional<? extends IClickableIngredient<?>> getClickableIngredientUnderMouse(IClickableIngredientFactory factory, BenchScreen screen, double mouseX, double mouseY) {
+                final ItemStack item = screen.hovered();
+                return item.isEmpty() ? Optional.empty() : factory.createBuilder(item).buildWithArea((int) mouseX, (int) mouseY, 1, 1);
+            }
+        });
     }
 
     @Override

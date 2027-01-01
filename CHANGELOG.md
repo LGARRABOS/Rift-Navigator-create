@@ -13,8 +13,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Reef dungeon: the great wheel hall is larger and has a single idea. Carry the jars over turning bridges (no jumping with a jar) to open the way. Statues slide until something stops them, and running
   into one is enough to push it. The first lesson room stays shut until its valve is turned, and fills up to the ceiling.
 - Reef dungeon: storms no longer reach inside. Outdoors, only a slow throb of the light is left. On an already explored island, run `/rift reef rebuild` once (server and players need the same jar).
-- The crafting table gives way to specialised benches. The Castaway Workbench (wood, stone, canvas, furniture, food) and the Castaway Forge (rift alloy, tools, weapons, armour) show their items in a
-  list with tabs and a search, and take the materials from your inventory. To get a workbench, right-click a crafting table with a crystal shard, rift dust or a brass ingot; the forge is made at it.
+- The crafting table gives way to specialised benches. The Castaway Workbench (wood, stone, canvas, furniture, food) and the Castaway Forge (rift alloy, tools, weapons, armour) show their items on
+  large cards over the whole screen, with pages and a search, what you can make first, and take the materials from your inventory. To get a workbench, right-click a crafting table with a crystal shard, rift dust or a brass ingot; the forge is made at it.
   Stone slabs, stairs and walls are cut at the stonecutter only. Petrified bark gear is made
   from the matching crystal piece. Server and players need the same jar.
 - Two more benches, made at the Castaway Workbench: nothing of the mod is made at a crafting table any more. The Navigation Table makes anchors, keys, the console, the connector, flywheels and the Wayfarer
