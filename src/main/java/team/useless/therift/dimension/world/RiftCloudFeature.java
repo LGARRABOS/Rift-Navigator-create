@@ -19,7 +19,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * Rift cloud hanging in the real sky (the team, 29 December 2026: clouds at ground level). Before, it was a {@code
  * minecraft:ore} vein placed in the air; but Minecraft places a vein only if its bottom is below the surface, so all the
  * clouds almost touched some relief: ground, cliff, cave or underside of an island. Here, the cloud is raised well above
- * the land it flies over; above the void, it keeps its height. Nothing touches it.
+ * the land it flies over; above the void, it keeps its height. Nothing touches it. Another cloud is not land (the team, 1 January 2027:
+ * clouds piled up): it is ignored when measuring the ground, and no cloud is placed right above or below another one.
  */
 public final class RiftCloudFeature extends Feature<RiftCloudFeature.Config> {
     /**
@@ -30,6 +31,8 @@ public final class RiftCloudFeature extends Feature<RiftCloudFeature.Config> {
     /** Blocks from the centre to the bottom and the top of the cloud. */
     private static final int DEPTH = 4;
     private static final int TOP = 215;
+    /** Another cloud this close, seen from above, would make a pile. */
+    private static final int APART = 9;
 
     /**
      * Air between the ground (trees already placed included) and the bottom of the cloud; chances of keeping a cloud above land and
@@ -53,10 +56,19 @@ public final class RiftCloudFeature extends Feature<RiftCloudFeature.Config> {
         final int cx = context.origin().getX(), cz = context.origin().getZ();
         int cy = context.origin().getY();
         final int scan = REACH + MARGIN;
+        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int ground = level.getMinBuildHeight();
+        boolean piled = false;
         for (int dx = -scan; dx <= scan; dx += 3) {
             for (int dz = -scan; dz <= scan; dz += 3) {
-                ground = Math.max(ground, level.getHeight(Heightmap.Types.WORLD_SURFACE, cx + dx, cz + dz));
+                int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, cx + dx, cz + dz);
+                if (top > level.getMinBuildHeight() && CloudSweep.isCloud(level.getBlockState(pos.set(cx + dx, top - 1, cz + dz)))) {
+                    piled |= Math.max(Math.abs(dx), Math.abs(dz)) <= APART;
+                    while (top > level.getMinBuildHeight() && (level.isEmptyBlock(pos.setY(top - 1)) || CloudSweep.isCloud(level.getBlockState(pos)))) {
+                        top--;
+                    }
+                }
+                ground = Math.max(ground, top);
             }
         }
         final boolean land = ground > level.getMinBuildHeight();
@@ -66,7 +78,7 @@ public final class RiftCloudFeature extends Feature<RiftCloudFeature.Config> {
         if (land) {
             cy = Math.max(cy, ground + context.config().clearance() + DEPTH + random.nextInt(20));
         }
-        if (cy > TOP || OutsideDungeon.blocks(cx, cy, cz, REACH)) {
+        if (piled || cy > TOP || OutsideDungeon.blocks(cx, cy, cz, REACH)) {
             return false;
         }
         // Same silhouette as a vein: balls along a roughly horizontal segment, bigger in the middle
@@ -75,7 +87,6 @@ public final class RiftCloudFeature extends Feature<RiftCloudFeature.Config> {
         final double ux = Math.cos(angle) * 6, uz = Math.sin(angle) * 6;
         final int y0 = random.nextInt(3) - 1, y1 = random.nextInt(3) - 1;
         final BlockState cloud = MechanicsContent.RIFT_CLOUD.get().defaultBlockState();
-        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         boolean placed = false;
         for (int i = 0; i < balls; i++) {
             final double t = i / (double) (balls - 1);

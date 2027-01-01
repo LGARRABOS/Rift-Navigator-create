@@ -17,6 +17,8 @@
     "therift:abyss_eye_iris",
     "therift:abyss_eye_iris_light",
     "therift:abyss_eye_pupil",
-    "therift:abyss_nerve"
+    "therift:abyss_nerve",
+    "therift:specimen_socket",
+    "therift:vat_liquid"
   ]
 }

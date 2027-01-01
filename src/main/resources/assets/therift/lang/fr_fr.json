@@ -2271,5 +2271,8 @@
   "block.therift.reef_cog_bearing": "Reef Shaft Bearing",
   "item.therift.reef_cog_small": "Small Reef Cogwheel",
   "item.therift.reef_cog_medium": "Medium Reef Cogwheel",
-  "item.therift.reef_cog_large": "Large Reef Cogwheel"
+  "item.therift.reef_cog_large": "Large Reef Cogwheel",
+  "block.therift.specimen_socket": "Specimen Socket",
+  "block.therift.vat_glass": "Vat Glass",
+  "block.therift.vat_liquid": "Vat Liquid"
 }

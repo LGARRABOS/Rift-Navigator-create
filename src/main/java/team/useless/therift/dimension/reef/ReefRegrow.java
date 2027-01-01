@@ -2,6 +2,7 @@ package team.useless.therift.dimension.reef;
 
 import team.useless.therift.TheRift;
 import team.useless.therift.dimension.dungeon.DungeonRenewal;
+import team.useless.therift.dimension.world.CloudSweep;
 import team.useless.therift.dimension.world.ReefSea;
 import team.useless.therift.dimension.world.RiftWorld;
 import java.util.ArrayDeque;
@@ -83,6 +84,7 @@ public final class ReefRegrow {
         final ArrayDeque<ChunkPos> edge = new ArrayDeque<>();
         final Set<ChunkPos> renewed = new HashSet<>();
         int regrown, step;
+        boolean swept;
 
         Work(ServerLevel level, ReefSite site, CommandSourceStack asked) {
             this.level = level;
@@ -175,6 +177,9 @@ public final class ReefRegrow {
                     w.life.add(done);
                     w.renewed.add(done);
                 }
+            } else if (!w.swept) {
+                w.swept = true;
+                CloudSweep.around(w.level, w.held, w.renewed, ReefWorks.QUIET);
             } else if (!w.life.isEmpty()) {
                 final ChunkPos c = w.life.poll();
                 // ruins and plants read the height of the bare terrain, which the game does not keep in a finished

@@ -5,6 +5,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from PIL import Image
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, TEX, b, bs, ids, item, merge_tag, model, table, write  # noqa: E402
 
@@ -19,6 +21,8 @@ CUBES = {
     "abyss_eye_pupil": (("oeil_pupille",), "Abyss Eye Pupil"),
     "black_crust": (("croute_0", "croute_1"), "Black Crust"),
     "gaze_walkway": (("passerelle",), "Gaze Walkway"),
+    "vat_glass": (("verre_cuve",), "Vat Glass"),
+    "vat_liquid": (("liquide_cuve",), "Vat Liquid"),
     "rift_binding": (("attache",), "Rift Binding"),
     "rift_edge": (("faille_bord",), "Rift Edge"),
     "rift_depth": (("faille",), "Rift Depth"),
@@ -27,7 +31,7 @@ CUBES = {
     "swallowed_crystal_bricks": (("cristal_ronge",), "Swallowed Crystal Bricks"),
 }
 COLUMNS = {"abyss_pillar_base": ("socle", "Abyss Pillar Base"), "abyss_pillar_capital": ("chapiteau", "Abyss Pillar Capital")}
-SOFT = {"abyss_eyelid", "abyss_eyelid_rim", "abyss_eye_white", "abyss_eye_iris", "abyss_eye_iris_light", "abyss_eye_pupil", "abyss_nerve"}
+SOFT = {"abyss_eyelid", "abyss_eyelid_rim", "abyss_eye_white", "abyss_eye_iris", "abyss_eye_iris_light", "abyss_eye_pupil", "abyss_nerve", "specimen_socket", "vat_liquid"}
 
 
 def main():
@@ -39,7 +43,7 @@ def main():
             m = name + (f"_{i}" if i else "")
             shutil.copy(SRC / f"{src}.png", TEX / f"{m}.png")
             obj = {"parent": "minecraft:block/cube_all", "textures": {"all": b(m)}}
-            if name == "gaze_walkway":
+            if name in ("gaze_walkway", "vat_glass", "vat_liquid"):
                 obj["render_type"] = "minecraft:translucent"
             model(m, obj)
             out.append({"model": b(m)})
@@ -59,6 +63,18 @@ def main():
     bs("abyss_nerve", {"variants": {"axis=y": {"model": b("abyss_nerve")}, "axis=x": {"model": b("abyss_nerve"), "x": 90, "y": 90},
                                     "axis=z": {"model": b("abyss_nerve"), "x": 90}}})
     item("abyss_nerve")
+    names["specimen_socket"] = "Specimen Socket"
+    bs("specimen_socket", {"variants": {"": {"model": b("abyss_nerve")}}})
+    (ASSETS / "models/item/specimen_socket.json").write_text(json.dumps({"parent": b("abyss_nerve")}, indent=2) + "\n", newline="\n")
+    # skins of the unfinished creatures: the blocks themselves, repeated
+    skins = ASSETS / "textures/entity/specimen"
+    skins.mkdir(parents=True, exist_ok=True)
+    for skin, source in (("nerve", "abyss_nerve"), ("bone", "bone_planks"), ("flesh", "abyss_eyelid_rim")):
+        tile = Image.open(TEX / f"{source}.png").convert("RGBA").crop((0, 0, 16, 16))
+        sheet = Image.new("RGBA", (128, 128))
+        for i in range(64):
+            sheet.paste(tile, (i % 8 * 16, i // 8 * 16))
+        sheet.save(skins / f"{skin}.png")
     names["abyss_bars"] = "Abyss Bars"
     shutil.copy(SRC / "barreaux.png", TEX / "abyss_bars.png")
     parts = [{"apply": {"model": b("abyss_bars_post")}}]
