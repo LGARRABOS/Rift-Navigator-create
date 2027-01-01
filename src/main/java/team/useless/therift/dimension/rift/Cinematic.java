@@ -30,6 +30,8 @@ public final class Cinematic {
         ARRIVAL, CROSSING,
         /** Reef dungeon: discovery, each great valve, the empty lake, awakening and defeat of each Hermit, the gong. */
         REEF_DISCOVERY, REEF_VALVE_1, REEF_VALVE_2, REEF_VALVE_3, REEF_GONG,
+        /** Gears of a floor of the temple linked; {@code REEF_BELL} is the last floor: the great wheel empties the arena. */
+        REEF_GEARS_1, REEF_GEARS_2, REEF_GEARS_3,
         REEF_LAKE, REEF_BELL, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY,
         /** Temple of the crash island: great door, climb up the chimney, summit ablaze; village forge relit; great hearth of the nave. */
         ENTRANCE, CLIMB, SUMMIT, FORGE, HEARTH,

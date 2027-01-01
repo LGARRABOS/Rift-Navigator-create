@@ -75,8 +75,11 @@ public final class RiftSky extends DimensionSpecialEffects {
 
     /** 0 during the calm, 1 at the darkest of the dark phase, with ramps of {@link #RAMP} ticks. */
     public static float darkness(Level level, float partialTick) {
-        return Math.max(Math.max(pulse(level, partialTick), 0.85f * GazeClient.dread(partialTick)), 0.75f * team.useless.therift.dimension.world.RiftWeather.storm(level, partialTick) * (SceneCamera.shows() ? IN_SCENE : 1f));
+        return Math.max(Math.max(pulse(level, partialTick), 0.85f * GazeClient.dread(partialTick)), 0.75f * RiftStormClient.storm(level, partialTick) * (SceneCamera.shows() ? IN_SCENE : 1f)) + THROB * RiftStormClient.throb(level, partialTick) * (1f - pulse(level, partialTick));
     }
+
+    /** Darkness added by each beat of a storm in the reef dungeon. */
+    private static final float THROB = 0.42f;
 
     /** The same, for the fog around the camera: a storm does not darken a tunnel. */
     static float felt(Level level, float partialTick) {

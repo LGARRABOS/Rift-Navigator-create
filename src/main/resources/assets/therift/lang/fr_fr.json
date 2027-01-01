@@ -1450,7 +1450,7 @@
   "resident.therift.line.job_warehouse_1": "Pose ça là. Non, là. Voilà, tu apprends.",
   "resident.therift.line.job_warehouse_2": "Tout est compté. Même ce que tu viens de reprendre.",
   "resident.therift.line.job_warehouse_3": "Une ville, c'est d'abord un endroit où l'on garde des choses pour demain.",
-  "block.therift.reef_gear": "Reef Gear",
+  "block.therift.reef_gear": "Reef Axle",
   "block.therift.reef_amphora": "Reef Amphora",
   "block.therift.reef_rod": "Reef Bronze Rod",
   "block.therift.reef_statue": "Reef Statue",
@@ -2245,5 +2245,10 @@
   "settings.therift.option.protection.opsBypass.help": "Les protections ne les arrêtent pas.",
   "settings.therift.section.debug": "Développement",
   "settings.therift.option.debug.testCommands": "Commandes de test",
-  "settings.therift.option.debug.testCommands.help": "Pour les opérateurs de niveau 4. À laisser sur Non sur un vrai serveur."
+  "settings.therift.option.debug.testCommands.help": "Pour les opérateurs de niveau 4. À laisser sur Non sur un vrai serveur.",
+  "block.therift.reef_cog_arrow": "Reef Turning Arrow",
+  "block.therift.reef_cog_bearing": "Reef Shaft Bearing",
+  "item.therift.reef_cog_small": "Small Reef Cogwheel",
+  "item.therift.reef_cog_medium": "Medium Reef Cogwheel",
+  "item.therift.reef_cog_large": "Large Reef Cogwheel"
 }

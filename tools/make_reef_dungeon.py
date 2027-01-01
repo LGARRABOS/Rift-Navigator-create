@@ -188,11 +188,15 @@ def blocks():
         box([4.5, 4.5, -2], [11.5, 11.5, 18], "trim"), box([5.5, 5.5, -4], [10.5, 10.5, 20], "glow")]})
     bs("reef_wheel", {"variants": {f"facing={d}": {"model": b("reef_wheel"), "y": y} for d, y in Y.items()}})
     item("reef_wheel")
-    # bare axle; the cogwheel is drawn around it by ReefGearRenderer
-    model("reef_gear", {"parent": "minecraft:block/block", "textures": tex, "elements": [
-        box([4, 4, 0], [12, 12, 16], "bronze"), box([3, 3, 5], [13, 13, 11], "trim"), box([5.5, 5.5, -1], [10.5, 10.5, 17], "glow")], "display": display})
-    bs("reef_gear", {"variants": {f"facing={d}": {"model": b("reef_gear"), "y": y} for d, y in Y.items()}})
-    item("reef_gear")
+    # axles, cogwheels and shafts of the temple: models of make_reef_cogs.py, drawn by ReefGearRenderer except for the bare axle
+    model("reef_cog_none", {"textures": {"particle": b("reef_bronze")}, "elements": []})
+    bs("reef_gear", {"variants": {f"facing={d},size={s}": {"model": b("reef_cog_none" if s == 4 else "reef_cog_axle"), "y": y} for d, y in Y.items() for s in range(5)}})
+    item("reef_gear", b("reef_cog_axle"))
+    bs("reef_cog_arrow", {"variants": {f"facing={d},right={str(r).lower()}": {"model": b("reef_cog_arrow_right" if r else "reef_cog_arrow_left"), "y": y}
+                                       for d, y in Y.items() for r in (False, True)}})
+    item("reef_cog_arrow", b("reef_cog_arrow_right"))
+    bs("reef_cog_bearing", {"variants": {"hanging=false": {"model": b("reef_cog_bearing")}, "hanging=true": {"model": b("reef_cog_bearing"), "x": 180}}})
+    item("reef_cog_bearing")
     model("reef_amphora", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {**tex, "water": b("rift_water_still"), "clay": b("reef_panel")}, "elements": [
         box([5, 0, 5], [11, 1, 11], "trim"), box([4, 1, 4], [12, 3, 12], "clay"), box([2, 3, 2], [14, 10, 14], "clay"), box([1.7, 6, 1.7], [14.3, 8, 14.3], "trim"),
         box([4, 10, 4], [12, 12, 12], "clay"), box([5, 12, 5], [11, 14, 11], "clay"), box([4, 14, 4], [12, 16, 5.5], "trim"), box([4, 14, 10.5], [12, 16, 12], "trim"),
@@ -260,7 +264,7 @@ def blocks():
 NAMES = {"reef_pillar_base": "Reef Pillar Base", "reef_pillar_capital": "Reef Pillar Capital", "reef_panel": "Reef Scale Tiles", "reef_medallion": "Reef Shell Medallion",
          "reef_ceiling": "Reef Coffered Ceiling", "reef_bronze_trim": "Reef Bronze Trim", "reef_sluice": "Reef Sluice Gate", "reef_glass": "Reef Glass",
          "mossy_reef_dungeon_bricks": "Mossy Reef Dungeon Bricks", "reef_bronze": "Reef Bronze", "reef_grille": "Reef Grille", "reef_valve": "Reef Valve",
-         "reef_wheel": "Reef Water Wheel", "reef_gear": "Reef Gear", "reef_amphora": "Reef Amphora", "reef_rod": "Reef Bronze Rod", "reef_statue": "Reef Statue", "tide_bell": "Tide Bell", "reef_gong": "Reef Gong", "giant_shell": "Giant Shell", "tide_fountain": "Tide Fountain"}
+         "reef_wheel": "Reef Water Wheel", "reef_gear": "Reef Axle", "reef_cog_arrow": "Reef Turning Arrow", "reef_cog_bearing": "Reef Shaft Bearing", "reef_amphora": "Reef Amphora", "reef_rod": "Reef Bronze Rod", "reef_statue": "Reef Statue", "tide_bell": "Tide Bell", "reef_gong": "Reef Gong", "giant_shell": "Giant Shell", "tide_fountain": "Tide Fountain"}
 
 
 # ------------------------------------------------------------------ items
@@ -454,6 +458,9 @@ def sounds():
 
 # ------------------------------------------------------------------ texts
 TEXTS = {
+    "item.therift.reef_cog_small": ("Small Reef Cogwheel",) * 2,
+    "item.therift.reef_cog_medium": ("Medium Reef Cogwheel",) * 2,
+    "item.therift.reef_cog_large": ("Large Reef Cogwheel",) * 2,
     "item.therift.reef_fragment": ("Reef Fragment",) * 2,
     "item.therift.carapace_plate": ("Carapace Plate",) * 2,
     "item.therift.hermit_shield": ("Hermit's Shield",) * 2,

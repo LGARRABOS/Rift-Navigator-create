@@ -41,7 +41,7 @@ public final class CreatureGeneratorBlockEntity extends BlockEntity {
     }
 
     /** Settings of a dungeon spawner: groups of 2, at most 4 creatures around, 15 to 30 s of waiting. */
-    void setCreature(ResourceLocation type, int range) {
+    public void setCreature(ResourceLocation type, int range) {
         final CompoundTag entity = new CompoundTag();
         entity.putString("id", type.toString());
         final CompoundTag data = new CompoundTag();
@@ -61,7 +61,7 @@ public final class CreatureGeneratorBlockEntity extends BlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, CreatureGeneratorBlockEntity entity) {
         if (level instanceof ServerLevel server) {
-            if (DungeonRules.isDefeated(server, pos)) {
+            if (DungeonRules.isDefeated(server, pos) || team.useless.therift.dimension.reef.ReefFoes.rests(server, pos)) {
                 return;
             }
             entity.spawner.serverTick(server, pos);

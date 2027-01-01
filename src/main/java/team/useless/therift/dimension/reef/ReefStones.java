@@ -3,7 +3,10 @@ package team.useless.therift.dimension.reef;
 import team.useless.therift.dimension.content.ReefDungeonContent;
 import team.useless.therift.dimension.content.SoundContent;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -19,23 +22,27 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Canal room (principle chosen by the team, 31 December 2026: the old puzzle was solved by turning the valves at random): three mouths feed three
- * waterfalls; a statue pushed into a mouth stops its own. One pushes, never pulls; the bell puts everything back.
+ * waterfalls; a statue pushed into a mouth stops its own. One pushes, never pulls; the bell puts everything back. Since 1 January 2027 (the team: "too
+ * easy"), a pushed statue slides until something stops it, and running into it is enough.
  */
 final class ReefStones {
-    /** Checkerboard of two-block cells: column {@code #}, canal {@code ~} only the player crosses, mouth {@code x}, statue {@code O}. At least 21 pushes. */
+    /** Checkerboard of two-block cells: column {@code #}, canal {@code ~} only the player crosses, mouth {@code x}, statue {@code O}. At least 19 slides; the one under a mouth is needed elsewhere first. */
     static final String[] BOARD = {
             "##x##x##x##",
-            ".......#...",
-            "......#....",
-            ".....#..O..",
-            "..#.O..#.#.",
-            "~~~..~~~.~~",
-            ".........O.",
-            "..........."};
+            "......#.O..",
+            "...........",
+            "..~.~O#...~",
+            ".#.##.#....",
+            ".#.....#...",
+            "..O......##",
+            "#..#......."};
     static final int WIDE = 11, DEEP = BOARD.length;
     static final int[] FIRST = first();
     private static final int[] MOUTHS = {2, 5, 8};
     private static final String MOVE = "stones";
+    /** Slide: ticks to start, then per cell. Time during which a run still counts, and between two attempts of a runner. */
+    private static final int START = 5, PER_CELL = 4, RUN = 3, AGAIN = 20;
+    private static final Map<UUID, long[]> RUNNERS = new HashMap<>();
 
     /** Corner (smallest {@code x, z}) of each cell, at ground level; and the reset bell. */
     static final class Plan {
@@ -140,18 +147,26 @@ final class ReefStones {
             sx = (int) -Math.round(out.x);
             sz = (int) -Math.round(out.z);
         }
-        final int to = plan.stones.cells.indexOf(from.offset(2 * sx, 0, 2 * sz));
+        int to = s.stones[i], far = 0;
+        while (true) {
+            final BlockPos c = plan.stones.cells.get(to);
+            final int next = plan.stones.cells.indexOf(c.offset(2 * sx, 0, 2 * sz));
+            if (next < 0 || at(next) == '#' || at(next) == '~' || next == s.stones[0] || next == s.stones[1] || next == s.stones[2]) {
+                break;
+            }
+            to = next;
+            far++;
+        }
         final BlockPos middle = site.toWorld(from);
         if (ReefMoves.moving(site, MOVE)) {
             return;
         }
-        boolean free = s.curtains != 0 && mouth(s.stones[i]) < 0 && to >= 0 && at(to) != '#' && at(to) != '~';
-        for (int k = 0; k < 3; k++) {
-            free &= s.stones[k] != to;
-        }
+        boolean free = s.curtains != 0 && mouth(s.stones[i]) < 0 && far > 0;
         if (free) {
-            final List<BlockPos> next = blocks(plan, to);
-            final AABB box = AABB.encapsulatingFullBlocks(site.toWorld(next.getFirst()), site.toWorld(next.getLast())).deflate(0.1);
+            // nobody on the way: a statue does not run over a player
+            final List<BlockPos> first = blocks(plan, plan.stones.cells.indexOf(from.offset(2 * sx, 0, 2 * sz))), last = blocks(plan, to);
+            final AABB box = AABB.encapsulatingFullBlocks(site.toWorld(first.getFirst()), site.toWorld(first.getLast()))
+                    .minmax(AABB.encapsulatingFullBlocks(site.toWorld(last.getFirst()), site.toWorld(last.getLast()))).deflate(0.1);
             free = level.players().stream().noneMatch(p -> !p.isSpectator() && p.getBoundingBox().intersects(box));
         }
         if (!free) {
@@ -165,11 +180,13 @@ final class ReefStones {
                 pieces.add(ReefMoves.Piece.straight(stone(true), Vec3.atBottomCenterOf(site.toWorld(old.get(k))), Vec3.atBottomCenterOf(site.toWorld(next.get(k)))));
             }
         }
+        final int end = to;
         s.stones[i] = to;
         ReefData.get(level).setDirty();
-        ReefMoves.start(level, site, MOVE, pieces, 12, null, () -> {
+        ReefMoves.start(level, site, MOVE, pieces, START + PER_CELL * far, null, () -> {
             place(level, site, plan, s);
-            final int mouth = mouth(to);
+            final int mouth = mouth(end);
+            ReefWorks.play(level, site.toWorld(next.getFirst()), SoundEvents.STONE_HIT, 2f, 0.5f);
             if (mouth >= 0) {
                 s.curtains &= ~(1 << mouth);
                 ReefData.get(level).setDirty();
@@ -178,12 +195,49 @@ final class ReefStones {
                 ReefWorks.refresh(level, site);
             }
         });
-        // a barrier during the move: nobody slips underneath
+        // a barrier during the move: nobody steps in front of it
         old.forEach(p -> level.setBlock(site.toWorld(p), Blocks.AIR.defaultBlockState(), ReefWorks.QUIET));
-        next.forEach(p -> level.setBlock(site.toWorld(p), Blocks.BARRIER.defaultBlockState(), ReefWorks.QUIET));
+        for (int k = 1; k <= far; k++) {
+            blocks(plan, plan.stones.cells.indexOf(from.offset(2 * k * sx, 0, 2 * k * sz)))
+                    .forEach(p -> level.setBlock(site.toWorld(p), Blocks.BARRIER.defaultBlockState(), ReefWorks.QUIET));
+        }
         ReefWorks.play(level, middle, SoundEvents.GRINDSTONE_USE, 1.3f, 0.5f);
         final Vec3 low = Vec3.atBottomCenterOf(middle);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, stone(true)), low.x, low.y + 0.1, low.z, 16, 0.8, 0.05, 0.8, 0.05);
+    }
+
+    /** Running straight into a statue pushes it. The client stops the run as soon as it bumps: the last ticks count. */
+    static void tick(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
+        if (s.curtains == 0 || plan.stones.bell == null) {
+            return;
+        }
+        final long now = level.getGameTime();
+        for (ServerPlayer player : level.players()) {
+            final long[] run = RUNNERS.computeIfAbsent(player.getUUID(), k -> new long[2]);
+            if (player.isSprinting()) {
+                run[0] = now;
+            }
+            if (now - run[0] > RUN || now < run[1] || player.isSpectator()) {
+                continue;
+            }
+            final Direction way = player.getDirection();
+            final Vec3 look = Vec3.directionFromRotation(0, player.getYRot());
+            if (look.x * way.getStepX() + look.z * way.getStepZ() < 0.85) {
+                continue;
+            }
+            for (int i = 0; i < 3; i++) {
+                final List<BlockPos> all = blocks(plan, s.stones[i]);
+                final AABB box = AABB.encapsulatingFullBlocks(site.toWorld(all.getFirst()), site.toWorld(all.getLast()));
+                final Vec3 to = box.getCenter().subtract(player.position());
+                // in front of it, touching it, and not by a corner
+                if (to.x * way.getStepX() + to.z * way.getStepZ() > 1.2 && Math.abs(to.x * way.getStepZ()) + Math.abs(to.z * way.getStepX()) < 1.1
+                        && player.getBoundingBox().inflate(0.06, -0.1, 0.06).intersects(box)) {
+                    run[1] = now + AGAIN;
+                    push(level, site, plan, s, i, way.getOpposite(), player);
+                    return;
+                }
+            }
+        }
     }
 
     /** Statues where the state wants them. */
@@ -198,6 +252,13 @@ final class ReefStones {
                 ReefData.get(level).setDirty();
             }
             return;
+        }
+        for (int cell : s.stones) {
+            if (at(cell) == '#' || at(cell) == '~') {
+                System.arraycopy(FIRST, 0, s.stones, 0, 3); // progress from before this checkerboard
+                s.curtains = s.curtains == 0 ? 0 : 7;
+                break;
+            }
         }
         if (s.curtains == 0) {
             System.arraycopy(MOUTHS, 0, s.stones, 0, 3);

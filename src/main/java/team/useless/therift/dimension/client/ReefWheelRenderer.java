@@ -36,7 +36,13 @@ final class ReefWheelRenderer implements BlockEntityRenderer<WheelEntity> {
             return;
         }
         final int size = state.getValue(WheelBlock.SIZE), sides = size > 6 ? 16 : 8;
-        final float time = (wheel.getLevel().getGameTime() % 72000 + partial), turn = state.getValue(WheelBlock.TURNING) ? time * 4f / size : 0;
+        // it gathers and loses speed little by little
+        final double now = wheel.getLevel().getGameTime() + (double) partial;
+        final float past = (float) Mth.clamp(now - wheel.drawn, 0, 5), goal = state.getValue(WheelBlock.TURNING) ? 4f * state.getValue(WheelBlock.POWER) / size : 0;
+        wheel.speed = wheel.drawn == 0 ? goal : Mth.approach(wheel.speed, goal, past * 0.02f);
+        wheel.angle = (wheel.angle + past * wheel.speed) % 360;
+        wheel.drawn = now;
+        final float turn = wheel.angle;
         // the light at the hub is that of a solid block: the brightest side is taken
         int hub = light;
         for (var side : net.minecraft.core.Direction.values()) {

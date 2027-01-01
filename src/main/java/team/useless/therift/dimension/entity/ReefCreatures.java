@@ -137,7 +137,8 @@ public final class ReefCreatures {
                 water(level, pos) && water(level, pos.below(2)) && water(level, pos.above(2)));
         place(event, REEF_ANGELFISH.get(), SpawnPlacementTypes.IN_WATER, 12, (type, level, reason, pos, random) ->
                 water(level, pos) && water(level, pos.below()));
-        place(event, RIFT_MORAY.get(), SpawnPlacementTypes.IN_WATER, 4, (type, level, reason, pos, random) -> RiftMoray.hole(level, pos) != null);
+        place(event, RIFT_MORAY.get(), SpawnPlacementTypes.IN_WATER, 4, (type, level, reason, pos, random) ->
+                RiftMoray.hole(level, pos) != null && !team.useless.therift.dimension.dungeon.DungeonRules.isQuiet(level.getLevel(), pos));
     }
 
     private static boolean water(ServerLevelAccessor level, BlockPos pos) {

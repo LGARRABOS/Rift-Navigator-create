@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "therift:block/reef_cog_bearing"
+    },
+    "hanging=true": {
+      "model": "therift:block/reef_cog_bearing",
+      "x": 180
+    }
+  }
+}

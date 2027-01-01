@@ -45,7 +45,12 @@ public final class ReefLight {
 
     /** 0: The Rift's ordinary light; 1: full reef light. {@code dark}: current darkness. */
     static float amount(float partialTick, float dark) {
-        return Mth.lerp(partialTick, before, amount) * (1f - dark);
+        return reefs(partialTick) * (1f - dark);
+    }
+
+    /** 1 if the camera is in the reefs, 0 elsewhere. */
+    static float reefs(float partialTick) {
+        return Mth.lerp(partialTick, before, amount);
     }
 
     /** Sky light: shadows brighten, the green lost to The Rift's tint comes back. Nothing without sky light (caves). */

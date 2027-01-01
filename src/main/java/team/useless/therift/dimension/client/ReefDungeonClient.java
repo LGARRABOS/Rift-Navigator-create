@@ -59,6 +59,9 @@ public final class ReefDungeonClient {
     public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
         event.register(ReefWheelRenderer.BRONZE);
         event.register(ReefWheelRenderer.TRIM);
+        for (int i = 1; i < ReefGearRenderer.MODELS.length; i++) {
+            event.register(ReefGearRenderer.MODELS[i]);
+        }
     }
 
     @SubscribeEvent

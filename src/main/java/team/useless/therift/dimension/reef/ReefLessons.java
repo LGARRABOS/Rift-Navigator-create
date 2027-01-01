@@ -27,11 +27,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ReefLessons {
     /**
-     * Ticks per block of water, then notches per valve, in the first two rooms; at four blocks of water, it starts
-     * again.
+     * Ticks per block of water, then notches per valve, in the first two rooms; both fill up to their ceiling. In the second, one is locked in
+     * (the team, 1 January 2027).
      */
-    private static final int[] RISE = {80, 120}, TURNS = {4, 1};
-    private static final int DEEP = 4, BOULDER_EVERY = 120, GOAL_AFTER = 900;
+    private static final int[] RISE = {60, 140}, TURNS = {4, 1}, DEEP = {9, 8}, LEFT = {200, 60};
+    private static final int BOULDER_EVERY = 120, GOAL_AFTER = 900;
     /** A layer of water rises and falls by quarter blocks; ticks per quarter when the room drains. */
     private static final int STEPS = 4, DRAIN = 3;
     /** Column room: time between two waterfalls shown, length of each, silence before starting again. */
@@ -44,6 +44,10 @@ public final class ReefLessons {
         /** Water height, in quarter blocks; it is draining. */
         int fill;
         boolean draining;
+        /** Just passed: its doors wait until the water is gone. */
+        boolean passed;
+        /** Water of a server stop looked for; the door of the column room has fallen behind the player. */
+        boolean cleaned, locked;
         /** Column room: order of the waterfalls, valves already closed, and whether the round has started. */
         final List<Integer> order = new ArrayList<>();
         int closed, shown;
@@ -73,6 +77,27 @@ public final class ReefLessons {
         return RUNS.computeIfAbsent(site, k -> new Run[]{new Run(), new Run(), new Run(), new Run()})[i];
     }
 
+    /** The room was just passed and still holds water: nothing opens onto a wall of water. */
+    static boolean isDraining(ReefSite site, int i) {
+        final Run[] runs = RUNS.get(site);
+        return runs != null && runs[i].passed;
+    }
+
+    /** Dungeons where someone was locked in, or where water is left, even without a player nearby. */
+    static void sites(java.util.Set<ReefSite> into) {
+        RUNS.forEach((site, runs) -> {
+            if (runs[1].locked || runs[0].fill > 0 || runs[1].fill > 0) {
+                into.add(site);
+            }
+        });
+    }
+
+    /** The entrance of the column room: closed from the moment one walks in until the water is gone. */
+    static boolean isLocked(ReefSite site) {
+        final Run[] runs = RUNS.get(site);
+        return runs != null && (runs[1].locked || runs[1].draining);
+    }
+
     private static List<ServerPlayer> inside(ServerLevel level, ReefSite site, ReefPlan.Lesson lesson) {
         return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && lesson.contains(site.toLocal(p.blockPosition()))).toList();
     }
@@ -88,7 +113,17 @@ public final class ReefLessons {
             }
             final List<ServerPlayer> players = inside(level, site, lesson);
             final Run run = run(site, i);
+            if (i < 2 && !run.cleaned && level.isLoaded(site.toWorld(lesson.min())) && level.isLoaded(site.toWorld(lesson.max()))) {
+                run.cleaned = true;
+                clean(level, site, plan, i, run);
+            }
             if (players.isEmpty()) {
+                if (i < 2 && (run.fill > 0 || run.locked) && level.getGameTime() - run.seen > LEFT[i]) {
+                    // drowned, gone or disconnected: the room empties and opens again
+                    restart(level, site, plan, i, run);
+                    run.order.clear();
+                    run.locked = false;
+                }
                 continue;
             }
             if (level.getGameTime() - run.seen > AWAY) {
@@ -101,8 +136,8 @@ public final class ReefLessons {
                 goal(level, site, plan.gate("lesson" + i));
             }
             switch (i) {
-                case 0 -> rise(level, site, plan, i, run, players);
-                case 1 -> columns(level, site, plan, run, players);
+                case 0 -> rise(level, site, plan, i, run);
+                case 1 -> columns(level, site, plan, run);
                 case 2 -> boulder(level, site, lesson, run, players);
                 default -> crabs(level, site, plan, state, lesson, run, players);
             }
@@ -124,7 +159,7 @@ public final class ReefLessons {
         if (solved && run.ticks == 0 && level.isLoaded(site.toWorld(lesson.min())) && level.isLoaded(site.toWorld(lesson.max()))) {
             // passed before a server stop: some water may be left
             run.ticks = 1;
-            run.fill = DEEP * STEPS;
+            run.fill = DEEP[i] * STEPS;
             run.draining = true;
             streams(level, site, plan, i, run, 0);
         }
@@ -138,6 +173,8 @@ public final class ReefLessons {
             }
             if (run.fill == 0) {
                 run.draining = false;
+                run.passed = false;
+                ReefWorks.refresh(level, site);
             }
         }
         return true;
@@ -185,25 +222,15 @@ public final class ReefLessons {
         ReefWorks.settle(level, site, lesson.min().offset(-1, -1, -1), lesson.max().offset(1, 2, 1));
     }
 
-    /** The water rises a quarter block at a time; true if the room is full: everyone is put back out and it drains. */
-    private static boolean flood(ServerLevel level, ReefSite site, ReefPlan plan, int i, Run run, List<ServerPlayer> players) {
+    /** The water rises a quarter block at a time, up to the ceiling; then one dives to the valves. */
+    private static void flood(ServerLevel level, ReefSite site, ReefPlan plan, int i, Run run) {
         final ReefPlan.Lesson lesson = plan.lessons[i];
-        if (run.fill < DEEP * STEPS) {
+        if (run.fill < DEEP[i] * STEPS) {
             water(level, site, lesson, run.fill / STEPS, run.fill % STEPS + 1);
             if (run.fill++ % STEPS == 0) {
                 ReefWorks.play(level, site.toWorld(lesson.marks().getFirst()), SoundContent.LAKE_DRAIN.get(), 1.5f, 1.4f);
             }
-            return false;
         }
-        final Vec3 back = Vec3.atBottomCenterOf(site.toWorld(lesson.back()));
-        for (ServerPlayer player : players) {
-            player.teleportTo(back.x, back.y, back.z);
-            player.resetFallDistance();
-        }
-        ReefWorks.play(level, site.toWorld(lesson.back()), SoundContent.PUZZLE_WRONG.get(), 2f, 0.8f);
-        restart(level, site, plan, i, run);
-        run.order.clear();
-        return true;
     }
 
     /** Dries up the waterfalls and drains the room; it will then start again, or stay empty if it is passed. */
@@ -217,18 +244,15 @@ public final class ReefLessons {
 
     /** Water left by a server stop in mid-trial. */
     private static void clean(ServerLevel level, ReefSite site, ReefPlan plan, int i, Run run) {
-        if (run.ticks == 1 && run.fill == 0) {
-            for (int k = 0; k < DEEP; k++) {
-                water(level, site, plan.lessons[i], k, 0);
-            }
-            streams(level, site, plan, i, run, 0);
+        for (int k = 0; k < DEEP[i]; k++) {
+            water(level, site, plan.lessons[i], k, 0);
         }
+        streams(level, site, plan, i, run, 0);
     }
 
-    private static void rise(ServerLevel level, ReefSite site, ReefPlan plan, int i, Run run, List<ServerPlayer> players) {
-        clean(level, site, plan, i, run);
-        if (run.ticks % (RISE[i] / STEPS) == 0 && flood(level, site, plan, i, run, players)) {
-            return;
+    private static void rise(ServerLevel level, ReefSite site, ReefPlan plan, int i, Run run) {
+        if (run.ticks % (RISE[i] / STEPS) == 0) {
+            flood(level, site, plan, i, run);
         }
         if (run.ticks % 5 == 0) {
             streams(level, site, plan, i, run, 15);
@@ -236,11 +260,15 @@ public final class ReefLessons {
     }
 
     /**
-     * The five waterfalls flow one after the other, each behind its column, and start again as long as nobody touches a valve. The first valve
-     * opens them all and the water rises: they must be closed in the order shown. A mistake drains the room and shows it again.
+     * The door falls behind whoever walks in. The five waterfalls flow one after the other, each behind its column, and start again as long as nobody
+     * touches a valve; the water rises with them. The first right valve opens all the others: they must be closed in the order shown. A mistake
+     * lets a whole block of water in and shows the order again. Once the room is full, bubbles show it.
      */
-    private static void columns(ServerLevel level, ReefSite site, ReefPlan plan, Run run, List<ServerPlayer> players) {
-        clean(level, site, plan, 1, run);
+    private static void columns(ServerLevel level, ReefSite site, ReefPlan plan, Run run) {
+        if (!run.locked && ReefTraps.canFall(level, site, plan, ReefDungeon.COLUMNS)) {
+            run.locked = true;
+            ReefWorks.gate(level, site, ReefDungeon.COLUMNS);
+        }
         final int count = plan.spouts.get(1).size();
         if (run.order.isEmpty()) {
             for (int k = 0; k < count; k++) {
@@ -248,8 +276,8 @@ public final class ReefLessons {
             }
         }
         if (run.playing) {
-            if (run.ticks % (RISE[1] / STEPS) == 0 && flood(level, site, plan, 1, run, players)) {
-                return;
+            if (run.ticks % (RISE[1] / STEPS) == 0) {
+                flood(level, site, plan, 1, run);
             }
             if (run.ticks % 5 == 0) {
                 streams(level, site, plan, 1, run, 31 & ~run.closed);
@@ -257,6 +285,16 @@ public final class ReefLessons {
             return;
         }
         final int time = run.shown++ % (SHOW * count + PAUSE), k = time / SHOW;
+        if (k < count && time % SHOW < SHOWN) {
+            if (run.locked && time % SHOW == SHOWN / 2) {
+                flood(level, site, plan, 1, run); // a quarter block per waterfall: only what falls makes the water rise
+            }
+            final BlockPos top = plan.spouts.get(1).get(run.order.get(k));
+            for (int y = plan.lessons[1].min().getY(); y < plan.lessons[1].min().getY() + run.fill / STEPS; y++) {
+                final Vec3 at = Vec3.atCenterOf(site.toWorld(top.getX(), y, top.getZ()));
+                level.sendParticles(ParticleTypes.BUBBLE, at.x, at.y, at.z, 2, 0.3, 0.4, 0.3, 0.02);
+            }
+        }
         if (k < count && time % SHOW == 1) {
             streams(level, site, plan, 1, run, 1 << run.order.get(k));
             ReefWorks.play(level, site.toWorld(plan.lessons[1].marks().get(run.order.get(k))), SoundContent.PUZZLE_NOTE_1.get(), 2f, 0.7f + 0.15f * k);
@@ -282,7 +320,12 @@ public final class ReefLessons {
             if (i == 1) {
                 if (mark != run.order.get(Integer.bitCount(run.closed))) {
                     ReefWorks.play(level, pos, SoundContent.PUZZLE_WRONG.get(), 2f, 1f);
-                    restart(level, site, plan, i, run);
+                    streams(level, site, plan, i, run, 0);
+                    run.closed = run.shown = 0;
+                    run.playing = false;
+                    for (int k = 0; k < STEPS; k++) {
+                        flood(level, site, plan, i, run);
+                    }
                     return true;
                 }
                 run.playing = true;
@@ -305,6 +348,8 @@ public final class ReefLessons {
         final Run run = run(site, i);
         if (i < 2) {
             restart(level, site, plan, i, run);
+            run.passed = true;
+            run.locked = false;
         }
         for (UUID id : run.creatures) {
             final Entity entity = level.getEntity(id);

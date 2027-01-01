@@ -1,19 +1,83 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "therift:block/reef_gear",
+    "facing=north,size=0": {
+      "model": "therift:block/reef_cog_axle",
       "y": 0
     },
-    "facing=east": {
-      "model": "therift:block/reef_gear",
+    "facing=north,size=1": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 0
+    },
+    "facing=north,size=2": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 0
+    },
+    "facing=north,size=3": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 0
+    },
+    "facing=north,size=4": {
+      "model": "therift:block/reef_cog_none",
+      "y": 0
+    },
+    "facing=east,size=0": {
+      "model": "therift:block/reef_cog_axle",
       "y": 90
     },
-    "facing=south": {
-      "model": "therift:block/reef_gear",
+    "facing=east,size=1": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 90
+    },
+    "facing=east,size=2": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 90
+    },
+    "facing=east,size=3": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 90
+    },
+    "facing=east,size=4": {
+      "model": "therift:block/reef_cog_none",
+      "y": 90
+    },
+    "facing=south,size=0": {
+      "model": "therift:block/reef_cog_axle",
       "y": 180
     },
-    "facing=west": {
-      "model": "therift:block/reef_gear",
+    "facing=south,size=1": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 180
+    },
+    "facing=south,size=2": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 180
+    },
+    "facing=south,size=3": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 180
+    },
+    "facing=south,size=4": {
+      "model": "therift:block/reef_cog_none",
+      "y": 180
+    },
+    "facing=west,size=0": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 270
+    },
+    "facing=west,size=1": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 270
+    },
+    "facing=west,size=2": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 270
+    },
+    "facing=west,size=3": {
+      "model": "therift:block/reef_cog_axle",
+      "y": 270
+    },
+    "facing=west,size=4": {
+      "model": "therift:block/reef_cog_none",
       "y": 270
     }
   }

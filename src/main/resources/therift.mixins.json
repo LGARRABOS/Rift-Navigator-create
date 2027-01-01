@@ -3,7 +3,7 @@
   "package": "team.useless.therift.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
-  "mixins": ["BaseSpawnerMixin", "BucketItemMixin", "CarversMixin", "ChunkMapMixin", "ChunkMapUnloadMixin", "CreateDrillMixin", "CreateHosePulleyMixin", "CreateMovingDrillMixin", "CreatePipeMixin", "FluidUtilMixin", "ItemStackWearMixin", "PhysicsAssemblerBlockMixin", "PhysicsAssemblerPacketMixin", "PhysicsAssemblerSearchMixin", "PhysicsAssemblerShipMixin", "PlayerChunkSenderMixin", "PlayerGlideMixin", "ServerGamePacketListenerMixin", "StructureTemplateAccessor"],
+  "mixins": ["BaseSpawnerMixin", "BucketItemMixin", "CarversMixin", "ChunkMapMixin", "ChunkMapUnloadMixin", "CreateDrillMixin", "CreateHosePulleyMixin", "CreateMovingDrillMixin", "CreatePipeMixin", "FluidUtilMixin", "ItemStackWearMixin", "PhysicsAssemblerBlockMixin", "PhysicsAssemblerPacketMixin", "PhysicsAssemblerSearchMixin", "PhysicsAssemblerShipMixin", "PlayerChunkSenderMixin", "PlayerGlideMixin", "ServerGamePacketListenerMixin", "StructureTemplateAccessor", "TrackedEntityMixin"],
   "client": ["CameraMixin", "ClientChunkCacheMixin", "FogRendererMixin", "JourneyMapMinimapMixin", "LevelRendererMixin", "MinecraftPauseMixin", "PlayerItemInHandLayerMixin", "ScreenPanoramaMixin", "ToastComponentMixin", "XaeroMinimapMixin"],
   "injectors": {"defaultRequire": 1}
 }
