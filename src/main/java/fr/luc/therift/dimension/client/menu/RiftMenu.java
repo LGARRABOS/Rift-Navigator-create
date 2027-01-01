@@ -4,19 +4,25 @@ import fr.luc.therift.TheRift;
 import fr.luc.therift.dimension.MenuConfig;
 import fr.luc.therift.dimension.content.SoundContent;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.sounds.Music;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 /**
  * Replaces Minecraft's title screen with The Rift's (asked by Luc, 27 December 2026). Only Minecraft's exact screen is replaced:
@@ -77,6 +83,38 @@ public final class RiftMenu {
             button.setTooltip(Tooltip.create(name));
             event.addListener(button);
         }
+    }
+
+    /** "Config" button of the mod list. */
+    @SubscribeEvent
+    public static void setup(FMLClientSetupEvent event) {
+        ModList.get().getModContainerById(TheRift.MOD_ID).orElseThrow().registerExtensionPoint(IConfigScreenFactory.class,
+                (IConfigScreenFactory) (mod, from) -> new SettingsScreen(from));
+    }
+
+    /** Settings of the mod in the pause menu, left of the mod list: Create has the left of the options. */
+    @SubscribeEvent
+    public static void addSettings(ScreenEvent.Init.Post event) {
+        if (!(event.getScreen() instanceof PauseScreen pause) || !pause.showsPauseMenu()) {
+            return;
+        }
+        int x = pause.width - 24, y = 6;
+        for (GuiEventListener child : event.getListenersList()) {
+            if (child instanceof AbstractWidget widget && widget.getMessage().getContents() instanceof TranslatableContents text
+                    && text.getKey().equals("fml.menu.mods")) {
+                x = widget.getX() - 23;
+                y = widget.getY() + 1;
+            }
+        }
+        event.addListener(settings(x, y, pause));
+    }
+
+    static RiftMenuButton settings(int x, int y, Screen from) {
+        final Component name = Component.translatable("settings.therift.open");
+        final RiftMenuButton button = new RiftMenuButton(x, y, 18, 18, "settings", name, null,
+                b -> Minecraft.getInstance().setScreen(new SettingsScreen(from)));
+        button.setTooltip(Tooltip.create(name));
+        return button;
     }
 
     // ------------------------------------------------------------------ advancements

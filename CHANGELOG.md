@@ -8,6 +8,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   dungeon is beaten, its walls, chests, puzzles, creatures and both bosses come back, as soon as no player is in or near it. Anything players placed or left inside is lost; they keep
   their biomes, advancements, gear and freed captives. Only the time the world is running counts, and no restart is needed. `/rift dungeons` lists the beaten dungeons and the time left,
   `/rift dungeons renew` resets the nearest one early.
+- New settings screen for every option of the mod: the gear on the title screen and in the pause menu, or "Config" in the mod list. In your own worlds, changes apply at once.
+  On a server, the server's values are shown but only its config files can change them. The comments in the config files are now in English only.
 - The town and its airship have been redesigned, with 74 new castaway blocks: canvas, rigging, furniture, signs, workshops, quay and sawmill. All eleven quarters can now be
   rebuilt, each in one step, and the airship repairs itself for free once the lumber site, the inn and the gardens stand again. The chapel is now the care centre, where the wounded rest.
   On an already explored world, run `/rift temple build` once: whatever you had rebuilt goes back to ruin, then rebuilds itself for free. Server and players need the same jar.

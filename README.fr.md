@@ -148,6 +148,8 @@ ci-dessous, sur le client et sur le serveur. Pour lancer directement un jeu de t
 | `config/therift-server.toml` | Sauts, coûts, recharge, zones protégées, naufrages |
 | `config/therift-dimension-server.toml` | Machines, monstres, tempêtes, biomes fermés, remise à neuf des donjons, failles naturelles, gestion du village |
 
+Toutes les options se changent aussi en jeu : l'engrenage de l'écran titre ou du menu pause. Sur un serveur, seuls les fichiers comptent.
+
 | Commande | Usage |
 | --- | --- |
 | `/rift anchors` | Lister toutes les ancres |
