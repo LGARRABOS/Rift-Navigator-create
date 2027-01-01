@@ -16,8 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Fontaine des marees, derriere l'arene de l'Ermite : l'objet trempe dedans se repare en gardant ses enchantements. Une plaque de
- * carapace en rend la moitie, un cristal de faille le quart.
+ * Fountain of tides, behind the Hermit's arena: an item dipped in it is repaired and keeps its enchantments. A shell plate gives
+ * back half, a rift crystal a quarter.
  */
 public final class TideFountain {
     private TideFountain() {

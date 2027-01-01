@@ -27,21 +27,21 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Flambeau du temple (Luc, 27 et 28 decembre 2026) : il se prend eteint sur un support, s'allume d'un clic a un feu qui brule, et allume d'un clic
- * braseros et vasques. Dans la salle de la flamme il faut faire vite : courir l'use, un courant d'air l'eteint, et un relais s'eteint au bout d'un
- * moment tant que les cinq ne brulent pas ensemble ({@link TempleTrials}). Chaque feu le ranime. Le rouge du courant est celui des attaques de boss.
+ * Torch of the temple (Luc, 27 and 28 December 2026): it is taken unlit from a stand, is lit with a click at a burning fire, and lights braziers
+ * with a click. In the flame room one must be quick: running wears it out, a draught puts it out, and a relay goes out after a while as long as the
+ * five do not burn together ({@link TempleTrials}). Each fire revives it. The red of the draught is that of boss attacks.
  */
 final class TempleFlame {
-    /** Duree d'une flamme en marchant ; ce qu'elle perd par tick en courant ; duree dans la salle des nuages, courir compris. */
+    /** Life of a flame when walking; what it loses per tick when running; life in the cloud room, running included. */
     static final int LIFE = 600, RUNNING = 2, CLOUDS = 1500;
     private static final int REFILL = 160;
-    /** Courant d'air : calme, avertissement, souffle. Les deux couloirs soufflent tour a tour. */
+    /** Draught: calm, warning, gust. The two corridors blow in turn. */
     private static final int CALM = 60, WARNING = 40, GUST = 30, CYCLE = CALM + WARNING + GUST;
     private static final double HALF = 1.5;
-    /** Vitesse a laquelle un souffle emporte le joueur, en blocs par tick. */
+    /** Speed at which a gust carries the player off, in blocks per tick. */
     private static final double PUSH = 0.95;
 
-    /** Joueur vers ce qui reste de sa flamme, de 1 a 0. Seule verite : un flambeau dont le porteur n'est pas ici est eteint ({@code TorchItem}). */
+    /** Player to what is left of their flame, from 1 to 0. The only truth: a torch whose bearer is not here is out ({@code TorchItem}). */
     private static final Map<UUID, Float> EMBERS = new HashMap<>();
 
     private TempleFlame() {
@@ -63,20 +63,20 @@ final class TempleFlame {
         return player.getInventory().contains(TempleFlame::isTorch);
     }
 
-    /** Ile d'avant les supports, tant que {@code /rift temple build} n'est pas passe : pas de flambeau a prendre, les vasques s'allument a la main. */
+    /** Island from before the stands, as long as {@code /rift temple build} has not been run: no torch to take, the braziers are lit by hand. */
     static boolean missing(ServerLevel level) {
         final BlockPos first = TempleLayout.get().stands.getFirst();
         return RiftWorld.here(level, first) && !level.getBlockState(first).is(TempleContent.TORCH_STAND.get());
     }
 
-    /** Support, ou feu que le flambeau touche. */
+    /** Stand, or fire the torch touches. */
     static boolean isFire(BlockPos pos) {
         final TempleLayout plan = TempleLayout.get();
         return pos.equals(plan.source) || pos.equals(plan.cloudSource) || plan.sources.contains(pos) || plan.stands.contains(pos) || plan.relays.contains(pos) || plan.cloudFires.contains(pos)
                 || plan.breathFires.contains(pos) || plan.seals.stream().anyMatch(s -> s.contains(pos));
     }
 
-    /** Clic sur un support ou un feu. Faux si ce n'en est pas un. */
+    /** Click on a stand or a fire. False if it is not one. */
     static boolean use(ServerLevel level, TempleData data, ServerPlayer player, BlockPos pos) {
         final BlockState state = level.getBlockState(pos);
         if (state.is(TempleContent.TORCH_STAND.get())) {
@@ -101,7 +101,7 @@ final class TempleFlame {
         if (burning) {
             final int relay = TempleLayout.get().relays.indexOf(pos);
             if (relay >= 0 && carries(player) && !data.has(TempleTrials.FLAME)) {
-                // une flamme ravive un relais qui faiblit
+                // a flame revives a weakening relay
                 data.events.put("relais_" + relay, level.getGameTime());
                 data.setDirty();
             }
@@ -114,7 +114,7 @@ final class TempleFlame {
         return true;
     }
 
-    /** Le flambeau quitte son support, ou y retourne. */
+    /** The torch leaves its stand, or returns to it. */
     private static void stand(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
         final boolean filled = state.getValue(TempleContent.StandBlock.FILLED);
         if (holds(player)) {
@@ -153,7 +153,7 @@ final class TempleFlame {
         Temple.sound(level, pos, SoundContent.PUZZLE_WRONG.get(), 0.6f, 0.9f);
     }
 
-    /** Pas de flamme en main : les supports proches luisent. */
+    /** No flame in hand: the nearby stands glow. */
     static void hint(ServerLevel level, ServerPlayer player) {
         for (BlockPos p : TempleLayout.get().stands) {
             if (p.closerThan(player.blockPosition(), 48)) {
@@ -162,12 +162,12 @@ final class TempleFlame {
         }
     }
 
-    /** Ce joueur peut allumer une vasque. */
+    /** This player can light a brazier. */
     static boolean ready(ServerLevel level, ServerPlayer player) {
         return carries(player) || missing(level);
     }
 
-    /** Reprend le flambeau. */
+    /** Takes the torch back. */
     static void give(ServerPlayer player) {
         EMBERS.remove(player.getUUID());
         player.getInventory().clearOrCountMatchingItems(TempleFlame::isTorch, -1, player.inventoryMenu.getCraftSlots());
@@ -178,7 +178,7 @@ final class TempleFlame {
         return stack.is(TempleContent.TEMPLE_TORCH.get());
     }
 
-    /** Le flambeau passe dans la main ; ce qu'elle tenait prend sa place. */
+    /** The torch goes into the hand; what it held takes its place. */
     private static void equip(ServerPlayer player) {
         final Inventory bag = player.getInventory();
         final ItemStack held = player.getMainHandItem();
@@ -221,7 +221,7 @@ final class TempleFlame {
             final ServerPlayer player = (ServerPlayer) level.getPlayerByUUID(id);
             float life = EMBERS.get(id) - (plan.clouds.contains(player.position()) ? 1f / CLOUDS : (player.isSprinting() ? RUNNING : 1f) / LIFE);
             if (player.isInWaterOrRain() || !holds(player)) {
-                // noyee, ou flambeau jete
+                // drowned, or torch thrown away
                 life = 0;
             }
             if (life <= 0) {
@@ -266,7 +266,7 @@ final class TempleFlame {
             level.sendParticles(ParticleTypes.CLOUD, x + (level.random.nextDouble() - 0.5) * 2 * HALF, d.floor() + 0.4 + level.random.nextDouble() * 2.4,
                     d.z0() + level.random.nextDouble() * length * 0.7, 0, 0, 0, 1, 0.55);
         }
-        // la poussee d'abord franche, puis elle tient jusqu'au bout du couloir (Luc : "fais les bien pousser") ; aucun degat
+        // a firm push first, then it holds to the end of the corridor (Luc: "make them really push"); no damage
         final int blown = t - CALM - WARNING;
         for (ServerPlayer p : close) {
             if (p.isSpectator() || Math.abs(p.getX() - x) >= HALF + 0.3 || p.getZ() <= d.z0() - 0.3 || p.getZ() >= d.z1() + 1 || p.getY() < d.floor() - 1

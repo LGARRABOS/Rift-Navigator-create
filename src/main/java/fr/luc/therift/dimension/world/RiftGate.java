@@ -14,10 +14,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Pose de la porte de faille : arche de 5 blocs de large, 7 de haut et 1 de profondeur, d'apres le placement du fil
- * Blockbench ({@code blockbench/travel/NOTES.md}). L'origine est le coin bas gauche vu de face (x = 0, y = 0) ; la porte
- * regarde {@code facing} et s'etend vers {@code facing.getClockWise()}. Reparee : piliers lumineux, socle et cle actifs,
- * voile dans l'ouverture ; en ruine : blocs fissures et moussus, pilier est et linteau en partie tombes, un gravat devant.
+ * Places the rift gate: arch 5 blocks wide, 7 high and 1 deep, following the placement from the Blockbench thread ({@code
+ * blockbench/travel/NOTES.md}). The origin is the bottom left corner seen from the front (x = 0, y = 0); the gate faces
+ * {@code facing} and extends towards {@code facing.getClockWise()}. Repaired: glowing pillars, active base and keystone,
+ * veil in the opening; ruined: cracked and mossy blocks, east pillar and lintel partly fallen, a piece of rubble in front.
  */
 public final class RiftGate {
     public static final int WIDTH = 5;
@@ -26,11 +26,11 @@ public final class RiftGate {
     private RiftGate() {
     }
 
-    /** Pose la porte et renvoie le nombre de blocs poses. */
+    /** Places the gate and returns the number of blocks placed. */
     public static int place(ServerLevel level, BlockPos origin, Direction facing, boolean repaired) {
         Direction right = facing.getClockWise();
         int count = 0;
-        // place nette
+        // clear space
         for (int x = 0; x < WIDTH; x++) {
             for (int y = 0; y < HEIGHT; y++) {
                 level.setBlock(at(origin, right, x, y), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -61,14 +61,14 @@ public final class RiftGate {
             count += set(level, origin, right, 0, 6, stone.get());
             count += set(level, origin, right, 1, 6, stone.get());
             count += set(level, origin, right, 2, 6, part(TravelContent.RIFT_GATE_KEYSTONE.get(), facing, false, false));
-            // gravat tombe devant la porte
+            // rubble fallen in front of the gate
             level.setBlock(at(origin, right, 5, 0).relative(facing), mossy, Block.UPDATE_ALL);
             count++;
         }
         return count;
     }
 
-    /** Blocs de la porte reparee ; le voile en dernier. */
+    /** Blocks of the repaired gate; the veil last. */
     public static Map<BlockPos, BlockState> repaired(BlockPos origin, Direction facing) {
         final Direction right = facing.getClockWise();
         final Map<BlockPos, BlockState> out = new LinkedHashMap<>();

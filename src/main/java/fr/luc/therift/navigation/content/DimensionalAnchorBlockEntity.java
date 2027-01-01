@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
-/** Entite de bloc d'une ancre : ne garde que l'identifiant, la fiche complete est dans {@link AnchorRegistry}. */
+/** Block entity of an anchor: keeps only the identifier, the full record is in {@link AnchorRegistry}. */
 public class DimensionalAnchorBlockEntity extends BlockEntity implements AnchorHolder {
 
     @Nullable
@@ -45,8 +45,8 @@ public class DimensionalAnchorBlockEntity extends BlockEntity implements AnchorH
     }
 
     /**
-     * Une ancre chargee sans fiche (posee par commande, ou registre perdu) est reinscrite, sans proprietaire.
-     * On ne le fait pas pour une ancre embarquee sur un vaisseau (reservee a l'ancre de vaisseau-mere).
+     * An anchor loaded without a record (placed by command, or registry lost) is registered again, without an owner.
+     * This is not done for an anchor aboard a ship (reserved for the mothership anchor).
      */
     @Override
     public void onLoad() {
@@ -54,7 +54,7 @@ public class DimensionalAnchorBlockEntity extends BlockEntity implements AnchorH
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        // Une ancre T1/T2 embarquee (vaisseau assemble autour d'elle) reste inactive.
+        // A T1/T2 anchor aboard (ship assembled around it) stays inactive.
         if (tier() != 3 && Sable.HELPER.isInPlotGrid(this)) {
             return;
         }
@@ -70,10 +70,10 @@ public class DimensionalAnchorBlockEntity extends BlockEntity implements AnchorH
     }
 
     /**
-     * Ancre de vaisseau-mere (tier 3), cote serveur, deux fois par seconde : recopie dans la fiche la position du
-     * bloc dans le monde, le haut du vaisseau et son identifiant Sable. Le portail d'arrivee est calcule a partir de
-     * la fiche au moment du saut : il suit donc le vaisseau-mere. Sans mise a jour (vaisseau
-     * decharge ou desassemble), l'ancre devient indisponible apres {@link AnchorRules#MOTHERSHIP_STALE_TICKS}.
+     * Mothership anchor (tier 3), on the server, twice a second: copies into the record the position of the block in
+     * the world, the top of the ship and its Sable identifier. The arrival portal is computed from the record at the
+     * moment of the jump: so it follows the mothership. Without an update (ship unloaded or disassembled), the anchor
+     * becomes unavailable after {@link AnchorRules#MOTHERSHIP_STALE_TICKS}.
      */
     public void mothershipTick() {
         if (level instanceof ServerLevel serverLevel && serverLevel.getGameTime() % 10 == 0) {

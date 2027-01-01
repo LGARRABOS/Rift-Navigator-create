@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Generateurs de creatures, ceux de Minecraft et les notres, arretes pendant que l'oeil parle a un joueur seul. */
+/** Creature spawners, Minecraft's and ours, stopped while the eye is speaking to a lone player. */
 @Mixin(BaseSpawner.class)
 abstract class BaseSpawnerMixin {
     @Shadow

@@ -1,7 +1,7 @@
-"""Modèles des déplacements de The Rift (concept validé par Luc le 20 décembre 2026, rift_deplacements_v1).
+"""Models of The Rift's means of travel (concept approved by Luc on 20 December 2026, rift_deplacements_v1).
 
 python3 -I -B blockbench/travel/travel.py -> models/, bbmodel/, textures/, rendus/, planche_deplacements_v1.png
-Réutilise l'outil de blockbench/machines (blockmodel.py, textures_gen.py).
+Reuses the tool of blockbench/machines (blockmodel.py, textures_gen.py).
 """
 import os, sys, random
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,17 +40,17 @@ def bricks(seed, cracked=False, mossy=False):
 T['gate_stone'] = bricks(1)
 T['gate_stone_cracked'] = bricks(2, cracked=True)
 T['gate_stone_mossy'] = bricks(3, mossy=True)
-im = new()   # rune de la clé de voûte (décalque)
+im = new()   # rune of the keystone (decal)
 for (x, y) in [(7, 3), (8, 3), (6, 4), (9, 4), (7, 5), (8, 5), (7, 6), (8, 6), (7, 7), (8, 7), (5, 8), (6, 8), (9, 8), (10, 8),
                (7, 9), (8, 9), (6, 10), (9, 10), (5, 11), (10, 11), (7, 12), (8, 12)]:
     im.putpixel((x, y), ENC + (255,))
 T['gate_rune'] = im
-im = new()   # bande lumineuse des piliers (décalque)
+im = new()   # glowing band of the pillars (decal)
 for y in range(2, 14):
     for x in (7, 8):
         im.putpixel((x, y), (shade(ENC, 1.15) if y % 4 else (220, 255, 255)) + (255,))
 T['gate_light'] = im
-im = new()   # voile d'énergie : trame violette, trous pour voir au travers
+im = new()   # energy veil: violet weave, holes to see through
 for y in range(16):
     for x in range(16):
         k = (x + 2 * y) % 5
@@ -59,7 +59,7 @@ for y in range(16):
         c = ENB if (x * 3 + y) % 7 == 0 else (EN if k % 2 else shade(EN, 0.8))
         im.putpixel((x, y), c + (200 if k != 0 else 0,))
 T['gate_veil'] = im
-# toile du planeur
+# canvas of the glider
 im = new()
 for y in range(16):
     for x in range(16):
@@ -68,7 +68,7 @@ for y in range(16):
             c = (110, 70, 150)
         im.putpixel((x, y), shade(c, 1 + r.uniform(-0.04, 0.04)) + (255,))
 T['glider_fabric'] = im
-# joueur (aperçu de pose seulement)
+# player (pose preview only)
 for k, c in (('skin', (210, 170, 150)), ('shirt', (90, 80, 140)), ('pants', (70, 60, 100)), ('hair', (80, 55, 40))):
     im = new(); noise(im, c, 0.04, hash(k) % 100); T[k] = im
 
@@ -82,7 +82,7 @@ def model(name, note=''):
     return m
 
 
-# ---------------- planeur ----------------
+# ---------------- glider ----------------
 def glider():
     m = model('rift_glider_worn', 'porté au-dessus de la tête ; origine (8, 0, 8) = point tenu par les mains, '
               'l\'aile est 20 px plus haut ; envergure 44 px (2,75 blocs)')
@@ -98,14 +98,14 @@ def glider():
         m.box((x, y - 0.75, 2), (x + 1, y, 14), 'trim', 'nervure')
     m.glow((-13.5, y + 3.5, 6), (-12, y + 5, 10), 'energy_cyan', 'pointe_g')
     m.glow((28, y + 3.5, 6), (29.5, y + 5, 10), 'energy_cyan', 'pointe_d')
-    # mâts et barre de contrôle
+    # masts and control bar
     m.box((7.5, 1, 7.5), (8.5, y - 0.5, 8.5), 'trim', 'mat')
     m.box((2, 0, 7.25), (14, 1, 8.75), 'metal', 'barre')
     m.box((3, 1, 7.5), (4, 9, 8.5), 'metal', 'hauban_g', rot=('z', -22.5, (3.5, 1, 8)))
     m.box((12, 1, 7.5), (13, 9, 8.5), 'metal', 'hauban_d', rot=('z', 22.5, (12.5, 1, 8)))
     m.glow((7, 8, 7), (9, 10, 9), 'energy_violet', 'noyau')
     m.particle = 'glider_fabric'
-    # pose du joueur suspendu (aperçu, à reproduire dans le code : bras levés, jambes pendantes)
+    # pose of the hanging player (preview, to be reproduced in the code: arms raised, legs dangling)
     p = model('pose_preview_player', 'aperçu seulement : bras levés à -170° (X), jambes à +8° / -8°')
     p.box((4, -32, 6), (12, -20, 10), 'pants', 'jambes')
     p.box((4, -20, 6), (12, -8, 10), 'shirt', 'corps')
@@ -115,7 +115,7 @@ def glider():
     p.box((12, -10, 6.5), (16, 2, 9.5), 'shirt', 'bras_d', rot=('z', 22.5, (14, -10, 8)))
 
 
-# ---------------- grappin ----------------
+# ---------------- grapple ----------------
 def grapple():
     m = model('rift_grapple', 'objet tenu en main, pointé vers le nord ; affichages à ajuster en jeu')
     m.box((6, 6, 3), (10, 10, 13), 'casing', 'corps')
@@ -150,7 +150,7 @@ def grapple():
     h.glow((7.5, 7.5, 3), (8.5, 8.5, 4), 'energy_pink', 'pointe')
 
 
-# ---------------- porte de faille ----------------
+# ---------------- rift gate ----------------
 def gate_blocks():
     for k in ('gate_stone', 'gate_stone_cracked', 'gate_stone_mossy'):
         m = model('rift_' + k, 'cube de l\'arche')
@@ -192,7 +192,7 @@ def gate_blocks():
 
 
 def gate_layout(active):
-    """Arche de 5 x 7 blocs (x 0..4, y 0..6), face au nord. Retourne [(modèle, (bx, by), miroir)]."""
+    """Arch of 5 x 7 blocks (x 0..4, y 0..6), facing north. Returns [(model, (bx, by), mirror)]."""
     L = []
     for x in range(5):
         L.append(('rift_gate_socle_active' if active else 'rift_gate_socle', (x, 0)) if x == 2 else
@@ -220,7 +220,7 @@ def gate_layout(active):
                 L.append(('rift_gate_veil', (x, y)))
         L.append(('rift_gate_veil', (2, 5)))
     else:
-        L.append(('rift_gate_stone_mossy', (5, 0, -1)))   # gravat au sol
+        L.append(('rift_gate_stone_mossy', (5, 0, -1)))   # rubble on the ground
     return L
 
 
@@ -246,7 +246,7 @@ def main():
     keep = set()
     for m in MODELS.values():
         if m.name.startswith('pose_') or m.name in ('rift_glider_worn', 'rift_grapple', 'rift_grapple_hook'):
-            continue   # grappin : v5, fichiers faits dans un autre fil ; planeur : v2 dans glider2.py (v1 refusé par Luc le 20 décembre 2026)
+            continue   # grapple: v5, files made in another thread; glider: v2 in glider2.py (v1 refused by Luc on 20 December 2026)
         save(m, HERE)
         keep |= set(m.used())
     for k in keep:

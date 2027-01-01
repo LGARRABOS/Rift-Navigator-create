@@ -11,7 +11,7 @@ src = root / 'blockbench/creatures'
 out = root / 'src/main/java/fr/luc/therift/dimension/client'
 names = re.findall(r'look\("([a-z0-9_]+)"', (out / 'CreatureClient.java').read_text(encoding='utf-8'))
 names = [name for name in names if name != 'abyss_prowler']
-names.append('resident')  # habitants de la ville : une texture par personne, voir tools/make_town.py
+names.append('resident')  # residents of the town: one texture per person, see tools/make_town.py
 methods, cases = [], []
 for name in names:
     model = json.loads((src / (name + '.bbmodel')).read_text(encoding='utf-8'))

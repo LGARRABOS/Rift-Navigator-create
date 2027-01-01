@@ -1,6 +1,6 @@
-# Textures du donjon de l'abime (30 decembre 2026, demande de Luc : le bati d'abord, textures « au feeling », a retravailler avec le
-# donjon complet). Meme methode que dungeon3.py : carte de hauteur eclairee d'en haut, rampes de quelques tons.
-# Lancer depuis la racine : python blockbench/dungeons/abime.py  -> blockbench/dungeons/textures_abime
+# Textures of the abyss dungeon (30 December 2026, asked by Luc: the building first, textures made "by feel", to be reworked with the
+# complete dungeon). Same method as dungeon3.py: height map lit from above, ramps of a few tones.
+# Run from the root: python blockbench/dungeons/abime.py  -> blockbench/dungeons/textures_abime
 from pathlib import Path
 import sys
 import numpy as np
@@ -30,7 +30,7 @@ def yx():
 
 
 def oozing(v):
-    """Briques ou courent des nerfs : le meme couloir en haut et en bas pour que deux blocs se raccordent."""
+    """Bricks with nerves running through them: the same corridor at the top and bottom so that two blocks join."""
     t = D.bricks_moss(ABYSS, v, mossy=False)
     main = [[7, 7, 6, 6, 5, 5, 6, 7, 8, 8, 9, 9, 8, 8, 7, 7], [7, 7, 8, 9, 9, 8, 8, 7, 6, 5, 5, 6, 6, 7, 7, 7]][v]
     for y, x in enumerate(main):
@@ -64,7 +64,7 @@ EYE = ["................",
 
 
 def chiseled():
-    """L'oeil du donjon, grave au fond d'un cadre."""
+    """The dungeon's eye, carved at the back of a frame."""
     t = frame(ABYSS)
     for y in range(2, 14):
         for x in range(2, 14):
@@ -78,7 +78,7 @@ def chiseled():
 
 
 def pillar_end(top):
-    """Socle ou chapiteau : moulures horizontales au-dessus ou au-dessous du fut."""
+    """Base or capital: horizontal mouldings above or below the shaft."""
     t = Tex(ABYSS, wrap=False)
     rows = [(0, 1.6, 2), (1, 1.4, 1), (2, 1.1, 0), (3, .3, -1.6), (4, 1.2, .6), (5, 1.2, 0), (6, .4, -1.4)]
     lv = [2.2, 5.6, 6.0, 3.6, 1.0, 1.9, 5.0, 6.4, 5.8, 4.2, 2.6, .8, 1.8, 4.6, 4.0, 1.6]
@@ -94,7 +94,7 @@ def pillar_end(top):
 
 
 def lid(v):
-    """Chair sombre en plis doux ; deux variantes, bords communs."""
+    """Dark flesh in soft folds; two variants, common edges."""
     t = Tex(FLESH, smooth_stone=True); yy, xx = yx()
     wave = 1.1 * np.sin((yy + 1.6 * np.sin(xx * np.pi / 8 + v * 2)) * np.pi / 4)
     t.h[:] = 1; t.tone[:] = wave - .6
@@ -108,7 +108,7 @@ def lid(v):
 
 
 def rim():
-    """Bord rose de la paupiere : bourrelets humides."""
+    """Pink edge of the eyelid: moist ridges."""
     t = Tex(FLESH); yy, xx = yx()
     t.mat[:] = "vein"; t.h[:] = 1
     t.tone[:] = 1.3 * np.cos((xx + (yy // 8) * 4) * np.pi / 4) - .3 + .6 * np.cos(yy * np.pi / 4)
@@ -116,7 +116,7 @@ def rim():
 
 
 def flat(colors, spots, seed, size=2):
-    """Matiere de l'oeil : une couleur, des taches douces d'un ton voisin."""
+    """Matter of the eye: one colour, soft patches of a neighbouring tone."""
     im = np.zeros((16, 16, 4), np.uint8); im[..., 3] = 255; im[..., :3] = colors[0]; r = rng(seed)
     for _ in range(spots):
         y, x = int(r.integers(16)), int(r.integers(16)); c = colors[1 + int(r.integers(len(colors) - 1))]
@@ -127,7 +127,7 @@ def flat(colors, spots, seed, size=2):
 
 
 def crust(v):
-    """Croute noire : plaques brulees, braises violettes dans les fentes."""
+    """Black crust: burnt plates, violet embers in the cracks."""
     t = Tex(dict(ABYSS, stone=ramp("07060b", "0d0b14", "15121f", "1e1a2b", "292339", "363049", "453e5a", "574f6e", "6d6487")), smooth_stone=True)
     r = rng(60 + v); pts = [(r.integers(16), r.integers(16)) for _ in range(6)]; yy, xx = yx()
     d = np.array([np.hypot((yy - p[0] + 8) % 16 - 8, (xx - p[1] + 8) % 16 - 8) for p in pts]); s = np.sort(d, 0); who = d.argmin(0)
@@ -140,7 +140,7 @@ def crust(v):
 
 
 def nerve():
-    """Cordon nerveux : trois fibres roses torsadees dans la chair, raccord en haut et en bas."""
+    """Nerve cord: three twisted pink fibres in the flesh, joining at the top and bottom."""
     t = Tex(FLESH, smooth_stone=True); yy, xx = yx()
     t.h[:] = .7; t.tone[:] = -1.5
     for k in range(3):
@@ -163,7 +163,7 @@ def nerve_top():
 
 
 def ghost():
-    """Passerelle : dalle de lumiere, bord net, milieu presque transparent."""
+    """Footbridge: slab of light, sharp edge, almost transparent middle."""
     im = np.zeros((16, 16, 4), np.uint8); yy, xx = yx(); s = np.minimum(np.minimum(yy, xx), 15 - np.maximum(yy, xx))
     im[...] = (196, 120, 255, 95); im[s == 1] = (225, 170, 255, 130); im[s == 0] = (250, 225, 255, 215)
     im[(abs(yy - xx) <= 0) & (s > 2)] = (235, 190, 255, 150); im[(yy + xx == 15) & (s > 2)] = (235, 190, 255, 150)
@@ -172,7 +172,7 @@ def ghost():
 
 
 def binding():
-    """Attache : cristal taille en facettes, arete claire."""
+    """Clasp: crystal cut in facets, light edge."""
     im = np.zeros((16, 16, 4), np.uint8); im[..., 3] = 255; yy, xx = yx()
     c = [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in ("b0186e", "e23d95", "ff78bd", "ffb4dc", "fff0fa")]
     band = ((xx + yy) // 4 + (xx - yy + 16) // 8) % 4
@@ -182,7 +182,7 @@ def binding():
 
 
 def rift_depth(n=8):
-    """Interieur d'une faille : spirale lente sur fond noir violet, animee."""
+    """Inside of a rift: slow spiral on a violet-black background, animated."""
     pal = np.array([(16, 6, 32), (34, 12, 66), (70, 22, 120), (126, 44, 190), (196, 96, 246)]); yy, xx = yx(); out = np.zeros((16 * n, 16, 4), np.uint8); out[..., 3] = 255
     for f in range(n):
         a = 2 * np.pi * f / n
@@ -192,7 +192,7 @@ def rift_depth(n=8):
 
 
 def swallowed(name, seed):
-    """Brique d'un autre donjon, rongee par l'abime : un nerf remonte le bloc et noircit la pierre autour, meme couloir en haut et en bas."""
+    """Brick of another dungeon, eaten away by the abyss: a nerve climbs the block and blackens the stone around it, same corridor at the top and bottom."""
     im = np.array(Image.open(GAME / f"{name}.png").convert("RGBA"))[:16, :16].astype(float); r = rng(seed)
     dark = im[..., :3].mean(-1, keepdims=True) * np.array([.42, .28, .62]) + np.array([14, 6, 24]); out = im.copy()
     out[..., :3] = im[..., :3] * np.array([.86, .8, .95])

@@ -1,7 +1,7 @@
-"""Lecture d'un .bbmodel (Blockbench 5) et pose d'une animation : matrices des os dans le repère de Blockbench.
+"""Reading a .bbmodel (Blockbench 5) and posing an animation: matrices of the bones in Blockbench's frame.
 
-Sert à l'aperçu (bbgif.py) et au rig en cinématique inverse (rig_ik.py). Même calcul que Blockbench :
-os = parent · T(origine + position) · R(rotation au repos + clé) · S(échelle) · T(-origine), rotation Z·Y·X en degrés.
+Used by the preview (bbgif.py) and the inverse kinematics rig (rig_ik.py). Same computation as Blockbench:
+bone = parent · T(origin + position) · R(rest rotation + key) · S(scale) · T(-origin), rotation Z·Y·X in degrees.
 """
 import json
 import math
@@ -70,7 +70,7 @@ class Rig:
         raise KeyError(name)
 
     def pose(self, animation, t, extra=None):
-        """Matrices 4x4 monde de chaque os / null à l'instant t (secondes). extra : liste de (animation, temps, poids)."""
+        """4x4 world matrices of each bone / null at time t (seconds). extra: list of (animation, time, weight)."""
         layers = [(animation, t, 1.0)] if animation is not None else []
         layers += extra or []
         mats = {}

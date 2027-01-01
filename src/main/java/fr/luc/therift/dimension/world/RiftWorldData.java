@@ -16,9 +16,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * Donnees de la dimension The Rift ({@code therift_world}, dans le dossier de la dimension) : positions des reperes de
- * l'ile de crash ({@code therift:landing_center}, {@code therift:village_spawn}, {@code therift:condenser}), notees
- * quand leur tronçon est genere. Les fils de generation deposent les reperes dans une file, videe au tick du serveur.
+ * Data of The Rift dimension ({@code therift_world}, in the dimension folder): positions of the markers of the crash
+ * island ({@code therift:landing_center}, {@code therift:village_spawn}, {@code therift:condenser}), recorded when
+ * their chunk is generated. The generation threads put the markers in a queue, emptied at the server tick.
  */
 public final class RiftWorldData extends SavedData {
     private static final String FILE = "therift_world";
@@ -26,20 +26,20 @@ public final class RiftWorldData extends SavedData {
 
     private final Map<String, BlockPos> markers = new HashMap<>();
     private final Map<Long, UUID> whales = new HashMap<>();
-    /** Heure du dernier signe de vie de la baleine d'une zone ; pas sauvegarde. */
+    /** Time of the last sign of life of a zone's whale; not saved. */
     private final Map<Long, Long> whalesSeen = new HashMap<>();
-    /** Decalage du cycle de pulsation ({@code RiftPulse}), avance quand les joueurs dorment pendant la phase sombre. */
+    /** Shift of the pulse cycle ({@code RiftPulse}), moved forward when players sleep during the dark phase. */
     public long pulseOffset;
-    /** Tempete de faille ({@link RiftWeather}) : heures de debut et de fin (heure du jeu), 0 sans tempete. */
+    /** Rift storm ({@link RiftWeather}): start and end times (game time), 0 without a storm. */
     public long stormStart, stormEnd;
-    /** Temps de presence avant la prochaine tempete, en ticks ; 0 : pas encore tire. */
+    /** Time of presence before the next storm, in ticks; 0: not drawn yet. */
     public long stormIn;
 
     public static RiftWorldData get(ServerLevel rift) {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(RiftWorldData::new, RiftWorldData::load, null), FILE);
     }
 
-    /** Appelable depuis un fil de generation. */
+    /** Can be called from a generation thread. */
     static void markLater(String id, BlockPos pos) {
         PENDING.add(Map.entry(id, pos));
     }
@@ -56,7 +56,7 @@ public final class RiftWorldData extends SavedData {
         flush(rift);
     }
 
-    /** Note les reperes en attente (fil du serveur). */
+    /** Records the pending markers (server thread). */
     public static void flush(ServerLevel rift) {
         if (PENDING.isEmpty()) {
             return;
@@ -75,8 +75,8 @@ public final class RiftWorldData extends SavedData {
     }
 
     /**
-     * Vrai si une baleine tient deja cette zone. Sans nouvelle d'elle depuis {@code patience} ticks (dechargee au loin, ou
-     * disparue), la zone est rendue libre.
+     * True if a whale already holds this zone. Without news of it for {@code patience} ticks (unloaded far away, or gone),
+     * the zone is freed.
      */
     public boolean whaleIn(long zone, long now, int patience) {
         if (!whales.containsKey(zone)) {
@@ -92,7 +92,7 @@ public final class RiftWorldData extends SavedData {
         return false;
     }
 
-    /** Signe de vie d'une baleine ; faux si une autre a pris sa zone entre-temps. */
+    /** Sign of life of a whale; false if another has taken its zone in the meantime. */
     public boolean whaleSeen(long zone, UUID id, long now) {
         final UUID holder = whales.putIfAbsent(zone, id);
         if (holder == null) {

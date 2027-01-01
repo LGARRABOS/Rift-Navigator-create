@@ -1,8 +1,8 @@
-# Blocs du donjon des recifs, seconde version (29 decembre 2026, demande de Luc : au niveau des blocs du temple).
-# Avant, c'etaient ceux du donjon de la foret recolores. Maintenant : calcaire coquillier aux ombres rosees, faience bleu de mer pour les fonds et
-# les plafonds, bronze a vert-de-gris, perles ambrees. Motifs : ecailles, vagues, coquille saint-jacques.
-# Meme methode que blockbench/temple/temple.py : carte de hauteur eclairee d'en haut a gauche ; les variantes ont le meme pourtour.
-# Lancer depuis la racine : python blockbench/dungeons/recifs.py  -> blockbench/dungeons/textures_recifs, puis tools/make_reef_dungeon.py blocks
+# Blocks of the reef dungeon, second version (29 December 2026, asked by Luc: on a par with the temple's blocks).
+# Before, they were those of the forest dungeon recoloured. Now: shell limestone with pinkish shadows, sea-blue faience for backgrounds and
+# ceilings, bronze with verdigris, amber pearls. Patterns: scales, waves, scallop shell.
+# Same method as blockbench/temple/temple.py: height map lit from the top left; the variants have the same outline.
+# Run from the root: python blockbench/dungeons/recifs.py  -> blockbench/dungeons/textures_recifs, then tools/make_reef_dungeon.py blocks
 import sys
 from pathlib import Path
 
@@ -38,9 +38,9 @@ def tex(th, **k):
     return Tex(th, smooth_stone=True, **k)
 
 
-# ---------------------------------------------------------------- murs
+# ---------------------------------------------------------------- walls
 def bricks(v=0):
-    """Une assise basse de deux pierres sur une assise haute d'une seule, l'inverse du temple : on reconnait les deux batisseurs."""
+    """A low course of two stones on a high course of a single one, the reverse of the temple: the two builders can be told apart."""
     t = tex(WALL)
     block(t, 0, 6, 15, 9, tone=.1)
     block(t, 5, 0, 7, 5, tone=-.3); block(t, 13, 0, 7, 5, tone=.06)
@@ -48,14 +48,14 @@ def bricks(v=0):
     for q in ((6, 0), (14, 14), (0, 5), (4, 11)): t.h[q] = .4
     grain(t, rng(1), t.h > .3, 18, .2)
     ref = copy(t); r = rng(20 + v); grain(t, r, INNER & (t.h > .3), 11, .3)
-    if v == 1:      # coquille prise dans la pierre
+    if v == 1:      # shell caught in the stone
         for y, row in enumerate((".ooo.", "o#o#o", "o#o#o", ".o#o.", "..o..")):
             for x, c in enumerate(row):
                 if c != ".": t.h[8 + y, 6 + x] = .72 if c == "o" else 1.05; t.tone[8 + y, 6 + x] = -.25 if c == "o" else .3
-    elif v == 2:    # trous de pholades
+    elif v == 2:    # piddock holes
         for q in ((8, 4), (10, 9), (11, 9), (12, 5), (2, 8)): t.h[q] = .5; t.tone[q] = -.6
         for q in ((9, 4), (12, 9), (13, 5)): t.tone[q] += .5
-    elif v == 3:    # ammonite gravee
+    elif v == 3:    # engraved ammonite
         for q in ((8, 6), (8, 7), (8, 8), (9, 5), (9, 9), (10, 5), (10, 7), (10, 9), (11, 6), (11, 7), (12, 9), (12, 10)): t.h[q] = .68; t.tone[q] = -.35
     return restore_brick_rim(t, ref)
 
@@ -70,7 +70,7 @@ def cracked(v=0):
 
 
 def rooted(v=0):
-    """Coraux fins qui ont pousse sur le mur, puis blanchi."""
+    """Thin corals that grew on the wall, then bleached."""
     t = bricks(0); ref = copy(t)
     paths = [[(13, 6), (12, 6), (11, 6), (10, 7), (9, 7), (8, 7), (7, 8), (6, 8), (5, 8), (4, 8), (3, 9), (10, 5), (9, 4), (8, 4), (7, 5), (6, 5), (7, 9), (6, 10), (5, 11), (4, 11)],
              [(13, 9), (12, 9), (11, 8), (10, 8), (9, 8), (8, 7), (7, 7), (6, 6), (5, 6), (4, 5), (9, 10), (8, 11), (7, 11), (6, 12), (6, 4), (5, 3), (10, 6), (9, 5)]][v]
@@ -80,7 +80,7 @@ def rooted(v=0):
 
 
 def mossy(v=0):
-    """Mousse doree en touffes accrochees aux joints, jamais en bande : un bloc isole dans un mur ne fait pas un trait."""
+    """Golden moss in tufts clinging to the joints, never in a band: a lone block in a wall does not make a line."""
     t = bricks(0); r = rng(41 + v)
     clumps = [((0, [0, 1, 2, 2, 5, 3, 6, 3, 4, 1, 2, 1, 0, 0, 0, 0]), (5, [0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 5, 2, 3, 1, 0])),
               ((5, [0, 1, 3, 2, 5, 3, 6, 2, 3, 3, 1, 1, 0, 0, 0, 0]), (0, [0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 1, 4, 2, 2, 0, 0]))][v]
@@ -93,9 +93,9 @@ def mossy(v=0):
 
 
 def panel(v=0):
-    """Fond des niches : ecailles de faience bleu de mer, continues d'un bloc a l'autre."""
+    """Back of the niches: sea-blue faience scales, continuous from one block to the next."""
     t = tex(SEA); t.h[:] = 1
-    art = ("hhmmmmdkhhmmmmdk", "hmmmmddkhmmmmddk", "kmmmddkkkmmmddkk", "kkdddkhhkkdddkhh")       # une rangee ; la suivante est decalee de 4
+    art = ("hhmmmmdkhhmmmmdk", "hmmmmddkhmmmmddk", "kmmmddkkkmmmddkk", "kkdddkhhkkdddkhh")       # one row; the next is shifted by 4
     for y in range(16):
         row = art[y % 4]; off = 4 * ((y // 4) % 2)
         for x in range(16):
@@ -107,7 +107,7 @@ def panel(v=0):
     return restore_brick_rim(t, ref, margin=2)
 
 
-# ---------------------------------------------------------------- pierre claire
+# ---------------------------------------------------------------- light stone
 def smooth(v=0):
     t = tex(PALE); t.h[:] = 1; t.h[EDGE >= 2] = 1.2; t.h[15, :] = .45; t.h[:, 15] = .6; t.tone[EDGE >= 1] = -.25
     ref = copy(t); r = rng(80 + v); grain(t, r, INNER, 9, .3)
@@ -117,7 +117,7 @@ def smooth(v=0):
 
 
 def paving(v=0):
-    """Grande dalle polie, joint fin, filet grave aux coins."""
+    """Large polished slab, thin joint, line carved at the corners."""
     t = tex(PALE, wrap=False); t.h[:] = 1; t.tone[:] = -.7 - .035 * (Y - 7)
     t.h[EDGE == 0] = .62
     for a, b in ((2, 2), (2, 13), (13, 2), (13, 13)):
@@ -126,13 +126,13 @@ def paving(v=0):
     r = rng(230 + v); grain(t, r, INNER, 14, .3)
     if v == 1:
         for q in ((5, 9), (6, 9), (6, 10), (7, 10), (8, 11), (9, 11)): t.h[q] = .5; t.tone[q] = -1.3
-    if v == 2:      # empreinte d'un coquillage
+    if v == 2:      # imprint of a shell
         for q in ((7, 6), (6, 7), (6, 8), (7, 9), (8, 7), (8, 8), (9, 7), (9, 8)): t.h[q] = .7; t.tone[q] = -1.2
     return t
 
 
 def tiles(v=0):
-    """Carrelage : quatre dalles autour d'un cabochon de faience partage entre quatre blocs."""
+    """Tiling: four slabs around a faience cabochon shared between four blocks."""
     t = tex(FLOOR); block(t, 0, 0, 15, 15); t.tone[:] = 0
     c = np.minimum(X, 15 - X) + np.minimum(Y, 15 - Y)
     t.h[c <= 3] = 1; t.h[c == 4] = .1; t.mat[c <= 3] = V; t.tone[c <= 3] = -.6
@@ -144,11 +144,11 @@ def tiles(v=0):
 
 
 def ceiling(v=0):
-    """Caisson de faience dans un cadre de pierre : le plafond se lit clair malgre le fond sombre."""
+    """Faience coffer in a stone frame: the ceiling reads light despite the dark background."""
     t = tex(WALL, wrap=False); t.h[:] = 1.5; t.tone[:] = -1.1; t.h[EDGE == 2] = .8; t.tone[EDGE == 2] = -2.4
     im = t.image({"stone": 5})
     u = tex(SEA, wrap=False); u.h[:] = .8; u.tone[:] = -.4; m = np.hypot(X - 7.5, Y - 7.5)
-    if v == 0:      # etoile de mer
+    if v == 0:      # starfish
         a = (np.degrees(np.arctan2(Y - 7.5, X - 7.5)) + 90) % 72; a = np.minimum(a, 72 - a)
         s = m < 5.2 - a * .11; u.h[s] = 1.4; u.tone[s] = 1.6 - .16 * m[s]
         u.h[m < 1] = 1.7; u.mat[m < 1] = V; u.tone[m < 1] = 1
@@ -159,7 +159,7 @@ def ceiling(v=0):
     return Image.fromarray(a)
 
 
-# ---------------------------------------------------------------- piliers
+# ---------------------------------------------------------------- pillars
 SHAFT = [3.0, 5.4, 6.1, 5.4, 4.0, 2.4, 4.7, 6.0, 6.3, 5.6, 4.1, 2.3, 4.5, 5.7, 5.1, 2.7]
 
 
@@ -181,7 +181,7 @@ def mouldings(rows, th=WALL):
 
 
 def capital():
-    """Chapiteau : deux coquilles dressees par face, bague de bronze dessous, tablette claire dessus."""
+    """Capital: two upright shells per face, bronze ring underneath, light tablet on top."""
     t = mouldings([(1.4, 2.2, S), (1.4, 1.7, S), (1.1, .8, S), (.3, -2.2, S)] + [(.3, -2.2, S)] * 8 + [(.4, -1.8, S), (1.3, .7, V), (1.3, -.2, V), (.5, -1.8, V)])
     for x0 in (0, 8):
         for y in range(4, 12):
@@ -208,9 +208,9 @@ def pillar_top():
     return t
 
 
-# ---------------------------------------------------------------- ornements
+# ---------------------------------------------------------------- ornaments
 def frieze(th=WALL):
-    """Frise de vagues : elle court d'un bloc a l'autre entre deux moulures. Fond de faience."""
+    """Wave frieze: it runs from one block to the next between two mouldings. Faience background."""
     t = mouldings([(1.4, 1.6, S), (1.4, .7, S), (.5, -1.6, S)] + [(.4, 0, S)] * 9 + [(.5, -1.5, S), (1.4, 1.3, S), (1.4, .5, S), (1.2, -.6, S)])
     im = np.array(t.image({"stone": 5}))
     u = tex(SEA); u.h[:] = .5; u.tone[:] = -.2
@@ -229,7 +229,7 @@ SHELL = ("....HH.HH...", "..HhoHhoHh..", ".Hh.oHho.hd.", "HhoHhHhhohHd", "HhoHhH
 
 
 def shell(t, y0=2, x0=2):
-    """Coquille saint-jacques dessinee au pixel : H arete claire, h cote, o creux, d ombre."""
+    """Scallop shell drawn to the pixel: H light edge, h rib, o hollow, d shadow."""
     for y, row in enumerate(SHELL):
         for x, c in enumerate(row):
             if c != ".":
@@ -247,7 +247,7 @@ def medallion():
 
 
 def patina(t, r, n):
-    """Vert-de-gris dans les creux et sous les aretes, jamais en poudre : taches de 2 a 5 pixels."""
+    """Verdigris in the hollows and under the edges, never as powder: patches of 2 to 5 pixels."""
     for _ in range(n):
         y, x = int(r.integers(2, 14)), int(r.integers(2, 14))
         for dy, dx in [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1)][:int(r.integers(2, 6))]:
@@ -257,7 +257,7 @@ def patina(t, r, n):
 
 
 def bronze(v=0):
-    """Tole martelee : grandes plaques a joint fin, rivets aux coins."""
+    """Hammered metal: large plates with a thin joint, rivets at the corners."""
     t = tex(METAL); t.mat[:] = V; t.h[:] = 1; t.tone[:] = -.45 - .03 * (Y - 7); t.h[15, :] = .5; t.h[:, 15] = .6
     for q in ((1, 1), (1, 13), (13, 1), (13, 13)): t.h[q] = 1.7; t.tone[q] = 1
     ref = copy(t); r = rng(340 + v); grain(t, r, INNER, 14, .45); patina(t, r, 2 + 3 * v)
@@ -265,7 +265,7 @@ def bronze(v=0):
 
 
 def machine(light=False):
-    """Bronze des mecanismes, presque uni : le relief vient du modele. ``light`` : aretes et cercles polis."""
+    """Bronze of the mechanisms, almost plain: the relief comes from the model. ``light``: polished edges and circles."""
     t = tex(METAL); t.mat[:] = V; t.h[:] = 1; t.tone[:] = (1.25 if light else -.15) + .18 * np.sin(2 * np.pi * (Y + 2) / 16)
     r = rng(351)
     for y, x, n in ((2, 3, 3), (6, 10, 4), (10, 2, 2), (13, 8, 4)): t.tone[y, x:x + n] += .55
@@ -276,7 +276,7 @@ def machine(light=False):
 
 
 def trim(v=0):
-    """Bande de bronze : vague torsadee entre deux baguettes, sans raccord."""
+    """Bronze band: twisted wave between two rods, seamless."""
     t = mouldings([(1.3, 1.0, V), (1.3, .1, V), (.5, -1.7, V), (1, -.4, V)] + [(.7, -1.5, V)] * 8 + [(1, -.3, V), (.5, -1.7, V), (1.3, .7, V), (1.3, -.6, V)], METAL)
     for x in range(16):
         for k, s in ((0, 1), (8, -1)):
@@ -301,7 +301,7 @@ def trim_top():
 
 
 def sluice(part):
-    """Vantail d'ecluse : planches de bronze verticales, barre rivetee en haut et en bas de chaque bloc ; ``part`` 1 porte la coquille."""
+    """Leaf of a sluice gate: vertical bronze boards, riveted bar at the top and bottom of each block; ``part`` 1 carries the shell."""
     t = tex(METAL); t.mat[:] = V; t.h[:] = 1; t.tone[:] = np.array([-.2, .3, .1, -.3, -.2, .3, .1, -.3] * 2) - .5
     for x in (3, 7, 11, 15): t.h[:, x] = .3; t.tone[:, x] = -1.4
     for y0 in (0, 13):
@@ -314,7 +314,7 @@ def sluice(part):
 
 
 def grille():
-    """Barreaux ronds et traverses, comme une herse : du vide entre eux."""
+    """Round bars and crosspieces, like a portcullis: gaps between them."""
     t = tex(METAL); t.mat[:] = V; out = np.zeros((16, 16), bool)
     for x0 in (1, 6, 11): out[:, x0:x0 + 2] = True; t.tone[:, x0] = .8; t.tone[:, x0 + 1] = -.9
     for y0 in (3, 11): out[y0:y0 + 2, :] = True; t.tone[y0, :] = 1.1; t.tone[y0 + 1, :] = -.7
@@ -328,7 +328,7 @@ def grille():
 
 
 def lamp():
-    """Une grosse perle dans un chaton de bronze ; meme dessin dans tous les sens."""
+    """A big pearl in a bronze setting; same drawing in all directions."""
     t = tex(METAL, wrap=False); t.mat[:] = V; t.h[:] = 1.4; t.tone[:] = 0; t.h[EDGE == 1] = 1; t.tone[EDGE == 1] = -1
     m = np.hypot(X - 7.5, Y - 7.5); hole = EDGE >= 2; t.h[hole] = .3; t.tone[hole] = -2
     ball = m < 5.9; t.mat[ball] = "glow"; t.h[ball] = 1
@@ -339,7 +339,7 @@ def lamp():
 
 
 def glass(v=0):
-    """Verre d'eau : resille de bronze en ecailles, continue."""
+    """Water glass: bronze lattice in scales, continuous."""
     out = np.zeros((16, 16, 4), np.uint8); out[...] = (150, 214, 214, 44)
     lead = np.zeros((16, 16), bool)
     for cx, cy in ((7.5, -.5), (-.5, 7.5), (15.5, 7.5), (7.5, 15.5)):
@@ -350,7 +350,7 @@ def glass(v=0):
 
 
 def giant_shell():
-    """Nacre rosee, stries de croissance en travers : les cotes sont dans le modele."""
+    """Pinkish mother-of-pearl, growth lines across: the ribs are in the model."""
     t = tex(dict(WALL, stone=ramp("4a2f3c", "6f4a55", "966a6f", "b98b88", "d3aca3", "e6cabd", "f3e1d3", "fcf3ea", "ffffff")))
     t.h[:] = 1; t.tone[:] = .35
     for y, v in ((2, -.9), (3, -.3), (7, -.7), (8, -.2), (12, -1), (13, -.3)): t.tone[y] = v
@@ -367,7 +367,7 @@ def pearl():
 
 
 def enamel(lit):
-    """Coeur des cloches, du gong et des vannes : ambre poli, ou eteint."""
+    """Heart of the bells, the gong and the valves: polished amber, or unlit."""
     t = tex(METAL, wrap=False); t.mat[:] = "glow"; t.h[:] = 1; m = np.hypot(X - 5, Y - 5)
     if not lit: t.mat[:] = V
     for y in range(16):

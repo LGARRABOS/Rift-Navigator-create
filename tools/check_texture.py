@@ -1,9 +1,9 @@
-"""Controle d'une texture de creature avant livraison (regles « Textures des creatures » de CLAUDE.md).
+"""Check of a creature texture before delivery (rules "Creature textures" of CLAUDE.md).
 
-    python tools/check_texture.py blockbench/creatures/<nom>.bbmodel
+    python tools/check_texture.py blockbench/creatures/<name>.bbmodel
 
-Affiche le nombre de couleurs, la part de pixels isoles (differents de leurs 4 voisins) et, pour chaque cube en box UV,
-la luminance du dessus, des cotes (haut / bas) et du dessous. Signale les cubes sans relief.
+Prints the number of colours, the share of isolated pixels (different from their 4 neighbours) and, for each box UV cube,
+the luminance of the top, the sides (top / bottom) and the underside. Reports cubes without relief.
 """
 import base64
 import io
@@ -13,9 +13,9 @@ import sys
 import numpy as np
 from PIL import Image
 
-MAX_COLORS = 48  # pour une texture de 128 x 64 ; une plus grande a droit a une couleur pour 300 pixels
+MAX_COLORS = 48  # for a 128 x 64 texture; a larger one is allowed one colour per 300 pixels
 MAX_ISOLATED = 0.05
-STEP = 12  # ecart de luminance minimal entre dessus, cotes et dessous
+STEP = 12  # minimum luminance difference between top, sides and underside
 
 
 def luminance(rgb):
@@ -46,7 +46,7 @@ def main(path):
     lum = luminance(rgb.astype(float))
     for e in model['elements']:
         if e.get('type', 'cube') != 'cube' or (not model['meta'].get('box_uv') and not e.get('box_uv')):
-            continue  # controles IK (null objects) : pas de texture
+            continue  # IK controls (null objects): no texture
         w, h, d = (round(e['to'][i] - e['from'][i]) for i in range(3))
         if min(w, h, d) < 2:
             continue
@@ -59,7 +59,7 @@ def main(path):
         third = max(1, h // 3)
         top, bottom = sides[:third].mean(), sides[-third:].mean()
         notes = []
-        # un dos plus sombre que le ventre est permis (couleurs de l'animal) : on refuse seulement un cube sans relief
+        # a back darker than the belly is allowed (the animal's colours): we refuse only a cube without relief
         if abs(up.mean() - sides.mean()) < STEP:
             notes.append('dessus et cotes du meme ton')
         if h >= 4 and abs(top - bottom) < 6:

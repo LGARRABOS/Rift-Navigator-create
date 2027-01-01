@@ -25,12 +25,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 
-/** Comptoir du marche : quatre trocs tires au sort a chaque cycle, en petit nombre et communs a tous les joueurs. Ecran de Minecraft. */
+/** Market counter: four trades drawn at random each cycle, in small numbers and shared by all players. Minecraft's screen. */
 final class Bartering {
     private record Lot(String item, int count) {
     }
 
-    /** Ce qui s'entasse, contre ce qui manque : aucune matiere des deux cotes, sinon on tournerait en rond. */
+    /** What piles up, against what is lacking: no material on both sides, otherwise one would go round in circles. */
     private static final List<Lot> SURPLUS = List.of(new Lot("therift:cobbled_riftstone", 48), new Lot("therift:rift_log", 20), new Lot("therift:mist_log", 20),
             new Lot("therift:dusk_log", 20), new Lot("therift:shard_wheat", 18), new Lot("therift:rift_berries", 20), new Lot("therift:shadow_root", 16),
             new Lot("therift:mist_bulb", 14), new Lot("minecraft:raw_copper", 20), new Lot("minecraft:leather", 8));
@@ -39,7 +39,7 @@ final class Bartering {
             new Lot("therift:crystal_arrow", 12), new Lot("therift:airship_canvas", 6));
     private static final int OFFERS = 4, MOST = 4;
 
-    /** Offres du cycle en cours, partagees par tous les ecrans ouverts. */
+    /** Offers of the current cycle, shared by all open screens. */
     @Nullable
     private static MerchantOffers current;
     private static long currentCycle = ServiceData.NEVER;
@@ -98,7 +98,7 @@ final class Bartering {
         private final MerchantOffers offers;
         @Nullable
         private Player player;
-        /** Le menu de Minecraft prend le marchand pour une creature quand il joue son bruit : on lui dit alors qu'il est chez le client. */
+        /** Minecraft's menu takes the merchant for a creature when it plays its noise: so we tell it that it is on the client. */
         private boolean silent;
 
         Counter(Player player, MerchantOffers offers) {
@@ -132,7 +132,7 @@ final class Bartering {
             if (player instanceof ServerPlayer trader) {
                 note(trader.serverLevel(), offers);
                 trader.serverLevel().playSound(null, trader.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.BLOCKS, 0.7f, 1.2f);
-                // les autres clients voient ce qui reste
+                // the other clients see what is left
                 for (ServerPlayer other : trader.serverLevel().players()) {
                     if (other != trader && other.containerMenu instanceof Menu menu && menu.counter.offers == offers) {
                         other.sendMerchantOffers(menu.containerId, offers, 1, 0, false, false);

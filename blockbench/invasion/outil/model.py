@@ -1,4 +1,4 @@
-# Dessin d'un premier jet de .bbmodel (bloc) avec des textures deja faites ; ensuite, tout se retouche dans Blockbench.
+# Drawing of a first draft of a .bbmodel (block) with textures already made; then everything is retouched in Blockbench.
 import base64
 import json
 import uuid
@@ -14,7 +14,7 @@ def uid(*key):
 
 
 class Model:
-    """Un .bbmodel de blockbench/<folder> ; chaque groupe est un morceau que l'export assemble."""
+    """A .bbmodel of blockbench/<folder>; each group is a piece that the export assembles."""
 
     def __init__(self, folder, name, textures):
         self.folder, self.name, self.textures, self.cubes, self.groups = folder, name, textures, [], {}
@@ -30,7 +30,7 @@ class Model:
         self.add(group, name, a, b, faces, turn, light)
 
     def cross(self, group, name, tex, middle, size, turn=0, light=0):
-        """Deux plans croises, dessin entier."""
+        """Two crossed planes, whole drawing."""
         x, y, z = middle
         for flat, sides in ((2, ("north", "south")), (0, ("east", "west"))):
             a, b = [x - size / 2, y, z - size / 2], [x + size / 2, y + size, z + size / 2]
@@ -61,7 +61,7 @@ class Model:
 
 
 def around(n, first=0):
-    """Quarts de tour autour du milieu : (x, z) -> (x, z)."""
+    """Quarter turns around the middle: (x, z) -> (x, z)."""
     return [lambda x, z, k=k: [(x, z), (16 - z, x), (16 - x, 16 - z), (z, 16 - x)][k] for k in range(first, first + n)]
 
 
@@ -74,6 +74,6 @@ LEAN = [("x", -1), ("z", -1), ("x", 1), ("z", 1)]
 
 
 def lean(k, angle, a, b):
-    """Penche vers le dehors (angle > 0) le bras du cote k, autour de son pied."""
+    """Tilts the arm of side k outwards (angle > 0), around its foot."""
     axis, sign = LEAN[k]
     return axis, sign * angle, [(a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2]

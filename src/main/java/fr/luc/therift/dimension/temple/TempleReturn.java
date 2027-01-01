@@ -28,23 +28,23 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Retour au village (Luc, 29 decembre 2026 : « un moyen rapide de revenir au village »). Une arche brisee sort du sol a droite de l'autel quand
- * le sommet se rallume, puis une vraie faille se dechire entre ses deux montants ({@link VillageRiftEntity}) : dessin choisi par Luc, qui
- * trouvait la porte de faille d'avant « vraiment moche ». Aller simple, incassable. Posee par le jeu, donc aussi dans un monde ou le sommet
- * brule deja, a la place de l'ancienne porte.
+ * Return to the village (Luc, 29 December 2026: "a quick way back to the village"). A broken arch rises from the ground to the right of the
+ * altar when the summit is relit, then a real rift tears open between its two uprights ({@link VillageRiftEntity}): design chosen by Luc, who
+ * found the previous rift gate "really ugly". One way, unbreakable. Placed by the game, so also in a world where the summit is already burning,
+ * in place of the old gate.
  */
 final class TempleReturn {
     static final String UP = "arche_village";
-    /** Au plus tot, quand personne ne la regarde se dresser dans la scene du sommet ({@link TempleScene#GATE}). */
+    /** At the earliest, when nobody is watching it rise in the summit scene ({@link TempleScene#GATE}). */
     private static final int RISES = 150, ROW = 6, OPENS = 60;
-    /** Du premier bloc a la faille grande ouverte, en ticks. */
+    /** From the first block to the rift wide open, in ticks. */
     static final int LENGTH = OPENS + VillageRiftEntity.FORMING;
     private static final double NEAR = 24;
-    /** Montants, un bloc par hauteur : ecart au milieu. Celui du sud est casse plus bas. */
+    /** Uprights, one block per height: distance to the middle. The south one is broken lower. */
     private static final int[] POST = {4, 4, 4, 4, 4, 4, 3, 3, 2};
     private static final int NORTH = 9, SOUTH = 7;
     private static Map<BlockPos, BlockState> cells;
-    /** L'ancienne porte, posee la quelques heures : a retirer. */
+    /** The old gate, placed there for a few hours: to be removed. */
     private static Map<BlockPos, BlockState> old;
     private static Vec3 rift;
     private static AABB passage;
@@ -63,13 +63,13 @@ final class TempleReturn {
     private static Map<BlockPos, BlockState> cells() {
         if (cells == null) {
             final BlockPos altar = TempleLayout.get().summit.get(4);
-            // milieu du dallage de l'arche, au ras du sol
+            // middle of the arch's paving, at ground level
             final BlockPos o = new BlockPos(altar.getX() + 8, TempleLayout.get().belvedere.getY() - 1, altar.getZ() + 4);
             final Map<BlockPos, BlockState> m = new LinkedHashMap<>();
             for (int z = -6; z <= 6; z++) {
                 for (int x = -4; x <= 1; x++) {
                     final double r = Math.hypot(z / 6.3, x / 4.4);
-                    // ni l'herbe du bord, ni la trappe de l'escalier et les dalles que Luc a posees autour
+                    // neither the grass at the edge, nor the stair trapdoor and the slabs Luc placed around it
                     if (r <= 1 && !(z >= 3 && x <= -3) && !(z >= 5 && x == -2)) {
                         m.put(o.offset(x, 0, z), block(r > 0.8 ? "temple_bricks" : "temple_tiles"));
                     }
@@ -101,7 +101,7 @@ final class TempleReturn {
                 m.put(o.offset(-2, 1, s * 4), block("medium_rift_crystal_cluster"));
                 m.put(o.offset(-1, 1, s * 3), block("small_rift_crystal_cluster"));
             }
-            // au sud, le parapet du belvedere tient deja cette place
+            // to the south, the parapet of the belvedere already holds this place
             m.put(o.offset(-1, 1, -5), block("large_rift_crystal_cluster"));
             m.put(o.offset(0, 1, -6), block("small_rift_crystal_cluster"));
             m.put(o.offset(1, 1, 6), block("large_rift_crystal_cluster"));
@@ -117,7 +117,7 @@ final class TempleReturn {
         return cells().containsKey(pos) && TempleData.get(level).time(Temple.SUMMIT) != null;
     }
 
-    /** Pendant une repetition, l'arche ne s'inscrit pas dans l'etat du temple : heure ou elle s'est dressee, -1 avant. */
+    /** During a rehearsal, the arch is not recorded in the state of the temple: time when it rose, -1 before. */
     private static long rehearsed = -1;
 
     private static Long opened(TempleData data) {
@@ -125,8 +125,8 @@ final class TempleReturn {
     }
 
     /**
-     * {@code /rift scene summit} quand le sommet est froid (Luc, 29 decembre 2026 : l'arche n'apparaissait pas apres une « Nouvelle aventure ») :
-     * feu, visage et arche se montrent, puis tout s'eteint quand plus personne n'est la. L'aventure en cours n'en sait rien.
+     * {@code /rift scene summit} when the summit is cold (Luc, 29 December 2026: the arch did not appear after a "New adventure"): fire, face and
+     * arch are shown, then everything goes out when nobody is left there. The adventure in progress knows nothing of it.
      */
     static void rehearse(ServerLevel level) {
         final TempleData data = TempleData.get(level);
@@ -137,7 +137,7 @@ final class TempleReturn {
         }
     }
 
-    /** L'etat seulement : les blocs se retirent au prochain passage d'un joueur ({@link #tick}), le lieu n'est peut-etre plus charge. */
+    /** The state only: the blocks are removed the next time a player passes ({@link #tick}), the place may no longer be loaded. */
     static void endRehearsal(ServerLevel level) {
         final TempleData data = TempleData.get(level);
         if (data.rehearsal >= 0) {
@@ -148,7 +148,7 @@ final class TempleReturn {
         }
     }
 
-    /** Tout le monde est parti : la repetition finit, meme si le sommet n'est plus actif. */
+    /** Everyone has left: the rehearsal ends, even if the summit is no longer active. */
     static void leave(ServerLevel level, TempleData data) {
         cells();
         if (data.rehearsal >= 0 && level.getGameTime() > data.rehearsal && level.players().stream().noneMatch(p -> p.position().distanceTo(rift) < 2 * NEAR)) {
@@ -156,7 +156,7 @@ final class TempleReturn {
         }
     }
 
-    /** Debug : dressee, prete, ou ce qui occupe sa place. */
+    /** Debug: raised, ready, or what occupies its place. */
     static String status(ServerLevel level) {
         if (!level.isPositionEntityTicking(cells().keySet().iterator().next())) {
             return "far";
@@ -177,7 +177,7 @@ final class TempleReturn {
         if (now % 4 == 0) {
             final Long lit = data.time(Temple.SUMMIT);
             if (lit == null) {
-                // remise a zero : l'etat est deja oublie, il reste les blocs
+                // reset: the state is already forgotten, the blocks remain
                 step = -1;
                 close(level, gate);
                 return;
@@ -197,7 +197,7 @@ final class TempleReturn {
             return;
         }
         if (now % 40 == 0 && level.players().stream().anyMatch(p -> p.position().distanceTo(middle) < NEAR)) {
-            // le village se charge d'avance : on n'attend pas en passant
+            // the village loads ahead: no waiting when going through
             RiftTravel.preloadVillage(level);
         }
         for (ServerPlayer p : level.players()) {
@@ -215,17 +215,17 @@ final class TempleReturn {
         rehearsed = -1;
     }
 
-    /** Un joueur en est au plan de la porte. */
+    /** A player has reached the plane of the gate. */
     private static boolean shown(ServerLevel level) {
         return level.players().stream().anyMatch(p -> SceneView.time(p, TempleScene.GATE) >= TempleScene.GATE_AT);
     }
 
-    /** Quelqu'un est ici mais regarde une scene : elle attend de se dresser devant lui. */
+    /** Someone is here but watching a scene: it waits to rise in front of them. */
     private static boolean busy(ServerLevel level, Vec3 middle) {
         return level.players().stream().anyMatch(p -> RiftVoice.frozen(p) && p.position().distanceTo(middle) < 2 * NEAR);
     }
 
-    /** Aucun bloc de joueur a sa place, et elle n'est pas deja la. */
+    /** No player's block in its place, and it is not already there. */
     static boolean free(ServerLevel level) {
         return opened(TempleData.get(level)) == null && cells().entrySet().stream().allMatch(e -> fits(level, e.getKey(), e.getValue()));
     }
@@ -235,7 +235,7 @@ final class TempleReturn {
         return pos.getY() < TempleLayout.get().belvedere.getY() || now.canBeReplaced() || now.is(want.getBlock()) || old.containsKey(pos) && now.is(old.get(pos).getBlock());
     }
 
-    /** Debug : la scene la montre de nouveau se dresser. */
+    /** Debug: the scene shows it rising again. */
     static void close(ServerLevel level) {
         step = -1;
         rehearsed = -1;
@@ -246,7 +246,7 @@ final class TempleReturn {
     private static void rise(ServerLevel level, Map<BlockPos, BlockState> gate) {
         final int ground = TempleLayout.get().belvedere.getY() - 1;
         if (step < 0) {
-            // un joueur a bati la : elle attend que la place soit libre
+            // a player has built there: it waits for the place to be free
             if (!free(level)) {
                 return;
             }
@@ -281,7 +281,7 @@ final class TempleReturn {
         }
     }
 
-    /** {@code /rift temple reset} : le sommet est froid de nouveau. */
+    /** {@code /rift temple reset}: the summit is cold again. */
     private static void close(ServerLevel level, Map<BlockPos, BlockState> gate) {
         clear(level, gate);
         clear(level, old);
@@ -292,7 +292,7 @@ final class TempleReturn {
         final int ground = TempleLayout.get().belvedere.getY() - 1;
         gate.forEach((pos, state) -> {
             if (level.getBlockState(pos).is(state.getBlock())) {
-                // une case du bord est de l'herbe
+                // one cell of the edge is grass
                 level.setBlock(pos, pos.getY() == ground ? block(pos.equals(BlockPos.containing(rift.x + 1, ground, rift.z + 1)) ? "rift_grass_block" : "temple_stone") : Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
         });

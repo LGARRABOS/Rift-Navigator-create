@@ -28,37 +28,43 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Planeur de faille chez le client : mouvement du joueur (comme tout deplacement a pied, calcule ici et verifie par le
- * serveur), bras leves et aile au-dessus de la tete.
+ * Rift glider on the client: player movement (like any movement on foot, computed here and checked by the server),
+ * raised arms and wing above the head.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class GliderClient {
-    /** Regard a l'horizontale : 5 blocs/s (moins que la course), 2,4 blocs/s de descente, soit 2 blocs de distance par bloc de hauteur. */
+    /** Looking level: 5 blocks/s (slower than sprinting), 2.4 blocks/s of descent, i.e. 2 blocks of distance per block of height. */
     private static final double SPEED = 0.25, SINK = 0.12;
-    /** En piquant (45 degres) et en cabrant (30 degres). Cabrer freine, il ne fait jamais monter. */
+    /** Diving (45 degrees) and pulling up (30 degrees). Pulling up brakes, it never makes you climb. */
     private static final double DIVE_SPEED = 0.36, DIVE_SINK = 0.30, SLOW_SPEED = 0.15, SLOW_SINK = 0.10;
-    /** Hors de The Rift, la gravite normale fait descendre plus vite. */
+    /** Outside The Rift, normal gravity brings you down faster. */
     private static final double HEAVY = 1.3;
-    /** Vitesse gagnee par tick jusqu'a l'allure voulue, et part de la vitesse en trop gardee a chaque tick. */
+    /** Speed gained per tick up to the wanted pace, and share of the excess speed kept each tick. */
     private static final double GAIN = 0.015, KEEP = 0.92;
-    /** Seul l'elan du grappin se perd doucement, en vitesse comme en montee. */
+    /** Only the grapple's momentum fades gently, in speed as well as climb. */
     private static final double KEEP_SLUNG = 0.97;
-    /** La traction du grappin est bien plus rapide que le vol : a l'ouverture, la voile freine d'abord jusqu'a cette vitesse. */
+    /** The pull of the grapple is much faster than flight: on opening, the sail first brakes down to this speed. */
     private static final double SLUNG_SPEED = 0.65, SLUNG_BRAKE = 0.9;
     private static final double TURN = 0.09, SETTLE = 0.2, SETTLE_UP = 0.07;
-    /** Freinage de l'air que Minecraft applique apres chaque deplacement : on le defait pour garder l'elan. */
+    /** Air drag Minecraft applies after each movement: it is undone to keep the momentum. */
     private static final double DRAG = 0.91, DRAG_Y = 0.98;
-    /** Grappin lache : le planeur s'ouvre seul des qu'il le peut, pendant ce temps et avec ce vide sous les pieds. */
+    /**
+     * Grapple released: the glider opens by itself as soon as it can, during this time and with this much void
+     * underfoot.
+     */
     private static final int AFTER_GRAPPLE = 40;
     private static final double AFTER_GRAPPLE_ABOVE = 1.5;
-    /** Deux appuis sur saut separes de ce temps au plus ouvrent le planeur, le second en l'air. */
+    /** Two jump presses at most this far apart open the glider, the second one in the air. */
     private static final int DOUBLE_TAP = 10;
-    /** En vraie chute libre (plus vite qu'a la fin d'un saut, avec ce vide dessous), un seul appui suffit. */
+    /** In a real free fall (faster than at the end of a jump, with this much void below), a single press is enough. */
     private static final double FREE_FALL = 0.5, FREE_FALL_ABOVE = 3;
-    /** Le serveur n'a pas confirme l'ouverture apres ce temps : on le replie. */
+    /** The server has not confirmed the opening after this time: it is folded. */
     private static final int UNCONFIRMED = 40;
 
-    /** Ouvert en sortie de grappin : il monte encore ({@code launched}), il va encore plus vite que son allure ({@code slung}). */
+    /**
+     * Opened coming off the grapple: it is still climbing ({@code launched}), it is still going faster than its pace ({@code
+     * slung}).
+     */
     private static boolean launched, slung;
     private static boolean gliding, pulled;
     private static int openFor, unconfirmed, presses, sinceTap = DOUBLE_TAP + 1;
@@ -70,12 +76,12 @@ public final class GliderClient {
         return gliding;
     }
 
-    /** Porte par le planeur ou le grappin, ou vient de lacher le grappin. */
+    /** Carried by the glider or the grapple, or has just released the grapple. */
     static boolean lifted() {
         return gliding || pulled || openFor > 0;
     }
 
-    /** Fin d'une scene qui l'a coupe en plein vol : il se rouvre seul, comme en sortie de grappin. */
+    /** End of a scene that cut it in mid-flight: it reopens by itself, as when coming off the grapple. */
     static void reopen() {
         openFor = AFTER_GRAPPLE;
     }
@@ -86,14 +92,14 @@ public final class GliderClient {
             return;
         }
         if (SceneHold.active()) {
-            // fige par une scene : le serveur a deja replie le planeur
+            // frozen by a scene: the server has already folded the glider
             gliding = pulled = launched = slung = false;
             openFor = unconfirmed = presses = 0;
             sinceTap = DOUBLE_TAP + 1;
             return;
         }
         final Vec3 v = player.getDeltaMovement();
-        // l'appui qui fait sauter n'est vu qu'une fois le joueur en l'air : seul, il ne doit rien ouvrir
+        // the press that makes you jump is only seen once the player is in the air: alone, it must open nothing
         final boolean tap = presses > 0, twice = presses > 1 || tap && sinceTap <= DOUBLE_TAP;
         presses = 0;
         sinceTap = tap ? 0 : Math.min(sinceTap + 1, DOUBLE_TAP + 1);
@@ -121,7 +127,7 @@ public final class GliderClient {
         }
     }
 
-    /** Vrais appuis sur saut : lus une fois par tick, deux appuis tres rapides n'en faisaient qu'un, et le saut automatique comptait. */
+    /** Real jump presses: read once per tick, two very quick presses counted as one, and auto-jump counted. */
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
         if (event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().options.keyJump.matches(event.getKey(), event.getScanCode())) {
@@ -143,8 +149,8 @@ public final class GliderClient {
     }
 
     /**
-     * En vol, les touches de marche ne poussent pas : Minecraft ajoutait leur vitesse a chaque tick, et
-     * comme le freinage de l'air est defait ici, elle s'accumulait (29 blocs/s sans jamais ralentir).
+     * In flight, the walking keys do not push: Minecraft added their speed every tick, and since air drag is undone
+     * here, it piled up (29 blocks/s without ever slowing).
      */
     @SubscribeEvent
     public static void onInput(MovementInputUpdateEvent event) {
@@ -154,7 +160,7 @@ public final class GliderClient {
         }
     }
 
-    /** Vitesse du tick suivant : une allure et une descente choisies par le regard. Aucune vitesse ne se change en hauteur. */
+    /** Speed of the next tick: a pace and a descent chosen by the look. No speed turns into height. */
     private static Vec3 fly(LocalPlayer player, Vec3 v) {
         final double pitch = Mth.clamp(player.getXRot(), -30, 45);
         final double dive = Math.max(0, pitch / 45), climb = Math.max(0, -pitch / 30);
@@ -178,7 +184,7 @@ public final class GliderClient {
         final Vec3 look = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         final Vec3 flat = new Vec3(v.x, 0, v.z);
         final Vec3 way = flat.lengthSqr() < 1.0E-4 ? look : flat.normalize().lerp(look, TURN);
-        // demi-tour : la voile freine
+        // U-turn: the sail brakes
         speed *= 1 - 0.03 * (1 - way.normalize().dot(look));
         final Vec3 heading = way.lengthSqr() < 1.0E-3 ? look : way.normalize();
         launched &= v.y > 0;

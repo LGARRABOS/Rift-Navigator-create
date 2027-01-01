@@ -16,7 +16,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Sortie coiffee d'un tuyau. {@code lit} : un filet de fumee ; se change en Creatif au clic droit, main vide. */
+/** Capped outlet of a pipe. {@code lit}: a wisp of smoke; changed in Creative with an empty-handed right click. */
 public class EnginePipeCapBlock extends Block {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 15, 15);

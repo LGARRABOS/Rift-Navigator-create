@@ -11,8 +11,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Peripherique {@code rift_anchor} : ancres T1/T2, de vaisseau-mere et connecteur. Lecture seule : l'acces ne se
- * regle pas depuis un ordinateur (sinon on contournerait la protection du proprietaire).
+ * Peripheral {@code rift_anchor}: T1/T2, mothership and connector anchors. Read only: access cannot be set from a
+ * computer (otherwise the owner's protection would be bypassed).
  */
 public class AnchorPeripheral implements IPeripheral {
 
@@ -51,7 +51,7 @@ public class AnchorPeripheral implements IPeripheral {
         return record == null ? null : record.name;
     }
 
-    /** 1, 2, 3 (vaisseau-mere) ou 4 (connecteur). */
+    /** 1, 2, 3 (mothership) or 4 (connector). */
     @LuaFunction(mainThread = true)
     public final int getTier() {
         return anchor.tier();
@@ -64,7 +64,7 @@ public class AnchorPeripheral implements IPeripheral {
         return record == null || record.ownerName.isEmpty() ? null : record.ownerName;
     }
 
-    /** « public » ou « private ». */
+    /** "public" or "private". */
     @LuaFunction(mainThread = true)
     @Nullable
     public final String getAccessMode() {
@@ -72,20 +72,20 @@ public class AnchorPeripheral implements IPeripheral {
         return record == null ? null : record.access.name().toLowerCase(Locale.ROOT);
     }
 
-    /** Hauteur d'arrivee au-dessus de l'ancre, en blocs. */
+    /** Arrival height above the anchor, in blocks. */
     @LuaFunction(mainThread = true)
     public final int getHeight() {
         final AnchorRecord record = anchor.record();
         return record == null ? 0 : record.height;
     }
 
-    /** Ancre connecteur : un vaisseau y est amarre (ou en approche). Toujours false pour les autres ancres. */
+    /** Connector anchor: a ship is docked to it (or approaching). Always false for the other anchors. */
     @LuaFunction(mainThread = true)
     public final boolean isOccupied() {
         return anchor instanceof ConnectorAnchorBlockEntity connector && connector.isOccupied();
     }
 
-    /** Fiche complete (code, name, tier, kind, dimension, x, y, z, owner, access), ou nil si l'ancre n'est pas inscrite. */
+    /** Full record (code, name, tier, kind, dimension, x, y, z, owner, access), or nil if the anchor is not registered. */
     @LuaFunction(mainThread = true)
     @Nullable
     public final Map<String, Object> getInfo() {

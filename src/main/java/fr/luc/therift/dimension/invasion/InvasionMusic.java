@@ -16,13 +16,13 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Musique des invasions (demande de Luc, 29 decembre 2026) : le serveur dit aux joueurs du village ou en est l'attaque, le client joue
- * ({@code client/InvasionMusicClient}). {@link Invasion} appelle {@link #alert}, {@link #fight}, puis {@link #over} ou {@link #stop} ; qui entre au
- * village, en sort ou se reconnecte est suivi ici.
+ * Music of the invasions (asked by Luc, 29 December 2026): the server tells the players of the village where the attack stands, the client plays
+ * ({@code client/InvasionMusicClient}). {@link Invasion} calls {@link #alert}, {@link #fight}, then {@link #over} or {@link #stop}; whoever enters
+ * the village, leaves it or reconnects is tracked here.
  */
 final class InvasionMusic {
     private static final int EVERY = 10, REMIND = 60;
-    /** Dernier signal envoye a chaque joueur qui entend la musique. */
+    /** Last signal sent to each player who hears the music. */
     private static final Map<UUID, Cue> HEARS = new HashMap<>();
     private static Cue cue = Cue.NONE;
     private static boolean hunt;
@@ -44,7 +44,7 @@ final class InvasionMusic {
         });
     }
 
-    /** L'alerte sonne ; premiere vague a l'heure {@code at} du monde. */
+    /** The alert sounds; first wave at world time {@code at}. */
     static void alert(ServerLevel level, Attacker attacker, long at) {
         hunt = attacker.hunts();
         begins = at;
@@ -58,12 +58,12 @@ final class InvasionMusic {
         follow(level);
     }
 
-    /** Fin entendue par ceux qui suivaient l'attaque. */
+    /** Ending heard by those who followed the attack. */
     static void over(ServerLevel level, boolean won) {
         finish(level, won ? Cue.WON : Cue.LOST);
     }
 
-    /** Attaque annulee : la musique s'eteint. */
+    /** Attack cancelled: the music dies away. */
     static void stop(ServerLevel level) {
         finish(level, Cue.NONE);
     }

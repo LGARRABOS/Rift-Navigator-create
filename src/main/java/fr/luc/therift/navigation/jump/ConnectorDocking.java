@@ -26,49 +26,49 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Amarrage a une ancre connecteur (jalon 4c, demande de Luc). Le vaisseau doit porter un connecteur de faille
- * ({@link RiftConnectorBlockEntity}, sans redstone) : c'est son connecteur de saut. A l'arrivee, il est tourne et place
- * pour que ce connecteur soit a un bloc de la face avant de l'ancre (les bras comblent l'espace), puis la liaison fixe
- * est creee tout de suite. Au depart, un saut detache le vaisseau de tout ce a quoi ses connecteurs sont amarres ;
- * les vaisseaux amarres a ses ancres connecteur (vaisseau-mere) partent avec lui.
+ * Docking to a connector anchor (milestone 4c, asked by Luc). The ship must carry a rift connector ({@link
+ * RiftConnectorBlockEntity}, without redstone): it is its jump connector. On arrival, it is turned and placed so that
+ * this connector is one block from the front face of the anchor (the arms bridge the gap), then the fixed constraint is
+ * created at once. On departure, a jump undocks the ship from everything its connectors are docked to; the ships docked
+ * to its connector anchors (mothership) leave with it.
  */
 public final class ConnectorDocking {
 
-    /** Distance entre les centres des deux connecteurs amarres (un bloc d'espace, comble par les bras), en blocs. */
+    /** Distance between the centres of the two docked connectors (a one-block gap, bridged by the arms), in blocks. */
     public static final double DOCK_DISTANCE = 1.0 + RiftConnectorBlockEntity.GAP;
     /**
-     * Approche animee (Luc, 8 decembre 2026) : le vaisseau sort de la faille a cette distance de sa place d'amarrage,
-     * dans l'axe de l'ancre, puis avance jusqu'a elle et s'arrime. Si le couloir n'est pas libre, il arrive amarre.
+     * Animated approach (Luc, 8 December 2026): the ship leaves the rift at this distance from its docking place, in
+     * line with the anchor, then moves forward to it and docks. If the corridor is not free, it arrives docked.
      */
     public static final double APPROACH_DISTANCE = 6.0;
-    /** Vitesse maximale de l'approche, en blocs par seconde. */
+    /** Maximum speed of the approach, in blocks per second. */
     private static final double APPROACH_SPEED = 2.0;
-    /** Duree maximale de l'approche avant de placer le vaisseau directement, en ticks. */
+    /** Maximum length of the approach before placing the ship directly, in ticks. */
     private static final int APPROACH_TICKS = 200;
 
     private ConnectorDocking() {
     }
 
     /**
-     * Placement d'arrivee : nouvelle position logique et rotation a appliquer au vaisseau, centre et demi-tailles de
-     * sa boite une fois amarre (controle de l'espace), bloc de l'ancre et point vise pour le connecteur du vaisseau.
+     * Arrival placement: new logical position and rotation to apply to the ship, centre and half-sizes of its box once
+     * docked (space check), block of the anchor and target point for the ship's connector.
      */
     public record Placement(ServerLevel target, Vector3d position, Quaterniond rotation, Vec3 boxCenter,
                             Vector3d halfSize, BlockPos anchorBlock, Vec3 connectorTarget, Vector3d front) {
 
-        /** Position logique de depart de l'approche animee (recul dans l'axe de l'ancre). */
+        /** Logical starting position of the animated approach (set back in line with the anchor). */
         public Vector3d approachPosition() {
             return new Vector3d(front).mul(APPROACH_DISTANCE).add(position);
         }
 
-        /** Position d'arrivee : depart de l'approche si elle est possible, sinon la place d'amarrage. */
+        /** Arrival position: start of the approach if it is possible, otherwise the docking place. */
         public Vector3d arrivalPosition() {
             return canApproach() ? approachPosition() : position;
         }
 
         /**
-         * Faille d'arrivee : derriere le vaisseau qui en sort (cote oppose a l'ancre), tournee vers l'ancre. Luc,
-         * 8 decembre 2026 : elle s'ouvrait entre le vaisseau et l'ancre, donc devant lui.
+         * Arrival rift: behind the ship coming out of it (side opposite the anchor), turned towards the anchor. Luc, 8
+         * December 2026: it opened between the ship and the anchor, so in front of it.
          */
         public Vec3 riftCenter() {
             final Vec3 f = new Vec3(front.x, front.y, front.z);
@@ -77,12 +77,12 @@ public final class ConnectorDocking {
             return boxCenter.add(f.scale(back));
         }
 
-        /** Sens de sortie de la faille d'arrivee : vers l'ancre. */
+        /** Exit direction of the arrival rift: towards the anchor. */
         public Vec3 riftNormal() {
             return new Vec3(-front.x, -front.y, -front.z);
         }
 
-        /** Couloir d'approche libre (blocs du monde et autres vaisseaux) ? */
+        /** Approach corridor free (blocks of the world and other ships)? */
         public boolean canApproach() {
             final Vec3 f = new Vec3(front.x, front.y, front.z);
             final Vec3 center = boxCenter.add(f.scale(APPROACH_DISTANCE / 2));
@@ -93,7 +93,7 @@ public final class ConnectorDocking {
         }
     }
 
-    /** Placement, ou probleme (cle de traduction). */
+    /** Placement, or problem (translation key). */
     public record Result(@Nullable Placement placement, @Nullable String problem) {
         static Result fail(String key) {
             return new Result(null, key);
@@ -101,8 +101,8 @@ public final class ConnectorDocking {
     }
 
     /**
-     * Connecteur de saut : un connecteur de faille du vaisseau (hors ancres connecteur), libre de preference (un
-     * connecteur amarre sera detache au depart), ou null.
+     * Jump connector: a rift connector of the ship (excluding connector anchors), preferably free (a docked connector
+     * will be undocked on departure), or null.
      */
     @Nullable
     public static RiftConnectorBlockEntity jumpConnector(ServerSubLevel ship) {
@@ -126,7 +126,7 @@ public final class ConnectorDocking {
         return docked;
     }
 
-    /** Entite de bloc de l'ancre connecteur si son chunk est charge, sinon null. */
+    /** Block entity of the connector anchor if its chunk is loaded, otherwise null. */
     @Nullable
     public static ConnectorAnchorBlockEntity anchorBlock(MinecraftServer server, AnchorRecord anchor) {
         final ServerLevel level = server.getLevel(anchor.dimension);
@@ -137,7 +137,7 @@ public final class ConnectorDocking {
         return level.getBlockEntity(pos) instanceof ConnectorAnchorBlockEntity be ? be : null;
     }
 
-    /** Probleme rapide (radar, debut de charge), sans calculer le placement. */
+    /** Quick problem (radar, start of charging), without computing the placement. */
     @Nullable
     public static String quickProblem(MinecraftServer server, AnchorRecord anchor, @Nullable ServerSubLevel ship) {
         if (ship == null || jumpConnector(ship) == null) {
@@ -150,7 +150,7 @@ public final class ConnectorDocking {
         return null;
     }
 
-    /** Centre de l'ancre et direction de sa face avant, dans le monde (repere du vaisseau-mere si embarquee). */
+    /** Centre of the anchor and direction of its front face, in the world (mothership's frame if aboard). */
     @Nullable
     private static Vec3[] frontOf(ServerLevel level, BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof ConnectorAnchorBlockEntity be)) {
@@ -168,7 +168,7 @@ public final class ConnectorDocking {
         return new Vec3[]{center, new Vec3(front.x, front.y, front.z)};
     }
 
-    /** Point d'ouverture de la faille d'arrivee : 8 blocs devant l'ancre (ou au-dessus si elle n'est pas chargee). */
+    /** Opening point of the arrival rift: 8 blocks in front of the anchor (or above it if it is not loaded). */
     public static Vec3 approach(MinecraftServer server, AnchorRecord anchor) {
         final ServerLevel level = server.getLevel(anchor.dimension);
         final Vec3[] front = level == null || !level.isLoaded(anchor.blockPos()) ? null : frontOf(level, anchor.blockPos());
@@ -178,7 +178,7 @@ public final class ConnectorDocking {
         return front[0].add(front[1].scale(DOCK_DISTANCE + 5));
     }
 
-    /** Calcule l'arrivee amarree du vaisseau a l'ancre connecteur. */
+    /** Computes the ship's docked arrival at the connector anchor. */
     public static Result plan(MinecraftServer server, AnchorRecord anchor, ServerSubLevel ship) {
         final ServerLevel target = server.getLevel(anchor.dimension);
         if (target == null) {
@@ -203,7 +203,7 @@ public final class ConnectorDocking {
         final Vector3d f = new Vector3d(front[1].x, front[1].y, front[1].z);
         final Vec3 goal = front[0].add(front[1].scale(DOCK_DISTANCE));
 
-        // Direction actuelle du connecteur du vaisseau, dans le monde, et direction voulue (face a l'ancre).
+        // Current direction of the ship's connector, in the world, and wanted direction (facing the anchor).
         final Pose3dc pose = ship.logicalPose();
         final Direction cf = connector.getBlockState().getValue(BlockStateProperties.FACING);
         final Vector3d d = pose.transformNormal(new Vector3d(cf.getStepX(), cf.getStepY(), cf.getStepZ()),
@@ -212,21 +212,21 @@ public final class ConnectorDocking {
         final boolean dVertical = Math.abs(d.y) > 0.7;
         final boolean wantVertical = Math.abs(want.y) > 0.7;
         if (dVertical != wantVertical || (dVertical && d.dot(want) < 0)) {
-            // Il faudrait coucher ou retourner le vaisseau : refuse.
+            // The ship would have to be laid down or turned over: refused.
             return Result.fail("status.therift.connector_orientation");
         }
         final Quaterniond rotation;
         if (dVertical) {
             rotation = new Quaterniond().rotationTo(d, want);
         } else {
-            // Cap : rotation autour de la verticale, puis petite correction si le vaisseau-mere penche.
+            // Heading: rotation around the vertical, then a small correction if the mothership is tilted.
             final double angle = Math.atan2(want.x, want.z) - Math.atan2(d.x, d.z);
             final Quaterniond yaw = new Quaterniond().rotationY(angle);
             final Vector3d turned = yaw.transform(new Vector3d(d));
             rotation = new Quaterniond().rotationTo(turned, want).mul(yaw);
         }
 
-        // Nouvelle orientation, puis position logique telle que le centre du connecteur tombe sur le point vise.
+        // New orientation, then logical position such that the centre of the connector falls on the target point.
         final Quaterniond orientation = new Quaterniond(rotation).mul(pose.orientation());
         final Vector3d local = new Vector3d(Vec3.atCenterOf(connector.getBlockPos()).x,
                 Vec3.atCenterOf(connector.getBlockPos()).y, Vec3.atCenterOf(connector.getBlockPos()).z);
@@ -234,7 +234,7 @@ public final class ConnectorDocking {
         orientation.transform(arm);
         final Vector3d position = new Vector3d(goal.x, goal.y, goal.z).sub(arm);
 
-        // Boite du vaisseau une fois amarre : centre transporte, demi-tailles tournees.
+        // Box of the ship once docked: centre moved, half-sizes turned.
         final BoundingBox3dc box = ship.boundingBox();
         final Vector3d boxCenter = new Vector3d((box.minX() + box.maxX()) / 2, (box.minY() + box.maxY()) / 2,
                 (box.minZ() + box.maxZ()) / 2);
@@ -254,18 +254,18 @@ public final class ConnectorDocking {
     }
 
     /**
-     * Premier bloc solide dans la boite du vaisseau amarre, un bloc en retrait de chaque cote (le vaisseau touche
-     * l'ancre), ou null.
+     * First solid block in the docked ship's box, set back by one block on each side (the ship touches the anchor), or
+     * null.
      */
     @Nullable
     public static BlockPos obstacle(Placement placement) {
-        // findObstacle ajoute un bloc de marge de chaque cote : on retire cette marge et un bloc de plus.
+        // findObstacle adds a block of margin on each side: this margin and one more block are removed.
         return JumpService.findObstacle(placement.target(), placement.boxCenter(),
                 Math.max(0.5, placement.halfSize().x * 2 - 4.2), Math.max(0.5, placement.halfSize().y * 2 - 4.2),
                 Math.max(0.5, placement.halfSize().z * 2 - 4.2));
     }
 
-    /** Deux ticks apres l'arrivee, quand le vaisseau est installe : verrouille la liaison avec l'ancre. */
+    /** Two ticks after arrival, when the ship has settled: locks the constraint with the anchor. */
     public static void lockLater(MinecraftServer server, ServerLevel target, UUID shipId, BlockPos anchorBlock) {
         DeferredRiderMoves.later(2, () -> {
             final ServerSubLevel ship = JumpService.findShip(target, shipId);
@@ -275,7 +275,7 @@ public final class ConnectorDocking {
                         shipId);
                 return;
             }
-            // L'ancre a pu s'amarrer seule entre-temps (faces en contact des l'arrivee).
+            // The anchor may have docked by itself in the meantime (faces touching on arrival).
             final String state = connector.partner() == anchor ? "deja amarre"
                     : connector.dockTo(anchor) ? "amarre" : "ECHEC";
             TheRift.LOGGER.info("Vaisseau {} et ancre connecteur {} : {} (ecart des faces {} blocs)",
@@ -284,8 +284,8 @@ public final class ConnectorDocking {
     }
 
     /**
-     * Avant un saut : detache les connecteurs de faille du vaisseau (il quitte ce a quoi il est amarre). Les vaisseaux
-     * amarres a ses ancres connecteur sont gardes : ils voyagent avec lui (vaisseau-mere).
+     * Before a jump: undocks the ship's rift connectors (it leaves what it is docked to). Ships docked to its connector
+     * anchors are kept: they travel with it (mothership).
      */
     public static void release(ServerSubLevel ship) {
         for (PlotChunkHolder holder : ship.getPlot().getLoadedChunks()) {
@@ -304,9 +304,9 @@ public final class ConnectorDocking {
     }
 
     /**
-     * Apres une arrivee en recul ({@link Placement#arrivalPosition}) : le vaisseau avance a plat vers sa place
-     * d'amarrage. Les connecteurs s'arriment d'eux-memes en arrivant face a face (les bras sortent a ce moment) ; a
-     * defaut, au bout de {@link #APPROACH_TICKS}, le vaisseau est place et amarre directement.
+     * After a set-back arrival ({@link Placement#arrivalPosition}): the ship moves forward, level, to its docking
+     * place. The connectors dock by themselves when they arrive face to face (the arms extend at that moment); failing
+     * that, after {@link #APPROACH_TICKS}, the ship is placed and docked directly.
      */
     public static void arrive(MinecraftServer server, ServerLevel target, UUID shipId, Placement placement) {
         if (!placement.canApproach()) {
@@ -338,7 +338,7 @@ public final class ConnectorDocking {
         final Vector3d delta = new Vector3d(goal.x, goal.y, goal.z).sub(now);
         final double distance = delta.length();
         if (tick >= APPROACH_TICKS || distance < 0.1) {
-            // Trop long (vaisseau gene) ou arrive sans s'etre amarre : on finit d'un coup.
+            // Too long (ship obstructed) or arrived without docking: we finish at once.
             final ConnectorAnchorBlockEntity anchor = target.getBlockEntity(anchorBlock)
                     instanceof ConnectorAnchorBlockEntity a ? a : null;
             final AnchorRecord record = anchor == null ? null : anchor.record();
@@ -350,7 +350,7 @@ public final class ConnectorDocking {
             lockLater(server, target, shipId, anchorBlock);
             return;
         }
-        // Ralentit en arrivant (moins d'un bloc par seconde dans le dernier demi-bloc).
+        // Slows down when arriving (less than one block per second in the last half block).
         final double speed = Math.min(APPROACH_SPEED, Math.max(0.6, distance * 1.5));
         fr.luc.therift.navigation.warp.ShipStabilizer.holdStill(target, ship, delta.normalize(speed));
         DeferredRiderMoves.later(1, () -> approach(server, target, shipId, anchorBlock, tick + 1));

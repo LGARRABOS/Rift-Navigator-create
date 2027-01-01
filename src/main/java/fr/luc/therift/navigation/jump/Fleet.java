@@ -24,17 +24,17 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Flotte d'un vaisseau-mere (demande de Luc, 7 decembre 2026) : la console affiche a quoi le vaisseau est amarre ;
- * un vaisseau fille amarre a une ancre connecteur de la mere peut lui etre lie depuis la console de la mere, qui peut
- * ensuite le rappeler. Le rappel lance la charge du vaisseau fille vers une ancre connecteur libre de la mere : c'est
- * un saut ordinaire, paye par la fille avec ses cellules. Les vaisseaux sont reconnus par l'identifiant de leur console.
+ * Fleet of a mothership (asked by Luc, 7 December 2026): the console shows what the ship is docked to; a daughter ship
+ * docked to a connector anchor of the mother can be linked to it from the mother's console, which can then recall it.
+ * The recall starts the daughter ship's charge towards a free connector anchor of the mother: it is an ordinary jump,
+ * paid by the daughter with its own cells. Ships are recognised by the identifier of their console.
  */
 public final class Fleet {
 
     private Fleet() {
     }
 
-    /** Connecteurs de faille (hors ancres) ou ancres connecteur charges du vaisseau. */
+    /** Loaded rift connectors (excluding anchors) or connector anchors of the ship. */
     private static List<RiftConnectorBlockEntity> connectors(ServerSubLevel ship, boolean anchors) {
         final List<RiftConnectorBlockEntity> list = new ArrayList<>();
         for (PlotChunkHolder holder : ship.getPlot().getLoadedChunks()) {
@@ -51,7 +51,7 @@ public final class Fleet {
         return list;
     }
 
-    /** Console du vaisseau qui porte ce connecteur, ou null (pose au sol, vaisseau sans console). */
+    /** Console of the ship that carries this connector, or null (placed on the ground, ship without a console). */
     @Nullable
     private static RiftConsoleBlockEntity consoleOf(RiftConnectorBlockEntity be) {
         final ServerSubLevel sub = be.ownSub();
@@ -59,8 +59,8 @@ public final class Fleet {
     }
 
     /**
-     * Ce a quoi le vaisseau est amarre par ses connecteurs de faille : nom du vaisseau-mere ou de l'ancre au sol, ou
-     * vide s'il est libre.
+     * What the ship is docked to through its rift connectors: name of the mothership or of the anchor on the ground, or
+     * empty if it is free.
      */
     public static String dockedTo(ServerSubLevel ship) {
         for (RiftConnectorBlockEntity c : connectors(ship, false)) {
@@ -81,7 +81,7 @@ public final class Fleet {
         return "";
     }
 
-    /** Vaisseau-mere auquel le vaisseau est amarre (console de la mere), ou null. */
+    /** Mothership the ship is docked to (the mother's console), or null. */
     @Nullable
     public static RiftConsoleBlockEntity dockedMother(ServerSubLevel ship) {
         for (RiftConnectorBlockEntity c : connectors(ship, false)) {
@@ -96,7 +96,7 @@ public final class Fleet {
         return null;
     }
 
-    /** Consoles des vaisseaux amarres aux ancres connecteur de ce vaisseau. */
+    /** Consoles of the ships docked to the connector anchors of this ship. */
     public static List<RiftConsoleBlockEntity> dockedDaughters(ServerSubLevel mother) {
         final List<RiftConsoleBlockEntity> list = new ArrayList<>();
         for (RiftConnectorBlockEntity anchor : connectors(mother, true)) {
@@ -109,7 +109,7 @@ public final class Fleet {
         return list;
     }
 
-    /** Console du vaisseau d'identifiant {@code shipId}, s'il est charge dans un monde. */
+    /** Console of the ship with identifier {@code shipId}, if it is loaded in a world. */
     @Nullable
     public static RiftConsoleBlockEntity find(MinecraftServer server, UUID shipId) {
         for (ServerLevel level : server.getAllLevels()) {
@@ -130,7 +130,7 @@ public final class Fleet {
         return null;
     }
 
-    /** Ancre connecteur libre et inscrite du vaisseau-mere, ou null. */
+    /** Free and registered connector anchor of the mothership, or null. */
     @Nullable
     public static ConnectorAnchorBlockEntity freeAnchor(ServerSubLevel mother) {
         for (RiftConnectorBlockEntity c : connectors(mother, true)) {
@@ -142,7 +142,7 @@ public final class Fleet {
         return null;
     }
 
-    /** Lie un vaisseau amarre a la mere. */
+    /** Links a docked ship to the mother. */
     public static void link(ServerPlayer player, RiftConsoleBlockEntity mother, UUID daughterId) {
         final ServerSubLevel ship = mother.ship();
         if (ship == null) {
@@ -172,7 +172,7 @@ public final class Fleet {
                 .withStyle(ChatFormatting.GRAY), true);
     }
 
-    /** Rappel : la fille charge un saut vers une ancre connecteur libre de la mere. */
+    /** Recall: the daughter charges a jump to a free connector anchor of the mother. */
     public static void recall(ServerPlayer player, RiftConsoleBlockEntity mother, UUID daughterId) {
         final ServerSubLevel motherShip = mother.ship();
         final String name = mother.daughters().get(daughterId);
@@ -206,11 +206,11 @@ public final class Fleet {
                         .withStyle(ChatFormatting.GOLD).append(message)));
     }
 
-    /** Etat d'un vaisseau lie, pour l'ecran de la mere. */
+    /** State of a linked ship, for the mother's screen. */
     public record Member(UUID id, String name, boolean linked, String state, String dimension, int distance) {
     }
 
-    /** Vaisseaux lies a la mere, puis vaisseaux amarres non lies. */
+    /** Ships linked to the mother, then docked ships not linked. */
     public static List<Member> members(MinecraftServer server, RiftConsoleBlockEntity mother) {
         final List<Member> list = new ArrayList<>();
         final ServerSubLevel ship = mother.ship();

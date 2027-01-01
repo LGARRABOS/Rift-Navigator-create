@@ -36,19 +36,18 @@ import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Raie de faille : neutre, s'apprivoise avec des baies de faille, se selle, et se monte en vol dans la direction du regard.
- * Le vol monte fatigue ; a bout de souffle, elle ralentit et va d'elle-meme se poser sur l'ile la plus proche (ou plane a
- * hauteur constante s'il n'y en a pas) : elle ne tombe jamais. Le mouvement monte est calcule chez le client du cavalier,
- * l'endurance sur le serveur.
+ * Rift ray: neutral, tamed with rift berries, saddled, and ridden in flight in the direction of the look. Mounted flight
+ * tires it; out of breath, it slows down and goes by itself to land on the nearest island (or glides at constant height if
+ * there is none): it never falls. Mounted movement is computed on the rider's client, stamina on the server.
  */
 public class RiftRay extends TamableAnimal implements Saddleable {
     private static final EntityDataAccessor<Boolean> SADDLED =
             SynchedEntityData.defineId(RiftRay.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> STAMINA = SynchedEntityData.defineId(RiftRay.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TIRED = SynchedEntityData.defineId(RiftRay.class, EntityDataSerializers.BOOLEAN);
-    /** Une minute et demie de vol. */
+    /** A minute and a half of flight. */
     public static final int MAX_STAMINA = 1800;
-    /** Fatiguee, elle refuse de repartir tant qu'elle n'a pas repris ce souffle, posee. */
+    /** When tired, it refuses to take off again until it has regained this much breath, landed. */
     private static final int RESTED = 600;
     private static final double SPEED = 0.45;
     private static final double TIRED_SPEED = 0.22;
@@ -66,7 +65,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         setNoGravity(true);
     }
 
-    /** Toujours vrai : /summon et le chargement remettent l'indicateur a faux, et un serveur sans vol expulse alors le cavalier. */
+    /** Always true: /summon and loading reset the flag to false, and a server without flight then kicks the rider. */
     @Override
     public boolean isNoGravity() {
         return true;
@@ -97,13 +96,13 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         return entityData.get(TIRED);
     }
 
-    /** Posee : un sol a moins d'un bloc sous elle. */
+    /** Landed: ground less than a block beneath it. */
     public boolean landed() {
         final int floor = Flight.floor(level(), getX(), getY(), getZ(), 2);
         return onGround() || floor != Flight.NONE && getY() - floor < 0.7;
     }
 
-    // ------------------------------------------------------------------ vol
+    // ------------------------------------------------------------------ flight
 
     @Override
     public void aiStep() {
@@ -164,7 +163,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         calculateEntityAnimation(true);
     }
 
-    /** Vitesse voulue par le cavalier, ou par la raie quand elle est a bout de souffle. */
+    /** Speed wanted by the rider, or by the ray when it is out of breath. */
     private Vec3 ridden(Player rider, Vec3 input) {
         Vec3 wanted;
         if (tired() && !landed()) {
@@ -182,7 +181,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
             }
         }
         if (getY() < level().getMinBuildHeight() + 24) {
-            wanted = new Vec3(wanted.x, Math.max(wanted.y, 0.15), wanted.z); // jamais dans le vide
+            wanted = new Vec3(wanted.x, Math.max(wanted.y, 0.15), wanted.z); // never into the void
         } else if (getY() > level().getMaxBuildHeight() - 12) {
             wanted = new Vec3(wanted.x, Math.min(wanted.y, -0.1), wanted.z);
         }
@@ -196,9 +195,9 @@ public class RiftRay extends TamableAnimal implements Saddleable {
             exit = landing != null && getY() < landing.y + 1 && !openAbove(getX(), getZ(), 2) ? nearestOpening() : null;
         }
         if (landing == null) {
-            return Vec3.directionFromRotation(0, getYRot()).scale(TIRED_SPEED); // rien en vue : elle plane droit devant
+            return Vec3.directionFromRotation(0, getYRot()).scale(TIRED_SPEED); // nothing in sight: it glides straight ahead
         }
-        if (getY() < landing.y + 1) { // plus bas que l'ile visee : sortir de dessous, puis monter
+        if (getY() < landing.y + 1) { // lower than the target island: get out from under it, then climb
             if (openAbove(getX(), getZ(), 2)) {
                 return new Vec3(0, 0.25, 0);
             }
@@ -216,7 +215,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
             setYRot(Mth.approachDegrees(getYRot(), (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f, 6f));
         }
         final double speed = Math.min(TIRED_SPEED, flat * 0.2);
-        // reste au-dessus du sol vise tant qu'elle n'y est pas ; un obstacle la fait monter
+        // stays above the target ground until it is there; an obstacle makes it climb
         final double rise = horizontalCollision ? 0.2 : flat > 3 ? Mth.clamp(to.y + 2, -0.12, 0.2) : -0.12;
         return new Vec3(flat < 0.1 ? 0 : to.x / flat * speed, rise, flat < 0.1 ? 0 : to.z / flat * speed);
     }
@@ -232,7 +231,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         return true;
     }
 
-    /** Colonne la plus proche ou rien ne la separe du ciel. */
+    /** Nearest column where nothing separates it from the sky. */
     @Nullable
     private Vec3 nearestOpening() {
         Vec3 best = null;
@@ -271,7 +270,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         return best;
     }
 
-    /** On ne descend pas de selle au-dessus du vide (seulement quand le joueur s'accroupit : la deconnexion passe). */
+    /** One does not dismount above the void (only when the player sneaks: disconnecting goes through). */
     static void onMount(EntityMountEvent event) {
         if (event.isDismounting() && !event.getLevel().isClientSide() && event.getEntityBeingMounted() instanceof RiftRay ray
                 && ray.isAlive() && event.getEntityMounting() instanceof Player player && player.isAlive()
@@ -291,7 +290,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         return false;
     }
 
-    // ------------------------------------------------------------------ apprivoisement, selle
+    // ------------------------------------------------------------------ taming, saddle
 
     @Override
     public boolean isFood(ItemStack stack) {
@@ -332,7 +331,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
                 }
                 return InteractionResult.sidedSuccess(client);
             }
-            return super.mobInteract(player, hand); // reproduction
+            return super.mobInteract(player, hand); // breeding
         }
         if (isBaby() || !isOwnedBy(player)) {
             return super.mobInteract(player, hand);
@@ -437,7 +436,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         return !isVehicle();
     }
 
-    // ------------------------------------------------------------------ sons
+    // ------------------------------------------------------------------ sounds
 
     @Override
     protected SoundEvent getAmbientSound() {
@@ -464,7 +463,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         return 0.5f;
     }
 
-    // ------------------------------------------------------------------ comportement
+    // ------------------------------------------------------------------ behaviour
 
     private void flyTo(Vec3 to, double speed) {
         moveControl.setWantedPosition(to.x, to.y, to.z, speed);
@@ -502,7 +501,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         }
     }
 
-    /** Apprivoisee : vole vers son proprietaire quand il s'eloigne, et le rejoint d'un coup s'il est trop loin. */
+    /** Tamed: flies to its owner when they move away, and joins them in one go if it is too far. */
     private final class FollowGoal extends Goal {
         FollowGoal() {
             setFlags(EnumSet.of(Flag.MOVE));
@@ -533,7 +532,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
                 tryToTeleportToOwner();
             } else if (tickCount % 5 == 0) {
                 final Vec3 to = owner.position().add(0, 2.5, 0);
-                // un mur entre les deux : elle passe par-dessus
+                // a wall between the two: it goes over it
                 flyTo(Flight.clear(RiftRay.this, to) ? to : new Vec3(getX(), getY() + 4, getZ()).lerp(to.add(0, 6, 0), 0.3), 1.2);
             }
         }
@@ -544,7 +543,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         }
     }
 
-    /** Frappee, elle fonce une fois sur l'agresseur puis se calme. */
+    /** When hit, it charges the attacker once then calms down. */
     private final class RamGoal extends Goal {
         private int left;
 
@@ -577,7 +576,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
             left--;
             final LivingEntity target = getTarget();
             if (target == null) {
-                // comme pour le rodeur : la cible peut etre retiree entre deux controles
+                // as for the prowler: the target may be removed between two checks
                 return;
             }
             flyTo(target.position().add(0, target.getBbHeight() * 0.4, 0), 1.4);
@@ -595,7 +594,7 @@ public class RiftRay extends TamableAnimal implements Saddleable {
         }
     }
 
-    /** Reproduction en vol (celle des animaux marche). */
+    /** Breeding in flight (the animals' one walks). */
     private final class MateGoal extends Goal {
         @Nullable
         private RiftRay mate;

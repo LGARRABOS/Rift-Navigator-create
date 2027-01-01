@@ -12,21 +12,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Serveur vers client, chaque seconde tant que l'ecran est ouvert : toute la ville.
- *
- * @param open    ouvrir l'ecran, sinon seulement le mettre a jour
- * @param store   place pour chaque ressource ; {@code taking} : ce joueur est a l'entrepot, et peut y reprendre des objets
- * @param manages ce joueur peut depenser la reserve
- * @param journal de la page la plus recente a la plus ancienne
+ * Server to client, every second as long as the screen is open: the whole town.
+ * @param open    open the screen, otherwise only update it
+ * @param store   room for each resource; {@code taking}: this player is at the warehouse, and can take items back there
+ * @param manages this player can spend the reserve
+ * @param journal from the most recent page to the oldest
  */
 public record TownPayload(boolean open, boolean manages, boolean operator, boolean everyone, int store, boolean taking, int[] reserve, int[] perCycle, int morale, boolean shortage, int beds,
                           List<Site> sites, List<Person> people, List<Component> journal, int unread) implements CustomPacketPayload {
     /**
-     * @param why      pourquoi le niveau suivant ne peut pas commencer, vide sinon
-     * @param progress pour mille du chantier en cours, -1 sans chantier
-     * @param danger   0 calme, 1 attaque, 2 pris
-     * @param stuck    coordonnees de ce qui gene le chantier, vide sinon
-     * @param waiting  recoltes qui attendent qu'on les rapporte ; {@code full} : la place pour chacune, 0 si ce quartier ne produit rien
+     * @param why      why the next level cannot begin, empty otherwise
+     * @param progress per mille of the current construction, -1 without one
+     * @param danger   0 calm, 1 attack, 2 captured
+     * @param stuck    coordinates of what is in the way of the construction, empty otherwise
+     * @param waiting  harvests waiting to be brought back; {@code full}: the room for each, 0 if this quarter produces nothing
      */
     public record Site(String id, int level, int top, String why, int[] cost, int work, int progress, int left, int danger, String stuck, int jobs, int nextJobs, int beds, int nextBeds, int waiting, int full) {
         void write(RegistryFriendlyByteBuf buf) {
@@ -41,8 +40,8 @@ public record TownPayload(boolean open, boolean manages, boolean operator, boole
     }
 
     /**
-     * @param healed secondes avant d'etre remis d'une blessure
-     * @param at     ou le trouver
+     * @param healed seconds before recovering from a wound
+     * @param at     where to find them
      */
     public record Person(String id, String job, String gift, String activity, int healed, BlockPos at) {
         void write(RegistryFriendlyByteBuf buf) {
@@ -61,7 +60,7 @@ public record TownPayload(boolean open, boolean manages, boolean operator, boole
         buf.writeBoolean(p.open).writeBoolean(p.manages).writeBoolean(p.operator).writeBoolean(p.everyone);
         buf.writeVarInt(p.store).writeBoolean(p.taking);
         buf.writeVarIntArray(p.reserve);
-        // les gains peuvent etre negatifs
+        // gains can be negative
         for (int gain : p.perCycle) {
             buf.writeInt(gain);
         }

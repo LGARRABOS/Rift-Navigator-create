@@ -1,4 +1,4 @@
-"""Tombeau apres la victoire : il ne s'ouvre pas seul, seulement au clic. usage: t51.py cx cz (premier Gardien pas encore vaincu)"""
+"""Tomb after the victory: it does not open by itself, only on click. usage: t51.py cx cz (first Guardian not defeated yet)"""
 import sys,time,re
 from t4lib import R
 r=R(25575); CX,CZ=sys.argv[1:3]; N='Testeur0'; C=f'{CX} 100 {CZ}'; I=f'execute in therift:rift positioned {C} run '

@@ -1,20 +1,20 @@
-"""Créatures des récifs, ancien fond marin (27 décembre 2026, commande validée par Luc sur esquisses).
+"""Creatures of the reefs, a former seabed (27 December 2026, order approved by Luc on sketches).
 
-    python3 reefs.py [dossier] [nom ...]      (par défaut ../ : blockbench/creatures/)
+    python3 reefs.py [folder] [name ...]      (default ../: blockbench/creatures/)
 
-Écrit pour chaque créature le .bbmodel (Modded Entity, UV en boîte, animations comprises), sa texture, son calque
-_glow s'il y a des pixels lumineux, et <nom>.animations.json (forme simple des animations). Repère de bbent.py :
-16 px = 1 bloc, pieds en (0, 0, 0), avant vers le nord (-Z), gauche = +X.
+Writes for each creature the .bbmodel (Modded Entity, box UV, animations included), its texture, its
+_glow layer if there are glowing pixels, and <name>.animations.json (simple form of the animations). Frame of bbent.py:
+16 px = 1 block, feet at (0, 0, 0), front to the north (-Z), left = +X.
 
-Animations écrites en convention mathématique comme guardian.py (export converti par guardian.to_bb), en secondes.
+Animations written in mathematical convention like guardian.py (export converted by guardian.to_bb), in seconds.
 """
 import math, os, sys
 from bbent import *
 import guardian as G
 
 DARK = (18, 14, 26); WHITE = (245, 245, 250)
-R = {}   # nom -> fonction (modèle, titre, sous-titre)
-A = {}   # nom -> fonction des animations
+R = {}   # name -> function (model, title, subtitle)
+A = {}   # name -> function of the animations
 
 
 def creature(fn):
@@ -78,7 +78,7 @@ def grazer_model(name, baby):
         tail = body.bone("tail", (0, 3, 7))
         tail.cube((-4, 1, 7), (8, 5, 6), PEACH, name="tail", var=0.06, speck=(GPINK, 0.06), faces={"down": PEACHD})
         tail.cube((-2, 1, 13), (4, 3, 3), PEACHL, name="tail_tip", var=0.05, faces={"down": PEACHD})
-    else:  # petit : moitié de taille, tête et branchies plus grosses
+    else:  # young: half the size, bigger head and gills
         body = m.bone("body", (0, 2.5, 0))
         body.cube((-3, 1, -4), (6, 4, 8), PEACH, var=0.06, speck=(GPINK, 0.05), faces={"down": PEACHD},
                   paint={"east": [(2, 1, 1, 1, GPINK), (5, 2, 1, 1, GPINK)], "west": [(2, 2, 1, 1, GPINK), (5, 1, 1, 1, GPINK)]})
@@ -318,7 +318,7 @@ def rift_moray():
 
 
 # =================================================================== 7. reef_angelfish
-ANGEL = {  # robe : corps, rayures, nageoires, bord des nageoires, face
+ANGEL = {  # coat: body, stripes, fins, edge of the fins, face
     1: dict(base=(40, 188, 200), stripe=(24, 52, 96), fin=(244, 230, 140), edge=(24, 52, 96), face=(250, 214, 80)),
     2: dict(base=(246, 112, 142), stripe=(252, 238, 242), fin=(255, 172, 92), edge=(196, 60, 96), face=(255, 196, 200)),
     3: dict(base=(252, 206, 60), stripe=(48, 106, 220), fin=(96, 176, 255), edge=(26, 30, 60), face=(255, 236, 150)),
@@ -359,7 +359,7 @@ def K(t, v):
 
 
 def wave(length, f, n=12):
-    """Boucle : n+1 images clés de f(phase en radians) sur [0, length]."""
+    """Loop: n+1 keyframes of f(phase in radians) over [0, length]."""
     return [K(length * i / n, f(2 * math.pi * i / n)) for i in range(n + 1)]
 
 
@@ -384,7 +384,7 @@ def grazer_anims():
         "head": {"rot": wave(3.0, lambda p: (0, 4 * S(p), 0), 8)},
         "tail": {"rot": wave(3.0, lambda p: (0, -4 * S(p), 0), 8)},
     })
-    walk = anim(1.5, "loop", {   # reptation : onde de l'avant vers l'arrière
+    walk = anim(1.5, "loop", {   # crawling: wave from front to back
         "body": {"scale": wave(1.5, lambda p: (1 - 0.04 * S(p), 1 + 0.04 * S(p), 1 + 0.08 * S(p)), 12),
                  "pos": wave(1.5, lambda p: (0, 0.3 * max(0, S(p)), 0), 12)},
         "head": {"rot": wave(1.5, lambda p: (-6 * S(p), 3 * S(p / 1), 0), 12), "pos": wave(1.5, lambda p: (0, 0, -1 * S(p)), 12)},
@@ -448,7 +448,7 @@ def turtle_anims():
         "body": {"scale": wave(4.0, lambda p: (1, 1 + 0.015 * S(2 * p), 1), 8)},
         "tail": {"rot": wave(4.0, lambda p: (0, 6 * S(2 * p), 0), 8)},
     })
-    rest = anim(4.0, "loop", dict(   # couchée : plastron au sol, tête posée, nageoires étalées
+    rest = anim(4.0, "loop", dict(   # lying down: plastron on the ground, head resting, fins spread out
         {l: {"rot": wave(4.0, lambda p: (0, 0, 0), 2), "pos": wave(4.0, lambda p: (0, 5.5, 0), 2)} for l in legs},
         body={"pos": wave(4.0, lambda p: (0, -6.5 + 0.2 * S(p), 0), 8)},
         head={"rot": wave(4.0, lambda p: (14, 0, 0), 2), "pos": wave(4.0, lambda p: (0, -0.5, 0), 2)},
@@ -515,7 +515,7 @@ def seahorse_anims():
         "neck": {"rot": wave(1.2, lambda p: (6, 0, 0), 2)},
         "head": {"rot": wave(1.2, lambda p: (6, 0, 0), 2)},
     })
-    cling = anim(3.0, "loop", {   # queue enroulée autour d'un corail (point d'accroche sous le bout de la queue)
+    cling = anim(3.0, "loop", {   # tail wound around a coral (attachment point under the tip of the tail)
         "tail_2": {"rot": wave(3.0, lambda p: (25, 0, 0), 2)},
         "tail_3": {"rot": wave(3.0, lambda p: (40, 0, 0), 2)},
         "tail_4": {"rot": wave(3.0, lambda p: (55, 0, 0), 2)},
@@ -533,7 +533,7 @@ def seahorse_anims():
 def jelly_anims():
     L = 2.0
 
-    def contr(p):   # contraction brève puis lente détente
+    def contr(p):   # brief contraction then slow release
         u = (p / (2 * math.pi)) % 1
         return math.sin(math.pi * u / 0.25) if u < 0.25 else -0.35 * math.sin(math.pi * (u - 0.25) / 0.75)
 
@@ -552,13 +552,13 @@ def jelly_anims():
 
 @anims_of("rift_moray")
 def moray_anims():
-    HID = (0, 0, 16)   # caché : tout le corps reculé dans le trou (le trou s'ouvre à l'origine, face au nord)
+    HID = (0, 0, 16)   # hidden: the whole body pulled back into the hole (the hole opens at the origin, facing north)
     emerge = anim(0.8, "hold", {
         "body": {"pos": keys((0, HID), (0.5, (0, 0, -1)), (0.8, (0, 0, 0)))},
         "head": {"rot": keys((0, (0, 0, 0)), (0.5, (-8, 6, 0)), (0.8, (0, 0, 0)))},
         "jaw": {"rot": keys((0, (0, 0, 0)), (0.6, (0, 0, 0)), (0.7, (-14, 0, 0)), (0.8, (-8, 0, 0)))},
     })
-    idle = anim(2.4, "loop", {   # bouche qui s'ouvre et se ferme pour respirer, tête qui guette
+    idle = anim(2.4, "loop", {   # mouth opening and closing to breathe, head on the watch
         "jaw": {"rot": wave(2.4, lambda p: (-10 - 10 * S(p), 0, 0), 12)},
         "head": {"rot": wave(2.4, lambda p: (2 * S(p), 10 * S(p / 1 + 1) * (0.6 + 0.4 * C(p)), 0), 12)},
         "segment_1": {"rot": wave(2.4, lambda p: (0, -5 * S(p + 1), 0), 8)},
@@ -588,7 +588,7 @@ def angelfish_anims():
         "fin_left": {"rot": wave(1.0, lambda p: (0, 30 + 25 * S(2 * p), 0), 8)},
         "fin_right": {"rot": wave(1.0, lambda p: (0, -30 - 25 * S(2 * p), 0), 8)},
     })
-    flop = anim(0.8, "loop", {   # hors de l'eau : couché sur le flanc, se cambre et saute
+    flop = anim(0.8, "loop", {   # out of the water: lying on its side, arches and jumps
         "body": {"rot": wave(0.8, lambda p: (0, 25 * S(p), 90), 8), "pos": wave(0.8, lambda p: (0, -7 + 3 * max(0, S(p)), 0), 8)},
         "tail": {"rot": wave(0.8, lambda p: (0, -40 * S(p - 0.6), 0), 8)},
         "fin_left": {"rot": wave(0.8, lambda p: (0, 40 * S(2 * p), 0), 8)},
@@ -597,7 +597,7 @@ def angelfish_anims():
     return {"swim": swim, "flop": flop}
 
 
-# =================================================================== écriture
+# =================================================================== writing
 ANGEL_ROBES = (1, 2, 3)
 
 
@@ -606,7 +606,7 @@ def build(name, folder):
     m.save(folder)
     path = f"{folder}/{m.name}.bbmodel"
     G.inject(path, m.name, A[name]())
-    if name == "reef_angelfish":   # deux robes de plus, même UV
+    if name == "reef_angelfish":   # two more coats, same UV
         for r in ANGEL_ROBES[1:]:
             a = angelfish_model(r)
             a.paint()

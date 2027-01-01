@@ -12,14 +12,13 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Serveur vers client : contenu de l'ecran de la console.
- *
- * @param shipProblem cle de traduction du probleme du vaisseau (pas sur un vaisseau, pas d'emetteur...), ou vide
- * @param cooldown    secondes de recharge restantes
- * @param shipBlocks  nombre de blocs du vaisseau (entre dans le cout)
- * @param energy      energie de rotation a accumuler avant un saut, en kSU.s
- * @param instability etat vague de la faille : 0 calme, 1 instable, 2 tres instable (risque de naufrage)
- * @param heading     cap du vaisseau en degres (0 = nord, sens horaire), pour le radar
+ * Server to client: content of the console screen.
+ * @param shipProblem translation key of the ship's problem (not on a ship, no emitter...), or empty
+ * @param cooldown    seconds of cooldown left
+ * @param shipBlocks  number of blocks of the ship (part of the cost)
+ * @param energy      rotation energy to accumulate before a jump, in kSU.s
+ * @param instability vague state of the rift: 0 calm, 1 unstable, 2 very unstable (shipwreck risk)
+ * @param heading     heading of the ship in degrees (0 = north, clockwise), for the radar
  */
 public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode, String shipProblem,
                                    int cooldown, int shipBlocks, int energy, float heading, @Nullable UUID selected,
@@ -27,22 +26,20 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
         implements CustomPacketPayload {
 
     /**
-     * Un vaisseau de la flotte (lie, ou amarre a une ancre connecteur de ce vaisseau sans etre lie).
-     *
-     * @param state docked (amarre a ce vaisseau), away (charge, ailleurs) ou unloaded (introuvable)
+     * A ship of the fleet (linked, or docked to a connector anchor of this ship without being linked).
+     * @param state docked (docked to this ship), away (loaded, elsewhere) or unloaded (not found)
      */
     public record Member(UUID id, String name, boolean linked, String state, String dimension, int distance) {
     }
 
     /**
-     * Une ancre connue.
-     *
-     * @param cost   UC que le saut retirerait des cellules en place (le prix si elles ne suffisent pas)
-     * @param status cle de traduction de la raison qui empeche le saut (hors charge des cellules, que le client
-     *               compare lui-meme aux cellules en place), ou vide
-     * @param local  ancre dans la dimension du vaisseau : {@code dx} et {@code dz} la placent sur le radar
-     * @param dx     ecart en X entre le vaisseau et l'ancre, en blocs
-     * @param dz     ecart en Z entre le vaisseau et l'ancre, en blocs
+     * A known anchor.
+     * @param cost   CU the jump would withdraw from the cells in place (the price if they are not enough)
+     * @param status translation key of the reason that prevents the jump (apart from the charge of the cells, which the
+     * client itself compares with the cells in place), or empty
+     * @param local  anchor in the ship's dimension: {@code dx} and {@code dz} place it on the radar
+     * @param dx     difference in X between the ship and the anchor, in blocks
+     * @param dz     difference in Z between the ship and the anchor, in blocks
      */
     public record Entry(UUID id, String name, String code, int tier, String dimension, int distance, int arrivalY,
                         int cost, String status, boolean local, int dx, int dz) {

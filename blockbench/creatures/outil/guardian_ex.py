@@ -1,17 +1,17 @@
-"""Gestes du Gardien réactivé (boss EX des Cryptes, 26 décembre 2026, accord de Luc, commande du fil des donjons).
+"""Gestures of the reactivated Guardian (EX boss of the Crypts, 26 December 2026, agreed by Luc, ordered by the dungeons thread).
 
-    python3 guardian_ex.py [dossier]      (par défaut ../ : blockbench/creatures/)
+    python3 guardian_ex.py [folder]      (default ../: blockbench/creatures/)
 
-Même modèle et mêmes os que sylvan_guardian.bbmodel ; le jeu lui met la texture sylvan_guardian_reactivated_blue.
-Ajoute sept animations sans toucher aux autres. Minutage du serveur, 20 ticks = 1 s :
-  quake 76 t (3,8 s)        trois frappes des deux poings, impacts pile à 22, 46, 70 t (1,1 / 2,3 / 3,5 s)
-  rain 80 t (4,0 s)         bras levés avant 10 t, tenus jusqu'à 70 t (petite poussée tous les 6 t), retour à 80 t
-  grasp 46 t (2,3 s)        bras droit tendu vers la cible de 0 à 30 t, traction sèche de 30 à 42 t, retour à 46 t
-  spiral 130 t (6,5 s)      poings plantés à 15 t, torse qui suit la spirale jusqu'à 120 t, dégagé à 130 t
-  overload 100 t (5,0 s)    enraciné, poings au sol ; charge 0-32 t, décharge à 32 t, charge 50-82 t, décharge à 82 t
-  recharge_start 20 t (1 s) puis recharge (boucle 2 s) : bras ouverts vers les bobines, cœur découvert
-  recharge_break 20 t (1 s) rupture, finit sur la première image de stunned
-Il ne se replie jamais sur lui-même ; gestes amples.
+Same model and same bones as sylvan_guardian.bbmodel; the game gives it the texture sylvan_guardian_reactivated_blue.
+Adds seven animations without touching the others. Server timing, 20 ticks = 1 s:
+  quake 76 t (3.8 s)        three blows with both fists, impacts exactly at 22, 46, 70 t (1.1 / 2.3 / 3.5 s)
+  rain 80 t (4.0 s)         arms raised before 10 t, held until 70 t (small push every 6 t), back at 80 t
+  grasp 46 t (2.3 s)        right arm stretched towards the target from 0 to 30 t, sharp pull from 30 to 42 t, back at 46 t
+  spiral 130 t (6.5 s)      fists planted at 15 t, torso following the spiral until 120 t, freed at 130 t
+  overload 100 t (5.0 s)    rooted, fists on the ground; charge 0-32 t, discharge at 32 t, charge 50-82 t, discharge at 82 t
+  recharge_start 20 t (1 s) then recharge (2 s loop): arms open towards the coils, heart uncovered
+  recharge_break 20 t (1 s) break, ends on the first frame of stunned
+It never curls up on itself; broad gestures.
 """
 import math, os, sys
 import guardian as G
@@ -20,7 +20,7 @@ from guardian_moves import at, merge, zero_like, inject_more, RAISED
 
 # ---- poses
 STAND = {}
-SLAM_UP = {   # bras au-dessus de la tête avant une frappe
+SLAM_UP = {   # arms above the head before a blow
     "body": {"rot": (12, 0, 0), "pos": (0, 2, 0)}, "head": {"rot": (16, 0, 0)},
     "arm_left": {"rot": (168, 0, -8)}, "arm_right": {"rot": (168, 0, 8)},
     "forearm_left": {"rot": (22, 0, 0)}, "forearm_right": {"rot": (22, 0, 0)},
@@ -28,7 +28,7 @@ SLAM_UP = {   # bras au-dessus de la tête avant une frappe
     "shin_left": {"rot": (0, 0, 0)}, "shin_right": {"rot": (0, 0, 0)},
     "crown": {"rot": (6, 0, 0)},
 }
-SLAM_HIT = {  # deux poings au sol
+SLAM_HIT = {  # both fists on the ground
     "body": {"rot": (-32, 0, 0), "pos": (0, -10, -4)}, "head": {"rot": (12, 0, 0)},
     "arm_left": {"rot": (62, 0, -2)}, "arm_right": {"rot": (62, 0, 2)},
     "forearm_left": {"rot": (0, 0, 0)}, "forearm_right": {"rot": (0, 0, 0)},
@@ -36,14 +36,14 @@ SLAM_HIT = {  # deux poings au sol
     "shin_left": {"rot": (-42, 0, 0)}, "shin_right": {"rot": (-42, 0, 0)},
     "crown": {"rot": (-12, 0, 0)},
 }
-ROOTED = {    # enraciné, poings plantés (comme rooted du premier Gardien, poings un peu plus écartés)
+ROOTED = {    # rooted, fists planted (like rooted of the first Guardian, fists a little further apart)
     "body": {"rot": (-34, 0, 0), "pos": (0, -12, -2)}, "head": {"rot": (22, 0, 0)},
     "arm_left": {"rot": (64, 0, 6)}, "arm_right": {"rot": (64, 0, -6)},
     "forearm_left": {"rot": (0, 0, 0), "pos": (0, -8, 0)}, "forearm_right": {"rot": (0, 0, 0), "pos": (0, -8, 0)},
     "leg_left": {"rot": (30, 0, 6), "pos": (0, -3, 0)}, "leg_right": {"rot": (30, 0, -6), "pos": (0, -3, 0)},
     "shin_left": {"rot": (-45, 0, 0)}, "shin_right": {"rot": (-45, 0, 0)},
 }
-OPEN_ARMS = { # recharge : bras ouverts vers les bobines, paumes en avant, cœur découvert, tête levée
+OPEN_ARMS = { # recharge: arms open towards the coils, palms forward, heart uncovered, head raised
     "body": {"rot": (12, 0, 0), "pos": (0, 1, 1)}, "head": {"rot": (24, 0, 0)},
     "arm_left": {"rot": (26, 0, 78)}, "arm_right": {"rot": (26, 0, -78)},
     "forearm_left": {"rot": (24, 0, 0)}, "forearm_right": {"rot": (24, 0, 0)},
@@ -54,7 +54,7 @@ OPEN_ARMS = { # recharge : bras ouverts vers les bobines, paumes en avant, cœur
     "crown": {"rot": (10, 0, 0)}, "branch_1": {"rot": (0, 0, -12)}, "branch_4": {"rot": (0, 0, 12)},
     "debris": {"pos": (0, 12, 0)},
 }
-STUN0 = {     # première image de animation.sylvan_guardian.stunned
+STUN0 = {     # first frame of animation.sylvan_guardian.stunned
     "body": {"rot": (-8, 0, 6), "pos": (0, -4, 0)}, "head": {"rot": (-18, 10, 8)},
     "arm_left": {"rot": (8, 0, 4)}, "arm_right": {"rot": (14, 0, -2)},
     "leg_left": {"rot": (10, 0, 0), "pos": (0, -4, 0)}, "leg_right": {"rot": (10, 0, 0), "pos": (0, -4, 0)},
@@ -65,18 +65,18 @@ STUN0 = {     # première image de animation.sylvan_guardian.stunned
 
 
 def scaled(p, k):
-    """Pose p atténuée (k = 0 : repos, 1 : pose)."""
+    """Pose p attenuated (k = 0: rest, 1: pose)."""
     return {b: {c: tuple(v * k if c != "scale" else 1 + (v - 1) * k for v in val) for c, val in ch.items()} for b, ch in p.items()}
 
 
 def ex_anims():
     A = {}
-    # ------------------------------------------------------------------ quake (3,8 s)
+    # ------------------------------------------------------------------ quake (3.8 s)
     hits = (1.1, 2.3, 3.5)
     Z = zero_like(SLAM_UP, SLAM_HIT)
     parts = [at(0, Z)]
     for k, h in enumerate(hits):
-        lift = 1.0 if k < 2 else 1.08   # la troisième frappe part de plus haut
+        lift = 1.0 if k < 2 else 1.08   # the third blow starts from higher up
         up = {b: dict(ch) for b, ch in SLAM_UP.items()}
         up["arm_left"] = {"rot": (168 * lift, 0, -8)}; up["arm_right"] = {"rot": (168 * lift, 0, 8)}
         parts += [at(h - 0.32, up), at(h - 0.12, scaled(SLAM_HIT, 0.55)), at(h, SLAM_HIT), at(h + 0.18, SLAM_HIT)]
@@ -87,14 +87,14 @@ def ex_anims():
     tr["head_light"] = {"scale": [K(0, 1, 1, 1)] + [kk for h in hits for kk in (K(h, 1.4, 1.4, 1.4), K(h + 0.25, 1, 1, 1))] + [K(3.8, 1, 1, 1)]}
     A["quake"] = dict(length=3.8, loop="once", tracks=tr)
 
-    # ------------------------------------------------------------------ rain (4,0 s)
+    # ------------------------------------------------------------------ rain (4.0 s)
     CALL = {b: dict(ch) for b, ch in RAISED.items()}
     CALL["arm_left"] = {"rot": (164, 0, -34)}; CALL["arm_right"] = {"rot": (164, 0, 34)}
-    CALL["fist_left"] = {"rot": (-20, 0, 0)}; CALL["fist_right"] = {"rot": (-20, 0, 0)}   # paumes vers le plafond
+    CALL["fist_left"] = {"rot": (-20, 0, 0)}; CALL["fist_right"] = {"rot": (-20, 0, 0)}   # palms towards the ceiling
     CALL["head"] = {"rot": (34, 0, 0)}
     Z = zero_like(CALL)
     tr = merge(at(0, Z), at(0.5, CALL), at(3.5, CALL), at(4.0, Z))
-    # petite poussée des bras à chaque cristal appelé (tous les 6 ticks de 10 à 70)
+    # small push of the arms at each crystal called (every 6 ticks from 10 to 70)
     pushes = []
     t = 0.5
     while t <= 3.5 + 1e-6:
@@ -105,7 +105,7 @@ def ex_anims():
     tr["heart"]["scale"] = [K(0, 1, 1, 1), K(0.5, 1.2, 1.2, 1.2)] + [kk for i in range(10) for kk in (K(round(0.62 + i * 0.3, 2), 1.3, 1.3, 1.3), K(round(0.75 + i * 0.3, 2), 1.2, 1.2, 1.2))] + [K(3.5, 1.2, 1.2, 1.2), K(4.0, 1, 1, 1)]
     A["rain"] = dict(length=4.0, loop="once", tracks=tr)
 
-    # ------------------------------------------------------------------ grasp (2,3 s)
+    # ------------------------------------------------------------------ grasp (2.3 s)
     REACH = {"arm_right": {"rot": (90, -20, 10)}, "forearm_right": {"rot": (0, 0, 0)}, "fist_right": {"rot": (0, 0, 0)},
              "body": {"rot": (-6, 0, 0), "pos": (0, 0, -1)}, "head": {"rot": (6, -8, 0)},
              "arm_left": {"rot": (-28, 0, 26)}, "forearm_left": {"rot": (24, 0, 0)},
@@ -121,10 +121,10 @@ def ex_anims():
                                                      K(2.3, *[v * 0.4 for v in YANK["arm_right"]["rot"]])]
     A["grasp"] = dict(length=2.3, loop="once", tracks=tr)
 
-    # ------------------------------------------------------------------ spiral (6,5 s)
+    # ------------------------------------------------------------------ spiral (6.5 s)
     Z = zero_like(ROOTED)
     tr = merge(at(0, Z), at(0.5, scaled(ROOTED, 0.8)), at(0.75, ROOTED), at(6.0, ROOTED), at(6.5, Z))
-    # le torse suit la spirale (2 rad/s, soit un tour en 3,14 s) : balancement de ±9° autour de l'axe vertical
+    # the torso follows the spiral (2 rad/s, one turn in 3.14 s): swing of ±9° around the vertical axis
     tw = [K(0, 0, 0, 0), K(0.75, -34, 0, 0)]
     t = 0.75
     while t < 6.0 - 1e-6:
@@ -137,7 +137,7 @@ def ex_anims():
     tr["debris"] = {"pos": [K(0), K(0.75, 0, -4, 0), K(6.0, 0, -4, 0), K(6.5)], "rot": [K(0), K(6.5, 0, -360, 0)]}
     A["spiral"] = dict(length=6.5, loop="once", tracks=tr)
 
-    # ------------------------------------------------------------------ overload (5,0 s)
+    # ------------------------------------------------------------------ overload (5.0 s)
     Z = zero_like(ROOTED)
     POP = {**ROOTED, "body": {"rot": (-18, 0, 0), "pos": (0, -8, -1)}, "head": {"rot": (36, 0, 0)},
            "arm_left": {"rot": (58, 0, 10)}, "arm_right": {"rot": (58, 0, -10)}}
@@ -147,7 +147,7 @@ def ex_anims():
     parts += [at(4.6, ROOTED), at(5.0, Z)]
     tr = merge(*parts)
     shake = []
-    for (c0, d) in ((0.45, 1.6), (2.5, 4.1)):   # tremblement qui monte avant chaque décharge
+    for (c0, d) in ((0.45, 1.6), (2.5, 4.1)):   # trembling that rises before each discharge
         t, i = c0 + 0.1, 0
         while t < d - 0.05:
             amp = ((t - c0) / (d - c0)) ** 1.5
@@ -165,7 +165,7 @@ def ex_anims():
     tr["debris"] = {"pos": [K(0), K(1.6), K(1.7, 0, 14, 0), K(2.2), K(4.1), K(4.2, 0, 14, 0), K(4.7), K(5.0)]}
     A["overload"] = dict(length=5.0, loop="once", tracks=tr)
 
-    # ------------------------------------------------------------------ recharge_start (1 s), recharge (boucle 2 s)
+    # ------------------------------------------------------------------ recharge_start (1 s), recharge (2 s loop)
     Z = zero_like(OPEN_ARMS)
     A["recharge_start"] = dict(length=1.0, loop="hold", tracks=merge(at(0, Z), at(0.6, scaled(OPEN_ARMS, 1.1)), at(1.0, OPEN_ARMS)))
     tr = merge(at(0, OPEN_ARMS), at(2.0, OPEN_ARMS))

@@ -16,8 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Generateur de creatures des donjons : meme moteur que le generateur de Minecraft (creatures appelees tant qu'un joueur est
- * proche), arrete pour de bon quand on le casse.
+ * Creature spawner of the dungeons: same engine as Minecraft's spawner (creatures called as long as a player is near),
+ * stopped for good when it is broken.
  */
 public final class CreatureGeneratorBlockEntity extends BlockEntity {
     private final BaseSpawner spawner = new BaseSpawner() {
@@ -40,7 +40,7 @@ public final class CreatureGeneratorBlockEntity extends BlockEntity {
         return spawner;
     }
 
-    /** Reglages d'un generateur de donjon : groupes de 2, 4 creatures au plus autour, 15 a 30 s d'attente. */
+    /** Settings of a dungeon spawner: groups of 2, at most 4 creatures around, 15 to 30 s of waiting. */
     void setCreature(ResourceLocation type, int range) {
         final CompoundTag entity = new CompoundTag();
         entity.putString("id", type.toString());

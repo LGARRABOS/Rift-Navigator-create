@@ -56,15 +56,15 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Donjon des recifs refait sur place dans un monde deja explore, avec le terrain autour (retour de Luc, 29 decembre 2026 : recopier le seul
- * plan laissait le donjon sur un socle). Le terrain nu de chaque tronçon est recalcule a cote, puis seuls les blocs differents sont changes :
- * lumiere et clients suivent d'eux-memes. Viennent ensuite plantes et ruines, puis le plan. Un tronçon lointain dont le relief n'a pas
- * change reste tel quel. Ce qui etait construit sur les autres est perdu.
+ * Reef dungeon rebuilt in place in an already explored world, with the terrain around it (Luc's feedback, 29 December 2026: copying the plan
+ * alone left the dungeon on a plinth). The bare terrain of each chunk is recomputed on the side, then only the blocks that differ are
+ * changed: light and clients follow by themselves. Then come plants and ruins, then the plan. A distant chunk whose relief has not changed
+ * stays as it is. What was built on the others is lost.
  */
 public final class ReefRegrow {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("therift_reef_rebuild", Comparator.comparingLong(ChunkPos::toLong));
     private static final TagKey<Block> TERRAIN = TagKey.create(Registries.BLOCK, TheRift.id("carver_replaceable"));
-    /** Portee du relief que le donjon change ; blocs de relief differents a partir desquels un tronçon est refait. */
+    /** Range of the relief the dungeon changes; number of differing relief blocks from which a chunk is rebuilt. */
     private static final int AROUND = 250, CHANGED = 160, AT_ONCE = 10;
     private static final long BUDGET = 35_000_000L;
 
@@ -76,9 +76,9 @@ public final class ReefRegrow {
         final ArrayDeque<ChunkPos> needed = new ArrayDeque<>(), terrain = new ArrayDeque<>(), life = new ArrayDeque<>(), plan = new ArrayDeque<>();
         final List<ChunkPos> held = new ArrayList<>(), coming = new ArrayList<>();
         final Map<ChunkPos, CompletableFuture<ProtoChunk>> bare = new HashMap<>();
-        /** Le plan prend une ou deux secondes : il se dessine a cote. */
+        /** The plan takes one or two seconds: it is drawn on the side. */
         final CompletableFuture<?> drawn;
-        /** Tronçons refaits et leurs voisins : au bord, un corail a cheval perd son pied. */
+        /** Rebuilt chunks and their neighbours: at the edge, a coral straddling two chunks loses its foot. */
         final ArrayDeque<ChunkPos> edge = new ArrayDeque<>();
         final Set<ChunkPos> renewed = new HashSet<>();
         int regrown, step;
@@ -97,7 +97,7 @@ public final class ReefRegrow {
     private ReefRegrow() {
     }
 
-    /** Ce donjon est en cours de reconstruction. */
+    /** This dungeon is being rebuilt. */
     static boolean busy(ReefSite site) {
         return work != null && work.site.equals(site);
     }
@@ -131,7 +131,7 @@ public final class ReefRegrow {
             return;
         }
         if (w.level.getServer() != server || server.getLevel(RiftWorld.LEVEL) != w.level) {
-            work = null; // autre partie ouverte entre-temps
+            work = null; // another world opened in the meantime
             return;
         }
         w.coming.removeIf(c -> w.level.getChunkSource().getChunkNow(c.x, c.z) != null);
@@ -171,7 +171,8 @@ public final class ReefRegrow {
                 }
             } else if (!w.life.isEmpty()) {
                 final ChunkPos c = w.life.poll();
-                // les ruines et les plantes lisent la hauteur du terrain nu, que le jeu ne garde pas dans un tronçon fini
+                // ruins and plants read the height of the bare terrain, which the game does not keep in a finished
+                // chunk
                 ChunkPos.rangeClosed(c, 1).forEach(n -> {
                     final LevelChunk chunk = w.level.getChunk(n.x, n.z);
                     if (!chunk.hasPrimedHeightmap(Heightmap.Types.OCEAN_FLOOR_WG) || !chunk.hasPrimedHeightmap(Heightmap.Types.WORLD_SURFACE_WG)) {
@@ -195,7 +196,7 @@ public final class ReefRegrow {
 
     private static final int LARGEST = 500, CRUMB = 12;
 
-    /** Retire les coraux et les miettes de roche que plus rien ne porte dans ce tronçon. Nuages, ilots et constructions des joueurs restent. */
+    /** Removes the corals and rock crumbs nothing carries any more in this chunk. Clouds, islets and players' builds stay. */
     private static void trim(ServerLevel level, ChunkPos c) {
         final Set<BlockPos> known = new HashSet<>();
         for (BlockPos start : BlockPos.betweenClosed(c.getMinBlockX(), 60, c.getMinBlockZ(), c.getMaxBlockX(), 200, c.getMaxBlockZ())) {
@@ -225,7 +226,7 @@ public final class ReefRegrow {
             }
             if (loose && (rock * 2 < piece.size() || piece.size() < CRUMB)) {
                 for (BlockPos p : piece) {
-                    // avec les plantes accrochees dessus
+                    // with the plants attached to it
                     for (BlockPos near : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
                         final BlockState plant = level.getBlockState(near);
                         if (piece.contains(near) || !plant.isAir() && plant.getFluidState().isEmpty() && plant.getCollisionShape(level, near).isEmpty()) {
@@ -243,7 +244,7 @@ public final class ReefRegrow {
         return new AABB(w.site.cx() - reach, 0, w.site.cz() - reach, w.site.cx() + reach, 256, w.site.cz() + reach);
     }
 
-    /** Creatures du donjon : elles reviendront avec lui. */
+    /** Creatures of the dungeon: they will come back with it. */
     private static void clear(Work w) {
         for (Entity e : w.level.getEntitiesOfClass(Mob.class, area(w, ReefSite.REACH), m -> m.isPersistenceRequired() && !m.hasCustomName() && !m.isPassenger() && !m.isVehicle()
                 && !(m instanceof net.minecraft.world.entity.OwnableEntity o && o.getOwnerUUID() != null) && m.getBlockY() < ReefDungeon.SURFACE + 40
@@ -252,7 +253,7 @@ public final class ReefRegrow {
         }
     }
 
-    /** Le biome des recifs couvre tout le donjon, arene comprise, aussi dans un monde d'avant. */
+    /** The reef biome covers the whole dungeon, arena included, also in a world from before. */
     private static void biomes(Work w) {
         final var source = w.level.getChunkSource().getGenerator().getBiomeSource();
         final var sampler = w.level.getChunkSource().randomState().sampler();
@@ -279,13 +280,13 @@ public final class ReefRegrow {
         w.asked.sendSuccess(() -> Component.literal("Reef dungeon rebuilt"), true);
     }
 
-    // --- Terrain nu ---
+    // --- Bare terrain ---
 
-    /** Terrain de ce tronçon tel que le generateur le ferait aujourd'hui, sans plantes ni ruines. */
+    /** Terrain of this chunk as the generator would make it today, without plants or ruins. */
     private static CompletableFuture<ProtoChunk> bare(ServerLevel level, ChunkPos pos) {
         final NoiseBasedChunkGenerator generator = (NoiseBasedChunkGenerator) level.getChunkSource().getGenerator();
         final RandomState random = level.getChunkSource().randomState();
-        // aucune structure ne modele le relief dans The Rift ; celles du monde ne se lisent pas depuis un autre fil
+        // no structure shapes the relief in The Rift; those of the world cannot be read from another thread
         final StructureManager none = new StructureManager(level, null, null) {
             @Override
             public List<StructureStart> startsForStructure(ChunkPos at, Predicate<Structure> wanted) {
@@ -302,7 +303,7 @@ public final class ReefRegrow {
         }, Util.backgroundExecutor());
     }
 
-    /** Comme {@code NoiseBasedChunkGenerator.applyCarvers}, qui demande un tronçon en cours de generation et ses voisins. */
+    /** Like {@code NoiseBasedChunkGenerator.applyCarvers}, which requires a chunk being generated and its neighbours. */
     private static void carve(ServerLevel level, NoiseBasedChunkGenerator generator, RandomState random, BiomeManager biomes, ProtoChunk chunk) {
         final WorldgenRandom draw = new WorldgenRandom(new LegacyRandomSource(0));
         final NoiseChunk noise = chunk.getOrCreateNoiseChunk(c -> {
@@ -327,7 +328,7 @@ public final class ReefRegrow {
         }
     }
 
-    /** Remet le tronçon a son terrain nu ; faux, sans rien toucher, si son relief est deja le bon. */
+    /** Resets the chunk to its bare terrain; false, touching nothing, if its relief is already right. */
     private static boolean lay(Work w, ChunkPos c, ProtoChunk bare) {
         final LevelChunk chunk = w.level.getChunk(c.x, c.z);
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -351,7 +352,7 @@ public final class ReefRegrow {
         if (!inside && relief < CHANGED) {
             return false;
         }
-        // d'abord les coffres : casses, ils lacheraient leur contenu
+        // chests first: broken, they would drop their contents
         List.copyOf(chunk.getBlockEntities().keySet()).forEach(chunk::removeBlockEntity);
         for (BlockPos p : changes) {
             w.level.setBlock(p, bare.getBlockState(p), ReefWorks.QUIET);

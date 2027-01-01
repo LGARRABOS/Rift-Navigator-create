@@ -23,17 +23,17 @@ import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Mini golem d'ecorce : le Gardien sylvestre en leve tant qu'il est immortel ({@code ArenaTrial}) ; ils s'effondrent tous
- * quand l'enigme est resolue. Sans butin ni experience, jamais sauvegarde.
+ * Mini bark golem: the Sylvan Guardian raises them while it is immortal ({@code ArenaTrial}); they all collapse when the
+ * puzzle is solved. No loot or experience, never saved.
  */
 public class BarkGolem extends RiftMonster {
 
     private static final EntityDataAccessor<Boolean> CRUMBLING = SynchedEntityData.defineId(BarkGolem.class, EntityDataSerializers.BOOLEAN);
     private static final int SPAWN_TICKS = 20, CRUMBLE_TICKS = 20;
-    /** Cote client : tick du dernier coup et du debut de l'effondrement. */
+    /** Client side: tick of the last blow and of the start of the collapse. */
     public int struckAt = -100, crumbledAt = -1;
     private int crumbling;
-    /** Match retour : il transporte de l'energie, rendue la ou un joueur l'abat ({@code SylvanGuardian.golems}). */
+    /** Rematch: it carries energy, released where a player cuts it down ({@code SylvanGuardian.golems}). */
     private static final EntityDataAccessor<Boolean> CHARGED = SynchedEntityData.defineId(BarkGolem.class, EntityDataSerializers.BOOLEAN);
     @Nullable
     private java.util.function.Consumer<Vec3> release;
@@ -60,29 +60,28 @@ public class BarkGolem extends RiftMonster {
     }
 
     /**
-     * Le grand golem d'une salle d'apprentissage ({@code DungeonLessons}) : il ne craint aucun coup et ne fait que charger, comme le Gardien.
-     *
-     * @param inside case ou se tiennent ses proies, et ou il reste
-     * @param crash  ce que son corps heurte en courant, et dans quel sens il court
+     * The large golem of a lesson room ({@code DungeonLessons}): it fears no blow and only charges, like the Guardian.
+     * @param inside cell where its prey stand, and where it stays
+     * @param crash  what its body hits while running, and which way it is running
      */
     public record Ram(Vec3 home, double radius, Predicate<BlockPos> inside, java.util.function.BiFunction<AABB, Vec3, Crash> crash) {
     }
 
     public enum Crash {
         NONE,
-        /** Un pilier vient de tomber sur lui : sonne un moment. */
+        /** A pillar has just fallen on it: stunned for a moment. */
         STUNNED,
-        /** Le dernier : il se brise. */
+        /** The last one: it breaks. */
         BROKEN
     }
 
     private static final int AIM_TICKS = 45, RUSH_TICKS = 40, REST_TICKS = 45, STUN_TICKS = 80;
     @Nullable
     private Ram ram;
-    /** Positif : il vise ; negatif : il court ; {@link #rest} : il souffle. */
+    /** Positive: it aims; negative: it runs; {@link #rest}: it catches its breath. */
     private int aim, rest = 30;
     private Vec3 heading = Vec3.ZERO;
-    /** Un seul coup par charge : une erreur ne doit presque rien couter. */
+    /** A single hit per charge: a mistake must cost next to nothing. */
     private boolean struck, stunned;
 
     public void ram(Ram ram) {
@@ -111,7 +110,7 @@ public class BarkGolem extends RiftMonster {
             new Telegraph(server, this, ram.home, ram.radius).lane(1.2, AIM_TICKS);
         }
         if (aim > 0) {
-            // les huit derniers ticks, il ne tourne plus : le temps de s'ecarter
+            // for the last eight ticks it no longer turns: time to step aside
             if (prey != null && aim > 8) {
                 final float to = (float) Math.toDegrees(Math.atan2(prey.getZ() - getZ(), prey.getX() - getX())) - 90;
                 setYRot(Mth.approachDegrees(getYRot(), to, 9));
@@ -162,12 +161,13 @@ public class BarkGolem extends RiftMonster {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.hurt(source, amount);
         }
-        // charge : seul un joueur peut l'achever, sinon les coups du gardien voleraient l'energie des bobines ; il lui reste la moitie de sa vie
+        // charged: only a player can finish it off, otherwise the guardian's blows would steal the coils' energy; it keeps half its
+        // health
         final float most = isCharged() && !(source.getEntity() instanceof Player) ? getHealth() - getMaxHealth() / 2 : amount;
         return ram == null && (most > 0 || amount <= 0) && super.hurt(source, Math.min(amount, most));
     }
 
-    /** Sans lui, la salle ne s'ouvrirait pas en mode paisible. */
+    /** Without it, the room would not open in peaceful mode. */
     @Override
     protected boolean shouldDespawnInPeaceful() {
         return ram == null && super.shouldDespawnInPeaceful();
@@ -212,7 +212,7 @@ public class BarkGolem extends RiftMonster {
         return entityData.get(CRUMBLING);
     }
 
-    /** Immobile le temps de sortir de terre, puis de s'effondrer. */
+    /** Motionless while it comes out of the ground, then while it collapses. */
     @Override
     protected boolean isImmobile() {
         return super.isImmobile() || tickCount < SPAWN_TICKS || isCrumbling();

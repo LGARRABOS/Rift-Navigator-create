@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Hostiles qui flottent : sans gravite, elles vont en ligne droite vers un point et passent au-dessus des murs. */
+/** Floating hostiles: without gravity, they go in a straight line to a point and pass over walls. */
 abstract class FloatingMonster extends RiftMonster {
     private final double inertia;
     @Nullable
@@ -29,7 +29,7 @@ abstract class FloatingMonster extends RiftMonster {
         return true;
     }
 
-    /** Choisit {@link #goal} et {@link #pace} pendant un combat. */
+    /** Chooses {@link #goal} and {@link #pace} during a fight. */
     protected abstract void fight(LivingEntity target);
 
     @Override
@@ -88,7 +88,7 @@ abstract class FloatingMonster extends RiftMonster {
         return getBoundingBox().inflate(reach).intersects(target.getBoundingBox());
     }
 
-    /** A cette distance horizontale de la cible, de son cote. */
+    /** At this horizontal distance from the target, on the creature's side. */
     protected Vec3 beside(LivingEntity target, double distance, double height) {
         Vec3 away = position().subtract(target.position()).multiply(1, 0, 1);
         away = away.lengthSqr() < 1e-3 ? new Vec3(1, 0, 0) : away.normalize();

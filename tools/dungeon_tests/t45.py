@@ -1,4 +1,4 @@
-"""Seconde enigme ratee puis reussie. usage: t45.py <dg.log> cx cz"""
+"""Second puzzle failed then solved. usage: t45.py <dg.log> cx cz"""
 import re,sys,time
 sys.path[:0]=['C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
 from t4lib import R,ok

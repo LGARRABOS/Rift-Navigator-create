@@ -20,33 +20,35 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Les quatre salles d'apprentissage : chaque mecanique du combat y est montree avant, en plus simple (regle de Luc pour tous les
- * donjons). Une vanne a fermer avant que l'eau monte ; cinq chutes a fermer dans l'ordre ou elles
- * coulent ; une boule a attirer dans un mur ; des crabes qui courent se
- * soigner dans des coquilles. Aucun texte ne dit quoi faire, et rien ne montre la reponse. Salle vide : elle attend dans l'etat ou on
- * l'a laissee (demande de Luc, 28 decembre 2026) ; un autre joueur qui entre n'y change rien.
+ * The four lesson rooms: each mechanic of the fight is shown there first, in simpler form (Luc's rule for all dungeons). A valve to
+ * close before the water rises; five waterfalls to close in the order they flow; a ball to lure into a wall; crabs running to heal in
+ * shells. No text says what to do, and nothing shows the answer. Empty room: it waits in the state it was left in (asked by Luc, 28
+ * December 2026); another player coming in changes nothing.
  */
 public final class ReefLessons {
-    /** Ticks par bloc d'eau, puis crans par vanne, dans les deux premieres salles ; a quatre blocs d'eau, on recommence. */
+    /**
+     * Ticks per block of water, then notches per valve, in the first two rooms; at four blocks of water, it starts
+     * again.
+     */
     private static final int[] RISE = {80, 120}, TURNS = {4, 1};
     private static final int DEEP = 4, BOULDER_EVERY = 120, GOAL_AFTER = 900;
-    /** Une couche d'eau monte et descend par quarts de bloc ; ticks par quart quand la salle se vide. */
+    /** A layer of water rises and falls by quarter blocks; ticks per quarter when the room drains. */
     private static final int STEPS = 4, DRAIN = 3;
-    /** Salle des colonnes : temps entre deux chutes montrees, duree de chacune, silence avant de recommencer. */
+    /** Column room: time between two waterfalls shown, length of each, silence before starting again. */
     private static final int SHOW = 26, SHOWN = 18, PAUSE = 60;
-    /** Absence a partir de laquelle on laisse aux creatures de la salle le temps de se recharger avant de les compter. */
+    /** Absence from which the creatures of the room are given time to reload before being counted. */
     private static final int AWAY = 20, LOADING = 60;
 
     private static final class Run {
         int ticks, back;
-        /** Hauteur d'eau, en quarts de bloc ; elle se vide. */
+        /** Water height, in quarter blocks; it is draining. */
         int fill;
         boolean draining;
-        /** Salle des colonnes : ordre des chutes, vannes deja fermees, et si la partie est lancee. */
+        /** Column room: order of the waterfalls, valves already closed, and whether the round has started. */
         final List<Integer> order = new ArrayList<>();
         int closed, shown;
         boolean playing;
-        /** Temps passe a chercher : contrairement a ticks, il continue quand la salle recommence. */
+        /** Time spent searching: unlike ticks, it goes on when the room starts again. */
         int searching;
         long seen;
         int turns;
@@ -107,7 +109,7 @@ public final class ReefLessons {
         }
     }
 
-    /** L'objectif, jamais la reponse : quelques etincelles sur la grille a ouvrir. Pas pour la boule, dont le mur fissure est la reponse. */
+    /** The goal, never the answer: a few sparks on the grate to open. Not for the ball, where the cracked wall is the answer. */
     private static void goal(ServerLevel level, ReefSite site, List<BlockPos> gate) {
         for (BlockPos p : gate) {
             final Vec3 at = Vec3.atCenterOf(site.toWorld(p));
@@ -115,12 +117,12 @@ public final class ReefLessons {
         }
     }
 
-    /** La salle se vide peu a peu, avant de recommencer ou une fois reussie ; vrai tant que ce n'est pas fini. */
+    /** The room drains little by little, before starting again or once passed; true as long as it is not over. */
     private static boolean drain(ServerLevel level, ReefSite site, ReefPlan plan, int i, boolean solved) {
         final Run run = run(site, i);
         final ReefPlan.Lesson lesson = plan.lessons[i];
         if (solved && run.ticks == 0 && level.isLoaded(site.toWorld(lesson.min())) && level.isLoaded(site.toWorld(lesson.max()))) {
-            // reussie avant un arret du serveur : il peut rester de l'eau
+            // passed before a server stop: some water may be left
             run.ticks = 1;
             run.fill = DEEP * STEPS;
             run.draining = true;
@@ -141,7 +143,7 @@ public final class ReefLessons {
         return true;
     }
 
-    /** Une couche de la salle : vide (0), a moitie remplie, ou pleine ({@link #STEPS}). */
+    /** A layer of the room: empty (0), partly filled, or full ({@link #STEPS}). */
     private static void water(ServerLevel level, ReefSite site, ReefPlan.Lesson lesson, int layer, int step) {
         for (int x = lesson.min().getX(); x <= lesson.max().getX(); x++) {
             for (int z = lesson.min().getZ(); z <= lesson.max().getZ(); z++) {
@@ -157,7 +159,7 @@ public final class ReefLessons {
         ReefWorks.settle(level, site, lesson.min().offset(-1, -1, -1), lesson.max().offset(1, 2, 1));
     }
 
-    /** Fait couler les bouches de {@code mask}, du plafond jusqu'a la surface, et tarit les autres. */
+    /** Makes the mouths of {@code mask} flow, from the ceiling to the surface, and dries up the others. */
     private static void streams(ServerLevel level, ReefSite site, ReefPlan plan, int i, Run run, int mask) {
         final List<BlockPos> spouts = plan.spouts.get(i);
         final ReefPlan.Lesson lesson = plan.lessons[i];
@@ -183,7 +185,7 @@ public final class ReefLessons {
         ReefWorks.settle(level, site, lesson.min().offset(-1, -1, -1), lesson.max().offset(1, 2, 1));
     }
 
-    /** L'eau monte d'un quart de bloc a la fois ; vrai si la salle est pleine : tout le monde ressort et elle se vide. */
+    /** The water rises a quarter block at a time; true if the room is full: everyone is put back out and it drains. */
     private static boolean flood(ServerLevel level, ReefSite site, ReefPlan plan, int i, Run run, List<ServerPlayer> players) {
         final ReefPlan.Lesson lesson = plan.lessons[i];
         if (run.fill < DEEP * STEPS) {
@@ -204,7 +206,7 @@ public final class ReefLessons {
         return true;
     }
 
-    /** Tarit les chutes et vide la salle ; elle recommencera ensuite, ou restera vide si elle est reussie. */
+    /** Dries up the waterfalls and drains the room; it will then start again, or stay empty if it is passed. */
     private static void restart(ServerLevel level, ReefSite site, ReefPlan plan, int i, Run run) {
         streams(level, site, plan, i, run, 0);
         run.draining = true;
@@ -213,7 +215,7 @@ public final class ReefLessons {
         run.ticks = 1;
     }
 
-    /** Eau laissee par un arret du serveur en pleine epreuve. */
+    /** Water left by a server stop in mid-trial. */
     private static void clean(ServerLevel level, ReefSite site, ReefPlan plan, int i, Run run) {
         if (run.ticks == 1 && run.fill == 0) {
             for (int k = 0; k < DEEP; k++) {
@@ -234,8 +236,8 @@ public final class ReefLessons {
     }
 
     /**
-     * Les cinq chutes coulent l'une apres l'autre, chacune derriere sa colonne, et recommencent tant que personne ne touche une vanne. La
-     * premiere vanne les ouvre toutes et l'eau monte : il faut les fermer dans l'ordre montre. Une erreur vide la salle et le montre de nouveau.
+     * The five waterfalls flow one after the other, each behind its column, and start again as long as nobody touches a valve. The first valve
+     * opens them all and the water rises: they must be closed in the order shown. A mistake drains the room and shows it again.
      */
     private static void columns(ServerLevel level, ReefSite site, ReefPlan plan, Run run, List<ServerPlayer> players) {
         clean(level, site, plan, 1, run);
@@ -263,7 +265,7 @@ public final class ReefLessons {
         }
     }
 
-    /** Une vanne des deux premieres salles ; faux si ce n'en est pas une. */
+    /** A valve of the first two rooms; false if it is not one. */
     static boolean useValve(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state, BlockPos p, ServerPlayer player) {
         for (int i = 0; i < 2; i++) {
             final int mark = plan.lessons[i] == null ? -1 : plan.lessons[i].marks().indexOf(p);
@@ -317,12 +319,12 @@ public final class ReefLessons {
         ReefWorks.refresh(level, site);
     }
 
-    // --- La boule ---
+    // --- The ball ---
 
     private static void boulder(ServerLevel level, ReefSite site, ReefPlan.Lesson lesson, Run run, List<ServerPlayer> players) {
         final int time = run.ticks % BOULDER_EVERY;
         if (time >= 15 && time < 40 && time % 5 == 0) {
-            // elle gronde dans sa galerie avant de tomber
+            // it rumbles in its gallery before falling
             final Vec3 dust = site.point(players.getFirst().isAlive() ? Math.clamp(site.local(players.getFirst().position()).x, lesson.min().getX() + 1.5, lesson.max().getX() - 1.5) : 0,
                     lesson.marks().getFirst().getY(), lesson.marks().getFirst().getZ());
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, fr.luc.therift.dimension.content.ReefDungeonContent.MOSSY_BRICKS.get().defaultBlockState()),
@@ -342,7 +344,7 @@ public final class ReefLessons {
         ReefWorks.play(level, site.toWorld(mouth), SoundContent.GUARDIAN_SLAM.get(), 1f, 0.7f);
     }
 
-    /** La boule finit sa course ici : contre le mur fissure, il cede. */
+    /** The ball ends its run here: against the cracked wall, the wall gives way. */
     public static void struck(ServerLevel level, Vec3 at) {
         final ReefSite site = ReefSite.at((int) Math.floor(at.x), (int) Math.floor(at.z));
         if (site == null) {
@@ -356,14 +358,14 @@ public final class ReefLessons {
         }
     }
 
-    // --- Les crabes ---
+    // --- The crabs ---
 
     private static void crabs(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state, ReefPlan.Lesson lesson, Run run, List<ServerPlayer> players) {
         if (run.back > 0 && (!run.creatures.isEmpty() || players.stream().allMatch(p -> p.tickCount < LOADING))) {
             return;
         }
         if (run.creatures.isEmpty()) {
-            // celles d'avant un redemarrage du serveur
+            // those from before a server restart
             level.getEntitiesOfClass(Entity.class, AABB.encapsulatingFullBlocks(site.toWorld(lesson.min()), site.toWorld(lesson.max())),
                     e -> e instanceof MossCrab || e instanceof ReefShell).forEach(Entity::discard);
             for (int k = 0; k < lesson.marks().size(); k++) {
@@ -381,7 +383,7 @@ public final class ReefLessons {
         }
         if (run.ticks % 20 == 0) {
             for (UUID id : run.creatures) {
-                // tombe dans le siphon : il revient, sinon la salle ne finirait jamais
+                // fell into the siphon: it comes back, otherwise the room would never end
                 if (level.getEntity(id) instanceof MossCrab crab && crab.isAlive() && !lesson.contains(site.toLocal(crab.blockPosition()))) {
                     final Vec3 at = Vec3.atBottomCenterOf(site.toWorld(lesson.marks().getLast()));
                     crab.teleportTo(at.x, at.y, at.z);

@@ -1,6 +1,6 @@
-# Ressources des blocs des biomes de The Rift (BiomeContent) : textures, blockstates, modeles, butin, tags, recettes,
-# langues. Textures sources : blockbench/biomes/textures (planche planche_biomes_v4 validee par Luc le 21 decembre 2026 ;
-# les PNG font foi, biomes*.py les ont dessines). Lancer depuis la racine : python -I tools/make_biomes.py
+# Resources of the blocks of The Rift's biomes (BiomeContent): textures, blockstates, models, loot, tags, recipes,
+# languages. Source textures: blockbench/biomes/textures (sheet planche_biomes_v4 approved by Luc on 21 December 2026;
+# the PNGs are authoritative, biomes*.py drew them). Run from the root: python -I tools/make_biomes.py
 import json
 import shutil
 import sys
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "blockbench/biomes/textures"
 GLOW = {"block_light": 15, "sky_light": 15}
 
-# texture source -> texture du mod
+# source texture -> texture of the mod
 COPY = {
     "mousse_doree_dessus": "golden_moss_block_top", "mousse_doree_cote": "golden_moss_block_side",
     "herbe_doree": "golden_grass", "pierre_de_faille_moussue": "mossy_riftstone", "galets_de_faille": "cobbled_riftstone",
@@ -48,7 +48,7 @@ COPY = {
     "bulbe_rouge": "red_bulb", "bulbe_rouge_e": "red_bulb_glow",
 }
 
-# identifiant -> nom anglais (dans toutes les langues), dans l'ordre de BiomeContent
+# identifier -> English name (in all languages), in the order of BiomeContent
 NAMES = {
     "golden_moss_block": "Golden Moss Block", "golden_moss_carpet": "Golden Moss Carpet", "golden_grass": "Golden Grass",
     "mossy_riftstone": "Mossy Riftstone", "cobbled_riftstone": "Cobbled Riftstone", "rift_moss_block": "Rift Moss Block",
@@ -70,7 +70,7 @@ NAMES = {
     "crimson_pulse_mushroom_block": "Crimson Pulse Mushroom Block", "abyss_tendrils_plant": "Abyss Tendrils",
     "abyss_tendrils": "Abyss Tendrils", "black_fern": "Black Fern", "red_bulb": "Red Bulb",
 }
-# prefixe des dalles/escaliers/murets -> (bloc de base, texture des faces, texture du dessus, nom anglais)
+# prefix of slabs/stairs/walls -> (base block, texture of the faces, texture of the top, English name)
 CUTS = {
     "cobbled_riftstone": ("cobbled_riftstone", "cobbled_riftstone", None, "Cobbled Riftstone"),
     "cobbled_rift_slate": ("cobbled_rift_slate", "cobbled_rift_slate", None, "Cobbled Rift Slate"),
@@ -94,7 +94,7 @@ PLANTS = ["golden_grass", "golden_reef_flower", "blue_reef_flower", "dead_rift_b
 GLOW_PLANTS = ["golden_lantern_flower", "ash_mushroom", "red_bulb"]
 CARPETS = {"golden_moss_carpet": "golden_moss_block_top", "rift_moss_carpet": "rift_moss_block",
            "abyss_moss_carpet": "abyss_moss_carpet"}
-HANGING = {"hanging_roots": False, "abyss_tendrils": True}  # bout lumineux ?
+HANGING = {"hanging_roots": False, "abyss_tendrils": True}  # glowing tip?
 CLUSTERS = {"cyan_crystal_cluster": False, "magenta_crystal_cluster": True}
 FACING = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
           "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}
@@ -110,7 +110,7 @@ def textures():
         shutil.copy(SRC / f"{src}.png", TEX / f"{dst}.png")
 
 
-# ------------------------------------------------------------------ elements de modele
+# ------------------------------------------------------------------ model elements
 def faces_all(tex, glow=False, cull=True, uv_for=None):
     out = {}
     for f in ("north", "south", "east", "west", "up", "down"):
@@ -124,7 +124,7 @@ def faces_all(tex, glow=False, cull=True, uv_for=None):
 
 
 def glow_cube(name, side, glow, top=None, bottom=None, glow_top=None, glow_only_top=False, full_glow=False):
-    """Bloc plein + calque lumineux gonfle de 0,01 (cutout), comme les minerais."""
+    """Full block + glowing layer inflated by 0.01 (cutout), like the ores."""
     tex = {"side": b(side), "particle": b(side), "glow": b(glow)}
     if top:
         tex["top"] = b(top)
@@ -158,7 +158,7 @@ def cross(name, tex=None, glow_tex=None, all_glow=False):
     els = cross_elements("#cross", glow=all_glow)
     if glow_tex:
         textures_["glow"] = b(glow_tex)
-        els += cross_elements("#glow", glow=True)  # meme geometrie, dessinee par-dessus (comme l'herbe vanilla)
+        els += cross_elements("#glow", glow=True)  # same geometry, drawn on top (like vanilla grass)
     model(name, {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
                  "textures": textures_, "elements": els})
 
@@ -172,7 +172,7 @@ def single(name, model_name=None):
 
 
 def sheet(name, z):
-    """Plan d'une face (lierre, lichen) cote nord, visible des deux cotes."""
+    """Plane of a face (ivy, lichen) on the north side, visible from both sides."""
     model(name, {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
                  "textures": {"particle": b(name), "sheet": b(name)},
                  "elements": [{"from": [0, 0, z], "to": [16, 16, z], "shade": False, "faces": {
@@ -180,7 +180,7 @@ def sheet(name, z):
                      "south": {"uv": [0, 0, 16, 16], "texture": "#sheet"}}}]})
 
 
-# ------------------------------------------------------------------ modeles et blockstates
+# ------------------------------------------------------------------ models and blockstates
 def models_and_states():
     for name in CUBES:
         model(name, {"parent": "minecraft:block/cube_all", "textures": {"all": b(name)}})
@@ -188,7 +188,7 @@ def models_and_states():
     for name in GLOW_CUBES:
         glow_cube(name, name, name + "_glow")
         single(name); item(name)
-    # sols a dessus : mousse doree sur terre de faille, mousses d'abime sur pierre d'abime
+    # grounds with a top: golden moss on rift dirt, abyss mosses on abyss stone
     model("golden_moss_block", {"parent": "minecraft:block/cube_bottom_top", "textures": {
         "top": b("golden_moss_block_top"), "side": b("golden_moss_block_side"), "bottom": b("rift_dirt"),
         "particle": b("golden_moss_block_side")}})
@@ -200,23 +200,23 @@ def models_and_states():
     for name in ("golden_moss_block", "abyss_moss", "veined_abyss_moss"):
         bs(name, {"variants": {"": [{"model": b(name), "y": y} for y in (0, 90, 180, 270)]}})
         item(name)
-    # colonnes
+    # columns
     for name, top in (("rift_slate", "rift_slate_top"), ("bone_log", "bone_log_top")):
         model(name, {"parent": "minecraft:block/cube_column", "textures": {"end": b(top), "side": b(name)}})
         pillar_states(name)
     for name, top in (("crystal_sandstone", "crystal_sandstone_top"), ("banded_stone", "banded_stone_top")):
         model(name, {"parent": "minecraft:block/cube_column", "textures": {"end": b(top), "side": b(name)}})
         single(name); item(name)
-    # plantes en croix
+    # cross-shaped plants
     for name in PLANTS:
         cross(name); single(name); flat_item(name)
     for name in GLOW_PLANTS:
         cross(name, glow_tex=name + "_glow"); single(name); flat_item(name)
-    # tapis
+    # carpets
     for name, tex in CARPETS.items():
         model(name, {"parent": "minecraft:block/carpet", "textures": {"wool": b(tex), "particle": b(tex)}})
         single(name); item(name)
-    # couche de cendre : 1 a 8 couches, la 8e est un bloc plein
+    # ash layer: 1 to 8 layers, the 8th is a full block
     for n in range(1, 8):
         h = 2 * n
         model(f"rift_ash_layer_height{h}", {"parent": "minecraft:block/block", "textures": {
@@ -228,18 +228,18 @@ def models_and_states():
     bs("rift_ash_layer", {"variants": {f"layers={n}": {"model": b(f"rift_ash_layer_height{2 * n}" if n < 8 else "rift_ash")}
                                        for n in range(1, 9)}})
     item("rift_ash_layer", b("rift_ash_layer_height2"))
-    # plantes pendantes : bout (objet) et corps
+    # hanging plants: tip (item) and body
     for head, glow in HANGING.items():
         cross(head, glow_tex=head + "_glow" if glow else None)
         cross(head + "_plant")
         single(head); single(head + "_plant"); flat_item(head)
-    # grappes, tournees vers la face sur laquelle elles sont posees
+    # clusters, turned towards the face they are placed on
     for name, glow in CLUSTERS.items():
         cross(name, all_glow=glow)
         bs(name, {"variants": {f"facing={f},waterlogged={w}": {"model": b(name), **rot}
                                for f, rot in FACING.items() for w in ("false", "true")}})
         flat_item(name)
-    # lierre (comme la liane) et lichen pale (comme le lichen lumineux)
+    # ivy (like vines) and pale lichen (like glow lichen)
     sheet("rift_ivy", 0.8)
     bs("rift_ivy", {"multipart": [
         {"when": {"north": "true"}, "apply": {"model": b("rift_ivy")}},
@@ -257,14 +257,14 @@ def models_and_states():
         {"when": {"up": "true"}, "apply": {"model": b("pale_lichen"), "x": 270, "uvlock": True}},
         {"when": {"down": "true"}, "apply": {"model": b("pale_lichen"), "x": 90, "uvlock": True}}]})
     flat_item("pale_lichen")
-    # dalles, escaliers, murets
+    # slabs, stairs, walls
     for pre, (_base, tex, top, _en) in CUTS.items():
         slab_block(f"{pre}_slab", _base, tex, top=top)
         stairs_block(f"{pre}_stairs", tex, top=top)
         wall_block(f"{pre}_wall", tex)
 
 
-# ------------------------------------------------------------------ butin
+# ------------------------------------------------------------------ loot
 def it(name, conditions=None, functions=None):
     e = {"type": "minecraft:item", "name": name if ":" in name else f"{NS}:{name}"}
     if conditions:
@@ -300,24 +300,24 @@ def loot():
     silk_else("golden_moss_block", "rift_dirt")
     silk_else("abyss_moss", "abyss_stone")
     silk_else("veined_abyss_moss", "abyss_stone")
-    silk_else("rift_slate", "cobbled_rift_slate")  # comme l'ardoise des abimes
+    silk_else("rift_slate", "cobbled_rift_slate")  # like deepslate
     for name in shears_only:
         table(name, [{"rolls": 1, "bonus_rolls": 0, "entries": [it(name, [SHEARS_OR_SILK])]}])
     self_drop("hanging_roots_plant", "hanging_roots")
     self_drop("abyss_tendrils_plant", "abyss_tendrils")
-    table("budding_magenta_crystal", [])  # comme l'amethyste bourgeonnante
+    table("budding_magenta_crystal", [])  # like budding amethyst
     for name in slabs:
         table(name, [{"rolls": 1, "bonus_rolls": 0, "entries": [it(name, functions=[
             {"function": "minecraft:set_count", "add": False, "count": 2.0, "conditions": [
                 {"condition": "minecraft:block_state_property", "block": f"{NS}:{name}",
                  "properties": {"type": "double"}}]}, {"function": "minecraft:explosion_decay"}])]}])
-    # couche de cendre : autant d'objets que de couches
+    # ash layer: as many items as layers
     table("rift_ash_layer", [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": [
         it("rift_ash_layer", [{"condition": "minecraft:block_state_property", "block": f"{NS}:rift_ash_layer",
                                "properties": {"layers": str(n)}}],
            [{"function": "minecraft:set_count", "add": False, "count": float(n)}]) for n in range(1, 9)]}],
         "conditions": SURVIVES}])
-    # grappes : elles-memes au toucher de soie, sinon des eclats de cristal (2 a 4 a la pioche)
+    # clusters: themselves with silk touch, otherwise crystal shards (2 to 4 with a pickaxe)
     for name in CLUSTERS:
         table(name, [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": [
             it(name, [SILK]),
@@ -359,7 +359,7 @@ def tags():
     flowers = ["golden_reef_flower", "blue_reef_flower", "golden_lantern_flower"]
     for reg in ("block", "item"):
         merge_tag(mc / f"{reg}/small_flowers.json", ids(flowers))
-    # sols : les mousses comptent comme sol de The Rift (pousses, herbes) ; sol des plantes des biomes
+    # grounds: the mosses count as soil of The Rift (saplings, grasses); soil of the biome plants
     soils = ["golden_moss_block", "rift_moss_block", "abyss_moss", "veined_abyss_moss"]
     merge_tag(DATA / "tags/block/rift_soil.json", ids(soils))
     merge_tag(DATA / "tags/item/rift_soil.json", ids(soils))
@@ -367,11 +367,11 @@ def tags():
         ["rift_ash", "ash_gravel", "crystal_sand", "crystal_sandstone", "banded_stone", "pink_banded_stone",
          "white_banded_stone", "mauve_banded_stone", "geode_shell", "abyss_stone", "cobbled_abyss_stone",
          "cracked_abyss_stone", "mossy_riftstone", "riftstone", "rift_slate"]))
-    # un arbre pousse a travers une couche de cendre
+    # a tree grows through a layer of ash
     merge_tag(RES / "data/minecraft/tags/block/replaceable_by_trees.json", ids(["rift_ash_layer"]))
 
 
-# ------------------------------------------------------------------ recettes
+# ------------------------------------------------------------------ recipes
 def shaped(name, result, count, pattern, key):
     write(DATA / f"recipe/crafting/biome/{name}.json", {
         "type": "minecraft:crafting_shaped", "category": "building", "pattern": pattern,
@@ -402,7 +402,7 @@ def recipes():
         shaped(stairs, stairs, 4, ["X  ", "XX ", "XXX"], {"X": base})
         shaped(wall, wall, 6, ["XXX", "XXX"], {"X": base})
         cut(base, slab, 2); cut(base, stairs); cut(base, wall)
-    # pierres : galets cuits, polissage, briques (comme l'ardoise des abimes)
+    # stones: smelted cobbles, polishing, bricks (like deepslate)
     smelt("cobbled_riftstone", "riftstone")
     smelt("cobbled_rift_slate", "rift_slate")
     smelt("cobbled_abyss_stone", "abyss_stone")
@@ -424,7 +424,7 @@ def recipes():
     shaped("rift_ash", "rift_ash", 1, ["XX", "XX"], {"X": "rift_ash_layer"})
 
 
-# ------------------------------------------------------------------ langues (anglais partout, demande de Luc)
+# ------------------------------------------------------------------ languages (English everywhere, asked by Luc)
 def lang():
     for file in ("fr_fr", "en_us"):
         path = ASSETS / f"lang/{file}.json"

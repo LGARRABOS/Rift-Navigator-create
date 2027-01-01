@@ -24,7 +24,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 
-/** Planeur porte : plie contre le dos, ou ouvert au-dessus de la tete avec les bras leves. */
+/** Worn glider: folded against the back, or open above the head with raised arms. */
 public final class GliderLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     private static final ModelResourceLocation MODEL = ModelResourceLocation.standalone(TheRift.id("block/rift_glider_worn"));
     private static final float PX = 1 / 16f;
@@ -33,7 +33,7 @@ public final class GliderLayer<T extends LivingEntity, M extends HumanoidModel<T
         super(parent);
     }
 
-    /** Vole avec le planeur porte ; tenu en main, c'est l'objet dans la main qui se dessine. */
+    /** Flying with the worn glider; when held, the item in the hand is what gets drawn. */
     private static boolean open(LivingEntity entity) {
         return RiftGlider.gliding(entity) && !RiftGlider.isHeld(entity) && !RiftGlider.worn(entity).isEmpty();
     }
@@ -46,13 +46,13 @@ public final class GliderLayer<T extends LivingEntity, M extends HumanoidModel<T
         }
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
-        // repere du modele d'entite (y vers le bas) vers celui des blocs ; l'avant reste vers -z
+        // from entity model coordinates (y down) to block coordinates; the front stays towards -z
         pose.scale(-1, -1, 1);
         if (open(entity)) {
-            // la barre (y 0,5, z 8 dans le modele) dans les mains levees
+            // the bar (y 0.5, z 8 in the model) in the raised hands
             pose.translate(-8 * PX, 8.5f * PX, -8 * PX);
         } else {
-            // plie : ailes resserrees, a plat contre le dos, nez en l'air
+            // folded: wings tucked in, flat against the back, nose up
             pose.translate(0, -7 * PX, 5.8f * PX);
             pose.mulPose(Axis.XP.rotationDegrees(90));
             pose.scale(0.3f, 0.12f, 0.6f);
@@ -85,7 +85,7 @@ public final class GliderLayer<T extends LivingEntity, M extends HumanoidModel<T
             }
         }
 
-        /** Les bras leves : la pose est choisie par l'objet tenu, il faut la donner quand le planeur est porte. */
+        /** The raised arms: the pose is chosen by the held item, so it must be given when the glider is worn. */
         @SubscribeEvent(priority = EventPriority.LOW)
         public static void arms(RenderLivingEvent.Pre<?, ?> event) {
             if (event.getRenderer().getModel() instanceof HumanoidModel<?> model && open(event.getEntity())) {

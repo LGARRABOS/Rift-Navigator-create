@@ -1,158 +1,158 @@
-# Soluce du donjon de la forêt pétrifiée
+# Walkthrough of the petrified forest dungeon
 
-[← Sommaire](README.md)
+[← Contents](README.md)
 
-> **État : à jour, c'est la description la plus fidèle du donjon actuel.** Copie du 27 décembre 2026.
+> **State: up to date, it is the most faithful description of the current dungeon.** Copy of 27 December 2026.
 >
-> Attention, elle dévoile tout. Les derniers réglages sont vérifiés au serveur ; leur validation en jeu par Luc est attendue.
+> Careful, it gives everything away. The latest settings are checked on the server; their approval in game by Luc is awaited.
 
-24 déc. 2026 · Luc
+24 Dec. 2026 · Luc
 
-## Le parcours en bref
+## The course in short
 
-Il faut rallumer les quatre sources du temple, les relier au cœur pour ouvrir la grande porte, puis battre le Gardien sylvestre.
+You must light the four sources of the temple again, link them to the heart to open the great door, then beat the Sylvan Guardian.
 
-1. Entre par l’arbre mort géant et descends dans la grande caverne.
-2. Traverse les cryptes et les galeries, les deux quartiers reliés à la caverne : un levier au fond de chacun.
-3. Passe sous le grand portique éclairé de la caverne et descends l’escalier jusqu’au temple.
-4. Traverse les archives et les prisons, les deux quartiers reliés au temple : un levier au fond de chacun.
-5. Au centre du temple, tourne les conduits pour relier les quatre sources au cœur : la grande porte se défait.
-6. Descends le puits du Gardien et entre dans l’arène.
-7. Bats le Gardien, en résolvant deux énigmes pendant le combat.
+1. Enter through the giant dead tree and go down into the great cavern.
+2. Cross the crypts and the galleries, the two quarters linked to the cavern: one lever at the back of each.
+3. Pass under the large lit portico of the cavern and go down the staircase to the temple.
+4. Cross the archives and the prisons, the two quarters linked to the temple: one lever at the back of each.
+5. In the centre of the temple, turn the conduits to link the four sources to the heart: the great door comes apart.
+6. Go down the well of the Guardian and enter the arena.
+7. Beat the Guardian, solving two puzzles during the fight.
 
-Tant que le Gardien vit, les murs du donjon sont incassables. Les coffres et les générateurs de créatures se cassent. Leviers, conduits, cristaux, stèles, tombe et bobines répondent au clic droit comme au clic gauche (en Créatif, seulement au clic droit).
+As long as the Guardian lives, the walls of the dungeon are unbreakable. Chests and creature generators can be broken. Levers, conduits, crystals, steles, tomb and coils respond to right click as well as left click (in Creative, only to right click).
 
-## Trouver les quatre leviers
+## Finding the four levers
 
-Chaque levier est au fond d’un quartier, dans une alcôve fermée, sous un dais de cristal. Pour l’ouvrir, réussis l’épreuve de la dernière salle : c’est une version simple de ce qui t’attend dans l’arène, sans limite de temps. Un coffre de butin est aussi dans l’alcôve. Dans les cryptes, rejoue les trois notes des cristaux. Dans les galeries, relie les deux cristaux en tournant les conduits d’un petit panneau de cinq cases sur trois. Dans les archives, règle d’abord la stèle à une bougie, puis celle à deux, pour copier les symboles placés derrière. Dans les prisons, la porte se referme derrière toi et un grand golem intouchable fonce sur toi : place-toi devant un des quatre piliers et écarte-toi quand il s’élance. Il brise le pilier et reste sonné. Au troisième, il s’effondre et tout se rouvre. Au bout de 45 secondes, des étincelles montrent quoi faire.
+Each lever is at the back of a quarter, in a closed alcove, under a crystal canopy. To open it, succeed in the trial of the last room: it is a simple version of what awaits you in the arena, without a time limit. A chest of loot is also in the alcove. In the crypts, replay the three notes of the crystals. In the galleries, link the two crystals by turning the conduits of a small panel of five cells by three. In the archives, first set the stele with one candle, then the one with two, to copy the symbols placed behind. In the prisons, the door closes behind you and a large untouchable golem rushes at you: stand in front of one of the four pillars and step aside when it charges. It breaks the pillar and stays stunned. At the third, it collapses and everything reopens. After 45 seconds, sparks show what to do.
 
-| Quartier | Où | Salles | Ce que l’épreuve prépare |
+| Quarter | Where | Rooms | What the trial prepares for |
 | --- | --- | --- | --- |
-| Cryptes | Reliées à la caverne | 6 | L’énigme des cristaux |
-| Galeries | Reliées à la caverne, de l’autre côté | 6 | L’énigme du conduit |
-| Archives | Reliées au temple | 4 | L’énigme des stèles |
-| Prisons | Reliées au temple, de l’autre côté | 4 | La charge du Gardien |
+| Crypts | Linked to the cavern | 6 | The crystal puzzle |
+| Galleries | Linked to the cavern, on the other side | 6 | The conduit puzzle |
+| Archives | Linked to the temple | 4 | The stele puzzle |
+| Prisons | Linked to the temple, on the other side | 4 | The Guardian's charge |
 
-Quand tu tires un levier, son dais passe au rose, la source du même quartier s’allume dans le temple et un message donne le compte, par exemple 2 sur 4.
+When you pull a lever, its canopy turns pink, the source of the same quarter lights up in the temple and a message gives the count, for example 2 out of 4.
 
-## Relier les sources au cœur du temple
+## Linking the sources to the heart of the temple
 
-Le cœur est la colonne de cristal au centre du temple, face au grand escalier. Une source se dresse de chaque côté, séparée du cœur par une grille de 25 conduits à tourner. La grande porte est juste derrière.
+The heart is the crystal column in the centre of the temple, facing the grand staircase. A source stands on each side, separated from the heart by a grid of 25 conduits to turn. The great door is right behind.
 
-1. Pars d’une source allumée : les lampes au sol montrent jusqu’où le courant arrive. Rien n’indique quel morceau tourner.
-2. Clique sur un morceau pour le tourner d’un quart de tour. Il y a des coudes, des droits et des T, et beaucoup ne servent à rien.
-3. Cherche le chemin jusqu’au bout de conduit qui part vers le cœur. Il fait des détours : au moins 13 morceaux. Le plus simple est de partir aussi de l’arrivée. Tout trajet qui relie les deux bouts convient.
-4. Fais de même avec les trois autres lignes. L’ordre n’a pas d’importance.
+1. Start from a lit source: the lamps on the ground show how far the current goes. Nothing shows which piece to turn.
+2. Click on a piece to turn it by a quarter turn. There are elbows, straights and Ts, and many of them are useless.
+3. Look for the path to the end of conduit that leaves towards the heart. It makes detours: at least 13 pieces. The easiest is to start from the finish too. Any route that links both ends will do.
+4. Do the same with the three other lines. The order does not matter.
 
-À la quatrième ligne, la porte se défait en anneaux à partir du sceau rose, et les engrenages se mettent à tourner. Tous les joueurs présents dans le donjon voient la scène, et personne ne peut être blessé pendant ce temps. Maintiens Échap 2,5 secondes pour la passer. Aucun objet n’est demandé. Un clic sur le cœur dit combien de sources sont allumées ou reliées ; un clic sur une source éteinte dit quel quartier il reste à faire.
+At the fourth line, the door comes apart in rings from the pink seal, and the gears start turning. All the players present in the dungeon see the scene, and nobody can be hurt during that time. Hold Escape for 2.5 seconds to skip it. No item is required. A click on the heart tells how many sources are lit or linked; a click on an unlit source tells which quarter is left to do.
 
-## Le combat contre le Gardien
+## The fight against the Guardian
 
-Le Gardien n’est vraiment blessé qu’au cœur, de face. Son écorce n’encaisse qu’un quart des dégâts. Un coup critique, donné en retombant d’un saut, a son propre son et son propre éclat, bien plus forts sur le cœur. Il a 250 points de vie, et la moitié en plus par joueur supplémentaire jusqu’à quatre joueurs (625 points, puis fixe au-delà).
+The Guardian is only really hurt at the heart, from the front. Its bark only takes a quarter of the damage. A critical hit, given while falling from a jump, has its own sound and its own flash, much stronger on the heart. It has 250 health points, and half more per extra player up to four players (625 points, then fixed beyond that).
 
-Une flèche fait la moitié de ses dégâts sur le cœur. Un bouclier pare ses coups, mais le coup au sol et la charge le font tomber 5 secondes et te repoussent. Le second Gardien suit la même règle.
+An arrow deals half its damage to the heart. A shield blocks its blows, but the ground slam and the charge make it drop for 5 seconds and push you back. The second Guardian follows the same rule.
 
-Il se réveille quand tu approches ou quand tu le frappes. L’arène se referme 20 secondes après, une barre se vide en haut de l’écran : c’est le dernier moment pour ressortir.
+It wakes up when you approach or when you hit it. The arena closes 20 seconds later, a bar empties at the top of the screen: it is the last moment to get out.
 
-**Quand son cœur s’ouvre**
+**When its heart opens**
 
-- Quand il s’épuise. Au début du combat : après trois ou quatre attaques, et le cœur reste ouvert 4 secondes. Dans la dernière phase : après deux attaques, 4 secondes aussi.
-- Quand il s’épuise ou qu’il est sonné, jamais pendant la phase des charges.
-- Quand tu résous une énigme : il perd 10 % de sa vie (5 % à la seconde), puis rugit 2 secondes, intouchable, et la phase suivante commence.
-- Pendant la phase des charges, entre les deux énigmes : le cœur reste fermé et aucun coup ne porte. Seule une charge dans un pilier debout le blesse.
+- When it tires. At the start of the fight: after three or four attacks, and the heart stays open for 4 seconds. In the last phase: after two attacks, 4 seconds too.
+- When it tires or is stunned, never during the charge phase.
+- When you solve a puzzle: it loses 10% of its health (5% at the second), then roars for 2 seconds, untouchable, and the next phase begins.
+- During the charge phase, between the two puzzles: the heart stays closed and no hit counts. Only a charge into a standing pillar hurts it.
 
-**Ses attaques**
+**Its attacks**
 
-| Attaque | Comment la reconnaître | Quoi faire |
+| Attack | How to recognize it | What to do |
 | --- | --- | --- |
-| Coup au sol ou balayage | La zone frappée s’affiche au sol en rouge et se remplit : le coup part quand elle est pleine | Sortir du contour, puis revenir devant lui |
-| Racines | Une marque rouge se remplit là où chaque racine va percer, en lignes vers toi, surtout quand tu es loin | Te décaler sur le côté |
-| Larves d’écorce | Il rugit, après la première énigme | Les éliminer avant de revenir au cœur |
-| Charge | Entre les deux énigmes, après deux ou trois autres attaques : il recule une seconde et un couloir rouge fléché montre sa trajectoire | Te placer derrière un pilier encore debout, puis t’écarter |
-| Salve d’éclats | À plus de 9 blocs : trois secteurs rouges s’affichent l’un après l’autre, un éventail d’éclats part dans chacun | Passer entre les éclats ou derrière un pilier |
-| Rocher lancé | Après la première énigme, à plus de 9 blocs : un cercle rouge marque le point de chute ; deux rochers pendant la phase des charges | Sortir du cercle, un pilier arrête le rocher |
-| Souffle | Après la première énigme : il retourne au centre et toute l’arène se remplit de rouge en 5,5 secondes | Rejoindre une zone sans rouge derrière un pilier. À découvert : 10 points de dégâts, même en armure. Un bloc que tu poses ne protège pas |
+| Ground slam or sweep | The zone hit is shown on the ground in red and fills up: the blow lands when it is full | Leave the outline, then come back in front of it |
+| Roots | A red mark fills up where each root will break through, in lines towards you, especially when you are far away | Move sideways |
+| Bark larvae | It roars, after the first puzzle | Eliminate them before returning to the heart |
+| Charge | Between the two puzzles, after two or three other attacks: it steps back for one second and a red corridor with arrows shows its path | Stand behind a pillar that is still up, then step aside |
+| Volley of shards | At more than 9 blocks: three red sectors appear one after the other, a fan of shards goes off in each | Pass between the shards or behind a pillar |
+| Thrown boulder | After the first puzzle, at more than 9 blocks: a red circle marks the point of impact; two boulders during the charge phase | Leave the circle, a pillar stops the boulder |
+| Blast | After the first puzzle: it returns to the centre and the whole arena fills with red in 5.5 seconds | Reach an area without red behind a pillar. In the open: 10 points of damage, even in armour. A block that you place does not protect |
 
-**Le déroulement**
+**How it unfolds**
 
-1. De 100 à 75 % : esquive trois ou quatre attaques, frappe vite le cœur, recommence.
-2. À 75 % : il devient invulnérable, marche jusqu’au centre et s’y enracine. Une salle s’ouvre au bord de l’arène, signalée par une colonne d’étincelles. Résous son énigme.
-3. De 65 à 50 % : phase des charges. Aucun coup ne porte, il est plus rapide et des pierres tombent. Fais-le charger dans cinq piliers debout, en esquivant ses autres attaques. Une charge détruit le pilier en entier : il ne protège plus du souffle. Dès qu’il en reste moins de quatre, un autre repousse du sol.
-4. À 50 % : deuxième énigme, dans une autre salle.
-5. De 45 % à la fin : son cœur s’ouvre de nouveau. Larves, rochers et souffle continuent, mais il ne charge plus. Garde des piliers debout pour t’abriter.
+1. From 100 to 75%: dodge three or four attacks, hit the heart quickly, start again.
+2. At 75%: it becomes invulnerable, walks to the centre and takes root there. A room opens at the edge of the arena, pointed out by a column of sparks. Solve its puzzle.
+3. From 65 to 50%: charge phase. No hit counts, it is faster and stones fall. Make it charge into five standing pillars, while dodging its other attacks. A charge destroys the whole pillar: it no longer protects from the blast. As soon as fewer than four are left, another grows back from the ground.
+4. At 50%: second puzzle, in another room.
+5. From 45% to the end: its heart opens again. Larvae, boulders and blast go on, but it no longer charges. Keep some pillars standing to take shelter.
 
-Pendant une énigme, ses racines continuent et de petits golems d’écorce arrivent toutes les 8 secondes. Ils s’effondrent tous dès que l’énigme est résolue.
+During a puzzle, its roots go on and small bark golems arrive every 8 seconds. They all collapse as soon as the puzzle is solved.
 
-## Les trois énigmes de l’arène
+## The three puzzles of the arena
 
-Tu en auras deux par combat, tirées au hasard, jamais deux fois la même une fois résolue. Tu as 45 secondes : une barre en haut de l’écran et un cadran de lumière au mur de la salle, rouge pour les 10 dernières. Trop lent : tu es rejeté dans l’arène, le Gardien reprend 10 % de sa vie, et une énigme t’attend de nouveau au même seuil. Au bout de 30 secondes, des étincelles montrent la prochaine bonne action.
+You will have two per fight, drawn at random, never the same one twice once solved. You have 45 seconds: a bar at the top of the screen and a dial of light on the wall of the room, red for the last 10. Too slow: you are thrown back into the arena, the Guardian regains 10% of its health, and a puzzle awaits you again at the same threshold. After 30 seconds, sparks show the next right action.
 
-### Les cristaux qui chantent
+### The singing crystals
 
-Quatre cristaux jouent cinq notes, une demi-seconde chacune, et recommencent toutes les 8 secondes. Écoute et regarde l’ordre, puis clique sur les cristaux dans le même ordre. Un même cristal peut revenir. Une fausse note remet tout à zéro.
+Four crystals play five notes, half a second each, and start again every 8 seconds. Listen and watch the order, then click on the crystals in the same order. The same crystal may come back. A wrong note resets everything.
 
-### Le conduit brisé
+### The broken conduit
 
-Un panneau de vingt conduits sépare deux cristaux : l’un en haut à gauche, l’autre en bas à droite. Clique sur un morceau pour le tourner d’un quart de tour. Les lampes derrière le panneau montrent où passe le courant. Relie les deux cristaux ; certains morceaux ne servent à rien.
+A panel of twenty conduits separates two crystals: one at the top left, the other at the bottom right. Click on a piece to turn it by a quarter turn. The lamps behind the panel show where the current goes. Link the two crystals; some pieces are useless.
 
-### Les stèles
+### The steles
 
-Trois stèles portent une, deux ou trois bougies. La fresque du mur du fond montre le motif à recopier, dans le même ordre : chaque stèle doit montrer le symbole placé juste derrière elle. Tourner une stèle fait aussi tourner la suivante : règle d’abord celle à une bougie, puis celle à deux, puis celle à trois.
+Three steles carry one, two or three candles. The fresco on the back wall shows the pattern to copy, in the same order: each stele must show the symbol placed right behind it. Turning a stele also turns the next one: first set the one with one candle, then the one with two, then the one with three.
 
-## Le butin
+## The loot
 
-- Un fragment de forêt par joueur présent au combat
-- Le plan du broyeur de faille
-- 8 à 14 écorces pétrifiées
-- 4 à 8 lingots d’alliage de faille
+- One forest fragment per player present at the fight
+- The blueprint of the rift crusher
+- 8 to 14 petrified bark
+- 4 to 8 rift alloy ingots
 
-Une fois le Gardien mort, les générateurs s’éteignent et les murs du donjon peuvent être cassés.
+Once the Guardian is dead, the generators switch off and the walls of the dungeon can be broken.
 
-### L’atelier de la bibliothèque
+### The workshop of the library
 
-Dans la bibliothèque, un atelier est installé sous la galerie, en face de l’escalier. Il marche sans énergie. Il transforme une arme, un outil ou une pièce d’armure en cristal de faille en son équivalent en écorce pétrifiée, avec 1 à 4 écorces et 1 lingot d’alliage de faille. Les enchantements de l’objet de départ sont perdus.
+In the library, a workshop is set up under the gallery, facing the staircase. It works without energy. It turns a rift crystal weapon, tool or armour piece into its petrified bark equivalent, with 1 to 4 bark and 1 rift alloy ingot. The enchantments of the original item are lost.
 
-### La bibliothèque, derrière l’arène
+### The library, behind the arena
 
-Au fond de l’arène, une grille ferme la bibliothèque. Elle tombe à la mort du premier Gardien et donne accès à une table d’enchantement entourée de livres et à un coffre.
+At the back of the arena, a grate closes the library. It falls at the death of the first Guardian and gives access to an enchanting table surrounded by books and to a chest.
 
-### La mine à filons, sous les cryptes
+### The mine with veins, under the crypts
 
-Sur l’avant-dernier palier de l’escalier caché sous le tombeau. Une grille scellée laisse voir ses huit filons. Elle s’ouvre quand le deuxième Gardien, juste à côté, est vaincu.
+On the last but one landing of the staircase hidden under the tomb. A sealed grate lets you see its eight veins. It opens when the second Guardian, right next door, is beaten.
 
-## Le deuxième Gardien, sous les cryptes
+## The second Guardian, under the crypts
 
-Ce combat est facultatif et bien plus dur. Il ouvre la grille de la mine et donne un coffre par combattant : équipement en écorce pétrifiée enchanté, livres enchantés, alliage, noyaux et cellules renforcées.
+This fight is optional and much harder. It opens the grate of the mine and gives one chest per fighter: enchanted petrified bark equipment, enchanted books, alloy, cores and reinforced cells.
 
-1. Après la première victoire, retourne jusqu’au gisant, au milieu du grand mausolée : c’est la première salle des cryptes, avec deux colosses de pierre et un grand cristal suspendu au-dessus de la tombe. Clique dessus : il cachait un escalier.
-2. Descends jusqu’à l’atelier oublié. Le Gardien y est éteint et ne réagit à rien.
-3. Actionne le levier à l’entrée deux fois pour le réactiver. La grille se ferme 20 secondes après.
+1. After the first victory, go back to the effigy, in the middle of the great mausoleum: it is the first room of the crypts, with two stone colossi and a large crystal hanging above the tomb. Click on it: it was hiding a staircase.
+2. Go down to the forgotten workshop. The Guardian there is switched off and reacts to nothing.
+3. Pull the lever at the entrance twice to reactivate it. The grate closes 20 seconds later.
 
-Il a 500 points de vie, la moitié en plus par joueur supplémentaire jusqu’à quatre joueurs (1 250 points, puis fixe au-delà), et frappe 40 % plus fort que le premier. Il change de phase à 60 % et à 26 % de sa vie : son cœur se referme aussitôt et aucun coup ne porte pendant son rugissement.
+It has 500 health points, half more per extra player up to four players (1,250 points, then fixed beyond that), and hits 40% harder than the first. It changes phase at 60% and at 26% of its health: its heart closes at once and no hit counts during its roar.
 
-**Les bobines**
+**The coils**
 
-- Avant la phase finale : il se recharge au centre, intouchable, pendant 17 secondes (2 de moins par joueur en plus, 11 au moins). Clique sur toutes les bobines rouges pour les couper : son cœur s’ouvre 7 secondes. Trop lent : il reprend 6 % de sa vie et lâche un souffle.
-- En phase finale : aucun coup ne porte. Des mini golems bleus, chargés d’énergie, sortent au milieu de l’arène. Attire-en un près d’une bobine et tue-le là (à 5 blocs au plus, un arc d’étincelles les relie) : elle se rallume en bleu. Tué ailleurs, son énergie est perdue. Cliquer sur la bobine ne sert à rien. Une fois allumée, elle tient 13 secondes (2 de moins par joueur en plus, 9 au moins), puis fais-le charger dedans. Il en faut cinq. Deux au plus restent allumées à la fois.
-- Une bobine debout protège du souffle, allumée ou non. Une charge la détruit en entier, même éteinte, mais seule une bobine allumée le blesse. Dès qu’il en reste moins de quatre, une autre repousse.
+- Before the final phase: it recharges in the centre, untouchable, for 17 seconds (2 less per extra player, 11 at least). Click on all the red coils to cut them: its heart opens for 7 seconds. Too slow: it regains 6% of its health and releases a blast.
+- In the final phase: no hit counts. Blue mini golems, charged with energy, come out in the middle of the arena. Lure one near a coil and kill it there (within 5 blocks at most, an arc of sparks links them): the coil lights up again in blue. Killed elsewhere, its energy is lost. Clicking on the coil is useless. Once lit, it holds for 13 seconds (2 less per extra player, 9 at least), then make the Guardian charge into it. Five are needed. At most two stay lit at a time.
+- A standing coil protects from the blast, lit or not. A charge destroys it entirely, even unlit, but only a lit coil hurts it. As soon as fewer than four are left, another grows back.
 
-**Ses nouvelles attaques**
+**Its new attacks**
 
-| Attaque | Quoi faire |
+| Attack | What to do |
 | --- | --- |
-| Ondes au sol | Sauter par-dessus |
-| Pluie de cristal | Sortir des cercles |
-| Étreinte, il t’attire | Passer derrière une bobine |
-| Spirale de racines | Tourner avec elle, entre les bras |
-| Triple charge | S’écarter trois fois |
-| Dalles électrifiées | Quitter les dalles qui grésillent, puis revenir : l’autre moitié se décharge ensuite |
+| Waves on the ground | Jump over them |
+| Rain of crystal | Leave the circles |
+| Grasp, it pulls you in | Go behind a coil |
+| Spiral of roots | Turn with it, between the arms |
+| Triple charge | Step aside three times |
+| Electrified slabs | Leave the slabs that crackle, then come back: the other half discharges afterwards |
 
-Si tous les joueurs meurent ou partent pendant 30 secondes, la machine s’éteint et tout est remis en place.
+If all the players die or leave for 30 seconds, the machine switches off and everything is put back in place.
 
-## Commandes pour tester
+## Commands for testing
 
-| Commande | Effet |
+| Command | Effect |
 | --- | --- |
-| `/rift dungeon` | Donne la position du donjon le plus proche et de quoi s’y téléporter |
-| `/rift dungeon rebuild` | Refait le donjon le plus proche avec la dernière version, en moins d’une minute, ou une minute et demie si le terrain n’a jamais été exploré. Efface ce qui a été posé dedans |
-| `/rift dungeon reset` | Remet le Gardien en place pour rejouer le combat. Avec « skip » à la place de « reset » : premier Gardien battu et téléportation devant l’atelier du deuxième |
+| `/rift dungeon` | Gives the position of the nearest dungeon and a way to teleport there |
+| `/rift dungeon rebuild` | Redoes the nearest dungeon with the latest version, in less than a minute, or a minute and a half if the terrain was never explored. Erases what was placed inside |
+| `/rift dungeon reset` | Puts the Guardian back in place to replay the fight. With "skip" instead of "reset": first Guardian beaten and teleport in front of the second one's workshop |

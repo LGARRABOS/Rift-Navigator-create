@@ -24,12 +24,12 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 /**
- * Ce qui se voit d'un quartier dans le monde : un rideau de lumiere sur sa limite (quelques secondes quand on la passe, tout le temps pendant une
- * attaque), une colonne de lumiere sur ce qu'il faut rejoindre, et l'air charge d'un quartier pris.
+ * What is seen of a quarter in the world: a curtain of light on its boundary (a few seconds when you cross it, all the time during an attack), a
+ * column of light on what you must reach, and the heavy air of a captured quarter.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class DistrictLights {
-    /** Ticks ou la limite reste visible quand on la passe. */
+    /** Ticks during which the boundary stays visible after crossing it. */
     private static final int CROSSED = 100;
     private static final double NEAR = 48, FAR = 110;
     @Nullable
@@ -64,7 +64,7 @@ public final class DistrictLights {
         }
     }
 
-    /** L'air d'un quartier pris : lueurs qui montent du sol, et le QG que l'on entend. */
+    /** The air of a captured quarter: glows rising from the ground, and the stronghold you can hear. */
     private static void haunt(ClientLevel level, Vec3 eye, District one) {
         for (int i = 0; i < 3; i++) {
             final double x = eye.x + (level.random.nextDouble() - 0.5) * 36, z = eye.z + (level.random.nextDouble() - 0.5) * 36;
@@ -120,7 +120,7 @@ public final class DistrictLights {
                 }
             }
             final float a = strength * (float) Mth.clamp((reach - Math.sqrt(far)) / 16, 0, 1) * (0.8f + 0.2f * Mth.sin((edge.x + edge.z) * 0.7f + time * 0.09f));
-            // la face de la case tournee vers le dehors
+            // the face of the cell turned outwards
             final int ox = edge.out.getStepX(), oz = edge.out.getStepZ();
             final double mx = edge.x + 0.5 + ox * 0.5 - eye.x, mz = edge.z + 0.5 + oz * 0.5 - eye.z, y = edge.floor + 0.02 - eye.y;
             final double x0 = mx - oz * 0.5, z0 = mz - ox * 0.5, x1 = mx + oz * 0.5, z1 = mz + ox * 0.5;
@@ -129,7 +129,7 @@ public final class DistrictLights {
         }
     }
 
-    /** Dessus du sol a cette colonne, du bas des murs plutot que des toits. */
+    /** Top of the ground at this column, at the foot of walls rather than on roofs. */
     private static double floor(ClientLevel level, int x, int z, int around) {
         final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         if (!level.hasChunk(x >> 4, z >> 4)) {
@@ -144,14 +144,14 @@ public final class DistrictLights {
                 }
             }
         }
-        // rien ou poser le pied : au bord du vide, ou dans un mur
+        // nowhere to set foot: on the edge of the void, or inside a wall
         return around;
     }
 
-    /** Colonne qui fait toujours face au regard : un coeur clair dans un halo. */
+    /** Column always facing the viewer: a light core in a halo. */
     private static void beam(Matrix4f pose, VertexConsumer out, Vec3 eye, BlockPos foot, int color, float strength, double wide, double lift) {
         final double x = foot.getX() + 0.5 - eye.x, z = foot.getZ() + 0.5 - eye.z, y = foot.getY() + lift - eye.y, far = Math.max(0.5, Math.sqrt(x * x + z * z));
-        // de tout pres, elle ne doit pas boucher la vue ; de tres loin, elle reste visible
+        // from very close, it must not block the view; from very far, it stays visible
         final float a = strength * (float) Mth.clamp((far - 3) / 10, 0, 1);
         final double w = wide * Mth.clamp(far / 60, 1, 3), sx = -z / far, sz = x / far;
         for (int layer = 0; layer < 2; layer++) {
@@ -165,7 +165,7 @@ public final class DistrictLights {
         }
     }
 
-    /** Du milieu, plein, au bord, transparent. */
+    /** From the middle, solid, to the edge, transparent. */
     private static void column(Matrix4f pose, VertexConsumer out, double x0, double z0, double x1, double z1, double y0, double y1, int color, float low, float high) {
         point(pose, out, x0, y0, z0, color, low);
         point(pose, out, x1, y0, z1, color, 0);

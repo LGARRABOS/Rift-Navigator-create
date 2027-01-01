@@ -45,35 +45,34 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 /**
- * Iles derivantes : un ilot de The Rift qui porte un coeur de derive naturel devient un sous-niveau Sable des qu'un joueur
- * approche, puis suit lentement un trajet libre tire au sort, en portant ce qui s'y trouve : aller-retour a plat, en montant
- * et descendant, en pente, ou boucle (a plat, penchee, debout comme une grande roue).
- * <p>
- * Le trajet est ecrit dans les donnees libres du sous-niveau ({@code user_data}, sauvegardees par Sable). A chaque pas de
- * physique, la vitesse est imposee vers le point voulu : pas de corps « teleporte », donc le sol porte les joueurs comme le
- * pont d'un vaisseau. L'ile s'arrete tant qu'un vaisseau est tout pres et fait demi-tour si quelque chose la bloque. Si on
- * retire son coeur, elle s'enfonce lentement.
+ * Drifting islands: an islet of The Rift that carries a natural drift core becomes a Sable sub-level as soon as a player
+ * approaches, then slowly follows a free path drawn at random, carrying what is on it: back and forth flat, going up and
+ * down, sloping, or a loop (flat, tilted, upright like a Ferris wheel).
+ * <p> The path is written in the sub-level's free data ({@code user_data}, saved by Sable). At each physics step, the speed
+ * is imposed towards the wanted point: no "teleported" body, so the ground carries the players like the deck of a ship. The
+ * island stops as long as a ship is very near and turns round if something blocks it. If its core is removed, it slowly
+ * sinks.
  */
 public final class DriftingIslands {
     private static final String KEY = "therift_drift";
 
     private static final int MAX_BLOCKS = 2500;
-    /** Distance d'un joueur qui met l'ilot en mouvement. */
+    /** Distance of a player that sets the islet in motion. */
     private static final double WAKE = 128;
-    /** Trajet : ecart garde avec les blocs voisins, distance maximale au depart de chaque cote, longueur totale minimale. */
+    /** Path: gap kept with neighbouring blocks, maximum distance from the start on each side, minimum total length. */
     private static final int MARGIN = 3, REACH = 24, MIN_PATH = 10;
-    /** Hauteurs entre lesquelles une ile reste : au-dessus de la mer de nuages, sous la couche du haut. */
+    /** Heights between which an island stays: above the sea of clouds, below the top layer. */
     private static final int LOWEST = 30, HIGHEST = 225;
-    /** Un vaisseau plus pres que cela arrete l'ile. */
+    /** A ship closer than this stops the island. */
     private static final double SHIP_GAP = 6;
     private static final double GAIN = 4, MAX_SPEED = 3, SINK_SPEED = 0.6;
-    /** Ecart au point voulu au-dela duquel l'ile est bloquee, et temps avant qu'elle fasse demi-tour (secondes). */
+    /** Distance to the wanted point beyond which the island is blocked, and time before it turns round (seconds). */
     private static final double STUCK_GAP = 1.0, STUCK_SECONDS = 4;
-    /** Recul (blocs) a chaque essai pour se degager, et nombre d'essais avant de changer de sens. */
+    /** Step back (blocks) at each attempt to get free, and number of attempts before changing direction. */
     private static final double RETREAT = 2.5;
     private static final int RETREATS = 5;
 
-    /** Trainee lumineuse sous le coeur, visible de loin : on reconnait une ile qui derive. */
+    /** Glowing trail under the core, visible from afar: a drifting island is recognised. */
     private static final int TRAIL_TICKS = 4;
     private static final double TRAIL_SEEN = 160;
 
@@ -83,31 +82,31 @@ public final class DriftingIslands {
         LEVEL, UPRIGHT, SLOPE, LOOP
     }
 
-    /** Trajet d'une ile : son coeur est en {@code origin + center + a * sin(phase) + b * cos(phase)} ; b est nul pour un aller-retour. */
+    /** Path of an island: its core is at {@code origin + center + a * sin(phase) + b * cos(phase)}; b is zero for a back-and-forth. */
     private static final class Drift {
         BlockPos core = BlockPos.ZERO;
         final Vector3d origin = new Vector3d(), center = new Vector3d(), a = new Vector3d(), b = new Vector3d();
         double phase;
-        /** Sens du parcours : 1 ou -1. */
+        /** Direction of travel: 1 or -1. */
         int way = 1;
         boolean sinking;
-        // pas sauvegardes
+        // not saved
         boolean held;
-        /** Ile partie avec une version ou tous les trajets etaient a plat : elle en tire un nouveau. */
+        /** Island set off with a version where all paths were flat: it draws a new one. */
         boolean renew;
         double stuck, sinceCheck, lastY;
-        /** Essais de suite pour se degager. */
+        /** Consecutive attempts to get free. */
         int tries;
-        /** Haut de l'ile au-dessus du coeur, connu au depart (la boite du sous-niveau n'est juste qu'au tick suivant). */
+        /** Top of the island above the core, known at the start (the sub-level's box is right only at the next tick). */
         double rise;
         AABB path;
 
-        /** Point du trajet, par rapport a l'origine. */
+        /** Point of the path, relative to the origin. */
         Vector3d offset(double phase) {
             return new Vector3d(center).fma(Math.sin(phase), a).fma(Math.cos(phase), b);
         }
 
-        /** Phase par seconde pour aller au plus a cette vitesse (a et b sont perpendiculaires). */
+        /** Phase per second to go at most at this speed (a and b are perpendicular). */
         double rate(double speed) {
             return way * speed / Math.max(a.length(), b.length());
         }
@@ -121,15 +120,15 @@ public final class DriftingIslands {
             path = other.path;
         }
 
-        /** Volume balaye par une ile dont la boite est {@code start} quand son coeur est a l'origine. */
+        /** Volume swept by an island whose box is {@code start} when its core is at the origin. */
         AABB sweep(AABB start) {
             final double x = Math.hypot(a.x, b.x), y = Math.hypot(a.y, b.y), z = Math.hypot(a.z, b.z);
             return start.move(center.x, center.y, center.z).inflate(x, y, z);
         }
 
         /**
-         * Demi-tour : le point voulu revient un peu derriere l'ile. Tant qu'elle reste coincee (un coin accroche a un mur, par
-         * exemple), il recule encore, et change de sens apres plusieurs essais.
+         * Turning round: the wanted point comes back a little behind the island. As long as it stays stuck (a corner caught on
+         * a wall, for example), it goes back further, and changes direction after several attempts.
          */
         void turnBack(Vector3d at) {
             final double back = RETREAT / Math.max(a.length(), b.length());
@@ -205,7 +204,7 @@ public final class DriftingIslands {
         }
     }
 
-    /** Blocs autour d'un ilot, sommes a l'avance : savoir si une boite est vide ne coute que huit lectures. */
+    /** Blocks around an islet, summed in advance: knowing whether a box is empty costs only eight reads. */
     private static final class Surroundings {
         final int x0, y0, z0, nx, ny, nz;
         final int[] sums;
@@ -263,32 +262,32 @@ public final class DriftingIslands {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> DRIFTS.clear());
     }
 
-    /** Ce sous-niveau est-il une ile derivante ? */
+    /** Is this sub-level a drifting island? */
     public static boolean isDrifting(SubLevel subLevel) {
         return subLevel instanceof ServerSubLevel ship && ship.getUserDataTag() != null
                 && ship.getUserDataTag().contains(KEY, Tag.TAG_COMPOUND);
     }
 
-    // ---- Depart
+    // ---- Departure
 
-    /** Tick d'un coeur naturel encore pose dans le monde. Renvoie vrai s'il faut revenir voir plus tard. */
+    /** Tick of a natural core still placed in the world. Returns true if we must come back later. */
     private static boolean wake(ServerLevel level, BlockPos core) {
         if (!RiftConfig.DRIFTING_ISLANDS.get()
                 || !level.hasNearbyAlivePlayer(core.getX(), core.getY(), core.getZ(), WAKE)) {
             return true;
         }
         final BlockPos pos = core.immutable();
-        // hors du tick des blocs : assembler retire des blocs du monde
+        // outside the block tick: assembling removes blocks from the world
         level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> start(level, pos)));
         return false;
     }
 
-    /** Detache l'ilot et le met en route. Renvoie un compte rendu, pour la commande de test. */
+    /** Detaches the islet and sets it off. Returns a report, for the test command. */
     public static String start(ServerLevel level, BlockPos core) {
         if (!level.getBlockState(core).is(MechanicsContent.DRIFT_CORE.get()) || Sable.HELPER.getContaining(level, core) != null) {
             return "pas de coeur de derive pose dans le monde a cet endroit";
         }
-        // quoi qu'il arrive, ce coeur n'est plus « naturel » : un ilot qui ne peut pas partir reste un ilot ordinaire
+        // whatever happens, this core is no longer "natural": an islet that cannot leave stays an ordinary islet
         level.setBlock(core, MechanicsContent.DRIFT_CORE.get().defaultBlockState().setValue(DriftCoreBlock.NATURAL, false),
                 Block.UPDATE_CLIENTS);
         final SubLevelAssemblyHelper.GatherResult island =
@@ -314,7 +313,7 @@ public final class DriftingIslands {
         return report;
     }
 
-    /** Trajet libre tire au sort, qui passe par la position actuelle, ou null s'il n'y a pas la place. */
+    /** Free path drawn at random, passing through the current position, or null if there is no room. */
     @Nullable
     private static Drift path(ServerLevel level, AABB start) {
         final RandomSource random = level.getRandom();
@@ -335,7 +334,7 @@ public final class DriftingIslands {
         return null;
     }
 
-    /** Aller-retour incline de {@code slope} degres : une des directions qui laissent une longueur proche de la meilleure. */
+    /** Back-and-forth sloping by {@code slope} degrees: one of the directions that leave a length close to the best. */
     @Nullable
     private static Drift line(Surroundings around, AABB start, RandomSource random, double slope) {
         final int turns = slope == 90 ? 1 : 8;
@@ -352,7 +351,7 @@ public final class DriftingIslands {
             final Drift drift = new Drift();
             drift.center.set(dir).mul((ahead - behind) / 2.0);
             drift.a.set(dir).mul((ahead + behind) / 2.0);
-            // part de l'endroit ou il se trouve : offset = 0
+            // starts from where it is: offset = 0
             drift.phase = Math.asin(Math.clamp((double) (behind - ahead) / (ahead + behind), -1, 1));
             drift.way = random.nextBoolean() ? 1 : -1;
             drift.path = drift.sweep(start);
@@ -364,7 +363,7 @@ public final class DriftingIslands {
         return found.isEmpty() ? null : found.get(random.nextInt(found.size()));
     }
 
-    /** Nombre de blocs que l'ilot peut parcourir dans cette direction sans rien approcher. */
+    /** Number of blocks the islet can travel in this direction without coming near anything. */
     private static int free(Surroundings around, AABB start, Vector3d dir, int way) {
         for (int step = 1; step <= REACH; step++) {
             if (!clear(around, start, dir.x * step * way, dir.y * step * way, dir.z * step * way)) {
@@ -374,7 +373,7 @@ public final class DriftingIslands {
         return REACH;
     }
 
-    /** Boucle a plat, penchee ou debout, la plus grande possible. */
+    /** Loop flat, tilted or upright, the largest possible. */
     @Nullable
     private static Drift loop(Surroundings around, AABB start, RandomSource random) {
         final int tilt = switch (random.nextInt(3)) {
@@ -389,7 +388,7 @@ public final class DriftingIslands {
                 final double angle = first + Math.PI * i / 4, flat = Math.cos(Math.toRadians(tilt));
                 final Drift drift = new Drift();
                 drift.a.set(-Math.sin(angle), 0, Math.cos(angle)).mul(radius * round);
-                // l'ilot part du bord de la boucle : center + b = 0
+                // the islet starts from the edge of the loop: center + b = 0
                 drift.b.set(Math.cos(angle) * flat, Math.sin(Math.toRadians(tilt)) * (i % 2 == 0 ? 1 : -1), Math.sin(angle) * flat)
                         .mul(radius);
                 drift.center.set(drift.b).negate();
@@ -424,7 +423,7 @@ public final class DriftingIslands {
         return around.free(there);
     }
 
-    // ---- Mouvement
+    // ---- Movement
 
     private static void beforePhysics(ForgeSablePrePhysicsTickEvent event) {
         final ServerLevel level = event.getPhysicsSystem().getLevel();
@@ -452,7 +451,7 @@ public final class DriftingIslands {
         }
     }
 
-    /** Un pas de physique. Renvoie vrai si l'ile est tombee hors du monde. */
+    /** One physics step. Returns true if the island has fallen out of the world. */
     private static boolean step(PhysicsPipeline pipeline, ServerSubLevelContainer container, ServerSubLevel ship, Drift drift,
                                 double seconds) {
         final Vector3d at = corePosition(ship, drift);
@@ -471,7 +470,7 @@ public final class DriftingIslands {
             final double rate = drift.held ? 0 : drift.rate(RiftConfig.DRIFT_SPEED.get());
             final Vector3d error = new Vector3d(drift.origin).add(drift.offset(drift.phase)).sub(at);
             if (error.length() > STUCK_GAP) {
-                // bloquee : le point voulu l'attend, puis repart dans l'autre sens
+                // blocked: the wanted point waits for it, then goes the other way
                 drift.stuck += seconds;
                 if (drift.stuck > STUCK_SECONDS) {
                     drift.stuck = 0;
@@ -517,7 +516,7 @@ public final class DriftingIslands {
         }
     }
 
-    /** Une fois par seconde : coeur toujours la, vaisseaux proches, sauvegarde du trajet. */
+    /** Once a second: core still there, nearby ships, path saved. */
     private static void check(ServerSubLevelContainer container, ServerSubLevel ship, Drift drift, Vector3d at) {
         if (!drift.sinking && !ship.getLevel().getBlockState(drift.core).is(MechanicsContent.DRIFT_CORE.get())) {
             drift.sinking = true;
@@ -526,7 +525,7 @@ public final class DriftingIslands {
         }
         if (drift.sinking) {
             if (drift.lastY - at.y < SINK_SPEED / 10) {
-                // posee sur une ile plus basse : elle redevient un debris ordinaire
+                // resting on a lower island: it becomes ordinary debris again
                 final CompoundTag data = ship.getUserDataTag().copy();
                 data.remove(KEY);
                 ship.setUserDataTag(data);
@@ -547,7 +546,7 @@ public final class DriftingIslands {
                 }
             }
             if (drift.path == null) {
-                // apres un redemarrage : les autres iles doivent connaitre ce trajet
+                // after a restart: the other islands must know this path
                 drift.path = drift.sweep(here.move(drift.origin.x - at.x, drift.origin.y - at.y, drift.origin.z - at.z));
             }
         }
@@ -583,7 +582,7 @@ public final class DriftingIslands {
 
     // ---- Debug
 
-    /** L'ile derivante la plus proche de ce point : le dessus de l'ile, ou null. Met en route un ilot endormi si aucune ne bouge. */
+    /** The drifting island nearest to this point: the top of the island, or null. Sets off a sleeping islet if none is moving. */
     @Nullable
     public static Vec3 nearest(ServerLevel level, Vec3 from) {
         final ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
@@ -631,7 +630,7 @@ public final class DriftingIslands {
         return best;
     }
 
-    /** Iles en mouvement dans ce monde, une par ligne. */
+    /** Moving islands in this world, one per line. */
     public static List<String> status(ServerLevel level) {
         final List<String> lines = new ArrayList<>();
         final ServerSubLevelContainer container = SubLevelContainer.getContainer(level);

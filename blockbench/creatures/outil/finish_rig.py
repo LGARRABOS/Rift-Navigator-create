@@ -1,10 +1,10 @@
-"""Finit un modèle riggé par rig_ik.py (28 décembre 2026, demandes de Luc : « trop de points d'animation », rig aux genoux et aux coudes).
+"""Finishes a model rigged by rig_ik.py (28 December 2026, asked by Luc: "too many animation points", rig at the knees and elbows).
 
-    python finish_rig.py <nom du modèle> <entrée.bbmodel> <sortie.bbmodel>
+    python finish_rig.py <model name> <input.bbmodel> <output.bbmodel>
 
-- marche : 4 points par pied (posé devant, glissé jusqu'à l'arrière en ligne droite, haut du pas, retour devant) ;
-- dans les clips qui animent les contrôles, aucune clé sur les os des chaînes (l'IK les plie) ;
-- le reste allégé par reduce_keys (2,5° ou 3 % de l'amplitude... voir TOL plus bas), contrôles compris.
+- walk: 4 points per foot (placed in front, slid to the back in a straight line, top of the step, back to the front);
+- in clips that animate the controls, no key on the bones of the chains (the IK bends them);
+- the rest lightened by reduce_keys (2.5° or 3% of the amplitude... see TOL below), controls included.
 """
 import copy
 import json
@@ -57,10 +57,11 @@ def finish(name, model):
                 tr['keyframes'] = keys
         if any(u in nulls and t.get('keyframes') for u, t in a['animators'].items()):
             for u, t in a['animators'].items():
-                if u in chain:  # rotations seulement : position et échelle (pattes rentrées, jambes qui s'enfoncent) restent
+                if u in chain:  # rotations only: position and scale (tucked legs, legs sinking in) stay
                     t['keyframes'] = [k for k in t.get('keyframes', []) if k['channel'] != 'rotation']
     kept = copy.deepcopy(walk['animators']) if walk else None
-    # os simples : 1,2° ou 4 % de l'amplitude (à 2,5°, écarts de 4 à 7 px au bout des pinces et des pattes : visibles) ; contrôles des pieds et des mains : 0,8 px ou 1,5 % (frappes des pinces : 90 px d'amplitude)
+    # plain bones: 1.2° or 4% of the amplitude (at 2.5°, differences of 4 to 7 px at the tips of claws and legs: visible); controls of feet and hands: 0.8 px or
+    # 1.5% (claw strikes: 90 px of amplitude)
     R.TOL.update({'rotation': 1.2, 'position': 0.3, 'scale': 0.02})
     R.SHARE = 0.04
     R.reduce_model(model, controls=False)

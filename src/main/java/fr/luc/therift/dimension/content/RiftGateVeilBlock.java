@@ -18,8 +18,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Voile d'energie de la porte de faille (comme le portail du Nether) : translucide, sans collision, dans le plan de
- * l'arche ({@link #AXIS} x quand la porte regarde le nord ou le sud). Le voyage par le voile viendra plus tard.
+ * Energy veil of the rift gate (like the Nether portal): translucent, without collision, in the plane of the arch
+ * ({@link #AXIS} x when the gate faces north or south). Travel through the veil will come later.
  */
 public class RiftGateVeilBlock extends Block {
     public static final MapCodec<RiftGateVeilBlock> CODEC = simpleCodec(RiftGateVeilBlock::new);

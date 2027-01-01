@@ -67,39 +67,44 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Invasions du village (demande de Luc, 29 decembre 2026) : les monstres des biomes captifs veulent etendre leur territoire. Une fois la forge
- * rallumee, une phase sombre sur quelques-unes, si un joueur est au village, des failles s'ouvrent autour d'un quartier. A chaque vague, un
- * porteur vient planter une greffe en son coeur : arrachee a temps, rien n'est perdu ; sinon le quartier est pris, ses gardes s'installent, et on
- * peut le reprendre quand on veut (choix de Luc). Le dirigeable n'est jamais pris. Rien d'indispensable a l'aventure n'est en jeu.
- * <p>
- * Les cristaux ({@link Attacker#hunts}) n'ont pas de but au village : leurs monstres vont droit aux joueurs. Un joueur tue n'est plus poursuivi ; tous
- * tues, la chasse est finie, sans autre perte.
+ * Invasions of the village (asked by Luc, 29 December 2026): the monsters of the captive biomes want to extend their territory. Once the forge is
+ * relit, one dark phase in several, if a player is in the village, rifts open around a quarter. In each wave, a carrier comes to plant a graft in its
+ * core: torn out in time, nothing is lost; otherwise the quarter is captured, its guards settle in, and it can be retaken at any time (Luc's choice).
+ * The airship is never captured. Nothing essential to the adventure is at stake.
+ * <p> The crystals ({@link Attacker#hunts}) have no goal in the village: their monsters go straight to the players. A killed player is no longer
+ * hunted; once all are killed, the hunt is over, with no other loss.
  */
 public final class Invasion {
-    /** Alerte avant la premiere vague, sans guet puis avec ; repit entre deux vagues ; au-dela, la faille reprend les derniers. */
+    /**
+     * Alert before the first wave, without a lookout then with one; respite between two waves; beyond that, the rift takes
+     * back the last ones.
+     */
     private static final int ALERT = 600, WATCHED_ALERT = 2400, SHORT_ALERT = 200, GAP = 1000, REST = 160, LIMIT = 9000;
-    /** Une greffe plantee prend le quartier apres ce delai. */
+    /** A planted graft takes the quarter after this delay. */
     private static final int GROWS = 900;
-    /** Village sans defenseur pendant ce temps : abandonne. */
+    /** Village without a defender for this long: abandoned. */
     private static final int DESERTED = 600;
-    /** Repit apres la forge rallumee. */
+    /** Respite after the forge is relit. */
     private static final int GRACE = 12_000;
-    /** Pas a faire entre une breche et le coeur du quartier. */
+    /** Steps between a breach and the core of the quarter. */
     static final int NEAREST = 28, FARTHEST = 54;
     private static final int SPAWN_EVERY = 12, SHUT_AFTER = 50, FIELD_EVERY = 200;
-    /** Chasse : chemin refait plus souvent, la proie bouge ; un chasseur sans proie en vue depuis ce temps est rapproche par la faille. */
+    /** Hunt: path recomputed more often, the prey moves; a hunter with no prey in sight for this long is brought closer by the rift. */
     private static final int TRACK_EVERY = 60, LOST = 400;
-    /** Autour du dirigeable ; le marche et la carriere en depassent, d'ou {@link #inVillage}. */
+    /** Around the airship; the market and the quarry extend beyond it, hence {@link #inVillage}. */
     private static final double VILLAGE = 125;
     static final int MOST_PLAYERS = 4;
-    /** Monstres en plus : par defenseur au-dela du premier, a l'attaque puis parmi les gardes ; par donjon battu de plus que prevu. */
+    /**
+     * Extra monsters: per defender beyond the first, in the attack then among the guards; per dungeon beaten beyond what was
+     * expected.
+     */
     private static final double PER_PLAYER = 0.5, GUARDS_PER_PLAYER = 0.25, PER_DUNGEON = 0.1;
     private static final TicketType<BlockPos> TICKET = TicketType.create("therift_invasion", BlockPos::compareTo, 60);
 
     private record Arrival(Attacker.Unit unit, boolean carrier, int rift) {
     }
 
-    /** L'attaque en cours ; non sauvegardee : un arret du serveur l'annule. */
+    /** The attack in progress; not saved: stopping the server cancels it. */
     private static final class Attack {
         final Quarter quarter;
         final Attacker attacker;
@@ -107,7 +112,7 @@ public final class Invasion {
         final boolean forced;
         final Set<UUID> defenders = new HashSet<>();
         final Set<UUID> alive = new HashSet<>();
-        /** Chasse : joueurs deja tues ; derniere heure ou chaque chasseur etait pres d'une proie. */
+        /** Hunt: players already killed; last time each hunter was near a prey. */
         final Set<UUID> felled = new HashSet<>();
         final Map<UUID, Long> contact = new HashMap<>();
         final List<InvasionRift> rifts = new ArrayList<>();
@@ -115,13 +120,13 @@ public final class Invasion {
         FlowField field;
         @Nullable
         FlowField fresh;
-        /** Vagues deja lancees. */
+        /** Waves already launched. */
         int wave;
         long nextWave, nextSpawn, plantedAt, announced;
-        /** La breche s'est gonflee pour le prochain monstre. */
+        /** The breach has swollen for the next monster. */
         boolean swollen;
         int deserted;
-        /** Defenseurs actifs et dernier donjon battu, mesures a chaque vague. */
+        /** Active defenders and last dungeon beaten, measured at each wave. */
         int players = 1, progress;
 
         Attack(Quarter quarter, Attacker attacker, long begins, boolean forced, FlowField field) {
@@ -135,7 +140,7 @@ public final class Invasion {
 
     @Nullable
     private static Attack attack;
-    /** Une seule chance par phase sombre. */
+    /** Only one chance per dark phase. */
     private static long rolled = -1;
 
     private Invasion() {
@@ -176,9 +181,9 @@ public final class Invasion {
         });
     }
 
-    // ------------------------------------------------------------------ lu ailleurs
+    // ------------------------------------------------------------------ read elsewhere
 
-    /** Ce quartier rend-il son service ? */
+    /** Does this quarter provide its service? */
     public static boolean isFree(ServerLevel level, String quarter) {
         return !InvasionData.get(level).held.containsKey(quarter);
     }
@@ -194,7 +199,7 @@ public final class Invasion {
             return new District.Status(bare ? District.State.EXPOSED : District.State.TAKEN, hold.attacker, 0, 0, Math.round(hold.life * 100) / 100f, hold.graft, false, 0, rebuilt);
         }
         final Attack a = attack;
-        // la Reine ne vise pas un quartier, mais les joueurs
+        // the Queen does not aim at a quarter, but at the players
         if (a != null && a.quarter == quarter && !a.attacker.hunts()) {
             if (data.planted != null) {
                 return new District.Status(District.State.CAPTURING, a.attacker, a.plantedAt, a.plantedAt + GROWS, 0, data.planted, false, 0, rebuilt);
@@ -209,7 +214,7 @@ public final class Invasion {
         return new District.Status(District.State.CALM, null, 0, 0, 0, quarter.heart(), wait == 0, Math.max(0, wait), rebuilt);
     }
 
-    /** La Reine fait chasser les joueurs : aucun quartier n'est vise. */
+    /** The Queen has the players hunted: no quarter is targeted. */
     public static boolean hunting() {
         return attack != null && attack.attacker.hunts();
     }
@@ -219,7 +224,7 @@ public final class Invasion {
         return role != null && role != Invader.Role.FLEEING;
     }
 
-    /** Quartier vise en ce moment, des l'alerte. */
+    /** Quarter targeted at the moment, from the alert on. */
     @Nullable
     public static Quarter target() {
         return attack == null ? null : attack.quarter;
@@ -248,7 +253,7 @@ public final class Invasion {
         return level.players().stream().filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator() && inVillage(p)).toList();
     }
 
-    // ------------------------------------------------------------------ quand
+    // ------------------------------------------------------------------ when
 
     private static void tick(ServerLevel level) {
         final InvasionData data = InvasionData.get(level);
@@ -263,7 +268,7 @@ public final class Invasion {
             fight(level, data, attack, now);
         } else {
             if (data.planted != null && RiftWorld.settled(level, data.planted.getX() >> 4, data.planted.getZ() >> 4)) {
-                // le serveur s'est arrete en pleine attaque
+                // the server stopped in the middle of an attack
                 removeGraft(level, data);
             }
             if (now % 20 == 0) {
@@ -278,7 +283,9 @@ public final class Invasion {
         District.tick(level);
     }
 
-    /** Invasions coupees dans la configuration, meme en pleine partie : l'attaque s'arrete et les quartiers pris sont rendus, sans recompense. */
+    /**
+     * Invasions turned off in the configuration, even in mid-game: the attack stops and the captured quarters are given back, without reward.
+     */
     private static void peace(ServerLevel level, InvasionData data) {
         if (attack != null) {
             TheRift.LOGGER.info("Invasions desactivees : attaque arretee");
@@ -286,7 +293,7 @@ public final class Invasion {
         }
         for (Map.Entry<String, InvasionData.Hold> e : data.held.entrySet()) {
             final BlockPos graft = e.getValue().graft;
-            // quartier hors de portee : rendu a l'approche d'un joueur
+            // quarter out of range: given back when a player approaches
             if (!e.getValue().freed && RiftWorld.settled(level, graft.getX() >> 4, graft.getZ() >> 4) && level.areEntitiesLoaded(ChunkPos.asLong(graft))) {
                 giveBack(level, data, e.getKey(), e.getValue());
             }
@@ -299,11 +306,11 @@ public final class Invasion {
         }
         final long gap = Math.round(DimensionConfig.INVASION_MINUTES.get() * 1200);
         if (data.last == 0) {
-            // negatif dans un monde jeune ; 0 veut dire jamais vu
+            // negative in a young world; 0 means never seen
             data.last = now - gap + GRACE == 0 ? 1 : now - gap + GRACE;
             data.setDirty();
         }
-        // l'alerte tombe juste avant la phase sombre
+        // the alert falls just before the dark phase
         final int left = RiftPulse.untilChange(level), alert = QuarterServices.works(level, QuarterServices.LOOKOUT) ? WATCHED_ALERT : ALERT;
         final long cycle = Math.floorDiv(RiftPulse.time(level), RiftPulse.PERIOD);
         if (now < data.last + gap || !RiftPulse.lit(level) || left > alert || left < alert / 2 || rolled == cycle) {
@@ -318,17 +325,17 @@ public final class Invasion {
         if (attacker != null && level.random.nextDouble() < DimensionConfig.INVASION_CHANCE.get()) {
             final List<Quarter> free = new ArrayList<>(Quarter.all().stream().filter(q -> isFree(level, q.id()) && (attacker.hunts() ? Town.exposed(level, "gardens") : Town.exposed(level, q.id()))).toList());
             if (attacker.hunts()) {
-                // la ou sont les joueurs
+                // where the players are
                 final BlockPos prey = here.get(level.random.nextInt(here.size())).blockPosition();
                 free.sort(Comparator.comparingDouble(q -> q.heart().distSqr(prey)));
             }
             while (!free.isEmpty() && !begin(level, free.remove(attacker.hunts() ? 0 : level.random.nextInt(free.size())), attacker, left, false)) {
-                // ile pas encore a jour a cet endroit, ou coeur mure : un autre
+                // island not up to date yet at this spot, or core walled in: another one
             }
         }
     }
 
-    /** Lance l'alerte ; faux si l'on ne peut pas venir a pied au coeur du quartier. */
+    /** Starts the alert; false if the core of the quarter cannot be reached on foot. */
     private static boolean begin(ServerLevel level, Quarter quarter, Attacker attacker, int alert, boolean forced) {
         final BlockPos goal = goal(level, quarter);
         if (goal == null) {
@@ -344,15 +351,15 @@ public final class Invasion {
         return true;
     }
 
-    /** Le coeur ; occupe, la place degagee la plus proche. */
+    /** The core; if occupied, the nearest clear place. */
     @Nullable
     private static BlockPos goal(ServerLevel level, Quarter quarter) {
-        // jamais sur un rail ni une plante : la greffe prendrait sa place, et il ne serait pas rendu
+        // never on a rail or a plant: the graft would take its place, and it would not be given back
         final Predicate<BlockPos> fits = p -> FlowField.standable(level, p) && level.getBlockState(p).isAir() && FlowField.roomy(level, p, 400);
         return fits.test(quarter.heart()) ? quarter.heart() : BlockPos.findClosestMatch(quarter.heart(), 6, 3, fits).map(BlockPos::immutable).orElse(null);
     }
 
-    // ------------------------------------------------------------------ l'attaque
+    // ------------------------------------------------------------------ the attack
 
     private static void fight(ServerLevel level, InvasionData data, Attack a, long now) {
         if (now % 20 == 0) {
@@ -369,7 +376,7 @@ public final class Invasion {
         }
         if (now < a.begins) {
             if (!a.forced && now % 20 == 0 && Defenders.ready(level, here).isEmpty() && (a.deserted += 20) > DESERTED / 2) {
-                // parti, entre dans un donjon ou absent de son clavier avant le debut : ce sera pour une autre fois
+                // gone, entered a dungeon or away from the keyboard before the start: another time then
                 cancel(level);
             }
             return;
@@ -420,12 +427,12 @@ public final class Invasion {
         }
     }
 
-    /** Ceux que la Reine fait chasser : ni deja tues, ni a l'abri d'un donjon. */
+    /** Those the Queen has hunted: neither already killed, nor safe in a dungeon. */
     private static List<ServerPlayer> prey(ServerLevel level, Attack a) {
         return defenders(level).stream().filter(p -> !a.felled.contains(p.getUUID()) && !DungeonRules.holds(level, p.blockPosition())).toList();
     }
 
-    /** Chaque chasseur vise la proie la plus proche, meme sans la voir. */
+    /** Each hunter aims at the nearest prey, even without seeing it. */
     private static void hunt(ServerLevel level, Attack a, List<ServerPlayer> prey, long now) {
         a.contact.keySet().retainAll(a.alive);
         for (UUID id : a.alive) {
@@ -434,7 +441,7 @@ public final class Invasion {
             }
             final ServerPlayer nearest = prey.stream().min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
             final LivingEntity target = mob.getTarget();
-            // un joueur deja tue qui revient se battre s'expose de lui-meme
+            // a player already killed who comes back to fight exposes themselves
             if (target == null || !target.isAlive() || a.felled.contains(target.getUUID()) && mob.getLastHurtByMob() != target) {
                 mob.setTarget(nearest);
             }
@@ -450,7 +457,7 @@ public final class Invasion {
         }
     }
 
-    /** Proie perchee ou l'on ne vient pas a pied : une case d'air pres d'elle, d'ou on la voit. */
+    /** Perched prey that cannot be reached on foot: an air cell near them, from which they can be seen. */
     @Nullable
     private static BlockPos aloft(ServerLevel level, ServerPlayer prey) {
         for (int i = 0; i < 24; i++) {
@@ -463,7 +470,7 @@ public final class Invasion {
         return null;
     }
 
-    /** Toutes les proies sont tombees : la Reine a ce qu'elle voulait. */
+    /** All the prey have fallen: the Queen has what she wanted. */
     private static void hunted(ServerLevel level, Attack a) {
         TheRift.LOGGER.info("Chasse finie : {} joueur(s) tue(s)", a.felled.size());
         InvasionMusic.over(level, false);
@@ -479,7 +486,7 @@ public final class Invasion {
         return false;
     }
 
-    /** Les joueurs batissent et creusent pendant l'attaque : le chemin est refait sans cesse. */
+    /** Players build and dig during the attack: the path is recomputed constantly. */
     private static void paths(ServerLevel level, Attack a, List<ServerPlayer> here, long now) {
         if (!a.field.done()) {
             a.field.advance();
@@ -510,7 +517,7 @@ public final class Invasion {
         InvasionMusic.alert(level, a.attacker, a.begins);
     }
 
-    /** Une breche de plus, dans un endroit degage d'ou l'on vient a pied, tournee vers la rue ({@link BreachSite}). */
+    /** One more breach, in a clear spot from which one can come on foot, facing the street ({@link BreachSite}). */
     private static void crack(ServerLevel level, Attack a) {
         final List<Vec3> taken = a.rifts.stream().map(InvasionRift::position).toList();
         BreachSite site = null;
@@ -539,7 +546,7 @@ public final class Invasion {
         }
         a.rifts.forEach(InvasionRift::open);
         final List<Attacker.Unit> units = a.attacker.wave(number);
-        // la toute premiere attaque d'un monde est plus legere
+        // the very first attack of a world is lighter
         final int size = Math.max(2, (int) Math.round(units.size() * (1 + Town.drawn(level)) * (1 + PER_PLAYER * (many - 1)) * (1 + PER_DUNGEON * a.attacker.excess(a.progress))
                 * (InvasionData.get(level).count <= 1 ? 0.7 : 1)));
         final int carriers = many >= 3 ? 2 : 1;
@@ -549,7 +556,7 @@ public final class Invasion {
             given += carrier ? 1 : 0;
             a.arriving.add(new Arrival(unit, carrier, i));
         }
-        // le porteur sort au milieu des siens
+        // the carrier comes out in the middle of its own
         for (int i = 0; !a.attacker.hunts() && i < carriers && a.arriving.size() > 2; i++) {
             a.arriving.addLast(a.arriving.pollFirst());
             if (i == 0) {
@@ -563,7 +570,7 @@ public final class Invasion {
 
     private static void spawn(ServerLevel level, Attack a, long now) {
         if (a.arriving.isEmpty() && now == a.nextSpawn + SHUT_AFTER) {
-            // tous dehors : elles se referment jusqu'a la prochaine vague
+            // all out: they close until the next wave
             a.rifts.forEach(InvasionRift::rest);
         }
         if (a.arriving.isEmpty() || now < a.nextSpawn || a.rifts.isEmpty()) {
@@ -582,7 +589,7 @@ public final class Invasion {
         a.swollen = false;
         a.arriving.poll();
         a.nextSpawn = now + SPAWN_EVERY;
-        // celle qui ne marche pas surgit a portee du coeur
+        // the one that does not walk springs up within reach of the core
         final BlockPos near = next.unit.walks() ? null : a.field.pick(level.random, 6, 14);
         final Mob mob = create(level, next.unit, near == null ? rift.mouth() : Vec3.atBottomCenterOf(near), rift.getYRot());
         if (mob == null) {
@@ -615,13 +622,13 @@ public final class Invasion {
         return mob;
     }
 
-    // ------------------------------------------------------------------ la greffe
+    // ------------------------------------------------------------------ the graft
 
     static BlockState graft(Attacker attacker, GraftBlock.Hold hold) {
         return InvasionContent.GRAFT.get().defaultBlockState().setValue(GraftBlock.KIND, attacker).setValue(GraftBlock.HOLD, hold);
     }
 
-    /** Un porteur a fini de planter ; faux tant qu'un joueur, ou un bloc, est dans la case. */
+    /** A carrier has finished planting; false while a player, or a block, is in the cell. */
     static boolean plant(ServerLevel level, Mob carrier) {
         final Attack a = attack;
         if (a == null) {
@@ -643,7 +650,7 @@ public final class Invasion {
         return true;
     }
 
-    /** La greffe pousse ; vrai si elle vient de prendre le quartier. */
+    /** The graft grows; true if it has just taken the quarter. */
     private static boolean planted(ServerLevel level, InvasionData data, Attack a, long now) {
         final BlockPos at = data.planted;
         if (!level.getBlockState(at).is(InvasionContent.GRAFT.get())) {
@@ -655,7 +662,7 @@ public final class Invasion {
             lose(level, data, a);
             return true;
         }
-        // de plus en plus vite : on entend et on voit de loin qu'il faut venir
+        // faster and faster: it is heard and seen from afar that someone must come
         final int beat = age > GROWS * 2 / 3 ? 10 : age > GROWS / 3 ? 20 : 30;
         if (age % beat == 0) {
             for (int y = 1; y < 14; y += 2) {
@@ -666,7 +673,7 @@ public final class Invasion {
         return false;
     }
 
-    /** Un joueur vient de l'arracher. */
+    /** A player has just torn it out. */
     static void uprooted(ServerLevel level, BlockPos pos) {
         final InvasionData data = InvasionData.get(level);
         burst(level, pos);
@@ -697,9 +704,9 @@ public final class Invasion {
         }
     }
 
-    // ------------------------------------------------------------------ fins
+    // ------------------------------------------------------------------ endings
 
-    /** Referme tout ; la greffe d'un quartier perdu a deja change de statut. */
+    /** Closes everything; the graft of a lost quarter has already changed status. */
     private static void end(ServerLevel level) {
         final Attack a = attack;
         attack = null;
@@ -778,7 +785,7 @@ public final class Invasion {
         Occupation.take(level, quarter, hold);
     }
 
-    /** Le batiment ou l'envahisseur s'installe ; mure ou absent : la place du coeur. */
+    /** The building where the invader settles; walled in or absent: the place of the core. */
     private static BlockPos seat(ServerLevel level, Quarter quarter, BlockPos heart) {
         final Quarter.Stronghold hold = quarter.stronghold();
         if (hold == null || !RiftWorld.here(level, hold.graft()) || !level.getBlockState(hold.graft()).canBeReplaced()) {
@@ -790,7 +797,7 @@ public final class Invasion {
         return hold.graft();
     }
 
-    /** Retire la greffe et ses gardes, puis laisse le decor revenir ; ni annonce ni recompense. */
+    /** Removes the graft and its guards, then lets the decor come back; no announcement or reward. */
     private static void giveBack(ServerLevel level, InvasionData data, String id, InvasionData.Hold hold) {
         if (level.getBlockState(hold.graft).is(InvasionContent.GRAFT.get())) {
             level.setBlock(hold.graft, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
@@ -834,9 +841,12 @@ public final class Invasion {
         });
     }
 
-    // ------------------------------------------------------------------ divers
+    // ------------------------------------------------------------------ miscellaneous
 
-    /** Le decor pousse autour d'eux : ni un mur ni une chute ne doit tuer un garde, et surtout pas le chef, a la place des joueurs. */
+    /**
+     * The decor grows around them: neither a wall nor a fall must kill a guard, and above all not the chief, in place of the
+     * players.
+     */
     private static void onHurt(LivingIncomingDamageEvent event) {
         if (Invader.role(event.getEntity()) != null && (event.getSource().is(DamageTypes.IN_WALL) || event.getSource().is(DamageTypes.CRAMMING) || event.getSource().is(DamageTypes.FALL))) {
             event.setCanceled(true);
@@ -852,13 +862,14 @@ public final class Invasion {
             return;
         }
         if (role != Invader.Role.GUARD && role != Invader.Role.LEADER) {
-            // reste d'une attaque terminee ; un envahisseur de l'attaque en cours, lui, retrouve ses buts
+            // left over from a finished attack; an invader of the current attack, on the other hand, gets its goals
+            // back
             if (attack == null || !attack.alive.contains(mob.getUUID())) {
                 event.setCanceled(true);
                 return;
             }
         } else if (InvasionData.get(level).held.entrySet().stream().noneMatch(e -> !e.getValue().freed && Invader.belongs(mob, e.getKey()))) {
-            // son quartier a ete rendu pendant qu'il etait hors de portee
+            // its quarter was given back while it was out of range
             event.setCanceled(true);
             return;
         }
@@ -873,7 +884,7 @@ public final class Invasion {
         level.playSound(null, at, sound, SoundSource.HOSTILE, volume, pitch);
     }
 
-    // ------------------------------------------------------------------ commandes
+    // ------------------------------------------------------------------ commands
 
     static String status(ServerLevel level) {
         final InvasionData data = InvasionData.get(level);
@@ -897,7 +908,7 @@ public final class Invasion {
         return out.toString();
     }
 
-    /** Pourquoi la commande est refusee, ou {@code null}. */
+    /** Why the command is refused, or {@code null}. */
     @Nullable
     private static String refusal(ServerLevel level, Quarter quarter) {
         if (!DimensionConfig.INVASION_ENABLED.get()) {
@@ -957,7 +968,7 @@ public final class Invasion {
         return true;
     }
 
-    /** Tout rendre et tout oublier. */
+    /** Give everything back and forget everything. */
     public static void reset(ServerLevel level) {
         end(level);
         InvasionMusic.stop(level);

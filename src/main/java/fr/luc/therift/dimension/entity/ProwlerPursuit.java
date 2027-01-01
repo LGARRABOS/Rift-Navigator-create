@@ -1,6 +1,6 @@
 package fr.luc.therift.dimension.entity;
 
-/** Approche lente de loin, course de pres ; marge pour stabiliser le changement d'allure. */
+/** Slow approach from afar, running up close; margin to stabilise the change of pace. */
 final class ProwlerPursuit {
     static final double DETECTION_RANGE = 64;
     private static final double RUN_RANGE = 24;

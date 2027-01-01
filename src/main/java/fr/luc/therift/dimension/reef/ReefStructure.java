@@ -25,7 +25,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
-/** Donjon des recifs en structure ({@code /locate structure therift:reef_dungeon}) : chaque tronçon recopie sa part de {@link ReefDungeon#plan}. */
+/** Reef dungeon as a structure ({@code /locate structure therift:reef_dungeon}): each chunk copies its share of {@link ReefDungeon#plan}. */
 public final class ReefStructure extends Structure {
     public static final MapCodec<ReefStructure> CODEC = simpleCodec(ReefStructure::new);
 
@@ -77,7 +77,7 @@ public final class ReefStructure extends Structure {
         }
     }
 
-    /** Recopie la part du plan comprise dans {@code box}. */
+    /** Copies the share of the plan contained in {@code box}. */
     static void paste(WorldGenLevel level, ReefSite site, BoundingBox box, int flags) {
         final ReefPlan plan = ReefDungeon.plan(site);
         final BlockState[] states = new BlockState[plan.paletteSize()];

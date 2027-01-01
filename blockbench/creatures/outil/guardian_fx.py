@@ -1,17 +1,17 @@
-"""Effets du premier Gardien sylvestre (26 décembre 2026, commande du fil des donjons, accord de Luc).
+"""Effects of the first Sylvan Guardian (26 December 2026, ordered by the dungeons thread, agreed by Luc).
 
-    python3 guardian_fx.py [racine du dépôt]      (par défaut ../../.. : la racine du dépôt)
+    python3 guardian_fx.py [repository root]      (default ../../..: the repository root)
 
-Écrit :
+Writes:
   blockbench/creatures/guardian_boulder.bbmodel (+ textures/guardian_boulder(_glow).png, .animations.json)
-  blockbench/dungeons/effets_boss/particle/<nom>_<n>.png   crystal_shard, bark_chip, sap_glow, rift_dust_puff, heart_flare
-  blockbench/dungeons/effets_boss/effect/crystal_wave.png  (64 x 48, 4 images empilées, raccordable à gauche et à droite)
-  blockbench/dungeons/effets_boss/effect/crystal_shell.png (64 x 64, raccordable, facettes claires sur fond noir, additif)
-  blockbench/dungeons/effets_boss/planches/*.png           planches pour Luc (souffle, rocher, éclats, charge, particules)
+  blockbench/dungeons/effets_boss/particle/<name>_<n>.png   crystal_shard, bark_chip, sap_glow, rift_dust_puff, heart_flare
+  blockbench/dungeons/effets_boss/effect/crystal_wave.png  (64 x 48, 4 stacked frames, tileable left and right)
+  blockbench/dungeons/effets_boss/effect/crystal_shell.png (64 x 64, tileable, light facets on a black background, additive)
+  blockbench/dungeons/effets_boss/planches/*.png           sheets for Luc (blast, boulder, shards, charge, particles)
 
-crystal_shard, sap_glow et heart_flare sont rose très pâle, presque blanc : le jeu les teinte (rose pour ce Gardien,
-bleu électrique pour le second). Pixel art : quelques teintes franches, aucun dégradé lissé, alpha 0 ou 255
-(sauf la poussière et l'éclat, en paliers).
+crystal_shard, sap_glow and heart_flare are very pale pink, almost white: the game tints them (pink for this Guardian,
+electric blue for the second). Pixel art: a few solid shades, no smoothed gradient, alpha 0 or 255
+(except the dust and the flare, in steps).
 """
 import math, os, random, sys
 import numpy as np
@@ -21,19 +21,19 @@ from bbent import Model
 import guardian as G
 import guardian_moves as M
 
-# palette de la pierre du donjon de la forêt (textures_v3)
+# palette of the forest dungeon stone (textures_v3)
 SL, S1, S2, S3, SD = (149, 156, 141), (122, 132, 125), (98, 108, 112), (76, 85, 93), (57, 64, 73)
 ROOT, ROOTL, ROOTD = (106, 97, 91), (130, 118, 104), (56, 51, 59)
 MOSS = (70, 130, 80)
 PINK, PINKL, PINKW, PINKD = (236, 120, 200), (255, 180, 232), (255, 236, 250), (170, 70, 150)
-# teintes pâles à teindre
+# pale shades to be tinted
 PW, PL, PM, PD = (255, 255, 255), (255, 238, 250), (240, 206, 232), (206, 160, 198)
 
 
-# =========================================================================== rocher
+# =========================================================================== boulder
 def stone_paint(rng, w, h, n_cracks=2, moss=3):
     out = []
-    # joints de briques : rangs de 5 px, joints verticaux décalés
+    # brick joints: rows of 5 px, staggered vertical joints
     for y in range(4, h, 5):
         out.append((0, y, w, 1, SD))
     for r, y0 in enumerate(range(0, h, 5)):
@@ -56,7 +56,7 @@ def stone_paint(rng, w, h, n_cracks=2, moss=3):
 def boulder():
     m = Model("guardian_boulder")
     rng = random.Random(1508)
-    # pivot au centre : le rocher tourne sur lui-même en vol (centre à 12 px au-dessus de l'origine)
+    # pivot at the centre: the boulder spins on itself in flight (centre 12 px above the origin)
     root = m.bone("boulder", (0, 12, 0))
 
     def stone(bone, frm, size, col=S2, moss=3):
@@ -65,7 +65,7 @@ def boulder():
                   paint={"north": stone_paint(rng, w, h, 2, moss), "south": stone_paint(rng, w, h, 2, moss),
                          "east": stone_paint(rng, d, h, 1, moss), "west": stone_paint(rng, d, h, 1, moss),
                          "up": stone_paint(rng, w, d, 1, moss + 3), "down": stone_paint(rng, w, d, 2, 0)})
-    # bloc arrondi : cœur de 18 px et six pans de 14 px qui débordent de 2 px, coins cassés
+    # rounded block: core of 18 px and six faces of 14 px sticking out by 2 px, broken corners
     stone(root, (-9, 3, -9), (18, 18, 18))
     stone(root, (-7, 21, -7), (14, 2, 13), S1, moss=6)
     stone(root, (-6, 1, -7), (13, 2, 14), S3, moss=0)
@@ -75,10 +75,10 @@ def boulder():
     stone(root, (-6, 4, 9), (13, 14, 2), S3)
     stone(root, (4, 15, -10), (6, 7, 4), S2, moss=1)
     stone(root, (-10, 14, 3), (5, 6, 6), S2, moss=1)
-    # éclat arraché : face cassée plus claire, terre accrochée dessous
+    # torn shard: lighter broken face, earth clinging underneath
     root.cube((2, 13, -11.5), (6, 5, 1), SL, name="fresh_break", var=0.06, speck=(S1, 0.3))
     root.cube((-5, 0.5, -5), (10, 1, 9), (92, 70, 58), name="earth", var=0.1, speck=(ROOTD, 0.3))
-    # racines arrachées avec le bloc : courtes, tordues, et enroulées sur les flancs
+    # roots torn out with the block: short, twisted, and wound around the sides
     roots = root.bone("roots", (0, 2, 0))
     for (x, z, L, rx, rz) in [(-4, -3, 6, 30, 40), (3, 4, 5, -40, -25), (5, -5, 7, 45, -50)]:
         rb = roots.bone("root", (x, 2, z), (rx, 0, rz))
@@ -89,7 +89,7 @@ def boulder():
     for (frm, size) in [((-11.5, 4, -7), (1, 1, 13)), ((-11.5, 4, 5), (1, 14, 1)), ((9.5, 15, -6), (1, 1, 12)),
                         ((-8, 23, 5), (15, 1, 1)), ((3, 1, -8), (1, 1, 12))]:
         roots.cube(frm, size, ROOT, name="root_wrap", var=0.08, speck=(ROOTL, 0.3))
-    # cristaux roses incrustés, qui dépassent de biais
+    # embedded pink crystals, sticking out at an angle
     cr = root.bone("crystals", (0, 12, 0))
     for k, (pos, rot, h) in enumerate([((-10, 15, -3), (0, 0, 52), 7), ((6, 21, 4), (-30, 0, -20), 8),
                                        ((3, 9, -10), (-58, 0, 10), 6), ((10, 8, 6), (10, 0, -60), 5),
@@ -99,7 +99,7 @@ def boulder():
         b.cube((x - 1.5, y - 2, z - 1.5), (3, h, 3), PINK, name="crystal", glow=True, grad=PINKW, var=0.04,
                paint={"north": [(1, 0, 1, h - 1, PINKL, True)], "east": [(0, h - 1, 3, 1, PINKD, True)]})
         b.cube((x - 0.5, y - 2 + h, z - 0.5), (1, 2, 1), PINKW, name="crystal_tip", glow=True)
-    # veines roses dans les fissures (lueur)
+    # pink veins in the cracks (glow)
     root.cube((-10.2, 11, -10.2), (8, 1, 0), PINKL, name="vein", glow=True)
     root.cube((2, 4, 10.2), (1, 9, 0), PINKL, name="vein", glow=True)
     return m
@@ -109,10 +109,10 @@ def boulder_anims():
     K = G.K
     return {"spin": dict(length=1.0, loop="loop", tracks={
         "boulder": {"rot": [K(0), K(0.25, -90, 20, 0), K(0.5, -180, 40, 0), K(0.75, -270, 60, 0), K(1.0, -360, 80, 0)]}})}
-# le serveur peut aussi tourner le modèle lui-même ; « spin » ne sert que d'exemple et d'aperçu
+# the server can also turn the model itself; "spin" is only an example and a preview
 
 
-# =========================================================================== particules
+# =========================================================================== particles
 def sprite(rows, pal):
     h, w = len(rows), len(rows[0])
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -146,7 +146,7 @@ SAP = [
 
 
 def dust_puff(frame, n=6, size=16):
-    """Bouffée violet et brun : apparition, gonflement, dispersion (alpha par paliers)."""
+    """Violet and brown puff: appears, swells, disperses (alpha in steps)."""
     rng = random.Random(40 + 0 * frame)
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     VIO, VIOL, VIOD = (118, 84, 160), (156, 122, 196), (78, 56, 110)
@@ -175,7 +175,7 @@ def dust_puff(frame, n=6, size=16):
 
 
 def heart_flare(frame, size=32):
-    """Éclat du cœur : point qui jaillit, rayons en croix et en X, puis s'éteint. Paliers francs."""
+    """Flare of the heart: point that bursts out, rays in a cross and an X, then goes out. Clear steps."""
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     px = im.load()
     c = size / 2 - 0.5
@@ -202,10 +202,10 @@ def heart_flare(frame, size=32):
     return im
 
 
-# =========================================================================== textures d'effet
+# =========================================================================== effect textures
 def crystal_wave():
-    """Crête de cristal vue de face, 64 x 48, raccordable en largeur ; 4 images empilées (la crête monte, scintille).
-    Deux rangs de pointes facettées (arrière plus sombre et plus haut, avant plus clair), bas plein de 14 px."""
+    """Crystal crest seen from the front, 64 x 48, tileable in width; 4 stacked frames (the crest rises, sparkles).
+    Two rows of faceted points (back one darker and higher, front one lighter), solid bottom of 14 px."""
     W, H, BASE = 64, 48, 14
     rng = random.Random(77)
 
@@ -218,7 +218,7 @@ def crystal_wave():
         return out
     back = row(0, 9, 15, 26, 34)
     front = row(0, 7, 12, 12, 22)
-    BACK = [(96, 30, 92), (150, 52, 138), (190, 82, 172)]   # ombre, côté, arête
+    BACK = [(96, 30, 92), (150, 52, 138), (190, 82, 172)]   # shadow, side, edge
     FRONT = [(196, 82, 172), PINK, PINKL, PINKW]
     sheet = Image.new("RGBA", (W, H * 4), (0, 0, 0, 0))
     for f in range(4):
@@ -250,7 +250,7 @@ def crystal_wave():
                         else:
                             c = pal[0] if abs(d) > hw * 0.55 else pal[1]
                     px[xx, yy] = c + (255,)
-        # bas plein : cristal massif et éclats de sol (raccordable : motif de période 64)
+        # solid bottom: massive crystal and ground shards (tileable: pattern of period 64)
         for yy in range(H - BASE, H):
             for xx in range(W):
                 k = (xx * 5 + (yy - H + BASE) * 3) % 13
@@ -273,7 +273,7 @@ def crystal_wave():
 
 
 def crystal_shell():
-    """Coque de cristal 64 x 64 raccordable : cellules de Voronoï sur un tore, arêtes claires, fond noir (additif)."""
+    """Tileable 64 x 64 crystal shell: Voronoi cells on a torus, light edges, black background (additive)."""
     S = 64
     rng = random.Random(9)
     pts = [(rng.uniform(0, S), rng.uniform(0, S)) for _ in range(14)]
@@ -303,9 +303,9 @@ def crystal_shell():
     return im
 
 
-# =========================================================================== aide aux planches : effets en 3D
+# =========================================================================== help for the sheets: 3D effects
 class FX:
-    """Petits cubes d'effet rendus avec le Gardien (repères de bbent), placés en coordonnées du monde (px)."""
+    """Small effect cubes rendered with the Guardian (bbent frames), placed in world coordinates (px)."""
 
     def __init__(self):
         self.m = Model("_fx")
@@ -380,7 +380,7 @@ def placed_boulder(center, rot=(0, 0, 0), on_top=False):
     return b
 
 
-# =========================================================================== planches
+# =========================================================================== sheets
 def font(size, bold=False):
     return G.font(size, bold)
 
@@ -400,7 +400,7 @@ def overlay(im, g, top, yaw, pitch, S):
     mx, my = screen_min([g] + g.refs, yaw, pitch)
     bx, by = screen_min([top], yaw, pitch)
     t = bbent.render(top, yaw, pitch, S, refs=False)
-    # contour clair pour le détacher du Gardien
+    # light outline to make it stand out from the Guardian
     a = t.split()[3].point(lambda v: 255 if v > 40 else 0)
     from PIL import ImageFilter
     ring = Image.new("RGBA", t.size, (255, 200, 240, 0))
@@ -424,7 +424,7 @@ def board(cells, title, subtitle, path, cols=None, S=2.0, yaw=35, pitch=18, gkw=
         tops = [r for r in refs if getattr(r, "on_top", False)]
         g.refs = refs
         im = bbent.render(g, yaw, pitch, S, refs=True)
-        for r in tops:   # rocher redessiné par-dessus (caché par les bras et la couronne sinon), même projection
+        for r in tops:   # boulder drawn again on top (otherwise hidden by the arms and the crown), same projection
             im = overlay(im, g, r, yaw, pitch, S)
         if base is not None:
             G.unpose(g, base)
@@ -453,7 +453,7 @@ def boards(out):
     OLD = GG.anim_defs()
     os.makedirs(out, exist_ok=True)
 
-    # ---------------- rocher
+    # ---------------- boulder
     def hurl_fx(t):
         def f(g):
             fx = FX(); refs = []
@@ -468,7 +468,7 @@ def boards(out):
                 puff(fx, (mid[0], 2, mid[2]), 8, 14, random.Random(4))
                 chips(fx, (mid[0], 10, mid[2]), 8, 16)
                 for k in range(6):
-                    fx.box((mid[0] + (k - 3) * 5, 0.5, mid[2] + (k % 2) * 4), (4, 2, 4), SD)  # trou dans le sol
+                    fx.box((mid[0] + (k - 3) * 5, 0.5, mid[2] + (k % 2) * 4), (4, 2, 4), SD)  # hole in the ground
             elif t < 1.0:
                 refs.append(placed_boulder(mid, (0, 25, 10), True))
             elif t < 1.2:
@@ -479,7 +479,7 @@ def boards(out):
                 refs.append(placed_boulder(np.array([0, 70, -96]), (-160, 60, 0)))
                 for k in range(7):
                     fx.box((0, 70 + k * 5, -96 + 12 + k * 9), (3, 3, 3), (156, 122, 196) if k % 2 else (112, 88, 72))
-                # cercle rose d'impact au sol
+                # pink impact circle on the ground
                 for a in range(0, 360, 12):
                     fx.box((24 * math.cos(math.radians(a)), 0.4, -150 + 24 * math.sin(math.radians(a))), (3, 1, 3), PINKL, glow=True)
             refs.append(fx.done())
@@ -493,7 +493,7 @@ def boards(out):
           "Rocher (hurl, 2 s)", "Il arrache un bloc du sol et le lance par-dessus sa tête. Le rocher tourne en vol.",
           os.path.join(out, "planche_rocher.png"), S=1.7, yaw=52, pitch=12, gkw=dict(radius_tiles=3, cz=-48))
 
-    # ---------------- éclats
+    # ---------------- shards
     def volley_fx(t, fans=()):
         def f(g):
             fx = FX()
@@ -530,7 +530,7 @@ def boards(out):
           "Éclats (volley, 2,4 s)", "De loin : trois éventails d'éclats de cristal, partis à 2,2 blocs devant lui, à hauteur du cœur.",
           os.path.join(out, "planche_eclats.png"), S=1.9, yaw=55, gkw=dict(radius_tiles=2, cz=-32))
 
-    # ---------------- souffle
+    # ---------------- blast
     def gather_fx(t):
         def f(g):
             fx = FX()
@@ -598,7 +598,7 @@ def boards(out):
           "Charge (charge_start, 1 s, puis charge)", "Il gratte le sol deux fois, tête baissée, puis fonce. Dans un pilier debout : il se fissure.",
           os.path.join(out, "planche_charge.png"), S=1.9, yaw=75, pitch=14)
 
-    # ---------------- enraciné et rocher seul
+    # ---------------- rooted and boulder alone
     def rooted_fx(g):
         fx = FX()
         for p in (fist_world(g, "left"), fist_world(g, "right")):
@@ -635,11 +635,11 @@ def particles_board(part_dir, eff_dir, out):
         d.text((24, y), label, font=font(18, True), fill=(255, 255, 255))
         x = 24
         for i, im in enumerate(ims):
-            # damier sombre derrière pour voir la transparence
+            # dark checkerboard behind to see the transparency
             d.rectangle((x - 4, y + 30, x + im.width + 4, y + 34 + im.height), fill=(40, 28, 70))
             bg.alpha_composite(im, (x, y + 32))
             x += im.width + 24
-        # même chose teintée rose
+        # same thing tinted pink
         if n in ("crystal_shard", "sap_glow", "heart_flare"):
             x += 30
             for im in ims[:3]:
@@ -675,7 +675,7 @@ def main():
     part, eff, pl = os.path.join(fxd, "particle"), os.path.join(fxd, "effect"), os.path.join(fxd, "planches")
     for d in (part, eff, pl, os.path.join(cre, "renders")):
         os.makedirs(d, exist_ok=True)
-    # rocher
+    # boulder
     b = boulder()
     b.save(cre)
     G.inject(os.path.join(cre, "guardian_boulder.bbmodel"), "guardian_boulder", boulder_anims())
@@ -684,7 +684,7 @@ def main():
     bbent.sheet(b, "Rocher du Gardien", f"Projectile · environ 1,5 bloc · {len(b.cubes)} cubes · texture {b.tw} x {b.th}",
                 os.path.join(cre, "renders", "guardian_boulder.png"), S=12,
                 views=((35, 26), (-145, 26), (90, -40), (0, 80)))
-    # particules
+    # particles
     for i, r in enumerate(SHARDS):
         sprite(r, PALE).save(os.path.join(part, f"crystal_shard_{i}.png"))
     for i, r in enumerate(CHIPS):

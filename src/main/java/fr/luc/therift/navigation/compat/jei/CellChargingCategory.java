@@ -15,8 +15,8 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * Categorie JEI « Chargeur de cellules » : cellule vide + poussiere de faille -> cellule pleine, avec la duree et le
- * stress a la vitesse de reference. Le bloc du chargeur est le catalyseur (enregistre dans {@link RiftJeiPlugin}).
+ * JEI category "Cell charger": empty cell + rift dust -> full cell, with the time and the stress at the reference
+ * speed. The charger's block is the catalyst (registered in {@link RiftJeiPlugin}).
  */
 public class CellChargingCategory implements IRecipeCategory<CellChargingRecipe> {
 
@@ -79,7 +79,7 @@ public class CellChargingCategory implements IRecipeCategory<CellChargingRecipe>
                 .setTextAlignment(HorizontalAlignment.CENTER);
     }
 
-    /** Nombre sans decimales inutiles (10 ; 1,25 ; 40). */
+    /** Number without needless decimals (10 ; 1.25 ; 40). */
     private static String format(double value) {
         if (value == Math.rint(value)) {
             return Long.toString((long) value);

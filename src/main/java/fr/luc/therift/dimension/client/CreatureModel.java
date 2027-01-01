@@ -16,12 +16,12 @@ import net.minecraft.world.entity.Mob;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Modele d'une creature : os generes ({@link CreatureMeshes}) remis a leur pose de repos a chaque image, puis animes par
- * une fonction de {@link CreatureAnimations}.
+ * Model of a creature: generated bones ({@link CreatureMeshes}) reset to their rest pose every frame, then animated by a
+ * function of {@link CreatureAnimations}.
  */
 final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
 
-    /** Ce qu'une animation peut lire, et de quoi bouger les os par leur nom (un os absent est ignore). */
+    /** What an animation can read, and the means to move bones by name (a missing bone is ignored). */
     static final class Pose {
         private final ModelPart root;
         private final HierarchicalModel<?> model;
@@ -31,17 +31,17 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
         private final Map<String, ModelPart> parts = new HashMap<>();
         private final Map<Mob, DistanceWalkCycle> walkCycles = new java.util.WeakHashMap<>();
         private final Map<Mob, AttackClipClock> attackClocks = new java.util.WeakHashMap<>();
-        /** Marche : position et ampleur du pas. */
+        /** Walk: position and amplitude of the step. */
         float step, stride;
-        /** Age en ticks, avec la fraction de l'image. */
+        /** Age in ticks, with the frame fraction. */
         float age;
-        /** Tete par rapport au corps, en radians. */
+        /** Head relative to the body, in radians. */
         float headYaw, headPitch;
-        /** Coup porte, de 0 a 1. */
+        /** Blow struck, from 0 to 1. */
         float attack;
-        /** Opacite du corps (le calque lumineux reste entier) ; 0 : rien n'est dessine. */
+        /** Opacity of the body (the glowing layer stays whole); 0: nothing is drawn. */
         float alpha;
-        /** Fraction de tick de l'image. */
+        /** Tick fraction of the frame. */
         float partial;
 
         Pose(ModelPart root, HierarchicalModel<?> model) {
@@ -49,7 +49,7 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             this.model = model;
         }
 
-        /** Horloge relative a l'action, independante pour chaque entite rendue. */
+        /** Clock relative to the action, independent for each rendered entity. */
         private final Map<java.util.UUID, ActionClock> actionClocks = new java.util.LinkedHashMap<>(16, 0.75f, true) {
             @Override
             protected boolean removeEldestEntry(Map.Entry<java.util.UUID, ActionClock> entry) {
@@ -74,7 +74,7 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             }
         }
 
-        /** Clip de Blockbench ({@link CreatureClips}) ; os trouves par {@link #part}, « root » compris. */
+        /** Blockbench clip ({@link CreatureClips}); bones found by {@link #part}, "root" included. */
         void clip(@Nullable AnimationDefinition clip, float ticks, float weight) {
             if (clip != null && weight > 0) {
                 CreatureClips.apply(clip, ticks, weight, this::part, animationVector);
@@ -94,7 +94,7 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
                     .update(entityAge, attack, clip.lengthInSeconds() * 20);
         }
 
-        /** Remplace temporairement les os du clip au lieu d'additionner deux poses de machoire. */
+        /** Temporarily replaces the clip's bones instead of adding up two jaw poses. */
         void playOverride(AnimationDefinition clip, float ticks, float weight) {
             if (weight <= 0) {
                 return;
@@ -148,7 +148,7 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             }
         }
 
-        /** Battement symetrique d'une paire d'os {@code <nom>_left} et {@code <nom>_right}. */
+        /** Symmetric beat of a pair of bones {@code <name>_left} and {@code <name>_right}. */
         void pair(String name, float x, float y, float z) {
             rot(name + "_left", x, y, z);
             rot(name + "_right", x, -y, -z);
@@ -161,7 +161,7 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
             }
         }
 
-        /** Quatre pattes au trot : diagonales ensemble. */
+        /** Four legs trotting: diagonals together. */
         void walk(float reach) {
             final float swing = Mth.cos(step * 0.6662f) * reach * stride;
             rot("leg_front_left", swing, 0, 0);
@@ -184,7 +184,7 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
     private final Animation<? super T> animation;
 
     CreatureModel(ModelPart root, Animation<? super T> animation) {
-        // faces arriere cachees : une nageoire ou une aile plate (cube d'epaisseur 0) a deux faces au meme endroit, qui clignotaient sans ca
+        // back faces culled: a flat fin or wing (cube of thickness 0) has two faces in the same place, which flickered without this
         super(RenderType::entityTranslucentCull);
         this.root = root;
         this.animation = animation;
@@ -208,7 +208,7 @@ final class CreatureModel<T extends Mob> extends HierarchicalModel<T> {
         pose.currentEntity = entity;
         pose.entityAge = age;
         pose.stride = stride;
-        pose.age = age + (entity.getId() % 64) * 7; // une nuee ne bat pas des ailes d'un seul coup
+        pose.age = age + (entity.getId() % 64) * 7; // a swarm does not flap its wings all at once
         pose.headYaw = headYaw * Mth.DEG_TO_RAD;
         pose.headPitch = headPitch * Mth.DEG_TO_RAD;
         pose.attack = attackTime;

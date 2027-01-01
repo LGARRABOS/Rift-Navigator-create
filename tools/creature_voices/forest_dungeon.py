@@ -1,5 +1,5 @@
-"""Sons du donjon de la foret petrifiee et du Gardien sylvestre (synthese numpy, doux pour l'oreille).
-Usage : python forest.py <dossier> [--ogg]  (sinon WAV pour la planche)"""
+"""Sounds of the petrified forest dungeon and the Sylvan Guardian (numpy synthesis, soft on the ear).
+Usage: python forest.py <folder> [--ogg]  (otherwise WAV for the sheet)"""
 import os, sys, numpy as np
 import ms, vc
 from ms import SR, T, osc, lerp_curve, env_ad, noise, lp, hp, bp, at, thump, pad
@@ -10,7 +10,7 @@ def sound(part, name, variants=1, loop=False):
     return deco
 
 def creak(dur, rng, f0=55, f1=40, rough=0.6):
-    """Grincement de bois : impulsions irregulieres (frottement), filtrees en resonances de bois."""
+    """Creaking of wood: irregular pulses (friction), filtered into wood resonances."""
     n = int(dur * SR)
     f = lerp_curve([(0, f0), (dur, f1)], n) * (1 + 0.15 * np.sin(np.cumsum(2 * np.pi * rng.uniform(2, 5) / SR * np.ones(n))))
     ph = np.cumsum(f / SR)
@@ -46,7 +46,7 @@ def breath(dur, rng, inhale=True, fc=700):
     x = noise(dur, lambda t, f: bp(f, fc * (1.15 if inhale else 0.85) ** (t / dur), 1.3) * lp(f, 1600, 2), rng)
     return x * e
 
-# ------------------------------------------------------------------ Gardien
+# ------------------------------------------------------------------ Guardian
 
 @sound("guardian", "idle", 3)
 def idle(rng):
@@ -141,7 +141,7 @@ def death(rng):
     return at(g, 0, n) * 0.9 + at(c, 0.3, n) + at(k, 0.5, n) + at(rumble(5.0, rng, 80), 1.0, n) * 0.5 \
         + at(fall, 3.4, n) + at(shatter, 3.6, n) + at(fade_hum, 3.8, n)
 
-# ------------------------------------------------------------------ donjon
+# ------------------------------------------------------------------ dungeon
 
 @sound("dungeon", "mechanism_insert", 2)
 def mechanism_insert(rng):

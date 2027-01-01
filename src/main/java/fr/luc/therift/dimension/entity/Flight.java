@@ -9,18 +9,21 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Aides communes aux creatures volantes et marcheuses de The Rift : trouver le sol, ne pas finir dans le vide. */
+/** Shared helpers for the flying and walking creatures of The Rift: find the ground, do not end up in the void. */
 public final class Flight {
-    /** Pas de sol sous ce point, dans la profondeur cherchee. */
+    /** No ground under this point, within the depth searched. */
     public static final int NONE = Integer.MIN_VALUE;
 
     private Flight() {
     }
 
-    /** Hauteur du dessus du premier bloc solide (ou de l'eau) sous le point, sur {@code depth} blocs ; {@link #NONE} sinon. */
+    /**
+     * Height of the top of the first solid block (or of the water) under the point, over {@code depth} blocks; {@link
+     * #NONE} otherwise.
+     */
     public static int floor(Level level, double x, double y, double z, int depth) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(Mth.floor(x), Mth.floor(y), Mth.floor(z));
-        // un troncon seulement demande compterait comme present, et le lire figerait le serveur jusqu'a sa generation
+        // a chunk merely requested would count as present, and reading it would freeze the server until it is generated
         if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) {
             return NONE;
         }
@@ -36,8 +39,8 @@ public final class Flight {
     }
 
     /**
-     * Recul des volantes : juste apres un coup, l'elan recu les emporte (il faiblit comme dans l'air) et elles ne pilotent
-     * plus ; sinon leur vol l'effacerait aussitot.
+     * Knockback of flyers: right after a hit, the momentum received carries them away (it fades as in air) and they no
+     * longer steer; otherwise their flight would cancel it at once.
      */
     static boolean thrownBack(Mob mob) {
         if (mob.hurtTime <= 2) {
@@ -47,7 +50,7 @@ public final class Flight {
         return true;
     }
 
-    /** Trajet libre, en ligne droite, jusqu'a ce point ? */
+    /** Clear path, in a straight line, to this point? */
     public static boolean clear(Mob mob, Vec3 to) {
         final Vec3 from = mob.position().add(0, mob.getBbHeight() / 2, 0);
         return mob.level().clip(new ClipContext(from, to.add(0, mob.getBbHeight() / 2, 0), ClipContext.Block.COLLIDER,
@@ -55,9 +58,9 @@ public final class Flight {
     }
 
     /**
-     * But de vol au hasard : a {@code range} blocs au plus, entre {@code low} et {@code high} blocs au-dessus d'un sol.
-     *
-     * @param around centre des tirages (la nuee reste groupee autour)
+     * Random flight goal: at most {@code range} blocks away, between {@code low} and {@code high} blocks above a
+     * ground.
+     * @param around centre of the draws (the swarm stays grouped around it)
      */
     @Nullable
     public static Vec3 pick(Mob mob, Vec3 around, double range, double low, double high) {
@@ -80,8 +83,8 @@ public final class Flight {
     }
 
     /**
-     * Garde-fou des marcheuses : au bord d'un vide de plus de {@code drop} blocs, le deplacement est arrete, sauf si un
-     * coup vient de la pousser (un joueur peut toujours la faire tomber).
+     * Edge guard for walkers: at the edge of a void more than {@code drop} blocks deep, movement is stopped, unless a
+     * hit has just pushed the creature (a player can always knock it off).
      */
     static Vec3 holdEdge(Mob mob, Vec3 motion, int drop) {
         if (mob.level().isClientSide || !mob.onGround() || mob.hurtTime > 0 || motion.y > 0.05
@@ -94,7 +97,7 @@ public final class Flight {
     }
 
     private static boolean holds(Mob mob, double dx, double dz, int drop) {
-        // le centre doit garder du sol dessous ; la moitie du corps peut depasser
+        // the centre must keep ground beneath it; half the body may overhang
         final double x = mob.getX() + dx * 2, z = mob.getZ() + dz * 2;
         return floor(mob.level(), x, mob.getY() + 0.2, z, drop + 1) != NONE
                 || floor(mob.level(), mob.getX(), mob.getY() + 0.2, mob.getZ(), drop + 1) == NONE;

@@ -19,16 +19,15 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Compat CC: Tweaked (optionnelle). Seule porte d'entree : {@link #init}, appelee par {@code TheRift} seulement
- * si le mod {@code computercraft} est charge ; aucune classe hors de ce package ne reference CC: Tweaked.
- * <p>
- * Peripheriques : console ({@code rift_console}), generateur ({@code rift_generator}), ancres
- * ({@code rift_anchor}) et palier de volant ({@code flywheel_bearing}). Evenement {@code rift_jump} envoye aux
- * ordinateurs relies a la console d'un vaisseau qui vient de sauter. Voir {@code docs/computercraft.md}.
+ * CC: Tweaked compat (optional). Only entry point: {@link #init}, called by {@code TheRift} only if the mod {@code
+ * computercraft} is loaded; no class outside this package references CC: Tweaked.
+ * <p> Peripherals: console ({@code rift_console}), generator ({@code rift_generator}), anchors ({@code rift_anchor})
+ * and flywheel bearing ({@code flywheel_bearing}). Event {@code rift_jump} sent to the computers connected to the
+ * console of a ship that has just jumped. See {@code docs/computercraft.md}.
  */
 public final class RiftComputerCraft {
 
-    /** Ordinateurs relies a une console, par identifiant de vaisseau (celui de la console, qui voyage avec elle). */
+    /** Computers connected to a console, by ship identifier (that of the console, which travels with it). */
     private static final Map<UUID, Set<IComputerAccess>> CONSOLE_COMPUTERS = new ConcurrentHashMap<>();
 
     private RiftComputerCraft() {
@@ -64,8 +63,8 @@ public final class RiftComputerCraft {
     }
 
     /**
-     * Apres un saut reussi : {@code rift_jump} sur chaque ordinateur relie a la console du vaisseau.
-     * Arguments : nom du peripherique, code de l'ancre, nom de l'ancre, dimension d'arrivee, distance, cout en UC.
+     * After a successful jump: {@code rift_jump} on each computer connected to the ship's console. Arguments: name of
+     * the peripheral, code of the anchor, name of the anchor, dimension of arrival, distance, cost in units.
      */
     private static void onJump(RiftJumpEvent event) {
         if (CONSOLE_COMPUTERS.isEmpty()) {
@@ -89,7 +88,7 @@ public final class RiftComputerCraft {
                 computer.queueEvent("rift_jump", computer.getAttachmentName(), code, name,
                         to.dimension().location().toString(), event.distance(), event.cost());
             } catch (RuntimeException ignored) {
-                // Ordinateur detache entre-temps : CC le signale par une exception, il sera retire au detach.
+                // Computer detached in the meantime: CC reports it with an exception, it will be removed on detach.
             }
         }
     }

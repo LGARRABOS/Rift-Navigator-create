@@ -8,13 +8,13 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** Serveur vers client : un carreau de terrain au bloc pres ({@link WakingDetail}), compresse, sans ce que le joueur n'a pas vu. */
+/** Server to client: a tile of block-accurate terrain ({@link WakingDetail}), compressed, without what the player has not seen. */
 public record WakingDetailPayload(ResourceLocation world, long plate, byte[] columns) implements CustomPacketPayload {
     public static final Type<WakingDetailPayload> TYPE = new Type<>(TheRift.id("waking_detail"));
     public static final StreamCodec<ByteBuf, WakingDetailPayload> CODEC = StreamCodec.composite(ResourceLocation.STREAM_CODEC, WakingDetailPayload::world,
             ByteBufCodecs.VAR_LONG, WakingDetailPayload::plate, ByteBufCodecs.byteArray(40000), WakingDetailPayload::columns, WakingDetailPayload::new);
 
-    /** Client vers serveur : carreaux que la carte montre de pres, chacun avec l'empreinte de ce que le client en a deja (0 : rien). */
+    /** Client to server: tiles the map shows up close, each with the fingerprint of what the client already has of it (0: nothing). */
     public record Ask(List<Wanted> plates) implements CustomPacketPayload {
         public static final int MOST = 256;
         public static final Type<Ask> TYPE = new Type<>(TheRift.id("waking_detail_ask"));

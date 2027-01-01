@@ -28,14 +28,14 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.fml.ModList;
 
 /**
- * Plan du temple cache, ecrit par {@code tools/make_island.js} ({@code data/therift/temple}) ; toutes les positions sont deja celles du monde.
- * L'ile de crash est toujours au meme endroit : pas besoin de graine.
+ * Plan of the hidden temple, written by {@code tools/make_island.js} ({@code data/therift/temple}); all positions are already those of the
+ * world. The crash island is always in the same place: no seed needed.
  */
 final class TempleLayout {
-    /** Epaisseur de roche protegee autour des salles. */
+    /** Thickness of protected rock around the rooms. */
     private static final int WALL = 3;
 
-    /** Porte retiree quand elle s'ouvre ; {@code bridge} : pont, pose quand il est alimente. */
+    /** Door removed when it opens; {@code bridge}: bridge, placed when it is powered. */
     record Gate(boolean bridge, boolean alongX, Map<BlockPos, BlockState> cells, BlockPos first, BlockPos middle, int half) {
         static Gate of(boolean bridge, boolean alongX, Map<BlockPos, BlockState> cells) {
             final List<BlockPos> all = List.copyOf(cells.keySet());
@@ -48,7 +48,7 @@ final class TempleLayout {
             }
             final BlockPos first = all.getFirst();
             final int mid = (lo + hi) / 2;
-            // hauteur du soleil de la porte : le bloc unique du milieu
+            // height of the door's sun: the single block in the middle
             int y = (first.getY() + top) / 2;
             for (BlockPos p : all) {
                 final String id = BuiltInRegistries.BLOCK.getKey(cells.get(p).getBlock()).getPath();
@@ -59,7 +59,7 @@ final class TempleLayout {
             return new Gate(bridge, alongX, cells, first, alongX ? new BlockPos(mid, y, first.getZ()) : new BlockPos(first.getX(), y, mid), (hi - lo) / 2);
         }
 
-        /** Place le long de la porte. */
+        /** Place along the door. */
         int along(BlockPos p) {
             return alongX ? p.getX() : p.getZ();
         }
@@ -69,21 +69,21 @@ final class TempleLayout {
         }
     }
 
-    /** Statue sur son socle. */
+    /** Statue on its base. */
     record Watcher(String room, BlockPos pos, float yaw) {
     }
 
-    /** Tete qui souffle le feu : {@code x0..z1} zone atteinte, piliers en rectangles de blocs. */
+    /** Head that breathes fire: {@code x0..z1} zone reached, pillars as rectangles of blocks. */
     record Breath(String name, BlockPos mouth, int x0, int z0, int x1, int z1, int floor, int height, List<int[]> pillars) {
     }
 
-    /** Courant d'air entre deux murs, le long de z. */
+    /** Draught between two walls, along z. */
     record Draft(int x, int z0, int z1, int floor) {
     }
 
-    /** Lanterne de verre sous l'ile : centre et rayon. */
+    /** Glass lantern under the island: centre and radius. */
     record Shell(BlockPos center, int radius) {
-        /** Verre, armature et roche autour : le coeur ne s'atteint jamais par dehors. */
+        /** Glass, frame and rock around: the heart can never be reached from outside. */
         boolean has(BlockPos p) {
             final double x = p.getX() - center.getX(), z = p.getZ() - center.getZ(), flat = Math.hypot(x, z);
             final int y = p.getY() - center.getY();
@@ -94,7 +94,7 @@ final class TempleLayout {
     record Light(BlockPos pos, int rank) {
     }
 
-    /** Un bit par case d'une boite. */
+    /** One bit per cell of a box. */
     record Mask(int x0, int y0, int z0, int w, int h, int d, byte[] bits) {
         boolean has(int x, int y, int z) {
             final int a = x - x0, b = y - y0, c = z - z0;
@@ -114,17 +114,20 @@ final class TempleLayout {
 
     final Map<String, Gate> gates = new LinkedHashMap<>();
     final List<BlockPos> bowls, hearth, shaft, summit, eyes, forgeLights, relays, cloudFires, breathFires;
-    /** Anneaux de braise au sol de la seconde salle des veilleurs. */
+    /** Ember rings on the floor of the second room of the watchers. */
     final List<List<BlockPos>> seals = new ArrayList<>();
-    /** Devant chaque vasque, une braise au sol par feu a gagner dans son aile. */
+    /** In front of each brazier, one ember on the ground per fire to earn in its wing. */
     final List<List<BlockPos>> witnesses = new ArrayList<>();
-    /** Ponts de la coupole, et nuages qui les remplacent pendant le combat. */
+    /** Bridges of the dome, and clouds that replace them during the fight. */
     final Map<BlockPos, BlockState> bridges;
-    /** Nuages de retour vers l'ile du coeur : au nord, et les memes en face, au sud. */
+    /** Clouds back to the island of the heart: to the north, and the same opposite, to the south. */
     final List<BlockPos> steps, stepsSouth;
-    /** Corniche sous la porte du sud, balcon du nord. */
+    /** Ledge under the south door, north balcony. */
     final BlockPos ledge, balcony;
-    /** Grande porte fermee ; sa clef de voute dit si l'ile l'a deja. Pied de la cheminee, arrivee un tour sous le sommet. */
+    /**
+     * Great door closed; its keystone tells whether the island already has it. Foot of the chimney, arrival one turn
+     * below the summit.
+     */
     final Map<BlockPos, BlockState> door = new LinkedHashMap<>();
     final BlockPos keystone, foot, landing;
     final List<List<BlockPos>> channels = new ArrayList<>();
@@ -133,16 +136,16 @@ final class TempleLayout {
     final List<Draft> drafts = new ArrayList<>();
     final List<Light> road = new ArrayList<>();
     final Shell shell;
-    /** Supports de flambeaux ; feu toujours allume de la salle des nuages, et cette salle. */
+    /** Torch stands; always-lit fire of the cloud room, and that room. */
     final List<BlockPos> stands;
-    /** Feux toujours allumes des autres salles, pres d'un support. */
+    /** Always-lit fires of the other rooms, near a stand. */
     final List<BlockPos> sources;
     final BlockPos cloudSource;
-    /** Brasier de l'ilot secret. */
+    /** Brazier of the secret islet. */
     final BlockPos islet;
     final net.minecraft.world.phys.AABB clouds;
     final BlockPos source, plinth, belvedere, entrance, nave, forge, chimney;
-    /** Cases vides des salles ; les memes avec leurs murs. */
+    /** Empty cells of the rooms; the same with their walls. */
     final Mask rooms, walls;
 
     static synchronized TempleLayout get() {
@@ -174,7 +177,7 @@ final class TempleLayout {
         return List.copyOf(out);
     }
 
-    /** Cases suivies de leur bloc, par exemple {@code temple_brass_trim[axis=y]}. */
+    /** Cells followed by their block, for example {@code temple_brass_trim[axis=y]}. */
     private static Map<BlockPos, BlockState> states(JsonArray from) {
         final Map<BlockPos, BlockState> out = new LinkedHashMap<>();
         from.forEach(c -> {
@@ -274,7 +277,7 @@ final class TempleLayout {
         walls = grow(rooms);
     }
 
-    /** Cube de cote 2 {@link #WALL} + 1 autour de chaque case, un axe apres l'autre. */
+    /** Cube of side 2 {@link #WALL} + 1 around each cell, one axis after the other. */
     private static Mask grow(Mask in) {
         final int w = in.w + 2 * WALL, h = in.h + 2 * WALL, d = in.d + 2 * WALL;
         boolean[] at = new boolean[w * h * d];

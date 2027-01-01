@@ -28,7 +28,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.IShearable;
 import org.jetbrains.annotations.Nullable;
 
-/** Tortue de cristal : lente et solide ; ses cristaux se coupent aux cisailles (eclats) et repoussent en cinq minutes. */
+/** Crystal turtle: slow and sturdy; its crystals are cut with shears (shards) and grow back in five minutes. */
 public class CrystalTurtle extends GroundCreature implements IShearable {
     private static final EntityDataAccessor<Boolean> CRYSTALS =
             SynchedEntityData.defineId(CrystalTurtle.class, EntityDataSerializers.BOOLEAN);

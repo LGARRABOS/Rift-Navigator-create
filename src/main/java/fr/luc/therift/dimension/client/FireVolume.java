@@ -17,20 +17,20 @@ import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 
 /**
- * Grand feu en volume (Luc, 28 decembre 2026) : vingt formes de petits cubes, lues dans les tranches de
- * {@code blockbench/temple/foyer/hearth_fire.bbmodel} (nef) et {@code autel/altar_fire.bbmodel} (sommet), montees une seule fois sur la carte graphique puis dessinees telles quelles. La forme est
- * fixe dans le monde : on peut en faire le tour ou la regarder d'en haut.
+ * Large volumetric fire (Luc, 28 December 2026): twenty shapes of small cubes, read from the slices of {@code blockbench/temple/foyer/hearth_fire.bbmodel}
+ * (nave) and {@code autel/altar_fire.bbmodel} (summit), uploaded to the graphics card once, then drawn as they are. The shape is fixed in the world: you can
+ * walk around it or look at it from above.
  */
 final class FireVolume {
     static final FireVolume HEARTH = new FireVolume("hearth_fire", 40, 56, 4, 0, 150, 190, 228, 255);
     static final FireVolume ALTAR = new FireVolume("altar_fire", 32, 96, 8, 0, 205, 225, 242, 255);
-    /** Tranches par ligne de l'image. */
+    /** Slices per row of the image. */
     private static final int COLUMNS = 8, FRAMES = 20;
 
     private final String name;
-    /** Cotes et hauteur d'une forme, en cubes ; cubes par bloc. */
+    /** Sides and height of a shape, in cubes; cubes per block. */
     private final int side, tall, perBlock;
-    /** Opacite par chaleur, du bord rouge au coeur blanc. */
+    /** Opacity by heat, from the red edge to the white core. */
     private final int[] alpha;
     private final VertexBuffer[] shapes = new VertexBuffer[FRAMES];
     private final CompletableFuture<?>[] pending = new CompletableFuture<?>[FRAMES];
@@ -43,7 +43,7 @@ final class FireVolume {
         this.alpha = alpha;
     }
 
-    /** @param time en ticks ; une image dure deux ticks */
+    /** @param time in ticks; a frame lasts two ticks */
     void draw(Matrix4f pose, float time) {
         final int frame = Math.floorMod((int) (time / 2), FRAMES);
         for (int i = 0; i < FRAMES; i++) {
@@ -51,13 +51,13 @@ final class FireVolume {
         }
         VertexBuffer shape = shapes[frame];
         for (int k = 1; shape == null && k < FRAMES; k++) {
-            // pas encore toutes pretes : la plus proche d'avant
+            // not all ready yet: the nearest earlier one
             shape = shapes[Math.floorMod(frame - k, FRAMES)];
         }
         if (shape == null) {
             return;
         }
-        // du coeur vers le bord, avec profondeur : le bord laisse voir ce qui est plus chaud derriere lui
+        // from the core to the edge, with depth: the edge lets you see what is hotter behind it
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -87,7 +87,7 @@ final class FireVolume {
         });
     }
 
-    /** Couleurs de l'image, tranche par tranche ; 0 : rien. */
+    /** Colours of the image, slice by slice; 0: nothing. */
     private int[] read(int i) {
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(TheRift.id("textures/effect/" + name + "_" + i + ".png")); NativeImage image = NativeImage.read(in)) {
             final int[] out = new int[side * side * tall];
@@ -105,7 +105,7 @@ final class FireVolume {
         }
     }
 
-    /** Chaleur d'une couleur, de 1 (rouge) a 4 (blanc), d'apres son vert. */
+    /** Heat of a colour, from 1 (red) to 4 (white), judged by its green. */
     private static int heat(int abgr) {
         final int green = abgr >> 8 & 255;
         return abgr == 0 ? 0 : green > 220 ? 4 : green > 155 ? 3 : green > 85 ? 2 : 1;
@@ -126,7 +126,7 @@ final class FireVolume {
                         }
                         final int c = v[(y * side + z) * side + x];
                         final float cube = 1f / perBlock, x0 = (x - side / 2) * cube, y0 = y * cube, z0 = (z - side / 2) * cube, x1 = x0 + cube, y1 = y0 + cube, z1 = z0 + cube;
-                        // une face seulement la ou il fait moins chaud a cote
+                        // a face only where it is cooler next to it
                         if (at(v, x, y + 1, z) < level) {
                             quad(b, c, level, 1, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0);
                         }

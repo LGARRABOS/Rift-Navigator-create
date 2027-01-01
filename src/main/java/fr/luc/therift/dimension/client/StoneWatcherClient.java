@@ -20,11 +20,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Veilleur de pierre : modele et animations de {@link GuardianModels}, texture endormie tant qu'il est statue. */
+/** Stone watcher: model and animations from {@link GuardianModels}, sleeping texture while it is a statue. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class StoneWatcherClient {
     private static final ModelLayerLocation LAYER = new ModelLayerLocation(TheRift.id("stone_watcher"), "main");
-    /** Ticks de l'eveil ou la pierre est encore froide. */
+    /** Ticks of the awakening during which the stone is still cold. */
     private static final int COLD = 8;
 
     private StoneWatcherClient() {
@@ -112,7 +112,7 @@ public final class StoneWatcherClient {
             return cold(watcher) ? DORMANT : TEXTURE;
         }
 
-        /** Sa mort est une animation, pas une bascule sur le cote. */
+        /** Its death is an animation, not a tip onto its side. */
         @Override
         protected float getFlipDegrees(StoneWatcher watcher) {
             return 0;

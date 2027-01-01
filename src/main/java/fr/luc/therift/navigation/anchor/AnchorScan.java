@@ -8,24 +8,24 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Scan avant la pose d'une ancre (accroupi, clic droit avec l'ancre en main) : verifie l'emplacement et renvoie
- * au client le volume du portail d'arrivee, a la hauteur par defaut, et quatre voyants.
+ * Scan before placing an anchor (sneaking, right click with the anchor in hand): checks the spot and returns to the
+ * client the volume of the arrival portal, at the default height, and four indicators.
  * <ul>
- *     <li>Espace libre : un volume de la taille maximale du portail du tier (15 ou 41 blocs de cote) sur
- *     32 blocs de haut, centre sur le point d'ouverture.</li>
- *     <li>Plafond et limites : dimension autorisee, place sous le plafond (Nether) ou le haut du monde.</li>
- *     <li>Ancres voisines : aucune autre ancre plus pres que l'espacement minimal.</li>
- *     <li>Chunks : tout le volume est charge (sinon l'espace ne peut pas etre verifie).</li>
+ * <li>Free space: a volume of the maximum size of the tier's portal (15 or 41 blocks a side) by 32 blocks high, centred
+ * on the opening point.</li>
+ * <li>Ceiling and limits: dimension allowed, room under the ceiling (Nether) or the top of the world.</li>
+ * <li>Neighbouring anchors: no other anchor closer than the minimum spacing.</li>
+ * <li>Chunks: the whole volume is loaded (otherwise the space cannot be checked).</li>
  * </ul>
  */
 public final class AnchorScan {
 
-    /** Cote maximal du portail d'arrivee, par tier. */
+    /** Maximum side of the arrival portal, per tier. */
     public static int portalWidth(int tier) {
         return tier >= 2 ? 41 : 15;
     }
 
-    /** Hauteur du volume controle. */
+    /** Height of the checked volume. */
     public static final int PORTAL_DEPTH = 32;
 
     private AnchorScan() {

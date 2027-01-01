@@ -29,23 +29,23 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Alerte d'arrivee : tant qu'un vaisseau charge un saut vers une ancre (puis tant que sa faille de depart est
- * ouverte), l'ancre previent les alentours. Appelee une fois par seconde.
+ * Arrival alert: as long as a ship is charging a jump to an anchor (then as long as its departure rift is open), the
+ * anchor warns the surroundings. Called once a second.
  * <ul>
- *     <li>une fissure de faille apparait deja au point d'arrivee et s'allonge avec la charge ;</li>
- *     <li>une colonne lumineuse de la couleur de la faille monte de l'ancre jusqu'a elle, avec un anneau qui marque
- *     la zone d'arrivee (particules visibles de loin) ;</li>
- *     <li>sirene et cloche audibles a 96 blocs, de plus en plus aigues ;</li>
- *     <li>titre a l'ecran pour les joueurs a moins de 96 blocs (a la premiere alerte, puis compte a rebours des
- *     5 dernieres secondes), message permanent au-dessus de la barre d'objets.</li>
+ * <li>a rift crack already appears at the arrival point and lengthens with the charge;</li>
+ * <li>a column of light in the colour of the rift rises from the anchor to it, with a ring marking the arrival zone
+ * (particles visible from afar);</li>
+ * <li>siren and bell audible 96 blocks away, higher and higher in pitch;</li>
+ * <li>title on the screen for players less than 96 blocks away (at the first alert, then countdown of the last 5
+ * seconds), permanent message above the hotbar.</li>
  * </ul>
  */
 public final class ArrivalAlert {
 
     public static final double RADIUS = 96.0;
-    /** Distance a laquelle les particules sont envoyees (visibles de loin). */
+    /** Distance at which the particles are sent (visible from afar). */
     private static final double PARTICLE_RADIUS = 256.0;
-    /** Sans nouvelle alerte depuis ce delai (ticks du serveur), l'alerte est oubliee. */
+    /** Without a new alert for this delay (server ticks), the alert is forgotten. */
     private static final int STALE_TICKS = 100;
 
     private static final Map<String, Alert> ALERTS = new HashMap<>();
@@ -61,13 +61,13 @@ public final class ArrivalAlert {
     private ArrivalAlert() {
     }
 
-    /** Cle d'une alerte : le generateur du vaisseau (unique dans sa dimension). */
+    /** Key of an alert: the ship's generator (unique in its dimension). */
     public static String key(RiftGeneratorBlockEntity generator) {
         return (generator.getLevel() == null ? "?" : generator.getLevel().dimension().location().toString())
                 + "@" + generator.getBlockPos().asLong();
     }
 
-    /** Pendant la charge. */
+    /** While charging. */
     public static void pulse(MinecraftServer server, RiftGeneratorBlockEntity generator, String shipName, Vec3 direction) {
         if (generator.chargeTarget() == null) {
             return;
@@ -80,13 +80,13 @@ public final class ArrivalAlert {
         warn(server, generator.chargeTarget(), key(generator), shipName, progress, eta, direction);
     }
 
-    /** Faille de depart ouverte : le vaisseau peut arriver a tout instant. */
+    /** Departure rift open: the ship may arrive at any moment. */
     public static void imminent(MinecraftServer server, UUID anchorId, RiftGeneratorBlockEntity generator,
                                 String shipName, Vec3 direction) {
         warn(server, anchorId, key(generator), shipName, 1.0, -2, direction);
     }
 
-    /** Fin de l'alerte (saut parti, faille refermee) : la fissure d'annonce se referme. */
+    /** End of the alert (jump gone, rift closed): the announcement crack closes. */
     public static void end(RiftGeneratorBlockEntity generator) {
         final Alert alert = ALERTS.remove(key(generator));
         if (alert != null && alert.preview != null) {
@@ -95,7 +95,7 @@ public final class ArrivalAlert {
     }
 
     /**
-     * @param eta secondes restantes, -1 si la charge est en pause, -2 si la faille de depart est deja ouverte
+     * @param eta seconds left, -1 if charging is paused, -2 if the departure rift is already open
      */
     private static void warn(MinecraftServer server, UUID anchorId, String key, String shipName, double progress,
                              int eta, Vec3 direction) {
@@ -119,19 +119,19 @@ public final class ArrivalAlert {
         final double x = opening.x;
         final double z = opening.z;
         final double topY = opening.y;
-        // Colonne de particules de l'ancre (ou du haut du vaisseau-mere) jusqu'au point d'ouverture.
+        // Column of particles from the anchor (or the top of the mothership) to the opening point.
         final int height = Math.max(0, (int) Math.round(topY - pos.getY()));
         final int color = RiftConfig.riftColor(record.dimension);
         final int portal = AnchorScan.portalWidth(record.tier);
         preview(level, alert, new Vec3(x, topY, z), direction, portal, color, progress);
 
-        // Sirene et cloche : volume 6 = audible a 96 blocs.
+        // Siren and bell: volume 6 = audible 96 blocks away.
         final float pitch = 0.75f + (float) progress * 0.5f;
         level.playSound(null, pos, fr.luc.therift.navigation.content.RiftSounds.ARRIVAL_SIREN.get(), SoundSource.BLOCKS, 6.0f, pitch);
         level.playSound(null, BlockPos.containing(x, topY, z), fr.luc.therift.navigation.content.RiftSounds.ARRIVAL_BELL.get(),
                 SoundSource.BLOCKS, 6.0f, pitch);
 
-        // Colonne lumineuse et anneau de la zone d'arrivee, envoyes de loin.
+        // Column of light and ring of the arrival zone, sent from afar.
         final DustParticleOptions dust = new DustParticleOptions(new Vector3f(((color >> 16) & 0xFF) / 255f,
                 ((color >> 8) & 0xFF) / 255f, (color & 0xFF) / 255f), 3.0f);
         for (ServerPlayer player : level.players()) {
@@ -153,7 +153,7 @@ public final class ArrivalAlert {
                 level.sendParticles(player, dust, true, x + Math.cos(a) * radius, topY, z + Math.sin(a) * radius,
                         1, 0.0, 0.0, 0.0, 0.0);
             }
-            // Petit anneau au sol autour de l'ancre.
+            // Small ring on the ground around the anchor.
             for (int i = 0; i < 16; i++) {
                 final double a = -turn * 2 + i * Math.PI / 8;
                 level.sendParticles(player, ParticleTypes.END_ROD, true, x + Math.cos(a) * 2.5, pos.getY() + 1.2,
@@ -161,7 +161,7 @@ public final class ArrivalAlert {
             }
         }
 
-        // Messages : titre a la premiere alerte et pour les 5 dernieres secondes, barre d'action sinon.
+        // Messages: title at the first alert and for the last 5 seconds, action bar otherwise.
         final Component line = (switch (eta) {
             case -1 -> Component.translatable("message.therift.arrival.paused", shipName);
             case -2 -> Component.translatable("message.therift.arrival.imminent", shipName);
@@ -174,8 +174,8 @@ public final class ArrivalAlert {
                 continue;
             }
             final boolean first = alert.warned.add(player.getUUID());
-            // Meme presentation qu'a bord du vaisseau qui part (RiftHud) : ligne au milieu de l'ecran a la premiere
-            // alerte, pour les 5 dernieres secondes et quand l'arrivee devient imminente ; barre d'action sinon.
+            // Same presentation as aboard the departing ship (RiftHud): line in the middle of the screen at the first
+            // alert, for the last 5 seconds and when the arrival becomes imminent; action bar otherwise.
             if (first) {
                 RiftHud.banner(player, Component.translatable("message.therift.arrival.title")
                         .withStyle(ChatFormatting.LIGHT_PURPLE).append(" ").append(line), 3);
@@ -191,7 +191,7 @@ public final class ArrivalAlert {
         }
     }
 
-    /** Fissure d'annonce au point d'arrivee, qui s'allonge avec la charge. */
+    /** Announcement crack at the arrival point, lengthening with the charge. */
     private static void preview(ServerLevel level, Alert alert, Vec3 center, Vec3 direction, int portal, int color,
                                 double progress) {
         if (alert.preview != null && (alert.preview.isRemoved() || alert.preview.level() != level)) {
@@ -226,7 +226,7 @@ public final class ArrivalAlert {
         }
     }
 
-    /** Arret du serveur. */
+    /** Server stop. */
     public static void clear() {
         ALERTS.clear();
     }

@@ -69,20 +69,19 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Progres du mod (29 decembre 2026, parcours valide par Luc) : donnees et textes ecrits par {@code tools/make_advancements.py}, moments du jeu
- * annonces par {@link #award}. Un progres gagne pendant une cinematique ou quand l'oeil parle attend qu'elle soit finie.
- * <p>
- * Nouveau progres : l'ajouter au script, puis appeler {@code award(joueur, "onglet/nom")} au bon endroit.
+ * Advancements of the mod (29 December 2026, journey approved by Luc): data and texts written by {@code tools/make_advancements.py}, game
+ * moments announced by {@link #award}. An advancement earned during a cutscene or while the eye is speaking waits for it to end.
+ * <p> New advancement: add it to the script, then call {@code award(player, "tab/name")} in the right place.
  */
 public final class Milestones {
     private static final DeferredRegister<CriterionTrigger<?>> TRIGGERS = DeferredRegister.create(Registries.TRIGGER_TYPE, TheRift.MOD_ID);
     private static final Supplier<Trigger> REACHED = TRIGGERS.register("milestone", Trigger::new);
 
-    /** Un progres a donner a ce tick du serveur au plus tot. */
+    /** An advancement to give at this server tick at the earliest. */
     private record Waiting(String id, int due) {
     }
 
-    /** Joueur lance par le grappin : d'ou, et a-t-il ouvert le planeur. */
+    /** Player launched by the grapple: from where, and have they opened the glider. */
     private static final class Sling {
         final ResourceKey<net.minecraft.world.level.Level> level;
         final Vec3 from;
@@ -96,15 +95,15 @@ public final class Milestones {
 
     private static final Map<UUID, List<Waiting>> WAITING = new HashMap<>();
     private static final Map<UUID, Sling> SLINGS = new HashMap<>();
-    /** Secondes passees en l'air a dos de raie. */
+    /** Seconds spent in the air on a ray's back. */
     private static final Map<UUID, Integer> RIDES = new HashMap<>();
 
     private static final double SLING = 60, WHALE = 24, REEF_FAUNA = 6;
     private static final int RIDE_SECONDS = 10;
-    /** Les memes noms dans {@code tools/make_advancements.py}. */
+    /** The same names in {@code tools/make_advancements.py}. */
     private static final Set<String> REEF_CREATURES = Set.of("tide_grazer", "air_minnow", "coralback_turtle", "mist_seahorse", "lantern_jelly",
             "rift_moray", "reef_angelfish");
-    /** Une ruine peut s'etre posee a quelques blocs de sa piece. */
+    /** A ruin may have settled a few blocks from its piece. */
     private static final int RUIN_MARGIN = 5;
 
     private Milestones() {
@@ -118,7 +117,7 @@ public final class Milestones {
         NeoForge.EVENT_BUS.addListener(Milestones::onClone);
         NeoForge.EVENT_BUS.addListener(Milestones::onCrafted);
         NeoForge.EVENT_BUS.addListener(Milestones::onBook);
-        // rien ne se perd si le joueur part, ou si le serveur s'arrete, au milieu d'une scene
+        // nothing is lost if the player leaves, or if the server stops, in the middle of a scene
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) {
                 flush(player);
@@ -140,14 +139,17 @@ public final class Milestones {
         });
     }
 
-    // ------------------------------------------------------------------ donner
+    // ------------------------------------------------------------------ granting
 
-    /** Ce joueur vient de vivre ce moment ({@code onglet/nom}, ou {@code onglet/nom/partie}). Sans effet s'il l'a deja. */
+    /**
+     * This player has just lived this moment ({@code tab/name}, or {@code tab/name/part}). No effect if they already
+     * have it.
+     */
     public static void award(ServerPlayer player, String id) {
         award(player, id, 0);
     }
 
-    /** Comme {@link #award(ServerPlayer, String)}, pas avant ce delai : le vortex cache l'ecran. */
+    /** Like {@link #award(ServerPlayer, String)}, not before this delay: the vortex hides the screen. */
     public static void award(ServerPlayer player, String id, int delay) {
         final List<Waiting> list = WAITING.computeIfAbsent(player.getUUID(), key -> new ArrayList<>());
         if (list.stream().noneMatch(w -> w.id.equals(id))) {
@@ -155,7 +157,7 @@ public final class Milestones {
         }
     }
 
-    /** Tous les joueurs a cette distance. */
+    /** All the players within this distance. */
     public static void awardAround(ServerLevel level, Vec3 at, double range, String id) {
         for (ServerPlayer player : level.players()) {
             if (!player.isSpectator() && player.position().distanceToSqr(at) <= range * range) {
@@ -164,7 +166,7 @@ public final class Milestones {
         }
     }
 
-    /** A-t-il deja ce progres ({@code onglet/nom}) ? Pour eviter une recherche couteuse. */
+    /** Do they already have this advancement ({@code tab/name})? To avoid an expensive search. */
     public static boolean has(ServerPlayer player, String id) {
         final AdvancementHolder holder = player.server.getAdvancements().get(TheRift.id(id));
         return holder == null || player.getAdvancements().getOrStartProgress(holder).isDone();
@@ -203,9 +205,12 @@ public final class Milestones {
         }
     }
 
-    // ------------------------------------------------------------------ moments simples
+    // ------------------------------------------------------------------ simple moments
 
-    /** Un joueur d'avant les progres recoit ce que le monde sait deja de lui ; le reste vient de sa position et de son inventaire. */
+    /**
+     * A player from before the advancements receives what the world already knows about them; the rest comes from their position
+     * and inventory.
+     */
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
@@ -238,7 +243,7 @@ public final class Milestones {
         }
     }
 
-    /** Machine faite a l'etabli : la seule recette ou le plan sert d'ingredient. */
+    /** Machine made at the crafting table: the only recipe where the blueprint is an ingredient. */
     private static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             for (int i = 0; i < event.getInventory().getContainerSize(); i++) {
@@ -262,9 +267,9 @@ public final class Milestones {
         }
     }
 
-    // ------------------------------------------------------------------ grappin puis planeur
+    // ------------------------------------------------------------------ grapple then glider
 
-    /** Le grappin vient de tirer ou de lacher ce joueur. */
+    /** The grapple has just pulled or released this player. */
     public static void grapple(ServerPlayer player, boolean pulled) {
         if (pulled || !player.isAlive() || player.onGround() || !RiftWorld.isRift(player.level())) {
             SLINGS.remove(player.getUUID());
@@ -291,7 +296,7 @@ public final class Milestones {
         }
     }
 
-    // ------------------------------------------------------------------ une fois par seconde
+    // ------------------------------------------------------------------ once per second
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -373,9 +378,9 @@ public final class Milestones {
         }
     }
 
-    // ------------------------------------------------------------------ place dans l'arbre
+    // ------------------------------------------------------------------ place in the tree
 
-    /** Minecraft range l'arbre tout seul ; on impose le parcours valide par Luc (une ligne principale, des branches autour). */
+    /** Minecraft lays out the tree by itself; we impose the journey approved by Luc (a main line, branches around it). */
     private static void layout(MinecraftServer server) {
         try (Reader in = server.getResourceManager().openAsReader(TheRift.id("advancement_layout.json"))) {
             for (Map.Entry<String, JsonElement> place : JsonParser.parseReader(in).getAsJsonObject().entrySet()) {
@@ -390,9 +395,9 @@ public final class Milestones {
         }
     }
 
-    // ------------------------------------------------------------------ critere
+    // ------------------------------------------------------------------ criterion
 
-    /** Critere {@code therift:milestone} : le moment de ce nom vient d'arriver. */
+    /** Criterion {@code therift:milestone}: the moment of this name has just happened. */
     public static final class Trigger extends SimpleCriterionTrigger<Trigger.Instance> {
         @Override
         public Codec<Instance> codec() {

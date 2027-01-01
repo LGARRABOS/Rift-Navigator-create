@@ -1,4 +1,4 @@
-"""La voix part en plein combat, au milieu de tous les monstres, 12 fois : aucun plantage. usage : t58.py <cx> <cz>"""
+"""The voice starts in the middle of a fight, among all the monsters, 12 times: no crash. usage: t58.py <cx> <cz>"""
 import re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
 from t4lib import R

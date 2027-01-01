@@ -30,7 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Piaf des nuages : picore au sol, s'envole vers les nuages voisins et s'y perche ; pond des oeufs. */
+/** Cloud bird: pecks at the ground, flies to nearby clouds and perches on them; lays eggs. */
 public class CloudBird extends GroundCreature implements FlyingAnimal {
     private int eggTime;
     private Vec3 lastGround;
@@ -75,7 +75,7 @@ public class CloudBird extends GroundCreature implements FlyingAnimal {
     public void aiStep() {
         super.aiStep();
         if (!onGround() && getDeltaMovement().y < -0.08 && !isNoGravity()) {
-            setDeltaMovement(getDeltaMovement().multiply(1, 0.7, 1)); // descend en battant des ailes
+            setDeltaMovement(getDeltaMovement().multiply(1, 0.7, 1)); // comes down flapping its wings
         }
         if (level().isClientSide || !isAlive()) {
             return;
@@ -84,7 +84,7 @@ public class CloudBird extends GroundCreature implements FlyingAnimal {
             lastGround = position();
         } else if (tickCount % 5 == 0 && lastGround != null && navigation.isDone()
                 && Flight.floor(level(), getX(), getY(), getZ(), 40) == Flight.NONE) {
-            // au-dessus du vide sans but : elle remonte se poser la d'ou elle vient
+            // above the void with no goal: it climbs back to land where it came from
             moveControl.setWantedPosition(lastGround.x, lastGround.y + 1, lastGround.z, 1.5);
         }
         if (!isBaby() && --eggTime <= 0) {
@@ -142,7 +142,7 @@ public class CloudBird extends GroundCreature implements FlyingAnimal {
         playSound(SoundEvents.CHICKEN_STEP, 0.15f, 1.2f);
     }
 
-    /** De temps en temps, vole vers le dessus d'un nuage a moins de 20 blocs. */
+    /** From time to time, flies to the top of a cloud less than 20 blocks away. */
     private final class PerchGoal extends Goal {
         private BlockPos perch;
 

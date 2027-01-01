@@ -10,8 +10,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * Cote client de {@link JumpInertia} : apres un saut, efface chaque tick la vitesse que Sable fait heriter
- * au joueur local de son vaisseau, pour qu'il ne soit pas projete en se levant de son siege.
+ * Client side of {@link JumpInertia}: after a jump, erases every tick the speed Sable makes the local player inherit
+ * from their ship, so that they are not flung when standing up from their seat.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class JumpSettleClient {
@@ -36,7 +36,7 @@ public final class JumpSettleClient {
     private static void tick() {
         final LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
-            // Changement de dimension en cours : on attend que le joueur soit de retour.
+            // Dimension change in progress: we wait for the player to be back.
             return;
         }
         JumpInertia.clear(player);

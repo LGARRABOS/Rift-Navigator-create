@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.GrowingPlantBodyBlock;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Corps d'une plante pendante de The Rift (voir {@link HangingPlantBlock}). */
+/** Body of a hanging plant of The Rift (see {@link HangingPlantBlock}). */
 public class HangingPlantBodyBlock extends GrowingPlantBodyBlock {
     public static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
     public static final MapCodec<HangingPlantBodyBlock> CODEC = simpleCodec(p -> new HangingPlantBodyBlock(p, null));

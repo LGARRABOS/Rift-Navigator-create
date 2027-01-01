@@ -32,33 +32,33 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * La faille est mortelle : seuls les etres vivants assis dans un siege du vaisseau (siege Create ou toute monture
- * qui vit dans le plot Sable du vaisseau) la traversent vivants. Exceptions : Creatif et Spectateur, le tag
- * {@code therift:rift_immune}, l'option {@code rifts.lethalRift} ; les boss ({@code c:bosses}) sont repousses.
+ * The rift is lethal: only living beings seated in a seat of the ship (Create seat or any mount living in the ship's
+ * Sable plot) go through it alive. Exceptions: Creative and Spectator, the tag {@code therift:rift_immune}, the option
+ * {@code rifts.lethalRift}; bosses ({@code c:bosses}) are pushed back.
  */
 public final class RiftPassengers {
 
-    /** Type de degats « dechire par la faille » (data/therift/damage_type/rift.json). */
+    /** Damage type "torn apart by the rift" (data/therift/damage_type/rift.json). */
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
             TheRift.id("rift"));
-    /** Entites qui traversent la faille sans dommage. */
+    /** Entities that go through the rift unharmed. */
     public static final TagKey<EntityType<?>> IMMUNE = TagKey.create(Registries.ENTITY_TYPE,
             TheRift.id("rift_immune"));
 
-    /** Ce qui arrive a une entite qui traverse une faille. */
+    /** What happens to an entity going through a rift. */
     public enum Fate {
-        /** Passe intacte (objets, fleches, passagers assis, Creatif...). */
+        /** Goes through unharmed (items, arrows, seated passengers, Creative...). */
         SAFE,
-        /** Dechiree par la faille. */
+        /** Torn apart by the rift. */
         KILL,
-        /** Repoussee (boss). */
+        /** Pushed back (bosses). */
         REPEL
     }
 
     private RiftPassengers() {
     }
 
-    /** Assise dans un siege du vaisseau : sa monture (la plus basse) vit dans le plot d'un vaisseau Sable. */
+    /** Seated in a seat of the ship: its (lowest) mount lives in the plot of a Sable ship. */
     public static boolean isSeated(Entity entity) {
         return entity.isPassenger() && Sable.HELPER.isInPlotGrid(entity.getRootVehicle());
     }
@@ -79,15 +79,15 @@ public final class RiftPassengers {
         return RiftConfig.LETHAL_RIFT.get() ? Fate.KILL : Fate.SAFE;
     }
 
-    /** Ce joueur mourrait-il si le saut partait maintenant ? (pour l'avertir) Jamais avec un emetteur tier 3. */
+    /** Would this player die if the jump left now? (to warn them) Never with a tier 3 emitter. */
     public static boolean atRisk(Player player, int emitterTier, Collection<ServerSubLevel> group) {
         return emitterTier < 3 && fate(player) == Fate.KILL && isAboard(player, group);
     }
 
     /**
-     * L'entite est-elle a bord d'un des vaisseaux de {@code group} ? Assise dans un de leurs sieges, debout sur leurs
-     * blocs, ou en l'air au-dessus d'eux (saut, echelle). Quelqu'un au sol contre la coque, ou sur un vaisseau voisin
-     * qui ne part pas, n'est pas a bord.
+     * Is the entity aboard one of the ships of {@code group}? Seated in one of their seats, standing on their blocks,
+     * or in the air above them (jump, ladder). Someone on the ground against the hull, or on a neighbouring ship that
+     * is not leaving, is not aboard.
      */
     public static boolean isAboard(Entity entity, Collection<ServerSubLevel> group) {
         final Entity root = entity.getRootVehicle();
@@ -106,7 +106,7 @@ public final class RiftPassengers {
         return false;
     }
 
-    /** Vaisseau du groupe qui porte une entite que Sable ne rattache a rien : echelle, saut, bord etroit. */
+    /** Ship of the group that carries an entity Sable attaches to nothing: ladder, jump, narrow edge. */
     @Nullable
     private static SubLevel shipUnder(Entity entity, Collection<ServerSubLevel> group) {
         final List<ServerSubLevel> close = group.stream().filter(s -> near(entity, s)).toList();
@@ -119,7 +119,7 @@ public final class RiftPassengers {
                 return ship;
             }
         }
-        // Premier bloc sous le corps, du monde ou d'un vaisseau : c'est lui qui le porte.
+        // First block under the body, of the world or of a ship: that is what carries it.
         final double bottom = close.stream().mapToDouble(s -> s.boundingBox().minY()).min().getAsDouble() - 1.0;
         final double half = entity.getBbWidth() / 2;
         final double[][] points = {{0, 0}, {-half, -half}, {-half, half}, {half, -half}, {half, half}};
@@ -131,7 +131,7 @@ public final class RiftPassengers {
                 return Sable.HELPER.getContaining(entity.level(), Vec3.atCenterOf(below.getBlockPos()));
             }
         }
-        // Rien dessous : accroche au flanc de la coque.
+        // Nothing underneath: clinging to the side of the hull.
         for (ServerSubLevel ship : close) {
             for (double[] point : points) {
                 if (point[0] != 0 && (inBlock(ship, feet.add(point[0] * 2, -0.3, point[1] * 2)) || inBlock(ship, feet.add(point[0] * 2, 0.9, point[1] * 2)))) {
@@ -151,7 +151,7 @@ public final class RiftPassengers {
         return ship.boundingBox().toMojang().inflate(2.0).intersects(entity.getBoundingBox());
     }
 
-    /** Etres vivants debout a bord des vaisseaux qui partent (vaisseaux fille amarres compris) : la faille les dechire. */
+    /** Living beings standing aboard the departing ships (docked daughter ships included): the rift tears them apart. */
     public static List<LivingEntity> victims(ServerLevel level, Collection<ServerSubLevel> group) {
         final Set<LivingEntity> victims = new LinkedHashSet<>();
         for (ServerSubLevel member : group) {
@@ -166,8 +166,8 @@ public final class RiftPassengers {
     }
 
     /**
-     * Dechire une entite. Si {@code at} est donne, elle y est d'abord placee (point d'entree de la faille) : son corps
-     * et ses objets tombent la, hors du vaisseau, et ne voyagent donc pas avec lui.
+     * Tears an entity apart. If {@code at} is given, it is first placed there (entry point of the rift): its body and
+     * its items fall there, outside the ship, and so do not travel with it.
      */
     public static void kill(ServerLevel level, LivingEntity victim, Vec3 at) {
         if (at != null) {
@@ -188,7 +188,7 @@ public final class RiftPassengers {
                 victim.isAlive());
     }
 
-    /** Repousse une entite (boss) qui traverse la faille selon {@code normal}. */
+    /** Pushes back an entity (boss) going through the rift along {@code normal}. */
     public static void repel(Entity entity, Vec3 normal, double side) {
         entity.setDeltaMovement(normal.scale(-Math.signum(side == 0 ? 1 : side) * 1.5).add(0, 0.4, 0));
         entity.hurtMarked = true;

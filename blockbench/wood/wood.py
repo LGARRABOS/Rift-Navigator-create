@@ -1,6 +1,6 @@
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-# Textures du bois de The Rift (validees par Luc le 20 decembre 2026). Lancer : python -I blockbench/wood/wood.py
+# Textures of The Rift's wood (approved by Luc on 20 December 2026). Run: python -I blockbench/wood/wood.py
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = str(HERE / "textures") + "/"
@@ -89,12 +89,12 @@ def trapdoor(pl, frame, win):
     for (y0, x0) in [(2, 2), (2, 10), (10, 2), (10, 10)]: t[y0:y0 + 4, x0:x0 + 4] = rgba(win, 150)
     return t
 
-# ---------- Bois de faille (récifs) ----------
+# ---------- Rift wood (reefs) ----------
 BARK = [(58, 38, 74), (80, 54, 100), (100, 72, 124), (122, 92, 148)]
 WOOD = [(96, 56, 92), (140, 88, 132), (166, 110, 156), (190, 136, 180)]
 LEAF = [(150, 60, 170), (186, 84, 200), (214, 118, 226), (236, 160, 244)]
 GLOW_C = (120, 236, 240); GLOW_V = (200, 130, 255)
-# ---------- Forêt pétrifiée ----------
+# ---------- Petrified forest ----------
 PBARK = [(78, 76, 92), (102, 100, 118), (126, 124, 142), (150, 148, 166)]
 PWOOD = [(84, 150, 170), (120, 196, 214), (152, 222, 236), (196, 244, 252)]
 PLEAF = [(110, 200, 220), (150, 226, 240), (190, 246, 252)]

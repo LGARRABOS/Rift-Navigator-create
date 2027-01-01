@@ -7,16 +7,15 @@ import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 /**
- * Fonction de densite {@code therift:world_character} : caractere des iles ordinaires (demande de Luc du 29 decembre 2026 : ne pas voir deux
- * fois le meme monde). Une part vient du monde entier, une part de la region (un millier de blocs). Champ {@code field} :
+ * Density function {@code therift:world_character}: character of the ordinary islands (asked by Luc on 29 December 2026: do not see the same
+ * world twice). One part comes from the whole world, one part from the region (about a thousand blocks). Field {@code field}:
  * <ul>
- * <li>{@code land} : terre en plus ou en moins, des ilots epars aux grandes iles soudees ; peu de moins, pour que les trajets au planeur et
- * au grappin restent possibles ;</li>
- * <li>{@code narrow} et {@code broad} : dosage de deux plans, petites iles serrees ou grandes iles plus espacees ;</li>
- * <li>{@code height} : iles plus hautes ou plus basses, en blocs ;</li>
- * <li>{@code relief} : facteur des collines et des pitons, de la plaine aux montagnes.</li>
- * </ul>
- * Sans effet (ni terre, ni hauteur, plan serre seul, relief 1) dans un monde d'avant : ses iles deja explorees se raccordent.
+ * <li>{@code land}: more or less land, from scattered islets to large joined islands; little less, so that trips by glider and grapple stay
+ * possible;</li>
+ * <li>{@code narrow} and {@code broad}: mix of two layouts, small tight islands or large, more widely spaced islands;</li>
+ * <li>{@code height}: higher or lower islands, in blocks;</li>
+ * <li>{@code relief}: factor of the hills and peaks, from plains to mountains.</li>
+ * </ul> No effect (no land, no height, tight layout alone, relief 1) in a world from before: its already explored islands join up.
  */
 public final class WorldCharacter implements DensityFunction.SimpleFunction {
     public enum Field { LAND, NARROW, BROAD, HEIGHT, RELIEF }
@@ -45,13 +44,13 @@ public final class WorldCharacter implements DensityFunction.SimpleFunction {
         };
     }
 
-    /** 0 : le plan d'avant ; 0,9 : grandes iles. La somme des carres des deux dosages vaut 1, pour garder autant de terre. */
+    /** 0: the earlier layout; 0.9: large islands. The sum of the squares of the two amounts is 1, to keep as much land. */
     private static double breadth(FunctionContext context) {
         final double t = Math.clamp((mix(context, 1300, 804, 0, 1) - 0.3) / 0.4, 0.0, 1.0);
         return 0.9 * t * t * (3 - 2 * t);
     }
 
-    /** De {@code lo} a {@code hi} : 40 % pour le monde, 60 % pour la region. */
+    /** From {@code lo} to {@code hi}: 40% for the world, 60% for the region. */
     private static double mix(FunctionContext context, double scale, long salt, double lo, double hi) {
         final double region = Math.clamp(0.5 + 0.7 * GiantTerrain.noise(context.blockX(), context.blockZ(), scale, salt), 0.0, 1.0);
         return lo + (hi - lo) * (0.4 * GiantTerrain.hash(0, 0, salt + 10) + 0.6 * region);

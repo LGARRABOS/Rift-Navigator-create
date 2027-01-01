@@ -7,7 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Phalene prismatique : petites nuees qui papillonnent et s'ecartent des joueurs. */
+/** Prismatic moth: small swarms that flutter and keep away from players. */
 public class PrismMoth extends SkyCreature {
 
     public PrismMoth(EntityType<? extends PrismMoth> type, Level level) {

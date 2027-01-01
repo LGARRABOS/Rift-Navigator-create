@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Pas de vol plane dans The Rift. NeoForge n'a pas d'evenement au depart du vol ; l'arreter un tick plus tard ferait
- * trembler le joueur. Refuse a la fois chez le client et au serveur, donc aucun desaccord entre les deux.
+ * No elytra gliding in The Rift. NeoForge has no event when gliding starts; stopping it a tick later would make the
+ * player shake. Refused both on the client and on the server, so no disagreement between the two.
  */
 @Mixin(Player.class)
 abstract class PlayerGlideMixin {
@@ -23,7 +23,7 @@ abstract class PlayerGlideMixin {
         }
     }
 
-    /** Mods qui lancent le vol plane eux-memes. */
+    /** Mods that start gliding themselves. */
     @Inject(method = "startFallFlying", at = @At("HEAD"), cancellable = true)
     private void therift$refuseForcedGlide(CallbackInfo ci) {
         if (NoFlight.grounded(((Player) (Object) this).level())) {

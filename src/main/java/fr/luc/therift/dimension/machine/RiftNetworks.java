@@ -27,17 +27,16 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
- * Reseaux de conduits d'un monde. Un reseau (conduits relies et points d'energie qui les touchent) est garde en memoire et
- * recalcule seulement quand un conduit, un point ou un tronçon voisin change. Le parcours ne lit que des tronçons deja
- * charges et visite chaque conduit une fois : ni chargement, ni boucle sans fin.
- * <p>
- * A chaque tick : les sources puis les reserves servent les machines a parts egales, puis le surplus des sources remplit les
- * reserves ; le tout dans la limite du conduit le plus faible.
+ * Conduit networks of a world. A network (linked conduits and the energy points touching them) is kept in memory and
+ * recomputed only when a conduit, a point or a neighbouring chunk changes. The traversal reads only chunks already loaded
+ * and visits each conduit once: no loading, no endless loop.
+ * <p> At each tick: the sources then the reserves serve the machines in equal shares, then the surplus of the sources fills
+ * the reserves; all within the limit of the weakest conduit.
  */
 public final class RiftNetworks {
     private static final Map<Level, RiftNetworks> LEVELS = new WeakHashMap<>();
 
-    /** Un reseau : {@code rate} en mUC par tick. */
+    /** A network: {@code rate} in mCU per tick. */
     public static final class Network {
         final long[] conduits;
         final List<EnergyNode> nodes;
@@ -65,7 +64,7 @@ public final class RiftNetworks {
             return rate;
         }
 
-        /** mUC transportes au dernier tick. */
+        /** mCU carried at the last tick. */
         public int moved() {
             return moved;
         }
@@ -140,9 +139,9 @@ public final class RiftNetworks {
     }
 
     /**
-     * Partage {@code total} a parts egales, sans depasser {@code max[i]} ; ce qu'un point ne peut pas prendre revient aux
-     * autres. Le reste d'une division va a un point different a chaque tick. La somme vaut toujours exactement
-     * {@code total} si les {@code max} le permettent.
+     * Splits {@code total} into equal shares, without exceeding {@code max[i]}; what a point cannot take goes to the
+     * others. The remainder of a division goes to a different point each tick. The sum is always exactly {@code total} if
+     * the {@code max} allow it.
      */
     static int[] share(int[] max, int total, int turn) {
         final int n = max.length;
@@ -206,7 +205,7 @@ public final class RiftNetworks {
         });
     }
 
-    /** Un conduit ou un point d'energie vient d'arriver, de partir ou de changer en {@code pos}. */
+    /** A conduit or an energy point has just arrived, left or changed at {@code pos}. */
     public static void changed(Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel)) {
             return;
@@ -223,7 +222,7 @@ public final class RiftNetworks {
         return networks == null ? List.of() : networks.networks;
     }
 
-    /** Duree du dernier tick des reseaux de ce monde, en nanosecondes. */
+    /** Duration of the last tick of this world's networks, in nanoseconds. */
     public static long lastNanos(ServerLevel level) {
         final RiftNetworks networks = LEVELS.get(level);
         return networks == null ? 0 : networks.lastNanos;
@@ -304,7 +303,7 @@ public final class RiftNetworks {
                 }
                 final BlockState state = view.state(next);
                 if (state == null) {
-                    // tronçon pas charge : le reseau s'arrete ici, et sera refait quand il arrivera
+                    // chunk not loaded: the network stops here, and will be rebuilt when it arrives
                     chunks.add(ChunkPos.asLong(BlockPos.getX(next) >> 4, BlockPos.getZ(next) >> 4));
                 } else if (state.getBlock() instanceof RiftConduitBlock) {
                     conduits.add(next);
@@ -323,7 +322,7 @@ public final class RiftNetworks {
         }
     }
 
-    /** Lecture de blocs dans les tronçons charges seulement. */
+    /** Reads blocks in loaded chunks only. */
     private static final class View {
         private final ServerLevel level;
         private LevelChunk chunk;

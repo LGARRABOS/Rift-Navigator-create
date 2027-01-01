@@ -28,7 +28,7 @@ def bush(fruits):
             P(t, x, y, FR[1]); P(t, x + 1, y, FR[0]); P(t, x, y - 1, FR[2])
     return t
 
-def edible():  # bulbe de brume : feuilles + bulbe pâle
+def edible():  # mist bulb: leaves + pale bulb
     t = blank()
     for x, y in [(6, 13), (7, 13), (8, 13), (9, 13), (6, 14), (7, 14), (8, 14), (9, 14), (7, 12), (8, 12), (7, 15), (8, 15)]: P(t, x, y, (200, 200, 230))
     P(t, 7, 12, (240, 240, 255)); P(t, 6, 13, (150, 150, 190)); P(t, 9, 14, (150, 150, 190))
@@ -44,7 +44,7 @@ def mushroom(bright):
         for x in range(8 - w, 8 + w): P(t, x, y, cap)
     for x, y in [(5, 6), (9, 5), (11, 7), (7, 7)]: P(t, x, y, spot)
     for x in range(2, 14): P(t, x, 9, (60, 120, 150))
-    # petit second champignon
+    # small second mushroom
     for y in range(12, 16): P(t, 12, y, (190, 180, 210))
     for x in range(10, 15): P(t, x, 11, cap)
     for x in range(11, 14): P(t, x, 10, cap)
@@ -61,23 +61,23 @@ def tallgrass(part=None):
         if part != "bas" and r.random() < .4: P(t, x + int(sway * h / 16), 15 - h, (120, 236, 240))
     return t
 
-# cultures : 4 stades chacune
+# crops: 4 stages each
 def crop(kind, stage):
     t = blank(); r = R(40 + stage)
     xs = [2, 6, 10, 13]
     for x in xs:
         h = [3, 6, 10, 13][stage]
-        if kind == "ble":   # blé d'éclat : tiges vertes, épis de cristal
+        if kind == "ble":   # shard wheat: green stems, crystal ears
             stem(t, x, 15, 15 - h, GR[1] if stage < 3 else (120, 150, 120), sway=1)
             P(t, x - 1, 15 - h // 2, GR[2])
             if stage >= 2:
                 for i in range(3 if stage == 3 else 2): P(t, x + 1, 15 - h + i, (200, 150, 250) if stage == 3 else GR[3]); P(t, x, 15 - h + i - 1, (240, 210, 255) if stage == 3 else GR[2])
-        elif kind == "racine":  # racine d'ombre : rosette de feuilles sombres
+        elif kind == "racine":  # shadow root: rosette of dark leaves
             hh = [2, 4, 6, 8][stage]
             for i in range(hh):
                 P(t, x, 15 - i, (90, 70, 120)); P(t, x - 1 + (i % 2) * 2, 14 - i, (120, 90, 150))
             if stage == 3: P(t, x, 15, (60, 40, 80)); P(t, x + 1, 15, (180, 120, 220))
-        else:  # baie-lanterne : tige + gousses lumineuses
+        else:  # lantern berry: stem + glowing pods
             stem(t, x, 15, 15 - h, (60, 110, 100))
             P(t, x + 1, 15 - h // 2, GR[1]); P(t, x - 1, 15 - h // 3, GR[2])
             if stage >= 2:
@@ -122,7 +122,7 @@ T["graines_racine"] = item_seed((110, 80, 140), (70, 50, 90)); T["recolte_racine
 T["graines_lanterne"] = item_seed((255, 200, 90), (180, 130, 50)); T["recolte_lanterne"] = item_harvest("lanterne")
 for k, v in T.items(): Image.fromarray(v, "RGBA").save(OUT + k + ".png")
 
-def cross(t, s=7):  # aperçu en croix sur un bloc d'herbe
+def cross(t, s=7):  # cross-shaped preview on a grass block
     grass = np.array(Image.open(Path(__file__).parent.parent / "terrain" / "textures" / "herbe_de_faille_dessus.png").convert("RGBA"))
     W = 32 * s; im = Image.new("RGBA", (W, W + 16 * s), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ox, oy = W // 2, 16 * s
     for v in range(16):

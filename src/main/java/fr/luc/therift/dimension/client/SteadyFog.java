@@ -13,22 +13,25 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import java.util.function.DoubleSupplier;
 
 /**
- * Garde le brouillard du mod quand un autre mod efface celui de Minecraft (Luc, 27 decembre 2026 : avec Distant Horizons, la nuit et la
- * tempete ne cachaient plus rien). Distant Horizons repousse le brouillard a l'infini a la fin de {@code FogRenderer.setupFog}, apres
- * l'evenement de NeoForge : {@code mixin/FogRendererMixin} note ici les distances sorties de cet evenement, puis les remet en tout dernier.
- * Seulement quand un effet du mod en a besoin ({@link #claim}) : le reste du temps, le choix de l'autre mod est respecte.
+ * Keeps the mod's fog when another mod erases Minecraft's (Luc, 27 December 2026: with Distant Horizons, night and storm no longer hid
+ * anything). Distant Horizons pushes the fog to infinity at the end of {@code FogRenderer.setupFog}, after NeoForge's event: {@code
+ * mixin/FogRendererMixin} notes here the distances coming out of that event, then puts them back last of all. Only when an effect of the
+ * mod needs it ({@link #claim}): the rest of the time, the other mod's choice is respected.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class SteadyFog {
-    /** Distance en blocs du terrain lointain dessine par un autre mod, 0 sans lui (voir {@code compat/DimensionDistantHorizons}). */
+    /**
+     * Distance in blocks of the distant terrain drawn by another mod, 0 without one (see {@code
+     * compat/DimensionDistantHorizons}).
+     */
     public static DoubleSupplier farTerrain = () -> 0;
 
-    /** Besoin de brouillard de l'image en cours : 0 aucun, 1 le brouillard du mod tel quel. */
+    /** Fog need of the current frame: 0 none, 1 the mod's fog as is. */
     private static float claim;
     private static boolean noted;
     private static float start, end;
     private static FogShape shape = FogShape.SPHERE;
-    /** Pour le terrain lointain : meme brouillard que les blocs. */
+    /** For the distant terrain: same fog as the blocks. */
     private static float farClaim, farStart, farEnd;
 
     private SteadyFog() {
@@ -47,12 +50,12 @@ public final class SteadyFog {
         }
     }
 
-    /** A appeler dans {@code ViewportEvent.RenderFog}, a chaque image ou le mod regle le brouillard ; le plus fort l'emporte. */
+    /** To call in {@code ViewportEvent.RenderFog}, on every frame where the mod sets the fog; the strongest wins. */
     static void claim(float strength) {
         claim = Math.max(claim, Mth.clamp(strength, 0f, 1f));
     }
 
-    /** Besoin de brouillard du terrain, de 0 a 1 ; a 1, rien ne se voit au-dela des blocs. */
+    /** The terrain's need for fog, from 0 to 1; at 1, nothing shows beyond the blocks. */
     public static float farClaim() {
         return farClaim;
     }
@@ -65,7 +68,7 @@ public final class SteadyFog {
         return farEnd;
     }
 
-    // ---- appeles par mixin/FogRendererMixin, dans cet ordre
+    // ---- called by mixin/FogRendererMixin, in this order
 
     public static void begin() {
         claim = 0f;
@@ -91,18 +94,22 @@ public final class SteadyFog {
         farEnd = end;
         final float range = (float) farTerrain.getAsDouble();
         if (range > end && farClaim < 1f) {
-            // la nuit tombe : le brouillard arrive du bout du terrain lointain, au lieu de surgir au bord des blocs
+            // night falls: the fog comes from the end of the distant terrain, instead of springing up at the edge of
+            // the blocks
             farEnd = slide(range, end);
             farStart = slide(range * 0.4f, Math.max(1f, start));
         }
-        if (RenderSystem.getShaderFogEnd() > end + 0.5f || RenderSystem.getShaderFogStart() > end) { // efface ou repousse par un autre mod
+        if (RenderSystem.getShaderFogEnd() > end + 0.5f || RenderSystem.getShaderFogStart() > end) { // erased or pushed away by another mod
             RenderSystem.setShaderFogStart(farStart);
             RenderSystem.setShaderFogEnd(farEnd);
             RenderSystem.setShaderFogShape(shape);
         }
     }
 
-    /** De {@code from} a {@code to} selon le besoin, en proportion : chaque instant retire la meme part de la vue. */
+    /**
+     * From {@code from} to {@code to} depending on the need, proportionally: each instant removes the same share of the
+     * view.
+     */
     private static float slide(float from, float to) {
         return to * (float) Math.pow(from / to, 1f - farClaim);
     }

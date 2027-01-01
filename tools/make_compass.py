@@ -1,6 +1,6 @@
-# Boussole de faille (quest/RiftCompassItem) : tout est lu dans blockbench/items/compass/rift_compass.bbmodel, textures comprises.
-# Cadran = objet plat ; aiguille = groupe "needle", tourne dans les 32 directions de la boussole de Minecraft. Ecrit aussi les textes.
-# Lancer depuis la racine, apres make_items.py : python -I tools/make_compass.py
+# Rift compass (quest/RiftCompassItem): everything is read from blockbench/items/compass/rift_compass.bbmodel, textures included.
+# Dial = flat item; needle = group "needle", turned in the 32 directions of Minecraft's compass. Also writes the texts.
+# Run from the root, after make_items.py: python -I tools/make_compass.py
 import base64
 import io
 import json
@@ -14,7 +14,7 @@ from make_terrain import ASSETS, NS, write  # noqa: E402
 
 SRC = Path(__file__).resolve().parent.parent / "blockbench/items/compass/rift_compass.bbmodel"
 TURNS = 32
-LANG = {  # plaques en police therift:title : ni virgule, ni parentheses, ni accents circonflexes sur i, u, a, ni oe lie
+LANG = {  # plates in the therift:title font: no comma, no parentheses, no circumflex on i, u, a, no oe ligature
     "message.therift.compass.temple": ("Temple caché", "Hidden Temple"),
     "message.therift.compass.forge": ("Forge de braise du village", "Ember Forge in the village"),
     "message.therift.compass.council": ("Salle du conseil, en haut du dirigeable", "Council hall, up in the airship"),
@@ -48,9 +48,9 @@ for turn in range(TURNS):
             "case": {"parent": f"{NS}:item/rift_compass_case"},
             "needle": {"textures": {"needle": f"{NS}:item/rift_compass_needle", "particle": f"{NS}:item/rift_compass_needle"},
                        "elements": elements,
-                       # 0 : le haut ; ensuite dans le sens des aiguilles d'une montre
+                       # 0: the top; then clockwise
                        "transform": {"origin": "center", "rotation": {"z": -turn * 360 / TURNS}}}}})
-# memes seuils que la boussole de Minecraft : 0 quand on fait face a la destination
+# same thresholds as Minecraft's compass: 0 when facing the destination
 overrides = [{"predicate": {f"{NS}:angle": 0 if i == 0 else (i - 0.5) / TURNS}, "model": f"{NS}:item/rift_compass_{i % TURNS:02d}"}
              for i in range(TURNS + 1)]
 write(ASSETS / "models/item/rift_compass.json", {

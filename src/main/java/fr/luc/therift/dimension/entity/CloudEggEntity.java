@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
-/** Oeuf de piaf lance : eclot parfois (une fois sur huit), comme celui de la poule. */
+/** Thrown cloud bird egg: sometimes hatches (one time in eight), like the chicken's. */
 public class CloudEggEntity extends ThrowableItemProjectile {
 
     public CloudEggEntity(EntityType<? extends CloudEggEntity> type, Level level) {

@@ -1,4 +1,4 @@
-// Ce qui doit tenir une fois pose en jeu : retire ou corrige lierre, plantes, racines, tapis, portes, lanternes sans support.
+// What must hold once placed in game: removes or corrects ivy, plants, roots, carpets, doors, lanterns without support.
 'use strict';
 const{D}=require('./kit.js');
 const SOIL=/:(rift_dirt|rift_grass_block|golden_moss_block|rift_moss_block|abyss_moss|veined_abyss_moss)$/,BIOME=/:(rift_dirt|rift_grass_block|rift_moss_block|mossy_riftstone|riftstone|rift_slate|abyss_stone|white_banded_stone)$/;

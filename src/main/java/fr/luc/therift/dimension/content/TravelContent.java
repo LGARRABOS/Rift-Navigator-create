@@ -19,11 +19,10 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Deplacements de The Rift (decision de Luc du 20 decembre 2026) : blocs de la porte de faille, arche de 5 x 7 en ruine
- * puis reparee ({@link fr.luc.therift.dimension.world.RiftGate} la pose). Modeles du fil Blockbench
- * ({@code blockbench/travel}), textures sous {@code textures/block/machine}. Le planeur et le grappin sont dans
- * {@link ItemContent}. Reparation, alimentation et voyage rapide entre les portes visitees : plus tard. Ressources par
- * {@code tools/make_travel.py}.
+ * Travel in The Rift (Luc's decision of 20 December 2026): blocks of the rift gate, a 5 x 7 arch, ruined then repaired
+ * ({@link fr.luc.therift.dimension.world.RiftGate} places it). Models of the Blockbench thread ({@code
+ * blockbench/travel}), textures under {@code textures/block/machine}. The glider and the grapple are in {@link
+ * ItemContent}. Repair, power and fast travel between visited gates: later. Resources by {@code tools/make_travel.py}.
  */
 public final class TravelContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
@@ -44,7 +43,7 @@ public final class TravelContent {
     public static final DeferredBlock<RiftGatePartBlock> RIFT_GATE_SOCLE = block("rift_gate_socle",
             p -> new RiftGatePartBlock(RiftGatePartBlock.Kind.SOCLE, p), stone().noOcclusion()
                     .lightLevel(s -> s.getValue(RiftGatePartBlock.POWERED) ? 10 : 0));
-    /** Voile : pas d'objet (comme le portail du Nether), pose par la porte. */
+    /** Veil: no item (like the Nether portal), placed by the gate. */
     public static final DeferredBlock<RiftGateVeilBlock> RIFT_GATE_VEIL = BLOCKS.register("rift_gate_veil",
             () -> new RiftGateVeilBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollission()
                     .strength(-1.0f).sound(SoundType.GLASS).lightLevel(s -> 11).noLootTable()

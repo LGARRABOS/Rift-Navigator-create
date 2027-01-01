@@ -22,12 +22,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Balise de detresse : utilisee dans The Rift, elle ouvre pendant 10 minutes une faille sans attraction au point d'entree
- * du joueur, pour que ses amis le rejoignent. Pas consommee, recharge de 10 minutes gardee dans les donnees du joueur.
+ * Distress beacon: used in The Rift, it opens for 10 minutes a rift without attraction at the player's entry point, so
+ * that their friends can join them. Not consumed, 10-minute cooldown kept in the player's data.
  */
 public class DistressBeaconItem extends Item {
     public static final int DURATION = 10 * 60 * 20;
-    /** Garde le tronçon de la faille charge jusqu'a sa fermeture. */
+    /** Keeps the rift's chunk loaded until it closes. */
     private static final TicketType<ChunkPos> TICKET = TicketType.create("therift_distress",
             java.util.Comparator.comparingLong(ChunkPos::toLong), DURATION + 100);
 
@@ -60,7 +60,7 @@ public class DistressBeaconItem extends Item {
             return Component.translatable("message.therift.distress.not_here");
         }
         if (fr.luc.therift.dimension.dungeon.ForestArena.isLocked(player.level(), player.blockPosition())) {
-            // sa plaque, pas le texte rouge des autres refus
+            // its plaque, not the red text of the other refusals
             return ARENA;
         }
         final RiftTravel.Entry entry = RiftTravel.entry(player).orElse(null);

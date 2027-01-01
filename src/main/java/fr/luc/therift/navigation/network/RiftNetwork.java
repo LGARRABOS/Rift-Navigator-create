@@ -25,13 +25,13 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Paquets du mod. Le client n'envoie que des intentions ; le serveur revérifie tout (distance, proprietaire,
- * ancre connue, regles de saut) avant d'agir.
+ * Packets of the mod. The client only sends intents; the server checks everything again (distance, owner, known anchor,
+ * jump rules) before acting.
  */
 public final class RiftNetwork {
 
     private static final String VERSION = "2";
-    /** Distance maximale entre le joueur et le bloc qu'il pilote. */
+    /** Maximum distance between the player and the block they are operating. */
     private static final double MAX_REACH = 10.0;
 
     private RiftNetwork() {

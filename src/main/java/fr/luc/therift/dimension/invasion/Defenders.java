@@ -14,11 +14,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Qui peut defendre le village, et ce qu'il vaut (demande de Luc, 29 decembre 2026) : ni attaque contre des joueurs partis de leur clavier ou
- * occupes dans un donjon, et une force qui suit le dernier donjon battu et le nombre de joueurs.
+ * Who can defend the village, and what they are worth (asked by Luc, 29 December 2026): no attack against players away from their keyboard or
+ * busy in a dungeon, and a strength that follows the last dungeon beaten and the number of players.
  */
 final class Defenders {
-    /** Regard et derniere action d'un joueur. Marcher ne compte pas : un courant ou une machine peut pousser un absent. */
+    /** Look and last action of a player. Walking does not count: a current or a machine may push someone absent. */
     private record Seen(float yaw, float pitch, long action, long since) {
     }
 
@@ -27,7 +27,7 @@ final class Defenders {
     private Defenders() {
     }
 
-    /** Une fois par seconde. */
+    /** Once per second. */
     static void look(ServerLevel level, long now) {
         SEEN.keySet().removeIf(id -> level.getPlayerByUUID(id) == null);
         for (ServerPlayer p : level.players()) {
@@ -47,14 +47,14 @@ final class Defenders {
         return seen != null && player.level().getGameTime() - seen.since > DimensionConfig.INVASION_IDLE.get() * 1200;
     }
 
-    /** Ceux qui jouent vraiment, parmi les joueurs du village. */
+    /** Those actually playing, among the players of the village. */
     static List<ServerPlayer> ready(ServerLevel level, List<ServerPlayer> here) {
         return here.stream().filter(p -> !isIdle(p) && !DungeonRules.holds(level, p.blockPosition())).toList();
     }
 
     /**
-     * Dernier donjon battu par le plus avance : 0 aucun, 1 les recifs, 2 leur second boss, 3 la foret, 4 son second boss.
-     * <b>Chaque nouveau donjon s'ajoute ici.</b>
+     * Last dungeon beaten by the most advanced: 0 none, 1 the reefs, 2 their second boss, 3 the forest, 4 its second
+     * boss. <b>Each new dungeon is added here.</b>
      */
     static int progress(List<ServerPlayer> players) {
         return players.stream().mapToInt(p -> Milestones.has(p, "adventure/reactivated") ? 4

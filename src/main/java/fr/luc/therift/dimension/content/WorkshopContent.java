@@ -40,16 +40,16 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Blocs de l'atelier oublie (demande de Luc du 25 decembre 2026 : plus de paratonnerre, de levier ni de cuivre de Minecraft) : bobine
- * de 2 x 2 blocs en onze etages, pupitre et levier a trois positions, metal du sol et des murs. Modeles et textures :
- * {@code blockbench/dungeons/atelier.py} ; ressources : {@code tools/make_workshop.py} ; pose et etats : {@code dungeon/CryptArena}.
+ * Blocks of the forgotten workshop (asked by Luc on 25 December 2026: no more Minecraft lightning rods, levers or copper): coil of 2
+ * x 2 blocks in eleven tiers, desk and three-position lever, metal of the floor and walls. Models and textures: {@code
+ * blockbench/dungeons/atelier.py}; resources: {@code tools/make_workshop.py}; placement and states: {@code dungeon/CryptArena}.
  */
 public final class WorkshopContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
     private static final List<Supplier<? extends Item>> TAB_ORDER = new ArrayList<>();
 
-    /** Place d'un bloc dans le carre de 2 x 2, dans le sens des aiguilles d'une montre. */
+    /** Place of a block in the 2 x 2 square, clockwise. */
     public enum Corner implements StringRepresentable {
         NORTH_WEST, NORTH_EAST, SOUTH_EAST, SOUTH_WEST;
 
@@ -63,7 +63,7 @@ public final class WorkshopContent {
         }
     }
 
-    /** Eteinte, en train de recharger la machine (rouge), rallumee par un joueur (bleu), brisee. */
+    /** Off, recharging the machine (red), relit by a player (blue), broken. */
     public enum CoilState implements StringRepresentable {
         OFF, CHARGING, LIT, BROKEN;
 
@@ -130,7 +130,7 @@ public final class WorkshopContent {
         return block;
     }
 
-    /** Un quart d'etage de bobine ; pose a la main, il se range avec ses voisins d'apres les coordonnees. */
+    /** A quarter of a coil tier; placed by hand, it falls in line with its neighbours from the coordinates. */
     public static class CoilBlock extends Block {
         public CoilBlock(Properties properties) {
             super(properties);
@@ -185,7 +185,7 @@ public final class WorkshopContent {
         }
     }
 
-    /** Pupitre : son avant regarde le joueur. */
+    /** Desk: its front faces the player. */
     public static class DeskBlock extends HorizontalDirectionalBlock {
         private static final MapCodec<DeskBlock> CODEC = simpleCodec(DeskBlock::new);
 
@@ -210,7 +210,7 @@ public final class WorkshopContent {
         }
     }
 
-    /** Levier de la machine : au repos, premier coup (il retombe seul), machine reveillee. */
+    /** Lever of the machine: at rest, first pull (it falls back by itself), machine awake. */
     public static class ReactivationLeverBlock extends DeskBlock {
         private static final MapCodec<ReactivationLeverBlock> CODEC = simpleCodec(ReactivationLeverBlock::new);
         private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 13, 15);
@@ -243,7 +243,7 @@ public final class WorkshopContent {
         }
     }
 
-    /** Ligne du sol, allumee pendant que les dalles se dechargent. */
+    /** Floor line, lit while the slabs discharge. */
     public static class ConduitBlock extends Block {
         public ConduitBlock(Properties properties) {
             super(properties);

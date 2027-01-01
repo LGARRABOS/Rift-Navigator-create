@@ -1,16 +1,16 @@
-"""Gestes du premier Gardien sylvestre (26 décembre 2026, commande du fil des donjons, accord de Luc) :
-six animations ajoutées à sylvan_guardian.bbmodel sans toucher aux os, aux cubes, à l'UV ni aux 12 animations déjà là.
+"""Gestures of the first Sylvan Guardian (26 December 2026, ordered by the dungeons thread, agreed by Luc):
+six animations added to sylvan_guardian.bbmodel without touching the bones, the cubes, the UV or the 12 animations already there.
 
-    python3 guardian_moves.py [dossier]      (par défaut ../ : blockbench/creatures/)
+    python3 guardian_moves.py [folder]      (default ../: blockbench/creatures/)
 
-Les poses sont écrites en convention mathématique comme dans guardian.py (export converti par guardian.to_bb).
-Instants imposés par le serveur (20 ticks = 1 s) :
-  hurl 2,0 s       lâcher du rocher à 1,1 s, 2 blocs devant, 6,5 blocs de haut ; rocher au plus haut vers 0,8 s
-  volley 2,4 s     bras droit replié jusqu'à 1,0 s, coups à 1,0 / 1,4 / 1,8 s, éclats à 2,2 blocs devant, 4,1 de haut
-  gather 5,5 s     prépare le souffle (pose RAISED : bras levés en V ; DRAWN et CURL gardées), tremblement croissant, pieds immobiles
-  burst 1,5 s      part de la dernière pose de gather, ouvert dès 0,05 s
-  charge_start 1 s gratte le sol deux fois, finit sur la première pose de charge
-  rooted 3 s       boucle, enraciné pendant les énigmes
+The poses are written in mathematical convention as in guardian.py (export converted by guardian.to_bb).
+Times imposed by the server (20 ticks = 1 s):
+  hurl 2.0 s       boulder released at 1.1 s, 2 blocks in front, 6.5 blocks high; boulder at its highest around 0.8 s
+  volley 2.4 s     right arm folded until 1.0 s, blows at 1.0 / 1.4 / 1.8 s, shards 2.2 blocks in front, 4.1 high
+  gather 5.5 s     prepares the blast (pose RAISED: arms raised in a V; DRAWN and CURL kept), growing tremor, feet still
+  burst 1.5 s      starts from the last pose of gather, open from 0.05 s
+  charge_start 1 s scrapes the ground twice, ends on the first pose of charge
+  rooted 3 s       loop, rooted during the puzzles
 """
 import json, math, os, sys
 import guardian as G
@@ -34,7 +34,7 @@ def merge(*parts):
 
 
 def at(t, pose):
-    """Une image clé par canal d'une pose {os: {canal: (x, y, z)}}."""
+    """One keyframe per channel of a pose {bone: {channel: (x, y, z)}}."""
     return {b: {c: [(t, v)] for c, v in ch.items()} for b, ch in pose.items()}
 
 
@@ -47,8 +47,8 @@ def zero_like(*poses):
     return z
 
 
-# ---- poses partagées
-CROUCH = {  # deux poings au sol devant lui (comme roots), pieds à plat
+# ---- shared poses
+CROUCH = {  # both fists on the ground in front of it (like roots), feet flat
     "body": {"rot": (-34, 0, 0), "pos": (0, -12, -2)},
     "head": {"rot": (20, 0, 0)},
     "arm_left": {"rot": (64, 0, -4)}, "arm_right": {"rot": (64, 0, 4)},
@@ -56,14 +56,14 @@ CROUCH = {  # deux poings au sol devant lui (comme roots), pieds à plat
     "leg_left": {"rot": (30, 0, 0), "pos": (0, -3, 0)}, "leg_right": {"rot": (30, 0, 0), "pos": (0, -3, 0)},
     "shin_left": {"rot": (-45, 0, 0)}, "shin_right": {"rot": (-45, 0, 0)},
 }
-CHARGE0 = {  # première image de animation.sylvan_guardian.charge
+CHARGE0 = {  # first frame of animation.sylvan_guardian.charge
     "body": {"rot": (-28, 0, 0), "pos": (0, -3, -4)}, "head": {"rot": (-10, 0, 0)},
     "leg_left": {"rot": (38, 0, 0)}, "leg_right": {"rot": (-30, 0, 0)},
     "shin_left": {"rot": (-10, 0, 0)}, "shin_right": {"rot": (-10, 0, 0)},
     "arm_left": {"rot": (-35, 0, 10)}, "arm_right": {"rot": (10, 0, -10)},
     "heart_bark_left": {"rot": (0, -105, 0)}, "heart_bark_right": {"rot": (0, 105, 0)},
 }
-CURL = {  # fin de gather = début de burst
+CURL = {  # end of gather = start of burst
     "body": {"rot": (-22, 0, 0), "pos": (0, -9, 1)},
     "head": {"rot": (-12, 0, 0)},
     "arm_left": {"rot": (20, 30, -60)}, "arm_right": {"rot": (20, -30, 60)},
@@ -78,7 +78,7 @@ CURL = {  # fin de gather = début de burst
     "branch_3": {"rot": (0, 0, -8)}, "branch_4": {"rot": (0, 0, -14)},
     "debris": {"pos": (0, -10, 0), "scale": (0.7, 0.7, 0.7)},
 }
-OPEN = {  # souffle : ouvert d'un coup
+OPEN = {  # blast: opened all at once
     "body": {"rot": (16, 0, 0), "pos": (0, 1, -3)},
     "head": {"rot": (30, 0, 0)},
     "arm_left": {"rot": (18, 0, 82)}, "arm_right": {"rot": (18, 0, -82)},
@@ -95,7 +95,7 @@ OPEN = {  # souffle : ouvert d'un coup
 }
 
 
-RAISED = {  # proposition A : debout, bras levés en V, il tire la lumière vers son cœur
+RAISED = {  # proposal A: standing, arms raised in a V, it draws the light towards its heart
     "body": {"rot": (10, 0, 0), "pos": (0, -1, 1)},
     "head": {"rot": (26, 0, 0)},
     "arm_left": {"rot": (158, 0, -30)}, "arm_right": {"rot": (158, 0, 30)},
@@ -110,7 +110,7 @@ RAISED = {  # proposition A : debout, bras levés en V, il tire la lumière vers
     "branch_3": {"rot": (0, 0, 6)}, "branch_4": {"rot": (0, 0, 14)},
     "debris": {"pos": (0, 16, 0), "scale": (1.2, 1.2, 1.2)},
 }
-DRAWN = {  # proposition B : bras ramenés en arrière, torse bombé, cœur offert, tête baissée vers les joueurs
+DRAWN = {  # proposal B: arms drawn back, chest out, heart offered, head lowered towards the players
     "body": {"rot": (14, 0, 0), "pos": (0, -3, 2)},
     "head": {"rot": (-10, 0, 0)},
     "arm_left": {"rot": (-62, 0, 28)}, "arm_right": {"rot": (-62, 0, -28)},
@@ -129,7 +129,7 @@ GATHER_POSES = {"curl": CURL, "raised": RAISED, "drawn": DRAWN}
 
 
 def gather_burst(P):
-    """gather (5,5 s) vers la pose P, tremblement croissant de 1,2 à 5,4 s ; burst (1,5 s) part de P."""
+    """gather (5.5 s) towards pose P, growing tremor from 1.2 to 5.4 s; burst (1.5 s) starts from P."""
     Z = zero_like(P)
     shake = {"body": {"rot": [], "pos": []}, "head": {"rot": []}, "crown": {"rot": []}}
     t, i = 1.2, 0
@@ -143,7 +143,7 @@ def gather_burst(P):
         t = round(t + (0.2 - 0.12 * amp), 3)
         i += 1
     pulse = [K(0, 1, 1, 1), K(0.9, *P["heart"]["scale"])]
-    for k in range(1, 9):   # le cœur bat de plus en plus vite
+    for k in range(1, 9):   # the heart beats faster and faster
         t0 = 0.9 + 4.6 * (1 - (1 - k / 9) ** 1.6)
         pulse.append(K(round(t0, 3), *(v * 1.12 for v in P["heart"]["scale"])))
         pulse.append(K(round(t0 + 0.12, 3), *P["heart"]["scale"]))
@@ -161,15 +161,15 @@ def gather_burst(P):
 
 def new_anims(gather_style="raised"):
     A = {}
-    # ------------------------------------------------------------------ hurl (2,0 s)
-    hold_up = {  # rocher au-dessus de la tête, au plus haut à 0,8 s
+    # ------------------------------------------------------------------ hurl (2.0 s)
+    hold_up = {  # boulder above the head, at its highest at 0.8 s
         "body": {"rot": (12, 0, 0), "pos": (0, 0, 2)}, "head": {"rot": (14, 0, 0)},
         "arm_left": {"rot": (150, 0, -5)}, "arm_right": {"rot": (150, 0, 5)},
         "forearm_left": {"rot": (40, 0, 0), "pos": (0, 0, 0)}, "forearm_right": {"rot": (40, 0, 0), "pos": (0, 0, 0)},
         "leg_left": {"rot": (-8, 0, 0), "pos": (0, 0, 0)}, "leg_right": {"rot": (14, 0, 0), "pos": (0, 0, 0)},
         "shin_left": {"rot": (0, 0, 0)}, "shin_right": {"rot": (-14, 0, 0)},
     }
-    release = {  # lâcher à 1,1 s : bras tendus vers l'avant et le haut
+    release = {  # released at 1.1 s: arms stretched forward and up
         "body": {"rot": (-14, 0, 0), "pos": (0, -2, -4)}, "head": {"rot": (12, 0, 0)},
         "arm_left": {"rot": (115, -10, -5)}, "arm_right": {"rot": (115, 10, 5)},
         "forearm_left": {"rot": (90, 0, 0), "pos": (0, 0, 0)}, "forearm_right": {"rot": (90, 0, 0), "pos": (0, 0, 0)},
@@ -183,7 +183,7 @@ def new_anims(gather_style="raised"):
         "leg_left": {"rot": (26, 0, 0), "pos": (0, -2, 0)}, "leg_right": {"rot": (-10, 0, 0), "pos": (0, -2, 0)},
         "shin_left": {"rot": (-28, 0, 0)}, "shin_right": {"rot": (-12, 0, 0)},
     }
-    rip = {  # arrache le bloc : se redresse, poings encore bas
+    rip = {  # tears the block out: straightens up, fists still low
         "body": {"rot": (-16, 0, 0), "pos": (0, -7, -1)}, "head": {"rot": (22, 0, 0)},
         "arm_left": {"rot": (58, 0, -8)}, "arm_right": {"rot": (58, 0, 8)},
         "forearm_left": {"rot": (30, 0, 0), "pos": (0, -2, 0)}, "forearm_right": {"rot": (30, 0, 0), "pos": (0, -2, 0)},
@@ -197,15 +197,15 @@ def new_anims(gather_style="raised"):
         {"crown": {"rot": [K(0), K(0.38), K(0.45, 0, 0, 5), K(0.52, 0, 0, -5), K(0.6), K(1.1), K(1.2, -12, 0, 0), K(1.45), K(2.0)]},
          "debris": {"pos": [K(0), K(0.38), K(0.5, 0, 9, 0), K(1.1, 0, 4, 0), K(2.0)]}}))
 
-    # ------------------------------------------------------------------ volley (2,4 s)
-    coil = {  # bras droit replié contre la poitrine, les cristaux y poussent
+    # ------------------------------------------------------------------ volley (2.4 s)
+    coil = {  # right arm folded against the chest, the crystals grow on it
         "arm_right": {"rot": (0, -30, 0)}, "forearm_right": {"rot": (120, 0, 0)}, "fist_right": {"rot": (0, 0, 0)},
         "body": {"rot": (-4, -18, 0)}, "head": {"rot": (6, 14, 0)},
         "arm_left": {"rot": (-6, 0, 18)}, "forearm_left": {"rot": (20, 0, 0)},
         "leg_left": {"rot": (14, 0, 0)}, "leg_right": {"rot": (-12, 0, 0)},
     }
 
-    def punch(yaw):  # bras droit tendu vers l'avant, à hauteur du cœur ; yaw = éventail
+    def punch(yaw):  # right arm stretched forward, at the height of the heart; yaw = fan
         arm = {-12: (50, -30, 10), 0: (50, -40, 10), 12: (50, -40, 30)}[yaw]
         fx = {-12: 60, 0: 60, 12: 30}[yaw]
         return {"arm_right": {"rot": arm}, "forearm_right": {"rot": (fx, 0, 0)}, "fist_right": {"rot": (-8, 0, 0)},
@@ -227,9 +227,9 @@ def new_anims(gather_style="raised"):
                                      K(0.9, 1.05, 1.05, 1.05), K(1.0, 1, 1, 1), K(2.4, 1, 1, 1)]},
          "crown": {"rot": [K(0), K(0.35, 0, 0, -4), K(0.85, 0, 0, -4), K(1.0, -6, 0, 3), K(1.4, -6, 0, -3), K(1.8, -6, 0, 3), K(2.4)]}}))
 
-    # ------------------------------------------------------------------ gather (5,5 s) et burst (1,5 s)
+    # ------------------------------------------------------------------ gather (5.5 s) and burst (1.5 s)
     A["gather"], A["burst"] = gather_burst(GATHER_POSES[gather_style])
-    # ------------------------------------------------------------------ charge_start (1,0 s)
+    # ------------------------------------------------------------------ charge_start (1.0 s)
     scrape_back = {"leg_right": {"rot": (-32, 0, 0)}, "shin_right": {"rot": (-34, 0, 0)}}
     scrape_fwd = {"leg_right": {"rot": (6, 0, 0)}, "shin_right": {"rot": (-4, 0, 0)}}
     low = {"body": {"rot": (-10, 0, 0), "pos": (0, -3, -1)}, "head": {"rot": (-24, 0, 0)},
@@ -245,7 +245,7 @@ def new_anims(gather_style="raised"):
          "crown": {"rot": [K(0), K(0.3, -8, 0, 0), K(0.62, -8, 0, 0), K(1.0)]},
          "debris": {"pos": [K(0), K(0.3, 0, -2, 0), K(0.62, 0, -2, 0), K(1.0)]}}))
 
-    # ------------------------------------------------------------------ rooted (boucle 3 s)
+    # ------------------------------------------------------------------ rooted (3 s loop)
     R = dict(CROUCH)
     R["forearm_left"] = {"rot": (0, 0, 0), "pos": (0, -9, 0)}
     R["forearm_right"] = {"rot": (0, 0, 0), "pos": (0, -9, 0)}
@@ -260,7 +260,7 @@ def new_anims(gather_style="raised"):
 
 
 def inject_more(path, model, anims):
-    """Ajoute (ou remplace) seulement ces animations ; les autres restent telles quelles dans le fichier."""
+    """Adds (or replaces) only these animations; the others stay as they are in the file."""
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     tmp = path + ".tmp.bbmodel"
@@ -279,7 +279,7 @@ def inject_more(path, model, anims):
         json.dump(data, f, ensure_ascii=False, indent=1)
     sp = path.replace(".bbmodel", ".animations.json")
     simple = dict(fresh_simple, animations={})
-    for a in data["animations"]:   # forme simple de toutes les animations du fichier, anciennes comprises
+    for a in data["animations"]:   # simple form of all the animations of the file, old ones included
         bones = {}
         for an in a["animators"].values():
             for k in an["keyframes"]:

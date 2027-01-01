@@ -2,8 +2,8 @@ package fr.luc.therift.dimension.client;
 
 import net.minecraft.world.phys.Vec3;
 
-/** Ce que Minecraft dessine vraiment ({@code mixin/LevelRendererMixin}). */
+/** What Minecraft really draws ({@code mixin/LevelRendererMixin}). */
 public interface SectionWatch {
-    /** Tous les bouts de terrain visibles a cette distance horizontale ou moins ont ete dessines au moins une fois. */
+    /** All visible bits of terrain at this horizontal distance or less have been drawn at least once. */
     boolean therift$drawn(Vec3 from, double range);
 }

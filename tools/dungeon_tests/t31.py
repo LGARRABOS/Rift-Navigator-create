@@ -1,4 +1,4 @@
-"""Forge : endormie, victoire, puis fabrication sans energie. usage: t31.py cx cz"""
+"""Forge: asleep, victory, then crafting without energy. usage: t31.py cx cz"""
 import sys,time,re,json,array
 sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
 from t4lib import R

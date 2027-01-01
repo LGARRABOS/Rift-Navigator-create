@@ -1,9 +1,9 @@
 const {id,nm,names,h}=require('../verif.js');
-// 1. blocs etrangers dans les volumes du donjon
+// 1. foreign blocks in the dungeon's volumes
 const ex={};const vols={surface_arbre:[2,77,2,50,125,50],caverne:[-2,42,-2,94,75,94],n1a:[98,42,2,186,52,56],n1b:[2,42,98,56,52,186],n2a:[133,21,68,189,31,118],n2b:[68,21,133,118,31,189],temple:[97,21,97,131,34,131],arene:[145,1,137,201,25,193],puits:[136,1,122,156,33,142],chant:[126,1,158,139,8,172],conduit:[166,1,118,180,8,131],steles:[166,1,199,180,8,212]};
 for(const k in vols){const[a,b,c,d,e,f]=vols[k];const n={};let first={};for(let x=a;x<=d;x++)for(let z=c;z<=f;z++)for(let y=b;y<=e;y++){const m=nm[id(x,y,z)];if(/cloud|floating|leaves|_ore$|crystal_cluster|crystal_block|log|dirt|grass|moss|sapling|riftstone|abyss/.test(m)){n[m]=(n[m]||0)+1;first[m]??=[x,y,z]}}ex[k]=Object.entries(n).map(([m,q])=>m+':'+q+(/cloud|floating|leaves|dirt|grass|riftstone/.test(m)?JSON.stringify(first[m]):''))}
 console.log(ex);
-// 2. lumiere
+// 2. light
 const E=n=>/dungeon_lamp/.test(n)?15:/glow_mushroom/.test(n)?3:/pulse_mushroom_block/.test(n)?2:/magma/.test(n)?3:/large_rift/.test(n)?5:/cyan_crystal_cluster/.test(n)?4:/lichen/.test(n)?7:/generator/.test(n)?0:0;
 const MIN=-20,S=240,MY=-20,SY=175,I=(x,y,z)=>((x-MIN)*S+z-MIN)*SY+y-MY;const L=new Uint8Array(S*S*SY);const Q=Array.from({length:16},()=>[]);
 for(let x=MIN;x<MIN+S;x++)for(let z=MIN;z<MIN+S;z++)for(let y=MY;y<MY+SY;y++){const e=E(nm[id(x,y,z)]);if(e){L[I(x,y,z)]=e;Q[e].push([x,y,z])}}

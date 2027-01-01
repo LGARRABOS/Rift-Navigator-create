@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
- * Palier de volant d'inertie : un arbre le traverse le long de son axe ; les masses se posent autour, dans le plan
- * perpendiculaire. Un signal redstone le fait restituer l'energie stockee ; un comparateur lit son remplissage.
+ * Flywheel bearing: a shaft goes through it along its axis; the masses are placed around it, in the perpendicular
+ * plane. A redstone signal makes it release the stored energy; a comparator reads its fill level.
  */
 public class FlywheelBearingBlock extends RotatedPillarKineticBlock implements IBE<FlywheelBearingBlockEntity> {
 

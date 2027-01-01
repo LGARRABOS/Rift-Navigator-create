@@ -13,9 +13,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 
 /**
- * Musique dans The Rift : seulement celle du mod, en survie comme en créatif. La musique du biome remplace celle que
- * Minecraft choisit (créatif, jeu) ; sans musique de biome, Minecraft retombe sur sa musique normale
- * ({@code Musics.GAME}) et on met le silence à la place. Un morceau du mod en cours n'est pas coupé.
+ * Music in The Rift: only the mod's, in survival as in creative. The biome's music replaces the one Minecraft picks
+ * (creative, game); without biome music, Minecraft falls back on its normal music ({@code Musics.GAME}) and silence is
+ * put in its place. A track of the mod already playing is not cut.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftMusic {
@@ -25,7 +25,7 @@ public final class RiftMusic {
     @SubscribeEvent
     public static void selectMusic(SelectMusicEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        // ecran titre et ses sous-ecrans
+        // title screen and its sub-screens
         if (RiftMenu.active() && event.getOriginalMusic() == Musics.MENU) {
             event.setMusic(RiftMenu.music());
             return;
@@ -33,12 +33,12 @@ public final class RiftMusic {
         if (mc.level == null || mc.level.dimension() != RiftWorld.LEVEL) {
             return;
         }
-        // combat de boss : sa musique, coupee avec le combat
+        // boss fight: its music, cut with the fight
         final var battle = fr.luc.therift.dimension.content.SoundContent.MUSIC_FOREST_BOSS;
         final boolean fighting = mc.gui.getBossOverlay().shouldPlayMusic();
         final var reef = fr.luc.therift.dimension.content.SoundContent.MUSIC_REEF_BOSS;
         if (fighting) {
-            // le boss le plus proche dit laquelle
+            // the nearest boss says which one
             final boolean hermit = mc.player != null && !mc.level.getEntitiesOfClass(fr.luc.therift.dimension.entity.HermitBoss.class,
                     mc.player.getBoundingBox().inflate(90)).isEmpty();
             event.overrideMusic(new Music(hermit ? reef : battle, 0, 0, true));
@@ -49,12 +49,12 @@ public final class RiftMusic {
             event.overrideMusic(null);
             return;
         }
-        // invasion du village : sa musique est jouee a part
+        // village invasion: its music is played separately
         if (InvasionMusicClient.playing()) {
             event.overrideMusic(null);
             return;
         }
-        // sous le regard : silence, seul le coeur bat
+        // under the gaze: silence, only the heart beats
         if (GazeClient.silent()) {
             event.overrideMusic(null);
             return;

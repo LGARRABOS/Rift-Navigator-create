@@ -50,23 +50,26 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Blocs a mecanique du donjon des recifs (etape 6f, premier donjon ; proposition validee par Luc le 27 decembre 2026) :
- * vanne, grille, roue a eau, cloche, gong, coquillage geant, fontaine des marees. Leur fonctionnement dans le donjon est
- * dans {@code dimension/reef}. Ressources : {@code tools/make_reef_dungeon.py}.
+ * Mechanic blocks of the reef dungeon (step 6f, first dungeon; proposal approved by Luc on 27 December 2026): valve,
+ * grate, water wheel, bell, gong, giant shell, fountain of tides. How they work in the dungeon is in {@code
+ * dimension/reef}. Resources: {@code tools/make_reef_dungeon.py}.
  */
 public final class ReefDungeonContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TheRift.MOD_ID);
     private static final List<Supplier<? extends Item>> TAB_ORDER = new ArrayList<>();
-    /** Pour {@code /rift blocks}. */
+    /** For {@code /rift blocks}. */
     public static final Set<String> MECHANISMS = new LinkedHashSet<>();
 
     public static final DeferredBlock<Block> MOSSY_BRICKS = block("mossy_reef_dungeon_bricks", Block::new, stone());
     public static final DeferredBlock<Block> BRONZE = block("reef_bronze", Block::new, bronze());
     public static final DeferredBlock<Block> GRILLE = block("reef_grille", Block::new, bronze().noOcclusion()
             .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false));
-    /** Seconde version des blocs (29 decembre 2026) : pieces de colonne, faience des niches et des plafonds, bronze ouvrage, vantaux et verre. */
+    /**
+     * Second version of the blocks (29 December 2026): column pieces, earthenware for niches and ceilings, wrought bronze, door leaves and
+     * glass.
+     */
     public static final DeferredBlock<Block> PILLAR_BASE = block("reef_pillar_base", Block::new, stone());
     public static final DeferredBlock<Block> PILLAR_CAPITAL = block("reef_pillar_capital", Block::new, stone());
     public static final DeferredBlock<Block> PANEL = block("reef_panel", Block::new, stone());
@@ -76,7 +79,7 @@ public final class ReefDungeonContent {
             block("reef_bronze_trim", net.minecraft.world.level.block.RotatedPillarBlock::new, bronze());
     public static final DeferredBlock<Block> SLUICE = block("reef_sluice", SluiceBlock::new, bronze());
 
-    /** Vantail de bronze. Le motif a coquille est un etat, pas un tirage du client : un bloc qui monte ({@code ReefGates}) garde ainsi son dessin. */
+    /** Bronze sluice. The shell pattern is a state, not a random pick by the client: a rising block ({@code ReefGates}) thus keeps its drawing. */
     public static class SluiceBlock extends Block {
         public static final net.minecraft.world.level.block.state.properties.BooleanProperty SHELL =
                 net.minecraft.world.level.block.state.properties.BooleanProperty.create("shell");
@@ -97,11 +100,14 @@ public final class ReefDungeonContent {
                     .isValidSpawn((s, l, p, e) -> false));
     public static final DeferredBlock<ValveBlock> VALVE = block("reef_valve", ValveBlock::new, bronze().noOcclusion());
     public static final DeferredBlock<WheelBlock> WHEEL = block("reef_wheel", WheelBlock::new, bronze().noOcclusion());
-    /** Zone des roues (31 decembre 2026) : roue dentee, jarre d'eau qui sert de poids, tige de bronze. */
+    /** Wheel area (31 December 2026): cogwheel, water jar used as a weight, bronze rod. */
     public static final DeferredBlock<GearBlock> GEAR = block("reef_gear", GearBlock::new, bronze().noOcclusion());
     public static final DeferredBlock<Block> AMPHORA = block("reef_amphora", AmphoraBlock::new, bronze().sound(SoundType.DECORATED_POT).noOcclusion());
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> ROD = block("reef_rod", RodBlock::new, bronze().noOcclusion());
-    /** Statue a pousser de la salle des canaux (31 decembre 2026) : deux blocs de cote ; un des huit porte tout le dessin. */
+    /**
+     * Statue to push in the canal room (31 December 2026): two blocks per side; one of the eight carries the whole
+     * drawing.
+     */
     public static final DeferredBlock<StatueBlock> STATUE = block("reef_statue", StatueBlock::new, stone().noOcclusion());
     public static final DeferredBlock<BellBlock> BELL = block("tide_bell", BellBlock::new,
             bronze().noOcclusion().lightLevel(s -> s.getValue(BellBlock.READY) ? 12 : 2));
@@ -149,7 +155,7 @@ public final class ReefDungeonContent {
         return block;
     }
 
-    /** Bloc tourne vers celui qui le pose. */
+    /** Block turned towards whoever places it. */
     private abstract static class Facing extends HorizontalDirectionalBlock {
         Facing(Properties properties) {
             super(properties);
@@ -168,18 +174,18 @@ public final class ReefDungeonContent {
 
         @Override
         protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-            throw new UnsupportedOperationException(); // jamais lu : ces blocs ne viennent pas des donnees
+            throw new UnsupportedOperationException(); // never read: these blocks do not come from data
         }
     }
 
-    /** Bloc noye dans l'eau de faille pendant une crue ; le waterlogged de Minecraft ne connait que son eau a lui. */
+    /** Block drowned in rift water during a flood; Minecraft's waterlogged only knows its own water. */
     public static final BooleanProperty WET = BooleanProperty.create("wet");
 
     private static FluidState soaked(BlockState state) {
         return state.getValue(WET) ? TerrainContent.RIFT_WATER.get().getSource(false) : Fluids.EMPTY.defaultFluidState();
     }
 
-    /** Vanne : une grande roue de bronze ; chaque clic la tourne d'un cran. */
+    /** Valve: a large bronze wheel; each click turns it by one notch. */
     public static class ValveBlock extends Facing {
         public static final IntegerProperty TURN = IntegerProperty.create("turn", 0, 3);
 
@@ -207,10 +213,10 @@ public final class ReefDungeonContent {
         }
     }
 
-    /** Moyeu d'une roue a eau ; la roue elle-meme est dessinee autour ({@code client/ReefWheelRenderer}). */
+    /** Hub of a water wheel; the wheel itself is drawn around it ({@code client/ReefWheelRenderer}). */
     public static class WheelBlock extends Facing implements EntityBlock {
         public static final BooleanProperty TURNING = BooleanProperty.create("turning");
-        /** Rayon de la roue, en blocs. */
+        /** Radius of the wheel, in blocks. */
         public static final IntegerProperty SIZE = IntegerProperty.create("size", 2, 11);
 
         public WheelBlock(Properties properties) {
@@ -236,11 +242,11 @@ public final class ReefDungeonContent {
         }
     }
 
-    /** Axe d'un mur d'engrenages et la roue dentee qu'il porte ; dessinee par {@code client/ReefGearRenderer}. */
+    /** Axle of a gear wall and the cogwheel it carries; drawn by {@code client/ReefGearRenderer}. */
     public static class GearBlock extends Facing implements EntityBlock {
-        /** Rayon de la roue ; 0, axe nu. */
+        /** Radius of the wheel; 0, bare axle. */
         public static final IntegerProperty SIZE = IntegerProperty.create("size", 0, 4);
-        /** 0, arretee ; 1 et 2, un sens et l'autre ; 3, coincee : elle force. */
+        /** 0, stopped; 1 and 2, one direction and the other; 3, jammed: it strains. */
         public static final IntegerProperty SPIN = IntegerProperty.create("spin", 0, 3);
 
         public GearBlock(Properties properties) {
@@ -315,7 +321,7 @@ public final class ReefDungeonContent {
         }
     }
 
-    /** Battant d'une grande cloche : brillant quand elle peut sonner. */
+    /** Clapper of a large bell: bright when it can ring. */
     public static class BellBlock extends Block {
         public static final BooleanProperty READY = BooleanProperty.create("ready");
 
@@ -341,7 +347,7 @@ public final class ReefDungeonContent {
         }
     }
 
-    /** Coquillage geant du jardin de nacre : ouvert, il donne une perle de butin, puis se referme quelques jours. */
+    /** Giant shell of the mother-of-pearl garden: open, it gives a pearl of loot, then closes again for a few days. */
     public static class ShellBlock extends Facing {
         public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
         private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 10, 15);
@@ -363,7 +369,7 @@ public final class ReefDungeonContent {
         }
     }
 
-    /** Fontaine des marees : repare l'objet tenu contre des plaques de carapace ou des cristaux ({@link TideFountain}). */
+    /** Fountain of tides: repairs the held item in exchange for shell plates or crystals ({@link TideFountain}). */
     public static class FountainBlock extends Block {
         private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 14, 16);
 

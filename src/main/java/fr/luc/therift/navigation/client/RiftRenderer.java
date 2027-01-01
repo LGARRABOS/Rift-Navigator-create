@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 
-/** Rendu des failles des vaisseaux : dessin commun ({@link RiftMesh}), qui repasse dans la lueur de Veil. */
+/** Rendering of ships' rifts: common drawing ({@link RiftMesh}), drawn again in Veil's glow. */
 public class RiftRenderer extends EntityRenderer<RiftEntity> {
 
     public RiftRenderer(EntityRendererProvider.Context context) {

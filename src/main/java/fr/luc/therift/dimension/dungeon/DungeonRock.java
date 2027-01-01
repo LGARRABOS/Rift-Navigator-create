@@ -6,9 +6,9 @@ import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 /**
- * Fonction de densite {@code therift:dungeon_rock} : roche ajoutee sous l'ile autour d'un donjon (positive entre le fond
- * voulu et la surface), que le relief reunit a l'ile. Les iles geantes sont bien assez larges, mais pas assez epaisses
- * partout (demande de Luc du 24 decembre 2026 : verifier la taille de l'ile).
+ * Density function {@code therift:dungeon_rock}: rock added under the island around a dungeon (positive between the
+ * wanted bottom and the surface), which the relief joins to the island. Giant islands are plenty wide enough, but not
+ * thick enough everywhere (asked by Luc on 24 December 2026: check the size of the island).
  */
 public final class DungeonRock implements DensityFunction.SimpleFunction {
     public static final DungeonRock INSTANCE = new DungeonRock();

@@ -1,4 +1,4 @@
-// iles et dirigeable en grand, fond transparent (premultiplie)
+// islands and airship at large size, transparent background (premultiplied)
 const S=require('./scene.js'),fs=require('fs');const what=process.argv[2];
 function save(n,Q,o){const I=S.shoot(Q,null,{layer:1,ss:2,fog:9000,at:[0,0,-100],eye:[0,0,0],...o});fs.writeFileSync('sp/'+n+'.f32',Buffer.from(I.d.buffer));fs.writeFileSync('sp/'+n+'.json',JSON.stringify([I.w,I.h]));console.log(n)}
 const isle=(n,o,yaw,px=1300)=>{const k=S.isle(o),D=170;save(n,S.mv(S.turnQ(S.build(k.g),yaw,[k.M+.5,k.Y-4,k.M+.5]),[0,-22,-D]),{eye:[0,4,0],at:[0,-22,-D],fov:2*Math.atan((o.R*2.1+8)/D)*180/Math.PI,w:px,h:px})};

@@ -16,21 +16,21 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Tombeau des cryptes, dans la premiere salle du quartier : apres la victoire, toucher le gisant ouvre l'escalier qui descend
- * a l'atelier oublie, ou attend le match retour ({@link CryptArena}). Rien n'y mene et il ne s'ouvre pas seul (choix de Luc, 26 decembre 2026) :
- * c'est la salle qui le signale ({@link ForestRooms}).
+ * Tomb of the crypts, in the first room of the quarter: after the victory, touching the effigy opens the staircase going down to the forgotten
+ * workshop, where the rematch awaits ({@link CryptArena}). Nothing leads to it and it does not open by itself (Luc's choice, 26 December 2026):
+ * the room is what signals it ({@link ForestRooms}).
  */
 public final class DungeonTomb {
     private DungeonTomb() {
     }
 
-    /** Une case du gisant (5 x 3, trois blocs de haut). */
+    /** A cell of the effigy (5 x 3, three blocks high). */
     static boolean isTomb(DungeonPlan plan, BlockPos local) {
         if (plan.tomb == null) {
             return false;
         }
         final BlockPos d = local.subtract(plan.tomb);
-        // il est couche dans un sens ou dans l'autre : ce qui n'est pas a lui est vide dans le plan
+        // it lies one way or the other: what does not belong to it is empty in the plan
         return Math.abs(d.getY()) <= 1 && Math.abs(d.getX()) <= 2 && Math.abs(d.getZ()) <= 2
                 && plan.code(local.getX(), local.getY(), local.getZ()) > DungeonPlan.AIR;
     }
@@ -60,7 +60,7 @@ public final class DungeonTomb {
         open(level, site);
     }
 
-    /** Le gisant s'efface et decouvre l'escalier. */
+    /** The effigy vanishes and uncovers the staircase. */
     static void open(ServerLevel level, DungeonSite site) {
         final DungeonPlan plan = ForestDungeon.plan(site);
         final DungeonData data = DungeonData.get(level);

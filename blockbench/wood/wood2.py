@@ -3,13 +3,13 @@ from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 src = (Path(__file__).resolve().parent / 'wood.py').read_text(encoding='utf-8')
 exec(src[:src.index("# ---------- Bois de faille")])
-# Textures du bois de The Rift (validees par Luc le 20 decembre 2026). Lancer : python -I blockbench/wood/wood2.py
+# Textures of The Rift's wood (approved by Luc on 20 December 2026). Run: python -I blockbench/wood/wood2.py
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = str(HERE / "textures") + "/"
 
 def planks_calm(seed, cols):
-    # grain discret façon vanilla : 4 lattes, lignes de fibre, peu de bruit
+    # discreet vanilla-like grain: 4 slats, grain lines, little noise
     r = R(seed); t = blank()
     for row in range(4):
         y0 = row * 4; joint = [3, 11, 7, 14][row]
@@ -61,7 +61,7 @@ for key, sp in SPECIES.items():
     T2[f"trappe_de_{key}"] = trapdoor(pl, sp["bark"][0], (190, 200, 220))
 for k, v in T2.items(): Image.fromarray(v, "RGBA").save(OUT + k + ".png")
 
-# aperçu "construction" : petite maison 5x4 par essence + lignes de textures
+# "construction" preview: small 5x4 house per species + rows of textures
 exec(src[src.index("def iso("):src.index("F = \"/usr")])
 F = "/usr/share/fonts/truetype/dejavu/"
 ft = ImageFont.truetype(F + "DejaVuSans-Bold.ttf", 30); fn = ImageFont.truetype(F + "DejaVuSans-Bold.ttf", 20)

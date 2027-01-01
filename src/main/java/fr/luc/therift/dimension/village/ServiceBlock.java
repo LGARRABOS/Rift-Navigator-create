@@ -21,7 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Bloc qui rend le service d'un quartier, pose par {@link QuarterServices} : incassable, eteint ou vide quand {@code stage} vaut 0. */
+/** Block that provides a quarter's service, placed by {@link QuarterServices}: unbreakable, unlit or empty when {@code stage} is 0. */
 public final class ServiceBlock extends HorizontalDirectionalBlock {
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
     private static final VoxelShape SHAPE = box(1, 0, 1, 15, 14, 15);

@@ -13,8 +13,8 @@ import fr.luc.therift.dimension.abyss.AbyssBuild.Room;
 import fr.luc.therift.dimension.abyss.AbyssBuild.Shape;
 
 /**
- * Actes 2 et 3 : la galerie en spirale, les trois mondes avales (sept salles chacun), le noeud des mondes, le nerf, l'arene finale et la
- * chambre du fond. Les cristaux avales sont provisoires : leur donjon n'existe pas encore.
+ * Acts 2 and 3: the spiral gallery, the three swallowed worlds (seven rooms each), the node of worlds, the nerve, the final arena and
+ * the chamber at the bottom. The swallowed crystals are provisional: their dungeon does not exist yet.
  */
 final class AbyssWorlds {
     static final int ARENA_Y = 26;
@@ -51,7 +51,7 @@ final class AbyssWorlds {
         arena();
     }
 
-    /** Galerie en spirale : du trou, un tour complet autour de l'arene finale (nord, ouest, sud, est). */
+    /** Spiral gallery: from the hole, a full turn around the final arena (north, west, south, east). */
     private void spiral(Room hole) {
         final double[] pts = new double[3 * 27];
         pts[0] = 0;
@@ -70,7 +70,7 @@ final class AbyssWorlds {
         b.path(7, 8, ABYSS, pts);
     }
 
-    /** Hauteur du sol de la spirale apres {@code turned} degres depuis le nord. */
+    /** Floor height of the spiral after {@code turned} degrees from the north. */
     private static double spiralY(double turned) {
         return 67 - 34 * turned / 325;
     }
@@ -80,14 +80,14 @@ final class AbyssWorlds {
         return spiralY(((-90 - a) % 360 + 360) % 360);
     }
 
-    /** De la spirale, au point (x, z), jusqu'a une salle. */
+    /** From the spiral, at point (x, z), to a room. */
     private void fromSpiral(Room r, AbyssStyle style, double x, double z, double x1, double z1) {
         final double y = Math.round(spiralY(x, z) * 2) / 2.0;
         b.enter(r, W, H, style, x, y, z, x1, y, z1);
     }
 
     private void fall(Room r) {
-        // sous l'oeil central : c'est ici qu'on tombe quand il recule
+        // under the central eye: this is where you fall when it draws back
         b.disc(r.x, r.y, r.z, 5, "abyss_dungeon_tiles");
         b.disc(r.x, r.y, r.z, 2.5, "abyss_eyelid");
         for (int x = -5; x <= 5; x++) {
@@ -99,7 +99,7 @@ final class AbyssWorlds {
         }
     }
 
-    // ------------------------------------------------------------------ le recif avale (ouest)
+    // ------------------------------------------------------------------ the swallowed reef (west)
     private void reef() {
         final int y = 55;
         final Room a = room("reef_shore", "Récif avalé", "Swallowed Reef", -106, y, 0, 20, 19, 17, REEF, Shape.CAVE, 1, 0, this::shore).low(6).rough(0.8);
@@ -120,10 +120,10 @@ final class AbyssWorlds {
         b.patches(r, 0.0, 70, "reef_sand");
         b.patches(r, 0.62, 71, "shell_gravel");
         b.patches(r, 0.7, 72, "golden_moss_block");
-        // bras de mer peu profond
+        // shallow sea inlet
         b.pit(r, 2, "reef_sand", (x, z) -> Math.abs(z - 7 - 3 * Math.sin(x / 5.0)) < 3.4 && Math.abs(x) < 15);
         flood(r, r.y - 1, r.y - 1);
-        // temple a demi englouti
+        // half-sunken temple
         for (int i = 0; i < 5; i++) {
             final int x = r.x - 12 + i * 5;
             final int h = 5 + (int) (b.rnd(x, 0, 1) * 6);
@@ -156,7 +156,7 @@ final class AbyssWorlds {
         }
     }
 
-    /** Remplit d'eau immobile les cases vides de la salle entre deux hauteurs. */
+    /** Fills the empty cells of the room between two heights with still water. */
     private void flood(Room r, int y0, int y1) {
         for (int x = r.x - r.rx; x <= r.x + r.rx; x++) {
             for (int z = r.z - r.rz; z <= r.z + r.rz; z++) {
@@ -192,7 +192,7 @@ final class AbyssWorlds {
     }
 
     private void curtains(Room r) {
-        // trois cascades font ecran devant trois niches
+        // three cascades screen three niches
         for (int s = -9; s <= 9; s += 9) {
             final int[] q = b.at(r, 9, s);
             b.disc(q[0], r.y + 1, q[1], 2, "smooth_reef_dungeon_stone");
@@ -216,7 +216,7 @@ final class AbyssWorlds {
     }
 
     private void wheels(Room r) {
-        // trois roues de bronze a plat, petite, moyenne, grande
+        // three bronze wheels lying flat, small, medium, large
         final int[][] w = {{-6, -7, 3}, {-3, 7, 4}, {7, 0, 6}};
         for (int[] q : w) {
             final int[] p = b.at(r, q[0], q[1]);
@@ -271,7 +271,7 @@ final class AbyssWorlds {
             final double a = Math.toRadians(i * 90 + 45);
             final int x = (int) Math.round(r.x + Math.cos(a) * 12);
             final int z = (int) Math.round(r.z + Math.sin(a) * 12);
-            // portique de cloche, sans la cloche
+            // bell portico, without the bell
             for (int s = -2; s <= 2; s += 4) {
                 b.column(x + s, r.y + 1, z, r.y + 6, REEF);
             }
@@ -288,7 +288,7 @@ final class AbyssWorlds {
 
     private void wreck(Room r) {
         b.patches(r, 0.0, 76, "reef_sand");
-        // coque couchee, nacre et bois brise
+        // hull on its side, mother-of-pearl and broken wood
         for (int t = -6; t <= 6; t++) {
             final double w = 3 * Math.sqrt(1 - t * t / 42.0);
             for (int s = -3; s <= 3; s++) {
@@ -305,7 +305,7 @@ final class AbyssWorlds {
         b.chest(r.x, r.y + 2, r.z, "east", "abyss_secret_reef");
     }
 
-    // ------------------------------------------------------------------ la foret avalee (sud)
+    // ------------------------------------------------------------------ the swallowed forest (south)
     private void forest() {
         final int y = 46;
         final Room a = room("forest_glade", "Forêt avalée", "Swallowed Forest", 0, y, 106, 20, 19, 18, FOREST, Shape.CAVE, 0, -1, this::glade).low(6).rough(0.8);
@@ -332,7 +332,7 @@ final class AbyssWorlds {
                 tree(p[0], r.y + 1, p[1], 7 + (int) (b.rnd(p[0], 0, p[1]) * 5));
             }
         }
-        // tronc couche
+        // fallen trunk
         final int[] t = b.at(r, 3, 3);
         for (int i = -7; i <= 7; i++) {
             b.box(t[0] + i, r.y + 1, t[1], t[0] + i, r.y + 2, t[1] + 1, "petrified_log[axis=x]");
@@ -365,7 +365,7 @@ final class AbyssWorlds {
     }
 
     private void song(Room r) {
-        // cinq cloches de cristal en arc, l'oeil au-dessus
+        // five crystal bells in an arc, the eye above
         final String[] tone = {"cyan_crystal_block", "rift_crystal_block", "magenta_crystal_block", "cyan_crystal_block", "rift_crystal_block"};
         for (int i = 0; i < 5; i++) {
             final double a = Math.toRadians(-70 + i * 35);
@@ -386,7 +386,7 @@ final class AbyssWorlds {
     }
 
     private void current(Room r) {
-        // deux panneaux separes par une faille
+        // two panels separated by a rift
         for (int s = -1; s <= 1; s += 2) {
             for (int o = 0; o < 9; o++) {
                 for (int k = 1; k <= 7; k++) {
@@ -468,7 +468,7 @@ final class AbyssWorlds {
         b.chest(r.x, r.y + 1, r.z - 1, "north", "abyss_secret_forest");
     }
 
-    // ------------------------------------------------------------------ les cristaux avales (est), provisoires
+    // ------------------------------------------------------------------ the swallowed crystals (east), provisional
     private void crystals() {
         final int y = 36;
         final Room a = room("crystal_field", "Cristaux avalés", "Swallowed Crystals", 106, y, 0, 20, 19, 19, CRYSTAL, Shape.CAVE, -1, 0, this::field).low(6).rough(0.8);
@@ -511,7 +511,7 @@ final class AbyssWorlds {
         b.disc(r.x, r.y, r.z, 3, "inlaid_crystal_dungeon_bricks");
     }
 
-    /** Miroir : plan de verre dans un cadre. */
+    /** Mirror: a sheet of glass in a frame. */
     private void mirror(Room r, int f, int s, int half, int height) {
         for (int o = -half - 1; o <= half + 1; o++) {
             final int[] p = b.at(r, f, s + o);
@@ -543,7 +543,7 @@ final class AbyssWorlds {
                 b.box(p[0], r.y - 7, p[1], p[0], r.y - 1, p[1], "crystal_dungeon_pillar");
             }
         }
-        // grand miroir entre les deux ponts, pose sur son mur
+        // large mirror between the two bridges, standing on its wall
         for (int f = -11; f <= 11; f++) {
             final int[] p = b.at(r, f, 0);
             for (int k = -8; k <= 8; k++) {
@@ -566,7 +566,7 @@ final class AbyssWorlds {
     }
 
     private void court(Room r) {
-        // salle d'apparat : trone vide au fond, tapis de cristal, deux files de piliers
+        // state room: empty throne at the back, crystal carpet, two rows of pillars
         for (int f = -10; f <= 8; f += 6) {
             for (int s = -9; s <= 9; s += 18) {
                 final int[] p = b.at(r, f, s);
@@ -596,7 +596,7 @@ final class AbyssWorlds {
         b.scatter(r, 0.15, 93, "crystal_sprouts");
     }
 
-    // ------------------------------------------------------------------ le noeud des mondes (nord), le nerf
+    // ------------------------------------------------------------------ the node of worlds (north), the nerve
     private void knot() {
         final int y = 31;
         final Room a = room("knot_fountain", "La fontaine de verre", "The Glass Fountain", 50, y, -106, 21, 20, 20, KNOT, Shape.ROUND, 0, 1, this::fountain).low(7).ribs(12);
@@ -604,7 +604,7 @@ final class AbyssWorlds {
         final Room e = room("knot_wheel", "La roue des yeux", "The Wheel of Eyes", -54, y, -106, 21, 20, 20, KNOT, Shape.ROUND, 1, 0, this::eyeWheel).low(7).ribs(12);
         b.enter(a, W, H, KNOT, 49, 33, -49, 50, 32, -62);
         chain(KNOT, a, d, e);
-        // le nerf : trois morceaux de poursuite, du noeud a la porte de l'arene
+        // the nerve: three stretches of chase, from the node to the arena door
         nerve = b.path(9, 9, NERVE, -62, y, -88, -72, 30, -72, -92, 29, -58, -80, 28.5, -36, -96, 28, -14, -80, 27.5, 10, -92, 27, 34, -72, 27, 48, -54, 26.5, 72, -30, 26, 70, -10, 26, 78, 0, 26, 74, 0, 26, 52);
     }
 
@@ -637,7 +637,7 @@ final class AbyssWorlds {
     }
 
     private void organ(Room r) {
-        // tuyaux de trois pierres contre le mur du fond (nord), clavier de dalles devant
+        // pipes of three stones against the back wall (north), keyboard of slabs in front
         for (int i = -9; i <= 9; i++) {
             final double edge = b.reach(r, 0, -1, 2);
             final int h = 6 + (int) (6 * Math.abs(Math.cos(i * 0.5)));
@@ -681,7 +681,7 @@ final class AbyssWorlds {
         b.stop("knot_wheel", "La roue des yeux", "The Wheel of Eyes", r.x + 15, r.y + 1, r.z, r.x, r.z);
     }
 
-    /** Cordons du nerf : au sol, aux murs et au plafond ; failles, yeux et trous selon le morceau. */
+    /** Cords of the nerve: on the floor, walls and ceiling; rifts, eyes and holes depending on the stretch. */
     void nerves() {
         final Path p = nerve;
         final double third = p.length / 3;
@@ -709,7 +709,7 @@ final class AbyssWorlds {
                 }
             }
         });
-        // premier morceau : failles sur les cotes ; deuxieme : yeux ; troisieme : fosses et passerelles
+        // first stretch: rifts on the sides; second: eyes; third: pits and walkways
         for (double at = 12; at < p.length - 16; at += 14) {
             final double[] q = pointAt(p, at);
             final int side = (int) (at / 14) % 2 == 0 ? 1 : -1;
@@ -726,7 +726,7 @@ final class AbyssWorlds {
         b.stop("nerve", "Le nerf", "The Nerve", m[0], (int) Math.round(m[1]) + 1, m[2], m[0] + m[3], m[2] + m[4]);
     }
 
-    /** Tranchee en travers du nerf, franchie par une passerelle de trois blocs. */
+    /** Trench across the nerve, crossed by a walkway three blocks wide. */
     private void trench(Path p, double at, int floor) {
         p.columns.forEach((k, v) -> {
             if (v[0] >= 4 || Math.abs(v[2] - at) > 2.6) {
@@ -746,7 +746,7 @@ final class AbyssWorlds {
         });
     }
 
-    /** Point (x, y, z) et direction (dx, dz) a la longueur {@code at}. */
+    /** Point (x, y, z) and direction (dx, dz) at length {@code at}. */
     private static double[] pointAt(Path p, double at) {
         double done = 0;
         for (int i = 0; i + 1 < p.points.size(); i++) {
@@ -762,7 +762,7 @@ final class AbyssWorlds {
         return new double[] {0, 0, 0, 1, 0};
     }
 
-    // ------------------------------------------------------------------ acte 3
+    // ------------------------------------------------------------------ act 3
     private void arena() {
         room("final_arena", "Arène de la Créature", "Arena of the Creature", 0, ARENA_Y, 0, 55, 55, 39, ABYSS, Shape.ROUND, 0, 1, this::finalArena).low(9).ribs(18).rough(0.6);
         room("last_chamber", "Chambre du fond", "The Last Chamber", 0, ARENA_Y, -76, 13, 10, 11, ABYSS, Shape.OCTAGON, 0, 1, this::lastChamber);
@@ -784,30 +784,30 @@ final class AbyssWorlds {
                 b.set(x, r.y, z, s);
             }
         }
-        // l'oeil du sol, mort
+        // the eye in the floor, dead
         b.disc(0, r.y, 0, 5.4, "abyss_eyelid");
         for (int x = -5; x <= 5; x++) {
             b.set(x, r.y, 0, "abyss_eyelid_rim");
         }
-        // la grande faille au mur du fond, ouverte sur le noir
+        // the great rift on the back wall, open onto darkness
         b.rift(0, r.y + 1, -46, 0, 1, 13, 31, null);
         for (int s = -1; s <= 1; s += 2) {
-            // montants geants brises
+            // broken giant uprights
             for (int k = 0; k < (s < 0 ? 27 : 21); k++) {
                 final double w = 2.6 - k * 0.045;
                 b.box((int) Math.round(s * 17.5 - w), r.y + 1 + k, -48, (int) Math.round(s * 17.5 + w), r.y + 1 + k, -44, k % 7 == 6 ? "abyss_dungeon_tiles" : k == 0 ? "smooth_abyss_dungeon_stone" : b.wallOf(ABYSS, s * 17, k, -46, 0.3));
             }
-            // quatre attaches : deux au sol, deux en l'air, tendues entre la faille et leurs socles
+            // four ties: two on the floor, two in the air, stretched between the rift and their bases
             attach(s * 11, r.y + 8, -45, s * 24, r.y + 2, -36);
             attach(s * 11, r.y + 23, -45, s * 32, r.y + 14, -39);
-            // socle bas
+            // low base
             b.disc(s * 24, r.y + 1, -36, 2.6, "smooth_abyss_dungeon_stone");
-            // socle haut : console de pierre accrochee au mur
+            // high base: stone bracket attached to the wall
             for (int k = 0; k < 7; k++) {
                 b.blob(s * (32 + k * 0.9), r.y + 13 - k, -39 - k * 0.7, 3.4 - k * 0.2, 1.4, 3.4 - k * 0.2, "abyss_stone", "abyss_dungeon_bricks");
             }
         }
-        // colonnes brisees, abris du combat
+        // broken columns, shelters for the fight
         for (int i = 0; i < 10; i++) {
             final double a = Math.toRadians(i * 36 + 108);
             final double t = 36;
@@ -827,7 +827,7 @@ final class AbyssWorlds {
             final int z = (int) Math.round(Math.sin(a) * 24);
             b.pedestal(x, r.y + 1, z, ABYSS, "abyss_dungeon_lamp");
         }
-        // nerfs qui sortent de la faille
+        // nerves coming out of the rift
         for (int i = 0; i < 9; i++) {
             double x = -12 + i * 3;
             double z = -43;

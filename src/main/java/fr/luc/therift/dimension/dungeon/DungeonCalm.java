@@ -13,9 +13,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * La phase sombre de la faille n'assombrit pas les donjons (demande de Luc, 28 decembre 2026) : ciel, brouillard et lumiere restent ceux du
- * calme pour qui est dedans, les champignons y restent allumes et les creatures n'y sont pas plus nombreuses. Le client ne connait pas la
- * graine du monde : le serveur lui dit s'il est dans un donjon, et il passe de l'un a l'autre en fondu ({@code client/PulseCalm}).
+ * The rift's dark phase does not darken the dungeons (asked by Luc, 28 December 2026): sky, fog and light stay those of the calm for
+ * whoever is inside, mushrooms stay lit there and creatures are not more numerous. The client does not know the world seed: the server
+ * tells it whether it is in a dungeon, and it fades from one to the other ({@code client/PulseCalm}).
  */
 public final class DungeonCalm {
     private static final Set<UUID> INSIDE = new HashSet<>();
@@ -36,7 +36,7 @@ public final class DungeonCalm {
     private static void tick(ServerPlayer player) {
         final boolean inside = RiftWorld.isRift(player.level()) && DungeonRules.holds(player.serverLevel(), BlockPos.containing(player.getEyePosition()));
         final boolean changed = inside ? INSIDE.add(player.getUUID()) : INSIDE.remove(player.getUUID());
-        // rappele de temps en temps a ceux qui sont dedans : reconnexion, mort, changement de monde
+        // repeated from time to time to those inside: reconnection, death, change of world
         if (changed || inside && player.tickCount % 60 == 0) {
             PacketDistributor.sendToPlayer(player, new CalmPayload(inside));
         }

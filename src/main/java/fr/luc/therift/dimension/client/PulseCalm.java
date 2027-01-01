@@ -10,7 +10,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.jetbrains.annotations.Nullable;
 
-/** Part de la phase sombre retiree a ce joueur parce qu'il est dans un donjon : fondu de deux secondes a l'entree et a la sortie. */
+/** Share of the dark phase taken away from this player because they are in a dungeon: two-second fade on entering and leaving. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class PulseCalm {
     private static final float STEP = 1 / 40f;
@@ -30,7 +30,7 @@ public final class PulseCalm {
     public static void onTick(ClientTickEvent.Post event) {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.level != last) {
-            // autre monde : le serveur le redira, sans fondu a rattraper
+            // another world: the server will say it again, with no fade to catch up on
             last = mc.level;
             inside = false;
             amount = before = 0;
@@ -45,7 +45,7 @@ public final class PulseCalm {
         return inside;
     }
 
-    /** 0 dehors, 1 dans un donjon. */
+    /** 0 outside, 1 in a dungeon. */
     static float amount(float partialTick) {
         return Mth.lerp(partialTick, before, amount);
     }

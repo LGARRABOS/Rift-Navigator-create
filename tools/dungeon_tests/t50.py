@@ -1,4 +1,4 @@
-"""Salle du golem : porte fermee, piliers, mort et depart. usage: t50.py dg.log cx cz [rebuild]"""
+"""Room of the golem: closed door, pillars, death and departure. usage: t50.py dg.log cx cz [rebuild]"""
 import sys,time,re
 from t4lib import R
 r=R(25575); LOG,CX,CZ=sys.argv[1:4]; E='execute in therift:rift run '; N='Testeur0'; C=f'{CX} 100 {CZ}'
@@ -30,7 +30,7 @@ while time.time()-t<70 and not ok(at(0,1,13),'air'):
     up=[p for p,s in zip(P4,piles()) if s]
     if not hist or hist[-1][1]!=len(up): hist.append((round(time.time()-t),len(up)))
     gp=r(f'data get entity {g} Pos'); m=re.findall(r'(-?[\d.]+)d',gp)
-    # se placer contre un pilier, du cote oppose au golem
+    # stand against a pillar, on the side opposite the golem
     best=None
     for u,v in up:
         for a,b in((u+(-1 if u<0 else 2),v),(u+(-1 if u<0 else 2),v+1)):

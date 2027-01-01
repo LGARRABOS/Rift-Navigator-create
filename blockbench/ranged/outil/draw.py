@@ -1,4 +1,4 @@
-# Textures : arcs (4 images), fleche, boucliers (face de 14 x 22 px)
+# Textures: bows (4 images), arrow, shields (14 x 22 px face)
 from PIL import Image
 from pathlib import Path
 OUT=str(Path(__file__).resolve().parent.parent/'textures')+'/'
@@ -21,7 +21,7 @@ def save(px,n):
     im.save(OUT+n+'.png')
 def line(a,b):
     n=max(abs(a[0]-b[0]),abs(a[1]-b[1]));return [(round(a[0]+(b[0]-a[0])*i/max(n,1)),round(a[1]+(b[1]-a[1])*i/max(n,1))) for i in range(n+1)]
-# branche du haut (l'autre est son reflet par la diagonale) : liste (x, y, teinte 0 clair .. 3 sombre), bout, encoche
+# upper limb (the other is its reflection across the diagonal): list (x, y, shade 0 light .. 3 dark), tip, nock
 CRYS={0:([(7,3,1),(7,4,2),(8,2,0),(8,3,1),(9,2,0),(9,3,2),(10,1,0),(10,2,1),(11,2,1),(12,2,2),(11,1,0),(12,1,1),(13,2,3)],(13,3)),
       1:([(7,3,1),(7,4,2),(8,2,0),(8,3,1),(9,2,0),(9,3,2),(10,1,0),(10,2,1),(11,2,1),(12,2,2),(12,3,3),(11,1,0)],(12,4)),
       2:([(7,3,1),(7,4,2),(8,2,0),(8,3,1),(9,2,0),(9,3,2),(10,1,0),(10,2,1),(11,2,1),(11,3,2),(12,3,3)],(12,4)),
@@ -37,7 +37,7 @@ def bow(kind,f,arrow=True):
     pts,tip=P[f]
     for x,y,t in pts:
         px[(x,y)]=R[t]; px[(y,x)]=R[min(3,t+1)] if t<3 else R[3]
-    # poignee
+    # handle
     for p in((6,4),(5,5),(4,6)):px[p]=W1
     for p in((6,5),(5,6),(6,6)):px[p]=W2
     if kind=='cristal':
@@ -50,7 +50,7 @@ def bow(kind,f,arrow=True):
         px[(6,3)]=R[1];px[(3,6)]=R[2]
         for p,t in(((10,1),1),((11,0),0),((1,10),2),((0,11),1)): px[p]=R[t]
     o=outline(px)
-    # corde
+    # string
     tb=(tip[1],tip[0]); s=line(tip,tb) if f==0 else line(tip,NOCK[f])+line(tb,NOCK[f])
     for p in s: o[p]=STR
     if f and arrow:
@@ -66,13 +66,13 @@ def bow(kind,f,arrow=True):
     return o
 for k in('cristal','ecorce'):
     for f in range(4): save(bow(k,f),f'arc_{k}'+(f'_tir_{f-1}' if f else ''))
-# fleche de cristal, meme sens que celle du jeu (pointe en haut a droite)
+# crystal arrow, same direction as the game's (point at the top right)
 px={}
 for i in range(4,11): px[(i,15-i)]=W1
 for p,t in{(13,1):0,(12,1):0,(13,2):1,(14,1):0,(12,2):1,(11,3):1,(12,3):2,(11,2):0,(13,3):2,(12,4):3,(10,3):0,(14,2):2}.items(): px[p]=CR[t]
 for p,v in{(3,12):PINK,(2,12):PINK,(2,13):PINK2,(3,13):PINK2,(3,11):c('ffc4f8'),(4,12):PINK2,(1,13):PINK,(2,14):PINK2}.items(): px[p]=v
 save(outline(px),'fleche_cristal')
-# ---- boucliers : face avant, y vers le bas
+# ---- shields: front face, y down
 def shield_crystal():
     w,h=14,22; im=Image.new('RGBA',(w,h))
     half=[2,4,6,7,7,7,7,7,7,7,7,7,7,6,6,6,5,5,4,3,2,1]
@@ -81,7 +81,7 @@ def shield_crystal():
             d=abs(x-6.5)+.5
             if d>half[y]: continue
             left=x<7
-            # quatre grandes facettes autour de l'axe, plus une arete centrale claire
+            # four large facets around the axis, plus a light central edge
             band=(d+abs(y-9)*.45)
             t=(1 if left else 2) if y<9 else (2 if left else 3)
             if band<4.2: t=(0 if left else 1) if y<9 else (1 if left else 2)
@@ -89,7 +89,7 @@ def shield_crystal():
             if d>half[y]-1: t=0 if (left and y<9) else 3 if not left or y>13 else 1
             im.putpixel((x,y),CR[t])
     for (x,y) in((3,4),(4,3),(2,6),(10,12),(9,14)): im.putpixel((x,y),CR[0])
-    # monture d'alliage : bandes en biais + coeur rose
+    # alloy mount: slanted bands + pink heart
     for x in range(14):
         for y,t in((8,0),(9,1),(10,2)):
             yy=y+ (1 if x in(0,1,12,13) else 0)
@@ -98,7 +98,7 @@ def shield_crystal():
 def shield_bark():
     w,h=14,22; im=Image.new('RGBA',(w,h))
     import random; r=random.Random(7)
-    # quatre lames d'ecorce : x0, x1, haut, bas
+    # four bark blades: x0, x1, top, bottom
     for x0,x1,a,b in((0,2,3,17),(3,6,0,20),(7,10,1,21),(11,13,2,18)):
         for x in range(x0,x1+1):
             for y in range(a,b+1):

@@ -38,22 +38,22 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 
 /**
- * Le boss final parle au joueur : le haut de l'ecran s'assombrit, son oeil s'ouvre (memes couleurs que le modele
- * {@code rift_creature}), les repliques {@code voice.therift.<scene>_<n>} s'ecrivent lettre par lettre, puis l'oeil se
- * ferme. Le monde disparait dans une brume noire et une ombre vivante ronge les bords de l'ecran au rythme du coeur de la
- * musique. Une musique sinistre remplace celle du jeu, chaque lettre a son bip, et le joueur est fige ({@link SceneHold}).
- * Pause et chat restent possibles ; la scene s'arrete avec le jeu en pause.
+ * The final boss speaks to the player: the top of the screen darkens, its eye opens (same colours as the {@code
+ * rift_creature} model), the lines {@code voice.therift.<scene>_<n>} are written letter by letter, then the eye closes.
+ * The world disappears in a black mist and a living shadow gnaws at the edges of the screen to the heartbeat of the music.
+ * A sinister track replaces the game's music, each letter has its beep, and the player is frozen ({@link SceneHold}).
+ * Pause and chat remain possible; the scene stops while the game is paused.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftVoiceOverlay {
-    /** Durees en ticks. */
+    /** Durations in ticks. */
     static final int OPENING = 40;
     private static final int CLOSING = 30;
     private static final int HOLD = 40;
     private static final int FADE = 8;
     private static final float CHARS_PER_TICK = 0.7f;
 
-    /** Oeil, en pixels de dessin : demi-largeur et demi-hauteur. */
+    /** Eye, in drawing pixels: half-width and half-height. */
     private static final int EYE_W = 26;
     static final int EYE_H = 13;
     private static final int LID = 0xE39CCB;
@@ -63,26 +63,26 @@ public final class RiftVoiceOverlay {
     private static final int IRIS = 0xB06CFF;
     private static final int IRIS_DARK = 0x7A3FD0;
     private static final int TEXT = 0xF0C8FF;
-    /** Ombre des bords : segments du contour, et battement de coeur de {@code dimension.voice_music} (ticks). */
+    /** Shadow of the edges: segments of the outline, and heartbeat of {@code dimension.voice_music} (ticks). */
     private static final int SEGMENTS = 72;
     static final int HEART_TICKS = 40;
-    /** Distance de vue, en blocs, quand la brume est refermee. */
+    /** View distance, in blocks, when the mist has closed in. */
     private static final float SIGHT = 9f;
 
-    /** Ticks depuis le debut de la scene, -1 hors scene. */
+    /** Ticks since the start of the scene, -1 outside a scene. */
     private static int age = -1;
     private static int line;
     private static int lineAge;
-    /** Cles des repliques de la scene en cours, et message du chat a la fin (ou vide). */
+    /** Keys of the current scene's lines, and chat message at the end (or empty). */
     private static List<String> lines = List.of();
     private static String chat = "";
-    /** Scene recue pendant le vortex : elle attend que l'arrivee soit visible. */
+    /** Scene received during the vortex: it waits until the arrival is visible. */
     private static boolean waiting;
 
     private RiftVoiceOverlay() {
     }
 
-    /** Le joueur passe la scene : l'oeil se ferme d'ou il en est. */
+    /** The player skips the scene: the eye closes from where it is. */
     private static void skip() {
         lineAge = line < 0 ? Math.max(0, CLOSING - lineAge * CLOSING / OPENING) : 0;
         line = lines.size();
@@ -90,7 +90,7 @@ public final class RiftVoiceOverlay {
         play(SoundContent.RIFT_CLOSE.get(), 1f, 0.7f);
     }
 
-    /** La brume se referme autour du joueur, un peu plus a chaque battement (aussi quand {@link RiftFog} a deja regle la sienne). */
+    /** The mist closes in around the player, a little more with each beat (also when {@link RiftFog} has already set its own). */
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void onFog(ViewportEvent.RenderFog event) {
         if (holding()) {
@@ -114,7 +114,7 @@ public final class RiftVoiceOverlay {
         }
     }
 
-    /** Le ciel est dessine sans brouillard : sans ce voile, les iles et le relief noyes dans la brume s'y decoupaient en noir. Dans tous les mondes. */
+    /** The sky is drawn without fog: without this veil, islands and terrain drowned in the mist stood out in black against it. In every world. */
     @SubscribeEvent
     public static void onSky(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || !holding()) {
@@ -131,8 +131,8 @@ public final class RiftVoiceOverlay {
     }
 
     /**
-     * @param keys     cles de traduction des repliques
-     * @param chatLine cle du message de chat a la fin, ou vide
+     * @param keys     translation keys of the lines
+     * @param chatLine key of the chat message at the end, or empty
      */
     public static void start(List<String> keys, String chatLine) {
         if (keys.isEmpty()) {
@@ -154,12 +154,12 @@ public final class RiftVoiceOverlay {
         play(SoundContent.RIFT_OPEN.get(), 1f, 0.7f);
     }
 
-    /** Le joueur est-il fige par la scene ? */
+    /** Is the player frozen by the scene? */
     static boolean holding() {
         return age >= 0;
     }
 
-    /** La musique du jeu se tait : seule celle de la scene reste. */
+    /** The game's music goes silent: only the scene's remains. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onMusic(SelectMusicEvent event) {
         if (holding()) {
@@ -167,7 +167,7 @@ public final class RiftVoiceOverlay {
         }
     }
 
-    /** Le champ de vision se resserre lentement, comme si le joueur etait attire. */
+    /** The field of view narrows slowly, as if the player were being drawn in. */
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov event) {
         if (holding()) {
@@ -186,7 +186,7 @@ public final class RiftVoiceOverlay {
                 pitch, RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true));
     }
 
-    /** Bip d'une lettre apparue pendant ce tick (un seul par tick, rien pour les espaces et la ponctuation). */
+    /** Beep for a letter that appeared during this tick (only one per tick, none for spaces and punctuation). */
     private static void speakLetters() {
         final String full = text(line);
         final int before = Math.min(full.length(), (int) ((lineAge - 1) * CHARS_PER_TICK));
@@ -257,7 +257,7 @@ public final class RiftVoiceOverlay {
         g.pose().translate(0, 0, 1000);
         final int w = g.guiWidth();
         final int h = g.guiHeight();
-        // Ombre : dense en haut, derriere l'oeil et le texte ; legere sur le reste.
+        // Shadow: dense at the top, behind the eye and the text; light on the rest.
         final float pulse = 0.93f + 0.07f * Mth.sin(time * 0.12f);
         g.fillGradient(0, 0, w, h * 3 / 4, argb(0.88f * open * pulse, 0x07030D), argb(0.12f * open, 0x1A0830));
         g.fillGradient(0, h * 3 / 4, w, h, argb(0.12f * open, 0x1A0830), argb(0.45f * open * pulse, 0x1A0830));
@@ -266,7 +266,7 @@ public final class RiftVoiceOverlay {
 
         final int unit = h >= 300 ? 2 : 1;
         final int eyeY = Math.max(h / 5, (EYE_H + 6) * unit + 4);
-        // ferme en pleine ouverture (scene passee) : la vitre se recolle d'ou elle en etait
+        // closed in the middle of opening (scene skipped): the pane mends from where it was
         final float left = line < lines.size() ? 1 : 1 - smooth(phase / CLOSING);
         drawBrokenEye(g, w / 2, eyeY, unit, time, time, left, Math.max(0, 1.7f * left - 0.7f) * blink(time));
         if (line >= 0 && line < lines.size()) {
@@ -277,7 +277,7 @@ public final class RiftVoiceOverlay {
         g.pose().popPose();
     }
 
-    /** Ouverture de l'oeil, de 0 a 1. */
+    /** Opening of the eye, from 0 to 1. */
     private static float openness(float partial) {
         final float phase = lineAge + partial;
         return line < 0 ? smooth(phase / OPENING) : line < lines.size() ? 1f : 1f - smooth(phase / CLOSING);
@@ -292,13 +292,13 @@ public final class RiftVoiceOverlay {
         return Mth.clamp((int) (alpha * 255f), 0, 255) << 24 | rgb;
     }
 
-    /** Double battement de coeur, de 0 a 1, cale sur la musique (0 et 0,34 s, toutes les 2 s). */
+    /** Double heartbeat, from 0 to 1, in time with the music (0 and 0.34 s, every 2 s). */
     private static float heart(float time) {
         final float t = time % HEART_TICKS;
         return Math.max((float) Math.exp(-t / 4f), t < 6.8f ? 0f : 0.7f * (float) Math.exp(-(t - 6.8f) / 5f));
     }
 
-    /** Ombre qui ronge l'ecran depuis les bords : contour irregulier qui ondule, resserre a chaque battement. */
+    /** Shadow gnawing at the screen from the edges: irregular rippling outline, tighter with each beat. */
     static void drawShadow(GuiGraphics g, int w, int h, float time, float open) {
         if (open <= 0f) {
             return;
@@ -331,7 +331,7 @@ public final class RiftVoiceOverlay {
                 + 0.04f * Mth.sin(angle * 23f + time * 0.11f);
     }
 
-    /** Bande entre deux rayons (1 = bord de l'ecran), de l'angle a a l'angle b. */
+    /** Band between two radii (1 = edge of the screen), from angle a to angle b. */
     private static void shadowBand(BufferBuilder buffer, Matrix4f m, int w, int h, float a, float b, float inA, float inB,
                                    float outA, float outB, int inner, int outer) {
         shadowPoint(buffer, m, w, h, a, inA, inner);
@@ -346,13 +346,13 @@ public final class RiftVoiceOverlay {
         buffer.addVertex(m, w / 2f * (1f + Mth.cos(angle) * radius), h / 2f * (1f + Mth.sin(angle) * radius), 0f).setColor(color);
     }
 
-    /** Un clignement bref toutes les 6 s environ. */
+    /** One brief blink about every 6 s. */
     private static float blink(float time) {
         final float t = time % 117f - 104f;
         return t < 0f || t > 8f ? 1f : Math.max(0.08f, Math.abs(t - 4f) / 4f);
     }
 
-    /** Oeil en amande, dessine colonne par colonne ; l'iris derive lentement, comme s'il cherchait le joueur. */
+    /** Almond-shaped eye, drawn column by column; the iris drifts slowly, as if searching for the player. */
     static void drawEye(GuiGraphics g, int cx, int cy, int unit, float time, float open) {
         final int lookX = Math.round(Mth.sin(time * 0.045f) * 3f + Mth.sin(time * 0.017f) * 2f);
         final int lookY = Math.round(Mth.sin(time * 0.031f) * 1.5f);
@@ -388,12 +388,12 @@ public final class RiftVoiceOverlay {
         }
     }
 
-    /** Naissance de l'oeil : la vitre se fissure pendant ce temps (ticks) avant qu'il s'ouvre. */
+    /** Birth of the eye: the pane cracks for this long (ticks) before it opens. */
     private static final float CRACKING = 13;
 
     /**
-     * L'oeil dans l'ecran fendu, comme celui du regard : la vitre se fissure, des morceaux tombent, l'oeil s'ouvre dans le trou et les eclats
-     * flottent autour de lui. {@code birth} : ticks depuis l'apparition, {@code left} : 1, puis vers 0 quand il se ferme et que la vitre se recolle.
+     * The eye in the split screen, like the gaze's: the pane cracks, pieces fall, the eye opens in the hole and the shards float around it. {@code
+     * birth}: ticks since it appeared, {@code left}: 1, then towards 0 when it closes and the pane mends.
      */
     static void drawBrokenEye(GuiGraphics g, int cx, int cy, int unit, float time, float birth, float left, float open) {
         final float age = Math.min(1, birth / OPENING) * 110 * left, scale = 0.7f * unit;
@@ -405,7 +405,7 @@ public final class RiftVoiceOverlay {
         });
         final float born = smooth((birth - CRACKING) / (OPENING - CRACKING)), reveal = Math.min(1, 2.5f * born * left);
         if (reveal > 0 && open > 0) {
-            // la fente s'etire du milieu vers les coins
+            // the slit stretches from the middle to the corners
             final int half = Math.round((EYE_W + 1) * unit * reveal);
             g.enableScissor(cx - half, 0, cx + half + unit, g.guiHeight());
             drawEye(g, cx, cy, unit, time, open * born);
@@ -415,7 +415,7 @@ public final class RiftVoiceOverlay {
     }
 
     private static BrokenSky glass(BufferBuilder buffer, Matrix4f m, int cx, int cy, float scale, float age, float time, float birth) {
-        // sous l'oeil, la ou s'ecrit la replique, les fissures s'effacent une fois la vitre cassee
+        // under the eye, where the line is written, the cracks fade once the pane is broken
         final float quiet = smooth((birth - OPENING) / 10);
         return new BrokenSky((x, y, rgb, alpha) -> buffer.addVertex(m, cx + x * scale, cy - y * scale, 0)
                 .setColor(argb(alpha * (1 - quiet * (y < 0 ? 0.35f + 0.5f * smooth(-(y + 14) / 14) : 0.35f)), rgb)), age, time);
@@ -439,7 +439,7 @@ public final class RiftVoiceOverlay {
         RenderSystem.disableBlend();
     }
 
-    /** Lignes de longueurs proches : la plus petite largeur qui garde le meme nombre de lignes. */
+    /** Lines of similar length: the smallest width that keeps the same number of lines. */
     private static List<FormattedText> balancedRows(Font font, String full, int maxWidth) {
         List<FormattedText> rows = font.getSplitter().splitLines(full, maxWidth, Style.EMPTY);
         final int count = rows.size();
@@ -453,7 +453,7 @@ public final class RiftVoiceOverlay {
         return rows;
     }
 
-    /** Replique en cours : lettres ecrites une a une, les deux dernieres encore illisibles, leger tremblement. */
+    /** Current line: letters written one by one, the last two still unreadable, slight shiver. */
     private static void drawLine(GuiGraphics g, int width, int top, float phase, float time) {
         final Font font = Minecraft.getInstance().font;
         final String full = text(line);

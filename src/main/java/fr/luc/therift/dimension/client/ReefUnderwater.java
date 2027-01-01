@@ -31,9 +31,9 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Sous l'eau des recifs (demande de Luc, 27 decembre 2026) : vue plus longue et plus claire, reflets qui bougent sur le fond, rayons de
- * lumiere sous la surface, poussieres qui flottent. Tout s'eteint pendant la phase sombre.
- * Le fond autour de la camera est lu petit a petit ({@link #PER_TICK} colonnes par tick) dans une grille qui glisse avec elle.
+ * Under the water of the reefs (asked by Luc, 27 December 2026): longer, clearer view, reflections moving on the bottom, rays of light
+ * under the surface, floating dust. Everything goes out during the dark phase. The bottom around the camera is read little by little
+ * ({@link #PER_TICK} columns per tick) into a grid that slides with it.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class ReefUnderwater {
@@ -41,11 +41,11 @@ public final class ReefUnderwater {
             MOTE = TheRift.id("textures/effect/water/mote.png");
     private static final float[] FOG = {0.33f, 0.20f, 0.58f}, LIGHT = {0.90f, 0.72f, 1f};
     private static final float FOG_START = -6f, FOG_END = 62f;
-    /** Cote de la grille (puissance de 2), et hauteurs lues au-dessus et au-dessous de la camera. */
+    /** Side of the grid (power of 2), and heights read above and below the camera. */
     private static final int SIZE = 64, HALF = SIZE / 2, PER_TICK = 256, UP = 30, DOWN = 34;
     private static final int FRAMES = 32, MOTES = 110, BOX = 20, RAY_CELL = 6;
     private static final int NONE = Integer.MIN_VALUE;
-    /** Par colonne : coordonnees lues, hauteur du premier fond sous l'eau et de la surface au-dessus. */
+    /** Per column: coordinates read, height of the first bottom under water and of the surface above it. */
     private static final int[] AT_X = new int[SIZE * SIZE], AT_Z = new int[SIZE * SIZE], FLOOR = new int[SIZE * SIZE], SURFACE = new int[SIZE * SIZE];
     private static int next;
     private static float under, underBefore;
@@ -73,7 +73,7 @@ public final class ReefUnderwater {
         if (reefs) {
             final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
             for (int n = 0; n < PER_TICK; n++, next = (next + 1) % (SIZE * SIZE)) {
-                // la case (i, j) garde la colonne la plus proche de la camera qui tombe dessus
+                // cell (i, j) keeps the column nearest to the camera that falls on it
                 final int x = nearest(next / SIZE, eye.getX()), z = nearest(next % SIZE, eye.getZ());
                 read(mc.level, at, next, x, eye.getY(), z);
             }
@@ -97,7 +97,7 @@ public final class ReefUnderwater {
                 }
             } else if (surface != NONE) {
                 final int depth = surface - y;
-                // un fond plein, eclaire par le ciel a travers l'eau (pas un creux sous un rocher)
+                // a solid bottom, lit by the sky through the water (not a hollow under a rock)
                 if (state.isFaceSturdy(level, at, Direction.UP) && level.getBrightness(LightLayer.SKY, at.set(x, y + 1, z)) >= Math.min(15 - depth - 3, 9)) {
                     FLOOR[k] = y;
                     SURFACE[k] = surface;
@@ -118,12 +118,12 @@ public final class ReefUnderwater {
         return Mth.lerp(partialTick, underBefore, under);
     }
 
-    /** Clarte du moment : 1 dans la phase calme, presque rien au plus noir. */
+    /** Current brightness: 1 in the calm phase, almost nothing at the darkest. */
     private static float day(ClientLevel level, float partialTick) {
         return 1f - 0.9f * RiftSky.darkness(level, partialTick);
     }
 
-    // ---- brouillard et lumiere
+    // ---- fog and light
 
     static Vector3f fogColor(ClientLevel level, float partialTick) {
         final float k = 1f - 0.85f * RiftSky.darkness(level, partialTick);
@@ -135,7 +135,7 @@ public final class ReefUnderwater {
         RenderSystem.setShaderFogEnd(Mth.lerp(RiftSky.darkness(level, partialTick), FOG_END, 34f));
     }
 
-    /** L'eau arrete la lumiere du ciel au bout de 15 blocs : sans ceci, le fond des mers serait noir en plein jour. */
+    /** Water stops sky light after 15 blocks: without this, the sea bottom would be black in broad daylight. */
     static void lightmap(ClientLevel level, float partialTick, float sky, Vector3f colors) {
         final float k = amount(partialTick) * day(level, partialTick);
         if (k <= 0f) {
@@ -146,7 +146,7 @@ public final class ReefUnderwater {
                 Mth.lerp(k, colors.z(), Math.max(colors.z(), open)));
     }
 
-    // ---- dessin
+    // ---- drawing
 
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
@@ -163,7 +163,7 @@ public final class ReefUnderwater {
         if (day <= 0.02f || !floor && deep <= 0f || !mc.level.getBiome(event.getCamera().getBlockPosition()).is(RiftWorld.REEFS)) {
             return;
         }
-        // entre deux couches de blocs, Minecraft n'a pas encore applique l'orientation de la camera ; apres les particules, si
+        // between two block layers, Minecraft has not applied the camera orientation yet; after the particles, it has
         final Matrix4f m = floor ? event.getModelViewMatrix() : event.getPoseStack().last().pose();
         final float time = (mc.level.getGameTime() % 72000L) + partial;
         RenderSystem.enableBlend();
@@ -201,7 +201,7 @@ public final class ReefUnderwater {
         }
     }
 
-    /** L'intensite est dans la couleur : le shader jette ce qui a une opacite sous 0,1. */
+    /** The intensity is in the colour: the shader discards anything with an opacity under 0.1. */
     private static void vertex(BufferBuilder buffer, Matrix4f m, double x, double y, double z, float u, float v, float power) {
         buffer.addVertex(m, (float) x, (float) y, (float) z).setUv(u, v).setColor(LIGHT[0] * power, LIGHT[1] * power, LIGHT[2] * power, 1f);
     }
@@ -219,7 +219,7 @@ public final class ReefUnderwater {
             }
             final int x = AT_X[k], z = AT_Z[k], depth = SURFACE[k] - FLOOR[k];
             final double y = FLOOR[k] + 1.004 - eye.y;
-            // vu du dessus, seulement dans l'eau peu profonde
+            // seen from above, only in shallow water
             final float power = day * (float) Math.exp(-depth / 16f) * Mth.lerp(deep, 0.3f * Math.max(0f, 1f - depth / 6f), 0.62f);
             if (power < 0.02f || y > 0) {
                 continue;
@@ -250,7 +250,7 @@ public final class ReefUnderwater {
                     continue;
                 }
                 final double dx = x - eye.x, dz = z - eye.z, far = Math.sqrt(dx * dx + dz * dz), top = SURFACE[k] + 0.86 - eye.y;
-                // chaque rayon s'allume et s'eteint a son rythme ; aucun tout contre la camera
+                // each ray lights up and goes out at its own pace; none right against the camera
                 final float beat = 0.5f + 0.5f * Mth.sin(time * (0.012f + 0.014f * c) + d * 40f);
                 final float light = power * 0.3f * beat * fade(far, HALF - 1) * Mth.clamp((float) (far - 2.5) / 4f, 0f, 1f);
                 if (light < 0.01f) {
@@ -266,7 +266,7 @@ public final class ReefUnderwater {
         end(buffer, RAY);
     }
 
-    /** Poussieres : points fixes dans le monde qui derivent lentement, repris de l'autre cote d'un cube centre sur la camera. */
+    /** Dust: points fixed in the world that drift slowly, wrapped to the other side of a cube centred on the camera. */
     private static void motes(Matrix4f m, Vec3 eye, float time, float power, Vector3f left, Vector3f up) {
         final BufferBuilder buffer = begin();
         final ClientLevel level = Minecraft.getInstance().level;

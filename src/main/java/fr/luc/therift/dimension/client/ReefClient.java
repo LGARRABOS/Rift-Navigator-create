@@ -34,14 +34,14 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.joml.Vector3f;
 
-/** Rendu des creatures des recifs : modeles et animations lus dans leurs fichiers Blockbench ({@link ReefModels}). */
+/** Rendering of the reef creatures: models and animations read from their Blockbench files ({@link ReefModels}). */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class ReefClient {
 
     private ReefClient() {
     }
 
-    /** Ce qu'une creature joue a cette image. */
+    /** What a creature plays on this frame. */
     private interface Motion<T extends Mob> {
         void play(T entity, Model<T> model, float step, float stride, float age);
     }
@@ -79,12 +79,14 @@ public final class ReefClient {
         return age - creature.actionStart();
     }
 
-    /** Allure de nage lissee de chaque petit poisson (0 = nage lente, 1 = nage rapide), et le tick ou elle a ete revue. */
+    /** Smoothed swimming pace of each little fish (0 = slow swim, 1 = fast swim), and the tick it was last seen. */
     private static final Map<AirMinnow, float[]> MINNOW_PACE = new WeakHashMap<>();
-    /** Vitesses en blocs par tick : le banc croise a 0,2 au plus (nage lente), il fuit un joueur a 0,36 (nage rapide). */
+    /**
+     * Speeds in blocks per tick: the school cruises at 0.2 at most (slow swim), it flees a player at 0.36 (fast swim).
+     */
     private static final float MINNOW_CALM = 0.2f, MINNOW_FAST = 0.32f;
 
-    // nage lente (swimslow) quand il est tranquille, rapide (swim) quand il file ou fuit ; passage doux en une demi-seconde environ
+    // slow swim (swimslow) when it is calm, fast (swim) when it darts or flees; smooth change in about half a second
     private static void minnow(AirMinnow e, Model<AirMinnow> m, float step, float stride, float age) {
         final float[] pace = MINNOW_PACE.computeIfAbsent(e, k -> new float[] {0, -1});
         if (pace[1] != e.tickCount) {
@@ -151,7 +153,8 @@ public final class ReefClient {
         private final Vector3f cache = new Vector3f();
 
         Model(ModelPart root, String id, Motion<T> motion) {
-            // faces arriere cachees : une nageoire ou une aile plate (cube d'epaisseur 0) a deux faces au meme endroit, qui clignotaient sans ca
+            // back faces culled: a flat fin or wing (cube of thickness 0) has two faces in the same place, which flickered without
+            // this
             super(RenderType::entityTranslucentCull);
             this.root = root;
             this.animations = ReefModels.ANIMATIONS.get(id);
@@ -172,7 +175,7 @@ public final class ReefClient {
         @Override
         public void setupAnim(T entity, float step, float stride, float age, float headYaw, float headPitch) {
             root.getAllParts().forEach(ModelPart::resetPose);
-            // une nuee ne bat pas d'un seul coup ; les gestes, eux, comptent depuis leur debut
+            // a swarm does not beat all at once; gestures, however, count from their start
             motion.play(entity, this, step, stride, entity instanceof ReefCreature ? age : age + entity.getId() % 64 * 7);
         }
     }
@@ -193,7 +196,7 @@ public final class ReefClient {
             }
         }
 
-        /** Texture lumineuse du modele dessine. */
+        /** Glowing texture of the drawn model. */
         ResourceLocation glow() {
             return ResourceLocation.fromNamespaceAndPath(texture.getNamespace(), texture.getPath().replace(".png", "_glow.png"));
         }
@@ -210,7 +213,7 @@ public final class ReefClient {
         }
     }
 
-    /** Le petit a son propre modele, deja a sa taille. */
+    /** The young has its own model, already at its size. */
     private static final class GrazerRenderer extends Renderer<TideGrazer> {
         private final Model<TideGrazer> adult, baby;
         private boolean small;

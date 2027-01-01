@@ -39,67 +39,66 @@ import org.joml.Matrix4f;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Passage de la faille, cote client : remplace le sous-espace et l'ecran de chargement (demande de Luc, 19 decembre
- * 2026, d'apres une video de porte des etoiles : portail, eclat blanc, vortex, eclat blanc, arrivee).
- *
- * <p>Juste avant un saut, le serveur envoie {@code PassagePayload} aux joueurs a bord (ou au voyageur qui traverse a
- * pied). Le client couvre alors l'ecran : eclat blanc-violet, puis vortex anime dans une couche de HUD au-dessus de
- * tout. Pour un changement de monde, l'ecran {@link ReceivingLevelScreen} de Minecraft n'est pas ouvert (il releverait
- * la souris et couperait le jeu). Le vortex s'ouvre sur le monde d'arrivee quand la duree minimale (selon la distance)
- * est passee et que la section du joueur est dessinee (meme test que Minecraft, {@code LevelLoadStatusManager}) :
- * nouvel eclat, fondu, champ de vision qui s'etire et roulis.
+ * Crossing of the rift, client side: replaces the subspace and the loading screen (asked by Luc, 19 December 2026,
+ * after a stargate video: portal, white flash, vortex, white flash, arrival).
+ * <p>Just before a jump, the server sends {@code PassagePayload} to the players on board (or to the traveller crossing
+ * on foot). The client then covers the screen: purplish white flash, then an animated vortex in a HUD layer above
+ * everything. For a change of world, Minecraft's {@link ReceivingLevelScreen} is not opened (it would release the mouse
+ * and interrupt the game). The vortex opens onto the arrival world once the minimum duration (depending on distance)
+ * has passed and the player's section is drawn (same test as Minecraft, {@code LevelLoadStatusManager}): another flash,
+ * fade, stretching field of view and roll.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftPassage {
 
-    /** Duree de l'effet de camera a l'arrivee, en ticks. */
+    /** Duration of the camera effect on arrival, in ticks. */
     private static final float CAMERA_TICKS = 30f;
-    /** Securite : 30 s apres la duree minimale, on ouvre quoi qu'il arrive (Minecraft attend 30 s). */
+    /** Safety: 30 s after the minimum duration, it opens whatever happens (Minecraft waits 30 s). */
     private static final long MAX_TUNNEL_MS = 30_000L;
-    /** Changement de monde annonce mais jamais venu (saut refuse au dernier moment) : on rouvre. */
+    /** Change of world announced but never come (jump refused at the last moment): it reopens. */
     private static final long NO_CHANGE_MS = 5_000L;
-    /** Meme monde : le joueur doit s'etre deplace d'au moins ce nombre de blocs (le saut a eu lieu). */
+    /** Same world: the player must have moved by at least this many blocks (the jump has happened). */
     private static final double MOVED = 8.0;
-    /** Ticks consecutifs ou le monde doit etre pret (laisse a Sable le temps d'envoyer le vaisseau). */
+    /** Consecutive ticks during which the world must be ready (gives Sable time to send the ship). */
     private static final int READY_TICKS = 6;
-    /** Entree dans le monde du bout, sous l'eclat qui monte a partir de {@link #WHITE_AFTER_MS}, puis fondu sur le monde (ms). */
+    /** Entering the world at the end, under the flash rising from {@link #WHITE_AFTER_MS}, then fade to the world (ms). */
     private static final long FLASH_IN_MS = 480L;
     private static final long WHITE_AFTER_MS = 220L;
     private static final long FADE_OUT_MS = 750L;
 
-    /** Debut du passage (horloge reelle), -1 hors passage. */
+    /** Start of the crossing (real clock), -1 outside a crossing. */
     private static long passageStart = -1;
     private static long minMillis;
     private static boolean otherLevel;
     /**
-     * Saut devie : la vitre se fissure a chaque {@link #JOLTS}, vole en eclats a {@link #RED_FROM}, et le vortex est rouge a {@link #RED_TO}
-     * (secondes).
+     * Diverted jump: the pane cracks at each of {@link #JOLTS}, shatters at {@link #RED_FROM}, and the vortex is red at {@link #RED_TO}
+     * (seconds).
      */
     private static boolean wreck;
     private static final float[] JOLTS = {1.7f, 2.2f, 2.65f};
     private static final float RED_FROM = 3.1f;
     private static final float RED_TO = 3.6f;
-    /** Le monde du bout, efface par le rouge, laisse la place a The Rift. */
+    /** The world at the end, wiped out by the red, gives way to The Rift. */
     private static final float REOPEN_FROM = 4.3f;
-    /** Nombre de coups deja entendus. */
+    /** Number of beats already heard. */
     private static int jolts;
     private static int alarm;
-    /** Monde et position de depart. */
+    /** World and position of departure. */
     private static ClientLevel passageFrom;
     private static ResourceKey<Level> passageWorld;
-    /** Moment (secondes) ou le monde d'arrivee est connu, -1 avant. */
+    /** Moment (seconds) when the arrival world is known, -1 before. */
     private static float exitAt = -1;
     private static Vec3 startPos = Vec3.ZERO;
-    /** Moment ou le monde d'arrivee est pret (debut du fondu), -1 avant. */
+    /** Moment when the arrival world is ready (start of the fade), -1 before. */
     private static long revealAt = -1;
     private static int readyTicks;
-    /** Debut de l'effet de camera (temps de jeu). */
+    /** Start of the camera effect (game time). */
     private static long cameraStart = -100;
 
     private RiftPassage() {
     }
 
-    /** Le joueur va traverser une faille : le vortex couvre l'ecran tout de suite. */
+    /** The player is about to cross a rift: the vortex covers the screen at once. */
     public static void start(int minDuration, boolean changesLevel, boolean diverted) {
         final Minecraft mc = Minecraft.getInstance();
         passageStart = System.currentTimeMillis();
@@ -117,19 +116,19 @@ public final class RiftPassage {
         SceneCamera.cut();
     }
 
-    /** Le vortex cache encore tout : l'eclat d'arrivee n'est pas a son plus fort. */
+    /** The vortex still hides everything: the arrival flash is not at its strongest. */
     static boolean hides() {
         return WakingCocoonClient.covers() || passageStart >= 0 && (revealAt < 0 || System.currentTimeMillis() - revealAt < FLASH_IN_MS);
     }
 
-    /** La scene qui attendait sous le vortex commence : le fondu de l'eclat part de maintenant. */
+    /** The scene waiting under the vortex starts: the fade of the flash runs from now. */
     static void uncover() {
         if (passageStart >= 0 && revealAt >= 0) {
             revealAt = Math.max(revealAt, System.currentTimeMillis() - FLASH_IN_MS);
         }
     }
 
-    /** Deconnexion pendant un passage : rien ne doit rester a l'ecran du menu ou du prochain monde. */
+    /** Disconnection during a crossing: nothing must stay on the menu screen or in the next world. */
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         passageStart = -1;
@@ -137,7 +136,7 @@ public final class RiftPassage {
         revealAt = -1;
     }
 
-    /** Le vortex, ou son fondu, est encore a l'ecran ; ou le cocon du voyage par la carte. */
+    /** The vortex, or its fade, is still on screen; or the cocoon of travel by map. */
     static boolean active() {
         return passageStart >= 0 || WakingCocoonClient.covers();
     }
@@ -147,8 +146,8 @@ public final class RiftPassage {
     }
 
     /**
-     * Minecraft ouvre {@link ReceivingLevelScreen} deux fois a chaque changement de monde ({@code Minecraft.setLevel}
-     * puis {@code ClientPacketListener.startWaitingForNewLevel}). Pendant un passage, les deux sont refusees.
+     * Minecraft opens {@link ReceivingLevelScreen} twice at each change of world ({@code Minecraft.setLevel} then
+     * {@code ClientPacketListener.startWaitingForNewLevel}). During a crossing, both are refused.
      */
     @SubscribeEvent
     public static void onScreenOpening(ScreenEvent.Opening event) {
@@ -165,20 +164,20 @@ public final class RiftPassage {
         final Minecraft mc = Minecraft.getInstance();
         final long now = System.currentTimeMillis();
         if (revealAt < 0) {
-            // Vent du tunnel (stereo, sans position) ; il s'eteint en fondu des que le vortex s'ouvre sur l'arrivee.
+            // Wind of the tunnel (stereo, no position); it fades out as soon as the vortex opens onto the arrival.
             LoopSounds.keep(RiftPassage.class, fr.luc.therift.dimension.content.SoundContent.PASSAGE_VORTEX.get(),
                     net.minecraft.sounds.SoundSource.AMBIENT, null, 1.0f, 1.0f - 0.3f * red((now - passageStart) / 1000f));
             if (red((now - passageStart) / 1000f) > 0f && mc.player != null && alarm++ % 14 == 0) {
                 mc.player.playNotifySound(fr.luc.therift.dimension.content.SoundContent.RIFT_WARNING.get(),
                         net.minecraft.sounds.SoundSource.AMBIENT, 1.0f, alarm % 28 == 1 ? 1.0f : 0.75f);
             }
-            // un craquement par coup, puis le fracas
+            // one crack per hit, then the crash
             while (wreck && jolts <= JOLTS.length && now - passageStart >= 1000 * (jolts < JOLTS.length ? JOLTS[jolts] : RED_FROM)) {
                 final boolean last = jolts++ == JOLTS.length;
                 mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
                         net.minecraft.sounds.SoundEvents.GLASS_BREAK, last ? 0.5f : 0.7f + 0.1f * jolts, last ? 1.0f : 0.5f));
             }
-            // Minecraft aurait remplace l'ecran ouvert (console, inventaire...) par celui du chargement : on le ferme.
+            // Minecraft would have replaced the open screen (console, inventory...) with the loading one: it is closed.
             if (otherLevel && mc.level != passageFrom && mc.screen != null && !(mc.screen instanceof ChatScreen)) {
                 if (mc.screen instanceof AbstractContainerScreen<?> && mc.player != null) {
                     mc.player.closeContainer();
@@ -199,7 +198,7 @@ public final class RiftPassage {
         }
     }
 
-    /** Le joueur est-il arrive, et le monde dessine autour de lui ? (comme {@code LevelLoadStatusManager}) */
+    /** Has the player arrived, and is the world drawn around them? (like {@code LevelLoadStatusManager}) */
     private static boolean arrived(Minecraft mc) {
         final var player = mc.player;
         final ClientLevel level = mc.level;
@@ -216,8 +215,8 @@ public final class RiftPassage {
     }
 
     /**
-     * Dessine apres tout le HUD, y compris ce que d'autres mods ajoutent a la fin (mini-carte de JourneyMap, qui
-     * trahissait le saut en montrant la position) : priorite la plus basse, et devant tout en profondeur.
+     * Drawn after the whole HUD, including what other mods add at the end (JourneyMap's minimap, which gave the jump
+     * away by showing the position): lowest priority, and in front of everything in depth.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderGui(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
@@ -237,8 +236,8 @@ public final class RiftPassage {
     }
 
     /**
-     * Passage : eclat blanc-violet, qui s'ouvre sur le vortex en 0,4 s ; le vortex tourne tant que le monde charge ;
-     * puis on entre dans le monde du bout, nouvel eclat (0,5 s en tout) et fondu sur le monde d'arrivee (0,75 s).
+     * Crossing: purplish white flash, opening onto the vortex in 0.4 s; the vortex turns while the world loads; then
+     * you enter the world at the end, another flash (0.5 s in all) and fade to the arrival world (0.75 s).
      */
     private static void renderPassage(GuiGraphics graphics, DeltaTracker delta) {
         if (passageStart < 0) {
@@ -253,7 +252,8 @@ public final class RiftPassage {
             tunnel = 1f;
             white = 1f - Mth.clamp((now - passageStart - 60f) / 400f, 0f, 1f);
         } else {
-            // une scene attend : l'eclat reste plein jusqu'a sa premiere image, sinon on voit un instant par les yeux du joueur
+            // a scene is waiting: the flash stays full until its first frame, otherwise you see through the player's
+            // eyes for an instant
             final long e = SceneCamera.waiting() ? Math.min(now - revealAt, FLASH_IN_MS - 1) : now - revealAt;
             if (e < FLASH_IN_MS) {
                 tunnel = 1f;
@@ -268,7 +268,7 @@ public final class RiftPassage {
             final float red = red(seconds);
             graphics.pose().pushPose();
             if (red > 0f) {
-                // Secousses : tout le vortex tremble, agrandi pour ne pas decouvrir le bord de l'ecran.
+                // Jolts: the whole vortex shakes, enlarged so as not to uncover the edge of the screen.
                 final float shake = red * graphics.guiHeight() * 0.018f;
                 final float w = graphics.guiWidth() / 2f;
                 final float h = graphics.guiHeight() / 2f;
@@ -294,8 +294,8 @@ public final class RiftPassage {
     }
 
     /**
-     * Saut devie : le vortex etait vu a travers une vitre. Elle se fissure en trois coups, puis ses morceaux volent vers le joueur et
-     * decouvrent le vortex rouge ; ceux des bords restent en place, fendus.
+     * Diverted jump: the vortex was being seen through a pane. It cracks in three hits, then its pieces fly towards the player and
+     * uncover the red vortex; those at the edges stay in place, split.
      */
     private static void drawGlass(GuiGraphics graphics, float seconds) {
         if (seconds < JOLTS[0]) {
@@ -330,7 +330,7 @@ public final class RiftPassage {
         for (float jolt : JOLTS) {
             reached += 0.95f * smooth((seconds - jolt) / 0.12f);
         }
-        // la vitre couvre tout l'ecran : 2,7 tailles d'oeil jusqu'aux coins
+        // the pane covers the whole screen: 2.7 eye sizes to the corners
         final float sx = w / 2f / 105f;
         final float sy = h / 2f / 72f;
         final BrokenSky glass = new BrokenSky((x, y, rgb, alpha) -> vertex(buffer, m, w / 2f + x * sx, h / 2f - y * sy,
@@ -341,7 +341,7 @@ public final class RiftPassage {
                 if (k >= 4 || k == 3 && chance < 0.45f) {
                     return 0f;
                 }
-                // du centre vers les bords, vite puis de moins en moins
+                // from the centre to the edges, fast then slower and slower
                 final float t = Mth.clamp((seconds - RED_FROM - 0.07f * k - 0.12f * chance) / 1.3f, 0f, 1f);
                 return 1f - (1f - t) * (1f - t);
             }
@@ -353,7 +353,7 @@ public final class RiftPassage {
 
             @Override
             float[] place(int j, int k, float u, float cx, float cy) {
-                // vers la camera : il s'ecarte du centre et grandit
+                // towards the camera: it moves away from the centre and grows
                 final float near = 1f + (1.6f + 1.4f * hash(j * 7 + k + 1, 6)) * u;
                 return new float[]{cx * near, cy * near - 14f * u * u, 0.92f + 0.55f * u};
             }
@@ -365,12 +365,12 @@ public final class RiftPassage {
         glass.front();
     }
 
-    /** Part de rouge (0 a 1) d'un saut devie. */
+    /** Share of red (0 to 1) of a diverted jump. */
     private static float red(float seconds) {
         return wreck ? smooth((seconds - RED_FROM) / (RED_TO - RED_FROM)) : 0f;
     }
 
-    /** Bords qui battent au rythme de l'alarme et message d'alerte. */
+    /** Edges pulsing to the rhythm of the alarm, and warning message. */
     private static void drawWarning(GuiGraphics graphics, float seconds, float red) {
         final int w = graphics.guiWidth();
         final int h = graphics.guiHeight();
@@ -394,7 +394,7 @@ public final class RiftPassage {
 
     // --- Vortex ----------------------------------------------------------------------------------------------------
 
-    /** Images de nuages de {@link RiftVortex}, calculees en arriere-plan des l'entree dans un monde. */
+    /** Cloud images of {@link RiftVortex}, computed in the background as soon as a world is entered. */
     private static CompletableFuture<int[][]> clouds;
     private static final ResourceLocation[] CLOUDS = new ResourceLocation[3];
 
@@ -418,7 +418,7 @@ public final class RiftPassage {
                 final NativeImage pixels = new NativeImage(RiftVortex.SIZE, RiftVortex.SIZE, false);
                 for (int p = 0; p < images[i].length; p++) {
                     final int c = images[i][p];
-                    // NativeImage range les couleurs dans l'ordre alpha, bleu, vert, rouge
+                    // NativeImage stores colours in the order alpha, blue, green, red
                     pixels.setPixelRGBA(p % RiftVortex.SIZE, p / RiftVortex.SIZE, 0xFF000000 | (c & 255) << 16 | c & 0xFF00 | c >> 16 & 255);
                 }
                 final DynamicTexture texture = new DynamicTexture(pixels);
@@ -431,8 +431,8 @@ public final class RiftPassage {
     }
 
     /**
-     * Le bout du vortex : une lueur tant que le monde d'arrivee n'est pas connu, puis ce monde, pris dans les nuages. Saut devie : on voit le
-     * monde que l'on quitte (rien ne doit trahir le naufrage), le rouge l'efface quand la vitre eclate, puis The Rift apparait.
+     * The end of the vortex: a glow while the arrival world is not known, then that world, caught in the clouds. Diverted jump: the world
+     * being left is shown (nothing must give the shipwreck away), the red wipes it out when the pane shatters, then The Rift appears.
      */
     private static RiftVortex.Exit exit(float seconds, float rush) {
         final Level level = Minecraft.getInstance().level;
@@ -444,13 +444,13 @@ public final class RiftPassage {
         final String name = world == Level.OVERWORLD ? "overworld" : world == Level.NETHER ? "nether" : world == Level.END ? "end" : "rift";
         final float since = wreck ? seconds - (lured ? 0.1f : REOPEN_FROM) : exitAt < 0 ? 0f : seconds - Math.max(exitAt, 0.1f);
         final float seen = smooth(since / 0.7f) * (lured ? 1f - smooth((seconds - RED_FROM) / 0.6f) : 1f);
-        // le vortex s'ouvre sur l'arrivee : on la voit, meme si le monde vient seulement d'etre connu
+        // the vortex opens onto the arrival: it is shown, even if the world has only just become known
         return new RiftVortex.Exit(name, Math.max(seen, smooth(rush * 2f)), 1f - (float) Math.exp(-1600f * seconds / Math.max(1000, minMillis)), rush);
     }
 
     private static void drawTunnel(GuiGraphics graphics, float seconds, float red, RiftVortex.Exit exit) {
         graphics.flush();
-        // le HUD, deja recouvert, garde sa profondeur : sinon les coeurs et la barre d'objets se decoupent dans l'eclat
+        // the HUD, already covered, keeps its depth: otherwise the hearts and the hotbar are cut out in the flash
         RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         final Screen screen = new Screen(graphics);
         RenderSystem.disableDepthTest();
@@ -464,7 +464,7 @@ public final class RiftPassage {
         RenderSystem.disableBlend();
     }
 
-    /** Couches du vortex, avec les shaders de Minecraft seulement. */
+    /** Layers of the vortex, with Minecraft shaders only. */
     private static final class Screen implements RiftVortex.Canvas {
         private final GuiGraphics graphics;
         private final Matrix4f matrix;
@@ -535,7 +535,7 @@ public final class RiftPassage {
         }
     }
 
-    /** Nombre pseudo-aleatoire stable entre 0 et 1. */
+    /** Stable pseudo-random number between 0 and 1. */
     private static float hash(int slot, int salt) {
         int x = slot * 0x27D4EB2D + salt * 0x165667B1;
         x ^= x >>> 15;
@@ -562,9 +562,9 @@ public final class RiftPassage {
         buffer.addVertex(m, x, y, 0f).setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, argb >>> 24);
     }
 
-    // --- Effet de camera a l'arrivee ------------------------------------------------------------------------------
+    // --- Camera effect on arrival ------------------------------------------------------------------------------
 
-    /** Intensite de 0 a 1 : montee en 4 ticks, puis fondu. */
+    /** Intensity from 0 to 1: rises in 4 ticks, then fades. */
     private static float cameraIntensity(float partialTick) {
         final var level = Minecraft.getInstance().level;
         if (level == null) {

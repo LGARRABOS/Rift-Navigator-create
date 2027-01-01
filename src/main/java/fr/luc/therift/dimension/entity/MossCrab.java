@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/** Crabe des mousses : il pince, et des qu'il est blesse il court se soigner dans la coquille vide la plus proche. Briser la coquille l'en prive. */
+/** Moss crab: it pinches, and as soon as it is hurt it runs to heal in the nearest empty shell. Breaking the shell deprives it of that. */
 public final class MossCrab extends RiftMonster {
     private static final float FLEES = 0.55f;
     private static final double SEES = 20;
@@ -23,7 +23,7 @@ public final class MossCrab extends RiftMonster {
         super(type, level, new Voice(SoundContent.MOSS_CRAB_AMBIENT.get(), SoundEvents.TURTLE_HURT, SoundEvents.TURTLE_DEATH, 1.2f));
     }
 
-    /** Vieux crabe des salles d'apprentissage : assez solide pour qu'on le voie se soigner. */
+    /** Old crab of the lesson rooms: sturdy enough to be seen healing. */
     public void elder() {
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(30);
         getAttribute(Attributes.SCALE).setBaseValue(1.35);
@@ -38,7 +38,7 @@ public final class MossCrab extends RiftMonster {
         walkerGoals();
     }
 
-    /** Il court vers une coquille, et y reste tant qu'il n'est pas remis. */
+    /** It runs to a shell, and stays there until it has recovered. */
     private final class Heal extends Goal {
         @Nullable
         private ReefShell shell;

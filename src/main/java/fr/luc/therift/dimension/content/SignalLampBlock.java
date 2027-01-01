@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Grande lampe-signal : le clic droit, main vide, l'allume ou l'eteint. Ses deux moities eclairent. */
+/** Large signal lamp: an empty-handed right click lights it or puts it out. Both halves give light. */
 public class SignalLampBlock extends TallFurnitureBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 

@@ -1,5 +1,5 @@
-"""Donnees du donjon de la foret petrifiee (etape 6f) : tables de butin des coffres. A relancer apres modification.
-Quatre pieces du mecanisme, une par quartier, a coup sur (coffre de la derniere salle)."""
+"""Data of the petrified forest dungeon (step 6f): loot tables of the chests. To be run again after a change.
+Four pieces of the mechanism, one per quarter, guaranteed (chest of the last room)."""
 import json
 import os
 import shutil
@@ -43,12 +43,12 @@ write('loot_table/entities/sylvan_guardian.json', {'type': 'minecraft:entity', '
     {'rolls': 1, 'entries': [item('blueprint', 1, components={'therift:blueprint_machine': 'therift:rift_crusher'})]},
     {'rolls': 1, 'entries': [item('petrified_bark', 1, 8, 14)]},
     {'rolls': 1, 'entries': [item('rift_alloy_ingot', 1, 4, 8)]}]})
-# Tombeau des cryptes, ouvert quand l'ancien gardien est vaincu : le meilleur coffre du donjon.
+# Tomb of the crypts, opened when the old guardian is defeated: the best chest of the dungeon.
 LEVELS = {'type': 'minecraft:uniform', 'min': 24, 'max': 32}
 def enchanted(name):
     return {'type': 'minecraft:item', 'name': name, 'functions': [
         {'function': 'minecraft:enchant_with_levels', 'levels': LEVELS, 'options': '#minecraft:on_random_loot'}]}
-# Match retour contre le gardien : un coffre par combattant.
+# Rematch against the guardian: one chest per fighter.
 LEVELS = {'type': 'minecraft:uniform', 'min': 32, 'max': 39}
 GEAR = [f'therift:petrified_bark_{n}' for n in ('sword', 'axe', 'pickaxe', 'helmet', 'chestplate', 'leggings', 'boots', 'shield', 'bow')]
 write('loot_table/chests/forest_dungeon/rematch.json', {'type': 'minecraft:chest', 'pools': [
@@ -61,7 +61,7 @@ write('loot_table/chests/forest_dungeon/rematch.json', {'type': 'minecraft:chest
     {'rolls': 1, 'entries': [item('rift_alloy_ingot', 1, 8, 14)]}]})
 print('tables de butin du donjon ecrites')
 
-# --- Piece du mecanisme : icone (blockbench/dungeons/textures), modele, textes ---
+# --- Piece of the mechanism: icon (blockbench/dungeons/textures), model, texts ---
 
 ASSETS = os.path.join(ROOT, 'assets', 'therift')
 
@@ -106,7 +106,7 @@ TEXTS = {
     'message.therift.mechanism_open': ('La grande porte est ouverte', 'The great door is open'),
 }
 
-# --- Voix du boss final a la premiere entree (texte valide par Luc, sans aucun indice) ---
+# --- Voice of the final boss at the first entry (text approved by Luc, without any hint) ---
 TEXTS.update({
     'voice.therift.dungeon_forest_1': ("Une forêt morte, et un gardien qui dort dessous. Voilà ce qu'il reste d'elle.",
                                        'A dead forest, and a guardian sleeping beneath it. That is all that is left of her.'),
@@ -126,12 +126,12 @@ for i, lang in enumerate(('fr_fr', 'en_us')):
         f.write(json.dumps(obj, indent=2, ensure_ascii=False) + '\n')
 print('piece du mecanisme et textes ecrits')
 
-# --- Moteur cache des engrenages, oeuf du mini golem ---
+# --- Hidden motor of the gears, egg of the mini golem ---
 write('../../assets/therift/blockstates/dungeon_drive.json', {'variants': {'': {'model': 'therift:block/chiseled_forest_dungeon_bricks'}}})
 for egg in ('bark_golem',):
     write(f'../../assets/therift/models/item/{egg}_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
 
-# --- Sons du combat et des enigmes (fil des sons, valides par Luc le 24 decembre 2026) ---
+# --- Sounds of the fight and the puzzles (sounds thread, approved by Luc on 24 December 2026) ---
 SOUNDS = {
     'creature.sylvan_guardian.immortal': ("Le Sylvan Guardian s'enracine", 'Sylvan Guardian takes root'),
     'creature.sylvan_guardian.shield_hit': ('La coque de cristal tient', 'Crystal shell holds'),

@@ -2,7 +2,7 @@ package fr.luc.therift.dimension.entity;
 
 import java.util.function.BooleanSupplier;
 
-/** Une frappe differee, suivie de sa recuperation ; un seul impact par attaque. */
+/** A delayed strike, followed by its recovery; a single impact per attack. */
 final class AttackWindup {
     enum Step { IDLE, WINDUP, ACTIVE, IMPACT, MISSED, RECOVERY, FINISHED }
 

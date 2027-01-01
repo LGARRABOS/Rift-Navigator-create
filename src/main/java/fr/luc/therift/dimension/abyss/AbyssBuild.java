@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
 
-/** Outils de dessin du donjon de l'abime : salles, couloirs, voutes, piliers, yeux, failles. Pur Java, voir {@link AbyssCells}. */
+/** Drawing tools for the abyss dungeon: rooms, corridors, vaults, pillars, eyes, rifts. Pure Java, see {@link AbyssCells}. */
 class AbyssBuild {
     enum Shape { ROUND, OCTAGON, HALL, CAVE, ALMOND }
 
@@ -14,7 +14,10 @@ class AbyssBuild {
         void draw(Room r);
     }
 
-    /** Une salle : sol a la hauteur {@code y} (bloc du sol), voute de {@code h} blocs au plus haut, murs droits sur {@code low} blocs. */
+    /**
+     * A room: floor at height {@code y} (floor block), vault of {@code h} blocks at its highest, straight walls over {@code low}
+     * blocks.
+     */
     static final class Room {
         final String id;
         final String fr;
@@ -28,12 +31,12 @@ class AbyssBuild {
         int low = 5;
         int ribs = 8;
         double turn;
-        /** Murs plus ou moins manges par la roche, de 0 a 1. */
+        /** Walls more or less eaten by the rock, from 0 to 1. */
         double rough = 0.35;
         final AbyssStyle style;
         final Shape shape;
         final Decor decor;
-        /** Direction (dx, dz) de l'entree : sert a orienter le decor et la visite. */
+        /** Direction (dx, dz) of the entrance: used to orient the decor and the visit. */
         double ex = 0;
         double ez = 1;
 
@@ -68,7 +71,7 @@ class AbyssBuild {
         }
     }
 
-    /** Un couloir : ligne brisee adoucie, sol en demi-dalles. */
+    /** A corridor: smoothed broken line, slab floor. */
     static final class Path {
         final List<double[]> points;
         final int width;
@@ -98,7 +101,7 @@ class AbyssBuild {
         this.random = new SplittableRandom(seed);
     }
 
-    // ------------------------------------------------------------------ hasard fixe
+    // ------------------------------------------------------------------ fixed randomness
     static double hash(long seed, int x, int y, int z) {
         long h = seed + x * 0x9E3779B97F4A7C15L + y * 0xC2B2AE3D27D4EB4FL + z * 0x165667B19E3779F9L;
         h = (h ^ h >>> 30) * 0xBF58476D1CE4E5B9L;
@@ -110,7 +113,7 @@ class AbyssBuild {
         return hash(seed, x, y, z);
     }
 
-    /** Bruit doux de 0 a 1 ; {@code s} = taille des taches. */
+    /** Soft noise from 0 to 1; {@code s} = size of the patches. */
     double noise(double x, double y, double z, double s, int salt) {
         x /= s;
         y /= s;
@@ -139,7 +142,7 @@ class AbyssBuild {
         return Math.max(lo, Math.min(hi, v));
     }
 
-    // ------------------------------------------------------------------ poses simples
+    // ------------------------------------------------------------------ simple placing
     void set(int x, int y, int z, String block) {
         c.cell(x, y, z, block == null ? AbyssCells.AIR : c.id(block));
     }
@@ -148,14 +151,14 @@ class AbyssBuild {
         c.cell(x, y, z, AbyssCells.AIR);
     }
 
-    /** Pose seulement dans le vide. */
+    /** Places only into empty cells. */
     void put(int x, int y, int z, String block) {
         if (c.open(x, y, z)) {
             set(x, y, z, block);
         }
     }
 
-    /** Remplace seulement un cube plein. */
+    /** Replaces only a full cube. */
     void swap(int x, int y, int z, String block) {
         if (c.full(x, y, z)) {
             set(x, y, z, block);
@@ -210,8 +213,8 @@ class AbyssBuild {
         return v * v;
     }
 
-    // ------------------------------------------------------------------ matieres
-    /** Mur : briques, coulees de pierre brute qui les percent, fissures, coins ronges. */
+    // ------------------------------------------------------------------ materials
+    /** Wall: bricks, flows of raw stone breaking through them, cracks, eroded corners. */
     String wallOf(AbyssStyle s, int x, int y, int z, double rough) {
         final double rock = noise(x, y, z, 7, 1);
         if (rock > 0.86 - rough * 0.55) {
@@ -234,7 +237,7 @@ class AbyssBuild {
         return s != AbyssStyle.ABYSS && noise(x, y, z, 4, 3) > 0.66 ? s.second : s.bricks;
     }
 
-    /** Sol : dallage au milieu, tuiles en couronne, bord lisse, un motif tous les six blocs. */
+    /** Floor: paving in the middle, a ring of tiles, smooth edge, a pattern every six blocks. */
     String floorOf(AbyssStyle s, int x, int y, int z, double d) {
         final double r = rnd(x, y, z);
         if (d > 0.9) {
@@ -256,7 +259,7 @@ class AbyssBuild {
         return noise(x, y, z, 6, 8) > 0.72 - rough * 0.3 ? s.rock : noise(x, y, z, 4, 9) > 0.7 ? s.bricks : s.ceiling;
     }
 
-    // ------------------------------------------------------------------ salles
+    // ------------------------------------------------------------------ rooms
     double dist(Room r, double x, double z, double grow) {
         final double a = (x - r.x) / (r.rx + grow);
         final double b = (z - r.z) / (r.rz + grow);
@@ -269,7 +272,7 @@ class AbyssBuild {
         };
     }
 
-    /** Hauteur libre au-dessus du sol a la distance {@code d} du milieu. */
+    /** Free height above the floor at distance {@code d} from the middle. */
     double vault(Room r, double d, double x, double z) {
         if (d >= 1) {
             return 0;
@@ -294,7 +297,7 @@ class AbyssBuild {
                 final double top = r.y + Math.max(r.low + 2, vault(r, Math.min(0.999, inner), x, z) + 3);
                 for (int y = r.y - 3; y <= top; y++) {
                     if (c.air(x, y, z)) {
-                        continue; // le puits est deja creuse
+                        continue; // the well is already dug
                     }
                     set(x, y, z, y > r.y + r.low + 1 && inner < 0.98 ? ceilOf(r.style, x, y, z, r.rough) : y == r.y + 1 ? r.style.smooth : wallOf(r.style, x, y, z, r.rough));
                 }
@@ -317,7 +320,7 @@ class AbyssBuild {
         }
     }
 
-    /** Colonnes engagees et nervures qui montent jusqu'a la clef de voute. */
+    /** Engaged columns and ribs rising to the keystone. */
     private void ribs(Room r) {
         if (r.shape == Shape.CAVE || r.ribs == 0) {
             return;
@@ -351,7 +354,7 @@ class AbyssBuild {
                 }
                 last = top;
             }
-            // et sous chaque nervure, a mi-hauteur de la voute
+            // and under each rib, halfway up the vault
             for (double at : r.h > 25 ? new double[] {0.85, 0.65, 0.4} : new double[] {0.6}) {
                 final int x = (int) Math.round(r.x + dx * edge * at);
                 final int z = (int) Math.round(r.z + dz * edge * at);
@@ -363,7 +366,7 @@ class AbyssBuild {
                     }
                 }
             }
-            // une lampe au-dessus de chaque chapiteau : la voute n'est plus noire
+            // a lamp above each capital: the vault is no longer black
             if (c.full(px, lampY, pz)) {
                 set(px, lampY, pz, r.style.lamp);
             }
@@ -385,14 +388,14 @@ class AbyssBuild {
         return false;
     }
 
-    /** Pilier avec socle et chapiteau, de {@code y0} a {@code y1} compris. */
+    /** Pillar with base and capital, from {@code y0} to {@code y1} inclusive. */
     void column(int x, int y0, int z, int y1, AbyssStyle s) {
         for (int y = y0; y <= y1; y++) {
             set(x, y, z, y == y0 ? s.base : y == y1 ? s.capital : s.pillar);
         }
     }
 
-    /** Gros pilier rond de rayon {@code r}, evase en haut et en bas. */
+    /** Thick round pillar of radius {@code r}, flared at the top and bottom. */
     void bigColumn(double x, int y0, double z, int y1, double r, AbyssStyle s) {
         for (int y = y0; y <= y1; y++) {
             final int e = Math.min(y - y0, y1 - y);
@@ -404,8 +407,8 @@ class AbyssBuild {
         }
     }
 
-    // ------------------------------------------------------------------ couloirs
-    /** Points (x, y du sol, z). */
+    // ------------------------------------------------------------------ corridors
+    /** Points (x, floor y, z). */
     Path path(int width, int height, AbyssStyle style, double... xyz) {
         List<double[]> pts = new ArrayList<>();
         for (int i = 0; i < xyz.length; i += 3) {
@@ -501,7 +504,7 @@ class AbyssBuild {
         });
     }
 
-    /** Arcs du couloir : deux montants et un cintre, tous les neuf blocs. */
+    /** Corridor arches: two posts and an arch, every nine blocks. */
     private void frames(Path p) {
         final double half = p.width / 2.0;
         p.columns.forEach((k, v) -> {
@@ -531,7 +534,7 @@ class AbyssBuild {
         return null;
     }
 
-    /** Encadre l'ouverture d'un couloir la ou il entre dans une salle. */
+    /** Frames the opening of a corridor where it enters a room. */
     private void portals(Path p) {
         for (int end = 0; end < 2; end++) {
             final int n = p.points.size();
@@ -542,7 +545,7 @@ class AbyssBuild {
         }
     }
 
-    /** Portail dans un mur deja creuse : seuls les blocs pleins qui touchent l'air de l'ouverture changent. */
+    /** Portal in a wall already dug: only the full blocks touching the air of the opening change. */
     void portal(double x0, double y0, double z0, double dx, double dz, int width, int height, AbyssStyle s) {
         final double half = width / 2.0;
         final int floor = (int) Math.round(y0);
@@ -572,7 +575,7 @@ class AbyssBuild {
         return c.air(x + 1, y, z) || c.air(x - 1, y, z) || c.air(x, y, z + 1) || c.air(x, y, z - 1) || c.air(x, y - 1, z) || c.air(x, y + 1, z);
     }
 
-    /** Creuse et habille tout ce qui a ete declare, puis le decor de chaque salle. */
+    /** Digs and dresses everything that was declared, then the decor of each room. */
     void build() {
         rooms.forEach(this::shell);
         paths.forEach(this::shell);
@@ -587,7 +590,7 @@ class AbyssBuild {
         paths.forEach(this::clear);
     }
 
-    /** Rien ne bouche un couloir ni ses trois premiers blocs dans la salle. */
+    /** Nothing blocks a corridor or its first three blocks into the room. */
     private void clear(Path p) {
         p.columns.forEach((k, v) -> {
             if (v[0] > p.width / 2.0 - 0.8) {
@@ -604,19 +607,19 @@ class AbyssBuild {
         });
     }
 
-    // ------------------------------------------------------------------ repere d'une salle
-    /** Colonne a {@code f} blocs vers le fond et {@code s} blocs a droite, en partant du milieu. */
+    // ------------------------------------------------------------------ room-relative coordinates
+    /** Column {@code f} blocks towards the back and {@code s} blocks to the right, starting from the middle. */
     int[] at(Room r, double f, double s) {
         return new int[] {(int) Math.round(r.x - r.ex * f + r.ez * s), (int) Math.round(r.z - r.ez * f - r.ex * s)};
     }
 
-    /** Angle (degres) du mur vu depuis l'entree : 0 = le fond, 90 = a droite. */
+    /** Angle (degrees) of the wall seen from the entrance: 0 = the back, 90 = to the right. */
     double angle(Room r, double degrees) {
         final int[] p = at(r, 1000 * Math.cos(Math.toRadians(degrees)), 1000 * Math.sin(Math.toRadians(degrees)));
         return Math.toDegrees(Math.atan2(p[1] - r.z, p[0] - r.x));
     }
 
-    /** Pave a dessiner dans le repere de la salle ; hauteurs au-dessus du sol. */
+    /** Box to draw in the room's coordinates; heights above the floor. */
     void box(Room r, int f0, int s0, int up0, int f1, int s1, int up1, String block) {
         final int[] a = at(r, f0, s0);
         final int[] b = at(r, f1, s1);
@@ -633,7 +636,7 @@ class AbyssBuild {
         }
     }
 
-    /** Mur en travers de la salle, du sol a la voute, perce d'une porte (largeur 0 = aucune). */
+    /** Wall across the room, from floor to vault, pierced by a door (width 0 = none). */
     void screen(Room r, int f, int thick, int doorAt, int doorWidth, int doorHeight) {
         for (int s = -r.rx - r.rz; s <= r.rx + r.rz; s++) {
             for (int t = 0; t < thick; t++) {
@@ -655,7 +658,7 @@ class AbyssBuild {
         }
     }
 
-    /** Socle bas avec un bloc dessus. */
+    /** Low base with a block on top. */
     void pedestal(int x, int y, int z, AbyssStyle s, String on) {
         set(x, y, z, s.base);
         set(x, y + 1, z, s.capital);
@@ -664,7 +667,7 @@ class AbyssBuild {
         }
     }
 
-    /** Couloir droit entre deux salles voisines, qui entre de trois blocs dans chacune. */
+    /** Straight corridor between two neighbouring rooms, going three blocks into each. */
     Path link(Room a, Room b, int width, int height, AbyssStyle style) {
         final double len = Math.hypot(b.x - a.x, b.z - a.z);
         final double dx = (b.x - a.x) / len;
@@ -677,7 +680,10 @@ class AbyssBuild {
                 b.x - dx * tb, b.y, b.z - dz * tb);
     }
 
-    /** Comme {@link #link}, mais le couloir part de {@code fa} blocs vers le fond de {@code a} : apres l'epreuve, pas avant. */
+    /**
+     * Like {@link #link}, but the corridor starts {@code fa} blocks towards the back of {@code a}: after the trial, not
+     * before.
+     */
     Path linkFrom(Room a, double fa, Room b, int width, int height, AbyssStyle style) {
         final int[] o = at(a, fa, 0);
         final double len = Math.hypot(b.x - a.x, b.z - a.z);
@@ -692,7 +698,7 @@ class AbyssBuild {
                 b.z - dz * tb);
     }
 
-    /** Du puits (ou d'un couloir) jusqu'au bord d'une salle : {@code xyz} = points avant la salle. */
+    /** From the well (or a corridor) to the edge of a room: {@code xyz} = points before the room. */
     Path enter(Room r, int width, int height, AbyssStyle style, double... xyz) {
         final int n = xyz.length;
         final double dx = xyz[n - 3] - r.x;
@@ -714,9 +720,9 @@ class AbyssBuild {
         c.spots.add(new AbyssCells.Spot(id, fr, en, (int) Math.floor(x), y, (int) Math.floor(z), yaw));
     }
 
-    // ------------------------------------------------------------------ elements du donjon
+    // ------------------------------------------------------------------ dungeon elements
     /**
-     * Fosse dans le sol d'une salle : {@code who} dit quelles colonnes tombent (coordonnees relatives au milieu). Parois et fond habilles.
+     * Pit in the floor of a room: {@code who} says which columns drop (coordinates relative to the middle). Sides and bottom are dressed.
      */
     void pit(Room r, int depth, String bottom, java.util.function.BiPredicate<Integer, Integer> who) {
         for (int pass = 0; pass < 2; pass++) {
@@ -759,7 +765,7 @@ class AbyssBuild {
         }
     }
 
-    /** Recule depuis le milieu dans la direction (dx, dz) jusqu'au mur ; rend la distance libre a la hauteur {@code up}. */
+    /** Moves back from the middle in direction (dx, dz) to the wall; returns the free distance at height {@code up}. */
     double reach(Room r, double dx, double dz, int up) {
         double t = 0;
         while (t < 80 && inside(r, (int) Math.round(r.x + dx * t), r.y + up, (int) Math.round(r.z + dz * t))) {
@@ -769,11 +775,11 @@ class AbyssBuild {
     }
 
     /**
-     * OEil a paupieres enchasse dans un mur : centre, direction du regard (horizontale), rayon. {@code open} de 0 (ferme) a 1.
+     * Eye with eyelids set in a wall: centre, direction of the look (horizontal), radius. {@code open} from 0 (closed) to 1.
      */
     void eye(double cx, double cy, double cz, double dx, double dz, double r, double open) {
         if (r < 2.2) {
-            // trop petit pour des paupieres dessinees : cinq blocs de large, trois de haut
+            // too small for drawn eyelids: five blocks wide, three high
             for (int s = -2; s <= 2; s++) {
                 for (int k = -1; k <= 1; k++) {
                     if (Math.abs(k) == 1 && Math.abs(s) == 2) {
@@ -814,7 +820,7 @@ class AbyssBuild {
         }
     }
 
-    /** OEil au mur d'une salle, tourne vers le milieu ; {@code a} en degres (0 = est, 90 = sud). */
+    /** Eye on the wall of a room, turned towards the middle; {@code a} in degrees (0 = east, 90 = south). */
     void wallEye(Room r, double a, int up, double size, double open) {
         final double dx = Math.cos(Math.toRadians(a));
         final double dz = Math.sin(Math.toRadians(a));
@@ -823,7 +829,7 @@ class AbyssBuild {
     }
 
     /**
-     * Faille debout : fuseau lumineux, bord clair, montants casses. Plan perpendiculaire a (dx, dz) ; {@code y} = sol (premiere case d'air).
+     * Standing rift: bright spindle, light edge, broken posts. Plane perpendicular to (dx, dz); {@code y} = floor (first air cell).
      */
     void rift(double cx, int y, double cz, double dx, double dz, double half, int height, AbyssStyle s) {
         final int n = (int) Math.ceil(half) + 3;
@@ -854,14 +860,14 @@ class AbyssBuild {
         }
     }
 
-    /** Faille au mur d'une salle ; {@code a} en degres. */
+    /** Rift on the wall of a room; {@code a} in degrees. */
     void wallRift(Room r, double a, int up, double half, int height) {
         final double dx = Math.cos(Math.toRadians(a));
         final double dz = Math.sin(Math.toRadians(a));
         final double t = reach(r, dx, dz, up + 1) - 2;
         rift(r.x + dx * t, r.y + up, r.z + dz * t, dx, dz, half, height, up == 1 ? r.style : null);
         if (up > 1) {
-            // rebord de pierre sous une faille en hauteur, accroche au mur
+            // stone ledge under a raised rift, attached to the wall
             for (double k = -half - 1; k <= half + 1; k += 0.5) {
                 for (double f = -1.5; f <= 2.5; f += 0.5) {
                     final int x = (int) Math.round(r.x + dx * (t + f) - dz * k);
@@ -878,7 +884,7 @@ class AbyssBuild {
         }
     }
 
-    /** Faille couchee au sol. */
+    /** Rift lying on the floor. */
     void floorRift(double cx, int y, double cz, double half) {
         for (int x = (int) Math.floor(cx - half - 1); x <= cx + half + 1; x++) {
             for (int z = (int) Math.floor(cz - half - 1); z <= cz + half + 1; z++) {
@@ -893,7 +899,7 @@ class AbyssBuild {
         }
     }
 
-    /** Coffre a orientation {@code facing}, sur ce qui est dessous. */
+    /** Chest facing {@code facing}, on whatever is below. */
     void chest(int x, int y, int z, String facing, String loot) {
         set(x, y, z, "minecraft:chest[facing=" + facing + "]");
         c.chestCells.put(AbyssCells.key(x, y, z), loot);
@@ -903,7 +909,7 @@ class AbyssBuild {
         return Math.abs(dx) > Math.abs(dz) ? dx > 0 ? "east" : "west" : dz > 0 ? "south" : "north";
     }
 
-    /** Champignon geant cramoisi. */
+    /** Giant crimson mushroom. */
     void mushroom(int x, int y, int z, int height, double cap) {
         for (int k = 0; k < height; k++) {
             set(x, y + k, z, "pulse_mushroom_stem");
@@ -927,7 +933,7 @@ class AbyssBuild {
         }
     }
 
-    /** Pierre dressee, en pointe, penchee vers (lx, lz) sur toute sa hauteur. */
+    /** Standing stone, pointed, leaning towards (lx, lz) over its whole height. */
     void spike(double x, int y, double z, double r, int height, double lx, double lz, String... blocks) {
         for (int k = -4; k < height; k++) {
             final double t = Math.max(0, (double) k / height);
@@ -944,12 +950,12 @@ class AbyssBuild {
         }
     }
 
-    /** Cristal penche. */
+    /** Leaning crystal. */
     void crystal(double x, int y, double z, double r, int height, double lx, double lz, String block) {
         spike(x, y, z, r, height, lx, lz, block);
     }
 
-    /** Premiere case d'air au-dessus du sol en partant de {@code from} vers le bas. */
+    /** First air cell above the floor, going down from {@code from}. */
     int ground(int x, int from, int z) {
         for (int y = from; y > 1; y--) {
             if (c.open(x, y, z) && c.full(x, y - 1, z)) {
@@ -959,7 +965,7 @@ class AbyssBuild {
         return -1;
     }
 
-    /** Colonne qui pend du plafond ; rend vrai si un plafond a ete trouve. */
+    /** Column hanging from the ceiling; returns true if a ceiling was found. */
     boolean hang(int x, int y, int z, int length, String body, String tip) {
         int top = y;
         while (top < y + 60 && c.open(x, top, z)) {
@@ -977,7 +983,7 @@ class AbyssBuild {
         return true;
     }
 
-    /** Lustre : chaine et couronne de lampes. */
+    /** Chandelier: chain and ring of lamps. */
     void chandelier(int x, int y, int z, int drop, AbyssStyle s) {
         int top = y;
         while (top < y + 60 && c.open(x, top, z)) {
@@ -995,7 +1001,7 @@ class AbyssBuild {
         put(x, low - 1, z, s.lamp);
     }
 
-    /** Decor au hasard pose sur le sol d'une salle : {@code share} des cases libres recoit un des blocs. */
+    /** Random decor on the floor of a room: {@code share} of the free cells receives one of the blocks. */
     void scatter(Room r, double share, int salt, String... blocks) {
         for (int x = r.x - r.rx; x <= r.x + r.rx; x++) {
             for (int z = r.z - r.rz; z <= r.z + r.rz; z++) {
@@ -1006,7 +1012,7 @@ class AbyssBuild {
         }
     }
 
-    /** Remplace le sol d'une salle par taches. */
+    /** Replaces the floor of a room in patches. */
     void patches(Room r, double level, int salt, String block) {
         for (int x = r.x - r.rx; x <= r.x + r.rx; x++) {
             for (int z = r.z - r.rz; z <= r.z + r.rz; z++) {

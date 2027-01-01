@@ -12,10 +12,10 @@ import net.minecraft.world.level.biome.Climate;
 import java.util.stream.Stream;
 
 /**
- * Source de biomes de The Rift ({@code therift:rift}) : le biome de l'ile de crash dans son emprise (seul biome qui
- * pose l'ile, sans arbre ni plante de la generation), le biome de chaque tres grande ile ({@link GiantIslands} :
- * recifs, foret petrifiee, champs de cristaux, abime) sur elle et un peu au-dela de sa cote, et le biome des iles
- * ordinaires (sol de l'ile de crash) partout ailleurs.
+ * Biome source of The Rift ({@code therift:rift}): the biome of the crash island in its footprint (the only biome that
+ * places the island, without any generated tree or plant), the biome of each giant island ({@link GiantIslands}: reefs,
+ * petrified forest, crystal fields, abyss) on it and a little beyond its coast, and the biome of the ordinary islands
+ * (ground of the crash island) everywhere else.
  */
 public final class RiftBiomeSource extends BiomeSource {
     public static final MapCodec<RiftBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -53,7 +53,7 @@ public final class RiftBiomeSource extends BiomeSource {
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
         final int bx = QuartPos.toBlock(x), bz = QuartPos.toBlock(z);
-        // biome de l'ile de crash dans son rectangle, mais pas dans les coins hors de la zone degagee ronde
+        // biome of the crash island in its rectangle, but not in the corners outside the round clearance
         if (RiftWorld.inIsland(bx, bz, 0) && RiftWorld.crashClearance(bx, bz) < 0) {
             return island;
         }
@@ -66,7 +66,7 @@ public final class RiftBiomeSource extends BiomeSource {
                 case REEFS -> reefs;
             };
         }
-        // l'arene des recifs pend au-dessus du vide, a cheval sur la cote : une eau de deux couleurs (Luc, 29 decembre 2026)
+        // the reef arena hangs above the void, straddling the coast: water of two colours (Luc, 29 December 2026)
         return ReefSite.at(bx, bz) != null ? reefs : normal;
     }
 }

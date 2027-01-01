@@ -12,7 +12,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 
-/** Physics Assembler actionne par un deployeur de Create : il agit au nom du joueur qui l'a pose. */
+/** Physics Assembler operated by a Create deployer: it acts on behalf of the player who placed it. */
 @Pseudo
 @Mixin(targets = "dev.simulated_team.simulated.content.blocks.physics_assembler.PhysicsAssemblerBlock")
 abstract class PhysicsAssemblerBlockMixin {

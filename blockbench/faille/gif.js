@@ -1,4 +1,4 @@
-// node gif.js sortie w h n ms raw... (cote a cote)
+// node gif.js output w h n ms raw... (side by side)
 const fs=require('fs');const[,,out,w,h,n,ms,...f]=process.argv;const w0=+w,H=+h,N=+n,K=f.length,W=w0*K,S=f.map(x=>fs.readFileSync(x));
 const fr=i=>{const d=Buffer.alloc(W*H*3);S.forEach((b,k)=>{for(let y=0;y<H;y++)b.copy(d,(y*W+k*w0)*3,i*w0*H*3+y*w0*3,i*w0*H*3+(y+1)*w0*3)});return d};
 const FR=[...Array(N)].map((_,i)=>fr(i)),hist=new Map();for(let i=0;i<N;i+=5)for(let p=0;p<W*H;p+=2){const d=FR[i],k=(d[p*3]>>3)<<10|(d[p*3+1]>>3)<<5|d[p*3+2]>>3;hist.set(k,(hist.get(k)||0)+1)}

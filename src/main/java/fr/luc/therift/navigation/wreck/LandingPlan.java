@@ -28,25 +28,24 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 /**
- * Atterrissage d'un vaisseau devie : place libre sur l'aire de l'ile de crash et pose finale de chaque sous-niveau du
- * groupe. Le vaisseau est pose a plat, au quart de tour le plus proche de son cap et aligne sur la grille ; sa hauteur est
- * calculee colonne par colonne (bloc le plus bas du vaisseau contre le sol).
- *
- * @param turn  rotation a appliquer au groupe pendant le saut
- * @param goals pose finale de chaque sous-niveau, le vaisseau en premier
- * @param box   volume occupe une fois pose
+ * Landing of a diverted ship: free place on the landing area of the crash island and final pose of each sub-level of the
+ * group. The ship is laid level, at the quarter turn nearest to its heading and aligned on the grid; its height is
+ * computed column by column (lowest block of the ship against the ground).
+ * @param turn  rotation to apply to the group during the jump
+ * @param goals final pose of each sub-level, the ship first
+ * @param box   volume occupied once laid down
  */
 public record LandingPlan(Quaterniond turn, Map<UUID, ShipwreckData.Goal> goals, AABB box) {
-    /** Demi-cote de l'aire d'atterrissage (128 x 128, tools/make_island.js). */
+    /** Half-side of the landing area (128 x 128, tools/make_island.js). */
     private static final int HALF_AREA = 64;
     private static final int MAX_HEIGHT = 110;
     private static final int STEP = 4;
-    /** Vide garde entre deux epaves. */
+    /** Gap kept between two wrecks. */
     private static final double GAP = 3;
-    /** Denivele accepte sous le vaisseau avant de chercher plus loin. */
+    /** Height difference accepted under the ship before looking further. */
     private static final int MAX_SLOPE = 5;
 
-    /** Forme du groupe une fois a plat, autour de la position logique du vaisseau. */
+    /** Shape of the group once level, around the ship's logical position. */
     record Shape(Quaterniond turn, Map<UUID, ShipwreckData.Goal> poses, Long2DoubleOpenHashMap bottoms, double fracX, double fracZ,
                  AABB box) {
         boolean fits() {
@@ -58,7 +57,7 @@ public record LandingPlan(Quaterniond turn, Map<UUID, ShipwreckData.Goal> goals,
         final Vector3d origin = new Vector3d(ship.logicalPose().position());
         final Quaterniond now = new Quaterniond(ship.logicalPose().orientation());
         final Quaterniond turn = quarter(now).mul(new Quaterniond(now).invert());
-        // Grille : un coin de bloc du vaisseau doit tomber sur des coordonnees entieres.
+        // Grid: a block corner of the ship must fall on whole coordinates.
         final BlockPos center = ship.getPlot().getCenterBlock();
         final Vector3d corner = new Vector3d(center.getX(), center.getY(), center.getZ()).sub(ship.logicalPose().rotationPoint());
         quarter(now).transform(corner);
@@ -73,7 +72,7 @@ public record LandingPlan(Quaterniond turn, Map<UUID, ShipwreckData.Goal> goals,
             final Vector3d pos = turn.transform(new Vector3d(member.logicalPose().position()).sub(origin));
             Quaterniond rot = new Quaterniond(turn).mul(member.logicalPose().orientation()).normalize();
             final Quaterniond snapped = quarter(rot);
-            // Vaisseau amarre : redresse lui aussi. Un morceau qui pend au bout d'une corde garde son angle.
+            // Docked ship: straightened too. A piece hanging from a rope keeps its angle.
             if (Math.abs(snapped.dot(rot)) > Math.cos(Math.toRadians(5) / 2)) {
                 rot = snapped;
             }
@@ -143,12 +142,14 @@ public record LandingPlan(Quaterniond turn, Map<UUID, ShipwreckData.Goal> goals,
         }
     }
 
-    /** Y a-t-il une place, d'apres les seules epaves et vaisseaux deja la (sans charger le terrain) ? */
+    /** Is there a place, going only by the wrecks and ships already there (without loading the terrain)? */
     static boolean hasRoom(ServerLevel rift, Shape shape, ShipwreckData data) {
         return !spots(rift, shape, data).isEmpty();
     }
 
-    /** Pose sur la premiere place libre assez plate, sinon la plus plate ; charge les tronçons. Null sans place. */
+    /**
+     * Pose on the first free place that is flat enough, otherwise the flattest; loads the chunks. Null without a place.
+     */
     @Nullable
     static LandingPlan find(ServerLevel rift, Shape shape, ShipwreckData data) {
         LandingPlan best = null;
@@ -183,7 +184,7 @@ public record LandingPlan(Quaterniond turn, Map<UUID, ShipwreckData.Goal> goals,
         return new LandingPlan(new Quaterniond(shape.turn), goals, shape.box.move(x, y, z));
     }
 
-    /** Places libres, de la plus proche du centre de l'aire a la plus lointaine. */
+    /** Free places, from the nearest to the centre of the area to the farthest. */
     private static List<int[]> spots(ServerLevel rift, Shape shape, ShipwreckData data) {
         final List<int[]> spots = new ArrayList<>();
         if (!shape.fits() || shape.bottoms.isEmpty()) {
@@ -200,7 +201,7 @@ public record LandingPlan(Quaterniond turn, Map<UUID, ShipwreckData.Goal> goals,
             }
         }
         final BlockPos area = RiftTravel.landingCenter(rift);
-        // Milieu du vaisseau au milieu de l'aire : la position logique est decalee d'autant.
+        // Middle of the ship in the middle of the area: the logical position is shifted accordingly.
         final int midX = area.getX() - (int) Math.round((shape.box.minX + shape.box.maxX) / 2);
         final int midZ = area.getZ() - (int) Math.round((shape.box.minZ + shape.box.maxZ) / 2);
         final int reachX = (int) ((2 * HALF_AREA - shape.box.getXsize()) / 2);
@@ -217,7 +218,7 @@ public record LandingPlan(Quaterniond turn, Map<UUID, ShipwreckData.Goal> goals,
         return spots;
     }
 
-    /** Orientation a plat, au quart de tour le plus proche du cap. */
+    /** Level orientation, at the quarter turn nearest to the heading. */
     private static Quaterniond quarter(Quaterniond orientation) {
         final Vector3d forward = ShipStabilizer.levelTarget(orientation).transform(new Vector3d(1, 0, 0));
         return new Quaterniond().rotationY(Math.round(Math.atan2(-forward.z, forward.x) / (Math.PI / 2)) * Math.PI / 2);

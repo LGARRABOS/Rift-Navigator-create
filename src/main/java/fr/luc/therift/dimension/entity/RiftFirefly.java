@@ -8,7 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Luciole de faille : en nuees au ras des iles, surtout pendant la phase sombre de la pulsation. */
+/** Rift firefly: in swarms just above the islands, mostly during the dark phase of the pulse. */
 public class RiftFirefly extends SkyCreature {
 
     public RiftFirefly(EntityType<? extends RiftFirefly> type, Level level) {
@@ -17,7 +17,7 @@ public class RiftFirefly extends SkyCreature {
 
     @Override
     protected Vec3 nextTarget() {
-        // phase claire : posee bas dans l'herbe ; phase sombre : la nuee monte
+        // light phase: resting low in the grass; dark phase: the swarm rises
         return RiftPulse.lit(level()) ? Flight.pick(this, home(), 5, 0.3, 1.5) : Flight.pick(this, home(), 8, 1, 6);
     }
 

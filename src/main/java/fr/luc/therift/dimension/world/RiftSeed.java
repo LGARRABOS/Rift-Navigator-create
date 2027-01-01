@@ -1,10 +1,10 @@
 package fr.luc.therift.dimension.world;
 
 /**
- * Graine du monde pour la generation maison de The Rift (demande de Luc du 22 decembre 2026 : la place des iles geantes
- * et leur relief doivent dependre de la graine, comme le reste du monde). Notee au demarrage du serveur, avant la
- * creation des mondes ({@code ServerAboutToStartEvent}), et brassee pour servir de sel aux hachages de
- * {@link GiantIslands} et {@link GiantTerrain}. L'ile de crash reste au centre quelle que soit la graine.
+ * World seed for the custom generation of The Rift (asked by Luc on 22 December 2026: the place of the giant islands
+ * and their relief must depend on the seed, like the rest of the world). Recorded when the server starts, before the
+ * worlds are created ({@code ServerAboutToStartEvent}), and mixed to serve as salt for the hashes of {@link
+ * GiantIslands} and {@link GiantTerrain}. The crash island stays at the centre whatever the seed.
  */
 public final class RiftSeed {
     private static volatile long value;
@@ -12,7 +12,7 @@ public final class RiftSeed {
     private RiftSeed() {
     }
 
-    /** Graine brassee (0 avant le premier demarrage d'un serveur). */
+    /** Mixed seed (0 before the first start of a server). */
     public static long value() {
         return value;
     }

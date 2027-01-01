@@ -26,24 +26,28 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Zone des grandes roues (principe choisi par Luc, 31 decembre 2026 : « machine et trois epreuves », l'ancienne se resolvait en tournant les vannes
- * au hasard). Il manque trois roues dentees entre la grande roue et la porte ; chaque salle en donne une : les contrepoids, les ponts tournants, les
- * bassins. Rien n'est un objet d'inventaire : une roue gagnee se raccroche au mur de la grande salle, une jarre lachee revient a sa place.
+ * Zone of the great wheels (principle chosen by Luc, 31 December 2026: "machine and three trials", the old one was solved by turning the valves at
+ * random). Three gears are missing between the great wheel and the door; each room gives one: the counterweights, the turning bridges, the basins.
+ * Nothing is an inventory item: an earned wheel hangs itself back on the wall of the large room, a dropped jar returns to its place.
  */
 final class ReefMill {
-    // --- Le mur d'engrenages : (place le long du mur, hauteur). Une seule des 60 poses relie la grande roue a la porte. ---
+    // --- The gear wall: (place along the wall, height). Only one of the 60 arrangements links the great wheel to the
+    // door. ---
     static final int[][] AXLES = {{6, 6}, {20, 7}, {14, 9}, {14, 14}, {11, 9}};
     static final int[] DRIVE = {8, 13}, DOOR = {27, 7};
     private static final int END = 3;
     private static final double LOOSE = 0.35;
 
-    // --- Les ponts : ile (i, j) ; bras d'une ile vers une voisine, dans une direction ou l'autre ; bras que chaque vanne fait tourner. ---
+    // --- The bridges: island (i, j); arm from an island to a neighbour, in one direction or the other; arms each valve turns. ---
     static final int[][] ARMS = {{2, 0}, {1, 1}, {0, 0}, {1, 2}, {2, 2}};
     static final int[][][] WAYS = {{{0, 1}, {-1, 0}}, {{-1, 0}, {0, -1}}, {{1, 0}, {0, 1}}, {{-1, 0}, {0, -1}}, {{-1, 0}, {0, -1}}};
-    /** Douze tours au moins jusqu'a la roue ; de tout etat, et tombe a l'eau, on peut encore finir (verifie). */
+    /**
+     * At least twelve turns to the wheel; from any state, and after falling into the water, it can still be finished
+     * (checked).
+     */
     static final int[][] LEVERS = {{1, 1, 28}, {2, 0, 9}, {2, 2, 18}, {1, 0, 19}, {0, 0, 14}};
 
-    /** Places des jarres : 0 a 2, socles du bas ; 3 a 5, paniers ; 6 a 8, plateaux ; 9 et 10, premier palier ; 11 et 12, deuxieme. */
+    /** Places of the jars: 0 to 2, lower bases; 3 to 5, baskets; 6 to 8, platforms; 9 and 10, first landing; 11 and 12, second. */
     private static final int BASKET = 3, PLATE = 6, SLOTS = 13;
     static final int LIFT = 4;
     private static final int LIFT_TICKS = 44, TURN_TICKS = 24;
@@ -53,18 +57,24 @@ final class ReefMill {
     static final class Plan {
         final List<BlockPos> axles = new ArrayList<>(), racks = new ArrayList<>(), prizes = new ArrayList<>();
         BlockPos drive, door;
-        /** Contrepoids : milieu de chaque plateau baisse, panier (hauteur du plateau baisse), socles, plafond des tiges. */
+        /**
+         * Counterweights: middle of each lowered platform, basket (height of the lowered platform), bases, ceiling of
+         * the rods.
+         */
         final BlockPos[] plates = new BlockPos[3], baskets = new BlockPos[3], stands = new BlockPos[SLOTS];
         int ceiling;
         BlockPos roomMin, roomMax;
-        /** Ponts : milieu de chaque ile, vannes ; cases du bassin a decouvert (celles des ponts comprises), a la hauteur des iles. */
+        /**
+         * Bridges: middle of each island, valves; open cells of the basin (those of the bridges included), at the height of
+         * the islands.
+         */
         final BlockPos[] isles = new BlockPos[9];
         final List<BlockPos> levers = new ArrayList<>(), taps = new ArrayList<>();
         final Set<BlockPos> gaps = new HashSet<>();
-        /** Bassins : le grand, le petit, puis la balance ; cases du fond de chacun. Bouches au-dessus d'eux. */
+        /** Basins: the large one, the small one, then the scale; bottom cells of each. Mouths above them. */
         final BlockPos[] tubs = new BlockPos[3];
         final BlockPos[] spouts = new BlockPos[2];
-        /** Ancienne porte de la zone, entre deux petites salles. */
+        /** Old door of the zone, between two small rooms. */
         final List<BlockPos> oldGate = new ArrayList<>();
     }
 
@@ -72,7 +82,7 @@ final class ReefMill {
     }
 
     private static final Map<UUID, Carried> CARRIED = new HashMap<>();
-    /** Eau montree dans les bassins, et compte a rebours de la balance fausse. */
+    /** Water shown in the basins, and countdown of the wrong scale. */
     private static final Map<ReefSite, int[]> SHOWN = new HashMap<>();
 
     private ReefMill() {
@@ -108,9 +118,9 @@ final class ReefMill {
         return level.getBlockState(site.toWorld(plan.mill.drive)).is(ReefDungeonContent.GEAR.get());
     }
 
-    // --- Engrenages ---
+    // --- Gears ---
 
-    /** Sens de chaque roue (0, arretee ; 1 ou 2) : la premiere, les cinq axes, celle de la porte ; null si deux roues se coincent. */
+    /** Direction of each wheel (0, stopped; 1 or 2): the first, the five axles, that of the door; null if two wheels jam. */
     @org.jetbrains.annotations.Nullable
     static int[] chain(int[] axles) {
         final int[][] at = new int[7][];
@@ -175,7 +185,7 @@ final class ReefMill {
         if (isDone(s)) {
             return;
         }
-        // chaque clic essaie la roue suivante parmi celles qui restent au ratelier, puis l'axe nu
+        // each click tries the next wheel among those left on the rack, then the bare axle
         int next = s.axles[axle];
         do {
             next = next == 0 ? 2 : next == 4 ? 0 : next + 1;
@@ -209,7 +219,7 @@ final class ReefMill {
         final Vec3 from = Vec3.atCenterOf(site.toWorld(plan.mill.prizes.get(gear)));
         s.gears |= 1 << gear;
         ReefWorks.play(level, BlockPos.containing(from), SoundContent.PUZZLE_SOLVED.get(), 2f, 1.1f);
-        // un trait de poussiere part vers la grande salle, ou la roue vient de se raccrocher
+        // a streak of dust goes to the large room, where the wheel has just hung itself back
         final Vec3 to = Vec3.atCenterOf(site.toWorld(plan.mill.racks.get(gear)));
         for (int k = 0; k < 60; k++) {
             final Vec3 at = from.lerp(to, k / 60.0);
@@ -219,7 +229,7 @@ final class ReefMill {
         gears(level, site, plan, s);
     }
 
-    // --- Contrepoids : une jarre dans un panier le fait descendre et monte le plateau d'a cote ---
+    // --- Counterweights: a jar in a basket lowers it and raises the platform next to it ---
 
     private static boolean loaded(ReefData.State s, int lift) {
         return holder(s, BASKET + lift) >= 0;
@@ -242,7 +252,7 @@ final class ReefMill {
         return plan.mill.plates[lift].offset(1, high ? LIFT : 0, 1);
     }
 
-    /** Case ou se tient la jarre de cette place. */
+    /** Cell where the jar of this place stands. */
     private static BlockPos slot(ReefPlan plan, ReefData.State s, int slot) {
         if (slot >= PLATE && slot < PLATE + 3) {
             return corner(plan, slot - PLATE, loaded(s, slot - PLATE)).above();
@@ -281,7 +291,7 @@ final class ReefMill {
         final BlockPos pos = site.toWorld(p);
         final int jug = holder(s, slot);
         final Carried carried = CARRIED.get(player.getUUID());
-        // un plateau en route, ou une jarre au fond d'un puits que l'on regarde d'en haut
+        // a platform on its way, or a jar at the bottom of a shaft seen from above
         if (ReefMoves.moving(site, "lift") || slot >= BASKET && slot < BASKET + 3 && jug >= 0 && player.getY() > plan.mill.baskets[slot - BASKET].getY() + 3) {
             ReefWorks.play(level, pos, SoundContent.PUZZLE_WRONG.get(), 0.8f, 1f);
             return true;
@@ -369,7 +379,7 @@ final class ReefMill {
         return Vec3.atBottomCenterOf(site.toWorld(p));
     }
 
-    /** Plateaux, paniers, tiges et jarres selon l'etat ; pendant un trajet, ce qui bouge n'est pas pose. */
+    /** Platforms, baskets, rods and jars according to the state; during a move, what is moving is not placed. */
     private static void weights(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
         final Map<BlockPos, BlockState> wanted = new HashMap<>();
         final boolean moving = ReefMoves.moving(site, "lift");
@@ -392,7 +402,7 @@ final class ReefMill {
             wanted.put(basket(plan, i, up), ReefDungeonContent.BRONZE.get().defaultBlockState());
             wanted.put(basket(plan, i, up).above(), up ? jug() : air());
             if (i == 0 && !up) {
-                wanted.put(plan.mill.baskets[0], ReefDungeonContent.GRILLE.get().defaultBlockState()); // le puits du panier, ferme
+                wanted.put(plan.mill.baskets[0], ReefDungeonContent.GRILLE.get().defaultBlockState()); // the shaft of the basket, closed
             }
         }
         if (moving) {
@@ -431,7 +441,7 @@ final class ReefMill {
                     continue;
                 }
             }
-            // sortie de la salle : la jarre retourne sur un socle
+            // leaving the room: the jar returns to a base
             c.shown().discard();
             CARRIED.remove(id);
             home(s, c.jug());
@@ -449,7 +459,7 @@ final class ReefMill {
         }
     }
 
-    // --- Ponts tournants ---
+    // --- Swing bridges ---
 
     private static List<BlockPos> arm(ReefPlan plan, int arm, int way) {
         final BlockPos c = plan.mill.isles[ARMS[arm][0] + 3 * ARMS[arm][1]];
@@ -463,7 +473,7 @@ final class ReefMill {
         return all;
     }
 
-    /** Direction locale du bras : l'aile droite s'eloigne du lac vers -z. */
+    /** Local direction of the arm: the right wing goes away from the lake towards -z. */
     private static Vec3 way(ReefPlan plan, int arm, int way) {
         final BlockPos a = plan.mill.isles[0], i = plan.mill.isles[1], j = plan.mill.isles[3];
         final int[] w = WAYS[arm][way];
@@ -522,7 +532,7 @@ final class ReefMill {
         });
     }
 
-    // --- Bassins : cinq mesures, trois mesures, et une balance qui en veut quatre ---
+    // --- Basins: five measures, three measures, and a scale that wants four ---
 
     private static int[] shown(ReefSite site, ReefData.State s) {
         return SHOWN.computeIfAbsent(site, k -> new int[]{s.tubs[0], s.tubs[1], s.scale ? WEIGHT : 0, 0});
@@ -553,7 +563,8 @@ final class ReefMill {
                 s.tubs[1] -= n;
             }
             default -> {
-                // tout le grand bassin passe sur la balance ; si le compte n'y est pas, elle bascule et tout est perdu
+                // the whole large basin goes onto the scale; if the amount is wrong, it tips over and everything is
+                // lost
                 s.tubs[0] = 0;
                 shown[3] = 60;
                 if (a == WEIGHT) {
@@ -569,7 +580,7 @@ final class ReefMill {
         }
     }
 
-    /** Mesures versees sur la balance quand le compte est faux. */
+    /** Measures poured onto the scale when the amount is wrong. */
     private static final Map<ReefSite, Integer> WRONG = new HashMap<>();
 
     private static void tubs(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s, boolean step) {
@@ -607,13 +618,13 @@ final class ReefMill {
 
     private static final int STEP = 5;
 
-    /** La grille devant la grande roue dentee : ouverte quand la balance a fini de se remplir. */
+    /** The grate in front of the large gear: open when the scale has finished filling. */
     static boolean isWeighed(ReefSite site, ReefData.State s) {
         final int[] shown = SHOWN.get(site);
         return isDone(s) || (s.gears & 4) != 0 || s.scale && (shown == null || shown[3] == 0);
     }
 
-    // --- Ensemble ---
+    // --- Whole ---
 
     static void tick(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
         if (plan.mill.drive == null) {
@@ -627,7 +638,10 @@ final class ReefMill {
         }
     }
 
-    /** Sans pont, le bassin aspire ce qui passe au-dessus : on ne saute pas d'une ile a l'autre. Les trainees violettes le montrent d'avance. */
+    /**
+     * Without a bridge, the basin sucks in whatever passes above it: one cannot jump from island to island. The purple trails show it in
+     * advance.
+     */
     private static void drawDown(ServerLevel level, ReefSite site, ReefPlan plan) {
         final int floor = plan.mill.isles[0].getY();
         boolean near = false;
@@ -678,7 +692,7 @@ final class ReefMill {
             return;
         }
         if (!isBuilt(level, site, plan)) {
-            // zone batie avant le 31 decembre 2026 : ses vannes ne font plus rien, l'ancienne porte reste ouverte
+            // zone built before 31 December 2026: its valves no longer do anything, the old door stays open
             if (!isDone(s)) {
                 s.wheels = 7;
                 ReefData.get(level).setDirty();
@@ -691,7 +705,7 @@ final class ReefMill {
             }
             return;
         }
-        // une jarre que plus personne ne porte (serveur arrete, joueur parti)
+        // a jar nobody carries any more (server stopped, player gone)
         for (int j = 0; j < 3; j++) {
             final int jug = j;
             if (s.jugs[j] < 0 && CARRIED.values().stream().noneMatch(c -> c.site().equals(site) && c.jug() == jug)) {
@@ -704,7 +718,7 @@ final class ReefMill {
         tubs(level, site, plan, s, false);
     }
 
-    /** Vrai si le clic etait pour cette zone. */
+    /** True if the click was for this zone. */
     static boolean use(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s, BlockPos p, ServerPlayer player) {
         final Plan mill = plan.mill;
         if (mill.drive == null || !isBuilt(level, site, plan)) {

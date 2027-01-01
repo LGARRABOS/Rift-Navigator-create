@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** Peche dans The Rift : tout poisson pris a la canne y est un poisson de faille (tresors et dechets inchanges). */
+/** Fishing in The Rift: any fish caught with a rod there is a rift fish (treasure and junk unchanged). */
 public final class RiftFishing extends LootModifier {
     private static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> SERIALIZERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, TheRift.MOD_ID);
@@ -49,7 +49,7 @@ public final class RiftFishing extends LootModifier {
         return loot;
     }
 
-    /** Dans les recifs, le poisson du biome. */
+    /** In the reefs, the fish of the biome. */
     private static Item fish(LootContext context) {
         final Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
         return origin != null && context.getLevel().getBiome(BlockPos.containing(origin)).is(TheRift.id("rift_reefs"))

@@ -18,7 +18,9 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Linge ou fanions : contre un mur, sous un bloc, ou sur un cordage horizontal pose juste au-dessus, que l'etoffe enveloppe. */
+/**
+ * Washing or bunting: against a wall, under a block, or on a horizontal rope placed just above, which the cloth wraps around.
+ */
 public class HungClothBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<HungClothBlock> CODEC = simpleCodec(HungClothBlock::new);
     public static final EnumProperty<Hang> HANG = EnumProperty.create("hang", Hang.class);
@@ -97,7 +99,7 @@ public class HungClothBlock extends HorizontalDirectionalBlock {
         };
     }
 
-    /** Facon de tenir ; le nom est celui du modele. */
+    /** How it hangs; the name is that of the model. */
     public enum Hang implements StringRepresentable {
         LINE("line"), CEILING("ceiling"), WALL("wall");
 

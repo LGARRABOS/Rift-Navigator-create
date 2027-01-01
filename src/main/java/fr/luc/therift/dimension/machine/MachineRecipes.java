@@ -17,11 +17,11 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
- * Recettes de chaque machine, relues a chaque rechargement des donnees : les notres d'abord, puis celles qu'un autre
- * module traduit ({@link #EXTRA}, Create). La recette aux ingredients les plus nombreux passe devant.
+ * Recipes of each machine, read again at each data reload: ours first, then those another module translates ({@link
+ * #EXTRA}, Create). The recipe with the most ingredients goes first.
  */
 public final class MachineRecipes {
-    /** Recettes d'un autre mod, traduites. */
+    /** Recipes from another mod, translated. */
     @FunctionalInterface
     public interface Source {
         List<RecipeHolder<MachineRecipe>> recipes(MachineKind kind, Level level);
@@ -37,7 +37,7 @@ public final class MachineRecipes {
     private MachineRecipes() {
     }
 
-    /** Client : ses recettes changent sans que leur gestionnaire change. */
+    /** Client: its recipes change without their manager changing. */
     public static void clear() {
         CACHE.clear();
     }
@@ -47,7 +47,7 @@ public final class MachineRecipes {
                 .computeIfAbsent(kind, k -> load(k, level));
     }
 
-    /** Nos recettes seulement, sans celles d'un autre mod. */
+    /** Our recipes only, without those of another mod. */
     public static List<RecipeHolder<MachineRecipe>> own(MachineKind kind, Level level) {
         return level.getRecipeManager().getAllRecipesFor(MachineContent.RECIPE_TYPES.get(kind).get());
     }
@@ -81,7 +81,7 @@ public final class MachineRecipes {
         return null;
     }
 
-    /** Cet objet sert-il dans une recette de cette machine ? */
+    /** Is this item used in a recipe of this machine? */
     public static boolean uses(MachineKind kind, Level level, ItemStack stack) {
         for (RecipeHolder<MachineRecipe> holder : all(kind, level)) {
             for (var ingredient : holder.value().ingredients()) {

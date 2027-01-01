@@ -1,5 +1,5 @@
-// Dernier passage de la ville : retire les petits morceaux qui ne tiennent que par une arete ou un coin (Luc les voyait flotter en jeu). Escaliers et
-// dalles qui se suivent en marches restent : c'est ainsi que se font un escalier et un toit. Le dirigeable et le chemin du temple ne sont pas touches.
+// Last pass over the town: removes the small pieces that hold only by an edge or a corner (Luc saw them floating in game). Stairs and
+// slabs that follow one another as steps stay: that is how stairs and a roof are made. The airship and the temple path are not touched.
 'use strict';
 const MOU=/^(?!.*(grass_block|moss_block)).*(grass|flower|carpet|water|sprouts|bush|ivy|roots|roots_plant|mushroom|wheat|berries|cobweb)$/,MARCHE=/_stairs$|_slab$/,F=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 module.exports=function flottants(g,avant,ship,settle,k,max=14){const{w,h,d}=g,I=(x,y,z)=>(y*d+z)*w+x;let total=0;const gros=[];

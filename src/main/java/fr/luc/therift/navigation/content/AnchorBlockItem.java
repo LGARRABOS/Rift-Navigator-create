@@ -19,8 +19,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 
 /**
- * Objet ancre : se pose normalement ; accroupi, un clic droit scanne l'emplacement au lieu de poser l'ancre
- * (contour fantome du portail d'arrivee et voyants, pendant 10 secondes).
+ * Anchor item: placed normally; while sneaking, a right click scans the spot instead of placing the anchor (ghost
+ * outline of the arrival portal and indicators, for 10 seconds).
  */
 public class AnchorBlockItem extends BlockItem {
 

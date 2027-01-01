@@ -20,8 +20,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Registre global des ancres dimensionnelles, sauvegarde avec le monde (dans les donnees de l'Overworld).
- * Seul le serveur le consulte ; les clients recoivent des vues calculees.
+ * Global registry of dimensional anchors, saved with the world (in the Overworld data). Only the server consults it;
+ * clients receive computed views.
  */
 public final class AnchorRegistry extends SavedData {
 
@@ -62,7 +62,7 @@ public final class AnchorRegistry extends SavedData {
         byCode.put(record.code, record.id);
     }
 
-    /** Cree et enregistre une nouvelle ancre. Si {@code id} est fourni (ancre retrouvee sans fiche), il est garde. */
+    /** Creates and registers a new anchor. If {@code id} is given (anchor found without a record), it is kept. */
     public AnchorRecord create(@Nullable UUID id, int tier, ResourceKey<Level> dimension, BlockPos pos,
                                @Nullable UUID owner, String ownerName, @Nullable String name, RandomSource random) {
         final UUID anchorId = id != null ? id : UUID.randomUUID();
@@ -96,12 +96,12 @@ public final class AnchorRegistry extends SavedData {
         return Collections.unmodifiableCollection(anchors.values());
     }
 
-    /** Une autre ancre de la meme dimension a moins de {@code radius} blocs (distance horizontale), ou null. */
+    /** Another anchor of the same dimension less than {@code radius} blocks away (horizontal distance), or null. */
     @Nullable
     public AnchorRecord nearby(ResourceKey<Level> dimension, BlockPos pos, int radius, @Nullable UUID except) {
         final long r2 = (long) radius * radius;
         for (AnchorRecord record : anchors.values()) {
-            // Les ancres de vaisseau-mere bougent : elles n'entrent pas dans la regle d'espacement.
+            // Mothership anchors move: they do not count in the spacing rule.
             if (record.dimension != dimension || record.id.equals(except) || record.isMothership()) {
                 continue;
             }

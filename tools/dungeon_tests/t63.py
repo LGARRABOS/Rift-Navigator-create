@@ -1,4 +1,4 @@
-"""Coups critiques. usage: t63.py dg.log cx cz"""
+"""Critical hits. usage: t63.py dg.log cx cz"""
 import re,sys,time
 sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
 from t4lib import R

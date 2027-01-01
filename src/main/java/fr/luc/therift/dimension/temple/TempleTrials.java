@@ -12,18 +12,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Epreuves des ailes, allongees a la demande de Luc (27 decembre 2026). La vasque ne prend qu'une fois son aile finie : trois feux perches au-dessus
- * des nuages ; cinq relais qui brulent en meme temps ; trois sceaux que seul le marteau d'un veilleur rallume ; trois braises que le souffle
- * du masque enflamme. Aucun texte : toucher la vasque trop tot fait luire ce qui manque.
+ * Trials of the wings, lengthened at Luc's request (27 December 2026). The brazier only catches once its wing is finished: three fires perched above
+ * the clouds; five relays burning at the same time; three seals that only a watcher's hammer relights; three embers set ablaze by the mask's blast.
+ * No text: touching the brazier too early makes what is missing glow.
  */
 public final class TempleTrials {
     static final String FLAME = "flamme";
-    /** Un relais brule ce temps, puis s'eteint s'il en manque encore un. */
+    /** A relay burns for this long, then goes out if one is still missing. */
     static final int RELAY = 1100;
     private static final int RELAY_DIES = 160;
     private static final double SEAL = 2.9;
 
-    /** Braises ouvertes, que le prochain souffle allumera. */
+    /** Open embers, which the next blast will light. */
     private static final Set<Integer> OPENED = new HashSet<>();
 
     private TempleTrials() {
@@ -42,7 +42,7 @@ public final class TempleTrials {
         return true;
     }
 
-    /** L'epreuve de cette aile est finie ; sa vasque attend. */
+    /** The trial of this wing is over; its brazier awaits. */
     static boolean done(ServerLevel level, TempleData data, int bowl) {
         if (bowl != 2 && TempleDoor.missing(level) || TempleFlame.missing(level)) {
             return true;
@@ -60,7 +60,7 @@ public final class TempleTrials {
         return TempleDoor.missing(level) || all(data, "sceau_", TempleLayout.get().seals.size());
     }
 
-    /** Vasque touchee trop tot : ce qui manque luit un instant. */
+    /** Brazier touched too early: what is missing glows for a moment. */
     static void hint(ServerLevel level, TempleData data, int bowl) {
         final TempleLayout plan = TempleLayout.get();
         if (bowl == 0) {
@@ -78,7 +78,7 @@ public final class TempleTrials {
         hint(level, TempleData.get(level), 2);
     }
 
-    /** Feux qui manquent encore a cette aile. */
+    /** Fires still missing from this wing. */
     static List<BlockPos> missing(ServerLevel level, TempleData data, int bowl) {
         final TempleLayout plan = TempleLayout.get();
         final List<BlockPos> all = switch (bowl) {
@@ -91,7 +91,7 @@ public final class TempleTrials {
         return java.util.stream.IntStream.range(0, all.size()).filter(i -> !data.has(prefix + i)).mapToObj(all::get).toList();
     }
 
-    /** Le premier veilleur eveille va frapper le sceau le plus proche : il s'allume, et l'on comprend que c'est son marteau qu'il faut attirer. */
+    /** The first awakened watcher goes to strike the nearest seal: it lights up, and one understands that it is its hammer that must be lured. */
     static void lesson(ServerLevel level, TempleData data, fr.luc.therift.dimension.entity.StoneWatcher watcher) {
         final List<List<BlockPos>> seals = TempleLayout.get().seals;
         if (TempleDoor.missing(level) || seals.isEmpty() || missing(level, data, 2).size() < seals.size()) {
@@ -108,7 +108,7 @@ public final class TempleTrials {
         }
     }
 
-    /** Braise du souffle ouverte a la main ; faux si ce n'en est pas une, ou si elle brule deja. */
+    /** Blast ember opened by hand; false if it is not one, or if it is already burning. */
     static boolean open(ServerLevel level, TempleData data, BlockPos pos) {
         final int breath = TempleLayout.get().breathFires.indexOf(pos);
         if (breath < 0 || data.has("braise_" + breath)) {
@@ -120,7 +120,7 @@ public final class TempleTrials {
         return true;
     }
 
-    /** Le flambeau touche un feu eteint ; faux s'il ne le prend pas. */
+    /** The torch touches an unlit fire; false if it does not catch. */
     static boolean light(ServerLevel level, TempleData data, BlockPos pos) {
         final TempleLayout plan = TempleLayout.get();
         final int cloud = plan.cloudFires.indexOf(pos), relay = plan.relays.indexOf(pos), breath = plan.breathFires.indexOf(pos);
@@ -137,12 +137,12 @@ public final class TempleTrials {
         Temple.sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 1.3f, 1.1f);
         Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(pos).add(0, 0.7, 0), 20, 0.3, 0.04);
         if (all(data, prefix, count)) {
-            // la vasque attend : une note, le vrai son de fin vient quand elle brule
+            // the brazier awaits: a note, the real ending sound comes when it burns
             Temple.sound(level, pos, SoundContent.PUZZLE_NOTE_1.get(), 1.4f, 1.3f);
         }
     }
 
-    /** Le grand masque crache : les braises ouvertes prennent feu. */
+    /** The great mask spits: the open embers catch fire. */
     static void breathed(ServerLevel level, TempleData data) {
         final List<BlockPos> fires = TempleLayout.get().breathFires;
         for (int i : List.copyOf(OPENED)) {
@@ -153,7 +153,7 @@ public final class TempleTrials {
         OPENED.clear();
     }
 
-    /** Coup au sol d'un veilleur ({@code entity/StoneWatcher}). */
+    /** Ground slam of a watcher ({@code entity/StoneWatcher}). */
     public static void slam(ServerLevel level, Vec3 at) {
         if (!RiftWorld.isRift(level) || !TempleData.get(level).built) {
             return;
@@ -181,7 +181,7 @@ public final class TempleTrials {
         final long now = level.getGameTime();
         if (now % 5 == 0) {
             for (int i : OPENED) {
-                // ouverte : elle rougeoie en attendant le souffle
+                // open: it glows red while waiting for the blast
                 Temple.particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(plan.breathFires.get(i)).add(0, 0.4, 0), 2, 0.2, 0.01);
             }
         }

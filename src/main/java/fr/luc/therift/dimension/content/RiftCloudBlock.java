@@ -15,13 +15,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Nuage de faille : translucide ; solide seulement pour ce qui arrive par le dessus (on le traverse en montant), on y
- * rebondit des que l'on tombe de plus haut qu'un saut, sans degats de chute. Le crochet du grappin s'y plante de tous les cotes. Accroupi, on s'y pose sans rebondir.
+ * Rift cloud: translucent; solid only for what arrives from above (you pass through it going up), you bounce on it as soon as you fall from higher than a jump,
+ * without fall damage. The grapple's hook sticks into it from every side. Crouching, you land without bouncing.
  */
 public class RiftCloudBlock extends HalfTransparentBlock {
     /**
-     * Vitesse de chute, en blocs par tick, sous laquelle on se pose (marcher, sauter sur place), et a partir de laquelle on repart aussi haut que
-     * la chute le permet. Le bloc de slime renvoie meme l'elan d'un pas : on n'y etait jamais pose, et un saut sur deux ne partait pas (Luc, 28 decembre 2026).
+     * Falling speed, in blocks per tick, below which you land (walking, jumping on the spot), and from which you bounce back as high as the fall allows. The
+     * slime block returns even the momentum of a step: you were never settled on it, and every other jump failed to go off (Luc, 28 December 2026).
      */
     private static final double SETTLE = 0.5, FULL = 0.7;
 
@@ -67,7 +67,8 @@ public class RiftCloudBlock extends HalfTransparentBlock {
             final double soft = Math.min(1, (-motion.y - SETTLE) / (FULL - SETTLE));
             final double factor = (entity instanceof LivingEntity ? 1.0 : 0.8) * (0.75 + 0.25 * soft);
             entity.setDeltaMovement(motion.x, -motion.y * factor, motion.z);
-            // touche saut maintenue : encore "au sol", le joueur sauterait au tick suivant, et ce petit saut remplacerait le rebond
+            // jump key held: still "on ground", the player would jump on the next tick, and that small jump would
+            // replace the bounce
             entity.setOnGround(false);
         }
     }

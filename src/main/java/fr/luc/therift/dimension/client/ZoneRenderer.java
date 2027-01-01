@@ -37,22 +37,22 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 /**
- * Dessin des zones de combat des boss (paquets {@link ZonePayload}) : marques au sol qui se remplissent jusqu'au coup, ondes,
- * traits d'energie et bobines sous tension. Textures blanches de {@code textures/effect}, teintees ici.
+ * Drawing of the bosses' combat zones ({@link ZonePayload} packets): ground marks that fill up until the blow, waves, energy
+ * lines and live coils. White textures from {@code textures/effect}, tinted here.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class ZoneRenderer {
-    /** Hauteur de la crete du souffle, en blocs. */
+    /** Height of the blast's crest, in blocks. */
     private static final double CREST = 3.2;
     private static final List<Zone> ZONES = new ArrayList<>();
     private static final List<Shard> SHARDS = new ArrayList<>();
     private static final RandomSource RANDOM = RandomSource.create();
-    /** Hauteur au-dessus du sol : au-dessus des tapis de mousse et du lichen. */
+    /** Height above the floor: above moss carpets and lichen. */
     private static final double LIFT = 0.07;
     private static final double CROWN = 10.4, HEART = 4.1, ELECTRIC_INNER = 5.5;
-    /** Ticks de l'eclat, une fois la zone pleine. */
+    /** Ticks of the flash, once the zone is full. */
     private static final int FLASH = 4;
-    /** Le serveur renvoie le temps d'une enigme chaque seconde : sans nouvelles depuis ce nombre de ticks, elle est finie. */
+    /** The server resends a puzzle's time every second: without news for this many ticks, it is over. */
     private static final int CLOCK_SILENCE = 100;
 
     private static final class Zone {
@@ -61,7 +61,7 @@ public final class ZoneRenderer {
         int age;
         @Nullable
         SylvanGuardian.Action during;
-        /** Souffle : directions ou un pilier l'arrete. */
+        /** Blast: directions in which a pillar stops it. */
         final boolean[] blocked = new boolean[72];
 
         Zone(ZonePayload data) {
@@ -83,7 +83,7 @@ public final class ZoneRenderer {
         }
     }
 
-    /** Mains du Gardien reactive, la ou elles viennent d'etre dessinees. */
+    /** Hands of the Reactivated Guardian, where they have just been drawn. */
     private static final java.util.Map<SylvanGuardian, Hands> HANDS = new java.util.WeakHashMap<>();
 
     private record Hands(Vec3 left, Vec3 right, int tick) {
@@ -92,13 +92,13 @@ public final class ZoneRenderer {
     private ZoneRenderer() {
     }
 
-    /** @param left  bout du poing gauche, par rapport a la camera */
+    /** @param left  tip of the left fist, relative to the camera */
     static void hands(SylvanGuardian guardian, org.joml.Vector3f left, org.joml.Vector3f right) {
         final Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         HANDS.put(guardian, new Hands(eye.add(left.x, left.y, left.z), eye.add(right.x, right.y, right.z), guardian.tickCount));
     }
 
-    /** Hors de l'ecran il n'est pas dessine : bras tendu devant lui. */
+    /** Off screen it is not drawn: arm stretched out in front of it. */
     private static Hands handsOf(SylvanGuardian guardian, float partial) {
         final Hands hands = HANDS.get(guardian);
         if (hands != null && guardian.tickCount - hands.tick <= 1) {
@@ -106,11 +106,11 @@ public final class ZoneRenderer {
         }
         final Vec3 ahead = Vec3.directionFromRotation(0, guardian.yBodyRot), right = Vec3.directionFromRotation(0, guardian.yBodyRot + 90);
         final Vec3 front = guardian.getPosition(partial).add(ahead.scale(3.7)).add(0, 4.3, 0);
-        // le poing « right » du modele est du cote gauche de son regard
+        // the model's "right" fist is on the left side of its look
         return new Hands(front.add(right.scale(0.66)), front.subtract(right.scale(0.66)), guardian.tickCount);
     }
 
-    /** Etincelles du Gardien reactive, selon son attaque. */
+    /** Sparks of the Reactivated Guardian, depending on its attack. */
     private static void crackle(ClientLevel level, SylvanGuardian guardian) {
         final Hands hands = handsOf(guardian, 1);
         final float since = guardian.since(0);
@@ -144,12 +144,12 @@ public final class ZoneRenderer {
                 at.z + RANDOM.nextGaussian() * spread, RANDOM.nextGaussian() * 0.04, RANDOM.nextGaussian() * 0.04, RANDOM.nextGaussian() * 0.04);
     }
 
-    /** Dalles electrifiees : charge avant chacune des deux decharges, 0 entre les deux. */
+    /** Electrified slabs: charge before each of the two discharges, 0 between them. */
     private static float load(float since) {
         return since < 32 ? Mth.clamp((since - 9) / 23, 0, 1) : since < 50 ? 0 : since < 82 ? (since - 50) / 32 : 0;
     }
 
-    /** Arcs qui partent de ses mains : vers le plafond pendant la pluie, au ras du sol avant une decharge. */
+    /** Arcs starting from its hands: towards the ceiling during the rain, along the floor before a discharge. */
     private static void arcs(SylvanGuardian guardian, Pen pen, float partial) {
         final float since = guardian.since(partial);
         final Hands hands = handsOf(guardian, partial);
@@ -174,7 +174,7 @@ public final class ZoneRenderer {
 
     public static void add(ZonePayload data) {
         if (data.shape() == Shape.COIL || data.shape() == Shape.CLOCK) {
-            // renvoyee de temps en temps : elle remplace la precedente
+            // resent from time to time: it replaces the previous one
             ZONES.removeIf(z -> z.data.shape() == data.shape() && Math.abs(z.data.x() - data.x()) < 0.1 && Math.abs(z.data.z() - data.z()) < 0.1);
         } else if (data.shape() == Shape.BEAM) {
             ZONES.removeIf(z -> z.data.shape() == Shape.BEAM && z.data.owner() == data.owner());
@@ -182,7 +182,7 @@ public final class ZoneRenderer {
         ZONES.add(new Zone(data));
     }
 
-    /** Temps de l'enigme en cours autour de ce joueur : ticks restants et total, ou null. */
+    /** Time of the puzzle under way around this player: ticks left and total, or null. */
     @Nullable
     static int[] clock(Entity viewer) {
         for (Zone zone : ZONES) {
@@ -194,7 +194,7 @@ public final class ZoneRenderer {
         return null;
     }
 
-    // --- Vie des zones ---
+    // --- Life of the zones ---
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
@@ -232,13 +232,13 @@ public final class ZoneRenderer {
         if (z.owner() != 0) {
             final Entity owner = level.getEntity(z.owner());
             if (owner == null && z.shape() == Shape.CLOCK) {
-                // le Gardien n'est pas encore connu de ce client : le temps s'affiche quand meme
+                // this client does not know the Guardian yet: the time is shown anyway
                 return zone.age > z.ticks();
             }
             if (owner == null || !owner.isAlive()) {
                 return true;
             }
-            // le changement d'attaque arrive un instant apres la zone
+            // the change of attack arrives an instant after the zone
             if (owner instanceof SylvanGuardian guardian && zone.age >= 3 && zone.age <= z.ticks()) {
                 if (zone.during == null) {
                     zone.during = guardian.action();
@@ -281,7 +281,7 @@ public final class ZoneRenderer {
         }
     }
 
-    /** Bobine coupee, eteinte ou brisee : une gerbe d'eclats. */
+    /** Coil cut, switched off or broken: a spray of shards. */
     private static void shatter(ZonePayload z, int count) {
         for (int i = 0; i < count; i++) {
             final double a = RANDOM.nextDouble() * Math.PI * 2, v = 0.1 + RANDOM.nextDouble() * 0.35;
@@ -290,7 +290,7 @@ public final class ZoneRenderer {
         }
     }
 
-    // --- Dessin ---
+    // --- Drawing ---
 
     @SubscribeEvent
     public static void render(RenderLevelStageEvent event) {
@@ -335,7 +335,7 @@ public final class ZoneRenderer {
             zz = at.z + Math.sin(yaw) * z.x();
         }
         final int color = z.tint().color;
-        // elle apparait en trois ticks, palpite, puis eclate quand le coup part
+        // it appears in three ticks, throbs, then bursts when the blow goes off
         final float flash = time > z.ticks() ? 1 - (time - z.ticks()) / FLASH : 0;
         final float in = Math.min(1, time / 3), outline = (time > z.ticks() ? flash : in * (0.75f + 0.25f * Mth.sin(time * (0.35f + full * 0.5f))));
         final float inside = time > z.ticks() ? flash : in * 0.6f;
@@ -366,12 +366,12 @@ public final class ZoneRenderer {
                 pen.lane(x, y + 0.01, zz, yaw, z.width(), length * full, time * 0.12, hot, inside);
             }
             case ELECTRIC -> {
-                // elle gresille de plus en plus, puis se decharge
+                // it crackles more and more, then discharges
                 final float jitter = flash > 0 ? flash : in * (0.25f + 0.55f * full) * (0.7f + 0.3f * Mth.sin(time * 2.3f + zone.seed));
                 pen.tiles(x, y, zz, ELECTRIC_INNER, z.size(), yaw - z.width() + 0.03, yaw + z.width() - 0.03, (int) (time / 2) % 4, hot, jitter);
                 pen.edge(x, y + 0.02, zz, yaw - z.width() + 0.03, ELECTRIC_INNER, z.size(), hot, outline);
                 pen.edge(x, y + 0.02, zz, yaw + z.width() - 0.03, ELECTRIC_INNER, z.size(), hot, outline);
-                // les arcs restent dans la dalle : la ou ils courent, ca touche
+                // the arcs stay in the slab: where they run, it hits
                 final RandomSource dice = RandomSource.create(zone.seed * 31L + (int) (time / 2));
                 final int count = flash > 0 ? 9 : (int) (full * 4);
                 for (int i = 0; i < count; i++) {
@@ -406,7 +406,7 @@ public final class ZoneRenderer {
             case COIL -> coil(level, zone, pen, partial, time);
             case CLOCK -> {
                 final float more = z.ticks() - time, left = Mth.clamp(more / Math.max(1, z.total()), 0, 1);
-                // les dix dernieres secondes : rouge, et il bat
+                // the last ten seconds: red, and it pulses
                 final boolean hurry = more <= 200;
                 final int tint = hurry ? Tint.DANGER.color : color;
                 final float beat = hurry ? 0.7f + 0.3f * Mth.sin(more * 0.6f) : 1;
@@ -418,7 +418,7 @@ public final class ZoneRenderer {
         }
     }
 
-    /** Longueur d'un couloir jusqu'au mur de l'arene. */
+    /** Length of a lane up to the arena wall. */
     private static double reach(double x, double zz, double yaw, ZonePayload z) {
         final double dx = x - z.clipX(), dz = zz - z.clipZ(), along = dx * Math.cos(yaw) + dz * Math.sin(yaw);
         final double inside = along * along - (dx * dx + dz * dz - z.clipR() * z.clipR());
@@ -429,16 +429,16 @@ public final class ZoneRenderer {
         final ZonePayload z = zone.data;
         final int color = z.tint().color;
         final float left = Mth.clamp((z.ticks() - time) / Math.max(1, z.total()), 0, 1);
-        // la fin approche : tout s'accelere
+        // the end is near: everything speeds up
         final float hurry = left < 0.25f ? 1 : 0, beat = 0.75f + 0.25f * Mth.sin(time * (0.25f + hurry * 0.5f));
         final double y = z.y() + LIFT;
-        // compte a rebours : l'anneau se vide
+        // countdown: the ring empties
         pen.disc(Type.RING, z.x(), y, z.z(), 2.9, 0, 0, Math.PI * 2, color, 0.3f);
         pen.disc(Type.RING, z.x(), y + 0.01, z.z(), 2.9, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left, mix(color, 0xFFFFFF, 0.35f), beat);
         final Vec3 foot = new Vec3(z.x(), z.y(), z.z()), crown = foot.add(0, CROWN, 0);
         pen.billboard(Type.HALO, crown, 2.6 * beat, color, 0.75f * beat);
         pen.billboard(Type.HALO, foot.add(0, 5, 0), 2.2, color, 0.35f * beat);
-        // arcs qui courent sur la bobine, renouveles tous les trois ticks
+        // arcs running over the coil, renewed every three ticks
         final int moment = (int) (time / 3);
         final RandomSource dice = RandomSource.create(zone.seed * 31L + moment);
         for (int i = 0; i < 4; i++) {
@@ -448,7 +448,7 @@ public final class ZoneRenderer {
         }
         final double a = dice.nextDouble() * Math.PI * 2;
         pen.arc(crown, foot.add(Math.cos(a) * 2.7, 0.1, Math.sin(a) * 2.7), 0.4, 0, 5, dice.nextInt(1000), color, 0.8f);
-        // et le flux qui nourrit le gardien
+        // and the flow feeding the guardian
         final Entity owner = z.owner() == 0 ? null : level.getEntity(z.owner());
         if (owner != null) {
             final Vec3 heart = owner.getPosition(partial).add(0, HEART, 0);
@@ -458,7 +458,7 @@ public final class ZoneRenderer {
         }
     }
 
-    /** Marque d'une racine qui va percer, dessinee avec elle ({@code pose} au pied de la racine). */
+    /** Mark of a root about to break through, drawn with it ({@code pose} at the foot of the root). */
     static void root(PoseStack pose, MultiBufferSource buffers, float full) {
         final Pen pen = new Pen(pose.last().pose(), buffers, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO);
         pen.disc(Type.ROOT, 0, LIFT, 0, 0.95, 0, 0, Math.PI * 2, Tint.DANGER.color, 0.55f);
@@ -469,16 +469,16 @@ public final class ZoneRenderer {
         return net.minecraft.util.FastColor.ARGB32.lerp(part, 0xFF000000 | a, 0xFF000000 | b) & 0xFFFFFF;
     }
 
-    // --- Outils ---
+    // --- Tools ---
 
-    /** Geometrie, en coordonnees du monde. */
+    /** Geometry, in world coordinates. */
     private record Pen(Matrix4f pose, MultiBufferSource buffers, Vec3 eye, Vec3 toLeft, Vec3 toUp) {
         private void put(VertexConsumer to, double x, double y, double z, double u, double v, int color, float alpha) {
             to.addVertex(pose, (float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z)).setUv((float) u, (float) v)
                     .setColor(color >> 16 & 255, color >> 8 & 255, color & 255, (int) (Mth.clamp(alpha, 0, 1) * 255));
         }
 
-        /** Part d'un disque texture, de {@code a0} a {@code a1}. */
+        /** Slice of a textured disc, from {@code a0} to {@code a1}. */
         void disc(RenderType type, double x, double y, double z, double r, double inner, double a0, double a1, int color, float alpha) {
             if (r <= 0.01 || alpha <= 0.01f || a1 <= a0) {
                 return;
@@ -487,7 +487,7 @@ public final class ZoneRenderer {
             final int parts = Math.max(1, (int) Math.ceil((a1 - a0) / (Math.PI / 24)));
             for (int i = 0; i < parts; i++) {
                 final double a = a0 + (a1 - a0) * i / parts, b = a0 + (a1 - a0) * (i + 1) / parts;
-                // un peu plus grand que le disque, pour ne pas rogner son bord entre deux sommets
+                // a little larger than the disc, so as not to trim its edge between two vertices
                 final double out = 1 / Math.cos((b - a) / 2);
                 put(to, x, y, z, 0.5, 0.5, color, alpha);
                 for (double t : new double[]{a, b}) {
@@ -502,7 +502,7 @@ public final class ZoneRenderer {
             return i >= 0 && j >= 0 && i < n && j < n && (z.safe()[k >> 3] >> (k & 7) & 1) != 0;
         }
 
-        /** Disque de rayon {@code r} au milieu de l'arene, sans les cases a l'abri. */
+        /** Disc of radius {@code r} in the middle of the arena, without the sheltered cells. */
         void sheet(ZonePayload z, double y, double r, int color, float alpha) {
             if (r <= 0.01 || alpha <= 0.01f) {
                 return;
@@ -533,7 +533,7 @@ public final class ZoneRenderer {
             }
         }
 
-        /** Trait au bord des abris, du cote touche. */
+        /** Line at the edge of the shelters, on the side that gets hit. */
         void rims(ZonePayload z, double y, int color, float alpha) {
             final VertexConsumer to = buffers.getBuffer(Type.PLAIN);
             final int n = ZonePayload.cells(z.clipR());
@@ -566,7 +566,7 @@ public final class ZoneRenderer {
             }
         }
 
-        /** Part d'un anneau dresse face a {@code yaw}, de {@code from} a {@code to} (0 a 1, depuis le haut, dans le sens des aiguilles). */
+        /** Part of an upright ring facing {@code yaw}, from {@code from} to {@code to} (0 to 1, from the top, clockwise). */
         void dial(Vec3 at, double yaw, double r, double from, double to, int color, float alpha) {
             if (to - from < 0.001) {
                 return;
@@ -584,7 +584,7 @@ public final class ZoneRenderer {
             }
         }
 
-        /** Trait plein, bord droit d'un secteur. */
+        /** Solid line, straight edge of a sector. */
         void edge(double x, double y, double z, double yaw, double start, double length, int color, float alpha) {
             final double cx = Math.cos(yaw), cz = Math.sin(yaw), w = 0.1;
             final VertexConsumer to = buffers.getBuffer(Type.PLAIN);
@@ -606,7 +606,7 @@ public final class ZoneRenderer {
             put(to, x + cz * half, y, z - cx * half, 0, slide, color, alpha);
         }
 
-        /** Dalle : la texture se repete tous les deux blocs, decalee a chaque {@code step} pour crepiter. */
+        /** Slab: the texture repeats every two blocks, shifted at each {@code step} to crackle. */
         void tiles(double x, double y, double z, double inner, double outer, double a0, double a1, int step, int color, float alpha) {
             final VertexConsumer to = buffers.getBuffer(Type.ELECTRIC);
             final int parts = 8;
@@ -621,7 +621,7 @@ public final class ZoneRenderer {
             }
         }
 
-        /** Anneau dresse, et sa trainee au sol. */
+        /** Upright ring, and its trail on the floor. */
         void wave(ZonePayload w, double r, double height, @Nullable boolean[] blocked, float time, float alpha) {
             final int parts = blocked == null ? 96 : blocked.length;
             final double turn = Math.PI * 2 / parts, back = Math.max(0, r - 1.6);
@@ -646,12 +646,12 @@ public final class ZoneRenderer {
             }
         }
 
-        /** Onde a sauter : des dalles soulevees sur deux rangs, et le danger en rouge au sol derriere elles. */
+        /** Wave to jump over: slabs lifted in two rows, and the danger in red on the floor behind them. */
         void quake(ZonePayload w, double r, float time) {
             final int parts = 96, red = w.tint().color;
             final double turn = Math.PI * 2 / parts, height = 1.05, back = Math.max(0, r - 1.6);
             final int frame = (int) (time / 2) % 4;
-            // le sol d'abord : rien n'ecrit la profondeur, le rouge passerait devant les dalles
+            // the floor first: nothing writes the depth, the red would pass in front of the slabs
             for (int rank = 2; rank >= 0; rank--) {
                 final double at = rank == 2 ? r : Math.max(0.5, r - rank * 0.35), top = frame / 4.0 + 0.002, low = (frame + 1) / 4.0 - 0.002;
                 final double repeat = Math.max(1, Math.round(Math.PI * 2 * at / (height * 64 / 48))) / (double) parts;
@@ -680,13 +680,13 @@ public final class ZoneRenderer {
             }
         }
 
-        /** Crete de cristal du souffle : elle sort du sol, puis balaie l'arene ; un second rang plus bas lui donne de l'epaisseur. */
+        /** Crystal crest of the blast: it comes out of the floor, then sweeps the arena; a second, lower row gives it thickness. */
         void crest(ZonePayload w, double r, boolean[] blocked, float time) {
             final double turn = Math.PI * 2 / blocked.length;
             final int frame = time < 1.5f ? 0 : time < 3 ? 1 : 2 + (int) (time / 2) % 2;
             for (int rank = 1; rank >= 0; rank--) {
                 final double at = Math.max(0.5, r - rank * 0.9), height = CREST * (rank == 0 ? 1 : 0.7), tile = CREST * 64 / 48;
-                // un nombre entier de motifs sur le tour, sinon un raccord se voit
+                // a whole number of patterns around the circle, otherwise a seam shows
                 final double repeat = Math.max(1, Math.round(Math.PI * 2 * at / tile)) / (double) blocked.length;
                 final VertexConsumer to = buffers.getBuffer(Type.CREST);
                 final int color = rank == 0 ? 0xFFFFFF : 0xB48CB4;
@@ -705,7 +705,10 @@ public final class ZoneRenderer {
             }
         }
 
-        /** Eclair de {@code from} a {@code to}, face a la camera, en {@code parts} morceaux brises, releve au milieu de {@code sag} blocs. */
+        /**
+         * Bolt from {@code from} to {@code to}, facing the camera, in {@code parts} broken pieces, raised in the middle by {@code
+         * sag} blocks.
+         */
         void arc(Vec3 from, Vec3 to, double half, double sag, int parts, int seed, int color, float alpha) {
             arc(Type.ARC, from, to, half, sag, parts, seed, color, alpha);
         }
@@ -733,7 +736,7 @@ public final class ZoneRenderer {
             }
         }
 
-        /** Trait droit et plein, face a la camera ; la texture se repete, deux fois plus longue que haute. */
+        /** Straight solid line, facing the camera; the texture repeats, twice as long as it is high. */
         void beam(Vec3 from, Vec3 to, double half, int frame) {
             final Vec3 way = to.subtract(from);
             final Vec3 side = way.cross(eye.subtract(from.lerp(to, 0.5))).normalize().scale(half);
@@ -755,7 +758,7 @@ public final class ZoneRenderer {
         }
     }
 
-    /** Types de rendu : textures sans eclairage, visibles des deux cotes, sans ecrire la profondeur. */
+    /** Render types: textures without lighting, visible from both sides, without writing the depth. */
     private static final class Type extends RenderType {
         private static final Function<ResourceLocation, RenderType> FLAT = Util.memoize(t -> make("therift_zone", t, TRANSLUCENT_TRANSPARENCY));
         private static final Function<ResourceLocation, RenderType> BRIGHT = Util.memoize(t -> make("therift_spark", t, LIGHTNING_TRANSPARENCY));

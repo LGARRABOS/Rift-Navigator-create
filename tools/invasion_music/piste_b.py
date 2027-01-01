@@ -1,4 +1,4 @@
-"""Piste B, « Trois vagues » : nerveuse, mi mineur, 144 a la noire ; trois parties de seize mesures, chacune plus forte."""
+"""Track B, "Three waves": nervous, E minor, crotchet = 144; three parts of sixteen bars, each stronger."""
 from moteur import *
 s=Score(144)
 CH={'Em':(40,43,47),'C':(36,40,43),'D':(38,42,45),'G':(43,47,50),'Am':(45,48,52),'B':(35,39,42),'E':(40,44,47)}
@@ -30,7 +30,7 @@ def theme(p,b,tr,v,x,part=(0,64)):
     for t,d,k in TH:
         if part[0]<=t<part[1]: s.note(p,b+t,d*.95,k+tr,v,.007)
     for q in range(int(part[0]//8),int(part[1]//8)): s.curve(p,b+q*8,b+q*8+5,x*.8,x); s.curve(p,b+q*8+5,b+q*8+8,x,x*.8)
-def spark(b,ch,v):  # eclats de cristal en doubles croches
+def spark(b,ch,v):  # crystal shards in semiquavers
     R,T,F=CH[ch]; r=(R+48 if R<40 else R+36)
     for i,k in enumerate((r,r+7,r+12,r+7+ (T-R),r+12,r+7)): s.note('cel',b+i*.5,.6,k,v-3*i)
 def alerte(o,name='al'):

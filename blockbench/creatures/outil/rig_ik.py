@@ -1,22 +1,22 @@
-"""Rig en cinématique inverse des jambes et des bras, à la manière du rôdeur de Thibaud (abyss_prowler.bbmodel).
+"""Inverse kinematics rig of the legs and arms, in the manner of Thibaud's prowler (abyss_prowler.bbmodel).
 
-Règles de Luc (27 décembre 2026) : une chaîne par membre qui plie au genou ou au coude, rien d'autre (queue, tête, mâchoire,
-pinces, doigts, décors restent en os simples). Par membre :
-  os du haut -> os du bas -> groupe vide `<membre>_tip` au bout ;
-  null `<membre>_ik` (cible le bout, racine = os du haut), null `<membre>_pole` (le genou ou le coude plie de son côté).
-Contrôles des jambes à la racine de l'arbre (un pied posé reste au sol quand le corps bouge) ; contrôles des bras dans le
-corps (la main suit le torse).
+Luc's rules (27 December 2026): one chain per limb that bends at the knee or elbow, nothing else (tail, head, jaw,
+claws, fingers, decorations stay as plain bones). Per limb:
+  upper bone -> lower bone -> empty group `<limb>_tip` at the end;
+  null `<limb>_ik` (targets the tip, root = upper bone), null `<limb>_pole` (the knee or elbow bends to its side).
+Controls of the legs at the root of the tree (a planted foot stays on the ground when the body moves); controls of the arms in the
+body (the hand follows the torso).
 
-    python3 rig_ik.py <créature> [--out dossier]
+    python3 rig_ik.py <creature> [--out folder]
 
-Une seule fois par fichier. Ce qui change :
-- bouts, contrôles et pôles ajoutés ; modèle, textures, noms des clips, durées et moments de frappe inchangés
-  (exception : forgeron, jambe coupée au genou, voir split_leg) ;
-- bras : chaque main suit exactement son ancien trajet ;
-- jambes : le pas `walk` est refait (pied posé qui recule, pied levé en arc) ; dans les autres clips, chaque pied suit son
-  ancien trajet mais reste posé tant que l'ancienne animation ne le levait pas (le corps s'accroupit, se cabre ou pivote,
-  les pieds ne glissent pas).
-Blockbench calcule les rotations des os des membres ; tools/blockbench_ik.py refait ce calcul pour le jeu.
+Only once per file. What changes:
+- tips, controls and poles added; model, textures, clip names, durations and strike times unchanged
+  (exception: blacksmith, leg cut at the knee, see split_leg);
+- arms: each hand follows its old path exactly;
+- legs: the `walk` step is redone (planted foot moving back, raised foot in an arc); in the other clips, each foot follows its
+  old path but stays planted as long as the old animation did not raise it (the body crouches, rears or pivots,
+  the feet do not slide).
+Blockbench computes the rotations of the limbs' bones; tools/blockbench_ik.py redoes this computation for the game.
 """
 import base64
 import io
@@ -46,8 +46,8 @@ def hermit(stride, lift):
 
 
 CREATURES = {
-    # stride : recul du pied posé pendant un demi-cycle de marche (px), d'après la vitesse du jeu
-    # (0,21 bloc/tick, échelle 1,4 : 9,4 px) ; sans coquille il court (0,3) ; celui des profondeurs est plus grand (2,2).
+    # stride: how far the planted foot moves back during half a walking cycle (px), from the game's speed
+    # (0.21 block/tick, scale 1.4: 9.4 px); without a shell it runs (0.3); the one of the depths is bigger (2.2).
     'reef_hermit': hermit(9.4, 6.0),
     'reef_hermit_bare': hermit(13.0, 6.0),
     'reef_hermit_deep': hermit(5.5, 7.0),
@@ -65,7 +65,7 @@ CREATURES = {
 }
 
 
-# --------------------------------------------------------------------------------------------- outils sur l'arbre
+# --------------------------------------------------------------------------------------------- tools on the tree
 
 def entry(outliner, u):
     for c in outliner:
@@ -86,7 +86,7 @@ def new_group(model, like, name, origin):
 
 
 def far_point(rig, group):
-    """Bout du membre au repos : bout du plus long cube du groupe, le plus loin du pivot."""
+    """Tip of the limb at rest: end of the group's longest cube, the farthest from the pivot."""
     o = rig.origin(group)
     best = None
     for u, b in rig.cubes.items():
@@ -104,7 +104,7 @@ def far_point(rig, group):
     return best
 
 
-# --------------------------------------------------------------------------------------------- jambe coupée au genou
+# --------------------------------------------------------------------------------------------- leg cut at the knee
 
 def box_rects(u, v, w, h, d):
     return {'east': (u, v + d, d, h), 'north': (u + d, v + d, w, h), 'west': (u + d + w, v + d, d, h),
@@ -123,8 +123,8 @@ def free_spot(arr, w, h, taken):
 
 
 def split_leg(model, upper, lower_name, knee_y, images):
-    """Coupe le cube de la jambe à knee_y : le haut garde son UV, le bas (et la botte) passe dans un nouveau groupe au genou.
-    UV boîte (Minecraft) : le bas reçoit une nouvelle zone de texture, recopiée de l'ancienne (même dessin à l'écran)."""
+    """Cuts the leg's cube at knee_y: the upper part keeps its UV, the lower part (and the boot) goes into a new group at the knee.
+    Box UV (Minecraft): the lower part gets a new texture area, copied from the old one (same drawing on screen)."""
     rig = bbanim.Rig(model)
     gu = rig.by_name[upper]
     leg = [rig.elements[u] for u, b in rig.cubes.items() if b == gu and rig.elements[u]['name'] == upper][0]
@@ -157,7 +157,7 @@ def split_leg(model, upper, lower_name, knee_y, images):
             blit((x, y, ww, h_low), new[side], h - h_low)
         blit(old['down'], new['down'])
         blit(old['up'], new['up'])
-    # cubes rangés dans la jambe : la botte descend dans le bas
+    # cubes stored in the leg: the boot goes down into the lower part
     keep = []
     for c in ent['children']:
         e = rig.elements.get(c) if isinstance(c, str) else None
@@ -189,9 +189,9 @@ def add_rig(model, cfg):
         hip, knee, tip = rig.point(rest, uu), rig.point(rest, lu), rig.point(rest, lu, tip_local)
         axis = (tip - hip) / np.linalg.norm(tip - hip)
         if 'pole' in L and np.linalg.norm(knee - hip - axis * np.dot(knee - hip, axis)) < 0.05:
-            # membre tout droit au repos : le pied (ou la main) serait juste à bout de portée, et l'IK, qui plie vers le pôle,
-            # ne l'atteindrait plus (erreur de bake_model). Genou (coude) avancé de 0,8 px vers le pôle : légère flexion (au-delà de 5 % de la longueur, sinon bake_model
-            # plie la chaîne puis s arrête sans la résoudre).
+            # limb perfectly straight at rest: the foot (or hand) would be just out of reach, and the IK, which bends towards the pole,
+            # would no longer reach it (bake_model error). Knee (elbow) moved 0.8 px towards the pole: slight bend (beyond 5% of the length, otherwise bake_model
+            # bends the chain then stops without solving it).
             side = np.array(L['pole'], float)
             side -= axis * np.dot(side, axis)
             shift = side / np.linalg.norm(side) * 0.8
@@ -205,7 +205,7 @@ def add_rig(model, cfg):
             bend = knee - hip - axis * np.dot(knee - hip, axis)
             pole = knee + bend / np.linalg.norm(bend) * 12
         parent = rig.by_name[L['parent']] if L['parent'] else None
-        # position d'un null = position au repos dans le modèle (comme les groupes)
+        # position of a null = rest position in the model (like groups)
         base = dict(ik_target='', ik_source='', ik_pole='', lock_ik_target_rotation=False, visibility=True, locked=False, scope=0,
                     type='null_object')
         pu, cu = uid(), uid()
@@ -221,7 +221,7 @@ def add_rig(model, cfg):
 
 
 def simplify(rows, tol=0.05):
-    """Garde le moins d'images clés possible (écart de tol px au plus en linéaire) : plus facile à retoucher dans Blockbench."""
+    """Keeps as few keyframes as possible (difference of tol px at most in linear): easier to retouch in Blockbench."""
     if len(rows) <= 2:
         return rows
     t = np.array([r[0] for r in rows])
@@ -259,7 +259,7 @@ def moves(anim, uuids):
 
 
 def retarget(model, before, made, cfg, rate=30):
-    """Clip par clip, d'après le modèle d'avant le rig (mêmes uuid)."""
+    """Clip by clip, from the model before the rig (same uuids)."""
     rig_old = bbanim.Rig(before)
     rig = bbanim.Rig(model)
     body = [rig.by_name['root' if 'root' in rig.by_name else 'body']]
@@ -283,12 +283,13 @@ def retarget(model, before, made, cfg, rate=30):
             for m in todo:
                 if m['kind'] == 'leg' and clip == 'walk':
                     continue
-                # bout du membre dans l'ancien clip (le groupe du bout n'existe pas encore : calcul par le bas du membre)
+                # tip of the limb in the old clip (the tip group does not exist yet: computed from the lower part of the
+                # limb)
                 lu = rig_old.by_name[m['lower']]
                 tip_local = np.array(model_groups(model)[m['tip_uuid']]['origin'], float)
                 old_tip = rig_old.point(mats_old, lu, tip_local)
                 if m['parent_uuid']:
-                    # contrôle rangé dans le corps : décalage exprimé dans le repère du corps au repos
+                    # control stored in the body: offset expressed in the body's frame at rest
                     pm = mats_old[m['parent_uuid']]
                     local = np.linalg.inv(pm) @ np.r_[old_tip, 1]
                     off = local[:3] - m['rest_tip']
@@ -320,9 +321,9 @@ def gait(L, phase, s, h, n=24):
     rows = []
     for i in range(n + 1):
         u = (i / n + phase) % 1.0
-        if u < .5:  # posé : recule (l'avant est vers -Z)
+        if u < .5:  # planted: moves back (the front is towards -Z)
             z, y = -s / 2 + s * u / .5, 0.0
-        else:  # levé : revient en arc
+        else:  # raised: comes back in an arc
             w = (u - .5) / .5
             z, y = s / 2 - s * (.5 - .5 * math.cos(math.pi * w)), h * math.sin(math.pi * w)
         rows.append((L * i / n, (0.0, y, z)))
@@ -332,7 +333,7 @@ def gait(L, phase, s, h, n=24):
 # --------------------------------------------------------------------------------------------- textures
 
 def load_images(model, name):
-    """Texture intégrée + PNG du dossier textures (calques compris) : la coupe de la jambe les modifie tous pareil."""
+    """Embedded texture + PNGs of the textures folder (layers included): cutting the leg changes them all the same way."""
     out = []
     for t in model['textures']:
         out.append(('embed', t, np.array(Image.open(io.BytesIO(base64.b64decode(t['source'].split(',', 1)[1]))).convert('RGBA'))))

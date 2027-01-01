@@ -28,17 +28,17 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 
 /**
- * Petales, cristal et lueur de la pierre de reapparition. Les mouvements viennent des clips « wake » et « idle » de
- * {@code blockbench/waking_stone/waking_stone.bbmodel} (exportes par {@code tools/make_waking_stone.py}, relus par F3+T).
+ * Petals, crystal and glow of the respawn stone. The movements come from the "wake" and "idle" clips of {@code
+ * blockbench/waking_stone/waking_stone.bbmodel} (exported by {@code tools/make_waking_stone.py}, reloaded with F3+T).
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class WakingStoneRenderer implements BlockEntityRenderer<WakingStoneBlockEntity> {
-    /** Petales dans l'ordre du modele : un huitieme de tour entre deux, un grand puis un petit. */
+    /** Petals in the order of the model: an eighth of a turn between two, one large then one small. */
     private static final String[] SHELLS = {"n", "nw", "w", "sw", "s", "se", "e", "ne"};
     private static final float HINGE_Y = 3 / 16f, HINGE_Z = 3 / 16f;
     private static final float CORE_Y = 10 / 16f;
 
-    /** Morceaux d'une des deux pierres. */
+    /** Parts of one of the two stones. */
     private record Parts(String name, ModelResourceLocation baseGlow, ModelResourceLocation side, ModelResourceLocation sideGlow, ModelResourceLocation corner,
                          ModelResourceLocation cornerGlow, ModelResourceLocation core, ModelResourceLocation coreGlow, BlockClips clips) {
         static Parts of(String name) {
@@ -51,7 +51,7 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
 
     private final RandomSource random = RandomSource.create();
     private final Vector3f move = new Vector3f();
-    /** Pierre en cours de dessin. */
+    /** Stone being drawn. */
     private Parts parts = WAKING;
 
     private static ModelResourceLocation part(String name) {
@@ -78,8 +78,8 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
         final float open = stone.open(partialTick), wake = open / 20, idle = stone.idle(partialTick) / 20;
         float glow = Mth.clamp((wake - 0.15f) / 1.1f, 0, 1);
         glow *= glow * (3 - 2 * glow) * (0.94f + 0.06f * Mth.sin(idle * Mth.PI));
-        // la pierre entiere, puis ses lueurs. Pas entityCutout : Minecraft garde ce tampon pour la fin, et la pierre recouvrait
-        // ses lueurs des qu'un autre bloc anime etait dessine apres elle
+        // the whole stone, then its glows. Not entityCutout: Minecraft keeps that buffer for the end, and the stone
+        // covered its glows as soon as another animated block was drawn after it
         quads(false, open, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS)), 1, light, overlay, idle);
         if (glow > 0.01f) {
             final VertexConsumer bright = buffers.getBuffer(RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS));
@@ -88,7 +88,7 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
         }
     }
 
-    /** Petales et cristal, ou leurs lueurs. */
+    /** Petals and crystal, or their glows. */
     private void quads(boolean bright, float open, PoseStack pose, VertexConsumer buffer, float alpha, int light, int overlay, float idle) {
         final float wake = open / 20;
         for (int i = 0; i < SHELLS.length; i++) {
@@ -105,7 +105,7 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
         sample("wake", "core", "rotation", wake);
         float turn = move.y;
         if (idle > 0) {
-            // le repos s'ajoute a l'eveil : la fermeture part de la ou en est le cristal
+            // the rest pose adds to the awakening: closing starts from where the crystal is
             sample("idle", "core", "position", 0);
             final float rest = move.y;
             sample("idle", "core", "position", idle % 4);
@@ -129,12 +129,12 @@ public final class WakingStoneRenderer implements BlockEntityRenderer<WakingSton
         }
     }
 
-    /** Valeur du canal dans {@link #move}. */
+    /** Value of the channel in {@link #move}. */
     private void sample(String clip, String bone, String channel, float time) {
         parts.clips.sample(clip, bone, channel, time, move, 0);
     }
 
-    // --- portee ------------------------------------------------------------------------------------------------------
+    // --- range ------------------------------------------------------------------------------------------------------
 
     @Override
     public int getViewDistance() {

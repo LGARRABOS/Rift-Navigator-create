@@ -1,4 +1,4 @@
-"""Combat complet : durees du coeur ouvert et enigmes. usage: t40.py cx cz combats"""
+"""Full fight: durations of the open heart and puzzles. usage: t40.py cx cz fights"""
 import sys,time,re
 sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
 from t4lib import R

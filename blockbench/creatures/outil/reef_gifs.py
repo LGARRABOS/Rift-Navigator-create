@@ -1,9 +1,9 @@
-"""GIF des créatures des récifs : une case par animation, vitesse réelle, vue de trois quarts.
+"""GIFs of the reef creatures: one cell per animation, real speed, three-quarter view.
 
-    python3 reef_gifs.py <dossier de sortie> [créature ...]
+    python3 reef_gifs.py <output folder> [creature ...]
 
-Les cases tournent chacune en boucle ; une animation « once » ou « hold » est rejouée après une pause.
-Certaines cases enchaînent plusieurs animations (murène : sortie, guet, morsure, retrait).
+Each cell loops on its own; a "once" or "hold" animation is replayed after a pause.
+Some cells chain several animations (moray: coming out, watching, bite, going back).
 """
 import math, os, sys, copy
 from multiprocessing import Pool
@@ -53,7 +53,7 @@ def ground(box, col=(52, 40, 78), col2=(60, 48, 88)):
 
 
 def rock_hole():
-    """Rocher percé d'un trou face au nord, pour la murène (trou de 8 x 9 à l'origine)."""
+    """Rock with a hole facing north, for the moray (hole of 8 x 9 at the origin)."""
     m = Model("_rock")
     b = m.bone("r")
     RK, RKD = (92, 84, 110), (70, 62, 88)
@@ -67,7 +67,7 @@ def rock_hole():
 
 
 def seq(parts, t):
-    """parts = [(anim, durée affichée)] ; renvoie (anim, temps local) à l'instant t (boucle)."""
+    """parts = [(anim, displayed duration)]; returns (anim, local time) at time t (loop)."""
     total = sum(d for _, d in parts)
     t %= total
     for a, d in parts:
@@ -77,10 +77,10 @@ def seq(parts, t):
     return parts[-1][0], parts[-1][0]["length"]
 
 
-# --------------------------------------------------------------------------- cases
+# --------------------------------------------------------------------------- cells
 class Cell:
     def __init__(self, title, items, box, S, floor=False, extra=None):
-        """items = [(fonction modèle, décalage, fonction t -> (anim, temps local))]."""
+        """items = [(model function, offset, function t -> (anim, local time))]."""
         self.title, self.items, self.box, self.S, self.floor, self.extra = title, items, box, S, floor, extra
 
 
@@ -178,7 +178,7 @@ def seahorse_cells():
     def coral():
         m = Model("_coral")
         b = m.bone("c")
-        b.cube((-1, -2, -2), (2, 10, 2), (240, 110, 170), var=0.05)   # branche autour de laquelle la queue s'enroule
+        b.cube((-1, -2, -2), (2, 10, 2), (240, 110, 170), var=0.05)   # branch around which the tail winds
         b.cube((-3, -2, -4), (6, 2, 6), (200, 80, 140), var=0.05)
         m.paint()
         return [m]
@@ -217,7 +217,7 @@ def angel_cells():
     return out
 
 
-# --------------------------------------------------------------------------- assemblage
+# --------------------------------------------------------------------------- assembly
 def font(sz):
     from PIL import ImageFont
     return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", sz)

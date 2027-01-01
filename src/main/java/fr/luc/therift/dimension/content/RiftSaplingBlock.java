@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Pousse de The Rift : ne pousse que sur le sol de The Rift (tag {@code therift:rift_soil}). */
+/** Sapling of The Rift: grows only on The Rift's soil (tag {@code therift:rift_soil}). */
 public class RiftSaplingBlock extends SaplingBlock {
     public static final TagKey<Block> RIFT_SOIL = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath("therift", "rift_soil"));

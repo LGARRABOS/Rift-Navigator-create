@@ -13,9 +13,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/** Donjon de l'abime dessine : un etat de bloc definitif par case, sans rotation. Le milieu du puits est en 0 0 ; hauteurs de 0 a 179. */
+/** The abyss dungeon, drawn: one final block state per cell, no rotation. The middle of the well is at 0 0; heights from 0 to 179. */
 public final class AbyssPlan extends AbyssCells {
-    /** Point de visite : {@code pos} = pieds du visiteur, {@code yaw} = regard. */
+    /** Visiting point: {@code pos} = the visitor's feet, {@code yaw} = look. */
     public record Stop(String id, String fr, String en, BlockPos pos, float yaw) {
     }
 
@@ -41,8 +41,8 @@ public final class AbyssPlan extends AbyssCells {
     }
 
     /**
-     * Allege le plan : la roche a plus de {@code shell} blocs de tout vide n'est plus posee ({@code null}). Rien ne change a l'oeil ; il reste
-     * un creux derriere les murs. Renvoie le nombre de blocs restants. A appeler avant la pose, hors du fil du serveur.
+     * Lightens the plan: rock more than {@code shell} blocks away from any void is no longer placed ({@code null}). Nothing changes to the
+     * eye; a hollow remains behind the walls. Returns the number of blocks left. Call it before placing, off the server thread.
      */
     public int hollow(int shell) {
         final short[] cells = raw();
@@ -80,7 +80,7 @@ public final class AbyssPlan extends AbyssCells {
         return left;
     }
 
-    /** Etat definitif de la case, ou {@code null} si le donjon n'y touche pas. */
+    /** Final state of the cell, or {@code null} if the dungeon does not touch it. */
     @Nullable
     public BlockState state(int x, int y, int z) {
         return states[cell(x, y, z)];

@@ -2,15 +2,15 @@ package fr.luc.therift.dimension.rift;
 
 import net.minecraft.world.phys.Vec3;
 
-/** Orientation d'une faille, commune au rendu, aux mesures et aux traversees. */
+/** Orientation of a rift, shared by rendering, measurements and crossings. */
 public final class RiftShape {
 
     private RiftShape() {
     }
 
     /**
-     * Axes du plan d'une faille : [0] = largeur, [1] = hauteur. La hauteur suit la verticale du monde, sauf pour
-     * une faille horizontale (vaisseau qui monte ou descend), ou elle suit le nord.
+     * Axes of a rift's plane: [0] = width, [1] = height. The height follows the world's vertical, except for a
+     * horizontal rift (ship going up or down), where it follows north.
      */
     public static Vec3[] axes(Vec3 normal) {
         final Vec3 reference = Math.abs(normal.y) > 0.9 ? new Vec3(0, 0, -1) : new Vec3(0, 1, 0);

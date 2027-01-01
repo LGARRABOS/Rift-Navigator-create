@@ -11,7 +11,7 @@ import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Fleche de cristal, pour tout arc, arbalete ou distributeur. */
+/** Crystal arrow, for any bow, crossbow or dispenser. */
 public class CrystalArrowItem extends ArrowItem {
     public CrystalArrowItem(Properties properties) {
         super(properties);

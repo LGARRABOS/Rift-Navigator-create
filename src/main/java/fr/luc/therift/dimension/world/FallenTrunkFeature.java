@@ -17,10 +17,10 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Tronc geant couche de la foret petrifiee (plan : « geants petrifies et troncs couches ») : buches petrifiees de
- * 2 x 2 ou 3 x 3 sur 12 a 24 blocs, a demi enfoncees dans le sol, souche dressee a un bout, grappes de cristal et lichen
- * pale dessus. Refuse si le sol varie de plus de 3 blocs sous le tronc ou s'il manque (bord du vide). Centre au milieu
- * du troncon : le tronc reste dans la zone qu'un element a le droit de modifier.
+ * Giant trunk lying in the petrified forest (plan: "petrified giants and fallen trunks"): petrified logs of 2 x 2 or 3 x
+ * 3 over 12 to 24 blocks, half sunk in the ground, stump standing at one end, crystal clusters and pale lichen on top.
+ * Refused if the ground varies by more than 3 blocks under the trunk or if it is missing (edge of the void). Centred in
+ * the middle of the chunk: the trunk stays in the zone a feature is allowed to modify.
  */
 public final class FallenTrunkFeature extends Feature<NoneFeatureConfiguration> {
     public FallenTrunkFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -42,7 +42,7 @@ public final class FallenTrunkFeature extends Feature<NoneFeatureConfiguration> 
         final Direction across = along.getClockWise();
         final int cx = (origin.getX() & ~15) + 8, cz = (origin.getZ() & ~15) + 8;
         final int start = -length / 2;
-        // sol sous le tronc et sous la souche (un bloc d'ecart avant le tronc)
+        // ground under the trunk and under the stump (a gap of one block before the trunk)
         int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
         final int stumpAt = start - 1 - size;
         for (int a = stumpAt; a < start + length; a++) {
@@ -52,7 +52,7 @@ public final class FallenTrunkFeature extends Feature<NoneFeatureConfiguration> 
                 final int h = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
                 if (h <= level.getMinBuildHeight() + 2 || h < origin.getY() - 6
                         || level.getBlockState(new BlockPos(x, h - 1, z)).is(state("petrified_log").getBlock())) {
-                    return false; // bord du vide, ou un autre tronc deja couche la (troncons voisins)
+                    return false; // edge of the void, or another trunk already lying there (neighbouring chunks)
                 }
                 if (a >= start) {
                     min = Math.min(min, h);
@@ -70,10 +70,10 @@ public final class FallenTrunkFeature extends Feature<NoneFeatureConfiguration> 
         }
         final BlockState log = state("petrified_log").setValue(RotatedPillarBlock.AXIS, along.getAxis());
         final BlockState upright = state("petrified_log").setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-        final int bottom = min - 1; // a demi enfonce : la rangee du bas remplace le sol au point le plus bas
+        final int bottom = min - 1; // half sunk: the bottom row replaces the ground at the lowest point
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int a = start; a < start + length; a++) {
-            // le bout casse s'amincit un peu
+            // the broken end tapers a little
             final boolean tip = a >= start + length - 2;
             for (int c = 0; c < size; c++) {
                 for (int y = 0; y < size; y++) {
@@ -86,7 +86,7 @@ public final class FallenTrunkFeature extends Feature<NoneFeatureConfiguration> 
                 }
             }
         }
-        // souche : colonne debout, enfoncee de 2 blocs, hauteur irreguliere par colonne
+        // stump: standing column, sunk by 2 blocks, uneven height per column
         for (int s = 0; s < size; s++) {
             for (int c = 0; c < size; c++) {
                 final int x = cx + along.getStepX() * (stumpAt + s) + across.getStepX() * c;
@@ -98,13 +98,13 @@ public final class FallenTrunkFeature extends Feature<NoneFeatureConfiguration> 
                 }
             }
         }
-        // decor sur le dessus du tronc : grappes de cristal et lichen pale
+        // decor on top of the trunk: crystal clusters and pale lichen
         final BlockState small = state("small_rift_crystal_cluster").setValue(BlockStateProperties.FACING, Direction.UP);
         final BlockState medium = state("medium_rift_crystal_cluster").setValue(BlockStateProperties.FACING, Direction.UP);
         final BlockState lichen = state("pale_lichen").setValue(BlockStateProperties.DOWN, true);
         final int decor = 4 + random.nextInt(length / 2);
         for (int i = 0; i < decor; i++) {
-            // 3 x 3 : seule la rangee du milieu monte jusqu'en haut (dessus arrondi)
+            // 3 x 3: only the middle row goes all the way up (rounded top)
             final int a = start + random.nextInt(length - 2), c = size == 3 ? 1 : random.nextInt(size);
             final int x = cx + along.getStepX() * a + across.getStepX() * c;
             final int z = cz + along.getStepZ() * a + across.getStepZ() * c;

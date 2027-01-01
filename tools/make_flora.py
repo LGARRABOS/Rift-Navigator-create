@@ -1,6 +1,6 @@
-# Ressources de la flore et des cultures de The Rift (FloraContent) : textures, blockstates, modeles, butin, tags,
-# recettes, compostage, langues. Textures sources : blockbench/flora/textures (flora.py, planche_flore_v1).
-# Lancer depuis la racine : python -I tools/make_flora.py
+# Resources of The Rift's flora and crops (FloraContent): textures, blockstates, models, loot, tags,
+# recipes, composting, languages. Source textures: blockbench/flora/textures (flora.py, planche_flore_v1).
+# Run from the root: python -I tools/make_flora.py
 import json
 import shutil
 import sys
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "blockbench/flora/textures"
 ITEM_TEX = ASSETS / "textures/item"
 
-# culture (bloc) : (prefixe des textures sources, graines, recolte)
+# crop (block): (prefix of the source textures, seeds, harvest)
 CROPS = {
     "shard_wheat": ("culture_ble", "shard_wheat_seeds", "shard_wheat", "graines_ble", "recolte_ble"),
     "shadow_roots": ("culture_racine", "shadow_root_seeds", "shadow_root", "graines_racine", "recolte_racine"),
@@ -43,16 +43,16 @@ def rgba(path):
 
 
 def farmland_textures():
-    """Terre labouree : terre de faille avec sillons (seche), puis assombrie et bleuie (humide). Provisoire."""
+    """Farmland: rift dirt with furrows (dry), then darkened and made bluer (moist). Provisional."""
     dirt = rgba(TEX / "rift_dirt.png").astype(np.int16)
     dry = dirt.copy()
     for y in range(16):
         if y % 4 == 0:
-            dry[y, :, :3] = dry[y, :, :3] * 0.62          # creux du sillon
+            dry[y, :, :3] = dry[y, :, :3] * 0.62          # hollow of the furrow
         elif y % 4 == 1:
-            dry[y, :, :3] = dry[y, :, :3] * 0.82          # ombre sous la crete
+            dry[y, :, :3] = dry[y, :, :3] * 0.82          # shadow under the ridge
         elif y % 4 == 3:
-            dry[y, :, :3] = np.minimum(dry[y, :, :3] * 1.12, 255)  # crete eclairee
+            dry[y, :, :3] = np.minimum(dry[y, :, :3] * 1.12, 255)  # lit ridge
     moist = dry.copy()
     moist[..., :3] = moist[..., :3] * np.array([0.62, 0.6, 0.72])
     Image.fromarray(dry.clip(0, 255).astype(np.uint8)).save(TEX / "rift_farmland.png")
@@ -69,10 +69,10 @@ def textures():
         shutil.copy(SRC / f"{src_seeds}.png", ITEM_TEX / f"{seeds}.png")
         shutil.copy(SRC / f"{src_harvest}.png", ITEM_TEX / f"{harvest}.png")
     farmland_textures()
-    # icones des baies de faille et du pain d'eclat : definitives, copiees par make_mechanics.py
+    # icons of the rift berries and the shard bread: final, copied by make_mechanics.py
 
 
-# ------------------------------------------------------------------ modeles et blockstates
+# ------------------------------------------------------------------ models and blockstates
 def cross(name, tex=None):
     model(name, {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout",
                  "textures": {"cross": b(tex or name)}})
@@ -83,7 +83,7 @@ def flat_item(name, tex):
 
 
 def models_and_states():
-    # terre labouree
+    # farmland
     for name, top in (("rift_farmland", "rift_farmland"), ("rift_farmland_moist", "rift_farmland_moist")):
         model(name, {"parent": "minecraft:block/template_farmland",
                      "textures": {"dirt": b("rift_dirt"), "top": b(top), "particle": b("rift_dirt")}})
@@ -91,7 +91,7 @@ def models_and_states():
                                       for m in range(8)}})
     item("rift_farmland")
 
-    # herbes
+    # grasses
     cross("rift_short_grass")
     bs("rift_short_grass", {"variants": {"": {"model": b("rift_short_grass")}}})
     flat_item("rift_short_grass", b("rift_short_grass"))
@@ -101,26 +101,26 @@ def models_and_states():
                                         "half=upper": {"model": b("tall_rift_grass_top")}}})
     flat_item("tall_rift_grass", b("tall_rift_grass_top"))
 
-    # champignon lumineux (allume / eteint)
+    # glowing mushroom (on / off)
     cross("glow_mushroom")
     cross("glow_mushroom_off")
     bs("glow_mushroom", {"variants": {"lit=true": {"model": b("glow_mushroom")},
                                       "lit=false": {"model": b("glow_mushroom_off")}}})
     flat_item("glow_mushroom", b("glow_mushroom"))
 
-    # buisson a fruits : pas de fruits avant l'age 3 ; l'objet est la baie
+    # fruit bush: no fruit before age 3; the item is the berry
     cross("rift_berry_bush")
     cross("rift_berry_bush_ripe")
     bs("rift_berry_bush", {"variants": {f"age={a}": {"model": b("rift_berry_bush_ripe" if a == 3 else "rift_berry_bush")}
                                         for a in range(4)}})
     flat_item("rift_berries", f"{NS}:item/rift_berries")
 
-    # bulbe de brume : l'objet (qui se mange) reprend la texture de la plante
+    # mist bulb: the item (which can be eaten) reuses the plant's texture
     cross("mist_bulb_plant")
     bs("mist_bulb_plant", {"variants": {"": {"model": b("mist_bulb_plant")}}})
     flat_item("mist_bulb", b("mist_bulb_plant"))
 
-    # cultures
+    # crops
     for crop, (_, seeds, harvest, _, _) in CROPS.items():
         for i in range(STAGES):
             model(f"{crop}_stage{i}", {"parent": "minecraft:block/crop", "render_type": "minecraft:cutout",
@@ -131,7 +131,7 @@ def models_and_states():
     flat_item("shard_bread", f"{NS}:item/shard_bread")
 
 
-# ------------------------------------------------------------------ butin
+# ------------------------------------------------------------------ loot
 SHEARS = {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}}
 DECAY = {"function": "minecraft:explosion_decay"}
 
@@ -160,7 +160,7 @@ def state_is(block, prop, value):
 
 
 def grass_seeds():
-    """Herbe sans cisaille : 1 chance sur 8 de graines de ble d'eclat (comme les graines de ble de l'herbe)."""
+    """Grass without shears: 1 chance in 8 of shard wheat seeds (like the wheat seeds of grass)."""
     return entry("shard_wheat_seeds", conditions=[{"condition": "minecraft:random_chance", "chance": 0.125}],
                  functions=[{"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
                              "formula": "minecraft:uniform_bonus_count", "parameters": {"bonusMultiplier": 2}}, DECAY])
@@ -175,7 +175,7 @@ def loot():
     table("tall_rift_grass", [{"rolls": 1, "bonus_rolls": 0, "conditions": [lower], "entries": [
         {"type": "minecraft:alternatives", "children": [entry("rift_short_grass", count=2, conditions=[SHEARS]),
                                                         grass_seeds()]}]}])
-    # buisson : une baie toujours (pour le replanter), 1 ou 2 de plus s'il est mur
+    # bush: always one berry (to replant it), 1 or 2 more if it is ripe
     table("rift_berry_bush", [
         simple_pool(entry("rift_berries", functions=[DECAY])),
         simple_pool(entry("rift_berries", count={"type": "minecraft:uniform", "min": 1, "max": 2}, functions=[DECAY]),
@@ -183,7 +183,7 @@ def loot():
     ])
     table("mist_bulb_plant", [simple_pool(entry("mist_bulb", count={"type": "minecraft:uniform", "min": 1, "max": 2},
                                                 functions=[DECAY]))])
-    # cultures : des graines toujours ; a maturite la recolte, et des graines en plus (comme le ble)
+    # crops: always some seeds; when ripe the harvest, and extra seeds (like wheat)
     for crop, (_, seeds, harvest, _, _) in CROPS.items():
         ripe = state_is(crop, "age", STAGES - 1)
         harvest_count = {"type": "minecraft:uniform", "min": 1, "max": 3} if crop == "shadow_roots" else None
@@ -197,7 +197,7 @@ def loot():
         ])
 
 
-# ------------------------------------------------------------------ recettes, compostage, tags
+# ------------------------------------------------------------------ recipes, composting, tags
 def I(x):
     return {"item": f"{NS}:{x}"}
 
@@ -246,7 +246,7 @@ def tags():
     merge_tag(c / "foods/bread.json", ids(["shard_bread"]))
 
 
-# ------------------------------------------------------------------ langues (noms provisoires)
+# ------------------------------------------------------------------ languages (provisional names)
 NAMES = {
     "block.therift.rift_farmland": ("Terre de faille labourée", "Rift Farmland"),
     "block.therift.rift_short_grass": ("Herbe haute de faille", "Rift Grass"),
@@ -269,7 +269,7 @@ NAMES = {
 }
 
 
-# Noms en anglais dans toutes les langues (demande de Luc du 20 decembre 2026 : « tout doit etre en anglais »)
+# Names in English in all languages (asked by Luc on 20 December 2026: "everything must be in English")
 def lang():
     for file, idx in (("fr_fr", 1), ("en_us", 1)):
         path = ASSETS / f"lang/{file}.json"

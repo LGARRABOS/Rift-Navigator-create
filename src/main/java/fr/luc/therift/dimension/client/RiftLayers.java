@@ -9,14 +9,14 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Couches du dessin d'une faille ({@link RiftMesh}), de l'arriere vers l'avant. Chacune a son propre type, demande une
- * seule fois par faille : l'ordre reste le bon meme si un mod de shaders regroupe les tampons. Shaders de Minecraft seulement.
+ * Layers of a rift's drawing ({@link RiftMesh}), from back to front. Each has its own type, requested once per rift: the order
+ * stays right even if a shader mod groups the buffers. Minecraft shaders only.
  */
 final class RiftLayers extends RenderType {
 
     /**
-     * Decor vu dans la faille : ciel, iles lointaines, iles proches. {@code span} : etendue des deux dernieres images, en
-     * hauteurs de faille ; un sol qui remplit le bas de l'image demande plus de marge, sinon il se repete en haut.
+     * Scenery seen in the rift: sky, distant islands, near islands. {@code span}: extent of the last two images, in rift
+     * heights; a ground filling the bottom of the image needs more margin, otherwise it repeats at the top.
      */
     record View(RenderType backShards, RenderType sky, RenderType far, RenderType near, RenderType frontShards, float span) {
         private static View of(String world, float span) {
@@ -33,13 +33,13 @@ final class RiftLayers extends RenderType {
     static final View END = View.of("end", 2);
     static final View OVERWORLD = View.of("overworld", 3);
 
-    /** Eclats et lambeaux derriere le plan de la faille, puis vitre fissuree et halo. */
+    /** Shards and shreds behind the plane of the rift, then cracked pane and halo. */
     static final RenderType BACK = color("back", COLOR_WRITE);
     static final RenderType GLASS = color("glass", COLOR_WRITE);
     static final RenderType VEIL = image("veil", "veil", LIGHTNING_TRANSPARENCY);
-    /** Tranche et bord lumineux de la dechirure. */
+    /** Thickness and glowing edge of the tear. */
     static final RenderType EDGE = color("edge", COLOR_WRITE);
-    /** Profondeur seule : ce qui est dessine ensuite derriere la faille (nuages, eau, particules) ne passe pas dessus. */
+    /** Depth only: what is drawn afterwards behind the rift (clouds, water, particles) does not go over it. */
     static final RenderType DEPTH = color("depth", DEPTH_WRITE);
     static final RenderType FRONT = color("front", COLOR_WRITE);
     static final RenderType FRONT_EDGES = color("front_edges", COLOR_WRITE);

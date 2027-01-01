@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Bout d'une plante pendante de The Rift (racines pendantes des recifs, vrilles de l'abime) : pousse vers le bas comme
- * les lianes pleureuses. Le corps est {@link HangingPlantBodyBlock}.
+ * Tip of a hanging plant of The Rift (hanging roots of the reefs, tendrils of the abyss): grows downwards like weeping
+ * vines. The body is {@link HangingPlantBodyBlock}.
  */
 public class HangingPlantBlock extends GrowingPlantHeadBlock {
     public static final VoxelShape SHAPE = Block.box(4, 9, 4, 12, 16, 12);

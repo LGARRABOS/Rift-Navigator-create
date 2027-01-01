@@ -1,5 +1,5 @@
-"""Ressources des blocs propres au donjon de l'abime (AbyssDungeonContent) : textures, modeles, blockstates, butin, tags, noms. La gamme de
-pierre vient de make_dungeons.py. Dessins : blockbench/dungeons/abime.py. Lancer depuis la racine : python tools/make_abyss_dungeon.py"""
+"""Resources of the blocks specific to the abyss dungeon (AbyssDungeonContent): textures, models, blockstates, loot, tags, names. The stone
+range comes from make_dungeons.py. Drawings: blockbench/dungeons/abime.py. Run from the root: python tools/make_abyss_dungeon.py"""
 import json
 import shutil
 import sys
@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, TEX, b, bs, ids, item, merge_tag, model, table, write  # noqa: E402
 
 SRC = Path(__file__).resolve().parent.parent / "blockbench/dungeons/textures_abime"
-# identifiant -> (textures sources, nom affiche ; en anglais dans toutes les langues, comme les autres blocs)
+# identifier -> (source textures, displayed name; in English in all languages, like the other blocks)
 CUBES = {
     "abyss_eyelid": (("paupiere_0", "paupiere_1"), "Abyss Eyelid"),
     "abyss_eyelid_rim": (("paupiere_bord",), "Abyss Eyelid Rim"),
@@ -62,7 +62,7 @@ def main():
     for name in names:
         table(name, [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
                       "conditions": [{"condition": "minecraft:survives_explosion"}]}])
-    # butin d'attente, le meme partout : le vrai viendra avec les epreuves
+    # placeholder loot, the same everywhere: the real one will come with the trials
     def stack(name, low, high, weight):
         return {"type": "minecraft:item", "name": f"{NS}:{name}", "weight": weight,
                 "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}]}

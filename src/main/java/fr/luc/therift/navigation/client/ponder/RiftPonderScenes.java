@@ -26,15 +26,15 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Les scenes Ponder. L'ordre des appels a text(...) fixe les cles de langue (text_1, text_2...) :
- * ajouter ou retirer un texte decale les suivants dans en_us.json et fr_fr.json.
+ * The Ponder scenes. The order of the calls to text(...) sets the language keys (text_1, text_2...): adding or removing
+ * a text shifts the following ones in en_us.json and fr_fr.json.
  */
 public final class RiftPonderScenes {
 
     private RiftPonderScenes() {
     }
 
-    /** Generateur, emetteur et console : ce qu'il faut sur un vaisseau pour sauter. */
+    /** Generator, emitter and console: what a ship needs to jump. */
     public static void generator(SceneBuilder builder, SceneBuildingUtil util) {
         final CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("rift_generator", "Equipping an Airship for Rift Jumps");
@@ -42,7 +42,7 @@ public final class RiftPonderScenes {
         scene.showBasePlate();
         scene.idle(5);
 
-        // Petit dirigeable (tools/make_ponder.js) : coque y 1..3, machines sur le pont (y 3), ballon y 4..7
+        // Small airship (tools/make_ponder.js): hull y 1..3, machines on the deck (y 3), balloon y 4..7
         final BlockPos generator = util.grid().at(2, 3, 5);
         final BlockPos emitter = util.grid().at(3, 3, 0);
         final BlockPos console = util.grid().at(3, 3, 3);
@@ -123,7 +123,7 @@ public final class RiftPonderScenes {
         scene.markAsFinished();
     }
 
-    /** Ancres T1/T2 : pose, reglages, cle. */
+    /** T1/T2 anchors: placing, settings, key. */
     public static void anchor(SceneBuilder builder, SceneBuildingUtil util) {
         final CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("dimensional_anchor", "Placing Anchors and Engraving Keys");
@@ -196,7 +196,7 @@ public final class RiftPonderScenes {
         scene.markAsFinished();
     }
 
-    /** Chargeur de cellules. */
+    /** Cell charger. */
     public static void charger(SceneBuilder builder, SceneBuildingUtil util) {
         final CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("cell_charger", "Charging Rift Cells");
@@ -257,7 +257,7 @@ public final class RiftPonderScenes {
         scene.markAsFinished();
     }
 
-    /** Palier de volant d'inertie. */
+    /** Flywheel bearing. */
     public static void flywheel(SceneBuilder builder, SceneBuildingUtil util) {
         final CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("flywheel_bearing", "Storing Rotational Energy in Flywheels");
@@ -332,7 +332,7 @@ public final class RiftPonderScenes {
         scene.markAsFinished();
     }
 
-    /** Ancre connecteur et connecteur de faille : amarrage a l'arrivee, coque contre coque. */
+    /** Connector anchor and rift connector: docking on arrival, hull to hull. */
     public static void connector(SceneBuilder builder, SceneBuildingUtil util) {
         final CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("connector_anchor", "Docking with Rift Connectors");
@@ -407,7 +407,7 @@ public final class RiftPonderScenes {
         scene.markAsFinished();
     }
 
-    /** Ancre de vaisseau-mere. */
+    /** Mothership anchor. */
     public static void mothership(SceneBuilder builder, SceneBuildingUtil util) {
         final CreateSceneBuilder scene = new CreateSceneBuilder(builder);
         scene.title("mothership_anchor", "Mothership Anchors");
@@ -415,7 +415,7 @@ public final class RiftPonderScenes {
         scene.showBasePlate();
         scene.idle(5);
 
-        // Vaisseau-mere (tools/make_ponder.js) : coque y 1..3 flanquee de deux ballons, ancre au centre du pont
+        // Mothership (tools/make_ponder.js): hull y 1..3 flanked by two balloons, anchor at the centre of the deck
         final BlockPos anchor = util.grid().at(3, 3, 3);
         scene.world().showSection(util.select().fromTo(0, 1, 0, 6, 5, 6).substract(util.select().position(anchor)),
                 Direction.UP);

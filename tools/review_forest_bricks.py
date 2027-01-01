@@ -1,8 +1,8 @@
-"""Verifie les raccords des briques de foret, normales ou de toute la famille.
+"""Checks the joins of the forest bricks, the plain ones or the whole family.
 
-Depuis la racine : python -B tools/review_forest_bricks.py [--family] [--apply] [--output DOSSIER]
-Sans --apply, les PNG du mod ne sont pas modifies. Les planches et le rapport
-sont ecrits dans build/texture-review/forest-bricks-v2 (hors du jar).
+From the root: python -B tools/review_forest_bricks.py [--family] [--apply] [--output FOLDER]
+Without --apply, the mod's PNGs are not changed. The sheets and the report
+are written to build/texture-review/forest-bricks-v2 (outside the jar).
 """
 import argparse
 import importlib.util
@@ -59,20 +59,20 @@ def review():
     report = []
     for a in range(count):
         for b in range(count):
-            # Les grands motifs occupent 12 px ; les normales gardent leur
-            # marge de 3 px. Un pixel de plus protege les ombres du raccord.
+            # The large patterns take up 12 px; the plain ones keep their
+            # 3 px margin. One more pixel protects the shadows of the join.
             margin = 3 if a < 3 and b < 3 else 2
             rim = (xx < margin) | (xx >= 16 - margin) | (yy < margin) | (yy >= 16 - margin)
             root_a, root_b = entries[a][0].startswith("R"), entries[b][0].startswith("R")
-            # Une racine couvre volontairement le joint haut/bas. Avec un
-            # bloc ordinaire, on verifie la maconnerie autour de ce passage.
+            # A root deliberately covers the top/bottom joint. With an
+            # ordinary block, we check the masonry around this passage.
             if root_a != root_b:
                 rim &= ~((xx >= 7) & (xx <= 9))
-            # Meme profil de relief, de teinte et de matiere au raccord.
+            # Same profile of relief, shade and material at the join.
             for attr in ("h", "tone", "mat", "fix"):
                 assert np.array_equal(getattr(fields[a], attr)[rim], getattr(fields[b], attr)[rim]), (a, b, attr)
-            # Verification des PNG rendus : les ombres ne doivent pas varier
-            # non plus, meme si elles echantillonnent les pixels voisins.
+            # Check of the rendered PNGs: the shadows must not vary
+            # either, even if they sample the neighbouring pixels.
             pa, pb = np.array(images[a]), np.array(images[b])
             edge = (xx < margin - 1) | (xx > 16 - margin) | (yy < margin - 1) | (yy > 16 - margin)
             if root_a != root_b:
@@ -80,21 +80,21 @@ def review():
             assert np.array_equal(pa[edge], pb[edge]), (a, b, "pixels des raccords")
             if root_a and root_b:
                 assert np.array_equal(pa[-1, 7:9], pb[0, 7:9]), (a, b, "continuite verticale de la racine")
-            # La pierre basse traverse le bord sans changement de hauteur
-            # ou de couleur : aucune barre verticale n'y ferme la brique.
+            # The low stone crosses the edge without a change of height
+            # or colour: no vertical bar closes the brick there.
             assert np.array_equal(fields[a].h[9:14, -1], fields[b].h[9:14, 0])
             assert np.array_equal(pa[9:14, -1], pb[9:14, 0]), (a, b, "pierre traversante")
             report.append({"left_or_top": entries[a][0], "right_or_bottom": entries[b][0], "horizontal": "OK", "vertical": "OK"})
     for v, im in enumerate(images):
         assert im.size == (16, 16) and im.getextrema()[3] == (255, 255)
-        # Mousse et racines peuvent couvrir un joint, une fissure le creuser.
+        # Moss and roots may cover a joint, a crack may dig into it.
         assert np.all(fields[v].h[7, fields[v].mat[7] == "stone"] <= 0)
         assert np.all(fields[v].h[15, fields[v].mat[15] == "stone"] == 0)
         assert np.all(fields[v].h[1:6, 15] == 0)
         assert np.all(fields[v].h[9:14, 7][fields[v].mat[9:14, 7] == "stone"] <= 0)
         assert len(np.unique(np.array(im).reshape(-1, 4), axis=0)) > 12, "Le grain doit etre visible dans les PNG"
         if entries[v][0].startswith("R"):
-            # Un chemin continu de pixels de racine doit relier le haut au bas.
+            # A continuous path of root pixels must link the top to the bottom.
             vein = fields[v].mat == "vein"
             pending, seen = [(0, 7)], set()
             while pending:
@@ -141,8 +141,8 @@ def review():
                 stacks.paste(enlarged(wall(images, layout), 5), (x, y + 30))
         stacks.save(out / "root-stacks.png")
 
-    # Chaque case contient a/b au-dessus de b/a : les deux sens de raccord
-    # horizontal et vertical sont visibles, sans traits sur les coutures.
+    # Each cell contains a/b above b/a: both horizontal and vertical
+    # join directions are visible, without lines on the seams.
     sheet = Image.new("RGB", (count * 240, count * 260), "#242424")
     draw = ImageDraw.Draw(sheet)
     for a in range(count):

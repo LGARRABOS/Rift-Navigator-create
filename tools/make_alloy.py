@@ -1,5 +1,5 @@
-# Ressources de l'alliage de faille (AlloyContent) : textures, modeles, tags, recettes, langues.
-# Textures sources : blockbench/alloy (alliage.py). Lancer depuis la racine : python -I tools/make_alloy.py
+# Resources of the rift alloy (AlloyContent): textures, models, tags, recipes, languages.
+# Source textures: blockbench/alloy (alliage.py). Run from the root: python -I tools/make_alloy.py
 import json
 import shutil
 import sys
@@ -42,7 +42,7 @@ def recipes():
 
 
 def lang():
-    for file in ("fr_fr", "en_us"):  # noms en anglais dans toutes les langues, comme le reste de la dimension
+    for file in ("fr_fr", "en_us"):  # names in English in all languages, like the rest of the dimension
         path = ASSETS / f"lang/{file}.json"
         obj = json.loads(path.read_text(encoding="utf-8"))
         obj.update({f"item.{NS}.{k}": v for k, v in ITEMS.items()})

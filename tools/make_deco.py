@@ -1,5 +1,5 @@
-# Ressources de la gamme decorative (DecoContent) : textures, blockstates, modeles, butin, tags, recettes, langues.
-# Textures sources : blockbench/deco/textures (blockbench/deco/deco.py). Lancer depuis la racine : python -I tools/make_deco.py
+# Resources of the decorative range (DecoContent): textures, blockstates, models, loot, tags, recipes, languages.
+# Source textures: blockbench/deco/textures (blockbench/deco/deco.py). Run from the root: python -I tools/make_deco.py
 import json
 import shutil
 from pathlib import Path
@@ -26,14 +26,14 @@ def textures():
     dst = ASSETS / "textures/block"
     for png in SRC_TEX.glob("*.png"):
         shutil.copy(png, dst / png.name)
-    # bord des vitres : bande de laiton
+    # edge of the panes: brass band
     edge = Image.open(SRC_TEX / "rift_glass.png").convert("RGBA").copy()
     brass = [(0x9e, 0x69, 0x47, 255), (0xf7, 0xcb, 0x6c, 255), (0xff, 0xeb, 0x8c, 255), (0xce, 0xa0, 0x5a, 255)]
     for y in range(16):
         for x in range(16):
             edge.putpixel((x, y), brass[(x + y // 4) % 4] if 6 <= x <= 9 else (0, 0, 0, 0))
     edge.save(dst / "rift_glass_pane_top.png")
-    # bloc de cristal : reflet qui balaie la diagonale (16 images, comme le minerai)
+    # crystal block: highlight sweeping the diagonal (16 frames, like the ore)
     base = Image.open(SRC_TEX / "rift_crystal_block.png").convert("RGBA")
     frames = Image.new("RGBA", (16, 16 * 16))
     for f in range(16):
@@ -50,7 +50,7 @@ def textures():
     frames.save(dst / "rift_crystal_block.png")
     (dst / "rift_crystal_block.png.mcmeta").write_text(json.dumps({"animation": {"frametime": 3}}, indent=2) + "\n", newline="\n")
 
-# ------------------------------------------------------------------ modeles
+# ------------------------------------------------------------------ models
 FACES = ("north", "south", "east", "west", "up", "down")
 
 def uv_for(face, frm, to):
@@ -80,7 +80,7 @@ def model(name, obj):
     write(ASSETS / f"models/block/{name}.json", obj)
 
 def overlay_model(name, tex, gtex, top=None, gtop=None, glow_faces=FACES, base_glow=False):
-    """Bloc plein + calque lumineux (gonfle de 0,01) en cutout."""
+    """Full block + glowing layer (inflated by 0.01) in cutout."""
     t = {"side": b(tex), "particle": b(tex), "glow": b(gtex)}
     if top:
         t["end"] = b(top)
@@ -202,7 +202,7 @@ def lantern(name):
     item(name)
 
 def models_and_states():
-    # Pierre de faille
+    # Riftstone
     for base, slab, stairs, wall in (
             ("riftstone", "riftstone_slab", "riftstone_stairs", "riftstone_wall"),
             ("polished_riftstone", "polished_riftstone_slab", "polished_riftstone_stairs", None),
@@ -222,7 +222,7 @@ def models_and_states():
     pillar_states("riftstone_pillar")
     overlay_model("veined_riftstone_bricks", "veined_riftstone_bricks", "veined_riftstone_bricks_glow")
     cube_block("veined_riftstone_bricks")
-    # Laiton
+    # Brass
     model("brass_hull_plating", simple("brass_hull_plating", "cube_all", all="brass_hull_plating"))
     cube_block("brass_hull_plating")
     slab_block("brass_hull_plating_slab", "brass_hull_plating", "brass_hull_plating")
@@ -236,7 +236,7 @@ def models_and_states():
     model("brass_grate", m)
     cube_block("brass_grate")
     slab_block("brass_grate_slab", "brass_grate", "brass_grate", render_type="minecraft:cutout")
-    # Cristal et lumiere
+    # Crystal and light
     model("rift_crystal_block", {"parent": "block/block", "textures": {"all": b("rift_crystal_block"),
                                  "particle": b("rift_crystal_block")},
                                  "elements": [element((0, 0, 0), (16, 16, 16), "#all", glow=True)]})
@@ -252,7 +252,7 @@ def models_and_states():
     item("rift_lamp")
     lantern("rift_lantern")
 
-# ------------------------------------------------------------------ donnees
+# ------------------------------------------------------------------ data
 SLABS = ["riftstone_slab", "polished_riftstone_slab", "riftstone_brick_slab", "small_riftstone_brick_slab",
          "brass_hull_plating_slab", "brass_grate_slab"]
 STAIRS = ["riftstone_stairs", "polished_riftstone_stairs", "riftstone_brick_stairs", "small_riftstone_brick_stairs",
@@ -333,7 +333,7 @@ def recipes():
            ["riftstone", "polished_riftstone"])
     family("small_riftstone_bricks", "small_riftstone_brick_slab", "small_riftstone_brick_stairs",
            "small_riftstone_brick_wall", ["riftstone", "polished_riftstone", "riftstone_bricks"])
-    # Laiton
+    # Brass
     shaped("brass_hull_plating", "brass_hull_plating", 4, ["XX", "XX"], {"X": "#c:plates/brass"})
     family("brass_hull_plating", "brass_hull_plating_slab", "brass_hull_plating_stairs", None, [])
     shapeless("engraved_brass", "engraved_brass", 1, ["brass_hull_plating", "rift_dust"])
@@ -341,7 +341,7 @@ def recipes():
     shaped("brass_grate", "brass_grate", 4, ["S S", " S ", "S S"], {"S": "#c:plates/brass"})
     shaped("brass_grate_slab", "brass_grate_slab", 6, ["XXX"], {"X": "brass_grate"})
     cut("brass_grate", "brass_grate_slab", 2)
-    # Cristal et lumiere
+    # Crystal and light
     shaped("rift_crystal_block", "rift_crystal_block", 1, ["DD", "DD"], {"D": "rift_dust"})
     shaped("rift_glass", "rift_glass", 4, ["NGN", "GDG", "NGN"],
            {"N": "#c:nuggets/brass", "G": "#c:glass_blocks/colorless", "D": "rift_dust"})

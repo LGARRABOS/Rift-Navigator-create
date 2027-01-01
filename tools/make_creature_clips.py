@@ -1,23 +1,23 @@
-"""Exporte les clips des .bbmodel de blockbench/creatures vers assets/therift/animations/creature/<id>.json, lus en jeu par
-client/CreatureClips (au premier rendu, et de nouveau après F3+T : une retouche dans Blockbench se voit sans relancer le jeu).
+"""Exports the clips of the .bbmodel files of blockbench/creatures to assets/therift/animations/creature/<id>.json, read in game by
+client/CreatureClips (at the first render, and again after F3+T: a touch-up in Blockbench shows without restarting the game).
 
-    python3 tools/make_creature_clips.py [créature ...]     (sans nom : toutes celles de CREATURES)
+    python3 tools/make_creature_clips.py [creature ...]     (without a name: all those of CREATURES)
 
-Les .bbmodel sont la source (règle de Luc : Blockbench est l'outil de référence). Repère de Blockbench 5 : rotations X et Y
-de signe opposé au jeu, position X aussi ; la position Y est inversée en jeu par KeyframeAnimations.posVec. Le JSON garde
-les valeurs du jeu (degrés, pixels, échelle), une ligne par image clé : [temps en s, x, y, z, 0 linéaire / 1 catmullrom].
+The .bbmodel files are the source (Luc's rule: Blockbench is the reference tool). Blockbench 5 frame: X and Y rotations
+of opposite sign to the game, X position too; the Y position is inverted in game by KeyframeAnimations.posVec. The JSON keeps
+the game's values (degrees, pixels, scale), one line per keyframe: [time in s, x, y, z, 0 linear / 1 catmullrom].
 """
 import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from blockbench_ik import bake_model  # noqa: E402  (cinématique inverse de Blockbench, outil de Thibaud)
+from blockbench_ik import bake_model  # noqa: E402  (Blockbench's inverse kinematics, Thibaud's tool)
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'blockbench', 'creatures')
 OUT = os.path.join(ROOT, 'src/main/resources/assets/therift/animations/creature')
-# Créatures dont le jeu joue les clips (client/CreatureAnimations et client/ReefDungeonClient).
+# Creatures whose clips the game plays (client/CreatureAnimations and client/ReefDungeonClient).
 CREATURES = ['sky_whale', 'rift_gleaner', 'cloud_bird', 'crystal_turtle', 'rift_fish', 'rift_firefly', 'prism_moth',
              'isle_glider', 'rift_ray', 'petrified_sentinel', 'crystal_bramble', 'bark_larva', 'shard_swarm',
              'prismatic_strider', 'crystal_shooter', 'void_jelly', 'torn_shade',
@@ -39,7 +39,7 @@ def r(v):
 def export(name):
     with open(os.path.join(SRC, name + '.bbmodel'), encoding='utf8') as fh:
         m = json.load(fh)
-    # Contrôles de cinématique inverse : Blockbench calcule les rotations des os de la chaîne, absentes du fichier.
+    # Inverse kinematics controls: Blockbench computes the rotations of the chain's bones, absent from the file.
     m = bake_model(m)
     if int(m.get('meta', {}).get('format_version', '4').split('.')[0]) < 5:
         raise ValueError(f'{name} : format Blockbench < 5, repère non géré')
@@ -65,11 +65,12 @@ def export(name):
                         x = -x
                     smooth = 1 if k.get('interpolation') in ('catmullrom', 'bezier') else 0
                     rows.append([r(num(k['time'])), r(x), r(y), r(z), smooth])
-                # Blockbench lisse un segment si l'une de ses deux clés est en Catmull-Rom ; Minecraft regarde la clé d'arrivée seulement.
+                # Blockbench smooths a segment if one of its two keys is Catmull-Rom; Minecraft looks only at the arrival
+                # key.
                 rows = [row[:4] + [int(row[4] or (i > 0 and rows[i - 1][4]))] for i, row in enumerate(rows)]
                 if loop and len(rows) >= 3 and rows[0][1:4] == rows[-1][1:4]:
-                    # Blockbench, dans un clip en boucle, prend les voisines d'un bord à l'autre bout ; Minecraft garde le bord.
-                    # Deux clés hors du clip (jamais atteintes) donnent ces voisines au jeu : même courbe que dans Blockbench.
+                    # Blockbench, in a looping clip, takes the neighbours of one edge at the other end; Minecraft keeps the edge.
+                    # Two keys outside the clip (never reached) give these neighbours to the game: same curve as in Blockbench.
                     rows = [[r(rows[0][0] - (rows[-1][0] - rows[-2][0]))] + rows[-2][1:]] + rows \
                         + [[r(rows[-1][0] + (rows[1][0] - rows[0][0]))] + rows[1][1:]]
                 if rows:

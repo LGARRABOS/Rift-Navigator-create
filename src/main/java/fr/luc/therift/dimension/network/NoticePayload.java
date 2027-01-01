@@ -11,14 +11,14 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Serveur vers client : un message du donjon, sur sa plaque ({@code client/NoticeOverlay}). Luc ne veut plus du texte blanc de Minecraft
- * (26 decembre 2026). Jamais une consigne de combat : une attaque s'annonce dans l'arene ({@link ZonePayload}).
+ * Server to client: a message from the dungeon, on its plaque ({@code client/NoticeOverlay}). Luc no longer wants Minecraft's white text
+ * (26 December 2026). Never a combat instruction: an attack is announced in the arena ({@link ZonePayload}).
  */
 public record NoticePayload(Component text) implements CustomPacketPayload {
     public static final Type<NoticePayload> TYPE = new Type<>(TheRift.id("notice"));
     public static final StreamCodec<RegistryFriendlyByteBuf, NoticePayload> CODEC = ComponentSerialization.TRUSTED_STREAM_CODEC.map(NoticePayload::new, NoticePayload::text);
 
-    /** Cle sans {@code message.therift.}. */
+    /** Key without {@code message.therift.}. */
     public static void show(Player player, String key, Object... args) {
         show(player, Component.translatable("message.therift." + key, args));
     }

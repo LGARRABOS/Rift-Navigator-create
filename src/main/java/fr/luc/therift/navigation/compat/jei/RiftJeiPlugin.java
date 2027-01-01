@@ -30,13 +30,12 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * Compat JEI (optionnelle). JEI trouve ce plugin seul grace a l'annotation, et seulement s'il est installe : aucune
- * autre classe du mod ne reference JEI.
- * <p>
- * JEI affiche deja les recettes de l'etabli (sauf les speciales) et Create les siennes (concassage, melange,
- * fabrication mecanique, assemblage sequence). Ce plugin ajoute ce qui manque : le chargeur de cellules, un exemple
- * de copie de cle d'ancre (recette speciale, que JEI ignore), des pages d'information pour les objets dont l'usage
- * n'est pas evident, et masque les objets {@code incomplete_*} de l'assemblage sequence.
+ * JEI compat (optional). JEI finds this plugin by itself thanks to the annotation, and only if it is installed: no
+ * other class of the mod references JEI.
+ * <p> JEI already shows the crafting table recipes (except special ones) and Create its own (crushing, mixing,
+ * mechanical crafting, sequenced assembly). This plugin adds what is missing: the cell charger, an example of copying
+ * an anchor key (special recipe, which JEI ignores), information pages for items whose use is not obvious, and hides
+ * the {@code incomplete_*} items of sequenced assembly.
  */
 @JeiPlugin
 public class RiftJeiPlugin implements IModPlugin {
@@ -67,8 +66,8 @@ public class RiftJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
-        // Les objets inacheves n'existent qu'au milieu d'un assemblage sequence : Create les montre dans ses
-        // recettes, inutile de les voir dans la liste.
+        // Unfinished items exist only in the middle of a sequenced assembly: Create shows them in its recipes, no need
+        // to see them in the list.
         final List<ItemStack> hidden = Stream.of(RiftContent.INCOMPLETE_RIFT_CELL, RiftContent.INCOMPLETE_RIFT_CELL_REINFORCED,
                         RiftContent.INCOMPLETE_RIFT_GENERATOR, RiftContent.INCOMPLETE_ANCHOR, RiftContent.INCOMPLETE_EMITTER)
                 .map(item -> new ItemStack(item.get()))
@@ -77,8 +76,8 @@ public class RiftJeiPlugin implements IModPlugin {
     }
 
     /**
-     * Exemple de la copie de cle : une cle gravee + deux vierges = deux cles gravees (la cle d'origine reste dans la
-     * grille, ce que dit la page d'information de la cle). Recette affichee seulement, jamais enregistree dans le jeu.
+     * Example of copying a key: an engraved key + two blank ones = two engraved keys (the original key stays in the
+     * grid, as the key's information page says). Recipe only displayed, never registered in the game.
      */
     private static RecipeHolder<CraftingRecipe> keyCopyExample() {
         final ItemStack engraved = new ItemStack(RiftContent.ANCHOR_KEY.get());

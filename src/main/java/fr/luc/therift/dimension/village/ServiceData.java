@@ -17,12 +17,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Ce que le monde retient des services du village. Un cycle = une phase calme et une phase sombre ; -1 : jamais. */
+/** What the world remembers of the village services. One cycle = a calm phase and a dark phase; -1: never. */
 final class ServiceData extends SavedData {
     private static final String FILE = "therift_village";
     static final long NEVER = -1;
 
-    /** Objet laisse a l'etabli par un joueur ; {@code part} : fraction de point deja reparee. */
+    /** Item left on the workbench by a player; {@code part}: fraction of a point already repaired. */
     static final class Repair {
         final ItemStack stack;
         double part;
@@ -33,18 +33,18 @@ final class ServiceData extends SavedData {
         }
     }
 
-    /** La ville est batie dans ce monde. */
+    /** The town is built in this world. */
     boolean built;
-    /** Dernier cycle ou les caisses ont ete videes. */
+    /** Last cycle when the crates were emptied. */
     long crates = NEVER;
-    /** Dernier cycle ou la pile de bois a ete prise. */
+    /** Last cycle when the wood pile was taken. */
     long timber = NEVER;
     long offers = NEVER;
     int[] uses = {};
     final Map<String, Long> veins = new HashMap<>();
     final List<String> pot = new ArrayList<>();
     final Map<UUID, Repair> repairs = new HashMap<>();
-    /** Troncons des ruines deja vues par quelqu'un, et celle que montre la lunette. */
+    /** Chunks of the ruins already seen by someone, and the one the spyglass shows. */
     final Set<Long> found = new HashSet<>();
     long ruin = NEVER;
 

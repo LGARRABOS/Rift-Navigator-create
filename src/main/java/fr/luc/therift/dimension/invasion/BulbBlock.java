@@ -5,7 +5,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-/** Bulbe au bout d'une pousse ({@link Growths}) : la lumiere d'un quartier pris, a la couleur de celui qui le tient. */
+/**
+ * Bulb at the end of a growth ({@link Growths}): the light of a captured quarter, in the colour of whoever holds it.
+ */
 public class BulbBlock extends Block {
     public static final MapCodec<BulbBlock> CODEC = simpleCodec(BulbBlock::new);
 

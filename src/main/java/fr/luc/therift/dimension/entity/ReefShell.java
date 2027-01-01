@@ -16,7 +16,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Coquille vide, a briser : petite, les crabes s'y soignent ; grande, l'Ermite des lagons vient la remettre. */
+/** Empty shell, to be broken: small, crabs heal in it; large, the Lagoon Hermit comes to put it back on. */
 public final class ReefShell extends RiftMonster {
     private static final EntityDataAccessor<Boolean> LARGE = SynchedEntityData.defineId(ReefShell.class, EntityDataSerializers.BOOLEAN);
     private static final double SMALL_HEALTH = 16, LARGE_HEALTH = 70;

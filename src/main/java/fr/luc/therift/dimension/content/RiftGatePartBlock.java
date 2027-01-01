@@ -20,10 +20,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Bloc oriente de la porte de faille (modeles du fil Blockbench, decrits face au nord) : pilier lumineux, cle de voute,
- * coin d'arche (en escalier ; {@link #MIRRORED} pour le coin droit, tourne d'un demi-tour) et socle d'energie.
- * {@link #POWERED} : porte reparee et alimentee (modeles {@code _active}). La reparation, l'alimentation et le voyage
- * entre les portes visitees viendront plus tard.
+ * Oriented block of the rift gate (models of the Blockbench thread, described facing north): glowing pillar, keystone,
+ * arch corner (stepped; {@link #MIRRORED} for the right corner, turned by half a turn) and energy base. {@link
+ * #POWERED}: gate repaired and powered ({@code _active} models). Repair, power and travel between visited gates will
+ * come later.
  */
 public class RiftGatePartBlock extends HorizontalDirectionalBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -55,7 +55,7 @@ public class RiftGatePartBlock extends HorizontalDirectionalBlock {
         return kind;
     }
 
-    /** Boites decrites face au nord, tournees comme le blockstate (y = 90 pour l'est, etc.). */
+    /** Boxes described facing north, turned like the blockstate (y = 90 for east, etc.). */
     private static VoxelShape shape(double[][] boxes, Direction facing) {
         VoxelShape out = Shapes.empty();
         for (double[] b : boxes) {

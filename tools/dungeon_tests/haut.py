@@ -1,4 +1,4 @@
-"""Carte des hauteurs du sol autour d'un donjon et plus grandes marches. usage: haut.py monde cx cz -> haut.png"""
+"""Map of the ground heights around a dungeon and largest steps. usage: haut.py world cx cz -> haut.png"""
 import sys,re,collections
 src=open('C:/Users/garra/work/rift-donjons/extrait.py',encoding='utf8').read()
 head=src[:src.index('vol=array')]

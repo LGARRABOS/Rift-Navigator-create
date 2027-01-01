@@ -8,21 +8,20 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Serveur vers client : yeux qui gardent les iles fermees autour du joueur ({@code rift/BiomeGaze}). Le contour de chaque ile est donne en
- * clair ; sa graine, qui trahirait celle du monde, reste au serveur.
- *
- * @param freed biome qui vient de s'ouvrir (la scene de l'oeil qui se ferme), ou une chaine vide
+ * Server to client: eyes guarding the closed islands around the player ({@code rift/BiomeGaze}). The outline of each island is given
+ * openly; its seed, which would betray that of the world, stays on the server.
+ * @param freed biome that has just opened (the scene of the closing eye), or an empty string
  */
 public record GazeEyesPayload(List<Eye> eyes, String freed) implements CustomPacketPayload {
     public static final Type<GazeEyesPayload> TYPE = new Type<>(TheRift.id("gaze_eyes"));
 
-    /** Une ile : centre, rayon, contour. */
+    /** An island: centre, radius, outline. */
     public record Eye(int x, int z, double radius, GiantIslands.Shape shape) {
         public static Eye of(GiantIslands.Island island) {
             return new Eye(island.x(), island.z(), island.radius(), island.shape());
         }
 
-        /** Blocs depuis la limite du biome, negatif dehors. */
+        /** Blocks from the boundary of the biome, negative outside. */
         public double depth(double px, double pz) {
             return (GiantIslands.contour(px - x, pz - z, radius, shape) - GiantIslands.BORDER) * radius;
         }

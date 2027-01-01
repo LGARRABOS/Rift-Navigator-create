@@ -1,4 +1,4 @@
-"""Piste A, « Le territoire avance » : lourde, re mineur, 96 a la noire."""
+"""Track A, "The territory advances": heavy, D minor, crotchet = 96."""
 from moteur import *
 s=Score(96)
 CH={'Dm':(38,41,45),'Bb':(34,38,41),'F':(41,45,48),'Eb':(39,43,46),'A':(33,37,40),'Gm':(43,46,50),'D':(38,42,45)}
@@ -35,7 +35,7 @@ def alerte(o,name='al'):
     s.section(name,o)
     s.fx(0,drone,(26,38),30.,.15,1.0,260); s.note('cloche',0,4,38,80); s.note('gc',0,2,40,70); s.fx(0,boom,.8)
     crystals(1,5,50,1)
-    for b in range(4,48,4): # battement qui se rapproche
+    for b in range(4,48,4): # beat coming closer
         for q in ([0,.5] if b<16 else [0,.5,2,2.5]): s.note('gc',b+q,1,40,45+b if q%1==0 else 30+b*.8)
         s.fx(b,boom,min(1,.4+b/60))
     s.curve('ooh',8,32,30,90); s.note('ooh',8,12,(50,57),80); s.note('ooh',20,12,(51,58),80)
@@ -50,18 +50,18 @@ def alerte(o,name='al'):
 def boucle(o,name='bo'):
     s.section(name,o)
     for p in('vc','cb','vla'): s.curve(p,0,128,100,100)
-    # 1. la marche
+    # 1. the march
     s.fx(0,crash,1.); s.note('kit',0,3,49,70)
     for i,ch in enumerate(PROG):
         osti(i*4,ch,72); drums(i*4,92,fill=i in(3,7))
     for b,k in((0,(38,50)),(8,(34,46)),(16,(38,50)),(20,(39,51)),(24,(33,45))): pad('tbn',b,3.6,k,50,112)
     for b,k in((4,(57,63)),(12,(57,60)),(20,(58,63)),(28,(57,62))): pad('cor',b+2,1.9,k,60,108)
-    # 2. le theme aux cors
+    # 2. the theme on the horns
     for i,ch in enumerate(PROG):
         osti(32+i*4,ch,76,oct2=i>3); drums(32+i*4,98,full=i%2==1,fill=i in(3,7)); R,T,F=CH[ch]
         pad('aah',32+i*4,3.95,(R+24,F+12) if R<40 else (R+12,F+12),45,80); pad('tuba',32+i*4,3.6,R-12 if R>40 else R,60,95)
     theme('cor',32,0,100,112); theme('tbn',32,-12,80,80)
-    # 3. le creux : cristaux, choeur bas, tremolos
+    # 3. the lull: crystals, low choir, tremolos
     s.note('gc',64,2,40,100); s.fx(64,boom,1.1); s.fx(64,crash,.7); s.fx(64,drone,(26,38),20.,.7,.9,280)
     crystals(65,6,66,2)
     for i,(c,k) in enumerate(zip(('Dm','Dm','Eb','Eb','Gm','Gm','A','A'),((50,57),(50,57),(51,58),(51,58),(50,55),(50,55),(49,57),(49,57)))):
@@ -73,7 +73,7 @@ def boucle(o,name='bo'):
     s.curve('vlnT',80,96,20,118); s.note('vlnT',80,8,(74,79),85); s.note('vlnT',88,8,(73,81),95)
     for i in range(24): s.note('taiko',90+i/4,.3,50-(i//8)*2,42+2.6*i)
     s.fx(96-6.4,riser,4.,1.2)
-    # 4. l'assaut
+    # 4. the assault
     s.fx(96,crash,1.3); s.note('kit',96,3,57,90); s.fx(112,crash,.9)
     for i,ch in enumerate(TURN):
         b=96+i*4; osti(b,ch,84,oct2=True); drums(b,108,full=True,fill=i in(3,7)); R,T,F=CH[ch]; lo=R-12 if R>40 else R

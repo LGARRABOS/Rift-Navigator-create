@@ -24,9 +24,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Ecran de reglage d'une ancre au style de Create : nom dans un champ, hauteur d'ouverture et acces a la molette
- * (comme les reglages des blocs de Create), liste des vaisseaux autorises a cocher, validation dans le pied et
- * apercu 3D de l'ancre a droite.
+ * Settings screen of an anchor in the style of Create: name in a field, opening height and access with the scroll wheel
+ * (like the settings of Create blocks), list of allowed ships to tick, validation in the footer and 3D preview of the
+ * anchor on the right.
  */
 public class AnchorScreen extends AbstractSimiScreen {
 
@@ -83,7 +83,7 @@ public class AnchorScreen extends AbstractSimiScreen {
         cancel.setToolTip(Component.translatable("gui.cancel"));
         addRenderableWidget(cancel);
         if (view.rescue()) {
-            // Naufrages dans The Rift : faille a pied pour aller les aider, ouverte a tous.
+            // Shipwrecks in The Rift: rift on foot to go and help them, open to all.
             final IconButton rescue = new IconButton(x + WIDTH - 72, y + FOOTER_Y + 4, AllIcons.I_TARGET);
             rescue.withCallback(() -> {
                 PacketDistributor.sendToServer(new fr.luc.therift.navigation.network.AnchorRescuePayload(view.pos()));
@@ -97,7 +97,7 @@ public class AnchorScreen extends AbstractSimiScreen {
             return;
         }
 
-        // Nom : champ de texte sans bordure pose sur un champ de Create.
+        // Name: borderless text field laid on a Create field.
         final EditBox nameBox = new EditBox(font, x + PAD + 4, y + NAME_Y + 4, WIDTH - 2 * PAD - 8, 10,
                 Component.translatable("gui.therift.anchor.name"));
         nameBox.setBordered(false);
@@ -107,7 +107,7 @@ public class AnchorScreen extends AbstractSimiScreen {
         nameBox.setResponder(value -> name = value);
         addRenderableWidget(nameBox);
 
-        // Hauteur : molette, Maj pour aller de 10 en 10.
+        // Height: scroll wheel, Shift to go in steps of 10.
         final Label heightLabel = new Label(x + PAD + 4, y + HEIGHT_Y + 4, Component.empty()).withShadow();
         final ScrollInput height = new ScrollInput(x + PAD, y + HEIGHT_Y, WIDTH - 2 * PAD, 14)
                 .withRange(view.minHeight(), maxHeight() + 1)
@@ -121,7 +121,7 @@ public class AnchorScreen extends AbstractSimiScreen {
         addRenderableWidget(heightLabel);
         addRenderableWidget(height);
 
-        // Acces : public ou vaisseaux autorises.
+        // Access: public or allowed ships.
         final Label accessLabel = new Label(x + PAD + 4, y + ACCESS_Y + 4, Component.empty()).withShadow();
         final ScrollInput access = new SelectionScrollInput(x + PAD, y + ACCESS_Y, WIDTH - 2 * PAD, 14)
                 .forOptions(List.of(Component.translatable("gui.therift.anchor.access.public"),
@@ -170,7 +170,7 @@ public class AnchorScreen extends AbstractSimiScreen {
         onClose();
     }
 
-    // --- Rendu ---
+    // --- Rendering ---
 
     @Override
     protected void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
@@ -181,7 +181,7 @@ public class AnchorScreen extends AbstractSimiScreen {
         CreateStyle.rail(graphics, x + WIDTH - 9, y + CreateStyle.HEADER_H + 2, x + WIDTH - 3, y + FOOTER_Y - 2);
 
         if (!view.editable()) {
-            // Ancre d'un autre joueur, consultable seulement pour son entree de secours.
+            // Another player's anchor, which can only be consulted for its rescue entrance.
             CreateStyle.field(graphics, x + PAD, y + NAME_Y, x + WIDTH - PAD, y + NAME_Y + 16, false);
             graphics.drawString(font, view.name(), x + PAD + 4, y + NAME_Y + 4, CreateStyle.TEXT_ON_LIGHT, false);
             CreateStyle.inset(graphics, x + PAD, y + HEIGHT_Y + 4, x + WIDTH - PAD, y + HEIGHT_Y + 64);
@@ -248,7 +248,7 @@ public class AnchorScreen extends AbstractSimiScreen {
 
     @Override
     protected void renderWindowForeground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        // Infobulles des widgets de Create (molettes, boutons), comme dans ses propres ecrans.
+        // Tooltips of Create's widgets (scroll inputs, buttons), as in its own screens.
         for (Renderable renderable : renderables) {
             if (renderable instanceof AbstractSimiWidget widget && widget.isHovered()) {
                 final List<Component> tooltip = widget.getToolTip();

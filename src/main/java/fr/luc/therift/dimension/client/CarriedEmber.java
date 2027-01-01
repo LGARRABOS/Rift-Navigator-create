@@ -17,10 +17,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
-/** Braise portee dans le temple : une flamme dans la main, qui baisse puis fume. Elle suit la main, donc le client la dessine lui-meme. */
+/** Ember carried in the temple: a flame in the hand, which sinks then smokes. It follows the hand, so the client draws it itself. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class CarriedEmber {
-    /** Joueur vers {reste sur 100, ticks sans nouvelle}. */
+    /** Player to {what is left out of 100, ticks without news}. */
     private static final Map<Integer, int[]> EMBERS = new HashMap<>();
     private static final int SILENT = 12;
 
@@ -52,7 +52,7 @@ public final class CarriedEmber {
         });
     }
 
-    /** La flamme est dessinee sur le flambeau ; ici, les braises qu'il seme, et sa fumee quand il faiblit. */
+    /** The flame is drawn on the torch; here, the embers it scatters, and its smoke when it weakens. */
     private static void burn(Minecraft mc, Player player, int life) {
         final boolean own = player == mc.player && mc.options.getCameraType().isFirstPerson();
         if (own || player.tickCount % 3 != 0) {
@@ -67,7 +67,10 @@ public final class CarriedEmber {
         }
     }
 
-    /** Ce qui reste de la flamme : un fil de braise sous le viseur, qui se retire vers son milieu et bat a la fin. */
+    /**
+     * What is left of the flame: a thread of ember under the crosshair, shrinking towards its middle and pulsing at the
+     * end.
+     */
     @SubscribeEvent
     public static void hud(RenderGuiEvent.Post event) {
         final Minecraft mc = Minecraft.getInstance();

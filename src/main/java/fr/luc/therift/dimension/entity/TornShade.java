@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-/** Ombre dechiree : saute par de petites failles, toujours vers un sol plein, puis marque un temps avant de frapper. */
+/** Torn shade: jumps through small rifts, always to solid ground, then pauses before striking. */
 public class TornShade extends RiftMonster {
     private static final int REST = 80, SETTLE = 14;
     private static final double JUMP = 14;
@@ -60,7 +60,7 @@ public class TornShade extends RiftMonster {
         return hurt;
     }
 
-    /** Petit saut vers une place libre pres de la cible (ou dans sa direction, si elle est loin). */
+    /** Short jump to a free spot near the target (or in its direction, if it is far). */
     private boolean blink(LivingEntity target) {
         Vec3 toward = target.position().subtract(position());
         if (toward.length() > JUMP) {
@@ -87,7 +87,7 @@ public class TornShade extends RiftMonster {
         return false;
     }
 
-    /** Premiere case posee sur un bloc plein, six blocs plus bas au plus ; null au-dessus du vide ou d'un liquide. */
+    /** First cell resting on a solid block, at most six blocks lower; null above the void or a liquid. */
     @org.jetbrains.annotations.Nullable
     private BlockPos landing(BlockPos from) {
         if (!level().hasChunkAt(from)) {
@@ -106,7 +106,7 @@ public class TornShade extends RiftMonster {
         return null;
     }
 
-    /** Petite faille dessinee en particules : une fente verticale. */
+    /** Small rift drawn with particles: a vertical slit. */
     private void tear(Vec3 at) {
         final ServerLevel level = (ServerLevel) level();
         final DustParticleOptions dust = new DustParticleOptions(new Vector3f(0.55f, 0.25f, 0.95f), 1.4f);

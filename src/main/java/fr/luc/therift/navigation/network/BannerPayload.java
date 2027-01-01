@@ -8,7 +8,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Serveur vers client : annonce au milieu de l'ecran, pendant {@code ticks} (voir client/RiftBanner). */
+/** Server to client: announcement in the middle of the screen, for {@code ticks} (see client/RiftBanner). */
 public record BannerPayload(Component text, int ticks) implements CustomPacketPayload {
     public static final Type<BannerPayload> TYPE = new Type<>(TheRift.id("banner"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BannerPayload> CODEC = StreamCodec.composite(

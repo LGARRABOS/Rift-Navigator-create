@@ -1,12 +1,12 @@
-# Toile d'enveloppe de dirigeable
+# Canvas of the airship envelope
 
-Deux blocs pleins, meme texture sur les six faces, variantes tirees au hasard dans le blockstate (sans rotation : la couture verticale se suit d'un bloc a l'autre).
+Two full blocks, same texture on all six faces, variants drawn at random in the blockstate (without rotation: the vertical seam continues from one block to the next).
 
-| Bloc propose | Textures | Poids |
+| Proposed block | Textures | Weights |
 | --- | --- | --- |
-| `airship_canvas` (claire) | `airship_canvas_0`, `_1` | 1, 1 |
-| `worn_airship_canvas` (usee) | `worn_airship_canvas_0`, `_1` (salies), `_2` (dechiree), `_3` (rapiecee) | 6, 6, 1, 1 |
+| `airship_canvas` (light) | `airship_canvas_0`, `_1` | 1, 1 |
+| `worn_airship_canvas` (worn) | `worn_airship_canvas_0`, `_1` (soiled), `_2` (torn), `_3` (patched) | 6, 6, 1, 1 |
 
-16 x 16, opaques : la dechirure est peinte en sombre, le bloc n'a pas besoin de transparence.
-Pour un vrai trou dans la carcasse, retirer le bloc. Usee surtout en bas et au bord des trous, claire en haut.
-Script source : `blockbench/village/toile.py` (pas encore commite).
+16 x 16, opaque: the tear is painted dark, the block does not need transparency.
+For a real hole in the carcass, remove the block. Worn mostly at the bottom and at the edge of the holes, light at the top.
+Source script: `blockbench/village/toile.py` (not committed yet).

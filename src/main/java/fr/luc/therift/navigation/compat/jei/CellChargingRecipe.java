@@ -11,17 +11,15 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Recette affichee par JEI pour le chargeur de cellules : une cellule vide + la poussiere necessaire donnent une
- * cellule pleine. Ce n'est pas une vraie recette du jeu ; les valeurs viennent de la config {@code charger} au moment
- * ou JEI charge ses recettes.
- *
- * @param seconds  duree de la charge complete a 128 tr/min
- * @param stress   stress impose a 128 tr/min, en SU
+ * Recipe shown by JEI for the cell charger: an empty cell + the dust needed give a full cell. It is not a real recipe
+ * of the game; the values come from the config {@code charger} when JEI loads its recipes.
+ * @param seconds  time of a complete charge at 128 rpm
+ * @param stress   stress imposed at 128 rpm, in SU
  */
 public record CellChargingRecipe(ItemStack emptyCell, ItemStack dust, ItemStack fullCell, int units,
                                  double seconds, double stress) {
 
-    /** Vitesse de reference de la config ({@code charger.secondsPerUnit} est donne a 128 tr/min). */
+    /** Reference speed of the config ({@code charger.secondsPerUnit} is given at 128 rpm). */
     public static final int REFERENCE_RPM = 128;
 
     public static List<CellChargingRecipe> all() {
@@ -39,8 +37,8 @@ public record CellChargingRecipe(ItemStack emptyCell, ItemStack dust, ItemStack 
     }
 
     /**
-     * Config SERVER : chargee en solo et synchronisee par un serveur distant avant que JEI ne lise les recettes ;
-     * valeur par defaut si elle ne l'est pas encore.
+     * SERVER config: loaded in single player and synchronised by a remote server before JEI reads the recipes; default
+     * value if it is not loaded yet.
      */
     private static <T> T configOr(java.util.function.Supplier<T> value, T fallback) {
         try {

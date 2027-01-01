@@ -25,8 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Affichage du scan d'emplacement d'ancre pendant 10 secondes : contour fantome du portail d'arrivee
- * (vert si tout va bien, rouge sinon), ligne de l'ancre jusqu'au portail, et voyants en haut a gauche de l'ecran.
+ * Display of the scan of an anchor spot for 10 seconds: ghost outline of the arrival portal (green if all is well, red
+ * otherwise), line from the anchor to the portal, and indicators at the top left of the screen.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class AnchorScanClient {
@@ -61,7 +61,7 @@ public final class AnchorScanClient {
         return scan;
     }
 
-    // --- Contour fantome ---
+    // --- Ghost outline ---
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
@@ -88,13 +88,13 @@ public final class AnchorScanClient {
         final float r = ok ? 0.33f : 1.0f;
         final float g = ok ? 1.0f : 0.33f;
         final float b = ok ? 0.33f : 0.33f;
-        // Volume controle, plan d'ouverture et bloc de l'ancre.
+        // Checked volume, opening plane and block of the anchor.
         LevelRenderer.renderLineBox(pose, lines, new AABB(cx - half, cy - halfDepth, cz - half,
                 cx + half, cy + halfDepth, cz + half), r, g, b, 0.6f);
         LevelRenderer.renderLineBox(pose, lines, new AABB(cx - half, cy, cz - half, cx + half, cy + 0.05, cz + half),
                 0.82f, 0.49f, 1.0f, 1.0f);
         LevelRenderer.renderLineBox(pose, lines, new AABB(s.pos()), 0.82f, 0.49f, 1.0f, 1.0f);
-        // Colonne de l'ancre au portail.
+        // Column from the anchor to the portal.
         LevelRenderer.renderLineBox(pose, lines, new AABB(cx - 0.05, s.pos().getY() + 1, cz - 0.05,
                 cx + 0.05, cy, cz + 0.05), 0.82f, 0.49f, 1.0f, 1.0f);
         if (s.space() == AnchorScanPayload.SPACE_BLOCKED) {
@@ -104,7 +104,7 @@ public final class AnchorScanClient {
         pose.popPose();
     }
 
-    // --- Voyants ---
+    // --- Indicators ---
 
     @SubscribeEvent
     public static void registerLayers(RegisterGuiLayersEvent event) {

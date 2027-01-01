@@ -18,25 +18,28 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Cinematique de la grande porte (demande de Luc, 26 decembre 2026 : que tous les joueurs la voient s'ouvrir) : la camera de chaque joueur du
- * donjon part du sceau, recule dans l'allee pendant que la porte se defait, puis passe le seuil vers le puits du Gardien.
+ * Cinematic of the great door (asked by Luc, 26 December 2026: that every player sees it open): the camera of each player in the dungeon
+ * starts at the seal, moves back along the aisle while the door comes apart, then crosses the threshold towards the Guardian's well.
  */
 final class DoorScene {
-    /** La porte commence a se defaire a ce tick, une fois l'image installee ; duree totale, puis retour au joueur et une seconde de repit. */
+    /**
+     * The door starts coming apart at this tick, once the picture has settled; total duration, then return to the player and one second
+     * of respite.
+     */
     static final int OPENING = 44;
     private static final int LENGTH = 184, AFTER = 30;
 
     private DoorScene() {
     }
 
-    /** Joueurs concernes : dans le donjon, et assez pres pour que leur jeu connaisse la porte. */
+    /** Players concerned: in the dungeon, and close enough for their game to know about the door. */
     private static List<ServerPlayer> audience(ServerLevel level, DungeonSite site) {
         final ChunkPos door = new ChunkPos(site.toWorld(127, ForestDungeon.H2, 127));
         return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && DungeonRules.isInside(level, p.blockPosition())
                 && p.getChunkTrackingView().contains(door)).toList();
     }
 
-    /** Personne n'est deja pris par une scene : sinon il manquerait celle-ci. */
+    /** Nobody is already caught in a scene: otherwise they would miss this one. */
     static boolean ready(ServerLevel level, DungeonSite site) {
         return audience(level, site).stream().noneMatch(RiftVoice::listening);
     }
@@ -52,7 +55,7 @@ final class DoorScene {
         for (ServerPlayer player : audience) {
             Cinematic.send(player, new ScenePayload(keys, LENGTH), LENGTH + AFTER);
         }
-        // trop loin pour voir la porte : la plaque suffit
+        // too far to see the door: the plaque is enough
         for (ServerPlayer player : level.players()) {
             if (player.isAlive() && !player.isSpectator() && !audience.contains(player) && DungeonRules.isInside(level, player.blockPosition())) {
                 NoticePayload.show(player, "mechanism_open");
@@ -61,13 +64,16 @@ final class DoorScene {
         TheRift.LOGGER.info("Cinematique de la grande porte en {} {} : {} joueur(s)", site.cx(), site.cz(), audience.size());
     }
 
-    /** Etape du trajet ; {@code d} : distance devant la porte, {@code side} : ecart a l'axe, hauteurs au-dessus du sol du temple. */
+    /**
+     * Keyframe of the path; {@code d}: distance in front of the door, {@code side}: offset from the axis, heights above the
+     * temple floor.
+     */
     private static ScenePayload.Key key(DungeonSite site, int tick, double d, double side, double up, double lookD, double lookUp, float shake) {
         return new ScenePayload.Key(tick, point(site, d, side, up), point(site, lookD, 0, lookUp), shake);
     }
 
     static Vec3 point(DungeonSite site, double d, double side, double up) {
-        // centre du bloc du sceau, puis les deux axes locaux tournes comme le donjon
+        // centre of the seal block, then the two local axes turned like the dungeon
         final BlockPos seal = new BlockPos(127, ForestDungeon.H2, 127);
         final Vec3 origin = Vec3.atBottomCenterOf(site.toWorld(seal)), x = Vec3.atBottomCenterOf(site.toWorld(seal.east())).subtract(origin),
                 z = Vec3.atBottomCenterOf(site.toWorld(seal.south())).subtract(origin);
@@ -75,7 +81,7 @@ final class DoorScene {
         return origin.add(x.scale(-(d + side) * s)).add(z.scale((side - d) * s)).add(0, up, 0);
     }
 
-    /** Son entendu par ceux qui sont pres, et par tous les spectateurs de la scene. */
+    /** Sound heard by those nearby, and by every viewer of the scene. */
     static void sound(ServerLevel level, BlockPos at, SoundEvent sound, float volume, float pitch) {
         final double range = 16 * Math.max(1, volume);
         final long seed = level.random.nextLong();

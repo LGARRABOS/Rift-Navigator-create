@@ -10,11 +10,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Salle noyee (Luc, 30 decembre 2026 : « ultra facile ») : trois vannes, dans trois maisons eloignees. La premiere lance le temps ; si les deux
- * autres ne suivent pas, elles se relachent toutes. Trois temoins au-dessus de la grille, et trois anneaux sur le pilier du milieu, disent combien tiennent.
+ * Drowned room (Luc, 30 December 2026: "ultra easy"): three valves, in three distant houses. The first starts the clock; if the other two do not follow,
+ * they all release. Three indicators above the grate, and three rings on the middle pillar, tell how many are holding.
  */
 final class ReefDive {
-    /** De quoi relier les trois maisons en nageant bien et sans se tromper de porte, avec une poche d'air au passage. */
+    /**
+     * Enough to link the three houses by swimming well and without taking the wrong door, with one air pocket on the
+     * way.
+     */
     private static final int TIME = 640, TURNS = 3, LAST = 160;
 
     private static final class Dive {
@@ -69,7 +72,7 @@ final class ReefDive {
         }
         final long left = dive.until - level.getGameTime();
         final boolean over = left <= 0;
-        // le temps s'entend : un battement, plus presse a la fin
+        // time can be heard: a beat, more pressing at the end
         if (over || left % (left < LAST ? 8 : 20) == 0) {
             for (ServerPlayer player : level.players()) {
                 if (plan.wingOf(site.toLocal(player.blockPosition())) == 3) {
@@ -87,7 +90,7 @@ final class ReefDive {
         }
     }
 
-    /** Un temoin allume par vanne qui tient. */
+    /** One indicator lit per valve that holds. */
     static void lamps(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
         final Dive dive = DIVES.get(site);
         final int count = s.dive ? 3 : dive == null ? 0 : Integer.bitCount(dive.held);

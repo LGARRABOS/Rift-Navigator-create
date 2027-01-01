@@ -1,6 +1,6 @@
-# Ressources de la toile de dirigeable (VillageContent) : textures de blockbench/village, modeles, blockstates a variantes,
-# objets, butin, tags, recettes, noms. Le village lui-meme est pose par tools/make_island.js (tools/village).
-# Lancer depuis la racine : python -I tools/make_village.py
+# Resources of the airship canvas (VillageContent): textures of blockbench/village, models, blockstates with variants,
+# items, loot, tags, recipes, names. The village itself is placed by tools/make_island.js (tools/village).
+# Run from the root: python -I tools/make_village.py
 import json
 import shutil
 import sys
@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, bs, ids, item, table, write  # noqa: E402
 
 SRC = Path(__file__).resolve().parent.parent / "blockbench/village/textures"
-# bloc -> poids de chaque variante (sans rotation : la couture verticale doit se suivre), nom
+# block -> weight of each variant (no rotation: the vertical seam must follow on), name
 BLOCKS = {"airship_canvas": ((1, 1), "Airship Canvas"), "worn_airship_canvas": ((6, 6, 1, 1), "Worn Airship Canvas")}
 
 if __name__ == "__main__":

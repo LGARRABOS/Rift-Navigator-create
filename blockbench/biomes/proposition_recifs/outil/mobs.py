@@ -4,7 +4,7 @@ from bbent import *
 D=(18,14,26);W=(245,245,250)
 def eye(x,y,w=2,h=2):return[(x,y,w,h,D),(x,y,1,1,W)]
 M={}
-# 1. brouteur des marees : limace de mer en troupeau, branchies en panache
+# 1. tide grazer: sea slug in herds, plumed gills
 def grazer():
     m=Model('tide_grazer');A=(232,176,120);AL=(250,214,168);B=(196,84,120);T=(60,190,190);TL=(150,245,235)
     b=m.bone('body',(0,6,0))
@@ -20,7 +20,7 @@ def grazer():
     for x in(-4,2):h.cube((x,10,-13),(2,5,2),B,name='horn',grad=(255,150,180),var=.04)
     h.cube((-6,2,-16),(12,2,2),AL,name='lip',var=.04)
     return m
-# 2. argentine d'air : petit poisson en banc
+# 2. air minnow: small schooling fish
 def minnow():
     m=Model('air_minnow');S=(190,214,232);SL=(240,250,255);B=(96,130,190);C=(150,240,255)
     b=m.bone('body',(0,8,0));p=[(0,1,7,1,C,True)]
@@ -31,7 +31,7 @@ def minnow():
         f=b.bone('wing',(x,8,-2),(0,0,r));f.cube((x-5 if x<0 else x,8,-2),(5,0,4),C,name='wing',alpha=190,var=.04)
     t=b.bone('tail',(0,8,3));t.cube((0,5,3),(0,6,4),B,name='tail_fin',grad=C)
     return m
-# 3. tortue porte-corail
+# 3. coral-bearing turtle
 def turtle():
     m=Model('coralback_turtle');G=(88,128,118);GL=(140,178,152);SH=(150,104,70);SL=(206,160,104);R=(222,84,120);AM=(238,150,44);TU=(60,190,190)
     b=m.bone('body',(0,12,0))
@@ -56,7 +56,7 @@ def turtle():
         l=m.bone(n,(x+3,9,12));l.cube((x,0,9),(7,9,8),G,name=n,var=.06,speck=(GL,.2))
     t=m.bone('tail',(0,9,18));t.cube((-2,8,18),(4,4,7),G,var=.06)
     return m
-# 4. hippocampe des brumes
+# 4. mist seahorse
 def seahorse():
     m=Model('mist_seahorse');P=(168,120,220);PL=(224,190,250);PD=(112,70,176);Y=(250,206,110);C=(150,240,255)
     b=m.bone('body',(0,18,0),(-8,0,0))
@@ -74,7 +74,7 @@ def seahorse():
     t3=t2.bone('tail3',(0,1,1),(-60,0,0));t3.cube((-1,-5,-1),(3,7,4),PD,name='tail3',var=.05)
     t4=t3.bone('tail4',(0,-4,1),(-75,0,0));t4.cube((-1,-9,-1),(2,6,3),PD,name='tail4',var=.05)
     return m
-# 5. meduse lanterne
+# 5. lantern jellyfish
 def jelly():
     m=Model('lantern_jelly');A=(255,190,96);AL=(255,238,180);R=(240,120,120)
     b=m.bone('bell',(0,14,0))
@@ -84,7 +84,7 @@ def jelly():
     t=m.bone('tentacles',(0,10,0))
     for x,z,l in[(-4,-4,8),(3,-4,10),(-4,3,10),(3,3,7),(-1,-1,12),(-4,0,6),(3,-1,7),(0,-4,9),(-1,3,8)]:t.cube((x,10-l,z),(1,l,1),A,name='t',grad=R,glow=True,var=.05)
     return m
-# 6. murene de faille
+# 6. rift moray
 def moray():
     m=Model('rift_moray');G=(70,96,74);Y=(196,190,90);D2=(44,60,56);C=(160,255,210)
     def seg(par,n,z,w,h,l,ry):
@@ -96,7 +96,7 @@ def moray():
     for x in(-3,2):
         h.cube((x,1,-16),(1,2,1),W,name='tooth');h.cube((x,1,-13),(1,2,1),W,name='tooth')
     return m
-# 7. ange des recifs, trois robes
+# 7. reef angelfish, three coats
 def angel(k):
     P=[((250,196,60),(40,60,150),(120,230,255)),((240,96,130),(255,224,190),(255,170,110)),((60,190,190),(28,60,96),(220,255,170))][k]
     m=Model('reef_angelfish_%d'%(k+1));a,s,c=P;b=m.bone('body',(0,7,0));st=[(1,0,1,8,s),(4,0,2,8,s)]

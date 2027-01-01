@@ -1,5 +1,5 @@
-"""Variantes de l'herbe de faille (retour de Luc du 21 décembre 2026 : le dessus ressemble au nylium distordu du Nether,
-« en moche »). Texture à brins fins comme l'herbe vanilla (bruit pixel + petits brins), au lieu de taches.
+"""Variants of the rift grass (Luc's feedback of 21 December 2026: the top looks like the Nether's warped nylium,
+"but ugly"). Texture with thin blades like vanilla grass (pixel noise + small blades), instead of patches.
 
 python3 -I -B blockbench/terrain/grass2.py -> variantes/<id>_top.png, <id>_side.png, planche_herbe_v2.png
 """
@@ -13,7 +13,7 @@ from blockmodel import Model, render, board
 OUT = os.path.join(HERE, 'variantes')
 DIRT = Image.open(os.path.join(HERE, 'textures', 'terre_de_faille.png')).convert('RGB')
 
-# id : (nom, 5 tons du plus sombre au plus clair, couleur des points, densité des points)
+# id: (name, 5 tones from darkest to lightest, colour of the dots, density of the dots)
 VARIANTS = {
     'a_crepuscule': ('Mousse de crépuscule', [(38, 66, 74), (52, 88, 92), (68, 110, 108), (88, 132, 124), (116, 158, 146)],
                      (196, 160, 255), 3),
@@ -29,13 +29,13 @@ VARIANTS = {
 def top(cols, dot, ndots, seed):
     r = np.random.default_rng(seed)
     f = r.normal(0, 1, (16, 16))
-    f += 0.35 * np.roll(f, 1, 0)                      # léger lien vertical : effet de brins
+    f += 0.35 * np.roll(f, 1, 0)                      # slight vertical link: blade effect
     idx = np.digitize(f, [-1.3, -0.45, 0.35, 1.15])
     t = np.array(cols, np.uint8)[idx]
-    for _ in range(14):                               # brins : 2 px clair au-dessus d'un sombre
+    for _ in range(14):                               # blades: 2 light px above a dark one
         x, y = r.integers(0, 16, 2)
         t[y, x] = cols[4]; t[(y + 1) % 16, x] = cols[3]; t[(y + 2) % 16, x] = cols[1]
-    for _ in range(ndots):                            # lueurs rares
+    for _ in range(ndots):                            # rare glows
         x, y = r.integers(0, 16, 2)
         t[y, x] = dot
     return t
@@ -49,7 +49,7 @@ def side(cols, seed):
         d = 3 + int(r.integers(0, 2)) + (1 if r.random() < 0.25 else 0)
         t[:d, x] = tp[:d, x]
         t[d - 1, x] = cols[0]
-        if r.random() < 0.18:                         # petite mèche qui pend
+        if r.random() < 0.18:                         # small hanging tuft
             t[d, x] = cols[1]
     return t
 

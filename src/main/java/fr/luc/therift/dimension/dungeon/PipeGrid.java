@@ -10,10 +10,9 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Grille de conduits a tourner (demande de Luc du 26 decembre 2026 : l'ancien trace, presque droit, se resolvait sans reflechir). Toutes
- * les cases sont des morceaux qui tournent ; un seul chemin tortueux relie l'entree a la sortie, les autres morceaux trompent.
- * N'importe quel trajet qui relie les deux convient, mais aucun n'est plus court que {@code least} cases.
- * Repere : a vers la sortie, b de cote ; bras 0 = +a, 1 = +b, 2 = -a, 3 = -b.
+ * Grid of conduits to turn (asked by Luc on 26 December 2026: the old path, almost straight, could be solved without thinking). Every
+ * cell is a piece that turns; a single winding path links the entrance to the exit, the other pieces mislead. Any route linking the two
+ * is fine, but none is shorter than {@code least} cells. Frame: a towards the exit, b sideways; arm 0 = +a, 1 = +b, 2 = -a, 3 = -b.
  */
 final class PipeGrid {
     private static final int STRAIGHT = 0b0101, ELBOW = 0b0011, TEE = 0b0111;
@@ -21,9 +20,9 @@ final class PipeGrid {
 
     final int width, height;
     private final int in, out;
-    /** Bras de chaque case, tels que poses au depart. */
+    /** Arms of each cell, as placed at the start. */
     final int[] start;
-    /** Un chemin possible, dans l'ordre, et les bras qu'il demande : pour les etincelles d'aide. */
+    /** One possible path, in order, and the arms it requires: for the help sparks. */
     private final int[] path, need;
 
     private PipeGrid(int width, int height, int in, int out, int[] start, int[] path, int[] need) {
@@ -59,7 +58,7 @@ final class PipeGrid {
                 continue;
             }
             final PipeGrid grid = new PipeGrid(width, height, in, out, kinds, way.stream().mapToInt(c -> c).toArray(), need);
-            // le courant ne passe presque pas au depart
+            // the current barely gets through at the start
             for (int tries = 0; tries < 60; tries++) {
                 for (int c = 0; c < kinds.length; c++) {
                     for (int n = random.nextInt(4); n > 0; n--) {
@@ -88,7 +87,7 @@ final class PipeGrid {
         return (arms << 1 | arms >> 3) & 15;
     }
 
-    /** Chemin au hasard, sans repasser, d'au moins {@code least} cases. */
+    /** Random path, never crossing itself, of at least {@code least} cells. */
     private static boolean walk(int width, int height, int at, int to, int least, RandomSource random, boolean[] seen, List<Integer> way, int[] budget) {
         if (seen[at] || --budget[0] < 0) {
             return false;
@@ -110,7 +109,7 @@ final class PipeGrid {
         return false;
     }
 
-    /** Longueur du trajet le plus court que permettent ces morceaux, une fois bien tournes. */
+    /** Length of the shortest route these pieces allow once properly turned. */
     private static int shortest(int width, int height, int in, int out, int[] kinds) {
         final int[] far = new int[kinds.length * 4];
         final ArrayDeque<Integer> todo = new ArrayDeque<>(List.of(in * width * 4 + 2));
@@ -139,7 +138,7 @@ final class PipeGrid {
         return 0;
     }
 
-    /** Cases ou le courant arrive depuis l'entree. */
+    /** Cells the current reaches from the entrance. */
     boolean[] flow(int[] arms) {
         final boolean[] lit = new boolean[arms.length];
         final ArrayDeque<Integer> todo = new ArrayDeque<>();
@@ -165,7 +164,7 @@ final class PipeGrid {
         return (arms[last] & 1) != 0 && flow(arms)[last];
     }
 
-    /** Prochain morceau a tourner sur le chemin prevu, ou -1. */
+    /** Next piece to turn on the planned path, or -1. */
     int next(int[] arms) {
         return Arrays.stream(path).filter(c -> (arms[c] & need[c]) != need[c]).findFirst().orElse(-1);
     }
@@ -174,7 +173,7 @@ final class PipeGrid {
         return path.length;
     }
 
-    /** Conduit aux bras voulus ; {@code along} : direction du monde de +a, {@code across} : celle de +b. */
+    /** Conduit with the wanted arms; {@code along}: world direction of +a, {@code across}: that of +b. */
     static BlockState pipe(BlockState conduit, int arms, Direction along, Direction across) {
         final Direction[] to = {along, across, along.getOpposite(), across.getOpposite()};
         for (int d = 0; d < 4; d++) {

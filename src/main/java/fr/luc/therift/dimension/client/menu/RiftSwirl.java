@@ -7,18 +7,18 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Faille de l'ecran titre, en gros pixels : meme fuseau que les vraies failles ({@code RiftShape}), dedans une spirale qui tourne. Une petite
- * image recalculee vingt fois par seconde ; la grande faille en fait environ 9 000 pixels.
+ * Rift of the title screen, in big pixels: same spindle as the real rifts ({@code RiftShape}), with a turning spiral inside. A small image
+ * recomputed twenty times per second; the large rift takes about 9,000 pixels.
  */
 final class RiftSwirl {
     private static final int BORDER = 0xFFECFF;
     final int width, height;
     private final ResourceLocation id;
     private final int[] palette;
-    /** Pour chaque pixel : 0 dehors, 1 dedans, 2 pres du bord, 3 bord. */
+    /** For each pixel: 0 outside, 1 inside, 2 near the edge, 3 edge. */
     private final byte[] zone;
     private final float[] turn, wind, near, cos, sin;
-    /** Bords gauche et droit de chaque ligne, depuis l'axe. */
+    /** Left and right edges of each row, from the axis. */
     final float[] left, right;
     private DynamicTexture texture;
     private long drawn = Long.MIN_VALUE;
@@ -31,7 +31,7 @@ final class RiftSwirl {
         left = new float[height];
         right = new float[height];
         for (int y = 0; y < height; y++) {
-            // bords reguliers : le contour dessine dans logo.png suit exactement cette forme
+            // regular edges: the outline drawn in logo.png follows exactly this shape
             final double v = (y + 0.5) / height * 2 - 1, half = profile(-v) * wide / 2, center = Math.sin(v * 2.1 + seed) * wide * 0.05;
             left[y] = (float) (center - half);
             right[y] = (float) (center + half);
@@ -68,7 +68,7 @@ final class RiftSwirl {
         return !inside(x - d, y) || !inside(x + d, y) || !inside(x, y - d) || !inside(x, y + d);
     }
 
-    /** Image a cet instant (secondes). */
+    /** Image at this moment (seconds). */
     ResourceLocation at(double seconds) {
         final long step = (long) (seconds * 20);
         if (texture == null) {

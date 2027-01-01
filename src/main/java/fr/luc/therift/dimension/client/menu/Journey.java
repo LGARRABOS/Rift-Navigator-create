@@ -20,22 +20,25 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
 
 /**
- * Contenu de l'ecran des succes : {@code assets/therift/journey.json}, ecrit par {@code tools/make_advancements.py}. Le serveur n'envoie a un
- * joueur que les succes proches de ceux qu'il a ; la carte, elle, les montre tous, donc le client garde sa propre liste.
+ * Content of the advancement screen: {@code assets/therift/journey.json}, written by {@code tools/make_advancements.py}. The server only
+ * sends a player the advancements close to those they have; the map shows them all, so the client keeps its own list.
  */
 final class Journey {
-    /** Ligne pointillee : ses points, un tous les quelques pixels. {@code from} est indispensable a {@code to}. */
+    /** Dotted line: its points, one every few pixels. {@code from} is required for {@code to}. */
     record Trail(Node from, Node to, List<Vec2> dots) {
     }
 
-    /** Lieu de la carte : son ile, sa plaque, la route qui y mene depuis le lieu d'avant, et sa page. {@code close} : largeur de l'ile sur sa page. */
+    /**
+     * Place on the map: its island, its plaque, the road leading there from the previous place, and its page. {@code close}: width of the island
+     * on its page.
+     */
     record Place(String id, String image, int x, int y, int w, Vec2 plate, int close, List<Vec2> road, Tab page) {
         boolean rift() {
             return image.equals("rift");
         }
     }
 
-    /** Theme d'un onglet sans carte : bandeau qui porte son nom et range ses succes. */
+    /** Theme of a tab without a map: a banner carrying its name and sorting its advancements. */
     record Band(String id, int y, int w, int h) {
     }
 
@@ -46,7 +49,7 @@ final class Journey {
         final boolean secret, main;
         final String group, band;
         final int x, y;
-        /** Rang dans l'atlas des icones, et dans l'ordre d'allumage. */
+        /** Rank in the icon atlas, and in the lighting order. */
         int rank;
 
         Node(JsonObject o) {
@@ -74,7 +77,7 @@ final class Journey {
         }
     }
 
-    /** Onglet, ou page d'un lieu. */
+    /** Tab, or page of a place. */
     static final class Tab {
         final String id;
         final List<Node> nodes = new ArrayList<>();
@@ -155,7 +158,7 @@ final class Journey {
         final List<Vec2> points = new ArrayList<>();
         points.add(new Vec2(from.x, from.y));
         if (from.y != to.y) {
-            // la ligne sort et arrive a plat
+            // the line leaves and arrives flat
             final float dx = to.x - from.x, dy = to.y - from.y;
             points.add(new Vec2(from.x + dx * 0.3f, from.y + dy * 0.1f));
             points.add(new Vec2(from.x + dx * 0.7f, from.y + dy * 0.9f));
@@ -174,7 +177,7 @@ final class Journey {
         }
     }
 
-    /** Courbe qui passe par tous ces points, puis un point tous les {@code step} pixels. */
+    /** Curve passing through all these points, then one point every {@code step} pixels. */
     private static List<Vec2> dots(List<Vec2> points, float step) {
         final List<Vec2> curve = new ArrayList<>(), out = new ArrayList<>();
         final int n = points.size();

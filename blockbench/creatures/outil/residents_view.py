@@ -1,4 +1,4 @@
-"""Aperçus des habitants, pose par pose, d'après le .bbmodel (cinématique inverse calculée comme pour le jeu). Sert aussi aux portraits de l'écran."""
+"""Previews of the residents, pose by pose, from the .bbmodel (inverse kinematics computed as for the game). Also used for the screen's portraits."""
 import base64
 import contextlib
 import io
@@ -15,7 +15,7 @@ import bbanim  # noqa: E402
 from bbent import FACE_GEOM, FACES, NORMALS, camera, face_rects  # noqa: E402
 from blockbench_ik import bake_model  # noqa: E402
 
-# os montrés par personne ; même table que client/ResidentClient
+# bones shown per person; same table as client/ResidentClient
 WEAR = {'varga': ('hat_captain', 'hair_tail', 'epaulettes', 'coat_tail'), 'holt': ('hat_knit', 'beard', 'moustache'), 'mira': ('hair_bun', 'apron', 'apron_low'),
         'ferren': ('hat_straw', 'hair_long', 'satchel'), 'vale': ('hat_sailor', 'moustache'), 'reed': ('bandana', 'coat_tail', 'satchel'), 'brant': ('goggles', 'hair_tail'), 'sorel': ('hat_sailor', 'beard', 'coat_tail'),
         'lowe': ('goggles', 'moustache'), 'winter': ('hat_knit', 'hair_long'), 'ashe': ('hat_straw', 'beard'), 'harrow': ('hair_tail', 'coat_tail', 'satchel'),
@@ -89,7 +89,7 @@ def sheet(cells, cols, size, back=(38, 24, 66)):
 
 
 def portrait(rig, tex, look):
-    """Tête et épaules sur fond violet, 96 x 96, pour l'écran et les paroles."""
+    """Head and shoulders on a violet background, 96 x 96, for the screen and the speech."""
     im = Image.new('RGBA', (96, 96))
     im.putdata([(int(58 - y * .3), int(38 - y * .22), int(100 - y * .5), 255) for y in range(96) for _ in range(96)])
     im.alpha_composite(shot(rig, tex, look, 'idle', 0, yaw=24, pitch=4, dist=46, target=(0, 26, 0), size=(96, 96)))

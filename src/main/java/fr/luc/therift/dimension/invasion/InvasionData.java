@@ -18,19 +18,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Ce que le monde retient des invasions : la derniere, les quartiers pris et les blocs a leur rendre. */
+/**
+ * What the world remembers of the invasions: the last one, the captured quarters and the blocks to give back to them.
+ */
 final class InvasionData extends SavedData {
     private static final String FILE = "therift_invasions";
 
-    /** Un quartier pris. */
+    /** A captured quarter. */
     static final class Hold {
         final Attacker attacker;
         final BlockPos graft;
-        /** Blocs d'origine, du premier pris au dernier. */
+        /** Original blocks, from the first taken to the last. */
         final LinkedHashMap<BlockPos, BlockState> originals = new LinkedHashMap<>();
-        /** La greffe est arrachee : les blocs reviennent. */
+        /** The graft is torn out: the blocks come back. */
         boolean freed;
-        /** Vie de la greffe, de 1 a 0. */
+        /** Health of the graft, from 1 to 0. */
         float life = 1;
 
         Hold(Attacker attacker, BlockPos graft) {
@@ -40,10 +42,10 @@ final class InvasionData extends SavedData {
     }
 
     final Map<String, Hold> held = new HashMap<>();
-    /** Heure du jeu de la derniere attaque, 0 avant la premiere ; attaques deja menees. */
+    /** Game time of the last attack, 0 before the first; attacks already carried out. */
     long last;
     int count;
-    /** Greffe d'une attaque en cours : a retirer si le serveur s'est arrete avant la fin. */
+    /** Graft of an attack in progress: to be removed if the server stopped before the end. */
     @Nullable
     BlockPos planted;
 

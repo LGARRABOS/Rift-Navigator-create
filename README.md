@@ -160,8 +160,8 @@ Test commands need permission level 4 and `debug.testCommands = true` in `therif
 | For | Read |
 | --- | --- |
 | Players | [Changelog](CHANGELOG.md) · [CC: Tweaked peripherals](docs/computercraft.md) |
-| Testers, in French | [Test server guide](docs/guide-testeurs/README.md) · [Test protocols](docs/tests-en-jeu.md) |
-| The curious, in French, with spoilers | [Design documents](docs/conception/README.md) |
+| Testers | [Test server guide](docs/guide-testeurs/README.md) (in French) · [Test protocols](docs/tests-en-jeu.md) |
+| The curious, with spoilers | [Design documents](docs/conception/README.md) |
 
 Found a bug? [Open an issue](https://github.com/The-Useless-Team/Rift-Navigator-create/issues) and attach `logs/latest.log`.
 English and French are both welcome.

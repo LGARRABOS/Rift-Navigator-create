@@ -6,7 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client vers serveur : bouton « faille de secours » de l'ecran d'une ancre. */
+/** Client to server: "rescue rift" button of an anchor's screen. */
 public record AnchorRescuePayload(BlockPos pos) implements CustomPacketPayload {
     public static final Type<AnchorRescuePayload> TYPE = new Type<>(TheRift.id("anchor_rescue"));
     public static final StreamCodec<FriendlyByteBuf, AnchorRescuePayload> CODEC =

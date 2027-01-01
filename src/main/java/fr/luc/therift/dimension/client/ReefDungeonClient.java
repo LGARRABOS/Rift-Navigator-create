@@ -36,12 +36,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Rendu et animations des creatures du donjon des recifs ({@link ReefDungeonModels}). */
+/** Rendering and animations of the reef dungeon's creatures ({@link ReefDungeonModels}). */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class ReefDungeonClient {
     private static final ModelLayerLocation HERMIT = layer("reef_hermit"), BARE = layer("reef_hermit_bare"), DEEP = layer("deep_hermit"), CRAB = layer("moss_crab"),
             JAR = layer("spitting_jar"), SHELL = layer("reef_shell"), SPEAR = layer("spear_fish"), URCHIN = layer("rolling_urchin");
-    /** Les modeles sont faits a une echelle commode ; tailles voulues : environ 9 et 13 blocs de haut. */
+    /** The models are made at a convenient scale; wanted sizes: about 9 and 13 blocks high. */
     private static final float SCALE = 1.4f, DEEP_SCALE = 2.2f;
 
     private ReefDungeonClient() {
@@ -88,7 +88,7 @@ public final class ReefDungeonClient {
         event.registerBlockEntityRenderer(ReefDungeonContent.GEAR_BE.get(), ReefGearRenderer::new);
     }
 
-    /** 0 au debut, 1 apres {@code ticks}, sans a-coup. */
+    /** 0 at the start, 1 after {@code ticks}, without a jolt. */
     private static float ease(float time, float from, float ticks) {
         final float t = Mth.clamp((time - from) / ticks, 0, 1);
         return t * t * (3 - 2 * t);
@@ -119,7 +119,9 @@ public final class ReefDungeonClient {
             root.getAllParts().forEach(ModelPart::resetPose);
         }
 
-        /** Joue le clip Blockbench {@code animation.<creature>.<clip>} (voir {@link CreatureClips}) a {@code ticks}. */
+        /**
+         * Plays the Blockbench clip {@code animation.<creature>.<clip>} (see {@link CreatureClips}) at {@code ticks}.
+         */
         void play(String creature, String clip, float ticks, float weight) {
             final var definition = CreatureClips.get(creature, clip);
             if (definition != null && weight > 0) {
@@ -130,12 +132,12 @@ public final class ReefDungeonClient {
 
     private static final org.joml.Vector3f CACHE = new org.joml.Vector3f();
 
-    // --- Les Ermites ---
+    // --- The Hermits ---
 
     private static final class HermitModel extends Model<HermitBoss> {
-        /** Clips du .bbmodel : reef_hermit, reef_hermit_bare ou reef_hermit_deep. */
+        /** Clips of the .bbmodel: reef_hermit, reef_hermit_bare or reef_hermit_deep. */
         private final String id;
-        /** Mourant : pas de voile rouge pendant toute la chute. */
+        /** Dying: no red veil during the whole fall. */
         private boolean dying;
 
         HermitModel(ModelPart root, String id) {
@@ -148,8 +150,8 @@ public final class ReefDungeonClient {
             super.renderToBuffer(stack, out, light, dying ? OverlayTexture.NO_OVERLAY : overlay, color);
         }
 
-        // Mouvements : clips faits dans Blockbench, un par action du serveur, joues depuis le debut de l'action.
-        // « idle » (antennes, souffle) toujours ; « waddle » (coquille, petits sauts) et « walk » (pattes) selon le pas.
+        // Movements: clips made in Blockbench, one per server action, played from the start of the action. "idle"
+        // (antennae, breath) always; "waddle" (shell, small hops) and "walk" (legs) depending on the step.
         @Override
         public void setupAnim(HermitBoss boss, float step, float stride, float age, float headYaw, float headPitch) {
             reset();
@@ -239,7 +241,7 @@ public final class ReefDungeonClient {
         }
     }
 
-    // --- Petites creatures ---
+    // --- Small creatures ---
 
     private static final class CrabRenderer extends MobRenderer<MossCrab, Model<MossCrab>> {
         CrabRenderer(EntityRendererProvider.Context context) {
@@ -294,7 +296,7 @@ public final class ReefDungeonClient {
             addLayer(glow(this, "spitting_jar_glow"));
         }
 
-        /** Elle s'effondre sur place : son clip remplace la chute sur le cote. */
+        /** It collapses on the spot: its clip replaces the fall onto its side. */
         @Override
         protected float getFlipDegrees(SpittingJar jar) {
             return CreatureClips.get("spitting_jar", "death") == null ? super.getFlipDegrees(jar) : 0;
@@ -320,7 +322,7 @@ public final class ReefDungeonClient {
             addLayer(glow(this, "spear_fish_glow"));
         }
 
-        /** Tout le corps suit la pente de la nage, autour de son milieu. */
+        /** The whole body follows the slope of the swim, around its middle. */
         @Override
         protected void setupRotations(SpearFish fish, PoseStack stack, float bob, float yaw, float partial, float scale) {
             super.setupRotations(fish, stack, bob, yaw, partial, scale);
@@ -346,7 +348,7 @@ public final class ReefDungeonClient {
                         case RollingUrchin.SWELL -> play("rolling_urchin", "swell", since, 1);
                         case RollingUrchin.FIRE -> play("rolling_urchin", "fire", since, 1);
                         case RollingUrchin.BARE -> play("rolling_urchin", "bare", age, 1);
-                        // un tour de clip par tour de boule : il roule autant qu'il avance
+                        // one turn of the clip per turn of the ball: it rolls as much as it moves forward
                         default -> play("rolling_urchin", "roll", step * 1.5f, 1);
                     }
                 }
@@ -385,7 +387,7 @@ public final class ReefDungeonClient {
         }
     }
 
-    /** Boule de la salle d'apprentissage : des blocs de la salle, tailles en boule. */
+    /** Ball of the lesson room: blocks of the room, cut into a ball. */
     private static final class BoulderRenderer extends EntityRenderer<RollingBoulder> {
         private static final float[][] SLABS = {{2.4f, 1.5f, 1.5f}, {1.5f, 2.4f, 1.5f}, {1.5f, 1.5f, 2.4f}, {2.05f, 2.05f, 1.2f}, {1.2f, 2.05f, 2.05f}, {2.05f, 1.2f, 2.05f}};
 
@@ -414,7 +416,7 @@ public final class ReefDungeonClient {
         }
     }
 
-    /** Un bloc etire, centre sur l'origine. */
+    /** A stretched block, centred on the origin. */
     static void block(PoseStack stack, MultiBufferSource buffers, BlockState state, float x, float y, float z, int light) {
         stack.pushPose();
         stack.scale(x, y, z);

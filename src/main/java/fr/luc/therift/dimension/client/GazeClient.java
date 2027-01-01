@@ -37,27 +37,30 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Le regard, cote client ({@code rift/BiomeGaze}) : rien ne se voit du dehors (demande de Luc). Des qu'on entre dans un biome ferme, un oeil nait
- * dans le ciel au-dessus de l'ile, s'ouvre, le ciel s'assombrit, le coeur bat et les bords de l'ecran se referment tant qu'on y reste. Quand un
- * biome s'ouvre, l'oeil se ferme une derniere fois a l'ecran et s'efface.
+ * The gaze, client side ({@code rift/BiomeGaze}): nothing shows from outside (asked by Luc). As soon as you enter a closed biome, an eye is born
+ * in the sky above the island, opens, the sky darkens, the heart beats and the edges of the screen close in for as long as you stay. When a biome
+ * opens, the eye closes one last time on screen and fades.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class GazeClient {
-    /** Ages de l'oeil, en ticks depuis sa naissance : paupieres formees, grand ouvert d'un coup, ouvert, fin de l'onde. */
+    /** Ages of the eye, in ticks since its birth: eyelids formed, suddenly wide open, open, end of the wave. */
     static final float FORMED = 54, WIDE = 72, OPENED = 82, AGE_END = 110;
-    /** Il regarde encore ce temps le joueur sorti (le vortex d'un rejet dure presque autant), puis se referme et se defait. */
+    /**
+     * It keeps watching a player who has left for this long (the vortex of an expulsion lasts almost as long), then closes
+     * and comes apart.
+     */
     private static final int LINGER = 40;
-    /** Hauteur de la fente dans le dessin. */
+    /** Height of the slit in the drawing. */
     private static final float SEAM = -6;
-    /** Hauteur du centre de l'oeil, et taille d'une unite de dessin en blocs (l'oeil en fait 92 de large). */
+    /** Height of the centre of the eye, and size of a drawing unit in blocks (the eye is 92 wide). */
     private static final double HEIGHT = 290, UNIT = 2.4;
-    /** A cette distance de l'ile, en blocs, il a disparu. */
+    /** At this distance from the island, in blocks, it is gone. */
     private static final double LOST = 450;
-    /** La musique reste coupee encore ce temps apres s'etre eloigne (ticks). */
+    /** The music stays off for this long after moving away (ticks). */
     private static final int HUSH = 160;
     private static final float CELL = 1.6f;
     private static final float SKY = 92f;
-    /** Scene d'ouverture : l'oeil s'ouvre, regarde, se ferme (ticks). */
+    /** Opening scene: the eye opens, looks, closes (ticks). */
     private static final int OPENING = 25, LOOK = 60, CLOSED = 90, END = 115;
 
     private static final class Eye {
@@ -70,7 +73,7 @@ public final class GazeClient {
             this.island = island;
         }
 
-        /** Distance approchee a la cote : {@code depth} ne compte pas plus loin qu'un rayon. */
+        /** Approximate distance to the coast: {@code depth} does not count farther than one radius. */
         double away(Vec3 at) {
             return Math.hypot(at.x - island.x(), at.z - island.z()) - island.radius();
         }
@@ -80,7 +83,7 @@ public final class GazeClient {
     private static final ArrayDeque<String> FREED = new ArrayDeque<>();
     private static float strainTarget, strain, strainBefore;
     private static boolean strainRises;
-    /** Malaise de l'approche et du regard, de 0 a 1. */
+    /** Unease of the approach and of the gaze, from 0 to 1. */
     private static float dread, dreadBefore;
     private static float beat, beatBefore;
     private static int scene = -1;
@@ -121,12 +124,12 @@ public final class GazeClient {
         hush = 0;
     }
 
-    /** Pas de musique des que l'oeil parait ({@link RiftMusic}) : il ne reste que le coeur. */
+    /** No music as soon as the eye appears ({@link RiftMusic}): only the heart remains. */
     static boolean silent() {
         return hush > 0;
     }
 
-    /** Ciel, brouillard et lumiere s'assombrissent avec lui. */
+    /** Sky, fog and light darken with it. */
     static float dread(float partial) {
         return Mth.lerp(partial, dreadBefore, dread);
     }
@@ -144,14 +147,14 @@ public final class GazeClient {
         boolean watched = false;
         for (Eye eye : EYES) {
             final double depth = eye.island.depth(at.x, at.z);
-            // tout au bord, le serveur se fie au biome sous les pieds : le temps qui s'use le dit
+            // right at the edge, the server trusts the biome under your feet: the time running out tells
             final boolean inside = here && !eye.gone && (depth > 0 || depth > -10 && strainRises);
             watched |= inside;
             eye.ageBefore = eye.age;
             eye.linger = inside ? LINGER : Math.max(0, eye.linger - 1);
             eye.awake = inside;
             if (inside) {
-                // presse, il s'ouvre plus vite : on doit toujours l'avoir vu ouvert avant d'etre rejete
+                // in a hurry, it opens faster: you must always have seen it open before being expelled
                 final float left = Math.max(4, 0.6f * (1 - strainTarget) * BiomeGaze.LEAVE_TICKS);
                 eye.age = Math.min(AGE_END, eye.age + Mth.clamp((OPENED - eye.age) / left, 1, 6));
                 if (eye.ageBefore == 0) {
@@ -161,10 +164,10 @@ public final class GazeClient {
                     play(mc, SoundContent.VOICE.get(), 0.6f, 0.9f);
                 }
             } else if (eye.linger == 0 || eye.gone) {
-                // il se referme et se defait, comme il est venu
+                // it closes and comes apart, the way it came
                 eye.age = Math.max(0, Math.min(eye.age, OPENED) - 1.5f);
             }
-            // teleporte au loin : il ne suit pas le joueur
+            // teleported far away: it does not follow the player
             if (!here || eye.away(at) > LOST) {
                 eye.age = eye.ageBefore = 0;
             }
@@ -180,7 +183,9 @@ public final class GazeClient {
         playScene(mc);
     }
 
-    /** Coeur de plus en plus rapide ; l'ombre des bords bat avec lui ({@link RiftVoiceOverlay#drawShadow}). */
+    /**
+     * Heart beating faster and faster; the shadow of the edges pulses with it ({@link RiftVoiceOverlay#drawShadow}).
+     */
     private static void heart(Minecraft mc) {
         beatBefore = beat;
         if (dread < 0.08f) {
@@ -231,7 +236,7 @@ public final class GazeClient {
         final float partial = Minecraft.getInstance().isPaused() ? 0 : event.getPartialTick().getGameTimeDeltaPartialTick(false);
         final int w = g.guiWidth(), h = g.guiHeight();
         final float s = Mth.lerp(partial, strainBefore, strain), d = dread(partial);
-        // le temps deja passe se regagne lentement : dehors, l'ombre suit le malaise et s'en va avec lui
+        // time already spent is regained slowly: outside, the shadow follows the unease and leaves with it
         final float inside = Mth.clamp((d - 0.55f) * 10, 0, 1);
         final float shadow = Math.max(0.3f * Math.max(0, d - 0.15f), inside * (0.25f + 0.75f * s));
         if (shadow > 0.01f) {
@@ -247,7 +252,7 @@ public final class GazeClient {
         g.fillGradient(0, 0, w, h * 2 / 3, (int) (190 * veil) << 24 | 0x07030D, 0x0007030D);
         final int unit = h >= 300 ? 2 : 1;
         final int y = Math.max(h / 5, (RiftVoiceOverlay.EYE_H + 6) * unit + 4);
-        // l'oeil se ferme, puis la vitre se recolle
+        // the eye closes, then the pane mends itself
         RiftVoiceOverlay.drawBrokenEye(g, w / 2, y, unit, t, t * RiftVoiceOverlay.OPENING / OPENING, 1 - smooth((t - CLOSED) / (END - CLOSED)),
                 1 - smooth((t - LOOK) / (CLOSED - LOOK)));
         g.flush();
@@ -259,9 +264,9 @@ public final class GazeClient {
         return c * c * (3 - 2 * c);
     }
 
-    // --- dans le ciel ------------------------------------------------------------------------------------------------
+    // --- in the sky ------------------------------------------------------------------------------------------------
 
-    /** Appele par {@link RiftSky} : dessines avec le ciel, donc derriere tout le terrain, mais devant ses voiles (brume, tempete). */
+    /** Called by {@link RiftSky}: drawn with the sky, so behind all the terrain, but in front of its veils (mist, storm). */
     static void sky(Matrix4f m, Vec3 cam, float partial) {
         for (Eye eye : EYES) {
             final Vec3 to = new Vec3(eye.island.x() + 0.5 - cam.x, HEIGHT - cam.y, eye.island.z() + 0.5 - cam.z);
@@ -291,19 +296,19 @@ public final class GazeClient {
         }
     }
 
-    /** Ouverture d'apres l'age : il s'entrouvre, hesite, puis s'ouvre d'un coup. */
+    /** Opening by age: it half opens, hesitates, then opens all at once. */
     private static float open(float age) {
         return 0.4f * smooth((age - FORMED) / 9) - 0.15f * smooth((age - FORMED - 9) / 6) + 0.75f * smooth((age - WIDE) / (OPENED - WIDE));
     }
 
-    /** Un eclair qui monte vite et retombe. */
+    /** A flash that rises fast and falls back. */
     private static float flash(float t) {
         return t <= 0 || t >= 1 ? 0 : t < 0.2f ? t / 0.2f : (1 - t) / 0.8f;
     }
 
     /**
-     * L'oeil a cet age : le ciel se fissure comme une vitre ({@link BrokenSky}), une fente s'allume et s'etire, des morceaux tombent et les paupieres
-     * poussent dans le trou, puis il s'ouvre en jetant une onde et des eclats. {@code awake} faux : il se defait et la vitre se referme, sans onde.
+     * The eye at this age: the sky cracks like a pane ({@link BrokenSky}), a slit lights up and stretches, pieces fall and the eyelids grow in the
+     * hole, then it opens, throwing out a wave and shards. {@code awake} false: it comes apart and the pane closes, without a wave.
      */
     static void eye(BufferBuilder buffer, Matrix4f m, Vector3f center, Vector3f right, Vector3f up, float age, boolean awake, float time) {
         final float open = open(age), line = smooth((age - 6) / 16), form = smooth((age - 18) / 30);
@@ -321,7 +326,7 @@ public final class GazeClient {
             point(buffer, m, center, right, up, 0, 0, glow, light);
         }
         if (burst > 0) {
-            // onde de l'ouverture
+            // wave of the opening
             final float t = (age - WIDE) / 26, r = 40 + 75 * smooth(t);
             for (int i = 0; i < 48; i++) {
                 final float a = Mth.TWO_PI * i / 48, b = Mth.TWO_PI * (i + 1) / 48;
@@ -334,7 +339,7 @@ public final class GazeClient {
                 }
             }
         }
-        // l'oeil fait toujours face a la camera, donc une pupille au centre suit le joueur ; elle frissonne un peu
+        // the eye always faces the camera, so a centred pupil follows the player; it quivers a little
         final float gx = 1.5f * Mth.sin(time * 0.05f) * open, gy = -2 + Mth.sin(time * 0.031f);
         for (float x = -49.6f; x < 49; x += CELL) {
             for (float y = -20; y < 26; y += CELL) {
@@ -357,8 +362,8 @@ public final class GazeClient {
     }
 
     /**
-     * Couleur (ARGB) d'un point de l'oeil, 0 hors de lui : dessin de la maquette validee par Luc. {@code line} : longueur de la fente,
-     * {@code form} : part des paupieres deja formee.
+     * Colour (ARGB) of a point of the eye, 0 outside it: drawing of the mock-up approved by Luc. {@code line}: length of the slit,
+     * {@code form}: share of the eyelids already formed.
      */
     static int pixel(float x, float y, float open, float gx, float gy, float time, float line, float form) {
         final float e = Mth.sqrt(Math.max(0, 1 - x * x / (46f * 46f)));
@@ -378,7 +383,7 @@ public final class GazeClient {
             }
             return shade(0xD2CDD8, 0.8f * Mth.clamp(1 - Math.abs(x) / 60, 0.3f, 1), 1);
         }
-        // paupiere : peau violette fondue dans les nuages, plis courbes, cils et fente lumineuse
+        // eyelid: purple skin melting into the clouds, curved folds, lashes and glowing slit
         final float w = Mth.sqrt(Math.max(0, 1 - x * x / (52f * 52f)));
         final float lidTop = highest + 4, lidBottom = lowest - 3;
         if (form <= 0) {
@@ -389,7 +394,7 @@ public final class GazeClient {
         }
         final float under = y - seam;
         if (form < 1) {
-            // la fente droite se courbe quand les paupieres se forment ; leur bord brule
+            // the straight slit curves as the eyelids form; their edge burns
             if (Math.abs(x) < 46 * line && Math.abs(y - Mth.lerp(form, SEAM, seam)) < 1.1f) {
                 return shade(0xFFC8FA, 1, 1);
             }

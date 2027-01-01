@@ -26,14 +26,14 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * Instantanes de secours : avant chaque saut, le vaisseau (et les sous-niveaux qui lui sont attaches) est ecrit sur le
- * disque, dans {@code <monde>/therift/snapshots/<vaisseau>.nbt}, puis le fichier est efface si le saut reussit.
+ * Rescue snapshots: before each jump, the ship (and the sub-levels attached to it) is written to disk, in {@code
+ * <world>/therift/snapshots/<ship>.nbt}, then the file is erased if the jump succeeds.
  * <ul>
- *     <li>Si le deplacement echoue et que le vaisseau a disparu (retire du monde de depart sans arriver), il est
- *     restaure tout de suite a sa position de depart.</li>
- *     <li>Un fichier encore present au demarrage veut dire que le serveur s'est arrete en plein saut. Le monde revient
- *     alors en general a la derniere sauvegarde, vaisseau compris : on ne restaure rien automatiquement (risque de
- *     doublon), on previent les operateurs, qui peuvent restaurer avec {@code /rift snapshot restore}.</li>
+ * <li>If the move fails and the ship has disappeared (removed from the departure world without arriving), it is
+ * restored at once at its starting position.</li>
+ * <li>A file still present at startup means that the server stopped in the middle of a jump. The world then usually
+ * comes back to the last save, ship included: nothing is restored automatically (risk of a duplicate), the operators
+ * are told and can restore with {@code /rift snapshot restore}.</li>
  * </ul>
  */
 public final class ShipSnapshots {
@@ -49,7 +49,7 @@ public final class ShipSnapshots {
         return dir(server).resolve(shipId + ".nbt");
     }
 
-    /** Ecrit l'instantane du groupe (le vaisseau en premier). Renvoie faux si l'ecriture a echoue. */
+    /** Writes the snapshot of the group (the ship first). Returns false if writing failed. */
     static boolean save(ServerSubLevel ship, List<ServerSubLevel> group) {
         final ServerLevel level = ship.getLevel();
         final MinecraftServer server = level.getServer();
@@ -77,7 +77,7 @@ public final class ShipSnapshots {
         }
     }
 
-    /** Saut reussi : l'instantane ne sert plus. */
+    /** Successful jump: the snapshot is no longer needed. */
     static void discard(MinecraftServer server, UUID shipId) {
         try {
             Files.deleteIfExists(file(server, shipId));
@@ -86,7 +86,7 @@ public final class ShipSnapshots {
         }
     }
 
-    /** Le vaisseau existe-t-il encore, dans une dimension quelconque (parmi les sous-niveaux charges) ? */
+    /** Does the ship still exist, in any dimension (among the loaded sub-levels)? */
     static boolean existsAnywhere(MinecraftServer server, UUID shipId) {
         for (ServerLevel level : server.getAllLevels()) {
             final var container = SubLevelContainer.getContainer(level);
@@ -98,10 +98,8 @@ public final class ShipSnapshots {
     }
 
     /**
-     * Restaure un vaisseau depuis son instantane, a sa position de depart. Les sous-niveaux encore presents ne sont
-     * pas dupliques.
-     *
-     * @return nombre de sous-niveaux recrees, ou -1 si l'instantane est absent ou illisible
+     * Restores a ship from its snapshot, at its starting position. Sub-levels still present are not duplicated.
+     * @return number of sub-levels recreated, or -1 if the snapshot is missing or unreadable
      */
     public static int restore(MinecraftServer server, UUID shipId) {
         final Path path = file(server, shipId);
@@ -136,7 +134,7 @@ public final class ShipSnapshots {
         }
     }
 
-    /** Vaisseaux dont un instantane attend (saut interrompu). */
+    /** Ships with a pending snapshot (interrupted jump). */
     public static List<UUID> pending(MinecraftServer server) {
         final List<UUID> ids = new ArrayList<>();
         final Path dir = dir(server);
@@ -150,7 +148,7 @@ public final class ShipSnapshots {
                         try {
                             ids.add(UUID.fromString(name.substring(0, 36)));
                         } catch (IllegalArgumentException ignored) {
-                            // autre fichier
+                            // another file
                         }
                     });
         } catch (IOException e) {
@@ -159,7 +157,7 @@ public final class ShipSnapshots {
         return ids;
     }
 
-    /** Supprime l'instantane d'un vaisseau sans le restaurer (operateur). */
+    /** Deletes a ship's snapshot without restoring it (operator). */
     public static boolean forget(MinecraftServer server, UUID shipId) {
         try {
             return Files.deleteIfExists(file(server, shipId));
@@ -176,7 +174,7 @@ public final class ShipSnapshots {
         }
     }
 
-    /** Pour les messages : l'instantane d'un vaisseau, s'il existe. */
+    /** For messages: a ship's snapshot, if it exists. */
     @Nullable
     public static Path find(MinecraftServer server, UUID shipId) {
         final Path path = file(server, shipId);

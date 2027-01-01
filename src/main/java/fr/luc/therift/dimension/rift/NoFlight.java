@@ -25,37 +25,41 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Personne ne vole dans The Rift (demande de Luc, 23 decembre 2026) : ni elytres, ni vol « creatif » donne par un mod a un
- * joueur en survie, ni objets de {@link #ITEMS}, ni montures de {@link #MOUNTS}. Les modes Creatif et Spectateur gardent
- * leur vol. La raie, le planeur et le grappin de The Rift ne passent par rien de tout cela. Les vaisseaux sont l'affaire de
- * la navigation.
+ * Nobody flies in The Rift (asked by Luc, 23 December 2026): no elytra, no "creative" flight given by a mod to a survival
+ * player, no items from {@link #ITEMS}, no mounts from {@link #MOUNTS}. Creative and Spectator modes keep their flight. The
+ * Rift's ray, glider and grapple go through none of this. Ships are navigation's business.
  */
 public final class NoFlight {
-    /** Objets volants qui poussent le joueur sans passer par le droit de vol (jetpacks) : ni portes, ni utilises ici. */
+    /**
+     * Flying items that push the player without going through the right to fly (jetpacks): neither worn nor used here.
+     */
     public static final TagKey<Item> ITEMS = TagKey.create(Registries.ITEM, TheRift.id("no_flight"));
-    /** Montures et engins volants d'autres mods : on n'y monte pas ici. */
+    /** Mounts and flying machines from other mods: one does not get on them here. */
     public static final TagKey<EntityType<?>> MOUNTS = TagKey.create(Registries.ENTITY_TYPE, TheRift.id("grounded_mounts"));
 
     private static final ResourceLocation ID = TheRift.id("no_flight");
-    /** Multiplie le droit de vol par zero : le « non » de NeoForge, plus fort que tous les mods qui l'accordent. */
+    /** Multiplies the right to fly by zero: NeoForge's "no", stronger than all the mods that grant it. */
     private static final AttributeModifier DENY = new AttributeModifier(ID, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-    /** Un mod avait donne le vol a ce joueur par ses capacites. Sans effet a cote de {@link #DENY} : previent son client. */
+    /**
+     * A mod had given flight to this player through their abilities. No effect next to {@link #DENY}: notifies their
+     * client.
+     */
     private static final ResourceLocation LENT = TheRift.id("flight_lent");
 
     private NoFlight() {
     }
 
     static void register() {
-        // En dernier : les mods qui redonnent le vol a chaque tick passent avant.
+        // Last: the mods that give flight back every tick go before.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (PlayerTickEvent.Pre event) -> tick(event.getEntity()));
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (PlayerTickEvent.Post event) -> tick(event.getEntity()));
         NeoForge.EVENT_BUS.addListener(NoFlight::onUse);
         NeoForge.EVENT_BUS.addListener(NoFlight::onMount);
     }
 
-    /** Les joueurs sont-ils prives de vol dans ce monde ? */
+    /** Are players deprived of flight in this world? */
     public static boolean grounded(Level level) {
         return RiftWorld.isRift(level) && DimensionConfig.SPEC.isLoaded() && DimensionConfig.NO_PLAYER_FLIGHT.get();
     }
@@ -64,7 +68,7 @@ public final class NoFlight {
         return player.isCreative() || player.isSpectator();
     }
 
-    /** Le joueur vient d'essayer de planer, en l'air avec ses elytres : on lui dit pourquoi rien ne se passe. */
+    /** The player has just tried to glide, in the air with their elytra: they are told why nothing happens. */
     public static void explainGlide(Player player) {
         if (player.level().isClientSide && !player.onGround() && !player.isFallFlying() && !player.isInWater()) {
             tell(player);
@@ -78,11 +82,11 @@ public final class NoFlight {
     private static void tick(Player player) {
         final boolean grounded = grounded(player.level());
         if (grounded && player.isFallFlying()) {
-            // arrive dans la dimension en plein vol plane
+            // arrived in the dimension while gliding
             player.stopFallFlying();
         }
         if (!(player instanceof ServerPlayer server)) {
-            // Un mod qui redonne le vol a chaque tick ne doit pas faire decoller le client entre deux paquets.
+            // A mod giving flight back every tick must not make the client take off between two packets.
             if (grounded && !free(player) && !held(player)) {
                 player.getAbilities().mayfly = false;
                 player.getAbilities().flying = false;
@@ -111,7 +115,7 @@ public final class NoFlight {
             if (flight != null && server.hasData(RiftTravel.FLIGHT_LENT.get()) && !flight.hasModifier(LENT)) {
                 flight.addTransientModifier(new AttributeModifier(LENT, 1, AttributeModifier.Operation.ADD_VALUE));
             }
-            // La voix tient le joueur en l'air par un droit de vol passager : on le lui laisse.
+            // The voice holds the player in the air through a temporary right to fly: it is left to them.
             final boolean held = held(server);
             if (flight != null && held == flight.hasModifier(ID)) {
                 if (held) {
@@ -144,7 +148,7 @@ public final class NoFlight {
         }
     }
 
-    /** Dans le tchat, une fois par joueur, quand le vortex et la voix sont finis : on le sait avant de sauter dans le vide. */
+    /** In chat, once per player, when the vortex and the voice are over: they know before jumping into the void. */
     private static void warn(ServerPlayer player) {
         if (!player.getData(RiftTravel.NO_FLIGHT_TOLD.get()) && player.isAlive() && !RiftTravel.justTravelled(player)
                 && RiftVoice.quiet(player)) {
@@ -153,14 +157,14 @@ public final class NoFlight {
         }
     }
 
-    /** Un mod donne le vol a ce joueur, et The Rift le lui refuse ? (chez le client aussi) */
+    /** Does a mod give flight to this player, and The Rift refuse it? (on the client too) */
     public static boolean denied(Player player) {
         final AttributeInstance flight = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         return flight != null && flight.hasModifier(ID) && !free(player) && (flight.getBaseValue() > 0
                 || flight.getModifiers().stream().anyMatch(m -> m.operation() == AttributeModifier.Operation.ADD_VALUE && m.amount() > 0));
     }
 
-    /** La voix du boss tient-elle ce joueur en l'air ? */
+    /** Is the boss's voice holding this player in the air? */
     public static boolean held(Player player) {
         final AttributeInstance flight = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         return flight != null && flight.hasModifier(RiftVoice.HOLD);

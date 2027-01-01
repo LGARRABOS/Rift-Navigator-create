@@ -23,27 +23,27 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * Barres de vie des boss de The Rift (demande de Luc, 26 decembre 2026) a la place de celle de Minecraft. Une barre est reconnue a la
- * cle de son nom ({@code entity.therift.<id>}) : il suffit de poser {@code textures/gui/boss_bar/<id>_frame|_fill|_sealed.png}
- * pour habiller un nouveau boss. Barre blanche cote serveur : le boss est intouchable. Un temps qui passe (enigme,
- * fermeture de l'arene) n'est qu'un fil fin, pour ne pas ressembler a une vie (demande de Luc, le meme jour).
+ * Health bars of The Rift's bosses (asked by Luc, 26 December 2026) in place of Minecraft's. A bar is recognised by the key of its
+ * name ({@code entity.therift.<id>}): adding {@code textures/gui/boss_bar/<id>_frame|_fill|_sealed.png} is enough to dress a new
+ * boss. White bar on the server: the boss is untouchable. A running clock (puzzle, arena closing) is only a thin line, so that it
+ * does not look like health (asked by Luc, the same day).
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class BossBars {
     private static final int WIDTH = 224, HEIGHT = 40, FILL_X = 18, FILL_Y = 20, FILL_W = 188, FILL_H = 8;
-    /** Temps des enigmes, et fermeture de l'arene. */
+    /** Time of the puzzles, and closing of the arena. */
     private static final String TRIAL = "message.therift.trial_clock", FLOOD = "message.therift.flood_clock";
     private static final java.util.Set<String> CLOCKS = java.util.Set.of(TRIAL, FLOOD, "message.therift.arena_closing", "message.therift.arena_locked");
-    /** Demi-longueur du fil du temps. */
+    /** Half-length of the time line. */
     private static final int THREAD = 45;
     private static final ResourceLocation TITLE = TheRift.id("title");
-    /** Seuils ou le combat change, en part de vie. */
+    /** Thresholds where the fight changes, as a share of health. */
     private static final Map<String, float[]> MARKS = Map.of("sylvan_guardian", new float[]{0.75f, 0.5f}, "sylvan_guardian_reactivated", new float[]{0.6f, 0.26f},
             "reef_hermit", new float[]{0.65f, 0.35f}, "deep_hermit", new float[]{0.7f, 0.35f});
-    /** Vie que montre encore la trainee claire, et heure du dernier dessin. */
+    /** Health still shown by the light trail, and time of the last draw. */
     private static final Map<UUID, float[]> TRAIL = new HashMap<>();
     private static long drawn;
-    /** Pour l'image en cours : bas de la derniere barre, et fil d'une enigme deja dessine. */
+    /** For the current frame: bottom of the last bar, and line of a puzzle already drawn. */
     private static int bottom = 12;
     private static boolean timed;
 
@@ -56,8 +56,8 @@ public final class BossBars {
     }
 
     /**
-     * Minecraft arrete les barres au tiers de l'ecran et ne les donne pas a tout le monde : si le temps d'une enigme n'a pas ete dessine
-     * avec elles, il l'est ici, d'apres le cadran du mur (demande de Luc, 28 decembre 2026 : il a manque une fois).
+     * Minecraft stops the bars at a third of the screen and does not give them to everyone: if a puzzle's time was not drawn with them,
+     * it is drawn here, from the dial on the wall (asked by Luc, 28 December 2026: it went missing once).
      */
     private static void spare(GuiGraphics g) {
         final int y = bottom - 5;
@@ -105,7 +105,7 @@ public final class BossBars {
         final int x = (g.guiWidth() - WIDTH) / 2, y = event.getY() - 10;
         final float life = Mth.clamp(boss.getProgress(), 0, 1);
         final boolean sealed = boss.getColor() == BossEvent.BossBarColor.WHITE;
-        // la vie perdue reste claire un instant, puis fond
+        // lost health stays light for a moment, then melts away
         final float[] trail = TRAIL.computeIfAbsent(boss.getId(), k -> new float[]{life, now, now});
         if (life >= trail[0]) {
             trail[0] = life;
@@ -133,7 +133,7 @@ public final class BossBars {
         title(g, mc, boss.getName(), g.guiWidth() / 2, y + 5, id.equals("sylvan_guardian_reactivated") ? 0xFFFFCEA0 : 0xFFD6F0EE);
     }
 
-    /** Temps qui passe : le fil seul pour une enigme (le cadran au mur dit le reste), avec sa phrase pour la porte de l'arene. */
+    /** Running clock: the line alone for a puzzle (the dial on the wall says the rest), with its sentence for the arena door. */
     private static void clock(CustomizeGuiOverlayEvent.BossEventProgress event, boolean trial) {
         final BossEvent time = event.getBossEvent();
         final GuiGraphics g = event.getGuiGraphics();
@@ -146,7 +146,7 @@ public final class BossBars {
         thread(g, g.guiWidth() / 2, y, Mth.clamp(time.getProgress(), 0, 1), trial && time.getColor() == BossEvent.BossBarColor.RED, Util.getMillis());
     }
 
-    /** Fil de deux pixels qui se retire vers son milieu ; il bat en rouge a la fin. */
+    /** Two-pixel line shrinking towards its middle; it pulses red at the end. */
     private static void thread(GuiGraphics g, int cx, int y, float left, boolean hurry, long now) {
         final int half = Math.round(left * THREAD);
         final int beat = (int) (40 * Math.sin(now / 90.0));
@@ -154,7 +154,7 @@ public final class BossBars {
         g.fill(cx - THREAD - 1, y - 1, cx + THREAD + 1, y + 3, 0x70100B16);
         g.fill(cx - half, y, cx + half, y + 2, color);
         for (int dy = -2; dy < 4; dy++) {
-            // petit losange au milieu
+            // small diamond in the middle
             final int wide = dy < 1 ? dy + 3 : 4 - dy;
             g.fill(cx - wide - 1, y + dy, cx + wide + 1, y + dy + 1, 0xFF100B16);
             g.fill(cx - wide, y + dy, cx + wide, y + dy + 1, color);

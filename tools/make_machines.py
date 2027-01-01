@@ -1,6 +1,6 @@
-# Ressources des machines du Rift Create (MachineContent) : modeles du fil Blockbench (blockbench/machines/models,
-# valides par Luc le 20 decembre 2026 ; PARTS.md pour les parties animees, dessinees par MachineRenderer), textures sous
-# textures/block/machine, blockstates, butin, tags, recettes (etabli avec plan, machines), plans des coffres, langues. Lancer depuis la racine : python -I tools/make_machines.py
+# Resources of the Rift Create machines (MachineContent): models of the Blockbench thread (blockbench/machines/models,
+# approved by Luc on 20 December 2026; PARTS.md for the animated parts, drawn by MachineRenderer), textures under
+# textures/block/machine, blockstates, loot, tags, recipes (crafting with blueprint, machines), blueprints of the chests, languages. Run from the root: python -I tools/make_machines.py
 import json
 import shutil
 import sys
@@ -45,7 +45,7 @@ def assets():
         shutil.copy(png, MACHINE_TEX / png.name)
     for model in (SRC / "models").glob("*.json"):
         shutil.copy(model, ASSETS / f"models/block/{model.name}")
-    # partie animee dessinee par MachineRenderer ; le cristal du protecteur reste fixe pour l'instant
+    # animated part drawn by MachineRenderer; the protector's crystal stays fixed for now
     for name, part in WITH_PART.items():
         models = (name, part) if name == "rift_protector" else (name,)
         bs(name, {"multipart": [{"when": {"facing": f}, "apply": rot(m, y)} for f, y in H.items() for m in models]})
@@ -79,7 +79,7 @@ def data():
     merge_tag(RES / "data/minecraft/tags/block/mineable/pickaxe.json", ids(MACHINES + CONDUITS))
 
 
-# ------------------------------------------------------------------ recettes
+# ------------------------------------------------------------------ recipes
 
 def full(name):
     return name if ":" in name else f"{NS}:{name}"
@@ -104,12 +104,12 @@ def shaped(name, count, pattern, key, blueprint=True):
 
 
 def machine(kind, name, ingredients, results, energy, ticks, fluid=None):
-    """Recette d'une machine ; ingredients et resultats : (nom, nombre[, chance])."""
+    """Recipe of a machine; ingredients and results: (name, count[, chance])."""
     obj = {"type": f"{NS}:{kind}", "ingredients": [ing(n, c) for n, c in ingredients]}
     if fluid:
         obj["fluid"] = {"fluid": fluid[0], "amount": fluid[1]}
     obj["results"] = [{"id": full(r[0]), "count": r[1], **({"chance": r[2]} if len(r) > 2 else {})} for r in results]
-    # dossier a part : recipe/crushing/raw_rift et recipe/mixing/rift_core existent deja pour Create
+    # separate folder: recipe/crushing/raw_rift and recipe/mixing/rift_core already exist for Create
     write(DATA / f"recipe/machine/{kind}/{name}.json", obj | {"energy": energy, "duration": ticks})
 
 
@@ -123,7 +123,7 @@ def recipes():
     shaped("rift_crusher", 1, ["SIS", "FPF", "SKS"], {"S": S, "I": "#c:storage_blocks/iron", "F": "minecraft:flint", "K": K})
     shaped("rift_mixer", 1, ["SIS", "GPG", "SUS"], {"S": S, "I": "#c:ingots/iron", "G": "#c:glass_blocks", "U": "minecraft:cauldron"})
     shaped("rift_workshop", 1, ["STS", "CPC", "SKS"], {"S": S, "T": "minecraft:crafting_table", "C": C, "K": K})
-    # convertisseurs : sans plan (aucun coffre ne le donne)
+    # converters: without a blueprint (no chest gives it)
     shaped("rotation_to_rift_converter", 1, ["SAS", "GKG", "SCS"], {"S": S, "A": "create:shaft", "G": "create:cogwheel",
            "K": K, "C": C}, blueprint=False)
     shaped("rift_to_rotation_converter", 1, ["SCS", "GKG", "SAS"], {"S": S, "A": "create:shaft", "G": "create:cogwheel",
@@ -137,7 +137,7 @@ def recipes():
     crush("ember_crystal_ore", "ember_crystal_ore", ("ember_crystal", 2))
     crush("iron_ore", "#c:ores/iron", ("minecraft:raw_iron", 2))
     crush("copper_ore", "#c:ores/copper", ("minecraft:raw_copper", 7))
-    # l'or du Nether ne donne que des pepites : pas dans la liste
+    # Nether gold only gives nuggets: not in the list
     for ore in ("minecraft:gold_ore", "minecraft:deepslate_gold_ore", "rift_gold_ore"):
         crush(ore.split(":")[-1], ore, ("minecraft:raw_gold", 2))
     crush("redstone_ore", "#c:ores/redstone", ("minecraft:redstone", 9))
@@ -149,9 +149,9 @@ def recipes():
     crush("zinc_ore", "#c:ores/zinc", ("create:raw_zinc", 2))
     for stone in ("riftstone", "rift_slate", "abyss_stone"):
         crush(stone, stone, (f"cobbled_{stone}", 1))
-        # andesite : sans elle, pas d'alliage d'andesite, donc pas de Create, pour qui est bloque dans The Rift
+        # andesite: without it, no andesite alloy, therefore no Create, for whoever is stuck in The Rift
         crush(f"cobbled_{stone}", f"cobbled_{stone}", ("minecraft:gravel", 1), ("minecraft:andesite", 1, 0.3))
-    # quartz : tubes electroniques des cellules
+    # quartz: electron tubes of the cells
     crush("crystal_sand", "crystal_sand", ("minecraft:quartz", 1, 0.25))
     crush("crystal_sandstone", "crystal_sandstone", ("minecraft:quartz", 1))
     crush("stone", "minecraft:stone", ("minecraft:cobblestone", 1))
@@ -162,26 +162,26 @@ def recipes():
     machine("pressing", "rift_alloy_sheet", [("#c:ingots/rift_alloy", 1)], [("rift_alloy_sheet", 1)], 0.15, 40)
     machine("mixing", "rift_alloy_ingot", [("#c:ingots/iron", 1), ("#c:ingots/copper", 1), ("rift_dust", 1)],
             [("rift_alloy_ingot", 3)], 0.5, 100)
-    # comme le melange de Create, sans bruleur
+    # like Create's mixing, without a burner
     machine("mixing", "rift_core", [("rift_dust", 4), ("minecraft:ender_pearl", 1)], [("rift_core", 1)], 0.5, 100,
             fluid=("minecraft:lava", 250))
-    # ni perle ni lave dans The Rift : le meme coeur avec ce qu'on y trouve
+    # no pearl or lava in The Rift: the same core with what is found there
     machine("mixing", "rift_core_from_crystals", [("rift_dust", 4), (C, 1), ("ember_crystal", 2)], [("rift_core", 1)], 1, 100)
 
     machine("workshop", "rift_conduit_t2", [("rift_conduit_t1", 4), (S, 2), (C, 1)], [("rift_conduit_t2", 4)], 1, 200)
     machine("workshop", "rift_conduit_t3", [("rift_conduit_t2", 4), (K, 1), ("abyss_dust", 2)], [("rift_conduit_t3", 4)], 1, 200)
-    # forge du donjon de la foret : l'equipement de cristal devient de l'ecorce petrifiee, avec le butin du gardien
+    # forge of the forest dungeon: the crystal equipment becomes petrified bark, with the guardian's loot
     for part, bark in (("sword", 1), ("pickaxe", 2), ("axe", 2), ("shovel", 1), ("hoe", 1), ("helmet", 2), ("chestplate", 4), ("leggings", 3), ("boots", 2)):
         machine("workshop", f"petrified_bark_{part}", [(f"rift_crystal_{part}", 1), ("petrified_bark", bark), ("rift_alloy_ingot", 1)],
                 [(f"petrified_bark_{part}", 1)], 1, 200)
-    # decision de Luc (29 decembre 2026) : les quatre fragments, le coeur et huit cellules pleines
+    # Luc's decision (29 December 2026): the four fragments, the heart and eight full cells
     full_cell = components("rift_cell", cell_charge=8)
     machine("workshop", "return_beacon", [("reef_fragment", 1), ("forest_fragment", 1), ("crystal_fragment", 1), ("abyss_fragment", 1),
                                           ("rift_heart", 1), (full_cell, 8)], [("return_beacon", 1)], 2, 400)
 
 
 def cobblestones():
-    """Pierres concassees de The Rift : four, outils de pierre et piston sans pierre de Minecraft."""
+    """Cobblestones of The Rift: furnace, stone tools and piston without Minecraft's stone."""
     stones = ids(["cobbled_riftstone", "cobbled_rift_slate", "cobbled_abyss_stone"])
     for tag in ("stone_crafting_materials", "stone_tool_materials"):
         merge_tag(RES / f"data/minecraft/tags/item/{tag}.json", stones)
@@ -194,9 +194,9 @@ def cobblestones():
 
 
 def chests():
-    """Entrepot de la colonie : plans du depart et, a coup sur dans chacun des deux coffres, un cristal (reparer le
-    condensateur) et un coeur (batterie, puis broyeur : le melangeur qui en fabrique vient apres). Presse et foreuse dans
-    les ruines."""
+    """Warehouse of the colony: starting blueprints and, guaranteed in each of the two chests, a crystal (to repair the
+    condenser) and a core (battery, then crusher: the mixer that makes them comes later). Press and drill in
+    the ruins."""
     def plan(name):
         return {"type": "minecraft:item", "name": f"{NS}:blueprint", "functions": [
             {"function": "minecraft:set_components", "components": {f"{NS}:blueprint_machine": full(name)}}]}
@@ -218,7 +218,7 @@ def chests():
     ], "random_sequence": f"{NS}:chests/ruin"})
 
 
-# textes : (francais, anglais)
+# texts: (French, English)
 TEXTS = {
     "machine.therift.energy": ("%s / %s UC", "%s / %s UC"),
     "machine.therift.tank.empty": ("Cuve vide", "Empty tank"),

@@ -4,7 +4,7 @@ import fr.luc.therift.dimension.content.SoundContent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundSource;
 
-/** Vent du puits du Gardien : boucle stereo, sans position, tant que le serveur dit que le joueur y est. */
+/** Wind of the Guardian's well: stereo loop, without a position, as long as the server says the player is in it. */
 public final class WellWind {
     private static int left;
 

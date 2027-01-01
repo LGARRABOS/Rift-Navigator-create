@@ -49,21 +49,24 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-/** {@code /rift temple} : etat du temple ; {@code build} le pose ou le met a jour, avec la forge du village, sur une ile de crash deja generee, sans toucher aux blocs des joueurs ; {@code reset} recommence tout. */
+/**
+ * {@code /rift temple}: state of the temple; {@code build} places or updates it, with the village forge, on a crash island already generated, without touching
+ * players' blocks; {@code reset} starts everything again.
+ */
 public final class TempleCommands {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("therift_temple", Comparator.comparingLong(ChunkPos::toLong));
     private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE, AT_ONCE = 12;
     private static final int W = RiftWorld.ISLAND_SX, D = RiftWorld.ISLAND_SZ;
 
-    /** Plantes qui poussent d'elles-memes, et grilles que l'ancien temple ouvrait ou posait en marche. */
+    /** Plants that grow by themselves, and grates that the old temple opened or placed while running. */
     private static final Set<String> GROWN = Set.of("hanging_roots", "hanging_roots_plant", "rift_ivy", "brass_grate");
-    /** Blocs d'une micro-ile de cette region. */
+    /** Blocks of a micro-island of this region. */
     private static final Set<String> ISLET = Set.of("riftstone", "mossy_riftstone", "rift_dirt", "rift_grass_block", "rift_log", "rift_leaves", "rift_ivy",
             "hanging_roots", "hanging_roots_plant", "glow_mushroom");
-    /** Second passage : l'eau qui coulait n'a plus de source, il faut le lui dire. */
+    /** Second pass: the water that was flowing has no source any more, it must be told so. */
     private static final Set<ChunkPos> WET = new LinkedHashSet<>();
     private static final ArrayDeque<ChunkPos> TODO = new ArrayDeque<>(), ASKED = new ArrayDeque<>();
-    /** Cases a changer, par troncon : place dans l'ile, puis les blocs qu'elle pouvait avoir dans les versions d'avant. */
+    /** Cells to change, per chunk: place in the island, then the blocks it could have in earlier versions. */
     private static Map<Long, List<Cell>> changes = Map.of();
     private static final Map<Long, CompletableFuture<StructureTemplate>> TILES = new HashMap<>();
     private static int replaced, kept;
@@ -87,7 +90,7 @@ public final class TempleCommands {
                 }))
                 .then(Commands.literal("reset").executes(ctx -> {
                     Temple.reset(rift(ctx));
-                    // la ville renait de la forge : elle repart avec elle
+                    // the town is reborn from the forge: it starts again with it
                     Invasion.reset(rift(ctx));
                     return say(ctx, "Temple, town and invasions reset (chests are not refilled)");
                 }));
@@ -107,7 +110,7 @@ public final class TempleCommands {
         return say(ctx, "Entrance " + plan.entrance.toShortString() + ", forge " + plan.forge.toShortString() + "; " + Temple.status(rift(ctx)));
     }
 
-    /** Lit {@code update.bin.gz}, ecrit par {@code tools/temple_update.js}. */
+    /** Reads {@code update.bin.gz}, written by {@code tools/temple_update.js}. */
     private static Map<Long, List<Cell>> read() {
         final ByteBuffer in = ByteBuffer.wrap(TempleLayout.unzip("update.bin.gz"));
         final byte[] head = new byte[in.getInt()];
@@ -144,7 +147,10 @@ public final class TempleCommands {
         return RiftWorld.ISLAND_ORIGIN.offset(index % W, index / W / D, index / W % D);
     }
 
-    /** Ce bloc vient de l'ile d'avant, ou du temple en marche (feux, conduits, portes, eau qui coule) : il peut etre remplace. */
+    /**
+     * This block comes from the earlier island, or from the running temple (fires, conduits, doors, flowing water): it can be
+     * replaced.
+     */
     private static boolean ours(ServerLevel level, BlockPos pos, BlockState now, Cell cell) {
         if (now.isAir()) {
             return true;
@@ -155,7 +161,7 @@ public final class TempleCommands {
         }
         final boolean soil = now.is(TerrainContent.RIFT_DIRT.get()) || now.is(TerrainContent.RIFT_GRASS_BLOCK.get());
         for (Block b : cell.were()) {
-            // l'herbe de faille gagne la terre voisine, ou meurt sous un bloc
+            // rift grass spreads to neighbouring dirt, or dies under a block
             if (now.is(b) || soil && (b == TerrainContent.RIFT_DIRT.get() || b == TerrainContent.RIFT_GRASS_BLOCK.get())) {
                 return true;
             }
@@ -173,7 +179,7 @@ public final class TempleCommands {
         replaced = 0;
         kept = 0;
         final BlockPos o = RiftWorld.ISLAND_ORIGIN;
-        // tuile par tuile : un gabarit a la fois en memoire
+        // tile by tile: one template at a time in memory
         final List<ChunkPos> order = new ArrayList<>(changes.keySet().stream().map(ChunkPos::new).toList());
         order.sort(Comparator.<ChunkPos>comparingInt(c -> tile(c.getMinBlockX(), o.getX())).thenComparingInt(c -> tile(c.getMinBlockZ(), o.getZ())));
         TODO.addAll(order);
@@ -236,7 +242,7 @@ public final class TempleCommands {
         event.getServer().getPlayerList().broadcastSystemMessage(Component.literal("Temple built"), false);
     }
 
-    /** Ne garde du gabarit que les cases a changer. */
+    /** Keeps only the cells to change from the template. */
     private static final class Mask extends StructureProcessor {
         private final Set<BlockPos> cells;
 
@@ -257,8 +263,8 @@ public final class TempleCommands {
     }
 
     /**
-     * Une ile generee avant le temple peut porter une micro-ile la ou la montagne monte maintenant : elle flotterait devant le visage. Un troncon
-     * ou un joueur a bati reste intact.
+     * An island generated before the temple may have a micro-island where the mountain now rises: it would float in front of the face. A chunk
+     * where a player has built is left intact.
      */
     private static void islets(ServerLevel level, ChunkPos c) {
         final BlockPos o = RiftWorld.ISLAND_ORIGIN;
@@ -285,7 +291,7 @@ public final class TempleCommands {
         found.reversed().forEach(p -> level.setBlock(p, air, STILL));
     }
 
-    /** Ilot secret a l'ouest : les arbres et les herbes que la nature y avait mis pousseraient au travers de la ruine. */
+    /** Secret islet to the west: the trees and grass nature had put there would grow through the ruin. */
     private static void wild(ServerLevel level, ChunkPos c) {
         final BlockPos o = RiftWorld.ISLAND_ORIGIN;
         final BlockState air = Blocks.AIR.defaultBlockState();
@@ -316,7 +322,7 @@ public final class TempleCommands {
         return ChunkPos.asLong(tile(c.getMinBlockX(), RiftWorld.ISLAND_ORIGIN.getX()), tile(c.getMinBlockZ(), RiftWorld.ISLAND_ORIGIN.getZ()));
     }
 
-    /** La tuile de ce troncon, et la hauteur de l'ile dessus, lues a cote : le serveur continue. */
+    /** The tile of this chunk, and the height of the island above it, read on the side: the server goes on. */
     private static void read(ServerLevel level, ChunkPos c) {
         TILES.computeIfAbsent(tileKey(c), k -> CompletableFuture.supplyAsync(() -> {
             CrashIsland.islandTop(level.getStructureManager(), c.getMinBlockX(), c.getMinBlockZ());
@@ -338,10 +344,10 @@ public final class TempleCommands {
             }
         }
         replaced += cells.size();
-        // d'abord du vide, de haut en bas, puis le gabarit : l'air n'y est pas ecrit
+        // first emptiness, from top to bottom, then the template: air is not written in it
         final BlockState air = Blocks.AIR.defaultBlockState();
         for (BlockPos p : cells) {
-            // un coffre jamais ouvert tirerait son butin en disparaissant
+            // a chest never opened would roll its loot while disappearing
             if (level.getBlockEntity(p) instanceof RandomizableContainerBlockEntity chest) {
                 chest.setLootTable(null);
             }

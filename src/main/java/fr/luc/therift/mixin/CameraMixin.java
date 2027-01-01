@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Pendant une cinematique, la camera est ailleurs que dans les yeux du joueur, et le joueur devient visible. Aucun evenement ne permet de la deplacer. */
+/** During a cutscene, the camera is elsewhere than in the player's eyes, and the player becomes visible. No event allows moving it. */
 @Mixin(Camera.class)
 abstract class CameraMixin {
     @Shadow
@@ -40,10 +40,11 @@ abstract class CameraMixin {
     private void therift$scene(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partialTick, CallbackInfo info) {
         final SceneCamera.View view = SceneCamera.view(partialTick);
         if (view != null) {
-            // partie des yeux du joueur, la camera serait dans sa tete : on ne le dessine qu'une fois qu'elle en est sortie
+            // starting from the player's eyes, the camera would be in their head: they are drawn only once it has left
+            // it
             this.detached = entity.getEyePosition(partialTick).distanceToSqr(view.at()) > 1;
             setRotation(view.yaw(), view.pitch(), 0);
-            // un joueur assis dans un vaisseau : Sable vient d'incliner la vue avec le vaisseau, la scene regarde ailleurs
+            // a player seated in a ship: Sable has just tilted the view with the ship, the scene looks elsewhere
             xRot = view.pitch();
             yRot = view.yaw();
             rotation.rotationYXZ((float) Math.PI - view.yaw() * Mth.DEG_TO_RAD, -view.pitch() * Mth.DEG_TO_RAD, 0);

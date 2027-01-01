@@ -8,13 +8,13 @@ import com.simibubi.create.foundation.gui.ModularGuiLineBuilder;
 import fr.luc.therift.navigation.content.RiftGeneratorBlockEntity;
 import net.minecraft.network.chat.MutableComponent;
 
-/** Sources du Display Link lues sur le generateur de faille. */
+/** Display Link sources read from the rift generator. */
 public final class GeneratorSources {
 
     private GeneratorSources() {
     }
 
-    /** « Charge de la faille » : avancement de la charge en rotation, en pourcentage ou en barre (0 hors charge). */
+    /** "Rift charge": progress of charging by rotation, as a percentage or a bar (0 when not charging). */
     public static class Charge extends PercentOrProgressBarDisplaySource {
 
         @Override
@@ -52,7 +52,7 @@ public final class GeneratorSources {
         }
     }
 
-    /** « Cellules » : UC disponibles sur la capacite des cellules posees. */
+    /** "Cells": units available over the capacity of the cells in place. */
     public static class Cells extends NumericSingleLineDisplaySource {
 
         @Override

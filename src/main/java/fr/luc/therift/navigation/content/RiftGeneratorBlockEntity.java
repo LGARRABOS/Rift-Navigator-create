@@ -34,16 +34,15 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Generateur de faille : le « moteur » du saut. Il porte les cellules d'energie et la charge en rotation ;
- * la navigation (ancres, selection, saut) est sur la console de navigation du meme vaisseau.
- * <p>
- * C'est un bloc cinetique de Create : pendant la charge, il impose au reseau une charge de stress fixe
- * (16 384 SU par defaut, quelle que soit la vitesse) et accumule l'energie demandee. En surcharge ou sans
- * rotation, la charge se met en pause. Il emet un signal redstone pendant la charge (pour liberer les volants).
+ * Rift generator: the "engine" of the jump. It carries the energy cells and the charging by rotation; navigation
+ * (anchors, selection, jump) is on the navigation console of the same ship.
+ * <p> It is a Create kinetic block: while charging, it imposes a fixed stress load on the network (16,384 SU by
+ * default, whatever the speed) and accumulates the energy requested. When overstressed or without rotation, charging
+ * pauses. It emits a redstone signal while charging (to release the flywheels).
  */
 public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.minecraft.world.Clearable {
 
-    /** Logements de cellules d'energie (une cellule par logement), accessibles aussi aux entonnoirs. */
+    /** Energy cell slots (one cell per slot), also accessible to hoppers. */
     public static final int CELL_SLOTS = 12;
     private final ItemStackHandler cells = new ItemStackHandler(CELL_SLOTS) {
         @Override
@@ -62,13 +61,13 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         }
     };
 
-    // --- Charge en rotation ---
+    // --- Charging by rotation ---
     private boolean charging;
     @Nullable
     private UUID chargeTarget;
     @Nullable
     private UUID chargeStarter;
-    /** Energie demandee et accumulee, en SU.s. */
+    /** Energy requested and accumulated, in SU.s. */
     private double chargeRequired;
     private double chargeStored;
     private boolean stressDirty;
@@ -95,7 +94,7 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         return chargeStored;
     }
 
-    /** Lance la charge vers une ancre (les verifications sont faites par JumpService). */
+    /** Starts charging towards an anchor (the checks are done by JumpService). */
     public void startCharge(UUID anchor, double required, @Nullable UUID player) {
         charging = true;
         chargeTarget = anchor;
@@ -106,7 +105,7 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         onChargeStateChanged();
     }
 
-    /** Arrete la charge. L'energie deja aspiree est perdue ; les cellules n'ont pas ete touchees. */
+    /** Stops charging. The energy already drawn is lost; the cells have not been touched. */
     public void stopCharge() {
         if (!charging) {
             return;
@@ -131,7 +130,7 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         }
     }
 
-    /** Joueur qui a lance la charge (pour les messages), s'il est en ligne. */
+    /** Player who started the charge (for messages), if they are online. */
     @Nullable
     public ServerPlayer chargeStarter() {
         if (chargeStarter == null || !(level instanceof ServerLevel serverLevel)) {
@@ -169,11 +168,11 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
     @Override
     public void onSpeedChanged(float previousSpeed) {
         super.onSpeedChanged(previousSpeed);
-        // La charge de stress par tr/min depend de la vitesse : on la recalcule au prochain tick.
+        // The stress load per rpm depends on the speed: it is recomputed at the next tick.
         stressDirty = true;
     }
 
-    /** Bourdonnement de charge, plus aigu a mesure que la charge monte ; muet en pause (surcharge). */
+    /** Charging hum, higher-pitched as the charge rises; silent when paused (overstressed). */
     private void clientSound() {
         final var state = getBlockState();
         if (!state.hasProperty(RiftGeneratorBlock.CHARGING) || !state.getValue(RiftGeneratorBlock.CHARGING)
@@ -206,7 +205,7 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         if (!charging) {
             return;
         }
-        // getSpeed() vaut 0 en surcharge : la charge est alors en pause.
+        // getSpeed() is 0 when overstressed: charging is then paused.
         if (getSpeed() != 0) {
             chargeStored = Math.min(chargeRequired, chargeStored + JumpCost.chargeStress() / 20.0);
             setChanged();
@@ -222,7 +221,7 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         }
     }
 
-    /** Le vaisseau Sable qui porte ce generateur, ou null s'il est pose au sol. */
+    /** The Sable ship that carries this generator, or null if it is placed on the ground. */
     @Nullable
     public ServerSubLevel ship() {
         final SubLevel subLevel = level == null || level.isClientSide ? null : Sable.HELPER.getContaining(this);
@@ -234,9 +233,9 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
     }
 
     /**
-     * Vide les logements sans rien lacher. Appele par Sable a l'assemblage d'un vaisseau (apres copie de l'entite de
-     * bloc dans le plot) et par {@code /setblock} : sans cela, {@code onRemove} lachait les cellules en plus de la
-     * copie (duplication).
+     * Empties the slots without dropping anything. Called by Sable when a ship is assembled (after the block entity is
+     * copied into the plot) and by {@code /setblock}: without this, {@code onRemove} dropped the cells in addition to
+     * the copy (duplication).
      */
     @Override
     public void clearContent() {
@@ -245,7 +244,7 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         }
     }
 
-    /** Charge totale des cellules, en UC. */
+    /** Total charge of the cells, in units. */
     public int totalCharge() {
         int total = 0;
         for (int i = 0; i < cells.getSlots(); i++) {
@@ -254,7 +253,7 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         return total;
     }
 
-    /** Capacite totale des cellules presentes, en UC. */
+    /** Total capacity of the cells present, in units. */
     public int totalCapacity() {
         int total = 0;
         for (int i = 0; i < cells.getSlots(); i++) {
@@ -265,7 +264,7 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         return total;
     }
 
-    /** Logements dans l'ordre ou un saut les vide : les cellules les moins chargees d'abord. */
+    /** Slots in the order a jump empties them: least charged cells first. */
     private Integer[] drainOrder() {
         final Integer[] order = new Integer[cells.getSlots()];
         java.util.Arrays.setAll(order, i -> i);
@@ -274,8 +273,8 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
     }
 
     /**
-     * UC vraiment retirees par {@link #drain} pour un saut a {@code cost} UC : les cellules se vident entieres, donc une
-     * cellule renforcee peut en donner plus que le prix. Le prix lui-meme si la charge ne suffit pas.
+     * Units really withdrawn by {@link #drain} for a jump costing {@code cost} units: cells are emptied whole, so a
+     * reinforced cell may give more than the price. The price itself if the charge is not enough.
      */
     public int billed(int cost) {
         if (totalCharge() < cost) {
@@ -292,9 +291,9 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
     }
 
     /**
-     * Vide entierement les cellules utilisees pour payer {@code cost} UC, en commencant par les moins chargees
-     * pour limiter le gaspillage. Renvoie une copie des cellules d'avant, pour annuler si le saut echoue,
-     * ou null si la charge ne suffit pas (rien n'est alors consomme).
+     * Entirely empties the cells used to pay {@code cost} units, starting with the least charged to limit waste.
+     * Returns a copy of the cells from before, to undo if the jump fails, or null if the charge is not enough (nothing
+     * is then consumed).
      */
     @Nullable
     public ItemStack[] drain(int cost) {

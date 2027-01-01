@@ -30,8 +30,8 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
- * Donjon de la foret petrifiee en structure ({@code /locate structure therift:forest_dungeon}) : une seule piece, dont
- * chaque tronçon recopie sa part du plan en memoire ({@link ForestDungeon#plan}).
+ * Petrified forest dungeon as a structure ({@code /locate structure therift:forest_dungeon}): a single piece, each
+ * chunk copying its share of the plan kept in memory ({@link ForestDungeon#plan}).
  */
 public final class DungeonStructure extends Structure {
     public static final MapCodec<DungeonStructure> CODEC = simpleCodec(DungeonStructure::new);
@@ -86,8 +86,8 @@ public final class DungeonStructure extends Structure {
     }
 
     /**
-     * Des grottes naturelles s'ouvraient dans la butte, au pied de l'arbre, en trous beants (capture de Luc du 25 decembre 2026) : chaque
-     * colonne creuse sous la surface voulue est rebouchee jusqu'au premier bloc de terrain. Entree et salles du plan ne sont pas touchees.
+     * Natural caves opened in the mound, at the foot of the tree, as gaping holes (Luc's screenshot of 25 December 2026): each hollow
+     * column under the wanted surface is filled down to the first terrain block. The plan's entrance and rooms are not touched.
      */
     private static void closeMouths(WorldGenLevel level, DungeonSite site, DungeonPlan plan, BoundingBox box, int flags) {
         final BlockState rock = BuiltInRegistries.BLOCK.get(TheRift.id("rift_slate")).defaultBlockState(), ash = BuiltInRegistries.BLOCK.get(TheRift.id("rift_ash")).defaultBlockState();
@@ -100,7 +100,7 @@ public final class DungeonStructure extends Structure {
                 while (y > DungeonSite.BASE && plan.code(lx, y - DungeonSite.BASE, lz) == DungeonPlan.NOTHING && !level.getBlockState(pos.set(x, y, z)).is(DungeonRebuild.TERRAIN)) {
                     y--;
                 }
-                // une marche d'un bloc est le relief normal ; une mare se garde
+                // a one-block step is normal relief; a pond is kept
                 if (top - y < 2 || !level.getBlockState(pos.set(x, top, z)).getFluidState().isEmpty() || !level.getBlockState(pos.set(x, top - 1, z)).getFluidState().isEmpty()) {
                     continue;
                 }
@@ -114,7 +114,7 @@ public final class DungeonStructure extends Structure {
         }
     }
 
-    /** Recopie la part du plan comprise dans {@code box} : a la generation, ou pour refaire un donjon sur place. */
+    /** Copies the share of the plan within {@code box}: at generation, or to rebuild a dungeon in place. */
     static void paste(WorldGenLevel level, DungeonSite site, BoundingBox box, int flags) {
         final DungeonPlan plan = ForestDungeon.plan(site);
         final BlockState[] states = new BlockState[plan.paletteSize()];

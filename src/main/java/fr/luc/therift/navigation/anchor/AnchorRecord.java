@@ -18,43 +18,43 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Une ancre dimensionnelle, telle que le serveur la connait. Gardee dans {@link AnchorRegistry} pour que
- * les generateurs la trouvent meme si le chunk de l'ancre n'est pas charge.
+ * A dimensional anchor, as the server knows it. Kept in {@link AnchorRegistry} so that generators find it even if the
+ * anchor's chunk is not loaded.
  */
 public final class AnchorRecord {
 
     public final UUID id;
-    /** Identifiant court affiche aux joueurs, par exemple RFT-7K2Q. */
+    /** Short identifier shown to players, for example RFT-7K2Q. */
     public final String code;
-    /** 1 ou 2 ; 3 pour une ancre de vaisseau-mere ; 4 pour une ancre connecteur. */
+    /** 1 or 2; 3 for a mothership anchor; 4 for a connector anchor. */
     public final int tier;
-    /** Monde et position de l'ancre. Pour un vaisseau-mere : position dans le monde, mise a jour quand il bouge. */
+    /** World and position of the anchor. For a mothership: position in the world, updated when it moves. */
     public ResourceKey<Level> dimension;
     public BlockPos pos;
-    /** Ancre de vaisseau-mere : identifiant du sous-niveau Sable qui la porte (null sinon, ou pas encore vue). */
+    /** Mothership anchor: identifier of the Sable sub-level that carries it (null otherwise, or not seen yet). */
     @Nullable
     public UUID mothership;
-    /** Ancre connecteur posee sur un vaisseau : elle le suit comme une ancre de vaisseau-mere. */
+    /** Connector anchor placed on a ship: it follows it like a mothership anchor. */
     public boolean mobile;
-    /** Position du bloc lui-meme (dans le plot Sable pour une ancre embarquee), ou null : {@link #pos}. */
+    /** Position of the block itself (in the Sable plot for an anchor aboard), or null: {@link #pos}. */
     @Nullable
     public BlockPos blockPos;
-    /** Vaisseau-mere : heure de la derniere mise a jour (temps de jeu de l'Overworld), -1 si jamais vue. Non sauvegarde. */
+    /** Mothership: time of the last update (Overworld game time), -1 if never seen. Not saved. */
     public transient long lastSeen = -1;
-    /** Vaisseau-mere : altitude du haut de sa boite englobante, dans le monde. Non sauvegarde. */
+    /** Mothership: altitude of the top of its bounding box, in the world. Not saved. */
     public transient double topY;
-    /** Proprietaire (le joueur qui l'a posee), ou null si inconnu : tout le monde peut alors la regler. */
+    /** Owner (the player who placed it), or null if unknown: everyone can then set it. */
     @Nullable
     public final UUID owner;
     public final String ownerName;
 
     public String name;
-    /** Hauteur d'ouverture du portail d'arrivee, en blocs au-dessus de l'ancre. */
+    /** Opening height of the arrival portal, in blocks above the anchor. */
     public int height;
     public AccessMode access = AccessMode.PUBLIC;
-    /** Vaisseaux autorises en mode prive (identifiants de generateur). */
+    /** Ships allowed in private mode (generator identifiers). */
     public final Set<UUID> allowedShips = new LinkedHashSet<>();
-    /** Vaisseaux qui ont appris l'ancre : identifiant de generateur vers nom du vaisseau. */
+    /** Ships that have learnt the anchor: generator identifier to ship name. */
     public final Map<UUID, String> knownShips = new LinkedHashMap<>();
 
     public AnchorRecord(UUID id, String code, int tier, ResourceKey<Level> dimension, BlockPos pos,
@@ -70,24 +70,24 @@ public final class AnchorRecord {
         this.height = height;
     }
 
-    /** Ancre de vaisseau-mere (tier 3) : elle suit le vaisseau qui la porte. */
+    /** Mothership anchor (tier 3): it follows the ship that carries it. */
     public boolean isMothership() {
         return tier == 3 || mobile;
     }
 
-    /** Ancre connecteur : le vaisseau arrive amarre a elle (connecteur de faille). */
+    /** Connector anchor: the ship arrives docked to it (rift connector). */
     public boolean isConnector() {
         return tier == 4;
     }
 
-    /** Position du bloc de l'ancre, pour retrouver son entite de bloc. */
+    /** Position of the anchor's block, to find its block entity. */
     public BlockPos blockPos() {
         return blockPos != null ? blockPos : pos;
     }
 
     /**
-     * Altitude de reference de la hauteur d'ouverture : l'ancre elle-meme, ou le haut du vaisseau-mere
-     * (le portail s'ouvre au-dessus de sa boite englobante).
+     * Reference altitude of the opening height: the anchor itself, or the top of the mothership (the portal opens above
+     * its bounding box).
      */
     public int baseY() {
         return isMothership() && lastSeen >= 0 ? (int) Math.ceil(topY) : pos.getY();
@@ -97,7 +97,7 @@ public final class AnchorRecord {
         return owner == null || owner.equals(player);
     }
 
-    /** Le vaisseau (identifiant de generateur, proprietaire du generateur) peut-il venir ? */
+    /** Can the ship (generator identifier, owner of the generator) come? */
     public boolean allows(UUID shipId, @Nullable UUID shipOwner) {
         return access == AccessMode.PUBLIC
                 || owner == null

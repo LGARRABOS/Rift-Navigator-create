@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/** Serveur vers client : une feuille de terrain ({@link WakingChart}), compressee, sans ce que le joueur n'a pas vu. */
+/** Server to client: a sheet of terrain ({@link WakingChart}), compressed, without what the player has not seen. */
 public record WakingChartPayload(ResourceLocation world, long sheet, byte[] cells) implements CustomPacketPayload {
     public static final Type<WakingChartPayload> TYPE = new Type<>(TheRift.id("waking_chart"));
     public static final StreamCodec<ByteBuf, WakingChartPayload> CODEC = StreamCodec.composite(ResourceLocation.STREAM_CODEC, WakingChartPayload::world,

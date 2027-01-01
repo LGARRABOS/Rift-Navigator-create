@@ -14,28 +14,31 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** Cinematiques des Gardiens (accord de Luc, 27 decembre 2026) : reveil du premier, remise en marche du second, victoire sur le premier. */
+/** Guardian cutscenes (agreed by Luc, 27 December 2026): awakening of the first, restarting of the second, victory over the first. */
 public final class GuardianScene {
-    /** Reveil : le Gardien bouge a ce tick, rugit soixante ticks plus tard, et le combat reprend a la fin. */
+    /** Awakening: the Guardian moves at this tick, roars sixty ticks later, and the fight resumes at the end. */
     private static final int WAKES = 42, WAKE_LENGTH = 146;
-    /** Machine : premiere bobine, ecart entre deux bobines, reveil, fin. */
+    /** Machine: first coil, gap between two coils, waking, end. */
     private static final int COILS_AT = 30, COIL_STEP = 4, RESTARTS = 62, MACHINE_LENGTH = 166;
     /**
-     * Victoire : la grille du fond tombe a ce tick ; la camera passe ensuite dans la salle du tombeau, pour que l'on sache ou aller (demande de
-     * Luc, 27 decembre 2026) ; la-dessous, quelque chose remue.
+     * Victory: the back grate falls at this tick; the camera then moves to the tomb room, so that players know where to go (asked by Luc, 27
+     * December 2026); down below, something stirs.
      */
     private static final int GRATE = 104, GRATE_LENGTH = 152, TOMB = 142, STIRS = TOMB + 72, VICTORY_LENGTH = TOMB + 126;
 
     private GuardianScene() {
     }
 
-    /** Joueurs dans l'arene ; vide si l'un d'eux est deja pris par une scene ou si tous ont vu celle-ci. */
+    /** Players in the arena; empty if one of them is already held by a scene or if all have seen this one. */
     private static List<ServerPlayer> audience(ServerLevel level, DungeonSite site, boolean crypt, Cinematic.Id id) {
         final List<ServerPlayer> players = inside(level, site, crypt);
         return players.stream().anyMatch(RiftVoice::listening) || !Cinematic.wanted(players, id) ? List.of() : players;
     }
 
-    /** La voix parle encore a un joueur de l'arene, et la scene du reveil reste a voir : le Gardien dort jusqu'a la fin de la voix. */
+    /**
+     * The voice is still speaking to a player in the arena, and the awakening scene has yet to be seen: the Guardian sleeps until
+     * the voice ends.
+     */
     public static boolean waits(ServerLevel level, SylvanGuardian guardian) {
         final DungeonSite site = ForestArena.site(level, guardian.blockPosition());
         final List<ServerPlayer> players = site == null ? List.of() : inside(level, site, false);
@@ -47,7 +50,7 @@ public final class GuardianScene {
                 && site.equals(crypt ? CryptArena.site(level, p.blockPosition()) : ForestArena.site(level, p.blockPosition()))).toList();
     }
 
-    /** Point du plan, en fractions de bloc a partir du milieu du bloc. */
+    /** Point of the plan, in fractions of a block from the middle of the block. */
     private static Vec3 at(DungeonSite site, double x, double y, double z) {
         final int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
         final Vec3 o = Vec3.atBottomCenterOf(site.toWorld(bx, 0, bz));
@@ -55,7 +58,7 @@ public final class GuardianScene {
         return o.add(ex.scale(x - bx)).add(ez.scale(z - bz)).add(0, y, 0);
     }
 
-    /** Lance le reveil filme ; renvoie les ticks avant que le Gardien bouge, 0 s'il n'y a pas de scene. */
+    /** Starts the filmed awakening; returns the ticks before the Guardian moves, 0 if there is no scene. */
     public static int wake(ServerLevel level, SylvanGuardian guardian) {
         final boolean crypt = guardian.awakened();
         final DungeonSite site = crypt ? CryptArena.site(level, guardian.blockPosition()) : ForestArena.site(level, guardian.blockPosition());
@@ -89,7 +92,7 @@ public final class GuardianScene {
         return WAKES;
     }
 
-    /** Duree du reveil et du rugissement, combat suspendu : ni fermeture de l'arene, ni attaque. */
+    /** Length of the awakening and the roar, fight suspended: the arena does not close, no attack. */
     public static int busy(boolean crypt) {
         return crypt ? MACHINE_LENGTH - RESTARTS : WAKE_LENGTH - WAKES;
     }
@@ -104,14 +107,14 @@ public final class GuardianScene {
                 new ScenePayload.Key(MACHINE_LENGTH, at(site, x - 10.5, y + 2, z + 0.4), at(site, x, y + 5.2, z), 0));
         Cinematic.play(players, Cinematic.Id.MACHINE, new ScenePayload(keys, MACHINE_LENGTH), 0);
         for (int i = 0; i < CryptArena.COILS; i++) {
-            // deux par deux, de l'entree vers le fond
+            // two by two, from the entrance to the back
             final int coil = i % 2 == 0 ? 3 - i / 2 : 4 + i / 2;
             Cinematic.later(level, COILS_AT + i * COIL_STEP, () -> CryptArena.show(level, site, coil, true));
             Cinematic.later(level, MACHINE_LENGTH - 6, () -> CryptArena.show(level, site, coil, false));
         }
     }
 
-    /** Le premier Gardien vient de tomber : vrai si la scene se joue, la grille du fond tombera alors au tick {@link #GRATE}. */
+    /** The first Guardian has just fallen: true if the scene plays, the back grate will then fall at tick {@link #GRATE}. */
     static boolean victory(ServerLevel level, DungeonSite site, SylvanGuardian guardian, Runnable grate, Runnable after) {
         final List<ServerPlayer> players = audience(level, site, false, Cinematic.Id.VICTORY);
         if (players.isEmpty()) {
@@ -121,13 +124,14 @@ public final class GuardianScene {
         final Vec3 door = at(site, x + ForestDungeon.ARENA_R + 1, y + 2.4, z);
         final Vec3 turn = at(site, x + 8, y + 3.6, z), close = at(site, x + 19, y + 2.6, z);
         final Vec3 body = guardian.position(), chest = body.add(0, 3, 0), face = Vec3.directionFromRotation(0, guardian.yBodyRot);
-        // cote d'ou l'on voit le corps, sans pilier sur le trajet jusqu'a la grille
+        // side from which the body is seen, with no pillar on the way to the grate
         Vec3 from = null, back = null;
         double best = Double.MAX_VALUE;
         for (int i = 0; i < 24; i++) {
             final Vec3 way = new Vec3(Math.cos(i * Math.PI / 12), 0, Math.sin(i * Math.PI / 12));
             final Vec3 a = body.add(way.scale(9)).add(0, 1.6, 0), b = body.add(way.scale(11)).add(0, 3, 0);
-            // de preference devant lui, pour voir son coeur s'eteindre, et de cote : ni demi-tour vers la grille, ni passage a travers le corps
+            // preferably in front of it, to see its heart go out, and from the side: neither a half-turn towards the grate nor a
+            // pass through the body
             final double along = way.dot(door.subtract(body).multiply(1, 0, 1).normalize());
             final Vec3 path = turn.subtract(b).multiply(1, 0, 1), off = body.subtract(b).multiply(1, 0, 1);
             final double near = off.subtract(path.scale(Math.max(0, Math.min(1, off.dot(path) / path.lengthSqr())))).length();
@@ -148,12 +152,12 @@ public final class GuardianScene {
         }
         keys.add(Cinematic.key(GRATE - 6, turn, door));
         final Vec3 beyond = door.add(door.subtract(turn).normalize().scale(8));
-        // sans fondu : la chute commence tout de suite
+        // no fade: the fall begins at once
         final BlockPos tomb = site.toWorld(ForestDungeon.plan(site).tomb);
         final List<ServerPlayer> far = players.stream().filter(p -> SceneView.reaches(p, tomb)).toList();
         final List<ServerPlayer> near = players.stream().filter(p -> !far.contains(p)).toList();
         if (!near.isEmpty()) {
-            // distance d'affichage trop courte pour montrer le tombeau
+            // render distance too short to show the tomb
             final List<ScenePayload.Key> few = new ArrayList<>(keys);
             few.add(Cinematic.key(GRATE_LENGTH, close, beyond));
             Cinematic.play(near, Cinematic.Id.VICTORY, new ScenePayload(few, GRATE_LENGTH, ScenePayload.Entry.CUT, -1, false), 0);
@@ -169,7 +173,7 @@ public final class GuardianScene {
         return true;
     }
 
-    /** De l'entree du mausolee, celle que l'on connait deja, jusqu'au gisant. */
+    /** From the entrance of the mausoleum, the one already known, to the effigy. */
     private static List<ScenePayload.Key> tomb(DungeonSite site) {
         final DungeonPlan plan = ForestDungeon.plan(site);
         final double x = plan.tomb.getX() + 0.5, z = plan.tomb.getZ() + 0.5;
@@ -193,7 +197,9 @@ public final class GuardianScene {
                 Cinematic.key(VICTORY_LENGTH, at(site, x + from * 5.2, floor + 3.7, z), top));
     }
 
-    /** Sous le gisant, la machine de l'atelier oublie : poussiere, etincelles et grondement, pour ceux qui regardent. */
+    /**
+     * Under the effigy, the machine of the forgotten workshop: dust, sparks and rumbling, for those who are watching.
+     */
     private static void stir(ServerLevel level, DungeonSite site, BlockPos tomb) {
         final Vec3 at = Vec3.atBottomCenterOf(tomb);
         DoorScene.sound(level, tomb, SoundContent.DUNGEON_MECHANISM_CHARGE.get(), 1.5f, 0.6f);
@@ -206,12 +212,14 @@ public final class GuardianScene {
         }
     }
 
-    /** Debug, {@code /rift scene} : remet la scene a jouer pour tous les joueurs du monde, et place celui-ci. */
+    /**
+     * Debug, {@code /rift scene}: makes the scene playable again for every player in the world, and places this one.
+     */
     public static void replay(ServerLevel level, DungeonSite site, ServerPlayer player, Cinematic.Id id) {
         level.players().forEach(p -> {
             Cinematic.mark(p, id, false);
             if (id == Cinematic.Id.VICTORY) {
-                // le reveil ne doit pas prendre sa place
+                // the awakening must not take its place
                 Cinematic.mark(p, Cinematic.Id.GUARDIAN, true);
             }
         });
@@ -228,16 +236,16 @@ public final class GuardianScene {
         final DungeonData data = DungeonData.get(level);
         data.of(site).defeated = false;
         data.setDirty();
-        // le temps que l'arene soit chargee
+        // time for the arena to load
         Cinematic.later(level, 40, () -> {
             level.getEntitiesOfClass(SylvanGuardian.class, new net.minecraft.world.phys.AABB(center, center).inflate(40, 24, 40)).forEach(SylvanGuardian::discard);
             Cinematic.later(level, 2, () -> {
                 final SylvanGuardian fresh = ForestArena.prepare(level, site);
-                // l'arene a pu le remettre elle-meme juste avant
+                // the arena may have put it back itself just before
                 final SylvanGuardian guardian = fresh != null ? fresh : level.getEntitiesOfClass(SylvanGuardian.class,
                         new net.minecraft.world.phys.AABB(center, center).inflate(40, 24, 40)).stream().filter(SylvanGuardian::isAlive).findFirst().orElse(null);
                 if (guardian != null && id == Cinematic.Id.VICTORY) {
-                    // une fois sa place notee, sinon sa mort ne compte pas
+                    // once its place is recorded, otherwise its death does not count
                     Cinematic.later(level, 5, guardian::kill);
                 } else if (guardian != null) {
                     guardian.start();

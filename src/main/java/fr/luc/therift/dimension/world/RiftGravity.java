@@ -11,17 +11,17 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 /**
- * Gravite plus faible dans The Rift (plan, depaysement) : modificateurs passagers sur les entites vivantes qui entrent
- * dans la dimension, retires quand elles en sortent. Gravite x 0,6 (sauts plus hauts, chutes plus lentes), degats de
- * chute x 0,6, et chute sans degats jusqu'a 5 blocs au lieu de 3 : on saute plus haut, donc sans cela un saut blessait
- * plus vite que dans l'Overworld. Les vaisseaux Sable ne sont pas des entites vivantes : leur physique n'est pas
- * touchee. Les attributs sont synchronises au client du joueur, qui calcule son propre mouvement.
+ * Weaker gravity in The Rift (plan, change of scenery): transient modifiers on living entities entering the dimension,
+ * removed when they leave it. Gravity x 0.6 (higher jumps, slower falls), fall damage x 0.6, and falls without damage
+ * up to 5 blocks instead of 3: one jumps higher, so without this a jump hurt sooner than in the Overworld. Sable ships
+ * are not living entities: their physics is not touched. The attributes are synchronised to the player's client, which
+ * computes its own movement.
  */
 public final class RiftGravity {
     private static final ResourceLocation ID = TheRift.id("rift_gravity");
     public static final double GRAVITY = -0.4;
     public static final double FALL_DAMAGE = -0.4;
-    /** Suit la gravite : a gravite x 0,6, il faut tomber de 1 / 0,6 fois plus haut pour toucher le sol aussi vite. */
+    /** Follows gravity: at gravity x 0.6, one must fall from 1 / 0.6 times higher to hit the ground as fast. */
     public static final double SAFE_FALL = 1.0 / (1.0 + GRAVITY) - 1.0;
 
     private RiftGravity() {

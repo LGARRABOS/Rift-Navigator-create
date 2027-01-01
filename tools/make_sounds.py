@@ -1,11 +1,11 @@
-"""Sons de The Rift, faits par synthese (numpy), encodes en Ogg Vorbis par ffmpeg.
+"""Sounds of The Rift, made by synthesis (numpy), encoded to Ogg Vorbis by ffmpeg.
 
-Usage : python tools/make_sounds.py [dossier de sortie] [--only nom,nom]
-Sortie par defaut : src/main/resources/assets/therift/sounds/<partie>/<son>[_<n>].ogg
-Chaque son est une fonction qui rend un tableau numpy (mono) ou (2, n) (stereo), a 44,1 kHz.
-Les sons en boucle sont periodiques : frequences multiples de 1/duree, bruit circulaire,
-reverberation circulaire, pour que la boucle ne claque pas.
-Modifier ce script puis le relancer, ne pas retoucher les .ogg.
+Usage: python tools/make_sounds.py [output folder] [--only name,name]
+Default output: src/main/resources/assets/therift/sounds/<part>/<sound>[_<n>].ogg
+Each sound is a function that returns a numpy array (mono) or (2, n) (stereo), at 44.1 kHz.
+Looping sounds are periodic: frequencies multiple of 1/duration, circular noise,
+circular reverb, so that the loop does not click.
+Change this script then run it again, do not touch up the .ogg files.
 """
 import os
 import subprocess
@@ -21,28 +21,28 @@ SOUNDS = {}
 
 
 def sound(part, name, variants=1, loop=False, stereo=False, sub=None):
-    """sub = (sous-titre francais, anglais). Evenement : therift:<partie>.<nom>."""
+    """sub = (French subtitle, English). Event: therift:<part>.<name>."""
     def deco(fn):
         SOUNDS[f"{part}/{name}"] = dict(fn=fn, part=part, name=name, variants=variants, loop=loop, stereo=stereo, sub=sub)
         return fn
     return deco
 
 
-# ---------------------------------------------------------------- outils
+# ---------------------------------------------------------------- tools
 
 def T(dur):
     return np.arange(int(dur * SR)) / SR
 
 
 def osc(freq, dur=None, phase=0.0):
-    """Sinus de frequence constante ou variable (tableau)."""
+    """Sine of constant or variable frequency (array)."""
     if np.isscalar(freq):
         return np.sin(TAU * freq * T(dur) + phase)
     return np.sin(np.cumsum(TAU * np.asarray(freq) / SR) + phase)
 
 
 def lerp_curve(points, n, shape=1.0):
-    """Courbe par points (temps en s, valeur), interpolee sur n echantillons."""
+    """Curve by points (time in s, value), interpolated over n samples."""
     t = np.arange(n) / SR
     xs, ys = zip(*points)
     u = np.interp(t, xs, ys)
@@ -83,7 +83,7 @@ def bp(f, fc, q):
 
 
 def noise(dur, gain, rng, loop=False, win=2048, hop=256):
-    """Bruit dont le spectre suit gain(t, f) (tableaux : t (trames, 1), f (1, bandes))."""
+    """Noise whose spectrum follows gain(t, f) (arrays: t (frames, 1), f (1, bands))."""
     n = int(dur * SR)
     frames = (-(-n // hop)) if loop else n // hop + win // hop + 1
     f = np.fft.rfftfreq(win, 1 / SR)[None, :]
@@ -110,7 +110,7 @@ def noise(dur, gain, rng, loop=False, win=2048, hop=256):
 
 
 def reverb(x, decay=1.2, mix=0.3, rng=None, loop=False, tone=4000):
-    """Reverberation par convolution avec un bruit qui s'eteint."""
+    """Reverb by convolution with a noise that fades out."""
     rng = rng or np.random.default_rng(7)
     n = int(decay * SR)
     ir = rng.standard_normal(n) * np.exp(-np.arange(n) / SR * 6.9 / decay)
@@ -140,7 +140,7 @@ def pad(x, n):
 
 
 def at(x, start, total):
-    """Place x a partir de start secondes dans un tableau de total echantillons."""
+    """Places x from start seconds in an array of total samples."""
     out = np.zeros(total)
     s = int(start * SR)
     e = min(total, s + len(x))
@@ -149,7 +149,7 @@ def at(x, start, total):
 
 
 def periodic_f(f, dur):
-    """Frequence arrondie pour etre periodique sur dur secondes."""
+    """Frequency rounded to be periodic over dur seconds."""
     return round(f * dur) / dur
 
 
@@ -259,7 +259,7 @@ def rift_open(rng):
     boom_f = lerp_curve([(0, 70), (1.5, 32), (dur, 28)], n)
     boom = osc(boom_f) * env_ad(n, 0.02, 2.2, 4) * 1.1
     rumble = noise(dur, lambda t, f: lp(f, 140, 3), rng) * env_ad(n, 0.05, 3.0, 3) * 0.6
-    # dechirure : bruit hache, bande qui monte
+    # tear: choppy noise, rising band
     tear = noise(dur, lambda t, f: bp(f, 400 + 2600 * np.minimum(t / 0.8, 1), 1.2) * np.exp(-np.maximum(t - 0.6, 0) * 2.5), rng)
     chop = np.repeat(rng.uniform(0.2, 1, n // 300 + 1) ** 3, 300)[:n]
     tear *= chop * lerp_curve([(0, 0), (0.05, 1), (0.8, 0.8), (2.0, 0)], n) * 0.45
@@ -480,7 +480,7 @@ def flywheel_spin(rng):
 
 @sound("dimension", "waking_stone", sub=("Une pierre s'éveille", 'A stone wakes'))
 def waking_stone(rng):
-    """Pierre de reapparition : les petales de pierre s'ecartent, puis un accord chaud monte avec le cristal."""
+    """Respawn stone: the stone petals spread, then a warm chord rises with the crystal."""
     dur = 3.4
     n = int(dur * SR)
     grind = noise(1.2, lambda t, f: bp(f, 260, 1.2) + 0.4 * bp(f, 900, 2), rng) * lerp_curve(
@@ -493,7 +493,7 @@ def waking_stone(rng):
 
 @sound("dimension", "waking_cocoon", sub=("Un cocon de pierre se referme", "A stone cocoon closes"))
 def waking_cocoon(rng):
-    """Voyage par la carte : huit petales sortent du sol, montent, puis claquent au-dessus de la tete a 1,7 s."""
+    """Travel by the map: eight petals come out of the ground, rise, then snap shut above the head at 1.7 s."""
     dur = 3.2
     n = int(dur * SR)
     grind = noise(1.8, lambda t, f: bp(f, 180 + 160 * t, 1.1) + 0.35 * bp(f, 800, 2), rng) * lerp_curve(
@@ -509,7 +509,7 @@ def waking_cocoon(rng):
 
 @sound("dimension", "waking_cocoon_open", sub=("Un cocon de pierre s'ouvre", "A stone cocoon opens"))
 def waking_cocoon_open(rng):
-    """Arrivee : la pierre craque, le cocon eclot sur un accord plein, puis rentre dans le sol."""
+    """Arrival: the stone cracks, the cocoon opens on a full chord, then goes back into the ground."""
     dur = 3.4
     n = int(dur * SR)
     snap = noise(0.12, lambda t, f: bp(f, 1400, 0.8), rng) * env_ad(int(0.12 * SR), 0.001, 0.06, 5)
@@ -522,7 +522,7 @@ def waking_cocoon_open(rng):
 
 @sound("dimension", "voice", variants=3, sub=('Une voix immense gronde', 'A vast voice rumbles'))
 def voice(rng):
-    """Voix du boss final, sans paroles : harmoniques graves passees dans des formants qui glissent, par syllabes."""
+    """Voice of the final boss, without words: low harmonics passed through gliding formants, by syllables."""
     dur = 3.2
     n = int(dur * SR)
     t = T(dur)
@@ -552,7 +552,7 @@ def voice(rng):
 
 @sound("dimension", "voice_letter", variants=4)
 def voice_letter(rng):
-    """Une lettre dite par le boss : syllabe grave et tres courte (pas de sous-titre, il y en aurait un par lettre)."""
+    """A letter spoken by the boss: low and very short syllable (no subtitle, there would be one per letter)."""
     dur = 0.11
     n = int(dur * SR)
     f0 = lerp_curve([(0, rng.uniform(118, 135)), (dur, rng.uniform(92, 104))], n)
@@ -568,7 +568,7 @@ def voice_letter(rng):
 
 @sound("dimension", "voice_music", loop=True, stereo=True)
 def voice_music(rng):
-    """Musique de la scene : nappe grave et triton (re, la bemol), battement de coeur, cloches fausses, souffles."""
+    """Music of the scene: low drone and tritone (D, A flat), heartbeat, out-of-tune bells, breaths."""
     dur = 32.0
     n = int(dur * SR)
     t = T(dur)
@@ -598,7 +598,7 @@ def voice_music(rng):
     for k in range(16):
         put(beat, k * 2.0, 0.75)
         put(beat, k * 2.0 + 0.34, 0.45)
-    # Comptine desaccordee : re, fa, la bemol, sol, re, do diese...
+    # Out-of-tune nursery rhyme: D, F, A flat, G, D, C sharp...
     notes = (293.7, 349.2, 415.3, 392.0, 293.7, 277.2, 415.3, 311.1)
     for k, f in enumerate(notes):
         put(bell(f * 2 ** (rng.uniform(-22, 22) / 1200), 3.5, decay=1.6, rng=rng), 1.0 + k * 4.0, 0.16)
@@ -606,23 +606,23 @@ def voice_music(rng):
     return np.stack([reverb(c + both, 3.0, 0.4, rng, loop=True, tone=2200) for c in (left, right)])
 
 
-# ----------------------------------------------------------------- musique
+# ----------------------------------------------------------------- music
 
-# Musique : morceaux libres convertis, pas de synthese. Source : blockbench/music/<fichier>.mp3 (CREDITS.md a cote).
-# Evenement therift:dimension.music.<nom>, fichier sounds/music/<nom>.ogg (stereo, lu en flux). Boss : etape 6f.
+# Music: converted free tracks, no synthesis. Source: blockbench/music/<file>.mp3 (CREDITS.md beside it).
+# Event therift:dimension.music.<name>, file sounds/music/<name>.ogg (stereo, streamed). Bosses: step 6f.
 MUSIC = {
     "abyss": "katabasis_i",  # 'Katabasis I' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
     "crash_island": "the_spaces_between",  # 'The Spaces Between' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
-    "reefs": "aurora",  # 'Aurora' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (recifs et iles ordinaires)
-    "title": "celestial",  # 'Celestial' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (ecran titre)
-    "forest_boss": "juggernaut",  # 'Juggernaut' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (Gardien sylvestre)
+    "reefs": "aurora",  # 'Aurora' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (reefs and ordinary islands)
+    "title": "celestial",  # 'Celestial' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (title screen)
+    "forest_boss": "juggernaut",  # 'Juggernaut' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au (Sylvan Guardian)
 }
 
 
-# ---------------------------------------------- coups critiques du Gardien sylvestre (24-26 decembre 2026)
-# Pas de @sound : les sons du Gardien vivent dans sounds/creature/sylvan_guardian_<nom><n>.ogg avec des evenements
-# dimension.creature.sylvan_guardian.<nom>, ce que write_index ne sait pas nommer. Rendu : passe-bas 5 kHz,
-# RMS 0,16 (coeur) / 0,13 (ecorce), crete <= 0,7 ; graines : sum(map(ord, nom)) * 101 + variante * 7919.
+# ---------------------------------------------- critical hits of the Sylvan Guardian (24-26 December 2026)
+# No @sound: the Guardian's sounds live in sounds/creature/sylvan_guardian_<name><n>.ogg with events
+# dimension.creature.sylvan_guardian.<name>, which write_index cannot name. Rendering: 5 kHz low-pass,
+# RMS 0.16 (heart) / 0.13 (bark), peak <= 0.7; seeds: sum(map(ord, name)) * 101 + variant * 7919.
 def crack(dur, rng, fc, q=1.4, decay=60):
     return noise(dur, lambda t, f: bp(f, fc, q) * lp(f, 4500, 2) * np.exp(-t * decay), rng)
 
@@ -633,19 +633,19 @@ def glass(f0, dur, decay, rng):
     return out
 
 def crit_heart(rng):
-    """Cristal qui se fend : attaque seche, grave court, resonance aigue qui retombe vite (une quinte au-dessus de hurt_heart)."""
+    """Splitting crystal: dry attack, short low end, high resonance that falls quickly (a fifth above hurt_heart)."""
     d = 0.75; n = int(d * SR); f0 = rng.choice([784.0, 830.6, 880.0])
-    out = at(crack(0.05, rng, 2600, 1.2, 80), 0, n) * 0.55            # fente nette
-    out += at(crack(0.12, rng, 1300, 1.0, 35), 0.004, n) * 0.35        # corps du coup
-    out += at(thump(120, 55, 0.25, 0.08), 0, n) * 0.45                  # grave court
-    out += at(glass(f0, 0.7, 0.32, rng), 0.006, n) * 0.5               # resonance qui retombe vite
+    out = at(crack(0.05, rng, 2600, 1.2, 80), 0, n) * 0.55            # clean split
+    out += at(crack(0.12, rng, 1300, 1.0, 35), 0.004, n) * 0.35        # body of the blow
+    out += at(thump(120, 55, 0.25, 0.08), 0, n) * 0.45                  # short low sound
+    out += at(glass(f0, 0.7, 0.32, rng), 0.006, n) * 0.5               # resonance that falls quickly
     out += at(glass(f0 * 1.5, 0.5, 0.18, rng), 0.012, n) * 0.22
-    for k in range(3):                                                 # petits eclats qui suivent
+    for k in range(3):                                                 # small shards that follow
         out += at(glass(f0 * rng.uniform(1.9, 2.4), 0.15, 0.06, rng), 0.03 + 0.035 * k + rng.uniform(0, .01), n) * 0.08
     return out
 
 def crit_bark(rng):
-    """Bois petrifie qui craque, plus sec et plus fort que hurt_bark, avec un petit eclat de cristal."""
+    """Cracking petrified wood, drier and louder than hurt_bark, with a small shard of crystal."""
     d = 0.42; n = int(d * SR)
     out = at(crack(0.04, rng, 1500, 1.5, 90), 0, n) * 0.6
     out += at(thump(rng.uniform(210, 240), 110, 0.3, 0.06), 0, n)
@@ -676,7 +676,7 @@ def convert_music(root, out):
         print(f"{path}  (musique)")
 
 
-# ----------------------------------------------------------------- sortie
+# ----------------------------------------------------------------- output
 
 def normalize(x, peak=0.89):
     return x * (peak / (np.max(np.abs(x)) + 1e-9))
@@ -705,7 +705,7 @@ def write_json(path, obj):
 
 
 def write_index(assets):
-    """sounds.json et sous-titres (fusionnes dans les fichiers de langue)."""
+    """sounds.json and subtitles (merged into the language files)."""
     import json
     events = {}
     for s in SOUNDS.values():
@@ -718,7 +718,7 @@ def write_index(assets):
         events[key] = entry
     for name in MUSIC:
         events[f"dimension.music.{name}"] = {"sounds": [{"name": f"therift:music/{name}", "stream": True}]}
-    # les autres scripts (cris, donjons) ecrivent aussi dans ce fichier : on garde leurs entrees
+    # the other scripts (cries, dungeons) also write to this file: we keep their entries
     index = os.path.join(assets, "sounds.json")
     if os.path.exists(index):
         with open(index, encoding="utf-8") as fh:

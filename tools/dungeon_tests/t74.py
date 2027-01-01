@@ -1,4 +1,4 @@
-"""Attaques des Ermites et du veilleur sur les petits monstres (dbot blows). t74.py <first|deep|watcher> <duree s>"""
+"""Attacks of the Hermits and the watcher on small monsters (dbot blows). t74.py <first|deep|watcher> <duration s>"""
 import re,sys,time,math,random
 
 sys.path[:0]=['C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']

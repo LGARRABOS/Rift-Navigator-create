@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-/** Fleche de cristal : les degats de celle de Minecraft, une chute deux fois plus lente et une trainee lumineuse. */
+/** Crystal arrow: the damage of Minecraft's, a fall twice as slow and a glowing trail. */
 public class CrystalArrow extends AbstractArrow {
     private static final DustParticleOptions TRAIL = new DustParticleOptions(new Vector3f(0.63f, 0.94f, 0.98f), 0.7f);
 

@@ -19,22 +19,22 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 /**
- * Remplace l'ecran titre de Minecraft par celui de The Rift (demande de Luc, 27 decembre 2026). Seul l'ecran exact de Minecraft est
- * remplace : celui d'un autre mod reste le sien. Un bouton en haut a droite passe de l'un a l'autre, et le choix est garde.
- * Meme principe pour l'ecran des succes ({@link JourneyScreen}).
+ * Replaces Minecraft's title screen with The Rift's (asked by Luc, 27 December 2026). Only Minecraft's exact screen is replaced:
+ * another mod's stays its own. A button at the top right switches between the two, and the choice is kept. Same principle for the
+ * advancement screen ({@link JourneyScreen}).
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftMenu {
     private RiftMenu() {
     }
 
-    /** Le menu de The Rift est choisi, et aucun monde n'est ouvert. */
+    /** The Rift's menu is chosen, and no world is open. */
     public static boolean active() {
         final Minecraft mc = Minecraft.getInstance();
         return mc.level == null && !mc.isDemo() && MenuConfig.titleScreen();
     }
 
-    /** « Celestial », choisie par Luc. */
+    /** "Celestial", chosen by Luc. */
     public static Music music() {
         return new Music(SoundContent.MUSIC_TITLE, 20, 600, true);
     }
@@ -79,12 +79,12 @@ public final class RiftMenu {
         }
     }
 
-    // ------------------------------------------------------------------ succes
+    // ------------------------------------------------------------------ advancements
 
-    /** Menu pause d'ou l'ecran des succes a ete ouvert, ou null. */
+    /** Pause menu from which the advancement screen was opened, or null. */
     private static Screen parent;
     private static boolean swapping;
-    /** Carte illisible (pack de ressources) : l'ecran de Minecraft reste. */
+    /** Unreadable map (resource pack): Minecraft's screen stays. */
     private static boolean broken;
 
     private static Screen vanillaAdvancements(Screen parent) {

@@ -35,8 +35,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ItemLike;
 
 /**
- * JEI (optionnel) pour les machines de faille : une categorie par machine a recettes, les machines comme catalyseurs des
- * categories de Create qu'elles savent lire, un plan distinct par machine.
+ * JEI (optional) for the rift machines: one category per machine with recipes, the machines as catalysts of the Create
+ * categories they can read, a distinct blueprint per machine.
  */
 @JeiPlugin
 public final class DimensionJei implements IModPlugin {
@@ -90,7 +90,7 @@ public final class DimensionJei implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         if (Minecraft.getInstance().level != null) {
-            // nos recettes seulement : celles de Create ont deja leur categorie
+            // our recipes only: Create's already have their category
             KINDS.forEach(kind -> registration.addRecipes(type(kind), Minecraft.getInstance().level.getRecipeManager()
                     .getAllRecipesFor(MachineContent.RECIPE_TYPES.get(kind).get()).stream().map(RecipeHolder::value).toList()));
         }

@@ -15,14 +15,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Borne a l'entree d'un quartier : fanion a sa couleur, cristal a celle de ce qui s'y passe (teintes par {@code client/Districts}). Posee par
- * {@link QuarterServices}, incassable.
+ * Post at the entrance of a quarter: pennant in its colour, crystal in that of what is happening there (tints by {@code client/Districts}).
+ * Placed by {@link QuarterServices}, unbreakable.
  */
 public final class QuarterPostBlock extends Block {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
-    /** Sens de la rue. */
+    /** Direction of the street. */
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    /** 0 calme, 1 attaque, 2 pris. */
+    /** 0 calm, 1 attacked, 2 captured. */
     public static final IntegerProperty MARK = IntegerProperty.create("mark", 0, 2);
     public static final MapCodec<QuarterPostBlock> CODEC = simpleCodec(QuarterPostBlock::new);
     private static final VoxelShape LOW = box(3, 0, 3, 13, 16, 13), HIGH = box(5, 0, 5, 11, 32, 11);

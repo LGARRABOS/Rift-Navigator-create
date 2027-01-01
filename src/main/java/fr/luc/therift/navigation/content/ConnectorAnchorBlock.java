@@ -22,12 +22,12 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Ancre connecteur (tier a part, « 4 ») : un connecteur de faille qui est aussi une ancre (code RFT, cle, acces),
- * orientable sur 6 faces, au sol ou sur un vaisseau-mere. Un vaisseau qui saute vers elle arrive tourne et place pour
- * que son connecteur de faille touche sa face avant, puis s'amarre ({@link fr.luc.therift.navigation.jump.ConnectorDocking}).
- * Clic droit : reglages de l'ancre (pour detacher un vaisseau, clic droit sur son connecteur). Sa fiche n'est effacee
- * que si un joueur la casse ({@link fr.luc.therift.navigation.anchor.AnchorProtection}) : a l'assemblage d'un vaisseau,
- * Sable retire le bloc du monde et le repose dans le plot avec le meme identifiant.
+ * Connector anchor (separate tier, "4"): a rift connector that is also an anchor (RFT code, key, access), which can face 6
+ * directions, on the ground or on a mothership. A ship jumping to it arrives turned and placed so that its rift connector
+ * touches its front face, then docks ({@link fr.luc.therift.navigation.jump.ConnectorDocking}). Right click: anchor settings
+ * (to undock a ship, right click on its connector). Its record is erased only if a player breaks it ({@link
+ * fr.luc.therift.navigation.anchor.AnchorProtection}): when a ship is assembled, Sable removes the block from the world and
+ * places it again in the plot with the same identifier.
  */
 public class ConnectorAnchorBlock extends RiftConnectorBlock {
 

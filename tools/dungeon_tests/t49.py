@@ -1,4 +1,4 @@
-"""L'oeil parle : les monstres reculent ; grappin eteint dans un donjon. usage : t49.py <cx> <cz>"""
+"""The eye speaks: monsters back away; grapple disabled in a dungeon. usage: t49.py <cx> <cz>"""
 import re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
 from t4lib import R
@@ -20,7 +20,7 @@ for s in (1,3,6,12,20):
 time.sleep(max(0,33-(time.time()-t))); show('voix finie, 33 s :')
 r(D+'run kill @e[type=!player,distance=0..]')
 if 'couloir' in sys.argv:
-    # couloir de 3 sur 30, un second joueur au bout
+    # corridor of 3 by 30, a second player at the end
     r(D+f'run fill {X-2} {Y} {Z-15} {X-2} {Y+3} {Z+15} minecraft:stone'); r(D+f'run fill {X+2} {Y} {Z-15} {X+2} {Y+3} {Z+15} minecraft:stone')
     if 'Testeur1' not in r('list'): r('dbot join'); time.sleep(1)
     r('gamemode creative Testeur1'); r('effect give Testeur1 minecraft:resistance infinite 4 true')

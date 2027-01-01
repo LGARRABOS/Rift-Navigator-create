@@ -10,29 +10,28 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.List;
 
 /**
- * Lecture et ecriture d'un sous-niveau Sable complet (pose, blocs, entites de bloc, donnees physiques) en NBT, pour les
- * instantanes de secours ({@link ShipSnapshots}). Seul endroit qui depend du format de sauvegarde de Sable.
- * <p>
- * On appelle le serialiseur de Sable ({@code SubLevelSerializer}), celui de ses propres sauvegardes : l'etiquette
- * contient l'UUID, le plot (sections de blocs, entites de bloc, coordonnees du plot), la pose, la boite englobante, le
- * nom et les donnees utilisateur. A la lecture, Sable reprend le meme plot ({@code plot_x}, {@code plot_z}) : la
- * restauration echoue (et renvoie faux) si ce plot est encore occupe, c'est-a-dire si le vaisseau existe encore.
+ * Reading and writing a complete Sable sub-level (pose, blocks, block entities, physics data) as NBT, for the rescue
+ * snapshots ({@link ShipSnapshots}). The only place that depends on Sable's save format.
+ * <p> We call Sable's serialiser ({@code SubLevelSerializer}), the one used for its own saves: the tag contains the
+ * UUID, the plot (block sections, block entities, plot coordinates), the pose, the bounding box, the name and the user
+ * data. On reading, Sable takes the same plot again ({@code plot_x}, {@code plot_z}): the restoration fails (and
+ * returns false) if that plot is still occupied, that is if the ship still exists.
  */
 final class SableSnapshotIO {
 
     private SableSnapshotIO() {
     }
 
-    /** Serialise un sous-niveau, avec sa pose dans le monde. */
+    /** Serialises a sub-level, with its pose in the world. */
     static CompoundTag write(ServerSubLevel subLevel) {
         final SubLevelData data = SubLevelSerializer.toData(subLevel, List.of());
         return data.fullTag().copy();
     }
 
-    /** Recree un sous-niveau a partir de {@link #write}, a la pose enregistree, immobile. */
+    /** Recreates a sub-level from {@link #write}, at the recorded pose, motionless. */
     static boolean read(ServerLevel level, CompoundTag data) {
         final CompoundTag tag = data.copy();
-        // Une restauration remet le vaisseau a l'arret.
+        // A restoration puts the ship back at rest.
         tag.remove("linear_velocity");
         tag.remove("angular_velocity");
         final ServerSubLevel subLevel = SubLevelSerializer.fullyLoad(level, SubLevelSerializer.fromData(tag));

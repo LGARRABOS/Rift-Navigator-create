@@ -1,4 +1,4 @@
-// dessine le modele depuis GuardianModels.java : meme repere et memes operations que Minecraft
+// draws the model from GuardianModels.java: same frame and same operations as Minecraft
 const fs=require('fs'),zlib=require('zlib'),{tex}=require('./vox.js');
 const R='C:/Users/garra/Desktop/Rift-Navigator-create/src/main/',J=fs.readFileSync(R+'java/fr/luc/therift/dimension/client/GuardianModels.java','utf8');
 const N='(-?[\\d.]+)F',nums=s=>s.match(/-?\d+\.\d+(?=F)/g).map(Number);
@@ -15,11 +15,11 @@ function draw(fn,texture,anim,time,ox,oy,S,yaw,open){const m=model(fn,anim),t=te
  for(const a of m.A[anim]||[]){const p=m.by[a.bone];let i=a.k.findIndex(k=>k.t>time);let v;if(i<0)v=a.k.at(-1).v;else if(!i)v=a.k[0].v;else{const q=a.k[i-1],w=a.k[i],f=(time-q.t)/(w.t-q.t);v=q.v.map((x,j)=>x+(w.v[j]-x)*f)}
   if(a.t=='ROTATION')v.forEach((x,j)=>p.p[3+j]+=x*Math.PI/180);if(a.t=='POSITION'){p.p[0]+=v[0];p.p[1]-=v[1];p.p[2]+=v[2]}if(a.t=='SCALE')p.s=v}
  if(open){m.by.heart_bark_left.p[4]=1.83;m.by.heart_bark_right.p[4]=-1.83}
- // vers l'ecran : le modele a y vers le bas et l'avant en -z
+ // to the screen: the model has y down and its front at -z
  const view=mul(T(ox,oy,0),mul([S,0,0,0,0,S,0,0,0,0,S,0],mul(RX(.35),mul(RY(yaw),T(0,-24,0)))));
  (function walk(p,M){if(p.p){M=mul(M,mul(T(p.p[0],p.p[1],p.p[2]),mul(RZ(p.p[5]),mul(RY(p.p[4]),mul(RX(p.p[3]),[p.s[0],0,0,0,0,p.s[1],0,0,0,0,p.s[2],0])))))}
   for(const b of p.b){let[x,y,z,w,h,d]=b.q,X=x+w,Y=y+h,Q=z+d,u=b.u,v=b.v;if(b.m)[x,X]=[X,x];
-   // faces de ModelPart.Cube
+   // faces of ModelPart.Cube
    const f=[[[X,y,Q],[x,y,Q],[x,y,z],u+d,v,w,d],[[X,Y,z],[x,Y,z],[x,Y,Q],u+d+w,v+d,w,-d],[[x,y,z],[x,y,Q],[x,Y,Q],u,v+d,d,h,1],[[X,y,z],[x,y,z],[x,Y,z],u+d,v+d,w,h],[[X,y,Q],[X,y,z],[X,Y,z],u+d+w,v+d,d,h],[[x,y,Q],[X,y,Q],[X,Y,Q],u+2*d+w,v+d,w,h]];
    for(const[a,bb,cc,fu,fv,fw,fh,west]of f){const pt=q=>[0,1,2].map(i=>M[i*4]*q[0]+M[i*4+1]*q[1]+M[i*4+2]*q[2]+M[i*4+3]);let A=pt(a),B=pt(bb),C=pt(cc);// A=(u2,v1) B=(u1,v1) C=(u1,v2)
     let U0=fu,U1=fu+fw;if(west)[A,B,C]=[pt([x,y,z]),pt([x,y,Q]),pt([x,Y,Q])];

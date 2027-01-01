@@ -7,10 +7,9 @@ import net.neoforged.bus.api.Event;
 import java.util.UUID;
 
 /**
- * Publie sur {@code NeoForge.EVENT_BUS} apres chaque saut reussi d'un vaisseau, pour que les autres mods mettent a jour
- * les positions qu'ils gardent (amarrages, cables, waypoints...). Cote serveur uniquement.
- * <p>
- * Apres un saut vers une autre dimension, l'objet Sable du vaisseau change : le retrouver par {@link #shipId()} dans
+ * Posted on {@code NeoForge.EVENT_BUS} after each successful jump of a ship, so that other mods update the positions
+ * they keep (dockings, cables, waypoints...). Server side only.
+ * <p> After a jump to another dimension, the ship's Sable object changes: find it again with {@link #shipId()} in
  * {@link #to()}.
  */
 public class RiftJumpEvent extends Event {
@@ -36,47 +35,47 @@ public class RiftJumpEvent extends Event {
         this.cost = cost;
     }
 
-    /** Identifiant Sable du vaisseau (stable d'une dimension a l'autre). */
+    /** Sable identifier of the ship (stable from one dimension to another). */
     public UUID shipId() {
         return shipId;
     }
 
-    /** Monde de depart. */
+    /** Departure world. */
     public ServerLevel from() {
         return from;
     }
 
-    /** Monde d'arrivee (le meme, ou une autre dimension). */
+    /** World of arrival (the same, or another dimension). */
     public ServerLevel to() {
         return to;
     }
 
-    /** Centre de la boite englobante du vaisseau avant le saut. */
+    /** Centre of the ship's bounding box before the jump. */
     public Vec3 fromPos() {
         return fromPos;
     }
 
-    /** Point d'arrivee (centre de la faille d'arrivee). */
+    /** Point of arrival (centre of the arrival rift). */
     public Vec3 toPos() {
         return toPos;
     }
 
-    /** Ancre visee. */
+    /** Target anchor. */
     public UUID anchorId() {
         return anchorId;
     }
 
-    /** Distance en equivalent Overworld. */
+    /** Distance in Overworld equivalent. */
     public int distance() {
         return distance;
     }
 
-    /** Unites de charge consommees. */
+    /** Charge units used. */
     public int cost() {
         return cost;
     }
 
-    /** Vrai si le saut a change de dimension. */
+    /** True if the jump changed dimension. */
     public boolean changedDimension() {
         return from != to;
     }

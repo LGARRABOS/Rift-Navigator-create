@@ -27,15 +27,14 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Voyage par la carte des eveils : un cocon de pierre se referme en deux secondes sur le joueur ({@link WakingCocoonPayload}), pendant que les
- * tronçons d'arrivee se chargent sans figer le serveur, puis s'ouvre devant la pierre choisie. Un coup recu l'annule : la carte ne sert pas a
- * fuir un combat. S'accroupir aussi. Toujours dans le meme monde, sinon elle remplacerait la balise
- * de retour.
+ * Journey by the waking map: a stone cocoon closes on the player in two seconds ({@link WakingCocoonPayload}), while the arrival chunks load
+ * without freezing the server, then opens in front of the chosen stone. A hit taken cancels it: the map is not for fleeing a fight. So does
+ * sneaking. Always within the same world, otherwise it would replace the return beacon.
  */
 public final class WakingTrip {
     private static final int PREPARE = WakingCocoonPayload.CLOSE_TICKS, PATIENCE = 400, REST = 200;
 
-    /** Distance jusqu'ou les autres joueurs voient le cocon. */
+    /** Distance from which other players see the cocoon. */
     private static final int SEEN = 96;
 
     private static final class Trip {
@@ -43,7 +42,7 @@ public final class WakingTrip {
         private final String key;
         private final BlockPos pos;
         private final int start;
-        /** Il etait deja accroupi au depart : il faut se relever avant de pouvoir annuler ainsi. */
+        /** They were already sneaking at the start: they must stand up before being able to cancel that way. */
         private boolean crouched;
 
         private Trip(ServerLevel level, String key, BlockPos pos, int start, boolean crouched) {
@@ -72,7 +71,7 @@ public final class WakingTrip {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> TRIPS.clear());
     }
 
-    /** Demande venue de la carte. */
+    /** Request coming from the map. */
     public static void receive(ServerPlayer player, WakingMapActionPayload action) {
         if (!WakingMapItem.carries(player)) {
             if (action.key().isEmpty()) {
@@ -113,7 +112,7 @@ public final class WakingTrip {
         level.playSound(null, player.blockPosition(), SoundContent.WAKING_COCOON.get(), SoundSource.PLAYERS, 0.9f, 1);
     }
 
-    /** Ni mort, ni scene, ni combat de boss. */
+    /** No death, no scene, no boss fight. */
     private static boolean ready(ServerPlayer player) {
         if (!player.isAlive() || player.isSpectator() || !RiftVoice.free(player)) {
             return false;
@@ -125,7 +124,7 @@ public final class WakingTrip {
         return true;
     }
 
-    /** Voyage annule : le cocon se rouvre et rentre dans le sol. */
+    /** Journey cancelled: the cocoon opens again and goes back into the ground. */
     private static void cut(ServerPlayer player) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new WakingCocoonPayload(WakingCocoonPayload.CUT, player.getId(), player.position(), 0));
     }
@@ -182,7 +181,7 @@ public final class WakingTrip {
     private static void arrive(ServerPlayer player, Trip trip) {
         final BlockPos pos = trip.pos;
         if (!WakingStoneContent.isStone(trip.level.getBlockState(pos))) {
-            // une pierre du jeu revient d'elle-meme quand un joueur approche : elle reste connue
+            // a stone of the game comes back by itself when a player approaches: it stays known
             if (trip.key.equals(WakingAtlas.key(pos))) {
                 WakingAtlas.unmade(trip.level, pos);
             }

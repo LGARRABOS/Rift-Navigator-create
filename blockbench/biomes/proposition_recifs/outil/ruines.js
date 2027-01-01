@@ -1,6 +1,7 @@
-// epave d'un navire de mer et squelette de baleine
+// wreck of a sea ship and whale skeleton
 const T='therift:';
-// S(x,y,z,nom,props) en coordonnees du monde ; coque longue de L blocs, couchee de `lean`, a demi ensablee, trouee
+// S(x,y,z,name,props) in world coordinates; long hull of L blocks, lying tilted by `lean`, half buried in sand, full of
+// holes
 exports.ship=(S,cx,cy,cz,ang,o={})=>{const L=o.L||40,Bw=5.6,ca=Math.cos(ang),sa=Math.sin(ang),lean=o.lean??.3,cl=Math.cos(lean),sl=Math.sin(lean);const h=(a,b,c)=>{let v=Math.imul(a,374761393)+Math.imul(b,668265263)+Math.imul(c,1440662683)|0;v=Math.imul(v^v>>>13,1274126177);return((v^v>>>16)>>>0)/4294967296};
  const P=(u,v,w,n,p)=>{const v2=v*cl-w*sl,w2=v*sl+w*cl;S(Math.round(cx+u*ca-w2*sa),Math.round(cy+v2),Math.round(cz+u*sa+w2*ca),n,p)};const st=.45;
  const wd=u=>{const f=u/L*2;return Bw*(f>0?Math.pow(1-f*f*f,.6):1-.28*f*f)};

@@ -1,4 +1,4 @@
-"""Enigme du temple jouee par le faux joueur. usage: t30.py cx cz"""
+"""Temple puzzle played by the fake player. usage: t30.py cx cz"""
 import sys,time,re
 sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
 from t4lib import R

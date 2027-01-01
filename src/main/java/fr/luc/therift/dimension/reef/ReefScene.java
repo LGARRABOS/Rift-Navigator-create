@@ -18,25 +18,25 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Cinematiques du donjon des recifs : la decouverte, chaque grande vanne, le lac vide et la grande porte, le reveil de chaque Ermite,
- * leurs defaites, le gong. Aucune ne decide de rien : si elle ne se joue pas, le donjon avance quand meme. Jamais pendant un combat
- * (Luc, 29 decembre 2026).
+ * Cutscenes of the reef dungeon: the discovery, each great valve, the empty lake and the great door, the awakening of each Hermit,
+ * their defeats, the gong. None decides anything: if it does not play, the dungeon moves on all the same. Never during a fight (Luc,
+ * 29 December 2026).
  */
 public final class ReefScene {
     private static final int LAKE_LENGTH = 225;
-    /** Reveil : l'Ermite bouge a ce tick, rugit ensuite, et le combat commence a la fin. */
+    /** Awakening: the Hermit moves at this tick, roars next, and the fight begins at the end. */
     private static final int WAKES = 40, WAKE_LENGTH = 142;
-    /** Premier Ermite : avant, toute la salle, et lui qui semble n'en etre que le temple. */
+    /** First Hermit: before that, the whole room, and the Hermit seeming to be merely its temple. */
     private static final int HALL = 60;
-    /** Victoire : le corps ; puis le lac qui revient et le gong du temple ; pour le second, la grille du jardin de nacre. */
+    /** Victory: the body; then the returning lake and the temple gong; for the second, the grate of the pearl garden. */
     private static final int BODY = 100, RETURN_LENGTH = 130, RETURNS = 30, GONG_SHOT = 120, PEARLS_LENGTH = 180;
     private static final int DISCOVERY_LENGTH = 240, VALVE_CUT = 135, VALVE_GATE = 166, VALVE_LENGTH = 256;
-    /** Le gong : la cloche qui repond sous le sol, la dalle qui s'ouvre. */
+    /** The gong: the bell answering under the ground, the slab opening. */
     private static final int ANSWER = 42, SLAB_AT = 82, SLAB_LENGTH = 160;
-    /** Nom de l'eau du lac dans {@link #holds}, a cote des portes. */
+    /** Name of the lake water in {@link #holds}, alongside the doors. */
     static final String WATER = "water";
 
-    /** Ce qui attend d'etre sous la camera : une porte, l'eau du lac ou un son. */
+    /** What waits to be under the camera: a door, the lake water or a sound. */
     private record Cue(ServerLevel level, ReefSite site, String what, ScenePayload scene, int at, int until, List<UUID> viewers, @Nullable Runnable run) {
     }
 
@@ -45,7 +45,10 @@ public final class ReefScene {
     private ReefScene() {
     }
 
-    /** Sans ceux qui regardent deja autre chose : un ami qui decouvre le lac ne prive pas les autres de la scene. */
+    /**
+     * Without those already watching something else: a friend discovering the lake does not deprive the others of the
+     * scene.
+     */
     private static List<ServerPlayer> others(List<ServerPlayer> players) {
         return players.stream().filter(p -> !RiftVoice.listening(p)).toList();
     }
@@ -55,7 +58,7 @@ public final class ReefScene {
         CUES.clear();
     }
 
-    /** @param at moment de cette scene ou la chose arrive ; tout de suite si plus personne ne regarde */
+    /** @param at moment of this scene when the thing happens; at once if nobody is watching any more */
     private static void cue(ServerLevel level, ReefSite site, String what, List<ServerPlayer> players, ScenePayload scene, int at, @Nullable Runnable run) {
         CUES.add(new Cue(level, site, what, scene, at, level.getServer().getTickCount() + 700, players.stream().map(ServerPlayer::getUUID).toList(), run));
     }
@@ -80,12 +83,12 @@ public final class ReefScene {
         }
     }
 
-    /** Point a cette distance du milieu du lac, dans cette direction locale. */
+    /** Point at this distance from the middle of the lake, in this local direction. */
     private static Vec3 around(ReefSite site, double angle, double far, double y) {
         return site.point(far * Math.cos(angle), y, far * Math.sin(angle));
     }
 
-    /** Direction locale de ces cases, vues du milieu du lac. */
+    /** Local direction of these cells, seen from the middle of the lake. */
     private static double angle(java.util.Collection<BlockPos> cells) {
         double x = 0, z = 0;
         for (BlockPos p : cells) {
@@ -95,9 +98,12 @@ public final class ReefScene {
         return Math.atan2(z, x);
     }
 
-    // --- Decouverte ---
+    // --- Discovery ---
 
-    /** Face a la statue, les cinq chutes de chaque cote ; la camera monte jusqu'a la jarre, suit l'eau, puis montre par ou commencer. */
+    /**
+     * Facing the statue, the five waterfalls on each side; the camera rises to the jar, follows the water, then shows where to
+     * begin.
+     */
     private static List<ScenePayload.Key> discovery(ReefSite site) {
         final int s = ReefDungeon.SURFACE;
         final double garden = angle(List.of(ReefDungeon.plan(site).valves[0]));
@@ -110,10 +116,13 @@ public final class ReefScene {
                 Cinematic.key(DISCOVERY_LENGTH, around(site, garden + Math.PI, 14, s + 24), around(site, garden, 72, s + 14)));
     }
 
-    /** Secondes de suite ou tout le decor etait chez ce joueur. */
+    /** Consecutive seconds during which all the scenery was with this player. */
     private static final java.util.Map<UUID, Integer> READY = new java.util.HashMap<>();
 
-    /** Tout le donjon qu'il peut voir est genere et envoye : arrive par une faille ou une teleportation, il lui manquait des bouts de terrain. */
+    /**
+     * All of the dungeon the player can see is generated and sent: when they arrived by a rift or a teleportation, bits of terrain were
+     * missing.
+     */
     private static boolean received(ServerLevel level, ReefSite site, ServerPlayer player) {
         final net.minecraft.world.level.ChunkPos middle = new net.minecraft.world.level.ChunkPos(site.toWorld(0, 0, 0));
         for (int x = middle.x - 8; x <= middle.x + 8; x++) {
@@ -127,7 +136,7 @@ public final class ReefScene {
         return true;
     }
 
-    /** Un joueur arrive au bord du lac, les pieds au sol. */
+    /** A player arrives at the edge of the lake, feet on the ground. */
     static void discover(ServerLevel level, ReefSite site, ReefData.State state) {
         if (ReefWorks.valves(state) == 4 || state.defeated || ReefWorks.flowing(state)) {
             return;
@@ -138,7 +147,7 @@ public final class ReefScene {
                     || RiftVoice.frozen(player) || p.getY() < ReefDungeon.SURFACE - 4 || Math.hypot(p.getX(), p.getZ()) > ReefDungeon.R + 30) {
                 continue;
             }
-            // trois secondes de plus : son client doit encore le dessiner
+            // three more seconds: their client still has to draw it
             if (!received(level, site, player)) {
                 READY.remove(player.getUUID());
                 continue;
@@ -149,7 +158,8 @@ public final class ReefScene {
             READY.remove(player.getUUID());
             final List<ScenePayload.Key> keys = discovery(site);
             if (Cinematic.open(level, keys)) {
-                // « changement de lieu » des le debut : le noir dure tant que la statue et les aqueducs ne sont pas dessines
+                // "change of place" from the start: the black lasts as long as the statue and the aqueducts are not
+                // drawn
                 Cinematic.play(List.of(player), Cinematic.Id.REEF_DISCOVERY, new ScenePayload(keys, DISCOVERY_LENGTH, ScenePayload.Entry.CUT, -1, false, 0), 0);
             }
         }
@@ -160,7 +170,10 @@ public final class ReefScene {
         return level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && Math.hypot(p.getX() - center.getX(), p.getZ() - center.getZ()) < 160 && SceneView.reaches(p, center)).toList();
     }
 
-    /** De l'autre cote du lac, la chute entiere qui tarit par le haut et le lac qui baisse autour du temple ; puis, dans l'axe du couloir, la porte. */
+    /**
+     * From the other side of the lake, the whole waterfall drying up from the top and the lake dropping around the temple; then, in line with the
+     * corridor, the door.
+     */
     private static List<ScenePayload.Key> valveKeys(ReefSite site, int count, int side) {
         final ReefPlan plan = ReefDungeon.plan(site);
         final double fall = angle(plan.falls.get(count - 1)), from = fall + Math.PI + side * 0.45;
@@ -171,7 +184,7 @@ public final class ReefScene {
             x += (p.getX() + 0.5) / gate.size();
             z += (p.getZ() + 0.5) / gate.size();
         }
-        // le couloir de l'aile 2 part vers +x, les deux autres vers +z
+        // the corridor of wing 2 heads towards +x, the other two towards +z
         final int ix = count == 2 ? -1 : 0, iz = count == 2 ? 0 : -1;
         final Vec3 door = site.point(x - 6 * ix, low + 4.5, z - 6 * iz);
         return List.of(
@@ -190,12 +203,13 @@ public final class ReefScene {
         }
         for (int side : new int[]{1, -1}) {
             final List<ScenePayload.Key> keys = valveKeys(site, count, side);
-            // deux plans : rien a controler entre les deux ; l'eau n'arrete pas la camera, mais elle descend plus vite qu'elle
+            // two shots: nothing to check between them; the water does not stop the camera, but it drops faster than
+            // the camera
             if (Cinematic.open(level, keys.subList(0, 3)) && Cinematic.open(level, keys.subList(3, 5))) {
                 final ScenePayload scene = new ScenePayload(keys, VALVE_LENGTH, ScenePayload.Entry.FADE, -1, false, VALVE_CUT);
                 Cinematic.play(players, id, scene, 0);
                 cue(level, site, WATER, players, scene, 8, null);
-                // sous le noir : la porte peut alors changer de nature sans que cela se voie
+                // under the black: the door can then change nature without being seen
                 cue(level, site, "ready", players, scene, VALVE_CUT + 1, () -> ReefWorks.raise(level, site, "wing" + count, true));
                 cue(level, site, "wing" + count, players, scene, VALVE_GATE, null);
                 return;
@@ -216,7 +230,7 @@ public final class ReefScene {
         return players.stream().anyMatch(RiftVoice::listening) || !Cinematic.wanted(players, id) ? List.of() : players;
     }
 
-    /** Une grande vanne vient de se fermer ; a la quatrieme, on voit le fond se decouvrir et la porte de l'arene s'ouvrir. */
+    /** A great valve has just closed; at the fourth, the bottom is seen uncovering and the arena door opening. */
     static void lake(ServerLevel level, ReefSite site, @Nullable ServerPlayer player, int count) {
         final Vec3 middle = site.point(0, ReefDungeon.WATER[count - 1], 0);
         level.playSound(null, middle.x, middle.y, middle.z, SoundContent.LAKE_DRAIN.get(), SoundSource.BLOCKS, 6f, 0.8f);
@@ -243,7 +257,7 @@ public final class ReefScene {
         cue(level, site, WATER, players, scene, 10, null);
     }
 
-    /** La cloche du temple sonne : on la voit, reconstituee, dans son clocher, puis la grande porte du fond lui repond. */
+    /** The temple bell rings: it is seen, pieced back together, in its belfry, then the great back door answers it. */
     private static final int BELL_CUT = 70, BELL_LENGTH = 190;
 
     static void rings(ServerLevel level, ReefSite site, BlockPos bell) {
@@ -269,14 +283,14 @@ public final class ReefScene {
         cue(level, site, ReefDungeon.BOTTOM, players, scene, BELL_CUT + 34, null);
     }
 
-    /** La voix parle encore a un joueur de l'arene : il dort jusque-la. */
+    /** The voice is still speaking to a player in the arena: it sleeps until then. */
     public static boolean waits(ServerLevel level, HermitBoss boss, boolean deep) {
         final ReefSite site = ReefArena.site(level, boss.blockPosition(), deep);
         final List<ServerPlayer> players = site == null ? List.of() : inside(level, site, deep);
         return players.stream().anyMatch(RiftVoice::listening) && Cinematic.wanted(players, wakeId(deep));
     }
 
-    /** Lance le reveil filme ; renvoie les ticks avant qu'il bouge, 0 s'il n'y a pas de scene. */
+    /** Starts the filmed awakening; returns the ticks before it moves, 0 if there is no scene. */
     public static int wake(ServerLevel level, HermitBoss boss, boolean deep) {
         final ReefSite site = ReefArena.site(level, boss.blockPosition(), deep);
         final List<ServerPlayer> players = site == null ? List.of() : free(inside(level, site, deep), wakeId(deep));
@@ -287,7 +301,7 @@ public final class ReefScene {
         final double k = deep ? 1.5 : 1;
         List<ScenePayload.Key> keys = List.of();
         int before = 0;
-        // de face, sinon un peu de cote : ni mur sur le trajet, ni colonne devant lui
+        // from the front, otherwise slightly to the side: no wall on the way, no column in front of it
         for (int i = 0; i < 24; i++) {
             final int s = i % 2 == 0 ? 1 : -1;
             final Vec3 front = Vec3.directionFromRotation(0, boss.getYRot() + s * (i / 2) * 7), side = new Vec3(-front.z, 0, front.x);
@@ -309,7 +323,7 @@ public final class ReefScene {
         return WAKES + before;
     }
 
-    /** Le premier dort depuis toujours au milieu de sa salle : on voit d'abord la salle, et ce qui parait etre un temple. */
+    /** The first has always slept in the middle of its room: the room is seen first, and what looks like a temple. */
     private static List<ScenePayload.Key> hall(ServerLevel level, Vec3 c, Vec3 front, Vec3 side, List<ScenePayload.Key> then) {
         final Vec3 roof = c.add(0, 9, 0);
         for (int i = 0; i < 45; i++) {
@@ -325,13 +339,13 @@ public final class ReefScene {
         return then;
     }
 
-    /** Rien entre la camera et lui, sur {@code wide} blocs de chaque cote. */
+    /** Nothing between the camera and it, over {@code wide} blocks on each side. */
     private static boolean clear(ServerLevel level, Vec3 from, Vec3 to, double wide) {
         final Vec3 way = to.subtract(from), side = new Vec3(-way.z, 0, way.x).normalize().scale(wide);
         return Cinematic.open(level, from, to) && Cinematic.open(level, from, to.add(side)) && Cinematic.open(level, from, to.subtract(side));
     }
 
-    /** Aucune grande cloche, bien plus large que son bloc, devant la camera. */
+    /** No great bell, much wider than its block, in front of the camera. */
     private static boolean awayFromBells(ReefSite site, Vec3 from, Vec3 to) {
         for (int i = 0; i < ReefDungeon.BELLS.length; i++) {
             final Vec3 bell = ReefArena.bell(site, i), way = to.subtract(from).multiply(1, 0, 1), off = bell.subtract(from).multiply(1, 0, 1);
@@ -343,12 +357,12 @@ public final class ReefScene {
         return true;
     }
 
-    /** Duree du reveil, combat suspendu. */
+    /** Length of the awakening, fight suspended. */
     public static int busy(boolean deep) {
         return WAKE_LENGTH - WAKES;
     }
 
-    /** Bas du milieu d'une grille. */
+    /** Bottom of the middle of a grate. */
     private static BlockPos middle(List<BlockPos> gate) {
         int x = 0, y = Integer.MAX_VALUE, z = 0;
         for (BlockPos p : gate) {
@@ -359,7 +373,7 @@ public final class ReefScene {
         return new BlockPos(Math.round((float) x / gate.size()), y + 1, Math.round((float) z / gate.size()));
     }
 
-    /** Un Ermite vient de tomber : son corps, puis l'endroit ou aller. */
+    /** A Hermit has just fallen: its body, then the place to go. */
     static void victory(ServerLevel level, ReefSite site, HermitBoss boss, boolean deep) {
         final Cinematic.Id id = deep ? Cinematic.Id.DEEP_VICTORY : Cinematic.Id.HERMIT_VICTORY;
         final List<ServerPlayer> players = free(inside(level, site, deep), id);
@@ -370,7 +384,7 @@ public final class ReefScene {
         }
         final Vec3 body = boss.position(), chest = body.add(0, deep ? 5 : 3, 0);
         final double far = deep ? 19 : 12;
-        // le corps du premier disparait un peu avant
+        // the body of the first disappears a little before
         final int end = deep ? BODY : 86;
         Vec3 a = null, b = null;
         for (int i = 0; i < 32 && a == null; i++) {
@@ -396,7 +410,7 @@ public final class ReefScene {
         if (!seeing.isEmpty()) {
             final Vec3 at = Vec3.atCenterOf(goal);
             if (deep) {
-                // droit devant la porte, le regard dans le jardin
+                // straight in front of the door, looking into the garden
                 final Vec3 in = ReefArena.center(site, true).subtract(at).multiply(1, 0, 1).normalize(), garden = at.subtract(in.scale(14)).add(0, 2, 0);
                 keys.add(Cinematic.key(BODY, at.add(in.scale(10)).add(0, 1.5, 0), garden));
                 keys.add(Cinematic.key(PEARLS_LENGTH, at.add(in.scale(2)).add(0, 1.4, 0), garden));
@@ -404,20 +418,20 @@ public final class ReefScene {
                 Cinematic.play(seeing, id, scene, 0);
                 cue(level, site, ReefDungeon.PEARLS, seeing, scene, BODY + 20, null);
             } else {
-                // le lac revient autour du passage de verre, qui mene au temple
+                // the lake returns around the glass passage, which leads to the temple
                 final Vec3 walk = site.point(35, ReefDungeon.FLOOR + 5, 10);
                 final ScenePayload lake = new ScenePayload(List.of(
                         Cinematic.key(0, site.point(27, ReefDungeon.FLOOR + 17, -21), walk),
                         Cinematic.key(RETURN_LENGTH, site.point(24, ReefDungeon.FLOOR + 25, -26), site.point(30, ReefDungeon.FLOOR + 8, 6))),
                         RETURN_LENGTH, ScenePayload.Entry.CUT, -1, false, 0).followed();
-                // le gong regarde vers +x
+                // the gong faces +x
                 final BlockPos g = ReefDungeon.gong();
                 final ScenePayload last = new ScenePayload(List.of(
                         Cinematic.key(0, site.point(g.getX() + 13, g.getY() + 1.5, g.getZ() + 1.4), at),
                         Cinematic.key(60, site.point(g.getX() + 7, g.getY() + 0.6, g.getZ() + 0.7), at),
                         Cinematic.key(GONG_SHOT, site.point(g.getX() + 6, g.getY() + 0.5, g.getZ() + 0.4), at.add(0, -0.5, 0))),
                         GONG_SHOT, ScenePayload.Entry.CUT, -1, false, 0);
-                // vaincu sans avoir vide le lac : il n'y a pas de retour de l'eau a montrer
+                // beaten without having emptied the lake: there is no return of the water to show
                 final boolean empty = ReefData.get(level).of(site).water < ReefDungeon.WATER[3];
                 Cinematic.play(seeing, id, body0.followed(), empty ? List.of(lake, last) : List.of(last));
                 if (empty) {
@@ -430,7 +444,7 @@ public final class ReefScene {
         after(level, site, deep, BODY + 50);
     }
 
-    /** Le gong resonne tout seul une fois, pour que l'on sache ou aller. */
+    /** The gong rings by itself once, so that players know where to go. */
     private static void after(ServerLevel level, ReefSite site, boolean deep, int ticks) {
         Cinematic.later(level, ticks, () -> {
             if (!deep) {
@@ -447,7 +461,10 @@ public final class ReefScene {
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 40, 0.8, 0.8, 0.8, 0.05);
     }
 
-    /** Premier coup de gong apres la victoire : une cloche repond sous le sol, la dalle s'ouvre. Faux s'il n'y a pas de scene. */
+    /**
+     * First strike of the gong after the victory: a bell answers under the ground, the slab opens. False if there is no
+     * scene.
+     */
     static boolean gong(ServerLevel level, ReefSite site) {
         final Vec3 at = Vec3.atCenterOf(site.toWorld(ReefDungeon.gong()));
         final List<ServerPlayer> players = others(level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.position().closerThan(at, 40)).toList());
@@ -469,7 +486,7 @@ public final class ReefScene {
         return true;
     }
 
-    /** Remet le lac et ses chutes comme apres {@code valves} vannes. */
+    /** Puts the lake and its waterfalls back as after {@code valves} valves. */
     private static void rewind(ReefData.State s, int valves) {
         s.valves = (1 << valves) - 1;
         s.defeated = s.slab = s.deepDefeated = s.rung = false;
@@ -479,7 +496,7 @@ public final class ReefScene {
         }
     }
 
-    /** Attend que le lac soit a son niveau (30 s au plus depuis le fond). */
+    /** Waits for the lake to be at its level (30 s at most from the bottom). */
     private static void still(ServerLevel level, ReefData.State s, int tries, Runnable then) {
         Cinematic.later(level, 20, () -> {
             if (ReefWorks.flowing(s) && tries > 0) {
@@ -490,7 +507,7 @@ public final class ReefScene {
         });
     }
 
-    /** Debug, {@code /rift scene} : oublie la scene et place le joueur ; le combat repart de zero. */
+    /** Debug, {@code /rift scene}: forgets the scene and places the player; the fight starts from scratch. */
     public static void replay(ServerLevel level, ReefSite site, ServerPlayer player, Cinematic.Id id) {
         final boolean deep = id == Cinematic.Id.DEEP_HERMIT || id == Cinematic.Id.DEEP_VICTORY, wins = id == Cinematic.Id.HERMIT_VICTORY || id == Cinematic.Id.DEEP_VICTORY;
         final ReefData data = ReefData.get(level);
@@ -518,7 +535,7 @@ public final class ReefScene {
             final int count = id == Cinematic.Id.REEF_DISCOVERY ? 0 : id.name().charAt(11) - '0';
             rewind(s, Math.max(0, count - 1));
             data.setDirty();
-            // la decouverte attend elle aussi le niveau du lac ; pour une vanne, elle ne doit pas passer avant
+            // the discovery also waits for the lake level; for a valve, it must not go first
             Cinematic.mark(player, Cinematic.Id.REEF_DISCOVERY, count > 0);
             final Vec3 to = site.point(0, ReefDungeon.SURFACE + 1, -ReefDungeon.R - 4);
             player.teleportTo(level, to.x, to.y, to.z, player.getYRot(), 30);
@@ -563,7 +580,7 @@ public final class ReefScene {
         });
     }
 
-    /** Debug : tout ce qui precede ce combat est fait, et ce combat est a refaire. */
+    /** Debug: everything before this fight is done, and this fight is to be done again. */
     public static void skip(ServerLevel level, ReefSite site, boolean deep) {
         final ReefData data = ReefData.get(level);
         final ReefData.State s = data.of(site);

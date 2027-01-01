@@ -54,30 +54,29 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Temple cache de l'ile de crash (demandes de Luc, 27 decembre 2026) : quatre ailes, une vasque a rallumer au bout de chacune ; la descente
- * s'ouvre, le coeur de braise se prend, le sommet s'embrase, et la forge du village se rallume pour tout le monde. Ni texte d'aide ni temps limite.
- * <p>
- * Tout ce qui change dans le decor est une {@link Cell} : son etat se deduit de l'heure d'un evenement ({@link TempleData#events}). Un troncon
- * charge plus tard se met donc a jour tout seul.
+ * Hidden temple of the crash island (asked by Luc, 27 December 2026): four wings, a brazier to relight at the end of each; the way down opens, the
+ * ember heart is taken, the summit catches fire, and the village forge is relit for everyone. No help text, no time limit.
+ * <p> Everything that changes in the decor is a {@link Cell}: its state is deduced from the time of an event ({@link TempleData#events}). A chunk
+ * loaded later therefore updates itself.
  */
 public final class Temple {
     static final String NAVE = "nave", SUMMIT = "summit", FORGE = "forge", BRIDGES = "ponts", BRIDGES_BACK = "ponts_rendus", STEPS = "marches", STEPS_SOUTH = "marches_sud";
     private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-    /** Souffle : repos, avertissement, flammes (ticks). */
+    /** Blast: rest, warning, flames (ticks). */
     private static final int REST = 70, WARNING = 50, FLAMES = 16;
-    /** Le masque de la salle du bas souffle plus souvent. */
+    /** The mask of the lower room blows more often. */
     private static final int REST_LOW = 44, WARNING_LOW = 40;
     private static final int CALM = 300;
 
-    /** Bloc qui depend d'un evenement. */
+    /** Block that depends on an event. */
     private record Cell(BlockPos pos, String event, int delay, BlockState on, BlockState off) {
     }
 
     private static final Map<Long, List<Cell>> CELLS = new HashMap<>();
-    /** Troncons a jour jusqu'a cette heure. */
+    /** Chunks up to date until this time. */
     private static final Map<Long, Long> SETTLED = new HashMap<>();
     private static final StoneWatcher[] STATUES = new StoneWatcher[64];
-    /** Salles en plein combat : statues eveillees ; ticks sans personne. */
+    /** Rooms in mid-fight: awakened statues; ticks without anyone. */
     private static final Map<String, List<StoneWatcher>> FIGHTS = new HashMap<>();
     private static final Map<String, Integer> EMPTY = new HashMap<>();
     private static final Set<ServerPlayer> BURNT = new HashSet<>();
@@ -120,13 +119,16 @@ public final class Temple {
         java.util.Arrays.fill(STATUES, null);
     }
 
-    // ------------------------------------------------------------------ regles
+    // ------------------------------------------------------------------ rules
 
-    /** Etape de l'aventure ({@code quest/Guide}) : la forge du village si le joueur porte le coeur, sinon le temple ; {@code null} une fois la forge rallumee, ou sans temple. */
+    /**
+     * Step of the adventure ({@code quest/Guide}): the village forge if the player carries the heart, otherwise the temple; {@code null} once the forge is
+     * relit, or without a temple.
+     */
     @Nullable
     public static CompassGoal goal(ServerLevel level, Player player) {
         final TempleLayout plan = TempleLayout.get();
-        // une ile qui n'est pas encore generee aura son temple
+        // an island not generated yet will have its temple
         final TempleData data = TempleData.get(level);
         if (data.has(FORGE) || !data.built && RiftWorld.here(level, plan.plinth)) {
             return null;
@@ -134,41 +136,41 @@ public final class Temple {
         return hasHeart(player) ? new CompassGoal("forge", plan.forge) : new CompassGoal("temple", plan.entrance);
     }
 
-    /** La forge du village est rallumee : les invasions peuvent commencer. */
+    /** The village forge is relit: the invasions can begin. */
     public static boolean isForgeLit(ServerLevel level) {
         return TempleData.get(level).has(FORGE);
     }
 
-    /** Dans une salle du temple, tant que la forge est froide : le grappin n'y marche pas. */
+    /** In a room of the temple, as long as the forge is cold: the grapple does not work there. */
     public static boolean isInside(ServerLevel level, BlockPos pos) {
         return TempleLayout.get().rooms.has(pos) && active(TempleData.get(level));
     }
 
-    /** Dans le temple, murs compris, forge rallumee ou non. */
+    /** In the temple, walls included, forge relit or not. */
     public static boolean holds(ServerLevel level, BlockPos pos) {
         return TempleData.get(level).built && (TempleLayout.get().walls.has(pos) || TempleLayout.get().rooms.has(pos));
     }
 
-    /** Dans une salle du temple, forge rallumee ou non. */
+    /** In a room of the temple, forge relit or not. */
     public static boolean isVisited(ServerLevel level, BlockPos pos) {
         return TempleData.get(level).built && TempleLayout.get().rooms.has(pos);
     }
 
-    /** Sur l'ilot de la petite tete, a l'ouest. */
+    /** On the islet of the small head, to the west. */
     public static boolean isOnIslet(BlockPos pos) {
         final BlockPos fire = TempleLayout.get().islet;
         return Math.abs(pos.getY() - fire.getY()) < 24 && Math.hypot(pos.getX() - fire.getX(), pos.getZ() - fire.getZ()) < 18;
     }
 
-    /** Le flambeau ne sort pas du temple. */
+    /** The torch does not leave the temple. */
     public static boolean lends(ServerLevel level, BlockPos pos) {
         return RiftWorld.isRift(level) && TempleLayout.get().walls.has(pos) && active(TempleData.get(level));
     }
 
-    /** Murs et decor, incassables tant que la forge est froide ; coffres et blocs des joueurs se cassent. */
+    /** Walls and decor, unbreakable as long as the forge is cold; chests and players' blocks can be broken. */
     public static boolean isProtected(ServerLevel level, BlockPos pos) {
         final TempleData data = TempleData.get(level);
-        // la lanterne du coeur reste fermee pour toujours (demande de Luc, 27 decembre 2026)
+        // the lantern of the heart stays closed forever (asked by Luc, 27 December 2026)
         if (data.built && TempleLayout.get().shell.has(pos) && !TempleLayout.get().rooms.has(pos)) {
             return true;
         }
@@ -181,14 +183,14 @@ public final class Temple {
         return active(data) && !data.placed.contains(pos.asLong()) && !(level.getBlockState(pos).getBlock() instanceof AbstractChestBlock);
     }
 
-    /** Bloc du temple que le clic gauche peut actionner. */
+    /** Temple block that a left click can operate. */
     public static boolean isNear(ServerLevel level, BlockPos pos) {
         return TempleData.get(level).built && (TempleLayout.get().walls.has(pos) || TempleLayout.get().summit.contains(pos));
     }
 
     /**
-     * Pierres de reapparition ({@code respawn/WakingStones}) : au bord de la premiere salle, hors de l'axe de la porte et de sa scene, et
-     * devant la coupole, contre le mur en face de sa porte.
+     * Respawn stones ({@code respawn/WakingStones}): at the edge of the first room, off the axis of the door and its scene, and in front
+     * of the dome, against the wall facing its door.
      */
     public static List<WakingStones.Place> wakingPlaces(ServerLevel level) {
         return TempleData.get(level).built ? List.of(waking("entrance", 190, 122, 184, new BlockPos(188, 122, 175), Direction.NORTH),
@@ -196,8 +198,8 @@ public final class Temple {
     }
 
     /**
-     * En coordonnees de {@code tools/temple} : {@code niche}, bas du muret d'une niche a panneaux, ou la pierre a sa place ; a defaut (x, y, z),
-     * dont elle s'ecarte de trois blocs au plus.
+     * In {@code tools/temple} coordinates: {@code niche}, bottom of the low wall of a panelled niche, where the stone has its place; failing
+     * that (x, y, z), from which it moves at most three blocks.
      */
     private static WakingStones.Place waking(String id, int x, int y, int z, BlockPos niche, Direction back) {
         final BlockPos at = RiftWorld.ISLAND_ORIGIN.offset(x, y, z);
@@ -224,7 +226,7 @@ public final class Temple {
         }
     }
 
-    // ------------------------------------------------------------------ decor
+    // ------------------------------------------------------------------ scenery
 
     private static void add(BlockPos pos, String event, int delay, BlockState on, BlockState off) {
         CELLS.computeIfAbsent(ChunkPos.asLong(pos), k -> new ArrayList<>()).add(new Cell(pos, event, delay, on, off));
@@ -235,12 +237,12 @@ public final class Temple {
         add(pos, event, delay, off.setValue(TempleContent.LIT, true), off);
     }
 
-    /** Une flamme brule vraiment au bout du flambeau de ce joueur. */
+    /** A flame is really burning at the end of this player's torch. */
     public static boolean burns(ServerPlayer player) {
         return TempleFlame.carries(player);
     }
 
-    /** Direction du bord, pour qui se tient sur l'ile du coeur ; null ailleurs. */
+    /** Direction of the edge, for whoever stands on the island of the heart; null elsewhere. */
     @org.jetbrains.annotations.Nullable
     public static Vec3 fromHeart(Vec3 at) {
         final Vec3 out = at.subtract(Vec3.atCenterOf(TempleLayout.get().plinth)).multiply(1, 0, 1), up = at.subtract(Vec3.atCenterOf(TempleLayout.get().plinth));
@@ -250,7 +252,7 @@ public final class Temple {
     private static void prepare(TempleLayout plan) {
         final Block channel = TempleContent.EMBER_CHANNEL.get(), brazier = TempleContent.EMBER_BRAZIER.get();
         final BlockState air = Blocks.AIR.defaultBlockState();
-        // les portes se tiennent a part : TempleGates
+        // the doors are handled separately: TempleGates
         plan.gates.forEach((name, gate) -> {
             if (gate.bridge()) {
                 gate.cells().forEach((p, block) -> add(p, name, (int) (Vec3.atCenterOf(p).distanceTo(Vec3.atCenterOf(gate.middle())) * 4), block, air));
@@ -296,7 +298,7 @@ public final class Temple {
         plan.summit.forEach(p -> light(p, SUMMIT, 0, channel));
         final Set<BlockPos> eyes = new HashSet<>(plan.eyes);
         for (TempleLayout.Light l : plan.road) {
-            // le visage ouvre les yeux, puis le feu court dans la gorge et le long de la voie
+            // the face opens its eyes, then the fire runs through the gorge and along the way
             add(l.pos(), SUMMIT, eyes.contains(l.pos()) ? TempleScene.EYES : TempleScene.FACE + l.rank(), channel.defaultBlockState(), brazier.defaultBlockState());
         }
         plan.forgeLights.forEach(p -> add(p, FORGE, 10, channel.defaultBlockState(), brazier.defaultBlockState()));
@@ -321,7 +323,7 @@ public final class Temple {
                     next = Math.min(next, since + cell.delay());
                 }
                 if (on && back != null && cell.event().equals(BRIDGES)) {
-                    // les ponts se reforment, depuis l'ile
+                    // the bridges form again, starting from the island
                     on = now < back + cell.delay();
                     next = on ? Math.min(next, back + cell.delay()) : next;
                 }
@@ -333,7 +335,7 @@ public final class Temple {
         });
     }
 
-    /** Faux s'il faut reessayer plus tard. */
+    /** False if it must be tried again later. */
     private static boolean show(ServerLevel level, Cell cell, boolean on) {
         final BlockState now = level.getBlockState(cell.pos());
         if (now.hasProperty(TempleContent.LIT) && (now.getBlock() instanceof TempleContent.LitBlock || now.getBlock() instanceof TempleContent.ForgeBlock)) {
@@ -352,7 +354,7 @@ public final class Temple {
             return true;
         }
         final BlockState other = on ? cell.off() : cell.on();
-        // bloc pose la par un joueur, ou quelqu'un dans le passage
+        // block placed there by a player, or someone in the way
         if (!now.is(other.getBlock()) || !want.isAir() && !level.getEntitiesOfClass(Player.class, new AABB(cell.pos())).isEmpty()) {
             return !now.is(other.getBlock());
         }
@@ -366,7 +368,7 @@ public final class Temple {
         return true;
     }
 
-    /** Un bloc du pont sur trois tombe pour de bon ; il se brise en touchant les nuages. */
+    /** One block of the bridge in three falls for real; it breaks when it touches the clouds. */
     private static void crumble(ServerLevel level, BlockPos pos, BlockState state) {
         if (Math.floorMod(pos.getX() + pos.getY() * 2 + pos.getZ(), 3) == 0) {
             final net.minecraft.world.entity.item.FallingBlockEntity block = net.minecraft.world.entity.item.FallingBlockEntity.fall(level, pos, state);
@@ -378,7 +380,7 @@ public final class Temple {
         }
     }
 
-    /** Un evenement arrive dans {@code delay} ticks ; sans effet s'il est deja arrive. */
+    /** An event happens in {@code delay} ticks; no effect if it has already happened. */
     static boolean start(ServerLevel level, String event, int delay) {
         final TempleData data = TempleData.get(level);
         if (data.has(event)) {
@@ -390,7 +392,7 @@ public final class Temple {
         return true;
     }
 
-    /** Oublie un evenement : son decor s'eteint. */
+    /** Forgets an event: its decor goes out. */
     static void stop(ServerLevel level, String event) {
         final TempleData data = TempleData.get(level);
         if (data.events.remove(event) != null) {
@@ -399,7 +401,7 @@ public final class Temple {
         }
     }
 
-    /** Le decor se remet d'accord avec l'etat du temple. */
+    /** The decor comes back in line with the state of the temple. */
     static void unsettle() {
         SETTLED.clear();
     }
@@ -412,7 +414,7 @@ public final class Temple {
         level.playSound(null, at, what, SoundSource.BLOCKS, volume, pitch);
     }
 
-    // ------------------------------------------------------------------ deroulement
+    // ------------------------------------------------------------------ sequence
 
     private static List<ServerPlayer> players(ServerLevel level, Predicate<ServerPlayer> where) {
         return level.players().stream().filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator() && where.test(p)).toList();
@@ -462,7 +464,7 @@ public final class Temple {
         TempleOrdeal.tick(level, FIGHTS.get("descente"));
     }
 
-    /** La cheminee de l'atelier fume quand la forge brule. */
+    /** The workshop chimney smokes when the forge burns. */
     private static void smoke(ServerLevel level, TempleData data, TempleLayout plan) {
         if (data.has(FORGE) && RiftWorld.here(level, plan.chimney)) {
             final Vec3 at = Vec3.atCenterOf(plan.chimney).add(0, 0.8, 0);
@@ -478,7 +480,7 @@ public final class Temple {
         use(event);
     }
 
-    /** Vasques, braises, socle et sommet ; appele aussi pour le clic gauche. */
+    /** Braziers, embers, base and summit; also called for the left click. */
     public static void use(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player) || !RiftWorld.isRift(level) || player.isSpectator()
                 || event.isCanceled() || !isNear(level, event.getPos())) {
@@ -508,7 +510,7 @@ public final class Temple {
         }
     }
 
-    /** Une vasque se rallume au flambeau, une fois l'epreuve de son aile passee. */
+    /** A brazier is relit with the torch, once the trial of its wing is passed. */
     private static void bowl(ServerLevel level, TempleData data, ServerPlayer player, int i) {
         final BlockPos pos = TempleLayout.get().bowls.get(i);
         if (data.has("bowl_" + i)) {
@@ -529,7 +531,7 @@ public final class Temple {
         if (i == 0) {
             start(level, "retour", 30);
         }
-        // l'enigme finit ici, au fond de l'aile (Luc, 28 decembre 2026), pas aux feux du chemin
+        // the puzzle ends here, at the end of the wing (Luc, 28 December 2026), not at the fires along the way
         sound(level, pos, SoundContent.PUZZLE_SOLVED.get(), 2f, 0.8f);
         sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 1.5f, 1f);
         particles(level, ParticleContent.TEMPLE_FLAME.get(), Vec3.atCenterOf(pos).add(0, 0.6, 0), 30, 0.3, 0.05);
@@ -538,7 +540,7 @@ public final class Temple {
                 return;
             }
         }
-        // le quatrieme feu atteint le foyer : la descente s'ouvre
+        // the fourth fire reaches the hearth: the way down opens
         hearth(level);
         fr.luc.therift.dimension.rift.Cinematic.later(level, 120, () -> level.players().forEach(TempleFlame::give));
     }
@@ -549,7 +551,7 @@ public final class Temple {
         TempleScene.hearth(level);
     }
 
-    /** Les ponts de la coupole se reforment a la victoire (Luc, 29 decembre 2026), ou quand il n'y a plus personne dans la lanterne depuis trente secondes. */
+    /** The bridges of the dome form again at the victory (Luc, 29 December 2026), or when nobody has been in the lantern for thirty seconds. */
     private static void bridges(ServerLevel level, TempleData data) {
         if (!data.has(BRIDGES)) {
             return;
@@ -579,14 +581,14 @@ public final class Temple {
 
     private static int alone;
 
-    // ------------------------------------------------------------------ veilleurs
+    // ------------------------------------------------------------------ watchers
 
-    /** Remet chaque statue endormie sur son socle ; celles d'une salle gagnee ne reviennent pas, sauf si elles n'ont pas combattu. */
+    /** Puts each sleeping statue back on its base; those of a room already won do not come back, unless they have not fought. */
     private static void statues(ServerLevel level, TempleData data) {
         final List<TempleLayout.Watcher> all = TempleLayout.get().watchers;
         for (int i = 0; i < all.size(); i++) {
             final TempleLayout.Watcher slot = all.get(i);
-            // un veilleur battu ne revient pas pendant le combat (Luc, 29 decembre 2026)
+            // a beaten watcher does not come back during the fight (Luc, 29 December 2026)
             if (STATUES[i] != null && STATUES[i].isRemoved() && !FIGHTS.containsKey(slot.room())) {
                 STATUES[i] = null;
             }
@@ -626,7 +628,7 @@ public final class Temple {
         return sum.scale(1.0 / of.size());
     }
 
-    /** @param high ecart de hauteur admis : dans la coupole, un joueur tombe dans les nuages combat encore */
+    /** @param high height difference allowed: in the dome, a player fallen into the clouds is still fighting */
     private static List<ServerPlayer> around(ServerLevel level, String room, double radius, double high) {
         final Vec3 at = middle(room);
         return players(level, p -> Math.abs(p.getY() - at.y) < high && p.position().multiply(1, 0, 1).distanceTo(at.multiply(1, 0, 1)) < radius);
@@ -643,23 +645,26 @@ public final class Temple {
         steps(level, data, STEPS_SOUTH, 1);
     }
 
-    /** Veilleurs debout ensemble : un de plus par joueur en plus ; dans la coupole, tous des que l'on est deux (Luc, 28 decembre 2026). */
+    /**
+     * Watchers standing together: one more per extra player; in the dome, all of them as soon as there are two players (Luc, 28
+     * December 2026).
+     */
     private static int together(String room, int first, int most, int players) {
         return players > 1 && room.equals("coeur") ? most : Math.min(most, first + Math.max(1, players) - 1);
     }
 
     /**
-     * Nuages entre un balcon et l'ile du coeur, tant que les ponts sont tombes : seulement quand un joueur est sur ce balcon, et jusqu'a ce qu'il
-     * soit passe (Luc, 28 decembre 2026 : « pourquoi y a des nuages pendant le fight ? »). Au nord on remonte apres une chute, au sud on revient
-     * apres une mort ; que le combat dure encore ou non, sinon l'ile restait hors d'atteinte (Luc, 29 decembre 2026).
-     *
-     * @param side -1 au nord, 1 au sud
+     * Clouds between a balcony and the island of the heart, as long as the bridges have fallen: only when a player is on that balcony, and until
+     * they have crossed (Luc, 28 December 2026: "why are there clouds during the fight?"). To the north one climbs back after a fall, to the
+     * south one returns after a death; whether the fight is still on or not, otherwise the island stayed out of reach (Luc, 29 December 2026).
+     * @param side -1 to the north, 1 to the south
      */
     private static void steps(ServerLevel level, TempleData data, String event, int side) {
         final TempleLayout plan = TempleLayout.get();
         final Vec3 heart = Vec3.atBottomCenterOf(plan.plinth);
         final double far = Math.abs(plan.balcony.getZ() - plan.plinth.getZ()) + 4;
-        // il faut etre au balcon pour les faire venir, puis y etre encore dessus : au bord de l'ile, repousse par un veilleur, on ne compte pas
+        // one must be on the balcony to bring them, then still be on them: at the edge of the island, pushed back by a watcher, one
+        // does not count
         final double from = data.has(event) ? 11.6 : 18;
         final boolean wanted = data.has(BRIDGES) && !players(level, p -> {
             final double out = (p.getZ() - heart.z) * side;
@@ -681,9 +686,8 @@ public final class Temple {
     private static final Map<String, Integer> BACK = new HashMap<>();
 
     /**
-     * Une salle de statues : {@code first} s'eveillent quand un joueur approche, une de plus par joueur en plus.
-     *
-     * @param gate porte que leur chute ouvre
+     * A room of statues: {@code first} awaken when a player approaches, one more per extra player.
+     * @param gate door that their fall opens
      */
     private static void room(ServerLevel level, TempleData data, String room, double near, int first, int most, String gate) {
         if (data.has("won_" + room)) {
@@ -711,13 +715,13 @@ public final class Temple {
             if (room.equals("veilleurs_2")) {
                 TempleTrials.lesson(level, data, woken.getFirst());
             } else if (room.equals("coeur")) {
-                // les ponts tombent, trois ticks de repit pour quitter celui du sud
+                // the bridges fall, three ticks' respite to leave the south one
                 start(level, BRIDGES, 30);
             }
             return;
         }
         if (room.equals("coeur") || room.equals("veilleurs_2")) {
-            // par vagues : un veilleur tombe, le suivant se leve ; aucune statue ne regarde le combat (Luc, 28 decembre 2026)
+            // in waves: a watcher falls, the next one rises; no statue watches the fight (Luc, 28 December 2026)
             final List<ServerPlayer> here = around(level, room, 24, room.equals("coeur") ? 28 : 6);
             final List<StoneWatcher> waiting = asleep(room);
             waiting.removeAll(fight);
@@ -729,7 +733,7 @@ public final class Temple {
                     return;
                 }
                 if (fight.stream().allMatch(w -> w.isDeadOrDying())) {
-                    // plus personne dans la salle : la suite attend
+                    // nobody left in the room: the rest can wait
                     if (EMPTY.merge(room, 5, Integer::sum) > CALM) {
                         FIGHTS.remove(room);
                     }
@@ -738,7 +742,7 @@ public final class Temple {
             }
         }
         if (room.equals("descente")) {
-            // salle du bas : un veilleur tombe, un autre se leve, jusqu'au dernier (Luc, 28 decembre 2026 : plus dure)
+            // lower room: a watcher falls, another rises, down to the last (Luc, 28 December 2026: harder)
             final List<ServerPlayer> here = around(level, room, 24, 6);
             final List<StoneWatcher> waiting = asleep(room);
             waiting.removeAll(fight);
@@ -746,7 +750,7 @@ public final class Temple {
                 return;
             }
             if (!waiting.isEmpty() && fight.stream().allMatch(w -> w.isDeadOrDying())) {
-                // plus personne dans la salle : la suite attend
+                // nobody left in the room: the rest can wait
                 if (EMPTY.merge(room, 5, Integer::sum) > CALM) {
                     FIGHTS.remove(room);
                 }
@@ -755,7 +759,7 @@ public final class Temple {
         }
         if (fight.stream().allMatch(w -> w.isDeadOrDying())) {
             FIGHTS.remove(room);
-            // seulement si le dernier est tombe autrement que sous les coups (/kill) : voir lastHammer
+            // only if the last one fell otherwise than from blows (/kill): see lastHammer
             if (room.equals("veilleurs_2") && !TempleTrials.sealed(level, data)) {
                 TempleTrials.hint(level, data, 2);
                 return;
@@ -770,7 +774,7 @@ public final class Temple {
             }
             return;
         }
-        // tout le monde est parti ou mort : les statues retournent dormir ; de meme si leur troncon s'est decharge
+        // everyone is gone or dead: the statues go back to sleep; likewise if their chunk was unloaded
         final boolean gone = fight.stream().anyMatch(w -> w.isRemoved() && !w.isDeadOrDying());
         final int empty = around(level, room, 34, room.equals("coeur") ? 28 : 6).isEmpty() ? EMPTY.merge(room, 5, Integer::sum) : 0;
         EMPTY.put(room, empty);
@@ -781,8 +785,8 @@ public final class Temple {
     }
 
     /**
-     * Le dernier veilleur debout de la seconde salle, tant qu'un sceau est eteint : il faut encore son marteau, aucun coup ne l'abat. Avant, toute
-     * la salle se relevait (Luc, 29 decembre 2026 : « les mobs respawn sans raison »).
+     * The last standing watcher of the second room, as long as a seal is unlit: its hammer is still needed, no blow brings it down. Before, the
+     * whole room rose again (Luc, 29 December 2026: "the mobs respawn for no reason").
      */
     public static boolean lastHammer(ServerLevel level, StoneWatcher watcher) {
         final List<StoneWatcher> fight = FIGHTS.get("veilleurs_2");
@@ -790,7 +794,7 @@ public final class Temple {
                 && asleep("veilleurs_2").stream().allMatch(fight::contains) && !TempleTrials.sealed(level, TempleData.get(level));
     }
 
-    /** Les trois sceaux brulent : les veilleurs encore debout tombent en morceaux, l'epreuve est finie. */
+    /** The three seals are burning: the watchers still standing fall to pieces, the trial is over. */
     static void release(String room) {
         final List<StoneWatcher> fight = FIGHTS.get(room);
         if (fight != null) {
@@ -799,13 +803,13 @@ public final class Temple {
         }
     }
 
-    // ------------------------------------------------------------------ souffle
+    // ------------------------------------------------------------------ blast
 
     private static boolean silent(TempleData data, String name) {
         return data.has(name.equals("descente") ? "won_descente" : "bowl_3");
     }
 
-    /** Ou en est le masque de la salle du bas : repos, puis avertissement a {@link #REST_LOW}, puis flammes. */
+    /** Where the mask of the lower room stands: rest, then warning at {@link #REST_LOW}, then flames. */
     static int lowBreath(ServerLevel level) {
         return Math.floorMod(level.getGameTime() + "descente".hashCode(), REST_LOW + WARNING_LOW + FLAMES);
     }
@@ -824,7 +828,7 @@ public final class Temple {
         final int rest = low ? REST_LOW : REST, warning = low ? WARNING_LOW : WARNING, t = low ? lowBreath(level) : Math.floorMod(level.getGameTime() + b.name().hashCode(), rest + warning + FLAMES);
         final Vec3 mouth = Vec3.atCenterOf(b.mouth());
         if (t == rest) {
-            // le rouge part de la gueule et gagne la salle, comme les flammes (Luc, 28 decembre 2026)
+            // the red starts from the maw and spreads over the room, like the flames (Luc, 28 December 2026)
             final double r = Math.hypot(Math.max(mouth.x - b.x0(), b.x1() + 1 - mouth.x), Math.max(mouth.z - b.z0(), b.z1() + 1 - mouth.z)) + 0.5;
             final ZonePayload zone = new ZonePayload(ZonePayload.Shape.CIRCLE, ZonePayload.Tint.DANGER, 0, false, 0, mouth.x, b.floor(), mouth.z, 0, (float) r, 0, warning, warning,
                     mouth.x, mouth.z, (float) r, safe(b, mouth.x, mouth.z, r));
@@ -836,7 +840,7 @@ public final class Temple {
             TempleTrials.breathed(level, data);
         }
         if (t >= rest && t < rest + warning && t % 2 == 0) {
-            // les braises de la salle sont aspirees dans la gueule, de plus en plus fort
+            // the embers of the room are sucked into the maw, harder and harder
             for (int k = 0; k < 2 + (t - rest) / 8; k++) {
                 final Vec3 out = new Vec3(level.random.nextDouble() - 0.5, level.random.nextDouble() * 0.8 - 0.2, level.random.nextDouble() - 0.5).normalize().scale(3.5);
                 final Vec3 toRoom = new Vec3(cx - mouth.x, 0, cz - mouth.z).normalize().scale(3);
@@ -875,14 +879,14 @@ public final class Temple {
         }
     }
 
-    /** Dans la zone et sans pilier entre la bouche et ce point. */
+    /** In the zone and without a pillar between the mouth and this point. */
     static boolean exposed(TempleLayout.Breath b, Vec3 at) {
         if (at.x < b.x0() || at.z < b.z0() || at.x > b.x1() + 1 || at.z > b.z1() + 1) {
             return false;
         }
         final double mx = b.mouth().getX() + 0.5, mz = b.mouth().getZ() + 0.5, dx = at.x - mx, dz = at.z - mz;
         for (int[] p : b.pillars()) {
-            // coupe du segment par le rectangle
+            // intersection of the segment with the rectangle
             double from = 0, to = 1;
             final double[][] sides = {{mx, dx, p[0], p[2] + 1}, {mz, dz, p[1], p[3] + 1}};
             for (double[] s : sides) {
@@ -908,7 +912,7 @@ public final class Temple {
         final byte[] bits = new byte[(n * n + 7) / 8];
         for (int k = 0; k < n * n; k++) {
             final double x = cx - half + (k % n) / 2.0, z = cz - half + (k / n) / 2.0;
-            // rouge des qu'un coin est touche : jamais de degats hors du rouge
+            // red as soon as a corner is touched: never any damage outside the red
             boolean hit = false;
             for (int c = 0; c < 5; c++) {
                 hit |= exposed(b, c == 4 ? new Vec3(x + 0.25, 0, z + 0.25) : new Vec3(x + (c & 1) * 0.5, 0, z + (c >> 1) * 0.5));
@@ -920,7 +924,7 @@ public final class Temple {
         return bits;
     }
 
-    // ------------------------------------------------------------------ coeur, sommet, forge
+    // ------------------------------------------------------------------ heart, summit, forge
 
     static boolean hasHeart(Player player) {
         return player.getInventory().contains(s -> s.is(TempleContent.EMBER_HEART.get()));
@@ -930,13 +934,16 @@ public final class Temple {
         return !data.has(FORGE) && (!data.taken || data.has("won_coeur") && level.getGameTime() >= data.regrows && !held(level));
     }
 
-    /** Quelqu'un a le coeur, ou il traine par terre : le socle reste vide (Luc, 28 decembre 2026). Perdu pour de bon, il y revient. */
+    /**
+     * Someone has the heart, or it is lying on the ground: the base stays empty (Luc, 28 December 2026). If lost for good, it
+     * comes back there.
+     */
     private static boolean held(ServerLevel level) {
         return level.getServer().getPlayerList().getPlayers().stream().anyMatch(Temple::hasHeart)
                 || !level.getEntities(net.minecraft.world.entity.EntityType.ITEM, i -> i.getItem().is(TempleContent.EMBER_HEART.get())).isEmpty();
     }
 
-    /** Le coeur qui a rallume le sommet brille. */
+    /** The heart that relit the summit shines. */
     private static void glint(ServerLevel level, TempleData data) {
         if (data.has(SUMMIT) && !data.has(FORGE)) {
             for (ServerPlayer p : level.players()) {
@@ -988,7 +995,7 @@ public final class Temple {
         TempleScene.summit(level);
     }
 
-    /** Clic sur une forge de braise. */
+    /** Click on an ember forge. */
     public static void useForge(ServerPlayer player, BlockState state, BlockPos pos) {
         final ServerLevel level = player.serverLevel();
         if (state.getValue(TempleContent.LIT)) {
@@ -1021,7 +1028,7 @@ public final class Temple {
 
     // ------------------------------------------------------------------ debug
 
-    /** Les murs viennent d'etre poses : statues, feux et portes se remettent d'accord avec l'etat du temple. */
+    /** The walls have just been placed: statues, fires and doors come back in line with the state of the temple. */
     static void rebuilt() {
         FIGHTS.values().forEach(f -> f.forEach(StoneWatcher::discard));
         for (StoneWatcher statue : STATUES) {
@@ -1032,7 +1039,7 @@ public final class Temple {
         forget();
     }
 
-    /** Tout recommence, comme dans un monde neuf (les coffres ne se remplissent pas). */
+    /** Everything starts again, as in a new world (the chests do not refill). */
     static void reset(ServerLevel level) {
         final TempleData data = TempleData.get(level);
         rebuilt();
@@ -1041,7 +1048,7 @@ public final class Temple {
         data.taken = false;
         data.regrows = 0;
         data.setDirty();
-        // les scenes du temple se rejouent aussi
+        // the temple scenes play again too
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             TempleScene.IDS.forEach(id -> fr.luc.therift.dimension.rift.Cinematic.mark(p, id, false));
         }

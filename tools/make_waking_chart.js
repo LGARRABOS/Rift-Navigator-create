@@ -1,13 +1,13 @@
-// Ile de depart sur la carte des eveils : node tools/make_waking_chart.js (une minute au plus). A relancer quand le relief ou le village de l'ile change
-// beaucoup ; un petit changement ne se voit pas, et la carte se corrige la ou le joueur passe.
-// Ecrit aussi textures/gui/waking_map/island_day|night.png : la meme ile vue de pres, un pixel par bloc (demande de Luc : voir le village en zoomant).
-// Ecrit data/therift/waking/crash_island.bin.gz : 104 x 96 cases de 8 blocs, deux octets (hauteur, nature) comme dans WakingChart ; la meme ile dans tous
-// les mondes, donc relevee une fois pour toutes d'apres ses tuiles, sans attendre que le jeu les pose.
+// Starting island on the waking map: node tools/make_waking_chart.js (one minute at most). To be run again when the relief or the island's village changes
+// a lot; a small change does not show, and the map corrects itself where the player goes.
+// Also writes textures/gui/waking_map/island_day|night.png: the same island up close, one pixel per block (asked by Luc: see the village when zooming in).
+// Writes data/therift/waking/crash_island.bin.gz: 104 x 96 cells of 8 blocks, two bytes (height, nature) as in WakingChart; the same island in all
+// worlds, so surveyed once and for all from its tiles, without waiting for the game to place them.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const DATA = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift'), TILES = path.join(DATA, 'structure', 'crash_island');
 const TILE = 64, CELL = 8, WIDE = 832 / CELL, TALL = 768 / CELL, ORIGIN_Y = 16, HEIGHT = 256, CRASH_ISLAND = 1, WATER = 0x80;
-/** Comme Heightmap.MOTION_BLOCKING_NO_LEAVES : ce qu'on traverse et le feuillage ne comptent pas. */
+/** Like Heightmap.MOTION_BLOCKING_NO_LEAVES: what one walks through and the foliage do not count. */
 const THROUGH = /leaves|grass$|fern|sapling|flower|tulip|orchid|poppy|dandelion|mushroom$|torch|vine|ivy|roots$|lichen|sprouts|bulb|bush|wheat|carrots|potatoes|beetroots|berries|carpet|button|lever|sign|banner|rail$|wire|tripwire|string|cobweb|structure_block|structure_void|air$|light$|fire$|pressure_plate|seeds|stem$/;
 
 function tile(file) {
@@ -32,9 +32,9 @@ function tile(file) {
     const t = b[o++]; text(); return value(t);
 }
 
-// --- vue de pres : un pixel par bloc, d'apres le dessus de chaque colonne (rues, toits, dirigeable, arbres). Deux dessins, comme WakingChartArt.
+// --- close view: one pixel per block, from the top of each column (streets, roofs, airship, trees). Two drawings, like WakingChartArt.
 const W = WIDE * CELL, H = TALL * CELL, VOID = /air$|structure_|light$|barrier$/;
-/** Matieres : la premiere dont le nom convient ; base, ombre, lumiere, de jour puis de nuit. L'herbe reprend les tons de WakingChartArt. */
+/** Materials: the first whose name matches; base, shadow, light, by day then by night. The grass reuses the tones of WakingChartArt. */
 const MATTER = [
     ['water', /water$/, [0x8A78C8, 0x6E5CB0, 0xB9AEE6], [0x7A4CF0, 0x5A34C4, 0xC9A4FF]],
     ['flower', /flower$|berries$|berry_bush|glow_mushroom/, [0xE0B45A, 0xB98634, 0xF4D98C], [0xE8A848, 0xA86C34, 0xFFD98A]],
@@ -79,14 +79,14 @@ function plan(night) {
         const slope = at(x + 1, z + 1) - at(x - 1, z - 1), step = built ? 1 : 2;
         let c = kind === 'water' ? (hash(x >> 2, z, 7) > 0.86 ? tones[2] : tones[0]) : slope >= step ? tones[2] : slope <= -step ? tones[1] : tones[0];
         if (kind === 'grass' && slope === 0 && hash(x >> 1, z, 3) > 0.95) c = mix(c, tones[1], 0.4);
-        // ombre portee, lumiere d'en haut a gauche
+        // cast shadow, light from the top left
         for (let k = 1; k <= 14; k++) if (at(x - k, z - k) > y + k * 1.3 + 1) { c = mix(c, line, tree ? 0.22 : 0.36); break; }
-        // trait au pied de tout ce qui se dresse
+        // line at the foot of everything that stands up
         const wall = Math.max(at(x - 1, z), at(x + 1, z), at(x, z - 1), at(x, z + 1)) - y;
         if (wall >= 3) c = mix(c, line, wall >= 5 && !tree ? 0.72 : 0.42);
         put(i, c);
     }
-    // bord de l'ile : assez large pour couvrir les grosses cases dessinees dessous
+    // edge of the island: wide enough to cover the large cells drawn underneath
     const far = new Uint8Array(W * H), rock = night ? [0x4B3490, 0x362470, 0x241750] : [0x6B4C62, 0x54394F, 0x3F2A40];
     let ring = [];
     for (let i = 0; i < W * H; i++) if (high[i] >= 0) ring.push(i);
@@ -133,7 +133,7 @@ for (const f of fs.readdirSync(TILES)) {
             high[near] = y;
             matter[near] = kind[c.state];
         }
-        // la colonne du milieu de chaque case, comme WakingChart.draw
+        // the middle column of each cell, like WakingChart.draw
         if (x % CELL !== CELL / 2 || z % CELL !== CELL / 2 || through[c.state]) continue;
         const k = z * TILE + x, was = top.get(k);
         if (!was || y > was[0]) top.set(k, [y, wet[c.state]]);

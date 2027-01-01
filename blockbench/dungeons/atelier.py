@@ -1,10 +1,10 @@
-# Blocs de l'atelier oublie (arene du deuxieme Gardien sylvestre, demande de Luc du 25 decembre 2026 : plus de paratonnerre,
-# de levier ni de cuivre de Minecraft). Textures 16 x 16 avec les outils de dungeon3.py, modeles et blockstates JSON.
-# Livre au fil des donjons, qui les integre.
-# Bobine : 2 x 2 blocs, 11 etages (pied, interrupteur, bague, enroulement x 3, bague, enroulement x 3, couronne). Le modele est le
-# quart nord-ouest, son axe passe par (16, 16) ; les trois autres quarts sont le meme modele tourne (y = 90, 180, 270).
-# Pupitre : cube plein ; levier pose dessus, avant au nord. Plaque, grille et conduite remplacent le cuivre de Minecraft.
-# Lancer : python blockbench/dungeons/atelier.py   -> blockbench/dungeons/textures_atelier
+# Blocks of the forgotten workshop (arena of the second Sylvan Guardian, asked by Luc on 25 December 2026: no more of Minecraft's lightning
+# rods, levers or copper). 16 x 16 textures with the tools of dungeon3.py, JSON models and blockstates.
+# Delivered to the dungeons thread, which integrates them.
+# Coil: 2 x 2 blocks, 11 levels (foot, switch, ring, winding x 3, ring, winding x 3, crown). The model is the
+# north-west quarter, its axis passes through (16, 16); the other three quarters are the same model turned (y = 90, 180, 270).
+# Desk: full cube; lever placed on top, front to the north. Plate, grating and pipe replace Minecraft's copper.
+# Run: python blockbench/dungeons/atelier.py   -> blockbench/dungeons/textures_atelier
 import base64
 import io
 import json
@@ -23,15 +23,15 @@ OUT = Path(__file__).resolve().parent / "textures_atelier"
 NS = "therift"
 TEXTURE, MODEL = f"{NS}:block/atelier/", f"{NS}:block/atelier/"
 LIGHT = {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}
-# fer noirci et brun du Gardien reactive, cuivre brule, vert-de-gris
+# blackened iron and brown of the reactivated Guardian, burnt copper, verdigris
 BASE = dict(
     stone=ramp("15110f", "221c19", "322a26", "463b34", "5d5047", "78695c", "978674", "b8a58d", "d8c8ac"),
     vein=ramp("1f100e", "3b1e16", "5e3222", "834b31", "a56943", "c79263", "ecc79a"),
     growth=ramp("12302d", "1d4a44", "2f6d61", "4f9884", "88c6aa"))
-GLOW = {"charging": ramp("6e1207", "c42a10", "ff461e", "ff9b56", "ffe6b4"),        # rouge du deuxieme Gardien
-        "lit": ramp("0d3f57", "17708f", "2fb0cc", "7deaff", "e8ffff"),               # bleu du donjon : rallumee par le joueur
+GLOW = {"charging": ramp("6e1207", "c42a10", "ff461e", "ff9b56", "ffe6b4"),        # red of the second Guardian
+        "lit": ramp("0d3f57", "17708f", "2fb0cc", "7deaff", "e8ffff"),               # blue of the dungeon: lit again by the player
         "off": ramp("191315", "2a1f21", "40302f", "5c4541", "7d655c")}
-T, M, B = {}, {}, {}      # textures, modeles, blockstates
+T, M, B = {}, {}, {}      # textures, models, blockstates
 
 
 # ---------------------------------------------------------------- textures
@@ -57,7 +57,7 @@ def metal():
 
 
 def metal_band():
-    """Tole en bandes, pour les flancs du pied et des bagues."""
+    """Sheet metal in bands, for the sides of the foot and the rings."""
     t = Tex(BASE)
     for y0, h in ((0, 3), (4, 7), (12, 3)): block(t, 0, y0, 16, h, tone=.4 if h == 3 else -.3)
     t.h[4:11, 7] = .3
@@ -67,13 +67,13 @@ def metal_band():
 
 
 def winding():
-    """Spires de cuivre de 3 px, un creux entre chaque : le modele en relief a le meme pas."""
+    """Copper turns of 3 px, a hollow between each: the raised model has the same step."""
     t = Tex(BASE); r = rng(4)
     for y in range(16):
         k = y % 4
         t.mat[y] = "vein"; t.fix[y] = [0, 5, 4, 2][k]
         for x in range(16):
-            if k and (x + y // 4 * 5) % 8 == 0: t.fix[y, x] -= 1        # fil torsade
+            if k and (x + y // 4 * 5) % 8 == 0: t.fix[y, x] -= 1        # twisted wire
             if k == 1 and (x + y // 4 * 5) % 8 == 3: t.fix[y, x] = 6
     ok = t.fix > 1
     for _ in range(16):
@@ -85,14 +85,14 @@ def winding():
 
 
 def layer(pix, state):
-    """Calque lumineux : seulement les pixels donnes {(y, x) : niveau}, le reste transparent."""
+    """Glowing layer: only the given pixels {(y, x): level}, the rest transparent."""
     im = np.zeros((16, 16, 4), np.uint8)
     for (y, x), i in pix.items(): im[y, x] = (*GLOW[state][i], 255)
     return Image.fromarray(im, "RGBA")
 
 
 def copper(seed=6):
-    """Cuivre lisse du tore."""
+    """Smooth copper of the torus."""
     t = Tex(BASE); t.h[:] = 1; t.mat[:] = "vein"
     for y in range(16): t.tone[y] = 1.6 - y * .2
     r = rng(seed); grain(t, r, t.h == 1, 14, .6); patina(t, r, 11, t.h == 1)
@@ -106,7 +106,7 @@ def core_off():
 
 
 def core_on(state):
-    """Coeur en charge : 8 images, des arcs clairs montent dans la lumiere."""
+    """Core while charging: 8 frames, light arcs rise in the glow."""
     n = 8; g = GLOW[state]; im = np.zeros((16 * n, 16, 4), np.uint8); im[..., 3] = 255
     r = rng(7); paths = []
     for _ in range(4):
@@ -123,7 +123,7 @@ def core_on(state):
 
 
 def lens(state):
-    """Petits cristaux : voyants, pointe de la couronne."""
+    """Small crystals: indicators, tip of the crown."""
     g = GLOW[state]; im = np.zeros((16, 16, 4), np.uint8); im[..., 3] = 255
     for y in range(16):
         for x in range(16): im[y, x, :3] = g[[4, 3, 3, 2, 2, 1, 1][x % 4 + y % 4]]
@@ -131,7 +131,7 @@ def lens(state):
 
 
 def eye_pixels(ry=4.6, rx=4.6, cy=7.5, cx=7.5):
-    """Gros cristal rond taille en facettes : le voyant de la bobine, lisible de loin."""
+    """Big round crystal cut in facets: the coil's indicator, readable from afar."""
     out = {}
     for y in range(16):
         for x in range(16):
@@ -141,21 +141,21 @@ def eye_pixels(ry=4.6, rx=4.6, cy=7.5, cx=7.5):
 
 
 def eye(state):
-    """Le cristal est a cheval sur deux quarts de la bobine : dessin decale de 8 px."""
+    """The crystal straddles two quarters of the coil: drawing shifted by 8 px."""
     g = GLOW[state]; im = np.zeros((16, 16, 4), np.uint8); im[..., :3] = GLOW["off"][0]; im[..., 3] = 255
     for (y, x), i in eye_pixels(5.2, 5.6).items(): im[y, x, :3] = g[i]
     return Image.fromarray(np.roll(im, 8, 1), "RGBA")
 
 
 def desk(face):
-    """Pupitre du levier : cube plein."""
+    """Desk of the lever: full cube."""
     if face == "side":
         t = Tex(BASE); block(t, 0, 0, 16, 3, tone=.4); block(t, 0, 13, 16, 3, tone=-.2); block(t, 1, 4, 14, 8, tone=-.4)
         t.h[6:10, 3:13] = .4
-        for y in (6, 8): t.h[y, 4:12] = 1.2                              # ouies
+        for y in (6, 8): t.h[y, 4:12] = 1.2                              # louvres
     elif face == "front":
         t = Tex(BASE); block(t, 0, 0, 16, 3, tone=.4); block(t, 0, 13, 16, 3, tone=-.2); block(t, 1, 4, 14, 8, tone=-.4)
-        yy, xx = np.mgrid[0:16, 0:16]; m = np.hypot(yy - 8, xx - 7.5)   # cadran arrete, aiguille a zero
+        yy, xx = np.mgrid[0:16, 0:16]; m = np.hypot(yy - 8, xx - 7.5)   # stopped dial, needle at zero
         dial = m < 4.4; t.h[dial] = 1.8; t.mat[dial] = "vein"; t.tone[dial] = .3
         inn = m < 3.2; t.mat[inn] = "stone"; t.h[inn] = .8; t.fix[inn] = 7; t.fix[inn & (yy > 9)] = 6
         for q in ((8, 7), (8, 6), (9, 5)): t.fix[q] = 0
@@ -175,7 +175,7 @@ def grip():
 
 
 def plate(v):
-    """Plaque de l'atelier : tole a larmes dans un cadre, plus ou moins mangee de vert-de-gris."""
+    """Workshop plate: diamond plate in a frame, more or less eaten by verdigris."""
     t = Tex(BASE); block(t, 0, 0, 15, 15, tone=-.3, chip="ad" if v else "b")
     for y in range(3, 12):
         for x in range(3, 12):
@@ -186,7 +186,7 @@ def plate(v):
 
 
 def conduit():
-    """Conduite : quatre barres de cuivre qui se rejoignent, donc raccordee dans tous les sens. Rend la texture et les pixels du calque."""
+    """Pipe: four copper bars that meet, so it joins in all directions. Returns the texture and the pixels of the layer."""
     t = Tex(BASE)
     for y0 in (0, 10):
         for x0 in (0, 10): block(t, x0, y0, 6, 6, tone=-.5)
@@ -217,12 +217,12 @@ def textures():
     T["conduit"], pix = conduit(); T["conduit_glow"] = layer(pix, "charging")
 
 
-# ---------------------------------------------------------------- modeles
+# ---------------------------------------------------------------- models
 FACES = {"north": (0, 1), "south": (0, 1), "west": (2, 1), "east": (2, 1), "up": (0, 2), "down": (0, 2)}
 
 
 def uv(face, a, b):
-    """UV calees sur la grille du bloc : deux boites voisines se raccordent."""
+    """UV aligned on the block's grid: two neighbouring boxes join."""
     i, j = FACES[face]
     lo, hi = a[i], b[i]
     if face in ("north", "east"): lo, hi = 16 - hi, 16 - lo
@@ -246,7 +246,7 @@ def box(a, b, tex, glow=False, rot=None, only=None, **per):
 
 
 def disc(r, y0, y1, tex, glow=False, cut=(), **per):
-    """Quart de disque en escalier autour de l'axe (16, 16) ; cut : morceaux absents (0, 1, 2)."""
+    """Stepped quarter disc around the axis (16, 16); cut: missing pieces (0, 1, 2)."""
     m, d = round(r * .5), round(r * .8)
     parts = [((16 - r, 16 - m), (16, 16)), ((16 - d, 16 - d), (16, 16 - m)), ((16 - m, 16 - r), (16, 16 - d))]
     return [box((x0, y0, z0), (x1, y1, z1), tex, glow, **per) for i, ((x0, z0), (x1, z1)) in enumerate(parts) if i not in cut]
@@ -259,16 +259,16 @@ def model(name, elements, state="off"):
 
 
 def coil():
-    # pied : socle carre, cuve, borne d'angle, premieres spires ; le meme dans tous les etats
+    # foot: square base, tank, corner post, first turns; the same in all states
     e = [box((0, 0, 0), (16, 4, 16), "band", up="metal", down="metal"), box((2, 4, 2), (16, 6, 16), "band", up="metal"), box((1, 4, 1), (4, 10, 4), "copper")]
     model("forest_coil_base", e + disc(13, 6, 13, "band", up="metal") + disc(11, 13, 16, "winding", up="copper"))
     for s in ("off", "charging", "lit", "broken"):
         on = s in ("charging", "lit"); st = s if on else "off"
-        # interrupteur : collerette de fer, gros cristal a cheval sur deux quarts
+        # switch: iron collar, big crystal straddling two quarters
         e = disc(14, 2, 14, "band", up="metal", down="metal") + disc(8, 0, 2, "core", on)
         for a, b, c, d in (((9, 1, 1), (16, 15, 3), (10, 3, .5), (16, 13, 1.5)), ((1, 1, 9), (3, 15, 16), (.5, 3, 10), (1.5, 13, 16))):
             e += [box(a, b, "copper"), box(c, d, "eye", on)]
-        if s == "broken":     # moignon : spires ouvertes, brins de cuivre tordus
+        if s == "broken":     # stump: open coils, twisted copper strands
             e += disc(11, 14, 17, "winding", cut=(2,), up="copper") + disc(7, 14, 20, "core", cut=(1,)) + [box((3, 0, 3), (6, 13, 6), "copper")]
             e += [box((4, 15, 9), (6, 25, 11), "copper", rot={"origin": [5, 15, 10], "axis": "z", "angle": 22.5}),
                   box((11, 15, 6), (12, 22, 7), "copper", rot={"origin": [11, 15, 6], "axis": "x", "angle": -45})]
@@ -277,12 +277,12 @@ def coil():
         e = disc(8, 0, 16, "core", on)
         for i in range(4): e += disc(11, i * 4, i * 4 + 3, "winding", up="copper", down="copper")
         model(f"forest_coil_winding_{s}", e, st)
-        # bague : large anneau de fer entre deux spires, isolateurs aux angles, un voyant par face
+        # ring: wide iron ring between two turns, insulators at the corners, one indicator per face
         e = disc(8, 0, 16, "core", on) + disc(11, 0, 3, "winding", up="copper", down="copper") + disc(11, 13, 16, "winding", up="copper", down="copper")
         e += disc(14, 5, 11, "band", up="metal", down="metal") + [box((3, 2, 3), (6, 14, 6), "copper"), box((2, 3, 2), (7, 5, 7), "metal"), box((2, 11, 2), (7, 13, 7), "metal")]
         e += [box((1.5, 6, 13), (2.5, 10, 16), "lens", on), box((13, 6, 1.5), (16, 10, 2.5), "lens", on)]
         model(f"forest_coil_collar_{s}", e, st)
-        # couronne : col, tore de cuivre, pointe de cristal qui depasse du bloc de 12 px
+        # crown: neck, copper torus, crystal tip sticking out of the block by 12 px
         e = disc(6, 0, 5, "core", on) + disc(12, 3, 5, "copper") + disc(15, 5, 10, "copper") + disc(12, 10, 12, "copper") + disc(7, 12, 14, "band", up="metal")
         e += disc(4, 14, 18, "copper") + disc(3, 18, 24, "lens", on) + disc(1.5, 24, 28, "lens", on)
         e += [box((9, 10, 9), (11, 16, 11), "copper"), box((9.5, 16, 9.5), (10.5, 19, 10.5), "lens", on)]
@@ -315,7 +315,7 @@ FACING = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
 
 
 def lever():
-    """Gros levier pose sur le pupitre. Avant au nord ; manche : pivot (8, 4, 8), axe x ; un voyant de plus a chaque coup."""
+    """Big lever placed on the desk. Front to the north; handle: pivot (8, 4, 8), x axis; one more indicator at each pull."""
     for n, angle in enumerate((-45, 0, 45)):
         r = {"origin": [8, 4, 8], "axis": "x", "angle": angle}
         e = [box((2, 0, 1), (14, 2, 15), "band", up="metal", down="metal"), box((3, 2, 4), (6, 6, 12), "metal"), box((10, 2, 4), (13, 6, 12), "metal"),
@@ -328,7 +328,7 @@ def lever():
 
 
 def antenna():
-    """Antenne de ferraille, a la place des paratonnerres : mat tordu, anneaux de cuivre, pointe de cristal eteinte."""
+    """Scrap antenna, in place of the lightning rods: twisted mast, copper rings, unlit crystal tip."""
     r = {"origin": [8, 9, 8], "axis": "z", "angle": 22.5}; q = {"origin": [11, 1, 11], "axis": "y", "angle": 22.5}
     e = [box((4, 0, 5), (12, 2, 11), "band", up="metal", down="metal"), box((9, 0, 9), (15, 1.5, 12), "metal", rot=q), box((6, 2, 6), (10, 4, 10), "copper"),
          box((7, 4, 7), (9, 10, 9), "metal"), box((5, 6, 5), (11, 7, 11), "copper"),
@@ -339,7 +339,7 @@ def antenna():
 
 
 def bbmodel(name):
-    """Le meme modele au format Blockbench « Java Block/Item », textures incluses."""
+    """The same model in the Blockbench "Java Block/Item" format, textures included."""
     m = M[name]; keys = [k for k in m["textures"] if k != "particle"]; uid = lambda s: str(uuid.uuid5(uuid.NAMESPACE_URL, name + s)); tex, el = [], []
     for i, k in enumerate(keys):
         n = m["textures"][k].split("/")[-1]; buf = io.BytesIO(); T[n].save(buf, "PNG")

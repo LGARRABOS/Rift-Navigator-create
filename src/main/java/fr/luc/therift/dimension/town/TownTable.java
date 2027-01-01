@@ -20,9 +20,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Grande table du conseil (Luc, 31 decembre 2026) : la ville en relief est posee dessus. Le {@link TownDesk} en est une case ; un clic n'importe ou y mene. */
+/** Large council table (Luc, 31 December 2026): the relief town is set on it. The {@link TownDesk} is one of its cells; a click anywhere leads to it. */
 public final class TownTable extends Block {
-    /** Vrai : la table s'arrete de ce cote. */
+    /** True: the table ends on this side. */
     static final BooleanProperty NORTH = BlockStateProperties.NORTH, EAST = BlockStateProperties.EAST, SOUTH = BlockStateProperties.SOUTH, WEST = BlockStateProperties.WEST;
     static final VoxelShape SHAPE = box(0, 0, 0, 16, 14, 16);
 

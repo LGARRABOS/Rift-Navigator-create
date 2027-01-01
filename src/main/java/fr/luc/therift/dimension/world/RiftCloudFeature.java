@@ -16,19 +16,25 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 /**
- * Nuage de faille suspendu dans le vrai ciel (Luc, 29 decembre 2026 : des nuages au ras du sol). Avant, c'etait un filon
- * {@code minecraft:ore} pose dans l'air ; or Minecraft ne pose un filon que si son bas est sous la surface, donc tous les
- * nuages touchaient presque un relief : sol, falaise, grotte ou dessous d'une ile. Ici, le nuage est remonte bien
- * au-dessus de la terre qu'il survole ; au-dessus du vide, il garde sa hauteur. Rien ne le touche.
+ * Rift cloud hanging in the real sky (Luc, 29 December 2026: clouds at ground level). Before, it was a {@code
+ * minecraft:ore} vein placed in the air; but Minecraft places a vein only if its bottom is below the surface, so all the
+ * clouds almost touched some relief: ground, cliff, cave or underside of an island. Here, the cloud is raised well above
+ * the land it flies over; above the void, it keeps its height. Nothing touches it.
  */
 public final class RiftCloudFeature extends Feature<RiftCloudFeature.Config> {
-    /** Demi-largeur du plus grand nuage, et largeur d'air exigee autour. Un element ne lit que les tronçons voisins : 16 blocs au plus. */
+    /**
+     * Half-width of the largest cloud, and width of air required around it. A feature reads only neighbouring chunks: 16 blocks at
+     * most.
+     */
     private static final int REACH = 10, MARGIN = 5;
-    /** Blocs du centre au bas et au haut du nuage. */
+    /** Blocks from the centre to the bottom and the top of the cloud. */
     private static final int DEPTH = 4;
     private static final int TOP = 215;
 
-    /** Air entre le sol (arbres deja poses compris) et le bas du nuage ; chances de garder un nuage au-dessus de la terre et du vide. */
+    /**
+     * Air between the ground (trees already placed included) and the bottom of the cloud; chances of keeping a cloud above land and
+     * above the void.
+     */
     public record Config(int clearance, float landChance, float voidChance) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(1, 64).fieldOf("clearance").forGetter(Config::clearance),
@@ -63,7 +69,7 @@ public final class RiftCloudFeature extends Feature<RiftCloudFeature.Config> {
         if (cy > TOP || OutsideDungeon.blocks(cx, cy, cz, REACH)) {
             return false;
         }
-        // Meme silhouette qu'un filon : des boules le long d'un segment a peu pres horizontal, plus grosses au milieu
+        // Same silhouette as a vein: balls along a roughly horizontal segment, bigger in the middle
         final int balls = 24;
         final double angle = random.nextDouble() * Math.PI;
         final double ux = Math.cos(angle) * 6, uz = Math.sin(angle) * 6;

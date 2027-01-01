@@ -9,9 +9,9 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Entite de bloc qui porte une ancre : ancres T1/T2, ancre de vaisseau-mere ({@link DimensionalAnchorBlockEntity}) et
- * ancre connecteur ({@link ConnectorAnchorBlockEntity}, un connecteur de faille). Elle ne garde
- * que l'identifiant ; la fiche complete est dans {@link AnchorRegistry}.
+ * Block entity that carries an anchor: T1/T2 anchors, mothership anchor ({@link DimensionalAnchorBlockEntity}) and
+ * connector anchor ({@link ConnectorAnchorBlockEntity}, a rift connector). It keeps only the identifier; the full
+ * record is in {@link AnchorRegistry}.
  */
 public interface AnchorHolder {
 
@@ -20,7 +20,7 @@ public interface AnchorHolder {
 
     void setAnchorId(@Nullable UUID anchorId);
 
-    /** 1, 2, 3 (vaisseau-mere) ou 4 (connecteur). */
+    /** 1, 2, 3 (mothership) or 4 (connector). */
     int tier();
 
     default BlockEntity self() {

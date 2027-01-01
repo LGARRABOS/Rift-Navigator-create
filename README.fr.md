@@ -163,8 +163,8 @@ Les commandes de test demandent le niveau 4 et `debug.testCommands = true` dans 
 | Pour | À lire |
 | --- | --- |
 | Les joueurs | [Journal des versions](CHANGELOG.md) · [Périphériques CC: Tweaked](docs/computercraft.md) |
-| Les testeurs | [Guide du serveur de test](docs/guide-testeurs/README.md) · [Protocoles de test](docs/tests-en-jeu.md) |
-| Les curieux (attention, tout est dévoilé) | [Documents de conception](docs/conception/README.md) |
+| Les testeurs | [Guide du serveur de test](docs/guide-testeurs/README.md) · [Protocoles de test](docs/tests-en-jeu.md) (en anglais) |
+| Les curieux (attention, tout est dévoilé) | [Documents de conception](docs/conception/README.md) (en anglais) |
 
 Un bug ? [Ouvrez un ticket](https://github.com/The-Useless-Team/Rift-Navigator-create/issues) et joignez `logs/latest.log`, en
 français ou en anglais.

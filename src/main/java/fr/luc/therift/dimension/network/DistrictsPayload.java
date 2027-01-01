@@ -10,9 +10,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Serveur vers client, a l'entree dans The Rift : ou sont les quartiers du village. Leur etat suit dans {@link DistrictStatePayload}, dans le meme ordre. */
+/** Server to client, on entering The Rift: where the quarters of the village are. Their state follows in {@link DistrictStatePayload}, in the same order. */
 public record DistrictsPayload(List<Shape> shapes) implements CustomPacketPayload {
-    /** @param mask une ligne par z, {@code #} dedans ; vide = toute la boite */
+    /** @param mask one row per z, {@code #} inside; empty = the whole box */
     public record Shape(String id, String service, BoundingBox box, List<String> mask, BlockPos heart, int color, List<BlockPos> useful) {
     }
 

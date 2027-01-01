@@ -1,8 +1,8 @@
-# Ecran des succes (carte du voyage, 29 decembre 2026) : places dans un cadre de 1920 x 1080. Lu par make_advancements.py, qui ecrit
-# assets/therift/journey.json. Aventure : une carte des lieux, et une page par lieu (demande de Luc). Les deux autres onglets : une seule page.
-# Nouveau succes = une place dans BANDS (et dans MAIN s'il est sur le chemin a suivre) ; nouveau lieu = une ligne dans PLACES, un bandeau dans
-# BANDS, un detour dans ROADS, son image par blockbench/promo/succes.
-# lieu, dans l'ordre du voyage : image (rift : la faille du jeu), milieu et largeur sur la carte, milieu de sa plaque, largeur sur sa page, noms
+# Advancements screen (journey map, 29 December 2026): places in a frame of 1920 x 1080. Read by make_advancements.py, which writes
+# assets/therift/journey.json. Adventure: a map of the places, and one page per place (asked by Luc). The two other tabs: a single page.
+# New advancement = a place in BANDS (and in MAIN if it is on the path to follow); new place = a line in PLACES, a band in
+# BANDS, a detour in ROADS, its image through blockbench/promo/succes.
+# place, in the order of the journey: image (rift: the game's rift), middle and width on the map, middle of its plate, width on its page, names
 PLACES = {
     "arrival": ("rift", 190, 290, 210, (190, 480), 600, "L'arrivée", "The arrival"),
     "temple": ("temple", 745, 325, 425, (745, 615), 680, "Le temple", "The temple"),
@@ -10,11 +10,11 @@ PLACES = {
     "reefs": ("reef", 1090, 706, 500, (1090, 985), 700, "Les récifs", "The reefs"),
     "forest": ("forest", 1530, 385, 440, (1530, 680), 545, "La forêt pétrifiée", "The petrified forest"),
 }
-# route de la carte : detours entre la plaque du lieu d'avant et celle-ci
+# road of the map: detours between the plate of the previous place and this one
 ROADS = {"temple": [(460, 565)], "village": [(800, 740), (710, 880)], "reefs": [(730, 1000)], "forest": [(1370, 930), (1500, 810)]}
-# chemin a suivre, dans l'ordre
+# path to follow, in order
 MAIN = ["root", "temple", "ember_heart", "forge", "reefs", "reef_dungeon", "lagoon_hermit", "forest", "forest_dungeon", "guardian"]
-# Pages : un bandeau par theme (haut, hauteur, nom FR et EN), et la place des succes dedans.
+# Pages: one band per theme (top, height, FR and EN name), and the place of the advancements inside.
 BANDS = {
     "arrival": {
         "arrival": (374, 372, "Le premier jour", "Day one", dict(root=(420, 546), castaway=(720, 454), death=(720, 626))),
@@ -54,8 +54,8 @@ BANDS = {
         "mishaps": (836, 172, "Les imprévus", "Mishaps", dict(rescue=(400, 894), standing=(605, 894), wreck=(810, 894))),
     },
 }
-# Lignes pointillees (demande de Luc, 29 decembre 2026) : seulement quand le premier succes est indispensable au second en jouant normalement, et
-# jamais d'une page a l'autre. Un succes libre n'a pas de ligne : il est range par theme.
+# Dotted lines (asked by Luc, 29 December 2026): only when the first advancement is indispensable to the second when playing normally, and
+# never from one page to another. A free advancement has no line: it is arranged by theme.
 NEEDS = {
     "castaway": ["root"], "death": ["root"], "ember_heart": ["temple"], "glider": ["forge"], "grapple": ["forge"], "sling": ["glider", "grapple"], "town_inn": ["town_lumber"], "town_gardens": ["town_inn"], "town_warehouse": ["town_inn"], "town_rebuilt": ["town_gardens"],
     "reef_dungeon": ["reefs"], "lagoon_hermit": ["reef_dungeon"], "hermit_shield": ["lagoon_hermit"], "deep_hermit": ["lagoon_hermit"],
@@ -79,7 +79,7 @@ TEXTS = {
 
 
 def build(tabs, name_of):
-    """Contenu de journey.json, et les textes FR / EN."""
+    """Content of journey.json, and the FR / EN texts."""
     out, texts = [], ({}, {})
 
     def text(key, fr, en):

@@ -19,7 +19,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
-/** Donjon refait sur place ({@code /rift dungeon rebuild}) : Luc garde son monde d'une version du plan a la suivante. */
+/**
+ * Dungeon rebuilt in place ({@code /rift dungeon rebuild}): Luc keeps his world from one version of the plan to the
+ * next.
+ */
 public final class DungeonRebuild {
     private static final TagKey<Block> OLD = TagKey.create(Registries.BLOCK, TheRift.id("dungeon"));
 
@@ -38,12 +41,12 @@ public final class DungeonRebuild {
         data.setDirty();
     }
 
-    /** Blocs dont le relief est fait, sous les plantes et les arbres. */
+    /** Blocks the relief is made of, under the plants and trees. */
     static final TagKey<Block> TERRAIN = TagKey.create(Registries.BLOCK, TheRift.id("carver_replaceable"));
 
     private static int ground(ServerLevel level, int x, int z) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        // pas plus haut : ce serait un ilot suspendu
+        // no higher: it would be a hanging islet
         int y = Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), DungeonSite.BASE + ForestDungeon.SURFACE + 9);
         while (y > 60 && !level.getBlockState(pos.set(x, y, z)).is(TERRAIN)) {
             y--;
@@ -51,7 +54,7 @@ public final class DungeonRebuild {
         return y;
     }
 
-    /** De combien la butte releve cette colonne hors de l'emprise du donjon. */
+    /** By how much the mound raises this column outside the dungeon's bounds. */
     private static int lift(int x, int z) {
         if (DungeonSite.at(x, z) != null) {
             return 0;
@@ -59,15 +62,15 @@ public final class DungeonRebuild {
         return (int) (Math.floor(GiantTerrain.calmForest(x, z)) - Math.floor(GiantTerrain.naturalForest(x, z)));
     }
 
-    /** Bord de l'emprise : le terrain y est lisse sur quatre blocs, la marche s'y etale. */
+    /** Edge of the bounds: the terrain is smoothed over four blocks there, so the step spreads out. */
     private static boolean edge(DungeonSite site, int x, int z) {
         final int d = Math.max(Math.abs(x - site.cx()), Math.abs(z - site.cz()));
         return d > DungeonSite.REACH - 6 && d <= DungeonSite.REACH + 6;
     }
 
     /**
-     * Mondes d'avant le 24 decembre 2026 : la butte de l'arbre s'arretait net au bord de l'emprise, en falaise. Le sol d'a cote, avec
-     * ses arbres, est releve jusqu'a la pente voulue. Un tronçon deja en pente n'est pas touche.
+     * Worlds from before 24 December 2026: the tree's mound stopped dead at the edge of the bounds, as a cliff. The neighbouring
+     * ground, with its trees, is raised to the wanted slope. A chunk already sloping is not touched.
      */
     public static void raise(ServerLevel level, DungeonSite site, ChunkPos chunk) {
         level.getChunk(chunk.x, chunk.z);
@@ -97,7 +100,7 @@ public final class DungeonRebuild {
                 if (lift <= 0 || from < 60) {
                     continue;
                 }
-                // jusqu'au dernier bloc avant un grand vide : l'arbre suit, pas l'ilot au-dessus
+                // up to the last block before a large void: the tree follows, not the islet above
                 int top = ground;
                 for (int y = ground + 1; y <= ground + 45 && y - top <= 16; y++) {
                     if (!level.getBlockState(new BlockPos(x, y, z)).isAir()) {
@@ -125,7 +128,7 @@ public final class DungeonRebuild {
         }
     }
 
-    /** Troncon ou la roche du donjon peut descendre plus bas que l'ile. */
+    /** Chunk where the dungeon's rock may go lower than the island. */
     public static boolean deep(DungeonSite site, ChunkPos chunk) {
         for (int i = 0; i <= 16; i += 4) {
             for (int j = 0; j <= 16; j += 4) {
@@ -138,8 +141,8 @@ public final class DungeonRebuild {
     }
 
     /**
-     * Dessous de l'ile, dans l'emprise et autour : la roche descend jusqu'au fond voulu. Avant le 26 decembre 2026 elle s'arretait
-     * net au bord de l'emprise. Rien n'est retire, et les grottes ne sont pas comblees : on part d'en bas, jusqu'au premier bloc de terrain.
+     * Underside of the island, within the bounds and around: the rock goes down to the wanted bottom. Before 26 December 2026 it stopped
+     * dead at the edge of the bounds. Nothing is removed, and caves are not filled: we start from below, up to the first terrain block.
      */
     public static void deepen(ServerLevel level, DungeonSite site, ChunkPos chunk) {
         level.getChunk(chunk.x, chunk.z);
@@ -152,7 +155,7 @@ public final class DungeonRebuild {
                 while (to < end && level.getBlockState(pos.set(x, to, z)).isAir()) {
                     to++;
                 }
-                // colonne vide : hors de l'ile
+                // empty column: outside the island
                 for (int y = from; y < to && to < end; y++) {
                     level.setBlock(pos.set(x, y, z), rock, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 }
@@ -165,7 +168,7 @@ public final class DungeonRebuild {
         final int low = DungeonSite.BASE + DungeonPlan.MIN_Y, high = low + DungeonPlan.SIZE_Y;
         final DungeonPlan plan = ForestDungeon.plan(site);
         final BlockState rock = BuiltInRegistries.BLOCK.get(TheRift.id("rift_slate")).defaultBlockState();
-        // creatures et objets de l'ancien donjon
+        // creatures and items of the old dungeon
         for (RiftMonster monster : level.getEntitiesOfClass(RiftMonster.class,
                 new AABB(chunk.getMinBlockX(), low, chunk.getMinBlockZ(), chunk.getMaxBlockX() + 1, high, chunk.getMaxBlockZ() + 1))) {
             if (monster.getY() < DungeonSite.BASE + ForestDungeon.SURFACE) {
@@ -182,17 +185,18 @@ public final class DungeonRebuild {
                     pos.set(x, y, z);
                     final short code = plan.code(lx, y - DungeonSite.BASE, lz);
                     final BlockState old = level.getBlockState(pos);
-                    // la bibliotheque etait ici, sous les cryptes, avant le 26 decembre 2026 : ni livres ni coffre mures dans la roche
+                    // the library was here, under the crypts, before 26 December 2026: no books or chest walled up in
+                    // the rock
                     final int ly = y - DungeonSite.BASE;
                     final boolean moved = code <= DungeonPlan.SHELL && lx >= 92 && lx <= 118 && lz >= 21 && lz <= 48 && ly >= 6 && ly <= 22 && !old.is(TERRAIN);
                     if (old.hasBlockEntity()) {
-                        // vide avant d'etre remplace : rien ne tombe par terre
+                        // emptied before being replaced: nothing drops on the ground
                         if (code != DungeonPlan.NOTHING || old.is(OLD) || moved) {
                             Clearable.tryClear(level.getBlockEntity(pos));
                             level.removeBlockEntity(pos);
                         }
                     }
-                    // l'ancien plan depassait ici : rebouche
+                    // the old plan reached here: filled in
                     if (moved || code == DungeonPlan.NOTHING && y < ground && y >= bottom && (old.isAir() || !old.getFluidState().isEmpty() || old.is(OLD))) {
                         level.setBlock(pos, rock, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     }
@@ -203,7 +207,7 @@ public final class DungeonRebuild {
                 Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
-    /** Une fois tout pose : murets, conduits et barreaux se relient. Pendant la pose, rien ne reagit, sinon des plantes tombaient en objets. */
+    /** Once everything is placed: walls, conduits and bars connect. During placement nothing reacts, otherwise plants dropped as items. */
     public static void join(ServerLevel level, DungeonSite site, ChunkPos chunk) {
         final int low = DungeonSite.BASE + DungeonPlan.MIN_Y, high = low + DungeonPlan.SIZE_Y;
         final DungeonPlan plan = ForestDungeon.plan(site);

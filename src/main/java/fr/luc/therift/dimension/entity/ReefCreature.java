@@ -6,15 +6,15 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.Fluid;
 
-/** Creature des recifs dont le geste en cours est decide au serveur et joue par le client (client/ReefClient). */
+/** Reef creature whose current gesture is decided on the server and played by the client (client/ReefClient). */
 public interface ReefCreature {
-    /** Geste en cours ; 0 : rien de particulier. */
+    /** Current gesture; 0: nothing in particular. */
     int action();
 
-    /** Tick de l'entite ({@code tickCount}) ou ce geste a commence. */
+    /** Tick of the entity ({@code tickCount}) when this gesture began. */
     int actionStart();
 
-    /** L'eau de faille a son propre type de fluide : NeoForge ne la compte pas comme de l'eau pour les entites. */
+    /** Rift water has its own fluid type: NeoForge does not count it as water for entities. */
     static boolean wet(Entity entity) {
         return entity.isInFluidType(TerrainContent.RIFT_WATER_TYPE.get());
     }

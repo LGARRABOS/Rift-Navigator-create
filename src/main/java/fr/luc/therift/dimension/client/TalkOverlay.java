@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import javax.annotation.Nullable;
 import java.util.List;
 
-/** Un habitant parle : son portrait, son nom et sa phrase, au-dessus de la barre d'objets. Le jeu continue. */
+/** A resident speaks: portrait, name and sentence, above the hotbar. The game goes on. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class TalkOverlay {
     private static final ResourceLocation TITLE = TheRift.id("title");
@@ -79,7 +79,7 @@ public final class TalkOverlay {
         g.blit(portrait(said.folk()), x + 6, y + 6, FACE, FACE, 0, 0, 96, 96, 96, 96);
         g.setColor(1, 1, 1, 1);
         g.drawString(font, Component.translatable("resident.therift." + said.folk()).withStyle(style -> style.withFont(TITLE)), x + FACE + 14, y + 11, a | GOLD, false);
-        // les lettres arrivent une a une, comme une voix
+        // the letters arrive one by one, like a voice
         int left = (int) ((now - since) / LETTER);
         for (int i = 0; i < lines.size() && left > 0; i++) {
             final int[] count = {left};

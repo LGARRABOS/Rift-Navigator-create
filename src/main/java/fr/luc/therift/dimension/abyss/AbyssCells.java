@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Cases du donjon de l'abime, sans aucune classe de Minecraft : chaque bloc est un texte (« therift:abyss_moss », « ...[facing=north] »).
- * Le dessin peut ainsi etre calcule, controle et rendu en image hors du jeu ({@code tools/abyss}).
+ * Cells of the abyss dungeon, without any Minecraft class: each block is a string ("therift:abyss_moss", "...[facing=north]"). The
+ * drawing can thus be computed, checked and rendered as an image outside the game ({@code tools/abyss}).
  */
 public class AbyssCells {
     public static final int MIN_X = -235;
@@ -19,11 +19,13 @@ public class AbyssCells {
     public static final int SIZE_Y = 180;
     public static final int SIZE_Z = 410;
 
-    /** Case que le donjon ne touche pas. */
+    /** Cell the dungeon does not touch. */
     static final int NONE = 0;
     static final int AIR = 1;
 
-    /** Point de visite : pieds du visiteur, et direction du regard en degres (comme Minecraft : 0 = sud, 90 = ouest). */
+    /**
+     * Visiting point: the visitor's feet, and direction of the look in degrees (as in Minecraft: 0 = south, 90 = west).
+     */
     record Spot(String id, String fr, String en, int x, int y, int z, float yaw) {
     }
 
@@ -71,7 +73,7 @@ public class AbyssCells {
         return palette.get(id);
     }
 
-    /** Nom du bloc sans espace de noms ni etat. */
+    /** Name of the block without namespace or state. */
     String base(int id) {
         final String s = palette.get(id);
         final int colon = s.indexOf(':');
@@ -87,13 +89,13 @@ public class AbyssCells {
         return cells;
     }
 
-    /** Blocs qui ne remplissent pas leur case : ni appui pour les murets, ni obstacle a la lumiere. */
+    /** Blocks that do not fill their cell: neither a support for walls nor an obstacle to light. */
     private static final String[] THIN = {"_slab", "_stairs", "_wall", "_fence", "_pane", "_carpet", "_cluster", "tendrils", "roots", "fern", "bulb", "_flower",
             "_grass", "sprouts", "_veil", "rift_depth", "rift_edge", "walkway", "water", "lichen", "chest", "lantern", "ivy", "_layer", "lectern", "glass", "bush",
             "_mushroom", "bars", "chain", "barrier", "grille", "wheel", "valve", "kelp", "candle", "generator", "door", "giant_shell"};
     private byte[] solid = new byte[0];
 
-    /** 0 = air ou bloc qui laisse passer, 1 = cube plein, 2 = bloc mince. */
+    /** 0 = air or a passable block, 1 = full cube, 2 = thin block. */
     int kind(int id) {
         if (id >= solid.length) {
             final int from = solid.length;
@@ -132,7 +134,7 @@ public class AbyssCells {
         return cell(x, y, z) <= AIR;
     }
 
-    /** Lumiere donnee par un bloc. */
+    /** Light emitted by a block. */
     int light(int id) {
         if (id <= AIR) {
             return 0;

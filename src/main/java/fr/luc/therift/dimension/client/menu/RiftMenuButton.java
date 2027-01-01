@@ -10,13 +10,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-/** Bouton de verre violet a coins de laiton : une image par taille, etat normal en haut, survole en bas. */
+/** Purple glass button with brass corners: one image per size, normal state on top, hovered below. */
 final class RiftMenuButton extends Button {
     private static final ResourceLocation TITLE = TheRift.id("title");
     private final ResourceLocation texture;
-    /** Texte dessine, null pour un bouton a icone. Le message reste celui de Minecraft, pour la narration et les autres mods. */
+    /** Drawn text, null for an icon button. The message stays Minecraft's, for the narrator and other mods. */
     private final Component label;
-    /** Debut du texte, ou -1 pour le centrer. */
+    /** Start of the text, or -1 to centre it. */
     private int textX = -1;
 
     RiftMenuButton(int x, int y, int width, int height, String texture, Component message, Component label, OnPress press) {
@@ -56,7 +56,7 @@ final class RiftMenuButton extends Button {
         RenderSystem.disableBlend();
     }
 
-    /** Texte cerne, comme les noms des boss. */
+    /** Outlined text, like boss names. */
     static void text(GuiGraphics g, Font font, Component text, int x, int y, int color, int edge, float alpha) {
         final int a = Mth.clamp((int) (alpha * 255), 5, 255) << 24;
         for (int[] side : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}}) {

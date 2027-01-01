@@ -19,13 +19,16 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import org.joml.Vector3f;
 
-/** Clips d'un {@code .bbmodel} joues par un rendu a nous : {@code animations/block/<nom>.json}, relus par F3+T, meme courbe que Blockbench. */
+/**
+ * Clips of a {@code .bbmodel} played by one of our own renderers: {@code animations/block/<name>.json}, reloaded with F3+T, same curve as
+ * Blockbench.
+ */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 final class BlockClips {
     private static final List<BlockClips> ALL = new ArrayList<>();
 
     private final String name;
-    /** Clip, os et canal -> cles (temps, x, y, z, courbe). */
+    /** Clip, bone and channel -> keys (time, x, y, z, curve). */
     private final Map<String, float[][]> keys = new HashMap<>();
     private boolean loaded;
 
@@ -42,7 +45,7 @@ final class BlockClips {
         }));
     }
 
-    /** Valeur du canal a ce moment (secondes) ; {@code rest} partout si le clip ne le touche pas. */
+    /** Value of the channel at this moment (seconds); {@code rest} everywhere if the clip does not touch it. */
     void sample(String clip, String bone, String channel, float time, Vector3f out, float rest) {
         if (!loaded) {
             load();

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Journaux des anciens naufrages de The Rift (jalon 6a) : python tools/make_journals.py
+"""Journals of the former castaways of The Rift (milestone 6a): python tools/make_journals.py
 
-Ecrit loot_table/chests/crash_island/journals_<lieu>.json (un livre ecrit tire parmi ceux du lieu), ajoute une
-reserve qui y renvoie dans les tables des coffres de la colonie, et fusionne les textes (FR/EN) dans les fichiers de
-langue (cles book.therift.journal_<n>.*). Les pages sont des textes traduisibles : chaque joueur les lit dans sa
-langue. Modifier ce script puis le relancer.
+Writes loot_table/chests/crash_island/journals_<place>.json (one written book drawn among those of the place), adds a
+pool that points to it in the chest tables of the colony, and merges the texts (FR/EN) into the language files (keys
+book.therift.journal_<n>.*). The pages are translatable texts: each player reads them in their own language. Edit this
+script then run it again.
 """
 import json
 import os
@@ -13,7 +13,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'ma
 LOOT = os.path.join(ROOT, 'data', 'therift', 'loot_table', 'chests', 'crash_island')
 LANG = os.path.join(ROOT, 'assets', 'therift', 'lang')
 
-# (lieu, titre EN, titre FR, auteur, [(page EN, page FR), ...])
+# (place, EN title, FR title, author, [(EN page, FR page), ...])
 JOURNALS = [
     ('refuge', 'Captain\'s Log', 'Journal du capitaine', 'Capt. Ines Varga', [
         ('Day 1. The jump went red. The vortex screamed and spat us out above this island. The Albatross landed '
@@ -126,7 +126,7 @@ JOURNALS = [
 ]
 
 
-# Manuel de l'equipement (demande de Luc, 24/12/2026) : a coup sur dans les entrepots, et a l'etabli (livre + cristal de faille)
+# Equipment handbook (asked by Luc, 24/12/2026): guaranteed in the warehouses, and at the crafting table (book + rift crystal)
 HANDBOOK = ('Gear of the Rift', 'L\'équipement de la faille', 'Quartermaster Lind', [
     ('Tools and armour do not age here as they do at home. Three metals, three tempers. I have written down what we '
      'learned, so that nobody breaks a last pickaxe far from the colony.',
@@ -157,7 +157,7 @@ HANDBOOK = ('Gear of the Rift', 'L\'équipement de la faille', 'Quartermaster Li
 
 
 def halves(text):
-    """Coupe un texte en deux a la fin de phrase la plus proche du milieu (une page de livre tient ~200 caracteres)."""
+    """Cuts a text in two at the sentence end closest to the middle (a book page holds ~200 characters)."""
     cuts = [i + 1 for i, ch in enumerate(text) if ch in '.:!?' and i + 1 < len(text) and text[i + 1] == ' ']
     if not cuts:
         return [text]
@@ -166,7 +166,7 @@ def halves(text):
 
 
 def split_pages(pages):
-    """Pages EN/FR coupees en deux des que l'une depasse 180 caracteres (meme nombre de pages dans les deux langues)."""
+    """EN/FR pages cut in two as soon as one exceeds 180 characters (same number of pages in both languages)."""
     out = []
     for en, fr in pages:
         if max(len(en), len(fr)) > 180:

@@ -30,47 +30,46 @@ import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
 /**
- * Ce que chaque quartier devient, niveau par niveau : couts, effets, places des habitants et blocs a changer. Tout vient de
- * {@code data/therift/village/town.json} et {@code village/levels}, ecrits par {@code tools/village/niveaux.js}.
+ * What each quarter becomes, level by level: costs, effects, places of the residents and blocks to change. Everything comes
+ * from {@code data/therift/village/town.json} and {@code village/levels}, written by {@code tools/village/niveaux.js}.
  */
 public final class TownPlan {
-    /** @param gesture geste de l'habitant a cette place, nom d'un clip du modele */
+    /** @param gesture gesture of the resident at this place, name of a clip of the model */
     public record Spot(BlockPos pos, Direction facing, String gesture) {
     }
 
-    /** @param side case d'ou l'on se couche et ou l'on se leve */
+    /** @param side cell from which one lies down and gets up */
     public record Bed(BlockPos pos, BlockPos side) {
     }
 
     /**
-     * Un quartier n'a que deux etats, la ruine (0) et repare (1) : decision de Luc, 31 decembre 2026.
-     *
-     * @param cost bois, pierre, vivres, metal, toile
-     * @param work secondes de chantier pour un seul batisseur
-     * @param yield ressource du quartier par ouvrier et par cycle ; {@code canvas} : toile en plus ; {@code store} : place pour chaque ressource
+     * A quarter has only two states, ruin (0) and repaired (1): Luc's decision, 31 December 2026.
+     * @param cost wood, stone, food, metal, canvas
+     * @param work seconds of construction for a single builder
+     * @param yield resource of the quarter per worker and per cycle; {@code canvas}: canvas in addition; {@code store}: room for each resource
      */
     public record Level(int[] cost, int work, int jobs, int yield, int canvas, int store, List<Bed> beds, List<Spot> posts, List<Spot> eat, List<Spot> stroll, List<Spot> build) {
     }
 
-    /** Un bloc du chantier, d'un niveau au suivant. */
+    /** A block of the construction, from one level to the next. */
     record Change(BlockPos pos, BlockState from, BlockState to) {
     }
 
-    /** @param scaffold echafaudages, dresses au debut du chantier et retires a la fin */
+    /** @param scaffold scaffolding, raised at the start of the construction and removed at the end */
     record Works(List<Change> changes, List<Change> scaffold) {
     }
 
-    /** Le dirigeable se repare tout seul quand la ville avance : ce n'est pas un quartier, il n'a ni cout ni chantier. */
+    /** The airship repairs itself as the town progresses: it is not a quarter, it has no cost or construction. */
     public static final String AIRSHIP = "airship";
 
-    /** @param desk table de la ville ; {@code council} : places des chefs, dans l'ordre d'arrivee ; {@code beds} : les leurs, puis celle de Varga */
+    /** @param desk town table; {@code council}: places of the chiefs, in order of arrival; {@code beds}: theirs, then Varga's */
     public record Hall(Spot desk, Spot captain, List<Spot> council, List<Bed> beds) {
     }
 
     private static volatile Map<String, List<Level>> sites = Map.of();
     private static volatile List<Hall> halls = List.of();
     private static volatile List<Bed> refuge = List.of();
-    /** Ou un quartier entasse ce qu'il produit. @param front d'ou on le prend */
+    /** Where a quarter piles up what it produces. @param front from where it is taken */
     public record Pile(BoundingBox box, Spot front) {
     }
 
@@ -85,7 +84,7 @@ public final class TownPlan {
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> load(event.getServer()));
     }
 
-    /** Quartiers de la ville, dans l'ordre d'ouverture. */
+    /** Quarters of the town, in order of opening. */
     public static List<String> ids() {
         return List.copyOf(sites.keySet());
     }
@@ -94,35 +93,35 @@ public final class TownPlan {
         return id.equals(AIRSHIP) ? halls.size() : sites.getOrDefault(id, List.of()).size();
     }
 
-    /** {@code null} au niveau 0, en ruine. */
+    /** {@code null} at level 0, in ruins. */
     @Nullable
     public static Level level(String id, int number) {
         final List<Level> all = sites.get(id);
         return all == null || number < 1 || number > all.size() ? null : all.get(number - 1);
     }
 
-    /** Le dirigeable a ce palier ; {@code null} : encore en ruine. */
+    /** The airship at this stage; {@code null}: still in ruins. */
     @Nullable
     static Hall hall(int number) {
         return number < 1 || number > halls.size() ? null : halls.get(number - 1);
     }
 
-    /** Couchettes du refuge, tant que le dirigeable est en ruine ; la derniere est celle de Varga. */
+    /** Bunks of the refuge, as long as the airship is in ruins; the last is Varga's. */
     static List<Bed> refuge() {
         return refuge;
     }
 
-    /** Cases de l'entrepot, une par ressource, dans l'ordre de {@link Resource}. */
+    /** Cells of the warehouse, one per resource, in the order of {@link Resource}. */
     static List<BoundingBox> stock() {
         return stock;
     }
 
-    /** Quartiers qui produisent, et la place de leurs recoltes. */
+    /** Quarters that produce, and the place of their harvests. */
     static Map<String, Pile> piles() {
         return piles;
     }
 
-    /** Les memes places, chez le client : lues dans le jar, le serveur ne les envoie pas. */
+    /** The same places, on the client: read from the jar, the server does not send them. */
     public static Map<String, BoundingBox> shownPiles() {
         return Shown.PILES;
     }

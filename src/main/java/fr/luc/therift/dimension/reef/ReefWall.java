@@ -4,27 +4,27 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Trace de la muraille des recifs : un carre tres arrondi autour du site. Partout ou il croise de la terre, il porte un mur ; chaque bout depasse
- * le bord de l'ile et finit par une tour en porte-a-faux : aucun passage au pied (Luc, 29 decembre 2026). Au-dessus du vide, le trace continue
- * sans mur, pour savoir ce qu'elle entoure.
+ * Course of the reef rampart: a heavily rounded square around the site. Wherever it crosses land, it carries a wall; each end goes past the edge
+ * of the island and finishes with an overhanging tower: no way through at its foot (Luc, 29 December 2026). Above the void, the course goes on
+ * without a wall, to know what it surrounds.
  */
 final class ReefWall {
-    /** Demi-cote de l'enceinte. */
+    /** Half-side of the enclosure. */
     private static final int HALF = 121;
-    /** Un vide plus court que {@code GAP} se franchit en porte-a-faux ; un mur plus court que {@code BIT} n'est qu'une tour. */
+    /** A void shorter than {@code GAP} is crossed by an overhang; a wall shorter than {@code BIT} is only a tower. */
     private static final double GAP = 22, BIT = 14;
-    /** Terre (valeur au-dessus de -0,02, comme {@code ReefTerrain}) cherchee de chaque cote du trace : une cote en biais laissait un passage le long de la derniere tour. */
+    /** Land (value above -0.02, like {@code ReefTerrain}) searched on each side of the course: a slanting coast left a way through along the last tower. */
     private static final int SIDE = 4;
     private static final int TURN = 1440, GRID_MIN = -160, GRID = 371, REACH = 60;
     private static final double STEP = 2 * Math.PI / TURN;
     private static final Map<ReefSite, ReefWall> KNOWN = new ConcurrentHashMap<>();
 
     private final double[] radius = new double[TURN];
-    /** Points du trace, un peu moins d'un bloc entre deux, et leur distance le long du mur. */
+    /** Points of the course, a little less than a block apart, and their distance along the wall. */
     final double[] px, pz, run;
-    /** Pas de mur a ce point : le vide, ou ce qui depasse la derniere tour. */
+    /** No wall at this point: the void, or what goes past the last tower. */
     final boolean[] open;
-    /** Points des tours qui terminent le mur au bord du vide. */
+    /** Points of the towers that end the wall at the edge of the void. */
     final java.util.List<Integer> ends = new java.util.ArrayList<>();
     private final float[] far = new float[GRID * GRID];
     private final short[] near = new short[GRID * GRID];
@@ -35,7 +35,7 @@ final class ReefWall {
             return known;
         }
         if (KNOWN.size() > 24) {
-            KNOWN.clear(); // autre monde
+            KNOWN.clear(); // another world
         }
         return KNOWN.computeIfAbsent(site, ReefWall::new);
     }
@@ -107,7 +107,7 @@ final class ReefWall {
         }
     }
 
-    /** Franchit les vides plus courts que {@code GAP}. */
+    /** Crosses the voids shorter than {@code GAP}. */
     private void bridge() {
         final int count = open.length - 1;
         for (int from : starts(true)) {
@@ -121,7 +121,7 @@ final class ReefWall {
         open[count] = open[0];
     }
 
-    /** Une tour a chaque bout du mur, au-dela du bord ; une seule pour un morceau tres court. */
+    /** A tower at each end of the wall, beyond the edge; only one for a very short piece. */
     private void towers() {
         final int count = open.length - 1;
         for (int from : starts(false)) {
@@ -135,7 +135,7 @@ final class ReefWall {
         }
     }
 
-    /** Premiers points des troncons de cette sorte (vide ou mur) ; aucun si tout le tour est pareil. */
+    /** First points of the sections of this kind (void or wall); none if the whole loop is the same. */
     private java.util.List<Integer> starts(boolean kind) {
         final int count = open.length - 1;
         final java.util.List<Integer> starts = new java.util.ArrayList<>();
@@ -147,7 +147,7 @@ final class ReefWall {
         return starts;
     }
 
-    /** Point qui suit le troncon commence en {@code from}. */
+    /** Point following the section started at {@code from}. */
     private int end(int from) {
         int i = from;
         while (open[i] == open[from]) {
@@ -171,19 +171,19 @@ final class ReefWall {
         return a < 0 || b < 0 || a >= GRID || b >= GRID ? -1 : a * GRID + b;
     }
 
-    /** Distance signee au milieu du mur, positive dehors ; exacte jusqu'a soixante blocs. */
+    /** Signed distance to the middle of the wall, positive outside; exact up to sixty blocks. */
     double at(double x, double z) {
         final int c = cell(x, z);
         return c < 0 ? REACH : far[c];
     }
 
-    /** Point du trace le plus proche ; seulement pres du mur. */
+    /** Nearest point of the course; only near the wall. */
     int nearest(double x, double z) {
         final int c = cell(x, z);
         return c < 0 ? 0 : near[c];
     }
 
-    /** Premier point a cette distance le long du mur. */
+    /** First point at this distance along the wall. */
     int index(double along) {
         final int i = java.util.Arrays.binarySearch(run, along);
         return Math.min(run.length - 1, i < 0 ? -i - 1 : i);

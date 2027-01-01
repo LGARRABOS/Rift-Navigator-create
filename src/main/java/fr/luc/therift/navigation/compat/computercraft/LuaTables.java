@@ -8,13 +8,13 @@ import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Conversions communes vers des valeurs Lua (tables = {@link Map}). */
+/** Common conversions to Lua values (tables = {@link Map}). */
 final class LuaTables {
 
     private LuaTables() {
     }
 
-    /** Fiche d'une ancre : code, nom, tier, dimension, position, proprietaire, acces. */
+    /** Record of an anchor: code, name, tier, dimension, position, owner, access. */
     static Map<String, Object> anchor(AnchorRecord record) {
         final Map<String, Object> table = new LinkedHashMap<>();
         table.put("code", record.code);
@@ -30,7 +30,7 @@ final class LuaTables {
         return table;
     }
 
-    /** « anchor », « mothership » ou « connector ». */
+    /** "anchor", "mothership" or "connector". */
     static String kind(AnchorRecord record) {
         if (record.isConnector()) {
             return "connector";
@@ -39,8 +39,8 @@ final class LuaTables {
     }
 
     /**
-     * Le refus sans l'enveloppe « Saut impossible : ... » : le motif lui-meme (le message du joueur garde son
-     * enveloppe).
+     * The refusal without the "Jump impossible: ..." wrapper: the reason itself (the player's message keeps its
+     * wrapper).
      */
     static Component reason(Component message) {
         if (message.getContents() instanceof TranslatableContents tc
@@ -51,7 +51,7 @@ final class LuaTables {
         return message;
     }
 
-    /** Cle de traduction du motif (stable, pour les scripts), ou null. */
+    /** Translation key of the reason (stable, for scripts), or null. */
     @Nullable
     static String reasonKey(Component reason) {
         return reason.getContents() instanceof TranslatableContents tc ? tc.getKey() : null;

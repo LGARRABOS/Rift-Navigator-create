@@ -1,4 +1,4 @@
-"""/rift dungeon door : porte refermee puis cinematique, plusieurs fois. usage : t67.py <cx> <cz>"""
+"""/rift dungeon door: door closed again then cutscene, several times. usage: t67.py <cx> <cz>"""
 import re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
 from t4lib import R

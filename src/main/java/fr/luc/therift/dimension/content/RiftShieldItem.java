@@ -4,7 +4,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.Tier;
 
-/** Bouclier des series de The Rift : se leve comme celui de Minecraft, se repare avec la matiere de sa serie. */
+/** Shield of The Rift's sets: raised like Minecraft's, repaired with its set's material. */
 public class RiftShieldItem extends ShieldItem {
     private final Tier tier;
 

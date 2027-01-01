@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.jetbrains.annotations.Nullable;
 
-/** Plaque de pierre sertie de deux cristaux, au-dessus de la barre d'objets : les messages des donjons. Meme style que {@link BossBars}. */
+/** Stone plaque set with two crystals, above the hotbar: dungeon messages. Same style as {@link BossBars}. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class NoticeOverlay {
     private static final ResourceLocation TITLE = TheRift.id("title");
@@ -35,7 +35,7 @@ public final class NoticeOverlay {
     private NoticeOverlay() {
     }
 
-    /** Une cinematique commence : la plaque en cours reviendra apres. */
+    /** A cinematic starts: the current plaque will come back afterwards. */
     static void hold() {
         if (text != null && Util.getMillis() < until && !LATER.contains(text)) {
             LATER.addFirst(text);
@@ -47,13 +47,13 @@ public final class NoticeOverlay {
     public static void show(Component message) {
         final long now = Util.getMillis();
         if (SceneHold.active()) {
-            // pendant une cinematique, personne ne la lirait : elle attend la fin
+            // during a cinematic, nobody would read it: it waits for the end
             if (LATER.size() < 6 && !LATER.contains(message)) {
                 LATER.add(message);
             }
             return;
         }
-        // le meme message, ou un autre a la suite : la plaque reste, sans clignoter
+        // the same message, or another one following: the plaque stays, without flickering
         if (now >= until) {
             since = now;
         }
@@ -83,11 +83,11 @@ public final class NoticeOverlay {
         }
         final float alpha = Math.min(Mth.clamp((now - since) / (float) FADE_IN, 0, 1), Mth.clamp((until - now) / (float) FADE_OUT, 0, 1));
         final int a = (int) (alpha * 255) << 24;
-        // sous une opacite de 4, le texte serait dessine plein
+        // below an opacity of 4, the text would be drawn solid
         if (a >>> 24 < 8) {
             return;
         }
-        // les lettres de cette police montent de quatre pixels au-dessus de leur ligne
+        // the letters of this font rise four pixels above their line
         final Font font = mc.font;
         final List<FormattedCharSequence> lines = font.split(text, Math.min(WRAP, g.guiWidth() - 60));
         int widest = 40;
@@ -108,7 +108,7 @@ public final class NoticeOverlay {
     }
 
     private static void plate(GuiGraphics g, int x, int y, int w, int h, int a) {
-        // contour, pierre biseautee, fond ; les coins sont rognes d'un pixel
+        // outline, bevelled stone, background; the corners are trimmed by one pixel
         g.fill(x + 1, y, x + w - 1, y + h, a | EDGE);
         g.fill(x, y + 1, x + 1, y + h - 1, a | EDGE);
         g.fill(x + w - 1, y + 1, x + w, y + h - 1, a | EDGE);
@@ -118,7 +118,7 @@ public final class NoticeOverlay {
         g.fill(x + 3, y + 3, x + w - 3, y + h - 3, a | EDGE);
         g.fill(x + 4, y + 4, x + w - 4, y + h - 4, a | BACK);
         for (int k = x + 24; k < x + w - 14; k += 22) {
-            // joints des pierres
+            // joints between the stones
             g.fill(k, y + 1, k + 1, y + 3, a | DARK);
             g.fill(k - 9, y + h - 3, k - 8, y + h - 1, a | EDGE);
         }
@@ -126,7 +126,7 @@ public final class NoticeOverlay {
         gem(g, x + w - 2, y + h / 2, a);
     }
 
-    /** Losange de cristal de 9 pixels sur 13, a cheval sur le bord. */
+    /** Crystal diamond 9 by 13 pixels, straddling the edge. */
     private static void gem(GuiGraphics g, int cx, int cy, int a) {
         for (int dy = -6; dy <= 6; dy++) {
             final int half = (6 - Math.abs(dy)) * 2 / 3;

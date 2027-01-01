@@ -22,9 +22,9 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * Ronce de cristal : enfouie, invisible et intouchable. Elle se glisse sous un joueur proche, le sol fremit une seconde,
- * puis elle jaillit : degats, et deux secondes sans pouvoir bouger s'il n'est pas parti. Elle reste ensuite dehors, a
- * portee de coups, avant de se renfouir.
+ * Crystal bramble: buried, invisible and untouchable. It slides under a nearby player, the ground shivers for a second,
+ * then it bursts out: damage, and two seconds without being able to move for anyone who has not left. It then stays out,
+ * within reach of blows, before burying itself again.
  */
 public class CrystalBramble extends RiftMonster {
     public static final byte BURIED = 0, WARNING = 1, OUT = 2;
@@ -34,7 +34,7 @@ public class CrystalBramble extends RiftMonster {
     private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(CrystalBramble.class, EntityDataSerializers.INT);
 
     private int ticks = REST_TICKS;
-    /** Client : tick ou la phase a change, pour l'animation. */
+    /** Client: tick at which the phase changed, for the animation. */
     private int changedAt;
 
     public CrystalBramble(EntityType<? extends CrystalBramble> type, Level level) {
@@ -60,12 +60,12 @@ public class CrystalBramble extends RiftMonster {
         return entityData.get(PHASE);
     }
 
-    /** Ticks depuis le changement de phase, cote client. */
+    /** Ticks since the phase changed, on the client. */
     public float since(float partial) {
         return tickCount - changedAt + partial;
     }
 
-    /** Enracinee : elle ne recule pas. */
+    /** Rooted: it takes no knockback. */
     @Override
     public boolean flyTo(Vec3 to) {
         return true;
@@ -129,7 +129,7 @@ public class CrystalBramble extends RiftMonster {
         }
     }
 
-    /** Case libre au-dessus d'un sol plein, sous la cible (elle peut etre en train de sauter). */
+    /** Free cell above solid ground, under the target (who may be jumping). */
     @Nullable
     private BlockPos spotUnder(LivingEntity target) {
         BlockPos pos = target.blockPosition();
@@ -159,7 +159,7 @@ public class CrystalBramble extends RiftMonster {
                 level().addParticle(new DustParticleOptions(new Vector3f(0.95f, 0.4f, 0.9f), 1.3f), x, getY() + 0.15, z, 0, 0.1, 0);
             }
         } else if (entityData.get(HELD) != 0 && level().getEntity(entityData.get(HELD)) instanceof Player held && held.isLocalPlayer()) {
-            // le mouvement d'un joueur est calcule chez lui, comme dans une toile d'araignee
+            // a player's movement is computed on their own client, as in a cobweb
             held.makeStuckInBlock(Blocks.COBWEB.defaultBlockState(), new Vec3(0.01, 0.01, 0.01));
         }
     }

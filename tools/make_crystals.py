@@ -1,8 +1,8 @@
-# Ressources des cristaux et minerais de The Rift (CrystalContent) : textures, blockstates, modeles, butin, tags, langues.
-# Textures sources : blockbench/crystals/textures (blockbench/crystals/ores.py, planche validee par Luc le 20 decembre 2026).
-# Le bloc de cristal de faille est rift_crystal_block (DecoContent) : sa texture source est recopiee dans
-# blockbench/deco/textures, puis tools/make_deco.py l'anime (reflet qui balaie la diagonale).
-# Lancer depuis la racine : python -I tools/make_crystals.py
+# Resources of The Rift's crystals and ores (CrystalContent): textures, blockstates, models, loot, tags, languages.
+# Source textures: blockbench/crystals/textures (blockbench/crystals/ores.py, sheet approved by Luc on 20 December 2026).
+# The rift crystal block is rift_crystal_block (DecoContent): its source texture is copied into
+# blockbench/deco/textures, then tools/make_deco.py animates it (highlight sweeping the diagonal).
+# Run from the root: python -I tools/make_crystals.py
 import shutil
 import sys
 from pathlib import Path
@@ -15,12 +15,12 @@ from make_terrain import ASSETS, DATA, NS, RES, TEX, b, ids, item, merge_tag, mo
 ROOT = Path(__file__).resolve().parent.parent
 SRC_TEX = ROOT / "blockbench/crystals/textures"
 
-CLUSTERS = {  # id -> texture source
+CLUSTERS = {  # id -> source texture
     "small_rift_crystal_cluster": "grappe_petite",
     "medium_rift_crystal_cluster": "grappe_moyenne",
     "large_rift_crystal_cluster": "grappe_grande",
 }
-# id -> (texture source, butin, nombre (min, max), outil minimal, tags c:ores/<x> et minecraft:<x>_ores)
+# id -> (source texture, loot, count (min, max), minimum tool, tags c:ores/<x> and minecraft:<x>_ores)
 ORES = {
     "rift_iron_ore": ("minerai_fer", "minecraft:raw_iron", (1, 1), "stone", "iron"),
     "rift_copper_ore": ("minerai_cuivre", "minecraft:raw_copper", (2, 5), "stone", "copper"),
@@ -31,12 +31,12 @@ ORES = {
     "ember_crystal_ore": ("minerai_cristal_de_braise", f"{NS}:ember_crystal", (1, 2), "stone", "ember_crystal"),
     "rich_rift_ore": ("minerai_faille_riche", f"{NS}:raw_rift", (2, 4), "iron", "rift"),
 }
-EMBER = [(200, 80, 30), (255, 150, 50), (255, 230, 140)]  # palette de ores.py
+EMBER = [(200, 80, 30), (255, 150, 50), (255, 230, 140)]  # palette of ores.py
 
 
 # ------------------------------------------------------------------ textures
 def ember_crystal_icon():
-    """Objet cristal de braise : gemme taillee dans la palette du minerai."""
+    """Ember crystal item: gem cut in the palette of the ore."""
     rows = ["      ##        ",
             "     #++#       ",
             "    #++o+#      ",
@@ -69,14 +69,14 @@ def textures():
     ember_crystal_icon()
 
 
-# ------------------------------------------------------------------ modeles et blockstates
+# ------------------------------------------------------------------ models and blockstates
 FACING = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
           "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}
 
 
 def models_and_states():
     for name in CLUSTERS:
-        # en croix comme les pousses d'amethyste, tournees vers la face sur laquelle elles sont posees
+        # cross-shaped like amethyst buds, turned towards the face they are placed on
         model(name, {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout",
                      "textures": {"cross": b(name)}})
         bs(name, {"variants": {f"facing={f},waterlogged={w}": {"model": b(name), **rot}
@@ -90,9 +90,9 @@ def models_and_states():
           {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/ember_crystal"}})
 
 
-# ------------------------------------------------------------------ donnees
+# ------------------------------------------------------------------ data
 def ore_drop(name, drop, count):
-    """Le minerai au toucher de soie, sinon l'objet (fortune comme les minerais vanilla)."""
+    """The ore with silk touch, otherwise the item (fortune like vanilla ores)."""
     lo, hi = count
     fn = []
     if (lo, hi) != (1, 1):
@@ -112,7 +112,7 @@ def ore_drop(name, drop, count):
 def loot():
     for name, (_src, drop, count, *_rest) in ORES.items():
         ore_drop(name, drop, count)
-    # grappes : elles-memes au toucher de soie ; la grande donne en plus 2 a 4 poussieres de faille a la pioche
+    # clusters: themselves with silk touch; the large one also gives 2 to 4 rift dusts with a pickaxe
     for name in ("small_rift_crystal_cluster", "medium_rift_crystal_cluster"):
         table(name, [{"rolls": 1, "bonus_rolls": 0, "entries": [
             {"type": "minecraft:item", "name": f"{NS}:{name}", "conditions": [SILK]}]}])
@@ -140,11 +140,11 @@ def tags():
         for name, (*_x, key) in ORES.items():
             merge_tag(c / f"{kind}/ores/{key}.json", ids([name]))
             if key in ("iron", "copper", "gold", "redstone", "lapis"):
-                # recettes de cuisson vanilla des minerais (#minecraft:iron_ores...)
+                # vanilla smelting recipes of the ores (#minecraft:iron_ores...)
                 merge_tag(mc / f"{kind}/{key}_ores.json", ids([name]))
         merge_tag(c / f"{kind}/ores_in_ground/riftstone.json", ids(list(ORES)))
     write(DATA / "tags/block/crystals_and_ores.json", {"replace": False, "values": ids(list(CLUSTERS) + list(ORES))})
-    # cristal de braise : combustible (2 400 ticks = 12 objets cuits ; neoforge:furnace_fuels en 21.1, minecraft: seulement en 1.21.2+)
+    # ember crystal: fuel (2,400 ticks = 12 items smelted; neoforge:furnace_fuels in 21.1, minecraft: only in 1.21.2+)
     write(RES / "data/neoforge/data_maps/item/furnace_fuels.json",
           {"replace": False, "values": {f"{NS}:ember_crystal": {"burn_time": 2400}}})
     merge_tag(c / "item/gems.json", ids(["ember_crystal"]))

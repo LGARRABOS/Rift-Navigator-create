@@ -23,21 +23,24 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Ou l'on arrive devant une pierre d'eveil, par la carte ou apres une mort (demande de Luc, 31 decembre 2026 : avoir la place, sans etre colle
- * a un mur). Minecraft prenait la premiere case libre contre la pierre, donc souvent le fond d'une alcove. On cherche ici a pied, depuis la
- * pierre, la case la mieux degagee, a deux ou trois blocs d'elle, puis on tourne le joueur vers l'espace ouvert.
+ * Where one arrives in front of a waking stone, through the map or after a death (asked by Luc, 31 December 2026: have room, without being
+ * stuck to a wall). Minecraft took the first free cell against the stone, so often the back of an alcove. Here we search on foot, from the
+ * stone, for the clearest cell, two or three blocks from it, then turn the player towards the open space.
  */
 public final class WakingArrival {
-    /** Pas depuis la pierre. */
+    /** Steps from the stone. */
     private static final int REACH = 6;
-    /** Demi-largeurs essayees autour du joueur, de {@link #LOW} a {@link #HIGH} au-dessus de ses pieds : une marche ne gene pas. */
+    /** Half-widths tried around the player, from {@link #LOW} to {@link #HIGH} above their feet: a step is no hindrance. */
     private static final double[] ROOMS = {0.3, 0.8, 1.3, 1.8, 2.3};
     private static final double LOW = 0.6, HIGH = 2.6, EYES = 1.62;
-    /** Distance voulue jusqu'au milieu de la pierre. */
+    /** Wanted distance to the middle of the stone. */
     private static final double AWAY = 3, TIE = 2;
     private static final int VIEW = 16, TURNS = 16;
 
-    /** {@code room} : demi-largeur libre autour du joueur ; {@code ground} : cases voisines ou poser le pied, sur huit ; {@code view} : blocs libres devant lui ; {@code open} : note du regard. */
+    /**
+     * {@code room}: free half-width around the player; {@code ground}: neighbouring cells where one can step, out of eight; {@code view}: free blocks in front
+     * of them; {@code open}: score of the look.
+     */
     public record Spot(Vec3 at, float yaw, double room, int ground, double view, double open) {
     }
 
@@ -74,14 +77,17 @@ public final class WakingArrival {
                 }
             }
         }
-        // a place presque egale, celle d'ou l'on voit le mieux
+        // at nearly equal room, the one with the best view
         final double top = places.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
         return places.entrySet().stream().filter(place -> place.getValue() > top - TIE).map(place -> spot(level, place.getKey(), middle, goal))
                 .max(Comparator.comparingDouble(Spot::open))
                 .or(() -> RespawnAnchorBlock.findStandUpPosition(EntityType.PLAYER, level, stone).map(at -> spot(level, at, middle, goal)));
     }
 
-    /** Ce que donne une place : regard vers l'espace ouvert, dos a la pierre a degagement egal, ou droit vers {@code goal}. */
+    /**
+     * What a place gives: looking towards the open space, back to the stone at equal clearance, or straight to {@code
+     * goal}.
+     */
     private static Spot spot(LevelReader level, Vec3 at, Vec3 stone, @Nullable Vec3 goal) {
         final double[] free = new double[TURNS];
         for (int i = 0; i < TURNS; i++) {
@@ -93,7 +99,7 @@ public final class WakingArrival {
         int best = 0;
         double score = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < TURNS; i++) {
-            // tout ce que l'ecran montre compte, sinon le regard longeait un mur
+            // everything the screen shows counts, otherwise the look ran along a wall
             double found = 0;
             for (int j = -2; j <= 2; j++) {
                 found += free[(i + j + TURNS) % TURNS] / (1 + 0.5 * Math.abs(j));
@@ -140,7 +146,7 @@ public final class WakingArrival {
         return count;
     }
 
-    /** Hauteur ou se tenir dans cette colonne, a une marche pres, sinon {@code NaN}. */
+    /** Height to stand at in this column, within one step, otherwise {@code NaN}. */
     private static double floor(LevelReader level, double x, double from, double z) {
         for (int y = Mth.floor(from) + 1; y >= Mth.floor(from) - 2; y--) {
             final BlockPos pos = BlockPos.containing(x, y, z);
@@ -150,7 +156,7 @@ public final class WakingArrival {
             }
             final double top = y + shape.max(Direction.Axis.Y);
             if (top > from + 1.01) {
-                return Double.NaN; // un mur
+                return Double.NaN; // a wall
             }
             return top >= from - 1.01 && level.getFluidState(BlockPos.containing(x, top + 0.1, z)).isEmpty()
                     && level.noCollision(new AABB(x - 0.3, top + 1.0E-3, z - 0.3, x + 0.3, top + 1.8, z + 0.3)) ? top : Double.NaN;

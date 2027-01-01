@@ -13,8 +13,8 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 
 /**
- * Placement {@code therift:giant_island} : au centre de l'ile geante de chaque case de {@link GiantIslands#CELL} blocs. Il
- * herite du placement aleatoire de Minecraft, le seul que {@code /locate structure} sache parcourir avec les anneaux.
+ * Placement {@code therift:giant_island}: at the centre of the giant island of each cell of {@link GiantIslands#CELL}
+ * blocks. It inherits Minecraft's random placement, the only one {@code /locate structure} can walk through in rings.
  */
 public final class GiantIslandPlacement extends RandomSpreadStructurePlacement {
     public static final MapCodec<GiantIslandPlacement> CODEC =
@@ -23,7 +23,7 @@ public final class GiantIslandPlacement extends RandomSpreadStructurePlacement {
     private static final int CELL_CHUNKS = GiantIslands.CELL / 16;
 
     private final int saltValue;
-    /** Au bord de l'ile, sur le site du donjon des recifs, au lieu du centre. */
+    /** At the edge of the island, on the site of the reef dungeon, instead of the centre. */
     private final boolean reefShore;
 
     public GiantIslandPlacement(int salt, boolean reefShore) {
@@ -50,7 +50,7 @@ public final class GiantIslandPlacement extends RandomSpreadStructurePlacement {
         return island == null ? new ChunkPos(GiantIslands.corner(i, j)) : new ChunkPos(island.x() >> 4, island.z() >> 4);
     }
 
-    /** Le site des recifs, au bord de l'ile, peut tomber dans la case d'a cote. */
+    /** The reef site, at the edge of the island, may fall in the neighbouring cell. */
     @Override
     protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int x, int z) {
         final int ci = GiantIslands.cellX(x * 16), cj = GiantIslands.cellZ(z * 16);

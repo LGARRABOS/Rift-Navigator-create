@@ -15,24 +15,26 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Passage d'une faille cote joueur (remplace le sous-espace, demande de Luc du 19 decembre 2026) : juste avant le
- * saut, les joueurs a bord sont prevenus ; leur client couvre le saut par le vortex ({@code client/RiftPassage}) au
- * lieu de l'ecran de chargement de Minecraft. Le vortex dure au moins {@link #minMillis(int)}, plus si le monde
- * d'arrivee met plus de temps a charger.
+ * Going through a rift on the player's side (replaces subspace, asked by Luc on 19 December 2026): just before the
+ * jump, the players aboard are told; their client covers the jump with the vortex ({@code client/RiftPassage}) instead
+ * of Minecraft's loading screen. The vortex lasts at least {@link #minMillis(int)}, more if the arrival world takes
+ * longer to load.
  */
 public final class Passage {
 
     private Passage() {
     }
 
-    /** Duree minimale du vortex pour une distance donnee, en millisecondes (section {@code passage} de la config). */
+    /**
+     * Minimum duration of the vortex for a given distance, in milliseconds (section {@code passage} of the config).
+     */
     public static int minMillis(int distance) {
         final double seconds = Math.min(RiftConfig.PASSAGE_MAX_SECONDS.get(),
                 RiftConfig.PASSAGE_MIN_SECONDS.get() + RiftConfig.PASSAGE_SECONDS_PER_1000.get() * distance / 1000.0);
         return (int) Math.round(seconds * 1000.0);
     }
 
-    /** Previent un joueur qu'il va traverser une faille. */
+    /** Tells a player they are about to go through a rift. */
     public static void announce(ServerPlayer player, int distance, boolean otherLevel) {
         final int millis = minMillis(distance);
         fr.luc.therift.TheRift.LOGGER.info("Passage de {} : {} blocs, vortex {} ms au moins",
@@ -40,7 +42,7 @@ public final class Passage {
         PacketDistributor.sendToPlayer(player, new PassagePayload(millis, otherLevel, false));
     }
 
-    /** Previent les joueurs a bord du vaisseau qui saute ; renvoie leur nombre. */
+    /** Tells the players aboard the jumping ship; returns their number. */
     public static int announce(ServerLevel level, ServerSubLevel ship, int distance, boolean otherLevel) {
         final List<ServerPlayer> players = aboard(level, ship);
         for (ServerPlayer player : players) {
@@ -49,13 +51,13 @@ public final class Passage {
         return players.size();
     }
 
-    /** Joueurs a bord du vaisseau et de ceux qu'il emporte (vaisseaux fille amarres). */
+    /** Players aboard the ship and those it carries along (docked daughter ships). */
     public static List<ServerPlayer> aboard(ServerLevel level, ServerSubLevel ship) {
         final List<ServerSubLevel> group = ShipGroup.carried(ship);
         return around(level, group).stream().filter(p -> RiftPassengers.isAboard(p, group)).toList();
     }
 
-    /** Joueurs a bord ou a quelques blocs, quai compris : ils voient les annonces du depart. */
+    /** Players aboard or a few blocks away, quay included: they see the departure announcements. */
     public static List<ServerPlayer> around(ServerLevel level, Collection<ServerSubLevel> group) {
         final Set<ServerPlayer> players = new LinkedHashSet<>();
         for (ServerSubLevel member : group) {

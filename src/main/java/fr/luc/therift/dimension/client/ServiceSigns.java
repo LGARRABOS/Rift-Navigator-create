@@ -34,8 +34,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import java.util.List;
 
 /**
- * Ce qui met en valeur le service de chaque quartier : son embleme qui flotte au-dessus, une lueur qui monte du socle, un petit effet a lui ; de
- * pres, son nom, a quoi il sert et s'il est pret. Eteint quand le quartier est pris.
+ * What highlights each quarter's service: its emblem floating above, a glow rising from the base, a small effect of its own; up close, its name,
+ * what it is for and whether it is ready. Off when the quarter is captured.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class ServiceSigns {
@@ -45,7 +45,10 @@ public final class ServiceSigns {
     private ServiceSigns() {
     }
 
-    /** Ou montrer le service : son bloc, ou le coeur du quartier quand c'est le quartier entier qui sert (cultures, filons). */
+    /**
+     * Where to show the service: its block, or the heart of the quarter when the whole quarter is the service (crops,
+     * veins).
+     */
     private static List<BlockPos> spots(District one) {
         return whole(one) ? List.of(one.heart) : one.useful;
     }
@@ -72,7 +75,7 @@ public final class ServiceSigns {
         }
     }
 
-    /** Un petit effet propre a chacun. */
+    /** A small effect specific to each. */
     private static void effect(ClientLevel level, District one, BlockPos pos) {
         final double a = level.random.nextDouble() * Mth.TWO_PI, r = 0.5 + level.random.nextDouble() * 0.5, x = pos.getX() + 0.5 + Math.cos(a) * r, z = pos.getZ() + 0.5 + Math.sin(a) * r, y = pos.getY();
         switch (one.service) {
@@ -117,7 +120,7 @@ public final class ServiceSigns {
         TownPlan.shownPiles().forEach((id, box) -> pile(mc, pose, buffers, event, eye, time, id, box));
     }
 
-    /** Recoltes qui attendent dans un quartier : l'embleme au-dessus du tas, et de pres ce qu'il faut en faire. */
+    /** Harvests waiting in a quarter: the emblem above the pile, and up close what to do with it. */
     private static void pile(Minecraft mc, PoseStack pose, MultiBufferSource.BufferSource buffers, RenderLevelStageEvent event, Vec3 eye, float time, String quarter, BoundingBox box) {
         final District one = Districts.all().stream().filter(d -> d.id.equals(quarter)).findFirst().orElse(null);
         final Vec3 at = new Vec3((box.minX() + box.maxX() + 1) / 2.0, box.minY(), (box.minZ() + box.maxZ() + 1) / 2.0).subtract(eye);
@@ -165,7 +168,7 @@ public final class ServiceSigns {
             buffers.endBatch(DistrictLights.Glow.TYPE);
         }
         pose.pushPose();
-        // de loin, l'embleme grossit un peu pour rester lisible
+        // from afar, the emblem grows a little to stay readable
         final float size = (float) (0.9 * Mth.clamp(far / 16, 1, 2.2));
         pose.translate(at.x, at.y + (whole(one) ? 2.6 : 2.15) + size / 2 + Mth.sin(time * 0.07f) * 0.06, at.z);
         pose.mulPose(event.getCamera().rotation());

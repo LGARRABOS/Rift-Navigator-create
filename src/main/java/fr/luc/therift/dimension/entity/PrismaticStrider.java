@@ -12,7 +12,7 @@ import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Arpenteur prismatique : haut sur pattes, il escalade les murs comme une araignee. */
+/** Prismatic strider: long-legged, it climbs walls like a spider. */
 public class PrismaticStrider extends RiftMonster {
     private static final EntityDataAccessor<Boolean> CLIMBING =
             SynchedEntityData.defineId(PrismaticStrider.class, EntityDataSerializers.BOOLEAN);

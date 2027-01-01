@@ -209,7 +209,8 @@ def bake_model(model, rate=30):
                 chain.insert(0, n)
                 if n == source: break
                 n = parents.get(n)
-            # deux segments (patte : genou ou coude) ou un seul (nageoire, antenne : l'os vise la cible, comme Blockbench)
+            # two segments (leg: knee or elbow) or a single one (fin, antenna: the bone points at the target, like
+            # Blockbench)
             if not source or len(chain) not in (2, 3) or chain[0] != source:
                 raise ValueError(f'IK {c["name"]} : attendu un ou deux segments et un tip, avec une racine explicite.')
             if any(set(chain[:-1]) & set(other[:-1]) for _, other in chains):

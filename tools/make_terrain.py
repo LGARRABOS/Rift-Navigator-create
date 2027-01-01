@@ -1,6 +1,6 @@
-# Ressources du terrain de The Rift (TerrainContent) : textures, blockstates, modeles, butin, tags, langues.
-# Textures sources : blockbench/terrain/textures (blockbench/terrain/terrain.py, planche validee par Luc le 20 decembre 2026).
-# Lancer depuis la racine : python -I tools/make_terrain.py
+# Resources of The Rift's terrain (TerrainContent): textures, blockstates, models, loot, tags, languages.
+# Source textures: blockbench/terrain/textures (blockbench/terrain/terrain.py, sheet approved by Luc on 20 December 2026).
+# Run from the root: python -I tools/make_terrain.py
 import json
 import math
 import shutil
@@ -17,7 +17,7 @@ SRC_TEX = ROOT / "blockbench/terrain/textures"
 TEX = ASSETS / "textures/block"
 NS = "therift"
 
-# nom de la texture source -> nom dans le mod
+# name of the source texture -> name in the mod
 COPY = {
     "pierre_d_abime": "abyss_stone",
     "terre_de_faille": "rift_dirt",
@@ -25,7 +25,7 @@ COPY = {
     "herbe_de_faille_cote": "rift_grass_block_side",
 }
 
-WATER = [(70, 34, 132), (92, 48, 166), (116, 66, 196), (160, 112, 232)]  # palette de terrain.py
+WATER = [(70, 34, 132), (92, 48, 166), (116, 66, 196), (160, 112, 232)]  # palette of terrain.py
 WATER_ALPHA = 200
 
 
@@ -53,9 +53,9 @@ def shade(field):
 
 
 def water_textures():
-    """Eau : image fixe de la planche animee (32 images, les deux houles bouclent), coulee 32 x 32 qui descend."""
+    """Water: still image of the animated sheet (32 frames, both swells loop), 32 x 32 flow going down."""
     n = 32
-    noise = np.random.default_rng(8).normal(0, .3, (16, 16))  # meme bruit que terrain.py : image 0 = planche
+    noise = np.random.default_rng(8).normal(0, .3, (16, 16))  # same noise as terrain.py: frame 0 = sheet
     yy, xx = np.mgrid[0:16, 0:16]
     still = Image.new("RGBA", (16, 16 * n))
     for f in range(n):
@@ -71,7 +71,7 @@ def water_textures():
     yy, xx = np.mgrid[0:32, 0:32]
     flow = Image.new("RGBA", (32, 32 * n))
     for f in range(n):
-        shift = f  # 1 pixel par image : boucle en 32 images
+        shift = f  # 1 pixel per frame: loops in 32 frames
         field = (np.sin((yy - shift) * 2 * np.pi / 16 + np.sin(xx * 2 * np.pi / 32) * 1.5) * 1.1
                  + np.sin(xx * 2 * np.pi / 8) * .4 + np.roll(noise, shift, axis=0))
         flow.paste(Image.fromarray(shade(field)), (0, 32 * f))
@@ -87,7 +87,7 @@ def textures():
     water_textures()
 
 
-# ------------------------------------------------------------------ modeles et blockstates
+# ------------------------------------------------------------------ models and blockstates
 def model(name, obj):
     write(ASSETS / f"models/block/{name}.json", obj)
 
@@ -112,20 +112,20 @@ def models_and_states():
     model("rift_grass_block", {"parent": "minecraft:block/cube_bottom_top", "textures": {
         "top": b("rift_grass_block_top"), "bottom": b("rift_dirt"), "side": b("rift_grass_block_side"),
         "particle": b("rift_dirt")}})
-    # tournee au hasard sur le dessus, comme l'herbe
+    # turned at random on the top, like grass
     bs("rift_grass_block", {"variants": {"": [{"model": b("rift_grass_block")},
                                               {"model": b("rift_grass_block"), "y": 90},
                                               {"model": b("rift_grass_block"), "y": 180},
                                               {"model": b("rift_grass_block"), "y": 270}]}})
     item("rift_grass_block")
-    # eau : le rendu vient de IClientFluidTypeExtensions, le modele ne donne que les particules
+    # water: the rendering comes from IClientFluidTypeExtensions, the model only gives the particles
     model("rift_water", {"textures": {"particle": b("rift_water_still")}})
     bs("rift_water", {"variants": {"": {"model": b("rift_water")}}})
     write(ASSETS / "models/item/rift_water_bucket.json", {
         "parent": "neoforge:item/bucket", "loader": "neoforge:fluid_container", "fluid": f"{NS}:rift_water"})
 
 
-# ------------------------------------------------------------------ donnees
+# ------------------------------------------------------------------ data
 BLOCKS = ["abyss_stone", "rift_dirt", "rift_grass_block"]
 PICKAXE = ["abyss_stone"]
 SHOVEL = ["rift_dirt", "rift_grass_block"]
@@ -147,7 +147,7 @@ SILK = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minec
 def loot():
     for name in ("abyss_stone", "rift_dirt"):
         table(name, [pool([{"type": "minecraft:item", "name": f"{NS}:{name}"}])])
-    # herbe : elle-meme au toucher de soie, sinon terre de faille
+    # grass: itself with silk touch, otherwise rift dirt
     table("rift_grass_block", [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": [
         {"type": "minecraft:item", "name": f"{NS}:rift_grass_block", "conditions": [SILK]},
         {"type": "minecraft:item", "name": f"{NS}:rift_dirt", "conditions": [{"condition": "minecraft:survives_explosion"}]},
@@ -155,7 +155,7 @@ def loot():
 
 
 def merge_tag(path, values):
-    """Ajoute des valeurs a un tag sans toucher a celles des autres scripts."""
+    """Adds values to a tag without touching those of the other scripts."""
     obj = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"replace": False, "values": []}
     for v in values:
         if v not in obj["values"]:
@@ -165,13 +165,13 @@ def merge_tag(path, values):
 
 def tags():
     write(DATA / "tags/block/terrain.json", {"replace": False, "values": ids(BLOCKS)})
-    # sol des plantes de The Rift (jalon 6e) ; pas minecraft:dirt : les plantes vanilla n'y poussent pas
-    merge_tag(DATA / "tags/block/rift_soil.json", ids(["rift_dirt", "rift_grass_block"]))  # make_biomes.py y ajoute les mousses
+    # ground of The Rift's plants (milestone 6e); not minecraft:dirt: vanilla plants do not grow there
+    merge_tag(DATA / "tags/block/rift_soil.json", ids(["rift_dirt", "rift_grass_block"]))  # make_biomes.py adds the mosses to it
     merge_tag(DATA / "tags/item/rift_soil.json", ids(["rift_dirt", "rift_grass_block"]))
     mc = RES / "data/minecraft/tags"
     merge_tag(mc / "block/mineable/pickaxe.json", ids(PICKAXE))
     merge_tag(mc / "block/mineable/shovel.json", ids(SHOVEL))
-    # nage, noyade, peche, extinction : se comporte comme de l'eau
+    # swimming, drowning, fishing, putting out fire: behaves like water
     merge_tag(mc / "fluid/water.json", ids(["rift_water", "flowing_rift_water"]))
 
 
@@ -184,7 +184,7 @@ NAMES = {
 }
 
 
-# Noms en anglais dans toutes les langues (demande de Luc du 20 decembre 2026 : « tout doit etre en anglais »)
+# Names in English in all languages (asked by Luc on 20 December 2026: "everything must be in English")
 def lang():
     for file, idx in (("fr_fr", 1), ("en_us", 1)):
         path = ASSETS / f"lang/{file}.json"

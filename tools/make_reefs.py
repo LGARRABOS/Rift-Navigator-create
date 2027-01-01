@@ -1,6 +1,6 @@
-# Ressources des blocs de l'ancien fond marin (ReefContent) : textures, blockstates, modeles, butin, tags, recettes, langues.
-# Textures sources : blockbench/biomes/proposition_recifs/textures (validees par Luc le 27 decembre 2026).
-# Lancer depuis la racine, apres make_biomes.py : python -I tools/make_reefs.py
+# Resources of the blocks of the old seabed (ReefContent): textures, blockstates, models, loot, tags, recipes, languages.
+# Source textures: blockbench/biomes/proposition_recifs/textures (approved by Luc on 27 December 2026).
+# Run from the root, after make_biomes.py: python -I tools/make_reefs.py
 import json
 import shutil
 import sys
@@ -68,7 +68,7 @@ def main():
     for reg in ('block', 'item'):
         merge_tag(RES / f'data/minecraft/tags/{reg}/planks.json', ids(['barnacled_planks']))
     merge_tag(DATA / 'tags/block/biome_blocks.json', ids(NAMES))
-    # sol naturel des recifs, que les mers remodelent et sur lequel poussent coraux et mares
+    # natural ground of the reefs, which the seas reshape and on which corals and pools grow
     write(DATA / 'tags/block/reef_ground.json', {'replace': False, 'values': ids([
         'riftstone', 'mossy_riftstone', 'abyss_stone', 'rift_dirt', 'golden_moss_block', 'reef_sand', 'shell_gravel', 'reef_sandstone'])})
     write(DATA / 'recipe/crafting/biome/reef_sandstone.json', {

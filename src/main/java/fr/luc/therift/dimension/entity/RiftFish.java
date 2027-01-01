@@ -17,14 +17,14 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 
-/** Poisson de faille : en bancs dans l'eau de faille ; se prend au seau d'eau (de faille ou ordinaire) et a la canne. */
+/** Rift fish: in schools in rift water; caught with a water bucket (rift or ordinary) and with a fishing rod. */
 public class RiftFish extends AbstractSchoolingFish {
 
     public RiftFish(EntityType<? extends RiftFish> type, Level level) {
         super(type, level);
     }
 
-    /** L'eau de faille a son propre type de fluide : NeoForge ne la compte pas comme de l'eau pour les entites. */
+    /** Rift water has its own fluid type: NeoForge does not count it as water for entities. */
     @Override
     public boolean isInWater() {
         return super.isInWater() || isInFluidType(TerrainContent.RIFT_WATER_TYPE.get());

@@ -1,6 +1,6 @@
-# Boucliers, arcs et fleche de cristal (ItemContent, GearEffects, client/RangedClient) : textures, modeles, tags, recettes,
-# langues. Sources : blockbench/ranged (planche_boucliers_arcs_v1 validee par Luc le 26 decembre 2026 ; outil/draw.py puis
-# outil/models.py). Lancer depuis la racine : python -I tools/make_ranged.py
+# Shields, bows and crystal arrow (ItemContent, GearEffects, client/RangedClient): textures, models, tags, recipes,
+# languages. Sources: blockbench/ranged (planche_boucliers_arcs_v1 approved by Luc on 26 December 2026; outil/draw.py then
+# outil/models.py). Run from the root: python -I tools/make_ranged.py
 import json
 import shutil
 import sys
@@ -18,7 +18,7 @@ def pose(rotation, translation, scale):
     return {"rotation": rotation, "translation": translation, "scale": [scale] * 3}
 
 
-# Tenue du bouclier de Minecraft : le modele a la meme place et la meme taille
+# Hold of Minecraft's shield: the model has the same place and the same size
 SHIELD = {
     "thirdperson_righthand": pose([0, 90, 0], [10, 6, -4], 1), "thirdperson_lefthand": pose([0, 90, 0], [10, 6, 12], 1),
     "firstperson_righthand": pose([0, 180, 5], [-10, 2, -10], 1.25), "firstperson_lefthand": pose([0, 180, 5], [10, 0, -10], 1.25),
@@ -85,7 +85,7 @@ def recipes():
     shaped("rift_crystal_shield", ["CPC", "CPC", " C "], {"C": "rift_crystal", "P": "#minecraft:planks"})
     shaped("rift_crystal_bow", [" CS", "B S", " CS"], {"C": "rift_crystal", "B": stick, "S": string})
     shaped("crystal_arrow", ["C", "B", "F"], {"C": "crystal_shard", "B": stick, "F": "minecraft:feather"}, 4)
-    # a la forge du donjon ou a l'atelier, comme le reste de la serie (make_machines.py)
+    # at the dungeon's forge or at the workshop, like the rest of the set (make_machines.py)
     for part, bark in (("shield", 3), ("bow", 2)):
         write(DATA / f"recipe/machine/workshop/petrified_bark_{part}.json", {
             "type": f"{NS}:workshop", "ingredients": [{**I(f"rift_crystal_{part}"), "count": 1}, {**I("petrified_bark"), "count": bark},

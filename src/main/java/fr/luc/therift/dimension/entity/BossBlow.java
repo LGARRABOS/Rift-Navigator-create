@@ -10,15 +10,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Attaques de zone des boss : elles blessent aussi les petits monstres de l'arene, sans qu'ils se retournent contre lui (demande de Luc,
- * 28 decembre 2026). A reprendre pour chaque prochain boss.
+ * Area attacks of bosses: they also hurt the small monsters of the arena, without these turning against the boss (asked by Luc, 28
+ * December 2026). To be reused for each coming boss.
  */
 final class BossBlow {
 
     private BossBlow() {
     }
 
-    /** Petit monstre qu'un boss peut blesser : ni un boss ou un veilleur, ni une coquille (l'Ermite des lagons en a besoin). */
+    /** Small monster a boss can hurt: neither a boss or a watcher, nor a shell (the Lagoon Hermit needs it). */
     static boolean isMinion(Entity e) {
         return e instanceof Mob && e instanceof Enemy && e.isAlive() && !(e instanceof SylvanGuardian) && !(e instanceof HermitBoss) && !(e instanceof StoneWatcher)
                 && !(e instanceof ReefShell);
@@ -28,7 +28,7 @@ final class BossBlow {
         return level.getEntitiesOfClass(Mob.class, box, BossBlow::isMinion);
     }
 
-    /** Blesse ; un petit monstre oublie aussitot d'ou venait le coup, et garde le joueur qu'il poursuivait. */
+    /** Hurts; a small monster immediately forgets where the blow came from, and keeps the player it was chasing. */
     static boolean hurt(LivingEntity victim, DamageSource source, float damage) {
         if (!isMinion(victim)) {
             return victim.hurt(source, damage);

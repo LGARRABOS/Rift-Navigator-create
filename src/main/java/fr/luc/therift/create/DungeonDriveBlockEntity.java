@@ -8,7 +8,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Rotation lente (12 tr/min, sens d'apres la place) tant que le mecanisme du donjon est alimente. Tres peu de force : 4 SU. */
+/**
+ * Slow rotation (12 rpm, direction depending on the place) while the dungeon mechanism is powered. Very little force: 4 SU.
+ */
 public class DungeonDriveBlockEntity extends GeneratingKineticBlockEntity {
     private boolean running;
 

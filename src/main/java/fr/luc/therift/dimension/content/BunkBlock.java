@@ -8,8 +8,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Couchette de naufrage : un lit de Minecraft (sommeil, reapparition, habitants) dessine par un modele. Son entite de bloc est vide :
- * celle des lits refuse les blocs des mods, et sans aucune, Minecraft signale chaque couchette d'une structure au journal.
+ * Castaway bunk: a Minecraft bed (sleep, respawn, residents) drawn by a model. Its block entity is empty: the bed one refuses mod
+ * blocks, and without any, Minecraft reports every bunk of a structure in the log.
  */
 public class BunkBlock extends BedBlock {
     public BunkBlock(DyeColor color, Properties properties) {

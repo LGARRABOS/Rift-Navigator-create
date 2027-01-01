@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Limace de mer des rivages : en troupeau, broute la mousse doree (sans l'abimer), donne la viande des recifs. */
+/** Sea slug of the shores: in herds, grazes the golden moss (without harming it), gives reef meat. */
 public class TideGrazer extends GroundCreature implements ReefCreature {
     public static final int GRAZE = 1;
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(TideGrazer.class, EntityDataSerializers.INT);
@@ -82,7 +82,7 @@ public class TideGrazer extends GroundCreature implements ReefCreature {
         return ReefCreatures.TIDE_GRAZER.get().create(level);
     }
 
-    // sons provisoires : pas encore de voix a elle
+    // placeholder sounds: it has no voice of its own yet
     @Override
     protected SoundEvent getAmbientSound() {
         return SoundContent.GLEANER.ambient().get();
@@ -108,7 +108,7 @@ public class TideGrazer extends GroundCreature implements ReefCreature {
         return super.getVoicePitch() * 1.25f;
     }
 
-    /** S'arrete et broute deux a quatre secondes, seulement sur la mousse doree. */
+    /** Stops and grazes for two to four seconds, only on golden moss. */
     private final class Graze extends Goal {
         private int left;
 

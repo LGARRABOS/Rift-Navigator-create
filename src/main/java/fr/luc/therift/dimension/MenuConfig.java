@@ -2,7 +2,9 @@ package fr.luc.therift.dimension;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-/** Reglages du client : l'ecran titre et l'ecran des succes de The Rift. Le bouton en haut a droite de ces ecrans change la meme valeur. */
+/**
+ * Client settings: The Rift's title screen and advancement screen. The button at the top right of those screens changes the same value.
+ */
 public final class MenuConfig {
     public static final String FILE = "therift-client.toml";
     public static final ModConfigSpec SPEC;

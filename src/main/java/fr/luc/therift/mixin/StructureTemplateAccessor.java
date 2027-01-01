@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.List;
 
-/** Les blocs d'une tuile de l'ile, sans la reecrire en NBT ({@code invasion/Occupation}). */
+/** The blocks of an island tile, without rewriting it as NBT ({@code invasion/Occupation}). */
 @Mixin(StructureTemplate.class)
 public interface StructureTemplateAccessor {
     @Accessor("palettes")

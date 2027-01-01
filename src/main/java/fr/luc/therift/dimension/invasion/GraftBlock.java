@@ -19,14 +19,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Greffe d'un biome captif. Plantee pendant une attaque, elle s'arrache vite, a la main ; laissee trop longtemps, elle prend le quartier. Elle tient
- * alors tant que son chef est en vie, puis se vide sous les coups ({@link Siege}). Rien d'autre qu'un joueur ne la casse.
+ * Graft of a captive biome. Planted during an attack, it is quickly torn out by hand; left too long, it takes the quarter. It then holds as long as
+ * its chief is alive, then drains under the blows ({@link Siege}). Nothing but a player breaks it.
  */
 public class GraftBlock extends Block {
     public enum Hold implements StringRepresentable {
-        /** Vient d'etre plantee. */ YOUNG,
-        /** Le quartier est pris, les gardes la protegent. */ GUARDED,
-        /** Le quartier est pris, plus de gardes. */ BARE;
+        /** Has just been planted. */ YOUNG,
+        /** The quarter is captured, the guards protect it. */ GUARDED,
+        /** The quarter is captured, no guards left. */ BARE;
 
         @Override
         public String getSerializedName() {
@@ -37,7 +37,7 @@ public class GraftBlock extends Block {
     public static final EnumProperty<Hold> HOLD = EnumProperty.create("hold", Hold.class);
     public static final EnumProperty<Attacker> KIND = EnumProperty.create("kind", Attacker.class, attacker -> !attacker.hunts());
     public static final MapCodec<GraftBlock> CODEC = simpleCodec(GraftBlock::new);
-    /** Ticks pour l'arracher, quel que soit l'outil. */
+    /** Ticks to tear it out, whatever the tool. */
     private static final float YOUNG_TICKS = 50;
     private static final VoxelShape SMALL = Block.box(3, 0, 3, 13, 14, 13), LARGE = Block.box(1, 0, 1, 15, 16, 15);
 
@@ -65,7 +65,7 @@ public class GraftBlock extends Block {
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         return switch (state.getValue(HOLD)) {
             case YOUNG -> 1 / YOUNG_TICKS;
-            // prise : elle se vide sous les coups (attack)
+            // captured: it drains under the blows (attack)
             case GUARDED, BARE -> 0;
         };
     }
@@ -77,7 +77,7 @@ public class GraftBlock extends Block {
         }
     }
 
-    /** Une fleche porte moins qu'un coup. */
+    /** An arrow does less than a blow. */
     @Override
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
         if (level instanceof ServerLevel server && projectile.getOwner() instanceof ServerPlayer hitter && state.getValue(HOLD) != Hold.YOUNG) {

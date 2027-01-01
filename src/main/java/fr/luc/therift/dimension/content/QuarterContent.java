@@ -20,13 +20,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Blocs de service des quartiers du village, poses par {@link QuarterServices} ; incassables, sans recette. Ressources : {@code tools/make_quarters.py}. */
+/** Service blocks of the village quarters, placed by {@link QuarterServices}; unbreakable, without recipe. Resources: {@code tools/make_quarters.py}. */
 public final class QuarterContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
     private static final Map<String, DeferredBlock<ServiceBlock>> BY_SERVICE = new LinkedHashMap<>();
 
-    /** Borne d'entree d'un quartier. */
+    /** Entrance post of a quarter. */
     public static final DeferredBlock<QuarterPostBlock> POST = BLOCKS.registerBlock("quarter_post", QuarterPostBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
             .strength(-1, 3_600_000).sound(SoundType.POLISHED_DEEPSLATE).lightLevel(state -> state.getValue(QuarterPostBlock.HALF) == DoubleBlockHalf.UPPER ? 11 : 0)
             .noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));

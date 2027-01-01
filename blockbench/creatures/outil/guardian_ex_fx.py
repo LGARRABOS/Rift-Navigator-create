@@ -1,22 +1,22 @@
-"""Effets du Gardien réactivé (boss EX), bleu électrique #78D2FF (26 décembre 2026, commande du fil des donjons).
+"""Effects of the reactivated Guardian (EX boss), electric blue #78D2FF (26 December 2026, ordered by the dungeons thread).
 
-    python3 guardian_ex_fx.py [racine du dépôt]
+    python3 guardian_ex_fx.py [repository root]
 
-Écrit dans blockbench/dungeons/effets_boss/ :
-  particle/electric_spark_0..5.png   étincelle, 8 px, 6 images de la naissance à l'extinction
-  effect/quake_wave.png              crête de l'onde au sol, 64 x 48, 4 images empilées, raccordable à gauche et à droite
-  effect/grasp_beam.png              trait d'énergie, 32 x 16, 4 images empilées, raccordable à gauche et à droite
-  effect/electric_arc.png            arc qui court, 64 x 32, 4 images empilées, raccordable à gauche et à droite
-  effect/reactivated_shell.png       coque quand il est intouchable, 64 x 64, raccordable, fond noir (rendu additif)
-et dans blockbench/creatures/textures/ : petrified_root_spike_blue.png et petrified_root_spike_blue_glow.png
-(même UV que petrified_root_spike, seules les parties lumineuses passent au bleu).
-Pixel art : teintes franches, alpha 0 ou 255 sauf les bords du trait et l'extinction de l'étincelle.
+Writes in blockbench/dungeons/effets_boss/:
+  particle/electric_spark_0..5.png   spark, 8 px, 6 frames from birth to extinction
+  effect/quake_wave.png              crest of the wave on the ground, 64 x 48, 4 stacked frames, tileable left and right
+  effect/grasp_beam.png              energy beam, 32 x 16, 4 stacked frames, tileable left and right
+  effect/electric_arc.png            running arc, 64 x 32, 4 stacked frames, tileable left and right
+  effect/reactivated_shell.png       shell when it is untouchable, 64 x 64, tileable, black background (additive rendering)
+and in blockbench/creatures/textures/: petrified_root_spike_blue.png and petrified_root_spike_blue_glow.png
+(same UV as petrified_root_spike, only the glowing parts turn blue).
+Pixel art: solid shades, alpha 0 or 255 except the edges of the beam and the extinction of the spark.
 """
 import math, os, random, sys
 import numpy as np
 from PIL import Image
 
-E = (120, 210, 255)                 # #78D2FF, teinte de référence du jeu
+E = (120, 210, 255)                 # #78D2FF, the game's reference shade
 EW, EL, ED, EDD = (240, 252, 255), (180, 232, 255), (50, 128, 220), (22, 54, 130)
 S1, S2, S3, SD = (122, 132, 125), (98, 108, 112), (76, 85, 93), (57, 64, 73)
 
@@ -42,7 +42,7 @@ PAL = {"W": EW, "L": EL, "E": E, "D": ED}
 
 
 def zigzag(rng, W, y0, amp, step=4):
-    """Points d'un éclair qui traverse la largeur et revient à y0 aux deux bords (raccordable)."""
+    """Points of a lightning bolt that crosses the width and comes back to y0 at both edges (tileable)."""
     pts = [(0, y0)]
     x = 0
     while x < W - step:
@@ -79,7 +79,7 @@ def quake_wave():
         rise = [0.55, 0.9, 1.0, 0.8][f]
         im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         px = im.load()
-        for (x0, w, h) in rocks:   # blocs de dalle soulevés, arêtes claires à gauche
+        for (x0, w, h) in rocks:   # raised slab blocks, light edges on the left
             top = int(H - 12 - h * rise)
             for xx in range(x0, x0 + w):
                 for yy in range(top, H):
@@ -91,13 +91,13 @@ def quake_wave():
                     if (xx * 7 + yy * 3) % 17 == 0:
                         c = SD
                     px[xx % W, yy] = c + (255,)
-        for yy in range(H - 12, H):   # bas plein : terre et dalles brisées
+        for yy in range(H - 12, H):   # solid bottom: earth and broken slabs
             for xx in range(W):
                 c = S3 if (xx + 2 * yy) % 7 else SD
                 if yy == H - 12:
                     c = S2
                 px[xx, yy] = c + (255,)
-        r2 = random.Random(f * 13 + 1)   # arcs bleus qui courent sur la crête
+        r2 = random.Random(f * 13 + 1)   # blue arcs running along the crest
         pts = zigzag(r2, W, H - 14 - int(10 * rise), 5, 5)
         for a, b in zip(pts, pts[1:]):
             draw_line(px, W, H, a, b, ED + (255,), 2)
@@ -119,12 +119,12 @@ def grasp_beam():
         px = im.load()
         rng = random.Random(f * 7 + 3)
         c = H // 2
-        for x in range(W):   # gaine : deux paliers d'alpha, coeur plein
+        for x in range(W):   # sheath: two alpha steps, solid core
             w = 3 + (1 if (x + f * 3) % 8 < 4 else 0)
             for y in range(c - w, c + w):
                 d = abs(y + 0.5 - c)
                 px[x, y] = (E + (110,)) if d > 2 else (EL + (200,)) if d > 1 else (EW + (255,))
-        pts = zigzag(rng, W, c, 4, 4)   # filament qui s'enroule autour du coeur
+        pts = zigzag(rng, W, c, 4, 4)   # filament winding around the core
         for a, b in zip(pts, pts[1:]):
             draw_line(px, W, H, a, b, EW + (255,), 1)
         for _ in range(4):
@@ -178,7 +178,7 @@ def reactivated_shell():
             else:
                 c = LV[shade[i]]
             px[x, y] = c + (255,)
-    # éclairs qui courent sur la coque (raccordables)
+    # lightning running over the shell (tileable)
     for k, y0 in enumerate((10, 41)):
         r = random.Random(k + 50)
         z = zigzag(r, S, y0, 6, 5)

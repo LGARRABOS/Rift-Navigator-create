@@ -27,11 +27,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Pierre de reapparition (demande de Luc, 28 decembre 2026 ; « cocon de pierre, ambre » choisi par lui). Modele, textures et clips :
- * {@code blockbench/waking_stone}, exportes par {@code tools/make_waking_stone.py}. Regles : {@link WakingStones}.
- * <p>
- * Celle en ambre est posee par le jeu ; les joueurs fabriquent {@link #WAYFARER}, en bois et laiton (choix de Luc, 29 decembre 2026), qui marche
- * de la meme façon. {@link #MAP} mene de l'une a l'autre.
+ * Respawn stone (asked by Luc, 28 December 2026; "stone cocoon, amber" chosen by him). Model, textures and clips: {@code
+ * blockbench/waking_stone}, exported by {@code tools/make_waking_stone.py}. Rules: {@link WakingStones}.
+ * <p> The amber one is placed by the game; players craft {@link #WAYFARER}, in wood and brass (Luc's choice, 29 December 2026), which works the
+ * same way. {@link #MAP} leads from one to the other.
  */
 public final class WakingStoneContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
@@ -48,10 +47,10 @@ public final class WakingStoneContent {
                     .noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<BlockItem> ITEM = ITEMS.registerSimpleBlockItem(STONE), WAYFARER_ITEM = ITEMS.registerSimpleBlockItem(WAYFARER);
     public static final DeferredItem<WakingMapItem> MAP = ITEMS.register("waking_map", () -> new WakingMapItem(new Item.Properties().stacksTo(1)));
-    /** Pierres connues du joueur, par monde ({@code respawn/WakingAtlas}). */
+    /** Stones known to the player, per world ({@code respawn/WakingAtlas}). */
     public static final Supplier<AttachmentType<CompoundTag>> KNOWN = ATTACHMENTS.register("waking_known",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).copyOnDeath().build());
-    /** Tronçons vus par le joueur, par monde ({@code respawn/WakingChart}). */
+    /** Chunks seen by the player, per world ({@code respawn/WakingChart}). */
     public static final Supplier<AttachmentType<CompoundTag>> SEEN = ATTACHMENTS.register("waking_seen",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).copyOnDeath().build());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WakingStoneBlockEntity>> STONE_BE = ENTITIES.register("waking_stone",
@@ -60,7 +59,7 @@ public final class WakingStoneContent {
     private WakingStoneContent() {
     }
 
-    /** L'une ou l'autre pierre. */
+    /** Either stone. */
     public static boolean isStone(BlockState state) {
         return state.getBlock() instanceof WakingStoneBlock;
     }

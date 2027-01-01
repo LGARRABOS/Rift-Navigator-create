@@ -9,15 +9,15 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Formes de collision et de selection qui suivent les modeles : decrites face au nord (comme les modeles), puis
- * tournees comme le blockstate (y pour les quatre faces horizontales, x pour le haut et le bas).
+ * Collision and selection shapes that follow the models: described facing north (like the models), then turned like the
+ * blockstate (y for the four horizontal faces, x for up and down).
  */
 public final class BlockShapes {
 
     private BlockShapes() {
     }
 
-    /** Une forme par direction, a partir de boites en pixels {x0, y0, z0, x1, y1, z1} face au nord. */
+    /** One shape per direction, from boxes in pixels {x0, y0, z0, x1, y1, z1} facing north. */
     public static Map<Direction, VoxelShape> rotations(double[]... boxes) {
         final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
         for (Direction d : Direction.values()) {
@@ -37,7 +37,7 @@ public final class BlockShapes {
                 Math.max(p[0], q[0]), Math.max(p[1], q[1]), Math.max(p[2], q[2]));
     }
 
-    /** Meme rotation que le blockstate : y 90/180/270 pour est/sud/ouest, x 270 pour le haut, x 90 pour le bas. */
+    /** Same rotation as the blockstate: y 90/180/270 for east/south/west, x 270 for up, x 90 for down. */
     private static double[] point(double x, double y, double z, Direction facing) {
         return switch (facing) {
             case EAST -> new double[]{16 - z, y, x};

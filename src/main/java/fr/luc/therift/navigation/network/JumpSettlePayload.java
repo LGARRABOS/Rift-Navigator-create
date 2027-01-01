@@ -7,8 +7,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Serveur vers client : le vaisseau du joueur vient de sauter. Pendant {@code ticks} ticks, le client efface
- * la vitesse que Sable fait heriter au joueur de son vaisseau (voir {@link fr.luc.therift.navigation.warp.JumpInertia}).
+ * Server to client: the player's ship has just jumped. For {@code ticks} ticks, the client erases the speed Sable makes
+ * the player inherit from their ship (see {@link fr.luc.therift.navigation.warp.JumpInertia}).
  */
 public record JumpSettlePayload(int ticks) implements CustomPacketPayload {
 

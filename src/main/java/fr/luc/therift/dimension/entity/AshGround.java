@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Apparition au sol, couches de cendre comprises. Minecraft refuse une couche de plus d'une epaisseur : la foret petrifiee, couverte de
- * dunes, se serait videe. La creature apparait dans la case au-dessus de la couche et s'y pose.
+ * Spawning on the ground, ash layers included. Minecraft refuses a layer more than one level thick: the petrified forest, covered in
+ * dunes, would have emptied. The creature spawns in the cell above the layer and settles on it.
  */
 final class AshGround implements SpawnPlacementType {
     static final AshGround INSTANCE = new AshGround();

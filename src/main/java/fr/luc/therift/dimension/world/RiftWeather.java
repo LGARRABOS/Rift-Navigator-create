@@ -39,18 +39,17 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Temps de The Rift (23 decembre 2026, d'apres le plan) :
+ * Weather of The Rift (23 December 2026, following the plan):
  * <ul>
- * <li>tempetes de faille, rares : brouillard court et sombre, ciel agite, eclairs qui blessent mais rechargent les
- * cellules laissees a l'air libre (objets au sol, coffres a ciel ouvert), puis {@link RiftStormStrikeEvent} ;</li>
- * <li>sommeil : on ne dort que pendant la phase sombre de la pulsation ; quand assez de joueurs dorment (meme regle que
- * Minecraft), la phase sombre se termine (decalage du cycle, {@link RiftPulse#time}).</li>
- * </ul>
- * Etat dans {@link RiftWorldData}, envoye aux joueurs de The Rift par {@link RiftStatePayload}. Les champs client sont
- * remplis par ce paquet.
+ * <li>rift storms, rare: short dark fog, restless sky, lightning that hurts but recharges the cells left in the open
+ * (items on the ground, chests under open sky), then {@link RiftStormStrikeEvent};</li>
+ * <li>sleep: one sleeps only during the dark phase of the pulse; when enough players are sleeping (same rule as
+ * Minecraft), the dark phase ends (shift of the cycle, {@link RiftPulse#time}).</li>
+ * </ul> State in {@link RiftWorldData}, sent to the players of The Rift by {@link RiftStatePayload}. The client fields
+ * are filled by this packet.
  */
 public final class RiftWeather {
-    /** Montee et descente de la tempete, en ticks. */
+    /** Rise and fall of the storm, in ticks. */
     private static final int RAMP = 200;
     private static volatile long clientStart, clientEnd;
 
@@ -68,14 +67,14 @@ public final class RiftWeather {
         NeoForge.EVENT_BUS.addListener(RiftWeather::sleepFinished);
     }
 
-    /** Appele par le paquet, cote client. */
+    /** Called by the packet, on the client. */
     public static void receive(long pulseOffset, long stormStart, long stormEnd) {
         RiftPulse.setOffset(true, pulseOffset);
         clientStart = stormStart;
         clientEnd = stormEnd;
     }
 
-    /** Force de la tempete, de 0 a 1 (rampes de 10 s), cote client ou serveur. */
+    /** Strength of the storm, from 0 to 1 (10 s ramps), on client or server. */
     public static float storm(Level level, float partialTick) {
         if (level == null || level.dimension() != RiftWorld.LEVEL) {
             return 0f;
@@ -118,7 +117,7 @@ public final class RiftWeather {
         final RiftWorldData data = RiftWorldData.get(rift);
         final RandomSource random = rift.getRandom();
         if (stormActive(rift)) {
-            // eclairs pres des joueurs a l'air libre, apres la montee de la tempete
+            // lightning near players in the open, after the storm has risen
             final double chance = 1.0 / Math.max(1.0, DimensionConfig.STORM_STRIKE_SECONDS.get());
             if (now - data.stormStart > RAMP / 2) {
                 for (ServerPlayer player : rift.players()) {
@@ -144,14 +143,14 @@ public final class RiftWeather {
         }
     }
 
-    /** Tire l'attente avant la prochaine tempete, d'avance pour que la lunette du village puisse l'annoncer ; meme hasard qu'un tirage a chaque seconde. */
+    /** Draws the wait before the next storm, in advance so that the village spyglass can announce it; same randomness as a draw every second. */
     private static void draw(ServerLevel rift, RiftWorldData data) {
         if (data.stormIn <= 0) {
             data.stormIn = 40 + (long) (-Math.log(1 - rift.getRandom().nextDouble()) * DimensionConfig.STORM_AVERAGE_MINUTES.get() * 1200);
         }
     }
 
-    /** Ticks avant la prochaine tempete, 0 pendant une tempete, -1 si elles sont coupees. */
+    /** Ticks before the next storm, 0 during a storm, -1 if they are turned off. */
     public static int untilStorm(ServerLevel rift) {
         final RiftWorldData data = RiftWorldData.get(rift);
         if (stormActive(rift)) {
@@ -164,7 +163,7 @@ public final class RiftWeather {
         return (int) data.stormIn;
     }
 
-    /** Lance une tempete ({@code seconds} = 0 : duree au hasard dans la config). */
+    /** Starts a storm ({@code seconds} = 0: random length from the config). */
     public static void start(ServerLevel rift, int seconds) {
         final RiftWorldData data = RiftWorldData.get(rift);
         final int min = DimensionConfig.STORM_MIN_SECONDS.get(), max = Math.max(min, DimensionConfig.STORM_MAX_SECONDS.get());
@@ -177,7 +176,7 @@ public final class RiftWeather {
         TheRift.LOGGER.info("Tempete de faille : {} s", length);
     }
 
-    /** Termine la tempete en 10 s. */
+    /** Ends the storm in 10 s. */
     public static void stop(ServerLevel rift) {
         final RiftWorldData data = RiftWorldData.get(rift);
         if (stormActive(rift)) {
@@ -188,10 +187,10 @@ public final class RiftWeather {
         }
     }
 
-    /** Sous terre : ni lumiere du ciel, ni surface proche. Une maison fermee n'en est pas un : ses coffres dehors se rechargent. */
+    /** Underground: no sky light and no surface nearby. A closed house does not count: its chests outside recharge. */
     private static boolean underground(ServerLevel rift, ServerPlayer player) {
         final BlockPos eye = BlockPos.containing(player.getEyePosition());
-        // les arenes des recifs ont un toit de verre
+        // the reef arenas have a glass roof
         return fr.luc.therift.dimension.reef.ReefArena.inFight(rift, eye) || rift.getBrightness(LightLayer.SKY, eye) == 0
                 && rift.getHeight(Heightmap.Types.MOTION_BLOCKING, eye.getX(), eye.getZ()) - eye.getY() > 12;
     }
@@ -202,12 +201,12 @@ public final class RiftWeather {
         final int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
         final int y = rift.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         if (y <= rift.getMinBuildHeight() + 2) {
-            return; // au-dessus du vide
+            return; // above the void
         }
         strike(rift, new BlockPos(x, y, z));
     }
 
-    /** Eclair de faille : visible, sans feu ; blesse les creatures a 3 blocs, recharge les cellules a 4 blocs. */
+    /** Rift lightning: visible, without fire; hurts creatures within 3 blocks, recharges cells within 4 blocks. */
     public static void strike(ServerLevel rift, BlockPos pos) {
         final LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(rift);
         if (bolt != null) {
@@ -263,14 +262,14 @@ public final class RiftWeather {
         return false;
     }
 
-    // ---- Sommeil -------------------------------------------------------------------------------------------------
+    // ---- Sleep -------------------------------------------------------------------------------------------------
 
     /**
-     * Lit dans The Rift (corrige le 23 decembre 2026, Luc : « les lits ne marchent pas ») : la dimension n'est pas
-     * « naturelle » et son heure est figee a midi, donc Minecraft refusait le lit sans message (NOT_POSSIBLE_HERE, avant
-     * meme le point de reapparition). On refait ici les controles du lit (portee, place au-dessus), puis : phase calme, refus
-     * avec le temps restant ; phase sombre, sommeil permis sauf monstre proche. Le lit ne fixe plus la reapparition (demande de
-     * Luc, 28 decembre 2026) : c'est le role de la pierre ({@code respawn/WakingStones}).
+     * Bed in The Rift (fixed on 23 December 2026, Luc: "beds don't work"): the dimension is not "natural" and its time is
+     * frozen at noon, so Minecraft refused the bed without a message (NOT_POSSIBLE_HERE, before even the respawn point). The
+     * bed checks are redone here (reach, room above), then: calm phase, refusal with the time left; dark phase, sleep allowed
+     * unless a monster is near. The bed no longer sets the respawn point (asked by Luc, 28 December 2026): that is the role of
+     * the stone ({@code respawn/WakingStones}).
      */
     private static void canSleep(CanPlayerSleepEvent event) {
         if (event.getLevel().dimension() != RiftWorld.LEVEL || !(event.getEntity() instanceof ServerPlayer player)) {
@@ -278,7 +277,7 @@ public final class RiftWeather {
         }
         final Player.BedSleepingProblem vanilla = event.getVanillaProblem();
         if (vanilla != Player.BedSleepingProblem.NOT_POSSIBLE_HERE && vanilla != Player.BedSleepingProblem.NOT_POSSIBLE_NOW) {
-            return; // deja couche, trop loin, lit bouche, monstre : le motif de Minecraft suffit
+            return; // already lying down, too far, bed blocked, monster: Minecraft's reason is enough
         }
         final Level level = event.getLevel();
         final BlockPos at = event.getPos();
@@ -318,7 +317,7 @@ public final class RiftWeather {
         return Math.abs(player.getX() - c.x) <= 3 && Math.abs(player.getY() - c.y) <= 2 && Math.abs(player.getZ() - c.z) <= 3;
     }
 
-    /** Minecraft reveille un dormeur quand il fait jour (toujours, ici) : on le garde couche pendant la phase sombre. */
+    /** Minecraft wakes a sleeper when it is day (always, here): they are kept lying down during the dark phase. */
     private static void canContinueSleeping(CanContinueSleepingEvent event) {
         if (event.getEntity().level().dimension() == RiftWorld.LEVEL) {
             final boolean lit = RiftPulse.lit(event.getEntity().level());
@@ -337,7 +336,7 @@ public final class RiftWeather {
         skipDark(rift);
     }
 
-    /** Fin immediate de la phase sombre : le cycle repart au debut de la phase calme. */
+    /** Immediate end of the dark phase: the cycle starts again at the beginning of the calm phase. */
     public static void skipDark(ServerLevel rift) {
         final RiftWorldData data = RiftWorldData.get(rift);
         final long phase = Math.floorMod(RiftPulse.time(rift), RiftPulse.PERIOD);
@@ -351,7 +350,7 @@ public final class RiftWeather {
         TheRift.LOGGER.info("Phase sombre passee par le sommeil (decalage {})", data.pulseOffset);
     }
 
-    /** Debug : avance le cycle jusqu'au debut de la phase sombre. */
+    /** Debug: moves the cycle forward to the beginning of the dark phase. */
     public static void toDark(ServerLevel rift) {
         final RiftWorldData data = RiftWorldData.get(rift);
         final long phase = Math.floorMod(RiftPulse.time(rift), RiftPulse.PERIOD);
@@ -362,7 +361,7 @@ public final class RiftWeather {
         sync(rift);
     }
 
-    // ---- Envoi aux clients ---------------------------------------------------------------------------------------
+    // ---- Sending to clients --------------------------------------------------------------------------------------
 
     private static RiftStatePayload payload(ServerLevel rift) {
         final RiftWorldData data = RiftWorldData.get(rift);

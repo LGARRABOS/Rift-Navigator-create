@@ -1,144 +1,144 @@
-# The Rift — biomes fermés
+# The Rift — closed biomes
 
-[← Sommaire](README.md)
+[← Contents](README.md)
 
-> **État : codé et testé au serveur le 27 décembre 2026, pas encore vu en jeu.**
+> **State: coded and tested on the server on 27 December 2026, not seen in game yet.**
 >
-> Luc a choisi « le regard » le 27 décembre 2026. Forêt, cristaux et abîme sont fermés dès le départ ; `/rift biome unlock` les ouvre. Seul le Gardien sylvestre ouvre un biome pour l'instant (les cristaux) : la progression en survie est à vérifier à la fin.
+> Luc chose "the gaze" on 27 December 2026. Forest, crystals and abyss are closed from the start; `/rift biome unlock` opens them. Only the Sylvan Guardian opens a biome for now (the crystals): the progression in survival is to be checked at the end.
 
-27 déc. 2026 · Luc
+27 Dec. 2026 · Luc
 
-## Le choix de Luc : le regard
+## Luc's choice: the gaze
 
-Pas de mur. La créature de la faille garde les morceaux de mondes qu’elle a volés : son œil veille au-dessus de chaque biome encore fermé. Elle choisit l’ordre du spectacle : battre le boss d’un biome donne accès au suivant, puis à elle (Luc, 29 décembre 2026). L’œil n’apparaît que lorsqu’on entre (demande de Luc après essai en jeu).
+No wall. The Rift Creature guards the pieces of worlds it stole: its eye watches over each biome still closed. It chooses the order of the show: beating the boss of a biome gives access to the next one, then to the Creature itself (Luc, 29 December 2026). The eye only appears when you enter (asked by Luc after a try in game).
 
-### 1. Du dehors, on ne voit rien
+### 1. From outside, you see nothing
 
-L’île ressemble à toutes les autres. Rien n’annonce qu’elle est gardée.
+The island looks like all the others. Nothing announces that it is guarded.
 
-### 2. On entre, l’œil naît
+### 2. You enter, the eye is born
 
-Au premier pas dans le biome, la musique se tait. Le ciel se fissure comme une vitre, des morceaux tombent, une fente s’allume, des paupières se forment autour d’elle, puis l’œil s’entrouvre et s’ouvre d’un coup. Cela prend 4 secondes. Le ciel s’assombrit et un cœur se met à battre.
+At the first step into the biome, the music falls silent. The sky cracks like a pane of glass, pieces fall, a slit lights up, eyelids form around it, then the eye half-opens and opens all at once. This takes 4 seconds. The sky darkens and a heart starts beating.
 
-![Naissance de l’œil, image par image](../captures/regard_naissance.png)
+![Birth of the eye, frame by frame](../captures/regard_naissance.png)
 
-### 3. Il nous fixe
+### 3. It stares at you
 
-Les bords de l’écran se referment peu à peu. On a 10 secondes en tout pour ressortir. Si on ressort à temps, l’œil se referme et disparaît.
+The edges of the screen close in little by little. You have 10 seconds in all to get out. If you get out in time, the eye closes and disappears.
 
-![L’œil grand ouvert au-dessus de la forêt, les bords de l’écran noircissent](images/biomes-fermes/3-oeil-ouvert.jpg)
+![The eye wide open above the forest, the edges of the screen turn black](images/biomes-fermes/3-oeil-ouvert.jpg)
 
-### 4. La faille nous rejette
+### 4. The rift rejects you
 
-Une faille s’ouvre sur le joueur et le dépose sur une île extérieure, de l’autre côté du vide. Ni mort, ni dégât, ni objet perdu.
+A rift opens on the player and drops them on an outer island, on the other side of the void. No death, no damage, no lost item.
 
-![Une faille violette s’ouvre sur le joueur, sous le regard de l’œil](images/biomes-fermes/4-rejet.jpg)
+![A purple rift opens on the player, under the gaze of the eye](images/biomes-fermes/4-rejet.jpg)
 
-### 5. Le boss tombe, l’œil se détourne
+### 5. The boss falls, the eye turns away
 
-Après la victoire sur le boss du biome précédent, une courte scène montre l’œil du biome suivant se fermer et disparaître. L’île est ouverte pour de bon.
+After the victory over the boss of the previous biome, a short scene shows the eye of the next biome closing and disappearing. The island is open for good.
 
-### Pour que ça ferme vraiment
+### So that it really closes
 
-- **Pas d’allers-retours.** Les 10 secondes ne reviennent que lentement, en une minute passée dehors.
-- **Pas de sprint au grappin.** À plus de 120 blocs à l’intérieur, il ne reste que 5 secondes au plus. Le donjon est bien plus loin.
-- **Pas de pillage.** Sous le regard, on ne casse pas de bloc et on n’ouvre pas de coffre.
-- **Pas de passage par le haut ou le dessous.** La hauteur ne compte pas.
+- **No going back and forth.** The 10 seconds only come back slowly, over a minute spent outside.
+- **No sprint with the grapple.** More than 120 blocks inside, only 5 seconds at most are left. The dungeon is much further.
+- **No looting.** Under the gaze, you cannot break a block nor open a chest.
+- **No way through above or below.** Height does not count.
 
-Les récifs, les îles ordinaires et l’île de crash restent toujours ouverts. Les durées et distances sont des valeurs de départ, réglables. Les images sont dessinées hors du jeu, avec des distances resserrées ; rien n’a encore été vu en jeu.
+The reefs, the ordinary islands and the crash island always stay open. The durations and distances are starting values, adjustable. The images are drawn outside the game, with shortened distances; nothing has been seen in game yet.
 
-## Les quatre pistes étudiées au départ
+## The four options studied at first
 
-| Piste | Points forts | Défauts |
+| Option | Strengths | Flaws |
 | --- | --- | --- |
-| Piste 1 : la cicatrice | Se comprend tout de suite, propre à chaque joueur, marche dans les mondes existants | Un effet visuel à soigner, sinon il ressemble à un champ de force |
-| 2. Le mur de tempête | Très naturel, reprend nos tempêtes | Cache le paysage, se confond avec une vraie tempête |
-| 3. La porte de faille | La plus belle entrée | Commune à tous, contournable, demande des îles neuves |
-| Piste 4 : le regard (choisi) | Rattrape tous les cas | Frustrant s’il est seul : on ne voit pas la limite |
+| Option 1: the scar | Understood at once, specific to each player, works in existing worlds | A visual effect that needs care, otherwise it looks like a force field |
+| 2. The storm wall | Very natural, takes up our storms | Hides the landscape, can be mistaken for a real storm |
+| 3. The rift gate | The most beautiful entrance | Shared by everyone, can be bypassed, requires new islands |
+| Option 4: the gaze (chosen) | Catches every case | Frustrating if it is alone: you do not see the limit |
 
-### 1. La cicatrice
+### 1. The scar
 
-Le voile suit la côte de l’île, à une soixantaine de blocs au large, donc presque toujours au-dessus du vide. Vu de haut :
+The veil follows the coast of the island, about sixty blocks offshore, so almost always above the void. Seen from above:
 
-![Vue de dessus : la barrière suit la côte de l'île géante, au-dessus du vide](images/biomes-fermes/5-cicatrice-vue-de-haut.png)
+![Top view: the barrier follows the coast of the giant island, above the void](images/biomes-fermes/5-cicatrice-vue-de-haut.png)
 
-Si on le touche, il ondule et repousse doucement :
+If you touch it, it ripples and pushes back gently:
 
-![Un joueur touche la cicatrice : des ondes partent du point de contact](images/biomes-fermes/6-cicatrice-contact.jpg)
+![A player touches the scar: waves spread from the point of contact](images/biomes-fermes/6-cicatrice-contact.jpg)
 
-Un joueur qui a débloqué le biome ne voit plus rien et passe librement, au même endroit :
+A player who has unlocked the biome no longer sees anything and passes freely, in the same place:
 
-![La même vue sans barrière, pour un joueur qui a débloqué la forêt](images/biomes-fermes/7-sans-barriere.jpg)
+![The same view without a barrier, for a player who has unlocked the forest](images/biomes-fermes/7-sans-barriere.jpg)
 
-La couleur annonce le biome : bleu-gris pour la forêt, rose pour les cristaux, rouge pour l’abîme.
+The colour announces the biome: blue-grey for the forest, pink for the crystals, red for the abyss.
 
-![Cicatrice rose autour des champs de cristaux](images/biomes-fermes/8-cicatrice-cristaux.jpg)
+![Pink scar around the crystal fields](images/biomes-fermes/8-cicatrice-cristaux.jpg)
 
-![Cicatrice rouge autour de l'abîme](images/biomes-fermes/9-cicatrice-abime.jpg)
+![Red scar around the abyss](images/biomes-fermes/9-cicatrice-abime.jpg)
 
-Elle ne change pas le terrain : la limite se calcule d’après la position de l’île. Un pont ou un tunnel ne sert donc à rien, et elle vaut aussi pour les îles déjà explorées.
+It does not change the terrain: the limit is computed from the position of the island. So a bridge or a tunnel is useless, and it also applies to islands already explored.
 
-### 2. Le mur de tempête
+### 2. The storm wall
 
-Une tempête permanente entoure l’île et le vent repousse. Le vent seul se force avec un bon élan, il faudrait donc quand même un arrêt net caché dedans.
+A permanent storm surrounds the island and the wind pushes back. Wind alone can be forced with good momentum, so a hard stop hidden inside would still be needed.
 
-![Mur de tempête et éclairs autour de l'île](images/biomes-fermes/10-mur-de-tempete.jpg)
+![Storm wall and lightning around the island](images/biomes-fermes/10-mur-de-tempete.jpg)
 
-### 3. La porte de faille
+### 3. The rift gate
 
-Une arche en ruine s’éveille après la victoire et devient l’entrée. Seule, elle ne ferme rien : on passe à côté en construisant, au grappin ou à dos de raie. Je la garderais pour plus tard, comme belle entrée en plus de la cicatrice.
+A ruined arch awakens after the victory and becomes the entrance. On its own, it closes nothing: you go past it by building, with the grapple or on a ray's back. I would keep it for later, as a beautiful entrance on top of the scar.
 
-![Porte de faille éveillée](images/biomes-fermes/11-porte-de-faille.jpg)
+![Awakened rift gate](images/biomes-fermes/11-porte-de-faille.jpg)
 
-### 4. Le regard
+### 4. The gaze
 
-Pas de mur : l’œil de la créature s’ouvre au-dessus de l’île, les bords de l’écran se referment, puis une faille rejette le joueur.
+No wall: the Creature's eye opens above the island, the edges of the screen close in, then a rift rejects the player.
 
-![L'œil géant au-dessus de la forêt, l'écran se referme](images/biomes-fermes/3-oeil-ouvert.jpg)
+![The giant eye above the forest, the screen closes in](images/biomes-fermes/3-oeil-ouvert.jpg)
 
-## Les règles proposées
+## The proposed rules
 
-**Déblocage.** Battre le boss d’un biome ouvre le suivant, pour chaque joueur présent au combat. Le jeu retient la liste des boss battus par chacun, pas un numéro de niveau : on pourra changer l’ordre plus tard sans que personne perde sa progression.
+**Unlocking.** Beating the boss of a biome opens the next one, for each player present at the fight. The game keeps the list of the bosses beaten by each, not a level number: the order can be changed later without anyone losing their progression.
 
-**À plusieurs.** Chacun a sa propre barrière. Si toi tu as débloqué et pas ton ami, tu passes et lui reste dehors. Il peut refaire le boss avec toi, puisqu’il existe un donjon par île géante. Une option de configuration pourrait ouvrir les biomes à tout le serveur.
+**With several players.** Everyone has their own barrier. If you have unlocked it and your friend has not, you pass and they stay outside. They can redo the boss with you, since there is one dungeon per giant island. A configuration option could open the biomes to the whole server.
 
-**Exceptions.** Jamais de rejet pendant un combat de boss. Le Créatif et le Spectateur ne sont pas concernés.
+**Exceptions.** Never a rejection during a boss fight. Creative and Spectator are not concerned.
 
-### Les contournements
+### The ways around
 
-| Moyen | Ce qui se passe |
+| Means | What happens |
 | --- | --- |
-| Marche, pont, tunnel, planeur, grappin | Le regard, puis la faille |
-| Raie | Le cavalier est rejeté, la raie revient avec lui |
-| Île qui dérive | Le passager est rejeté, l’île continue |
-| Vaisseau | Cloué au sol pour l’instant ; saut vers une ancre d’un biome fermé refusé. Quand le vol sera débloqué, il faudra régler le cas du passager qui n’a pas le biome |
-| Porte de faille (pas encore codée) | Ne propose que les biomes débloqués |
-| Perle, fruit de chorus | Téléportation annulée |
-| Lit, réapparition | Refusé dans un biome fermé, retour au village |
-| `/tp`, reconnexion à l’intérieur | Rejet en 5 secondes ; au village si aucun endroit sûr n’est connu |
+| Walking, bridge, tunnel, glider, grapple | The gaze, then the rift |
+| Ray | The rider is rejected, the ray comes back with them |
+| Drifting island | The passenger is rejected, the island carries on |
+| Ship | Nailed to the ground for now; jump to an anchor in a closed biome refused. When flight is unlocked, the case of the passenger who does not have the biome will have to be settled |
+| Rift gate (not coded yet) | Only offers the unlocked biomes |
+| Pearl, chorus fruit | Teleport cancelled |
+| Bed, respawn | Refused in a closed biome, return to the village |
+| `/tp`, reconnection inside | Rejection within 5 seconds; to the village if no safe place is known |
 
-## Ce qui bloque aujourd’hui
+## What blocks today
 
-- **Il manque des clés.** Seul le donjon de la forêt existe. Fermer la forêt maintenant la rendrait inaccessible, puisque le boss des récifs n’est pas codé. Règle proposée : un biome ne se ferme que lorsque le donjon précédent existe. On peut donc commencer par fermer les champs de cristaux, ouverts par le Gardien sylvestre.
-- **Le cristal de faille vient surtout de la forêt et des champs de cristaux.** Hors de là, je n’ai trouvé que les deux cristaux garantis des coffres de l’île de crash, qui servent à réparer le condensateur. Avant de fermer la forêt, il faudra en mettre sur les îles ordinaires ou dans les récifs, sinon pas de planeur.
-- **Le donjon des récifs ne devra demander ni redstone ni quartz**, qu’on ne trouve que plus loin.
-- **Les victoires passées ne comptent pas.** Aujourd’hui, un donjon retient qu’il est vaincu, pas par qui.
+- **Keys are missing.** Only the forest dungeon exists. Closing the forest now would make it inaccessible, since the reef boss is not coded. Proposed rule: a biome only closes when the previous dungeon exists. So we can start by closing the crystal fields, opened by the Sylvan Guardian.
+- **Rift crystal mostly comes from the forest and the crystal fields.** Outside them, I only found the two guaranteed crystals in the chests of the crash island, which serve to repair the condenser. Before closing the forest, some will have to be put on the ordinary islands or in the reefs, otherwise no glider.
+- **The reef dungeon must require neither redstone nor quartz**, which are only found further on.
+- **Past victories do not count.** Today, a dungeon remembers that it is beaten, not by whom.
 
-## Le serveur de test
+## The test server
 
-Son menu téléporte au donjon. Il devra débloquer le biome d’arrivée pour le joueur, avec deux boutons en plus : tout débloquer et tout refermer, pour essayer la barrière. Une option du mod permettra aussi de couper tout le système.
+Its menu teleports to the dungeon. It will have to unlock the arrival biome for the player, with two extra buttons: unlock everything and close everything again, to try the barrier. An option of the mod will also allow the whole system to be switched off.
 
-## Maintenant ou plus tard
+## Now or later
 
-| À fixer maintenant | Peut attendre l’étape 6j |
+| To be set now | Can wait for step 6j |
 | --- | --- |
-| L’aspect de la barrière | L’ordre définitif et quel boss ouvre quoi |
-| Une barrière par joueur ou commune | La répartition des ressources et des plans |
-| Noter les victoires de chaque joueur | La porte de faille comme entrée |
-| Un tableau réglable : biome, boss demandé | Les récompenses |
+| The look of the barrier | The final order and which boss opens what |
+| One barrier per player or a shared one | The distribution of resources and blueprints |
+| Recording each player's victories | The rift gate as an entrance |
+| An adjustable table: biome, required boss | The rewards |
 
-## Ce que je retiens, sauf avis contraire
+## What I keep, unless told otherwise
 
-1. Le boss du biome précédent ouvre le suivant à tous les joueurs présents au combat.
-2. Chaque joueur a son propre œil, même à côté d’un ami qui a débloqué.
-3. On commence par les champs de cristaux, ouverts par le Gardien sylvestre.
+1. The boss of the previous biome opens the next one to all the players present at the fight.
+2. Each player has their own eye, even next to a friend who has unlocked it.
+3. We start with the crystal fields, opened by the Sylvan Guardian.

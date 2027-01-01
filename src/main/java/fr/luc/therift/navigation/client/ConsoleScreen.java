@@ -27,38 +27,38 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Ecran de la console de navigation, au style des ecrans de Create.
+ * Screen of the navigation console, in the style of Create's screens.
  * <ul>
- *     <li>a gauche, le radar : vaisseau au centre (fleche du cap), points cardinaux, cercles de distance chiffres,
- *     ancres nommees, trait pointille vers la cible ; molette pour zoomer, clic pour choisir ;</li>
- *     <li>a droite, la fiche de la cible (distance, direction par rapport au cap, cout, etat) et la liste des ancres ;</li>
- *     <li>sous le radar, la legende, les ancres des autres dimensions et l'etat du generateur ;</li>
- *     <li>en pied, les cellules et la rotation, et les boutons Oublier et Charger (ou Annuler pendant la charge).</li>
- * </ul>
- * Toutes les regles restent cote serveur.
+ * <li>on the left, the radar: ship in the centre (heading arrow), cardinal points, numbered distance circles, named
+ * anchors, dotted line to the target; scroll wheel to zoom, click to choose;</li>
+ * <li>on the right, the target's sheet (distance, direction relative to the heading, cost, state) and the list of
+ * anchors;</li>
+ * <li>below the radar, the legend, the anchors of other dimensions and the state of the generator;</li>
+ * <li>in the footer, the cells and the rotation, and the buttons Forget and Charge (or Cancel while charging).</li>
+ * </ul> All the rules stay on the server.
  */
 public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
 
     private static final int WIDTH = 340;
     private static final int HEIGHT = 236;
-    /** Radar : carre a gauche. */
+    /** Radar: square on the left. */
     private static final int RADAR_X = 14;
     private static final int RADAR_Y = 22;
     private static final int RADAR_SIZE = 130;
-    /** Colonne de droite : fiche puis liste. */
+    /** Right column: details card then list. */
     private static final int COL_X = RADAR_X + RADAR_SIZE + 8;
     private static final int COL_W = WIDTH - COL_X - 14;
     private static final int CARD_Y = 22;
     private static final int LIST_Y = 102;
     private static final int ROWS = 7;
     private static final int ROW_H = 14;
-    /** Sous le radar : legende, autres dimensions, etat du generateur. */
+    /** Below the radar: legend, other dimensions, state of the generator. */
     private static final int LEGEND_Y = RADAR_Y + RADAR_SIZE + 5;
     private static final int DIMS_Y = LEGEND_Y + 11;
     private static final int STATE_Y = DIMS_Y + 14;
     private static final int FOOTER_Y = HEIGHT - CreateStyle.FOOTER_H;
-    /** Rayons du radar (en blocs) proposes par la molette. */
-    /** Onglet Flotte : etat d'amarrage et vaisseaux fille, a la place de la fiche et de la liste des ancres. */
+    /** Radar radii (in blocks) offered by the scroll wheel. */
+    /** Fleet tab: docking state and daughter ships, in place of the sheet and the list of anchors. */
     private static final int FLEET_Y = CARD_Y + 40;
     private static final int FLEET_ROW_H = 19;
     private static final int FLEET_ROWS = 7;
@@ -73,10 +73,10 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
     private int refreshTimer;
     private int shownCharge = -1;
     private boolean shownCharging;
-    /** Ancre selectionnee, mise a jour tout de suite au clic (sans attendre la reponse du serveur). */
+    /** Selected anchor, updated at once on click (without waiting for the server's answer). */
     @Nullable
     private UUID selected;
-    /** Index dans {@link #RANGES} ; -1 tant que le zoom n'a pas ete cale sur les ancres. */
+    /** Index in {@link #RANGES}; -1 as long as the zoom has not been fitted to the anchors. */
     private int range = -1;
 
     public ConsoleScreen(ConsoleMenu menu, Inventory inventory, Component title) {
@@ -101,7 +101,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         PacketDistributor.sendToServer(new ConsoleActionPayload(menu.pos(), action, anchor));
     }
 
-    /** Raison qui empeche de sauter vers cette ancre, en tenant compte des cellules en place ; vide si possible. */
+    /** Reason that prevents jumping to this anchor, taking the cells in place into account; empty if possible. */
     private String status(ConsoleViewPayload.Entry e) {
         if (!e.status().isEmpty()) {
             return e.status();
@@ -126,7 +126,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
     @Override
     protected void init() {
         setWindowSize(WIDTH, HEIGHT);
-        // Place pour l'apercu 3D de la console a droite.
+        // Room for the 3D preview of the console on the right.
         setWindowOffset(-20, 0);
         super.init();
         clearWidgets();
@@ -200,7 +200,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         addRenderableWidget(jump);
     }
 
-    /** Boutons des lignes de la flotte : rappeler et delier (vaisseau lie), lier (vaisseau amarre non lie). */
+    /** Buttons of the fleet rows: recall and unlink (linked ship), link (docked ship not linked). */
     private void initFleet() {
         final List<ConsoleViewPayload.Member> fleet = view.fleet();
         for (int i = 0; i < Math.min(FLEET_ROWS, fleet.size()); i++) {
@@ -266,27 +266,27 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
-        // Cellules ajoutees ou retirees : on recalcule l'etat des lignes et du bouton, et on redemande les couts (les UC
-        // retirees dependent des cellules en place).
+        // Cells added or removed: the state of the rows and of the button is recomputed, and the costs are requested
+        // again (the units withdrawn depend on the cells in place).
         if (menu.cells() != shownCharge) {
             send(ConsoleActionPayload.Action.REFRESH, null);
             rebuildWidgets();
         }
-        // Debut ou fin de charge : bouton Annuler / Charger, et etat du vaisseau (recharge) a redemander.
+        // Start or end of charging: Cancel / Charge button, and state of the ship (cooldown) to request again.
         if (menu.charging() != shownCharging) {
             if (!menu.charging()) {
                 send(ConsoleActionPayload.Action.REFRESH, null);
             }
             rebuildWidgets();
         }
-        // Pendant la recharge, on redemande l'etat chaque seconde pour faire defiler le compte a rebours.
+        // During the cooldown, the state is requested again every second to make the countdown run.
         if (view.cooldown() > 0 && ++refreshTimer >= 20) {
             refreshTimer = 0;
             send(ConsoleActionPayload.Action.REFRESH, null);
         }
     }
 
-    // --- Rendu ---
+    // --- Rendering ---
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
@@ -333,7 +333,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         return topPos + RADAR_Y + RADAR_SIZE / 2;
     }
 
-    /** Rayon du cercle exterieur, en pixels. */
+    /** Radius of the outer circle, in pixels. */
     private static int ringPixels() {
         return RADAR_SIZE / 2 - 6;
     }
@@ -342,7 +342,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         return RANGES[Math.max(0, range)];
     }
 
-    /** Premier zoom : le plus petit rayon qui montre toutes les ancres de la dimension. */
+    /** First zoom: the smallest radius that shows all the anchors of the dimension. */
     private void fitRange() {
         int far = 0;
         for (ConsoleViewPayload.Entry e : view.anchors()) {
@@ -362,7 +362,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         }
     }
 
-    /** Position d'une ancre sur le radar, ramenee au cercle exterieur si elle est hors champ. */
+    /** Position of an anchor on the radar, brought back to the outer circle if it is out of view. */
     private int[] dotPosition(ConsoleViewPayload.Entry e) {
         final double ring = ringPixels();
         final double scale = ring / radius();
@@ -437,17 +437,18 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         CreateStyle.inset(graphics, rx0, ry0, rx1, ry1);
         graphics.enableScissor(rx0, ry0, rx1, ry1);
 
-        // Cercles de distance (exterieur plein, moitie et quart en pointilles) et axes.
+        // Distance circles (outer one solid, half and quarter dotted) and axes.
         ring(graphics, cx, cy, ring, 0xFF8A7448, false);
         ring(graphics, cx, cy, ring / 2, 0xFF5E5644, true);
         ring(graphics, cx, cy, ring / 4, 0xFF4F4A40, true);
         graphics.fill(cx, ry0 + 3, cx + 1, ry1 - 3, 0xFF403D3A);
         graphics.fill(rx0 + 3, cy, rx1 - 3, cy + 1, 0xFF403D3A);
-        // Echelle : chiffres des cercles sur l'axe sud, a l'ecart des noms (le cap et les ancres sont souvent au nord).
+        // Scale: figures of the circles on the south axis, away from the names (the heading and the anchors are often
+        // to the north).
         CreateStyle.small(graphics, font, Component.literal(blocks(radius())), cx + 3, cy + ring - 6, 0xFF9C8A60, 0.6f);
         CreateStyle.small(graphics, font, Component.literal(blocks(radius() / 2)), cx + 3, cy + ring / 2 - 6,
                 0xFF7E7258, 0.6f);
-        // Points cardinaux.
+        // Cardinal points.
         graphics.drawString(font, Component.translatable("gui.therift.compass.n"), cx - 2, ry0 + 2,
                 CreateStyle.BRASS, false);
         graphics.drawString(font, Component.translatable("gui.therift.compass.s"), cx - 2, ry1 - 10,
@@ -457,15 +458,15 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         graphics.drawString(font, Component.translatable("gui.therift.compass.w"), rx0 + 3, cy - 4,
                 0xFF9C8A60, false);
 
-        // Trait pointille vers la cible.
+        // Dotted line to the target.
         final ConsoleViewPayload.Entry target = selectedEntry();
         if (target != null && target.local() && target.tier() > 0) {
             final int[] p = dotPosition(target);
             dashedLine(graphics, cx, cy, p[0], p[1], 0xFFD9A2FF);
         }
 
-        // Ancres de la dimension du vaisseau. Hors champ : petite fleche sur le bord, sans nom (sauf la cible).
-        // Les noms sont places sans se chevaucher (cible d'abord, puis du plus proche au plus loin).
+        // Anchors of the ship's dimension. Out of view: small arrow on the edge, without a name (except the target).
+        // Names are placed without overlapping (target first, then from nearest to farthest).
         final ConsoleViewPayload.Entry hovered = inRadar(mouseX, mouseY) ? entryAt(mouseX, mouseY) : null;
         final List<ConsoleViewPayload.Entry> shown = new ArrayList<>();
         for (ConsoleViewPayload.Entry e : view.anchors()) {
@@ -481,7 +482,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
             }
             return Integer.compare(a.distance(), b.distance());
         });
-        // Zones deja prises : la fleche du vaisseau.
+        // Zones already taken: the ship's arrow.
         final List<int[]> taken = new ArrayList<>();
         taken.add(new int[]{cx - 7, cy - 7, cx + 8, cy + 8});
         for (ConsoleViewPayload.Entry e : shown) {
@@ -514,7 +515,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
             placeLabel(graphics, taken, rx0, ry0, rx1, ry1, p, text, labelColor, isTarget || e == hovered);
         }
 
-        // Vaisseau au centre : fleche orientee selon le cap.
+        // Ship in the centre: arrow turned according to the heading.
         final PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(cx + 0.5f, cy + 0.5f, 0);
@@ -528,7 +529,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         graphics.disableScissor();
     }
 
-    /** Petite fleche sur le bord du radar, pointee vers l'ancre hors champ. */
+    /** Small arrow on the edge of the radar, pointing to the anchor out of view. */
     private static void edgeArrow(GuiGraphics g, int cx, int cy, int x, int y, int color) {
         final double angle = Math.atan2(y - cy, x - cx);
         final PoseStack pose = g.pose();
@@ -542,8 +543,8 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
     }
 
     /**
-     * Pose un nom a cote d'un point, a droite, a gauche, au-dessus ou au-dessous, a la premiere place libre dans le
-     * radar. Sans place libre, le nom n'est pas affiche (l'infobulle le donne), sauf s'il est force (cible, survol).
+     * Puts a name next to a point, on the right, left, above or below, at the first free place in the radar. Without a
+     * free place, the name is not shown (the tooltip gives it), unless it is forced (target, hover).
      */
     private void placeLabel(GuiGraphics g, List<int[]> taken, int rx0, int ry0, int rx1, int ry1, int[] p,
                             String text, int color, boolean force) {
@@ -553,7 +554,8 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         final int h = 6;
         final int[][] spots = {
                 {p[0] + 5, p[1] - 3}, {p[0] - 5 - w, p[1] - 3}, {p[0] - w / 2, p[1] - 10}, {p[0] - w / 2, p[1] + 5},
-                // Un cran plus loin : une ancre au bord, a la hauteur du vaisseau, a un nom qui passerait sous sa fleche.
+                // One notch further: an anchor at the edge, at the height of the ship, has a name that would pass under
+                // its arrow.
                 {p[0] - w / 2, p[1] - 16}, {p[0] - w / 2, p[1] + 11}};
         int[] chosen = null;
         for (int[] spot : spots) {
@@ -594,7 +596,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         legendItem(graphics, x, y, 2, CreateStyle.WARN, "gui.therift.console.legend_you");
     }
 
-    /** @param shape 0 = point, 1 = croix, 2 = fleche */
+    /** @param shape 0 = dot, 1 = cross, 2 = arrow */
     private int legendItem(GuiGraphics graphics, int x, int y, int shape, int color, String key) {
         final int cx = x + 2;
         final int cy = y + 3;
@@ -615,7 +617,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         return x + 12 + (int) (font.width(label) * 0.7f);
     }
 
-    /** Ancres tier 2 des autres dimensions : une pastille par dimension. */
+    /** Tier 2 anchors of other dimensions: one badge per dimension. */
     private void renderDimensions(GuiGraphics graphics) {
         int x = leftPos + RADAR_X;
         final int y = topPos + DIMS_Y;
@@ -642,7 +644,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         return dims;
     }
 
-    /** Etat du vaisseau et du generateur, avec la barre de charge. */
+    /** State of the ship and the generator, with the charge bar. */
     private void renderState(GuiGraphics graphics) {
         final Component state;
         final int color;
@@ -665,7 +667,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
             state = Component.translatable("status.therift.cooldown", view.cooldown());
             color = CreateStyle.WARN;
         } else if (selectedEntry() != null && !status(selectedEntry()).isEmpty()) {
-            // Le vaisseau va bien mais la cible n'est pas atteignable : on le dit plutot que « pret ».
+            // The ship is fine but the target cannot be reached: we say so rather than "ready".
             state = Component.translatable("gui.therift.console.target_blocked",
                     Component.translatable(status(selectedEntry())));
             color = CreateStyle.WARN;
@@ -676,7 +678,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         final int x = leftPos + RADAR_X;
         final int y = topPos + (otherDimensions().isEmpty() ? DIMS_Y : STATE_Y);
         final int barY = y + 2 + CreateStyle.fitted(graphics, font, state, x, y, RADAR_SIZE, 2, color, 0.8f);
-        // Etat sur deux lignes et autres dimensions : la barre et la jauge se disputent la meme place.
+        // State on two lines and other dimensions: the bar and the gauge compete for the same place.
         final int gaugeY = topPos + FOOTER_Y - 11;
         final boolean room = barY + 7 <= gaugeY;
         if (room || menu.charging()) {
@@ -688,7 +690,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         }
     }
 
-    /** Risque de naufrage, volontairement vague : trois voyants et un mot, sans chiffre. */
+    /** Shipwreck risk, deliberately vague: three indicators and a word, without a figure. */
     private void renderInstability(GuiGraphics graphics, int x, int y) {
         final int level = Math.max(0, Math.min(2, view.instability()));
         final int color = level == 0 ? CreateStyle.GOOD : level == 1 ? CreateStyle.WARN : CreateStyle.BAD;
@@ -703,7 +705,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         CreateStyle.small(graphics, font, Component.translatable("gui.therift.console.rift_" + level), x + 31, y, color, 0.8f);
     }
 
-    // --- Fiche de la cible ---
+    // --- Target sheet ---
 
     private void renderCard(GuiGraphics graphics) {
         final int x = leftPos + COL_X;
@@ -747,7 +749,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
                 ok ? CreateStyle.GOOD : CreateStyle.BAD, 0.85f);
     }
 
-    /** Direction de l'ancre : rose des vents et ecart au cap du vaisseau. */
+    /** Direction of the anchor: compass rose and difference from the ship's heading. */
     private Component direction(ConsoleViewPayload.Entry e) {
         final double bearing = (Math.toDegrees(Math.atan2(e.dx(), -e.dz())) + 360) % 360;
         final String[] points = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
@@ -769,7 +771,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         return Component.empty().append(compass).append(", ").append(side);
     }
 
-    // --- Flotte ---
+    // --- Fleet ---
 
     private void renderFleet(GuiGraphics graphics) {
         final int x = leftPos + COL_X;
@@ -824,7 +826,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         }
     }
 
-    // --- Liste ---
+    // --- List ---
 
     private void renderList(GuiGraphics graphics, int mouseX, int mouseY) {
         final int x = leftPos + COL_X;
@@ -889,7 +891,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
                 menu.cells(), view.shipBlocks()), x, y + 5, CreateStyle.TEXT_ON_LIGHT, 0.85f);
         CreateStyle.small(graphics, font, Component.translatable("gui.therift.console.energy", view.energy()),
                 x, y + 15, 0xFF5A5A5A, 0.85f);
-        // Etat d'amarrage, a gauche des boutons.
+        // Docking state, to the left of the buttons.
         final boolean docked = !view.dockedTo().isEmpty();
         final Component dock = docked
                 ? Component.translatable("gui.therift.console.docked_short", view.dockedTo())
@@ -904,7 +906,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         return Component.translatable("gui.therift.console.blocks", n).getString();
     }
 
-    // --- Souris ---
+    // --- Mouse ---
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {

@@ -1,6 +1,6 @@
-# Ressources des blocs de l'atelier oublie (WorkshopContent) : copie des textures, modeles et blockstates de
-# blockbench/dungeons/textures_atelier (faits par atelier.py), modeles d'objet, butin, tags, noms.
-# Lancer depuis la racine : python -I tools/make_workshop.py
+# Resources of the forgotten workshop's blocks (WorkshopContent): copy of the textures, models and blockstates of
+# blockbench/dungeons/textures_atelier (made by atelier.py), item models, loot, tags, names.
+# Run from the root: python -I tools/make_workshop.py
 import json
 import shutil
 import sys
@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, bs, ids, item, merge_tag, table, write  # noqa: E402
 
 SRC = Path(__file__).resolve().parent.parent / "blockbench/dungeons/textures_atelier"
-# bloc -> modele montre dans l'inventaire, nom
+# block -> model shown in the inventory, name
 BLOCKS = {
     "forest_coil_base": ("forest_coil_base", "Forest Coil Base"),
     "forest_coil_switch": ("forest_coil_switch_off", "Forest Coil Switch"),

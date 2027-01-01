@@ -8,8 +8,8 @@ import fr.luc.therift.navigation.jump.JumpService;
 import net.minecraft.network.chat.MutableComponent;
 
 /**
- * « Energie stockee » du palier de volant : trois modes, energie (kSU·s stockes / capacite et pourcentage),
- * pourcentage seul, ou barre de progression.
+ * "Stored energy" of the flywheel bearing: three modes, energy (kSU·s stored / capacity and percentage), percentage
+ * alone, or progress bar.
  */
 public class FlywheelEnergySource extends PercentOrProgressBarDisplaySource {
 

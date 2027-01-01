@@ -18,10 +18,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Une caisse, un tronc ou un rouleau de toile de l'entrepot ; les dessins de {@code kind} sont dans {@code tools/make_town.py}. */
+/** A crate, a log or a roll of canvas of the warehouse; the drawings of {@code kind} are in {@code tools/make_town.py}. */
 public final class StockBlock extends Block {
     public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 14);
-    /** Dessins par ressource. */
+    /** Drawings per resource. */
     static final int LOOKS = 3;
 
     public StockBlock(Properties properties) {

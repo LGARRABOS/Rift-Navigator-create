@@ -47,8 +47,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Entrer dans The Rift et en sortir a pied : point d'entree de chaque joueur (garde apres la mort et la deconnexion),
- * vortex, arrivee sur l'aire de l'ile de crash, retour au point d'entree. The Rift n'est jamais effacee.
+ * Entering The Rift and leaving it on foot: entry point of each player (kept after death and disconnection), vortex,
+ * arrival on the crash island's area, return to the entry point. The Rift is never erased.
  */
 public final class RiftTravel {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, TheRift.MOD_ID);
@@ -58,14 +58,14 @@ public final class RiftTravel {
     public static final DeferredHolder<EntityType<?>, EntityType<NaturalRiftEntity>> NATURAL_RIFT = ENTITIES.register("natural_rift",
             () -> EntityType.Builder.<NaturalRiftEntity>of(NaturalRiftEntity::new, MobCategory.MISC).sized(0.5f, 0.5f)
                     .clientTrackingRange(12).updateInterval(20).noSave().fireImmune().build("natural_rift"));
-    /** Sommet du temple, vers le village. */
+    /** Summit of the temple, to the village. */
     public static final DeferredHolder<EntityType<?>, EntityType<VillageRiftEntity>> VILLAGE_RIFT = ENTITIES.register("village_rift",
             () -> EntityType.Builder.<VillageRiftEntity>of(VillageRiftEntity::new, MobCategory.MISC).sized(0.5f, 0.5f)
                     .clientTrackingRange(12).updateInterval(20).noSave().fireImmune().build("village_rift"));
 
     /**
-     * D'ou vient le joueur : endroit ou la faille l'a pris, et son lit d'alors (dormir dans The Rift le remplace ; il est
-     * rendu au retour).
+     * Where the player comes from: place where the rift took them, and their bed at that time (sleeping in The Rift
+     * replaces it; it is given back on return).
      */
     public record Entry(ResourceKey<Level> level, Vec3 pos, float yaw, Optional<GlobalPos> bed, float bedAngle, boolean bedForced) {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -78,43 +78,43 @@ public final class RiftTravel {
         ).apply(i, Entry::new));
     }
 
-    /** Lu par {@link #entry} seulement (pas de valeur par defaut utile). */
+    /** Read by {@link #entry} only (no useful default value). */
     private static final Supplier<AttachmentType<Entry>> ENTRY = ATTACHMENTS.register("rift_entry",
             () -> AttachmentType.builder(() -> new Entry(Level.OVERWORLD, Vec3.ZERO, 0f, Optional.empty(), 0f, false))
                     .serialize(Entry.CODEC).copyOnDeath().build());
-    /** Inventaire et experience mis de cote entre la mort dans The Rift et la reapparition ({@link RiftDeath}). */
+    /** Inventory and experience set aside between death in The Rift and respawn ({@link RiftDeath}). */
     static final Supplier<AttachmentType<CompoundTag>> KEPT = ATTACHMENTS.register("kept_on_death",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).build());
-    /** Heure du monde a partir de laquelle la balise de detresse peut resservir. */
+    /** World time from which the distress beacon can be used again. */
     public static final Supplier<AttachmentType<Long>> DISTRESS_READY = ATTACHMENTS.register("distress_ready",
             () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).copyOnDeath().build());
-    /** Le joueur a entendu la voix apres la mort du dragon ({@link RiftVoice}). */
+    /** The player has heard the voice after the dragon's death ({@link RiftVoice}). */
     static final Supplier<AttachmentType<Boolean>> VOICE_HEARD = ATTACHMENTS.register("voice_heard",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
-    /** Vol donne par un mod et retire dans The Rift, a rendre a la sortie ({@link NoFlight}). */
+    /** Flight given by a mod and taken away in The Rift, to be given back on leaving ({@link NoFlight}). */
     static final Supplier<AttachmentType<Boolean>> FLIGHT_LENT = ATTACHMENTS.register("flight_lent",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
 
-    /** Le joueur sait qu'on ne vole pas dans The Rift ({@link NoFlight}). */
+    /** The player knows that nobody flies in The Rift ({@link NoFlight}). */
     static final Supplier<AttachmentType<Boolean>> NO_FLIGHT_TOLD = ATTACHMENTS.register("no_flight_told",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
-    /** Autres scenes de la voix : identifiant vers « en attente » ou « entendue » ({@link RiftVoice}). */
+    /** Other voice scenes: identifier to "pending" or "heard" ({@link RiftVoice}). */
     static final Supplier<AttachmentType<CompoundTag>> VOICE_SCENES = ATTACHMENTS.register("voice_scenes",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).copyOnDeath().build());
 
-    /** Biomes ouverts a ce joueur et son dernier endroit sur ({@link BiomeGaze}). */
+    /** Biomes open to this player and their last safe place ({@link BiomeGaze}). */
     static final Supplier<AttachmentType<CompoundTag>> BIOMES = ATTACHMENTS.register("biomes",
             () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).copyOnDeath().build());
 
-    /** Duree minimale du vortex, a l'aller et au retour. */
+    /** Minimum length of the vortex, both ways. */
     private static final int VORTEX_MS = 4000;
-    /** Aucun degat pendant que le vortex cache l'ecran, puis un court repit (ticks). */
+    /** No damage while the vortex hides the screen, then a short respite (ticks). */
     private static final int PROTECTED_TICKS = 160;
     private static final int LANDING_SCATTER = 14;
 
-    /** Fin de la protection, et moment ou une faille peut reprendre le joueur (ticks du serveur). */
+    /** End of the protection, and moment when a rift can take the player again (server ticks). */
     private static final Map<UUID, Integer> PROTECTED = new HashMap<>();
     private static final Map<UUID, Integer> AWAY = new HashMap<>();
 
@@ -141,18 +141,17 @@ public final class RiftTravel {
         return player.hasData(ENTRY.get()) ? Optional.of(player.getData(ENTRY.get())) : Optional.empty();
     }
 
-    // --- aller -------------------------------------------------------------------------------------------------------
+    // --- going -------------------------------------------------------------------------------------------------------
 
-    /** Une faille a pris ce joueur : point d'entree note, vortex, arrivee sur l'aire de l'ile de crash. */
+    /** A rift has taken this player: entry point recorded, vortex, arrival on the crash island's area. */
     public static boolean enter(ServerPlayer player) {
         return enter(player, null, null);
     }
 
     /**
-     * Comme {@link #enter(ServerPlayer)}, avec un point d'entree et une arrivee choisis.
-     *
-     * @param from point d'entree a noter dans le monde du joueur, ou null pour sa position
-     * @param to   place d'arrivee dans The Rift, ou null pour l'aire de l'ile de crash
+     * Like {@link #enter(ServerPlayer)}, with a chosen entry point and arrival.
+     * @param from entry point to record in the player's world, or null for their position
+     * @param to   place of arrival in The Rift, or null for the crash island's area
      */
     public static boolean enter(ServerPlayer player, @Nullable Vec3 from, @Nullable Vec3 to) {
         final ServerLevel level = player.serverLevel();
@@ -177,8 +176,8 @@ public final class RiftTravel {
     }
 
     /**
-     * Un joueur vient d'arriver dans The Rift a bord d'un vaisseau (la navigation l'a deplace) : point d'entree et balise,
-     * comme pour une entree a pied. L'appelant envoie le message d'arrivee.
+     * A player has just arrived in The Rift aboard a ship (navigation moved them): entry point and beacon, as for an entry
+     * on foot. The caller sends the arrival message.
      */
     public static void boarded(ServerPlayer player, ServerLevel from, Vec3 pos) {
         arrive(player, entryAt(player, from, pos));
@@ -190,7 +189,7 @@ public final class RiftTravel {
         return new Entry(level.dimension(), pos, player.getYRot(), bed, player.getRespawnAngle(), player.isRespawnForced());
     }
 
-    /** Point d'entree note, balise de detresse donnee ; vrai si le joueur n'en avait pas. */
+    /** Entry point recorded, distress beacon given; true if the player had none. */
     private static boolean arrive(ServerPlayer player, Entry entry) {
         player.setData(ENTRY.get(), entry);
         TheRift.LOGGER.info("{} entre dans The Rift depuis {} {}", player.getScoreboardName(), entry.level().location(), entry.pos());
@@ -204,7 +203,7 @@ public final class RiftTravel {
         return false;
     }
 
-    /** Charge en avance les tronçons de l'aire : le vortex attend moins longtemps. */
+    /** Loads the area's chunks ahead: the vortex waits less. */
     static void preloadLanding(MinecraftServer server) {
         final ServerLevel rift = server.getLevel(RiftWorld.LEVEL);
         if (rift != null) {
@@ -214,7 +213,7 @@ public final class RiftTravel {
 
     static Vec3 landing(ServerLevel rift) {
         final BlockPos center = landingCenter(rift);
-        // Une epave peut couvrir le milieu de l'aire : on cherche a cote, de plus en plus loin.
+        // A wreck may cover the middle of the area: we look beside it, further and further.
         for (int radius = LANDING_SCATTER; radius <= 4 * LANDING_SCATTER; radius += LANDING_SCATTER) {
             for (int i = 0; i < 8; i++) {
                 final Optional<Vec3> at = SafeSpots.scattered(rift, center, radius);
@@ -226,29 +225,29 @@ public final class RiftTravel {
         return Vec3.atBottomCenterOf(SafeSpots.surface(rift, center));
     }
 
-    /** Centre de l'aire d'atterrissage de l'ile de crash. */
+    /** Centre of the crash island's landing area. */
     public static BlockPos landingCenter(ServerLevel rift) {
         return marker(rift, "landing_center", RiftWorld.LANDING);
     }
 
-    /** Place de la colonie ou reapparaissent les naufrages. */
+    /** Place of the colony where the shipwrecked respawn. */
     static Vec3 village(ServerLevel rift) {
         final BlockPos center = marker(rift, "village_spawn", RiftWorld.VILLAGE);
         return SafeSpots.near(rift, center, 10).orElseGet(() -> landing(rift));
     }
 
-    /** Troncons du village demandes d'avance. */
+    /** Village chunks requested ahead. */
     public static void preloadVillage(ServerLevel rift) {
         final BlockPos center = RiftWorldData.get(rift).marker(TheRift.MOD_ID + ":village_spawn").orElse(RiftWorld.VILLAGE);
         rift.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(center), 3, center);
     }
 
-    /** De The Rift au refuge du village, par le vortex, sans changer de monde. */
+    /** From The Rift to the refuge of the village, by the vortex, without changing worlds. */
     public static void toVillage(ServerPlayer player) {
         leap(player, village(player.serverLevel()), player.getYRot());
     }
 
-    /** Vers cette place du meme monde, par le vortex. L'appelant a charge les troncons d'arrivee. */
+    /** To this place in the same world, by the vortex. The caller has loaded the arrival chunks. */
     public static void leap(ServerPlayer player, Vec3 to, float yaw) {
         final ServerLevel level = player.serverLevel();
         final Vec3 left = player.position();
@@ -258,7 +257,7 @@ public final class RiftTravel {
         level.playSound(null, to.x, to.y, to.z, SoundContent.RIFT_TRANSIT.get(), SoundSource.PLAYERS, 1f, 1f);
     }
 
-    /** Le deplacement seul : l'appelant cache le chargement chez le joueur. */
+    /** The move alone: the caller hides the loading from the player. */
     public static void carry(ServerPlayer player, Vec3 to, float yaw) {
         final ServerLevel level = player.serverLevel();
         fr.luc.therift.dimension.travel.RiftGrapple.set(player, false);
@@ -277,11 +276,12 @@ public final class RiftTravel {
         return RiftWorldData.get(rift).marker(TheRift.MOD_ID + ":" + name).orElse(fallback);
     }
 
-    // --- retour ------------------------------------------------------------------------------------------------------
+    // --- coming back
+    // ------------------------------------------------------------------------------------------------------
 
     /**
-     * Ramene le joueur a son point d'entree, sinon a la place sure la plus proche, sinon a son lit, sinon au point
-     * d'apparition du monde. Vrai si le retour a eu lieu.
+     * Brings the player back to their entry point, otherwise to the nearest safe place, otherwise to their bed,
+     * otherwise to the world's spawn point. True if the return happened.
      */
     public static boolean returnHome(ServerPlayer player) {
         if (!RiftWorld.isRift(player.level())
@@ -315,7 +315,7 @@ public final class RiftTravel {
         if (target.isEmpty() || !travel(player, level, target.get(), yaw)) {
             return false;
         }
-        // Un lit pose dans The Rift ne doit pas y ramener un joueur qui meurt ensuite ailleurs.
+        // A bed placed in The Rift must not bring back a player who later dies elsewhere.
         if (player.getRespawnDimension() == RiftWorld.LEVEL) {
             final Optional<GlobalPos> bed = entry.flatMap(Entry::bed);
             player.setRespawnPosition(bed.map(GlobalPos::dimension).orElse(Level.OVERWORLD), bed.map(GlobalPos::pos).orElse(null),
@@ -336,7 +336,7 @@ public final class RiftTravel {
         }
     }
 
-    // --- commun ------------------------------------------------------------------------------------------------------
+    // --- common ------------------------------------------------------------------------------------------------------
 
     private static boolean travel(ServerPlayer player, ServerLevel to, Vec3 pos, float yaw) {
         final ServerLevel from = player.serverLevel();
@@ -358,26 +358,29 @@ public final class RiftTravel {
         return true;
     }
 
-    /** Ni degats ni prise par une faille pendant ce nombre de ticks. */
+    /** No damage and no taking by a rift for this number of ticks. */
     public static void protect(ServerPlayer player, int ticks) {
         final int end = player.server.getTickCount() + ticks;
         PROTECTED.merge(player.getUUID(), end, Math::max);
         AWAY.merge(player.getUUID(), end, Math::max);
     }
 
-    /** Une protection plus longue que ce nombre de ticks y est ramenee : sinon, passer une scene rendrait intouchable. */
+    /**
+     * A protection longer than this number of ticks is brought down to it: otherwise, skipping a scene would make one
+     * untouchable.
+     */
     static void shorten(ServerPlayer player, int ticks) {
         final int end = player.server.getTickCount() + ticks;
         PROTECTED.computeIfPresent(player.getUUID(), (id, old) -> Math.min(old, end));
         AWAY.computeIfPresent(player.getUUID(), (id, old) -> Math.min(old, end));
     }
 
-    /** Vient de voyager, ou est encore dans la faille d'ou il sort : elle ne le reprend pas. */
+    /** Has just travelled, or is still in the rift they came out of: it does not take them again. */
     static boolean justTravelled(ServerPlayer player) {
         return AWAY.getOrDefault(player.getUUID(), 0) > player.server.getTickCount();
     }
 
-    /** Tant qu'il touche la faille, le delai recommence : il doit d'abord s'en ecarter. */
+    /** As long as they touch the rift, the delay starts again: they must first move away from it. */
     static void keepAway(ServerPlayer player) {
         final int now = player.server.getTickCount();
         AWAY.merge(player.getUUID(), now + 20, Math::max);

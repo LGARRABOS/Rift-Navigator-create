@@ -1,4 +1,4 @@
-"""Rythme des renforts dans les deux combats. t68.py <cx> <cz> <joueurs> ; chaque renfort est tue peu apres son arrivee, comme par un joueur."""
+"""Pace of the reinforcements in both fights. t68.py <cx> <cz> <players>; each reinforcement is killed shortly after it arrives, as if by a player."""
 import re, sys, time
 from t4lib import R
 X, Z, CROWD = sys.argv[1], sys.argv[2], int(sys.argv[3])
@@ -13,7 +13,7 @@ def health(at, v): return r(f'execute in therift:rift positioned {at} run data m
 def life(at):
     m = re.search(r'data: ([\d.]+)f', r(f'execute in therift:rift positioned {at} run data get entity @e[type=therift:sylvan_guardian,distance=..40,limit=1] Health')); return float(m[1]) if m else 0
 def follow(name, kind, at, ticks, keep=60):
-    """Note chaque arrivee ; tue le renfort `keep` ticks apres."""
+    """Notes each arrival; kills the reinforcement `keep` ticks later."""
     seen, came, start = {}, [], now()
     while (t := now()) - start < ticks:
         for u in ids(kind, at):
@@ -35,7 +35,7 @@ for _ in range(60):
     if life(A): break
     time.sleep(.5)
 r('tick rate 60'); r('dbot fight 4.5 0.004'); time.sleep(2); mx = 250 * (1 + .5 * (min(CROWD, 4) - 1)); print(health(A, mx * .755)[-60:])
-if len(sys.argv) < 5:  # un quatrieme argument : second combat seulement
+if len(sys.argv) < 5:  # a fourth argument: second fight only
     for _ in range(400):
         if ids('bark_golem', A): break
         time.sleep(.1)
@@ -46,7 +46,7 @@ time.sleep(1); print(r(f'execute in therift:rift positioned {X} 100 {Z} as Teste
 for i in range(CROWD): r(f'execute in therift:rift run tp Testeur{i} {local(130, 8, 18 + i)}')
 time.sleep(1); lev, B = local(127, 9, 20), local(146, 8, 20); r('dbot use ' + lev); time.sleep(.5); r('dbot use ' + lev); time.sleep(5)
 r('tick rate 60'); r('dbot fight 4.5 0.004'); mx = 500 * (1 + .5 * (min(CROWD, 4) - 1)); print(health(B, mx * .59)[-60:])
-# le reveil recalcule la vie : la baisser jusqu'a ce que la deuxieme phase commence
+# waking recomputes the health: lower it until the second phase begins
 for _ in range(60):
     if len(ids('bark_larva', B)) > 1: break
     if life(B) > mx * .6: health(B, mx * .59)

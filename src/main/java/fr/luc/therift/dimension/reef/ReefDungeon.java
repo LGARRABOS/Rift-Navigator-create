@@ -30,30 +30,33 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.Fluids;
 
 /**
- * Donjon des recifs (premier des quatre, proposition version 3 validee par Luc le 27 decembre 2026), dessine en memoire dans un
- * {@link ReefPlan} : un lac de 90 blocs ou dort un temple noye, un colosse qui y verse l'eau, une ville haute, des jardins en terrasses,
- * trois ailes enterrees, l'arene de l'Ermite des lagons suspendue au-dessus du vide et la citerne de l'Ermite des profondeurs sous le lac.
- * Coordonnees : voir {@link ReefSite}. Maquette d'origine : {@code vue3.js}, {@code ailes2.js}, {@code arene2.js}, {@code ex2.js}.
+ * Reef dungeon (first of the four, proposal version 3 approved by Luc on 27 December 2026), drawn in memory in a {@link ReefPlan}: a
+ * 90-block lake where a drowned temple sleeps, a colossus pouring water into it, a high town, terraced gardens, three buried wings, the
+ * arena of the Lagoon Hermit hung above the void and the cistern of the Deep Hermit under the lake. Coordinates: see {@link ReefSite}.
+ * Original mock-up: {@code vue3.js}, {@code ailes2.js}, {@code arene2.js}, {@code ex2.js}.
  */
 public final class ReefDungeon {
-    /** Dernier bloc de sol autour du lac ; rayon du lac ; fond. */
+    /** Last ground block around the lake; radius of the lake; bottom. */
     public static final int SURFACE = 102, R = 45, FLOOR = 42, HALL = 20;
-    /** Dernier bloc d'eau selon le nombre de vannes fermees ; corniche decouverte a chaque etage. */
+    /** Last water block according to the number of closed valves; ledge uncovered at each level. */
     public static final int[] WATER = {100, 85, 70, 55, FLOOR}, LEDGE = {86, 71, 56};
-    /** Arene : milieu, rayon, sol ; hauteur d'un socle ; niveau d'eau le plus haut pendant la crue (blocs au-dessus du sol). */
+    /** Arena: middle, radius, floor; height of a base; highest water level during the flood (blocks above the floor). */
     public static final int AX = 83, AZ = 83, AR = 36, AY = 26, PLINTH = 6, FLOOD = 5;
-    /** Citerne, sous le lac : sol, plafond, rayon. Escalier exterieur au nord. */
+    /** Cistern, under the lake: floor, ceiling, radius. Outer staircase to the north. */
     public static final int CY = 8, CTOP = 34, CR = 40, SHAFT_Z = -54, TUNNEL = 36;
     public static final int[][] MOUTHS = {{-37, 0}, {0, -37}, {37, 4}, {4, 37}};
     public static final int[][] EMPTY_SHELLS = {{-25, -13}, {18, -24}, {-13, 27}};
     public static final int[][] BELLS = {{-20, 2}, {2, -20}, {20, -1}, {-1, 20}};
-    /** Noms des portes. */
+    /** Names of the doors. */
     static final String DIVE = "drowned";
     public static final String BOTTOM = "bottom", ARENA = "arena", FOUNTAIN = "fountain", SOURCE = "source", SLAB = "slab", PEARLS = "pearls", TEMPLE = "temple";
     private static final double SQRT2 = Math.sqrt(2), RAD = Math.PI / 180;
-    /** Les quatre chutes des aqueducs, en degres depuis le colosse (a 225) : les deux du bout, puis les deux pres de lui, dans l'ordre des vannes. */
+    /**
+     * The four waterfalls of the aqueducts, in degrees from the colossus (at 225): the two at the ends, then the two near it, in the order of the
+     * valves.
+     */
     private static final int[] SPOUTS = {65, -65, 38, -38};
-    /** Piles des aqueducs, en degres depuis le colosse ; la premiere arche part de sa jarre. */
+    /** Piers of the aqueducts, in degrees from the colossus; the first arch starts from its jar. */
     private static final double[] PIERS = {26, 54, 78};
 
     private static final ReefPlan[] CACHE = new ReefPlan[2];
@@ -63,7 +66,7 @@ public final class ReefDungeon {
     private final ReefSite site;
     private final RandomSource random;
     private final ReefWall fence;
-    /** Places prises en surface : maisons, tours, petits monuments (x0, z0, x1, z1). */
+    /** Places taken on the surface: houses, towers, small monuments (x0, z0, x1, z1). */
     private final List<int[]> taken = new ArrayList<>();
 
     private final BlockState bricks, cracked, rooted, mossy, chiseled, pillar, tiles, paving, smooth, lamp, bronze, grille, water, fall, stone, mossStone,
@@ -141,7 +144,7 @@ public final class ReefDungeon {
         }
     }
 
-    // --- Outils ---
+    // --- Tools ---
 
     private void set(double x, double y, double z, BlockState state) {
         plan.set((int) Math.round(x), (int) Math.round(y), (int) Math.round(z), state);
@@ -180,7 +183,7 @@ public final class ReefDungeon {
         plan.chests.put(new BlockPos(x, y, z), table(table));
     }
 
-    /** Vanne fixee au flanc d'un pilier dont ({@code x, y, z}) est la tete ; posee dessus, elle s'y enfonçait (Luc, 29 decembre 2026). */
+    /** Valve fixed to the side of a pillar whose head is ({@code x, y, z}); placed on top, it sank into it (Luc, 29 December 2026). */
     private BlockPos valve(int x, int y, int z, Direction facing) {
         plan.set(x, y, z, chiseled);
         final BlockPos p = new BlockPos(x, y, z).relative(facing);
@@ -189,7 +192,7 @@ public final class ReefDungeon {
         return p;
     }
 
-    /** Bouche d'eau au plafond, au-dessus de cette case du sol. */
+    /** Water mouth in the ceiling, above this cell of the floor. */
     private void spout(int lesson, BlockPos ground) {
         BlockPos p = ground;
         while (plan.code(p.above()) == ReefPlan.AIR) {
@@ -199,10 +202,10 @@ public final class ReefDungeon {
         plan.spouts.get(lesson).add(p);
     }
 
-    /** Rang des secondes colonnes de la salle des bassins. */
+    /** Row of the second columns of the basin room. */
     static final int LOCK_POST = -71;
 
-    /** Une coquille sur quatre blocs environ, toujours aux memes places. */
+    /** About one shell every four blocks, always in the same places. */
     private BlockState sluice(int x, int y, int z) {
         return sluice.setValue(ReefDungeonContent.SluiceBlock.SHELL, Math.floorMod((x * 73 ^ y * 151 ^ z * 37) * 31 >> 3, 4) == 0);
     }
@@ -248,7 +251,7 @@ public final class ReefDungeon {
         };
     }
 
-    // --- Dessin ---
+    // --- Drawing ---
 
     private void draw() {
         ground();
@@ -274,12 +277,15 @@ public final class ReefDungeon {
         ReefFinish.loose(plan);
         ReefRelief.rock(plan, site.seed());
         plan.addShell(SURFACE - 2);
-        clouds(); // apres la roche, qui sinon les porterait comme une salle
+        clouds(); // after the rock, which would otherwise carry them like a room
         ReefFinish.light(plan, lamp, java.util.Set.of(bricks, cracked, mossy, ceiling, paving, tiles, smooth, panel, chiseled));
         ReefFoes.place(plan, fence, site.seed());
     }
 
-    /** Terrain du plateau : la hauteur vient de {@link ReefRelief#land}, la meme que celle de l'ile ; ouvert sur le vide dans la baie. */
+    /**
+     * Terrain of the plateau: the height comes from {@link ReefRelief#land}, the same as that of the island; open to the void in the
+     * bay.
+     */
     private void ground() {
         for (int x = ReefPlan.MIN; x < ReefPlan.MIN + ReefPlan.SIZE; x++) {
             for (int z = ReefPlan.MIN; z < ReefPlan.MIN + ReefPlan.SIZE; z++) {
@@ -290,7 +296,7 @@ public final class ReefDungeon {
                 final double edge = site.value(x, z);
                 if (edge <= 0) {
                     plan.outside(x, z);
-                    // rien d'ancien ne reste autour de l'arene (nuages, coque de roche)
+                    // nothing old remains around the arena (clouds, rock shell)
                     for (int y = ReefPlan.MIN_Y; hypot(x - AX, z - AZ) < AR + 24 && y < SURFACE; y++) {
                         air(x, y, z);
                     }
@@ -303,18 +309,18 @@ public final class ReefDungeon {
                 final ReefTerrain.Column c = ReefTerrain.at(w.getX(), w.getZ());
                 final int top = c == null ? SURFACE : c.ground();
                 if (d >= ReefSite.GROUND && c != null && c.wet()) {
-                    continue; // la muraille y a les pieds dans l'eau
+                    continue; // the rampart stands in the water there
                 }
                 plan.ground(x, z, top);
                 for (int y = top + 1; y < ReefPlan.MIN_Y + ReefPlan.SIZE_Y; y++) {
                     air(x, y, z);
                 }
-                final boolean sandy = top < SURFACE + 6 && (lake + 16 * (noise(x, z, 5, 104) - 0.5) < R + 20 + noise(x, z, 14, 51) * 16 || noise(x, z, 26, 52) + 0.3 * (noise(x, z, 5, 105) - 0.5) > 0.68), way = lake < R + 6.5 || lake + 6 * (noise(x, z, 6, 102) - 0.5) < R + 9; // bord use
+                final boolean sandy = top < SURFACE + 6 && (lake + 16 * (noise(x, z, 5, 104) - 0.5) < R + 20 + noise(x, z, 14, 51) * 16 || noise(x, z, 26, 52) + 0.3 * (noise(x, z, 5, 105) - 0.5) > 0.68), way = lake < R + 6.5 || lake + 6 * (noise(x, z, 6, 102) - 0.5) < R + 9; // worn edge
                 plan.set(x, top, z, way ? paving : sandy ? noise(x, z, 7, 53) > 0.75 ? gravel : sand : steep(w) > 1.6 + noise(x, z, 6, 97) ? noise(x, z, 4, 98) > 0.5 ? mossStone : stone : noise(x, z, 8, 5) > 0.76 ? mossStone : moss);
                 for (int y = top - 1; y > top - 4; y--) {
                     plan.set(x, y, z, sandy ? sandstone : dirt);
                 }
-                // au bord du vide, l'epaisseur qu'a l'ile a cet endroit ; ailleurs, seulement les trous
+                // at the edge of the void, the thickness the island has at that spot; elsewhere, only the holes
                 final double fade = Mth.clamp((0.2 - edge) / 0.12, 0, 1) * Mth.clamp((ReefSite.GROUND - 4 - d) / 34, 0, 1);
                 final int depth = (int) Mth.lerp(fade, Math.min(12, 5 + 90 * edge), 5 + 290 * edge + 8 * noise(x, z, 9, 3));
                 for (int y = top - 4; y > top - depth; y--) {
@@ -327,7 +333,7 @@ public final class ReefDungeon {
                 }
             }
         }
-        // arbres et coraux geants, hors des monuments
+        // giant trees and corals, away from the monuments
         for (int i = 0; i < 340; i++) {
             final int x = -95 + random.nextInt(238), z = -95 + random.nextInt(238);
             final double lake = hypot(x, z);
@@ -351,7 +357,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Pente du terrain : plus grand ecart de hauteur a deux blocs. */
+    /** Slope of the terrain: largest height difference within two blocks. */
     private static int steep(BlockPos w) {
         int low = 999, high = 0;
         for (int[] s : new int[][]{{0, 0}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
@@ -397,13 +403,13 @@ public final class ReefDungeon {
         }
     }
 
-    /** Emprise des monuments de surface : sol plat, ni arbre ni butte. */
+    /** Footprint of the surface monuments: flat ground, no tree or mound. */
     private boolean built(int x, int z) {
         return ReefRelief.gardens(x, z) < 6 || hypot(x - GARDEN, z + 36) < 17 || ReefRelief.city(x, z) < 3 || Math.abs(fence.at(x, z)) < 9
                 || Math.abs(x - z) / SQRT2 < 30 && x + z < 0 || Math.abs(x - z) / SQRT2 < 20 && x + z > 0 || x > 40 && x < 64 && Math.abs(z) < 12;
     }
 
-    /** Bassin a gradins : murs, corniches et fond ; l'eau est mise a la generation. */
+    /** Stepped basin: walls, ledges and bottom; the water is added at generation. */
     private void lake() {
         for (int x = -R - 5; x <= R + 5; x++) {
             for (int z = -R - 5; z <= R + 5; z++) {
@@ -437,12 +443,12 @@ public final class ReefDungeon {
                 }
             }
         }
-        // au fond : ruines basses et algues
+        // at the bottom: low ruins and seaweed
         for (int i = 0; i < 26; i++) {
             final double a = random.nextDouble() * Math.PI * 2, r = 23 + random.nextDouble() * 16;
             final int x = (int) (r * Math.cos(a)), z = (int) (r * Math.sin(a)), h = 2 + random.nextInt(7);
             if (x > 0 && Math.abs(z) < 5 || x > 10 && Math.abs(x - z) < 14) {
-                continue; // passages vers l'escalier et la porte du fond
+                continue; // passages to the staircase and the back door
             }
             for (int k = 1; k <= h; k++) {
                 plan.set(x, FLOOR + k, z, i % 3 == 0 ? coral() : k == h ? mossy : pillar);
@@ -450,9 +456,10 @@ public final class ReefDungeon {
         }
     }
 
-    /** Temple noye : trois etages creux et un clocher vide. La meme silhouette que la coquille de l'Ermite. */
+    /** Drowned temple: three hollow floors and an empty belfry. The same silhouette as the Hermit's shell. */
     private void temple() {
-        // rotonde a trois etages de plus en plus petits, chacun entoure d'une colonnade (Luc, 29 decembre 2026 : « trop carre »)
+        // rotunda with three smaller and smaller floors, each surrounded by a colonnade (Luc, 29 December 2026: "too
+        // square")
         final int[] wall = {HALL, 15, 10}, outer = {25, 20, 14}, height = {14, 15, 15}, ring = {16, 12, 8};
         int y = FLOOR + 1;
         for (int i = 0; i < 3; i++) {
@@ -464,7 +471,7 @@ public final class ReefDungeon {
                     if (r > outer[i] + 0.4) {
                         continue;
                     }
-                    // ecart, en blocs, a l'axe de la colonne la plus proche
+                    // distance, in blocks, to the axis of the nearest column
                     final double off = Math.abs((turn % step) - step / 2) * RAD * r, column = hypot(off, r - shaft);
                     final boolean solid = r > s - 1.6 && r <= s + 0.4;
                     final int across = Math.min(Math.abs(x), Math.abs(z));
@@ -483,7 +490,7 @@ public final class ReefDungeon {
                         } else if (r < s && h == roof - 1 && Math.floorMod(x, 5) == 0) {
                             plan.set(x, h, z, smooth);
                         } else if (r < s && r > s - 2.7 && x < 0 && Math.abs(z) <= 4 && h - y >= 2 && h - y <= 7) {
-                            // fresque : le meme mur dans chaque etage, une scene par etage (motifs graves, sans texte)
+                            // fresco: the same wall on each floor, one scene per floor (engraved patterns, no text)
                             plan.set(x, h, z, fresco(i, z, h - y));
                         }
                     }
@@ -491,7 +498,7 @@ public final class ReefDungeon {
             }
             for (int k = 0; k < 8; k++) {
                 final double turn = (k * 45 + 22.5) * RAD;
-                // bornes au bord de la terrasse, colonnes et lampes de l'interieur
+                // bollards at the edge of the terrace, columns and lamps of the interior
                 for (int h = 1; h < 5; h++) {
                     set(Math.cos(turn) * (outer[i] - 0.5), roof + h, Math.sin(turn) * (outer[i] - 0.5), h == 4 ? lamp : pillar);
                 }
@@ -500,7 +507,7 @@ public final class ReefDungeon {
                 }
             }
             trial(2 - i, y, roof, s);
-            // corniche au ras de l'eau quand le lac s'arrete a cet etage : on s'y hisse en nageant
+            // ledge level with the water when the lake stops at this floor: swimmers can pull themselves up
             for (int x = -outer[i] - 2; x <= outer[i] + 2; x++) {
                 for (int z = -outer[i] - 2; z <= outer[i] + 2; z++) {
                     if (hypot(x, z) > outer[i] + 0.4 && hypot(x, z) <= outer[i] + 1.7) {
@@ -510,7 +517,7 @@ public final class ReefDungeon {
             }
             y = roof + 1;
         }
-        // clocher : huit colonnes et une coupole, sans cloche
+        // belfry: eight columns and a dome, without a bell
         for (int x = -8; x <= 8; x++) {
             for (int z = -8; z <= 8; z++) {
                 final double r = hypot(x, z), turn = Math.toDegrees(Math.atan2(z, x)) + 360, off = hypot(Math.abs(turn % 45 - 22.5) * RAD * r, r - 6);
@@ -531,9 +538,9 @@ public final class ReefDungeon {
             }
         }
         for (int k = 9; k < 13; k++) {
-            plan.set(0, y + k, 0, bronze); // l'attache de la cloche disparue
+            plan.set(0, y + k, 0, bronze); // the attachment of the missing bell
         }
-        // la cloche, en trois morceaux : le haut, la robe, la levre ; vide tant que personne ne les a remontes
+        // the bell, in three pieces: the top, the body, the lip; empty as long as nobody has brought them up
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
                 final int far = Math.max(Math.abs(x), Math.abs(z));
@@ -554,14 +561,14 @@ public final class ReefDungeon {
         for (int k = -1; k <= 1; k += 2) {
             plan.set(-3, y - 1, 3 * k, lamp);
         }
-        // colonne d'eau qui monte du rez-de-chaussee au clocher : on y remonte d'un etage a l'autre
+        // water column rising from the ground floor to the belfry: the way back up from one floor to the next
         for (int x = LIFT[0] - 2; x <= LIFT[0] + 2; x++) {
             for (int z = LIFT[1] - 2; z <= LIFT[1] + 2; z++) {
                 if (Math.abs(x - LIFT[0]) == 2 || Math.abs(z - LIFT[1]) == 2) {
                     final boolean corner = Math.abs(x - LIFT[0]) == 2 && Math.abs(z - LIFT[1]) == 2;
                     plan.set(x, FLOOR + 1, z, corner ? lamp : smooth);
                     for (int h : new int[]{FLOOR + 14, FLOOR + 29, BELFRY - 1}) {
-                        plan.set(x, h, z, corner ? lamp : chiseled); // margelle, eclairee aux coins
+                        plan.set(x, h, z, corner ? lamp : chiseled); // coping, lit at the corners
                     }
                     continue;
                 }
@@ -571,7 +578,7 @@ public final class ReefDungeon {
                 air(x, BELFRY, z);
             }
         }
-        // gong du rez-de-chaussee, et la dalle devant lui
+        // gong of the ground floor, and the slab in front of it
         for (int a = -2; a <= 2; a += 4) {
             for (int k = 1; k <= 6; k++) {
                 plan.set(-8, FLOOR + k, a, pillar);
@@ -589,7 +596,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Milieu (x, z) de la colonne d'eau du temple, et premiere case libre du clocher. */
+    /** Middle (x, z) of the temple's water column, and first free cell of the belfry. */
     static final int[] LIFT = {5, 0};
     static final int BELFRY = FLOOR + 45;
 
@@ -609,9 +616,9 @@ public final class ReefDungeon {
     }
 
     /**
-     * Epreuve d'un etage du temple (Luc, 30 decembre 2026 : il etait inutile), dans l'ordre ou le lac les decouvre : 0 en haut, chutes a fermer dans
-     * l'ordre montre ; 1 au milieu, vannes qui en entrainent d'autres ; 2 en bas, une vanne par etage avant que le temps s'ecoule. Derriere la
-     * grille, un morceau de la cloche et un coffre ; dans les deux premieres, une vanne de la derniere epreuve.
+     * Trial of a floor of the temple (Luc, 30 December 2026: it was useless), in the order the lake uncovers them: 0 at the top, waterfalls to close
+     * in the order shown; 1 in the middle, valves that drive others; 2 at the bottom, one valve per floor before time runs out. Behind the grate, a
+     * piece of the bell and a chest; in the first two, a valve of the last trial.
      */
     private void trial(int which, int y, int roof, int s) {
         final int[][] spouts = {{-5, -5, 5, -5, 5, 5, -5, 5}, {-6, -8, 0, 10, 9, -6}};
@@ -640,7 +647,7 @@ public final class ReefDungeon {
             templeValve(1, 0, y, 7, Direction.NORTH);
             templeValve(1, 7, y, -5, Direction.WEST);
         }
-        // reduit ferme par une grille : contre la fresque, ou contre le mur du sud au rez-de-chaussee
+        // nook closed by a grate: against the fresco, or against the south wall on the ground floor
         final int back = which == 2 ? 18 : -s + 1, front = which == 2 ? 14 : which == 1 ? -8 : -4, half = 2, step = which == 2 ? 1 : -1;
         for (int d = front; d != back + step; d += step) {
             for (int a = -half - 1; a <= half + 1; a++) {
@@ -681,7 +688,7 @@ public final class ReefDungeon {
         return new BlockPos(-8, FLOOR + 4, 0);
     }
 
-    /** Dessins des fresques : 0, la mer et le temple ; 1, quatre vannes et l'eau ; 2, une roue. */
+    /** Drawings of the frescoes: 0, the sea and the temple; 1, four valves and the water; 2, a wheel. */
     private BlockState fresco(int scene, int a, int k) {
         final String[][] art = {
                 {".........", "....o....", "...ooo...", "..ooooo..", "~~~~~~~~~", "~~~~~~~~~"},
@@ -691,7 +698,7 @@ public final class ReefDungeon {
         return c == 'o' ? bronze : c == '~' ? ReefContent.TURQUOISE_CORAL_BLOCK.get().defaultBlockState() : smooth;
     }
 
-    /** Colosse verseur, face au lac, cent blocs de haut. */
+    /** Pouring colossus, facing the lake, a hundred blocks tall. */
     private void colossus() {
         final double v0 = -(R + 20);
         final int t = SURFACE;
@@ -754,7 +761,7 @@ public final class ReefDungeon {
                         plan.set(x, t + y, z, b.is(smooth.getBlock()) && random.nextInt(20) == 0 ? mossy : b);
                     }
                 }
-                // le flot, de la jarre au lac, entre deux joues
+                // the stream, from the jar to the lake, between two cheeks
                 if (Math.abs(u) >= 4.5 && Math.abs(u) < 5.7 && v > 13 && v <= 23.8 && hypot(u, v - 13) >= 4) {
                     plan.set(x, t + 61, z, smooth);
                     plan.set(x, t + 62, z, chiseled);
@@ -784,7 +791,7 @@ public final class ReefDungeon {
         return Math.sqrt(sq(u - px - t * dx) + sq(y - 70 - t * dy) + sq(v - 1 - t * dz));
     }
 
-    /** Fait tomber l'eau des colonnes de cette chute jusqu'a la surface du lac plein. */
+    /** Makes the water of this waterfall's columns fall to the surface of the full lake. */
     private void pour(int which) {
         for (BlockPos p : plan.falls.get(which)) {
             for (int y = WATER[0] + 1; y <= p.getY(); y++) {
@@ -793,14 +800,14 @@ public final class ReefDungeon {
         }
     }
 
-    /** Niveau de l'eau dans l'aqueduc : elle sort de la jarre, puis descend d'une marche tous les neuf degres. */
+    /** Water level in the aqueduct: it comes out of the jar, then drops one step every nine degrees. */
     private static int channel(double off) {
         return SURFACE + 63 - Math.max(0, (int) Math.floor((off - 15) / 9));
     }
 
     /**
-     * Deux aqueducs partent de la jarre du colosse et suivent la rive, un de chaque cote ; chacun verse deux fois dans le lac
-     * (demande de Luc, 29 decembre 2026 : avant, quatre arches isolees versaient une eau venue de nulle part).
+     * Two aqueducts start from the colossus's jar and follow the shore, one on each side; each pours twice into the lake
+     * (asked by Luc, 29 December 2026: before, four isolated arches poured water from nowhere).
      */
     private void aqueducts() {
         final double mid = R + 6, jar = -52 / SQRT2, end = PIERS[2] + 3;
@@ -820,7 +827,7 @@ public final class ReefDungeon {
                     pier = Math.min(pier, Math.abs(off - q) * mid * RAD);
                 }
                 if (pier < 3.4) {
-                    // empattement : la pile s'elargit au pied
+                    // footing: the pier widens at its foot
                     for (int y = -3; y <= 7; y++) {
                         plan.set(x, SURFACE + y, z, y == 7 ? mossy : y == 6 ? chiseled : y == 0 ? smooth : brick());
                     }
@@ -830,7 +837,7 @@ public final class ReefDungeon {
                 }
                 final boolean edge = Math.abs(n) > 1.4;
                 if (from < 5.5) {
-                    // la jarre deborde dans les deux canaux
+                    // the jar overflows into both canals
                     if (!edge && from >= 3.5) {
                         plan.set(x, SURFACE + 62, z, smooth);
                         plan.set(x, SURFACE + 63, z, water);
@@ -839,7 +846,7 @@ public final class ReefDungeon {
                     }
                     continue;
                 }
-                // voute de cette travee : un quart de cercle depuis la jarre, puis des pleins cintres
+                // vault of this bay: a quarter circle from the jar, then full round arches
                 double under = 0, lower = -99;
                 if (pier >= 2.4 && off < PIERS[0]) {
                     final double span = (PIERS[0] - 6) * mid * RAD - 2.4, k = Math.min(1, (off - 6) * mid * RAD / span);
@@ -856,17 +863,17 @@ public final class ReefDungeon {
                             : shaft ? y % 16 == 13 ? chiseled : edge && pier > 1.2 ? pillar : y > 8 && y % 16 == 5 && edge && pier < 0.6 ? lamp : brick() : y > top - SURFACE - 4 && edge ? smooth : brick());
                 }
                 if (lower > -50 && Math.abs(n) < 1.7) {
-                    // second rang d'arches, plus etroit, a mi-hauteur
+                    // second row of arches, narrower, at mid-height
                     for (int y = (int) Math.round(lower); y <= 30; y++) {
                         plan.set(x, SURFACE + y, z, y == 30 ? mossy : y == 29 ? chiseled : brick());
                     }
                 }
                 plan.set(x, top, z, edge || !wet ? edge ? mossy : smooth : water);
                 if (!edge && !wet && off < 70) {
-                    plan.set(x, top + 1, z, mossy); // le bout du canal est ferme
+                    plan.set(x, top + 1, z, mossy); // the end of the canal is closed
                 }
                 if (!edge && wet) {
-                    // l'eau disparait en meme temps que la chute qu'elle alimente
+                    // the water disappears together with the waterfall it feeds
                     plan.springs.get(off < 12 ? 4 : off < 41.6 ? turn > 0 ? 2 : 3 : turn > 0 ? 0 : 1).add(new BlockPos(x, top, z));
                 }
             }
@@ -876,7 +883,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Rigole qui quitte l'aqueduc et s'avance au-dessus du lac, puis sa chute. */
+    /** Channel that leaves the aqueduct and reaches out over the lake, then its waterfall. */
     private void spout(int i, double mid) {
         final double ang = (225 + SPOUTS[i]) * RAD, ax = -Math.sin(ang), az = Math.cos(ang), nx = -Math.cos(ang), nz = -Math.sin(ang);
         final int top = channel(Math.abs(SPOUTS[i]));
@@ -917,10 +924,10 @@ public final class ReefDungeon {
         });
     }
 
-    /** Milieu des jardins : tout y est symetrique. */
+    /** Middle of the gardens: everything there is symmetrical. */
     static final int GARDEN = 72;
 
-    /** Colonne libre, avec son socle et son chapiteau ; {@code broken} : il n'en reste qu'un morceau. */
+    /** Free-standing column, with its base and capital; {@code broken}: only a piece of it is left. */
     private void column(int x, int y, int z, int height, boolean broken) {
         final int h = broken ? 1 + random.nextInt(3) : height;
         plan.set(x, y, z, base);
@@ -937,7 +944,10 @@ public final class ReefDungeon {
         return stairs.setValue(net.minecraft.world.level.block.StairBlock.FACING, up);
     }
 
-    /** Jardins suspendus : sept terrasses symetriques, une cascade au milieu qui cache l'entree de l'ecluse, et le temple de la source ou l'on apprend a fermer une vanne. */
+    /**
+     * Hanging gardens: seven symmetrical terraces, a cascade in the middle hiding the entrance of the lock, and the temple of the spring where one learns to
+     * close a valve.
+     */
     private void gardens() {
         final BlockState steps = DungeonContent.FAMILIES.get(DungeonContent.Theme.REEF).smoothStairs().get().defaultBlockState();
         for (int i = 0; i < 7; i++) {
@@ -953,7 +963,7 @@ public final class ReefDungeon {
                         } else if (k == y - 1) {
                             b = channel ? smooth : front || side ? chiseled : path ? smooth : dirt;
                         } else if (front || side) {
-                            // mur de soutenement : pilastres, et une niche entre chaque
+                            // retaining wall: pilasters, and a niche between each
                             final int at = Math.floorMod(front ? e : z, 6), up = k - (y - 5);
                             b = at == 0 ? pillar : front && at == 3 && e > 5 && up == 2 ? medallion : front && at > 1 && at < 5 && e > 5 && up > 0 && up < 4 ? panel : brick();
                         } else {
@@ -965,7 +975,7 @@ public final class ReefDungeon {
                         plant(x, y + 1, z, 0.45);
                     }
                 }
-                // garde-corps, ebreche par endroits
+                // railing, chipped in places
                 if (e > 3 && noise(x, y, 5, 90) < 0.72) {
                     plan.set(x, y + 1, z1, e % 6 == 0 ? base : wall);
                     if (e % 12 == 0) {
@@ -979,7 +989,7 @@ public final class ReefDungeon {
                         plan.set(x, k, z1 + 1, fall);
                     }
                 }
-                // deux volees de marches, jusqu'au temple
+                // two flights of steps, up to the temple
                 for (int side = -1; side <= 1; side += 2) {
                     for (int e = 13; e <= 16; e++) {
                         final int x = GARDEN + side * e;
@@ -1008,19 +1018,21 @@ public final class ReefDungeon {
             }
         }
         landing();
-        // alcove secrete derriere la cascade de la 3e terrasse
+        // secret alcove behind the cascade of the 3rd terrace
         secret(0, GARDEN, SURFACE + 11, -54, Direction.SOUTH);
         source();
     }
 
-    /** Bassin ou finit la cascade, au pied des jardins : le canal butait dans la terre (Luc, 29 decembre 2026). */
+    /**
+     * Basin where the cascade ends, at the foot of the gardens: the canal ran into the earth (Luc, 29 December 2026).
+     */
     private void landing() {
         for (int dx = -13; dx <= 13; dx++) {
             for (int z = -35; z <= -22; z++) {
                 final int x = GARDEN + dx;
                 final double r = hypot(dx, z + 36), old = noise(x, z, 4, 103);
                 if (r > 8.4) {
-                    // dallage qui se perd dans l'herbe
+                    // paving that fades into the grass
                     if (plan.ground(x, z) == SURFACE && old < 1.7 - r / 9.5) {
                         plan.set(x, SURFACE, z, random.nextInt(7) == 0 ? mossy : old < 0.25 ? tiles : paving);
                         air(x, SURFACE + 1, z);
@@ -1045,7 +1057,7 @@ public final class ReefDungeon {
         taken.add(new int[]{GARDEN - 13, -36, GARDEN + 13, -22});
     }
 
-    /** Temple de la source, pris dans la colline : portique, petite salle ou l'on apprend, et derriere sa grille la grande vanne. */
+    /** Temple of the spring, set into the hill: portico, small room where one learns, and behind its grate the great valve. */
     private void source() {
         final int y = SURFACE + 30;
         for (int x = 62; x <= 82; x++) {
@@ -1065,7 +1077,7 @@ public final class ReefDungeon {
                     }
                 }
                 plan.set(x, y + 10, z, edge ? smooth : ceiling);
-                // toit a gradins
+                // stepped roof
                 final int in = Math.min(10 - e, Math.min(z + 101, -77 - z));
                 for (int k = 1; k <= Math.min(5, in / 2 + 1); k++) {
                     plan.set(x, y + 10 + k, z, k == Math.min(5, in / 2 + 1) ? tiles : smooth);
@@ -1074,7 +1086,7 @@ public final class ReefDungeon {
         }
         plan.set(GARDEN, y + 16, -89, bronze);
         plan.set(GARDEN, y + 17, -89, lamp);
-        // portique devant la porte
+        // portico in front of the door
         for (int e : new int[]{5, 9}) {
             for (int side = -1; side <= 1; side += 2) {
                 for (int k = 1; k <= 7; k++) {
@@ -1113,7 +1125,7 @@ public final class ReefDungeon {
         plan.set(79, y + 2, -85, capital);
         final BlockPos first = valve(79, y + 3, -85, Direction.WEST);
         plan.lessons[0] = new ReefPlan.Lesson(new BlockPos(63, y + 1, -92), new BlockPos(81, y + 8, -78), List.of(first), new BlockPos(GARDEN + 4, y + 1, -75));
-        // quatre bouches au plafond, contre les murs : l'eau en tombe tant que la vanne est ouverte
+        // four mouths in the ceiling, against the walls: water falls from them as long as the valve is open
         for (int[] q : new int[][]{{64, -88}, {64, -82}, {80, -88}, {80, -82}}) {
             spout(0, new BlockPos(q[0], y + 1, q[1]));
         }
@@ -1122,15 +1134,15 @@ public final class ReefDungeon {
         lock();
     }
 
-    /** Salle de l'ecluse et son conduit, sous les dernieres terrasses. */
+    /** Lock room and its conduit, under the last terraces. */
     static boolean isLock(BlockPos p) {
         return p.getX() > 62 && p.getX() < 82 && p.getZ() < -60 && p.getZ() > -89 && p.getY() > SURFACE + 15 && p.getY() < SURFACE + 30;
     }
 
     /**
-     * Ecluse (idee de Luc, 29 decembre 2026, a la place d'un puits vitre en facade) : on entre derriere la cascade de la quatrieme terrasse ; trois
-     * bassins a l'est, chacun avec sa vanne ; en face de chacun, la mosaique de l'ouest montre la hauteur d'eau voulue. Ensuite l'eau monte dans
-     * le conduit du fond, jusque dans le temple de la source.
+     * Lock (Luc's idea, 29 December 2026, in place of a glazed shaft on the facade): the entrance is behind the cascade of the fourth terrace;
+     * three basins to the east, each with its valve; opposite each, the mosaic to the west shows the wanted water height. Then the water rises in
+     * the conduit at the back, up into the temple of the spring.
      */
     private void lock() {
         final int f = SURFACE + 15;
@@ -1151,16 +1163,16 @@ public final class ReefDungeon {
                 plan.set(x, f + high + 1, z, ceiling);
             }
         }
-        // entree derriere la cascade
+        // entrance behind the cascade
         opening(GARDEN - 1, GARDEN + 1, f + 1, f + 3, -60, -60);
         for (int side = -1; side <= 1; side += 2) {
-            for (int z : new int[]{-67, LOCK_POST}) { // face aux montants de bronze, pas devant une vanne
+            for (int z : new int[]{-67, LOCK_POST}) { // facing the bronze posts, not in front of a valve
                 for (int k = 1; k <= 7; k++) {
                     plan.set(GARDEN + side * 4, f + k, z, pillar);
                 }
             }
         }
-        // bassins a l'est, mosaique a l'ouest
+        // basins to the east, mosaic to the west
         final java.util.SplittableRandom pick = new java.util.SplittableRandom(site.seed() ^ 0x10C4L);
         do {
             for (int i = 0; i < 3; i++) {
@@ -1175,7 +1187,7 @@ public final class ReefDungeon {
                 if (k == 4 && !room) {
                     continue;
                 }
-                // bassin : fond, face de verre, montants de bronze
+                // basin: bottom, glass face, bronze uprights
                 final BlockState frame = k == 4 ? smooth : bronze;
                 plan.set(78, f + k, z, post ? frame : k == 4 ? Blocks.AIR.defaultBlockState() : k == 2 && middle ? chiseled : glass);
                 for (int x = 79; x <= 81; x++) {
@@ -1187,16 +1199,16 @@ public final class ReefDungeon {
                         plan.dynamic.add(new BlockPos(x, f + k, z));
                     }
                 }
-                // mosaique, dans l'epaisseur du mur
+                // mosaic, in the thickness of the wall
                 final boolean full = !post && k <= plan.basinGoal[Math.min(i, 2)];
                 plan.set(63, f + k, z, k == 4 ? chiseled : post ? bronze : full ? ReefContent.TURQUOISE_CORAL_BLOCK.get().defaultBlockState() : smooth);
                 plan.dynamic.add(new BlockPos(63, f + k, z));
             }
             if (middle) {
-                plan.basinValves.addFirst(valve(78, f + 2, z, Direction.WEST)); // le volant depasse d'un demi-bloc : a un bloc du sol, il s'y enfonçait
+                plan.basinValves.addFirst(valve(78, f + 2, z, Direction.WEST)); // the wheel sticks out by half a block: one block above the floor, it sank into it
             }
         }
-        // couloir du fond, puis le conduit
+        // corridor at the back, then the conduit
         for (int x = GARDEN - 3; x <= GARDEN + 3; x++) {
             for (int z = -88; z <= -78; z++) {
                 final int e = Math.abs(x - GARDEN);
@@ -1248,7 +1260,7 @@ public final class ReefDungeon {
         plan.valves[wing] = valve(x, floor + 3, z, facing);
     }
 
-    /** Petite alcove creusee derriere un rideau d'eau, trois blocs de profondeur, avec un sceau de bronze au fond. */
+    /** Small alcove dug behind a curtain of water, three blocks deep, with a bronze seal at the back. */
     private void secret(int wing, int x, int y, int z, Direction out) {
         final Direction in = out.getOpposite(), side = out.getClockWise();
         for (int d = 0; d < 4; d++) {
@@ -1269,13 +1281,16 @@ public final class ReefDungeon {
         plan.dynamic.add(seal);
     }
 
-    /** Rues du village : deux rues courbes autour du lac et cinq ruelles qui y menent (rayon, ou angle en degres). */
+    /**
+     * Streets of the village: two curved streets around the lake and five lanes leading to it (radius, or angle in
+     * degrees).
+     */
     private static final double[][] STREETS = {{60, 98, 206}, {85, 98, 171}, {111, 107, 144}};
     private static final double[] ALLEYS = {200, 171, 139, 119, 103};
-    /** Place du village et sa seconde coupole. */
+    /** Village square and its second dome. */
     private static final int PX = -62, PZ = 54, PR = 11;
 
-    /** Distance a l'axe de la rue la plus proche. */
+    /** Distance to the axis of the nearest street. */
     private static double street(double x, double z) {
         final double r = hypot(x, z), turn = (Math.toDegrees(Math.atan2(z, x)) + 360) % 360;
         double near = 99;
@@ -1284,14 +1299,14 @@ public final class ReefDungeon {
         }
         for (double al : ALLEYS) {
             final double off = (turn - al) * RAD * r;
-            near = Math.min(near, 1.8 + hypot(off, Math.max(0, Math.max(R + 9 - r, r - (al > 107 && al < 150 ? 118 : 100))))); // ruelle, plus etroite
+            near = Math.min(near, 1.8 + hypot(off, Math.max(0, Math.max(R + 9 - r, r - (al > 107 && al < 150 ? 118 : 100))))); // lane, narrower
         }
         return Math.min(near, Math.max(0, hypot(x - PX, z - PZ) - PR + 2.4));
     }
 
     /**
-     * Village en ruine, au-dessus du lac : rues pavees, place et son puits, une quarantaine de maisons, deux coupoles, trois tours
-     * (agrandi le 29 decembre 2026 a la demande de Luc : avant, six maisons cote a cote).
+     * Ruined village, above the lake: paved streets, square and its well, about forty houses, two domes, three towers (enlarged on
+     * 29 December 2026 at Luc's request: before, six houses side by side).
      */
     private void city() {
         final double[][] ways = new double[ReefPlan.SIZE][ReefPlan.SIZE];
@@ -1300,7 +1315,7 @@ public final class ReefDungeon {
                 ways[x][z] = street(x + ReefPlan.MIN, z + ReefPlan.MIN);
             }
         }
-        // rues : paves uses, bordures, herbe dans les trous
+        // streets: worn paving, kerbs, grass in the holes
         for (int x = ReefPlan.MIN; x <= 12; x++) {
             for (int z = -48; z <= 130; z++) {
                 final double way = street(x, z);
@@ -1324,11 +1339,11 @@ public final class ReefDungeon {
             taken.add(new int[]{t[0] - 4, t[1] - 4, t[0] + 4, t[1] + 4});
         }
         square();
-        // maisons : d'abord celles qui donnent sur une rue, puis de petites dans les cours
+        // houses: first those facing a street, then small ones in the courtyards
         int built = 0;
-        final java.util.SplittableRandom pick = new java.util.SplittableRandom(site.seed()); // l'autre generateur laissait des places jamais essayees
+        final java.util.SplittableRandom pick = new java.util.SplittableRandom(site.seed()); // the other generator left places never tried
         for (int i = 0; i < 2_600_000 && built < 80; i++) {
-            // les grandes d'abord, puis ce qui tient dans les trous
+            // the large ones first, then what fits in the gaps
             final boolean yard = i > 1_800_000;
             final int least = yard ? 5 : i < 500_000 ? 9 : 7, more = 4;
             final int sx = least + pick.nextInt(more), sz = least + pick.nextInt(more);
@@ -1360,7 +1375,7 @@ public final class ReefDungeon {
             built++;
         }
         TheRift.LOGGER.debug("Village des recifs : {} maisons", built);
-        // colonnes et lanternes le long des rues
+        // columns and lanterns along the streets
         for (double[] s : STREETS) {
             final double r = s[0];
             for (double turn = s[1] + 2; turn < s[2] - 1; turn += 540 / (r * RAD * 60)) {
@@ -1380,7 +1395,7 @@ public final class ReefDungeon {
                 }
             }
         }
-        // arbres et buissons dans les cours
+        // trees and bushes in the courtyards
         for (int i = 0; i < 160; i++) {
             final int x = -98 + random.nextInt(100), z = -40 + random.nextInt(164), top = plan.ground(x, z);
             final double r = hypot(x, z);
@@ -1395,12 +1410,12 @@ public final class ReefDungeon {
         }
     }
 
-    /** Portes de l'enceinte (points sur la muraille), et le bout du chemin qui en part. */
+    /** Gates of the enclosure (points on the rampart), and the end of the path leaving from each. */
     private static final int[][] GATES = {{-96, 20, -84, 18}, {8, -96, 6, -56}, {146, -12, 62, -9}, {-34, 145, -25, 100}};
 
     /**
-     * Muraille de la vieille cite (demande de Luc, 29 decembre 2026) : elle entoure le lac, les jardins, le colosse et le village, avec une tour
-     * ronde tous les trente-cinq blocs, quatre portes et des breches. Elle s'arrete au bord du vide, sur une tour, et contre la colline du temple de la source.
+     * Rampart of the old city (asked by Luc, 29 December 2026): it surrounds the lake, the gardens, the colossus and the village, with a round tower every
+     * thirty-five blocks, four gates and gaps. It stops at the edge of the void, on a tower, and against the hill of the temple of the spring.
      */
     private void rampart() {
         final double[] run = fence.run, px = fence.px, pz = fence.pz;
@@ -1420,12 +1435,12 @@ public final class ReefDungeon {
             }
             tops[b] = count == 0 ? 0 : Math.max(sum / count + 12, most + 7);
         }
-        // un bout de travee trop court pour etre mesure prend la hauteur de sa voisine
+        // a piece of bay too short to be measured takes the height of its neighbour
         final int[] known = tops.clone();
         for (int b = 0; b < bays; b++) {
             tops[b] = known[b] > 0 ? known[b] : Math.max(known[(b + 1) % bays], known[(b + bays - 1) % bays]);
         }
-        // milieu de chaque porte, en longueur de mur
+        // middle of each gate, in wall length
         final double[] doors = new double[GATES.length];
         for (int g = 0; g < GATES.length; g++) {
             double best = 1e9;
@@ -1436,11 +1451,11 @@ public final class ReefDungeon {
                     doors[g] = run[i];
                 }
             }
-            // au milieu de sa travee, pas sous une tour
+            // in the middle of its bay, not under a tower
             doors[g] = (Math.floor(doors[g] / length) + 0.5) * length;
             final int i = fence.index(doors[g]);
             if (fence.open[i] || fence.open[fence.index(Math.max(0, doors[g] - 9))] || fence.open[fence.index(doors[g] + 9)]) {
-                doors[g] = -99; // elle donnerait sur le vide
+                doors[g] = -99; // it would open onto the void
                 continue;
             }
             road(px[i], pz[i], GATES[g][2], GATES[g][3]);
@@ -1465,12 +1480,12 @@ public final class ReefDungeon {
                 }
                 final boolean house = door < 8.5;
                 final int top = tops[bay] + (house ? 4 : 0);
-                // usure : creneaux tombes, puis de vraies breches, jamais a une porte ni contre une tour
+                // wear: fallen crenels, then real gaps, never at a gate or against a tower
                 final double old = noise(x, z, 13, 61), break_ = house ? 0 : Mth.clamp((old - 0.66) / 0.1, 0, 1) * Mth.clamp((Math.min(u, length - u) - 6) / 3, 0, 1);
                 final int high = (int) Math.round(Mth.lerp(break_, top, ground + 1 + 3 * noise(x, z, 3, 62)));
                 final double wide = Math.abs(s);
                 if (wide > 2.6) {
-                    // empattement, et l'eboulis au pied des breches
+                    // footing, and the scree at the foot of the gaps
                     if (s > 0 && wide < 3.6 && door > 4.5) {
                         for (int y = ground - 2; y <= ground + 2; y++) {
                             plan.set(x, y, z, y == ground + 2 ? mossy : brick());
@@ -1502,7 +1517,7 @@ public final class ReefDungeon {
                     }
                 }
                 if (outer && break_ > 0 && break_ < 1 && random.nextInt(5) == 0) {
-                    plan.set(x, high + 1, z, coral()); // le corail a pris dans les cassures
+                    plan.set(x, high + 1, z, coral()); // coral has taken hold in the breaks
                 }
             }
         }
@@ -1528,21 +1543,24 @@ public final class ReefDungeon {
         }
     }
 
-    /** Dernier bloc plein sous la muraille, ou la hauteur du sol voisin au-dessus du vide ; 0 : pas de mur la (temple de la source). */
+    /**
+     * Last solid block under the rampart, or the height of the neighbouring ground above the void; 0: no wall there (temple of the
+     * spring).
+     */
     private int foot(int x, int z) {
-        if (x > 61 && x < 83 && z < -60) { // le mur touche ses flancs
+        if (x > 61 && x < 83 && z < -60) { // the wall touches its sides
             return 0;
         }
         final int here = floor(x, z);
         for (int k = 1; here == 0 && k < 12; k++) {
-            // en porte-a-faux : le pied reste a la hauteur de la terre qui le tient
+            // overhanging: the foot stays at the height of the earth that holds it
             final double r = hypot(x, z);
             final int near = floor((int) Math.round(x * (1 - k / r)), (int) Math.round(z * (1 - k / r)));
             if (near > 0) {
                 return near;
             }
         }
-        // bout du mur, plus loin que le bord : la terre la plus proche
+        // end of the wall, beyond the edge: the nearest land
         for (int r = 1; here == 0 && r < 16; r++) {
             for (int k = 0; k < 16; k++) {
                 final int near = floor((int) Math.round(x + r * Math.cos(k * Math.PI / 8)), (int) Math.round(z + r * Math.sin(k * Math.PI / 8)));
@@ -1556,7 +1574,7 @@ public final class ReefDungeon {
 
     private int floor(int x, int z) {
         final int known = x >= ReefPlan.MIN && z >= ReefPlan.MIN && x < ReefPlan.MIN + ReefPlan.SIZE && z < ReefPlan.MIN + ReefPlan.SIZE ? plan.ground(x, z) : 0;
-        if (known > 0 || site.value(x, z) <= -0.02) { // comme ReefTerrain : une frange de terre depasse la valeur 0
+        if (known > 0 || site.value(x, z) <= -0.02) { // like ReefTerrain: a fringe of land goes past the value 0
             return known;
         }
         final BlockPos w = site.toWorld(x, 0, z);
@@ -1564,10 +1582,10 @@ public final class ReefDungeon {
         return c == null ? 0 : c.ground();
     }
 
-    /** Tout est libre et a peu pres plat autour de (x, z) : rend la hauteur du sol, ou 0. */
+    /** Everything is free and roughly flat around (x, z): returns the height of the ground, or 0. */
     private int site(int x, int z, int r, int slope) {
         if (Math.abs(x - 52) < 12 + r && Math.abs(z) < 12 + r || x + z < 0 && x + z > -119 - r * SQRT2 && Math.abs(x - z) / SQRT2 < 25 + r || ReefRelief.gardens(x, z) < r + 5) {
-            return 0; // tour de l'escalier, colosse, jardins
+            return 0; // staircase tower, colossus, gardens
         }
         for (int[] o : taken) {
             if (x + r >= o[0] - 1 && x - r <= o[2] + 1 && z + r >= o[1] - 1 && z - r <= o[3] + 1) {
@@ -1593,7 +1611,7 @@ public final class ReefDungeon {
         return high - low > slope ? 0 : (low + high + 1) / 2;
     }
 
-    /** Sol plat et porte, a la hauteur {@code y}. */
+    /** Flat, supported ground, at height {@code y}. */
     private void bed(int x, int y, int z, BlockState top) {
         for (int k = 1; k < 7; k++) {
             air(x, y + k, z);
@@ -1605,11 +1623,11 @@ public final class ReefDungeon {
     }
 
     /**
-     * Ce que la muraille entoure hors du village et des jardins (Luc, 29 decembre 2026 : « a fait vide ») : une promenade le long du mur, un theatre
-     * tourne vers l'arene, des maisons isolees, de petits temples ronds, des bassins, des vergers et des bancs de corail.
+     * What the rampart surrounds besides the village and the gardens (Luc, 29 December 2026: "looks empty"): a promenade along the wall, a theatre
+     * facing the arena, isolated houses, small round temples, basins, orchards and coral beds.
      */
     private void quarters() {
-        // promenade, comme les rues du village
+        // promenade, like the streets of the village
         for (int x = ReefPlan.MIN + 1; x < ReefPlan.MIN + ReefPlan.SIZE - 1; x++) {
             for (int z = ReefPlan.MIN + 1; z < ReefPlan.MIN + ReefPlan.SIZE - 1; z++) {
                 final double s = fence.at(x, z);
@@ -1627,7 +1645,7 @@ public final class ReefDungeon {
             }
         }
         final java.util.SplittableRandom pick = new java.util.SplittableRandom(site.seed() ^ 0x9A27L);
-        // un theatre d'abord : il lui faut la plus grande place
+        // a theatre first: it needs the largest space
         for (int i = 0; i < 4000; i++) {
             final int x = ReefPlan.MIN + pick.nextInt(ReefPlan.SIZE), z = ReefPlan.MIN + pick.nextInt(ReefPlan.SIZE), y = ReefRelief.city(x, z) < 12 ? 0 : site(x, z, 10, 5);
             if (y > 0) {
@@ -1641,7 +1659,7 @@ public final class ReefDungeon {
             final int kind = made % 6, r = new int[]{6, 5, 4, 6, 4, 4}[kind];
             final int x = ReefPlan.MIN + pick.nextInt(ReefPlan.SIZE), z = ReefPlan.MIN + pick.nextInt(ReefPlan.SIZE), y = street(x, z) < r + 4 ? 0 : site(x, z, r, kind == 5 ? 5 : 3);
             if (i % 2500 == 2499) {
-                made++; // plus de place pour celui-la
+                made++; // no room left for this one
             }
             if (y == 0) {
                 continue;
@@ -1666,7 +1684,7 @@ public final class ReefDungeon {
             taken.add(new int[]{x - r, z - r, x + r, z + r});
             made++;
         }
-        // colonnes et lanternes du cote ville de la promenade
+        // columns and lanterns on the town side of the promenade
         for (double at = 6; at < fence.run[fence.run.length - 1]; at += 13) {
             final int i = fence.index(at), last = fence.px.length - 1, i0 = Math.floorMod(i - 6, last), i1 = (i + 6) % last;
             final double nx = fence.pz[i0] - fence.pz[i1], nz = fence.px[i1] - fence.px[i0], n = hypot(nx, nz);
@@ -1686,7 +1704,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Maison isolee : le sol se met a son niveau tout autour, elle ne reste pas a moitie dans la pente. */
+    /** Isolated house: the ground levels with it all around, so that it is not left half in the slope. */
     private void settle(int x0, int z0, int sx, int sz, int y, boolean small) {
         for (int x = x0 - 3; x < x0 + sx + 3; x++) {
             for (int z = z0 - 3; z < z0 + sz + 3; z++) {
@@ -1711,11 +1729,11 @@ public final class ReefDungeon {
         house(x0, z0, sx, sz, y, small);
     }
 
-    /** Theatre en demi-cercle : cinq gradins tournes vers l'arene, et la scene devant. */
+    /** Semicircular theatre: five tiers facing the arena, and the stage in front. */
     private void theatre(int cx, int y, int cz) {
         for (int a = -10; a <= 10; a++) {
             for (int b = -10; b <= 10; b++) {
-                final double r = hypot(a, b), out = (a + b) / SQRT2, side = Math.abs(a - b) / SQRT2; // out : vers l'arene
+                final double r = hypot(a, b), out = (a + b) / SQRT2, side = Math.abs(a - b) / SQRT2; // out: towards the arena
                 if (r > 10.4) {
                     continue;
                 }
@@ -1725,7 +1743,7 @@ public final class ReefDungeon {
                 for (int k = 1; k <= Math.min(row, 4); k++) {
                     plan.set(x, y + k, z, k == Math.min(row, 4) ? side < 1 ? paving : noise(x, z, 5, 92) > 0.72 ? mossy : smooth : brick());
                 }
-                // mur du fond, ebreche
+                // back wall, chipped
                 if (row > 0 && r > 9.4) {
                     for (int k = 5; k <= 6 + 3 * noise(x, z, 6, 71); k++) {
                         plan.set(x, y + k, z, k == 5 ? chiseled : brick());
@@ -1739,7 +1757,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Petit temple rond : huit colonnes, un anneau de pierre, parfois sa coupole. */
+    /** Small round temple: eight columns, a stone ring, sometimes its dome. */
     private void rotunda(int cx, int y, int cz, boolean fallen) {
         final int salt = random.nextInt(900);
         for (int a = -5; a <= 5; a++) {
@@ -1776,7 +1794,7 @@ public final class ReefDungeon {
         plan.set(cx, y + 3, cz, lamp);
     }
 
-    /** Bassin rond au ras du sol, une vasque au milieu. */
+    /** Round basin level with the ground, a bowl in the middle. */
     private void pool(int cx, int y, int cz) {
         for (int a = -4; a <= 4; a++) {
             for (int b = -4; b <= 4; b++) {
@@ -1797,7 +1815,7 @@ public final class ReefDungeon {
         plan.set(cx, y + 3, cz, lamp);
     }
 
-    /** Verger clos d'un muret : quatre arbres et des fleurs. */
+    /** Orchard enclosed by a low wall: four trees and flowers. */
     private void orchard(int cx, int y, int cz) {
         for (int a = -6; a <= 6; a++) {
             for (int b = -6; b <= 6; b++) {
@@ -1817,7 +1835,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Chemin use, d'une porte vers la cite. */
+    /** Worn path, from a gate to the city. */
     private void road(double x0, double z0, double x1, double z1) {
         final double dx = x1 - x0, dz = z1 - z0, length = hypot(dx, dz);
         for (double t = -7; t <= length; t += 0.5) {
@@ -1833,14 +1851,17 @@ public final class ReefDungeon {
         }
     }
 
-    /** Tour ronde de l'enceinte : escalier en vis, porte cote cite, passage sur le chemin de ronde, feu au sommet. */
+    /**
+     * Round tower of the enclosure: spiral staircase, door on the city side, passage onto the wall walk, fire at the
+     * top.
+     */
     private void bastion(int step, int walk, int other, boolean fallen) {
         final int cx = (int) Math.round(fence.px[step]), cz = (int) Math.round(fence.pz[step]), ground = foot(cx, cz);
         if (ground == 0) {
             return;
         }
         final int top = fallen ? walk - 1 : walk + 7;
-        // vers la cite : a angle droit du mur
+        // towards the city: at a right angle to the wall
         final int last = fence.px.length - 1, i0 = Math.floorMod(step - 6, last), i1 = (step + 6) % last;
         final double inX = fence.pz[i0] - fence.pz[i1], inZ = fence.px[i1] - fence.px[i0], far = hypot(inX, inZ);
         for (int a = -6; a <= 6; a++) {
@@ -1861,7 +1882,7 @@ public final class ReefDungeon {
                 }
                 final boolean shell = r > 3.9;
                 final int ragged = fallen ? top - (int) (6 * noise(x, z, 4, 64)) : top;
-                // au-dessus du vide, un cul-de-lampe
+                // above the void, a corbelled base
                 final int deep = floor(x, z) == 0 ? (int) Math.round((5.6 - r) * 2.2) : 0;
                 for (int y = Math.min(g, ground) - 4 - deep; y <= Math.max(top, walk) + 3; y++) {
                     if (y <= ground) {
@@ -1873,7 +1894,7 @@ public final class ReefDungeon {
                     } else {
                         final boolean door = front > 0 && side < 1.6 && y < ground + 4;
                         final boolean gap = side > 3 && Math.abs(front) < 1.6 && (y > walk && y < walk + 4 || y > other && y < other + 4);
-                        // jamais a portee du sol dehors : on entrait par la meurtriere
+                        // never within reach of the ground outside: one could get in through the arrow slit
                         final boolean slit = !gap && y > g + 5 && Math.floorMod(Math.round(turn / (Math.PI / 4)), 2) == 0 && Math.abs(turn - Math.round(turn / (Math.PI / 4)) * Math.PI / 4) * r < 0.5 && (y - ground) % 9 > 4 && (y - ground) % 9 < 8;
                         if (door || gap || slit) {
                             air(x, y, z);
@@ -1888,7 +1909,7 @@ public final class ReefDungeon {
                     }
                 }
                 if (!shell && !fallen) {
-                    // planchers, avec la tremie de l'escalier
+                    // floors, with the stairwell
                     final boolean shaft = r > 1.7;
                     if (!shaft) {
                         plan.set(x, walk, z, plank);
@@ -1899,7 +1920,7 @@ public final class ReefDungeon {
                 }
             }
         }
-        // vis : une marche tous les vingt-quatre degres autour du noyau
+        // spiral: one step every twenty-four degrees around the core
         final int end = fallen ? Math.min(top - 6, ground + 9) : top;
         final double first = Math.PI / 2 - (end - ground) * RAD * 24;
         for (int k = 1; k <= end - ground; k++) {
@@ -1919,7 +1940,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Place : dallage en etoile, puits couvert, etals et portique brise. */
+    /** Square: star-shaped paving, covered well, stalls and broken portico. */
     private void square() {
         final int y = SURFACE;
         for (int a = -PR; a <= PR; a++) {
@@ -1954,7 +1975,7 @@ public final class ReefDungeon {
                 }
             }
         }
-        // etals : quatre poteaux, un auvent raye
+        // stalls: four posts, a striped awning
         for (int[] q : new int[][]{{-7, -4}, {4, -8}, {-3, 6}, {6, 3}}) {
             final BlockState cloth = coral();
             for (int a = 0; a < 4; a++) {
@@ -1999,20 +2020,20 @@ public final class ReefDungeon {
     }
 
     /**
-     * Une maison : un a trois niveaux, porte et enseigne sur la rue, toit en terrasse, a deux pentes ou en coupole, plus ou moins ecroule.
-     * {@code ground} est la hauteur du terrain sous elle.
+     * A house: one to three levels, door and sign on the street, flat, two-pitched or domed roof, more or less collapsed. {@code ground}
+     * is the height of the terrain beneath it.
      */
     private void house(int x0, int z0, int sx, int sz, int ground, boolean small) {
         final int y = ground + 1, storeys = small ? 1 : random.nextInt(5) == 0 ? 1 : 2 + random.nextInt(2), h = storeys * 5, form = random.nextInt(small ? 2 : 4), salt = random.nextInt(900);
         final double worn = Math.pow(random.nextDouble(), 1.7);
         final BlockState steps = DungeonContent.FAMILIES.get(DungeonContent.Theme.REEF).smoothStairs().get().defaultBlockState();
-        // cote de la porte : celui qui touche la rue
+        // side of the door: the one touching the street
         final double[] near = {street(x0 + sx / 2.0, z0 - 1), street(x0 + sx, z0 + sz / 2.0), street(x0 + sx / 2.0, z0 + sz), street(x0 - 1, z0 + sz / 2.0)};
         int front = 0;
         for (int i = 1; i < 4; i++) {
             front = near[i] < near[front] ? i : front;
         }
-        final boolean along = sx >= sz; // faitage dans la longueur
+        final boolean along = sx >= sz; // ridge lengthwise
         for (int x = 0; x < sx; x++) {
             for (int z = 0; z < sz; z++) {
                 final int wx = x0 + x, wz = z0 + z, ex = Math.min(x, sx - 1 - x), ez = Math.min(z, sz - 1 - z);
@@ -2044,10 +2065,10 @@ public final class ReefDungeon {
                                 : up == 4 ? chiseled : door && k == 3 ? medallion : up == 0 && k > 0 ? smooth : brick());
                     }
                     if (whole && form < 2 && (at % 2 == 0 || corner)) {
-                        plan.set(wx, y + h, wz, corner ? base : wall); // garde-corps du toit-terrasse
+                        plan.set(wx, y + h, wz, corner ? base : wall); // railing of the flat roof
                     }
                 } else {
-                    // planchers, avec la tremie de l'escalier contre le mur
+                    // floors, with the stairwell against the wall
                     for (int f = 1; f < storeys; f++) {
                         if (ruin < 0.62 - 0.12 * worn && !(z == 1 && x >= 1 && x <= 5)) {
                             plan.set(wx, y + f * 5 - 1, wz, plank);
@@ -2056,7 +2077,7 @@ public final class ReefDungeon {
                     if (form < 2 && ruin < 0.66 - 0.2 * worn) {
                         plan.set(wx, y + h - 1, wz, tiles);
                     } else if (ruin > 0.7 && ex > 1 && ez > 1) {
-                        // ce qui est tombe fait un tas, et l'herbe a pris dessus
+                        // what has fallen makes a heap, and grass has grown on it
                         if (random.nextInt(3) > 0) {
                             plan.set(wx, y, wz, random.nextInt(4) == 0 ? cracked : mossy);
                         }
@@ -2064,7 +2085,7 @@ public final class ReefDungeon {
                     }
                 }
                 if (form == 2 && whole) {
-                    // deux pentes
+                    // two slopes
                     final int rise = along ? ez : ex, half = ((along ? sz : sx) - 1) / 2;
                     final boolean first = along ? z <= half : x <= half;
                     for (int k = edge ? 0 : rise; k <= rise; k++) {
@@ -2072,7 +2093,7 @@ public final class ReefDungeon {
                                 : stair(steps, along ? first ? Direction.SOUTH : Direction.NORTH : first ? Direction.EAST : Direction.WEST));
                     }
                 } else if (form == 3 && whole) {
-                    // petite coupole posee sur un toit plat
+                    // small dome set on a flat roof
                     final double r = hypot(x - (sx - 1) / 2.0, z - (sz - 1) / 2.0), big = Math.min(sx, sz) / 2.0 - 0.6;
                     if (!edge || corner) {
                         plan.set(wx, y + h - 1, wz, corner ? pillar : tiles);
@@ -2086,7 +2107,7 @@ public final class ReefDungeon {
                 }
             }
         }
-        // escaliers interieurs
+        // inner stairs
         for (int f = 0; f + 1 < storeys && sx > 7; f++) {
             for (int k = 0; k < 5; k++) {
                 final int x = x0 + (f % 2 == 0 ? 1 + k : 5 - k), up = y + f * 5 + k;
@@ -2096,7 +2117,7 @@ public final class ReefDungeon {
                 }
             }
         }
-        // meubles : table, coffre a grains, lampe au mur
+        // furniture: table, grain chest, lamp on the wall
         final int mx = x0 + sx / 2, mz = z0 + sz - 3;
         plan.set(mx, y, mz, wall);
         plan.set(mx, y + 1, mz, slab);
@@ -2125,7 +2146,7 @@ public final class ReefDungeon {
                 if (d > r - 1.3) {
                     for (int k = 0; k < h; k++) {
                         if (k < h - 4 && Math.abs(Math.sin(an * 2)) < 0.22) {
-                            continue; // quatre portes
+                            continue; // four gates
                         }
                         plan.set(cx + x, SURFACE + 1 + k, cz + z, Math.floorMod(Math.round(an * r), 4) == 0 ? pillar : k == h - 1 ? chiseled : brick());
                     }
@@ -2156,9 +2177,9 @@ public final class ReefDungeon {
         }
     }
 
-    // --- Ailes ---
+    // --- Wings ---
 
-    /** Une aile enterree de 57 x 57 : une grande salle de 36 x 36 et cinq petites en equerre. {@code a} et {@code b} s'eloignent du lac. */
+    /** A buried wing of 57 x 57: a large room of 36 x 36 and five small ones in an L. {@code a} and {@code b} go away from the lake. */
     private final class Wing {
         final boolean right;
         final int floor, top, balcony, number;
@@ -2210,16 +2231,16 @@ public final class ReefDungeon {
             }
         }
 
-        /** Salle : interieur a0..a1, b0..b1, sol a la hauteur h0, plafond a h1. */
+        /** Room: interior a0..a1, b0..b1, floor at height h0, ceiling at h1. */
         void room(int a0, int a1, int b0, int b1, int h0, int h1, boolean big) {
             for (int a = a0 - 1; a <= a1 + 1; a++) {
                 for (int b = b0 - 1; b <= b1 + 1; b++) {
                     final boolean wall = a < a0 || a > a1 || b < b0 || b > b1;
                     final int along = a < a0 || a > a1 ? b - b0 : a - a0;
                     put(a, h0 - 1, b, smooth);
-                    // dans les grandes salles, les lampes des murs n'eclairent pas le milieu : il y en a aussi dans le dallage
+                    // in the large rooms, the wall lamps do not light the middle: there are some in the paving too
                     put(a, h0, b, wall ? smooth : big && (a - a0) % 9 == 4 && (b - b0) % 9 == 4 ? lamp : paving);
-                    // plafond a caissons, porte par des poutres de bronze ; une lampe au milieu d'un caisson sur trois
+                    // coffered ceiling, carried by bronze beams; a lamp in the middle of one coffer in three
                     final int i = a - a0, j = b - b0;
                     put(a, h1, b, wall ? smooth : i % 6 == 5 ? trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z) : j % 6 == 5 ? trim.setValue(BlockStateProperties.AXIS, Direction.Axis.X)
                             : i % 6 == 2 && j % 6 == 2 && (big || (i + j) % 12 == 4) ? lamp : ceiling);
@@ -2227,7 +2248,7 @@ public final class ReefDungeon {
                         if (!wall) {
                             clear(a, h, b);
                         } else {
-                            // une travee de douze blocs : lampe, pilastre, panneau d'ecailles avec sa coquille, pilastre
+                            // a bay of twelve blocks: lamp, pilaster, panel of scales with its shell, pilaster
                             final int at = Math.floorMod(along, 12), up = big ? (h - h0) % 9 : h - h0;
                             final boolean light = at == 2 && up == 4 || big && at == 8 && up == 7;
                             put(a, h, b, h == h1 - 1 ? smooth : h == h1 - 2 || big && up == 0 ? chiseled : light ? lamp : at == 5 || at == 11 ? pillar
@@ -2238,7 +2259,7 @@ public final class ReefDungeon {
             }
         }
 
-        /** Couronne de bronze a quatre lampes, au bout d'une tige, a dix blocs sous le plafond. */
+        /** Bronze ring with four lamps, at the end of a rod, ten blocks below the ceiling. */
         private void chandelier(int a, int b) {
             final int low = top - 10;
             for (int h = low; h < top; h++) {
@@ -2250,10 +2271,10 @@ public final class ReefDungeon {
             }
         }
 
-        /** Les six salles, les portes, l'entree depuis la corniche, le balcon et l'escalier. */
+        /** The six rooms, the doors, the entrance from the ledge, the balcony and the staircase. */
         void shape(int last) {
             room(0, 35, 0, 35, 0, top, true);
-            // lustres : sans eux le milieu de la salle, et la grande roue, restaient dans le noir
+            // chandeliers: without them the middle of the room, and the great wheel, stayed in the dark
             for (int a : new int[]{6, 16, 26}) {
                 chandelier(a, 6);
                 chandelier(a, 25);
@@ -2271,7 +2292,7 @@ public final class ReefDungeon {
             if (last == 0) {
                 fill(45, 47, 1, 4, 17, 18, air);
             }
-            // cloison de l'alcove, au fond de la derniere salle
+            // partition of the alcove, at the back of the last room
             for (int a = 38; a <= 54; a++) {
                 for (int h = last + 1; h < last + 9; h++) {
                     put(a, h, 4, h == last + 8 ? smooth : h == last + 7 ? chiseled : a % 6 == 4 ? pillar : brick());
@@ -2279,7 +2300,7 @@ public final class ReefDungeon {
             }
             put(40, last + 5, 1, lamp);
             put(52, last + 5, 1, lamp);
-            // entree : tunnel depuis la corniche
+            // entrance: tunnel from the ledge
             tunnel();
             for (int a = 0; a <= 6; a++) {
                 for (int b = 0; b <= 4; b++) {
@@ -2309,7 +2330,7 @@ public final class ReefDungeon {
                         if (wall) {
                             put(a, h, b, h <= balcony ? tiles : side < 0 || side > 4 ? pillar : chiseled);
                         } else if (hypot(x(a), z(b)) < R + 0.8) {
-                            // vantail de bronze, etanche, tant que le lac n'est pas descendu sous la corniche
+                            // bronze leaf, watertight, as long as the lake has not dropped below the ledge
                             gate("wing" + number, x(a), floor + h, z(b), sluice(x(a), floor + h, z(b)));
                         } else {
                             clear(a, h, b);
@@ -2317,7 +2338,7 @@ public final class ReefDungeon {
                     }
                 }
             }
-            // percee du mur de la salle et du mur du lac
+            // opening through the wall of the room and the wall of the lake
             for (int side = 0; side <= 4; side++) {
                 for (int h = balcony + 1; h <= balcony + 6; h++) {
                     clear(right ? -1 : side, h, right ? side : -1);
@@ -2327,7 +2348,7 @@ public final class ReefDungeon {
             }
         }
 
-        /** Grille de cette ouverture, dans l'un des murs. */
+        /** Grate of this opening, in one of the walls. */
         void bars(String name, int a0, int a1, int h0, int h1, int b0, int b1) {
             for (int a = a0; a <= a1; a++) {
                 for (int b = b0; b <= b1; b++) {
@@ -2374,7 +2395,7 @@ public final class ReefDungeon {
             plan.mobs.put(pos(a, h, b), TheRift.id("spitting_jar"));
         }
 
-        /** Vanne de l'aile, coffre et raccourci vers la grande salle, derriere la cloison. */
+        /** Valve of the wing, chest and shortcut to the large room, behind the partition. */
         void alcove(int wing, int last, boolean shortcut) {
             final BlockPos v = pos(46, last, 1);
             greatValve(wing, v.getX(), v.getY(), v.getZ(), towardB);
@@ -2386,12 +2407,13 @@ public final class ReefDungeon {
         }
     }
 
-    /** Premier etage : deux aqueducs superposes, trois courants a couper, une salle ou l'on ferme cinq chutes dans l'ordre pendant que l'eau monte. */
+    /** First level: two stacked aqueducts, three currents to cut, a room where five waterfalls are closed in order while the water rises. */
     private void canals(Wing w) {
         w.shape(0);
         aqueduct(w, 5, 20, true);
         aqueduct(w, 26, 12, false);
-        // trois chutes coupent la salle devant la porte du fond ; chacune sort d'une bouche ou l'on pousse une statue (voir ReefStones)
+        // three waterfalls cut the room in front of the back door; each comes out of a mouth where a statue is pushed (see
+        // ReefStones)
         for (int i = 0; i < 3; i++) {
             w.curtain(plan.curtains.get(i), 0, 25, 7, 29 + i * 2);
             for (int a = 0; a <= 25; a++) {
@@ -2403,7 +2425,7 @@ public final class ReefDungeon {
         stones(w);
         w.bars("canals", 7, 9, 1, 4, 36, 36);
         w.crabs(30, 1, 16);
-        // salles : barque, rideau et son secret, puits aux quatre piles, cascade et jarre
+        // rooms: boat, curtain and its secret, well with four piers, cascade and jar
         w.pond(1, 15, 44, 49);
         w.put(6, 0, 46, plank);
         w.put(7, 0, 46, plank);
@@ -2426,7 +2448,7 @@ public final class ReefDungeon {
         w.pond(40, 43, 19, 35);
         w.jar(51, 1, 27);
         w.crabs(49, 1, 31);
-        // epreuve : cinq colonnes, une vanne et une chute par colonne ; les chutes montrent dans quel ordre les fermer
+        // trial: five columns, one valve and one waterfall per column; the waterfalls show in which order to close them
         final List<BlockPos> marks = new ArrayList<>();
         for (int[] p : new int[][]{{40, 13}, {41, 8}, {46, 10}, {51, 8}, {52, 13}}) {
             w.fill(p[0], p[0], 1, 2, p[1], p[1], pillar);
@@ -2465,7 +2487,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Damier des statues : cases de deux blocs, de la bouche (au fond) vers l'entree. */
+    /** Checkerboard of the statues: two-block cells, from the mouth (at the back) towards the entrance. */
     private void stones(Wing w) {
         final List<BlockPos> cells = plan.stones.cells;
         for (int y = 0; y < ReefStones.DEEP; y++) {
@@ -2480,7 +2502,7 @@ public final class ReefDungeon {
                 }
                 w.fill(a, a + 1, 0, 0, b, b + 1, c == 'x' ? grille : c == '#' ? smooth : (x + y) % 2 == 0 ? tiles : paving);
                 if (c == '#') {
-                    // au fond, un mur bas entre les bouches ; ailleurs, des colonnes
+                    // at the back, a low wall between the mouths; elsewhere, columns
                     w.fill(a, a + 1, 1, y == 0 ? 2 : 3, b, b + 1, y == 0 ? bricks : pillar);
                     w.fill(a, a + 1, y == 0 ? 3 : 4, y == 0 ? 3 : 4, b, b + 1, y == 0 ? smooth : chiseled);
                 } else {
@@ -2488,11 +2510,11 @@ public final class ReefDungeon {
                         plan.dynamic.add(w.pos(a + (k & 1), 1 + (k >> 2), b + (k >> 1 & 1)));
                     }
                     if (c == 'O') {
-                        w.fill(a, a + 1, 1, 2, b, b + 1, ReefStones.stone(false)); // ReefStones.place choisit celui qui porte le dessin
+                        w.fill(a, a + 1, 1, 2, b, b + 1, ReefStones.stone(false)); // ReefStones.place chooses the one that carries the drawing
                     }
                 }
                 if (c == 'x') {
-                    // conduit de la bouche a sa chute : la premiere bouche nourrit la chute la plus proche
+                    // conduit from the mouth to its waterfall: the first mouth feeds the nearest waterfall
                     final int fall = 29 + 2 * ((x - 2) / 3);
                     w.fill(a, a + 1, 0, 0, b + 2, b + 2, grille);
                     w.fill(a, a + 1, 1, 9, b + 2, b + 2, trim);
@@ -2521,13 +2543,13 @@ public final class ReefDungeon {
     }
 
     /**
-     * Deuxieme etage, refait le 31 decembre 2026 (Luc : « toute la zone est a refaire » ; principe « machine et trois epreuves ») : la grande roue
-     * tourne, il manque trois roues dentees entre elle et la porte. Contrepoids, ponts tournants et bassins en donnent une chacun ({@link ReefMill}).
+     * Second level, redone on 31 December 2026 (Luc: "the whole zone has to be redone"; "machine and three trials" principle): the great wheel turns,
+     * three gears are missing between it and the door. Counterweights, turning bridges and basins each give one ({@link ReefMill}).
      */
     private void wheels(Wing w) {
         w.shape(0);
         final BlockState air = Blocks.AIR.defaultBlockState(), shaft = trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Z);
-        // deux petites salles rehaussees ; leurs portes sont recreusees
+        // two small rooms raised; their doors are dug again
         w.room(0, 16, 38, 54, 0, 18, true);
         w.room(38, 54, 38, 54, 0, 12, true);
         w.fill(7, 9, 1, 4, 36, 37, air);
@@ -2552,7 +2574,8 @@ public final class ReefDungeon {
         w.jar(52, 1, 33);
         final BlockPos c = w.pos(52, 1, 21);
         chest(c.getX(), c.getY(), c.getZ(), w.towardB, "room");
-        // epreuve : la boule tombe d'une galerie au-dessus de la porte, la ou se tient le joueur ; le mur fissure est de cote, il faut l'y amener
+        // trial: the ball falls from a gallery above the door, where the player stands; the cracked wall is to the side, the ball must be
+        // led there
         for (int a = 49; a <= 53; a++) {
             for (int h = 1; h <= 5; h++) {
                 gate("lesson2", w.x(a), w.floor + h, w.z(4), cracked);
@@ -2568,7 +2591,7 @@ public final class ReefDungeon {
         w.alcove(2, 0, true);
     }
 
-    /** Grande salle : la roue de 24 blocs, son arbre, le mur d'engrenages, la galerie qui le longe et le ratelier des roues gagnees. */
+    /** Large room: the 24-block wheel, its shaft, the gear wall, the gallery along it and the rack of earned wheels. */
     private void machine(Wing w, BlockState shaft) {
         w.pond(0, 35, 12, 20);
         final BlockPos hub = w.pos(17, 13, 14);
@@ -2579,7 +2602,7 @@ public final class ReefDungeon {
                 w.put(17, h, 14 + side * 4, h == 13 ? bronze : h % 6 == 4 ? lamp : pillar);
             }
         }
-        // rigole sous le plafond : l'eau tombe sur les pales, tout le temps
+        // channel under the ceiling: the water falls on the paddles, all the time
         for (int a = 27; a <= 36; a++) {
             for (int b = 12; b <= 16; b++) {
                 w.put(a, 23, b, chiseled);
@@ -2592,7 +2615,7 @@ public final class ReefDungeon {
                 w.put(28, h, b, fall);
             }
         }
-        // arbre : du moyeu vers le mur des engrenages
+        // shaft: from the hub to the gear wall
         for (int b = 9; b <= 13; b++) {
             if (b != 10) {
                 w.put(17, 13, b, shaft);
@@ -2608,7 +2631,7 @@ public final class ReefDungeon {
         for (int[] p : ReefMill.AXLES) {
             plan.mill.axles.add(gear(w, 35, p[1], p[0], out, 0));
         }
-        // galerie de bronze devant le mur, et son escalier
+        // bronze gallery in front of the wall, and its staircase
         for (int b = 4; b <= 25; b++) {
             for (int a = 31; a <= 33; a++) {
                 w.put(a, 8, b, a == 32 ? grille : bronze);
@@ -2630,20 +2653,20 @@ public final class ReefDungeon {
             }
         }
         w.fill(31, 33, 1, 1, 32, 32, smooth);
-        // ratelier au-dessus de la porte des ponts : on y voit les roues gagnees
+        // rack above the door of the bridges: the earned wheels are seen there
         final int[] along = {16, 22, 30};
         for (int g = 0; g < 3; g++) {
             plan.mill.racks.add(gear(w, along[g], 9, 35, w.towardB.getOpposite(), 0));
         }
     }
 
-    /** Contrepoids : trois plateaux, trois paniers, trois jarres. */
+    /** Counterweights: three trays, three baskets, three jars. */
     private void weights(Wing w) {
         final ReefMill.Plan mill = plan.mill;
         mill.ceiling = w.floor + 18;
         mill.roomMin = min(w.pos(0, 0, 38), w.pos(16, 0, 54));
         mill.roomMax = max(w.pos(0, 17, 38), w.pos(16, 17, 54));
-        // paliers : quatre blocs entre chacun
+        // landings: four blocks between each
         w.fill(0, 5, 1, 3, 44, 54, bricks);
         w.fill(0, 5, 4, 4, 44, 54, tiles);
         w.fill(9, 16, 1, 7, 46, 54, bricks);
@@ -2704,7 +2727,7 @@ public final class ReefDungeon {
         return new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ()));
     }
 
-    /** Ponts tournants : neuf ilots au-dessus d'un bassin, un bras pour cinq d'entre eux. */
+    /** Turning bridges: nine islets above a basin, an arm for five of them. */
     private void bridges(Wing w) {
         final ReefMill.Plan mill = plan.mill;
         w.fill(18, 36, -7, -1, 37, 55, smooth);
@@ -2723,14 +2746,14 @@ public final class ReefDungeon {
                 mill.isles[i + 3 * j] = w.pos(a, 0, b);
             }
         }
-        // devant la porte, a la sortie vers les bassins et devant l'alcove du sceau : le bord rejoint l'ilot
+        // in front of the door, at the exit to the basins and in front of the seal alcove: the edge meets the islet
         w.fill(26, 28, -6, -1, 38, 38, bricks);
         w.fill(26, 28, 0, 0, 38, 38, tiles);
         w.fill(35, 35, -6, -1, 45, 47, bricks);
         w.fill(35, 35, 0, 0, 45, 47, tiles);
         w.fill(26, 28, -6, -1, 54, 54, bricks);
         w.fill(26, 28, 0, 0, 54, 54, tiles);
-        // sortie du bassin : quatre marches le long du mur, jusqu'au seuil de l'entree
+        // way out of the basin: four steps along the wall, up to the entrance threshold
         final BlockState steps = DungeonContent.FAMILIES.get(DungeonContent.Theme.REEF).smoothStairs().get().defaultBlockState();
         for (int k = 0; k < 4; k++) {
             w.fill(32 - k, 32 - k, -6, -4 + k, 38, 38, bricks);
@@ -2769,7 +2792,7 @@ public final class ReefDungeon {
         mill.prizes.add(gear(w, 19, 5, 52, w.towardA, 3));
     }
 
-    /** Bassins de cinq et trois mesures, balance qui en veut quatre. */
+    /** Basins of five and three measures, a scale that wants four. */
     private void tubs(Wing w) {
         final ReefMill.Plan mill = plan.mill;
         final int[][] at = {{42, 46, 5}, {51, 46, 3}, {42, 52, 5}};
@@ -2795,7 +2818,7 @@ public final class ReefDungeon {
         }
         for (int i = 0; i < 2; i++) {
             final int a = at[i][0], b = at[i][1];
-            // la bouche au-dessus du bassin, et le conduit qui descend a sa vanne
+            // the mouth above the basin, and the conduit going down to its valve
             w.put(a, 9, b, grille);
             mill.spouts[i] = w.pos(a, 9, b);
             for (int z = 42; z < b; z++) {
@@ -2803,7 +2826,8 @@ public final class ReefDungeon {
             }
             w.fill(a, a, 3, 8, 42, 42, trim);
         }
-        // remplir et vider le grand, remplir et vider le petit, verser de l'un a l'autre, puis tout poser sur la balance
+        // fill and empty the large one, fill and empty the small one, pour from one into the other, then put everything
+        // on the scale
         mill.taps.add(tap(w, 42, 2, 42));
         mill.taps.add(tap(w, 40, 2, 43));
         mill.taps.add(tap(w, 51, 2, 42));
@@ -2811,7 +2835,7 @@ public final class ReefDungeon {
         w.fill(40, 40, 0, 0, 42, 42, grille);
         w.fill(53, 53, 0, 0, 42, 42, grille);
         for (int[] p : new int[][]{{45, 5}, {48, 3}}) {
-            mill.taps.add(tap(w, p[0], 2, 43)); // assez loin du verre pour la roue de la vanne
+            mill.taps.add(tap(w, p[0], 2, 43)); // far enough from the glass for the wheel of the valve
             w.fill(p[0], p[0], 3, 3, 43, 45, trim);
         }
         w.fill(45, 48, 3, 3, 46, 46, trim.setValue(BlockStateProperties.AXIS, Direction.Axis.X));
@@ -2827,7 +2851,7 @@ public final class ReefDungeon {
         return h == top - 1 && a > a0 && a < a0 + wide - 1 && b > b0 && b < b0 + deep - 1;
     }
 
-    /** Troisieme etage : un quartier entier sous l'eau, trois vannes a tourner d'un seul souffle, des poches d'air sous les plafonds, une salle a sec ou des crabes courent vers des coquilles. */
+    /** Third level: a whole quarter under water, three valves to turn in a single breath, air pockets under the ceilings, a dry room where crabs run to shells. */
     private void drowned(Wing w) {
         w.shape(5);
         final int level = WATER[3] - w.floor;
@@ -2851,7 +2875,7 @@ public final class ReefDungeon {
         for (int k = 1; k < 11; k++) {
             w.fill(17, 18, k, k, 19, 20, k == 10 ? lamp : pillar);
         }
-        // epreuve : une vanne dans trois maisons eloignees, a tourner avant que la premiere ne se relache ; la grille ferme la sortie
+        // trial: one valve in each of three distant houses, to be turned before the first releases; the grate closes the exit
         for (int[] v : new int[][]{{24, 9, 11}, {2, 3, 20}, {24, 3, 30}}) {
             final BlockPos head = w.pos(v[0], v[1], v[2]), p = valve(head.getX(), head.getY(), head.getZ(), w.towardA);
             plan.set(p.getX(), p.getY(), p.getZ(), plan.state(plan.code(p)).setValue(ReefDungeonContent.WET, true));
@@ -2863,7 +2887,7 @@ public final class ReefDungeon {
             plan.diveLamps.add(w.pos(a, 6, 36));
             plan.dynamic.add(w.pos(a, 6, 36));
         }
-        // les memes temoins en anneaux sur le pilier du milieu, qui se voit de partout
+        // the same indicators as rings on the middle pillar, which is seen from everywhere
         for (int k : new int[]{3, 5, 7}) {
             for (int a = 17; a <= 18; a++) {
                 for (int b = 19; b <= 20; b++) {
@@ -2873,13 +2897,13 @@ public final class ReefDungeon {
                 }
             }
         }
-        // l'eau, partout sauf la salle a sec ; poches d'air pres des plafonds
+        // the water, everywhere except the dry room; air pockets near the ceilings
         for (int a = 0; a <= 54; a++) {
             for (int b = 0; b <= 54; b++) {
                 final boolean big = a <= 35 && b <= 35, last = a >= 38 && b <= 16;
                 for (int h = 1; h <= (big ? level : 8); h++) {
                     final boolean pocket = !big && h > 6 && a % 19 > 5 && a % 19 < 11 && (b - 38 + 57) % 19 > 5 && (b - 38 + 57) % 19 < 11;
-                    // une poche d'air sous le toit des maisons basses
+                    // an air pocket under the roof of the low houses
                     final boolean roof = big && (under(a, b, h, 15, 7, 7, 7, 9) || under(a, b, h, 2, 16, 7, 8, 8) || under(a, b, h, 27, 17, 7, 7, 8) || under(a, b, h, 24, 27, 9, 7, 6));
                     if (!last && !pocket && !roof && plan.code(w.x(a), w.floor + h, w.z(b)) == ReefPlan.AIR) {
                         w.put(a, h, b, water);
@@ -2899,7 +2923,7 @@ public final class ReefDungeon {
         secret(3, s.getX(), s.getY(), s.getZ(), w.towardB.getOpposite());
         w.fill(26, 28, 1, 3, 54, 54, water);
         w.fill(26, 28, 1, 3, 55, 55, water);
-        // passage noye sous la salle a sec, et le trou par ou l'on sort de l'eau
+        // drowned passage under the dry room, and the hole through which one leaves the water
         for (int b = 11; b <= 18; b++) {
             for (int a = 44; a <= 48; a++) {
                 for (int h = 0; h <= 4; h++) {
@@ -2923,7 +2947,10 @@ public final class ReefDungeon {
 
     // --- Passages ---
 
-    /** Tour d'escalier dans le mur du lac : de la surface au fond, une porte par corniche, grillee tant que l'eau n'est pas descendue. */
+    /**
+     * Staircase tower in the wall of the lake: from the surface to the bottom, one door per ledge, grated as long as the water has
+     * not gone down.
+     */
     private void tower() {
         final int cx = 54, h = 4;
         for (int x = cx - h - 1; x <= cx + h + 1; x++) {
@@ -2965,8 +2992,8 @@ public final class ReefDungeon {
     }
 
     /**
-     * Escalier en colimacon a demi-marches, sans saut : tour carree de demi-cote {@code h} autour d'une pile, un tour tous les {@code rise}
-     * blocs, au niveau {@code anchor} dans la direction {@code from}.
+     * Spiral staircase in half-steps, no jumping: square tower of half-side {@code h} around a pier, one turn every {@code rise} blocks, at
+     * level {@code anchor} in direction {@code from}.
      */
     private void spiral(int cx, int cz, int h, int y0, int y1, double rise, double from, int anchor) {
         for (int x = -h; x <= h; x++) {
@@ -2993,7 +3020,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Porte du fond, antichambre et escalier vers l'arene. */
+    /** Back door, antechamber and staircase to the arena. */
     private void descent() {
         for (int x = 28; x <= 70; x++) {
             for (int z = 28; z <= 70; z++) {
@@ -3037,8 +3064,8 @@ public final class ReefDungeon {
     }
 
     /**
-     * Entree de la premiere arene : un portail taille dans le mur du lac, puis une salle voutee. Tout est plein d'abord, puis creuse :
-     * aucune roche nue ne reste entre les murs (retour de Luc, 29 decembre 2026).
+     * Entrance of the first arena: a portal cut into the wall of the lake, then a vaulted room. Everything is solid first, then
+     * hollowed out: no bare rock is left between the walls (Luc's feedback, 29 December 2026).
      */
     private void vestibule() {
         final int f = FLOOR;
@@ -3051,11 +3078,11 @@ public final class ReefDungeon {
                 final boolean facade = d < R + 1.6, hall = u >= 49.5 && u < 60.5;
                 final int bay = Math.floorMod(Math.round((float) u), 4);
                 for (int k = -3; k <= 17; k++) {
-                    // voutes : le portail et les deux passages en plein cintre, la salle en berceau large
+                    // vaults: the portal and the two passages as full round arches, the room as a wide barrel
                     final double door = k <= 5 ? w : hypot(w, k - 5), room = k <= 7 ? w : 8.2 * hypot(w / 8.2, (k - 7) / 5.0);
                     final boolean open = k > 0 && (hall ? room < 8.2 : door < 5.2) && (u <= 61.5 || f + k <= stairs(x + z) + 7);
                     if (!open && u > 61.5 && w < 6.7 && f + k <= Math.floor(stairs(x + z)) + 8) {
-                        continue; // escalier
+                        continue; // stairs
                     }
                     if (open) {
                         if (facade) {
@@ -3088,14 +3115,14 @@ public final class ReefDungeon {
     }
 
     /**
-     * Hauteur de l'escalier de l'arene : une demi-marche par rang, du milieu de la salle voutee au seuil. Avant, il y avait des marches
-     * doubles et il s'arretait deux blocs et demi trop haut (retour de Luc, 29 decembre 2026).
+     * Height of the arena staircase: half a step per row, from the middle of the vaulted room to the threshold. Before, there were
+     * double steps and it stopped two and a half blocks too high (Luc's feedback, 29 December 2026).
      */
     static double stairs(int rank) {
         return Math.max(AY, FLOOR - 0.5 * Math.max(0, rank - 79));
     }
 
-    /** Haut de l'escalier, taille dans le dallage de la salle voutee. */
+    /** Top of the staircase, cut into the paving of the vaulted room. */
     private void firstSteps() {
         for (int x = 30; x <= 56; x++) {
             for (int z = 30; z <= 56; z++) {
@@ -3124,7 +3151,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Fin de l'escalier, dans le vide : une voute de verre et de bronze jusqu'a la cloche. */
+    /** End of the staircase, in the void: a vault of glass and bronze up to the bell. */
     private void gallery(int x, int z, double u, double w, double floor) {
         final int base = (int) Math.floor(floor), rib = Math.floorMod((int) Math.round(u), 5);
         final boolean wall = w > 5.2;
@@ -3139,7 +3166,8 @@ public final class ReefDungeon {
             final double h = y - base;
             final boolean out = sq(w / 6.7) + sq(h / height) >= 1 && !(wall && h <= 3), in = !wall && sq(w / 5.4) + sq(h / (height - 1.6)) < 1;
             if (out && (u < 67 || x + z >= 108)) {
-                // arche pleine contre le bout du couloir de pierre et contre le portail de l'arene : la voute, plus basse, laisserait un trou dans le coin
+                // solid arch against the end of the stone corridor and against the arena portal: the vault, lower, would leave a hole in
+                // the corner
                 plan.set(x, y, z, pillar);
                 continue;
             }
@@ -3157,7 +3185,7 @@ public final class ReefDungeon {
         }
     }
 
-    // --- Arenes ---
+    // --- Arenas ---
 
     private void arena() {
         final int reach = AR + 3;
@@ -3218,7 +3246,7 @@ public final class ReefDungeon {
             plan.set(v.getX(), v.getY() + 1, v.getZ(), chiseled);
         }
         bell();
-        // porte de l'arene et grille de la salle de la fontaine
+        // arena door and grate of the fountain room
         for (int x = -reach; x <= reach; x++) {
             for (int z = -reach; z <= reach; z++) {
                 final double d = hypot(x, z), u = (x + z) / SQRT2, w = Math.abs(x - z) / SQRT2;
@@ -3241,7 +3269,7 @@ public final class ReefDungeon {
                 plan.set(AX + x, AY, AZ + z, tiles);
             }
         }
-        // portail : le bout de la galerie, plein autour de la porte
+        // portal: the end of the gallery, solid around the door
         for (int x = -reach - 3; x < 0; x++) {
             for (int z = -reach - 3; z < 0; z++) {
                 final double d = hypot(x, z), w = Math.abs(x - z) / SQRT2, floor = stairs(AX + x + AZ + z);
@@ -3257,7 +3285,7 @@ public final class ReefDungeon {
                 }
             }
         }
-        // crue : toutes les cases que l'eau remplira
+        // flood: all the cells the water will fill
         for (int k = 1; k <= FLOOD; k++) {
             for (int x = -AR; x <= AR; x++) {
                 for (int z = -AR; z <= AR; z++) {
@@ -3269,7 +3297,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Vanne de l'arene a cote de la bouche {@code i}. */
+    /** Valve of the arena next to mouth {@code i}. */
     public static BlockPos arenaValve(int i) {
         final int mx = MOUTHS[i][0], mz = MOUTHS[i][1];
         final boolean alongZ = Math.abs(mx) > Math.abs(mz);
@@ -3277,15 +3305,17 @@ public final class ReefDungeon {
         return alongZ ? new BlockPos(AX + mx - Integer.signum(mx) * in, AY + 2, AZ + mz + side) : new BlockPos(AX + mx + side, AY + 2, AZ + mz - Integer.signum(mz) * in);
     }
 
-    /** Rayon et hauteur de la cloche de verre, comptes du haut du mur de l'arene. */
+    /** Radius and height of the glass bell, counted from the top of the arena wall. */
     private static final double BELL_R = AR + 2.6, BELL_H = 33;
 
-    /** Dans la cloche, verre compris ; {@code k} : hauteur au-dessus du mur. */
+    /** In the bell, glass included; {@code k}: height above the wall. */
     private static boolean inBell(double x, double k, double z) {
         return k <= 0 || sq(hypot(x, z) / BELL_R) + Math.pow(k / BELL_H, 2.2) < 1;
     }
 
-    /** La cloche, son dessous, la galerie qui y mene et la salle de la fontaine : fermees pour toujours a qui vient du dehors. */
+    /**
+     * The bell, its underside, the gallery leading to it and the fountain room: closed forever to anyone coming from outside.
+     */
     static boolean isSealed(BlockPos p) {
         final double u = (p.getX() + p.getZ()) / SQRT2, w = Math.abs(p.getX() - p.getZ()) / SQRT2;
         return hypot(p.getX() - AX, p.getZ() - AZ) < AR + 4 && p.getY() < AY + 50 || u > 61 && w < 7.5 && p.getY() < AY + 27
@@ -3293,8 +3323,8 @@ public final class ReefDungeon {
     }
 
     /**
-     * L'arene est sous cloche : une bulle de verre armee de bronze, comme la chambre du coeur du temple de Crash Island. On y voit
-     * le vide de partout, on n'y entre que par l'escalier, et elle reste incassable apres la victoire ({@link ReefRules}).
+     * The arena is under a bell: a glass bubble framed in bronze, like the heart chamber of the Crash Island temple. The void is
+     * seen from everywhere, the only way in is the staircase, and it stays unbreakable after the victory ({@link ReefRules}).
      */
     private void bell() {
         final int reach = AR + 3;
@@ -3316,7 +3346,7 @@ public final class ReefDungeon {
                 }
             }
         }
-        // bouton de la cloche
+        // knob of the bell
         for (int x = -3; x <= 3; x++) {
             for (int z = -3; z <= 3; z++) {
                 final double d = hypot(x, z);
@@ -3329,7 +3359,7 @@ public final class ReefDungeon {
         }
     }
 
-    /** Salle de la fontaine des marees, derriere l'arene : une petite bulle collee a la grande. */
+    /** Room of the fountain of tides, behind the arena: a small bubble stuck to the large one. */
     private void fountainRoom() {
         final BlockPos p = fountain();
         for (int x = -10; x <= 10; x++) {
@@ -3379,8 +3409,8 @@ public final class ReefDungeon {
     }
 
     /**
-     * Banc de nuages ou reposent l'arene, le bout de sa galerie et la salle de la fontaine (demande de Luc, 29 decembre 2026) : de gros
-     * bourrelets serres, plats dessous et ronds dessus, qui debordent tout autour et remontent contre le mur.
+     * Bank of clouds where the arena, the end of its gallery and the fountain room rest (asked by Luc, 29 December 2026): big tight
+     * rolls, flat below and round on top, overflowing all around and rising against the wall.
      */
     private void clouds() {
         final List<double[]> puffs = new ArrayList<>();
@@ -3420,9 +3450,9 @@ public final class ReefDungeon {
         }
     }
 
-    // --- Le temps a passe ---
+    // --- Time has passed ---
 
-    /** Sable et mousse amasses au pied des murs, eboulis, lierre : les ruines de surface ne sont plus posees sur un sol neuf. */
+    /** Sand and moss heaped at the foot of the walls, scree, ivy: the surface ruins no longer sit on brand-new ground. */
     private void bury() {
         final BlockState ivy = BiomeContent.RIFT_IVY.get().defaultBlockState();
         final int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
@@ -3442,7 +3472,7 @@ public final class ReefDungeon {
                             continue;
                         }
                         if (!isWall(x + a, top + 1, z + b) && !isWall(x + a, top + 2, z + b)) {
-                            doorway |= d < 4; // passage : on n'y met rien
+                            doorway |= d < 4; // passage: nothing is put there
                         } else {
                             near = Math.min(near, d);
                         }
@@ -3454,7 +3484,7 @@ public final class ReefDungeon {
                 } else if (near > 2 && !doorway && near < 6 && random.nextInt(14) == 0) {
                     plan.set(x, top + 1, z, random.nextInt(3) == 0 ? cracked : mossy);
                 }
-                // lierre qui pend le long du mur
+                // ivy hanging along the wall
                 for (int[] s : steps) {
                     if (noise(x + s[1] * 3, z + s[0] * 3, 5, 94) < 0.62 || !isWall(x + s[0], top + 4, z + s[1])) {
                         continue;
@@ -3507,7 +3537,7 @@ public final class ReefDungeon {
         return is(x, y, z, bricks, cracked, mossy, pillar, chiseled, panel);
     }
 
-    /** Citerne de l'Ermite des profondeurs, escalier qui y mene et jardin de nacre. */
+    /** Cistern of the Deep Hermit, staircase leading to it and pearl garden. */
     private void cistern() {
         for (int x = -CR - 3; x <= CR + 3; x++) {
             for (int z = -CR - 3; z <= CR + 3; z++) {
@@ -3568,7 +3598,7 @@ public final class ReefDungeon {
             plan.set(b[0], CY + 4, b[1], ReefDungeonContent.BELL.get().defaultBlockState());
             plan.dynamic.add(new BlockPos(b[0], CY + 4, b[1]));
         }
-        // escalier : sous la dalle du temple, tunnel vers le nord, colimacon, porte de la citerne
+        // staircase: under the temple slab, tunnel to the north, spiral, door of the cistern
         for (int z = -7; z >= SHAFT_Z + 5; z--) {
             final double floor = Math.max(TUNNEL, FLOOR + 0.5 - (-7 - z) * 1.0);
             final int base = (int) Math.floor(floor);
@@ -3576,7 +3606,7 @@ public final class ReefDungeon {
                 final boolean wall = Math.abs(x) == 3;
                 for (int y = base - 1; y <= (z < -14 ? TUNNEL + 5 : FLOOR); y++) {
                     if (y == FLOOR && !wall && z >= -13) {
-                        continue; // la dalle
+                        continue; // the slab
                     }
                     if (wall || y <= base || y == TUNNEL + 5 && z < -14) {
                         plan.set(x, y, z, y == base && !wall ? smooth : Math.floorMod(z, 6) == 0 ? pillar : bricks);
@@ -3632,7 +3662,7 @@ public final class ReefDungeon {
         return new BlockPos((int) Math.round(31 * Math.cos(a)), CY, (int) Math.round(31 * Math.sin(a)));
     }
 
-    /** Colonnes hautes au fond, brisees devant. */
+    /** Columns tall at the back, broken in front. */
     public static int columnHeight(int i) {
         final BlockPos c = column(i);
         return c.getX() + c.getZ() > 4 ? i % 2 == 0 ? 5 : 8 : CTOP - CY - 1;

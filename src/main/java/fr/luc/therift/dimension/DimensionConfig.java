@@ -6,14 +6,14 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Configuration serveur de la dimension ({@code config/therift-dimension-server.toml}), a part de celle de la navigation
+ * Server configuration of the dimension ({@code config/therift-dimension-server.toml}), separate from the navigation's
  * ({@code therift-server.toml}).
  */
 public final class DimensionConfig {
     public static final String FILE = "therift-dimension-server.toml";
     public static final ModConfigSpec SPEC;
 
-    /** Desactivees par defaut (decision de Luc : on vient en dirigeable). */
+    /** Disabled by default (Luc's decision: you come by airship). */
     public static final ModConfigSpec.BooleanValue NATURAL_ENABLED;
     public static final ModConfigSpec.BooleanValue NATURAL_REQUIRE_DRAGON;
     public static final ModConfigSpec.DoubleValue NATURAL_AVERAGE_MINUTES;
@@ -21,7 +21,7 @@ public final class DimensionConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> NATURAL_DIMENSIONS;
     public static final ModConfigSpec.IntValue NATURAL_LIFETIME;
     public static final ModConfigSpec.IntValue NATURAL_PULL_RADIUS;
-    /** Machines : UC par seconde, sauf mention contraire. */
+    /** Machines: CU per second unless stated otherwise. */
     public static final ModConfigSpec.DoubleValue CONDENSER_AMBIENT;
     public static final ModConfigSpec.DoubleValue CONDENSER_CRYSTAL_FACTOR;
     public static final ModConfigSpec.DoubleValue CONDENSER_BURN;
@@ -153,12 +153,12 @@ public final class DimensionConfig {
     private DimensionConfig() {
     }
 
-    /** UC par seconde vers mUC par tick, au moins 1. */
+    /** CU per second to mCU per tick, at least 1. */
     public static int perTick(ModConfigSpec.DoubleValue ucPerSecond) {
         return Math.max(1, (int) Math.round(ucPerSecond.get() * 50));
     }
 
-    /** Debit d'un conduit de niveau 1 a 3, en mUC par tick. */
+    /** Throughput of a level 1 to 3 conduit, in mCU per tick. */
     public static int conduitRate(int tier) {
         return perTick(CONDUITS.get(tier - 1));
     }
@@ -167,7 +167,7 @@ public final class DimensionConfig {
         return CLOSED_BIOMES.get();
     }
 
-    /** Failles naturelles permises par la config, sans tenir compte des autres conditions ? */
+    /** Are natural rifts allowed by the config, whatever the other conditions? */
     public static boolean naturalRifts() {
         return NATURAL_ENABLED.get();
     }

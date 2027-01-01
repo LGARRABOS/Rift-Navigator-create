@@ -106,7 +106,7 @@ class RigTests(unittest.TestCase):
         original = copy.deepcopy(self.model)
         baked = self.assert_feet(self.model)
         self.assertEqual(self.model, original)
-        # Seuls les clips contenant des controles IK sont convertis.
+        # Only the clips containing IK controls are converted.
         self.assertEqual([a for a in baked['animations'] if a['name'].endswith(('.crouch', '.leap'))],
                          [a for a in self.model['animations'] if a['name'].endswith(('.crouch', '.leap'))])
 
@@ -120,7 +120,7 @@ class RigTests(unittest.TestCase):
                 np.testing.assert_allclose(pose[side+'_tip'][:3, :3], rest[side+'_tip'][:3, :3], atol=1e-6)
                 knee = pose['leg_'+side+'_lower'][2, 3]
                 shoulder = pose['leg_'+side][2, 3]
-                # Avant : coude vers l'arriere ; arriere : illusion d'un jarret.
+                # Front: elbow pointing backwards; back: illusion of a hock.
                 self.assertGreater(knee-shoulder, 0)
 
     def test_geometry_and_original_clips_are_preserved(self):

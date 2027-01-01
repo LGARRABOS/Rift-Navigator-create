@@ -5,19 +5,19 @@ import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** Premiere arrivee a pied dans The Rift : la camera part de la faille au-dessus du joueur, s'eleve et montre l'ile de crash, puis le ciel. */
+/** First arrival on foot in The Rift: the camera leaves from the rift above the player, rises and shows the crash island, then the sky. */
 public final class ArrivalScene {
     private static final int LENGTH = 160;
-    /** Hauteur du bas de la faille au-dessus du joueur : il ne la touche pas. */
+    /** Height of the bottom of the rift above the player: they do not touch it. */
     private static final double RIFT = 6;
 
     private ArrivalScene() {
     }
 
-    /** @param wait duree du vortex qui precede, en ticks */
+    /** @param wait length of the preceding vortex, in ticks */
     public static void play(ServerPlayer player, ScenePayload.Entry entry, int wait) {
         final Vec3 at = player.position();
-        // face a la colonie, a l'est ; sans attraction, elle ne reprend personne
+        // facing the colony, to the east; without attraction, it takes nobody back
         NaturalRiftEntity.open(player.serverLevel(), at.add(0, RIFT, 0), -90, wait + 90, 0);
         final List<ScenePayload.Key> keys = List.of(
                 Cinematic.key(0, at.add(-1.5, RIFT + 2.5, 0.8), at.add(1, 0.8, 0)),

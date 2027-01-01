@@ -1,4 +1,4 @@
-// Rendu en perspective d'une zone de blocs avec les vrais modeles et textures (mod, Minecraft, Create). Aucune fenetre.
+// Perspective rendering of an area of blocks with the real models and textures (mod, Minecraft, Create). No window.
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const REPO='C:/Users/garra/Desktop/Rift-Navigator-create/',ROOTS={therift:REPO+'src/main/resources/assets/therift/',minecraft:'C:/Users/garra/work/rift-village/assets_src/assets/minecraft/',create:'C:/Users/garra/work/rift-village/assets_src/assets/create/'};
 const NEW=__dirname+'/assets/therift/';const root=(ns,p)=>ns=='therift'&&fs.existsSync(NEW+p)?NEW+p:(ROOTS[ns]||'')+p;
@@ -21,7 +21,7 @@ function tex(id){if(TX[id])return TX[id];let[ns,p]=id.includes(':')?id.split(':'
  let minA=255,mid=0;for(let i=3;i<t.d.length;i+=4){minA=Math.min(minA,t.d[i]);if(t.d[i]>25&&t.d[i]<230)mid++}t.opaque=minA>250;t.trans=mid>t.w*t.h*.15;
  t.mips=[t];let m=t;while(m.w>1&&m.h>1&&t.mips.length<5){const w=m.w>>1,h=m.h>>1,d=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0,c=[0,0,0];for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]]){const k=((y*2+j)*m.w+x*2+i)*4,A=m.d[k+3];a+=A;for(let q=0;q<3;q++)c[q]+=m.d[k+q]*A}const k=(y*w+x)*4;for(let q=0;q<3;q++)d[k+q]=a?c[q]/a:0;d[k+3]=a/4}m={w,h,d};t.mips.push(m)}
  return TX[id]=t}
-// ---------- modeles ----------
+// ---------- models ----------
 const MD={};function jload(ns,kind,p){const f=root(ns,kind+'/'+p+'.json');if(!fs.existsSync(f)){miss.add(kind+' '+ns+':'+p);return null}return JSON.parse(fs.readFileSync(f,'utf8'))}
 function model(id){if(MD[id]!==undefined)return MD[id];const[ns,p]=id.includes(':')?id.split(':'):['minecraft',id];if(p.startsWith('builtin')||p=='block/block')return MD[id]={textures:{}};const j=jload(ns,'models',p);if(!j)return MD[id]=null;let par=j.parent?model(j.parent):null;
  const o={textures:{...(par&&par.textures||{}),...(j.textures||{})},elements:j.elements||par&&par.elements};
@@ -60,7 +60,7 @@ const BS={};function stateRefs(name,pr){const[ns,p]=name.split(':');const j=BS[n
  const out=[];for(const m of j.multipart||[]){const w=m.when;const t=!w||(w.OR?w.OR.some(o=>ok(0,o)):w.AND?w.AND.every(o=>ok(0,o)):ok(0,w));if(t)out.push([].concat(m.apply))}return out}
 const LIGHT=[[/kelp_bulb|anemone/,8],[/turquoise_coral$/,5],[/crystal_block|_lamp$|campfire|shroomlight|glowstone|sea_lantern/,15],[/rift_lantern|soul_lantern|lantern$|torch/,14],[/pulse_mushroom_block|glow_mushroom/,10],[/lantern_berries|golden_lantern_flower/,9],[/candle/,7],[/rift_gate_stone_lit|keystone|veil|condenser$|protector|conduit|battery/,9],[/crystal_cluster|drift_core/,6],[/rift_water$/,3],[/pale_lichen|ember/,6]];
 function lightOf(n,pr){if(pr.lit==='false')return 0;if(/campfire/.test(n)&&pr.lit!=='true')return 0;if(/candle/.test(n)&&pr.lit!=='true')return 0;if(pr.broken==='true')return 0;for(const[r,l]of LIGHT)if(r.test(n))return l;return 0}
-// ---------- grille ----------
+// ---------- grid ----------
 class Grid{constructor(w,h,d){this.w=w;this.h=h;this.d=d;this.c=new Uint16Array(w*h*d);this.pal=[];this.ix=new Map()}
  st(n,p={}){const e=Object.keys(p).sort().map(k=>[k,String(p[k])]),k=n+JSON.stringify(e);let i=this.ix.get(k);if(i===undefined){i=this.pal.length;this.pal.push([n,Object.fromEntries(e)]);this.ix.set(k,i)}return i}
  i(x,y,z){return(y*this.d+z)*this.w+x}inb(x,y,z){return x>=0&&y>=0&&z>=0&&x<this.w&&y<this.h&&z<this.d}
@@ -68,7 +68,7 @@ class Grid{constructor(w,h,d){this.w=w;this.h=h;this.d=d;this.c=new Uint16Array(
  at(x,y,z){return this.inb(x,y,z)?this.c[this.i(x,y,z)]:0}name(x,y,z){const s=this.at(x,y,z);return s?this.pal[s-1][0]:null}props(x,y,z){const s=this.at(x,y,z);return s?this.pal[s-1][1]:null}
  save(f){fs.writeFileSync(f,zlib.gzipSync(Buffer.concat([Buffer.from(JSON.stringify({w:this.w,h:this.h,d:this.d,pal:this.pal})+'\n'),Buffer.from(this.c.buffer,this.c.byteOffset,this.c.byteLength)]),{level:1}))}
  static load(f){const b=zlib.gunzipSync(fs.readFileSync(f)),n=b.indexOf(10),j=JSON.parse(b.toString('utf8',0,n)),g=new Grid(j.w,j.h,j.d);const q=b.subarray(n+1);g.c=new Uint16Array(q.buffer.slice(q.byteOffset,q.byteOffset+q.length));for(const[a,p]of j.pal)g.st(a,p);return g}}
-// ---------- lumiere + maillage ----------
+// ---------- light + mesh ----------
 function build(g,o={}){const{w,h,d,c}=g,N=c.length,S=g.pal.length+1;
  const variants=[],opq=new Uint8Array(S),lum=new Uint8Array(S),dim=new Uint8Array(S);
  g.pal.forEach(([n,p],i)=>{const sp=special(n,p);const v=sp?[[sp]]:stateRefs(n,p).map(a=>a.map(bake));variants[i+1]=v;const q=v.length?v[0][0]||[]:[];
@@ -101,7 +101,7 @@ function shoot(quads,file,o){const SS=o.ss||2,W=(o.w||1600)*SS,H=(o.h||900)*SS,e
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x-W/2)/foc,dy=(H/2-y)/foc;const v=[F[0]+R[0]*dx+Up[0]*dy,F[1]+R[1]*dx+Up[1]*dy,F[2]+R[2]*dx+Up[2]*dy],l=Math.hypot(...v),e=v[1]/l;const t=e>0?Math.min(1,e*1.9):Math.min(1,-e*2.2),B=e>0?top:low,k=(y*W+x)*3;let cl=0;if(Math.abs(e)>.02){const px=v[0]/Math.abs(v[1])*2.2,pz=v[2]/Math.abs(v[1])*2.2;cl=Math.max(0,vn(px,pz)*.5+vn(px*2.3+9,pz*2.3)*.3+vn(px*5,pz*5+4)*.2-.48)*1.6*Math.min(1,Math.abs(e)*5)}for(let c=0;c<3;c++)im[k+c]=hor[c]+(B[c]-hor[c])*t+cl*[70,45,80][c]*(night?.6:1)}
  const fogD=o.fog||420;const skyC=night?[.2,.17,.36]:[1.0,.95,1.06],blkC=[1.12,.86,1.1],amb=night?.05:.1;
  const pro=p=>{const q=sub(p,eye);return[dot(q,R),dot(q,Up),dot(q,F)]};
- const tri=(a,b,c,q,blend)=>{ // sommets : [sx,sy,1/z,u/z,v/z,r/z,g/z,b/z]
+ const tri=(a,b,c,q,blend)=>{ // vertices: [sx,sy,1/z,u/z,v/z,r/z,g/z,b/z]
   const ar=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(ar)<1e-6)return;const x0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0])-.5)),x1=Math.min(W-1,Math.floor(Math.max(a[0],b[0],c[0])-.5)),y0=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1])-.5)),y1=Math.min(H-1,Math.floor(Math.max(a[1],b[1],c[1])-.5));
   const iz=(a[2]+b[2]+c[2])/3,ppb=foc*iz;let lv=0,m=q.T;while(lv<q.T.mips.length-1&&ppb<q.T.w*.75/(1<<lv))lv++;m=q.T.mips[lv];const cut=lv?90:128;
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5;const w1=((px-a[0])*(c[1]-a[1])-(py-a[1])*(c[0]-a[0]))/ar,w2=((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))/ar,w0=1-w1-w2;if(w0<-1e-5||w1<-1e-5||w2<-1e-5)continue;

@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.blockentity.SpawnerRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
 
-/** Creature en miniature qui tourne dans la cage du generateur, comme dans celui de Minecraft. */
+/** Miniature creature turning in the spawner's cage, as in Minecraft's. */
 public final class GeneratorCageRenderer implements BlockEntityRenderer<CreatureGeneratorBlockEntity> {
     private final EntityRenderDispatcher dispatcher;
 

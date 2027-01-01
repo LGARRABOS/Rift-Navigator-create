@@ -33,23 +33,23 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 /**
- * Epave clouee au monde. La marque est ecrite dans les donnees libres du sous-niveau Sable ({@code user_data}), que Sable
- * sauvegarde avec lui : elle survit aux redemarrages et aux rechargements de tronçons. Chaque tick, un sous-niveau marque
- * est tenu par une liaison fixe avec le monde, recreee des qu'elle manque, et remis a sa place s'il en a bouge.
+ * Wreck nailed to the world. The mark is written in the free data of the Sable sub-level ({@code user_data}), which Sable
+ * saves with it: it survives restarts and chunk reloads. Every tick, a marked sub-level is held by a fixed constraint
+ * with the world, recreated as soon as it is missing, and put back in place if it has moved.
  */
 public final class WreckNail {
     private static final String KEY = "therift_wreck";
-    /** Ecarts toleres avant de remettre l'epave a sa place : blocs, puis sinus du demi-angle. */
+    /** Deviations tolerated before putting the wreck back in place: blocks, then sine of the half-angle. */
     private static final double MAX_DRIFT = 0.01;
     private static final double MAX_TURN = 0.002;
 
     private static final Map<UUID, PhysicsConstraintHandle> HANDLES = new HashMap<>();
-    /** Epave que Sable est en train de couper : le sous-niveau cree juste apres est un de ses morceaux. */
+    /** Wreck that Sable is splitting: the sub-level created right after is one of its pieces. */
     @Nullable
     private static UUID splitting;
-    /** Morceaux d'epave a clouer au prochain tick. */
+    /** Pieces of wreck to nail at the next tick. */
     private static final Set<UUID> PIECES = new HashSet<>();
-    /** Sous-niveaux apparus depuis le dernier tick (pour lire « coupe de » avant que Sable ne l'efface). */
+    /** Sub-levels that appeared since the last tick (to read "split from" before Sable erases it). */
     private static final Set<UUID> ADDED = new HashSet<>();
 
     private WreckNail() {
@@ -79,7 +79,7 @@ public final class WreckNail {
         });
     }
 
-    /** Monde de chaque sous-niveau suivi par {@link #ADDED}. */
+    /** World of each sub-level tracked by {@link #ADDED}. */
     private static final Map<UUID, ServerLevel> LEVELS = new HashMap<>();
 
     private static final class Observer implements SubLevelObserver {
@@ -106,7 +106,7 @@ public final class WreckNail {
         }
     }
 
-    /** Morceau detache autrement que par une coupure (assembleur physique d'un autre mod pose sur l'epave). */
+    /** Piece detached otherwise than by a split (another mod's physics assembler placed on the wreck). */
     private static void findPieces() {
         if (ADDED.isEmpty()) {
             return;
@@ -134,7 +134,7 @@ public final class WreckNail {
         return data != null && data.contains(KEY, Tag.TAG_COMPOUND);
     }
 
-    /** Pose le sous-niveau exactement a cet endroit et l'y cloue. */
+    /** Places the sub-level exactly at this spot and nails it there. */
     static void nail(ServerSubLevel ship, Vector3d pos, Quaterniond rot) {
         final ServerSubLevelContainer container = SubLevelContainer.getContainer(ship.getLevel());
         if (container == null) {
@@ -144,7 +144,8 @@ public final class WreckNail {
         removeHandle(ship);
         pipeline.teleport(ship, new Vector3d(pos), new Quaterniond(rot));
         pipeline.resetVelocity(ship);
-        // Point d'attache : note par rapport au centre du plot. Il ne bouge pas quand le centre de masse change (bloc casse).
+        // Attachment point: noted relative to the centre of the plot. It does not move when the centre of mass changes
+        // (broken block).
         final Vector3d attach = new Vector3d(ship.logicalPose().rotationPoint());
         final BlockPos center = ship.getPlot().getCenterBlock();
         final CompoundTag tag = new ShipwreckData.Goal(pos, rot).save();
@@ -152,14 +153,14 @@ public final class WreckNail {
         tag.putDouble("ay", attach.y - center.getY());
         tag.putDouble("az", attach.z - center.getZ());
         GroundedShips.setFree(ship, false);
-        // Les donnees libres peuvent servir a d'autres : on ajoute la marque sans toucher au reste.
+        // The free data may be used by others: we add the mark without touching the rest.
         final CompoundTag data = ship.getUserDataTag() == null ? new CompoundTag() : ship.getUserDataTag().copy();
         data.put(KEY, tag);
         ship.setUserDataTag(data);
         hold(container, ship);
     }
 
-    /** Libere l'epave (etape 6g ; commande de test en attendant). Vrai si elle etait clouee. */
+    /** Releases the wreck (step 6g; test command in the meantime). True if it was nailed. */
     static boolean release(ServerSubLevel ship) {
         if (!isNailed(ship)) {
             return false;
@@ -219,7 +220,7 @@ public final class WreckNail {
         final double drift = ship.logicalPose().transformPosition(new Vector3d(attach)).distance(goal.pos());
         final double turn = Math.sqrt(error.x * error.x + error.y * error.y + error.z * error.z);
         if (drift > MAX_DRIFT || turn > MAX_TURN) {
-            // position logique qui remet le point d'attache a sa place
+            // logical position that puts the attachment point back in place
             final Vector3d offset = new Vector3d(attach).sub(ship.logicalPose().rotationPoint());
             goal.rot().transform(offset);
             pipeline.teleport(ship, new Vector3d(goal.pos()).sub(offset), new Quaterniond(goal.rot()));
@@ -237,7 +238,7 @@ public final class WreckNail {
                 HANDLES.put(ship.getUniqueId(), fixed);
             }
         } catch (RuntimeException e) {
-            // Sans liaison, la remise en place de chaque tick suffit a la tenir ; on reessaiera.
+            // Without a constraint, putting it back in place every tick is enough to hold it; we will try again.
             TheRift.LOGGER.debug("Liaison de l'epave {} impossible", ship.getUniqueId(), e);
         }
     }

@@ -7,7 +7,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 
 import java.util.List;
 
-/** Outils communs aux sources du Display Link. */
+/** Common tools of the Display Link sources. */
 final class DisplayTexts {
 
     static final String PREFIX = "therift.display_source.";
@@ -19,7 +19,7 @@ final class DisplayTexts {
         return Component.translatable(PREFIX + key, args);
     }
 
-    /** Le motif d'un refus de saut, sans l'enveloppe « Saut impossible : ... ». */
+    /** The reason of a jump refusal, without the "Jump impossible: ..." wrapper. */
     static MutableComponent reason(Component message) {
         if (message.getContents() instanceof TranslatableContents tc
                 && tc.getKey().equals("message.therift.jump.failed")
@@ -30,8 +30,8 @@ final class DisplayTexts {
     }
 
     /**
-     * Selecteur « Afficher : pourcentage / barre de progression » (champ {@code Mode} de la config de la source),
-     * comme le niveau de remplissage de Create. Cote client seulement.
+     * Selector "Show: percentage / progress bar" (field {@code Mode} of the source's config), like Create's fill level.
+     * Client side only.
      */
     static void addModeSelector(ModularGuiLineBuilder builder, String source, String... options) {
         builder.addSelectionScrollInput(0, 120, (input, label) -> input

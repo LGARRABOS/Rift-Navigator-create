@@ -32,42 +32,41 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Connecteur de faille (demande de Luc, 7 decembre 2026) : amarrage sans redstone, coque contre coque. Deux connecteurs
- * (ou un connecteur et une ancre connecteur) dont les faces avant se touchent, tournees l'une vers l'autre, se lient
- * tout seuls par une liaison fixe de Sable entre les centres de leurs faces avant. Un saut place aussi le connecteur
- * du vaisseau contre l'ancre visee ({@link fr.luc.therift.navigation.jump.ConnectorDocking}) puis appelle {@link #dockTo}.
- *
- * <p>Les deux cotes gardent le partenaire (sous-niveau Sable, ou aucun pour un bloc du monde, et position du bloc
- * dans son repere). Le cote qui a lance l'amarrage (« meneur ») possede la liaison et la recree au besoin (chargement
- * du monde, changement de dimension : l'objet sous-niveau change). Apres un detachement, le connecteur attend d'etre
- * ecarte de son ancien partenaire avant de pouvoir se raccrocher. Le partenaire est declare a Sable comme dependance
- * de connexion : les vaisseaux amarres sautent ensemble.
+ * Rift connector (asked by Luc, 7 December 2026): docking without redstone, hull to hull. Two connectors (or a connector
+ * and a connector anchor) whose front faces touch, turned towards each other, link by themselves through a fixed Sable
+ * constraint between the centres of their front faces. A jump also places the ship's connector against the target anchor
+ * ({@link fr.luc.therift.navigation.jump.ConnectorDocking}) then calls {@link #dockTo}.
+ * <p>Both sides keep the partner (Sable sub-level, or none for a block of the world, and position of the block in its
+ * frame). The side that started the docking ("leader") owns the constraint and recreates it if needed (world loading,
+ * dimension change: the sub-level object changes). After undocking, the connector waits to be moved away from its former
+ * partner before it can attach again. The partner is declared to Sable as a connection dependency: docked ships jump
+ * together.
  */
 public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntitySubLevelActor {
 
     /**
-     * Espace entre les faces avant de deux connecteurs amarres, en blocs (Luc, 7 decembre 2026 : on garde l'effet du
-     * connecteur qui s'allonge ; chaque bras sort d'un demi-bloc et ils se rejoignent au milieu de cet espace).
+     * Gap between the front faces of two docked connectors, in blocks (Luc, 7 December 2026: the effect of the
+     * extending connector is kept; each arm extends by half a block and they meet in the middle of this gap).
      */
     public static final double GAP = 1.0;
     /**
-     * Distance maximale entre les deux bouts de bras (sortis) pour s'amarrer seul, en blocs. Large (Luc, 8 decembre
-     * 2026 : trop precis en pilotant a la main) : la liaison ramene ensuite le vaisseau en place.
+     * Maximum distance between the two arm tips (extended) to dock automatically, in blocks. Wide (Luc, 8 December
+     * 2026: too precise when piloting by hand): the constraint then brings the ship back into place.
      */
     public static final double CAPTURE_DISTANCE = 1.5;
-    /** Ecart d'angle maximal entre les deux faces (cosinus de 35 degres). */
+    /** Maximum angle between the two faces (cosine of 35 degrees). */
     public static final double CAPTURE_COS = Math.cos(Math.toRadians(35));
-    /** Distance a atteindre apres un detachement avant de pouvoir se raccrocher seul (clic droit : tout de suite). */
+    /** Distance to reach after undocking before being able to attach again automatically (right click: at once). */
     public static final double REARM_DISTANCE = 2.5;
 
     private boolean docked;
     private boolean leader;
-    /** Sous-niveau du partenaire, ou null s'il est pose dans le monde. */
+    /** Sub-level of the partner, or null if it is placed in the world. */
     @Nullable
     private UUID partnerSub;
     @Nullable
     private BlockPos partnerPos;
-    /** Detache : attendre d'etre ecarte de ce partenaire (meme reperage) avant de se raccrocher. */
+    /** Undocked: wait to be moved away from this partner (same tracking) before attaching again. */
     private boolean waitSeparation;
     @Nullable
     private UUID lastSub;
@@ -77,9 +76,9 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
     @Nullable
     private FixedConstraintHandle handle;
     /**
-     * Orientation relative (partenaire dans le repere de ce bloc) fixee au premier amarrage et gardee ensuite (meneur).
-     * La recalculer a chaque recreation de la liaison (changement de dimension pendant un saut) figeait le roulis
-     * pris par le vaisseau fille pendant le tick sans liaison : il ressortait penche (vu en jeu par Luc).
+     * Relative orientation (partner in the frame of this block) set at the first docking and kept afterwards (leader).
+     * Recomputing it each time the constraint is recreated (dimension change during a jump) froze the roll taken by the
+     * daughter ship during the tick without a constraint: it came out tilted (seen in game by Luc).
      */
     @Nullable
     private Quaterniond relative;
@@ -96,7 +95,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         return docked;
     }
 
-    /** Peut s'amarrer maintenant (libre et pas en attente d'ecartement). */
+    /** Can dock now (free and not waiting to be moved away). */
     public boolean isFree() {
         return !docked;
     }
@@ -105,14 +104,14 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         return getBlockState().getValue(BlockStateProperties.FACING);
     }
 
-    // --- Reperes ---
+    // --- Markers ---
 
     @Nullable
     public ServerSubLevel ownSub() {
         return level != null && Sable.HELPER.getContaining(level, worldPosition) instanceof ServerSubLevel s ? s : null;
     }
 
-    /** Centre de la face avant, dans le repere du bloc (plot ou monde). */
+    /** Centre of the front face, in the frame of the block (plot or world). */
     public Vector3d localFace() {
         final Direction f = facing();
         return new Vector3d(worldPosition.getX() + 0.5 + f.getStepX() * 0.5,
@@ -120,7 +119,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
                 worldPosition.getZ() + 0.5 + f.getStepZ() * 0.5);
     }
 
-    /** Bout du bras sorti (milieu de l'espace entre deux connecteurs amarres), dans le repere du bloc. */
+    /** Tip of the extended arm (middle of the gap between two docked connectors), in the frame of the block. */
     public Vector3d localTip() {
         final Direction f = facing();
         final double d = 0.5 + GAP / 2;
@@ -129,21 +128,21 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
                 worldPosition.getZ() + 0.5 + f.getStepZ() * d);
     }
 
-    /** Bout du bras sorti dans le monde. */
+    /** Tip of the extended arm in the world. */
     public Vector3d worldTip() {
         final SubLevel sub = level == null ? null : Sable.HELPER.getContaining(level, worldPosition);
         final Vector3d tip = localTip();
         return sub == null ? tip : sub.logicalPose().transformPosition(tip, new Vector3d());
     }
 
-    /** Centre de la face avant dans le monde. */
+    /** Centre of the front face in the world. */
     public Vector3d worldFace() {
         final SubLevel sub = level == null ? null : Sable.HELPER.getContaining(level, worldPosition);
         final Vector3d face = localFace();
         return sub == null ? face : sub.logicalPose().transformPosition(face, new Vector3d());
     }
 
-    /** Direction de la face avant dans le monde. */
+    /** Direction of the front face in the world. */
     public Vector3d worldNormal() {
         final Direction f = facing();
         final Vector3d n = new Vector3d(f.getStepX(), f.getStepY(), f.getStepZ());
@@ -151,9 +150,9 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         return sub == null ? n : sub.logicalPose().transformNormal(n, new Vector3d()).normalize();
     }
 
-    // --- Amarrage ---
+    // --- Docking ---
 
-    /** Partenaire actuel, s'il est charge. */
+    /** Current partner, if it is loaded. */
     @Nullable
     public RiftConnectorBlockEntity partner() {
         if (!docked || partnerPos == null || !(level instanceof ServerLevel serverLevel)) {
@@ -177,8 +176,8 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
     }
 
     /**
-     * Amarre ce connecteur a {@code other} : les deux gardent l'autre, celui-ci cree la liaison. Renvoie false si
-     * l'un des deux est deja amarre ou s'ils sont sur le meme vaisseau.
+     * Docks this connector to {@code other}: both keep the other, this one creates the constraint. Returns false if
+     * either is already docked or if they are on the same ship.
      */
     public boolean dockTo(RiftConnectorBlockEntity other) {
         if (docked || other.docked || other == this || !(level instanceof ServerLevel)) {
@@ -205,7 +204,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         return true;
     }
 
-    /** Les deux bras sortent (10 ticks, comme le rendu), puis le verrou claque. */
+    /** Both arms extend (10 ticks, like the rendering), then the lock clicks. */
     private void playDockSounds(RiftConnectorBlockEntity other) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
@@ -235,7 +234,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         updateBlock();
     }
 
-    /** Detache ce connecteur et son partenaire ; les deux attendent d'etre ecartes avant de se raccrocher. */
+    /** Undocks this connector and its partner; both wait to be moved apart before attaching again. */
     public void undock() {
         final RiftConnectorBlockEntity other = partner();
         clearDock();
@@ -262,13 +261,13 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         if (level != null && !level.isClientSide) {
             final net.minecraft.world.phys.Vec3 p = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
                     net.minecraft.world.phys.Vec3.atCenterOf(worldPosition));
-            // Bras qui rentre : le meme verin, plus grave.
+            // Arm retracting: the same piston, lower-pitched.
             level.playSound(null, p.x, p.y, p.z, RiftSounds.CONNECTOR_EXTEND.get(),
                     net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 0.8f);
         }
     }
 
-    /** Appele quand l'etat d'amarrage change (l'ancre connecteur s'en sert). */
+    /** Called when the docking state changes (the connector anchor uses it). */
     protected void onDockChanged() {
     }
 
@@ -277,7 +276,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
             final BlockState state = getBlockState();
-            // Bloc deja retire (casse, vaisseau assemble ou desassemble) : ne pas le remettre dans le monde.
+            // Block already removed (broken, ship assembled or disassembled): do not put it back in the world.
             if (level.getBlockState(worldPosition).is(state.getBlock())
                     && state.hasProperty(RiftConnectorBlock.DOCKED) && state.getValue(RiftConnectorBlock.DOCKED) != docked) {
                 level.setBlock(worldPosition, state.setValue(RiftConnectorBlock.DOCKED, docked), 3);
@@ -294,7 +293,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         }
     }
 
-    /** Cree (ou recree) la liaison fixe entre les deux bouts de bras, faces opposees. Meneur seulement. */
+    /** Creates (or recreates) the fixed constraint between the two arm tips, faces opposed. Leader only. */
     private boolean createConstraint() {
         if (!leader || !(level instanceof ServerLevel serverLevel) || partnerPos == null) {
             return false;
@@ -312,7 +311,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         if (container == null) {
             return false;
         }
-        // Orientation relative voulue : celle d'aujourd'hui, corrigee pour que les faces soient exactement opposees.
+        // Wanted relative orientation: today's, corrected so that the faces are exactly opposed.
         if (relative == null) {
             final Quaterniondc qa = mine == null ? new Quaterniond() : mine.logicalPose().orientation();
             final Quaterniondc qbNow = theirs == null ? new Quaterniond() : theirs.logicalPose().orientation();
@@ -336,9 +335,9 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
     }
 
     /**
-     * Arrondit l'orientation relative au quart de tour le plus proche sur chaque axe : les deux vaisseaux ont leurs
-     * blocs alignes une fois amarres. Sans cela, l'inclinaison de la mere au moment de l'amarrage restait figee dans la
-     * liaison (1,8 degre de roulis mesure au serveur).
+     * Rounds the relative orientation to the nearest quarter turn on each axis: the two ships have their blocks aligned
+     * once docked. Without this, the mother's tilt at the moment of docking stayed frozen in the constraint (1.8
+     * degrees of roll measured on the server).
      */
     private static Quaterniond snapToGrid(Quaterniond q) {
         final org.joml.Matrix3d m = q.get(new org.joml.Matrix3d());
@@ -366,7 +365,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         return new Quaterniond().setFromNormalized(snapped);
     }
 
-    // --- Tick serveur ---
+    // --- Server tick ---
 
     public void serverTick() {
         if (!(level instanceof ServerLevel serverLevel)) {
@@ -376,7 +375,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
             if (serverLevel.getGameTime() % 10 != 0 && (!leader || (handle != null && handle.isValid()))) {
                 return;
             }
-            // Partenaire disparu (bloc casse, vaisseau supprime) : detache. Non charge : on attend.
+            // Partner gone (block broken, ship removed): detached. Not loaded: wait.
             if (partnerSub != null) {
                 final ServerSubLevelContainer container = SubLevelContainer.getContainer(serverLevel);
                 final SubLevel s = container == null ? null : container.getSubLevel(partnerSub);
@@ -415,16 +414,15 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         }
     }
 
-    /** L'ancre connecteur refuse les amarrages a une autre ancre ; un connecteur accepte tout. */
+    /** The connector anchor refuses to dock to another anchor; a connector accepts everything. */
     protected boolean canAutoDock(RiftConnectorBlockEntity other) {
         return true;
     }
 
     /**
-     * Connecteur libre devant la face avant, a un bloc (dans le monde ou dans un autre vaisseau), tourne vers celle-ci.
-     * On cherche autour du point attendu (un bloc de marge dans chaque sens) : le pilotage a la main n'est pas precis.
-     *
-     * @param manual amarrage demande par un clic droit : le partenaire peut etre en attente d'ecartement
+     * Free connector in front of the front face, one block away (in the world or in another ship), turned towards it.
+     * We search around the expected point (one block of margin each way): piloting by hand is not precise.
+     * @param manual docking requested by a right click: the partner may be waiting to be moved away
      */
     @Nullable
     private RiftConnectorBlockEntity facingPartner(ServerLevel serverLevel, boolean manual) {
@@ -484,10 +482,9 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
     }
 
     /**
-     * Clic droit sur un connecteur libre : il cesse d'attendre l'ecartement et s'amarre tout de suite s'il a un
-     * partenaire en face.
-     *
-     * @return vrai si l'amarrage a eu lieu
+     * Right click on a free connector: it stops waiting to be moved away and docks at once if it has a partner facing
+     * it.
+     * @return true if docking took place
      */
     public boolean dockNow() {
         if (docked || !(level instanceof ServerLevel serverLevel)) {
@@ -525,7 +522,7 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         removeConstraint();
     }
 
-    // --- Sauvegarde ---
+    // --- Saving ---
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -601,14 +598,14 @@ public class RiftConnectorBlockEntity extends BlockEntity implements BlockEntity
         docked = packet.getTag().getBoolean("docked");
     }
 
-    // --- Client : bras qui s'allonge ---
+    // --- Client: arm extending ---
 
-    /** Duree de sortie ou de rentree du bras, en ticks. */
+    /** Time for the arm to extend or retract, in ticks. */
     public static final float ARM_TICKS = 10f;
     private float armExtension;
     private float armTime = -1;
 
-    /** Cote client, a chaque image : sortie du bras (0 rentre, 1 sorti), qui suit l'etat d'amarrage. */
+    /** Client side, every frame: extension of the arm (0 retracted, 1 extended), which follows the docking state. */
     public float armExtension(float time) {
         final BlockState state = getBlockState();
         final boolean out = docked || (state.hasProperty(RiftConnectorBlock.DOCKED) && state.getValue(RiftConnectorBlock.DOCKED));

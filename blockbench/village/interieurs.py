@@ -1,5 +1,5 @@
-# Interieurs de la ville, deuxieme lot (31 decembre 2026) : atre, hamac, barre du dirigeable, casier a cartes, instruments, etabli.
-# Lancer : python blockbench/village/interieurs.py  -> blockbench/village/textures (la flamme est animee : 16 images empilees)
+# Interiors of the town, second batch (31 December 2026): hearth, hammock, airship helm, map rack, instruments, workbench.
+# Run: python blockbench/village/interieurs.py  -> blockbench/village/textures (the flame is animated: 16 stacked frames)
 import numpy as np
 from PIL import Image
 
@@ -10,7 +10,7 @@ FRAMES = 16
 
 
 def flame():
-    """Langues de feu en boucle : colonnes de hauteurs qui ondulent, coeur clair en bas, etincelles qui montent."""
+    """Looping tongues of fire: columns of swaying heights, light heart at the bottom, rising sparks."""
     ramp = hexes("8a2a12 c9481a ee7d26 ffb53f ffe07a fff6c4"); out = np.zeros((16 * FRAMES, 16, 4), int); r = np.random.default_rng(5)
     base = np.array([1, 4, 7, 9, 7, 9, 12, 14, 13, 10, 8, 10, 11, 7, 4, 1]); ph = r.uniform(0, 6.28, 16); sp = [(int(r.integers(2, 14)), int(r.integers(0, 16))) for _ in range(4)]
     for k in range(FRAMES):
@@ -26,7 +26,7 @@ def flame():
 
 
 def log(lit):
-    """Buche : ecorce sombre, fentes en long ; braise dans les fentes quand le feu brule."""
+    """Log: dark bark, lengthwise cracks; embers in the cracks when the fire burns."""
     r = np.random.default_rng(9); bark = hexes("1c1216 2c1c1e 3f2a28 543a32 6b4c3e") if lit else hexes("141014 1f191d 2d2529 3e353a 554b50"); lv = 2 + (y % 5 == 1) - (y % 5 == 3) + (r.random((16, 16)) < .15) - (r.random((16, 16)) < .12)
     im = bark[np.clip(lv, 0, 4)].copy(); hot = hexes("b8391a f07a2a ffc55a")
     for row, a, b in ((3, 1, 6), (3, 10, 14), (8, 4, 11), (13, 0, 5), (13, 9, 15)):
@@ -44,7 +44,7 @@ def embers(lit):
 
 
 def dial(kind):
-    """Cadran : laiton autour, email creme, graduations ; rose des vents ou aiguille de barometre."""
+    """Dial: brass around it, cream enamel, graduations; compass rose or barometer needle."""
     d = np.hypot(x - 7.5, y - 7.5); im = CLEAN[[5]][np.zeros((16, 16), int)].copy(); im[d > 5.6] = BRASS[2]; im[(d > 5.6) & (x + y < 14)] = BRASS[4]; im[d > 7.6] = BRASS[1]
     ink = hexes("3a2836")[0]; red = hexes("b8402c")[0]
     for a in range(12 if kind else 8):
@@ -60,17 +60,17 @@ def dial(kind):
 
 
 def steel():
-    """Fer poli des outils : gris bleute, reflets en long, arete claire."""
+    """Polished iron of the tools: bluish grey, lengthwise highlights, light edge."""
     r = np.random.default_rng(4); return hexes("5a5766 6f6d7c 878695 a5a5b1 c6c7cf")[np.clip(2 + (x % 4 == 0) - (x % 4 == 3) + (r.random((16, 16)) < .1), 0, 4)]
 
 
 def rollend():
-    """Bout d'une carte roulee : spirale."""
+    """End of a rolled map: spiral."""
     a = np.arctan2(y - 7.5, x - 7.5) / (2 * np.pi); d = np.hypot(x - 7.5, y - 7.5) / 3.2; im = hexes("d9c7a0 a88f6a")[((d - a) % 1 < .3).astype(int)].copy(); im[d < .35] = hexes("3a2836")[0]; return im
 
 
 def herbs(kind):
-    """Botte de simples pendue tete en bas, une botte par image : tiges liees en haut, feuilles qui s'evasent, fleurs au bout."""
+    """Bunch of herbs hanging upside down, one bunch per image: stems tied at the top, leaves flaring out, flowers at the end."""
     leaf = [hexes("3c4a3a 566a4c 748a5e 97a878"), hexes("2f4a48 44686a 62898a 8cadaa"), hexes("5a4a2c 7a6a3a 9a8a4e b8aa6c")][kind]
     bud = [hexes("5a2f86 8450b4 b088d6"), hexes("b9c9c0 dfe6d6 f4f2e2"), hexes("a8501c e08a2c ffc860")][kind]
     r = np.random.default_rng(30 + kind); im = np.zeros((16, 16, 4), int)
@@ -87,12 +87,12 @@ def herbs(kind):
 
 
 def cap():
-    """Bouchon d'un etui de laiton : bord clair, creux, bouton."""
+    """Cap of a brass case: light edge, hollow, knob."""
     d = np.hypot(x - 7.5, y - 7.5); im = BRASS[np.select([d < 1.6, d < 2.6, d < 5.6, d < 6.6], [4, 1, 3, 2], 4)].copy(); im[(d < 5.6) & (d > 2.6) & (x + y < 12)] = BRASS[4]; return im
 
 
 def chart():
-    """Carte etalee : cotes d'encre, route en pointille, croix."""
+    """Spread-out map: ink coastlines, dotted route, cross."""
     im = hexes('e6dac0 d8c9ab')[((x + 2 * y) % 11 == 0).astype(int)].copy(); ink = hexes("7a6272")[0]; im[[0, 15]] = CLEAN[2]; im[:, [0, 15]] = CLEAN[2]
     c = (5 + 2 * np.sin(np.arange(16) * .8)).astype(int)
     for i in range(1, 15): im[c[i], i] = ink; im[min(14, c[i] + 6 + i % 3 // 2), i] = ink if i > 6 else im[min(14, c[i] + 6), i]

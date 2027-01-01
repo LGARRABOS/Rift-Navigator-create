@@ -42,9 +42,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Creatures de The Rift : types, attributs, regles d'apparition, oeufs, nourriture et selle. Les biomes ou elles
- * apparaissent sont dans {@code tools/make_rift_world.py} ; modeles, textures, butin et textes dans
- * {@code tools/make_creatures.py}.
+ * Creatures of The Rift: types, attributes, spawn rules, eggs, food and saddle. The biomes where they spawn are in
+ * {@code tools/make_rift_world.py}; models, textures, loot and texts in {@code tools/make_creatures.py}.
  */
 public final class RiftCreatures {
     private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, TheRift.MOD_ID);
@@ -78,12 +77,12 @@ public final class RiftCreatures {
             EntityType.Builder.of(RiftRay::new, MobCategory.CREATURE).sized(1.9f, 0.75f).passengerAttachments(0.95f)
                     .clientTrackingRange(10),
             0x5848AF, 0x78F0FF, () -> stats(30, 0.2).add(Attributes.FLYING_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 4));
-    /** Categorie MISC : la baleine n'entre dans aucun plafond, elle a sa propre regle (une par zone). */
+    /** MISC category: the whale counts in no cap, it has its own rule (one per zone). */
     public static final DeferredHolder<EntityType<?>, EntityType<SkyWhale>> SKY_WHALE = mob("sky_whale",
             EntityType.Builder.of(SkyWhale::new, MobCategory.MISC).sized(4.95f, 4.0f).clientTrackingRange(20),
             0x6870CA, 0xCE70DC, () -> stats(200, 0.2).add(Attributes.FLYING_SPEED, 0.16).add(Attributes.KNOCKBACK_RESISTANCE, 0.85));
 
-    // hostiles, du niveau d'un zombie (foret) a celui d'un enderman (abime)
+    // hostiles, from the level of a zombie (forest) to that of an enderman (abyss)
     public static final DeferredHolder<EntityType<?>, EntityType<PetrifiedSentinel>> PETRIFIED_SENTINEL = mob("petrified_sentinel",
             EntityType.Builder.of(PetrifiedSentinel::new, MobCategory.MONSTER).sized(1.1f, 2.8f).clientTrackingRange(10),
             0x6E6478, 0xB450DC, () -> monster(30, 0.19, 5).add(Attributes.ARMOR, 6).add(Attributes.KNOCKBACK_RESISTANCE, 0.4)
@@ -118,21 +117,21 @@ public final class RiftCreatures {
             () -> EntityType.Builder.<CrystalSpike>of(CrystalSpike::new, MobCategory.MISC).sized(0.3f, 0.3f)
                     .clientTrackingRange(6).updateInterval(5).build("crystal_spike"));
 
-    /** Fleche de cristal des joueurs (pas une creature, mais le registre d'entites est ici). */
+    /** Players' crystal arrow (not a creature, but the entity registry is here). */
     public static final DeferredHolder<EntityType<?>, EntityType<CrystalArrow>> CRYSTAL_ARROW = TYPES.register("crystal_arrow",
             () -> EntityType.Builder.<CrystalArrow>of(CrystalArrow::new, MobCategory.MISC).sized(0.5f, 0.5f).eyeHeight(0.13f)
                     .clientTrackingRange(4).updateInterval(20).build("crystal_arrow"));
 
-    /** Boss du donjon de la foret petrifiee ; jamais sauvegarde, l'arene le remet. Environ 9 blocs avec sa couronne. */
+    /** Boss of the petrified forest dungeon; never saved, the arena puts it back. About 9 blocks with its crown. */
     public static final DeferredHolder<EntityType<?>, EntityType<SylvanGuardian>> SYLVAN_GUARDIAN = mob("sylvan_guardian",
             EntityType.Builder.of(SylvanGuardian::new, MobCategory.MONSTER).sized(3.2f, 7.0f).fireImmune().noSave().clientTrackingRange(12),
             0x4A4456, 0x82F0E6, () -> monster(250, 0.24, 7).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                     .add(Attributes.STEP_HEIGHT, 1.5).add(Attributes.FOLLOW_RANGE, 64));
-    /** Mini golem leve par le gardien pendant l'enigme. */
+    /** Mini golem raised by the guardian during the puzzle. */
     public static final DeferredHolder<EntityType<?>, EntityType<BarkGolem>> BARK_GOLEM = mob("bark_golem",
             EntityType.Builder.of(BarkGolem::new, MobCategory.MONSTER).sized(0.8f, 1.2f).noSave().clientTrackingRange(8),
             0x5A5064, 0x82F0E6, () -> monster(12, 0.3, 3));
-    /** Statue du temple cache ; jamais sauvegardee, {@code temple/Temple} la remet sur son socle. */
+    /** Statue of the hidden temple; never saved, {@code temple/Temple} puts it back on its base. */
     public static final DeferredHolder<EntityType<?>, EntityType<StoneWatcher>> STONE_WATCHER = mob("stone_watcher",
             EntityType.Builder.of(StoneWatcher::new, MobCategory.MONSTER).sized(1.2f, 2.3f).fireImmune().noSave().clientTrackingRange(8),
             0x4A4A5E, 0xFF8A3C, () -> monster(26, 0.24, 5).add(Attributes.ARMOR, 4).add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.STEP_HEIGHT, 1.1));
@@ -140,12 +139,12 @@ public final class RiftCreatures {
             () -> EntityType.Builder.<RootSpike>of(RootSpike::new, MobCategory.MISC).sized(0.9f, 1.8f).fireImmune().noSave().noSummon()
                     .clientTrackingRange(6).updateInterval(20).build("petrified_root_spike"));
 
-    /** Rocher lance par le gardien. */
+    /** Rock thrown by the guardian. */
     public static final DeferredHolder<EntityType<?>, EntityType<HurledStone>> HURLED_STONE = TYPES.register("hurled_stone",
             () -> EntityType.Builder.<HurledStone>of(HurledStone::new, MobCategory.MISC).sized(0.9f, 0.9f).fireImmune().noSave().noSummon()
                     .clientTrackingRange(6).updateInterval(5).build("hurled_stone"));
 
-    /** Crochet du grappin de faille (pas une creature, mais le registre d'entites est ici). */
+    /** Hook of the rift grapple (not a creature, but the entity registry is here). */
     public static final DeferredHolder<EntityType<?>, EntityType<fr.luc.therift.dimension.travel.RiftGrappleHook>> RIFT_GRAPPLE_HOOK =
             TYPES.register("rift_grapple_hook", () -> EntityType.Builder.<fr.luc.therift.dimension.travel.RiftGrappleHook>of(
                     fr.luc.therift.dimension.travel.RiftGrappleHook::new, MobCategory.MISC).sized(0.25f, 0.25f).noSave().noSummon()
@@ -157,7 +156,7 @@ public final class RiftCreatures {
 
     public static final DeferredItem<Item> RAW_GLEANER = food("raw_gleaner", 3, 0.3f);
     public static final DeferredItem<Item> COOKED_GLEANER = food("cooked_gleaner", 8, 0.8f);
-    /** Meme identifiant que la creature, comme la morue et la poule du jeu. */
+    /** Same identifier as the creature, like the game's cod and chicken. */
     public static final DeferredItem<Item> RAW_RIFT_FISH = food("rift_fish", 2, 0.1f);
     public static final DeferredItem<Item> COOKED_RIFT_FISH = food("cooked_rift_fish", 6, 0.7f);
     public static final DeferredItem<CloudEggItem> CLOUD_EGG = tab(ITEMS.register("cloud_egg",
@@ -223,14 +222,14 @@ public final class RiftCreatures {
     }
 
     /**
-     * Pas plus de {@code most} de cette espece a 64 blocs a la ronde. Seulement pour les apparitions au fil du temps : a la
-     * generation, sur un autre fil d'execution, on ne peut pas compter (le nombre vient alors du biome).
+     * No more than {@code most} of this species within 64 blocks. Only for spawns over time: during generation, on another
+     * thread, they cannot be counted (the number then comes from the biome).
      */
     private static boolean roomFor(EntityType<?> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, int most) {
         return reason != MobSpawnType.NATURAL || count(type, level, Vec3.atCenterOf(pos), 64) < most;
     }
 
-    /** Meme regle pour les volantes, qui vont et viennent : comptees autour du joueur le plus proche, aussi loin qu'il en apparait. */
+    /** Same rule for flyers, which come and go: counted around the nearest player, as far out as they spawn. */
     private static boolean roomInSky(EntityType<?> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, int most) {
         if (reason != MobSpawnType.NATURAL) {
             return true;
@@ -243,7 +242,7 @@ public final class RiftCreatures {
         return level.getLevel().getEntities(type, AABB.ofSize(around, range * 2, range * 2, range * 2), Entity::isAlive).size();
     }
 
-    /** Dans l'air, a {@code height} blocs au plus au-dessus d'une ile ; lucioles : surtout pendant la phase sombre. */
+    /** In the air, at most {@code height} blocks above an island; fireflies: mostly during the dark phase. */
     private static boolean inAir(EntityType<?> type, ServerLevelAccessor level, BlockPos pos, RandomSource random, int height) {
         if (!level.isEmptyBlock(pos) || !level.canSeeSky(pos)
                 || type == RIFT_FIREFLY.get() && RiftPulse.lit(level.getLevel()) && random.nextInt(12) != 0) {

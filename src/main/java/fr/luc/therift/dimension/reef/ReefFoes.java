@@ -26,27 +26,28 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Monstres du donjon (Luc, 30 decembre 2026 : « manque de creatures hostiles ») : places partout ou un joueur peut marcher, ils reviennent
- * quand personne n'est passe depuis {@link #RETURN}. Deux fois moins nombreux depuis le 31 decembre 2026 (Luc : « y en a trop maintenant »). Tires de la graine du site, sans toucher aux blocs : un donjon deja bati en profite.
+ * Monsters of the dungeon (Luc, 30 December 2026: "lacks hostile creatures"): places everywhere a player can walk, they come back when nobody has passed for
+ * {@link #RETURN}. Half as many since 31 December 2026 (Luc: "there are too many now"). Drawn from the site's seed, without touching the blocks: a dungeon
+ * already built benefits from them.
  */
 final class ReefFoes {
     static final ResourceLocation CRAB = TheRift.id("moss_crab"), JAR = TheRift.id("spitting_jar"), MORAY = TheRift.id("rift_moray"),
             SPEAR = TheRift.id("spear_fish"), URCHIN = TheRift.id("rolling_urchin");
     private static final String HOME = "therift_reef_home";
-    /** Ticks sans joueur a proximite avant qu'une place vide soit reprise. */
+    /** Ticks without a player nearby before an empty place is filled again. */
     private static final int RETURN = 24000, NEAR = 28, AWAY = 48;
 
     private ReefFoes() {
     }
 
-    // --- Places, sur le plan ---
+    // --- Places, on the plan ---
 
     private enum Zone { VILLAGE, GARDENS, CANALS, WHEELS, DROWNED, LEDGES, LAKE }
 
-    /** Nids de crabes, jarres et murenes de plus dans chaque zone, distance entre deux rencontres, groupes d'oursins, poissons-lances. */
+    /** Extra crab nests, jars and morays in each zone, distance between two encounters, groups of urchins, spear fish. */
     private static final int[][] SHARE = {{7, 8, 0, 20, 4, 0}, {3, 3, 0, 15, 2, 0}, {1, 2, 3, 12, 2, 0}, {1, 2, 3, 12, 2, 0}, {2, 0, 5, 10, 2, 6},
             {0, 4, 0, 18, 2, 0}, {3, 4, 0, 14, 2, 0}};
-    /** Poissons-lances du grand lac, tant qu'il en reste. */
+    /** Spear fish of the great lake, as long as there is some left. */
     private static final int LAKE_SPEARS = 7;
 
     static void place(ReefPlan plan, ReefWall fence, long seed) {
@@ -109,7 +110,7 @@ final class ReefFoes {
         spears(plan, random, LAKE_SPEARS, 14, used, BlockPos.betweenClosed(-r, ReefDungeon.FLOOR + 4, -r, r, ReefDungeon.WATER[0] - 3, r));
     }
 
-    /** En pleine eau, avec de quoi prendre son elan. */
+    /** In open water, with room to gather speed. */
     private static void spears(ReefPlan plan, Random random, int count, int far, List<BlockPos> used, Iterable<BlockPos> cells) {
         final List<BlockPos> free = new ArrayList<>();
         for (BlockPos p : cells) {
@@ -152,7 +153,7 @@ final class ReefFoes {
             return wing == 1 ? Zone.CANALS : wing == 2 ? Zone.WHEELS : Zone.DROWNED;
         }
         if (r < ReefDungeon.R) {
-            // ni le temple du milieu, ni les passages : le fond du lac et les corniches
+            // neither the temple in the middle nor the passages: the lake bottom and the ledges
             return p.getY() == ReefDungeon.FLOOR + 1 && r > ReefDungeon.HALL + 6 ? Zone.LAKE
                     : p.getY() > ReefDungeon.FLOOR + 9 && p.getY() < ReefDungeon.SURFACE - 8 && r > ReefDungeon.R - 8 ? Zone.LEDGES : null;
         }
@@ -162,7 +163,7 @@ final class ReefFoes {
         return ReefRelief.gardens(p.getX(), p.getZ()) <= 0 ? Zone.GARDENS : fence.at(p.getX(), p.getZ()) < -6 && r > ReefDungeon.R + 9 && p.getY() <= plan.ground(p.getX(), p.getZ()) + 1 ? Zone.VILLAGE : null;
     }
 
-    /** Hors des salles d'apprentissage, de leur porte et du puits de l'escalier. */
+    /** Outside the lesson rooms, their door and the stairwell. */
     private static boolean clear(ReefPlan plan, BlockPos p) {
         for (ReefPlan.Lesson l : plan.lessons) {
             if (l != null && (new AABB(Vec3.atLowerCornerOf(l.min()), Vec3.atLowerCornerOf(l.max())).inflate(5, 3, 5).contains(Vec3.atCenterOf(p)) || l.back().distSqr(p) < 49)) {
@@ -181,7 +182,7 @@ final class ReefFoes {
         return true;
     }
 
-    /** Trois blocs sur trois de plain-pied, et de quoi se tenir debout. */
+    /** Three blocks by three on one level, and room to stand. */
     private static boolean flat(Set<BlockPos> reached, ReefPlan plan, BlockPos p) {
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
@@ -208,7 +209,7 @@ final class ReefFoes {
         return c > ReefPlan.LAKE && plan.state(c).isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 
-    /** Toutes les cases ou l'on se tient en partant du village, portes ouvertes ; on nage dans l'eau. */
+    /** All the cells one can stand in starting from the village, doors open; one swims in water. */
     private static Set<BlockPos> walk(ReefPlan plan) {
         final Set<BlockPos> seen = new HashSet<>();
         final ArrayDeque<BlockPos> todo = new ArrayDeque<>();
@@ -244,7 +245,7 @@ final class ReefFoes {
         return seen;
     }
 
-    /** Pieds dans une case libre ou une marche basse, tete libre, appui dessous. */
+    /** Feet in a free cell or a low step, head free, support below. */
     private static boolean stands(ReefPlan plan, BlockPos p) {
         if (!open(plan, p.above())) {
             return false;
@@ -256,7 +257,7 @@ final class ReefFoes {
         return wet(plan, p) || plan.code(p.below()) > ReefPlan.LAKE && !open(plan, p.below());
     }
 
-    /** Dans les parois des bassins : trois blocs de roche derriere, deux d'eau devant (voir {@link RiftMoray#hole}). */
+    /** In the walls of the basins: three blocks of rock behind, two of water in front (see {@link RiftMoray#hole}). */
     private static void morays(ReefPlan plan, Zone zone, Random random, int count, List<BlockPos> used) {
         final var box = plan.wings[zone.ordinal() - 1];
         final List<BlockPos> holes = new ArrayList<>();
@@ -285,7 +286,7 @@ final class ReefFoes {
         return plan.code(p) == ReefPlan.ROCK || firm(plan, p);
     }
 
-    // --- En jeu ---
+    // --- In game ---
 
     static void tick(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
         if (state.defeated || level.getDifficulty() == Difficulty.PEACEFUL) {
@@ -298,7 +299,7 @@ final class ReefFoes {
             }
         }
         final long now = level.getGameTime();
-        // places retirees du plan depuis : leurs occupants s'en vont, meme dans un donjon deja bati
+        // places removed from the plan since: their occupants leave, even in a dungeon already built
         for (Vec3 p : players) {
             final Vec3 at = Vec3.atCenterOf(site.toWorld(BlockPos.containing(p)));
             level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(at, at).inflate(AWAY),
@@ -333,7 +334,7 @@ final class ReefFoes {
             ReefData.get(level).setDirty();
             if (last != null && !level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(pos).inflate(AWAY),
                     m -> m.isAlive() && m.getPersistentData().contains(HOME) && m.getPersistentData().getLong(HOME) == key).isEmpty()) {
-                return; // le precedent est toujours la
+                return; // the previous one is still there
             }
             final Entity made = ReefWorks.spawn(level, type, pos);
             if (made == null) {
@@ -346,7 +347,7 @@ final class ReefFoes {
         });
     }
 
-    /** Pas dans un mur bati depuis, ni sous le lac encore plein ; la murene, seulement dans l'eau. */
+    /** Not in a wall built since, nor under the lake still full; the moray, only in water. */
     private static boolean fits(ServerLevel level, BlockPos pos, ResourceLocation type) {
         final BlockState at = level.getBlockState(pos);
         if (type.equals(MORAY)) {

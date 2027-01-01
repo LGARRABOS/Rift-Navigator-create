@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Bout de tuyau ouvert de Create : il ne coule pas dans un donjon. */
+/** Open end of a Create pipe: it does not flow in a dungeon. */
 @Pseudo
 @Mixin(targets = "com.simibubi.create.content.fluids.OpenEndedPipe")
 abstract class CreatePipeMixin {

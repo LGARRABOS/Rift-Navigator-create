@@ -22,7 +22,7 @@ def bricks(th, seed):
                     if 0 <= x < 16:
                         c = col + r.normal(0, 4, 3) + (12 if y == y0 else (-10 if y == y0 + 2 else 0))
                         t[y, x] = rgba(np.clip(c, 0, 255).astype(int))
-    for _ in range(5):  # détail propre au thème
+    for _ in range(5):  # detail specific to the theme
         x, y = r.integers(0, 16, 2)
         t[y, x] = rgba(th["extra"]);
         if r.random() < .5: t[(y + 1) % 16, x] = rgba(th["extra"])
@@ -56,14 +56,14 @@ def mechanism(state):
     m = np.hypot(xx - 7.5, yy - 7.5)
     ring = (m < 6.2) & (m > 4.2)
     t[ring] = rgba(METAL)
-    for a in range(8):  # dents d'engrenage
+    for a in range(8):  # gear teeth
         ang = a * np.pi / 4; x = int(round(7.5 + 6.6 * np.cos(ang))); y = int(round(7.5 + 6.6 * np.sin(ang)))
         t[y, x] = rgba(METAL)
     core = m < 2.6
     if state == "casse":
         t[core] = rgba((40, 34, 48))
         for (x, y) in [(5, 3), (6, 4), (7, 5), (9, 10), (10, 11), (11, 12)]: t[y, x] = rgba((30, 24, 36))
-        t[ring & (xx > 9) & (yy < 7)] = rgba(STONE)  # morceau manquant
+        t[ring & (xx > 9) & (yy < 7)] = rgba(STONE)  # missing piece
     elif state == "repare":
         t[core] = rgba(BRASS); t[7:9, 7:9] = rgba((240, 210, 120))
     else:

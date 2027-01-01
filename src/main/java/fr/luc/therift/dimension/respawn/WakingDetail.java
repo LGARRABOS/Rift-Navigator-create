@@ -35,17 +35,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Terrain de la carte des eveils vu de pres (demande de Luc, 29 decembre 2026 : partout le meme detail que le village) : le dessus de chaque colonne de
- * blocs, sa matiere ({@link WakingMatter}) et sa hauteur. Releve en meme temps que {@link WakingChart}, commun au monde ; chacun ne reçoit que les tronçons
- * qu'il a vus, et seulement les carreaux que sa carte montre.
- * <p>
- * Un carreau = 128 x 128 blocs : un plan de matieres, puis un plan de hauteurs. Un fichier par feuille de 512 blocs, garde compresse en memoire.
- * Un endroit visite avant ce releve est relu dans les tronçons sauvegardes, hors du fil du serveur, la premiere fois qu'on le regarde.
+ * Terrain of the waking map seen up close (asked by Luc, 29 December 2026: the same detail everywhere as in the village): the top of each column of blocks,
+ * its material ({@link WakingMatter}) and its height. Surveyed at the same time as {@link WakingChart}, shared by the world; each player receives only the
+ * chunks they have seen, and only the tiles their map shows.
+ * <p> One tile = 128 x 128 blocks: a plane of materials, then a plane of heights. One file per 512-block sheet, kept compressed in memory. A place visited
+ * before this survey is read again from the saved chunks, off the server thread, the first time it is looked at.
  */
 public final class WakingDetail {
     public static final int PLATE = 128, AREA = PLATE * PLATE;
     private static final int CHUNKS = PLATE / 16, SIDE = WakingChart.SHEET * WakingChart.CELL / PLATE;
-    /** Carreaux envoyes par tick et par joueur ; carreaux relus sur le disque a la fois. */
+    /** Tiles sent per tick and per player; tiles read back from disk at once. */
     private static final int PER_TICK = 4, READING = 2;
     private static final Codec<PalettedContainer<BlockState>> STATES = PalettedContainer.codecRW(Block.BLOCK_STATE_REGISTRY, BlockState.CODEC,
             PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState());
@@ -55,12 +54,12 @@ public final class WakingDetail {
     private WakingDetail() {
     }
 
-    /** Une feuille : seize carreaux. */
+    /** A sheet: sixteen tiles. */
     private static final class Sheet extends SavedData {
         final byte[][] packed = new byte[SIDE * SIDE][];
-        /** Carreaux modifies depuis la derniere sauvegarde, non compresses. */
+        /** Tiles changed since the last save, uncompressed. */
         final Map<Integer, byte[]> open = new HashMap<>();
-        /** Un bit par tronçon : releves, et ceux qu'on a deja cherches sur le disque. */
+        /** One bit per chunk: surveyed, and those already looked for on disk. */
         final long[] known = new long[SIDE * SIDE], tried = new long[SIDE * SIDE];
 
         static Sheet get(ServerLevel level, int x, int z) {
@@ -78,7 +77,7 @@ public final class WakingDetail {
             }, null), "therift_waking_detail_" + x + "_" + z);
         }
 
-        /** Feuille qui contient ce carreau. */
+        /** Sheet containing this tile. */
         static Sheet of(ServerLevel level, long plate) {
             return get(level, Math.floorDiv(ChunkPos.getX(plate), SIDE), Math.floorDiv(ChunkPos.getZ(plate), SIDE));
         }
@@ -133,14 +132,14 @@ public final class WakingDetail {
         return WakingChart.inflate(packed, AREA * 2);
     }
 
-    /** Jamais 0, qui veut dire « rien ». */
+    /** Never 0, which means "nothing". */
     public static int print(byte[] raw) {
         final CRC32 crc = new CRC32();
         crc.update(raw);
         return (int) crc.getValue() | 1;
     }
 
-    // --- releve ------------------------------------------------------------------------------------------------------
+    // --- survey ------------------------------------------------------------------------------------------------------
 
     static boolean has(ServerLevel level, int chunkX, int chunkZ) {
         final Sheet sheet = Sheet.get(level, Math.floorDiv(chunkX, CHUNKS * SIDE), Math.floorDiv(chunkZ, CHUNKS * SIDE));
@@ -163,7 +162,7 @@ public final class WakingDetail {
         BlockState at(int column, int y);
     }
 
-    /** 256 matieres, puis 256 hauteurs. */
+    /** 256 materials, then 256 heights. */
     private static byte[] columns(ServerLevel level, IntFunction<Integer> top, Column blocks) {
         final byte[] out = new byte[512];
         final int bottom = level.getMinBuildHeight();
@@ -179,7 +178,7 @@ public final class WakingDetail {
         return out;
     }
 
-    /** D'apres un tronçon sauvegarde ; {@code null} s'il n'est pas fini. */
+    /** From a saved chunk; {@code null} if it is not finished. */
     @Nullable
     private static byte[] columns(ServerLevel level, CompoundTag tag) {
         final long[] heights = tag.getCompound("Heightmaps").getLongArray("WORLD_SURFACE");
@@ -200,7 +199,8 @@ public final class WakingDetail {
         });
     }
 
-    // --- envoi -------------------------------------------------------------------------------------------------------
+    // --- sending
+    // -------------------------------------------------------------------------------------------------------
 
     public static void asked(ServerPlayer player, WakingDetailPayload.Ask ask) {
         final ArrayDeque<WakingDetailPayload.Wanted> queue = ASKED.computeIfAbsent(player, key -> new ArrayDeque<>());
@@ -209,7 +209,7 @@ public final class WakingDetail {
         }
     }
 
-    /** A chaque tick. */
+    /** Every tick. */
     static void tick(ServerPlayer player) {
         final ArrayDeque<WakingDetailPayload.Wanted> queue = ASKED.get(player), behind = BEHIND.get(player);
         for (int i = 0; queue != null && i < PER_TICK && !queue.isEmpty(); i++) {
@@ -224,7 +224,7 @@ public final class WakingDetail {
         }
     }
 
-    /** Tronçons d'un carreau que ce joueur a vus. */
+    /** Chunks of a tile this player has seen. */
     private static long seen(ServerPlayer player, long plate) {
         final int px = ChunkPos.getX(plate), pz = ChunkPos.getZ(plate);
         final byte[] mask = player.getData(WakingStoneContent.SEEN).getCompound(player.level().dimension().location().toString())
@@ -276,7 +276,7 @@ public final class WakingDetail {
         }, player.server);
     }
 
-    /** Releve ce que ce joueur avait vu avant que la carte ait ce detail, puis le lui envoie. */
+    /** Surveys what this player had seen before the map had this detail, then sends it to them. */
     private static void read(ServerPlayer player, WakingDetailPayload.Wanted wanted) {
         final ServerLevel level = player.serverLevel();
         final long plate = wanted.plate(), missing = missing(level, player, plate);

@@ -25,14 +25,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Ermite des profondeurs, match retour dans la citerne : sa coquille est une cloche de bronze. Seules les quatre grandes cloches de la
- * salle l'assomment, quand il est pres d'elles. A 70 % la citerne se remplit ; sous 35 % il faut trois coups, et un tourbillon
- * emporte vers lui ceux qu'une colonne n'abrite pas. Ses attaques se decouvrent pendant le combat (choix de Luc).
+ * Deep Hermit, rematch in the cistern: its shell is a bronze bell. Only the four great bells of the room stun it, when it is near
+ * them. At 70% the cistern fills; below 35% it takes three strikes, and a whirlpool sweeps towards it those no column shelters. Its
+ * attacks are discovered during the fight (Luc's choice).
  */
 public final class DeepHermit extends HermitBoss {
     private static final float[] ENDS = {0.7f, 0.35f};
     private static final float SHELL = 0.1f;
-    /** Portee d'une cloche, duree de l'etourdissement ; en derniere phase, trois coups et plus longtemps. */
+    /** Range of a bell, length of the stun; in the last phase, three strikes and longer. */
     private static final double HEARS = 17;
     private static final int STUN = 120, LONG_STUN = 160, RINGS = 3, DEPTH = 6;
     private static final double WAVE = 0.55;
@@ -63,7 +63,7 @@ public final class DeepHermit extends HermitBoss {
         };
     }
 
-    /** Une grande cloche sonne a cet endroit. */
+    /** A great bell rings at this spot. */
     public void rung(Vec3 at) {
         if (!(level() instanceof ServerLevel server) || opening() <= 0 || action() == Action.STUNNED || stageOver()) {
             return;
@@ -73,7 +73,7 @@ public final class DeepHermit extends HermitBoss {
             return;
         }
         if (stage() == 3 && ++rings < RINGS) {
-            // il chancelle, sans s'arreter
+            // it staggers, without stopping
             sound(SoundContent.GUARDIAN_SHIELD_HIT, 3f, 0.6f + rings * 0.15f);
             splash(server, ParticleTypes.CRIT, position().add(0, 9, 0), 4, 40);
             return;
@@ -178,9 +178,9 @@ public final class DeepHermit extends HermitBoss {
         act(Action.IDLE);
     }
 
-    // --- Attaques ---
+    // --- Attacks ---
 
-    /** Un nuage d'encre : aveugle et ronge tant qu'on y reste. */
+    /** A cloud of ink: blinds and gnaws as long as one stays in it. */
     private void ink(ServerLevel server, @Nullable Player target) {
         face(target, left > 16 ? 6 : 0);
         if (left == 44 && target != null) {
@@ -202,7 +202,7 @@ public final class DeepHermit extends HermitBoss {
         }
     }
 
-    /** Anneaux qui courent au sol : on les saute. */
+    /** Rings running along the ground: jump over them. */
     private void ripple(ServerLevel server, List<Player> players) {
         if (waves.isEmpty()) {
             return;
@@ -223,7 +223,7 @@ public final class DeepHermit extends HermitBoss {
         }
     }
 
-    /** Il gonfle, puis souffle toute la salle : une colonne abrite. */
+    /** It swells, then blasts the whole room: a column shelters. */
     private void swell(ServerLevel server, List<Player> players) {
         if (left == 108) {
             zones(server).arena(88, shade(chest()));
@@ -252,7 +252,7 @@ public final class DeepHermit extends HermitBoss {
         return new Vec3(getX(), home.y + 4, getZ());
     }
 
-    /** Une bulle souleve chaque joueur qui reste sur place, puis eclate. */
+    /** A bubble lifts each player who stays in place, then bursts. */
     private void bubbles(ServerLevel server, List<Player> players) {
         if (left != 58 && left != 38 && left != 18) {
             return;
@@ -276,7 +276,7 @@ public final class DeepHermit extends HermitBoss {
         }
     }
 
-    /** Des perles tombent du plafond, dont une sur chaque joueur. */
+    /** Pearls fall from the ceiling, one of them on each player. */
     private void pearls(ServerLevel server, List<Player> players) {
         if (left % 12 != 6 || left < 16) {
             return;
@@ -310,7 +310,7 @@ public final class DeepHermit extends HermitBoss {
         });
     }
 
-    /** Le tourbillon attire vers lui tous ceux qu'une colonne n'abrite pas ; il finit par un grand coup autour de lui. */
+    /** The whirlpool draws towards it all those no column shelters; it ends with a great blow around it. */
     private void maelstrom(ServerLevel server, List<Player> players) {
         if (left == 198) {
             sound(SoundContent.LAKE_DRAIN, 5f, 0.6f);
@@ -343,7 +343,7 @@ public final class DeepHermit extends HermitBoss {
         }
     }
 
-    /** L'eau rejoint peu a peu la hauteur voulue par la phase. */
+    /** The water gradually reaches the height set by the phase. */
     private void water(ServerLevel server) {
         final ReefSite site = arena();
         if (site == null || depth == wanted || tickCount % 40 != 0) {
@@ -359,6 +359,6 @@ public final class DeepHermit extends HermitBoss {
 
     @Override
     protected void fallen(ServerLevel server, List<ServerPlayer> fighters) {
-        // le butin est dans les coffres, un par combattant
+        // the loot is in the chests, one per fighter
     }
 }

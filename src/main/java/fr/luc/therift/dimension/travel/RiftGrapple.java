@@ -32,19 +32,20 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Grappin de faille, porte au bras (Curios) ou tenu en main : un crochet part droit devant ({@link RiftGrappleHook}) ; s'il touche un bloc, le joueur est
- * tire jusqu'a lui et y reste suspendu. Tirer encore ou s'accroupir le lache, sauter le lache avec un elan.
- * <p>
- * Comme pour le planeur, le mouvement est calcule par le client du joueur ({@code client/GrappleClient}), et l'etat est un
- * modificateur de gravite (x 0) pose par le serveur : personne n'est expulse pour vol.
+ * Rift grapple, worn on the arm (Curios) or held in hand: a hook flies straight ahead ({@link RiftGrappleHook}); if it hits a block, the player is pulled
+ * to it and stays hanging there. Firing again or sneaking releases it, jumping releases it with momentum.
+ * <p> As for the glider, the movement is computed by the player's client ({@code client/GrappleClient}), and the state is a gravity modifier (x 0) set by
+ * the server: nobody is kicked for flying.
  */
 public final class RiftGrapple extends Item {
     private static final ResourceLocation ID = TheRift.id("rift_grapple");
     private static final AttributeModifier WEIGHTLESS =
             new AttributeModifier(ID, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-    /** Grappin porte dans un emplacement d'un autre mod, ou vide. Branche par la compat Curios. */
+    /** Grapple worn in a slot of another mod, or empty. Connected by the Curios compat. */
     public static Function<LivingEntity, ItemStack> extraSlot = entity -> ItemStack.EMPTY;
-    /** Clic droit chez le client du joueur : avance le bras, puis envoie {@code GrapplePayload}. Branche par le client. */
+    /**
+     * Right click on the player's client: extends the arm, then sends {@code GrapplePayload}. Connected by the client.
+     */
     public static Runnable trigger = () -> { };
 
     public RiftGrapple(Properties properties) {
@@ -63,17 +64,18 @@ public final class RiftGrapple extends Item {
         return InteractionResultHolder.consume(stack);
     }
 
-    /** Rien n'empeche-t-il de tirer ? (client et serveur) */
+    /** Does nothing prevent firing? (client and server) */
     public static boolean canFire(Player player) {
         return !stack(player).isEmpty() && player.isAlive() && !player.isSpectator() && !player.isPassenger()
                 && !player.isFallFlying() && !player.isSleeping() && !NoFlight.held(player) && !RiftVoice.frozen(player);
     }
 
-    /** Le client du joueur tire ou lache le grappin ; le serveur verifie seulement qu'il le peut. */
+    /** The player's client fires or releases the grapple; the server only checks that it may. */
     public static void set(ServerPlayer player, boolean fire) {
         final RiftGrappleHook out = RiftGrappleHook.of(player);
         if (fire && BiomeGaze.settling(player)) {
-            // tir parti avant que le client sache qu'il a ete depose ailleurs : il l'arracherait a l'endroit sur, ecran cache
+            // shot fired before the client knew it had been set down elsewhere: it would tear the player away from the
+            // safe place, screen hidden
             return;
         }
         if (!fire && out != null) {
@@ -86,7 +88,7 @@ public final class RiftGrapple extends Item {
         }
     }
 
-    /** Dans un donjon, le grappin s'eteint : le bras se leve, quelques etincelles, une note fausse et la plaque des donjons. */
+    /** In a dungeon, the grapple goes out: the arm rises, a few sparks, a false note and the dungeon plaque. */
     static void fizzle(ServerPlayer player) {
         final Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.9)).add(0, -0.3, 0);
         player.serverLevel().sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 8, 0.08, 0.08, 0.08, 0.01);
@@ -95,7 +97,7 @@ public final class RiftGrapple extends Item {
         NoticePayload.show(player, "grapple_dungeon");
     }
 
-    /** Main qui tient un grappin, ou null. */
+    /** Hand holding a grapple, or null. */
     @Nullable
     public static InteractionHand held(LivingEntity entity) {
         return entity.getMainHandItem().is(ItemContent.RIFT_GRAPPLE.get()) ? InteractionHand.MAIN_HAND
@@ -106,12 +108,12 @@ public final class RiftGrapple extends Item {
         return held(entity) != null;
     }
 
-    /** Grappin porte par cette entite, ou vide. */
+    /** Grapple worn by this entity, or empty. */
     public static ItemStack worn(LivingEntity entity) {
         return extraSlot.apply(entity);
     }
 
-    /** Grappin dont ce joueur se sert : celui qu'il tient, sinon celui qu'il porte. */
+    /** Grapple this player uses: the one they hold, otherwise the one they wear. */
     static ItemStack stack(LivingEntity entity) {
         final InteractionHand hand = held(entity);
         return hand == null ? worn(entity) : entity.getItemInHand(hand);
@@ -126,7 +128,7 @@ public final class RiftGrapple extends Item {
         }
     }
 
-    /** Le grappin tire-t-il cette entite ? D'apres le serveur, connu de tous les clients. */
+    /** Is the grapple pulling this entity? According to the server, known to all clients. */
     public static boolean pulled(LivingEntity entity) {
         final AttributeInstance gravity = entity.getAttribute(Attributes.GRAVITY);
         return gravity != null && gravity.hasModifier(ID);

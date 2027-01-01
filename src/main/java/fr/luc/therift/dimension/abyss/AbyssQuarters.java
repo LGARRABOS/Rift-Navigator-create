@@ -8,8 +8,8 @@ import fr.luc.therift.dimension.abyss.AbyssBuild.Room;
 import fr.luc.therift.dimension.abyss.AbyssBuild.Shape;
 
 /**
- * Acte 1 : quatre quartiers de huit salles autour du puits, un par gradin. Le bati seulement : la place de chaque epreuve est faite, rien
- * ne bouge encore. A l'ouest les failles jumelles et, dessous, le rayon ; a l'est le regard et, dessous, les chemins vus.
+ * Act 1: four quarters of eight rooms around the well, one per tier. Structure only: room is made for each trial, nothing moves yet. To
+ * the west the twin rifts and, below, the beam; to the east the gaze and, below, the seen paths.
  */
 final class AbyssQuarters {
     private static final int W = 5;
@@ -41,7 +41,7 @@ final class AbyssQuarters {
         seenPaths();
     }
 
-    // ------------------------------------------------------------------ les failles jumelles (premier gradin, ouest)
+    // ------------------------------------------------------------------ the twin rifts (first tier, west)
     private void rifts() {
         final int y = 108;
         final Room a = room("rift_fold", "Couloir plié", "Folded Hall", -146, y, 0, 15, 13, 11, Shape.OCTAGON, 1, 0, this::fold);
@@ -60,7 +60,7 @@ final class AbyssQuarters {
     }
 
     private void fold(Room r) {
-        // deux moities de couloir separees par un mur plein : on ne passe que par les failles
+        // two halves of a corridor separated by a solid wall: the rifts are the only way through
         b.screen(r, 1, 2, 99, 0, 0);
         b.wallRift(r, b.angle(r, 128), 1, 2.2, 6);
         final int[] p = b.at(r, 6, 7);
@@ -69,7 +69,7 @@ final class AbyssQuarters {
             final int[] q = b.at(r, -4, s == 0 ? 20 : s);
             b.column(q[0], r.y + 1, q[1], r.y + 6, ABYSS);
         }
-        // une fenetre dans le mur : on voit la suite avant de comprendre comment y aller
+        // a window in the wall: you see what comes next before understanding how to get there
         for (int s = -2; s <= 2; s++) {
             for (int t = 1; t <= 2; t++) {
                 final int[] q = b.at(r, t, s);
@@ -88,7 +88,7 @@ final class AbyssQuarters {
             b.put((int) Math.round(r.x + 7.4 * Math.cos(t)), r.y + 1, (int) Math.round(r.z + 7.4 * Math.sin(t)), i % 3 == 0 ? "abyss_dungeon_brick_wall" : null);
         }
         b.wallRift(r, b.angle(r, 40), 6, 1.8, 5);
-        // corniche a atteindre avec l'elan de la chute
+        // ledge to reach with the momentum of the fall
         for (int s = -5; s <= 5; s++) {
             for (int f = 11; f <= 16; f++) {
                 final int[] q = b.at(r, f, s - 10);
@@ -123,7 +123,7 @@ final class AbyssQuarters {
     }
 
     private void boulder(Room r) {
-        // rampe ou le rocher prend son elan, faille au bout, mur a briser de l'autre cote
+        // ramp where the boulder gathers speed, rift at the end, wall to break on the other side
         for (int f = -12; f <= 4; f++) {
             final int up = f < -8 ? 4 : Math.max(0, 4 - (f + 8) / 2);
             for (int s = -10; s <= -5; s++) {
@@ -141,7 +141,7 @@ final class AbyssQuarters {
         b.rift(q[0], r.y + 1, q[1], r.ex, r.ez, 2.4, 6, ABYSS);
         final int[] p = b.at(r, 2, 7);
         b.rift(p[0], r.y + 1, p[1], r.ex, r.ez, 2.4, 6, ABYSS);
-        // mur fissure et sa niche
+        // cracked wall and its niche
         for (int s = 3; s <= 11; s++) {
             for (int k = 1; k <= 7; k++) {
                 final int[] w = b.at(r, 11, s);
@@ -153,7 +153,7 @@ final class AbyssQuarters {
     }
 
     private void endless(Room r) {
-        // vis autour d'un noyau : une faille en bas, une faille en haut, meme marche
+        // spiral around a core: a rift at the bottom, a rift at the top, same step
         b.bigColumn(r.x, r.y + 1, r.z, r.y + 17, 2.3, ABYSS);
         final double start = Math.atan2(r.ez, r.ex) + 0.6;
         for (int i = 0; i < 150; i++) {
@@ -219,7 +219,7 @@ final class AbyssQuarters {
         b.floorRift(r.x, r.y, r.z - 3, 2);
     }
 
-    /** Petite grotte : un coffre, des cristaux, un peu de mousse. */
+    /** Small cave: a chest, crystals, a little moss. */
     private void cache(Room r, String loot) {
         b.patches(r, 0.45, 61, "veined_abyss_moss");
         final int[] q = b.at(r, 3, 0);
@@ -232,7 +232,7 @@ final class AbyssQuarters {
         b.scatter(r, 0.12, 62, "black_fern", "red_bulb");
     }
 
-    // ------------------------------------------------------------------ le regard (deuxieme gradin, est)
+    // ------------------------------------------------------------------ the gaze (second tier, east)
     private void gaze() {
         final int y = 97;
         final Room a = room("gaze_lid", "Paupière lente", "Slow Eyelid", 146, y, 0, 15, 14, 13, Shape.ROUND, -1, 0, this::slowLid);
@@ -258,7 +258,7 @@ final class AbyssQuarters {
         }
     }
 
-    /** Muret d'abri : on s'y cache d'un regard venu du fond. */
+    /** Low shelter wall: you hide behind it from a gaze coming from the back. */
     private void shelter(Room r, int f, int s0, int s1, int height) {
         for (int s = s0; s <= s1; s++) {
             final int[] q = b.at(r, f, s);
@@ -299,7 +299,7 @@ final class AbyssQuarters {
             final int f = (int) Math.round(-x * r.ex - z * r.ez);
             return f > -11 && x * r.ez - z * r.ex < 9;
         });
-        // carreaux fissures portes par de fines colonnes
+        // cracked tiles carried by thin columns
         for (int f = -9; f <= 8; f += 4) {
             for (int s = -9; s <= 9; s += 4) {
                 if (b.rnd(f, 5, s) < 0.16) {
@@ -317,7 +317,7 @@ final class AbyssQuarters {
     }
 
     private void statue(Room r) {
-        // colosse assis, un oeil a la place du visage
+        // seated colossus, an eye in place of its face
         final int f = 8;
         b.box(r, f - 4, -5, 1, f + 5, 5, 2, "smooth_abyss_dungeon_stone");
         b.box(r, f - 1, -3, 3, f + 4, 3, 5, "abyss_dungeon_tiles");
@@ -339,7 +339,7 @@ final class AbyssQuarters {
     }
 
     private void shield(Room r) {
-        // allee creusee d'un rail : le bloc a pousser protege du regard
+        // aisle with a rail dug in it: the block to push shields you from the gaze
         for (int f = -13; f <= 13; f++) {
             for (int s = -2; s <= 2; s++) {
                 final int[] q = b.at(r, f, s);
@@ -378,7 +378,7 @@ final class AbyssQuarters {
                 b.box(x - 1, r.y + 3, z - 1, x + 1, r.y + 3 + i / 2, z, "cracked_abyss_dungeon_bricks");
             }
         }
-        // traces de griffes au sol
+        // claw marks on the floor
         for (int i = 0; i < 5; i++) {
             final int[] o = b.at(r, -6 + i * 3, -3 + i % 3 * 3);
             for (int s = 0; s < 3; s++) {
@@ -392,7 +392,7 @@ final class AbyssQuarters {
         b.stop("gaze_prowler", "Regard : le grand rôdeur", "The Gaze: the Great Prowler", r.x, r.y + 1, r.z - 14, r.x, r.z);
     }
 
-    // ------------------------------------------------------------------ le rayon (troisieme gradin, ouest)
+    // ------------------------------------------------------------------ the beam (third tier, west)
     private void beam() {
         final int y = 84;
         final Room a = room("beam_crust", "Première croûte", "First Crust", -118, y, 0, 14, 13, 11, Shape.OCTAGON, 1, 0, this::firstCrust);
@@ -471,7 +471,7 @@ final class AbyssQuarters {
     }
 
     private void lightWell(Room r) {
-        // l'oeil du milieu regarde quatre foyers
+        // the eye in the middle looks at four hearths
         for (int k = 1; k <= 3; k++) {
             b.disc(r.x, r.y + k, r.z, 4.6 - k, k == 3 ? "smooth_abyss_dungeon_stone" : "abyss_dungeon_tiles");
         }
@@ -503,7 +503,7 @@ final class AbyssQuarters {
     }
 
     private void highTiers(Room r) {
-        // deux etages de corniches, un escalier, la croute au plafond
+        // two levels of ledges, a staircase, the crust on the ceiling
         for (int up = 5; up <= 10; up += 5) {
             for (int x = r.x - r.rx; x <= r.x + r.rx; x++) {
                 for (int z = r.z - r.rz; z <= r.z + r.rz; z++) {
@@ -551,7 +551,7 @@ final class AbyssQuarters {
             final int z = (int) Math.round(r.z + Math.sin(a) * 9.6);
             b.pedestal(x, r.y + 1, z, ABYSS, i % 2 == 0 ? "abyss_dungeon_lamp" : "abyss_dungeon_brick_wall");
         }
-        // marches pour ressortir du bassin
+        // steps to climb back out of the pool
         for (int i = 0; i < 4; i++) {
             final double a = Math.toRadians(i * 90);
             for (int k = 0; k < 2; k++) {
@@ -571,7 +571,7 @@ final class AbyssQuarters {
         b.stop("beam_jelly", "Rayon : la grande méduse", "The Beam: the Great Jelly", r.x, r.y + 1, r.z - 14, r.x, r.z);
     }
 
-    // ------------------------------------------------------------------ les chemins vus (fond du puits, est)
+    // ------------------------------------------------------------------ the seen paths (bottom of the well, east)
     private void seenPaths() {
         final int y = 77;
         final Room a = room("path_small", "Petit pont", "Small Bridge", 104, y, 0, 14, 13, 11, Shape.ROUND, -1, 0, this::smallBridge);
@@ -591,7 +591,7 @@ final class AbyssQuarters {
         b.path(3, 4, ABYSS, s.x - 5, y, -24, 118, y, -28, 113, y, -34);
     }
 
-    /** Fosse sur toute la largeur entre deux berges. */
+    /** Pit across the whole width between two banks. */
     private void chasm(Room r, int from, int to, int depth) {
         b.pit(r, depth, "abyss_eye_pupil", (x, z) -> {
             final double f = -x * r.ex - z * r.ez;
@@ -636,7 +636,7 @@ final class AbyssQuarters {
         chasm(r, -12, 12, 9);
         walkway(r, -11, -1, 11, 1, 0);
         bridgeHead(r, -13, 0);
-        // l'oeil dans le dos : le mur de l'entree regarde
+        // the eye in your back: the entrance wall is watching
         b.wallEye(r, b.angle(r, 152), 7, 2.6, 0.9);
         b.wallEye(r, b.angle(r, 0), 7, 3, 0);
     }

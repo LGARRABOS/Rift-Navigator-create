@@ -1,6 +1,6 @@
 #!/bin/bash
-# Dessine le donjon de l'abime hors du jeu et ecrit des images : bash tools/abyss/voir.sh <dossier de sortie> <liste de vues> [graine]
-# Java 21 seulement. Le controle (trous, salles superposees, couloirs, acces a pied) s'affiche a chaque fois.
+# Draws the abyss dungeon outside the game and writes images: bash tools/abyss/voir.sh <output folder> <list of views> [seed]
+# Java 21 only. The check (holes, overlapping rooms, corridors, access on foot) is printed every time.
 cd "$(dirname "$0")/../.."; S=src/main/java/fr/luc/therift/dimension/abyss; O=$(mktemp -d)
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS
 mkdir -p "$1"

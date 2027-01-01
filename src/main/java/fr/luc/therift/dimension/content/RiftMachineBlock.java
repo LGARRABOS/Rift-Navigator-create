@@ -25,10 +25,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 
 /**
- * Machine du Rift Create (modeles du fil Blockbench, face au nord), tournee vers le joueur a la pose. Les parties animees
- * (roues, tete, fouet, hologramme) sont dessinees par {@code dimension/client/MachineRenderer}. Variantes :
- * {@link Condenser} (etat en panne), {@link Battery} (jauge 0 a 4) et {@link Drill} (six directions). Le fonctionnement est
- * dans {@code dimension/machine}, branche par {@link MachineBehavior}.
+ * Machine of Rift Create (models of the Blockbench thread, facing north), turned towards the player when placed. The
+ * animated parts (wheels, head, whisk, hologram) are drawn by {@code dimension/client/MachineRenderer}. Variants: {@link
+ * Condenser} (broken state), {@link Battery} (gauge 0 to 4) and {@link Drill} (six directions). How it works is in {@code
+ * dimension/machine}, plugged in by {@link MachineBehavior}.
  */
 public class RiftMachineBlock extends HorizontalDirectionalBlock implements MachineBehavior {
     public RiftMachineBlock(Properties properties) {
@@ -69,7 +69,7 @@ public class RiftMachineBlock extends HorizontalDirectionalBlock implements Mach
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        // seau : remplit ou vide la cuve du melangeur
+        // bucket: fills or empties the mixer's tank
         if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine && machine.tank() != null
                 && FluidUtil.getFluidHandler(stack).isPresent()) {
             if (!level.isClientSide) {
@@ -80,7 +80,7 @@ public class RiftMachineBlock extends HorizontalDirectionalBlock implements Mach
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
     }
 
-    /** Condensateur de faille : {@code broken} pour celui de l'entrepot du village, a reparer. */
+    /** Rift condenser: {@code broken} for the one in the village warehouse, to be repaired. */
     public static class Condenser extends RiftMachineBlock {
         public static final BooleanProperty BROKEN = BooleanProperty.create("broken");
 
@@ -116,7 +116,7 @@ public class RiftMachineBlock extends HorizontalDirectionalBlock implements Mach
         }
     }
 
-    /** Batterie de faille : jauge de 0 (vide) a 4 (pleine). */
+    /** Rift battery: gauge from 0 (empty) to 4 (full). */
     public static class Battery extends RiftMachineBlock {
         public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 4);
 
@@ -140,7 +140,7 @@ public class RiftMachineBlock extends HorizontalDirectionalBlock implements Mach
         }
     }
 
-    /** Foreuse : tournee dans les six directions (le foret pointe vers l'avant). */
+    /** Drill: turned in all six directions (the bit points forwards). */
     public static class Drill extends net.minecraft.world.level.block.DirectionalBlock implements MachineBehavior {
         public Drill(Properties properties) {
             super(properties);

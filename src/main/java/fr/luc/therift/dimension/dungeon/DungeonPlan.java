@@ -10,9 +10,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Donjon entier dessine en memoire, en coordonnees locales (voir {@link DungeonSite}) : chaque tronçon n'en recopie que sa
- * part ({@link DungeonStructure}), et la protection des murs s'en sert pour reconnaitre les blocs d'origine. Case 0 : pas
- * touchee ; {@link #SHELL} : roche de la coque, posee seulement la ou il y a du vide ou de l'eau.
+ * Whole dungeon drawn in memory, in local coordinates (see {@link DungeonSite}): each chunk copies only its share ({@link
+ * DungeonStructure}), and the wall protection uses it to recognise the original blocks. Cell 0: not touched; {@link
+ * #SHELL}: shell rock, placed only where there is void or water.
  */
 public final class DungeonPlan {
     public static final int MIN = -20, SIZE = 240, MIN_Y = -8, SIZE_Y = 150;
@@ -23,17 +23,17 @@ public final class DungeonPlan {
             Blocks.VOID_AIR.defaultBlockState(), Blocks.AIR.defaultBlockState()));
     private final Map<BlockState, Short> index = new HashMap<>(Map.of(Blocks.AIR.defaultBlockState(), AIR));
 
-    /** Coffres et leur table de butin, generateurs et leur creature (coordonnees locales). */
+    /** Chests and their loot table, spawners and their creature (local coordinates). */
     public final Map<BlockPos, ResourceLocation> chests = new HashMap<>();
     public final Map<BlockPos, ResourceLocation> generators = new HashMap<>();
 
-    /** Lampes a l'entree des quartiers. */
+    /** Lamps at the entrance of the quarters. */
     public final List<BlockPos> entrances = new ArrayList<>();
-    /** Leviers et leur quartier ; cases qui changent avec l'avancement ({@link DungeonHeart}) ; atelier de la forge. */
+    /** Levers and their quarter; cells that change with the progress ({@link DungeonHeart}); forge workshop. */
     public final Map<BlockPos, Integer> levers = new HashMap<>();
     public final java.util.Set<BlockPos> dynamic = new java.util.HashSet<>();
     public BlockPos forge;
-    /** Table d'enchantement des archives, milieu du gisant des cryptes, filons de la mine : pour apres la victoire. */
+    /** Enchanting table of the archives, middle of the crypts' effigy, veins of the mine: for after the victory. */
     public BlockPos library, tomb;
     public final java.util.Set<BlockPos> veins = new java.util.HashSet<>();
 
@@ -74,14 +74,14 @@ public final class DungeonPlan {
         }
     }
 
-    /** Roche a poser seulement s'il y a du vide ou de l'eau, sur une case libre. */
+    /** Rock to place only if there is void or water, on a free cell. */
     void rock(int x, int y, int z) {
         if (inside(x, y, z) && !touched(x, y, z)) {
             cells[at(x, y, z)] = SHELL;
         }
     }
 
-    /** Coque de roche de trois blocs autour de tout ce qui est enterre : ni grotte ni vide contre les salles. */
+    /** Three-block rock shell around everything buried: no cave or void against the rooms. */
     void addShell(int below) {
         for (int pass = 0; pass < 3; pass++) {
             final short mark = (short) (Short.MAX_VALUE - pass);

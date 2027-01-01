@@ -15,24 +15,24 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
- * Brouillard par biome dans The Rift : epais dans l'abime, brume dans la foret petrifiee, normal ailleurs. La distance
- * glisse en une seconde environ vers la cible du biome sous la camera, pour ne pas sauter en passant d'un biome a l'autre.
+ * Fog per biome in The Rift: thick in the abyss, mist in the petrified forest, normal elsewhere. The distance slides in
+ * about a second towards the target of the biome under the camera, so as not to jump when going from one biome to another.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftFog {
-    /** Facteurs actuels de la distance lointaine et proche du brouillard (1 = brouillard vanilla). */
+    /** Current factors of the far and near fog distance (1 = vanilla fog). */
     private static float current = 1f, currentNear = 1f;
 
-    /** Part de la brume de la foret et de celle de l'abime, de 0 a 1 : elles glissent avec la distance, pour les voiles du ciel (voir RiftSky). */
+    /** Share of the forest's mist and of the abyss's, from 0 to 1: they slide with the distance, for the sky veils (see RiftSky). */
     static float forest, abyss;
 
-    /** Couleur du brouillard au plus noir de la phase sombre : celle du bas de la voute (voir RiftSky). */
+    /** Fog colour at the darkest of the dark phase: that of the bottom of the dome (see RiftSky). */
     private static final float NIGHT_R = 0.060f, NIGHT_G = 0.030f, NIGHT_B = 0.090f;
 
-    /** Part de la vue retiree a partir de laquelle notre brouillard remplace entierement celui d'un autre mod (voir SteadyFog) : un peu moins que la nuit seule. */
+    /** Share of the view removed from which our fog completely replaces another mod's (see SteadyFog): a little less than the night alone. */
     private static final float FULL_CLAIM = 0.29f;
 
-    /** Vitesse du glissement, par seconde : comptee en temps et non en images, sinon un PC lent garde le brouillard bien apres la nuit ou la tempete. */
+    /** Sliding speed, per second: counted in time and not in frames, otherwise a slow PC keeps the fog long after the night or the storm. */
     private static final float GLIDE = 2.4f;
     private static long lastTime;
 
@@ -40,8 +40,8 @@ public final class RiftFog {
     }
 
     /**
-     * Phase sombre : Minecraft melange au brouillard la couleur de ciel du biome, qui, elle, ne s'assombrit pas ; les iles
-     * lointaines devenaient des silhouettes claires sur un ciel presque noir. Le brouillard prend la couleur du ciel de nuit.
+     * Dark phase: Minecraft mixes the biome's sky colour into the fog, and that one does not darken; distant islands became
+     * light silhouettes on an almost black sky. The fog takes the colour of the night sky.
      */
     @SubscribeEvent
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
@@ -53,14 +53,14 @@ public final class RiftFog {
         final float reefs = ReefLight.amount((float) event.getPartialTick(), RiftSky.felt(mc.level, (float) event.getPartialTick()));
         if (reefs > 0f && mc.player != null && !mc.player.hasEffect(MobEffects.BLINDNESS) && !mc.player.hasEffect(MobEffects.DARKNESS)
                 && mc.level.getSkyFlashTime() <= 0) {
-            // pas sous terre : le brouillard d'une grotte reste sombre
+            // not underground: the fog of a cave stays dark
             final float open = reefs * RiftStormClient.openSky((float) event.getPartialTick());
             event.setRed(ReefLight.fog(0, event.getRed(), open));
             event.setGreen(ReefLight.fog(1, event.getGreen(), open));
             event.setBlue(ReefLight.fog(2, event.getBlue(), open));
         }
         final float dark = RiftSky.pulse(mc.level, (float) event.getPartialTick());
-        // jamais plus clair qu'avant : cecite et obscurite restent noires
+        // never lighter than before: blindness and darkness stay black
         event.setRed(Mth.lerp(dark, event.getRed(), Math.min(event.getRed(), NIGHT_R)));
         event.setGreen(Mth.lerp(dark, event.getGreen(), Math.min(event.getGreen(), NIGHT_G)));
         event.setBlue(Mth.lerp(dark, event.getBlue(), Math.min(event.getBlue(), NIGHT_B)));
@@ -82,11 +82,11 @@ public final class RiftFog {
             far = 0.35f;
             near = 0.05f;
         }
-        // tempete de faille : brouillard bien plus court, sauf sous terre
+        // rift storm: much shorter fog, except underground
         final float storm = RiftStormClient.felt(mc.level, (float) event.getPartialTick());
         far *= 1f - 0.75f * storm;
         near *= 1f - 0.9f * storm;
-        // phase sombre : brouillard un peu plus proche (sa couleur assombrie dans RiftSky)
+        // dark phase: fog a little closer (its colour darkened in RiftSky)
         final float dark = RiftSky.felt(mc.level, (float) event.getPartialTick());
         far *= 1f - 0.35f * dark;
         near *= 1f - 0.5f * dark;

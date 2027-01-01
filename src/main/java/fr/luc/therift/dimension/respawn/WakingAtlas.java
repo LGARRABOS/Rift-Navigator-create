@@ -31,14 +31,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Pierres d'eveil que chaque joueur connait, pour sa carte ({@link WakingMapItem} ; demande de Luc, 29 decembre 2026). Celles du jeu se
- * decouvrent en passant a cote, sans les toucher, comme celles des autres joueurs (demande de Luc) ; les siennes sont connues des la pose.
- * <p>
- * Cle d'une pierre : son nom de lieu ({@code WakingStones.Place}) pour celles du jeu, qui peuvent changer de place, ou {@code @} et sa position
- * pour celles des joueurs.
+ * Waking stones each player knows, for their map ({@link WakingMapItem}; asked by Luc, 29 December 2026). The game's are discovered by passing
+ * near them, without touching, like those of other players (asked by Luc); one's own are known as soon as they are placed.
+ * <p> Key of a stone: its place name ({@code WakingStones.Place}) for the game's, which may move, or {@code @} and its position for players'.
  */
 public final class WakingAtlas {
-    /** De la, une pierre visible est decouverte ; de tout pres, meme si quelque chose la cache. */
+    /** From there, a visible stone is discovered; from very near, even if something hides it. */
     private static final double SEEN = 24, BESIDE = 8;
     static final int NAME_LENGTH = 32;
     private static final char MADE = '@';
@@ -46,13 +44,13 @@ public final class WakingAtlas {
     private WakingAtlas() {
     }
 
-    // --- pierres des joueurs -----------------------------------------------------------------------------------------
+    // --- players' stones -----------------------------------------------------------------------------------------
 
-    /** Pierre fabriquee : qui l'a posee, et le nom qu'il lui a donne (vide : aucun). */
+    /** Crafted stone: who placed it, and the name they gave it (empty: none). */
     record Made(UUID owner, String ownerName, String name) {
     }
 
-    /** Pierres des joueurs d'un monde. */
+    /** Players' stones of a world. */
     static final class MadeStones extends SavedData {
         final Map<BlockPos, Made> stones = new HashMap<>();
 
@@ -87,7 +85,7 @@ public final class WakingAtlas {
         return MADE + Long.toString(pos.asLong());
     }
 
-    /** Posee par ce joueur, ou touchee par lui sans que personne ne soit connu pour l'avoir posee. */
+    /** Placed by this player, or touched by them while nobody is known to have placed it. */
     static void made(ServerLevel level, BlockPos pos, ServerPlayer player, String name) {
         final MadeStones data = MadeStones.get(level);
         if (data.stones.putIfAbsent(pos.immutable(), new Made(player.getUUID(), player.getScoreboardName(), clean(name))) == null) {
@@ -102,7 +100,7 @@ public final class WakingAtlas {
         }
     }
 
-    /** Une pierre ne reveille personne a bord d'un vaisseau, ni dans un donjon : elle n'a rien a faire sur la carte. */
+    /** A stone wakes nobody aboard a ship, nor in a dungeon: it has no business on the map. */
     static boolean useless(ServerLevel level, BlockPos pos) {
         return aboard(level, pos) || DungeonRules.isInside(level, pos);
     }
@@ -137,9 +135,9 @@ public final class WakingAtlas {
         }
     }
 
-    // --- ce que sait un joueur ---------------------------------------------------------------------------------------
+    // --- what a player knows ---------------------------------------------------------------------------------------
 
-    /** Cles connues, par monde. */
+    /** Known keys, per world. */
     private static CompoundTag known(ServerPlayer player, ServerLevel level) {
         return player.getData(WakingStoneContent.KNOWN).getCompound(level.dimension().location().toString());
     }
@@ -148,7 +146,7 @@ public final class WakingAtlas {
         return known(player, player.serverLevel()).contains(key);
     }
 
-    /** Vrai si le joueur ne la connaissait pas. */
+    /** True if the player did not know it. */
     static boolean learn(ServerPlayer player, String key) {
         final CompoundTag known = known(player, player.serverLevel());
         if (known.contains(key)) {
@@ -171,7 +169,7 @@ public final class WakingAtlas {
         player.setData(WakingStoneContent.KNOWN, all);
     }
 
-    /** Appele chaque seconde. */
+    /** Called every second. */
     static void look(ServerPlayer player) {
         if (player.isSpectator() || !player.isAlive()) {
             return;
@@ -179,7 +177,7 @@ public final class WakingAtlas {
         final ServerLevel level = player.serverLevel();
         final BlockPos home = player.getRespawnPosition();
         if (home != null && player.getRespawnDimension() == level.dimension() && level.isLoaded(home) && !knows(player, key(home))) {
-            // fabriquee avant la carte : son point de reapparition, donc la sienne
+            // crafted before the map: their respawn point, therefore theirs
             final BlockState state = level.getBlockState(home);
             if (WakingStoneContent.isStone(state) && !state.getValue(WakingStoneBlock.NATURAL)) {
                 made(level, home, player, "");
@@ -213,9 +211,9 @@ public final class WakingAtlas {
         }
     }
 
-    // --- carte -------------------------------------------------------------------------------------------------------
+    // --- map -------------------------------------------------------------------------------------------------------
 
-    /** Place d'une pierre connue de ce joueur dans son monde, si elle existe toujours. */
+    /** Place of a stone known to this player in their world, if it still exists. */
     static Optional<BlockPos> find(ServerPlayer player, String key) {
         if (!knows(player, key)) {
             return Optional.empty();
@@ -227,7 +225,7 @@ public final class WakingAtlas {
         return RiftWorld.isRift(player.level()) ? Optional.ofNullable(WakingStones.placed(player.serverLevel()).get(key)) : Optional.empty();
     }
 
-    /** @param open ouvre l'ecran ; sinon, ne fait que le mettre a jour */
+    /** @param open opens the screen; otherwise, only updates it */
     static void show(ServerPlayer player, boolean open) {
         PacketDistributor.sendToPlayer(player, new WakingMapPayload(open, stones(player)));
         if (open) {
@@ -235,7 +233,7 @@ public final class WakingAtlas {
         }
     }
 
-    /** Ce que le client d'un joueur sait deja, pour sa petite carte en boussole : monde, pierres, avancee de l'explorateur. */
+    /** What a player's client already knows, for their small compass map: world, stones, progress of the explorer. */
     private static final class Told {
         ServerLevel level;
         List<WakingMapPayload.Stone> stones;
@@ -244,7 +242,10 @@ public final class WakingAtlas {
 
     private static final Map<ServerPlayer, Told> TOLD = new WeakHashMap<>();
 
-    /** Chaque seconde : qui porte la carte la garde a jour sans l'ouvrir (demande de Luc, 29 decembre 2026 : la carte en boussole). */
+    /**
+     * Every second: whoever carries the map keeps it up to date without opening it (asked by Luc, 29 December 2026: the compass
+     * map).
+     */
     static void follow(ServerPlayer player) {
         if (!WakingMapItem.carries(player)) {
             TOLD.remove(player);
@@ -275,7 +276,7 @@ public final class WakingAtlas {
             final Optional<BlockPos> at = find(player, key);
             if (at.isEmpty()) {
                 if (madeAt(key) != null) {
-                    forget(player, key); // detruite
+                    forget(player, key); // destroyed
                 }
                 continue;
             }

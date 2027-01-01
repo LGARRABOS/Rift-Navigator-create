@@ -17,14 +17,13 @@ import net.neoforged.neoforge.common.NeoForge;
 import fr.luc.therift.TheRift;
 
 /**
- * Partie « navigation » de The Rift (Create: Aeronautics, Sable) : ancres, console, generateur, emetteurs, sauts,
- * failles, compatibilites. Elle peut utiliser {@code fr.luc.therift.dimension}, jamais l'inverse.
- * <p>
- * Jalon 1 : moteur de saut ({@link fr.luc.therift.navigation.warp.ShipWarpService}) et commandes de test.
- * Jalon 2 : reseau d'ancres, cellules et cout du saut, charge en rotation (Create), volants d'inertie, config serveur.
- * Jalon 3 : failles visibles et traversee, faille mortelle hors siege, voyageurs isoles, dragon de l'End,
- * instantanes de secours et {@link fr.luc.therift.navigation.api.RiftJumpEvent}.
- * Jalon 4 : economie (poussiere, noyau, cellule renforcee, chargeur), ancres de vaisseau-mere et connecteur, Ponder.
+ * "Navigation" part of The Rift (Create: Aeronautics, Sable): anchors, console, generator, emitters, jumps, rifts,
+ * compatibilities. It may use {@code fr.luc.therift.dimension}, never the other way round.
+ * <p> Milestone 1: jump engine ({@link fr.luc.therift.navigation.warp.ShipWarpService}) and test commands. Milestone 2:
+ * anchor network, cells and jump cost, charging by rotation (Create), flywheels, server config. Milestone 3: visible
+ * rifts and crossing, rift deadly outside a seat, lone travellers, End dragon, emergency snapshots and {@link
+ * fr.luc.therift.navigation.api.RiftJumpEvent}. Milestone 4: economy (dust, core, reinforced cell, charger), mothership
+ * and connector anchors, Ponder.
  */
 public final class RiftNavigation {
 
@@ -40,9 +39,9 @@ public final class RiftNavigation {
         modBus.addListener(RiftNavigation::registerCapabilities);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
                 event.enqueueWork(fr.luc.therift.navigation.anchor.AnchorAssembly::register));
-        // Display Link de Create (Create est obligatoire)
+        // Create's Display Link (Create is mandatory)
         fr.luc.therift.navigation.compat.create.RiftDisplaySources.register(modBus);
-        // CC: Tweaked (optionnel) : la classe de compat n'est chargee que si le mod est present.
+        // CC: Tweaked (optional): the compat class is loaded only if the mod is present.
         if (net.neoforged.fml.ModList.get().isLoaded("computercraft")) {
             fr.luc.therift.navigation.compat.computercraft.RiftComputerCraft.init(modBus);
         }
@@ -67,7 +66,7 @@ public final class RiftNavigation {
 
     }
 
-    /** Les entonnoirs et tapis peuvent charger les cellules du generateur. */
+    /** Hoppers and belts can load the generator's cells. */
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, RiftContent.GENERATOR_BE.get(),
                 (generator, side) -> generator.cells());

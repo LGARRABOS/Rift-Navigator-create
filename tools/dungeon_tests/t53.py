@@ -1,4 +1,4 @@
-"""Planeur et grappin poses dans leur emplacement Curios : souris, touche, maj-clic, clic droit, en survie et en creatif."""
+"""Glider and grapple placed in their Curios slot: mouse, key, shift-click, right click, in survival and in creative."""
 import sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
 from t4lib import R

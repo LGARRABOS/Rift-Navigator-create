@@ -125,7 +125,7 @@ MAUVE = [(110, 74, 120), (138, 96, 148), (160, 116, 170), (184, 140, 192)]
 CYN = ((90, 200, 230), (180, 245, 255), (50, 140, 180)); MAG = ((220, 80, 210), (255, 170, 245), (150, 40, 150))
 
 N = {}
-# Recifs
+# Reefs
 N["galets_de_faille"] = cobble(21, ST[1:], ST[0])
 N["mousse_de_faille"] = stone_like(22, [(56, 96, 52), (74, 118, 60), (96, 138, 66), (124, 158, 74)], 8, (2, 4))
 N["lierre_de_faille"] = vine((70, 120, 60), (110, 150, 70), 23)
@@ -146,14 +146,14 @@ _t = np.zeros((16, 16, 4), np.uint8)
 for k, x in enumerate([2, 5, 7, 10, 13]):
     for y in range(16 - (6 + (k * 3) % 7), 16): _t[y, x] = list(GOLD[2 if y % 3 else 3]) + [255]
 N["herbe_doree"] = _t
-# Foret
+# Forest
 N["buche_d_os"] = bone_log(24); N["buche_d_os_dessus"] = bone_log_top(25)
 N["galets_d_ardoise"] = cobble(26, SL[1:], SL[0])
 N["ardoise_polie"] = polished(27, SL)
 N["briques_d_ardoise"] = bricks(28, SL[1:], SL[0])
 N["gravier_de_cendre"] = cobble(29, [(130, 128, 130), (156, 152, 150), (176, 172, 170)], (100, 98, 102))
 N["buisson_mort"] = shrub((140, 132, 120), (190, 182, 168), 30)
-# Cristaux
+# Crystals
 N["pierre_en_strates_rose"] = mono_strata(ROSE, 31)
 N["pierre_en_strates_blanche"] = mono_strata(WHITE, 32)
 N["pierre_en_strates_mauve"] = mono_strata(MAUVE, 33)
@@ -165,7 +165,7 @@ N["amas_de_cristal_cyan"] = cluster(CYN[0], CYN[1], 12, 38)
 N["amas_de_cristal_magenta"] = cluster(MAG[0], MAG[1], 12, 39)
 N["coquille_de_geode"] = geode_shell(40)
 N["cristal_bourgeonnant"] = budding(*MAG, 41)
-# Abime
+# Abyss
 N["galets_d_abime"] = cobble(42, AB[1:], AB[0])
 N["pierre_d_abime_fissuree"] = stone_like(43, AB)
 x, y = 1, 2

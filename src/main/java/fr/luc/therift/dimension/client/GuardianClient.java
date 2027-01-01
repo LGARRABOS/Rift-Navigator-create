@@ -30,7 +30,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.joml.Vector3f;
 
-/** Rendu du Gardien sylvestre et de ses racines : modeles et animations lus dans leurs fichiers Blockbench. */
+/** Rendering of the Sylvan Guardian and its roots: models and animations read from their Blockbench files. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class GuardianClient {
     private static final ModelLayerLocation GUARDIAN = new ModelLayerLocation(TheRift.id("sylvan_guardian"), "main");
@@ -65,7 +65,7 @@ public final class GuardianClient {
         private final ModelPart root;
 
         GuardianModel(ModelPart root) {
-            super(RenderType::entityCutout); // faces arriere cachees : les lumieres plates du gardien clignotaient
+            super(RenderType::entityCutout); // back faces culled: the guardian's flat lights flickered
             this.root = root;
         }
 
@@ -94,7 +94,7 @@ public final class GuardianClient {
                     head.xRot += headPitch * Mth.DEG_TO_RAD * 0.5f;
                 });
             } else if (action == SylvanGuardian.Action.CHARGE) {
-                // une seconde d'elan, puis la course
+                // one second of run-up, then the charge
                 if (since < 20) {
                     play(this, animations.get("charge_start"), since, 1);
                 } else {
@@ -105,12 +105,12 @@ public final class GuardianClient {
             } else if (action == SylvanGuardian.Action.RECHARGE) {
                 play(this, animations.get(since < 20 ? "recharge_start" : "recharge"), since < 20 ? since : since - 20, 1);
             } else if (action == SylvanGuardian.Action.STUNNED && guardian.unplugged()) {
-                // les bobines viennent de lacher : le sursaut finit la ou commence l'etourdissement
+                // the coils have just let go: the jolt ends where the daze begins
                 play(this, animations.get(since < 20 ? "recharge_break" : "stunned"), since < 20 ? since : since - 20, 1);
             } else {
                 play(this, animations.get(action.name().toLowerCase(Locale.ROOT)), since, 1);
             }
-            // derniere phase : l'ecorce se referme sur le coeur, meme quand les animations l'ouvrent
+            // last phase: the bark closes over the heart, even when the animations open it
             if (guardian.sealed()) {
                 getAnyDescendantWithName("heart_bark_left").ifPresent(p -> p.yRot = 0);
                 getAnyDescendantWithName("heart_bark_right").ifPresent(p -> p.yRot = 0);
@@ -122,7 +122,7 @@ public final class GuardianClient {
         private static final ResourceLocation TEXTURE = TheRift.id("textures/entity/sylvan_guardian.png");
         private static final RenderType GLOW = RenderType.eyes(TheRift.id("textures/entity/sylvan_guardian_glow.png"));
 
-        /** Match retour : la meme machine, abimee (demande de Luc du 25 decembre 2026). */
+        /** Rematch: the same machine, damaged (asked by Luc on 25 December 2026). */
         private static final ResourceLocation REACTIVATED = TheRift.id("textures/entity/sylvan_guardian_reactivated.png");
         private static final RenderType REACTIVATED_GLOW = RenderType.eyes(TheRift.id("textures/entity/sylvan_guardian_reactivated_glow.png"));
 
@@ -137,13 +137,13 @@ public final class GuardianClient {
                 @Override
                 public void render(PoseStack stack, MultiBufferSource buffers, int light, SylvanGuardian guardian, float step, float stride,
                                    float partial, float age, float headYaw, float headPitch) {
-                    // la machine eteinte n'a aucune lueur
+                    // the machine has no glow when switched off
                     if (guardian.awakened() && guardian.action() != SylvanGuardian.Action.SLEEP) {
                         getParentModel().renderToBuffer(stack, buffers.getBuffer(REACTIVATED_GLOW), 0xF00000, OverlayTexture.NO_OVERLAY);
                     } else if (!guardian.awakened()) {
                         super.render(stack, buffers, light, guardian, step, stride, partial, age, headYaw, headPitch);
                     }
-                    // coup critique sur le coeur : toutes ses lueurs flamboient un instant
+                    // critical hit on the heart: all its glows flare for an instant
                     final float flash = guardian.critFlash(partial);
                     for (int i = 0; i < 2 && flash > 0; i++) {
                         final int v = (int) (255 * flash);
@@ -152,7 +152,7 @@ public final class GuardianClient {
                     }
                 }
             });
-            // coque de cristal pendant l'enigme et la phase des charges, meme assomme par un pilier : il reste intouchable
+            // crystal shell during the puzzle and the charge phase, even when stunned by a pillar: it stays untouchable
             addLayer(new RenderLayer<>(this) {
                 @Override
                 public void render(PoseStack stack, MultiBufferSource buffers, int light, SylvanGuardian guardian, float step, float stride,
@@ -189,13 +189,13 @@ public final class GuardianClient {
             return entity.awakened() ? REACTIVATED : TEXTURE;
         }
 
-        /** Sa mort est une animation, pas une bascule sur le cote. */
+        /** Its death is an animation, not a tip onto its side. */
         @Override
         protected float getFlipDegrees(SylvanGuardian entity) {
             return 0;
         }
 
-        /** Sans la teinte rouge pendant toute la chute. */
+        /** Without the red tint during the whole fall. */
         @Override
         protected float getWhiteOverlayProgress(SylvanGuardian entity, float partial) {
             return 0;
@@ -256,7 +256,7 @@ public final class GuardianClient {
                                    float step, float stride, float partial, float age, float headYaw, float headPitch) {
                     super.render(pose, buffers, light, golem, step, stride, partial, age, headYaw, headPitch);
                     if (golem.isCharged() && !golem.isCrumbling()) {
-                        // charge : le bleu des bobines allumees court sur toute l'ecorce
+                        // recharge: the blue of the lit coils runs over the whole bark
                         final int beat = (int) (110 + 70 * Mth.sin(age * 0.6f));
                         getParentModel().renderToBuffer(pose, buffers.getBuffer(CHARGE), 0xF000F0, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
                                 0xFF000000 | beat / 4 << 16 | beat * 3 / 4 << 8 | beat);
@@ -270,7 +270,7 @@ public final class GuardianClient {
             return TEXTURE;
         }
 
-        /** Il s'effondre, il ne bascule pas. */
+        /** It collapses, it does not tip over. */
         @Override
         protected float getFlipDegrees(BarkGolem golem) {
             return 0;
@@ -302,7 +302,7 @@ public final class GuardianClient {
     private static final class SpikeRenderer extends EntityRenderer<RootSpike> {
         private static final ResourceLocation TEXTURE = TheRift.id("textures/entity/petrified_root_spike.png");
         private static final RenderType GLOW = RenderType.eyes(TheRift.id("textures/entity/petrified_root_spike_glow.png"));
-        /** Racines du Gardien reactive : ce qui luit passe au bleu. */
+        /** Roots of the Reactivated Guardian: what glows turns blue. */
         private static final ResourceLocation BLUE = TheRift.id("textures/entity/petrified_root_spike_blue.png");
         private static final RenderType BLUE_GLOW = RenderType.eyes(TheRift.id("textures/entity/petrified_root_spike_blue_glow.png"));
         private final SpikeModel model;

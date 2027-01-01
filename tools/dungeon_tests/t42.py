@@ -1,4 +1,4 @@
-"""Charge dans l'encadrement d'une salle : le Gardien sonne, mais sans degat. usage : t42.py <dg.log> <cx> <cz>"""
+"""Charge into the frame of a room: the Guardian is dazed, but without damage. usage: t42.py <dg.log> <cx> <cz>"""
 import re, sys, time
 from t4lib import R
 LOG, X, Z = sys.argv[1:4]
@@ -9,7 +9,7 @@ frame = local(171, 3, 139)
 if 'Testeur0' not in r('list'): r('dbot join'); time.sleep(1)
 r('gamemode survival Testeur0'); r('dbot fight 0 0')
 r(f'execute in therift:rift run tp Testeur0 {local(168, 1, 160)}'); time.sleep(2)
-# un encadrement abime par l'ancienne version doit etre releve avec l'arene
+# a frame damaged by the old version must be restored with the arena
 print('trou :', r(f'execute in therift:rift run setblock {frame} minecraft:air'))
 r(IN + 'rift dungeon reset'); time.sleep(3)
 print('releve :', r(f'execute in therift:rift if block {frame} therift:forest_dungeon_pillar'))

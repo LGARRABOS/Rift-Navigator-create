@@ -76,7 +76,7 @@ for i,x in enumerate((2,4,6,8,10,12,14)):
     h=7+(i*5)%4
     for y in range(16-h,16):im.putpixel((max(0,min(15,int(x+math.sin(y*.8+i)*1.1))),y),((255,232,190) if y<18-h else (232,112,190) if y<12 else (170,60,140))+(255,))
 save('sea_anemone',im);cross('sea_anemone')
-# algue geante : tige et feuilles, bulbe lumineux
+# giant kelp: stem and leaves, glowing bulb
 def kelp(n,bulb,top=False):
     im=blank();G=[(70,58,20),(112,92,28),(154,128,36),(196,166,56)]
     for y in range(3 if top else 0,16):
@@ -93,7 +93,7 @@ def kelp(n,bulb,top=False):
                 if abs(x-7)+abs(y-7.5)<4:im.putpixel((x,y),((255,246,190) if abs(x-7)+abs(y-7)<2 else (255,206,84))+(255,))
     save(n,im);cross(n)
 kelp('rift_kelp',False);kelp('rift_kelp_bulb',True);kelp('rift_kelp_top',False,True)
-# eponge tube
+# tube sponge
 cube('tube_sponge',[(120,70,150),(150,92,178),(182,122,206),(214,164,232)],50,5,lambda x,y,t,r:.4*t+(.5 if x%4 in(1,2) else .1))
-# vieux bois de bateau : bordage
+# old boat wood: planking
 cube('hull',[(74,56,66),(92,70,78),(112,88,92),(134,108,106)],61,5,lambda x,y,t,r:(.02 if y%4==3 else .3+.6*t))

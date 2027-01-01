@@ -26,18 +26,17 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import org.joml.Vector3d;
 
 /**
- * Commandes de test (operateurs uniquement).
+ * Test commands (operators only).
  * <ul>
- *     <li>{@code /rift anchors} : liste le registre des ancres.</li>
- *     <li>{@code /rift jump <vaisseau> <code>} : saut immediat vers une ancre (memes verifications, sans charge).</li>
- *     <li>{@code /rift charge <vaisseau> <code>} : lance la charge en rotation, comme le bouton du generateur.</li>
- *     <li>{@code /rift warp <vaisseau> <position> [dimension]} : un saut.</li>
- *     <li>{@code /rift test <vaisseau> <sauts> <distance> [dimension]} : une serie de sauts aller-retour,
- *     un toutes les 3 secondes, avec la mesure du temps de chaque saut.</li>
- *     <li>{@code /rift wreck status|force|chance|end|release} : naufrages.</li>
- * </ul>
- * Le vaisseau se designe avec les selecteurs de Sable, par exemple {@code @s} quand on est a bord,
- * ou {@code @n} pour le plus proche.
+ * <li>{@code /rift anchors}: lists the anchor registry.</li>
+ * <li>{@code /rift jump <ship> <code>}: immediate jump to an anchor (same checks, without charging).</li>
+ * <li>{@code /rift charge <ship> <code>}: starts charging by rotation, like the generator's button.</li>
+ * <li>{@code /rift warp <ship> <position> [dimension]}: one jump.</li>
+ * <li>{@code /rift test <ship> <jumps> <distance> [dimension]}: a series of return jumps, one every 3 seconds, with the
+ * time of each jump measured.</li>
+ * <li>{@code /rift wreck status|force|chance|end|release}: shipwrecks.</li>
+ * </ul> The ship is designated with Sable's selectors, for example {@code @s} when aboard, or {@code @n} for the
+ * nearest.
  */
 public final class RiftCommands {
 
@@ -45,9 +44,9 @@ public final class RiftCommands {
     }
 
     /**
-     * Commandes de test (warp, jump, charge, push, level, velocity, wreck, test) : operateurs de niveau 4, et seulement si
-     * l'option {@code debug.testCommands} est activee (ou en developpement, propriete therift.testCommands).
-     * anchors et snapshot restent aux operateurs (niveau 2) : utiles sur un vrai serveur.
+     * Test commands (warp, jump, charge, push, level, velocity, wreck, test): level 4 operators, and only if the option
+     * {@code debug.testCommands} is enabled (or in development, property therift.testCommands). anchors and snapshot stay
+     * with operators (level 2): useful on a real server.
      */
     private static boolean debug(CommandSourceStack source) {
         return source.hasPermission(4) && TheRift.testCommands();
@@ -157,8 +156,8 @@ public final class RiftCommands {
         return 0;
     }
 
-    /** Debug : donne une vitesse (blocs/s) au vaisseau, pour tester la traversee d'une faille sans pilote. */
-    /** Debug : remet le vaisseau a plat comme apres un saut (5 s). */
+    /** Debug: gives a speed (blocks/s) to the ship, to test crossing a rift without a pilot. */
+    /** Debug: levels the ship as after a jump (5 s). */
     private static int level(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         final ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(ctx, "ship");
         fr.luc.therift.navigation.warp.ShipStabilizer.hold(ship.getLevel(), ship.getUniqueId(),
@@ -182,7 +181,7 @@ public final class RiftCommands {
         return 1;
     }
 
-    /** Debug : position et vitesse du vaisseau. */
+    /** Debug: position and speed of the ship. */
     private static int velocity(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         final ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(ctx, "ship");
         final var system = dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem.get(ship.getLevel());
@@ -192,7 +191,7 @@ public final class RiftCommands {
         final Vector3d v = system.getPipeline().getLinearVelocity(ship, new Vector3d());
         final Vector3d w = system.getPipeline().getAngularVelocity(ship, new Vector3d());
         final var p = ship.logicalPose().position();
-        // Inclinaison : angle entre le haut du vaisseau et la verticale.
+        // Tilt: angle between the top of the ship and the vertical.
         final Vector3d up = ship.logicalPose().orientation().transform(new Vector3d(0, 1, 0));
         final double tilt = Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, up.y))));
         ctx.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
@@ -203,7 +202,7 @@ public final class RiftCommands {
         return 1;
     }
 
-    /** Instantanes de vaisseaux en attente (saut interrompu par un arret du serveur). */
+    /** Pending ship snapshots (jump interrupted by a server stop). */
     private static int snapshots(CommandContext<CommandSourceStack> ctx) {
         final var pending = fr.luc.therift.navigation.warp.ShipSnapshots.pending(ctx.getSource().getServer());
         ctx.getSource().sendSuccess(() -> Component.literal(pending.size() + " instantane(s) en attente"), false);
@@ -231,7 +230,7 @@ public final class RiftCommands {
         return restored;
     }
 
-    /** Liste le registre des ancres (jalon 2a, pour verifier les poses et les retraits). */
+    /** Lists the anchor registry (milestone 2a, to check placements and removals). */
     private static int anchors(CommandContext<CommandSourceStack> ctx) {
         final var registry = AnchorRegistry.get(ctx.getSource().getServer());
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.therift.anchors.header",
@@ -245,7 +244,7 @@ public final class RiftCommands {
         return registry.all().size();
     }
 
-    /** Lance la charge en rotation vers une ancre, comme le bouton du generateur. */
+    /** Starts charging by rotation towards an anchor, like the generator's button. */
     private static int charge(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         final ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(ctx, "ship");
         final String code = StringArgumentType.getString(ctx, "code").toUpperCase(java.util.Locale.ROOT);
@@ -266,8 +265,8 @@ public final class RiftCommands {
     }
 
     /**
-     * Saut immediat d'un vaisseau vers une ancre par son code (memes verifications que le bouton, sans charge).
-     * Le generateur du vaisseau apprend l'ancre au passage.
+     * Immediate jump of a ship to an anchor by its code (same checks as the button, without charging). The ship's
+     * generator learns the anchor along the way.
      */
     private static int jump(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         final ServerSubLevel ship = SubLevelArgumentType.getSingleSubLevel(ctx, "ship");

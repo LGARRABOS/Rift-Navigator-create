@@ -29,13 +29,12 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Ciel de The Rift (effets {@code therift:rift} du type de dimension) : pas de soleil, de lune, de nuages ni de pluie.
- * Le ciel vit et bouge (demande de Luc : le premier semblait peint) : voute violette qui ondule, mer de nuages qui
- * defile sous les iles et couche de nuages au-dessus (texture suivant les coordonnees du monde, donc vrai effet de
- * profondeur), grand tourbillon de faille qui tourne au zenith avec des eclairs, aurores qui ondulent, trainees de
- * lumiere et eclats qui scintillent. A la place du jour et de la nuit, la faille pulse
- * ({@link RiftPulse} : 30 s de calme, 10 s de phase sombre) : ciel, brouillard et lumiere du ciel s'assombrissent
- * pendant la phase sombre. Brouillard epais dans l'abime.
+ * Sky of The Rift (effects {@code therift:rift} of the dimension type): no sun, moon, clouds or rain. The sky lives and
+ * moves (asked by Luc: the first one looked painted): rippling purple dome, sea of clouds scrolling under the islands
+ * and a cloud layer above (texture following world coordinates, hence a true depth effect), great rift swirl turning at
+ * the zenith with lightning, rippling auroras, streaks of light and twinkling sparks. Instead of day and night, the
+ * rift pulses ({@link RiftPulse}: 30 s of calm, 10 s of dark phase): sky, fog and sky light darken during the dark
+ * phase. Thick fog in the abyss.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftSky extends DimensionSpecialEffects {
@@ -47,19 +46,19 @@ public final class RiftSky extends DimensionSpecialEffects {
     private static final int AURORAS = 4;
     private static final int CLOUD_RINGS = 18;
     private static final int CLOUD_SEGMENTS = 40;
-    /** Rayon des plans de nuages, en blocs (fondus avant le bord). */
+    /** Radius of the cloud planes, in blocks (faded before the edge). */
     private static final float CLOUD_RADIUS = 700f;
-    /** Mer de nuages sous les iles (le vide commence vers Y 40) et couche au-dessus des petites iles. */
+    /** Sea of clouds under the islands (the void starts around Y 40) and layer above the small islands. */
     private static final float LOW_CLOUDS_Y = 12f;
     private static final float HIGH_CLOUDS_Y = 232f;
     private static final int VORTEX_RINGS = 16;
     private static final int VORTEX_SEGMENTS = 64;
-    /** Demi-ouverture du tourbillon autour du zenith, en radians (~55 degres). */
+    /** Half-opening of the swirl around the zenith, in radians (~55 degrees). */
     private static final float VORTEX_ANGLE = 0.96f;
-    /** Montee et descente de la phase sombre, en ticks. */
-    private static final float RAMP = 300f; // 15 s (2 s quand le cycle durait 40 s)
+    /** Rise and fall of the dark phase, in ticks. */
+    private static final float RAMP = 300f; // 15 s (2 s when the cycle lasted 40 s)
 
-    /** Part du noir gardee pendant une cinematique : au plus sombre, le ciel et le village qu'elle montre ne se voyaient pas. */
+    /** Share of the darkness kept during a cinematic: at the darkest, the sky and the village it shows could not be seen. */
     private static final float IN_SCENE = 0.35f;
 
     private static long lastFrame;
@@ -74,17 +73,17 @@ public final class RiftSky extends DimensionSpecialEffects {
         event.register(TheRift.id("rift"), new RiftSky());
     }
 
-    /** 0 pendant le calme, 1 au plus noir de la phase sombre, avec des rampes de {@link #RAMP} ticks. */
+    /** 0 during the calm, 1 at the darkest of the dark phase, with ramps of {@link #RAMP} ticks. */
     public static float darkness(Level level, float partialTick) {
         return Math.max(Math.max(pulse(level, partialTick), 0.85f * GazeClient.dread(partialTick)), 0.75f * fr.luc.therift.dimension.world.RiftWeather.storm(level, partialTick) * (SceneCamera.shows() ? IN_SCENE : 1f));
     }
 
-    /** La meme, pour le brouillard autour de la camera : une tempete n'assombrit pas un souterrain. */
+    /** The same, for the fog around the camera: a storm does not darken a tunnel. */
     static float felt(Level level, float partialTick) {
         return Math.max(Math.max(pulse(level, partialTick), 0.85f * GazeClient.dread(partialTick)), 0.75f * RiftStormClient.felt(level, partialTick));
     }
 
-    /** Phase sombre seule, sans la tempete ; rien dans un donjon. */
+    /** Dark phase alone, without the storm; nothing in a dungeon. */
     static float pulse(Level level, float partialTick) {
         return cycle(level, partialTick) * (1f - PulseCalm.amount(partialTick)) * (SceneCamera.shows() ? IN_SCENE : 1f);
     }
@@ -105,14 +104,14 @@ public final class RiftSky extends DimensionSpecialEffects {
     }
 
     /**
-     * Voute et brouillard : presque noirs au plus sombre (Luc, 23 decembre 2026 : « on ne voit pas vraiment de
-     * difference entre le jour et la nuit » ; avant, 0,5).
+     * Dome and fog: almost black at the darkest (Luc, 23 December 2026: "you can't really see a difference between day
+     * and night"; 0.5 before).
      */
     private static float glow(Level level, float partialTick) {
         return 1f - 0.8f * darkness(level, partialTick);
     }
 
-    /** Aurores, trainees, eclats et eclairs du tourbillon : plus lumineux dans la phase sombre, par contraste. */
+    /** Auroras, streaks, sparks and lightning of the swirl: brighter in the dark phase, by contrast. */
     private static float shine(Level level, float partialTick) {
         return 1f + 0.9f * darkness(level, partialTick);
     }
@@ -122,13 +121,13 @@ public final class RiftSky extends DimensionSpecialEffects {
         final ClientLevel level = Minecraft.getInstance().level;
         final float g = level == null ? 1f : 1f - 0.8f * felt(level, 0f);
         final Vec3 color = fogColor.scale(g);
-        // eclair de tempete : le brouillard blanchit un instant (pas sous terre)
+        // storm lightning: the fog whitens for an instant (not underground)
         return level != null && level.getSkyFlashTime() > 0 ? color.lerp(new Vec3(0.85, 0.8, 1.0), 0.55 * RiftStormClient.felt(level, 0f)) : color;
     }
 
     @Override
     public boolean isFoggyAt(int x, int z) {
-        // brouillard par biome dans RiftFog
+        // fog per biome in RiftFog
         return false;
     }
 
@@ -157,8 +156,8 @@ public final class RiftSky extends DimensionSpecialEffects {
     @Override
     public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float blockLightRedFlicker,
                                      float skyLight, int pixelX, int pixelY, Vector3f colors) {
-        // Lumiere du ciel teintee de violet, tres baissee pendant la phase sombre (8 % au plus noir avant le gamma, environ 20 % a l'ecran, pas le noir
-        // total) ; la ou la lumiere des blocs domine, presque rien ne change : lanternes, champignons et cristaux ressortent.
+        // Sky light tinted purple, greatly lowered during the dark phase (8% at the darkest before gamma, about 20% on screen, not total
+        // darkness); where block light dominates, almost nothing changes: lanterns, mushrooms and crystals stand out.
         final float sky = pixelY / 15f, block = pixelX / 15f;
         final float dim = 1f - 0.92f * darkness(level, partialTicks) * sky * (1f - 0.9f * block);
         final float tint = 1f - 0.12f * sky;
@@ -174,7 +173,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         final PoseStack pose = new PoseStack();
         pose.mulPose(modelViewMatrix);
         final Matrix4f m = pose.last().pose();
-        // pendant une tempete, le ciel s'agite : son horloge avance plus vite (temps ajoute, sans saut)
+        // during a storm, the sky gets restless: its clock runs faster (added time, no jump)
         final long now = System.nanoTime();
         final float dt = lastFrame == 0 ? 0f : Math.min(0.1f, (now - lastFrame) / 1e9f);
         lastFrame = now;
@@ -187,7 +186,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         SkyTextures.init();
         final Vec3 sky = level.getSkyColor(cam, partialTick);
         final float lum = Mth.clamp((float) (sky.x + sky.y + sky.z) / 3f / 0.55f, 0.2f, 1f);
-        // phase sombre : la voute vire au violet profond
+        // dark phase: the dome turns deep purple
         tintR = Mth.lerp(dark, (float) sky.x, 0.42f);
         tintG = Mth.lerp(dark, (float) sky.y, 0.16f);
         tintB = Mth.lerp(dark, (float) sky.z, 0.62f);
@@ -203,7 +202,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         dome(buffer, m, seconds, glow);
         draw(buffer);
 
-        // Aurores, trainees et eclats : melange additif
+        // Auroras, streaks and sparks: additive blending
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         for (int k = 0; k < AURORAS; k++) {
@@ -215,7 +214,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         sparkles(buffer, m, seconds, shine * (1f + 0.6f * dark));
         draw(buffer);
 
-        // Couches texturees : tourbillon au zenith, mer de nuages dessous, nuages au-dessus (du plus loin au plus pres)
+        // Textured layers: swirl at the zenith, sea of clouds below, clouds above (from farthest to nearest)
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         final float flash = flash(seconds);
         RenderSystem.setShaderTexture(0, SkyTextures.SWIRL);
@@ -228,12 +227,13 @@ public final class RiftSky extends DimensionSpecialEffects {
 
         RenderSystem.defaultBlendFunc();
         horizonVeil(m, pulse(level, partialTick), 0f, 0.45f);
-        // brume des biomes, meme defaut en plein jour : la foret garde le haut du ciel, l'abime (vue bien plus courte) ne garde rien
+        // mist of the biomes, same flaw in broad daylight: the forest keeps the top of the sky, the abyss (much shorter
+        // view) keeps nothing
         horizonVeil(m, RiftFog.forest, 0.52f, 1.05f);
         veil(m, RiftFog.abyss);
         veil(m, Mth.clamp(RiftStormClient.felt(level, partialTick) * 2.5f, 0f, 1f));
         RiftStormClient.cracks(m, cam, level, partialTick);
-        // l'oeil apres tous les voiles : on ne doit jamais etre rejete sans l'avoir vu, meme en pleine tempete
+        // the eye after all the veils: you must never be expelled without having seen it, even in the middle of a storm
         GazeClient.sky(m, cam, partialTick);
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
@@ -242,8 +242,8 @@ public final class RiftSky extends DimensionSpecialEffects {
     }
 
     /**
-     * Tempete, abime, scene de la voix : le ciel disparait derriere la couleur du brouillard. Sans ce voile, une ile noyee dans le brouillard se
-     * decoupait en silhouette grise sur le ciel, qui, lui, est dessine sans brouillard : on la voyait a travers la tempete.
+     * Storm, abyss, voice scene: the sky disappears behind the fog colour. Without this veil, an island drowned in fog stood out as a grey
+     * silhouette against the sky, which is drawn without fog: you could see it through the storm.
      */
     static void veil(Matrix4f m, float cover) {
         if (cover < 0.004f) {
@@ -253,7 +253,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         final float r = 50f;
-        // les six faces d'un cube autour de la camera
+        // the six faces of a cube around the camera
         for (int face = 0; face < 6; face++) {
             for (int corner = 0; corner < 4; corner++) {
                 final float a = corner == 1 || corner == 2 ? r : -r, b = corner >= 2 ? r : -r, c = face % 2 == 0 ? r : -r;
@@ -266,12 +266,11 @@ public final class RiftSky extends DimensionSpecialEffects {
     }
 
     /**
-     * Phase sombre : meme probleme que pendant une tempete (iles lointaines en silhouettes claires sur le ciel noir), mais le
-     * ciel de nuit doit rester visible : le voile couvre tout sous l'horizon, puis se fond
-     * au-dessus (aurores, trainees et eclats gardes). Sert aussi a la brume de la foret petrifiee, plus haut sur l'horizon.
-     *
-     * @param full  hauteur jusqu'ou le ciel est entierement cache, en radians
-     * @param clear hauteur a partir de laquelle il est entierement visible
+     * Dark phase: same problem as during a storm (distant islands as light silhouettes on the black sky), but the night sky
+     * must stay visible: the veil covers everything under the horizon, then fades above it (auroras, streaks and sparks
+     * kept). Also used for the mist of the petrified forest, higher above the horizon.
+     * @param full  height up to which the sky is completely hidden, in radians
+     * @param clear height from which it is completely visible
      */
     private static void horizonVeil(Matrix4f m, float strength, float full, float clear) {
         if (strength < 0.004f) {
@@ -297,7 +296,10 @@ public final class RiftSky extends DimensionSpecialEffects {
         draw(buffer);
     }
 
-    /** Part du ciel cachee a cette hauteur (radians) ; la nuit, tout sous l'horizon puis fondu jusqu'a 26 degres. */
+    /**
+     * Share of the sky hidden at this height (radians); at night, everything under the horizon, then faded up to 26
+     * degrees.
+     */
     private static float cover(float lat, float full, float clear) {
         return 1f - (float) Mth.smoothstep(Mth.clamp((lat - full) / (clear - full), 0f, 1f));
     }
@@ -314,7 +316,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         }
     }
 
-    /** Eclair dans le tourbillon : creneaux de 1,8 s, un sur trois environ, eclat bref qui retombe. */
+    /** Lightning in the swirl: 1.8 s slots, about one in three, a brief flash that falls back. */
     private static float flash(float seconds) {
         final float slot = seconds / 1.8f;
         final int i = (int) Math.floor(slot);
@@ -325,16 +327,16 @@ public final class RiftSky extends DimensionSpecialEffects {
         if (t < 0f || t > 0.45f) {
             return 0f;
         }
-        // deux battements, comme un eclair
+        // two beats, like lightning
         return (t < 0.08f ? 1f : t < 0.16f ? 0.3f : t < 0.24f ? 0.8f : 1f - (t - 0.24f) / 0.21f) * (0.6f + 0.4f * hash(i, 42));
     }
 
-    // --- Couches texturees ---
+    // --- Textured layers ---
 
-    /** Deux passes sur le meme maillage : assombrissement (corps des nuages), puis lumiere additive decalee (bords). */
+    /** Two passes over the same mesh: darkening (body of the clouds), then offset additive light (edges). */
     private static void texturedPasses(Matrix4f m, float[] xyz, float[] uv, float[] fade, int count, float offU, float offV,
                                        float[] dark, float[] light) {
-        // dst * (1 - src) : le nuage cache le ciel derriere lui
+        // dst * (1 - src): the cloud hides the sky behind it
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
         for (int i = 0; i < count; i++) {
@@ -343,7 +345,7 @@ public final class RiftSky extends DimensionSpecialEffects {
                     .setColor(dark[0] * f, dark[1] * f, dark[2] * f, 1f);
         }
         draw(buffer);
-        // dst + src : lumiere de la faille dans les nuages
+        // dst + src: light of the rift in the clouds
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR);
         for (int i = 0; i < count; i++) {
@@ -355,9 +357,9 @@ public final class RiftSky extends DimensionSpecialEffects {
     }
 
     /**
-     * Plan de nuages a l'altitude {@code worldY}, centre sur la camera : la texture suit les coordonnees du monde
-     * (vrai effet de profondeur quand on se deplace) et defile avec le temps. Le plan est reduit autour de la camera
-     * pour tenir dans la voute (meme image, rien n'est coupe par le plan lointain).
+     * Cloud plane at altitude {@code worldY}, centred on the camera: the texture follows world coordinates (true depth
+     * effect when you move) and scrolls with time. The plane is scaled down around the camera to fit in the dome (same
+     * picture, nothing is cut by the far plane).
      */
     private static void cloudLayer(Matrix4f m, Vec3 cam, float worldY, float seconds, float glow, float strength,
                                    float scale, float speedU, float speedV, float[] lightColor, float[] darkColor) {
@@ -391,14 +393,14 @@ public final class RiftSky extends DimensionSpecialEffects {
                 }
             }
         }
-        // recifs : nuages plus legers, ils assombrissaient le ciel clair
+        // reefs: lighter clouds, they darkened the bright sky
         final float body = 0.85f * (1f - 0.7f * reefs), share = 1f - 0.7f * reefs;
         final float[] dark = {body - darkColor[0] * share, body - darkColor[1] * share, body - darkColor[2] * share};
         lightColor = new float[]{lightColor[0] * (1f - 0.55f * reefs), lightColor[1] * (1f - 0.55f * reefs), lightColor[2] * (1f - 0.55f * reefs)};
         texturedPasses(m, xyz, uv, fade, n, 0.012f, 0.008f, dark, lightColor);
     }
 
-    /** Grand tourbillon de la faille au zenith : bras en spirale qui tournent et s'enroulent vers un trou violet. */
+    /** Great swirl of the rift at the zenith: spiral arms that turn and wind towards a purple hole. */
     private static void vortex(Matrix4f m, float seconds, float glow, float flash) {
         final int count = VORTEX_RINGS * VORTEX_SEGMENTS * 6;
         final float[] xyz = new float[count * 3], uv = new float[count * 2], fade = new float[count];
@@ -416,7 +418,7 @@ public final class RiftSky extends DimensionSpecialEffects {
                     xyz[3 * n] = RADIUS * 0.96f * s * Mth.cos(a);
                     xyz[3 * n + 1] = RADIUS * 0.96f * Mth.cos(polar);
                     xyz[3 * n + 2] = RADIUS * 0.96f * s * Mth.sin(a);
-                    // trois bras : u fait 3 tours de texture par tour, decale par le rayon (spirale)
+                    // three arms: u makes 3 texture turns per turn, offset by the radius (spiral)
                     uv[2 * n] = 3f * c[1] / VORTEX_SEGMENTS + 1.6f * t - spin;
                     uv[2 * n + 1] = 1.2f * t + inflow;
                     final float edge = 1f - t;
@@ -430,7 +432,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         texturedPasses(m, xyz, uv, fade, n, 0.015f, -0.01f, new float[]{0.55f, 0.6f, 0.4f},
                 new float[]{0.55f * boost, 0.30f * boost, Math.min(1f, 0.80f * boost)});
 
-        // trou violet au centre, et halo d'eclair
+        // purple hole in the centre, and lightning halo
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         final BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
@@ -450,9 +452,9 @@ public final class RiftSky extends DimensionSpecialEffects {
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
     }
 
-    // --- Aurores ---
+    // --- Auroras ---
 
-    /** Rideau qui ondule au-dessus de l'horizon : base qui serpente, plis lumineux qui courent le long du rideau. */
+    /** Curtain rippling above the horizon: winding base, bright folds running along the curtain. */
     private static void aurora(BufferBuilder buffer, Matrix4f m, int k, float seconds, float glow) {
         final float start = hash(k, 30) * Mth.TWO_PI + seconds * 0.012f * (k % 2 == 0 ? 1f : -1f);
         final float span = 1.4f + hash(k, 31) * 1.2f;
@@ -489,14 +491,14 @@ public final class RiftSky extends DimensionSpecialEffects {
         return new Vector3f(c * Mth.cos(lon), Mth.sin(lat), c * Mth.sin(lon)).mul(RADIUS * 0.985f);
     }
 
-    // --- Voute ---
+    // --- Sky dome ---
 
-    /** Teinte du ciel du biome sous la camera (couleur de ciel des biomes), relue a chaque image. */
+    /** Sky tint of the biome under the camera (biome sky colour), read again every frame. */
     private static float tintR = 0.75f, tintG = 0.54f, tintB = 0.85f;
-    /** Part de la lumiere claire des recifs (voir {@link ReefLight}), relue a chaque image. */
+    /** Share of the bright reef light (see {@link ReefLight}), read again every frame. */
     private static float reefs;
 
-    /** Couleur de la voute selon la hauteur e (-1 en bas, 1 au zenith), en 0..1 : teinte du biome, plus sombre en haut et en bas. */
+    /** Colour of the dome by height e (-1 at the bottom, 1 at the zenith), in 0..1: biome tint, darker at the top and bottom. */
     private static void skyColor(float e, float lon, float seconds, float glow, float[] out) {
         final float wave = 1f + 0.07f * Mth.sin(lon * 3f + seconds * 0.15f) + 0.05f * Mth.sin(lon * 7f - seconds * 0.25f);
         final float k = e >= 0f ? Mth.lerp((float) Math.pow(e, 0.6), 0.72f, 0.26f) : Mth.lerp((float) Math.pow(-e, 0.5), 0.72f, 0.06f);
@@ -534,7 +536,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         buffer.addVertex(m, RADIUS * h * Mth.cos(lon), RADIUS * e, RADIUS * h * Mth.sin(lon)).setColor(c[0], c[1], c[2], 1f);
     }
 
-    // --- Trainees de lumiere ---
+    // --- Streaks of light ---
 
     static float hash(int i, int salt) {
         int h = i * 374761393 + salt * 668265263;
@@ -542,7 +544,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         return ((h ^ (h >>> 16)) & 0xffffff) / (float) 0x1000000;
     }
 
-    /** Arc d'un grand cercle, incline au hasard, qui glisse lentement ; fondu aux deux bouts. */
+    /** Arc of a great circle, randomly tilted, sliding slowly; faded at both ends. */
     private static void streak(BufferBuilder buffer, Matrix4f m, int k, float seconds, float glow) {
         final Vector3f axis = new Vector3f(hash(k, 1) - 0.5f, hash(k, 2) * 0.6f + 0.2f, hash(k, 3) - 0.5f).normalize();
         final Vector3f u = new Vector3f(axis).cross(0f, 1f, 0f);
@@ -585,7 +587,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         buffer.addVertex(m, d.x, d.y, d.z).setColor(r, g, bl, alphaCD);
     }
 
-    // --- Eclats ---
+    // --- Shards ---
 
     private static void sparkles(BufferBuilder buffer, Matrix4f m, float seconds, float glow) {
         final Vector3f dir = new Vector3f(), u = new Vector3f(), v = new Vector3f();

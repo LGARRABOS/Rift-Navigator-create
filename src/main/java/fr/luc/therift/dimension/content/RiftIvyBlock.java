@@ -9,8 +9,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Lierre de faille : une liane qui ne pousse ni dans un donjon ni dans un quartier du village, sinon elle finirait par couvrir
- * les arenes, les enigmes et les rues. */
+/**
+ * Rift ivy: a vine that grows neither in a dungeon nor in a village quarter, otherwise it would end up covering the arenas, the
+ * puzzles and the streets.
+ */
 public class RiftIvyBlock extends VineBlock {
     public RiftIvyBlock(Properties properties) {
         super(properties);

@@ -8,7 +8,9 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Moteur cache dans les murs d'un donjon : ses engrenages tournent des que le mecanisme est alimente. Ailleurs, inerte. */
+/**
+ * Engine hidden in the walls of a dungeon: its cogwheels turn as soon as the mechanism is powered. Inert anywhere else.
+ */
 public class DungeonDriveBlock extends RotatedPillarKineticBlock implements IBE<DungeonDriveBlockEntity> {
     DungeonDriveBlock(Properties properties) {
         super(properties);

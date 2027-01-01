@@ -10,8 +10,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Enseigne de metier : pendue comme une etoffe (cordage, plafond), mais au mur elle s'avance dans la rue sur une potence,
- * {@code facing} etant le sens de la potence.
+ * Trade sign: hung like a cloth (rope, ceiling), but on a wall it juts into the street on a bracket, {@code facing} being
+ * the direction of the bracket.
  */
 public class TradeSignBlock extends HungClothBlock {
     private static final Map<Direction, VoxelShape> ACROSS = FurnitureBlock.around(Block.box(0, 0, 6.5, 16, 16, 9.5));

@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Roue dentee autour de son axe : jante, rayons et dents. Six dents par bloc de rayon : deux roues qui se touchent tournent a la meme allure. */
+/** Cogwheel around its axis: rim, spokes and teeth. Six teeth per block of radius: two wheels that touch turn at the same pace. */
 final class ReefGearRenderer implements BlockEntityRenderer<GearEntity> {
-    /** Degres par tick d'une roue d'un bloc de rayon. */
+    /** Degrees per tick of a wheel with a one-block radius. */
     private static final float SPEED = 5;
 
     ReefGearRenderer(BlockEntityRendererProvider.Context context) {
@@ -31,7 +31,7 @@ final class ReefGearRenderer implements BlockEntityRenderer<GearEntity> {
         }
         final int size = state.getValue(GearBlock.SIZE), spin = state.getValue(GearBlock.SPIN), teeth = 6 * size, arms = size == 2 ? 4 : 6;
         final float time = gear.getLevel().getGameTime() % 72000 + partial;
-        // coincee : elle force d'un degre et revient
+        // jammed: it strains by one degree and comes back
         final float turn = spin == 0 ? 0 : spin == 3 ? 1.6f * Mth.sin(time * 1.7f) : (spin == 1 ? 1 : -1) * time * SPEED / size;
         int lit = light;
         final Direction face = state.getValue(HorizontalDirectionalBlock.FACING);

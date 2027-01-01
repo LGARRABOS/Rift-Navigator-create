@@ -33,16 +33,16 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Base des creatures hostiles de The Rift : multiplicateurs de vie et de degats de la configuration, garde-fou du bord des
- * iles, apparition en plein jour (la dimension n'a pas de nuit), deux fois plus frequente pendant la phase sombre.
+ * Base of the hostile creatures of The Rift: health and damage multipliers from the configuration, island edge guard,
+ * spawning in broad daylight (the dimension has no night), twice as frequent during the dark phase.
  */
 public abstract class RiftMonster extends Monster {
     private static final ResourceLocation TUNING = TheRift.id("config");
     private static final double CROWD = 64;
-    /** Une tentative d'apparition sur ce nombre aboutit pendant la phase sombre, deux fois moins sinon. */
+    /** One spawn attempt in this number succeeds during the dark phase, half as many otherwise. */
     private static final int RARITY = 20;
 
-    /** Cris provisoires, pris dans le jeu. */
+    /** Placeholder cries, taken from the game. */
     record Voice(@Nullable SoundEvent ambient, SoundEvent hurt, SoundEvent death, float pitch) {
     }
 
@@ -53,7 +53,7 @@ public abstract class RiftMonster extends Monster {
         this.voice = voice;
     }
 
-    /** Regle commune d'apparition ; le sol ou l'air libre est controle par l'appelant. */
+    /** Common spawn rule; the ground or free air is checked by the caller. */
     static boolean canAppear(EntityType<?> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
@@ -64,7 +64,8 @@ public abstract class RiftMonster extends Monster {
         if (fr.luc.therift.dimension.dungeon.DungeonRules.isQuiet(level.getLevel(), pos)) {
             return false;
         }
-        // il fait toujours jour : sans ce frein, le plafond du jeu (70) serait plein en trois secondes, partout, tout le temps
+        // it is always daytime: without this brake, the game's cap (70) would be full in three seconds, everywhere, all
+        // the time
         final boolean dark = !RiftPulse.lit(level.getLevel(), pos);
         final int crowd = DimensionConfig.MONSTER_CROWD.get();
         final int most = dark ? crowd : (crowd + 1) / 2;
@@ -72,7 +73,7 @@ public abstract class RiftMonster extends Monster {
                 || count(level, Vec3.atCenterOf(pos), CROWD) >= most) {
             return false;
         }
-        // et trois fois ce nombre au plus autour du joueur, aussi loin qu'il en apparait
+        // and at most three times this number around the player, as far out as they spawn
         final Player player = level.getLevel().getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 160, false);
         return player == null || count(level, player.position(), 128) < most * 3;
     }
@@ -81,7 +82,7 @@ public abstract class RiftMonster extends Monster {
         return level.getLevel().getEntitiesOfClass(RiftMonster.class, AABB.ofSize(around, range * 2, range * 2, range * 2)).size();
     }
 
-    /** Cibles communes, et promenade pour celles qui marchent. */
+    /** Common targets, and wandering for those that walk. */
     @Override
     protected void registerGoals() {
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -114,12 +115,12 @@ public abstract class RiftMonster extends Monster {
                 new AttributeModifier(TUNING, factor - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
-    /** Part en ligne droite vers ce point ; faux pour celles qui marchent. */
+    /** Goes in a straight line to this point; false for those that walk. */
     public boolean flyTo(Vec3 to) {
         return false;
     }
 
-    /** Sinon les monstres refusent les endroits eclaires, c'est-a-dire toute la dimension. */
+    /** Otherwise monsters refuse lit places, that is, the whole dimension. */
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
         return 0f;

@@ -27,21 +27,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Enigme du temple (refaite a la demande de Luc le 24 decembre 2026) : un levier au fond de chaque quartier rallume une des quatre
- * sources du temple ; chaque source est separee du coeur par une grille de conduits qui se tournent au clic ({@link PipeGrid}). La lumiere au
- * sol montre jusqu'ou le courant passe. Quatre lignes completes ouvrent la grande porte. Ni objet, ni batterie, ni attente.
- * L'avancement est dans {@link DungeonData} ; les blocs ne font que le montrer ({@link #refresh}).
+ * Puzzle of the temple (redone at Luc's request on 24 December 2026): a lever at the end of each quarter relights one of the temple's four
+ * sources; each source is separated from the heart by a grid of conduits turned by clicking ({@link PipeGrid}). The light on the floor shows
+ * how far the current gets. Four complete lines open the great door. No item, battery or waiting. Progress is in {@link DungeonData}; the
+ * blocks only show it ({@link #refresh}).
  */
 public final class DungeonHeart {
-    /** Ligne de chaque quartier : cryptes, galeries, archives, prisons. */
+    /** Line of each quarter: crypts, galleries, archives, prisons. */
     static final List<String> QUARTERS = List.of("crypts", "galleries", "archives", "prisons");
-    /** Grille de chaque ligne : cinq cases sur cinq, entre deux bouts de conduit fixes ; distance au coeur de sa premiere case. */
+    /** Grid of each line: five cells by five, between two fixed conduit ends; distance from the heart to its first cell. */
     private static final int WIDE = 5, CELLS = WIDE * WIDE, NEAR = 4, LEAST = 13;
     private static final int SOURCE = 14, FLOOR = ForestDungeon.H2, HEIGHT = 5;
     private DungeonHeart() {
     }
 
-    /** Case d'une ligne en coordonnees locales. Le coeur occupe 113..114 ; chaque ligne arrive par une face. */
+    /** Cell of a line in local coordinates. The heart occupies 113..114; each line arrives through one face. */
     private static BlockPos cell(int line, int u, int v, int y) {
         return switch (line) {
             case 0 -> new BlockPos(113 + v, y, 113 - u);
@@ -55,10 +55,10 @@ public final class DungeonHeart {
         return cell(line, NEAR + WIDE - 1 - c % WIDE, c / WIDE - WIDE / 2, FLOOR);
     }
 
-    /** Bouts fixes d'une ligne : distances au coeur, du cote de la source puis du cote du coeur. */
+    /** Fixed ends of a line: distances to the heart, on the source side then on the heart side. */
     private static final int[] FROM_SOURCE = {13, 12, 11, 10, 9}, TO_HEART = {3, 2, 1};
 
-    /** Grilles du dernier donjon regarde : elles viennent de sa graine. */
+    /** Grids of the last dungeon looked at: they come from its seed. */
     private static long drawn;
     private static PipeGrid[] grids;
 
@@ -88,7 +88,7 @@ public final class DungeonHeart {
 
     // --- Plan ---
 
-    /** Cases d'une source : cristal (vrai) ou lampe (faux). */
+    /** Cells of a source: crystal (true) or lamp (false). */
     private static Map<BlockPos, Boolean> source(int line) {
         final Map<BlockPos, Boolean> cells = new TreeMap<>();
         for (int h = 0; h < HEIGHT; h++) {
@@ -100,7 +100,7 @@ public final class DungeonHeart {
         return cells;
     }
 
-    /** Dais du levier d'un quartier : memes cristaux et memes lampes que sa source. ({@code at} : le levier.) */
+    /** Canopy of a quarter's lever: same crystals and lamps as its source. ({@code at}: the lever.) */
     private static Map<BlockPos, Boolean> dais(BlockPos at) {
         final Map<BlockPos, Boolean> cells = new TreeMap<>();
         cells.put(at.above(3), true);
@@ -160,7 +160,7 @@ public final class DungeonHeart {
         }
     }
 
-    // --- Avancement ---
+    // --- Progress ---
 
     private static void prepare(DungeonSite site, DungeonData.State state) {
         if (state.turns != null && state.turns.length == 4 * CELLS) {
@@ -199,13 +199,13 @@ public final class DungeonHeart {
 
     private static void show(ServerLevel level, DungeonSite site, BlockPos local, BlockState state) {
         final BlockPos pos = site.toWorld(local);
-        // sans prevenir les voisins : un conduit se relierait tout seul
+        // without notifying the neighbours: a conduit would connect by itself
         if (level.isLoaded(pos) && level.getBlockState(pos) != state) {
             level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 
-    /** Met les blocs du temple et des leviers en accord avec l'avancement. */
+    /** Brings the blocks of the temple and the levers in line with the progress. */
     static void refresh(ServerLevel level, DungeonSite site, DungeonData.State state) {
         prepare(site, state);
         for (int line = 0; line < 4; line++) {
@@ -234,7 +234,7 @@ public final class DungeonHeart {
         }
         for (var entry : ForestDungeon.plan(site).levers.entrySet()) {
             final boolean lit = (state.sources >> entry.getValue() & 1) != 0;
-            // le levier reste bien eclaire avant d'etre tire
+            // the lever stays well lit before being pulled
             dais(entry.getKey()).forEach((p, big) -> show(level, site, p, big ? crystal(lit) : lit ? lamp(true) : b("forest_dungeon_lamp")));
             final BlockState lever = level.isLoaded(site.toWorld(entry.getKey())) ? level.getBlockState(site.toWorld(entry.getKey())) : null;
             if (lever != null && lever.getBlock() instanceof LeverBlock) {
@@ -243,7 +243,7 @@ public final class DungeonHeart {
         }
     }
 
-    /** Etincelles la ou le courant passe. Rien ne montre le morceau a tourner : ce serait donner la reponse. */
+    /** Sparks where the current flows. Nothing shows which piece to turn: that would give the answer away. */
     static void sparks(ServerLevel level, DungeonSite site, DungeonData.State state) {
         for (int line = 0; line < 4; line++) {
             if (!lit(state, line)) {
@@ -259,7 +259,7 @@ public final class DungeonHeart {
         }
     }
 
-    // --- Joueurs ---
+    // --- Players ---
 
     static void onUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !RiftWorld.isRift(level) || event.isCanceled()) {
@@ -288,7 +288,7 @@ public final class DungeonHeart {
             return;
         }
         if (ForestDungeon.SIDES[1].contains(local)) {
-            // panneau de l'arene : ArenaTrial en decide
+            // arena panel: ArenaTrial decides
             return;
         }
         if (!plan.dynamic.contains(local) || level.getBlockState(event.getPos()).isAir()) {
@@ -336,7 +336,7 @@ public final class DungeonHeart {
         data.setDirty();
         if (!state.open && linked(site, state) == 4) {
             state.open = true;
-            // la porte ne se defait que sous les yeux d'un joueur (DungeonMechanismBlockEntity)
+            // the door only comes apart before a player's eyes (DungeonMechanismBlockEntity)
             text = Component.translatable("message.therift.door_wakes");
             final BlockPos heart = site.toWorld(ForestDungeon.MECHANISM);
             level.playSound(null, heart, SoundContent.DUNGEON_MECHANISM_REPAIRED.get(), SoundSource.BLOCKS, 2f, 1f);
@@ -370,7 +370,7 @@ public final class DungeonHeart {
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
-    /** Forge d'un donjon vaincu : son atelier tourne sans energie (demande de Luc du 24 decembre 2026). */
+    /** Forge of a defeated dungeon: its workshop runs without energy (asked by Luc on 24 December 2026). */
     public static boolean isForge(Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel rift) || !RiftWorld.isRift(level)) {
             return false;
@@ -379,7 +379,7 @@ public final class DungeonHeart {
         return site != null && DungeonData.get(rift).of(site).defeated && site.toLocal(pos).equals(ForestDungeon.plan(site).forge);
     }
 
-    /** Pour les essais : prochaine case a cliquer dans le temple, ou null. */
+    /** For tests: next cell to click in the temple, or null. */
     public static BlockPos next(ServerLevel level, DungeonSite site) {
         final DungeonData.State state = DungeonData.get(level).of(site);
         prepare(site, state);

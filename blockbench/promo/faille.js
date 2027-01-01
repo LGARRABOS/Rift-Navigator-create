@@ -1,4 +1,4 @@
-// faille seule : couleur premultipliee + alpha. node faille.js <sortie> <W> <H> <ex> <ey> <ez> <fov> <seed> <t> [kind] [largeur]
+// rift alone: premultiplied colour + alpha. node faille.js <output> <W> <H> <ex> <ey> <ez> <fov> <seed> <t> [kind] [width]
 const fs=require('fs'),{execFileSync}=require('child_process'),{decode}=require('./rendu.js');
 const[,,OUT,W0,H0,ex,ey,ez,fov,seed,t,kind='rift',wide=26]=process.argv,SS=2,W=W0*SS,H=H0*SS,COL={rift:'B44CFF',nether:'FF4A2A',end:'B8F0C0'};
 const f='dump/'+process.pid;console.log(execFileSync('java',['-Djava.awt.headless=true','@cp.txt','fr.luc.therift.dimension.client.Dump'],{input:[f,wide,58,COL[kind],0,0,1,seed,1,0,0,t,ex,ey,ez,process.env.NU?1:0,process.env.MONDE?1:0].join(' ')+'\n',stdio:['pipe','pipe','ignore']}).toString());

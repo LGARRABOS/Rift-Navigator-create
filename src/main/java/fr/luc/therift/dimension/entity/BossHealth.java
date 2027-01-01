@@ -4,8 +4,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 /**
- * Vie d'un boss selon le nombre de combattants : la moitie de sa vie en plus par joueur supplementaire, jusqu'a quatre joueurs, puis fixe
- * (choix de Luc, 27 decembre 2026 : donjons concus pour quatre joueurs au plus).
+ * Health of a boss according to the number of fighters: half its health more per extra player, up to four players, then fixed (Luc's
+ * choice, 27 December 2026: dungeons designed for four players at most).
  */
 final class BossHealth {
     static final int MOST_FIGHTERS = 4;
@@ -14,14 +14,14 @@ final class BossHealth {
     private BossHealth() {
     }
 
-    /** Part de vie ajoutee pour ce nombre de joueurs. */
+    /** Share of health added for this number of players. */
     static double share(int fighters) {
         return PER_FIGHTER * (Math.max(1, Math.min(MOST_FIGHTERS, fighters)) - 1);
     }
 
     /**
-     * Valeur de la vie maximale sans le plafond de Minecraft (1 024), a rendre par {@code getAttributeValue} du boss. L'attribut lui-meme
-     * n'est pas touche : aucune autre creature ne change.
+     * Maximum health value without Minecraft's cap (1,024), to be returned by the boss's {@code getAttributeValue}. The attribute itself
+     * is untouched: no other creature changes.
      */
     static double uncapped(AttributeInstance health) {
         double base = health.getBaseValue(), more = 0, times = 1;

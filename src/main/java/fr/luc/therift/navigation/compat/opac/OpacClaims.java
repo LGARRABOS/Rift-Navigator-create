@@ -6,15 +6,15 @@ import xaero.pac.common.server.api.OpenPACServerAPI;
 import java.util.UUID;
 
 /**
- * Open Parties and Claims (optionnel) : ce joueur a-t-il le droit de construire dans ce tronçon ?
- * Cette classe n'est chargee que si le mod est present (voir {@link fr.luc.therift.navigation.protection.ZoneProtection}).
+ * Open Parties and Claims (optional): is this player allowed to build in this chunk? This class is loaded only if the mod
+ * is present (see {@link fr.luc.therift.navigation.protection.ZoneProtection}).
  */
 public final class OpacClaims {
 
     private OpacClaims() {
     }
 
-    /** Faux apres une premiere erreur d'edition de liens (version d'OPaC sans cette API) : on n'insiste pas. */
+    /** False after a first linkage error (version of OPaC without this API): we do not insist. */
     private static boolean available = true;
 
     public static boolean mayBuild(ServerLevel level, UUID player, int chunkX, int chunkZ) {

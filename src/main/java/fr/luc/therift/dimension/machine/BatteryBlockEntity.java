@@ -8,8 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Batterie de faille : huit cellules, dont la charge est la reserve du reseau. C'est aussi la qu'on recharge une cellule
- * sans rotation. Les cellules comptent en UC entieres : {@code energy} garde la fraction, toujours sous 1 UC.
+ * Rift battery: eight cells, whose charge is the reserve of the network. It is also where a cell is recharged without
+ * rotation. Cells count in whole CU: {@code energy} keeps the fraction, always below 1 CU.
  */
 public class BatteryBlockEntity extends MachineBlockEntity {
     private static final int UC = 1000;
@@ -58,7 +58,7 @@ public class BatteryBlockEntity extends MachineBlockEntity {
         return (charge + room) * UC;
     }
 
-    /** Charge des cellules et fraction en attente. */
+    /** Charge of the cells and pending fraction. */
     @Override
     public int energy() {
         count();
@@ -99,7 +99,7 @@ public class BatteryBlockEntity extends MachineBlockEntity {
         setChanged();
     }
 
-    /** Ajoute 1 UC a la cellule la plus remplie, ou en retire 1 a la moins remplie : les cellules pleines sortent vite. */
+    /** Adds 1 CU to the fullest cell, or takes 1 from the emptiest: full cells come out quickly. */
     private boolean shift(int by) {
         int best = -1, bestCharge = 0;
         for (int i = 0; i < items.getSlots(); i++) {
@@ -122,7 +122,7 @@ public class BatteryBlockEntity extends MachineBlockEntity {
         return true;
     }
 
-    /** Sortie automatique : seulement les cellules pleines. */
+    /** Automatic output: full cells only. */
     @Override
     protected boolean canExtract(int slot) {
         final ItemStack stack = items.getStackInSlot(slot);

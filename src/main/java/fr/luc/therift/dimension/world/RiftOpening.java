@@ -10,13 +10,13 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * Prepare les iles geantes d'un monde avant sa creation : la graine ({@link RiftSeed}), puis, si The Rift n'y a jamais ete genere, leur place
- * sans quadrillage visible et les premieres iles de l'aventure ({@link GiantIslands#open}). Un fichier par regle dans le dossier du monde garde
- * ce choix ; un monde deja explore qui n'a pas le fichier garde ses iles ou elles sont.
+ * Prepares the giant islands of a world before its creation: the seed ({@link RiftSeed}), then, if The Rift has never been generated there,
+ * their placement without a visible grid and the first islands of the adventure ({@link GiantIslands#open}). One file per rule in the world
+ * folder keeps this choice; an already explored world without the file keeps its islands where they are.
  */
 public final class RiftOpening {
     private static final String FIRST = "therift/first_islands", SCATTERED = "therift/scattered_islands";
-    /** Graine a part pour les nouveaux mondes : ce qui est garde en memoire pour une graine ne sert jamais a l'autre place des iles. */
+    /** Separate seed for new worlds: what is kept in memory for a seed never serves the other placement of the islands. */
     private static final long SCATTER = 0x5CA7_7E2EDL;
 
     private RiftOpening() {
@@ -34,7 +34,7 @@ public final class RiftOpening {
                 guided ? "un recif puis une foret pour commencer" : "biomes au hasard");
     }
 
-    /** Vrai si le monde suit la regle notee dans ce fichier ; un monde neuf l'adopte. */
+    /** True if the world follows the rule recorded in this file; a new world adopts it. */
     private static boolean rule(Path mark, boolean fresh, String text) {
         if (Files.exists(mark)) {
             return true;
@@ -59,7 +59,7 @@ public final class RiftOpening {
         try (Stream<Path> files = Files.list(region)) {
             return files.findAny().isPresent();
         } catch (IOException e) {
-            // dans le doute, ne rien changer
+            // when in doubt, change nothing
             return true;
         }
     }

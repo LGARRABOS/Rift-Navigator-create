@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
-/** Essaim d'eclats : rapide et fragile ; il coupe en passant, s'ecarte, puis revient. */
+/** Shard swarm: fast and fragile; it cuts as it passes, moves away, then comes back. */
 public class ShardSwarm extends FloatingMonster {
     private int retreat;
 

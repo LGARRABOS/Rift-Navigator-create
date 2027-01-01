@@ -1,10 +1,10 @@
-"""GIF des gestes du Gardien réactivé (boss EX), vitesse réelle, vue de face et de trois quarts côte à côte.
+"""GIFs of the gestures of the reactivated Guardian (EX boss), real speed, front and three-quarter views side by side.
 
-    python3 guardian_ex_gifs.py <dossier de sortie> <texture rouge du corps> [geste ...]
-    gestes : quake rain grasp spiral overload recharge
+    python3 guardian_ex_gifs.py <output folder> <red body texture> [gesture ...]
+    gestures: quake rain grasp spiral overload recharge
 
-Corps : sylvan_guardian_reactivated_red (texture du mod). Effets en bleu électrique #78D2FF. Pas de marque au sol
-(le jeu dessine déjà le danger en rouge), pas de texte dans la scène. 10 images par seconde.
+Body: sylvan_guardian_reactivated_red (the mod's texture). Effects in electric blue #78D2FF. No mark on the ground
+(the game already draws the danger in red), no text in the scene. 10 frames per second.
 """
 import math, os, random, sys
 from multiprocessing import Pool
@@ -77,7 +77,7 @@ def player(fx, p):
     fx.box((x - 2, y + 6, z), (4, 12, 4), col); fx.box((x + 2, y + 6, z), (4, 12, 4), col)
 
 
-# --------------------------------------------------------------------------- effets par geste
+# --------------------------------------------------------------------------- effects per gesture
 def quake_fx(g, t):
     fx = F.FX(); rng = random.Random(int(t * FPS))
     for h in (1.1, 2.3, 3.5):

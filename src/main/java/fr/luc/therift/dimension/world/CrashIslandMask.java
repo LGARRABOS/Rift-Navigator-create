@@ -6,10 +6,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 /**
- * Fonction de densite {@code therift:crash_island_mask} : 0 loin de l'ile de crash, {@link #DEPTH} dans son emprise,
- * et une pente douce sur {@link #MARGIN} blocs autour, pour que les iles flottantes ne touchent pas l'ile posee.
- * Emprise ronde au bord irregulier ({@link RiftWorld#crashClearance}) : un rectangle dessinait un carre vide autour de
- * l'ile, pas naturel du tout (vu par Luc le 22 decembre 2026).
+ * Density function {@code therift:crash_island_mask}: 0 far from the crash island, {@link #DEPTH} in its footprint, and
+ * a gentle slope over {@link #MARGIN} blocks around it, so that the floating islands do not touch the placed island.
+ * Round footprint with an irregular edge ({@link RiftWorld#crashClearance}): a rectangle drew an empty square around
+ * the island, not natural at all (seen by Luc on 22 December 2026).
  */
 public final class CrashIslandMask implements DensityFunction.SimpleFunction {
     public static final CrashIslandMask INSTANCE = new CrashIslandMask();
@@ -28,7 +28,7 @@ public final class CrashIslandMask implements DensityFunction.SimpleFunction {
         final int z = context.blockZ();
         final double d = RiftWorld.crashClearance(x, z);
         if (d >= MARGIN) {
-            // ni ile ordinaire au-dessus de l'arene des recifs
+            // no ordinary island above the reef arena either
             return DEPTH * fr.luc.therift.dimension.reef.ReefSite.cove(x, z);
         }
         if (d <= 0) {

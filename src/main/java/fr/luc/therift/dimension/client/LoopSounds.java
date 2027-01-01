@@ -12,9 +12,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Sons en boucle cote client (charge, faille ouverte, rayon, chargeur, volant, vortex). Le proprietaire (entite de
- * bloc, entite) appelle {@link #keep} a chaque tick client avec la position, le volume et la hauteur voulus ; sans
- * nouvelle depuis 5 ticks, le son s'eteint en fondu. Une seule instance par cle.
+ * Looping sounds on the client (charge, open rift, beam, charger, flywheel, vortex). The owner (block entity, entity)
+ * calls {@link #keep} every client tick with the wanted position, volume and pitch; without news for 5 ticks, the sound
+ * fades out. A single instance per key.
  */
 public final class LoopSounds {
 
@@ -23,10 +23,11 @@ public final class LoopSounds {
     private LoopSounds() {
     }
 
-    /** Garde le son {@code event} de la cle {@code key} en marche (position monde, ou null pour un son d'interface). */
+    /** Keeps the sound {@code event} of key {@code key} running (world position, or null for an interface sound). */
     public static void keep(Object key, SoundEvent event, SoundSource source, Vec3 pos, float volume, float pitch) {
         final Minecraft mc = Minecraft.getInstance();
-        // curseur a zero : Minecraft coupe le son avant de l'avoir ouvert et garde son canal ; relance a chaque tick, plus aucune musique ne passait
+        // slider at zero: Minecraft cuts the sound before opening it and keeps its channel; restarted every tick, no music got through any
+        // more
         if (mc.level == null || mc.options.getSoundSourceVolume(source) <= 0) {
             return;
         }
@@ -71,7 +72,7 @@ public final class LoopSounds {
             this.silentTicks = 0;
         }
 
-        /** Volume de depart presque nul (fondu d'entree) ; {@code volume} est protege dans AbstractSoundInstance. */
+        /** Almost zero starting volume (fade in); {@code volume} is protected in AbstractSoundInstance. */
         void startQuiet() {
             this.volume = 0.01f;
         }
@@ -85,7 +86,7 @@ public final class LoopSounds {
         public void tick() {
             silentTicks++;
             final float goal = silentTicks > 5 ? 0f : targetVolume;
-            // Fondu court a l'entree et a la sortie : ni clic ni coupure seche.
+            // Short fade in and out: neither click nor abrupt cut.
             volume += (goal - volume) * 0.25f;
             pitch += (targetPitch - pitch) * 0.2f;
             if (silentTicks > 5 && volume < 0.01f) {

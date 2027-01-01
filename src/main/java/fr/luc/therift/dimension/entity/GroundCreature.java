@@ -6,7 +6,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Base des animaux qui marchent : ne franchissent pas le bord d'une ile et ne rebondissent pas sur les nuages. */
+/** Base for walking animals: they do not step over the edge of an island and do not bounce on clouds. */
 abstract class GroundCreature extends Animal {
 
     protected GroundCreature(EntityType<? extends GroundCreature> type, Level level) {

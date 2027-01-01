@@ -1,4 +1,4 @@
-"""Repousse des piliers (premier Gardien). usage : t61.py <cx> <cz> : on rase tout sauf 1 pilier, il doit en revenir 4, sans emmurer personne."""
+"""Pillars growing back (first Guardian). usage: t61.py <cx> <cz>: everything but 1 pillar is razed, 4 must come back, without walling anyone in."""
 import re,sys,time,math
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
 from t4lib import R

@@ -44,10 +44,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Machines de faille (modeles du fil Blockbench valides par Luc le 20 decembre 2026, {@code blockbench/machines} ;
- * {@code PARTS.md} decrit les parties animees) : blocs, entites de bloc, types de recettes, menu. Le fonctionnement est dans
- * {@code dimension/machine}. Pas d'import de Create : les convertisseurs vers la rotation sont de simples blocs, remplaces
- * par {@code fr.luc.therift.create} ({@link #converters}) et caches sans lui. Ressources par {@code tools/make_machines.py}.
+ * Rift machines (models of the Blockbench thread approved by Luc on 20 December 2026, {@code blockbench/machines}; {@code
+ * PARTS.md} describes the animated parts): blocks, block entities, recipe types, menu. How they work is in {@code
+ * dimension/machine}. No Create import: the converters to rotation are simple blocks, replaced by {@code
+ * fr.luc.therift.create} ({@link #converters}) and hidden without it. Resources by {@code tools/make_machines.py}.
  */
 public final class MachineContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
@@ -59,7 +59,7 @@ public final class MachineContent {
     private static final DeferredRegister<RecipeType<?>> TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, TheRift.MOD_ID);
     private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, TheRift.MOD_ID);
 
-    /** Fabrique des convertisseurs, donnee par la partie Create avant l'enregistrement : (vers la faille ?, proprietes). */
+    /** Factory of the converters, given by the Create part before registration: (towards the rift?, properties). */
     public static BiFunction<Boolean, BlockBehaviour.Properties, Block> converters = (toRift, p) -> new RiftMachineBlock(p);
 
     public static final DeferredBlock<RiftMachineBlock.Condenser> RIFT_CONDENSER = block("rift_condenser",
@@ -85,7 +85,7 @@ public final class MachineContent {
             p -> converters.apply(true, p), machine());
     public static final DeferredBlock<Block> RIFT_TO_ROTATION_CONVERTER = block("rift_to_rotation_converter",
             p -> converters.apply(false, p), machine());
-    /** Ancre de The Rift (modele du fil Blockbench ; role a definir avec la version independante). */
+    /** The Rift anchor (model of the Blockbench thread; role to be defined with the standalone version). */
     public static final DeferredBlock<RiftMachineBlock> THE_RIFT_ANCHOR = block("the_rift_anchor", RiftMachineBlock::new,
             machine().lightLevel(s -> 8));
 
@@ -101,7 +101,7 @@ public final class MachineContent {
     public static final DeferredHolder<MenuType<?>, MenuType<MachineMenu>> MACHINE_MENU = MENUS.register("machine",
             () -> IMenuTypeExtension.create(MachineMenu::new));
 
-    /** Types de recettes {@code therift:crushing}, {@code pressing}, {@code mixing} et {@code workshop}. */
+    /** Recipe types {@code therift:crushing}, {@code pressing}, {@code mixing} and {@code workshop}. */
     public static final Map<MachineKind, DeferredHolder<RecipeType<?>, RecipeType<MachineRecipe>>> RECIPE_TYPES = new EnumMap<>(MachineKind.class);
     public static final Map<MachineKind, DeferredHolder<RecipeSerializer<?>, MachineRecipe.Serializer>> RECIPE_SERIALIZERS = new EnumMap<>(MachineKind.class);
 
@@ -113,7 +113,7 @@ public final class MachineContent {
                 });
     }
 
-    /** Machines qui demandent un plan, dans l'ordre de l'onglet creatif. */
+    /** Machines that require a blueprint, in the order of the creative tab. */
     public static final List<String> BLUEPRINTS = List.of("rift_condenser", "rift_conduit_t1", "rift_battery", "rift_press",
             "rift_drill", "rift_crusher", "rift_mixer", "rift_workshop");
 
@@ -125,7 +125,7 @@ public final class MachineContent {
                 : state.is(RIFT_WORKSHOP.get()) ? MachineKind.WORKSHOP : MachineKind.CRUSHER;
     }
 
-    /** Machine de chaque sorte (recettes de JEI). */
+    /** One machine of each kind (JEI recipes). */
     public static Block blockOf(MachineKind kind) {
         return switch (kind) {
             case CONDENSER -> RIFT_CONDENSER.get();
@@ -138,7 +138,7 @@ public final class MachineContent {
         };
     }
 
-    /** Entite du bloc, ou null pour les blocs sans fonctionnement (protecteur, ancre). */
+    /** Entity of the block, or null for blocks that do nothing (protector, anchor). */
     @Nullable
     public static BlockEntity createEntity(BlockPos pos, BlockState state) {
         for (Supplier<? extends BlockEntityType<?>> type : List.<Supplier<? extends BlockEntityType<?>>>of(CONDENSER_BE, BATTERY_BE, PROCESSOR_BE, DRILL_BE)) {

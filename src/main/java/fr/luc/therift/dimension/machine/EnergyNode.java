@@ -1,25 +1,25 @@
 package fr.luc.therift.dimension.machine;
 
 /**
- * Point d'un reseau de conduits ({@link RiftNetworks}). Energie en milliemes d'unite de charge (mUC), toujours entiere :
- * rien ne se perd dans un arrondi. A implementer par une entite de bloc, qui previent le reseau a son arrivee et a son
- * depart ({@link RiftNetworks#changed}).
+ * Point of a conduit network ({@link RiftNetworks}). Energy in thousandths of a charge unit (mCU), always whole: nothing
+ * is lost in rounding. To be implemented by a block entity, which notifies the network when it arrives and leaves
+ * ({@link RiftNetworks#changed}).
  */
 public interface EnergyNode {
-    /** mUC que ce point peut donner tout de suite. */
+    /** mCU this point can give right away. */
     int supply();
 
-    /** mUC que ce point peut prendre tout de suite. */
+    /** mCU this point can take right away. */
     int demand();
 
-    /** Reserve (batterie) : elle ne se remplit qu'avec le surplus et ne se vide que si les sources ne suffisent pas. */
+    /** Reserve (battery): it fills only with the surplus and drains only if the sources are not enough. */
     default boolean isStore() {
         return false;
     }
 
-    /** Retire {@code amount} mUC ({@code amount <= supply()}). */
+    /** Removes {@code amount} mCU ({@code amount <= supply()}). */
     void take(int amount);
 
-    /** Ajoute {@code amount} mUC ({@code amount <= demand()}). */
+    /** Adds {@code amount} mCU ({@code amount <= demand()}). */
     void give(int amount);
 }

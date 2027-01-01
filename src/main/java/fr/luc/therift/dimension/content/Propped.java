@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Ce que des naufrages accrochent tient a n'importe quoi : une cloture, un cordage, le bord d'un auvent, pas seulement a une face pleine. */
+/** What castaways hang up holds on anything: a fence, a rope, the edge of an awning, not only a full face. */
 final class Propped {
     private Propped() {
     }
@@ -18,7 +18,7 @@ final class Propped {
         return !state.isAir() && !state.canBeReplaced() && state.getFluidState().isEmpty() && !state.getShape(level, pos).isEmpty();
     }
 
-    /** Lampe posee sur une table ou pendue a un cordage. */
+    /** Lamp standing on a table or hanging from a rope. */
     static final class Lamp extends LanternBlock {
         Lamp(Properties properties) {
             super(properties);
@@ -30,7 +30,7 @@ final class Propped {
         }
     }
 
-    /** Echelle de corde : contre un mur, ou pendue a ce qu'il y a au-dessus. */
+    /** Rope ladder: against a wall, or hanging from whatever is above. */
     static final class RopeLadder extends LadderBlock {
         RopeLadder(Properties properties) {
             super(properties);

@@ -13,14 +13,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Rotation vers energie de faille : 8 SU par tr/min tant qu'il y a de la place, 1 UC pour 1 280 SU pendant une seconde,
- * moins la perte (config). Plein, il ne freine plus le reseau.
+ * Rotation to rift energy: 8 SU per rpm while there is room, 1 CU for 1,280 SU during one second, minus the loss
+ * (config). Once full, it no longer slows the network.
  */
 public class RotationToRiftBlockEntity extends KineticBlockEntity implements EnergyNode {
     private static final float IMPACT = 8f;
     private static final int CAPACITY = 2000;
     private int energy;
-    /** Fraction de mUC pas encore versee. */
+    /** Fraction of a mCU not delivered yet. */
     private double rest;
     private boolean pulling = true;
 
@@ -42,7 +42,7 @@ public class RotationToRiftBlockEntity extends KineticBlockEntity implements Ene
         if (level == null || level.isClientSide) {
             return;
         }
-        // travaille des qu'un quart est libre, s'arrete plein : pas de bascule a chaque tick
+        // works as soon as a quarter is free, stops when full: no toggling every tick
         final boolean want = pulling ? energy < CAPACITY : energy <= CAPACITY * 3 / 4;
         if (want != pulling) {
             pulling = want;

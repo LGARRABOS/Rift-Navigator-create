@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Genere les donnees de la dimension The Rift (jalon 6a) : python tools/make_rift_world.py
+"""Generates the data of The Rift dimension (milestone 6a): python tools/make_rift_world.py
 
-Ecrit dans src/main/resources/data/therift/ :
-- dimension_type/rift.json, dimension/rift.json (dimension therift:rift) ;
-- worldgen/noise/rift/*.json, worldgen/density_function/rift/*.json, worldgen/noise_settings/rift.json : iles
-  flottantes de pierre de faille entre Y 40 et Y 200 dans le vide, deux etages (grandes iles basses, petites iles
-  hautes), rares dans l'abime ; l'ile de crash est reservee par la fonction therift:crash_island_mask (Java) ;
-- worldgen/biome/*.json : recifs flottants, foret petrifiee, champs de cristaux, abime, et le biome de l'ile de crash
-  (seulement la pose de l'ile, therift:crash_island) ;
-- worldgen/configured_feature, worldgen/placed_feature : arbres, plantes, cristaux, minerais, nuages, sources.
+Writes into src/main/resources/data/therift/:
+- dimension_type/rift.json, dimension/rift.json (dimension therift:rift);
+- worldgen/noise/rift/*.json, worldgen/density_function/rift/*.json, worldgen/noise_settings/rift.json: floating
+  riftstone islands between Y 40 and Y 200 in the void, two levels (large low islands, small high islands), rare in
+  the abyss; the crash island is set aside by the function therift:crash_island_mask (Java);
+- worldgen/biome/*.json: floating reefs, petrified forest, crystal fields, abyss, and the biome of the crash island
+  (only the placing of the island, therift:crash_island);
+- worldgen/configured_feature, worldgen/placed_feature: trees, plants, crystals, ores, clouds, springs.
 
-Modifier ce script puis le relancer, pas les JSON. Les elements communs a plusieurs biomes gardent le meme ordre
-dans chaque etape (FEATURES ci-dessous) : sinon Minecraft refuse le monde (« Feature order cycle »).
+Edit this script then run it again, not the JSON files. Features shared by several biomes keep the same order in each
+step (FEATURES below): otherwise Minecraft refuses the world ("Feature order cycle").
 """
 import json
 import os
@@ -53,7 +53,7 @@ DIMENSION_TYPE = {
     'has_skylight': True,
     'has_ceiling': False,
     'ambient_light': 0.0,
-    # Pas de jour ni de nuit : la faille pulse (RiftPulse, ciel et lumiere cote client)
+    # No day or night: the rift pulses (RiftPulse, sky and light on the client)
     'fixed_time': 6000,
     'monster_spawn_light_level': 0,
     'monster_spawn_block_light_limit': 0,
@@ -68,7 +68,7 @@ DIMENSION_TYPE = {
     'effects': NS + ':rift',
 }
 
-# Climat : temperature -> foret petrifiee (froid), recifs, champs de cristaux (chaud) ; continents bas -> abime.
+# Climate: temperature -> petrified forest (cold), reefs, crystal fields (hot); low continents -> abyss.
 ABYSS_BELOW = -0.35
 BIOME_POINTS = [
     ('rift_reefs', [-0.15, 0.35]),
@@ -100,7 +100,7 @@ DIMENSION = {
 }
 
 # ---------------------------------------------------------------------------------------------------------------
-# Bruits et densite des iles
+# Noises and density of the islands
 # ---------------------------------------------------------------------------------------------------------------
 
 NOISES = {
@@ -111,11 +111,11 @@ NOISES = {
     'hills': (-7, [1.0, 0.5, 0.25, 0.12]),
     'underside': (-4, [1.0, 0.5]),
     'detail': (-5, [1.0, 0.5, 0.25]),
-    'stepping': (-6, [1.0, 0.5, 0.25]),               # iles relais des recifs (~60-120 blocs)
-    'continents': (-9, [1.0, 0.5, 0.25]),             # zones d'abime (~512 blocs)
+    'stepping': (-6, [1.0, 0.5, 0.25]),               # relay islands of the reefs (~60-120 blocks)
+    'continents': (-9, [1.0, 0.5, 0.25]),             # abyss zones (~512 blocks)
     'temperature': (-9, [1.0, 0.6, 0.3]),             # biomes
     'vegetation': (-8, [1.0, 0.5]),
-    'surface_patch': (-4, [1.0, 0.5]),                # taches d'herbe sur la pierre (abime, champs de cristaux)
+    'surface_patch': (-4, [1.0, 0.5]),                # patches of grass on the stone (abyss, crystal fields)
 }
 
 
@@ -147,7 +147,7 @@ def fmin(a, b):
 
 
 def clamp(a, lo, hi):
-    # minecraft:clamp lit son entree sans reference (codec direct) : une reference passe par un add neutre
+    # minecraft:clamp reads its input without a reference (direct codec): a reference goes through a neutral add
     if isinstance(a, str):
         a = add(a, 0.0)
     return {'type': 'minecraft:clamp', 'input': a, 'min': lo, 'max': hi}
@@ -170,11 +170,11 @@ Y = grad(-64, 320, -64.0, 320.0)
 
 ISLAND_LEVEL = 0.2
 ISLET_LEVEL = -0.5
-# Recifs (seul biome sans donjon) : iles plus proches pour le debut de partie (demande de Luc du 21 decembre 2026).
-# Poids 1 au coeur de la bande de temperature des recifs, 0 hors des recifs et dans l'abime.
+# Reefs (only biome without a dungeon): closer islands for the early game (asked by Luc on 21 December 2026).
+# Weight 1 at the heart of the reefs' temperature band, 0 outside the reefs and in the abyss.
 REEF_T, REEF_HALF = 0.1, 0.25
-REEF_BONUS = 0.05          # les grandes iles des recifs s'elargissent un peu
-STEPPING_LEVEL = -0.3      # iles relais dans les gouffres des recifs (seuil du bruit stepping)
+REEF_BONUS = 0.05          # the big islands of the reefs widen a little
+STEPPING_LEVEL = -0.3      # relay islands in the chasms of the reefs (threshold of the stepping noise)
 TEMPERATURE = {'type': 'minecraft:shifted_noise', 'noise': f'{NS}:rift/temperature', 'xz_scale': 1.0, 'y_scale': 0.0,
                'shift_x': 'minecraft:shift_x', 'shift_y': 0.0, 'shift_z': 'minecraft:shift_z'}
 DENSITY = {
@@ -185,10 +185,10 @@ DENSITY = {
                mul(REEF_BONUS, ref('reefs')),
                mul(2.0, fmin(add(flat('continents'), -ABYSS_BELOW), 0.0)),
                {'type': f'{NS}:crash_island_mask'}),
-    # Ilots seulement dans la bande des cotes (|big| < 1/8, poids w) ; loin des iles w = 0 et le terme vaut -1
-    # (sans le w - 1, il valait 0 partout et faisait de la terre partout).
+    # Islets only in the band of the coasts (|big| < 1/8, weight w); far from the islands w = 0 and the term is -1
+    # (without the w - 1, it was 0 everywhere and made land everywhere).
     'coast': clamp(add(1.0, mul(-8.0, fabs(ref('big')))), 0.0, 1.0),
-    # Iles relais : seulement dans les recifs (poids r), -1 ailleurs
+    # Relay islands: only in the reefs (weight r), -1 elsewhere
     'stepping': add(mul(add(flat('stepping'), STEPPING_LEVEL), ref('reefs')), add(ref('reefs'), -1.0)),
     'mask': fmax(fmax(ref('big'), add(mul(add(flat('islets'), ISLET_LEVEL), ref('coast')), add(ref('coast'), -1.0))),
                  ref('stepping')),
@@ -205,8 +205,8 @@ FINAL = {'type': 'minecraft:interpolated', 'argument': add(
     grad(ISLAND_MAX - 12, ISLAND_MAX + 4, 0.0, -60.0),
 )}
 
-# Surface : herbe et terre de faille ; pierre des abimes sous les iles et dans l'abime (avec des taches d'herbe) ;
-# pierre de faille nue avec des taches d'herbe dans les champs de cristaux.
+# Surface: rift grass and dirt; abyss stone under the islands and in the abyss (with patches of grass);
+# bare riftstone with patches of grass in the crystal fields.
 GRASS, DIRT = block('rift_grass_block', snowy=False), block('rift_dirt')
 STONE, ABYSS = block('riftstone'), block('abyss_stone')
 
@@ -264,7 +264,7 @@ NOISE_SETTINGS = {
 }
 
 # ---------------------------------------------------------------------------------------------------------------
-# Elements (configured_feature + placed_feature)
+# Features (configured_feature + placed_feature)
 # ---------------------------------------------------------------------------------------------------------------
 
 configured = {}
@@ -330,7 +330,7 @@ def tree(log, leaves, trunk, foliage, size):
 
 TWO_LAYERS = {'type': 'minecraft:two_layers_feature_size', 'limit': 1, 'lower_size': 0, 'upper_size': 2}
 
-# Nouveaux arbres (les arbres de faille et petrifies existent deja, voir worldgen/configured_feature)
+# New trees (the rift and petrified trees already exist, see worldgen/configured_feature)
 configured['mist_tree'] = {'type': 'minecraft:tree', 'config': tree(
     'mist_log', block('mist_leaves', distance=7, persistent=False, waterlogged=False),
     {'type': 'minecraft:straight_trunk_placer', 'base_height': 7, 'height_rand_a': 3, 'height_rand_b': 1},
@@ -344,7 +344,7 @@ configured['dusk_tree'] = {'type': 'minecraft:tree', 'config': tree(
     {'type': 'minecraft:dark_oak_foliage_placer', 'radius': 0, 'offset': 0},
     {'type': 'minecraft:three_layers_feature_size', 'limit': 1, 'upper_limit': 1, 'lower_size': 0,
      'middle_size': 1, 'upper_size': 1})}
-# Champignon pulsant geant : pied de champignon pulsant, chapeau rond
+# Giant pulsing mushroom: pulsing mushroom stem, round cap
 configured['pulse_mushroom'] = {'type': 'minecraft:tree', 'config': {
     'ignore_vines': True, 'force_dirt': False, 'minimum_size': TWO_LAYERS,
     'dirt_provider': simple(ABYSS), 'trunk_provider': simple(block('pulse_mushroom_stem')),
@@ -369,7 +369,7 @@ def in_air(state, size):
 
 CLUSTER = lambda size: block(f'{size}_rift_crystal_cluster', facing='up', waterlogged=False)  # noqa: E731
 
-# Toutes les entrees, dans l'ordre de leur etape ; (etape, nom, biomes)
+# All the entries, in the order of their step; (step, name, biomes)
 STEPS = ['raw_generation', 'lakes', 'local_modifications', 'underground_structures', 'surface_structures',
          'strongholds', 'underground_ores', 'underground_decoration', 'fluid_springs', 'vegetal_decoration',
          'top_layer_modification']
@@ -382,15 +382,15 @@ def add_feature(step, name, *biomes):
     FEATURES.append((step, name, biomes))
 
 
-# Ile de crash : une tuile par tronçon (CrashIslandFeature)
+# Crash island: one tile per chunk (CrashIslandFeature)
 configured['crash_island'] = {'type': f'{NS}:crash_island', 'config': {}}
 placed['crash_island'] = {'feature': f'{NS}:crash_island', 'placement': []}
 add_feature('raw_generation', 'crash_island', 'crash_island')
 
 add_feature('lakes', feature('rift_water_lake', 'minecraft:lake',
                              {'fluid': simple(block('rift_water', level=0)), 'barrier': simple(STONE)},
-                             # Sans in_square : minecraft:lake lit le biome jusqu'a +15 blocs de son origine (gel),
-                             # au-dela du tronçon voisin si l'origine est decalee (crash « Requested chunk unavailable »)
+                             # Without in_square: minecraft:lake reads the biome up to +15 blocks from its origin (freezing),
+                             # beyond the neighbouring chunk if the origin is offset (crash "Requested chunk unavailable")
                              [{'type': 'minecraft:rarity_filter', 'chance': 5},
                               {'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'},
                               {'type': 'minecraft:biome'}]), R, P)
@@ -413,7 +413,7 @@ for name, size, count in ORES:
 add_feature('underground_ores', feature('ore_rich_rift_extra', 'minecraft:ore', ore(block('rich_rift_ore'), 6),
                                         uniform_height(8), 'ore_rich_rift_ore'), C)
 
-# Nuages-tremplins et cristaux flottants : blobs de minerai poses dans l'air
+# Springboard clouds and floating crystals: ore blobs placed in the air
 add_feature('underground_decoration', feature('rift_clouds', 'minecraft:ore', in_air(block('rift_cloud'), 48),
                                               uniform_height(1, 60, 190, rarity=2)), R, P, C)
 add_feature('underground_decoration', feature('floating_crystals', 'minecraft:ore', in_air(block('floating_crystal'), 5),
@@ -451,7 +451,7 @@ add_feature('vegetal_decoration', feature('patch_large_crystal_cluster', 'minecr
 add_feature('vegetal_decoration', feature('patch_small_crystal_cluster', 'minecraft:random_patch',
                                           patch(CLUSTER('small'), 24, 7, 3), surface(3)), C, P)
 
-# Les arbres deja ecrits gardent leur fichier configured_feature
+# The trees already written keep their configured_feature file
 for existing in ('rift_tree', 'petrified_tree'):
     configured.pop(existing, None)
     placed[existing]['feature'] = f'{NS}:{existing}'
@@ -465,7 +465,7 @@ for k in [k for k, v in configured.items() if v.get('config') is None]:
 # ---------------------------------------------------------------------------------------------------------------
 
 BIOMES = {
-    # nom : (temperature, couleur du ciel, du brouillard, de l'eau, particule, probabilite)
+    # name: (temperature, colour of the sky, of the fog, of the water, particle, probability)
     'rift_reefs': (0.7, 0x7a4fc4, 0x4a3070, 0x8a4ccf, 'minecraft:portal', 0.002),
     'petrified_forest': (0.3, 0x6a5a8c, 0x3c3550, 0x6c58a8, 'minecraft:white_ash', 0.01),
     'crystal_fields': (0.9, 0x9a5ae0, 0x5a3484, 0xa060e0, 'minecraft:portal', 0.006),

@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 
-/** Poele de laiton : le clic droit l'allume ou l'eteint. Decoratif, il ne cuit rien. */
+/** Brass stove: right click lights it or puts it out. Decorative, it cooks nothing. */
 public class CastawayStoveBlock extends FurnitureBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 

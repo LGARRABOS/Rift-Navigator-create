@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-/** Client des machines de faille : ecran, rendus, modeles des parties animees. */
+/** Client of the rift machines: screen, renderers, models of the animated parts. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class MachineClient {
     private MachineClient() {

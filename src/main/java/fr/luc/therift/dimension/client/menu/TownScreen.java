@@ -41,14 +41,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Gestion de la ville, ouverte par la table du dirigeable : la ville vue de haut et ses chantiers, les habitants et leur journee, le journal. Maquettes
- * validees par Luc le 30 decembre 2026. Tout est place dans le cadre de {@link FrameScreen} ; les images viennent de {@code blockbench/town/images.py}.
+ * Management of the town, opened from the airship's table: the town seen from above and its building sites, the residents and their day, the log.
+ * Mock-ups approved by Luc on 30 December 2026. Everything is placed in the {@link FrameScreen} frame; the images come from {@code
+ * blockbench/town/images.py}.
  */
 public final class TownScreen extends FrameScreen {
     private static final int GREEN = 0x78E0A2, RED = 0xFF7A78, WHITE = 0xFFFFFF, DIM = 0x8474AC, DEEP = 0x2A184C, LILAC = 0xC79CFF;
     private static final String KEY = "town.therift.";
     private static final List<String> TABS = List.of("town", "store", "people", "journal");
-    /** Ordre de reouverture (plan valide par Luc), et embleme de chacun. */
+    /** Reopening order (plan approved by Luc), and emblem of each. */
     private static final String[][] QUARTERS = {{"lumber", "timber"}, {"inn", "meal"}, {"warehouse", "store"}, {"gardens", "growth"}, {"port", "salvage"}, {"quarry", "ore"}, {"artisans", "repair"},
             {"watch", "lookout"}, {"market", "trade"}, {"chapel", "healing"}, {"observatory", "forecast"}};
     private static final String[] ICONS = {"block/rift_log", "block/riftstone", "item/shard_wheat", "item/rift_alloy_ingot", "block/airship_canvas_0"};
@@ -58,7 +59,7 @@ public final class TownScreen extends FrameScreen {
 
     private final JourneyArt art = new JourneyArt();
     private final List<Hit> hits = new ArrayList<>();
-    /** Etiquettes de la carte : gauche, haut, droite, bas. */
+    /** Map labels: left, top, right, bottom. */
     private final List<float[]> plates = new ArrayList<>();
     private TownPayload town;
     @Nullable
@@ -77,10 +78,10 @@ public final class TownScreen extends FrameScreen {
         } catch (IOException | RuntimeException e) {
             TheRift.LOGGER.error("Vue de la ville illisible", e);
         }
-        // d'abord ce qui demande un choix : le quartier en travaux, sinon le premier qui peut avancer
+        // first what calls for a choice: the quarter being built, otherwise the first one that can progress
         town.sites().stream().filter(s -> s.progress() >= 0).findFirst().or(() -> town.sites().stream().filter(s -> s.why().isEmpty() || s.why().equals("missing")).findFirst())
                 .ifPresent(s -> chosen = s.id());
-        // la grande table du conseil : le quartier qu'on y visait
+        // the large council table: the quarter being aimed at there
         final String aimed = TownTableRenderer.aimed();
         chosen = aimed == null ? chosen : aimed;
     }
@@ -95,7 +96,7 @@ public final class TownScreen extends FrameScreen {
             mc.setScreen(new TownScreen(payload));
             mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
         } else {
-            // une reponse arrivee apres la fermeture
+            // an answer that arrived after closing
             PacketDistributor.sendToServer(new TownActionPayload("close", "", ""));
         }
     }
@@ -174,7 +175,7 @@ public final class TownScreen extends FrameScreen {
         click();
     }
 
-    // ------------------------------------------------------------------ outils, en pixels du cadre
+    // ------------------------------------------------------------------ tools, in frame pixels
 
     private static Component tr(String key, Object... args) {
         return Component.translatable(KEY + key, args);
@@ -188,7 +189,7 @@ public final class TownScreen extends FrameScreen {
         return oy + y * s;
     }
 
-    /** Texte sans jamais depasser {@code most} : {@code y} est le haut des lettres. */
+    /** Text that never exceeds {@code most}: {@code y} is the top of the letters. */
     private float say(Component text, float x, float y, float size, int color, float align, float most) {
         return say(text.getVisualOrderText(), x, y, size, color, align, most);
     }
@@ -237,7 +238,7 @@ public final class TownScreen extends FrameScreen {
         }
     }
 
-    /** Texture du jeu, pixels nets. */
+    /** Game texture, sharp pixels. */
     private void icon(ResourceLocation id, float x, float y, float size, float light) {
         RenderSystem.setShaderTexture(0, id);
         JourneyArt.quad(m, Math.round(x(x)), Math.round(y(y)), Math.round(size * s), Math.round(size * s), 0, 0, 1, 1, 0, light, light, light, 1);
@@ -287,7 +288,7 @@ public final class TownScreen extends FrameScreen {
         return Math.max(1, Mth.ceil(seconds / 60f));
     }
 
-    // ------------------------------------------------------------------ dessin
+    // ------------------------------------------------------------------ drawing
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
@@ -378,7 +379,7 @@ public final class TownScreen extends FrameScreen {
         }
     }
 
-    /** Ce que le sac verserait ; la barre d'objets n'est jamais prise. */
+    /** What the bag would pour in; the hotbar is never taken. */
     private int held(Resource resource) {
         final Inventory bag = minecraft.player.getInventory();
         double sum = 0;
@@ -398,7 +399,7 @@ public final class TownScreen extends FrameScreen {
         say(tr(dark ? "screen.calm_in" : "screen.dark_in", minutes(RiftPulse.untilChange(minecraft.level) / 20)), 1880, 108, 2, SOFT, 1, 230);
     }
 
-    // ------------------------------------------------------------------ la ville
+    // ------------------------------------------------------------------ the town
 
     private void map() {
         plates.clear();
@@ -433,7 +434,7 @@ public final class TownScreen extends FrameScreen {
         crowd(left, top, w, h);
     }
 
-    /** Chaque habitant la ou il est en ce moment, sans cacher les noms ni les autres. */
+    /** Each resident where they are right now, without hiding the names or the others. */
     private void crowd(float left, float top, float w, float h) {
         final JsonArray at = view.getAsJsonArray("world");
         final List<float[]> taken = new ArrayList<>(plates);
@@ -447,7 +448,7 @@ public final class TownScreen extends FrameScreen {
             }
             x = Mth.clamp(x, left + 26, left + w - 26);
             y = Mth.clamp(y, top + 26, top + h - 26);
-            // la place libre la plus proche, en tournant autour de la vraie
+            // the nearest free place, circling around the real one
             final float cx = x, cy = y;
             for (int turn = 0; turn < 240; turn++) {
                 final double angle = turn * 2.4, far = 5 * Math.sqrt(turn);
@@ -496,7 +497,7 @@ public final class TownScreen extends FrameScreen {
         }
     }
 
-    /** Deux etats seulement : en ruine, ou repare. */
+    /** Only two states: in ruins, or repaired. */
     private static Component state(Site site) {
         return tr(site.level() > 0 ? "screen.repaired" : "screen.ruin");
     }
@@ -579,7 +580,7 @@ public final class TownScreen extends FrameScreen {
         picture("town/" + site.id() + "_" + level + "_close", x, 216, w, h);
         edge(x, 216, w, h, 3, rgb);
         if (level == site.level() && site.full() > 0) {
-            // recoltes que personne n'a encore rapportees
+            // harvests nobody has brought back yet
             final boolean full = site.waiting() >= site.full();
             final Component text = tr("screen.waiting", site.waiting(), site.full());
             fill(x + 3, 219, Math.min(w - 6, font.width(text) * px(2) / s + 20), 26, 0x180A2C, 210);
@@ -630,9 +631,9 @@ public final class TownScreen extends FrameScreen {
         }
     }
 
-    // ------------------------------------------------------------------ la reserve
+    // ------------------------------------------------------------------ the store
 
-    /** Tout ce que la ville garde : on y depose de partout, on n'y reprend qu'a l'entrepot. */
+    /** Everything the town keeps: you can deposit from anywhere, but only withdraw at the warehouse. */
     private void store() {
         frame(40, 190, 1840, 862, LILAC);
         head(tr("screen.stock"), 68, 206, GOLD, 0, 700);
@@ -666,7 +667,7 @@ public final class TownScreen extends FrameScreen {
         say(tr("screen.good"), 68, 1010, 2, DIM, 0, 1780);
     }
 
-    // ------------------------------------------------------------------ les habitants
+    // ------------------------------------------------------------------ the residents
 
     private void people() {
         final List<Person> all = town.people();
@@ -727,7 +728,7 @@ public final class TownScreen extends FrameScreen {
                 hint = hint.copy().append(". ").append(tr("screen.change"));
             }
         }
-        // la journee, partie par partie
+        // the day, part by part
         int from = 0;
         Activity doing = at(person, 0);
         for (int t = 100; t <= RiftPulse.PERIOD; t += 100) {
@@ -752,7 +753,7 @@ public final class TownScreen extends FrameScreen {
         return now == Activity.WORK && person.job().equals("none") && !person.id().equals("varga") ? Activity.FREE : now;
     }
 
-    /** Metier suivant ou il reste une place. */
+    /** Next trade with a free place. */
     private void swap(Person person) {
         final Job[] all = Job.values();
         int at = 0;
@@ -777,7 +778,7 @@ public final class TownScreen extends FrameScreen {
         }
     }
 
-    // ------------------------------------------------------------------ le journal
+    // ------------------------------------------------------------------ the log
 
     private void journal() {
         final List<Component> pages = town.journal();

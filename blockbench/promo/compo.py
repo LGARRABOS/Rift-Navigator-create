@@ -3,7 +3,7 @@ from PIL import ImageFilter,ImageDraw
 SKY=Image.open(R+'sky.png').convert('RGB'); RAYS=Image.open(R+'rays.png').convert('RGB'); HALO=Image.open(R+'halo.png').convert('RGB')
 C={}
 def spr(n,h,flip=False,rot=0):
-    """element a la hauteur h, premultiplie"""
+    """element at height h, premultiplied"""
     k=(n,h,flip,rot)
     if k in C:return C[k]
     a=load(n) if (n,) not in C else C[(n,)]; C[(n,)]=a
@@ -26,7 +26,7 @@ class Toile:
             from numpy import pad
             p=int(flou*3);o=np.stack([np.asarray(Image.fromarray(np.pad(o[...,i],p)).filter(ImageFilter.GaussianBlur(flou))) for i in range(4)],-1)
         x,y=cx-o.shape[1]/2,cy-o.shape[0]/2
-        if ombre: # halo sombre pour detacher la silhouette
+        if ombre: # dark halo to make the silhouette stand out
             p=int(h*.12);sm=Image.fromarray((np.pad(o[...,3],p)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(h*.035));q=s._clip(np.asarray(sm)/255.,x-p,y-p)
             if q:a,Y,X=q;s.a[Y,X]*=1-a[...,None]*ombre
         q=s._clip(o,x,y)
@@ -35,14 +35,14 @@ class Toile:
             if haze:c=c*(1-haze)+np.array([120,70,185],np.float32)*haze*al
             s.a[Y,X]=s.a[Y,X]*(1-al)+c
     def etoiles(s,n,seed,g=3,haut=1.,logo=None):
-        """logo=(cx,cy,w) : aucune etoile derriere ni autour du logo"""
+        """logo=(cx,cy,w): no star behind or around the logo"""
         r=np.random.RandomState(seed)
         for _ in range(n):
             x,y=int(r.randint(0,s.w)//g*g),int(r.rand()**1.3*s.h*haut//g*g);k=r.choice([.35,.6,.9]);d=g if r.rand()<.8 else g*2
             if logo and abs(x-logo[0])<logo[2]*.54 and abs(y-logo[1])<logo[2]*.31:continue
             s.a[y:y+d,x:x+d]+=(np.array([255,235,255])-s.a[y:y+d,x:x+d])*k
     def ombre_lin(s,x0,x1,k):
-        """assombrit de x0 (fort) a x1 (rien)"""
+        """darkens from x0 (strong) to x1 (none)"""
         t=np.clip((np.arange(s.w)-x0)/(x1-x0),0,1);t=t*t*(3-2*t);s.a*=(1-k*(1-t))[None,:,None]
     def vignette(s,k=.35):
         y,x=np.mgrid[-1:1:s.h*1j,-1:1:s.w*1j];s.a*=(1-k*np.clip((x*x*.7+y*y*.8)-.35,0,1))[...,None]

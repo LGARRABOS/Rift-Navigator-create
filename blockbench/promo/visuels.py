@@ -1,7 +1,7 @@
 import sys
 from compo import *
 def decor(t,k,cx,cy,gauche=False):
-    """scene principale : faille, dirigeable, baleine ; k = hauteur de reference, (cx,cy) = centre de la faille"""
+    """main scene: rift, airship, whale; k = reference height, (cx,cy) = centre of the rift"""
     p=lambda n,x,y,h,**o:t.put(n,cx+x*k,cy+y*k,h*k,**o)
     t.rift('rift_monde',cx,cy,1.06*k)
     p('isle_d',-.36,-.2,.12,haze=.55); p('isle_c',.80,-.03,.2,haze=.45); p('isle_d',1.05,-.3,.12,flip=True,haze=.6)
@@ -23,7 +23,7 @@ def entete():
 def page():
     t=Toile(1920,480,.6,.45); t.etoiles(130,7,4,.9,logo=(520,225,440)); t.put('isle_b',120,420,170,haze=.4); t.put('isle_a',1800,410,250,haze=.3); decor(t,480,1230,228); t.ombre_lin(0,800,.35); t.vignette(); t.logo(520,225,440); return t.img()
 def youtube():
-    # seule la bande centrale 1546 x 423 est visible partout
+    # only the central 1546 x 423 strip is visible everywhere
     t=Toile(2560,1440,.55,.5); t.etoiles(220,8,4,.9,logo=(765,705,480)); cx,cy=1560,700
     t.rift('rift_monde',cx,cy,1240); p=t.put
     p('isle_d',960,330,150,haze=.55); p('isle_c',2310,380,330,haze=.4); p('isle_b',330,1010,380,haze=.3); p('isle_a',2250,1210,760); p('isle_b',980,1290,480,haze=.05); p('ship',1195,690,175,flip=True,haze=.03)
@@ -32,7 +32,7 @@ def miniature():
     t=Toile(1280,720,.7,.5); t.etoiles(70,9,4,.8,logo=(255,565,430)); cx,cy=600,330
     t.rift('rift_monde',cx,cy,860); t.put('ship',262,190,245,flip=True,haze=.03); t.put('isle_a',1180,640,430)
     t.put('w_troisq',858,375,640,ombre=.45); t.vignette(.4); t.logo(255,565,430); return t.img()
-# --- logo rond : anneau de laiton du logo d'origine, faille dedans, baleine qui en sort
+# --- round logo: brass ring of the original logo, rift inside, whale coming out of it
 def anneau(N,dedans):
     S=2;n=N*S;c=n/2;m=Image.new('L',(n,n));d=ImageDraw.Draw(m);T=20;ro,ri,rt=.435,.36,.478
     pts=[]
@@ -47,14 +47,14 @@ def logo(N=1024,plein=False):
         t.etoiles(40,3,max(2,N//256)); t.rift('rift_monde',N*.395,N*.485,N*1.06,.9)
         a=t.a;disc=Image.new('L',(n,n));ImageDraw.Draw(disc).ellipse([c-n*.375]*2+[c+n*.375]*2,fill=255)
         dk=np.asarray(disc.resize((N,N),Image.LANCZOS))/255.
-        # ombre interieure
+        # inner shadow
         yy,xx=np.mgrid[-.5:.5:N*1j,-.5:.5:N*1j];rr=np.hypot(xx,yy);a*=(1-.6*np.clip((rr-.27)/.1,0,1))[...,None]
         g=Image.new('L',(n,n));gd=ImageDraw.Draw(g);gd.polygon(pts,fill=255);gd.ellipse([c-n*ri]*2+[c+n*ri]*2,fill=0)
         def out(im,k):return np.asarray(im.filter(ImageFilter.MaxFilter(3)).resize((N,N),Image.LANCZOS))/255.
         ga=np.asarray(g.resize((N,N),Image.LANCZOS))/255.
         w=max(3,int(N*.0085))//2*2+1;bord=np.asarray(g.resize((N,N),Image.LANCZOS).filter(ImageFilter.MaxFilter(w)))/255.
         lum=np.clip(.5-(xx+yy)*.75,0,1)[...,None];br=np.array([146,92,40.])*(1-lum)+np.array([246,204,120.])*lum
-        # biseaux et rivets
+        # bevels and rivets
         br*=(1+.22*np.clip(1-abs(rr-.425)/.006,0,1)-.25*np.clip(1-abs(rr-.372)/.008,0,1))[...,None]
         for i in range(10):
             q=(i+.5)/10*2*math.pi-math.pi/2;dx,dy=xx-math.cos(q)*.398,yy-math.sin(q)*.398;e=np.hypot(dx,dy);k=np.clip((.0125-e)*N,0,1)[...,None];kk=np.clip((.0155-e)*N,0,1)[...,None]
@@ -64,7 +64,7 @@ def logo(N=1024,plein=False):
         o=spr('w_troisq',int(N*.54));cx,cy=N*.575,N*.62;bateau=N*.45,N*.205
     else:
         t.etoiles(40,3,max(2,N//256));t.rift('rift_monde',N*.40,N*.48,N*1.08,.9);t.vignette(.5);t.al=np.ones((N,N));o=spr('w_troisq',int(N*.54));cx,cy=N*.54,N*.60;bateau=N*.44,N*.235
-    # contour sombre pour les petites tailles
+    # dark outline for small sizes
     def colle(o,cx,cy):
         p=int(N*.03);op=np.pad(o,((p,p),(p,p),(0,0)));m=Image.fromarray((np.clip(op[...,3],0,1)*255).astype(np.uint8));r=max(3,int(N*.011))//2*2+1
         m=np.asarray(m.filter(ImageFilter.MaxFilter(r)).filter(ImageFilter.GaussianBlur(N/900)))/255.
@@ -75,7 +75,7 @@ def logo(N=1024,plein=False):
     if plein:return t.img()
     al=t.al[...,None];return Image.fromarray(np.dstack([np.clip(np.where(al>0,t.a/np.maximum(al,1e-3),0),0,255),al[...,0]*255]).astype(np.uint8))
 def fond(n,h,contour=0):
-    """element seul, transparent ; contour blanc pour les autocollants"""
+    """element alone, transparent; white outline for the stickers"""
     o=spr(n,h);p=int(h*.06);o=np.pad(o,((p,p),(p,p),(0,0)));al=np.clip(np.maximum(o[...,3],o[...,:3].max(-1)/255*1.0),0,1)[...,None];c=o[...,:3]/np.maximum(al,1e-3)
     if contour:
         m=Image.fromarray((o[...,3]*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(contour*.6)).point(lambda v:min(255,int(v*14))).filter(ImageFilter.GaussianBlur(1.2));m=np.asarray(m)[...,None]/255.

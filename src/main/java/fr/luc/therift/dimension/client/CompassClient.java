@@ -12,7 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 
-/** Aiguille de la boussole de faille : meme calcul que la boussole de Minecraft, elle tourne au hasard sans destination. */
+/** Needle of the rift compass: same computation as Minecraft's compass, it spins randomly without a destination. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class CompassClient {
     private CompassClient() {

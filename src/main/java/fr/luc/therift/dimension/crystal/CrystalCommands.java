@@ -21,8 +21,8 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * {@code /rift crystal build <centre>} pose le donjon des cristaux la ou on le demande, {@code visit <lieu>} y mene. Le jeu ne le genere jamais :
- * il n'existe que dans l'atelier tant que ses enigmes et son boss ne sont pas faits.
+ * {@code /rift crystal build <centre>} places the crystal dungeon wherever it is asked for, {@code visit <place>} takes you there. The game never
+ * generates it: it only exists in the workshop until its puzzles and its boss are made.
  */
 public final class CrystalCommands {
     private static BlockPos origin = BlockPos.ZERO;
@@ -40,7 +40,7 @@ public final class CrystalCommands {
                         .executes(CrystalCommands::visit)));
     }
 
-    /** Pose colonne de troncons par colonne de troncons, quelques-unes par tick ; la hauteur du plan est gardee. */
+    /** Places it chunk column by chunk column, a few per tick; the height of the plan is kept. */
     private static int build(CommandContext<CommandSourceStack> ctx) {
         final CommandSourceStack source = ctx.getSource();
         final ServerLevel level = source.getLevel();
@@ -97,7 +97,7 @@ public final class CrystalCommands {
         return n;
     }
 
-    /** Relit le donjon pose : blocs que le jeu voudrait changer, et endroits ou l'on marche avec moins de 8 de lumiere de bloc. */
+    /** Reads the placed dungeon again: blocks the game would want to change, and walkable spots with less than 8 block light. */
     private static int check(CommandContext<CommandSourceStack> ctx) {
         final ServerLevel level = ctx.getSource().getLevel();
         final CrystalPlan plan = CrystalDungeon.plan(level.getSeed());

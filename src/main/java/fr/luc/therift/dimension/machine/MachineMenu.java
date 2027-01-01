@@ -15,7 +15,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-/** Menu commun a toutes les machines de faille : emplacements places par {@link MachineKind}. */
+/** Menu common to all rift machines: slots placed by {@link MachineKind}. */
 public class MachineMenu extends AbstractContainerMenu {
     public static final int INVENTORY_Y = 105;
     private final MachineBlockEntity machine;

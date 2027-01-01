@@ -24,9 +24,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 /**
- * Conduit d'energie de faille (niveaux 1 a 3, plus epais a chaque niveau) : se relie comme un cable aux conduits voisins
- * et aux machines du tag {@code therift:rift_machine}. Le debit d'un
- * reseau est celui de son conduit le plus faible ({@link RiftNetworks}).
+ * Rift energy conduit (levels 1 to 3, thicker at each level): connects like a cable to neighbouring conduits and to
+ * machines of the tag {@code therift:rift_machine}. The throughput of a network is that of its weakest conduit ({@link
+ * RiftNetworks}).
  */
 public class RiftConduitBlock extends PipeBlock {
     public static final TagKey<Block> MACHINES = TagKey.create(Registries.BLOCK, TheRift.id("rift_machine"));
@@ -52,7 +52,7 @@ public class RiftConduitBlock extends PipeBlock {
         builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);
     }
 
-    /** Debit en mUC par tick. */
+    /** Throughput in mCU per tick. */
     public int rate() {
         return DimensionConfig.conduitRate(tier);
     }

@@ -12,13 +12,13 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.joml.Vector3f;
 
 /**
- * Lumiere claire des recifs (Luc, 27 decembre 2026 : le rendu plus lumineux de ses images « colle mieux a l'ambiance du biome ») :
- * ciel et brouillard mauve pale, ombres douces. Seulement dans la phase calme et sans tempete, seulement si la camera est dans les recifs ;
- * deux secondes pour passer d'une lumiere a l'autre.
+ * Bright light of the reefs (Luc, 27 December 2026: the brighter look of his pictures "fits the mood of the biome better"): pale mauve sky
+ * and fog, soft shadows. Only in the calm phase and without a storm, only if the camera is in the reefs; two seconds to go from one light
+ * to the other.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class ReefLight {
-    /** Couleurs du ciel : zenith, horizon (et brouillard), sous l'horizon. */
+    /** Sky colours: zenith, horizon (and fog), below the horizon. */
     private static final float[] TOP = {0.275f, 0.165f, 0.50f}, HORIZON = {0.69f, 0.53f, 0.81f}, LOW = {0.375f, 0.26f, 0.55f};
     private static final float STEP = 1 / 40f;
     private static float amount, before;
@@ -37,18 +37,18 @@ public final class ReefLight {
                 && mc.level.getBiome(mc.gameRenderer.getMainCamera().getBlockPosition()).is(RiftWorld.REEFS);
         before = amount;
         amount = Mth.approach(amount, reefs ? 1f : 0f, STEP);
-        if (last != mc.level) { // arrivee dans le monde : pas de fondu
+        if (last != mc.level) { // arriving in the world: no fade
             last = mc.level;
             before = amount = reefs ? 1f : 0f;
         }
     }
 
-    /** 0 : lumiere ordinaire de The Rift ; 1 : pleine lumiere des recifs. {@code dark} : noirceur du moment. */
+    /** 0: The Rift's ordinary light; 1: full reef light. {@code dark}: current darkness. */
     static float amount(float partialTick, float dark) {
         return Mth.lerp(partialTick, before, amount) * (1f - dark);
     }
 
-    /** Lumiere du ciel : l'ombre s'eclaircit, le vert perdu par la teinte de The Rift revient. Rien sans lumiere du ciel (grottes). */
+    /** Sky light: shadows brighten, the green lost to The Rift's tint comes back. Nothing without sky light (caves). */
     static void lightmap(Vector3f colors, float sky, float k) {
         if (k <= 0f || sky <= 0f) {
             return;
@@ -59,11 +59,11 @@ public final class ReefLight {
                 Mth.lerp(k, colors.z(), Math.max(colors.z(), Math.min(1f, open))));
     }
 
-    /** Voute a la hauteur {@code e} (-1 en bas, 1 au zenith). */
+    /** Dome at height {@code e} (-1 at the bottom, 1 at the zenith). */
     static void sky(float[] out, float e, float wave, float k) {
         final float t = e >= 0f ? Math.min(1f, e * 1.9f) : Math.min(1f, -e * 2.2f);
         final float[] end = e >= 0f ? TOP : LOW;
-        // tout pres de l'horizon, exactement la couleur du brouillard : les iles lointaines s'y fondent
+        // very close to the horizon, exactly the fog colour: distant islands melt into it
         final float w = Mth.lerp(t, 1f, wave);
         for (int i = 0; i < 3; i++) {
             out[i] = Mth.lerp(k, out[i], Math.min(1f, Mth.lerp(t, HORIZON[i], end[i]) * w));

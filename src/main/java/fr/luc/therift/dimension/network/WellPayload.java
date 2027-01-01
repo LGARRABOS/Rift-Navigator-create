@@ -5,7 +5,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Serveur vers client, chaque seconde passee dans le puits du Gardien : garde son vent ({@code client/WellWind}). Le client ne connait pas le plan du donjon. */
+/**
+ * Server to client, every second spent in the Guardian's shaft: keeps its wind going ({@code client/WellWind}). The client does not know the plan of the
+ * dungeon.
+ */
 public record WellPayload() implements CustomPacketPayload {
     public static final Type<WellPayload> TYPE = new Type<>(TheRift.id("well"));
     public static final StreamCodec<FriendlyByteBuf, WellPayload> CODEC = StreamCodec.unit(new WellPayload());

@@ -11,11 +11,10 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
 /**
- * Filon de minerai pose contre l'air (demande de Luc du 22 decembre 2026 : des minerais visibles dans les grottes et sur
- * les contours des iles). Depuis l'origine, cherche au hasard (48 essais, +-7 blocs en x et z, +-10 en y) un bloc que
- * le minerai peut remplacer et qui touche de l'air par une face : paroi, plafond ou sol de grotte, falaise, dessous de
- * l'ile. Le filon est pose la par l'element de minerai de Minecraft, avec la meme configuration. Rien trouve : rien
- * n'est pose.
+ * Ore vein placed against the air (asked by Luc on 22 December 2026: ores visible in caves and on the outlines of the
+ * islands). From the origin, searches at random (48 tries, +-7 blocks in x and z, +-10 in y) for a block that the ore
+ * can replace and that touches air by a face: wall, ceiling or floor of a cave, cliff, underside of the island. The vein
+ * is placed there by Minecraft's ore feature, with the same configuration. Nothing found: nothing is placed.
  */
 public final class ExposedOreFeature extends Feature<OreConfiguration> {
     private static final int TRIES = 48;

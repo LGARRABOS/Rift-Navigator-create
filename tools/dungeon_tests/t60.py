@@ -1,4 +1,4 @@
-"""Cinematique de la grande porte a plusieurs joueurs. usage : t60.py <cx> <cz> [passer]  (porte intacte)"""
+"""Cutscene of the great door with several players. usage: t60.py <cx> <cz> [passer]  (intact door)"""
 import re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
 from t4lib import R
@@ -13,7 +13,7 @@ while r('list').count('Testeur')<5: r('dbot join'); time.sleep(.5)
 CELLS=[w(x,y,253-x) for x in range(121,133) for y in range(22,30)]
 def gone(): return sum('passed' in r(E.replace(' run ',' if block ')+p+' air') for p in CELLS)
 for n in range(5): r(f'gamemode survival Testeur{n}'); r(f'effect give Testeur{n} minecraft:regeneration infinite 4 true')
-# coeur neuf et porte d'origine : copiee dans le ciel au premier passage, remise aux suivants
+# new heart and original door: copied into the sky on the first run, put back on the next ones
 def box(a,b):
     a,b=[list(map(int,w(*p).split())) for p in (a,b)]; return [min(u,v) for u,v in zip(a,b)],[max(u,v) for u,v in zip(a,b)]
 lo,hi=box((119,21,119),(133,32,133)); sky=[lo[0],235,lo[2]]; j=lambda p:' '.join(map(str,p))
@@ -28,10 +28,10 @@ for k in range(80):
 r('dbot skipall')
 h=w(113,21,113); r(E+f'setblock {h} air'); r(E+f'setblock {h} therift:dungeon_mechanism'); time.sleep(1.5)
 full=gone(); print('cases vides au depart',full,'sur',len(CELLS))
-# 1 : dans la caverne ; 2 : en l'air dans le temple ; 3 : spectateur au temple ; 4 : hors du donjon
+# 1: in the cavern; 2: in the air in the temple; 3: spectator in the temple; 4: outside the dungeon
 go(1,(90,42,90),(80,42,80)); go(3,(112,21,100),(100,21,100)); x,_,z=map(int,w(0,0,0).split()); r(E+f'tp Testeur4 {x} 230 {z}'); r('effect give Testeur4 minecraft:slow_falling 60 0 true')
 time.sleep(3)
-# l'oeil parle aux nouveaux venus : attendre qu'il ait fini
+# the eye speaks to newcomers: wait until it has finished
 quiet=time.time()
 while time.time()-quiet<7:
     if any(v[0]=='scene' for v in state().values()): r('dbot skipall'); quiet=time.time()

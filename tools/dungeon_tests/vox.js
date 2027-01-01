@@ -13,7 +13,7 @@ function encode(w,h,d){const ck=(t,b)=>{const o=Buffer.alloc(12+b.length);o.writ
  const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;const r=Buffer.alloc((w*3+1)*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<3;c++)r[y*(w*3+1)+1+x*3+c]=d[(y*w+x)*3+c];
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ck('IHDR',ih),ck('IDAT',zlib.deflateSync(r)),ck('IEND',Buffer.alloc(0))])}
 const cache={};function tex(n){if(n in cache)return cache[n];let f=path.isAbsolute(n)?n:TB+n+'.png';if(!fs.existsSync(f)){if(!/_glow/.test(n))console.log('texture absente',n);return cache[n]=null}const t=decode(fs.readFileSync(f));t.sq=t.w;return cache[n]=t}
-// types de blocs : top/side textures
+// block types: top/side textures
 const B={};function def(n,o){B[n]=o}
 class World{constructor(){this.m=new Map();this.extra=[];this.marks=[]}
  key(x,y,z){return (x+200)*1000000+(y+200)*1000+(z+200)}
@@ -24,7 +24,7 @@ class World{constructor(){this.m=new Map();this.extra=[];this.marks=[]}
 const full=b=>{const o=B[b]||{};return!o.cross&&!o.model&&!o.slab&&!o.clear};
 function render(w,file,o={}){const S=o.S||16,H=S*1.2247;const amb=o.ambient??.42,tint=o.tint||[1,1,1];
  const pr=(x,y,z)=>[(x-z)*S,(x+z)*S/2-y*H,x+y+z];
- // lumiere
+ // light
  const L=new Map(),q=[];for(const c of w.m.values()){const l=(B[c.b]||{}).light;if(l){L.set(w.key(c.x,c.y,c.z),l);q.push([c.x,c.y,c.z,l])}}
  for(const e of o.lights||[]){L.set(w.key(...e),e[3]);q.push(e)}
  const D=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
@@ -66,7 +66,7 @@ function render(w,file,o={}){const S=o.S||16,H=S*1.2247;const amb=o.ambient??.42
  fs.writeFileSync(file.replace('.png','.json'),JSON.stringify(w.marks.map(m=>{const p=pr(m.x,m.y,m.z);return{n:m.n,x:Math.round(p[0]+ox),y:Math.round(p[1]+oy)}})));console.log(file,W,HH,quads.length)}
 const rot=(v,r)=>{let[x,y,z]=v;const[a,b,c]=r.map(k=>k*Math.PI/180);[y,z]=[y*Math.cos(a)-z*Math.sin(a),y*Math.sin(a)+z*Math.cos(a)];[x,z]=[x*Math.cos(b)+z*Math.sin(b),-x*Math.sin(b)+z*Math.cos(b)];[x,y]=[x*Math.cos(c)-y*Math.sin(c),x*Math.sin(c)+y*Math.cos(c)];return[x,y,z]};
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]);
-// faces d'un cube : coin haut-gauche, U, V (vu de l'exterieur)
+// faces of a cube: top left corner, U, V (seen from outside)
 function faces(f,t){const[x0,y0,z0]=f,[x1,y1,z1]=t;return{north:[[x1,y1,z0],[x0-x1,0,0],[0,y0-y1,0]],south:[[x0,y1,z1],[x1-x0,0,0],[0,y0-y1,0]],east:[[x1,y1,z1],[0,0,z0-z1],[0,y0-y1,0]],west:[[x0,y1,z0],[0,0,z1-z0],[0,y0-y1,0]],up:[[x0,y1,z0],[x1-x0,0,0],[0,0,z1-z0]],down:[[x0,y0,z1],[x1-x0,0,0],[0,0,z0-z1]]}}
 const NRM={north:[0,0,-1],south:[0,0,1],east:[1,0,0],west:[-1,0,0],up:[0,1,0],down:[0,-1,0]};
 const shade=n=>Math.max(.45,n[1]>0?.7+.3*n[1]*n[1]+0*n[0]:.72)*(1-.25*Math.max(0,n[0])-.05*Math.max(0,n[2]));

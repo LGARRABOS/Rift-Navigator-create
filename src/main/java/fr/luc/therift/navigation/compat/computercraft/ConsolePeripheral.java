@@ -26,10 +26,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Peripherique {@code rift_console} : la console de navigation d'un vaisseau. Lecture de l'etat, choix de l'ancre,
- * apercu et lancement du saut. {@link #jump} passe par {@link JumpService#startCharge} comme le bouton de l'ecran :
- * memes controles (acces de l'ancre, cout, recharge, espace libre), aucune modification d'ancre possible.
- * Toutes les methodes s'executent sur le fil du serveur ({@code mainThread = true}).
+ * Peripheral {@code rift_console}: the navigation console of a ship. Reading the state, choosing the anchor, previewing
+ * and starting the jump. {@link #jump} goes through {@link JumpService#startCharge} like the button of the screen: same
+ * checks (anchor access, cost, cooldown, free space), no anchor can be modified. All the methods run on the server
+ * thread ({@code mainThread = true}).
  */
 public class ConsolePeripheral implements IPeripheral {
 
@@ -64,7 +64,7 @@ public class ConsolePeripheral implements IPeripheral {
         RiftComputerCraft.detach(console.shipId(), computer);
     }
 
-    // --- Identite ---
+    // --- Identity ---
 
     @LuaFunction(mainThread = true)
     public final String getShipId() {
@@ -87,9 +87,9 @@ public class ConsolePeripheral implements IPeripheral {
         return console.ship() != null;
     }
 
-    // --- Ancres ---
+    // --- Anchors ---
 
-    /** Ancres apprises, avec la distance depuis le vaisseau (-1 si inconnue) ; une ancre disparue a {@code missing}. */
+    /** Learnt anchors, with the distance from the ship (-1 if unknown); an anchor that is gone has {@code missing}. */
     @LuaFunction(mainThread = true)
     public final List<Map<String, Object>> getKnownAnchors() throws LuaException {
         final MinecraftServer server = server();
@@ -124,7 +124,7 @@ public class ConsolePeripheral implements IPeripheral {
         return table;
     }
 
-    /** Selectionne une ancre apprise par son code (RFT-XXXX). Renvoie true, ou false si le code est inconnu. */
+    /** Selects a learnt anchor by its code (RFT-XXXX). Returns true, or false if the code is unknown. */
     @LuaFunction(mainThread = true)
     public final boolean selectAnchor(String code) throws LuaException {
         final UUID id = findKnown(code);
@@ -135,24 +135,24 @@ public class ConsolePeripheral implements IPeripheral {
         return true;
     }
 
-    /** Secondes de recharge restantes avant le prochain saut (0 = pret). */
+    /** Seconds of cooldown left before the next jump (0 = ready). */
     @LuaFunction(mainThread = true)
     public final int getCooldown() throws LuaException {
         return JumpService.cooldownSeconds(server(), console);
     }
 
-    /** Portee maximale d'un saut, en blocs (equivalent Overworld). */
+    /** Maximum range of a jump, in blocks (Overworld equivalent). */
     @LuaFunction(mainThread = true)
     public final int getMaxRange() {
         return AnchorRules.maxRange();
     }
 
-    // --- Saut ---
+    // --- Jump ---
 
     /**
-     * Apercu du saut vers l'ancre donnee (ou l'ancre selectionnee) : {@code ok}, {@code reason} et {@code reasonKey}
-     * si impossible, {@code cost} (UC), {@code charge} (UC dans les cellules), {@code distance}, {@code range},
-     * {@code cooldown}. Ne lance rien.
+     * Preview of the jump to the given anchor (or the selected anchor): {@code ok}, {@code reason} and {@code
+     * reasonKey} if impossible, {@code cost} (units), {@code charge} (units in the cells), {@code distance}, {@code
+     * range}, {@code cooldown}. Starts nothing.
      */
     @LuaFunction(mainThread = true)
     public final Map<String, Object> inspect(Optional<String> code) throws LuaException {
@@ -181,7 +181,7 @@ public class ConsolePeripheral implements IPeripheral {
         return table;
     }
 
-    /** {@code true}, ou {@code false} et le motif. */
+    /** {@code true}, or {@code false} and the reason. */
     @LuaFunction(mainThread = true)
     public final MethodResult canJump(Optional<String> code) throws LuaException {
         final JumpService.Preview preview = JumpService.preview(server(), console, target(code));
@@ -192,8 +192,8 @@ public class ConsolePeripheral implements IPeripheral {
     }
 
     /**
-     * Lance le saut comme le bouton de la console : charge en rotation du generateur, puis faille. Renvoie
-     * {@code true} si la charge a commence, sinon {@code false} et le motif.
+     * Starts the jump like the console's button: the generator charges by rotation, then the rift opens. Returns {@code
+     * true} if charging has started, otherwise {@code false} and the reason.
      */
     @LuaFunction(mainThread = true)
     public final MethodResult jump(Optional<String> code) throws LuaException {
@@ -210,7 +210,7 @@ public class ConsolePeripheral implements IPeripheral {
         return MethodResult.of(false, feedback[0] == null ? null : LuaTables.reason(feedback[0]).getString());
     }
 
-    /** Annule la charge en cours. Renvoie true si une charge a ete annulee. */
+    /** Cancels the charge in progress. Returns true if a charge was cancelled. */
     @LuaFunction(mainThread = true)
     public final boolean cancel() {
         final var generator = JumpService.inspect(console).generator();
@@ -221,12 +221,12 @@ public class ConsolePeripheral implements IPeripheral {
         return true;
     }
 
-    // --- Flotte ---
+    // --- Fleet ---
 
     /**
-     * Flotte : {@code dockedTo} (nom de ce a quoi le vaisseau est amarre), {@code mother} (vaisseau-mere amarre),
-     * {@code daughters} (vaisseaux fille amarres), {@code linked} (vaisseaux lies a cette console : name, linked,
-     * state, dimension, distance).
+     * Fleet: {@code dockedTo} (name of what the ship is docked to), {@code mother} (docked mothership), {@code
+     * daughters} (docked daughter ships), {@code linked} (ships linked to this console: name, linked, state, dimension,
+     * distance).
      */
     @LuaFunction(mainThread = true)
     public final Map<String, Object> getFleet() throws LuaException {
@@ -250,7 +250,7 @@ public class ConsolePeripheral implements IPeripheral {
             final Map<String, Object> m = new LinkedHashMap<>();
             m.put("name", member.name());
             m.put("linked", member.linked());
-            m.put("state", member.state()); // docked, away ou unloaded
+            m.put("state", member.state()); // docked, away or unloaded
             m.put("dimension", member.dimension());
             m.put("distance", member.distance());
             linked.add(m);
@@ -259,7 +259,7 @@ public class ConsolePeripheral implements IPeripheral {
         return table;
     }
 
-    // --- Outils ---
+    // --- Tools ---
 
     private MinecraftServer server() throws LuaException {
         if (console.isRemoved() || console.getLevel() == null || console.getLevel().getServer() == null) {
@@ -276,7 +276,7 @@ public class ConsolePeripheral implements IPeripheral {
         return JumpService.distance(server, from, pos, record);
     }
 
-    /** Ancre visee : le code donne (doit etre appris), sinon l'ancre selectionnee. */
+    /** Target anchor: the given code (must be learnt), otherwise the selected anchor. */
     @Nullable
     private UUID target(Optional<String> code) throws LuaException {
         if (code.isPresent()) {

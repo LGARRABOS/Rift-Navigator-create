@@ -21,7 +21,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** Meuble de deux blocs de haut : la moitie basse porte le dessin et le butin, la haute n'est que sa place. */
+/**
+ * Piece of furniture two blocks high: the lower half carries the drawing and the loot, the upper one only holds its
+ * place.
+ */
 public class TallFurnitureBlock extends FurnitureBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     private final Map<Direction, VoxelShape> upper;
@@ -63,7 +66,8 @@ public class TallFurnitureBlock extends FurnitureBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        // en Creatif, la moitie basse part sans donner son objet ; en survie, casser le haut fait tomber le bas avec le sien
+        // in Creative, the lower half goes away without giving its item; in survival, breaking the top makes the bottom
+        // fall with its own
         if (!level.isClientSide && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
             final BlockPos below = pos.below();
             if (level.getBlockState(below).is(this)) {

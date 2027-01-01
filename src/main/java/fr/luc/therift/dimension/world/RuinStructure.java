@@ -24,18 +24,17 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
- * Ruines de The Rift en vraies structures (demande de Luc du 22 decembre 2026 : les retrouver avec
- * {@code /locate structure}, par exemple {@code /locate structure #therift:ruins}). Une structure par type de ruine
- * ({@code worldgen/structure/ruin_<biome>_<type>}, ecrites par make_rift_world.py, avec leurs {@code structure_set} et
- * les tags {@code therift:ruins} et {@code therift:ruins/<biome>}). La construction reste celle des elements :
- * {@link BiomeRuinFeature} (champ {@code ruin}) ou, pour {@code ruin = "common"}, {@link RuinFeature} avec les
- * materiaux du biome ({@code materials}).
- * <p>
- * Point de depart au centre du tronçon (decalage de reperage de 8, 0, 8 dans le structure_set : /locate donne le centre
- * de la ruine). Il est refuse des la recherche, d'apres la hauteur du terrain calculee par le generateur, au-dessus du
- * vide, de l'eau ou d'une pente trop forte : la ruine se pose ensuite presque toujours (le controle bloc par bloc de la
- * construction reste, pour les arbres et les grottes). Une seule piece, construite en entier quand le tronçon de depart
- * est decore, comme un element (ecritures dans les tronçons voisins permises) : rien n'est coupe entre tronçons.
+ * Ruins of The Rift as real structures (asked by Luc on 22 December 2026: find them with {@code /locate structure}, for
+ * example {@code /locate structure #therift:ruins}). One structure per type of ruin ({@code
+ * worldgen/structure/ruin_<biome>_<type>}, written by make_rift_world.py, with their {@code structure_set} and the tags
+ * {@code therift:ruins} and {@code therift:ruins/<biome>}). The construction stays that of the features: {@link
+ * BiomeRuinFeature} (field {@code ruin}) or, for {@code ruin = "common"}, {@link RuinFeature} with the materials of the
+ * biome ({@code materials}).
+ * <p> Starting point at the centre of the chunk (locate offset of 8, 0, 8 in the structure_set: /locate gives the
+ * centre of the ruin). It is refused as early as the search, from the terrain height computed by the generator, above
+ * the void, water or too steep a slope: the ruin is then almost always placed (the block by block check of the
+ * construction remains, for trees and caves). A single piece, built in full when the starting chunk is decorated, like
+ * a feature (writes into neighbouring chunks allowed): nothing is cut between chunks.
  */
 public final class RuinStructure extends Structure {
     public static final MapCodec<RuinStructure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -70,12 +69,13 @@ public final class RuinStructure extends Structure {
         final int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
         final ChunkGenerator generator = context.chunkGenerator();
         final int floor = context.heightAccessor().getMinBuildHeight() + 2;
-        // biome d'abord (bon marche) : la hauteur du terrain coute cher et chaque structure_set essaie toutes ses cases
+        // biome first (cheap): the terrain height is expensive and each structure_set tries all its cells
         if (!context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(100),
                 QuartPos.fromBlock(z), context.randomState().sampler()))) {
             return Optional.empty();
         }
-        // colonne de terrain du centre (un seul calcul) : premier bloc non vide en partant du haut ; vide ou eau = refus
+        // terrain column of the centre (a single computation): first non-empty block from the top; void or water =
+        // refusal
         final net.minecraft.world.level.NoiseColumn column = generator.getBaseColumn(x, z, context.heightAccessor(),
                 context.randomState());
         int y = Integer.MIN_VALUE;
@@ -96,7 +96,7 @@ public final class RuinStructure extends Structure {
         final int reach = common ? 7 : BiomeRuinFeature.reach(ruin);
         final int slope = (common ? 5 : BiomeRuinFeature.slope(ruin)) + 1;
         int lo = y, hi = y;
-        // coins et milieux des bords de l'emprise
+        // corners and middles of the edges of the footprint
         for (int dx = -reach; dx <= reach; dx += reach) {
             for (int dz = -reach; dz <= reach; dz += reach) {
                 if (dx == 0 && dz == 0) {
@@ -116,7 +116,7 @@ public final class RuinStructure extends Structure {
         if (ruin.equals("buried_stair") && GiantTerrain.dunes(x, z) < 0.5) {
             return Optional.empty();
         }
-        // recifs : le bruit du terrain ne montre pas l'eau des mers
+        // reefs: the terrain noise does not show the water of the seas
         for (int dx = -reach; dx <= reach; dx += reach) {
             for (int dz = -reach; dz <= reach; dz += reach) {
                 final ReefTerrain.Column c = ReefTerrain.at(x + dx, z + dz);
@@ -131,7 +131,7 @@ public final class RuinStructure extends Structure {
         if (fr.luc.therift.dimension.reef.ReefSite.owns(x, z, 24)) {
             return Optional.empty();
         }
-        // jamais contre l'arbre d'un donjon
+        // never against the tree of a dungeon
         final var dungeon = fr.luc.therift.dimension.dungeon.DungeonSite.at(x, z);
         if (dungeon != null && dungeon.hillDistance(x, z) < 48) {
             return Optional.empty();
@@ -146,7 +146,7 @@ public final class RuinStructure extends Structure {
                 context.randomState());
     }
 
-    /** Vrai si le bord de l'ile (vide) est a 12 blocs au plus dans une des quatre directions. */
+    /** True if the edge of the island (void) is at most 12 blocks away in one of the four directions. */
     private static boolean voidNear(GenerationContext context, int x, int z, int floor) {
         for (Direction d : Direction.Plane.HORIZONTAL) {
             for (int k = 6; k <= 12; k += 3) {
@@ -158,7 +158,7 @@ public final class RuinStructure extends Structure {
         return false;
     }
 
-    /** Piece unique d'une ruine : type, butin, materiaux, origine et graine, sauvegardes avec le tronçon. */
+    /** Single piece of a ruin: type, loot, materials, origin and seed, saved with the chunk. */
     public static final class Piece extends StructurePiece {
         private final String ruin;
         private final Optional<ResourceLocation> loot;
@@ -202,13 +202,13 @@ public final class RuinStructure extends Structure {
         @Override
         public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator,
                                 RandomSource random, BoundingBox box, ChunkPos chunkPos, BlockPos pivot) {
-            // construite une seule fois, quand le tronçon de depart est decore (comme un element)
+            // built only once, when the starting chunk is decorated (like a feature)
             if (origin.getX() < box.minX() || origin.getX() > box.maxX() || origin.getZ() < box.minZ()
                     || origin.getZ() > box.maxZ()) {
                 return;
             }
-            // le terrain reel (lacs, grottes, pente fine) peut refuser le point choisi d'apres la hauteur calculee :
-            // on essaie autour (4 blocs au plus, pour rester dans les tronçons voisins), puis avec plus de pente
+            // the real terrain (lakes, caves, fine slope) may refuse the point chosen from the computed height: we try
+            // around it (4 blocks at most, to stay in the neighbouring chunks), then with more slope
             BlockPos at = null;
             search:
             for (int relax = 0; relax <= 4; relax += 2) {

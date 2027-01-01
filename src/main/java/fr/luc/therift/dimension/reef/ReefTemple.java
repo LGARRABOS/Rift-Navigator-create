@@ -18,19 +18,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Temple du lac, passage oblige avant l'arene (Luc, 30 decembre 2026) : chaque aile terminee decouvre un etage. Une epreuve courte y reprend ce
- * qu'on vient d'apprendre, un morceau de la cloche remonte au clocher, et la cloche entiere ouvre la porte du fond. Rien ne tient dans
- * l'inventaire : un morceau ne peut pas se perdre.
+ * Temple of the lake, compulsory passage before the arena (Luc, 30 December 2026): each completed wing uncovers a floor. A short trial there
+ * takes up what has just been learnt, a piece of the bell goes back up to the belfry, and the whole bell opens the back door. Nothing goes in
+ * the inventory: a piece cannot be lost.
  */
 final class ReefTemple {
-    /** Chutes que change chaque vanne de l'etage du milieu ; une seule coule au depart, et il faut pourtant tourner les trois. */
+    /** Waterfalls changed by each valve of the middle floor; only one flows at the start, and yet all three must be turned. */
     private static final int[] MASKS = {3, 5, 7};
     private static final int FIRST = 1;
-    /** Chutes montrees : ecart, duree, silence avant de recommencer. */
+    /** Waterfalls shown: gap, duration, silence before starting again. */
     private static final int SHOW = 24, SHOWN = 17, PAUSE = 50;
-    /** Derniere epreuve : tours par vanne, temps depuis la premiere, moment ou le battement s'accelere. */
+    /** Last trial: turns per valve, time from the first, moment when the beat quickens. */
     private static final int TURNS = 2, TIME = 640, LAST = 140;
-    /** Un joueur dans le temple, et a cet etage. */
+    /** A player in the temple, and on this floor. */
     private static final int NEAR = 28;
 
     private static final class Run {
@@ -62,13 +62,13 @@ final class ReefTemple {
         return plan.bell.stream().anyMatch(part -> part.contains(p));
     }
 
-    /** Faux dans un donjon bati avant ces epreuves, ou dont le temple n'est pas charge. */
+    /** False in a dungeon built before these trials, or whose temple is not loaded. */
     static boolean isBuilt(ServerLevel level, ReefSite site, ReefPlan plan) {
         final BlockPos valve = site.toWorld(plan.templeValves.get(0).getFirst());
         return level.isLoaded(valve) && level.getBlockState(valve).is(ReefDungeonContent.VALVE.get());
     }
 
-    /** L'etage est a decouvert, et ceux d'avant sont finis. */
+    /** The floor is uncovered, and the earlier ones are finished. */
     private static boolean isOpen(ReefData.State s, int trial) {
         return !s.defeated && !s.rung && ReefWorks.valves(s) >= trial + 2 && s.water <= ReefDungeon.WATER[trial + 2] && (s.temple & (1 << trial) - 1) == (1 << trial) - 1;
     }
@@ -85,7 +85,7 @@ final class ReefTemple {
         final List<ServerPlayer> players = level.players().stream().filter(p -> p.isAlive() && !p.isSpectator()
                 && Math.hypot(p.getX() - middle.getX(), p.getZ() - middle.getZ()) < NEAR && p.getY() > ReefDungeon.FLOOR - 2).toList();
         if (s.drained() && level.getGameTime() % 40 == 0 && level.isLoaded(site.toWorld(plan.templeValves.get(0).getFirst())) && !isBuilt(level, site, plan)) {
-            s.rung = true; // donjon bati avant ces epreuves : le lac vide suffit
+            s.rung = true; // dungeon built before these trials: the empty lake is enough
             ReefData.get(level).setDirty();
             return;
         }
@@ -104,7 +104,7 @@ final class ReefTemple {
         }
     }
 
-    // --- En haut : fermer les chutes dans l'ordre montre ---
+    // --- At the top: close the waterfalls in the order shown ---
 
     private static void falls(ServerLevel level, ReefSite site, ReefPlan plan, Run run) {
         final int count = plan.templeSpouts.get(0).size();
@@ -134,7 +134,7 @@ final class ReefTemple {
         }
     }
 
-    /** Fait couler les bouches de {@code mask} du plafond au sol, et tarit les autres. */
+    /** Makes the mouths of {@code mask} flow from ceiling to floor, and dries up the others. */
     private static void streams(ServerLevel level, ReefSite site, ReefPlan plan, int trial, int mask) {
         final List<BlockPos> spouts = plan.templeSpouts.get(trial);
         final int floor = plan.templeValves.get(trial).getFirst().getY() - 1;
@@ -157,7 +157,7 @@ final class ReefTemple {
         }
     }
 
-    // --- En bas : une vanne par etage ---
+    // --- At the bottom: one valve per floor ---
 
     private static void time(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s, Run run, List<ServerPlayer> players) {
         final long left = run.until - level.getGameTime();
@@ -197,7 +197,7 @@ final class ReefTemple {
         }
     }
 
-    // --- Vannes ---
+    // --- Valves ---
 
     static boolean useValve(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s, BlockPos p) {
         for (int trial = 0; trial < 3; trial++) {
@@ -259,7 +259,7 @@ final class ReefTemple {
         return false;
     }
 
-    /** L'epreuve est reussie : la grille monte, le morceau s'envole et la cloche se complete la-haut. */
+    /** The trial is passed: the grate rises, the piece flies off and the bell is completed up there. */
     private static void solve(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s, int trial) {
         s.temple |= 1 << trial;
         ReefData.get(level).setDirty();
@@ -275,7 +275,7 @@ final class ReefTemple {
         fr.luc.therift.TheRift.LOGGER.info("Donjon des recifs {} {} : morceau de cloche {} remonte", site.cx(), site.cz(), trial + 1);
     }
 
-    /** Morceaux a leur etage ou au clocher, temoins de la derniere epreuve. */
+    /** Pieces on their floor or in the belfry, indicators of the last trial. */
     static void refresh(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
         if (!isBuilt(level, site, plan)) {
             return;
@@ -298,7 +298,7 @@ final class ReefTemple {
         }
     }
 
-    // --- La cloche ---
+    // --- The bell ---
 
     static void ring(ServerLevel level, ReefSite site, ReefData.State s) {
         toll(level, site);

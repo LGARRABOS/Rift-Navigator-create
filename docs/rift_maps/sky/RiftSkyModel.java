@@ -1,23 +1,23 @@
 package fr.luc.therift.dimension.client;
 
 /**
- * Couleurs du ciel de The Rift, calculees par direction (vecteur unitaire, y en haut) et par temps (secondes). Sans
- * classe de Minecraft : {@link RiftSky} echantillonne ces fonctions aux sommets de ses maillages, et un apercu hors du
- * jeu peut les echantillonner par pixel.
+ * Colours of The Rift's sky, computed per direction (unit vector, y up) and time (seconds). No Minecraft class: {@link
+ * RiftSky} samples these functions at the vertices of its meshes, and a preview outside the game can sample them per
+ * pixel.
  * <ul>
- * <li>{@link #sky} : voute (violet, lueur rose a l'horizon), nebuleuse qui tourne et se deforme, bande lumineuse,
- * eclair de la phase sombre ;</li>
- * <li>{@link #clouds} : mer de nuages sous les iles (projetee sur un plan, d'ou la parallaxe) et voiles hauts qui
- * derivent dans l'autre sens ;</li>
- * <li>{@link #vortex} : la faille du ciel, spirale a trois bras qui tourne, plus vive pendant la phase sombre.</li>
+ * <li>{@link #sky}: dome (purple, pink glow on the horizon), nebula that turns and distorts, bright band, dark phase
+ * lightning;</li>
+ * <li>{@link #clouds}: sea of clouds under the islands (projected on a plane, hence the parallax) and high veils
+ * drifting the other way;</li>
+ * <li>{@link #vortex}: the rift in the sky, a turning three-armed spiral, brighter during the dark phase.</li>
  * </ul>
  */
 public final class RiftSkyModel {
-    /** Centre de la faille du ciel (direction), et rayon angulaire. */
+    /** Centre of the rift in the sky (direction), and angular radius. */
     public static final float[] VORTEX_CENTER = normalize(0.38f, 0.82f, -0.42f);
     public static final float VORTEX_RADIUS = 0.5f;
     private static final float[] VORTEX_U, VORTEX_V;
-    /** Normale du grand cercle de la bande lumineuse. */
+    /** Normal of the great circle of the bright band. */
     private static final float[] BAND = normalize(0.55f, 0.35f, 0.76f);
 
     static {
@@ -29,7 +29,7 @@ public final class RiftSkyModel {
     private RiftSkyModel() {
     }
 
-    // --- Outils ---
+    // --- Tools ---
 
     public static float[] normalize(float x, float y, float z) {
         final float l = (float) Math.sqrt(x * x + y * y + z * z);
@@ -63,7 +63,7 @@ public final class RiftSkyModel {
         return a + (b - a) * t;
     }
 
-    /** Bruit de valeurs 3D lisse, 0..1. */
+    /** Smooth 3D value noise, 0..1. */
     public static float noise(float x, float y, float z) {
         final int xi = (int) Math.floor(x), yi = (int) Math.floor(y), zi = (int) Math.floor(z);
         final float u = fade(x - xi), v = fade(y - yi), w = fade(z - zi);
@@ -92,11 +92,11 @@ public final class RiftSkyModel {
         return t * t * (3f - 2f * t);
     }
 
-    // --- Voute et nebuleuse ---
+    // --- Dome and nebula ---
 
     /**
-     * Couleur de la voute dans la direction (x, y, z), en 0..1 dans out. glow : 1 au calme, 0,5 au plus noir de la
-     * phase sombre ; flash : eclair (0 a 1).
+     * Colour of the dome in direction (x, y, z), 0..1, into out. glow: 1 in the calm, 0.5 at the darkest of the dark
+     * phase; flash: lightning (0 to 1).
      */
     public static void sky(float x, float y, float z, float t, float glow, float flash, float[] out) {
         float r, g, b;
@@ -111,13 +111,13 @@ public final class RiftSkyModel {
             g = lerp(k, 0.24f, 0.02f);
             b = lerp(k, 0.60f, 0.12f);
         }
-        // Lueur rose qui respire a l'horizon
+        // Pink glow breathing on the horizon
         final float horizon = (float) Math.exp(-y * y * 28f) * (0.75f + 0.25f * (float) Math.sin(t * 0.35f));
         r += 0.22f * horizon;
         g += 0.06f * horizon;
         b += 0.14f * horizon;
 
-        // Nebuleuse : la voute tourne autour de l'axe vertical (une rotation en ~10 min) et le bruit derive
+        // Nebula: the dome turns around the vertical axis (one rotation in about 10 min) and the noise drifts
         final float a = t * 0.0105f;
         final float ca = (float) Math.cos(a), sa = (float) Math.sin(a);
         final float px = x * ca - z * sa, pz = x * sa + z * ca, py = y;
@@ -131,14 +131,14 @@ public final class RiftSkyModel {
         final float above = smoothstep(-0.55f, -0.05f, y);
         final float cloud = smoothstep(0.42f, 0.78f, n + band * 0.12f) * above;
         final float wisps = smoothstep(0.55f, 0.9f, n) * above;
-        // Magenta <-> cyan selon une deuxieme nappe de bruit
+        // Magenta <-> cyan following a second layer of noise
         final float m = smoothstep(0.35f, 0.65f, tint);
         final float nr = lerp(m, 0.95f, 0.30f), ng = lerp(m, 0.30f, 0.62f), nb = lerp(m, 0.85f, 1.0f);
         final float neb = 0.42f * cloud + 0.35f * wisps + 0.18f * band * above;
         r += nr * neb;
         g += ng * neb;
         b += nb * neb;
-        // Sombres filaments de poussiere qui decoupent la nebuleuse
+        // Dark dust filaments cutting through the nebula
         final float dust = smoothstep(0.5f, 0.7f, fbm(px * 4.5f - drift, py * 4.5f, pz * 4.5f + 3f, 3)) * cloud;
         final float dk = 1f - 0.45f * dust;
 
@@ -151,11 +151,11 @@ public final class RiftSkyModel {
         out[2] = Math.min(1f, b);
     }
 
-    // --- Nuages ---
+    // --- Clouds ---
 
     /**
-     * Nuages dans la direction (x, y, z) : couleur et opacite (rgba, 0..1). En dessous de l'horizon, une mer de nuages
-     * projetee sur un plan (le vent la fait defiler, plus vite pres de soi) ; au-dessus, de fins voiles hauts.
+     * Clouds in direction (x, y, z): colour and opacity (rgba, 0..1). Below the horizon, a sea of clouds projected on a
+     * plane (the wind scrolls it, faster close by); above, thin high veils.
      */
     public static void clouds(float x, float y, float z, float t, float glow, float flash, float[] out) {
         float alpha = 0f, r = 0f, g = 0f, b = 0f;
@@ -166,7 +166,7 @@ public final class RiftSkyModel {
             final float cover = smoothstep(0.38f, 0.66f, n);
             final float horizonFade = smoothstep(0.02f, 0.14f, -y);
             alpha = cover * horizonFade * 0.92f;
-            // Dessus eclaire par la voute, creux plus sombres et violets
+            // Tops lit by the dome, darker purple hollows
             final float light = smoothstep(0.4f, 0.85f, n);
             r = lerp(light, 0.30f, 0.66f);
             g = lerp(light, 0.20f, 0.52f);
@@ -188,11 +188,11 @@ public final class RiftSkyModel {
         out[3] = alpha;
     }
 
-    // --- Faille du ciel ---
+    // --- Rift in the sky ---
 
     /**
-     * Faille du ciel a la distance angulaire rad (0..VORTEX_RADIUS) de son centre et a l'angle theta autour : couleur
-     * et intensite (melange additif). dark : 0 au calme, 1 au plus noir de la phase sombre (la faille s'avive).
+     * Rift in the sky at angular distance rad (0..VORTEX_RADIUS) from its centre and at angle theta around it: colour
+     * and intensity (additive blending). dark: 0 in the calm, 1 at the darkest of the dark phase (the rift flares up).
      */
     public static void vortex(float rad, float theta, float t, float dark, float[] out) {
         final float rn = rad / VORTEX_RADIUS;
@@ -209,7 +209,7 @@ public final class RiftSkyModel {
         final float halo = (float) Math.exp(-rn * rn * 6f) * 0.35f;
         final float boost = 1f + 0.8f * dark;
         final float i = Math.min(1f, (sharp * (0.45f + 0.4f * turb) * falloff + halo * falloff + core) * boost);
-        // Blanc rose au coeur, violet sur les bras
+        // Pinkish white at the heart, purple on the arms
         final float w = Math.min(1f, core * 1.5f + 0.2f);
         out[0] = lerp(w, 0.85f, 1f);
         out[1] = lerp(w, 0.40f, 0.92f);

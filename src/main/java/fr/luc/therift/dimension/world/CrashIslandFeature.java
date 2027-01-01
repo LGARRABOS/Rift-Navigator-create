@@ -16,10 +16,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.material.Fluids;
 
 /**
- * Element {@code therift:crash_island} (seulement dans le biome {@code therift:crash_island}) : pose, a la generation
- * de chaque tronçon de l'emprise, la part de la tuile de l'ile qui tombe dans ce tronçon. Origine de l'ile :
- * {@link RiftWorld#ISLAND_ORIGIN} (multiple de 16 : un tronçon = une seule tuile). Les reperes (blocs de structure
- * DATA) sont remplaces comme dans {@link CrashIsland#place} et notes dans {@link RiftWorldData}.
+ * Feature {@code therift:crash_island} (only in the biome {@code therift:crash_island}): places, when each chunk of the
+ * footprint is generated, the share of the island tile that falls in that chunk. Origin of the island: {@link
+ * RiftWorld#ISLAND_ORIGIN} (multiple of 16: one chunk = a single tile). The markers (DATA structure blocks) are
+ * replaced as in {@link CrashIsland#place} and recorded in {@link RiftWorldData}.
  */
 public final class CrashIslandFeature extends Feature<NoneFeatureConfiguration> {
 

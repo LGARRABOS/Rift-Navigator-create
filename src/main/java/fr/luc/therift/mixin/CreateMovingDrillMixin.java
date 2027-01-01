@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Foreuse de Create sur une contraption : elle ne perce pas un donjon protege. */
+/** Create drill on a contraption: it does not pierce a protected dungeon. */
 @Pseudo
 @Mixin(targets = "com.simibubi.create.content.kinetics.base.BlockBreakingMovementBehaviour")
 abstract class CreateMovingDrillMixin {

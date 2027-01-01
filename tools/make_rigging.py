@@ -1,5 +1,5 @@
-# Ressources du greement des naufrages (RiggingContent) : toiles teintes, dalles et escaliers de toile, cordage, linge, fanions,
-# tonneau, caisse, echelle de corde, couchettes, tuyaux de moteur. Textures : blockbench/village/greement.py, mobilier.py, interieurs.py, guet.py, artisans.py et scierie.py. Lancer depuis la racine, apres make_village.py : python tools/make_rigging.py
+# Resources of the castaways' rigging (RiggingContent): dyed canvases, canvas slabs and stairs, rope, laundry, pennants,
+# barrel, crate, rope ladder, bunks, engine pipes. Textures: blockbench/village/greement.py, mobilier.py, interieurs.py, guet.py, artisans.py and scierie.py. Run from the root, after make_village.py: python tools/make_rigging.py
 import json
 import shutil
 import sys
@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "blockbench/vill
 from emblemes import SIGNS, patches  # noqa: E402
 
 SRC = Path(__file__).resolve().parent.parent / "blockbench/village/textures"
-# le violet est la teinte du ballon : c'est lui, « dyed_airship_canvas »
+# violet is the tint of the balloon: this is the one, "dyed_airship_canvas"
 DYES = {"dyed": "Dyed", "amber": "Amber", "teal": "Teal", "violet": "Violet"}
 CANVAS = {"airship_canvas": "Airship Canvas", "worn_airship_canvas": "Worn Airship Canvas", **{f"{d}_airship_canvas": f"{n} Airship Canvas" for d, n in DYES.items()}}
 CLOTH = {"cream": "Cream", "violet": "Violet", "amber": "Amber", "teal": "Teal"}
@@ -23,7 +23,7 @@ NAMES = {}
 
 
 def box(a, c, tex, end=None, turn=None, shift=(0, 0)):
-    """Un pixel de texture par pixel de modele ; ``end`` : texture du dessus et du dessous."""
+    """One texture pixel per model pixel; ``end``: texture of the top and the underside."""
     faces = {}
     for f, (w, h) in SIDES.items():
         n = [min(16, c[i] - a[i]) for i in (w, h)]
@@ -61,19 +61,20 @@ def rope():
 
 
 def sheet(top, z, wide):
-    """Drap en quatre laizes decalees d'un demi-pixel : il ondule au lieu de faire une plaque."""
+    """Sheet in four widths offset by half a pixel: it ripples instead of looking like a board."""
     x0 = 8 - wide / 2; n = wide / 4
     return [box([x0 + k * n, low, z + dz], [x0 + (k + 1) * n, top, z + dz + 1], "cloth") for k, (low, dz) in enumerate(((2, 0), (1, .5), (1.5, 0), (2.5, .4)))]
 
 
 def pennants(top, z):
-    """Deux fanions pointus par bloc : cote a cote, ils font une guirlande reguliere."""
+    """Two pointed pennants per block: side by side, they make a regular garland."""
     return [box([c - w / 2, top - low, z], [c + w / 2, top - high, z + .8], "cloth") for c in (4, 12) for high, low, w in ((0, 2, 7), (2, 4, 5), (4, 6, 4), (6, 8, 2), (8, 9, 1))]
 
 
 def hanging(name, dye, shown, make, wide):
     tex = {"cloth": f"{dye}_linen", "peg": "castaway_brass", "rope": "rigging_rope", "particle": f"{dye}_linen"}
-    # au mur (dos au sud), sous un plafond, ou sur un cordage horizontal du bloc du dessus que l'etoffe enveloppe
+    # on the wall (back to the south), under a ceiling, or on a horizontal rope of the block above, which the fabric
+    # wraps
     wall = make(15, 14.4) + [box([x - .75, 14.4, 13.8], [x + .75, 15.8, 16], "peg") for x in (3, 13)]
     ceiling = make(15.5, 7.5) + [box([1, 15, 7.2], [15, 16, 8.8], "rope")]
     line = make(22.3, 7.5) + [box([a, 22.2, 6.2], [z, 25.9, 9.8], "cloth") for a, z in wide]
@@ -83,14 +84,14 @@ def hanging(name, dye, shown, make, wide):
 
 
 def ring(y0, y1, r, tex, end=None):
-    """Troncon octogonal autour de l'axe vertical."""
+    """Octagonal section around the vertical axis."""
     k = round(r * .55 * 2) / 2
     return [box([8 - r, y0, 8 - k], [8 + r, y1, 8 + k], tex, end), box([8 - k, y0, 8 - r], [8 + k, y1, 8 + r], tex, end),
             box([8 - (r + k) / 2 - .4, y0 + .02, 8 - (r + k) / 2 - .4], [8 + (r + k) / 2 + .4, y1 - .02, 8 + (r + k) / 2 + .4], tex, end)]
 
 
 def barrel():
-    # douelles bombees, deux fonds en retrait dans un rebord de bois, cercles de laiton qui depassent a peine
+    # curved staves, two ends set back in a wooden rim, brass hoops that barely stick out
     parts = ring(1, 15, 6.2, "side", "end") + ring(2.5, 13.5, 6.9, "side", "side") + ring(5, 11, 7.4, "side", "side")
     for y0, y1, r in ((1.4, 2.6, 6.8), (4.4, 5.4, 7.35), (10.6, 11.6, 7.35), (13.4, 14.6, 6.8)): parts += ring(y0, y1, r, "brass", "brass")
     k, r = 3.5, 6.5
@@ -108,7 +109,7 @@ def crate():
     for p in (0, 16 - t):
         for q in (0, 16 - t):
             parts += [box([p, 0, q], [p + t, 16, q + t], "beam"), box([t, p, q], [16 - t, p + t, q + t], "planks"), box([p, q, t], [p + t, q + t, 16 - t], "planks")]
-    # une echarpe en biais sur chaque cote, clouee aux coins
+    # a slanted brace on each side, nailed at the corners
     for z in (.3, 14.7): parts.append(box([-.2, 7, z], [16.2, 9, z + 1], "planks", turn={"origin": [8, 8, 8], "axis": "z", "angle": 45}))
     for x in (.3, 14.7): parts.append(box([x, 7, -.2], [x + 1, 9, 16.2], "planks", turn={"origin": [8, 8, 8], "axis": "x", "angle": 45}))
     for p in (.75, 14.25):
@@ -121,29 +122,29 @@ def ladder():
     parts = [box([x, 0, 13.5], [x + 1.5, 16, 15], "rope") for x in (2, 12.5)]
     for k, (y0, a, c) in enumerate(((2, 1, 15), (7.25, .5, 14.5), (12.5, 1.5, 15.5))):
         parts += [box([a, y0, 13], [c, y0 + 1.5, 15.5], "rung", shift=(k, 2 * k))]
-        parts += [box([x - .3, y0 - .3, 12.7], [x + 1.8, y0 + 1.8, 15.8], "rope") for x in (2, 12.5)]      # noeuds
+        parts += [box([x - .3, y0 - .3, 12.7], [x + 1.8, y0 + 1.8, 15.8], "rope") for x in (2, 12.5)]      # knots
     block("rope_ladder", {"rope": "rigging_rope", "rung": "rope_ladder_rung", "particle": "rope_ladder_rung"}, parts)
     bs("rope_ladder", {"variants": {f"facing={f}": turned("rope_ladder", y) for f, y in TURN.items()}})
     item("rope_ladder"); NAMES["rope_ladder"] = "Rope Ladder"
 
 
 def bunk(name, blanket, shown):
-    """Couchette, tete au nord : toile tendue par des liens entre deux longerons, pieds de bois, oreiller roule, couverture."""
+    """Bunk, head to the north: canvas stretched by ties between two side beams, wooden legs, rolled pillow, blanket."""
     tex = {"wood": "castaway_barrel_side", "canvas": "airship_canvas_0", "rope": "rigging_rope", "blanket": blanket, "pillow": "cream_linen", "particle": "castaway_barrel_side"}
     halves = {}
     for part in ("head", "foot"):
-        head = part == "head"; z0, z1 = (1, 16) if head else (0, 15); end = 0 if head else 13.5       # bout du lit
-        e = [box([x, 6, z0 if head else 0], [x + 2, 8, 16 if head else z1], "wood") for x in (0, 14)]                       # longerons
-        e += [box([x, 0, end], [x + 2.5, 11 if head else 9.5, end + 2.5], "wood") for x in (-.2, 13.7)]                      # pieds
+        head = part == "head"; z0, z1 = (1, 16) if head else (0, 15); end = 0 if head else 13.5       # end of the bed
+        e = [box([x, 6, z0 if head else 0], [x + 2, 8, 16 if head else z1], "wood") for x in (0, 14)]                       # side beams
+        e += [box([x, 0, end], [x + 2.5, 11 if head else 9.5, end + 2.5], "wood") for x in (-.2, 13.7)]                      # legs
         e += [box([2.3, 6.2, end + .5], [13.7, 7.8, end + 2], "wood")]
         if head: e += [box([2.3, 9, .6], [13.7, 10.5, 1.8], "wood"), box([-.6, 9.2, -.4], [2.7, 10.4, 2.9], "rope"), box([13.3, 9.2, -.4], [16.6, 10.4, 2.9], "rope")]
         a, c = (2.5, 16) if head else (0, 13.5)
         e += [box([2.6, 7, a], [5, 8, c], "canvas"), box([5, 6.5, a], [11, 7.5, c], "canvas"), box([11, 7, a], [13.4, 8, c], "canvas")]
-        for z in ((4, 8, 12) if head else (2, 6, 10)):                                                                       # laniere autour du longeron
+        for z in ((4, 8, 12) if head else (2, 6, 10)):                                                                       # strap around the side beam
             e += [box([-.3, 5.7, z], [3.2, 8.3, z + 1.2], "rope"), box([12.8, 5.7, z], [16.3, 8.3, z + 1.2], "rope")]
         if head:
             e += [box([3, 7.6, 3], [13, 9.6, 7.5], "pillow"), box([3.4, 9.6, 3.6], [12.6, 10.1, 6.9], "pillow"),
-                  box([1.8, 7.8, 11], [14.2, 9.2, 16], "blanket"), box([1.4, 8, 10], [14.6, 9.7, 12.2], "blanket")]          # revers
+                  box([1.8, 7.8, 11], [14.2, 9.2, 16], "blanket"), box([1.4, 8, 10], [14.6, 9.7, 12.2], "blanket")]          # back
         else:
             e += [box([1.8, 7.8, 0], [14.2, 9.2, 11], "blanket"), box([-.6, 4.4, 0], [.0, 9.2, 10], "blanket"), box([0, 8.4, 0], [1.8, 9.2, 10], "blanket")]
             e += [box([14.2, 8.4, 0], [16, 9.2, 8], "blanket"), box([16, 5.6, 0], [16.6, 9.2, 8], "blanket")]
@@ -158,7 +159,7 @@ def bunk(name, blanket, shown):
 
 
 def swing(e, how):
-    """Tourne une boite sans rotation de modele : ``z`` couche l'axe vertical vers le nord, ``x`` vers l'est."""
+    """Turns a box without model rotation: ``z`` lays the vertical axis towards the north, ``x`` towards the east."""
     (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]; tex = e["faces"]["north"]["texture"][1:]
     return box([x0, z0, 16 - y1], [x1, z1, 16 - y0], tex) if how == "z" else box([y0, 16 - x1, z0], [y1, 16 - x0, z1], tex)
 
@@ -169,7 +170,7 @@ def pipes():
     block("engine_pipe", tex, ring(0, 16, 5, "pipe", "soot") + ends(.01, 1) + ends(15, 15.99))
     bs("engine_pipe", {"variants": {"axis=y": turned("engine_pipe"), "axis=z": turned("engine_pipe", x=90), "axis=x": turned("engine_pipe", 90, 90)}})
     item("engine_pipe"); NAMES["engine_pipe"] = "Engine Pipe"
-    # coude nord et haut : deux bras et une rotule, avec un pan coupe dehors et un collier au pli
+    # north and up elbow: two arms and a joint, with a cut corner outside and a collar at the bend
     up = ring(7, 16, 5, "pipe", "soot") + ends(15, 15.99)
     joint = [box([3, 5, 5], [13, 13, 13], "pipe"), box([4.5, 3, 3], [11.5, 13, 11.5], "pipe"), box([4.5, 4.5, 4.5], [11.5, 11.5, 13], "pipe"), box([3, 4, 4], [13, 12, 12], "pipe"),
              box([2.5, 6, 6], [13.5, 10, 10], "flange")]
@@ -180,7 +181,7 @@ def pipes():
         states[f"facing={f},turn=up"] = turned("engine_pipe_elbow", y); states[f"facing={f},turn=down"] = turned("engine_pipe_elbow", (y + 180) % 360, 180)
         states[f"facing={f},turn=side"] = turned("engine_pipe_elbow_side", y)
     bs("engine_pipe_elbow", {"variants": states}); item("engine_pipe_elbow"); NAMES["engine_pipe_elbow"] = "Engine Pipe Elbow"
-    # sortie coiffee : bouche evasee pleine de suie, quatre montants, chapeau a trois etages
+    # capped outlet: flared mouth full of soot, four uprights, three-tier cap
     cap = ring(0, 8, 5, "pipe", "soot") + ends(.01, 1) + ring(7, 8.5, 6, "flange", "soot") + [box([8 + a - .75, 8, 8 + c - .75], [8 + a + .75, 12, 8 + c + .75], "flange") for a, c in ((-4, -4), (4, -4), (-4, 4), (4, 4))]
     cap += ring(11.5, 12.5, 7.4, "flange", "soot") + ring(12.5, 13.7, 6, "pipe", "pipe") + ring(13.7, 14.8, 3.8, "pipe", "pipe") + [box([7, 14.8, 7], [9, 16, 9], "flange")]
     block("engine_pipe_cap", tex, cap)
@@ -188,7 +189,7 @@ def pipes():
 
 
 def stool():
-    """Trois sieges tires au hasard : tabouret a quatre pieds, tonnelet coupe, petite caisse. Coussin de toile ficele."""
+    """Three seats drawn at random: four-legged stool, cut keg, small crate. Canvas cushion tied with string."""
     tex = {"wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "beam": "castaway_crate_beam", "brass": "castaway_brass", "rope": "rigging_rope"}
     legs = [box([a, 0, c], [a + 1.8, 7, c + 1.8], "wood") for a in (3, 11.2) for c in (3, 11.2)] + [box([4.8, 2.5, 3.4], [11.2, 3.7, 4.4], "wood"), box([4.8, 2.5, 11.6], [11.2, 3.7, 12.6], "wood"), box([3.4, 3.5, 4.8], [4.4, 4.7, 11.2], "wood"), box([11.6, 3.5, 4.8], [12.6, 4.7, 11.2], "wood")]
     kinds = [("violet_linen", legs + [box([2.5, 7, 2.5], [13.5, 8.2, 13.5], "drift")] + pad(8.2, 5)),
@@ -205,7 +206,7 @@ def pad(y, r):
 
 
 def joined(name, middle, edge, corner, tex, shown):
-    """Bloc qui se soude a ses voisins : milieu toujours, bord sur les cotes libres, coin entre deux cotes libres (modeles faits pour le nord et le nord-ouest)."""
+    """Block that joins its neighbours: always the middle, edge on the free sides, corner between two free sides (models made for the north and the north-west)."""
     sides = ["north", "east", "south", "west"]; parts = []
     for i, e in enumerate(middle): block(f"{name}_{i}", {**tex, "top": f"{name}_{i}", "particle": f"{name}_0"}, e)
     parts.append({"apply": [turned(f"{name}_{i}") for i in range(len(middle))]})
@@ -215,14 +216,14 @@ def joined(name, middle, edge, corner, tex, shown):
         parts.append({"when": {side: "false"}, "apply": turned(f"{name}_edge", 90 * k)})
         if corner: parts.append({"when": {side: "false", sides[k - 1]: "false"}, "apply": turned(f"{name}_corner", 90 * k)})
     bs(name, {"multipart": parts}); NAMES[name] = shown
-    # objet : le bloc seul, ses quatre bords compris
+    # item: the block alone, its four edges included
     spin = lambda e, k: e if k == 0 else spin(quarter(e), k - 1)
     whole = middle[0] + [spin(e, k) for k in range(4) for e in edge + (corner or [])]
     write(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:block/block", "textures": {k: b(t) for k, t in {**tex, "top": f"{name}_0"}.items()}, "elements": whole})
 
 
 def quarter(e):
-    """Quart de tour horaire vu de dessus, comme y=90 dans un blockstate."""
+    """Clockwise quarter turn seen from above, like y=90 in a blockstate."""
     (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]; f = e["faces"]
     return {**e, "from": [16 - z1, y0, x0], "to": [16 - z0, y1, x1], "faces": {"east": f["north"], "south": f["east"], "west": f["south"], "north": f["west"], "up": {**f["up"], "rotation": 90}, "down": {**f["down"], "rotation": 270}}}
 
@@ -230,11 +231,11 @@ def quarter(e):
 def furniture():
     stool()
     wood = {"wood": "castaway_barrel_side", "beam": "castaway_crate_beam", "drift": "castaway_crate_planks", "brass": "castaway_brass", "rope": "rigging_rope"}
-    # table : le plateau file d'un bloc a l'autre ; chant, tabliers et pieds seulement au bord de l'ensemble
+    # table: the top runs from one block to the next; edge, aprons and legs only at the rim of the whole
     joined("castaway_table", [[box([0, 13.5, 0], [16, 15.5, 16], "top")] for _ in range(3)],
            [box([0, 13.2, -.3], [16, 15.8, .9], "wood"), box([0, 11, 1.8], [16, 13.5, 3], "wood")],
            [box([1.4, 0, 1.4], [4.2, 13.5, 4.2], "wood"), box([1.1, 10.2, 1.1], [4.5, 11.6, 4.5], "rope"), box([-.5, 13, -.5], [2.4, 16, 2.4], "brass"), box([1.1, 0, 1.1], [4.5, 1.2, 4.5], "brass")], wood, "Castaway Table")
-    # tapis : ourlet et franges au bord ; les franges depassent sur le bloc voisin
+    # rug: hem and fringes at the edge; the fringes stick out over the neighbouring block
     for name, shown in (("canvas_rug", "Canvas Rug"), ("canvas_rug_violet", "Violet Canvas Rug"), ("canvas_rug_amber", "Amber Canvas Rug")):
         hem = box([0, .05, .02], [16, 1.05, 2], "hem"); hem["faces"]["up"]["uv"] = [0, 0, 16, 3]
         for f in ("north", "south", "east", "west"): hem["faces"][f]["uv"] = [0, 1, 16, 2]
@@ -244,7 +245,7 @@ def furniture():
 
 
 def facing(name, shown, extra="", models=None):
-    """Blockstate oriente ; ``models`` : une liste au hasard, ou un dictionnaire par valeur de la propriete ``extra``."""
+    """Oriented blockstate; ``models``: a random list, or a dictionary per value of the ``extra`` property."""
     pick = lambda v, y: [turned(m, y) for m in v] if isinstance(v, list) else turned(v, y)
     if extra: bs(name, {"variants": {f"facing={f},{extra}={k}": pick(m, y) for f, y in TURN.items() for k, m in models.items()}})
     else: bs(name, {"variants": {f"facing={f}": pick(models or name, y) for f, y in TURN.items()}})
@@ -252,7 +253,7 @@ def facing(name, shown, extra="", models=None):
 
 
 def shelf(wood):
-    """Etagere au mur (dos au sud) : deux planches sur des liens de corde ; bocaux, livres ou outils."""
+    """Wall shelf (back to the south): two boards on rope ties; jars, books or tools."""
     tex = {**wood, "books": "castaway_books", "berries": "castaway_jar_berries", "oil": "castaway_jar_oil", "roots": "castaway_jar_roots", "iron": "castaway_iron", "cloth": "violet_linen", "particle": "castaway_crate_planks"}
     base = [box([.5, y, 9], [15.5, y + 1.2, 16], "drift") for y in (1.5, 9)] + [box([a, 0, 14.6], [a + 1.6, 16, 16], "wood") for a in (1.5, 12.9)] + [box([a, y - .4, 9.2], [a + 1, y + 1.6, 10.4], "rope") for a in (1.8, 13.2) for y in (1.5, 9)] + [box([a + .1, 2.7, 9.4], [a + .9, 9, 10.2], "rope") for a in (1.8, 13.2)]
     def jar(x, y, fill, h=4.2): return [box([x, y, 11], [x + 3, y + h, 14], fill), box([x + .4, y + h, 11.4], [x + 2.6, y + h + .8, 13.6], "drift")]
@@ -266,7 +267,7 @@ def shelf(wood):
 
 
 def stove():
-    """Poele fait d'un bout de moteur : fut octogonal, porte au nord, collier au rayon d'engine_pipe pour y poser le tuyau."""
+    """Stove made of a piece of engine: octagonal barrel, door to the north, collar with the radius of engine_pipe to place the pipe on it."""
     for lit in (True, False):
         tex = {"pipe": "engine_pipe", "flange": "engine_pipe_flange", "iron": "castaway_iron", "fire": "castaway_stove_fire" if lit else "castaway_stove_ash", "soot": "engine_pipe_soot", "particle": "engine_pipe"}
         e = [box([a, 0, c], [a + 2, 2.6, c + 2], "iron") for a in (2.5, 11.5) for c in (2.5, 11.5)] + ring(2, 11.5, 6.4, "pipe", "iron") + ring(2, 3.2, 7, "flange", "flange") + ring(11, 12.6, 7.2, "flange", "iron")
@@ -281,7 +282,7 @@ def stove():
 
 
 def lamp():
-    """Lampe a huile : reservoir de laiton, verre ambre plein de lumiere, chapeau, anse ; pendue, elle remonte sous son cordage."""
+    """Oil lamp: brass tank, amber glass full of light, cap, handle; when hung, it rises under its rope."""
     tex = {"brass": "castaway_brass", "glow": "castaway_lamp_glow", "rope": "rigging_rope", "pipe": "engine_pipe", "particle": "castaway_brass"}
     def body(d):
         g = [box([5.4, d + 3, 5.4], [10.6, d + 8.2, 10.6], "glow"), box([5.9, d + 8.2, 5.9], [10.1, d + 9, 10.1], "glow")]
@@ -305,7 +306,7 @@ def counter(wood):
 
 
 def curtain():
-    """Rideau au milieu du bloc : plis en accordeon, tringle de corde en haut de la colonne, ourlet violet en bas ; ouvert, il se range a gauche."""
+    """Curtain in the middle of the block: accordion folds, rope rod at the top of the column, violet hem at the bottom; when open, it is gathered on the left."""
     tex = {"cloth": "cream_linen", "hem": "violet_linen", "rope": "rigging_rope", "brass": "castaway_brass", "particle": "cream_linen"}
     def cloth(shut, low, high):
         e = []; n, w = (8, 2) if shut else (4, 1.1)
@@ -331,13 +332,13 @@ def glowing(e):
 
 
 def hearth():
-    """Atre ouvert face au nord : sole de pierre, plaque de fond, hotte de cuivre qui file d'un bloc a l'autre ; joues de pierre aux bouts libres."""
+    """Open hearth facing north: stone floor, back plate, copper hood running from one block to the next; stone cheeks at the free ends."""
     tex = {"stone": "cobbled_riftstone", "iron": "castaway_iron", "hood": "engine_pipe", "flange": "engine_pipe_flange", "soot": "engine_pipe_soot", "brass": "castaway_brass", "wood": "castaway_barrel_side",
            "end": "castaway_hearth_log_end", "flame": "castaway_hearth_flame", "particle": "cobbled_riftstone"}
     core = [box([0, 0, 1], [16, 1.6, 16], "stone"), box([0, 1.6, 14], [16, 12.4, 16], "soot"), box([0, 1.6, 13.6], [16, 2.6, 14], "iron"),
             box([0, 12.4, .4], [16, 13.6, 16], "flange", "soot"), box([0, 13.6, 1.2], [16, 14.8, 16], "hood"), box([0, 14.8, 2], [16, 16, 16], "hood"), box([0, 15.2, 1.7], [16, 16, 2.2], "flange")]
     core += [box([a, 12.6, .1], [a + 1, 13.4, .5], "brass") for a in (1.5, 5.5, 9.5, 13.5)]
-    # chenets : deux membrures courbes coiffees de laiton
+    # andirons: two curved ribs capped with brass
     for a in (3, 11.8):
         core += [box([a, 1.6, 3], [a + 1.2, 2.6, 13], "iron"), box([a - .3, 1.6, 2], [a + 1.5, 3.4, 3.4], "wood"), box([a - .2, 3.2, 1.5], [a + 1.4, 5.4, 2.8], "wood"), box([a - .1, 5.2, 1.9], [a + 1.3, 7, 3.1], "wood"), box([a - .4, 6.8, 1.9], [a + 1.6, 8.3, 3.5], "brass")]
     def wood(burnt):
@@ -367,7 +368,7 @@ def hearth():
 
 
 def hammock():
-    """Hamac entre deux potences, tete au nord : la toile creuse au milieu du lit et remonte vers les anneaux."""
+    """Hammock between two posts, head to the north: the canvas sags in the middle of the bed and rises towards the rings."""
     tex = {"wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "canvas": "airship_canvas_0", "band": "amber_linen", "rope": "rigging_rope", "blanket": "violet_linen", "pillow": "cream_linen", "brass": "castaway_brass", "particle": "airship_canvas_0"}
     halves = {}
     for part in ("head", "foot"):
@@ -376,8 +377,8 @@ def hammock():
         q = lambda a, c, t, s=(0, 0): box(*map(list, flip(a, c)), t, shift=s)
         e = [q([7, 0, 0], [9, 16, 2], "wood"), q([1.5, 0, .2], [14.5, 1.6, 1.8], "wood"), q([7.2, 0, 1.8], [8.8, 1.4, 6], "wood"), q([6.6, 13.2, -.3], [9.4, 14.8, 2.3], "rope"), q([7.4, 13.4, 2], [8.6, 14.6, 3.4], "brass")]
         e += [q([a, 1.4, .5], [a + 1.4, 5, 1.6], "wood") for a in (5.7, 8.9)]
-        e += [q([2.6, 11.7, 4.4], [13.4, 12.7, 5.4], "drift")]                                       # barre d'ecartement
-        for k, w in enumerate((1.6, 3, 4.6)):                                                         # araignee de corde
+        e += [q([2.6, 11.7, 4.4], [13.4, 12.7, 5.4], "drift")]                                       # spreader bar
+        for k, w in enumerate((1.6, 3, 4.6)):                                                         # rope spider
             for s in (-1, 1): e.append(q([8 + s * w - .4, 13.4 - .45 * k, 2.6 + .7 * k], [8 + s * w + .4, 14 - .45 * k, 3.7 + .7 * k], "rope"))
         for k, (z0, z1, y0) in enumerate(((5, 7, 11), (7, 9, 9.8), (9, 11.5, 8.7), (11.5, 14, 7.8), (14, 16, 7.3))):
             t = "canvas"; h = 1.2
@@ -392,7 +393,7 @@ def hammock():
 
 
 def wheel(cy, z, broken=False):
-    """Roue a huit rayons dans le plan z, octogone de deux carres tournes de 45 degres ; cassee, il manque un bout de jante et deux poignees."""
+    """Wheel with eight spokes in the z plane, octagon of two squares turned by 45 degrees; when broken, a piece of rim and two handles are missing."""
     e = []; o = [8, cy, z + 1]
     for diag in (False, True):
         turn = {"origin": o, "axis": "z", "angle": 45} if diag else None; d = .04 if diag else 0
@@ -413,7 +414,7 @@ def helm():
     stand = lambda top: [box([2.5, 0, 5], [13.5, 1.6, 15.5], "wood"), box([3.5, 1.6, 6], [12.5, 2.8, 14.5], "brass"), box([5, 2.8, 7], [11, top, 13.5], "wood"), box([4.6, 5, 6.7], [11.4, 6, 13.8], "brass")]
     block("ship_wheel_stand", tex, stand(14) + [box([4.4, 14, 6.4], [11.6, 15.6, 14], "brass"), box([5.4, 15.6, 7.6], [10.6, 16.4, 13], "pipe"), box([7, 11, 3.6], [9, 13, 7], "iron")])
     block("ship_wheel_wheel", tex, wheel(12, 2))
-    # cassee : fut etete, moyeu nu, corde qui pend, roue tombee contre lui
+    # broken: topped barrel, bare hub, hanging rope, wheel fallen against it
     block("ship_wheel_stump", tex, stand(12) + [box([5.2, 12, 7.2], [7.4, 14.6, 13.2], "wood"), box([8.8, 12, 9], [10.8, 13.4, 13.2], "wood"), box([7.4, 12, 10.6], [8.8, 13, 13], "wood"), box([7.2, 9, 5.4], [8.8, 10.6, 7], "iron"), box([10.8, 4, 9], [11.8, 11, 10], "rope"), box([10.6, 2.8, 8], [12.4, 3.6, 11], "rope")])
     block("ship_wheel_fallen", tex, wheel(8, 7, True), transform={"origin": "center", "rotation": [{"x": 24}, {"z": 14}], "translation": [0, .14, -.36]})
     parts = [{"when": {"facing": f, "broken": v}, "apply": turned(m, y)} for f, y in TURN.items() for v, ms in (("false", ("ship_wheel_stand", "ship_wheel_wheel")), ("true", ("ship_wheel_stump", "ship_wheel_fallen"))) for m in ms]
@@ -423,7 +424,7 @@ def helm():
 
 
 def tube(cx, cy, r, z0, z1, tex, end):
-    """Rouleau couche le long de z, bout carre rogne aux coins."""
+    """Roll lying along z, square end trimmed at the corners."""
     k = r * .6; e = [box([cx - r, cy - k, z0], [cx + r, cy + k, z1], tex), box([cx - k, cy - r, z0 + .02], [cx + k, cy + r, z1], tex)]
     for g in e:
         w, h = [(g["to"][i] - g["from"][i]) / (2 * r) * 8 for i in (0, 1)]; g["faces"]["north"] = {"uv": [8 - w, 8 - h, 8 + w, 8 + h], "texture": "#" + end}
@@ -447,7 +448,7 @@ def rack():
 
 
 def instruments():
-    """Petits appareils poses sur un meuble : compas dans son bac, barometre debout, porte-voix sur sa fourche."""
+    """Small devices placed on furniture: compass in its bowl, upright barometer, speaking trumpet on its fork."""
     tex = {"brass": "castaway_brass", "pipe": "engine_pipe", "wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "iron": "castaway_iron", "soot": "engine_pipe_soot", "compass": "brass_dial_compass", "meter": "brass_dial_barometer", "particle": "castaway_brass"}
     face = box([4.2, 5.4, 4.2], [11.8, 5.6, 11.8], "compass"); face["faces"] = {"up": {"uv": [0, 0, 16, 16], "texture": "#compass"}}
     compass = [box([3, 0, 3], [13, 1.4, 13], "wood")] + [box([a, 1.4, c], [a + 1.2, 6.6, c + 1.2], "wood") for a in (3, 11.8) for c in (3, 11.8)] + [box([2.8, 5.8, 3.2], [4.2, 7, 12.8], "wood"), box([11.8, 5.8, 3.2], [13.2, 7, 12.8], "wood"), box([4.2, 5.8, 2.8], [11.8, 7, 4.2], "wood"), box([4.2, 5.8, 11.8], [11.8, 7, 13.2], "wood")]
@@ -467,15 +468,15 @@ def instruments():
 
 
 def workbench():
-    """Etabli : plateau epais, etau a gauche, outils pendus au tablier, plans etales, etagere basse."""
+    """Workbench: thick top, vice on the left, tools hung on the apron, spread-out plans, low shelf."""
     tex = {"wood": "castaway_barrel_side", "drift": "castaway_table_2", "plank": "castaway_crate_planks", "beam": "castaway_crate_beam", "brass": "castaway_brass", "pipe": "engine_pipe", "iron": "castaway_steel", "rope": "rigging_rope", "chart": "chart_sheet", "particle": "castaway_crate_planks"}
     e = [box([0, 12, 1], [16, 14, 16], "drift"), box([-.02, 11.8, .7], [16.02, 12.6, 1.3], "brass"), box([1, 9.6, 2], [15, 12, 3], "wood"), box([1, 3, 3], [15, 4.2, 15], "plank"), box([1, 4.2, 14], [15, 12, 15], "plank")]
     e += [box([a, 0, c], [a + 2.4, 12, c + 2.4], "wood") for a in (.6, 13) for c in (1.8, 13)] + [box([0, 14, 14.6], [16, 15.6, 16], "wood")]
-    # etau (a la gauche de qui travaille : est quand la facade est au nord)
+    # vice (on the left of whoever works: east when the front is to the north)
     e += [box([10.6, 14, 4], [14.4, 14.8, 9], "iron"), box([11.2, 14.8, 5.6], [13.8, 17.4, 7.6], "pipe"), box([10.8, 16, 5], [14.2, 18, 6.2], "iron"), box([10.8, 16, 2.2], [14.2, 18, 3.4], "iron"), box([11.6, 14.6, 1.8], [13.4, 16.2, 3.6], "pipe"), box([12, 15, -.4], [13, 16, 6], "brass"), box([10.4, 15.2, -.5], [14.6, 15.8, .1], "iron")]
     paper = box([2, 14, 4], [9, 14.15, 11], "chart"); paper["faces"]["up"]["uv"] = [6, 1, 16, 11]
     e += [paper, box([1.6, 14, 3.6], [2.6, 15, 11.4], "brass"), box([5, 14.15, 8.6], [8.4, 14.7, 9.4], "iron"), box([10, 14, 11], [13.6, 16.4, 14], "beam"), box([10.6, 16.4, 11.8], [11.4, 18, 12.6], "plank"), box([12.2, 16.2, 12.4], [13, 17.4, 13.2], "brass")]
-    # pendus au tablier : marteau, scie, cle
+    # hung on the apron: hammer, saw, wrench
     e += [box([10.2, 10.8, 1], [11, 11.6, 2], "brass"), box([10.2, 5, 1.2], [11, 10.8, 2], "plank"), box([9, 8.8, .9], [12.2, 10.4, 2], "iron")]
     e += [box([6.4, 10.4, 1], [7.2, 11.4, 2], "brass"), box([5.6, 8.6, 1.3], [8, 10.6, 2], "beam"), box([5.8, 4.4, 1.5], [7.6, 8.8, 1.9], "iron")]
     e += [box([3.8, 10.4, 1], [4.6, 11.4, 2], "brass"), box([3.8, 6, 1.4], [4.6, 10.4, 2], "pipe"), box([3.3, 5, 1.3], [5.1, 6.4, 2], "pipe"), box([3.3, 9.4, 1.3], [5.1, 10.4, 2], "pipe")]
@@ -484,7 +485,7 @@ def workbench():
 
 
 def scale():
-    """Balance de marchand face au nord : fleau de laiton un peu penche, deux plateaux au bout de leurs cordes, poids sur le socle."""
+    """Merchant's scales facing north: slightly tilted brass beam, two pans at the end of their ropes, weights on the base."""
     tex = {"wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "brass": "castaway_brass", "pipe": "engine_pipe", "rope": "rigging_rope", "iron": "castaway_steel", "cloth": "violet_linen", "sack": "airship_canvas_0", "particle": "castaway_brass"}
     move = lambda e, dx: {**e, "from": [e["from"][0] + dx, *e["from"][1:]], "to": [e["to"][0] + dx, *e["to"][1:]]}
     e = [box([2.5, 0, 5], [13.5, 1.2, 12.5], "wood"), box([4.5, 1.2, 6], [11.5, 2.2, 11.5], "drift"), box([6.6, 2.2, 6.8], [9.4, 3.4, 9.6], "brass"), box([7.3, 3.4, 7.4], [8.7, 13, 8.8], "pipe"), box([6.9, 8, 7], [9.1, 9, 9.2], "brass")]
@@ -502,7 +503,7 @@ def scale():
 
 
 def drying():
-    """Bottes de simples : plans croises decoupes ; deux ou trois bottes par bloc, trois variantes au hasard."""
+    """Bunches of herbs: cut-out crossed planes; two or three bunches per block, three random variants."""
     tex = {**{f"h{k}": f"drying_herbs_{k}" for k in range(3)}, "peg": "castaway_brass", "rope": "rigging_rope", "particle": "drying_herbs_0"}
     def bunch(cx, cz, top, kind, w=9, h=11.5):
         e = []
@@ -525,7 +526,7 @@ def drying():
 
 
 def bench():
-    """Banc face au nord : la planche file d'un bloc a l'autre, un pied a chaque bout libre."""
+    """Bench facing north: the board runs from one block to the next, a leg at each free end."""
     tex = {"wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "beam": "castaway_crate_beam", "brass": "castaway_brass", "rope": "rigging_rope", "particle": "castaway_table_0"}
     seat = [box([0, 7, 3.5], [16, 8.6, 12.5], "top"), box([0, 5.4, 7.2], [16, 7, 8.8], "wood")]
     for i in range(3): block(f"castaway_bench_{i}", {**tex, "top": f"castaway_table_{i}"}, seat)
@@ -534,7 +535,7 @@ def bench():
         q = lambda a, c, y0, y1, z0, z1, t: box([inner(a, c)[0], y0, z0], [inner(a, c)[1], y1, z1], t)
         return [q(2.4, 4.4, 0, 7, 4.2, 6.4, "wood"), q(2.4, 4.4, 0, 7, 9.6, 11.8, "wood"), q(2.7, 4.1, 2, 3.4, 6.4, 9.6, "wood"), q(2, 4.8, 0, 1, 3.8, 12.2, "wood"),
                 q(2.7, 4.1, 6.8, 8.95, 3.2, 12.8, "rope"), q(-.2, 1, 6.8, 8.8, 3.3, 5.2, "brass"), q(-.2, 1, 6.8, 8.8, 10.8, 12.7, "brass")]
-    # north : la gauche de qui regarde la facade est a l'est
+    # north: the left of whoever looks at the front is to the east
     block("castaway_bench_left", tex, end(16)); block("castaway_bench_right", tex, end(0)); parts = []
     for f, y in TURN.items():
         parts.append({"when": {"facing": f}, "apply": [turned(f"castaway_bench_{i}", y) for i in range(3)]})
@@ -544,7 +545,7 @@ def bench():
 
 
 def disc(cx, cy, r, z0, z1, tex, front=None):
-    """Disque octogonal tourne vers le nord ; ``front`` : une image entiere etalee sur sa face."""
+    """Octagonal disc facing north; ``front``: a whole image spread over its face."""
     e = [box([cx - r, cy - r * .42, z0], [cx + r, cy + r * .42, z1], tex), box([cx - r * .42, cy - r, z0 + .02], [cx + r * .42, cy + r, z1 - .02], tex), box([cx - r * .74, cy - r * .74, z0 + .04], [cx + r * .74, cy + r * .74, z1 - .04], tex)]
     if front:
         for q in e:
@@ -553,7 +554,7 @@ def disc(cx, cy, r, z0, z1, tex, front=None):
 
 
 def hoop(plane, c, r, w, t, tex):
-    """Cerceau octogonal : quatre cotes droits et les memes tournes de 45 degres autour de la normale au ``plane``."""
+    """Octagonal hoop: four straight sides and the same turned by 45 degrees around the normal to the ``plane``."""
     n = "xyz".index(plane); i, j = [k for k in range(3) if k != n]; h = r * .4142; e = []
     for turn in (False, True):
         for a, q in ((i, j), (j, i)):
@@ -564,9 +565,9 @@ def hoop(plane, c, r, w, t, tex):
 
 
 def tall(name, tex, e, shown, states=None):
-    """Meuble de deux blocs : le bas dessine tout, le haut est vide."""
+    """Furniture of two blocks: the bottom draws everything, the top is empty."""
     model(f"{name}_upper", {"textures": {"particle": b(tex["particle"])}}); variants = {}
-    if states is None: block(name, tex, e, ambientocclusion=False)          # le dessin deborde sur le bloc du dessus : l'ombrage doux y serait noir
+    if states is None: block(name, tex, e, ambientocclusion=False)          # the drawing spills over the block above: smooth shading would be black there
     for f, y in TURN.items():
         for k, m in (states or {"": name}).items():
             variants[f"facing={f},half=lower{k}"] = turned(m, y); variants[f"facing={f},half=upper{k}"] = turned(f"{name}_upper")
@@ -580,7 +581,7 @@ def tall_item(name, tex, e, scale=.4):
 
 
 def signal():
-    """Lampe-signal, deux blocs : gros tambour de laiton sur une fourche, lentille a echelons au nord, fentes de lumiere, cristal ambre au sommet."""
+    """Signal lamp, two blocks: large brass drum on a fork, stepped lens to the north, slits of light, amber crystal at the top."""
     c = 21
     def parts(lit):
         g = glowing if lit else lambda e: e
@@ -611,7 +612,7 @@ def telescope():
 
 
 def armillary():
-    """Sphere armillaire, deux blocs : trois cerceaux croises, ecliptique et axe penches, astre de cristal au centre."""
+    """Armillary sphere, two blocks: three crossed hoops, tilted ecliptic and axis, crystal star in the centre."""
     c = [8, 20.5, 8]; tex = {"wood": "castaway_barrel_side", "brass": "castaway_brass", "pipe": "engine_pipe", "night": "telescope_enamel", "gem": "amber_crystal_block", "iron": "castaway_steel", "particle": "castaway_brass"}
     e = ring(0, 1.6, 6.4, "wood", "wood") + ring(1.6, 2.6, 5, "brass", "brass") + ring(2.6, 7, 1.8, "pipe", "pipe") + ring(4.2, 5.4, 2.6, "brass", "brass") + ring(7, 8.4, 3.2, "brass", "brass") + [box([7.2, 8.4, 7.2], [8.8, 11, 8.8], "pipe")]
     e += [box([a - .8, 7.4, 7.2], [a + .8, 12.4, 8.8], "pipe") for a in (3.4, 12.6)] + [box([3.4, 7.4, 7.4], [12.6, 8.4, 8.6], "brass")]
@@ -622,7 +623,7 @@ def armillary():
 
 
 def gong():
-    """Gong taille dans une helice : disque martele, quatre bouts de pales derriere, deux cordes, maillet pendu."""
+    """Gong cut from a propeller: hammered disc, four blade ends behind, two ropes, hanging mallet."""
     tex = {"disc": "propeller_gong_disc", "brass": "castaway_brass", "pipe": "engine_pipe", "rope": "rigging_rope", "drift": "castaway_crate_planks", "sack": "violet_linen", "particle": "propeller_gong_disc"}
     e = []
     for diag in (45, -45):
@@ -636,7 +637,7 @@ def gong():
 
 
 def vane():
-    """Girouette : petit dirigeable de laiton au bout d'un mat, le nez du cote ``facing`` ; quatre boules pour les points cardinaux."""
+    """Weather vane: small brass airship at the end of a mast, the nose on the ``facing`` side; four balls for the cardinal points."""
     tex = {"wood": "castaway_barrel_side", "brass": "castaway_brass", "pipe": "engine_pipe", "cloth": "violet_linen", "cream": "cream_linen", "iron": "castaway_steel", "particle": "castaway_brass"}
     e = ring(0, 1.2, 3.4, "wood", "wood") + ring(1.2, 2.2, 2.2, "brass", "brass") + [box([7.3, 2.2, 7.3], [8.7, 13.4, 8.7], "iron"), box([6.8, 10.6, 6.8], [9.2, 11.8, 9.2], "brass"), box([1.4, 5.6, 7.6], [14.6, 6.4, 8.4], "pipe"), box([7.6, 5.6, 1.4], [8.4, 6.4, 14.6], "pipe"), box([6.9, 5.1, 6.9], [9.1, 6.9, 9.1], "brass")]
     e += [box([8 + a - .9, 5.1, 8 + c - .9], [8 + a + .9, 6.9, 8 + c + .9], "brass") for a, c in ((-6.8, 0), (6.8, 0), (0, -6.8), (0, 6.8))]
@@ -648,7 +649,7 @@ def vane():
 
 
 def target():
-    """Cible de toile tendue sur un cercle de tonneau, chevalet derriere ; la face est au nord."""
+    """Canvas target stretched on a barrel hoop, easel behind; the face is to the north."""
     tex = {"face": "castaway_target_face", "back": "worn_airship_canvas_0", "wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "rope": "rigging_rope", "brass": "castaway_brass", "particle": "castaway_target_face"}
     e = disc(8, 8.4, 7.4, 5, 8, "back", "face") + hoop("z", [8, 8.4, 6.6], 8, .9, 3.8, "wood")
     e += [box([a, 0, 8], [a + 1.8, 15.4, 9.8], "wood") for a in (2.6, 11.6)] + [box([2.6, y, 8.6], [13.4, y + 1.4, 9.8], "drift") for y in (3.4, 11.6)] + [box([7.1, 0, 12.2], [8.9, 12, 14], "wood"), box([7.2, 10.8, 9.6], [8.8, 12.4, 13.8], "drift"), box([2.2, 0, 7.4], [4.8, 1, 14.4], "wood"), box([11.2, 0, 7.4], [13.8, 1, 14.4], "wood"), box([2.4, 0, 12.4], [13.6, .9, 13.8], "wood")]
@@ -657,7 +658,7 @@ def target():
 
 
 def dummy():
-    """Mannequin d'entrainement, deux blocs : pieu, tonneau habille de toile rapiecee, bras en croix, tete de sac."""
+    """Training dummy, two blocks: stake, barrel dressed in patched canvas, arms outstretched, sack head."""
     tex = {"wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "brass": "castaway_brass", "cloth": "violet_linen", "sack": "cream_linen", "face": "training_dummy_face", "patch": "amber_linen", "rope": "rigging_rope", "iron": "castaway_iron", "particle": "castaway_barrel_side"}
     e = [box([2, 0, 7], [14, 1.6, 9], "wood"), box([7, 0, 2], [9, 1.5, 14], "wood"), box([6.8, 1.5, 6.8], [9.2, 9, 9.2], "drift"), box([6.3, 6.4, 6.3], [9.7, 7.6, 9.7], "rope")]
     e += ring(8, 20.6, 4.4, "cloth", "sack") + ring(9.4, 10.4, 4.8, "brass", "brass") + ring(14, 15.2, 4.75, "rope", "rope") + ring(20.4, 21.6, 3.2, "sack", "sack") + [box([4.6, 15.6, 3.3], [7.8, 19, 3.9], "patch"), box([8.6, 10.8, 3.35], [11, 13.2, 3.9], "sack")]
@@ -669,9 +670,9 @@ def dummy():
 
 
 def sign(name, shown):
-    """Enseigne de metier : panneau encadre, embleme en relief des deux cotes ; en potence au mur, sous un plafond ou sous un cordage horizontal."""
+    """Trade sign: framed panel, emblem in relief on both sides; on a wall bracket, under a ceiling or under a horizontal rope."""
     tex = {"face": name, "wood": "castaway_barrel_side", "brass": "castaway_brass", "rope": "rigging_rope", "iron": "castaway_steel", "particle": "castaway_barrel_side"}
-    def flat(e, u0, v0, u1, v1):                      # l'image est vue de face depuis le nord ; au dos, elle est en miroir
+    def flat(e, u0, v0, u1, v1):                      # the image is seen from the front from the north; on the back, it is mirrored
         for f in ("north", "south", "east", "west", "up", "down"): e["faces"][f]["texture"] = "#face"
         side = lambda a, c, p, q: {"uv": [a, c, p, q], "texture": "#face"}
         e["faces"] = {"north": side(u0, v0, u1, v1), "south": side(u1, v0, u0, v1), "west": side(u1 - 1, v0, u1, v1), "east": side(u0, v0, u0 + 1, v1), "up": side(u0, v0, u1, v0 + 1), "down": side(u0, v1 - 1, u1, v1)}
@@ -691,7 +692,7 @@ def sign(name, shown):
 
 
 def anvil():
-    """Enclume taillee dans un bloc moteur : billot cercle, carter de cuivre boulonne, table d'acier et bigorne ; marteau pose dessus."""
+    """Anvil cut from an engine block: hooped stump, bolted copper casing, steel table and horn; hammer resting on top."""
     tex = {"wood": "castaway_barrel_side", "end": "castaway_barrel_end", "brass": "castaway_brass", "pipe": "engine_pipe", "flange": "engine_pipe_flange", "soot": "engine_pipe_soot", "steel": "castaway_steel", "iron": "castaway_iron", "drift": "castaway_crate_planks", "particle": "castaway_steel"}
     e = ring(0, 5, 5.6, "wood", "end") + ring(.8, 1.8, 6, "brass", "brass") + ring(3.4, 4.4, 6, "brass", "brass")
     e += [box([3, 5, 4.4], [13, 6.4, 11.6], "flange"), box([4.4, 6.4, 5.4], [11.6, 9.6, 10.6], "pipe"), box([5, 6.9, 5.1], [7.4, 9.2, 10.9], "soot"), box([8.6, 6.9, 5.1], [11, 9.2, 10.9], "soot"), box([3.4, 9.4, 4.8], [12.6, 10.4, 11.2], "flange")]
@@ -702,9 +703,9 @@ def anvil():
 
 
 def grinder():
-    """Meule a aiguiser : roue de gres entre deux chevalets, auge d'eau dessous, manivelle de laiton devant."""
+    """Grindstone: sandstone wheel between two trestles, water trough below, brass crank in front."""
     tex = {"stone": "grindstone_wheel", "wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "brass": "castaway_brass", "iron": "castaway_steel", "pipe": "engine_pipe", "water": "telescope_lens", "rope": "rigging_rope", "particle": "grindstone_wheel"}
-    e = []; r, h = 6.5, 6.5 * .4142                     # vrai octogone : quatre bandes croisees, un rien d'ecart pour que leurs faces ne se battent pas
+    e = []; r, h = 6.5, 6.5 * .4142                     # true octagon: four crossed strips, a tiny gap so that their faces do not fight
     for k, (a, g) in enumerate(((0, 0), (1, 0), (0, 45), (0, -45))):
         w, t, d = (h, r, .02 * k) if a else (r, h, .02 * k); q = box([8 - w, 9.4 - t, 6.2 - d], [8 + w, 9.4 + t, 9.8 + d], "stone", turn={"origin": [8, 9.4, 8], "axis": "z", "angle": g} if g else None)
         q["faces"]["north"] = q["faces"]["south"] = {"uv": [round(8 - w / r * 8, 2), round(8 - t / r * 8, 2), round(8 + w / r * 8, 2), round(8 + t / r * 8, 2)], "texture": "#stone"}; e.append(q)
@@ -719,7 +720,7 @@ def grinder():
 
 
 def pottery():
-    """Tour de potier : volant de bois lance au pied, girelle, vase en train de monter, bati a deux montants et tablette d'outils derriere."""
+    """Potter's wheel: wooden flywheel driven by foot, wheel head, vase being thrown, frame with two uprights and a tool shelf behind."""
     tex = {"wood": "castaway_barrel_side", "end": "castaway_barrel_end", "drift": "castaway_crate_planks", "plank": "castaway_table_0", "brass": "castaway_brass", "iron": "castaway_steel", "clay": "wet_clay", "water": "telescope_lens", "sponge": "amber_linen", "rope": "rigging_rope", "particle": "castaway_barrel_side"}
     e = ring(1, 2.8, 6.8, "wood", "end") + ring(1.4, 2.4, 7.2, "brass", "brass") + [box([7.2, 0, 7.2], [8.8, 9, 8.8], "iron")] + ring(8.4, 9.6, 4.6, "wood", "end") + ring(8.7, 9.3, 4.9, "brass", "brass")
     e += [box([a, 0, c], [a + 1.6, 8.4, c + 1.6], "wood") for a in (.2, 14.2) for c in (1.2, 14.2)] + [box([a, 6.8, 1.4], [a + 1.4, 8.2, 15.6], "wood") for a in (.3, 14.3)] + [box([1.6, 5.8, 7], [7.2, 7, 9], "drift"), box([8.8, 5.8, 7], [14.4, 7, 9], "drift"), box([6.6, 5.5, 6.6], [9.4, 7.3, 9.4], "brass")]
@@ -731,9 +732,9 @@ def pottery():
 
 
 def winch():
-    """Treuil de quai : tambour de cordage entre deux flasques de bois, roue dentee et cliquet a gauche, manivelle a droite, crochet pendu."""
+    """Dock winch: rope drum between two wooden flanges, cogwheel and pawl on the left, crank on the right, hanging hook."""
     tex = {"wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "brass": "castaway_brass", "pipe": "engine_pipe", "iron": "castaway_steel", "dark": "castaway_iron", "rope": "rigging_rope", "coil": "wound_rope", "particle": "castaway_barrel_side"}
-    axle = lambda r, a, c, t: [quarter(q) for q in disc(8, 9, r, 16 - c, 16 - a, t)]        # disque dont l'axe est est-ouest, de x = a a x = c
+    axle = lambda r, a, c, t: [quarter(q) for q in disc(8, 9, r, 16 - c, 16 - a, t)]        # disc whose axis runs east-west, from x = a to x = c
     e = [box([a, 0, .6], [a + 2.2, 1.8, 15.4], "wood") for a in (1, 12.8)] + [box([2, .3, z], [14, 1.6, z + 2], "drift") for z in (1.6, 12.4)]
     for a in (1.3, 13.1):
         for s, g in ((0, 22.5), (.02, -22.5)): e.append(box([a + s, 1, 7.1], [a + 1.6 + s, 11, 8.9], "wood", turn={"origin": [a, 10, 8], "axis": "x", "angle": g}))
@@ -750,7 +751,7 @@ def winch():
 
 
 def coil():
-    """Rouleau de cordage pose au sol : quatre tours empiles, creux au milieu, bout libre noue de violet."""
+    """Coil of rope lying on the ground: four stacked turns, hollow in the middle, free end knotted with violet."""
     tex = {"rope": "rigging_rope", "tie": "violet_linen", "particle": "rigging_rope"}; e = []
     for k, (r, dx, dz) in enumerate(((7.2, 0, 0), (6.8, .3, -.2), (7, -.3, .2), (6.5, .1, .3))): e += hoop("y", [8 + dx, 1.1 + 1.9 * k, 8 + dz], r, 2.4, 2.2, "rope")
     for k, r in enumerate((4.6, 4.3)): e += hoop("y", [8, 1 + 1.9 * k, 8], r, 2, 2, "rope")
@@ -760,13 +761,13 @@ def coil():
 
 
 def arrivals():
-    """Tableau des arrivees, dos au sud : l'ardoise et ses lattes filent d'un bloc a l'autre, montants et lanterne de laiton aux bouts libres."""
+    """Arrivals board, back to the south: the slate and its battens run from one block to the next, uprights and brass lantern at the free ends."""
     tex = {"wood": "castaway_barrel_side", "drift": "castaway_crate_planks", "brass": "castaway_brass", "rope": "rigging_rope", "violet": "violet_linen", "amber": "amber_linen", "teal": "teal_linen", "particle": "castaway_barrel_side"}
     core = lambda i: [{**box([0, 1, 14], [16, 14, 16], "wood"), "faces": {**box([0, 1, 14], [16, 14, 16], "wood")["faces"], "north": {"uv": [0, 0, 16, 16], "texture": "#slate"}}}, box([0, 0, 13], [16, 1.2, 16], "wood"), box([0, 13.8, 12.6], [16, 15.2, 16], "wood"), box([0, 15.2, 11.8], [16, 16, 16], "drift")]
     core2 = lambda i: core(i) + [box([0, 14 - 13 * v / 16 - .25, 13.6], [16, 14 - 13 * v / 16 + .25, 14], "drift") for v in (3.9, 7.9, 11.9)]
     hang = [[(5, 0, "violet")], [(9, 1, "amber")], [(3, 2, "teal")]]
     for i in range(3):
-        e = core2(i) + [box([a, .9, 12.2], [a + w, 1.9, 13.2], t) for a, w, t in (((2, 3, "drift"), (6, 1, "brass")), ((9, 2, "drift"),), ((12, 1, "brass"), (4, 2, "drift")))[i]]        # craies et jetons sur le rebord
+        e = core2(i) + [box([a, .9, 12.2], [a + w, 1.9, 13.2], t) for a, w, t in (((2, 3, "drift"), (6, 1, "brass")), ((9, 2, "drift"),), ((12, 1, "brass"), (4, 2, "drift")))[i]]        # chalks and tokens on the ledge
         for a, n, t in hang[i]: q = 14 - 13 * (4 * n + 1) / 16; e += [box([a, q - 1.9, 13.3], [a + 2.4, q + .4, 13.9], t), box([a + .8, q + .2, 13.1], [a + 1.6, q + .9, 13.9], "brass")]
         block(f"arrivals_board_{i}", {**tex, "slate": f"arrivals_board_{i}"}, e)
     end = lambda a: [box([a, -.4, 12.4], [a + 1.6, 16.2, 16], "wood")] + [box([a - .2, q, 12.1], [a + 1.8, q + 1.4, 16], "brass") for q in (0, 13.6)] + [box([a - .1, 6.6, 12.2], [a + 1.7, 8, 16], "rope")]
@@ -779,21 +780,21 @@ def arrivals():
 
 
 def sawblade():
-    """Lame de scierie, axe nord-sud : un seul bloc au centre, le dessin couvre trois blocs sur trois (tout ce qu'un modele permet)."""
+    """Sawmill blade, north-south axis: a single block in the centre, the drawing covers three blocks by three (all that a model allows)."""
     tex = {"blade": "sawmill_blade", "tooth": "castaway_steel", "brass": "castaway_brass", "pipe": "engine_pipe", "iron": "castaway_iron", "soot": "engine_pipe_soot", "particle": "castaway_steel"}
     r = 21.6; h = r * .1989; e = []; k = 0
-    for upright in (True, False):                       # polygone a seize cotes : huit bandes croisees, un rien d'ecart entre leurs faces
+    for upright in (True, False):                       # sixteen-sided polygon: eight crossed strips, a tiny gap between their faces
         for g in (0, 22.5, -22.5, 45):
             w, t = (h, r) if upright else (r, h); d = .012 * k; k += 1; spin = {"origin": [8, 8, 8], "axis": "z", "angle": g} if g else None
             q = box([8 - w, 8 - t, 7.3 - d], [8 + w, 8 + t, 8.7 + d], "tooth", turn=spin); uv = [round(8 + v / 3, 3) for v in (-w, -t, w, t)]
             for f in ("north", "south"): q["faces"][f] = {"uv": uv, "texture": "#blade"}
             e.append(q)
-            for s in (-1, 1):                             # deux dents par cote, toutes penchees dans le meme sens
+            for s in (-1, 1):                             # two teeth per side, all leaning the same way
                 for a in (-2.3, 2):
                     for high, wide, off in ((1.2, 3.4, 0), (2.4, 1.8, .8)):
                         lo, hi = s * (r - .4), s * (r + high); u, v = sorted((8 + lo, 8 + hi)); m = 8 + a + s * off * (1 if upright else -1)
                         e.append(box([m - wide / 2, u, 7.4], [m + wide / 2, v, 8.6], "tooth", turn=spin) if upright else box([u, m - wide / 2, 7.4], [v, m + wide / 2, 8.6], "tooth", turn=spin))
-    for g in (0, 45):                                     # huit lumieres percees dans l'acier
+    for g in (0, 45):                                     # eight openings pierced in the steel
         for a, c in ((0, 12), (0, -12), (12, 0), (-12, 0)): e.append(box([8 + a - 1.1, 8 + c - 1.1, 7.1], [8 + a + 1.1, 8 + c + 1.1, 8.9], "soot", turn={"origin": [8, 8, 8], "axis": "z", "angle": g} if g else None))
     e += disc(8, 8, 6, 6.2, 9.8, "pipe") + disc(8, 8, 4.4, 5.2, 10.8, "brass") + disc(8, 8, 2, 0, 16, "iron") + disc(8, 8, 2.8, 3.6, 12.4, "brass")
     for a, c in ((0, 4.9), (0, -4.9), (4.9, 0), (-4.9, 0)): e.append(box([8 + a - .7, 8 + c - .7, 5.6], [8 + a + .7, 8 + c + .7, 10.4], "brass"))
@@ -803,7 +804,7 @@ def sawblade():
 
 
 def sawdust():
-    """Sciure et copeaux : une nappe a trous au ras du sol, des petits tas un peu plus haut, quelques copeaux roules ; trois variantes, quatre sens."""
+    """Sawdust and shavings: a sheet with holes level with the ground, small heaps a little higher, a few curled shavings; three variants, four directions."""
     curls = (((3, 4), (10, 11)), ((12, 3), (6, 9), (2, 13)), ((8, 6),))
     for i in range(3):
         def layer(y, t):
@@ -818,7 +819,7 @@ def sawdust():
 def data():
     for name in NAMES:
         entry = {"type": "minecraft:item", "name": f"{NS}:{name}"}
-        if name.startswith(("castaway_bunk", "castaway_hammock")):          # une moitie seulement donne l'objet
+        if name.startswith(("castaway_bunk", "castaway_hammock")):          # only one half gives the item
             entry["conditions"] = [{"condition": "minecraft:block_state_property", "block": f"{NS}:{name}", "properties": {"part": "head"}}]
         if name in ("signal_lamp", "armillary_sphere", "training_dummy"):
             entry["conditions"] = [{"condition": "minecraft:block_state_property", "block": f"{NS}:{name}", "properties": {"half": "lower"}}]
@@ -833,7 +834,7 @@ def data():
     for kind in ("block", "item"):
         merge_tag(mc / kind / "slabs.json", ids(f"{c}_slab" for c in CANVAS)); merge_tag(mc / kind / "stairs.json", ids(f"{c}_stairs" for c in CANVAS))
     merge_tag(mc / "block/climbable.json", ids(["rope_ladder"])); merge_tag(mc / "block/mineable/axe.json", ids(["castaway_barrel", "castaway_crate", "rope_ladder"]))
-    for dye in DYES:                                  # le violet vif : une deuxieme teinture par-dessus la premiere
+    for dye in DYES:                                  # the strong violet: a second dyeing on top of the first
         shaped(f"{dye}_airship_canvas", f"{dye}_airship_canvas", 8, ["XXX", "XDX", "XXX"], {"X": "dyed_airship_canvas" if dye == "violet" else "airship_canvas", "D": {"violet": "minecraft:purple_dye", "dyed": "minecraft:purple_dye", "amber": "minecraft:orange_dye", "teal": "minecraft:cyan_dye"}[dye]})
     for name in CANVAS:
         shaped(f"{name}_slab", f"{name}_slab", 6, ["XXX"], {"X": name}); shaped(f"{name}_stairs", f"{name}_stairs", 4, ["X  ", "XX ", "XXX"], {"X": name})

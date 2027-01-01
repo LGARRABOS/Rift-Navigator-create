@@ -1,6 +1,6 @@
-"""Modele et animations du Gardien sylvestre et de sa racine : lit les .bbmodel de blockbench/creatures et ecrit
-client/GuardianModels.java (os, cubes, animations) et les textures. A relancer quand un modele change.
-Le bake IK du prowler utilise NumPy (present dans le Python configure pour IntelliJ)."""
+"""Model and animations of the Sylvan Guardian and its root: reads the .bbmodel files of blockbench/creatures and writes
+client/GuardianModels.java (bones, cubes, animations) and the textures. To be run again when a model changes.
+The prowler's IK bake uses NumPy (present in the Python configured for IntelliJ)."""
 import json
 import math
 import os
@@ -14,16 +14,16 @@ SRC = os.path.join(ROOT, 'blockbench', 'creatures')
 OUT = os.path.join(ROOT, 'src/main/java/fr/luc/therift/dimension/client/GuardianModels.java')
 TEX = os.path.join(ROOT, 'src/main/resources/assets/therift/textures/entity')
 MODELS = ['sylvan_guardian', 'petrified_root_spike', 'bark_golem', 'guardian_boulder', 'stone_watcher', 'abyss_prowler']
-# Animation validee dans Blockbench -> action utilisee en jeu. Les essais du
-# .bbmodel restent intacts ; seul l'export choisit la version de reference.
+# Animation approved in Blockbench -> action used in game. The trials of the
+# .bbmodel stay intact; only the export chooses the reference version.
 ANIMATION_OVERRIDES = {'bark_golem': {'spawn': 'spawn4'}}
-# Clips dans le repere de Blockbench 5, comme mesh() : X/Y inverses, Z conserve.
-# Tous les modeles depuis le 27 decembre 2026 (les anciens clips, au signe du jeu,
-# ont ete retournes par blockbench/creatures/outil/flip_axes.py).
+# Clips in Blockbench 5's frame, like mesh(): X/Y inverted, Z kept.
+# All models since 27 December 2026 (the old clips, with the game's signs,
+# were flipped by blockbench/creatures/outil/flip_axes.py).
 BLOCKBENCH_ANIMATION_AXES = set(MODELS)
 FX = os.path.join(ROOT, 'blockbench/dungeons/effets_boss')
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets/therift')
-# particule : images ; une version bleue pour le Gardien reactive, teintee en jeu (client/BossEffects)
+# particle: images; a blue version for the reactivated Guardian, tinted in game (client/BossEffects)
 PARTICLES = {'crystal_shard': 4, 'bark_chip': 4, 'sap_glow': 4, 'rift_dust_puff': 6, 'heart_flare': 5, 'electric_spark': 6}
 BLUE = ('crystal_shard', 'sap_glow', 'heart_flare')
 
@@ -61,7 +61,7 @@ def mesh(m):
                 f"{f(e['from'][2] - p[2])}, {f(w[0])}, {f(w[1])}, {f(w[2])}{grow}){back}")
 
     def emit(name, pivot, rot, children, parent, origin):
-        # le rocher a plusieurs racines du meme nom ; les os animes, eux, ont tous le leur
+        # the boulder has several roots with the same name; the animated bones all have their own
         while name in seen:
             name += '_'
         seen.add(name)
@@ -119,14 +119,15 @@ def animations(m, bones, overrides=None, *, convert_axes=False, helper_prefix='a
                 if not keys:
                     continue
                 rows = []
-                # Blockbench lisse un segment si l'une de ses deux clés est en Catmull-Rom ; Minecraft regarde la clé d'arrivée seulement.
+                # Blockbench smooths a segment if one of its two keys is Catmull-Rom; Minecraft looks only at the arrival
+                # key.
                 smooth_of = lambda k: k.get('interpolation') in ('catmullrom', 'bezier')
                 keys = [dict(k, interpolation='catmullrom') if i and not smooth_of(k) and smooth_of(keys[i - 1]) else k for i, k in enumerate(keys)]
                 if a.get('loop') == 'loop' and len(keys) >= 3 \
                         and all(abs(num(keys[0]['data_points'][0].get(c)) - num(keys[-1]['data_points'][0].get(c))) < 1e-3 for c in 'xyz'):
-                    # Blockbench prend, dans un clip en boucle, les voisines d'un bord à l'autre bout ; Minecraft garde le bord.
-                    # Deux clés hors du clip (jamais atteintes) donnent ces voisines au jeu : même courbe que dans Blockbench.
-                    # Seulement si la boucle se referme (même valeur au début et à la fin) : pas pour une rotation qui tourne sans fin.
+                    # Blockbench, in a looping clip, takes the neighbours of one edge at the other end; Minecraft keeps the edge.
+                    # Two keys outside the clip (never reached) give these neighbours to the game: same curve as in Blockbench.
+                    # Only if the loop closes (same value at the start and the end): not for a rotation that turns endlessly.
                     keys = [dict(keys[-2], time=keys[0]['time'] - (keys[-1]['time'] - keys[-2]['time']))] + keys \
                         + [dict(keys[1], time=keys[-1]['time'] + (keys[1]['time'] - keys[0]['time']))]
                 for k in keys:
@@ -136,7 +137,7 @@ def animations(m, bones, overrides=None, *, convert_axes=False, helper_prefix='a
                         if channel == 'rotation':
                             x, y = -x, -y
                         elif channel == 'position':
-                            # posVec inverse deja Y dans Minecraft ; pas X.
+                            # posVec already inverts Y in Minecraft; not X.
                             x = -x
                     v = ', '.join(f(c) for c in (x, y, z))
                     smooth = 'CATMULLROM' if k.get('interpolation') in ('catmullrom', 'bezier') else 'LINEAR'
@@ -166,27 +167,27 @@ for name in MODELS:
         m = json.load(fh)
     if name == 'abyss_prowler':
         distance = walk_distance_per_cycle(m)
-        heights.append('    /** Distance de marche par cycle, deduite des appuis Blockbench. */\n'
+        heights.append('    /** Walking distance per cycle, deduced from the Blockbench footholds. */\n'
                        f'    static final float ABYSS_PROWLER_WALK_BLOCKS_PER_CYCLE = {f(distance)};')
         print(f'  Marche : {distance:.4f} blocs par cycle')
         blocks_per_second, attribute = walk_speed_for_preview(m)
         run_distance = gait_distance_per_cycle(m, 'run')
         run_speed, run_attribute = gait_speed_for_preview(m, 'run')
         run_multiplier = run_attribute/attribute
-        heights.append('    /** Distance de course par cycle, deduite des appuis Blockbench. */\n'
+        heights.append('    /** Running distance per cycle, deduced from the Blockbench footholds. */\n'
                        f'    static final float ABYSS_PROWLER_RUN_BLOCKS_PER_CYCLE = {f(run_distance)};')
         hit_ticks, attack_ticks = attack_timing(m)
         gait_path = os.path.join(ROOT, 'src/main/java/fr/luc/therift/dimension/entity/ProwlerGait.java')
         with open(gait_path, 'w', encoding='utf8', newline='\n') as gait:
             gait.write('package fr.luc.therift.dimension.entity;\n\n'
-                       '/** FICHIER GENERE par tools/make_guardian.py depuis les clips Blockbench. */\n'
+                       '/** FILE GENERATED by tools/make_guardian.py from the Blockbench clips. */\n'
                        'public final class ProwlerGait {\n'
-                       '    /** Cible sur sol plat ordinaire, a la cadence de lecture du clip. */\n'
+                       '    /** Target on ordinary flat ground, at the playback rate of the clip. */\n'
                        f'    public static final double WALK_BLOCKS_PER_SECOND = {blocks_per_second:.8f};\n'
                        f'    public static final double WALK_MOVEMENT_SPEED = {attribute:.8f};\n'
                        f'    public static final double RUN_BLOCKS_PER_SECOND = {run_speed:.8f};\n'
                        f'    public static final double RUN_NAVIGATION_MULTIPLIER = {run_multiplier:.8f};\n'
-                       '    /** Marqueur impact et duree du clip attack, a 20 ticks/s. */\n'
+                       '    /** Impact marker and length of the attack clip, at 20 ticks/s. */\n'
                        f'    public static final int ATTACK_IMPACT_TICKS = {hit_ticks};\n'
                        f'    public static final int ATTACK_DURATION_TICKS = {attack_ticks};\n\n'
                        '    private ProwlerGait() { }\n}\n')
@@ -195,10 +196,10 @@ for name in MODELS:
         print(f'  Attaque : impact a {hit_ticks} ticks, duree {attack_ticks} ticks')
         m = bake_model(m)
     if name == 'stone_watcher':
-        # Bras et jambes riggés (contrôles IK, 28 décembre 2026) : Blockbench calcule les rotations des os de la chaîne.
+        # Rigged arms and legs (IK controls, 28 December 2026): Blockbench computes the rotations of the chain's bones.
         m = bake_model(m)
     code, bones, top = mesh(m)
-    # Avant BB5, les cles X position et X/Y rotation avaient les signes opposes.
+    # Before BB5, the X position and X/Y rotation keys had opposite signs.
     modern_axes = int(m.get('meta', {}).get('format_version', '4').split('.')[0]) >= 5
     anims, channel_helpers = animations(m, bones, ANIMATION_OVERRIDES.get(name),
         convert_axes=name in BLOCKBENCH_ANIMATION_AXES and modern_axes, helper_prefix=camel(name))
@@ -206,13 +207,13 @@ for name in MODELS:
     res = m['resolution']
     parts.append(f'    static LayerDefinition {camel(name)}() {{\n        MeshDefinition mesh = new MeshDefinition();\n        PartDefinition root = mesh.getRoot();\n'
                  + '\n'.join(code) + f'\n        return LayerDefinition.create(mesh, {res["width"]}, {res["height"]});\n    }}')
-    # une methode par animation : une seule depasserait la taille permise par Java
+    # one method per animation: a single one would exceed the size allowed by Java
     puts.append(f'    static final Map<String, AnimationDefinition> {name.upper()} = new HashMap<>();')
     for i, a in enumerate(anims):
         parts.append(f'    private static void {camel(name)}{i}(Map<String, AnimationDefinition> map) {{\n{a}\n    }}')
     if anims:
         puts.append('    static {\n' + '\n'.join(f'        {camel(name)}{i}({name.upper()});' for i in range(len(anims))) + '\n    }')
-    heights.append(f'    /** Haut du modele, en pixels. */\n    static final float {name.upper()}_HEIGHT = {f(top)};')
+    heights.append(f'    /** Top of the model, in pixels. */\n    static final float {name.upper()}_HEIGHT = {f(top)};')
     for suffix in ('', '_glow', '_dormant'):
         t = os.path.join(SRC, 'textures', name + suffix + '.png')
         if os.path.exists(t):
@@ -235,7 +236,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-/** Gardien sylvestre et sa racine. FICHIER GENERE par tools/make_guardian.py : ne pas modifier a la main. */
+/** Sylvan Guardian and its root. FILE GENERATED by tools/make_guardian.py: do not edit by hand. */
 final class GuardianModels {
 """ + '\n'.join(heights) + '\n' + '\n'.join(puts) + '\n\n    private GuardianModels() {\n    }\n\n' + '\n\n'.join(parts) + '\n}\n')
 
@@ -247,7 +248,7 @@ def png(path, size, pixels):
         out.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
 
 
-# eclat tire et cristaux du bras : blanc a la pointe, plus sombre au pied et sur l'arete ; teinte en jeu
+# fired shard and crystals of the arm: white at the tip, darker at the foot and on the ridge; tinted in game
 png(os.path.join(TEX, 'guardian_shard.png'), 16, [[(v, v, v, 255) for v in (
     min(255, (255 if x % 3 == 0 else 225 if x % 3 == 1 else 190) - (y // 3) * 9 + (30 if x >= 12 else 0)) for x in range(16))] for y in range(16)])
 
@@ -259,7 +260,7 @@ for name, count in PARTICLES.items():
     for full in (name, name + '_blue') if name in BLUE else (name,):
         with open(os.path.join(ASSETS, 'particles', full + '.json'), 'w', encoding='utf8', newline='\n') as fh:
             json.dump({'textures': [f'therift:{name}_{i}' for i in range(count)]}, fh, indent=2)
-# coup critique sur le coeur : les images de l'eclat du coeur, en plus grand
+# critical hit on the heart: the images of the heart's flare, larger
 for full in ('crit_flare', 'crit_flare_blue'):
     with open(os.path.join(ASSETS, 'particles', full + '.json'), 'w', encoding='utf8', newline='\n') as fh:
         json.dump({'textures': [f'therift:heart_flare_{i}' for i in range(PARTICLES['heart_flare'])]}, fh, indent=2)

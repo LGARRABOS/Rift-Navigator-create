@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Execute les series de sauts lancees par {@code /rift test}, un saut toutes les 5 secondes,
- * pour verifier la porte du jalon 1 : 20 sauts sans perte ni plantage.
+ * Runs the series of jumps started by {@code /rift test}, one jump every 5 seconds, to check the gate of milestone 1:
+ * 20 jumps without loss or crash.
  */
 public final class RiftTestRunner {
 
@@ -87,7 +87,7 @@ public final class RiftTestRunner {
             this.distance = distance;
         }
 
-        /** @return vrai quand la serie est terminee */
+        /** @return true when the series is over */
         boolean step(MinecraftServer server) {
             final ServerSubLevel ship = find(server, shipId);
             if (ship == null) {
@@ -97,8 +97,8 @@ public final class RiftTestRunner {
                 return true;
             }
 
-            // Sauts impairs : aller (a +distance en X, dans l'autre dimension si demandee).
-            // Sauts pairs : retour au point de depart.
+            // Odd jumps: outward (at +distance in X, in the other dimension if requested). Even jumps: back to the
+            // starting point.
             final boolean outbound = done % 2 == 0;
             final ServerLevel target = server.getLevel(outbound ? other : home);
             final Vector3d pos = new Vector3d(homePos).add(outbound ? distance : 0, 0, 0);

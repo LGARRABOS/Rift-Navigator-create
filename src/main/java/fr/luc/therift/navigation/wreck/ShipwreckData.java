@@ -20,13 +20,13 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 /**
- * Naufrages ({@code therift_shipwrecks}, dans les donnees de l'Overworld) : chance commune au serveur, expedition en
- * cours, epaves posees et vaisseaux encore en descente.
+ * Shipwrecks ({@code therift_shipwrecks}, in the Overworld's data): chance shared by the server, expedition in
+ * progress, wrecks laid down and ships still coming down.
  */
 public final class ShipwreckData extends SavedData {
     private static final String FILE = "therift_shipwrecks";
 
-    /** Pose finale d'un sous-niveau : position logique (centre de masse) et orientation. */
+    /** Final pose of a sub-level: logical position (centre of mass) and orientation. */
     public record Goal(Vector3d pos, Quaterniond rot) {
         CompoundTag save() {
             final CompoundTag tag = new CompoundTag();
@@ -46,20 +46,20 @@ public final class ShipwreckData extends SavedData {
         }
     }
 
-    /** Expedition : une a la fois sur le serveur. */
+    /** Expedition: one at a time on the server. */
     public static final class Expedition {
         public final UUID ship;
         public final Set<UUID> ships = new HashSet<>();
-        /** Ancre visee et ancre de depart (la plus proche du vaisseau au saut), entrees de secours. */
+        /** Target anchor and departure anchor (the nearest to the ship at the jump), rescue entrances. */
         @Nullable
         public UUID targetAnchor;
         @Nullable
         public UUID departureAnchor;
-        /** Une balise de detresse a servi : les deux ancres ouvrent des failles vers l'ile. */
+        /** A distress beacon has been used: both anchors open rifts to the island. */
         public boolean rescueOpen;
-        /** Naufrage force sans equipage (commande de test) : l'expedition dure jusqu'a /rift wreck end. */
+        /** Shipwreck forced without a crew (test command): the expedition lasts until /rift wreck end. */
         public boolean crewless;
-        /** Membres : 0 s'ils sont connectes, sinon l'heure reelle (ms) de leur deconnexion dans The Rift. */
+        /** Members: 0 if they are connected, otherwise the real time (ms) of their disconnection in The Rift. */
         public final Map<UUID, Long> members = new HashMap<>();
 
         public Expedition(UUID ship) {
@@ -67,17 +67,17 @@ public final class ShipwreckData extends SavedData {
         }
     }
 
-    /** Chance actuelle (0 a 1), negative tant que rien ne l'a changee : chance de base de la config. */
+    /** Current chance (0 to 1), negative as long as nothing has changed it: base chance of the config. */
     double chance = -1;
-    /** Le prochain saut possible finira en naufrage (commande de test). */
+    /** The next possible jump will end in a shipwreck (test command). */
     boolean forced;
     @Nullable
     Expedition expedition;
-    /** Joueurs deconnectes a bord d'un vaisseau : sous-niveaux ou ils se trouvaient. */
+    /** Players disconnected aboard a ship: sub-levels where they were. */
     final Map<UUID, List<UUID>> leftAboard = new HashMap<>();
-    /** Epaves : place prise sur l'aire d'atterrissage, meme quand elles ne sont pas chargees. */
+    /** Wrecks: place taken on the landing area, even when they are not loaded. */
     final Map<UUID, AABB> wrecks = new HashMap<>();
-    /** Vaisseaux devies pas encore cloues (attente dans la faille, descente, ou serveur arrete entre-temps). */
+    /** Diverted ships not nailed yet (waiting in the rift, coming down, or server stopped in the meantime). */
     final Map<UUID, Goal> landings = new HashMap<>();
 
     public static ShipwreckData get(MinecraftServer server) {

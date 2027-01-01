@@ -16,9 +16,9 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
- * Machine a recettes : broyeur, presse, melangeur (cuve de 4 seaux) et atelier. L'energie est payee au fil du travail ;
- * les ingredients ne sont pris qu'a la fin, d'un coup avec la sortie des resultats : rien a dupliquer ni a perdre en les
- * retirant en cours de route.
+ * Recipe machine: crusher, press, mixer (4-bucket tank) and workshop. Energy is paid as the work goes on; the
+ * ingredients are taken only at the end, in one go with the output of the results: nothing to duplicate or lose by
+ * removing them midway.
  */
 public class ProcessorBlockEntity extends MachineBlockEntity {
     private static final int CAPACITY = 1000;
@@ -36,7 +36,7 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
     private MachineRecipes.Found found;
     private boolean fits;
     private int progress;
-    /** Recette commencee, gardee a la sauvegarde pour reprendre au meme point. */
+    /** Recipe started, kept when saving so as to resume at the same point. */
     private String recipeId = "";
 
     public ProcessorBlockEntity(BlockPos pos, BlockState state) {
@@ -114,8 +114,8 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
     }
 
     /**
-     * Prend les ingredients et sort les resultats. En simulation, dit si le plus gros resultat possible tiendrait, restes
-     * d'ingredients compris (seau vide, plan).
+     * Takes the ingredients and outputs the results. In simulation, says whether the largest possible result would fit,
+     * ingredient remainders included (empty bucket, blueprint).
      */
     private boolean finish(boolean simulate) {
         final MachineRecipe recipe = found.recipe().value();
@@ -141,7 +141,7 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
                 out.add(rest.copyWithCount(rest.getCount() * used[i]));
             }
         }
-        // cuve
+        // tank
         final int drained = recipe.fluid().map(f -> f.amount()).orElse(0);
         final FluidStack fluidOut = recipe.fluidResult();
         final FluidTank after = new FluidTank(TANK);
@@ -149,7 +149,7 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
         if (!fluidOut.isEmpty() && after.fill(fluidOut.copy(), IFluidHandler.FluidAction.EXECUTE) < fluidOut.getAmount()) {
             return false;
         }
-        // sorties
+        // outputs
         final int inputs = kind().inputs, outputs = kind().outputs;
         final ItemStackHandler test = new ItemStackHandler(outputs);
         for (int i = 0; i < outputs; i++) {
@@ -189,7 +189,7 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
         return found == null ? 0 : (int) (1000L * progress / found.recipe().value().duration());
     }
 
-    /** Cuve : quantite et fluide. */
+    /** Tank: amount and fluid. */
     @Override
     protected int extra(int index) {
         return switch (index) {

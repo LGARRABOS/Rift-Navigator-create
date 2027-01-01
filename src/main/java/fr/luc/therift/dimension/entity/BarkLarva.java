@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Larve d'ecorce : faible, mais en groupe ; frapper l'une appelle les autres. */
+/** Bark larva: weak, but in groups; hitting one calls the others. */
 public class BarkLarva extends RiftMonster {
 
     public BarkLarva(EntityType<? extends BarkLarva> type, Level level) {

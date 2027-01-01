@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Serveur fige a l'arret apres « Saving worlds », ou pendant « save-all flush » (defaut de Minecraft, pile relevee le 28 decembre 2026). Un
- * troncon encore retenu par une generation se remet dans la file des dechargements des qu'on l'en sort. A l'arret, cette file se vide sans
- * limite de temps : elle ne finit donc jamais, et la generation qui doit le liberer attend ce meme fil. Un passage ne traite plus que ce qui
- * etait dans la file a son debut.
+ * Server frozen on shutdown after "Saving worlds", or during "save-all flush" (a Minecraft defect, stack captured on 28 December 2026). A
+ * chunk still held by a generation puts itself back in the unload queue as soon as it is taken out. On shutdown, this queue is emptied
+ * without a time limit: so it never ends, and the generation that must release it waits for this very thread. A pass now handles only what
+ * was in the queue at its start.
  */
 @Mixin(ChunkMap.class)
 abstract class ChunkMapUnloadMixin {
@@ -25,7 +25,7 @@ abstract class ChunkMapUnloadMixin {
     @Final
     private Queue<Runnable> unloadQueue;
 
-    /** Dechargements encore permis dans ce passage ; negatif : pas encore compte. */
+    /** Unloads still allowed in this pass; negative: not counted yet. */
     @Unique
     private int therift$left;
 

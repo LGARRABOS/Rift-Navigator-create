@@ -1,6 +1,6 @@
-# Ressources des deplacements de The Rift (TravelContent, planeur et grappin d'ItemContent) : modeles du fil Blockbench
-# (blockbench/travel/models, valides par Luc le 20 decembre 2026), textures sous textures/block/machine, blockstates,
-# butin, tags, langues. Lancer depuis la racine : python -I tools/make_travel.py (apres make_items.py).
+# Resources of The Rift's means of travel (TravelContent, glider and grapple of ItemContent): models of the Blockbench thread
+# (blockbench/travel/models, approved by Luc on 20 December 2026), textures under textures/block/machine, blockstates,
+# loot, tags, languages. Run from the root: python -I tools/make_travel.py (after make_items.py).
 import json
 import shutil
 import sys
@@ -15,7 +15,7 @@ SRC = ROOT / "blockbench/travel"
 MACHINE_TEX = ASSETS / "textures/block/machine"
 
 CUBES = ["rift_gate_stone", "rift_gate_stone_cracked", "rift_gate_stone_mossy"]
-PARTS = {  # bloc -> (modele eteint, modele alimente)
+PARTS = {  # block -> (unlit model, powered model)
     "rift_gate_stone_lit": ("rift_gate_stone_lit", "rift_gate_stone_lit"),
     "rift_gate_keystone": ("rift_gate_keystone", "rift_gate_keystone"),
     "rift_gate_arch": ("rift_gate_arch", "rift_gate_arch_active"),
@@ -34,25 +34,25 @@ def assets():
     MACHINE_TEX.mkdir(parents=True, exist_ok=True)
     machines = {p.name for p in (ROOT / "blockbench/machines/textures").glob("*.png")}
     for png in (SRC / "textures").glob("*.png"):
-        if png.name not in machines and png.name not in ("rift_glider_icon.png", "rift_grapple_icon.png"):   # textures communes : celles des machines
+        if png.name not in machines and png.name not in ("rift_glider_icon.png", "rift_grapple_icon.png"):   # common textures: those of the machines
             shutil.copy(png, MACHINE_TEX / png.name)
     for model in (SRC / "models").glob("*.json"):
         if model.stem not in ("rift_grapple", "rift_grapple_fired"):
             shutil.copy(model, ASSETS / f"models/block/{model.name}")
-    # grappin (v5, valide par Luc le 23 decembre 2026, planche_grappin_v5.png) : modele 3D en main, sans crochet quand il est lance ; icone dans l'inventaire
+    # grapple (v5, approved by Luc on 23 December 2026, planche_grappin_v5.png): 3D model in the hand, without its hook once fired; icon in the inventory
     shutil.copy(SRC / "textures/rift_grapple_icon.png", ASSETS / "textures/item/rift_grapple.png")
     flat = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/rift_grapple"}}
     for name in ("rift_grapple", "rift_grapple_fired"):
-        # fixe a l'avant-bras (client/GrappleArm) : bras en x 6..10, y 4..8, z 2 (bout de la main) a 14
+        # fixed to the forearm (client/GrappleArm): arm at x 6..10, y 4..8, z 2 (end of the hand) to 14
         held = json.loads((SRC / f"models/{name}.json").read_text(encoding="utf-8"))
-        # reduit autour de l'axe du bras et avance vers la main : a sa taille d'origine il entrait dans la tete du joueur
-        # (memes valeurs dans client/GrappleArm : MUZZLE, OUTWARD ; client/GrappleClient : HOOK_SIZE)
+        # reduced around the axis of the arm and moved towards the hand: at its original size it went into the player's head
+        # (same values in client/GrappleArm: MUZZLE, OUTWARD; client/GrappleClient: HOOK_SIZE)
         smaller = lambda p: [round((v - c) * 0.7 + c + d, 3) for v, c, d in zip(p, (8, 6, 3), (0, 0, -2))]
         for e in held["elements"]:
             e["from"], e["to"] = smaller(e["from"]), smaller(e["to"])
             if "rotation" in e:
                 e["rotation"]["origin"] = smaller(e["rotation"]["origin"])
-        # contre le cote exterieur du bras : 110 degres autour de son axe (x 8, y 6)
+        # against the outer side of the arm: 110 degrees around its axis (x 8, y 6)
         on_arm = {"rotation": [0, 0, -110], "translation": [1.879, -2.684, 6], "scale": [1, 1, 1]}
         held["display"] = {"thirdperson_righthand": on_arm, "thirdperson_lefthand": on_arm}
         write(ASSETS / f"models/item/{name}_held.json", held)
@@ -61,9 +61,9 @@ def assets():
         if name == "rift_grapple":
             model["overrides"] = [{"predicate": {f"{NS}:fired": 1}, "model": f"{NS}:item/rift_grapple_fired"}]
         write(ASSETS / f"models/item/{name}.json", model)
-    # planeur (v2, blockbench/travel/glider2.py) : modele 3D tenu en main, icone dans l'inventaire et en premiere personne
+    # glider (v2, blockbench/travel/glider2.py): 3D model held in the hand, icon in the inventory and in first person
     shutil.copy(SRC / "textures/rift_glider_icon.png", ASSETS / "textures/item/rift_glider.png")
-    # Curios (facultatif) : un emplacement pour le planeur, un pour le grappin, silhouette grise quand il est vide
+    # Curios (optional): one slot for the glider, one for the grapple, grey silhouette when it is empty
     (ASSETS / "textures/slot").mkdir(parents=True, exist_ok=True)
     for order, name in ((85, "rift_glider"), (86, "rift_grapple")):
         write(DATA / f"curios/slots/{name}.json", {"size": 1, "order": order, "icon": f"{NS}:slot/empty_{name}_slot",
@@ -82,7 +82,7 @@ def assets():
         "perspectives": {"gui": icon, "ground": icon, "fixed": icon,
                          "firstperson_righthand": hand, "firstperson_lefthand": hand},
         "overrides": [{"predicate": {f"{NS}:gliding": 1}, "model": f"{NS}:item/rift_glider_open"}]})
-    # ouvert, bras leves (GliderClient) : meme aile, tournee d'un demi-tour comme le bras, au milieu du corps
+    # open, arms raised (GliderClient): same wing, turned by half a turn like the arm, in the middle of the body
     held = {"rotation": [-90, 0, 0], "translation": [-6, -2, -8], "scale": [1, 1, 1]}
     write(ASSETS / "models/item/rift_glider_open.json", {
         "parent": "minecraft:item/generated", "loader": "neoforge:separate_transforms",
@@ -118,7 +118,7 @@ def data():
     merge_tag(RES / "data/minecraft/tags/block/mineable/pickaxe.json", ids(blocks))
 
 
-# grappin dans un donjon ; la police des plaques n'a ni virgule ni lettres a chapeau, sauf e
+# grapple in a dungeon; the font of the plates has no comma nor letters with a circumflex, except e
 TEXTS = {
     f"message.{NS}.grapple_dungeon": ("Le grappin s'éteint entre ces murs", "The grapple dies out within these walls"),
     f"item.{NS}.rift_grapple.hint_dungeon": ("Sans effet dans les donjons", "Does not work in dungeons"),

@@ -15,10 +15,10 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 
-/** Feuilles de terrain recues pour la carte des eveils, gardees d'une ouverture a l'autre dans le meme monde, et leurs images. */
+/** Terrain sheets received for the waking map, kept from one opening to the next in the same world, and their images. */
 public final class WakingChartClient {
     private static final Map<Long, byte[]> SHEETS = new HashMap<>();
-    /** Images pretes, pour le dessin en cours. */
+    /** Images ready, for the current drawing. */
     private static final Map<Long, ResourceLocation> IMAGES = new HashMap<>();
     private static final Map<Long, CompletableFuture<int[]>> PAINTING = new HashMap<>();
     private static final Set<Long> STALE = new HashSet<>();
@@ -42,7 +42,7 @@ public final class WakingChartClient {
         }
         SHEETS.put(payload.sheet(), cells);
         WakingDetailClient.stale();
-        // les voisines debordent les unes sur les autres : dessous des iles, ondes, arbres
+        // neighbours spill over onto each other: undersides of islands, ripples, trees
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
                 STALE.add(ChunkPos.asLong(ChunkPos.getX(payload.sheet()) + x, ChunkPos.getZ(payload.sheet()) + z));
@@ -50,7 +50,7 @@ public final class WakingChartClient {
         }
     }
 
-    /** Vide si ce qui est garde vient d'un autre monde. */
+    /** Empties everything if what is kept comes from another world. */
     static void open() {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.getConnection() != connection || mc.level == null || !mc.level.dimension().location().equals(world)) {
@@ -72,7 +72,7 @@ public final class WakingChartClient {
         IMAGES.clear();
     }
 
-    /** A chaque image : lance et recoit les dessins. */
+    /** Every frame: starts and receives the drawings. */
     static Map<Long, ResourceLocation> images(boolean wantNight) {
         if (night != wantNight) {
             night = wantNight;

@@ -13,9 +13,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Ecran du generateur de faille au style de Create : bandeau laiton, etat de la charge, 12 logements de cellules,
- * pied clair avec la reserve et le bouton de fermeture, inventaire du joueur de Create et apercu 3D du bloc.
- * La navigation (ancres, saut) se fait a la console.
+ * Screen of the rift generator in the style of Create: brass banner, state of the charge, 12 cell slots, light footer
+ * with the reserve and the close button, Create's player inventory and 3D preview of the block. Navigation (anchors,
+ * jump) is done at the console.
  */
 public class GeneratorScreen extends AbstractSimiContainerScreen<GeneratorMenu> {
 
@@ -47,7 +47,7 @@ public class GeneratorScreen extends AbstractSimiContainerScreen<GeneratorMenu> 
         CreateStyle.rail(graphics, x + 3, y + CreateStyle.HEADER_H + 2, x + 9, y + FOOTER_Y - 2);
         CreateStyle.rail(graphics, x + WIDTH - 9, y + CreateStyle.HEADER_H + 2, x + WIDTH - 3, y + FOOTER_Y - 2);
 
-        // Etat de la charge.
+        // State of the charge.
         final Component state;
         final int color;
         if (menu.charging()) {
@@ -73,16 +73,16 @@ public class GeneratorScreen extends AbstractSimiContainerScreen<GeneratorMenu> 
         CreateStyle.progress(graphics, x + 14, y + 30, x + WIDTH - 14, y + 36,
                 menu.charging() ? menu.chargeProgress() : 0f, CreateStyle.RIFT);
 
-        // Logements de cellules.
+        // Cell slots.
         for (int i = 0; i < RiftGeneratorBlockEntity.CELL_SLOTS; i++) {
             CreateStyle.slot(graphics, x + GeneratorMenu.CELLS_X + i * 18 - 1, y + GeneratorMenu.CELLS_Y - 1, true);
         }
 
-        // Pied : reserve des cellules.
+        // Footer: reserve of the cells.
         graphics.drawString(font, Component.translatable("gui.therift.generator.cells", menu.clientCharge()),
                 x + 10, y + FOOTER_Y + 9, CreateStyle.TEXT_ON_LIGHT, false);
 
-        // Inventaire du joueur de Create (sa texture commence 8 a gauche et 18 au-dessus du premier emplacement).
+        // Create's player inventory (its texture starts 8 to the left of and 18 above the first slot).
         renderPlayerInventory(graphics, x + GeneratorMenu.INVENTORY_X - 8, y + GeneratorMenu.INVENTORY_Y - 18);
 
         BlockState block = Minecraft.getInstance().level == null ? null

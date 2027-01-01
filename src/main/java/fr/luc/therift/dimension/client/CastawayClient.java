@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
-/** Tenue de naufrage portee : modele a part (lunettes, foulard, epauliere, sacoche), lu dans {@link CastawayModels}. */
+/** Castaway outfit, worn: separate model (goggles, scarf, shoulder pad, satchel), read from {@link CastawayModels}. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class CastawayClient {
     private static final ModelLayerLocation OUTER = new ModelLayerLocation(TheRift.id("castaway"), "outer_armor"),
@@ -30,7 +30,7 @@ public final class CastawayClient {
         event.registerLayerDefinition(INNER, CastawayModels::inner);
     }
 
-    /** Aussi apres F3+T : les modeles sont refaits. */
+    /** Also after F3+T: the models are rebuilt. */
     @SubscribeEvent
     public static void bake(EntityRenderersEvent.AddLayers event) {
         outer = new HumanoidModel<>(event.getEntityModels().bakeLayer(OUTER));

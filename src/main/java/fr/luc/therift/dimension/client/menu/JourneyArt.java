@@ -31,17 +31,17 @@ import net.neoforged.neoforge.client.ClientHooks;
 import org.joml.Matrix4f;
 
 /**
- * Images des ecrans plein cadre (succes, carte des eveils, ville : nom avec son dossier). Les grandes sont lues en arriere-plan, avec des versions reduites (mipmaps) pour rester nettes a toute taille,
- * et leur couleur est deja multipliee par leur opacite : pas de bord sombre. Les icones sont les vrais objets du jeu, dessines une fois dans
- * une image, en couleur et en gris violet.
+ * Images of the full-frame screens (advancements, waking map, town: name with its folder). The large ones are read in the background, with reduced versions
+ * (mipmaps) to stay sharp at any size, and their colour is already multiplied by their opacity: no dark edge. The icons are the real game items, drawn once
+ * into an image, in colour and in purplish grey.
  */
 final class JourneyArt implements AutoCloseable {
     static final ResourceLocation SKY = RiftBackdrop.texture("sky"), RAYS = RiftBackdrop.texture("rays");
     static final ResourceLocation GLOW = texture("glow"), SHADOW = texture("shadow"), VIGNETTE = texture("vignette"), FRAMES = texture("frames");
-    /** Atlas des icones : cases de 20 unites, dont 16 pour l'objet. */
+    /** Icon atlas: cells of 20 units, 16 of them for the item. */
     private static final int COLUMNS = 8, CELL = 20;
 
-    /** Texture faite de plusieurs tailles d'une meme image. */
+    /** Texture made of several sizes of the same image. */
     private static final class Mips extends AbstractTexture {
         final int width, height;
 
@@ -73,9 +73,9 @@ final class JourneyArt implements AutoCloseable {
         return TheRift.id("textures/gui/" + (name.contains("/") ? name : "journey/" + name) + ".png");
     }
 
-    // ------------------------------------------------------------------ grandes images
+    // ------------------------------------------------------------------ large images
 
-    /** Image de {@code w} pixels de large, centree ; rien tant qu'elle n'est pas lue. {@code dim} : lieu pas encore atteint. */
+    /** Image {@code w} pixels wide, centred; nothing while it has not been read. {@code dim}: place not reached yet. */
     void image(Matrix4f m, String name, boolean dim, float cx, float cy, float w, float degrees, float alpha) {
         final Slot slot = images.computeIfAbsent(name + dim, key -> {
             final Slot s = new Slot();
@@ -116,7 +116,7 @@ final class JourneyArt implements AutoCloseable {
         }
     }
 
-    /** Multiplie par l'opacite et tire vers un gris teinte. Couleurs dans l'ordre de NativeImage : rouge en bas. */
+    /** Multiplies by the opacity and pulls towards a tinted grey. Colours in NativeImage order: red lowest. */
     private static int tint(int c, float a, float k, float red, float green, float blue, float light, float add) {
         final float r = c & 255, g = c >> 8 & 255, b = c >> 16 & 255, mean = (r + g + b) / 3 * k + add;
         return c & 0xFF000000 | channel((r * (1 - k) + mean * red) * a * light) | channel((g * (1 - k) + mean * green) * a * light) << 8
@@ -127,7 +127,7 @@ final class JourneyArt implements AutoCloseable {
         return Mth.clamp(Math.round(v), 0, 255);
     }
 
-    /** L'image et ses moities successives. */
+    /** The image and its successive halves. */
     private static NativeImage[] shrink(NativeImage image) {
         final int count = Math.max(1, Mth.log2(Math.min(image.getWidth(), image.getHeight())) - 3);
         final NativeImage[] levels = new NativeImage[count];
@@ -152,9 +152,9 @@ final class JourneyArt implements AutoCloseable {
         return levels;
     }
 
-    // ------------------------------------------------------------------ icones
+    // ------------------------------------------------------------------ icons
 
-    /** Dessine les icones a cette taille, si ce n'est pas deja fait. A appeler pendant le dessin de l'ecran, avant tout le reste. */
+    /** Draws the icons at this size, if not already done. Call it while drawing the screen, before everything else. */
     void bake(GuiGraphics g, List<ItemStack> items, int size) {
         if (icons != null && iconSize == size) {
             return;
@@ -186,7 +186,7 @@ final class JourneyArt implements AutoCloseable {
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
                 final int c = color.getPixelRGBA(x, y);
-                // deja multipliee par l'opacite : le melange de Minecraft l'a fait en dessinant
+                // already multiplied by the opacity: Minecraft's blending did it while drawing
                 dull.setPixelRGBA(x, y, tint(c, 1, 1, 0.51f, 0.43f, 0.69f, 1, 57 * (c >>> 24) / 255f));
             }
         }
@@ -196,7 +196,7 @@ final class JourneyArt implements AutoCloseable {
         grey = new Mips(shrink(dull));
     }
 
-    /** {@code rank} : place dans la liste donnee a {@link #bake}. */
+    /** {@code rank}: place in the list given to {@link #bake}. */
     void icon(Matrix4f m, int rank, boolean dull, float cx, float cy, float size) {
         final float u = (rank % COLUMNS * CELL + 2f) / (COLUMNS * CELL), v = (rank / COLUMNS * CELL + 2f) / (rows * CELL);
         RenderSystem.setShaderTexture(0, (dull ? grey : icons).getId());
@@ -205,23 +205,23 @@ final class JourneyArt implements AutoCloseable {
         RenderSystem.defaultBlendFunc();
     }
 
-    // ------------------------------------------------------------------ dessin
+    // ------------------------------------------------------------------ drawing
 
     private static void premultiplied() {
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
     }
 
-    /** Lueur ronde de cette couleur, ajoutee. */
+    /** Round glow of this colour, added. */
     static void glow(Matrix4f m, float cx, float cy, float radius, int rgb, float power) {
         RenderSystem.setShaderTexture(0, GLOW);
-        // moins forte la ou c'est deja clair
+        // weaker where it is already light
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE);
         quad(m, cx - radius, cy - radius, radius * 2, radius * 2, 0, 0, 1, 1, 0, (rgb >> 16 & 255) / 255f * power, (rgb >> 8 & 255) / 255f * power,
                 (rgb & 255) / 255f * power, 1);
         RenderSystem.defaultBlendFunc();
     }
 
-    /** Plusieurs lueurs de meme couleur : milieu, rayon, force. */
+    /** Several glows of the same colour: middle, radius, strength. */
     static void glows(Matrix4f m, List<float[]> spots, int rgb) {
         if (spots.isEmpty()) {
             return;
@@ -241,7 +241,7 @@ final class JourneyArt implements AutoCloseable {
         RenderSystem.defaultBlendFunc();
     }
 
-    /** Assombrit : l'image multiplie ce qui est derriere. */
+    /** Darkens: the image multiplies what is behind it. */
     static void shade(Matrix4f m, ResourceLocation id, float x, float y, float w, float h) {
         RenderSystem.setShaderTexture(0, id);
         RenderSystem.blendFunc(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.ZERO);

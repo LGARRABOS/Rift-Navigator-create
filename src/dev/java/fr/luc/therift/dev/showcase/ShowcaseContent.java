@@ -26,9 +26,9 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
- * Vitrine de dev des créatures de The Rift (jalon 6, modèles seulement) : une entité sans IA et un œuf par créature,
- * dans l'onglet « The Rift ». Source set « dev » : présent dans runClient / runServer, absent du jar publié.
- * Ne touche à aucun registre du mod principal (enregistrement direct par RegisterEvent).
+ * Dev showcase of The Rift's creatures (milestone 6, models only): one entity without AI and one egg per creature, in
+ * the "The Rift" tab. "dev" source set: present in runClient / runServer, absent from the published jar. Touches no
+ * registry of the main mod (registered directly through RegisterEvent).
  */
 @EventBusSubscriber(modid = ShowcaseContent.MOD_ID)
 public final class ShowcaseContent {
@@ -93,7 +93,7 @@ public final class ShowcaseContent {
         }
     }
 
-    /** Œuf nommé sans fichier de langue (les fichiers de langue du mod principal ne sont pas fusionnés). */
+    /** Egg named without a language file (the main mod's language files are not merged). */
     private static final class ShowcaseEgg extends DeferredSpawnEggItem {
         private final Creature creature;
 

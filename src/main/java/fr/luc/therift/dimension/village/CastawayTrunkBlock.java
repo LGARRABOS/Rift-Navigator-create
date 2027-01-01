@@ -25,7 +25,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Malle du refuge : un clic l'ouvre un instant et donne sa tenue au joueur ({@link CastawayTrunk}). */
+/** Trunk of the refuge: a click opens it for a moment and gives the player their outfit ({@link CastawayTrunk}). */
 public final class CastawayTrunkBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<CastawayTrunkBlock> CODEC = simpleCodec(CastawayTrunkBlock::new);
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;

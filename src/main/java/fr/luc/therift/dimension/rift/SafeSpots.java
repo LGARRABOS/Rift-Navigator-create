@@ -15,20 +15,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
-/** Places ou poser un joueur sans danger : sol plein, deux blocs libres, ni fluide, ni feu, ni bloc qui blesse. */
+/** Places to set a player down safely: solid ground, two free blocks, no fluid, fire or harmful block. */
 public final class SafeSpots {
 
     private SafeSpots() {
     }
 
-    /** Un joueur peut-il se tenir exactement a cet endroit ? */
+    /** Can a player stand exactly at this spot? */
     public static boolean safe(ServerLevel level, Vec3 at) {
         final BlockPos feet = BlockPos.containing(at);
         if (level.isOutsideBuildHeight(feet.below()) || level.isOutsideBuildHeight(feet.above())
                 || !level.getWorldBorder().isWithinBounds(feet)) {
             return false;
         }
-        // sol sous les pieds : le bloc du dessous, ou une dalle ou un tapis dans le bloc des pieds
+        // ground underfoot: the block below, or a slab or carpet in the block of the feet
         final BlockPos ground = BlockPos.containing(at.x, at.y - 0.1, at.z);
         final BlockState floor = level.getBlockState(ground);
         if (floor.getCollisionShape(level, ground).isEmpty() || harmful(floor) || !floor.getFluidState().isEmpty()) {
@@ -49,12 +49,15 @@ public final class SafeSpots {
                 || state.is(Blocks.POINTED_DRIPSTONE) || state.is(BlockTags.PORTALS);
     }
 
-    /** La place sure la plus proche, dans un cube de {@code radius} blocs autour. */
+    /** The nearest safe place, in a cube of {@code radius} blocks around. */
     public static Optional<Vec3> near(ServerLevel level, BlockPos center, int radius) {
         return near(level, center, radius, at -> true);
     }
 
-    /** Du sol tout autour, a peu pres a la meme hauteur : ni bord du vide, ni bloc isole, a {@code margin} blocs de chaque cote. */
+    /**
+     * Ground all around, at roughly the same height: no edge of the void, no isolated block, within {@code margin} blocks on
+     * each side.
+     */
     public static boolean steady(ServerLevel level, Vec3 at, int margin) {
         final BlockPos feet = BlockPos.containing(at);
         int missing = (2 * margin + 1) * (2 * margin + 1) / 8;
@@ -71,7 +74,7 @@ public final class SafeSpots {
         return true;
     }
 
-    /** Comme {@link #near(ServerLevel, BlockPos, int)}, parmi les places acceptees par {@code wanted}. */
+    /** Like {@link #near(ServerLevel, BlockPos, int)}, among the places accepted by {@code wanted}. */
     public static Optional<Vec3> near(ServerLevel level, BlockPos center, int radius, Predicate<Vec3> wanted) {
         final List<BlockPos> spots = new ArrayList<>();
         BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))
@@ -89,7 +92,7 @@ public final class SafeSpots {
         return Optional.empty();
     }
 
-    /** Place sure a la surface, au hasard dans un disque ; sinon la plus proche du centre. */
+    /** Safe place on the surface, at random in a disc; otherwise the nearest to the centre. */
     public static Optional<Vec3> scattered(ServerLevel level, BlockPos center, int radius) {
         for (int i = 0; i < 24; i++) {
             final double angle = level.random.nextDouble() * Math.PI * 2;
@@ -103,7 +106,7 @@ public final class SafeSpots {
         return near(level, center, 8);
     }
 
-    /** Premier bloc libre au-dessus du sol (sans les feuilles) ; charge le tronçon. */
+    /** First free block above the ground (without leaves); loads the chunk. */
     public static BlockPos surface(ServerLevel level, BlockPos column) {
         level.getChunk(column.getX() >> 4, column.getZ() >> 4);
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);

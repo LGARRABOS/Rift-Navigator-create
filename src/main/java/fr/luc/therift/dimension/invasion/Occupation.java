@@ -38,20 +38,25 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Le decor d'un quartier pris : le biome de l'attaquant gagne le sol et les murs depuis la greffe, et repart de la meme facon. Il ne remplace que les
- * blocs restes tels que l'ile les a poses : rien de ce qu'un joueur a bati ou mis dans un coffre n'est touche.
+ * The decor of a captured quarter: the attacker's biome spreads over the ground and the walls from the graft, and recedes the same way. It only
+ * replaces blocks still as the island placed them: nothing a player has built or put in a chest is touched.
  */
 final class Occupation {
     private static final int TAKEN_PER_TICK = 30, FREED_PER_TICK = 40;
-    /** Ni mise a jour des voisins : une fleur ou une torche d'a cote tomberait. */
+    /** No neighbour updates: a flower or a torch next to it would fall. */
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-    /** @param was ce que la ville a a cette place : autre chose vient d'un joueur, et reste
-     *  @param when ordre, depuis la greffe */
+    /**
+     * @param was what the town has at this spot: anything else comes from a player, and stays
+     * @param when order, from the graft outwards
+     */
     private record Change(BlockPos pos, BlockState was, BlockState state, double when) {
     }
 
-    /** Quartiers dont le decor change en ce moment ; pas sauvegarde : une prise coupee par un arret reste incomplete, sans dommage. */
+    /**
+     * Quarters whose decor is changing at the moment; not saved: a capture cut short by a stop stays incomplete, with no harm
+     * done.
+     */
     private static final Map<String, Deque<Change>> GROWING = new HashMap<>();
     private static final Map<String, CompletableFuture<Map<BlockPos, BlockState>>> READING = new HashMap<>();
 
@@ -63,7 +68,7 @@ final class Occupation {
         READING.clear();
     }
 
-    /** Lit d'avance les tuiles du quartier, hors du fil du serveur (une demi-seconde par tuile). */
+    /** Reads the tiles of the quarter ahead, off the server thread (half a second per tile). */
     static void prepare(ServerLevel level, Quarter quarter) {
         final StructureTemplateManager manager = level.getStructureManager();
         READING.computeIfAbsent(quarter.id(), id -> CompletableFuture.supplyAsync(() -> read(manager, quarter), Util.backgroundExecutor()));
@@ -90,7 +95,7 @@ final class Occupation {
         return out;
     }
 
-    /** Le decor commence a pousser des que les tuiles sont lues. */
+    /** The decor starts to grow as soon as the tiles are read. */
     static void take(ServerLevel level, Quarter quarter, InvasionData.Hold hold) {
         prepare(level, quarter);
         GROWING.put(quarter.id(), new ArrayDeque<>());
@@ -117,7 +122,7 @@ final class Occupation {
                 return true;
             }
             final Map<BlockPos, BlockState> tiles = new HashMap<>(reading.join());
-            // la ville rebatie est prise et rendue telle qu'elle est maintenant
+            // the rebuilt town is taken and given back as it is now
             fr.luc.therift.dimension.town.Town.overlay(level, quarter, tiles);
             left.addAll(plan(level, quarter, hold, tiles));
         }
@@ -145,13 +150,13 @@ final class Occupation {
         return now == was || was.isAir() && now.isAir();
     }
 
-    /** Rien ne pousse a travers un joueur. */
+    /** Nothing grows through a player. */
     private static boolean someone(ServerLevel level, BlockPos pos) {
         final AABB box = new AABB(pos).inflate(0.3);
         return level.players().stream().anyMatch(p -> !p.isSpectator() && p.getBoundingBox().intersects(box));
     }
 
-    /** Ce qui pousse, du plus pres de la greffe au plus loin. */
+    /** What grows, from nearest the graft to farthest. */
     private static List<Change> plan(ServerLevel level, Quarter quarter, InvasionData.Hold hold, Map<BlockPos, BlockState> tiles) {
         final RandomSource random = RandomSource.create(hold.graft.asLong());
         final Attacker kind = hold.attacker;
@@ -170,11 +175,11 @@ final class Occupation {
             }
             final boolean core = seat != null && seat.isInside(pos), full = state.canOcclude() && state.isCollisionShapeFullBlock(level, pos);
             final BlockPos above = pos.above();
-            // un toit d'escaliers et de dalles : seulement le dessus, que personne n'emprunte
+            // a roof of stairs and slabs: only the top, which nobody walks on
             final boolean roof = !full && pos.getY() > quarter.heart().getY() + 4 && (core || tops.get(column(pos.getX(), pos.getZ())) == pos.getY())
                     && (state.getBlock() instanceof StairBlock || state.getBlock() instanceof SlabBlock);
             if (!full && !roof) {
-                // l'herbe des rues change avec le sol qui la porte
+                // the grass of the streets changes with the ground that carries it
                 if (state.is(FloraContent.RIFT_SHORT_GRASS) || state.is(FloraContent.TALL_RIFT_GRASS)) {
                     final boolean top = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER;
                     out.add(new Change(pos, state, top ? Blocks.AIR.defaultBlockState() : kind.plant(random), Math.sqrt(pos.distSqr(hold.graft)) / 2 + 0.5));
@@ -193,7 +198,7 @@ final class Occupation {
                 }
                 return;
             }
-            // les facades sont prises depuis le bas ; les toits, par plaques
+            // facades are taken from the bottom; roofs, in patches
             final double height = Math.clamp((pos.getY() - quarter.heart().getY()) / 14.0, 0, 1);
             if (!core && holes > (roof ? -0.15 : 0.5 - 0.6 * height)) {
                 return;
@@ -216,7 +221,7 @@ final class Occupation {
         return BlockPos.asLong(x, 0, z);
     }
 
-    /** Les grandes pousses : une couronne autour du batiment tenu, puis d'autres sur les toits et contre les murs, jamais dans un passage. */
+    /** The large growths: a ring around the held building, then others on the roofs and against the walls, never in a passage. */
     private static void growths(ServerLevel level, Quarter quarter, InvasionData.Hold hold, Map<BlockPos, BlockState> tiles, Map<Long, Integer> tops, RandomSource random, List<Change> out) {
         final Attacker kind = hold.attacker;
         final List<BlockPos> kept = new ArrayList<>(quarter.useful());
@@ -270,7 +275,7 @@ final class Occupation {
         return places.stream().anyMatch(p -> Mth.square(p.getX() - pos.getX()) + Mth.square(p.getZ() - pos.getZ()) < reach * reach);
     }
 
-    /** Contre un mur, avec trois cases libres de l'autre cote : on passe toujours. */
+    /** Against a wall, with three free cells on the other side: there is always a way through. */
     private static boolean corner(Map<Long, Integer> tops, BlockPos foot) {
         for (Direction wall : Direction.Plane.HORIZONTAL) {
             final Integer behind = tops.get(column(foot.getX() + wall.getStepX(), foot.getZ() + wall.getStepZ()));
@@ -301,14 +306,14 @@ final class Occupation {
         }
     }
 
-    /** Rend quelques blocs, du plus loin au plus pres ; vrai quand tout est rendu. */
+    /** Gives back a few blocks, from farthest to nearest; true when everything is given back. */
     private static boolean restored(ServerLevel level, InvasionData data, String id, InvasionData.Hold hold) {
         int done = 0;
         while (!hold.originals.isEmpty() && done < FREED_PER_TICK) {
             final Map.Entry<BlockPos, BlockState> last = hold.originals.lastEntry();
             final BlockPos pos = last.getKey();
             if (!RiftWorld.here(level, pos)) {
-                // personne ici : la suite attend
+                // nobody here: the rest can wait
                 return false;
             }
             hold.originals.pollLastEntry();

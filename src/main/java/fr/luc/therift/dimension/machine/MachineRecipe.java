@@ -24,13 +24,13 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
- * Recette d'une machine de faille, sans forme. {@code energy} en mUC (en UC dans le JSON), {@code duration} en ticks. Les
- * recettes de Create sont traduites vers ce type ({@code fr.luc.therift.create.CreateRecipes}).
+ * Recipe of a rift machine, shapeless. {@code energy} in mCU (in CU in the JSON), {@code duration} in ticks. Create's
+ * recipes are translated into this type ({@code fr.luc.therift.create.CreateRecipes}).
  */
 public record MachineRecipe(MachineKind kind, List<SizedIngredient> ingredients, Optional<SizedFluidIngredient> fluid,
                             List<Result> results, FluidStack fluidResult, int energy, int duration) implements Recipe<RecipeInput> {
 
-    /** Chaque objet de la pile a la chance {@code chance} de sortir. */
+    /** Each item of the stack has the chance {@code chance} of coming out. */
     public record Result(ItemStack stack, float chance) {
         static final Codec<Result> CODEC = RecordCodecBuilder.create(i -> i.group(
                 MapCodec.assumeMapUnsafe(ItemStack.CODEC).forGetter(Result::stack),
@@ -40,10 +40,9 @@ public record MachineRecipe(MachineKind kind, List<SizedIngredient> ingredients,
     }
 
     /**
-     * Objets a prendre dans chaque entree pour cette recette, ou null s'il en manque. Chaque unite cherche sa place en
-     * deplacant les autres au besoin (couplage) : le resultat ne depend pas de l'ordre des emplacements.
-     *
-     * @param strict toutes les entrees remplies doivent servir (atelier)
+     * Items to take from each input for this recipe, or null if some are missing. Each unit looks for its place by
+     * moving the others if needed (matching): the result does not depend on the order of the slots.
+     * @param strict all filled inputs must be used (workshop)
      */
     @Nullable
     public int[] match(IItemHandler items, int slots, boolean strict) {
@@ -74,7 +73,7 @@ public record MachineRecipe(MachineKind kind, List<SizedIngredient> ingredients,
     }
 
     private static boolean place(int u, SizedIngredient[] unit, int[] slotOf, int[] used, IItemHandler items, boolean[] seen) {
-        // d'abord les emplacements pas encore utilises : une recette stricte doit tous les prendre
+        // first the slots not used yet: a strict recipe must take them all
         for (int pass = 0; pass < 2; pass++) {
             for (int s = 0; s < used.length; s++) {
                 final ItemStack stack = items.getStackInSlot(s);
@@ -110,7 +109,7 @@ public record MachineRecipe(MachineKind kind, List<SizedIngredient> ingredients,
         return false;
     }
 
-    // --- recette vanilla : seulement pour le chargement, la recherche passe par MachineRecipes --------------------------
+    // --- vanilla recipe: only for loading, the lookup goes through MachineRecipes --------------------------
 
     @Override
     public boolean matches(RecipeInput input, Level level) {

@@ -1,6 +1,6 @@
-"""Herbe de faille v3, à partir de la texture donnée par Luc le 21 décembre 2026 (rendu isométrique d'un bloc,
-reference/herbe_luc_21dec.png) : on relève le dessus et le côté (16 x 16) sur le rendu, on retire l'ombrage des côtés,
-on réduit à une palette nette, puis on décline.
+"""Rift grass v3, from the texture given by Luc on 21 December 2026 (isometric render of a block,
+reference/herbe_luc_21dec.png): we pick up the top and the side (16 x 16) from the render, remove the shading of the sides,
+reduce to a clean palette, then make variants.
 
 python3 -I -B blockbench/terrain/grass3.py -> variantes_v3/<id>_top.png, <id>_side.png, planche_herbe_v3.png
 """
@@ -42,7 +42,7 @@ def quant(t, n):
 
 
 top0 = quant(sample(T, R - T, L - T), 8)
-side0 = quant(sample(L, F - L, D, 0.8), 10)          # face gauche du rendu, ombrage 0,8 retiré
+side0 = quant(sample(L, F - L, D, 0.8), 10)          # left face of the render, 0.8 shading removed
 
 
 def adjust(t, sat=1.0, bright=1.0):
@@ -59,7 +59,7 @@ def sparkles(t, cols, n, seed):
 
 
 def on_rift_dirt(top, side):
-    """Côté : la bordure d'herbe de Luc (pixels verts/bleus) posée sur la terre de faille du mod."""
+    """Side: Luc's grass border (green/blue pixels) laid on the mod's rift dirt."""
     s = DIRT.copy()
     green = side[:, :, 1].astype(int) > side[:, :, 0].astype(int) + 8
     s[green] = side[green]

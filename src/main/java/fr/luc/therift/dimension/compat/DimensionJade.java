@@ -19,11 +19,11 @@ import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
 
-/** Jade (optionnel) : etat et energie des machines de faille. */
+/** Jade (optional): state and energy of the rift machines. */
 public enum DimensionJade implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
     MACHINE;
 
-    /** Trouve par Jade grace a l'annotation, seulement s'il est installe. */
+    /** Found by Jade thanks to the annotation, only if it is installed. */
     @WailaPlugin("therift")
     public static final class Plugin implements IWailaPlugin {
         @Override

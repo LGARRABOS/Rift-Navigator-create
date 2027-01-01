@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Branche un bloc sur son entite {@link MachineBlockEntity}, choisie par {@link MachineContent#createEntity}. */
+/** Connects a block to its {@link MachineBlockEntity}, chosen by {@link MachineContent#createEntity}. */
 public interface MachineBehavior extends EntityBlock {
     @Nullable
     @Override

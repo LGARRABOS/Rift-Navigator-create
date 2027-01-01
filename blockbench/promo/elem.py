@@ -4,9 +4,9 @@ sys.path[:0]=[RACINE+'blockbench/creatures/outil']
 from PIL import Image
 R=RACINE+'src/main/resources/assets/therift/textures/gui/title/'
 def load(n):
-    """premultiplie, flottant 0..255 + alpha 0..1 ; recadre"""
+    """premultiplied, float 0..255 + alpha 0..1; cropped"""
     w,h=json.load(open(f'sp/{n}.json')); a=np.fromfile(f'sp/{n}.f32',np.float32).reshape(h,w,4)
-    ref=np.fromfile('sp/riftd.f32',np.float32).reshape(h,w,4) if n in('rift_nu','rift_monde') else a  # meme cadre avec ou sans vitre
+    ref=np.fromfile('sp/riftd.f32',np.float32).reshape(h,w,4) if n in('rift_nu','rift_monde') else a  # same frame with or without glass
     ys,xs=np.nonzero(ref.max(-1)>.02); return a[ys.min():ys.max()+1,xs.min():xs.max()+1]
 def whale(n,yaw,pitch,dist,tgt,size,fov=30,pose=None,flip=False,bloom=.55):
     from whale import sky_whale; from fastview import view
@@ -23,7 +23,7 @@ W={'profil':(68,4,235,(0,46,8),(2300,1800),38,{'tail':(-6,0,0),'fluke':(-12,0,0)
    'troisq':(42,8,215,(0,46,2),(2300,2000),40,{'tail':(-5,14,0),'fluke':(-10,0,0),'fin_left':(0,0,-14),'fin_right':(0,0,14)},True),
    'saut':(58,-16,225,(0,46,6),(2300,1900),40,{'tail':(10,0,0),'tail_mid':(8,0,0),'fluke':(14,0,0),'fin_left':(0,0,14),'fin_right':(0,0,-14)},True),
    'face':(20,6,190,(0,46,-6),(2100,2100),42,{'fin_left':(0,0,-10),'fin_right':(0,0,10),'tail':(0,10,0)},True)}
-# --- logo texte : portage de RiftSwirl pour le « I »
+# --- text logo: port of RiftSwirl for the "I"
 def h2(x,y):
     h=((x*374761393+y*668265263)*1274126177)&0xffffffff; h^=h>>15; return h/4294967296
 def noise(x,y):
@@ -55,7 +55,7 @@ def swirl(wide,H,seed,pal,t):
     return Image.fromarray(o)
 def logotype(k):
     l=Image.open(R+'logo.png').convert('RGBA'); s=swirl(19,74,3,(0x6018A0,0xBE50F5,0xFAB0FF,0xFFFAFF),2.0)
-    # dans le menu : logo en (left-2, top+3), lettre centree en (left+52, top+42)
+    # in the menu: logo at (left-2, top+3), letter centred at (left+52, top+42)
     c=Image.new('RGBA',(150,84)); c.alpha_composite(l,(0,2)); c.alpha_composite(s,(54-s.width//2,41-s.height//2)); c=c.crop((0,2,148,82))
     return c.resize((c.width*k,c.height*k),Image.NEAREST)
 if __name__=='__main__':

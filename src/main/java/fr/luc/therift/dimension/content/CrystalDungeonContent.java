@@ -35,14 +35,14 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Blocs propres au donjon des cristaux ({@code dimension/crystal}), en plus de la famille {@code crystal} de {@link DungeonContent}. Bati seulement :
- * miroirs, voiles et ponts de lumiere ne font encore rien. Ressources : {@code tools/make_crystal_dungeon.py}.
+ * Blocks specific to the crystal dungeon ({@code dimension/crystal}), in addition to the {@code crystal} family of {@link DungeonContent}. Structure
+ * only: mirrors, veils and light bridges do nothing yet. Resources: {@code tools/make_crystal_dungeon.py}.
  */
 public final class CrystalDungeonContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
     private static final List<Supplier<? extends Item>> TAB_ORDER = new ArrayList<>();
-    /** Pour {@code /rift blocks}. */
+    /** For {@code /rift blocks}. */
     public static final Set<String> NAMES = new LinkedHashSet<>();
 
     static {
@@ -98,7 +98,7 @@ public final class CrystalDungeonContent {
         NAMES.add(name);
     }
 
-    /** Pont de lumiere : on marche dessus, il ne fait que trois pixels d'epaisseur. */
+    /** Light bridge: you walk on it, it is only three pixels thick. */
     public static class LightBridgeBlock extends TransparentBlock {
         private static final VoxelShape SHAPE = Block.box(0, 13, 0, 16, 16, 16);
 
@@ -112,7 +112,7 @@ public final class CrystalDungeonContent {
         }
     }
 
-    /** Voile de lumiere : un rideau que l'on traverse. */
+    /** Veil of light: a curtain you walk through. */
     public static class LightVeilBlock extends TransparentBlock {
         public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
         private static final VoxelShape ALONG_X = Block.box(0, 0, 7, 16, 16, 9), ALONG_Z = Block.box(7, 0, 0, 9, 16, 16);

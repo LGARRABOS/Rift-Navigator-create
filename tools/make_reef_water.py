@@ -1,5 +1,5 @@
-# Eau des recifs : dessin de surface de 8 x 8 blocs, ecume, reflets du fond, rayons, poussieres. Gris clairs, teintes par client/ReefWater.
-# Il faut numpy et PIL. Lancer depuis la racine, apres make_terrain.py : python tools/make_reef_water.py
+# Water of the reefs: surface drawing of 8 x 8 blocks, foam, reflections on the bottom, rays, specks. Light greys, tinted by client/ReefWater.
+# Needs numpy and PIL. Run from the root, after make_terrain.py: python tools/make_reef_water.py
 import json
 from pathlib import Path
 
@@ -13,7 +13,7 @@ YY, XX = np.mgrid[0:N, 0:N] + .5
 
 
 def noise(n, seed):
-    """Bruit lisse qui boucle tous les 64 pixels, n cases de cote."""
+    """Smooth noise that loops every 64 pixels, n cells per side."""
     v = np.random.default_rng(seed).random((n, n))
     x, y = XX * n / N, YY * n / N
     i, j = x.astype(int), y.astype(int)
@@ -27,7 +27,7 @@ WX, WY = XX + 10 * (noise(4, 31) - .5), YY + 10 * (noise(4, 37) - .5)
 
 
 def net(n, seed, t, dx=0, dy=0):
-    """Distance au bord des mailles d'un filet mouvant : petit = sur une ligne. Boucle dans l'espace et dans le temps."""
+    """Distance to the edge of the meshes of a moving net: small = on a line. Loops in space and in time."""
     r = np.random.default_rng(seed)
     a, g = r.random((n, n)), N / n
     x, y = (WX + dx) / g, (WY + dy) / g
@@ -42,12 +42,12 @@ def net(n, seed, t, dx=0, dy=0):
 
 
 def surface(t):
-    """Surface : 128 pixels pour 8 x 8 blocs. Filet jamais interrompu (Luc, 27 decembre 2026 : les traits « ne se connectent pas »),
-    aux mailles courbes et inegales ; seule l'epaisseur des traits change d'un endroit a l'autre."""
+    """Surface: 128 pixels for 8 x 8 blocks. Net never interrupted (Luc, 27 December 2026: the lines "do not connect"),
+    with curved and uneven meshes; only the thickness of the lines changes from one place to another."""
     size, n = 128, 6
     y, x = (np.mgrid[0:size, 0:size] + .5) / size
     w = 2 * np.pi
-    # houle : deforme les mailles, boucle dans l'espace et dans le temps
+    # swell: distorts the meshes, loops in space and in time
     u = x + .034 * np.sin(w * (2 * y + t)) + .020 * np.sin(w * (4 * y - x - t)) + .011 * np.sin(w * (7 * y + 3 * x + 2 * t))
     v = y + .034 * np.sin(w * (2 * x - t) + 1) + .020 * np.sin(w * (5 * x + y + t)) + .011 * np.sin(w * (8 * x - 2 * y - t) + 2)
     r = np.random.default_rng(41)
@@ -60,7 +60,7 @@ def surface(t):
             d.append(np.hypot(cx + i + .5 + q * np.sin(p) - u * n, cy + j + .5 + q * np.cos(p) - v * n))
     d = np.sort(np.array(d), axis=0)
     edge = d[1] - d[0]
-    # grandes zones plus ou moins brillantes
+    # large areas more or less shiny
     wide = .5 + .25 * np.sin(w * (x + 2 * y - t)) + .25 * np.sin(w * (2 * x - y + t) + 2)
     out = np.select([edge < .22, edge < .5], [.835, .80], .775)
     out = np.where(edge < .075 + .075 * wide, .885, out)
@@ -97,7 +97,7 @@ def main():
     save(EFFECT / 'ray.png', [grey(q, np.ones((N, N)))])
     r = np.hypot(XX[:8, :8] - 4, YY[:8, :8] - 4)
     save(EFFECT / 'mote.png', [grey(np.select([r < 1.2, r < 2.4, r < 3.6], [1, .5, .16], 0), np.ones((8, 8)))])
-    # cascades et bords : l'eau de faille en gris, pour prendre la teinte des recifs
+    # cascades and edges: the rift water in grey, to take the tint of the reefs
     for src, dst in (('rift_water_still', 'reef_water_small'), ('rift_water_flow', 'reef_water_flow')):
         im = np.asarray(Image.open(BLOCK / f'{src}.png').convert('RGBA')).astype(float)
         l = im[..., :3].mean(axis=2)

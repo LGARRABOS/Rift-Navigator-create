@@ -1,4 +1,4 @@
-// Paysage de plaine de l'Overworld (blocs et textures de Minecraft) pour les planches de la faille.
+// Overworld plains landscape (Minecraft blocks and textures) for the rift sheets.
 const {Grid,build}=require('./rendu.js'),U=require('./ui.js');
 const M='minecraft:';
 function plaine(N=240,o={}){const g=new Grid(N,60,N);let s=o.seed||11;const r=()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296;const top=new Int16Array(N*N);

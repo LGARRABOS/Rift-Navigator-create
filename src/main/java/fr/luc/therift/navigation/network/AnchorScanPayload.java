@@ -8,19 +8,18 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Serveur vers client : resultat du scan d'un emplacement d'ancre (voir {@link fr.luc.therift.navigation.anchor.AnchorScan}).
- *
- * @param pos          position ou l'ancre serait posee
- * @param arrivalY     altitude du centre du portail, a la hauteur par defaut
- * @param width        cote du portail maximal du tier
- * @param depth        hauteur du volume controle
- * @param space        {@link #SPACE_FREE}, {@link #SPACE_BLOCKED} ou {@link #SPACE_UNKNOWN}
- * @param obstacle     premier bloc genant, si l'espace est bloque
- * @param limits       cle de traduction du probleme de plafond / dimension, ou vide
- * @param neighbor     nom et code de l'ancre trop proche, ou vide
- * @param neighborDist distance a cette ancre
- * @param spacing      espacement minimal entre ancres
- * @param loaded       vrai si tous les chunks du volume sont charges
+ * Server to client: result of the scan of an anchor spot (see {@link fr.luc.therift.navigation.anchor.AnchorScan}).
+ * @param pos          position where the anchor would be placed
+ * @param arrivalY     altitude of the portal's centre, at the default height
+ * @param width        side of the tier's maximum portal
+ * @param depth        height of the checked volume
+ * @param space        {@link #SPACE_FREE}, {@link #SPACE_BLOCKED} or {@link #SPACE_UNKNOWN}
+ * @param obstacle     first block in the way, if the space is blocked
+ * @param limits       translation key of the ceiling / dimension problem, or empty
+ * @param neighbor     name and code of the anchor that is too close, or empty
+ * @param neighborDist distance to that anchor
+ * @param spacing      minimum spacing between anchors
+ * @param loaded       true if all the chunks of the volume are loaded
  */
 public record AnchorScanPayload(BlockPos pos, int tier, int arrivalY, int width, int depth, int space, BlockPos obstacle,
                                 String limits, String neighbor, int neighborDist, int spacing, boolean loaded)

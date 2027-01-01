@@ -7,9 +7,9 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Textures du ciel de The Rift, calculees au premier rendu (pas de fichier) : bruit fractal periodique en niveaux de
- * gris, opaque (le shader POSITION_TEX_COLOR jette les pixels presque transparents : l'intensite est dans la couleur).
- * Repetees (GL_REPEAT, par defaut de {@link DynamicTexture}) et lissees.
+ * Textures of The Rift's sky, computed at the first render (no file): periodic fractal noise in greyscale, opaque (the
+ * POSITION_TEX_COLOR shader discards almost transparent pixels: the intensity is in the colour). Repeated (GL_REPEAT,
+ * {@link DynamicTexture}'s default) and smoothed.
  */
 final class SkyTextures {
     static final ResourceLocation CLOUDS = TheRift.id("sky/clouds");
@@ -46,7 +46,7 @@ final class SkyTextures {
         texture.setFilter(true, false);
     }
 
-    /** Bruit de valeur fractal periodique sur la texture, normalise de 0 a 1 ; deformation du domaine en option. */
+    /** Fractal value noise, periodic over the texture, normalised from 0 to 1; optional domain distortion. */
     private static float[] fbm(int baseCells, int octaves, int seed, boolean warp) {
         final float[] out = new float[SIZE * SIZE];
         float min = Float.MAX_VALUE, max = -Float.MAX_VALUE;
@@ -84,7 +84,7 @@ final class SkyTextures {
         return sum / total;
     }
 
-    /** Bruit de valeur periodique de periode 1 sur une grille de {@code cells} cases. */
+    /** Periodic value noise of period 1 on a grid of {@code cells} cells. */
     private static float value(float u, float v, int cells, int seed) {
         final float x = u * cells, y = v * cells;
         final int x0 = (int) Math.floor(x), y0 = (int) Math.floor(y);

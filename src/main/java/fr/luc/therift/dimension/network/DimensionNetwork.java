@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-/** Paquets de la dimension (le vortex sert aussi aux sauts de la navigation). */
+/** Packets of the dimension (the vortex is also used by navigation's jumps). */
 public final class DimensionNetwork {
     private static final String VERSION = "31";
 

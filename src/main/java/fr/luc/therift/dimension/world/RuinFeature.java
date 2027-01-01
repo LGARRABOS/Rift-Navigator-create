@@ -22,13 +22,12 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Ruines anciennes de The Rift (demande de Luc du 22 decembre 2026 : « des structures en ruines, ca pourrait etre
- * sympa ») : colonnade brisee, pan de mur perce d'une arche, ou base de tour ronde (avec parfois un coffre). Murs erodes,
- * pierres tombees autour. Materiaux par biome dans la configuration ({@code wall}, {@code pillar}, {@code floor} :
- * fournisseurs d'etats ponderes, voir make_rift_world.py ; briques de donjon fissurees sur les iles a donjons, comme
- * des avant-postes ecroules). Chaque colonne posee descend jusqu'au sol (6 blocs au plus, sinon la ruine est refusee) :
- * rien ne flotte au bord d'une pente. Rayon de 8 blocs au plus, pour rester dans la zone qu'un element a le droit de
- * modifier.
+ * Ancient ruins of The Rift (asked by Luc on 22 December 2026: "ruined structures, that could be nice"): broken
+ * colonnade, section of wall pierced by an arch, or base of a round tower (sometimes with a chest). Eroded walls, fallen
+ * stones around. Materials per biome in the configuration ({@code wall}, {@code pillar}, {@code floor}: weighted state
+ * providers, see make_rift_world.py; cracked dungeon bricks on the dungeon islands, like collapsed outposts). Each placed
+ * column goes down to the ground (6 blocks at most, otherwise the ruin is refused): nothing floats at the edge of a
+ * slope. Radius of 8 blocks at most, to stay in the zone a feature is allowed to modify.
  */
 public final class RuinFeature extends Feature<RuinFeature.Config> {
     public record Config(BlockStateProvider wall, BlockStateProvider pillar, BlockStateProvider floor)
@@ -53,14 +52,15 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
         return build(context.level(), context.random(), context.origin(), context.config());
     }
 
-    /** Construit la ruine en {@code origin} (element ou piece de structure {@link RuinStructure}). */
+    /** Builds the ruin at {@code origin} (feature or structure piece {@link RuinStructure}). */
     public static boolean build(WorldGenLevel level, RandomSource random, BlockPos origin, Config config) {
         if (level.isEmptyBlock(origin.below()) || !level.getFluidState(origin.below()).isEmpty()) {
             return false;
         }
         final Config p = config;
         final int kind = random.nextInt(3);
-        // emprise : disque de rayon 7 (colonnade, tour) ou bande le long du mur ; le sol doit etre partout assez pres
+        // footprint: disc of radius 7 (colonnade, tower) or strip along the wall; the ground must be near enough
+        // everywhere
         final int reach = kind == 1 ? 7 : 6;
         if (!grounded(level, origin, reach)) {
             return false;
@@ -74,7 +74,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
         return true;
     }
 
-    /** Vrai si le sol est a {@value #MAX_FOUNDATION} blocs au plus sous chaque colonne d'un disque (pas de 2). */
+    /** True if the ground is at most {@value #MAX_FOUNDATION} blocks under each column of a disc (step of 2). */
     private static boolean grounded(WorldGenLevel level, BlockPos origin, int radius) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int dx = -radius; dx <= radius; dx += 2) {
@@ -95,14 +95,14 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
         return true;
     }
 
-    /** Pose un bloc s'il remplace de l'air ou une plante. */
+    /** Places a block if it replaces air or a plant. */
     private static void put(WorldGenLevel level, BlockPos pos, BlockState state) {
         if (level.getBlockState(pos).canBeReplaced()) {
             level.setBlock(pos, state, 2);
         }
     }
 
-    /** Fondation sous (x, z) : du niveau {@code y - 1} jusqu'au sol. */
+    /** Foundation under (x, z): from level {@code y - 1} down to the ground. */
     private static void foundation(WorldGenLevel level, int x, int y, int z, BlockState state) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y - 1, z);
         for (int i = 0; i < MAX_FOUNDATION + 2 && level.getBlockState(pos).canBeReplaced(); i++) {
@@ -111,7 +111,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
         }
     }
 
-    /** Colonne de {@code height} blocs posee sur ses fondations. */
+    /** Column of {@code height} blocks set on its foundations. */
     private static void column(WorldGenLevel level, int x, int y, int z, int height, BlockState state) {
         foundation(level, x, y, z, state);
         for (int i = 0; i < height; i++) {
@@ -119,7 +119,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
         }
     }
 
-    /** Dallage abime : une dalle sur trois manque. */
+    /** Damaged paving: one slab in three is missing. */
     private static void floor(WorldGenLevel level, RandomSource random, BlockPos origin, double radius, Config p) {
         final int r = Mth.ceil(radius);
         for (int dx = -r; dx <= r; dx++) {
@@ -130,7 +130,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
                 final BlockPos pos = origin.offset(dx, -1, dz);
                 foundation(level, pos.getX(), pos.getY(), pos.getZ(), p.wall().getState(random, pos));
                 level.setBlock(pos, p.floor().getState(random, pos), 2);
-                // plante d'un tronçon voisin deja decore : le dallage ne la porte plus
+                // plant of a neighbouring chunk already decorated: the paving no longer carries it
                 final BlockPos above = pos.above();
                 final BlockState plant = level.getBlockState(above);
                 if (!plant.isAir() && !plant.canSurvive(level, above)) {
@@ -140,7 +140,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
         }
     }
 
-    /** Colonnade : 5 a 8 colonnes en cercle, brisees a des hauteurs differentes, une colonne tombee au sol. */
+    /** Colonnade: 5 to 8 columns in a circle, broken at different heights, one column fallen to the ground. */
     private static void colonnade(WorldGenLevel level, RandomSource random, BlockPos origin, Config p) {
         final double radius = 4 + random.nextInt(3);
         floor(level, random, origin, radius + 0.5, p);
@@ -152,7 +152,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
             final int x = origin.getX() + Mth.floor(Math.cos(a) * radius + 0.5);
             final int z = origin.getZ() + Mth.floor(Math.sin(a) * radius + 0.5);
             if (i == fallen) {
-                // colonne tombee vers l'exterieur, couchee sur le sol
+                // column fallen outwards, lying on the ground
                 final Direction dir = Direction.fromYRot(Math.toDegrees(a) - 90);
                         final BlockState stump = p.pillar().getState(random, origin);
                 final BlockState lying = stump.hasProperty(RotatedPillarBlock.AXIS)
@@ -173,20 +173,20 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
         }
     }
 
-    /** Pan de mur de 9 a 15 blocs perce d'une arche, sommet erode. */
+    /** Section of wall of 9 to 15 blocks pierced by an arch, eroded top. */
     private static void wall(WorldGenLevel level, RandomSource random, BlockPos origin, Config p) {
         final Direction along = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         final int half = 4 + random.nextInt(4);
         final int top = 4 + random.nextInt(3);
         final int door = 1 + random.nextInt(2);
-        // hauteur qui baisse vers les bouts, en dents de scie
+        // height falling towards the ends, jagged
         final int[] heights = new int[2 * half + 1];
         for (int s = -half; s <= half; s++) {
             final double edge = 1.0 - Math.abs(s) / (double) (half + 1);
             heights[s + half] = Math.max(1, (int) Math.round(top * (0.45 + 0.55 * edge)) - random.nextInt(3));
         }
-        // au-dessus de l'arche, chaque colonne ne depasse pas sa voisine cote exterieur : le linteau tient toujours au
-        // mur (sinon il flottait quand un cote etait ecroule plus bas)
+        // above the arch, each column does not exceed its neighbour on the outer side: the lintel always holds to the
+        // wall (otherwise it floated when one side had collapsed lower)
         for (int s = door; s >= 0; s--) {
             heights[s + half] = Math.min(heights[s + half], heights[s + 1 + half]);
             heights[-s + half] = Math.min(heights[-s + half], heights[-s - 1 + half]);
@@ -198,7 +198,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
                 final BlockPos b = base.relative(along.getClockWise(), t);
                 foundation(level, b.getX(), b.getY(), b.getZ(), p.wall().getState(random, b));
                 for (int y = 0; y < h; y++) {
-                    // arche au milieu : ouverture de (2 x door + 1) de large, voute en demi-cercle
+                    // arch in the middle: opening (2 x door + 1) wide, semicircular vault
                     if (Math.abs(s) <= door && y < 3 + (door - Math.abs(s) >= 1 ? 1 : 0)) {
                         continue;
                     }
@@ -208,7 +208,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
         }
     }
 
-    /** Base de tour ronde : murs erodes de 2 a 8 blocs, dallage, coffre une fois sur deux. */
+    /** Base of a round tower: eroded walls of 2 to 8 blocks, paving, chest one time in two. */
     private static void tower(WorldGenLevel level, RandomSource random, BlockPos origin, Config p) {
         final double radius = 3 + random.nextInt(2);
         floor(level, random, origin, radius, p);
@@ -221,7 +221,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
                     continue;
                 }
                 final double a = Math.atan2(dz, dx);
-                // hauteur qui ondule autour de la tour : un cote s'est effondre
+                // height undulating around the tower: one side has collapsed
                 final int h = Math.max(0, (int) Math.round(4.5 + 3.5 * Math.cos(a - phase)) - random.nextInt(2));
                 if (h == 0) {
                     continue;
@@ -239,7 +239,7 @@ public final class RuinFeature extends Feature<RuinFeature.Config> {
         }
     }
 
-    /** Pierres tombees autour de la ruine, posees sur le sol. */
+    /** Fallen stones around the ruin, set on the ground. */
     private static void rubble(WorldGenLevel level, RandomSource random, BlockPos origin, Config p, int radius) {
         final int count = 6 + random.nextInt(8);
         for (int i = 0; i < count; i++) {

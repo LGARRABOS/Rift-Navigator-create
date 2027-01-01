@@ -1,5 +1,5 @@
-# Boucliers : feuille de texture 32 x 32 et modele en boites, d'apres les faces de draw.py ; fleche en vol.
-# Ecrit ../textures et ../models. Il faut Pillow. Lancer draw.py d'abord : python draw.py && python models.py
+# Shields: 32 x 32 texture sheet and box model, from the faces of draw.py; arrow in flight.
+# Writes ../textures and ../models. Needs Pillow. Run draw.py first: python draw.py && python models.py
 import json
 from pathlib import Path
 from PIL import Image
@@ -23,7 +23,7 @@ def uv(x0, y0, x1, y1): return [x0 / 2, y0 / 2, x1 / 2, y1 / 2]
 
 
 def faces(f, x0, y0, x1, y1):
-    """Boite dont la face avant couvre les pixels x0..x1, y0..y1 (exclus) : cotes pris sur les pixels du bord."""
+    """Box whose front face covers the pixels x0..x1, y0..y1 (exclusive): sides taken from the edge pixels."""
     return {'south': uv(x0, y0, x1, y1), 'north': uv(16 + W - x1, y0, 16 + W - x0, y1), 'east': uv(x1 - 1, y0, x1, y1),
             'west': uv(x0, y0, x0 + 1, y1), 'up': uv(x0, y0, x1, y0 + 1), 'down': uv(x0, y1 - 1, x1, y1)}
 
@@ -32,7 +32,7 @@ def box(a, b, f): return {'from': a, 'to': b, 'faces': {k: {'uv': v, 'texture': 
 
 
 def plate(im, x0, x1, y0, y1, z0, z1):
-    """Une boite par suite de lignes de meme largeur."""
+    """One box per run of rows of the same width."""
     out, run = [], None
     for y in range(y0, y1 + 1):
         xs = [x for x in range(x0, x1 + 1) if y < y1 and im.getpixel((x, y))[3]]
@@ -48,7 +48,7 @@ def plate(im, x0, x1, y0, y1, z0, z1):
 def shield(kind, name):
     im = Image.open(TEX / f'bouclier_{kind}_face.png').convert('RGBA')
     sheet = Image.new('RGBA', (32, 32)); front = im.copy()
-    if kind == 'ecorce':  # l'ecorce continue sous la bande
+    if kind == 'ecorce':  # the bark goes on under the band
         for y in range(8, 11):
             for x in range(W): front.putpixel((x, y), im.getpixel((x, y + 3)))
     sheet.paste(front, (0, 0))
@@ -77,7 +77,7 @@ def shield(kind, name):
 
 
 def arrow():
-    """Fleche en vol : meme decoupe que celle de Minecraft (hampe 16 x 5, empennage 5 x 5), dessin a nous."""
+    """Arrow in flight: same layout as Minecraft's (shaft 16 x 5, fletching 5 x 5), our own drawing."""
     im = Image.new('RGBA', (32, 32)); w1, w2, p1, p2 = '64487c', '46305a', 'ff78f0', 'b84cc8'
     rows = [[p2, p1, p2] + [None] * 13,
             [None, p2, p1, p2] + [None] * 7 + ['46a0be', 'a0f0fa', 'e6ffff', None, None],

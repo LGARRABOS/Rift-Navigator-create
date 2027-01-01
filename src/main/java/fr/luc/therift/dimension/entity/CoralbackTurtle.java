@@ -32,14 +32,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Tortue de trois blocs, un jardin de corail sur le dos. Elle va de mer en mer : la suivre mene a l'eau. Frappee, elle
- * rentre dans sa carapace, ou elle ne prend plus que le quart des coups.
+ * Three-block turtle with a coral garden on its back. It goes from sea to sea: following it leads to water. When hit,
+ * it retreats into its shell, where it takes only a quarter of the damage.
  */
 public class CoralbackTurtle extends GroundCreature implements ReefCreature {
     public static final int REST = 1, HIDE = 2, EMERGE = 3;
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(CoralbackTurtle.class, EntityDataSerializers.INT);
     private int actionStart, left;
-    /** Mer visee, et repos restant une fois arrivee. */
+    /** Target sea, and rest remaining once there. */
     @Nullable
     private BlockPos sea;
     private int bathing;
@@ -79,7 +79,7 @@ public class CoralbackTurtle extends GroundCreature implements ReefCreature {
         left = ticks;
     }
 
-    /** Mer visee, pour les essais. */
+    /** Target sea, for tests. */
     @Nullable
     public BlockPos sea() {
         return sea;
@@ -158,7 +158,7 @@ public class CoralbackTurtle extends GroundCreature implements ReefCreature {
         bathing = tag.getInt("bathing");
     }
 
-    // sons provisoires
+    // provisional sounds
     @Override
     protected SoundEvent getAmbientSound() {
         return SoundContent.CRYSTAL_TURTLE.ambient().get();
@@ -179,7 +179,7 @@ public class CoralbackTurtle extends GroundCreature implements ReefCreature {
         return super.getVoicePitch() * 0.7f;
     }
 
-    /** Centre d'une autre mer : hors d'une ile de recifs, il n'y en a pas et la tortue se promene. */
+    /** Centre of another sea: outside a reef island there is none and the turtle wanders. */
     @Nullable
     private BlockPos anotherSea() {
         BlockPos best = null;
@@ -197,7 +197,7 @@ public class CoralbackTurtle extends GroundCreature implements ReefCreature {
         return best;
     }
 
-    /** Immobile dans sa carapace ou au repos. */
+    /** Motionless in its shell or at rest. */
     private final class Stay extends Goal {
         Stay() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
@@ -214,7 +214,10 @@ public class CoralbackTurtle extends GroundCreature implements ReefCreature {
         }
     }
 
-    /** Va a la mer visee, s'y baigne deux a quatre minutes, puis en cherche une autre ; souffle de temps en temps en route. */
+    /**
+     * Goes to the target sea, bathes there for two to four minutes, then looks for another; catches its breath now and
+     * then on the way.
+     */
     private final class Journey extends Goal {
         private int stuck;
         private double nearest;
@@ -250,7 +253,7 @@ public class CoralbackTurtle extends GroundCreature implements ReefCreature {
                 }
                 return;
             }
-            if (sea != null && (isInWater() || !onGround())) { // jusqu'a ce qu'elle soit posee sur la rive
+            if (sea != null && (isInWater() || !onGround())) { // until it has settled on the shore
                 swim(Vec3.atBottomCenterOf(sea));
             }
             if (march != null && --marching > 0) {
@@ -280,12 +283,12 @@ public class CoralbackTurtle extends GroundCreature implements ReefCreature {
             if (far < nearest - 2) {
                 nearest = far;
                 stuck = 0;
-            } else if (++stuck > 160) { // plus d'une minute sans approcher : une autre mer
+            } else if (++stuck > 160) { // more than a minute without getting closer: another sea
                 sea = null;
                 return;
             }
             if (stuck > 0 && stuck % 12 == 0 && !isInWater()) {
-                // trop large pour qu'un chemin descende un ressaut : elle avance tout droit, une fois sur trois de cote
+                // too wide for a path to go down a ledge: it moves straight ahead, one time in three sideways
                 final double angle = Math.atan2(sea.getZ() - getZ(), sea.getX() - getX()) + (stuck % 36 == 0 ? random.nextGaussian() * 1.5 : 0);
                 getNavigation().stop();
                 march = position().add(Math.cos(angle) * 20, 0, Math.sin(angle) * 20);
@@ -302,7 +305,7 @@ public class CoralbackTurtle extends GroundCreature implements ReefCreature {
             }
         }
 
-        /** Dans l'eau, tout droit : la recherche de chemin ne trouve pas d'appui au milieu d'une mer. */
+        /** In water, straight ahead: pathfinding finds no footing in the middle of a sea. */
         private void swim(Vec3 to) {
             getNavigation().stop();
             getMoveControl().setWantedPosition(to.x, getY(), to.z, 1.8);

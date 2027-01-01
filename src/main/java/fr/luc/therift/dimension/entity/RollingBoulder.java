@@ -16,9 +16,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Boule de pierre d'une salle d'apprentissage : elle roule droit jusqu'au mur d'en face, comme l'Ermite le fera. */
+/** Stone boulder of a lesson room: it rolls straight to the opposite wall, as the Hermit will. */
 public final class RollingBoulder extends Entity {
-    /** Elle tombe de sa galerie, reste un instant sur place, puis roule. */
+    /** It falls from its gallery, stays in place for a moment, then rolls. */
     public static final int AIM = 40;
     private static final int DROP = 14;
     private static final double SPEED = 0.62;

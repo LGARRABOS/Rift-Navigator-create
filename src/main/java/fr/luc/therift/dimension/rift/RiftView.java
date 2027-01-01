@@ -3,11 +3,11 @@ package fr.luc.therift.dimension.rift;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Ce que le rendu et les particules ont besoin de savoir d'une faille : failles des vaisseaux (navigation) et failles
- * naturelles ({@link NaturalRiftEntity}). A implementer par une entite, placee au centre de la faille.
+ * What rendering and particles need to know about a rift: ships' rifts (navigation) and natural rifts ({@link
+ * NaturalRiftEntity}). To be implemented by an entity, placed at the centre of the rift.
  */
 public interface RiftView {
-    /** Part de l'ouverture occupee par la fissure seule (voir le rendu) : une annonce ne va pas plus loin. */
+    /** Share of the opening taken by the crack alone (see rendering): an announcement goes no further. */
     float CRACK_END = 0.35f;
 
     float riftWidth();
@@ -18,23 +18,23 @@ public interface RiftView {
 
     Vec3 normal();
 
-    /** Ouverture visible, de 0 (fermee) a 1 (grande ouverte). */
+    /** Visible opening, from 0 (closed) to 1 (wide open). */
     float openness(float partialTick);
 
-    /** Avancement de la fermeture d'une faille qui s'etait ouverte en entier, de 0 (pas commencee) a 1. */
+    /** Progress of the closing of a rift that had opened fully, from 0 (not started) to 1. */
     float closing(float partialTick);
 
-    /** La dechirure seule, sans vitre brisee autour. */
+    /** The tear alone, without broken glass around it. */
     default boolean isBare() {
         return false;
     }
 
-    /** Dans The Rift, une faille montre le monde normal, sauf si elle n'y mene pas. */
+    /** In The Rift, a rift shows the normal world, unless it does not lead there. */
     default boolean leadsHome() {
         return true;
     }
 
-    /** Simple annonce : la vitre se fissure, rien ne s'ouvre. */
+    /** Mere announcement: the glass cracks, nothing opens. */
     default boolean isPreview() {
         return false;
     }

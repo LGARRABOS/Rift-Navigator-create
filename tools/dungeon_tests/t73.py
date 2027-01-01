@@ -1,4 +1,4 @@
-"""Salles d'apprentissage des recifs : la progression reste quand on sort. usage: t73.py cx cz [apres]"""
+"""Lesson rooms of the reefs: progress stays when one leaves. usage: t73.py cx cz [apres]"""
 import sys,time,re
 from t4lib import R,ok
 r=R(25575); CX,CZ=sys.argv[1:3]; E='execute in therift:rift run '; A=f'execute in therift:rift positioned {CX} 100 {CZ} run '
@@ -10,7 +10,7 @@ L=[[tuple(map(int,p.split(', '))) for p in l.split(';')] for l in r(A+'dbot reef
 S=lambda p:' '.join(map(str,p)); has=lambda p,b:'passed' in r(E+f'execute if block {S(p)} {b}')
 tp=lambda i,p:r(E+f'tp Testeur{i} {p[0]+.5} {p[1]} {p[2]+.5}')
 def mid(k): a,b=L[k][:2]; return ((a[0]+b[0])//2,a[1],(a[2]+b[2])//2)
-OUT=(int(CX),200,int(CZ)) # hors des salles : pres de la porte, les creatures repoussent le joueur dedans
+OUT=(int(CX),200,int(CZ)) # outside the rooms: near the door, the creatures push the player in
 def lessons(): return int(re.search(r'lessons (\d+)',r(A+'rift reef'))[1],2)
 def depth(k):
     y=L[k][0][1]; best=0; m=mid(k)
@@ -34,7 +34,7 @@ for k in(0,1):
         ok('une seule vanne ne suffit pas',not lessons()>>k&1); tp(0,OUT); tp(1,OUT); time.sleep(6); tp(1,mid(k)); time.sleep(.3)
         for _ in range(4): r('dbot useby 1 '+S(L[k][4]))
     time.sleep(.5); ok(f'salle {k} finie avec les tours d\'avant',lessons()>>k&1 and depth(k)==0,(bin(lessons()),depth(k))); tp(0,OUT); tp(1,OUT)
-# crabes
+# crabs
 tp(0,mid(3)); time.sleep(2); n=(crabs(),crabs('reef_shell')); a,b=L[3][:2]
 r(E+f'execute positioned {S(L[3][7])} run kill @e[type=therift:moss_crab,limit=1,sort=nearest,distance=..8]'); time.sleep(2); tp(0,OUT); time.sleep(14); tp(1,mid(3)); time.sleep(4); m=(crabs(),crabs('reef_shell')); ok('crabe battu reste battu',n==(2,4) and m==(1,4) and not lessons()>>3&1,(n,m))
 for i in range(3): r(E+f'tp Testeur{i} {int(CX)+2500} 200 {CZ}')

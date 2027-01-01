@@ -14,7 +14,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Boule d'eau des jarres : le cercle ou elle tombe est marque pendant tout le vol. */
+/** Water ball of the jars: the circle where it falls is marked throughout the flight. */
 public final class WaterBall extends ThrowableItemProjectile {
     static final int FLIGHT = 22;
     static final double RADIUS = 1.8;

@@ -21,9 +21,9 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Partie tournante du generateur de faille et du palier de volant : le blockstate dessine le bati fixe
- * (modeles *_static), ce rendu ajoute le rotor (modeles *_rotor, dessines sur l'axe Y, pivot au centre), oriente
- * sur l'axe du bloc et tourne a la vitesse de Create, avec le meme decalage d'angle que les arbres voisins.
+ * Rotating part of the rift generator and the flywheel bearing: the blockstate draws the fixed frame (*_static models),
+ * this renderer adds the rotor (*_rotor models, drawn on the Y axis, pivot at the centre), oriented on the block's axis
+ * and turned at Create's speed, with the same angle offset as the neighbouring shafts.
  */
 public class KineticRotorRenderer<T extends KineticBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -67,7 +67,7 @@ public class KineticRotorRenderer<T extends KineticBlockEntity> implements Block
 
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        // Rotation autour de l'axe du bloc, puis le rotor (axe Y) couche sur cet axe.
+        // Rotation around the block's axis, then the rotor (Y axis) laid on this axis.
         pose.mulPose(switch (axis) {
             case X -> Axis.XP.rotation(angle);
             case Y -> Axis.YP.rotation(angle);

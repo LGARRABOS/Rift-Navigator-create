@@ -20,23 +20,22 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Zones protegees : un vaisseau n'arrive pas la ou son proprietaire (ou le joueur qui lance le saut) n'a pas le
- * droit de construire.
- *
- * <p>Couche generique : on simule une pose de bloc ({@link BlockEvent.EntityPlaceEvent}) par un faux joueur qui
- * porte l'identite du joueur, sur une position representative de chaque tronçon (chunk) touche par le volume
- * d'arrivee. Rien n'est pose : on regarde seulement si un mod de protection annule l'evenement (FTB Chunks, Open
- * Parties and Claims, etc.). S'y ajoutent la protection du spawn du serveur et, si le mod est present, une requete
- * directe a Open Parties and Claims (plus fiable que l'evenement pour un faux joueur).
+ * Protected zones: a ship does not arrive where its owner (or the player starting the jump) does not have the right to
+ * build.
+ * <p>Generic layer: a block placement is simulated ({@link BlockEvent.EntityPlaceEvent}) by a fake player carrying the
+ * player's identity, at a representative position of each chunk touched by the arrival volume. Nothing is placed: we
+ * only look at whether a protection mod cancels the event (FTB Chunks, Open Parties and Claims, etc.). Added to this
+ * are the server's spawn protection and, if the mod is present, a direct request to Open Parties and Claims (more
+ * reliable than the event for a fake player).
  */
 public final class ZoneProtection {
 
-    /** Au-dela, on n'examine qu'un tronçon sur deux, puis sur trois... (vaisseaux immenses). */
+    /** Beyond that, we examine only one chunk in two, then in three... (huge ships). */
     private static final int MAX_CHUNKS = 256;
 
     private static final boolean OPAC = ModList.get().isLoaded("openpartiesandclaims");
 
-    /** Vrai pendant une pose simulee (les ecouteurs du mod l'ignorent). */
+    /** True during a simulated placement (the mod's listeners ignore it). */
     private static boolean simulating;
 
     private ZoneProtection() {
@@ -47,11 +46,10 @@ public final class ZoneProtection {
     }
 
     /**
-     * Vrai si le volume est protege contre ce joueur.
-     *
-     * @param box  volume d'arrivee, en coordonnees du monde
-     * @param id   joueur au nom duquel le vaisseau arrive (proprietaire ou lanceur), null si inconnu : pas de controle
-     * @param name son nom (pour le faux joueur), peut etre vide
+     * True if the volume is protected against this player.
+     * @param box  arrival volume, in world coordinates
+     * @param id   player in whose name the ship arrives (owner or initiator), null if unknown: no check
+     * @param name their name (for the fake player), may be empty
      */
     public static boolean isProtected(MinecraftServer server, ServerLevel level, AABB box, @Nullable UUID id,
                                       @Nullable String name) {
@@ -71,7 +69,7 @@ public final class ZoneProtection {
         return claims && claimed(level, box, id, actor);
     }
 
-    /** Le vrai joueur s'il est sur ce monde (meme droits), sinon un faux joueur portant son identite. */
+    /** The real player if they are in this world (same rights), otherwise a fake player carrying their identity. */
     private static Player actor(MinecraftServer server, ServerLevel level, GameProfile profile) {
         final ServerPlayer online = server.getPlayerList().getPlayer(profile.getId());
         if (online != null && online.serverLevel() == level) {
@@ -80,7 +78,7 @@ public final class ZoneProtection {
         return FakePlayerFactory.get(level, profile);
     }
 
-    /** Protection du spawn (et bordure du monde) : point du volume le plus proche du spawn. */
+    /** Spawn protection (and world border): point of the volume closest to the spawn. */
     private static boolean spawnProtected(MinecraftServer server, ServerLevel level, AABB box, Player actor) {
         final BlockPos spawn = level.getSharedSpawnPos();
         final BlockPos nearest = BlockPos.containing(
@@ -90,7 +88,7 @@ public final class ZoneProtection {
         return server.isUnderSpawnProtection(level, nearest, actor) || !level.getWorldBorder().isWithinBounds(nearest);
     }
 
-    /** Zones revendiquees : une pose simulee par tronçon touche, plus Open Parties and Claims s'il est la. */
+    /** Claimed zones: one simulated placement per chunk touched, plus Open Parties and Claims if it is there. */
     private static boolean claimed(ServerLevel level, AABB box, UUID id, Player actor) {
         final int minCx = (int) Math.floor(box.minX) >> 4;
         final int maxCx = (int) Math.floor(box.maxX) >> 4;
@@ -108,7 +106,7 @@ public final class ZoneProtection {
         try {
             for (int cx = minCx; cx <= maxCx; cx = next(cx, step, maxCx)) {
                 for (int cz = minCz; cz <= maxCz; cz = next(cz, step, maxCz)) {
-                    // Centre de la partie du volume qui tombe dans ce tronçon.
+                    // Centre of the part of the volume that falls in this chunk.
                     final double x0 = Math.max(box.minX, cx << 4);
                     final double x1 = Math.min(box.maxX, (cx << 4) + 16);
                     final double z0 = Math.max(box.minZ, cz << 4);
@@ -128,7 +126,7 @@ public final class ZoneProtection {
                 }
             }
         } catch (RuntimeException e) {
-            // Un mod de protection qui ne supporte pas les faux joueurs ne doit pas bloquer tous les sauts.
+            // A protection mod that does not support fake players must not block all jumps.
             TheRift.LOGGER.warn("Controle des zones protegees impossible : {}", e.toString());
         } finally {
             simulating = false;
@@ -139,7 +137,7 @@ public final class ZoneProtection {
         return false;
     }
 
-    /** Pas suivant, sans jamais sauter le dernier tronçon. */
+    /** Next step, without ever skipping the last chunk. */
     private static int next(int value, int step, int max) {
         return value < max && value + step > max ? max : value + step;
     }

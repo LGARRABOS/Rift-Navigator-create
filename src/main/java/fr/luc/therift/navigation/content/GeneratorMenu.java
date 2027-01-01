@@ -19,29 +19,29 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 import javax.annotation.Nullable;
 
 /**
- * Menu du generateur : 12 logements de cellules, l'inventaire du joueur et l'etat de la charge (synchronise par
- * les donnees du menu).
+ * Menu of the generator: 12 cell slots, the player's inventory and the state of the charge (synchronised through the
+ * menu data).
  */
 public class GeneratorMenu extends AbstractContainerMenu {
 
-    /** Positions des emplacements dans l'ecran (partagees avec GeneratorScreen). */
+    /** Positions of the slots on the screen (shared with GeneratorScreen). */
     public static final int WIDTH = 232;
     public static final int CELLS_X = (WIDTH - RiftGeneratorBlockEntity.CELL_SLOTS * 18) / 2 + 1;
     public static final int CELLS_Y = 41;
-    /** Fenetre du generateur (bandeau, etat, logements, pied), puis l'inventaire du joueur en dessous. */
+    /** Window of the generator (banner, state, slots, footer), then the player's inventory below. */
     public static final int WINDOW_H = 86;
-    /** Inventaire du joueur au style de Create : sa texture (176 x 108) commence 8 a gauche et 18 au-dessus. */
+    /** Player's inventory in the style of Create: its texture (176 x 108) starts 8 to the left and 18 above. */
     public static final int INVENTORY_X = (WIDTH - 9 * 18) / 2 + 1;
     public static final int INVENTORY_Y = WINDOW_H + 4 + 18;
     public static final int HEIGHT = WINDOW_H + 4 + 108;
 
-    // Etat de la charge synchronise par le menu (valeurs courtes : le paquet de donnees de menu tronque a 16 bits).
+    // State of the charge synchronised by the menu (short values: the menu data packet truncates to 16 bits).
     public static final int DATA_CHARGING = 0;
-    /** Avancement de la charge, en pour mille. */
+    /** Progress of the charge, per thousand. */
     public static final int DATA_PROGRESS = 1;
-    /** Vitesse de rotation recue, en tr/min (valeur absolue). */
+    /** Rotation speed received, in rpm (absolute value). */
     public static final int DATA_SPEED = 2;
-    /** 1 si le reseau cinetique est en surcharge. */
+    /** 1 if the kinetic network is overstressed. */
     public static final int DATA_OVERSTRESSED = 3;
     public static final int DATA_COUNT = 4;
 
@@ -50,13 +50,13 @@ public class GeneratorMenu extends AbstractContainerMenu {
     private final RiftGeneratorBlockEntity generator;
     private final ContainerData data;
 
-    /** Cote client. */
+    /** Client side. */
     public GeneratorMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
         this(id, inventory, buf.readBlockPos(), new ItemStackHandler(RiftGeneratorBlockEntity.CELL_SLOTS), null,
                 new SimpleContainerData(DATA_COUNT));
     }
 
-    /** Cote serveur. */
+    /** Server side. */
     public GeneratorMenu(int id, Inventory inventory, RiftGeneratorBlockEntity generator) {
         this(id, inventory, generator.getBlockPos(), generator.cells(), generator, new ContainerData() {
             @Override
@@ -110,7 +110,7 @@ public class GeneratorMenu extends AbstractContainerMenu {
         return data.get(DATA_CHARGING) != 0;
     }
 
-    /** Avancement de la charge, entre 0 et 1. */
+    /** Progress of the charge, between 0 and 1. */
     public float chargeProgress() {
         return data.get(DATA_PROGRESS) / 1000f;
     }
@@ -123,7 +123,7 @@ public class GeneratorMenu extends AbstractContainerMenu {
         return data.get(DATA_OVERSTRESSED) != 0;
     }
 
-    /** Charge totale visible cote client, d'apres les cellules synchronisees. */
+    /** Total charge visible on the client, from the synchronised cells. */
     public int clientCharge() {
         int total = 0;
         for (int i = 0; i < RiftGeneratorBlockEntity.CELL_SLOTS; i++) {

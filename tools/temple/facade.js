@@ -1,7 +1,7 @@
-// Facade du temple, « le Temple de l'Atre » (31 decembre 2026, choix de Luc : l'essai de Fable remplace le visage du geant).
-// Passe apres tout le reste du temple : l'ancien exterieur est d'abord bati comme avant (rives, parvis, interieur en dependent),
-// puis efface par facade/vierge.js, et facade/atre.js batit la nouvelle facade. Seules les cases qui different sont posees :
-// la porte et sa voute, l'escalier, la grotte secrete et leurs coffres ne sont pas touches.
+// Facade of the temple, "the Temple of the Hearth" (31 December 2026, Luc's choice: Fable's trial replaces the giant's face).
+// Runs after all the rest of the temple: the old outside is first built as before (banks, forecourt and interior depend on it),
+// then erased by facade/vierge.js, and facade/atre.js builds the new facade. Only the cells that differ are placed:
+// the door and its vault, the stairs, the secret cave and their chests are not touched.
 'use strict';
 const X0 = 96, Z0 = 120, W = 205, H = 216, D_ = 211;
 class Zone {
@@ -15,8 +15,8 @@ class Zone {
 }
 module.exports = function facade(m, D) {
   const g = new Zone();
-  // l'interieur du temple avance jusque derriere la porte : aucune case a moins de deux blocs d'un vide de l'interieur ne change
-  // (salles, murs, plafonds, la grande porte et son cadre). Le vide de l'ancienne voute, devant la porte, ne compte pas.
+  // the interior of the temple reaches right behind the door: no cell less than two blocks from a void of the interior changes
+  // (rooms, walls, ceilings, the great door and its frame). The void of the old vault, in front of the door, does not count.
   const P = new Uint8Array(W * H * D_), SX = m.SX, SZ = m.SZ;
   for (const k of D) { const x = k % SX, z = Math.floor(k / SX) % SZ, y = Math.floor(k / (SX * SZ)); if (y < 108 || z < 186 || z > 203) continue;
     for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (let c = -2; c <= 1; c++) { const i = g.i(x + a - X0, y + b, z + c - Z0); if (i >= 0) P[i] = 1; } }
@@ -25,7 +25,7 @@ module.exports = function facade(m, D) {
   const avant = g.c.slice(), palAvant = g.pal.length;
   require('./facade/vierge.js')(g);
   { const V = g.copy(); V.prot = g.prot; require('./facade/atre.js')(g, V); }
-  // le passage de la porte : les restes de l'ancienne voute font place a un couloir droit, murs de briques et plafond plat
+  // the passage of the door: the remains of the old vault give way to a straight corridor, brick walls and flat ceiling
   { const h = (x, y, z) => { let v = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177); v = Math.imul(v ^ (v >>> 13), 1274126177); return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
     const brique = (x, y, z) => { const r = h(x, y, z); return 'therift:' + (r < .1 ? 'mossy_temple_bricks' : r < .2 ? 'cracked_temple_bricks' : 'temple_bricks'); };
     for (let z = 205; z <= 209; z++) for (let x = 187; x <= 205; x++) for (let y = 121; y <= 141; y++) { if (g.prot(x - X0, y, z - Z0)) continue; const u = Math.abs(x - 196);

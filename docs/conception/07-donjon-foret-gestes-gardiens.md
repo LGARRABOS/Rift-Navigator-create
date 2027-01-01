@@ -1,95 +1,95 @@
-# Gestes animés des deux Gardiens
+# Animated gestures of the two Guardians
 
-[← Sommaire](README.md)
+[← Contents](README.md)
 
-> **État : dans le mod, à valider en jeu.** Images et réglages validés par Luc le 26 décembre 2026.
+> **State: in the mod, to be approved in game.** Images and settings approved by Luc on 26 December 2026.
 >
-> Pour le souffle, c’est la **version A, bras levés**, qui est dans le jeu ; la version B n’a pas été retenue. L’anneau d’arcs de la surcharge n’est pas repris non plus : il passait sur des dalles sans danger. En jeu, le serveur donne le minutage et le danger s’affiche en rouge au sol.
+> For the blast, it is **version A, arms raised**, that is in the game; version B was not kept. The ring of arcs of the overload is not taken up either: it passed over harmless slabs. In game, the server gives the timing and the danger is shown in red on the ground.
 
-## Gardien sylvestre, premier combat
+## Sylvan Guardian, first fight
 
-GIF à 10 images par seconde. Les effets y sont une indication de placement.
+GIFs at 10 images per second. The effects in them are an indication of placement.
 
-### Souffle, version A : bras levés
+### Blast, version A: arms raised
 
-Debout, il **lève les bras en V** et tire la lumière vers son cœur, qui bat de plus en plus vite pendant 5,5 s. Ensuite, la même ouverture et la même crête de cristal.
+Standing, it **raises its arms in a V** and draws the light towards its heart, which beats faster and faster for 5.5 s. Then the same opening and the same crystal crest.
 
-![Le Gardien lève les bras en V, la lumière converge vers son cœur, puis il s'ouvre et une crête de cristal balaie l'arène](images/gestes-gardiens/gardien_souffle_a.gif)
+![The Guardian raises its arms in a V, the light converges on its heart, then it opens and a crystal crest sweeps the arena](images/gestes-gardiens/gardien_souffle_a.gif)
 
-### Souffle, version B : bras en arrière
+### Blast, version B: arms back
 
-Il **ramène les bras en arrière**, bombe le torse et offre son cœur, tête baissée vers les joueurs. Ensuite, la même ouverture et la même crête.
+It **pulls its arms back**, puffs out its chest and offers its heart, head lowered towards the players. Then the same opening and the same crest.
 
-![Le Gardien ramène les bras en arrière, torse bombé, la lumière converge vers son cœur, puis il s'ouvre](images/gestes-gardiens/gardien_souffle_b.gif)
+![The Guardian pulls its arms back, chest puffed out, the light converges on its heart, then it opens](images/gestes-gardiens/gardien_souffle_b.gif)
 
-### Rocher
+### Boulder
 
-Poings plantés, il arrache un bloc, le monte au-dessus de sa tête (0,8 s) et le **lâche à 1,1 s**. Le cercle rose montre où il tombe. Le rocher est entouré de rose pour rester visible derrière les bras.
+Fists planted, it tears out a block, lifts it above its head (0.8 s) and **lets it go at 1.1 s**. The pink circle shows where it lands. The boulder is outlined in pink to stay visible behind the arms.
 
-![Le Gardien arrache un rocher du sol, le lève au-dessus de sa tête et le lance](images/gestes-gardiens/gardien_rocher.gif)
+![The Guardian tears a boulder from the ground, lifts it above its head and throws it](images/gestes-gardiens/gardien_rocher.gif)
 
-### Éclats
+### Shards
 
-Les cristaux poussent sur son bras replié, puis **trois coups** à 1,0, 1,4 et 1,8 s, chacun lance un éventail d'éclats.
+The crystals grow on its bent arm, then **three strokes** at 1.0, 1.4 and 1.8 s, each throwing a fan of shards.
 
-![Le Gardien replie son bras droit où poussent des cristaux, puis lance trois éventails d'éclats](images/gestes-gardiens/gardien_eclats.gif)
+![The Guardian bends its right arm where crystals grow, then throws three fans of shards](images/gestes-gardiens/gardien_eclats.gif)
 
 ### Charge
 
-Tête baissée, il **gratte le sol deux fois**, ouvre l'écorce de son cœur et fonce en laissant une traînée de poussière.
+Head down, it **scrapes the ground twice**, opens the bark of its heart and rushes forward, leaving a trail of dust.
 
-![Le Gardien gratte le sol deux fois du pied puis fonce tête baissée](images/gestes-gardiens/gardien_charge.gif)
+![The Guardian scrapes the ground twice with its foot then rushes head down](images/gestes-gardiens/gardien_charge.gif)
 
-### Enraciné
+### Rooted
 
-Pendant les énigmes : invulnérable, **poings plantés dans le sol**, il respire lentement et son cœur bat.
+During the puzzles: invulnerable, **fists planted in the ground**, it breathes slowly and its heart beats.
 
-![Le Gardien, poings plantés dans le sol, respire lentement](images/gestes-gardiens/gardien_enracine.gif)
+![The Guardian, fists planted in the ground, breathes slowly](images/gestes-gardiens/gardien_enracine.gif)
 
-## Gardien réactivé, deuxième combat
+## Reactivated Guardian, second fight
 
-À vitesse réelle, de face et de trois quarts. Les bobines et la cible servent de repères.
+At real speed, from the front and three-quarter view. The coils and the target serve as landmarks.
 
-### Frappes au sol (quake, 3,8 s)
+### Ground slams (quake, 3.8 s)
 
-**Trois frappes** des deux poings, pile aux ticks 22, 46 et 70. À chaque coup, une onde de dalles soulevées part, traversée d'un arc bleu.
+**Three slams** of both fists, exactly at ticks 22, 46 and 70. At each blow, a wave of lifted slabs sets off, crossed by a blue arc.
 
-![Trois frappes des deux poings au sol, une onde de dalles part à chaque fois](images/gestes-gardiens/gardien_ex_quake.gif)
+![Three slams of both fists on the ground, a wave of slabs sets off each time](images/gestes-gardiens/gardien_ex_quake.gif)
 
-### Pluie de cristaux (rain, 4 s)
+### Rain of crystals (rain, 4 s)
 
-Bras levés en V, paumes vers le plafond. **Un cristal tous les 6 ticks** part de 14 blocs de haut et touche le sol 18 ticks plus tard.
+Arms raised in a V, palms towards the ceiling. **One crystal every 6 ticks** starts from 14 blocks up and touches the ground 18 ticks later.
 
-![Bras levés, il appelle des cristaux qui tombent du plafond](images/gestes-gardiens/gardien_ex_rain.gif)
+![Arms raised, it calls crystals that fall from the ceiling](images/gestes-gardiens/gardien_ex_rain.gif)
 
-### Saisie (grasp, 2,3 s)
+### Grasp (grasp, 2.3 s)
 
-Il tend le bras droit vers la cible, et le trait part de son poing. Puis vient **une traction sèche** entre 1,5 et 2,1 s.
+It stretches its right arm towards the target, and the line starts from its fist. Then comes **one sharp pull** between 1.5 and 2.1 s.
 
-![Il tend le bras, un trait part de sa main vers un joueur et le tire vers lui](images/gestes-gardiens/gardien_ex_grasp.gif)
+![It stretches its arm, a line starts from its hand towards a player and pulls them towards it](images/gestes-gardiens/gardien_ex_grasp.gif)
 
-### Spirale de racines (spiral, 6,5 s)
+### Spiral of roots (spiral, 6.5 s)
 
-Poings plantés au centre, son torse suit la rotation pendant que **trois bras de racines** sortent en spirale.
+Fists planted in the centre, its torso follows the rotation while **three arms of roots** come out in a spiral.
 
-![Poings plantés au centre, trois bras de racines sortent en spirale](images/gestes-gardiens/gardien_ex_spiral.gif)
+![Fists planted in the centre, three arms of roots come out in a spiral](images/gestes-gardiens/gardien_ex_spiral.gif)
 
-### Surcharge (overload, 5 s)
+### Overload (overload, 5 s)
 
-Enraciné, il tremble et son cœur gonfle, puis **deux décharges** partent, pile aux ticks 32 et 82.
+Rooted, it shakes and its heart swells, then **two discharges** go off, exactly at ticks 32 and 82.
 
-![Poings au sol, la charge monte puis deux décharges électriques](images/gestes-gardiens/gardien_ex_overload.gif)
+![Fists on the ground, the charge rises then two electric discharges](images/gestes-gardiens/gardien_ex_overload.gif)
 
-### Recharge, puis rupture
+### Recharge, then break
 
-Bras ouverts, cœur découvert, il boit l'énergie des bobines en boucle. Quand elles sont coupées, il subit **un sursaut** puis reste sonné.
+Arms open, heart exposed, it drinks the energy of the coils in a loop. When they are cut, it suffers **one jolt** then stays stunned.
 
-![Bras ouverts vers quatre bobines qui le rechargent, puis rupture et étourdissement](images/gestes-gardiens/gardien_ex_recharge.gif)
+![Arms open towards four coils that recharge it, then break and stun](images/gestes-gardiens/gardien_ex_recharge.gif)
 
-### Textures d'effet
+### Effect textures
 
-Étincelle, crête de l'onde, trait de saisie, arc, coque d'invulnérabilité et lueur bleue de la racine.
+Spark, crest of the wave, line of the grasp, arc, invulnerability shell and blue glow of the root.
 
-![Étincelle, onde au sol, trait, arc, coque et racine en bleu, agrandis](images/gestes-gardiens/planche_effets_ex.png)
+![Spark, wave on the ground, line, arc, shell and root in blue, enlarged](images/gestes-gardiens/planche_effets_ex.png)
 
-Modèles et animations : [blockbench/creatures](../../blockbench/creatures).
+Models and animations: [blockbench/creatures](../../blockbench/creatures).

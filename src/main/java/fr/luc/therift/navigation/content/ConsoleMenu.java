@@ -15,22 +15,22 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 
 /**
- * Menu de la console de navigation. Il n'a pas d'emplacement : il sert a synchroniser l'etat du generateur
- * du vaisseau (charge, rotation, cellules). La liste des ancres arrive a part, par
- * {@link fr.luc.therift.navigation.network.ConsoleViewPayload}.
+ * Menu of the navigation console. It has no slots: it serves to synchronise the state of the ship's generator (charge,
+ * rotation, cells). The list of anchors arrives separately, through {@link
+ * fr.luc.therift.navigation.network.ConsoleViewPayload}.
  */
 public class ConsoleMenu extends AbstractContainerMenu {
 
     public static final int DATA_CHARGING = 0;
-    /** Avancement de la charge, en pour mille. */
+    /** Progress of the charge, per thousand. */
     public static final int DATA_PROGRESS = 1;
-    /** Vitesse de rotation du generateur, en tr/min (valeur absolue). */
+    /** Rotation speed of the generator, in rpm (absolute value). */
     public static final int DATA_SPEED = 2;
-    /** 1 si le reseau cinetique du generateur est en surcharge. */
+    /** 1 if the generator's kinetic network is overstressed. */
     public static final int DATA_OVERSTRESSED = 3;
-    /** Charge totale des cellules du generateur, en UC. */
+    /** Total charge of the generator's cells, in units. */
     public static final int DATA_CELLS = 4;
-    /** 1 si le vaisseau a un generateur. */
+    /** 1 if the ship has a generator. */
     public static final int DATA_HAS_GENERATOR = 5;
     public static final int DATA_COUNT = 6;
 
@@ -42,7 +42,7 @@ public class ConsoleMenu extends AbstractContainerMenu {
     private RiftGeneratorBlockEntity generator;
     private int lookupTimer;
 
-    /** Cote client. */
+    /** Client side. */
     public ConsoleMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
         super(RiftContent.CONSOLE_MENU.get(), id);
         this.pos = buf.readBlockPos();
@@ -51,7 +51,7 @@ public class ConsoleMenu extends AbstractContainerMenu {
         addDataSlots(data);
     }
 
-    /** Cote serveur. */
+    /** Server side. */
     public ConsoleMenu(int id, Inventory inventory, RiftConsoleBlockEntity console) {
         super(RiftContent.CONSOLE_MENU.get(), id);
         this.pos = console.getBlockPos();
@@ -89,7 +89,7 @@ public class ConsoleMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastChanges() {
-        // Le generateur peut etre pose, casse ou change de monde (saut) : on le recherche chaque seconde.
+        // The generator can be placed, broken or moved to another world (jump): it is searched for again every second.
         if (console != null && (generator == null || generator.isRemoved() || --lookupTimer <= 0)) {
             lookupTimer = 20;
             generator = JumpService.inspect(console).generator();
@@ -105,7 +105,7 @@ public class ConsoleMenu extends AbstractContainerMenu {
         return data.get(DATA_CHARGING) != 0;
     }
 
-    /** Avancement de la charge, entre 0 et 1. */
+    /** Progress of the charge, between 0 and 1. */
     public float chargeProgress() {
         return data.get(DATA_PROGRESS) / 1000f;
     }
@@ -118,7 +118,7 @@ public class ConsoleMenu extends AbstractContainerMenu {
         return data.get(DATA_OVERSTRESSED) != 0;
     }
 
-    /** Charge des cellules du generateur, en UC. */
+    /** Charge of the generator's cells, in units. */
     public int cells() {
         return data.get(DATA_CELLS);
     }

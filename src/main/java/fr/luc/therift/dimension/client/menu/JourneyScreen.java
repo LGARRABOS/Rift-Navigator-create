@@ -40,32 +40,35 @@ import net.minecraft.world.phys.Vec2;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Ecran des succes de The Rift (demandes de Luc, 29 decembre 2026) : l'aventure est une carte des lieux, chacun ouvre sa page avec ses succes ; les
- * deux autres onglets n'ont qu'une page. Tout est place dans un cadre de 1920 x 1080 agrandi ou reduit a la fenetre, en vrais pixels : la taille d'interface
- * de Minecraft ne change rien. Contenu : {@link Journey}. Les succes eux-memes restent ceux de Minecraft.
+ * Advancement screen of The Rift (asked by Luc, 29 December 2026): the adventure is a map of places, each opening its page with its advancements; the other
+ * two tabs have a single page. Everything is placed in a 1920 x 1080 frame scaled to the window, in real pixels: Minecraft's interface size changes nothing.
+ * Content: {@link Journey}. The advancements themselves remain Minecraft's.
  */
 public final class JourneyScreen extends FrameScreen implements ClientAdvancements.Listener {
     private static final float LABEL = 56;
 
     private enum State {DONE, NEXT, TODO, SECRET}
 
-    /** Gardes d'une ouverture a l'autre : onglet, et succes dont la lumiere a deja parcouru le chemin. */
+    /** Kept from one opening to the next: tab, and advancements whose light has already travelled the path. */
     private static String lastTab;
     private static final Set<ResourceLocation> SEEN = new HashSet<>();
 
     private final ClientAdvancements advancements;
     private final Screen parent;
     private final Map<ResourceLocation, AdvancementProgress> progress = new HashMap<>();
-    /** Debut de l'allumage de chaque succes, en millisecondes. */
+    /** Start of the lighting of each advancement, in milliseconds. */
     private final Map<ResourceLocation, Long> lighting = new HashMap<>();
     private final List<Hit> hits = new ArrayList<>();
     private final JourneyArt art = new JourneyArt();
     private Journey journey;
     private Journey.Tab tab;
     private Journey.Node selected, hovered, next;
-    /** Lieu ouvert (null : la carte), celui dont l'ile est dessinee en grand, celui sous la souris ou choisi au clavier. */
+    /**
+     * Open place (null: the map), the one whose island is drawn large, the one under the mouse or chosen with the
+     * keyboard.
+     */
     private Journey.Place place, large, hoveredPlace, focus;
-    /** Milieu de la vue, actuel et voulu ; passage de la carte (0) a la page (1) ; ouverture de la fiche. */
+    /** Middle of the view, current and wanted; transition from the map (0) to the page (1); opening of the card. */
     private float camX = W / 2, toX = W / 2, enter, sheet;
     private long last;
     private boolean pressed;
@@ -97,9 +100,9 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         refresh();
     }
 
-    // ------------------------------------------------------------------ succes
+    // ------------------------------------------------------------------ advancements
 
-    /** Avant la premiere entree dans The Rift, seule la navigation se joue : les autres pages n'existent pas encore (demande de Luc). */
+    /** Before the first entry into The Rift, only the navigation is played: the other pages do not exist yet (asked by Luc). */
     private List<Journey.Tab> tabs() {
         return RiftWorld.isRift(minecraft.player.level()) || Journey.done(progress.get(TheRift.id("adventure/root"))) ? journey.tabs
                 : journey.tabs.stream().filter(t -> t.id.equals("navigation")).toList();
@@ -113,12 +116,12 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return done(node) ? State.DONE : node == next ? State.NEXT : node.secret ? State.SECRET : State.TODO;
     }
 
-    /** Ce qui est dessine : la page du lieu ouvert, sinon l'onglet. */
+    /** What is drawn: the page of the open place, otherwise the tab. */
     private Journey.Tab view() {
         return place == null ? tab : place.page();
     }
 
-    /** Prochaine etape, et lumiere qui parcourt les lignes pas encore vues. */
+    /** Next step, and light travelling along the lines not seen yet. */
     private void refresh() {
         next = null;
         if (tab == null) {
@@ -155,18 +158,18 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return TheRift.id("road/" + to.id());
     }
 
-    /** La route vers ce lieu s'allume quand les etapes du lieu d'avant sont faites. */
+    /** The road to this place lights up when the steps of the previous place are done. */
     private boolean open(Journey.Place to) {
         final int at = tab.places.indexOf(to);
         return at > 0 && tab.group(tab.places.get(at - 1).id()).stream().allMatch(node -> !node.main || done(node));
     }
 
-    /** Une ligne ne s'allume que depuis un succes obtenu : jamais de chemin eclaire qui part d'un succes manquant. */
+    /** A line only lights up from an obtained advancement: never a lit path starting from a missing one. */
     private boolean joined(Journey.Trail trail) {
         return done(trail.to()) && done(trail.from());
     }
 
-    /** Part de la ligne deja allumee, de 0 a 1. */
+    /** Share of the line already lit, from 0 to 1. */
     private float lit(boolean on, ResourceLocation id) {
         final Long from = lighting.get(id);
         return !on ? 0 : from == null ? 1 : Mth.clamp((Util.getMillis() - from) / 450f, 0, 1);
@@ -207,7 +210,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         progress.clear();
     }
 
-    // ------------------------------------------------------------------ vue
+    // ------------------------------------------------------------------ view
 
     private float sx(float x) {
         return ww / 2f + (x - camX) * s;
@@ -219,7 +222,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
 
     private void select(Journey.Node node) {
         selected = node;
-        // un succes que la fiche cacherait se decale a gauche
+        // an advancement the card would hide shifts to the left
         toX = W / 2 + (node == null ? 0 : Math.max(0, node.x - 1100));
         if (node != null) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f + 0.05f * (node.rank % 5), 0.6f));
@@ -227,7 +230,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    /** Ouvre la page d'un lieu, ou revient a la carte (null). */
+    /** Opens the page of a place, or returns to the map (null). */
     private void enter(Journey.Place to) {
         select(null);
         focus = to == null ? place : null;
@@ -325,7 +328,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return true;
     }
 
-    /** La souris reprend la main sur le clavier. */
+    /** The mouse takes over from the keyboard. */
     @Override
     public void mouseMoved(double x, double y) {
         focus = null;
@@ -333,7 +336,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
 
     @Override
     public boolean mouseReleased(double x, double y, int button) {
-        // clic sur un lieu ou un succes, ou a cote pour fermer la fiche
+        // click on a place or an advancement, or beside it to close the card
         if (button == 0 && pressed && !overSheet()) {
             if (hoveredPlace != null) {
                 enter(hoveredPlace);
@@ -362,7 +365,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         art.close();
     }
 
-    // ------------------------------------------------------------------ dessin
+    // ------------------------------------------------------------------ drawing
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
@@ -381,7 +384,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         hovered = null;
         hoveredPlace = null;
         if (tab.map() && enter > 0.02f && enter < 0.98f) {
-            // l'ile grandit de la carte vers sa page, ou y retourne
+            // the island grows from the map to its page, or goes back there
             island(large, enter);
             bar();
             end();
@@ -438,7 +441,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         state();
     }
 
-    /** Ile d'un lieu, a sa place sur la carte (0), sur sa page (1) ou entre les deux. */
+    /** Island of a place, at its spot on the map (0), on its page (1) or in between. */
     private void island(Journey.Place p, float way) {
         final float t = way * way * (3 - 2 * way), shift = tab.places.indexOf(p) * 0.27f;
         final float x = Mth.lerp(t, p.x(), 1545), y = Mth.lerp(t, p.y(), 560), w = Mth.lerp(t, p.w(), p.close()), by = sy(y + Mth.lerp(t, 2.5f, 7) * wave(13, shift));
@@ -451,7 +454,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         art.image(m, p.image(), dim, sx(x), by, w * s, 0, 1);
     }
 
-    /** La carte : les lieux, la route qui les relie dans l'ordre du voyage, et sous chacun ce qu'on y gagne. */
+    /** The map: the places, the road linking them in the order of the journey, and under each what is earned there. */
     private void map() {
         art.image(m, "whale", false, sx(1095 + 14 * wave(31, 0)), sy(250 + 9 * wave(9, 0.3)), 310 * s, 1.6f * wave(15, 0.1), 1);
         JourneyArt.glow(m, sx(1790), sy(875), 170 * s, 0x9654DC, 0.3f);
@@ -484,7 +487,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    /** Une vignette par succes du lieu. */
+    /** One thumbnail per advancement of the place. */
     private static final float ICON = 42;
 
     private Hit plate(Journey.Place p) {
@@ -527,7 +530,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    /** Haut de la page d'un lieu : retour a la carte, nom et compte. */
+    /** Top of a place's page: back to the map, name and count. */
     private void header() {
         final float k = px(2), y = 124 * s, h = Math.max(50 * s, 17 * k);
         final Component back = Component.literal("< ").append(Component.translatable("journey.therift.back"));
@@ -542,7 +545,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
                 y + h / 2 - 3.5f * px(3), 3, 0xD6C4F0, DARK, 0, null);
     }
 
-    /** Decor des onglets sans carte. */
+    /** Scenery of the tabs without a map. */
     private void scenery() {
         if (tab.id.equals("life")) {
             JourneyArt.glow(m, sx(1530), sy(560), 470 * s, 0xAA60EB, 0.6f);
@@ -554,14 +557,14 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    /** Themes : un bandeau par famille de succes, son nom a gauche. */
+    /** Themes: one banner per family of advancements, its name on the left. */
     private void bands() {
         final float k = px(2);
         for (Journey.Band band : view().bands) {
             final float x = sx(40), y = sy(band.y()), h = band.h() * s;
             final boolean on = view().nodes.stream().filter(node -> node.band.equals(band.id())).anyMatch(this::done);
             panel(x, y, band.w() * s, h, 0.42f, on ? 0x8A6CB4 : 0x55427E);
-            // petite fenetre : la police des titres ne tiendrait pas
+            // small window: the title font would not fit
             final Component name = Component.translatable("journey.therift.place." + band.id());
             final List<FormattedCharSequence> lines = font.split(s >= 0.6f ? title(name) : name, (int) (250 * s / k));
             float at = y + h / 2 - lines.size() * 6.5f * k + k;
@@ -576,7 +579,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return Math.max(1.6f, 3 * s);
     }
 
-    /** Taille d'un pixel du cadre de ce succes. */
+    /** Size of a frame pixel of this advancement. */
     private float nodeSize(Journey.Node node) {
         return nodeUnit() * (node == hovered && node != selected ? 1.08f : 1);
     }
@@ -597,7 +600,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    /** Ligne pointillee a dessiner, et sa part allumee. */
+    /** Dotted line to draw, and its lit share. */
     private record Line(List<Vec2> dots, float lit) {
     }
 
@@ -612,7 +615,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
     private void dots(List<Line> lines, List<float[]> covered) {
         final float r = Math.max(1, Math.round(nodeUnit())), edge = Math.max(1, Math.round(2 * s));
         final List<float[]> halos = new ArrayList<>();
-        // lueur des parties allumees
+        // glow of the lit parts
         for (Line line : lines) {
             for (int i = 0; i < line.lit() * line.dots().size(); i += 2) {
                 final Vec2 p = line.dots().get(i);
@@ -630,7 +633,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
                     continue;
                 }
                 final boolean lit = i < line.lit() * dots.size();
-                // une vague claire remonte le chemin
+                // a light wave travels up the path
                 final float shine = lit ? (float) Math.pow(Math.max(0, wave(2.6, -i * 0.045)), 6) : 0;
                 box(buffer, x - r - edge, y - r - edge, 2 * (r + edge), 2 * (r + edge), 0x1C0C30, 255);
                 box(buffer, x - r, y - r, 2 * r, 2 * r, lit ? mix(0xFFE296, 0xFFFFFF, shine) : 0x705C9C, 255);
@@ -682,7 +685,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    /** Fenetre trop petite pour les noms sous les succes : la bulle les donne. */
+    /** Window too small for the names under the advancements: the tooltip gives them. */
     private boolean labelled() {
         return s >= 0.6f;
     }
@@ -691,7 +694,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return font.split(name(node), (int) (195 * s / px(2)));
     }
 
-    /** Places des noms : les lignes pointillees s'y interrompent. */
+    /** Places of the names: the dotted lines break there. */
     private List<float[]> labelBoxes() {
         final List<float[]> out = new ArrayList<>();
         if (labelled()) {
@@ -705,7 +708,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return out;
     }
 
-    /** Noms sous les succes. */
+    /** Names under the advancements. */
     private void labels() {
         if (!labelled()) {
             return;
@@ -728,7 +731,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return state(node) == State.SECRET ? Component.translatable("journey.therift.secret_text") : node.text();
     }
 
-    /** Bulle du succes survole. */
+    /** Tooltip of the hovered advancement. */
     private void tip() {
         final Journey.Node node = hovered;
         if (node == null) {
@@ -760,7 +763,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    // ------------------------------------------------------------------ fiche
+    // ------------------------------------------------------------------ details card
 
     private float sheetWidth() {
         return Math.min(Math.max(570 * s, 190 * px(2)), ww * 0.6f);
@@ -770,7 +773,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return ww - 50 * s - sheetWidth();
     }
 
-    /** Succes de la fiche qui se referme. */
+    /** Advancement of the closing card. */
     private Journey.Node shown;
 
     private void sheet() {
@@ -852,7 +855,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         return Component.translatable("journey.therift.todo");
     }
 
-    /** Les succes du meme lieu, ou de la meme branche. */
+    /** The advancements of the same place, or of the same branch. */
     private void list(Journey.Node node, float x, float y, float w, float bottom) {
         final List<Journey.Node> group = tab.group(node.group);
         final float k = px(2), least = 14 * k;
@@ -865,7 +868,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         text(group.stream().filter(this::done).count() + " / " + group.size(), x + w - 44 * s, y, 2, 0xFFE296, DARK, 1, null);
         y += 7 * k + 20 * s;
         final float row = Math.max(least, Math.min(48 * s, (bottom - y) / group.size()));
-        // fenetre basse : la liste suit le succes choisi
+        // low window: the list follows the chosen advancement
         final int fits = Math.min(group.size(), (int) ((bottom - y) / row)), first = Mth.clamp(group.indexOf(node) - fits / 2, 0, group.size() - fits);
         for (Journey.Node one : group.subList(first, first + fits)) {
             final State state = state(one);
@@ -891,7 +894,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         }
     }
 
-    // ------------------------------------------------------------------ bandeau
+    // ------------------------------------------------------------------ banner
 
     private void bar() {
         final double mx = mouseX(), my = mouseY();
@@ -920,7 +923,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
             x += w + 14 * s;
         }
         final float tabsEnd = x;
-        // retour a l'ecran de Minecraft
+        // back to Minecraft's screen
         final float size = high, bx = ww - 40 * s - size;
         final Hit back = new Hit(bx, y, size, size, () -> {
             click();
@@ -930,7 +933,7 @@ public final class JourneyScreen extends FrameScreen implements ClientAdvancemen
         final boolean over = back.at(mx, my);
         RenderSystem.setShaderTexture(0, RiftBackdrop.texture("button_menu"));
         JourneyArt.quad(m, bx, y, size, size, 0, over ? 0.5f : 0, 1, over ? 1 : 0.5f, 0, 1, 1, 1, 1);
-        // avancement
+        // progress
         final int total = tab.nodes.size(), got = (int) tab.nodes.stream().filter(this::done).count();
         final float right = bx - 30 * s, wide = Math.min(300 * s, right - tabsEnd);
         if (wide > 40 * px(3)) {

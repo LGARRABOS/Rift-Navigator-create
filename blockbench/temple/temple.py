@@ -1,8 +1,8 @@
-# Blocs du temple de l'ile de depart (27 decembre 2026, demande de Luc : ceux de la maquette etaient trop simples).
-# Vieille pierre taillee brun chaud, pierre claire gris rose (l'ivoire jaune est aux recifs), laiton use, lumiere froide. L'orange reste reserve au feu : aucune lueur orange ici.
-# Meme methode que la v3 du donjon de la foret (dungeon3.py) : carte de hauteur eclairee depuis le haut a gauche, rampe de couleurs.
-# Les variantes d'un bloc ont le meme pourtour, pour que les pierres ne soient jamais coupees entre deux blocs.
-# Lancer depuis la racine : python blockbench/temple/temple.py  -> blockbench/temple/textures
+# Blocks of the starting island's temple (27 December 2026, asked by Luc: those of the mock-up were too simple).
+# Old cut stone in warm brown, light pinkish-grey stone (yellow ivory belongs to the reefs), worn brass, cold light. Orange stays reserved for fire: no orange glow here.
+# Same method as v3 of the forest dungeon (dungeon3.py): height map lit from the top left, colour ramp.
+# The variants of a block have the same outline, so that stones are never cut between two blocks.
+# Run from the root: python blockbench/temple/temple.py  -> blockbench/temple/textures
 import sys
 from pathlib import Path
 
@@ -33,23 +33,23 @@ def tex(th, **k):
     return Tex(th, smooth_stone=True, **k)
 
 
-# ---------------------------------------------------------------- murs
+# ---------------------------------------------------------------- walls
 def bricks(v=0, th=WALL):
-    """Appareil antique : une assise haute (une grande pierre par bloc) et une assise basse de deux pierres, decalees."""
+    """Ancient masonry: a high course (one large stone per block) and a low course of two stones, staggered."""
     t = tex(th)
     block(t, 0, 0, 15, 9, tone=.12)
     block(t, 4, 10, 7, 5, tone=-.35); block(t, 12, 10, 7, 5, tone=.05)
-    for x in (*range(1, 14),): t.tone[8, x] -= .2                      # la grande pierre s'assombrit vers le bas
+    for x in (*range(1, 14),): t.tone[8, x] -= .2                      # the large stone darkens towards the bottom
     for q in ((0, 0), (8, 14), (10, 4), (14, 2)): t.h[q] = .4
     grain(t, rng(11), t.h > .3, 18, .2)
     ref = copy(t); r = rng(20 + v)
     grain(t, r, INNER & (t.h > .3), 12, .32)
-    if v == 1:      # traces de ciseau en biais
+    if v == 1:      # slanted chisel marks
         for y, x in ((3, 4), (4, 3), (3, 7), (4, 6), (5, 5), (4, 10), (5, 9), (6, 8)): t.h[y, x] = .72
-    elif v == 2:    # eclats
+    elif v == 2:    # shards
         for q in ((3, 10), (3, 11), (4, 11), (6, 4), (7, 4), (7, 5)): t.h[q] = .55
         t.tone[6, 5] += .3
-    elif v == 3:    # marque du tailleur : un petit soleil grave
+    elif v == 3:    # the mason's mark: a small carved sun
         for q in ((3, 7), (5, 5), (5, 9), (7, 7), (4, 6), (4, 8), (6, 6), (6, 8)): t.h[q] = .35; t.tone[q] = -.5
         t.h[5, 7] = 1.35
     return restore_brick_rim(t, ref)
@@ -65,7 +65,7 @@ def cracked(v=0):
 
 
 def mossy(v=0):
-    """La mousse tient sur les joints et coule dessous ; elle reste loin du bord pour ne pas etre coupee."""
+    """The moss clings to the joints and runs below them; it stays away from the edge so as not to be cut."""
     t = bricks(v); ref = copy(t); r = rng(40 + v)
     moss(t, r, [[(8, 4, 8), (9, 9, 9), (3, 11, 4)], [(9, 5, 9), (8, 11, 7), (4, 3, 5)]][v])
     for x in range(3 + v, 12 + v):
@@ -74,9 +74,9 @@ def mossy(v=0):
 
 
 def panel(v=0):
-    """Fond des arcatures : pierre sombre a losanges en creux, continus d'un bloc a l'autre."""
+    """Back of the blind arches: dark stone with sunken diamonds, continuous from one block to the next."""
     t = tex(DARK); t.h[:] = 1
-    d = np.minimum(np.abs(X - 7.5) + np.abs(Y - 7.5), 99)              # losange du bloc ; le voisin complete le motif
+    d = np.minimum(np.abs(X - 7.5) + np.abs(Y - 7.5), 99)              # diamond of the block; the neighbour completes the pattern
     line = (np.abs(d - 7.5) < .8); t.h[line] = .45; t.tone[line] = -.7
     inside = d < 6.6; t.tone[inside] += .25 - .035 * (Y[inside] - 7)
     ref = copy(t); r = rng(60 + v); grain(t, r, INNER & ~line, 12, .3)
@@ -89,13 +89,13 @@ def panel(v=0):
     return restore_brick_rim(t, ref)
 
 
-# ---------------------------------------------------------------- pierre claire
+# ---------------------------------------------------------------- light stone
 def stone(v=0):
-    """Grande pierre de parement : liseret lisse en creux sur le bord, milieu en leger bossage tranche a la gradine."""
+    """Large facing stone: smooth sunken border at the edge, middle slightly embossed with the tooth chisel."""
     t = tex(PALE); t.h[:] = 1; t.h[EDGE >= 2] = 1.3; t.h[15, :] = .35; t.h[:, 15] = .5; t.tone[EDGE >= 2] = -.25; t.tone[EDGE == 1] = -.3
     ref = copy(t); r = rng(80 + v)
     mid = EDGE >= 2
-    for k in range(7):                                                 # coups d'outil courts et legers, tous dans le meme sens
+    for k in range(7):                                                 # short, light tool strokes, all in the same direction
         y, x = int(r.integers(3, 13)), int(r.integers(3, 11))
         for i in range(2):
             if mid[y + i, x + 1 - i]: t.tone[y + i, x + 1 - i] = -.58 if k % 3 else -.08
@@ -107,12 +107,12 @@ def stone(v=0):
     return restore_brick_rim(t, ref, margin=2)
 
 
-# ---------------------------------------------------------------- piliers
+# ---------------------------------------------------------------- pillars
 SHAFT = [2.6, 5.2, 5.9, 5.1, 3.6, 1.7, 4.3, 5.8, 6.1, 5.3, 3.7, 1.6, 4.1, 5.4, 4.9, 2.2]
 
 
 def pillar(v=0):
-    """Fut cannele : rien d'horizontal, les blocs empiles forment une seule colonne."""
+    """Fluted shaft: nothing horizontal, the stacked blocks form a single column."""
     t = tex(WALL); t.h[:] = 1; t.tone[:] = np.array(SHAFT) - 3.9; r = rng(120 + v)
     for _ in range(5 + 3 * v):
         x, y, n = int(r.choice([2, 3, 7, 8, 9, 13])), int(r.integers(16)), int(r.integers(2, 6))
@@ -124,7 +124,7 @@ def pillar(v=0):
 
 
 def mouldings(rows, th=WALL):
-    """Profil horizontal : une hauteur et une teinte par ligne."""
+    """Horizontal profile: one height and one shade per row."""
     t = tex(th)
     for y, (h, tone, mat) in enumerate(rows):
         t.h[y] = h; t.tone[y] = tone; t.mat[y] = mat
@@ -135,10 +135,10 @@ S, V = "stone", "vein"
 
 
 def pillar_capital():
-    """Chapiteau : bague de laiton, corbeille de feuilles dressees, tablette de pierre claire en haut."""
+    """Capital: brass ring, basket of upright leaves, light stone tablet at the top."""
     t = mouldings([(1.4, 2.6, S), (1.4, 2.0, S), (1.2, 1.2, S), (.4, -2.0, S)] + [(1, 0, S)] * 8 + [(.4, -1.8, S), (1.3, .6, V), (1.3, -.2, V), (.5, -1.6, V)])
     for x in range(16):
-        u = abs((x % 8) - 3.5)                                         # une feuille tous les 8 px
+        u = abs((x % 8) - 3.5)                                         # one leaf every 8 px
         for y in range(4, 12):
             top = 4 + (0 if u < 1 else 1 if u < 2.6 else 3)
             if y < top: t.h[y, x] = .2; t.tone[y, x] = -2.4
@@ -148,7 +148,7 @@ def pillar_capital():
 
 
 def pillar_base():
-    """Base : deux tores et une gorge, sur une plinthe carree."""
+    """Base: two tori and a scotia, on a square plinth."""
     t = mouldings([(.6, -.9, S), (1.2, 1.3, S), (1.3, .9, S), (1.1, -.3, S), (.3, -2.2, S), (.4, -1.6, S), (.5, -1.0, S), (1.2, .9, S), (1.6, 1.8, S), (1.6, 1.0, S), (1.3, 0, S), (.9, -1.1, S),
                    (1.2, 1.2, S), (1.2, .3, S), (1.2, .1, S), (1.1, -.9, S)])
     r = rng(150); grain(t, r, t.h > .7, 9, .4)
@@ -164,12 +164,12 @@ def pillar_top():
     return t
 
 
-# ---------------------------------------------------------------- sols et plafond
+# ---------------------------------------------------------------- floors and ceiling
 def tiles(v=0):
-    """Quatre dalles autour d'un cabochon clair, partage entre quatre blocs : le sol se lit en grand carrelage."""
+    """Four slabs around a light cabochon, shared between four blocks: the floor reads as large tiling."""
     t = tex(FLOOR)
     block(t, 0, 0, 15, 15); t.tone[:] = -.05
-    c = np.minimum(X, 15 - X) + np.minimum(Y, 15 - Y)                  # coins coupes pour le cabochon
+    c = np.minimum(X, 15 - X) + np.minimum(Y, 15 - Y)                  # corners cut for the cabochon
     t.h[c <= 3] = 1.0; t.h[c == 4] = .1; t.tone[c <= 3] = 1.9
     t.h[15, 4:12] = 0; t.h[4:12, 15] = 0
     ref = copy(t); r = rng(200 + v); body = INNER & (c > 4)
@@ -182,7 +182,7 @@ def tiles(v=0):
 
 
 def paving(v=0):
-    """Dalle claire des lignes et bordures : cadre grave, meme dessin dans les deux sens."""
+    """Light slab for lines and borders: carved frame, same drawing in both directions."""
     t = tex(PALE, wrap=False); t.h[:] = 1; t.tone[:] = -.25
     t.h[EDGE == 0] = .7; t.h[EDGE == 3] = .5; t.tone[EDGE == 3] = -.9; t.tone[EDGE > 3] = -.5
     for q in ((3, 3), (3, 12), (12, 3), (12, 12)): t.h[q] = 1.2; t.tone[q] = .3
@@ -195,7 +195,7 @@ def paving(v=0):
 
 
 def sun(t, mat=V, r0=2.3, r1=6.6):
-    """Le soleil du temple : disque et huit rayons, quatre longs et quatre courts."""
+    """The temple's sun: disc and eight rays, four long and four short."""
     u, w = X - 7.5, Y - 7.5; m = np.hypot(u, w); a = np.degrees(np.arctan2(w, u)) % 90
     long, short = np.minimum(a, 90 - a), np.abs(a - 45)
     ray = ((m < r1) & (long < 26 - 3.4 * m)) | ((m < r1 - .9) & (short < 24 - 3 * m))
@@ -208,7 +208,7 @@ def sun(t, mat=V, r0=2.3, r1=6.6):
 
 
 def medallion():
-    """Centre des travees : soleil de laiton incruste dans la pierre sombre, cercle clair autour."""
+    """Centre of the bays: brass sun inlaid in the dark stone, light circle around it."""
     t = tex(FLOOR, wrap=False); t.h[:] = 1; m = np.hypot(X - 7.5, Y - 7.5); t.h[EDGE == 0] = .7
     t.tone[m < 7.4] = -1.5; t.h[m < 7.4] = .8
     out = m >= 7.4; t.tone[out] = .5
@@ -216,7 +216,7 @@ def medallion():
 
 
 def ceiling(v=0):
-    """Fond de caisson : trois ressauts vers l'interieur, eclaires a l'envers, puis une rosace discrete."""
+    """Back of a coffer: three steps inwards, lit the other way round, then a discreet rosette."""
     t = tex(DARK, wrap=False)
     for e, (h, tone) in enumerate([(1.6, .5), (1.6, .2), (1.0, -.2), (1.0, -.5), (.4, -.9), (.4, -1.0), (.4, -1.0), (.4, -1.0)]):
         t.h[EDGE == e] = h; t.tone[EDGE == e] = tone
@@ -228,14 +228,14 @@ def ceiling(v=0):
     return t
 
 
-# ---------------------------------------------------------------- laiton
+# ---------------------------------------------------------------- brass
 def patina(t, r, n):
-    """Laiton use : taches brunes dans les creux, quelques coups clairs."""
+    """Worn brass: brown patches in the hollows, a few light knocks."""
     grain(t, r, t.mat == V, n, .7)
 
 
 def brass_trim(v=0):
-    """Bande : deux baguettes et une frise de perles et de fuseaux ; elle se suit sans raccord."""
+    """Band: two rods and a frieze of beads and spindles; it continues seamlessly."""
     t = mouldings([(1.3, .9, V), (1.3, .1, V), (.5, -1.7, V), (1, -.4, V)] + [(.8, -1.0, V)] * 8 + [(1, -.3, V), (.5, -1.7, V), (1.3, .6, V), (1.3, -.6, V)])
     for x0 in (0, 8):
         for y in range(4, 12):
@@ -258,7 +258,7 @@ def brass_trim_top():
 
 
 def flip(t, n):
-    """La meme bande debout : la carte de hauteur est tournee avant l'eclairage, pour garder la lumiere en haut a gauche."""
+    """The same band upright: the height map is turned before the lighting, to keep the light at the top left."""
     u = tex(WALL)
     for a, b in zip((u.h, u.tone, u.mat, u.fix), (t.h, t.tone, t.mat, t.fix)): a[:] = b.T
     for x in (0, 1, 14, 15): u.tone[:, x] = {0: .7, 1: .2, 14: .4, 15: -.7}[x]
@@ -266,9 +266,9 @@ def flip(t, n):
 
 
 def brass_plate(v=0):
-    """Grandes surfaces : soleils relies par leurs rayons, sans cadre, continus dans les deux sens et peu contrastes."""
+    """Large surfaces: suns linked by their rays, without a frame, continuous in both directions and low in contrast."""
     t = tex(WALL); t.mat[:] = V; t.h[:] = .8; t.tone[:] = -.75
-    for cy, cx, r0 in ((7.5, 7.5, 2.0), (15.5, 15.5, 1.2)):            # un grand soleil au milieu, un petit au coin des blocs
+    for cy, cx, r0 in ((7.5, 7.5, 2.0), (15.5, 15.5, 1.2)):            # a large sun in the middle, a small one at the corner of the blocks
         u, w = (X - cx + 8) % 16 - 8, (Y - cy + 8) % 16 - 8; m = np.hypot(u, w)
         t.h[m < r0 + 1.1] = .6; t.tone[m < r0 + 1.1] = -1.2
         t.h[m < r0] = 1.25; t.tone[m < r0] = .15
@@ -280,7 +280,7 @@ def brass_plate(v=0):
 
 
 def carved_brass():
-    """Laiton sculpte : le soleil du temple en relief au fond d'un cadre."""
+    """Sculpted brass: the temple's sun in relief at the back of a frame."""
     t = tex(WALL, wrap=False); t.mat[:] = V; t.h[:] = 1.6; t.tone[:] = .1
     t.h[EDGE >= 2] = .7; t.tone[EDGE >= 2] = -1.7
     t.tone[0, :] += .5; t.tone[15, :] -= .6
@@ -289,9 +289,9 @@ def carved_brass():
     return t
 
 
-# ---------------------------------------------------------------- lumiere et verre
+# ---------------------------------------------------------------- light and glass
 def lamp():
-    """Cristal froid taille en table, tenu par un cadre de laiton ; meme dessin dans tous les sens."""
+    """Cold table-cut crystal, held by a brass frame; same drawing in all directions."""
     t = tex(WALL, wrap=False); t.mat[:] = V; t.h[:] = 1.5; t.tone[:] = -.1; t.h[EDGE == 1] = 1.1; t.tone[EDGE == 1] = -.9
     t.tone[0, :] += .6; t.tone[15, :] -= .6
     for y in range(2, 14):
@@ -303,13 +303,13 @@ def lamp():
             else: t.fix[y, x] = 4
             if (x == y or x == 15 - y) and e <= 4: t.fix[y, x] = 3 if y < 8 else 2
     for q in ((9, 9), (9, 10), (10, 9), (10, 10)): t.fix[q] = 3
-    for s in (0, 1, 14, 15):                                          # griffes au milieu de chaque cote
+    for s in (0, 1, 14, 15):                                          # claws in the middle of each side
         t.tone[s, 7:9] = 1.2; t.tone[7:9, s] = 1.2
     return t
 
 
 def glass(v=0):
-    """Verre tres clair : resille de plomb en losanges, continue d'un bloc a l'autre, reflets rares."""
+    """Very light glass: lead lattice in diamonds, continuous from one block to the next, rare highlights."""
     out = np.zeros((16, 16, 4), np.uint8); d = np.abs(X - 7.5) + np.abs(Y - 7.5)
     out[...] = (214, 238, 244, 46); out[d < 7] = (226, 246, 250, 62)
     lead = np.abs(d - 7.5) < .6

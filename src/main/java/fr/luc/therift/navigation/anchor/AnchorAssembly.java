@@ -17,16 +17,15 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Emporter une ancre en l'assemblant (colle et Physics Assembler) revient a la retirer : meme regle que la casser, seul
- * le proprietaire (ou un operateur en creatif) le peut. Sinon l'ancre reste au sol et le reste part sans elle.
- * <p>
- * Create et Simulated demandent « ce bloc peut-il bouger ? » sans dire qui assemble : {@code PhysicsAssembler*Mixin} le note ici. Sans
- * joueur connu (mecanisme, piston), une ancre posee au sol qui a un proprietaire ne bouge pas. Une ancre deja a bord
- * d'un vaisseau n'est pas concernee.
+ * Taking an anchor away by assembling it (glue and Physics Assembler) amounts to removing it: same rule as breaking it, only the owner
+ * (or an operator in creative) can. Otherwise the anchor stays on the ground and the rest leaves without it.
+ * <p> Create and Simulated ask "can this block move?" without saying who is assembling: {@code PhysicsAssembler*Mixin} notes it here.
+ * Without a known player (mechanism, piston), an anchor placed on the ground that has an owner does not move. An anchor already aboard
+ * a ship is not concerned.
  */
 public final class AnchorAssembly {
 
-    /** Joueur qui assemble en ce moment, et ancres laissees au sol. Fil du serveur seulement. */
+    /** Player assembling at the moment, and anchors left on the ground. Server thread only. */
     @Nullable
     private static Player assembler;
     private static final Set<AnchorRecord> LEFT = new LinkedHashSet<>();
@@ -34,14 +33,14 @@ public final class AnchorAssembly {
     private AnchorAssembly() {
     }
 
-    /** A appeler au demarrage (fil principal). */
+    /** To be called at startup (main thread). */
     public static void register() {
-        // Contraptions de Create ; le Physics Assembler a sa propre recherche (mixin PhysicsAssemblerSearchMixin).
+        // Create contraptions; the Physics Assembler has its own search (mixin PhysicsAssemblerSearchMixin).
         BlockMovementChecks.registerMovementAllowedCheck((state, level, pos) ->
                 movable(state, level, pos) ? CheckResult.PASS : CheckResult.FAIL);
     }
 
-    /** Execute l'action de l'assembleur au nom de ce joueur. */
+    /** Runs the assembler's action on behalf of this player. */
     public static void by(Player player, Runnable action) {
         if (player.level().isClientSide) {
             action.run();
@@ -61,7 +60,7 @@ public final class AnchorAssembly {
         }
     }
 
-    /** L'assemblage en cours peut-il emporter ce bloc ? */
+    /** Can the current assembly take this block away? */
     public static boolean movable(BlockState state, Level level, BlockPos pos) {
         if (level.isClientSide || !state.hasBlockEntity() || !(level.getBlockEntity(pos) instanceof AnchorHolder holder)) {
             return true;

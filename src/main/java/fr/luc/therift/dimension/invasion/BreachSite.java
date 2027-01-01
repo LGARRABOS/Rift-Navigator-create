@@ -17,25 +17,25 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Ou une breche perce le sol, et de quel cote elle regarde (Luc, 29 decembre 2026 : certaines s'ouvraient contre un mur ou dans le sol). Chaque place est
- * jugee sur les blocs du moment, dans seize directions : tout le volume du modele doit etre libre, le sol plat dessous, et la rue degagee devant la gueule.
- * La moins mauvaise est gardee s'il n'y en a pas de bonne : une attaque a toujours sa breche.
+ * Where a breach pierces the ground, and which way it faces (Luc, 29 December 2026: some opened against a wall or in the ground). Each place is judged on
+ * the blocks of the moment, in sixteen directions: the whole volume of the model must be free, the ground flat beneath, and the street clear in front of
+ * the maw. The least bad one is kept if there is no good one: an attack always has its breach.
  */
 record BreachSite(Vec3 floor, float yaw, double flaw) {
-    /** Emprise du modele : demi-largeur, demi-profondeur, recul de son milieu, hauteur. */
+    /** Bounds of the model: half-width, half-depth, setback of its middle, height. */
     private static final double WIDE = 3.7, DEEP = 3.2, BACK = 1.1;
     private static final int TALL = 8;
-    /** Ce qu'elle doit voir de libre devant elle, en blocs. */
+    /** What it must see clear in front of it, in blocks. */
     private static final int AHEAD = 14, CLEAR = 9;
     private static final int TURNS = 16, SAMPLES = 220, REACH = 16;
     private static final double APART = 9, ALIKE = 1.2;
-    /** Assez de bonnes places vues : inutile de chercher plus. */
+    /** Enough good places seen: no need to look further. */
     private static final int ENOUGH = 6;
 
     /**
-     * @param places cases ou se tenir a pied
-     * @param route  vers ou l'on part de cette case, ou null
-     * @param taken  breches deja la
+     * @param places cells where one can stand
+     * @param route  where one heads from this cell, or null
+     * @param taken  breaches already there
      */
     @Nullable
     static BreachSite find(ServerLevel level, List<BlockPos> places, Function<BlockPos, Vec3> route, List<Vec3> taken, RandomSource random) {
@@ -83,12 +83,12 @@ record BreachSite(Vec3 floor, float yaw, double flaw) {
         return best;
     }
 
-    /** Colonnes autour d'une place, lues une seule fois. */
+    /** Columns around a place, read only once. */
     static final class Ground {
         private static final int SIDE = 2 * REACH + 1, LOW = -6, HIGH = TALL + 2;
         private final ServerLevel level;
         private final BlockPos at;
-        /** Dessus de chaque bloc, de LOW a HIGH ; 0 = vide, 2 = liquide. */
+        /** Top of each block, from LOW to HIGH; 0 = empty, 2 = liquid. */
         private final float[][] columns = new float[SIDE * SIDE][];
 
         Ground(ServerLevel level, BlockPos at) {
@@ -119,7 +119,7 @@ record BreachSite(Vec3 floor, float yaw, double flaw) {
             return columns[key];
         }
 
-        /** Sol de la colonne a cette hauteur environ ; -9 : trou ou liquide. */
+        /** Ground of the column at about this height; -9: hole or liquid. */
         double floor(int x, int z) {
             return floor(x, z, 0);
         }
@@ -135,7 +135,7 @@ record BreachSite(Vec3 floor, float yaw, double flaw) {
             return -9;
         }
 
-        /** Blocs que le modele traverserait, et sol trop haut ou trop bas sous lui. */
+        /** Blocks the model would go through, and ground too high or too low beneath it. */
         double body(double base, double fx, double fz) {
             double flaw = 0;
             for (int x = -5; x <= 5; x++) {
@@ -156,7 +156,7 @@ record BreachSite(Vec3 floor, float yaw, double flaw) {
             return flaw;
         }
 
-        /** Longueur de rue libre devant la gueule, sur trois blocs de large, une marche a la fois ; plus haute pres d'elle, pour qu'on la voie. */
+        /** Length of clear street in front of the maw, three blocks wide, one step at a time; higher near it, so that it is seen. */
         int ahead(double base, double fx, double fz) {
             double walk = base;
             for (int d = 1; d <= AHEAD; d++) {

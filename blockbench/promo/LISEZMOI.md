@@ -1,15 +1,15 @@
-# Visuels de promotion
+# Promotional visuals
 
-Images finies : `docs/promo`. Tout est redessiné avec les vrais modèles, textures et code du mod, donc rien n'est à retoucher à la main.
+Finished images: `docs/promo`. Everything is redrawn with the mod's real models, textures and code, so nothing has to be touched up by hand.
 
-1. `objets.js` (`node objets.js ship|a|b|c|d`) : dirigeable et îles. Se lance dans un dossier qui contient aussi les fichiers de `blockbench/faille`.
-2. `faille.js` : la faille, avec le vrai `RiftMesh` (par `blockbench/faille/apercu/Dump.java`). Faille des visuels : `node faille.js riftd 1500 2100 38 6 78 58 3 3.2` (avec la vitre brisée, sert aussi de cadre), puis `NU=1 node faille.js rift_nu ...` avec les mêmes nombres (sans vitre), et `NU=1 MONDE=1 node faille.js rift_monde ...` (sans vitre, ouverte sur le monde normal : celle des images).
-3. `elem.py` (`python3 elem.py profil|troisq|saut|face|logo`) : baleine et logo texte. Lui et les précédents écrivent dans `sp/`.
-4. `visuels.py <nom> ...` : compose les images dans `out/` ; les noms sont dans la table `F`. `compo.py` : fond, lueurs, placement.
+1. `objets.js` (`node objets.js ship|a|b|c|d`): airship and islands. Run it in a folder that also contains the files of `blockbench/faille`.
+2. `faille.js`: the rift, with the real `RiftMesh` (through `blockbench/faille/apercu/Dump.java`). Rift of the visuals: `node faille.js riftd 1500 2100 38 6 78 58 3 3.2` (with the broken glass, also used as the frame), then `NU=1 node faille.js rift_nu ...` with the same numbers (without glass), and `NU=1 MONDE=1 node faille.js rift_monde ...` (without glass, open onto the normal world: the one in the images).
+3. `elem.py` (`python3 elem.py profil|troisq|saut|face|logo`): whale and text logo. This one and the previous ones write into `sp/`.
+4. `visuels.py <name> ...`: composes the images into `out/`; the names are in the table `F`. `compo.py`: background, glows, placement.
 
-Les chemins des fichiers .js (dépôt, textures de Minecraft et de Create, liste des bibliothèques Java `cp.txt`) sont à adapter. Il faut numpy et Pillow.
-Si la faille change : relancer `faille.js` puis `visuels.py`.
+The paths of the .js files (repository, Minecraft and Create textures, list of the Java libraries `cp.txt`) have to be adapted. numpy and Pillow are needed.
+If the rift changes: run `faille.js` again, then `visuels.py`.
 
-## Écran des succès (`succes/`)
+## Advancements screen (`succes/`)
 
-`reels.js` découpe le temple, le village, les récifs et la forêt dans leurs vrais blocs (`reel.js` lit les tuiles de l'île de départ, `mca.js` un monde sauvegardé, `decoupe.js` taille l'île) ; `iles.js` ne dessine plus que l'île inconnue ; `prev.py` les compose, `textures.py <dépôt>` écrit les images du jeu dans `textures/gui/journey`. `ecran.py` : la maquette. Mêmes fichiers voisins que pour les visuels. Après une retouche du temple ou du village : `node reels.js temple village`, `prev.py`, `textures.py`.
+`reels.js` cuts the temple, the village, the reefs and the forest out of their real blocks (`reel.js` reads the tiles of the starting island, `mca.js` a saved world, `decoupe.js` shapes the island); `iles.js` now only draws the unknown island; `prev.py` composes them, `textures.py <repository>` writes the game's images into `textures/gui/journey`. `ecran.py`: the mock-up. Same neighbouring files as for the visuals. After a touch-up of the temple or the village: `node reels.js temple village`, `prev.py`, `textures.py`.

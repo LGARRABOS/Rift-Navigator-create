@@ -22,12 +22,15 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Rayon de l'emetteur : un trait droit et lumineux qui jaillit de sa face avant, de plus en plus long et epais
- * pendant la charge, puis tendu jusqu'au plan de la faille quand elle s'ouvre.
+ * Beam of the emitter: a straight, glowing line shooting from its front face, longer and thicker as charging goes on,
+ * then stretched to the plane of the rift when it opens.
  */
 public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlockEntity> {
 
-    /** Cristal seul (modele additionnel), face avant au nord ; le blockstate pointe vers le cadre sans cristal. */
+    /**
+     * Crystal alone (additional model), front face to the north; the blockstate points to the frame without the
+     * crystal.
+     */
     public static final ModelResourceLocation CRYSTAL = ModelResourceLocation.standalone(
             ResourceLocation.fromNamespaceAndPath(TheRift.MOD_ID, "block/rift_emitter_crystal"));
     public static final ModelResourceLocation CRYSTAL_T2 = ModelResourceLocation.standalone(
@@ -50,14 +53,14 @@ public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlock
         final float progress = rift ? 1f : active ? emitter.shownProgress(partialTick) : 0f;
         final Direction facing = emitter.facing();
         final float time = emitter.getLevel().getGameTime() + partialTick;
-        // Cristal : immobile au repos, tourne de plus en plus vite pendant la charge, a pleine lumiere.
+        // Crystal: still at rest, turns faster and faster while charging, at full light.
         final float speed = active ? 3f + 33f * progress : 0f;
         renderCrystal(emitter, facing, emitter.advanceCrystal(time, speed), pose, buffers,
                 active ? LightTexture.FULL_BRIGHT : light, overlay);
         if (!active) {
             return;
         }
-        // Sifflement du rayon, qui monte avec la charge (appele a chaque image : LoopSounds ne garde qu'une instance).
+        // Whistling of the beam, rising with the charge (called every frame: LoopSounds keeps only one instance).
         fr.luc.therift.dimension.client.LoopSounds.keep(emitter, fr.luc.therift.navigation.content.RiftSounds.EMITTER_BEAM.get(),
                 net.minecraft.sounds.SoundSource.BLOCKS,
                 dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(emitter.getLevel(),
@@ -67,7 +70,7 @@ public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlock
         final Vec3 side1 = facing.getAxis() == Direction.Axis.Y ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         final Vec3 side2 = dir.cross(side1);
         final double length = rift ? emitter.beamLength() : 3.0 + 9.0 * progress;
-        // Leger scintillement du rayon.
+        // Slight flicker of the beam.
         final float flicker = 0.85f + 0.15f * (float) Math.sin(time * 1.7 + emitter.getBlockPos().asLong());
         final float core = (0.03f + 0.03f * progress) * flicker;
         final float halo = (0.08f + 0.10f * progress) * flicker;
@@ -80,8 +83,8 @@ public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlock
         final Vec3 start = new Vec3(0.5, 0.5, 0.5).add(dir.scale(0.5));
         final Vec3 end = start.add(dir.scale(length));
         final float alpha = 0.55f + 0.45f * progress;
-        // Coeur presque blanc, halo de la couleur de la faille, les deux repasses dans la lueur.
-        // Un tampon a la fois : demander le second termine le premier (sinon « Not building! »).
+        // Almost white core, halo in the colour of the rift, both drawn again in the glow. One buffer at a time:
+        // requesting the second ends the first (otherwise "Not building!").
         final VertexConsumer glow = buffers.getBuffer(RiftRenderTypes.GLOW);
         segment(glow, matrix, start, end, side1, side2, core, r + (1 - r) * 0.8f, g + (1 - g) * 0.8f,
                 b + (1 - b) * 0.8f, alpha);
@@ -99,7 +102,7 @@ public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlock
             default -> CRYSTAL;
         });
         pose.pushPose();
-        // Meme orientation que le blockstate (y puis x, sens inverse comme BlockModelRotation).
+        // Same orientation as the blockstate (y then x, opposite direction like BlockModelRotation).
         final int y = switch (facing) {
             case EAST -> 90;
             case SOUTH -> 180;
@@ -111,7 +114,7 @@ public class EmitterBeamRenderer implements BlockEntityRenderer<RiftEmitterBlock
         pose.mulPose(Axis.YP.rotationDegrees(-y));
         pose.mulPose(Axis.XP.rotationDegrees(-x));
         pose.translate(-0.5, -0.5, -0.5);
-        // Rotation autour de l'axe avant (z du modele), pivot au centre du cristal.
+        // Rotation around the front axis (z of the model), pivot at the centre of the crystal.
         pose.translate(0.5, 0.5, 0.25);
         pose.mulPose(Axis.ZP.rotationDegrees(angle));
         pose.translate(-0.5, -0.5, -0.25);

@@ -17,17 +17,16 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Cendre de la foret petrifiee (demande de Luc du 27 decembre 2026 : un effet de dunes avec les couches de cendre). Le relief des
- * dunes vient de {@link GiantTerrain} ; ici, une fois tout pose, les couches adoucissent chaque marche du sol, huit epaisseurs par
- * bloc, et la cendre s'entasse contre les troncs, les ruines et les arches, avec une trainee sous le vent.
- * <p>
- * Le sol est lu dans la carte de hauteur d'avant les elements ({@code OCEAN_FLOOR_WG}), la meme quel que soit l'ordre des
- * tronçons : aucune couture. Les tas debordent chez les voisins et ne font qu'ajouter de la cendre.
+ * Ash of the petrified forest (asked by Luc on 27 December 2026: a dune effect with the ash layers). The relief of the dunes comes
+ * from {@link GiantTerrain}; here, once everything is placed, the layers soften each step of the ground, eight thicknesses per
+ * block, and the ash piles up against trunks, ruins and arches, with a trail downwind.
+ * <p> The ground is read from the height map from before the features ({@code OCEAN_FLOOR_WG}), the same whatever the order of the
+ * chunks: no seam. The piles spill over to the neighbours and only ever add ash.
  */
 public final class AshDunesFeature extends Feature<NoneFeatureConfiguration> {
-    /** Portee du lissage et des tas ; toutes les lectures restent dans les tronçons voisins. */
+    /** Reach of the smoothing and of the piles; all reads stay in the neighbouring chunks. */
     private static final int SMOOTH = 4, DRIFT = 6;
-    /** Trois troncs cote a cote n'enterrent pas la foret : 2 blocs de cendre ajoutee au plus. */
+    /** Three trunks side by side do not bury the forest: 2 blocks of added ash at most. */
     private static final int MOST = 16;
     private static final int EDGE = DRIFT * 2 + SMOOTH, SIDE = 16 + EDGE * 2;
     private static final int NO_GROUND = Integer.MIN_VALUE;
@@ -66,7 +65,7 @@ public final class AshDunesFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 final int x = x0 + i, z = z0 + j;
                 final DungeonSite site = DungeonSite.around(x, z);
-                // l'entree du donjon, au pied de l'arbre, reste degagee
+                // the dungeon entrance, at the foot of the tree, stays clear
                 final double calm = site == null ? 1.0 : Mth.clamp((site.hillDistance(x, z) - 16) / 24.0, 0.0, 1.0);
                 final double amount = calm * (slope(ground, i, j) + 0.5 * GiantTerrain.ashCover(x, z) + drift);
                 final int layers = Math.min(MOST, (int) Math.round(amount * 8));
@@ -81,8 +80,8 @@ public final class AshDunesFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /**
-     * Hauteur (0 a 3) de ce qui se dresse sur le sol de chaque colonne. Au passage, retire la cendre versee par un tronçon voisin la ou
-     * une mare a ete creusee depuis : elle flotterait.
+     * Height (0 to 3) of what stands on the ground of each column. Along the way, removes the ash poured by a neighbouring chunk where
+     * a pool has been dug since: it would float.
      */
     private static byte[] obstacles(WorldGenLevel level, int[] ground, int x0, int z0, Block ash, Block layer,
                                     BlockPos.MutableBlockPos pos) {
@@ -111,7 +110,9 @@ public final class AshDunesFeature extends Feature<NoneFeatureConfiguration> {
         return out;
     }
 
-    /** Ecart entre le sol en marches et la pente moyenne autour (blocs) ; les falaises proches comptent peu. */
+    /**
+     * Difference between the stepped ground and the average slope around it (blocks); nearby cliffs count for little.
+     */
     private static double slope(int[] ground, int i, int j) {
         final int g = ground[i * SIDE + j];
         double sum = 0, weights = 0;
@@ -126,7 +127,7 @@ public final class AshDunesFeature extends Feature<NoneFeatureConfiguration> {
         return sum / weights;
     }
 
-    /** Tas contre l'obstacle le plus fort : plus haut face au vent, plus long derriere. */
+    /** Pile against the strongest obstacle: higher facing the wind, longer behind. */
     private static double drift(byte[] obstacles, int i, int j) {
         double best = 0;
         for (int a = -DRIFT; a <= DRIFT; a++) {
@@ -136,7 +137,7 @@ public final class AshDunesFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 final double d = Math.sqrt(a * a + b * b);
-                // part de la colonne placee derriere l'obstacle, dans le sens du vent
+                // share of the column placed behind the obstacle, in the direction of the wind
                 final double lee = Math.max(0, -(a * GiantTerrain.WIND_X + b * GiantTerrain.WIND_Z) / d);
                 final double reach = 4.0 + 2.6 * lee;
                 if (d < reach) {
@@ -158,7 +159,7 @@ public final class AshDunesFeature extends Feature<NoneFeatureConfiguration> {
                 return left < layers;
             }
             if (plant) {
-                // la plante reste dans son creux, ou monte d'un bloc avec la cendre
+                // the plant stays in its hollow, or goes up a block with the ash
                 if (left < 4 || !level.isEmptyBlock(pos.above())) {
                     return left < layers;
                 }

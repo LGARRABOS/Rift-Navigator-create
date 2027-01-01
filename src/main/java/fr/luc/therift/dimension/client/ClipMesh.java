@@ -27,14 +27,14 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Un {@code .bbmodel} anime, hors des modeles de Minecraft : {@code meshes/<nom>.json} et {@code animations/block/<nom>.json}, textures
- * {@code entity/<nom>} et {@code entity/<nom>_glow}. Plusieurs clips s'additionnent. Tout se relit par F3+T.
+ * An animated {@code .bbmodel}, outside Minecraft's models: {@code meshes/<name>.json} and {@code animations/block/<name>.json},
+ * textures {@code entity/<name>} and {@code entity/<name>_glow}. Several clips add up. Everything reloads with F3+T.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 final class ClipMesh {
     private static final List<ClipMesh> ALL = new ArrayList<>();
 
-    /** Un clip et son moment, en secondes. */
+    /** A clip and its time, in seconds. */
     record Play(String clip, float time) {
     }
 
@@ -84,7 +84,7 @@ final class ClipMesh {
         return new Vector3f(row.get(0).getAsFloat(), row.get(1).getAsFloat(), row.get(2).getAsFloat());
     }
 
-    /** Ordre de Blockbench : z, puis y, puis x. */
+    /** Blockbench's order: z, then y, then x. */
     private static Quaternionf turn(float x, float y, float z) {
         return new Quaternionf().rotationZYX(z * Mth.DEG_TO_RAD, y * Mth.DEG_TO_RAD, x * Mth.DEG_TO_RAD);
     }
@@ -93,7 +93,7 @@ final class ClipMesh {
         final Vector3f a = vector(cube, "from").div(16), b = vector(cube, "to").div(16), origin = vector(cube, "origin").div(16), angles = vector(cube, "rotation");
         final Quaternionf turn = turn(angles.x, angles.y, angles.z);
         for (var face : cube.getAsJsonObject("faces").entrySet()) {
-            // coins : haut gauche, bas gauche, bas droit, haut droit, vus de dehors
+            // corners: top left, bottom left, bottom right, top right, seen from outside
             final float[] c = switch (face.getKey()) {
                 case "north" -> new float[]{b.x, b.y, a.z, b.x, a.y, a.z, a.x, a.y, a.z, a.x, b.y, a.z};
                 case "south" -> new float[]{a.x, b.y, b.z, a.x, a.y, b.z, b.x, a.y, b.z, b.x, b.y, b.z};
@@ -122,7 +122,10 @@ final class ClipMesh {
         }
     }
 
-    /** Repere d'un os au dernier dessin, pivot a l'origine, un bloc par unite ; {@code null} s'il n'existe pas. */
+    /**
+     * Coordinates of a bone at the last draw, pivot at the origin, one block per unit; {@code null} if it does not
+     * exist.
+     */
     @Nullable
     PoseStack.Pose bone(PoseStack.Pose[] poses, String bone) {
         for (int i = 0; i < poses.length; i++) {
@@ -137,8 +140,8 @@ final class ClipMesh {
     }
 
     /**
-     * @param shine force de la lueur, de 0 a 1
-     * @return repere de chaque os, pour {@link #bone}
+     * @param shine strength of the glow, from 0 to 1
+     * @return coordinates of each bone, for {@link #bone}
      */
     PoseStack.Pose[] draw(PoseStack pose, MultiBufferSource buffers, int light, float shine, Play... plays) {
         if (bones == null) {

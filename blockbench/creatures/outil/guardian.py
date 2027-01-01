@@ -1,17 +1,17 @@
-"""Gardien sylvestre v2 (boss du donjon de la forêt pétrifiée) et racine pétrifiée, avec leurs animations.
+"""Sylvan Guardian v2 (boss of the petrified forest dungeon) and petrified root, with their animations.
 
-Demande de Luc (24 décembre 2026, via le fil des donjons) : environ 9 blocs de haut couronne comprise, cœur qui se
-découvre (os de l'écorce séparé), animations dans le .bbmodel.
+Asked by Luc (24 December 2026, through the dungeons thread): about 9 blocks high including the crown, heart that
+is uncovered (separate bark bones), animations in the .bbmodel.
 
-    python3 guardian.py [dossier]      (par défaut ../ : blockbench/creatures/)
+    python3 guardian.py [folder]      (default ../: blockbench/creatures/)
 
-Écrit sylvan_guardian.bbmodel, petrified_root_spike.bbmodel, textures/*.png (+ _glow), *.animations.json
-(les mêmes images clés sous une forme simple), renders/ et planche_gardien_v2.png.
+Writes sylvan_guardian.bbmodel, petrified_root_spike.bbmodel, textures/*.png (+ _glow), *.animations.json
+(the same keyframes in a simple form), renders/ and planche_gardien_v2.png.
 
-Conventions des animations : celles de Blockbench (comme GeckoLib et l'export Java de Blockbench) :
-rotation en degrés, X positif = l'os bascule vers l'avant / le bas, Y positif = tourne vers la gauche de la créature,
-Z positif = penche vers la droite de la créature ; position en pixels, Y vers le haut. En interne, ce fichier écrit les
-poses en convention mathématique (main droite) et les convertit à l'export (X et Y de rotation, X de position inversés).
+Animation conventions: those of Blockbench (like GeckoLib and Blockbench's Java export):
+rotation in degrees, X positive = the bone tips forward / down, Y positive = turns to the creature's left,
+Z positive = leans to the creature's right; position in pixels, Y up. Internally, this file writes the
+poses in mathematical convention (right hand) and converts them on export (X and Y of rotation, X of position inverted).
 """
 import json, math, os, random, sys
 import numpy as np
@@ -25,9 +25,9 @@ MOSS = (70, 130, 80); MOSSL = (104, 160, 104); LICHEN = (170, 190, 160)
 CYAN = (130, 230, 255); CYANL = (215, 248, 255); LEAF = (196, 236, 240); LEAFD = (150, 205, 215)
 
 
-# --------------------------------------------------------------------------- peinture
+# --------------------------------------------------------------------------- painting
 class Painter:
-    """Décors peints d'une face (rectangles de bbent) : grain d'écorce, fissures, mousse, lichen, veines."""
+    """Painted patterns of a face (bbent rectangles): bark grain, cracks, moss, lichen, veins."""
 
     def __init__(self, seed):
         self.r = random.Random(seed)
@@ -77,15 +77,15 @@ class Painter:
 
 
 def faces_paint(p, size, veins=(0, 0, 0), moss=(2, 1, 4), top_moss=True):
-    """Peinture des 5 faces visibles d'un cube : veins/moss = (avant, côtés, dessus)."""
+    """Painting of the 5 visible faces of a cube: veins/moss = (front, sides, top)."""
     w, h, d = size
     return {"north": p.bark(w, h, veins[0], moss[0]), "south": p.bark(w, h, 0, moss[0]),
             "east": p.bark(d, h, veins[1], moss[1]), "west": p.bark(d, h, veins[1], moss[1]),
             "up": p.moss(w, d, moss[2] * 2, False) + p.lichen(w, d, 4) if top_moss else p.bark(w, d)}
 
 
-# --------------------------------------------------------------------------- gardien
-# têtes sans visage (retour de Luc du 24 décembre 2026 : les yeux faisaient trop humain)
+# --------------------------------------------------------------------------- guardian
+# heads without a face (Luc's feedback of 24 December 2026: the eyes looked too human)
 FACES = {
     "slit": {"title": "A · Fente", "light": [(-7, 87, 14, 2)], "core": [(-2, 87.5, 4, 1)]},
     "cracks": {"title": "B · Fissures de cristal",
@@ -107,7 +107,7 @@ def guardian(style="cracks"):
               paint=faces_paint(p, (44, 30, 26), veins=(5, 2, 0), moss=(5, 3, 0)))
     body.cube((-24, 72, -14), (48, 8, 28), STL, name="mantle", var=0.06, speck=(STD, 0.1),
               paint={**faces_paint(p, (48, 8, 28), moss=(4, 2, 10)), "north": p.bark(48, 8, 0, 3) + p.moss(48, 8, 6, True)})
-    # cadre d'écorce autour du cœur
+    # bark frame around the heart
     for name, f, s in (("heart_rim_top", (-9, 70, -17), (18, 3, 4)), ("heart_rim_bottom", (-9, 51, -17), (18, 3, 4)),
                        ("heart_rim_left", (7, 54, -17), (2, 16, 4)), ("heart_rim_right", (-9, 54, -17), (2, 16, 4))):
         body.cube(f, s, BARK, name=name, var=0.06, speck=(STD, 0.1), paint={"north": p.cracks(s[0], s[1], 1)})
@@ -122,7 +122,7 @@ def guardian(style="cracks"):
         door.cube((x0, 54, -19), (7, 16, 2), BARK, name="bark_plate", var=0.12, speck=(STD, 0.1),
                   paint={"north": p.grain(7, 16, 3) + p.cracks(7, 16, 2) + p.moss(7, 16, 2) +
                          ([(6 if s > 0 else 0, 0, 1, 16, (56, 50, 64))])})
-    # tête
+    # head
     head = body.bone("head", (0, 80, -2))
     lights = FACES[style]["light"]
     face = [(10 - (x + w), 98 - (y + h), w, h, (20, 16, 28)) for (x, y, w, h) in lights]
@@ -132,7 +132,7 @@ def guardian(style="cracks"):
                      "up": p.moss(20, 18, 10) + p.lichen(20, 18, 6)})
     for i, (f, sz) in enumerate(FACES[style].get("rim", [])):
         head.cube(f, sz, BARK, name=f"face_rim_{i + 1}", var=0.1, paint={"north": p.moss(sz[0], sz[1], 1)})
-    # lumière de la tête : éteinte (échelle 0) pendant le sommeil, allumée au réveil
+    # light of the head: off (scale 0) during sleep, lit on waking
     light = head.bone("head_light", (0, 88, -13))
     for (x, y, w, h) in lights:
         light.cube((x, y, -14.4), (w, h, 0.4), CYAN, name="light", glow=True, grad=CYANL)
@@ -152,9 +152,9 @@ def guardian(style="cracks"):
         tw.cube((-4, 98 + L * 0.55 + 11, -8), (8, 4, 6), LEAF, name="foliage", var=0.08, speck=(LEAFD, 0.3))
         br.cube((-5, 98 + L - 2, -9), (10, 4, 8), LEAF, name="foliage", var=0.08, speck=(LEAFD, 0.3))
         br.cube((-3, 98 + L + 2, -7), (6, 2, 4), LEAF, name="foliage_top", var=0.08, speck=(LEAFD, 0.3))
-    # bras (gauche = +X)
+    # arms (left = +X)
     for side, s in (("left", 1), ("right", -1)):
-        def X(a, w):   # x d'un cube décrit pour le bras gauche, miroir pour le droit
+        def X(a, w):   # x of a cube described for the left arm, mirrored for the right one
             return a if s > 0 else -(a + w)
         arm = body.bone("arm_" + side, (30 * s, 74, 0), (0, 0, 6 * s))
         arm.cube((X(21, 18), 66, -11), (18, 12, 22), STL, name="shoulder", var=0.06, speck=(STD, 0.1),
@@ -170,7 +170,7 @@ def guardian(style="cracks"):
         for c in range(4):
             fist.cube((X(22 + c * 4.5, 3), 3, -11), (3, 7, 4), (70, 64, 78), name="claw",
                       paint={"north": [(0, 6, 3, 1, CYAN, True)], "south": [(0, 6, 3, 1, CYAN, True)]})
-    # jambes
+    # legs
     for side, s in (("left", 1), ("right", -1)):
         def X(a, w):
             return a if s > 0 else -(a + w)
@@ -226,10 +226,10 @@ def idle_pose():
 
 
 def anim_defs():
-    """Animations du gardien, en convention mathématique (voir l'en-tête). Os : root, body, head, crown, branch_N,
-    heart, heart_bark (enfants heart_bark_left/right), arm_*, forearm_*, fist_*, leg_*, shin_*, debris."""
+    """Animations of the guardian, in mathematical convention (see the header). Bones: root, body, head, crown, branch_N,
+    heart, heart_bark (children heart_bark_left/right), arm_*, forearm_*, fist_*, leg_*, shin_*, debris."""
     A = {}
-    # ---- idle : respiration lente, branches qui ondulent
+    # ---- idle: slow breathing, swaying branches
     A["idle"] = dict(length=4.0, loop="loop", tracks={
         "body": {"pos": [K(0), K(2, 0, -0.8, 0), K(4)], "rot": [K(0), K(2, -1.5, 0, 0), K(4)]},
         "head": {"rot": [K(0), K(1.5, -2, 3, 0), K(3, 1, -3, 0), K(4)]},
@@ -238,7 +238,7 @@ def anim_defs():
         "crown": {"rot": [K(0), K(2, 0, 0, 2), K(4)]},
         "debris": {"pos": [K(0), K(2, 0, 2, 0), K(4)], "rot": [K(0), K(4, 0, -90, 0)]},
     })
-    # ---- walk : pas lourds
+    # ---- walk: heavy steps
     A["walk"] = dict(length=2.0, loop="loop", tracks={
         "leg_left": {"rot": [K(0, 22), K(1, -22), K(2, 22)]},
         "leg_right": {"rot": [K(0, -22), K(1, 22), K(2, -22)]},
@@ -265,7 +265,7 @@ def anim_defs():
         for b, ch in (extra or {}).items():
             tr.setdefault(b, {}).update(ch)
         return tr
-    # ---- sleep : assis avant le combat
+    # ---- sleep: sitting before the fight
     A["sleep"] = dict(length=6.0, loop="loop", tracks=hold(SIT, 0, 6, {
         "head_light": {"scale": [K(0, 0, 0, 0), K(6, 0, 0, 0)]},
         "body": {"pos": [K(0, 0, -17, 0), K(3, 0, -17.8, 0), K(6, 0, -17, 0)], "rot": [K(0, -12), K(3, -14), K(6, -12)]},
@@ -285,7 +285,7 @@ def anim_defs():
                 out[b][c].sort(key=lambda k: k[0])
         return out
     ZERO = {b: {c: (0, 0, 0) for c in ch} for b, ch in SIT.items()}
-    # ---- wake : se lève (3 s)
+    # ---- wake: stands up (3 s)
     A["wake"] = dict(length=3.0, loop="once", tracks=merge(
         blend(0, SIT), blend(0.4, SIT), blend(1.4, SIT, 0.5), blend(2.2, ZERO), blend(3.0, ZERO),
         {"head_light": {"scale": [K(0, 0, 0, 0), K(1.1, 0, 0, 0), K(1.35, 1, 1, 1), K(1.5, 0.3, 0.3, 0.3), K(1.65, 1, 1, 1), K(3.0, 1, 1, 1)]},
@@ -293,7 +293,7 @@ def anim_defs():
          "arm_left": {"rot": [K(2.2, 0, 0, 0), K(2.5, 10, 0, 30), K(3.0, 0, 0, 0)]},
          "arm_right": {"rot": [K(2.2, 0, 0, 0), K(2.5, 10, 0, -30), K(3.0, 0, 0, 0)]},
          "crown": {"rot": [K(2.2), K(2.4, 0, 0, 6), K(2.6, 0, 0, -6), K(3.0)]}}))
-    # ---- slam : deux poings au sol, contact à 1,1 s, 2 s
+    # ---- slam: both fists on the ground, contact at 1.1 s, 2 s
     A["slam"] = dict(length=2.0, loop="once", tracks={
         "arm_left": {"rot": [K(0), K(0.85, 170, 0, -10), K(1.0, 90, 0, -4), K(1.1, 62, 0, 0), K(1.5, 62, 0, 0), K(2.0)]},
         "arm_right": {"rot": [K(0), K(0.85, 170, 0, 10), K(1.0, 90, 0, 4), K(1.1, 62, 0, 0), K(1.5, 62, 0, 0), K(2.0)]},
@@ -309,7 +309,7 @@ def anim_defs():
         "crown": {"rot": [K(1.05), K(1.15, -10, 0, 0), K(1.3, 5, 0, 0), K(1.5)]},
         "debris": {"pos": [K(1.05), K(1.2, 0, 8, 0), K(2.0)]},
     })
-    # ---- sweep : balayage du bras droit, devant le corps à 1 s, 1,8 s
+    # ---- sweep: sweep of the right arm, in front of the body at 1 s, 1.8 s
     A["sweep"] = dict(length=1.8, loop="once", tracks={
         "arm_right": {"rot": [K(0), K(0.75, 20, 40, -75), K(1.0, 70, -20, -80), K(1.25, 60, -90, -60), K(1.8)]},
         "forearm_right": {"rot": [K(0), K(0.75, 15), K(1.0, 0), K(1.8)]},
@@ -319,7 +319,7 @@ def anim_defs():
         "leg_left": {"rot": [K(0), K(0.75, -12), K(1.25, 10), K(1.8)]},
         "leg_right": {"rot": [K(0), K(0.75, 12), K(1.25, -10), K(1.8)]},
     })
-    # ---- roots : mains plantées dans le sol à 0,5 s, 2,5 s
+    # ---- roots: hands planted in the ground at 0.5 s, 2.5 s
     A["roots"] = dict(length=2.5, loop="once", tracks={
         "body": {"rot": [K(0), K(0.4, -34), K(2.0, -34), K(2.5)], "pos": [K(0), K(0.4, 0, -12, -2), K(2.0, 0, -12, -2), K(2.5)]},
         "arm_left": {"rot": [K(0), K(0.4, 58, 0, -4), K(0.5, 64, 0, -4), K(2.0, 64, 0, -4), K(2.5)]},
@@ -342,7 +342,7 @@ def anim_defs():
              "heart_bark_left": {"rot": (0, -105, 0)}, "heart_bark_right": {"rot": (0, 105, 0)},
              "crown": {"rot": (-14, 0, 0)}, "branch_1": {"rot": (0, 0, -10)}, "branch_4": {"rot": (0, 0, 10)},
              "debris": {"pos": (0, -36, 0)}}
-    # ---- exhausted : à genoux, cœur ouvert (boucle)
+    # ---- exhausted: on its knees, heart open (loop)
     A["exhausted"] = dict(length=5.0, loop="loop", tracks=hold(KNEEL, 0, 5, {
         "body": {"pos": [K(0, 0, -18, -2), K(2.5, 0, -19.5, -2), K(5, 0, -18, -2)], "rot": [K(0, -16), K(2.5, -19), K(5, -16)]},
         "heart": {"scale": [K(0, 1, 1, 1), K(0.4, 1.18, 1.18, 1.18), K(0.8, 1, 1, 1), K(1.25, 1, 1, 1), K(1.65, 1.18, 1.18, 1.18),
@@ -360,7 +360,7 @@ def anim_defs():
         "crown": {"rot": [K(0.4)] + [K(0.5 + i * 0.1, 0, 0, 5 if i % 2 else -5) for i in range(10)] + [K(1.6)]},
         "debris": {"pos": [K(0), K(0.5, 0, 10, 0), K(1.5, 0, 10, 0), K(2.0)]},
     })
-    # ---- charge : course tête baissée (boucle)
+    # ---- charge: running head down (loop)
     A["charge"] = dict(length=1.0, loop="loop", tracks={
         "body": {"rot": [K(0, -28, 0, 0), K(1, -28, 0, 0)], "pos": [K(0, 0, -3, -4), K(0.25, 0, -6, -4), K(0.5, 0, -3, -4),
                                                                    K(0.75, 0, -6, -4), K(1, 0, -3, -4)]},
@@ -374,7 +374,7 @@ def anim_defs():
         "heart_bark_left": {"rot": [K(0, 0, -105, 0), K(1, 0, -105, 0)]},
         "heart_bark_right": {"rot": [K(0, 0, 105, 0), K(1, 0, 105, 0)]},
     })
-    # ---- stunned : sonné après un pilier, écorce du cœur écartée (boucle 3 s)
+    # ---- stunned: dazed after a pillar, bark of the heart spread apart (3 s loop)
     A["stunned"] = dict(length=3.0, loop="loop", tracks={
         "body": {"rot": [K(0, -8, 0, 6), K(1.5, -10, 0, -6), K(3, -8, 0, 6)], "pos": [K(0, 0, -4, 0), K(1.5, 0, -5, 0), K(3, 0, -4, 0)]},
         "head": {"rot": [K(0, -18, 10, 8), K(0.75, -22, 0, -4), K(1.5, -18, -10, -8), K(2.25, -22, 0, 4), K(3, -18, 10, 8)]},
@@ -388,7 +388,7 @@ def anim_defs():
         "heart_bark_left": {"rot": [K(0, 0, -105, 0), K(3, 0, -105, 0)]},
         "heart_bark_right": {"rot": [K(0, 0, 105, 0), K(3, 0, 105, 0)]},
     })
-    # ---- death (4 s) : chancelle, tombe à genoux, s'effondre en avant
+    # ---- death (4 s): staggers, falls to its knees, collapses forward
     A["death"] = dict(length=4.0, loop="hold", tracks=merge(
         {"head": {"rot": [K(0), K(0.8, 30), K(1.8, -24), K(3.2, -10), K(4.0, -10)]},
          "body": {"rot": [K(0), K(0.8, 12), K(1.8, -16), K(4.0, -16)],
@@ -411,7 +411,7 @@ def anim_defs():
 
 
 def spike_anims():
-    """rise (1,5 s) : sortie en 0,2 s, tenue, puis rentrée."""
+    """rise (1.5 s): out in 0.2 s, held, then back in."""
     return {"rise": dict(length=1.5, loop="once", tracks={
         "spike": {"pos": [K(0, 0, -34, 0), K(0.2, 0, 3, 0), K(0.3, 0, -1, 0), K(0.4), K(1.0), K(1.1, 0, 2, 0), K(1.5, 0, -34, 0)],
                   "rot": [K(0, 0, -40, 0), K(0.2, 4, 0, -3), K(0.4), K(1.1), K(1.5, 0, 40, 0)]},
@@ -420,7 +420,7 @@ def spike_anims():
         "base": {"scale": [K(0, 0.4, 0.4, 0.4), K(0.15, 1.15, 1.15, 1.15), K(0.3, 1, 1, 1), K(1.2, 1, 1, 1), K(1.5, 0.4, 0.4, 0.4)]}})}
 
 
-# --------------------------------------------------------------------------- export des animations
+# --------------------------------------------------------------------------- export of the animations
 def to_bb(channel, v):
     x, y, z = v
     if channel == "rot":
@@ -464,7 +464,7 @@ def inject(path, model, anims):
                    "pivots dans le .bbmodel ; images clés [temps s, x, y, z]", "animations": simple}, f, ensure_ascii=False, indent=1)
 
 
-# --------------------------------------------------------------------------- aperçu des poses
+# --------------------------------------------------------------------------- preview of the poses
 def sample(keys, t):
     if t <= keys[0][0]:
         return keys[0][1]
@@ -559,7 +559,7 @@ def pose_board(model, anims, picks, title, path, S=3, cols=6, yaw=35):
 
 
 def heads_board(path):
-    """Les trois têtes proposées : allumée de face, éteinte (sommeil) de face, allumée de trois quarts."""
+    """The three heads offered: lit from the front, off (sleep) from the front, lit in three-quarter view."""
     from PIL import ImageDraw
     off = {"tracks": {"head_light": {"scale": [K(0, 0, 0, 0)]}}}
     rows = []

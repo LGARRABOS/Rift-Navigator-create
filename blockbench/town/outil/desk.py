@@ -1,5 +1,5 @@
-# Premier jet de la table de la ville (town_desk.bbmodel) : plan de la ville, dirigeable et maisons miniatures, lanterne, registre. Ensuite, tout se retouche
-# dans Blockbench. Depuis la racine : python blockbench/town/outil/desk.py
+# First draft of the town table (town_desk.bbmodel): plan of the town, miniature airship and houses, lantern, ledger. Then everything is retouched
+# in Blockbench. From the root: python blockbench/town/outil/desk.py
 import sys
 from pathlib import Path
 from PIL import Image
@@ -8,7 +8,7 @@ from model import TEX, Model  # noqa: E402
 
 
 def plan():
-    """Le plan : l'ile, le dirigeable au milieu, les rues et les quartiers en taches de couleur."""
+    """The plan: the island, the airship in the middle, the streets and the quarters as patches of colour."""
     rows = ["................", ".rrrr.....rrr...", ".rggrrrrrrrggrr.", ".rgGGrgggrgGGgr.", ".rggggrgrggggggr", "..rrrrrrrrrrrrrr", ".rgggobbbbbogggr", ".rgGobBBBBBBboGr",
             ".rggobBBBBBBboGr", ".rgggobbbbbogggr", "..rrrrrrrrrrrrr.", ".rGGgrgggrgGGgr.", ".rGGgrgGgrgGGr..", "..rrrrrrrrrrr...", ".....rrr........", "................"]
     ink = {".": (222, 205, 164), "r": (150, 116, 84), "g": (196, 190, 134), "G": (142, 92, 178), "o": (108, 74, 58), "b": (236, 226, 200), "B": (228, 183, 99)}
@@ -36,7 +36,7 @@ def main():
         m.cube("table", "coin de laiton", "temple_brass_plate_0", a, b)
     face = {s: {"uv": [0, 0, 1, 1], "texture": 0} for s in ("north", "south", "east", "west")}
     m.add("plan", "plan", [1, 11, 2], [15, 11.3, 14], {**face, "up": {"uv": [0, 0, 16, 16], "texture": 0}, "down": {"uv": [0, 0, 16, 16], "texture": None}}, None, 0)
-    # le dirigeable, au milieu du plan
+    # the airship, in the middle of the plan
     m.cube("maquette", "ballon", "airship_canvas_0", [5, 12.6, 6.5], [11, 14.8, 9.5])
     m.cube("maquette", "nez", "temple_brass_plate_0", [4.3, 13, 7], [5, 14.4, 9])
     m.cube("maquette", "queue", "temple_brass_plate_0", [11, 13, 7.2], [12.2, 14.4, 8.8])

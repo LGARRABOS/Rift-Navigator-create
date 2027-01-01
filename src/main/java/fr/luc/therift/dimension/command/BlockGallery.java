@@ -26,10 +26,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code /rift blocks} (debug) : pose tous les blocs du mod devant le joueur, une rangee par famille, un bloc sur deux,
- * avec le nom de la famille en texte flottant au debut de chaque rangee (demande de Luc du 20 decembre 2026).
- * Les blocs sont lus dans le registre : un nouveau bloc apparait tout seul dans sa famille. Relancer la commande
- * retire d'abord l'ancienne galerie ; {@code /rift blocks clear} la retire seulement (demande de Luc, meme jour).
+ * {@code /rift blocks} (debug): places every block of the mod in front of the player, one row per family, one block out
+ * of two, with the family's name as floating text at the start of each row (asked by Luc on 20 December 2026). The
+ * blocks are read from the registry: a new block appears by itself in its family. Running the command again first
+ * removes the old gallery; {@code /rift blocks clear} only removes it (asked by Luc, same day).
  */
 final class BlockGallery {
     private static final String TAG = "rift_gallery";
@@ -43,7 +43,7 @@ final class BlockGallery {
     private BlockGallery() {
     }
 
-    /** Famille d'un bloc, d'apres son identifiant. L'ordre des familles est celui de la premiere rencontree. */
+    /** Family of a block, from its identifier. The families are in the order they are first met. */
     private static final Set<String> MECHANICS = Set.of("rift_cloud", "floating_crystal", "pulse_mushroom_block",
             "pulse_mushroom_stem", "drift_core");
     private static final Set<String> RIFT_CREATE = Set.of("rift_condenser", "rift_battery", "rift_crusher",
@@ -140,13 +140,13 @@ final class BlockGallery {
         Direction right = forward.getClockWise();
         BlockPos origin = BlockPos.containing(source.getPosition()).relative(forward, ROW_GAP);
         int longest = families.values().stream().mapToInt(List::size).max().orElse(0);
-        clearAll(level); // l'ancienne galerie, ou qu'elle soit (si elle est chargee)
+        clearAll(level); // the old gallery, wherever it is (if it is loaded)
         BoundingBox box = BoundingBox.fromCorners(origin.relative(forward, -1).relative(right, -2),
                 origin.relative(forward, families.size() * ROW_GAP - 1).relative(right, longest * SPACING).above(2));
         String boxTag = String.format(java.util.Locale.ROOT, "%s_%d_%d_%d_%d_%d_%d", BOX_TAG, box.minX(), box.minY(),
                 box.minZ(), box.maxX(), box.maxY(), box.maxZ());
 
-        // Place nette : air sur toute la zone, sur 3 blocs de haut.
+        // Clean slate: air over the whole area, 3 blocks high.
         for (int r = -1; r < families.size() * ROW_GAP; r++) {
             for (int i = -2; i < longest * SPACING + 1; i++) {
                 for (int dy = 0; dy < 3; dy++) {
@@ -168,17 +168,17 @@ final class BlockGallery {
             for (Block block : entry.getValue()) {
                 BlockPos pos = start.relative(right, i * SPACING);
                 if (block.defaultBlockState().getFluidState().isSource()) {
-                    // un fluide dans un petit bassin de verre, sinon il coule sur toute la galerie
+                    // a fluid in a small glass basin, otherwise it flows over the whole gallery
                     for (Direction d : Direction.Plane.HORIZONTAL) {
                         level.setBlock(pos.relative(d), Blocks.GLASS.defaultBlockState(), 2);
                     }
                 }
                 BlockState state = facing(block.defaultBlockState(), forward.getOpposite());
                 if (state.hasProperty(BlockStateProperties.PERSISTENT)) {
-                    state = state.setValue(BlockStateProperties.PERSISTENT, true); // feuilles loin des buches
+                    state = state.setValue(BlockStateProperties.PERSISTENT, true); // leaves far from logs
                 }
                 if (block instanceof net.minecraft.world.level.block.CropBlock) {
-                    // cultures : terre labouree dessous, au dernier stade
+                    // crops: farmland underneath, at the last stage
                     level.setBlock(pos.below(), fr.luc.therift.dimension.content.FloraContent.RIFT_FARMLAND.get()
                             .defaultBlockState(), 2);
                     state = ((net.minecraft.world.level.block.CropBlock) block).getStateForAge(
@@ -188,12 +188,12 @@ final class BlockGallery {
                     level.setBlock(pos.below(), fr.luc.therift.dimension.content.TerrainContent.RIFT_DIRT.get()
                             .defaultBlockState(), 2);
                     if (state.hasProperty(BlockStateProperties.AGE_3)) {
-                        state = state.setValue(BlockStateProperties.AGE_3, 3); // buisson mur
+                        state = state.setValue(BlockStateProperties.AGE_3, 3); // ripe bush
                     }
                 }
                 if (block instanceof net.minecraft.world.level.block.VineBlock
                         || block instanceof net.minecraft.world.level.block.MultifaceBlock) {
-                    // lierre, lichen : une face posee, sinon le bloc est vide
+                    // ivy, lichen: one face set, otherwise the block is empty
                     state = state.setValue(BlockStateProperties.NORTH, true);
                 }
                 if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
@@ -212,7 +212,7 @@ final class BlockGallery {
         return total;
     }
 
-    /** {@code /rift blocks clear} : retire la galerie (blocs, sol pose dessous, objets lâchés, noms des rangées). */
+    /** {@code /rift blocks clear}: removes the gallery (blocks, soil placed underneath, dropped items, row names). */
     static int clear(CommandContext<CommandSourceStack> ctx) {
         int removed = clearAll(ctx.getSource().getLevel());
         ctx.getSource().sendSuccess(() -> Component.literal(removed > 0 ? "Gallery removed (" + removed + " blocks)"
@@ -221,9 +221,9 @@ final class BlockGallery {
     }
 
     /**
-     * Retire toutes les galeries chargees de ce monde. La zone de chaque galerie est gardee dans un tag de ses noms de
-     * rangee ({@code rift_gallery_box_x1_y1_z1_x2_y2_z2}). Le sol remplace sous les plantes (terre, terre labouree) reprend
-     * le bloc d'un voisin non touche.
+     * Removes every loaded gallery of this world. The area of each gallery is kept in a tag of its row names ({@code
+     * rift_gallery_box_x1_y1_z1_x2_y2_z2}). Soil replaced under plants (dirt, farmland) takes the block of an untouched
+     * neighbour again.
      */
     private static int clearAll(ServerLevel level) {
         List<Display.TextDisplay> labels = new ArrayList<>();
@@ -238,7 +238,7 @@ final class BlockGallery {
                             boxes.add(new BoundingBox(Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2]),
                                     Integer.parseInt(v[3]), Integer.parseInt(v[4]), Integer.parseInt(v[5])));
                         } catch (NumberFormatException ignored) {
-                            // tag abime : on ne retire que le nom
+                            // damaged tag: only the name is removed
                         }
                     }
                 }
@@ -248,7 +248,7 @@ final class BlockGallery {
         int removed = 0;
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         for (BoundingBox box : boxes) {
-            // sol sous la galerie : terre et terre labouree posees par /rift blocks
+            // soil under the gallery: dirt and farmland placed by /rift blocks
             for (int x = box.minX(); x <= box.maxX(); x++) {
                 for (int z = box.minZ(); z <= box.maxZ(); z++) {
                     BlockPos ground = new BlockPos(x, box.minY() - 1, z);
@@ -280,7 +280,7 @@ final class BlockGallery {
                 || state.is(fr.luc.therift.dimension.content.FloraContent.RIFT_FARMLAND.get());
     }
 
-    /** Tourne le bloc vers le joueur quand il a une orientation. */
+    /** Turns the block towards the player when it has an orientation. */
     private static BlockState facing(BlockState state, Direction towardPlayer) {
         if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             return state.setValue(BlockStateProperties.HORIZONTAL_FACING, towardPlayer);

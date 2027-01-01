@@ -37,11 +37,10 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Carte des eveils (demande de Luc, 29 decembre 2026) : une vraie carte, sur une toile tendue entre deux tringles de laiton. Le terrain est celui que le
- * joueur a parcouru ({@link WakingChartClient}) ; les pierres connues y sont a leur place, en choisir une et partir. Deux dessins au choix, encre sur
- * toile ou lumiere sur la nuit, gardes dans {@link MenuConfig}.
- * <p>
- * Tout est en gros pixels entiers ({@code u} vrais pixels) ; l'atlas vient de {@code blockbench/items/waking_map/waking_map_screen.bbmodel}.
+ * Waking map (asked by Luc, 29 December 2026): a real map, on a canvas stretched between two brass rods. The terrain is what the player has travelled
+ * ({@link WakingChartClient}); known stones are at their place on it, pick one and go. Two drawings to choose from, ink on canvas or light on the night,
+ * kept in {@link MenuConfig}.
+ * <p> Everything is in whole big pixels ({@code u} real pixels); the atlas comes from {@code blockbench/items/waking_map/waking_map_screen.bbmodel}.
  */
 public final class WakingMapScreen extends FrameScreen {
     static final String MADE = "@";
@@ -50,22 +49,22 @@ public final class WakingMapScreen extends FrameScreen {
             NIGHT = TheRift.id("textures/gui/waking_map/night.png"), ISLAND_DAY = TheRift.id("textures/gui/waking_map/island_day.png"),
             ISLAND_NIGHT = TheRift.id("textures/gui/waking_map/island_night.png");
     static final int ISLAND_WIDE = 832, ISLAND_TALL = 768;
-    /** Vrais pixels par case de 8 blocs. */
+    /** Real pixels per 8-block cell. */
     private static final double[] ZOOMS = {0.5, 1, 2, 3, 4, 6, 8, 16, 24, 32, 48};
-    /** Des ce cran, le terrain est dessine au bloc pres. */
+    /** From this notch on, the terrain is drawn block by block. */
     private static final double DETAIL = 6;
     private static final int AROUND_HOME = 800;
     private static final int BOARD = 172, ROW = 31, INK = 0x4A2338, WOOD = 0x1D0F1C, COPPER = 0xA8732E;
-    /** Lieux dessines : place dans l'atlas (colonne, largeur, hauteur). */
+    /** Drawn places: spot in the atlas (column, width, height). */
     private static final Map<String, int[]> PLACES = Map.of("village", new int[]{0, 60, 21}, "reef", new int[]{64, 34, 26}, "temple", new int[]{100, 36, 48},
             "forest", new int[]{140, 46, 40});
 
-    /** Pierres d'un meme lieu. */
+    /** Stones of one place. */
     private static final class Spot {
         final String kind;
         final List<Stone> stones = new ArrayList<>();
         float worldX, worldZ;
-        /** Place sur l'ecran, ecartee des voisines quand la carte est vue de loin. */
+        /** Spot on screen, pushed away from its neighbours when the map is seen from afar. */
         float x, y;
 
         Spot(String kind) {
@@ -82,15 +81,15 @@ public final class WakingMapScreen extends FrameScreen {
     private List<Spot> spots = List.of();
     @Nullable
     private String selected, hovered;
-    /** Nom en cours d'ecriture. */
+    /** Name being typed. */
     @Nullable
     private StringBuilder typing;
-    /** Milieu de la vue, en blocs : actuel et voulu. */
+    /** Middle of the view, in blocks: current and wanted. */
     private double camX, camZ, toX, toZ;
     private int zoom = 2, first;
     private long last;
     private boolean placed, dragged, night;
-    /** Vrais pixels par gros pixel ; fenetre et toile en gros pixels. */
+    /** Real pixels per big pixel; window and canvas in big pixels. */
     private int u, w, h, left, top, wide, tall;
 
     private WakingMapScreen(List<Stone> stones) {
@@ -132,7 +131,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** {@code forest_812_-340_guardian} : debut de « guardian » ; rien apres le lieu pour « village ». */
+    /** {@code forest_812_-340_guardian}: start of "guardian"; nothing after the place for "village". */
     private static int lastWord(String key) {
         for (String word : new String[]{"_deep_hermit", "_hermit", "_entrance", "_guardian", "_machine", "_heart"}) {
             if (key.endsWith(word)) {
@@ -142,7 +141,7 @@ public final class WakingMapScreen extends FrameScreen {
         return key.contains("_") ? key.lastIndexOf('_') : -1;
     }
 
-    /** Entree d'abord, boss ensuite, dernier boss a la fin. */
+    /** Entrance first, boss next, last boss at the end. */
     private static int rank(Stone stone) {
         return stone.key().endsWith("_entrance") ? 0 : stone.key().endsWith("_deep_hermit") || stone.key().endsWith("_machine") ? 2 : 1;
     }
@@ -161,7 +160,7 @@ public final class WakingMapScreen extends FrameScreen {
         return Component.translatable("waking.therift.place." + kind + (cut < 0 ? "" : stone.key().substring(cut)));
     }
 
-    /** « 342 blocs, nord-est ». */
+    /** "342 blocks, north-east". */
     private Component where(Stone stone) {
         final int blocks = (int) Math.round(distance(stone));
         if (blocks < 12) {
@@ -177,12 +176,12 @@ public final class WakingMapScreen extends FrameScreen {
         return stones.stream().filter(stone -> stone.key().equals(selected)).findFirst().orElse(null);
     }
 
-    // ------------------------------------------------------------------ vue
+    // ------------------------------------------------------------------ view
 
     private void size() {
         u = Math.max(1, Math.round(3 * s));
         if (u == 1 && ww >= 800 && wh >= 440) {
-            u = 2; // petit ecran : mieux vaut moins de carte que des lettres illisibles
+            u = 2; // small screen: less map is better than unreadable letters
         }
         w = ww / u;
         h = wh / u;
@@ -204,7 +203,7 @@ public final class WakingMapScreen extends FrameScreen {
         return mx() >= left && mx() < left + wide && my() >= top && my() < top + tall;
     }
 
-    /** Gros pixels par bloc. */
+    /** Big pixels per block. */
     private double scale() {
         return ZOOMS[zoom] / (u * WakingChart.CELL);
     }
@@ -217,7 +216,7 @@ public final class WakingMapScreen extends FrameScreen {
         return top + tall / 2f + (float) ((z - camZ) * scale());
     }
 
-    /** Toutes les pierres et le joueur si le terrain reste lisible ; sinon autour du joueur. */
+    /** All the stones and the player if the terrain stays readable; otherwise around the player. */
     private void whole() {
         double x0 = minecraft.player.getX(), x1 = x0, z0 = minecraft.player.getZ(), z1 = z0;
         for (Stone stone : stones) {
@@ -228,7 +227,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
         final BlockPos home = RiftWorld.LANDING;
         if (minecraft.level.dimension() == RiftWorld.LEVEL && minecraft.player.blockPosition().distSqr(home) < 700 * 700) {
-            // sur l'ile de depart : elle entiere, et ce que l'explorateur a dessine autour
+            // on the starting island: all of it, and what the explorer drew around it
             x0 = Math.min(x0, home.getX() - AROUND_HOME);
             x1 = Math.max(x1, home.getX() + AROUND_HOME);
             z0 = Math.min(z0, home.getZ() - AROUND_HOME);
@@ -293,7 +292,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** Milieu du medaillon d'une pierre. */
+    /** Middle of a stone's medallion. */
     private int[] medal(Spot spot, int rank) {
         return spot.made() || real(spot) ? new int[]{Math.round(spot.x), Math.round(spot.y)}
                 : new int[]{Math.round(spot.x + (rank - (spot.stones.size() - 1) / 2f) * 18), Math.round(spot.y + 9)};
@@ -310,7 +309,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** Choisie dans la liste : la carte va jusqu'a elle si elle est hors de vue. */
+    /** Chosen in the list: the map goes to it if it is out of view. */
     private void reach(Stone stone) {
         select(stone);
         final float x = sx(stone.pos().getX()), y = sy(stone.pos().getZ());
@@ -425,13 +424,13 @@ public final class WakingMapScreen extends FrameScreen {
         }
         final double dx = mx() - left - wide / 2.0, dy = my() - top - tall / 2.0, before = scale();
         zoom = Mth.clamp(zoom + (int) Math.signum(vertical), 0, ZOOMS.length - 1);
-        // le point sous la souris ne bouge pas
+        // the point under the mouse does not move
         toX = camX += dx / before - dx / scale();
         toZ = camZ += dy / before - dy / scale();
         return true;
     }
 
-    // ------------------------------------------------------------------ dessin
+    // ------------------------------------------------------------------ drawing
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
@@ -482,7 +481,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** Morceau de l'atlas, a sa taille. */
+    /** Piece of the atlas, at its size. */
     private void sprite(int x, int y, int from, int row, int wide, int tall) {
         sprite(x, y, wide, tall, from, row, wide, tall);
     }
@@ -506,7 +505,7 @@ public final class WakingMapScreen extends FrameScreen {
         say(text.getVisualOrderText(), x, y + (TITLE.equals(text.getStyle().getFont()) ? 4 : 0), color, shadow, align);
     }
 
-    /** @param shadow -1 : aucune */
+    /** @param shadow -1: none */
     private void say(FormattedCharSequence text, float x, float y, int color, int shadow, float align) {
         final int at = Math.round(x - (font.width(text) - 1) * align), line = Math.round(y);
         if (shadow >= 0) {
@@ -521,7 +520,7 @@ public final class WakingMapScreen extends FrameScreen {
         return night ? 0xFFE296 : INK;
     }
 
-    /** Toile aux bords uses : chaque colonne a sa hauteur. */
+    /** Canvas with worn edges: each column has its own height. */
     private void sheet() {
         final BufferBuilder shadow = colors();
         for (int x = 0; x < wide; x++) {
@@ -558,7 +557,7 @@ public final class WakingMapScreen extends FrameScreen {
         return Mth.clamp((int) Math.round(1.3 + a * 0.7), 0, 3);
     }
 
-    /** Le terrain parcouru, une feuille a la fois, au vrai pixel pres. */
+    /** The travelled terrain, one sheet at a time, accurate to the real pixel. */
     private void chart() {
         final double k = ZOOMS[zoom];
         final int side = (int) (WakingChart.SHEET * k);
@@ -569,13 +568,13 @@ public final class WakingMapScreen extends FrameScreen {
         } else images.forEach((sheet, image) -> {
             final long x = x0 + (long) ChunkPos.getX(sheet) * side, y = y0 + (long) ChunkPos.getZ(sheet) * side;
             if (x + side > left * u && y + side > top * u && x < (left + wide) * u && y < (top + tall) * u) {
-                // de tres loin, quatre cases par pixel : leur moyenne
+                // from very far away, four cells per pixel: their average
                 minecraft.getTextureManager().getTexture(image).setFilter(k < 1, false);
                 RenderSystem.setShaderTexture(0, image);
                 JourneyArt.quad(m, x / (float) u, y / (float) u, side / (float) u, side / (float) u, 0, 0, 1, 1, 0, 1, 1, 1, 1);
             }
         });
-        // plis de la toile
+        // folds of the canvas
         if (!night) {
             final BufferBuilder folds = colors();
             for (int i = 1; i < 3; i++) {
@@ -588,7 +587,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** Le meme terrain vu de pres, un pixel par bloc (demande de Luc : partout le detail du village) ; les grosses cases en attendant. */
+    /** The same terrain up close, one pixel per block (asked by Luc: the village's detail everywhere); the big cells in the meantime. */
     private void plates(Map<Long, ResourceLocation> images, double k, long x0, long y0) {
         final int side = (int) (WakingDetail.PLATE / WakingChart.CELL * k), per = WakingChart.SHEET * WakingChart.CELL / WakingDetail.PLATE;
         WakingDetailClient.begin(night);
@@ -607,7 +606,7 @@ public final class WakingMapScreen extends FrameScreen {
         WakingDetailClient.end();
     }
 
-    /** L'ile de depart vue de pres, un pixel par bloc, telle que {@code tools/make_waking_chart.js} l'a relevee : rues, toits et dirigeable. */
+    /** The starting island up close, one pixel per block, as surveyed by {@code tools/make_waking_chart.js}: streets, roofs and airship. */
     private void island() {
         if (!close()) {
             return;
@@ -621,7 +620,7 @@ public final class WakingMapScreen extends FrameScreen {
         JourneyArt.quad(m, x / (float) u, y / (float) u, (float) (ISLAND_WIDE * k / u), (float) (ISLAND_TALL * k / u), 0, 0, 1, 1, 0, 1, 1, 1, 1);
     }
 
-    /** Le vrai village se voit : son icone et son ruban s'effacent. Pas dans un monde qui a encore l'ancien. */
+    /** The real village is visible: its icon and ribbon fade. Not in a world that still has the old one. */
     private boolean close() {
         return ZOOMS[zoom] >= DETAIL && !Districts.all().isEmpty();
     }
@@ -637,12 +636,12 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** Assez pres pour voir le village rue par rue. */
+    /** Close enough to see the village street by street. */
     private boolean near() {
         return scale() >= 0.7;
     }
 
-    /** Texte lisible par-dessus le terrain. */
+    /** Text readable over the terrain. */
     private void outlined(Component text, int x, int y, int color) {
         final FormattedCharSequence line = text.getVisualOrderText();
         final int at = x - font.width(line) / 2;
@@ -650,14 +649,14 @@ public final class WakingMapScreen extends FrameScreen {
         say(line, at, y, color, -1, 0);
     }
 
-    /** Contour a la couleur de la feuille : le texte se lit aussi par-dessus le terrain. */
+    /** Outline in the colour of the sheet: the text can also be read over the terrain. */
     private void halo(FormattedCharSequence line, int x, int y) {
         for (int i = 0; i < 9; i++) {
             g.drawString(font, line, x + i % 3 - 1, y + i / 3 - 1, 0xFF000000 | (night ? 0x140A2A : 0xEFE3C8), false);
         }
     }
 
-    /** Pointe du repere du joueur : sa vraie place, au-dessus de la pierre s'il est tout pres. */
+    /** Tip of the player's marker: their real place, above the stone if they are right next to it. */
     private int[] me() {
         final float x = sx(minecraft.player.getX()), y = sy(minecraft.player.getZ());
         for (Spot spot : spots) {
@@ -741,7 +740,7 @@ public final class WakingMapScreen extends FrameScreen {
         state();
     }
 
-    /** Titre, rose des vents, echelle. */
+    /** Title, compass rose, scale. */
     private void furniture() {
         final Component name = title(Component.translatable("waking.therift.title"));
         final int line = night ? 0x8A5CF0 : 0x9B6A7A, wideName = font.width(name);
@@ -750,11 +749,11 @@ public final class WakingMapScreen extends FrameScreen {
         rect(left + 22, top + 27, wideName, 1, line);
         rect(left + 22, top + 29, wideName * 0.66f, 1, line);
         final int rx = left + wide - 50, ry = top + tall - 50;
-        if (wide >= 300 && tall >= 240 && !near()) { // petite fenetre, ou vue de pres : la place va au terrain
+        if (wide >= 300 && tall >= 240 && !near()) { // small window, or close-up view: the room goes to the terrain
             sprite(rx - 31, ry - 31, 0, 48, 63, 63);
             say(title(Component.translatable("waking.therift.north")), rx + 1, ry - 45, ink(), -1, 0.5f);
         }
-        // echelle : le compte rond qui tient dans 60 pixels
+        // scale: the round number that fits in 60 pixels
         int blocks = 50;
         for (int step : new int[]{100, 200, 500, 1000, 2000, 5000}) {
             if (step * scale() <= 72) {
@@ -771,7 +770,7 @@ public final class WakingMapScreen extends FrameScreen {
         if (stones.isEmpty()) {
             float ty = top + tall * 0.2f;
             for (var row : font.split(Component.translatable("waking.therift.empty"), (int) (wide * 0.7f))) {
-                for (int i = 0; i < 9; i++) { // le terrain passe dessous
+                for (int i = 0; i < 9; i++) { // the terrain passes underneath
                     say(row, left + wide / 2f + i % 3 - 1, ty + i / 3 - 1, night ? 0x140A2A : 0xE9DCC0, -1, 0.5f);
                 }
                 say(row, left + wide / 2f, ty, ink(), -1, 0.5f);
@@ -789,7 +788,7 @@ public final class WakingMapScreen extends FrameScreen {
         sprite(x - 2, y1 - 14, 64, 48, 13, 14);
     }
 
-    /** Passe d'un dessin a l'autre ; montre ou cache la carte en boussole. */
+    /** Switches from one drawing to the other; shows or hides the compass map. */
     private void toggle() {
         final int x = left + wide - 34, y = top + 9;
         key(x, y, this::redraw, night ? "waking.therift.to_canvas" : "waking.therift.to_night");
@@ -800,14 +799,14 @@ public final class WakingMapScreen extends FrameScreen {
             MenuConfig.setCompass(!shown);
         }, shown ? "waking.therift.hide_compass" : "waking.therift.show_compass");
         WakingCompass.icon(m, x - 18, y + 6);
-        if (!shown) { // barree : cachee
+        if (!shown) { // crossed out: hidden
             for (int i = 0; i < 9; i++) {
                 rect(x - 18 + i, y + 14 - i, 1, 1, 0xB0202E);
             }
         }
     }
 
-    /** Bouton de laiton, et ce qu'il fait quand on le survole. */
+    /** Brass button, and what it does when hovered. */
     private void key(int x, int y, Runnable action, String about) {
         final Hit hit = new Hit(x, y, 21, 21, action);
         hits.add(hit);
@@ -838,7 +837,7 @@ public final class WakingMapScreen extends FrameScreen {
         rect(x + 2, y + 2, w - 4, h - 4, 0xF6E8C6);
     }
 
-    /** Nom de la pierre survolee. */
+    /** Name of the hovered stone. */
     private void bubble() {
         for (Spot spot : spots) {
             for (int i = 0; i < spot.stones.size(); i++) {
@@ -857,7 +856,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    // ------------------------------------------------------------------ liste
+    // ------------------------------------------------------------------ list
 
     private int fits() {
         return Math.max(1, (h - 20 - 30 - 88) / ROW);
@@ -918,7 +917,7 @@ public final class WakingMapScreen extends FrameScreen {
         }
     }
 
-    /** Texte coupe s'il est trop long. */
+    /** Text cut if it is too long. */
     private void fitted(Component text, int x, int y, int room, int color, int shadow) {
         say(font.width(text) <= room ? text : Component.literal(font.substrByWidth(text, room - font.width("...")).getString() + "..."), x, y, color, shadow, 0);
     }

@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 
 /**
- * Cristal bourgeonnant des champs de cristaux : comme l'amethyste bourgeonnante, fait pousser au hasard une grappe de
- * cristal magenta sur une de ses faces libres (une seule taille de grappe).
+ * Budding crystal of the crystal fields: like budding amethyst, randomly grows a magenta crystal cluster on one of its
+ * free faces (a single cluster size).
  */
 public class BuddingCrystalBlock extends Block {
     public static final MapCodec<BuddingCrystalBlock> CODEC = simpleCodec(p -> new BuddingCrystalBlock(p, null));

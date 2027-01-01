@@ -3,11 +3,11 @@ package fr.luc.therift.dimension.town;
 import javax.annotation.Nullable;
 import java.util.Locale;
 
-/** Metier d'un habitant. L'ordre sert a l'ecran ; la sauvegarde garde les noms. */
+/** Trade of a resident. The order is used by the screen; the save keeps the names. */
 public enum Job {
     NONE(null), LUMBER("lumber"), INN("inn"), GARDENS("gardens"), WAREHOUSE("warehouse"), COURIER(null), BUILD(null);
 
-    /** Quartier ou il travaille, et qu'il defend ; {@code null} : aucun en propre. */
+    /** Quarter where they work, and which they defend; {@code null}: none of their own. */
     @Nullable
     public final String quarter;
 

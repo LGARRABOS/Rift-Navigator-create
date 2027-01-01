@@ -40,7 +40,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Effets des boss a nous : particules, rocher lance, eclats tires, cristaux du bras, racines autour des poings, coque de cristal. */
+/** Our own boss effects: particles, thrown boulder, fired shards, crystals of the arm, roots around the fists, crystal shell. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class BossEffects {
     static final int PINK = 0xFFFF96E1, BLUE = 0xFF78D2FF;
@@ -50,7 +50,7 @@ public final class BossEffects {
     private static final ResourceLocation BOULDER_TEXTURE = TheRift.id("textures/entity/guardian_boulder.png");
     private static final RenderType BOULDER_GLOW = RenderType.eyes(TheRift.id("textures/entity/guardian_boulder_glow.png"));
     private static final ResourceLocation SHARD_TEXTURE = TheRift.id("textures/entity/guardian_shard.png");
-    /** Centre du rocher au-dessus de l'origine de son modele, en blocs. */
+    /** Centre of the boulder above the origin of its model, in blocks. */
     private static final float BOULDER_MIDDLE = 12 / 16f;
 
     private BossEffects() {
@@ -62,7 +62,7 @@ public final class BossEffects {
         event.registerLayerDefinition(SHARD, BossEffects::shard);
     }
 
-    /** Cristal de 15 pixels, pointu aux deux bouts, dresse sur y et centre. */
+    /** 15-pixel crystal, pointed at both ends, standing on y and centred. */
     static LayerDefinition shard() {
         final MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("shard", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5f, -4.5f, -1.5f, 3, 9, 3)
@@ -70,11 +70,11 @@ public final class BossEffects {
         return LayerDefinition.create(mesh, 16, 16);
     }
 
-    // --- Ce que le Gardien porte ---
+    // --- What the Guardian carries ---
 
-    /** Dessine par-dessus le Gardien, dans son repere (y vers le bas), selon son attaque. */
+    /** Drawn over the Guardian, in its coordinates (y down), depending on its attack. */
     static final class Carried {
-        /** Cristaux du bras droit, dans le repere de l'avant-bras : place en pixels, rotation en degres. */
+        /** Crystals of the right arm, in the forearm's coordinates: place in pixels, rotation in degrees. */
         private static final float[][] CRYSTALS = {{0, 8, -9, 50, 0, 20}, {5.5f, 14, -6, 30, 0, 50}, {-5.5f, 18, -9.5f, 70, 0, -15}, {7.5f, 22, 2, 0, 0, 60},
                 {0.5f, 4, 9, -40, 0, 30}};
         private final ModelPart boulder, shard;
@@ -91,7 +91,7 @@ public final class BossEffects {
         void render(ModelPart model, SylvanGuardian.Action action, float seconds, int tint, PoseStack stack, MultiBufferSource buffers, int light, ResourceLocation skin) {
             switch (action) {
                 case HURL -> {
-                    // arrache a 0,4 s, lache a 1,1 s : l'entite prend alors la suite
+                    // torn off at 0.4 s, released at 1.1 s: the entity then takes over
                     if (seconds > 0.4f && seconds < 1.1f) {
                         final Vector3f at = fist(model, "left").add(fist(model, "right")).mul(0.5f);
                         final float grow = Mth.clamp((seconds - 0.4f) / 0.12f, 0, 1);
@@ -121,7 +121,7 @@ public final class BossEffects {
                     stack.popPose();
                 }
                 case IMMORTAL -> {
-                    // des racines s'ouvrent en etoile autour de chaque poing plante
+                    // roots open in a star around each planted fist
                     final float out = Mth.clamp((seconds - 0.3f) / 0.5f, 0, 1);
                     if (out <= 0) {
                         return;
@@ -158,14 +158,16 @@ public final class BossEffects {
             }
         }
 
-        /** Bout du poing (paume quand le bras est leve), la d'ou partent ses arcs, en blocs, dans le repere du modele. */
+        /**
+         * Tip of the fist (palm when the arm is raised), where its arcs start, in blocks, in the model's coordinates.
+         */
         static Vector3f tip(ModelPart model, String side) {
             final PoseStack stack = new PoseStack();
             to(model, stack, "root", "body", "arm_" + side, "forearm_" + side, "fist_" + side);
             return stack.last().pose().transformPosition(new Vector3f(0, 13 / 16f, 0));
         }
 
-        /** Milieu d'un poing, en blocs, dans le repere du modele. */
+        /** Middle of a fist, in blocks, in the model's coordinates. */
         private static Vector3f fist(ModelPart model, String side) {
             final PoseStack stack = new PoseStack();
             to(model, stack, "root", "body", "arm_" + side, "forearm_" + side, "fist_" + side);
@@ -177,7 +179,7 @@ public final class BossEffects {
         return guardian.awakened() ? BLUE : PINK;
     }
 
-    /** Autour de l'origine, dans un repere de modele. */
+    /** Around the origin, in model coordinates. */
     private static void boulder(ModelPart boulder, PoseStack stack, MultiBufferSource buffers, int light) {
         stack.translate(0, -BOULDER_MIDDLE, 0);
         boulder.render(stack, buffers.getBuffer(RenderType.entityCutout(BOULDER_TEXTURE)), light, OverlayTexture.NO_OVERLAY);
@@ -199,7 +201,7 @@ public final class BossEffects {
             final Vec3 way = stone.getDeltaMovement();
             stack.pushPose();
             stack.translate(0, stone.getBbHeight() / 2, 0);
-            // il roule vers l'avant, comme lance par-dessus la tete
+            // it rolls forwards, as if thrown over the head
             stack.mulPose(Axis.YP.rotation((float) Mth.atan2(way.x, way.z)));
             stack.mulPose(Axis.XP.rotationDegrees((stone.tickCount + partial) * 18));
             stack.scale(-1, -1, 1);
@@ -214,7 +216,7 @@ public final class BossEffects {
         }
     }
 
-    /** Ceux du Gardien sont de longs cristaux ; le tireur de cristal garde ses eclats. */
+    /** The Guardian's are long crystals; the crystal shooter keeps its shards. */
     static final class ShardRenderer extends ThrownItemRenderer<CrystalSpike> {
         private final ModelPart model;
 
@@ -239,9 +241,9 @@ public final class BossEffects {
         }
     }
 
-    // --- Coque ---
+    // --- Shell ---
 
-    /** Coque de cristal a facettes, qui glisse sur lui tant qu'il est intouchable : un pixel de la texture par pixel du modele. */
+    /** Faceted crystal shell sliding over it while it is untouchable: one texture pixel per model pixel. */
     static RenderType shell(boolean electric, float shift) {
         return Shell.type(electric ? "reactivated_shell" : "crystal_shell", shift);
     }
@@ -265,7 +267,7 @@ public final class BossEffects {
         }
     }
 
-    // --- Particules ---
+    // --- Particles ---
 
     @SubscribeEvent
     public static void particles(RegisterParticleProvidersEvent event) {
@@ -288,8 +290,8 @@ public final class BossEffects {
     }
 
     /**
-     * @param frames les images se suivent pendant la vie de la particule ; sinon une forme au hasard
-     * @param spin   rotation au plus, en radians par tick
+     * @param frames the images follow each other during the particle's life; otherwise a random shape
+     * @param spin   maximum rotation, in radians per tick
      */
     private record Kind(SpriteSet sprites, int color, int life, float size, float weight, boolean frames, boolean bright, float spin)
             implements ParticleProvider<SimpleParticleType> {
@@ -299,7 +301,7 @@ public final class BossEffects {
         }
     }
 
-    /** Bouffee de feu : elle gonfle en vieillissant, une sur deux est retournee, et sa fumee prend la lumiere du lieu. */
+    /** Puff of fire: it swells as it ages, one in two is mirrored, and its smoke takes the light of the place. */
     private record Fire(SpriteSet sprites, int color, int life, float size, float weight, boolean frames, boolean bright, float spin)
             implements ParticleProvider<SimpleParticleType> {
         @Override
@@ -371,7 +373,7 @@ public final class BossEffects {
 
         @Override
         public float getQuadSize(float partial) {
-            // les eclats et les copeaux retrecissent a la fin au lieu de disparaitre d'un coup
+            // shards and chips shrink at the end instead of vanishing at once
             return kind.frames ? quadSize : quadSize * Mth.clamp((lifetime - age - partial) / 8, 0, 1);
         }
 

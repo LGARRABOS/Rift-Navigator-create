@@ -17,9 +17,8 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * Annonce au milieu de l'ecran, a la place et a la taille des sous-titres de Minecraft. Ceux-ci ne reviennent pas a la
- * ligne : un nom de vaisseau un peu long etait coupe des deux cotes. Ici le texte va a la ligne, puis se reduit s'il
- * faut plus de deux lignes.
+ * Announcement in the middle of the screen, in the place and at the size of Minecraft's subtitles. Those do not wrap: a
+ * slightly long ship name was cut on both sides. Here the text wraps, then shrinks if it needs more than two lines.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftBanner {
@@ -33,7 +32,7 @@ public final class RiftBanner {
 
     public static void show(BannerPayload payload) {
         final long now = Util.getMillis();
-        // Compte a rebours : la ligne suivante remplace la precedente sans refaire le fondu.
+        // Countdown: the next line replaces the previous one without fading again.
         start = text != null && now < end ? now - FADE_IN : now;
         text = payload.text();
         end = now + payload.ticks() * 50L + FADE_OUT;

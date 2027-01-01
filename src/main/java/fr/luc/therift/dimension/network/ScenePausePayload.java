@@ -6,7 +6,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client vers serveur : la scene s'arrete sous le noir le temps que le decor arrive, puis reprend ({@code rift/SceneView#pause}). */
+/** Client to server: the scene stops under the black until the scenery arrives, then resumes ({@code rift/SceneView#pause}). */
 public record ScenePausePayload(boolean paused) implements CustomPacketPayload {
     public static final Type<ScenePausePayload> TYPE = new Type<>(TheRift.id("scene_pause"));
     public static final StreamCodec<FriendlyByteBuf, ScenePausePayload> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, ScenePausePayload::paused,

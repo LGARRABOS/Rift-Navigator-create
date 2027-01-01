@@ -10,7 +10,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Son et particules d'une machine de faille qui travaille (client, a chaque tick). */
+/** Sound and particles of a rift machine at work (client, every tick). */
 public final class MachineEffects {
     private MachineEffects() {
     }

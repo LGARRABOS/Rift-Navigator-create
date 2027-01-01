@@ -1,5 +1,5 @@
-"""Match retour dans l'atelier oublie (escalier deja ouvert par t43.py apres). A lancer depuis rift-donjons.
-usage: t44.py <dg.log> <cx> <cz> <distance> <coupe les bobines 0/1> <duree max s> [joueurs] [refaire]"""
+"""Rematch in the forgotten workshop (stairs already opened by t43.py apres). To be run from rift-donjons.
+usage: t44.py <dg.log> <cx> <cz> <distance> <cuts the coils 0/1> <max duration s> [players] [refaire]"""
 import collections,re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
 from t4lib import R
@@ -12,7 +12,7 @@ for i in range(CROWD):
     if f'Testeur{i}' not in online: r('dbot join'); time.sleep(1)
     r(f'gamemode survival Testeur{i}'); r(f'effect clear Testeur{i}'); r(f'execute in therift:rift run tp Testeur{i} {local(130,8,18+i)}')
 if 'refaire' in sys.argv:
-    # premier gardien remis puis tue, pour rejouer le match retour
+    # first guardian put back then killed, to replay the rematch
     r(IN+'rift dungeon reset'); r(f'execute in therift:rift run tp Testeur0 {local(168,1,160)}')
     for _ in range(60):
         time.sleep(.5); k=r(f'execute in therift:rift positioned {local(168,2,168)} run kill @e[type=therift:sylvan_guardian,distance=..30]')

@@ -1,5 +1,5 @@
-"""Reconnexion en plein combat, chez les deux Gardiens. usage : t48.py <dg.log> <cx> <cz>
-Affiche la case du retour (locale et monde), si pieds et tete sont libres et le sol plein, puis la vie apres 8 s."""
+"""Reconnection in the middle of a fight, with both Guardians. usage: t48.py <dg.log> <cx> <cz>
+Prints the cell of the return (local and world), whether feet and head are free and the floor solid, then the health after 8 s."""
 import re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
 from t4lib import R

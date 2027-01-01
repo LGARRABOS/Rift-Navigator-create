@@ -16,7 +16,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Rendu des créatures de vitrine : modèle généré, texture, et calque « _glow » en pleine lumière. */
+/** Rendering of the showcase creatures: generated model, texture, and "_glow" layer at full brightness. */
 @EventBusSubscriber(modid = ShowcaseContent.MOD_ID, value = Dist.CLIENT)
 public final class ShowcaseClient {
 
@@ -52,7 +52,7 @@ public final class ShowcaseClient {
         @Override
         public void setupAnim(ShowcaseEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                               float netHeadYaw, float headPitch) {
-            // Modèles statiques : les animations viendront avec les vraies entités.
+            // Static models: the animations will come with the real entities.
         }
 
         @Override

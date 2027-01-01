@@ -7,10 +7,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.level.Level;
 
-/** Arc des series de The Rift : temps pour le tendre a fond et degats propres a chaque serie ; toute fleche convient. */
+/** Bow of The Rift's sets: drawing time and damage specific to each set; any arrow will do. */
 public class RiftBowItem extends BowItem {
     private final Tier tier;
-    /** Ticks pour tendre l'arc a fond (20 pour celui de Minecraft). */
+    /** Ticks to fully draw the bow (20 for Minecraft's). */
     private final int drawTicks;
     private final double damage;
 
@@ -21,14 +21,14 @@ public class RiftBowItem extends BowItem {
         this.damage = damage;
     }
 
-    /** Part de la course de la corde, de 0 a 1, pour le modele tenu. */
+    /** Share of the string's travel, from 0 to 1, for the held model. */
     public float pull(int usedTicks) {
         return Math.min(1, usedTicks / (float) drawTicks);
     }
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity shooter, int timeLeft) {
-        // Minecraft compte sur 20 ticks : le temps passe est ramene a cette echelle
+        // Minecraft counts over 20 ticks: the elapsed time is brought back to that scale
         final int total = getUseDuration(stack, shooter);
         super.releaseUsing(stack, level, shooter, total - (total - timeLeft) * MAX_DRAW_DURATION / drawTicks);
     }

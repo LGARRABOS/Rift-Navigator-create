@@ -8,7 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Planeur des iles : plane d'ile en ile, au-dessus du vide entre deux. */
+/** Isle glider: glides from island to island, above the void between two. */
 public class IsleGlider extends SkyCreature {
 
     public IsleGlider(EntityType<? extends IsleGlider> type, Level level) {
@@ -17,7 +17,7 @@ public class IsleGlider extends SkyCreature {
 
     @Override
     protected Vec3 nextTarget() {
-        // une autre ile, droit devant de preference : le but doit etre au-dessus d'un sol, le trajet peut passer sur le vide
+        // another island, preferably straight ahead: the goal must be above ground, the path may cross the void
         for (int i = 0; i < 10; i++) {
             final double angle = (getYRot() + 90 + (random.nextDouble() - 0.5) * (60 + 30 * i)) * Mth.DEG_TO_RAD;
             final double d = 40 + random.nextDouble() * 60;
@@ -33,7 +33,7 @@ public class IsleGlider extends SkyCreature {
             }
         }
         final Vec3 near = Flight.pick(this, position(), 30, 8, 18);
-        // plus rien autour : retour au point d'apparition
+        // nothing left around: back to the spawn point
         return near != null || distanceToSqr(home()) < 400 ? near : home();
     }
 

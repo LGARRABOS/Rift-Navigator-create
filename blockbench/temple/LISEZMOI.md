@@ -1,23 +1,23 @@
-# Blocs du temple de l'île de départ
+# Blocks of the temple of the starting island
 
-`python blockbench/temple/temple.py` (depuis la racine, il réutilise `blockbench/dungeons/dungeon3.py`) écrit `textures/`. 16 px, sans calque.
+`python blockbench/temple/temple.py` (from the root, it reuses `blockbench/dungeons/dungeon3.py`) writes `textures/`. 16 px, no layer.
 
-| Bloc | Textures | Remarques |
+| Block | Textures | Remarks |
 | --- | --- | --- |
-| `temple_bricks` | `_0` à `_3` | poids conseillés 4, 4, 4, 1 (`_3` porte la marque du tailleur) |
-| `cracked_temple_bricks`, `mossy_temple_bricks` | `_0`, `_1` | même pourtour que les briques |
-| `temple_panel` | `_0`, `_1` | poids 2, 1 ; losanges continus |
-| `temple_stone` (+ dalle, escalier, muret) | `_0` à `_2` | poids 2, 1, 1 ; dalle, escalier et muret : `_0` |
-| `temple_pillar` | `_0`, `_1`, dessus `temple_pillar_top` | poids 11, 1 ; suit l'axe |
-| `temple_pillar_base`, `temple_pillar_capital` | un côté chacun, dessus et dessous `temple_pillar_top` | toujours debout, ne pas tourner |
-| `temple_tiles` | `_0` à `_3` | poids 2, 1, 2, 1 ; ne pas faire tourner au hasard, l'ombre changerait de côté |
-| `temple_paving` | `_0` à `_2` | poids 2, 1, 1 ; même dessin dans les deux sens |
-| `temple_medallion` | une | |
-| `temple_ceiling` | `_0`, `_1` | poids 1, 2 ; `_0` porte le clou de laiton |
-| `temple_brass_trim` | `_0`, `_1` (couché), `temple_brass_trim_vertical_0`, `_1` (debout), bouts `temple_brass_trim_top` | lignes ; poids 2, 1 ; se pose sur les trois axes comme une bûche. Prendre la texture `_vertical` quand la ligne monte dans l'image de la face, au lieu de tourner l'autre : la lumière reste en haut à gauche |
-| `temple_brass_plate` | `_0` à `_2` | **nouveau** : grandes surfaces, sans cadre ; poids 2, 1, 1 |
-| `temple_carved_brass` | une | accent isolé : angle, croisement ou milieu d'une ligne, au-dessus et au-dessous d'une lampe. Jamais deux côte à côte |
-| `temple_lamp` | une | lumière 15 ; pleine lumière sur les faces (`neoforge_data.block_light` 15) |
-| `temple_glass` | `_0`, `_1` | poids 1, 3 ; **rendu translucide**, faces entre deux verres masquées |
+| `temple_bricks` | `_0` to `_3` | recommended weights 4, 4, 4, 1 (`_3` carries the stonecutter's mark) |
+| `cracked_temple_bricks`, `mossy_temple_bricks` | `_0`, `_1` | same outline as the bricks |
+| `temple_panel` | `_0`, `_1` | weights 2, 1; continuous lozenges |
+| `temple_stone` (+ slab, stairs, wall) | `_0` to `_2` | weights 2, 1, 1; slab, stairs and wall: `_0` |
+| `temple_pillar` | `_0`, `_1`, top `temple_pillar_top` | weights 11, 1; follows the axis |
+| `temple_pillar_base`, `temple_pillar_capital` | one side each, top and bottom `temple_pillar_top` | always upright, do not rotate |
+| `temple_tiles` | `_0` to `_3` | weights 2, 1, 2, 1; do not rotate at random, the shadow would change sides |
+| `temple_paving` | `_0` to `_2` | weights 2, 1, 1; same drawing both ways |
+| `temple_medallion` | one | |
+| `temple_ceiling` | `_0`, `_1` | weights 1, 2; `_0` carries the brass stud |
+| `temple_brass_trim` | `_0`, `_1` (lying), `temple_brass_trim_vertical_0`, `_1` (upright), ends `temple_brass_trim_top` | lines; weights 2, 1; placed on the three axes like a log. Use the `_vertical` texture when the line goes up in the image of the face, instead of rotating the other one: the light stays at the top left |
+| `temple_brass_plate` | `_0` to `_2` | **new**: large surfaces, without a frame; weights 2, 1, 1 |
+| `temple_carved_brass` | one | isolated accent: corner, crossing or middle of a line, above and below a lamp. Never two side by side |
+| `temple_lamp` | one | light 15; full light on the faces (`neoforge_data.block_light` 15) |
+| `temple_glass` | `_0`, `_1` | weights 1, 3; **translucent rendering**, faces between two panes hidden |
 
-L'orange reste réservé au feu : aucun de ces blocs n'a de lueur orange.
+Orange stays reserved for fire: none of these blocks has an orange glow.

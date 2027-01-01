@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Chemins a pied de tous les alentours vers un but, calcules une fois pour tous les envahisseurs : la recherche de chemin de Minecraft ne va pas
- * assez loin. Le calcul part du but et s'etale sur les ticks. Il lit les blocs du moment, donc un mur de joueur se contourne.
+ * Walking paths from all around to a goal, computed once for all invaders: Minecraft's pathfinding does not go far enough. The computation
+ * starts from the goal and is spread over the ticks. It reads the blocks of the moment, so a player's wall is walked around.
  */
 final class FlowField {
     private static final int RADIUS = 64, DEPTH = 26, PER_TICK = 1500;
@@ -50,7 +50,7 @@ final class FlowField {
         advance(PER_TICK);
     }
 
-    /** D'un coup, mais pas plus loin que ce nombre de pas. */
+    /** All at once, but no further than this number of steps. */
     void reach(int steps) {
         while (!open.isEmpty() && distance.get(open.firstLong()) < steps) {
             advance(1);
@@ -68,7 +68,7 @@ final class FlowField {
                 if (Math.abs(nx - goal.getX()) > RADIUS || Math.abs(nz - goal.getZ()) > RADIUS) {
                     continue;
                 }
-                // on remonte le chemin : le marcheur vient de la-bas, il peut donc sauter une marche ou se laisser tomber
+                // the path is walked backwards: the walker comes from over there, so it can jump a step or drop down
                 for (int dy = -STEP_UP; dy <= DROP; dy++) {
                     at.set(nx, y + dy, nz);
                     final long key = at.asLong();
@@ -83,13 +83,13 @@ final class FlowField {
         }
     }
 
-    /** Pas jusqu'au but, -1 si l'on ne peut pas y aller d'ici. */
+    /** Steps to the goal, -1 if it cannot be reached from here. */
     int steps(BlockPos pos) {
         final long key = nearest(pos);
         return key == Long.MIN_VALUE ? -1 : distance.get(key);
     }
 
-    /** La case atteinte en suivant le chemin pendant ce nombre de pas. */
+    /** The cell reached by following the path for this number of steps. */
     @Nullable
     BlockPos ahead(BlockPos pos, int steps) {
         long key = nearest(pos);
@@ -118,14 +118,14 @@ final class FlowField {
         return best;
     }
 
-    /** Une case atteignable, au hasard, a cette distance a pied. */
+    /** A reachable cell, at random, at this walking distance. */
     @Nullable
     BlockPos pick(RandomSource random, int least, int most) {
         final List<BlockPos> found = within(least, most);
         return found.isEmpty() ? null : found.get(random.nextInt(found.size()));
     }
 
-    /** Cases d'ou une breche peut attaquer ce but : assez loin a pied, et a vol d'oiseau. */
+    /** Cells from which a breach can attack this goal: far enough on foot, and as the crow flies. */
     List<BlockPos> outskirts(int least, int most) {
         final double far = least * 0.8;
         final List<BlockPos> found = within(least, most);
@@ -133,7 +133,7 @@ final class FlowField {
         return found;
     }
 
-    /** Toutes les cases a cette distance a pied du but. */
+    /** All the cells at this walking distance from the goal. */
     List<BlockPos> within(int least, int most) {
         final List<BlockPos> found = new ArrayList<>();
         distance.long2ShortEntrySet().fastForEach(e -> {
@@ -144,7 +144,7 @@ final class FlowField {
         return found;
     }
 
-    /** Le but est assez degage pour qu'on y vienne : au moins ce nombre de cases autour. */
+    /** The goal is clear enough to be reached: at least this number of cells around. */
     static boolean roomy(ServerLevel level, BlockPos goal, int cells) {
         if (!standable(level, goal)) {
             return false;

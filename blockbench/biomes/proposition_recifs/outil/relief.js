@@ -1,4 +1,5 @@
-// Relief des iles geantes de recifs : l'actuel (copie exacte des formules de GiantTerrain/GiantIslands) et le nouveau.
+// Terrain of the giant reef islands: the current one (exact copy of the formulas of GiantTerrain/GiantIslands) and the
+// new one.
 const M=(1n<<64n)-1n,mask=v=>v&M;let SEED=2026n;
 const mix=h=>{h^=h>>31n;h=mask(h*0xBF58476D1CE4E5B9n);h^=h>>29n;return Number(h>>11n)*2**-53};
 const C=new Map();
@@ -10,18 +11,18 @@ const val=(x,z)=>{const d=Math.hypot(x,z),a=Math.atan2(z,x),r=RAD*(1+.14*Math.si
 function cells(x,z,cell,salt,p,f){const ci=Math.floor(x/cell),cj=Math.floor(z/cell);let b=0;for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++)if(hash(i,j,salt)<=p)b=Math.max(b,f(i,j));return b}
 function knollsOld(x,z,v){if(v<.12)return 0;return cells(x,z,40,41,.5,(i,j)=>{const px=i*40+8+hash(i,j,42)*24,pz=j*40+8+hash(i,j,43)*24,r=(4+hash(i,j,44)*9)*(1+.2*noise(x,z,7,46)),d=Math.hypot(x-px,z-pz);if(d>=r)return 0;const t=1-d/r;return(8+hash(i,j,45)*22)*Math.min(1,t*2.6)*(.85+.15*t)})}
 const old=(x,z)=>100+24*noise(x,z,170,9)+10*noise(x,z,52,10)+3*noise(x,z,17,11)+knollsOld(x,z,val(x,z));
-// --- nouveau ---
-// mers : une grande (~250 blocs) et trois moyennes, eau parfaitement plate, bord toujours plus haut que l'eau
+// --- new ---
+// seas: a big one (~250 blocks) and three medium ones, perfectly flat water, edge always higher than the water
 const SEAS=[{x:-70,z:-40,R:138,L:97,D:26,s:1},{x:165,z:95,R:72,L:101,D:17,s:2},{x:45,z:210,R:64,L:95,D:14,s:3},{x:95,z:-205,R:76,L:99,D:18,s:4}];
 const DUNGEON={x:-215,z:215,r:140};
-// t : 1 au milieu de la mer, 0 sur le rivage, negatif dehors
+// t: 1 in the middle of the sea, 0 on the shore, negative outside
 function seaAt(x,z){const ox=x,oz=z;x+=13*noise(ox,oz,37,75);z+=13*noise(ox+500,oz,37,76);const V=(val(ox,oz)-.09)*7;let b=null,bt=-9;for(const s of SEAS){const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz);const t=1-d/s.R+.34*noise(x,z,58,70+s.s)+.1*noise(x,z,19,80+s.s);if(t>bt){bt=t;b=s}}return[b,Math.min(bt,V)]}
 function coral(x,z,t,v){if(v<.1)return 0;const m=noise(x,z,95,90);const near=t>-.9&&t<.9;return cells(x,z,22,91,near?.62:.3,(i,j)=>{const h=hash(i,j,95),px=i*22+4+hash(i,j,92)*14,pz=j*22+4+hash(i,j,93)*14,r=(2.4+hash(i,j,94)*4.6)*(1+.25*noise(x,z,5,96)),d=Math.hypot(x-px,z-pz);if(d>=r||m<-.25)return 0;const q=1-d/r;return(5+h*h*21)*Math.min(1,q*2.4)*(.8+.2*q)})}
 function info(x,z){const v=val(x,z);const[s,t]=seaAt(x,z);const plain=103+9*noise(x,z,170,60)+3.5*noise(x,z,52,61)+.9*Math.sin((x*.55+z*.83+9*noise(x,z,40,62))/3.6);
  let h=plain,ch=0;
- // lits a sec : anciens courants qui se vidaient vers le bord
+ // dry beds: old streams that emptied towards the edge
  const c=Math.abs(noise(x,z,125,63));if(c<.085)ch=sm(1-c/.085)*sm((-t-.42)/.25);h-=9*ch;
- // rivage : remonte au-dessus de l'eau sur tout le tour
+ // shore: rises above the water all the way round
  if(t<0){const w=sm(1+t/.55);h=h*(1-w)+(s.L+1.6+5*Math.min(.5,-t))*w;if(t>-.3)h=Math.max(h,s.L+1.05)}
  let dep=0;if(t>=0){dep=Math.min(3,t*34)+(s.D-3)*sm((t-.16)/.5)+3*noise(x,z,24,64)*sm((t-.2)*3);h=s.L-Math.max(.6,dep)}
  let k=coral(x,z,t,v);let top=h+k;if(t>=0&&k>0)top=Math.min(top,s.L-1.5+(hash(Math.floor(x/22),Math.floor(z/22),97)>.7?3:0));
@@ -43,5 +44,5 @@ if(require.main===module){const{encode}=require('./rendu.js'),fs=require('fs');c
   if(i.t>=0!==I[k-1].t>=0)shore++}
  fs.writeFileSync('out/carte_avant.png',encode(W,W,A));fs.writeFileSync('out/carte_apres.png',encode(W,W,B));console.log({land,water,pct:(100*water/land).toFixed(1),vol,profMax:mx.toFixed(1)});
  for(const s of SEAS){let a=1e9,b=-1e9,c=1e9,e=-1e9,n=0,vv=0;for(let q=0;q<I.length;q++){const i=I[q];if(i.s===s&&i.v>0&&i.t>=0&&i.top<Math.floor(s.L)){const x=q%W-o,z=(q/W|0)-o;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,z);e=Math.max(e,z);n++;vv+=Math.floor(s.L)-Math.floor(i.top)}}console.log(s.L,'largeur',b-a,'x',e-c,'surface',n,'volume',vv)}
- // controle : aucune case voisine de l'eau plus basse que l'eau
+ // check: no cell next to the water lower than the water
  let leak=0;for(let y=1;y<W-1;y++)for(let x=1;x<W-1;x++){const i=I[y*W+x];if(!(i.v>0&&i.t>=0&&i.top<i.L))continue;for(const d of[1,-1,W,-W]){const n=I[y*W+x+d];if(!(n.t>=0)&&(n.v<=0||Math.floor(n.top)<i.L))leak++}}console.log('fuites',leak)}

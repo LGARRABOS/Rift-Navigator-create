@@ -1,6 +1,6 @@
-# Premier jet des blocs de service du village : ecrit blockbench/quarters/*.bbmodel. A partir de la, tout se retouche dans Blockbench ; relancer
-# ce script efface les retouches. Face avant au nord. Groupes : base (toujours), off (stade 0), on (stades 1 a 3), s1 a s3 (un seul stade).
-# Lancer depuis la racine : python -I blockbench/invasion/outil/quarters.py
+# First draft of the village's service blocks: writes blockbench/quarters/*.bbmodel. From there, everything is retouched in Blockbench; running
+# this script again erases the touch-ups. Front face to the north. Groups: base (always), off (stage 0), on (stages 1 to 3), s1 to s3 (a single stage).
+# Run from the root: python -I blockbench/invasion/outil/quarters.py
 import sys
 from pathlib import Path
 
@@ -9,7 +9,7 @@ from model import Model, around, box, lean  # noqa: E402
 
 WOOD, LOG, BRASS, IRON = "rift_planks", "rift_log", "machine/brass", "machine/metal"
 
-# caisses echouees : une ouverte, une petite dessus
+# washed-up crates: one open, a small one on top
 m = Model("quarters", "salvage_crates", [WOOD, LOG, BRASS, "airship_canvas_0", "mist_planks", "shard_wheat_stage3", "rift_ash"])
 m.cube("base", "fond", WOOD, [1, 0, 2], [15, 1, 14])
 for name, a, b in (("avant", [1, 1, 2], [15, 9, 3]), ("arriere", [1, 1, 13], [15, 9, 14]), ("gauche", [1, 1, 3], [2, 9, 13]), ("droite", [14, 1, 3], [15, 9, 13])):
@@ -26,7 +26,7 @@ m.cube("off", "sable", "rift_ash", [2, 1, 3], [14, 2, 13])
 m.cube("off", "couvercle", "mist_planks", [2, 1, 13.5], [14, 12, 14.5], ("x", 22.5, [8, 1, 14]))
 m.save()
 
-# cloche du guet, dans son portique
+# bell of the watch, in its frame
 m = Model("quarters", "watch_bell", [LOG, WOOD, BRASS, "reef_bronze", "machine/crystal_violet"])
 for x in (0, 13):
     m.cube("base", "pied", LOG, [x, 0, 6.5], [x + 3, 16, 9.5])
@@ -41,7 +41,7 @@ m.cube("base", "battant", BRASS, [7, 2, 7], [9, 4, 9])
 m.cube("on", "eclat", "machine/crystal_violet", [7, 20, 7], [9, 23, 9], ("y", 45, [8, 20, 8]), 12)
 m.save()
 
-# etabli des artisans : etau, enclume, outils
+# artisans' workbench: vice, anvil, tools
 m = Model("quarters", "craftsmen_bench", [WOOD, LOG, BRASS, IRON, "machine/table_top", "machine/casing_dark", "machine/energy_orange"])
 m.cube("base", "plateau", WOOD, [-1, 11, 0], [17, 13, 16])
 m.cube("base", "bord", BRASS, [-1.2, 11.5, -0.3], [17.2, 12.5, 0.3])
@@ -60,7 +60,7 @@ m.cube("base", "marteau", IRON, [0.5, 13, 8.5], [4.5, 15, 10.5], ("y", 22.5, [2.
 m.cube("on", "piece", "machine/energy_orange", [10, 18.5, 6], [12, 19, 11], None, 12)
 m.save()
 
-# comptoir de troc : balance et cristal
+# trading counter: scales and crystal
 m = Model("quarters", "barter_counter", ["dusk_planks", LOG, BRASS, "worn_airship_canvas_0", "rift_crystal_block_0", "machine/crystal_violet"])
 m.cube("base", "caisse", "dusk_planks", [0, 0, 3], [16, 12, 14])
 m.cube("base", "plateau", LOG, [-1, 12, 1], [17, 14, 15])
@@ -76,7 +76,7 @@ m.cube("on", "lots", "rift_crystal_block_0", [12.5, 17, 8], [14.5, 19, 10], ("y"
 m.cube("off", "drap", "worn_airship_canvas_0", [-0.5, 14, 1.5], [16.5, 14.5, 14.5])
 m.save()
 
-# oculaire de la grande lunette
+# eyepiece of the great telescope
 m = Model("quarters", "observatory_eyepiece", [BRASS, IRON, LOG, "engraved_brass", "machine/crystal_cyan", "machine/casing_dark"])
 m.cube("base", "socle", "engraved_brass", [3, 0, 3], [13, 2, 13])
 m.cube("base", "fut", LOG, [6, 2, 6], [10, 9, 10])
@@ -92,7 +92,7 @@ m.cube("on", "verre", "machine/crystal_cyan", [6, 10.5, 16.9], [10, 14.5, 17.4],
 m.cube("base", "molette", BRASS, [12, 11.5, 7], [13.5, 14.5, 10])
 m.save()
 
-# cristal du bassin
+# crystal of the basin
 m = Model("quarters", "healing_crystal", ["temple_stone_0", "temple_medallion", "cyan_crystal_block_0", "rift_crystal_block_0", "geode_shell"])
 m.cube("base", "socle", "temple_stone_0", [2, 0, 2], [14, 3, 14])
 m.cube("base", "col", "geode_shell", [4, 3, 4], [12, 5, 12])
@@ -107,7 +107,7 @@ for k, f in enumerate(around(4)):
 m.cube("off", "coeur_eteint", "geode_shell", [5.5, 5, 5.5], [10.5, 13, 10.5], ("y", 45, [8, 5, 8]))
 m.save()
 
-# marmite de l'auberge, sur son feu
+# the inn's cooking pot, on its fire
 m = Model("quarters", "common_pot", [LOG, BRASS, "machine/casing_dark", "machine/liquid_violet", "machine/energy_orange", "machine/rust", "lantern_berries_stage3"])
 for k, f in enumerate(around(4)):
     a, b = box(f, [1, 0, 6.5], [8, 2, 9.5])

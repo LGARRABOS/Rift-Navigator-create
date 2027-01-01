@@ -20,8 +20,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
 /**
- * Ecran commun des machines de faille, dans l'esprit de Create comme la console : bandeau laiton, panneau gris, pied
- * clair pour l'inventaire. Palette de navigation.client.CreateStyle, recopiee car la dimension n'importe pas la navigation.
+ * Shared screen of the rift machines, in the spirit of Create like the console: brass header, grey panel, light footer for
+ * the inventory. Palette of navigation.client.CreateStyle, copied because the dimension does not import the navigation.
  */
 public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     private static final int OUTLINE = 0xFF000000, BRASS_LIGHT = 0xFFFFEB8C, BRASS = 0xFFE4B763, BRASS_SHADOW = 0xFF592424;
@@ -31,7 +31,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     private static final int RIFT = 0xFFC58BFF, RIFT_DARK = 0xFF8A4FD0, PROGRESS = 0xFFFFD166, FIRE = 0xFFFF9A4D;
     private static final int GOOD = 0xFF7BE07B, WARN = 0xFFFFC24A, DIM = 0xFFB0B0B0;
     private static final ResourceLocation GEM = TheRift.id("textures/block/machine/port_violet.png");
-    /** Bas du panneau de la machine, haut du pied qui porte l'inventaire. */
+    /** Bottom of the machine's panel, top of the footer holding the inventory. */
     private static final int PANEL_BOTTOM = 97, FOOTER_TOP = 98;
     private static final int GAUGE_Y = 20, GAUGE_H = 60, BAR_X = 8, BAR_W = 12, TANK_X = 112, TANK_W = 14;
     private static final int STATUS_X = 26, STATUS_Y = 83;
@@ -109,7 +109,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         g.fill(x + 1, y + 1, x + 17, y + 17, SLOT);
     }
 
-    /** Tube vide cercle de laiton. */
+    /** Empty tube ringed with brass. */
     private static void gauge(GuiGraphics g, int x, int y, int w) {
         g.fill(x, y, x + w, y + GAUGE_H, OUTLINE);
         g.fill(x + 1, y + 1, x + w - 1, y + GAUGE_H - 1, DARK);
@@ -123,7 +123,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         g.fill(x + 1, y + 1, x + 1 + Math.round((w - 2) * value), y + 5, color);
     }
 
-    /** Fleche de 22 x 16, remplie de gauche a droite. */
+    /** Arrow of 22 x 16, filled from left to right. */
     private static void arrow(GuiGraphics g, int x, int y, float progress) {
         final int width = 22;
         for (int i = 0; i < width; i++) {

@@ -36,19 +36,19 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Les deux arenes du donjon des recifs : celle de l'Ermite des lagons, suspendue au-dessus du vide, et la citerne de l'Ermite des
- * profondeurs. Chacune endort son boss au milieu quand un joueur approche, se ferme pendant le combat et se remplit d'eau.
+ * The two arenas of the reef dungeon: that of the Lagoon Hermit, hung above the void, and the cistern of the Deep Hermit. Each
+ * lays its boss asleep in the middle when a player approaches, closes during the fight and fills with water.
  */
 public final class ReefArena {
-    /** Une arene fermee. */
+    /** A closed arena. */
     private record Key(ReefSite site, boolean deep) {
     }
 
     private static final Set<Key> LOCKED = new HashSet<>();
-    /** Cloches muettes de la citerne : heure ou elles se rallument. */
+    /** Silent bells of the cistern: time when they light up again. */
     private static final java.util.Map<BlockPos, Long> SILENT = new java.util.HashMap<>();
     private static final int BELL_TICKS = 400;
-    /** Arenes qui se vident : couche a retirer ensuite. L'eau baisse d'une couche a la fois (Luc, 29 decembre 2026). */
+    /** Arenas draining: layer to remove next. The water drops one layer at a time (Luc, 29 December 2026). */
     private static final java.util.Map<Key, Integer> EBB = new java.util.HashMap<>();
     private static final int EBB_TICKS = 16, LAYERS = 6;
 
@@ -75,20 +75,20 @@ public final class ReefArena {
                 }
             }
         });
-        // ni poisson ni autre bete sauvage dans une arene
+        // no fish or other wild beast in an arena
         NeoForge.EVENT_BUS.addListener((MobSpawnEvent.PositionCheck event) -> {
             if (wild(event.getSpawnType()) && inFight(event.getLevel().getLevel(), BlockPos.containing(event.getX(), event.getY(), event.getZ()))) {
                 event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
             }
         });
-        // un arret au milieu du reflux ne laisse pas l'arene a moitie pleine
+        // a stop in the middle of the ebb does not leave the arena half full
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> {
             final ServerLevel level = event.getServer().getLevel(RiftWorld.LEVEL);
             for (Key key : level == null ? Set.<Key>of() : Set.copyOf(EBB.keySet())) {
                 drain(level, key.site, key.deep);
             }
         });
-        // reconnexion au milieu d'un combat : devant la porte
+        // reconnection in the middle of a fight: in front of the door
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player && isLocked(player.level(), player.blockPosition())) {
                 final ReefSite site = ReefSite.at(player.getBlockX(), player.getBlockZ());
@@ -98,14 +98,14 @@ public final class ReefArena {
         });
     }
 
-    // --- Lieux ---
+    // --- Places ---
 
     public static boolean inside(BlockPos p, boolean deep) {
         return deep ? p.getY() >= ReefDungeon.CY && p.getY() < ReefDungeon.CTOP + 1 && Math.hypot(p.getX(), p.getZ()) <= ReefDungeon.CR + 1
                 : p.getY() >= ReefDungeon.AY - 1 && p.getY() < ReefDungeon.AY + 40 && Math.hypot(p.getX() - ReefDungeon.AX, p.getZ() - ReefDungeon.AZ) <= ReefDungeon.AR + 1;
     }
 
-    /** Donjon dont cette arene contient la case, ou null. */
+    /** Dungeon whose arena contains this cell, or null. */
     @Nullable
     public static ReefSite site(Level level, BlockPos pos, boolean deep) {
         final ReefSite site = RiftWorld.isRift(level) ? ReefSite.at(pos.getX(), pos.getZ()) : null;
@@ -120,7 +120,7 @@ public final class ReefArena {
         return LOCKED.contains(new Key(site, deep));
     }
 
-    /** Dans une arene fermee : ni balise, ni perle, ni faille, ni planeur. */
+    /** In a closed arena: no beacon, no pearl, no rift, no glider. */
     public static boolean isLocked(Level level, BlockPos pos) {
         final ReefSite site = RiftWorld.isRift(level) && !LOCKED.isEmpty() ? ReefSite.at(pos.getX(), pos.getZ()) : null;
         if (site == null) {
@@ -138,22 +138,22 @@ public final class ReefArena {
         return deep ? ReefDungeon.CR : ReefDungeon.AR;
     }
 
-    /** Devant la porte, dehors. */
+    /** In front of the door, outside. */
     public static Vec3 outside(ReefSite site, boolean deep) {
         return deep ? site.point(0, ReefDungeon.CY + 1, -ReefDungeon.CR - 7) : site.point(54, 27, 54).add(0, stairs(), 0);
     }
 
-    /** Hauteur des marches devant l'arene, au point {@link #outside}. */
+    /** Height of the steps in front of the arena, at point {@link #outside}. */
     private static double stairs() {
         return ReefDungeon.stairs(108) + 1.6 - 27;
     }
 
-    /** Angle de la porte vue du milieu, en radians du monde. */
+    /** Angle of the door seen from the middle, in world radians. */
     public static Vec3 door(ReefSite site, boolean deep) {
         return deep ? site.point(0, ReefDungeon.CY + 1, -ReefDungeon.CR) : site.point(ReefDungeon.AX - 25, ReefDungeon.AY + 1, ReefDungeon.AZ - 25);
     }
 
-    /** Milieu des huit socles de l'arene, ou des dix colonnes de la citerne, au sol. */
+    /** Middle of the arena's eight bases, or of the cistern's ten columns, on the ground. */
     public static List<Vec3> covers(ReefSite site, boolean deep) {
         final List<Vec3> all = new ArrayList<>();
         for (int i = 0; i < (deep ? 10 : 8); i++) {
@@ -176,7 +176,7 @@ public final class ReefArena {
         return all;
     }
 
-    /** Bouches de bronze ou, dans la citerne, rien. */
+    /** Bronze mouths or, in the cistern, nothing. */
     public static List<Vec3> mouths(ReefSite site) {
         final List<Vec3> all = new ArrayList<>();
         for (int[] m : ReefDungeon.MOUTHS) {
@@ -201,7 +201,7 @@ public final class ReefArena {
     }
 
     static void tick(ServerLevel level, ReefSite site, ReefData.State state) {
-        // aucun planeur dans une arene fermee
+        // no glider in a closed arena
         if (!LOCKED.isEmpty()) {
             for (ServerPlayer player : level.players()) {
                 if (!player.isCreative() && RiftGlider.gliding(player) && isLocked(level, player.blockPosition())) {
@@ -221,7 +221,8 @@ public final class ReefArena {
             light(level, e.getKey(), true);
             return true;
         });
-        // pendant une reconstruction, l'arene n'a plus de sol : un Ermite y tomberait, et sa mort compterait comme une victoire
+        // during a rebuild, the arena no longer has a floor: a Hermit would fall through, and its death would count as
+        // a victory
         if (now % 20 != 0 || ReefRegrow.busy(site)) {
             return;
         }
@@ -236,19 +237,20 @@ public final class ReefArena {
             if (bosses.stream().allMatch(HermitBoss::dormant)) {
                 unlock(level, site, deep);
             }
-            // endormi dans sa salle des qu'un joueur approche, vannes fermees ou non, comme dans la foret (Luc, 29 decembre 2026)
+            // asleep in its room as soon as a player approaches, valves closed or not, as in the forest (Luc, 29
+            // December 2026)
             final boolean ready = deep ? !state.deepDefeated : !state.defeated;
             if (ready && bosses.isEmpty()) {
                 prepare(level, site, deep);
             }
-            // aucune lecon : de temps en temps, l'eau calme soigne
+            // no lesson: now and then, the calm water heals
             if (state.defeated && now % 60 == 0) {
                 bathe(level, site, state);
             }
         }
     }
 
-    /** Apres la victoire, l'eau du lac soigne lentement ceux qui s'y baignent. */
+    /** After the victory, the water of the lake slowly heals those who bathe in it. */
     private static void bathe(ServerLevel level, ReefSite site, ReefData.State state) {
         for (ServerPlayer player : level.players()) {
             final BlockPos p = site.toLocal(player.blockPosition());
@@ -299,7 +301,7 @@ public final class ReefArena {
         }
     }
 
-    // --- Porte ---
+    // --- Door ---
 
     public static boolean lock(ServerLevel level, BlockPos pos, boolean deep) {
         final ReefSite site = site(level, pos, deep);
@@ -337,11 +339,11 @@ public final class ReefArena {
         }
     }
 
-    /** Fin du combat, gagne ou non : la porte s'ouvre, l'eau s'en va. */
+    /** End of the fight, won or not: the door opens, the water goes away. */
     public static void reopen(ServerLevel level, BlockPos pos, boolean deep) {
         final ReefSite site = RiftWorld.isRift(level) ? ReefSite.at(pos.getX(), pos.getZ()) : null;
         if (site != null) {
-            // pas pendant le retrait de l'entite, qui peut venir d'un tronçon qui se decharge
+            // not while the entity is being removed, which may come from a chunk unloading
             level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> {
                 if (level.isLoaded(BlockPos.containing(center(site, deep)))) {
                     unlock(level, site, deep);
@@ -361,9 +363,9 @@ public final class ReefArena {
         }
     }
 
-    // --- Eau ---
+    // --- Water ---
 
-    /** Couche {@code k} d'eau, comptee depuis le sol (1 est la premiere). */
+    /** Water layer {@code k}, counted from the floor (1 is the first). */
     public static void flood(ServerLevel level, ReefSite site, boolean deep, int k, boolean fill) {
         if (fill) {
             EBB.remove(new Key(site, deep));
@@ -389,7 +391,7 @@ public final class ReefArena {
         EBB.remove(new Key(site, deep));
     }
 
-    /** L'eau se retire, couche par couche. */
+    /** The water withdraws, layer by layer. */
     public static void ebb(ReefSite site, boolean deep) {
         EBB.putIfAbsent(new Key(site, deep), LAYERS);
     }
@@ -414,7 +416,7 @@ public final class ReefArena {
         }
     }
 
-    /** De l'eau dans cette couche, sur un des quatre points libres autour du milieu. */
+    /** Water in this layer, at one of the four free points around the middle. */
     private static boolean wet(ServerLevel level, Key key, int k) {
         final Vec3 c = center(key.site, key.deep);
         for (int[] d : new int[][]{{6, 0}, {-6, 0}, {0, 6}, {0, -6}}) {
@@ -429,7 +431,7 @@ public final class ReefArena {
         return type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION;
     }
 
-    /** Betes sauvages apparues dans l'arene ; les renforts du boss, et celles qu'un joueur a amenees ou nommees, restent. */
+    /** Wild beasts that appeared in the arena; the boss's reinforcements, and those a player brought or named, stay. */
     private static void wildlife(ServerLevel level, ReefSite site, boolean deep) {
         final Vec3 center = center(site, deep);
         for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(center, center).inflate(radius(deep) + 2, 20, radius(deep) + 2),
@@ -440,7 +442,7 @@ public final class ReefArena {
         }
     }
 
-    // --- Vannes et cloches ---
+    // --- Valves and bells ---
 
     static boolean useValve(ServerLevel level, ReefSite site, BlockPos p, ServerPlayer player) {
         for (int i = 0; i < 4; i++) {
@@ -486,7 +488,7 @@ public final class ReefArena {
         }
     }
 
-    // --- Victoires ---
+    // --- Victories ---
 
     public static void defeated(ServerLevel level, HermitBoss boss, boolean deep, int fighters) {
         final ReefSite site = RiftWorld.isRift(level) ? ReefSite.at(boss.getBlockX(), boss.getBlockZ()) : null;
@@ -501,7 +503,7 @@ public final class ReefArena {
             chests(level, site, fighters);
         } else {
             state.defeated = true;
-            state.valves = 15; // vaincu par qui serait entre sans les vannes : le donjon suit
+            state.valves = 15; // beaten by someone who got in without the valves: the dungeon follows
         }
         data.setDirty();
         LOCKED.remove(new Key(site, deep));
@@ -509,7 +511,7 @@ public final class ReefArena {
         TheRift.LOGGER.info("{} vaincu dans le donjon des recifs en {} {}", boss.getType(), site.cx(), site.cz());
     }
 
-    /** Un coffre par combattant, en cercle au milieu de la citerne. */
+    /** One chest per fighter, in a circle in the middle of the cistern. */
     private static void chests(ServerLevel level, ReefSite site, int fighters) {
         for (int i = 0; i < Math.clamp(fighters, 1, 4); i++) {
             final BlockPos pos = site.toWorld((i % 2 == 0 ? 1 : -1) * (6 + i / 2 * 3), ReefDungeon.CY + 1, 0);

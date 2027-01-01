@@ -6,7 +6,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client vers serveur : une decision prise sur l'ecran de la ville ({@code town/TownView}). */
+/** Client to server: a decision made on the town screen ({@code town/TownView}). */
 public record TownActionPayload(String what, String who, String value) implements CustomPacketPayload {
     public static final Type<TownActionPayload> TYPE = new Type<>(TheRift.id("town_action"));
     private static final StreamCodec<ByteBuf, String> WORD = ByteBufCodecs.stringUtf8(32);

@@ -1,7 +1,7 @@
-"""Petit outil de modèles de blocs Minecraft (format java_block) : éléments, textures 16 x 16 générées,
-export JSON Minecraft, export .bbmodel (textures intégrées) et rendus isométriques.
+"""Small tool for Minecraft block models (java_block format): elements, generated 16 x 16 textures,
+Minecraft JSON export, .bbmodel export (embedded textures) and isometric renders.
 
-Utilisé par machines.py. Coordonnées en pixels (16 = 1 bloc), avant du bloc au nord (z = 0).
+Used by machines.py. Coordinates in pixels (16 = 1 block), front of the block to the north (z = 0).
 """
 import base64, io, json, math, os, uuid
 import numpy as np
@@ -14,7 +14,7 @@ NORMALS = {'north': (0, 0, -1), 'south': (0, 0, 1), 'east': (1, 0, 0), 'west': (
 
 
 def auto_uv(face, f, t):
-    """UV par défaut de Minecraft / Blockbench pour une face (projection des coordonnées)."""
+    """Default Minecraft / Blockbench UV for a face (projection of the coordinates)."""
     x0, y0, z0 = f
     x1, y1, z1 = t
     if face == 'north':
@@ -29,7 +29,7 @@ def auto_uv(face, f, t):
         uv = [x0, z0, x1, z1]
     else:
         uv = [x0, 16 - z1, x1, 16 - z0]
-    # ramène dans 0..16 (éléments qui dépassent du bloc)
+    # brings back into 0..16 (elements sticking out of the block)
     for a, b in ((0, 2), (1, 3)):
         lo, hi = uv[a], uv[b]
         span = min(hi - lo, 16)
@@ -44,7 +44,7 @@ def auto_uv(face, f, t):
 class Element:
     def __init__(self, name, f, t, tex, faces=None, uv=None, rot=None, glow=False, shade=True):
         self.name, self.f, self.t = name, list(f), list(t)
-        self.rot = rot  # (axe, angle, origine)
+        self.rot = rot  # (axis, angle, origin)
         self.glow, self.shade = glow, shade
         self.faces = {}
         for face in FACES:
@@ -64,7 +64,7 @@ class Element:
 class Model:
     def __init__(self, name, textures):
         self.name = name
-        self.textures = textures  # dict clé -> Image 16 x 16 (partagé)
+        self.textures = textures  # dict key -> 16 x 16 Image (shared)
         self.elements = []
         self.particle = None
         self.render_type = 'minecraft:cutout'
@@ -88,7 +88,7 @@ class Model:
                     keys.append(k)
         return keys
 
-    # ---------- export Minecraft
+    # ---------- Minecraft export
     def to_json(self, tex_prefix='block/machine/'):
         keys = self.used()
         out = {'parent': 'block/block', 'render_type': self.render_type,
@@ -135,7 +135,7 @@ class Model:
                 'outliner': [x['uuid'] for x in els], 'textures': texs}
 
 
-# ---------- rendu
+# ---------- rendering
 def rot_point(p, rot):
     if not rot:
         return p
@@ -153,7 +153,7 @@ def rot_point(p, rot):
 
 
 def face_frame(face, f, t):
-    """Coin d'origine de la face (coin haut-gauche de l'UV) et vecteurs le long de u et de v."""
+    """Origin corner of the face (top left corner of the UV) and vectors along u and v."""
     x0, y0, z0 = f; x1, y1, z1 = t
     if face == 'north':
         return (x1, y1, z0), (x0 - x1, 0, 0), (0, y0 - y1, 0)
@@ -177,7 +177,7 @@ def camera(yaw, pitch):
 
 
 def render(models, yaw=45, pitch=30, S=14, offsets=None):
-    """yaw 45 : vue de trois quarts depuis le nord-ouest (on voit le nord et l'ouest)."""
+    """yaw 45: three-quarter view from the north-west (the north and the west are seen)."""
     right, up, fwd = camera(yaw, pitch)
     L = np.array([-0.4, 1.0, -0.7]); L /= np.linalg.norm(L)
     quads = []
@@ -243,7 +243,7 @@ def font(size, bold=False):
 
 
 def board(title, subtitle, cards, path, cols=3, cw=600, ch=560):
-    """Planche : cartes (titre, sous-titre, image)."""
+    """Sheet: cards (title, subtitle, image)."""
     rows = (len(cards) + cols - 1) // cols
     W, H = cols * (cw + 20) + 20, rows * (ch + 20) + 120
     bg = Image.new('RGBA', (W, H), (20, 14, 38, 255))

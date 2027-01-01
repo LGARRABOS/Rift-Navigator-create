@@ -22,11 +22,11 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Sous-niveaux qui sautent avec un vaisseau. Comme le groupe de Dimensional Sable (boites englobantes qui se coupent
- * + dependances de connexion des acteurs, par exemple un connecteur de faille amarre), sauf qu'un autre vaisseau
- * <b>autonome</b> (qui porte sa propre console de navigation) n'est entraine que par une dependance de connexion,
- * jamais parce que sa boite touche la notre : sinon un vaisseau amarre coque contre coque emportait le vaisseau-mere en
- * repartant, meme une fois detache (bug vu au serveur le 7 decembre 2026). Une ile derivante ne part jamais non plus.
+ * Sub-levels that jump with a ship. Like Dimensional Sable's group (intersecting bounding boxes + connection
+ * dependencies of the actors, for example a docked rift connector), except that another <b>autonomous</b> ship
+ * (carrying its own navigation console) is taken along only through a connection dependency, never because its box
+ * touches ours: otherwise a ship docked hull to hull took the mothership with it when leaving, even once undocked (bug
+ * seen on the server on 7 December 2026). A drifting island never leaves either.
  */
 public final class ShipGroup {
 
@@ -38,9 +38,9 @@ public final class ShipGroup {
     }
 
     /**
-     * Ce que le vaisseau emportera en sautant : le groupe, sans ce a quoi ses propres connecteurs de faille sont
-     * amarres (ils seront detaches au depart, {@link fr.luc.therift.navigation.jump.ConnectorDocking#release}). Les
-     * vaisseaux amarres a ses ancres connecteur, eux, partent avec lui. Sert a compter les blocs du cout du saut.
+     * What the ship will take along when jumping: the group, without what its own rift connectors are docked to (they
+     * will be undocked on departure, {@link fr.luc.therift.navigation.jump.ConnectorDocking#release}). The ships docked
+     * to its connector anchors, on the other hand, leave with it. Used to count the blocks for the cost of the jump.
      */
     public static List<ServerSubLevel> carried(ServerSubLevel ship) {
         return collect(ship, true);
@@ -82,7 +82,7 @@ public final class ShipGroup {
         return group;
     }
 
-    /** Le sous-niveau porte-t-il une console de navigation (vaisseau autonome) ? */
+    /** Does the sub-level carry a navigation console (autonomous ship)? */
     private static boolean hasConsole(ServerSubLevel ship) {
         for (PlotChunkHolder holder : ship.getPlot().getLoadedChunks()) {
             final LevelChunk chunk = holder.getChunk();

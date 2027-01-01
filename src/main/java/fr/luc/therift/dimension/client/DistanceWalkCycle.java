@@ -1,6 +1,6 @@
 package fr.luc.therift.dimension.client;
 
-/** Phase d'un pas suivant la distance horizontale, independante du nombre d'images par seconde. */
+/** Phase of a step following the horizontal distance, independent of the frame rate. */
 final class DistanceWalkCycle {
     private boolean initialized, wasWalking;
     private double lastX, lastZ, phase;
@@ -12,7 +12,7 @@ final class DistanceWalkCycle {
         }
         if (initialized) {
             final double distance = Math.hypot(x - lastX, z - lastZ);
-            // Un bond, une teleportation ou une longue absence du rendu ne constitue pas un pas au sol.
+            // A leap, a teleport or a long absence from rendering is not a step on the ground.
             if (walking && wasWalking && age >= lastAge && age - lastAge <= 10 && distance <= 4) {
                 phase = (phase + distance / blocksPerCycle) % 1;
             }

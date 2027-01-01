@@ -13,15 +13,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Energie de faille vers rotation : 64 tr/min, 1 024 SU au plus. Il ne paie que le stress reellement fourni : 1 UC donne
- * 1 280 SU pendant une seconde, moins la perte (config). Une boucle avec l'autre convertisseur perd donc toujours.
+ * Rift energy to rotation: 64 rpm, 1,024 SU at most. It only pays for the stress really supplied: 1 CU gives 1,280 SU
+ * for one second, minus the loss (config). A loop with the other converter therefore always loses.
  */
 public class RiftToRotationBlockEntity extends GeneratingKineticBlockEntity implements EnergyNode {
     private static final float SPEED = 64f;
     private static final float OUTPUT = 1024f;
     private static final int CAPACITY = 2000;
     private int energy;
-    /** mUC dus, fraction comprise. */
+    /** mCU owed, fraction included. */
     private double due;
     private boolean running;
 
@@ -47,7 +47,7 @@ public class RiftToRotationBlockEntity extends GeneratingKineticBlockEntity impl
         return lastStressApplied = 0f;
     }
 
-    /** mUC par SU fourni pendant un tick. */
+    /** mCU per SU supplied during one tick. */
     private static double price() {
         return 1000.0 / 20 / (DimensionConfig.CONVERTER_SU_SECONDS.get() * (1 - DimensionConfig.CONVERTER_LOSS.get()));
     }
@@ -59,19 +59,19 @@ public class RiftToRotationBlockEntity extends GeneratingKineticBlockEntity impl
             return;
         }
         if (running && getSpeed() != 0 && capacity > 0) {
-            // part du stress du reseau portee par ce convertisseur
+            // share of the network's stress carried by this converter
             due += Math.min(stress, capacity) * Math.min(1.0, OUTPUT / capacity) * price();
             final int whole = (int) due;
             energy -= whole;
             due -= whole;
             setChanged();
-            // un mecanisme tourne vraiment avec cette energie
+            // a mechanism really turns on this energy
             if (stress > 0 && level.getGameTime() % 20 == 0 && level instanceof net.minecraft.server.level.ServerLevel server) {
                 fr.luc.therift.dimension.progress.Milestones.awardAround(server, fr.luc.therift.TheRift.worldPosition.apply(level,
                         worldPosition.getCenter()), 16, "life/converter");
             }
         }
-        // assez pour un tick au maximum, sinon arret ; reprise a demi-reserve
+        // enough for one tick at full load, otherwise stop; resumes at half reserve
         final int reserve = (int) Math.ceil(OUTPUT * price()) + 1;
         final boolean want = running ? energy >= reserve : energy >= CAPACITY / 2;
         if (want != running) {

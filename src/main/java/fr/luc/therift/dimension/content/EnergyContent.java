@@ -12,15 +12,15 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Energie de faille : noyau, cellules et leur charge. Dans la dimension car la batterie de faille s'en sert
- * (elle n'importe pas la navigation) ; montres dans l'onglet de la navigation, avec le generateur et le chargeur.
+ * Rift energy: core, cells and their charge. In the dimension because the rift battery uses them (it does not import
+ * the navigation); shown in the navigation tab, with the generator and the charger.
  */
 public final class EnergyContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, TheRift.MOD_ID);
 
-    /** Charge d'une cellule d'energie, en unites de charge (UC). Absent : cellule vide. */
+    /** Charge of an energy cell, in charge units (CU). Absent: empty cell. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CELL_CHARGE =
             COMPONENTS.registerComponentType("cell_charge", b -> b
                     .persistent(ExtraCodecs.NON_NEGATIVE_INT)
@@ -30,7 +30,7 @@ public final class EnergyContent {
             p -> new RiftCellItem(RiftCellItem.CAPACITY, p), new Item.Properties().stacksTo(16));
     public static final DeferredItem<RiftCellItem> RIFT_CELL_REINFORCED = ITEMS.registerItem("rift_cell_reinforced",
             p -> new RiftCellItem(RiftCellItem.REINFORCED_CAPACITY, p), new Item.Properties().stacksTo(16));
-    /** Noyau de faille : ingredient des cellules et de toutes les machines. */
+    /** Rift core: ingredient of the cells and of every machine. */
     public static final DeferredItem<Item> RIFT_CORE = ITEMS.registerSimpleItem("rift_core");
 
     private EnergyContent() {

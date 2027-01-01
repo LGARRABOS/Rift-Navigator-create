@@ -18,8 +18,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Culture de The Rift : 4 stades (comme la betterave), seulement sur la terre de faille labouree ; les cultures vanilla
- * n'y poussent pas (elles exigent la terre labouree vanilla).
+ * Crop of The Rift: 4 stages (like beetroot), only on rift farmland; vanilla crops do not grow there (they require
+ * vanilla farmland).
  */
 public class RiftCropBlock extends CropBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;

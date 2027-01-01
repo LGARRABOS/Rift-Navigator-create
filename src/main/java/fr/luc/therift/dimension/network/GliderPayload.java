@@ -6,7 +6,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client vers serveur : le joueur ouvre ou replie son planeur. */
+/** Client to server: the player opens or folds their glider. */
 public record GliderPayload(boolean open) implements CustomPacketPayload {
     public static final Type<GliderPayload> TYPE = new Type<>(TheRift.id("glider"));
     public static final StreamCodec<FriendlyByteBuf, GliderPayload> CODEC =

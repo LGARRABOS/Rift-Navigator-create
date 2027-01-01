@@ -1,4 +1,4 @@
-"""Salles d'apprentissage. usage: t46.py dg.log cx cz [rebuild]"""
+"""Lesson rooms. usage: t46.py dg.log cx cz [rebuild]"""
 import sys,time,re
 sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
 from t4lib import R
@@ -35,7 +35,7 @@ for k in range(4):
         r(E+f'damage {g} 50'); r(E+f'execute as {N} at @s run damage {g} 50 minecraft:player_attack by {N}')
         print('  golem',r(E+f'execute as {N} at @s run data get entity {g} Health'))
         door=lambda:[ok(at(3,u,1,0),shut) for u in(-2,0,2)]; print('  entree fermee',door())
-        # immobile au milieu : la charge blesse et repousse
+        # still in the middle: the charge hurts and pushes back
         tp(at(3,0,0,3)); low=20; t=time.time()
         while time.time()-t<8:
             low=min(low,float(re.search(r'([\d.]+)f',r(f'data get entity {N} Health'))[1])); time.sleep(.05)

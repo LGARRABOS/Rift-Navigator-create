@@ -31,26 +31,25 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Ciel de The Rift (effets {@code therift:rift} du type de dimension) : pas de soleil, de lune, de nuages vanilla ni de
- * pluie. Tout bouge (demande de Luc du 21 decembre 2026 : l'ancien ciel semblait peint) :
+ * Sky of The Rift (effects {@code therift:rift} of the dimension type): no sun, moon, vanilla clouds or rain. Everything moves
+ * (asked by Luc on 21 December 2026: the old sky looked painted):
  * <ul>
- * <li>voute violette avec une nebuleuse qui tourne (un tour en ~10 min) et se deforme, une bande lumineuse et des
- * filaments sombres ({@link RiftSkyModel#sky}) ;</li>
- * <li>mer de nuages sous les iles qui defile au vent, voiles hauts qui derivent dans l'autre sens
- * ({@link RiftSkyModel#clouds}) ;</li>
- * <li>la faille du ciel, spirale qui tourne, plus vite et plus vive pendant la phase sombre ({@link RiftSkyModel#vortex}) ;</li>
- * <li>trainees lentes, eclats qui scintillent, meteores de temps en temps, eclairs pendant la phase sombre.</li>
- * </ul>
- * Voute et nuages sont calcules une fois par tick et interpoles entre deux ticks ; la faille a chaque image. A la place
- * du jour et de la nuit, la faille pulse ({@link RiftPulse} : 30 s de calme, 10 s de phase sombre) : ciel, brouillard et
- * lumiere du ciel s'assombrissent pendant la phase sombre. Brouillard epais dans l'abime.
+ * <li>purple dome with a nebula that turns (one turn in about 10 min) and distorts, a bright band and dark filaments ({@link
+ * RiftSkyModel#sky});</li>
+ * <li>sea of clouds under the islands scrolling with the wind, high veils drifting the other way ({@link
+ * RiftSkyModel#clouds});</li>
+ * <li>the rift in the sky, a turning spiral, faster and brighter during the dark phase ({@link RiftSkyModel#vortex});</li>
+ * <li>slow streaks, twinkling sparks, occasional meteors, lightning during the dark phase.</li>
+ * </ul> Dome and clouds are computed once per tick and interpolated between two ticks; the rift, every frame. Instead of day and
+ * night, the rift pulses ({@link RiftPulse}: 30 s of calm, 10 s of dark phase): sky, fog and sky light darken during the dark
+ * phase. Thick fog in the abyss.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftSky extends DimensionSpecialEffects {
     private static final float RADIUS = 100f;
     private static final int STREAKS = 9;
     private static final int SPARKLES = 260;
-    /** Montee et descente de la phase sombre, en ticks. */
+    /** Rise and fall of the dark phase, in ticks. */
     private static final float RAMP = 40f;
 
     public RiftSky() {
@@ -62,7 +61,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         event.register(TheRift.id("rift"), new RiftSky());
     }
 
-    /** 0 pendant le calme, 1 au plus noir de la phase sombre, avec des rampes de {@link #RAMP} ticks. */
+    /** 0 during the calm, 1 at the darkest of the dark phase, with ramps of {@link #RAMP} ticks. */
     public static float darkness(Level level, float partialTick) {
         final float p = (level.getGameTime() % RiftPulse.PERIOD) + partialTick;
         final float start = RiftPulse.PERIOD - RiftPulse.DARK;
@@ -124,7 +123,7 @@ public final class RiftSky extends DimensionSpecialEffects {
     @Override
     public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float blockLightRedFlicker,
                                      float skyLight, int pixelX, int pixelY, Vector3f colors) {
-        // Lumiere du ciel teintee de violet, plus faible pendant la phase sombre ; la lumiere des blocs reste.
+        // Sky light tinted purple, weaker during the dark phase; block light stays.
         final float sky = pixelY / 15f;
         final float dim = 1f - 0.45f * darkness(level, partialTicks) * sky;
         final float tint = 1f - 0.12f * sky;
@@ -154,7 +153,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         CACHE.dome(buffer, m, partialTick);
         draw(buffer);
 
-        // Faille du ciel, trainees, eclats, meteores, eclairs : melange additif
+        // Rift in the sky, streaks, sparks, meteors, lightning: additive blending
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         vortex(buffer, m, seconds, dark);
@@ -171,7 +170,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         }
         draw(buffer);
 
-        // Nuages par-dessus le reste
+        // Clouds over everything else
         RenderSystem.defaultBlendFunc();
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         CACHE.clouds(buffer, m, partialTick);
@@ -190,7 +189,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         }
     }
 
-    // --- Voute et nuages : couleurs calculees une fois par tick (RiftSkyModel), interpolees entre deux ticks ---
+    // --- Dome and clouds: colours computed once per tick (RiftSkyModel), interpolated between two ticks ---
 
     private static final SkyCache CACHE = new SkyCache();
 
@@ -204,7 +203,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         long lastTick = Long.MIN_VALUE;
         @Nullable ClientLevel lastLevel;
 
-        /** Sommets d'une grille en latitude (min..max) x longitude : position sur la sphere puis direction unitaire. */
+        /** Vertices of a latitude (min..max) x longitude grid: position on the sphere, then unit direction. */
         static float[][] grid(int rings, float min, float max, float radius) {
             final float[][] out = new float[(rings + 1) * (SEGMENTS + 1)][];
             for (int i = 0; i <= rings; i++) {
@@ -273,7 +272,7 @@ public final class RiftSky extends DimensionSpecialEffects {
                     Mth.lerp(partial, domePrev[k * 3 + 2], domeCur[k * 3 + 2]), 1f);
         }
 
-        /** Eclair : le haut de la voute s'eclaircit (melange additif). */
+        /** Lightning: the top of the dome brightens (additive blending). */
         void flash(BufferBuilder buffer, Matrix4f m, float flash) {
             for (int i = DOME_RINGS / 3; i < DOME_RINGS; i++) {
                 for (int j = 0; j < SEGMENTS; j++) {
@@ -311,7 +310,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         }
     }
 
-    // --- Faille du ciel (calculee a chaque image : elle tourne vite) ---
+    // --- Rift in the sky (computed every frame: it turns fast) ---
 
     private static final int VORTEX_RINGS = 22, VORTEX_SEGMENTS = 96;
 
@@ -348,9 +347,9 @@ public final class RiftSky extends DimensionSpecialEffects {
         return new float[]{x * r, y * r, z * r, col[0], col[1], col[2], col[3]};
     }
 
-    // --- Eclairs de la phase sombre ---
+    // --- Lightning of the dark phase ---
 
-    /** Pendant la phase sombre, environ un creneau de 1,7 s sur trois donne un double eclair bref. */
+    /** During the dark phase, about one 1.7 s slot in three gives a brief double flash. */
     private static float flash(float seconds, float dark) {
         if (dark < 0.6f) {
             return 0f;
@@ -368,7 +367,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         return (first + second) * (dark - 0.6f) / 0.4f;
     }
 
-    // --- Meteores : une trainee qui traverse le ciel de temps en temps ---
+    // --- Meteors: a streak crossing the sky from time to time ---
 
     private static final int METEORS = 4;
 
@@ -405,7 +404,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         }
     }
 
-    // --- Trainees de lumiere ---
+    // --- Streaks of light ---
 
     private static float hash(int i, int salt) {
         int h = i * 374761393 + salt * 668265263;
@@ -413,7 +412,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         return ((h ^ (h >>> 16)) & 0xffffff) / (float) 0x1000000;
     }
 
-    /** Arc d'un grand cercle, incline au hasard, qui glisse lentement ; fondu aux deux bouts. */
+    /** Arc of a great circle, randomly tilted, sliding slowly; faded at both ends. */
     private static void streak(BufferBuilder buffer, Matrix4f m, int k, float seconds, float glow) {
         final Vector3f axis = new Vector3f(hash(k, 1) - 0.5f, hash(k, 2) * 0.6f + 0.2f, hash(k, 3) - 0.5f).normalize();
         final Vector3f u = new Vector3f(axis).cross(0f, 1f, 0f);
@@ -456,7 +455,7 @@ public final class RiftSky extends DimensionSpecialEffects {
         buffer.addVertex(m, d.x, d.y, d.z).setColor(r, g, bl, alphaCD);
     }
 
-    // --- Eclats ---
+    // --- Shards ---
 
     private static void sparkles(BufferBuilder buffer, Matrix4f m, float seconds, float glow) {
         final Vector3f dir = new Vector3f(), u = new Vector3f(), v = new Vector3f();

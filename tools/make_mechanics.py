@@ -1,7 +1,7 @@
-# Ressources des blocs a mecanique de The Rift (MechanicsContent) : textures, blockstates, modeles, butin, tags, langues.
-# Textures sources : blockbench/mechanics/textures (meca.py, planche_mecanique_v1 validee par Luc le 20 decembre 2026).
-# Copie aussi les icones definitives des baies de faille et du pain d'eclat (FloraContent).
-# Lancer depuis la racine : python -I tools/make_mechanics.py
+# Resources of The Rift's mechanical blocks (MechanicsContent): textures, blockstates, models, loot, tags, languages.
+# Source textures: blockbench/mechanics/textures (meca.py, planche_mecanique_v1 approved by Luc on 20 December 2026).
+# Also copies the final icons of the rift berries and the shard bread (FloraContent).
+# Run from the root: python -I tools/make_mechanics.py
 import json
 import shutil
 import sys
@@ -74,9 +74,9 @@ def self_drop(name):
 def loot():
     for name in ("floating_crystal", "pulse_mushroom_stem", "drift_core"):
         self_drop(name)
-    # nuage : seulement au toucher de soie (comme la glace)
+    # cloud: only with silk touch (like ice)
     table("rift_cloud", [{"rolls": 1, "bonus_rolls": 0, "entries": [entry("rift_cloud", conditions=[SILK])]}])
-    # chapeau : lui-meme au toucher de soie, sinon 0 a 2 champignons lumineux (comme les blocs de champignon geant)
+    # cap: itself with silk touch, otherwise 0 to 2 glowing mushrooms (like giant mushroom blocks)
     table("pulse_mushroom_block", [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives",
         "children": [entry("pulse_mushroom_block", conditions=[SILK]),
                      entry("glow_mushroom", functions=[
@@ -95,7 +95,7 @@ def tags():
     merge_tag(mc / "block/needs_stone_tool.json", ids(["floating_crystal"]))
 
 
-# Noms en anglais dans toutes les langues (demande de Luc du 20 decembre 2026)
+# Names in English in all languages (asked by Luc on 20 December 2026)
 NAMES = {
     "block.therift.rift_cloud": "Rift Cloud",
     "block.therift.floating_crystal": "Floating Crystal",

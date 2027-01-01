@@ -32,18 +32,17 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Partie « dimension » de The Rift : terrain, bois, cristaux et minerais, flore, deco, blocs a mecanique, ile de crash,
+ * "Dimension" part of The Rift: terrain, woods, crystals and ores, flora, decoration, mechanic blocks, crash island,
  * dimension {@code therift:rift} ({@link RiftWorld}).
- * <p>
- * Regle de separation (demande de Luc du 20 decembre 2026 : une version de The Rift sans Create: Aeronautics sera
- * publiee plus tard) : rien dans {@code fr.luc.therift.dimension} n'importe {@code fr.luc.therift.navigation}, Create,
- * Sable, Simulated ou Aeronautics. La navigation peut utiliser la dimension, jamais l'inverse.
+ * <p> Separation rule (asked by Luc on 20 December 2026: a version of The Rift without Create: Aeronautics will be
+ * published later): nothing in {@code fr.luc.therift.dimension} imports {@code fr.luc.therift.navigation}, Create,
+ * Sable, Simulated or Aeronautics. The navigation may use the dimension, never the other way round.
  */
 public final class RiftDimension {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TheRift.MOD_ID);
 
-    /** Onglet creatif de la dimension ; chaque registre de contenu y ajoute ses objets. */
+    /** Creative tab of the dimension; each content registry adds its items to it. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("dimension",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.therift.dimension"))
@@ -101,7 +100,7 @@ public final class RiftDimension {
         fr.luc.therift.dimension.dungeon.DungeonRules.register();
         fr.luc.therift.dimension.temple.Temple.register();
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
-        // graine du monde pour les iles geantes et leur relief, notee avant la creation des mondes
+        // world seed for the giant islands and their relief, noted before the worlds are created
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) ->
                 fr.luc.therift.dimension.world.RiftOpening.prepare(event.getServer()));
     }

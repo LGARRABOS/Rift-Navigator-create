@@ -5,8 +5,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.Event;
 
 /**
- * Publie sur {@code NeoForge.EVENT_BUS} apres chaque eclair d'une tempete de faille (serveur), une fois les cellules de
- * faille proches rechargees. Un autre mod (ou la navigation) peut s'en servir pour ses propres reserves d'energie.
+ * Posted on {@code NeoForge.EVENT_BUS} after each lightning strike of a rift storm (server), once the nearby rift cells
+ * have been recharged. Another mod (or the navigation) can use it for its own energy stores.
  */
 public class RiftStormStrikeEvent extends Event {
     private final ServerLevel level;
@@ -21,7 +21,7 @@ public class RiftStormStrikeEvent extends Event {
         return level;
     }
 
-    /** Point d'impact (bloc d'air au-dessus du sol). */
+    /** Point of impact (air block above the ground). */
     public BlockPos getPos() {
         return pos;
     }

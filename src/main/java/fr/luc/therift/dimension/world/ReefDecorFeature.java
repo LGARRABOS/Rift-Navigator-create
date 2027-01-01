@@ -27,11 +27,11 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Coraux geants (vivants pres de l'eau, blanchis au loin), mares, varech et petits coraux, arbres en bosquets : la foret
- * reprend ses droits sur l'ancien fond marin (Luc, 27 decembre 2026). Chaque tronçon pose ce dont le centre est chez lui.
+ * Giant corals (alive near water, bleached far from it), pools, kelp and small corals, trees in groves: the forest
+ * reclaims the former seabed (Luc, 27 December 2026). Each chunk places whatever has its centre inside it.
  */
 public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
-    /** Sol naturel des recifs. */
+    /** Natural ground of the reefs. */
     public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, TheRift.id("reef_ground"));
     private static final int CORAL_CELL = 22, POOL_CELL = 30, TREE_CELL = 7, FALLEN_CELL = 19;
 
@@ -83,7 +83,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
                 final ReefTerrain.Column c = inside(x, z, x0, z0) ? ReefTerrain.at(x, z) : null;
                 if (c != null && ReefTerrain.fallenTree(c, i, j, x, z)) {
                     final RandomSource r = RandomSource.create((long) (GiantTerrain.hash(i, j, 273) * 1e15));
-                    // sol trop inegal dans un sens : l'autre sens, puis un arbre plus petit
+                    // ground too uneven in one direction: the other direction, then a smaller tree
                     final boolean old = r.nextInt(4) == 0, east = r.nextBoolean();
                     if (!(old && (fallen(level, r, x, z, true, east) || fallen(level, r, x, z, true, !east)))
                             && !fallen(level, r, x, z, false, east)) {
@@ -95,11 +95,11 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    // ---- Arbres tombes
+    // ---- Fallen trees
 
     /**
-     * Arbre tombe (demande de Luc, 27 decembre 2026), meme bois que les arbres debout. Ancien : tronc de 2 x 2 a demi enfonce, moussu,
-     * avec sa souche. Sinon : tronc d'un bloc, casse au-dessus de sa souche ou deracine, avec parfois ce qu'il reste de son feuillage.
+     * Fallen tree (asked by Luc, 27 December 2026), same wood as the standing trees. Old: 2 x 2 trunk half sunk, mossy, with its
+     * stump. Otherwise: one-block trunk, broken above its stump or uprooted, sometimes with what is left of its foliage.
      */
     private static boolean fallen(WorldGenLevel level, RandomSource r, int px, int pz, boolean old, boolean east) {
         final int size = old ? 2 : 1, length = old ? 11 + r.nextInt(6) : 7 + r.nextInt(6), start = -length / 2, foot = start - 1 - size;
@@ -111,7 +111,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
             for (int b = 0; b < size; b++) {
                 final int x = px + along.getStepX() * a + across.getStepX() * b, z = pz + along.getStepZ() * a + across.getStepZ() * b;
                 final int h = floor(level, x, z);
-                // vide, eau, ruine, arche, tronc ou autre arbre tombe : pas ici
+                // void, water, ruin, arch, trunk or another fallen tree: not here
                 if (h < 30 || !level.getBlockState(new BlockPos(x, h, z)).is(GROUND) || !level.getFluidState(new BlockPos(x, h + 1, z)).isEmpty()) {
                     return false;
                 }
@@ -127,7 +127,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
         for (int h : heights) {
             resting += h == max ? 1 : 0;
         }
-        // le tronc repose sur la moitie de sa longueur au moins, et des deux cotes de son milieu
+        // the trunk rests on at least half its length, and on both sides of its middle
         boolean head = false, tail = false;
         for (int q = 0; q < length; q++) {
             head |= heights[q] == max && q <= length / 2;
@@ -141,13 +141,13 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
         final BlockState upright = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y), side = log.setValue(RotatedPillarBlock.AXIS, across.getAxis());
         final BlockState leaves = FallenTrunkFeature.state(wood + "_leaves").setValue(LeavesBlock.PERSISTENT, true);
         final BlockState carpet = BiomeContent.GOLDEN_MOSS_CARPET.get().defaultBlockState();
-        final int bottom = old ? max : max + 1; // ancien : a demi enfonce
+        final int bottom = old ? max : max + 1; // old: half sunk
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int a = start; a < start + length; a++) {
             for (int b = 0; b < size; b++) {
                 for (int y = 0; y < size; y++) {
                     if (old && y == 1 && a >= start + length - 2 && b == 0) {
-                        continue; // bout casse, plus mince
+                        continue; // broken end, thinner
                     }
                     level.setBlock(pos.set(px + along.getStepX() * a + across.getStepX() * b, bottom + y, pz + along.getStepZ() * a + across.getStepZ() * b), log, 2);
                 }
@@ -156,7 +156,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         if (uprooted) {
-            // motte de racines dressee contre le pied
+            // root ball standing against the foot
             for (int b = -1; b <= 1; b++) {
                 for (int y = -1; y <= 1; y++) {
                     pos.set(px + along.getStepX() * (start - 1) + across.getStepX() * b, bottom + y, pz + along.getStepZ() * (start - 1) + across.getStepZ() * b);
@@ -179,7 +179,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         if (!old && r.nextInt(5) < 3) {
-            // feuillage ecrase au bout du tronc
+            // foliage crushed at the end of the trunk
             final int tip = start + length - 1;
             for (int a = tip - 4; a <= tip + 2; a++) {
                 for (int b = -3; b <= 3; b++) {
@@ -193,7 +193,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         } else if (!old) {
-            // branches cassees
+            // broken branches
             for (int n = 0, b = r.nextBoolean() ? 1 : -1; n < 3; n++, b = -b) {
                 final int a = start + length - 2 - n * 2;
                 pos.set(px + along.getStepX() * a + across.getStepX() * b, bottom, pz + along.getStepZ() * a + across.getStepZ() * b);
@@ -209,7 +209,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    /** Une plante posee la ou le bois vient d'arriver ne tient plus : mousse a la place, ou rien. */
+    /** A plant placed where the wood has just arrived no longer holds: moss instead, or nothing. */
     private static void cover(WorldGenLevel level, BlockPos pos, BlockState carpet) {
         final BlockState there = level.getBlockState(pos);
         if (there.isAir() ? carpet != null : soft(there) && there.getFluidState().isEmpty()) {
@@ -217,7 +217,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    /** Arches et rochers poses dans une mer : pas de mousse ni de terre sous l'eau, du sable et du gres. */
+    /** Arches and rocks set in a sea: no moss or dirt under water, but sand and sandstone. */
     private static void drown(WorldGenLevel level, int x0, int z0) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = x0; x < x0 + 16; x++) {
@@ -238,14 +238,14 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    /** Ecart avec le donjon : la muraille y couperait un arbre en deux. */
+    /** Distance from the dungeon: the rampart would cut a tree in two there. */
     private static final int DUNGEON = 14;
 
     private static boolean inside(int x, int z, int x0, int z0) {
         return x >= x0 && x < x0 + 16 && z >= z0 && z < z0 + 16 && !fr.luc.therift.dimension.reef.ReefSite.owns(x, z, DUNGEON);
     }
 
-    /** Dernier bloc plein (l'eau et les feuilles ne comptent pas). */
+    /** Last solid block (water and leaves do not count). */
     private static int floor(WorldGenLevel level, int x, int z) {
         return level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
     }
@@ -255,7 +255,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
                 || state.canBeReplaced() || state.is(BiomeContent.GOLDEN_MOSS_CARPET.get());
     }
 
-    // ---- Mares
+    // ---- Pools
 
     private static void pool(WorldGenLevel level, int px, int pz, double r) {
         final List<int[]> cells = new ArrayList<>(), rim = new ArrayList<>();
@@ -305,7 +305,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    // ---- Coraux geants
+    // ---- Giant corals
 
     private static final class Coral {
         final WorldGenLevel level;
@@ -379,7 +379,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
                 k.disc(px + (r.nextDouble() - 0.5) * 3, base + y, pz + (r.nextDouble() - 0.5) * 3, size);
             }
         } else if (kind < 0.55) {
-            // boule
+            // ball
             final double q = 2.5 + r.nextDouble() * 3.4;
             for (int y = -3; y <= 7; y++) {
                 for (int a = -7; a <= 7; a++) {
@@ -411,14 +411,14 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         } else {
-            // colonne
+            // column
             final double height = 8 + r.nextDouble() * (live ? 11 : 16);
             for (int y = -2; y <= height; y++) {
                 k.disc(px + 1.6 * Math.sin(y / 3.4), base + y, pz + 1.6 * Math.cos(y / 4.0),
                         (1.4 + 1.9 * (1 - y / height)) * (1 + 0.35 * Math.sin(y * 1.3)));
             }
         }
-        // brins et mousse sur le massif
+        // sprigs and moss on the massif
         for (BlockPos p : k.placed) {
             final BlockPos up = p.above();
             if (GiantTerrain.hash(p.getX() * 3L + p.getY(), p.getZ(), 242) >= 0.3) {
@@ -443,7 +443,7 @@ public final class ReefDecorFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    // ---- Petites plantes
+    // ---- Small plants
 
     private static BlockState pick(double h, List<? extends java.util.function.Supplier<? extends Block>> blocks) {
         return blocks.get((int) (h * blocks.size())).get().defaultBlockState();

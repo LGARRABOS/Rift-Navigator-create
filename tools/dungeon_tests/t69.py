@@ -1,4 +1,4 @@
-"""Vie des deux Gardiens a 1, 4 et 5 joueurs, sans le plafond de 1 024 ; autres creatures inchangees. t69.py <cx> <cz>"""
+"""Health of both Guardians with 1, 4 and 5 players, without the cap of 1,024; other creatures unchanged. t69.py <cx> <cz>"""
 import re, sys, time
 from t4lib import R
 X, Z = sys.argv[1:3]; r = R(25575); IN = f'execute in therift:rift positioned {X} 100 {Z} run '

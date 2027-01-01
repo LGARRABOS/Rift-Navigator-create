@@ -30,15 +30,15 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
- * Grandes ruines du fond marin a sec : navire echoue ({@code ship}), squelette de baleine ({@code whale}), port a sec
- * ({@code harbour}). Plus grandes que les ruines de {@link BiomeRuinFeature} : chaque tronçon redessine la forme entiere et
- * n'en pose que sa part.
+ * Large ruins of the dried seabed: wrecked ship ({@code ship}), whale skeleton ({@code whale}), dry harbour ({@code
+ * harbour}). Larger than the ruins of {@link BiomeRuinFeature}: each chunk redraws the whole shape and places only its
+ * share.
  */
 public final class ReefRuinStructure extends Structure {
     public static final MapCodec<ReefRuinStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i),
             Codec.STRING.fieldOf("ruin").forGetter(s -> s.ruin)).apply(i, ReefRuinStructure::new));
 
-    /** Cote d'une case du quadrillage, en tronçons : le meme que dans {@code structure_set/reef_wrecks.json}. */
+    /** Side of a grid cell, in chunks: the same as in {@code structure_set/reef_wrecks.json}. */
     private static final int SPACING = 9;
 
     private final String ruin;
@@ -55,7 +55,7 @@ public final class ReefRuinStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        // une sorte par case du quadrillage, a tour de role : chaque ile a ses navires, ses baleines et ses ports
+        // one kind per grid cell, in turn: each island has its ships, its whales and its harbours
         final int turn = Math.floorMod(Math.floorDiv(context.chunkPos().x, SPACING) - Math.floorDiv(context.chunkPos().z, SPACING), 3);
         if (!ruin.equals(turn == 0 ? "ship" : turn == 1 ? "whale" : "harbour")) {
             return Optional.empty();
@@ -83,13 +83,13 @@ public final class ReefRuinStructure extends Structure {
         if (harbour ? c.t() < -0.5 || c.t() > -0.3 : c.t() < -0.45 || c.t() > -0.1) {
             return Optional.empty();
         }
-        // un port regarde la mer ; les epaves, n'importe ou
+        // a harbour faces the sea; wrecks, anywhere
         final double gx = ReefTerrain.sea(x + 8, z) - ReefTerrain.sea(x - 8, z), gz = ReefTerrain.sea(x, z + 8) - ReefTerrain.sea(x, z - 8);
         final double angle = harbour ? Math.atan2(gz, gx) : context.random().nextDouble() * Math.PI * 2;
         if (harbour && ReefTerrain.sea(x + (int) (Math.cos(angle) * 65), z + (int) (Math.sin(angle) * 65)) < 0.05) {
-            return Optional.empty(); // pas de port au bord d'une mare
+            return Optional.empty(); // no harbour at the edge of a pool
         }
-        // sol a peu pres plat, a sec, loin du ruisseau
+        // roughly flat, dry ground, far from the stream
         for (int a = 0; a < 8; a++) {
             final ReefTerrain.Column n = ReefTerrain.at(x + (int) (Math.cos(a * Math.PI / 4) * 14), z + (int) (Math.sin(a * Math.PI / 4) * 14));
             if (n == null || n.v() < 0.06 || n.stream() < 9 || Math.abs(n.ground() - c.ground()) > 6 || harbour && n.wet()) {
@@ -101,7 +101,7 @@ public final class ReefRuinStructure extends Structure {
         return Optional.of(new GenerationStub(origin.above(), b -> b.addPiece(new Piece(ruin, origin, angle, seed))));
     }
 
-    /** Un squelette de baleine passe-t-il a moins de {@code clearance} blocs de (x, z) ? Lisible pendant la decoration d'un troncon. */
+    /** Does a whale skeleton pass less than {@code clearance} blocks from (x, z)? Readable while a chunk is being decorated. */
     static boolean nearWhale(WorldGenLevel level, int x, int z, double clearance) {
         for (int i = (x >> 4) - 7; i <= (x >> 4) + 7; i++) {
             for (int j = (z >> 4) - 7; j <= (z >> 4) + 7; j++) {
@@ -170,7 +170,7 @@ public final class ReefRuinStructure extends Structure {
             level = null;
         }
 
-        // ---- Outils
+        // ---- Tools
 
         private void set(double x, double y, double z, BlockState state) {
             pos.set(Math.round(x), Math.round(y), Math.round(z));
@@ -179,7 +179,7 @@ public final class ReefRuinStructure extends Structure {
             }
         }
 
-        /** Repere de la ruine : u devant, w a droite, y au-dessus du sol de l'origine. */
+        /** Frame of the ruin: u forward, w to the right, y above the ground of the origin. */
         private void local(double u, double y, double w, BlockState state) {
             final double c = Math.cos(angle), s = Math.sin(angle);
             set(origin.getX() + u * c - w * s, origin.getY() + y, origin.getZ() + u * s + w * c, state);
@@ -214,7 +214,7 @@ public final class ReefRuinStructure extends Structure {
             }
         }
 
-        // ---- Navire de 40 blocs, couche sur le flanc, a demi ensable et troue
+        // ---- Ship of 40 blocks, lying on its side, half buried in sand and full of holes
 
         private double lean;
 
@@ -254,7 +254,7 @@ public final class ReefRuinStructure extends Structure {
                             hull(u, stern ? 10.5 : 6, w, dusk);
                         }
                         if (stern) {
-                            hull(u, 5, w, dusk); // plancher de la cabine
+                            hull(u, 5, w, dusk); // floor of the cabin
                         }
                         if (stern && f > -0.6 && Math.abs(w) > 1) {
                             for (double v = 6; v < 10.5; v += step) {
@@ -280,9 +280,12 @@ public final class ReefRuinStructure extends Structure {
             chest(-16, Math.round(5 * c - 1) + 1, 5 * s);
         }
 
-        // ---- Squelette de baleine de 46 blocs
+        // ---- Whale skeleton of 46 blocks
 
-        /** Distance au squelette, du bout du museau (-36) a la queue (24), cotes comprises (8 blocs de chaque cote). */
+        /**
+         * Distance to the skeleton, from the tip of the snout (-36) to the tail (24), ribs included (8 blocks on each
+         * side).
+         */
         private double whaleDistance(int x, int z) {
             final double dx = x - origin.getX(), dz = z - origin.getZ(), c = Math.cos(angle), s = Math.sin(angle);
             final double u = dx * c + dz * s, w = dz * c - dx * s;
@@ -296,7 +299,7 @@ public final class ReefRuinStructure extends Structure {
                 final double f = (u + length / 2) / length;
                 final double y = 7.5 * Math.sin(Math.PI * Math.min(1, f * 1.15 + 0.05)) - (f > 0.8 ? (f - 0.8) * 18 : 0);
                 if (!(f > 0.55 && f < 0.6)) {
-                    // la queue suit le sol au lieu de s'y enfoncer
+                    // the tail follows the ground instead of sinking into it
                     final double at = Math.max(y, ground(u, 0) + 1);
                     local(u, at, 0, spine);
                     if (f < 0.7) {
@@ -341,7 +344,7 @@ public final class ReefRuinStructure extends Structure {
             }
         }
 
-        // ---- Port a sec : quai de pierre, jetee sur pilotis au-dessus du sable, grue tombee
+        // ---- Dry harbour: stone quay, jetty on stilts above the sand, fallen crane
 
         private void harbour() {
             final int deck = 5;
@@ -376,7 +379,7 @@ public final class ReefRuinStructure extends Structure {
                     local(u, deck - 1, w, log("dusk_log", along() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X));
                 }
             }
-            // grue : mat sur le quai, bras penche vers la jetee
+            // crane: mast on the quay, arm leaning towards the jetty
             for (int y = deck + 1; y <= deck + 9; y++) {
                 local(-3, y, 6, log("dusk_log", Direction.Axis.Y));
             }

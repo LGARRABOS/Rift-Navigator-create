@@ -16,7 +16,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-/** Forge de braise, au style des machines : une ligne par objet, a cliquer. */
+/** Ember forge, in the style of the machines: one row per item, to click. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class EmberForgeScreen extends AbstractContainerScreen<EmberForgeMenu> {
     private static final int ROW_X = 7, ROW_Y = 20, ROW_W = 162, ROW_H = 36;

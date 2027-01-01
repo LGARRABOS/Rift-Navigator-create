@@ -18,8 +18,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Champignon lumineux : pousse sur tout dessus solide, sans s'etendre. Propriete {@code lit} : allume (lumiere 12) ou
- * eteint (phase sombre de la pulsation de la faille, {@link RiftPulse}).
+ * Glow mushroom: grows on any solid top, without spreading. Property {@code lit}: on (light 12) or off (dark phase of
+ * the rift's pulse, {@link RiftPulse}).
  */
 public class GlowMushroomBlock extends BushBlock {
     public static final MapCodec<GlowMushroomBlock> CODEC = simpleCodec(GlowMushroomBlock::new);

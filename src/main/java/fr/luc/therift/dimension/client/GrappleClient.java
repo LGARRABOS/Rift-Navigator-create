@@ -52,34 +52,38 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Grappin de faille chez le client : traction du joueur, crochet et trait d'energie. */
+/** Rift grapple on the client: pulling the player, hook and energy line. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class GrappleClient {
     private static final ModelResourceLocation HOOK = ModelResourceLocation.standalone(TheRift.id("block/rift_grapple_hook"));
-    /** Vitesse de traction (blocs par tick), distance ou elle commence a ralentir, distance ou le joueur reste suspendu. */
+    /**
+     * Pulling speed (blocks per tick), distance at which it starts slowing, distance at which the player stays hanging.
+     */
     private static final double SPEED = 1.0, SLOWS_AT = 5, HANGS_AT = 0.6;
-    /** Part de la vitesse voulue prise a chaque tick : faible de loin (le joueur prend de l'elan), forte pres du crochet. */
+    /** Share of the wanted speed taken each tick: low from afar (the player gathers momentum), high near the hook. */
     private static final double GRIP_FAR = 0.08, GRIP_NEAR = 0.3;
-    /** Impulsion quand le crochet se plante : c'est le grappin qui lance le joueur, et le planeur garde ensuite cet elan. */
+    /** Impulse when the hook lands: it is the grapple that launches the player, and the glider then keeps this momentum. */
     private static final double KICK = 0.75, KICK_PER_BLOCK = 0.12;
     private static final double DRAG = 0.91, DRAG_Y = 0.98;
-    /** Elan du saut qui lache le grappin. */
+    /** Momentum of the jump that releases the grapple. */
     private static final double LEAP = 0.45, LEAP_FORWARD = 0.1;
 
-    /** Crochet que le joueur vient de lacher : on n'attend pas la reponse du serveur. */
+    /** Hook the player has just released: the server's answer is not awaited. */
     private static int released = -1;
-    /** Crochet qui a deja donne son impulsion. */
+    /** Hook that has already given its impulse. */
     private static int kicked = -1;
     private static boolean jumped;
     private static RiftGrappleHook last;
     private static final Set<Integer> FIRED = new HashSet<>();
 
-    /** Touche qui tire ou lache le grappin, porte ou en main. */
+    /** Key that fires or releases the grapple, worn or in hand. */
     private static final KeyMapping KEY = new KeyMapping("key.therift.grapple", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.therift");
-    /** Temps que met le bras a s'avancer avant le tir, et attente du crochet apres (le serveur peut refuser). */
+    /**
+     * Time the arm takes to move forward before the shot, and wait for the hook afterwards (the server may refuse).
+     */
     private static final int RAISE = 4, AWAIT = 12;
-    /** Clic droit maintenu : Minecraft le repete tous les 4 ticks, seul le premier compte. */
+    /** Right click held: Minecraft repeats it every 4 ticks, only the first one counts. */
     private static final int HELD_CLICK = 7;
     private static int raising, awaiting, clicked = -100;
     private static float raised, raisedBefore, recoil, recoilBefore;
@@ -122,14 +126,14 @@ public final class GrappleClient {
             if (distance > HANGS_AT) {
                 final Vec3 kick = way.scale(Math.min(KICK, distance * KICK_PER_BLOCK) / distance);
                 final Vec3 flung = v.scale(0.3).add(kick);
-                // au sol : decoller, sinon le frottement mange l'impulsion
+                // on the ground: take off, otherwise friction eats the impulse
                 player.setDeltaMovement(flung.x, player.onGround() && way.y > -1 ? Math.max(flung.y, 0.3) : flung.y, flung.z);
                 return;
             }
         }
         Vec3 wanted = distance < HANGS_AT ? Vec3.ZERO : way.scale(SPEED * Math.min(1, distance / SLOWS_AT) / distance);
         if (distance > HANGS_AT && (player.horizontalCollision || player.onGround()) && way.y > -1) {
-            // une marche ou un rebord sur le chemin : passer par-dessus
+            // a step or a ledge in the way: go over it
             wanted = new Vec3(wanted.x, Math.max(wanted.y, 0.3), wanted.z);
         }
         final double grip = distance < SLOWS_AT ? GRIP_NEAR : GRIP_FAR;
@@ -137,7 +141,7 @@ public final class GrappleClient {
                 Mth.lerp(grip, v.z / DRAG, wanted.z));
     }
 
-    /** Joueurs dont le crochet est parti : le lanceur en main est vide et le bras tendu. */
+    /** Players whose hook is out: the launcher in hand is empty and the arm stretched. */
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         FIRED.clear();
@@ -154,7 +158,8 @@ public final class GrappleClient {
                 FIRED.add(hook.getOwner().getId());
             }
         }
-        // une scene fige le joueur, ou le vortex cache l'ecran : l'appui est oublie, le tir en preparation aussi
+        // a scene freezes the player, or the vortex hides the screen: the press is forgotten, and so is the shot being
+        // prepared
         final boolean busy = SceneHold.active() || RiftPassage.active();
         if (busy) {
             raising = awaiting = 0;
@@ -167,7 +172,7 @@ public final class GrappleClient {
         arm(player);
     }
 
-    /** Tire, ou lache le crochet s'il est sorti. */
+    /** Fires, or releases the hook if it is out. */
     private static void trigger(LocalPlayer player) {
         if (fired(player)) {
             if (last != null) {
@@ -190,7 +195,7 @@ public final class GrappleClient {
         }
     }
 
-    /** Le bras s'avance, le coup part, le bras reste tendu tant que le crochet est sorti. */
+    /** The arm moves forward, the shot goes off, the arm stays stretched while the hook is out. */
     private static void arm(LocalPlayer player) {
         final boolean out = fired(player);
         if (raising > 0 && --raising == 0 && RiftGrapple.canFire(player)) {
@@ -244,7 +249,7 @@ public final class GrappleClient {
         }, ItemContent.RIFT_GRAPPLE.get());
     }
 
-    /** Crochet accroche de ce joueur, ou null. */
+    /** This player's attached hook, or null. */
     private static RiftGrappleHook hook(LocalPlayer player) {
         if (last != null && !last.isRemoved() && last.level() == player.level() && last.getOwner() == player && last.attached()
                 && last.getId() != released) {
@@ -275,14 +280,14 @@ public final class GrappleClient {
     }
 
     private static final class HookRenderer extends EntityRenderer<RiftGrappleHook> {
-        /** Meme reduction que le lanceur ({@code tools/make_travel.py}). */
+        /** Same reduction as the launcher ({@code tools/make_travel.py}). */
         private static final float HOOK_SIZE = 0.7f;
 
         HookRenderer(EntityRendererProvider.Context context) {
             super(context);
         }
 
-        /** Le trait se voit meme quand le crochet est hors de l'ecran. */
+        /** The line is visible even when the hook is off screen. */
         @Override
         public boolean shouldRender(RiftGrappleHook hook, Frustum frustum, double x, double y, double z) {
             return true;
@@ -293,7 +298,7 @@ public final class GrappleClient {
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(hook.getViewYRot(partial) + 180));
             pose.mulPose(Axis.XP.rotationDegrees(hook.getViewXRot(partial)));
-            // pointe du modele en z -1 (dans le bloc touche), oeil ou s'attache le trait en z 15
+            // tip of the model at z -1 (in the block hit), eyelet where the line attaches at z 15
             final float back = hook.attached() ? -0.05f : -0.5f;
             pose.translate(0, 0, back);
             pose.scale(HOOK_SIZE, HOOK_SIZE, HOOK_SIZE);
@@ -316,7 +321,7 @@ public final class GrappleClient {
             super.render(hook, entityYaw, partial, pose, buffers, light);
         }
 
-        /** Bouche du lanceur, la ou il vient d'etre dessine ; a defaut (joueur invisible), environ la main. */
+        /** Muzzle of the launcher, where it has just been drawn; failing that (invisible player), roughly the hand. */
         private Vec3 hand(Player player, float partial) {
             final boolean firstPerson = player == Minecraft.getInstance().player && entityRenderDispatcher.options.getCameraType().isFirstPerson();
             final Vec3 muzzle = GrappleArm.muzzle(player, partial, firstPerson);
@@ -334,11 +339,11 @@ public final class GrappleClient {
             if (firstPerson) {
                 return eyes.add(look.scale(1.2)).add(across.scale(0.32)).add(up.scale(-0.24));
             }
-            // epaule, puis le bras tendu dans le regard, puis la bouche du lanceur au-dessus de la main
+            // shoulder, then the arm stretched along the look, then the muzzle of the launcher above the hand
             return eyes.add(across.scale(0.31)).add(0, -0.33, 0).add(look.scale(0.76)).add(up.scale(0.3));
         }
 
-        /** Trait d'energie : un coeur clair dans un halo violet qui bat, deux rubans croises. */
+        /** Energy line: a light core in a pulsing purple halo, two crossed ribbons. */
         private static void beam(PoseStack.Pose pose, VertexConsumer out, Vec3 to, float time) {
             if (to.lengthSqr() < 0.01) {
                 return;

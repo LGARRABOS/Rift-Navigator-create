@@ -25,8 +25,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
- * Breche d'ou sortent les envahisseurs (Luc, 29 decembre 2026 : l'ancienne faille, plate, semblait suivre le joueur du regard). Un vrai volume fixe
- * dans le monde, propre a chaque biome : {@code blockbench/invasion/breach_*.bbmodel}, exporte par {@code tools/make_invasion.py}.
+ * Breach the invaders come out of (Luc, 29 December 2026: the old, flat rift seemed to follow the player's eyes). A real volume fixed in the world,
+ * specific to each biome: {@code blockbench/invasion/breach_*.bbmodel}, exported by {@code tools/make_invasion.py}.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class BreachRenderer extends EntityRenderer<InvasionRift> {
@@ -67,7 +67,7 @@ public final class BreachRenderer extends EntityRenderer<InvasionRift> {
             plays.add(new ClipMesh.Play("rise", age / 20));
             shine = 0.3f + 0.4f * age / InvasionRift.RISING;
         } else {
-            // elle respire en attendant : la lumiere bat entre les griffes
+            // it breathes while waiting: the light pulses between the claws
             plays.add(new ClipMesh.Play("bud", age / 20 % 4));
             shine = 0.75f + 0.25f * Mth.sin(age / 20 * Mth.PI);
         }
@@ -80,7 +80,7 @@ public final class BreachRenderer extends EntityRenderer<InvasionRift> {
         pose.mulPose(Axis.YP.rotationDegrees(180 - rift.getYRot()));
         final ClipMesh mesh = MESHES.get(rift.kind());
         final PoseStack.Pose[] bones = mesh.draw(pose, buffers, LevelRenderer.getLightColor(rift.level(), BlockPos.containing(rift.mouth().add(0, 2, 0))), shine, plays.toArray(ClipMesh.Play[]::new));
-        // la gueule ouverte laisse voir le biome d'ou ils viennent (Luc, 29 decembre 2026)
+        // the open maw shows the biome they come from (Luc, 29 December 2026)
         final PoseStack.Pose view = state == State.OPEN || rift.wasOpen() && since < InvasionRift.SHUTTING ? mesh.bone(bones, "view") : null;
         if (view != null) {
             BreachView.draw(rift.kind(), view, buffers, age / 20);

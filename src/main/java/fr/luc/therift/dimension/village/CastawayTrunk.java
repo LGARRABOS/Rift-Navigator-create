@@ -34,13 +34,13 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * La malle de la tenue de naufrage, dans le refuge du village. Elle n'est pas dans les tuiles de l'ile : le jeu la pose
- * quand un joueur approche du refuge, donc aussi dans les mondes deja explores, une seule fois par monde. Elle brille,
- * pour lui seul, tant qu'un joueur n'a pas pris sa tenue.
+ * The trunk of the castaway outfit, in the refuge of the village. It is not in the island tiles: the game places it
+ * when a player approaches the refuge, so also in already explored worlds, only once per world. It sparkles, for that
+ * player alone, as long as they have not taken their outfit.
  */
 public final class CastawayTrunk {
     private static final int PERIOD = 10, NEAR = 32;
-    /** Place prevue, entre les deux coffres du refuge, par rapport au repere {@code therift:village_spawn}. */
+    /** Intended place, between the two chests of the refuge, relative to the marker {@code therift:village_spawn}. */
     private static final BlockPos PLACE = new BlockPos(5, 0, -1);
     private static final int SEARCH = 6;
 
@@ -83,7 +83,7 @@ public final class CastawayTrunk {
         BlockPos at = side != null ? wanted : null;
         Direction back = side;
         if (at == null) {
-            // refuge amenage par un joueur : place libre contre un mur la plus proche
+            // refuge furnished by a player: nearest free place against a wall
             final Optional<BlockPos> other = BlockPos.findClosestMatch(center, SEARCH, 1, pos -> wall(level, pos) != null);
             if (other.isEmpty()) {
                 return;
@@ -98,7 +98,7 @@ public final class CastawayTrunk {
         TheRift.LOGGER.info("Malle de naufrage posee en {}", at.toShortString());
     }
 
-    /** Mur auquel adosser la malle ici, ou {@code null} : case et case du dessus vides, sol plein, devant libre, bloc plein derriere (pas une porte). */
+    /** Wall to set the trunk against here, or {@code null}: cell and cell above empty, solid ground, free in front, full block behind (not a door). */
     @Nullable
     private static Direction wall(ServerLevel level, BlockPos pos) {
         if (!level.isLoaded(pos) || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())
@@ -120,8 +120,8 @@ public final class CastawayTrunk {
     }
 
     /**
-     * Donne la tenue, une fois par joueur : chaque piece est enfilee si la place est libre, sinon rangee. La boussole de faille et la carte des
-     * eveils viennent avec, et reviennent a qui n'en a plus : sans elles, rien ne dit ou aller ni comment revenir.
+     * Gives the outfit, once per player: each piece is put on if its place is free, otherwise stored. The rift compass and the waking map come
+     * with it, and come back to whoever no longer has them: without them, nothing tells where to go or how to return.
      */
     static void take(ServerLevel level, BlockPos pos, ServerPlayer player) {
         if (player.isSpectator()) {
@@ -168,7 +168,7 @@ public final class CastawayTrunk {
         }
     }
 
-    /** Ou la malle a ete posee dans ce monde ; retiree par un operateur, elle ne revient pas. */
+    /** Where the trunk was placed in this world; removed by an operator, it does not come back. */
     private static final class Placed extends SavedData {
         @Nullable
         private BlockPos pos;

@@ -1,10 +1,10 @@
-# Parties animées
+# Animated parts
 
-Modèle | bloc | pivot(s) en pixels | axe | note
+Model | block | pivot(s) in pixels | axis | note
 --- | --- | --- | --- | ---
-rift_crusher_wheel | rift_crusher | [(8, 10, 5.5), (8, 10, 10.5)] | x | deux roues, sens opposés (comme le concasseur de Create)
-rift_press_head | rift_press | [(8, 8, 8)] | -y | descend de 3,5 px pour presser
-rift_mixer_whisk | rift_mixer | [(8, 8, 8)] | y | tourne, peut aussi descendre comme le mélangeur de Create
-rift_drill_bit | rift_drill | [(8, 8, 8)] | z | tourne autour de l'axe avant
-rift_workshop_hologram | rift_workshop | [(8, 17, 8)] | y | tourne et flotte, visible pendant l'assemblage
-rift_protector_crystal | rift_protector | [(8, 15.5, 8)] | y | tourne ; le dôme est un effet à part
+rift_crusher_wheel | rift_crusher | [(8, 10, 5.5), (8, 10, 10.5)] | x | two wheels, opposite directions (like Create's crushing wheels)
+rift_press_head | rift_press | [(8, 8, 8)] | -y | goes down by 3.5 px to press
+rift_mixer_whisk | rift_mixer | [(8, 8, 8)] | y | turns, may also go down like Create's mixer
+rift_drill_bit | rift_drill | [(8, 8, 8)] | z | turns around the front axis
+rift_workshop_hologram | rift_workshop | [(8, 17, 8)] | y | turns and floats, visible during the assembly
+rift_protector_crystal | rift_protector | [(8, 15.5, 8)] | y | turns; the dome is a separate effect

@@ -1,5 +1,5 @@
-# Images de l'ecran de la ville, d'apres les vues de vues.js : la ruine, ce que chaque reparation y change, et chaque quartier de pres.
-# python blockbench/town/images.py <dossier des vues>
+# Images of the town screen, from the views of vues.js: the ruin, what each repair changes in it, and each quarter up close.
+# python blockbench/town/images.py <folder of the views>
 import json
 import sys
 from pathlib import Path
@@ -10,18 +10,18 @@ from PIL import Image, ImageFilter
 SRC, ROOT = Path(sys.argv[1]), Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "src/main/resources/assets/therift"
 OUT = ASSETS / "textures/gui/town"
-# cadre de la carte dans TownScreen : 1270 x 715, tout au-dessus du bandeau des quartiers
+# frame of the map in TownScreen: 1270 x 715, everything above the strip of quarters
 CROP, WIDE = (225, 112, 1985, 1103), 1270
-# milieu des quartiers sur la vue entiere (2200 x 1300), ecarts choisis pour que les plaques ne se touchent pas
+# middle of the quarters on the whole view (2200 x 1300), offsets chosen so that the plates do not touch
 SPOTS = {"airship": (1010, 590), "market": (442, 616), "gardens": (669, 366), "watch": (1028, 367), "observatory": (1415, 320), "port": (1651, 558), "artisans": (1378, 750), "chapel": (903, 836),
          "quarry": (967, 973), "inn": (616, 740), "lumber": (460, 294), "warehouse": (555, 1010)}
-SHIP = (620, 330, 1440, 843)  # le dirigeable sur la vue entiere
-# du monde a la vue entiere (x puis y : une ligne de matrice chacun), d'apres la camera de vues.js : a refaire si elle change
+SHIP = (620, 330, 1440, 843)  # the airship on the whole view
+# from the world to the whole view (x then y: one matrix row each), from the camera of vues.js: to be redone if it changes
 WORLD = ((5.64294, 0, 1.35577, -443.4667), (-0.92230, -4.25374, 3.83876, 1386.8103))
 
 
 def view_of(name):
-    """Une vue de vues.js : rouge, vert, bleu (0 a 255) et opacite (0 a 1) en nombres a virgule."""
+    """A view of vues.js: red, green, blue (0 to 255) and opacity (0 to 1) as floating-point numbers."""
     f = next(SRC.glob(name + ".*x*.f32"))
     w, h = map(int, f.name.split(".")[1].split("x"))
     a = np.fromfile(f, "<f4").reshape(h, w, 4)
@@ -29,7 +29,7 @@ def view_of(name):
 
 
 def light(im, path):
-    """Palette de 255 couleurs et transparence franche : quatre fois plus leger, sans difference visible."""
+    """Palette of 255 colours and hard transparency: four times lighter, without visible difference."""
     im.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(path, optimize=True)
 
 

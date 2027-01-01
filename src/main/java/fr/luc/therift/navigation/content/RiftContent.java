@@ -33,7 +33,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Enregistrement de tout le contenu du mod : blocs, objets, entites de bloc, data components et onglet creatif.
+ * Registration of all the content of the mod: blocks, items, block entities, data components and creative tab.
  */
 public final class RiftContent {
 
@@ -52,19 +52,19 @@ public final class RiftContent {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TheRift.MOD_ID);
 
-    // --- Blocs ---
+    // --- Blocks ---
 
     public static final DeferredBlock<DimensionalAnchorBlock> ANCHOR_T1 = BLOCKS.register("dimensional_anchor",
             () -> new DimensionalAnchorBlock(1, machine(MapColor.COLOR_PURPLE).noOcclusion()));
     public static final DeferredBlock<DimensionalAnchorBlock> ANCHOR_T2 = BLOCKS.register("dimensional_anchor_t2",
             () -> new DimensionalAnchorBlock(2, machine(MapColor.COLOR_MAGENTA).lightLevel(s -> 7).noOcclusion()));
-    /** Ancre de vaisseau-mere (tier 3) : posee sur un vaisseau, le portail d'arrivee s'ouvre au-dessus de lui. */
+    /** Mothership anchor (tier 3): placed on a ship, the arrival portal opens above it. */
     public static final DeferredBlock<DimensionalAnchorBlock> MOTHERSHIP_ANCHOR = BLOCKS.register("mothership_anchor",
             () -> new DimensionalAnchorBlock(3, machine(MapColor.COLOR_PURPLE).lightLevel(s -> 9).noOcclusion()));
-    /** Ancre connecteur (tier a part) : connecteur de faille et ancre a la fois. */
+    /** Connector anchor (separate tier): rift connector and anchor at once. */
     public static final DeferredBlock<ConnectorAnchorBlock> CONNECTOR_ANCHOR = BLOCKS.register("connector_anchor",
             () -> new ConnectorAnchorBlock(machine(MapColor.COLOR_ORANGE).lightLevel(s -> 7).noOcclusion()));
-    /** Connecteur de faille : amarrage automatique sans redstone, coque contre coque. */
+    /** Rift connector: automatic docking without redstone, hull to hull. */
     public static final DeferredBlock<RiftConnectorBlock> RIFT_CONNECTOR = BLOCKS.register("rift_connector",
             () -> new RiftConnectorBlock(machine(MapColor.COLOR_ORANGE).lightLevel(s -> 4).noOcclusion()));
     public static final DeferredBlock<RiftGeneratorBlock> GENERATOR = BLOCKS.register("rift_generator",
@@ -73,24 +73,24 @@ public final class RiftContent {
             () -> new RiftConsoleBlock(machine(MapColor.COLOR_YELLOW).lightLevel(s -> 4).noOcclusion()));
     public static final DeferredBlock<RiftEmitterBlock> EMITTER = BLOCKS.register("rift_emitter",
             () -> new RiftEmitterBlock(machine(MapColor.COLOR_YELLOW).lightLevel(s -> 5).noOcclusion(), 1));
-    /** Emetteur tier 2 : necessaire pour changer de dimension. */
+    /** Tier 2 emitter: needed to change dimension. */
     public static final DeferredBlock<RiftEmitterBlock> EMITTER_T2 = BLOCKS.register("rift_emitter_t2",
             () -> new RiftEmitterBlock(machine(MapColor.COLOR_ORANGE).lightLevel(s -> 7).noOcclusion(), 2));
-    /** Emetteur tier 3 : en plus, les passagers debout traversent la faille sans mourir. */
+    /** Tier 3 emitter: in addition, standing passengers go through the rift without dying. */
     public static final DeferredBlock<RiftEmitterBlock> EMITTER_T3 = BLOCKS.register("rift_emitter_t3",
             () -> new RiftEmitterBlock(machine(MapColor.COLOR_PURPLE).lightLevel(s -> 9).noOcclusion(), 3));
     public static final DeferredBlock<FlywheelBearingBlock> FLYWHEEL_BEARING = BLOCKS.register("flywheel_bearing",
             () -> new FlywheelBearingBlock(machine(MapColor.METAL).noOcclusion()));
-    /** Masse de volant : bloc simple, compte par le palier voisin. */
+    /** Flywheel mass: simple block, counted by the neighbouring bearing. */
     public static final DeferredBlock<Block> FLYWHEEL_MASS = BLOCKS.register("flywheel_mass",
             () -> new Block(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(5.0f, 6.0f)
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.NETHERITE_BLOCK)
-                    // Faces en retrait d un pixel sous le cadre : sans noOcclusion, les voisins masquaient leurs faces
+                    // Faces set back by one pixel under the frame: without noOcclusion, the neighbours hid their faces
                     .noOcclusion()));
-    /** Minerai de faille, dans la pierre de l'End (voir data/therift/worldgen). */
+    /** Rift ore, in End stone (see data/therift/worldgen). */
     public static final DeferredBlock<DropExperienceBlock> RIFT_ORE = BLOCKS.register("rift_ore",
             () -> new DropExperienceBlock(UniformInt.of(2, 5), BlockBehaviour.Properties.of()
                     .mapColor(MapColor.SAND)
@@ -99,11 +99,11 @@ public final class RiftContent {
                     .lightLevel(s -> 3)
                     .sound(SoundType.STONE)));
 
-    /** Chargeur de cellules : machine cinetique, arbre horizontal traversant. */
+    /** Cell charger: kinetic machine, horizontal shaft running through it. */
     public static final DeferredBlock<CellChargerBlock> CELL_CHARGER = BLOCKS.register("cell_charger",
             () -> new CellChargerBlock(machine(MapColor.COLOR_ORANGE).lightLevel(s -> 3).noOcclusion()));
 
-    // --- Objets ---
+    // --- Items ---
 
     public static final DeferredItem<AnchorBlockItem> ANCHOR_T1_ITEM = ITEMS.registerItem("dimensional_anchor",
             p -> new AnchorBlockItem(ANCHOR_T1.get(), 1, p));
@@ -122,7 +122,7 @@ public final class RiftContent {
     public static final DeferredItem<BlockItem> RIFT_ORE_ITEM = ITEMS.registerSimpleBlockItem(RIFT_ORE);
     public static final DeferredItem<BlockItem> CELL_CHARGER_ITEM = ITEMS.registerSimpleBlockItem(CELL_CHARGER);
 
-    // Objets en cours d'assemblage sequence (Create)
+    // Items being made by sequenced assembly (Create)
     public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_RIFT_CELL = incomplete("incomplete_rift_cell");
     public static final DeferredItem<SequencedAssemblyItem> INCOMPLETE_RIFT_CELL_REINFORCED =
             incomplete("incomplete_rift_cell_reinforced");
@@ -134,7 +134,7 @@ public final class RiftContent {
     public static final DeferredItem<AnchorKeyItem> ANCHOR_KEY = ITEMS.registerItem("anchor_key",
             AnchorKeyItem::new, new Item.Properties().stacksTo(16));
 
-    // --- Entites de bloc ---
+    // --- Block entities ---
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DimensionalAnchorBlockEntity>> ANCHOR_BE =
             BLOCK_ENTITIES.register("dimensional_anchor", () -> BlockEntityType.Builder.of(
@@ -163,16 +163,16 @@ public final class RiftContent {
             BLOCK_ENTITIES.register("cell_charger", () -> BlockEntityType.Builder.of(
                     CellChargerBlockEntity::new, CELL_CHARGER.get()).build(null));
 
-    // --- Recettes ---
+    // --- Recipes ---
 
-    /** Copie d'une cle d'ancre gravee sur des cles vierges. */
+    /** Copying an engraved anchor key onto blank keys. */
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AnchorKeyCopyRecipe>> ANCHOR_KEY_COPY =
             RECIPE_SERIALIZERS.register("anchor_key_copy",
                     () -> new SimpleCraftingRecipeSerializer<>(AnchorKeyCopyRecipe::new));
 
-    // --- Entites ---
+    // --- Entities ---
 
-    /** Faille (depart ou arrivee) : visuelle, sans collision, non sauvegardee. */
+    /** Rift (departure or arrival): visual, without collision, not saved. */
     public static final DeferredHolder<EntityType<?>, EntityType<RiftEntity>> RIFT = ENTITIES.register("rift",
             () -> EntityType.Builder.<RiftEntity>of(RiftEntity::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f)
@@ -184,7 +184,7 @@ public final class RiftContent {
 
     // --- Data components ---
 
-    /** Present sur une cle d'ancre gravee. */
+    /** Present on an engraved anchor key. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<AnchorKeyData>> ANCHOR_KEY_DATA =
             COMPONENTS.registerComponentType("anchor_key", b -> b
                     .persistent(AnchorKeyData.CODEC)
@@ -197,7 +197,7 @@ public final class RiftContent {
     public static final DeferredHolder<MenuType<?>, MenuType<ConsoleMenu>> CONSOLE_MENU =
             MENUS.register("rift_console", () -> IMenuTypeExtension.create(ConsoleMenu::new));
 
-    // --- Onglet creatif dedie ---
+    // --- Dedicated creative tab ---
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("navigation",
             () -> CreativeModeTab.builder()

@@ -1,17 +1,17 @@
-# Flambeau, souffle et grand feu du temple
+# Torch, breath and great fire of the temple
 
-Les `.bbmodel` sont la source (images comprises). Après une retouche dans Blockbench : `python exporter_feu.py` dans ce dossier refait tout le reste.
+The `.bbmodel` files are the source (images included). After a touch-up in Blockbench: `python exporter_feu.py` in this folder redoes all the rest.
 
-| Dossier | Contenu |
+| Folder | Contents |
 | --- | --- |
-| `flambeau/` | `temple_torch.bbmodel` ; `models/temple_torch_out.json` et `temple_torch_1` à `_4` (basse à pleine), à mettre dans `models/item` ; `textures/` à mettre dans `textures/item`, `.mcmeta` compris |
-| `souffle/` | `temple_flame_0` à `_7` (32 x 32), `temple_ember_0` à `_3` (8 x 8), à mettre dans `textures/particle` |
-| `sommet/` | `summit_fire_0` à `_15` (64 x 128, boucle) et `summit_ring` (64 x 64) |
+| `flambeau/` | `temple_torch.bbmodel`; `models/temple_torch_out.json` and `temple_torch_1` to `_4` (low to full), to put in `models/item`; `textures/` to put in `textures/item`, `.mcmeta` included |
+| `souffle/` | `temple_flame_0` to `_7` (32 x 32), `temple_ember_0` to `_3` (8 x 8), to put in `textures/particle` |
+| `sommet/` | `summit_fire_0` to `_15` (64 x 128, loop) and `summit_ring` (64 x 64) |
 
-- Les modèles du flambeau portent déjà les réglages en main (1re et 3e personne), au sol, en cadre et dans l'inventaire. Flamme et braises en pleine lumière. Rendu `cutout`.
-- Flamme du flambeau : 16 images de 32 x 32, 2 ticks chacune. Sans interpolation : elle salirait les bords.
-- `temple_flame_5` à `_7` sont en partie transparentes (fumée) : type de rendu translucide. Pleine lumière pour `_0` à `_4`, lumière du lieu pour la fumée. Taille conseillée : 0,3 bloc à la naissance, 0,8 à la fin ; une image par ordre d'âge ; retourner la moitié au hasard.
-- Grand feu : la flamme touche le bas de l'image et son pied fait environ 3 blocs pour 5 blocs de large ; poser le bas du plan au ras du haut de l'autel. 2 ticks par image. Décaler de quelques images d'un plan à l'autre.
-- `foyer/` : le grand feu en volume, celui que le jeu dessine depuis le 28 décembre 2026 (nef). `hearth_fire.bbmodel` montre 56 tranches horizontales de 40 x 40 points, une tous les quarts de bloc ; ses 20 images (`hearth_fire_0` à `_19`, 2 ticks chacune) sont lues par `client/FireVolume`. Quatre couleurs, du bord rouge au cœur presque blanc. Première version calculée par `feu.js` (à ne pas relancer après une retouche). Les images `summit_fire_*` ne vont plus dans le jeu.
-- `autel/` : le feu du sommet, à part depuis le 28 décembre 2026 (Luc : l'autre rendait mal sur l'autel). `altar_fire.bbmodel` : 96 tranches de 32 x 32 points, une tous les huitièmes de bloc. Le pied fait 3 x 3 blocs, comme les braises, et rien n'en déborde. Première version calculée par `feu_autel.js`, à ne pas relancer après une retouche.
-- `summit_ring` : à plat, à agrandir de 1 à 12 blocs environ en l'effaçant.
+- The torch models already carry the settings in hand (1st and 3rd person), on the ground, in a frame and in the inventory. Flame and embers at full light. `cutout` rendering.
+- Flame of the torch: 16 images of 32 x 32, 2 ticks each. No interpolation: it would smear the edges.
+- `temple_flame_5` to `_7` are partly transparent (smoke): translucent render type. Full light for `_0` to `_4`, ambient light for the smoke. Recommended size: 0.3 block at birth, 0.8 at the end; one image per age, in order; flip half of them at random.
+- Great fire: the flame touches the bottom of the image and its foot is about 3 blocks for 5 blocks of width; place the bottom of the plane flush with the top of the altar. 2 ticks per image. Offset by a few images from one plane to the next.
+- `foyer/`: the great fire as a volume, the one the game has drawn since 28 December 2026 (nave). `hearth_fire.bbmodel` shows 56 horizontal slices of 40 x 40 points, one every quarter of a block; its 20 images (`hearth_fire_0` to `_19`, 2 ticks each) are read by `client/FireVolume`. Four colours, from the red edge to the almost white core. First version computed by `feu.js` (not to be run again after a touch-up). The `summit_fire_*` images no longer go into the game.
+- `autel/`: the fire of the summit, separate since 28 December 2026 (Luc: the other one looked bad on the altar). `altar_fire.bbmodel`: 96 slices of 32 x 32 points, one every eighth of a block. The foot is 3 x 3 blocks, like the embers, and nothing sticks out of it. First version computed by `feu_autel.js`, not to be run again after a touch-up.
+- `summit_ring`: lying flat, to be enlarged from about 1 to 12 blocks while fading it out.

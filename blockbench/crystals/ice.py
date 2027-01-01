@@ -1,7 +1,7 @@
-# Cristaux facon glace (27 decembre 2026, demande de Luc : partir de l'aspect de la glace, et que la difference entre deux blocs d'un pic
-# soit moins tranchee). Dessin a nous, rien n'est repris de la texture de Minecraft. Contraste tres faible, aucun trait sur les bords,
-# quatre variantes identiques sur leur pourtour : un pic se lit comme une seule masse de glace.
-# Lancer : python blockbench/crystals/ice.py <dossier de sortie>
+# Ice-like crystals (27 December 2026, asked by Luc: start from the look of ice, and make the difference between two blocks of a spike
+# less abrupt). Our own drawing, nothing is taken from Minecraft's texture. Very low contrast, no line on the edges,
+# four variants identical around their outline: a spike reads as a single mass of ice.
+# Run: python blockbench/crystals/ice.py <output folder>
 import sys
 from pathlib import Path
 
@@ -12,12 +12,13 @@ from directions import buds, fans, hexes, pick, poly, save, x, y
 ICE = {"cyan": hexes("4fb4dc 6cc6e8 8ad6f0 aae5f7 cdf3fc f0fdff"), "magenta": hexes("cc6cc4 da84d2 e79de0 f1b7eb f8d2f4 fff0fd"), "rift": hexes("8a6ade 9d80e8 b198f0 c5b1f6 dacdfb f4eeff")}
 NAMES = {"cyan": "cyan_crystal_block", "magenta": "magenta_crystal_block", "rift": "rift_crystal_block"}
 F = 2 * np.pi / 16
-# distance au bord : 0 sur le pourtour, 1 au centre ; tout ce qui change d'une variante a l'autre est multiplie par ce fondu
+# distance to the edge: 0 on the outline, 1 at the centre; everything that changes from one variant to another is multiplied
+# by this fade
 FADE = np.clip(np.minimum(np.minimum(x, 15 - x), np.minimum(y, 15 - y)) / 3, 0, 1)
 
 
 def ice(k):
-    """Nappes larges et obliques, raccordees partout, puis quelques reflets fins en biais qui s'eteignent avant le bord."""
+    """Wide slanting sheets, tiling everywhere, then a few thin slanted highlights that fade before the edge."""
     lv = 1.9 + .2 * np.sin(F * (x + y) + .6) + .15 * np.sin(F * (2 * x + y) + 2.1) + .12 * np.sin(F * (x - 2 * y) + 4)
     r = np.random.default_rng(70 + k); lv += FADE * .3 * np.sin(F * (x + 2 * y) * .7 + r.uniform(0, 6.28))
     for _ in range((3, 1, 2, 0)[k]):

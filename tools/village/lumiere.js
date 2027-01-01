@@ -1,4 +1,4 @@
-// Lumiere du ciel et des blocs, comme dans le jeu : une culture sous 8 se casse, on la retire donc d'avance.
+// Light of the sky and of the blocks, as in the game: a crop below 8 breaks, so we remove it beforehand.
 'use strict';
 module.exports=function lumiere(k){const g=k.g,W=g.w,H=g.h,Q=g.d,L=new Uint8Array(W*H*Q),I=(x,y,z)=>(y*Q+z)*W+x,q=[];
  const M=new Map(),op=n=>{if(!n)return 0;let v=M.get(n);if(v===undefined){v=/leaves|water/.test(n)?1:/glass|fence|pane|_wall$|slab|stairs|lantern|chain|roots|grass$|flower|carpet|cobweb|mushroom$|wheat|berries|bush|ladder|door|candle|ivy|bed$|chest|farmland|composter|campfire/.test(n)?0:15;M.set(n,v)}return v};

@@ -5,17 +5,17 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.List;
 
 /**
- * Configuration serveur (fichier {@code config/therift-server.toml}, synchronise avec les clients).
- * Un serveur peut rendre le mod plus genereux ou plus exigeant sans toucher au code.
+ * Server configuration (file {@code config/therift-server.toml}, synchronised with clients). A server can make the mod
+ * more generous or more demanding without touching the code.
  */
 public final class RiftConfig {
 
     public static final ModConfigSpec SPEC;
 
-    /** Propriete systeme posee par les lancements de developpement (build.gradle) : commandes de test actives. */
+    /** System property set by the development launches (build.gradle): test commands enabled. */
     private static final boolean DEV_COMMANDS = Boolean.getBoolean("therift.testCommands");
 
-    /** Commandes de test permises : propriete de developpement ou option {@code debug.testCommands}. */
+    /** Test commands allowed: development property or option {@code debug.testCommands}. */
     public static boolean testCommands() {
         if (DEV_COMMANDS) {
             return true;
@@ -27,14 +27,14 @@ public final class RiftConfig {
         }
     }
 
-    // Ancres et sauts
+    // Anchors and jumps
     public static final ModConfigSpec.IntValue RANGE_LIMIT;
     public static final ModConfigSpec.IntValue COOLDOWN_SECONDS;
     public static final ModConfigSpec.IntValue ANCHOR_SPACING;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ALLOWED_DIMENSIONS;
     public static final ModConfigSpec.IntValue END_DRAGON_RADIUS;
 
-    // Cout en cellules : C = min(maxCost, (base + D' / blocksPerUnit) x (1 + N / shipSizeDivisor) x crossDimension)
+    // Cost in cells: C = min(maxCost, (base + D' / blocksPerUnit) x (1 + N / shipSizeDivisor) x crossDimension)
     public static final ModConfigSpec.DoubleValue COST_BASE;
     public static final ModConfigSpec.DoubleValue COST_BLOCKS_PER_UNIT;
     public static final ModConfigSpec.IntValue COST_FULL_PRICE_DISTANCE;
@@ -43,12 +43,12 @@ public final class RiftConfig {
     public static final ModConfigSpec.DoubleValue COST_CROSS_DIMENSION;
     public static final ModConfigSpec.DoubleValue COST_CONNECTOR;
 
-    // Charge en rotation : E = energyBase x (1 + N / energyShipDivisor) kSU.s, a chargeStress SU
+    // Charging by rotation: E = energyBase x (1 + N / energyShipDivisor) kSU.s, at chargeStress SU
     public static final ModConfigSpec.IntValue CHARGE_STRESS;
     public static final ModConfigSpec.DoubleValue ENERGY_BASE;
     public static final ModConfigSpec.DoubleValue ENERGY_SHIP_DIVISOR;
 
-    // Failles
+    // Rifts
     public static final ModConfigSpec.IntValue RIFT_OPEN_SECONDS;
     public static final ModConfigSpec.DoubleValue RIFT_PULL_SPEED;
     public static final ModConfigSpec.DoubleValue RIFT_SIZE_SCALE;
@@ -56,12 +56,12 @@ public final class RiftConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> RIFT_DIMENSION_COLORS;
     public static final ModConfigSpec.BooleanValue LETHAL_RIFT;
 
-    // Passage (vortex pendant le saut)
+    // Passage (vortex during the jump)
     public static final ModConfigSpec.DoubleValue PASSAGE_MIN_SECONDS;
     public static final ModConfigSpec.DoubleValue PASSAGE_SECONDS_PER_1000;
     public static final ModConfigSpec.DoubleValue PASSAGE_MAX_SECONDS;
 
-    // Naufrages
+    // Shipwrecks
     public static final ModConfigSpec.BooleanValue SHIPWRECK_ENABLED;
     public static final ModConfigSpec.BooleanValue GROUND_SHIPS;
     public static final ModConfigSpec.BooleanValue DRIFTING_ISLANDS;
@@ -71,29 +71,29 @@ public final class RiftConfig {
     public static final ModConfigSpec.DoubleValue SHIPWRECK_MAX;
     public static final ModConfigSpec.DoubleValue SHIPWRECK_OFFLINE_DAYS;
 
-    // Volants d'inertie
+    // Flywheels
     public static final ModConfigSpec.DoubleValue FLYWHEEL_STORAGE_PER_MASS;
     public static final ModConfigSpec.IntValue FLYWHEEL_OUTPUT_PER_MASS;
     public static final ModConfigSpec.IntValue FLYWHEEL_MAX_MASSES;
 
-    // Chargeur de cellules
+    // Cell charger
     public static final ModConfigSpec.IntValue CHARGER_UNITS_PER_DUST;
     public static final ModConfigSpec.DoubleValue CHARGER_SECONDS_PER_UNIT;
     public static final ModConfigSpec.DoubleValue CHARGER_STRESS;
 
-    // Zones protegees
+    // Protected zones
     public static final ModConfigSpec.BooleanValue PROTECTION_RESPECT_CLAIMS;
     public static final ModConfigSpec.BooleanValue PROTECTION_SPAWN;
     public static final ModConfigSpec.BooleanValue PROTECTION_OPS_BYPASS;
 
-    // Debogage
+    // Debugging
     public static final ModConfigSpec.BooleanValue DEBUG_TEST_COMMANDS;
 
     static {
         final ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
         b.comment("Ancres et sauts").push("jumps");
-        // Remplace "maxRange" (100 000 par defaut) : nouveau nom, pour que les fichiers deja crees perdent l'ancienne limite.
+        // Replaces "maxRange" (100,000 by default): new name, so that files already created lose the old limit.
         RANGE_LIMIT = b.comment("Portee maximale d'un saut, en blocs equivalent Overworld (0 = aucune limite)")
                 .defineInRange("rangeLimit", 0, 0, Integer.MAX_VALUE);
         COOLDOWN_SECONDS = b.comment("Temps de recharge d'un vaisseau apres un saut, en secondes")
@@ -224,7 +224,7 @@ public final class RiftConfig {
     private RiftConfig() {
     }
 
-    /** Couleur (0xRRGGBB) des failles qui menent a cette dimension. */
+    /** Colour (0xRRGGBB) of the rifts leading to this dimension. */
     public static int riftColor(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
         final String id = dimension.location().toString();
         for (String entry : RIFT_DIMENSION_COLORS.get()) {
@@ -240,7 +240,7 @@ public final class RiftConfig {
         return color >= 0 ? color : 0xB44CFF;
     }
 
-    /** {@code #RRGGBB} en entier, ou -1 si le texte n'est pas une couleur. */
+    /** {@code #RRGGBB} as an integer, or -1 if the text is not a colour. */
     static int parseColor(String text) {
         final String hex = text.trim().startsWith("#") ? text.trim().substring(1) : text.trim();
         if (hex.length() != 6) {

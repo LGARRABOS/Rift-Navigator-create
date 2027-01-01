@@ -34,18 +34,21 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 /**
- * Ouverture d'une porte des recifs (demande de Luc, 29 decembre 2026 : elle disparaissait d'un coup) : elle grince, se decolle du sol puis monte dans
- * le mur. Ce qu'on voit monter est fait de blocs affiches ; a leur place, des barrieres ferment le passage et s'effacent par le bas. Une barriere ne
- * cache rien : le client dessine ainsi le couloir avant que la porte ne le decouvre.
+ * Opening of a reef door (asked by Luc, 29 December 2026: it disappeared all at once): it creaks, lifts off the ground then rises into the wall. What
+ * is seen rising is made of display blocks; in their place, barriers close the passage and disappear from the bottom up. A barrier hides nothing: the
+ * client thus draws the corridor before the door uncovers it.
  */
 final class ReefGates {
-    /** Grincement avant la montee, puis montee : {@code BASE} ticks plus {@code PER_BLOCK} par bloc de haut, {@code LONGEST} au plus. */
+    /**
+     * Creaking before the rise, then the rise: {@code BASE} ticks plus {@code PER_BLOCK} per block of height, {@code LONGEST} at
+     * most.
+     */
     private static final int CREAK = 14, BASE = 14, PER_BLOCK = 5, LONGEST = 64;
-    /** Une porte preparee que rien n'ouvre redevient une vraie porte (ticks). */
+    /** A prepared door that nothing opens becomes a real door again (ticks). */
     private static final int PATIENCE = 800;
     private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     static final String TAG = "therift_gate";
-    /** Retrait des faces libres : dans le mur, elles seraient sinon confondues avec les siennes. */
+    /** Inset of the free faces: in the wall, they would otherwise coincide with its own. */
     private static final float INSET = 0.0075f;
 
     private record Leaf(Entity shown, BlockState state, BlockPos pos, int limit) {
@@ -83,7 +86,7 @@ final class ReefGates {
     }
 
     static void register() {
-        // serveur arrete au milieu : les blocs affiches ne reviennent pas
+        // server stopped midway: the display blocks do not come back
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {
             if (event.loadedFromDisk() && event.getEntity().getTags().contains(TAG)) {
                 event.setCanceled(true);
@@ -103,7 +106,7 @@ final class ReefGates {
         return MOVING.containsKey(key(site, name));
     }
 
-    /** La dalle s'enfonce, le mur fissure s'ecroule, et la grille noyee laisse de l'eau a sa place : eux ne montent pas. */
+    /** The slab sinks, the cracked wall collapses, and the drowned grate leaves water in its place: those do not rise. */
     static boolean slides(String name) {
         return !name.equals(ReefDungeon.SLAB) && !name.equals("lesson2") && !name.equals(ReefDungeon.DIVE);
     }
@@ -113,7 +116,7 @@ final class ReefGates {
         return gate != null && gate.held > 0;
     }
 
-    /** Une porte preparee se met a monter. */
+    /** A prepared door starts to rise. */
     static void release(ReefSite site, String name) {
         final Rising gate = MOVING.get(key(site, name));
         if (gate != null) {
@@ -121,14 +124,14 @@ final class ReefGates {
         }
     }
 
-    /** Lance la montee, ou la prepare ({@code held}) ; faux si personne n'est la pour la voir. */
+    /** Starts the rise, or prepares it ({@code held}); false if nobody is there to see it. */
     static boolean open(ServerLevel level, ReefSite site, String name, List<BlockPos> cells, boolean held) {
         final BlockPos first = cells.getFirst();
         final Player near = level.getNearestPlayer(first.getX(), first.getY(), first.getZ(), 150, p -> true);
         if (near == null) {
             return false;
         }
-        // les portes du lac se regardent depuis le lac, meme par la camera d'une scene
+        // the lake doors are looked at from the lake, even through a scene's camera
         final Vec3 from = name.startsWith("wing") || name.equals(ReefDungeon.BOTTOM) ? Vec3.atCenterOf(site.toWorld(0, 60, 0)) : near.position();
         final int bottom = cells.stream().mapToInt(BlockPos::getY).min().orElseThrow(), top = cells.stream().mapToInt(BlockPos::getY).max().orElseThrow();
         final Rising gate = new Rising(List.copyOf(cells), from, bottom, top - bottom + 1);
@@ -159,7 +162,7 @@ final class ReefGates {
         leaf.shown().moveTo(pos.getX(), pos.getY(), pos.getZ(), 0, 0);
     }
 
-    /** Case qui eclaire la face que l'on voit : du cote d'ou l'on regarde, jamais celle de la salle derriere, souvent bien plus claire. */
+    /** Cell lighting the face that is seen: on the side one looks from, never that of the room behind, often much brighter. */
     private static BlockPos front(ServerLevel level, Rising gate, BlockPos pos) {
         final double dx = gate.seenFrom.x - pos.getX() - 0.5, dz = gate.seenFrom.z - pos.getZ() - 0.5;
         final Direction x = dx > 0 ? Direction.EAST : Direction.WEST, z = dz > 0 ? Direction.SOUTH : Direction.NORTH;
@@ -210,11 +213,11 @@ final class ReefGates {
         }
     }
 
-    /** Une image de plus ; vrai quand la porte est rentree dans le mur. */
+    /** One more frame; true when the door has gone into the wall. */
     private static boolean step(ServerLevel level, Rising gate) {
         if (gate.held > 0) {
             if (gate.held % 10 == 0 || gate.held == 3 || gate.held == 6) {
-                // le lac baisse, et la salle eclaire deja a travers les barrieres : la porte suit ce qui l'entoure
+                // the lake drops, and the room already shines through the barriers: the door follows what surrounds it
                 gate.leaves.forEach(leaf -> dress(level, gate, leaf));
             }
             if (++gate.held > PATIENCE) {
@@ -225,7 +228,7 @@ final class ReefGates {
         }
         final int age = ++gate.age;
         final double before = gate.rise(age - 1), rise = gate.rise(age);
-        // elle force avant de se decoller
+        // it strains before lifting off
         final double strain = age < CREAK && age % 4 < 2 ? 0.03 : 0;
         for (Iterator<Leaf> it = gate.leaves.iterator(); it.hasNext(); ) {
             final Leaf leaf = it.next();
@@ -263,7 +266,7 @@ final class ReefGates {
         return true;
     }
 
-    /** Sous le bord de la porte ; envoye aussi a qui la regarde de loin, par la camera d'une scene. */
+    /** Under the edge of the door; also sent to whoever watches it from afar, through a scene's camera. */
     private static void dust(ServerLevel level, Rising gate, double rise, ParticleOptions kind) {
         for (BlockPos pos : gate.cells) {
             if (pos.getY() != gate.bottom || level.random.nextInt(3) == 0) {
@@ -280,7 +283,7 @@ final class ReefGates {
         level.playSound(null, at, what, SoundSource.BLOCKS, volume, pitch);
     }
 
-    /** La porte doit se refermer, ou le donjon est refait : plus rien ne monte. */
+    /** The door must close again, or the dungeon is rebuilt: nothing rises any more. */
     static void stop(ReefSite site, String name) {
         final Rising gate = MOVING.remove(key(site, name));
         if (gate != null) {

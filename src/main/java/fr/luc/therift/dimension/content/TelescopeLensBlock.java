@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-/** Bout de lunette : le verre regarde vers {@code facing} ; se pose dans le prolongement du bloc clique. */
+/** End of a telescope: the glass looks towards {@code facing}; placed as an extension of the clicked block. */
 public class TelescopeLensBlock extends DirectionalBlock {
     private static final MapCodec<TelescopeLensBlock> CODEC = simpleCodec(TelescopeLensBlock::new);
 

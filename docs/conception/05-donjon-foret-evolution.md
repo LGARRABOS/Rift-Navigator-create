@@ -1,190 +1,190 @@
-# Donjon de la forêt pétrifiée : plan d’évolution
+# Petrified forest dungeon: evolution plan
 
-[← Sommaire](README.md)
+[← Contents](README.md)
 
-> **État : historique.** Plan validé par Luc le 24 décembre 2026 et codé, puis encore modifié.
+> **State: history.** Plan approved by Luc on 24 December 2026 and coded, then changed again.
 >
-> Ont changé depuis : les seuils des énigmes (75 % et 50 %), leur durée (45 secondes au plus), les réglages du combat, l'énigme du temple. Les pages de carnet et tous les textes d'indice ont été retirés. Une salle d'apprentissage par quartier, un deuxième Gardien et une bibliothèque ont été ajoutés. L'état actuel est dans la [soluce](06-donjon-foret-soluce.md).
+> What changed since: the thresholds of the puzzles (75% and 50%), their duration (45 seconds at most), the settings of the fight, the temple puzzle. The notebook pages and all the hint texts were removed. One lesson room per quarter, a second Guardian and a library were added. The current state is in the [walkthrough](06-donjon-foret-soluce.md).
 
-24 déc. 2026 · Luc
+24 Dec. 2026 · Luc
 
-Le donjon garde sa taille, son parcours et ses quatre quartiers. Ce plan refait la lumière, l’accès à l’arène, le combat, la caverne et les 20 modèles de salle. Plan validé par Luc le 24 décembre 2026, codé et vérifié au serveur ; reste à le voir en jeu.
+The dungeon keeps its size, its course and its four quarters. This plan redoes the light, the access to the arena, the fight, the cavern and the 20 room models. Plan approved by Luc on 24 December 2026, coded and checked on the server; it remains to be seen in game.
 
-## Trois choix de Luc
+## Three choices by Luc
 
-1. **Create dans l’entrée du boss.** De vrais engrenages de Create tournent sur les murs, et la porte est animée par le mod : la dimension reste utilisable sans Sable ni Aeronautics. Une porte entièrement en contraption de Create serait plus fragile (chargement des tronçons, pièces volables).
-2. **Le Gardien pendant l’énigme.** Il reste enraciné au centre et continue d’invoquer ses racines dans l’arène, en plus des mini golems.
-3. **Joueurs en retard.** L’arène se verrouille 20 secondes après le réveil, avec un message qui prévient. Ensuite, personne n’entre ni ne sort.
+1. **Create in the boss's entrance.** Real Create gears turn on the walls, and the door is animated by the mod: the dimension stays usable without Sable or Aeronautics. A door made entirely as a Create contraption would be more fragile (chunk loading, parts that can be stolen).
+2. **The Guardian during the puzzle.** It stays rooted in the centre and goes on summoning its roots in the arena, on top of the mini golems.
+3. **Late players.** The arena locks 20 seconds after the waking, with a message that warns. After that, nobody enters or leaves.
 
-## Lumière
+## Light
 
-Tu as raison : le centre de l’arène est dans le noir complet. J’ai calculé la lumière des blocs au sol dans le donjon de ta sauvegarde (0 = noir, 15 = maximum).
+You are right: the centre of the arena is in complete darkness. I computed the block light at floor level in the dungeon of your save (0 = black, 15 = maximum).
 
-| Lieu | Aujourd’hui, en moyenne | Visé |
+| Place | Today, on average | Target |
 | --- | --- | --- |
-| Arène, centre et milieu | 0 | 9 ou plus |
-| Arène, bord | 3,5 | 8 ou plus |
-| Vestibule entre l’escalier et l’arène | 0,8 | 8 ou plus |
-| Escalier du boss | 8,1 | 9 ou plus |
-| Grande caverne | 2,7 | 7 sur les routes, 4 ailleurs |
-| Salles secondaires | 4,3 à 6,6 | 7 ou plus, sans coin noir |
+| Arena, centre and middle | 0 | 9 or more |
+| Arena, edge | 3.5 | 8 or more |
+| Vestibule between the staircase and the arena | 0.8 | 8 or more |
+| Boss's staircase | 8.1 | 9 or more |
+| Great cavern | 2.7 | 7 on the roads, 4 elsewhere |
+| Secondary rooms | 4.3 to 6.6 | 7 or more, without a dark corner |
 
-- **Arène** : une couronne de cristaux suspendue au plafond, deux cercles lumineux dans le sol, des braseros au pied des piliers. La couronne reste faible pendant le sommeil du Gardien et s’allume à son réveil.
-- **Escalier et vestibule** : lumières au ras des marches et braseros. Ils s’allument un à un quand on descend.
-- **Salles** : chaque salle a sa propre source (cristaux, champignons, bougies, forge) au lieu des mêmes lampes murales partout.
+- **Arena**: a crown of crystals hanging from the ceiling, two luminous circles in the floor, braziers at the foot of the pillars. The crown stays faint while the Guardian sleeps and lights up when it wakes.
+- **Staircase and vestibule**: lights flush with the steps and braziers. They light up one by one as you go down.
+- **Rooms**: each room has its own source (crystals, mushrooms, candles, forge) instead of the same wall lamps everywhere.
 
-## Combat du Gardien
+## Fight against the Guardian
 
-Le combat est trop long et trop punitif, même avec tout l’équipement d’écorce. L’épée n’enlève que 0,5 PV hors des ouvertures, contre 6,8 sur le cœur. Il faut donc quatre à cinq ouvertures parfaites avant la dernière phase.
+The fight is too long and too punishing, even with all the bark equipment. The sword only removes 0.5 HP outside the openings, against 6.8 on the heart. So four to five perfect openings are needed before the last phase.
 
-### Réglages proposés
+### Proposed settings
 
-Dégâts reçus en difficulté normale (celle de ta sauvegarde), avec l’armure d’écorce complète, sur tes 20 PV :
+Damage received in normal difficulty (that of your save), with the full bark armour, out of your 20 HP:
 
-| Réglage | Aujourd’hui | Proposé |
+| Setting | Today | Proposed |
 | --- | --- | --- |
-| Coup de poing | 3,8 | 2,4 |
-| Balayage | 3,0 | 1,9 |
-| Charge | 4,3 | 2,6 |
-| Racine | 2,2 | 1,4 |
-| Épée d’écorce sur l’écorce | 0,5 | 1,75 |
-| Épée d’écorce sur le cœur | 6,8 | 7 |
-| Cœur ouvert quand il s’épuise (avant : trois attaques ; maintenant : deux attaques ou 12 s) | 5 s | 7 s |
-| Cœur ouvert après un pilier brisé | 3 s | 5 s |
+| Punch | 3.8 | 2.4 |
+| Sweep | 3.0 | 1.9 |
+| Charge | 4.3 | 2.6 |
+| Root | 2.2 | 1.4 |
+| Bark sword on the bark | 0.5 | 1.75 |
+| Bark sword on the heart | 6.8 | 7 |
+| Heart open when it tires (before: three attacks; now: two attacks or 12 s) | 5 s | 7 s |
+| Heart open after a broken pillar | 3 s | 5 s |
 
-Ses 250 PV et les 50 % en plus par joueur supplémentaire ne changent pas. Les annonces des attaques deviennent plus visibles : la zone touchée s’éclaire au sol avant le coup.
+Its 250 HP and the extra 50% per additional player do not change. The announcements of the attacks become more visible: the affected zone lights up on the ground before the blow.
 
-### Phase immortelle et énigme
+### Immortal phase and puzzle
 
-Elle arrive deux fois, à 70 % et à 40 % de vie.
+It comes twice, at 70% and at 40% health.
 
-1. Le Gardien plante ses racines au centre et devient invulnérable. Une coque de cristal couvre son cœur.
-2. Une salle s’ouvre sur le côté de l’arène, signalée par un rayon de lumière. Elle est tirée au sort parmi trois, jamais deux fois la même.
-3. Des mini golems sortent du sol toutes les 8 s, jusqu’à la résolution.
-4. L’énigme résolue renvoie l’énergie dans les racines : le Gardien perd 15 % de sa vie et reste sonné 6 s, cœur ouvert. Les golems s’effondrent et la salle se referme quand elle est vide.
+1. The Guardian plants its roots in the centre and becomes invulnerable. A crystal shell covers its heart.
+2. A room opens on the side of the arena, pointed out by a beam of light. It is drawn from three, never the same one twice.
+3. Mini golems come out of the ground every 8 s, until the puzzle is solved.
+4. The solved puzzle sends the energy back into the roots: the Guardian loses 15% of its health and stays stunned for 6 s, heart open. The golems collapse and the room closes when it is empty.
 
-Les trois énigmes sont pensées pour 20 à 40 s, en solo comme à plusieurs :
+The three puzzles are designed to take 20 to 40 s, alone or with several players:
 
-| Salle | Ce qu’il faut faire |
+| Room | What to do |
 | --- | --- |
-| Les racines qui chantent | Quatre cristaux s’allument dans un ordre. Les toucher dans le même ordre. |
-| Le conduit brisé | Tourner cinq morceaux de conduit pour relier la source à la racine. |
-| Les trois stèles | Faire tourner trois stèles jusqu’aux symboles montrés sur la fresque du fond. |
+| The singing roots | Four crystals light up in an order. Touch them in the same order. |
+| The broken conduit | Turn five pieces of conduit to link the source to the root. |
+| The three steles | Turn three steles to the symbols shown on the fresco at the back. |
 
-Après 45 s sans réussite, un indice lumineux montre la prochaine étape : on ne peut pas rester coincé.
+After 45 s without success, a luminous hint shows the next step: you cannot get stuck.
 
 ```mermaid
 flowchart TB
-  T["Temple, grande porte"] --> P["Puits : deux spirales, racine au centre, engrenages aux murs"]
-  P --> S["Seuil : allée de statues"]
-  S -->|porte verrouillée pendant le combat| A["Arène : Gardien enraciné, douze piliers"]
-  A --- R["Racines qui chantent"]
-  A --- C["Conduit brisé"]
-  A --- E["Trois stèles"]
+  T["Temple, great door"] --> P["Well: two spirals, root in the centre, gears on the walls"]
+  P --> S["Threshold: aisle of statues"]
+  S -->|door locked during the fight| A["Arena: rooted Guardian, twelve pillars"]
+  A --- R["Singing roots"]
+  A --- C["Broken conduit"]
+  A --- E["Three steles"]
 ```
-*Vue sans échelle, refaite à partir de la légende de la page d'origine. Une seule des trois salles s'ouvre à chaque phase immortelle.*
+*View not to scale, redone from the caption of the original page. Only one of the three rooms opens at each immortal phase.*
 
 
-### Mini golem, nouvelle créature
+### Mini golem, new creature
 
-Un petit tas d’écorce et de cristal d’environ 1,2 bloc : 12 PV, soit deux coups d’épée d’écorce, et 3 points de dégâts avant armure. Trois au plus en solo, un de plus par joueur, six au maximum. Il ne lâche pas d’objets.
+A small heap of bark and crystal about 1.2 blocks high: 12 HP, so two blows of a bark sword, and 3 points of damage before armour. Three at most when alone, one more per player, six at most. It drops no items.
 
-### Arène verrouillée
+### Locked arena
 
-- La porte se ferme par des racines au réveil du Gardien, au bout de 20 s, avec un message qui prévient.
-- Aucune fuite : perles, fruits de chorus, grappin et balises de détresse sont sans effet à travers le verrou.
-- Elle se rouvre à la victoire, ou 30 s après la mort ou le départ du dernier joueur, avec le combat remis à zéro.
-- Un joueur qui se déconnecte pendant le combat revient devant la porte.
+- The door is closed by roots when the Guardian wakes, after 20 s, with a message that warns.
+- No escape: pearls, chorus fruits, grapple and distress beacons have no effect through the lock.
+- It reopens on victory, or 30 s after the death or departure of the last player, with the fight reset.
+- A player who disconnects during the fight comes back in front of the door.
 
-### Yeux fermés
+### Eyes closed
 
-Le Gardien dormira les yeux fermés et les ouvrira pendant son réveil. La demande est déjà partie au fil des créatures.
+The Guardian will sleep with its eyes closed and open them during its waking. The request has already gone to the creatures thread.
 
-## Escalier et entrée de l’arène
+## Staircase and entrance of the arena
 
-L’escalier droit et le vestibule vide laissent la place à une descente en trois temps, le « puits du Gardien ».
+The straight staircase and the empty vestibule give way to a descent in three stages, the "well of the Guardian".
 
-1. **Le balcon.** Derrière la grande porte, on débouche au-dessus d’un puits rond d’environ 20 blocs de large et 20 de profondeur. Une racine colossale, veinée de cristal, le traverse de haut en bas.
-2. **La descente.** Deux escaliers en spirale s’enroulent autour de la racine. Sur les murs, quatre grands engrenages de Create se mettent à tourner dès que le mécanisme du temple reçoit son énergie, et les braseros s’allument au passage.
-3. **Le seuil.** En bas, une allée bordée de statues mène à une porte haute de 9 blocs, sculptée au visage du Gardien, les yeux fermés. Ses yeux s’allument à l’approche et les racines s’écartent.
+1. **The balcony.** Behind the great door, you come out above a round well about 20 blocks wide and 20 deep. A colossal root, veined with crystal, runs through it from top to bottom.
+2. **The descent.** Two spiral staircases wind around the root. On the walls, four large Create gears start turning as soon as the temple's mechanism receives its energy, and the braziers light up as you pass.
+3. **The threshold.** At the bottom, an aisle lined with statues leads to a door 9 blocks high, sculpted with the Guardian's face, eyes closed. Its eyes light up as you approach and the roots move apart.
 
-Les engrenages seront incassables comme les murs tant que le boss vit. Ils passent par la partie du code réservée à Create, pour que la future version « dimension seule » reste possible avec des roues de pierre à leur place.
+The gears will be unbreakable like the walls as long as the boss lives. They go through the part of the code reserved for Create, so that the future "dimension alone" version stays possible with stone wheels in their place.
 
-## Grande caverne
+## Great cavern
 
-Sa forme et ses dimensions te plaisent : elles ne bougent pas. J’y ajoute des lieux à découvrir et des habitants.
+You like its shape and its dimensions: they do not change. I add places to discover and inhabitants.
 
-**Décors**
+**Scenery**
 
-- une cascade qui tombe de la voûte et alimente la rivière ;
-- un gardien colossal effondré, à demi enterré, qu’on peut traverser ;
-- un petit village en ruine sur la rive, avec un quai et des barques échouées ;
-- un bosquet de champignons géants et des racines lumineuses qui pendent de la voûte ;
-- une tour de guet brisée, d’où l’on voit les quatre entrées ;
-- des sols plus variés : dalles soulevées, flaques, ossements, mousse près de l’eau.
+- a cascade that falls from the vault and feeds the river;
+- a collapsed colossal guardian, half buried, that you can walk through;
+- a small ruined village on the bank, with a quay and stranded boats;
+- a grove of giant mushrooms and luminous roots hanging from the vault;
+- a broken watchtower, from which you can see the four entrances;
+- more varied floors: lifted slabs, puddles, bones, moss near the water.
 
-**Créatures**
+**Creatures**
 
-- 8 générateurs au lieu de 3, chacun lié à un lieu (larves dans les racines, sentinelles dans le village, ronces au bosquet) ;
-- une douzaine de créatures déjà présentes à l’arrivée, dont des sentinelles immobiles parmi les arbres morts ;
-- des lucioles de faille, paisibles, au-dessus de l’eau.
+- 8 generators instead of 3, each tied to a place (larvae in the roots, sentinels in the village, brambles in the grove);
+- about a dozen creatures already there on arrival, including motionless sentinels among the dead trees;
+- rift fireflies, peaceful, above the water.
 
-Le nombre de créatures restera plafonné pour garder un jeu fluide.
+The number of creatures will stay capped to keep the game smooth.
 
-## Salles secondaires
+## Secondary rooms
 
-Le défaut vient de la base : toutes les salles sont la même boîte rectangulaire à plafond plat, puis meublée. Je refais donc d’abord les formes, puis les décors.
+The flaw comes from the base: all the rooms are the same rectangular box with a flat ceiling, then furnished. So I first redo the shapes, then the scenery.
 
-**Formes** : salle ronde, octogone, nef à bas-côtés, salle à mezzanine, salle en contrebas, salle à demi effondrée. Voûtes, niches et piliers engagés remplacent les murs lisses. Les couloirs reçoivent aussi des arches, des alcôves et des éboulis.
+**Shapes**: round room, octagon, nave with side aisles, room with a mezzanine, sunken room, half-collapsed room. Vaults, niches and engaged pillars replace the smooth walls. The corridors also get arches, alcoves and rubble.
 
-**Décors** : une scène centrale par salle, qui raconte quelque chose.
+**Scenery**: one central scene per room, which tells something.
 
-| Quartier | Salles après refonte |
+| Quarter | Rooms after the overhaul |
 | --- | --- |
-| Cryptes | Nef des piliers · tombeau d’un roi sur estrade, tombes en niches · galerie des statues dont une manque · jardin de cristal sous un puits de lumière · ossuaire rond sur deux étages · chapelle avec bancs et autel de cristal |
-| Galeries | Salle éventrée par une racine · gouffre à ponts de planches · mine avec rails, wagonnet et étais · camp abandonné · grotte aux champignons · nœud de racines à escalader |
-| Archives | Bibliothèque à mezzanine et échelles · bassin et ses colonnes noyées · salle des copistes en gradins · labyrinthe de rayonnages |
-| Prisons | Cellules sur deux étages autour d’une cour · atelier aux engrenages arrêtés · salle de garde avec râtelier et couchettes · grande forge à soufflet |
+| Crypts | Nave of pillars · tomb of a king on a dais, graves in niches · gallery of statues with one missing · crystal garden under a light well · round ossuary on two storeys · chapel with benches and a crystal altar |
+| Galleries | Room torn open by a root · chasm with plank bridges · mine with rails, minecart and props · abandoned camp · mushroom cave · knot of roots to climb |
+| Archives | Library with mezzanine and ladders · basin and its flooded columns · tiered room of the copyists · maze of shelves |
+| Prisons | Cells on two storeys around a courtyard · workshop with stopped gears · guard room with rack and bunks · great forge with bellows |
 
-La dernière salle de chaque quartier, celle de la pièce du mécanisme, sera la plus grande et la plus reconnaissable, avec sa pièce exposée au centre.
+The last room of each quarter, that of the mechanism part, will be the largest and the most recognizable, with its part displayed in the centre.
 
-## Indices
+## Hints
 
-Six pages du « Carnet du dernier gardien », posées sur des pupitres : une dans la caverne, une au fond de chaque quartier, une au temple. On les lit sur place ou on les emporte. Des fresques reprennent la même idée en image.
+Six pages of the "Notebook of the last guardian", placed on lecterns: one in the cavern, one at the back of each quarter, one in the temple. You read them on the spot or take them with you. Frescoes take up the same idea in pictures.
 
-| Où | Ce que la page explique |
+| Where | What the page explains |
 | --- | --- |
-| Entrée de l’arbre | Quatre quartiers, une pièce du mécanisme au fond de chacun |
-| Place de la caverne | Quel passage mène à quel quartier |
-| Temple | Poser les quatre pièces, puis fournir 32 UC par les conduits réparés |
-| Archives | L’écorce protège le Gardien, le cœur est son point faible, les piliers l’assomment |
-| Balcon du puits | Quand il s’enracine, chercher la salle ouverte ; les trois énigmes en images |
+| Entrance of the tree | Four quarters, one part of the mechanism at the back of each |
+| Square of the cavern | Which passage leads to which quarter |
+| Temple | Place the four parts, then supply 32 CU through the repaired conduits |
+| Archives | The bark protects the Guardian, the heart is its weak point, the pillars stun it |
+| Balcony of the well | When it takes root, look for the open room; the three puzzles in pictures |
 
-En plus, une lampe au-dessus de chaque entrée de quartier change de couleur quand on ouvre le coffre de sa pièce.
+In addition, a lamp above each quarter's entrance changes colour when the chest of its part is opened.
 
-## Réplique à la première entrée
+## Line at the first entry
 
-La voix du boss final parle une seule fois par joueur, à l’arrivée dans la grande caverne. Elle reprend le système des autres scènes, qui fige le joueur, et ne donne aucun indice (choix de Luc). Texte :
+The final boss's voice speaks only once per player, on arrival in the great cavern. It uses the system of the other scenes, which freezes the player, and gives no hint (Luc's choice). Text:
 
-> « Une forêt morte, et un gardien qui dort dessous. Voilà ce qu’il reste d’elle. »
+> "A dead forest, and a guardian asleep beneath it. That is all that is left of it."
 >
-> « Ils sont tous descendus ici avant toi. Aucun n’est remonté. »
+> "They all came down here before you. None of them came back up."
 >
-> « Réveille-le donc. Il n’a rien écrasé depuis longtemps. »
+> "Go on, wake it up. It has not crushed anything for a long time."
 
-## Nuages et amas dans le donjon
+## Clouds and heaps in the dungeon
 
-La cause est trouvée. Dans ta sauvegarde, il y a plus de 300 blocs de nuage dans la zone des salles et de la caverne. Le donjon est bien posé en dernier dans son morceau de carte. Mais les morceaux voisins, générés après lui, débordent chez lui avec leurs nuages.
+The cause is found. In your save, there are more than 300 cloud blocks in the area of the rooms and the cavern. The dungeon is indeed placed last in its piece of map. But the neighbouring pieces, generated after it, spill over into it with their clouds.
 
-Correction : nuages, cristaux flottants, micro-îles, ruines, arbres et minerais ne pourront plus rien poser dans l’emprise du donjon, ni juste autour de l’arbre géant.
+Fix: clouds, floating crystals, micro-islands, ruins, trees and ores will no longer be able to place anything within the dungeon's footprint, nor right around the giant tree.
 
-## Ordre de travail
+## Order of work
 
-1. Demander aux autres fils le mini golem, les sons (énigmes, verrou, puits) et la réplique.
-2. Corriger les nuages et la lumière, régler le Gardien. Tu pourras déjà rejouer le combat à ce stade.
-3. Construire le puits, le seuil, le verrou et les trois salles d’énigme.
-4. Refaire les salles, puis la caverne et les indices.
-5. Tout vérifier au serveur : accès à chaque salle, aucune fuite, énigmes, combat seul et à deux, déconnexion.
-6. Te le faire valider en jeu, puis passer aux champs de cristaux.
+1. Ask the other threads for the mini golem, the sounds (puzzles, lock, well) and the line.
+2. Fix the clouds and the light, tune the Guardian. You will already be able to replay the fight at this stage.
+3. Build the well, the threshold, the lock and the three puzzle rooms.
+4. Redo the rooms, then the cavern and the hints.
+5. Check everything on the server: access to each room, no leak, puzzles, fight alone and with two, disconnection.
+6. Have it approved by you in game, then move on to the crystal fields.
 
-Un donjon déjà généré ne change pas tout seul. La commande /rift dungeon rebuild le refait sur place en une vingtaine de secondes ; elle efface les coffres et les blocs ajoutés dedans. Le puits demande aussi de décaler l’arène de quelques blocs : je vérifierai que l’île reste assez large dessous.
+An already generated dungeon does not change by itself. The command /rift dungeon rebuild redoes it on the spot in about twenty seconds; it erases the chests and the blocks added inside. The well also requires moving the arena by a few blocks: I will check that the island stays wide enough beneath.

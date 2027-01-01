@@ -19,9 +19,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
 
-/** Forge de braise : deux objets, le planeur et le grappin, payes avec l'inventaire du joueur ; ni energie ni attente. */
+/** Ember forge: two items, the glider and the grapple, paid for from the player's inventory; no energy or waiting. */
 public final class EmberForgeMenu extends AbstractContainerMenu {
-    /** @param icon objet montre a l'ecran */
+    /** @param icon item shown on the screen */
     public record Cost(Supplier<? extends Item> icon, Predicate<ItemStack> is, int count) {
     }
 
@@ -33,12 +33,12 @@ public final class EmberForgeMenu extends AbstractContainerMenu {
     }
 
     private static final Cost STRING = new Cost(() -> Items.STRING, s -> s.is(Tags.Items.STRINGS), 2);
-    /** Tout se trouve sur l'ile de crash : toile de l'epave, fer et cuivre des coffres et des minerais. */
+    /** Everything is found on the crash island: canvas from the wreck, iron and copper from chests and ores. */
     public static final List<Work> WORKS = List.of(
             new Work(ItemContent.RIFT_GLIDER, List.of(new Cost(() -> VillageContent.AIRSHIP_CANVAS.get().asItem(), EmberForgeMenu::isCanvas, 6),
                     new Cost(() -> Items.STICK, s -> s.is(Tags.Items.RODS_WOODEN), 4), STRING)),
             new Work(ItemContent.RIFT_GRAPPLE, List.of(cost(Items.IRON_INGOT, 6), cost(Items.COPPER_INGOT, 3), STRING)));
-    /** Haut de l'inventaire du joueur. */
+    /** Top of the player's inventory. */
     public static final int INVENTORY_Y = 105;
 
     private final BlockPos pos;

@@ -1,10 +1,10 @@
-"""Premier jet des habitants de la ville : un seul modèle riggé (deux segments par bras et par jambe), une texture par personne, les
-coiffures, vêtements et outils dans des os à part que le jeu montre ou cache.
+"""First draft of the residents of the town: a single rigged model (two segments per arm and per leg), one texture per person, the
+hairstyles, clothes and tools in separate bones that the game shows or hides.
 
-    python3 residents.py [--out dossier]
+    python3 residents.py [--out folder]
 
-Écrit blockbench/creatures/resident.bbmodel, textures et clips compris. Ensuite le .bbmodel est la source : une retouche se fait dans
-Blockbench, puis tools/make_town.py exporte. Ne plus relancer ce script sur un fichier retouché, il l'écraserait.
+Writes blockbench/creatures/resident.bbmodel, textures and clips included. Then the .bbmodel is the source: touch-ups are made in
+Blockbench, then tools/make_town.py exports. Do not run this script again on a retouched file, it would overwrite it.
 """
 import base64
 import io
@@ -24,7 +24,7 @@ def hexa(s):
 
 
 def ramp(*tones):
-    """Du plus sombre au plus clair ; l'ombre est plus bleue, la lumière plus chaude."""
+    """From darkest to lightest; the shadow is bluer, the light warmer."""
     return [hexa(t) for t in tones]
 
 
@@ -49,7 +49,7 @@ GINGER, HBROWN, BLACK, WHITE, BLOND = (ramp('4c1820', '7c2c1e', 'b04a26', 'd46c3
                                        ramp('120e1c', '1e1828', '2e2636', '423846', '5a4e58'), ramp('6c6a80', '9492a4', 'bcbcc6', 'dcdce0', 'f8f8f4'),
                                        ramp('6c4430', '9c6c38', 'cc9c4c', 'e8c46c', 'fce49c'))
 
-FOLK = {  # peau, cheveux, chemise, manteau, pantalon, foulard, coiffe
+FOLK = {  # skin, hair, shirt, coat, trousers, scarf, headgear
     'varga': dict(skin=TAN, hair=WHITE, shirt=CREAM, coat=NAVY, legs=GREY, scarf=PURPLE, hat=NAVY, open=True, cuffs=BRASS),
     'holt': dict(skin=FAIR, hair=HBROWN, shirt=RED, coat=RED, legs=NAVY, scarf=CREAM, hat=ORANGE, check=True, straps=True, rolled=True),
     'mira': dict(skin=FAIR, hair=GINGER, shirt=CREAM, coat=CREAM, legs=PURPLE, scarf=PURPLE, hat=PURPLE, rolled=True),
@@ -80,7 +80,7 @@ def build(look):
     m = Model('resident')
 
     def part(b, frm, size, mat, detail=None, inflate=0.0, name=None):
-        """detail(x, y, z, face, ton) -> ton, (matière, ton), (matière, ton, lumineux) ou None"""
+        """detail(x, y, z, face, tone) -> tone, (material, tone), (material, tone, glowing) or None"""
         y0, h = frm[1], max(1, size[1])
 
         def skin(x, y, z, f):
@@ -147,7 +147,7 @@ def build(look):
     skin, hair = k['skin'], k['hair']
 
     def face(a, b, c, f, t):
-        # a part de x = -4 ; sur la face avant, l'image va de la gauche du personnage à sa droite
+        # a starts from x = -4; on the front face, the image goes from the character's left to their right
         if f == 'up':
             return (hair, 4)
         if f == 'down':
@@ -173,7 +173,8 @@ def build(look):
     part(head, (-4, 24, -4), (8, 8, 8), skin, face)
     part(head, (-1, 26, -5), (2, 2, 1), skin, lambda a, b, c, f, t: 4 if f == 'up' or f == 'north' and b > 1 else 2 if b > 1 else 1, 0, 'nose')
 
-    # ---------------------------------------------------------------- coiffures et vêtements, montrés selon la personne
+    # ---------------------------------------------------------------- hairstyles and clothes, shown depending on the
+    # person
     def lock(a, b, c, f, t):
         return None if f in ('up', 'down') else t - 1 if int(a + c) % 3 == 0 and b < 6 else t
     q = head.bone('hair_long', (0, 30, 2))
@@ -224,7 +225,7 @@ def build(look):
     q = body.bone('satchel', (4, 13, 0))
     part(q, (4, 8, -2), (2, 5, 5), LEATHER, lambda a, b, c, f, t: (BRASS, 3) if f == 'east' and 2 < b < 3 and 2 < c < 3 else 3 if b > 2 else 1, .1)
 
-    # ---------------------------------------------------------------- outils, dans la main droite
+    # ---------------------------------------------------------------- tools, in the right hand
     tool = hand.bone('tool', (-6, 13, 0))
 
     def handle(b, z0, n, name):
@@ -251,7 +252,7 @@ def build(look):
     return m
 
 
-# -------------------------------------------------------------------------------------------------------- squelette et clips
+# -------------------------------------------------------------------------------------------------------- skeleton and clips
 
 def rig(model):
     r = bbanim.Rig(model)
@@ -278,7 +279,7 @@ def rig(model):
 
 def clips(model, names, ctrl):
     def clip(name, length, loop, **tracks):
-        """piste = os (rotation), os__p (position) ou membre (position du contrôle) : [(temps, x, y, z), ...]"""
+        """track = bone (rotation), bone__p (position) or limb (position of the control): [(time, x, y, z), ...]"""
         an = {}
         for key, rows in tracks.items():
             node, ch = (key[:-3], 'position') if key.endswith('__p') else (key, 'position' if key in ctrl else 'rotation')
@@ -293,14 +294,14 @@ def clips(model, names, ctrl):
         model['animations'].append(dict(uuid=uid(), name='animation.resident.' + name, loop=loop, override=False, length=length, snapping=20, selected=False,
                                         anim_time_update='', blend_weight='', start_delay='', loop_delay='', animators=an))
 
-    H = (0, .5, -.8)  # main au repos, coude à peine plié
+    H = (0, .5, -.8)  # hand at rest, elbow barely bent
     clip('idle', 4.0, 'loop', body=[(0, 0, 0, 0), (2, -1.5, 0, 0)], head=[(0, 0, 0, 0), (1.2, 1, 5, 0), (2.8, 1, -4, 0)],
          hand_left=[(0, *H), (2, .4, .9, -1)], hand_right=[(0, *H), (2, -.4, .9, -1)], foot_left=(.6, 0, 0), foot_right=(-.6, 0, .6))
     clip('walk', 1.0, 'loop', foot_left=[(0, 0, 0, -5), (.25, 0, 0, 0), (.5, 0, 0, 5), (.75, 0, 3, 0)], foot_right=[(0, 0, 0, 5), (.25, 0, 3, 0), (.5, 0, 0, -5), (.75, 0, 0, 0)],
          hand_left=[(0, 0, 1, 4), (.5, 0, 1.2, -4.5)], hand_right=[(0, 0, 1.2, -4.5), (.5, 0, 1, 4)],
          pelvis__p=[(0, 0, -1.2, 0), (.25, 0, -.4, 0), (.5, 0, -1.2, 0), (.75, 0, -.4, 0)], body=[(0, -4, 6, 0), (.5, -4, -6, 0)], head=[(0, 3, -5, 0), (.5, 3, 5, 0)],
          coat_tail=[(0, 14, 0, 0), (.25, 8, 0, 0), (.5, 14, 0, 0), (.75, 8, 0, 0)], apron_low=[(0, -12, 0, 0), (.25, -5, 0, 0), (.5, -12, 0, 0), (.75, -5, 0, 0)])
-    # hache tenue à deux mains, coup porté à 0,9 s
+    # axe held in both hands, blow struck at 0.9 s
     clip('chop', 2.0, 'loop', foot_left=(1, 0, -3), foot_right=(-1, 0, 2.5), pelvis__p=[(0, 0, -.6, 0), (.6, 0, -.3, .4), (.9, 0, -1.6, -.8), (1.2, 0, -1.4, -.6)],
          body=[(0, -8, -8, 0), (.6, 8, -26, 0), (.9, -26, 16, 0), (1.2, -24, 14, 0)], head=[(0, 4, 8, 0), (.6, -4, 22, 0), (.9, 12, -14, 0), (1.2, 10, -12, 0)],
          hand_right=[(0, 4, 4, -6), (.6, 1, 15, -3), (.9, 5, 5, -7), (1.2, 5, 4.5, -6.5)], hand_left=[(0, -5, 3, -5.5), (.6, -7, 13, -5), (.9, -5, 3.5, -6.5), (1.2, -5, 3, -6)],

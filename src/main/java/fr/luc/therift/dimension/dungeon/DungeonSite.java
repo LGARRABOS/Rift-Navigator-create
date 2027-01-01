@@ -11,22 +11,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Place d'un donjon (etape 6f) : un par ile geante de foret petrifiee, au centre de l'ile, dans une des huit
- * orientations (quatre quarts de tour, en miroir ou non) tiree de la graine du monde. Le plan ({@link ForestDungeon})
- * est dessine en coordonnees locales ; {@code (CENTER, 0, CENTER)} tombe au centre de l'ile, a la hauteur {@link #BASE}.
+ * Place of a dungeon (step 6f): one per giant petrified forest island, at the centre of the island, in one of eight
+ * orientations (four quarter turns, mirrored or not) drawn from the world seed. The plan ({@link ForestDungeon}) is
+ * drawn in local coordinates; {@code (CENTER, 0, CENTER)} falls at the centre of the island, at height {@link #BASE}.
  */
 public record DungeonSite(int cx, int cz, int orientation, long seed) {
-    /** Milieu du plan, en coordonnees locales. */
+    /** Middle of the plan, in local coordinates. */
     public static final int CENTER = 100;
-    /** Hauteur du monde du y local 0. */
+    /** World height of local y 0. */
     public static final int BASE = 27;
-    /** Aucun bloc du donjon ni roche ajoutee au-dela de cette distance du centre (par axe). */
+    /** No dungeon block or added rock beyond this distance from the centre (per axis). */
     public static final int REACH = 119;
-    /** Milieu de la butte qui porte l'arbre (coordonnees locales) et hauteur du sol a cet endroit (monde). */
+    /** Middle of the mound carrying the tree (local coordinates) and ground height there (world). */
     private static final int HILL = 36;
     private static final double HILL_TOP = BASE + ForestDungeon.SURFACE + 0.5;
 
-    /** Volumes creuses, vus de dessus, et leur sol le plus bas (coordonnees locales) : la roche descend en dessous. */
+    /** Hollow volumes, seen from above, and their lowest floor (local coordinates): the rock goes down below it. */
     private static final int[][] PARTS = {
             {-3, -3, 95, 95, ForestDungeon.H1 - 5}, {98, -10, 122, 38, ForestDungeon.H1 - 6}, {98, 2, 186, 56, ForestDungeon.H1 - 6}, {2, 98, 56, 186, ForestDungeon.H1 - 6},
             {84, 84, 132, 132, ForestDungeon.H2 - 3}, {138, 68, 189, 120, ForestDungeon.H2 - 4}, {68, 138, 120, 189, ForestDungeon.H2 - 4},
@@ -43,21 +43,21 @@ public record DungeonSite(int cx, int cz, int orientation, long seed) {
         return new DungeonSite((island.x() >> 4) * 16 + 8, (island.z() >> 4) * 16 + 8, (int) ((h >>> 33) & 7), h);
     }
 
-    /** Donjon dont la butte ou la roche peut atteindre (x, z), meme hors de l'emprise des blocs, ou null. */
+    /** Dungeon whose mound or rock can reach (x, z), even outside the blocks' bounds, or null. */
     @Nullable
     public static DungeonSite around(int x, int z) {
         final DungeonSite site = of(GiantIslands.nearest(x, z));
         return site != null && Math.abs(x - site.cx) <= 2 * REACH && Math.abs(z - site.cz) <= 2 * REACH ? site : null;
     }
 
-    /** Donjon dont l'emprise contient (x, z), ou null. */
+    /** Dungeon whose bounds contain (x, z), or null. */
     @Nullable
     public static DungeonSite at(int x, int z) {
         final DungeonSite site = of(GiantIslands.nearest(x, z));
         return site != null && Math.abs(x - site.cx) <= REACH && Math.abs(z - site.cz) <= REACH ? site : null;
     }
 
-    /** Le plan du donjon occupe-t-il cette case (salle, coque ou passage) ? */
+    /** Does the dungeon's plan occupy this cell (room, shell or passage)? */
     public static boolean covers(int x, int y, int z) {
         final DungeonSite site = at(x, z);
         return site != null && ForestDungeon.plan(site).code(site.localX(x, z), y - BASE, site.localZ(x, z)) != DungeonPlan.NOTHING;
@@ -118,19 +118,19 @@ public record DungeonSite(int cx, int cz, int orientation, long seed) {
         return new BlockPos(localX(pos.getX(), pos.getZ()), pos.getY() - BASE, localZ(pos.getX(), pos.getZ()));
     }
 
-    /** Distance au milieu de la butte de l'arbre. */
+    /** Distance to the middle of the tree's mound. */
     public double hillDistance(int x, int z) {
         return Math.hypot(localX(x, z) - HILL, localZ(x, z) - HILL);
     }
 
-    /** Surface de l'ile, relevee en butte plate sous l'arbre ({@code natural} : hauteur sans donjon). */
+    /** Surface of the island, raised as a flat mound under the tree ({@code natural}: height without a dungeon). */
     public double surface(int x, int z, double natural) {
         double t = Mth.clamp((125 - hillDistance(x, z)) / 80.0, 0.0, 1.0);
         t = t * t * (3 - 2 * t);
         return Mth.lerp(t, natural, HILL_TOP);
     }
 
-    /** Fond de la roche a garder sous le donjon (monde), infini hors de son voisinage. */
+    /** Bottom of the rock to keep under the dungeon (world), infinite outside its neighbourhood. */
     public double rockBottom(int x, int z) {
         final int lx = localX(x, z), lz = localZ(x, z);
         double best = Double.POSITIVE_INFINITY;
@@ -142,19 +142,19 @@ public record DungeonSite(int cx, int cz, int orientation, long seed) {
     }
 
     /**
-     * Dessous de l'ile (monde) : un massif irregulier, toujours au moins aussi bas que {@link #rockBottom}. Les salles sont des
-     * rectangles, et la roche en suivait les bords : murailles droites et fond plat vus de dessous (capture de Luc du 26 decembre 2026).
+     * Underside of the island (world): an irregular mass, always at least as low as {@link #rockBottom}. The rooms are rectangles, and
+     * the rock followed their edges: straight walls and a flat bottom seen from below (Luc's screenshot of 26 December 2026).
      */
     public double underside(int x, int z) {
-        // les bords des salles ondulent : aucune arete droite
+        // the edges of the rooms undulate: no straight ridge
         final double lx = localX(x, z) + 11 * GiantTerrain.noise(x, z, 34, 82), lz = localZ(x, z) + 11 * GiantTerrain.noise(x, z, 34, 83);
-        // le massif deborde plus ou moins loin des salles
+        // the mass overhangs the rooms more or less far
         final double spread = 17 + 13 * GiantTerrain.noise(x, z, 46, 73) + 6 * GiantTerrain.noise(x, z, 17, 74);
         double best = 200;
         for (int[] p : PARTS) {
             final double dx = Math.max(0, Math.max(p[0] - lx, lx - p[2])), dz = Math.max(0, Math.max(p[1] - lz, lz - p[3]));
             final double d = Math.max(0, Math.sqrt(dx * dx + dz * dz) - 5 - Math.max(0, spread));
-            // en pente de plus en plus raide, puis fondu avec les salles voisines
+            // sloping more and more steeply, then blended with the neighbouring rooms
             final double one = p[4] + 1.15 * d * d / (d + 9), h = Math.max(0, 14 - Math.abs(best - one)) / 14;
             best = Math.min(best, one) - h * h * 3.5;
         }
@@ -162,7 +162,7 @@ public record DungeonSite(int cx, int cz, int orientation, long seed) {
         return Math.max(3, Math.min(BASE + best - 5 - Math.max(0, lobes) - spikes(x, z), rockBottom(x, z)));
     }
 
-    /** Pointes de roche qui pendent : cases de 26 blocs, deux sur cinq vides. */
+    /** Hanging spikes of rock: 26-block cells, two in five empty. */
     private static double spikes(int x, int z) {
         final int ci = Math.floorDiv(x, 26), cj = Math.floorDiv(z, 26);
         double most = 0;

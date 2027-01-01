@@ -12,8 +12,8 @@ import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
 
 /**
- * Dessine et controle le donjon de l'abime sans Minecraft. Mode d'emploi : tools/abyss/voir.sh. Textures : le dessus et le cote de chaque
- * bloc, lus dans les ressources du mod. Vue : « nom x y z viseX viseY viseZ champ [coupeAxe coupeValeur] ».
+ * Draws and checks the abyss dungeon without Minecraft. Instructions: tools/abyss/voir.sh. Textures: the top and the side of each block,
+ * read from the mod's resources. View: "name x y z targetX targetY targetZ fov [cutAxis cutValue]".
  */
 public final class AbyssTool {
     static AbyssCells c;
@@ -50,7 +50,7 @@ public final class AbyssTool {
         }
     }
 
-    /** Une image par salle, depuis l'entree, un peu en hauteur. */
+    /** One image per room, from the entrance, slightly raised. */
     static void rooms(String prefix, File out) throws Exception {
         for (AbyssBuild.Room r : draw.build.rooms) {
             if (!r.id.startsWith(prefix)) {
@@ -80,7 +80,7 @@ public final class AbyssTool {
         }
         System.out.println("blocs " + solid + ", lampes ajoutees " + draw.finish.lamps + ", miettes " + draw.finish.crumbs + ", coffres " + c.chestCells.size());
         System.out.println(count);
-        // salles qui se touchent
+        // rooms that touch
         for (AbyssBuild.Room p : b.rooms) {
             for (AbyssBuild.Room q : b.rooms) {
                 if (p.id.compareTo(q.id) < 0 && p.y - 2 <= q.y + q.h + 2 && q.y - 2 <= p.y + p.h + 2) {
@@ -99,7 +99,7 @@ public final class AbyssTool {
                 }
             }
         }
-        // trous : air du dedans qui touche le dehors, hors du puits
+        // holes: inside air touching the outside, apart from the shaft
         int leaks = 0;
         int[] ex = null;
         for (int y = 1; y < 122; y++) {
@@ -113,14 +113,14 @@ public final class AbyssTool {
             }
         }
         System.out.println("fuites " + leaks + (ex == null ? "" : " ex " + ex[0] + " " + ex[1] + " " + ex[2]));
-        // a pied depuis le sentier : pas d'un bloc, chute libre
+        // on foot from the path: one-block steps, free fall
         final byte[] seen = new byte[c.raw().length];
         final Map<Long, int[]> from = new HashMap<>();
         final ArrayDeque<int[]> queue = new ArrayDeque<>();
         final AbyssCells.Spot s0 = c.spots.get(0);
         queue.add(new int[] {s0.x(), s0.y(), s0.z()});
         seen[(int) AbyssCells.key(s0.x(), s0.y(), s0.z())] = 1;
-        // le trou sous l'oeil central s'ouvrira plus tard : on repart de la
+        // the hole under the central eye will open later: we start again from there
         queue.add(new int[] {6, 71, 0});
         while (!queue.isEmpty()) {
             final int[] q = queue.poll();
@@ -187,7 +187,7 @@ public final class AbyssTool {
             }
         }
         System.out.println("salles pas atteintes a pied depuis le sentier :" + miss);
-        // chaque couloir se traverse-t-il ?
+        // can each corridor be walked through?
         for (AbyssBuild.Path p : b.paths) {
             int blocked = 0;
             double[] w = null;
@@ -270,7 +270,7 @@ public final class AbyssTool {
         }
     }
 
-    /** Boite du bloc : hauteur basse et haute, marge ; null = cube. */
+    /** Box of the block: bottom and top height, margin; null = cube. */
     static double[] shape(int id) {
         final String n = c.name(id);
         if (n.contains("type=bottom") || n.contains("_layer")) {
@@ -306,7 +306,7 @@ public final class AbyssTool {
         final double fov = Math.tan(Math.toRadians(Double.parseDouble(v[7]) / 2));
         final int w = Integer.getInteger("w", 960);
         final int h = w * 9 / 16;
-        // coupe : on ne voit que ce qui est au-dela du plan axe=valeur (x>, x<, y<, z>, z<)
+        // cut: only what lies beyond the plane axis=value is seen (x>, x<, y<, z>, z<)
         final String cut = v.length > 8 ? v[8] : "";
         final double at = v.length > 9 ? Double.parseDouble(v[9]) : 0;
         double rx = -fz;
@@ -437,7 +437,7 @@ public final class AbyssTool {
                         final int own = c.light(id);
                         li = Math.max(li, own);
                         double b = 0.05 + 0.95 * Math.pow(li / 15.0, 1.5);
-                        // le ciel de The Rift eclaire ce qui est a decouvert
+                        // The Rift's sky lights what is in the open
                         if (hf == 1 && sky(lx, ly, lz) || hf != 1 && ly > 78 && sky(lx, ly, lz)) {
                             b = Math.max(b, 0.42);
                         }

@@ -1,5 +1,5 @@
-# Emblemes des enseignes de metier, vus de face : 14 colonnes x 11 lignes, un caractere par pixel (« . » = fond peint). Sans dependance :
-# lu par artisans.py (couleurs) et par tools/make_rigging.py (relief).
+# Emblems of the trade signs, seen from the front: 14 columns x 11 rows, one character per pixel ("." = painted background). No dependency:
+# read by artisans.py (colours) and by tools/make_rigging.py (relief).
 INK = {"k": "23222e", "s": "6f7686", "S": "b4bcc8", "W": "56383c", "w": "ae9270", "b": "a87030", "B": "fbe49a", "c": "ebe4d5", "C": "c9bcbb", "v": "7728ab", "V": "54177e",
        "g": "ffb648", "G": "ffd97a", "Y": "fff8dc", "o": "ff9a3c", "t": "9c4a2c", "T": "cf7748", "d": "2f6a72", "h": "8a5a34", "H": "cf9f68", "u": "f0e2c4"}
 GLOW = "gGYo"
@@ -86,7 +86,7 @@ def rows(name):
 
 
 def patches(name):
-    """Rectangles qui couvrent l'embleme, sans melanger lumiere et matiere : (colonne, ligne, largeur, hauteur, lumineux)."""
+    """Rectangles covering the emblem, without mixing light and matter: (column, row, width, height, glowing)."""
     m = rows(name); done = set(); out = []; kind = lambda j, i: "." if m[j][i] == "." else m[j][i] in GLOW
     for j in range(11):
         for i in range(14):

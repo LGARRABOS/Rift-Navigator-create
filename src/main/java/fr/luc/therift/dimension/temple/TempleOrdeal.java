@@ -16,14 +16,17 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Salle du bas, apres la deuxieme porte (Luc, 28 decembre 2026 : « toujours trop facile », a deux en tenue de naufrage). Une statue tombee ne revient
- * jamais (Luc, 29 decembre 2026) : la duree du combat tient a leur solidite. A la moitie, elles s'embrasent. Entre deux souffles du masque, le feu jaillit sous
- * chaque joueur : on ne tient jamais en place, et jamais les deux a la fois.
+ * Lower room, after the second door (Luc, 28 December 2026: "still too easy", with two players in castaway outfit). A fallen statue never comes back (Luc, 29
+ * December 2026): the length of the fight comes from their sturdiness. At the halfway point, they catch fire. Between two blasts of the mask, fire springs up
+ * under each player: one never stays in place, and never both at once.
  */
 final class TempleOrdeal {
-    /** Une statue par socle. Leur solidite vaut, a elles toutes, celle de sept veilleurs seul, de trois de plus par joueur. */
+    /**
+     * One statue per base. Their sturdiness is worth, all together, that of seven watchers for a single player, three more
+     * per player.
+     */
     private static final int STATUES = 5, ALONE = 7, EACH = 3;
-    /** Jet de feu : rayon, avertissement, degats. Les heures sont celles du masque, qui se repose jusqu'au tick 44. */
+    /** Jet of fire: radius, warning, damage. The times are those of the mask, which rests until tick 44. */
     private static final double RADIUS = 2.4;
     private static final int WARNING = 26;
     private static final float DAMAGE = 5;
@@ -33,7 +36,7 @@ final class TempleOrdeal {
     }
 
     static final List<Jet> JETS = new ArrayList<>();
-    /** Le plus de joueurs vus dans ce combat : partir ne le rend pas plus facile. */
+    /** Most players seen in this fight: leaving does not make it easier. */
     private static int crowd;
 
     private TempleOrdeal() {
@@ -50,7 +53,7 @@ final class TempleOrdeal {
 
     private static AABB leash() {
         final TempleLayout.Breath b = room();
-        // les trois dernieres marches comprises
+        // the last three steps included
         return new AABB(b.x0() - 1, b.floor() - 3, b.z0() - 6, b.x1() + 2, b.floor() + 9, b.z1() + 2);
     }
 
@@ -71,7 +74,7 @@ final class TempleOrdeal {
         return fight.stream().filter(StoneWatcher::isDeadOrDying).count();
     }
 
-    /** Eveille le suivant s'il est temps. Vrai si l'un d'eux se leve. */
+    /** Awakens the next one if it is time. True if one of them rises. */
     static boolean next(ServerLevel level, List<StoneWatcher> fight, List<StoneWatcher> waiting, List<ServerPlayer> here) {
         crowd = Math.max(crowd, here.size());
         final long fallen = fallen(fight), up = fight.size() - fallen;
@@ -79,7 +82,7 @@ final class TempleOrdeal {
         if (late(fight)) {
             fight.stream().filter(w -> w.isAlive() && !w.isAsleep()).forEach(StoneWatcher::ignite);
         }
-        // deux d'abord, trois des que deux sont tombes ; un de plus par joueur
+        // two at first, three as soon as two have fallen; one more per player
         if (here.isEmpty() || waiting.isEmpty() || up >= Math.min(STATUES, (fallen < 2 ? 2 : 3) + crowd - 1)) {
             return false;
         }
@@ -92,7 +95,7 @@ final class TempleOrdeal {
         return true;
     }
 
-    /** @param fight nul hors combat */
+    /** @param fight null outside a fight */
     static void tick(ServerLevel level, List<StoneWatcher> fight) {
         final long now = level.getGameTime();
         if (fight == null) {

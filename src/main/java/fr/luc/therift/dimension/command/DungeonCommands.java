@@ -17,19 +17,19 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Debug des donjons : {@code /rift dungeon} (le plus proche : reperes, epaisseur de l'ile dessous) et
- * {@code /rift dungeon generate} (genere tous ses tronçons, quelques-uns par tick).
+ * Dungeon debug: {@code /rift dungeon} (the nearest: landmarks, thickness of the island underneath) and {@code /rift
+ * dungeon generate} (generates all its chunks, a few per tick).
  */
 public final class DungeonCommands {
     private static final ArrayDeque<int[]> TODO = new ArrayDeque<>();
     private static final ArrayDeque<net.minecraft.world.level.ChunkPos> REBUILD = new ArrayDeque<>();
-    /** Tronçons deja refaits : au second passage, leurs murets se relient. */
+    /** Chunks already rebuilt: on the second pass, their walls connect. */
     private static final java.util.List<net.minecraft.world.level.ChunkPos> JOIN = new java.util.ArrayList<>();
-    /** Tronçons ou la butte de l'arbre est a raccorder au terrain, avant tout le reste. */
+    /** Chunks where the tree's mound must be joined to the terrain, before everything else. */
     private static final ArrayDeque<net.minecraft.world.level.ChunkPos> RAISE = new ArrayDeque<>();
-    /** Dessous de l'ile a descendre autour du donjon. */
+    /** Underside of the island to bring down around the dungeon. */
     private static final ArrayDeque<net.minecraft.world.level.ChunkPos> DEEPEN = new ArrayDeque<>();
-    /** Tronçons a avoir avant de commencer : demandes sans attendre, sinon un terrain jamais explore bloque le serveur. */
+    /** Chunks needed before starting: requested without waiting, otherwise never-explored terrain blocks the server. */
     private static final ArrayDeque<net.minecraft.world.level.ChunkPos> NEEDED = new ArrayDeque<>();
     private static final java.util.List<net.minecraft.world.level.ChunkPos> ASKED = new java.util.ArrayList<>(), COMING = new java.util.ArrayList<>();
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> TICKET =
@@ -110,7 +110,7 @@ public final class DungeonCommands {
         source.sendSuccess(() -> Component.literal(name + " : /execute in therift:rift run tp @s " + pos.getX() + " " + pos.getY() + " " + pos.getZ()), false);
     }
 
-    /** Rejouer le combat : le gardien revient, endormi, des qu'un joueur approche de l'arene. */
+    /** Replay the fight: the guardian comes back, asleep, as soon as a player approaches the arena. */
     static int reset(CommandContext<CommandSourceStack> ctx) {
         final CommandSourceStack source = ctx.getSource();
         final DungeonSite site = closest(BlockPos.containing(source.getPosition()));
@@ -127,7 +127,7 @@ public final class DungeonCommands {
         return 1;
     }
 
-    /** Essayer le deuxieme gardien sans battre le premier : escalier ouvert, joueur devant l'atelier. */
+    /** Try the second guardian without beating the first: stairs open, player in front of the workshop. */
     static int skip(CommandContext<CommandSourceStack> ctx) {
         final CommandSourceStack source = ctx.getSource();
         final DungeonSite site = closest(BlockPos.containing(source.getPosition()));
@@ -144,7 +144,7 @@ public final class DungeonCommands {
         return 1;
     }
 
-    /** Revoir la cinematique de la grande porte : porte refermee, joueur devant. L'enigme du temple compte comme faite. */
+    /** See the great door's cinematic again: door closed, player in front. The temple puzzle counts as done. */
     static int door(CommandContext<CommandSourceStack> ctx) {
         final CommandSourceStack source = ctx.getSource();
         final DungeonSite site = closest(BlockPos.containing(source.getPosition()));
@@ -166,10 +166,10 @@ public final class DungeonCommands {
     }
 
     /**
-     * Refait sur place le donjon le plus proche avec le plan actuel, un tronçon par tick : murs, coffres et generateurs remis a
-     * neuf, combat et mecanisme a refaire. Efface ce que les joueurs ont pose dans son emprise.
+     * Rebuilds the nearest dungeon in place with the current plan, one chunk per tick: walls, chests and spawners made new
+     * again, fight and mechanism to be done again. Erases what players placed within its bounds.
      */
-    /** Le donjon le plus proche est celui des recifs. */
+    /** The nearest dungeon is the reef one. */
     private static boolean isReef(CommandSourceStack source, @Nullable DungeonSite forest) {
         return ReefCommands.isCloser(BlockPos.containing(source.getPosition()), forest == null ? null : new BlockPos(forest.cx(), 0, forest.cz()));
     }
@@ -208,7 +208,7 @@ public final class DungeonCommands {
         }
         final java.util.Set<net.minecraft.world.level.ChunkPos> needed = new java.util.LinkedHashSet<>(RAISE);
         needed.addAll(DEEPEN);
-        // les murs du bord regardent le tronçon voisin
+        // walls at the edge look at the neighbouring chunk
         REBUILD.forEach(c -> net.minecraft.world.level.ChunkPos.rangeClosed(c, 1).forEach(needed::add));
         NEEDED.clear();
         NEEDED.addAll(needed);
@@ -240,7 +240,9 @@ public final class DungeonCommands {
         return TODO.size();
     }
 
-    /** Demande les tronçons du chantier, quelques-uns a la fois ; ils se generent a cote, le serveur continue. */
+    /**
+     * Requests the chunks of the work site, a few at a time; they are generated on the side, the server keeps going.
+     */
     private static boolean loaded(ServerLevel level) {
         COMING.removeIf(c -> level.getChunkSource().getChunkNow(c.x, c.z) != null);
         while (COMING.size() < AT_ONCE && !NEEDED.isEmpty()) {
@@ -255,7 +257,7 @@ public final class DungeonCommands {
     public static void onServerTick(ServerTickEvent.Post event) {
         final ServerLevel level = event.getServer().getLevel(RiftWorld.LEVEL);
         if (world != null && world != level) {
-            // autre partie ouverte entre-temps : le chantier etait pour la precedente
+            // another save opened meanwhile: the work site was for the previous one
             java.util.List.of(RAISE, DEEPEN, REBUILD, NEEDED).forEach(ArrayDeque::clear);
             java.util.List.of(ASKED, COMING, JOIN).forEach(java.util.List::clear);
             world = null;

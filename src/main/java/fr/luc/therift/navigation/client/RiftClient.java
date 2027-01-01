@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-/** Enregistrements propres au client. */
+/** Registrations specific to the client. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class RiftClient {
 
@@ -40,18 +40,18 @@ public final class RiftClient {
 
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
-        // Cristal de l'emetteur, dessine a part pour tourner pendant la charge.
+        // Crystal of the emitter, drawn separately so that it turns while charging.
         event.register(EmitterBeamRenderer.CRYSTAL);
         event.register(EmitterBeamRenderer.CRYSTAL_T2);
         event.register(EmitterBeamRenderer.CRYSTAL_T3);
-        // Rotors du generateur et du palier de volant (le blockstate ne dessine que le bati).
+        // Rotors of the generator and the flywheel bearing (the blockstate draws only the frame).
         event.register(KineticRotorRenderer.GENERATOR_ROTOR);
         event.register(KineticRotorRenderer.GENERATOR_ROTOR_CHARGING);
         event.register(KineticRotorRenderer.FLYWHEEL_ROTOR);
         event.register(ConnectorArmRenderer.ARM);
     }
 
-    /** Icones selon l'etat : cle vierge ou gravee, cellule vide ou chargee (overrides des modeles d'objet). */
+    /** Icons by state: blank or engraved key, empty or charged cell (item model overrides). */
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {

@@ -1,7 +1,7 @@
-"""Textures d'armure portée (couches 1 et 2, 64 x 32) des séries cristal de faille et écorce pétrifiée.
+"""Worn armour textures (layers 1 and 2, 64 x 32) of the rift crystal and petrified bark sets.
 
-python3 -I -B blockbench/armor/armor.py  -> blockbench/armor/textures/<matière>_layer_1|2.png + aperçu
-Palettes reprises des icônes validées (planche_objets_v1).
+python3 -I -B blockbench/armor/armor.py  -> blockbench/armor/textures/<material>_layer_1|2.png + preview
+Palettes taken from the approved icons (planche_objets_v1).
 """
 import os, random
 from PIL import Image
@@ -9,7 +9,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'textures')
 
-# Boîtes du modèle humanoïde : (origine UV, largeur, hauteur, profondeur)
+# Boxes of the humanoid model: (UV origin, width, height, depth)
 HEAD = ((0, 0), 8, 8, 8)
 BODY = ((16, 16), 8, 12, 4)
 ARM = ((40, 16), 4, 12, 4)
@@ -37,13 +37,13 @@ SERIES = {
 
 def base_color(name, p, x, y, rnd):
     if name == 'rift_crystal':
-        # facettes en diagonale, reflets clairs rares
+        # diagonal facets, rare light highlights
         band = ((x + 2 * y) // 3 + (x - y) // 5) % 4
         c = [p['mid'], p['light'], p['mid'], p['dark']][band]
         if rnd.random() < 0.06:
             c = p['shine']
         return c
-    # écorce : fil vertical irrégulier, nœuds sombres
+    # bark: irregular vertical grain, dark knots
     col = (x * 7 + (x // 2) * 3) % 5
     c = [p['mid'], p['light'], p['mid'], p['dark'], p['mid']][col]
     if rnd.random() < 0.10:
@@ -84,14 +84,14 @@ def helmet_front(i, j, w, h):
     if j < 3:
         return True                      # front
     if i in (0, w - 1):
-        return j < 6                     # joues
+        return j < 6                     # cheeks
     return False
 
 
 def layer1(name):
     img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
     rnd = random.Random(name + '1')
-    # casque
+    # helmet
     for f, r in faces(HEAD).items():
         if f == 'bottom':
             continue
@@ -102,7 +102,7 @@ def layer1(name):
             paint(img, name, r, rows(0, 7), rnd)
         else:
             paint(img, name, r, FULL, rnd)
-    # plastron
+    # chestplate
     for f, r in faces(BODY).items():
         if f == 'bottom':
             continue
@@ -110,12 +110,12 @@ def layer1(name):
         if f == 'front':
             gems = [(3, 3, 2)] if name == 'rift_crystal' else [(3, 3, 1), (4, 3, 1), (3, 6, 1), (4, 6, 1)]
         paint(img, name, r, FULL if f == 'top' else rows(0, 11), rnd, gems)
-    for f, r in faces(ARM).items():   # épaulières
+    for f, r in faces(ARM).items():   # shoulder pads
         if f == 'bottom':
             continue
         paint(img, name, r, FULL if f == 'top' else rows(0, 6), rnd,
               [(1, 1, 1)] if (f == 'right' and name == 'petrified_bark') else [])
-    # bottes
+    # boots
     for f, r in faces(LEG).items():
         if f == 'top':
             continue
@@ -127,7 +127,7 @@ def layer1(name):
 def layer2(name):
     img = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
     rnd = random.Random(name + '2')
-    for f, r in faces(BODY).items():   # ceinture
+    for f, r in faces(BODY).items():   # belt
         if f in ('top', 'bottom'):
             continue
         gems = [(3, 9, 2)] if (f == 'front') else []
@@ -141,7 +141,7 @@ def layer2(name):
 
 
 def preview(layers, path):
-    """Joueur de face et de dos (faces dépliées), x8, sur fond sombre, couche 2 sous la couche 1."""
+    """Player from the front and back (unfolded faces), x8, on a dark background, layer 2 under layer 1."""
     S = 8
     sheet = Image.new('RGBA', ((16 + 4) * 2 * len(layers) * S + 4 * S, 36 * S), (26, 18, 40, 255))
     skin = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
@@ -155,7 +155,7 @@ def preview(layers, path):
     for name, (l1, l2) in layers:
         for view in ('front', 'back'):
             fig = Image.new('RGBA', (16, 34), (0, 0, 0, 0))
-            # silhouette du joueur
+            # player's silhouette
             for (x, y, w, h, c) in [(4, 1, 8, 8, (210, 170, 140)), (4, 9, 8, 12, (70, 90, 140)),
                                     (0, 9, 4, 12, (210, 170, 140)), (12, 9, 4, 12, (210, 170, 140)),
                                     (4, 21, 4, 12, (60, 60, 90)), (8, 21, 4, 12, (60, 60, 90))]:
@@ -185,7 +185,7 @@ def main():
         layers.append((name, (l1, l2)))
         Image.new('RGBA', (1, 1))
     preview(layers, os.path.join(HERE, 'apercu_armures_v1.png'))
-    # textures agrandies pour contrôle
+    # enlarged textures for checking
     for name in SERIES:
         for k in (1, 2):
             im = Image.open(os.path.join(OUT, '%s_layer_%d.png' % (name, k)))

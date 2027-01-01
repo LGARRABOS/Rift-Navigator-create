@@ -10,10 +10,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Sources du Display Link de Create (Create est une dependance obligatoire : pas de garde). Chaque source est
- * enregistree dans le registre {@code create:display_source}, puis rattachee aux types d'entite de bloc du mod
- * ({@link DisplaySource#BY_BLOCK_ENTITY}) au demarrage. Noms dans la liste du Display Link :
- * {@code therift.display_source.<nom>}.
+ * Sources of Create's Display Link (Create is a mandatory dependency: no guard). Each source is registered in the
+ * registry {@code create:display_source}, then attached to the mod's block entity types ({@link
+ * DisplaySource#BY_BLOCK_ENTITY}) at startup. Names in the Display Link list: {@code therift.display_source.<name>}.
  */
 public final class RiftDisplaySources {
 
@@ -43,7 +42,7 @@ public final class RiftDisplaySources {
         modBus.addListener(RiftDisplaySources::link);
     }
 
-    /** Rattache les sources aux entites de bloc ; les registres de Create ne sont pas surs entre fils. */
+    /** Attaches the sources to the block entities; Create's registries are not thread safe. */
     private static void link(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             final var byType = DisplaySource.BY_BLOCK_ENTITY;

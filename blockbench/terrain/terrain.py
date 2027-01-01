@@ -1,9 +1,9 @@
 import numpy as np, random
 from PIL import Image, ImageDraw, ImageFont
-# Planche des textures du terrain de The Rift (validee par Luc le 20 decembre 2026).
-# Herbe (dessus et côté) remplacée le 21 décembre 2026 par la v3 de grass3.py (texture de Luc) : ne pas réécrire
-# herbe_de_faille_*.png avec ce script.
-# Lancer : python -I blockbench/terrain/terrain.py ; ecrit textures/ et planche_terrain_v1.png a cote du script.
+# Sheet of The Rift's terrain textures (approved by Luc on 20 December 2026).
+# Grass (top and side) replaced on 21 December 2026 by v3 of grass3.py (Luc's texture): do not rewrite
+# herbe_de_faille_*.png with this script.
+# Run: python -I blockbench/terrain/terrain.py; writes textures/ and planche_terrain_v1.png next to the script.
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = str(HERE / "textures") + "/"
@@ -46,7 +46,7 @@ def abyss(seed=2):
     r = rng(seed)
     f = blobs(r, 8, (2, 5)) + r.normal(0, .3, (16, 16))
     t = shade(f, P["abyss"], [-.1, .5, 1.2])
-    x, y = r.integers(0, 16, 2)  # filon violet
+    x, y = r.integers(0, 16, 2)  # violet vein
     for i in range(9):
         t[y % 16, x % 16] = P["glow_v"] if i % 3 == 0 else (110, 60, 170)
         x += r.choice([1, 1, 0]); y += r.choice([1, 0, -1])
@@ -86,7 +86,7 @@ def polished(seed=6):
     t[0, :] = P["stone"][3]; t[:, 0] = P["stone"][3]
     t[15, :] = P["stone"][0]; t[:, 15] = P["stone"][0]
     t[1, 1:15] = (108, 96, 132); t[14, 1:15] = (80, 70, 100)
-    t[7:9, 7:9] = (170, 120, 255)  # petit éclat central
+    t[7:9, 7:9] = (170, 120, 255)  # small central shard
     return t
 
 def bricks(seed=7):
@@ -178,7 +178,7 @@ for i, (key, name, top, side) in enumerate(T):
         sh.paste(Image.fromarray(np.tile(side, (1, 3, 1))).resize((192, 64), Image.NEAREST), (xx, y + 94)); xx += 212
     b = iso(top, side); sh.paste(b, (xx + 20, y + 6), b)
     xx += b.width + 60
-    # petit mur de 4 x 2 blocs pour voir la répétition
+    # small wall of 4 x 2 blocks to see the repetition
     wall = Image.new("RGBA", (16 * 4 * 3, 16 * 2 * 3))
     for bx in range(4):
         for by in range(2):

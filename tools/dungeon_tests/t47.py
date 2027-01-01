@@ -1,4 +1,4 @@
-"""Derniere phase du match retour seulement. final.py <dg.log> <cx> <cz> <joueurs> <duree s>"""
+"""Last phase of the rematch only. final.py <dg.log> <cx> <cz> <players> <duration s>"""
 import re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
 from t4lib import R

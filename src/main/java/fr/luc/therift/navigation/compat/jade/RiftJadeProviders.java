@@ -34,15 +34,15 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Fournisseurs Jade des blocs du mod. Chacun ecrit cote serveur un petit {@link CompoundTag} (Jade le synchronise)
- * et l'affiche cote client. Libelles en gris, valeurs en couleur, comme les lunettes d'ingenieur de Create.
+ * Jade providers of the mod's blocks. Each writes on the server a small {@link CompoundTag} (Jade synchronises it) and
+ * displays it on the client. Labels in grey, values in colour, like Create's engineer's goggles.
  */
 final class RiftJadeProviders {
 
     private RiftJadeProviders() {
     }
 
-    /** Couleur des valeurs (violet des failles). */
+    /** Colour of the values (rift violet). */
     private static final ChatFormatting VALUE = ChatFormatting.LIGHT_PURPLE;
     private static final ChatFormatting LABEL = ChatFormatting.GRAY;
 
@@ -67,12 +67,12 @@ final class RiftJadeProviders {
         return id != null && be.getLevel() instanceof ServerLevel level ? AnchorRegistry.get(level.getServer()).get(id) : null;
     }
 
-    /** « RFT-XXXX » ou « Nom (RFT-XXXX) ». */
+    /** "RFT-XXXX" or "Name (RFT-XXXX)". */
     private static String anchorLabel(AnchorRecord record) {
         return record.name == null || record.name.isBlank() ? record.code : record.name + " (" + record.code + ")";
     }
 
-    // --- Generateur ---
+    // --- Generator ---
 
     enum Generator implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
         INSTANCE;
@@ -155,8 +155,8 @@ final class RiftJadeProviders {
                     - level.getServer().overworld().getGameTime();
             data.putInt("cooldown", (int) Math.max(0, (remaining + 19) / 20));
             if (selected != null && remaining <= 0) {
-                // Refus du saut vers l'ancre choisie (zone protegee, espace bloque...), recalcule au plus une fois par
-                // seconde : l'apercu scanne le volume d'arrivee.
+                // Refusal of the jump to the chosen anchor (protected zone, blocked space...), recomputed at most once
+                // a second: the preview scans the arrival volume.
                 final var preview = JumpProblems.get(level, console);
                 if (preview != null && preview.failure() != null) {
                     data.putString("problem", Component.Serializer.toJson(preview.failure(), level.registryAccess()));
@@ -206,7 +206,7 @@ final class RiftJadeProviders {
         }
     }
 
-    // --- Ancres : T1, T2, vaisseau-mere, connecteur ---
+    // --- Anchors: T1, T2, mothership, connector ---
 
     enum Anchor implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
         INSTANCE;
@@ -271,7 +271,7 @@ final class RiftJadeProviders {
         }
     }
 
-    // --- Emetteurs ---
+    // --- Emitters ---
 
     enum Emitter implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
         INSTANCE;
@@ -306,7 +306,7 @@ final class RiftJadeProviders {
         }
     }
 
-    // --- Palier de volant d'inertie ---
+    // --- Flywheel bearing ---
 
     enum Flywheel implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
         INSTANCE;
@@ -343,7 +343,7 @@ final class RiftJadeProviders {
         }
     }
 
-    // --- Chargeur de cellules ---
+    // --- Cell charger ---
 
     enum Charger implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
         INSTANCE;
@@ -391,7 +391,7 @@ final class RiftJadeProviders {
         }
     }
 
-    // --- Connecteur de faille (l'ancre connecteur a sa propre ligne dans Anchor) ---
+    // --- Rift connector (the connector anchor has its own line in Anchor) ---
 
     enum Connector implements IServerDataProvider<BlockAccessor>, IBlockComponentProvider {
         INSTANCE;

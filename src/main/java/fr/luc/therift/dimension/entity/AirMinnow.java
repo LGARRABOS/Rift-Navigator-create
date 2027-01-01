@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Petit poisson qui nage dans l'air : le banc suit le plus ancien et s'ecarte des joueurs. */
+/** Small fish that swims in the air: the school follows its eldest and keeps away from players. */
 public class AirMinnow extends SkyCreature {
     @Nullable
     private AirMinnow leader;
@@ -56,7 +56,7 @@ public class AirMinnow extends SkyCreature {
         return 9;
     }
 
-    // sons provisoires
+    // provisional sounds
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return SoundContent.RIFT_FISH.hurt().get();

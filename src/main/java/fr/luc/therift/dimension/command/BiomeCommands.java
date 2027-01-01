@@ -26,9 +26,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Biomes gardes par le regard ({@link BiomeGaze}) : {@code /rift biome [status <joueur>]},
- * {@code /rift biome unlock|lock <forest|crystal|abyss|all> [joueurs] [quiet]} (operateurs de niveau 2) et, pour les tests,
- * {@code /rift biome edge <biome>} : au sol, juste hors de la cote de l'ile de ce biome la plus proche.
+ * Biomes guarded by the gaze ({@link BiomeGaze}): {@code /rift biome [status <player>]}, {@code /rift biome unlock|lock
+ * <forest|crystal|abyss|all> [players] [quiet]} (level 2 operators) and, for tests, {@code /rift biome edge <biome>}: on
+ * the ground, just off the coast of the nearest island of that biome.
  */
 final class BiomeCommands {
     private static final List<Kind> KINDS = List.of(Kind.FOREST, Kind.CRYSTAL, Kind.ABYSS);
@@ -95,7 +95,7 @@ final class BiomeCommands {
             final var generator = rift.getChunkSource().getGenerator();
             final var random = rift.getChunkSource().randomState();
             for (Island island : islands) {
-                // terre la plus proche de la cote, cherchee dans le bruit du terrain (aucun tronçon genere)
+                // land nearest to the coast, searched in the terrain noise (no chunk generated)
                 for (int out = 8; out <= 180; out += 12) {
                     for (int k = 0; k < 48; k++) {
                         final double a = k * Math.PI / 24;

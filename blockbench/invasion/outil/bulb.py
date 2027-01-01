@@ -1,5 +1,5 @@
-# Premier jet du bulbe des pousses : textures dessinees ici, embarquees dans bulb_reef.bbmodel et bulb_forest.bbmodel. Ensuite, tout se retouche dans
-# Blockbench. Lancer depuis la racine : python blockbench/invasion/outil/bulb.py
+# First draft of the bulb of the growths: textures drawn here, embedded in bulb_reef.bbmodel and bulb_forest.bbmodel. Then everything is retouched in
+# Blockbench. Run from the root: python blockbench/invasion/outil/bulb.py
 import base64, io, json, sys
 from pathlib import Path
 from PIL import Image
@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from model import ROOT, uid  # noqa: E402
 
 RAMPS = {"reef": ["#8f3a4e", "#cf6a4a", "#f0a04c", "#ffd27a", "#fff4cf"], "forest": ["#3b2a55", "#6a45a8", "#9b6ee8", "#cfaeff", "#f7edff"]}
-#  0 : nervure sombre ... 4 : coeur
+# 0: dark rib ... 4: heart
 SHAPE = ["0011111111111100", "0122222222222210", "1222333333332221", "1223333443333221", "1233344444433321", "1233444444443321", "1233444444443321", "1234444444444321",
          "1234444444444321", "1233444444443321", "1233444444443321", "1223344444433221", "1222333443332221", "1122233333322211", "0112222222222110", "0011111111111100"]
 for kind, ramp in RAMPS.items():
@@ -16,9 +16,9 @@ for kind, ramp in RAMPS.items():
         for x, c in enumerate(row):
             k = int(c)
             if kind == "forest" and (x + y in (9, 10, 21, 22) or x - y in (5, 6, -6, -7)) and k > 1:
-                k -= 2  # ecorce fendue sur le coeur
+                k -= 2  # bark split over the heart
             if kind == "reef" and (x in (4, 11) or y in (4, 11)) and 1 < k < 4:
-                k -= 1  # cotes du corail
+                k -= 1  # ribs of the coral
             image.putpixel((x, y), tuple(int(ramp[k][i:i + 2], 16) for i in (1, 3, 5)) + (255,))
     data = io.BytesIO()
     image.save(data, "PNG")

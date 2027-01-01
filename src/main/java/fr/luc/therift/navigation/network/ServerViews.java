@@ -24,13 +24,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Construit les vues envoyees aux ecrans des clients. */
+/** Builds the views sent to the clients' screens. */
 public final class ServerViews {
 
     private ServerViews() {
     }
 
-    /** @param blockPos position du bloc (dans le plot Sable pour une ancre de vaisseau-mere), renvoyee par l'ecran. */
+    /** @param blockPos position of the block (in the Sable plot for a mothership anchor), sent back by the screen. */
     public static void openAnchor(ServerPlayer player, AnchorRecord record, net.minecraft.core.BlockPos blockPos) {
         final MinecraftServer server = player.server;
         final List<AnchorViewPayload.Ship> ships = new ArrayList<>();
@@ -77,12 +77,12 @@ public final class ServerViews {
                     (int) Math.round(anchor.pos.getX() + 0.5 - shipPos.x),
                     (int) Math.round(anchor.pos.getZ() + 0.5 - shipPos.z)));
         }
-        // Accessibles d'abord, puis par distance.
+        // Reachable ones first, then by distance.
         entries.sort(Comparator.comparing((ConsoleViewPayload.Entry e) -> !e.available())
                 .thenComparingInt(ConsoleViewPayload.Entry::distance));
 
         final String shipProblem = ship.problem();
-        // Flotte : amarrage du vaisseau, vaisseau-mere lie, vaisseaux fille.
+        // Fleet: docking of the ship, linked mothership, daughter ships.
         final dev.ryanhcode.sable.sublevel.ServerSubLevel sub = console.ship();
         final String dockedTo = sub == null ? "" : fr.luc.therift.navigation.jump.Fleet.dockedTo(sub);
         String motherName = "";
@@ -108,8 +108,8 @@ public final class ServerViews {
     }
 
     /**
-     * Cap du vaisseau : la direction dans laquelle regarde le pilote face a la console (inverse de la face avant
-     * de la console), tournee avec le vaisseau. 0 = nord, 90 = est.
+     * Heading of the ship: the direction the pilot facing the console looks in (opposite of the console's front face),
+     * turned with the ship. 0 = north, 90 = east.
      */
     private static float heading(RiftConsoleBlockEntity console, JumpService.ShipState ship) {
         final Direction facing = console.getBlockState().hasProperty(RiftConsoleBlock.FACING)

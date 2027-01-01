@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Peripherique {@code rift_generator} : cellules et charge en rotation du generateur de faille (lecture seule). */
+/** Peripheral {@code rift_generator}: cells and charging by rotation of the rift generator (read only). */
 public class GeneratorPeripheral implements IPeripheral {
 
     private final RiftGeneratorBlockEntity generator;
@@ -41,7 +41,10 @@ public class GeneratorPeripheral implements IPeripheral {
         return generator.isCharging();
     }
 
-    /** Charge en rotation : {@code stored} et {@code required} en SU·s, {@code fraction} de 0 a 1 (0 hors charge). */
+    /**
+     * Charging by rotation: {@code stored} and {@code required} in SU·s, {@code fraction} from 0 to 1 (0 when not
+     * charging).
+     */
     @LuaFunction(mainThread = true)
     public final Map<String, Object> getCharge() {
         final Map<String, Object> table = new LinkedHashMap<>();
@@ -54,7 +57,7 @@ public class GeneratorPeripheral implements IPeripheral {
         return table;
     }
 
-    /** Ancre visee par la charge en cours : {@code code} et {@code name}, ou nil. */
+    /** Anchor targeted by the charge in progress: {@code code} and {@code name}, or nil. */
     @LuaFunction(value = "getTarget", mainThread = true)
     @Nullable
     public final Map<String, Object> getChargeTarget() {
@@ -66,7 +69,7 @@ public class GeneratorPeripheral implements IPeripheral {
         return record == null ? null : LuaTables.anchor(record);
     }
 
-    /** Cellules : {@code cells} (logements occupes), {@code slots}, {@code charge} et {@code capacity} en UC. */
+    /** Cells: {@code cells} (slots taken), {@code slots}, {@code charge} and {@code capacity} in units. */
     @LuaFunction(mainThread = true)
     public final Map<String, Object> getCells() {
         int cells = 0;
@@ -84,7 +87,7 @@ public class GeneratorPeripheral implements IPeripheral {
         return table;
     }
 
-    /** Vitesse de l'arbre, en tr/min (signee). */
+    /** Speed of the shaft, in rpm (signed). */
     @LuaFunction(mainThread = true)
     public final double getSpeed() {
         return generator.getSpeed();

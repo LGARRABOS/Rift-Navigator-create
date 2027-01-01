@@ -63,18 +63,18 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Interet de chaque quartier du village (demande de Luc, 29 decembre 2026), coupe tant qu'il est pris. Les blocs ne sont pas dans les tuiles de
- * l'ile : le jeu les pose dans les cases {@code useful} quand un joueur approche. Un cycle = une phase calme et une phase sombre, 13 minutes.
+ * Benefit of each quarter of the village (asked by Luc, 29 December 2026), cut off as long as it is captured. The blocks are not in the island
+ * tiles: the game places them in the {@code useful} cells when a player approaches. One cycle = a calm phase and a dark phase, 13 minutes.
  */
 public final class QuarterServices {
     public static final String SALVAGE = "salvage", LOOKOUT = "lookout", REPAIR = "repair", TRADE = "trade", GROWTH = "growth", FORECAST = "forecast",
             HEALING = "healing", ORE = "ore", MEAL = "meal", TIMBER = "timber", STORE = "store";
 
     private static final double NEAR = 80;
-    /** Temps pour remettre a neuf un objet entierement use, en secondes. */
+    /** Time to fully restore a completely worn item, in seconds. */
     private static final int REPAIR_SECONDS = 720;
     private static final double BASIN = 5.5;
-    /** Marmite : ce qu'elle contient, ce que coute un repas, sortes d'aliments pour un repas complet, duree de l'effet. */
+    /** Pot: what it contains, what a meal costs, kinds of food for a complete meal, length of the effect. */
     private static final int POT = 18, SERVING = 3, VARIED = 3, MEAL_TICKS = 12_000;
     private static final int RUIN_SEEN = 40;
     private static final ResourceKey<LootTable> CRATES = ResourceKey.create(Registries.LOOT_TABLE, TheRift.id("chests/village_crates"));
@@ -84,7 +84,7 @@ public final class QuarterServices {
             "rift_zinc_ore", "rift_gold_ore", "rift_redstone_ore", "rift_lapis_ore", "ember_crystal_ore", "ember_crystal_ore", "rich_rift_ore"};
     private static final String[] WINDS = {"s", "sw", "w", "nw", "n", "ne", "e", "se"};
 
-    /** Recherche d'une ruine en cours, et ceux qui l'attendent, l'oeil a la lunette. */
+    /** Ruin search in progress, and those waiting for it, eye to the spyglass. */
     @Nullable
     private static CompletableFuture<Long> searching;
     private static final Set<UUID> WAITING = new HashSet<>();
@@ -114,7 +114,7 @@ public final class QuarterServices {
         return Math.floorDiv(RiftPulse.time(level), RiftPulse.PERIOD);
     }
 
-    /** La ville est-elle batie dans ce monde ? Une ile d'avant n'a que de l'herbe a cette place. */
+    /** Is the town built in this world? An earlier island has only grass at this place. */
     public static boolean built(ServerLevel level) {
         final Quarter.Proof proof = Quarter.proof();
         if (proof == null) {
@@ -128,12 +128,12 @@ public final class QuarterServices {
         return data.built;
     }
 
-    /** Un quartier rend ce service en ce moment. */
+    /** A quarter provides this service at the moment. */
     public static boolean works(ServerLevel level, String service) {
         return Quarter.all().stream().anyMatch(q -> q.service().equals(service) && Invasion.isFree(level, q.id()) && !Town.isShut(level, q.id()));
     }
 
-    // ------------------------------------------------------------------ a chaque seconde
+    // ------------------------------------------------------------------ every second
 
     private static void tick(ServerLevel level, long now) {
         if (searching != null && searching.isDone()) {
@@ -168,7 +168,7 @@ public final class QuarterServices {
                 continue;
             }
             if (Town.isShut(level, quarter.id())) {
-                // en ruine, personne n'y travaille encore
+                // in ruins, nobody works there yet
                 quarter.useful().stream().filter(p -> RiftWorld.here(level, p) && level.getBlockState(p).is(block)).forEach(p -> level.removeBlock(p, false));
                 continue;
             }
@@ -180,7 +180,7 @@ public final class QuarterServices {
         }
     }
 
-    /** Minutes avant que ce service revienne ; 0 s'il attend quelqu'un, -1 s'il est vide sans qu'il y ait rien a attendre. */
+    /** Minutes before this service returns; 0 if it awaits someone, -1 if it is empty with nothing to wait for. */
     public static int wait(ServerLevel level, Quarter quarter) {
         final ServiceData data = ServiceData.get(level);
         return switch (quarter.service()) {
@@ -191,7 +191,7 @@ public final class QuarterServices {
         };
     }
 
-    /** Un trace a change : ses anciennes bornes partent. */
+    /** A layout has changed: its old posts go. */
     private static void removeFormerPosts(ServerLevel level) {
         removePosts(level, Quarter.formerGates());
     }
@@ -210,7 +210,7 @@ public final class QuarterServices {
         }
     }
 
-    /** Bornes aux entrees d'un quartier releve, jamais a la place de ce qu'un joueur a mis la. */
+    /** Posts at the entrances of a raised quarter, never in place of what a player has put there. */
     private static void posts(ServerLevel level, Quarter quarter) {
         if (District.isSilent(level, quarter)) {
             removePosts(level, quarter.gates());
@@ -252,7 +252,7 @@ public final class QuarterServices {
         };
     }
 
-    /** Pose le bloc s'il manque, sans rien remplacer de ce qu'un joueur a mis la ; faux s'il n'y est pas. */
+    /** Places the block if it is missing, replacing nothing a player has put there; false if it is not there. */
     private static boolean keep(ServerLevel level, Quarter quarter, BlockPos pos, Block block, int stage) {
         if (!RiftWorld.settled(level, pos.getX() >> 4, pos.getZ() >> 4)) {
             return false;
@@ -272,7 +272,7 @@ public final class QuarterServices {
         return true;
     }
 
-    /** Face avant : vers le coeur du quartier, sinon le cote degage le plus proche de cette direction. */
+    /** Front face: towards the core of the quarter, otherwise the clear side nearest to that direction. */
     private static Direction front(ServerLevel level, Quarter quarter, BlockPos pos) {
         final Vec3 to = Vec3.atLowerCornerOf(quarter.heart().subtract(pos));
         Direction best = Direction.NORTH;
@@ -292,7 +292,7 @@ public final class QuarterServices {
         if (service.equals(HEALING)) {
             heal(level, pos);
         } else if (service.equals(REPAIR) && now % 60 == 7) {
-            // chacun ne voit que son propre objet au travail
+            // each sees only their own item being worked on
             ServiceData.get(level).repairs.forEach((id, repair) -> {
                 if (repair.stack.isDamaged() && level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer owner && owner.level() == level) {
                     level.sendParticles(owner, ParticleTypes.CRIT, false, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 5, 0.2, 0.05, 0.2, 0.1);
@@ -303,7 +303,7 @@ public final class QuarterServices {
         }
     }
 
-    // ------------------------------------------------------------------ un clic
+    // ------------------------------------------------------------------ a click
 
     static void use(ServerPlayer player, BlockPos pos, BlockState state) {
         final ServerLevel level = player.serverLevel();
@@ -333,7 +333,7 @@ public final class QuarterServices {
         }
     }
 
-    // ------------------------------------------------------------------ le port
+    // ------------------------------------------------------------------ the harbour
 
     private static void salvage(ServerPlayer player, ServiceData data, BlockPos pos, BlockState state) {
         final ServerLevel level = player.serverLevel();
@@ -349,7 +349,7 @@ public final class QuarterServices {
         spill(player, pos, state, CRATES);
     }
 
-    // ------------------------------------------------------------------ le site de coupe
+    // ------------------------------------------------------------------ the lumber site
 
     private static void timber(ServerPlayer player, ServiceData data, BlockPos pos, BlockState state) {
         final ServerLevel level = player.serverLevel();
@@ -365,7 +365,7 @@ public final class QuarterServices {
         spill(player, pos, state, TIMBERS);
     }
 
-    /** Verse le butin d'une table devant le bloc. */
+    /** Pours out the loot of a table in front of the block. */
     private static void spill(ServerPlayer player, BlockPos pos, BlockState state, ResourceKey<LootTable> table) {
         final ServerLevel level = player.serverLevel();
         final Vec3 out = Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(state.getValue(HorizontalDirectionalBlock.FACING).getNormal()).scale(0.8));
@@ -378,7 +378,7 @@ public final class QuarterServices {
         });
     }
 
-    // ------------------------------------------------------------------ les artisans
+    // ------------------------------------------------------------------ the craftsmen
 
     private static void bench(ServerPlayer player, ServiceData data, BlockPos pos) {
         final ItemStack held = player.getMainHandItem();
@@ -388,7 +388,7 @@ public final class QuarterServices {
             final ItemStack stack = waiting.stack;
             final int left = stack.getDamageValue() * REPAIR_SECONDS / Math.max(1, stack.getMaxDamage()) * 20;
             if (left > 0 && !player.isSecondaryUseActive() && !worn) {
-                // un clic dit ou il en est ; accroupi, on le reprend tel quel
+                // a click tells how far it has got; sneaking, it is taken back as it is
                 NoticePayload.show(player, "bench_working", stack.getHoverName(), minutes(left));
                 return;
             }
@@ -420,7 +420,7 @@ public final class QuarterServices {
         return true;
     }
 
-    /** Le travail avance meme sans personne au village. */
+    /** The work goes on even with nobody in the village. */
     private static void repair(ServerLevel level, ServiceData data) {
         if (data.repairs.isEmpty() || !works(level, REPAIR)) {
             return;
@@ -436,9 +436,9 @@ public final class QuarterServices {
         }
     }
 
-    // ------------------------------------------------------------------ les jardins
+    // ------------------------------------------------------------------ the gardens
 
-    /** Une culture vient de pousser d'un stade : dans les jardins, elle en prend un second. */
+    /** A crop has just grown by a stage: in the gardens, it gains a second one. */
     public static void grown(ServerLevel level, BlockPos pos) {
         if (!RiftWorld.isRift(level) || Quarter.all().stream().noneMatch(q -> q.service().equals(GROWTH) && q.contains(pos) && Invasion.isFree(level, q.id()) && !Town.isShut(level, q.id()))) {
             return;
@@ -453,7 +453,7 @@ public final class QuarterServices {
         }
     }
 
-    // ------------------------------------------------------------------ l'observatoire
+    // ------------------------------------------------------------------ the observatory
 
     private static void watchSky(ServerPlayer player, ServiceData data, BlockPos pos) {
         final ServerLevel level = player.serverLevel();
@@ -499,7 +499,7 @@ public final class QuarterServices {
     private static void sight(ServerPlayer player, long ruin, BlockPos from) {
         final ChunkPos chunk = new ChunkPos(ruin);
         final double dx = chunk.getMiddleBlockX() - from.getX(), dz = chunk.getMiddleBlockZ() - from.getZ(), far = Math.hypot(dx, dz);
-        // 0 = sud, comme le regard d'un joueur
+        // 0 = south, like a player's look
         final int wind = Math.floorMod(Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45), 8);
         NoticePayload.show(player, Component.empty().append(storm(player.serverLevel())).append("\n")
                 .append(Component.translatable("message.therift.sky_ruin", Component.translatable("wind.therift." + WINDS[wind]), Math.round(far / 10) * 10)));
@@ -509,7 +509,7 @@ public final class QuarterServices {
         }
     }
 
-    /** Une ruine ou quelqu'un est passe n'est plus a montrer. */
+    /** A ruin someone has passed by no longer needs showing. */
     private static void explore(ServerLevel level, ServiceData data) {
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) {
@@ -528,7 +528,7 @@ public final class QuarterServices {
         }
     }
 
-    // ------------------------------------------------------------------ la chapelle
+    // ------------------------------------------------------------------ the chapel
 
     private static void heal(ServerLevel level, BlockPos pos) {
         particles(level, ParticleTypes.END_ROD, pos, 1, 1, 0.3);
@@ -548,9 +548,9 @@ public final class QuarterServices {
         }
     }
 
-    // ------------------------------------------------------------------ la carriere
+    // ------------------------------------------------------------------ the quarry
 
-    /** Les filons repoussent dans leurs cases a chaque cycle. */
+    /** The veins grow back in their cells at each cycle. */
     private static void veins(ServerLevel level, ServiceData data, Quarter quarter) {
         final long cycle = cycle(level);
         if (data.veins.getOrDefault(quarter.id(), ServiceData.NEVER) >= cycle || !quarter.useful().stream().allMatch(p -> RiftWorld.settled(level, p.getX() >> 4, p.getZ() >> 4))) {
@@ -567,7 +567,7 @@ public final class QuarterServices {
         data.setDirty();
     }
 
-    // ------------------------------------------------------------------ l'auberge
+    // ------------------------------------------------------------------ the inn
 
     private static void cook(ServerPlayer player, ServiceData data, BlockPos pos) {
         final ServerLevel level = player.serverLevel();
@@ -592,7 +592,7 @@ public final class QuarterServices {
             }
             final boolean varied = new HashSet<>(data.pot).size() >= VARIED;
             for (int i = 0; i < SERVING; i++) {
-                // un de chaque sorte d'abord : la marmite reste variee plus longtemps
+                // one of each kind first: the pot stays varied longer
                 data.pot.remove(most(data.pot));
             }
             player.getFoodData().eat(10, 0.8f);
@@ -607,14 +607,14 @@ public final class QuarterServices {
         }
     }
 
-    /** L'aliment le plus nombreux. */
+    /** The most numerous food. */
     private static String most(List<String> pot) {
         return pot.stream().max(java.util.Comparator.comparingInt(name -> java.util.Collections.frequency(pot, name))).orElseThrow();
     }
 
-    // ------------------------------------------------------------------ divers
+    // ------------------------------------------------------------------ miscellaneous
 
-    /** Le guet sonne au debut d'une alerte. */
+    /** The lookout sounds at the start of an alert. */
     public static void ring(ServerLevel level) {
         for (Quarter quarter : Quarter.all()) {
             if (quarter.service().equals(LOOKOUT) && Invasion.isFree(level, quarter.id())) {
@@ -623,7 +623,7 @@ public final class QuarterServices {
         }
     }
 
-    /** Remise a neuf ({@code /rift invasion reset}) ; les objets a l'etabli restent a leurs proprietaires. */
+    /** Reset ({@code /rift invasion reset}); the items on the workbench stay with their owners. */
     public static void reset(ServerLevel level) {
         final ServiceData data = ServiceData.get(level);
         data.crates = data.offers = data.ruin = ServiceData.NEVER;

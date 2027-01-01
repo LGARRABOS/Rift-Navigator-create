@@ -29,22 +29,24 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Terrain dessine sur la carte des eveils (demande de Luc, 29 decembre 2026 : « une vraie carte ») : il se releve la ou le joueur passe, d'apres les
- * tronçons deja charges. Dessous, ce qu'un explorateur avait dessine avant lui ({@link WakingSketch}).
- * <p>
- * Une case = 8 x 8 blocs, deux octets : hauteur (0 : vide), puis nature. Une feuille = 64 x 64 cases (512 blocs). Le releve est commun au monde, ce que
- * chacun a vu est a lui (attachement {@code waking_seen}, un bit par tronçon).
+ * Terrain drawn on the waking map (asked by Luc, 29 December 2026: "a real map"): it is surveyed where the player goes, from the chunks already loaded.
+ * Beneath, what an explorer had drawn before them ({@link WakingSketch}).
+ * <p> One cell = 8 x 8 blocks, two bytes: height (0: void), then nature. One sheet = 64 x 64 cells (512 blocks). The survey is shared by the world,
+ * what each has seen is their own (attachment {@code waking_seen}, one bit per chunk).
  */
 public final class WakingChart {
     public static final int CELL = 8, SHEET = 64;
-    /** Nature : eau ; sinon rang du biome dans {@link #BIOMES}, ou {@link #COLOR} et la couleur de carte du bloc hors de The Rift. */
+    /**
+     * Nature: water; otherwise rank of the biome in {@link #BIOMES}, or {@link #COLOR} and the map colour of the block outside
+     * The Rift.
+     */
     public static final int WATER = 0x80, COLOR = 0x40;
     public static final List<ResourceKey<Biome>> BIOMES = List.of(RiftWorld.ISLES, RiftWorld.CRASH_ISLAND, RiftWorld.REEFS, RiftWorld.PETRIFIED_FOREST,
             RiftWorld.CRYSTAL_FIELDS, RiftWorld.ABYSS);
     private static final int CHUNKS = 32, REACH = 12, PER_SECOND = 48, NEAR = 29;
-    /** Feuilles completees depuis le dernier envoi. */
+    /** Sheets completed since the last sending. */
     private static final Map<ServerPlayer, Set<Long>> FRESH = new WeakHashMap<>();
-    /** Tronçons autour du joueur, du plus proche au plus lointain. */
+    /** Chunks around the player, from nearest to farthest. */
     private static final List<int[]> AROUND = new ArrayList<>();
 
     static {
@@ -61,7 +63,7 @@ public final class WakingChart {
     private WakingChart() {
     }
 
-    /** Releve d'un monde. */
+    /** Survey of a world. */
     private static final class Survey extends SavedData {
         final Map<Long, byte[]> sheets = new HashMap<>();
 
@@ -85,15 +87,15 @@ public final class WakingChart {
         }
     }
 
-    // --- releve ------------------------------------------------------------------------------------------------------
+    // --- survey ------------------------------------------------------------------------------------------------------
 
-    /** Appele chaque seconde. */
+    /** Called every second. */
     static void survey(ServerPlayer player) {
         final ServerLevel level = player.serverLevel();
         if (player.isSpectator() || !player.isAlive() || level.dimensionType().hasCeiling()) {
             return;
         }
-        WakingSketch.of(level); // pret avant qu'on lui donne la carte
+        WakingSketch.of(level); // ready before they are given the map
         final CompoundTag all = player.getData(WakingStoneContent.SEEN);
         final String world = level.dimension().location().toString();
         CompoundTag seen = all.getCompound(world);
@@ -101,7 +103,7 @@ public final class WakingChart {
         final ChunkPos here = player.chunkPosition();
         final int reach = Math.min(REACH, level.getServer().getPlayerList().getViewDistance());
         int done = 0;
-        // tout pres, un tronçon par seconde est releve de nouveau : ce que les joueurs batissent
+        // very near, one chunk per second is surveyed again: what players build
         final int[] again = AROUND.get(player.tickCount / 20 % NEAR);
         final LevelChunk near = level.getChunkSource().getChunkNow(here.x + again[0], here.z + again[1]);
         if (near != null) {
@@ -129,7 +131,7 @@ public final class WakingChart {
             draw(level, chunk, survey.sheets.computeIfAbsent(sheet, k -> new byte[SHEET * SHEET * 2]));
             if (mask.length == 0) {
                 mask = new byte[CHUNKS * CHUNKS / 8];
-                seen.putByteArray(key, mask); // le tableau lui-meme : les bits suivants y vont tout droit
+                seen.putByteArray(key, mask); // the array itself: the next bits go straight into it
             }
             FRESH.computeIfAbsent(player, k -> new HashSet<>()).add(sheet);
             mask[bit >> 3] |= (byte) (1 << (bit & 7));
@@ -172,7 +174,8 @@ public final class WakingChart {
         return (byte) Math.clamp((y - level.getMinBuildHeight()) * 255L / level.getHeight(), 1, 255);
     }
 
-    // --- envoi -------------------------------------------------------------------------------------------------------
+    // --- sending
+    // -------------------------------------------------------------------------------------------------------
 
     static void sendFresh(ServerPlayer player) {
         final Set<Long> fresh = FRESH.get(player);
@@ -181,7 +184,7 @@ public final class WakingChart {
         }
     }
 
-    /** Ce que ce joueur a vu de son monde (seulement ces feuilles, ou toutes si {@code null}), sur ce que l'explorateur avait deja dessine ({@link WakingSketch}), les feuilles les plus proches d'abord. */
+    /** What this player has seen of their world (only these sheets, or all if {@code null}), over what the explorer had already drawn ({@link WakingSketch}), nearest sheets first. */
     static void send(ServerPlayer player, @org.jetbrains.annotations.Nullable Set<Long> only) {
         FRESH.remove(player);
         final ServerLevel level = player.serverLevel();
@@ -222,7 +225,7 @@ public final class WakingChart {
         return out.toByteArray();
     }
 
-    /** {@code null} si la feuille est illisible. */
+    /** {@code null} if the sheet is unreadable. */
     @org.jetbrains.annotations.Nullable
     public static byte[] inflate(byte[] packed) {
         return inflate(packed, SHEET * SHEET * 2);

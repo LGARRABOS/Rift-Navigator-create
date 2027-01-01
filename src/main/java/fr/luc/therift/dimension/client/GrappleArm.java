@@ -40,29 +40,33 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Grappin fixe a l'avant-bras. Porte, il est sur le bras qui ne tient pas l'arme. En premiere personne, l'avant-bras s'avance
- * dans l'ecran avant le tir et y reste tant que le crochet est sorti.
- * <p>
- * Repere du modele, en pixels : le bras occupe x 6 a 10, y 4 a 8, z 2 (bout de la main) a 14.
+ * Grapple fixed to the forearm. Worn, it is on the arm that does not hold the weapon. In first person, the forearm moves into
+ * the screen before the shot and stays there while the hook is out.
+ * <p> Model coordinates, in pixels: the arm occupies x 6 to 10, y 4 to 8, z 2 (tip of the hand) to 14.
  */
 public final class GrappleArm<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     private static final ModelResourceLocation LOADED = ModelResourceLocation.standalone(TheRift.id("item/rift_grapple_held"));
     private static final ModelResourceLocation FIRED = ModelResourceLocation.standalone(TheRift.id("item/rift_grapple_fired_held"));
     private static final float PX = 1 / 16f;
-    /** Bout de la main en premiere personne (cote, hauteur, profondeur) : hors de l'ecran, tenu en main au repos, pret a tirer. */
+    /** Tip of the hand in first person (side, height, depth): off screen, held at rest, ready to fire. */
     private static final float[] AWAY = {0.66f, -1.25f, -0.6f}, HELD = {0.64f, -0.64f, -0.9f}, READY = {0.36f, -0.43f, -1.05f};
-    /** Le lanceur est plus gros que la main : a sa vraie taille, il boucherait l'ecran. */
+    /** The launcher is bigger than the hand: at its real size, it would block the screen. */
     private static final float CLOSE_UP = 0.62f;
-    /** Bouche du lanceur, d'ou part le trait, en pixels du modele reduit par {@code tools/make_travel.py}. */
+    /**
+     * Muzzle of the launcher, where the line starts, in pixels of the model reduced by {@code tools/make_travel.py}.
+     */
     private static final Vector3f MUZZLE = new Vector3f(8 * PX, 9.7f * PX, -2.9f * PX);
-    /** A la 3e personne, le lanceur est contre le cote exterieur du bras, loin de la tete. */
+    /** In third person, the launcher is against the outer side of the arm, away from the head. */
     private static final float OUTWARD = 110;
 
-    /** Bouche du lanceur a la derniere image : par joueur, ecart avec sa position ; et en premiere personne, dans le repere de la camera. */
+    /**
+     * Muzzle of the launcher at the last frame: per player, offset from their position; and in first person, in the camera's
+     * coordinates.
+     */
     private static final Map<Integer, Muzzle> MUZZLES = new HashMap<>();
     private static Muzzle ownMuzzle;
     private static float ownZoom;
-    /** Vrai pendant le dessin du monde : le joueur est aussi dessine dans l'inventaire, dans un autre repere. */
+    /** True while the world is being drawn: the player is also drawn in the inventory, in other coordinates. */
     private static boolean inWorld;
 
     private record Muzzle(Vec3 at, long time) {
@@ -110,7 +114,7 @@ public final class GrappleArm<T extends LivingEntity, M extends HumanoidModel<T>
         return new Vec3(pose.last().pose().transformPosition(MUZZLE, new Vector3f()));
     }
 
-    /** Bouche du lanceur de ce joueur dans le monde, la ou elle a ete dessinee, ou null si on ne le voit pas. */
+    /** Muzzle of this player's launcher in the world, where it was drawn, or null if it is not visible. */
     static Vec3 muzzle(Player player, float partial, boolean firstPerson) {
         if (!firstPerson) {
             final Muzzle muzzle = MUZZLES.get(player.getId());
@@ -119,7 +123,7 @@ public final class GrappleArm<T extends LivingEntity, M extends HumanoidModel<T>
         if (ownMuzzle == null || !ownMuzzle.fresh()) {
             return null;
         }
-        // la main est dessinee avec son propre champ de vision : meme point de l'ecran dans celui du monde
+        // the hand is drawn with its own field of view: same screen point in the world's one
         final Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         final double wider = ownZoom / RenderSystem.getProjectionMatrix().m11();
         final Vector3f at = new Vector3f((float) (ownMuzzle.at.x * wider), (float) (ownMuzzle.at.y * wider), (float) ownMuzzle.at.z)
@@ -127,10 +131,13 @@ public final class GrappleArm<T extends LivingEntity, M extends HumanoidModel<T>
         return camera.getPosition().add(at.x, at.y, at.z);
     }
 
-    /** Du repere du bras (pivot a l'epaule, y vers la main) a celui du modele : dessus, ou contre le cote exterieur. */
+    /**
+     * From the arm's coordinates (pivot at the shoulder, y towards the hand) to the model's: on top, or against the
+     * outer side.
+     */
     private static void toModel(PoseStack pose, HumanoidArm arm, boolean outside) {
         final int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-        // meme repere que les objets tenus en main : bout de la main, nord du modele vers la main
+        // same coordinates as held items: tip of the hand, model's north towards the hand
         pose.mulPose(Axis.XP.rotationDegrees(-90));
         pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.translate(side * PX, 2 * PX, -10 * PX);
@@ -169,12 +176,12 @@ public final class GrappleArm<T extends LivingEntity, M extends HumanoidModel<T>
             }
         }
 
-        /** Le bras tendu : la pose est choisie par l'objet tenu, il faut la donner quand le grappin est porte. */
+        /** The stretched arm: the pose is chosen by the held item, so it must be given when the grapple is worn. */
         @SubscribeEvent(priority = EventPriority.LOW)
         public static void arms(RenderLivingEvent.Pre<?, ?> event) {
             final LivingEntity entity = event.getEntity();
             if (inWorld && GrappleClient.fired(entity)) {
-                // le corps fait face au tir : sinon le bras tendu passe devant ou derriere la tete
+                // the body faces the shot: otherwise the stretched arm passes in front of or behind the head
                 entity.yBodyRot = entity.yHeadRot;
                 entity.yBodyRotO = entity.yHeadRotO;
             }
@@ -224,7 +231,7 @@ public final class GrappleArm<T extends LivingEntity, M extends HumanoidModel<T>
             pose.mulPose(Axis.YP.rotationDegrees(side * 22));
             pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(ready, 24, 16) + recoil * 9));
             pose.scale(CLOSE_UP, CLOSE_UP, CLOSE_UP);
-            // vers le repere du bras : y vers la main (devant), face avant du bras vers le haut
+            // towards the arm's coordinates: y towards the hand (front), front face of the arm upwards
             pose.mulPose(Axis.ZP.rotationDegrees(180));
             pose.mulPose(Axis.XP.rotationDegrees(-90));
             pose.translate(side * PX, -10 * PX, 0);
@@ -236,7 +243,7 @@ public final class GrappleArm<T extends LivingEntity, M extends HumanoidModel<T>
             ownZoom = RenderSystem.getProjectionMatrix().m11();
             pose.popPose();
             if (minecraft.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer) {
-                // Minecraft place le bras a l'epaule et l'ecarte de 0,1 radian : on le defait
+                // Minecraft places the arm at the shoulder and spreads it by 0.1 radian: this is undone
                 pose.mulPose(Axis.ZP.rotation(-0.1f * side));
                 pose.translate(side * 5 * PX, -2 * PX, 0);
                 if (side > 0) {

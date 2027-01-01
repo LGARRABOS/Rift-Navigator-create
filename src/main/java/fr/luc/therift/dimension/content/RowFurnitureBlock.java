@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Meuble qui se prolonge : les voisins du meme type tournes pareil n'en font qu'un. {@code left} et {@code right} : il continue de ce
- * cote, vu par qui regarde sa facade.
+ * Piece of furniture that extends: neighbours of the same type turned the same way make only one. {@code left} and {@code right}: it
+ * continues on that side, as seen by someone looking at its front.
  */
 public class RowFurnitureBlock extends FurnitureBlock {
     public static final BooleanProperty LEFT = BooleanProperty.create("left");

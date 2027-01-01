@@ -1,5 +1,5 @@
-# Premier jet des reperes des quartiers : bornes (quarter_post.bbmodel), emblemes des services (emblems.bbmodel) et socles ajoutes aux blocs de service.
-# Textures dessinees ici, embarquees dans les .bbmodel ; ensuite, tout se retouche dans Blockbench. Depuis la racine :
+# First draft of the quarters' markers: posts (quarter_post.bbmodel), emblems of the services (emblems.bbmodel) and bases added to the service blocks.
+# Textures drawn here, embedded in the .bbmodel files; then everything is retouched in Blockbench. From the root:
 # python blockbench/quarters/outil/signs.py
 import base64, io, json, sys
 from pathlib import Path
@@ -15,7 +15,7 @@ def grey(v, a=255):
 
 
 def cloth():
-    """Toile claire, teintee par le jeu : plis verticaux, ourlets, losange au milieu."""
+    """Light canvas, tinted by the game: vertical folds, hems, diamond in the middle."""
     im = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
@@ -86,7 +86,7 @@ def packed(im):
 
 
 def embed(path, images):
-    """Textures nouvelles : le dessin est dans le .bbmodel, l'export le copie."""
+    """New textures: the drawing is in the .bbmodel, the export copies it."""
     doc = json.loads(path.read_text(encoding="utf-8"))
     for t in doc["textures"]:
         if t["name"].removesuffix(".png") in images:
@@ -124,7 +124,7 @@ def post():
                 m.add(name, "fanion", [7.6, low, z + a], [8.4, 16.8, z + b], faces, None, 4)
                 tint(m, 0, start)
             if name == "whole":
-                # pointe du fanion
+                # tip of the pennant
                 for i in range(3):
                     start = len(m.cubes)
                     m.add(name, "pointe", [7.6, 3 - (i + 1) * 1.2, z + 1 + i], [8.4, 3 - i * 1.2, z + 6 - i],
@@ -139,7 +139,7 @@ def post():
 
 
 def ledger():
-    """Registre de l'entrepot : pupitre du magasinier, grand livre ouvert et lampe."""
+    """Ledger of the warehouse: the storekeeper's desk, big open book and lamp."""
     m = Model("quarters", "warehouse_ledger", ["dusk_planks", "dusk_log", "machine/brass", "airship_canvas_0", "quarter_glass", "rift_planks"])
     m.cube("base", "coffre", "dusk_planks", [2, 1, 3], [14, 11, 13])
     for x in (1.4, 12.6):
@@ -178,7 +178,7 @@ def emblems():
 
 
 def plinth(name):
-    """Socle commun : dalle sombre, coins de laiton, filet de lumiere a la couleur du quartier. Ajoute une seule fois."""
+    """Common base: dark slab, brass corners, line of light in the quarter's colour. Added only once."""
     path = OUT / f"{name}.bbmodel"
     doc = json.loads(path.read_text(encoding="utf-8"))
     if any(g["name"] == "socle" for g in doc["groups"]):
@@ -209,7 +209,7 @@ def plinth(name):
 
 
 def stack():
-    """Le bois coupe du dixieme quartier : une pile qui monte, sur un chevalet."""
+    """The cut wood of the tenth quarter: a pile that grows, on a trestle."""
     m = Model("quarters", "timber_stack", ["rift_log", "rift_log_top", "rift_planks", "machine/brass"])
     for x in (0.5, 13.5):
         m.cube("base", "montant", "rift_planks", [x, 1, 6.5], [x + 2, 22, 9.5])

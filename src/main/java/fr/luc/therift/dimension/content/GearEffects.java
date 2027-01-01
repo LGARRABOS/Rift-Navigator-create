@@ -25,12 +25,12 @@ import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Outils et armures dans The Rift (plan : un effet par serie, et les outils de Minecraft s'usent plus vite).
+ * Tools and armour in The Rift (plan: one effect per set, and Minecraft's tools wear out faster).
  * <ul>
- *     <li>cristal de faille : l'energie de la dimension le repare peu a peu, plus vite pendant une tempete ;</li>
- *     <li>ecorce petrifiee : l'armure alourdit (resistance au recul, dans le materiau d'armure), les armes, les fleches
- *     de l'arc et les coups pares par le bouclier ralentissent ;</li>
- *     <li>outils de Minecraft : usure multipliee, appliquee par {@code mixin/ItemStackWearMixin}.</li>
+ * <li>rift crystal: the energy of the dimension repairs it little by little, faster during a storm;</li>
+ * <li>petrified bark: the armour is heavy (knockback resistance, in the armour material), the weapons, the bow's arrows
+ * and the blows blocked by the shield slow down;</li>
+ * <li>Minecraft's tools: multiplied wear, applied by {@code mixin/ItemStackWearMixin}.</li>
  * </ul>
  */
 public final class GearEffects {
@@ -43,7 +43,7 @@ public final class GearEffects {
 
     private static final int STORM_FACTOR = 4;
     private static final int SLOW_TICKS = 60;
-    /** Une armure de cristal portee ne se repare pas pendant un combat, comme l'arme en main : jusqu'a 20 s apres le dernier coup recu. */
+    /** Worn crystal armour does not repair itself during a fight, like the weapon in hand: up to 20 s after the last hit taken. */
     private static final int FIGHT_TICKS = 400;
 
     private GearEffects() {
@@ -63,7 +63,7 @@ public final class GearEffects {
         NeoForge.EVENT_BUS.addListener(GearEffects::onShieldBlock);
     }
 
-    /** Usure d'un objet dans ce monde. */
+    /** Wear of an item in this world. */
     public static int wear(int damage, ItemStack stack, ServerLevel level) {
         if (damage <= 0 || !RiftWorld.isRift(level) || !stack.is(WORN)) {
             return damage;
@@ -94,7 +94,7 @@ public final class GearEffects {
             if (fighting && inventory.armor.contains(stack)) {
                 continue;
             }
-            // pas dans les mains : l'objet tressauterait a chaque point rendu
+            // not in the hands: the item would twitch at each point restored
             if (stack.isDamaged() && stack.is(CRYSTAL_GEAR) && stack != player.getMainHandItem() && stack != player.getOffhandItem()) {
                 stack.setDamageValue(stack.getDamageValue() - 1);
             }
@@ -113,7 +113,7 @@ public final class GearEffects {
         }
     }
 
-    /** Le bouclier d'ecorce alourdit celui qui le frappe au corps a corps ; les gros coups du Gardien font tomber n'importe quel bouclier. */
+    /** The bark shield weighs down whoever hits it in melee; the Guardian's heavy blows knock down any shield. */
     private static void onShieldBlock(LivingShieldBlockEvent event) {
         if (event.getBlocked() && event.getDamageSource().getDirectEntity() instanceof SylvanGuardian guardian) {
             guardian.onBlockedBy(event.getEntity());
@@ -121,7 +121,7 @@ public final class GearEffects {
         if (event.getBlocked() && event.getDamageSource().getDirectEntity() instanceof fr.luc.therift.dimension.entity.HermitBoss hermit) {
             hermit.onBlockedBy(event.getEntity());
         }
-        // bouclier de l'Ermite : l'attaquant est repousse
+        // Hermit's shield: the attacker is pushed back
         if (event.getBlocked() && event.getEntity().getUseItem().is(ItemContent.HERMIT_SHIELD)
                 && event.getDamageSource().getDirectEntity() instanceof LivingEntity attacker && !attacker.level().isClientSide) {
             attacker.knockback(1.3, event.getEntity().getX() - attacker.getX(), event.getEntity().getZ() - attacker.getZ());

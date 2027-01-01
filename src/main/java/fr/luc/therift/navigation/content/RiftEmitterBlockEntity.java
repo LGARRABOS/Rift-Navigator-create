@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Entite de bloc de l'emetteur. Elle permet au generateur de trouver l'emetteur parmi les entites de bloc du
- * vaisseau, et porte l'etat de l'eclair affiche devant lui (charge en cours, faille ouverte). Le serveur
- * rafraichit cet etat chaque seconde ; sans nouvelle depuis 2,5 s, le client eteint l'eclair.
+ * Block entity of the emitter. It lets the generator find the emitter among the ship's block entities, and carries the
+ * state of the beam shown in front of it (charge in progress, rift open). The server refreshes this state every second;
+ * without news for 2.5 s, the client turns the beam off.
  */
 public class RiftEmitterBlockEntity extends BlockEntity {
 
@@ -24,14 +24,14 @@ public class RiftEmitterBlockEntity extends BlockEntity {
     private int beamMode;
     private float beamProgress;
     private int beamColor = 0xB44CFF;
-    /** Longueur du rayon en mode faille (jusqu'au plan de la faille), en blocs. */
+    /** Length of the beam in rift mode (up to the plane of the rift), in blocks. */
     private float beamLength = 9f;
     private int pulse;
-    /** Cote client : heure (ticks du monde) de la derniere mise a jour recue. */
+    /** Client side: time (world ticks) of the last update received. */
     private long lastUpdate;
-    /** Cote client : avancement affiche, qui rejoint doucement {@link #beamProgress}. */
+    /** Client side: progress shown, which gently catches up with {@link #beamProgress}. */
     private float shownProgress;
-    /** Cote client : angle du cristal (degres) et heure de la derniere image, pour une rotation sans saut. */
+    /** Client side: angle of the crystal (degrees) and time of the last frame, for a rotation without jumps. */
     private float crystalAngle;
     private float crystalTime = -1;
 
@@ -39,7 +39,7 @@ public class RiftEmitterBlockEntity extends BlockEntity {
         super(RiftContent.EMITTER_BE.get(), pos, state);
     }
 
-    /** Tier du bloc (1 a 3). */
+    /** Tier of the block (1 to 3). */
     public int tier() {
         return getBlockState().getBlock() instanceof RiftEmitterBlock block ? block.tier() : 1;
     }
@@ -48,12 +48,12 @@ public class RiftEmitterBlockEntity extends BlockEntity {
         return getBlockState().getValue(RiftEmitterBlock.FACING);
     }
 
-    /** Cote serveur : etat de l'eclair, envoye aux clients. */
+    /** Server side: state of the beam, sent to clients. */
     public void setBeam(int mode, float progress, int color) {
         setBeam(mode, progress, color, beamLength);
     }
 
-    /** Cote serveur : etat de l'eclair et longueur du rayon (mode faille). */
+    /** Server side: state of the beam and length of the ray (rift mode). */
     public void setBeam(int mode, float progress, int color, float length) {
         if (level == null || level.isClientSide) {
             return;
@@ -82,8 +82,8 @@ public class RiftEmitterBlockEntity extends BlockEntity {
     }
 
     /**
-     * Cote client, appele a chaque image : fait avancer l'angle du cristal a la vitesse donnee (degres par tick)
-     * depuis l'image precedente et le renvoie. La vitesse peut changer sans que le cristal saute.
+     * Client side, called every frame: moves the crystal's angle at the given speed (degrees per tick) since the
+     * previous frame and returns it. The speed can change without the crystal jumping.
      */
     public float advanceCrystal(float time, float degreesPerTick) {
         if (crystalTime >= 0 && time > crystalTime) {
@@ -93,7 +93,7 @@ public class RiftEmitterBlockEntity extends BlockEntity {
         return crystalAngle;
     }
 
-    /** Cote client, appele a chaque image : avancement lisse entre deux mises a jour. */
+    /** Client side, called every frame: progress smoothed between two updates. */
     public float shownProgress(float partialTick) {
         shownProgress += (beamProgress - shownProgress) * 0.02f;
         return shownProgress;

@@ -45,22 +45,22 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Ce que les deux Ermites des recifs ont en commun : une arene ronde qui se ferme 20 s apres le reveil, une vie qui suit le nombre de
- * combattants, une coquille qui arrete presque tout, des phases que la vie ne saute pas, des attaques annoncees au sol. Pas
- * sauvegardes : {@link ReefArena} les remet, endormis, quand un joueur approche.
+ * What the two reef Hermits have in common: a round arena that closes 20 s after the awakening, health that follows the number of
+ * fighters, a shell that stops almost everything, phases that damage cannot skip, attacks announced on the ground. Not saved: {@link
+ * ReefArena} puts them back, asleep, when a player approaches.
  */
 public abstract class HermitBoss extends RiftMonster {
     public enum Action {
         SLEEP(0), WAKE(70), IDLE(0), ROAR(40), STUNNED(100),
-        /** Il marche vers le milieu avant ce qui s'y passe. */
+        /** It walks to the middle before what happens there. */
         RETURN(200),
-        /** Grosse pince plantee devant lui ; ratee, elle reste coincee. */
+        /** Large claw planted in front of it; on a miss, it stays stuck. */
         CLAW(56), STUCK(100), SWEEP(42), JETS(64), ROLL(170),
-        /** Retranche dans sa coquille pendant la crue, puis renverse sur le dos. */
+        /** Entrenched in its shell during the flood, then tipped onto its back. */
         FLOOD(1500), BACK(160),
-        /** Sans coquille, il court en remettre une. */
+        /** Without a shell, it runs to put one back on. */
         RUN(260), DRESS(30),
-        /** Second Ermite. */
+        /** Second Hermit. */
         VICE(52), INK(46), SURGE(90), SWELL(110), BUBBLES(60), PEARLS(90), MAELSTROM(200);
 
         final int ticks;
@@ -74,7 +74,7 @@ public abstract class HermitBoss extends RiftMonster {
     private static final EntityDataAccessor<Byte> STAGE = SynchedEntityData.defineId(HermitBoss.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> BARE = SynchedEntityData.defineId(HermitBoss.class, EntityDataSerializers.BOOLEAN);
     private static final int LOCK_TICKS = 400, LEAVE_TICKS = 600, DEATH_TICKS = 90;
-    /** Part des degats d'un projectile quand il est a decouvert. */
+    /** Share of a projectile's damage when it is exposed. */
     private static final float SHOT = 0.5f;
 
     private final ServerBossEvent gate = new ServerBossEvent(Component.translatable("message.therift.arena_closing"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
@@ -90,7 +90,7 @@ public abstract class HermitBoss extends RiftMonster {
     protected int left, rest, crowd = 1;
     private int intro, staged, awake, locked, alone;
     private Action planned = Action.IDLE;
-    /** Client : tick du dernier changement d'action, action precedente. */
+    /** Client: tick of the last action change, previous action. */
     private int changedAt;
 
     protected HermitBoss(EntityType<? extends HermitBoss> type, Level level, boolean deep) {
@@ -121,7 +121,7 @@ public abstract class HermitBoss extends RiftMonster {
         }
     }
 
-    // --- Etat ---
+    // --- State ---
 
     public Action action() {
         return Action.values()[entityData.get(ACTION)];
@@ -135,7 +135,7 @@ public abstract class HermitBoss extends RiftMonster {
         entityData.set(STAGE, (byte) stage);
     }
 
-    /** Sans coquille. */
+    /** Without a shell. */
     public boolean bare() {
         return entityData.get(BARE);
     }
@@ -152,21 +152,21 @@ public abstract class HermitBoss extends RiftMonster {
         return action() == Action.SLEEP && intro == 0;
     }
 
-    /** Parts de vie ou finissent les phases : aucun coup ne descend plus bas avant la suivante. */
+    /** Shares of health where the phases end: no blow goes lower before the next one. */
     protected abstract float[] ends();
 
-    /** Part des degats qui passe, 0 s'il est intouchable. */
+    /** Share of damage that gets through, 0 if it is untouchable. */
     protected abstract float opening();
 
-    /** Part de vie sous laquelle l'etat en cours ne le fait pas descendre, 0 en general. */
+    /** Share of health below which the current state does not let it drop, 0 in general. */
     protected float least() {
         return 0;
     }
 
-    /** Une attaque ou un etat, a chaque tick. */
+    /** An attack or a state, at each tick. */
     protected abstract void perform(ServerLevel server, @Nullable Player target, List<Player> players);
 
-    /** Fin de {@code done} : ce qui suit. */
+    /** End of {@code done}: what follows. */
     protected abstract void finished(ServerLevel server, Action done);
 
     protected abstract void fallen(ServerLevel server, List<ServerPlayer> fighters);
@@ -212,16 +212,16 @@ public abstract class HermitBoss extends RiftMonster {
                 p -> p.isAlive() && !p.isCreative() && !p.isSpectator() && fighting(p));
     }
 
-    /** Les joueurs, et les petits monstres de l'arene que ses attaques blessent aussi. */
+    /** The players, and the small monsters of the arena that its attacks also hurt. */
     protected List<LivingEntity> struck(List<Player> players) {
         final List<LivingEntity> all = new java.util.ArrayList<>(players);
         BossBlow.minions(level(), new AABB(home, home).inflate(radius(), 12, radius())).stream().filter(this::fighting).forEach(all::add);
         return all;
     }
 
-    // --- Reveil ---
+    // --- Waking ---
 
-    /** Debug et coup recu : il se reveille tout de suite. */
+    /** Debug and hit taken: it wakes at once. */
     public void start() {
         if (dormant() && level() instanceof ServerLevel server) {
             if (home == null) {
@@ -236,7 +236,7 @@ public abstract class HermitBoss extends RiftMonster {
         }
     }
 
-    // --- Cerveau ---
+    // --- Brain ---
 
     @Override
     protected void customServerAiStep() {
@@ -305,7 +305,7 @@ public abstract class HermitBoss extends RiftMonster {
         }
     }
 
-    /** Fait {@code action} au milieu de l'arene, apres y etre retourne. */
+    /** Does {@code action} in the middle of the arena, after returning there. */
     protected void atCenter(Action action) {
         planned = action;
         if (home(getX(), getZ()) > 1.2) {
@@ -359,12 +359,12 @@ public abstract class HermitBoss extends RiftMonster {
         }
     }
 
-    /** Aucun coup ne porte : la barre et les degats lisent la meme regle. */
+    /** No blow lands: the bar and the damage read the same rule. */
     private boolean untouchable() {
         return stageOver() || opening() <= 0 || getHealth() <= getMaxHealth() * least() + 0.01f;
     }
 
-    /** Aucun coup ne porte plus jusqu'a la phase suivante. */
+    /** No blow lands until the next phase. */
     protected boolean stageOver() {
         final float[] ends = ends();
         return stage() <= ends.length && getHealth() <= getMaxHealth() * ends[stage() - 1] + 0.01f;
@@ -387,7 +387,7 @@ public abstract class HermitBoss extends RiftMonster {
         return health == null ? super.getAttributeValue(attribute) : BossHealth.uncapped(health);
     }
 
-    // --- Deplacement : ni chemin calcule ni nage, il marche au fond, en contournant socles et colonnes ---
+    // --- Movement: neither computed path nor swimming, it walks on the bottom, going around bases and columns ---
 
     protected void walk(Vec3 to, double speed) {
         Vec3 way = new Vec3(to.x - getX(), 0, to.z - getZ());
@@ -402,7 +402,7 @@ public abstract class HermitBoss extends RiftMonster {
                 final Vec3 off = new Vec3(getX() - cover.x, 0, getZ() - cover.z);
                 final double gap = off.length();
                 if (gap < 7.5 && gap > 0.1 && way.dot(off) < 0 && cover.distanceToSqr(to) > 9) {
-                    // le long du socle, du cote ou il va deja
+                    // along the base, on the side it is already heading to
                     final Vec3 side = new Vec3(-off.z, 0, off.x).scale(1 / gap);
                     way = way.add(side.scale((side.dot(way) >= 0 ? 1 : -1) * (7.5 - gap) * 0.5)).add(off.scale((7.5 - gap) * 0.12 / gap)).normalize();
                 }
@@ -453,7 +453,7 @@ public abstract class HermitBoss extends RiftMonster {
         return position().add(Vec3.directionFromRotation(0, getYRot()).scale(distance));
     }
 
-    // --- Coups donnes ---
+    // --- Blows given ---
 
     protected float power() {
         return (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
@@ -465,12 +465,15 @@ public abstract class HermitBoss extends RiftMonster {
                         || e instanceof net.minecraft.world.entity.animal.AbstractGolem) && Math.hypot(e.getX() - around.x, e.getZ() - around.z) <= radius + e.getBbWidth() / 2);
     }
 
-    /** Un bouclier vient d'arreter un de ses coups. */
+    /** A shield has just stopped one of its blows. */
     public void onBlockedBy(LivingEntity victim) {
         blocker = victim;
     }
 
-    /** @param heavy un bouclier encaisse les degats, mais il tombe et son porteur recule quand meme ; vrai si le coup a porte */
+    /**
+     * @param heavy a shield absorbs the damage, but it drops and its bearer is pushed back all the same; true if the blow
+     * landed
+     */
     protected boolean hit(LivingEntity victim, float damage, double push, double lift, boolean heavy) {
         blocker = null;
         final boolean hurt = BossBlow.hurt(victim, damageSources().mobAttack(this), damage);
@@ -493,17 +496,17 @@ public abstract class HermitBoss extends RiftMonster {
         }
     }
 
-    /** Point d'ou part ce qui traverse l'arene : sa tete. */
+    /** Point from which what crosses the arena starts: its head. */
     protected Vec3 mouth() {
         return front(3).add(0, 2.2, 0);
     }
 
-    /** Rien entre ce point et lui, a hauteur d'homme : un socle ou une colonne arrete tout. */
+    /** Nothing between this point and it, at a man's height: a base or a column stops everything. */
     protected boolean seen(Vec3 from, Vec3 feet) {
         return level().clip(new ClipContext(from, feet.add(0, 1, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
 
-    /** Cases a l'abri d'un souffle parti de {@code from}, comme {@link ZonePayload#safe} les attend. */
+    /** Cells sheltered from a blast starting at {@code from}, as {@link ZonePayload#safe} expects them. */
     protected byte[] shade(Vec3 from) {
         final int n = ZonePayload.cells(radius()), half = n / 4;
         final byte[] bits = new byte[(n * n + 7) / 8];
@@ -516,7 +519,7 @@ public abstract class HermitBoss extends RiftMonster {
         return bits;
     }
 
-    // --- Coups recus ---
+    // --- Blows taken ---
 
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
@@ -586,7 +589,7 @@ public abstract class HermitBoss extends RiftMonster {
     public void push(double x, double y, double z) {
     }
 
-    // --- Mort ---
+    // --- Death ---
 
     @Override
     public void die(DamageSource source) {
@@ -615,9 +618,9 @@ public abstract class HermitBoss extends RiftMonster {
         }
     }
 
-    // --- Barres ---
+    // --- Bars ---
 
-    /** Barre en plus, par exemple le temps de la crue. */
+    /** Extra bar, for example the time of the flood. */
     protected void bars(ServerPlayer player, boolean show) {
     }
 
@@ -661,7 +664,7 @@ public abstract class HermitBoss extends RiftMonster {
         return false;
     }
 
-    // --- Divers ---
+    // --- Miscellaneous ---
 
     @Override
     protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {

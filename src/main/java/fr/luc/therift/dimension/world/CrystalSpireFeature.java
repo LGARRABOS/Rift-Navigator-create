@@ -12,10 +12,10 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Fleche de cristal penchee des champs de cristaux (identite des biomes validee par Luc le 21 decembre 2026) :
- * colonne de cristal cyan ou magenta de 22 a 40 blocs, qui s'affine et se penche. Enracinee de 3 blocs dans le sol.
- * Refusee si un autre cristal est a moins de 7 blocs (demande de Luc du 22 decembre 2026 : des fleches poussaient sur
- * d'autres fleches) ; deport limite a 7 blocs pour qu'elle ne ressemble pas a une arche.
+ * Leaning crystal spire of the crystal fields (biome identity approved by Luc on 21 December 2026): column of cyan or
+ * magenta crystal 22 to 40 blocks tall, which tapers and leans. Rooted 3 blocks into the ground. Refused if another
+ * crystal is less than 7 blocks away (asked by Luc on 22 December 2026: spires were growing on other spires); offset
+ * limited to 7 blocks so that it does not look like an arch.
  */
 public final class CrystalSpireFeature extends Feature<NoneFeatureConfiguration> {
     public CrystalSpireFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -37,8 +37,8 @@ public final class CrystalSpireFeature extends Feature<NoneFeatureConfiguration>
         final double angle = random.nextDouble() * Math.PI * 2;
         final double lean = Math.min(7.0, height * (0.08 + random.nextDouble() * 0.17));
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        // pied ancre : chaque colonne du pied doit trouver le sol a 4 blocs au plus sous la surface (bord de palier ou de
-        // canyon : sinon une partie du pied pendait ; retour de Luc du 22 decembre 2026), et le pied descend jusqu'a lui
+        // anchored foot: each column of the foot must find the ground at most 4 blocks below the surface (edge of a step
+        // or canyon: otherwise part of the foot hung; Luc's feedback of 22 December 2026), and the foot goes down to it
         final double base = radius + 0.45;
         final int rb = Mth.ceil(base);
         final int[] depth = new int[(2 * rb + 1) * (2 * rb + 1)];
@@ -72,15 +72,14 @@ public final class CrystalSpireFeature extends Feature<NoneFeatureConfiguration>
             final double r = radius * (1 - t) + 0.45;
             final double cx = origin.getX() + 0.5 + Math.cos(angle) * lean * t * t;
             final double cz = origin.getZ() + 0.5 + Math.sin(angle) * lean * t * t;
-            // bloc sous le centre de la tranche precedente : la pointe penchee reste collee par une face (elle ne tenait
-            // parfois que par une arete et semblait flotter)
+            // block under the centre of the previous slice: the leaning tip stays attached by a face (it sometimes held
+            // only by an edge and seemed to float)
             pos.set(prevX, origin.getY() + y, prevZ);
             if (level.getBlockState(pos).canBeReplaced()) {
                 level.setBlock(pos, crystal, 2);
             }
-            // et bloc du centre de cette tranche : chaque tranche touche la suivante, meme a la pointe, ou le disque peut
-            // ne contenir aucun centre de bloc
-            // (avec le coin si le centre a saute en diagonale)
+            // and the centre block of this slice: each slice touches the next, even at the tip, where the disc may
+            // contain no block centre (with the corner if the centre jumped diagonally)
             final int curX = Mth.floor(cx), curZ = Mth.floor(cz);
             for (final BlockPos p : new BlockPos[]{new BlockPos(prevX, origin.getY() + y, curZ),
                     new BlockPos(curX, origin.getY() + y, curZ)}) {
@@ -99,7 +98,7 @@ public final class CrystalSpireFeature extends Feature<NoneFeatureConfiguration>
                         continue;
                     }
                     pos.set(bx, origin.getY() + y, bz);
-                    // racines (y < 0) seulement dans la roche : pas de cristal qui pend au plafond d'une grotte
+                    // roots (y < 0) only in rock: no crystal hanging from the ceiling of a cave
                     if (y < 0 ? !level.isEmptyBlock(pos) : level.getBlockState(pos).canBeReplaced()) {
                         level.setBlock(pos, crystal, 2);
                     }
@@ -109,7 +108,9 @@ public final class CrystalSpireFeature extends Feature<NoneFeatureConfiguration>
         return true;
     }
 
-    /** Vrai si un bloc de cristal (fleche, grappe de cristal) est a moins de 7 blocs, de 2 sous le sol a 12 au-dessus. */
+    /**
+     * True if a crystal block (spire, crystal cluster) is less than 7 blocks away, from 2 below the ground to 12 above.
+     */
     private static boolean nearCrystal(WorldGenLevel level, BlockPos origin) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int dy = -2; dy <= 12; dy += 2) {

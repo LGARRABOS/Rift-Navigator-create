@@ -19,12 +19,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** Carte des eveils : montre les pierres d'eveil connues ({@link WakingAtlas}) et y mene ({@link WakingTrip}). Donnee par la malle du refuge. */
+/** Waking map: shows the known waking stones ({@link WakingAtlas}) and leads to them ({@link WakingTrip}). Given by the trunk of the refuge. */
 public final class WakingMapItem extends Item {
-    /** Carte portee dans un emplacement d'un autre mod, ou vide ; l'y ranger s'il est libre. Branches par la compat Curios. */
+    /** Map carried in a slot of another mod, or empty; store it there if it is free. Connected by the Curios compat. */
     public static Function<LivingEntity, ItemStack> extraSlot = entity -> ItemStack.EMPTY;
     public static BiPredicate<LivingEntity, ItemStack> wear = (entity, map) -> false;
-    /** Nom de la touche qui l'ouvre. Branche par le client. */
+    /** Name of the key that opens it. Connected by the client. */
     public static Supplier<Component> key = Component::empty;
 
     public WakingMapItem(Properties properties) {
@@ -44,7 +44,7 @@ public final class WakingMapItem extends Item {
         player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 0.9f);
     }
 
-    /** Dans l'inventaire, dans son emplacement ou au bout du curseur. */
+    /** In the inventory, in its slot or on the cursor. */
     public static boolean carries(Player player) {
         return player.getInventory().contains(stack -> stack.is(WakingStoneContent.MAP)) || extraSlot.apply(player).is(WakingStoneContent.MAP)
                 || player.containerMenu.getCarried().is(WakingStoneContent.MAP);

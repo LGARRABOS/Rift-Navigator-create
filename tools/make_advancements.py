@@ -1,6 +1,6 @@
-# Progres du mod (29 decembre 2026, parcours valide par Luc) : donnees, textes, places dans l'arbre et icone de la baleine.
-# Le jeu annonce les moments par dimension/progress/Milestones (critere therift:milestone) ; les autres criteres sont ceux de Minecraft.
-# Nouveau progres = une ligne ici + un appel award("onglet/nom") dans le code. Lancer depuis la racine : python tools/make_advancements.py
+# Advancements of the mod (29 December 2026, course approved by Luc): data, texts, places in the tree and the whale's icon.
+# The game announces the moments through dimension/progress/Milestones (criterion therift:milestone); the other criteria are Minecraft's.
+# New advancement = a line here + a call award("tab/name") in the code. Run from the root: python tools/make_advancements.py
 import json
 import shutil
 import sys
@@ -14,7 +14,7 @@ from journey_map import build  # noqa: E402
 from make_terrain import ASSETS, NS, write  # noqa: E402
 
 DATA = ASSETS.parent.parent / "data" / NS
-# genre : t = etape (bandeau), g = objectif (annonce dans le tchat), c = defi (tchat et experience) ; secret ; icone ; (colonne, ligne)
+# kind: t = step (banner), g = goal (announced in chat), c = challenge (chat and experience); secret; icon; (column, row)
 A = namedtuple("A", "id parent kind secret icon at fr en desc_fr desc_en")
 FRAMES = {"t": "task", "g": "goal", "c": "challenge"}
 BACKGROUNDS = {"adventure": "riftstone_bricks", "life": "mossy_riftstone", "navigation": "polished_rift_slate"}
@@ -175,7 +175,7 @@ def milestone(name):
     return {"trigger": f"{NS}:milestone", "conditions": {"id": name}}
 
 
-# Ceux que les criteres de Minecraft suffisent a voir ; plusieurs criteres : il les faut tous, sauf ANY
+# Those that Minecraft's criteria are enough to see; several criteria: all are needed, except ANY
 VANILLA = {
     "ember_heart": {"has": item("ember_heart")},
     "glider": {"has": item("rift_glider")},
@@ -223,7 +223,7 @@ for tab, entries in TABS.items():
 write(DATA / "advancement_layout.json", layout)
 write(DATA / "tags/item/rift_foods.json", {"values": [f"{NS}:{f}" for f in FOODS]})
 
-# Icone de la baleine : le rendu de son modele Blockbench deja fait pour le menu, reduit
+# Icon of the whale: the render of its Blockbench model already made for the menu, reduced
 whale = Image.open(ASSETS / "textures/gui/title/whale.png").convert("RGBA")
 whale = whale.crop(whale.getbbox())
 whale.thumbnail((64, 64), Image.LANCZOS)
@@ -233,7 +233,7 @@ square.save(ASSETS / "textures/item/milestone_whale.png")
 write(ASSETS / "models/item/milestone_icon.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/milestone_whale"}})
 texts[0][f"item.{NS}.milestone_icon"] = texts[1][f"item.{NS}.milestone_icon"] = "Sky Whale"
 
-# Ecran des succes : la carte du voyage (tools/journey_map.py)
+# Advancements screen: the journey map (tools/journey_map.py)
 journey, words = build(TABS, name_of)
 write(ASSETS / "journey.json", journey)
 texts[0].update(words[0])

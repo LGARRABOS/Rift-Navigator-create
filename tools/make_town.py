@@ -1,6 +1,6 @@
-# Ville vivante (dimension/town) : textures et portraits des habitants, table de la ville, tags, et tous les textes (paroles, journal, ecran).
-# Sources : blockbench/creatures/resident.bbmodel et blockbench/town/town_desk.bbmodel ; images de l'ecran : blockbench/town/images.py ; niveaux :
-# tools/village/niveaux.js. Lancer depuis la racine : python tools/make_town.py
+# Living town (dimension/town): textures and portraits of the residents, town table, tags, and all the texts (lines, journal, screen).
+# Sources: blockbench/creatures/resident.bbmodel and blockbench/town/town_desk.bbmodel; images of the screen: blockbench/town/images.py; levels:
+# tools/village/niveaux.js. Run from the root: python tools/make_town.py
 import base64
 import json
 import sys
@@ -11,7 +11,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "blockbench/creatures/outil")]
 from make_invasion import element  # noqa: E402
 from make_terrain import ASSETS, DATA, NS, RES, bs, ids, merge_tag, write  # noqa: E402
 
-# ordre de town/Roster ; noms en police therift:title : ni accent circonflexe sur i ou u, ni virgule
+# order of town/Roster; names in the therift:title font: no circumflex on i or u, no comma
 NAMES = {"varga": ("Capitaine Varga", "Captain Varga"), "holt": "Bram Holt", "mira": "Mira", "ferren": "Salma Ferren", "vale": "Idris Vale", "reed": "Edda Reed", "brant": "Rosa Brant",
          "sorel": "Anton Sorel", "lowe": "Percy Lowe", "winter": "June Winter", "ashe": "Silas Ashe", "harrow": "Wren Harrow", "pike": "Otto Pike", "crane": "Lena Crane"}
 CHIEFS = {
@@ -88,11 +88,11 @@ NOTICES = {"town_rebuilt": ("Quartier réparé : %s", "District repaired: %s"), 
            "town_store_full": ("La réserve est pleine : %s", "The stores are full: %s"),
            "town_stored_metal": ("Métal mis en réserve : %s", "Metal stored: %s"), "town_stored_canvas": ("Toile mise en réserve : %s", "Canvas stored: %s")}
 SCREEN = {
-    # police therift:title
+    # therift:title font
     "tab_town": ("LA VILLE", "THE TOWN"), "tab_store": ("RÉSERVE", "STORES"), "tab_people": ("HABITANTS", "PEOPLE"), "stock": ("LA RÉSERVE DE LA VILLE", "THE TOWN STORES"), "take": ("PRENDRE %s", "TAKE %s"), "put": ("DÉPOSER %s", "STORE %s"), "tab_journal": ("JOURNAL", "JOURNAL"), "strip": ("ROUVRIR LA VILLE", "REOPENING THE TOWN"),
     "cycle": ("LEUR CYCLE DE 13 MINUTES", "THEIR 13 MINUTE CYCLE"), "attack": ("EN CAS D'ATTAQUE", "IF WE ARE ATTACKED"), "book": ("LE JOURNAL DE LA VILLE", "THE TOWN JOURNAL"),
     "start": ("LANCER LES TRAVAUX", "START THE WORKS"), "share": ("RÉPARTIR POUR MOI", "ASSIGN FOR ME"), "mood_0": ("ABATTU", "BROKEN"), "mood_1": ("INQUIET", "UNEASY"), "mood_2": ("SEREIN", "CALM"), "mood_3": ("JOYEUX", "CHEERFUL"),
-    # police de Minecraft
+    # Minecraft's font
     "wood": ("Bois", "Timber"), "stone": ("Pierre", "Stone"), "food": ("Vivres", "Food"), "metal": ("Métal", "Metal"), "canvas": ("Toile", "Canvas"),
     "store": ("Clic : déposer ce que ton sac contient (%s)", "Click: store what your bag holds (%s)"), "gain": ("Gain ou perte à chaque cycle de 13 minutes", "Gain or loss every 13 minute cycle"),
     "room": ("Place pour %s de chaque", "Room for %s of each"), "per_cycle": ("%s par cycle", "%s per cycle"), "taking": ("Ce que tu prends ici quitte la réserve de la ville.", "What you take here leaves the town stores."),
@@ -157,7 +157,7 @@ def desk():
                                                    "textures": {**{n: f"{NS}:block/{n}" for n in names}, "particle": f"{NS}:block/dusk_planks"}, "elements": [element(c, names) for c in doc["elements"]]})
     turns = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
     part = lambda model, turn: {"model": f"{NS}:block/{model}", **({"y": turn} if turn else {})}
-    # table du conseil : un plateau par case, un rebord par cote libre, un pied a chaque coin
+    # council table: one top per cell, one rim per free side, one leg at each corner
     doc = json.loads((ROOT / "blockbench/town/town_table.bbmodel").read_text(encoding="utf-8"))
     names, cubes = [t["name"].removesuffix(".png") for t in doc["textures"]], {c["uuid"]: c for c in doc["elements"]}
     kinds = {g["uuid"]: g["name"] for g in doc["groups"]}
@@ -169,7 +169,7 @@ def desk():
     bs("town_desk", {"multipart": [*({"when": {"council": "false", "facing": side}, "apply": part("town_desk", turn)} for side, turn in turns), {"when": {"council": "true"}, "apply": part("town_table_top", 0)},
                                    *({"when": {"council": "true", "facing": side}, "apply": part("town_table_edge", turn)} for side, turn in turns)]})
     write(ASSETS / "models/item/town_desk.json", {"parent": f"{NS}:block/town_desk"})
-    # piles de l'entrepot (town/StockBlock) : les dessins des vrais blocs, trois par ressource
+    # piles of the warehouse (town/StockBlock): the drawings of the real blocks, three per resource
     looks = [(f"{NS}:block/{log}_horizontal", {"x": 90}) for log in ("rift_log", "mist_log", "dusk_log")] + [(f"{NS}:block/{b}", {}) for b in ("riftstone_bricks", "polished_riftstone", "cobbled_riftstone")]
     looks += [("minecraft:block/hay_block", {}), ("minecraft:block/barrel", {"x": 90}), ("minecraft:block/barrel", {})]
     looks += [(f"{NS}:block/brass_hull_plating", {}), ("minecraft:block/iron_block", {}), (f"{NS}:block/brass_hull_plating", {})] + [(f"{NS}:block/{b}", {}) for b in ("airship_canvas_0", "worn_airship_canvas_0", "airship_canvas_1")]
@@ -200,7 +200,7 @@ def main():
     for i, code in enumerate(("fr_fr", "en_us")):
         path = ASSETS / f"lang/{code}.json"
         known = json.loads(path.read_text(encoding="utf-8"))
-        # les textes d'avant qui n'existent plus
+        # the earlier texts that no longer exist
         known = {k: v for k, v in known.items() if not k.startswith((f"town.{NS}.", f"message.{NS}.town_"))}
         known.update({key: texts[i] for key, texts in lang.items()})
         write(path, known)

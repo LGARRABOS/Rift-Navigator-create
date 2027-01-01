@@ -18,9 +18,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * {@code /rift stands [clear]} (debug, demande de Luc du 20 decembre 2026) : porte-armures devant le joueur, chacun sur un
- * bloc de pierre de faille polie pour ne pas tomber, tournes vers lui : armure complete de cristal de faille (epee), armure
- * complete d'ecorce petrifiee (pioche), planeur et grappin tenus en main. {@code clear} les retire avec leurs blocs.
+ * {@code /rift stands [clear]} (debug, asked by Luc on 20 December 2026): armour stands in front of the player, each on a
+ * block of polished riftstone so as not to fall, turned towards them: full rift crystal armour (sword), full petrified bark
+ * armour (pickaxe), glider and grapple held in hand. {@code clear} removes them with their blocks.
  */
 final class StandShowcase {
     private static final String TAG = "rift_stands";

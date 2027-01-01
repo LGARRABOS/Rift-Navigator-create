@@ -19,8 +19,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Porte finale de donjon : scellee (pleine) ou ouverte (cadre seul, traversable). Elle s'ouvre quand le
- * mecanisme du donjon est alimente ; en creatif, un clic droit main vide l'ouvre ou la referme.
+ * Final dungeon door: sealed (solid) or open (frame only, passable). It opens when the dungeon mechanism is powered; in
+ * creative, an empty-handed right click opens or closes it.
  */
 public class FinalDungeonDoorBlock extends Block {
     public static final MapCodec<FinalDungeonDoorBlock> CODEC = simpleCodec(FinalDungeonDoorBlock::new);

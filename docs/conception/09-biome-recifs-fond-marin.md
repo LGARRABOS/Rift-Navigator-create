@@ -1,136 +1,136 @@
-# The Rift — récifs, ancien fond marin (proposition)
+# The Rift — reefs, former seabed (proposal)
 
-[← Sommaire](README.md)
+[← Contents](README.md)
 
-> **État : codé le 27 décembre 2026, troisième version acceptée par Luc sur images, pas encore vue en jeu.**
+> **State: coded on 27 December 2026, third version accepted by Luc on images, not seen in game yet.**
 >
-> Changé depuis la proposition ci-dessous, à la demande de Luc :
+> Changed since the proposal below, at Luc's request:
 >
-> - la mousse dorée couvre la majorité de l'île, le sable reste au bord des mers ;
-> - les arbres restent, en bosquets, aussi nombreux que dans la première version (retour en jeu de Luc, 27 décembre 2026) ;
-> - eau améthyste propre aux récifs : claire au bord, sombre au large, écume, et sous l’eau vue plus longue, rayons et reflets (choix de Luc, même jour) ;
-> - une centaine d’arbres tombés par île, dans les mêmes bosquets : cassés, déracinés ou vieux troncs moussus (demande de Luc, même jour) ;
-> - lumière plus claire que dans les autres biomes : ciel et brouillard mauve pâle, ombres douces (même retour) ;
-> - une grande mer est garantie, le nombre, la taille et la place des autres changent d'un récif à l'autre (1 à 7 mers sur 40 récifs comparés) ;
-> - environ 80 arches par île, jamais sur un squelette de baleine ;
-> - les sept créatures remplacent les anciennes ; la raie et la baleine des nues restent ;
-> - seule l'origine des récifs et de la forêt pétrifiée est retenue, les autres biomes plus tard.
+> - golden moss covers most of the island, the sand stays at the edge of the seas;
+> - the trees stay, in groves, as many as in the first version (Luc's feedback in game, 27 December 2026);
+> - amethyst water specific to the reefs: light at the edge, dark offshore, foam, and under water a longer view, rays and reflections (Luc's choice, same day);
+> - about a hundred fallen trees per island, in the same groves: broken, uprooted or old mossy trunks (asked by Luc, same day);
+> - lighter light than in the other biomes: pale mauve sky and fog, soft shadows (same feedback);
+> - one large sea is guaranteed, the number, size and place of the others change from one reef to the next (1 to 7 seas over 40 reefs compared);
+> - about 80 arches per island, never on a whale skeleton;
+> - the seven creatures replace the old ones; the ray and the sky whale stay;
+> - only the origin of the reefs and the petrified forest is settled, the other biomes later.
 
-27 déc. 2026 · Luc
+27 Dec. 2026 · Luc
 
-## L’histoire
+## The story
 
-Le boss final de The Rift arrache des morceaux de mondes et les enferme dans le sien, pour se divertir. Les récifs sont un morceau d’océan : quand il a été arraché, l’eau s’est déversée par les bords, et seuls les creux en ont gardé.
+The final boss of The Rift tears off pieces of worlds and locks them up in its own, for its amusement. The reefs are a piece of ocean: when it was torn off, the water poured out over the edges, and only the hollows kept some.
 
-Ce que le joueur doit comprendre sans aucun texte :
+What the player must understand without any text:
 
-- il marche sur du sable, entre des coraux blanchis par l’air ;
-- autour des dernières mers, tout est encore vivant et coloré ;
-- des poissons nagent dans l’air, parce que l’eau est partie sans eux ;
-- le temple aquatique du premier donjon est là parce qu’il a coulé avant d’être enlevé. Son colosse verse de l’eau pour garder un bout de leur mer en vie. L’Ermite vient de cette mer : il a été enlevé avec elle (Luc, 29 décembre 2026).
+- they walk on sand, among corals bleached by the air;
+- around the last seas, everything is still alive and colourful;
+- fish swim in the air, because the water left without them;
+- the aquatic temple of the first dungeon is there because it sank before being taken. Its colossus pours water to keep a piece of their sea alive. The Hermit comes from that sea: it was taken along with it (Luc, 29 December 2026).
 
-## Le relief et les mers
+## The relief and the seas
 
-Quatre mers couvrent un cinquième de l’île, dont une grande de 320 x 290 blocs. Les images sont calculées avec les vraies formules de terrain du mod, sur la même île avant et après. Ce sont des maquettes : rien n’est codé.
+Four seas cover a fifth of the island, including a large one of 320 x 290 blocks. The images are computed with the real terrain formulas of the mod, on the same island before and after. They are mock-ups: nothing is coded.
 
-![La même île vue du large, avant et après](images/recifs-fond-marin/1-avant-apres.jpg)
+![The same island seen from offshore, before and after](images/recifs-fond-marin/1-avant-apres.jpg)
 
-- **Plaines de sable ridé**, à la place des collines dorées, avec de petites flaques de marée.
-- **Quatre mers par île** : une grande (jusqu’à 28 blocs de fond) et trois moyennes (130 à 180 blocs de large, 14 à 21 de fond). Assez grandes pour y naviguer.
-- **Coraux géants** : plateaux, dômes, branches et colonnes. Colorés près de l’eau, blanchis ailleurs. Ils remplacent les pitons de pierre.
-- **Anciens courants** : de longs lits à sec qui filent vers le bord.
-- **Mousse dorée** seulement sur les rivages : le doré signale l’eau de loin.
-- **Plus d’arbres** : les arbres de faille et de brume donnaient un air de forêt. Le bois vient des épaves.
+- **Plains of rippled sand**, in place of the golden hills, with small tide pools.
+- **Four seas per island**: one large (up to 28 blocks deep) and three medium (130 to 180 blocks wide, 14 to 21 deep). Large enough to sail on.
+- **Giant corals**: plateaus, domes, branches and columns. Colourful near the water, bleached elsewhere. They replace the stone spires.
+- **Former currents**: long dry beds that run towards the edge.
+- **Golden moss** only on the shores: the gold signals water from afar.
+- **No more trees**: the rift and mist trees gave it the look of a forest. Wood comes from the wrecks.
 
-Carte d’une île entière, avec la place gardée pour le temple :
+Map of a whole island, with the place kept for the temple:
 
-![Carte de l'île avant et après, 880 blocs de large](images/recifs-fond-marin/2-cartes.jpg)
+![Map of the island before and after, 880 blocks wide](images/recifs-fond-marin/2-cartes.jpg)
 
-Le rivage, à hauteur de joueur :
+The shore, at player height:
 
-![Rivage d'une mer, coraux et créatures](images/recifs-fond-marin/3-rivage.jpg)
+![Shore of a sea, corals and creatures](images/recifs-fond-marin/3-rivage.jpg)
 
-Sous l’eau, dans une forêt d’algues :
+Under water, in a seaweed forest:
 
-![Fond d'une mer, algues géantes, coraux, méduses et poissons](images/recifs-fond-marin/4-sous-l-eau.jpg)
+![Bottom of a sea, giant seaweed, corals, jellies and fish](images/recifs-fond-marin/4-sous-l-eau.jpg)
 
-## Blocs et plantes
+## Blocks and plants
 
-Quinze blocs et plantes à créer. Leurs textures ici sont des essais, à refaire par le fil des dessins une fois la direction choisie.
+Fifteen blocks and plants to create. Their textures here are tries, to be redone by the drawings thread once the direction is chosen.
 
-![Les quinze blocs et plantes proposés](images/recifs-fond-marin/5-blocs-et-plantes.jpg)
+![The fifteen proposed blocks and plants](images/recifs-fond-marin/5-blocs-et-plantes.jpg)
 
-Gardés tels quels : mousse dorée et son tapis, herbe dorée, les trois fleurs des récifs, pierre de faille moussue, eau de faille violette. Les algues géantes portent des bulbes lumineux, donc on y voit au fond.
+Kept as they are: golden moss and its carpet, golden grass, the three reef flowers, mossy riftstone, purple rift water. The giant seaweed carries luminous bulbs, so you can see at the bottom.
 
-## Ruines
+## Ruins
 
-| Ruine | État | Idée |
+| Ruin | State | Idea |
 | --- | --- | --- |
-| Navire échoué | nouvelle | un bateau de mer de 40 blocs, couché dans le sable, éventré, avec un coffre dans la cale |
-| Squelette de baleine | nouvelle | 60 blocs de long, on passe entre les côtes |
-| Port à sec | nouvelle | quai et pilotis qui ne donnent plus sur rien |
-| Aqueduc | adaptée | il alimente une mer au lieu de tomber dans l’herbe |
-| Sanctuaire en terrasses | adaptée | posé sur un rivage, à demi noyé |
-| Statue enterrée | adaptée | prise dans le sable et le corail |
+| Stranded ship | new | a seagoing ship of 40 blocks, lying in the sand, ripped open, with a chest in the hold |
+| Whale skeleton | new | 60 blocks long, you walk between the ribs |
+| Dry port | new | quay and stilts that no longer overlook anything |
+| Aqueduct | adapted | it feeds a sea instead of falling into the grass |
+| Terraced shrine | adapted | placed on a shore, half flooded |
+| Buried statue | adapted | caught in the sand and coral |
 
-Le navire et la baleine, avec un joueur en gris pour l’échelle :
+The ship and the whale, with a player in grey for scale:
 
-![Navire échoué et squelette de baleine dans la plaine de sable](images/recifs-fond-marin/6-navire-et-baleine.jpg)
+![Stranded ship and whale skeleton in the sand plain](images/recifs-fond-marin/6-navire-et-baleine.jpg)
 
-## Créatures
+## Creatures
 
-Aucune créature n’est propre aux récifs aujourd’hui : elles sont toutes partagées avec d’autres biomes. Sept nouvelles n’y vivraient que là. Toutes sont paisibles, sauf la murène si on approche de son trou.
+No creature is specific to the reefs today: they are all shared with other biomes. Seven new ones would live only there. All are peaceful, except the moray if you approach its hole.
 
-![Esquisses des sept créatures et des deux conservées, joueur en gris pour l'échelle](images/recifs-fond-marin/7-creatures.jpg)
+![Sketches of the seven creatures and the two kept ones, player in grey for scale](images/recifs-fond-marin/7-creatures.jpg)
 
-| Créature | Où | Remplace | Idée |
+| Creature | Where | Replaces | Idea |
 | --- | --- | --- | --- |
-| Tide Grazer | rivages | glaneur | limace de mer en troupeau, broute la mousse dorée, donne la viande du biome |
-| Air Minnow | partout, en l’air | luciole, phalène | banc de petits poissons qui nage dans l’air et s’écarte du joueur |
-| Coralback Turtle | plaines | planeur des îles | 3 blocs, un jardin de corail sur le dos ; elle va de mer en mer, la suivre mène à l’eau |
-| Mist Seahorse | plaines, rivages | oiseau des nuages | hippocampe de 2 blocs et demi, flotte près du sol, s’accroche par la queue aux coraux |
-| Lantern Jelly | mers | nouvelle | petite méduse ambrée qui éclaire l’eau, sans danger |
-| Rift Moray | fond des mers | nouvelle | cachée dans un trou, mord si on passe à moins de 2 blocs, ne poursuit pas |
-| Reef Angelfish | mers | poisson de faille | trois robes, se pêche et se met en seau |
+| Tide Grazer | shores | gleaner | sea slug in herds, grazes the golden moss, gives the meat of the biome |
+| Air Minnow | everywhere, in the air | firefly, moth | school of small fish that swims in the air and moves away from the player |
+| Coralback Turtle | plains | isle glider | 3 blocks, a coral garden on its back; it goes from sea to sea, following it leads to water |
+| Mist Seahorse | plains, shores | cloud bird | seahorse of 2 and a half blocks, floats near the ground, hangs onto the corals by its tail |
+| Lantern Jelly | seas | new | small amber jelly that lights the water, harmless |
+| Rift Moray | bottom of the seas | new | hidden in a hole, bites if you pass within 2 blocks, does not chase |
+| Reef Angelfish | seas | rift fish | three coats, can be fished and put in a bucket |
 
-- **Gardées dans les récifs** : la raie de faille (les récifs deviennent son vrai pays) et la baleine des nues.
-- **Retirées des récifs seulement** : glaneur, oiseau des nuages, luciole, phalène, planeur des îles et poisson de faille. Elles restent dans les autres biomes.
-- **Réservées au donjon** : crabe de mousse et jarre cracheuse, comme prévu.
+- **Kept in the reefs**: the rift ray (the reefs become its real home) and the sky whale.
+- **Removed from the reefs only**: gleaner, cloud bird, firefly, moth, isle glider and rift fish. They stay in the other biomes.
+- **Reserved for the dungeon**: moss crab and spitting jar, as planned.
 
-## Beaucoup d’eau sur une île qui flotte
+## A lot of water on a floating island
 
-Le risque est l’eau qui coule, pas l’eau immobile. Les mers sont donc des bassins fermés, posés tout faits à la génération : environ 1,1 million de blocs d’eau par île, qui n’ont rien à calculer tant que personne ne perce le bord.
+The risk is flowing water, not still water. So the seas are closed basins, placed ready-made at generation: about 1.1 million blocks of water per island, which have nothing to compute as long as nobody pierces the edge.
 
-![Coupe d'une mer jusqu'au vide](images/recifs-fond-marin/8-coupe-d-une-mer.png)
+![Section of a sea down to the void](images/recifs-fond-marin/8-coupe-d-une-mer.png)
 
-- **Bords** : le rivage est toujours plus haut que l’eau. Vérifié sur toute l’île de la maquette : aucune fuite.
-- **Fond** : une croûte de roche pleine sépare la mer des grottes.
-- **Cascades** : une seule par mer au plus, et moins de sources isolées qu’aujourd’hui.
-- **Si un joueur perce le bord** : l’eau coule dans le vide, mais la mer ne se vide pas, comme un océan de Minecraft.
+- **Edges**: the shore is always higher than the water. Checked over the whole island of the mock-up: no leak.
+- **Bottom**: a crust of solid rock separates the sea from the caves.
+- **Cascades**: one per sea at most, and fewer isolated springs than today.
+- **If a player pierces the edge**: the water flows into the void, but the sea does not empty, like a Minecraft ocean.
 
-**Mesuré au serveur** : une île entière se génère en 212 s contre 221 s avec l’ancien biome, et ses mers coûtent environ 1,4 ms par tick (4 ms avec un joueur et les créatures, sur 50 permis). Pas mesuré : un bord percé par un joueur.
+**Measured on the server**: a whole island is generated in 212 s against 221 s with the old biome, and its seas cost about 1.4 ms per tick (4 ms with a player and the creatures, out of 50 allowed). Not measured: an edge pierced by a player.
 
-## Accord avec le donjon des récifs
+## Agreement with the reef dungeon
 
-Le temple validé garde sa place de 280 x 280 blocs au bord de l’île, sa palette dorée, blonde et violette, et ses deux créatures. Le sable et le grès de récif prolongent la pierre blonde du temple. Aucune mer n’est posée dans son emprise.
+The approved temple keeps its place of 280 x 280 blocks at the edge of the island, its golden, blond and purple palette, and its two creatures. The sand and the reef sandstone extend the blond stone of the temple. No sea is placed within its footprint.
 
-## Et les autres biomes ?
+## And the other biomes?
 
-Simple proposition, rien n’est décidé : plus un morceau est enfermé depuis longtemps, plus The Rift l’a changé.
+A mere proposal, nothing is decided: the longer a piece has been locked up, the more The Rift has changed it.
 
-| Biome | Ce que c’était | Depuis |
+| Biome | What it was | Since |
 | --- | --- | --- |
-| Récifs | un fond marin | le vol le plus récent : encore vivant |
-| Forêt pétrifiée | une forêt | plus ancien : tout y est devenu pierre |
-| Champs de cristaux | les profondeurs d’une montagne, retournées à l’air libre | très ancien : tout y est devenu cristal |
-| Abîme | plus personne ne le sait | le premier vol : il ne reste que The Rift |
-| Îles ordinaires | des miettes tombées pendant les arrachements | de tout âge |
+| Reefs | a seabed | the most recent theft: still alive |
+| Petrified forest | a forest | older: everything there has turned to stone |
+| Crystal fields | the depths of a mountain, turned over to the open air | very old: everything there has turned to crystal |
+| Abyss | nobody knows any more | the first theft: only The Rift is left |
+| Ordinary islands | crumbs fallen during the tearing | of all ages |
 
-## Ce que Luc doit choisir
+## What Luc must choose
 
-1. **Le relief** : cette direction convient-elle, avec un cinquième de l’île en eau ? Plus d’eau reste possible.
-2. **Les créatures** : lesquelles garder, changer ou retirer parmi les sept ? Une fois la liste validée, leurs modèles pourront être commandés.
-3. **Les arbres** : les retirer complètement des récifs, ou en garder quelques-uns ?
-4. **L’histoire des autres biomes** : à retenir, à changer ou à laisser de côté ?
+1. **The relief**: does this direction suit, with a fifth of the island under water? More water remains possible.
+2. **The creatures**: which ones to keep, change or remove among the seven? Once the list is approved, their models can be ordered.
+3. **The trees**: remove them completely from the reefs, or keep a few?
+4. **The story of the other biomes**: to keep, to change or to leave aside?
 
-Le changement ne se verra que sur les îles de récifs jamais explorées.
+The change will only be seen on reef islands never explored.

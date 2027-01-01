@@ -10,12 +10,12 @@ def creature(fn):
     return fn
 
 def eye(x, y, w=2, h=2, hl=True):
-    """Oeil peint : noir avec reflet blanc en haut à gauche."""
+    """Painted eye: black with a white highlight at the top left."""
     e = [(x, y, w, h, DARK)]
     if hl: e.append((x, y, 1, 1, WHITE))
     return e
 
-# =============================================================== PASSIVES
+# =============================================================== PASSIVE
 @creature
 def gleaner():
     m = Model("rift_gleaner")
@@ -181,7 +181,7 @@ def rift_ray():
     return m, "Raie de faille", "Neutre · monture volante à apprivoiser et seller (os « saddle » à masquer sans selle)"
 
 
-# =============================================================== HOSTILES : forêt pétrifiée
+# =============================================================== HOSTILE: petrified forest
 BARK = (150, 135, 160); BARKD = (105, 92, 120); STONE = (128, 126, 136); STONED = (92, 90, 102)
 MOSS = (70, 130, 80); CYAN = (130, 230, 255); CYANL = (215, 248, 255)
 
@@ -235,7 +235,7 @@ def petrified_sentinel():
     head.cube((-3, 32, -16), (6, 6, 8), STONE, var=0.08, speck=(STONED, 0.15),
               paint={"east": [(1, 1, 2, 1, CYAN, True)], "west": [(5, 1, 2, 1, CYAN, True)]})
     head.cube((-2, 32, -19), (4, 4, 3), STONED, name="muzzle", paint={"north": [(0, 0, 4, 1, (60, 58, 70))]})
-    # bois de cristal : chaque bois est un os, branches en cubes fins
+    # crystal antlers: each antler is a bone, branches in thin cubes
     for side, s in (("left", 1), ("right", -1)):
         ant = head.bone("antler_" + side, (2 * s, 38, -12), (-15, 0, -25 * s))
         x = 1 if s > 0 else -2
@@ -291,7 +291,7 @@ def crystal_bramble():
     return m, "Ronce de cristal", "Hostile · forêt pétrifiée · plante qui jaillit du sol, ses ronces immobilisent"
 
 
-# =============================================================== HOSTILES : champs de cristaux
+# =============================================================== HOSTILE: crystal fields
 PINK = (240, 95, 225); PINKL = (255, 190, 250); PINKP = (240, 175, 230); PRISM = (150, 110, 245); PRISML = (190, 160, 255)
 GEO = (60, 54, 72); GEOD = (40, 36, 50)
 
@@ -371,7 +371,7 @@ def crystal_shooter():
     return m, "Tireur de cristal", "Hostile · champs de cristaux · géode volante qui s'ouvre pour tirer (coquilles en os)"
 
 
-# =============================================================== HOSTILES : abîme
+# =============================================================== HOSTILE: abyss
 VOID = (40, 32, 58); VOIDD = (26, 20, 38); VOIDL = (66, 54, 92); MAG = (215, 90, 245); MAGL = (245, 170, 255)
 
 
@@ -549,7 +549,7 @@ def shard_queen():
         sp = crown.bone(f"crown_spike_{k + 1}", (x + 0.5, 51, 0), (0 if k < 5 else -25, 0, rz))
         sp.cube((x, 51, -1 if k < 5 else 1), (2 if k == 2 else 1, h, 1 if k < 5 else 1), PINK if k % 2 else PINKL,
                 name="crown_spike", glow=True, grad=(255, 230, 252))
-    # bras droit : sceptre
+    # right arm: sceptre
     ar = body.bone("arm_right", (-6, 41, 0), (-20, 0, 20))
     ar.cube((-8, 30, -1.5), (3, 11, 3), GOWNL, name="arm", var=0.06)
     ar.cube((-8, 28, -1.5), (3, 2, 3), SKIN, name="hand")
@@ -558,7 +558,7 @@ def shard_queen():
     sc.cube((-9, 48, -2.5), (5, 5, 5), PINK, name="scepter_orb", glow=True, grad=PINKL)
     for k in range(4):
         sc.cube((-7 + (k % 2) * 2 - 2, 52 + k // 2 * 2, -1), (1, 3, 1), PINKL, name="scepter_spike", glow=True)
-    # bras gauche : orbe
+    # left arm: orb
     al = body.bone("arm_left", (6, 41, 0), (-40, 0, -25))
     al.cube((5, 30, -1.5), (3, 11, 3), GOWNL, name="arm", var=0.06)
     al.cube((5, 28, -1.5), (3, 2, 3), SKIN, name="hand")
@@ -638,9 +638,9 @@ def rift_creature():
     return m, "Créature de la faille", "Boss final · abîme · œil géant, bras griffus, tentacules"
 
 
-# =============================================================== V2 (retours de Luc du 20 décembre 2026)
+# =============================================================== V2 (Luc's feedback of 20 December 2026)
 def taper(bone, cx, cz, y0, layers, col, name, **kw):
-    """Empile des boîtes centrées (w, h, d) à partir de y0 ; renvoie le y du sommet."""
+    """Stacks centred boxes (w, h, d) from y0; returns the y of the top."""
     y = y0
     for (w, h, d) in layers:
         bone.cube((cx - w / 2, y, cz - d / 2), (w, h, d), col, name=name, **kw)
@@ -661,7 +661,7 @@ def rift_ray():
                             (5, 14, 2, 1, CY, True), (5, 18, 2, 1, CY, True)]})
     body.cube((-5, 11, -9), (10, 1, 16), VL, name="back_ridge", var=0.06, paint={"up": dots(10, 16, 3, 6)})
     head = body.bone("head", (0, 8, -12))
-    # yeux peints à plat sur les flancs de la tête (plus rien ne dépasse)
+    # eyes painted flat on the sides of the head (nothing sticks out any more)
     eye_l = [(1, 1, 2, 1, (10, 12, 30)), (1, 1, 1, 1, CY, True)]
     head.cube((-5, 6, -16), (10, 4, 4), V, var=0.05, faces={"down": BELLY},
               paint={"east": eye_l, "west": [(1, 1, 2, 1, (10, 12, 30)), (2, 1, 1, 1, CY, True)],
@@ -690,7 +690,7 @@ def rift_ray():
 
 @creature
 def rift_ray_saddle():
-    """Selle de la raie : couche à part, mêmes pivots que le corps (comme la selle du cheval)."""
+    """Saddle of the ray: separate layer, same pivots as the body (like the horse's saddle)."""
     m = Model("rift_ray_saddle")
     LEA = (120, 74, 42); LEAD = (86, 50, 28); BR = (228, 183, 99)
     body = m.bone("body", (0, 8, 0))
@@ -717,14 +717,14 @@ def crystal_shooter():
                 out.append((x, y, 1, 1, PINK, True)); y += 1; x += r.choice([-1, 0, 1])
         return out
     root = m.bone("root", (0, 18, 0))
-    # cœur : gros cristal facetté, sans visage, avec un noyau sombre qui pulse
+    # core: big faceted crystal, without a face, with a dark kernel that pulses
     core = root.bone("core", (0, 18, 0))
     taper(core, 0, 0, 12, [(4, 2, 4), (6, 2, 6), (8, 4, 8), (6, 2, 6), (4, 2, 4)], PINK, "core_crystal",
           glow=True, var=0.05, grad=PINKL)
     core.cube((-1, 16, -4.5), (2, 4, 1), (40, 6, 40), name="core_rift", paint={"north": [(0, 0, 1, 4, (90, 20, 90))]})
     core.cube((-1, 24, -1), (2, 4, 2), PINKL, name="core_tip", glow=True)
     core.cube((-1, 8, -1), (2, 4, 2), PINKL, name="core_tip_low", glow=True)
-    # quatre pétales de roche articulés en bas, doublés de cristal : ils s'ouvrent pour tirer
+    # four rock petals hinged at the bottom, lined with crystal: they open to shoot
     for k, (name, ang) in enumerate((("north", 0), ("east", 90), ("south", 180), ("west", 270))):
         holder = root.bone("petal_" + name + "_axis", (0, 18, 0), (0, ang, 0))
         petal = holder.bone("petal_" + name, (0, 9, -5), (-28, 0, 0))
@@ -1104,17 +1104,17 @@ def bark_larva():
     return m, "Larve d'écorce", "Hostile · forêt pétrifiée · 7 segments à plaques, joints lumineux, pattes articulées, mandibules"
 
 
-# =============================================================== VOLANTS DU CIEL (demande de Luc du 20 décembre 2026)
+# =============================================================== FLYERS OF THE SKY (asked by Luc on 20 December 2026)
 @creature
 def sky_whale():
-    """Baleine des nues, mascotte : modèle dans whale.py (27 décembre 2026, remplace la première version)."""
+    """Sky whale, mascot: model in whale.py (27 December 2026, replaces the first version)."""
     import whale
     return whale.sky_whale()
 
 
 @creature
 def prism_moth():
-    """Petite phalène aux ailes de cristal irisées : nuées autour des îles et des cristaux."""
+    """Small moth with iridescent crystal wings: clouds of them around islands and crystals."""
     m = Model("prism_moth")
     FUR = (238, 232, 246); FURD = (196, 186, 220); DK = (40, 30, 60)
     W1 = (150, 220, 255); W2 = (230, 160, 255); W3 = (255, 210, 150)
@@ -1151,7 +1151,7 @@ def prism_moth():
 
 @creature
 def isle_glider():
-    """Lézard planeur : se jette des falaises et plane d'île en île sur ses membranes."""
+    """Gliding lizard: throws itself off cliffs and glides from island to island on its membranes."""
     m = Model("isle_glider")
     SC = (70, 150, 140); SCL = (110, 190, 170); SCD = (44, 100, 96); BEL = (215, 222, 190)
     MEM = (255, 150, 90); MEML = (255, 205, 140); CY = (140, 245, 230)
@@ -1171,7 +1171,7 @@ def isle_glider():
         fr = head.bone("frill_" + side, (2.5 * s, 4.5, -10), (0, -35 * s, -20 * s))
         fr.cube((2.5 if s > 0 else -6.5, 2.5, -10.5), (4, 4, 0), MEM, name="frill", alpha=220,
                 paint={"east": [(0, 0, 4, 1, CY, True)], "west": [(0, 0, 4, 1, CY, True)]})
-        # membrane entre pattes avant et arrière, tendue sur des côtes
+        # membrane between front and back legs, stretched on ribs
         wg = body.bone("membrane_" + side, (3 * s, 5, 0), (0, 0, -8 * s))
         x = 3 if s > 0 else -13
         wg.cube((x, 5, -5), (10, 0, 11), MEM, name="membrane", alpha=215, grad=MEML,

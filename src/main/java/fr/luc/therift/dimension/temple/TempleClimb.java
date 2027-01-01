@@ -13,14 +13,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Montee de la cheminee (demande de Luc, 27 decembre 2026 : trop longue a pied) : qui arrive au pied par le passage voit la montee, et se retrouve
- * un tour sous le sommet. Qui redescend du sommet a pied n'est pas renvoye en haut : il faut etre repasse par le passage.
+ * Climb up the chimney (asked by Luc, 27 December 2026: too long on foot): whoever arrives at its foot through the passage sees the climb, and
+ * ends up one turn below the summit. Whoever comes back down from the summit on foot is not sent back up: they must have gone through the passage
+ * again.
  */
 final class TempleClimb {
     private static final double INSIDE = 6.4;
 
     private static final Set<UUID> COMING = new HashSet<>();
-    /** Joueur vers tick du serveur ou l'ecran est noir. */
+    /** Player to server tick when the screen is black. */
     private static final Map<UUID, Integer> LIFTED = new HashMap<>();
 
     private TempleClimb() {
@@ -58,7 +59,7 @@ final class TempleClimb {
         }
     }
 
-    /** Un tour d'escalier sous le sommet, face a la montee. */
+    /** One turn of stairs below the summit, facing upwards. */
     private static void place(ServerLevel level, ServerPlayer player) {
         final BlockPos to = TempleLayout.get().landing;
         player.stopRiding();

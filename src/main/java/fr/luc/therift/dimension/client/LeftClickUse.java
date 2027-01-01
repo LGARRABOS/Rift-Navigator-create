@@ -33,20 +33,19 @@ import net.neoforged.neoforge.common.IShearable;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Accessibilite (demande de Luc, 26 decembre 2026) : ce que le mod fait au clic droit marche aussi au clic gauche. Le jeu envoie exactement ce
- * qu'enverrait le clic droit. Casser et frapper restent possibles : un bloc de {@link #BLOCKS} repond a un appui bref et se casse si l'on
- * maintient ; une creature ne repond que si l'on tient ce qu'elle attend. Les enigmes des donjons, incassables, sont traitees par le
- * serveur ({@code dungeon/DungeonRules}).
+ * Accessibility (asked by Luc, 26 December 2026): what the mod does on right click also works on left click. The game sends exactly what a
+ * right click would send. Breaking and hitting remain possible: a block of {@link #BLOCKS} answers a brief press and breaks if you hold; a
+ * creature only answers if you hold what it expects. Dungeon puzzles, unbreakable, are handled by the server ({@code dungeon/DungeonRules}).
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class LeftClickUse {
     private static final TagKey<Block> BLOCKS = TagKey.create(Registries.BLOCK, TheRift.id("left_click"));
     private static final TagKey<Item> ITEMS = TagKey.create(Registries.ITEM, TheRift.id("left_click")),
             CROUCHED = TagKey.create(Registries.ITEM, TheRift.id("left_click_crouched"));
-    /** Un appui plus long casse le bloc (ticks). */
+    /** A longer press breaks the block (ticks). */
     private static final int TAP_TICKS = 5;
 
-    /** Cet appui a deja servi : tant que le bouton est tenu, il ne casse ni ne frappe. */
+    /** This press has already been used: while the button is held, it neither breaks nor hits. */
     private static boolean spent;
     @Nullable
     private static BlockHitResult tapped;
@@ -92,7 +91,7 @@ public final class LeftClickUse {
                 return;
             }
             if (state.is(BLOCKS)) {
-                // en Creatif, un clic casse deja
+                // in Creative, a click already breaks
                 if (!bypassed && !player.isCreative()) {
                     tapped = at;
                     tappedState = state;
@@ -103,7 +102,7 @@ public final class LeftClickUse {
         }
         if (stack.is(ITEMS) && mc.gameMode.useItem(player, InteractionHand.MAIN_HAND).consumesAction()) {
             if (block && !player.isCreative()) {
-                // le premier coup part quand meme vers le bloc : ce peut etre un levier de donjon
+                // the first hit still goes to the block: it may be a dungeon lever
                 spent = true;
             } else {
                 spend(event);
@@ -124,7 +123,7 @@ public final class LeftClickUse {
         return result.consumesAction();
     }
 
-    /** Cette creature du mod attend-elle ce que le joueur tient ? Accroupi, on frappe toujours. */
+    /** Is this creature of the mod waiting for what the player holds? Crouching, you always hit. */
     private static boolean awaits(Entity entity, ItemStack stack, LocalPlayer player) {
         if (player.isShiftKeyDown() || !BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace().equals(TheRift.MOD_ID)) {
             return false;

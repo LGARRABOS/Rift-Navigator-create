@@ -1,8 +1,8 @@
-# Textures v3 des blocs de donjon (25 decembre 2026, retours de joueurs : « moche », « manque de relief »).
-# Chaque texture est une carte de hauteur 16 x 16 eclairee depuis le haut a gauche, puis ramenee a une rampe de couleurs :
-# les ombres tirent vers le bleu, les lumieres vers le beige.
-# Seul le donjon de la foret est refait pour l'instant (choix de Luc) ; les deux autres suivront avec leur palette.
-# Lancer depuis la racine : python blockbench/dungeons/dungeon3.py  -> blockbench/dungeons/textures_v3
+# v3 textures of the dungeon blocks (25 December 2026, players' feedback: "ugly", "lacks relief").
+# Each texture is a 16 x 16 height map lit from the top left, then brought back to a colour ramp:
+# the shadows lean towards blue, the lights towards beige.
+# Only the forest dungeon is redone for now (Luc's choice); the other two will follow with their palette.
+# Run from the root: python blockbench/dungeons/dungeon3.py  -> blockbench/dungeons/textures_v3
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -24,7 +24,7 @@ THEMES = {
 
 
 class Tex:
-    """h : hauteur ; tone : ecart de teinte ; mat : matiere ; lum : niveau impose (lueurs)."""
+    """h: height; tone: shade offset; mat: material; lum: forced level (glows)."""
 
     def __init__(self, th, wrap=True, *, smooth_stone=False):
         self.th, self.wrap, self.smooth_stone = th, wrap, smooth_stone
@@ -42,18 +42,18 @@ class Tex:
         h = self.h
         up, down, left, right = (np.clip(h - self.near(*d), -2, 2) for d in ((-1, 0), (1, 0), (0, -1), (0, 1)))
         diag = np.clip(self.near(-1, -1) - h, 0, 2)
-        # aretes : claires en haut et a gauche, sombres en bas et a droite ; creux : assombris par ce qui les domine
+        # edges: light at the top and left, dark at the bottom and right; hollows: darkened by what stands above them
         lv = 1.25 * np.clip(up, 0, 2) + .6 * np.clip(left, 0, 2) - 1.1 * np.clip(down, 0, 2) - .6 * np.clip(right, 0, 2)
         lv += 1.15 * np.clip(up, -2, 0) + .6 * np.clip(left, -2, 0) + .2 * np.clip(down, -2, 0) + .1 * np.clip(right, -2, 0) - .25 * diag
         lv += self.tone
-        lv[(h < .05) & (self.mat == "stone")] -= .9          # fond des joints
+        lv[(h < .05) & (self.mat == "stone")] -= .9          # bottom of the joints
         out = np.zeros((16, 16, 4), np.uint8); out[..., 3] = 255
         for y in range(16):
             for x in range(16):
                 m = self.mat[y, x]; r = self.th[m]
                 level = max(0, min(len(r) - 1, base[m] + lv[y, x]))
                 if self.smooth_stone and m == "stone" and self.fix[y, x] < 0:
-                    # Nuances intermediaires de la meme palette, sans lisser les pixels.
+                    # Intermediate shades of the same palette, without smoothing the pixels.
                     lo = int(np.floor(level)); hi = min(len(r) - 1, lo + 1)
                     out[y, x, :3] = np.round(np.array(r[lo]) * (1 - (level - lo))
                                              + np.array(r[hi]) * (level - lo)).astype(np.uint8)
@@ -68,7 +68,7 @@ def rng(s):
 
 
 def grain(t, r, mask, n, amount=.55):
-    """Usure en petites taches de 2 a 4 pixels, pas en bruit pixel par pixel."""
+    """Wear in small patches of 2 to 4 pixels, not as pixel-by-pixel noise."""
     for _ in range(n):
         y, x = int(r.integers(16)), int(r.integers(16)); k = amount * r.choice([-1, -1, 1])
         for dy, dx in [(0, 0), (0, 1), (1, 0), (1, 1), (0, 2)][:int(r.integers(2, 5))]:
@@ -78,12 +78,12 @@ def grain(t, r, mask, n, amount=.55):
 
 
 def block(t, x0, y0, w, h, tone=0., height=1., chip=()):
-    """Une pierre taillee : bord biseaute, coins ebreches."""
+    """A cut stone: bevelled edge, chipped corners."""
     ys = [(y0 + i) % 16 for i in range(h)]; xs = [(x0 + i) % 16 for i in range(w)]
     for y in ys:
         for x in xs:
             t.h[y, x] = height; t.tone[y, x] = tone
-    if h > 4:  # face bombee : claire vers le haut, sombre vers le bas
+    if h > 4:  # rounded face: light towards the top, dark towards the bottom
         for x in xs:
             t.tone[ys[1], x] += .35; t.tone[ys[-2], x] -= .55
     corners = {"a": (ys[0], xs[0]), "b": (ys[0], xs[-1]), "c": (ys[-1], xs[0]), "d": (ys[-1], xs[-1])}
@@ -93,7 +93,7 @@ def block(t, x0, y0, w, h, tone=0., height=1., chip=()):
 
 def bricks(th, v=0):
     t = Tex(th); r = rng(100 + v)
-    # deux assises de 8 px, joints creux d'un pixel ; les variantes gardent les memes joints aux bords du bloc
+    # two courses of 8 px, joints one pixel deep; the variants keep the same joints at the edges of the block
     split = [(8, 8), (6, 9), (9, 7)][v]
     block(t, 0, 0, 15, 7, tone=[.15, -.25, .3][v], chip=["bc", "ad", "d"][v])
     block(t, 8, 8, split[0] + 0 - 1, 7, tone=[-.45, .1, -.2][v], chip=["d", "a", "bc"][v])
@@ -112,23 +112,23 @@ def moss(t, r, spots):
 
 
 def bricks_moss(th, v, *, mossy=True):
-    """Briques courantes : raccord commun, biseaux marques et grain discret.
+    """Ordinary bricks: common join, marked bevels and discreet grain.
 
-    Base commune aux briques normales, fissurees et enracinees.
-    Les variantes ne changent que l'interieur : ni le contour ni les
-    ombres des raccords ne doivent dependre du tirage aleatoire du bloc voisin.
+    Common base for the normal, cracked and rooted bricks.
+    The variants change only the inside: neither the outline nor the
+    shadows of the joins may depend on the random draw of the neighbouring block.
     """
     t = Tex(th, smooth_stone=True)
     block(t, 0, 0, 15, 7, height=.95)
-    # Cette pierre traverse le bord du cube ; un seul joint, decale de 8 px.
+    # This stone crosses the edge of the cube; a single joint, shifted by 8 px.
     block(t, 8, 8, 15, 7, height=.95)
-    # Le relief reste proche du dessin d'origine ; seul le profil aux raccords
-    # est commun. Les eclats interieurs peuvent varier sans couper une pierre.
+    # The relief stays close to the original drawing; only the profile at the joins
+    # is common. Inner chips may vary without cutting a stone.
     for q in ((0, 0), (6, 14), (8, 8), (14, 6)):
         t.h[q] = .40
     grain(t, rng(810), t.h > .3, 22, amount=.22)
-    # Meme la pierre qui traverse le bord garde la meme teinte de fond.
-    # Les variations et la mousse restent a l'interieur d'une bordure de 3 px.
+    # Even the stone that crosses the edge keeps the same base shade.
+    # The variations and the moss stay inside a border of 3 px.
     yy, xx = np.mgrid[0:16, 0:16]
     interior = (xx >= 3) & (xx <= 12) & (yy >= 3) & (yy <= 12)
     common = [a.copy() for a in (t.h, t.tone, t.mat, t.fix)]
@@ -143,7 +143,7 @@ def bricks_moss(th, v, *, mossy=True):
 
 
 def restore_brick_rim(t, common, *, margin=3):
-    """Garde le bord et ses ombres compatibles ; les grands motifs ont une marge de 2 px."""
+    """Keeps the edge and its shadows compatible; large patterns have a margin of 2 px."""
     yy, xx = np.mgrid[0:16, 0:16]
     interior = (xx >= margin) & (xx < 16 - margin) & (yy >= margin) & (yy < 16 - margin)
     for a, ref in zip((t.h, t.tone, t.mat, t.fix), common):
@@ -156,23 +156,23 @@ def cracked(th, v=0):
     common = [a.copy() for a in (t.h, t.tone, t.mat, t.fix)]
     path = [[(0, 5), (1, 5), (2, 6), (3, 6), (3, 7), (4, 8), (5, 8), (6, 9), (7, 9), (8, 9), (9, 10), (10, 10), (10, 11), (11, 12), (12, 12), (13, 13), (4, 5), (5, 4), (5, 3), (11, 9), (12, 8)],
             [(1, 11), (2, 11), (3, 10), (4, 10), (4, 9), (5, 8), (6, 8), (7, 7), (8, 6), (9, 6), (10, 5), (11, 5), (11, 4), (12, 3), (13, 3), (4, 12), (5, 13), (10, 8), (10, 9)]][v % 2]
-    # Des ramifications longues rendent la cassure lisible a distance.
+    # Long branches make the crack readable from a distance.
     branches = [[(5, 2), (11, 8), (12, 7), (13, 6)],
                 [(11, 10), (12, 11), (13, 12)]][v % 2]
     for q in path + branches: t.h[q] = -.2; t.tone[q] = -1.2
-    # un eclat de pierre parti, plus creux que la face
+    # a chip of stone gone, deeper than the face
     for q in ([(12, 13), (12, 14), (13, 14), (13, 12), (14, 13), (14, 14), (11, 13)] if v % 2 == 0 else [(0, 11), (0, 12), (0, 10), (1, 12), (1, 10), (2, 12)]):
         t.h[q] = .25; t.tone[q] = -.3
     return restore_brick_rim(t, common, margin=2)
 
 
 def rooted(th, v=0):
-    """Racine verticale a ecorce mate, raccordable du bas au haut."""
-    # Ecorce mate : creux bruns, fibres chaudes et rares eclats, sans centre blanc.
+    """Vertical root with matt bark, tileable from bottom to top."""
+    # Matt bark: brown hollows, warm fibres and rare glints, without a white centre.
     theme = th | {"vein": ramp("413b35", "4d453a", "5b4f40", "6a5a47", "796853", "88775f", "98876e")}
     t = bricks_moss(theme, 0 if v == 0 else 2, mossy=False)
     common = [a.copy() for a in (t.h, t.tone, t.mat, t.fix)]
-    # Une croissance verticale avec quelques deviations longues, sans oscillation.
+    # A vertical growth with a few long deviations, without oscillation.
     paths = [[7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7],
              [7, 7, 7, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7]]
     widths = [[2, 2, 2, 3, 3, 3, 2, 2, 3, 3, 2, 2, 3, 3, 2, 2],
@@ -180,18 +180,18 @@ def rooted(th, v=0):
     for y, (x, w) in enumerate(zip(paths[v], widths[v])):
         for k in range(w):
             t.mat[y, x + k] = "vein"
-            # Relief peu saillant. Le modele de lumiere n'ajoute pas un cerne noir.
+            # Low relief. The light model does not add a black outline.
             t.h[y, x + k] = 1.18 if y != 7 else .70
             t.fix[y, x + k] = ([3, 2] if w == 2 else [3, 4, 2])[k] if y != 7 else 2
-        # Des touches d'ecorce localisees plutot qu'un liseret clair continu.
+        # Localised touches of bark rather than a continuous light border.
         if y in ((3, 4, 10, 11) if v == 0 else (4, 5, 11, 12)):
             t.fix[y, x] = 4
-        # Courts sillons longitudinaux, et non du bruit sur chaque pixel.
+        # Short lengthwise furrows, not noise on every pixel.
         if w == 3 and y in ((3, 4, 8, 9) if v == 0 else (5, 6, 10, 11)):
             t.fix[y, x + 1] = 2
         if y in ((5, 12) if v == 0 else (3, 11)):
             t.fix[y, x] = 5
-        # Contact doux et discontinu avec la pierre, sans contour noir uniforme.
+        # Soft, discontinuous contact with the stone, without a uniform black outline.
         if 2 <= y <= 13 and y not in (6, 7, 11) and t.mat[y, x + w] == "stone":
             t.tone[y, x + w] -= .16
 
@@ -209,14 +209,14 @@ def rooted(th, v=0):
             if y == 7:
                 t.fix[y, x] = 1
 
-    # Quelques empreintes discretes donnent une impression d'incrustation.
+    # A few discreet imprints give an impression of inlay.
     for y, x in (((5, 5), (10, 9)), ((5, 10), (11, 6)))[v]:
         if t.mat[y, x] == "stone":
             t.h[y, x] = .82
             t.tone[y, x] -= .18
 
-    # Comme dans le jeu, la pierre garde ses raccords et la racine traverse
-    # seulement le haut/bas, dans un couloir commun aux deux variantes.
+    # As in game, the stone keeps its joins and the root crosses
+    # only the top/bottom, in a corridor common to both variants.
     painted = [a.copy() for a in (t.h, t.tone, t.mat, t.fix)]
     restore_brick_rim(t, common, margin=2)
     for a, ref in zip((t.h, t.tone, t.mat, t.fix), painted):
@@ -234,7 +234,7 @@ def tiles(th, v=0):
     for i, (y, x) in enumerate([(0, 0), (0, 8), (8, 0), (8, 8)]):
         block(t, x, y, 7, 7, tone=tones[i], chip=[("d",), ("a",), ("b",), ("c",)][(i + v) % 4])
     grain(t, r, t.h == 1, 7, .45)
-    if v == 2:  # un carreau enfonce et fendu
+    if v == 2:  # a tile sunken and split
         t.h[8:15, 0:7] = np.where(t.h[8:15, 0:7] > .5, .55, t.h[8:15, 0:7])
         for q in [(8, 4), (9, 4), (10, 3), (11, 3), (12, 2), (13, 2), (14, 1)]: t.h[q] = 0; t.tone[q] = -.8
     return t
@@ -246,7 +246,7 @@ def paving(th, v=0):
     elif v == 1: block(t, 0, 0, 15, 9, tone=.2, chip="ad"); block(t, 0, 10, 8, 5, tone=-.35, chip="c"); block(t, 9, 10, 6, 5, tone=.05, chip="bd")
     else: block(t, 0, 0, 6, 15, tone=-.3, chip="ac"); block(t, 7, 0, 8, 7, tone=.3, chip="b"); block(t, 7, 8, 8, 7, tone=0, chip="d")
     grain(t, r, t.h == 1, 12, .5)
-    if v == 0:  # impact et fissure fine
+    if v == 0:  # impact and thin crack
         for q in [(4, 10), (5, 10), (5, 11), (6, 12), (7, 12), (8, 13)]: t.h[q] = .55
     return t
 
@@ -259,7 +259,7 @@ def smooth(th, v=0):
 
 
 def pillar(th, v=0):
-    """Fut cannele : rien d'horizontal, les blocs empiles forment une seule colonne."""
+    """Fluted shaft: nothing horizontal, the stacked blocks form a single column."""
     t = Tex(th); r = rng(500 + v)
     prof = [1.0, 2, 2, .9, .3, .9, 2, 2, 2, 2, .9, .3, .9, 2, 2, 1.0]
     lv = [2.2, 5.6, 6.0, 3.6, 1.0, 1.9, 5.0, 6.4, 5.8, 4.2, 2.6, .8, 1.8, 4.6, 4.0, 1.6]
@@ -268,7 +268,7 @@ def pillar(th, v=0):
     for _ in range(7):
         x = int(r.choice([1, 2, 6, 7, 8, 9, 13, 14])); y = int(r.integers(16)); n = int(r.integers(2, 5))
         for i in range(n): t.tone[(y + i) % 16, x] -= .8
-    if v == 1:  # eclat de pierre et cristal pris dans la cannelure
+    if v == 1:  # chip of stone and crystal caught in the fluting
         for y, i in ((5, 1), (6, 2), (7, 3), (8, 4), (9, 3), (10, 2), (11, 1)): t.mat[y, 11] = "glow"; t.fix[y, 11] = i
         for y, i in ((7, 1), (8, 2), (9, 1)): t.mat[y, 12] = "glow"; t.fix[y, 12] = i
         for q in ((3, 6), (3, 7), (4, 7)): t.tone[q] = -2.2
@@ -288,12 +288,12 @@ FRAME = 2
 
 
 def frame(th):
-    """Cadre en saillie des blocs graves et des lampes ; seul le bord de 2 px se voit, le fond est un autre element du modele."""
+    """Protruding frame of the chiseled blocks and the lamps; only the 2 px edge is seen, the back is another element of the model."""
     t = Tex(th, wrap=False)
     s = np.minimum(np.minimum(*np.mgrid[0:16, 0:16]), 15 - np.maximum(*np.mgrid[0:16, 0:16]))
     t.h[:] = 1; t.h[s >= FRAME] = 0
     t.tone[0, :] += .9; t.tone[:, 0] += .4; t.tone[15, :] -= .9; t.tone[:, 15] -= .5
-    for c in ((0, 0), (0, 15), (15, 0), (15, 15)):  # clous d'angle
+    for c in ((0, 0), (0, 15), (15, 0), (15, 15)):  # corner studs
         t.tone[c] = 1.2
     for q in ((0, 6), (1, 7), (15, 10), (9, 0), (4, 15)): t.tone[q] -= .9
     return t
@@ -318,7 +318,7 @@ TREE = ["................",
 
 
 def chiseled(th):
-    """L'arbre mort du donjon, son coeur de cristal : sculpte dans la pierre au fond d'un cadre."""
+    """The dungeon's dead tree, its crystal heart: carved in the stone at the back of a frame."""
     t = frame(th)
     for y in range(16):
         for x in range(16):
@@ -332,7 +332,7 @@ def chiseled(th):
 
 
 def lamp(th):
-    """Cristal a facettes derriere un cadre de pierre."""
+    """Faceted crystal behind a stone frame."""
     t = frame(th)
     for y in range(FRAME, 16 - FRAME):
         for x in range(FRAME, 16 - FRAME):
@@ -347,7 +347,7 @@ def lamp(th):
     return t
 
 
-# Blocs communs, vus dans le premier donjon : fer sombre, laiton use, cristal violet de la faille
+# Common blocks, seen in the first dungeon: dark iron, worn brass, violet rift crystal
 COMMON = dict(
     stone=ramp("0e0b16", "181423", "252033", "352e45", "483f5a", "5f5472", "7a6e8c", "9c90ab", "c2b8cc"),
     vein=ramp("2c1a12", "4d3018", "7a5226", "a87a3a", "cfa455", "ecca7c", "fff0b8"),
@@ -356,7 +356,7 @@ COMMON = dict(
 
 
 def mechanism(state):
-    """Roue dentee posee au fond d'un cadre ; manque des dents quand elle est cassee."""
+    """Cogwheel set at the back of a frame; teeth are missing when it is broken."""
     t = frame(COMMON); yy, xx = np.mgrid[0:16, 0:16]; u, v = xx - 7.5, yy - 7.5; m = np.hypot(u, v); a = np.degrees(np.arctan2(v, u)) % 45
     inside = (np.maximum(abs(u), abs(v)) < 6); t.tone[inside] = -1.4
     gear = inside & ((m < 4.6) | ((m < 6.6) & ((a < 13) | (a > 32))))
@@ -375,7 +375,7 @@ def mechanism(state):
 
 
 def door():
-    """Plaque de la grande porte : panneau a pans coupes et rivets, sceau de cristal."""
+    """Plate of the great door: chamfered panel and rivets, crystal seal."""
     t = Tex(COMMON); block(t, 0, 0, 15, 15, height=1, tone=-.4)
     yy, xx = np.mgrid[0:16, 0:16]; d = abs(xx - 7) + abs(yy - 7)
     t.h[d <= 8] = .4; t.tone[d <= 8] = -1; t.h[d <= 6] = 1.2; t.tone[d <= 6] = 0
@@ -396,7 +396,7 @@ def door_open():
 
 
 def generator():
-    """Cage de fer a barreaux arrondis autour d'un eclat de faille."""
+    """Iron cage with rounded bars around a rift shard."""
     t = Tex(COMMON, wrap=False); solid = np.zeros((16, 16), bool)
     for k in (0, 1, 14, 15): solid[k, :] = solid[:, k] = True
     for k in (5, 10): solid[:, k] = True

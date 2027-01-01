@@ -19,12 +19,12 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Musique des invasions, au curseur Musique : une montee de trente secondes qui finit avec l'alerte, une boucle pendant les vagues, puis une fin selon
- * l'issue. Chaque morceau commence sur un coup franc qui couvre le fondu du precedent. {@link RiftMusic} tait la musique du biome pendant ce temps.
+ * Invasion music, on the Music slider: a thirty-second build-up ending with the alert, a loop during the waves, then an ending depending on the
+ * outcome. Each track starts on a sharp hit that covers the fade of the previous one. {@link RiftMusic} silences the biome's music meanwhile.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class InvasionMusicClient {
-    /** Duree de la montee ; fondus (ticks) ; silence avant le retour de la musique du biome. */
+    /** Duration of the build-up; fades (ticks); silence before the biome's music returns. */
     private static final int RISE = 600, CUT = 8, LEAVE = 60, REST = 100;
     private static Cue cue = Cue.NONE;
     private static boolean hunt;
@@ -52,7 +52,7 @@ public final class InvasionMusicClient {
         }
     }
 
-    /** La musique du biome doit-elle se taire ? */
+    /** Must the biome's music stay silent? */
     static boolean playing() {
         return track != null || rest > 0;
     }
@@ -61,7 +61,7 @@ public final class InvasionMusicClient {
     public static void onTick(ClientTickEvent.Post event) {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.level != last) {
-            // autre monde, ou deconnexion : le serveur le redira
+            // another world, or disconnected: the server will say it again
             last = mc.level;
             cue = Cue.NONE;
             leave(CUT);
@@ -80,13 +80,13 @@ public final class InvasionMusicClient {
             return;
         }
         track.quiet = SceneHold.active() || mc.gui.getBossOverlay().shouldPlayMusic();
-        // un son coupe par le curseur a zero reste « actif » pour Minecraft : on le note nous-memes
+        // a sound cut by the slider at zero stays "active" for Minecraft: we note it ourselves
         final boolean muted = mc.options.getSoundSourceVolume(SoundSource.MUSIC) <= 0;
         track.cut |= muted;
         if (!track.cut && mc.getSoundManager().isActive(track)) {
             track.heard = true;
         } else if (++track.lost > 20) {
-            // boucle coupee par le curseur a zero ou un rechargement des sons : elle repart ; un morceau fini laisse la place
+            // loop cut by the slider at zero or a sound reload: it starts again; a finished track gives way
             if (track.cue == Cue.FIGHT) {
                 if (!muted) {
                     play(Cue.FIGHT);
@@ -106,7 +106,7 @@ public final class InvasionMusicClient {
         rest = 0;
         track = new Track(sound(what), what);
         final Minecraft mc = Minecraft.getInstance();
-        // curseur a zero : Minecraft couperait le morceau avant de l'avoir ouvert, et garderait son canal pour toujours
+        // slider at zero: Minecraft would cut the track before opening it, and keep its channel forever
         if (mc.options.getSoundSourceVolume(SoundSource.MUSIC) > 0) {
             mc.getSoundManager().play(track);
         }
@@ -132,7 +132,7 @@ public final class InvasionMusicClient {
 
     private static final class Track extends AbstractTickableSoundInstance {
         private final Cue cue;
-        /** Part de volume perdue a chaque tick, une fois remplace. */
+        /** Share of volume lost each tick, once replaced. */
         private float fade;
         private boolean quiet, heard, cut;
         private int lost;

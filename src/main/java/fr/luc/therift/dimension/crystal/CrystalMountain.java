@@ -1,8 +1,8 @@
 package fr.luc.therift.dimension.crystal;
 
-/** La montagne : relief en terrasses, canyon d'arrivee, dessous de l'ile, aiguilles et couronne de cristaux geants. */
+/** The mountain: terraced relief, arrival canyon, underside of the island, needles and crown of giant crystals. */
 final class CrystalMountain extends CrystalBrush {
-    /** Rayon ou la montagne s'arrete : au-dela, le bord de l'ile. */
+    /** Radius where the mountain stops: beyond it, the edge of the island. */
     private static final int RIM = 154;
     private static final short[] STRATA = {b("pink_banded_stone"), b("white_banded_stone"), b("banded_stone"), b("mauve_banded_stone"), b("white_banded_stone"), b("banded_stone")};
     private static final short SANDSTONE = b("crystal_sandstone"), ABYSS = b("abyss_stone"), MAUVE = b("mauve_banded_stone");
@@ -17,7 +17,7 @@ final class CrystalMountain extends CrystalBrush {
         return Math.abs(x) > 158 || Math.abs(z) > 158 ? 0 : heights[(z + 158) * CrystalPlan.SIZE_X + x + 158];
     }
 
-    /** Milieu du canyon a cette distance. */
+    /** Middle of the canyon at this distance. */
     static double canyon(double z) {
         return 16 * Math.sin(z / 38) * clamp((z - 75) / 50);
     }
@@ -42,7 +42,7 @@ final class CrystalMountain extends CrystalBrush {
     private void column(int x, int z) {
         final double r = Math.hypot(x, z), coast = r + 9 * noise(x, z, 30, 71) + 5 * noise(x, z, 11, 72);
         final double natural = 100 + 12 * noise(x + 900, z + 300, 90, 3) + 6 * noise(x, z, 40, 4);
-        // le bord du plateau remonte autour de l'arene : elle est prise dans la roche, pas posee dessus
+        // the edge of the plateau rises around the arena: it is set in the rock, not placed on top
         final double hill = table(r + (6 * noise(x, z, 34, 9) + 3.5 * noise(x, z, 13, 10)) * clamp((r - 30) / 16),
                 0, 153, 33, 154, 39, 161, 53, 163, 60, 154, 74, 146, 92, 139, 120, 129, 140, 111, 158, 100);
         final double blend = clamp((r - 122) / 34);
@@ -51,14 +51,14 @@ final class CrystalMountain extends CrystalBrush {
         h = r < 36 ? 153 : Math.floor((h + 1.4 * noise(x, z, 20, 8)) / step) * step + (noise(x, z, 9, 31) > .5 ? 1 : 0);
         boolean path = false;
         if (z > 73) {
-            // gradins de plus en plus larges vers le haut ; le bruit deplace chaque arete, aucune ne file droit
+            // tiers wider and wider towards the top; the noise shifts each ridge, none runs straight
             final double q = Math.abs(x - canyon(z)) + 2.6 * noise(x, z, 15, 12) + 1.1 * noise(x, z, 5, 14), floor = canyonFloor(z);
             final double wall = table(q, 0, 0, 6.5, 0, 9, 4, 12, 11, 17, 21, 20, 27, 27, 40, 38, 62, 60, 110);
             path = wall < 1.5;
             h = path ? Math.min(h, floor) : Math.min(h, floor + Math.floor(wall / 4) * 4 + (noise(x, z, 8, 13) > .35 ? 1 : 0));
         }
         if (z > 52 && z <= 73 && Math.abs(x) < 60) {
-            // fond du canyon : cinq ressauts au-dessus du portail, en creux au milieu, sous le bord de l'arene
+            // end of the canyon: five ledges above the portal, hollow in the middle, under the edge of the arena
             final double back = 74 - z + 2.6 * noise(x, z, 10, 16) + 1.2 * noise(x, z, 4, 17) + Math.max(0, Math.abs(x) - 9) * .4;
             h = Math.min(natural(x, z, hill), back < 3.2 ? 94 : back < 6.2 ? 106 + (noise(x, z, 7, 18) > .2 ? 3 : 0) : back < 9.2 ? 121 : back < 12 ? 134 + (noise(x, z, 6, 19) > .1 ? 3 : 0) : back < 14.6 ? 149 : 999);
         }
@@ -82,7 +82,7 @@ final class CrystalMountain extends CrystalBrush {
         }
     }
 
-    /** Pointes de roche et cristaux qui pendent sous l'ile. */
+    /** Spikes of rock and crystals hanging under the island. */
     private void underside() {
         for (int i = 0; i < 120; i++) {
             final double a = random.nextDouble() * 2 * Math.PI, r = 118 * Math.sqrt(random.nextDouble());
@@ -100,10 +100,10 @@ final class CrystalMountain extends CrystalBrush {
         }
     }
 
-    // ------------------------------------------------------------------ cristaux du dehors
+    // ------------------------------------------------------------------ outside crystals
     private static final double[][] CROWN = {{62, .34, 39, 5.6}, {33, .55, 44, 4}, {50, .34, 40, 5.2}, {33, .55, 44, 3.8}};
 
-    /** La couronne : seize prismes geants autour de l'arene, puis une foule de petits. */
+    /** The crown: sixteen giant prisms around the arena, then a crowd of small ones. */
     void crown() {
         final short[] colors = {CYAN, MAGENTA, VIOLET, CYAN, MAGENTA, VIOLET, MAGENTA, CYAN, VIOLET, CYAN, MAGENTA, VIOLET, CYAN, MAGENTA, VIOLET, MAGENTA};
         for (int i = 0; i < 16; i++) {
@@ -118,7 +118,7 @@ final class CrystalMountain extends CrystalBrush {
         }
     }
 
-    /** Aiguilles sur les pentes, puis pousses et grappes. */
+    /** Needles on the slopes, then sprouts and clusters. */
     void slopes() {
         for (int i = 0; i < 120; i++) {
             final double a = random.nextDouble() * 2 * Math.PI, r = 62 + random.nextDouble() * 82, x = r * Math.cos(a), z = r * Math.sin(a);
@@ -129,7 +129,7 @@ final class CrystalMountain extends CrystalBrush {
             if (h == 0) {
                 continue;
             }
-            // un grand prisme et ses petits au pied : jamais un piquet seul
+            // one large prism with its small ones at the foot: never a lone stake
             final double length = 6 + 20 * Math.pow(random.nextDouble(), 2);
             final short c = COLORS[random.nextInt(3)];
             for (int k = 0; k < 3; k++) {
@@ -137,7 +137,7 @@ final class CrystalMountain extends CrystalBrush {
                 prism(x + dx, h - 4, z + dz, x + dx * 2 + (random.nextDouble() - .5) * length * .5, h + length * f, z + dz * 2 + (random.nextDouble() - .5) * length * .5, Math.max(1, length * .1 * f), c, .6, true);
             }
         }
-        for (int i = 0; i < 34; i++) { // sur les ressauts du fond du canyon
+        for (int i = 0; i < 34; i++) { // on the ledges at the end of the canyon
             final int x = random.nextInt(-30, 31), z = random.nextInt(60, 74), h = height(x, z);
             if (h > 93 && h < 152 && open(x, h + 1, z)) {
                 final double l = 4 + random.nextDouble() * 8;
@@ -152,8 +152,8 @@ final class CrystalMountain extends CrystalBrush {
         }
     }
 
-    // ------------------------------------------------------------------ canyon et portail
-    /** Chemin use, arches en ruine et lampadaires dans le canyon, puis la facade du portail. */
+    // ------------------------------------------------------------------ canyon and portal
+    /** Worn path, ruined arches and lamp posts in the canyon, then the facade of the portal. */
     void approach() {
         for (int z = 70; z <= 150; z++) {
             final double c = canyon(z);
@@ -164,7 +164,7 @@ final class CrystalMountain extends CrystalBrush {
                     plan.set(x, f, z, q > 2.4 ? TILES : hash(x, z, 5) < .1 ? b("cobbled_riftstone") : PAVING);
                     keepClear(x, f, z);
                 }
-                // demi-marche la ou le sol monte
+                // half step where the ground rises
                 if (q < 3.4 && canyonFloor(z + 1) > f && height(x, z) == f) {
                     plan.set(x, f + 1, z, SLAB);
                 }
@@ -190,7 +190,7 @@ final class CrystalMountain extends CrystalBrush {
         portal();
     }
 
-    /** Arche au-dessus du canyon, ancree dans ses deux parois ; {@code lost} : part du cintre tombee. */
+    /** Arch above the canyon, anchored in both its walls; {@code lost}: share of the arch that has fallen. */
     private void arch(int z0, double w, int rise, double lost) {
         final double c = canyon(z0);
         final int f = canyonFloor(z0);
@@ -204,7 +204,7 @@ final class CrystalMountain extends CrystalBrush {
         });
     }
 
-    /** Portail : quatre voussures en retrait dans la paroi du canyon, sous une couronne de cristaux. */
+    /** Portal: four recessed arch mouldings in the canyon wall, under a crown of crystals. */
     private void portal() {
         final int f = 70;
         around(0, f + 14, 66, 17, 17, 9, (x, y, z) -> {
@@ -213,7 +213,7 @@ final class CrystalMountain extends CrystalBrush {
             if (z < 62 || z > 73 || k < 0) {
                 return KEEP;
             }
-            for (int i = 0; i < 4; i++) { // du fond vers le dehors, chaque arc est plus grand
+            for (int i = 0; i < 4; i++) { // from the inside out, each arch is larger
                 final double w = 5.5 + i * 1.9, h = 10 + i * 2.2;
                 final int front = 65 + i * 2;
                 final double q = k > h - w ? Math.hypot(ax, k - h + w) : ax;
@@ -245,7 +245,7 @@ final class CrystalMountain extends CrystalBrush {
         }
     }
 
-    /** Le sable ne tient pas sur du vide ; une grotte ou une salle a pu s'ouvrir dessous. */
+    /** Sand does not hold over a void; a cave or a room may have opened below. */
     void settle() {
         for (int z = -158; z <= 158; z++) {
             for (int x = -158; x <= 158; x++) {

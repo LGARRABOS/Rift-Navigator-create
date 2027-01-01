@@ -41,17 +41,17 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 /**
- * La ville en relief sur la table du conseil (Luc, 31 decembre 2026) : une case = 2 x 2 blocs, monte une fois sur la carte graphique d'apres
- * {@code textures/gui/town/relief_*.png} ({@code tools/village/relief.js}). Le quartier vise s'allume, et un clic l'ouvre dans l'ecran de la ville.
+ * The town in relief on the council table (Luc, 31 December 2026): one cell = 2 x 2 blocks, uploaded once to the graphics card from {@code
+ * textures/gui/town/relief_*.png} ({@code tools/village/relief.js}). The targeted quarter lights up, and a click opens it in the town screen.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class TownTableRenderer implements BlockEntityRenderer<TownDeskEntity> {
-    /** Cases de l'image, taillee pour remplir toute la table ; son coin dans le monde ; hauteur du fond, sous les nuages. */
+    /** Cells of the image, cut to fill the whole table; its corner in the world; height of the bottom, under the clouds. */
     private static final int W = 188, H = 110, X0 = 80, Z0 = -114, GROUND = 30, SHIP_X = 268, SHIP_Z = 1;
-    /** Un bloc de la ville sur la table, a plat et en hauteur ; dessus de la table. */
+    /** One town block on the table, flat and in height; top of the table. */
     private static final float SIZE = 0.0128f, RISE = 0.0076f, TOP = 12.05f / 16;
 
-    /** Relief dessine en ce moment : hauteurs pour viser, et sa forme. */
+    /** Relief drawn right now: heights for aiming, and its shape. */
     private static byte @Nullable [] heights;
     @Nullable
     private static VertexBuffer shape;
@@ -69,7 +69,7 @@ public final class TownTableRenderer implements BlockEntityRenderer<TownDeskEnti
         event.registerBlockEntityRenderer(TownContent.DESK_ENTITY.get(), TownTableRenderer::new);
     }
 
-    /** Quartier vise sur la table a l'instant, ou {@code null}. */
+    /** Quarter currently targeted on the table, or {@code null}. */
     @Nullable
     public static String aimed() {
         return Util.getMillis() - aimedAt < 1500 ? aimed : null;
@@ -87,7 +87,8 @@ public final class TownTableRenderer implements BlockEntityRenderer<TownDeskEnti
         final Minecraft mc = Minecraft.getInstance();
         final Direction facing = desk.getBlockState().getValue(TownDesk.FACING);
         pose.pushPose();
-        // repere de qui se tient devant la table : x a droite (l'est de la ville), z vers lui (le sud)
+        // coordinates of someone standing in front of the table: x to the right (the town's east), z towards them (the
+        // south)
         pose.translate(0.5 - facing.getStepX(), TOP, 0.5 - facing.getStepZ());
         pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
         final float glow = LightTexture.getBrightness(mc.level.dimensionType(), Math.max(LightTexture.block(light), LightTexture.sky(light) - 4)), lit = 0.5f + 0.5f * glow;
@@ -156,12 +157,12 @@ public final class TownTableRenderer implements BlockEntityRenderer<TownDeskEnti
         return Math.max(0, high(x, z) - GROUND) * RISE;
     }
 
-    /** Hauteur de l'embleme : ceux que le dirigeable cacherait montent au bout d'une tige. */
+    /** Height of the emblem: those the airship would hide rise on top of a stem. */
     private static float pin(Districts.District one) {
         return one.heart.getZ() < -30 && one.heart.getX() < 330 ? 0.69f : height(one.heart.getX(), one.heart.getZ()) + 0.2f;
     }
 
-    /** Suit le regard jusqu'a un embleme, sinon jusqu'au relief. */
+    /** Follows the look to an emblem, otherwise to the relief. */
     @Nullable
     private static String aim(Minecraft mc, Vec3 centre, Direction facing, float partial) {
         if (mc.player == null || mc.screen != null) {
@@ -236,13 +237,13 @@ public final class TownTableRenderer implements BlockEntityRenderer<TownDeskEnti
             final double x = edge.x + 0.5 + out.getStepX() * 0.5, z = edge.z + 0.5 + out.getStepZ() * 0.5, ax = along.getStepX() * 0.5, az = along.getStepZ() * 0.5;
             final float y = height(edge.x, edge.z);
             for (int side = -1; side < 2; side += 2) {
-                // des deux cotes
+                // from both sides
                 DistrictLights.quad(pose.last().pose(), glow, x(x - ax * side), z(z - az * side), x(x + ax * side), z(z + az * side), y, y + 0.09, one.color, 0.4f, 0.05f);
             }
         }
     }
 
-    // ------------------------------------------------------------------ montage
+    // ------------------------------------------------------------------ assembly
 
     private record Relief(byte[] high, int[] rgb) {
     }
@@ -313,7 +314,7 @@ public final class TownTableRenderer implements BlockEntityRenderer<TownDeskEnti
                 }
                 final int c = r.rgb[j * W + i];
                 final float x0 = (i * 2 - W) * SIZE, x1 = x0 + 2 * SIZE, z0 = (j * 2 - H) * SIZE, z1 = z0 + 2 * SIZE;
-                // le nord-ouest au jour, un pied de mur dans l'ombre du voisin
+                // the north-west in daylight, the foot of a wall in its neighbour's shadow
                 final float shade = 1.02f + Mth.clamp((y - Math.max(at(r, i - 1, j), at(r, i, j - 1))) * 1.2f, -0.28f, 0.1f);
                 quad(b, c, shade, x0, y, z0, x0, y, z1, x1, y, z1, x1, y, z0);
                 final float n = at(r, i, j - 1), s = at(r, i, j + 1), w = at(r, i - 1, j), e = at(r, i + 1, j);

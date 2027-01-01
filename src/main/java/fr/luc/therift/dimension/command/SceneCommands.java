@@ -19,9 +19,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code /rift scene <nom>} : revoir une cinematique. {@code guardian} et {@code victory} remettent le combat du donjon le plus proche a
- * zero, {@code machine} place devant le levier, {@code arrival} amene sur l'aire, {@code crossing} se rejoue au prochain saut en vaisseau.
- * Le naufrage se joue a chaque fois ({@code /rift wreck force}).
+ * {@code /rift scene <name>}: see a cinematic again. {@code guardian} and {@code victory} reset the fight of the nearest dungeon, {@code
+ * machine} places you in front of the lever, {@code arrival} takes you to the landing area, {@code crossing} plays again at the next ship
+ * jump. The shipwreck plays every time ({@code /rift wreck force}).
  */
 final class SceneCommands {
     private SceneCommands() {

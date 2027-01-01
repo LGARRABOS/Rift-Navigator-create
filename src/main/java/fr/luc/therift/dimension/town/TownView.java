@@ -19,10 +19,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** L'ecran de la ville, vu du serveur : ce qu'il montre, a qui, et ce qu'on y decide. */
+/** The town screen, as seen by the server: what it shows, to whom, and what is decided there. */
 public final class TownView {
     private static final Set<UUID> OPEN = new HashSet<>();
-    /** Ceux qui l'ont ouvert a l'entrepot : eux seuls peuvent y reprendre des objets. */
+    /** Those who opened it at the warehouse: they alone can take items back there. */
     private static final Set<UUID> TAKING = new HashSet<>();
 
     private TownView() {
@@ -37,7 +37,9 @@ public final class TownView {
         OPEN.remove(player);
     }
 
-    /** Au registre de l'entrepot, ou sur une pile : un clic avec de quoi remplir la reserve le depose, sinon l'ecran s'ouvre. */
+    /**
+     * At the warehouse ledger, or on a pile: a click with something for the reserve deposits it, otherwise the screen opens.
+     */
     public static void openStore(ServerPlayer player, ItemStack stack) {
         if (TownDesk.store(player, player.blockPosition(), stack)) {
             return;
@@ -57,7 +59,7 @@ public final class TownView {
             return;
         }
         OPEN.add(player.getUUID());
-        // la boussole n'a plus besoin de mener a la table
+        // the compass no longer needs to lead to the table
         if (data.read.putIfAbsent(player.getUUID(), 0) == null) {
             data.setDirty();
         }
@@ -69,7 +71,7 @@ public final class TownView {
         level.players().stream().filter(p -> OPEN.contains(p.getUUID())).forEach(p -> send(p, data, false));
     }
 
-    /** Un joueur a choisi quelque chose a l'ecran. */
+    /** A player has chosen something on the screen. */
     public static void receive(ServerPlayer player, TownActionPayload action) {
         if (!OPEN.contains(player.getUUID()) || player.isSpectator()) {
             return;
@@ -100,7 +102,7 @@ public final class TownView {
             case "store" -> {
                 for (Resource resource : Resource.values()) {
                     if (resource.id().equals(action.who())) {
-                        // la barre d'objets reste au joueur
+                        // the hotbar stays with the player
                         for (int i = 9; i < 36; i++) {
                             final ItemStack stack = player.getInventory().getItem(i);
                             Town.deposit(data, resource, stack);
@@ -124,7 +126,7 @@ public final class TownView {
         send(player, data, false);
     }
 
-    /** Encore devant l'entrepot, et il n'est ni attaque ni pris. */
+    /** Still in front of the warehouse, and it is neither attacked nor captured. */
     private static boolean takes(ServerPlayer player) {
         final Quarter quarter = Quarter.byId(Town.WAREHOUSE);
         return TAKING.contains(player.getUUID()) && quarter != null && quarter.area().inflate(8).contains(player.position()) && Town.isRebuilt(player.serverLevel(), Town.WAREHOUSE)
@@ -184,7 +186,7 @@ public final class TownView {
                 data.shortage, Town.beds(data).size() + 1, sites, people, pages, Math.min(data.journal.size(), data.pages - data.read.getOrDefault(player.getUUID(), 0))));
     }
 
-    /** Secondes de chantier faites en une seconde, en moyenne sur la journee. */
+    /** Seconds of construction done in one second, on average over the day. */
     private static double pace(ServerLevel level, TownData data) {
         return Town.speed(data, folk -> Residents.activity(level, data, folk) == Activity.WORK);
     }

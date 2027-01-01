@@ -1,650 +1,650 @@
-# The Rift — plan de conception
+# The Rift — design plan
 
-[← Sommaire](README.md)
+[← Contents](README.md)
 
-> **État : document de référence du gameplay, tenu à jour.** Copie du 27 décembre 2026.
+> **State: reference document for the gameplay, kept up to date.** Copy of 27 December 2026.
 >
-> Il s'est écrit au fil du projet : les passages « Réalisé », « Mise à jour » et « Changement » corrigent ce qui les précède. En cas de doute, le plus récent l'emporte, puis [CLAUDE.md](../../CLAUDE.md), puis le code. Points dépassés à connaître :
+> It was written along with the project: the passages "Done", "Update" and "Change" correct what comes before them. When in doubt, the most recent one wins, then [CLAUDE.md](../../CLAUDE.md), then the code. Outdated points to know:
 >
-> - **Noms** : `riftnavigator` et `fr.<toi>.riftnavigator` sont devenus `therift` et `fr.luc.therift`. La config est `config/therift-server.toml`.
-> - **Sous-espace** : la dimension de transit a été retirée le 19 décembre 2026. Le saut est direct, caché par un vortex à l'écran.
-> - **Packages** : la liste de la section « Architecture technique » est celle du départ. Le code est maintenant séparé en `dimension`, `navigation` et `create`.
-> - **Dépendances** : les versions actuelles sont NeoForge 21.1.247, Create 6.0.10, Aeronautics 1.3.3, Sable 2.0.6 et Dimensional Sable 1.1.0.
-> - **Ancre connecteur** : le Docking Connector de Simulated est remplacé par notre connecteur de faille.
-> - **Publication** : seulement sur CurseForge. Rien n'est publié à ce jour.
-> - **Donjon de la forêt** : plus de pièces ni de batteries, mais des leviers, des sources et des conduits. Une énigme ratée coûte 10 % de vie rendue au Gardien. La bibliothèque est derrière l'arène, l'atelier est dans la bibliothèque et non dans les prisons. La [soluce](06-donjon-foret-soluce.md) décrit l'état actuel.
-> - **Village** : la colonie est devenue un village abandonné dans la carcasse d'un dirigeable géant, sur quatre étages autour d'une tour.
+> - **Names**: `riftnavigator` and `fr.<toi>.riftnavigator` became `therift` and `fr.luc.therift`. The config is `config/therift-server.toml`.
+> - **Subspace**: the transit dimension was removed on 19 December 2026. The jump is direct, hidden by a vortex on the screen.
+> - **Packages**: the list in the "Technical architecture" section is the one from the start. The code is now split into `dimension`, `navigation` and `create`.
+> - **Dependencies**: the current versions are NeoForge 21.1.247, Create 6.0.10, Aeronautics 1.3.3, Sable 2.0.6 and Dimensional Sable 1.1.0.
+> - **Connector anchor**: Simulated's Docking Connector is replaced by our rift connector.
+> - **Publication**: on CurseForge only. Nothing is published to this day.
+> - **Forest dungeon**: no more parts nor batteries, but levers, sources and conduits. A failed puzzle gives 10% health back to the Guardian. The library is behind the arena, the workshop is in the library and not in the prisons. The [walkthrough](06-donjon-foret-soluce.md) describes the current state.
+> - **Village**: the colony became an abandoned village in the carcass of a giant airship, on four storeys around a tower.
 
-5 déc. 2026 · Luc
+5 Dec. 2026 · Luc
 
-**Nom du mod.** Le mod s’appelle **The Rift** depuis le 20 décembre 2026 (ex-« Create: Rift Navigator », demande de Luc, pour un nom plus global) : identifiant `therift`, package `fr.luc.therift`. Le code est séparé en deux parties : la **dimension** (`fr.luc.therift.dimension` : terrain, bois, cristaux, flore, déco, île de crash, créatures) et la **navigation** (`fr.luc.therift.navigation` : dirigeables, ancres, générateur, sauts, failles). La dimension ne dépend ni de Create: Aeronautics ni de Sable. Pour l’instant un seul mod combine les deux ; plus tard, Luc publiera aussi une version avec la dimension seule et un autre moyen d’y accéder.
+**Name of the mod.** The mod has been called **The Rift** since 20 December 2026 (formerly "Create: Rift Navigator", asked by Luc, for a more global name): identifier `therift`, package `fr.luc.therift`. The code is split into two parts: the **dimension** (`fr.luc.therift.dimension`: terrain, woods, crystals, flora, deco, crash island, creatures) and the **navigation** (`fr.luc.therift.navigation`: airships, anchors, generator, jumps, rifts). The dimension depends neither on Create: Aeronautics nor on Sable. For now a single mod combines both; later, Luc will also publish a version with the dimension alone and another way to get there.
 
-## Concept et boucle de jeu
+## Concept and game loop
 
-The Rift repose sur deux machines. L'**ancre dimensionnelle**, posée au sol, marque une destination. Le **générateur de faille**, installé sur un dirigeable Create: Aeronautics, ouvre un portail vers les ancres qu'il connaît. Le vaisseau traverse la faille et ressort par un portail d'arrivée ouvert au-dessus de l'ancre.
+The Rift rests on two machines. The **dimensional anchor**, placed on the ground, marks a destination. The **rift generator**, installed on a Create: Aeronautics airship, opens a portal to the anchors it knows. The ship goes through the rift and comes out of an arrival portal opened above the anchor.
 
-La boucle de jeu en six temps :
+The game loop in six steps:
 
-1. **Repérer** : avec l'ancre en main, scanner l'emplacement. Un aperçu fantôme montre le portail d'arrivée à la hauteur prévue (100 blocs par défaut), avec des voyants verts ou rouges.
-2. **Poser** : placer l'ancre, la nommer, régler sa hauteur d'ouverture et son accès (publique ou réservée à certains vaisseaux).
-3. **Lier** : graver une clé d'ancre sur l'ancre, puis l'insérer une fois dans le générateur du vaisseau. L'ancre apparaît alors sur son radar.
-4. **Alimenter** : charger le générateur en cellules d'énergie, fabriquées à partir d'un minerai de l'End ; elles paient la distance. Préparer assez de force de rotation, stockée dans des volants d'inertie, qui paie la charge.
-5. **Charger** : choisir l'ancre sur le radar et lancer. Le générateur aspire une grande quantité de rotation pendant quelques secondes.
-6. **Traverser** : une faille s'ouvre devant la proue et un portail d'arrivée au-dessus de l'ancre. Le vaisseau, ses passagers assis et les objets passent ; tout être vivant resté debout est tué par la faille.
+1. **Scout**: with the anchor in hand, scan the spot. A ghost preview shows the arrival portal at the planned height (100 blocks by default), with green or red indicators.
+2. **Place**: place the anchor, name it, set its opening height and its access (public or reserved for some ships).
+3. **Link**: engrave an anchor key on the anchor, then insert it once into the ship's generator. The anchor then appears on its radar.
+4. **Supply**: load the generator with energy cells, made from an End ore; they pay for the distance. Prepare enough rotational force, stored in flywheels, which pays for the charge.
+5. **Charge**: choose the anchor on the radar and launch. The generator draws a large amount of rotation for a few seconds.
+6. **Cross**: a rift opens in front of the bow and an arrival portal above the anchor. The ship, its seated passengers and the items go through; any living being left standing is killed by the rift.
 
-Ce qui distingue le mod des addons existants :
+What sets the mod apart from existing addons:
 
-- Les destinations forment un **réseau d'ancres** que l'on construit, partage avec des clés ou réserve à ses vaisseaux.
-- L'entrée est un **vrai portail visible** que l'on traverse en pilotant, et l'arrivée se fait en plein ciel, loin du sol.
-- La charge demande une **logistique de rotation** : il faut stocker de la force à l'avance, dans l'esprit des machines Create.
+- The destinations form a **network of anchors** that you build, share with keys or reserve for your ships.
+- The entrance is a **real visible portal** that you cross while piloting, and the arrival happens in the open sky, far from the ground.
+- The charge requires **rotation logistics**: you have to store force in advance, in the spirit of Create machines.
 
-## Contenu du mod
+## Content of the mod
 
-Le mod compte neuf blocs, quatre objets, un minerai et deux entités. Le générateur et l'émetteur se posent sur le vaisseau, les ancres et le chargeur au sol ; les volants fonctionnent partout.
+The mod has nine blocks, four items, one ore and two entities. The generator and the emitter are placed on the ship, the anchors and the charger on the ground; the flywheels work everywhere.
 
-| Élément | Identifiant | Type | Rôle |
+| Element | Identifier | Type | Role |
 | --- | --- | --- | --- |
-| Générateur de faille | `rift_generator` | Bloc avec interface | Sur le vaisseau, un seul par vaisseau : le moteur du saut. Logements de cellules d'énergie et entrée de rotation (deux faces à engrenage, axe réglable à la clé de Create). Depuis le 6 décembre 2026, la navigation est sur un bloc séparé, la console de navigation (rift_console, une par vaisseau) : radar des ancres connues, apprentissage des clés, lancement du saut ; c'est elle qui porte l'identifiant du vaisseau. Les deux blocs peuvent être n'importe où à bord. |
-| Émetteur de faille | `rift_emitter` | Bloc orientable | Posé à la proue, face vers l'avant. Il fixe le point et l'axe d'ouverture de la faille. Obligatoire. |
-| Ancre dimensionnelle, tier 1 | `dimensional_anchor` | Bloc avec interface | Destination visible et atteignable seulement depuis sa propre dimension. Portail d'arrivée moyen, jusqu'à 15 × 15 blocs à l'écran. |
-| Ancre dimensionnelle, tier 2 | `dimensional_anchor_t2` | Bloc avec interface | Destination visible depuis toutes les dimensions autorisées. Grand portail d'arrivée, jusqu'à 41 × 41 blocs à l'écran. |
-| Ancre de vaisseau-mère | mothership_anchor | Bloc avec interface, fin de jeu | Ancre posée sur un vaisseau. Le portail d'arrivée s'ouvre au-dessus du vaisseau-mère, là où il se trouve au moment du saut, même s'il est en vol. Visible depuis toutes les dimensions, grand portail comme le tier 2. Fabrication très difficile. |
-| Ancre connecteur | `connector_anchor` | Bloc orientable avec interface, tier à part | Ancre et connecteur à la fois, au sol ou sur un vaisseau-mère. Le vaisseau arrive aligné sur son Docking Connector et reste amarré, objets et fluides compris. Visible depuis toutes les dimensions. Saut refusé si l'ancre est occupée. |
-| Palier de volant | `flywheel_bearing` | Bloc cinétique | Centre d'un volant d'inertie. Il stocke le surplus de rotation et le rend pendant la charge. |
-| Masse de volant | `flywheel_mass` | Bloc | Se fixe en disque autour du palier. Chaque masse ajoute de la capacité de stockage et de la puissance de sortie. |
-| Chargeur de cellules | `cell_charger` | Machine cinétique | Recharge les cellules vidées en consommant de la poussière de faille et de la rotation. Accepte entonnoirs et tapis roulants pour l'automatisation. |
-| Minerai de faille | `rift_ore` | Minerai | Filons assez courants dans la pierre de l'End, sur les îles extérieures seulement : aucun sur l’île du dragon (décision de Luc, 23 décembre 2026). Donne des fragments de faille bruts. Ce n'est pas un carburant : il sert à fabriquer et à recharger les cellules. |
-| Fragment de faille brut | `raw_rift` | Objet | Ressource brute, à transformer avec les machines Create. |
-| Cellule d'énergie de faille | `rift_cell` | Objet (carburant) | Le carburant du générateur, 8 unités de charge. Chaque saut vide les cellules utilisées ; elles repassent alors par le chargeur. Fabrication longue et coûteuse. |
-| Cellule d'énergie renforcée | `rift_cell_reinforced` | Objet (carburant) | Version de fin de jeu, 32 unités de charge, pour les longs sauts des gros vaisseaux. Se recharge aussi au chargeur. |
-| Clé d'ancre | `anchor_key` | Objet | Vierge, elle se grave sur une ancre et garde son identifiant. Insérée dans un générateur, elle lui apprend l'ancre, puis ressort. Elle se copie et se donne. |
-| Faille d'entrée | `rift_portal` | Entité | Portail ouvert devant la proue. Il détecte et déplace ce qui le traverse. |
-| Faille d'arrivée | `rift_exit` | Entité | Portail ouvert au-dessus de l'ancre, à la hauteur réglée, qui se referme après l'arrivée. |
+| Rift generator | `rift_generator` | Block with a screen | On the ship, a single one per ship: the engine of the jump. Slots for energy cells and rotation input (two gear faces, axis adjustable with Create's wrench). Since 6 December 2026, the navigation is on a separate block, the navigation console (rift_console, one per ship): radar of the known anchors, learning of the keys, launching of the jump; it is the one that carries the ship's identifier. Both blocks can be anywhere on board. |
+| Rift emitter | `rift_emitter` | Orientable block | Placed at the bow, facing forward. It sets the point and the axis where the rift opens. Mandatory. |
+| Dimensional anchor, tier 1 | `dimensional_anchor` | Block with a screen | Destination visible and reachable only from its own dimension. Medium arrival portal, up to 15 × 15 blocks on screen. |
+| Dimensional anchor, tier 2 | `dimensional_anchor_t2` | Block with a screen | Destination visible from all the allowed dimensions. Large arrival portal, up to 41 × 41 blocks on screen. |
+| Mothership anchor | mothership_anchor | Block with a screen, end game | Anchor placed on a ship. The arrival portal opens above the mothership, wherever it is at the moment of the jump, even in flight. Visible from all dimensions, large portal like tier 2. Very hard to craft. |
+| Connector anchor | `connector_anchor` | Orientable block with a screen, tier of its own | Anchor and connector at once, on the ground or on a mothership. The ship arrives aligned on its Docking Connector and stays docked, items and fluids included. Visible from all dimensions. Jump refused if the anchor is occupied. |
+| Flywheel bearing | `flywheel_bearing` | Kinetic block | Centre of a flywheel. It stores the surplus of rotation and gives it back during the charge. |
+| Flywheel mass | `flywheel_mass` | Block | Attached in a disc around the bearing. Each mass adds storage capacity and output power. |
+| Cell charger | `cell_charger` | Kinetic machine | Recharges the emptied cells by consuming rift dust and rotation. Accepts hoppers and conveyor belts for automation. |
+| Rift ore | `rift_ore` | Ore | Fairly common veins in End stone, on the outer islands only: none on the dragon's island (Luc's decision, 23 December 2026). Gives raw rift shards. It is not a fuel: it serves to craft and recharge the cells. |
+| Raw rift shard | `raw_rift` | Item | Raw resource, to be processed with Create machines. |
+| Rift energy cell | `rift_cell` | Item (fuel) | The generator's fuel, 8 charge units. Each jump empties the cells used; they then go back through the charger. Long and expensive to craft. |
+| Reinforced energy cell | `rift_cell_reinforced` | Item (fuel) | End-game version, 32 charge units, for the long jumps of large ships. Also recharged at the charger. |
+| Anchor key | `anchor_key` | Item | Blank, it is engraved on an anchor and keeps its identifier. Inserted into a generator, it teaches it the anchor, then comes out again. It can be copied and given away. |
+| Entry rift | `rift_portal` | Entity | Portal opened in front of the bow. It detects and moves what goes through it. |
+| Arrival rift | `rift_exit` | Entity | Portal opened above the anchor, at the chosen height, which closes after the arrival. |
 
-**Aspect des failles** (refait le 27 décembre 2026, choix de Luc). Une faille est une déchirure haute et verticale, orientée face au vaisseau. Le ciel se fissure comme une vitre devant la proue, des morceaux se détachent et flottent, puis la toile se déchire et laisse voir l’autre monde : les îles de The Rift ou, depuis The Rift, le monde normal. À la fermeture, des fils la recousent. La faille d'arrivée s'ouvre en même temps dans le ciel, au-dessus de l'ancre, et laisse sortir le vaisseau dans un souffle de particules.
+**Look of the rifts** (redone on 27 December 2026, Luc's choice). A rift is a tall vertical tear, facing the ship. The sky cracks like a window in front of the bow, pieces come off and float, then the canvas tears and reveals the other world: the islands of The Rift or, from The Rift, the normal world. On closing, threads sew it back up. The arrival rift opens at the same time in the sky, above the anchor, and lets the ship out in a blast of particles.
 
-**La taille est purement visuelle.** Elle suit la section du vaisseau vue de face, plus une marge de deux blocs, plafonnée par le tier de l'ancre visée. Dès qu'une partie du vaisseau touche le plan de la faille, tout le vaisseau passe, même s'il déborde du portail. Les failles sont des entités et non des blocs : elles apparaissent devant un vaisseau en mouvement, dans n'importe quelle orientation, sans rien casser.
+**The size is purely visual.** It follows the ship's cross-section seen from the front, plus a margin of two blocks, capped by the tier of the target anchor. As soon as a part of the ship touches the plane of the rift, the whole ship goes through, even if it sticks out of the portal. The rifts are entities and not blocks: they appear in front of a moving ship, in any orientation, without breaking anything.
 
-## Blocs décoratifs
+## Decorative blocks
 
-La gamme décorative compte 30 blocs en trois familles, dans le style des machines : laiton des boîtiers de Create, cristal de faille violet, lueurs violettes. Validée par Luc le 8 décembre 2026 sur rendus, elle est rangée dans l'onglet créatif « Rift Navigator », après les machines.
+The decorative range has 30 blocks in three families, in the style of the machines: brass of Create's casings, purple rift crystal, purple glows. Approved by Luc on 8 December 2026 on renders, it is placed in the creative tab "Rift Navigator", after the machines.
 
-| Famille | Blocs de base | Déclinaisons | Lumière | Recette de base |
+| Family | Base blocks | Variants | Light | Base recipe |
 | --- | --- | --- | --- | --- |
-| Pierre de faille (ardoise violet sombre) | pierre de faille, polie, briques, petites briques | dalle, escaliers, muret (pas de muret pour la polie) | aucune | 8 pierres des abîmes taillées + 1 poussière de faille = 8 |
-| Pierre de faille, pièces d'ornement | pierre gravée (rune), pilier orientable, briques veinées | aucune | 4 (rune et veines) | dalles polies, pierre polie, briques + poussière |
-| Laiton | tôles de coque rivetées, laiton gravé, pilier de laiton à cristal, grille ajourée | dalle et escaliers (tôles), dalle (grille) | 4 (gravé), 6 (pilier) | 4 plaques de laiton = 4 tôles |
-| Cristal et lumière | bloc de cristal de faille (reflet animé), verre de faille, lampe de faille, lanterne de faille | vitre de faille | 10 (bloc), 15 (lampe allumée par redstone), 12 (lanterne posée ou suspendue) | 4 poussières de faille = 1 bloc ; pépites de laiton + verre + poussière |
+| Riftstone (dark purple slate) | riftstone, polished, bricks, small bricks | slab, stairs, wall (no wall for the polished one) | none | 8 cobbled deepslate + 1 rift dust = 8 |
+| Riftstone, ornamental pieces | chiseled stone (rune), orientable pillar, veined bricks | none | 4 (rune and veins) | polished slabs, polished stone, bricks + dust |
+| Brass | riveted hull plates, engraved brass, brass pillar with crystal, openwork grate | slab and stairs (plates), slab (grate) | 4 (engraved), 6 (pillar) | 4 brass sheets = 4 plates |
+| Crystal and light | rift crystal block (animated reflection), rift glass, rift lamp, rift lantern | rift glass pane | 10 (block), 15 (lamp lit by redstone), 12 (lantern placed or hanging) | 4 rift dusts = 1 block; brass nuggets + glass + dust |
 
-Toutes les pierres se taillent aussi au tailleur de pierre. Le verre et la vitre se cassent sans outil et se récupèrent toujours ; le reste demande une pioche.
+All the stones can also be cut at the stonecutter. The glass and the pane break without a tool and are always recovered; the rest requires a pickaxe.
 
-## Ancres, clés et radar
+## Anchors, keys and radar
 
-Un vaisseau ne peut sauter que vers une ancre qu'il connaît, et seulement si l'ancre l'autorise. Tout passe par trois interfaces : le scan de l'objet ancre, l'écran de l'ancre et le radar du générateur.
+A ship can only jump to an anchor it knows, and only if the anchor allows it. Everything goes through three interfaces: the scan of the anchor item, the screen of the anchor and the radar of the generator.
 
-**Scan avant la pose**
+**Scan before placing**
 
-Accroupi, clic droit avec l'ancre en main sur le bloc visé. Le jeu affiche pendant 10 secondes le contour fantôme du portail d'arrivée, à la hauteur par défaut, et quatre voyants :
+Crouching, right click with the anchor in hand on the target block. For 10 seconds the game shows the ghost outline of the arrival portal, at the default height, and four indicators:
 
-- **Espace libre** : un volume d'air de la taille maximale du portail du tier, sur 32 blocs de profondeur.
-- **Plafond et limites** : ni bedrock (plafond du Nether à Y 127), ni hauteur maximale du monde dépassée.
-- **Ancres voisines** : aucune autre ancre à moins de 64 blocs, pour que deux portails d'arrivée ne se chevauchent pas.
-- **Chunk** : la zone est chargeable et existe déjà.
+- **Free space**: a volume of air of the maximum size of the tier's portal, over 32 blocks of depth.
+- **Ceiling and limits**: neither bedrock (ceiling of the Nether at Y 127), nor the maximum height of the world exceeded.
+- **Neighbouring anchors**: no other anchor less than 64 blocks away, so that two arrival portals do not overlap.
+- **Chunk**: the area can be loaded and already exists.
 
-*Réalisé au jalon 2 (6 décembre 2026) :* le volume contrôlé fait le côté du portail du tier (15 ou 41 blocs) sur 32 blocs de haut, centré au point d'ouverture. Le plan d'ouverture, le trait depuis l'ancre et le bloc gênant sont dessinés. Les voyants s'affichent en haut à gauche de l'écran. Le voyant « Plafond et limites » couvre aussi la dimension autorisée et le cas d'un vaisseau.
+*Done at milestone 2 (6 December 2026):* the checked volume has the side of the tier's portal (15 or 41 blocks) over 32 blocks of height, centred on the opening point. The opening plane, the line from the anchor and the block in the way are drawn. The indicators are shown at the top left of the screen. The "Ceiling and limits" indicator also covers the allowed dimension and the case of a ship.
 
-**Écran de l'ancre**
+**Screen of the anchor**
 
-- Nom libre et identifiant unique affiché en lecture seule, par exemple `RFT-7K2Q`.
-- Hauteur d'ouverture réglable de 20 à 150 blocs au-dessus de l'ancre, 100 par défaut. Le scan se relance à chaque changement.
-- Gravure : clic droit sur l'ancre avec une clé vierge en main. Pour une ancre privée, seul le propriétaire peut graver une clé.
-- Accès : **Public** (tout vaisseau qui a la clé) ou **Vaisseaux autorisés**. En mode privé, la liste montre chaque vaisseau qui a appris l'ancre, avec son nom et l'identifiant de son générateur. Le propriétaire coche ceux qui peuvent venir ; un nouveau vaisseau apparaît « en attente ».
-- L'ancre appartient à l'équipe du joueur qui l'a posée, si un mod d'équipes est installé (FTB Teams, Open Parties and Claims), sinon à ce joueur seul. Seuls les membres de l'équipe modifient les réglages ou cassent le bloc, et les vaisseaux de l'équipe sont autorisés d'office.
+- Free name and unique identifier shown read-only, for example `RFT-7K2Q`.
+- Opening height adjustable from 20 to 150 blocks above the anchor, 100 by default. The scan runs again at each change.
+- Engraving: right click on the anchor with a blank key in hand. For a private anchor, only the owner can engrave a key.
+- Access: **Public** (any ship that has the key) or **Allowed ships**. In private mode, the list shows each ship that has learned the anchor, with its name and the identifier of its generator. The owner ticks those that may come; a new ship appears as "pending".
+- The anchor belongs to the team of the player who placed it, if a team mod is installed (FTB Teams, Open Parties and Claims), otherwise to that player alone. Only the members of the team change the settings or break the block, and the team's ships are allowed automatically.
 
-**Alerte d'arrivée**
+**Arrival alert**
 
-Dès qu'un vaisseau lance une charge vers une ancre, l'ancre prévient les alentours :
+As soon as a ship starts a charge towards an anchor, the anchor warns the surroundings:
 
-- une sirène grave sonne, audible à 64 blocs, et monte en intensité jusqu'à l'ouverture ;
-- les joueurs à moins de 64 blocs reçoivent un message « Arrivée du vaisseau \[nom\] dans 10 s » ;
-- une colonne de particules monte de l'ancre jusqu'au point d'ouverture du portail.
+- a low siren sounds, audible at 64 blocks, and grows in intensity until the opening;
+- the players less than 64 blocks away receive a message "Arrival of the ship \[name\] in 10 s";
+- a column of particles rises from the anchor to the opening point of the portal.
 
-*Réalisé au jalon 2 :* l'alerte sonne et se met à jour chaque seconde pendant toute la charge. Le message s'affiche au-dessus de la barre d'objets avec la durée restante estimée, ou « en pause » si le générateur ne tourne plus.
+*Done at milestone 2:* the alert sounds and is updated every second during the whole charge. The message is shown above the hotbar with the estimated time left, or "paused" if the generator no longer turns.
 
-**Ancre de vaisseau-mère**
+**Mothership anchor**
 
-Cette ancre de fin de jeu se pose sur un dirigeable. Le serveur met sa position à jour quand le vaisseau bouge. Au moment du saut, le portail d'arrivée s'ouvre au-dessus du vaisseau-mère, à la hauteur réglée, et suit son déplacement pendant les secondes d'ouverture. Si le vaisseau-mère est déchargé ou désassemblé, l'ancre apparaît grisée sur les radars.
+This end-game anchor is placed on an airship. The server updates its position when the ship moves. At the moment of the jump, the arrival portal opens above the mothership, at the chosen height, and follows its movement during the seconds of the opening. If the mothership is unloaded or disassembled, the anchor appears greyed out on the radars.
 
-**Ancre connecteur (demande de Luc, 6 décembre 2026, jalon 4)**
+**Connector anchor (asked by Luc, 6 December 2026, milestone 4)**
 
-Une ancre qui gare le vaisseau dès son arrivée, sur le modèle du Docking Connector de Create Simulated : deux connecteurs alignés se verrouillent en une liaison rigide, chaque côté reste indépendant, objets et fluides passent dans les deux sens, et il suffit de rétracter un des deux connecteurs pour se détacher. Ici, l'alignement n'est plus fait au pilotage : il est calculé au moment du saut.
+An anchor that parks the ship as soon as it arrives, modelled on Create Simulated's Docking Connector: two aligned connectors lock into a rigid link, each side stays independent, items and fluids pass in both directions, and retracting one of the two connectors is enough to detach. Here, the alignment is no longer done by piloting: it is computed at the moment of the jump.
 
-- Côté sol, l'ancre connecteur est un bloc orientable (6 faces) qui sert à la fois d'ancre (code RFT, clé, accès, comme les autres) et de connecteur.
-- Côté vaisseau, on reprend le Docking Connector de Simulated, sans bloc à nous, désigné comme « connecteur de saut » (proposition : celui qui est à moins de N blocs de la console, ou choisi dans l'écran de la console).
-- Au saut, le vaisseau n'arrive plus à ancre + hauteur : il est placé et tourné pour que son connecteur soit face à celui de l'ancre, à la bonne distance, puis la liaison est verrouillée tout de suite. Le vaisseau est garé, sans manœuvre.
-- Vérifications en plus : le vaisseau a un connecteur compatible, le volume que le vaisseau occupera une fois garé est libre, et l'ancre n'a pas déjà un vaisseau amarré (sinon, saut refusé avec la raison sur le radar).
-- Départ : rétracter un des deux connecteurs, ou lancer un saut, ce qui détache automatiquement le vaisseau.
-- Sur un vaisseau-mère : l'ancre suit le vaisseau comme l'ancre de vaisseau-mère (position mise à jour par le serveur, grisée si le vaisseau est déchargé ou désassemblé). Le placement à l'arrivée est calculé dans le repère du vaisseau-mère et relu au dernier tick avant le saut ; une fois verrouillé, le vaisseau amarré suit le vaisseau-mère par la liaison.
+- On the ground side, the connector anchor is an orientable block (6 faces) that serves both as an anchor (RFT code, key, access, like the others) and as a connector.
+- On the ship side, we take Simulated's Docking Connector, without a block of our own, designated as the "jump connector" (proposal: the one less than N blocks from the console, or chosen in the console's screen).
+- At the jump, the ship no longer arrives at anchor + height: it is placed and turned so that its connector faces the anchor's one, at the right distance, then the link is locked at once. The ship is parked, without a manoeuvre.
+- Extra checks: the ship has a compatible connector, the volume the ship will occupy once parked is free, and the anchor does not already have a docked ship (otherwise, jump refused with the reason on the radar).
+- Departure: retract one of the two connectors, or launch a jump, which detaches the ship automatically.
+- On a mothership: the anchor follows the ship like the mothership anchor (position updated by the server, greyed out if the ship is unloaded or disassembled). The placement at the arrival is computed in the mothership's frame and read again on the last tick before the jump; once locked, the docked ship follows the mothership through the link.
 
-Questions ouvertes, à trancher avec Luc avant de coder :
+Open questions, to be settled with Luc before coding:
 
-1. Décidé : côté vaisseau, on reprend le Docking Connector de Simulated.
-2. Décidé : l'ancre connecteur se pose au sol et sur un vaisseau-mère, les deux dès le jalon 4.
-3. Décidé : objets et fluides passent par la liaison, dans les deux sens, comme avec le Docking Connector.
-4. Décidé : tier à part, avec sa propre portée, son coût et sa recette. Valeurs proposées, à valider en jeu : visible depuis toutes les dimensions autorisées comme le tier 2 ; saut 25 % plus cher en cellules (alignement et verrouillage), cumulé avec le ×1,5 d'un changement de dimension ; fabrication par assemblage séquencé en 2 passes sur une ancre tier 2.
-5. Décidé : jalon 4, avec l'ancre de vaisseau-mère.
+1. Decided: on the ship side, we take Simulated's Docking Connector.
+2. Decided: the connector anchor can be placed on the ground and on a mothership, both from milestone 4.
+3. Decided: items and fluids go through the link, in both directions, as with the Docking Connector.
+4. Decided: tier of its own, with its own range, cost and recipe. Proposed values, to be approved in game: visible from all the allowed dimensions like tier 2; jump 25% more expensive in cells (alignment and locking), combined with the ×1.5 of a change of dimension; crafted by sequenced assembly in 2 passes on a tier 2 anchor.
+5. Decided: milestone 4, with the mothership anchor.
 
-**Radar du générateur**
+**Radar of the generator**
 
-- Fond en grille laiton, vaisseau au centre avec sa flèche de cap, molette pour zoomer.
-- Chaque ancre connue est un point avec son nom. Les ancres tier 1 d'autres dimensions sont masquées ; les ancres tier 2 d'autres dimensions sont rangées dans un panneau latéral, une icône par dimension.
-- Au survol : tier, distance, coût en unités de charge, rotation nécessaire, temps de charge et état. Une ancre en rouge donne sa raison : espace bloqué, accès refusé, cellules insuffisantes.
-- Apprentissage : clic droit sur la console de navigation avec une clé gravée ; la console apprend l'ancre et la clé reste en main. Un bouton permet d'oublier une ancre.
-- Logements des cellules d'énergie, jauge de rotation stockée et bouton « Lancer la charge ».
+- Brass grid background, ship in the centre with its heading arrow, mouse wheel to zoom.
+- Each known anchor is a dot with its name. Tier 1 anchors of other dimensions are hidden; tier 2 anchors of other dimensions are placed in a side panel, one icon per dimension.
+- On hover: tier, distance, cost in charge units, rotation needed, charge time and state. An anchor in red gives its reason: blocked space, access refused, not enough cells.
+- Learning: right click on the navigation console with an engraved key; the console learns the anchor and the key stays in hand. A button lets you forget an anchor.
+- Slots for the energy cells, gauge of stored rotation and button "Start the charge".
 
-*Réalisé au jalon 2 :* le radar est dans l'écran de la console, avec le nord en haut. La flèche donne le cap du vaisseau : la direction où regarde le pilote face à la console. La liste des ancres reste à côté du radar. Les ancres tier 2 des autres dimensions apparaissent en pastilles sous le radar, une par dimension. Un clic sur un point sélectionne l'ancre. Il n'y a pas encore de signal redstone, de CC: Tweaked ni de Display Link (jalon 5).
+*Done at milestone 2:* the radar is in the console's screen, with north at the top. The arrow gives the ship's heading: the direction the pilot looks in when facing the console. The list of the anchors stays beside the radar. The tier 2 anchors of the other dimensions appear as dots under the radar, one per dimension. A click on a dot selects the anchor. There is no redstone signal, CC: Tweaked nor Display Link yet (milestone 5).
 
-**Autres commandes, pour les joueurs avancés**
+**Other commands, for advanced players**
 
-- Signal redstone sur le générateur : lance la charge vers l'ancre sélectionnée.
-- Périphérique CC: Tweaked, si le mod est installé : `listAnchors()`, `select(id)`, `getCost()`, `jump()`.
-- Lien d'affichage Create (Display Link) qui écrit l'ancre visée et l'état de charge sur un écran ou des tubes Nixie.
+- Redstone signal on the generator: starts the charge towards the selected anchor.
+- CC: Tweaked peripheral, if the mod is installed: `listAnchors()`, `select(id)`, `getCost()`, `jump()`.
+- Create's Display Link that writes the target anchor and the state of the charge on a screen or Nixie tubes.
 
-Toutes les actions sont **vérifiées côté serveur** : clé valide, accès autorisé, dimension permise, cellules et rotation suffisantes. Un client modifié ne peut donc pas forcer un saut interdit.
+All the actions are **checked on the server side**: valid key, access allowed, dimension permitted, enough cells and rotation. So a modified client cannot force a forbidden jump.
 
-## Coût : cellules, rotation et volants d'inertie
+## Cost: cells, rotation and flywheels
 
-Un saut se paie avec deux ressources. Les **cellules d'énergie** paient la distance. La **force de rotation** paie la charge, et dépend de la taille du vaisseau.
+A jump is paid with two resources. The **energy cells** pay for the distance. The **rotational force** pays for the charge, and depends on the size of the ship.
 
-### Cellules : le prix de la distance
+### Cells: the price of the distance
 
-Le coût se compte en unités de charge (UC). Une cellule vaut 8 UC, une cellule renforcée 32 UC.
+The cost is counted in charge units (CU). A cell is worth 8 CU, a reinforced cell 32 CU.
 
 ```math
 C = \left\lceil \left(4 + \frac{D}{250}\right) \times \left(1 + \frac{N}{1000}\right) \times k_{dim} \right\rceil
 ```
 
-- D = distance horizontale entre le vaisseau et l'ancre, en équivalent Overworld (une distance dans le Nether compte ×8).
-- N = nombre de blocs du vaisseau, lu sur le sous-niveau Sable.
-- k_dim = 1,5 si le saut change de dimension (ancre tier 2 seulement), sinon 1.
+- D = horizontal distance between the ship and the anchor, in Overworld equivalent (a distance in the Nether counts ×8).
+- N = number of blocks of the ship, read from the Sable sub-level.
+- k_dim = 1.5 if the jump changes dimension (tier 2 anchor only), otherwise 1.
 
-  Décision de Luc (7 décembre 2026) : le coût est arrondi au multiple de 8 supérieur, donc toujours un nombre entier de cellules. Un saut vide entièrement les cellules qu'il utilise, les moins chargées d'abord. Les valeurs du tableau ci-dessous tiennent compte de cet arrondi.
+  Luc's decision (7 December 2026): the cost is rounded up to the next multiple of 8, so always a whole number of cells. A jump entirely empties the cells it uses, the least charged first. The values of the table below take this rounding into account.
 
-Le générateur a 12 logements de cellules, soit 96 UC en cellules simples et 384 UC en cellules renforcées. Un saut ne coûte jamais plus de 96 UC, tous multiplicateurs compris : un générateur plein de cellules simples suffit pour n’importe quelle distance (décision de Luc, 23 décembre 2026). Au-delà de 2 000 blocs, la distance D de la formule est remplacée par 2 000 × (2 × √(D / 2 000) − 1), donc chaque bloc coûte de moins en moins. Il n’y a plus de portée maximale par défaut. Le plafond, le seuil de 2 000 blocs et une éventuelle limite de portée se règlent dans la config.
+The generator has 12 cell slots, that is 96 CU in plain cells and 384 CU in reinforced cells. A jump never costs more than 96 CU, all multipliers included: a generator full of plain cells is enough for any distance (Luc's decision, 23 December 2026). Beyond 2,000 blocks, the distance D of the formula is replaced by 2,000 × (2 × √(D / 2,000) − 1), so each block costs less and less. There is no maximum range by default any more. The cap, the threshold of 2,000 blocks and a possible range limit are set in the config.
 
-| Distance | Petit vaisseau (300 blocs) | Grand vaisseau (1 500 blocs) |
+| Distance | Small ship (300 blocks) | Large ship (1,500 blocks) |
 | --- | --- | --- |
-| 500 blocs | 8 UC : 1 cellule | 16 UC : 2 cellules |
-| 2 000 blocs | 16 UC : 2 cellules | 32 UC : 4 cellules |
-| 10 000 blocs | 48 UC : 6 cellules | 80 UC : 10 cellules |
-| 30 000 blocs | 80 UC : 10 cellules | 96 UC : 12 cellules |
-| 1 000 000 blocs | 96 UC : 12 cellules | 96 UC : 12 cellules |
+| 500 blocks | 8 CU: 1 cell | 16 CU: 2 cells |
+| 2,000 blocks | 16 CU: 2 cells | 32 CU: 4 cells |
+| 10,000 blocks | 48 CU: 6 cells | 80 CU: 10 cells |
+| 30,000 blocks | 80 CU: 10 cells | 96 CU: 12 cells |
+| 1,000,000 blocks | 96 CU: 12 cells | 96 CU: 12 cells |
 
-### Rotation : le prix de la charge
+### Rotation: the price of the charge
 
-Pendant la charge, le générateur impose une charge de stress fixe et très élevée : **16 384 SU**. Il s'arrête quand il a accumulé l'énergie demandée, en kSU·s (milliers de SU pendant une seconde).
+During the charge, the generator imposes a fixed and very high stress: **16,384 SU**. It stops when it has accumulated the required energy, in kSU·s (thousands of SU for one second).
 
 ```math
 E = 128 \times \left(1 + \frac{N}{500}\right)
 ```
 
-Si le réseau ne fournit pas 16 384 SU, il passe en surcharge comme n'importe quel réseau Create, et la charge se met en pause. Peu de réseaux tiennent ce niveau en continu : c'est le rôle des volants d'inertie.
+If the network does not supply 16,384 SU, it becomes overstressed like any Create network, and the charge pauses. Few networks hold this level continuously: that is the role of the flywheels.
 
-### Volants d'inertie : stocker le surplus
+### Flywheels: storing the surplus
 
-- Un volant se monte comme un roulement de moulin Create : un palier, et jusqu'à 64 masses posées autour de lui, dans le plan perpendiculaire à son axe (carré de 9 × 9 centré sur le palier). Il fonctionne partout : sur le vaisseau pour alimenter le générateur, ou au sol comme réserve pour n'importe quelle machine Create.
-- **Remplissage** : tant que le réseau a de la capacité libre, le volant en prend 90 % (au plus sa puissance de sortie) et accumule de l'énergie. Le rendu animé (volant qui accélère) viendra avec les textures au jalon 4.
-- **Restitution** : sous signal redstone, le volant devient une source qui ajoute sa puissance au réseau, à la vitesse du réseau (sa dernière vitesse connue, sinon 64 tr/min), jusqu'à se vider. Le générateur émet lui-même un signal redstone pendant la charge, à câbler vers les volants.
-- Chaque masse ajoute **32 kSU·s** de stockage et **1 024 SU** de puissance de sortie. Seize masses suffisent à fournir toute la puissance du générateur.
-- Le volant se lit au comparateur (niveau de remplissage) et aux lunettes d'ingénieur de Create.
+- A flywheel is built like a Create windmill bearing: one bearing, and up to 64 masses placed around it, in the plane perpendicular to its axis (9 × 9 square centred on the bearing). It works everywhere: on the ship to supply the generator, or on the ground as a reserve for any Create machine.
+- **Filling**: as long as the network has free capacity, the flywheel takes 90% of it (at most its output power) and accumulates energy. The animated rendering (flywheel speeding up) will come with the textures at milestone 4.
+- **Giving back**: under a redstone signal, the flywheel becomes a source that adds its power to the network, at the network's speed (its last known speed, otherwise 64 rpm), until it is empty. The generator itself emits a redstone signal during the charge, to be wired to the flywheels.
+- Each mass adds **32 kSU·s** of storage and **1,024 SU** of output power. Sixteen masses are enough to supply the generator's whole power.
+- The flywheel can be read with a comparator (filling level) and with Create's engineer's goggles.
 
-| Taille du vaisseau | Énergie de charge | Durée de charge à pleine puissance | Masses pour stocker un saut |
+| Size of the ship | Charge energy | Charge duration at full power | Masses to store one jump |
 | --- | --- | --- | --- |
-| 300 blocs | 205 kSU·s | 12,5 s | 7 |
-| 1 000 blocs | 384 kSU·s | 23,4 s | 12 |
-| 1 500 blocs | 512 kSU·s | 31,2 s | 16 |
-| 3 000 blocs | 896 kSU·s | 54,7 s | 28 |
+| 300 blocks | 205 kSU·s | 12.5 s | 7 |
+| 1,000 blocks | 384 kSU·s | 23.4 s | 12 |
+| 1,500 blocks | 512 kSU·s | 31.2 s | 16 |
+| 3,000 blocks | 896 kSU·s | 54.7 s | 28 |
 
-Tous les coefficients (4, 250, 1 000, 1,5, 128, 500, 16 384, 32, 1 024) sont dans la config serveur : un serveur peut rendre le mod plus généreux ou plus exigeant sans toucher au code.
+All the coefficients (4, 250, 1,000, 1.5, 128, 500, 16,384, 32, 1,024) are in the server config: a server can make the mod more generous or more demanding without touching the code.
 
-**Sécurités** : les cellules ne sont consommées qu'à l'ouverture de la faille. Si la charge est interrompue (générateur cassé, vaisseau désassemblé, ancre devenue invalide), les cellules restent pleines ; seule la rotation déjà aspirée est perdue.
+**Safeguards**: the cells are only consumed when the rift opens. If the charge is interrupted (generator broken, ship disassembled, anchor become invalid), the cells stay full; only the rotation already drawn is lost.
 
-## Téléportation des dirigeables entiers
+## Teleporting whole airships
 
-*Mise à jour du jalon 3a (6 décembre 2026, après la vidéo de Create Expeditions envoyée par Luc) :* l'émetteur projette un rayon droit au lieu d'un éclair. La faille se forme en 4 s environ, au bout du rayon : une fissure qui serpente, puis un contour qui s'écarte, puis l'intérieur qui se remplit. Des traînées lumineuses filent vers l'arrière du vaisseau. À mi-formation, la faille **aspire le vaisseau** : il avance seul vers elle à 10 blocs/s (réglable, 0 = pilotage manuel), recentré et stabilisé, puis saute en touchant son plan. Idée de Luc à étudier plus tard : voir l'arrivée à travers la faille, par une compatibilité optionnelle avec Immersive Portals.
+*Update of milestone 3a (6 December 2026, after the Create Expeditions video sent by Luc):* the emitter projects a straight beam instead of a lightning bolt. The rift forms in about 4 s, at the end of the beam: a snaking crack, then an outline that moves apart, then the inside that fills up. Luminous trails shoot towards the back of the ship. At mid-forming, the rift **sucks in the ship**: it moves towards it by itself at 10 blocks/s (adjustable, 0 = manual piloting), recentred and stabilised, then jumps on touching its plane. Luc's idea to study later: seeing the arrival through the rift, through an optional compatibility with Immersive Portals.
 
-*Réalisé au jalon 3a (6 décembre 2026, décisions de Luc) :* à la fin de la charge, une faille s'ouvre devant l'émetteur, dans la direction où il pointe. Le vaisseau doit la traverser par ses propres moyens avant qu'elle se referme (20 s, réglable). Dès qu'il touche le plan de la faille, il saute. Il ressort au-dessus de l'ancre par une faille d'arrivée et garde sa vitesse. Pendant la charge, un éclair en zigzag jaillit de l'émetteur et un compte à rebours s'affiche à bord. La faille est une déchirure en gros pixels lumineux avec un bord clair, des étincelles et la lueur de Veil. Sa couleur dépend de la dimension de destination, réglable dans la config (violet par défaut, rouge vers le Nether, vert pâle vers l'End) ; une dimension moddée absente de la liste prend la couleur par défaut. Style inspiré de Create Expeditions, sans en reprendre les textures ni les formes.
+*Done at milestone 3a (6 December 2026, Luc's decisions):* at the end of the charge, a rift opens in front of the emitter, in the direction it points. The ship must cross it by its own means before it closes (20 s, adjustable). As soon as it touches the plane of the rift, it jumps. It comes out above the anchor through an arrival rift and keeps its speed. During the charge, a zigzag lightning bolt springs from the emitter and a countdown is shown on board. The rift is a tear in large luminous pixels with a light edge, sparks and Veil's glow. Its colour depends on the destination dimension, adjustable in the config (purple by default, red towards the Nether, pale green towards the End); a modded dimension missing from the list takes the default colour. Style inspired by Create Expeditions, without taking its textures nor its shapes.
 
-Le mod ne déplacera pas les vaisseaux lui-même. Il s'appuiera sur [Dimensional Sable](https://modrinth.com/mod/Iq9c4mLa) (licence MIT), qui sait déjà déplacer un sous-niveau Sable vers une position et une dimension. Réécrire ce moteur serait le plus gros risque du projet ; le réutiliser le fait disparaître.
+The mod will not move the ships itself. It will rely on [Dimensional Sable](https://modrinth.com/mod/Iq9c4mLa) (MIT licence), which already knows how to move a Sable sub-level to a position and a dimension. Rewriting this engine would be the biggest risk of the project; reusing it makes it disappear.
 
-Ce que Dimensional Sable apporte, d'après sa page :
+What Dimensional Sable brings, according to its page:
 
-- Un appel unique pour les développeurs : `SubLevelWarper::warpConnectedSubLevels(subLevel, dimension, position, orientationTransform)`.
-- Les sous-niveaux reliés (cordes, ressorts, connecteurs d'amarrage) voyagent ensemble, et leurs liens restent intacts.
-- Les données des blocs restent cohérentes, les contraptions Create continuent de tourner, et les entités gardent leur place et leur monture.
-- Limite connue : un vaisseau assemblé avant l'installation du mod doit être désassemblé puis réassemblé. Autre limite, constatée dans son code : il ne gère que les changements de dimension. Dans la même dimension, le mod déplace le vaisseau directement avec le moteur physique de Sable.
+- A single call for developers: `SubLevelWarper::warpConnectedSubLevels(subLevel, dimension, position, orientationTransform)`.
+- Connected sub-levels (ropes, springs, docking connectors) travel together, and their links stay intact.
+- The blocks' data stays consistent, Create contraptions keep turning, and entities keep their place and their mount.
+- Known limit: a ship assembled before the mod was installed must be disassembled then reassembled. Another limit, seen in its code: it only handles changes of dimension. Within the same dimension, the mod moves the ship directly with Sable's physics engine.
 
-[Create: AeroPortals](https://www.curseforge.com/minecraft/mc-mods/create-aeroportals) (licence PolyForm Shield : code à lire, pas à copier) sert de référence pour trois bonnes pratiques à reprendre :
+[Create: AeroPortals](https://www.curseforge.com/minecraft/mc-mods/create-aeroportals) (PolyForm Shield licence: code to read, not to copy) serves as a reference for three good practices to take up:
 
-- Écrire un instantané du vaisseau sur le disque avant le déplacement, pour le récupérer si le serveur plante en plein saut.
-- Publier un événement après chaque transfert, avec l'ancien et le nouveau monde et le vecteur de déplacement, pour que les autres mods mettent à jour leurs références.
-- Imposer un temps de recharge après un saut (60 secondes par vaisseau dans ce mod) et ignorer les vaisseaux trop volumineux.
+- Write a snapshot of the ship to disk before the move, to recover it if the server crashes in mid-jump.
+- Publish an event after each transfer, with the old and the new world and the displacement vector, so that other mods update their references.
+- Impose a cooldown after a jump (60 seconds per ship in that mod) and ignore ships that are too large.
 
-**Déroulé d'un saut côté serveur**
+**Course of a jump on the server side**
 
-1. Au lancement de la charge, le serveur pose un ticket de chargement autour de l'ancre et revérifie l'espace libre à la hauteur réglée. Si l'espace est bloqué, il annule sans consommer de cellules.
-2. La faille d'entrée teste tous les 2 ticks si la boîte englobante du sous-niveau coupe son plan.
-3. Au contact, le serveur écrit l'instantané, appelle le service de déplacement avec la position d'arrivée et la même orientation, puis publie l'événement `RiftJumpEvent`.
-4. Le serveur réapplique la vitesse d'avant le saut, pour que le vaisseau ressorte de la faille d'arrivée en continuant sa route.
-5. Il retire le ticket de chargement après 10 secondes et referme les deux failles.
+1. When the charge starts, the server sets a loading ticket around the anchor and checks the free space at the chosen height again. If the space is blocked, it cancels without consuming cells.
+2. The entry rift tests every 2 ticks whether the bounding box of the sub-level cuts its plane.
+3. On contact, the server writes the snapshot, calls the move service with the arrival position and the same orientation, then publishes the event `RiftJumpEvent`.
+4. The server applies the speed from before the jump again, so that the ship comes out of the arrival rift and continues on its way.
+5. It removes the loading ticket after 10 seconds and closes both rifts.
 
-**Isoler la dépendance.** Tout appel à Sable passe par une interface `ShipWarpService`, avec une implémentation `DimensionalSableWarpService`. Le Simulated Team prévoit une API officielle de déplacement de sous-niveaux ; ce jour-là, il suffira d'ajouter une seconde implémentation, sans toucher au reste du mod.
+**Isolating the dependency.** Every call to Sable goes through an interface `ShipWarpService`, with an implementation `DimensionalSableWarpService`. The Simulated Team plans an official API for moving sub-levels; on that day, it will be enough to add a second implementation, without touching the rest of the mod.
 
-**Réalisé à la fin du jalon 3 (7 décembre 2026).** Un ticket de chargement garde les chunks d'arrivée chargés dès le début de la charge, renouvelé chaque seconde jusqu'au saut ; il expire 15 s plus tard. Avant chaque saut, un instantané du vaisseau et de ses sous-niveaux attachés est écrit dans monde/riftnavigator/snapshots, avec le sérialiseur de sauvegarde de Sable, puis effacé si le saut réussit. Si le déplacement échoue et que le vaisseau a disparu, il est restauré tout de suite à sa position de départ. Changement par rapport au plan : un instantané resté sur le disque au démarrage n'est pas restauré automatiquement, parce qu'après un plantage le monde revient en général à la dernière sauvegarde, vaisseau compris, et une restauration ferait un doublon. Le journal prévient, et un opérateur décide avec /rift snapshot list, restore ou forget. L'événement RiftJumpEvent (package api) est publié après chaque saut réussi avec le vaisseau, les deux mondes, les deux positions, l'ancre, la distance et le coût.
+**Done at the end of milestone 3 (7 December 2026).** A loading ticket keeps the arrival chunks loaded from the start of the charge, renewed every second until the jump; it expires 15 s later. Before each jump, a snapshot of the ship and its attached sub-levels is written in world/riftnavigator/snapshots, with Sable's save serializer, then deleted if the jump succeeds. If the move fails and the ship has disappeared, it is restored at once to its departure position. Change from the plan: a snapshot left on disk at startup is not restored automatically, because after a crash the world generally goes back to the last save, ship included, and a restoration would make a duplicate. The log warns, and an operator decides with /rift snapshot list, restore or forget. The event RiftJumpEvent (package api) is published after each successful jump with the ship, both worlds, both positions, the anchor, the distance and the cost.
 
-**Transit par le sous-espace (décision de Luc, 7 décembre 2026, jalon 3).** Le saut n'est plus instantané, dans l'esprit de l'hyperespace de Star Wars ou du bond Vohle d'Ixion. Quand le vaisseau touche la faille de départ, il passe dans une vraie dimension vide, riftnavigator:subspace. Son ciel est violet sombre, avec des traînées de lumière qui filent dans le sens de la course, accélèrent puis ralentissent. Le vaisseau y reste immobile et à plat pendant 3 s, plus 1 s par 1 000 blocs, 15 s au plus ; tout est réglable dans la section subspace de la config. Ce délai sert aussi à charger l'arrivée. Une seconde avant la sortie, la faille d'arrivée s'ouvre au-dessus de l'ancre, et le vaisseau en sort avec l'élan qu'il avait en entrant, au moins 6 blocs/s. Au passage d'une faille, un éclat violet en fondu, un champ de vision qui s'étire et la caméra qui tangue donnent une transition fluide, sans Immersive Portals : Luc a écarté ce mod, trop lourd et à risque avec le rendu de Sable. Si l'arrivée est bloquée, la sortie attend jusqu'à 10 s, puis le vaisseau revient à son point de départ. Un transit en cours reprend après un redémarrage du serveur. Plus tard, on pourra ajouter des événements pendant le transit.
+**Transit through the subspace (Luc's decision, 7 December 2026, milestone 3).** The jump is no longer instantaneous, in the spirit of Star Wars' hyperspace or Ixion's Vohle jump. When the ship touches the departure rift, it passes into a real empty dimension, riftnavigator:subspace. Its sky is dark purple, with trails of light that shoot in the direction of travel, speed up then slow down. The ship stays still and level there for 3 s, plus 1 s per 1,000 blocks, 15 s at most; everything can be set in the subspace section of the config. This delay also serves to load the arrival. One second before the exit, the arrival rift opens above the anchor, and the ship comes out of it with the momentum it had when entering, at least 6 blocks/s. When going through a rift, a fading purple flash, a field of view that stretches and a swaying camera give a smooth transition, without Immersive Portals: Luc ruled out this mod, too heavy and risky with Sable's rendering. If the arrival is blocked, the exit waits up to 10 s, then the ship goes back to its starting point. A transit in progress resumes after a server restart. Later, events can be added during the transit.
 
-Décision de Luc (7 décembre 2026) : un vaisseau renvoyé à son point de départ parce que l'arrivée est bloquée récupère ses cellules et peut ressauter tout de suite, sans recharge. L'arrivée est aussi bloquée par un autre vaisseau qui occupe la place, pas seulement par des blocs. L'intérieur des failles montre le sous-espace : des traînées de lumière jaillissent du centre vers le bord.
+Luc's decision (7 December 2026): a ship sent back to its starting point because the arrival is blocked gets its cells back and can jump again at once, without a cooldown. The arrival is also blocked by another ship that takes up the place, not only by blocks. The inside of the rifts shows the subspace: trails of light spring from the centre towards the edge.
 
-Mise à jour du 7 décembre 2026, demande de Luc : le transit dure 20 s, plus 4 s par 1 000 blocs, 60 s au plus. On peut se lever et marcher à bord pendant le transit. La faille de sortie est aussi mortelle : il faut se rasseoir avant de sortir, sauf avec un émetteur T3. Pendant les 10 dernières secondes, une consigne et une alarme le rappellent. L'écran de chargement d'un changement de monde est redessiné en tunnel du sous-espace.
+Update of 7 December 2026, asked by Luc: the transit lasts 20 s, plus 4 s per 1,000 blocks, 60 s at most. You can stand up and walk on board during the transit. The exit rift is deadly too: you must sit down again before coming out, except with a T3 emitter. During the last 10 seconds, an instruction and an alarm remind you of it. The loading screen of a change of world is redrawn as a subspace tunnel.
 
-Failles visibles dans le sous-espace (demande de Luc, 7 décembre 2026) : en arrivant, la faille d'entrée est derrière le vaisseau, aux couleurs du monde de départ ; elle s'éloigne et se referme en 5 s. Dix secondes avant la sortie, la faille de sortie, aux couleurs de la destination, apparaît loin devant (128 blocs) et vient au-devant du vaisseau ; elle l'atteint au moment de la sortie.
+Rifts visible in the subspace (asked by Luc, 7 December 2026): on arrival, the entry rift is behind the ship, in the colours of the departure world; it moves away and closes in 5 s. Ten seconds before the exit, the exit rift, in the colours of the destination, appears far ahead (128 blocks) and comes to meet the ship; it reaches it at the moment of the exit.
 
-## Passagers, objets et changement de dimension
+## Passengers, items and change of dimension
 
-La faille est mortelle : **seuls les joueurs et les mobs assis dans un siège Create survivent au passage.** Tout autre être vivant qui la traverse est tué, à bord du vaisseau comme seul dans la faille.
+The rift is deadly: **only the players and mobs seated in a Create seat survive the passage.** Any other living being that goes through it is killed, on board the ship as well as alone in the rift.
 
-**Passagers assis.** Juste avant le saut, le générateur repère les entités montées sur un siège Create du vaisseau. Elles voyagent avec leur siège et arrivent à la même place. C'est la seule façon de transporter un animal ou un villageois.
+**Seated passengers.** Just before the jump, the generator finds the entities mounted on a Create seat of the ship. They travel with their seat and arrive in the same place. It is the only way to transport an animal or a villager.
 
-**Passagers debout et voyageurs isolés.** Un joueur ou un mob debout sur le pont, ou qui entre seul dans une faille ouverte, meurt avec un message dédié (« X a été déchiré par la faille »). Ses objets tombent au point d'entrée. Les dégâts traversent l'armure et l'invulnérabilité classique, mais pas les modes Créatif et Spectateur.
+**Standing passengers and lone travellers.** A player or a mob standing on the deck, or entering an open rift alone, dies with a dedicated message ("X was torn apart by the rift"). Their items fall at the entry point. The damage goes through armour and classic invulnerability, but not the Creative and Spectator modes.
 
-**Vaisseaux filles amarrés** (décision de Luc, 23 décembre 2026). La même règle vaut sur tous les vaisseaux emportés par le saut : debout, on meurt ; assis, on survit. Un joueur au sol contre la coque n’est ni tué ni emporté.
+**Docked daughter ships** (Luc's decision, 23 December 2026). The same rule applies on all the ships carried along by the jump: standing, you die; seated, you survive. A player on the ground against the hull is neither killed nor carried off.
 
-**Avertissements.** Pendant la charge, le générateur affiche à tous les joueurs du vaisseau un message « Asseyez-vous : saut dans 10 s », et une alarme sonne. La faille ouverte grince et crache des étincelles, pour qu'on ne s'en approche pas par erreur.
+**Warnings.** During the charge, the generator shows all the players of the ship a message "Sit down: jump in 10 s", and an alarm sounds. The open rift creaks and spits sparks, so that nobody approaches it by mistake.
 
-**Exceptions**, modifiables par la config et par un tag `riftnavigator:rift_immune` :
+**Exceptions**, changeable through the config and a tag `riftnavigator:rift_immune`:
 
-- les boss (Wither, Ender Dragon) ne meurent pas : la faille les repousse ;
-- les objets lâchés, les flèches et les blocs qui tombent passent intacts ;
-- une option serveur `lethal_rift` permet de désactiver la mort, pour les serveurs qui préfèrent un mode plus doux.
+- bosses (Wither, Ender Dragon) do not die: the rift pushes them back;
+- dropped items, arrows and falling blocks go through intact;
+- a server option `lethal_rift` allows turning death off, for servers that prefer a gentler mode.
 
-**Tiers d'ancre et dimensions**
+**Anchor tiers and dimensions**
 
-- Une ancre **tier 1** n'apparaît sur le radar que si le vaisseau est dans la même dimension qu'elle.
-- Une ancre **tier 2** apparaît depuis toutes les dimensions autorisées. Un saut qui change de dimension coûte 1,5 fois plus de cellules.
-- Le menu ne propose que les dimensions de la liste blanche de la config. Par défaut : Overworld, Nether et End.
-- Dans le Nether, la hauteur d'ouverture doit rester sous le plafond de bedrock : le scan et l'écran de l'ancre refusent toute hauteur au-delà de Y 127.
-- Dans l'End, une ancre à moins de 1 000 blocs du centre reste inactive tant que le dragon est vivant.
-- Les dimensions moddées (Aether, dimensions de KubeJS…) s'ajoutent par simple ligne de config.
+- A **tier 1** anchor only appears on the radar if the ship is in the same dimension as it.
+- A **tier 2** anchor appears from all the allowed dimensions. A jump that changes dimension costs 1.5 times more cells.
+- The menu only offers the dimensions of the config's whitelist. By default: Overworld, Nether and End.
+- In the Nether, the opening height must stay below the bedrock ceiling: the scan and the anchor's screen refuse any height beyond Y 127.
+- In the End, an anchor less than 1,000 blocks from the centre stays inactive as long as the dragon is alive.
+- Modded dimensions (Aether, KubeJS dimensions…) are added with a simple config line.
 
-**Réalisé à la fin du jalon 3 (7 décembre 2026).** La faille tue tout être vivant resté debout à bord au moment du saut : il est déchiré devant la faille de départ, où tombent son corps et ses objets, qui ne voyagent pas avec le vaisseau. Le message de mort est « X a été déchiré par la faille » ; ces dégâts traversent l'armure, les effets et le totem. Survivent les passagers dont la monture vit sur le vaisseau (siège Create ou autre), le Créatif, le Spectateur et le tag riftnavigator:rift_immune. Les boss (tag c:bosses) sont repoussés. L'option s'appelle lethalRift, dans la section rifts de la config. Pendant la charge, un passager debout lit « Asseyez-vous dans un siège : saut dans N s ! », avec une alarme pendant les 10 dernières secondes ; la faille ouverte grince. Les voyageurs isolés passent par EntityTransit : un objet, une flèche, un bloc qui tombe ou un être vivant épargné qui traverse la faille ouverte ressort au-dessus de l'ancre avec sa vitesse, même dans une autre dimension ; les autres êtres vivants y meurent. Dans l'End, une ancre à moins de 1 000 blocs du centre est refusée tant que le dragon n'a jamais été tué ou qu'un dragon est vivant (rayon réglable par endDragonRadius, 0 = jamais).
+**Done at the end of milestone 3 (7 December 2026).** The rift kills any living being left standing on board at the moment of the jump: they are torn apart in front of the departure rift, where their body and items fall, which do not travel with the ship. The death message is "X was torn apart by the rift"; this damage goes through armour, effects and the totem. Those who survive are the passengers whose mount lives on the ship (Create seat or other), Creative, Spectator and the tag riftnavigator:rift_immune. Bosses (tag c:bosses) are pushed back. The option is called lethalRift, in the rifts section of the config. During the charge, a standing passenger reads "Sit down in a seat: jump in N s!", with an alarm during the last 10 seconds; the open rift creaks. Lone travellers go through EntityTransit: an item, an arrow, a falling block or a spared living being that crosses the open rift comes out above the anchor with its speed, even in another dimension; other living beings die there. In the End, an anchor less than 1,000 blocks from the centre is refused as long as the dragon has never been killed or a dragon is alive (radius adjustable with endDragonRadius, 0 = never).
 
-**Émetteurs de tier 2 et 3 (demande de Luc, 7 décembre 2026).** L'émetteur existe en trois tiers : rift_emitter, rift_emitter_t2 et rift_emitter_t3. Le tier 1 ne saute que dans sa dimension. Le tier 2 est obligatoire pour changer de dimension : sans lui, le radar affiche l'ancre en rouge (« changer de dimension demande un émetteur de tier 2 ») et le saut est refusé. Le tier 3 fait la même chose, et en plus la faille épargne les passagers debout, qui traversent sans siège. Les voyageurs isolés y meurent toujours. Si un vaisseau porte plusieurs émetteurs, c'est le meilleur qui compte. Recettes à prévoir au jalon 4 : le T2 sur la base du T1, le T3 sur la base du T2.
+**Tier 2 and 3 emitters (asked by Luc, 7 December 2026).** The emitter exists in three tiers: rift_emitter, rift_emitter_t2 and rift_emitter_t3. Tier 1 only jumps within its dimension. Tier 2 is mandatory to change dimension: without it, the radar shows the anchor in red ("changing dimension needs a tier 2 emitter") and the jump is refused. Tier 3 does the same thing, and in addition the rift spares the standing passengers, who cross without a seat. Lone travellers still die in it. If a ship carries several emitters, the best one counts. Recipes to plan at milestone 4: the T2 based on the T1, the T3 based on the T2.
 
-## Architecture technique
+## Technical architecture
 
-Le projet est un mod **NeoForge 1.21.1** monté avec ModDevGradle, en Java 21, sous le package `fr.<toi>.riftnavigator`. Il dépend de Create, Aeronautics, Sable et Dimensional Sable. Le client affiche ; le serveur décide de tout.
+The project is a **NeoForge 1.21.1** mod built with ModDevGradle, in Java 21, under the package `fr.<toi>.riftnavigator`. It depends on Create, Aeronautics, Sable and Dimensional Sable. The client displays; the server decides everything.
 
 ```mermaid
 flowchart LR
   subgraph Client
-    A["Écran du générateur : radar, coût et charge"]
-    B["Rendu des failles : particules et sons"]
+    A["Generator screen: radar, cost and charge"]
+    B["Rendering of the rifts: particles and sounds"]
     C["Ponder, JEI, Jade"]
   end
-  subgraph Serveur
-    G["RiftGeneratorBlockEntity : cellules, rotation, états"]
-    J["JumpCostCalculator : cellules et rotation"]
-    R["AnchorRegistry : identifiants, accès, tiers"]
-    P["RiftPortalEntity : détecte la traversée"]
-    T["EntityTransit : passagers et objets"]
-    W["ShipWarpService : déplace un vaisseau"]
+  subgraph Server
+    G["RiftGeneratorBlockEntity: cells, rotation, states"]
+    J["JumpCostCalculator: cells and rotation"]
+    R["AnchorRegistry: identifiers, access, tiers"]
+    P["RiftPortalEntity: detects the crossing"]
+    T["EntityTransit: passengers and items"]
+    W["ShipWarpService: moves a ship"]
   end
-  subgraph Dépendances et config
+  subgraph Dependencies and config
     S["Sable + Aeronautics"]
     DS["Dimensional Sable"]
-    CF["Config serveur (TOML)"]
+    CF["Server config (TOML)"]
   end
-  A -->|paquets réseau, revalidés| G
+  A -->|network packets, validated again| G
   G --> J
   G --> R
-  G -->|ouvre la faille| P
+  G -->|opens the rift| P
   P --> T
   P --> W
-  W -->|appelle| DS
+  W -->|calls| DS
   DS --> S
 ```
-*Architecture prévue au départ. Schéma refait à partir de la légende de la page d'origine ; l'architecture réelle est dans [CLAUDE.md](../../CLAUDE.md).*
+*Architecture planned at the start. Diagram redone from the caption of the original page; the real architecture is in [CLAUDE.md](../../CLAUDE.md).*
 
 
-Le client n'envoie que des intentions (« choisir une ancre », « lancer la charge »). Le serveur les revérifie, calcule le coût, ouvre la faille, puis passe le vaisseau à `ShipWarpService` et les entités isolées à `EntityTransit`.
+The client only sends intents ("choose an anchor", "start the charge"). The server checks them again, computes the cost, opens the rift, then hands the ship to `ShipWarpService` and the lone entities to `EntityTransit`.
 
-**Organisation des packages**
+**Organisation of the packages**
 
-- `content` : blocs, entités de bloc, objets, minerai, entités de faille, enregistrés avec le `CreateRegistrate` de Create.
-- `anchor` : registre des ancres, clés, scan, règles d'accès et de tiers.
-- `kinetics` : volant d'inertie (palier, masses, stockage, restitution), chargeur de cellules et consommation du générateur pendant la charge.
-- `jump` : calcul du coût, machine d'états de la charge (`IDLE → CHARGING → OPEN → COOLDOWN`).
-- `warp` : `ShipWarpService`, son implémentation Dimensional Sable, `EntityTransit`, instantanés de secours.
-- `network` : paquets `SelectAnchorPacket`, `StartChargePacket`, `AnchorSettingsPacket` et `SyncGeneratorPacket`, avec les payloads de NeoForge.
-- `client` : radar, écran de l'ancre, aperçu du scan, rendu des failles et des volants, scènes Ponder.
-- `compat` : CC: Tweaked, Jade, JEI, Display Link, protections de zones. Chaque module ne se charge que si son mod est présent.
-- `data` : génération du minerai dans l'End, recettes, modèles, traductions (français et anglais) et tags.
+- `content`: blocks, block entities, items, ore, rift entities, registered with Create's `CreateRegistrate`.
+- `anchor`: registry of the anchors, keys, scan, access and tier rules.
+- `kinetics`: flywheel (bearing, masses, storage, giving back), cell charger and the generator's consumption during the charge.
+- `jump`: computation of the cost, state machine of the charge (`IDLE → CHARGING → OPEN → COOLDOWN`).
+- `warp`: `ShipWarpService`, its Dimensional Sable implementation, `EntityTransit`, rescue snapshots.
+- `network`: packets `SelectAnchorPacket`, `StartChargePacket`, `AnchorSettingsPacket` and `SyncGeneratorPacket`, with NeoForge's payloads.
+- `client`: radar, screen of the anchor, preview of the scan, rendering of the rifts and the flywheels, Ponder scenes.
+- `compat`: CC: Tweaked, Jade, JEI, Display Link, area protections. Each module is only loaded if its mod is present.
+- `data`: generation of the ore in the End, recipes, models, translations (French and English) and tags.
 
-**Données d'une ancre** : un `record AnchorRecord(UUID id, String code, int tier, ResourceKey<Level> dim, BlockPos pos, int height, UUID owner, AccessMode access, Set<UUID> allowedShips)`. Le serveur les garde dans un `SavedData` global, `AnchorRegistry`, pour que les générateurs les trouvent même si le chunk de l'ancre n'est pas chargé. La clé d'ancre ne porte que l'`id`, dans un data component ; le générateur garde la liste des `id` appris dans son NBT.
+**Data of an anchor**: a `record AnchorRecord(UUID id, String code, int tier, ResourceKey<Level> dim, BlockPos pos, int height, UUID owner, AccessMode access, Set<UUID> allowedShips)`. The server keeps them in a global `SavedData`, `AnchorRegistry`, so that the generators find them even if the anchor's chunk is not loaded. The anchor key only carries the `id`, in a data component; the generator keeps the list of the learned `id` in its NBT.
 
-## Progression et recettes Create
+## Progression and Create recipes
 
-Le Rift Navigator est un système de **fin de jeu**. Les machines se fabriquent au laiton, mais tout ce qui touche aux cellules demande la matière de l'End. Deux sources l'alimentent : le minerai de faille pour démarrer, puis une ferme de fruits de chorus pour produire en continu.
+The Rift Navigator is an **end-game** system. The machines are made with brass, but everything that has to do with the cells requires matter from the End. Two sources feed it: rift ore to start, then a chorus fruit farm to produce continuously.
 
-**Matière première**
+**Raw material**
 
-| Élément | Machine Create | Ingrédients |
+| Element | Create machine | Ingredients |
 | --- | --- | --- |
-| Fragment de faille brut | Minage du minerai de faille | 1 à 2 fragments par bloc, Fortune applicable |
-| Poussière de faille, voie minerai | Concasseur | 1 fragment donne 2 poussières, 25 % de chance d'une troisième |
-| Poussière de faille, voie chorus | Concasseur | 1 fruit de chorus éclaté donne 15 % de chance d'une poussière. Lent, mais entièrement automatisable avec une ferme de chorus et la cuisson en masse. |
-| Noyau de faille | Mixage chauffé | 4 poussières de faille + 1 perle de l'Ender + 250 mB de lave |
+| Raw rift shard | Mining of the rift ore | 1 to 2 shards per block, Fortune applies |
+| Rift dust, ore route | Crushing wheels | 1 shard gives 2 dusts, 25% chance of a third |
+| Rift dust, chorus route | Crushing wheels | 1 popped chorus fruit gives a 15% chance of a dust. Slow, but can be fully automated with a chorus farm and bulk smelting. |
+| Rift core | Heated mixing | 4 rift dusts + 1 ender pearl + 250 mB of lava |
 
-**Cellules : une fabrication volontairement longue**
+**Cells: a deliberately long crafting**
 
-| Élément | Machine Create | Étapes |
+| Element | Create machine | Steps |
 | --- | --- | --- |
-| Cellule d'énergie | Assemblage séquencé, 3 passes, sur plaque de laiton | déployer un noyau de faille, déployer un tube électronique, déployer une plaque de cuivre, presser. La cellule sort vide. |
-| Cellule d'énergie renforcée | Assemblage séquencé, 2 passes, sur cellule d'énergie | déployer de l'obsidienne en poudre, déployer un noyau de faille, verser 250 mB de lave, presser. Puis mixage surchauffé avec 1 fruit de chorus éclaté. |
-| Recharge d'une cellule | Chargeur de cellules | 2 poussières de faille par cellule, 8 par cellule renforcée. Rotation : 8 SU par tr/min, 10 s par cellule à 128 tr/min. |
+| Energy cell | Sequenced assembly, 3 passes, on a brass sheet | deploy a rift core, deploy an electron tube, deploy a copper sheet, press. The cell comes out empty. |
+| Reinforced energy cell | Sequenced assembly, 2 passes, on an energy cell | deploy powdered obsidian, deploy a rift core, pour 250 mB of lava, press. Then superheated mixing with 1 popped chorus fruit. |
+| Recharging a cell | Cell charger | 2 rift dusts per cell, 8 per reinforced cell. Rotation: 8 SU per rpm, 10 s per cell at 128 rpm. |
 
 **Machines**
 
-| Élément | Machine Create | Ingrédients |
+| Element | Create machine | Ingredients |
 | --- | --- | --- |
-| Générateur de faille | Assemblage séquencé sur boîtier en laiton | mécanisme de précision, noyau de faille, œil de l'Ender, puis presse |
-| Émetteur de faille | Assembleur mécanique | boîtier en laiton, 2 poussières de faille, 4 verres teintés, tube électronique |
-| Chargeur de cellules | Assembleur mécanique | boîtier en laiton, mécanisme de précision, noyau de faille, 2 plaques de cuivre, arbre |
-| Ancre dimensionnelle, tier 1 | Établi | magnétite, noyau de faille, boîtier en laiton, 4 plaques de fer |
-| Ancre dimensionnelle, tier 2 | Assemblage séquencé sur ancre tier 1 | œil de l'Ender, cellule renforcée pleine, obsidienne pleureuse, puis presse |
-| Clé d'ancre | Établi, sans forme | plaque de laiton + poussière de faille. Copie : clé gravée + clé vierge. |
-| Palier de volant | Établi | roulement mécanique, boîtier en laiton, bloc de fer |
-| Masse de volant | Établi | 4 plaques de fer + 1 bloc de fer donnent 2 masses |
-| Ancre de vaisseau-mère | Assemblage séquencé, 3 passes, sur ancre tier 2 | étoile du Nether, cellule renforcée pleine, élytres, noyau de faille, puis presse à chaque passe |
-| Ancre connecteur | Assemblage séquencé, 2 passes, sur ancre tier 2 | Docking Connector de Simulated, mécanisme de précision, cellule renforcée pleine, puis presse à chaque passe (proposition) |
+| Rift generator | Sequenced assembly on a brass casing | precision mechanism, rift core, eye of ender, then press |
+| Rift emitter | Mechanical crafter | brass casing, 2 rift dusts, 4 tinted glass, electron tube |
+| Cell charger | Mechanical crafter | brass casing, precision mechanism, rift core, 2 copper sheets, shaft |
+| Dimensional anchor, tier 1 | Crafting table | lodestone, rift core, brass casing, 4 iron sheets |
+| Dimensional anchor, tier 2 | Sequenced assembly on a tier 1 anchor | eye of ender, full reinforced cell, crying obsidian, then press |
+| Anchor key | Crafting table, shapeless | brass sheet + rift dust. Copy: engraved key + blank key. |
+| Flywheel bearing | Crafting table | mechanical bearing, brass casing, block of iron |
+| Flywheel mass | Crafting table | 4 iron sheets + 1 block of iron give 2 masses |
+| Mothership anchor | Sequenced assembly, 3 passes, on a tier 2 anchor | nether star, full reinforced cell, elytra, rift core, then press at each pass |
+| Connector anchor | Sequenced assembly, 2 passes, on a tier 2 anchor | Simulated's Docking Connector, precision mechanism, full reinforced cell, then press at each pass (proposal) |
 
-Une cellule coûte cher une seule fois. Ensuite, chaque saut ne dépense que de la poussière et de la rotation au chargeur : une base bien automatisée tourne sur sa ferme de chorus.
+A cell is expensive only once. After that, each jump only spends dust and rotation at the charger: a well automated base runs on its chorus farm.
 
-Toutes les recettes sont des fichiers JSON de données : un modpack peut les remplacer par datapack ou KubeJS. Chaque machine aura sa **scène Ponder**, l'aide animée de Create : monter le générateur, poser et lier une ancre, construire un volant, recharger des cellules.
+All the recipes are JSON data files: a modpack can replace them with a datapack or KubeJS. Each machine will have its **Ponder scene**, Create's animated help: setting up the generator, placing and linking an anchor, building a flywheel, recharging cells.
 
-## Risques et compatibilité
+## Risks and compatibility
 
-Le risque principal est la stabilité de Sable : le déplacement de vaisseaux doit être testé avant tout le reste, dès le premier jalon.
+The main risk is the stability of Sable: moving ships must be tested before everything else, from the first milestone.
 
-| Risque | Conséquence | Parade |
+| Risk | Consequence | Countermeasure |
 | --- | --- | --- |
-| L'API de Sable ou de Dimensional Sable change entre deux versions | Le mod plante ou ne déplace plus rien | Versions exactes épinglées dans `neoforge.mods.toml`, appels isolés dans `ShipWarpService` |
-| Plantage du serveur en plein saut | Vaisseau perdu | Instantané sur disque avant le saut, restauré au démarrage suivant |
-| Destination dans un chunk jamais généré | Lag, arrivée dans un bloc | Ticket de chargement posé dès le début de la charge, contrôle de l'espace libre avant l'ouverture |
-| Vaisseau très grand | Pic de lag au transfert | Volume maximal en config, coût qui grimpe avec le nombre de blocs |
-| Abus en multijoueur (fuite en combat, accès aux bases) | Déséquilibre | Temps de recharge, zones interdites en config, compatibilité FTB Chunks / Open Parties and Claims pour refuser une arrivée en zone protégée |
-| Mods qui gardent des positions (amarrage, Waystones, câbles) | Liens cassés après le saut | Événement `RiftJumpEvent` publié, comme `SubLevelTransferEvent` chez AeroPortals |
-| Vaisseau assemblé avant l'installation de Dimensional Sable | Comportement imprévisible | Message d'avertissement dans l'interface et conseil de réassembler |
-| Ancre cassée par un autre joueur | Destination perdue pour tous les vaisseaux qui la connaissent | Seule l'équipe propriétaire peut casser l'ancre ; une ancre disparue s'affiche grisée sur les radars |
-| Volant d'inertie posé sur un vaisseau Sable | Rotation du disque ou énergie stockée incohérentes pendant le vol ou le saut | Disque dessiné par le palier plutôt qu'une vraie contraption tournante ; énergie gardée en NBT ; testé dès le jalon 2 |
-| Prendre le surplus d'un réseau Create | Le volant vole de la force à d'autres machines et provoque une surcharge | Le volant ne prend que la capacité libre, recalculée chaque seconde ; tests sur des réseaux mixtes |
-| Ancre de vaisseau-mère en mouvement | Le vaisseau arrivant percute le vaisseau-mère ou sort trop loin de lui | Hauteur minimale de 30 blocs au-dessus de la boîte englobante du vaisseau-mère ; position relue à chaque tick pendant l'ouverture |
+| The API of Sable or Dimensional Sable changes between two versions | The mod crashes or no longer moves anything | Exact versions pinned in `neoforge.mods.toml`, calls isolated in `ShipWarpService` |
+| Server crash in mid-jump | Ship lost | Snapshot on disk before the jump, restored at the next startup |
+| Destination in a chunk never generated | Lag, arrival inside a block | Loading ticket set from the start of the charge, check of the free space before the opening |
+| Very large ship | Lag spike at the transfer | Maximum volume in the config, cost that climbs with the number of blocks |
+| Abuse in multiplayer (fleeing a fight, access to bases) | Imbalance | Cooldown, forbidden areas in the config, FTB Chunks / Open Parties and Claims compatibility to refuse an arrival in a protected area |
+| Mods that keep positions (docking, Waystones, cables) | Links broken after the jump | Event `RiftJumpEvent` published, like `SubLevelTransferEvent` in AeroPortals |
+| Ship assembled before Dimensional Sable was installed | Unpredictable behaviour | Warning message in the interface and advice to reassemble |
+| Anchor broken by another player | Destination lost for all the ships that know it | Only the owning team can break the anchor; an anchor that has disappeared is shown greyed out on the radars |
+| Flywheel placed on a Sable ship | Inconsistent rotation of the disc or stored energy during the flight or the jump | Disc drawn by the bearing rather than a real turning contraption; energy kept in NBT; tested from milestone 2 |
+| Taking the surplus of a Create network | The flywheel steals force from other machines and causes an overstress | The flywheel only takes the free capacity, recomputed every second; tests on mixed networks |
+| Moving mothership anchor | The arriving ship hits the mothership or comes out too far from it | Minimum height of 30 blocks above the mothership's bounding box; position read again at each tick during the opening |
 
-**Compatibilité visée** : Create 6.0.10+, Create: Aeronautics et Simulated 1.2.1+, Sable 1.1.0+. En option : CC: Tweaked, JEI/EMI, Jade, et les clipboards au format Coordboard.
+**Target compatibility**: Create 6.0.10+, Create: Aeronautics and Simulated 1.2.1+, Sable 1.1.0+. Optional: CC: Tweaked, JEI/EMI, Jade, and clipboards in the Coordboard format.
 
-**Licence conseillée** : MIT, comme Dimensional Sable (Sable et AeroPortals sont sous licence PolyForm). Les noms, logos et textures de Create ne doivent pas être repris : le mod se présente comme un addon non officiel.
+**Recommended licence**: MIT, like Dimensional Sable (Sable and AeroPortals are under a PolyForm licence). Create's names, logos and textures must not be taken: the mod presents itself as an unofficial addon.
 
-## Feuille de route
+## Roadmap
 
-Le développement suit cinq jalons. Chacun se termine par une porte à franchir avant de passer au suivant.
+The development follows five milestones. Each ends with a gate to pass before moving on to the next.
 
-| Jalon | Contenu prévu | Porte à franchir |
+| Milestone | Planned content | Gate to pass |
 | --- | --- | --- |
-| 1. Prototype de saut | Projet ModDevGradle, dépendances, ShipWarpService et une commande de test. Mesure du lag et du comportement des contraptions après le saut. | Un vaisseau fait 20 sauts sans perte ni plantage |
-| 2. Ancres, générateur et volants | Générateur, émetteur, ancres T1 et T2, clés, scan ; radar et écran de l'ancre ; paquets réseau. Minerai de l'End, cellules, volant d'inertie, coûts, machine d'états, config. | Un saut complet en survie, payé en cellules et en rotation |
-| 3. Failles visibles et passagers | Entités de faille, rendu et sons ; EntityTransit pour mobs, objets et joueurs à pied. Changement de dimension, instantanés de secours, RiftJumpEvent. | Test à 4 joueurs, Nether et End compris |
-| 4. Progression et finitions | Recettes Create, cellules renforcées, recharge ; textures, modèles, sons, scènes Ponder. Traductions, équilibrage des coefficients. | Une partie de survie, de l'End au saut de 10 000 blocs |
-| 5. Compatibilités et publication | CC: Tweaked, Jade, JEI, Display Link, protections de zones. Pages de publication, licence MIT, vidéo. | |
+| 1. Jump prototype | ModDevGradle project, dependencies, ShipWarpService and a test command. Measure of the lag and of the behaviour of the contraptions after the jump. | A ship makes 20 jumps without loss nor crash |
+| 2. Anchors, generator and flywheels | Generator, emitter, T1 and T2 anchors, keys, scan; radar and screen of the anchor; network packets. End ore, cells, flywheel, costs, state machine, config. | A full jump in survival, paid in cells and rotation |
+| 3. Visible rifts and passengers | Rift entities, rendering and sounds; EntityTransit for mobs, items and players on foot. Change of dimension, rescue snapshots, RiftJumpEvent. | Test with 4 players, Nether and End included |
+| 4. Progression and finishing touches | Create recipes, reinforced cells, recharging; textures, models, sounds, Ponder scenes. Translations, balancing of the coefficients. | A survival game, from the End to the jump of 10,000 blocks |
+| 5. Compatibility and publication | CC: Tweaked, Jade, JEI, Display Link, area protections. Publication pages, MIT licence, video. | |
 
 
-Le jalon 1 passe en premier parce qu'il porte presque tout le risque. Si Dimensional Sable ne déplace pas proprement un vaisseau, on le saura avant d'avoir dessiné la moindre texture.
+Milestone 1 comes first because it carries nearly all the risk. If Dimensional Sable does not move a ship cleanly, we will know it before having drawn a single texture.
 
-**Questions ouvertes**
+**Open questions**
 
-Toutes les questions de conception sont tranchées. Jalon 1 : prototype écrit et validé sur un serveur de test, avec 20 sauts réussis sur 20 entre l'Overworld et le Nether, 7 ms en moyenne. Validé aussi en jeu le 6 décembre 2026, joueur assis et debout sur le pont, et après sauvegarde. Le jalon 1 est terminé. Jalon 2a (réseau d'ancres) vérifié sur un serveur de test puis validé en jeu le 6 décembre 2026 : ancres tier 1 et 2, clé, générateur, émetteur, onglet créatif dédié, saut immédiat vers une ancre avec toutes les vérifications serveur sauf le coût. Le radar est pour l'instant une simple liste. Jalon 2b écrit et vérifié sur le serveur de test le 6 décembre 2026 : minerai de faille dans l'End, fragment brut, cellule d'énergie de 8 UC, 12 logements dans le générateur (entonnoirs acceptés), coût selon la formule ci-dessus. Un saut vide les cellules les moins chargées d'abord. En attendant le chargeur (jalon 4), les cellules pleines viennent du créatif. Jalon 2c écrit et vérifié sur le serveur de test le 6 décembre 2026 : générateur cinétique (arbre le long de son axe), bouton « Charger et sauter » avec barre de progression et « Annuler la charge », palier et masses de volant, configuration serveur (config/riftnavigator-server.toml). Une charge annulée ou interrompue perd la rotation aspirée, jamais les cellules ; une charge en cours survit à un redémarrage. Prochain : scan, radar graphique et alerte d'arrivée.
+All the design questions are settled. Milestone 1: prototype written and approved on a test server, with 20 successful jumps out of 20 between the Overworld and the Nether, 7 ms on average. Also approved in game on 6 December 2026, player seated and standing on the deck, and after a save. Milestone 1 is finished. Milestone 2a (network of anchors) checked on a test server then approved in game on 6 December 2026: tier 1 and 2 anchors, key, generator, emitter, dedicated creative tab, immediate jump to an anchor with all the server checks except the cost. The radar is a simple list for now. Milestone 2b written and checked on the test server on 6 December 2026: rift ore in the End, raw shard, energy cell of 8 CU, 12 slots in the generator (hoppers accepted), cost according to the formula above. A jump empties the least charged cells first. Until the charger (milestone 4), the full cells come from creative. Milestone 2c written and checked on the test server on 6 December 2026: kinetic generator (shaft along its axis), button "Charge and jump" with a progress bar and "Cancel the charge", flywheel bearing and masses, server configuration (config/riftnavigator-server.toml). A cancelled or interrupted charge loses the rotation drawn, never the cells; a charge in progress survives a restart. Next: scan, graphical radar and arrival alert.
 
-Jalon 3 terminé et validé en jeu par Luc le 7 décembre 2026 : failles visibles et traversée, faille mortelle hors siège, voyageurs isolés, ancres de l'End gardées par le dragon, ticket de chargement, instantanés de secours et RiftJumpEvent. Prochain : jalon 4 (recettes, chargeur de cellules, cellules renforcées, ancres de vaisseau-mère et connecteur, textures, Ponder, traductions).
+Milestone 3 finished and approved in game by Luc on 7 December 2026: visible rifts and crossing, rift deadly outside a seat, lone travellers, End anchors guarded by the dragon, loading ticket, rescue snapshots and RiftJumpEvent. Next: milestone 4 (recipes, cell charger, reinforced cells, mothership and connector anchors, textures, Ponder, translations).
 
-Jalon 4, étapes 4a à 4c, écrites et vérifiées sur le serveur de test le 7 décembre 2026 (décisions de Luc) :
+Milestone 4, steps 4a to 4c, written and checked on the test server on 7 December 2026 (Luc's decisions):
 
-- 4a, économie : poussière et noyau de faille, cellule renforcée de 32 UC, chargeur de cellules et toutes les recettes Create du mod, console et émetteurs T2/T3 compris. Le chargeur ajoute 1 UC à la fois : 1 poussière pour 4 UC, 1,25 s par UC à 128 tr/min, 8 SU par tr/min. Entonnoirs et tapis déposent cellules et poussière ; on ne peut sortir que les cellules pleines. Simplification : la cellule renforcée sort directement de l'assemblage séquencé, sans le mixage surchauffé final. La copie de clé se fait à l'établi : une clé gravée et N clés vierges donnent N copies, et l'original reste. Le générateur accepte jusqu'à 12 cellules renforcées.
-- 4b, ancre de vaisseau-mère : elle se pose seulement sur un vaisseau et suit sa position. Le portail d'arrivée s'ouvre au moins 30 blocs au-dessus de la boîte englobante du vaisseau-mère, à sa position au moment de la sortie du sous-espace. Un saut vers l'ancre de son propre vaisseau est refusé. Sans nouvelle du vaisseau-mère depuis 5 s, l'ancre est « introuvable » ; elle reste dans les consoles, et le bouton Oublier l'en retire. Recette : assemblage séquencé de 3 passes sur une ancre T2.
-- 4c, ancre connecteur : c'est un vrai Docking Connector de Simulated (son code est sous licence MIT ; ses modèles et textures sont réservés, d'où les nôtres) et une ancre. Elle reste toujours déployée et ignore la redstone. Le connecteur de saut du vaisseau est son Docking Connector déployé à la redstone. À l'arrivée, le vaisseau est tourné et placé pour que ce connecteur soit face à l'ancre, à 3 blocs (2 blocs d'écart), puis la liaison est verrouillée aussitôt. Le saut est refusé si l'ancre est occupée, si le vaisseau n'a pas de connecteur déployé, ou s'il faudrait coucher le vaisseau. Lancer un saut détache le vaisseau : l'ancre se rétracte 10 s. Le saut coûte 25 % de plus (config cost.connector). Sur un vaisseau-mère, la fille amarrée suit tous ses mouvements. Recette : assemblage séquencé de 2 passes sur une ancre T2 (Docking Connector, mécanisme de précision, cellule renforcée pleine, presse).
-- 5e, zones protégées (8 décembre 2026) : un vaisseau ne peut pas arriver là où le propriétaire de sa console, ni le joueur qui lance le saut, n'a le droit de construire. Sont contrôlés la protection du spawn du serveur et les zones revendiquées (tout mod qui annule la pose de blocs, comme FTB Chunks, plus Open Parties and Claims directement). Le contrôle porte sur tout le volume du vaisseau à l'arrivée, avant le saut et encore à la sortie du sous-espace : une zone revendiquée pendant le transit renvoie le vaisseau au départ, cellules rendues. Les opérateurs passent outre. Motif affiché : « zone d'arrivée protégée ». Config protection : respectClaims, checkSpawnProtection, opsBypass, tous activés par défaut.
-- 5a à 5d, compatibilités (8 décembre 2026), toutes optionnelles : Jade (infobulles des machines et des ancres, refus de saut en rouge sur la console), JEI (catégorie « Chargeur de cellules », exemple de copie de clé, pages d'information, objets inachevés masqués), CC: Tweaked 1.120.2 (périphériques rift_console, rift_generator, rift_anchor, flywheel_bearing ; la console peut lancer un saut avec les mêmes contrôles que le bouton ; les ancres sont en lecture seule ; événement rift_jump ; doc dans docs/computercraft.md), Display Link (destination, statut du saut, ancres connues, charge, cellules, code d'ancre, énergie du volant).
-- 5f, publication (préparation) : vaisseaux de test sortis du jar (ressources de dev seulement), commandes de test réservées au niveau 4 et désactivées par défaut (option debug.testCommands), métadonnées, README et CHANGELOG en anglais. Restent : logo, captures, pages Modrinth et CurseForge, choix de la version (0.5.0-beta proposée).
+- 4a, economy: rift dust and core, reinforced cell of 32 CU, cell charger and all the mod's Create recipes, console and T2/T3 emitters included. The charger adds 1 CU at a time: 1 dust for 4 CU, 1.25 s per CU at 128 rpm, 8 SU per rpm. Hoppers and belts drop off cells and dust; only the full cells can be taken out. Simplification: the reinforced cell comes straight out of the sequenced assembly, without the final superheated mixing. The key is copied at the crafting table: one engraved key and N blank keys give N copies, and the original stays. The generator accepts up to 12 reinforced cells.
+- 4b, mothership anchor: it is only placed on a ship and follows its position. The arrival portal opens at least 30 blocks above the mothership's bounding box, at its position at the moment of the exit of the subspace. A jump to the anchor of one's own ship is refused. Without news of the mothership for 5 s, the anchor is "not found"; it stays in the consoles, and the Forget button removes it from them. Recipe: sequenced assembly of 3 passes on a T2 anchor.
+- 4c, connector anchor: it is a real Docking Connector of Simulated (its code is under the MIT licence; its models and textures are reserved, hence ours) and an anchor. It always stays deployed and ignores redstone. The ship's jump connector is its Docking Connector deployed by redstone. On arrival, the ship is turned and placed so that this connector faces the anchor, 3 blocks away (2 blocks of gap), then the link is locked at once. The jump is refused if the anchor is occupied, if the ship has no deployed connector, or if the ship would have to be laid on its side. Launching a jump detaches the ship: the anchor retracts for 10 s. The jump costs 25% more (config cost.connector). On a mothership, the docked daughter follows all its movements. Recipe: sequenced assembly of 2 passes on a T2 anchor (Docking Connector, precision mechanism, full reinforced cell, press).
+- 5e, protected areas (8 December 2026): a ship cannot arrive where the owner of its console, or the player who launches the jump, is not allowed to build. Checked are the server's spawn protection and the claimed areas (any mod that cancels the placing of blocks, like FTB Chunks, plus Open Parties and Claims directly). The check covers the whole volume of the ship at the arrival, before the jump and again at the exit of the subspace: an area claimed during the transit sends the ship back to the departure, cells returned. Operators are not subject to it. Reason shown: "protected arrival area". Protection config: respectClaims, checkSpawnProtection, opsBypass, all enabled by default.
+- 5a to 5d, compatibility (8 December 2026), all optional: Jade (tooltips of the machines and the anchors, refusal of a jump in red on the console), JEI (category "Cell charger", example of a key copy, information pages, unfinished items hidden), CC: Tweaked 1.120.2 (peripherals rift_console, rift_generator, rift_anchor, flywheel_bearing; the console can launch a jump with the same checks as the button; the anchors are read-only; event rift_jump; doc in docs/computercraft.md), Display Link (destination, status of the jump, known anchors, charge, cells, anchor code, energy of the flywheel).
+- 5f, publication (preparation): test ships taken out of the jar (dev resources only), test commands reserved for level 4 and disabled by default (option debug.testCommands), metadata, README and CHANGELOG in English. Left: logo, captures, Modrinth and CurseForge pages, choice of the version (0.5.0-beta proposed).
 
-Changement du 7 décembre 2026 (demande de Luc, après un essai en jeu) : le Docking Connector de Simulated est remplacé par un **connecteur de faille**, un bloc à nous, et l'ancre connecteur est réécrite sur la même base. Il n'a pas besoin de redstone : deux connecteurs de faille, ou un connecteur et une ancre connecteur, s'amarrent tout seuls dès que leurs faces avant se touchent. Les vaisseaux sont collés coque contre coque, sans espace. Un saut vers une ancre connecteur pose le connecteur du vaisseau contre la face de l'ancre. Lancer un saut détache les connecteurs de faille du vaisseau qui part, tandis que les vaisseaux amarrés à ses ancres connecteur partent avec lui. Un clic droit sur un connecteur le détache à la main ; il ne se raccroche qu'après avoir été écarté. Contrepartie : plus de transfert d'objets ni de fluides entre vaisseaux amarrés. Recette : Docking Connector au-dessus d'un boîtier en laiton entre deux poussières de faille. Il entre dans l'assemblage de l'ancre connecteur à la place du Docking Connector.
+Change of 7 December 2026 (asked by Luc, after a try in game): Simulated's Docking Connector is replaced by a **rift connector**, a block of our own, and the connector anchor is rewritten on the same base. It does not need redstone: two rift connectors, or a connector and a connector anchor, dock by themselves as soon as their front faces touch. The ships are stuck hull against hull, without a gap. A jump to a connector anchor places the ship's connector against the face of the anchor. Launching a jump detaches the rift connectors of the leaving ship, while the ships docked to its connector anchors leave with it. A right click on a connector detaches it by hand; it only hooks on again after having been moved away. In return: no more transfer of items nor fluids between docked ships. Recipe: Docking Connector above a brass casing between two rift dusts. It goes into the assembly of the connector anchor in place of the Docking Connector.
 
-Changement du 8 décembre 2026 (Luc) : on garde l'effet du connecteur qui s'allonge, sans bloc vide visible. Deux connecteurs amarrés restent séparés d'un bloc ; chacun sort un bras d'un demi-bloc et les deux bras se rejoignent au milieu. Un saut vers une ancre connecteur arrête le vaisseau à un bloc de la face de l'ancre. **Flotte** : la console a un onglet « Flotte et amarrage » qui montre à quoi le vaisseau est amarré, son vaisseau-mère et ses vaisseaux fille. Depuis la console de la mère, on lie un vaisseau amarré à l'une de ses ancres connecteur, on le délie, ou on le **rappelle** : la fille charge un saut vers une ancre connecteur libre de la mère et le paie avec ses propres cellules ; elle doit être chargée et son générateur doit tourner.
+Change of 8 December 2026 (Luc): the effect of the extending connector is kept, without a visible empty block. Two docked connectors stay one block apart; each puts out an arm of half a block and the two arms meet in the middle. A jump to a connector anchor stops the ship one block from the face of the anchor. **Fleet**: the console has a "Fleet and docking" tab that shows what the ship is docked to, its mothership and its daughter ships. From the mother's console, you link a ship docked to one of its connector anchors, unlink it, or **recall** it: the daughter charges a jump to a free connector anchor of the mother and pays for it with its own cells; it must be loaded and its generator must turn.
 
-Reste au jalon 4 : rendu animé du générateur et des volants, scènes Ponder, traductions.
+Left for milestone 4: animated rendering of the generator and the flywheels, Ponder scenes, translations.
 
-### Jalon 6 : The Rift, dimension de la faille (décisions de Luc, 19 décembre 2026)
+### Milestone 6: The Rift, dimension of the rift (Luc's decisions, 19 December 2026)
 
-Le jalon 6 ajoute The Rift (riftnavigator:rift), une dimension où l’on n’entre pas volontairement la première fois : un saut peut échouer et y jeter le vaisseau en naufrage. Le vaisseau reste cloué au sol jusqu’à ce qu’on ait fini la dimension. Pour en sortir, il faut partir d’un village en ruine, survivre, construire les machines du « Rift Create » et vaincre des donjons. Au bout du parcours, deux objets majeurs : le protecteur de faille, qui empêche le naufrage, et l’ancre de The Rift, qui permet d’y retourner exprès. C’est le plus gros jalon du mod, découpé en neuf étapes.
+Milestone 6 adds The Rift (riftnavigator:rift), a dimension you do not enter willingly the first time: a jump can fail and throw the ship there in a shipwreck. The ship stays nailed to the ground until the dimension is finished. To get out of it, you have to start from a ruined village, survive, build the machines of the "Rift Create" and beat dungeons. At the end of the course, two major items: the rift protector, which prevents the shipwreck, and The Rift anchor, which allows going back there on purpose. It is the mod's biggest milestone, split into nine steps.
 
-**Le naufrage.** Chaque saut a une petite probabilité d’échouer (décision de Luc : 2 % au départ, puis la probabilité, commune à tout le serveur, augmente de 1 % à chaque saut, quel que soit le joueur qui saute, jusqu’à 50 % au plus ; elle reste gelée pendant une expédition et revient à 2 % quand l’équipage a quitté The Rift ; tous les sauts font monter la probabilité, même les petits sauts et ceux d’un vaisseau sans équipage (rappels de flotte) ; tout saut avec un équipage peut échouer, émetteur T3 compris, mais un vaisseau sans équipage ne fait jamais naufrage (décision de Luc, 23 décembre 2026) : seul le protecteur de faille protège ; la console montre une jauge vague, « faille calme / instable / très instable », sans pourcentage exact). Le vortex vire au rouge, puis le vaisseau descend sur l’aire d’écrasement de l’île de crash. Rien n’est cassé, mais le vaisseau est posé au sol et ne peut plus voler du tout : propulsion et sustentation n’ont plus d’effet, il reste fixé à l’île. Ainsi on ne peut pas s’en servir pour se déplacer dans The Rift avant de l’avoir finie. Ses cellules sont vides et aucun saut n’est possible. La console l’annonce clairement (« Saut dévié : naufrage dans The Rift »). Les vaisseaux amarrés suivent le vaisseau qui saute et sont cloués avec lui. Tous les joueurs assis à bord s’écrasent ensemble ; ceux qui sont debout meurent au départ, comme pour tout saut (sauf avec un émetteur T3). Un joueur déconnecté à bord suit le vaisseau : il se reconnecte dans The Rift, ou au point de sortie si l’expédition s’est terminée entre-temps. Une option de la config serveur (activée par défaut) permet de couper les naufrages ; le protecteur et l’ancre de The Rift restent fabricables.
+**The shipwreck.** Each jump has a small probability of failing (Luc's decision: 2% at the start, then the probability, shared by the whole server, goes up by 1% at each jump, whichever player jumps, up to 50% at most; it stays frozen during an expedition and goes back to 2% when the crew has left The Rift; all the jumps raise the probability, even small jumps and those of a ship without a crew (fleet recalls); any jump with a crew can fail, T3 emitter included, but a ship without a crew is never shipwrecked (Luc's decision, 23 December 2026): only the rift protector protects; the console shows a vague gauge, "rift calm / unstable / very unstable", without an exact percentage). The vortex turns red, then the ship goes down onto the crash area of the crash island. Nothing is broken, but the ship is set on the ground and can no longer fly at all: propulsion and lift have no effect any more, it stays fixed to the island. This way it cannot be used to move around in The Rift before having finished it. Its cells are empty and no jump is possible. The console announces it clearly ("Jump diverted: shipwreck in The Rift"). The docked ships follow the jumping ship and are nailed with it. All the players seated on board crash together; those standing die at the departure, as for any jump (except with a T3 emitter). A player disconnected on board follows the ship: they reconnect in The Rift, or at the exit point if the expedition has ended in the meantime. An option of the server config (enabled by default) allows turning shipwrecks off; the protector and The Rift anchor can still be crafted.
 
-**Seulement après le dragon** (décision de Luc, 23 décembre 2026). Aucun saut ne peut échouer tant que le dragon de l’End n’a pas été vaincu. Après sa mort, la Créature de la faille ouvre son œil en haut de l’écran et parle une fois à chaque joueur. Elle annonce les failles naturelles si elles sont activées, sinon qu’un saut finira un jour chez elle. L’avertissement en clair dans le chat sur les sauts viendra avec le naufrage.
+**Only after the dragon** (Luc's decision, 23 December 2026). No jump can fail as long as the End dragon has not been beaten. After its death, the Rift Creature opens its eye at the top of the screen and speaks once to each player. It announces the natural rifts if they are enabled, otherwise that a jump will one day end up at its place. The plain warning in the chat about the jumps will come with the shipwreck.
 
-**La voix du boss final** (décision de Luc, 23 décembre 2026). La Créature de la faille parle aussi, une seule fois par joueur, à la première entrée dans The Rift, à la première mort là-bas, aux premiers pas dans l’abîme, au premier retour chez soi et à la première victoire sur chacun des quatre boss. Vaincue, elle ne reconnaît pas sa défaite et se vante d’être infinie : on n’a battu qu’un fragment d’elle, et chaque donjon de l’abîme a le sien. Pendant la scène, le joueur est figé et ne prend pas de dégâts ; ses gadgets (grappin, planeur, perles) sont coupés et reviennent à la fin (27 décembre 2026). Les scènes de victoire seront branchées avec les boss (étape 6f).
+**The voice of the final boss** (Luc's decision, 23 December 2026). The Rift Creature also speaks, a single time per player, at the first entry into The Rift, at the first death there, at the first steps in the abyss, at the first return home and at the first victory over each of the four bosses. Beaten, it does not admit its defeat and boasts of being infinite: only a fragment of it was beaten, and each abyss dungeon has its own. During the scene, the player is frozen and takes no damage; their gadgets (grapple, glider, pearls) are cut off and come back at the end (27 December 2026). The victory scenes will be plugged in with the bosses (step 6f).
 
-**Les cinématiques** (décision de Luc, 27 décembre 2026, à valider en jeu). En plus de l’ouverture de la porte du donjon, la caméra quitte le joueur à cinq occasions : le réveil de chaque Gardien, la mort du premier (il s’effondre, la grille de la bibliothèque tombe, puis la caméra va jusqu’à la tombe des cryptes, pour que l’on comprenne qu’il faut y aller), la première arrivée à pied dans The Rift, le premier passage d’une faille à bord d’un vaisseau, et le naufrage vu du dehors. Chaque scène se joue une fois par joueur, sauf le naufrage, montré à chaque fois. Devant un Gardien, si un seul joueur du groupe ne l’a pas vue, tous la voient, et le combat attend la fin. Pendant une scène, les joueurs sont figés et protégés ; chacun peut la passer en maintenant Échap.
+**The cutscenes** (Luc's decision, 27 December 2026, to be approved in game). Besides the opening of the dungeon's door, the camera leaves the player on five occasions: the waking of each Guardian, the death of the first (it collapses, the library's grate falls, then the camera goes to the tomb of the crypts, so that one understands that one must go there), the first arrival on foot in The Rift, the first crossing of a rift on board a ship, and the shipwreck seen from outside. Each scene plays once per player, except the shipwreck, shown every time. In front of a Guardian, if a single player of the group has not seen it, everyone sees it, and the fight waits for the end. During a scene, the players are frozen and protected; each can skip it by holding Escape.
 
-**D’autres cinématiques à venir** (demande de Luc, 27 décembre 2026). Les prochains éléments importants auront aussi la leur : par exemple l’éveil et la mort de chaque boss, l’ouverture des donjons des cristaux et de l’abîme, la réparation de la porte de faille, la balise de retour et la libération du vaisseau. Chacune sera proposée avec l’étape concernée. Une scène de victoire se termine en montrant où aller ensuite.
+**More cutscenes to come** (asked by Luc, 27 December 2026). The next important elements will have theirs too: for example the waking and the death of each boss, the opening of the crystal and abyss dungeons, the repair of the rift gate, the return beacon and the release of the ship. Each will be proposed with the step concerned. A victory scene ends by showing where to go next.
 
-**Aucun vol dans The Rift** (décision de Luc, 23 décembre 2026). Élytres, jetpacks, vol donné par d’autres mods, montures volantes d’autres mods et vaisseaux de Create: Aeronautics, même assemblés sur place, n’y volent pas. Restent permis les déplacements propres à la dimension : raie à monter, planeur et grappin.
+**No flight in The Rift** (Luc's decision, 23 December 2026). Elytra, jetpacks, flight given by other mods, flying mounts of other mods and Create: Aeronautics ships, even assembled on site, do not fly there. What stays allowed is the dimension's own ways of moving: rideable ray, glider and grapple.
 
-**Retrouver le vol** (idée de Luc, 23 décembre 2026, à faire à l’étape 6f). La Créature de la faille, boss final, donne un objet qui lève l’interdiction de voler dans The Rift une fois consommé. Le déblocage est par joueur (décision de Luc) et définitif pour celui qui le consomme. Décisions de Luc du 24 décembre 2026 : un vaisseau vole si son propriétaire est débloqué ; le boss donne un objet par joueur présent au combat ; un vaisseau naufragé peut de nouveau bouger dès qu’un premier boss de l’abîme est vaincu, sans attendre la balise de retour.
+**Getting flight back** (Luc's idea, 23 December 2026, to do at step 6f). The Rift Creature, final boss, gives an item that lifts the ban on flying in The Rift once consumed. The unlocking is per player (Luc's decision) and permanent for the one who consumes it. Luc's decisions of 24 December 2026: a ship flies if its owner is unlocked; the boss gives one item per player present at the fight; a wrecked ship can move again as soon as a first abyss boss is beaten, without waiting for the return beacon.
 
-**La balise de détresse.** Tout joueur qui entre dans The Rift reçoit une balise de détresse. En l’activant, il appelle les autres joueurs : les deux ancres du saut raté (celle de départ, si le vaisseau partait d’une ancre, et celle d’arrivée visée) deviennent des points d’entrée à sens unique vers l’île de crash (décision de Luc) : l’écran de ces ancres gagne un bouton qui ouvre un portail, franchissable seulement à pied (aucun vaisseau). Il n’y a pas de limite de temps : on peut rejoindre l’expédition n’importe quand tant qu’elle dure. On ne revient pas par là.
+**The distress beacon.** Any player who enters The Rift receives a distress beacon. By activating it, they call the other players: the two anchors of the failed jump (the departure one, if the ship left from an anchor, and the target arrival one) become one-way entry points to the crash island (Luc's decision): the screen of these anchors gains a button that opens a portal, which can only be crossed on foot (no ship). There is no time limit: one can join the expedition at any time as long as it lasts. One does not come back that way.
 
-**Une expédition à la fois, et pas de triche.** The Rift n’accueille qu’un naufrage à la fois : tant qu’une expédition est en cours, aucun autre saut ne peut échouer (la probabilité de naufrage tombe à zéro), donc aucun autre vaisseau ne peut s’y écraser. Elle se termine quand l’équipage sort par la balise de retour. Si des joueurs quittent The Rift sans l’avoir finie (téléportation, commande, bug exploité), l’expédition est annulée et un vaisseau peut de nouveau y faire naufrage. The Rift n’est jamais effacée (décision de Luc, 22 décembre 2026) : les bases des autres joueurs restent en place.
+**One expedition at a time, and no cheating.** The Rift only takes one shipwreck at a time: as long as an expedition is in progress, no other jump can fail (the probability of a shipwreck drops to zero), so no other ship can crash there. It ends when the crew leaves through the return beacon. If players leave The Rift without having finished it (teleport, command, exploited bug), the expedition is cancelled and a ship can be shipwrecked there again. The Rift is never erased (Luc's decision, 22 December 2026): the other players' bases stay in place.
 
-**L’île de crash.** Elle n’est pas générée au hasard : c’est toujours la même île, faite à la main (structure NBT : base générée par un script de Claude, retouchée en jeu par Luc, puis exportée ; de même pour le village), grande, avec une aire de réception immense (environ 128 × 128) pour le vaisseau qui s’écrase et du relief pour ne pas faire trop plat. L’aire ne doit pas avoir l’air d’une aire : en arrivant, on doit croire à une île naturelle (clairière, plateau, cuvette). Un vaisseau trop grand pour l’aire ne fait jamais naufrage : son saut se passe normalement et ne fait pas monter la probabilité, qui attend un vaisseau de taille valide. Sur la même île, à environ 80 blocs, un village en ruine se voit depuis l’aire : c’est le point de repère et la base de l’aventure.
+**The crash island.** It is not generated at random: it is always the same island, made by hand (NBT structure: base generated by a script by Claude, touched up in game by Luc, then exported; likewise for the village), large, with a huge landing area (about 128 × 128) for the ship that crashes and some relief so as not to look too flat. The area must not look like an area: on arriving, one must believe in a natural island (clearing, plateau, hollow). A ship too large for the area is never shipwrecked: its jump goes normally and does not raise the probability, which waits for a ship of a valid size. On the same island, about 80 blocks away, a ruined village can be seen from the area: it is the landmark and the base of the adventure.
 
-**Le village en ruine.** Point de départ de l’aventure, il contient le nécessaire pour survivre : lits, puits, champs à remettre en état, coffres de vivres et d’outils simples. Son entrepôt abrite un condensateur de faille en panne, déjà posé, qu’on répare avec ce qu’on trouve sur l’île et dans le village : c’est la première source d’énergie du Rift Create, et les conduits se fabriquent ensuite. Un joueur qui meurt dans The Rift réapparaît au village (ou à son lit, s’il en a posé un dans The Rift) et garde son inventaire (décision de Luc) : la mort ne le fait jamais sortir de la dimension. Le village est désert : pas de villageois ni de PNJ. Ce sont des journaux et des notes d’anciens naufragés, répartis dans les maisons, qui racontent l’histoire et guident le joueur ; les progrès servent de fil conducteur (onglet dédié « Naufragé », environ 12 progrès, du naufrage à la sortie).
+**The ruined village.** Starting point of the adventure, it contains what is needed to survive: beds, well, fields to restore, chests of food and simple tools. Its warehouse shelters a broken-down rift condenser, already placed, which is repaired with what can be found on the island and in the village: it is the first energy source of the Rift Create, and the conduits are crafted afterwards. A player who dies in The Rift respawns at the village (or at their bed, if they have placed one in The Rift) and keeps their inventory (Luc's decision): death never takes them out of the dimension. The village is deserted: no villagers nor NPCs. Journals and notes of former castaways, spread over the houses, tell the story and guide the player; the advancements serve as a common thread (dedicated tab "Castaway", about 12 advancements, from the shipwreck to the exit).
 
-**Le Rift Create.** Une gamme de machines équivalentes à celles de Create, qui fonctionnent avec les cellules d’énergie de faille au lieu de la rotation. L’énergie circule par des conduits entre les machines. Elle se compte en UC, la même unité que les cellules et les sauts ; une batterie de faille remplie de cellules sert de réserve au réseau (décision de Luc). Les conduits se posent bloc par bloc, comme des câbles, sans perte ; leur débit dépend de leur niveau (conduits de meilleur niveau plus tard dans le parcours). En fin de parcours, des convertisseurs relient les deux systèmes dans les deux sens (rotation vers énergie de faille et l’inverse), avec une perte d’environ 25 %. Les machines de rift lisent les recettes de Create (donc aussi celles des addons qui en ajoutent) en plus des nôtres. Les objets entrent et sortent par des entonnoirs et coffres vanilla (et les entonnoirs et tapis de Create une fois le convertisseur obtenu) : pas de logistique propre au Rift Create. Chaque machine demande son plan : les plans de base (condensateur, conduits, batterie) sont au village, les autres dans les ruines et les donjons. Chaque machine montre dans son design qu’elle consomme de l’énergie de faille (cristal qui pulse, lueur violette, particules quand elle travaille). Le Rift Create marche aussi hors de The Rift : en fin de parcours, on peut bâtir des usines de rift, une façon alternative d’utiliser Create. Proposition de départ :
+**The Rift Create.** A range of machines equivalent to Create's, which work with rift energy cells instead of rotation. The energy flows through conduits between the machines. It is counted in CU, the same unit as the cells and the jumps; a rift battery filled with cells serves as a reserve for the network (Luc's decision). The conduits are placed block by block, like cables, without loss; their flow rate depends on their level (conduits of a better level later in the course). At the end of the course, converters link the two systems in both directions (rotation to rift energy and the reverse), with a loss of about 25%. The rift machines read Create's recipes (so also those of the addons that add some) on top of ours. The items go in and out through vanilla hoppers and chests (and Create's funnels and belts once the converter is obtained): no logistics specific to the Rift Create. Each machine requires its blueprint: the basic blueprints (condenser, conduits, battery) are in the village, the others in the ruins and the dungeons. Each machine shows in its design that it consumes rift energy (pulsing crystal, purple glow, particles when it works). The Rift Create also works outside The Rift: at the end of the course, one can build rift factories, an alternative way of using Create. Starting proposal:
 
-| Machine | Équivalent Create | Rôle |
+| Machine | Create equivalent | Role |
 | --- | --- | --- |
-| Condensateur de faille | Chargeur + moteur | Capte la faille ambiante (petit flux gratuit, plus fort dans les champs de cristaux) et brûle poussière ou cristaux de faille pour un gros flux, sans rotation : la base de tout le système |
-| Conduit de faille | Arbre de transmission | Relie le condensateur aux machines et partage l’énergie |
-| Broyeur de faille | Meules, concasseur | Broie minerais et pierre de faille (andésite, gravier, poussières) |
-| Presse de faille | Presse mécanique | Plaques, compactage |
-| Mélangeur de faille | Mélangeur + brûleur à blaze | Mélange avec chauffe intégrée : remplace le brûleur à blaze, absent de The Rift |
-| Foreuse de faille | Perceuse mécanique | Extraction automatique dans les îles |
-| Atelier de faille | Établi mécanique, assemblage séquencé | Pièces de la balise de retour, de l’émetteur, des objets majeurs |
+| Rift condenser | Charger + motor | Captures the ambient rift (small free flow, stronger in the crystal fields) and burns rift dust or crystals for a large flow, without rotation: the base of the whole system |
+| Rift conduit | Drive shaft | Links the condenser to the machines and shares the energy |
+| Rift crusher | Millstone, crushing wheels | Crushes ores and riftstone (andesite, gravel, dusts) |
+| Rift press | Mechanical press | Sheets, compacting |
+| Rift mixer | Mixer + blaze burner | Mixing with built-in heating: replaces the blaze burner, absent from The Rift |
+| Rift drill | Mechanical drill | Automatic mining in the islands |
+| Rift workshop | Mechanical crafter, sequenced assembly | Parts of the return beacon, the emitter, the major items |
 
-**Progression en survie (23 décembre 2026, testé par Claude, à valider en jeu par Luc).** Tout ce que demandent les machines se trouve maintenant dans The Rift. Les deux coffres de l’entrepôt donnent à coup sûr deux cristaux de faille (réparation du condensateur) et deux noyaux de faille (batterie, puis broyeur). Le mélangeur fait ensuite des noyaux sans perle de l’Ender ni lave : 4 poussières de faille, 1 cristal de faille, 2 cristaux de braise. Le broyeur tire de l’andésite des pierres concassées de The Rift et du quartz du sable et du grès de cristal. Les pierres concassées de The Rift servent au four, aux outils de pierre et au piston. La presse compacte aussi 4 ou 9 objets identiques, et l’atelier fait les assemblages séquencés de Create qui ne demandent pas de fluide.
+**Progression in survival (23 December 2026, tested by Claude, to be approved in game by Luc).** Everything the machines require can now be found in The Rift. The two chests of the warehouse always give two rift crystals (repair of the condenser) and two rift cores (battery, then crusher). The mixer then makes cores without ender pearl nor lava: 4 rift dusts, 1 rift crystal, 2 ember crystals. The crusher draws andesite from The Rift's cobbled stones and quartz from the sand and the crystal sandstone. The Rift's cobbled stones serve for the furnace, the stone tools and the piston. The press also compacts 4 or 9 identical items, and the workshop does Create's sequenced assemblies that do not require a fluid.
 
-**Le reste du monde.** Au-delà de l’île de crash et du village, The Rift est générée procéduralement : des îles flottantes de pierre de faille dans un vide violet, entre Y 40 et Y 200, sans limite de taille (comme le Nether, décision de Luc) ; tomber dans le vide tue. Les îles ordinaires sont grandes et assez rapprochées pour passer de l’une à l’autre sans vaisseau en début de partie (style « grandes îles », choisi par Luc le 21 décembre 2026), avec des îlots dans les passages ; elles forment toutes un seul biome, les îles de faille (arbres de faille, de brume et de crépuscule, eau, minerais courants). Les quatre biomes à donjons sont de très grandes îles, de la taille de l’île de crash (environ 800 blocs) : les récifs de faille (accueillants, premier donjon), la forêt pétrifiée (arbres de cristal, bois rare, ambiance figée), les champs de cristaux (grappes lumineuses, minerai de faille riche) et l’abîme (brume, créatures, gros donjons). Il y en a une par zone d’environ 2 000 blocs de côté, à une position et avec un biome tirés au hasard (décision de Luc), aucune à moins de 1 300 blocs de l’aire d’atterrissage ; les îles ordinaires s’écartent de leurs côtes. Le ciel reprend l’esprit du sous-espace retiré (lueur violette, pas de soleil) mais doit vivre et bouger (demande de Luc : le premier ciel semblait peint) : mer de nuages qui défile loin dessous, couche de nuages au-dessus avec un vrai effet de profondeur, grand tourbillon de faille qui tourne dans le ciel, aurores qui ondulent, traînées et éclats en mouvement. À la place du jour et de la nuit, la faille pulse : elle alterne des phases calmes et des phases sombres où les créatures hostiles sont plus nombreuses et où l’on peut dormir pour passer la phase. Des tempêtes de faille, rares et dangereuses, réduisent la visibilité et lancent des éclairs de faille qui blessent mais rechargent les cellules laissées à l’air libre. Tout ce qu’il faut pour vivre en autonomie y existe : bois, eau, nourriture, fer, cuivre, zinc, or, redstone, lapis, combustible, minerai de faille. Le diamant ne se trouve que dans les donjons.
+**The rest of the world.** Beyond the crash island and the village, The Rift is generated procedurally: floating islands of riftstone in a purple void, between Y 40 and Y 200, without a size limit (like the Nether, Luc's decision); falling into the void kills. The ordinary islands are large and close enough to go from one to the other without a ship at the start of the game ("large islands" style, chosen by Luc on 21 December 2026), with islets in the passages; they all form a single biome, the rift isles (rift, mist and dusk trees, water, common ores). The four dungeon biomes are very large islands, the size of the crash island (about 800 blocks): the rift reefs (welcoming, first dungeon), the petrified forest (crystal trees, rare wood, frozen mood), the crystal fields (luminous clusters, rich rift ore) and the abyss (mist, creatures, large dungeons). There is one per area of about 2,000 blocks a side, at a position and with a biome drawn at random (Luc's decision), none less than 1,300 blocks from the landing area; the ordinary islands move away from their coasts. The sky takes up the spirit of the removed subspace (purple glow, no sun) but must live and move (asked by Luc: the first sky looked painted): sea of clouds passing far below, layer of clouds above with a real effect of depth, large rift whirl turning in the sky, rippling auroras, moving trails and flashes. Instead of day and night, the rift pulses: it alternates calm phases and dark phases when hostile creatures are more numerous and when one can sleep to skip the phase. Rift storms, rare and dangerous, reduce visibility and throw rift lightning that hurts but recharges the cells left in the open air. Everything needed to live self-sufficiently exists there: wood, water, food, iron, copper, zinc, gold, redstone, lapis, fuel, rift ore. Diamond is only found in the dungeons.
 
-**L’histoire** (décision de Luc, 29 décembre 2026). La Créature de la faille s’ennuie. Elle enlève des morceaux de mondes, avec les créatures qui y vivent, et attire des gens chez elle pour se divertir. Les boss sont ces créatures enlevées avec leur biome : elle nous fait d’abord affronter l’Ermite des lagons, puis le Gardien sylvestre. Exception, la Reine des éclats : elle a choisi de rejoindre la Créature et pourra avoir de vrais dialogues. Voyant qu’on est fort, la Créature nous envoie vers elle. La Reine battue, elle nous invite sur ses îles, l’abîme, pour nous rencontrer en personne. On ne la voit jamais entière : des morceaux de son corps passent par des failles pour attaquer, et ce qu’on bat n’est qu’un fragment d’elle. Remplace l’ancienne idée d’une Reine dont le chant gardait la Créature endormie.
+**The story** (Luc's decision, 29 December 2026). The Rift Creature is bored. It snatches pieces of worlds, with the creatures that live there, and lures people to its place for its amusement. The bosses are these creatures snatched along with their biome: it first makes us face the Lagoon Hermit, then the Sylvan Guardian. Exception, the Shard Queen: she chose to join the Creature and may have real dialogue. Seeing that we are strong, the Creature sends us to her. Once the Queen is beaten, it invites us to its islands, the abyss, to meet us in person. It is never seen whole: pieces of its body come through rifts to attack, and what we beat is only a fragment of it. Replaces the old idea of a Queen whose song kept the Creature asleep.
 
-**L’origine des biomes** (décision de Luc du 27 décembre 2026). Pour se divertir, le boss final de The Rift arrache des morceaux de mondes et les enferme dans le sien. Les récifs étaient autrefois un fond marin, aujourd’hui presque sans eau : cela justifie le temple aquatique du premier donjon. Le biome est refait en fond marin (codé le 27 décembre 2026, pas encore vu en jeu) : une grande mer garantie, d’autres au hasard d’un récif à l’autre, et sept créatures à lui. La forêt pétrifiée était une forêt ; l’origine des autres biomes sera décidée plus tard : [récifs, ancien fond marin](09-biome-recifs-fond-marin.md).
+**The origin of the biomes** (Luc's decision of 27 December 2026). For its amusement, the final boss of The Rift tears off pieces of worlds and locks them up in its own. The reefs were once a seabed, today almost without water: this justifies the aquatic temple of the first dungeon. The biome is redone as a seabed (coded on 27 December 2026, not seen in game yet): one large sea guaranteed, others at random from one reef to another, and seven creatures of its own. The petrified forest was a forest; the origin of the other biomes will be decided later: [reefs, former seabed](09-biome-recifs-fond-marin.md).
 
-**Les donjons.** Quatre types de donjons, un par biome d’île géante, à faire dans cet ordre : récifs de faille, forêt pétrifiée, champs de cristaux, abîme (décision de Luc, 25 décembre 2026), de difficulté croissante, gardés par des créatures de The Rift. Chacun se termine par un coffre qui donne une pièce du parcours. Chacun a son boss : l’Ermite des lagons (récifs), le Gardien sylvestre (forêt pétrifiée), la Reine des éclats (champs de cristaux) et la Créature de la faille, boss final (abîme). Comme dans l’Aether, ils sont générés au hasard et en nombre illimité dans tout le monde : chaque donjon a son propre boss, et il suffit d’explorer pour en trouver un autre (décision de Luc). Une boussole de faille, donnée par la malle du refuge, pointe vers l’étape suivante de chaque joueur : temple caché, forge du village, donjon des récifs le plus proche, puis donjon de la forêt le plus proche. Dans un monde neuf, l’île géante la plus proche du départ est toujours un récif et sa plus proche voisine une forêt pétrifiée (choix de Luc, 29 décembre 2026) ; les autres restent au hasard. Revenir dans The Rift une fois fini, c’est donc retrouver ses usines et chercher de nouveaux donjons. Pour ouvrir la salle finale de chaque donjon, il faut réparer un mécanisme et l’alimenter en énergie de faille (décision de Luc) : on doit donc venir avec du Rift Create. Les blocs du donjon sont incassables tant que son boss est vivant (décision de Luc, 24 décembre 2026). Chaque donjon donne un fragment de la balise de retour (quatre en tout) et un plan : la forêt pétrifiée le broyeur, les champs de cristaux le mélangeur et l’atelier, l’abîme le cœur de la faille (répartition provisoire, à revoir à l’étape 6j) ; c’est le boss de chaque donjon qui les lâche. Des épaves d’autres vaisseaux (blocs fixes) donnent du butin et des indices.
+**The dungeons.** Four types of dungeons, one per giant island biome, to be done in this order: rift reefs, petrified forest, crystal fields, abyss (Luc's decision, 25 December 2026), of increasing difficulty, guarded by creatures of The Rift. Each ends with a chest that gives a piece of the course. Each has its boss: the Lagoon Hermit (reefs), the Sylvan Guardian (petrified forest), the Shard Queen (crystal fields) and the Rift Creature, final boss (abyss). As in the Aether, they are generated at random and in unlimited number all over the world: each dungeon has its own boss, and exploring is enough to find another one (Luc's decision). A rift compass, given by the refuge's trunk, points to each player's next step: hidden temple, forge of the village, nearest reef dungeon, then nearest forest dungeon. In a new world, the giant island nearest to the start is always a reef and its nearest neighbour a petrified forest (Luc's choice, 29 December 2026); the others stay random. Going back to The Rift once finished therefore means returning to one's factories and looking for new dungeons. To open the final room of each dungeon, one must repair a mechanism and supply it with rift energy (Luc's decision): so one has to come with Rift Create. The dungeon's blocks are unbreakable as long as its boss is alive (Luc's decision, 24 December 2026). Each dungeon gives a fragment of the return beacon (four in all) and a blueprint: the petrified forest the crusher, the crystal fields the mixer and the workshop, the abyss the rift heart (provisional distribution, to be reviewed at step 6j); it is the boss of each dungeon that drops them. Wrecks of other ships (fixed blocks) give loot and clues.
 
-**Règle d’apprentissage (décision de Luc, 26 décembre 2026).** Dans les quatre donjons, chaque énigme de la salle du boss principal est d’abord présentée, en plus simple, dans une salle obligatoire du donjon : une seule chose à comprendre, sans boss, presque sans danger et sans texte d’explication. Les versions améliorées des boss n’y ont pas droit : leurs mécaniques se découvrent pendant le combat, pour la difficulté, et aucune salle ne doit les dévoiler. À faire : retravailler le donjon de la forêt pétrifiée, déjà codé, pour y appliquer cette règle.
+**Learning rule (Luc's decision, 26 December 2026).** In the four dungeons, each puzzle of the main boss's room is first introduced, in a simpler form, in a mandatory room of the dungeon: a single thing to understand, without a boss, almost without danger and without explanatory text. The upgraded versions of the bosses are not entitled to it: their mechanics are discovered during the fight, for the difficulty, and no room must reveal them. To do: rework the petrified forest dungeon, already coded, to apply this rule to it.
 
-**Biomes fermés : le regard (décision de Luc, 27 décembre 2026 ; codé et testé au serveur, à voir en jeu).** Au départ, la forêt pétrifiée, les champs de cristaux et l’abîme sont fermés à chaque joueur : dès qu’on y entre, un œil naît dans le ciel et s’ouvre, puis une faille rejette le joueur au bout de 10 secondes sur une île extérieure, sans dégâts ni perte ; la musique se tait. Vaincre un boss ouvre le biome suivant à tous les joueurs présents au combat. Détail : [biomes fermés](10-biomes-fermes.md).
+**Closed biomes: the gaze (Luc's decision, 27 December 2026; coded and tested on the server, to be seen in game).** At the start, the petrified forest, the crystal fields and the abyss are closed to each player: as soon as you enter them, an eye is born in the sky and opens, then a rift rejects the player after 10 seconds onto an outer island, without damage nor loss; the music goes silent. Beating a boss opens the next biome to all the players present at the fight. Details: [closed biomes](10-biomes-fermes.md).
 
-**Le donjon des récifs** (décision de Luc, 25 décembre 2026). Les récifs de faille reçoivent un donjon majeur, le premier des quatre à faire, donc le plus facile. Il donne son propre fragment, et il en faut maintenant quatre pour la balise de retour. Comme les autres, il n’apparaît que sur une île jamais explorée. Son concept plaît à Luc, qui le veut plus vaste et plus imposant, avec un deuxième boss amélioré comme dans la forêt (26 décembre 2026). Pas encore codé.
+**The reef dungeon** (Luc's decision, 25 December 2026). The rift reefs receive a major dungeon, the first of the four to do, so the easiest. It gives its own fragment, and four are now needed for the return beacon. Like the others, it only appears on an island never explored. Luc likes its concept and wants it vaster and more imposing, with a second upgraded boss as in the forest (26 December 2026). Not coded yet.
 
-*Conception validée par Luc le 26 décembre 2026, pas encore codée : il fera signe pour commencer* ([donjon des récifs](08-donjon-recifs.md)) : 280 × 280 blocs sur 190 de haut environ. Un colosse de 100 blocs verse l’eau d’un lac où dort un temple ; une ville en ruine et des jardins l’entourent. Quatre ailes (24 salles) cachent chacune une vanne ; chaque vanne fermée fait baisser l’eau d’un étage, et le lac vide ouvre l’arène, suspendue au-dessus du vide. Boss : l’Ermite des lagons (200 PV), un bernard-l’ermite géant qui porte un temple. Deuxième boss, facultatif, après la première victoire : l’Ermite des profondeurs (400 PV), dans une citerne sous le lac ; sa coquille est une cloche, que l’on fend en sonnant celles de la salle. Sa défaite ouvre un jardin de coquillages dont les récoltes reviennent. Les énigmes de l’Ermite des lagons sont d’abord présentées, en plus simple, dans des salles obligatoires ; celles de l’Ermite des profondeurs se découvrent en combat. Le plan de machine que donne ce donjon sera choisi à l’étape 6j. Dans les nouveaux mondes, l’île géante la plus proche de l’île de crash sera, dans l’idéal, toujours une île de récifs (accord de Luc).
+*Design approved by Luc on 26 December 2026, not coded yet: they will give the signal to start* ([reef dungeon](08-donjon-recifs.md)): 280 × 280 blocks over about 190 of height. A colossus of 100 blocks pours the water of a lake where a temple sleeps; a ruined city and gardens surround it. Four wings (24 rooms) each hide a valve; each closed valve lowers the water by one storey, and the empty lake opens the arena, hanging above the void. Boss: the Lagoon Hermit (200 HP), a giant hermit crab that carries a temple. Second boss, optional, after the first victory: the Deep Hermit (400 HP), in a cistern under the lake; its shell is a bell, which is cracked by ringing those of the room. Its defeat opens a garden of shells whose harvests come back. The Lagoon Hermit's puzzles are first introduced, in a simpler form, in mandatory rooms; those of the Deep Hermit are discovered in the fight. The machine blueprint that this dungeon gives will be chosen at step 6j. In new worlds, the giant island nearest to the crash island will ideally always be a reef island (Luc's agreement).
 
-*Réalisé à l’étape 6f (24 décembre 2026, vérifié au serveur, à valider en jeu par Luc) :* le donjon de la forêt pétrifiée, un par île géante de forêt, 200 × 190 blocs sur 75 de profondeur ([proposition validée](04-donjon-foret-proposition.md)). Arbre mort géant, grande caverne, quatre quartiers qui cachent chacun une pièce du mécanisme, temple, grande porte et arène. Le Gardien sylvestre a 250 PV, plus 50 % par joueur supplémentaire jusqu’à quatre joueurs, puis fixe au-delà (règle de Luc du 27 décembre 2026 pour tous les boss : donjons conçus pour quatre joueurs au plus), et lâche un fragment par combattant, le plan du broyeur, de l’écorce et de l’alliage. Si tous les joueurs partent 30 secondes, le combat recommence de zéro. Une île déjà explorée n’en reçoit pas.
+*Done at step 6f (24 December 2026, checked on the server, to be approved in game by Luc):* the petrified forest dungeon, one per giant forest island, 200 × 190 blocks over 75 of depth ([approved proposal](04-donjon-foret-proposition.md)). Giant dead tree, large cavern, four quarters that each hide a part of the mechanism, temple, great door and arena. The Sylvan Guardian has 250 HP, plus 50% per extra player up to four players, then fixed beyond that (Luc's rule of 27 December 2026 for all the bosses: dungeons designed for four players at most), and drops one fragment per fighter, the blueprint of the crusher, bark and alloy. If all the players leave for 30 seconds, the fight starts again from scratch. An already explored island does not receive one.
 
-*Deuxième version (24 décembre 2026, à valider en jeu par Luc ; [plan validé](05-donjon-foret-evolution.md)) :* à 75 % et 50 % de vie (seuils du 26 décembre 2026), le Gardien devient invulnérable, garde ses racines et envoie des mini golems, jusqu’à ce que les joueurs résolvent une énigme dans une salle qui s’ouvre sur le côté. L’arène se verrouille 20 secondes après son réveil, avec un message. On y descend par un puits aux engrenages de Create. Les indices sont dans des notes du donjon, jamais dans la voix du boss final.
+*Second version (24 December 2026, to be approved in game by Luc; [approved plan](05-donjon-foret-evolution.md)):* at 75% and 50% health (thresholds of 26 December 2026), the Guardian becomes invulnerable, keeps its roots and sends mini golems, until the players solve a puzzle in a room that opens on the side. The arena locks 20 seconds after its waking, with a message. You go down to it through a well with Create gears. The clues are in notes of the dungeon, never in the voice of the final boss.
 
-*Combat durci (24 décembre 2026, demandes de Luc, vérifié au serveur et filmé, à valider en jeu par Luc) :* entre les deux énigmes (phase échangée avec la dernière à la demande de Luc, 26 décembre 2026 ; plus aucun conseil à l’écran au premier combat), le Gardien est immortel et seule une charge dans un pilier debout le blesse ; il en faut quatre ou cinq, sur douze. De loin, il lance des salves d’éclats et des rochers. À partir de la phase 2, un souffle annoncé 5,5 secondes à l’avance blesse tous ceux qui ne sont pas derrière un pilier. Les énigmes durent 45 secondes au plus : passé ce délai, la salle rejette les joueurs et le Gardien reprend 10 % de sa vie. Les tempêtes de faille ne se sentent plus sous terre et cachent les îles lointaines.
+*Tougher fight (24 December 2026, asked by Luc, checked on the server and filmed, to be approved in game by Luc):* between the two puzzles (phase swapped with the last one at Luc's request, 26 December 2026; no advice on screen any more in the first fight), the Guardian is immortal and only a charge into a standing pillar hurts it; four or five are needed, out of twelve. From afar, it throws volleys of shards and boulders. From phase 2, a blast announced 5.5 seconds ahead hurts everyone who is not behind a pillar. The puzzles last 45 seconds at most: past this delay, the room throws the players out and the Guardian gets back 10% of its health. Rift storms are no longer felt underground and hide the distant islands.
 
-*Salles utiles et deuxième Gardien (25 décembre 2026, demandes de Luc, vérifié au serveur, à valider en jeu par Luc) :* après la première victoire, le tombeau des cryptes ouvre un escalier vers trois salles réunies : une mine à filons, une bibliothèque d’enchantement et un atelier oublié. Un deuxième Gardien, facultatif, y attend, machine abandonnée que l’on réactive au levier : 500 PV, nouvelles attaques, texture rouge. Huit bobines le rechargent et doivent être coupées à temps ; en phase finale, il faut en rallumer une et l’y faire charger. Le vaincre ouvre la grille scellée de la mine et donne un coffre par combattant.
+*Useful rooms and second Guardian (25 December 2026, asked by Luc, checked on the server, to be approved in game by Luc):* after the first victory, the tomb of the crypts opens a staircase to three rooms grouped together: a mine with veins, an enchanting library and a forgotten workshop. A second Guardian, optional, waits there, an abandoned machine that is reactivated at the lever: 500 HP, new attacks, red texture. Eight coils recharge it and must be cut in time; in the final phase, one of them must be lit again and the Guardian made to charge into it. Beating it opens the sealed grate of the mine and gives one chest per fighter.
 
-Dans le temple, la grande porte est dans l’axe du grand escalier, derrière le cœur, et se défait en anneaux quand l’énigme est résolue. Un levier au fond de chaque quartier rallume une des quatre sources du temple ; il faut ensuite tourner des morceaux de conduit pour relier chaque source au cœur. Ni pièce, ni batterie, ni cellule : les coffres ne contiennent que du butin (demande de Luc du 24 décembre 2026). Après la victoire, la forge des prisons fabrique l’équipement en écorce pétrifiée à partir de celui en cristal de faille. Le parcours complet est dans la [soluce du donjon](06-donjon-foret-soluce.md).
+In the temple, the great door is on the axis of the grand staircase, behind the heart, and comes apart in rings when the puzzle is solved. A lever at the far end of each quarter lights one of the temple's four sources again; then pieces of conduit must be turned to link each source to the heart. Neither part, nor battery, nor cell: the chests only contain loot (asked by Luc on 24 December 2026). After the victory, the forge of the prisons makes the petrified bark equipment from the rift crystal one. The full course is in the [walkthrough of the dungeon](06-donjon-foret-soluce.md).
 
-**Boucliers et arcs (26 décembre 2026, demande de Luc, à valider en jeu).** Un bouclier et un arc en cristal de faille (fabriqués à l’établi, se réparent dans The Rift), les mêmes en écorce pétrifiée (atelier ou forge des prisons, ralentissent l’adversaire 3 secondes) et une flèche de cristal qui vole plus droit. Face aux deux Gardiens, une flèche fait la moitié de ses dégâts sur le cœur ; leur coup au sol et leur charge sont parés, mais le bouclier tombe 5 secondes et le joueur recule.
+**Shields and bows (26 December 2026, asked by Luc, to be approved in game).** A rift crystal shield and bow (crafted at the crafting table, repair themselves in The Rift), the same in petrified bark (workshop or forge of the prisons, slow the opponent for 3 seconds) and a crystal arrow that flies straighter. Against the two Guardians, an arrow deals half its damage to the heart; their ground slam and their charge are blocked, but the shield drops for 5 seconds and the player is pushed back.
 
-**Les créatures.** Dix-huit créatures (demande de Luc du 19 décembre 2026 ; noms provisoires, concept arts voxel dans le dossier du projet pour le futur fil Blockbench). Cinq passives : le glaneur (récifs, viande), la luciole de faille (nuées lumineuses en phase sombre), le poisson de faille (eau de faille, se pêche), le piaf des nuages (niche dans les nuages, œufs) et la tortue de cristal (forêt pétrifiée, éclats de cristal). Une neutre, la raie de faille, monture volante à apprivoiser et seller. Neuf hostiles, trois par biome à donjon : forêt pétrifiée (sentinelle pétrifiée, ronce de cristal qui jaillit du sol et immobilise, larves d’écorce en groupe), champs de cristaux (essaim d’éclats, arpenteur prismatique qui grimpe partout, tireur de cristal qui flotte et tire de loin) et abîme (rôdeur de l’abîme caché dans la brume, méduse du vide dont les filaments font léviter, ombre déchirée qui se téléporte par petites failles). Quatre boss, un par type de donjon : l’Ermite des lagons (récifs de faille), le Gardien sylvestre (forêt pétrifiée), la Reine des éclats (champs de cristaux) et la Créature de la faille, boss final de l’abîme, qu’on ne voit jamais entière : des morceaux de son corps passent par des failles pour attaquer le joueur.
+**The creatures.** Eighteen creatures (asked by Luc on 19 December 2026; provisional names, voxel concept art in the project folder for the future Blockbench thread). Five passive ones: the gleaner (reefs, meat), the rift firefly (luminous swarms in the dark phase), the rift fish (rift water, can be fished), the cloud bird (nests in the clouds, eggs) and the crystal turtle (petrified forest, crystal shards). One neutral, the rift ray, flying mount to tame and saddle. Nine hostile ones, three per dungeon biome: petrified forest (petrified sentinel, crystal bramble that springs from the ground and immobilises, bark larvae in groups), crystal fields (shard swarm, prismatic strider that climbs everywhere, crystal shooter that floats and shoots from afar) and abyss (abyss prowler hidden in the mist, void jelly whose filaments cause levitation, torn shade that teleports through small rifts). Four bosses, one per type of dungeon: the Lagoon Hermit (rift reefs), the Sylvan Guardian (petrified forest), the Shard Queen (crystal fields) and the Rift Creature, final boss of the abyss, never seen whole: pieces of its body come through rifts to attack the player.
 
-**Planeur et grappin dès l’île de départ : la forge éteinte et le temple caché** (décisions de Luc, 27 décembre 2026 ; codé et testé au serveur, à valider en jeu). La forge de braise de l’atelier du village est froide. Pour la rallumer, il faut le cœur de braise, gardé dans un temple caché dans la montagne au nord-ouest de l’île de crash : un visage géant sculpté dans la falaise, au bout d’une gorge. Pas de boss. Quatre ailes, dans l’ordre voulu, apprennent chacune une chose : les nuages, une flamme à porter de brasero en brasero, les veilleurs de pierre et le souffle. Aucune énigme n’est reprise d’un donjon (règle de Luc) ; montrer les signes des boss reste permis. Elles rallument quatre feux, qui ouvrent la descente vers le cœur. Au sommet, le feu court de brasero en brasero jusqu’au village. La forge rallumée fabrique pour toujours, sans énergie, le planeur (6 toiles de dirigeable, 4 bâtons, 2 ficelles) et le grappin (6 lingots de fer, 3 de cuivre, 2 ficelles), et rien d’autre. Leurs anciennes recettes sont retirées. Dans un monde déjà commencé, un administrateur l’ajoute, ou met à jour l’ancien temple, avec `/rift temple build`. Version 2 (même jour, après la première visite de Luc) : intérieur redessiné avec 22 blocs à lui, plus de statues ni de dents, chemin qui part du nez du dirigeable et passe loin de l’aire de crash, salle du cœur dans une lanterne de verre visible d’en bas mais fermée du dehors pour toujours. Après la visite suivante (même jour) : porte colossale dans la bouche du visage, qui s’ouvre à l’arrivée des joueurs ; une cinématique à l’entrée et une pour la montée finale, qui dépose le joueur un tour sous le sommet ; épreuves plus longues dans les quatre ailes (trois feux au-dessus des nuages, cinq braseros à garder allumés ensemble, trois sceaux que seul le marteau d’un veilleur rallume, trois braises que le souffle du masque enflamme). Après l’essai du 28 décembre 2026 (Luc ne comprenait pas quoi faire dans plusieurs salles) : des étincelles montent au-dessus de chaque objectif, des braises au sol devant chaque vasque comptent ce qui est fait, le premier veilleur montre lui-même qu’il faut attirer son marteau sur un sceau, et l’épreuve finit dès les trois sceaux allumés ; la flamme se porte sur un flambeau qui se consume ; vraies portes ornées à deux vantaux. Dans la coupole (accord de Luc), prendre le cœur fait tomber les deux ponts : on se bat sur l’île au-dessus du vide, les nuages rattrapent qui tombe et permettent de remonter, et après la victoire on sort en plongeant dedans. Les ponts reviennent quand la salle est vide depuis trente secondes. Images : `blockbench/dungeons/proposition_temple`.
+**Glider and grapple from the starting island: the cold forge and the hidden temple** (Luc's decisions, 27 December 2026; coded and tested on the server, to be approved in game). The ember forge of the village's workshop is cold. To relight it, one needs the ember heart, kept in a temple hidden in the mountain to the north-west of the crash island: a giant face carved into the cliff, at the end of a gorge. No boss. Four wings, in any order, each teach one thing: the clouds, a flame to carry from brazier to brazier, the stone watchers and the breath. No puzzle is taken from a dungeon (Luc's rule); showing the bosses' signs stays allowed. They relight four fires, which open the descent to the heart. At the summit, the fire runs from brazier to brazier down to the village. The relit forge makes forever, without energy, the glider (6 airship canvases, 4 sticks, 2 strings) and the grapple (6 iron ingots, 3 copper ones, 2 strings), and nothing else. Their old recipes are removed. In a world already started, an administrator adds it, or updates the old temple, with `/rift temple build`. Version 2 (same day, after Luc's first visit): interior redrawn with 22 blocks of its own, no more statues nor teeth, path that starts from the airship's nose and passes far from the crash area, heart room in a glass lantern visible from below but closed from outside forever. After the next visit (same day): colossal door in the mouth of the face, which opens when the players arrive; a cutscene at the entrance and one for the final climb, which drops the player one turn below the summit; longer trials in the four wings (three fires above the clouds, five braziers to keep lit together, three seals that only a watcher's hammer lights again, three embers that the mask's breath sets ablaze). After the try of 28 December 2026 (Luc did not understand what to do in several rooms): sparks rise above each objective, embers on the ground in front of each brazier count what is done, the first watcher itself shows that its hammer must be lured onto a seal, and the trial ends as soon as the three seals are lit; the flame is carried on a torch that burns down; real ornate doors with two leaves. In the dome (Luc's agreement), taking the heart makes both bridges fall: you fight on the island above the void, the clouds catch whoever falls and allow climbing back up, and after the victory you leave by diving into them. The bridges come back when the room has been empty for thirty seconds. Images: `blockbench/dungeons/proposition_temple`.
 
-*Deuxième essai de Luc (28 décembre 2026), codé et testé au serveur, à revoir en jeu.* Le flambeau se prend éteint sur un support et s’allume, comme chaque brasero, d’un clic droit. Le son de réussite vient de la vasque du fond de l’aile. Dans la salle des nuages, il faut rebondir pour avancer. La salle du bas est plus dure : cinq veilleurs, et leurs coups repoussent. Quand la quatrième vasque brûle, une scène montre le grand foyer de la nef qui prend, puis la porte qui s’ouvre. Dans la coupole, un vrai escalier longe le mur. Au sommet, la scène montre ensuite le village et sa forge froide, et le cœur se met à briller.
+*Luc's second try (28 December 2026), coded and tested on the server, to be seen again in game.* The torch is taken unlit from a stand and is lit, like each brazier, with a right click. The success sound comes from the brazier at the far end of the wing. In the cloud room, you have to bounce to move forward. The bottom room is harder: five watchers, and their blows push back. When the fourth brazier burns, a scene shows the great hearth of the nave catching, then the door opening. In the dome, a real staircase runs along the wall. At the summit, the scene then shows the village and its cold forge, and the heart starts to shine.
 
-*Troisième essai de Luc (28 décembre 2026 au soir), codé et testé au serveur, à revoir en jeu.* Le flambeau tient 30 secondes en marchant, et chaque aile où l’on en porte un a un support et un feu qui brûle. La salle du bas devient une vraie épreuve, faisable seul en tenue de naufragé : les statues abattues se reforment jusqu’à sept (trois de plus par joueur), s’embrasent à la moitié, et le feu jaillit sous les pieds entre deux souffles. Dans la coupole, les quatre veilleurs se lèvent ensemble dès deux joueurs, deux par deux pour un joueur seul ; les nuages ne reviennent que pour un joueur tombé. Le grand feu de la nef et du sommet est un vrai volume.
+*Luc's third try (28 December 2026 in the evening), coded and tested on the server, to be seen again in game.* The torch lasts 30 seconds when walking, and each wing where one is carried has a stand and a burning fire. The bottom room becomes a real trial, feasible alone in castaway outfit: the fallen statues reform up to seven (three more per player), catch fire at half, and fire bursts out underfoot between two breaths. In the dome, the four watchers rise together from two players, two by two for a player alone; the clouds only come back for a fallen player. The great fire of the nave and the summit is a real volume.
 
-**Se déplacer d’île en île** (décision de Luc, 20 décembre 2026). Le vaisseau étant cloué au sol, la mobilité progresse avec le parcours. Au début : arches de roche et ponts en ruine autour de l’île de crash, nuages-tremplins, et un planeur de faille, qui profite de la gravité faible, et un grappin de faille pour s’accrocher aux îles proches, tous deux fabriqués à la forge du village. Au milieu : la raie de faille apprivoisée. À la fin : des portes de faille trouvées en ruine, à réparer et alimenter en énergie, pour voyager vite entre les îles déjà visitées. Pas d’esquif volant. Rien de tout cela ne dépend de Sable.
+**Moving from island to island** (Luc's decision, 20 December 2026). As the ship is nailed to the ground, mobility progresses along the course. At the beginning: rock arches and ruined bridges around the crash island, trampoline clouds, and a rift glider, which benefits from the low gravity, and a rift grapple to hook onto nearby islands, both made at the village's forge. In the middle: the tamed rift ray. At the end: rift gates found in ruins, to be repaired and supplied with energy, to travel quickly between the islands already visited. No flying skiff. None of this depends on Sable.
 
-**Version indépendante** (demande de Luc, 20 décembre 2026). À terme, The Rift sortira aussi seule, comme simple addon de Create, sans Create: Aeronautics, Sable ni Dimensional Sable. Tout ce qui est propre à la dimension (monde, créatures, Rift Create, donjons, déplacements) doit donc marcher sans le module de navigation, qui reste séparé dans le code depuis le renommage. Ce qui dépend des vaisseaux (naufrage, vaisseau cloué au sol, ancres, balise de détresse, sortie par saut, protecteur, ancre de The Rift) a besoin d’un équivalent dans la version indépendante. Entrée (décision de Luc) : de rares failles naturelles s’ouvrent dans le monde et aspirent qui passe, une fois le dragon de l’End vaincu (réglage de config pour les serveurs sans End). Les failles naturelles restent dans la version avec Create: Aeronautics, désactivées par défaut (décision de Luc). Sortie : la balise de retour ramène le joueur là où il est entré, ou à son lit. L’ancre de The Rift devient un portail à construire pour revenir volontairement.
+**Standalone version** (asked by Luc, 20 December 2026). In the end, The Rift will also be released alone, as a simple addon of Create, without Create: Aeronautics, Sable nor Dimensional Sable. Everything specific to the dimension (world, creatures, Rift Create, dungeons, movement) must therefore work without the navigation module, which has been separate in the code since the renaming. What depends on the ships (shipwreck, ship nailed to the ground, anchors, distress beacon, exit by jump, protector, The Rift anchor) needs an equivalent in the standalone version. Entrance (Luc's decision): rare natural rifts open in the world and suck in whoever passes by, once the End dragon is beaten (config setting for servers without the End). Natural rifts stay in the version with Create: Aeronautics, disabled by default (Luc's decision). Exit: the return beacon brings the player back where they entered, or to their bed. The Rift anchor becomes a portal to build in order to come back willingly.
 
-**The Rift sans Create (22 décembre 2026) : retiré du mod, gardé de côté.** Un mode jouable avec NeoForge seul a été écrit et testé, puis retiré le même jour à la demande de Luc. Create, Aeronautics, Sable et Dimensional Sable restent donc obligatoires. Seuls l’alliage de faille (fer, cuivre, poussière de faille), utilisé par les machines, et les étapes ci-dessous sont restés. Détails du mode retiré : [plan du changement](11-the-rift-sans-create.md).
+**The Rift without Create (22 December 2026): removed from the mod, kept aside.** A mode playable with NeoForge alone was written and tested, then removed the same day at Luc's request. Create, Aeronautics, Sable and Dimensional Sable therefore stay mandatory. Only the rift alloy (iron, copper, rift dust), used by the machines, and the steps below stayed. Details of the removed mode: [plan of the change](11-the-rift-sans-create.md).
 
-**Identité des biomes** (décision de Luc, 21 décembre 2026, après une exploration où tous les biomes se ressemblaient ; niveau visé : la Twilight Forest, sans la copier). Chaque biome a son relief, son sol, sa végétation, son ambiance et un repère visible de loin. Les îles ordinaires gardent le sol de l’île de crash (herbe de Luc ; correction de Luc du 21 décembre 2026). Récifs de faille (biome à part entière, accueillant) : îlots, arches de pierre moussue, cascades qui tombent dans le vide, racines pendantes sous les îles, arbres de brume, ciel clair et chaud ; sol en mousse dorée (les illustrations priment, décision de Luc). Forêt pétrifiée (morte et silencieuse) : relief plat et bas, aiguilles de pierre, cendre de faille sur ardoise de faille, arbres d’os sans feuilles avec éclats de cristal, géants pétrifiés (troncs 3 x 3 de 30 blocs) et troncs couchés, brouillard gris-bleu, cendre qui tombe. Champs de cristaux (éblouissant) : terrasses en pierre en strates roses et blanches, canyons, sable de cristal, flèches de cristal penchées de 20 à 30 blocs, géodes ouvertes, ciel turquoise et rose, carillons. Abîme (menaçant) : île percée de gouffres bordés de rouge qui donnent sur le vide, mousse d’abîme noire veinée de rouge lumineux, champignons pulsants géants, vrilles pendantes, presque nuit, brouillard très court, battements sourds. Le relief propre à chaque île géante passe par la fonction de densité des îles géantes, qui connaît déjà leur type. Références : concept/the_rift_biomes_v1.png, textures/planche_biomes_v1.png.
+**Identity of the biomes** (Luc's decision, 21 December 2026, after an exploration where all the biomes looked alike; target level: the Twilight Forest, without copying it). Each biome has its relief, its ground, its vegetation, its mood and a landmark visible from afar. The ordinary islands keep the ground of the crash island (Luc's grass; Luc's correction of 21 December 2026). Rift reefs (a full biome, welcoming): islets, mossy stone arches, cascades that fall into the void, hanging roots under the islands, mist trees, light and warm sky; golden moss ground (the illustrations prevail, Luc's decision). Petrified forest (dead and silent): flat and low relief, stone needles, rift ash on rift slate, leafless bone trees with crystal shards, petrified giants (3 x 3 trunks of 30 blocks) and lying trunks, grey-blue fog, falling ash. Crystal fields (dazzling): terraces of stone in pink and white strata, canyons, crystal sand, leaning crystal spires of 20 to 30 blocks, open geodes, turquoise and pink sky, chimes. Abyss (threatening): island pierced with red-edged chasms that open onto the void, black abyss moss veined with luminous red, giant pulsing mushrooms, hanging tendrils, almost night, very short fog, muffled beats. The relief specific to each giant island goes through the density function of the giant islands, which already knows their type. References: concept/the_rift_biomes_v1.png, textures/planche_biomes_v1.png.
 
-**Génération des îles** (étape 6a, décembre 2026). Les îles ordinaires forment le biome « îles de faille » : sol de l’île de crash (herbe de faille), arbres de faille et de crépuscule, arches rares. Les récifs sont le quatrième type d’île géante (collines, pitons, arches moussues, cascades), soit un quart des îles géantes. Position, biome et relief des îles géantes sont tirés de la graine du monde. Une zone vide ronde entoure l’île de crash. Chaque biome a ses ruines : 23 structures, avec des coffres propres au biome. Toutes les îles ont des réseaux de grottes, et le dessous des îles géantes est épais et irrégulier. Les minerais suivent la difficulté : îles ordinaires, puis récifs, forêt, cristaux et abîme ; environ 30 % des filons se voient sur les parois.
+**Generation of the islands** (step 6a, December 2026). The ordinary islands form the "rift isles" biome: ground of the crash island (rift grass), rift and dusk trees, rare arches. The reefs are the fourth type of giant island (hills, peaks, mossy arches, cascades), that is a quarter of the giant islands. Position, biome and relief of the giant islands are drawn from the world's seed. A round empty area surrounds the crash island. Each biome has its ruins: 23 structures, with chests specific to the biome. All the islands have cave networks, and the underside of the giant islands is thick and irregular. The ores follow the difficulty: ordinary islands, then reefs, forest, crystals and abyss; about 30% of the veins can be seen on the walls.
 
-**La sortie.** Avec les 4 fragments des donjons (un par type), le cœur de la faille et 8 cellules pleines, à l’atelier de faille, on fabrique une balise de retour, qu’on pose sur le vaisseau. Le vaisseau, lui, est déjà libéré par la victoire sur un premier boss de l’abîme (décision de Luc, 24 décembre 2026). La balise permet un saut hors de The Rift vers l’ancre que visait le saut raté (décision de Luc) : le vaisseau finit le voyage prévu. Si cette ancre a disparu entre-temps, il ressort à son ancre de départ, ou à défaut au point de réapparition du monde d’origine. La balise se consume à la sortie.
+**The exit.** With the 4 fragments of the dungeons (one per type), the rift heart and 8 full cells, at the rift workshop, one crafts a return beacon, which is placed on the ship. The ship itself is already released by the victory over a first abyss boss (Luc's decision, 24 December 2026). The beacon allows a jump out of The Rift to the anchor the failed jump was aiming at (Luc's decision): the ship finishes the planned journey. If this anchor has disappeared in the meantime, it comes out at its departure anchor, or failing that at the respawn point of the original world. The beacon is used up on leaving.
 
-**Les deux objets majeurs.**
+**The two major items.**
 
-- Protecteur de faille : bloc posé sur le vaisseau qui forme un bouclier pendant le saut. Tant qu’il est actif, un saut ne peut plus finir en naufrage. Il ne consomme rien : c’est un objet rare de fin de parcours, gratuit une fois obtenu (décision de Luc). Son plan se débloque à la première sortie de The Rift ; chaque protecteur demande un cœur de la faille, donc une nouvelle victoire sur le boss. Il montre un dôme pendant le vortex.
-- Ancre de The Rift : ancre spéciale qui force le passage vers The Rift. Elle permet d’y retourner volontairement, ou d’y envoyer un ami au secours d’un vaisseau échoué. Un vaisseau arrivé ainsi n’est pas cloué au sol. Elle se pose n’importe où hors de The Rift (décision de Luc) ; son code spécial mène dans The Rift (île de crash ou point choisi).
+- Rift protector: block placed on the ship that forms a shield during the jump. As long as it is active, a jump can no longer end in a shipwreck. It consumes nothing: it is a rare end-of-course item, free once obtained (Luc's decision). Its blueprint is unlocked at the first exit from The Rift; each protector requires a rift heart, so a new victory over the boss. It shows a dome during the vortex.
+- The Rift anchor: special anchor that forces the passage to The Rift. It allows going back there willingly, or sending a friend there to rescue a stranded ship. A ship that arrived this way is not nailed to the ground. It can be placed anywhere outside The Rift (Luc's decision); its special code leads into The Rift (crash island or chosen point).
 
-**Ordre de réalisation.** Les étapes se font dans l’ordre, chacune finie et validée avant la suivante (décision de Luc).
+**Order of work.** The steps are done in order, each finished and approved before the next (Luc's decision).
 
-| Étape | Contenu | Vérification |
+| Step | Content | Check |
 | --- | --- | --- |
-| 6a | Dimension, biomes, génération d’îles, ciel ; île de crash et village en ruine (structures NBT) | Serveur : génération sans erreur, structures placées |
-| 6b | Naufrage : probabilité, vortex rouge, arrivée sur l’aire, vaisseau cloué au sol, sauts bloqués, balise de détresse, une expédition à la fois, annulée si on sort sans finir | Serveur : naufrage forcé par commande de test, vol et sauts refusés |
-| 6c | Rift Create, énergie de base : condensateur, conduits, cellules ; entrepôt du village | Serveur, puis en jeu par Luc |
-| 6d | Rift Create, machines : broyeur, presse, mélangeur, foreuse, atelier | En jeu par Luc |
-| 6e | Ressources procédurales, arbres, plantes, créatures passives, recettes | Serveur : butin, recettes ; en jeu : survie depuis le village |
-| 6f | Donjons, épaves, créatures hostiles, gardien | En jeu par Luc |
-| 6g | Balise de retour : libération du vaisseau, saut de sortie vers l’ancre visée | Serveur : sortie, zones protégées, place libre |
-| 6h | Protecteur de faille, ancre de The Rift | Serveur puis en jeu par Luc |
-| 6i | Ponder, JEI, traductions FR/EN, progrès, CHANGELOG | En jeu par Luc |
-| 6j | À faire tout à la fin : revoir la progression complète avec Luc, l’ordre de l’avancement et la répartition des plans de machines entre les quatre donjons (décision de Luc, 26 décembre 2026) | Répartition choisie par Luc, puis partie de survie complète |
+| 6a | Dimension, biomes, island generation, sky; crash island and ruined village (NBT structures) | Server: generation without error, structures placed |
+| 6b | Shipwreck: probability, red vortex, arrival on the area, ship nailed to the ground, jumps blocked, distress beacon, one expedition at a time, cancelled if one leaves without finishing | Server: shipwreck forced by a test command, flight and jumps refused |
+| 6c | Rift Create, basic energy: condenser, conduits, cells; warehouse of the village | Server, then in game by Luc |
+| 6d | Rift Create, machines: crusher, press, mixer, drill, workshop | In game by Luc |
+| 6e | Procedural resources, trees, plants, passive creatures, recipes | Server: loot, recipes; in game: survival from the village |
+| 6f | Dungeons, wrecks, hostile creatures, guardian | In game by Luc |
+| 6g | Return beacon: release of the ship, exit jump to the target anchor | Server: exit, protected areas, free place |
+| 6h | Rift protector, The Rift anchor | Server then in game by Luc |
+| 6i | Ponder, JEI, FR/EN translations, advancements, CHANGELOG | In game by Luc |
+| 6j | To do at the very end: review the full progression with Luc, the order of advancement and the distribution of the machine blueprints among the four dungeons (Luc's decision, 26 December 2026) | Distribution chosen by Luc, then a full survival game |
 
-*Réalisé à l’étape 6a (21 décembre 2026 ; première version compilée et vérifiée au serveur, nouvelle génération en cours de test) :* dimension `therift:rift` (Y 0 à 256, pas de jour ni de nuit, lits utilisables). Première version refusée par Luc (on aurait dit l’End : petites îles partout). Nouvelle génération : grandes îles ordinaires rapprochées, toutes en récifs flottants, et très grandes îles à donjons (forêt pétrifiée, champs de cristaux, abîme ; environ 800 blocs, une par zone de 2 048 blocs, biome au hasard ; liste par `/rift giants`). Brouillard épais dans l’abîme. Gravité × 0,6 et dégâts de chute × 0,6 pour les créatures, sans effet sur les vaisseaux. L’île de crash est posée à mesure que la dimension se génère, aire d’atterrissage en 0 114 0, colonie à 288 blocs à l’est. Huit journaux de naufragés (FR/EN) sont dans les coffres de la colonie. Pris d’avance sur la 6e : arbres, plantes, grappes, minerais, nuages et cristaux flottants, lacs et sources d’eau de faille. Ciel (nuages qui défilent, tourbillon, aurores), brouillard et gravité validés par Luc le 23 décembre 2026 ; l’île de crash sera ajustée à la fin. Ajouté ensuite (23 décembre 2026, testé au serveur) : relief propre à chaque île géante et dessous épais dès la côte, grottes, ruines repérables par /locate, minerais visibles ; micro-îles de 3 à 14 blocs au-dessus du vide entre les îles, de Y 55 à 195, pour passer au grappin et au planeur (îlot voisin à 17 blocs en médiane) ; troncs pétrifiés couchés (forêt), lagons en terrasses (récifs), bords veinés de rouge des gouffres (abîme) ; tempêtes de faille (brouillard, ciel agité, éclairs qui rechargent les cellules à l’air libre) ; sommeil qui termine la phase sombre ; cycle de la pulsation : 10 min de phase calme, 3 min de phase sombre (choix de Luc, 23 décembre 2026). Les îles qui dérivent, passées à l’étape 6e (décision de Luc), sont écrites : un quart des micro-îles d’un seul tenant suit un trajet tiré au sort (à plat, vertical, en pente ou en boucle, 1,5 bloc/s), s’arrête près d’un vaisseau et s’enfonce si on retire son cœur (validé par Luc, 24 décembre 2026). Pas encore d’entrée dans la dimension en jeu normal : elle viendra avec le naufrage (6b).
+*Done at step 6a (21 December 2026; first version compiled and checked on the server, new generation being tested):* dimension `therift:rift` (Y 0 to 256, neither day nor night, usable beds). First version refused by Luc (it looked like the End: small islands everywhere). New generation: large ordinary islands close together, all floating reefs, and very large dungeon islands (petrified forest, crystal fields, abyss; about 800 blocks, one per area of 2,048 blocks, random biome; list with `/rift giants`). Thick fog in the abyss. Gravity × 0.6 and fall damage × 0.6 for the creatures, without effect on the ships. The crash island is placed as the dimension is generated, landing area at 0 114 0, colony 288 blocks to the east. Eight journals of castaways (FR/EN) are in the colony's chests. Ahead of 6e: trees, plants, clusters, ores, floating clouds and crystals, lakes and springs of rift water. Sky (passing clouds, whirl, auroras), fog and gravity approved by Luc on 23 December 2026; the crash island will be adjusted at the end. Added afterwards (23 December 2026, tested on the server): relief specific to each giant island and thick underside right from the coast, caves, ruins that can be found with /locate, visible ores; micro-islands of 3 to 14 blocks above the void between the islands, from Y 55 to 195, to cross with the grapple and the glider (neighbouring islet at 17 blocks, median); lying petrified trunks (forest), terraced lagoons (reefs), red-veined edges of the chasms (abyss); rift storms (fog, restless sky, lightning that recharges the cells in the open air); sleep that ends the dark phase; cycle of the pulsation: 10 min of calm phase, 3 min of dark phase (Luc's choice, 23 December 2026). The drifting islands, moved to step 6e (Luc's decision), are written: a quarter of the one-piece micro-islands follow a path drawn at random (level, vertical, sloping or in a loop, 1.5 block/s), stop near a ship and sink if their core is removed (approved by Luc, 24 December 2026). No entry into the dimension in normal play yet: it will come with the shipwreck (6b).
 
-**État des étapes suivantes** (22 décembre 2026 ; testé hors jeu normal, à valider en jeu par Luc)
+**State of the next steps** (22 December 2026; tested outside normal play, to be approved in game by Luc)
 
-| Étape | Déjà dans le mod | Manque |
+| Step | Already in the mod | Missing |
 | --- | --- | --- |
-| 6b | Naufrage des vaisseaux : probabilité, vortex rouge, descente, vaisseau cloué, expédition, secours par les ancres, jauge de la console ; entrée à pied, réapparition au lit ou à la colonie avec l’inventaire | Validée par Luc le 23 décembre 2026 ; retour en survie à venir (balise de retour, étapes 6f et 6g) |
-| 6c | Condensateur réparable, conduits, batterie, énergie en UC | Rien : validée par Luc le 23 décembre 2026 |
-| 6d | Broyeur, presse, mélangeur, foreuse, atelier, convertisseurs, plans, lecture des recettes de Create (compactage et assemblage séquencé compris) | Validée par Luc le 23 décembre 2026 ; restent les plans du broyeur, du mélangeur et de l’atelier en survie : ils viennent des boss (6f) |
-| 6e | 9 créatures paisibles, dont la raie à apprivoiser et à monter, icônes refaites ; planeur (en main, ou porté : à la place du plastron, ou dans un emplacement réservé si Curios est installé ; il s’ouvre au double appui sur saut) ; grappin (portée 50 blocs ; porté à l’avant-bras dans son emplacement Curios et tiré avec R, ou tenu en main ; avancé de la 6f à la demande de Luc : tire le joueur, s’accroche aussi aux nuages, suit les îles qui dérivent) ; îles qui dérivent ; un effet par série d’outils et d’armures (cristal : se répare dans The Rift ; écorce : ralentit et retient le recul), expliqué par un livre ; cris des créatures ; outils de Minecraft usés deux fois plus vite dans The Rift ; plat de fruits (validé par Luc le 24 décembre 2026) | Rien : validée par Luc le 24 décembre 2026 |
-| 6f | 9 créatures hostiles, plus nombreuses en phase sombre | Donjons des récifs, des cristaux et de l’abîme avec leurs boss, épaves |
-| 6g | Balises de détresse et de retour, à pied | Ingrédients de la balise de retour en survie (boss), sortie du vaisseau |
+| 6b | Shipwreck of the ships: probability, red vortex, descent, nailed ship, expedition, rescue by the anchors, gauge of the console; entry on foot, respawn at the bed or at the colony with the inventory | Approved by Luc on 23 December 2026; return in survival to come (return beacon, steps 6f and 6g) |
+| 6c | Repairable condenser, conduits, battery, energy in CU | Nothing: approved by Luc on 23 December 2026 |
+| 6d | Crusher, press, mixer, drill, workshop, converters, blueprints, reading of Create's recipes (compacting and sequenced assembly included) | Approved by Luc on 23 December 2026; the blueprints of the crusher, the mixer and the workshop in survival remain: they come from the bosses (6f) |
+| 6e | 9 peaceful creatures, including the ray to tame and ride, icons redone; glider (in hand, or worn: in place of the chestplate, or in a dedicated slot if Curios is installed; it opens on a double press of jump); grapple (range 50 blocks; worn on the forearm in its Curios slot and fired with R, or held in hand; brought forward from 6f at Luc's request: pulls the player, also hooks onto clouds, follows the drifting islands); drifting islands; one effect per set of tools and armour (crystal: repairs itself in The Rift; bark: slows and holds back knockback), explained by a book; cries of the creatures; Minecraft's tools worn out twice as fast in The Rift; fruit platter (approved by Luc on 24 December 2026) | Nothing: approved by Luc on 24 December 2026 |
+| 6f | 9 hostile creatures, more numerous in the dark phase | Reef, crystal and abyss dungeons with their bosses, wrecks |
+| 6g | Distress and return beacons, on foot | Ingredients of the return beacon in survival (bosses), exit of the ship |
 
-Les failles naturelles existent mais sont désactivées par défaut. L’étape 6h n’est pas commencée.
+Natural rifts exist but are disabled by default. Step 6h is not started.
 
-**Dépaysement** (demande de Luc, 19 décembre 2026 : se sentir un maximum dépaysé, comme dans l’Aether). Le joueur ne doit presque rien reconnaître du vanilla en arrivant. Les sept idées suivantes sont retenues (décision de Luc) :
+**Change of scenery** (asked by Luc, 19 December 2026: to feel as far from home as possible, as in the Aether). The player must recognise almost nothing vanilla on arriving. The following seven ideas are kept (Luc's decision):
 
-- Aucun bloc vanilla visible dans la nature : pierre, terre, bois, eau colorée (violette), brume et lumière sont propres à The Rift.
-- Minerais de base habillés pour The Rift : mêmes objets obtenus, textures aux couleurs de la faille.
-- Outils et armure de The Rift (cristal de faille, puis écorce pétrifiée), avec un effet chacun ; les outils vanilla s’usent plus vite dans The Rift.
-- Blocs à mécanique propre : nuages de faille (on rebondit, on traverse par le dessous), cristaux qui flottent quand on les mine, champignons lumineux qui pulsent avec la faille, îles qui dérivent lentement.
-- Une monture volante à apprivoiser (la raie de faille, neutre), pour traverser entre les îles tant que le vaisseau est cloué au sol.
-- Gravité plus faible (sauts plus hauts, chutes plus lentes) et ambiance sonore avec des musiques propres à chaque biome.
-- Agriculture propre : graines et cultures de The Rift, les graines vanilla ne poussent pas sur la terre de faille.
+- No vanilla block visible in the wild: stone, soil, wood, coloured water (purple), mist and light are specific to The Rift.
+- Basic ores dressed for The Rift: same items obtained, textures in the colours of the rift.
+- Tools and armour of The Rift (rift crystal, then petrified bark), with one effect each; vanilla tools wear out faster in The Rift.
+- Blocks with a mechanic of their own: rift clouds (you bounce, you go through from below), crystals that float when mined, luminous mushrooms that pulse with the rift, islands that drift slowly.
+- A flying mount to tame (the rift ray, neutral), to cross between the islands as long as the ship is nailed to the ground.
+- Lower gravity (higher jumps, slower falls) and soundscape with music specific to each biome.
+- Its own farming: seeds and crops of The Rift, vanilla seeds do not grow on rift dirt.
 
-**Inventaire du jalon 6** (19 décembre 2026, noms provisoires). Environ 95 blocs, 55 objets, 19 créatures (dont une monture et 4 boss) et 10 structures sont à créer, dépaysement compris ; le reste réutilise Minecraft, Create et le mod.
+**Inventory of milestone 6** (19 December 2026, provisional names). About 95 blocks, 55 items, 19 creatures (including one mount and 4 bosses) and 10 structures are to be created, change of scenery included; the rest reuses Minecraft, Create and the mod.
 
-| Famille | Contenu | Nombre | Étape |
+| Family | Content | Number | Step |
 | --- | --- | --- | --- |
-| Terrain | Pierre de faille, pierre d’abîme, terre et herbe de faille, pierre de faille polie, briques de faille (avec dalles, escaliers, murets). Pierre, polie et briques sont celles de la gamme décorative, qui prennent les textures du terrain (décision de Luc du 20 décembre 2026) ; s’ajoutent la pierre d’abîme, la terre, l’herbe et l’eau de faille (fluide et seau) | ~16 | 6a |
-| Bois de faille (récifs) | Bûche, bois, planches, dalle, escalier, barrière, portillon, porte, trappe, feuilles, pousse | 11 | 6e |
-| Forêt pétrifiée | Bûche pétrifiée, planches de cristal, feuilles de cristal, pousse de cristal | 4 | 6e |
-| Bois de construction (ajout de Luc, 20 décembre 2026) | Bois de brume (gris bleuté clair) et bois de crépuscule (mauve brun sombre), au grain discret, pour bâtir : bûche, planches, feuilles, dalle, escalier, barrière, portillon, porte, trappe chacun | ~20 | 6e |
-| Cristaux | Bloc de cristal de faille, grappe petite, moyenne et grande | 4 | 6e |
-| Minerais (dans la pierre de faille) | Fer, cuivre, zinc, or, redstone, lapis, cristal de braise (combustible), minerai de faille riche | 8 | 6e |
-| Flore | Buisson à fruits de faille, plante comestible, champignon lumineux, herbe haute | 4 | 6e |
-| Rift Create : énergie | Condensateur (avec son état « en panne » pour l’entrepôt), conduit niveaux 1 à 3, batterie de faille | 5 | 6c |
-| Rift Create : machines | Broyeur, presse, mélangeur, foreuse, atelier | 5 | 6d |
-| Rift Create : passerelles | Convertisseur rotation vers faille, convertisseur faille vers rotation | 2 | 6d |
-| Donjons | Mécanisme de donjon (à réparer et alimenter), porte de salle finale, générateur de créatures de donjon | 3 | 6f |
-| Objets majeurs | Protecteur de faille, ancre de The Rift | 2 | 6h |
-| Ancres de détresse | Portail à pied (entité ou bloc temporaire devant l’ancre) | 1 | 6b |
-| Déplacements (20 décembre 2026) | Porte de faille (multibloc, en ruine / réparée) ; objets planeur de faille et grappin de faille ; entité faille naturelle (version indépendante, désactivée par défaut avec Aeronautics) | 1 bloc + 2 objets + 1 entité | 6e, 6f |
-| Blocs des biomes (21 décembre 2026) | Par biome (planche textures/planche_biomes_v4.png) : récifs 12 (mousse dorée et son tapis, herbe dorée, pierre moussue, galets, mousse, lierre, racines pendantes, deux fleurs, fleur-lanterne lumineuse) ; forêt pétrifiée 12 (cendre en bloc et en couche, gravier de cendre, ardoise brute, en galets, polie et en briques, bûche et planches d’os, buisson mort, lichen pâle, champignon de cendre lumineux) ; champs de cristaux 13 (sable et grès de cristal, quatre pierres en strates, cristal cyan et magenta, coquille de géode, cristal bourgeonnant, deux amas, pousses de cristal) ; abîme 9 (mousse et mousse veinée, tapis, galets, pierre fissurée lumineuse, chapeau pourpre, vrilles, fougère noire, bulbe rouge). Dalles, escaliers et murets pour les pierres taillées | 46 blocs | 6a |
+| Terrain | Riftstone, abyss stone, rift dirt and grass, polished riftstone, rift bricks (with slabs, stairs, walls). Stone, polished and bricks are those of the decorative range, which take the terrain's textures (Luc's decision of 20 December 2026); added to them are the abyss stone, the dirt, the grass and the rift water (fluid and bucket) | ~16 | 6a |
+| Rift wood (reefs) | Log, wood, planks, slab, stairs, fence, fence gate, door, trapdoor, leaves, sapling | 11 | 6e |
+| Petrified forest | Petrified log, crystal planks, crystal leaves, crystal sapling | 4 | 6e |
+| Building woods (added by Luc, 20 December 2026) | Mist wood (light bluish grey) and dusk wood (dark brownish mauve), with a discreet grain, for building: log, planks, leaves, slab, stairs, fence, fence gate, door, trapdoor each | ~20 | 6e |
+| Crystals | Rift crystal block, small, medium and large cluster | 4 | 6e |
+| Ores (in riftstone) | Iron, copper, zinc, gold, redstone, lapis, ember crystal (fuel), rich rift ore | 8 | 6e |
+| Flora | Rift berry bush, edible plant, luminous mushroom, tall grass | 4 | 6e |
+| Rift Create: energy | Condenser (with its "broken-down" state for the warehouse), conduit levels 1 to 3, rift battery | 5 | 6c |
+| Rift Create: machines | Crusher, press, mixer, drill, workshop | 5 | 6d |
+| Rift Create: bridges | Rotation to rift converter, rift to rotation converter | 2 | 6d |
+| Dungeons | Dungeon mechanism (to be repaired and supplied), door of the final room, dungeon creature generator | 3 | 6f |
+| Major items | Rift protector, The Rift anchor | 2 | 6h |
+| Distress anchors | Portal on foot (entity or temporary block in front of the anchor) | 1 | 6b |
+| Movement (20 December 2026) | Rift gate (multiblock, ruined / repaired); items rift glider and rift grapple; entity natural rift (standalone version, disabled by default with Aeronautics) | 1 block + 2 items + 1 entity | 6e, 6f |
+| Biome blocks (21 December 2026) | Per biome (sheet textures/planche_biomes_v4.png): reefs 12 (golden moss and its carpet, golden grass, mossy stone, cobble, moss, ivy, hanging roots, two flowers, luminous lantern flower); petrified forest 12 (ash as a block and as a layer, ash gravel, slate raw, cobbled, polished and in bricks, bone log and planks, dead bush, pale lichen, luminous ash mushroom); crystal fields 13 (crystal sand and sandstone, four strata stones, cyan and magenta crystal, geode shell, budding crystal, two clusters, crystal sprouts); abyss 9 (moss and veined moss, carpet, cobble, luminous cracked stone, crimson cap, tendrils, black fern, red bulb). Slabs, stairs and walls for the cut stones | 46 blocks | 6a |
 
-| Objets | Contenu | Nombre | Étape |
+| Items | Content | Number | Step |
 | --- | --- | --- | --- |
-| Parcours | Balise de détresse, boussole de faille, 4 fragments de balise, cœur de la faille, balise de retour | 8 | 6b, 6f, 6g |
-| Plans | Un par machine du Rift Create (condensateur, conduits, batterie, broyeur, presse, mélangeur, foreuse, atelier, convertisseurs), plan du protecteur | ~10 | 6c, 6d, 6h |
-| Récit | Journaux d’anciens naufragés (livres écrits placés dans les coffres) | ~8 textes | 6a |
-| Nourriture | Fruit de faille, plat de fruits, viande de glaneur crue et cuite | 4 | 6e |
-| Matières | Cristal de faille, éclat de cristal, cristal de braise, poussière d’abîme (butin), écorce pétrifiée | ~5 | 6e, 6f |
-| Œufs d’apparition | Un par créature | 6 | 6e, 6f |
+| Course | Distress beacon, rift compass, 4 beacon fragments, rift heart, return beacon | 8 | 6b, 6f, 6g |
+| Blueprints | One per Rift Create machine (condenser, conduits, battery, crusher, press, mixer, drill, workshop, converters), blueprint of the protector | ~10 | 6c, 6d, 6h |
+| Story | Journals of former castaways (written books placed in the chests) | ~8 texts | 6a |
+| Food | Rift berry, fruit platter, raw and cooked gleaner meat | 4 | 6e |
+| Materials | Rift crystal, crystal shard, ember crystal, abyss dust (loot), petrified bark | ~5 | 6e, 6f |
+| Spawn eggs | One per creature | 6 | 6e, 6f |
 
-| Créature | Rôle | Biome | Étape |
+| Creature | Role | Biome | Step |
 | --- | --- | --- | --- |
-| Glaneur | Passive, viande | Récifs flottants | 6e |
-| Luciole de faille | Passive, éclaire les îles en phase sombre | Partout | 6e |
-| Poisson de faille | Passive, se pêche | Eau de faille | 6e |
-| Piaf des nuages | Passive, pond des œufs | Récifs flottants, nuages | 6e |
-| Tortue de cristal | Passive, lâche des éclats de cristal | Forêt pétrifiée | 6e |
-| Raie de faille | Neutre, monture volante à apprivoiser et seller | Partout | 6e |
-| Sentinelle pétrifiée | Hostile, garde les donjons | Forêt pétrifiée | 6f |
-| Ronce de cristal | Hostile, jaillit du sol et immobilise | Forêt pétrifiée | 6f |
-| Larve d’écorce | Hostile, attaque en groupe | Forêt pétrifiée | 6f |
-| Essaim d’éclats | Hostile, éclats qui tournent | Champs de cristaux | 6f |
-| Arpenteur prismatique | Hostile, araignée de cristal | Champs de cristaux | 6f |
-| Tireur de cristal | Hostile, flotte et tire de loin | Champs de cristaux | 6f |
-| Rôdeur de l’abîme | Hostile, rapide, caché dans la brume | Abîme | 6f |
-| Méduse du vide | Hostile, fait léviter | Abîme | 6f |
-| Ombre déchirée | Hostile, se téléporte par petites failles | Abîme | 6f |
-| Ermite des lagons (récifs) | Boss, fragment + un plan (choisi à l’étape 6j) | Donjon des récifs | 6f |
-| Gardien sylvestre | Boss, fragment + plan du broyeur | Donjon de la forêt pétrifiée | 6f |
-| Reine des éclats | Boss, fragment + plans du mélangeur et de l’atelier | Donjon des champs de cristaux | 6f |
-| Créature de la faille | Boss final, jamais visible en entier, cœur de la faille | Donjon de l’abîme | 6f |
+| Gleaner | Passive, meat | Floating reefs | 6e |
+| Rift firefly | Passive, lights up the islands in the dark phase | Everywhere | 6e |
+| Rift fish | Passive, can be fished | Rift water | 6e |
+| Cloud bird | Passive, lays eggs | Floating reefs, clouds | 6e |
+| Crystal turtle | Passive, drops crystal shards | Petrified forest | 6e |
+| Rift ray | Neutral, flying mount to tame and saddle | Everywhere | 6e |
+| Petrified sentinel | Hostile, guards the dungeons | Petrified forest | 6f |
+| Crystal bramble | Hostile, springs from the ground and immobilises | Petrified forest | 6f |
+| Bark larva | Hostile, attacks in groups | Petrified forest | 6f |
+| Shard swarm | Hostile, spinning shards | Crystal fields | 6f |
+| Prismatic strider | Hostile, crystal spider | Crystal fields | 6f |
+| Crystal shooter | Hostile, floats and shoots from afar | Crystal fields | 6f |
+| Abyss prowler | Hostile, fast, hidden in the mist | Abyss | 6f |
+| Void jelly | Hostile, causes levitation | Abyss | 6f |
+| Torn shade | Hostile, teleports through small rifts | Abyss | 6f |
+| Lagoon Hermit (reefs) | Boss, fragment + one blueprint (chosen at step 6j) | Reef dungeon | 6f |
+| Sylvan Guardian | Boss, fragment + blueprint of the crusher | Petrified forest dungeon | 6f |
+| Shard Queen | Boss, fragment + blueprints of the mixer and the workshop | Crystal fields dungeon | 6f |
+| Rift Creature | Final boss, never seen whole, rift heart | Abyss dungeon | 6f |
 
-| Structure | Contenu | Étape |
+| Structure | Content | Step |
 | --- | --- | --- |
-| Île de crash | Île fixe, aire d’environ 128 × 128 qui a l’air naturelle, relief | 6a |
-| Village en ruine | Maisons, puits, champs, entrepôt avec le condensateur en panne, coffres et journaux | 6a |
-| Donjon des récifs | Premier des quatre : salles, arène du boss (fragment + un plan) ; conception validée, pas encore codé | 6f |
-| Donjon de la forêt pétrifiée | Salles, mécanisme, coffre final (fragment + plan du broyeur) | 6f |
-| Donjon des champs de cristaux | Salles, mécanisme, coffre final (fragment + plans du mélangeur et de l’atelier) | 6f |
-| Donjon de l’abîme | Salles, mécanisme, arène du boss (fragment + cœur) | 6f |
-| Petites ruines | Plans des autres machines, butin | 6d |
-| Épaves de vaisseaux | Blocs fixes, butin et indices | 6f |
+| Crash island | Fixed island, area of about 128 × 128 that looks natural, relief | 6a |
+| Ruined village | Houses, well, fields, warehouse with the broken-down condenser, chests and journals | 6a |
+| Reef dungeon | First of the four: rooms, boss's arena (fragment + one blueprint); design approved, not coded yet | 6f |
+| Petrified forest dungeon | Rooms, mechanism, final chest (fragment + blueprint of the crusher) | 6f |
+| Crystal fields dungeon | Rooms, mechanism, final chest (fragment + blueprints of the mixer and the workshop) | 6f |
+| Abyss dungeon | Rooms, mechanism, boss's arena (fragment + heart) | 6f |
+| Small ruins | Blueprints of the other machines, loot | 6d |
+| Ship wrecks | Fixed blocks, loot and clues | 6f |
 
-| Ajouts du dépaysement | Contenu | Nombre | Étape |
+| Additions for the change of scenery | Content | Number | Step |
 | --- | --- | --- | --- |
-| Minerais propres | Versions des minerais de base habillées pour The Rift (décision de Luc) : fer, cuivre, zinc, or, redstone et lapis dans la pierre de faille, avec des textures aux couleurs de la faille, mais qui donnent les objets normaux (fer brut, zinc brut de Create…). Ils portent les tags c:ores, donc Create et les autres mods les reconnaissent sans adaptation | 6 blocs | 6e |
-| Eau de faille | Fluide violet (source, seau), qui remplace l’eau vanilla dans la nature | 1 bloc + 1 objet | 6a |
-| Blocs à mécanique | Nuage de faille (rebond, traversable par le dessous), cristal flottant (s’envole quand on le mine), champignon pulsant, îles dérivantes (petites îles qui se déplacent lentement) | ~5 | 6a, 6e |
-| Cultures | 3 cultures de The Rift (graines, plant, récolte), les graines vanilla ne poussent pas sur la terre de faille | 3 blocs + 6 objets | 6e |
-| Outils et armure | Deux séries (cristal de faille, puis écorce pétrifiée) : épée, pioche, hache, pelle, houe, 4 pièces d’armure, avec un effet par série ; outils vanilla usés plus vite dans The Rift | 18 objets | 6e, 6f |
-| Monture volante | La raie de faille, neutre, devient une monture à apprivoiser et seller, pour aller d’île en île | 1 selle | 6e |
-| Gravité et musique | Gravité plus faible pour les entités (sauts plus hauts, chutes plus lentes), une musique par biome | système + 4 musiques | 6a, 6i |
+| Own ores | Versions of the basic ores dressed for The Rift (Luc's decision): iron, copper, zinc, gold, redstone and lapis in riftstone, with textures in the colours of the rift, but which give the normal items (raw iron, Create's raw zinc…). They carry the tags c:ores, so Create and the other mods recognise them without adaptation | 6 blocks | 6e |
+| Rift water | Purple fluid (source, bucket), which replaces vanilla water in the wild | 1 block + 1 item | 6a |
+| Blocks with a mechanic | Rift cloud (bounce, can be crossed from below), floating crystal (flies off when mined), pulsing mushroom, drifting islands (small islands that move slowly) | ~5 | 6a, 6e |
+| Crops | 3 crops of The Rift (seeds, plant, harvest), vanilla seeds do not grow on rift dirt | 3 blocks + 6 items | 6e |
+| Tools and armour | Two sets (rift crystal, then petrified bark): sword, pickaxe, axe, shovel, hoe, 4 pieces of armour, with one effect per set; vanilla tools worn out faster in The Rift | 18 items | 6e, 6f |
+| Flying mount | The rift ray, neutral, becomes a mount to tame and saddle, to go from island to island | 1 saddle | 6e |
+| Gravity and music | Lower gravity for entities (higher jumps, slower falls), one piece of music per biome | system + 4 tracks | 6a, 6i |
 
-**Le reste, hors blocs et créatures.** Données de la dimension : type, réglages de bruit pour les îles, 4 biomes, éléments de génération (arbres, minerais, flore), ensembles de structures, tables de butin. Rendu : ciel de The Rift, pulsations calmes et sombres, tempêtes et éclairs de faille, vortex rouge du naufrage, dôme du protecteur, effets des machines. Sons : ambiance par biome, pulsation, tempête, machines, créatures, boss. Systèmes : probabilité de naufrage, expédition (sauvegarde serveur), vaisseau cloué au sol, portails à pied des ancres, réapparition au village. Progrès : onglet « Naufragé », environ 12. Config : option de naufrage. Plus : modèles Blockbench, textures, Ponder, JEI, traductions FR/EN.
+**The rest, apart from blocks and creatures.** Data of the dimension: type, noise settings for the islands, 4 biomes, generation features (trees, ores, flora), structure sets, loot tables. Rendering: sky of The Rift, calm and dark pulsations, rift storms and lightning, red vortex of the shipwreck, dome of the protector, effects of the machines. Sounds: ambience per biome, pulsation, storm, machines, creatures, bosses. Systems: probability of a shipwreck, expedition (server save), ship nailed to the ground, portals on foot of the anchors, respawn at the village. Advancements: "Castaway" tab, about 12. Config: shipwreck option. Plus: Blockbench models, textures, Ponder, JEI, FR/EN translations.
 
-**Risques.** Clouer un vaisseau Sable au sol : une liaison fixe avec le monde (comme pour le connecteur) ou un maintien permanent, qui doit tenir contre les propulseurs et ballons d’Aeronautics, y compris après un redémarrage. La gravité plus faible doit toucher les joueurs et les créatures sans dérégler la physique des vaisseaux Sable (à vérifier dès 6a), et les îles dérivantes ne doivent pas entrer en collision avec les vaisseaux. Le Rift Create est un petit Create à écrire : il faut garder la liste de machines courte au début. Créatures, gardien et donjons demandent modèles, IA et structures. La place libre à la sortie se cherche dans un volume borné, sinon le saut est refusé avec un motif clair.
+**Risks.** Nailing a Sable ship to the ground: a fixed link with the world (as for the connector) or a permanent hold, which must withstand Aeronautics' thrusters and balloons, including after a restart. The lower gravity must affect the players and the creatures without upsetting the physics of the Sable ships (to be checked from 6a), and the drifting islands must not collide with the ships. The Rift Create is a small Create to write: the list of machines must be kept short at the beginning. Creatures, guardian and dungeons require models, AI and structures. The free place at the exit is searched for in a bounded volume, otherwise the jump is refused with a clear reason.
 
-**Jalon bonus, à faire plus tard (décision de Luc, 7 décembre 2026) : de vrais portails transparents.** Une faille montrerait l'autre dimension en direct, comme Immersive Portals, mais avec un rendu fait maison et compatible avec Sable. C'est un très gros chantier : le client doit charger et dessiner deux mondes à la fois, puis les découper au bord de la faille, en plus du rendu des vaisseaux par Sable. En attendant, la faille de départ montre le ciel animé du sous-espace, rendu dans le monde actuel, et le vrai changement de monde se cache dans le fondu du passage.
+**Bonus milestone, to do later (Luc's decision, 7 December 2026): real transparent portals.** A rift would show the other dimension live, like Immersive Portals, but with home-made rendering compatible with Sable. It is a very big piece of work: the client must load and draw two worlds at once, then cut them at the edge of the rift, on top of the rendering of the ships by Sable. In the meantime, the departure rift shows the animated sky of the subspace, drawn in the current world, and the real change of world is hidden in the fade of the passage.
 
-### Jalon ENDGAME
+### ENDGAME milestone
 
-Demandé par Luc le 27 décembre 2026, à faire à la fin, après tous les autres jalons. Il regroupe ce qu’on ajoutera en fin de développement. Rien n’est encore conçu, et la liste reste ouverte.
+Requested by Luc on 27 December 2026, to do at the end, after all the other milestones. It groups what will be added at the end of development. Nothing is designed yet, and the list stays open.
 
-- **Boss rush** : enchaîner les boss.
-- **Reconstruire un village dans The Rift** : un système de « jeu de gestion » dont l’objectif est de rebâtir un village.
+- **Boss rush**: fight the bosses one after the other.
+- **Rebuilding a village in The Rift**: a "management game" system whose goal is to rebuild a village.

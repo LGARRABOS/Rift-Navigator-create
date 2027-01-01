@@ -1,5 +1,5 @@
-# Mobilier des naufrages (31 decembre 2026) : tabouret, table, etagere, tapis, poele, lampe a huile, comptoir, rideau.
-# Reprend bois, laiton et etoffes de greement.py. Lancer : python blockbench/village/mobilier.py  -> blockbench/village/textures
+# Furniture of the castaways (31 December 2026): stool, table, shelf, rug, stove, oil lamp, counter, curtain.
+# Reuses the wood, brass and fabrics of greement.py. Run: python blockbench/village/mobilier.py  -> blockbench/village/textures
 import numpy as np
 from PIL import Image
 
@@ -8,7 +8,7 @@ from toile import CLEAN, OUT, hexes, x, y
 
 
 def tabletop(seed):
-    """Plateau : planches dans le sens est-ouest, raccordees d'une table a l'autre ; un rond de chope ou une entaille selon la variante."""
+    """Table top: boards running east-west, joined from one table to the next; a mug ring or a notch depending on the variant."""
     im = planks(DRIFT, (5, 11), 33, False).astype(int)
     if seed == 1:
         d = np.hypot(x - 10.5, y - 4.5); im[(d > 2) & (d < 3.1)] = DRIFT[2]
@@ -18,7 +18,7 @@ def tabletop(seed):
 
 
 def rug(dye, seed):
-    """Pieces de toile cousues : damier irregulier de 8 px, deux tons proches, point de couture. Continu d'un bloc a l'autre."""
+    """Sewn pieces of canvas: irregular 8 px checkerboard, two close tones, stitching. Continuous from one block to the next."""
     ramp = hexes(DYES[dye][0]) if dye else CLEAN; r = np.random.default_rng(seed); lv = np.full((16, 16), 4)
     other = {"violet": hexes(DYES["teal"][0]), "amber": hexes("4a2026 602c30 7c3c3a 924c44 a55f50 b87763 cf9a80"), None: hexes("3d3044 5a4a58 7c6a70 988880 b0a290 c4b8a2 d6ccb6")}[dye]
     im = np.zeros((16, 16, 3), int)
@@ -33,14 +33,14 @@ def rug(dye, seed):
 
 
 def hem(dye):
-    """Ourlet du bord du tapis (rangees 0 a 2) et franges de chanvre (3 a 5)."""
+    """Hem of the rug's edge (rows 0 to 2) and hemp fringe (3 to 5)."""
     ramp = hexes(DYES[dye][0]) if dye else hexes("5b4a5e 86738a ab9aa6 c9bcbb ddd3c8 ebe4d5 f6f1e4"); im = np.zeros((16, 16, 3), int)
     im[:] = ramp[2]; im[0] = ramp[3]; im[1, ::3] = CLEAN[5]; im[2] = ramp[1]; im[3:] = HEMP[3]; im[3:, 1::2] = HEMP[4]; im[3:, ::4] = HEMP[2]
     return im
 
 
 def drawers():
-    """Facade du comptoir : deux tiroirs en haut, deux portes de planches dessous ; montants au bord, donc une rangee reste reguliere."""
+    """Front of the counter: two drawers at the top, two board doors below; uprights at the edge, so a row stays regular."""
     im = planks(DUSK, (4, 8, 12), 9).astype(int); im[0] = DUSK[1]; im[7] = DUSK[0]; im[15] = DUSK[0]
     for a, b in ((1, 7), (9, 15)):
         im[1:7, a:b] = DRIFT[2]; im[1, a:b] = DRIFT[4]; im[1:7, a] = DRIFT[3]; im[6, a:b] = DRIFT[1]; im[3, a + 1:b - 1] = DRIFT[3]
@@ -50,7 +50,7 @@ def drawers():
 
 
 def fire(lit):
-    """Vitre du poele : braises et flammes derriere quatre barreaux, ou cendre froide."""
+    """Window of the stove: embers and flames behind four bars, or cold ash."""
     r = np.random.default_rng(3); c = hexes("7a2410 c2481a f0862a ffc24a fff0a8") if lit else hexes("120e10 1c1618 282022 353034 4a4448")
     h = np.array([5, 8, 11, 7, 9, 13, 10, 6, 8, 12, 14, 9, 6, 10, 8, 5]); lv = np.clip((h[x] - (15 - y)) // 3 + 1, 0, 4)
     if not lit: lv = np.where(y > 11, 3 + (r.random((16, 16)) < .3), r.integers(0, 2, (16, 16)))
@@ -62,7 +62,7 @@ def glow():
 
 
 def books():
-    """Dos de livres serres : un livre par bande de 2 ou 3 px."""
+    """Spines of tightly packed books: one book per 2 or 3 px strip."""
     im = np.zeros((16, 16, 3), int); a = 0; cols = [hexes(DYES[k][0])[3] for k in ("violet", "teal", "amber")] + [hexes("7c3c3a")[0], CLEAN[3]]
     for k, w in enumerate((3, 2, 3, 2, 2, 3, 1)):
         c = cols[k % 5]; im[:, a:a + w] = c; im[:, a] = np.minimum(c * 1.25, 255); im[:, a + w - 1] = c * .75; im[3 + k % 2::7, a:a + w] = BRASS[4]; a += w
@@ -70,7 +70,7 @@ def books():
 
 
 def jar(a):
-    """Bocal : verre clair en haut, provisions en bas, reflet a gauche."""
+    """Jar: clear glass at the top, provisions at the bottom, highlight on the left."""
     im = hexes("9fb6b8 b9cccb")[(y < 5).astype(int)]; fill = hexes(a); im = np.where((y > 5)[..., None], fill[(x * 3 + y * 2) % 5 % len(fill)], im); im[:, 1::6] = hexes("dfeae6")[0]
     return im
 

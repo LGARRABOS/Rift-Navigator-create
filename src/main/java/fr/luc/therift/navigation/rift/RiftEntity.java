@@ -21,45 +21,44 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Faille : une dechirure lumineuse plane, de face selon {@link #normal()}.
+ * Rift: a flat glowing tear, facing along {@link #normal()}.
  * <ul>
- *     <li>Faille de depart : ouverte devant l'emetteur a la fin de la charge. Le vaisseau doit la traverser
- *     avant qu'elle se referme ; des qu'il touche son plan, il saute (voir {@link RiftCrossing}).</li>
- *     <li>Faille d'arrivee : ouverte au-dessus de l'ancre, le vaisseau en ressort ; elle se referme seule.</li>
- * </ul>
- * Purement visuelle cote client (pas de collision). Non sauvegardee : une faille ouverte disparait au redemarrage.
+ * <li>Departure rift: opened in front of the emitter at the end of the charge. The ship must go through it before it
+ * closes; as soon as it touches its plane, it jumps (see {@link RiftCrossing}).</li>
+ * <li>Arrival rift: opened above the anchor, the ship comes out of it; it closes by itself.</li>
+ * </ul> Purely visual on the client (no collision). Not saved: an open rift disappears on restart.
  */
 public class RiftEntity extends Entity implements RiftView {
 
-    /** Duree de l'animation de fermeture (et d'ouverture d'une faille d'arrivee), en ticks. */
+    /** Duration of the closing animation (and of the opening of an arrival rift), in ticks. */
     public static final int ANIM_TICKS = 20;
     /**
-     * Duree de la formation d'une faille de depart : fissure qui s'allonge au bout du rayon, contour qui s'ecarte,
-     * puis interieur qui se remplit. Elle ne peut etre traversee qu'une fois formee.
+     * Duration of the formation of a departure rift: crack lengthening at the end of the beam, outline moving apart,
+     * then inside filling up. It can be crossed only once formed.
      */
     public static final int FORMING_TICKS = 80;
-    /** Duree de vie d'une faille d'arrivee, fermeture comprise. */
+    /** Lifetime of an arrival rift, closing included. */
     public static final int ARRIVAL_TICKS = 80;
 
     private static final EntityDataAccessor<Float> WIDTH = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> HEIGHT = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Vector3f> NORMAL = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.VECTOR3);
-    /** Tick de debut de fermeture, ou -1 tant qu'elle est ouverte. */
+    /** Tick when closing starts, or -1 as long as it is open. */
     private static final EntityDataAccessor<Integer> CLOSING_AT = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
-    /** Fissure d'annonce (alerte d'arrivee) : avancement de la charge, ou -1 pour une vraie faille. */
+    /** Announcement crack (arrival alert): progress of the charge, or -1 for a real rift. */
     private static final EntityDataAccessor<Float> PREVIEW = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
-    /** Duree de l'ouverture, en ticks. */
+    /** Length of the opening, in ticks. */
     private static final EntityDataAccessor<Integer> OPEN_ANIM = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
 
     /**
-     * Derive (failles du sous-espace) : point vise et vitesse en blocs par tick. Le client et le serveur deplacent la
-     * faille de la meme facon, le mouvement reste fluide malgre les mises a jour espacees.
+     * Drift (subspace rifts): target point and speed in blocks per tick. The client and the server move the rift in the
+     * same way, so the movement stays smooth despite the spaced updates.
      */
     private static final EntityDataAccessor<Vector3f> DRIFT_TO = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> DRIFT_SPEED = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
 
-    /** Failles de depart ouvertes, par vaisseau (cote serveur). */
+    /** Open departure rifts, by ship (server side). */
     private static final Map<UUID, RiftEntity> DEPARTURES = new HashMap<>();
 
     private boolean departure;
@@ -69,9 +68,9 @@ public class RiftEntity extends Entity implements RiftView {
     private UUID anchorId;
     private int openTicks = ARRIVAL_TICKS - ANIM_TICKS;
     private boolean crossed;
-    /** Cote serveur : dernier rafraichissement d'une fissure d'annonce. */
+    /** Server side: last refresh of an announcement crack. */
     private int lastPreview;
-    /** Cote client : avancement affiche de la fissure d'annonce, lisse. */
+    /** Client side: displayed progress of the announcement crack, smoothed. */
     private float shownPreview;
 
     public RiftEntity(EntityType<? extends RiftEntity> type, Level level) {
@@ -80,7 +79,7 @@ public class RiftEntity extends Entity implements RiftView {
         this.setNoGravity(true);
     }
 
-    /** Prepare une faille (a ajouter ensuite au monde). */
+    /** Prepares a rift (to be added to the world afterwards). */
     public void setup(Vec3 center, Vec3 normal, float width, float height, int color) {
         setPos(center);
         final Vec3 n = normal.normalize();
@@ -90,7 +89,7 @@ public class RiftEntity extends Entity implements RiftView {
         entityData.set(COLOR, color);
     }
 
-    /** Fissure d'annonce de l'alerte d'arrivee ; se referme seule sans nouvelle depuis 2,5 s. */
+    /** Announcement crack of the arrival alert; closes by itself without news for 2.5 s. */
     public void setPreview(float progress) {
         entityData.set(PREVIEW, Math.max(0f, Math.min(1f, progress)));
         lastPreview = tickCount;
@@ -110,12 +109,12 @@ public class RiftEntity extends Entity implements RiftView {
         entityData.set(OPEN_ANIM, FORMING_TICKS);
     }
 
-    /** Duree d'ouverture avant la fermeture (ticks), pour une faille qui n'est pas de depart. */
+    /** Time open before closing (ticks), for a rift that is not a departure rift. */
     public void setLifetime(int ticks) {
         this.openTicks = ticks;
     }
 
-    /** Fait glisser la faille vers {@code target} a {@code speed} blocs par tick ; elle s'y arrete. */
+    /** Slides the rift towards {@code target} at {@code speed} blocks per tick; it stops there. */
     public void drift(Vec3 target, double speed) {
         entityData.set(DRIFT_TO, new Vector3f((float) target.x, (float) target.y, (float) target.z));
         entityData.set(DRIFT_SPEED, (float) speed);
@@ -136,7 +135,7 @@ public class RiftEntity extends Entity implements RiftView {
         setPos(getX() + step.x, getY() + step.y, getZ() + step.z);
     }
 
-    /** La faille de depart ouverte pour ce vaisseau, ou null. */
+    /** The departure rift open for this ship, or null. */
     @Nullable
     public static RiftEntity departureOf(UUID shipId) {
         final RiftEntity rift = DEPARTURES.get(shipId);
@@ -191,7 +190,7 @@ public class RiftEntity extends Entity implements RiftView {
         return anchorId;
     }
 
-    /** Ouverture visible, de 0 (fermee) a 1 (grande ouverte). */
+    /** Visible opening, from 0 (closed) to 1 (wide open). */
     public float openness(float partialTick) {
         final float age = tickCount + partialTick;
         final int closingAt = entityData.get(CLOSING_AT);
@@ -212,27 +211,27 @@ public class RiftEntity extends Entity implements RiftView {
     }
 
     /**
-     * Vrai quand la faille peut etre traversee : a mi-formation, quand son contour s'est ecarte (et tant qu'elle ne
-     * se referme pas). Un vaisseau qui la traverse avant ne saute pas : il doit faire demi-tour.
+     * True when the rift can be crossed: halfway through its formation, when its outline has moved apart (and as long
+     * as it is not closing). A ship going through before that does not jump: it must turn round.
      */
     public boolean isCrossable() {
         return tickCount >= crossableAt() && !isClosing();
     }
 
-    /** Cinematique : pas traversable avant ce tick, et ouverte d'autant plus longtemps. */
+    /** Cutscene: not crossable before this tick, and open for that much longer. */
     void holdUntil(int tick) {
         openTicks += Math.max(0, tick - crossableAt());
         hold = tick;
     }
 
-    /** Le vaisseau est deja dans la faille formee : ne plus le faire attendre, il la depasserait. */
+    /** The ship is already in the formed rift: do not make it wait any more, it would overshoot it. */
     void release() {
         if (hold > tickCount && tickCount >= entityData.get(OPEN_ANIM) / 2) {
             hold = tickCount;
         }
     }
 
-    /** Tick a partir duquel la faille peut etre traversee. */
+    /** Tick from which the rift can be crossed. */
     public int crossableAt() {
         return Math.max(entityData.get(OPEN_ANIM) / 2, hold);
     }
@@ -255,7 +254,7 @@ public class RiftEntity extends Entity implements RiftView {
         }
     }
 
-    /** Marque la faille comme traversee : le saut est en cours, elle ne declenche plus rien. */
+    /** Marks the rift as crossed: the jump is in progress, it no longer triggers anything. */
     public boolean markCrossed() {
         if (crossed) {
             return false;
@@ -284,7 +283,7 @@ public class RiftEntity extends Entity implements RiftView {
                 shownPreview += (entityData.get(PREVIEW) - shownPreview) * 0.08f;
             }
             if (!isPreview() && !isClosing()) {
-                // La faille ouverte gronde : on ne s'en approche pas par erreur. Portee : 16 x volume blocs.
+                // The open rift rumbles: nobody approaches it by mistake. Range: 16 x volume blocks.
                 fr.luc.therift.navigation.client.ClientHooks.loop(this,
                         fr.luc.therift.navigation.content.RiftSounds.RIFT_AMBIENT.get(), position(), 3.0f, 1.0f);
             }
@@ -315,12 +314,12 @@ public class RiftEntity extends Entity implements RiftView {
         }
     }
 
-    /** Ticks restants avant la fermeture. */
+    /** Ticks left before closing. */
     public int ticksLeft() {
         return Math.max(0, openTicks - tickCount);
     }
 
-    /** Boite qui contient la faille (pour l'affichage et la detection). */
+    /** Box containing the rift (for display and detection). */
     public AABB riftBox() {
         final Vec3 n = normal();
         final Vec3[] axes = axes(n);
@@ -332,14 +331,14 @@ public class RiftEntity extends Entity implements RiftView {
         return new AABB(getX() - ex, getY() - ey, getZ() - ez, getX() + ex, getY() + ey, getZ() + ez);
     }
 
-    /** Axes du plan de la faille, voir {@link fr.luc.therift.dimension.rift.RiftShape#axes}. */
+    /** Axes of the plane of the rift, see {@link fr.luc.therift.dimension.rift.RiftShape#axes}. */
     public static Vec3[] axes(Vec3 normal) {
         return fr.luc.therift.dimension.rift.RiftShape.axes(normal);
     }
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        // Vitre brisee, eclats et poussieres depassent tout autour de la faille.
+        // Broken glass, shards and dust stick out all around the rift.
         return riftBox().inflate(Math.max(riftWidth(), riftHeight() * 0.5));
     }
 
@@ -379,7 +378,7 @@ public class RiftEntity extends Entity implements RiftView {
         super.remove(reason);
     }
 
-    /** Vaisseau Sable concerne, s'il est encore dans ce monde. */
+    /** Sable ship concerned, if it is still in this world. */
     @Nullable
     ServerSubLevel ship() {
         return shipId == null ? null : JumpService.findShip((ServerLevel) level(), shipId);

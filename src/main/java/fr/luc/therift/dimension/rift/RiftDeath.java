@@ -20,9 +20,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Mort dans The Rift (decision de Luc du 19 decembre 2026) : inventaire et experience gardes, reapparition a la
- * pierre du joueur si elle est dans The Rift ({@code respawn/WakingStones}), sinon a la colonie. L'inventaire est mis de cote dans les donnees du joueur a sa mort
- * (rien ne tombe, meme s'il se deconnecte avant de reapparaitre), puis rendu. Hors de The Rift, rien ne change.
+ * Death in The Rift (Luc's decision of 19 December 2026): inventory and experience kept, respawn at the player's stone if it is in The Rift ({@code
+ * respawn/WakingStones}), otherwise at the colony. The inventory is set aside in the player's data at their death (nothing drops, even if they disconnect
+ * before respawning), then given back. Outside The Rift, nothing changes.
  */
 final class RiftDeath {
 
@@ -41,7 +41,7 @@ final class RiftDeath {
                 || player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || player.hasData(RiftTravel.KEPT.get())) {
             return;
         }
-        // Objet tenu par la souris et grille de fabrication : ranges d'abord, sinon ils tomberaient
+        // Item held by the mouse and crafting grid: stored first, otherwise they would drop
         gather(player, player.containerMenu.getCarried());
         player.containerMenu.setCarried(ItemStack.EMPTY);
         for (int i = 0; i < player.inventoryMenu.getCraftSlots().getContainerSize(); i++) {
@@ -71,7 +71,7 @@ final class RiftDeath {
         }
     }
 
-    /** Securite : joueur ranime par un autre mod sans passer par la reapparition. */
+    /** Safety: player revived by another mod without going through respawn. */
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.isAlive() && player.hasData(RiftTravel.KEPT.get())) {
             final CompoundTag kept = player.getData(RiftTravel.KEPT.get());
@@ -81,7 +81,7 @@ final class RiftDeath {
     }
 
     private static void restore(ServerPlayer player, CompoundTag kept) {
-        // Ce que le joueur aurait deja recu (autre mod, objets lies) n'est pas ecrase
+        // What the player would already have received (other mod, bound items) is not overwritten
         final List<ItemStack> already = new ArrayList<>();
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             if (!player.getInventory().getItem(i).isEmpty()) {
@@ -107,7 +107,7 @@ final class RiftDeath {
         }
         event.setDimensionTransition(new DimensionTransition(rift, RiftTravel.village(rift), Vec3.ZERO, player.getYRot(), 0f,
                 DimensionTransition.DO_NOTHING));
-        // Garde le lit d'un autre monde ; une pierre de The Rift detruite est oubliee
+        // Keeps the bed of another world; a destroyed stone of The Rift is forgotten
         event.setCopyOriginalSpawnPosition(player.getRespawnDimension() != RiftWorld.LEVEL);
     }
 }

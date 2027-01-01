@@ -18,8 +18,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Pendant une cinematique qui montre un lieu eloigne, dessine aussi ses troncons ({@code rift/SceneView}). Facultatif : un mod de rendu qui
- * remplace cette methode suit deja la camera. Priorite 1500 : Sodium remplace la methode avec 1000, a egalite le jeu ne demarre pas.
+ * During a cutscene showing a distant place, also draws its chunks ({@code rift/SceneView}). Optional: a rendering mod that replaces this
+ * method already follows the camera. Priority 1500: Sodium replaces the method with 1000, at equal priority the game does not start.
  */
 @Mixin(value = LevelRenderer.class, priority = 1500)
 abstract class LevelRendererMixin implements SectionWatch {
@@ -27,7 +27,10 @@ abstract class LevelRendererMixin implements SectionWatch {
     @Final
     private ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections;
 
-    /** Un bout deja dessine qui change (l'eau d'un lac qui baisse) ne compte pas comme en retard : l'ancien reste a l'ecran. */
+    /**
+     * A section already drawn that changes (the water of a dropping lake) does not count as late: the old one stays on
+     * screen.
+     */
     @Override
     public boolean therift$drawn(Vec3 from, double range) {
         for (SectionRenderDispatcher.RenderSection section : this.visibleSections) {
@@ -54,8 +57,8 @@ abstract class LevelRendererMixin implements SectionWatch {
     }
 
     /**
-     * Minecraft ne recalcule ce qui se voit que si la camera bouge : au retour au joueur, elle y etait deja quand les troncons ont suivi, et son
-     * terrain restait vide jusqu'a ce qu'il marche.
+     * Minecraft recomputes what is visible only if the camera moves: on returning to the player, it was already there when the chunks followed,
+     * and their terrain stayed empty until they walked.
      */
     @Inject(method = "setupRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ViewArea;repositionCamera(DD)V", shift = At.Shift.AFTER), require = 0)
     private void therift$moved(Camera camera, Frustum frustum, boolean captured, boolean spectator, CallbackInfo info) {

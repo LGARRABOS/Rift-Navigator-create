@@ -8,7 +8,7 @@ import net.minecraft.world.level.ChunkPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Pendant une cinematique qui montre un lieu eloigne, envoie aussi ses troncons ({@link SceneView}). */
+/** During a cutscene showing a distant place, also sends its chunks ({@link SceneView}). */
 @Mixin(ChunkMap.class)
 abstract class ChunkMapMixin {
     @ModifyExpressionValue(method = "updateChunkTracking", at = @At(value = "INVOKE",

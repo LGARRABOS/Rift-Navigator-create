@@ -1,4 +1,4 @@
-// node vue.js <style> <vue> [o] [q] [t] [kind]
+// node vue.js <style> <view> [o] [q] [t] [kind]
 const R=require('./rendu.js'),{plaine}=require('./monde.js'),{Fx,S,U}=require('./fx.js'),ST=require('./styles.js'),fs=require('fs');
 const DAY={sky:[[82,132,226],[186,214,246],[170,200,226]],cloud:[90,80,60],skyC:[1,.98,.94],fog:760},NIGHT={sky:[[8,10,26],[26,32,60],[12,14,30]],cloud:[14,16,24],skyC:[.17,.2,.36],fog:760,amb:.03};
 const C=[150,64,160],BIG={C,w:26,h:58,cell:.22,res:260};let P;
@@ -15,7 +15,7 @@ function scene(view,o={}){P=P||plaine(300,{free:(x,z)=>Math.hypot(x-150,z-160)<1
  comp:{eye:[88,58,190],at:[150,62,160],fov:50,w:300,h:420},anim:{eye:[92,58,196],at:[150,64,160],fov:54,w:250,h:340}}[view];
  let rift={...BIG,...o},ex=[];if(V.small){const x=150,z=160,y=P.top[z*P.N+x]+1;rift={C:[x,y+2.15,z],w:2.5,h:4,yaw:0,cell:1/26,res:150,...o};V.eye=[x-4.6,y+1.9,z+4.4];V.at=[x-.3,y+1.9,z+.1];ex=player([x-2.3,P.top[(z)*P.N+x-2]+1,z+.9],-Math.PI/2)}
  if(V.ship)ex=S.mv(S.turnQ(R.build(S.ship().g),0,[36,14,12]),[C[0]-(view=='side'?45:43),C[1]-1,C[2]]);
- // la proue regarde vers +x, la faille est face au vaisseau : normale vers -x
+ // the bow looks towards +x, the rift faces the ship: normal towards -x
  rift.yaw=180;const SS=o.ss||2;const B=R.shoot([...P.quads,...ex],null,{...(o.night?NIGHT:DAY),...V,ss:SS,raw:1});return{B,rift,V}}
 function clone(B){return{...B,im:B.im.slice(),zb:B.zb.slice()}}
 function out(B){const w=B.W/B.SS,h=B.H/B.SS,s=B.SS,o=new Uint8Array(w*h*3),n=s*s;for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<3;c++){let v=0;for(let j=0;j<s;j++)for(let i=0;i<s;i++)v+=Math.min(255,Math.max(0,B.im[((y*s+j)*B.W+x*s+i)*3+c]));o[(y*w+x)*3+c]=v/n}return{w,h,d:o}}

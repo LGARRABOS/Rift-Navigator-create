@@ -7,9 +7,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Une ou deux phrases quand un joueur s'adresse a un habitant : sa demande, sa presentation, puis ce qu'il vit en ce moment. */
+/**
+ * One or two sentences when a player speaks to a resident: their request, their introduction, then what they are living at the
+ * moment.
+ */
 final class Talk {
-    /** Phrases par situation, et par personne ; textes : {@code tools/make_town.py}. */
+    /** Sentences per situation, and per person; texts: {@code tools/make_town.py}. */
     private static final int LINES = 3;
 
     private Talk() {

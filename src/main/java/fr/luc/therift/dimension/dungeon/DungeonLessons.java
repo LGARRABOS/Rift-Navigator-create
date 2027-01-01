@@ -30,28 +30,28 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
- * Apprendre avant le boss (regle de Luc du 26 decembre 2026) : la derniere salle de chaque quartier fait decouvrir, en plus simple et sans
- * limite de temps, une des enigmes du premier Gardien ({@link ArenaTrial}) ou sa charge dans les piliers. La reussir ouvre l'alcove du levier.
- * Aucun texte. Les surprises du deuxieme Gardien ne sont pas annoncees (demande de Luc).
- * Repere d'une salle : u en largeur, v depuis l'entree, h au-dessus du sol.
+ * Learn before the boss (Luc's rule of 26 December 2026): the last room of each quarter introduces, in a simpler form and without a time
+ * limit, one of the first Guardian's puzzles ({@link ArenaTrial}) or its charge into the pillars. Passing it opens the lever's alcove. No
+ * text. The second Guardian's surprises are not announced (asked by Luc). Coordinates of a room: u across, v from the entrance, h above the
+ * floor.
  */
 public final class DungeonLessons {
-    /** Cryptes : trois notes. Galeries : un petit panneau de conduits. Archives : deux steles. Prisons : un golem a faire foncer dans des piliers, porte fermee. */
+    /** Crypts: three notes. Galleries: a small conduit panel. Archives: two steles. Prisons: a golem to lure into charging pillars, door closed. */
     static final int SONG = 0, CONDUIT = 1, STELES = 2, CHARGE = 3;
     static final int HALF = 11, DEPTH = 22, HIGH = 10, WALL = 13, DAIS = 18;
-    /** Milieu et premier rang des salles, avant symetrie : niveau 1, niveau 2. */
+    /** Middle and first row of the rooms, before symmetry: level 1, level 2. */
     private static final int[][] PLACES = {{171, 61, ForestDungeon.H1}, {179, 97, ForestDungeon.H2}};
 
     private static final int[] CRYSTALS = {-4, 0, 4}, STANDS = {-4, 4};
     private static final int CRYSTAL_V = 9, STELE_V = 7, FRESCO_V = 12;
-    /** Panneau du conduit, au milieu de la salle : comme celui de l'arene, en plus petit. */
+    /** Conduit panel, in the middle of the room: like the arena's, but smaller. */
     private static final int PANEL_W = 5, PANEL_H = 3, PANEL_V = 8, PANEL_LEAST = 8;
-    /** Piliers de la charge : (u, v) du coin, deux blocs de cote ; combien il en faut pour briser le golem. */
+    /** Pillars of the charge: (u, v) of the corner, two blocks per side; how many it takes to break the golem. */
     private static final int[][] PILLARS = {{-7, 3}, {6, 3}, {-7, 8}, {6, 8}};
     private static final int NEEDED = 3;
-    /** Salle vide depuis ce temps : elle se met en pause, sans rien oublier (demande de Luc, 28 decembre 2026). */
+    /** Room empty for this long: it pauses, without forgetting anything (asked by Luc, 28 December 2026). */
     private static final int PAUSE_TICKS = 100;
-    /** Suite de notes laissee en plan pendant ce temps : elle est a refaire, et le chant reprend. */
+    /** Series of notes abandoned for this long: it must be redone, and the song starts again. */
     private static final int SONG_IDLE = 120;
 
     private record Key(DungeonSite site, int kind) {
@@ -66,10 +66,10 @@ public final class DungeonLessons {
     private int[] arms;
     private final int[] symbols = new int[2], shown = new int[2];
     private int age, step, empty;
-    /** Notes : temps du chant, et temps depuis la derniere note jouee. */
+    /** Notes: time of the song, and time since the last note played. */
     private int song, idle;
     private boolean paused;
-    /** Charge : l'entree s'est refermee, et depuis quand on l'attend. */
+    /** Charge: the entrance has closed, and how long it has been waited for. */
     private boolean closed;
     private int waiting;
     private BarkGolem golem;
@@ -104,11 +104,11 @@ public final class DungeonLessons {
     }
 
     private static BlockState shut(int kind) {
-        // les racines de l'arene
+        // the roots of the arena
         return ForestDungeon.b("petrified_log");
     }
 
-    /** L'entree de la salle de la charge, dans le mur ou debouche le couloir. */
+    /** The entrance of the charge room, in the wall where the corridor comes out. */
     private static List<BlockPos> entrance(DungeonPlan plan) {
         final List<BlockPos> cells = new ArrayList<>();
         for (int u = -2; u <= 2; u++) {
@@ -122,7 +122,7 @@ public final class DungeonLessons {
         return cells;
     }
 
-    /** Apres les couloirs : ces cases ne se cassent pas quand les racines y sont. */
+    /** After the corridors: these cells do not break when the roots are there. */
     static void entrances(ForestDungeon d) {
         d.plan.dynamic.addAll(entrance(d.plan));
     }
@@ -141,7 +141,7 @@ public final class DungeonLessons {
         d.plan.dynamic.add(at(kind, u, h, v));
     }
 
-    /** Salle entiere, avant son couloir. */
+    /** Whole room, before its corridor. */
     static void draw(ForestDungeon d, int kind) {
         final BlockState air = Blocks.AIR.defaultBlockState();
         for (int u = -HALF; u <= HALF; u++) {
@@ -222,10 +222,10 @@ public final class DungeonLessons {
         return Blocks.MAGENTA_CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, count).setValue(CandleBlock.LIT, true);
     }
 
-    // --- Deroulement ---
+    // --- Sequence ---
 
     static void register() {
-        // avant celui du temple, qui repond a toutes les cases changeantes
+        // before the temple's, which answers for every changing cell
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, DungeonLessons::onUse);
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
             if (event.getLevel() instanceof ServerLevel level && RiftWorld.isRift(level)) {
@@ -272,7 +272,7 @@ public final class DungeonLessons {
     }
 
     private void show(ServerLevel level, int u, int h, int v, BlockState state) {
-        // sans prevenir les voisins : un conduit se relierait tout seul
+        // without notifying the neighbours: a conduit would connect by itself
         level.setBlock(world(u, h, v), state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
@@ -296,7 +296,7 @@ public final class DungeonLessons {
     }
 
     private void set(ServerLevel level) {
-        // la meme enigme pour un donjon donne, meme apres un redemarrage
+        // the same puzzle for a given dungeon, even after a restart
         final RandomSource random = RandomSource.create(site.seed() ^ 0x1E550L * (kind + 1));
         switch (kind) {
             case SONG -> {
@@ -322,7 +322,7 @@ public final class DungeonLessons {
                 steles(level);
             }
             default -> {
-                // un golem reste d'une partie precedente
+                // a golem left over from an earlier game
                 level.getEntitiesOfClass(BarkGolem.class, box()).forEach(BarkGolem::discard);
                 for (int[] p : PILLARS) {
                     for (int i = 0; i < 4 * HIGH; i++) {
@@ -343,7 +343,7 @@ public final class DungeonLessons {
         }
     }
 
-    /** Quelqu'un revient : la salle est telle qu'on l'a laissee. */
+    /** Someone comes back: the room is as it was left. */
     private void resume(ServerLevel level) {
         if (kind == CONDUIT) {
             panel(level);
@@ -357,7 +357,7 @@ public final class DungeonLessons {
         return AABB.encapsulatingFullBlocks(world(1 - HALF, 0, 1), world(HALF - 1, HIGH - 1, WALL - 1));
     }
 
-    /** Faux quand la salle est finie. Vide depuis un moment, elle attend : seul le golem s'en va, les piliers brises le restent. */
+    /** False when the room is finished. Empty for a while, it waits: only the golem leaves, broken pillars stay broken. */
     private boolean run(ServerLevel level) {
         final boolean solved = solved(level, site, kind);
         if (solved || !paused && ++empty > PAUSE_TICKS) {
@@ -378,7 +378,7 @@ public final class DungeonLessons {
         age++;
         switch (kind) {
             case SONG -> {
-                // une suite abandonnee ou un retour dans la salle : le chant reprend toujours
+                // an abandoned series or a return to the room: the song always starts again
                 if (step > 0 && ++idle > SONG_IDLE) {
                     step = 0;
                     song = 0;
@@ -404,7 +404,7 @@ public final class DungeonLessons {
                 }
             }
             default -> {
-                // les steles attendent
+                // the steles wait
             }
         }
         return true;
@@ -434,7 +434,7 @@ public final class DungeonLessons {
         golem.playSound(SoundContent.GOLEM_SPAWN.get(), 2f, 0.6f);
     }
 
-    /** L'entree se referme derriere le joueur ; elle attend un peu ceux qui le suivent, et ne se ferme jamais sur quelqu'un. */
+    /** The entrance closes behind the player; it waits a little for those following, and never closes on anyone. */
     private void shutIn(ServerLevel level) {
         if (closed || age % 5 != 0) {
             return;
@@ -445,7 +445,7 @@ public final class DungeonLessons {
                 continue;
             }
             final BlockPos local = site.toLocal(player.blockPosition());
-            // en Creatif, on n'est pas enferme
+            // in Creative, you are not locked in
             inside |= !player.isCreative() && contains(kind, local, 2, WALL - 1);
             across |= contains(kind, local, -1, 1);
             near |= contains(kind, local, -8, 1);
@@ -469,7 +469,7 @@ public final class DungeonLessons {
         }
     }
 
-    /** Des racines restees apres un arret du serveur : celui qui arrive par le couloir les fait tomber. */
+    /** Roots left after a server stop: whoever arrives through the corridor makes them fall. */
     private static void reopen(ServerLevel level, ServerPlayer player) {
         final DungeonSite site = DungeonSite.at(player.getBlockX(), player.getBlockZ());
         if (site != null && contains(CHARGE, site.toLocal(player.blockPosition()), -8, 0) && !ACTIVE.containsKey(new Key(site, CHARGE))) {
@@ -485,7 +485,7 @@ public final class DungeonLessons {
         return level.getBlockState(world(p[0], 0, p[1])).is(pillar(0).getBlock());
     }
 
-    /** Le pilier que le golem lance heurte s'effondre ; le troisieme le brise. */
+    /** The pillar hit by the charging golem collapses; the third one breaks it. */
     private BarkGolem.Crash crash(ServerLevel level, AABB body, Vec3 heading) {
         for (int[] p : PILLARS) {
             final AABB box = pillarBox(p);
@@ -507,7 +507,7 @@ public final class DungeonLessons {
         return BarkGolem.Crash.NONE;
     }
 
-    // --- Reponses ---
+    // --- Responses ---
 
     static void onUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !RiftWorld.isRift(level) || event.isCanceled()) {
@@ -519,7 +519,7 @@ public final class DungeonLessons {
         }
         final BlockPos local = site.toLocal(event.getPos());
         for (int kind = 0; kind < 4; kind++) {
-            // les cases de la porte comprises : le temple n'a rien a en dire
+            // including the cells of the door: the temple has no say in them
             if (!contains(kind, local, 1, WALL) || !ForestDungeon.plan(site).dynamic.contains(local) || level.getBlockState(event.getPos()).isAir()) {
                 continue;
             }
@@ -546,7 +546,7 @@ public final class DungeonLessons {
                     done = ++step == order.length;
                 } else {
                     step = 0;
-                    // le chant reprend une seconde plus tard
+                    // the song starts again one second later
                     song = 0;
                     level.playSound(null, pos, SoundContent.PUZZLE_WRONG.get(), SoundSource.BLOCKS, 1.5f, 1f);
                 }
@@ -565,7 +565,7 @@ public final class DungeonLessons {
                 if (local.getX() != at(kind, STANDS[i], 0, STELE_V).getX() || local.getZ() != at(kind, STANDS[i], 0, STELE_V).getZ()) {
                     continue;
                 }
-                // comme dans l'arene, la premiere entraine la suivante
+                // as in the arena, the first drags the next along
                 for (int k = i; k < 2; k++) {
                     shown[k] = (shown[k] + 1) % 4;
                     show(level, STANDS[k], 1, STELE_V, ArenaTrial.symbol(shown[k]));
@@ -597,7 +597,7 @@ public final class DungeonLessons {
         TheRift.LOGGER.info("Lecon {} apprise dans le donjon en {} {}", kind, site.cx(), site.cz());
     }
 
-    /** Prochaine bonne action (monde), ou null : pour les essais seulement, jamais montree aux joueurs. */
+    /** Next correct action (world), or null: for tests only, never shown to players. */
     private BlockPos next() {
         if (kind == SONG) {
             return world(CRYSTALS[order[step]], 2, CRYSTAL_V);
@@ -611,7 +611,7 @@ public final class DungeonLessons {
                 return world(STANDS[i], 1, STELE_V);
             }
         }
-        // a cote d'un pilier debout : c'est la qu'il faut l'attendre
+        // next to a standing pillar: that is where to wait for it
         for (int[] p : PILLARS) {
             if (kind == CHARGE && golem != null && standing((ServerLevel) golem.level(), p)) {
                 return world(p[0] < 0 ? p[0] - 1 : p[0] + 2, 0, p[1]);
@@ -620,7 +620,7 @@ public final class DungeonLessons {
         return null;
     }
 
-    /** Pour les essais. */
+    /** For tests. */
     public static BlockPos next(DungeonSite site, int kind) {
         final DungeonLessons lesson = ACTIVE.get(new Key(site, kind));
         return lesson == null || lesson.step == 3 ? null : lesson.next();

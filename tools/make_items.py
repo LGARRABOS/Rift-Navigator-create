@@ -1,7 +1,7 @@
-# Ressources des objets de The Rift (ItemContent) : icones, modeles, textures d'armure portee, tags, recettes, langues.
-# Icones : blockbench/items/textures (planche_objets_v1 validee par Luc le 20 decembre 2026 ; les PNG font foi).
-# Armure portee : blockbench/armor (armor.py, provisoire tant que Luc ne l'a pas validee).
-# Lancer depuis la racine : python -I tools/make_items.py
+# Resources of The Rift's items (ItemContent): icons, models, worn armour textures, tags, recipes, languages.
+# Icons: blockbench/items/textures (planche_objets_v1 approved by Luc on 20 December 2026; the PNGs are authoritative).
+# Worn armour: blockbench/armor (armor.py, provisional until Luc approves it).
+# Run from the root: python -I tools/make_items.py
 import json
 import shutil
 import sys
@@ -16,7 +16,7 @@ SRC = ROOT / "blockbench/items/textures"
 ARMOR_SRC = ROOT / "blockbench/armor"
 ITEM_TEX = ASSETS / "textures/item"
 
-SIMPLE = {  # source -> identifiant, nom anglais
+SIMPLE = {  # source -> identifier, English name
     "cristal_de_faille": ("rift_crystal", "Rift Crystal"),
     "eclat_de_cristal": ("crystal_shard", "Crystal Shard"),
     "poussiere_d_abime": ("abyss_dust", "Abyss Dust"),
@@ -29,13 +29,13 @@ SIMPLE = {  # source -> identifiant, nom anglais
     "coeur_de_la_faille": ("rift_heart", "Heart of the Rift"),
     "balise_de_retour": ("return_beacon", "Return Beacon"),
     "plan": ("blueprint", "Blueprint"),
-    # deplacements (decision de Luc du 20 decembre 2026, concept rift_deplacements_v1)
+    # travel (Luc's decision of 20 December 2026, concept rift_deplacements_v1)
     "plat_de_fruits": ("fruit_platter", "Fruit Platter"),
     "planeur_de_faille": ("rift_glider", "Rift Glider"),
     "grappin_de_faille": ("rift_grapple", "Rift Grapple"),
 }
 SERIES = {"cristal": ("rift_crystal", "Rift Crystal"), "ecorce": ("petrified_bark", "Petrified Bark")}
-PIECES = {  # source -> suffixe, nom, outil ?
+PIECES = {  # source -> suffix, name, tool?
     "epee": ("sword", "Sword", True), "pioche": ("pickaxe", "Pickaxe", True), "hache": ("axe", "Axe", True),
     "pelle": ("shovel", "Shovel", True), "houe": ("hoe", "Hoe", True),
     "casque": ("helmet", "Helmet", False), "plastron": ("chestplate", "Chestplate", False),
@@ -82,7 +82,7 @@ def tags():
                            ("helmet", "armors/helmets"), ("chestplate", "armors/chestplates"),
                            ("leggings", "armors/leggings"), ("boots", "armors/boots")):
             merge_tag(c / f"{tag}.json", ids([f"{series}_{piece}"]))
-    # effets des series et usure des outils de Minecraft (GearEffects)
+    # effects of the sets and wear of Minecraft's tools (GearEffects)
     own = RES / "data/therift/tags/item"
     every = [p[0] for p in PIECES.values()]
     merge_tag(own / "rift_crystal_gear.json", ids([f"rift_crystal_{p}" for p in every]))
@@ -101,13 +101,13 @@ def shaped(name, pattern, key):
         "key": {k: I(v) for k, v in key.items()}, "result": {"id": f"{NS}:{name}", "count": 1}})
 
 
-# Recettes d'equipement (motifs vanilla). Les matieres se trouvent dans The Rift (sources a definir) ;
-# l'eclat de cristal se combine en cristal de faille (4 eclats).
+# Equipment recipes (vanilla patterns). The materials are found in The Rift (sources to be defined);
+# crystal shards combine into a rift crystal (4 shards).
 def recipes():
     write(DATA / "recipe/crafting/items/rift_crystal_from_shards.json", {
         "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SS", "SS"],
         "key": {"S": I("crystal_shard")}, "result": {"id": f"{NS}:rift_crystal", "count": 1}})
-    # planeur : tout se trouve autour du village (cuir des volants et des coffres, eclats de cristal)
+    # glider: everything is found around the village (leather from the flyers and the chests, crystal shards)
     write(DATA / "recipe/crafting/items/fruit_platter.json", {
         "type": "minecraft:crafting_shapeless", "category": "misc",
         "ingredients": [I(x) for x in ("rift_berries", "rift_berries", "lantern_berry", "mist_bulb", "minecraft:bowl")],
@@ -125,9 +125,9 @@ def recipes():
         shaped(f"{series}_boots", ["M M", "M M"], {"M": m})
 
 
-# Failles a pied et balises (dimension/rift, DistressBeaconItem, ReturnBeaconItem) : cle -> (francais, anglais)
+# Rifts on foot and beacons (dimension/rift, DistressBeaconItem, ReturnBeaconItem): key -> (French, English)
 TEXTS = {
-    # voix du boss final (rift/RiftVoice) : <scene>_<replique>
+    # voice of the final boss (rift/RiftVoice): <scene>_<line>
     "voice.therift.skip": ("Maintiens Échap pour passer", "Hold Esc to skip"),
     "voice.therift.dragon_1": (
         "Le dragon est tombé...",
@@ -204,7 +204,7 @@ TEXTS = {
     "voice.therift.boss_final_4": (
         "Je suis infini, petite chose. Pas toi.",
         "I am infinite, little thing. You are not."),
-    # naufrages des vaisseaux (navigation/wreck) ; le vortex (client/RiftPassage) affiche aussi « wreck.diverted »
+    # shipwrecks (navigation/wreck); the vortex (client/RiftPassage) also shows "wreck.diverted"
     "message.therift.shipwrecks_awake": (
         "Un saut peut désormais être dévié et finir dans The Rift ; plus on saute, plus le risque monte.",
         "A jump can now be diverted and end in The Rift; the more ships jump, the higher the risk."),
@@ -223,7 +223,7 @@ TEXTS = {
     "message.therift.rescue.wait": (
         "Cette ancre vient d'ouvrir une faille, attendez quelques secondes",
         "This anchor has just opened a rift, wait a few seconds"),
-    # personne ne vole dans The Rift (dimension/rift/NoFlight, navigation/wreck/GroundedShips)
+    # nobody flies in The Rift (dimension/rift/NoFlight, navigation/wreck/GroundedShips)
     "message.therift.no_flight": (
         "Impossible de voler dans The Rift",
         "You cannot fly in The Rift"),

@@ -1,5 +1,5 @@
-# Blocs de service des quartiers du village (dimension/content/QuarterContent) : modeles lus dans blockbench/quarters/*.bbmodel, butin, tags, textes.
-# Lancer depuis la racine : python tools/make_quarters.py
+# Service blocks of the village quarters (dimension/content/QuarterContent): models read from blockbench/quarters/*.bbmodel, loot, tags, texts.
+# Run from the root: python tools/make_quarters.py
 import base64
 import json
 import sys
@@ -15,11 +15,11 @@ BLOCKS = {"salvage_crates": ("Caisses échouées", "Washed-up Crates"), "watch_b
           "observatory_eyepiece": ("Lunette de l'observatoire", "Observatory Eyepiece"), "healing_crystal": ("Cristal du bassin", "Basin Crystal"),
           "common_pot": ("Marmite commune", "Common Pot"), "timber_stack": ("Pile de bois", "Timber Stack"), "warehouse_ledger": ("Registre de l'entrepôt", "Warehouse Ledger")}
 TURN = {"north": 0, "east": 90, "south": 180, "west": 270}
-# plaques et alertes, police therift:title : apostrophe droite, ni virgule, ni pourcentage, ni accents circonflexes sur i, u, a
+# plates and alerts, therift:title font: straight apostrophe, no comma, no percent sign, no circumflex on i, u, a
 QUARTERS = {"port": ("Le port", "The harbor"), "watch": ("Le guet", "The watch"), "artisans": ("Les artisans", "The craftsmen"),
             "market": ("Le marché", "The market"), "gardens": ("Les jardins", "The gardens"), "observatory": ("L'observatoire", "The observatory"),
             "chapel": ("La chapelle", "The chapel"), "quarry": ("La carrière", "The quarry"), "inn": ("L'auberge", "The inn"), "lumber": ("Le site de coupe", "The lumber camp"), "warehouse": ("L'entrepôt", "The warehouse")}
-# une ligne sous le nom du quartier, et au-dessus de ce qui rend service
+# one line under the quarter's name, and above what gives the service
 ABOUT = {"port": ("Des caisses à fouiller à chaque marée", "Crates to search with every tide"), "watch": ("Prévient des attaques", "Warns of attacks"),
          "artisans": ("Réparent un objet usé", "Repair a worn item"), "market": ("Échange tes trouvailles", "Trade your finds"),
          "gardens": ("Les cultures poussent plus vite", "Crops grow faster"), "observatory": ("Annonce tempêtes et ruines", "Foretells storms and ruins"),
@@ -65,7 +65,7 @@ def models(name):
 
 
 def signs():
-    """Bornes des entrees et emblemes des services ; leurs textures sont dans les .bbmodel."""
+    """Posts of the entrances and emblems of the services; their textures are in the .bbmodel files."""
     doc = json.loads((SRC / "quarter_post.bbmodel").read_text(encoding="utf-8"))
     names = [t["name"].removesuffix(".png") for t in doc["textures"]]
     keys = [n.replace("/", "_") for n in names]
@@ -89,7 +89,7 @@ def signs():
 
 
 def crates():
-    """Une fois par cycle de 13 minutes, pour tout le village : de quoi depanner, jamais un raccourci."""
+    """Once per 13-minute cycle, for the whole village: enough to help out, never a shortcut."""
     def pool(rolls, *items):
         return {"rolls": rolls, "entries": [{"type": "minecraft:item", "name": item if ":" in item else f"{NS}:{item}", "weight": weight, "functions": [
             {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": low, "max": high}}]} for item, low, high, weight in items]}
@@ -102,7 +102,7 @@ def crates():
 
 
 def timber():
-    """Une pile par cycle de 13 minutes."""
+    """One pile per 13-minute cycle."""
     write(DATA / "loot_table/chests/village_timber.json", {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": [
         {"type": "minecraft:item", "name": f"{NS}:{log}", "weight": 1, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 20, "max": 28}}]}
         for log in ("rift_log", "rift_log", "dusk_log", "mist_log")]}]})

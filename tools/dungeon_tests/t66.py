@@ -1,4 +1,4 @@
-"""Combat entier du boss EX (dungeon skip), accelere trois fois : attaques vues, bobines, victoire. t66.py <dg.log> <cx> <cz> <s> [vie de depart]"""
+"""Whole fight of the EX boss (dungeon skip), three times faster: attacks seen, coils, victory. t66.py <dg.log> <cx> <cz> <s> [starting health]"""
 import collections,re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
 from t4lib import R

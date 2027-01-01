@@ -25,21 +25,21 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Ermite des lagons, premier boss du donjon des recifs. Sa coquille arrete presque tout.
- * <p>
- * Phase 1 : sa grosse pince, ratee, reste plantee dans le sol 5 s. A 65 %, la crue : quatre vannes a fermer avant la fin du temps,
- * sinon il reprend 8 % de sa vie et l'on recommence. Phase 3 : il roule ; seul le mur de l'arene l'assomme, les socles abritent. Sous
- * 35 %, la coquille eclate : il court en remettre une des trois qui restent, que l'on peut briser avant lui.
+ * Lagoon Hermit, first boss of the reef dungeon. Its shell stops almost everything.
+ * <p> Phase 1: its large claw, when it misses, stays planted in the ground for 5 s. At 65%, the flood: four valves to close before
+ * time runs out, otherwise it regains 8% of its health and it starts again. Phase 3: it rolls; only the arena wall stuns it, the
+ * bases give shelter. Below 35%, the shell shatters: it runs to put on one of the three left, which can be broken before it gets
+ * there.
  */
 public final class ReefHermit extends HermitBoss {
     private static final float[] ENDS = {0.65f, 0.65f, 0.35f};
     private static final int VALVES = 4, TURNS = 4, FLOOD_TICKS = 1500, FLOOD_LESS = 100, FLOOD_LEAST = 1200, DEPTH = 5;
     private static final float HEAL = 0.08f, SHELL = 0.15f, BARE = 0.6f;
-    /** Renverse par le reflux, il ne descend pas plus bas : il doit rouler avant de perdre sa coquille. */
+    /** Tipped over by the ebb, it goes no lower: it must roll before losing its shell. */
     private static final float BACK_LEAST = 0.5f;
     private static final double ROLL_SPEED = 0.8;
 
-    /** Temps de la crue, dessine comme celui des enigmes du Gardien. */
+    /** Time of the flood, drawn like that of the Guardian's puzzles. */
     private final ServerBossEvent clock = new ServerBossEvent(Component.translatable("message.therift.flood_clock", 75), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
     private final int[] turns = new int[VALVES];
     private int flood, depth, calm, nextCrabs, nextRun;
@@ -132,7 +132,7 @@ public final class ReefHermit extends HermitBoss {
         }
         if (stage() >= 3 && !bare() && calm >= 1 + random.nextInt(2)) {
             calm = 0;
-            // colle a un socle, il n'aurait pas d'elan
+            // right against a base, it would have no run-up
             if (home(getX(), getZ()) > 11) {
                 atCenter(Action.ROLL);
             } else {
@@ -169,7 +169,7 @@ public final class ReefHermit extends HermitBoss {
         }
     }
 
-    /** La phase est finie : ce qui commence. */
+    /** The phase is over: what begins. */
     private void advance(ServerLevel server) {
         if (stage() <= 2) {
             stage(2);
@@ -233,7 +233,7 @@ public final class ReefHermit extends HermitBoss {
         act(Action.IDLE);
     }
 
-    // --- Attaques ---
+    // --- Attacks ---
 
     private void claw(ServerLevel server) {
         final Vec3 at = front(6);
@@ -260,7 +260,7 @@ public final class ReefHermit extends HermitBoss {
         }
     }
 
-    /** Un long jet d'eau : on s'ecarte, ou l'on se met derriere un socle. */
+    /** A long jet of water: step aside, or get behind a base. */
     private void jets(ServerLevel server, @Nullable Player target, List<Player> players) {
         face(target, left > 30 ? 6 : 0);
         if (left == 62) {
@@ -293,7 +293,7 @@ public final class ReefHermit extends HermitBoss {
         }
     }
 
-    /** Il se met en boule et roule tout droit : le mur l'assomme, un socle l'arrete sans le blesser. */
+    /** It curls into a ball and rolls straight ahead: the wall stuns it, a base stops it without hurting it. */
     private void roll(ServerLevel server, @Nullable Player target) {
         if (left > 125) {
             face(target, left > 132 ? 7 : 0);
@@ -348,7 +348,7 @@ public final class ReefHermit extends HermitBoss {
         sound(SoundContent.HERMIT_AMBIENT, 3f, 1.5f);
     }
 
-    // --- La crue ---
+    // --- The flood ---
 
     private int floodTicks() {
         return Math.max(FLOOD_LEAST, FLOOD_TICKS - FLOOD_LESS * (Math.min(4, crowd) - 1));
@@ -357,7 +357,7 @@ public final class ReefHermit extends HermitBoss {
     private void flood(ServerLevel server, List<Player> players) {
         final ReefSite site = arena();
         if (site == null) {
-            // hors du donjon (œuf) : pas de vannes
+            // outside the dungeon (egg): no valves
             overturn(server);
             return;
         }
@@ -383,7 +383,7 @@ public final class ReefHermit extends HermitBoss {
                 }
             }
         }
-        // sa coquille souffle encore : un geyser sous un joueur
+        // its shell still blows: a geyser under a player
         if (flood % 90 == 60) {
             for (Player p : players) {
                 final Vec3 at = p.position();
@@ -403,7 +403,7 @@ public final class ReefHermit extends HermitBoss {
         if (all) {
             overturn(server);
         } else if (left <= 1) {
-            // trop tard : il reprend un peu de vie, et la meme phase recommence
+            // too late: it regains a little health, and the same phase starts again
             drain(server, site);
             stage(1);
             setHealth(Math.min(getMaxHealth(), getHealth() + getMaxHealth() * HEAL));
@@ -426,7 +426,7 @@ public final class ReefHermit extends HermitBoss {
         }
     }
 
-    /** Une vanne de l'arene tourne d'un cran ; faux hors de la crue ou si elle est deja fermee. */
+    /** A valve of the arena turns one notch; false outside the flood or if it is already closed. */
     public boolean turnValve(int i) {
         if (action() != Action.FLOOD || turns[i] >= TURNS || !(level() instanceof ServerLevel server)) {
             return false;
@@ -448,7 +448,7 @@ public final class ReefHermit extends HermitBoss {
         sound(SoundContent.LAKE_DRAIN, 4f, 0.8f);
     }
 
-    /** Plus une goutte : le reflux le retourne sur le dos. */
+    /** Not a drop left: the ebb flips it onto its back. */
     private void overturn(ServerLevel server) {
         final ReefSite site = arena();
         if (site != null) {
@@ -459,7 +459,7 @@ public final class ReefHermit extends HermitBoss {
         act(Action.BACK);
     }
 
-    // --- Les coquilles vides ---
+    // --- The empty shells ---
 
     @Nullable
     private ReefShell shell() {
@@ -490,7 +490,7 @@ public final class ReefHermit extends HermitBoss {
         }
     }
 
-    // --- Fin ---
+    // --- End ---
 
     @Override
     protected void bars(ServerPlayer player, boolean show) {
@@ -508,7 +508,7 @@ public final class ReefHermit extends HermitBoss {
             RiftVoice.trigger(player, RiftVoice.Scene.BOSS_REEF);
             BiomeGaze.unlock(player, GiantIslands.Kind.FOREST, true);
         }
-        // un fragment par combattant (le premier vient de la table de butin)
+        // one fragment per fighter (the first comes from the loot table)
         for (int i = 1; i < fighters.size(); i++) {
             spawnAtLocation(ItemContent.REEF_FRAGMENT.get());
         }

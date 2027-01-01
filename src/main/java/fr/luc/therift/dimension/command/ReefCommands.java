@@ -28,8 +28,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Debug du donjon des recifs : {@code /rift reef} (le plus proche et son avancement), {@code generate} (genere tous ses tronçons),
- * {@code visit <lieu>}, {@code valve <0-3>}, {@code boss first|deep} (combat a refaire, joueur devant), {@code rebuild} (terrain et donjon remis a neuf, comme {@code /rift dungeon rebuild} quand c'est le plus proche).
+ * Reef dungeon debug: {@code /rift reef} (the nearest and its progress), {@code generate} (generates all its chunks), {@code visit <place>}, {@code valve
+ * <0-3>}, {@code boss first|deep} (fight to be done again, player in front), {@code rebuild} (terrain and dungeon made new again, like {@code /rift dungeon
+ * rebuild} when it is the nearest).
  */
 public final class ReefCommands {
     private static final ArrayDeque<int[]> TODO = new ArrayDeque<>();
@@ -146,7 +147,7 @@ public final class ReefCommands {
         return "Generating " + TODO.size() + " chunks";
     }
 
-    /** {@code /rift dungeon rebuild|generate} : vrai si le donjon des recifs est plus pres que {@code other}, celui de la foret. */
+    /** {@code /rift dungeon rebuild|generate}: true if the reef dungeon is nearer than {@code other}, the forest one. */
     static boolean isCloser(BlockPos at, @Nullable BlockPos other) {
         final ReefSite site = closest(at);
         return site != null && (other == null || Math.hypot(site.cx() - at.getX(), site.cz() - at.getZ()) < Math.hypot(other.getX() - at.getX(), other.getZ() - at.getZ()));

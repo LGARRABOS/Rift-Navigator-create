@@ -22,9 +22,9 @@ import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 
 /**
- * Compat Jade (optionnelle). Jade trouve ce plugin seul grace a l'annotation, et seulement s'il est installe :
- * aucune autre classe du mod ne reference Jade. Les fournisseurs sont dans {@link RiftJadeProviders} ; chacun
- * envoie depuis le serveur ce que le client ne connait pas, puis l'affiche.
+ * Jade compat (optional). Jade finds this plugin by itself thanks to the annotation, and only if it is installed: no
+ * other class of the mod references Jade. The providers are in {@link RiftJadeProviders}; each sends from the server
+ * what the client does not know, then displays it.
  */
 @WailaPlugin("therift")
 public class RiftJadePlugin implements IWailaPlugin {

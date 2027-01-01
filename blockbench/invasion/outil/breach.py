@@ -1,6 +1,6 @@
-# Premier jet des breches d'invasion : ecrit breach_reef, breach_forest et breach_crystal.bbmodel (formes, textures, clips). A partir de la, tout se
-# retouche dans Blockbench ; relancer ce script efface les retouches. Lancer depuis la racine : python -I blockbench/invasion/outil/breach.py
-# Repere : 16 pixels par bloc, le sol a y = 0, la gueule regarde le nord (-z), au milieu en (0, 38, 0) ; le couloir s'enfonce vers +z.
+# First draft of the invasion breaches: writes breach_reef, breach_forest and breach_crystal.bbmodel (shapes, textures, clips). From there, everything
+# is retouched in Blockbench; running this script again erases the touch-ups. Run from the root: python -I blockbench/invasion/outil/breach.py
+# Frame: 16 pixels per block, the ground at y = 0, the mouth faces north (-z), its middle at (0, 38, 0); the corridor goes back towards +z.
 import base64
 import io
 import json
@@ -16,7 +16,7 @@ OUT = Path(__file__).resolve().parents[1]
 W, H, P = 256, 256, 40
 MID = 38
 CLAWS = 9
-# materiau : rampe du plus sombre au plus clair (ombres froides, lumieres chaudes)
+# material: ramp from darkest to lightest (cold shadows, warm lights)
 KINDS = {
     "reef": dict(hull=["#1d2b33", "#2b4146", "#3d5a55", "#587560", "#7b9366"], claw=["#5a2440", "#8a3753", "#b95464", "#de7f78", "#f3ab93"],
                  tip=["#a8512c", "#d9813a", "#f3b45a", "#ffdf96", "#fffbe6"], deep=["#04161f", "#07303c", "#0c5560", "#1b8f8f", "#5fd9c6"], core=["#1b8f8f", "#5fd9c6", "#b6fff0", "#ffffff"],
@@ -28,7 +28,7 @@ KINDS = {
                     tip=["#dc55bd", "#f58bd6", "#ffc4ec", "#ffe9f8", "#ffffff"], deep=["#1a0420", "#3d0a47", "#741a7c", "#bd3cb4", "#ff8be4"], core=["#bd3cb4", "#ff8be4", "#ffd2f6", "#ffffff"],
                     slab=["#241d33", "#352b47", "#4a3f5e", "#625775", "#7f7590"]),
 }
-# places dans la feuille : materiau et ton (0 eclaire, 1 cote, 2 dessous)
+# places in the sheet: material and tone (0 lit, 1 side, 2 underneath)
 PATCHES = ["hull0", "hull1", "hull2", "claw0", "claw1", "claw2", "tip0", "tip1", "tip2", "slab0", "slab1", "slab2",
            "deep0", "deep1", "deep2", "deep3", "deep4", "core", "rim", "vein"]
 
@@ -43,7 +43,7 @@ def rgb(c):
 
 
 def blobs(rng, scale):
-    """Taches douces de quelques pixels, sans grain."""
+    """Soft patches of a few pixels, without grain."""
     n = int(P / scale) + 3
     g = rng.random((n, n))
     y, x = np.mgrid[0:P, 0:P] / scale
@@ -70,18 +70,18 @@ def paint(kind, colors):
         put(f"hull{i}", colors["hull"], base + 1.7 * (blobs(rng, 7) - 0.5) + 0.9 * (blobs(rng, 4) - 0.5))
         put(f"slab{i}", colors["slab"], base + 1.7 * (blobs(rng, 7) - 0.5))
         if kind == "forest":
-            # fibres dans le sens de la racine
+            # fibres along the root
             stripes = blobs(rng, 5)[0:1, :] * np.ones((P, 1)) + 0.35 * blobs(rng, 9)
             put(f"claw{i}", colors["claw"], base + 0.2 + 3.0 * (stripes - 0.65))
         elif kind == "reef":
             dots = blobs(rng, 5)
             put(f"claw{i}", colors["claw"], base + 0.4 + 1.2 * (blobs(rng, 9) - 0.5) + 1.5 * (dots > 0.74))
         else:
-            # facettes : bandes nettes, clair en haut
+            # facets: clean bands, light at the top
             put(f"claw{i}", colors["claw"], (3.9, 3.2, 1.6)[i] - 2.0 * down + 1.1 * ((np.arange(P)[None, :] // 5 * 3 % 7 % 3) - 1) * 0.6 + 0.8 * (blobs(rng, 11) - 0.5), 0.35 - 0.2 * down)
         put(f"tip{i}", colors["tip"], (4.4, 4.2, 3.0)[i] - 3.6 * down, 0.9 - 0.5 * down)
     for i in range(5):
-        # le couloir : de plus en plus clair vers le fond, en filets qui s'enroulent
+        # the corridor: lighter and lighter towards the back, in winding streaks
         swirl = 0.5 + 0.5 * np.sin((np.arange(P)[None, :] * 0.32 + np.arange(P)[:, None] * 0.55) + 3 * blobs(rng, 10))
         tone = i * 0.72 + 1.5 * swirl
         put(f"deep{i}", colors["deep"], tone, np.clip(0.25 + 0.17 * i + 0.4 * swirl, 0, 1))
@@ -112,7 +112,7 @@ class Breach:
         return name
 
     def cube(self, bone, mat, a, b, turn=(0, 0, 0), origin=None, faces=None, whole=False):
-        """mat : materiau eclaire selon la face (hull, claw, tip, slab) ou place exacte ; faces : place d'une face ou None ; whole : dessin entier."""
+        """mat: material lit according to the face (hull, claw, tip, slab) or exact place; faces: place of a face or None; whole: entire drawing."""
         size = [abs(b[i] - a[i]) for i in range(3)]
         spans = {"north": (0, 1), "east": (2, 1), "south": (0, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}
         out = {}
@@ -137,21 +137,22 @@ class Breach:
         self.children[bone].append(one)
 
     def hoop(self, bone, count, rx, ry, cy, z0, z1, thick, mat, inner=None, jitter=0.0, low=None, start=0.5):
-        """Anneau de blocs autour de (0, cy) ; inner : place des faces qui regardent le milieu."""
+        """Ring of blocks around (0, cy); inner: place of the faces looking at the middle."""
         for i in range(count):
             t = (i + start) / count * math.tau
             r = 1 + jitter * (self.rng.random() - 0.5)
             x, y = math.cos(t) * rx * r, cy + math.sin(t) * ry * r
             if low is not None and y < low:
                 continue
-            # la normale de l'ellipse, pour poser chaque bloc a plat sur son bord
+            # the normal of the ellipse, to lay each block flat on its edge
             turn = math.degrees(math.atan2(math.sin(t) * rx, math.cos(t) * ry)) - 90
             half = math.hypot(math.sin(t) * rx, math.cos(t) * ry) * math.tau / count / 2 * 1.16 + 0.6
             d = jitter * 6 * self.rng.random()
             self.cube(bone, mat, [x - half, y, z0 - d], [x + half, y + thick, z1], (0, 0, round(turn, 2)), [x, y, (z0 + z1) / 2],
                       {"down": inner, "north": inner} if inner else None)
 
-    # --- clips : {temps: valeur} par os et canal --------------------------------------------------------------------------
+    # --- clips: {time: value} per bone and channel
+    # --------------------------------------------------------------------------
 
     def clip(self, name, length, loop, moves, linear=()):
         ids = {g["name"]: g["uuid"] for g in self.groups}
@@ -189,23 +190,23 @@ def build(kind):
     m.bone("root", None, (0, 0, 0))
     m.bone("mound", "root", (0, 0, 0))
     m.bone("body", "root", (0, 0, 0))
-    # coque : quatre anneaux de roche qui se resserrent vers l'arriere, puis le fond
+    # shell: four rings of rock narrowing towards the back, then the back wall
     for k, (rx, ry, cy, z0, z1) in enumerate(((35, 42, MID, -3, 11), (32, 37, 35, 9, 23), (26, 29, 30, 21, 34), (18, 20, 24, 32, 43))):
         m.hoop("body", 13 - k, rx, ry, cy, z0, z1, 9, "hull", jitter=0.12, low=-14, start=0.5 + 0.3 * k)
     m.cube("body", "hull", [-17, 6, 42], [17, 44, 48], (0, 0, 12))
-    # couloir : anneaux qui tournent, chacun dans son sens, la vue les couvre une fois ouverte
+    # corridor: turning rings, each in its own direction, the view covers them once open
     for k, (r, cy, z0, z1) in enumerate(((33, 37, 1, 12), (27, 34, 11, 21), (21, 31, 20, 30), (15, 28, 29, 40))):
         name = m.bone(f"ring_{k}", "body", (0, cy, z0))
         m.hoop(name, 12 - k, r, r * (1.14 if k == 0 else 1), cy, z0, z1, 6, f"deep{k + 1 if k else 0}", f"deep{k + 1}", 0.16)
-    # vue sur le biome d'ou viennent les envahisseurs (breach_views.bbmodel, dessinee par client/BreachView) : l'os donne sa place et son ouverture
+    # view of the biome the invaders come from (breach_views.bbmodel, drawn by client/BreachView): the bone gives its place and its opening
     m.bone("view", "body", (0, 37, 7))
-    # bord de la dechirure, dents de lumiere entre la coque et le couloir
+    # edge of the tear, teeth of light between the shell and the corridor
     for i in range(22):
         t = (i + rng.random() * 0.5) / 22 * math.tau
         x, y, long = math.cos(t) * 34, MID + math.sin(t) * 41, 4 + 7 * rng.random()
         if y > 0:
             m.cube("body", "rim", [x - 1.5, y - long, -1], [x + 1.5, y + 2, 1.5], (0, 0, round(math.degrees(math.atan2(math.sin(t) * 34, math.cos(t) * 41)) - 90, 1)), [x, y, 0])
-    # griffes : ouvertes au repos ; elles se referment sur la gueule
+    # claws: open at rest; they close over the mouth
     claws = []
     for i in range(CLAWS):
         t = math.radians(-32 + 244 * i / (CLAWS - 1))
@@ -225,7 +226,7 @@ def build(kind):
         def seg(bone, mat, base, w, length, thick, **more):
             m.cube(bone, mat, [x - w, base, -thick], [x + w, base + length, thick], **more)
         if kind == "crystal":
-            # prismes : le pied sature, la pointe blanche, un petit cristal colle au flanc
+            # prisms: saturated foot, white tip, a small crystal stuck to the side
             seg(b, "claw", y - 4, w1 * 0.8, l1 + 5, w1 * 0.55)
             seg(c, "claw", y + l1, w2 * 0.8, l2 + 1, w2 * 0.6)
             seg(d, "tip", y + l1 + l2, w3 * 0.9, l3, w3 * 0.7)
@@ -236,7 +237,7 @@ def build(kind):
             seg(c, "claw", y + l1 - 1, w2, l2 + 2, w2 * 0.52)
             seg(d, "claw" if kind == "forest" else "tip", y + l1 + l2 - 1, w3, l3, w3 * 0.6)
             if kind == "reef":
-                # rameaux et perles
+                # twigs and pearls
                 side = 1 if i % 2 else -1
                 m.cube(b, "claw", [x + side * w1 - 2.5, y + 6, -2.5], [x + side * w1 + 2.5, y + 20, 2.5], (0, 0, -side * 38), [x + side * w1, y + 6, 0])
                 m.cube(b, "tip", [x + side * w1 - 2, y + 20, -2], [x + side * w1 + 2, y + 26, 2], (0, 0, -side * 38), [x + side * w1, y + 6, 0])
@@ -244,13 +245,13 @@ def build(kind):
                 m.cube(b, "vein", [x - 2.5, y + 3, w1 * 0.5 - 1], [x + 2.5, y + 8, w1 * 0.5 + 2])
                 m.cube(c, "vein", [x - 2, y + l1 + 5, w2 * 0.5 - 1], [x + 2, y + l1 + 9, w2 * 0.5 + 1.5])
             else:
-                # racines : epines de cristal sur le dos, radicelle
+                # roots: crystal thorns on the back, rootlet
                 m.cube(b, "tip", [x - 2, y + 5, w1 * 0.4], [x + 2, y + 17, w1 * 0.4 + 4], (38, 0, 0), [x, y + 5, w1 * 0.4])
                 m.cube(c, "tip", [x - 1.5, y + l1 + 3, w2 * 0.4], [x + 1.5, y + l1 + 13, w2 * 0.4 + 3], (38, 0, 0), [x, y + l1 + 3, w2 * 0.4])
                 side = 1 if i % 2 else -1
                 m.cube(b, "claw", [x + side * w1 - 1.5, y + 2, -1.5], [x + side * w1 + 1.5, y + 19, 1.5], (0, 0, -side * 30), [x + side * w1, y + 2, 0])
                 m.cube(d, "tip", [x - w3 * 0.6, y + l1 + l2 + l3 - 2, -w3 * 0.4], [x + w3 * 0.6, y + l1 + l2 + l3 + 7, w3 * 0.4])
-    # dos : ce que ce biome fait pousser
+    # back: what this biome makes grow
     for i in range(14):
         k = i / 14 * 3
         t = math.radians(8 + 164 * rng.random())
@@ -264,7 +265,7 @@ def build(kind):
         else:
             m.cube("body", "claw", [x - w, y - 3, z - w], [x + w, y + long, z + w], (rng.randint(5, 35), 0, round(turn)), [x, y, z])
             m.cube("body", "tip", [x - w * .7, y + long, z - w * .7], [x + w * .7, y + long + 6, z + w * .7], (self_turn := m.cubes[-1]["rotation"]), [x, y, z])
-    # mottes de sol soulevees autour
+    # clods of soil lifted around
     slabs = []
     for i in range(11):
         t = i / 11 * math.tau + 0.2 * rng.random()
@@ -278,15 +279,15 @@ def build(kind):
         m.cube(s2, "slab", [x - w * .5, 3, z - d * .6], [x + w * .7, 9, z + d * .3], (0, 20, 0))
         slabs.append(s2)
 
-    # --- mouvements ---
-    # fermees, les griffes passent devant la gueule : elles tournent de plus de cent degres vers le dedans
+    # --- movements ---
+    # closed, the claws pass in front of the mouth: they turn inwards by more than a hundred degrees
     shut_a, shut_b, shut_c = (-84, 0, 0), (12 if kind != "crystal" else -8, 0, 0), (12 if kind != "crystal" else -6, 0, 0)
 
     def mix(v, k):
         return tuple(c * k for c in v)
 
     def all_claws(times):
-        """times : {temps: part de fermeture}, un peu decale d'une griffe a l'autre."""
+        """times: {time: share of closing}, slightly offset from one claw to the next."""
         out = {}
         for i, (_, a, b, c) in enumerate(claws):
             late = 0.045 * ((i * 4) % CLAWS)
@@ -307,7 +308,7 @@ def build(kind):
                                 **all_claws({0: 0, 0.15: -0.1, 0.5: 1.05, 1.2: 1}), **{s: {"position": {0: (0, 0, 0), 0.5: (0, 0, 0), 1.2: (0, -5, 0)}} for s in slabs}})
     m.clip("sink", 1.4, False, {"body": {"position": {0: (0, bud, 0), 0.2: (0, bud + 5, 0), 1.4: (0, low - 6, 0)}}, **all_claws({0: 1, 1.4: 1.12}),
                                 **{s: {"position": {0: (0, -5, 0), 0.4: (0, -5, 0), 1.4: (0, -26, 0)}} for s in slabs}})
-    # s'ajoutent aux autres
+    # added to the others
     sway = {}
     for i, (_, a, b, c) in enumerate(claws):
         f = i * 2.4

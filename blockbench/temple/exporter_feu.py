@@ -1,5 +1,5 @@
-"""Exporte les .bbmodel du flambeau, du souffle et du grand feu vers des fichiers prets pour le jeu.
-Les .bbmodel sont la source : les retoucher dans Blockbench, puis relancer `python exporter.py` ici. Seule la bibliotheque standard sert."""
+"""Exports the .bbmodel files of the torch, the blast and the great fire to files ready for the game.
+The .bbmodel files are the source: retouch them in Blockbench, then run `python exporter.py` here again. Only the standard library is used."""
 import base64, json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -25,7 +25,7 @@ def images(model, folder):
             write(f"{folder}/{t['name']}.mcmeta", {'animation': {'frametime': t['frame_time']}})
 
 def torch(model, state):
-    """state : 0 eteinte, 1 a 4 la hauteur de la flamme"""
+    """state: 0 unlit, 1 to 4 the height of the flame"""
     names = [t['name'][:-4] for t in model['textures']]
     body = 'temple_torch' if state else 'temple_torch_out'
     ref = {names.index('temple_torch'): '#torch', names.index('temple_torch_flame_4'): '#flame'}

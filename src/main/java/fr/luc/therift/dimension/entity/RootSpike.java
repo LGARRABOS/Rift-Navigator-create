@@ -15,7 +15,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/** Racine du Gardien sylvestre : le sol fremit une seconde, puis elle perce, blesse et retient une seconde et demie. */
+/**
+ * Root of the Sylvan Guardian: the ground trembles for a second, then it pierces, hurts and holds for a second and a
+ * half.
+ */
 public final class RootSpike extends Entity {
     public static final int WARN = 20, LIFE = 30, HOLD = 30;
     private static final EntityDataAccessor<Integer> DELAY = SynchedEntityData.defineId(RootSpike.class, EntityDataSerializers.INT);
@@ -30,7 +33,7 @@ public final class RootSpike extends Entity {
         noPhysics = true;
     }
 
-    /** @param delay ticks avant le premier fremissement */
+    /** @param delay ticks before the first tremor */
     static void grow(SylvanGuardian owner, double x, double y, double z, int delay, float damage) {
         final RootSpike spike = new RootSpike(RiftCreatures.ROOT_SPIKE.get(), owner.level());
         spike.owner = owner;
@@ -41,12 +44,12 @@ public final class RootSpike extends Entity {
         owner.level().addFreshEntity(spike);
     }
 
-    /** Racine du Gardien reactive. */
+    /** Root of the Reactivated Guardian. */
     public boolean isBlue() {
         return entityData.get(BLUE);
     }
 
-    /** Ticks depuis que la racine a perce, negatif avant. */
+    /** Ticks since the root broke through, negative before. */
     public float out(float partial) {
         return tickCount - entityData.get(DELAY) - WARN + partial;
     }
@@ -68,7 +71,7 @@ public final class RootSpike extends Entity {
                     level().addParticle(ParticleContent.BARK_CHIP.get(), getX() + (random.nextDouble() - 0.5) * 1.2,
                             getY() + 0.1, getZ() + (random.nextDouble() - 0.5) * 1.2, 0, 0.2, 0);
                 }
-                // la marque au sol est dessinee avec la racine (GuardianClient)
+                // the mark on the ground is drawn with the root (GuardianClient)
                 level().addParticle(ParticleContent.RIFT_DUST_PUFF.get(), getX() + (random.nextDouble() - 0.5), getY() + 0.2, getZ() + (random.nextDouble() - 0.5), 0, 0.02, 0);
             }
             return;

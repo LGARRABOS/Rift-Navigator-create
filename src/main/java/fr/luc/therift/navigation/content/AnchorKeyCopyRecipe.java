@@ -10,8 +10,8 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 /**
- * Copie de cle d'ancre, a l'etabli sans forme : une cle gravee + N cles vierges donnent N cles gravees, et la cle
- * d'origine reste dans la grille (comme la copie d'un livre ecrit).
+ * Copying an anchor key, shapeless at the crafting table: one engraved key + N blank keys give N engraved keys, and the
+ * original key stays in the grid (like copying a written book).
  */
 public class AnchorKeyCopyRecipe extends CustomRecipe {
 

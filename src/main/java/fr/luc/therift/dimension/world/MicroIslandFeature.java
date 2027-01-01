@@ -37,26 +37,23 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Micro-iles flottantes (demandes de Luc du 23 decembre 2026 : des ilots pour passer au grappin et au planeur, a des
- * hauteurs variees, puis « beaucoup trop de petites iles et elles se ressemblent trop »).
- * <p>
- * Placement en chaines : le monde est decoupe en cases de {@link #CELL} blocs ; une partie des cases porte une chaine
- * (segment de 40 a 90 blocs, hauteur de depart, pente et ondulation tirees de la graine du monde). Un troncon recoit
- * un ilot seulement si le segment passe pres de son centre : on obtient de petits archipels de 2 a 5 ilots, avec de
- * grands espaces entre eux, au lieu d'un nuage regulier.
- * <p>
- * Formes tirees au hasard ({@link Shape}) : goutte, table, aiguille, anneau, jumeaux relies par un pont de bois,
- * ilot incline, amas de rochers, ilot creux avec une petite grotte (et parfois un coffre). Racines ou vrilles
- * pendantes sous certains ilots.
- * <p>
- * Au-dessus du vide (a {@link #COAST} blocs au moins de la terre d'une ile), ou haut au-dessus d'une ile geante ou de
- * l'ile de crash selon la configuration. Le sol est lu dans le bruit du terrain (sans les elements deja poses, donc
- * sans les autres ilots), l'ile de crash dans l'empreinte de ses tuiles. Tout ce qui est pose reste dans la zone qu'un
- * element a le droit de modifier (le troncon et ses voisins).
+ * Floating micro-islands (asked by Luc on 23 December 2026: islets to cross with the grapple and the glider, at varied
+ * heights, then "far too many small islands and they look too much alike").
+ * <p> Placement in chains: the world is cut into cells of {@link #CELL} blocks; some of the cells carry a chain
+ * (segment of 40 to 90 blocks, starting height, slope and undulation drawn from the world seed). A chunk receives an
+ * islet only if the segment passes near its centre: this gives small archipelagos of 2 to 5 islets, with large spaces
+ * between them, instead of a regular cloud.
+ * <p> Shapes drawn at random ({@link Shape}): drop, table, needle, ring, twins joined by a wooden bridge, tilted islet,
+ * heap of boulders, hollow islet with a small cave (and sometimes a chest). Roots or tendrils hanging under some
+ * islets.
+ * <p> Above the void (at least {@link #COAST} blocks from the land of an island), or high above a giant island or the
+ * crash island depending on the configuration. The ground is read from the terrain noise (without the features already
+ * placed, so without the other islets), the crash island from the footprint of its tiles. Everything placed stays in
+ * the zone a feature is allowed to modify (the chunk and its neighbours).
  */
 public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config> {
     private static final int MARGIN = 4;
-    /** Ecart horizontal minimal entre un ilot au-dessus du vide et la terre d'une ile. */
+    /** Minimum horizontal distance between an islet above the void and the land of an island. */
     private static final int COAST = 14;
     private static final int CELL = 40;
 
@@ -73,25 +70,27 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                 ConfiguredFeature.LIST_CODEC.fieldOf("trees").forGetter(Config::trees),
                 Codec.FLOAT.fieldOf("tree_chance").forGetter(Config::treeChance),
                 Codec.FLOAT.fieldOf("spring_chance").forGetter(Config::springChance),
-                // au-dessus d'une ile : ecart minimal entre le dessous de l'ilot et le sol (0 = jamais), et chance
+                // above an island: minimum distance between the underside of the islet and the ground (0 = never), and
+                // chance
                 Codec.INT.optionalFieldOf("land_clearance", 0).forGetter(Config::landClearance),
                 Codec.FLOAT.optionalFieldOf("land_chance", 0f).forGetter(Config::landChance),
-                // > 0 : seulement a moins de ce nombre de blocs du bord degage de l'ile de crash (chaines a part)
+                // > 0: only less than this number of blocks from the clearance edge of the crash island (separate
+                // chains)
                 Codec.INT.optionalFieldOf("crash_ring", 0).forGetter(Config::crashRing),
-                // pont des jumeaux (buche du biome), plante pendante sous les ilots
+                // bridge of the twins (log of the biome), plant hanging under the islets
                 BlockStateProvider.CODEC.optionalFieldOf("bridge", BlockStateProvider.simple(Blocks.OAK_LOG))
                         .forGetter(Config::bridge),
                 BlockStateProvider.CODEC.optionalFieldOf("hanging", BlockStateProvider.simple(Blocks.AIR))
                         .forGetter(Config::hanging),
                 ResourceLocation.CODEC.optionalFieldOf("loot").forGetter(Config::loot),
-                // part des cases qui portent une chaine
+                // share of the cells that carry a chain
                 Codec.FLOAT.optionalFieldOf("chain_chance", 0.5f).forGetter(Config::chainChance),
-                // part des ilots d'un seul tenant, au-dessus du vide, qui derivent (coeur de derive dessous)
+                // share of the one-piece islets, above the void, that drift (drift core underneath)
                 Codec.FLOAT.optionalFieldOf("drift_chance", 0f).forGetter(Config::driftChance)
         ).apply(i, Config::new));
     }
 
-    /** Formes et poids du tirage. */
+    /** Shapes and weights of the draw. */
     enum Shape {
         DROP(2), TABLE(3), SPIRE(2), RING(1), TWIN(2), TILTED(2), BOULDERS(2), HOLLOW(1);
 
@@ -118,8 +117,8 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
     }
 
     /**
-     * Un bloc de l'ilot : decalage du centre, rayon, profondeur du dessous, forme du dessous (exposant : petit = plat,
-     * grand = pointu), pente du dessus, trou central (anneau), terre au-dessus ou roche nue.
+     * A block of the islet: offset from the centre, radius, depth of the underside, shape of the underside (exponent:
+     * small = flat, large = pointed), slope of the top, central hole (ring), dirt on top or bare rock.
      */
     private record Blob(int dx, int dz, int dy, double radius, int depth, double exponent, double slopeX,
                         double slopeZ, double hole, boolean soil) {
@@ -138,7 +137,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         final RandomSource random = context.random();
         final Config config = context.config();
         final int chunkX = context.origin().getX() & ~15, chunkZ = context.origin().getZ() & ~15;
-        // chaine qui passe par ce troncon : point du segment le plus proche du centre du troncon
+        // chain passing through this chunk: point of the segment nearest to the centre of the chunk
         final double[] chain = chainNear(level.getSeed() ^ (config.crashRing() > 0 ? 0x5eedc4a5L : 0L),
                 chunkX + 8, chunkZ + 8, config.chainChance());
         if (chain == null) {
@@ -162,8 +161,8 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         }
         int top = (int) Math.round(chain[2]) + random.nextInt(7) - 3;
 
-        // sol sous l'ilot, et terre a moins de COAST blocs autour (refusee pour un ilot au-dessus du vide) : lus dans
-        // le bruit du terrain, qui ne voit pas les ilots deja poses
+        // ground under the islet, and land less than COAST blocks around (refused for an islet above the void): read
+        // from the terrain noise, which does not see the islets already placed
         final ChunkGenerator generator = context.chunkGenerator();
         final RandomState randomState = level.getLevel().getChunkSource().randomState();
         int ground = generator.getBaseHeight(cx, cz, Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
@@ -177,8 +176,8 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
             ground = Math.max(ground, near);
             coast = Math.max(coast, far);
         }
-        // ile de crash : ses tuiles ne sont posees qu'a la decoration de chaque troncon, on lit donc leur empreinte ;
-        // jamais au-dessus de l'aire d'atterrissage ni de la colonie
+        // crash island: its tiles are placed only when each chunk is decorated, so their footprint is read; never above
+        // the landing area or the colony
         if (RiftWorld.inIsland(cx, cz, reach + COAST)) {
             if (near(cx, cz, RiftWorld.LANDING, LANDING_FREE) || near(cx, cz, RiftWorld.VILLAGE, VILLAGE_FREE)
                     || near(cx, cz, RiftWorld.TEMPLE, TEMPLE_FREE)) {
@@ -203,7 +202,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
             if (config.landClearance() <= 0 || random.nextFloat() >= config.landChance()) {
                 return false;
             }
-            // assez haut au-dessus du sol : on remonte l'ilot plutot que de le refuser
+            // high enough above the ground: the islet is raised rather than refused
             top = Math.max(top, ground + depth + config.landClearance() + random.nextInt(24));
         } else if (coast > min) {
             return false;
@@ -260,11 +259,11 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         return true;
     }
 
-    // ---- Chaines
+    // ---- Chains
 
     /**
-     * Point de la chaine la plus proche de (x, z), avec sa hauteur : {px, pz, y}, ou null si aucune chaine ne passe a
-     * moins de 7 blocs. Les cases voisines sont aussi lues, une chaine pouvant deborder de sa case.
+     * Point of the chain nearest to (x, z), with its height: {px, pz, y}, or null if no chain passes less than 7 blocks
+     * away. Neighbouring cells are read too, since a chain may spill out of its cell.
      */
     static double[] chainNear(long seed, int x, int z, float chance) {
         final int gx = Math.floorDiv(x, CELL), gz = Math.floorDiv(z, CELL);
@@ -287,7 +286,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                 final double d = Math.hypot(x - px, z - pz);
                 if (d < bestDist) {
                     bestDist = d;
-                    // ondulation le long de la chaine : marches de hauteurs variees
+                    // undulation along the chain: steps of varied heights
                     best = new double[]{px, pz, base + slope * u + 6 * Math.sin(u * 0.21 + ox)};
                 }
             }
@@ -295,7 +294,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         return best;
     }
 
-    // ---- Formes
+    // ---- Shapes
 
     private static List<Blob> blobs(Shape shape, RandomSource random) {
         final List<Blob> list = new ArrayList<>();
@@ -376,7 +375,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                 }
                 double t = d / rim;
                 if (b.hole() > 0) {
-                    // anneau : le dessous est le plus profond au milieu de la couronne
+                    // ring: the underside is deepest in the middle of the crown
                     final double mid = (rim + b.hole()) / 2, half = Math.max(0.5, (rim - b.hole()) / 2);
                     t = Math.min(1, Math.abs(d - mid) / half);
                 }
@@ -401,7 +400,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         }
     }
 
-    /** Pont de buches entre les deux jumeaux, d'un dessus a l'autre, lianes pendantes dessous. */
+    /** Log bridge between the two twins, from one top to the other, vines hanging underneath. */
     private static void bridge(WorldGenLevel level, RandomSource random, Config config, Blob a, Blob b, int cx, int cz,
                                int top) {
         final int ax = cx + a.dx(), az = cz + a.dz(), bx = cx + b.dx(), bz = cz + b.dz();
@@ -414,7 +413,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         final BlockState ivy = BuiltInRegistries.BLOCK.get(TheRift.id("rift_ivy")).defaultBlockState();
         for (int k = 0; k <= steps; k++) {
             final double t = k / (double) steps;
-            // le pont ploie un peu au milieu
+            // the bridge sags a little in the middle
             final int y = (int) Math.round(Mth.lerp(t, top + a.dy(), top + b.dy()) - Math.sin(t * Math.PI) * 1.5);
             pos.set((int) Math.round(Mth.lerp(t, ax, bx)), y, (int) Math.round(Mth.lerp(t, az, bz)));
             if (!level.isEmptyBlock(pos)) {
@@ -434,7 +433,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         }
     }
 
-    /** Petite grotte sous le dessus de l'ilot creux, ouverte sur un cote ; une fois sur deux un coffre. */
+    /** Small cave under the top of the hollow islet, open on one side; a chest one time in two. */
     private static boolean hollow(WorldGenLevel level, RandomSource random, Config config, Blob b, int cx, int cz,
                                   int top) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -452,7 +451,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                 }
             }
         }
-        // couloir vers l'exterieur
+        // corridor to the outside
         for (int k = c; k <= Mth.ceil(b.radius()) + 1; k++) {
             for (int dy = 0; dy <= 1; dy++) {
                 pos.set(cx + side.getStepX() * k, cy + dy, cz + side.getStepZ() * k);
@@ -477,7 +476,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         return true;
     }
 
-    /** Coeur de derive au point le plus bas de la colonne centrale : sa lueur se voit d'en dessous. */
+    /** Drift core at the lowest point of the central column: its glow is seen from below. */
     private static void driftCore(WorldGenLevel level, List<int[]> bottoms, int cx, int cz) {
         for (int[] b : bottoms) {
             if (b[0] == cx && b[2] == cz) {
@@ -490,7 +489,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         }
     }
 
-    /** Racines, vrilles ou grappes pendantes sous deux ilots sur trois. */
+    /** Roots, tendrils or clusters hanging under two islets out of three. */
     private static void hang(WorldGenLevel level, RandomSource random, Config config, List<int[]> bottoms) {
         if (bottoms.size() < 6 || random.nextInt(3) == 0) {
             return;
@@ -508,7 +507,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         }
     }
 
-    /** Rayons gardes libres au-dessus de l'aire d'atterrissage (128 x 128) et de la colonie. */
+    /** Radii kept free above the landing area (128 x 128) and the colony. */
     private static final int LANDING_FREE = 100, VILLAGE_FREE = 90, TEMPLE_FREE = 90;
 
     private static boolean near(int x, int z, BlockPos center, int radius) {
@@ -521,7 +520,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                                  boolean overVoid, boolean tree) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         final int r = (int) radius;
-        // un petit arbre au centre sur les ilots assez larges
+        // a small tree in the centre on wide enough islets
         if (tree && radius >= 3 && config.trees().size() > 0 && random.nextFloat() < config.treeChance()) {
             final int surface = topOf(level, cx, cz, top);
             if (surface > 0) {
@@ -529,7 +528,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                         t.value().place(level, context.chunkGenerator(), random, new BlockPos(cx, surface + 1, cz)));
             }
         }
-        // quelques plantes
+        // a few plants
         final int plants = 1 + random.nextInt(2 + r);
         for (int i = 0; i < plants; i++) {
             final int x = cx + random.nextInt(2 * r + 1) - r, z = cz + random.nextInt(2 * r + 1) - r;
@@ -543,7 +542,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
                 level.setBlock(pos, plant, Block.UPDATE_CLIENTS);
             }
         }
-        // source qui coule dans le vide depuis le bord
+        // spring flowing into the void from the edge
         if (overVoid && radius >= 3 && random.nextFloat() < config.springChance()) {
             final Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
             for (int k = r; k >= 1; k--) {
@@ -562,7 +561,7 @@ public final class MicroIslandFeature extends Feature<MicroIslandFeature.Config>
         }
     }
 
-    /** Hauteur du dernier bloc plein de la colonne pres du dessus de l'ilot, -1 s'il n'y en a pas. */
+    /** Height of the last solid block of the column near the top of the islet, -1 if there is none. */
     private static int topOf(WorldGenLevel level, int x, int z, int top) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, top + 3, z);
         for (int y = top + 3; y >= top - 3; y--) {

@@ -1,4 +1,4 @@
-// Vrais blocs de l'ile de depart, lus dans ses tuiles. region(x0,x1,z0,z1) -> Grid (y local entier)
+// Real blocks of the starting island, read from its tiles. region(x0,x1,z0,z1) -> Grid (local y, whole)
 const fs=require('fs'),zlib=require('zlib'),R=require('./rendu.js');
 const src=fs.readFileSync(R.REPO+'tools/make_waking_chart.js','utf8');const a=src.indexOf('function tile(file)'),b=src.indexOf('\n}\n',a)+2;
 const tile=new Function('fs','zlib',src.slice(a,b)+';return tile')(fs,zlib);

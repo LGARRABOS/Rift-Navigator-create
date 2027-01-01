@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Derriere les options, la liste des mondes et les autres ecrans sans monde ouvert, le meme decor que l'ecran titre de The Rift. */
+/** Behind the options, the world list and the other screens without an open world, the same scenery as The Rift's title screen. */
 @Mixin(Screen.class)
 abstract class ScreenPanoramaMixin {
     @Shadow

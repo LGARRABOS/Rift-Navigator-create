@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Invasions du village (demande de Luc, 29 decembre 2026) : la greffe et la faille des envahisseurs. Regles dans {@link Invasion}. */
+/** Village invasions (asked by Luc, 29 December 2026): the graft and the invaders' rift. Rules in {@link Invasion}. */
 public final class InvasionContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
@@ -31,10 +31,10 @@ public final class InvasionContent {
     public static final DeferredBlock<GraftBlock> GRAFT = BLOCKS.registerBlock("invasion_graft", GraftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(-1, 3_600_000).sound(SoundType.FUNGUS)
                     .lightLevel(state -> 9).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
-    /** Portee sur le dos par un envahisseur. */
+    /** Carried on an invader's back. */
     public static final DeferredItem<BlockItem> GRAFT_ITEM = ITEMS.registerSimpleBlockItem(GRAFT);
 
-    /** Pointe lumineuse des pousses d'un quartier pris ; ne donne rien. */
+    /** Glowing tip of the growths of a captured quarter; gives nothing. */
     public static final DeferredBlock<BulbBlock> BULB = BLOCKS.registerBlock("invasion_bulb", BulbBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.4f).sound(SoundType.SHROOMLIGHT)
                     .lightLevel(state -> 13).noLootTable());

@@ -11,27 +11,29 @@ import fr.luc.therift.dimension.entity.RiftRay;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 
-/** Animations calculees des creatures de The Rift. */
+/** Computed animations of The Rift's creatures. */
 final class CreatureAnimations {
 
     private CreatureAnimations() {
     }
 
-    // Les mouvements sont des clips faits dans Blockbench (blockbench/creatures/<id>.bbmodel, exportes par
-    // tools/make_creature_clips.py, lus par CreatureClips). Ici ne reste que ce qui depend du jeu en direct : quel clip,
-    // a quel moment, avec quel poids ; regard, inclinaison dans les virages, transparence.
+    // The movements are clips made in Blockbench (blockbench/creatures/<id>.bbmodel, exported by
+    // tools/make_creature_clips.py, read by CreatureClips). Only what depends on the live game remains here: which clip,
+    // at what time, with what weight; look, lean in turns, transparency.
 
-    /** Clip en boucle sur l'age de la creature. */
+    /** Clip looping on the creature's age. */
     private static void loop(Pose p, String creature, String clip, float weight) {
         p.clip(CreatureClips.get(creature, clip), p.age, weight);
     }
 
-    /** Clip de marche : un cycle quand la position du pas avance de 2 pi / {@code rate} ; poids = ampleur du pas. */
+    /**
+     * Walking clip: one cycle when the step position advances by 2 pi / {@code rate}; weight = amplitude of the step.
+     */
     private static void walk(Pose p, String creature, String clip, float rate) {
         p.clip(CreatureClips.get(creature, clip), p.step * rate * 20 / Mth.TWO_PI, p.stride);
     }
 
-    /** Coup de 6 ticks, suivant l'attaque de Minecraft. */
+    /** 6-tick blow, following Minecraft's attack. */
     private static void attack(Pose p, String creature) {
         if (p.attack > 0) {
             p.clip(CreatureClips.get(creature, "attack"), p.attack * 6, 1);
@@ -42,7 +44,7 @@ final class CreatureAnimations {
         walk(p, "rift_gleaner", "walk", 0.6662f);
         p.rot("head", p.headPitch, p.headYaw, 0);
         loop(p, "rift_gleaner", "idle", 1);
-        // broute de temps en temps, quand il ne marche pas
+        // grazes from time to time, when it is not walking
         loop(p, "rift_gleaner", "graze", 1 - Math.min(1, p.stride * 4));
     }
 
@@ -153,7 +155,7 @@ final class CreatureAnimations {
     }
 
     static void prowler(AbyssProwler prowler, Pose p) {
-        // de loin, seuls les yeux et les epines se voient
+        // from afar, only the eyes and the spines are visible
         final double far = Math.sqrt(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()
                 .distanceToSqr(prowler.position()));
         p.alpha = prowler.crouched() || prowler.hurtTime > 0 ? 1f : (float) Mth.clamp(1.0 - (far - 6) / 10, 0.25, 1);
@@ -162,7 +164,7 @@ final class CreatureAnimations {
         final var runClip = clips.get("run");
         final var attackClip = clips.get("attack");
         final float attackTicks = attackClip == null ? -1 : p.attackTime(attackClip);
-        // walkAnimation.speed est une distance par tick multipliee par quatre et lissee.
+        // walkAnimation.speed is a distance per tick, multiplied by four and smoothed.
         final float speed = Math.max(0, p.stride * 5);
         final float moving = Mth.clamp((float) (speed / ProwlerGait.WALK_BLOCKS_PER_SECOND), 0, 1);
         final float running = Mth.clamp((float) ((speed - ProwlerGait.WALK_BLOCKS_PER_SECOND)
@@ -171,7 +173,7 @@ final class CreatureAnimations {
                 GuardianModels.ABYSS_PROWLER_RUN_BLOCKS_PER_CYCLE);
         final float phase = p.locomotionPhase(distance, prowler.onGround() && !prowler.crouched());
         if (!prowler.onGround()) {
-            // Le clip leap reste dans Blockbench pour reference, sans etre joue en jeu.
+            // The leap clip stays in Blockbench for reference, but is not played in game.
             p.actionTime("air");
             p.play(clips.get("idle"), p.entityAge, 1);
         } else if (prowler.crouched()) {
@@ -191,7 +193,7 @@ final class CreatureAnimations {
                 p.playOverride(attackClip, attackTicks, blend);
             }
         }
-        // Les clips contiennent les poses ; seul le regard reste dynamique.
+        // The clips hold the poses; only the look stays dynamic.
         p.rot("neck", p.headPitch * 0.5f, p.headYaw * 0.5f, 0);
         p.rot("head", p.headPitch * 0.5f, p.headYaw * 0.5f, 0);
     }
@@ -211,7 +213,7 @@ final class CreatureAnimations {
         attack(p, "torn_shade");
     }
 
-    /** Virage en cours, en degres par tick : le corps s'incline du cote ou elle tourne. */
+    /** Current turn, in degrees per tick: the body leans towards the side it turns to. */
     static float bank(Mob mob, Pose p) {
         return Mth.wrapDegrees(mob.yBodyRot - mob.yBodyRotO);
     }

@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** Apercu du saut vers l'ancre choisie (refus ou cout), pour Jade, garde une seconde par console. */
+/** Preview of the jump to the chosen anchor (refusal or cost), for Jade, kept for one second per console. */
 final class JumpProblems {
 
     private record Entry(long tick, @Nullable JumpService.Preview preview) {
@@ -26,7 +26,7 @@ final class JumpProblems {
         if (entry != null && now - entry.tick() < 20) {
             return entry.preview();
         }
-        // Charge en cours : pas un refus, Jade l'affiche deja sur le generateur.
+        // Charge in progress: not a refusal, Jade already shows it on the generator.
         final var generator = JumpService.inspect(console).generator();
         final JumpService.Preview preview = generator != null && generator.isCharging() ? null
                 : JumpService.preview(level.getServer(), console, console.selected());

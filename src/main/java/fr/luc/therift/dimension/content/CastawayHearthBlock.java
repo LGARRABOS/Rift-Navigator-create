@@ -17,7 +17,8 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Atre ouvert : cote a cote et tournes pareil, plusieurs atres forment un seul foyer. Le clic droit allume ou eteint tout le foyer. Decoratif, il ne cuit rien et ne brule personne.
+ * Open hearth: side by side and turned the same way, several hearths form a single fireplace. Right click lights or puts out the whole fireplace. Decorative,
+ * it cooks nothing and burns nobody.
  */
 public class CastawayHearthBlock extends RowFurnitureBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;

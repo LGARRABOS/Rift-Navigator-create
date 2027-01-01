@@ -1,4 +1,4 @@
-// lumiere des blocs dans une boite : node lumiere.js x0 y0 z0 x1 y1 z1 ; cases ou un joueur tient et lumiere < 7
+// block light in a box: node lumiere.js x0 y0 z0 x1 y1 z1; cells where a player fits and light < 7
 const V=require('./verif.js'),[x0,y0,z0,x1,y1,z1]=process.argv.slice(2).map(Number),n=(x,y,z)=>V.nm[V.id(x,y,z)]||'';
 const open=s=>/air|ivy|roots|cluster|chain|grate|slab|carpet|sprouts|web|mushroom|lichen|chest|fence|wall|stair|generator|flower|water/.test(s)&&!/dungeon_bricks$/.test(s);
 const L=new Map(),q=[];for(let x=x0-15;x<=x1+15;x++)for(let y=y0-4;y<=y1+15;y++)for(let z=z0-15;z<=z1+15;z++)if(/lamp$/.test(n(x,y,z))){L.set([x,y,z]+'',15);q.push([x,y,z,15])}

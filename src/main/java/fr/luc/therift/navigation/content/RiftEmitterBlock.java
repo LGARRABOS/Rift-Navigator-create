@@ -30,23 +30,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Emetteur de faille : pose a la proue, face vers l'avant. Il fixe le point et l'axe d'ouverture de la faille
- * (utilises au jalon 3) ; pour l'instant le generateur exige seulement sa presence sur le meme vaisseau.
- * La face avant regarde dans la direction ou regarde le joueur qui le pose. La cle de Create le tourne : clic sur
- * une face laterale, rotation autour de cet axe (comme les blocs de Create) ; clic sur l'avant ou l'arriere,
- * demi-tour.
+ * Rift emitter: placed at the bow, facing forward. It sets the point and the axis where the rift opens (used at
+ * milestone 3); for now the generator only requires its presence on the same ship. The front face looks in the
+ * direction the player placing it is looking. Create's wrench turns it: click on a side face, rotation around that axis
+ * (like Create's blocks); click on the front or back, half turn.
  */
 public class RiftEmitterBlock extends BaseEntityBlock implements IWrenchable {
 
     public static final MapCodec<RiftEmitterBlock> CODEC = simpleCodec(p -> new RiftEmitterBlock(p, 1));
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
-    /** Forme du modele (plaque arriere, corps et ailettes, anneau avant), face au nord puis tournee. */
+    /** Shape of the model (back plate, body and fins, front ring), facing north then turned. */
     private static final Map<Direction, VoxelShape> SHAPES_T1 = BlockShapes.rotations(
             new double[]{0, 0, 12, 16, 16, 16},
             new double[]{1, 1, 5, 15, 15, 12},
             new double[]{2, 2, 2, 14, 14, 5});
-    /** Tier 3 : anneau avant elargi (1 a 15) et griffes jusqu'a la face avant. */
+    /** Tier 3: wider front ring (1 to 15) and claws up to the front face. */
     private static final Map<Direction, VoxelShape> SHAPES_T3 = BlockShapes.rotations(
             new double[]{0, 0, 12, 16, 16, 16},
             new double[]{1, 1, 5, 15, 15, 12},
@@ -55,8 +54,8 @@ public class RiftEmitterBlock extends BaseEntityBlock implements IWrenchable {
     private final Map<Direction, VoxelShape> shapes;
 
     /**
-     * Tier de l'emetteur : 1 = sauts dans la meme dimension ; 2 = aussi entre dimensions ; 3 = en plus, les passagers
-     * debout traversent la faille sans mourir.
+     * Tier of the emitter: 1 = jumps within the same dimension; 2 = also between dimensions; 3 = in addition, standing
+     * passengers go through the rift without dying.
      */
     private final int tier;
 

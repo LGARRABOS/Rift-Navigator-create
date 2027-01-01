@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
-/** Client vers serveur : une action sur l'ecran de la console. */
+/** Client to server: an action on the console screen. */
 public record ConsoleActionPayload(BlockPos pos, Action action, @Nullable UUID anchor) implements CustomPacketPayload {
 
     public enum Action {

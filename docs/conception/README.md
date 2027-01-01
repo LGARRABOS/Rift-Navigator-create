@@ -1,80 +1,80 @@
-# Conception de The Rift
+# Design of The Rift
 
-Tous les plans du mod, avec leurs images : ce qui est fait, ce qui est prévu et ce qui a été abandonné. Copie du 27 décembre 2026.
+All the plans of the mod, with their images: what is done, what is planned and what was dropped. Copy of 27 December 2026.
 
-**Attention, ces pages dévoilent tout**, y compris la solution du premier donjon.
+**Careful, these pages give everything away**, including the solution of the first dungeon.
 
-Pour le détail technique (architecture, versions, pièges, tests), lire [CLAUDE.md](../../CLAUDE.md) à la racine. Chaque page commence par un encadré qui dit si elle est encore à jour.
+For the technical details (architecture, versions, pitfalls, tests), read [CLAUDE.md](../../CLAUDE.md) at the root. Each page starts with a box saying whether it is still up to date.
 
-## Sommaire
+## Contents
 
-| Page | Sujet | État |
+| Page | Subject | State |
 | --- | --- | --- |
-| [01](01-plan-de-conception.md) | **Plan de conception** : navigation, jalons 1 à 6, dimension | Référence |
-| [02](02-plan-sonore.md) | Plan sonore : sons, musiques, technique | En partie fait |
-| [03](03-planches-sonores.md) | Tous les sons du mod, un par un | Dans le mod |
-| [04](04-donjon-foret-proposition.md) | Donjon de la forêt : proposition d'origine | Historique |
-| [05](05-donjon-foret-evolution.md) | Donjon de la forêt : plan d'évolution | Historique |
-| [06](06-donjon-foret-soluce.md) | Donjon de la forêt : parcours, combats, énigmes, butin | À jour |
-| [07](07-donjon-foret-gestes-gardiens.md) | Les deux Gardiens en mouvement | Dans le mod |
-| [08](08-donjon-recifs.md) | Donjon des récifs et ses deux boss | Validé, pas codé, en pause |
-| [09](09-biome-recifs-fond-marin.md) | Récifs refaits en ancien fond marin | Codé, avis de Luc en jeu attendu |
-| [10](10-biomes-fermes.md) | Fermer les biomes pas encore débloqués | Codé, à voir en jeu |
-| [11](11-the-rift-sans-create.md) | The Rift sans Create | Abandonné |
+| [01](01-plan-de-conception.md) | **Design plan**: navigation, milestones 1 to 6, dimension | Reference |
+| [02](02-plan-sonore.md) | Sound plan: sounds, music, technique | Partly done |
+| [03](03-planches-sonores.md) | All the sounds of the mod, one by one | In the mod |
+| [04](04-donjon-foret-proposition.md) | Forest dungeon: original proposal | History |
+| [05](05-donjon-foret-evolution.md) | Forest dungeon: evolution plan | History |
+| [06](06-donjon-foret-soluce.md) | Forest dungeon: course, fights, puzzles, loot | Up to date |
+| [07](07-donjon-foret-gestes-gardiens.md) | The two Guardians in motion | In the mod |
+| [08](08-donjon-recifs.md) | Reef dungeon and its two bosses | Approved, not coded, on hold |
+| [09](09-biome-recifs-fond-marin.md) | Reefs redone as a former seabed | Coded, Luc's opinion in game awaited |
+| [10](10-biomes-fermes.md) | Closing the biomes not unlocked yet | Coded, to be seen in game |
+| [11](11-the-rift-sans-create.md) | The Rift without Create | Dropped |
 
-## Où en est le mod
+## Where the mod stands
 
-Les jalons 1 à 5 (sauts, ancres, énergie, failles, passagers, recettes, compatibilités) sont terminés et validés en jeu. Version 0.5.0-beta, rien n'est publié.
+Milestones 1 to 5 (jumps, anchors, energy, rifts, passengers, recipes, compatibilities) are finished and approved in game. Version 0.5.0-beta, nothing is published.
 
-Le jalon 6, la dimension The Rift, est en cours :
+Milestone 6, the dimension The Rift, is in progress:
 
-| Étape | Contenu | État |
+| Step | Content | State |
 | --- | --- | --- |
-| 6a | Dimension, biomes, îles, ciel, île de crash, village | En place. Ciel, brouillard et gravité validés ; île de crash et village à valider en jeu |
-| 6b | Naufrage, balise de détresse, expédition | Validée |
-| 6c | Énergie du Rift Create | Validée |
-| 6d | Machines du Rift Create | Validée |
-| 6e | Ressources, créatures paisibles, planeur, grappin | Validée |
-| 6f | Donjons, boss, créatures hostiles, épaves | En cours : le donjon de la forêt est codé, à valider en jeu |
-| 6g | Balise de retour, libération du vaisseau | Commencée : le retour à pied existe, mais la balise ne se fabrique pas encore en survie |
-| 6h | Protecteur de faille, ancre de The Rift | Pas commencée |
-| 6i | Ponder, JEI, traductions, progrès | JEI et Jade faits pour les machines, le reste à faire |
-| 6j | Revoir toute la progression et la répartition des plans de machines | Tout à la fin, avec Luc |
+| 6a | Dimension, biomes, islands, sky, crash island, village | In place. Sky, fog and gravity approved; crash island and village to be approved in game |
+| 6b | Shipwreck, distress beacon, expedition | Approved |
+| 6c | Rift Create energy | Approved |
+| 6d | Rift Create machines | Approved |
+| 6e | Resources, peaceful creatures, glider, grapple | Approved |
+| 6f | Dungeons, bosses, hostile creatures, wrecks | In progress: the forest dungeon is coded, to be approved in game |
+| 6g | Return beacon, release of the ship | Started: the return on foot exists, but the beacon cannot be crafted in survival yet |
+| 6h | Rift protector, The Rift anchor | Not started |
+| 6i | Ponder, JEI, translations, advancements | JEI and Jade done for the machines, the rest to be done |
+| 6j | Going over the whole progression and the distribution of the machine blueprints | At the very end, with Luc |
 
-### Ce qui reste à faire
+### What remains to be done
 
-- **Temple de l’île de départ** : version 2 (intérieur refait, énigme de la flamme, chemin déplacé) codée et testée au serveur, à valider en jeu (forge du village, planeur et grappin).
-- **Donjons** : récifs (conçu), champs de cristaux et abîme (à concevoir), dans cet ordre de jeu, avec leurs boss : l'Ermite des lagons, la Reine des éclats et la Créature de la faille.
-- **Textures** des blocs de donjon des cristaux et de l'abîme, à refaire dans le style de la forêt.
-- **Épaves** de vaisseaux à explorer.
-- **Retrouver le vol** dans The Rift grâce à un objet du boss final.
-- **Portes de faille** : les blocs existent, pas la réparation ni le voyage.
-- **Sons** : ambiances des biomes, tempêtes, machines, créatures hostiles, musiques manquantes.
-- **Étapes 6g à 6j**, puis la page CurseForge.
-- **Plus tard** : de vrais portails transparents.
+- **Temple of the starting island**: version 2 (interior redone, flame puzzle, path moved) coded and tested on the server, to be approved in game (forge of the village, glider and grapple).
+- **Dungeons**: reefs (designed), crystal fields and abyss (to be designed), in this order of play, with their bosses: the Lagoon Hermit, the Shard Queen and the Rift Creature.
+- **Textures** of the crystal and abyss dungeon blocks, to be redone in the style of the forest.
+- **Wrecks** of ships to explore.
+- **Getting flight back** in The Rift thanks to an item from the final boss.
+- **Rift gates**: the blocks exist, not the repair nor the travel.
+- **Sounds**: biome ambiences, storms, machines, hostile creatures, missing music.
+- **Steps 6g to 6j**, then the CurseForge page.
+- **Later**: real transparent portals.
 
-### Terminé, mais pas encore sur GitHub
+### Finished, but not on GitHub yet
 
-Au 27 décembre 2026, ces changements existent seulement sur le PC de Luc. Mieux vaut lui en parler avant de toucher aux mêmes fichiers :
+As of 27 December 2026, these changes only exist on Luc's PC. Better talk to them before touching the same files:
 
-- village en hauteur dans un dirigeable presque entier (tour, quatre étages de terrasses, ferme en gradins dans le nez, ruelles), raccords au terrain, atelier dans la queue, ruisseau de l'île (`tools/village`, `tools/make_island.js`, tuiles `crash_island`) ;
-- écran titre à nous, un dirigeable qui entre dans une grande faille (`dimension/client/menu`, `textures/gui/title`), à voir en jeu : [image](../captures/menu_titre.png) ;
-- briques à motif du donjon de la forêt (`dimension/dungeon`, `tools/make_dungeons.py`) ;
-- arches de pierre variées dans cinq biomes (`StoneArchFeature`, `tools/make_rift_world.py`).
+- village going up inside a nearly whole airship (tower, four storeys of terraces, terraced farm in the nose, alleys), joins with the terrain, workshop in the tail, stream of the island (`tools/village`, `tools/make_island.js`, `crash_island` tiles);
+- title screen of our own, an airship entering a large rift (`dimension/client/menu`, `textures/gui/title`), to be seen in game: [image](../captures/menu_titre.png);
+- patterned bricks of the forest dungeon (`dimension/dungeon`, `tools/make_dungeons.py`);
+- varied stone arches in five biomes (`StoneArchFeature`, `tools/make_rift_world.py`).
 
-## Règles du projet
+## Project rules
 
-- Les décisions de gameplay reviennent à Luc. Une nouveauté importante passe par une proposition illustrée avant le code.
-- Chaque mécanique d'un boss principal est présentée avant, en plus simple, dans le donjon. Celles des boss améliorés se découvrent en combat.
-- Aucun texte d'aide à l'écran pendant un combat ou une énigme.
-- La partie `dimension` n'importe jamais `navigation`, Create, Sable, Simulated ni Aeronautics.
-- Ne pas copier de code d'AeroPortals ni de Sable, ni de textures de Create.
-- Beaucoup de ressources sont générées par les scripts de `tools/` : modifier le script, pas le JSON.
-- Publication prévue seulement sur CurseForge.
+- Gameplay decisions belong to Luc. An important novelty goes through an illustrated proposal before the code.
+- Each mechanic of a main boss is introduced beforehand, in a simpler form, in the dungeon. Those of the upgraded bosses are discovered in the fight.
+- No help text on screen during a fight or a puzzle.
+- The `dimension` part never imports `navigation`, Create, Sable, Simulated or Aeronautics.
+- Do not copy code from AeroPortals or Sable, nor textures from Create.
+- Many resources are generated by the scripts in `tools/`: edit the script, not the JSON.
+- Publication planned on CurseForge only.
 
-## Lancer et tester
+## Running and testing
 
-Il faut Java 21. Sous Windows, à la racine du dépôt :
+Java 21 is needed. On Windows, at the root of the repository:
 
 ```powershell
 .\gradlew.bat runClient
@@ -84,4 +84,4 @@ Il faut Java 21. Sous Windows, à la racine du dépôt :
 .\gradlew.bat build
 ```
 
-Le jar est créé dans `build/libs`. Les protocoles de test sont dans [tests-en-jeu.md](../tests-en-jeu.md) et les commandes utiles (`/rift visit`, `/rift dungeon`, `/rift blocks`…) dans [CLAUDE.md](../../CLAUDE.md).
+The jar is created in `build/libs`. The test protocols are in [tests-en-jeu.md](../tests-en-jeu.md) and the useful commands (`/rift visit`, `/rift dungeon`, `/rift blocks`…) in [CLAUDE.md](../../CLAUDE.md).

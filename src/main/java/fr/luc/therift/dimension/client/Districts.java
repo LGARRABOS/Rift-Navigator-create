@@ -22,12 +22,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Les quartiers du village tels que ce client les connait ; vide hors de The Rift. Pour l'affichage dans la ville, et la table du conseil. */
+/** The village quarters as this client knows them; empty outside The Rift. For the display in town, and the council table. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class Districts {
     private static final int CALM = 0xBFEFFF;
 
-    /** Un bord de case, entre dedans et dehors ; {@code floor} est cherche la premiere fois qu'on le dessine. */
+    /** One cell edge, between inside and outside; {@code floor} is looked up the first time it is drawn. */
     static final class Edge {
         final int x, z;
         final Direction out;
@@ -44,7 +44,7 @@ public final class Districts {
         public final String id, service;
         public final BlockPos heart;
         public final BoundingBox box;
-        /** Couleur propre au quartier. */
+        /** The quarter's own colour. */
         public final int color;
         final List<BlockPos> useful;
         final List<Edge> edges = new ArrayList<>();
@@ -81,7 +81,7 @@ public final class Districts {
                     && (mask.isEmpty() || row < mask.size() && column < mask.get(row).length() && mask.get(row).charAt(column) == '#');
         }
 
-        /** Embleme du quartier, 16 x 16, clair : a teinter de sa couleur. */
+        /** Emblem of the quarter, 16 x 16, light: to be tinted with its colour. */
         public ResourceLocation emblem() {
             return TheRift.id("textures/gui/quarter/" + service + ".png");
         }
@@ -90,7 +90,7 @@ public final class Districts {
             return status.state();
         }
 
-        /** Encore une ruine : rien ne l'annonce a qui s'y promene. */
+        /** Still a ruin: nothing announces it to whoever walks through. */
         public boolean isSilent() {
             return status.isSilent();
         }
@@ -99,12 +99,12 @@ public final class Districts {
             return status;
         }
 
-        /** Couleur de ce qui s'y passe : celle de l'attaquant, ou la sienne s'il est libre. */
+        /** Colour of what is happening there: the attacker's, or its own if it is free. */
         public int stateColor() {
             return status.attacker() == null ? color : status.attacker().color;
         }
 
-        /** De 0 a 1 : ce qui avance en ce moment (greffe qui pousse, alerte). */
+        /** From 0 to 1: what is progressing right now (growing graft, alert). */
         public float progress(float partial) {
             final Level level = Minecraft.getInstance().level;
             return level == null || status.until() <= status.since() ? 0 : Math.clamp((level.getGameTime() + partial - status.since()) / (status.until() - status.since()), 0, 1);
@@ -132,7 +132,7 @@ public final class Districts {
         return null;
     }
 
-    /** Le quartier dont cette borne marque l'entree : elle est parfois juste dehors. */
+    /** The quarter whose entrance this post marks: it sometimes stands just outside. */
     static int colorNear(BlockPos pos, boolean state) {
         District best = null;
         double least = 12 * 12;

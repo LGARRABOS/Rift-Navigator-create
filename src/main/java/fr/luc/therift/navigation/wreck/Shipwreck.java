@@ -64,41 +64,41 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
 /**
- * Naufrage (etape 6b) : un saut peut etre devie et finir sur l'ile de crash de The Rift. Le tirage est secret, fait a
- * l'ouverture de la faille ; le vaisseau traverse normalement, attend dans une faille au-dessus de l'aire pendant le
- * vortex, descend et reste cloue au sol ({@link WreckNail}). Une expedition commence alors : plus aucun naufrage tant
- * qu'elle dure.
+ * Shipwreck (step 6b): a jump can be diverted and end on the crash island of The Rift. The draw is secret, made when
+ * the rift opens; the ship goes through normally, waits in a rift above the landing area during the vortex, comes down
+ * and stays nailed to the ground ({@link WreckNail}). An expedition then begins: no more shipwrecks as long as it
+ * lasts.
  */
 public final class Shipwreck {
-    /** Hauteur de la faille au-dessus de la position finale, si le monde le permet. */
+    /** Height of the rift above the final position, if the world allows it. */
     private static final int DROP = 45;
     private static final int MAX_Y = 250;
-    /** Le vortex d'un naufrage doit laisser le temps de virer au rouge ; un long trajet ne l'allonge pas trop (ms). */
+    /** The vortex of a shipwreck must leave time to turn red; a long trip does not lengthen it too much (ms). */
     private static final int MIN_VORTEX_MS = 8_000;
     private static final int MAX_VORTEX_MS = 15_000;
-    /** Moment ou le vortex vire au rouge (voir client/RiftPassage). */
+    /** Moment when the vortex turns red (see client/RiftPassage). */
     private static final int RED_TICKS = 50;
-    /** Descente (blocs/s) : prise de vitesse moins forte que la gravite de The Rift, pour ne pas decoller les passagers debout. */
+    /** Descent (blocks/s): picks up speed less strongly than The Rift's gravity, so as not to lift standing passengers off. */
     private static final double MAX_SPEED = 14, ACCELERATION = 7, BRAKING = 6, TOUCH_SPEED = 0.8;
     private static final int MAX_DESCENT_TICKS = 600;
-    /** Distance horizontale maximale entre le vaisseau et l'ancre de depart. */
+    /** Maximum horizontal distance between the ship and the departure anchor. */
     private static final double DEPARTURE_RADIUS = 96;
     private static final int RESCUE_TICKS = 30 * 20;
     private static final int RESCUE_WAIT = 5 * 20;
     private static final int WRECK_COLOR = 0xFF3B4E;
 
-    /** Tirage fait a l'ouverture de la faille, garde jusqu'au saut. */
+    /** Draw made when the rift opens, kept until the jump. */
     private record Draw(boolean wreck, boolean forced) {
     }
 
-    /** Verdict au moment du saut. {@code counts} : un saut reussi fait monter la chance. */
+    /** Verdict at the moment of the jump. {@code counts}: a successful jump raises the chance. */
     public record Verdict(boolean counts, @Nullable LandingPlan landing, boolean forced) {
     }
 
     private static final Map<UUID, Draw> DRAWS = new HashMap<>();
-    /** Joueurs qui viennent de se reconnecter : a examiner a ce tick du serveur. */
+    /** Players who have just reconnected: to be examined at this server tick. */
     private static final Map<UUID, Integer> LOGGED_IN = new HashMap<>();
-    /** Derniere faille de secours de chaque ancre (tick du serveur). */
+    /** Last rescue rift of each anchor (server tick). */
     private static final Map<UUID, Integer> RESCUES = new HashMap<>();
     private static final List<Descent> DESCENTS = new ArrayList<>();
 
@@ -126,7 +126,7 @@ public final class Shipwreck {
         });
     }
 
-    // --- chance et tirage --------------------------------------------------------------------------------------------
+    // --- chance and draw --------------------------------------------------------------------------------------------
 
     public static double chance(MinecraftServer server) {
         final double chance = ShipwreckData.get(server).chance;
@@ -139,7 +139,7 @@ public final class Shipwreck {
         data.setDirty();
     }
 
-    /** Un saut reussi, avec ou sans equipage : la chance monte. */
+    /** A successful jump, with or without a crew: the chance rises. */
     public static void jumped(MinecraftServer server, Verdict verdict) {
         final double max = RiftConfig.SHIPWRECK_MAX.get();
         final double now = chance(server);
@@ -148,7 +148,7 @@ public final class Shipwreck {
         }
     }
 
-    /** Jauge de la console : 0 calme, 1 instable, 2 tres instable ; calme aussi quand aucun naufrage n'est possible. */
+    /** Gauge of the console: 0 calm, 1 unstable, 2 very unstable; also calm when no shipwreck is possible. */
     public static int instability(MinecraftServer server) {
         if (idle(server) != null) {
             return 0;
@@ -157,13 +157,13 @@ public final class Shipwreck {
         return chance < 0.12 ? 0 : chance < 0.30 ? 1 : 2;
     }
 
-    /** Raison pour laquelle aucun vaisseau ne peut faire naufrage (ni la chance monter), ou null. */
+    /** Reason why no ship can be wrecked (nor the chance rise), or null. */
     @Nullable
     static String idle(MinecraftServer server) {
         return idle(server, false);
     }
 
-    /** {@code forced} : un naufrage force par commande n'attend pas la mort du dragon. */
+    /** {@code forced}: a shipwreck forced by command does not wait for the dragon's death. */
     @Nullable
     private static String idle(MinecraftServer server, boolean forced) {
         if (!RiftConfig.SHIPWRECK_ENABLED.get()) {
@@ -178,7 +178,7 @@ public final class Shipwreck {
         return ShipwreckData.get(server).expedition != null ? "an expedition is under way" : null;
     }
 
-    /** La faille de depart s'ouvre : tirage secret, et tronçons de l'aire charges d'avance s'il est mauvais. */
+    /** The departure rift opens: secret draw, and chunks of the landing area loaded in advance if it is bad. */
     public static void onDeparture(MinecraftServer server, ServerSubLevel ship) {
         final ServerLevel rift = server.getLevel(RiftWorld.LEVEL);
         final boolean forced = ShipwreckData.get(server).forced;
@@ -203,8 +203,8 @@ public final class Shipwreck {
     }
 
     /**
-     * Verdict au moment du saut, une fois les passagers debout tues et les amarrages laches. Un vaisseau sans equipage
-     * vivant ne fait jamais naufrage (decision de Luc), sauf naufrage force par commande.
+     * Verdict at the moment of the jump, once the standing passengers are killed and the dockings released. A ship
+     * without a living crew is never wrecked (Luc's decision), except a shipwreck forced by command.
      */
     public static Verdict judge(MinecraftServer server, ServerSubLevel ship) {
         final Draw early = DRAWS.remove(ship.getUniqueId());
@@ -230,7 +230,7 @@ public final class Shipwreck {
         return landing == null ? counted : new Verdict(true, landing, forced);
     }
 
-    /** Joueurs vivants a bord (assis, ou epargnes par la faille). */
+    /** Living players aboard (seated, or spared by the rift). */
     private static List<ServerPlayer> crew(ServerLevel level, ServerSubLevel ship) {
         final Set<ServerPlayer> crew = new HashSet<>();
         final List<ServerSubLevel> group = ShipGroup.of(ship);
@@ -241,14 +241,14 @@ public final class Shipwreck {
         return new ArrayList<>(crew);
     }
 
-    // --- saut devie --------------------------------------------------------------------------------------------------
+    // --- diverted jump
+    // --------------------------------------------------------------------------------------------------
 
     /**
-     * Envoie le vaisseau dans The Rift. En cas d'echec, rien n'a change (instantane de secours compris) et l'appelant
-     * rend les cellules.
-     *
-     * @param distance distance du saut prevu, pour la duree du vortex
-     * @param target   ancre visee
+     * Sends the ship to The Rift. On failure, nothing has changed (rescue snapshot included) and the caller gives the
+     * cells back.
+     * @param distance distance of the planned jump, for the duration of the vortex
+     * @param target   target anchor
      */
     public static WarpResult divert(MinecraftServer server, ServerSubLevel ship, Verdict verdict, int distance, AnchorRecord target) {
         final LandingPlan landing = verdict.landing();
@@ -292,7 +292,7 @@ public final class Shipwreck {
                 RiftTravel.boarded(player, from, entries.get(player.getUUID()));
                 RiftTravel.protect(player, holdTicks + 200);
                 expedition.members.put(player.getUUID(), 0L);
-                // une fois le vaisseau pose
+                // once the ship is laid down
                 fr.luc.therift.dimension.progress.Milestones.award(player, "navigation/wreck", holdTicks + 160);
             }
         }
@@ -306,7 +306,7 @@ public final class Shipwreck {
         final Vec3 center = landing.box().getCenter().add(0, drop, 0);
         final RiftEntity arrival = RiftContent.RIFT.get().create(rift);
         if (arrival != null) {
-            // Faille couchee : le vaisseau en tombe.
+            // Rift lying flat: the ship falls out of it.
             final Vec3 down = new Vec3(0, -1, 0);
             final AABB box = landing.box();
             final float width = (float) Math.min(60, (box.getXsize() + 4) * 1.4);
@@ -322,7 +322,7 @@ public final class Shipwreck {
         return result;
     }
 
-    /** Sol sous le joueur : son point d'entree. Au-dessus du vide, sa position. */
+    /** Ground under the player: their entry point. Above the void, their position. */
     private static Vec3 ground(ServerLevel level, Vec3 pos) {
         BlockPos.MutableBlockPos at = BlockPos.containing(pos).mutable();
         while (at.getY() > level.getMinBuildHeight()) {
@@ -353,14 +353,14 @@ public final class Shipwreck {
         return best == null ? null : best.id;
     }
 
-    /** Vaisseau naufrage : en descente ou cloue. */
+    /** Wrecked ship: coming down or nailed. */
     public static boolean wrecked(ServerSubLevel ship) {
         return WreckNail.isNailed(ship)
                 || ShipwreckData.get(ship.getLevel().getServer()).landings.containsKey(ship.getUniqueId());
     }
 
-    /** Attente dans la faille, puis descente a plat jusqu'au contact. */
-    /** Vaisseau en pleine descente de naufrage, pilote par {@link Descent}. */
+    /** Wait in the rift, then level descent until contact. */
+    /** Ship in the middle of a shipwreck descent, driven by {@link Descent}. */
     static boolean descending(UUID ship) {
         return DESCENTS.stream().anyMatch(descent -> descent.plan.goals().containsKey(ship));
     }
@@ -381,12 +381,12 @@ public final class Shipwreck {
             this.holdTicks = holdTicks;
         }
 
-        /** Vitesse au tick suivant (blocs/s), a cette hauteur au-dessus de la pose. */
+        /** Speed at the next tick (blocks/s), at this height above the final pose. */
         static double faster(double speed, double left) {
             return Math.min(Math.min(speed + ACCELERATION / 20, MAX_SPEED), Math.sqrt(2 * BRAKING * Math.max(0, left)) + TOUCH_SPEED);
         }
 
-        /** Hauteur prevue a chaque tick de la chute, pour la camera. */
+        /** Height expected at each tick of the fall, for the camera. */
         static List<Double> falls(double drop) {
             final List<Double> heights = new ArrayList<>();
             double left = drop, speed = 0;
@@ -398,11 +398,11 @@ public final class Shipwreck {
             return heights;
         }
 
-        /** Vrai quand c'est fini. */
+        /** True when it is over. */
         boolean tick(ServerLevel rift) {
             final ServerSubLevel main = WreckNail.find(rift, ship);
             if (main == null) {
-                // Pas encore arrive, ou decharge : la pose est sauvegardee, settle() finira le travail.
+                // Not arrived yet, or unloaded: the pose is saved, settle() will finish the work.
                 return ++missing > 100;
             }
             age++;
@@ -444,14 +444,14 @@ public final class Shipwreck {
         return container == null ? null : container.physicsSystem().getPipeline();
     }
 
-    /** Contact : chaque sous-niveau est pose exactement et cloue ; choc, poussiere, message d'arrivee. */
+    /** Contact: each sub-level is placed exactly and nailed; impact, dust, arrival message. */
     private static void land(ServerLevel rift, LandingPlan plan) {
         final MinecraftServer server = rift.getServer();
         final List<ServerSubLevel> ships = new ArrayList<>();
         plan.goals().keySet().forEach(id -> Optional.ofNullable(WreckNail.find(rift, id)).ifPresent(ships::add));
         final var aboard = JumpInertia.collect(rift, ships);
         settle(rift, plan.goals());
-        // L'arret net ne doit pas projeter un passager qui se leve.
+        // The sudden stop must not fling a passenger who stands up.
         JumpInertia.settle(aboard);
         final AABB box = plan.box();
         final Vec3 at = new Vec3(box.getCenter().x, box.minY, box.getCenter().z);
@@ -485,7 +485,7 @@ public final class Shipwreck {
         }
     }
 
-    /** Cloue les sous-niveaux presents ; les absents restent a poser quand ils seront charges. */
+    /** Nails the sub-levels present; the missing ones remain to be placed when they are loaded. */
     private static void settle(ServerLevel rift, Map<UUID, ShipwreckData.Goal> goals) {
         final ShipwreckData data = ShipwreckData.get(rift.getServer());
         for (Map.Entry<UUID, ShipwreckData.Goal> e : Map.copyOf(goals).entrySet()) {
@@ -498,9 +498,9 @@ public final class Shipwreck {
         }
     }
 
-    // --- liberation --------------------------------------------------------------------------------------------------
+    // --- release --------------------------------------------------------------------------------------------------
 
-    /** Libere une epave et ce qui lui est amarre (etape 6g). Vrai si quelque chose etait cloue. */
+    /** Releases a wreck and what is docked to it (step 6g). True if something was nailed. */
     public static boolean release(ServerSubLevel ship) {
         boolean released = false;
         for (ServerSubLevel member : ShipGroup.of(ship)) {
@@ -510,7 +510,7 @@ public final class Shipwreck {
         return released;
     }
 
-    /** L'epave n'existe plus, ou n'est plus clouee : sa place est libre. */
+    /** The wreck no longer exists, or is no longer nailed: its place is free. */
     static void forget(MinecraftServer server, UUID ship) {
         final ShipwreckData data = ShipwreckData.get(server);
         if (data.wrecks.remove(ship) != null | data.landings.remove(ship) != null) {
@@ -534,7 +534,7 @@ public final class Shipwreck {
         return online;
     }
 
-    /** Un joueur entre a pied dans The Rift pendant l'expedition : il la rejoint. */
+    /** A player enters The Rift on foot during the expedition: they join it. */
     private static void join(ServerPlayer player) {
         final ShipwreckData data = ShipwreckData.get(player.server);
         if (data.expedition != null) {
@@ -563,7 +563,7 @@ public final class Shipwreck {
             final ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
             if (player != null) {
                 e.setValue(0L);
-                // Mort dans The Rift : il y est encore jusqu'a sa reapparition.
+                // Dead in The Rift: they are still in it until they respawn.
                 return player.isAlive() && !RiftWorld.isRift(player.level());
             }
             if (e.getValue() == 0) {
@@ -608,7 +608,7 @@ public final class Shipwreck {
         }
         if (!data.landings.isEmpty()) {
             if (DESCENTS.isEmpty()) {
-                // Serveur arrete, ou vaisseau decharge pendant la descente : pose directe.
+                // Server stopped, or ship unloaded during the descent: placed directly.
                 settle(rift, data.landings);
             } else {
                 preload(rift);
@@ -621,7 +621,8 @@ public final class Shipwreck {
         }
     }
 
-    // --- joueur deconnecte a bord ------------------------------------------------------------------------------------
+    // --- player disconnected on board
+    // ------------------------------------------------------------------------------------
 
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -649,7 +650,10 @@ public final class Shipwreck {
         }
     }
 
-    /** Le vaisseau ou ce joueur s'etait deconnecte a fait naufrage : il arrive a cote de l'epave, si l'expedition dure. */
+    /**
+     * The ship this player had disconnected on was wrecked: they arrive next to the wreck, if the expedition is still
+     * going.
+     */
     private static void followShip(ServerPlayer player, ServerLevel rift, ShipwreckData data) {
         final List<UUID> ships = data.leftAboard.remove(player.getUUID());
         if (ships == null) {
@@ -681,7 +685,7 @@ public final class Shipwreck {
         return null;
     }
 
-    /** Un vaisseau occupe-t-il cette place ? */
+    /** Does a ship occupy this place? */
     private static boolean occupied(ServerLevel level, Vec3 at) {
         final AABB body = new AABB(at.x - 1, at.y - 0.5, at.z - 1, at.x + 1, at.y + 2.5, at.z + 1);
         if (RiftWorld.isRift(level) && ShipwreckData.get(level.getServer()).wrecks.values().stream().anyMatch(body::intersects)) {
@@ -692,7 +696,7 @@ public final class Shipwreck {
                 .anyMatch(s -> !s.isRemoved() && s.boundingBox().toMojang().intersects(body));
     }
 
-    // --- secours -----------------------------------------------------------------------------------------------------
+    // --- rescue -----------------------------------------------------------------------------------------------------
 
     private static void openRescue(ServerPlayer player) {
         final ShipwreckData data = ShipwreckData.get(player.server);
@@ -715,14 +719,14 @@ public final class Shipwreck {
         }
     }
 
-    /** Cette ancre ouvre-t-elle des failles de secours en ce moment ? */
+    /** Is this anchor opening rescue rifts right now? */
     public static boolean rescueOpen(MinecraftServer server, AnchorRecord anchor) {
         final ShipwreckData.Expedition expedition = ShipwreckData.get(server).expedition;
         return expedition != null && expedition.rescueOpen
                 && (anchor.id.equals(expedition.targetAnchor) || anchor.id.equals(expedition.departureAnchor));
     }
 
-    /** Bouton de l'ancre : faille a pied pres du joueur, sans attraction, vers l'ile de crash. */
+    /** Button of the anchor: rift on foot near the player, without attraction, to the crash island. */
     public static void openRescueRift(ServerPlayer player, AnchorRecord anchor) {
         if (!rescueOpen(player.server, anchor)) {
             return;
@@ -734,8 +738,8 @@ public final class Shipwreck {
         }
         RESCUES.put(anchor.id, now);
         final ServerLevel level = player.serverLevel();
-        // Le joueur regarde l'ancre : la faille s'ouvre sur le cote, la ou rien ne le separe d'elle.
-        // Sur le pont d'un vaisseau, il n'y a pas de sol du monde : elle s'ouvre a sa hauteur.
+        // The player is looking at the anchor: the rift opens to the side, where nothing separates them from it. On the
+        // deck of a ship, there is no ground of the world: it opens at their height.
         final boolean aboard = Sable.HELPER.getTrackingSubLevel(player) != null;
         Vec3 floor = null;
         float yaw = player.getYRot();
@@ -757,9 +761,9 @@ public final class Shipwreck {
         player.displayClientMessage(Component.translatable("message.therift.rescue.rift").withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
-    // --- commandes de test -------------------------------------------------------------------------------------------
+    // --- test commands -------------------------------------------------------------------------------------------
 
-    /** Prochain saut force ; renvoie la raison qui l'empecherait aujourd'hui, ou null. */
+    /** Next jump forced; returns the reason that would prevent it today, or null. */
     @Nullable
     public static String force(MinecraftServer server) {
         final ShipwreckData data = ShipwreckData.get(server);

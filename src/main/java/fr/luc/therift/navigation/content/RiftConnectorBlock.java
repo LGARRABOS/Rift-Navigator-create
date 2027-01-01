@@ -33,10 +33,9 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Connecteur de faille : s'amarre seul, sans redstone, a un autre connecteur de faille ou a une ancre connecteur dont
- * la face avant touche la sienne (voir {@link RiftConnectorBlockEntity}). Clic droit main vide : detache. La face
- * avant est la face cliquee a la pose (comme le Docking Connector) : posee sur le bord d'un vaisseau, elle regarde
- * vers l'exterieur.
+ * Rift connector: docks by itself, without redstone, to another rift connector or to a connector anchor whose front
+ * face touches its own (see {@link RiftConnectorBlockEntity}). Right click with an empty hand: undocks. The front face
+ * is the face clicked when placing (like the Docking Connector): placed on the edge of a ship, it faces outwards.
  */
 public class RiftConnectorBlock extends BaseEntityBlock implements IWrenchable {
 

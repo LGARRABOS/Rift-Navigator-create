@@ -30,19 +30,22 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 /**
- * Arches de pierre naturelles (demande de Luc du 27 decembre 2026 : « augmenter la variete », maquettes validees) : neuf
- * formes ({@link Shape}), taille, orientation et bosses tirees au hasard, pierres et plantes du biome ({@link Style}).
- * Chaque forme est une distance signee (negative dans la roche) dans le repere de l'arche : s le long, y en haut, t en
- * travers. Tous les pieds doivent trouver le sol, le milieu peut enjamber le vide. Ce qui ne tient pas au sol n'est pas
- * pose. L'arche est ramenee vers le milieu de son troncon : un element n'ecrit que dans les troncons voisins.
+ * Natural stone arches (asked by Luc on 27 December 2026: "increase the variety", models approved): nine shapes ({@link
+ * Shape}), size, orientation and bumps drawn at random, stones and plants of the biome ({@link Style}). Each shape is a
+ * signed distance (negative in the rock) in the frame of the arch: s along, y up, t across. All the feet must find the
+ * ground, the middle may span the void. What does not hold to the ground is not placed. The arch is brought back towards
+ * the middle of its chunk: a feature writes only in the neighbouring chunks.
  */
 public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
-    /** Profondeur maximale du sol sous chaque colonne d'un pied (retour de Luc du 22 decembre 2026 : « pilier mal ancre »). */
+    /**
+     * Maximum depth of the ground under each column of a foot (Luc's feedback of 22 December 2026: "badly anchored
+     * pillar").
+     */
     private static final int FOOT_DEPTH = 5;
-    /** Un element ecrit de 16 blocs avant son troncon a 31 apres son coin. */
+    /** A feature writes from 16 blocks before its chunk to 31 after its corner. */
     private static final int REACH = 22;
 
-    /** Matieres du biome. */
+    /** Materials of the biome. */
     public enum Style implements StringRepresentable {
         ISLES("isles"), REEFS("reefs"), FOREST("forest"), CRYSTAL("crystal"), ABYSS("abyss");
 
@@ -58,14 +61,14 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
         }
     }
 
-    /** {@code chance} : part des troncons candidats ; de deux candidats voisins, un seul est garde. */
+    /** {@code chance}: share of candidate chunks; of two neighbouring candidates, only one is kept. */
     public record Config(Style style, float chance) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 StringRepresentable.fromEnum(Style::values).fieldOf("style").forGetter(Config::style),
                 Codec.floatRange(0, 1).fieldOf("chance").forGetter(Config::chance)).apply(i, Config::new));
     }
 
-    /** Formes : poids du tirage, demi-emprise, hauteur, bosses, nombre de morceaux poses au sol. */
+    /** Shapes: weight of the draw, half-footprint, height, bumps, number of pieces placed on the ground. */
     private enum Shape {
         ROUND(2, 12, 18, 0, 1), BRIDGE(2, 19, 18, 1.1, 1), DOUBLE(2, 19, 20, 1.2, 1), EYE(1.2, 13, 30, 1.4, 1),
         TRUNK(2, 18, 20, 0.9, 1), BROKEN(2, 16, 20, 1.1, 2), ROW(1.2, 18, 20, 0.7, 3), TRIPOD(1.6, 17, 21, 0.9, 1),
@@ -82,7 +85,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             this.parts = parts;
         }
 
-        /** Dessus plat, ou l'on marche : couvert du sol du biome. */
+        /** Flat top, where one walks: covered with the ground of the biome. */
         boolean flat() {
             return this == BRIDGE || this == CASCADE;
         }
@@ -107,14 +110,14 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             return false;
         }
         final Style style = config.style();
-        // l'eau de faille ne coule que sur les iles ordinaires et les recifs
+        // rift water flows only on the ordinary islands and the reefs
         final List<Shape> left = new ArrayList<>(Arrays.asList(Shape.values()));
-        // et jamais dans une mer des recifs ni sur sa rive : son bassin la percerait
+        // and never in a reef sea or on its shore: its basin would pierce it
         if (style != Style.ISLES && style != Style.REEFS
                 || ReefTerrain.sea(context.origin().getX(), context.origin().getZ()) > -0.4) {
             left.remove(Shape.CASCADE);
         }
-        // la place peut manquer pour une grande forme : trois formes differentes essayees au plus
+        // there may not be room for a large shape: three different shapes tried at most
         for (int i = 0; i < 3; i++) {
             final Shape shape = pick(left, random);
             left.remove(shape);
@@ -125,7 +128,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
         return false;
     }
 
-    /** Tirage du troncon : candidat, et le mieux place parmi ses huit voisins, pour que deux arches ne se touchent presque jamais. */
+    /** Draw of the chunk: candidate, and the best placed among its eight neighbours, so that two arches almost never touch. */
     private static boolean chosen(long seed, int x, int z, float chance) {
         final double mine = draw(seed, x, z);
         if (mine >= chance) {
@@ -164,9 +167,9 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
         return FallenTrunkFeature.state(name);
     }
 
-    // --- formes -----------------------------------------------------------------------------------------------------
+    // --- shapes -----------------------------------------------------------------------------------------------------
 
-    /** Tube le long de points {s, y, t, rayon}. */
+    /** Tube along points {s, y, t, radius}. */
     private static Field tube(double[]... p) {
         return (s, y, t) -> {
             double best = 99;
@@ -181,7 +184,10 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
         };
     }
 
-    /** Demi-anneau de {@code from} a {@code to} (0 = un pied, 1 = l'autre), rayon de {@code r0} a {@code r1}, elargi aux pieds de {@code foot}. */
+    /**
+     * Half-ring from {@code from} to {@code to} (0 = one foot, 1 = the other), radius from {@code r0} to {@code r1}, widened at the feet by
+     * {@code foot}.
+     */
     private static Field ring(double half, double rise, double at, double across, double r0, double r1, double foot, double from, double to) {
         final double[][] p = new double[21][];
         for (int i = 0; i <= 20; i++) {
@@ -259,7 +265,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
         };
     }
 
-    // --- bruit ------------------------------------------------------------------------------------------------------
+    // --- noise ------------------------------------------------------------------------------------------------------
 
     private static double hash(int x, int y, int z) {
         int h = x * 374761393 + y * 668265263 + z * 1440662683;
@@ -267,7 +273,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
         return ((h ^ h >>> 16) & 0xffffffffL) / 4294967296.0;
     }
 
-    /** Bruit doux entre -1 et 1, sans reglage a garder. */
+    /** Smooth noise between -1 and 1, with no setting to keep. */
     private static double noise(double x, double y, double z) {
         final int i = Mth.floor(x), j = Mth.floor(y), k = Mth.floor(z);
         return Mth.lerp3(Mth.smoothstep(x - i), Mth.smoothstep(y - j), Mth.smoothstep(z - k),
@@ -275,9 +281,10 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
                 hash(i, j, k + 1), hash(i + 1, j, k + 1), hash(i, j + 1, k + 1), hash(i + 1, j + 1, k + 1)) * 2 - 1;
     }
 
-    // --- pose -------------------------------------------------------------------------------------------------------
+    // --- placing
+    // -------------------------------------------------------------------------------------------------------
 
-    /** Une arche en cours de pose. */
+    /** An arch being placed. */
     private static final class Arch {
         private final WorldGenLevel level;
         private final RandomSource random;
@@ -296,14 +303,14 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             this.shape = shape;
         }
 
-        /** Hauteur du dernier bloc du sol, ou -1 au-dessus du vide. */
+        /** Height of the last block of the ground, or -1 above the void. */
         private int ground(int x, int z) {
             final long key = BlockPos.asLong(x, 0, z);
             int[] g = tops.get(key);
             if (g == null) {
                 final int h = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
                 g = new int[]{h <= level.getMinBuildHeight() + 2 ? -1 : h - 1};
-                // une grotte ou un bassin a pu ouvrir la surface depuis : descendre jusqu'au vrai sol
+                // a cave or a basin may have opened the surface since: go down to the real ground
                 for (int i = 0; g[0] > 0 && level.getBlockState(pos.set(x, g[0], z)).canBeReplaced(); i++) {
                     g[0] = i > FOOT_DEPTH + 4 ? -1 : g[0] - 1;
                 }
@@ -326,7 +333,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             final int x0 = origin.getX() & ~15, z0 = origin.getZ() & ~15;
             cx = x0 + Mth.clamp(origin.getX() & 15, Math.min(reach - 15, 8), Math.max(30 - reach, 8));
             cz = z0 + Mth.clamp(origin.getZ() & 15, Math.min(reach - 15, 8), Math.max(30 - reach, 8));
-            // jamais sur un squelette de baleine
+            // never on a whale skeleton
             if (style == Style.REEFS && ReefRuinStructure.nearWhale(level, cx, cz, reach + 3)) {
                 return false;
             }
@@ -336,7 +343,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             side = random.nextBoolean() ? 1 : -1;
             seed = random.nextDouble() * 1000;
             final Field field = field(shape, random);
-            // niveau des pieds : le sol median sous eux
+            // level of the feet: the median ground under them
             final List<int[]> feet = new ArrayList<>();
             final IntArrayList heights = new IntArrayList();
             for (int x = cx - reach; x <= cx + reach; x++) {
@@ -362,17 +369,17 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
                     return false;
                 }
             }
-            // le sol ne doit pas boucher le passage
+            // the ground must not block the way
             if (ground(cx, cz) > base + (shape == Shape.EYE ? 6 : 3) || base + shape.height * scale + 4 > level.getMaxBuildHeight() - 8) {
                 return false;
             }
-            // les bosses peuvent couper une jambe fine : dans ce cas, la meme arche sans bosses
+            // the bumps may cut a thin leg: in that case, the same arch without bumps
             if (!carve(field, reach, shape.bumps, feet) && !carve(field, reach, 0, feet)) {
                 return false;
             }
             final LongArrayList cells = new LongArrayList(rock);
-            cells.sort(null); // ordre fixe : le tirage au hasard ne depend pas de la table
-            // place prise : colline, autre arche, ilot
+            cells.sort(null); // fixed order: the random draw does not depend on the table
+            // place taken: hill, other arch, islet
             int blocked = 0;
             for (long c : cells) {
                 if (BlockPos.getY(c) > base + 4 && !level.getBlockState(pos.set(c)).canBeReplaced()) {
@@ -417,7 +424,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             return true;
         }
 
-        /** Remplit {@link #rock} avec ce qui tient au sol ; faux si l'arche est coupee en morceaux. */
+        /** Fills {@link #rock} with what holds to the ground; false if the arch is cut into pieces. */
         private boolean carve(Field field, int reach, double bumps, List<int[]> feet) {
             final LongOpenHashSet all = new LongOpenHashSet();
             for (int x = cx - reach; x <= cx + reach; x++) {
@@ -465,7 +472,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             return parts == shape.parts;
         }
 
-        // --- matieres ---
+        // --- materials ---
 
         private boolean isRock(int x, int y, int z) {
             return rock.contains(BlockPos.asLong(x, y, z));
@@ -529,9 +536,9 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             };
         }
 
-        // --- blocs au sol ---
+        // --- blocks on the ground ---
 
-        /** Morceaux du sommet tombe, au milieu de l'arche brisee ; chaque colonne descend jusqu'au sol. */
+        /** Pieces of the fallen top, in the middle of the broken arch; each column goes down to the ground. */
         private void rubble() {
             for (int i = 0; i < 5; i++) {
                 final double r = (i == 0 ? 2.6 : 1.1 + random.nextDouble() * 1.1) * scale;
@@ -543,7 +550,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
                         if (g < g0 - 3) {
                             continue;
                         }
-                        // bloc anguleux : entre la boule et le cube, un peu penche
+                        // angular block: between ball and cube, slightly tilted
                         for (int y = g + 1; y <= g0 + ri + 1; y++) {
                             final double h = y - g0 - 0.5, a = x - x0 + h * 0.3, c = z - z0 + h * 0.2;
                             final double d = Math.sqrt(a * a + h * h + c * c) * 0.55 + Math.max(Math.abs(a), Math.max(h, Math.abs(c))) * 0.5;
@@ -557,7 +564,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             }
         }
 
-        /** Eboulis : petits tas de pierres et de dalles autour des pieds. */
+        /** Scree: small heaps of stones and slabs around the feet. */
         private void scree(int reach) {
             final BlockState block = b(loose()), slab = b(loose() + "_slab");
             for (int i = 0; i < 6; i++) {
@@ -600,7 +607,10 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             return -1;
         }
 
-        /** Colonne ou l'eau tombe, avec le niveau du bassin en bas et celui du haut ; null si le sol n'y est pas assez plat. */
+        /**
+         * Column where the water falls, with the level of the basin below and that of the top; null if the ground there
+         * is not flat enough.
+         */
         private int[] poolSpot() {
             int x = cx, z = cz, high = Integer.MAX_VALUE;
             for (double t = 0; ; t += 0.25) {
@@ -636,7 +646,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
 
         private void water(int[] pool) {
             final BlockState liquid = b("rift_water"), air = Blocks.AIR.defaultBlockState();
-            // bassin du bas : creuse au niveau du sol le plus bas, borde de pierre moussue
+            // bottom basin: dug at the level of the lowest ground, edged with mossy stone
             for (int a = -5; a <= 5; a++) {
                 for (int c = -5; c <= 5; c++) {
                     final int x = pool[0] + a, z = pool[1] + c;
@@ -656,7 +666,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
                     }
                 }
             }
-            // rigole du haut : un petit bassin au milieu, puis un canal jusqu'au bord
+            // top channel: a small basin in the middle, then a canal to the edge
             final int y = pool[3];
             final LongOpenHashSet wet = new LongOpenHashSet();
             for (double s = -5; s <= 5; s += 0.4) {
@@ -670,7 +680,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             for (double t = 0; t <= 12; t += 0.25) {
                 final int x = worldX(0, t), z = worldZ(0, t);
                 if (x != px && z != pz) {
-                    wet.add(BlockPos.asLong(x, y, pz)); // pas en biais : l'eau ne passe que par les cotes
+                    wet.add(BlockPos.asLong(x, y, pz)); // not diagonally: water passes only through the sides
                 }
                 px = x;
                 pz = z;
@@ -689,7 +699,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
                         rock.remove(BlockPos.asLong(x, k, z));
                     }
                 }
-                // rebord : l'eau ne sort que par le canal
+                // rim: the water leaves only through the canal
                 for (Direction d : Direction.values()) {
                     final int nx = x + d.getStepX(), nz = z + d.getStepZ();
                     if (d == Direction.UP || wet.contains(BlockPos.offset(c, d)) || d != Direction.DOWN && nx == pool[0] && nz == pool[1]) {
@@ -707,7 +717,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             }
         }
 
-        // --- plantes ---
+        // --- plants ---
 
         private void plants(LongArrayList cells) {
             final BlockState cover = b(top());
@@ -744,7 +754,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             };
         }
 
-        /** Rideau de lierre (ou plaque de lichen dans la foret) contre un flanc. */
+        /** Curtain of ivy (or patch of lichen in the forest) against a side. */
         private void curtain(int x, int y, int z) {
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 final int nx = x - d.getStepX(), nz = z - d.getStepZ();
@@ -763,7 +773,7 @@ public final class StoneArchFeature extends Feature<StoneArchFeature.Config> {
             }
         }
 
-        /** Racines, vrilles ou amas de cristal sous la voute. */
+        /** Roots, tendrils or crystal heaps under the vault. */
         private void under(int x, int y, int z) {
             if (style == Style.CRYSTAL) {
                 final BlockState cluster = b(random.nextBoolean() ? "cyan_crystal_cluster" : "magenta_crystal_cluster")

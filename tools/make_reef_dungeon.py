@@ -1,6 +1,6 @@
-"""Ressources du donjon des recifs (etape 6f, premier donjon) : blocs a mecanique (ReefDungeonContent), objets, butin, textes, sons,
-barres de vie. La gamme de pierre blonde vient de make_dungeons.py, les creatures de make_reef_dungeon_mobs.py.
-Lancer depuis la racine : python tools/make_reef_dungeon.py (ffmpeg pour les sons et la musique)."""
+"""Resources of the reef dungeon (step 6f, first dungeon): mechanical blocks (ReefDungeonContent), items, loot, texts, sounds,
+health bars. The pale stone range comes from make_dungeons.py, the creatures from make_reef_dungeon_mobs.py.
+Run from the root: python tools/make_reef_dungeon.py (ffmpeg for the sounds and the music)."""
 import colorsys
 import json
 import math
@@ -25,7 +25,7 @@ rng = np.random.default_rng(45)
 
 # ------------------------------------------------------------------ textures
 def textures():
-    """Blocs du donjon, dessines par blockbench/dungeons/recifs.py (seconde version, 29 decembre 2026)."""
+    """Blocks of the dungeon, drawn by blockbench/dungeons/recifs.py (second version, 29 December 2026)."""
     for path in (ROOT / "blockbench/dungeons/textures_recifs").glob("*.png"):
         shutil.copy(path, TEX / path.name)
 
@@ -71,7 +71,7 @@ def item_textures():
             if c in PLATE_COLORS:
                 plate.putpixel((x, y), (*PLATE_COLORS[c], 255))
     plate.save(ITEMS / "carapace_plate.png")
-    # bouclier de l'Ermite : forme du bouclier de cristal, matiere de la carapace, bande turquoise
+    # the Hermit's shield: shape of the crystal shield, material of the shell, turquoise band
     im = Image.open(ITEMS / "rift_crystal_shield.png").convert("RGBA")
     for x in range(im.width):
         for y in range(im.height):
@@ -84,9 +84,9 @@ def item_textures():
     im.save(ITEMS / "hermit_shield.png")
 
 
-# ------------------------------------------------------------------ modeles
+# ------------------------------------------------------------------ models
 def face_uv(a, c, face):
-    """Un pixel de texture par pixel de modele : une barre fine ne montre qu'une bande du bronze, au lieu de l'ecraser."""
+    """One texture pixel per model pixel: a thin bar shows only a strip of the bronze, instead of squashing it."""
     w, h = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}[face]
     size = [min(16, max(1, round(c[i] - a[i]))) for i in (w, h)]
     u, v = [round(a[i]) % (17 - n) for i, n in zip((w, h), size)]
@@ -102,7 +102,7 @@ def box(a, c, tex, rot=None, skip=()):
 
 
 def spin(angle, lo, hi, z0, z1, half, tex):
-    """Barre a la distance lo..hi du centre, dans la direction ``angle`` (degres), dans le plan de la roue."""
+    """Bar at distance lo..hi from the centre, in the direction ``angle`` (degrees), in the plane of the wheel."""
     side = round(angle / 90) % 4
     rest = angle - 90 * round(angle / 90)
     x0, y0, x1, y1 = [(8 - half, 8 + lo, 8 + half, 8 + hi), (8 - hi, 8 - half, 8 - lo, 8 + half), (8 - half, 8 - hi, 8 + half, 8 - lo),
@@ -119,13 +119,13 @@ def valve(turn):
              box([6.75, 6.75, 2.2], [9.25, 9.25, 3], "glow"), box([3, 0, 13], [13, 16, 16], "stone"), box([4, 4, 12], [12, 12, 13], "trim")]
     parts += [spin(a + 90 * k, 1.5, 12, 4, 5.5, 0.9, "bronze") for k in range(4)]
     parts += [spin(a + 45 * k, 11 + 0.02 * (k % 2), 13.4 + 0.02 * (k % 2), 3.5 - 0.02 * (k % 2), 6 + 0.02 * (k % 2), 5.6, "bronze") for k in range(8)]
-    # poignees : on voit ainsi la vanne tourner
+    # handles: this way one sees the valve turn
     parts += [spin(a + 90 * k, 10.4, 15.2, 3.1, 6.4, 1.3, "trim") for k in range(4)]
     return parts
 
 
 def picked(name, weights, make, **rotation):
-    """Une texture par variante, tiree au hasard a la pose."""
+    """One texture per variant, drawn at random when placed."""
     out = []
     for i, w in enumerate(weights):
         m = name + (f"_{i}" if i else "")
@@ -135,7 +135,7 @@ def picked(name, weights, make, **rotation):
 
 
 def cubes():
-    """Pierre, faience et bronze. Les dalles, escaliers et murets viennent de make_dungeons.py."""
+    """Stone, earthenware and bronze. The slabs, stairs and walls come from make_dungeons.py."""
     def full(m):
         model(m, {"parent": "minecraft:block/cube_all", "textures": {"all": b(m)}})
 
@@ -150,7 +150,7 @@ def cubes():
              "reef_panel": (7, 1), "reef_medallion": (1,), "reef_ceiling": (1, 2), "reef_sluice": (3, 1)}
     for name, w in plain.items():
         bs(name, {"variants": {"": picked(name, w, full)}})
-    # le vantail choisit sa coquille par un etat : un bloc affiche tire toujours la meme variante
+    # the gate leaf chooses its shell through a state: a displayed block always draws the same variant
     bs("reef_sluice", {"variants": {"shell=false": {"model": b("reef_sluice")}, "shell=true": {"model": b("reef_sluice_1")}}})
     for name, end in (("chiseled_reef_dungeon_bricks", "smooth_reef_dungeon_stone"), ("reef_pillar_base", "reef_pillar_top"), ("reef_pillar_capital", "smooth_reef_dungeon_stone")):
         bs(name, {"variants": {"": picked(name, (1,), column(end))}})
@@ -158,7 +158,7 @@ def cubes():
     bs("reef_glass", {"variants": {"": picked("reef_glass", (1, 4), clear("translucent"))}})
     framed("reef_dungeon_lamp")
     bs("reef_dungeon_lamp", {"variants": {"": {"model": b("reef_dungeon_lamp")}}})
-    # colonnes : dans les trois sens
+    # columns: in all three directions
     for name, w, end in (("reef_dungeon_pillar", (4, 1), "reef_pillar_top"), ("reef_bronze_trim", (3, 1), "reef_bronze_trim_top")):
         def make(m, name=name, end=end):
             side = m if name != "reef_bronze_trim" else m.replace("trim", "trim_vertical")
@@ -170,7 +170,7 @@ def cubes():
 
 
 def blocks():
-    # barres de la grande roue, etirees par ReefWheelRenderer
+    # bars of the great wheel, stretched by ReefWheelRenderer
     for name in ("reef_machine_bronze", "reef_machine_trim"):
         model(name, {"parent": "minecraft:block/cube_all", "textures": {"all": b(name)}})
     tex = {"bronze": b("reef_machine_bronze"), "trim": b("reef_machine_trim"), "stone": b("smooth_reef_dungeon_stone"), "glow": b("tide_bell_glow"), "particle": b("reef_bronze")}
@@ -188,7 +188,7 @@ def blocks():
         box([4.5, 4.5, -2], [11.5, 11.5, 18], "trim"), box([5.5, 5.5, -4], [10.5, 10.5, 20], "glow")]})
     bs("reef_wheel", {"variants": {f"facing={d}": {"model": b("reef_wheel"), "y": y} for d, y in Y.items()}})
     item("reef_wheel")
-    # axe nu ; la roue dentee est dessinee autour par ReefGearRenderer
+    # bare axle; the cogwheel is drawn around it by ReefGearRenderer
     model("reef_gear", {"parent": "minecraft:block/block", "textures": tex, "elements": [
         box([4, 4, 0], [12, 12, 16], "bronze"), box([3, 3, 5], [13, 13, 11], "trim"), box([5.5, 5.5, -1], [10.5, 10.5, 17], "glow")], "display": display})
     bs("reef_gear", {"variants": {f"facing={d}": {"model": b("reef_gear"), "y": y} for d, y in Y.items()}})
@@ -200,7 +200,7 @@ def blocks():
         box([1, 9, 7], [2.5, 13.5, 9], "trim"), box([2.5, 12, 7], [5, 13.5, 9], "trim"), box([13.5, 9, 7], [15, 13.5, 9], "trim"), box([11, 12, 7], [13.5, 13.5, 9], "trim")], "display": display})
     bs("reef_amphora", {"variants": {"": {"model": b("reef_amphora")}}})
     item("reef_amphora")
-    # statue de deux blocs : un socle, une coquille en eventail (des deux cotes) et sa perle
+    # statue of two blocks: a base, a fan-shaped shell (on both sides) and its pearl
     fan = [{"from": [12 - .02 * k, 10, 12 + .02 * k], "to": [20 + .02 * k, 31.5 - abs(k - 2) * 2, 20 - .02 * k], "shade": False,
             "rotation": {"origin": [16, 11, 16], "axis": "z", "angle": 45 - 22.5 * k},
             "faces": {f: {"texture": "#shell", "uv": [0, 0, 16, 16]} for f in ("north", "south", "east", "west", "up")}} for k in range(5)]
@@ -215,7 +215,7 @@ def blocks():
         box([6, 0, 6], [10, 16, 10], "bronze"), box([5.5, 7, 5.5], [10.5, 9, 10.5], "trim")], "display": display})
     bs("reef_rod", {"variants": {"axis=y": {"model": b("reef_rod")}, "axis=x": {"model": b("reef_rod"), "x": 90, "y": 90}, "axis=z": {"model": b("reef_rod"), "x": 90}}})
     item("reef_rod")
-    # battant : tige et masse, lumineuse quand la cloche peut sonner
+    # clapper: rod and mass, glowing when the bell can ring
     for state in ("glow", "dim"):
         model(f"tide_bell_{state}", {"parent": "minecraft:block/block", "textures": {**tex, "glow": b(f"tide_bell_{state}")}, "elements": [
             box([6.75, 13, 6.75], [9.25, 32, 9.25], "bronze"), box([5.5, 12, 5.5], [10.5, 14, 10.5], "trim"), box([6, 20, 6], [10, 21, 10], "trim"),
@@ -223,7 +223,7 @@ def blocks():
             box([0.5, 4, 0.5], [15.5, 8, 15.5], "trim"), box([0, 5, 0], [16, 7, 16], "glow")], "display": display})
     bs("tide_bell", {"variants": {"ready=true": {"model": b("tide_bell_glow")}, "ready=false": {"model": b("tide_bell_dim")}}})
     item("tide_bell", b("tide_bell_glow"))
-    # gong : disque de 40 px et bosse centrale
+    # gong: 40 px disc and central boss
     disc = [spin(22.5 * k, 0, 19 + 0.01 * k, 7 - 0.01 * k, 9 + 0.01 * k, 4, "bronze") for k in range(16)]
     disc += [spin(22.5 * k, 18 + 0.01 * (k % 2), 20, 6.2 - 0.02 * (k % 2), 9.8 + 0.02 * (k % 2), 4.05, "trim") for k in range(16)]
     disc += [spin(22.5 * k, 10.5, 11.6, 6.5 - 0.02 * (k % 2), 9.5 + 0.02 * (k % 2), 2.35, "trim") for k in range(16)]
@@ -234,7 +234,7 @@ def blocks():
     bs("reef_gong", {"variants": {f"facing={d}": {"model": b("reef_gong"), "y": y} for d, y in Y.items()}})
     item("reef_gong")
     st = {"shell": b("giant_shell"), "pearl": b("reef_pearl"), "particle": b("giant_shell")}
-    # cinq cotes en eventail, la plus longue au milieu : le bord est dentele comme une saint-jacques
+    # five ribs in a fan, the longest in the middle: the edge is scalloped like a scallop shell
     ribs = [(-1, 2.4, 2, 0), (2.4, 5.8, 0, 1), (5.8, 10.2, -1, 1.8), (10.2, 13.6, 0, 1), (13.6, 17, 2, 0)]
     base = [box([1, 0, 2], [15, 2, 15], "shell"), box([2, 2, 14], [14, 5, 16], "shell"), box([2.4, 2, 3], [13.6, 2.6, 14], "shell")]
     base += [box([x0, 1, z], [x1, 5, z + 3], "shell") for x0, x1, z, _ in ribs] + [box([-1, 1, 5], [2.4, 5, 14], "shell"), box([13.6, 1, 5], [17, 5, 14], "shell")]
@@ -263,7 +263,7 @@ NAMES = {"reef_pillar_base": "Reef Pillar Base", "reef_pillar_capital": "Reef Pi
          "reef_wheel": "Reef Water Wheel", "reef_gear": "Reef Gear", "reef_amphora": "Reef Amphora", "reef_rod": "Reef Bronze Rod", "reef_statue": "Reef Statue", "tide_bell": "Tide Bell", "reef_gong": "Reef Gong", "giant_shell": "Giant Shell", "tide_fountain": "Tide Fountain"}
 
 
-# ------------------------------------------------------------------ objets
+# ------------------------------------------------------------------ items
 def items():
     models = ASSETS / "models/item"
     for name in ("reef_fragment", "carapace_plate"):
@@ -289,7 +289,7 @@ def tags():
         table(name, [{"rolls": 1, "bonus_rolls": 0, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}])
 
 
-# ------------------------------------------------------------------ butin
+# ------------------------------------------------------------------ loot
 def loot(name, weight=1, lo=1, hi=1, components=None):
     e = {"type": "minecraft:item", "name": name if ":" in name else f"{NS}:{name}", "weight": weight}
     f = []
@@ -332,7 +332,7 @@ def tables():
         loot("rift_crystal", 5, 1, 2), loot("crystal_shard", 6, 3, 6), loot("minecraft:raw_iron", 5, 2, 5), loot("minecraft:raw_gold", 4, 2, 4),
         loot("minecraft:lapis_lazuli", 4, 4, 9), loot("ember_crystal", 4, 3, 6), loot("minecraft:diamond", 1)])]})
     write(DATA / "loot_table/entities/reef_hermit.json", {"type": "minecraft:entity", "pools": [
-        # plan provisoire (repartition revue a l'etape 6j) : la foret garde le broyeur
+        # provisional blueprint (distribution to be reviewed at step 6j): the forest keeps the crusher
         {"rolls": 1, "entries": [loot("blueprint", components={f"{NS}:blueprint_machine": f"{NS}:rift_press"})]},
         {"rolls": 1, "entries": [loot("carapace_plate", 1, 6, 10)]}, {"rolls": 1, "entries": [loot("rift_alloy_ingot", 1, 3, 6)]}]})
     write(DATA / "loot_table/entities/moss_crab.json", {"type": "minecraft:entity", "pools": [
@@ -345,7 +345,7 @@ def tables():
         write(DATA / f"loot_table/entities/{name}.json", {"type": "minecraft:entity", "pools": []})
 
 
-# ------------------------------------------------------------------ barres de vie : cadre du Gardien, recolore
+# ------------------------------------------------------------------ health bars: the Guardian's frame, recoloured
 def bars():
     gui = ASSETS / "textures/gui/boss_bar"
     for boss, hue, val, fill in (("reef_hermit", 0.10, 1.25, 0.48), ("deep_hermit", 0.075, 0.95, 0.62)):
@@ -358,7 +358,7 @@ def bars():
                     gem = s > 0.35 and 0.45 < h < 0.6
                     c = colorsys.hsv_to_rgb(0.02 if boss == "deep_hermit" else 0.12, 0.75, v) if gem else colorsys.hsv_to_rgb(hue, 0.42, min(1, v * val))
                     frame.putpixel((x, y), (*[int(k * 255) for k in c], a))
-        # les branches mortes du Gardien deviennent des coquillages : tout ce qui depasse du cadre est retire
+        # the Guardian's dead branches become shells: everything that sticks out of the frame is removed
         d = ImageDraw.Draw(frame)
         d.rectangle((0, 0, 223, 13), fill=(0, 0, 0, 0))
         for cx in (11, 212):
@@ -373,7 +373,7 @@ def bars():
         shift(gui / "sylvan_guardian_sealed.png", gui / f"{boss}_sealed.png", 0.12, 1.4, 1.05)
 
 
-# ------------------------------------------------------------------ sons propres au donjon (synthese)
+# ------------------------------------------------------------------ sounds specific to the dungeon (synthesis)
 RATE = 44100
 
 
@@ -408,7 +408,7 @@ def sounds():
                                       [1, 0.8, 0.7, 0.6, 0.5, 0.5, 0.4], 0.02) + 0.25 * lowpass(rng.normal(0, 1, 6 * RATE), 900) * np.exp(-np.arange(6 * RATE) / RATE * 1.5))
     rush = lowpass(rng.normal(0, 1, 5 * RATE), 700) * (0.4 + 0.6 * np.sin(np.pi * t5 / 5)) * (1 + 0.35 * np.sin(2 * np.pi * 1.7 * t5 + 2 * np.sin(2 * np.pi * 0.4 * t5)))
     ogg("dungeon/lake_drain", rush + 0.5 * np.sin(2 * np.pi * (46 - 3 * t5) * t5) * np.sin(np.pi * t5 / 5), 0.75)
-    # cris de l'Ermite : claquements secs et souffle dans une grande coquille creuse
+    # cries of the Hermit: dry clacks and breath in a large hollow shell
     for i in range(3):
         n = int(1.1 * RATE)
         t = np.arange(n) / RATE
@@ -452,7 +452,7 @@ def sounds():
                     "-c:a", "libvorbis", "-q:a", "3", str(ASSETS / "sounds/music/reef_boss.ogg")], check=True)
 
 
-# ------------------------------------------------------------------ textes
+# ------------------------------------------------------------------ texts
 TEXTS = {
     "item.therift.reef_fragment": ("Reef Fragment",) * 2,
     "item.therift.carapace_plate": ("Carapace Plate",) * 2,
@@ -480,7 +480,7 @@ TEXTS = {
     "message.therift.flood_clock": ("Crue : %s s", "Flood: %s s"),
     "message.therift.guardians_locked": ("Quatre alcôves, quatre sceaux : %s sur 4", "Four alcoves, four seals: %s of 4"),
     "message.therift.shell_closed": ("Ce coquillage est refermé pour quelques jours", "This shell is closed for a few days"),
-    # voix du boss final, premiere victoire sur l'Ermite (ebauche, a relire par Luc)
+    # voice of the final boss, first victory over the Hermit (draft, to be proofread by Luc)
     "voice.therift.boss_reef_1": ("Alors le vieil ermite a fini par lâcher sa coquille.", "So the old hermit has finally let go of its shell."),
     "voice.therift.boss_reef_2": ("Je lui avais laissé un lac entier. Il ne lui restait que ça de sa mer.", "I had left it a whole lake. It was all that remained of its sea."),
     "voice.therift.boss_reef_3": ("La forêt est à toi, maintenant. Elle est moins patiente que lui.", "The forest is yours now. It is less patient than he was."),
@@ -498,6 +498,6 @@ def lang():
 
 if __name__ == "__main__":
     textures(); blocks(); tags(); lang()
-    if "blocks" not in sys.argv[1:]:  # "python tools/make_reef_dungeon.py blocks" : seulement les blocs, sans les objets, le butin ni les sons
+    if "blocks" not in sys.argv[1:]:  # "python tools/make_reef_dungeon.py blocks": only the blocks, without the items, the loot or the sounds
         item_textures(); items(); tables(); bars(); sounds()
     print(len(NAMES), "blocs,", len(TEXTS), "textes")

@@ -16,8 +16,8 @@ import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Passage d'une entite isolee (hors vaisseau) par une faille de depart ouverte : elle ressort au-dessus de l'ancre
- * visee, au meme endroit du plan de la faille, avec sa vitesse. Meme dimension ou non.
+ * Passage of a lone entity (outside a ship) through an open departure rift: it comes out above the target anchor, at
+ * the same place in the plane of the rift, with its speed. Same dimension or not.
  */
 public final class EntityTransit {
 
@@ -25,8 +25,8 @@ public final class EntityTransit {
     }
 
     /**
-     * @param offset ecart au centre de la faille, dans son plan
-     * @param side   sens de traversee le long de la normale (signe)
+     * @param offset offset from the centre of the rift, in its plane
+     * @param side   direction of crossing along the normal (sign)
      */
     static void send(ServerLevel from, Entity entity, RiftEntity rift, Vec3 offset, double side) {
         final MinecraftServer server = from.getServer();
@@ -44,7 +44,7 @@ public final class EntityTransit {
 
         from.sendParticles(ParticleTypes.REVERSE_PORTAL, entity.getX(), entity.getY() + entity.getBbHeight() / 2,
                 entity.getZ(), 20, 0.3, 0.3, 0.3, 0.05);
-        // Joueur qui traverse a pied (ou monte) : vortex au lieu de l'ecran de chargement.
+        // Player going through on foot (or riding): vortex instead of the loading screen.
         final int distance = (int) entity.position().distanceTo(dest);
         if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
             fr.luc.therift.navigation.jump.Passage.announce(player, distance, target != from);

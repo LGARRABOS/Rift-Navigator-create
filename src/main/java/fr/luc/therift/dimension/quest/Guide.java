@@ -18,17 +18,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Prochaine etape de l'aventure pour un joueur (29 decembre 2026) : temple, forge, donjon des recifs, donjon de la foret. La
- * {@link RiftCompassItem boussole} la montre. <b>Chaque nouveau donjon s'ajoute a {@link #next}</b>, a la suite.
+ * Next step of the adventure for a player (29 December 2026): temple, forge, reef dungeon, forest dungeon. The {@link
+ * RiftCompassItem compass} shows it. <b>Each new dungeon is added to {@link #next}</b>, in sequence.
  */
 public final class Guide {
-    /** Cases de {@link GiantIslands} fouillees autour du joueur : 8 000 blocs, la plus lointaine mesuree sur 3 000 graines etant a 6 600. */
+    /** {@link GiantIslands} cells searched around the player: 8,000 blocks, the farthest measured over 3,000 seeds being at 6,600. */
     private static final int REACH = 4;
 
     private Guide() {
     }
 
-    /** Etape suivante, ou {@code null} : tout est fait, ou le joueur n'est pas dans The Rift. */
+    /** Next step, or {@code null}: everything is done, or the player is not in The Rift. */
     @Nullable
     public static CompassGoal next(ServerPlayer player) {
         final ServerLevel level = player.serverLevel();
@@ -78,7 +78,7 @@ public final class Guide {
         return best;
     }
 
-    /** Distance a plat, en blocs. */
+    /** Flat distance, in blocks. */
     static double flat(ServerPlayer player, BlockPos at) {
         return Math.hypot(player.getX() - at.getX() - 0.5, player.getZ() - at.getZ() - 0.5);
     }

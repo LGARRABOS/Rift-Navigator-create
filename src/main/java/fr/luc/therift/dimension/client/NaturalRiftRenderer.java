@@ -18,7 +18,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Rendu des failles naturelles, de detresse et du sommet du temple : dessin commun ({@link RiftMesh}), sans Veil. */
+/** Rendering of natural, distress and temple summit rifts: shared drawing ({@link RiftMesh}), without Veil. */
 public class NaturalRiftRenderer<T extends Entity & RiftView> extends EntityRenderer<T> {
 
     @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
@@ -33,9 +33,9 @@ public class NaturalRiftRenderer<T extends Entity & RiftView> extends EntityRend
         }
     }
 
-    /** Couleur unie, sans texture ni eclairage, visible des deux cotes. */
+    /** Flat colour, without texture or lighting, visible from both sides. */
     private static final class Types extends RenderType {
-        /** Bords en addition : lueur simple, a la place de celle de Veil. */
+        /** Additive edges: a simple glow, in place of Veil's. */
         static final RenderType BLOOM = type("therift_natural_bloom", LIGHTNING_TRANSPARENCY);
 
         private Types(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort,

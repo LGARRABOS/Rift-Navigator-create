@@ -1,126 +1,126 @@
-# The Rift — plan sonore
+# The Rift — sound plan
 
-[← Sommaire](README.md)
+[← Contents](README.md)
 
-> **État : lot 1 fait, lots 2 à 4 en partie faits.** Copie du 27 décembre 2026.
+> **State: batch 1 done, batches 2 to 4 partly done.** Copy of 27 December 2026.
 >
-> La section « État actuel » date d'avant les sons : elle est dépassée. Aujourd'hui :
+> The section "Current state" dates from before the sounds: it is outdated. Today:
 >
-> - **Dans le mod** : les 23 sons de navigation, les cris des neuf créatures paisibles, les sons du Gardien sylvestre, du golem d'écorce et du donjon de la forêt, la voix du boss final. Liste dans [Planches sonores](03-planches-sonores.md).
-> - **Musiques dans le mod** (Scott Buckley, CC BY 4.0) : abîme, île de crash, récifs et îles ordinaires, combat du Gardien. Ce combat utilise « Juggernaut », et non « Balefire » comme proposé dans le tableau.
-> - **Pas encore faits** : ambiances de fond des biomes, sons propres aux tempêtes, aux machines et aux blocs à mécanique, musiques de la forêt et des cristaux, cris des créatures hostiles ordinaires, sons des autres boss.
-> - Les cris viennent finalement de la synthèse, pas de banques de sons.
+> - **In the mod**: the 23 navigation sounds, the cries of the nine peaceful creatures, the sounds of the Sylvan Guardian, the bark golem and the forest dungeon, the final boss's voice. List in [Sound sheets](03-planches-sonores.md).
+> - **Music in the mod** (Scott Buckley, CC BY 4.0): abyss, crash island, reefs and ordinary islands, fight against the Guardian. This fight uses "Juggernaut", and not "Balefire" as proposed in the table.
+> - **Not done yet**: background ambiences of the biomes, sounds specific to the storms, the machines and the blocks with a mechanic, music of the forest and the crystals, cries of the ordinary hostile creatures, sounds of the other bosses.
+> - The cries finally come from synthesis, not from sound banks.
 
-21 déc. 2026 · Luc
+21 Dec. 2026 · Luc
 
-## État actuel
+## Current state
 
-Le mod n’a aucun son à lui : pas de `sounds.json`, pas de fichier `.ogg`, pas de `SoundEvent` enregistré. Les 16 sons joués dans le code sont des sons de Minecraft mis en attendant (balise, ancre de réapparition, bloc musical, téléportation de l’enderman). Les blocs utilisent des `SoundType` vanilla (ardoise, améthyste, bois, laine…), ce qui convient pour la plupart. Le seul son d’ambiance de la dimension est `minecraft:ambient.cave`, et elle n’a pas de musique.
+The mod has no sound of its own: no `sounds.json`, no `.ogg` file, no registered `SoundEvent`. The 16 sounds played in the code are Minecraft sounds used in the meantime (beacon, respawn anchor, note block, enderman teleport). The blocks use vanilla `SoundType`s (deepslate, amethyst, wood, wool…), which suits most of them. The only ambient sound of the dimension is `minecraft:ambient.cave`, and it has no music.
 
-## Sons de la navigation
+## Navigation sounds
 
-La navigation demande 23 sons, dont 15 remplacent un son vanilla provisoire. Ils sont branchés dans le mod depuis le 21 décembre 2026 (accord de Luc), compilés et vérifiés au serveur, pas encore écoutés en jeu ; [planche d’écoute](03-planches-sonores.md).
+The navigation needs 23 sounds, 15 of which replace a provisional vanilla sound. They have been plugged into the mod since 21 December 2026 (Luc's agreement), compiled and checked on the server, not listened to in game yet; [listening sheet](03-planches-sonores.md).
 
-| Son | Moment | Remplace | Caractère voulu |
+| Sound | Moment | Replaces | Wanted character |
 | --- | --- | --- | --- |
-| `generator.charge_start` | Début de la charge | balise (activation) | déclic mécanique puis montée électrique |
-| `generator.charge_loop` | Pendant la charge, en boucle | (rien) | bourdonnement qui monte avec la charge |
-| `generator.charge_ready` | Charge pleine | (rien) | accord clair et bref |
-| `jump.countdown` | 10 dernières secondes | bloc musical (bit) | bip d’alarme de bord, deux tons |
-| `rift.open` | Ouverture de la faille de départ | apparition du portail de l’End | déchirure grave qui s’ouvre d’un coup |
-| `rift.ambient` | Faille ouverte, chaque seconde | ancre de réapparition (ambiance) | grondement qui grince, en boucle |
-| `rift.close` | Fermeture de la faille | (rien) | aspiration puis claquement sourd |
-| `jump.depart` | Saut, cellules vidées | ancre de réapparition (vidée) | aspiration descendante |
-| `jump.arrive` | Sortie au-dessus de l’ancre | ancre de réapparition (point fixé) | souffle et grondement qui s’éteint |
-| `arrival.siren` | Alerte d’arrivée, à 96 blocs | bloc musical (didgeridoo) | sirène lointaine qui monte avec la charge |
-| `arrival.bell` | Alerte d’arrivée | bloc musical (cloche) | cloche de port, métallique |
-| `rift.tear` | Mort d’un passager debout | téléportation de l’enderman | déchirure brève et violente |
-| `rift.transit` | Voyageur isolé qui traverse | téléportation de l’enderman | souffle rapide |
-| `passage.vortex` | Vortex à l’écran (client) | voyage par portail | tunnel de vent, éclairs lointains |
-| `rift.warning` | « Asseyez-vous » près de la faille | bloc musical (bit) | bip court, plus aigu que le compte à rebours |
-| `emitter.beam` | Rayon de l’émetteur, en boucle | (rien) | sifflement cristallin qui monte |
-| `console.learn` | Clé apprise par la console | améthyste (résonance) | carillon de confirmation |
-| `anchor.engrave` | Clé gravée sur l’ancre | table de forgeron | gravure métallique + tintement |
-| `anchor.scan` | Scan avant la pose | balise (ambiance) | balayage de sonar |
-| `connector.extend` / `connector.dock` | Bras du connecteur, amarrage | (rien) | vérin puis verrou |
-| `charger.work` | Chargeur de cellules, en boucle | (rien) | grésillement électrique |
-| `flywheel.spin` | Palier de volant, en boucle | (rien) | ronronnement grave qui suit la vitesse |
+| `generator.charge_start` | Start of the charge | beacon (activation) | mechanical click then electric rise |
+| `generator.charge_loop` | During the charge, looping | (nothing) | hum that rises with the charge |
+| `generator.charge_ready` | Charge full | (nothing) | clear and short chord |
+| `jump.countdown` | Last 10 seconds | note block (bit) | on-board alarm beep, two tones |
+| `rift.open` | Opening of the departure rift | End portal spawn | deep tear that opens all at once |
+| `rift.ambient` | Open rift, every second | respawn anchor (ambient) | creaking rumble, looping |
+| `rift.close` | Closing of the rift | (nothing) | suction then muffled snap |
+| `jump.depart` | Jump, cells emptied | respawn anchor (depleted) | descending suction |
+| `jump.arrive` | Exit above the anchor | respawn anchor (point set) | gust and rumble that dies away |
+| `arrival.siren` | Arrival alert, at 96 blocks | note block (didgeridoo) | distant siren that rises with the charge |
+| `arrival.bell` | Arrival alert | note block (bell) | harbour bell, metallic |
+| `rift.tear` | Death of a standing passenger | enderman teleport | short and violent tear |
+| `rift.transit` | Lone traveller crossing | enderman teleport | quick gust |
+| `passage.vortex` | Vortex on screen (client) | portal travel | wind tunnel, distant lightning |
+| `rift.warning` | "Sit down" near the rift | note block (bit) | short beep, higher than the countdown |
+| `emitter.beam` | Beam of the emitter, looping | (nothing) | crystalline whistle that rises |
+| `console.learn` | Key learned by the console | amethyst (resonance) | confirmation chime |
+| `anchor.engrave` | Key engraved on the anchor | smithing table | metallic engraving + tinkle |
+| `anchor.scan` | Scan before placing | beacon (ambient) | sonar sweep |
+| `connector.extend` / `connector.dock` | Arm of the connector, docking | (nothing) | piston then lock |
+| `charger.work` | Cell charger, looping | (nothing) | electric crackle |
+| `flywheel.spin` | Flywheel bearing, looping | (nothing) | deep purr that follows the speed |
 
-Les blocs (générateur, console, émetteur, ancres) gardent leurs `SoundType` vanilla pour la pose et la casse.
+The blocks (generator, console, emitter, anchors) keep their vanilla `SoundType`s for placing and breaking.
 
-## Sons de la dimension
+## Sounds of the dimension
 
-La dimension demande environ 120 sons, dont les trois quarts pour les créatures. Une grande partie dépend d’étapes pas encore faites (IA des créatures, machines, donjons) : on les fait avec ces étapes.
+The dimension needs about 120 sounds, three quarters of them for the creatures. A large part depends on steps not done yet (AI of the creatures, machines, dungeons): they are made along with these steps.
 
-| Famille | Sons | Nombre | Quand |
+| Family | Sounds | Number | When |
 | --- | --- | --- | --- |
-| Ambiance des biomes | boucle de fond, sons d’ajout aléatoires et son d’humeur par biome (île de crash, récifs, forêt pétrifiée, champs de cristaux, abîme) | 15 | maintenant (6a faite) |
-| Pulsation | entrée et sortie de la phase sombre de `RiftPulse`, entendues partout dans la dimension | 2 | maintenant |
-| Musique | 3 à 4 morceaux d’ambiance lents, joués par biome (`music` des biomes) | 4 | maintenant ou 6e |
-| Blocs à mécanique | rebond sur `rift_cloud`, envol du cristal flottant, pulsation du champignon, ronron du `drift_core` | 5 | maintenant |
-| Porte de faille | activation, voile en boucle, traversée | 3 | 6g |
-| Objets | planeur (vent en boucle), grappin (tir, accroche, rappel), balise de détresse, boussole | 7 | 6b, 6f, 6g |
-| Naufrage | chute du vaisseau, impact, craquements | 3 | 6b |
-| Machines Rift Create | broyeur, presse, mélangeur, foreuse, condensateur, conduits, batterie | 10 | 6c, 6d |
-| Donjons | mécanisme réparé et alimenté, porte finale, générateur de créatures | 4 | 6f |
-| Créatures | 18 créatures (19 avec la selle) : ambiance, coup, mort, pas ; attaques et cris pour les hostiles et les boss | 60 à 70 | 6e, 6f |
+| Ambience of the biomes | background loop, random additional sounds and mood sound per biome (crash island, reefs, petrified forest, crystal fields, abyss) | 15 | now (6a done) |
+| Pulsation | start and end of the dark phase of `RiftPulse`, heard everywhere in the dimension | 2 | now |
+| Music | 3 to 4 slow ambient tracks, played per biome (`music` of the biomes) | 4 | now or 6e |
+| Blocks with a mechanic | bounce on `rift_cloud`, floating crystal flying off, pulsation of the mushroom, purr of the `drift_core` | 5 | now |
+| Rift gate | activation, looping veil, crossing | 3 | 6g |
+| Items | glider (looping wind), grapple (shot, hooking, recall), distress beacon, compass | 7 | 6b, 6f, 6g |
+| Shipwreck | fall of the ship, impact, cracking | 3 | 6b |
+| Rift Create machines | crusher, press, mixer, drill, condenser, conduits, battery | 10 | 6c, 6d |
+| Dungeons | mechanism repaired and powered, final door, creature generator | 4 | 6f |
+| Creatures | 18 creatures (19 with the saddle): ambient, hurt, death, steps; attacks and cries for the hostiles and the bosses | 60 to 70 | 6e, 6f |
 
-Terrain, bois, cristaux, minerais, flore et déco gardent leurs `SoundType` vanilla, bien choisis. L’eau de faille garde les sons du seau.
+Terrain, woods, crystals, ores, flora and deco keep their vanilla `SoundType`s, well chosen. Rift water keeps the bucket sounds.
 
-## Musique d’ambiance libre
+## Free ambient music
 
-La musique viendra de morceaux libres (décision de Luc du 21 décembre 2026), seulement sous CC0 ou CC BY : on peut les mettre dans le jar et le publier sur CurseForge. Pistes trouvées, à écouter par Luc :
+The music will come from free tracks (Luc's decision of 21 December 2026), only under CC0 or CC BY: they can be put into the jar and published on CurseForge. Tracks found, for Luc to listen to:
 
-| Morceau | Auteur | Licence | Caractère | Biome proposé |
+| Track | Author | Licence | Character | Proposed biome |
 | --- | --- | --- | --- | --- |
-| [The Spaces Between](https://www.scottbuckley.com.au/library/the-spaces-between) | Scott Buckley | CC BY 4.0 | cordes et nappes lentes, violoncelle seul, « fond étoilé » | île de crash |
-| [Aurora](https://www.scottbuckley.com.au/library/aurora) | Scott Buckley | CC BY 4.0 | nappes chaudes et cordes, lent, ambiance scintillante après 5 min | récifs de faille |
-| [The Budding of Consciousness](https://opengameart.org/content/the-budding-of-consciousness-%E2%80%93-cc0-ambient-minimalist-theme-yoiyami-blue-series-%E2%80%93-no4) | Yoiyami | CC0 | minimaliste, serein, un peu mystique | champs de cristaux |
-| [Outer Space Loop](https://opengameart.org/content/outer-space-loop) | wipics | CC0 | nappes de synthé calmes, boucle | forêt pétrifiée |
-| [Ambient/loading screen pack](https://opengameart.org/content/ambientloading-screen-game-music-pack) (3 morceaux) | SpringySpringo | CC0 ou CC BY | ambiance de fond | à trier |
-| [Only In The Milky Way](https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-1) (7 morceaux) | HoliznaCC0 | CC0 | électronique spatiale, plutôt lo-fi | à trier |
-| [Public Domain VGM](https://iamoneabe.itch.io/public-domain-vgm) (environ 80 morceaux) | iamoneabe | CC0 | musique de jeu variée | à trier |
+| [The Spaces Between](https://www.scottbuckley.com.au/library/the-spaces-between) | Scott Buckley | CC BY 4.0 | slow strings and pads, solo cello, "starry background" | crash island |
+| [Aurora](https://www.scottbuckley.com.au/library/aurora) | Scott Buckley | CC BY 4.0 | warm pads and strings, slow, sparkling ambience after 5 min | rift reefs |
+| [The Budding of Consciousness](https://opengameart.org/content/the-budding-of-consciousness-%E2%80%93-cc0-ambient-minimalist-theme-yoiyami-blue-series-%E2%80%93-no4) | Yoiyami | CC0 | minimalist, serene, slightly mystical | crystal fields |
+| [Outer Space Loop](https://opengameart.org/content/outer-space-loop) | wipics | CC0 | calm synth pads, loop | petrified forest |
+| [Ambient/loading screen pack](https://opengameart.org/content/ambientloading-screen-game-music-pack) (3 tracks) | SpringySpringo | CC0 or CC BY | background ambience | to sort |
+| [Only In The Milky Way](https://freemusicarchive.org/music/holiznacc0/only-in-the-milky-way-part-1) (7 tracks) | HoliznaCC0 | CC0 | space electronica, rather lo-fi | to sort |
+| [Public Domain VGM](https://iamoneabe.itch.io/public-domain-vgm) (about 80 tracks) | iamoneabe | CC0 | varied game music | to sort |
 
-Pour l’abîme, voir la section suivante. Luc a retenu Scott Buckley le 21 décembre 2026 (qualité orchestrale) ; il demande un crédit : « ‘Titre’ by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au », à mettre dans un `CREDITS.md`, la description CurseForge et le `neoforge.mods.toml`.
+For the abyss, see the next section. Luc chose Scott Buckley on 21 December 2026 (orchestral quality); he asks for a credit: "'Title' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au", to put in a `CREDITS.md`, the CurseForge description and the `neoforge.mods.toml`.
 
-- **Écartés** : Pixabay (sa licence interdit de redistribuer les fichiers seuls, ce que fait un jar), toute licence NC ou ND (les gains de CurseForge rendent l’usage commercial), Kevin MacLeod (CC BY mais très entendu et réclamé par Content ID sur YouTube).
-- **Intégration** : musique en stéréo, `"stream": true` dans `sounds.json`, jouée par le champ `music` de chaque biome (délai de 10 à 20 minutes entre deux morceaux, comme le vanilla). Vorbis qualité 3 : environ 1 Mo par minute, donc 15 à 25 Mo de plus dans le jar pour 4 morceaux.
-- **Téléchargement** : ces sites sont bloqués depuis ma machine ; Luc télécharge les morceaux choisis (ou je passe par le navigateur de son PC), je les convertis et les branche.
+- **Ruled out**: Pixabay (its licence forbids redistributing the files alone, which a jar does), any NC or ND licence (CurseForge earnings make the use commercial), Kevin MacLeod (CC BY but heard everywhere and claimed by Content ID on YouTube).
+- **Integration**: music in stereo, `"stream": true` in `sounds.json`, played by the `music` field of each biome (10 to 20 minutes between two tracks, like vanilla). Vorbis quality 3: about 1 MB per minute, so 15 to 25 MB more in the jar for 4 tracks.
+- **Download**: these sites are blocked from my machine; Luc downloads the chosen tracks (or I go through the browser of their PC), I convert them and plug them in.
 
-### Abîme et boss
+### Abyss and bosses
 
-Tous ces morceaux sont de Scott Buckley (CC BY 4.0), sauf les deux derniers. Ses conditions ([Using This Music](https://scottbuckley.com.au/library/using-this-music)) interdisent de revendre la musique seule, de la remettre sur une plateforme de streaming et de la déclarer à Content ID ; elles demandent qu’elle accompagne une autre œuvre, ce que fait un mod. Elles ne parlent pas des jeux : un mail de confirmation à l’auteur avant la publication serait prudent.
+All these tracks are by Scott Buckley (CC BY 4.0), except the last two. His conditions ([Using This Music](https://scottbuckley.com.au/library/using-this-music)) forbid reselling the music alone, putting it back on a streaming platform and declaring it to Content ID; they ask that it accompany another work, which a mod does. They do not mention games: a confirmation email to the author before the publication would be prudent.
 
-| Usage | Morceau | Caractère | Remarque |
+| Use | Track | Character | Remark |
 | --- | --- | --- | --- |
-| Abîme (choix 1) | [Katabasis I](https://www.scottbuckley.com.au/library/katabasis-i/) | cordes graves lentes, sombre et texturé | « katabasis » = descente aux enfers |
-| Abîme (choix 2) | [The Old Ones](https://www.scottbuckley.com.au/library/the-old-ones/) | ambiance étrange, cordes abstraites et synthés | science-fiction, Lovecraft |
-| Abîme (choix 3) | [Descent](https://www.scottbuckley.com.au/library/descent/) | sombre, inquiétant, voix et flûte traitées |  |
-| Gardien sylvestre (boss de la forêt) | [Balefire](https://www.scottbuckley.com.au/library/balefire/) | folk gothique qui monte jusqu’au chaos | sonorités boisées |
-| Reine des éclats (boss du cristal) | [Eyes In The Void](https://www.scottbuckley.com.au/library/eyes-in-the-void/) | orchestre chaotique qui devient une marche gothique |  |
-| Créature de la faille (boss final) | [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/) | cordes, cuivres et percussions implacables | autre choix : [March of Midnight](https://www.scottbuckley.com.au/library/march-of-midnight/) |
-| Victoire, sortie d’un donjon | [Terminus](https://www.scottbuckley.com.au/library/terminus) | action héroïque, orchestre et chœur |  |
-| Autre boss (CC0) | [Dramatic Boss Encounter](https://opengameart.org/content/dramatic-boss-encounter) (cynicmusic) | percussions et violon, épique | sans crédit |
-| Autre boss (CC BY 3.0) | [Colossal Boss Battle Theme](https://opengameart.org/content/colossal-boss-battle-theme) (Matthew Pablo) | chœur, tambours, orchestre ; version en boucle |  |
+| Abyss (choice 1) | [Katabasis I](https://www.scottbuckley.com.au/library/katabasis-i/) | slow low strings, dark and textured | "katabasis" = descent into the underworld |
+| Abyss (choice 2) | [The Old Ones](https://www.scottbuckley.com.au/library/the-old-ones/) | strange ambience, abstract strings and synths | science fiction, Lovecraft |
+| Abyss (choice 3) | [Descent](https://www.scottbuckley.com.au/library/descent/) | dark, unsettling, processed voice and flute |  |
+| Sylvan Guardian (forest boss) | [Balefire](https://www.scottbuckley.com.au/library/balefire/) | gothic folk that rises to chaos | woody tones |
+| Shard Queen (crystal boss) | [Eyes In The Void](https://www.scottbuckley.com.au/library/eyes-in-the-void/) | chaotic orchestra that becomes a gothic march |  |
+| Rift Creature (final boss) | [Juggernaut](https://www.scottbuckley.com.au/library/juggernaut/) | relentless strings, brass and percussion | other choice: [March of Midnight](https://www.scottbuckley.com.au/library/march-of-midnight/) |
+| Victory, leaving a dungeon | [Terminus](https://www.scottbuckley.com.au/library/terminus) | heroic action, orchestra and choir |  |
+| Other boss (CC0) | [Dramatic Boss Encounter](https://opengameart.org/content/dramatic-boss-encounter) (cynicmusic) | percussion and violin, epic | no credit |
+| Other boss (CC BY 3.0) | [Colossal Boss Battle Theme](https://opengameart.org/content/colossal-boss-battle-theme) (Matthew Pablo) | choir, drums, orchestra; looping version |  |
 
-En jeu, la musique de boss se lance par `SelectMusicEvent` de NeoForge (côté client) tant que la barre de vie du boss est affichée, à la place de la musique du biome, puis s’arrête en fondu à sa mort. À faire avec les boss (étape 6f).
+In game, the boss music is started by NeoForge's `SelectMusicEvent` (client side) as long as the boss's health bar is shown, in place of the biome's music, then fades out at its death. To be done with the bosses (step 6f).
 
 ## Technique
 
-Les sons suivent la règle des deux parties : chaque partie a son registre et ses fichiers, dans le même espace de noms `therift`.
+The sounds follow the rule of the two parts: each part has its registry and its files, in the same namespace `therift`.
 
-- **Registres** : `navigation/content/RiftSounds` et `dimension/content/SoundContent`, un `DeferredRegister<SoundEvent>` chacun (`SoundEvent.createVariableRangeEvent`). Le code remplace les `SoundEvents.*` vanilla par ces sons.
-- **Ressources** : `assets/therift/sounds.json` (plusieurs variantes par son, tirées au hasard), fichiers `assets/therift/sounds/<partie>/<son>.ogg`, sous-titres `subtitles.therift.*` en français et en anglais.
-- **Format** : Ogg Vorbis 44,1 kHz. Mono pour tout son placé dans le monde (sinon Minecraft ne le spatialise pas), stéréo seulement pour le vortex et la musique.
-- **Boucles** : charge, faille ouverte, rayon, chargeur et volant passent par une `AbstractTickableSoundInstance` côté client, qui suit la position, le volume et la hauteur (charge, vitesse du réseau). Classe commune : `client/LoopSounds`.
-- **Génération** : `tools/make_sounds.py` fabrique tous les sons par synthèse (numpy, encodage par ffmpeg), comme les textures sont faites par script : modifier le script puis le relancer. Une planche sonore (page web) permet d’écouter chaque son et ses variantes avant de les mettre dans le mod.
-- **Licence** : sons faits par synthèse, sauf la musique et plus tard les cris des créatures, pris dans des banques CC0 ou CC BY et retravaillés (décision de Luc du 21 décembre 2026) ; chaque fichier venu d’ailleurs est noté avec sa source dans `CREDITS.md`. Aucun son copié de Minecraft, de Create ou d’un autre mod.
+- **Registries**: `navigation/content/RiftSounds` and `dimension/content/SoundContent`, one `DeferredRegister<SoundEvent>` each (`SoundEvent.createVariableRangeEvent`). The code replaces the vanilla `SoundEvents.*` with these sounds.
+- **Resources**: `assets/therift/sounds.json` (several variants per sound, drawn at random), files `assets/therift/sounds/<part>/<sound>.ogg`, subtitles `subtitles.therift.*` in French and English.
+- **Format**: Ogg Vorbis 44.1 kHz. Mono for any sound placed in the world (otherwise Minecraft does not spatialize it), stereo only for the vortex and the music.
+- **Loops**: charge, open rift, beam, charger and flywheel go through an `AbstractTickableSoundInstance` on the client side, which follows the position, the volume and the pitch (charge, speed of the network). Shared class: `client/LoopSounds`.
+- **Generation**: `tools/make_sounds.py` makes all the sounds by synthesis (numpy, encoding by ffmpeg), just as the textures are made by script: edit the script then run it again. A sound sheet (web page) lets you listen to each sound and its variants before putting them into the mod.
+- **Licence**: sounds made by synthesis, except the music and later the cries of the creatures, taken from CC0 or CC BY banks and reworked (Luc's decision of 21 December 2026); each file coming from elsewhere is noted with its source in `CREDITS.md`. No sound copied from Minecraft, Create or another mod.
 
-## Ordre de travail
+## Order of work
 
-Chaque lot passe par une planche sonore validée par Luc avant d’entrer dans le mod.
+Each batch goes through a sound sheet approved by Luc before entering the mod.
 
-1. **Lot 1, navigation** : les 23 sons du saut, de la faille, de l’alerte, des ancres et des machines, plus les boucles côté client.
-2. **Lot 2, ambiance de la dimension** : ambiances des 5 biomes, pulsation, blocs à mécanique.
-3. **Lot 3, musique** : 3 à 4 morceaux d’ambiance.
-4. **Lots suivants** : avec chaque étape du jalon 6 (naufrage, machines, créatures, donjons, porte de faille), leurs sons en même temps que le code.
+1. **Batch 1, navigation**: the 23 sounds of the jump, the rift, the alert, the anchors and the machines, plus the loops on the client side.
+2. **Batch 2, ambience of the dimension**: ambiences of the 5 biomes, pulsation, blocks with a mechanic.
+3. **Batch 3, music**: 3 to 4 ambient tracks.
+4. **Next batches**: with each step of milestone 6 (shipwreck, machines, creatures, dungeons, rift gate), their sounds along with the code.

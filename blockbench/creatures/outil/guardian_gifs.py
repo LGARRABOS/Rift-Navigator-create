@@ -1,10 +1,10 @@
-"""GIF animés des gestes du premier Gardien sylvestre, avec leurs effets (demande de Luc, 26 décembre 2026).
+"""Animated GIFs of the gestures of the first Sylvan Guardian, with their effects (asked by Luc, 26 December 2026).
 
-    python3 guardian_gifs.py <dossier de sortie> [nom ...]      (noms : rocher eclats souffle charge enracine)
+    python3 guardian_gifs.py <output folder> [name ...]      (names: rocher eclats souffle charge enracine)
 
-10 images par seconde, même caméra pour toute une animation (huit repères invisibles aux coins de la scène fixent le
-cadrage), effets placés comme sur les planches de guardian_fx.py. Interpolation linéaire entre les images clés
-(Blockbench lisse les boucles en catmull-rom : en jeu, rooted est un peu plus doux).
+10 frames per second, same camera for a whole animation (eight invisible markers at the corners of the scene fix the
+framing), effects placed as on the sheets of guardian_fx.py. Linear interpolation between keyframes
+(Blockbench smooths the loops with catmull-rom: in game, rooted is a little softer).
 """
 import math, os, random, sys
 from multiprocessing import Pool
@@ -32,7 +32,7 @@ def markers(box):
     return m
 
 
-# --------------------------------------------------------------------------- effets en temps continu
+# --------------------------------------------------------------------------- effects in continuous time
 def hurl_fx(g, t):
     fx = F.FX(); refs = []
     l, r = F.fist_world(g, "left"), F.fist_world(g, "right")
@@ -48,7 +48,7 @@ def hurl_fx(g, t):
         F.puff(fx, (0, 2, -56), int(8 * k) + 1, 14, rng, rise=(t - 0.38) * 20)
         F.chips(fx, (0, 6 + (t - 0.38) * 40, -56), int(8 * k) + 1, 16, rng)
     if t >= 0.4:
-        for k in range(6):   # trou laissé dans le sol
+        for k in range(6):   # hole left in the ground
             fx.box(((k - 3) * 5, 0.5, -56 + (k % 2) * 4), (4, 2, 4), F.SD)
     if t > 1.1:
         u = min(1.0, (t - 1.1) / 1.2)
@@ -61,7 +61,7 @@ def hurl_fx(g, t):
                 cc = p0 + (p1 - p0) * q + np.array([0, 60 * 4 * q * (1 - q) * 0.6, 0])
                 fx.box(cc, (3, 3, 3), (156, 122, 196) if k % 2 else (112, 88, 72))
         else:
-            for k, a in enumerate(range(0, 360, 40)):   # éclats du rocher brisé
+            for k, a in enumerate(range(0, 360, 40)):   # shards of the broken boulder
                 s = 8 + (t - 2.3) * 60
                 fx.box((s * math.cos(math.radians(a)), 3 + (k % 3) * 2, -150 + s * math.sin(math.radians(a))), (5, 4, 5), F.S2)
             F.puff(fx, (0, 1, -150), 12, 22, rng, rise=(t - 2.3) * 20)
@@ -103,7 +103,7 @@ def souffle_fx(g, t):
     rng = random.Random(int(t * FPS))
     if t < 5.5:
         r3 = random.Random(11)
-        for k in range(int(4 + min(t, 5) * 3)):   # lumière aspirée vers le cœur
+        for k in range(int(4 + min(t, 5) * 3)):   # light drawn towards the heart
             ang, el, ph = r3.uniform(0, 6.283), r3.uniform(-0.8, 1.1), r3.random()
             u = (t * (0.6 + 0.25 * min(t, 5) / 5) + ph) % 1.0
             rad = 70 * (1 - u) + 4
@@ -114,7 +114,7 @@ def souffle_fx(g, t):
             fx.box((h[0] + rng.uniform(-10, 10), h[1] + rng.uniform(-16, 4), h[2] - rng.uniform(1, 8)), (2, 3, 2), F.PINKW, glow=True)
         if t > 2:
             F.chips(fx, (h[0], h[1] - 12, h[2] - 4), int(t - 1), 14, rng)
-        if t > 4.5:   # le cœur perce l'écorce
+        if t > 4.5:   # the heart pierces the bark
             fx.box((h[0], h[1], h[2] - 3), (3, 3, 1), F.PINKW, glow=True)
     else:
         u = t - 5.5
@@ -164,7 +164,7 @@ def rooted_fx(g, t):
     return [fx.done()]
 
 
-# --------------------------------------------------------------------------- scènes
+# --------------------------------------------------------------------------- scenes
 def scene(name):
     A = M.new_anims()
     OLD = G.anim_defs()
@@ -231,7 +231,7 @@ def make(name, outdir, pool):
     n = int(round(sc["length"] * FPS))
     frames = dict(pool.map(frame, [(name, i) for i in range(n)]))
     ims = [frames[i] for i in range(n)]
-    # palette commune : quantification de la première image pleine d'effets, appliquée à toutes
+    # common palette: quantisation of the first frame full of effects, applied to all
     pick = ims[::max(1, n // 12)]
     strip = Image.new("RGB", (pick[0].width, pick[0].height * len(pick)))
     for k, im in enumerate(pick):

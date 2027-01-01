@@ -9,21 +9,21 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Premier passage d'une faille en vaisseau, vu du dehors : la faille se forme, le vaisseau y entre, le vortex coupe la scene. Passagers assis
- * seulement ; ceux qui sont debout gardent leur vue et le temps de s'asseoir.
+ * First passage through a rift by ship, seen from outside: the rift forms, the ship enters it, the vortex cuts the scene. Seated passengers
+ * only; those standing keep their view and the time to sit down.
  */
 public final class CrossingScene {
-    /** La faille n'aspire le vaisseau qu'a ce tick, pour qu'on la voie se former. */
+    /** The rift pulls the ship in only at this tick, so that it is seen forming. */
     private static final int HOLD = 80;
-    /** Assez pour un vaisseau lent ; d'ordinaire le vortex arrive bien avant. */
+    /** Enough for a slow ship; usually the vortex comes well before. */
     private static final int LENGTH = 190;
 
     private CrossingScene() {
     }
 
     /**
-     * @param ship centre du vaisseau
-     * @param half demi-longueur du vaisseau dans le sens de la faille
+     * @param ship centre of the ship
+     * @param half half-length of the ship in the direction of the rift
      */
     public static void play(ServerLevel level, List<ServerPlayer> aboard, RiftEntity rift, Vec3 ship, double half) {
         final List<ServerPlayer> players = aboard.stream().filter(p -> p.isAlive() && !p.isSpectator() && RiftPassengers.isSeated(p)

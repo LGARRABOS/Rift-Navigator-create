@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
- * Parties animees des machines ({@code blockbench/machines/PARTS.md}) : roues du broyeur, tete de la presse, fouet du
- * melangeur, foret, hologramme de l'atelier (visible seulement pendant l'assemblage). Le blockstate dessine le reste.
+ * Animated parts of the machines ({@code blockbench/machines/PARTS.md}): crusher wheels, press head, mixer whisk, drill
+ * bit, workshop hologram (visible only during assembly). The blockstate draws the rest.
  */
 public class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> {
     static final Map<MachineKind, ModelResourceLocation> PARTS = Map.of(
@@ -47,7 +47,7 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> 
         final float spin = machine.spin(partialTick);
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
-        // meme rotation que le blockstate : modele face au nord
+        // same rotation as the blockstate: model facing north
         final Direction facing = machine.getBlockState().getValue(
                 kind == MachineKind.DRILL ? BlockStateProperties.FACING : BlockStateProperties.HORIZONTAL_FACING);
         if (facing.getAxis().isHorizontal()) {
@@ -58,7 +58,7 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBlockEntity> 
         pose.translate(-0.5, -0.5, -0.5);
         switch (kind) {
             case CRUSHER -> {
-                // une roue, modelee au centre du bloc, posee deux fois et tournee a l'envers
+                // one wheel, modelled at the centre of the block, placed twice and turned the other way round
                 pose.pushPose();
                 pose.translate(0, 2 / 16f, -2.5f / 16);
                 turn(pose, Axis.XP, spin * 12, 8, 8, 8);

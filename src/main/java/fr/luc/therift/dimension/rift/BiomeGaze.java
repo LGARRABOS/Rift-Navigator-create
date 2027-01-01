@@ -50,50 +50,59 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * « Le regard » (choix de Luc, 27 decembre 2026) : une ile geante dont le joueur n'a pas encore le droit est gardee par un oeil. Rien
- * ne se voit du dehors ; passe la limite du biome, il nait dans le ciel et s'ouvre, et le joueur a {@link #LEAVE_TICKS} ticks pour repartir, puis une faille le depose sur une
- * autre ile, dehors ({@link #refuge}). Ni degats, ni mort, ni objet perdu. Droit par joueur, donne par la victoire sur un boss
- * ({@link #unlock}) ; les recifs, les iles ordinaires et l'ile de crash sont toujours ouverts.
+ * "The gaze" (Luc's choice, 27 December 2026): a giant island the player is not yet entitled to is guarded by an eye. Nothing shows from outside; once past the
+ * biome boundary, it is born in the sky and opens, and the player has {@link #LEAVE_TICKS} ticks to leave, then a rift sets them down on another island,
+ * outside ({@link #refuge}). No damage, no death, no item lost. Right per player, given by victory over a boss ({@link #unlock}); the reefs, the ordinary
+ * islands and the crash island are always open.
  */
 public final class BiomeGaze {
-    /** Temps pour repartir, et temps passe dehors pour le retrouver en entier. */
+    /** Time to leave, and time spent outside to regain it in full. */
     public static final int LEAVE_TICKS = 200, RECOVER_TICKS = 1200;
-    /** Aussi loin dans l'ile, ou arrive par teleportation, il n'a plus que la fin de ce temps : assez pour voir l'oeil s'ouvrir. */
+    /**
+     * This far into the island, or having arrived by teleportation, they have only the end of that time: enough to see the eye
+     * open.
+     */
     private static final double DEEP = 120, HURRIED = 0.5;
-    /** Valeur d'une ile geante sous laquelle commencent les iles ordinaires ; plus pres, ce sont les ilots de sa propre cote. */
+    /** Value of a giant island below which ordinary islands begin; nearer, these are the islets of its own coast. */
     private static final double OUTER = -0.3;
-    /** Un refuge connu plus loin ne sert que si aucune ile n'est trouvee pres du joueur. */
+    /** A known refuge further away is used only if no island is found near the player. */
     private static final double NEARBY = 700;
-    /** Un deplacement plus long en un tick est une teleportation. */
+    /** A longer move in one tick is a teleportation. */
     private static final double LEAP = 24;
-    /** La place ou deposer le joueur se cherche a cette distance du biome ; pas prete apres ce temps (ms), la colonie. */
+    /**
+     * The place to set the player down is searched for from this distance to the biome; if not ready after this time
+     * (ms), the colony.
+     */
     private static final double PREPARE = 60;
     private static final long PATIENCE = 20_000;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("therift_gaze", java.util.Comparator.comparingLong(ChunkPos::toLong), 60);
     private static final int VORTEX_MS = 1500;
     private static final int PROTECTED_TICKS = 100;
-    /** Apres l'arrivee : grappin refuse (vortex, plus le retard du reseau), puis fin de la surveillance ({@link #guard}). */
+    /** After arrival: grapple refused (vortex, plus network lag), then end of the watch ({@link #guard}). */
     private static final int SETTLE_TICKS = 50, GUARD_TICKS = 100;
-    /** Sol voulu tout autour de la place, et le moins qu'on accepte faute de mieux (vu en jeu : depose a 2 blocs du vide). */
+    /**
+     * Ground wanted all around the spot, and the least accepted for want of better (seen in game: set down 2 blocks from
+     * the void).
+     */
     private static final int MARGIN = 5, EDGE = 2;
-    /** Tombe d'autant sans rien dessous sur cette hauteur : il est dans le vide. */
+    /** Fallen this far with nothing beneath over this height: they are in the void. */
     private static final int FALLEN = 3, VOID_BELOW = 24;
 
     private static final class Watch {
-        /** 0 : tranquille ; 1 : l'oeil rejette le joueur. */
+        /** 0: undisturbed; 1: the eye expels the player. */
         double strain;
         float sent = -1;
         @Nullable Vec3 last;
-        /** Pas d'autre rejet avant ce tick du serveur. */
+        /** No other expulsion before this server tick. */
         int restUntil;
         int toldAt = -1000;
         @Nullable Search search;
-        /** Dernier endroit connu, devenu dangereux. */
+        /** Last known place, now dangerous. */
         @Nullable BlockPos spoiled;
-        /** Ou il vient d'etre depose, et quand (tick du serveur). */
+        /** Where they have just been set down, and when (server tick). */
         @Nullable Vec3 landed;
         int landedAt;
-        /** Heure (ms) depuis laquelle il devrait etre parti, 0 sinon. */
+        /** Time (ms) since which they should have left, 0 otherwise. */
         long waiting;
         List<GazeEyesPayload.Eye> eyes = List.of();
     }
@@ -110,7 +119,7 @@ public final class BiomeGaze {
                 event.setCanceled(true);
             }
         });
-        // coffres, machines, lits ; poser un bloc reste permis : il faut pouvoir repartir
+        // chests, machines, beds; placing a block stays allowed: one must be able to leave
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, (PlayerInteractEvent.RightClickBlock event) -> {
             if (event.getEntity() instanceof ServerPlayer player && player.level().getBlockEntity(event.getPos()) != null
                     && holds(player, Vec3.atCenterOf(event.getPos()))) {
@@ -123,21 +132,21 @@ public final class BiomeGaze {
                 refuseLeap(event, player);
             }
         });
-        // apres RiftDeath
+        // after RiftDeath
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BiomeGaze::onRespawnPosition);
-        // le client a tout oublie
+        // the client has forgotten everything
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> forget(event.getEntity()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> forget(event.getEntity()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> WATCHES.clear());
     }
 
-    // --- droits ------------------------------------------------------------------------------------------------------
+    // --- rights ------------------------------------------------------------------------------------------------------
 
     public static String id(Kind kind) {
         return kind.name().toLowerCase(Locale.ROOT);
     }
 
-    /** Biomes que la config ferme. */
+    /** Biomes closed by the config. */
     public static boolean isGuarded(Kind kind) {
         return kind != Kind.REEFS && DimensionConfig.closedBiomes().contains(id(kind));
     }
@@ -146,12 +155,15 @@ public final class BiomeGaze {
         return !isGuarded(kind) || player.getData(RiftTravel.BIOMES.get()).getBoolean(id(kind));
     }
 
-    /** Ce joueur a gagne l'entree de ce biome, meme si la config le laisse ouvert a tous. */
+    /** This player has earned entry to this biome, even if the config leaves it open to all. */
     public static boolean hasKey(Player player, Kind kind) {
         return player.getData(RiftTravel.BIOMES.get()).getBoolean(id(kind));
     }
 
-    /** Ouvre ce biome a ce joueur, pour toujours. {@code scene} : l'oeil se ferme sous ses yeux des qu'il est tranquille. */
+    /**
+     * Opens this biome to this player, forever. {@code scene}: the eye closes before them as soon as they are
+     * undisturbed.
+     */
     public static void unlock(ServerPlayer player, Kind kind, boolean scene) {
         final CompoundTag tag = player.getData(RiftTravel.BIOMES.get()).copy();
         if (tag.getBoolean(id(kind))) {
@@ -172,7 +184,7 @@ public final class BiomeGaze {
         player.setData(RiftTravel.BIOMES.get(), tag);
     }
 
-    /** Un vaisseau ne saute pas vers une ile fermee a ce joueur (inconnu ou absent : permis, l'oeil jugera ceux qui sont a bord). */
+    /** A ship does not jump to an island closed to this player (unknown or absent: allowed, the eye will judge those aboard). */
     public static boolean refusesJump(ServerLevel to, Vec3 arrival, @Nullable UUID id) {
         final ServerPlayer player = id == null ? null : to.getServer().getPlayerList().getPlayer(id);
         return player != null && RiftWorld.isRift(to) && !spared(player) && depth(player, arrival) > 0;
@@ -182,9 +194,13 @@ public final class BiomeGaze {
         return player.isCreative() || player.isSpectator();
     }
 
-    // --- lieux -------------------------------------------------------------------------------------------------------
+    // --- places
+    // -------------------------------------------------------------------------------------------------------
 
-    /** Blocs parcourus depuis la limite du biome ferme le plus proche (negatif dehors, tres negatif loin de tout). */
+    /**
+     * Blocks covered from the boundary of the nearest closed biome (negative outside, very negative far from
+     * everything).
+     */
     private static double depth(Player player, Vec3 at) {
         double deepest = Double.NEGATIVE_INFINITY;
         for (Island island : around(player, at)) {
@@ -199,7 +215,7 @@ public final class BiomeGaze {
                 || biome.is(RiftWorld.ABYSS) && !isOpen(player, Kind.ABYSS);
     }
 
-    /** L'ile fermee ou se trouve le joueur, ou dont il est a moins de {@code -margin} blocs. */
+    /** The closed island where the player is, or which is less than {@code -margin} blocks away. */
     @Nullable
     private static Island over(Player player, Vec3 at, double margin) {
         for (Island island : around(player, at)) {
@@ -224,12 +240,12 @@ public final class BiomeGaze {
         return closed;
     }
 
-    /** Position dans le monde : un siege ou un coffre de vaisseau est range par Sable tres loin de la. */
+    /** Position in the world: a ship's seat or chest is stored by Sable very far from there. */
     private static Vec3 where(Level level, Vec3 at) {
         return TheRift.worldPosition.apply(level, at);
     }
 
-    // --- le regard ---------------------------------------------------------------------------------------------------
+    // --- the gaze ---------------------------------------------------------------------------------------------------
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !RiftWorld.isRift(player.level()) || !player.isAlive()) {
@@ -242,7 +258,7 @@ public final class BiomeGaze {
             show(player, watch, at);
             playScenes(player);
         }
-        // le jeu brouille un peu le bord des biomes : au contact, c'est le biome sous les pieds qui compte
+        // the game blurs biome edges a little: at the boundary, it is the biome underfoot that counts
         final double measured = depth(player, at);
         final double depth = measured <= 0 && measured > -10 && inClosedBiome(player, at) ? 0.1 : measured;
         final boolean leapt = watch.last == null || watch.last.distanceToSqr(at) > LEAP * LEAP;
@@ -262,7 +278,7 @@ public final class BiomeGaze {
         } else if (now >= watch.restUntil && !RiftVoice.listening(player) && !ForestArena.inFight(player.level(), player.blockPosition())) {
             watch.strain = Math.min(1, Math.max(watch.strain, leapt || depth > DEEP ? HURRIED : 0) + 1.0 / LEAVE_TICKS);
         }
-        // la place ou le deposer se prepare avant meme qu'il entre
+        // the place to set them down is prepared before they even enter
         final Island island = spared(player) || depth < -PREPARE ? null : over(player, at, -PREPARE);
         if (island == null) {
             watch.search = null;
@@ -270,7 +286,7 @@ public final class BiomeGaze {
         } else {
             Vec3 to = refuge(player, watch, at, island);
             if (to != null && watch.strain >= 1 && !sure(player.serverLevel(), to)) {
-                // prete depuis un moment, la place a change
+                // ready for a while, the place has changed
                 if (watch.search != null) {
                     watch.search.result = null;
                 }
@@ -285,7 +301,7 @@ public final class BiomeGaze {
                 if (to == null && (watch.search != null && watch.search.next >= 0 && watch.search.failed() || Util.getMillis() - watch.waiting > PATIENCE)) {
                     to = fallback(player);
                     if (to == null) {
-                        // plutot attendre qu'etre depose dans le vide
+                        // better to wait than be set down in the void
                         TheRift.LOGGER.warn("Aucun sol sur ou deposer {}", player.getScoreboardName());
                         watch.strain = HURRIED;
                         watch.waiting = 0;
@@ -303,12 +319,12 @@ public final class BiomeGaze {
         }
     }
 
-    /** Un joueur depose la y tient, et ne tombe pas au premier pas. */
+    /** A player set down there fits, and does not fall at the first step. */
     private static boolean sure(ServerLevel rift, Vec3 at) {
         return SafeSpots.safe(rift, at) && SafeSpots.steady(rift, at, EDGE);
     }
 
-    /** Quand aucune ile n'est trouvee : dernier endroit connu, colonie, aire d'atterrissage ; null si aucun n'est sur. */
+    /** When no island is found: last known place, colony, landing area; null if none is safe. */
     @Nullable
     private static Vec3 fallback(ServerPlayer player) {
         final ServerLevel rift = player.serverLevel();
@@ -322,13 +338,16 @@ public final class BiomeGaze {
         return SafeSpots.safe(rift, to) ? to : null;
     }
 
-    /** Vient-il d'etre depose par l'oeil ? Le client peut l'ignorer encore. */
+    /** Have they just been set down by the eye? The client may not know it yet. */
     public static boolean settling(ServerPlayer player) {
         final Watch watch = WATCHES.get(player.getUUID());
         return watch != null && watch.landed != null && player.server.getTickCount() - watch.landedAt < SETTLE_TICKS;
     }
 
-    /** Juste apres l'arrivee, l'ecran encore cache : s'il tombe dans le vide, il est remis ou il a ete depose. */
+    /**
+     * Right after arrival, the screen still hidden: if they fall into the void, they are put back where they were set
+     * down.
+     */
     private static void guard(ServerPlayer player, Watch watch, Vec3 at, boolean leapt, int now) {
         final ServerLevel rift = player.serverLevel();
         if (leapt || spared(player) || now - watch.landedAt >= GUARD_TICKS) {
@@ -347,7 +366,7 @@ public final class BiomeGaze {
         }
     }
 
-    /** Pose le joueur, sans vitesse ni chute. */
+    /** Sets the player down, with no speed or fall. */
     private static void place(ServerPlayer player, Vec3 to) {
         player.teleportTo(player.serverLevel(), to.x, to.y, to.z, player.getYRot(), player.getXRot());
         player.setDeltaMovement(Vec3.ZERO);
@@ -366,14 +385,14 @@ public final class BiomeGaze {
         }
     }
 
-    /** Hors de toute ile fermee, ilots de sa cote compris. */
+    /** Outside any closed island, islets of its coast included. */
     private static boolean outer(Player player, Vec3 at) {
         return around(player, at).stream().allMatch(island -> island.value(at.x, at.z) < OUTER);
     }
 
     /**
-     * Ou deposer le joueur : son dernier endroit sur, sinon l'ile exterieure la plus proche. Rien n'est genere en bloquant le serveur : les
-     * troncons sont demandes d'avance par tickets. Null tant que la place n'est pas prete.
+     * Where to set the player down: their last safe place, otherwise the nearest outer island. Nothing is generated by blocking the server:
+     * the chunks are requested ahead by tickets. Null as long as the place is not ready.
      */
     @Nullable
     private static Vec3 refuge(ServerPlayer player, Watch watch, Vec3 from, Island island) {
@@ -397,16 +416,19 @@ public final class BiomeGaze {
         return watch.search.step(player, watch.strain >= 1);
     }
 
-    /** Demande ces troncons sans attendre ; vrai quand ils sont la. */
+    /** Requests these chunks without waiting; true when they are there. */
     private static boolean loaded(ServerLevel rift, BlockPos pos, int radius) {
         final ChunkPos center = new ChunkPos(pos);
         rift.getChunkSource().addRegionTicket(TICKET, center, radius, center);
         return ChunkPos.rangeClosed(center, radius).allMatch(chunk -> rift.getChunkSource().getChunkNow(chunk.x, chunk.z) != null);
     }
 
-    /** Terre de l'autre cote du vide, cherchee dans le bruit du terrain en s'ecartant du joueur, un peu a chaque tick. */
+    /**
+     * Land on the other side of the void, searched for in the terrain noise moving away from the player, a little each
+     * tick.
+     */
     private static final class Search {
-        /** Temps de recherche par tick, en nanosecondes : a l'approche, puis quand le joueur doit partir. */
+        /** Search time per tick, in nanoseconds: on approach, then when the player must leave. */
         private static final long CALM = 2_000_000, URGENT = 12_000_000;
         final Island island;
         final Vec3 from;
@@ -414,7 +436,7 @@ public final class BiomeGaze {
         private int ray;
         private double r;
         private int next = -1;
-        /** Premier passage : loin de tout bord ; second : le mieux qu'on trouve. */
+        /** First pass: far from any edge; second: the best that can be found. */
         private boolean wide = true;
         @Nullable private Vec3 result;
 
@@ -435,7 +457,7 @@ public final class BiomeGaze {
                 scan(player, rift, urgent);
                 return null;
             }
-            // les voisins aussi : le client ne voit un troncon que quand ils sont la
+            // the neighbours too: the client sees a chunk only when they are there
             if (result == null && !failed() && loaded(rift, found.get(next), 1)) {
                 final BlockPos top = SafeSpots.surface(rift, found.get(next));
                 result = top.getY() < 45 ? null : SafeSpots.near(rift, top, 6,
@@ -463,7 +485,7 @@ public final class BiomeGaze {
                 final boolean land = outer(player, new Vec3(x, 0, z)) && ground(rift, x, z) && ground(rift, x + 6, z) && ground(rift, x - 6, z)
                         && ground(rift, x, z + 6) && ground(rift, x, z - 6);
                 if (land) {
-                    // au milieu de son troncon : la recherche d'une place sure n'en charge pas d'autre
+                    // in the middle of its chunk: searching for a safe place loads no others
                     found.add(new BlockPos((x & ~15) + 8, 64, (z & ~15) + 8));
                 }
                 if (land || r >= island.radius() * 2.2) {
@@ -484,7 +506,7 @@ public final class BiomeGaze {
                 rift.getChunkSource().randomState()) >= 45;
     }
 
-    /** Dernier endroit sur du joueur, si on peut encore s'y tenir. */
+    /** Last safe place of the player, if one can still stand there. */
     @Nullable
     private static Vec3 known(ServerPlayer player) {
         final ServerLevel rift = player.serverLevel();
@@ -510,9 +532,9 @@ public final class BiomeGaze {
         final ServerLevel rift = player.serverLevel();
         PacketDistributor.sendToPlayer(player, new PassagePayload(VORTEX_MS, false, false));
         NaturalRiftEntity.open(rift, at, player.getYRot(), 50, 0);
-        // sinon le crochet, reste plante dans l'ile, l'y ramene
+        // otherwise the hook, still stuck in the island, brings them back to it
         RiftGrapple.set(player, false);
-        // la monture revient avec lui, mais il n'est plus dessus ; un vaisseau reste ou il est
+        // the mount comes back with them, but they are no longer on it; a ship stays where it is
         final Entity mount = player.getRootVehicle();
         player.stopRiding();
         player.ejectPassengers();
@@ -538,7 +560,7 @@ public final class BiomeGaze {
         watch.spoiled = null;
     }
 
-    /** Sous le regard, on ne prend rien : ni bloc, ni contenu. Le dit au plus toutes les 3 s. */
+    /** Under the gaze, nothing is taken: no block, no contents. Says so at most every 3 s. */
     private static boolean holds(ServerPlayer player, Vec3 block) {
         if (!RiftWorld.isRift(player.level()) || spared(player) || depth(player, where(player.level(), block)) <= 0) {
             return false;
@@ -584,7 +606,7 @@ public final class BiomeGaze {
         }
     }
 
-    /** Yeux des iles fermees autour du joueur, renvoyes quand la liste change. */
+    /** Eyes of the closed islands around the player, sent again when the list changes. */
     private static void show(ServerPlayer player, Watch watch, Vec3 at) {
         final List<GazeEyesPayload.Eye> eyes = around(player, at).stream().map(GazeEyesPayload.Eye::of).toList();
         if (!eyes.equals(watch.eyes)) {

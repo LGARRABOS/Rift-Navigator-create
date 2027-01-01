@@ -13,23 +13,23 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Remet un vaisseau a plat (cap garde, tangage et roulis annules) en pilotant sa vitesse angulaire : pendant
- * l'aspiration de la faille, puis quelques secondes apres la sortie. Sans cela, la trainee d'une plateforme tiree a
- * 10 blocs/s la fait basculer et elle ressort de la faille sur la tranche (bug vu en jeu par Luc).
+ * Levels a ship (heading kept, pitch and roll cancelled) by driving its angular speed: during the pull of the rift,
+ * then for a few seconds after coming out. Without this, the drag of a platform pulled at 10 blocks/s tips it over and
+ * it comes out of the rift on its edge (bug seen in game by Luc).
  */
 public final class ShipStabilizer {
 
-    /** Vitesse de correction : fraction de l'ecart corrigee par seconde. */
+    /** Correction speed: fraction of the deviation corrected per second. */
     private static final double GAIN = 5.0;
-    /** Vitesse angulaire de correction maximale (rad/s). */
+    /** Maximum angular correction speed (rad/s). */
     private static final double MAX_SPIN = 1.5;
-    /** Duree de la stabilisation apres la sortie de la faille (ticks). */
+    /** Duration of the stabilisation after leaving the rift (ticks). */
     public static final int AFTER_JUMP_TICKS = 100;
 
     private ShipStabilizer() {
     }
 
-    /** Orientation a plat qui garde le cap : seule la rotation autour de la verticale est conservee. */
+    /** Level orientation that keeps the heading: only the rotation around the vertical is kept. */
     public static Quaterniond levelTarget(Quaterniondc orientation) {
         final Vector3d forward = orientation.transform(new Vector3d(1, 0, 0));
         if (forward.x * forward.x + forward.z * forward.z < 1.0e-4) {
@@ -41,12 +41,12 @@ public final class ShipStabilizer {
         return new Quaterniond().rotationY(yaw);
     }
 
-    /** Vitesse angulaire (repere du monde, rad/s) qui ramene {@code orientation} vers la position a plat. */
+    /** Angular speed (world frame, rad/s) that brings {@code orientation} back to level. */
     public static Vector3d correction(Quaterniondc orientation) {
         return correction(orientation, levelTarget(orientation));
     }
 
-    /** Vitesse angulaire (rad/s) qui ramene {@code orientation} vers {@code target}. */
+    /** Angular speed (rad/s) that brings {@code orientation} to {@code target}. */
     public static Vector3d correction(Quaterniondc orientation, Quaterniondc target) {
         final Quaterniond error = new Quaterniond(target).mul(new Quaterniond(orientation).invert());
         if (error.w < 0) {
@@ -65,17 +65,17 @@ public final class ShipStabilizer {
     }
 
     /**
-     * Un tick de stabilisation : la vitesse angulaire rejoint la correction (le reste du mouvement est garde).
-     * @param blend part de la correction appliquee ce tick (0 a 1)
+     * One tick of stabilisation: the angular speed joins the correction (the rest of the motion is kept).
+     * @param blend share of the correction applied this tick (0 to 1)
      */
     public static void step(ServerLevel level, ServerSubLevel ship, double blend) {
         step(level, ship, blend, null);
     }
 
     /**
-     * Un tick de stabilisation vers une orientation donnee.
-     * @param blend part de la correction appliquee ce tick (0 a 1)
-     * @param heading orientation a plat a tenir (cap verrouille), ou null pour garder le cap du moment
+     * One tick of stabilisation towards a given orientation.
+     * @param blend share of the correction applied this tick (0 to 1)
+     * @param heading level orientation to hold (locked heading), or null to keep the current heading
      */
     public static void step(ServerLevel level, ServerSubLevel ship, double blend, @Nullable Quaterniondc heading) {
         final SubLevelPhysicsSystem system = SubLevelPhysicsSystem.get(level);
@@ -96,7 +96,7 @@ public final class ShipStabilizer {
         pipeline.wakeUp(ship);
     }
 
-    /** Un tick d'immobilisation : vitesse lineaire imposee (rappel vers un point), a plat. */
+    /** One tick of immobilisation: linear speed imposed (pull back to a point), level. */
     public static void holdStill(ServerLevel level, ServerSubLevel ship, Vector3d linear) {
         final SubLevelPhysicsSystem system = SubLevelPhysicsSystem.get(level);
         if (system == null || ship.isRemoved()) {
@@ -108,14 +108,14 @@ public final class ShipStabilizer {
         pipeline.wakeUp(ship);
     }
 
-    /** Stabilise le vaisseau pendant {@code ticks} ticks en gardant le cap du moment. */
+    /** Stabilises the ship for {@code ticks} ticks, keeping the current heading. */
     public static void hold(ServerLevel level, UUID shipId, int ticks) {
         hold(level, shipId, ticks, null);
     }
 
     /**
-     * Stabilise le vaisseau pendant {@code ticks} ticks (apres la sortie d'une faille).
-     * @param heading orientation a plat a tenir (cap verrouille), ou null pour garder le cap du moment
+     * Stabilises the ship for {@code ticks} ticks (after coming out of a rift).
+     * @param heading level orientation to hold (locked heading), or null to keep the current heading
      */
     public static void hold(ServerLevel level, UUID shipId, int ticks, @Nullable Quaterniondc heading) {
         if (ticks <= 0) {

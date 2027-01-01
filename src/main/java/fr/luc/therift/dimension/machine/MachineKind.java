@@ -1,6 +1,6 @@
 package fr.luc.therift.dimension.machine;
 
-/** Machines a ecran : nombre et place de leurs emplacements (entrees d'abord, sorties ensuite), dans la fenetre. */
+/** Machines with a screen: number and position of their slots (inputs first, then outputs), in the window. */
 public enum MachineKind {
     CONDENSER(1, 0, 1, 80, 41, 0, 0, 0, 0),
     BATTERY(8, 0, 4, 53, 32, 0, 0, 0, 0),
@@ -18,7 +18,7 @@ public enum MachineKind {
     private final int outColumns;
     private final int outX;
     private final int outY;
-    /** Fleche d'avancement, 0 : aucune. */
+    /** Progress arrow, 0: none. */
     public final int arrowX;
 
     MachineKind(int inputs, int outputs, int inColumns, int inX, int inY, int outColumns, int outX, int outY, int arrowX) {

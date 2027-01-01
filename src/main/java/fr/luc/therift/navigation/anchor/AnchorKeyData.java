@@ -10,8 +10,8 @@ import net.minecraft.network.codec.StreamCodec;
 import java.util.UUID;
 
 /**
- * Contenu d'une cle d'ancre gravee (data component). Seul l'identifiant compte ; le code, le nom et le tier
- * servent a l'infobulle et peuvent etre perimes si l'ancre a ete renommee.
+ * Contents of an engraved anchor key (data component). Only the identifier counts; the code, name and tier are used for
+ * the tooltip and may be out of date if the anchor has been renamed.
  */
 public record AnchorKeyData(UUID anchor, String code, String name, int tier) {
 

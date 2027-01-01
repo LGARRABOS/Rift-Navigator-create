@@ -1,356 +1,356 @@
-# Développement et protocoles de test
+# Development and test protocols
 
-[← Retour à l'accueil](../README.fr.md)
+[← Back to the home page](../README.md)
 
-Ces protocoles ont été écrits au fil des jalons. Les plus anciens décrivent parfois un écran ou une texture qui a changé
-depuis : en cas de doute, [CLAUDE.md](../CLAUDE.md) et le [journal des versions](../CHANGELOG.md) l'emportent.
+These protocols were written along the milestones. The oldest ones sometimes describe a screen or a texture that has changed
+since: when in doubt, [CLAUDE.md](../CLAUDE.md) and the [changelog](../CHANGELOG.md) prevail.
 
-Tout est dans l'onglet créatif **The Rift**. Les vaisseaux de test (`therift_test_ship`,
-`therift_daughter_ship`, `therift_mothership`) sont dans `src/dev/resources` : ils sont chargés par
-`runClient` / `runServer` mais absents du jar publié (`-Prift.includeTestShips` pour les y remettre). Les commandes de
-test sont actives dans les lancements de développement (propriété `therift.testCommands`).
+Everything is in the creative tab **The Rift**. The test ships (`therift_test_ship`,
+`therift_daughter_ship`, `therift_mothership`) are in `src/dev/resources`: they are loaded by
+`runClient` / `runServer` but absent from the published jar (`-Prift.includeTestShips` to put them back in). The test
+commands are active in development launches (property `therift.testCommands`).
 
-## Lancer le jeu de test
+## Starting the test game
 
-Prérequis : **Java 21** installé, par exemple avec `winget install EclipseAdoptium.Temurin.21.JDK`.
-Gradle 8.12 ne tourne pas sur Java 25 : le fichier `gradle/gradle-daemon-jvm.properties` lui demande
-d'utiliser Java 21 même si une version plus récente est installée par défaut.
+Prerequisite: **Java 21** installed, for example with `winget install EclipseAdoptium.Temurin.21.JDK`.
+Gradle 8.12 does not run on Java 25: the file `gradle/gradle-daemon-jvm.properties` asks it
+to use Java 21 even if a more recent version is installed by default.
 
-Dans ce dossier, sous PowerShell :
+In this folder, in PowerShell:
 
 ```powershell
 .\gradlew.bat runClient
 ```
 
-Le premier lancement télécharge Minecraft, NeoForge et les mods (plusieurs minutes). Le jeu s'ouvre avec
-seulement les mods nécessaires : Create, Create: Aeronautics, Sable, Dimensional Sable et The Rift,
-plus JourneyMap (minicarte et repères, uniquement pour les tests ; il n'est pas une dépendance du mod).
-Les mondes de test sont dans le dossier `run`.
+The first launch downloads Minecraft, NeoForge and the mods (several minutes). The game opens with
+only the necessary mods: Create, Create: Aeronautics, Sable, Dimensional Sable and The Rift,
+plus JourneyMap (minimap and landmarks, only for the tests; it is not a dependency of the mod).
+The test worlds are in the folder `run`.
 
-## Tester le jalon 1 en jeu
+## Testing milestone 1 in game
 
-Monde **Créatif**, **commandes autorisées**. Après chaque saut, vérifier : aucun bloc perdu, engrenages qui
-tournent, joueur toujours assis, bonne position et bonne dimension, pas de chute ni de plantage.
+**Creative** world, **commands allowed**. After each jump, check: no lost block, gears
+turning, player still seated, right position and right dimension, no fall nor crash.
 
-| Étape | Commande | Attendu |
+| Step | Command | Expected |
 | --- | --- | --- |
-| 1. Vaisseau de test | `/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship` | Radeau 9 × 11 qui flotte, engrenages en rotation |
-| 2. Secours si 1 échoue | `/execute positioned ~ ~10 ~ run sable spawn platform 8 minecraft:oak_planks` puis poser un siège Create | Plateforme (elle tombe, c'est normal) |
-| 3. S'asseoir | clic droit sur un siège | — |
-| 4. Même dimension | `/rift warp @n ~ ~ ~500` | Vaisseau et joueur 500 blocs plus loin |
-| 5. Nether aller / retour | `/rift warp @n ~ 150 ~ minecraft:the_nether` puis `/rift warp @n ~ 150 ~ minecraft:overworld` | Vaisseau intact dans chaque dimension |
-| 6. **Porte du jalon** | `/rift test @n 20 500 minecraft:the_nether` | « Test terminé : 20/20 sauts réussis » |
-| 7. Debout sur le pont | refaire l'étape 4 sans être assis | Le joueur suit le vaisseau (la mort viendra au jalon 3) |
-| 8. Sauvegarde | quitter puis recharger le monde | Vaisseau toujours présent et intact |
+| 1. Test ship | `/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship` | 9 × 11 raft that floats, gears turning |
+| 2. Fallback if 1 fails | `/execute positioned ~ ~10 ~ run sable spawn platform 8 minecraft:oak_planks` then place a Create seat | Platform (it falls, that is normal) |
+| 3. Sitting down | right click on a seat | — |
+| 4. Same dimension | `/rift warp @n ~ ~ ~500` | Ship and player 500 blocks further |
+| 5. Nether and back | `/rift warp @n ~ 150 ~ minecraft:the_nether` then `/rift warp @n ~ 150 ~ minecraft:overworld` | Ship intact in each dimension |
+| 6. **Gate of the milestone** | `/rift test @n 20 500 minecraft:the_nether` | "Rift test done: 20/20 jumps succeeded" |
+| 7. Standing on the deck | redo step 4 without being seated | The player follows the ship (death will come at milestone 3) |
+| 8. Save | quit then reload the world | Ship still there and intact |
 
-`@n` désigne le vaisseau Sable le plus proche. En cas de problème : capture d'écran, `run\logs\latest.log`,
-et le dossier `run\crash-reports` si le jeu plante.
+`@n` means the nearest Sable ship. In case of a problem: screenshot, `run\logs\latest.log`,
+and the folder `run\crash-reports` if the game crashes.
 
-## Tester le jalon 2a en jeu
+## Testing milestone 2a in game
 
-Monde **Créatif**, **commandes autorisées**. Les textures sont provisoires (blocs de Minecraft et de Create).
+**Creative** world, **commands allowed**. The textures are provisional (Minecraft and Create blocks).
 
-| Étape | Action | Attendu |
+| Step | Action | Expected |
 | --- | --- | --- |
-| 1. Onglet créatif | Ouvrir l'inventaire créatif, onglet **The Rift** | Générateur, émetteur, ancre, ancre tier 2, clé d'ancre |
-| 2. Vaisseau | `/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship`, puis poser **un générateur** et **un émetteur** sur le pont | Les deux blocs restent sur le vaisseau |
-| 3. Générateur seul | Clic droit sur le générateur | Écran « Générateur de faille », vaisseau nommé « Vaisseau VSX-… », liste vide avec une aide |
-| 4. Ancre | `/tp ~300 ~ ~`, poser une **ancre dimensionnelle** au sol | Message « Ancre … posée, identifiant RFT-… » |
-| 5. Réglages | Clic droit sur l'ancre : la renommer « Base », hauteur 60, Enregistrer | Message « Réglages … enregistrés » |
-| 6. Ancre trop proche | Poser une 2e ancre à moins de 64 blocs | Refusée, message « Trop près de l'ancre Base » |
-| 7. Clé | Clic droit sur l'ancre avec une clé vierge | Clé gravée, brillante, infobulle « Base, RFT-… » |
-| 8. Apprendre | Retour au vaisseau, clic droit sur le générateur avec la clé gravée | « Le générateur a appris l'ancre Base », la clé reste en main |
-| 9. **Saut** | S'asseoir, ouvrir le générateur, cliquer sur « Base », puis **Sauter** | Le vaisseau et le joueur arrivent au-dessus de l'ancre, 60 blocs plus haut ; message « Saut réussi » |
-| 10. Recharge | Rouvrir le générateur | « recharge, encore N s » qui décompte depuis 60 ; bouton Sauter grisé |
-| 11. Sans émetteur | Casser l'émetteur, rouvrir le générateur | « aucun émetteur de faille sur ce vaisseau » ; le reposer |
-| 12. Espace bloqué | Poser un bloc 60 blocs au-dessus de l'ancre, puis sauter vers elle | « espace d'arrivée bloqué (bloc en x y z) », aucun déplacement |
-| 13. Tier 2 dans le Nether | Poser une **ancre tier 2** dans le Nether (de l'air au-dessus), graver une clé, l'apprendre, sauter depuis l'Overworld | Arrivée dans le Nether, sous le plafond (Y 120 au plus) |
-| 14. Tier 1 d'une autre dimension | Apprendre une ancre tier 1 du Nether depuis l'Overworld | Ligne rouge « ancre tier 1 d'une autre dimension » |
-| 15. Ancre cassée | Casser une ancre connue, rouvrir le générateur | Ligne rouge « ancre disparue » ; bouton Oublier pour l'effacer |
-| 16. Sauvegarde | Quitter puis recharger le monde | Ancres, réglages et ancres apprises conservés |
+| 1. Creative tab | Open the creative inventory, tab **The Rift** | Generator, emitter, anchor, tier 2 anchor, anchor key |
+| 2. Ship | `/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship`, then place **a generator** and **an emitter** on the deck | Both blocks stay on the ship |
+| 3. Generator alone | Right click on the generator | "Rift Generator" screen, ship named "Ship VSX-…", empty list with a help text |
+| 4. Anchor | `/tp ~300 ~ ~`, place a **dimensional anchor** on the ground | Message "Anchor … placed, id RFT-…" |
+| 5. Settings | Right click on the anchor: rename it "Base", height 60, Save | Message "Settings … saved" |
+| 6. Anchor too close | Place a 2nd anchor less than 64 blocks away | Refused, message "Too close to anchor Base" |
+| 7. Key | Right click on the anchor with a blank key | Key engraved, shiny, tooltip "Base, RFT-…" |
+| 8. Learning | Back to the ship, right click on the generator with the engraved key | "The generator learned anchor Base", the key stays in hand |
+| 9. **Jump** | Sit down, open the generator, click on "Base", then **Jump** | The ship and the player arrive above the anchor, 60 blocks higher; message "Jumped to…" |
+| 10. Cooldown | Open the generator again | "cooling down, N s left" counting down from 60; Jump button greyed out |
+| 11. Without an emitter | Break the emitter, open the generator again | "no rift emitter on this ship"; place it again |
+| 12. Blocked space | Place a block 60 blocks above the anchor, then jump to it | "arrival space blocked (block at x y z)", no movement |
+| 13. Tier 2 in the Nether | Place a **tier 2 anchor** in the Nether (air above), engrave a key, learn it, jump from the Overworld | Arrival in the Nether, below the ceiling (Y 120 at most) |
+| 14. Tier 1 of another dimension | Learn a tier 1 anchor of the Nether from the Overworld | Red line "tier 1 anchor in another dimension" |
+| 15. Broken anchor | Break a known anchor, open the generator again | Red line "anchor gone"; Forget button to erase it |
+| 16. Save | Quit then reload the world | Anchors, settings and learned anchors kept |
 
-Commandes d'opérateur utiles : `/rift anchors` liste toutes les ancres ; `/rift jump @n RFT-XXXX` fait sauter le
-vaisseau le plus proche vers une ancre par le même chemin que le bouton (le générateur l'apprend au passage).
+Useful operator commands: `/rift anchors` lists all the anchors; `/rift jump @n RFT-XXXX` makes the
+nearest ship jump to an anchor through the same path as the button (the generator learns it along the way).
 
-Le mode d'accès « Vaisseaux autorisés » se teste à deux joueurs (réseau local) : les vaisseaux du propriétaire de
-l'ancre sont toujours autorisés, ceux des autres apparaissent dans la liste de l'écran de l'ancre après avoir appris
-la clé, et ne peuvent venir que s'ils sont cochés.
+The access mode "Allowed ships" is tested with two players (local network): the ships of the anchor's
+owner are always allowed, those of the others appear in the list of the anchor's screen after having learned
+the key, and can only come if they are ticked.
 
-## Tester le jalon 2b en jeu
+## Testing milestone 2b in game
 
-Le coût d'un saut se compte en unités de charge (UC) : `C = (4 + D/250) × (1 + N/1000) × k`, arrondi au multiple de 8 supérieur (cellules entières) et plafonné à 96 UC (12 cellules de 8 UC). Au-delà de 2 000 blocs, D est remplacé par `2 000 × (2 × √(D/2 000) − 1)` : les longs trajets coûtent de moins en moins par bloc. D est la distance
-(équivalent Overworld), N le nombre de blocs du vaisseau et k = 1,5 si le saut change de dimension. Une cellule vaut
-8 UC ; le générateur a 12 logements. Chaque saut vide entièrement les cellules qu'il utilise (les moins chargées
-d'abord). Le chargeur de cellules arrive au jalon 4 : en attendant, les cellules pleines viennent de l'onglet créatif.
+The cost of a jump is counted in charge units (CU): `C = (4 + D/250) × (1 + N/1000) × k`, rounded up to the next multiple of 8 (whole cells) and capped at 96 CU (12 cells of 8 CU). Beyond 2,000 blocks, D is replaced by `2,000 × (2 × √(D/2,000) − 1)`: long trips cost less and less per block. D is the distance
+(Overworld equivalent), N the number of blocks of the ship and k = 1.5 if the jump changes dimension. A cell is worth
+8 CU; the generator has 12 slots. Each jump completely empties the cells it uses (the least charged
+first). The cell charger comes at milestone 4: in the meantime, full cells come from the creative tab.
 
-| Étape | Action | Attendu |
+| Step | Action | Expected |
 | --- | --- | --- |
-| 1. Onglet créatif | Onglet **The Rift** | En plus : cellule pleine (brillante), cellule vide, fragment de faille brut, minerai de faille |
-| 2. Cellules | Infobulle d'une cellule pleine | « Charge : 8 / 8 UC », barre violette pleine |
-| 3. Écran du générateur | Clic droit sur le générateur du vaisseau | Ancres en haut, **12 logements** violets, inventaire du joueur en bas ; ligne « Cellules : 0 UC · vaisseau de N blocs » |
-| 4. Coût affiché | Survoler une ancre connue | « Coût : X UC, cellules vidées entières » (X = UC vraiment retirées) ; la ligne est rouge « cellules insuffisantes » sans cellules |
-| 5. Charger | Glisser 1 cellule pleine (ou maj-clic) dans un logement | Le total passe à 8 UC, la ligne redevient blanche si le coût est couvert |
-| 6. Saut payé | Sauter vers une ancre à ~300 blocs | « Saut réussi …, N UC consommées » ; la cellule utilisée est vide (barre vide, nom « (vide) ») |
-| 7. Pas assez | Après la recharge, sauter sans cellule pleine | Bouton Sauter grisé, infobulle « cellules insuffisantes » |
-| 8. Inter-dimensions | Saut vers une ancre tier 2 du Nether | Coût multiplié par 1,5 par rapport à la même distance |
-| 9. Très loin | Ancre à 1 000 000 de blocs | Coût de 96 UC, saut possible avec 12 cellules de 8 UC pleines (vortex de 5 min, durée maximale) |
-| 10. Entonnoir | Entonnoir posé sur le générateur, cellules dedans | Les cellules entrent dans les logements |
-| 11. Casser le générateur | Casser un générateur qui contient des cellules | Les cellules tombent au sol |
-| 12. Minerai | Aller dans l'End (`/execute in minecraft:the_end run tp @s 1500 80 0`) sur une île extérieure, creuser la pierre de l'End | Filons violets assez courants ; pioche en fer minimum ; 1-2 fragments, Fortune applicable, Toucher de soie rend le minerai |
+| 1. Creative tab | Tab **The Rift** | In addition: full cell (shiny), empty cell, raw rift shard, rift ore |
+| 2. Cells | Tooltip of a full cell | "Charge: 8 / 8 CU", full purple bar |
+| 3. Generator screen | Right click on the ship's generator | Anchors at the top, **12 slots** in purple, player's inventory at the bottom; line "Cells: 0 CU · ship of N blocks" |
+| 4. Cost shown | Hover over a known anchor | "Cost: X CU, cells are emptied whole" (X = CU really withdrawn); the line is red "not enough cell charge" without cells |
+| 5. Loading | Drag 1 full cell (or shift-click) into a slot | The total goes to 8 CU, the line turns white again if the cost is covered |
+| 6. Paid jump | Jump to an anchor at ~300 blocks | "Jumped to …, N CU spent"; the used cell is empty (empty bar, name "(empty)") |
+| 7. Not enough | After the cooldown, jump without a full cell | Jump button greyed out, tooltip "not enough cell charge" |
+| 8. Between dimensions | Jump to a tier 2 anchor in the Nether | Cost multiplied by 1.5 compared with the same distance |
+| 9. Very far | Anchor at 1,000,000 blocks | Cost of 96 CU, jump possible with 12 full cells of 8 CU (5 min vortex, maximum duration) |
+| 10. Hopper | Hopper placed on the generator, cells inside | The cells go into the slots |
+| 11. Breaking the generator | Break a generator that contains cells | The cells drop on the ground |
+| 12. Ore | Go to the End (`/execute in minecraft:the_end run tp @s 1500 80 0`) on an outer island, dig the End stone | Purple veins fairly common; iron pickaxe at least; 1-2 raw rift, Fortune applies, Silk Touch gives the ore back |
 
-## Tester le jalon 2c en jeu
+## Testing milestone 2c in game
 
-Le vaisseau porte maintenant **deux blocs** : la **console de navigation** (ancres connues, clés, choix de l'ancre,
-bouton de saut) et le **générateur de faille**, le moteur (cellules d'énergie et rotation), qui peut être ailleurs à
-bord. Un saut se prépare en deux temps : le générateur **aspire de la rotation**, puis il vide les cellules et ouvre la
-faille. Le générateur est un bloc cinétique de Create : un arbre n'entre que par ses **deux faces à engrenage** (il se
-pose dans l'axe du regard, comme un arbre ; la **clé de Create** change son axe, accroupi elle le ramasse). Pendant la charge il impose **16 384 SU** au réseau, quelle que soit la
-vitesse, jusqu'à avoir accumulé `E = 128 × (1 + N/500)` kSU·s (environ 9 s pour un petit vaisseau). En surcharge ou
-sans rotation, la charge se met en pause. Pendant la charge, il émet un signal redstone de force 15.
+The ship now carries **two blocks**: the **navigation console** (known anchors, keys, choice of the anchor,
+jump button) and the **rift generator**, the engine (energy cells and rotation), which can be elsewhere on
+board. A jump is prepared in two stages: the generator **draws rotation**, then it empties the cells and opens the
+rift. The generator is a Create kinetic block: a shaft only enters through its **two gear faces** (it is
+placed along the line of sight, like a shaft; **Create's wrench** changes its axis, crouching it picks it up). During the charge it imposes **16,384 SU** on the network, whatever the
+speed, until it has accumulated `E = 128 × (1 + N/500)` kSU·s (about 9 s for a small ship). When overstressed or
+without rotation, the charge pauses. During the charge, it emits a redstone signal of strength 15.
 
-Le **palier de volant d'inertie** sert de batterie de rotation. Les **masses de volant** se posent autour de lui, dans
-le plan perpendiculaire à son axe (carré de 9 × 9 centré sur le palier, 64 masses au plus). Chaque masse stocke
-32 kSU·s et fournit 1 024 SU. Sans signal redstone, le palier se remplit avec 90 % de la capacité libre du réseau ;
-avec un signal (celui du générateur en charge, par exemple), il restitue. 16 masses suffisent à fournir les 16 384 SU.
+The **flywheel bearing** serves as a rotation battery. The **flywheel masses** are placed around it, in
+the plane perpendicular to its axis (9 × 9 square centred on the bearing, 64 masses at most). Each mass stores
+32 kSU·s and supplies 1,024 SU. Without a redstone signal, the bearing fills with 90% of the free capacity of the network;
+with a signal (that of the charging generator, for example), it gives back. 16 masses are enough to supply the 16,384 SU.
 
-Les réglages sont dans `run\config\therift-server.toml` (portée, recharge, coûts, charge, volants).
+The settings are in `run\config\therift-server.toml` (range, cooldown, costs, charge, flywheels).
 
-| Étape | Action | Attendu |
+| Step | Action | Expected |
 | --- | --- | --- |
-| 1. Onglet créatif | Onglet **The Rift** | En plus : palier de volant d'inertie, masse de volant |
-| 2. Générateur cinétique | Sur le vaisseau, poser le générateur, le tourner à la clé de Create si besoin, puis brancher le moteur créatif (ou un arbre) sur une face à engrenage | Clic droit : écran du générateur « Au repos · N tr/min » en vert (« Ne tourne pas » en orange si l'arbre est sur une mauvaise face) ; lunettes : impact de stress nul au repos |
-| 3. Console | Poser une **console de navigation**, lui apprendre l'ancre avec la clé gravée, l'ouvrir | Ancres, « Cellules : N UC · vaisseau de N blocs », « Rotation : X kSU·s » ; bouton **Charger et sauter**. Une clé sur le générateur répond « Les clés s'apprennent à la console » |
-| 4. **Charge au moteur** | Choisir une ancre, Charger et sauter | Barre violette sous l'état « Charge : N % · 16 tr/min » ; bouton **Annuler la charge** ; saut au bout d'environ 9 s, message « Saut réussi » |
-| 5. Annuler | Relancer une charge (après la recharge), cliquer Annuler la charge | « Charge annulée » ; cellules intactes |
-| 6. Interruption | Pendant une charge, casser l'émetteur | « Charge interrompue. Saut impossible : aucun émetteur… » ; cellules intactes |
-| 7. Surcharge | Remplacer le moteur créatif par une source faible (manivelle, roue à eau) | « Charge en pause (N %) : réseau en surcharge », la barre n'avance plus |
-| 8. Volant | Au sol : moteur créatif → palier de volant (arbre dans l'axe), 16 masses autour dans le plan perpendiculaire | Lunettes : « 16 masses, 16 384 SU en sortie », stock qui monte jusqu'à 512 kSU·s, « Se remplit » |
-| 9. Comparateur | Comparateur contre le palier | Signal qui monte avec le remplissage (0 à 15) |
-| 10. Restitution | Retirer le moteur, poser un bloc de redstone contre le palier, un arbre de l'autre côté | L'arbre tourne (à la dernière vitesse du réseau, 64 tr/min sinon) ; « Restitue » |
-| 11. **Charge aux volants** | Vaisseau sans moteur : générateur collé au palier (même axe), 16 masses ou plus, palier rempli au préalable (le casser le vide : le remplir sur le vaisseau avec un moteur puis retirer le moteur) | Au lancement de la charge, le palier restitue (signal du générateur), la charge avance, le stock du palier baisse de E ; après le saut, le palier repasse en « Se remplit » |
-| 12. Sauvegarde | Quitter pendant une charge, recharger le monde | La charge reprend où elle en était |
+| 1. Creative tab | Tab **The Rift** | In addition: flywheel bearing, flywheel mass |
+| 2. Kinetic generator | On the ship, place the generator, turn it with Create's wrench if needed, then connect the creative motor (or a shaft) to a gear face | Right click: generator screen "Idle · N RPM" in green ("Not turning" in orange if the shaft is on the wrong face); goggles: no stress impact at rest |
+| 3. Console | Place a **navigation console**, teach it the anchor with the engraved key, open it | Anchors, "Cells: N CU · ship of N blocks", "Rotation: X kSU·s"; button **Charge and jump**. A key on the generator answers "Keys are learned at the navigation console" |
+| 4. **Charge with the motor** | Choose an anchor, Charge and jump | Purple bar under the state "Charging: N% · 16 RPM"; button **Cancel charge**; jump after about 9 s, message "Jumped to…" |
+| 5. Cancelling | Start a charge again (after the cooldown), click Cancel charge | "Charge cancelled"; cells intact |
+| 6. Interruption | During a charge, break the emitter | "Charge interrupted. Jump impossible: no rift emitter…"; cells intact |
+| 7. Overstress | Replace the creative motor with a weak source (hand crank, water wheel) | "Charge paused (N%): network overstressed", the bar no longer advances |
+| 8. Flywheel | On the ground: creative motor → flywheel bearing (shaft along the axis), 16 masses around it in the perpendicular plane | Goggles: "16 masses, 16,384 SU output", stock rising up to 512 kSU·s, "Filling" |
+| 9. Comparator | Comparator against the bearing | Signal that rises with the filling (0 to 15) |
+| 10. Giving back | Remove the motor, place a redstone block against the bearing, a shaft on the other side | The shaft turns (at the network's last speed, 64 rpm otherwise); "Releasing" |
+| 11. **Charge with the flywheels** | Ship without a motor: generator against the bearing (same axis), 16 masses or more, bearing filled beforehand (breaking it empties it: fill it on the ship with a motor then remove the motor) | When the charge starts, the bearing gives back (signal of the generator), the charge advances, the bearing's stock goes down by E; after the jump, the bearing goes back to "Filling" |
+| 12. Save | Quit during a charge, reload the world | The charge resumes where it was |
 
-Pour refaire les protocoles 2a et 2b : ce qui y est dit du générateur pour les ancres, les clés, la liste et le saut se
-fait maintenant à la **console** ; les cellules se mettent dans le **générateur**, qui doit tourner (étape 2). Un vaisseau
-sans console, sans générateur ou avec deux de l'un des deux ne peut pas sauter.
+To redo protocols 2a and 2b: what they say of the generator for the anchors, the keys, the list and the jump is now
+done at the **console**; the cells go into the **generator**, which must be turning (step 2). A ship
+without a console, without a generator or with two of either cannot jump.
 
-## Tester la fin du jalon 2 en jeu (scan, alerte, radar)
+## Testing the end of milestone 2 in game (scan, alert, radar)
 
-Reprendre le monde des tests précédents (vaisseau avec console, générateur, émetteur, cellules chargées et
-au moins deux ancres connues, dont une dans une autre dimension si possible).
+Take the world of the previous tests (ship with console, generator, emitter, charged cells and
+at least two known anchors, one of them in another dimension if possible).
 
-**Scan avant la pose**
+**Scan before placing**
 
-1. Ancre tier 1 en main, accroupi, clic droit sur le sol : l'ancre n'est pas posée. Un contour apparaît
-   pendant 10 s (vert si tout va bien, rouge sinon) : volume de 15 × 15 sur 32 de haut, centré 100 blocs
-   au-dessus, avec un plan violet (ouverture) et un trait violet depuis le sol. En haut à gauche, quatre
-   voyants : espace libre, plafond et limites, ancres voisines, chunks.
-2. Même chose avec une ancre tier 2 : volume de 41 × 41.
-3. Le volume contrôlé est à 100 blocs au-dessus de l'ancre : un arbre ou le relief proche ne gênent pas. Pour voir le
-   refus, poser une colonne dans le volume (par exemple `/fill ~ ~95 ~ ~ ~105 ~ minecraft:stone`), puis scanner au
-   même endroit : voyant rouge « Espace bloqué en x y z », bloc gênant encadré en rouge.
-4. Scanner à moins de 64 blocs d'une ancre existante : voyant rouge avec son nom et la distance.
-5. Dans le Nether à Y 100 : voyant rouge « trop haut ». Sur un vaisseau : voyant rouge.
-6. Sans être accroupi, l'ancre se pose comme avant.
+1. Tier 1 anchor in hand, crouching, right click on the ground: the anchor is not placed. An outline appears
+   for 10 s (green if all is well, red otherwise): volume of 15 × 15 by 32 high, centred 100 blocks
+   above, with a purple plane (opening) and a purple line from the ground. At the top left, four
+   indicators: free space, ceiling and limits, neighbouring anchors, chunks.
+2. Same thing with a tier 2 anchor: volume of 41 × 41.
+3. The checked volume is 100 blocks above the anchor: a tree or nearby relief does not get in the way. To see the
+   refusal, place a column in the volume (for example `/fill ~ ~95 ~ ~ ~105 ~ minecraft:stone`), then scan in the
+   same place: red indicator "Space blocked at x y z", offending block framed in red.
+4. Scan less than 64 blocks from an existing anchor: red indicator with its name and the distance.
+5. In the Nether at Y 100: red indicator "too high". On a ship: red indicator.
+6. Without crouching, the anchor is placed as before.
 
-**Alerte d'arrivée**
+**Arrival alert**
 
-7. Se placer près de l'ancre visée (`/tp`, moins de 96 blocs) et lancer la charge depuis la console (ou
-   `/rift charge @n <code>`). Attendu : au point d'arrivée, une fissure de la couleur de la faille apparaît et
-   s'allonge avec la charge ; une colonne lumineuse (poussière colorée et étincelles) monte de l'ancre jusqu'à elle,
-   avec un anneau qui tourne autour de la zone d'arrivée et un petit anneau au sol, visibles de loin ; sirène et
-   cloche de plus en plus aiguës ; ligne au milieu de l'écran « ⚠ Arrivée d'un vaisseau … » à la première alerte,
-   puis pour les 5 dernières secondes ; message « Arrivée du vaisseau … dans N s » au-dessus de la barre d'objets.
-   Faille de départ ouverte : ligne « peut surgir à tout instant ». À bord du vaisseau qui part, même présentation :
-   ligne au milieu de l'écran au début de la charge, pour les 5 dernières secondes, quand la faille devient
-   traversable et après le saut réussi ; barre d'action le reste du temps. Plus de grand titre plein écran. Au saut, la fissure se referme et la faille d'arrivée s'ouvre à sa place.
-   Couper la rotation : le message passe à « en pause ».
+7. Stand near the targeted anchor (`/tp`, less than 96 blocks) and start the charge from the console (or
+   `/rift charge @n <code>`). Expected: at the arrival point, a crack in the colour of the rift appears and
+   lengthens with the charge; a luminous column (coloured dust and sparks) rises from the anchor up to it,
+   with a ring turning around the arrival area and a small ring on the ground, visible from afar; siren and
+   bell higher and higher in pitch; line in the middle of the screen "⚠ Incoming ship …" at the first alert,
+   then for the last 5 seconds; message "Ship … arriving in N s" above the hotbar.
+   Departure rift open: line "may emerge at any moment". On board the leaving ship, same presentation:
+   line in the middle of the screen at the start of the charge, for the last 5 seconds, when the rift becomes
+   crossable and after the successful jump; action bar the rest of the time. No more large full-screen title. At the jump, the crack closes and the arrival rift opens in its place.
+   Cut the rotation: the message changes to "paused".
 
-**Radar de la console**
+**Radar of the console**
 
-8. Ouvrir la console : radar à gauche (nord en haut, flèche jaune = cap du vaisseau, du côté où regarde le
-   pilote face à la console), liste à droite. Le zoom est calé sur l'ancre la plus lointaine.
-9. Tourner le vaisseau : la flèche suit (rouvrir l'écran).
-10. Molette sur le radar : zoom (l'échelle s'affiche en bas à gauche). Une ancre hors champ reste sur le bord.
-11. Survol d'un point : fiche de l'ancre. Clic : elle est sélectionnée (cadre violet sur le radar et dans la liste,
-    nom sur le bouton de saut). Point vert = accessible, rouge = bloqué ; croix = tier 2.
-12. Ancres tier 2 d'une autre dimension : une pastille par dimension sous le radar ; survol = la liste.
+8. Open the console: radar on the left (north up, yellow arrow = heading of the ship, on the side where the
+   pilot facing the console looks), list on the right. The zoom is set on the farthest anchor.
+9. Turn the ship: the arrow follows (open the screen again).
+10. Wheel on the radar: zoom (the scale is shown at the bottom left). An anchor out of range stays on the edge.
+11. Hovering over a dot: record of the anchor. Click: it is selected (purple frame on the radar and in the list,
+    name on the jump button). Green dot = reachable, red = blocked; cross = tier 2.
+12. Tier 2 anchors of another dimension: one dot per dimension under the radar; hovering = the list.
 
-## Tester le jalon 3a en jeu (failles visibles et traversée)
+## Testing milestone 3a in game (visible rifts and crossing)
 
-Le saut ne part plus à la fin de la charge : une faille s'ouvre devant l'émetteur, dans le sens où il
-pointe, et le vaisseau la traverse avant qu'elle se referme (20 s, réglable dans
-`config/therift-server.toml`, section `rifts`). Une fois formée, la faille aspire le vaisseau à 10 blocs/s
-(`pullSpeed`, 0 = le pilote doit la traverser avec ses propres hélices). Couleur des failles par dimension de destination dans la même
-section (violet par défaut, rouge vers le Nether, vert pâle vers l'End). Taille : largeur = section du vaisseau
-+ 4 blocs, + 25 % ; hauteur = 1,8 fois la sienne, au moins 90 % de la largeur et 10 blocs ; plafonnées par le tier de
-l'ancre (T1 : 15 de large, 24 de haut) ; multiplicateur `sizeScale` dans la même section.
+The jump no longer starts at the end of the charge: a rift opens in front of the emitter, in the direction it
+points to, and the ship crosses it before it closes (20 s, adjustable in
+`config/therift-server.toml`, section `rifts`). Once formed, the rift sucks the ship in at 10 blocks/s
+(`pullSpeed`, 0 = the pilot must cross it with their own propellers). Colour of the rifts per destination dimension in the same
+section (purple by default, red to the Nether, pale green to the End). Size: width = cross-section of the ship
++ 4 blocks, + 25%; height = 1.8 times its own, at least 90% of the width and 10 blocks; capped by the tier of
+the anchor (T1: 15 wide, 24 high); multiplier `sizeScale` in the same section.
 
-Vaisseau de test : console, générateur entraîné, émetteur tourné vers l'avant du vaisseau, cellules chargées,
-hélices ou propulseur pour avancer. Commandes de debug : `/rift push @n <vx> <vy> <vz>` (donne une vitesse en
-blocs/s) et `/rift velocity @n` (position et vitesse).
+Test ship: console, driven generator, emitter turned towards the front of the ship, charged cells,
+propellers or thruster to move forward. Debug commands: `/rift push @n <vx> <vy> <vz>` (gives a velocity in
+blocks/s) and `/rift velocity @n` (position and velocity).
 
-1. Lancer la charge : le cristal de l'émetteur s'illumine et se met à tourner, de plus en plus vite ; il
-   s'arrête quand le rayon s'éteint. Un rayon droit et lumineux sort de l'émetteur, s'allonge et s'épaissit avec la charge ; à
-   bord, un message « Ouverture de la faille dans N s » au-dessus de la barre d'objets.
-2. Fin de la charge : la faille se forme en 4 s environ, 4 blocs devant le vaisseau, au bout du rayon tendu vers
-   elle : d'abord une fine fissure qui serpente et s'allonge, puis son contour qui s'écarte, puis l'intérieur qui
-   se remplit avec un éclat du bord. Des traînées lumineuses (violettes et bleues) filent de la faille vers
-   l'arrière du vaisseau. Lueur par Veil. Message « Faille ouverte : traversez-la ! (N s) ».
-3. Ne rien faire : une fois le contour écarté (à partir de 2 s), la faille aspire le vaisseau, le recentre et le
-   stabilise ; dès qu'il touche son plan, il saute. Il ressort au-dessus de l'ancre par une faille d'arrivée de la même couleur (ouverture rapide), en gardant
-   sa vitesse, puis cette faille se referme seule (4 s). Traversée trop tôt (simple fissure) : rien ne se passe, il
-   faut faire demi-tour et la retraverser.
-4. Rester immobile 20 s : la faille se referme, message « La faille s'est refermée » ; les cellules ne sont pas
-   vidées, seule l'énergie de rotation est perdue.
-5. Pendant que la faille est ouverte, relancer une charge : refusée (« une charge est déjà en cours »).
-6. S'éloigner à plus de 160 blocs de la faille : elle se referme.
-7. Saut vers le Nether : faille rouge aux deux bouts ; vers l'End : vert pâle.
-8. Assis dans un siège pendant la traversée, puis se lever à l'arrivée : pas de projection.
-   Le vaisseau ressort à plat (cap gardé) et reste stable quelques secondes, même s'il penchait avant le saut.
-9. `/rift jump @n <code>` (debug) saute toujours tout de suite, avec la faille d'arrivée.
+1. Start the charge: the crystal of the emitter lights up and starts turning, faster and faster; it
+   stops when the beam goes out. A straight luminous beam leaves the emitter, lengthens and thickens with the charge; on
+   board, a message "Rift opening in N s" above the hotbar.
+2. End of the charge: the rift forms in about 4 s, 4 blocks in front of the ship, at the end of the beam stretched towards
+   it: first a thin crack that snakes and lengthens, then its outline that moves apart, then the inside that
+   fills up with a flash of the edge. Luminous trails (purple and blue) run from the rift towards
+   the rear of the ship. Glow through Veil. Message "Rift open: fly through it! (N s)".
+3. Do nothing: once the outline has moved apart (from 2 s), the rift sucks the ship in, recentres and
+   stabilizes it; as soon as it touches its plane, it jumps. It comes out above the anchor through an arrival rift of the same colour (quick opening), keeping
+   its velocity, then that rift closes by itself (4 s). Crossed too early (mere crack): nothing happens, you
+   must turn around and cross it again.
+4. Stay still for 20 s: the rift closes, message "The rift closed"; the cells are not
+   emptied, only the rotation energy is lost.
+5. While the rift is open, start a charge again: refused ("a charge is already running").
+6. Move more than 160 blocks away from the rift: it closes.
+7. Jump to the Nether: red rift at both ends; to the End: pale green.
+8. Seated during the crossing, then standing up on arrival: no throw.
+   The ship comes out level (heading kept) and stays stable for a few seconds, even if it was tilted before the jump.
+9. `/rift jump @n <code>` (debug) still jumps at once, with the arrival rift.
 
-## Tester la fin du jalon 3 en jeu (passagers, dimensions, sauvegardes)
+## Testing the end of milestone 3 in game (passengers, dimensions, saves)
 
-La faille est désormais **mortelle** : tout être vivant debout à bord au moment du saut est déchiré (« X a été
-déchiré par la faille »), son corps et ses objets tombent devant la faille de départ. Seuls survivent les
-passagers assis dans un siège du vaisseau, le Créatif et le Spectateur, et les entités du tag
-`therift:rift_immune`. Option `lethalRift = false` dans la section `rifts` de
-`config/therift-server.toml` : tout le monde passe vivant, comme avant (le protocole « debout sur le pont »
-du jalon 1 se refait avec cette option).
+The rift is now **deadly**: any living being standing on board at the moment of the jump is torn apart ("X was
+torn apart by the rift"), its body and items fall in front of the departure rift. Only
+passengers seated in a seat of the ship, Creative and Spectator, and the entities of the tag
+`therift:rift_immune` survive. Option `lethalRift = false` in the section `rifts` of
+`config/therift-server.toml`: everyone goes through alive, as before (the protocol "standing on the deck"
+of milestone 1 is redone with this option).
 
-1. En Survie, debout sur le pont, lancer une charge : « Asseyez-vous dans un siège : saut dans N s ! » en rouge
-   au-dessus de la barre d'objets ; les 10 dernières secondes, au milieu de l'écran avec une alarme (bips).
-   Assis, on voit le compte à rebours normal.
-2. Faille ouverte, toujours debout : « Asseyez-vous ! La faille déchire tout ce qui est debout » chaque seconde,
-   et la faille grince.
-3. Rester debout pendant la traversée : mort, message de mort dans le tchat, objets au sol (ou en chute) devant la
-   faille de départ, pas sur le vaisseau. Le vaisseau saute normalement.
-4. Recommencer assis dans un siège Create : on arrive vivant à la même place. Un mouton ou un villageois assis
-   (mené au siège) arrive vivant ; un mouton debout sur le pont meurt.
-5. En Créatif, debout : rien ne se passe, on suit le vaisseau comme avant.
-6. Voyageurs isolés : pendant qu'une faille de départ est ouverte, lancer un objet ou tirer une flèche dedans
-   (hors du vaisseau) : il ressort au-dessus de l'ancre avec sa vitesse. En Créatif, la traverser à pied ou en
-   volant : on ressort au-dessus de l'ancre, même vers une autre dimension. En Survie, ou un mob qui la traverse :
-   mort. Un Wither y est repoussé.
-7. End : poser une ancre à moins de 1 000 blocs du centre de l'End, dragon vivant : sur le radar, l'ancre est en
-   rouge, « le dragon de l'End garde cette ancre », saut refusé. Une fois le dragon tué, elle redevient
-   accessible. Rayon réglable (`endDragonRadius` dans la section `jumps`, 0 = jamais).
-8. Ancre lointaine dans des chunks jamais visités : la charge les fait charger dès son début (la fissure d'annonce
-   apparaît), le vaisseau arrive sans à-coup.
-9. Instantanés : pendant un saut, `world/therift/snapshots/` reçoit un fichier `<vaisseau>.nbt`, effacé dès
-   que le saut réussit. `/rift snapshot list` : rien en attente. Si le serveur s'arrête en plein saut, le journal
-   le signale au démarrage ; `/rift snapshot restore <id>` recrée le vaisseau s'il a disparu (sinon il ne fait
-   rien), `/rift snapshot forget <id>` efface l'instantané.
+1. In Survival, standing on the deck, start a charge: "Sit down in a seat: jump in N s!" in red
+   above the hotbar; the last 10 seconds, in the middle of the screen with an alarm (beeps).
+   Seated, you see the normal countdown.
+2. Rift open, still standing: "Sit down! The rift tears apart anyone standing" every second,
+   and the rift creaks.
+3. Stay standing during the crossing: death, death message in the chat, items on the ground (or falling) in front of the
+   departure rift, not on the ship. The ship jumps normally.
+4. Start again seated in a Create seat: you arrive alive in the same place. A seated sheep or villager
+   (led to the seat) arrives alive; a sheep standing on the deck dies.
+5. In Creative, standing: nothing happens, you follow the ship as before.
+6. Lone travellers: while a departure rift is open, throw an item or shoot an arrow into it
+   (outside the ship): it comes out above the anchor with its velocity. In Creative, cross it on foot or
+   flying: you come out above the anchor, even to another dimension. In Survival, or a mob that crosses it:
+   death. A Wither is pushed back from it.
+7. End: place an anchor less than 1,000 blocks from the centre of the End, dragon alive: on the radar, the anchor is
+   red, "the Ender Dragon guards this anchor", jump refused. Once the dragon is killed, it becomes
+   reachable again. Adjustable radius (`endDragonRadius` in the section `jumps`, 0 = never).
+8. Distant anchor in chunks never visited: the charge loads them from its very start (the announcing crack
+   appears), the ship arrives without a hitch.
+9. Snapshots: during a jump, `world/therift/snapshots/` receives a file `<ship>.nbt`, deleted as soon
+   as the jump succeeds. `/rift snapshot list`: nothing pending. If the server stops in the middle of a jump, the log
+   reports it at startup; `/rift snapshot restore <id>` recreates the ship if it has disappeared (otherwise it does
+   nothing), `/rift snapshot forget <id>` deletes the snapshot.
 
-## Tester les émetteurs de tier 2 et 3
+## Testing the tier 2 and 3 emitters
 
-Trois émetteurs dans l'onglet créatif. **Tier 1** : sauts dans la même dimension seulement. **Tier 2** : aussi vers
-les autres dimensions. **Tier 3** : comme le tier 2, et la faille épargne les passagers debout (plus besoin de
-siège). Si un vaisseau en porte plusieurs, c'est le meilleur qui compte. Modèles provisoires (plaque en cuivre pour
-le T2, obsidienne pleureuse pour le T3) en attendant ceux de Blockbench.
+Three emitters in the creative tab. **Tier 1**: jumps within the same dimension only. **Tier 2**: also to
+the other dimensions. **Tier 3**: like tier 2, and the rift spares standing passengers (no seat needed any
+more). If a ship carries several, the best one counts. Provisional models (copper plate for
+the T2, crying obsidian for the T3) until the Blockbench ones.
 
-1. Infobulle de chaque émetteur : une ligne violette donne son tier.
-2. Vaisseau avec un émetteur T1, ancre T2 dans le Nether : sur le radar, l'ancre est rouge, « changer de dimension
-   demande un émetteur de tier 2 », bouton grisé. Saut dans la même dimension : marche.
-3. Remplacer par un T2 : le saut vers le Nether marche ; debout sur le pont, on meurt toujours.
-4. Remplacer par un T3 : plus de message « Asseyez-vous », on traverse debout et on arrive vivant sur le pont
-   (même dimension et vers le Nether). Un mouton debout aussi.
-5. Cristal et rayon : même animation pour les trois tiers.
+1. Tooltip of each emitter: a purple line gives its tier.
+2. Ship with a T1 emitter, T2 anchor in the Nether: on the radar, the anchor is red, "changing dimension
+   needs a tier 2 emitter", button greyed out. Jump within the same dimension: works.
+3. Replace it with a T2: the jump to the Nether works; standing on the deck, you still die.
+4. Replace it with a T3: no more "Sit down" message, you cross standing and arrive alive on the deck
+   (same dimension and to the Nether). A standing sheep too.
+5. Crystal and beam: same animation for the three tiers.
 
-## Tester le passage de la faille (vortex)
+## Testing the passage of the rift (vortex)
 
-Le sous-espace est supprimé (19 décembre 2026) : en touchant la faille de départ, le vaisseau saute directement
-au-dessus de l'ancre, avec son élan. Le saut est caché par un **vortex** en plein écran, sans écran
-« Chargement du terrain ». Durée minimale : 3 s + 1 s par 1 000 blocs (5 min au plus), plus si le monde
-d'arrivée met du temps à charger. Réglages dans la section `passage` de `config/therift-server.toml`.
+The subspace is removed (19 December 2026): on touching the departure rift, the ship jumps directly
+above the anchor, with its momentum. The jump is hidden by a full-screen **vortex**, without a
+"Loading terrain" screen. Minimum duration: 3 s + 1 s per 1,000 blocks (5 min at most), more if the arrival
+world takes time to load. Settings in the section `passage` of `config/therift-server.toml`.
 
-0. Faille de départ formée : à l'intérieur, des traînées de lumière jaillissent du centre vers le bord ; idem dans
-   la faille d'arrivée.
-1. Assis, traverser la faille (même dimension) : éclat blanc-violet, vortex animé (anneaux en spirale qui foncent
-   vers la caméra, cœur clair, tunnel qui serpente, traînées), nouvel éclat puis fondu sur l'arrivée, champ de
-   vision qui s'étire et caméra qui tangue un instant.
-2. Saut vers le Nether (émetteur T2) : pareil, sans aucun écran de chargement ; la souris reste prise (pas de
-   curseur au milieu de l'écran).
-3. Console ouverte au moment du saut vers une autre dimension : elle se ferme, le vortex s'affiche.
-4. Espace d'arrivée bloqué (bloc posé) : le saut est refusé avant le départ, comme avant.
-5. Traverser une faille ouverte à pied (voyageur isolé, `lethalRift = false` ou en Créatif) : même vortex.
-6. Debout sans émetteur T3 : on meurt toujours au passage de la faille ; avec un T3 on traverse debout.
-7. À surveiller : une image noire possible juste avant l'éclat, au changement de monde.
+0. Departure rift formed: inside, trails of light burst from the centre towards the edge; same in
+   the arrival rift.
+1. Seated, cross the rift (same dimension): white-purple flash, animated vortex (spiral rings rushing
+   towards the camera, light core, winding tunnel, trails), another flash then fade onto the arrival, field of
+   view stretching and camera swaying for a moment.
+2. Jump to the Nether (T2 emitter): same, without any loading screen; the mouse stays captured (no
+   cursor in the middle of the screen).
+3. Console open at the moment of the jump to another dimension: it closes, the vortex is shown.
+4. Blocked arrival space (block placed): the jump is refused before the departure, as before.
+5. Cross an open rift on foot (lone traveller, `lethalRift = false` or in Creative): same vortex.
+6. Standing without a T3 emitter: you still die when going through the rift; with a T3 you cross standing.
+7. To watch: a possible black frame right before the flash, when the world changes.
 
-## Tester les interfaces au style Create
+## Testing the Create-style interfaces
 
-Les trois écrans reprennent l'habillage de Create : bandeau laiton avec le titre, panneau gris, rails bruns en
-damier sur les côtés, champs gris clair, pied clair avec les boutons-icônes de Create, aperçu 3D du bloc à droite.
+The three screens take up Create's look: brass strip with the title, grey panel, brown chequered
+rails on the sides, light grey fields, light foot with Create's icon buttons, 3D preview of the block on the right.
 
-1. Console : radar à gauche (flèche du vaisseau au centre, N / S / E / O, cercles chiffrés, noms des ancres,
-   pointillés vers la cible), légende et état de la charge dessous ; à droite, la fiche de la cible (distance,
-   direction relative, coût, tier, Y d'arrivée) et la liste des ancres connues. Molette sur le radar : zoom.
-   Clic sur un point ou une ligne : sélection. Pied : cellules et énergie, poubelle (oublier l'ancre), coche verte
-   (sauter, infobulle avec la raison si grisée), carré rouge pendant une charge (annuler). Pages par les flèches
-   au-dessus de la liste s'il y a plus de 7 ancres.
-2. Générateur : état de la charge et barre violette, 12 logements, réserve des cellules dans le pied, coche pour
-   fermer, inventaire du joueur de Create dessous. Glisser des cellules, Maj + clic pour les ranger : ça marche
-   comme avant.
-3. Ancre : nom dans un champ ; hauteur et accès se règlent **à la molette** sur leur champ (Maj + molette : de
-   10 en 10 pour la hauteur), l'infobulle montre les choix. En accès « Vaisseaux autorisés », cliquer une ligne
-   coche ou décoche le vaisseau. Coche verte : enregistrer ; croix : annuler. Vérifier par un nouveau clic droit
-   que les réglages sont gardés.
-4. Infobulles : survoler les boutons et les molettes, puis les points du radar.
-5. Clé de Create sur l'émetteur : clic sur une face latérale, il tourne autour de cet axe ; clic sur l'avant ou
-   l'arrière, demi-tour. Sur la console : quart de tour horizontal, l'écran ne s'ouvre pas. Sur un vaisseau
-   assemblé aussi. Vérifier ensuite que la faille s'ouvre du côté où pointe l'émetteur.
+1. Console: radar on the left (arrow of the ship in the centre, N / S / E / W, numbered circles, names of the anchors,
+   dotted line to the target), legend and state of the charge below; on the right, the card of the target (distance,
+   relative direction, cost, tier, arrival Y) and the list of the known anchors. Wheel on the radar: zoom.
+   Click on a dot or a line: selection. Foot: cells and energy, bin (forget the anchor), green tick
+   (jump, tooltip with the reason if greyed out), red square during a charge (cancel). Pages through the arrows
+   above the list if there are more than 7 anchors.
+2. Generator: state of the charge and purple bar, 12 slots, reserve of the cells in the foot, tick to
+   close, Create's player inventory below. Drag cells, Shift + click to store them: it works
+   as before.
+3. Anchor: name in a field; height and access are set **with the wheel** on their field (Shift + wheel: by
+   10 for the height), the tooltip shows the choices. In "Allowed ships" access, clicking a line
+   ticks or unticks the ship. Green tick: save; cross: cancel. Check with another right click
+   that the settings are kept.
+4. Tooltips: hover over the buttons and the wheel fields, then the dots of the radar.
+5. Create's wrench on the emitter: click on a side face, it turns around that axis; click on the front or
+   the back, half turn. On the console: horizontal quarter turn, the screen does not open. On an
+   assembled ship too. Then check that the rift opens on the side the emitter points to.
 
-## Tester le naufrage des vaisseaux (étape 6b)
+## Testing the shipwreck of the ships (step 6b)
 
-Commandes d'opérateur, en jeu de test. Le dragon de l'End doit avoir été vaincu ; `/rift wreck status` dit ce qui bloque sinon.
+Operator commands, in a test game. The End dragon must have been beaten; `/rift wreck status` says what blocks otherwise.
 
-1. Faire apparaître un vaisseau (`/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship`), lui apprendre une ancre.
-2. Ouvrir la console : la jauge « Faille calme » est en bas à gauche. `/rift wreck chance 20` puis `45` : instable, très instable.
-3. `/rift wreck force`, s'asseoir, lancer le saut : le vortex commence bleu, vire au rouge et tremble, avec une alarme.
-4. Le vaisseau descend sur l'île de crash et se pose à plat, sans dégât. Se lever : pas de projection.
-5. Le pousser, allumer le moteur, tenter un saut : il ne bouge pas, la console dit « vaisseau naufragé, cloué au sol ».
-6. Quitter le monde, revenir : toujours cloué. Casser une tranche de coque : le morceau détaché reste en place.
-7. Utiliser la balise de détresse. Un autre joueur ouvre l'écran de l'ancre visée ou de départ, clique le bouton de secours et entre.
-8. `/rift return` pour chacun : l'expédition finit, la chance revient à 2 %.
-9. Sans joueur à bord, `/rift wreck chance 100` puis un saut : jamais dévié.
+1. Spawn a ship (`/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship`), teach it an anchor.
+2. Open the console: the gauge "Rift calm" is at the bottom left. `/rift wreck chance 20` then `45`: unstable, very unstable.
+3. `/rift wreck force`, sit down, launch the jump: the vortex starts blue, turns red and shakes, with an alarm.
+4. The ship goes down onto the crash island and lands level, without damage. Stand up: no throw.
+5. Push it, start the engine, try a jump: it does not move, the console says "shipwrecked, pinned to the ground".
+6. Leave the world, come back: still nailed. Break a slice of the hull: the detached piece stays in place.
+7. Use the distress beacon. Another player opens the screen of the targeted or departure anchor, clicks the rescue button and enters.
+8. `/rift return` for each: the expedition ends, the chance goes back to 2%.
+9. Without a player on board, `/rift wreck chance 100` then a jump: never diverted.
 
-## Tester l'interdiction de voler dans The Rift
+## Testing the ban on flying in The Rift
 
-1. `/rift visit` : à la première entrée d'un joueur, après la voix, le tchat dit qu'on ne peut pas voler ici. Mettre des élytres, sauter d'une hauteur et appuyer sur Espace : rien ne s'ouvre, un message l'explique.
-2. Planer dans l'Overworld : les élytres marchent toujours.
-3. Dans The Rift, assembler un petit engin avec ballon ou hélice : il ne décolle pas, retombe s'il est en l'air, et un message le dit à bord.
-4. Le même engin dans l'Overworld : il vole.
-5. Monter une raie sellée : elle vole toujours.
-6. Avec un véhicule à roues (Offroad), vérifier qu'il roule encore dans The Rift (pas testé).
+1. `/rift visit`: at a player's first entry, after the voice, the chat says that you cannot fly here. Put on elytra, jump from a height and press Space: nothing opens, a message explains it.
+2. Glide in the Overworld: the elytra still work.
+3. In The Rift, assemble a small craft with a balloon or a propeller: it does not take off, falls back if it is in the air, and a message says so on board.
+4. The same craft in the Overworld: it flies.
+5. Ride a saddled ray: it still flies.
+6. With a wheeled vehicle (Offroad), check that it still drives in The Rift (not tested).
 
-## Tester avec le Physics Assembler
+## Testing with the Physics Assembler
 
-1. Bâtir au sol un petit vaisseau (console, générateur, émetteur, connecteur, colle), poser l'assembleur et tirer son levier : tout part ensemble.
-2. Lui apprendre une ancre, garnir le générateur, s'asseoir et sauter ; recommencer vers le Nether (émetteur T2).
-3. Se poser, démonter au levier, rebâtir : même code `VSX-XXXX`, mêmes ancres apprises, mêmes cellules.
-4. Démonter pendant la charge, puis faille ouverte : le saut s'annule, les cellules restent pleines.
-5. Avec une machine pleine à bord (broyeur, batterie) : son contenu reste dedans, rien ne tombe.
-6. Coller une ancre T1 ou T2 au vaisseau : elle reste au sol.
-7. Amarrer deux vaisseaux, casser un connecteur : un seul objet tombe. Démonter la mère : la fille se détache.
-8. Rappeler une fille partie à plus de 300 blocs : elle revient s'arrimer sans personne à côté d'elle.
-9. Dans The Rift, démonter puis rebâtir une épave : elle ne vole pas, ne saute pas, et un message le dit.
-10. En survie, coller l'ancre connecteur d'un autre joueur et assembler : elle reste au sol et un message le dit. Le propriétaire, lui, peut l'emporter.
+1. Build a small ship on the ground (console, generator, emitter, connector, glue), place the assembler and pull its lever: everything leaves together.
+2. Teach it an anchor, fill the generator, sit down and jump; start again to the Nether (T2 emitter).
+3. Land, take it apart with the lever, rebuild it: same code `VSX-XXXX`, same learned anchors, same cells.
+4. Take it apart during the charge, then with the rift open: the jump is cancelled, the cells stay full.
+5. With a full machine on board (crusher, battery): its contents stay inside, nothing drops.
+6. Glue a T1 or T2 anchor to the ship: it stays on the ground.
+7. Dock two ships, break a connector: a single item drops. Take the mother apart: the daughter comes loose.
+8. Recall a daughter that went more than 300 blocks away: it comes back to dock without anyone beside it.
+9. In The Rift, take a wreck apart then rebuild it: it neither flies nor jumps, and a message says so.
+10. In survival, glue another player's connector anchor and assemble: it stays on the ground and a message says so. The owner, however, can take it away.
 
-## Tester à deux joueurs
+## Testing with two players
 
-1. Sauter à deux, l'un assis, l'autre debout : seul celui qui est debout meurt.
-2. Faire naufrage à deux ; l'un quitte la partie et revient : il est toujours dans l'épave.
-3. Un troisième joueur (ou celui qui est sorti) ouvre la faille de secours depuis l'écran de l'ancre et rejoint l'autre. L'expédition finit quand le dernier est sorti.
-4. Amarrer une fille à un vaisseau-mère, un joueur dans chacun, et faire sauter la mère : les deux voient le compte à rebours et le vortex.
-   Recommencer debout sur la fille : « Asseyez-vous » s'affiche, puis la faille tue. Un joueur au sol à côté reste là, vivant.
-5. Rendre une ancre privée : le vaisseau de l'autre joueur est refusé, le vôtre passe.
+1. Jump with two players, one seated, the other standing: only the one standing dies.
+2. Get shipwrecked with two; one leaves the game and comes back: they are still in the wreck.
+3. A third player (or the one who got out) opens the rescue rift from the anchor's screen and joins the other. The expedition ends when the last one is out.
+4. Dock a daughter to a mothership, one player in each, and make the mother jump: both see the countdown and the vortex.
+   Start again standing on the daughter: "Sit down" is shown, then the rift kills. A player on the ground beside it stays there, alive.
+5. Make an anchor private: the other player's ship is refused, yours passes.
 
-## Compiler le jar
+## Compiling the jar
 
 ```powershell
 .\gradlew.bat build
 ```
 
-Le jar est dans `build/libs`. Il exige Create, Create: Aeronautics, Sable et Dimensional Sable. Il ne contient pas
-les vaisseaux de test ; `.\gradlew.bat build -Prift.includeTestShips` les ajoute.
+The jar is in `build/libs`. It requires Create, Create: Aeronautics, Sable and Dimensional Sable. It does not contain
+the test ships; `.\gradlew.bat build -Prift.includeTestShips` adds them.

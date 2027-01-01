@@ -1,25 +1,25 @@
-"""Allège les clips d'un .bbmodel : quelques poses clés en Catmull-Rom au lieu d'une clé tous les 1/20 s (demande de Luc,
-28 décembre 2026 : « trop de points d'animation »). Python seul, sans numpy : se lance aussi sur le PC de Luc.
+"""Lightens the clips of a .bbmodel: a few key poses in Catmull-Rom instead of a key every 1/20 s (asked by Luc,
+28 December 2026: "too many animation points"). Plain Python, without numpy: also runs on Luc's PC.
 
-    python reduce_keys.py <fichier.bbmodel> [...] [--dry]
+    python reduce_keys.py <file.bbmodel> [...] [--dry]
 
-Par canal (rotation, position, échelle de chaque os) :
-- canal qui ne bouge jamais (toujours au repos) : retiré ;
-- sinon, on part des clés de début et de fin et on ajoute la pose la plus mal rendue jusqu'à ce que le mouvement soit le même à
-  l'œil (0,75° en rotation, 0,15 px en position, 0,01 en échelle) ;
-- on part des poses extrêmes (là où un axe change de sens), comme un animateur, puis on complète ;
-- calcul de Blockbench (js/animations/timeline_animators.js) : Catmull-Rom uniforme, et dans un clip en boucle les clés
-  voisines du bord sont prises de l'autre bout. Les exports du jeu ajoutent ces voisines (make_creature_clips.py,
-  make_guardian.py), donc la courbe est la même en jeu.
-Ne touche pas aux contrôles de cinématique inverse ni aux clés non numériques (Molang). Clés de nom « impact » ou marqueurs : rien
-à faire, les marqueurs de l'animation ne sont pas des clés.
+Per channel (rotation, position, scale of each bone):
+- channel that never moves (always at rest): removed;
+- otherwise, we start from the first and last keys and add the worst rendered pose until the motion is the same to
+  the eye (0.75° in rotation, 0.15 px in position, 0.01 in scale);
+- we start from the extreme poses (where an axis changes direction), like an animator, then complete;
+- Blockbench's computation (js/animations/timeline_animators.js): uniform Catmull-Rom, and in a looping clip the keys
+  next to the edge are taken from the other end. The game's exports add these neighbours (make_creature_clips.py,
+  make_guardian.py), so the curve is the same in game.
+Does not touch inverse kinematics controls or non-numeric keys (Molang). Keys named "impact" or markers: nothing
+to do, the animation's markers are not keys.
 """
 import json
 import math
 import sys
 import uuid
 
-# écart permis : le plus grand de la valeur fixe et d'une part de l'amplitude du canal (invisible à l'œil)
+# difference allowed: the larger of the fixed value and a share of the channel's amplitude (invisible to the eye)
 TOL = {'rotation': 0.75, 'position': 0.15, 'scale': 0.01}
 SHARE = 0.03
 REST = {'rotation': 0.0, 'position': 0.0, 'scale': 1.0}
@@ -43,7 +43,7 @@ def cat(p0, p1, p2, p3, u):
 
 
 def evaluate(keys, t, wrap, interps=None):
-    """keys : liste (temps, valeur) triée. interps : interpolation de chaque clé (sinon Catmull-Rom partout)."""
+    """keys: sorted list of (time, value). interps: interpolation of each key (otherwise Catmull-Rom everywhere)."""
     if t <= keys[0][0]:
         return keys[0][1]
     if t >= keys[-1][0]:
@@ -76,7 +76,7 @@ def reduce_channel(keys, interps, length, loop, ch, mode='catmullrom'):
     span = max(max(p[a] for _, p in target) - min(p[a] for _, p in target) for a in range(3))
     tol = max(tol, SHARE * span)
     chosen = {0, len(target) - 1}
-    for a in range(3):  # poses extrêmes
+    for a in range(3):  # extreme poses
         vals = [p[a] for _, p in target]
         for i in range(1, len(vals) - 1):
             if (vals[i] - vals[i - 1]) * (vals[i + 1] - vals[i]) < 0 and abs(vals[i] - vals[i - 1]) + abs(vals[i + 1] - vals[i]) > 1e-6:
@@ -97,7 +97,7 @@ def reduce_channel(keys, interps, length, loop, ch, mode='catmullrom'):
 
 
 def reduce_model(model, controls=False, only=None):
-    """only : si donné, ensemble des uuid d'os ou de contrôles à alléger (les autres ne bougent pas)."""
+    """only: if given, set of uuids of bones or controls to lighten (the others do not move)."""
     nulls = {e['uuid'] for e in model['elements'] if e.get('type') == 'null_object'}
     before = after = 0
     for anim in model.get('animations', []):
@@ -119,10 +119,10 @@ def reduce_model(model, controls=False, only=None):
                 args = ([(k['time'], v) for k, v in zip(ks, vals)], [k.get('interpolation', 'linear') for k in ks], length or ks[-1]['time'], loop, ch)
                 red, mode = reduce_channel(*args), 'catmullrom'
                 straight = reduce_channel(*args, mode='linear')
-                if len(straight) < len(red):  # mouvement fait de segments droits (pas d'une course) : clés linéaires, moins nombreuses
+                if len(straight) < len(red):  # motion made of straight segments (steps of a run): linear keys, fewer of them
                     red, mode = straight, 'linear'
                 if len(red) >= len(ks) and red:
-                    # rien à gagner (clés déjà sobres, souvent linéaires) : on garde celles de l'animateur
+                    # nothing to gain (keys already sparse, often linear): we keep the animator's
                     kept += ks
                     after += len(ks)
                     continue
@@ -140,7 +140,7 @@ if __name__ == '__main__':
         with open(f, encoding='utf8') as fh:
             text = fh.read()
         m = json.loads(text)
-        compact = '\n' not in text.strip()[:2000]  # garder la mise en forme du fichier (Blockbench l'écrit compact)
+        compact = '\n' not in text.strip()[:2000]  # keep the file's formatting (Blockbench writes it compact)
         b, a = reduce_model(m)
         print(f'{f} : {b} clés -> {a}')
         if '--dry' not in sys.argv:

@@ -18,22 +18,22 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Tout ce que le monde retient de la ville. Le temps se compte en secondes de ville : elle est en pause quand personne n'est dans The Rift. */
+/** Everything the world remembers of the town. Time is counted in town seconds: it is paused when nobody is in The Rift. */
 final class TownData extends SavedData {
     private static final String FILE = "therift_town";
     private static final int PAGES = 40;
-    /** Version des dessins de la ville : ce qu'un monde a rebati d'apres de plus anciens redevient d'abord la ruine d'aujourd'hui ({@link Builder}, {@code tools/village/anciens.js}). */
+    /** Version of the town drawings: what a world has rebuilt from older ones first becomes today's ruin again ({@link Builder}, {@code tools/village/anciens.js}). */
     static final int PLAN = 2;
 
-    /** Un habitant. */
+    /** A resident. */
     static final class Folk {
         final String id;
         Job job = Job.NONE;
-        /** Seconde de ville ou il sera remis de sa blessure. */
+        /** Town second when they will have recovered from their wound. */
         long healed;
-        /** Joueurs auxquels il s'est deja presente. */
+        /** Players to whom they have already introduced themselves. */
         final Set<UUID> met = new HashSet<>();
-        /** Coursier : quartier ou il va chercher les recoltes, ce qu'il porte, et secondes de marche depuis qu'il est parti. */
+        /** Courier: quarter where they fetch the harvests, what they carry, and seconds of walking since they left. */
         @Nullable
         String from;
         final double[] load = new double[Resource.values().length];
@@ -44,19 +44,25 @@ final class TownData extends SavedData {
         }
     }
 
-    /** Un quartier : son niveau, et ou en sont ses blocs dans le monde (le chantier les pose peu a peu, et seulement pres d'un joueur). */
+    /**
+     * A quarter: its level, and where its blocks stand in the world (the construction places them little by little, and only near a
+     * player).
+     */
     static final class Site {
         int level;
-        /** Niveau dont tous les blocs sont poses, et nombre de changements deja faits vers le suivant. */
+        /** Level whose blocks are all placed, and number of changes already made towards the next. */
         int shown, step;
         boolean scaffold;
-        /** Rebati d'apres d'anciens plans : ses blocs repassent d'abord a la ruine d'aujourd'hui (Builder.correct). */
+        /** Rebuilt from older plans: its blocks first go back to today's ruin (Builder.correct). */
         boolean old;
-        /** Remonte sans rien demander apres ce retour a la ruine : une case prise est laissee, rien ne l'attend. */
+        /**
+         * Raised again without asking for anything after this return to ruin: a taken cell is left, nothing waits for
+         * it.
+         */
         boolean back;
     }
 
-    /** @param paid ressources deja prises dans la reserve */
+    /** @param paid resources already taken from the reserve */
     static final class Yard {
         final String quarter;
         final int level;
@@ -68,7 +74,7 @@ final class TownData extends SavedData {
         }
     }
 
-    /** @param args textes, ou cles de traduction precedees de {@code #} */
+    /** @param args texts, or translation keys preceded by {@code #} */
     record Page(int number, long time, String key, List<String> args) {
     }
 
@@ -77,7 +83,7 @@ final class TownData extends SavedData {
 
     long seconds, cycle = Long.MIN_VALUE, nextArrival, nextRequest;
     final double[] reserve = new double[Resource.values().length];
-    /** Recoltes qui attendent dans leur quartier qu'on les rapporte. */
+    /** Harvests waiting in their quarter to be brought back. */
     final Map<String, double[]> piles = new HashMap<>();
     double morale = 50;
     boolean started, shortage;
@@ -90,9 +96,9 @@ final class TownData extends SavedData {
     Request request;
     final List<Page> journal = new ArrayList<>();
     int pages;
-    /** Derniere page lue par joueur. */
+    /** Last page read per player. */
     final Map<UUID, Integer> read = new HashMap<>();
-    /** Reserve et chantiers ouverts a tous, sinon a cette liste et aux operateurs. */
+    /** Reserve and constructions open to all, otherwise to this list and to operators. */
     boolean everyone = true;
     final Set<String> trusted = new LinkedHashSet<>();
 
@@ -180,7 +186,7 @@ final class TownData extends SavedData {
             folk.from = one.contains("from") ? one.getString("from") : null;
             amounts(one.getCompound("load"), folk.load);
             if (!tag.contains("piles") && folk.id.equals(Roster.COURIER)) {
-                // arrive avant que son metier existe
+                // arrived before their trade existed
                 folk.job = Job.COURIER;
             }
             data.folks.add(folk);
@@ -201,7 +207,7 @@ final class TownData extends SavedData {
         data.plan = tag.getInt("plan");
         data.pages = tag.getInt("pages");
         if (data.plan < PLAN) {
-            // avant : deux niveaux par quartier et trois paliers au dirigeable
+            // before: two levels per quarter and three stages for the airship
             data.sites.values().forEach(site -> site.level = Math.min(1, site.level));
             if (data.yard != null && data.level(data.yard.quarter) > 0) {
                 data.yard = null;

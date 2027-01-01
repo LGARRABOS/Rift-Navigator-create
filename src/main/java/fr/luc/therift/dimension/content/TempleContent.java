@@ -50,7 +50,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Temple cache de l'ile de crash et forge du village (demande de Luc, 27 decembre 2026) ; ressources : {@code tools/make_temple.js}. */
+/** Hidden temple of the crash island and village forge (asked by Luc, 27 December 2026); resources: {@code tools/make_temple.js}. */
 public final class TempleContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
@@ -71,12 +71,12 @@ public final class TempleContent {
             stone().strength(-1, 3600000).pushReaction(PushReaction.BLOCK).lightLevel(s -> s.getValue(LIT) ? 14 : 0)));
     public static final DeferredItem<Item> EMBER_HEART = ITEMS.register("ember_heart",
             () -> new HeartItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE)));
-    /** Prete par le temple : se prend eteint sur un support, s'allume a un feu ({@code temple/TempleFlame}), et disparait dehors. */
+    /** Lent by the temple: taken unlit from a stand, lit at a fire ({@code temple/TempleFlame}), and disappears outside. */
     public static final DeferredItem<Item> TEMPLE_TORCH = ITEMS.register("temple_torch", () -> new TorchItem(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<MenuType<?>, MenuType<EmberForgeMenu>> FORGE_MENU = MENUS.register("ember_forge",
             () -> IMenuTypeExtension.create((id, inventory, buf) -> new EmberForgeMenu(id, inventory, buf.readBlockPos())));
 
-    // blocs de l'interieur ; ressources : tools/make_temple_blocks.js
+    // blocks of the interior; resources: tools/make_temple_blocks.js
     static {
         for (String name : new String[]{"temple_bricks", "cracked_temple_bricks", "mossy_temple_bricks", "temple_panel", "temple_pillar_base", "temple_pillar_capital",
                 "temple_tiles", "temple_paving", "temple_medallion", "temple_ceiling"}) {
@@ -129,7 +129,7 @@ public final class TempleContent {
         return block;
     }
 
-    /** Rigole de braise : froide, ou parcourue par le feu. */
+    /** Ember channel: cold, or with fire running through it. */
     public static class LitBlock extends Block {
         public LitBlock(Properties properties) {
             super(properties);
@@ -142,7 +142,7 @@ public final class TempleContent {
         }
     }
 
-    /** Support d'un flambeau eteint ; vide, il se regarnit au bout d'un moment. */
+    /** Stand of an unlit torch; empty, it restocks itself after a while. */
     public static class StandBlock extends Block {
         public static final BooleanProperty FILLED = BooleanProperty.create("filled");
         private static final VoxelShape SHAPE = box(3, 0, 3, 13, 16, 13);
@@ -170,7 +170,7 @@ public final class TempleContent {
 
     public static class BrazierBlock extends LitBlock {
         private static final VoxelShape SHAPE = box(1, 0, 1, 15, 9, 15);
-        /** Allume, la flamme se vise aussi : un clic dessus passait a travers. On ne marche toujours que sur la coupelle. */
+        /** Lit, the flame can be targeted too: a click on it used to pass through. You still only walk on the dish. */
         private static final VoxelShape FLAME = net.minecraft.world.phys.shapes.Shapes.or(SHAPE, box(4, 9, 4, 12, 16, 12));
 
         public BrazierBlock(Properties properties) {
@@ -188,7 +188,7 @@ public final class TempleContent {
         }
     }
 
-    /** Socle du coeur de braise ; tout se passe dans {@link Temple}. */
+    /** Pedestal of the ember heart; everything happens in {@link Temple}. */
     public static class PlinthBlock extends Block {
         private static final VoxelShape SHAPE = box(1, 0, 1, 15, 14, 15);
 
@@ -251,7 +251,9 @@ public final class TempleContent {
         }
     }
 
-    /** Flambeau du temple ; ce qui reste de sa flamme, sur 100, est dans {@code custom_model_data} (dessin et barre). */
+    /**
+     * Torch of the temple; what is left of its flame, out of 100, is in {@code custom_model_data} (drawing and bar).
+     */
     public static class TorchItem extends Item {
         public TorchItem(Properties properties) {
             super(properties);
@@ -277,7 +279,7 @@ public final class TempleContent {
             return life(stack) > 30 ? 0xFFB040 : 0xE84820;
         }
 
-        /** La flamme baisse sans que la main se releve a chaque fois. */
+        /** The flame sinks without the hand coming up each time. */
         @Override
         public boolean shouldCauseReequipAnimation(ItemStack old, ItemStack now, boolean slotChanged) {
             return slotChanged || !old.is(now.getItem());
@@ -289,7 +291,7 @@ public final class TempleContent {
                     && !(entity instanceof Player player && player.isCreative()) && !Temple.lends(server, entity.blockPosition())) {
                 stack.shrink(1);
             } else if (life(stack) > 0 && entity instanceof ServerPlayer player && !fr.luc.therift.dimension.temple.Temple.burns(player)) {
-                // reconnexion, mort, temple refait : la flamme n'existe plus que sur le dessin
+                // reconnection, death, temple rebuilt: the flame only exists on the drawing any more
                 stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(0));
             }
         }
@@ -303,7 +305,7 @@ public final class TempleContent {
         }
     }
 
-    /** Laiton sculpte : la clef de voute de la grande porte. */
+    /** Sculpted brass: the keystone of the great door. */
     public static Block keystone() {
         return keystone.get();
     }

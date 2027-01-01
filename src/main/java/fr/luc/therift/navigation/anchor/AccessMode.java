@@ -1,10 +1,10 @@
 package fr.luc.therift.navigation.anchor;
 
-/** Qui peut sauter vers une ancre. */
+/** Who can jump to an anchor. */
 public enum AccessMode {
-    /** Tout vaisseau qui a appris l'ancre (avec sa clé). */
+    /** Any ship that has learnt the anchor (with its key). */
     PUBLIC,
-    /** Seulement les vaisseaux du proprietaire et ceux qu'il a coches. */
+    /** Only the owner's ships and those they have ticked. */
     PRIVATE;
 
     public static AccessMode byOrdinal(int ordinal) {

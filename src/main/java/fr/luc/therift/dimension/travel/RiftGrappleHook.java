@@ -28,25 +28,25 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * Crochet du grappin de faille. Il file tout droit a travers les creatures et se plante dans le premier bloc. Le point
- * d'accroche est garde par bloc : sur une ile qui derive ou un vaisseau, ce bloc est dans la zone de stockage de Sable et
- * {@link TheRift#worldPosition} dit ou il se trouve vraiment, donc le crochet suit.
+ * Hook of the rift grapple. It flies straight through creatures and sticks in the first block. The attachment point is
+ * kept per block: on a drifting island or a ship, this block is in Sable's storage zone and {@link TheRift#worldPosition}
+ * says where it really is, so the hook follows.
  */
 public final class RiftGrappleHook extends Projectile {
-    /** Portee en blocs, et marge avant que le trait ne casse une fois accroche. */
+    /** Range in blocks, and margin before the line breaks once attached. */
     public static final double RANGE = 50;
     private static final double SLACK = 8;
     private static final float SPEED = 3f;
-    /** Accroche au dessus d'un bloc : lache a cette distance, le joueur se pose. */
+    /** Attached to the top of a block: releases at this distance, the player lands. */
     private static final double LANDS_AT = 2;
 
     private static final EntityDataAccessor<Optional<BlockPos>> ANCHOR =
             SynchedEntityData.defineId(RiftGrappleHook.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
-    /** Point touche, compte depuis le coin du bloc : les coordonnees de stockage sont trop grandes pour des flottants. */
+    /** Point hit, counted from the corner of the block: storage coordinates are too large for floats. */
     private static final EntityDataAccessor<Vector3f> OFFSET =
             SynchedEntityData.defineId(RiftGrappleHook.class, EntityDataSerializers.VECTOR3);
 
-    /** Crochets sortis, par joueur (serveur). */
+    /** Hooks out, per player (server). */
     private static final Map<UUID, RiftGrappleHook> OUT = new HashMap<>();
 
     private Vec3 start = Vec3.ZERO;
@@ -67,7 +67,7 @@ public final class RiftGrappleHook extends Projectile {
         OUT.put(player.getUUID(), this);
     }
 
-    /** Crochet deja sorti par ce joueur, ou null (serveur). */
+    /** Hook already out for this player, or null (server). */
     @Nullable
     public static RiftGrappleHook of(ServerPlayer player) {
         final RiftGrappleHook hook = OUT.get(player.getUUID());
@@ -84,7 +84,7 @@ public final class RiftGrappleHook extends Projectile {
         return entityData.get(ANCHOR).isPresent();
     }
 
-    /** Ou se trouve le point d'accroche dans le monde, ou null si le crochet vole encore. */
+    /** Where the attachment point is in the world, or null if the hook is still flying. */
     @Nullable
     public Vec3 anchor() {
         final BlockPos block = entityData.get(ANCHOR).orElse(null);
@@ -95,7 +95,7 @@ public final class RiftGrappleHook extends Projectile {
         return TheRift.worldPosition.apply(level(), new Vec3(block.getX() + in.x, block.getY() + in.y, block.getZ() + in.z));
     }
 
-    /** Point du joueur qui est tire vers le crochet. */
+    /** Point of the player that is pulled towards the hook. */
     public static Vec3 grip(Player player) {
         return player.position().add(0, player.getBbHeight() * 0.7, 0);
     }
@@ -127,7 +127,7 @@ public final class RiftGrappleHook extends Projectile {
     private void fly(ServerPlayer player) {
         final Vec3 from = position(), to = from.add(getDeltaMovement());
         if (!((ServerLevel) level()).isPositionEntityTicking(BlockPos.containing(to))) {
-            // au-dela de la distance de simulation, le crochet s'arreterait en plein vol
+            // beyond the simulation distance, the hook would stop in mid-flight
             discard();
             return;
         }
@@ -142,14 +142,15 @@ public final class RiftGrappleHook extends Projectile {
         final BlockPos block = hit.getBlockPos();
         final Vec3 at = hit.getLocation();
         face = hit.getDirection();
-        // selon le cas, le point touche est donne dans le monde ou dans la zone de stockage : seul le second est pres du bloc
+        // depending on the case, the point hit is given in the world or in the storage zone: only the latter is near
+        // the block
         final Vec3 in = at.distanceTo(Vec3.atCenterOf(block)) < 2 ? at.subtract(Vec3.atLowerCornerOf(block))
                 : new Vec3(0.5 + face.getStepX() * 0.5, 0.5 + face.getStepY() * 0.5, 0.5 + face.getStepZ() * 0.5);
         entityData.set(OFFSET, in.toVector3f());
         entityData.set(ANCHOR, Optional.of(block.immutable()));
         setDeltaMovement(Vec3.ZERO);
         setPos(anchor());
-        // tire depuis dehors dans un donjon
+        // fired from outside into a dungeon
         if (DungeonRules.isInside(level(), BlockPos.containing(position()))) {
             RiftGrapple.fizzle(player);
             discard();
@@ -192,7 +193,7 @@ public final class RiftGrappleHook extends Projectile {
 
     @Override
     public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
-        // accroche, chaque client calcule lui-meme la place du crochet
+        // once attached, each client computes the hook's place itself
         if (!attached()) {
             super.lerpTo(x, y, z, yRot, xRot, steps);
         }

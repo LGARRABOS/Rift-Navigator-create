@@ -17,13 +17,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lagons en terrasses des recifs : 2 a 4 bassins d'eau de faille etages le long de la pente, bordes de pierre moussue et
- * de mousse doree, chacun debordant dans le suivant par une encoche ; au bord de l'ile, le dernier se deverse en cascade
- * dans le vide. Tout reste a 22 blocs du centre du troncon.
+ * Terraced lagoons of the reefs: 2 to 4 basins of rift water stepped along the slope, edged with mossy stone and golden
+ * moss, each overflowing into the next through a notch; at the edge of the island, the last pours in a cascade into the
+ * void. Everything stays within 22 blocks of the centre of the chunk.
  */
 public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration> {
     private static final int VOID_DROP = 15;
-    /** Distance au centre du troncon : un element modifie le troncon et ses voisins (24 blocs du centre). */
+    /**
+     * Distance to the centre of the chunk: a feature modifies the chunk and its neighbours (24 blocks from the centre).
+     */
     private static final int REACH = 22;
 
     public TerracedPoolsFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -39,14 +41,14 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
         final RandomSource random = context.random();
         final int cx = (context.origin().getX() & ~15) + 8, cz = (context.origin().getZ() & ~15) + 8;
         if (ReefTerrain.sea(cx, cz) > -0.7) {
-            return false; // la rive d'une mer reste entiere
+            return false; // the shore of a sea stays whole
         }
         final int h0 = top(level, cx, cz);
         if (h0 < 0 || !level.getBlockState(new BlockPos(cx, h0, cz)).is(FallenTrunkFeature.state("golden_moss_block").getBlock())) {
             return false;
         }
-        // sens de la pente : la direction ou le sol descend le plus a 8 blocs, entre 2 et 7 blocs plus bas
-        // ; vers le bord de l'ile en priorite si le vide est a 22 blocs au plus (lire plus loin sort de la zone permise) (pour la cascade)
+        // direction of the slope: the one where the ground drops most at 8 blocks, between 2 and 7 blocks lower; towards the edge of the
+        // island first if the void is at most 22 blocks away (reading further leaves the allowed zone) (for the cascade)
         Direction down = null;
         int best = 1;
         boolean towardEdge = false;
@@ -82,7 +84,7 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
             radii[i] = 2 + random.nextInt(2);
             span += i == 0 ? 0 : radii[i - 1] + radii[i];
         }
-        // vers le bord : la chaine finit juste avant le vide (le dernier rebord a 2 blocs du bord)
+        // towards the edge: the chain ends just before the void (the last rim 2 blocks from the edge)
         int offset = -6;
         if (towardEdge) {
             offset = Math.max(-REACH + radii[0] + 1, edgeAt - 3 - radii[count - 1] - span);
@@ -100,7 +102,7 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
             if (Math.abs(x - cx) + radius > REACH || Math.abs(z - cz) + radius > REACH) {
                 break;
             }
-            // niveau de l'eau : sous le sol le plus bas du bord, un a trois blocs sous le bassin d'avant
+            // water level: below the lowest ground of the edge, one to three blocks below the previous basin
             int low = Integer.MAX_VALUE;
             for (int ox = -radius - 1; ox <= radius + 1; ox++) {
                 for (int oz = -radius - 1; oz <= radius + 1; oz++) {
@@ -145,7 +147,7 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
                     final int ground = top(level, px, pz);
                     final boolean inside = d < r + 0.3;
                     final int depth = d < r - 0.8 ? 2 : 1;
-                    // creuse au-dessus de l'eau, remplit le dessous jusqu'au sol (fondation)
+                    // digs above the water, fills below down to the ground (foundation)
                     for (int y = p.water() + 1; y <= ground + 1; y++) {
                         if (inside || y > p.water() + 1) {
                             level.setBlock(pos.set(px, y, pz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -158,7 +160,7 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
                         }
                         fill(level, pos.set(px, p.water() - depth, pz), mossy, stone);
                     } else {
-                        // rebord, sauf la ou il touche le bassin d'avant (deja creuse)
+                        // rim, except where it touches the previous basin (already dug)
                         if (i > 0 && isWater(level, pos.set(px, pools.get(i - 1).water(), pz))) {
                             continue;
                         }
@@ -167,7 +169,7 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
                     }
                 }
             }
-            // encoche vers le bassin suivant
+            // notch towards the next basin
             if (i + 1 < pools.size()) {
                 final int nx = p.x() + down.getStepX() * (r + 1), nz = p.z() + down.getStepZ() * (r + 1);
                 level.setBlock(pos.set(nx, p.water() + 1, nz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -175,8 +177,8 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
                 wet.add(pos.immutable());
             }
         }
-        // cascade : si le vide est a 18 blocs au plus apres le dernier bassin, un ruisseau en escalier le rejoint (l'eau
-        // suit la descente du sol, a son niveau ou plus bas, jamais plus haut)
+        // cascade: if the void is at most 18 blocks after the last basin, a stepped stream joins it (the water follows
+        // the descent of the ground, at its level or lower, never higher)
         final Pool last = pools.get(pools.size() - 1);
         final List<BlockPos> channel = new ArrayList<>();
         boolean edge = false;
@@ -214,7 +216,7 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
         return true;
     }
 
-    /** Le bloc donne, puis de la pierre jusqu'au sol (6 blocs au plus). */
+    /** The given block, then stone down to the ground (6 blocks at most). */
     private static void fill(WorldGenLevel level, BlockPos.MutableBlockPos pos, BlockState first, BlockState below) {
         level.setBlock(pos, first, Block.UPDATE_CLIENTS);
         for (int k = 0; k < 6; k++) {
@@ -230,7 +232,7 @@ public final class TerracedPoolsFeature extends Feature<NoneFeatureConfiguration
         return !level.getFluidState(pos).isEmpty();
     }
 
-    /** Dernier bloc plein de la colonne (hors plantes et feuilles), -1 au-dessus du vide. */
+    /** Last solid block of the column (excluding plants and leaves), -1 above the void. */
     private static int top(WorldGenLevel level, int x, int z) {
         final int h = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
         return h <= level.getMinBuildHeight() + 1 ? -1 : h;

@@ -28,22 +28,22 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.joml.Vector3d;
 
 /**
- * Aucun vaisseau ne vole dans The Rift (demande de Luc, 23 decembre 2026) : a chaque pas de physique, portance et poussee
- * sont annulees (helices, ballons, voiles, blocs flottants comme la levitite). La gravite, les roues, les ressorts et les
- * liaisons restent : un vehicule terrestre roule, un appareil en l'air tombe. Exceptions : la descente du naufrage, qui
- * pilote elle-meme les vaisseaux, et un vaisseau libere ({@link Shipwreck#release}).
+ * No ship flies in The Rift (asked by Luc, 23 December 2026): at each physics step, lift and thrust are cancelled
+ * (propellers, balloons, sails, floating blocks such as levitite). Gravity, wheels, springs and constraints remain: a
+ * land vehicle rolls, a craft in the air falls. Exceptions: the descent of the shipwreck, which drives the ships itself,
+ * and a released ship ({@link Shipwreck#release}).
  */
 public final class GroundedShips {
-    /** Vaisseau libere : il a le droit de voler dans The Rift, jusqu'a ce qu'il en sorte. */
+    /** Released ship: it is allowed to fly in The Rift, until it leaves it. */
     private static final String FREE = "therift_free";
 
-    /** Une helice arretee plus longtemps que cela compte comme remise en marche (ticks). */
+    /** A propeller stopped for longer than this counts as started again (ticks). */
     private static final int RESTART_TICKS = 40;
-    /** Delai du message apres s'etre assis (ticks). */
+    /** Delay of the message after sitting down (ticks). */
     private static final int SEATED_TICKS = 60;
-    /** Un message par joueur au plus, toutes les 10 s. */
+    /** One message per player at most, every 10 s. */
     private static final int TELL_TICKS = 200;
-    /** Dernier tick ou la poussee, ou la flottaison, de chaque vaisseau a ete coupee. */
+    /** Last tick when the thrust, or the buoyancy, of each ship was cut. */
     private static final Map<UUID, Integer> THRUST = new HashMap<>();
     private static final Map<UUID, Integer> FLOATING = new HashMap<>();
     private static final Map<UUID, Integer> TOLD = new HashMap<>();
@@ -61,7 +61,7 @@ public final class GroundedShips {
         });
     }
 
-    /** Ce vaisseau est-il prive de portance et de poussee ? */
+    /** Is this ship deprived of lift and thrust? */
     public static boolean grounded(ServerSubLevel ship) {
         return RiftConfig.GROUND_SHIPS.get() && RiftWorld.isRift(ship.getLevel()) && !free(ship)
                 && !Shipwreck.descending(ship.getUniqueId());
@@ -85,7 +85,7 @@ public final class GroundedShips {
         ship.setUserDataTag(data);
     }
 
-    /** Sable a calcule les forces de chaque vaisseau et va les appliquer. */
+    /** Sable has computed the forces of each ship and is about to apply them. */
     private static void beforePhysics(ForgeSablePrePhysicsTickEvent event) {
         final ServerLevel level = event.getPhysicsSystem().getLevel();
         if (!RiftWorld.isRift(level)) {
@@ -100,11 +100,11 @@ public final class GroundedShips {
                 continue;
             }
             announce(ship, level.getServer().getTickCount());
-            // Helices et ballons : forces encore en attente, on les retire.
+            // Propellers and balloons: forces still pending, we remove them.
             ship.getOrCreateQueuedForceGroup(ForceGroups.PROPULSION.get()).reset();
             ship.getOrCreateQueuedForceGroup(ForceGroups.BALLOON_LIFT.get()).reset();
-            // Voiles et blocs flottants : deja appliquees. Sable en garde le detail si on le lui demande ; on applique
-            // l'exact oppose dans le meme pas.
+            // Sails and floating blocks: already applied. Sable keeps the details if asked to; we apply the exact
+            // opposite in the same step.
             ship.enableIndividualQueuedForcesTracking(true);
             cancel(ship, ForceGroups.LIFT);
             cancel(ship, ForceGroups.LEVITATION);
@@ -121,8 +121,8 @@ public final class GroundedShips {
     }
 
     /**
-     * Le vaisseau vient d'etre assemble avec de quoi flotter, ou une helice ou un ballon se met en marche : les joueurs a bord
-     * savent pourquoi rien ne se passe. Une seule fois par mise en marche, pas tant que cela dure.
+     * The ship has just been assembled with something to float with, or a propeller or a balloon starts: the players aboard
+     * know why nothing happens. Only once per start, not as long as it lasts.
      */
     private static void announce(ServerSubLevel ship, int now) {
         final boolean thrust = pushes(ship, ForceGroups.PROPULSION) || pushes(ship, ForceGroups.BALLOON_LIFT);
@@ -153,12 +153,12 @@ public final class GroundedShips {
         }
     }
 
-    /** Un joueur s'assoit a bord : il sait pourquoi rien ne decollera. */
+    /** A player sits down aboard: they know why nothing will take off. */
     private static void onMount(EntityMountEvent event) {
         if (event.isMounting() && event.getEntityMounting() instanceof ServerPlayer player && RiftWorld.isRift(player.level())
                 && event.getEntityBeingMounted() != null
                 && Sable.HELPER.getContaining(event.getEntityBeingMounted()) instanceof ServerSubLevel ship && grounded(ship)) {
-            // Minecraft affiche d'abord « Appuyez sur Maj pour descendre » au meme endroit : on passe apres.
+            // Minecraft first shows "Press Shift to dismount" in the same place: we come after it.
             DeferredRiderMoves.later(SEATED_TICKS, () -> {
                 if (player.isPassenger() && !ship.isRemoved() && grounded(ship)) {
                     tell(player, ship);

@@ -5,7 +5,7 @@ import fr.luc.therift.navigation.network.ConsoleViewPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-/** Point d'entree client des paquets serveur (n'est jamais charge sur un serveur dedie). */
+/** Client entry point of the server packets (never loaded on a dedicated server). */
 public final class ClientHooks {
 
     private ClientHooks() {
@@ -16,7 +16,7 @@ public final class ClientHooks {
     }
 
     public static void showConsole(ConsoleViewPayload payload) {
-        // L'ecran s'ouvre avec le menu ; ce paquet le remplit puis le met a jour.
+        // The screen opens with the menu; this packet fills it then updates it.
         if (Minecraft.getInstance().screen instanceof ConsoleScreen screen && screen.pos().equals(payload.pos())) {
             screen.update(payload);
         }
@@ -30,7 +30,7 @@ public final class ClientHooks {
         AnchorScanClient.show(payload);
     }
 
-    /** Son en boucle a une position du monde (voir {@link fr.luc.therift.dimension.client.LoopSounds}). */
+    /** Looping sound at a position of the world (see {@link fr.luc.therift.dimension.client.LoopSounds}). */
     public static void loop(Object key, net.minecraft.sounds.SoundEvent event, net.minecraft.world.phys.Vec3 pos,
                             float volume, float pitch) {
         fr.luc.therift.dimension.client.LoopSounds.keep(key, event, net.minecraft.sounds.SoundSource.BLOCKS, pos, volume, pitch);
@@ -40,7 +40,7 @@ public final class ClientHooks {
         JumpSettleClient.start(ticks);
     }
 
-    /** Nom lisible d'une dimension : traduction si elle existe, sinon son identifiant. */
+    /** Readable name of a dimension: translation if it exists, otherwise its identifier. */
     public static Component dimensionName(String id) {
         if (id.isEmpty()) {
             return Component.literal("?");

@@ -7,10 +7,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Serveur vers client : ou en est l'invasion, pour sa musique ({@code invasion/InvasionMusic}).
- *
- * @param hunt chasse des cristaux (musique nerveuse) plutot qu'un quartier a prendre (musique lourde)
- * @param left ticks avant la premiere vague, pendant l'alerte seulement
+ * Server to client: where the invasion stands, for its music ({@code invasion/InvasionMusic}).
+ * @param hunt hunt of the crystals (nervous music) rather than a quarter to take (heavy music)
+ * @param left ticks before the first wave, during the alert only
  */
 public record InvasionMusicPayload(Cue cue, boolean hunt, int left) implements CustomPacketPayload {
     public enum Cue {

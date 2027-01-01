@@ -26,9 +26,9 @@ import java.util.ArrayDeque;
 import java.util.Map;
 
 /**
- * {@code /rift map [rayon]} (debug) : genere les tronçons de The Rift autour du point donne (quelques-uns par tick, pour
- * ne pas figer le serveur) et ecrit une carte vue de dessus dans {@code <monde>/therift/maps/}. A gauche le terrain
- * (couleur de carte du bloc du dessus, ombree par la hauteur, vide teinte par le biome), a droite les biomes.
+ * {@code /rift map [radius]} (debug): generates The Rift's chunks around the given point (a few per tick, so as not to
+ * freeze the server) and writes a top view map in {@code <world>/therift/maps/}. On the left the terrain (map colour of
+ * the top block, shaded by height, void tinted by the biome), on the right the biomes.
  */
 public final class RiftMap {
     private static final int CHUNKS_PER_TICK = 4;

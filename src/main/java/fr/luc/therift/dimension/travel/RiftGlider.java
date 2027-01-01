@@ -30,23 +30,23 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Planeur de faille. Il s'ouvre quand le joueur appuie deux fois de suite sur saut, ou lache son grappin. Il se porte a la place du plastron, ou dans un emplacement a lui avec Curios. Il se referme s'il s'accroupit, se pose ou entre dans l'eau. Le mouvement est calcule par le client du joueur ({@code client/GliderClient}) ; ici, le serveur decide
- * que le joueur plane, use l'objet et annule la chute.
- * <p>
- * L'etat est un modificateur de gravite (x 0), synchronise a tous les clients : les autres joueurs voient les bras leves, et
- * un serveur qui interdit le vol n'expulse pas le planeur (Minecraft ne compte pas le temps passe en l'air sans gravite).
+ * Rift glider. It opens when the player presses jump twice in a row, or releases their grapple. It is worn in place of the chestplate, or in a slot of its own
+ * with Curios. It closes if they sneak, land or enter water. The movement is computed by the player's client ({@code client/GliderClient}); here, the server
+ * decides that the player is gliding, wears the item down and cancels the fall.
+ * <p> The state is a gravity modifier (x 0), synchronised to all clients: the other players see the arms raised, and a server that forbids flight does not kick
+ * the glider (Minecraft does not count time spent in the air without gravity).
  */
 public final class RiftGlider extends Item {
     private static final ResourceLocation ID = TheRift.id("rift_glider");
     private static final AttributeModifier WEIGHTLESS =
             new AttributeModifier(ID, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-    /** Chute plus rapide que cela : la voile freine encore, la hauteur tombee compte toujours. */
+    /** Falling faster than this: the canopy is still braking, the height fallen still counts. */
     private static final double SAFE_FALL = 0.7;
     private static final int WEAR_TICKS = 20;
 
     private static final boolean CURIOS = ModList.get().isLoaded("curios");
 
-    /** Planeur porte dans un emplacement d'un autre mod, ou vide. Branche par la compat Curios. */
+    /** Glider worn in a slot of another mod, or empty. Connected by the Curios compat. */
     public static Function<LivingEntity, ItemStack> extraSlot = entity -> ItemStack.EMPTY;
 
     public RiftGlider(Properties properties) {
@@ -61,7 +61,7 @@ public final class RiftGlider extends Item {
         });
     }
 
-    /** Main qui tient un planeur, ou null. */
+    /** Hand holding a glider, or null. */
     private static EquipmentSlot held(Player player) {
         return player.getMainHandItem().is(ItemContent.RIFT_GLIDER.get()) ? EquipmentSlot.MAINHAND
                 : player.getOffhandItem().is(ItemContent.RIFT_GLIDER.get()) ? EquipmentSlot.OFFHAND : null;
@@ -71,13 +71,13 @@ public final class RiftGlider extends Item {
         return entity.isHolding(ItemContent.RIFT_GLIDER.get());
     }
 
-    /** Planeur porte par cette entite, ou vide. */
+    /** Glider worn by this entity, or empty. */
     public static ItemStack worn(LivingEntity entity) {
         final ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
         return chest.is(ItemContent.RIFT_GLIDER.get()) ? chest : extraSlot.apply(entity);
     }
 
-    /** Rien n'empeche-t-il de planer ? (client et serveur) */
+    /** Does nothing prevent gliding? (client and server) */
     public static boolean canGlide(Player player) {
         return (isHeld(player) || !worn(player).isEmpty()) && player.isAlive() && !player.onGround() && !player.isPassenger() && !player.isSpectator()
                 && !player.getAbilities().flying && !player.isFallFlying() && !player.isShiftKeyDown() && !player.isSleeping()
@@ -86,14 +86,14 @@ public final class RiftGlider extends Item {
     }
 
     /**
-     * Rien sous les pieds sur cette hauteur ? Sans gravite, un joueur pose n'appuie plus sur le sol et Minecraft ne le dit
-     * plus au sol : le planeur restait ouvert.
+     * Nothing underfoot over this height? Without gravity, a landed player no longer presses on the ground and Minecraft
+     * no longer says they are on it: the glider stayed open.
      */
     public static boolean clear(Player player, double depth) {
         return player.level().noCollision(player, player.getBoundingBox().deflate(0.01, 0, 0.01).expandTowards(0, -depth, 0));
     }
 
-    /** Ce joueur plane-t-il ? D'apres le serveur, connu de tous les clients. */
+    /** Is this player gliding? According to the server, known to all clients. */
     public static boolean gliding(LivingEntity entity) {
         final AttributeInstance gravity = entity.getAttribute(Attributes.GRAVITY);
         return gravity != null && gravity.hasModifier(ID);
@@ -111,7 +111,7 @@ public final class RiftGlider extends Item {
             player.resetFallDistance();
         }
         if (player.tickCount % WEAR_TICKS == 0) {
-            // celui qui est porte sert d'abord : un planeur garde en main ne s'use pas en plus
+            // the worn one is used first: a glider kept in hand does not wear out as well
             final ItemStack worn = worn(player);
             final EquipmentSlot slot = held(player);
             if (!worn.isEmpty()) {
@@ -122,7 +122,7 @@ public final class RiftGlider extends Item {
         }
     }
 
-    /** Le client du joueur ouvre ou replie le planeur ({@code GliderPayload}) ; le serveur verifie seulement qu'il le peut. */
+    /** The player's client opens or folds the glider ({@code GliderPayload}); the server only checks that it may. */
     public static void set(ServerPlayer player, boolean open) {
         final AttributeInstance gravity = player.getAttribute(Attributes.GRAVITY);
         if (gravity == null || gravity.hasModifier(ID) == open || open && !canGlide(player)) {
@@ -136,7 +136,7 @@ public final class RiftGlider extends Item {
         }
     }
 
-    /** Avec Curios, il a son emplacement ; sans lui, il prend celui du plastron. */
+    /** With Curios, it has its slot; without it, it takes that of the chestplate. */
     @Override
     public EquipmentSlot getEquipmentSlot(ItemStack stack) {
         return CURIOS ? null : EquipmentSlot.CHEST;

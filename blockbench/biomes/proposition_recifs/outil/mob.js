@@ -1,4 +1,4 @@
-// place un .bbmodel (pose fixe) dans une scene
+// places a .bbmodel (fixed pose) in a scene
 const fs=require('fs'),{TX,decode}=require('./rendu.js');const C={};
 const FG={north:[[1,1,0],[0,1,0],[0,0,0],[1,0,0]],south:[[0,1,1],[1,1,1],[1,0,1],[0,0,1]],east:[[1,1,1],[1,1,0],[1,0,0],[1,0,1]],west:[[0,1,0],[0,1,1],[0,0,1],[0,0,0]],up:[[1,1,1],[0,1,1],[0,1,0],[1,1,0]],down:[[1,0,0],[0,0,0],[0,0,1],[1,0,1]]};
 const SH={up:1,down:.6,north:.86,south:.86,east:.72,west:.72};
@@ -10,7 +10,7 @@ function load(f){if(C[f])return C[f];const j=JSON.parse(fs.readFileSync(f)),T=mk
     let gl=0,al=255;if(G){const x=Math.min(G.w-1,Math.floor((u0+u1)/2*G.w/W)),y=Math.min(G.h-1,Math.floor((v0+v1)/2*G.h/H));gl=G.d[(y*G.w+x)*4+3]}al=T.d[(Math.min(T.h-1,Math.floor((v0+v1)/2*T.h/H))*T.w+Math.min(T.w-1,Math.floor((u0+u1)/2*T.w/W)))*4+3];
     out.push({P,U:[[u0/W,v0/H],[u1/W,v0/H],[u1/W,v1/H],[u0/W,v1/H]],k,gl:gl>0,tr:al>20&&al<240})}}else{const h=g[n.uuid]||n;for(const c of n.children||[])walk(c,[h,...ch])}};
  for(const n of j.outliner)walk(n,[]);return C[f]={out,T}}
-// l : [ciel, blocs, ao]
+// l: [sky, blocks, ao]
 exports.mob=(f,[x,y,z],yaw=0,l=[1,0,1],s=1,pitch=0)=>{const{out,T}=load(f);return out.map(q=>({P:q.P.map(p=>{p=rot(p,[0,0,0],[pitch,yaw,0]);return[x+p[0]*s/16,y+p[1]*s/16,z+p[2]*s/16]}),U:q.U,T,L:[l,l,l,l],sh:SH[q.k],glow:q.gl,tr:q.tr,two:1}))};
 exports.solid=(c)=>({w:1,h:1,d:new Uint8Array([...c,255]),opaque:true,trans:false,get mips(){return[this]}});
 exports.player=(at,yaw,l)=>{const T=exports.solid([170,166,182]),o=[];for(const[a,b]of[[[-4,24,-4],[4,32,4]],[[-4,12,-2],[4,24,2]],[[-8,12,-2],[-4,24,2]],[[4,12,-2],[8,24,2]],[[-4,0,-2],[-.2,12,2]],[[.2,0,-2],[4,12,2]]])for(const k in FG)o.push({P:FG[k].map(p=>{const q=rot(p.map((v,i)=>v?b[i]:a[i]),[0,0,0],[0,yaw,0]);return q.map((v,i)=>v/16+at[i])}),U:[[0,0],[1,0],[1,1],[0,1]],T,L:[l,l,l,l],sh:SH[k],two:1});return o};

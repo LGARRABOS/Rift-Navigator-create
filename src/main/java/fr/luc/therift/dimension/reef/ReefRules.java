@@ -15,12 +15,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Regles du donjon des recifs, appelees par {@code DungeonRules} : murs incassables tant que l'Ermite vit, ni grappin ni creatures
- * sauvages. Apres lui, seuls la citerne, le temple et le passage du lac restent proteges, jusqu'au second. La cloche de l'arene l'est pour toujours.
+ * Rules of the reef dungeon, called by {@code DungeonRules}: walls unbreakable while the Hermit lives, no grapple or wild creatures. After it, only
+ * the cistern, the temple and the lake passage stay protected, until the second. The arena bell is protected forever.
  */
 public final class ReefRules {
     private static final TagKey<Block> BUILT = TagKey.create(Registries.BLOCK, TheRift.id("dungeon")), ROCK = TagKey.create(Registries.BLOCK, TheRift.id("carver_replaceable"));
-    /** Au-dessus, le jardin et les ruines : seules les pierres du donjon y sont protegees. */
+    /** Above, the garden and the ruins: only the dungeon's stones are protected there. */
     private static final int TOP = ReefDungeon.SURFACE - 8;
 
     private ReefRules() {
@@ -43,7 +43,7 @@ public final class ReefRules {
                 || progress.defeated && ReefWorks.isWalkway(plan, p)) {
             return true;
         }
-        // on n'entre dans l'arene que par son escalier, meme apres la victoire
+        // the arena is entered only by its staircase, even after the victory
         if (code > ReefPlan.LAKE && ReefDungeon.isSealed(p) && state.is(plan.state(code).getBlock()) && !(state.getBlock() instanceof AbstractChestBlock)) {
             return true;
         }
@@ -69,7 +69,7 @@ public final class ReefRules {
         return Math.hypot(p.getX(), p.getZ()) <= ReefDungeon.HALL + 6 && p.getY() >= ReefDungeon.FLOOR - 1 && p.getY() <= ReefDungeon.FLOOR + 14;
     }
 
-    /** Une salle hors des deux cercles : coins des ailes, fontaine, premiere salle d'apprentissage. Il faut un plafond : le jardin et ses ruines restent libres. */
+    /** A room outside the two circles: corners of the wings, fountain, first lesson room. It needs a ceiling: the garden and its ruins stay free. */
     private static boolean room(ReefSite site, BlockPos p) {
         final ReefPlan plan = ReefDungeon.plan(site);
         final short code = plan.code(p);
@@ -90,7 +90,7 @@ public final class ReefRules {
         return site != null && ReefData.get(level).of(site).defeated;
     }
 
-    /** Aucune creature sauvage dans ce qui est bati, ni dans les arenes. */
+    /** No wild creature in what is built, nor in the arenas. */
     public static boolean isQuiet(BlockPos pos) {
         final ReefSite site = ReefSite.at(pos.getX(), pos.getZ());
         if (site == null) {
@@ -100,7 +100,10 @@ public final class ReefRules {
         return (p.getY() < TOP || ReefDungeon.isLock(p)) && ReefDungeon.plan(site).code(p) != ReefPlan.NOTHING;
     }
 
-    /** Le grappin y est eteint : tout ce que la muraille entoure, elle comprise, sous la surface comme au-dessus, et l'arene. */
+    /**
+     * The grapple goes out there: everything the rampart surrounds, rampart included, below the surface and above, and the
+     * arena.
+     */
     public static boolean isInside(Level level, BlockPos pos) {
         final ReefSite site = RiftWorld.isRift(level) ? ReefSite.at(pos.getX(), pos.getZ()) : null;
         if (site == null || pos.getY() > ReefDungeon.SURFACE + 60) {

@@ -40,10 +40,10 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Ancre dimensionnelle, tier 1 ou 2. Posee au sol, elle marque une destination pour les generateurs de faille.
+ * Dimensional anchor, tier 1 or 2. Placed on the ground, it marks a destination for rift generators.
  * <ul>
- *     <li>Clic droit : ecran de reglage (proprietaire) ou fiche de l'ancre (autres joueurs).</li>
- *     <li>Clic droit avec une cle vierge : grave la cle.</li>
+ * <li>Right click: settings screen (owner) or anchor sheet (other players).</li>
+ * <li>Right click with a blank key: engraves the key.</li>
  * </ul>
  */
 public class DimensionalAnchorBlock extends BaseEntityBlock {
@@ -54,7 +54,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
     ).apply(i, DimensionalAnchorBlock::new));
 
     public final int tier;
-    /** Forme du modele : socle, plinthe, quatre piliers aux coins, cristal central et sa pointe. */
+    /** Shape of the model: base, plinth, four pillars at the corners, central crystal and its tip. */
     private final VoxelShape shape;
 
     public DimensionalAnchorBlock(int tier, Properties properties) {
@@ -63,7 +63,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         final double pillarTop = tier == 2 ? 16 : 15;
         final double c0 = tier == 2 ? 4.5 : 5;
         this.shape = tier == 3
-                // Balise en laiton (fil des modeles) : socle plein, puis colonne, collier, cardan et cristal.
+                // Brass beacon (model thread): solid base, then column, collar, gimbal and crystal.
                 ? Shapes.or(box(0, 0, 0, 16, 5, 16), box(2, 5, 2, 14, 16, 14))
                 : Shapes.or(
                 box(0, 0, 0, 16, 4, 16),
@@ -111,7 +111,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         return record.isOwner(player.getUUID()) || (player.isCreative() && player.hasPermissions(2));
     }
 
-    // --- Pose et retrait ---
+    // --- Placing and removing ---
 
     @Nullable
     @Override
@@ -121,7 +121,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         final Player player = context.getPlayer();
         final boolean onShip = Sable.HELPER.isInPlotGrid(level, pos);
         if (tier == 3) {
-            // Ancre de vaisseau-mere : seulement sur un vaisseau, et pas de regle d'espacement (elle bouge).
+            // Mothership anchor: only on a ship, and no spacing rule (it moves).
             if (!onShip) {
                 if (player != null && !level.isClientSide) {
                     player.displayClientMessage(Component.translatable("message.therift.anchor.mothership_ground")
@@ -159,7 +159,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         placed(level, pos, placer, stack);
     }
 
-    /** Pose par un joueur : fiche avec proprietaire (aussi pour l'ancre connecteur). */
+    /** Placed by a player: record with an owner (also for the connector anchor). */
     public static void placed(Level level, BlockPos pos, @Nullable LivingEntity placer, ItemStack stack) {
         if (!(level instanceof ServerLevel serverLevel)
                 || !(level.getBlockEntity(pos) instanceof AnchorHolder be)) {
@@ -167,7 +167,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         }
         final AnchorRegistry registry = AnchorRegistry.get(serverLevel.getServer());
         if (be.getAnchorId() != null) {
-            // Fiche provisoire creee au chargement de l'entite de bloc : on la remplace par une fiche avec proprietaire.
+            // Temporary record created when the block entity loads: it is replaced by a record with an owner.
             registry.remove(be.getAnchorId());
         }
         final Component customName = stack.get(DataComponents.CUSTOM_NAME);
@@ -186,8 +186,8 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        // Vaisseau-mere : Sable retire et repose les blocs quand il assemble ou change de monde ; la fiche n'est
-        // effacee que si un joueur casse le bloc (AnchorProtection.onBreak).
+        // Mothership: Sable removes and places the blocks again when it assembles or changes world; the record is
+        // erased only if a player breaks the block (AnchorProtection.onBreak).
         if (tier != 3 && !state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel
                 && level.getBlockEntity(pos) instanceof AnchorHolder be && be.getAnchorId() != null) {
             AnchorRegistry.get(serverLevel.getServer()).remove(be.getAnchorId());
@@ -203,7 +203,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         return engrave(stack, level, pos, player, hand);
     }
 
-    /** Clic droit avec une cle vierge : grave la cle (aussi pour l'ancre connecteur). */
+    /** Right click with a blank key: engraves the key (also for the connector anchor). */
     public static ItemInteractionResult engrave(ItemStack stack, Level level, BlockPos pos, Player player,
                                                 InteractionHand hand) {
         if (!stack.is(RiftContent.ANCHOR_KEY.get()) || AnchorKeyItem.data(stack) != null) {
@@ -243,7 +243,7 @@ public class DimensionalAnchorBlock extends BaseEntityBlock {
         return interact(level, pos, player);
     }
 
-    /** Clic droit main vide : ecran de reglage (proprietaire) ou fiche de l'ancre. */
+    /** Right click with an empty hand: settings screen (owner) or anchor sheet. */
     public static InteractionResult interact(Level level, BlockPos pos, Player player) {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;

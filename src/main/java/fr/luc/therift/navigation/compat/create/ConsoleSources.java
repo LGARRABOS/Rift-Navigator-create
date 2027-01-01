@@ -21,7 +21,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-/** Sources du Display Link lues sur la console de navigation. */
+/** Display Link sources read from the navigation console. */
 public final class ConsoleSources {
 
     private ConsoleSources() {
@@ -44,7 +44,7 @@ public final class ConsoleSources {
                 JumpService.worldPosition(console), anchor);
     }
 
-    /** « Destination » : nom et code de l'ancre selectionnee. */
+    /** "Destination": name and code of the selected anchor. */
     public static class Destination extends SingleLineDisplaySource {
 
         @Override
@@ -67,8 +67,8 @@ public final class ConsoleSources {
     }
 
     /**
-     * « Statut du saut » : charge en cours (pourcentage), pret (distance et cout) ou motif du refus vers l'ancre
-     * selectionnee (recharge comprise), avec les controles du bouton de la console.
+     * "Jump status": charge in progress (percentage), ready (distance and cost) or reason of the refusal to the
+     * selected anchor (cooldown included), with the checks of the console's button.
      */
     public static class Status extends SingleLineDisplaySource {
 
@@ -101,8 +101,8 @@ public final class ConsoleSources {
     }
 
     /**
-     * « Ancres connues » : une ligne par ancre apprise (code, nom, distance), de la plus proche a la plus lointaine,
-     * autant que la cible a de lignes. L'ancre selectionnee est marquee.
+     * "Known anchors": one line per learnt anchor (code, name, distance), from nearest to farthest, as many as the
+     * target has lines. The selected anchor is marked.
      */
     public static class KnownAnchors extends DisplaySource {
 

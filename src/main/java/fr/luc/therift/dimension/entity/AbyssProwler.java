@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Rodeur de l'abime : presque transparent de loin ; attaque au sol avec anticipation et frappe differee. */
+/** Abyss prowler: almost transparent from afar; ground attack with a wind-up and a delayed strike. */
 public class AbyssProwler extends RiftMonster {
     private static final int CROUCH_TICKS = 14, LEAP_REST = 80;
     private static final EntityDataAccessor<Boolean> CROUCHED =
@@ -42,7 +42,7 @@ public class AbyssProwler extends RiftMonster {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        // Le bond offensif reste desactive ; les clips crouch/leap sont conserves dans Blockbench.
+        // The offensive leap stays disabled; the crouch/leap clips are kept in Blockbench.
         goalSelector.addGoal(2, new DelayedMelee());
         walkerGoals(1.0);
     }
@@ -87,14 +87,14 @@ public class AbyssProwler extends RiftMonster {
             } else {
                 pursuitSpeed = pursuit.update(distanceToSqr(target));
             }
-            // Change seulement la vitesse du chemin existant, sans recalcul supplementaire.
-            // Apres super.tick(), car MeleeAttackGoal remet sa vitesse lors des recalculs.
+            // Only changes the speed of the existing path, with no extra computation. After super.tick(), because
+            // MeleeAttackGoal resets its speed when recomputing.
             getNavigation().setSpeedModifier(pursuitSpeed);
         }
 
         @Override
         protected boolean canPerformAttack(LivingEntity target) {
-            // Declenche a la portee de la patte, pas seulement au contact vanilla du corps.
+            // Triggered at paw reach, not only at vanilla body contact.
             return isTimeToAttack() && canStrike(target, getYRot());
         }
 
@@ -114,7 +114,7 @@ public class AbyssProwler extends RiftMonster {
         @Override
         public void tick() {
             final boolean continuing = attack.active();
-            // Conserve la poursuite et le delai entre coups vanilla, sans degats immediats.
+            // Keeps vanilla's pursuit and delay between hits, without immediate damage.
             super.tick();
             updatePursuitSpeed();
             if (!attack.active()) return;
@@ -125,7 +125,7 @@ public class AbyssProwler extends RiftMonster {
                 victim = null;
                 return;
             }
-            // Le tick qui declenche le swing est le temps zero de l'animation.
+            // The tick that triggers the swing is time zero of the animation.
             if (!continuing) return;
             final int nextTick = attack.elapsedTicks() + 1;
             final int commitTick = ProwlerGait.ATTACK_IMPACT_TICKS - 3;
@@ -133,14 +133,14 @@ public class AbyssProwler extends RiftMonster {
                 final float toward = (float) Math.toDegrees(Math.atan2(victim.getZ() - getZ(), victim.getX() - getX())) - 90;
                 strikeYaw = Mth.approachDegrees(strikeYaw, toward, 12);
             }
-            // Oriente le corps pendant la preparation, puis engage le coup dans cette direction.
+            // Turns the body during the preparation, then commits the blow in that direction.
             setYRot(strikeYaw);
             yBodyRot = strikeYaw;
             if (nextTick >= commitTick) {
                 final Vec3 direction = Vec3.directionFromRotation(0, strikeYaw);
                 getLookControl().setLookAt(getX() + direction.x * 4, getEyeY(), getZ() + direction.z * 4);
                 if (nextTick <= ProwlerGait.ATTACK_IMPACT_TICKS && onGround()) {
-                    // Avance breve avec collisions et garde-fou des bords habituels ; aucune impulsion verticale.
+                    // Short advance with the usual collisions and edge guard; no vertical impulse.
                     setDeltaMovement(direction.x * STRIKE_ADVANCE_PER_TICK, getDeltaMovement().y,
                             direction.z * STRIKE_ADVANCE_PER_TICK);
                     advancing = true;
@@ -190,7 +190,7 @@ public class AbyssProwler extends RiftMonster {
         }
     }
 
-    /** Ancien comportement garde en reference, volontairement non enregistre dans les objectifs. */
+    /** Old behaviour kept for reference, deliberately not registered among the goals. */
     private final class Leap extends Goal {
         private int ticks;
         private boolean struck;
@@ -234,14 +234,14 @@ public class AbyssProwler extends RiftMonster {
             final LivingEntity target = getTarget();
             ticks++;
             if (target == null) {
-                // cible perdue entre deux controles de canContinueToUse (l'oeil qui parle la lui retire)
+                // target lost between two canContinueToUse checks (the speaking eye takes it away)
                 return;
             }
             getLookControl().setLookAt(target, 30f, 30f);
             if (ticks == CROUCH_TICKS) {
                 entityData.set(CROUCHED, false);
                 final Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
-                // frottement de l'air 0,91 par tick : la distance parcourue vaut environ 9 fois la vitesse de depart
+                // air friction 0.91 per tick: the distance covered is about 9 times the starting speed
                 final double speed = Math.min(1.1, to.length() / 8.5);
                 final Vec3 way = to.normalize().scale(speed);
                 setDeltaMovement(way.x, 0.42, way.z);

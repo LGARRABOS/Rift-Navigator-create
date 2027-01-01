@@ -15,11 +15,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Rocher lance en cloche par le Gardien sylvestre : le cercle ou il va tomber est marque au sol pendant tout le vol, puis il eclate
- * et blesse a {@link #RADIUS} blocs. Un pilier l'arrete.
+ * Rock lobbed by the Sylvan Guardian: the circle where it will fall is marked on the ground throughout its flight, then it shatters
+ * and hurts within {@link #RADIUS} blocks. A pillar stops it.
  */
 public final class HurledStone extends ThrowableItemProjectile {
-    /** Duree du vol, en ticks : le temps de sortir du cercle. */
+    /** Flight time, in ticks: time to leave the circle. */
     static final int FLIGHT = 28;
     static final double RADIUS = 3.2;
     private static final double GRAVITY = 0.05, DRAG = 0.99;
@@ -37,7 +37,7 @@ public final class HurledStone extends ThrowableItemProjectile {
         stone.setPos(from);
         stone.damage = damage;
         stone.goal = goal;
-        // chute et frottement de Minecraft, additionnes sur la duree du vol
+        // Minecraft's fall and friction, summed over the flight time
         double reach = 0, drop = 0, speed = 1, fall = 0;
         for (int i = 0; i < FLIGHT; i++) {
             reach += speed;

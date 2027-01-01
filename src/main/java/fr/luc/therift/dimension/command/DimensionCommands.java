@@ -18,26 +18,26 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * Commandes de debug de la dimension (operateurs de niveau 4, commandes de test permises : {@link TheRift#testCommands()}).
- * Elles s'ajoutent sous {@code /rift} (Brigadier fusionne les noeuds de meme nom avec ceux de la navigation).
+ * Debug commands of the dimension (level 4 operators, test commands allowed: {@link TheRift#testCommands()}). They are added
+ * under {@code /rift} (Brigadier merges nodes of the same name with the navigation's).
  * <ul>
- *     <li>{@code /rift blocks [clear]} : galerie de tous les blocs du mod devant le joueur, ou son retrait ;</li>
- *     <li>{@code /rift stands [clear]} : porte-armures (armures, planeur, grappin) sur des blocs devant le joueur ;</li>
- *     <li>{@code /rift gate ruined|repaired} : porte de faille (arche 5 x 7) a 3 blocs devant le joueur, tournee vers lui ;</li>
- *     <li>{@code /rift island place <origine> [edit]} : pose l'ile de crash de la Dechirure (coin nord-ouest du bas) ;
- *     avec {@code edit}, les blocs de structure des reperes restent poses, pour retoucher puis exporter ;</li>
- *     <li>{@code /rift island export <origine> [sx sy sz]} : enregistre l'ile retouchee en tuiles (taille par defaut :
- *     celle des tuiles actuelles), dans {@code <monde>/generated/therift/structures/crash_island/}.</li>
- *     <li>{@code /rift visit [landing|village]} : envoie le joueur dans The Rift, au centre de l'aire d'atterrissage
- *     de l'ile de crash ou a la colonie ;</li>
- *     <li>{@code /rift natural open|attempt|status} : ouvre une faille naturelle 8 blocs devant le joueur sans condition,
- *     en tente une avec toutes les conditions, ou affiche ces conditions et la derniere tentative ;</li>
- *     <li>{@code /rift return} : ramene le joueur a son point d'entree, comme la balise de retour ;</li>
- *     <li>{@code /rift voice [scene]} : joue une scene de la voix du boss final, sans la compter comme entendue ;
- *     {@code /rift voice reset} les oublie toutes, pour les revoir en jeu ;</li>
- *     <li>{@code /rift scene <nom>} : rejoue une cinematique ({@link SceneCommands}) ;</li>
- *     <li>{@code /rift giants} : les tres grandes iles (biomes a donjons) les plus proches, avec leur centre ;</li>
- *     <li>{@code /rift map [rayon]} : carte PNG de The Rift (terrain et biomes), voir {@link RiftMap}.</li>
+ * <li>{@code /rift blocks [clear]}: gallery of every block of the mod in front of the player, or its removal;</li>
+ * <li>{@code /rift stands [clear]}: armour stands (armours, glider, grapple) on blocks in front of the player;</li>
+ * <li>{@code /rift gate ruined|repaired}: rift gate (5 x 7 arch) 3 blocks in front of the player, turned towards them;</li>
+ * <li>{@code /rift island place <origin> [edit]}: places the crash island (lower north-west corner); with {@code edit}, the
+ * structure blocks of the markers stay in place, for retouching then exporting;</li>
+ * <li>{@code /rift island export <origin> [sx sy sz]}: saves the retouched island as tiles (default size: that of the current
+ * tiles), in {@code <world>/generated/therift/structures/crash_island/}.</li>
+ * <li>{@code /rift visit [landing|village]}: sends the player into The Rift, to the centre of the crash island's landing area or
+ * to the colony;</li>
+ * <li>{@code /rift natural open|attempt|status}: opens a natural rift 8 blocks in front of the player unconditionally, attempts
+ * one with every condition, or shows these conditions and the last attempt;</li>
+ * <li>{@code /rift return}: takes the player back to their entry point, like the return beacon;</li>
+ * <li>{@code /rift voice [scene]}: plays a scene of the final boss's voice, without counting it as heard; {@code /rift voice
+ * reset} forgets them all, to see them again in play;</li>
+ * <li>{@code /rift scene <name>}: replays a cinematic ({@link SceneCommands});</li>
+ * <li>{@code /rift giants}: the nearest giant islands (dungeon biomes), with their centre;</li>
+ * <li>{@code /rift map [radius]}: PNG map of The Rift (terrain and biomes), see {@link RiftMap}.</li>
  * </ul>
  */
 public final class DimensionCommands {
@@ -195,7 +195,7 @@ public final class DimensionCommands {
         }
         final BlockPos guess = village ? fr.luc.therift.dimension.world.RiftWorld.VILLAGE
                 : fr.luc.therift.dimension.world.RiftWorld.LANDING;
-        // Genere le tronçon : la tuile de l'ile y est posee et son repere eventuel note
+        // Generates the chunk: the island tile is placed there and its marker, if any, is noted
         rift.getChunk(guess.getX() >> 4, guess.getZ() >> 4);
         final String id = TheRift.MOD_ID + (village ? ":village_spawn" : ":landing_center");
         final BlockPos marker = fr.luc.therift.dimension.world.RiftWorldData.get(rift).marker(id).orElse(null);
@@ -219,7 +219,7 @@ public final class DimensionCommands {
         final net.minecraft.core.Direction forward = source.getEntity() != null ? source.getEntity().getDirection()
                 : net.minecraft.core.Direction.NORTH;
         final net.minecraft.core.Direction facing = forward.getOpposite();
-        // coin bas gauche vu de face : la porte est centree devant le joueur
+        // lower left corner seen from the front: the gate is centred in front of the player
         final BlockPos origin = BlockPos.containing(source.getPosition()).relative(forward, 3)
                 .relative(facing.getCounterClockWise(), 2);
         final int count = fr.luc.therift.dimension.world.RiftGate.place(source.getLevel(), origin, facing, repaired);
@@ -271,7 +271,7 @@ public final class DimensionCommands {
                 "%d tuiles enregistrees (%d x %d x %d) dans %s", tiles, size.getX(), size.getY(), size.getZ(), dir)), true);
         return tiles;
     }
-    /** Reseaux de conduits du monde : taille, debit, transport et duree du dernier tick. */
+    /** Conduit networks of the world: size, throughput, transport and duration of the last tick. */
     private static int networks(CommandContext<CommandSourceStack> ctx) {
         final ServerLevel level = ctx.getSource().getLevel();
         final var networks = fr.luc.therift.dimension.machine.RiftNetworks.of(level);

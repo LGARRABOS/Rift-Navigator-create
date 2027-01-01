@@ -1,6 +1,6 @@
-# Trois directions pour les cristaux (27 decembre 2026 : Luc n'aimait ni les rayures d'origine ni les prismes de crystals2.py).
-# a = verre lisse et translucide, b = sobre, proche de l'amethyste, c = roche sombre veinee de cristal lumineux.
-# Lancer : python blockbench/crystals/directions.py <dossier de sortie>   -> <dossier>/a, b, c
+# Three directions for the crystals (27 December 2026: Luc liked neither the original stripes nor the prisms of crystals2.py).
+# a = smooth translucent glass, b = plain, close to amethyst, c = dark rock veined with glowing crystal.
+# Run: python blockbench/crystals/directions.py <output folder>   -> <folder>/a, b, c
 import sys
 from pathlib import Path
 
@@ -17,7 +17,7 @@ VEIN = {"cyan": hexes("125a78 1f9cc0 5fe0f2 dcfdff"), "magenta": hexes("6a1c66 c
 
 
 def pick(ramp, lv):
-    """Couleur interpolee : les tons intermediaires evitent les marches dures."""
+    """Interpolated colour: intermediate shades avoid hard steps."""
     lv = np.clip(lv, 0, len(ramp) - 1); i = np.minimum(lv.astype(int), len(ramp) - 2); f = (lv - i)[..., None]
     return ramp[i] * (1 - f) + ramp[i + 1] * f
 
@@ -32,7 +32,7 @@ def poly(*pts):
 
 
 def shards(spec, sober=False):
-    """Pointes : (x du pied, angle, longueur, largeur). Rend le niveau 0..1 du pied a la pointe, le cote (-1, 0, 1) et le masque."""
+    """Points: (x of the foot, angle, length, width). Returns the level 0..1 from foot to tip, the side (-1, 0, 1) and the mask."""
     on = np.zeros((16, 16), bool); h = np.zeros((16, 16)); side = np.zeros((16, 16))
     for bx, ang, l, w in spec:
         a = np.radians(ang); dx, dy = x + .5 - bx, y + .5 - 16; t = (dx * np.sin(a) - dy * np.cos(a)) / l; s = dx * np.cos(a) + dy * np.sin(a)
@@ -54,14 +54,14 @@ def fans(d, color_of, alpha=255):
     save(d, "crystal_sprouts", np.where(b[..., None], color_of("magenta", hb, sb), color_of("cyan", ha, sa)), (a | b) * alpha)
 
 
-# ---------------------------------------------------------------- a : verre
+# ---------------------------------------------------------------- a: glass
 def glass(d):
     sheets = [([(3, 13), (9, 3), (12, 5), (6, 14)], [(2, 5), (5, 2), (6, 6)]), ([(4, 2), (13, 7), (10, 12)], [(3, 9), (6, 13), (2, 13)]),
               ([(2, 3), (7, 2), (4, 11)], [(9, 8), (13, 5), (12, 13)]), ([(6, 5), (12, 2), (13, 10), (8, 13)], [(2, 8), (4, 13), (2, 14)])]
     for c, n in NAMES.items():
         for k, (p, q) in enumerate(sheets):
             lv = np.full((16, 16), 1.6); lv[poly(*p)] += .55; lv[poly(*q)] -= .45
-            if k == 0:                                                           # traits de lumiere, sur une variante rare seulement
+            if k == 0:                                                           # strokes of light, on a rare variant only
                 for i in range(5): lv[11 - i, 4 + i] = 3.4
                 for i in range(3): lv[11 - i, 6 + i] = 2.9
             save(d, f"{n}_{k}", pick(GLASS[c], lv), 178 + (lv > 2.5) * 60); save(d, f"{n}_{k}_glow", pick(GLASS[c], lv), (lv > 2.9) * 255)
@@ -78,9 +78,9 @@ def buds(d, rgb, mid, tip):
     save(d, "budding_magenta_crystal", rgb)
 
 
-# ---------------------------------------------------------------- b : sobre
+# ---------------------------------------------------------------- b: plain
 def cells(k):
-    """Petites facettes irregulieres, contraste faible ; le pourtour est le meme dans toutes les variantes."""
+    """Small irregular facets, low contrast; the outline is the same in all the variants."""
     r = np.random.default_rng(300); edge = [(1, 3), (8, 0), (15, 8), (3, 12), (11, 14)]; et = [2, 3, 2.4, 3, 1.8]
     r = np.random.default_rng(400 + k); inner = [(5.5 + r.uniform(-1, 1), 7 + r.uniform(-1, 1)), (10.5 + r.uniform(-1, 1), 5.5 + r.uniform(-1, 1)), (8 + r.uniform(-1, 1), 10.5 + r.uniform(-1, 1))]
     seeds = edge + inner; tn = np.array(et + list(r.permutation([1.3, 2.6, 3.8]))); dist = []
@@ -100,7 +100,7 @@ def sober(d):
     save(d, "floating_crystal", pick(SOBER["cyan"], cells(6) + .7)); buds(d, pick(SOBER["magenta"], cells(7) - .6), SOBER["magenta"][4], SOBER["magenta"][5])
 
 
-# ---------------------------------------------------------------- c : roche veinee
+# ---------------------------------------------------------------- c: veined rock
 def rock(k):
     r = np.random.default_rng(300); lv = np.zeros((16, 16)); f = 2 * np.pi / 16
     for a, b, p in ((1, 2, .4), (2, -1, 2), (3, 1, 4), (1, -3, 1)): lv += np.sin(f * (a * x + b * y) + p)
@@ -108,7 +108,7 @@ def rock(k):
 
 
 def veins(k):
-    """Fissures qui entrent et sortent toujours aux memes points : x = 5 en haut et en bas, y = 9 a gauche et a droite."""
+    """Cracks that always enter and leave at the same points: x = 5 at the top and bottom, y = 9 on the left and right."""
     im = Image.new("L", (16, 16)); dr = ImageDraw.Draw(im)
     v = [[(5, 0), (6, 4), (9, 7), (7, 11), (5, 15)], [(5, 0), (4, 5), (6, 8), (5, 15)], [(5, 0), (8, 3), (10, 8), (8, 12), (5, 15)], [(5, 0), (5, 6), (3, 10), (5, 15)]][k]
     h = [[(9, 7), (12, 10), (15, 9)], [(0, 9), (3, 10), (6, 8)], [(10, 8), (13, 7), (15, 9)], []][k]

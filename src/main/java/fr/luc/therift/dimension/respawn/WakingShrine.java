@@ -18,16 +18,15 @@ import net.minecraft.world.level.block.state.properties.Half;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Petit lieu bati autour d'une pierre de reapparition (demande de Luc, 28 decembre 2026 : elles semblaient posees au milieu de nulle part) :
- * alcove dans un mur, belvedere du puits, kiosque des recifs, coin du refuge. Pose par le jeu avec la pierre, donc aussi dans un
- * monde deja explore ou apres un {@code rebuild} ; rien n'est dans les plans des donjons ni dans les tuiles de l'ile.
- * <p>
- * {@code blocks} : etat voulu de chaque case ; {@code gentle} : ne remplace que du vide (refuge, ou les joueurs s'installent).
+ * Small place built around a respawn stone (asked by Luc, 28 December 2026: they seemed dropped in the middle of nowhere): alcove in a wall,
+ * belvedere of the shaft, kiosk of the reefs, corner of the refuge. Placed by the game with the stone, so also in an already explored world
+ * or after a {@code rebuild}; nothing is in the dungeon plans or the island tiles.
+ * <p> {@code blocks}: wanted state of each cell; {@code gentle}: replaces only empty space (refuge, where players settle).
  */
 public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boolean gentle) {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
-    /** Matieres d'une alcove. */
+    /** Materials of an alcove. */
     private record Style(String pillar, String base, String step, String wall, String lintel, String key, String lamp) {
     }
 
@@ -36,9 +35,12 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
     private static final Style REEF = new Style("reef_dungeon_pillar", "chiseled_reef_dungeon_bricks", "smooth_reef_dungeon_stone",
             "reef_dungeon_bricks", "reef_dungeon_tile", "reef_bronze", "reef_dungeon_lamp");
 
-    // ------------------------------------------------------------------ lieux
+    // ------------------------------------------------------------------ places
 
-    /** Alcove dans un mur de la foret petrifiee ; {@code face} : milieu du bas de l'ouverture, dans le plan du mur. */
+    /**
+     * Alcove in a wall of the petrified forest; {@code face}: middle of the bottom of the opening, in the plane of the
+     * wall.
+     */
     public static WakingShrine forestNiche(DungeonSite site, int x, int y, int z, int backX, int backZ) {
         return niche(FOREST, site.toWorld(x, y, z), towards(site.toWorld(x, y, z), site.toWorld(x + backX, y, z + backZ)));
     }
@@ -51,7 +53,7 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
         return Direction.getNearest(to.getX() - from.getX(), 0, to.getZ() - from.getZ());
     }
 
-    /** Deux piliers, un arc et sa clef ; la pierre est au fond, sur deux marches, sous une lampe. */
+    /** Two pillars, an arch and its keystone; the stone is at the back, on two steps, under a lamp. */
     private static WakingShrine niche(Style style, BlockPos face, Direction back) {
         final Builder b = new Builder(face, back);
         final BlockState stairs = block(style.step + "_stairs"), arch = block(style.lintel + "_stairs").setValue(StairBlock.HALF, Half.TOP);
@@ -65,16 +67,16 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
     }
 
     /**
-     * Belvedere au bord du balcon du puits, dans l'axe de la grande porte : on marche droit dessus avant de prendre un des deux escaliers (Luc
-     * craignait qu'au fond du puits, dans le dos des joueurs, la pierre soit manquee). La racine geante le porte. {@code (cx, y, cz)} : milieu
-     * du puits, a la hauteur ou l'on marche sur le balcon.
+     * Belvedere at the edge of the shaft's balcony, in line with the great door: one walks straight to it before taking either staircase (Luc
+     * feared that at the bottom of the shaft, behind the players' backs, the stone would be missed). The giant root carries it. {@code (cx, y,
+     * cz)}: middle of the shaft, at the height where one walks on the balcony.
      */
     public static WakingShrine belvedere(DungeonSite site, int cx, int y, int cz) {
         final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
         final BlockState log = block("petrified_log"), stone = block("smooth_forest_dungeon_stone"), slab = block("smooth_forest_dungeon_stone_slab"),
                 pillar = block("forest_dungeon_pillar"), carved = block("chiseled_forest_dungeon_bricks"), lamp = block("forest_dungeon_lamp"),
                 tiles = block("forest_dungeon_tiles"), bricks = block("forest_dungeon_bricks"), crystal = block("cyan_crystal_block");
-        // chaque colonne de bas en haut ; les deux cotes sont le reflet l'un de l'autre par l'axe de la porte
+        // each column from bottom to top; the two sides mirror each other across the door's axis
         final class Columns {
             void put(int i, int j, int from, BlockState... states) {
                 for (int h = 0; h < states.length; h++) {
@@ -84,13 +86,13 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
             }
         }
         final Columns c = new Columns();
-        // ouverture du garde-corps, une marche, puis la pierre sous sa lampe
+        // opening in the railing, a step, then the stone under its lamp
         c.put(-6, -6, -1, tiles, slab, AIR, AIR, AIR, carved);
         c.put(-6, -5, -2, bricks, tiles, slab, AIR, AIR, AIR, tiles);
         c.put(-5, -5, -3, bricks, bricks, tiles, stone, AIR, AIR, AIR, lamp, tiles);
-        // deux piliers eclaires a la place des bouts du garde-corps
+        // two lit pillars in place of the ends of the railing
         c.put(-6, -4, -1, stone, carved, pillar, pillar, lamp, tiles);
-        // la racine monte derriere et se referme au-dessus
+        // the root rises behind and closes above
         c.put(-5, -4, -3, log, log, log, log, log, log, log, log, log);
         c.put(-4, -4, -6, log, log, log, log, log, log, log, crystal, log, log, log, log);
         c.put(-4, -3, -7, log, log, log, log, log, log, log, log, log, log, log, log, log);
@@ -100,11 +102,11 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
         return new WakingShrine(at, blocks, false);
     }
 
-    /** Kiosque des recifs sur quatre poteaux, ouvert de tous les cotes ; {@code (x, y, z)} : milieu, au ras du sol. */
+    /** Reef kiosk on four posts, open on all sides; {@code (x, y, z)}: middle, at ground level. */
     public static WakingShrine kiosk(ReefSite site, int x, int y, int z) {
         final Builder b = new Builder(site.toWorld(x, y, z), Direction.NORTH);
         final BlockState arch = block("reef_dungeon_tile_stairs").setValue(StairBlock.HALF, Half.TOP), step = block("smooth_reef_dungeon_stone_slab");
-        // des poteaux minces : de biais, un pilier plein cachait la pierre
+        // thin posts: seen at an angle, a full pillar hid the stone
         b.key('P', block("reef_dungeon_brick_wall")).key('C', block("chiseled_reef_dungeon_bricks")).key('S', block("smooth_reef_dungeon_stone"))
                 .key('_', step).key('M', block("mossy_reef_dungeon_bricks")).key('T', block("reef_dungeon_tiles")).key('t', block("reef_dungeon_tile_slab"))
                 .key('B', block("reef_bronze")).key('L', block("reef_dungeon_lamp"))
@@ -119,7 +121,7 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
         return b.build(false);
     }
 
-    /** Coin du refuge : le renfoncement du mur sud, deux marches, une toile du dirigeable tendue au-dessus. */
+    /** Corner of the refuge: the recess of the south wall, two steps, an airship canvas stretched above. */
     public static WakingShrine refuge(BlockPos face) {
         final Builder b = new Builder(face, Direction.SOUTH);
         b.key('s', block("dusk_stairs")).key('p', block("dusk_planks")).key('l', block("rift_lantern")).key('c', block("airship_canvas"))
@@ -129,7 +131,9 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
         return b.build(true);
     }
 
-    /** Sous une niche de panneaux du temple : le muret s'ouvre et la pierre prend place sous le laiton sculpte. */
+    /**
+     * Under a panelled niche of the temple: the low wall opens and the stone takes its place under the carved brass.
+     */
     public static WakingShrine temple(BlockPos face, Direction back) {
         final Builder b = new Builder(face, back);
         b.key('s', block("temple_stone_stairs")).key('S', block("temple_stone")).key('b', block("temple_brass_trim")).key('t', block("temple_panel"))
@@ -140,14 +144,17 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
         return b.build(false);
     }
 
-    // ------------------------------------------------------------------ dessin
+    // ------------------------------------------------------------------ drawing
 
     private static BlockState block(String id) {
         return BuiltInRegistries.BLOCK.getOptional(TheRift.id(id)).map(Block::defaultBlockState)
                 .orElseThrow(() -> new IllegalStateException("Bloc inconnu : " + id));
     }
 
-    /** Dessine vu de face : tranches de l'avant vers le fond, lignes de haut en bas. Etats decrits le fond au nord. */
+    /**
+     * Drawn seen from the front: slices from front to back, rows from top to bottom. States described with the back to
+     * the north.
+     */
     private static final class Builder {
         private final BlockPos origin;
         private final Direction back, right;
@@ -175,7 +182,7 @@ public record WakingShrine(BlockPos stone, Map<BlockPos, BlockState> blocks, boo
             return this;
         }
 
-        /** Espace : case laissee telle quelle ; O : la pierre. */
+        /** Space: cell left as it is; O: the stone. */
         void slice(int depth, String... rows) {
             for (int row = 0; row < rows.length; row++) {
                 final int half = rows[row].length() / 2;

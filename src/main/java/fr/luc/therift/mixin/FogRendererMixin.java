@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Remet le brouillard du mod apres les mods qui l'effacent ({@link SteadyFog}). Priorite haute : applique apres eux, donc execute apres eux
- * a la sortie de la methode. Facultatif : un mod qui remplace toute la methode ne doit pas empecher le jeu de demarrer.
+ * Puts the mod's fog back after the mods that erase it ({@link SteadyFog}). High priority: applied after them, so run after them when the
+ * method exits. Optional: a mod that replaces the whole method must not prevent the game from starting.
  */
 @Mixin(value = FogRenderer.class, priority = 2000)
 abstract class FogRendererMixin {

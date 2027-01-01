@@ -18,11 +18,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Salle des canaux (principe choisi par Luc, 31 decembre 2026 : l'ancienne enigme se resolvait en tournant les vannes au hasard) : trois bouches
- * nourrissent trois chutes ; une statue poussee dans une bouche arrete la sienne. On pousse, on ne tire pas ; la cloche remet tout en place.
+ * Canal room (principle chosen by Luc, 31 December 2026: the old puzzle was solved by turning the valves at random): three mouths feed three
+ * waterfalls; a statue pushed into a mouth stops its own. One pushes, never pulls; the bell puts everything back.
  */
 final class ReefStones {
-    /** Damier de cases de deux blocs : colonne {@code #}, canal {@code ~} que seul le joueur passe, bouche {@code x}, statue {@code O}. 21 poussees au moins. */
+    /** Checkerboard of two-block cells: column {@code #}, canal {@code ~} only the player crosses, mouth {@code x}, statue {@code O}. At least 21 pushes. */
     static final String[] BOARD = {
             "##x##x##x##",
             ".......#...",
@@ -37,7 +37,7 @@ final class ReefStones {
     private static final int[] MOUTHS = {2, 5, 8};
     private static final String MOVE = "stones";
 
-    /** Coin ({@code x, z} les plus petits) de chaque case, au ras du sol ; et la cloche de remise en place. */
+    /** Corner (smallest {@code x, z}) of each cell, at ground level; and the reset bell. */
     static final class Plan {
         final List<BlockPos> cells = new ArrayList<>();
         BlockPos bell;
@@ -65,7 +65,9 @@ final class ReefStones {
         return ReefDungeonContent.STATUE.get().defaultBlockState().setValue(ReefDungeonContent.StatueBlock.MAIN, main);
     }
 
-    /** Le bloc qui porte le dessin : celui des petites coordonnees du monde, quel que soit le sens du donjon. */
+    /**
+     * The block that carries the drawing: the one with the smallest world coordinates, whichever way the dungeon faces.
+     */
     private static boolean isMain(ReefSite site, List<BlockPos> blocks, BlockPos p) {
         final BlockPos at = site.toWorld(p);
         return blocks.stream().map(site::toWorld).allMatch(o -> o.getX() >= at.getX() && o.getY() >= at.getY() && o.getZ() >= at.getZ());
@@ -89,7 +91,7 @@ final class ReefStones {
         return -1;
     }
 
-    /** Vrai si le clic etait pour cette salle. */
+    /** True if the click was for this room. */
     static boolean use(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s, BlockPos p, Direction face, ServerPlayer player) {
         if (plan.stones.bell == null) {
             return false;
@@ -176,7 +178,7 @@ final class ReefStones {
                 ReefWorks.refresh(level, site);
             }
         });
-        // une barriere le temps du trajet : on ne se glisse pas dessous
+        // a barrier during the move: nobody slips underneath
         old.forEach(p -> level.setBlock(site.toWorld(p), Blocks.AIR.defaultBlockState(), ReefWorks.QUIET));
         next.forEach(p -> level.setBlock(site.toWorld(p), Blocks.BARRIER.defaultBlockState(), ReefWorks.QUIET));
         ReefWorks.play(level, middle, SoundEvents.GRINDSTONE_USE, 1.3f, 0.5f);
@@ -184,7 +186,7 @@ final class ReefStones {
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, stone(true)), low.x, low.y + 0.1, low.z, 16, 0.8, 0.05, 0.8, 0.05);
     }
 
-    /** Statues la ou l'etat les veut. */
+    /** Statues where the state wants them. */
     static void place(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
         if (plan.stones.bell == null || ReefMoves.moving(site, MOVE) || !level.isLoaded(site.toWorld(plan.stones.cells.getFirst()))
                 || !level.isLoaded(site.toWorld(plan.stones.cells.getLast()))) {
@@ -192,7 +194,7 @@ final class ReefStones {
         }
         if (!level.getBlockState(site.toWorld(plan.stones.bell)).is(ReefDungeonContent.BELL.get())) {
             if (s.curtains != 0 && !ReefRegrow.busy(site)) {
-                s.curtains = 0; // donjon bati avant les statues : le passage reste ouvert
+                s.curtains = 0; // dungeon built before the statues: the passage stays open
                 ReefData.get(level).setDirty();
             }
             return;

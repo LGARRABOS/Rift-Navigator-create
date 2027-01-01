@@ -32,21 +32,19 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 /**
- * La carte des eveils en boussole, en haut a droite, tant qu'on la porte (demande de Luc, 29 decembre 2026) : le meme terrain que {@link WakingMapScreen},
- * dans un cadran de laiton qui tourne avec le regard. Devant soi est toujours en haut. Le cadran vient de
- * {@code blockbench/items/waking_map/waking_compass.bbmodel}.
- * <p>
- * Tout est en gros pixels ({@code u} vrais pixels), comme la grande carte : la taille d'interface de Minecraft n'y change rien.
+ * The waking map as a compass, at the top right, as long as it is carried (asked by Luc, 29 December 2026): the same terrain as {@link WakingMapScreen},
+ * in a brass dial that turns with the look. Ahead is always up. The dial comes from {@code blockbench/items/waking_map/waking_compass.bbmodel}.
+ * <p> Everything is in big pixels ({@code u} real pixels), like the large map: Minecraft's interface size changes nothing.
  */
 public final class WakingCompass {
     private static final ResourceLocation DIAL = TheRift.id("textures/gui/waking_map/compass.png");
     private static final int DIAL_WIDE = 128, DIAL_TALL = 96, SIZE = 80, TALL = 88, MIDDLE = 48, RIGHT = 5, TOP = 3;
-    /** Rayon de la vitre et de l'anneau, en gros pixels ; blocs montres du milieu au bord. */
+    /** Radius of the glass and of the ring, in big pixels; blocks shown from the middle to the edge. */
     private static final float GLASS = 32, RING = 36, REACH = 76;
-    /** Pierres trop loin pour la vitre, montrees sur son bord : combien, et jusqu'ou. */
+    /** Stones too far for the glass, shown on its edge: how many, and how far. */
     private static final int FAR_STONES = 5, FAR = 1500;
     private static final int CORNERS = 64;
-    /** Le terrain montre est redemande a ce rythme : il se complete en marchant. */
+    /** The terrain shown is requested again at this pace: it fills in as you walk. */
     private static final long AGAIN = 3000;
 
     private static List<Stone> stones = List.of();
@@ -64,7 +62,7 @@ public final class WakingCompass {
         stonesOf = Minecraft.getInstance().level;
     }
 
-    /** Largeur prise en haut a droite, en pixels d'interface ; 0 : rien n'est montre. */
+    /** Width taken at the top right, in interface pixels; 0: nothing is shown. */
     public static float width() {
         final Minecraft mc = Minecraft.getInstance();
         return isShown(mc) ? (SIZE + RIGHT) * unit(mc) / (float) mc.getWindow().getGuiScale() : 0;
@@ -84,7 +82,7 @@ public final class WakingCompass {
         return Math.max(1, Math.round(3 * Math.min(mc.getWindow().getWidth() / FrameScreen.W, mc.getWindow().getHeight() / FrameScreen.H)));
     }
 
-    /** Petite boussole d'un bouton. */
+    /** Small compass of a button. */
     static void icon(Matrix4f matrix, int x, int y) {
         RenderSystem.setShaderTexture(0, DIAL);
         JourneyArt.quad(matrix, x, y, 9, 9, 112f / DIAL_WIDE, 16f / DIAL_TALL, 121f / DIAL_WIDE, 25f / DIAL_TALL, 0, 1, 1, 1, 1);
@@ -99,7 +97,7 @@ public final class WakingCompass {
             level = mc.level;
             WakingChartClient.open();
         }
-        // a bord d'un vaisseau, un siege est range ailleurs dans le monde
+        // on board a ship, a seat is stored elsewhere in the world
         final Vec3 at = TheRift.worldPosition.apply(mc.level, mc.player.getPosition(partial));
         final float yaw = (mc.gameRenderer.getMainCamera().getYRot() + (mc.options.getCameraType().isMirrored() ? 180 : 0)) * Mth.DEG_TO_RAD;
         cos = Mth.cos(yaw);
@@ -156,7 +154,7 @@ public final class WakingCompass {
         }
         WakingDetailClient.end();
         if (RiftWorld.isRift(mc.level) && !Districts.all().isEmpty()) {
-            // l'ile de depart, comme sur la grande carte
+            // the starting island, as on the large map
             final BlockPos from = RiftWorld.ISLAND_ORIGIN;
             final ResourceLocation island = night ? WakingMapScreen.ISLAND_NIGHT : WakingMapScreen.ISLAND_DAY;
             mc.getTextureManager().getTexture(island).setFilter(true, false);
@@ -166,7 +164,10 @@ public final class WakingCompass {
         }
     }
 
-    /** @param still image posee sur la vitre, qui ne tourne pas ; {@code size} vaut alors la part de l'image du milieu au bord */
+    /**
+     * @param still image laid on the glass, which does not turn; {@code size} is then the share of the image from the middle
+     * to the edge
+     */
     private static void disc(double cx, double cz, double x0, double z0, double x1, double z1, double u0, double v0, float size, boolean still) {
         if (!still) {
             piece(cx, cz, x0, z0, x1, z1, u0, v0, size, size);
@@ -181,7 +182,10 @@ public final class WakingCompass {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
-    /** La part d'une image du sol qui tombe sous la vitre : le rond, coupe par le rectangle, puis tourne avec le regard. */
+    /**
+     * The part of a ground image that falls under the glass: the circle, cut by the rectangle, then turned with the
+     * look.
+     */
     private static void piece(double cx, double cz, double x0, double z0, double x1, double z1, double u0, double v0, float wide, float tall) {
         double[] shape = new double[CORNERS * 2];
         for (int i = 0; i < CORNERS; i++) {
@@ -202,7 +206,7 @@ public final class WakingCompass {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
-    /** Garde d'une forme convexe ce qui est du bon cote de la droite. */
+    /** Keeps the part of a convex shape on the right side of the line. */
     private static double[] cut(double[] shape, int axis, double line, int side) {
         final double[] out = new double[shape.length + 4];
         int n = 0;
@@ -230,9 +234,12 @@ public final class WakingCompass {
         return sin * dx - cos * dz;
     }
 
-    // ------------------------------------------------------------------ reperes
+    // ------------------------------------------------------------------ markers
 
-    /** Sous la vitre, toutes ; plus loin, sa pierre et les plus proches. Les plus proches sont dessinees en dernier. */
+    /**
+     * Under the glass, all of them; farther away, the player's own stone and the nearest ones. The nearest are drawn
+     * last.
+     */
     private static List<Stone> near(Minecraft mc, Vec3 at) {
         if (stonesOf != mc.level) {
             return List.of();
@@ -265,7 +272,7 @@ public final class WakingCompass {
         sprite(x - 2.5f, y - 2.5f, 80 + 6 * letter, 72, 5, 5);
     }
 
-    /** Au vrai pixel : la lettre reste nette pendant qu'elle tourne. */
+    /** At the real pixel: the letter stays sharp while it turns. */
     private static float snap(float v) {
         final int u = unit(Minecraft.getInstance());
         return Math.round(v * u) / (float) u;

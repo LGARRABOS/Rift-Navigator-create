@@ -15,13 +15,13 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 
 /**
- * Pendant que l'oeil parle, les monstres laissent le joueur et reculent (demande de Luc, 26 decembre 2026) : fige et protege, il les voyait
- * s'entasser sur lui. Les boss ne bougent pas.
+ * While the eye is speaking, monsters leave the player alone and back away (asked by Luc, 26 December 2026): frozen and protected, they saw
+ * them pile up on them. Bosses do not move.
  */
 final class VoiceHush {
-    /** Distance que les monstres rejoignent, et celle ou ils sont en plus repousses (blocs). */
+    /** Distance the monsters retreat to, and the one within which they are also pushed back (blocks). */
     private static final double AWAY = 12, PUSHED = 6;
-    /** Un nouveau chemin de fuite tous les tant de ticks. */
+    /** A new escape path every so many ticks. */
     private static final int REPATH = 10;
 
     private VoiceHush() {
@@ -47,14 +47,14 @@ final class VoiceHush {
                 mob.setTarget(null);
                 mob.getNavigation().stop();
             }
-            // un combat avec un autre joueur continue, mais pas sur les pieds de celui qui ecoute
+            // a fight with another player goes on, but not on the feet of the one who is listening
             final double distance = mob.distanceTo(player);
             if (distance >= (mob.getTarget() == null ? AWAY : PUSHED)) {
                 continue;
             }
             Vec3 out = mob.position().subtract(player.position()).multiply(1, 0, 1);
             if (out.lengthSqr() < 0.01) {
-                // pile sur le joueur : chacun son cote
+                // right on the player: each to its own side
                 final double a = mob.getId() * 2.4;
                 out = new Vec3(Math.cos(a), 0, Math.sin(a));
             }
@@ -85,7 +85,7 @@ final class VoiceHush {
         }
     }
 
-    /** Un sol a trois blocs au plus : on ne pousse personne dans le vide. */
+    /** Ground three blocks below at most: nobody is pushed into the void. */
     private static boolean standsAt(Mob mob, Vec3 at) {
         if (mob.isNoGravity()) {
             return true;

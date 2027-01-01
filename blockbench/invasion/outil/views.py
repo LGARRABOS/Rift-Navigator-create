@@ -1,7 +1,7 @@
-# Vues des biomes dans la gueule des breches : decoupe une image du jeu en trois (ciel, loin, pres) d'apres sa profondeur et les range dans
-# breach_views.bbmodel. Relancer efface les retouches. Lancer : python -I blockbench/invasion/outil/views.py <dossier>
-# Le dossier contient, pour reef, forest et crystal : <nom>.rgba et <nom>.depth (glReadPixels du client, champ vertical de 90 degres),
-# <nom>.txt (largeur, hauteur, distance du plan lointain, puis distance en blocs qui separe pres et loin).
+# Views of the biomes in the mouth of the breaches: cuts an image of the game into three (sky, far, near) according to its depth and stores them in
+# breach_views.bbmodel. Running it again erases the touch-ups. Run: python -I blockbench/invasion/outil/views.py <folder>
+# The folder contains, for reef, forest and crystal: <name>.rgba and <name>.depth (the client's glReadPixels, vertical field of 90 degrees),
+# <name>.txt (width, height, distance of the far plane, then distance in blocks that separates near and far).
 import base64
 import io
 import json
@@ -18,7 +18,7 @@ LAYERS = ("sky", "far", "near")
 
 
 def spread(values, known):
-    """Remplit ce qui n'est pas connu d'apres les alentours, du plus fin au plus large."""
+    """Fills what is not known from the surroundings, from finest to widest."""
     if known.all() or min(known.shape) < 2:
         return values
     h, w = known.shape
@@ -32,7 +32,7 @@ def spread(values, known):
 
 
 def mirror(near):
-    """Colonne ou lire chaque point cache par ce qui est pres : le decor d'a cote, retourne ; -1 s'il n'y en a pas."""
+    """Column where each point hidden by what is near is to be read: the scenery beside it, flipped; -1 if there is none."""
     h, w = near.shape
     x = np.arange(w)
     left = np.maximum.accumulate(np.where(near, -1, x), 1)
@@ -47,7 +47,7 @@ def mirror(near):
 
 
 def shrink(values, mask):
-    """Reduit a SIZE ; un point est plein si la moitie de ce qu'il couvre l'est."""
+    """Reduced to SIZE; a point is solid if half of what it covers is."""
     def small(plane):
         return np.asarray(Image.fromarray(plane.astype(np.float32)).resize((SIZE, SIZE), Image.BOX))
     share = small(mask)
@@ -56,7 +56,7 @@ def shrink(values, mask):
 
 
 def tones(image):
-    """Une palette de 128 couleurs suffit, et la feuille reste legere."""
+    """A palette of 128 colours is enough, and the sheet stays light."""
     alpha = image[..., 3]
     flat = Image.fromarray(image[..., :3]).quantize(128, dither=Image.Dither.NONE).convert("RGB")
     return Image.merge("RGBA", (*flat.split(), Image.fromarray(alpha)))
@@ -76,7 +76,7 @@ def cut(folder, name):
     found = near & (at >= 0)
     color2 = np.where(found[..., None], color[rows, at], color)
     sky2, near2 = np.where(found, sky[rows, at], sky), near & ~found
-    # derriere ce qui est pres, le lointain continue, et le sol jusqu'en bas
+    # behind what is near, the distance goes on, and the ground down to the bottom
     filled = spread(np.dstack([color2, np.where(sky2, 0, 255)]), ~near2)
     low = np.arange(height)[:, None] > 0.55 * height
     behind = ~sky2 & ~near2 | near2 & (low | (filled[..., 3] > 127))

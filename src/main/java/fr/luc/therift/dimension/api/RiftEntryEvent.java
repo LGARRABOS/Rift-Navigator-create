@@ -3,7 +3,7 @@ package fr.luc.therift.dimension.api;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.Event;
 
-/** Publie sur {@code NeoForge.EVENT_BUS} quand un joueur vient d'entrer dans The Rift a pied, par une faille (serveur). */
+/** Posted on {@code NeoForge.EVENT_BUS} when a player has just entered The Rift on foot, through a rift (server). */
 public class RiftEntryEvent extends Event {
     private final ServerPlayer player;
 

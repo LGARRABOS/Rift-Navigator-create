@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LightEngine;
 
 /**
- * Herbe de faille : comme l'herbe, elle meurt sous un bloc opaque (redevient terre de faille) et s'etend a la lumiere,
- * mais seulement sur la terre de faille (la terre vanilla n'est pas touchee, et l'herbe vanilla ne gagne pas la notre).
+ * Rift grass: like grass, it dies under an opaque block (turns back into rift dirt) and spreads in the light, but only
+ * on rift dirt (vanilla dirt is not touched, and vanilla grass does not take over ours).
  */
 public class RiftGrassBlock extends Block {
 
@@ -20,7 +20,7 @@ public class RiftGrassBlock extends Block {
         super(properties);
     }
 
-    /** Lumiere qui passe au-dessus : faux sous un bloc opaque ou de l'eau. */
+    /** Light passing above: false under an opaque block or water. */
     private static boolean canBeGrass(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos above = pos.above();
         BlockState top = level.getBlockState(above);

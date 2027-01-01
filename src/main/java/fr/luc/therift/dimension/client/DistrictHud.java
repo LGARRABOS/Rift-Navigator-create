@@ -27,16 +27,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Ce qui se lit d'un quartier a l'ecran : son nom et son interet en y entrant, ce qui lui arrive en haut de l'ecran (attaque, capture en cours,
- * greffe a detruire), et un repere avec la distance vers ce qu'il faut rejoindre.
+ * What can be read of a quarter on screen: its name and use when entering it, what is happening to it at the top of the screen (attack, capture
+ * under way, graft to destroy), and a marker with the distance to where you must go.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class DistrictHud {
     private static final ResourceLocation TITLE = TheRift.id("title");
     private static final int EDGE = 0x100B16, BACK = 0x1A1424, PALE = 0xE8F4F2;
-    /** Bandeau : duree, et temps avant de redire le meme nom. */
+    /** Banner: duration, and time before saying the same name again. */
     private static final int SHOWN = 3400, IN = 350, OUT = 700, AGAIN = 20_000;
-    /** Plus loin du village, plus rien n'est montre. */
+    /** Farther from the village, nothing is shown any more. */
     private static final double REACH = 280;
     private static final int BAR = 96;
 
@@ -96,7 +96,7 @@ public final class DistrictHud {
         RenderSystem.disableBlend();
     }
 
-    /** Celui dont il faut parler : l'attaque d'abord, sinon le quartier pris ou l'on se trouve. */
+    /** The one to talk about: the attack first, otherwise the captured quarter you are in. */
     @Nullable
     private static District hottest(Vec3 at, @Nullable District here) {
         for (District one : Districts.all()) {
@@ -107,7 +107,7 @@ public final class DistrictHud {
         return here != null && here.state().isTaken() ? here : null;
     }
 
-    // ------------------------------------------------------------------ le nom, en entrant
+    // ------------------------------------------------------------------ the name, on entering
 
     private static void banner(GuiGraphics g, Font font, District one, long age, boolean told) {
         final float alpha = Math.min(Mth.clamp(age / (float) IN, 0, 1), Mth.clamp((SHOWN - age) / (float) OUT, 0, 1));
@@ -125,13 +125,13 @@ public final class DistrictHud {
         text(g, font, name, -font.width(name) / 2, 0, a, PALE);
         g.pose().popPose();
         final int half = (int) (Math.max(font.width(name), 60) * open);
-        // trait de couleur, plein au milieu et fondu aux bouts
+        // coloured line, solid in the middle and faded at the ends
         for (int i = 0; i < half; i += 2) {
             final int fade = (int) (a * (1 - i / (float) half));
             g.fill(x + i, y + 20, x + i + 2, y + 22, fade << 24 | color);
             g.fill(x - i - 2, y + 20, x - i, y + 22, fade << 24 | color);
         }
-        // l'embleme du quartier, au-dessus de son nom
+        // the quarter's emblem, above its name
         g.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, alpha);
         g.blit(one.emblem(), x - 12, y - 28, 24, 24, 0, 0, 16, 16, 16, 16);
         g.setColor(1, 1, 1, 1);
@@ -142,7 +142,7 @@ public final class DistrictHud {
         }
     }
 
-    // ------------------------------------------------------------------ ce qui lui arrive
+    // ------------------------------------------------------------------ what is happening to it
 
     private static void plate(GuiGraphics g, Font font, District one, float partial) {
         final State state = one.state();
@@ -155,7 +155,7 @@ public final class DistrictHud {
         text(g, font, head, x - font.width(head) / 2, y + 1, 255, PALE);
         final int by = y + 16;
         if (state == State.ATTACKED) {
-            // les vagues : un losange chacune
+            // the waves: one diamond each
             for (int i = 0; i < 3; i++) {
                 diamond(g, x - 14 + i * 14, by + 1, 4, 255, i < one.status().amount() ? color : 0x4A4358);
             }
@@ -170,7 +170,7 @@ public final class DistrictHud {
         g.fill(x - BAR / 2, by, x - BAR / 2 + filled, by + 1, 0xFF000000 | mix(tint, 0xFFFFFF, 0.45f));
     }
 
-    // ------------------------------------------------------------------ ou aller
+    // ------------------------------------------------------------------ where to go
 
     private static void marker(GuiGraphics g, Font font, District one, Vec3 at, boolean inside) {
         final BlockPos goal = one.status().focus();
@@ -185,7 +185,7 @@ public final class DistrictHud {
         final double edgeX = 1 - 44.0 / w, edgeY = 0.62;
         boolean out = behind || Math.abs(x) > edgeX || Math.abs(y) > edgeY;
         if (behind) {
-            // derriere soi : tout droit vers le bord le plus proche
+            // behind you: straight to the nearest edge
             y = edgeY * 0.6;
             x = Math.abs(x) < 0.05 ? edgeX : Math.signum(x) * edgeX;
         }
@@ -207,7 +207,7 @@ public final class DistrictHud {
         text(g, font, text, tx, sy + 17, 255, PALE);
     }
 
-    // ------------------------------------------------------------------ dessin
+    // ------------------------------------------------------------------ drawing
 
     static Component title(Component text) {
         return text.copy().withStyle(style -> style.withFont(TITLE));

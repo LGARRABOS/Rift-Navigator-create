@@ -3,27 +3,25 @@ package fr.luc.therift.dimension.client;
 import net.minecraft.util.Mth;
 
 /**
- * Dessin du vortex d'un passage ({@link RiftPassage}) : le tunnel de fumee bleu-gris d'avant, aux bords sombres, avec ses nuages violets et
- * roses vers le fond et ses eclairs, mais dessine avec de vraies images de nuages, lisses, au lieu d'un degrade entre
- * quelques points (qui faisait des dents de scie et des facettes). Demande de Luc, 28 decembre 2026 : « garder l'idee, en plus propre ».
- * Le monde ou l'on va est le fond meme du tunnel, visible des le depart et pris dans les nuages (Luc, 31 decembre 2026 : « l'interieur
- * directement incruste dans le fond ») ; avant, une faille s'ouvrait au bout.
- *
- * <p>La profondeur {@code l} est un logarithme : le rayon vaut {@code reach * exp(-l)}. Les nuages gardent ainsi la meme finesse du bord au
- * fond. Les images sont calculees une fois ({@link #image}) ; cette classe ne touche pas au moteur de rendu, {@link Canvas} recoit des
- * carres.
+ * Drawing of a crossing's vortex ({@link RiftPassage}): the earlier tunnel of blue-grey smoke, dark at the edges, with its purple and pink
+ * clouds towards the far end and its lightning, but drawn with real, smooth cloud images instead of a gradient between a few points (which
+ * made saw teeth and facets). Asked by Luc, 28 December 2026: "keep the idea, but cleaner". The world you are going to is the very end of
+ * the tunnel, visible from the start and caught in the clouds (Luc, 31 December 2026: "the inside directly embedded in the background");
+ * before, a rift opened at the end.
+ * <p>The depth {@code l} is a logarithm: the radius is {@code reach * exp(-l)}. The clouds thus keep the same fineness from edge to end.
+ * The images are computed once ({@link #image}); this class does not touch the rendering engine, {@link Canvas} receives quads.
  */
 final class RiftVortex {
 
-    /** Recoit des carres, quatre points a la suite ; les autres methodes commencent une couche. */
+    /** Receives quads, four points in a row; the other methods start a layer. */
     interface Canvas {
-        /** @param light ajoutee a ce qui est derriere */
+        /** @param light added to what is behind */
         void clouds(int image, boolean light);
 
-        /** Nuages qui assombrissent ce qui est derriere, d'autant plus qu'ils sont clairs. */
+        /** Clouds that darken what is behind them, all the more as they are light. */
         void shade(int image);
 
-        /** Image du decor d'arrivee ({@code textures/misc/rift}). */
+        /** Image of the arrival scenery ({@code textures/misc/rift}). */
         void decor(String image);
 
         void color();
@@ -32,34 +30,33 @@ final class RiftVortex {
     }
 
     /**
-     * Le bout du tunnel.
-     *
-     * @param world monde que l'on y voit : {@code rift}, {@code overworld}, {@code nether} ou {@code end}
-     * @param seen  0 : seulement une lueur (monde pas encore connu) ; 1 : le monde se voit
-     * @param near  chemin parcouru, de 0 a 1 : il grandit peu a peu
-     * @param rush  derniers instants, de 0 a 1 : on entre dedans
+     * The end of the tunnel.
+     * @param world world seen there: {@code rift}, {@code overworld}, {@code nether} or {@code end}
+     * @param seen  0: only a glow (world not known yet); 1: the world is visible
+     * @param near  distance travelled, from 0 to 1: it grows little by little
+     * @param rush  last moments, from 0 to 1: you enter it
      */
     record Exit(String world, float seen, float near, float rush) {
     }
 
-    /** Images : la fumee, les nuages violets du fond, le rouge d'un saut devie. */
+    /** Images: the smoke, the purple clouds of the far end, the red of a diverted jump. */
     static final int SMOKE = 0, VIOLET = 1, RED = 2;
-    /** Cote des images, qui se repetent sans couture. */
+    /** Side of the images, which repeat without a seam. */
     static final int SIZE = 512;
 
     private static final float START = -0.16f, END = 3.5f;
-    /** Profondeur ou le serpentin est le plus large. */
+    /** Depth at which the winding is widest. */
     private static final float BEND = 2.2f;
-    /** Le monde du fond va jusque sous les nuages les plus epais : son bord ne se voit jamais. En rayons de {@link #mouth}. */
+    /** The world at the end reaches under the thickest clouds: its edge is never seen. In radii of {@link #mouth}. */
     private static final float FULL = 4.3f;
     private static final int RINGS = 64, SIDES = 96;
-    /** Un creneau d'eclair toutes les 1,8 s, dont une partie seulement s'allume. */
+    /** One lightning slot every 1.8 s, only some of which light up. */
     private static final float BOLT_SLOT = 1.8f, BOLT_TIME = 0.38f;
 
     private final Canvas out;
     private final float w, h, t, red, reach;
     private final Exit exit;
-    /** Rayon du fond, et grossissement de tout le tunnel quand on y entre. */
+    /** Radius of the far end, and magnification of the whole tunnel when you enter it. */
     private final float mouth, zoom;
     private final boolean home;
 
@@ -77,32 +74,33 @@ final class RiftVortex {
     }
 
     void draw() {
-        // fond opaque : les nuages rouges et violets s'ajoutent a ce qui est derriere, et laisseraient voir le monde
+        // opaque background: the red and purple clouds are added to what is behind, and would let the world show
+        // through
         out.color();
         out.point(-w, -h, 0, 0, 0, 1);
         out.point(-w, 2 * h, 0, 0, 0, 1);
         out.point(2 * w, 2 * h, 0, 0, 0, 1);
         out.point(2 * w, -h, 0, 0, 0, 1);
         world();
-        // la fumee cache le monde vers les bords, en volutes
+        // the smoke hides the world towards the edges, in curls
         shade();
-        // deux nappes de fumee qui tournent a des vitesses differentes : le melange change sans cesse
+        // two layers of smoke turning at different speeds: the mix keeps changing
         for (int image = SMOKE; image <= RED; image++) {
             if (image == RED ? red > 0 : red < 1) {
                 skin(image, 1, 0.07f, 0.022f, 0.33f, 0, 0.74f, false);
                 skin(image, 2, 0.13f, 0.035f, 0.47f, 0.37f, 0.36f, false);
             }
         }
-        // le jour de l'arrivee eclaire les nuages du fond
+        // the daylight of the arrival lights the clouds at the far end
         skin(SMOKE, 2, 0.1f, 0.03f, 0.4f, 0.61f, 0.6f, true);
         skin(SMOKE, 3, 0.16f, 0.045f, 0.6f, 0.13f, 0.4f, true);
-        // l'ombre des bords
+        // the shadow of the edges
         out.color();
         disc(w / 2, h / 2, reach * 0.3f, reach * 1.08f, mix(0x04060E, 0x080002, red), 0, 0.88f * (1 - exit.rush));
         bolt();
     }
 
-    /** Le fond du tunnel se deplace lentement : il serpente. */
+    /** The far end of the tunnel moves slowly: it winds about. */
     private float middleX(float l) {
         final float k = smooth(l / BEND);
         return w / 2 + (1 - exit.rush) * k * w * 0.065f * Mth.sin(t * 0.7f - 0.35f * (BEND - l));
@@ -114,12 +112,11 @@ final class RiftVortex {
     }
 
     /**
-     * Une nappe de nuages sur la paroi.
-     *
-     * @param turns nombre d'images par tour
-     * @param twist vrille, en tours par unite de profondeur
-     * @param spin  rotation, en tours par seconde
-     * @param speed avance, en unites de profondeur par seconde
+     * A layer of clouds on the wall.
+     * @param turns number of images per turn
+     * @param twist twist, in turns per unit of depth
+     * @param spin  rotation, in turns per second
+     * @param speed advance, in units of depth per second
      */
     private void skin(int image, int turns, float twist, float spin, float speed, float shift, float strength, boolean lit) {
         out.clouds(image, true);
@@ -127,9 +124,9 @@ final class RiftVortex {
         float[][] near = null;
         for (int k = 0; k <= RINGS; k++) {
             final float l = START + k * step, cx = middleX(l), cy = middleY(l);
-            // les nuages se tassent vers le fond : c'est ce qui donne la longueur du tunnel
+            // the clouds bunch up towards the far end: this is what gives the tunnel its length
             final float far = 1.7f * ((float) Math.exp(0.6f * l) - 1);
-            // part de violet a cette profondeur, comme avant : fumee au bord, nuages violets vers le fond
+            // share of purple at this depth, as before: smoke at the edge, purple clouds towards the far end
             final float violet = smooth((l - 0.65f) / 0.9f);
             final float part = image == RED ? red : (1 - red) * (image == VIOLET ? violet : 1 - violet);
             final int hue = image == RED ? 0xFFFFFF : mix(0xFFFFFF, light(), (home ? 0.5f : 1) * smooth((l - 0.95f) / 0.9f));
@@ -137,7 +134,7 @@ final class RiftVortex {
             final float[][] ring = new float[SIDES + 1][];
             for (int j = 0; j <= SIDES; j++) {
                 final float a = j * Mth.TWO_PI / SIDES;
-                // les nuages ondulent en avancant
+                // the clouds ripple as they advance
                 final float along = far + t * speed;
                 final float bend = 0.035f * Mth.sin(2 * a + 1.3f * along + 0.5f * t + shift * 9) + 0.02f * Mth.sin(3 * a - 2.1f * along + shift * 5);
                 final float thick = thick(l, a);
@@ -156,12 +153,12 @@ final class RiftVortex {
         }
     }
 
-    /** Rayon de la paroi : elle s'enfonce jusque devant le monde du fond, ou les nuages s'effilochent. */
+    /** Radius of the wall: it goes as far as the front of the world at the end, where the clouds fray. */
     private float radius(float l) {
         return reach * (float) Math.exp(-0.75f * l) * zoom;
     }
 
-    /** Epaisseur des nuages, de 1 sur la paroi a 0 au milieu : des bras de fumee en spirale, qui tournent avec eux, avancent sur le monde. */
+    /** Thickness of the clouds, from 1 on the wall to 0 in the middle: spiral arms of smoke, turning with them, reach over the world. */
     private float thick(float l, float a) {
         final float turn = a - 0.16f * t - 0.9f * l;
         final float wave = 0.24f * Mth.sin(2 * turn + 0.5f) + 0.17f * Mth.sin(3 * turn - 0.21f * t + 2) + 0.1f * Mth.sin(5 * turn + 0.3f * t + 1.2f * l)
@@ -173,7 +170,7 @@ final class RiftVortex {
         out.point(p[0], p[1], p[2], p[3], (int) p[4], 1);
     }
 
-    /** Lumiere qui vient du monde d'arrivee. */
+    /** Light coming from the arrival world. */
     private int light() {
         final int day = switch (exit.world) {
             case "overworld" -> 0xB4D4FF;
@@ -185,8 +182,8 @@ final class RiftVortex {
     }
 
     /**
-     * Le monde d'arrivee : ciel, iles lointaines, iles proches. Plus c'est proche, plus ca glisse quand le tunnel serpente et plus ca
-     * grandit quand on avance. Le ciel tourne avec les nuages ; pas celui du monde normal, qui a un horizon.
+     * The arrival world: sky, distant islands, near islands. The nearer it is, the more it slides when the tunnel winds and the more
+     * it grows as you advance. The sky turns with the clouds; not the normal world's, which has a horizon.
      */
     private void world() {
         final float cx = middleX(END), cy = middleY(END);
@@ -195,7 +192,7 @@ final class RiftVortex {
             layer(exit.world + "_far", cx, cy, 0.5f, home ? 0.66f : 0.5f, home ? 0.8f : 1.6f, 0.45f, 0.8f, 0.25f, false);
             layer(exit.world + "_near", cx, cy, 0.5f, home ? 0.6f : 0.56f, home ? 0.8f : 1.55f, 0.9f, 1.1f, 0.6f, false);
         }
-        // une lueur tant qu'on ne sait pas ou l'on va, et toujours un peu de clarte au milieu
+        // a glow while we do not know where we are going, and always a little brightness in the middle
         out.color();
         final int core = mix(mix(0xF0EAFF, 0xFF9A78, red), light(), exit.seen), rest = mix(0x2C2068, 0x2A0406, red);
         final float hide = 1 - exit.seen;
@@ -212,13 +209,12 @@ final class RiftVortex {
     }
 
     /**
-     * Une image du decor, sur un disque au bout du tunnel.
-     *
-     * @param span  part de l'image vue sur une hauteur d'ecran
-     * @param grow  ce qu'elle grandit pendant le trajet
-     * @param dive  ce qu'elle grandit quand on y entre
-     * @param slide glissement quand le tunnel serpente
-     * @param whirl elle tourne, de plus en plus tordue vers les nuages
+     * One image of the scenery, on a disc at the end of the tunnel.
+     * @param span  share of the image seen over one screen height
+     * @param grow  how much it grows during the journey
+     * @param dive  how much it grows when you enter it
+     * @param slide sliding when the tunnel winds
+     * @param whirl it turns, more and more twisted towards the clouds
      */
     private void layer(String image, float cx, float cy, float u, float v, float span, float grow, float dive, float slide, boolean whirl) {
         out.decor(image);
@@ -232,14 +228,14 @@ final class RiftVortex {
                     final float x = r * Mth.cos(a), y = r * Mth.sin(a);
                     final float b = whirl ? a - 0.1f * t - 0.9f * Math.min(1, 8 * m * m) : a, q = whirl ? r : 0;
                     final float down = v + (whirl ? q * Mth.sin(b) : y + dy) * scale;
-                    // le sol du monde normal ne doit pas se repeter dans le ciel
+                    // the ground of the normal world must not repeat in the sky
                     out.point(cx + x, cy + y, u + (whirl ? q * Mth.cos(b) : x + dx) * scale, home ? Mth.clamp(down, 0.002f, 0.998f) : down, 0xFFFFFF, 1);
                 }
             }
         }
     }
 
-    /** Ce qui cache le monde : noir derriere la paroi, volutes sombres devant le bord. */
+    /** What hides the world: black behind the wall, dark curls in front of the edge. */
     private void shade() {
         out.color();
         wall(0, 0, 0, 0, false);
@@ -256,7 +252,7 @@ final class RiftVortex {
                 for (int c = 0; c < 4; c++) {
                     final float l = START + (k + (c < 2 ? 0 : 1)) * step, a = (c == 0 || c == 3 ? j : j + 1) * Mth.TWO_PI / SIDES, r = radius(l);
                     final float along = 1.7f * ((float) Math.exp(0.6f * l) - 1) + t * speed, thick = thick(l, a);
-                    // les volutes vont un peu plus loin que la paroi
+                    // the curls go a little farther than the wall
                     final float power = smoke ? (float) Math.sqrt(thick) : smooth(thick * 1.15f);
                     final int grey = (int) (255 * power);
                     out.point(middleX(l) + r * Mth.cos(a), middleY(l) + r * Mth.sin(a), turns * (a / Mth.TWO_PI + twist * l - spin * t),
@@ -266,7 +262,7 @@ final class RiftVortex {
         }
     }
 
-    /** Couronne en degrade doux entre deux rayons. */
+    /** Ring with a soft gradient between two radii. */
     private void disc(float cx, float cy, float r0, float r1, int rgb, float a0, float a1) {
         final int rings = 12;
         for (int k = 0; k < rings; k++) {
@@ -280,7 +276,8 @@ final class RiftVortex {
         }
     }
 
-    // --- eclairs ----------------------------------------------------------------------------------------------------
+    // --- lightning
+    // ----------------------------------------------------------------------------------------------------
 
     private void bolt() {
         final int slot = Mth.floor(t / BOLT_SLOT);
@@ -288,11 +285,11 @@ final class RiftVortex {
         if (slot < 1 || hash(slot, 0) >= 0.6f || age < 0 || age >= BOLT_TIME) {
             return;
         }
-        // s'allume d'un coup, bat une fois, s'eteint en douceur
+        // lights up at once, beats once, goes out gently
         final float life = age / BOLT_TIME, power = (1 - life) * (1 - life) * (0.75f + 0.25f * Mth.cos(life * 20));
         final int glow = mix(0xA9C4FF, 0xFF6048, red);
         out.color();
-        // il eclaire tout le tunnel
+        // it lights the whole tunnel
         out.point(0, 0, 0, 0, glow, 0.2f * power);
         out.point(w, 0, 0, 0, glow, 0.2f * power);
         out.point(w, h, 0, 0, glow, 0.2f * power);
@@ -300,7 +297,7 @@ final class RiftVortex {
         branch(slot * 53, hash(slot, 2) * Mth.TWO_PI, 1.95f, 30, 1, power, glow);
     }
 
-    /** Un trait continu le long de la paroi, du fond vers le bord, et ses ramifications. */
+    /** A continuous line along the wall, from the far end to the edge, and its branches. */
     private void branch(int id, float angle, float l, int pieces, float size, float power, int glow) {
         final float[] x = new float[pieces + 1], y = new float[pieces + 1], half = new float[pieces + 1];
         for (int i = 0; i <= pieces; i++) {
@@ -319,7 +316,7 @@ final class RiftVortex {
         ribbon(x, y, half, 1, 0.45f, 0xF2F6FF, power);
     }
 
-    /** Ruban sans raccord visible : plein jusqu'a {@code core} de sa largeur, puis fondu jusqu'au bord. */
+    /** Ribbon without a visible seam: solid up to {@code core} of its width, then faded to the edge. */
     private void ribbon(float[] x, float[] y, float[] half, float wide, float core, int rgb, float alpha) {
         final int n = x.length;
         final float[] nx = new float[n], ny = new float[n];
@@ -351,15 +348,15 @@ final class RiftVortex {
         return Mth.clamp(i / 3f, 0, 1) * Mth.clamp((n - 1 - i) / 4f, 0, 1);
     }
 
-    // --- images de nuages -------------------------------------------------------------------------------------------
+    // --- cloud images -------------------------------------------------------------------------------------------
 
-    /** Les trois images (0xRRGGBB), calculees depuis le meme relief : on passe de l'une a l'autre sans que la fumee change de forme. */
+    /** The three images (0xRRGGBB), computed from the same relief: you go from one to the other without the smoke changing shape. */
     static int[][] images() {
         final int[][] images = new int[3][SIZE * SIZE];
         for (int y = 0; y < SIZE; y++) {
             for (int x = 0; x < SIZE; x++) {
                 final float u = x / (float) SIZE, v = y / (float) SIZE;
-                // le relief est deforme par un autre bruit : volutes au lieu de taches
+                // the relief is distorted by another noise: curls instead of blotches
                 final float a = fbm(u, v, 3, 4, 11), b = fbm(u, v, 3, 4, 47);
                 final float p = u + 0.16f * a, q = v + 0.16f * b;
                 final float c = fbm(p, q, 3, 6, 5), d = fbm(p + 0.10f * c, q - 0.10f * c, 5, 5, 83);
@@ -376,7 +373,7 @@ final class RiftVortex {
         return images;
     }
 
-    /** Somme de bruits de plus en plus fins, entre -1 et 1 environ ; se repete tous les 1 en u et en v. */
+    /** Sum of finer and finer noises, between about -1 and 1; repeats every 1 in u and v. */
     private static float fbm(float u, float v, int cells, int octaves, int salt) {
         float sum = 0, size = 0.62f;
         for (int i = 0; i < octaves; i++) {
@@ -399,7 +396,7 @@ final class RiftVortex {
         return a * Mth.cos(turn) + b * Mth.sin(turn);
     }
 
-    // --- outils -----------------------------------------------------------------------------------------------------
+    // --- tools -----------------------------------------------------------------------------------------------------
 
     private static int mix(int a, int b, float m) {
         final float k = Mth.clamp(m, 0, 1);
@@ -412,7 +409,7 @@ final class RiftVortex {
         return c * c * (3 - 2 * c);
     }
 
-    /** Nombre pseudo-aleatoire stable entre 0 et 1. */
+    /** Stable pseudo-random number between 0 and 1. */
     private static float hash(int i, int salt) {
         int x = i * 0x27D4EB2D + salt * 0x165667B1;
         x ^= x >>> 15;

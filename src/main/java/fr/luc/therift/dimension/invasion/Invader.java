@@ -29,22 +29,22 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.EnumSet;
 
-/** Ce qui fait d'un monstre ordinaire un envahisseur : sa marque, sauvegardee avec lui, et ses buts. */
+/** What makes an ordinary monster an invader: its mark, saved with it, and its goals. */
 final class Invader {
     private static final String TAG = "therift_invader";
-    /** En deca, il lache la marche pour se battre. */
+    /** Within this distance, it stops marching to fight. */
     private static final double FIGHTS = 12;
-    /** Vie et degats en plus, par donjon battu au-dela de celui attendu. */
+    /** Extra health and damage, per dungeon beaten beyond the one expected. */
     private static final double LIFE = 0.2, DAMAGE = 0.1;
 
     enum Role {
-        /** Marche vers le coeur et se bat en chemin. */ FIGHTER,
-        /** Porte la greffe et ne se laisse pas distraire. */ CARRIER,
-        /** Garde un quartier pris. */ GUARD,
-        /** Chef de ces gardes : lui vivant, la greffe est intouchable. */ LEADER,
-        /** Ne de la greffe d'un quartier pris ; ne rapporte rien. */ SPAWNED,
-        /** Son quartier est libere : il court vers la breche. */ FLEEING,
-        /** Envoye par la Reine : va droit aux joueurs. */ HUNTER
+        /** Marches to the core and fights on the way. */ FIGHTER,
+        /** Carries the graft and does not get distracted. */ CARRIER,
+        /** Guards a captured quarter. */ GUARD,
+        /** Chief of these guards: while it lives, the graft is untouchable. */ LEADER,
+        /** Born from the graft of a captured quarter; gives nothing. */ SPAWNED,
+        /** Its quarter is freed: it runs to the breach. */ FLEEING,
+        /** Sent by the Queen: goes straight to the players. */ HUNTER
     }
 
     private Invader() {
@@ -66,7 +66,10 @@ final class Invader {
         orders(mob);
     }
 
-    /** Plus solide et plus fort, selon l'avance des defenseurs ; sauvegarde avec lui. A appeler avant de l'ajouter au monde. */
+    /**
+     * Sturdier and stronger, according to how advanced the defenders are; saved with it. To be called before adding it to
+     * the world.
+     */
     static void strengthen(Mob mob, int excess) {
         if (excess > 0) {
             boost(mob, Attributes.MAX_HEALTH, LIFE * excess);
@@ -88,13 +91,13 @@ final class Invader {
         return tag.isEmpty() ? null : Role.valueOf(tag.getString("role"));
     }
 
-    /** Du cote de ceux qui tiennent ce quartier, ou l'un de ses survivants. */
+    /** On the side of those who hold this quarter, or one of its survivors. */
     static boolean belongs(Entity entity, String quarter) {
         final Role role = role(entity);
         return (role == Role.GUARD || role == Role.LEADER || role == Role.SPAWNED) && entity.getPersistentData().getCompound(TAG).getString("quarter").equals(quarter);
     }
 
-    /** Buts en plus de ceux de l'espece ; Minecraft ne les sauvegarde pas, ils reviennent quand un garde se recharge. */
+    /** Goals on top of those of the species; Minecraft does not save them, they come back when a guard reloads. */
     static void orders(Mob mob) {
         final Role role = role(mob);
         if (role == Role.GUARD || role == Role.LEADER) {
@@ -113,7 +116,7 @@ final class Invader {
             mob.goalSelector.addGoal(1, new Flee(mob));
         } else if (role == Role.FIGHTER || role == Role.HUNTER && !mob.isNoGravity()) {
             if (role == Role.FIGHTER) {
-                // les habitants qui defendent leur quartier ; les joueurs d'abord
+                // the residents defending their quarter; players first
                 mob.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, Resident.class, 10, true, false, who -> who instanceof Resident resident && resident.fights()));
             }
             mob.goalSelector.addGoal(1, new March(mob, false));
@@ -130,12 +133,12 @@ final class Invader {
         orders(mob);
     }
 
-    /** Ni butin ni experience : on pourrait sinon rester la a l'infini. */
+    /** No loot or experience: otherwise one could stay there forever. */
     static boolean worthless(Entity entity) {
         return role(entity) == Role.SPAWNED || role(entity) == Role.FLEEING && entity.getPersistentData().getCompound(TAG).getBoolean("worthless");
     }
 
-    /** Vers la breche, sans plus s'occuper des joueurs. */
+    /** To the breach, no longer caring about the players. */
     private static final class Flee extends Goal {
         private final Mob mob;
         private int least = Integer.MAX_VALUE, still;
@@ -182,7 +185,7 @@ final class Invader {
         }
     }
 
-    /** La greffe est plantee : le porteur se bat comme les autres. */
+    /** The graft is planted: the carrier fights like the others. */
     static void unload(Mob mob) {
         mob.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         mob.goalSelector.removeAllGoals(goal -> goal instanceof March);
@@ -193,7 +196,7 @@ final class Invader {
         }
     }
 
-    /** Il se defait en poussiere : la faille l'a repris. */
+    /** It crumbles to dust: the rift has taken it back. */
     static void vanish(Entity mob) {
         if (mob.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), mob.getX(), mob.getY() + mob.getBbHeight() / 2, mob.getZ(), 16, 0.4, 0.5, 0.4, 0.05);
@@ -201,7 +204,7 @@ final class Invader {
         mob.discard();
     }
 
-    /** La faille le deplace d'un coup jusqu'a cette case. */
+    /** The rift moves it in one go to this cell. */
     static void leap(Mob mob, BlockPos to) {
         final ServerLevel level = (ServerLevel) mob.level();
         level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), mob.getX(), mob.getY() + 0.5, mob.getZ(), 10, 0.3, 0.4, 0.3, 0.04);
@@ -210,7 +213,7 @@ final class Invader {
         level.sendParticles(ParticleContent.RIFT_DUST_PUFF.get(), at.x, at.y + 0.5, at.z, 10, 0.3, 0.4, 0.3, 0.04);
     }
 
-    /** Suit le chemin commun ({@link FlowField}) par petits bouts, que la recherche de chemin de Minecraft sait faire. */
+    /** Follows the common path ({@link FlowField}) in small stretches, which Minecraft's pathfinding can handle. */
     private static final class March extends Goal {
         private static final int STEPS = 9, STUCK = 160, PLANTING = 60;
         private final Mob mob;
@@ -279,7 +282,7 @@ final class Invader {
             }
         }
 
-        /** Coince (trop large pour un passage, pousse hors du chemin) : la faille le fait avancer d'un cran. */
+        /** Stuck (too wide for a passage, pushed off the path): the rift moves it on by a notch. */
         private void leap(FlowField field) {
             still = 0;
             best = Integer.MAX_VALUE;

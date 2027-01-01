@@ -18,14 +18,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 /**
- * Surface de l'eau des recifs (demande de Luc, 27 decembre 2026) : dessin de 8 x 8 blocs au lieu d'un motif par bloc, couleur et transparence
- * selon la profondeur, ecume au bord. Couleurs « amethyste » choisies par Luc. Appele pendant la construction des troncons, hors du fil principal : ne lit que des blocs.
- * L'eau qui coule et ses voisines gardent le dessin de Minecraft, avec la teinte des recifs. Textures : tools/make_reef_water.py.
+ * Surface of the reef water (asked by Luc, 27 December 2026): an 8 x 8 block drawing instead of one pattern per block, colour and transparency depending on
+ * depth, foam at the edge. "Amethyst" colours chosen by Luc. Called while chunks are built, off the main thread: only reads blocks. Flowing water and its
+ * neighbours keep Minecraft's drawing, with the reef tint. Textures: tools/make_reef_water.py.
  */
 final class ReefWater {
     static final ResourceLocation SMALL = TheRift.id("block/reef_water_small"), FLOW = TheRift.id("block/reef_water_flow");
     private static final ResourceLocation SURFACE = TheRift.id("block/reef_water"), FOAM = TheRift.id("block/reef_water_foam");
-    /** Du bord vers le large, puis couleur de la surface vue d'en dessous. */
+    /** From the shore outwards, then colour of the surface seen from below. */
     private static final float[] SHALLOW = {0.86f, 0.70f, 1f}, MIDDLE = {0.58f, 0.38f, 0.96f}, DEEP = {0.26f, 0.13f, 0.55f}, BELOW = {0.90f, 0.76f, 1f};
     private static final float SHALLOW_ALPHA = 0.55f, DEEP_ALPHA = 0.98f, DEPTH = 6f;
     private static final int DEEPEST = 16;
@@ -39,7 +39,7 @@ final class ReefWater {
         return level != null && level.dimension() == RiftWorld.LEVEL && level.getBiome(pos).is(RiftWorld.REEFS);
     }
 
-    /** Teinte des cascades et des bords, dessines par Minecraft. */
+    /** Tint of the waterfalls and edges, drawn by Minecraft. */
     static int tint(BlockAndTintGetter getter, BlockPos pos) {
         final float e = deepness(depth(getter, pos.mutable(), pos.getX(), pos.getY(), pos.getZ()));
         return net.minecraft.util.FastColor.ARGB32.colorFromFloat(Mth.lerp(e, 0.8f, DEEP_ALPHA), color(e, 0), color(e, 1), color(e, 2));
@@ -58,7 +58,7 @@ final class ReefWater {
             inside &= isWater(getter.getBlockState(at.setWithOffset(pos, side)));
         }
         if (inside) {
-            return true; // pleine eau : aucune face
+            return true; // open water: no face
         }
         if (!isHere(pos)) {
             return false;
@@ -67,7 +67,7 @@ final class ReefWater {
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
                     final FluidState near = getter.getBlockState(at.set(x + i, y, z + j)).getFluidState();
-                    // pente ou chute d'eau a cote : les hauteurs des coins ne sont plus celles d'une eau plate
+                    // slope or waterfall next to it: the corner heights are no longer those of flat water
                     if (isWater(near) && (!near.isSource() || (i != 0 || j != 0) && isWater(getter.getBlockState(at.set(x + i, y + 1, z + j))))) {
                         return false;
                     }
@@ -111,7 +111,7 @@ final class ReefWater {
             }
             final float shade = side.getAxis() == Direction.Axis.Z ? 0.8f : 0.65f;
             final int sx = side.getStepX(), sz = side.getStepZ();
-            // les deux coins de la face, puis les memes vus de l'autre cote
+            // the two corners of the face, then the same ones seen from the other side
             final float x0 = sx == 0 ? 0f : sx > 0 ? 0.999f : 0.001f, z0 = sz == 0 ? 0f : sz > 0 ? 0.999f : 0.001f;
             final float x1 = sx == 0 ? 1f : x0, z1 = sz == 0 ? 1f : z0;
             final int along = sx == 0 ? x : z;
@@ -134,7 +134,10 @@ final class ReefWater {
         return true;
     }
 
-    /** Pour chaque coin : profondeur moyenne des colonnes proches et part d'ecume. Ne depend que du coin, donc continu d'un bloc a l'autre. */
+    /**
+     * For each corner: average depth of the nearby columns and share of foam. Depends only on the corner, so it is continuous from one
+     * block to the next.
+     */
     private static void columns(BlockAndTintGetter getter, BlockPos.MutableBlockPos at, int x, int y, int z, float[] deep, float[] shore) {
         final int[] depths = new int[25];
         for (int i = 0; i < 25; i++) {
@@ -158,7 +161,7 @@ final class ReefWater {
         }
     }
 
-    /** Hauteur d'eau sous cette case, elle comprise, de deux en deux. */
+    /** Height of water under this cell, included, two by two. */
     private static int depth(BlockAndTintGetter getter, BlockPos.MutableBlockPos at, int x, int y, int z) {
         if (!isWater(getter.getBlockState(at.set(x, y, z)))) {
             return 0;
@@ -170,7 +173,7 @@ final class ReefWater {
         return d < DEEPEST && isWet(getter, at.set(x, y - d, z)) ? d + 1 : d;
     }
 
-    /** Sodium ne donne que les blocs proches du troncon dessine, et de l'air plus loin : on demande alors au monde. */
+    /** Sodium only gives blocks close to the chunk being drawn, and air farther away: the world is then asked. */
     private static boolean isWet(BlockAndTintGetter getter, BlockPos at) {
         if (isWater(getter.getBlockState(at))) {
             return true;
@@ -179,7 +182,7 @@ final class ReefWater {
         return level != null && isWater(level.getBlockState(at));
     }
 
-    /** Larges plages un peu plus sombres, sans rapport avec le dessin : la repetition se voit moins. */
+    /** Wide, slightly darker areas, unrelated to the drawing: the repetition shows less. */
     private static float swell(int x, int z) {
         return 0.93f + 0.035f * (Mth.sin(x * 0.23f + z * 0.11f) + Mth.sin(z * 0.19f - x * 0.08f + 1.3f));
     }
@@ -210,7 +213,7 @@ final class ReefWater {
 
     private static void vertex(VertexConsumer out, float x, float y, float z, float r, float g, float b, float a, TextureAtlasSprite sprite,
                                int wu, int du, int wv, int dv, int light) {
-        // 16 pixels du dessin par bloc, un peu rentre pour ne pas deborder sur la texture voisine
+        // 16 pixels of the drawing per block, pulled in slightly so as not to bleed into the neighbouring texture
         final int tile = sprite.contents().width() / 16;
         final float u = Mth.clamp((float) (Math.floorMod(wu, tile) + du) / tile, 0.001f, 0.999f), v = Mth.clamp((float) (Math.floorMod(wv, tile) + dv) / tile, 0.001f, 0.999f);
         out.addVertex(x, y, z).setColor(r, g, b, a).setUv(sprite.getU(u), sprite.getV(v)).setLight(light).setNormal(0f, 1f, 0f);

@@ -23,28 +23,28 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * Clips des creatures faits dans Blockbench (source : les .bbmodel de {@code blockbench/creatures}), exportes par
- * {@code tools/make_creature_clips.py} dans {@code assets/therift/animations/creature/<id>.json}. Lus au premier rendu et
- * de nouveau apres F3+T : une retouche dans Blockbench se voit sans relancer le jeu.
+ * Creature clips made in Blockbench (source: the .bbmodel files of {@code blockbench/creatures}), exported by {@code
+ * tools/make_creature_clips.py} into {@code assets/therift/animations/creature/<id>.json}. Read at the first render and
+ * again after F3+T: a change in Blockbench shows without restarting the game.
  */
 public final class CreatureClips {
     private static final Map<String, Map<String, AnimationDefinition>> CACHE = new ConcurrentHashMap<>();
 
-    /** A brancher sur {@code RegisterClientReloadListenersEvent} : oublie les clips lus. */
+    /** To plug into {@code RegisterClientReloadListenersEvent}: forgets the clips read. */
     public static final ResourceManagerReloadListener RELOAD = manager -> CACHE.clear();
 
     private CreatureClips() {
     }
 
-    /** Clip {@code animation.<creature>.<clip>} du .bbmodel, ou null s'il n'existe pas. */
+    /** Clip {@code animation.<creature>.<clip>} of the .bbmodel, or null if it does not exist. */
     @Nullable
     static AnimationDefinition get(String creature, String clip) {
         return CACHE.computeIfAbsent(creature, CreatureClips::load).get(clip);
     }
 
     /**
-     * Comme {@link KeyframeAnimations#animate}, mais les os sont trouves par {@code parts} : chez Minecraft, un os nomme
-     * « root » designe toujours la racine du modele, pas l'os « root » du .bbmodel.
+     * Like {@link KeyframeAnimations#animate}, but the bones are found through {@code parts}: in Minecraft, a bone named
+     * "root" always means the root of the model, not the "root" bone of the .bbmodel.
      */
     static void apply(AnimationDefinition clip, float ticks, float weight, Function<String, ModelPart> parts, Vector3f cache) {
         final float seconds = clip.looping() ? (Math.max(0, ticks) / 20f) % clip.lengthInSeconds() : Math.max(0, ticks) / 20f;

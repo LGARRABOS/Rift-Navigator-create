@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Note le centre des troncons envoyes par le serveur : une cinematique qui montre un lieu eloigne dessine autour de lui. */
+/** Records the centre of the chunks sent by the server: a cutscene showing a distant place draws around it. */
 @Mixin(ClientChunkCache.class)
 abstract class ClientChunkCacheMixin {
     @Inject(method = "updateViewCenter", at = @At("TAIL"), require = 0)

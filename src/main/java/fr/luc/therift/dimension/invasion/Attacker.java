@@ -33,15 +33,15 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Qui attaque le village, vague par vague. Les biomes captifs veulent s'etendre : ils prennent un quartier et y font pousser leur decor. Les cristaux
- * sont ceux de la Reine, qui n'est pas captive : elle ne prend rien, elle fait chasser les joueurs (choix de Luc, 29 decembre 2026).
+ * Who attacks the village, wave by wave. The captive biomes want to expand: they take a quarter and make their decor grow there. The crystals are
+ * those of the Queen, who is not captive: she takes nothing, she has the players hunted (Luc's choice, 29 December 2026).
  */
 public enum Attacker implements StringRepresentable {
     REEF(0xFFB45A, 0), FOREST(0xB48CFF, 1), CRYSTAL(0xFF6AD5, 3);
 
     public static final Codec<Attacker> CODEC = StringRepresentable.fromEnum(Attacker::values);
 
-    /** Un monstre et la facon dont il arrive : par la faille, ou deja pres du but parce qu'il ne marche pas. */
+    /** A monster and the way it arrives: through the rift, or already near the goal because it does not walk. */
     record Unit(Supplier<? extends EntityType<? extends Mob>> type, boolean walks) {
     }
 
@@ -52,9 +52,9 @@ public enum Attacker implements StringRepresentable {
 
     static final int WAVES = 3;
 
-    /** Sa couleur, vue de loin et sur les cartes. */
+    /** Its colour, seen from afar and on the maps. */
     public final int color;
-    /** Dernier donjon battu ({@link Defenders#progress}) pour lequel ses vagues sont reglees : au-dela, elles sont renforcees. */
+    /** Last dungeon beaten ({@link Defenders#progress}) for which its waves are tuned: beyond it, they are reinforced. */
     private final int suited;
 
     Attacker(int color, int suited) {
@@ -62,7 +62,7 @@ public enum Attacker implements StringRepresentable {
         this.suited = suited;
     }
 
-    /** Bruit de sa breche, et ce qui s'en echappe. */
+    /** Noise of its breach, and what escapes from it. */
     SoundEvent voice() {
         return switch (this) {
             case REEF -> SoundEvents.CORAL_BLOCK_BREAK;
@@ -79,12 +79,12 @@ public enum Attacker implements StringRepresentable {
         };
     }
 
-    /** Ses monstres cherchent les joueurs, et non un quartier : ni greffe, ni quartier pris. */
+    /** Its monsters seek the players, not a quarter: no graft, no captured quarter. */
     boolean hunts() {
         return this == CRYSTAL;
     }
 
-    /** Donjons battus en plus de ceux attendus face a lui. */
+    /** Dungeons beaten beyond those expected against it. */
     int excess(int progress) {
         return Math.max(0, progress - suited);
     }
@@ -94,7 +94,7 @@ public enum Attacker implements StringRepresentable {
         return name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** Qui attaque quand ces joueurs defendent : le premier biome dont l'un d'eux n'a pas battu le boss. Tous battus : la paix. */
+    /** Who attacks when these players defend: the first biome whose boss one of them has not beaten. All beaten: peace. */
     @Nullable
     static Attacker against(List<ServerPlayer> defenders) {
         if (defenders.isEmpty()) {
@@ -106,11 +106,11 @@ public enum Attacker implements StringRepresentable {
         if (defenders.stream().anyMatch(p -> !BiomeGaze.hasKey(p, GiantIslands.Kind.CRYSTAL))) {
             return FOREST;
         }
-        // la cle de l'abime viendra de la Reine battue
+        // the key to the abyss will come from the beaten Queen
         return defenders.stream().anyMatch(p -> !BiomeGaze.hasKey(p, GiantIslands.Kind.ABYSS)) ? CRYSTAL : null;
     }
 
-    /** Pour un seul defenseur ; le premier marcheur de chaque vague porte la greffe. */
+    /** For a single defender; the first walker of each wave carries the graft. */
     List<Unit> wave(int number) {
         return switch (this) {
             case REEF -> switch (number) {
@@ -135,17 +135,17 @@ public enum Attacker implements StringRepresentable {
         return this == REEF ? List.of(CRAB, CRAB, CRAB, JAR) : List.of(SENTINEL, LARVA, LARVA, BRAMBLE);
     }
 
-    /** Monstre que fait naitre la greffe d'un quartier pris : toujours un marcheur. */
+    /** Monster born from the graft of a captured quarter: always a walker. */
     Unit reinforcement(int number) {
         return this == REEF ? CRAB : number % 4 == 3 ? SENTINEL : LARVA;
     }
 
-    /** Il ne se deplace pas : il ne peut pas fuir. */
+    /** It does not move: it cannot flee. */
     boolean rooted(Mob mob) {
         return mob.getType() == JAR.type.get() || mob.getType() == BRAMBLE.type.get();
     }
 
-    /** Chef d'un quartier pris, qui protege la greffe : plus grand, deux fois plus solide, et entoure d'un trait que l'on voit de loin. */
+    /** Chief of a captured quarter, who protects the graft: larger, twice as sturdy, and outlined so that it is seen from afar. */
     void lead(Mob first) {
         if (first instanceof MossCrab crab) {
             crab.elder();
@@ -161,7 +161,7 @@ public enum Attacker implements StringRepresentable {
         return ResourceKey.create(Registries.LOOT_TABLE, TheRift.id("invasion/" + getSerializedName() + (freed ? "_freed" : "_repelled")));
     }
 
-    // ------------------------------------------------------------------ decor
+    // ------------------------------------------------------------------ scenery
 
     private static Set<Block> growths;
 
@@ -169,7 +169,7 @@ public enum Attacker implements StringRepresentable {
         return blocks[random.nextInt(blocks.length)].defaultBlockState();
     }
 
-    /** Sol ; {@code patch} de -1 a 1, continu : une matiere par tache, et non un melange au hasard. */
+    /** Ground; {@code patch} from -1 to 1, continuous: one material per patch, not a random mix. */
     BlockState ground(RandomSource random, double patch) {
         if (this == REEF) {
             return (patch > 0.6 ? ReefContent.ROSE_CORAL_BLOCK : patch < -0.65 ? BiomeContent.RIFT_MOSS_BLOCK : BiomeContent.GOLDEN_MOSS_BLOCK).get().defaultBlockState();
@@ -191,7 +191,7 @@ public enum Attacker implements StringRepresentable {
                 BiomeContent.RIFT_ASH_LAYER.get(), BiomeContent.RIFT_ASH_LAYER.get(), BiomeContent.ASH_MUSHROOM.get(), BiomeContent.DEAD_RIFT_BUSH.get());
     }
 
-    /** Ce bloc vient d'une occupation : a remplacer quand le quartier est rendu. */
+    /** This block comes from an occupation: to be replaced when the quarter is given back. */
     static boolean isGrowth(BlockState state) {
         if (growths == null) {
             growths = Set.of(BiomeContent.GOLDEN_MOSS_BLOCK.get(), BiomeContent.RIFT_MOSS_BLOCK.get(), BiomeContent.RIFT_ASH.get(), BiomeContent.MOSSY_RIFTSTONE.get(),

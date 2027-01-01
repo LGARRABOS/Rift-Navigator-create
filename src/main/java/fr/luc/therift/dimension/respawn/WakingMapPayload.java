@@ -8,15 +8,15 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Serveur vers client : pierres d'eveil connues du joueur dans son monde. {@code open} : ouvrir la carte, sinon seulement la mettre a jour. */
+/** Server to client: waking stones known to the player in their world. {@code open}: open the map, otherwise only update it. */
 public record WakingMapPayload(boolean open, List<Stone> stones) implements CustomPacketPayload {
     public static final Type<WakingMapPayload> TYPE = new Type<>(TheRift.id("waking_map"));
 
     /**
-     * @param name  nom donne par le joueur, vide sans nom
-     * @param owner nom de qui l'a posee, vide pour une pierre du jeu
-     * @param mine  posee par ce joueur
-     * @param home  il y reapparait
+     * @param name  name given by the player, empty without a name
+     * @param owner name of whoever placed it, empty for a stone of the game
+     * @param mine  placed by this player
+     * @param home  they respawn there
      */
     public record Stone(String key, BlockPos pos, String name, String owner, boolean mine, boolean home) {
         static final StreamCodec<ByteBuf, Stone> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Stone::key, BlockPos.STREAM_CODEC, Stone::pos,

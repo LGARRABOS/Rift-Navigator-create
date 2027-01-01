@@ -20,15 +20,15 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * Apparition des failles naturelles : tirage chaque seconde pour chaque joueur en survie ou aventure, une faille a la fois
- * par joueur, en surface et a ciel ouvert, dans des tronçons deja charges ({@link DimensionConfig}).
+ * Appearance of natural rifts: a draw every second for each player in survival or adventure, one rift at a time per
+ * player, on the surface and under open sky, in chunks already loaded ({@link DimensionConfig}).
  */
 public final class NaturalRifts {
     private static final int MIN_DISTANCE = 24;
     private static final int MAX_DISTANCE = 48;
     private static final int ATTEMPTS = 16;
 
-    /** Derniere faille ouverte pour chaque joueur. */
+    /** Last rift opened for each player. */
     private static final Map<UUID, NaturalRiftEntity> OPEN = new HashMap<>();
     private static String lastAttempt = "none";
 
@@ -52,7 +52,7 @@ public final class NaturalRifts {
         }
     }
 
-    /** Raison pour laquelle aucune faille ne peut s'ouvrir pour ce joueur, ou null. */
+    /** Reason why no rift can open for this player, or null. */
     @Nullable
     public static String refusal(ServerPlayer player) {
         final ServerLevel level = player.serverLevel();
@@ -82,7 +82,7 @@ public final class NaturalRifts {
         return end != null && end.getDragonFight() != null && end.getDragonFight().hasPreviouslyKilledDragon();
     }
 
-    /** Essaie d'ouvrir une faille pres du joueur, avec toutes les conditions. */
+    /** Tries to open a rift near the player, with all the conditions. */
     public static boolean attempt(ServerPlayer player) {
         String result = refusal(player);
         if (result == null) {

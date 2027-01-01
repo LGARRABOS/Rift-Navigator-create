@@ -25,20 +25,20 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Qui fait quoi, et ou. La journee d'un habitant se calcule : elle continue donc quand personne ne regarde. Son corps ({@link Resident}) n'existe que
- * pres d'un joueur, et apparait la ou il devrait etre.
+ * Who does what, and where. A resident's day is computed: so it goes on when nobody is watching. Their body ({@link Resident}) exists only near a
+ * player, and appears where they should be.
  */
 final class Residents {
     private static final double SEEN = 96, FORGOTTEN = 128;
     private static final int BUDGET = 700, ROTATE = 900;
 
-    /** @param bed on s'y couche ; {@code spot} est alors la case d'ou l'on y monte */
+    /** @param bed one lies down there; {@code spot} is then the cell from which one gets in */
     record Order(Activity activity, TownPlan.Spot spot, @Nullable BlockPos bed) {
     }
 
     private static final Map<String, Resident> LIVE = new HashMap<>();
     private static final Set<String> ARRIVING = new HashSet<>();
-    /** Places tranquilles du refuge, dans le dirigeable. */
+    /** Quiet places of the refuge, in the airship. */
     private static List<TownPlan.Spot> refuge = List.of();
     private static final ArrayDeque<Resident> SEEKERS = new ArrayDeque<>();
 
@@ -63,7 +63,7 @@ final class Residents {
         ARRIVING.add(id);
     }
 
-    /** Une recherche de chemin a la fois, pour toute la ville. */
+    /** One path search at a time, for the whole town. */
     static void seek(Resident resident) {
         if (!SEEKERS.contains(resident)) {
             SEEKERS.add(resident);
@@ -74,7 +74,7 @@ final class Residents {
         return List.copyOf(LIVE.values());
     }
 
-    // ------------------------------------------------------------------ la journee
+    // ------------------------------------------------------------------ the day
 
     static Activity activity(ServerLevel level, TownData data, TownData.Folk folk) {
         if (folk.healed > data.seconds) {
@@ -84,7 +84,7 @@ final class Residents {
         if (target != null) {
             return !Invasion.hunting() && target.id().equals(post(data, folk)) ? Activity.DEFEND : Activity.SHELTER;
         }
-        // chacun a son rythme : tout le monde ne se leve pas a la meme seconde
+        // each has their own pace: not everyone gets up at the same second
         final int late = Math.floorMod(folk.id.hashCode(), 400);
         final Activity now = Activity.at(Math.floorMod(RiftPulse.time(level) - late, RiftPulse.PERIOD));
         if (now == Activity.WORK && folk.job == Job.NONE && !folk.id.equals(Roster.CAPTAIN) || now == Activity.WORK && folk.job == Job.BUILD && data.yard == null) {
@@ -93,7 +93,7 @@ final class Residents {
         return now;
     }
 
-    /** Quartier que cet habitant defend. */
+    /** Quarter this resident defends. */
     @Nullable
     static String post(TownData data, TownData.Folk folk) {
         return folk.job.quarter != null ? folk.job.quarter : folk.job == Job.BUILD && data.yard != null ? data.yard.quarter : null;
@@ -125,7 +125,7 @@ final class Residents {
                 if (inn != null && Invasion.isFree(level, "inn")) {
                     spot = folk.job == Job.INN ? pick(inn.posts(), index) : pick(inn.eat(), index);
                 } else {
-                    // pas encore d'auberge : chacun mange pres de son travail
+                    // no inn yet: everyone eats near their work
                     spot = near(level, data, folk, index);
                     spot = spot == null ? pick(refuge, index) : spot;
                     spot = spot == null ? null : new TownPlan.Spot(spot.pos(), spot.facing(), "eat");
@@ -143,11 +143,11 @@ final class Residents {
                 final Roster.Person person = Roster.get(folk.id);
                 final boolean waits = Roster.chief(folk.id) && (index == 0 || person != null && person.gift().quarter != null && data.level(person.gift().quarter) == 0);
                 if (hall != null && index <= hall.council().size() && waits) {
-                    // Varga, et les chefs dont le quartier n'est pas encore ouvert, autour de la table
+                    // Varga, and the chiefs whose quarter is not open yet, around the table
                     spot = index == 0 ? hall.captain() : hall.council().get(index - 1);
                 } else if (!lived.isEmpty()) {
                     final int mix = Math.floorMod(folk.id.hashCode() * 31 + (int) (turn / 2) * 17, 1 << 20);
-                    // l'auberge attire
+                    // the inn attracts
                     final String where = lived.contains("inn") && mix % 2 == 0 ? "inn" : lived.get(mix / 2 % lived.size());
                     spot = pick(TownPlan.level(where, data.level(where)).stroll(), mix / 7);
                 }
@@ -170,7 +170,7 @@ final class Residents {
         return spot == null ? null : new Order(activity, spot, bed);
     }
 
-    /** Un coin de son quartier, ou de son chantier. */
+    /** A corner of their quarter, or of its construction. */
     @Nullable
     private static TownPlan.Spot near(ServerLevel level, TownData data, TownData.Folk folk, int index) {
         final String quarter = post(data, folk);
@@ -187,7 +187,7 @@ final class Residents {
         return body == null || body.isRemoved() ? null : body;
     }
 
-    /** La ou il est, ou la ou il serait si quelqu'un etait assez pres pour le voir. */
+    /** Where they are, or where they would be if someone were near enough to see them. */
     static BlockPos where(ServerLevel level, TownData data, TownData.Folk folk) {
         final Resident body = LIVE.get(folk.id);
         if (body != null && !body.isRemoved()) {
@@ -218,14 +218,14 @@ final class Residents {
         return spots.isEmpty() ? null : spots.get((int) Math.floorMod(index, (long) spots.size()));
     }
 
-    /** Un cercle autour du coeur attaque. */
+    /** A circle around the attacked core. */
     private static BlockPos around(ServerLevel level, BlockPos heart, int index) {
         final double angle = index * 2.4;
         final BlockPos wanted = heart.offset((int) Math.round(Math.cos(angle) * 4), 0, (int) Math.round(Math.sin(angle) * 4));
         return BlockPos.findClosestMatch(wanted, 3, 2, p -> Route.standable(level, p)).map(BlockPos::immutable).orElse(heart);
     }
 
-    // ------------------------------------------------------------------ les corps
+    // ------------------------------------------------------------------ the bodies
 
     static void tick(ServerLevel level, TownData data) {
         for (int left = BUDGET; left > 0 && !SEEKERS.isEmpty(); ) {
@@ -290,7 +290,10 @@ final class Residents {
         return false;
     }
 
-    /** Il revient par la route de l'aire : une case de chemin a une quarantaine de blocs, d'ou l'on vient a pied. */
+    /**
+     * They come back by the road from the landing area: a path cell about forty blocks away, from which one comes on
+     * foot.
+     */
     @Nullable
     private static BlockPos road(ServerLevel level, BlockPos goal) {
         final BlockPos home = refuge.isEmpty() ? goal : refuge.getFirst().pos();
@@ -306,7 +309,7 @@ final class Residents {
         return null;
     }
 
-    /** Places du refuge, cherchees a pied depuis le point de reveil. */
+    /** Places of the refuge, searched for on foot from the waking point. */
     private static void shelter(ServerLevel level) {
         if (!refuge.isEmpty() && level.getGameTime() % 1200 != 0) {
             return;
@@ -340,7 +343,7 @@ final class Residents {
                     wall = side;
                 }
             }
-            // le dos au mur, sans barrer un passage
+            // back to the wall, without blocking a passage
             if (wall != null && steps.get(pos) > 4 && !door(level, pos) && !door(level, pos.relative(wall.getOpposite())) && steps.containsKey(pos.relative(wall.getOpposite())) && out.stream().noneMatch(s -> s.pos().distManhattan(pos) < 2)) {
                 out.add(new TownPlan.Spot(pos, wall.getOpposite(), "idle"));
             }
@@ -351,12 +354,15 @@ final class Residents {
         refuge = List.copyOf(out);
     }
 
-    /** Une porte a cote : on ne s'installe pas devant. */
+    /** A door nearby: one does not settle in front of it. */
     private static boolean door(ServerLevel level, BlockPos pos) {
         return Direction.Plane.HORIZONTAL.stream().anyMatch(side -> level.getBlockState(pos.relative(side)).getBlock() instanceof net.minecraft.world.level.block.DoorBlock);
     }
 
-    /** Tete du lit et sens ou l'on s'y allonge ; {@code null} : plus de lit a cette place, ou un joueur y dort. */
+    /**
+     * Head of the bed and direction in which one lies there; {@code null}: no bed left at this place, or a player is
+     * sleeping in it.
+     */
     @Nullable
     static TownPlan.Spot pillow(ServerLevel level, BlockPos bed) {
         final BlockState state = level.getBlockState(bed);

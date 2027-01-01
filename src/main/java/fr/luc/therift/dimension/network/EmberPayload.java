@@ -7,9 +7,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Serveur vers client, plusieurs fois par seconde : ce joueur porte une braise du temple ({@code client/CarriedEmber}).
- *
- * @param life ce qui lui reste, sur 100
+ * Server to client, several times per second: this player carries an ember of the temple ({@code client/CarriedEmber}).
+ * @param life what is left of it, out of 100
  */
 public record EmberPayload(int player, int life) implements CustomPacketPayload {
     public static final Type<EmberPayload> TYPE = new Type<>(TheRift.id("ember"));

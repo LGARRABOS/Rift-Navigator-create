@@ -1,9 +1,9 @@
-"""Aperçu animé d'un .bbmodel tel que Blockbench le joue (textures intégrées, sol à Y 0).
+"""Animated preview of a .bbmodel as Blockbench plays it (embedded textures, ground at Y 0).
 
-    python3 bbgif.py <modele.bbmodel> <clip> <sortie.gif> [--bake] [--yaw 35] [--pitch 20] [--secs 2] [--title texte]
+    python3 bbgif.py <model.bbmodel> <clip> <output.gif> [--bake] [--yaw 35] [--pitch 20] [--secs 2] [--title text]
 
---bake : calcule d'abord la cinématique inverse (tools/blockbench_ik.py), comme l'export du jeu.
-Sert aux planches avant / après ; ne change aucun fichier.
+--bake: first computes the inverse kinematics (tools/blockbench_ik.py), like the game's export.
+Used for before / after sheets; changes no file.
 """
 import argparse
 import base64
@@ -28,7 +28,7 @@ FACES = {
     "down": (("x1", "y0", "z0"), (-1, 0, 0), (0, 0, 1), (0, -1, 0)),
 }
 BG = (24, 18, 38)
-CAP = 10  # au plus 10 x 10 cases par face (couleur moyenne)
+CAP = 10  # at most 10 x 10 cells per face (average colour)
 
 
 def textures(model):
@@ -42,7 +42,7 @@ def textures(model):
 
 
 def faces_of(model, rig, tex):
-    """Cases colorées de chaque cube, en coordonnées locales du cube : (os, matrice du cube, coins, couleur, normale)."""
+    """Coloured cells of each cube, in the cube's local coordinates: (bone, cube matrix, corners, colour, normal)."""
     cells = []
     for uid, bone in rig.cubes.items():
         e = rig.elements[uid]
@@ -100,7 +100,7 @@ def frame(rig, cells, mats, cam, view, size, extra_pts=()):
     W, H = size
     img = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(img)
-    # sol : quadrillage à Y 0
+    # ground: grid at Y 0
     for k in range(-96, 97, 8):
         for a, b in (((k, 0, -96), (k, 0, 96)), ((-96, 0, k), (96, 0, k))):
             pa = [(np.dot(p, right) - minx) * scale for p in (a, b)]

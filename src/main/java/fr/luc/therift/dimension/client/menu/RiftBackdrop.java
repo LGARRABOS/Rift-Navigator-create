@@ -20,14 +20,14 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * Decor de l'ecran titre : un dirigeable entre dans une grande faille, entre les iles (maquette validee par Luc, 27 decembre 2026). Le decor
- * est une pile d'images transparentes placees dans un cadre de 1920 x 1080, qui glissent avec la souris et flottent. La vitesse suit l'option
- * de Minecraft « Vitesse de defilement du panorama » : a zero, rien ne bouge.
+ * Scenery of the title screen: an airship enters a large rift, between the islands (mock-up approved by Luc, 27 December 2026). The scenery
+ * is a stack of transparent images placed in a 1920 x 1080 frame, sliding with the mouse and floating. The speed follows Minecraft's
+ * "Panorama Scroll Speed" option: at zero, nothing moves.
  */
 public final class RiftBackdrop {
     private static final float W = 1920, H = 1080, RX = 1330, RY = 470;
 
-    /** x, y, taille dans le cadre ; glissement avec la souris, flottement (pixels, secondes, decalage), balancement (degres). */
+    /** x, y, size in the frame; sliding with the mouse, floating (pixels, seconds, offset), swaying (degrees). */
     private record Sprite(ResourceLocation id, int x, int y, int w, int h, float slide, float bob, float period, float shift, float sway) {
         Sprite(String name, int x, int y, int w, int h, float slide, float bob, float period, float shift, float sway) {
             this(texture(name), x, y, w, h, slide, bob, period, shift, sway);
@@ -50,7 +50,7 @@ public final class RiftBackdrop {
             new Sprite("near_1", 732, 903, 1074, 267, 36, 0, 10, 0, 0),
             new Sprite("near_2", 1613, 946, 427, 224, 40, 0, 10, 0, 0)
     };
-    /** Etoiles sur une grille de 480 x 270 : x | y << 9. */
+    /** Stars on a 480 x 270 grid: x | y << 9. */
     private static final int[] STARS = {
             3951, 5954, 6302, 6953, 9304, 9955, 10606, 12957, 15959, 16610, 17261, 18260, 18911, 19612, 20611, 21913, 23613, 25566, 27266, 28568,
             29567, 30268, 31570, 31918, 32569, 33220, 33921, 36222, 37922, 39224, 40874, 42877, 43225, 43876, 44577, 45228, 46878, 47529, 50531, 51232,
@@ -61,7 +61,7 @@ public final class RiftBackdrop {
             129730, 130381, 131032, 133383, 134034, 134382, 135033, 135734, 136385, 138035
     };
     private static final ResourceLocation SKY = texture("sky"), RAYS = texture("rays"), HALO = texture("halo"), SHADE = texture("shade");
-    /** Faille : le vrai dessin du jeu, un peu de biais. Taille en blocs, taille d'un bloc a l'ecran, tour (radians), forme, couleur. */
+    /** Rift: the real in-game drawing, at a slight angle. Size in blocks, size of a block on screen, turn (radians), shape, colour. */
     private static final float RIFT_WIDE = 25, RIFT_HIGH = 58, RIFT_SCALE = 13.2f, RIFT_TURN = -0.42f;
     private static final int RIFT_SEED = 3, RIFT_COLOR = 0xB44CFF;
 
@@ -76,7 +76,7 @@ public final class RiftBackdrop {
         return TheRift.id("textures/gui/title/" + name + ".png");
     }
 
-    /** Heure du decor, en secondes. */
+    /** Clock of the scenery, in seconds. */
     static double time() {
         return time;
     }
@@ -96,11 +96,11 @@ public final class RiftBackdrop {
         paint(g, width, height, time, slideX, slideY);
     }
 
-    /** Dessine le decor a cette heure, la souris etant en (mx, my), de -1 a 1. */
+    /** Draws the scenery at this time, with the mouse at (mx, my), from -1 to 1. */
     static void paint(GuiGraphics g, int width, int height, double t, float mx, float my) {
         g.flush();
         final float s = Math.max(width / W, height / H);
-        // ecran plus etroit que 16:9 : on coupe surtout a gauche, pour garder la faille
+        // screen narrower than 16:9: it is mostly cut on the left, to keep the rift
         final float x0 = Mth.clamp(width * RX / W - RX * s, width - W * s, 0), y0 = (height - H * s) / 2;
         g.pose().pushPose();
         g.pose().translate(x0, y0, 0);
@@ -124,7 +124,8 @@ public final class RiftBackdrop {
             sprite(m, sprite, t, mx, my);
         }
         g.pose().popPose();
-        // assombrit a gauche et en bas pour lire les textes ; multiplie, car le shader jette ce qui est presque transparent
+        // darkens the left and the bottom so the texts can be read; multiplies, because the shader discards anything
+        // almost transparent
         RenderSystem.blendFunc(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.ZERO);
         quad(g.pose().last().pose(), SHADE, 0, 0, width, height, 0, 1);
         RenderSystem.defaultBlendFunc();
@@ -134,7 +135,7 @@ public final class RiftBackdrop {
         RenderSystem.disableBlend();
     }
 
-    /** Lumiere ajoutee, moins forte la ou c'est deja clair : fond + image x (1 - 0,8 fond), en deux passes. */
+    /** Added light, weaker where it is already light: background + image x (1 - 0.8 background), in two passes. */
     private static void glow(Matrix4f m, ResourceLocation id, float x, float y, float w, float h, float degrees, float light) {
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE);
         quad(m, id, x, y, w, h, degrees, light);
@@ -159,23 +160,23 @@ public final class RiftBackdrop {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
-    /** La faille du jeu, ouverte sur le monde normal et posee a plat. La souris deplace le regard : le paysage glisse dans l'ouverture. */
+    /** The game's rift, open onto the normal world and laid flat. The mouse moves the look: the landscape slides in the opening. */
     static void rift(GuiGraphics g, Matrix4f m, double t, float x, float y, float scale, float mx, float my) {
         final Vec3 normal = new Vec3(Mth.sin(RIFT_TURN), 0, Mth.cos(RIFT_TURN));
         final Vec3 eye = new Vec3(16 + mx * 12, 4 - my * 9, RIFT_HIGH * 1.5);
-        // epaisseur ecrasee, et derriere le reste de l'interface : la faille ecrit sa profondeur
+        // flattened thickness, and behind the rest of the interface: the rift writes its depth
         final Matrix4f place = new Matrix4f(m).translate(x, y, -40).scale(scale, -scale, 0.5f * scale / RIFT_SCALE);
         RiftMesh.draw(new RiftMesh.Look(RIFT_WIDE, RIFT_HIGH, RIFT_COLOR, normal, RIFT_SEED, 1, 0, false, (float) t, eye, true, true), place,
                 g.bufferSource(), Glow.TYPE);
         g.flush();
-        // etat attendu par la suite du decor
+        // state expected by the rest of the scenery
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
     }
 
-    /** Lueur des bords de la faille, en addition. */
+    /** Glow of the rift's edges, additive. */
     private static final class Glow extends RenderType {
         static final RenderType TYPE = create("therift_title_glow", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 4096, false, false,
                 CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setTransparencyState(LIGHTNING_TRANSPARENCY)
@@ -200,7 +201,7 @@ public final class RiftBackdrop {
         buffer.addVertex(m, x + size, y, 0).setColor(color);
     }
 
-    /** Image entiere, tournee autour de son milieu ; {@code light} multiplie sa couleur. */
+    /** Whole image, rotated around its middle; {@code light} multiplies its colour. */
     private static void quad(Matrix4f m, ResourceLocation id, float x, float y, float w, float h, float degrees, float light) {
         RenderSystem.setShaderTexture(0, id);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);

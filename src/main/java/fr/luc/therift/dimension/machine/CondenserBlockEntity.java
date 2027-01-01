@@ -20,26 +20,26 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Condensateur de faille : capte la faille ambiante dans The Rift et brule poussiere et cristaux pour un gros flux. En
- * panne ({@code broken}, celui de la colonie), il attend ses pieces ({@link #repair}).
+ * Rift condenser: captures the ambient rift in The Rift and burns dust and crystals for a large flow. When broken down
+ * ({@code broken}, the one of the colony), it awaits its parts ({@link #repair}).
  */
 public class CondenserBlockEntity extends MachineBlockEntity {
     private static final int CAPACITY = 8000;
-    /** Pieces d'une reparation. */
+    /** Parts of a repair. */
     private static final List<Repair> REPAIRS = List.of(new Repair(Items.IRON_INGOT, 4), new Repair(Items.COPPER_INGOT, 2),
             new Repair(null, 2));
 
     private record Repair(Item fixed, int count) {
-        /** Le cristal de faille n'est pas encore enregistre quand cette classe se charge. */
+        /** The rift crystal is not yet registered when this class loads. */
         Item item() {
             return fixed == null ? ItemContent.RIFT_CRYSTAL.get() : fixed;
         }
     }
 
-    /** Energie qui reste dans le combustible en train de bruler. */
+    /** Energy left in the fuel being burnt. */
     private int burning;
     private int burningTotal = 1;
-    /** Reste de flux ambiant, en 1/1200 de mUC (la config est en UC par minute). */
+    /** Remainder of ambient flow, in 1/1200 of a mCU (the config is in CU per minute). */
     private int ambientRest;
     private final int[] repaired = new int[REPAIRS.size()];
 
@@ -132,9 +132,9 @@ public class CondenserBlockEntity extends MachineBlockEntity {
         return index == 0 ? burning * 1000 / burningTotal : 0;
     }
 
-    // --- reparation --------------------------------------------------------------------------------------------------
+    // --- repair --------------------------------------------------------------------------------------------------
 
-    /** Depose dans la machine en panne ce que le joueur tient, si c'est une piece utile, et dit ce qui manque. */
+    /** Puts into the broken machine what the player holds, if it is a useful part, and says what is missing. */
     public void repair(Player player, ItemStack held) {
         for (int i = 0; i < repaired.length; i++) {
             final Repair part = REPAIRS.get(i);
@@ -167,7 +167,7 @@ public class CondenserBlockEntity extends MachineBlockEntity {
         }
     }
 
-    /** Assemblage en vaisseau : les pieces deja posees sont dans la copie, comme l'inventaire. */
+    /** Assembly into a ship: the parts already fitted are in the copy, like the inventory. */
     @Override
     public void clearContent() {
         super.clearContent();
@@ -190,7 +190,7 @@ public class CondenserBlockEntity extends MachineBlockEntity {
         tag.putInt("burning", burning);
         tag.putInt("burning_total", burningTotal);
         tag.putInt("ambient_rest", ambientRest);
-        // copie : le tag garderait sinon le tableau lui-meme, vide aussitot par clearContent pendant un assemblage
+        // copy: otherwise the tag would keep the array itself, emptied at once by clearContent during an assembly
         tag.putIntArray("repaired", repaired.clone());
     }
 

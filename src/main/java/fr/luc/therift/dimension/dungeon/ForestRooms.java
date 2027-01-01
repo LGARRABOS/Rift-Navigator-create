@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * Les vingt salles du donjon de la foret petrifiee, refaites a la demande de Luc (« trop simpliste ») : chacune a sa forme
- * (nef, rotonde, octogone, croix, grotte), son plafond, une grande scene au milieu et ses propres lumieres. Une scene est
- * dessinee dans un repere tourne vers un mur sans porte : {@code a} vers ce mur, {@code b} de cote, {@code h} en hauteur.
+ * The twenty rooms of the petrified forest dungeon, redone at Luc's request ("too simplistic"): each has its shape (nave,
+ * rotunda, octagon, cross, cave), its ceiling, a large scene in the middle and its own lights. A scene is drawn in
+ * coordinates turned towards a wall without a door: {@code a} towards that wall, {@code b} sideways, {@code h} in height.
  */
 final class ForestRooms {
     enum Room {
@@ -37,7 +37,7 @@ final class ForestRooms {
         BOX, NAVE, ROUND, OCTAGON, CROSS, CAVE
     }
 
-    /** Porte : milieu de la case de mur (x, z) et direction vers l'interieur. */
+    /** Door: middle of the wall cell (x, z) and direction towards the inside. */
     record Door(int x, int z, int dx, int dz) {
     }
 
@@ -66,7 +66,7 @@ final class ForestRooms {
         this.high = high;
         mx = (x0 + x1) / 2;
         mz = (z0 + z1) / 2;
-        // le mur du fond de la scene : sans porte, et si possible en face d'une porte
+        // the back wall of the scene: without a door, and if possible facing one
         int best = -1;
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             final int sx = dir.getStepX(), sz = dir.getStepZ();
@@ -90,7 +90,7 @@ final class ForestRooms {
         }
     }
 
-    // --- Enveloppe ---
+    // --- Shell ---
 
     private boolean inside(int x, int z) {
         if (x <= x0 || z <= z0 || x >= x1 || z >= z1) {
@@ -106,13 +106,13 @@ final class ForestRooms {
         };
     }
 
-    /** Hauteur libre sous le plafond. */
+    /** Free height under the ceiling. */
     private int ceiling(int x, int z) {
         final double u = (x - (x0 + x1) / 2.0) / ((x1 - x0) / 2.0), v = (z - (z0 + z1) / 2.0) / ((z1 - z0) / 2.0);
         final double side = Math.abs(fx != 0 ? v : u);
         final double h = switch (kind.form) {
             case BOX -> high;
-            // berceau dans l'axe de la scene
+            // barrel vault along the scene's axis
             case NAVE -> high * (0.5 + 0.5 * Math.sqrt(Math.max(0, 1 - side * side)));
             case ROUND, OCTAGON -> high * (0.52 + 0.48 * Math.sqrt(Math.max(0, 1 - Math.min(1, u * u + v * v))));
             case CROSS -> high * (0.55 + 0.45 * Math.sqrt(Math.max(0, 1 - Math.min(Math.abs(u), Math.abs(v)) * Math.min(Math.abs(u), Math.abs(v)) * 3.5)));
@@ -138,7 +138,7 @@ final class ForestRooms {
                 for (int k = 0; k <= high; k++) {
                     plan.set(x, y + k, z, k < c ? AIR : k > c ? d.slate : cave ? rubble() : d.tiles);
                 }
-                // nervures et caissons
+                // ribs and coffers
                 final int along = fx != 0 ? x - mx : z - mz;
                 final boolean rib = switch (kind.form) {
                     case NAVE -> Math.floorMod(along, 6) == 3;
@@ -152,7 +152,7 @@ final class ForestRooms {
                 }
             }
         }
-        // colonnes engagees au pied des nervures d'une nef
+        // engaged columns at the foot of a nave's ribs
         if (kind.form == Form.NAVE) {
             for (int a = -A + 1; a < A; a++) {
                 if (Math.floorMod((fx + fz) * a, 6) == 3) {
@@ -185,7 +185,7 @@ final class ForestRooms {
         };
     }
 
-    // --- Repere de la scene ---
+    // --- Scene coordinates ---
 
     private int wx(int a, int s) {
         return mx + fx * a - fz * s;
@@ -205,7 +205,7 @@ final class ForestRooms {
         }
     }
 
-    /** Pose meme dans le mur du fond. */
+    /** Places even into the back wall. */
     private void carve(int a, int s, int h, BlockState state) {
         final int x = wx(a, s), z = wz(a, s);
         if (x >= x0 && x <= x1 && z >= z0 && z <= z1) {
@@ -227,7 +227,7 @@ final class ForestRooms {
         return Direction.getNearest(fx, 0, fz);
     }
 
-    /** Axe du repere : dans le sens de la scene, ou de cote. */
+    /** Axis of the coordinates: along the scene, or sideways. */
     private Direction.Axis axisOf(boolean along) {
         return along == (fx != 0) ? Direction.Axis.X : Direction.Axis.Z;
     }
@@ -236,7 +236,7 @@ final class ForestRooms {
         return b("forest_dungeon_tile_stairs").setValue(StairBlock.FACING, up);
     }
 
-    /** Lampe pendue au plafond par une chaine. */
+    /** Lamp hung from the ceiling by a chain. */
     private void hang(int x, int z, int at, BlockState light) {
         if (!inside(x, z) || !plan.air(x, y + at, z)) {
             return;
@@ -267,7 +267,7 @@ final class ForestRooms {
         }
     }
 
-    // --- Lumiere : murs, lustres ; au moins 7 partout ou l'on marche ---
+    // --- Light: walls, chandeliers; at least 7 everywhere people walk ---
 
     private void lights() {
         final boolean cave = kind.form == Form.CAVE;
@@ -289,7 +289,7 @@ final class ForestRooms {
         }
     }
 
-    /** Passage degage de la porte vers le milieu, sur trois blocs. */
+    /** Clear passage from the door to the middle, three blocks wide. */
     private void lane(Door door) {
         for (int k = 0; k <= 4; k++) {
             for (int s = -1; s <= 1; s++) {
@@ -334,7 +334,7 @@ final class ForestRooms {
         }
     }
 
-    /** Salle du trone : estrade, trone geant et roi petrifie, entre deux files de colonnes. */
+    /** Throne room: platform, giant throne and petrified king, between two rows of columns. */
     private void hall() {
         for (int a = 4 - A; a <= A - 5; a += 4) {
             for (int s : new int[]{-B + 5, B - 5}) {
@@ -348,13 +348,13 @@ final class ForestRooms {
             put(A - 7, s, 0, stair(ahead()));
         }
         box(A - 4, -3, 1, A - 1, 3, 1, d.smooth);
-        // trone et haut dossier
+        // throne and high back
         box(A - 2, -2, 2, A - 1, 2, 3, d.chiseled);
         box(A - 1, -2, 4, A - 1, 2, 8, d.log);
         put(A - 1, -2, 9, d.crystal);
         put(A - 1, 2, 9, d.crystal);
         put(A - 1, 0, 9, b("magenta_crystal_block"));
-        // roi : jambes, buste, tete, epee
+        // king: legs, torso, head, sword
         for (int s : new int[]{-1, 1}) {
             put(A - 3, s, 2, d.smooth);
             put(A - 3, s, 3, d.smooth);
@@ -371,9 +371,9 @@ final class ForestRooms {
     }
 
     /**
-     * Mausolee du gisant ({@link DungeonTomb}) : la plus grande salle des cryptes (demande de Luc, 26 decembre 2026). La tombe est au milieu,
-     * sur une grille eclairee par-dessous, sous un dais a quatre piliers et un cristal suspendu ; un colosse la regarde de chaque bout.
-     * Le gisant et la grille ne changent pas de place : l'escalier de l'atelier oublie est dessous ({@link CryptArena}).
+     * Mausoleum of the effigy ({@link DungeonTomb}): the largest room of the crypts (asked by Luc, 26 December 2026). The tomb is in the
+     * middle, on a grating lit from below, under a canopy with four pillars and a hanging crystal; a colossus watches it from each end. The
+     * effigy and the grating do not move: the staircase of the forgotten workshop is underneath ({@link CryptArena}).
      */
     private void tombs() {
         disc(4.3, -2, d.lamp);
@@ -383,7 +383,7 @@ final class ForestRooms {
         put(2, 0, 2, d.smooth);
         put(-1, 0, 2, d.cluster);
         plan.tomb = new BlockPos(wx(0, 0), y + 1, wz(0, 0));
-        // dais : quatre piliers, un cadre de poutres, des lampes aux angles
+        // canopy: four pillars, a frame of beams, lamps at the corners
         for (int e : new int[]{-1, 1}) {
             for (int f : new int[]{-1, 1}) {
                 box(Math.min(5 * e, 6 * e), Math.min(5 * f, 6 * f), 0, Math.max(5 * e, 6 * e), Math.max(5 * f, 6 * f), 0, d.chiseled);
@@ -396,7 +396,7 @@ final class ForestRooms {
             box(6 * e, -6, 10, 6 * e, 6, 10, d.tiles);
             box(-6, 6 * e, 10, 6, 6 * e, 10, d.tiles);
         }
-        // cristal suspendu au-dessus du gisant : on le voit des deux portes
+        // crystal hanging above the effigy: visible from both doors
         for (int h = 6; h <= 14; h++) {
             final int r = h < 9 ? (h - 5) / 2 + (h == 8 ? 1 : 0) : (14 - h + 1) / 2;
             for (int a = -r; a <= r; a++) {
@@ -411,7 +411,7 @@ final class ForestRooms {
             put(0, 0, h, Blocks.CHAIN.defaultBlockState());
         }
         for (int e : new int[]{-1, 1}) {
-            // de chaque porte a la tombe : allee dans l'axe, linteau entre les deux colonnes de l'entree
+            // from each door to the tomb: aisle on the axis, lintel between the two columns of the entrance
             for (int s = 5; s < B; s++) {
                 box(-2, e * s, -1, 2, e * s, -1, d.smooth);
                 put(-3, e * s, -1, s % 3 == 0 ? d.lamp : d.tiles);
@@ -420,14 +420,14 @@ final class ForestRooms {
             box(-3, e * (B - 1), 6, 3, e * (B - 1), 7, d.smooth);
             box(-1, e * (B - 1), 6, 1, e * (B - 1), 6, d.chiseled);
             put(0, e * (B - 1), 6, d.lamp);
-            // allee eclairee, de la tombe au colosse
+            // lit aisle, from the tomb to the colossus
             for (int a = 8; a <= 16; a++) {
                 box(e * a, -2, -1, e * a, 2, -1, d.smooth);
                 put(e * a, -3, -1, a % 4 == 0 ? d.lamp : d.tiles);
                 put(e * a, 3, -1, a % 4 == 0 ? d.lamp : d.tiles);
             }
             colossus(e);
-            // sarcophages le long des murs
+            // sarcophagi along the walls
             for (int a = 6; a <= 18; a++) {
                 for (int s : new int[]{-9, -8, 8, 9}) {
                     if (a % 4 != 1) {
@@ -436,7 +436,7 @@ final class ForestRooms {
                     }
                 }
             }
-            // niches a ossements entre les colonnes, lampes de part et d'autre du colosse
+            // bone niches between the columns, lamps on both sides of the colossus
             for (int a = 5; a < A; a++) {
                 for (int s : new int[]{-B, B}) {
                     if (a % 6 != 3 && a % 2 == 0) {
@@ -454,13 +454,13 @@ final class ForestRooms {
         }
     }
 
-    /** Gardien de pierre de seize blocs, les mains sur son epee, tourne vers la tombe ; {@code e} : le bout de la salle. */
+    /** Stone guardian sixteen blocks high, hands on its sword, turned towards the tomb; {@code e}: the end of the room. */
     private void colossus(int e) {
         final BlockState stone = d.smooth;
         final int back = 22;
         side(e, 17, back, -5, 5, 0, 0, d.tiles);
         side(e, 18, back, -4, 4, 1, 1, d.smooth);
-        // epee plantee devant lui
+        // sword planted in front of him
         side(e, 18, 18, 0, 0, 2, 7, d.pillar);
         side(e, 18, 18, -1, 1, 8, 8, d.chiseled);
         put(e * 18, 0, 9, d.crystal);
@@ -470,7 +470,7 @@ final class ForestRooms {
             side(e, 19, 19, Math.min(2 * f, 4 * f), Math.max(2 * f, 4 * f), 8, 8, stone);
             side(e, 18, 18, 2 * f, 2 * f, 8, 8, stone);
             put(e * 20, 4 * f, 13, d.cluster);
-            // ramure du gardien
+            // antlers of the guardian
             put(e * 20, 2 * f, 15, d.bone);
             put(e * 20, 3 * f, 16, d.bone);
             put(e * 20, 3 * f, 15, d.bone);
@@ -488,7 +488,7 @@ final class ForestRooms {
         box(e > 0 ? a0 : -a1, s0, h0, e > 0 ? a1 : -a0, s1, h1, state);
     }
 
-    /** Rotonde : colosse de huit blocs au milieu, douze bustes autour. */
+    /** Rotunda: eight-block colossus in the middle, twelve busts around. */
     private void statues() {
         disc(3.4, 0, d.smooth);
         disc(2.4, 1, d.chiseled);
@@ -517,7 +517,7 @@ final class ForestRooms {
         }
     }
 
-    /** Jardin mort : ile ronde, douve, quatre ponts, arbre blanc a fruits de cristal. */
+    /** Dead garden: round island, moat, four bridges, white tree with crystal fruit. */
     private void garden() {
         for (int x = mx - 7; x <= mx + 7; x++) {
             for (int z = mz - 7; z <= mz + 7; z++) {
@@ -552,7 +552,7 @@ final class ForestRooms {
         }
     }
 
-    /** Crane geant aux yeux de cristal, murs tapisses d'os. */
+    /** Giant skull with crystal eyes, walls lined with bones. */
     private void ossuary() {
         for (int x = x0 + 1; x < x1; x++) {
             for (int z = z0 + 1; z < z1; z++) {
@@ -590,7 +590,7 @@ final class ForestRooms {
         }
     }
 
-    /** Chapelle : rosace de cristal au fond, autel, bancs de part et d'autre de l'allee. */
+    /** Chapel: crystal rose window at the back, altar, pews on both sides of the aisle. */
     private void chapel() {
         for (int s = -4; s <= 4; s++) {
             for (int h = 3; h <= 11; h++) {
@@ -623,7 +623,7 @@ final class ForestRooms {
         }
     }
 
-    /** Voute effondree : colline de gravats jusqu'a un puits de cristaux, colonnes brisees. */
+    /** Collapsed vault: hill of rubble up to a shaft of crystals, broken columns. */
     private void collapse() {
         for (int x = x0 + 1; x < x1; x++) {
             for (int z = z0 + 1; z < z1; z++) {
@@ -647,7 +647,7 @@ final class ForestRooms {
                 }
             }
         }
-        // deux colonnes couchees dans la pente
+        // two columns lying on the slope
         for (int s : new int[]{-5, 5}) {
             for (int a = -5; a <= 4; a++) {
                 final int h = Math.max(0, 1 + (a + 5) / 4);
@@ -659,7 +659,7 @@ final class ForestRooms {
         }
     }
 
-    /** Gouffre inonde : ilot suspendu a quatre chaines, passerelles rompues. */
+    /** Flooded chasm: islet hung from four chains, broken footbridges. */
     private void pit() {
         for (int x = x0 + 4; x <= x1 - 4; x++) {
             for (int z = z0 + 4; z <= z1 - 4; z++) {
@@ -672,7 +672,7 @@ final class ForestRooms {
                 d.fill(x, y - 3, z, x, y - 1, z, AIR);
             }
         }
-        // sortie : gradins depuis l'eau, dans un coin
+        // way out: tiers from the water, in a corner
         for (int k = 0; k < 5; k++) {
             d.fill(x0 + 5 + k, y - 5, z0 + 7, x0 + 5 + k, y - 1 - k, z0 + 9, d.cobble);
         }
@@ -707,7 +707,7 @@ final class ForestRooms {
         }
     }
 
-    /** Mine : portiques de bois, veines a l'air, chevalement et cage au-dessus du puits de travail ; des filons pour apres la victoire. */
+    /** Mine: timber frames, exposed veins, headframe and cage above the working shaft; veins for after the victory. */
     private void mine() {
         for (int a = -A + 4; a <= A - 4; a += 5) {
             for (int s : new int[]{-5, 5}) {
@@ -724,7 +724,7 @@ final class ForestRooms {
                 }
             }
         }
-        // chevalement
+        // headframe
         for (int a : new int[]{-2, 2}) {
             for (int s : new int[]{-2, 2}) {
                 box(a, s, 0, a, s, 6, d.fence);
@@ -744,15 +744,15 @@ final class ForestRooms {
         }
     }
 
-    /** Filons de la mine, les plus precieux d'abord : si les portes prennent de la place, ce sont les derniers qui manquent. */
+    /** Veins of the mine, the most precious first: if the doors take up room, it is the last ones that are missing. */
     private static final String[] VEINS = {"rift_lapis_ore", "rift_gold_ore", "rich_rift_ore", "rift_iron_ore", "rift_redstone_ore", "rift_zinc_ore",
             "rift_copper_ore", "ember_crystal_ore"};
 
-    /** De vrais filons, qui affleurent aux parois et s'enfoncent de six blocs ; ils ne se minent qu'apres le match retour contre le gardien. */
+    /** Real veins, showing on the walls and going six blocks deep; they can only be mined after the rematch against the guardian. */
     private void veins(List<Door> doors) {
         int n = 0;
         for (int i = 0; i < 12 && n < VEINS.length; i++) {
-            // d'un cote puis de l'autre, pour que les filons precieux ne soient pas tous ensemble
+            // on one side then the other, so that the precious veins are not all together
             final double t = Math.toRadians(15 + 30 * (i * 5 % 12)), dx = Math.cos(t), dz = Math.sin(t);
             double r = 3;
             while (inside((int) Math.round(mx + dx * r), (int) Math.round(mz + dz * r))) {
@@ -783,7 +783,7 @@ final class ForestRooms {
         }
     }
 
-    /** Dernier camp des gardiens : feu, trois tentes, guet perche. */
+    /** Last camp of the guardians: fire, three tents, raised lookout. */
     private void camp() {
         disc(2.2, -1, d.cobble);
         ring(2.2, 0, d.brickSlab, 1);
@@ -804,7 +804,7 @@ final class ForestRooms {
         }
         barrel(3, 3);
         barrel(-A + 5, -B + 5);
-        // guet
+        // lookout
         final int a = -A + 6, s = -B + 7;
         for (int i : new int[]{0, 3}) {
             for (int j : new int[]{0, 3}) {
@@ -823,7 +823,7 @@ final class ForestRooms {
         }
     }
 
-    /** Bois de champignons geants au bord d'une mare. */
+    /** Wood of giant mushrooms beside a pond. */
     private void mushrooms() {
         for (int x = x0 + 1; x < x1; x++) {
             for (int z = z0 + 1; z < z1; z++) {
@@ -856,7 +856,7 @@ final class ForestRooms {
         }
     }
 
-    /** Noeud de racines : huit racines descendent du plafond et se nouent autour d'un coeur de cristal. */
+    /** Root knot: eight roots come down from the ceiling and knot around a crystal heart. */
     private void roots() {
         for (int i = 0; i < 8; i++) {
             final double t0 = i * Math.PI / 4 + d.phase, far = Math.min(A, B) - 2;
@@ -866,7 +866,7 @@ final class ForestRooms {
                 if (!inside(x, z)) {
                     continue;
                 }
-                // arche : part du sol pres du mur, monte, retombe sur le noeud
+                // arch: starts from the floor near the wall, rises, falls back on the knot
                 final int h = (int) Math.round(1 + 6.5 * Math.sin(Math.PI * Math.min(1, t * 1.15)));
                 for (int k = 0; k <= 1; k++) {
                     plan.set(x, y + Math.min(h + k, ceiling(x, z)), z, d.log);
@@ -890,7 +890,7 @@ final class ForestRooms {
         }
     }
 
-    /** Bibliotheque a deux niveaux : galerie sur trois cotes, escalier, sphere celeste au milieu. */
+    /** Two-level library: gallery on three sides, staircase, celestial sphere in the middle. */
     private void books() {
         for (int a = -A + 1; a < A; a++) {
             for (int s = -B + 1; s < B; s++) {
@@ -913,7 +913,7 @@ final class ForestRooms {
                 }
             }
         }
-        // escalier vers la galerie, contre un flanc
+        // staircase to the gallery, against one side
         for (int k = 0; k < 6; k++) {
             for (int w = 0; w < 2; w++) {
                 final int s = B - 6 - w;
@@ -927,7 +927,7 @@ final class ForestRooms {
             put(A - 4, B - 6 - w, 6, AIR);
             box(A - 5, B - 6 - w, 0, A - 5, B - 6 - w, 4, d.bone);
         }
-        // au milieu, la table d'enchantement dans son alcove de livres ; elle dort tant que le gardien vit
+        // in the middle, the enchanting table in its alcove of books; it sleeps as long as the guardian lives
         disc(3.2, 0, d.smooth);
         put(-3, 0, 0, stair(ahead()));
         for (int s = -2; s <= 2; s++) {
@@ -939,7 +939,7 @@ final class ForestRooms {
         }
         put(0, 0, 1, Blocks.ENCHANTING_TABLE.defaultBlockState());
         plan.library = new BlockPos(wx(0, 0), y + 1, wz(0, 0));
-        // sphere armillaire suspendue au-dessus
+        // armillary sphere hanging above
         for (int i = 0; i < 24; i++) {
             final double t = i * Math.PI / 12;
             final int p = (int) Math.round(2.6 * Math.cos(t)), q = (int) Math.round(2.6 * Math.sin(t));
@@ -949,7 +949,7 @@ final class ForestRooms {
         put(0, 0, 8, d.crystalLight());
     }
 
-    /** Bains : bassin a gradins, fontaine et gardienne de pierre, piliers dans l'eau. */
+    /** Baths: tiered pool, fountain and stone guardian, pillars in the water. */
     private void pool() {
         for (int x = x0 + 2; x < x1 - 1; x++) {
             for (int z = z0 + 2; z < z1 - 1; z++) {
@@ -987,7 +987,7 @@ final class ForestRooms {
         }
     }
 
-    /** Scriptorium : grande carte murale en mosaique, pupitres et bougies. */
+    /** Scriptorium: large mosaic wall map, desks and candles. */
     private void scriptorium() {
         for (int s = -B + 3; s <= B - 3; s++) {
             for (int h = 1; h <= 7; h++) {
@@ -1014,7 +1014,7 @@ final class ForestRooms {
         }
     }
 
-    /** Labyrinthe de rayonnages bas, tour de livres effondree au milieu. */
+    /** Maze of low shelves, tower of books collapsed in the middle. */
     private void labyrinth() {
         for (int x = x0 + 4; x <= x1 - 4; x++) {
             for (int z = z0 + 4; z <= z1 - 4; z++) {
@@ -1043,7 +1043,7 @@ final class ForestRooms {
         put(3, 0, 7, d.crystalLight());
     }
 
-    /** Cachots sur deux etages, coursives, cage suspendue au-dessus de la cour. */
+    /** Cells on two floors, walkways, cage hanging above the yard. */
     private void cells() {
         final BlockState bars = Blocks.IRON_BARS.defaultBlockState();
         for (int side : new int[]{-1, 1}) {
@@ -1058,7 +1058,7 @@ final class ForestRooms {
                         }
                     }
                     if (!partition) {
-                        // une grille sur cinq est arrachee
+                        // one grate in five is torn off
                         final boolean gap = Math.floorMod(a, 5) == 2 && Math.floorMod(a / 5 + side, 2) == 0;
                         for (int h = 0; h < 4; h++) {
                             put(a, side * (B - 4), h0 + h, gap && h < 3 ? AIR : bars);
@@ -1068,7 +1068,7 @@ final class ForestRooms {
                         }
                     }
                 }
-                // coursive et garde-corps
+                // walkway and railing
                 put(a, side * (B - 5), 4, top(d.tileSlab));
                 put(a, side * (B - 6), 4, top(d.tileSlab));
                 put(a, side * (B - 6), 5, bars);
@@ -1078,7 +1078,7 @@ final class ForestRooms {
                 }
             }
         }
-        // escalier vers une coursive
+        // staircase to a walkway
         for (int k = 0; k < 5; k++) {
             final int a = A - 7 + k, s = B - 7;
             box(a, s, 0, a, s, k - 1, d.bricks);
@@ -1104,7 +1104,7 @@ final class ForestRooms {
         disc(1.6, -2, d.lamp);
     }
 
-    /** Atelier : grande roue dentee brisee contre le mur, bras de grue, etablis. */
+    /** Workshop: large broken cogwheel against the wall, crane arm, workbenches. */
     private void workshop() {
         for (int s = -6; s <= 6; s++) {
             for (int h = 0; h <= 11; h++) {
@@ -1123,7 +1123,7 @@ final class ForestRooms {
                 }
             }
         }
-        // grue
+        // crane
         box(-3, -B + 4, 0, -3, -B + 4, 6, axis(b("mist_log"), Direction.Axis.Y));
         for (int s = -B + 4; s <= 2; s++) {
             put(-3, s, 6, axis(b("mist_log"), axisOf(false)));
@@ -1147,7 +1147,7 @@ final class ForestRooms {
         }
     }
 
-    /** Salle d'armes : cercle de combat en contrebas, mannequins, rateliers. */
+    /** Armoury: sunken fighting circle, dummies, weapon racks. */
     private void guard() {
         final double r = Math.min(A, B) - 4;
         disc(r, -1, d.tileSlab);
@@ -1179,7 +1179,7 @@ final class ForestRooms {
         }
     }
 
-    /** Forge : fourneau-tour dont la cheminee perce la voute, rigoles de braise, enclumes. */
+    /** Forge: tower furnace whose chimney pierces the vault, ember channels, anvils. */
     private void forge() {
         for (int h = 0; h <= high; h++) {
             final double r = h < 5 ? 3.6 : 3.6 - (h - 4) * 0.45;
@@ -1194,7 +1194,7 @@ final class ForestRooms {
                 }
             }
         }
-        // quatre gueules rougeoyantes et leurs rigoles
+        // four glowing mouths and their channels
         for (int i = 0; i < 4; i++) {
             final int da = i == 0 ? 1 : i == 1 ? -1 : 0, ds = i == 2 ? 1 : i == 3 ? -1 : 0;
             for (int k = 2; k <= 3; k++) {

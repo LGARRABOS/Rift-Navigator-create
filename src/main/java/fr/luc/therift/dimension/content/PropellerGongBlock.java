@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Gong taille dans une helice, pendu au bloc ou au cordage du dessus : il sonne au clic droit et quand un projectile le touche. */
+/** Gong cut from a propeller, hung from the block or rope above: it rings on right click and when a projectile hits it. */
 public class PropellerGongBlock extends FurnitureBlock {
     public PropellerGongBlock(Properties properties) {
         super(properties, Block.box(0, 0, 6, 16, 16, 10));

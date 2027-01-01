@@ -21,20 +21,26 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 
 /**
- * Distant Horizons (facultatif, client seulement) : son terrain lointain a son propre brouillard, regle en part de sa distance d'affichage.
- * Quand le mod epaissit le sien (nuit, tempete, regard, biome, voix), le lointain prend le meme, puis n'est plus montre du tout : sans cela,
- * il resterait en silhouettes unies sur le ciel, qui est dessine sans brouillard. Rien d'autre ne doit nommer cette classe.
+ * Distant Horizons (optional, client only): its distant terrain has its own fog, set as a share of its render distance. When the mod
+ * thickens its own (night, storm, gaze, biome, voice), the distance takes the same one, then is no longer shown at all: otherwise it would
+ * remain as flat silhouettes against the sky, which is drawn without fog. Nothing else may name this class.
  */
 public final class DimensionDistantHorizons {
-    /** Son brouillard (exponentiel au carre, densite 2,5) etire pour suivre au plus pres celui de Minecraft entre les memes distances. */
+    /** Its fog (exponential squared, density 2.5) stretched to follow Minecraft's as closely as possible between the same distances. */
     private static final float STRETCH = 1.3f, DENSITY = 2.5f;
-    /** Terrain de Minecraft complet jusqu'a cette part de sa distance d'affichage : rien a boucher ; plus petite valeur que le mod accepte. */
+    /** Minecraft's terrain complete up to this share of its render distance: nothing to fill; smallest value the mod accepts. */
     private static final float FULL = 0.85f, NEAREST = 0.05f;
-    /** Brouillard du lointain coupe par le joueur dans ses reglages : remis le temps de l'effet. */
+    /** Distance fog turned off by the player in their settings: put back for the duration of the effect. */
     private static boolean forced;
-    /** Distance d'ou commence son terrain, en part de la distance d'affichage de Minecraft, changee le temps d'une cinematique ; -1 : son reglage. */
+    /**
+     * Distance at which its terrain starts, as a share of Minecraft's render distance, changed for the duration of a cinematic; -1: its own
+     * setting.
+     */
     private static float from = -1f;
-    /** Fondu du vrai terrain vers le sien coupe le temps d'une cinematique ({@link #solid}) ; impossible avec cette version du mod. */
+    /**
+     * Fade from the real terrain to its own turned off for the duration of a cinematic ({@link #solid}); impossible with this
+     * version of the mod.
+     */
     private static boolean solid, stuck;
 
     private DimensionDistantHorizons() {
@@ -47,7 +53,7 @@ public final class DimensionDistantHorizons {
         SteadyFog.farTerrain = DimensionDistantHorizons::range;
     }
 
-    /** Distance d'affichage du lointain, en blocs ; 0 s'il n'est pas dessine. */
+    /** Render distance of the distant terrain, in blocks; 0 if it is not drawn. */
     private static float range() {
         if (DhApi.Delayed.configs == null) {
             return 0f;
@@ -57,8 +63,8 @@ public final class DimensionDistantHorizons {
     }
 
     /**
-     * Il laisse vide autour de la camera, ou il compte sur les troncons de Minecraft. Pendant une cinematique, tant qu'il en manque pres de la
-     * camera, son terrain commence la ou ils s'arretent : jamais de trou.
+     * It leaves the area around the camera empty, where it relies on Minecraft's chunks. During a cinematic, as long as some are missing near
+     * the camera, its terrain starts where they stop: never a hole.
      */
     private static void fill() {
         if (DhApi.Delayed.configs == null) {
@@ -80,9 +86,9 @@ public final class DimensionDistantHorizons {
     }
 
     /**
-     * Il remplace peu a peu le vrai terrain par le sien, a partir d'une distance qui depend de la precedente et de la vitesse de la camera : au
-     * plus pres, tout disparaissait a 30 blocs. Pendant une cinematique, le vrai terrain reste entier et le sien ne se voit que la ou il en
-     * manque. Ces deux reglages ne sont pas dans son API : sans eux, tout le reste marche encore.
+     * It gradually replaces the real terrain with its own, from a distance that depends on the previous one and on the camera's speed: at the
+     * closest, everything vanished at 30 blocks. During a cinematic, the real terrain stays whole and its own only shows where some is missing.
+     * These two settings are not in its API: without them, everything else still works.
      */
     private static void solid() {
         final boolean wanted = SceneCamera.recent();
@@ -111,7 +117,10 @@ public final class DimensionDistantHorizons {
         }
     }
 
-    /** Il efface lui-meme ce reglage au debut de chaque image, apres nous (sa liste de dimensions ignorees) : on le remet avant le dessin. */
+    /**
+     * It erases this setting itself at the start of each frame, after us (its list of ignored dimensions): it is put back before the
+     * drawing.
+     */
     public static final class Pass extends DhApiBeforeRenderPassEvent {
         @Override
         public void beforeRender(DhApiEventParam<DhApiRenderParam> event) {

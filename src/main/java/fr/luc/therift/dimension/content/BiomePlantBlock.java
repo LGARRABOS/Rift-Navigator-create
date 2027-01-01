@@ -14,8 +14,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Plante des biomes de The Rift (fleurs, herbe doree, buisson mort, fougere, bulbe, champignon de cendre, pousses de
- * cristal) : posee sur les sols des biomes (tag {@code therift:biome_soil}, qui contient {@code therift:rift_soil}).
+ * Plant of The Rift's biomes (flowers, golden grass, dead bush, fern, bulb, ash mushroom, crystal sprouts): placed on
+ * the biomes' soils (tag {@code therift:biome_soil}, which contains {@code therift:rift_soil}).
  */
 public class BiomePlantBlock extends BushBlock {
     public static final TagKey<Block> BIOME_SOIL = TagKey.create(Registries.BLOCK, TheRift.id("biome_soil"));

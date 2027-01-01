@@ -1,10 +1,10 @@
-// Mise a jour du temple dans les mondes deja explores : node tools/temple_update.js <tuiles d'avant 1> [<tuiles d'avant 2> ...]
-// A lancer apres make_island.js, avec les anciennes tuiles de l'ile (une version par dossier ; extraites de git). Ecrit
-// data/therift/temple/update.bin.gz : les cases qui changent et, pour chacune, les blocs qu'elle pouvait avoir avant. /rift temple build
-// ne remplace que ces blocs-la : ce qu'un joueur a pose reste.
-// Plus simple, sans les anciennes tuiles : node tools/temple_update.js --suite <tuiles du dernier commit>. Repart du update.bin.gz en place
-// (celui du meme commit) et lui ajoute cette version-la.
-// Format : u32 taille de l'entete, entete JSON {size, versions, blocks}, un bit par case (y, z, x), puis par case un octet par version.
+// Update of the temple in worlds already explored: node tools/temple_update.js <earlier tiles 1> [<earlier tiles 2> ...]
+// To be run after make_island.js, with the island's old tiles (one version per folder; extracted from git). Writes
+// data/therift/temple/update.bin.gz: the cells that change and, for each one, the blocks it could have had before. /rift temple build
+// replaces only those blocks: what a player has placed stays.
+// Simpler, without the old tiles: node tools/temple_update.js --suite <tiles of the last commit>. Starts from the update.bin.gz in place
+// (the one of the same commit) and adds that version to it.
+// Format: u32 size of the header, JSON header {size, versions, blocks}, one bit per cell (y, z, x), then per cell one byte per version.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const ROOT = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift');
@@ -53,7 +53,9 @@ function island(dir) {
     return a;
 }
 
-/** Versions deja dans update.bin.gz : hors de ses cases, elles valent la derniere. Rend, par version, le bloc de chaque case. */
+/**
+ * Versions already in update.bin.gz: outside its cells, they equal the last one. Returns, per version, the block of each cell.
+ */
 function suite(last) {
     const b = zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'temple', 'update.bin.gz'))), h = b.readUInt32BE(0);
     const o = JSON.parse(b.toString('utf8', 4, 4 + h)), id = o.blocks.map((n) => { if (!index.has(n)) { index.set(n, blocks.length); blocks.push(n); } return index.get(n); });
@@ -67,7 +69,7 @@ if (!old.length || versions > 255) throw new Error('versions ' + versions + ', b
 const bits = Buffer.alloc(N + 7 >> 3), cells = [];
 for (let i = 0; i < N; i++) if (before.were.has(i) || old.some((a) => a[i] !== now[i])) { bits[i >> 3] |= 1 << (i & 7); cells.push(i); }
 const were = Buffer.alloc(cells.length * versions);
-// seuls comptent les blocs d'avant : ceux de l'ile d'aujourd'hui n'ont pas de numero (un octet, donc 256 au plus)
+// only the earlier blocks count: those of today's island have no number (one byte, so 256 at most)
 const named = [], number = new Map(), short = (id) => { let n = number.get(id); if (n === undefined) { number.set(id, n = named.length); named.push(blocks[id]); if (n > 255) throw new Error('plus de 256 blocs differents'); } return n; };
 short(0);
 cells.forEach((i, k) => {

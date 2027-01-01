@@ -8,7 +8,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
-/** Teintes des bornes : 0 le fanion, 1 le cristal. */
+/** Tints of the posts: 0 the pennant, 1 the crystal. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class DistrictColors {
     private DistrictColors() {
@@ -17,7 +17,7 @@ public final class DistrictColors {
     @SubscribeEvent
     public static void blocks(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, layer) -> layer < 0 || pos == null ? 0xFFFFFF : Districts.colorNear(pos, layer == 1), QuarterContent.POST.get());
-        // filet du socle : couleur du quartier, eteint quand le service ne rend rien
+        // line of the base: colour of the quarter, off when the service gives nothing
         event.register((state, level, pos, layer) -> {
             if (layer < 0 || pos == null) {
                 return 0xFFFFFF;

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Poulie a tuyau de Create : elle ne remplit pas un donjon. */
+/** Create hose pulley: it does not fill a dungeon. */
 @Pseudo
 @Mixin(targets = "com.simibubi.create.content.fluids.transfer.FluidFillingBehaviour")
 abstract class CreateHosePulleyMixin {

@@ -13,12 +13,12 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Rien n'est sauvegarde : chez chaque joueur, la pierre s'ouvre si c'est la sienne et se referme sinon. */
+/** Nothing is saved: for each player, the stone opens if it is theirs and closes otherwise. */
 public final class WakingStoneBlockEntity extends BlockEntity {
-    /** Duree du clip « wake ». */
+    /** Length of the "wake" clip. */
     public static final int WAKE_TICKS = 40;
 
-    /** Client : la pierre du joueur, recue du serveur. */
+    /** Client: the player's stone, received from the server. */
     private static Optional<GlobalPos> mine = Optional.empty();
 
     private int open = -1, last, idle;
@@ -36,7 +36,7 @@ public final class WakingStoneBlockEntity extends BlockEntity {
                 && mine.get().dimension().equals(level.dimension());
     }
 
-    /** Ticks du clip « wake », 0 fermee, {@link #WAKE_TICKS} ouverte. */
+    /** Ticks of the "wake" clip, 0 closed, {@link #WAKE_TICKS} open. */
     public float open(float partialTick) {
         return Mth.lerp(partialTick, last, Math.max(0, open));
     }
@@ -48,7 +48,7 @@ public final class WakingStoneBlockEntity extends BlockEntity {
     static void clientTick(Level level, BlockPos pos, BlockState state, WakingStoneBlockEntity stone) {
         final boolean lit = isMine(level, pos);
         if (stone.open < 0) {
-            // deja la sienne quand elle apparait : ouverte d'emblee
+            // already theirs when it appears: open from the start
             stone.open = stone.last = lit ? WAKE_TICKS : 0;
         } else {
             stone.last = stone.open;
@@ -59,7 +59,7 @@ public final class WakingStoneBlockEntity extends BlockEntity {
         } else if (stone.last == WAKE_TICKS && stone.open == WAKE_TICKS) {
             stone.idle++;
         }
-        // la lumiere envoyee par le serveur avec le tronçon ignore cette pierre
+        // the light sent by the server with the chunk ignores this stone
         if (lit && level.getGameTime() % 10 == 0 && level.getBrightness(LightLayer.BLOCK, pos) < state.getLightEmission(level, pos)
                 || !lit && stone.last > 0) {
             level.getLightEngine().checkBlock(pos);

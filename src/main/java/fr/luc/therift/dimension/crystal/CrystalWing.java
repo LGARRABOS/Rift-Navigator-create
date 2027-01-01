@@ -3,11 +3,11 @@ package fr.luc.therift.dimension.crystal;
 import net.minecraft.core.BlockPos;
 
 /**
- * Une aile du donjon, dessinee comme si elle partait vers le nord de la geode, puis tournee d'un quart de tour : z negatif s'eloigne de la geode,
- * x est le cote. Vestibule, salle d'apprentissage, grande salle, deux salles annexes et salle de la source.
+ * A wing of the dungeon, drawn as if it started towards the north of the geode, then turned by a quarter turn: negative z goes away from the
+ * geode, x is sideways. Vestibule, lesson room, great hall, two side rooms and source room.
  */
 final class CrystalWing {
-    /** Salles : x, z, rayon, cotes. */
+    /** Rooms: x, z, radius, sides. */
     private static final double[] VESTIBULE = {0, -63, 6.5, 0}, LESSON = {27, -69, 11, 6}, ANNEX = {-27, -68, 10, 8}, GALLERY = {39, -101, 10.5, 6}, SOURCE = {-39, -100, 11, 0};
     static final int HALL_Z = -94, HALL_R = 23;
 
@@ -17,7 +17,7 @@ final class CrystalWing {
     private final String name;
     private final short color, other;
 
-    /** {@code turn} quarts de tour horaires depuis le nord. */
+    /** {@code turn} clockwise quarter turns from the north. */
     CrystalWing(CrystalBrush brush, String name, int turn, int floor, short color, short other) {
         this.b = brush;
         this.plan = brush.plan;
@@ -28,7 +28,7 @@ final class CrystalWing {
         this.other = other;
     }
 
-    // ------------------------------------------------------------------ repere
+    // ------------------------------------------------------------------ marker
     private double wx(double x, double z) {
         return turn == 0 ? x : turn == 1 ? -z : turn == 2 ? -x : z;
     }
@@ -111,14 +111,14 @@ final class CrystalWing {
         put(x, floor + 1, z, CrystalBrush.b("minecraft:chest[facing=" + face(local) + "]"));
     }
 
-    // ------------------------------------------------------------------ gros oeuvre
+    // ------------------------------------------------------------------ structural work
     void rooms() {
         room(VESTIBULE, 5, 10);
         room(LESSON, 6, 13);
         room(ANNEX, 6, 12);
         room(GALLERY, 6, 13);
         room(SOURCE, 5, 14);
-        // grande salle : coupole basse et large, seize travees
+        // great hall: low, wide dome, sixteen bays
         b.room(wx(0, HALL_Z), floor, wz(0, HALL_Z), HALL_R, 7, 18, 0, 0, CrystalBrush.MEDALLION);
         final double s = floor + 1;
         b.corridor(2.6, 6, at(0, s, -48), at(0, s, -58));
@@ -141,7 +141,7 @@ final class CrystalWing {
         b.room(wx(r[0], r[1]), floor, wz(r[0], r[1]), r[2], wall, h, (int) r[3], Math.PI / 6, r == SOURCE ? CrystalBrush.INLAID : CrystalBrush.CHISELED);
     }
 
-    /** Garde libre un passage devant chaque porte. */
+    /** Keeps a passage clear in front of each door. */
     private void aisle(double[] r) {
         for (double a = 0; a < 2 * Math.PI; a += .02) {
             final double x = r[0] + (r[2] + 1) * Math.cos(a), z = r[1] + (r[2] + 1) * Math.sin(a);
@@ -155,11 +155,11 @@ final class CrystalWing {
         return name.equals("cyan") ? "Voiles" : name.equals("magenta") ? "Miroirs" : "Reflets";
     }
 
-    // ------------------------------------------------------------------ decor
+    // ------------------------------------------------------------------ scenery
     void furnish() {
         final double hx = wx(0, HALL_Z), hz = wz(0, HALL_Z);
         b.chandelier(wx(0, -63), wz(0, -63), floor + 5, 3, color);
-        // colonnes engagees au mur de la grande salle, et cristaux au pied
+        // columns engaged in the wall of the great hall, with crystals at their foot
         for (int i = 0; i < 16; i++) {
             final double a = (i + .5) / 16 * 2 * Math.PI;
             if (!b.isWay((int) Math.round(hx + 22 * Math.cos(a)), floor, (int) Math.round(hz + 22 * Math.sin(a)))) {
@@ -200,7 +200,7 @@ final class CrystalWing {
         stop("source", "Source " + (name.equals("amber") ? "ambre" : name), "The " + name + " source", -30.5, -98.5, -39, -100);
     }
 
-    /** Cristaux qui percent le haut des murs et la coupole, jamais au-dessus d'une porte ni a hauteur d'homme. */
+    /** Crystals piercing the top of the walls and the dome, never above a door or at head height. */
     private void growth(double cx, double cz, double r, int count) {
         for (int i = 0; i < count; i++) {
             final double a = b.random.nextDouble() * 2 * Math.PI, k = 8 + b.random.nextDouble() * 6, q = r * Math.sqrt(Math.max(.1, 1 - Math.pow((k - 7) / 11, 2)));
@@ -217,7 +217,7 @@ final class CrystalWing {
         }
     }
 
-    /** Salle de la source : le grand cristal de l'aile sur son estrade, entoure de prismes et de deux coffres. */
+    /** Source room: the wing's great crystal on its platform, surrounded by prisms and two chests. */
     private void source() {
         final double x = SOURCE[0], z = SOURCE[1];
         dais(x, z, 4.6, 2);
@@ -241,7 +241,7 @@ final class CrystalWing {
         }
     }
 
-    /** Estrade ronde a {@code steps} marches de demi-dalles. */
+    /** Round platform with {@code steps} half-slab steps. */
     private void dais(double x, double z, double r, int steps) {
         for (int i = 0; i < steps; i++) {
             disc(x, z, r - i, floor + 1 + i, CrystalBrush.SMOOTH);
@@ -269,8 +269,8 @@ final class CrystalWing {
         }
     }
 
-    // ------------------------------------------------------------------ aile cyan : les Voiles
-    /** Deux enceintes de verre colore, coupees par des voiles de lumiere ; un cristal eteint au centre. */
+    // ------------------------------------------------------------------ cyan wing: the Veils
+    /** Two enclosures of coloured glass, cut by veils of light; an unlit crystal in the centre. */
     private void veils() {
         final double[][] outer = {{.05, 1.35, 0}, {1.85, 3.15, 1}, {3.55, 4.55, 0}, {4.95, 6.15, 1}}, inner = {{.4, 2.2, 1}, {2.6, 4.4, 0}, {4.8, 6.3, 1}};
         for (int w = 0; w < 2; w++) {
@@ -306,7 +306,7 @@ final class CrystalWing {
         }
     }
 
-    /** Rideau de lumiere sous un linteau d'argent, entre deux piliers. */
+    /** Curtain of light under a silver lintel, between two pillars. */
     private void veilArc(double r, double a0, double a1, short c) {
         final double m = (a0 + a1) / 2;
         final boolean alongX = Math.abs(Math.sin(m)) > Math.abs(Math.cos(m));
@@ -324,7 +324,7 @@ final class CrystalWing {
         }
     }
 
-    /** Une statue au fond, trois arcs au sol ou passeront les anneaux, et des ecrans pour s'abriter. */
+    /** A statue at the back, three arcs on the floor where the rings will pass, and screens to shelter behind. */
     private void ringLesson() {
         statue(27, -77, "south", 1);
         for (int i = 0; i < 3; i++) {
@@ -338,7 +338,7 @@ final class CrystalWing {
         place("statue", 27, -76);
     }
 
-    /** Atelier des verriers : deux fours, un etabli, des plaques de verre rangees contre le mur. */
+    /** Glassmakers' workshop: two furnaces, a bench, glass plates stacked against the wall. */
     private void glassworks() {
         for (int s = -1; s <= 1; s += 2) {
             final double x = -27 + s * 4.5, z = -75.2;
@@ -372,7 +372,7 @@ final class CrystalWing {
         b.chandelier(wx(-27, -68), wz(-27, -68), floor + 6, 4, color);
     }
 
-    /** Galerie : six grandes verrieres eclairees par derriere, un banc devant chacune. */
+    /** Gallery: six large stained-glass windows lit from behind, a bench in front of each. */
     private void stainedGlass() {
         final short[] c = {CrystalBrush.CYAN, CrystalBrush.MAGENTA, CrystalBrush.AMBER};
         for (int i = 0; i < 6; i++) {
@@ -398,8 +398,8 @@ final class CrystalWing {
         prism(39, floor + 1, -101, 39.6, floor + 7, -100.6, 1.1, CrystalBrush.WHITE, .6);
     }
 
-    // ------------------------------------------------------------------ aile magenta : les Miroirs
-    /** Un gouffre au fond de cristal coupe la salle ; un rayon passera de miroir en miroir pour tendre le pont. */
+    // ------------------------------------------------------------------ magenta wing: the Mirrors
+    /** A chasm with a crystal bottom cuts the room; a beam will go from mirror to mirror to stretch the bridge. */
     private void mirrors() {
         final double hx = wx(0, HALL_Z), hz = wz(0, HALL_Z);
         for (int x = -11; x <= 11; x++) {
@@ -408,7 +408,7 @@ final class CrystalWing {
                 if (Math.hypot(x, z) > 20.5 || Math.abs(z) > 15 || q > 0) {
                     if (q < 1.8 && Math.abs(z) < 17) {
                         put(x, floor, HALL_Z + z, CrystalBrush.TILES);
-                        for (int y = -1; y >= -10; y--) { // parois du gouffre
+                        for (int y = -1; y >= -10; y--) { // walls of the chasm
                             put(x, floor + y, HALL_Z + z, y == -1 ? CrystalBrush.SILVER : y == -5 ? CrystalBrush.PANEL : y < -7 ? CrystalBrush.SHELL : b.brick(x, y, z));
                         }
                     }
@@ -425,7 +425,7 @@ final class CrystalWing {
             final double z = b.random.nextDouble() * 28 - 14, x = b.random.nextDouble() * 8 - 4 - 2 * Math.sin(z / 6);
             prism(x, floor - 11, HALL_Z + z, x + b.random.nextDouble() * 2 - 1, floor - 8 + b.random.nextDouble() * 4, HALL_Z + z, 1, i % 5 == 0 ? CrystalBrush.VIOLET : CrystalBrush.MAGENTA, .6);
         }
-        // pont de lumiere au milieu ; deux passerelles de pierre etroites aux bouts du gouffre
+        // light bridge in the middle; two narrow stone walkways at the ends of the chasm
         for (int x = -9; x <= 9; x++) {
             for (int z = -1; z <= 1; z++) {
                 if (open(x, floor, HALL_Z + z)) {
@@ -433,7 +433,7 @@ final class CrystalWing {
                 }
             }
         }
-        // les miroirs regardent le milieu entre leurs deux voisins
+        // the mirrors face the midpoint between their two neighbours
         final double[][] path = {{-19, 11}, {-12, -11}, {12, -9}, {12, 10}, {-11, 4}, {19, -11}};
         for (int i = 1; i < 5; i++) {
             final double ax = path[i - 1][0] - path[i][0], az = path[i - 1][1] - path[i][1], cx = path[i + 1][0] - path[i][0], cz = path[i + 1][1] - path[i][1];
@@ -448,7 +448,7 @@ final class CrystalWing {
         b.chandelier(hx, hz, floor + 12, 3, color);
     }
 
-    /** Miroir rond de six blocs dans un cadre d'argent, sur un pied. */
+    /** Round mirror of six blocks in a silver frame, on a foot. */
     private void mirror(double x, double z, double nx, double nz) {
         final double l = Math.hypot(nx, nz), ux = -nz / l, uz = nx / l;
         for (double q = -3.2; q <= 3.2; q += .3) {
@@ -466,7 +466,7 @@ final class CrystalWing {
         put(x, floor + 9, z, CrystalBrush.LAMP);
     }
 
-    /** Lanterne d'ou part le rayon, ou cristal qui le recoit. */
+    /** Lantern where the beam starts, or crystal that receives it. */
     private void emitter(double x, double z) {
         for (int y = 1; y <= 3; y++) {
             put(x, floor + y, z, y == 1 ? CrystalBrush.BASE : y == 2 ? CrystalBrush.PILLAR : CrystalBrush.CAPITAL);
@@ -486,7 +486,7 @@ final class CrystalWing {
         place("cocoon", 27, -70.5);
     }
 
-    /** Couveuse : une salle reprise par la geode, avec des nids en demi-cristaux. */
+    /** Brood chamber: a room taken over by the geode, with nests in half crystals. */
     private void brood() {
         for (int i = 0; i < 7; i++) {
             final double a = i * 2 * Math.PI / 7 + .5, r = 6.2, x = -27 + r * Math.cos(a), z = -68 + r * Math.sin(a);
@@ -511,7 +511,7 @@ final class CrystalWing {
         }
     }
 
-    /** Cabinet : une grande lunette de trois anneaux et ses verres, tournee vers la voute. */
+    /** Study: a large telescope of three rings and its lenses, turned towards the vault. */
     private void lenses() {
         dais(39, -101, 4, 1);
         for (int i = 0; i < 3; i++) {
@@ -540,8 +540,8 @@ final class CrystalWing {
         chest(43, -109, "south");
     }
 
-    // ------------------------------------------------------------------ aile ambre : les Reflets
-    /** Salle de bal coupee en deux par une glace ; les deux moities se repondent, sauf quelques obstacles. */
+    // ------------------------------------------------------------------ amber wing: the Reflections
+    /** Ballroom cut in two by a sheet of glass; the two halves mirror each other, except for a few obstacles. */
     private void ballroom() {
         final int zc = HALL_Z;
         for (int i = 0; i < 7; i++) {
@@ -554,7 +554,7 @@ final class CrystalWing {
             }
         }
         for (int x = -22; x <= 22; x++) {
-            // la glace s'arrete avant les murs : on passe d'une moitie a l'autre par les cotes
+            // the glass stops before the walls: you go from one half to the other around the sides
             final boolean pass = Math.abs(x) > 18;
             for (int y = 1; y <= 17; y++) {
                 if (!open(x, floor + y, zc)) {
@@ -566,7 +566,7 @@ final class CrystalWing {
             }
             put(x, floor, zc, CrystalBrush.SILVER);
         }
-        // dalles a allumer, en miroir, et obstacles differents de chaque cote
+        // slabs to light, mirrored, and different obstacles on each side
         final int[][] plates = {{-9, 7}, {0, 10}, {9, 6}};
         for (int[] p : plates) {
             for (int s = -1; s <= 1; s += 2) {
@@ -596,7 +596,7 @@ final class CrystalWing {
         place("double", 0, zc - 5);
     }
 
-    /** Couple de danseurs fige dans le cristal. */
+    /** Couple of dancers frozen in crystal. */
     private void dancers(double x, double z) {
         if (way(x, floor, z) || way(x + 2, floor, z)) {
             return;
@@ -619,7 +619,7 @@ final class CrystalWing {
         }
     }
 
-    /** Longue table servie, chaises des deux cotes, buffet au fond. */
+    /** Long laid table, chairs on both sides, sideboard at the back. */
     private void banquet() {
         for (int x = -33; x <= -21; x++) {
             final boolean leg = (x + 33) % 4 == 0;
@@ -643,7 +643,7 @@ final class CrystalWing {
         }
     }
 
-    /** Grand orgue de cristal contre le mur du fond, gradins devant. */
+    /** Large crystal organ against the back wall, tiers in front. */
     private void music() {
         for (int i = -6; i <= 6; i++) {
             final double z = -109 + Math.abs(i) * .35, l = 9 - Math.abs(i) * .8 + (i % 2 == 0 ? 1 : 0);
@@ -670,7 +670,7 @@ final class CrystalWing {
         b.chandelier(wx(39, -99), wz(39, -99), floor + 6, 4, color);
     }
 
-    /** Statue de la Reine, sept blocs : robe en prisme, buste, couronne et sceptre ({@code hand} : cote du sceptre). */
+    /** Statue of the Queen, seven blocks: prism dress, bust, crown and sceptre ({@code hand}: side of the sceptre). */
     private void statue(double x, double z, String facing, int hand) {
         CrystalDungeon.queen(b, wx(x, z), floor, wz(x, z), face(facing), hand, color);
     }

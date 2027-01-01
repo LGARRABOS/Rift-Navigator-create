@@ -21,16 +21,16 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Ce qu'on voit dans la gueule d'une breche : le biome des envahisseurs, en trois images (ciel, loin, pres) decalees selon le regard, comme dans
- * les failles ({@link RiftMesh}). Images de {@code blockbench/invasion/breach_views.bbmodel}. Repere : le plan de la gueule, qui regarde -z.
+ * What is seen in the maw of a breach: the invaders' biome, in three images (sky, far, near) shifted according to the look, as in the rifts
+ * ({@link RiftMesh}). Images from {@code blockbench/invasion/breach_views.bbmodel}. Coordinates: the plane of the maw, facing -z.
  */
 final class BreachView extends RenderType {
-    /** Ouverture, en blocs ; elle depasse un peu derriere le premier anneau, qui en dessine le bord. */
+    /** Opening, in blocks; it reaches a little behind the first ring, which draws its edge. */
     private static final float WIDE = 2.3f, HIGH = 2.62f;
     private static final int SIDES = 40;
-    /** Distance de chaque image derriere la gueule, et cote de l'image vue de face, en blocs. */
+    /** Distance of each image behind the maw, and side of the image seen from the front, in blocks. */
     private static final float[] DEPTH = {6.5f, 3.2f, 1.1f};
-    /** Regard pour lequel les trois images se recouvrent comme dans le vrai paysage. */
+    /** Look for which the three images overlap as in the real landscape. */
     private static final float EYE = 9, SPAN = 6.6f;
 
     private record Look(RenderType[] images, float[] glow) {
@@ -58,7 +58,8 @@ final class BreachView extends RenderType {
         return create("therift_breach_" + kind + "_" + layer, DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 4096, false, false,
                 CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getPositionTexColorShader))
                         .setTextureState(new EmptyTextureStateShard(() -> {
-                            // de biais on voit plus large que l'image : elle se replie sur les cotes, et ses bords haut et bas s'etirent
+                            // from an angle you see wider than the image: it folds back on the sides, and its top and
+                            // bottom edges stretch
                             Minecraft.getInstance().getTextureManager().getTexture(id).setFilter(false, false);
                             RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_S, 0x8370);
                             RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_T, GlConst.GL_CLAMP_TO_EDGE);
@@ -66,13 +67,13 @@ final class BreachView extends RenderType {
                         }, () -> {
                         }))
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL)
-                        // seul le ciel, plein, garde la profondeur ; les autres sont dans le meme plan
+                        // only the sky, opaque, keeps the depth; the others are in the same plane
                         .setWriteMaskState(solid ? COLOR_DEPTH_WRITE : COLOR_WRITE).createCompositeState(false));
     }
 
     static void draw(Attacker kind, PoseStack.Pose at, MultiBufferSource buffers, float seconds) {
         final Matrix4f matrix = at.pose();
-        // la camera est a l'origine du dessin
+        // the camera is at the origin of the drawing
         final Vector3f eye = matrix.invert(new Matrix4f()).transformPosition(new Vector3f());
         if (eye.z > -0.05f) {
             return;
@@ -85,7 +86,7 @@ final class BreachView extends RenderType {
             for (int n = 0; n < SIDES; n += 2) {
                 for (int c = 0; c < 4; c++) {
                     final float x = c == 0 ? 0 : x(n + c - 1), y = c == 0 ? 0 : y(n + c - 1);
-                    // vu de face, la gauche du paysage est du cote +x
+                    // seen from the front, the left of the landscape is on the +x side
                     out.addVertex(matrix, x, y, 0).setUv(0.5f - (x + (x - eye.x) * k) / side, 0.5f - (y + (y - eye.y) * k) / side).setColor(1f, 1f, 1f, 1f);
                 }
             }
@@ -107,7 +108,7 @@ final class BreachView extends RenderType {
         }
     }
 
-    /** Bord dechire : une dent sur deux rentre un peu. */
+    /** Torn edge: every other tooth goes in a little. */
     private static float ragged(int n) {
         return 1 - 0.05f * (n % SIDES * 7 % 5) / 4;
     }

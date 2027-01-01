@@ -3,7 +3,7 @@ package fr.luc.therift.dimension.crystal;
 import java.util.BitSet;
 import java.util.SplittableRandom;
 
-/** Outils de dessin du donjon des cristaux : bruit, volumes, prismes, colonnes, couloirs et salles rondes. */
+/** Drawing tools for the crystal dungeon: noise, volumes, prisms, columns, corridors and round rooms. */
 class CrystalBrush {
     static final short AIR = CrystalPlan.AIR, KEEP = -1;
     static final short BRICK = b("crystal_dungeon_bricks"), CRACKED = b("cracked_crystal_dungeon_bricks"), INLAID = b("inlaid_crystal_dungeon_bricks"),
@@ -20,7 +20,7 @@ class CrystalBrush {
     final CrystalPlan plan;
     final long seed;
     final SplittableRandom random;
-    /** Cases ou l'on passe : aucun meuble ni colonne dessus. */
+    /** Cells people walk through: no furniture or column on them. */
     final BitSet way = new BitSet();
 
     CrystalBrush(CrystalPlan plan, long seed) {
@@ -37,7 +37,7 @@ class CrystalBrush {
         short at(int x, int y, int z);
     }
 
-    // ------------------------------------------------------------------ bruit
+    // ------------------------------------------------------------------ noise
     static double hash(int i, int j, int s) {
         int h = i * 374761393 + j * 668265263 + s * 1442695041;
         h = (h ^ h >>> 15) * 1274126177;
@@ -67,7 +67,7 @@ class CrystalBrush {
         return Math.max(0, Math.min(1, v));
     }
 
-    /** Interpolation lineaire dans une table croissante. */
+    /** Linear interpolation in an increasing table. */
     static double table(double v, double... xy) {
         for (int i = 2; i < xy.length; i += 2) {
             if (v < xy[i]) {
@@ -101,7 +101,7 @@ class CrystalBrush {
         box((int) Math.floor(cx - rx), (int) Math.floor(cy - ry), (int) Math.floor(cz - rz), (int) Math.ceil(cx + rx), (int) Math.ceil(cy + ry), (int) Math.ceil(cz + rz), shape);
     }
 
-    /** Prisme a six pans, du pied {@code a} a la pointe {@code b}. {@code tip} : part effilee. */
+    /** Six-sided prism, from foot {@code a} to tip {@code b}. {@code tip}: tapered share. */
     void prism(double ax, double ay, double az, double bx, double by, double bz, double r, short c, double tip, boolean onlyOpen) {
         double dx = bx - ax, dy = by - ay, dz = bz - az;
         final double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -143,7 +143,7 @@ class CrystalBrush {
         return way.get(key(x, y, z));
     }
 
-    /** Reserve les cases du sol {@code floor} dans un cercle, pour qu'aucun meuble n'y soit pose. */
+    /** Reserves the cells of floor {@code floor} within a circle, so that no furniture is placed there. */
     void keepDisc(double cx, int floor, double cz, double r) {
         box((int) (cx - r - 1), floor, (int) (cz - r - 1), (int) (cx + r + 1), floor, (int) (cz + r + 1), (x, y, z) -> {
             if (Math.hypot(x - cx, z - cz) <= r) {
@@ -154,8 +154,8 @@ class CrystalBrush {
     }
 
     /**
-     * Couloir voute le long de {@code path} (x, y du sol sur lequel on marche, z), y = haut du dallage + 1. Les pentes montent par demi-dalles.
-     * Rien n'est mur dans une salle deja creusee.
+     * Vaulted corridor along {@code path} (x, y of the floor walked on, z), y = top of the paving + 1. Slopes rise by half slabs. Nothing
+     * becomes a wall inside a room already dug.
      */
     void corridor(double w, double h, double[]... path) {
         int samples = 0;
@@ -200,7 +200,7 @@ class CrystalBrush {
                     final int feet = (int) Math.floor(height);
                     final boolean half = height > feet, rib = Math.abs(s / bay - Math.round(s / bay)) * bay < .7;
                     final int top = feet + (int) Math.round(d > w + .5 ? 0 : 3 + (h - 3) * Math.sqrt(Math.max(0, 1 - Math.pow(d / (w + .8), 2))));
-                    if (pass == 0) { // murs et voute, dans la roche seulement
+                    if (pass == 0) { // walls and vault, in rock only
                         for (int y = feet - 3; y <= (d > w + .5 ? feet + h + 2 : top + 2); y++) {
                             if (plan.get(x, y, z) != AIR && y - feet <= h + 2 - Math.max(0, d - w) * .8) {
                                 final int k = y - feet;
@@ -226,20 +226,22 @@ class CrystalBrush {
         }
     }
 
-    /** Vrai si la case est derriere le bout du trace : le couloir s'y arrete net. */
+    /** True if the cell is behind the end of the path: the corridor stops dead there. */
     private static boolean beyond(double[][] p, int n, int at, int x, int z) {
         final double[] a = at == 0 ? p[1] : p[n - 2], e = p[at];
         return (x - e[0]) * (e[0] - a[0]) + (z - e[2]) * (e[2] - a[2]) > .3 * Math.hypot(e[0] - a[0], e[2] - a[2]);
     }
 
-    /** Brique de mur : surtout pleine, quelques-unes fendues ou incrustees d'eclats. */
+    /** Wall brick: mostly plain, some cracked or inlaid with shards. */
     short brick(int x, int y, int z) {
         final double r = hash(x * 31 + y, z * 17 - y, (int) seed);
         return r < .04 ? CRACKED : r < .055 ? INLAID : BRICK;
     }
 
-    // ------------------------------------------------------------------ salles
-    /** Distance au centre d'un polygone regulier a {@code sides} cotes (0 : cercle), a comparer a son rayon. */
+    // ------------------------------------------------------------------ rooms
+    /**
+     * Distance to the centre of a regular polygon with {@code sides} sides (0: circle), to compare with its radius.
+     */
     static double ring(double x, double z, int sides, double turn) {
         final double r = Math.hypot(x, z);
         if (sides == 0) {
@@ -253,7 +255,7 @@ class CrystalBrush {
         return r * Math.cos(a - step / 2) / Math.cos(step / 2);
     }
 
-    /** Salle a coupole : mur droit de {@code wall} blocs puis dome jusqu'a {@code h}. {@code floor} : dernier bloc du dallage. */
+    /** Domed room: straight wall of {@code wall} blocks then a dome up to {@code h}. {@code floor}: last block of the paving. */
     void room(double cx, int floor, double cz, double r, int wall, int h, int sides, double turn, short accent) {
         final int ribs = sides == 0 ? 8 : sides;
         around(cx, floor + h / 2.0, cz, r + 5, h / 2.0 + 5, r + 5, (x, y, z) -> {
@@ -275,7 +277,7 @@ class CrystalBrush {
             }
             final double phase = a / (2 * Math.PI) * ribs, off = Math.abs(phase - Math.round(phase)) * 2 * Math.PI / ribs * Math.hypot(x - cx, z - cz);
             if (off < .8 && (k == wall + (h - wall) * 2 / 5 + 1 || r > 15 && k == wall + (h - wall) * 4 / 5)) {
-                return LAMP; // sinon le haut de la coupole reste noir
+                return LAMP; // otherwise the top of the dome stays black
             }
             if (off < .8 && k < h - 1) {
                 return k == 1 ? BASE : k < wall ? PILLAR : k == wall ? CAPITAL : SILVER;
@@ -284,7 +286,7 @@ class CrystalBrush {
         });
     }
 
-    /** Colonne entiere, du dallage au plafond ou de hauteur {@code h} ; ignoree si l'on passe la. */
+    /** Whole column, from paving to ceiling or of height {@code h}; ignored if people walk there. */
     boolean column(double cx, int floor, double cz, int h, short head) {
         final int x = (int) Math.round(cx), z = (int) Math.round(cz);
         if (isWay(x, floor, z) || !open(x, floor + 1, z) || !open(x, floor + 2, z)) {
@@ -319,7 +321,7 @@ class CrystalBrush {
         }
     }
 
-    /** Lustre : tige d'argent et grappe de cristaux. */
+    /** Chandelier: silver rod and crystal cluster. */
     void chandelier(double cx, double cz, int from, int length, short c) {
         final int x = (int) Math.round(cx), z = (int) Math.round(cz);
         int y = from;

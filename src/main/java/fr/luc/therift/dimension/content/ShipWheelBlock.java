@@ -5,7 +5,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-/** Barre de dirigeable, decorative ; {@code broken} : la roue est tombee contre son fut. */
+/** Airship wheel, decorative; {@code broken}: the wheel has fallen against its post. */
 public class ShipWheelBlock extends FurnitureBlock {
     public static final BooleanProperty BROKEN = BooleanProperty.create("broken");
 

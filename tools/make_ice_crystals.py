@@ -1,8 +1,8 @@
-# Cristaux facon glace (essai demande par Luc le 27 decembre 2026) : textures de blockbench/crystals/textures_glace, modeles et blockstates.
-# A lancer APRES make_deco.py, make_biomes.py, make_crystals.py et make_mechanics.py, qui remettent les anciens cristaux.
-#   python tools/make_ice_crystals.py
-# Un pic doit se lire comme une seule masse de glace : pas d'ombre de contact, ecart de lumiere entre les faces reduit (LIGHT, au lieu de
-# 1 / 0,8 / 0,6 / 0,5 dans Minecraft), quatre variantes identiques sur leur pourtour, lueur douce (GLOW) en phase sombre.
+# Ice-like crystals (trial asked by Luc on 27 December 2026): textures of blockbench/crystals/textures_glace, models and blockstates.
+# To be run AFTER make_deco.py, make_biomes.py, make_crystals.py and make_mechanics.py, which put the old crystals back.
+# python tools/make_ice_crystals.py
+# A spike must read as a single mass of ice: no contact shadow, reduced light difference between the faces (LIGHT, instead of
+# 1 / 0.8 / 0.6 / 0.5 in Minecraft), four variants identical along their outline, soft glow (GLOW) in the dark phase.
 import json
 import shutil
 from pathlib import Path
@@ -38,7 +38,7 @@ def main():
         if count == 1:
             model(name, name)
             continue
-        model(name, f"{name}_0")   # l'objet en main garde ce modele
+        model(name, f"{name}_0")   # the item in the hand keeps this model
         for k in range(1, count):
             model(f"{name}_{k}", f"{name}_{k}")
         write(ASSETS / f"blockstates/{name}.json", {"variants": {"": [

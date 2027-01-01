@@ -27,16 +27,15 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Implementation basee sur Sable et Dimensional Sable.
+ * Implementation based on Sable and Dimensional Sable.
  * <ul>
- *     <li>Meme dimension : teleportation directe du corps physique par le pipeline de Sable.</li>
- *     <li>Autre dimension : {@link SubLevelWarper} de Dimensional Sable, qui reserialise le vaisseau.</li>
- * </ul>
- * Dans les deux cas, les sous-niveaux attaches (cordes, ressorts, amarrages) suivent.
+ * <li>Same dimension: direct teleport of the physics body through Sable's pipeline.</li>
+ * <li>Other dimension: Dimensional Sable's {@link SubLevelWarper}, which serialises the ship again.</li>
+ * </ul> In both cases, the attached sub-levels (ropes, springs, dockings) follow.
  */
 final class SableShipWarpService implements ShipWarpService {
 
-    /** Decalage vertical des failles pendant un saut inter-dimensions (hors de portee de Dimensional Sable). */
+    /** Vertical offset of the rifts during an inter-dimension jump (out of Dimensional Sable's reach). */
     private static final double RIFT_ASIDE = 4096.0;
 
 
@@ -66,7 +65,7 @@ final class SableShipWarpService implements ShipWarpService {
 
         preloadDestination(target, position);
         final net.minecraft.server.MinecraftServer server = target.getServer();
-        // Instantane de secours, efface si le saut reussit.
+        // Rescue snapshot, erased if the jump succeeds.
         final boolean snapshot = ShipSnapshots.save(ship, ShipGroup.of(ship));
 
         WarpResult result;
@@ -76,17 +75,18 @@ final class SableShipWarpService implements ShipWarpService {
                     : exitVelocity != null
                     ? new Velocity(new Vector3d(exitVelocity), new Vector3d()) : Velocity.of(ship);
             final org.joml.Quaterniond turn = rotation != null ? new org.joml.Quaterniond(rotation) : new org.joml.Quaterniond();
-            // Cap a tenir apres le saut : celui du depart (tourne de turn). Avec un vaisseau fille amarre, la pose de
-            // Dimensional Sable puis la liaison recreee faisaient tourner l'ensemble d'environ 1,4 degre a la sortie.
+            // Heading to hold after the jump: that of the departure (turned by turn). With a docked daughter ship,
+            // Dimensional Sable's placement then the recreated constraint turned the whole by about 1.4 degrees on the
+            // way out.
             final org.joml.Quaterniond heading = ShipStabilizer.levelTarget(
                     new org.joml.Quaterniond(turn).mul(ship.logicalPose().orientation()));
             if (ship.getLevel() == target) {
                 result = warpSameLevel(ship, target, position, turn);
             } else {
-                // Dimensional Sable emmene toutes les entites autour du vaisseau, failles comprises : la faille que
-                // le vaisseau traverse le suivrait dans l'autre monde (vue en jeu : encore ouverte devant lui a
-                // l'arrivee). On les ecarte le temps du saut, dans la meme colonne de chunks pour qu'elles restent
-                // chargees, puis on les remet en place.
+                // Dimensional Sable takes all the entities around the ship, rifts included: the rift the ship is going
+                // through would follow it to the other world (seen in game: still open in front of it on arrival). We
+                // move them aside for the time of the jump, in the same column of chunks so that they stay loaded, then
+                // put them back in place.
                 final List<ServerSubLevel> group = ShipGroup.of(ship);
                 final List<Entity> aside = new java.util.ArrayList<>();
                 final List<net.minecraft.world.phys.Vec3> asidePos = new java.util.ArrayList<>();
@@ -100,7 +100,8 @@ final class SableShipWarpService implements ShipWarpService {
                         }
                     }
                 }
-                // De meme pour ceux qui sont a cote sans etre a bord (au sol contre la coque, sur le vaisseau voisin).
+                // Likewise for those who are beside it without being aboard (on the ground against the hull, on the
+                // neighbouring ship).
                 for (ServerSubLevel sub : group) {
                     for (Entity e : ship.getLevel().getEntities((Entity) null, sub.boundingBox().toMojang().inflate(1.5),
                             e -> !e.isPassenger() && leftBehind(e, group))) {
@@ -128,8 +129,8 @@ final class SableShipWarpService implements ShipWarpService {
             }
             if (result.success()) {
                 JumpInertia.settle(aboard);
-                // Le vaisseau garde son elan (vitesse lineaire seulement : la rotation est annulee) et il est remis a
-                // plat pendant 5 s, sinon il ressort de la faille en tournoyant.
+                // The ship keeps its momentum (linear speed only: the rotation is cancelled) and it is levelled for 5
+                // s, otherwise it comes out of the rift spinning.
                 if (velocity != null) {
                     final boolean level = rotation == null;
                     DeferredRiderMoves.later(1, () -> {
@@ -149,7 +150,7 @@ final class SableShipWarpService implements ShipWarpService {
                 ShipSnapshots.discard(server, shipId);
             }
         } else if (snapshot && !ShipSnapshots.existsAnywhere(server, shipId)) {
-            // Le vaisseau a quitte son monde sans arriver : on le remet ou il etait.
+            // The ship has left its world without arriving: we put it back where it was.
             final int restored = ShipSnapshots.restore(server, shipId);
             TheRift.LOGGER.warn("Vaisseau {} perdu pendant le saut, restaure depuis son instantane : {}", shipId,
                     restored);
@@ -159,7 +160,7 @@ final class SableShipWarpService implements ShipWarpService {
         return result;
     }
 
-    /** Etre vivant (ou monture occupee) proche du vaisseau sans etre a bord : il ne part pas avec lui. */
+    /** Living being (or occupied mount) close to the ship without being aboard: it does not leave with it. */
     private static boolean leftBehind(Entity e, List<ServerSubLevel> group) {
         return (e instanceof LivingEntity || e.isVehicle()) && !Sable.HELPER.isInPlotGrid(e)
                 && !fr.luc.therift.navigation.rift.RiftPassengers.isAboard(e, group);
@@ -176,14 +177,12 @@ final class SableShipWarpService implements ShipWarpService {
 
         final Vector3d origin = new Vector3d(ship.logicalPose().position());
 
-        // Entites dans le monde autour du vaisseau (joueurs debout sur le pont, etc.).
-        // Celles qui sont montees sur quelque chose suivent leur monture.
-        // Sable renvoie aussi les entites du « plot » du vaisseau (sieges Create, contraptions) :
-        // elles vivent en coordonnees locales et suivent deja le vaisseau. Les deplacer les sortirait
-        // du plot, et un joueur assis serait place aux coordonnees du plot (deconnexion du client
-        // « Cannot drop chunks in plot »). On les ignore, ainsi que tout ce qui est monte dessus.
-        // Les autres sont replacees quelques ticks apres le saut, dans le repere du vaisseau
-        // (voir DeferredRiderMoves pour la raison).
+        // Entities in the world around the ship (players standing on the deck, etc.). Those riding something follow
+        // their mount. Sable also returns the entities of the ship's "plot" (Create seats, contraptions): they live in
+        // local coordinates and already follow the ship. Moving them would take them out of the plot, and a seated
+        // player would be placed at the plot's coordinates (client disconnection "Cannot drop chunks in plot"). We
+        // ignore them, along with everything riding them. The others are put back a few ticks after the jump, in the
+        // ship's frame (see DeferredRiderMoves for the reason).
         final Set<Entity> riders = new HashSet<>();
         for (ServerSubLevel subLevel : group) {
             final AABB box = subLevel.boundingBox().toMojang().inflate(1.0);
@@ -199,7 +198,7 @@ final class SableShipWarpService implements ShipWarpService {
         }
 
         for (ServerSubLevel subLevel : group) {
-            // Rotation autour de la position logique du vaisseau (comme Dimensional Sable entre deux mondes).
+            // Rotation around the ship's logical position (like Dimensional Sable between two worlds).
             final Vector3d offset = new Vector3d(subLevel.logicalPose().position()).sub(origin);
             turn.transform(offset);
             final Vector3d dest = offset.add(position);
@@ -210,7 +209,7 @@ final class SableShipWarpService implements ShipWarpService {
         return WarpResult.ok(group.size(), ship.getUniqueId());
     }
 
-    /** Vitesse lineaire et angulaire d'un corps Sable, relevee avant le saut. */
+    /** Linear and angular speed of a Sable body, recorded before the jump. */
     private record Velocity(Vector3d linear, Vector3d angular) {
 
         static Velocity of(ServerSubLevel ship) {
@@ -238,7 +237,7 @@ final class SableShipWarpService implements ShipWarpService {
         }
     }
 
-    /** Charge (et genere si besoin) les chunks d'arrivee, comme le fait un portail du Nether. */
+    /** Loads (and generates if needed) the arrival chunks, as a Nether portal does. */
     private static void preloadDestination(ServerLevel level, Vector3dc position) {
         final BlockPos pos = BlockPos.containing(position.x(), position.y(), position.z());
         final ChunkPos chunk = new ChunkPos(pos);

@@ -1,10 +1,10 @@
-"""Moteur : partition -> MIDI -> fluidsynth (MuseScore_General, MIT/CC0) par pupitre -> mixage numpy."""
+"""Engine: score -> MIDI -> fluidsynth (MuseScore_General, MIT/CC0) per section -> numpy mixing."""
 import mido, numpy as np, subprocess, os, tempfile, zlib
 from concurrent.futures import ThreadPoolExecutor
 from scipy.signal import fftconvolve, butter, sosfilt, sosfiltfilt
 import soundfile as sf
 SR=44100; SF="/usr/share/sounds/sf3/MuseScore_General_Full.sf3"
-# nom: (banque, programme, gain dB, pan -1..1, reverb, passe-haut, passe-bas, expr)
+# name: (bank, program, gain dB, pan -1..1, reverb, high-pass, low-pass, expr)
 P={'vln':(21,48,-3,-.45,.32,180,11000,1),'vln2':(26,48,-4,-.2,.32,180,11000,1),'vla':(31,48,-3,.15,.3,120,9000,1),
 'vc':(41,48,0,.35,.26,60,8000,1),'cb':(51,48,1,.45,.22,30,5000,1),'vlnT':(21,44,-5,-.4,.45,180,10000,1),'vlaT':(31,44,-5,.2,.45,120,9000,1),
 'vcL':(41,49,-1,.35,.4,55,7000,1),'vlnL':(21,49,-3,-.4,.45,180,10000,1),'cbL':(51,49,1,.4,.3,28,4000,1),
@@ -23,17 +23,17 @@ class Score:
             return
         j=s.rng.normal(0,jit)*s.bpm/60; v=int(np.clip(v+s.rng.normal(0,4),1,127))
         s.n.append((p,max(0,s.off+b+j),max(.05,d),int(k),v))
-    def curve(s,p,b0,b1,x0,x1):  # nuance (CC2, souffle)
+    def curve(s,p,b0,b1,x0,x1):  # dynamics (CC2, breath)
         m=max(2,int((b1-b0)*6))
         for i in range(m+1): s.cc.append((p,max(0,s.off+b0+(b1-b0)*i/m-.02),int(np.clip(x0+(x1-x0)*i/m,1,127))))
     def fx(s,b,f,*a): s.syn.append((s.off+b,f,a))
 def render(s,total):
-    """total en temps ; renvoie les pupitres bruts"""
+    """total in beats; returns the raw sections"""
     from scipy.fft import next_fast_len; N=next_fast_len(int((total*60/s.bpm+6)*SR)); out={}
     def one(p):
         bank,prog=P[p][:2]; ch=9 if bank==128 else 0; ev=[]
         ns=[x for x in s.n if x[0]==p]
-        # meme hauteur : couper la note precedente avant la suivante
+        # same pitch: cut the previous note before the next one
         ns.sort(key=lambda x:x[1]); last={}; ns=[list(x) for x in ns]
         for x in ns:
             q=last.get(x[3])
@@ -61,7 +61,7 @@ def render(s,total):
         x,_=sf.read(d+'/a.wav',always_2d=True,dtype='float32'); os.remove(d+'/a.wav'); y=np.zeros((N,2),np.float32); y[:min(N,len(x))]=x[:N]; np.save(cf,y); return p,y
     with ThreadPoolExecutor(4) as ex: out=dict(ex.map(one,sorted({x[0] for x in s.n})))
     return out,N
-# ---- couches de synthese (deterministes)
+# ---- synthesis layers (deterministic)
 def _env(n,a,d): t=np.arange(n)/SR; return np.minimum(1,t/a)*np.exp(-t/d)
 def boom(amp=1,f0=95,f1=36,d=.55):
     n=int(2.2*SR); t=np.arange(n)/SR; f=f1+(f0-f1)*np.exp(-t*18); x=np.sin(2*np.pi*np.cumsum(f)/SR)*_env(n,.002,d)
@@ -70,7 +70,7 @@ def riser(sec,amp=1):
     n=int(sec*SR); t=np.linspace(0,1,n); r=np.random.default_rng(5).standard_normal(n)
     lo=sosfilt(butter(2,[300,1500],'band',fs=SR,output='sos'),r); hi=sosfilt(butter(2,[1500,6000],'band',fs=SR,output='sos'),r)
     e=t**2.6; e[-400:]*=np.linspace(1,0,400); return amp*.22*e*(lo*(1-t)+hi*t)
-def crash(amp=1):  # souffle grave de cymbale, sans aigu agressif
+def crash(amp=1):  # deep cymbal swell, without harsh treble
     n=int(4*SR); t=np.arange(n)/SR; r=np.random.default_rng(8).standard_normal(n)
     return amp*.10*sosfilt(butter(2,[700,7000],'band',fs=SR,output='sos'),r)*np.exp(-t*1.3)*np.minimum(1,t/.004)
 def saw(f,n,det=.004,br=2500):
@@ -112,11 +112,11 @@ def master(s,total,target=-15.0,refs=(-8.7,-5.1,-7.6,-8.7,-8.7,-11.7,-15.9,-24.9
         if m>0: sy[i:i+m]+=y[:m,None]; syw[i:i+m]+=y[:m,None]*rv
     dry+=sy*SYN; wet+=syw*SYN; lev['synth']=float(20*np.log10(np.sqrt(((sy*SYN)**2).mean())+1e-9))
     I=ir(); w=np.stack([fftconvolve(wet[:,c],I[:,c])[:N] for c in(0,1)],1); x=dry+w*1.0
-    # equilibre des frequences rapproche de celui des musiques de boss du mod
+    # frequency balance brought closer to that of the mod's boss music
     B=[20,60,120,250,500,1000,2000,4000,8000,11000]; X=np.fft.rfft(x,axis=0); fr=np.fft.rfftfreq(N,1/SR); pw=(np.abs(X)**2).sum(1)
     cur=[10*np.log10(pw[(fr>=a)&(fr<b)].sum()/pw.sum()) for a,b in zip(B,B[1:])]; d=np.clip(np.array(refs)-cur,-7,7)*.75
     c=np.sqrt(np.array(B[:-1])*np.array(B[1:])); X*=10**(np.interp(np.log(np.maximum(fr,1)),np.log(c),d)/20)[:,None]; x=np.fft.irfft(X,N,axis=0)
-    # compression douce puis limiteur a anticipation
+    # soft compression then look-ahead limiter
     e=np.sqrt(sosfiltfilt(butter(1,4,fs=SR,output='sos'),(x**2).mean(1)).clip(1e-12)); r=np.sqrt((x**2).mean()); x*=((np.maximum(e,r)/r)**-.35)[:,None]
     sf.write('/tmp/m%d.wav'%os.getpid(),x/np.abs(x).max(),SR,subtype='FLOAT')
     import re

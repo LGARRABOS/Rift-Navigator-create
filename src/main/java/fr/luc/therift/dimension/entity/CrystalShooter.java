@@ -13,12 +13,12 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /**
- * Tireur de cristal : flotte a distance, s'ouvre et trace une ligne vers sa cible, puis tire trois eclats le long de cette
- * ligne. Elle se fige un peu avant le tir : on peut l'esquiver.
+ * Crystal shooter: floats at a distance, opens and draws a line to its target, then fires three shards along that line. It
+ * freezes briefly before firing: it can be dodged.
  */
 public class CrystalShooter extends FloatingMonster {
     public static final int AIM_TICKS = 32;
-    /** Derniers ticks de visee ou la ligne ne suit plus la cible. */
+    /** Last aiming ticks, when the line no longer follows the target. */
     private static final int LOCKED = 10;
     private static final int RELOAD = 50;
     private static final double RANGE = 20;
@@ -38,7 +38,7 @@ public class CrystalShooter extends FloatingMonster {
         builder.define(AT, new Vector3f());
     }
 
-    /** Ticks avant le tir, 0 hors visee. */
+    /** Ticks before the shot, 0 when not aiming. */
     public int aim() {
         return entityData.get(AIM);
     }

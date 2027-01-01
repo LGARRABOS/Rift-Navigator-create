@@ -42,24 +42,24 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Atelier oublie sous les cryptes (demande de Luc du 25 decembre 2026) : arene du match retour facultatif contre un deuxieme
- * Gardien sylvestre, une machine abandonnee que l'on reactive. Le gisant du tombeau s'ouvre apres la premiere victoire
- * ({@link DungeonTomb}), un escalier descend, un levier remet la machine en marche. Huit bobines entourent la salle : elles
- * rechargent le gardien (il faut les couper), puis servent a le briser (l'energie d'un golem en rallume une, il faut l'y faire foncer).
+ * Forgotten workshop under the crypts (asked by Luc on 25 December 2026): arena of the optional rematch against a second Sylvan
+ * Guardian, an abandoned machine that is reactivated. The tomb's recumbent effigy opens after the first victory ({@link DungeonTomb}),
+ * a staircase goes down, a lever restarts the machine. Eight coils surround the room: they recharge the guardian (they must be cut),
+ * then serve to break it (a golem's energy relights one, and it must be made to charge into it).
  */
 public final class CryptArena {
     static final int X = 146, Z = 20, FLOOR = 7;
     public static final int RADIUS = 24, COILS = 8;
-    /** Cage d'escalier (interieur 9 x 9) et couloir. */
+    /** Stairwell (9 x 9 inside) and corridor. */
     private static final int WELL_X = 106, WELL_Z = 13, LANDING = 37;
     private static final BlockPos LEVER = new BlockPos(X - 19, FLOOR + 2, Z);
-    /** Hauteur d'une bobine. */
+    /** Height of a coil. */
     static final int TOP = 11;
-    /** Coin bas de la grille de la mine, de 3 x 4 blocs, dans le mur de l'escalier : elle s'ouvre a la fin du match retour. */
+    /** Lower corner of the mine's gate, 3 x 4 blocks, in the staircase wall: it opens at the end of the rematch. */
     private static final BlockPos MINE_DOOR = new BlockPos(WELL_X - 1, FLOOR + 4, WELL_Z + 6);
     private static final int CONFIRM_TICKS = 200;
 
-    /** Combats en cours, et salles deja fermees. */
+    /** Fights under way, and rooms already closed. */
     private static final Set<DungeonSite> RUNNING = new HashSet<>(), LOCKED = new HashSet<>();
     @Nullable
     private static UUID warned;
@@ -70,13 +70,13 @@ public final class CryptArena {
 
     // --- Plan ---
 
-    /** Coin (le plus petit x, le plus petit z) de la bobine {@code i}, de deux blocs de cote, au ras du sol. */
+    /** Corner (smallest x, smallest z) of coil {@code i}, two blocks per side, at floor level. */
     static BlockPos coil(int i) {
         final double a = (i + 0.5) * Math.PI / 4;
         return new BlockPos((int) Math.round(X - 0.5 + 16 * Math.cos(a)), FLOOR + 1, (int) Math.round(Z - 0.5 + 16 * Math.sin(a)));
     }
 
-    /** Dalle electrifiable (0 a 7) sous cette case, ou -1 : entre deux lignes de cuivre, hors du milieu. */
+    /** Electrifiable slab (0 to 7) under this cell, or -1: between two copper lines, away from the middle. */
     private static int sector(int x, int z) {
         final double d = Math.hypot(x - X, z - Z);
         return d < 5.5 || d > RADIUS ? -1 : Math.floorMod((int) Math.floor(Math.atan2(z - Z, x - X) / (Math.PI / 4) - 0.5), COILS);
@@ -93,7 +93,7 @@ public final class CryptArena {
 
     static void draw(ForestDungeon d) {
         final BlockState air = Blocks.AIR.defaultBlockState(), plate = WorkshopContent.PLATE.get().defaultBlockState(), conduit = WorkshopContent.CONDUIT.get().defaultBlockState();
-        // cage d'escalier : un bloc plein ou l'on creuse des volees droites et leurs paliers
+        // stairwell: a solid block in which straight flights and their landings are dug
         for (int x = WELL_X - 1; x <= WELL_X + 9; x++) {
             for (int z = WELL_Z - 1; z <= WELL_Z + 9; z++) {
                 for (int y = FLOOR; y < LANDING + 3; y++) {
@@ -101,7 +101,7 @@ public final class CryptArena {
                 }
             }
         }
-        // premiere volee : sous le gisant, vers les x decroissants ; ses deux premieres marches se posent a l'ouverture
+        // first flight: under the effigy, towards decreasing x; its first two steps are placed when it opens
         for (int k = 0; k < 4; k++) {
             for (int w = 0; w < 3; w++) {
                 final int x = WELL_X + 6 - k, y = LANDING + 4 - k, z = WELL_Z + w;
@@ -116,7 +116,7 @@ public final class CryptArena {
         for (int side = 0; ; side++) {
             final int[] from = corners[side % 4], to = corners[(side + 1) % 4];
             final int x0 = WELL_X + from[0], z0 = WELL_Z + from[1];
-            // trois blocs libres au moins sous le dallage de la salle
+            // at least three free blocks under the room's paving
             d.fill(x0, y + 1, z0, x0 + 2, Math.min(y + 4, LANDING + 3), z0 + 2, air);
             d.fill(x0, y, z0, x0 + 2, y, z0 + 2, d.tiles);
             d.plan.set(from[0] == 0 ? WELL_X - 1 : WELL_X + 9, y + 2, z0 + 1, d.lamp);
@@ -135,7 +135,7 @@ public final class CryptArena {
             y -= 3;
         }
         hall(d, plate, conduit, air);
-        // couloir et grille
+        // corridor and gate
         for (int x = WELL_X + 9; x <= X - RADIUS + 1; x++) {
             final int half = x < WELL_X + 11 ? 1 : 2;
             for (int z = Z - half - 1; z <= Z + half + 1; z++) {
@@ -151,7 +151,7 @@ public final class CryptArena {
                 }
             }
         }
-        // pupitre
+        // lectern
         d.plan.set(LEVER.getX(), LEVER.getY() - 1, LEVER.getZ(), WorkshopContent.LEVER_DESK.get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
         d.plan.set(LEVER.getX(), LEVER.getY(), LEVER.getZ(), WorkshopContent.REACTIVATION_LEVER.get().defaultBlockState()
@@ -166,7 +166,7 @@ public final class CryptArena {
                 }
             }
         }
-        // carcasses et ferraille contre le mur
+        // wrecks and scrap against the wall
         for (int i = 0; i < 26; i++) {
             final double a = d.random.nextDouble() * Math.PI * 2, r = RADIUS - 1.2 - d.random.nextDouble() * 1.5;
             final int x = (int) Math.round(X + r * Math.cos(a)), z = (int) Math.round(Z + r * Math.sin(a));
@@ -186,7 +186,7 @@ public final class CryptArena {
     }
 
     /**
-     * Mine, sur l'avant-dernier palier de l'escalier cache. La bibliotheque est derriere l'arene du premier gardien ({@link ForestDungeon#LIBRARY_DOOR}).
+     * Mine, on the second-to-last landing of the hidden staircase. The library is behind the first guardian's arena ({@link ForestDungeon#LIBRARY_DOOR}).
      */
     static void rooms(ForestDungeon d) {
         new ForestRooms(d).build(ForestRooms.Room.MINE, 78, 3, 102, 27, FLOOR + 4, 12, List.of(new ForestRooms.Door(102, WELL_Z + 7, -1, 0)));
@@ -194,7 +194,10 @@ public final class CryptArena {
         d.chest(78, 3, 102, 27, FLOOR + 4);
     }
 
-    /** Passages (la grille de la mine laisse voir les filons, sans barrer l'escalier) de trois blocs entre les deux derniers paliers et leurs salles, perces apres l'escalier. */
+    /**
+     * Passages (the mine's gate lets you see the veins, without blocking the staircase) three blocks wide between the last two landings and their rooms, cut
+     * after the staircase.
+     */
     static void passages(ForestDungeon d) {
         passage(d, 103, WELL_Z + 6, WELL_X - 1, WELL_Z + 8, FLOOR + 3, true);
         for (int i = 0; i < 12; i++) {
@@ -232,7 +235,7 @@ public final class CryptArena {
                     d.plan.set(x, FLOOR - 1, z, d.lamp);
                 }
                 final int ceiling = FLOOR + 15 + (int) Math.round(6 * Math.sqrt(Math.max(0, 1 - r * r / (RADIUS * RADIUS))));
-                // nervures de cuivre dans l'axe des bobines, du sol a la voute
+                // copper ribs in line with the coils, from floor to vault
                 final double a = Math.atan2(z - Z, x - X) / (Math.PI / 4) - 0.5;
                 final boolean rib = Math.abs(a - Math.round(a)) * Math.PI / 4 * r < 1.1;
                 for (int h = FLOOR + 1; h <= ceiling + 1; h++) {
@@ -250,12 +253,12 @@ public final class CryptArena {
 
     // --- Places ---
 
-    /** Dans la salle ronde. */
+    /** In the round room. */
     static boolean inside(BlockPos p) {
         return p.getY() >= FLOOR && p.getY() < FLOOR + 24 && Math.hypot(p.getX() - X, p.getZ() - Z) <= RADIUS + 1;
     }
 
-    /** Salle, moteurs des engrenages, couloir, escalier ou mine. */
+    /** Room, cogwheel engines, corridor, staircase or mine. */
     private static boolean owns(BlockPos p) {
         return p.getY() >= FLOOR - 2 && p.getY() < FLOOR + 24 && Math.hypot(p.getX() - X, p.getZ() - Z) <= RADIUS + 3
                 || p.getY() >= FLOOR && p.getY() < LANDING + 3 && p.getX() >= WELL_X - 1 && p.getX() < X && Math.abs(p.getZ() - Z + 3) <= 5
@@ -267,7 +270,10 @@ public final class CryptArena {
         return p.getX() == MINE_DOOR.getX() && p.getY() >= MINE_DOOR.getY() && p.getY() < MINE_DOOR.getY() + 4 && p.getZ() >= MINE_DOOR.getZ() && p.getZ() < MINE_DOOR.getZ() + 3;
     }
 
-    /** Debug : premier gardien battu, escalier ouvert, match retour pret (meme deja gagne). Rend la place devant la grille de l'atelier. */
+    /**
+     * Debug: first guardian beaten, staircase open, rematch ready (even if already won). Returns the spot in front of the workshop's
+     * gate.
+     */
     public static Vec3 skipFirst(ServerLevel level, DungeonSite site) {
         final Vec3 arena = ForestArena.center(site);
         level.getEntitiesOfClass(SylvanGuardian.class, new AABB(arena, arena).inflate(40, 24, 40)).forEach(SylvanGuardian::discard);
@@ -303,13 +309,13 @@ public final class CryptArena {
         return (p.getX() == X - RADIUS - 3 || p.getX() == X - RADIUS - 2) && Math.abs(p.getZ() - Z) <= 2 && p.getY() > FLOOR && p.getY() <= FLOOR + 5;
     }
 
-    /** Incassable jusqu'a la fin du match retour. */
+    /** Unbreakable until the end of the rematch. */
     static boolean isProtected(Level level, DungeonPlan plan, BlockPos pos, BlockPos local) {
         return owns(local) && !level.getBlockState(pos).isAir()
                 && (plan.code(local.getX(), local.getY(), local.getZ()) > DungeonPlan.AIR || isGate(local) && level.getBlockState(pos).is(gateBlock().getBlock()));
     }
 
-    /** Les engrenages tournent quand la machine est reveillee, puis pour toujours. */
+    /** The cogwheels turn when the machine is awake, then forever. */
     static boolean hasDrive(BlockPos local) {
         return Math.hypot(local.getX() - X, local.getZ() - Z) <= RADIUS + 3 && local.getY() < FLOOR + 24;
     }
@@ -329,7 +335,7 @@ public final class CryptArena {
         return site != null && LOCKED.contains(site);
     }
 
-    /** Devant la grille, cote couloir. */
+    /** In front of the gate, corridor side. */
     static Vec3 outside(DungeonSite site) {
         return Vec3.atBottomCenterOf(site.toWorld(WELL_X + 10, FLOOR + 1, Z));
     }
@@ -338,7 +344,7 @@ public final class CryptArena {
         return Vec3.atBottomCenterOf(site.toWorld(X, FLOOR + 1, Z));
     }
 
-    // --- Bobines ---
+    // --- Coils ---
 
     private static BlockPos coilAt(DungeonSite site, int i, int k, int h) {
         return site.toWorld(coil(i).offset(k & 1, h, k >> 1));
@@ -357,7 +363,7 @@ public final class CryptArena {
         return ArenaPillars.isStanding(level, site, true, i);
     }
 
-    /** Change toute la bobine : rouge quand elle recharge la machine, bleue quand un joueur l'a rallumee. */
+    /** Changes the whole coil: red when it recharges the machine, blue when a player has relit it. */
     public static void light(ServerLevel level, DungeonSite site, int i, CoilState state) {
         if (state(level, site, i) == state || !isStanding(level, site, i)) {
             return;
@@ -368,7 +374,7 @@ public final class CryptArena {
         level.playSound(null, at.x, at.y, at.z, (state.powered() ? SoundContent.PUZZLE_TURN : SoundContent.GUARDIAN_SHIELD_HIT).get(), SoundSource.BLOCKS, 2f, state.powered() ? 1.5f : 0.7f);
     }
 
-    /** Bobine bleue le temps de la cinematique ; eteinte ensuite, sauf si le combat s'en sert deja. */
+    /** Blue coil for the duration of the cinematic; switched off afterwards, unless the fight is already using it. */
     static void show(ServerLevel level, DungeonSite site, int i, boolean on) {
         if (level.isLoaded(coilAt(site, i, 0, 1)) && state(level, site, i) == (on ? CoilState.OFF : CoilState.LIT)) {
             light(level, site, i, on ? CoilState.LIT : CoilState.OFF);
@@ -389,7 +395,7 @@ public final class CryptArena {
         }
     }
 
-    /** Lignes du sol, entre les dalles : allumees tant qu'elles se dechargent. */
+    /** Floor lines, between the slabs: lit while they discharge. */
     public static void power(ServerLevel level, DungeonSite site, boolean on) {
         for (int x = X - RADIUS; x <= X + RADIUS; x++) {
             for (int z = Z - RADIUS; z <= Z + RADIUS; z++) {
@@ -415,7 +421,7 @@ public final class CryptArena {
         return all;
     }
 
-    /** Allume {@code count} bobines entieres au hasard. */
+    /** Lights {@code count} whole coils at random. */
     public static void surge(ServerLevel level, DungeonSite site, int count) {
         final List<Integer> all = new ArrayList<>();
         for (int i = 0; i < COILS; i++) {
@@ -436,12 +442,12 @@ public final class CryptArena {
         power(level, site, false);
     }
 
-    /** Milieu d'une bobine, au sol. */
+    /** Middle of a coil, on the floor. */
     public static Vec3 middle(DungeonSite site, int i) {
         return ArenaPillars.middle(site, true, i);
     }
 
-    /** Bobines debout : de quoi s'abriter du souffle. */
+    /** Coils standing: something to shelter from the blast. */
     public static List<Vec3> standing(Level level, DungeonSite site) {
         final List<Vec3> all = new ArrayList<>();
         for (int i = 0; i < COILS; i++) {
@@ -452,7 +458,7 @@ public final class CryptArena {
         return all;
     }
 
-    /** Le gardien heurte une bobine devant lui : elle est detruite ; allumee, elle le blesse ({@code PILLAR}). */
+    /** The guardian hits a coil in front of it: it is destroyed; if lit, it hurts the guardian ({@code PILLAR}). */
     public static ForestArena.Impact strike(ServerLevel level, SylvanGuardian guardian, Vec3 heading) {
         final DungeonSite site = site(level, guardian.blockPosition());
         final int i = site == null ? -1 : ForestArena.struck(guardian, site, true, heading);
@@ -468,13 +474,13 @@ public final class CryptArena {
         return lit ? ForestArena.Impact.PILLAR : ForestArena.Impact.HARMLESS;
     }
 
-    /** Dalle sous ce joueur, ou -1. */
+    /** Slab under this player, or -1. */
     public static int sector(DungeonSite site, BlockPos pos) {
         final BlockPos p = site.toLocal(pos);
         return sector(p.getX(), p.getZ());
     }
 
-    /** Directions, vues du milieu, des quatre dalles de cette moitie. */
+    /** Directions, seen from the middle, of the four slabs of this half. */
     public static double[] sectors(DungeonSite site, int parity) {
         final double[] all = new double[COILS / 2];
         final Vec3 center = center(site);
@@ -486,7 +492,7 @@ public final class CryptArena {
         return all;
     }
 
-    /** Etincelles sur une dalle sur deux : l'avertissement, puis la decharge. */
+    /** Sparks on every other slab: the warning, then the discharge. */
     public static void spark(ServerLevel level, DungeonSite site, int parity, boolean strike) {
         for (int x = X - RADIUS; x <= X + RADIUS; x += 2) {
             for (int z = Z - RADIUS; z <= Z + RADIUS; z += 2) {
@@ -499,7 +505,7 @@ public final class CryptArena {
         }
     }
 
-    // --- Combat ---
+    // --- Fight ---
 
     @Nullable
     static SylvanGuardian guardian(ServerLevel level, DungeonSite site) {
@@ -508,7 +514,10 @@ public final class CryptArena {
                 .stream().findFirst().orElse(null);
     }
 
-    /** Chaque seconde, pour un joueur proche : la machine est a sa place, eteinte, tant qu'elle n'a pas ete vaincue. */
+    /**
+     * Every second, for a nearby player: the machine is in its place, switched off, as long as it has not been
+     * defeated.
+     */
     static void tick(ServerLevel level, DungeonSite site, ServerPlayer player) {
         final Vec3 center = center(site);
         if (!player.position().closerThan(center, 56) || !level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(center)))) {
@@ -537,7 +546,7 @@ public final class CryptArena {
         level.addFreshEntity(guardian);
     }
 
-    /** Bobines, ferraille et levier tels que sur le plan. */
+    /** Coils, scrap and lever as on the plan. */
     private static void restore(ServerLevel level, DungeonSite site) {
         final DungeonPlan plan = ForestDungeon.plan(site);
         dark(level, site);
@@ -604,7 +613,7 @@ public final class CryptArena {
         }
     }
 
-    /** Fin du combat, gagne ou non. */
+    /** End of the fight, won or not. */
     public static void reopen(ServerLevel level, BlockPos pos) {
         final DungeonSite site = site(level, pos);
         if (site == null) {
@@ -623,7 +632,7 @@ public final class CryptArena {
         }));
     }
 
-    /** Donjon refait : la machine s'en va, sa salle se rouvre. */
+    /** Dungeon rebuilt: the machine goes away, its room reopens. */
     static void dismiss(ServerLevel level, DungeonSite site) {
         final SylvanGuardian guardian = guardian(level, site);
         if (guardian != null) {
@@ -680,7 +689,7 @@ public final class CryptArena {
         }
     }
 
-    /** Deux coups de levier : le premier previent. */
+    /** Two pulls of the lever: the first one warns. */
     private static void pull(ServerLevel level, DungeonSite site, Player player) {
         final SylvanGuardian guardian = guardian(level, site);
         if (guardian == null || !guardian.dormant()) {
@@ -703,7 +712,7 @@ public final class CryptArena {
         guardian.start();
     }
 
-    /** Match retour gagne : un coffre par combattant, et les filons de la mine se laissent miner. */
+    /** Rematch won: one chest per fighter, and the mine's veins can be mined. */
     public static void conquered(ServerLevel level, BlockPos pos, int fighters) {
         final DungeonSite site = site(level, pos);
         if (site == null) {
@@ -730,14 +739,17 @@ public final class CryptArena {
         TheRift.LOGGER.info("Match retour gagne dans le donjon en {} {}, {} combattants", site.cx(), site.cz(), fighters);
     }
 
-    // --- Tombeau ---
+    // --- Tomb ---
 
-    /** Plancher qui s'efface a l'ouverture du gisant (5 x 3, deux blocs d'epaisseur). */
+    /** Floor that vanishes when the effigy opens (5 x 3, two blocks thick). */
     static boolean isHatch(BlockPos p) {
         return p.getX() >= WELL_X && p.getX() <= WELL_X + 6 && p.getZ() >= WELL_Z && p.getZ() <= WELL_Z + 2 && p.getY() >= LANDING + 3 && p.getY() <= LANDING + 4;
     }
 
-    /** Ouvre l'escalier sous le gisant : les deux premieres marches remplacent le plancher, ouvert jusqu'au premier palier (on s'y cognait la tete). */
+    /**
+     * Opens the staircase under the effigy: the first two steps replace the floor, open as far as the first landing (you used to hit your head
+     * there).
+     */
     static void openStairs(ServerLevel level, DungeonSite site) {
         for (int k = 0; k < 7; k++) {
             for (int w = 0; w < 3; w++) {

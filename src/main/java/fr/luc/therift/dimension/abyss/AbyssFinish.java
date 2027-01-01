@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
-/** Derniere passe : murets relies, miettes retirees, lumiere sur tous les chemins. */
+/** Last pass: walls connected, crumbs removed, light on every path. */
 final class AbyssFinish {
     private static final int[][] SIX = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
     private final AbyssBuild b;
@@ -27,7 +27,7 @@ final class AbyssFinish {
         walls();
     }
 
-    /** Morceaux de moins de 400 blocs qui ne touchent rien (les nuages, plus bas que tout, restent). */
+    /** Pieces of fewer than 400 blocks touching nothing (the clouds, lower than everything, stay). */
     private void crumbs() {
         final short[] raw = c.raw();
         final int[] mark = new int[raw.length];
@@ -67,11 +67,11 @@ final class AbyssFinish {
         }
     }
 
-    /** Terres ou poussent les plantes du mod (tag {@code therift:biome_soil}). */
+    /** Soils the mod's plants grow on (tag {@code therift:biome_soil}). */
     private static final Set<String> SOIL = Set.of("rift_ash", "ash_gravel", "crystal_sand", "crystal_sandstone", "banded_stone", "pink_banded_stone", "white_banded_stone", "mauve_banded_stone", "geode_shell", "abyss_stone", "cobbled_abyss_stone", "cracked_abyss_stone", "mossy_riftstone", "riftstone", "rift_slate", "rift_dirt", "rift_grass_block", "golden_moss_block", "rift_moss_block", "abyss_moss", "veined_abyss_moss");
     private static final Set<String> PLANTS = Set.of("black_fern", "red_bulb", "crystal_sprouts", "golden_reef_flower", "blue_reef_flower");
 
-    /** Une plante sur de la pierre tomberait au premier bloc touche a cote : elle est retiree. */
+    /** A plant on stone would fall at the first block touched next to it: it is removed. */
     private void plants() {
         for (int y = 1; y < AbyssCells.SIZE_Y; y++) {
             for (int z = AbyssCells.MIN_Z; z < AbyssCells.MIN_Z + AbyssCells.SIZE_Z; z++) {
@@ -155,10 +155,10 @@ final class AbyssFinish {
         }
     }
 
-    /** Sous la lumiere {@code DIM}, un chemin recoit une lampe. */
+    /** Below light level {@code DIM}, a path gets a lamp. */
     private static final int DIM = 6;
 
-    /** Dehors, ou le noir voulu au fond d'un vide. */
+    /** Outside, or the intended darkness at the bottom of a void. */
     private boolean tooFar(int x, int y, int z) {
         if (c.base(c.cell(x, y - 1, z)).equals("abyss_eye_pupil")) {
             return true;
@@ -171,7 +171,7 @@ final class AbyssFinish {
         return Math.abs(z) > 84 || Math.abs(x) > 124 || AbyssWell.almond(x, z) > 1.02;
     }
 
-    /** Lampe dans un mur a trois ou quatre blocs du sol, sinon au plafond, sinon dans le dallage. */
+    /** Lamp in a wall three or four blocks above the floor, otherwise in the ceiling, otherwise in the paving. */
     private int[] lampSpot(int x, int y, int z) {
         int[] best = null;
         double score = 1e9;
@@ -181,13 +181,13 @@ final class AbyssFinish {
                     final int px = x + dx;
                     final int pz = z + dz;
                     final double far = Math.hypot(dx, dz);
-                    // une lampe tous les cinq blocs de mur plutot qu'en paquets
+                    // one lamp every five blocks of wall rather than in clusters
                     final double rank = far + (up == 3 ? 0 : 0.5) + (Math.floorMod(c.open(px + 1, y + up, pz) || c.open(px - 1, y + up, pz) ? pz : px, 5) == 0 ? 0 : 4);
                     if (Math.abs(dx) + Math.abs(dz) + up > 9 || rank >= score || !lampable(px, y + up, pz)) {
                         continue;
                     }
                     for (int[] d : SIX) {
-                        // jamais sur un meuble : trois blocs de pierre derriere la lampe
+                        // never on furniture: three blocks of stone behind the lamp
                         if (d[1] == 0 && c.full(px - d[0], y + up, pz - d[2]) && c.full(px - 2 * d[0], y + up, pz - 2 * d[2]) && c.full(px - 3 * d[0], y + up, pz - 3 * d[2]) && c.air(px + d[0], y + up, pz + d[2]) && c.air(px + d[0], y + up - 1, pz + d[2]) && sees(px + d[0], y + up, pz + d[2], x, y + 1, z)) {
                             score = rank;
                             best = new int[] {px, y + up, pz};
@@ -204,7 +204,7 @@ final class AbyssFinish {
                 return lampable(x, y + up, z) && c.full(x, y + up + 1, z) ? new int[] {x, y + up, z} : null;
             }
         }
-        // au sol, sur la trame du dallage
+        // on the floor, following the paving grid
         for (int r = 0; r <= 5; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
@@ -239,7 +239,7 @@ final class AbyssFinish {
         return true;
     }
 
-    /** Lampe assortie a la pierre qu'elle remplace. */
+    /** Lamp matching the stone it replaces. */
     private String lampOf(int[] p) {
         final AbyssBuild.Room r = b.rooms.stream().filter(o -> Math.abs(p[0] - o.x) <= o.rx + 4 && Math.abs(p[2] - o.z) <= o.rz + 4 && p[1] >= o.y - 12 && p[1] <= o.y + o.h + 3).findFirst().orElse(null);
         if (r != null) {
@@ -254,7 +254,7 @@ final class AbyssFinish {
         return "abyss_dungeon_lamp";
     }
 
-    // ------------------------------------------------------------------ murets
+    // ------------------------------------------------------------------ walls
     private boolean joins(int x, int y, int z) {
         final int id = c.cell(x, y, z);
         return c.kind(id) == 1 || id > AbyssCells.AIR && c.base(id).endsWith("_wall");

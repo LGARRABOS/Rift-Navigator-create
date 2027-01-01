@@ -25,9 +25,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Console de navigation. Son identifiant sert d'identite au vaisseau qui la porte : il voyage avec elle dans les
- * donnees du bloc (assemblage Sable, saut inter-dimensions). Elle garde les ancres apprises, la selection et
- * l'heure du dernier saut ; l'energie (rotation et cellules) est l'affaire du generateur de faille.
+ * Navigation console. Its identifier serves as the identity of the ship that carries it: it travels with it in the
+ * block's data (Sable assembly, inter-dimension jump). It keeps the learnt anchors, the selection and the time of the
+ * last jump; energy (rotation and cells) is the rift generator's business.
  */
 public class RiftConsoleBlockEntity extends BlockEntity {
 
@@ -40,11 +40,11 @@ public class RiftConsoleBlockEntity extends BlockEntity {
     private final Set<UUID> knownAnchors = new LinkedHashSet<>();
     @Nullable
     private UUID selected;
-    /** Heure de jeu (Overworld) du dernier saut. */
+    /** Game time (Overworld) of the last jump. */
     private long lastJumpTick = Long.MIN_VALUE / 2;
-    /** Vaisseaux fille lies (identifiant de console -> dernier nom connu). */
+    /** Linked daughter ships (console identifier -> last known name). */
     private final Map<UUID, String> daughters = new LinkedHashMap<>();
-    /** Vaisseau-mere auquel ce vaisseau est lie, ou null. */
+    /** Mothership this ship is linked to, or null. */
     @Nullable
     private UUID mother;
 
@@ -56,7 +56,7 @@ public class RiftConsoleBlockEntity extends BlockEntity {
         return shipId;
     }
 
-    /** Code court du vaisseau, affiche dans les listes des ancres privees. */
+    /** Short code of the ship, shown in the lists of private anchors. */
     public String shipCode() {
         return "VSX-" + shipId.toString().substring(0, 4).toUpperCase(Locale.ROOT);
     }
@@ -76,14 +76,14 @@ public class RiftConsoleBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    /** Le vaisseau Sable qui porte cette console, ou null si elle est posee au sol. */
+    /** The Sable ship that carries this console, or null if it is placed on the ground. */
     @Nullable
     public ServerSubLevel ship() {
         final SubLevel subLevel = level == null || level.isClientSide ? null : Sable.HELPER.getContaining(this);
         return subLevel instanceof ServerSubLevel server && !server.isRemoved() ? server : null;
     }
 
-    /** Nom du vaisseau : nom Sable, sinon nom donne a la console a l'enclume, sinon « Vaisseau XXXX ». */
+    /** Name of the ship: Sable name, otherwise name given to the console on an anvil, otherwise "Vaisseau XXXX". */
     public String shipName() {
         final ServerSubLevel ship = ship();
         if (ship != null && ship.getName() != null && !ship.getName().isBlank()) {
@@ -99,7 +99,7 @@ public class RiftConsoleBlockEntity extends BlockEntity {
         return Collections.unmodifiableSet(knownAnchors);
     }
 
-    /** @return vrai si l'ancre etait inconnue */
+    /** @return true if the anchor was unknown */
     public boolean learn(UUID anchor) {
         final boolean added = knownAnchors.add(anchor);
         if (selected == null) {
@@ -226,7 +226,7 @@ public class RiftConsoleBlockEntity extends BlockEntity {
         mother = tag.hasUUID("mother") ? tag.getUUID("mother") : null;
     }
 
-    /** Recupere le nom donne a l'objet console sur une enclume. */
+    /** Retrieves the name given to the console item on an anvil. */
     @Override
     protected void applyImplicitComponents(DataComponentInput input) {
         super.applyImplicitComponents(input);

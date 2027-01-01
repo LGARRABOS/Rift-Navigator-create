@@ -6,7 +6,7 @@ import fr.luc.therift.navigation.content.FlywheelBearingBlockEntity;
 
 import javax.annotation.Nullable;
 
-/** Peripherique {@code flywheel_bearing} : palier de volant d'inertie (lecture seule ; la restitution reste a la redstone). */
+/** Peripheral {@code flywheel_bearing}: flywheel bearing (read only; release stays with redstone). */
 public class FlywheelPeripheral implements IPeripheral {
 
     private final FlywheelBearingBlockEntity bearing;
@@ -30,13 +30,13 @@ public class FlywheelPeripheral implements IPeripheral {
         return bearing;
     }
 
-    /** Energie stockee, en SU·s. */
+    /** Stored energy, in SU·s. */
     @LuaFunction(mainThread = true)
     public final double getStored() {
         return bearing.stored();
     }
 
-    /** Capacite de stockage, en SU·s (masses x {@code flywheel.storagePerMass}). */
+    /** Storage capacity, in SU·s (masses x {@code flywheel.storagePerMass}). */
     @LuaFunction(mainThread = true)
     public final double getCapacity() {
         return bearing.storageCapacity();
@@ -47,13 +47,13 @@ public class FlywheelPeripheral implements IPeripheral {
         return bearing.masses();
     }
 
-    /** Vrai pendant la restitution (signal redstone). */
+    /** True while releasing (redstone signal). */
     @LuaFunction(mainThread = true)
     public final boolean isReleasing() {
         return bearing.isReleasing();
     }
 
-    /** Puissance de sortie maximale en restitution, en SU. */
+    /** Maximum output power when releasing, in SU. */
     @LuaFunction(mainThread = true)
     public final double getMaxOutput() {
         return bearing.maxOutput();

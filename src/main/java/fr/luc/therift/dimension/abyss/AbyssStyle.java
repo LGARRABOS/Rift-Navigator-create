@@ -1,6 +1,6 @@
 package fr.luc.therift.dimension.abyss;
 
-/** Matieres d'un lieu. Les quatre premieres viennent des donjons deja faits, deja rongees par l'abime. */
+/** Materials of a place. The first four come from the dungeons already made, already eaten away by the abyss. */
 enum AbyssStyle {
     ABYSS("abyss_dungeon", "abyss_stone", "cobbled_abyss_stone", "oozing_abyss_dungeon_bricks", "abyss_dungeon_bricks", "abyss_pillar_base", "abyss_pillar_capital",
             "abyss_dungeon_tiles", "abyss_dungeon_lamp"),
@@ -10,10 +10,10 @@ enum AbyssStyle {
             "smooth_forest_dungeon_stone", "forest_dungeon_tiles", "forest_dungeon_lamp"),
     CRYSTAL("crystal_dungeon", "crystal_sandstone", "geode_shell", "swallowed_crystal_bricks", "inlaid_crystal_dungeon_bricks", "smooth_crystal_dungeon_stone",
             "smooth_crystal_dungeon_stone", "crystal_dungeon_tiles", "crystal_dungeon_lamp"),
-    /** Le noeud : les trois mondes se melangent. */
+    /** The node: the three worlds blend together. */
     KNOT("abyss_dungeon", "abyss_stone", "swallowed_forest_bricks", "swallowed_reef_bricks", "swallowed_crystal_bricks", "abyss_pillar_base", "abyss_pillar_capital",
             "abyss_dungeon_tiles", "abyss_dungeon_lamp"),
-    /** Le nerf : la pierre devient de la chair. */
+    /** The nerve: the stone turns into flesh. */
     NERVE("abyss_dungeon", "abyss_eyelid", "abyss_eyelid", "oozing_abyss_dungeon_bricks", "abyss_eyelid", "abyss_pillar_base", "abyss_pillar_capital",
             "abyss_eyelid", "abyss_dungeon_lamp");
 

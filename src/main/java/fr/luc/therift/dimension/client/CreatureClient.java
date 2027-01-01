@@ -30,13 +30,13 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** Rendu des creatures de The Rift : modele genere, texture, calque lumineux ; jauge d'endurance de la raie. */
+/** Rendering of The Rift's creatures: generated model, texture, glowing layer; stamina gauge of the ray. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class CreatureClient {
     private static final List<Look<?>> LOOKS = new ArrayList<>();
     private static final ModelLayerLocation SADDLE = layer("rift_ray_saddle");
 
-    /** @param glow la texture {@code <id>_glow.png} existe */
+    /** @param glow the texture {@code <id>_glow.png} exists */
     private record Look<T extends Mob>(String id, Supplier<EntityType<T>> type, float shadow, boolean glow,
                                        CreatureModel.Animation<? super T> animation) {
         void register(EntityRenderersEvent.RegisterRenderers event) {
@@ -95,7 +95,7 @@ public final class CreatureClient {
         event.registerEntityRenderer(RiftCreatures.CRYSTAL_SPIKE.get(), BossEffects.ShardRenderer::new);
     }
 
-    /** Clips de Blockbench relus apres F3+T. */
+    /** Blockbench clips, read again after F3+T. */
     @SubscribeEvent
     public static void reload(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(CreatureClips.RELOAD);
@@ -106,7 +106,7 @@ public final class CreatureClient {
         event.registerAbove(VanillaGuiLayers.EXPERIENCE_BAR, TheRift.id("ray_stamina"), (graphics, delta) -> stamina(graphics));
     }
 
-    /** Endurance de la raie montee, a la place de la barre d'experience ; orange quand elle est a bout de souffle. */
+    /** Stamina of the ridden ray, in place of the experience bar; orange when it is out of breath. */
     private static void stamina(GuiGraphics graphics) {
         final Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null || !(mc.player.getVehicle() instanceof RiftRay ray)) {
@@ -159,7 +159,7 @@ public final class CreatureClient {
         }
     }
 
-    /** Selle de la raie : modele a part, meme animation du corps. */
+    /** Saddle of the ray: separate model, same body animation. */
     private static final class SaddleLayer<T extends Mob> extends RenderLayer<T, CreatureModel<T>> {
         private final CreatureModel<T> model;
 

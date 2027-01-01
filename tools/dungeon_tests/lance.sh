@@ -1,4 +1,4 @@
-# lance.sh <monde> : compile et lance le serveur de test
+# lance.sh <world>: compiles and starts the test server
 bash /c/Users/garra/work/sync.sh; cd /c/Users/garra/work/rift; python tools/make_rift_world.py | tail -1
 mkdir -p src/main/java/fr/luc/therift/dev; cp /c/Users/garra/work/rift-donjons/java/DungeonBot.java src/main/java/fr/luc/therift/dev/
 sed -i "s/^level-name=.*/level-name=$1/" run-server/server.properties

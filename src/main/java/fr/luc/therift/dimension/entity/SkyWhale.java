@@ -25,22 +25,22 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Baleine des nues : rare, enorme et inoffensive. Une au plus par zone de {@link #ZONE} blocs, zone qu'elle ne quitte pas
- * ({@link RiftWorldData#whales}, tenu a jour aussi quand elle est dechargee). Elle traverse tout sans rien pousser, blesser
- * ni casser, et passe au-dessus du relief.
+ * Sky whale: rare, enormous and harmless. At most one per zone of {@link #ZONE} blocks, a zone it does not leave ({@link
+ * RiftWorldData#whales}, kept up to date even when it is unloaded). It passes through everything without pushing, hurting
+ * or breaking anything, and goes over the relief.
  */
 public class SkyWhale extends SkyCreature {
     public static final int ZONE = 512;
     private static final int MARGIN = 48;
     private static final int CHECK = 100;
-    /** Zone rendue libre apres cinq minutes sans nouvelle de sa baleine. */
+    /** Zone freed after five minutes without news of its whale. */
     private static final int PATIENCE = 6000;
-    /** Pas deux baleines en vue au meme endroit. */
+    /** Not two whales in sight in the same place. */
     private static final double APART = 192;
-    /** Heure de la prochaine visite, par joueur. */
+    /** Time of the next visit, per player. */
     private static final Map<UUID, Long> NEXT = new HashMap<>();
 
-    /** Une nouvelle venue rejoint, un peu plus vite, le joueur qui l'a fait venir ; une minute et demie au plus. */
+    /** A newcomer joins, a little faster, the player who brought it; a minute and a half at most. */
     private static final int VISIT = 1800;
     @Nullable
     private UUID visited;
@@ -71,7 +71,7 @@ public class SkyWhale extends SkyCreature {
                 continue;
             }
             final Long due = NEXT.get(player.getUUID());
-            // premiere fois, ou heure d'un autre monde
+            // first time, or time from another world
             if (due == null || due - now > average * 1.5 || now - due > 24000) {
                 NEXT.put(player.getUUID(), now + (long) (average * (0.6 + 0.6 * level.random.nextDouble())));
             } else if (now >= due && attempt(level, player)) {
@@ -81,8 +81,8 @@ public class SkyWhale extends SkyCreature {
     }
 
     /**
-     * Fait venir une baleine du plus loin que la distance de simulation permet : devant ou sur les cotes du joueur si c'est
-     * assez loin, sinon dans son dos, pour qu'on ne la voie pas surgir. Elle passe ensuite pres de lui.
+     * Brings in a whale from as far as the simulation distance allows: in front of or beside the player if that is far
+     * enough, otherwise behind, so that it is not seen popping up. It then passes near the player.
      */
     public static boolean attempt(ServerLevel level, ServerPlayer player) {
         final Vec3 near = player.position();
@@ -133,7 +133,8 @@ public class SkyWhale extends SkyCreature {
                 return new Vec3(x, altitude(getX(), getZ(), x, z), z);
             }
         }
-        // au bord de ce que le jeu simule : demi-tour vers le joueur, sans quitter sa zone ; sinon elle resterait figee la
+        // at the edge of what the game simulates: turn back towards the player, without leaving its zone; otherwise it
+        // would stay frozen there
         final Player player = level().getNearestPlayer(this, 256);
         if (player == null) {
             return null;
@@ -174,7 +175,7 @@ public class SkyWhale extends SkyCreature {
             final Vec3 home = home();
             if (!RiftWorldData.get(level).whaleSeen(zone(home.x, home.z), getUUID(), level.getGameTime())
                     && level.getNearestPlayer(this, 160) == null) {
-                discard(); // une autre a pris la zone pendant qu'elle etait dechargee
+                discard(); // another one took the zone while it was unloaded
             }
         }
     }
@@ -201,7 +202,7 @@ public class SkyWhale extends SkyCreature {
     protected void pushEntities() {
     }
 
-    /** Tete, queue et nageoires depassent de la boite de collision : sans cela elle disparait au bord de l'ecran. */
+    /** Head, tail and fins stick out of the collision box: without this it disappears at the edge of the screen. */
     @Override
     public AABB getBoundingBoxForCulling() {
         return getBoundingBox().inflate(4);

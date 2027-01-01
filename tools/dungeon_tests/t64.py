@@ -1,4 +1,4 @@
-"""Armures : solidite, pause de la reparation apres un coup. (rien d'autre en cours)"""
+"""Armours: durability, pause of the repair after a blow. (nothing else running)"""
 import re,sys,time
 sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
 from t4lib import R

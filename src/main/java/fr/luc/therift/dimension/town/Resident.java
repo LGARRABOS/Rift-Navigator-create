@@ -34,11 +34,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Le corps d'un habitant. Il va ou {@link Residents} l'envoie et y fait son geste ; attaque dans son quartier, il se bat avec son outil. Il ne meurt
- * jamais : trop blesse, il part se remettre un cycle au refuge. Les joueurs ne peuvent pas lui faire de mal.
+ * The body of a resident. They go where {@link Residents} sends them and do their gesture there; when attacked in their quarter, they fight with
+ * their tool. They never die: too badly hurt, they go to recover for a cycle at the refuge. Players cannot harm them.
  */
 public final class Resident extends PathfinderMob {
-    /** Part de vie qu'un habitant ne retire jamais a un envahisseur. */
+    /** Share of health a resident never takes from an invader. */
     private static final float SPARED = 0.3f;
     private static final EntityDataAccessor<String> FOLK = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> GESTURE = SynchedEntityData.defineId(Resident.class, EntityDataSerializers.STRING);
@@ -54,7 +54,7 @@ public final class Resident extends PathfinderMob {
     private int still, strike, retry;
     private Vec3 last = Vec3.ZERO;
     private final Set<BlockPos> doors = new HashSet<>();
-    /** Client : heure du dernier changement de geste, et du dernier coup recu. */
+    /** Client: time of the last change of gesture, and of the last blow received. */
     public float changedAt, hurtAt = -100;
 
     public Resident(EntityType<? extends Resident> type, Level level) {
@@ -90,7 +90,7 @@ public final class Resident extends PathfinderMob {
         return entityData.get(FOLK);
     }
 
-    /** Nom du clip qu'il joue quand il ne marche pas. */
+    /** Name of the clip they play when not walking. */
     public String gesture() {
         return entityData.get(GESTURE);
     }
@@ -104,14 +104,14 @@ public final class Resident extends PathfinderMob {
         return folk().isEmpty() ? super.getName() : Component.translatable("resident.therift." + folk());
     }
 
-    /** Il se bat en ce moment, donc les envahisseurs peuvent le viser. */
+    /** They are fighting at the moment, so invaders can target them. */
     public boolean fights() {
         return order != null && order.activity() == Activity.DEFEND;
     }
 
-    // ------------------------------------------------------------------ obeir
+    // ------------------------------------------------------------------ obeying
 
-    /** @param loaded il a une caisse dans les bras */
+    /** @param loaded they have a crate in their arms */
     void obey(Residents.Order next, Job job, boolean loaded) {
         this.loaded = loaded;
         entityData.set(JOB, job.id());
@@ -132,7 +132,7 @@ public final class Resident extends PathfinderMob {
         final ServerLevel level = (ServerLevel) level();
         BlockPos goal = order.spot().pos();
         if (!Route.standable(level, goal)) {
-            // place occupee par un bloc, ou chantier pas encore la : au plus pres
+            // place occupied by a block, or construction not there yet: as near as possible
             goal = BlockPos.findClosestMatch(goal, 5, 3, p -> Route.standable(level, p)).map(BlockPos::immutable).orElse(null);
         }
         final BlockPos here = Route.standable(level, blockPosition()) ? blockPosition()
@@ -151,7 +151,7 @@ public final class Resident extends PathfinderMob {
         Residents.seek(this);
     }
 
-    /** Sort de son lit sur le cote. */
+    /** Gets out of bed on the side. */
     private void rise() {
         if ("sleep".equals(gesture()) && order != null) {
             final BlockPos side = order.spot().pos();
@@ -165,7 +165,7 @@ public final class Resident extends PathfinderMob {
         setNoGravity(false);
     }
 
-    /** Aucun chemin : il n'apparait a sa place que si personne ne le voit partir ni arriver ; sinon il attend et cherche de nouveau. */
+    /** No path: they appear at their place only if nobody sees them leave or arrive; otherwise they wait and search again. */
     private void stranded(BlockPos goal) {
         route = null;
         retry = RETRY;
@@ -175,7 +175,7 @@ public final class Resident extends PathfinderMob {
         }
     }
 
-    /** Arrive, a quelques pas pres. */
+    /** Arrived, within a few steps. */
     boolean reached(BlockPos goal) {
         return settled && blockPosition().distManhattan(goal) < 5;
     }
@@ -250,7 +250,7 @@ public final class Resident extends PathfinderMob {
         getLookControl().setLookAt(x, getEyeY(), z);
         if (++still > STUCK) {
             if (position().distanceTo(last) < 0.6) {
-                // pousse contre un meuble ou un autre habitant : un pas de plus, ou un chemin case par case
+                // pushed against a piece of furniture or another resident: one more step, or a path cell by cell
                 if (position().distanceTo(new Vec3(x, y, z)) < 1.8 && Route.standable(level, next)) {
                     moveTo(x, y, z, getYRot(), 0);
                 } else {
@@ -279,13 +279,13 @@ public final class Resident extends PathfinderMob {
         if (order.bed() != null) {
             final TownPlan.Spot pillow = Residents.pillow((ServerLevel) level(), order.bed());
             if (pillow != null) {
-                // couche, la tete sur l'oreiller
+                // lying down, head on the pillow
                 lie(pillow.pos(), pillow.pos().getY() + 0.5625, pillow.facing());
                 return;
             }
         }
         if ("sleep".equals(order.spot().gesture())) {
-            // pas de lit pour lui : par terre, la tete contre le mur
+            // no bed for them: on the floor, head against the wall
             final BlockPos at = order.spot().pos();
             lie(at, Route.feet((ServerLevel) level(), at), order.spot().facing().getOpposite());
             return;
@@ -307,7 +307,7 @@ public final class Resident extends PathfinderMob {
         yBodyRotO = yHeadRotO = yRotO = getYRot();
     }
 
-    /** A sa place : il ne derive pas, et son outil s'entend. */
+    /** At their place: they do not drift, and their tool can be heard. */
     private void work(ServerLevel level) {
         if ("sleep".equals(gesture())) {
             setDeltaMovement(Vec3.ZERO);
@@ -364,7 +364,7 @@ public final class Resident extends PathfinderMob {
         }
     }
 
-    /** Referme derriere lui ; vrai quand il n'y a plus rien a faire. */
+    /** Closes behind them; true when there is nothing left to do. */
     private boolean shut(ServerLevel level, BlockPos pos) {
         final BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof DoorBlock door) || !door.isOpen(state)) {
@@ -377,9 +377,9 @@ public final class Resident extends PathfinderMob {
         return true;
     }
 
-    // ------------------------------------------------------------------ se battre
+    // ------------------------------------------------------------------ fighting
 
-    /** Vrai tant qu'un envahisseur est a portee. */
+    /** True as long as an invader is within reach. */
     private boolean battle(ServerLevel level) {
         if (tickCount % 10 == 0) {
             final BlockPos home = order.spot().pos();
@@ -418,7 +418,8 @@ public final class Resident extends PathfinderMob {
                 entityData.set(GESTURE, "fight");
                 level.broadcastEntityEvent(this, (byte) 60);
             } else if (strike == STRIKE - 8) {
-                // il use l'ennemi et le retient, mais le dernier coup revient aux joueurs : sans eux, la ville ne gagne pas toute seule
+                // they wear the enemy down and hold it back, but the last blow belongs to the players: without them,
+                // the town does not win by itself
                 if (foe.getHealth() - getAttributeValue(Attributes.ATTACK_DAMAGE) > foe.getMaxHealth() * SPARED) {
                     doHurtTarget(foe);
                 }
@@ -431,7 +432,7 @@ public final class Resident extends PathfinderMob {
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 60) {
-            // un nouveau coup : le geste repart du debut
+            // a new blow: the gesture starts from the beginning
             changedAt = tickCount;
         } else {
             super.handleEntityEvent(id);
@@ -440,7 +441,7 @@ public final class Resident extends PathfinderMob {
 
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        // seuls les envahisseurs peuvent le blesser
+        // only invaders can hurt them
         return !source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)
                 && !(source.getEntity() instanceof Mob mob && Invasion.isInvader(mob) && fights()) || super.isInvulnerableTo(source);
     }
@@ -467,7 +468,7 @@ public final class Resident extends PathfinderMob {
         hurtAt = tickCount;
     }
 
-    // ------------------------------------------------------------------ parler
+    // ------------------------------------------------------------------ talking
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -480,11 +481,11 @@ public final class Resident extends PathfinderMob {
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    // ------------------------------------------------------------------ divers
+    // ------------------------------------------------------------------ miscellaneous
 
     @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
-        // ni degats de chute, ni culture pietinee
+        // no fall damage, no trampled crops
         resetFallDistance();
     }
 

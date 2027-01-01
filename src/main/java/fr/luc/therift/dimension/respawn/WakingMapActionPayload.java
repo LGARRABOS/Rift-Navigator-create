@@ -7,7 +7,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client vers serveur : partir vers cette pierre, ou la renommer si un nom est donne. Cle vide : ouvrir la carte portee (touche). */
+/** Client to server: leave for this stone, or rename it if a name is given. Empty key: open the carried map (key press). */
 public record WakingMapActionPayload(String key, Optional<String> name) implements CustomPacketPayload {
     public static final Type<WakingMapActionPayload> TYPE = new Type<>(TheRift.id("waking_map_action"));
     public static final StreamCodec<ByteBuf, WakingMapActionPayload> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(64), WakingMapActionPayload::key,

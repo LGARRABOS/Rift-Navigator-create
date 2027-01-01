@@ -35,10 +35,10 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
- * Recettes de Create (et de ses addons, par type) traduites pour les machines de faille : concassage puis mouture au
- * broyeur, pressage et compactage a la presse, melange (chauffe : cout double, surchauffe : triple), fabrication mecanique
- * jusqu'a 12 objets et assemblage sequence a l'atelier, sans la forme ni les etapes. Une recette trop grande pour la machine
- * (emplacements, plus d'un fluide, fluide sans cuve) est laissee de cote.
+ * Recipes of Create (and of its addons, by type) translated for the rift machines: crushing then milling in the crusher,
+ * pressing and compacting in the press, mixing (heated: double cost, superheated: triple), mechanical crafting up to 12
+ * items and sequenced assembly in the workshop, without the shape or the steps. A recipe too big for the machine (slots,
+ * more than one fluid, fluid without a tank) is left out.
  */
 final class CreateRecipes {
     static final List<MachineRecipes.Source> SOURCES = List.of(
@@ -63,8 +63,8 @@ final class CreateRecipes {
     }
 
     /**
-     * Compactage : recettes d'etabli de 4 ou 9 objets identiques, comme la presse de Create sur un bassin. Un objet qui a
-     * une recette de pressage (lingots) n'est jamais compacte : la presse ne saurait pas laquelle choisir.
+     * Compacting: crafting recipes of 4 or 9 identical items, like Create's press over a basin. An item that has a
+     * pressing recipe (ingots) is never compacted: the press would not know which one to choose.
      */
     private static List<RecipeHolder<MachineRecipe>> packing(Level level, int energy, int duration) {
         final Set<Item> pressed = new HashSet<>();
@@ -97,8 +97,8 @@ final class CreateRecipes {
     }
 
     /**
-     * Assemblage sequence : tout d'un coup, l'objet de depart et ce que chaque etape pose, autant de fois que de tours. Le
-     * resultat principal garde sa chance de reussite ; les rebuts sont perdus.
+     * Sequenced assembly: all at once, the starting item and what each step applies, as many times as there are loops. The
+     * main result keeps its chance of success; scrap is lost.
      */
     @Nullable
     private static MachineRecipe sequence(MachineKind kind, SequencedAssemblyRecipe recipe, int energy, int duration) {
@@ -179,7 +179,7 @@ final class CreateRecipes {
         return in.size() <= kind.inputs && out.stream().map(r -> r.stack().getItem()).distinct().count() <= kind.outputs;
     }
 
-    /** Ingredients identiques reunis en un seul, avec leur nombre. */
+    /** Identical ingredients merged into one, with their count. */
     private static List<SizedIngredient> group(List<Ingredient> ingredients) {
         final Map<Ingredient, Integer> counts = new LinkedHashMap<>();
         for (Ingredient ingredient : ingredients) {

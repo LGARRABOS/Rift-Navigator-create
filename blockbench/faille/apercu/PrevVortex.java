@@ -1,7 +1,7 @@
 package fr.luc.therift.dimension.client;
 import org.lwjgl.glfw.*; import org.lwjgl.opengl.*; import org.lwjgl.*; import static org.lwjgl.opengl.GL33C.*;
 import java.nio.*; import java.util.*; import java.io.*; import java.awt.image.BufferedImage; import javax.imageio.ImageIO;
-/** Dessine le vrai RiftVortex dans une fenetre OpenGL cachee. Voir la boucle pour le format des lignes lues ; « - » : image brute sur la sortie standard. */
+/** Draws the real RiftVortex in a hidden OpenGL window. See the loop for the format of the lines read; "-": raw image on standard output. */
 public class PrevVortex {
     static int W=1280,H=720; static final Map<String,Integer> tex=new HashMap<>(); static int prog,vbo,loc,use; static String root; static final int[] IM=new int[3];
     static int load(String f)throws IOException{ BufferedImage im=ImageIO.read(new File(f)); int w=im.getWidth(),h=im.getHeight(); ByteBuffer b=BufferUtils.createByteBuffer(w*h*4);
@@ -22,7 +22,7 @@ public class PrevVortex {
         float gw=W/3f,gh=H/3f; glUniform2f(glGetUniformLocation(prog,"s"),gw,gh); glBindVertexArray(glGenVertexArrays()); glBindBuffer(GL_ARRAY_BUFFER,vbo=glGenBuffers()); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER,glGenBuffers()); for(int i=0;i<3;i++){glEnableVertexAttribArray(i);glVertexAttribPointer(i,i==2?4:2,GL_FLOAT,false,32,i*8);} glEnable(GL_BLEND);
         long g0=System.nanoTime(); int[][] px3=RiftVortex.images(); err.println("images "+(System.nanoTime()-g0)/1000000+" ms"); for(int k=0;k<3;k++){BufferedImage bi=new BufferedImage(512,512,1);bi.setRGB(0,0,512,512,px3[k],0,512);ImageIO.write(bi,"png",new File("/tmp/tex"+ProcessHandle.current().pid()+k+".png"));IM[k]=load("/tmp/tex"+ProcessHandle.current().pid()+k+".png");glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);}
         C cv=new C(); BufferedReader in=new BufferedReader(new InputStreamReader(System.in)); String l; ByteBuffer px=BufferUtils.createByteBuffer(W*H*4); byte[] row=new byte[W*H*3]; long cpu=0;int fr=0,mx=0; final float GW=gw,GH=gh;
-        // sortie ancien|nouveau secondes rouge arrivee(s, -1 avant) depart.png arrivee.png
+        // output ancien|nouveau seconds red arrival(s, -1 before) departure.png arrival.png
         while((l=in.readLine())!=null){ String[] p=l.split(" "); float s=Float.parseFloat(p[2]),r=Float.parseFloat(p[3]),e=Float.parseFloat(p[4]); glDepthMask(true);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT); cv.total=0;
             float white=0; boolean tun=s>=0&&e<(.48f); if(s>=0)white=e<0?1-Math.max(0,Math.min(1,(s-.06f)/.4f)):e<.48f?sm((e-.22f)/.24f):1-Math.min(1,(e-.48f)/.75f);
             if(!tun){cv.begin(tx(s<0?p[5]:p[6]),false,false);cv.point(0,0,0,0,-1,1);cv.point(gw,0,1,0,-1,1);cv.point(gw,gh,1,1,-1,1);cv.point(0,gh,0,1,-1,1);cv.flush();}

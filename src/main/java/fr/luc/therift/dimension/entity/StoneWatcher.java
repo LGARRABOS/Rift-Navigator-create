@@ -32,14 +32,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Veilleur de pierre du temple cache (modele et gestes valides par Luc, 27 decembre 2026) : une statue appuyee sur son marteau, qui s'eveille.
- * Coup rapide, ou coup au sol annonce par une zone rouge. C'est {@code temple/Temple} qui l'eveille et le renvoie dormir.
+ * Stone watcher of the hidden temple (model and gestures approved by Luc, 27 December 2026): a statue leaning on its hammer, which awakens.
+ * Quick blow, or ground slam announced by a red zone. It is {@code temple/Temple} that wakes it and sends it back to sleep.
  */
 public class StoneWatcher extends RiftMonster {
-    // Durees en ticks, celles des animations de stone_watcher.bbmodel : {@code _HIT} est l'instant du coup
+    // Lengths in ticks, those of the animations of stone_watcher.bbmodel: {@code _HIT} is the moment of the blow
     private static final int AWAKEN = 44, QUICK = 24, QUICK_HIT = 12, HEAVY = 56, HEAVY_HIT = 40, TO_STATUE = 32, DEATH = 44;
     private static final net.minecraft.resources.ResourceLocation TOUGH = fr.luc.therift.TheRift.id("temple_ordeal");
-    /** Repos entre deux attaques. */
+    /** Rest between two attacks. */
     private static final int REST = 16;
     private static final double REACH = 3.2, HEAVY_AHEAD = 2.4, HEAVY_RADIUS = 2.9;
     private static final float HEAVY_DAMAGE = 1.6f;
@@ -50,18 +50,18 @@ public class StoneWatcher extends RiftMonster {
 
     private static final EntityDataAccessor<Byte> POSE = SynchedEntityData.defineId(StoneWatcher.class, EntityDataSerializers.BYTE);
 
-    /** Client : tick du dernier changement de pose et du dernier coup recu. */
+    /** Client: tick of the last pose change and of the last blow received. */
     public int changedAt = -1000, hurtAt = -1000;
     private int ticks, delay, rest, blows, rang;
     @Nullable
     private Vec3 home, blow, lesson;
-    /** Ticks sans joueur a rejoindre, et retour au socle en cours. */
+    /** Ticks without a player to join, and return to the base in progress. */
     private int lost;
     private boolean strayed;
     private float homeYaw;
-    /** Embrase : plus rapide, moins de repos entre deux coups. */
+    /** Ablaze: faster, less rest between two blows. */
     private boolean ablaze;
-    /** Il ne poursuit personne hors de cette zone. */
+    /** It chases nobody outside this zone. */
     @Nullable
     private AABB leash;
 
@@ -97,7 +97,7 @@ public class StoneWatcher extends RiftMonster {
         return stance() == Pose.SLEEP;
     }
 
-    /** Statue sur son socle, tournee vers {@code yaw}. */
+    /** Statue on its base, facing {@code yaw}. */
     public void sleep(float yaw) {
         home = position();
         homeYaw = yaw;
@@ -105,7 +105,7 @@ public class StoneWatcher extends RiftMonster {
         set(Pose.SLEEP);
     }
 
-    /** Sa premiere attaque : un coup de marteau a cet endroit, ou que soit le joueur. */
+    /** Its first attack: a hammer blow at this spot, wherever the player is. */
     public void demonstrate(Vec3 at) {
         lesson = at;
     }
@@ -121,7 +121,7 @@ public class StoneWatcher extends RiftMonster {
         }
     }
 
-    /** Points de vie multiplies ; la part deja perdue reste perdue. */
+    /** Health points multiplied; the share already lost stays lost. */
     public void toughen(double factor) {
         final var health = getAttribute(Attributes.MAX_HEALTH);
         final double wanted = getAttributeBaseValue(Attributes.MAX_HEALTH) * (factor - 1);
@@ -142,7 +142,7 @@ public class StoneWatcher extends RiftMonster {
         this.delay = delay + 1;
     }
 
-    /** Retourne sur son socle et redevient statue. */
+    /** Goes back to its base and becomes a statue again. */
     public void goHome() {
         if (!isAsleep() && isAlive()) {
             setTarget(null);
@@ -157,7 +157,7 @@ public class StoneWatcher extends RiftMonster {
         yRotO = yBodyRot = yBodyRotO = yHeadRot = yHeadRotO = yaw;
     }
 
-    /** Oeuf ou commande : eveille d'emblee. */
+    /** Egg or command: awake from the start. */
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data) {
         set(Pose.AWAKEN);
@@ -193,7 +193,7 @@ public class StoneWatcher extends RiftMonster {
     private void act(ServerLevel server) {
         ticks++;
         if (home != null && getY() < home.y - 6) {
-            // pousse hors de l'ile du coeur
+            // pushes off the island of the heart
             kill();
             return;
         }
@@ -248,7 +248,7 @@ public class StoneWatcher extends RiftMonster {
                 if (rest == 0 && far < REACH && Math.abs(prey.getY() - getY()) < 2.5 && hasLineOfSight(prey)) {
                     getNavigation().stop();
                     turn(prey, 180);
-                    // un coup au sol tous les trois coups environ, jamais deux de suite
+                    // a ground slam about every three blows, never two in a row
                     if (blows >= 1 && random.nextInt(2) == 0 || blows >= 3) {
                         blows = 0;
                         blow = position().add(Vec3.directionFromRotation(0, getYRot()).scale(HEAVY_AHEAD));
@@ -326,8 +326,8 @@ public class StoneWatcher extends RiftMonster {
     }
 
     /**
-     * Loin de sa salle (il a suivi un joueur dans l'escalier) et plus personne a rejoindre : il revient a son socle, toujours eveille. Sans cela
-     * il restait la-haut, et la porte que sa chute ouvre restait fermee. Bloque en route, il y est remis quand personne n'est pres de lui.
+     * Far from its room (it followed a player up the stairs) and nobody left to join: it comes back to its base, still awake. Without this it
+     * stayed up there, and the door its fall opens stayed closed. If stuck on the way, it is put back there when nobody is near it.
      */
     private boolean comesBack(ServerLevel server, @Nullable LivingEntity prey) {
         if (home == null) {
@@ -398,7 +398,7 @@ public class StoneWatcher extends RiftMonster {
             }
         }
         for (Player victim : victims(at, HEAVY_RADIUS)) {
-            // l'onde passe sous ceux qui sautent
+            // the wave passes under those who jump
             if (!victim.onGround() && victim.getY() > getY() + 0.6 || Math.abs(victim.getY() - getY()) > 1.6) {
                 continue;
             }
@@ -413,7 +413,7 @@ public class StoneWatcher extends RiftMonster {
         }
     }
 
-    /** Repousse le joueur, d'environ quatre blocs pour 0,55 ; sur l'ile du coeur, plutot vers le bord. */
+    /** Pushes the player back, about four blocks for 0.55; on the island of the heart, rather towards the edge. */
     private void push(Player victim, double strength, double up) {
         Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1).normalize();
         final Vec3 edge = fr.luc.therift.dimension.temple.Temple.fromHeart(victim.position());
@@ -430,7 +430,7 @@ public class StoneWatcher extends RiftMonster {
                 spread, 0.1);
     }
 
-    /** Une statue ne craint rien ; le feu des tetes non plus. */
+    /** A statue fears nothing; nor the fire of the heads. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
@@ -444,7 +444,7 @@ public class StoneWatcher extends RiftMonster {
             return false;
         }
         if (level() instanceof ServerLevel server && fr.luc.therift.dimension.temple.Temple.lastHammer(server, this)) {
-            // son marteau manque encore a un sceau : le coup sonne, et les sceaux eteints luisent
+            // its hammer is still needed for a seal: the blow rings, and the unlit seals glow
             if (source.getEntity() instanceof Player && tickCount - rang > 9) {
                 rang = tickCount;
                 playSound(SoundEvents.ANVIL_LAND, 0.5f, 1.5f);

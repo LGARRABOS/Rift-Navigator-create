@@ -16,7 +16,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Coude : une bouche vers {@code facing}, l'autre en haut, en bas, ou a droite de {@code facing} (sens horaire vu de dessus). */
+/**
+ * Elbow: one mouth towards {@code facing}, the other up, down, or to the right of {@code facing} (clockwise seen from above).
+ */
 public class EnginePipeElbowBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<EnginePipeElbowBlock> CODEC = simpleCodec(EnginePipeElbowBlock::new);
     public static final EnumProperty<Turn> TURN = EnumProperty.create("turn", Turn.class);
@@ -37,7 +39,7 @@ public class EnginePipeElbowBlock extends HorizontalDirectionalBlock {
         builder.add(FACING, TURN);
     }
 
-    /** La premiere bouche touche le bloc clique, la seconde s'ouvre du cote du joueur. */
+    /** The first mouth touches the clicked block, the second opens on the player's side. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         final Direction first = context.getClickedFace().getOpposite();
@@ -67,7 +69,7 @@ public class EnginePipeElbowBlock extends HorizontalDirectionalBlock {
         };
     }
 
-    /** Un miroir echange les deux bouches d'un coude a plat : la rotation vanilla ne suffit pas. */
+    /** A mirror swaps the two mouths of a flat elbow: the vanilla rotation is not enough. */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return between(mirror.mirror(state.getValue(FACING)), mirror.mirror(second(state)));
@@ -89,7 +91,7 @@ public class EnginePipeElbowBlock extends HorizontalDirectionalBlock {
         };
     }
 
-    /** Seconde bouche. */
+    /** Second mouth. */
     public enum Turn implements StringRepresentable {
         UP("up"), DOWN("down"), SIDE("side");
 

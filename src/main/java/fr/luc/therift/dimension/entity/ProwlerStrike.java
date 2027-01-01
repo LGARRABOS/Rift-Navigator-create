@@ -1,9 +1,9 @@
 package fr.luc.therift.dimension.entity;
 
-/** Portee de la patte/morsure, devant le corps ; le serveur controle aussi hauteur et visibilite. */
+/** Reach of the paw/bite, in front of the body; the server also checks height and visibility. */
 final class ProwlerStrike {
     private static final double REACH = 2.7;
-    private static final double HALF_ANGLE_COS = 0.5; // eventail de 120 degres
+    private static final double HALF_ANGLE_COS = 0.5; // fan of 120 degrees
 
     static boolean contains(double dx, double dz, double targetRadius, float yaw) {
         double distance = Math.hypot(dx, dz);

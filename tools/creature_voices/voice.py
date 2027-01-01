@@ -1,4 +1,4 @@
-"""Cris des creatures de The Rift : voix synthetiques (source glottale + formants), sans animaux reels."""
+"""Cries of The Rift's creatures: synthetic voices (glottal source + formants), without real animals."""
 import numpy as np
 
 SR = 44100
@@ -7,7 +7,7 @@ HOP = 256
 
 
 def curve(points, n):
-    """points [(t0..1, v)], interpolation lisse (cosinus) sur n echantillons."""
+    """points [(t0..1, v)], smooth (cosine) interpolation over n samples."""
     t = np.linspace(0, 1, n)
     xs = np.array([p[0] for p in points]); ys = np.array([p[1] for p in points], dtype=float)
     out = np.empty(n)
@@ -21,7 +21,7 @@ def curve(points, n):
 
 
 def glottal(f0, oq=0.6, jitter=0.0, rng=None, breath=0.0):
-    """Train d'impulsions glottales (Rosenberg) a f0 variable, derivee (bourdonnement) + souffle."""
+    """Train of glottal pulses (Rosenberg) with variable f0, derivative (buzz) + breath."""
     n = len(f0)
     if jitter and rng is not None:
         j = np.cumsum(rng.normal(0, 1, n)); j -= np.convolve(j, np.ones(400) / 400, 'same')
@@ -56,14 +56,14 @@ def istft(S, n):
     return out[N_FFT:N_FFT + n]
 
 
-VOWELS = {  # F1, F2, F3 (Hz) d'une voix "moyenne" ; mises a l'echelle par 'size'
+VOWELS = {  # F1, F2, F3 (Hz) of an "average" voice; scaled by 'size'
     'a': (750, 1250, 2600), 'o': (500, 900, 2500), 'u': (330, 750, 2350),
     'e': (480, 1900, 2600), 'i': (300, 2300, 3000), 'oe': (480, 1450, 2400), 'm': (280, 1000, 2300),
 }
 
 
 def formants(x, vowel_track, size=1.0, bw=1.0, nasal=0.0):
-    """Filtre x par 3 formants qui suivent vowel_track (liste [(t, voyelle)]), mises a l'echelle 1/size."""
+    """Filters x with 3 formants that follow vowel_track (list [(t, vowel)]), scaled by 1/size."""
     S, n = stft(x)
     frames = S.shape[0]
     freqs = np.fft.rfftfreq(N_FFT, 1 / SR)
@@ -85,7 +85,7 @@ def formants(x, vowel_track, size=1.0, bw=1.0, nasal=0.0):
 
 
 def ad(n, a, d, sus=1.0):
-    """Enveloppe attaque / decroissance (secondes)."""
+    """Attack / decay envelope (seconds)."""
     t = np.arange(n) / SR
     a = max(a, 0.025)
     e = 0.5 - 0.5 * np.cos(np.pi * np.minimum(1, t / a))
@@ -117,7 +117,7 @@ def reverb(x, rng, decay=0.8, mix=0.25, tone=5000):
     wet = np.fft.irfft(np.fft.rfft(x, L) * np.fft.rfft(ir, L), n=L)
     wet *= np.abs(x).max() / (np.abs(wet).max() + 1e-9)
     out = np.concatenate([x, np.zeros(n)]) * (1 - mix) + wet * mix
-    # coupe la queue silencieuse
+    # cuts the silent tail
     e = np.abs(out) > 1e-3 * np.abs(out).max()
     last = np.nonzero(e)[0][-1] if e.any() else len(out)
     return out[:last + 1]
@@ -146,7 +146,7 @@ def voice(dur, f0pts, vowels, rng, size=1.0, oq=0.6, jitter=0.02, breath=0.0, a=
 
 
 def mix(total, *parts):
-    """parts : (debut en s, signal, gain)."""
+    """parts: (start in s, signal, gain)."""
     n = int(SR * total)
     out = np.zeros(n)
     for s, x, g in parts:

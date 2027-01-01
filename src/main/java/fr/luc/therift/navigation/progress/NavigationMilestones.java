@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Progres de la navigation ({@link Milestones}) : sauts, amarrages, ancres, iles qui derivent. */
+/** Navigation advancements ({@link Milestones}): jumps, dockings, anchors, drifting islands. */
 public final class NavigationMilestones {
     private static final int FAR = 10_000;
 
@@ -36,7 +36,7 @@ public final class NavigationMilestones {
         NeoForge.EVENT_BUS.addListener(NavigationMilestones::onPlayerTick);
     }
 
-    /** Une fois par seconde : ancre a son nom (celles d'avant les progres comprises), ile a la derive sous les pieds. */
+    /** Once a second: anchor in their name (those from before the advancements included), drifting island underfoot. */
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || (player.tickCount + player.getId()) % 20 != 0 || !player.isAlive()
                 || player.isSpectator()) {
@@ -47,7 +47,7 @@ public final class NavigationMilestones {
             Milestones.award(player, "navigation/anchor");
         }
         if (RiftWorld.isRift(player.level()) && !Milestones.has(player, "life/drift")) {
-            // la terre juste sous ses pieds : Sable ne rattache pas toujours un joueur au sol qui le porte
+            // the land just under their feet: Sable does not always attach a player to the ground carrying them
             final Vec3 feet = player.position();
             final BlockHitResult below = player.level().clip(new ClipContext(feet.add(0, 0.2, 0), feet.add(0, -0.4, 0), ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE, player));
@@ -58,7 +58,7 @@ public final class NavigationMilestones {
         }
     }
 
-    /** Deux connecteurs viennent de s'amarrer ; seul compte l'arrivee d'un vaisseau a une ancre connecteur. */
+    /** Two connectors have just docked; only the arrival of a ship at a connector anchor counts. */
     public static void docked(RiftConnectorBlockEntity a, @Nullable ServerSubLevel shipA, RiftConnectorBlockEntity b, @Nullable ServerSubLevel shipB) {
         final ServerSubLevel ship = b instanceof ConnectorAnchorBlockEntity ? shipA : a instanceof ConnectorAnchorBlockEntity ? shipB : null;
         if (ship != null) {
@@ -66,7 +66,7 @@ public final class NavigationMilestones {
         }
     }
 
-    /** Joueurs a bord juste avant un saut, apres la mort de ceux que la faille a pris. */
+    /** Players aboard just before a jump, after the death of those the rift has taken. */
     public record Crew(List<ServerPlayer> seated, List<ServerPlayer> standing, boolean fleet) {
         public void jumped(ServerLevel from, ServerLevel to, int distance, int emitterTier, int delay) {
             standing.forEach(p -> {

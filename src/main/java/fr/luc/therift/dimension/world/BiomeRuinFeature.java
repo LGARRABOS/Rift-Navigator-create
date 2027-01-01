@@ -33,25 +33,24 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Ruines propres a chaque biome de The Rift (demande de Luc du 22 decembre 2026 : « divers ruines pour rendre davantage
- * vivants et uniques les biomes »), en plus des ruines communes de {@link RuinFeature}. Le type est dans la
- * configuration ({@code type}, voir make_rift_world.py) :
+ * Ruins specific to each biome of The Rift (asked by Luc on 22 December 2026: "various ruins to make the biomes more
+ * alive and unique"), in addition to the common ruins of {@link RuinFeature}. The type is in the configuration ({@code
+ * type}, see make_rift_world.py):
  * <ul>
- *     <li>iles ordinaires : {@code airship_wreck} (coque de dirigeable echouee), {@code camp} (campement abandonne),
- *     {@code standing_stones} (cercle de pierres levees) ;</li>
- *     <li>recifs : {@code aqueduct} (aqueduc brise qui deverse de l'eau de faille), {@code terrace_shrine} (sanctuaire en
- *     terrasses, bassin et fleurs-lanternes), {@code buried_statue} (tete de statue enfouie, mousse et lierre) ;</li>
- *     <li>foret petrifiee : {@code watchtower} (tour de guet effondree), {@code ossuary} (ossuaire d'os et de cendre),
- *     {@code fallen_avenue} (allee de piliers tombes), {@code graves} (tombes d'ardoise) ;</li>
- *     <li>champs de cristaux : {@code obelisk} (obelisque incruste de cristal), {@code observatory} (anneau
- *     d'observatoire brise), {@code buried_stair} (escalier de temple ensable, dunes seulement), {@code geode_altar}
- *     (autel sous une demi-geode) ;</li>
- *     <li>abime : {@code broken_bridge} (pont brise au-dessus du vide, au bord d'une ile), {@code oozing_altar} (autel
- *     suintant aux bulbes rouges), {@code cages} (cages de fer), {@code palisade} (restes de palissade).</li>
- * </ul>
- * Comme {@link RuinFeature} : refusee en pente, au-dessus de l'eau ou au bord du vide (sauf le pont, qui le cherche) ;
- * chaque bloc pose au sol a sa fondation jusqu'au vrai sol, rien ne flotte ; tout tient a 12 blocs de l'origine (zone
- * qu'un element peut modifier). Coffre avec la table de butin {@code loot} sur une partie des ruines.
+ * <li>ordinary islands: {@code airship_wreck} (hull of a stranded airship), {@code camp} (abandoned camp), {@code
+ * standing_stones} (circle of standing stones);</li>
+ * <li>reefs: {@code aqueduct} (broken aqueduct pouring rift water), {@code terrace_shrine} (terraced shrine, basin and
+ * lantern flowers), {@code buried_statue} (buried statue head, moss and ivy);</li>
+ * <li>petrified forest: {@code watchtower} (collapsed watchtower), {@code ossuary} (ossuary of bones and ash), {@code
+ * fallen_avenue} (avenue of fallen pillars), {@code graves} (slate graves);</li>
+ * <li>crystal fields: {@code obelisk} (obelisk inlaid with crystal), {@code observatory} (broken observatory ring),
+ * {@code buried_stair} (sand-covered temple staircase, dunes only), {@code geode_altar} (altar under a half-geode);</li>
+ * <li>abyss: {@code broken_bridge} (broken bridge above the void, at the edge of an island), {@code oozing_altar} (oozing
+ * altar with red bulbs), {@code cages} (iron cages), {@code palisade} (remains of a palisade).</li>
+ * </ul> Like {@link RuinFeature}: refused on a slope, above water or at the edge of the void (except the bridge, which
+ * looks for it); each block set on the ground has its foundation down to the real ground, nothing floats; everything fits
+ * within 12 blocks of the origin (the zone a feature may modify). Chest with the loot table {@code loot} on some of the
+ * ruins.
  */
 public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
     public record Config(String type, Optional<ResourceLocation> loot) implements FeatureConfiguration {
@@ -61,16 +60,16 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         ).apply(instance, Config::new));
     }
 
-    /** Fondation : profondeur maximale jusqu'au sol. */
+    /** Foundation: maximum depth down to the ground. */
     private static final int MAX_FOUNDATION = 8;
-    /** Debug : journal de chaque ruine posee (propriete systeme {@code therift.logRuins}). */
+    /** Debug: log of each ruin placed (system property {@code therift.logRuins}). */
     private static final boolean LOG_RUINS = Boolean.getBoolean("therift.logRuins");
 
     public BiomeRuinFeature(Codec<Config> codec) {
         super(codec);
     }
 
-    // --- Blocs ---
+    // --- Blocks ---
 
     private static BlockState b(String id) {
         final ResourceLocation key = id.contains(":") ? ResourceLocation.parse(id) : TheRift.id(id);
@@ -94,14 +93,14 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return b(ids[random.nextInt(ids.length)]);
     }
 
-    // --- Chantier : blocs poses, fondations, decor ---
+    // --- Building site: placed blocks, foundations, scenery ---
 
     private static final class Build {
         final WorldGenLevel level;
         final RandomSource random;
         final Config config;
         final BlockPos origin;
-        /** Hauteur du sol de la ruine (premier bloc au-dessus du sol moyen). */
+        /** Ground height of the ruin (first block above the average ground). */
         final int y;
         final List<BlockPos> placed = new ArrayList<>();
 
@@ -117,7 +116,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             return new BlockPos(origin.getX() + dx, y + dy, origin.getZ() + dz);
         }
 
-        /** Pose un bloc s'il remplace de l'air ou une plante. */
+        /** Places a block if it replaces air or a plant. */
         void put(BlockPos pos, BlockState state) {
             if (level.getBlockState(pos).canBeReplaced()) {
                 level.setBlock(pos, state, 2);
@@ -125,7 +124,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             }
         }
 
-        /** Pose un bloc, meme dans le sol (piece enfouie). */
+        /** Places a block, even in the ground (buried piece). */
         void force(BlockPos pos, BlockState state) {
             if (!level.getBlockState(pos).is(BlockTags.FEATURES_CANNOT_REPLACE)) {
                 level.setBlock(pos, state, 2);
@@ -133,7 +132,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             }
         }
 
-        /** Remplit sous {@code pos} jusqu'au sol. */
+        /** Fills under {@code pos} down to the ground. */
         void foundation(BlockPos pos, BlockState state) {
             final BlockPos.MutableBlockPos p = pos.mutable().move(Direction.DOWN);
             for (int i = 0; i < MAX_FOUNDATION && level.getBlockState(p).canBeReplaced(); i++) {
@@ -143,7 +142,10 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             }
         }
 
-        /** Vrai si le sol est a {@value #MAX_FOUNDATION} blocs au plus sous {@code pos} (sinon le bloc flotterait). */
+        /**
+         * True if the ground is at most {@value #MAX_FOUNDATION} blocks under {@code pos} (otherwise the block would
+         * float).
+         */
         boolean reaches(BlockPos pos) {
             final BlockPos.MutableBlockPos p = pos.mutable().move(Direction.DOWN);
             for (int i = 0; i < MAX_FOUNDATION; i++, p.move(Direction.DOWN)) {
@@ -154,7 +156,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             return false;
         }
 
-        /** Bloc pose au sol : fondation puis le bloc ; rien si le sol est trop loin (bord du vide). */
+        /** Block set on the ground: foundation then the block; nothing if the ground is too far (edge of the void). */
         void ground(BlockPos pos, BlockState state, BlockState under) {
             if (!reaches(pos)) {
                 return;
@@ -163,7 +165,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             put(pos, state);
         }
 
-        /** Colonne de {@code h} blocs posee au sol en (dx, dz), a partir de la hauteur dy ; rien au-dessus du vide. */
+        /** Column of {@code h} blocks set on the ground at (dx, dz), starting at height dy; nothing above the void. */
         void column(int dx, int dy, int dz, int h, BlockState state) {
             final BlockPos base = at(dx, dy, dz);
             if (!reaches(base)) {
@@ -184,7 +186,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             placed.add(pos);
         }
 
-        /** Decor sur le dessus des blocs poses (mousse, cendre, grappes), une chance sur {@code 1 / chance}. */
+        /** Decor on top of the placed blocks (moss, ash, clusters), one chance in {@code 1 / chance}. */
         void decorate(float chance, BlockState... states) {
             for (BlockPos pos : List.copyOf(placed)) {
                 if (random.nextFloat() >= chance) {
@@ -199,7 +201,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             }
         }
 
-        /** Lierre sur les faces laterales libres des blocs poses. */
+        /** Ivy on the free side faces of the placed blocks. */
         void ivy(float chance) {
             for (BlockPos pos : List.copyOf(placed)) {
                 for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -211,7 +213,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                         continue;
                     }
                     final BlockState vine = b("rift_ivy").setValue(VineBlock.getPropertyForFace(side.getOpposite()), true);
-                    // rideau de 1 a 3 blocs vers le bas
+                    // curtain of 1 to 3 blocks downwards
                     final int len = 1 + random.nextInt(3);
                     for (int i = 0; i < len && level.isEmptyBlock(out.below(i)); i++) {
                         if (i > 0 && !level.getBlockState(pos.below(i)).isFaceSturdy(level, pos.below(i), side)) {
@@ -223,7 +225,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             }
         }
 
-        /** Barreaux, grilles, barrieres : forme recalculee d'apres les voisins une fois tout pose. */
+        /** Bars, grates, fences: shape recomputed from the neighbours once everything is placed. */
         void connect(List<BlockPos> positions) {
             for (BlockPos pos : positions) {
                 final BlockState state = level.getBlockState(pos);
@@ -232,9 +234,9 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         }
     }
 
-    // --- Sol ---
+    // --- Ground ---
 
-    /** Dernier bloc de vrai sol sous (x, z), pres de {@code nearY} ; MIN_VALUE si vide, eau ou arbre. */
+    /** Last block of real ground under (x, z), near {@code nearY}; MIN_VALUE if void, water or tree. */
     private static int groundY(WorldGenLevel level, int x, int z, int nearY) {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, nearY + 8, z);
         for (int i = 0; i < 22; i++, pos.move(Direction.DOWN)) {
@@ -254,8 +256,8 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
     }
 
     /**
-     * Hauteur de la ruine pour une emprise rectangulaire (demi-cotes rx, rz) : sol present partout et ecart d'au plus
-     * {@code slope} blocs, sinon MIN_VALUE. Hauteur = milieu entre le plus bas et le plus haut, + 1.
+     * Height of the ruin for a rectangular footprint (half-sides rx, rz): ground present everywhere and a difference of
+     * at most {@code slope} blocks, otherwise MIN_VALUE. Height = middle between lowest and highest, + 1.
      */
     private static int footprint(WorldGenLevel level, BlockPos origin, int rx, int rz, int slope) {
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
@@ -277,7 +279,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return build(context.level(), context.random(), context.origin(), context.config());
     }
 
-    /** Demi-cote de l'emprise controlee d'un type (le reste ne se pose que la ou le sol est assez pres). */
+    /** Half-side of the checked footprint of a type (the rest is placed only where the ground is near enough). */
     static int reach(String type) {
         return switch (type) {
             case "graves", "cages", "camp", "oozing_altar", "buried_statue", "geode_altar", "ossuary" -> 5;
@@ -286,7 +288,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         };
     }
 
-    /** Pente acceptee sous l'emprise d'un type. */
+    /** Slope accepted under the footprint of a type. */
     static int slope(String type) {
         return switch (type) {
             case "buried_stair" -> 6;
@@ -295,12 +297,14 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         };
     }
 
-    /** Construit la ruine en {@code origin} (element ou piece de structure {@link RuinStructure}). */
+    /** Builds the ruin at {@code origin} (feature or structure piece {@link RuinStructure}). */
     public static boolean build(WorldGenLevel level, RandomSource random, BlockPos origin, Config config) {
         return build(level, random, origin, config, 0);
     }
 
-    /** Idem, avec {@code extraSlope} blocs de pente toleres en plus (structures : dernier recours avant d'abandonner). */
+    /**
+     * Same, with {@code extraSlope} blocks of slope tolerated in addition (structures: last resort before giving up).
+     */
     public static boolean build(WorldGenLevel level, RandomSource random, BlockPos origin, Config config, int extraSlope) {
         final int y = footprint(level, origin, reach(config.type()), reach(config.type()),
                 slope(config.type()) + extraSlope);
@@ -335,9 +339,9 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return ok;
     }
 
-    // --- Iles ordinaires ---
+    // --- Ordinary islands ---
 
-    /** Coque de dirigeable echouee, a moitie enfoncee : membrures, bordage creve, mat couche, toile au sol, coffre. */
+    /** Hull of a stranded airship, half sunk: ribs, burst planking, mast lying down, canvas on the ground, chest. */
     private static boolean airshipWreck(Build b) {
         final Direction along = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         final Direction side = along.getClockWise();
@@ -346,27 +350,27 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         final BlockState rib = axis("rift_log", along.getAxis());
         for (int s = -half; s <= half; s++) {
             final boolean ribRow = (s + half) % 2 == 0;
-            // coque inclinee : un cote s'enfonce plus que l'autre
+            // tilted hull: one side sinks more than the other
             for (int i = 0; i <= 24; i++) {
                 final double a = Math.PI * i / 24;
                 final int t = (int) Math.round(-Math.cos(a) * radius);
                 final int up = (int) Math.round(Math.sin(a) * radius) - 2;
                 final BlockPos pos = b.at(0, up, 0).relative(along, s).relative(side, t);
                 if (ribRow) {
-                    // membrure : brisee au-dessus d'un certain angle, du cote haut seulement (elle part toujours du sol)
+                    // rib: broken above a certain angle, on the high side only (it always starts from the ground)
                     if (a > Math.PI * 0.55 && s % 3 == 0) {
                         continue;
                     }
                     if (up < 0) b.force(pos, rib); else b.put(pos, rib);
                 } else if (a < Math.PI * 0.42 || (a < Math.PI * 0.6 && b.random.nextFloat() < 0.5f)) {
-                    // bordage du flanc bas, creve par endroits
+                    // planking of the low side, burst in places
                     if (b.random.nextFloat() < 0.18f) continue;
                     final BlockState plank = b.random.nextFloat() < 0.25f ? b("dusk_planks") : b("rift_planks");
                     if (up < 0) b.force(pos, plank); else b.put(pos, plank);
                 }
             }
         }
-        // mat couche au sol, de travers, et toile dechiree
+        // mast lying on the ground, askew, and torn canvas
         final Direction mast = b.random.nextBoolean() ? side : side.getOpposite();
         final BlockPos foot = b.at(0, 0, 0).relative(along, b.random.nextInt(3) - 1).relative(mast, 4);
         final int len = 5 + b.random.nextInt(3);
@@ -384,7 +388,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Campement abandonne : feu eteint, rondins, tonneaux, tente effondree sur un piquet, coffre parfois. */
+    /** Abandoned camp: dead fire, logs, barrels, tent collapsed on a stake, sometimes a chest. */
     private static boolean camp(Build b) {
         b.put(b.at(0, 0, 0), b("minecraft:campfire").setValue(CampfireBlock.LIT, false));
         for (Direction d : Direction.Plane.HORIZONTAL) {
@@ -397,7 +401,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         final Direction tent = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         final BlockPos centre = b.at(0, 0, 0).relative(tent, 4);
         final BlockState cloth = b.random.nextBoolean() ? b("minecraft:brown_wool") : b("minecraft:light_gray_wool");
-        // toile tombee au sol (3 x 4), tenue en l'air par un seul piquet encore debout
+        // canvas fallen to the ground (3 x 4), held up by a single stake still standing
         for (int a = -1; a <= 1; a++) {
             for (int c = -2; c <= 1; c++) {
                 if (b.random.nextFloat() < 0.15f) continue;
@@ -420,7 +424,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Cercle de pierres levees, une tombee, un trilithe, pierre plate et lanterne au centre. */
+    /** Circle of standing stones, one fallen, a trilithon, flat stone and lantern in the centre. */
     private static boolean standingStones(Build b) {
         final int count = 7 + b.random.nextInt(4);
         final double radius = 5 + b.random.nextInt(2);
@@ -439,7 +443,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             }
             b.column(dx, 0, dz, 2 + b.random.nextInt(3), stone);
         }
-        // trilithe : deux pierres de 3 et un linteau pose sur les deux
+        // trilithon: two stones of 3 and a lintel resting on both
         final Direction d = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         final BlockPos t = b.at(0, 0, 0).relative(d, 3);
         final BlockState stone = b("riftstone");
@@ -461,9 +465,9 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    // --- Recifs ---
+    // --- Reefs ---
 
-    /** Aqueduc brise : piles en arches, canal sur le dessus, rompu a un bout ; l'eau de faille tombe en cascade. */
+    /** Broken aqueduct: arched piers, canal on top, broken at one end; the rift water falls in a cascade. */
     private static boolean aqueduct(Build b) {
         final Direction along = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         final Direction side = along.getClockWise();
@@ -471,13 +475,13 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         final int top = 6 + b.random.nextInt(3);
         final BlockState brick = b("riftstone_bricks");
         final BlockState mossy = b("mossy_riftstone");
-        // le canal s'arrete au-dessus d'une pile du cote rompu : il porte toujours sur une pile
+        // the canal stops above a pier on the broken side: it always rests on a pier
         final int broken = b.random.nextBoolean() ? 1 : -1;
         final int end = half - 2;
         for (int s = -half; s <= half; s++) {
             final boolean pier = Math.floorMod(s + half, 4) == 0;
             if (s * broken > end) {
-                // morceaux tombes sous la rupture
+                // pieces fallen below the break
                 if (pier || b.random.nextFloat() < 0.5f) {
                     b.ground(b.at(0, 0, 0).relative(along, s).relative(side, b.random.nextInt(3) - 1), mossy, brick);
                 }
@@ -491,20 +495,20 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                         b.put(col.above(h), b.random.nextFloat() < 0.3f ? mossy : brick);
                     }
                 } else {
-                    // voute : deux blocs sous le canal pres des piles
+                    // vault: two blocks under the canal near the piers
                     final int toPier = Math.min(Math.floorMod(s + half, 4), 4 - Math.floorMod(s + half, 4));
                     if (toPier == 1) {
                         b.put(col.above(top - 1), brick);
                     }
                 }
-                // canal : fond et rebords
+                // canal: bottom and rims
                 b.put(col.above(top), brick);
                 if (t != 0) {
                     b.put(col.above(top + 1), b.random.nextFloat() < 0.25f ? mossy : brick);
                 }
             }
         }
-        // eau de faille dans le canal, qui deborde par la rupture
+        // rift water in the canal, overflowing through the break
         final BlockPos water = b.at(0, top + 1, 0).relative(along, end * broken);
         b.level.setBlock(water, b("rift_water"), 2);
         b.level.scheduleTick(water, b.level.getFluidState(water).getType(), 1);
@@ -512,7 +516,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Sanctuaire en trois terrasses, bassin d'eau de faille au sommet, jardinieres de fleurs-lanternes dorees. */
+    /** Shrine in three terraces, basin of rift water at the top, planters of golden lantern flowers. */
     private static boolean terraceShrine(Build b) {
         final BlockState stone = b("polished_riftstone");
         final BlockState brick = b("riftstone_bricks");
@@ -525,14 +529,14 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                         b.foundation(pos, brick);
                     }
                     final boolean edge = Math.max(Math.abs(dx), Math.abs(dz)) == r;
-                    // breches dans la terrasse du milieu seulement (celle du haut tient le bassin)
+                    // gaps in the middle terrace only (the top one holds the basin)
                     if (edge && b.random.nextFloat() < 0.12f && level == 1) {
                         continue;
                     }
                     b.put(pos, edge ? brick : stone);
                 }
             }
-            // jardinieres aux coins : mousse doree et fleur-lanterne
+            // planters at the corners: golden moss and lantern flower
             if (level < 2) {
                 for (int cx = -1; cx <= 1; cx += 2) {
                     for (int cz = -1; cz <= 1; cz += 2) {
@@ -543,7 +547,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                 }
             }
         }
-        // bassin : creux de 3 x 3 au sommet, rempli d'eau de faille, lanternes autour
+        // basin: 3 x 3 hollow at the top, filled with rift water, lanterns around
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 b.level.setBlock(b.at(dx, 2, dz), b("rift_water"), 2);
@@ -558,14 +562,14 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Tete de statue geante enfouie jusqu'au menton, yeux de lampe, mousse et lierre ; doigts qui sortent du sol. */
+    /** Giant statue head buried up to the chin, lamp eyes, moss and ivy; fingers coming out of the ground. */
     private static boolean buriedStatue(Build b) {
         final Direction face = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         final Direction side = face.getClockWise();
         for (int w = -2; w <= 2; w++) {
             for (int d = -2; d <= 2; d++) {
                 for (int h = -2; h <= 4; h++) {
-                    // tete arrondie : coins coupes en haut
+                    // rounded head: corners cut at the top
                     if (h == 4 && (Math.abs(w) == 2 || Math.abs(d) == 2)) continue;
                     if (Math.abs(w) == 2 && Math.abs(d) == 2 && h >= 3) continue;
                     final BlockPos pos = b.at(0, h, 0).relative(side, w).relative(face, d);
@@ -574,13 +578,13 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                 }
             }
         }
-        // visage : yeux en lampes, nez, bouche dans le sol
+        // face: lamp eyes, nose, mouth in the ground
         for (int w = -1; w <= 1; w += 2) {
             b.level.setBlock(b.at(0, 2, 0).relative(side, w).relative(face, 2), b("rift_lamp"), 2);
         }
         b.level.setBlock(b.at(0, 1, 0).relative(face, 3), b("chiseled_riftstone"), 2);
         b.placed.add(b.at(0, 1, 0).relative(face, 3));
-        // main : quatre doigts et la paume
+        // hand: four fingers and the palm
         final BlockPos hand = b.at(0, 0, 0).relative(face, 4).relative(side, b.random.nextBoolean() ? 3 : -3);
         for (int f = 0; f < 4; f++) {
             final BlockPos finger = hand.relative(side, f - 1);
@@ -594,9 +598,9 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    // --- Foret petrifiee ---
+    // --- Petrified forest ---
 
-    /** Tour de guet effondree : bois petrifie aux angles, ardoise, sommet en dents de scie ; un pan tombe au sol. */
+    /** Collapsed watchtower: petrified wood at the corners, slate, jagged top; a section fallen to the ground. */
     private static boolean watchtower(Build b) {
         final Direction fall = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         final int top = 7 + b.random.nextInt(5);
@@ -609,7 +613,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                     b.force(b.at(dx, -1, dz), b("polished_rift_slate"));
                     continue;
                 }
-                // plus bas du cote ou la tour est tombee
+                // lower on the side where the tower fell
                 final double lean = (dx * fall.getStepX() + dz * fall.getStepZ()) / 2.0;
                 int h = (int) Math.round(top * (0.65 - 0.35 * lean)) - b.random.nextInt(3);
                 if (corner) h += 2;
@@ -618,12 +622,12 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                 b.column(dx, 0, dz, Math.max(1, h), state);
             }
         }
-        // porte en face de la chute
+        // door opposite the fall
         final Direction door = fall.getOpposite();
         for (int h = 0; h < 2; h++) {
             b.level.setBlock(b.at(0, h, 0).relative(door, 2), Blocks.AIR.defaultBlockState(), 2);
         }
-        // haut de la tour couche au sol
+        // top of the tower lying on the ground
         for (int k = 3; k < 3 + 4 + b.random.nextInt(3); k++) {
             for (int t = -1; t <= 1; t++) {
                 if (b.random.nextFloat() < 0.35f) continue;
@@ -638,7 +642,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Ossuaire : salle d'os sans toit, piliers de bois d'os, tas d'os, cendre, coffre. */
+    /** Ossuary: roofless room of bones, bone wood pillars, heaps of bones, ash, chest. */
     private static boolean ossuary(Build b) {
         final Direction along = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         final Direction side = along.getClockWise();
@@ -647,7 +651,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                 final BlockPos base = b.at(0, 0, 0).relative(along, s).relative(side, t);
                 final boolean corner = Math.abs(s) == 3 && Math.abs(t) == 2;
                 final boolean wall = Math.abs(s) == 3 || Math.abs(t) == 2;
-                // sol de cendre, un peu enfonce
+                // ash floor, slightly sunken
                 b.foundation(base.below(), b("rift_ash"));
                 b.force(base.below(), b("rift_ash"));
                 if (corner) {
@@ -667,7 +671,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Allee de piliers : deux rangees, la plupart brises, quelques-uns couches ; dallage sous la cendre. */
+    /** Avenue of pillars: two rows, most of them broken, a few lying down; paving under the ash. */
     private static boolean fallenAvenue(Build b) {
         final Direction along = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         final Direction side = along.getClockWise();
@@ -683,7 +687,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             for (int t = -3; t <= 3; t += 6) {
                 final BlockPos base = b.at(0, 0, 0).relative(along, s).relative(side, t);
                 if (b.random.nextFloat() < 0.3f) {
-                    // pilier tombe en travers de l'allee ou vers l'exterieur
+                    // pillar fallen across the avenue or outwards
                     final Direction dir = t < 0 ? side.getOpposite() : side;
                     final Direction to = b.random.nextBoolean() ? dir : dir.getOpposite();
                     b.ground(base, axis("forest_dungeon_pillar", Direction.Axis.Y), b("rift_slate"));
@@ -700,7 +704,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Tombes d'ardoise en rangees : stele, dalle, parfois une lanterne ; une stele plus grande au bout. */
+    /** Slate graves in rows: stele, slab, sometimes a lantern; a larger stele at the end. */
     private static boolean graves(Build b) {
         final Direction face = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         final Direction side = face.getClockWise();
@@ -724,9 +728,9 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    // --- Champs de cristaux ---
+    // --- Crystal fields ---
 
-    /** Obelisque de briques de donjon incrustees de cristal, sur un socle ; parfois brise, la pointe au sol. */
+    /** Obelisk of dungeon bricks inlaid with crystal, on a base; sometimes broken, its tip on the ground. */
     private static boolean obelisk(Build b) {
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
@@ -759,7 +763,9 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Observatoire : dalle ronde, anneau de laiton vertical brise au sommet (deux arcs tenus au sol), lampe au centre. */
+    /**
+     * Observatory: round slab, vertical brass ring broken at the top (two arcs held at the ground), lamp in the centre.
+     */
     private static boolean observatory(Build b) {
         for (int dx = -6; dx <= 6; dx++) {
             for (int dz = -6; dz <= 6; dz++) {
@@ -770,7 +776,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                 if (d > 5.5 && b.random.nextFloat() < 0.4f) b.put(b.at(dx, 0, dz), b("crystal_dungeon_bricks"));
             }
         }
-        // anneau vertical de rayon 5 dans un plan tourne au hasard ; il manque un arc au sommet
+        // vertical ring of radius 5 in a plane turned at random; an arc is missing at the top
         final double turn = b.random.nextDouble() * Math.PI;
         final double gap = 0.18 + b.random.nextDouble() * 0.15;
         for (int i = 0; i <= 80; i++) {
@@ -782,14 +788,14 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                     (int) Math.round(h * Math.sin(turn)));
             b.put(pos, b.random.nextFloat() < 0.8f ? b("engraved_brass") : b("brass_hull_plating"));
         }
-        // lampe sur un socle, a cote de l'anneau (qui pose son point bas au centre)
+        // lamp on a base, beside the ring (whose lowest point is at the centre)
         final BlockPos lamp = b.at((int) Math.round(-3 * Math.sin(turn)), 0, (int) Math.round(3 * Math.cos(turn)));
         b.put(lamp, b("brass_crystal_pillar"));
         b.put(lamp.above(), b("crystal_dungeon_lamp"));
         return true;
     }
 
-    /** Escalier de temple a moitie ensable (dunes seulement) : volee large, murets, porte au sommet. */
+    /** Temple staircase half covered in sand (dunes only): wide flight, low walls, door at the top. */
     private static boolean buriedStair(Build b) {
         if (GiantTerrain.dunes(b.origin.getX(), b.origin.getZ()) < 0.5) {
             return false;
@@ -801,7 +807,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             for (int t = -3; t <= 3; t++) {
                 final BlockPos base = b.at(0, s - 3, 0).relative(up, s - 3).relative(side, t);
                 if (Math.abs(t) == 3) {
-                    // murets lateraux
+                    // side walls
                     b.foundation(base, b("crystal_sandstone"));
                     b.force(base, b("crystal_dungeon_bricks"));
                     b.put(base.above(), b("crystal_dungeon_bricks"));
@@ -809,11 +815,11 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                 }
                 b.foundation(base, b("crystal_sandstone"));
                 b.force(base, stairs("crystal_dungeon_brick_stairs", up));
-                // sable pousse sur les marches basses
+                // sand drifted onto the low steps
                 if (s < 3 && b.random.nextFloat() < 0.6f) b.force(base, b("crystal_sand"));
             }
         }
-        // palier et porte en haut
+        // landing and door at the top
         final BlockPos landing = b.at(0, steps - 4, 0).relative(up, steps - 3);
         for (int t = -2; t <= 2; t++) {
             b.foundation(landing.relative(side, t), b("crystal_sandstone"));
@@ -827,7 +833,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Demi-geode ouverte d'un cote : coquille, cristal dedans, autel au cristal bourgeonnant entoure de grappes. */
+    /** Half-geode open on one side: shell, crystal inside, altar with a budding crystal surrounded by clusters. */
     private static boolean geodeAltar(Build b) {
         final Direction open = Direction.Plane.HORIZONTAL.getRandomDirection(b.random);
         for (int dx = -5; dx <= 5; dx++) {
@@ -835,7 +841,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
                 for (int dy = 0; dy <= 5; dy++) {
                     final double d = Math.sqrt(dx * dx + dy * dy * 1.2 + dz * dz);
                     if (d > 5.2) continue;
-                    // ouverture : quart de la coupole du cote ouvert
+                    // opening: a quarter of the dome on the open side
                     if (dx * open.getStepX() + dz * open.getStepZ() > 1.5 && dy >= 1) continue;
                     final BlockPos pos = b.at(dx, dy, dz);
                     if (dy == 0) {
@@ -855,11 +861,11 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    // --- Abime ---
+    // --- Abyss ---
 
-    /** Pont brise au bord de l'ile : piles sur la terre, tablier de bois du crepuscule qui s'arrete au-dessus du vide. */
+    /** Broken bridge at the edge of the island: piers on land, dusk wood deck that stops above the void. */
     private static boolean brokenBridge(Build b) {
-        // bord le plus proche : premiere colonne sans sol (vide) dans une direction
+        // nearest edge: first column without ground (void) in a direction
         Direction out = null;
         int edge = 0;
         for (Direction d : Direction.Plane.HORIZONTAL) {
@@ -883,10 +889,10 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         for (int s = -3; s <= length; s++) {
             for (int t = -1; t <= 1; t++) {
                 final BlockPos deck = b.at(0, 1, 0).relative(out, s).relative(side, t);
-                // bout dechiquete
+                // jagged end
                 if (s > length - 2 && b.random.nextFloat() < 0.5f) continue;
                 if (s <= edge - 1 && (s % 3 == 0 || s == -3)) {
-                    // pile sur la terre
+                    // pier on land
                     b.foundation(deck, b("abyss_dungeon_bricks"));
                 }
                 b.put(deck, s % 4 == 0 ? b("bone_planks") : b("dusk_planks"));
@@ -902,7 +908,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             if (b.level.getBlockState(pos).is(BlockTags.FENCES)) fences.add(pos);
         }
         b.connect(fences);
-        // une pile de briques de chaque cote de l'entree
+        // a brick pier on each side of the entrance
         for (int t = -2; t <= 2; t += 4) {
             final BlockPos post = b.at(0, 0, 0).relative(out, -3).relative(side, t);
             b.column(post.getX() - b.origin.getX(), 0, post.getZ() - b.origin.getZ(), 3, b("abyss_dungeon_pillar"));
@@ -911,7 +917,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Autel suintant : estrade, piliers aux briques suintantes et lampes, bulbes rouges dans des bacs de mousse. */
+    /** Oozing altar: platform, pillars with oozing bricks and lamps, red bulbs in beds of moss. */
     private static boolean oozingAltar(Build b) {
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
@@ -939,7 +945,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Cages de fer : deux a quatre, portes arrachees, une renversee ; un crane dans l'une d'elles. */
+    /** Iron cages: two to four, doors torn off, one overturned; a skull in one of them. */
     private static boolean cages(Build b) {
         final List<BlockPos> bars = new ArrayList<>();
         final int count = 2 + b.random.nextInt(3);
@@ -965,7 +971,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             }
             if (c == 1) b.put(centre, b("minecraft:skeleton_skull"));
         }
-        // barreaux sans appui (la grille a perdu ses voisins) : retires, rien ne pend
+        // bars without support (the grate has lost its neighbours): removed, nothing hangs
         for (BlockPos p : List.copyOf(bars)) {
             if (b.level.getBlockState(p.below()).canBeReplaced()) {
                 b.level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
@@ -977,7 +983,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
         return true;
     }
 
-    /** Restes de palissade : pieux de bois du crepuscule en arc, hauteurs inegales, breche, feu eteint au milieu. */
+    /** Remains of a palisade: dusk wood stakes in an arc, uneven heights, gap, dead fire in the middle. */
     private static boolean palisade(Build b) {
         final double radius = 6;
         final double gapAt = b.random.nextDouble() * Math.PI * 2;
@@ -990,7 +996,7 @@ public final class BiomeRuinFeature extends Feature<BiomeRuinFeature.Config> {
             b.column(dx, 0, dz, 1 + b.random.nextInt(4), log);
         }
         b.put(b.at(0, 0, 0), b("minecraft:campfire").setValue(CampfireBlock.LIT, false));
-        // pieux tombes vers l'interieur
+        // stakes fallen inwards
         for (int k = 0; k < 3; k++) {
             final double a = b.random.nextDouble() * Math.PI * 2;
             final Direction in = Direction.getNearest(-Math.cos(a), 0, -Math.sin(a));

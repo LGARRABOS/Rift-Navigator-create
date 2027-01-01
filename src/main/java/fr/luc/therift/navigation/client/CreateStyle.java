@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
- * Habillage des ecrans dans l'esprit de Create : bandeau laiton, panneau gris biseaute, rails en damier,
- * champs gris clair, pied clair, zone sombre et apercu 3D du bloc a cote de la fenetre. Tout est dessine en
- * aplats (aucune texture de Create n'est copiee) avec la palette relevee sur ses ecrans.
+ * Dressing of the screens in the spirit of Create: brass banner, bevelled grey panel, checkered rails, light grey
+ * fields, light footer, dark area and 3D preview of the block beside the window. Everything is drawn in flat colours
+ * (no Create texture is copied) with the palette measured on its screens.
  */
 public final class CreateStyle {
 
@@ -21,7 +21,7 @@ public final class CreateStyle {
     public static final int BRASS_LIGHT = 0xFFFFEB8C;
     public static final int BRASS = 0xFFE4B763;
     public static final int BRASS_SHADOW = 0xFF592424;
-    /** Couleur des textes poses sur le laiton (titres). */
+    /** Colour of texts laid on brass (titles). */
     public static final int TITLE = 0xFF592424;
     public static final int PANEL = 0xFF575757;
     public static final int PANEL_LIGHT = 0xFF6F6F6F;
@@ -36,7 +36,7 @@ public final class CreateStyle {
     public static final int FOOTER_SHADOW = 0xFF555555;
     public static final int DARK = 0xFF353434;
     public static final int DARK_LINE = 0xFF4A4848;
-    /** Textes. */
+    /** Texts. */
     public static final int TEXT = 0xFFEEEEEE;
     public static final int TEXT_DIM = 0xFFB0B0B0;
     public static final int TEXT_ON_LIGHT = 0xFF3F3F3F;
@@ -45,31 +45,31 @@ public final class CreateStyle {
     public static final int WARN = 0xFFFFC24A;
     public static final int RIFT = 0xFFD9A2FF;
 
-    /** Hauteur du bandeau de titre et du pied. */
+    /** Height of the title banner and the footer. */
     public static final int HEADER_H = 16;
     public static final int FOOTER_H = 26;
 
     private CreateStyle() {
     }
 
-    /** Fenetre complete : bandeau laiton avec titre, panneau, pied clair. */
+    /** Complete window: brass banner with title, panel, light footer. */
     public static void window(GuiGraphics g, Font font, int x, int y, int w, int h, Component title) {
-        // Bandeau.
+        // Banner.
         g.fill(x, y, x + w, y + HEADER_H, OUTLINE);
         g.fill(x + 1, y + 1, x + w - 1, y + HEADER_H - 1, BRASS);
         g.fill(x + 1, y + 1, x + w - 1, y + 2, BRASS_LIGHT);
         g.fill(x + 1, y + HEADER_H - 2, x + w - 1, y + HEADER_H - 1, BRASS_SHADOW);
         g.drawString(font, title, x + (w - font.width(title)) / 2, y + 4, TITLE, false);
-        // Corps.
+        // Body.
         final int by = y + HEADER_H;
         final int fy = y + h - FOOTER_H;
         g.fill(x + 1, by, x + w - 1, fy, OUTLINE);
         bevel(g, x + 2, by, x + w - 2, fy, PANEL, PANEL_LIGHT, PANEL_DARK);
-        // Pied.
+        // Foot.
         footer(g, x, fy, w);
     }
 
-    /** Pied clair, comme la barre de validation des ecrans de Create. */
+    /** Light footer, like the validation bar of Create's screens. */
     public static void footer(GuiGraphics g, int x, int y, int w) {
         g.fill(x, y, x + w, y + FOOTER_H, OUTLINE);
         g.fill(x + 1, y + 1, x + w - 1, y + FOOTER_H - 1, FOOTER);
@@ -77,7 +77,7 @@ public final class CreateStyle {
         g.fill(x + 1, y + FOOTER_H - 2, x + w - 1, y + FOOTER_H - 1, FOOTER_SHADOW);
     }
 
-    /** Rectangle biseaute : clair en haut a gauche, sombre en bas a droite. */
+    /** Bevelled rectangle: light at the top left, dark at the bottom right. */
     public static void bevel(GuiGraphics g, int x0, int y0, int x1, int y1, int body, int light, int dark) {
         g.fill(x0, y0, x1, y1, body);
         g.fill(x0, y0, x1, y0 + 1, light);
@@ -86,7 +86,7 @@ public final class CreateStyle {
         g.fill(x1 - 1, y0, x1, y1, dark);
     }
 
-    /** Rail en damier brun, comme les bords des ecrans de Create. */
+    /** Brown checkered rail, like the edges of Create's screens. */
     public static void rail(GuiGraphics g, int x0, int y0, int x1, int y1) {
         g.fill(x0, y0, x1, y1, RAIL_A);
         for (int y = y0; y < y1; y++) {
@@ -96,13 +96,13 @@ public final class CreateStyle {
         }
     }
 
-    /** Zone sombre en creux (radar, listes). */
+    /** Sunken dark area (radar, lists). */
     public static void inset(GuiGraphics g, int x0, int y0, int x1, int y1) {
         g.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, OUTLINE);
         bevel(g, x0, y0, x1, y1, DARK, PANEL_DARK, PANEL_LIGHT);
     }
 
-    /** Champ gris clair (ligne de liste, valeur). */
+    /** Light grey field (list line, value). */
     public static void field(GuiGraphics g, int x0, int y0, int x1, int y1, boolean highlighted) {
         g.fill(x0, y0, x1, y1, highlighted ? BRASS : FIELD);
         g.fill(x0, y0, x1, y0 + 1, FIELD_SHADOW);
@@ -112,7 +112,7 @@ public final class CreateStyle {
         g.fill(x1 - 1, y0, x1, y1, FIELD_LIGHT);
     }
 
-    /** Barre de progression : creux sombre, remplissage colore avec un reflet. */
+    /** Progress bar: dark recess, coloured fill with a highlight. */
     public static void progress(GuiGraphics g, int x0, int y0, int x1, int y1, float value, int color) {
         g.fill(x0, y0, x1, y1, OUTLINE);
         g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, DARK);
@@ -123,14 +123,14 @@ public final class CreateStyle {
         }
     }
 
-    /** Emplacement d'objet (18 x 18, l'objet a +1, +1). */
+    /** Item slot (18 x 18, the item at +1, +1). */
     public static void slot(GuiGraphics g, int x, int y, boolean accent) {
         g.fill(x, y, x + 18, y + 18, accent ? 0xFF6B4A8A : FIELD_SHADOW);
         g.fill(x + 1, y + 1, x + 18, y + 18, FIELD_LIGHT);
         g.fill(x + 1, y + 1, x + 17, y + 17, accent ? 0xFF8E79A6 : FIELD);
     }
 
-    /** Apercu 3D du bloc, a droite de la fenetre, comme les ecrans de gare de Create. */
+    /** 3D preview of the block, to the right of the window, like Create's station screens. */
     public static void blockPreview(GuiGraphics g, BlockState state, int x, int y, float scale) {
         final PoseStack pose = g.pose();
         pose.pushPose();
@@ -143,10 +143,8 @@ public final class CreateStyle {
     }
 
     /**
-     * Texte affiche en entier dans une largeur donnee : passe a la ligne, puis reduit l'echelle s'il depasse
-     * {@code maxLines}.
-     *
-     * @return hauteur occupee, en pixels
+     * Text shown in full within a given width: wraps, then reduces the scale if it exceeds {@code maxLines}.
+     * @return height taken, in pixels
      */
     public static int fitted(GuiGraphics g, Font font, Component text, int x, int y, int width, int maxLines, int color,
                              float maxScale) {
@@ -168,7 +166,7 @@ public final class CreateStyle {
         return Math.round(count * 10 * scale);
     }
 
-    /** Texte reduit (etiquettes du radar). */
+    /** Reduced text (radar labels). */
     public static void small(GuiGraphics g, Font font, Component text, int x, int y, int color, float scale) {
         final PoseStack pose = g.pose();
         pose.pushPose();

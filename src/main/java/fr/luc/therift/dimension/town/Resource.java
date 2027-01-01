@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Locale;
 
-/** Ce que la reserve de la ville garde, et ce que vaut un objet qu'on y depose. L'ordre est celui de {@code town.json} et de la sauvegarde. */
+/** What the town reserve keeps, and what an item put into it is worth. The order is that of {@code town.json} and of the save. */
 public enum Resource {
     WOOD, STONE, FOOD, METAL, CANVAS;
 
@@ -24,7 +24,7 @@ public enum Resource {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    /** Valeur d'un seul exemplaire ; 0 : la reserve n'en veut pas. */
+    /** Value of a single item; 0: the reserve does not want it. */
     public double worth(ItemStack stack) {
         if (stack.isEmpty() || stack.isDamageableItem() || stack.isEnchanted()) {
             return 0;

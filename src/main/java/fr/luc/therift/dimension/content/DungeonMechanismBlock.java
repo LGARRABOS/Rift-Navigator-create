@@ -15,8 +15,8 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Mecanisme de donjon : casse, repare, alimente ({@link fr.luc.therift.dimension.dungeon.DungeonMechanismBlockEntity}).
- * Hors d'un donjon, en creatif, un clic droit main vide passe a l'etat suivant (pour voir les trois etats).
+ * Dungeon mechanism: broken, repaired, powered ({@link fr.luc.therift.dimension.dungeon.DungeonMechanismBlockEntity}).
+ * Outside a dungeon, in creative, an empty-handed right click goes to the next state (to see all three states).
  */
 public class DungeonMechanismBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
     public static final MapCodec<DungeonMechanismBlock> CODEC = simpleCodec(DungeonMechanismBlock::new);

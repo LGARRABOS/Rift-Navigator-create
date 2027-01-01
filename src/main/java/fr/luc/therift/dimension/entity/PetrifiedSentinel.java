@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Sentinelle petrifiee : lente et solide ; son coup de bois repousse loin. */
+/** Petrified sentinel: slow and sturdy; its wooden blow knocks back far. */
 public class PetrifiedSentinel extends RiftMonster {
 
     public PetrifiedSentinel(EntityType<? extends PetrifiedSentinel> type, Level level) {

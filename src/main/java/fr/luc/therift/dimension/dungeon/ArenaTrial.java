@@ -35,20 +35,19 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Enigme d'une salle laterale de l'arene (demande de Luc du 24 decembre 2026) : tant qu'elle n'est pas resolue, le Gardien
- * est immortel et leve des mini golems. Trois enigmes, une par salle, jamais deux fois la meme dans un combat :
- * cristaux qui chantent (rejouer cinq notes), conduit brise (relier deux cristaux sur un panneau de vingt morceaux, {@link PipeGrid}), steles (recopier la fresque,
- * chacune celle qui lui fait face ; une stele entraine la suivante). Durcies a sa demande. La solution n'est jamais montree (demande de
- * Luc, 28 decembre 2026) ; une suite de notes laissee en plan est a refaire, et le chant reprend.
- * Le temps est compte ({@link #LIMIT_TICKS}, affiche par une barre) : passe ce delai, la salle rejette ses occupants dans l'arene et
- * se referme ; le Gardien reprend de la vie et le combat, une enigme l'attendra de nouveau au meme seuil.
+ * Puzzle of a side room of the arena (asked by Luc on 24 December 2026): as long as it is not solved, the Guardian is immortal and raises mini golems. Three
+ * puzzles, one per room, never the same twice in a fight: singing crystals (replay five notes), broken conduit (link two crystals on a panel of twenty pieces,
+ * {@link PipeGrid}), steles (copy the fresco, each one the symbol it faces; one stele drags the next along). Made harder at his request. The solution is never
+ * shown (asked by Luc, 28 December 2026); an abandoned series of notes must be redone, and the song starts again. Time is counted ({@link #LIMIT_TICKS}, shown
+ * by a bar): past that delay, the room throws its occupants back into the arena and closes; the Guardian regains health and resumes the fight, and a puzzle
+ * will await it again at the same threshold.
  */
 public final class ArenaTrial {
     private static final Map<DungeonSite, ArenaTrial> RUNNING = new HashMap<>();
-    /** Salles deja servies pendant le combat en cours. */
+    /** Rooms already used during the current fight. */
     private static final Map<DungeonSite, Integer> USED = new HashMap<>();
     private static final int LIMIT_TICKS = 900, HURRY_TICKS = 200, SONG_IDLE = 100;
-    /** Temps entre deux golems, seul puis a quatre et plus ; il repart de zero quand l'un d'eux tombe. */
+    /** Time between two golems, alone then at four and more; it restarts from zero when one of them falls. */
     private static final int GOLEM_ALONE = 320, GOLEM_TEAM = 200;
 
     public enum Outcome {
@@ -58,26 +57,26 @@ public final class ArenaTrial {
     private static final List<Holder<SoundEvent>> NOTES = List.of(SoundContent.PUZZLE_NOTE_1, SoundContent.PUZZLE_NOTE_2,
             SoundContent.PUZZLE_NOTE_3, SoundContent.PUZZLE_NOTE_4);
 
-    /** Places des elements dans le repere d'une salle : u en largeur, v en profondeur, h en hauteur. */
+    /** Places of the elements in a room's coordinates: u across, v in depth, h in height. */
     static final int[] CRYSTALS = {-5, -2, 2, 5};
     static final int CRYSTAL_V = 8, STELE_V = 6, FRESCO_V = 12;
     static final int[] STELES = {-4, 0, 4};
-    /** Panneau du conduit, dresse contre le mur du fond : largeur, hauteur, profondeur ; entree en haut, sortie en bas. */
+    /** Conduit panel, standing against the back wall: width, height, depth; entrance at the top, exit at the bottom. */
     static final int PANEL_W = 5, PANEL_H = 4, PANEL_V = 12, PANEL_LEAST = 11;
     private static final String[] SYMBOLS = {"cyan_crystal_block", "magenta_crystal_block", "bone_log", "forest_dungeon_lamp"};
 
     private final DungeonSite site;
     private final ForestDungeon.Side side;
     private final int kind;
-    /** Cinq notes parmi quatre cristaux, jamais deux fois de suite la meme. */
+    /** Five notes among four crystals, never the same one twice in a row. */
     private final int[] order = new int[5];
-    /** Conduit : la grille et les bras actuels. */
+    /** Conduit: the grid and the current arms. */
     private PipeGrid grid;
     private int[] arms;
-    /** Steles : symbole voulu et montre. */
+    /** Steles: wanted and shown symbol. */
     private final int[] symbols = new int[3], shown = new int[3];
     private int age, step, nextGolem = 40, golemsLeft;
-    /** Temps passe ; temps du chant, et temps depuis la derniere note jouee. */
+    /** Time elapsed; time of the song, and time since the last note played. */
     private int spent, song, idle;
     private boolean solved;
     private final ServerBossEvent clock = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
@@ -105,7 +104,7 @@ public final class ArenaTrial {
         return trial;
     }
 
-    /** Fin du combat : plus d'enigme, salles refermees. */
+    /** End of the fight: no more puzzle, rooms closed. */
     static void forget(DungeonSite site) {
         final ArenaTrial trial = RUNNING.remove(site);
         if (trial != null) {
@@ -114,7 +113,7 @@ public final class ArenaTrial {
         USED.remove(site);
     }
 
-    /** Monde ferme. */
+    /** World closed. */
     static void clear() {
         RUNNING.clear();
         USED.clear();
@@ -152,7 +151,7 @@ public final class ArenaTrial {
                 shown[i] = (symbols[i] + 1 + random.nextInt(3)) % 4;
                 level.setBlock(world(STELES[i], 2, STELE_V), block(SYMBOLS[shown[i]]), Block.UPDATE_ALL);
                 level.setBlock(world(STELES[i], 3, STELE_V), candles(i + 1), Block.UPDATE_ALL);
-                // la fresque montre le symbole voulu juste derriere sa stele
+                // the fresco shows the wanted symbol just behind its stele
                 level.setBlock(world(STELES[i], 3, FRESCO_V), block(SYMBOLS[symbols[i]]), Block.UPDATE_ALL);
                 level.setBlock(world(STELES[i], 4, FRESCO_V), candles(i + 1), Block.UPDATE_ALL);
             }
@@ -173,7 +172,7 @@ public final class ArenaTrial {
 
     // --- Conduit ---
 
-    /** Case du panneau, dans le repere de la salle ; {@code v} : le conduit, ou la lampe derriere lui. */
+    /** Cell of the panel, in the room's coordinates; {@code v}: the conduit, or the lamp behind it. */
     static int panelU(int c) {
         return c % PANEL_W - PANEL_W / 2;
     }
@@ -192,16 +191,16 @@ public final class ArenaTrial {
         final boolean[] flow = grid.flow(arms);
         final int still = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         for (int c = 0; c < arms.length; c++) {
-            // sans prevenir les voisins : un conduit se relierait tout seul
+            // without notifying the neighbours: a conduit would connect by itself
             level.setBlock(cell(c), PipeGrid.pipe(block("rift_conduit_t2"), arms[c], along, Direction.DOWN), still);
             level.setBlock(world(panelU(c), panelH(c), PANEL_V + 1), block(flow[c] ? "crystal_dungeon_lamp" : "chiseled_forest_dungeon_bricks"), still);
         }
         level.setBlock(world(PANEL_W / 2 + 1, 1, PANEL_V), block(grid.solved(arms) ? "magenta_crystal_block" : "geode_shell"), still);
     }
 
-    // --- Deroulement ---
+    // --- Sequence ---
 
-    /** Un tick d'enigme. */
+    /** One tick of puzzle. */
     public Outcome tick(ServerLevel level, SylvanGuardian guardian, List<Player> players, int crowd) {
         age++;
         spent++;
@@ -211,7 +210,7 @@ public final class ArenaTrial {
             level.getEntitiesOfClass(BarkGolem.class, guardian.getBoundingBox().inflate(70, 20, 70)).forEach(BarkGolem::crumble);
             if (!solved) {
                 expel(level);
-                // elle pourra revenir
+                // it may come back
                 USED.computeIfPresent(site, (s, used) -> used & ~(1 << kind));
             }
             return solved ? Outcome.SOLVED : Outcome.FAILED;
@@ -227,14 +226,14 @@ public final class ArenaTrial {
             golem(level, guardian, players, Math.min(6, 2 + crowd));
         }
         if (age % 20 == 0) {
-            // la salle ouverte se voit de loin
+            // the open room is visible from afar
             final Vec3 door = Vec3.atBottomCenterOf(world(0, 1, -4));
             for (int h = 0; h < 6; h++) {
                 level.sendParticles(ParticleTypes.END_ROD, door.x, door.y + h, door.z, 3, 0.9, 0.3, 0.9, 0.01);
             }
         }
         if (kind == 0) {
-            // les cinq notes, une par demi-seconde, toutes les huit secondes
+            // the five notes, one every half second, every eight seconds
             if (step > 0 && ++idle > SONG_IDLE) {
                 step = 0;
                 song = 0;
@@ -255,14 +254,14 @@ public final class ArenaTrial {
         return Outcome.RUNNING;
     }
 
-    /** Barre du temps restant, rouge sur la fin, avec une alerte sonore chaque seconde. */
-    /** Milieu du cadran, sur le mur du fond, au-dessus de l'enigme. */
+    /** Bar of remaining time, red near the end, with a sound alert every second. */
+    /** Middle of the dial, on the back wall, above the puzzle. */
     public Vec3 dial() {
-        // plus haut au-dessus du panneau de conduits
+        // higher above the conduit panel
         return Vec3.atCenterOf(world(0, 6, ForestDungeon.Side.DEPTH - 1)).add(inward().scale(-0.4)).add(0, kind == 1 ? 0.6 : 0, 0);
     }
 
-    /** Du fond de la salle vers l'arene. */
+    /** From the back of the room towards the arena. */
     public Vec3 inward() {
         return Vec3.atCenterOf(world(0, 0, 0)).subtract(Vec3.atCenterOf(world(0, 0, 1)));
     }
@@ -283,7 +282,7 @@ public final class ArenaTrial {
         }
         clock.setName(Component.translatable("message.therift.trial_clock", left / 20));
         for (ServerPlayer player : List.copyOf(clock.getPlayers())) {
-            // mort ou reconnecte depuis : Minecraft le croit deja servi, il faut le renvoyer
+            // dead or reconnected since: Minecraft thinks it has already been sent it, it must be sent again
             if (players.stream().noneMatch(p -> p == player)) {
                 clock.removePlayer(player);
             }
@@ -303,7 +302,7 @@ public final class ArenaTrial {
         }
     }
 
-    /** Temps ecoule : tous ceux de la salle se retrouvent dans l'arene, devant la porte qui se referme. */
+    /** Time is up: everyone in the room finds themselves in the arena, in front of the closing door. */
     private void expel(ServerLevel level) {
         final Vec3 out = Vec3.atBottomCenterOf(world(0, 1, -7)), inward = ForestArena.center(site).subtract(out).normalize();
         for (ServerPlayer player : List.copyOf(level.players())) {
@@ -333,7 +332,7 @@ public final class ArenaTrial {
             return;
         }
         final Player target = players.get(level.random.nextInt(players.size()));
-        // au bord de l'arene, du cote de sa cible, pas sur elle
+        // at the edge of the arena, on its target's side, not on top of them
         final Vec3 center = ForestArena.center(site), to = target.position().subtract(center);
         final double a = Math.atan2(to.z, to.x) + (level.random.nextDouble() - 0.5) * 1.6;
         final BarkGolem golem = RiftCreatures.BARK_GOLEM.get().create(level);
@@ -347,7 +346,7 @@ public final class ArenaTrial {
         }
     }
 
-    // --- Reponses des joueurs ---
+    // --- Players' answers ---
 
     static void onUse(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || RUNNING.isEmpty()) {
@@ -377,7 +376,7 @@ public final class ArenaTrial {
             }
         } else if (kind == 1) {
             for (int c = 0; c < PANEL_W * PANEL_H; c++) {
-                // la lampe derriere compte aussi : on clique facilement entre deux bras
+                // the lamp behind counts too: it is easy to click between two arms
                 if (side.at(panelU(c), panelH(c), PANEL_V).equals(local) || side.at(panelU(c), panelH(c), PANEL_V + 1).equals(local)) {
                     return c;
                 }
@@ -408,7 +407,7 @@ public final class ArenaTrial {
                 solved = step == order.length;
             } else {
                 step = 0;
-                // les notes reprennent une seconde plus tard
+                // the notes start again one second later
                 song = 0;
                 level.playSound(null, pos, SoundContent.PUZZLE_WRONG.get(), SoundSource.BLOCKS, 1.5f, 1f);
             }
@@ -418,7 +417,7 @@ public final class ArenaTrial {
             level.playSound(null, pos, SoundContent.PUZZLE_TURN.get(), SoundSource.BLOCKS, 1f, 1f);
             solved = grid.solved(arms);
         } else {
-            // chaque stele entraine sa voisine de droite : il faut commencer par la premiere
+            // each stele drags its right-hand neighbour along: you must start with the first
             for (int k = i; k <= Math.min(i + 1, 2); k++) {
                 shown[k] = (shown[k] + 1) % 4;
                 level.setBlock(world(STELES[k], 2, STELE_V), block(SYMBOLS[shown[k]]), Block.UPDATE_ALL);
@@ -431,7 +430,7 @@ public final class ArenaTrial {
         }
     }
 
-    /** Pour les essais : la prochaine bonne action, en coordonnees du monde. */
+    /** For tests: the next correct action, in world coordinates. */
     public static BlockPos next(DungeonSite site) {
         final ArenaTrial t = RUNNING.get(site);
         if (t == null || t.solved) {

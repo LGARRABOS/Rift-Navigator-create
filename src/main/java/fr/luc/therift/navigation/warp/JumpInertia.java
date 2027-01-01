@@ -22,19 +22,17 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Efface l'inertie heritee du vaisseau apres un saut.
- * <p>
- * Constat en jeu (jalon 2) : un joueur assis pendant un saut, qui se leve ensuite, est projete a des centaines
- * de blocs. Sable donne aux entites qui touchent un sous-niveau une « vitesse heritee » (deplacement de leurs
- * pieds entre la pose precedente et la pose courante du vaisseau). Le tick du saut, ce deplacement vaut toute la
- * distance du saut ; un passager la garde en memoire (elle ne s'applique pas tant qu'il est assis et ne decroit
- * que de 1 % par tick), puis la recoit d'un coup en descendant du siege. On remet donc cette vitesse a zero
- * pendant quelques secondes apres le saut : cote serveur pour les entites, cote client (paquet) pour les
- * joueurs, dont le client calcule lui-meme le mouvement.
+ * Erases the inertia inherited from the ship after a jump.
+ * <p> Seen in game (milestone 2): a player seated during a jump, who then stands up, is flung hundreds of blocks away.
+ * Sable gives entities touching a sub-level an "inherited speed" (movement of their feet between the previous pose and
+ * the current pose of the ship). On the tick of the jump, this movement equals the whole distance of the jump; a
+ * passenger keeps it in memory (it does not apply while they are seated and decays by only 1% per tick), then receives
+ * it all at once on leaving the seat. So this speed is reset to zero for a few seconds after the jump: on the server
+ * for entities, on the client (packet) for players, whose client computes its own movement.
  */
 public final class JumpInertia {
 
-    /** Duree de l'effacement : couvre l'interpolation du vaisseau cote client et un changement de dimension. */
+    /** Duration of the erasing: covers the interpolation of the ship on the client and a dimension change. */
     public static final int SETTLE_TICKS = 100;
 
     private record Pending(LivingEntity entity, int[] ticksLeft) {
@@ -45,7 +43,7 @@ public final class JumpInertia {
     private JumpInertia() {
     }
 
-    /** Entites vivantes a bord ou autour du groupe de vaisseaux, passagers compris. A appeler avant le saut. */
+    /** Living entities aboard or around the group of ships, passengers included. To be called before the jump. */
     public static Set<LivingEntity> collect(ServerLevel level, List<ServerSubLevel> group) {
         final Set<LivingEntity> found = new HashSet<>();
         for (ServerSubLevel subLevel : group) {
@@ -58,7 +56,7 @@ public final class JumpInertia {
         return found;
     }
 
-    /** A appeler apres un saut reussi. */
+    /** To be called after a successful jump. */
     public static void settle(Set<LivingEntity> entities) {
         for (LivingEntity entity : entities) {
             clear(entity);
@@ -69,7 +67,7 @@ public final class JumpInertia {
         }
     }
 
-    /** Remet a zero la vitesse heritee de Sable (et la vitesse vanilla, pour un passager). */
+    /** Resets Sable's inherited speed to zero (and the vanilla speed, for a passenger). */
     public static void clear(LivingEntity entity) {
         if (entity instanceof LivingEntityMovementExtension extension) {
             final Vector3d inherited = extension.sable$getInheritedVelocity();

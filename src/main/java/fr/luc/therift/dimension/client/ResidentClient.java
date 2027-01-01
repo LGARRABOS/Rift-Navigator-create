@@ -23,13 +23,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Habitants de la ville : un seul modele ({@code blockbench/creatures/resident.bbmodel}), une texture par personne, et des coiffures, vetements et outils que
- * l'on montre ou cache. Les gestes sont des clips du modele.
+ * Residents of the town: a single model ({@code blockbench/creatures/resident.bbmodel}), one texture per person, and hairstyles, clothes and tools that are
+ * shown or hidden. The gestures are clips of the model.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class ResidentClient {
     private static final ModelLayerLocation LAYER = new ModelLayerLocation(TheRift.id("resident"), "main");
-    /** Ce que chacun porte ; meme table que {@code WEAR} de {@code blockbench/creatures/outil/residents_view.py}, qui dessine les portraits. */
+    /** What each one wears; same table as {@code WEAR} in {@code blockbench/creatures/outil/residents_view.py}, which draws the portraits. */
     private static final Map<String, Set<String>> WEAR = Map.ofEntries(
             Map.entry("varga", Set.of("hat_captain", "hair_tail", "epaulettes", "coat_tail")), Map.entry("holt", Set.of("hat_knit", "beard", "moustache")),
             Map.entry("mira", Set.of("hair_bun", "apron", "apron_low")), Map.entry("ferren", Set.of("hat_straw", "hair_long", "satchel")),
@@ -39,7 +39,10 @@ public final class ResidentClient {
             Map.entry("crane", Set.of("hair_bun", "satchel")));
     private static final List<String> CLOTHES = List.of("hair_long", "hair_bun", "hair_tail", "beard", "moustache", "hat_captain", "hat_knit", "hat_straw", "hat_sailor", "bandana", "goggles",
             "apron", "apron_low", "coat_tail", "epaulettes", "satchel"), TOOLS = List.of("tool_axe", "tool_hoe", "tool_hammer", "tool_ladle", "tool_mug", "tool_sabre", "crate");
-    /** Temps de clip par unite de pas (un quart de bloc), et ampleur : la foulee du clip, 1,25 bloc, est allongee a la vitesse des habitants. */
+    /**
+     * Clip time per unit of step (a quarter of a block), and amplitude: the clip's stride, 1.25 blocks, is lengthened to the residents'
+     * speed.
+     */
     private static final float PACE = 2.5f, STRIDE = 1.5f, LYING = 16;
     private static final int BLEND = 5;
 
@@ -64,7 +67,7 @@ public final class ResidentClient {
             case "cook" -> "tool_ladle";
             case "eat" -> "tool_mug";
             case "carry" -> "crate";
-            // il se bat avec l'outil de son metier
+            // they fight with the tool of their trade
             case "guard", "fight" -> switch (folk.job()) {
                 case "lumber" -> "tool_axe";
                 case "gardens" -> "tool_hoe";
@@ -113,11 +116,11 @@ public final class ResidentClient {
                 play("sleep", age, down * down * (3 - 2 * down));
                 return;
             }
-            // decale d'un habitant a l'autre : ils ne bougent pas tous ensemble
+            // offset from one resident to the next: they do not all move together
             final float own = age + folk.getId() * 17, since = age - folk.changedAt, turn = Mth.clamp(since / BLEND, 0, 1), walk = Math.min(1, stride * 3);
             final boolean moves = gesture.equals("carry") || gesture.equals("guard") || gesture.equals("cower");
             if (moves) {
-                // les bras tiennent leur geste, les jambes marchent
+                // the arms hold their gesture, the legs walk
                 final float still = 1 - walk;
                 play(gesture, own, turn);
                 if (walk > 0.05f) {
@@ -144,7 +147,7 @@ public final class ResidentClient {
             }
         }
 
-        /** Refait la pose des seules jambes. */
+        /** Redoes the pose of the legs only. */
         private void legs(Runnable pose) {
             final List<ModelPart> above = List.of(part("body"), part("head"), part("arm_left"), part("arm_right"), part("fist_left"), part("fist_right"), part("tool"));
             final var kept = above.stream().map(ModelPart::storePose).toList();

@@ -9,26 +9,29 @@ import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dessin d'un carreau de la carte des eveils vue de pres, un pixel par bloc, dans la maniere de {@code tools/make_waking_chart.js} (l'ile de depart) : arbres,
- * ruines, rivages. La ou le terrain n'a pas ete releve au bloc pres (les endroits de l'explorateur), les cases de 8 blocs de {@link WakingChart} sont
- * adoucies, avec des arbres places au hasard. Tout depend de la place dans le monde : les carreaux se raccordent. Tourne hors du fil principal.
+ * Drawing of a tile of the waking map seen up close, one pixel per block, in the manner of {@code tools/make_waking_chart.js} (the starting island): trees,
+ * ruins, shores. Where the terrain has not been surveyed block by block (the explorer's places), the 8-block cells of {@link WakingChart} are smoothed, with
+ * trees placed at random. Everything depends on the place in the world: the tiles join up. Runs off the main thread.
  */
 final class WakingDetailArt {
     private static final int PLATE = WakingDetail.PLATE, CELL = WakingChart.CELL, SHEET = WakingChart.SHEET;
-    /** Marge autour du carreau, en blocs : ombres et roche du bord. */
+    /** Margin around the tile, in blocks: shadows and edge rock. */
     private static final int EDGE = 24, N = PLATE + 2 * EDGE;
-    /** Marge autour du carreau, en cases : ondes dans le vide, bord de l'explore. */
+    /** Margin around the tile, in cells: ripples in the void, edge of the explored area. */
     private static final int FAR = 24, C = PLATE / CELL + 2 * FAR;
     private static final int UNKNOWN = 255;
-    /** Sol d'un biome la ou l'on n'a que les cases, dans l'ordre de {@link WakingChart#BIOMES}, et ce qui y pousse. */
+    /**
+     * Ground of a biome where only the cells are known, in the order of {@link WakingChart#BIOMES}, and what grows
+     * there.
+     */
     private static final int[] GROUND = codes("rift_grass", "rift_grass", "golden_moss", "rift_ash", "crystal_sand", "abyss_moss");
     private static final int[][] GROWS = {codes("rift_leaves", "rift_leaves", "pulse_mushroom_block"), codes("rift_leaves", "mist_leaves", "dusk_leaves", "crystal_leaves"),
             codes("amber_coral", "turquoise_coral", "rose_coral", "rift_leaves"), codes("petrified_log"), codes("magenta_crystal", "cyan_crystal"), codes("crimson")};
-    /** Rayon et nombre pour cent de ces plantes. */
+    /** Radius and percentage of these plants. */
     private static final int[] SIZE = {3, 3, 2, 1, 1, 2}, MANY = {34, 38, 30, 22, 22, 24};
 
     private final boolean night;
-    /** Bloc et case du monde du coin des deux fenetres. */
+    /** Block and world cell of the corner of both windows. */
     private final int x0, z0, cx0, cz0;
     private final int[] code = new int[N * N], high = new int[N * N], kind = new int[C * C], top = new int[C * C];
     private final float[] unknown = new float[C * C], shore = new float[C * C];
@@ -66,7 +69,7 @@ final class WakingDetailArt {
         }
     }
 
-    /** @return {@code null} si rien n'y est connu */
+    /** @return {@code null} if nothing is known there */
     @Nullable
     static int[] paint(byte[][] plates, byte[][] sheets, int px, int pz, boolean night) {
         final WakingDetailArt art = new WakingDetailArt(plates, sheets, px, pz, night);
@@ -79,9 +82,9 @@ final class WakingDetailArt {
         return any ? art.draw() : null;
     }
 
-    // --- outils ------------------------------------------------------------------------------------------------------
+    // --- tools ------------------------------------------------------------------------------------------------------
 
-    /** Meme bruit que {@link WakingChartArt}, entre deux cases aussi. */
+    /** Same noise as {@link WakingChartArt}, between two cells as well. */
     private static float noise(float x, float z, int scale, int salt) {
         final float a = x / scale, b = z / scale;
         final int i = Mth.floor(a), j = Mth.floor(b);
@@ -92,7 +95,7 @@ final class WakingDetailArt {
                 Mth.lerp(u, WakingChartArt.unit(i, j + 1, salt), WakingChartArt.unit(i + 1, j + 1, salt)));
     }
 
-    /** Distance en cases, en deux passes ; {@code far} vaut 0 sur les points de depart. */
+    /** Distance in cells, in two passes; {@code far} is 0 on the starting points. */
     private static void spread(float[] far, float diagonal) {
         for (int turn = 0; turn < 2; turn++) {
             final int way = turn == 0 ? 1 : -1;
@@ -117,7 +120,7 @@ final class WakingDetailArt {
         }
     }
 
-    /** Valeur entre les cases, a une place donnee en cases du monde. */
+    /** Value between cells, at a place given in world cells. */
     private float between(float[] map, float cx, float cz) {
         final float a = cx - cx0, b = cz - cz0;
         final int i = Mth.clamp(Mth.floor(a), 0, C - 2), j = Mth.clamp(Mth.floor(b), 0, C - 2), at = j * C + i;
@@ -137,7 +140,8 @@ final class WakingDetailArt {
         return Math.round(all * 255) << 24 | mix(below & 0xFFFFFF, rgb, alpha / all);
     }
 
-    // --- dessin ------------------------------------------------------------------------------------------------------
+    // --- drawing
+    // ------------------------------------------------------------------------------------------------------
 
     private int[] draw() {
         for (int i = 0; i < C * C; i++) {
@@ -181,7 +185,7 @@ final class WakingDetailArt {
         return inner;
     }
 
-    /** Colonne pas relevee : d'apres les quatre cases voisines, la cote adoucie. */
+    /** Column not surveyed: from the four neighbouring cells, with the coast smoothed. */
     private void guess(int x, int z, float cx, float cz) {
         final int i = Mth.floor(cx) - cx0, j = Mth.floor(cz) - cz0, at = z * N + x;
         final float u = cx - Mth.floor(cx), v = cz - Mth.floor(cz);
@@ -214,14 +218,14 @@ final class WakingDetailArt {
 
     private final boolean[] guessed = new boolean[N * N];
 
-    /** Arbres, coraux et cristaux la ou l'on n'a que les cases. @return les colonnes vraiment relevees */
+    /** Trees, corals and crystals where only the cells are known. @return the columns really surveyed */
     private boolean[] grow() {
         final int step = 7;
         for (int j = Math.floorDiv(z0 - 4, step); j <= Math.floorDiv(z0 + N + 4, step); j++) {
             for (int i = Math.floorDiv(x0 - 4, step); i <= Math.floorDiv(x0 + N + 4, step); i++) {
                 final int x = i * step + (WakingChartArt.hash(i, j, 71) >>> 4) % step, z = j * step + (WakingChartArt.hash(i, j, 72) >>> 4) % step;
                 final int c = (Math.floorDiv(z, CELL) - cz0) * C + Math.floorDiv(x, CELL) - cx0;
-                // le bosquet se decide d'apres la case, pareille dans tous les carreaux qui la voient
+                // the grove is decided from the cell, the same in every tile that sees it
                 if (kind[c] >= WakingChart.COLOR || top[c] == 0 || kind[c] >= GROWS.length || WakingChartArt.unit(i, j, 73) * 100 > MANY[kind[c]] * 2 * noise(x, z, 40, 74)) {
                     continue;
                 }
@@ -275,19 +279,19 @@ final class WakingDetailArt {
         if (what == WakingMatter.Kind.GRASS && slope == 0 && WakingChartArt.unit(wx >> 1, wz, 3) > 0.95f) {
             c = mix(c, tones[1], 0.4f);
         }
-        // ombre portee, lumiere d'en haut a gauche
+        // cast shadow, light from the top left
         for (int k = 1; k <= 14; k++) {
             if (height(x - k, z - k) > y + k * 1.3 + 1) {
                 c = mix(c, line, what == WakingMatter.Kind.TREE ? 0.22f : 0.36f);
                 break;
             }
         }
-        // trait au pied de tout ce qui se dresse
+        // line at the foot of everything that stands up
         final int wall = Math.max(Math.max(height(x - 1, z), height(x + 1, z)), Math.max(height(x, z - 1), height(x, z + 1))) - y;
         return wall >= 3 ? mix(c, line, wall >= 5 && what != WakingMatter.Kind.TREE ? 0.72f : 0.42f) : c;
     }
 
-    /** Roche autour des iles : large au bord d'une grande, un simple lisere autour d'un caillou. */
+    /** Rock around the islands: wide at the edge of a large one, a mere trim around a pebble. */
     private void rock(int[] all) {
         final int[] tones = night ? new int[]{0x4B3490, 0x362470, 0x241750} : new int[]{0x6B4C62, 0x54394F, 0x3F2A40};
         final int near = 8, wide = N + 1;
@@ -297,7 +301,7 @@ final class WakingDetailArt {
                 sum[(z + 1) * wide + x + 1] = sum[z * wide + x + 1] + sum[(z + 1) * wide + x] - sum[z * wide + x] + (code[z * N + x] > WakingMatter.VOID ? 1 : 0);
             }
         }
-        // terre autour de chaque bloc de cote : largeur de sa roche ; chaque bloc de vide garde la cote dont il est, en proportion, le plus pres
+        // land around each coast block: width of its rock; each void block keeps the coast it is proportionally nearest to
         final float[] reach = new float[N * N], far = new float[N * N];
         for (int i = 0; i < N * N; i++) {
             from[i] = -1;
@@ -340,7 +344,7 @@ final class WakingDetailArt {
         }
     }
 
-    /** Vide autour des iles : lavis qui s'eclaircit, et trois ondes. */
+    /** Void around the islands: a wash that lightens, and three ripples. */
     private int waves(int x, int z) {
         final float cx = (x0 + x + 0.5f) / CELL - 0.5f, cz = (z0 + z + 0.5f) / CELL - 0.5f, d = between(shore, cx, cz) + (noise(cx, cz, 5, 35) - 0.5f) * 1.2f;
         final int wash = night ? 0x5A35B0 : 0xA98FC4, line = night ? 0xB18CFF : 0x7C5C96;

@@ -23,15 +23,15 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Blocs propres au donjon de l'abime (bati du 30 decembre 2026) : chair et matieres de l'oeil, nerf, croute a bruler, passerelle,
- * attache de cristal, failles et briques rongees des trois autres donjons. Aucun mecanisme pour l'instant. La gamme de pierre est dans
- * {@link DungeonContent}. Ressources : {@code tools/make_abyss_dungeon.py}.
+ * Blocks specific to the abyss dungeon (structure of 30 December 2026): flesh and matter of the eye, nerve, crust to burn, walkway,
+ * crystal tie, rifts and eaten bricks from the three other dungeons. No mechanism for now. The stone range is in {@link
+ * DungeonContent}. Resources: {@code tools/make_abyss_dungeon.py}.
  */
 public final class AbyssDungeonContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
     private static final List<Supplier<? extends Item>> TAB_ORDER = new ArrayList<>();
-    /** Pour {@code /rift blocks}. */
+    /** For {@code /rift blocks}. */
     public static final Set<String> NAMES = new LinkedHashSet<>();
 
     public static final DeferredBlock<Block> PILLAR_BASE = block("abyss_pillar_base", Block::new, stone());
@@ -44,11 +44,11 @@ public final class AbyssDungeonContent {
     public static final DeferredBlock<Block> EYE_PUPIL = block("abyss_eye_pupil", Block::new, flesh());
     public static final DeferredBlock<RotatedPillarBlock> NERVE = block("abyss_nerve", RotatedPillarBlock::new, flesh().lightLevel(s -> 7));
     public static final DeferredBlock<Block> BLACK_CRUST = block("black_crust", Block::new, stone().sound(SoundType.BASALT).lightLevel(s -> 2));
-    /** Passerelle qui ne sera solide que si on la regarde ; pleine en attendant. */
+    /** Walkway that will only be solid when looked at; full in the meantime. */
     public static final DeferredBlock<Block> GAZE_WALKWAY = block("gaze_walkway", TransparentBlock::new, clear().lightLevel(s -> 9));
     public static final DeferredBlock<Block> RIFT_BINDING = block("rift_binding", Block::new, stone().sound(SoundType.AMETHYST).lightLevel(s -> 13));
     public static final DeferredBlock<Block> RIFT_EDGE = block("rift_edge", Block::new, clear().lightLevel(s -> 14));
-    /** Interieur d'une faille : on passe au travers. */
+    /** Inside of a rift: you pass through it. */
     public static final DeferredBlock<Block> RIFT_DEPTH = block("rift_depth", Block::new, clear().noCollission().lightLevel(s -> 11));
     public static final DeferredBlock<Block> SWALLOWED_REEF = block("swallowed_reef_bricks", Block::new, stone());
     public static final DeferredBlock<Block> SWALLOWED_FOREST = block("swallowed_forest_bricks", Block::new, stone());

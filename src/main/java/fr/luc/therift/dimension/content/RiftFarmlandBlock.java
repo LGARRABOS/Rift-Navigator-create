@@ -24,9 +24,9 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.TriState;
 
 /**
- * Terre de faille labouree : comme la terre labouree (humidite 0 a 7 pres de l'eau, eau de faille comprise, ou sous la
- * pluie ; redevient terre de faille si elle seche sans culture, si on la pietine ou sous un bloc plein). Seules les
- * cultures de The Rift y poussent ({@link RiftCropBlock}).
+ * Rift farmland: like farmland (moisture 0 to 7 near water, rift water included, or in the rain; turns back into rift
+ * dirt if it dries without a crop, if trampled or under a solid block). Only The Rift's crops grow on it ({@link
+ * RiftCropBlock}).
  */
 public class RiftFarmlandBlock extends Block {
     public static final IntegerProperty MOISTURE = BlockStateProperties.MOISTURE;

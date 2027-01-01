@@ -1,4 +1,4 @@
-"""Bibliotheque derriere l'arene : fermee avant, ouverte a la victoire, refermee si l'on rejoue. usage: t52.py cx cz [skip] [garde : s'arrete apres la victoire]"""
+"""Library behind the arena: closed before, open at the victory, closed again if replayed. usage: t52.py cx cz [skip] [garde: stops after the victory]"""
 import sys,time,re
 sys.path.insert(0,'C:/Users/garra/work/rift-standalone-outils')
 from t4lib import R

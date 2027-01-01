@@ -19,9 +19,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Poisson-lance : il se place, vise un joueur dans l'eau, puis file tout droit. S'il le rate et touche un mur, il y reste plante, sans defense. */
+/**
+ * Spear fish: it takes position, aims at a player in the water, then darts straight ahead. If it misses and hits a wall, it stays stuck there,
+ * defenceless.
+ */
 public final class SpearFish extends RiftMonster {
-    /** Gestes, dans l'ordre d'une attaque. */
+    /** Gestures, in the order of an attack. */
     public static final int SWIM = 0, AIM = 1, CHARGE = 2, STUCK = 3;
     private static final int AIM_TICKS = 26, LOCKED = 8, CHARGE_TICKS = 18, STUCK_TICKS = 70;
     private static final double SEES = 18, FROM = 9, SPEED = 0.95;
@@ -34,7 +37,7 @@ public final class SpearFish extends RiftMonster {
 
     public SpearFish(EntityType<? extends SpearFish> type, Level level) {
         super(type, level, new Voice(null, SoundEvents.PUFFER_FISH_HURT, SoundEvents.PUFFER_FISH_DEATH, 0.7f));
-        // il s'oriente lui-meme : le regard du jeu remettrait sa tete a plat
+        // it orients itself: the game's look would level its head again
         lookControl = new LookControl(this) {
             @Override
             public void tick() {
@@ -71,7 +74,7 @@ public final class SpearFish extends RiftMonster {
         return level().getFluidState(pos).is(FluidTags.WATER);
     }
 
-    /** Un seul s'elance a la fois sur une meme proie : on doit pouvoir lire chaque ligne de bulles. */
+    /** Only one at a time darts at the same prey: each line of bubbles must be readable. */
     private boolean alone(LivingEntity prey) {
         return level().getEntitiesOfClass(SpearFish.class, prey.getBoundingBox().inflate(SEES), f -> f != this && f.getTarget() == prey && (f.action() == AIM || f.action() == CHARGE)).isEmpty();
     }
@@ -92,7 +95,7 @@ public final class SpearFish extends RiftMonster {
         super.customServerAiStep();
         since++;
         if (!swims()) {
-            // lac vide : il saute sur place et finit par secher
+            // empty lake: it jumps in place and ends up drying out
             if (action() != SWIM) {
                 act(SWIM);
             }
@@ -116,7 +119,7 @@ public final class SpearFish extends RiftMonster {
                 }
                 face(way);
                 if (since % 2 == 0 && level() instanceof ServerLevel server) {
-                    // la trajectoire se voit : une ligne de bulles
+                    // the trajectory shows: a line of bubbles
                     for (double d = 1.2; d < 14; d += 1.2) {
                         final Vec3 at = here.add(way.scale(d));
                         if (!wet(at)) {
@@ -172,7 +175,7 @@ public final class SpearFish extends RiftMonster {
                 }
                 Vec3 to = null;
                 if (seen) {
-                    // il tourne autour de sa proie, a distance d'elan
+                    // it circles its prey, at run-up distance
                     final Vec3 off = here.subtract(prey.position().add(0, prey.getBbHeight() * 0.55, 0));
                     final double turn = (getId() % 2 == 0 ? 1 : -1) * 0.5, c = Math.cos(turn), s = Math.sin(turn);
                     to = prey.position().add(new Vec3(off.x * c - off.z * s, 0, off.x * s + off.z * c).normalize().scale(FROM * 0.75)).add(0, 1, 0);
@@ -210,7 +213,7 @@ public final class SpearFish extends RiftMonster {
         }
     }
 
-    /** Plante dans un mur, il encaisse deux fois plus. */
+    /** Stuck in a wall, it takes twice as much damage. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         return super.hurt(source, action() == STUCK ? amount * 2 : amount);

@@ -32,27 +32,27 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * La ville vivante (demande de Luc, 29 decembre 2026) : la forge rallumee, l'equipage disperse revient, releve les quartiers un par un, y travaille et
- * les defend. Ici : le temps, les ressources, le moral, les chantiers, les arrivees et ce que les joueurs peuvent decider. Les corps des habitants :
- * {@link Residents} ; les blocs : {@link Builder} ; les niveaux : {@link TownPlan}.
+ * The living town (asked by Luc, 29 December 2026): once the forge is relit, the scattered crew comes back, raises the quarters again one by one,
+ * works there and defends them. Here: time, resources, morale, constructions, arrivals and what players can decide. The bodies of the residents:
+ * {@link Residents}; the blocks: {@link Builder}; the levels: {@link TownPlan}.
  */
 public final class Town {
-    /** Secondes de ville : premiere arrivee apres Varga, puis entre deux ; entre deux demandes, et patience d'un demandeur ; convalescence. */
+    /** Town seconds: first arrival after Varga, then between two; between two requests, and patience of someone asking; convalescence. */
     private static final int FIRST = 60, NEXT = 300, ASKS = 600, PATIENCE = 1500, HEALING = 780;
-    /** Moral : par cycle, puis a chaque evenement. */
+    /** Morale: per cycle, then at each event. */
     private static final double COOKED = 3, BEDDED = 2, HUNGRY = -8, RESTLESS = -3, VICTORY = 10, DEFEAT = -20, FREED = 15, KINDNESS = 2;
     private static final double GIFTED = 1.2;
-    /** Attaques plus fortes d'autant, par niveau de quartier rebati, sans depasser le quart. */
+    /** Attacks stronger by as much, per level of rebuilt quarter, without exceeding a quarter. */
     private static final double DRAWN = 0.05, MOST_DRAWN = 0.25;
-    /** Place pour chaque ressource tant que l'entrepot est en ruine : la cale du dirigeable. */
+    /** Room for each resource as long as the warehouse is in ruins: the hold of the airship. */
     private static final int HOLD = 150, WELCOME_FOOD = 24;
-    /** Ce que chaque magasinier fait gagner a toutes les recoltes. */
+    /** What each storekeeper adds to all the harvests. */
     private static final double CARRIED = 0.1;
-    /** Recoltes qui tiennent dans un quartier, par niveau ; ensuite le travail s'arrete. */
+    /** Harvests that fit in a quarter, per level; beyond that the work stops. */
     private static final int[] HEAP = {0, 160};
     private static final int COURIERS = 2;
-    /** Rouverts par les trois premiers chefs ; ensuite l'Albatros se repare tout seul. */
-    /** Quartiers qui ont chacun leur progres ; la ville entiere a le sien. */
+    /** Reopened by the first three chiefs; then the Albatros repairs itself. */
+    /** Quarters that each have their advancement; the whole town has its own. */
     private static final List<String> MARKED = List.of("lumber", "inn", "gardens", "warehouse");
     private static final List<String> FIRST_QUARTERS = List.of("lumber", "inn", "gardens");
     public static final String WAREHOUSE = "warehouse";
@@ -75,7 +75,7 @@ public final class Town {
                 tick(level);
             }
         });
-        // un jardinier ne pietine pas ses cultures
+        // a gardener does not trample their crops
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.FarmlandTrampleEvent event) -> {
             if (event.getEntity() instanceof Resident) {
                 event.setCanceled(true);
@@ -89,32 +89,32 @@ public final class Town {
         });
     }
 
-    // ------------------------------------------------------------------ lu ailleurs
+    // ------------------------------------------------------------------ read elsewhere
 
-    /** Des gens y vivent, et la ville peut deja etre attaquee : jamais avant l'ouverture des jardins (Luc, 29 decembre 2026). */
+    /** People live there, and the town can already be attacked: never before the gardens open (Luc, 29 December 2026). */
     public static boolean exposed(ServerLevel level, String quarter) {
         final TownData data = TownData.get(level);
         return data.level("gardens") > 0 && data.level(quarter) > 0;
     }
 
-    /** Releve au moins une fois ; sinon ce n'est encore qu'une ruine. */
+    /** Raised again at least once; otherwise it is still only a ruin. */
     public static boolean isRebuilt(ServerLevel level, String quarter) {
         return TownData.get(level).level(quarter) > 0;
     }
 
-    /** Quartier que la ville peut relever, mais encore en ruine : son service n'existe pas (Luc, 31 decembre 2026). Les autres quartiers rendent toujours le leur. */
+    /** Quarter the town can raise again, but still in ruins: its service does not exist (Luc, 31 December 2026). The other quarters always provide theirs. */
     public static boolean isShut(ServerLevel level, String quarter) {
         return TownPlan.ids().contains(quarter) && !isRebuilt(level, quarter);
     }
 
-    /** La table de la ville, pour qui ne l'a encore jamais ouverte ; {@code null} : rien a y faire de nouveau. */
+    /** The town table, for whoever has never opened it yet; {@code null}: nothing new to do there. */
     @Nullable
     public static BlockPos invitation(ServerPlayer player) {
         final TownData data = TownData.get(player.serverLevel());
         return data.started && !data.read.containsKey(player.getUUID()) ? TownDesk.place(player.serverLevel()) : null;
     }
 
-    /** Part de monstres en plus : une ville riche attire. */
+    /** Share of extra monsters: a rich town attracts. */
     public static double drawn(ServerLevel level) {
         return Math.min(MOST_DRAWN, DRAWN * Math.max(0, TownPlan.ids().stream().mapToInt(TownData.get(level)::level).sum() - 3));
     }
@@ -143,17 +143,17 @@ public final class Town {
         }
     }
 
-    /** Les blocs de ce quartier tels que la ville les a rebatis. */
+    /** The blocks of this quarter as the town has rebuilt them. */
     public static void overlay(ServerLevel level, Quarter quarter, Map<BlockPos, BlockState> tiles) {
         Builder.overlay(level, TownData.get(level), quarter, tiles);
     }
 
-    /** L'ile vient d'etre mise a jour ({@code /rift temple build}). */
+    /** The island has just been updated ({@code /rift temple build}). */
     public static void again(ServerLevel level) {
         Builder.again(level, TownData.get(level));
     }
 
-    /** Aventure remise a neuf : plus personne, et la ruine revient. */
+    /** Adventure started afresh: nobody left, and the ruin returns. */
     public static void reset(ServerLevel level) {
         Residents.dismiss();
         Builder.clear();
@@ -162,7 +162,7 @@ public final class Town {
         Stock.clear(level);
     }
 
-    // ------------------------------------------------------------------ le temps
+    // ------------------------------------------------------------------ time
 
     private static void tick(ServerLevel level) {
         final TownData data = TownData.get(level);
@@ -185,7 +185,8 @@ public final class Town {
             return;
         }
         if (!Temple.isForgeLit(level)) {
-            // la forge ne s'eteint jamais en jeu : le temple a ete remis a neuf (commande ou hub de test), la ville renait donc avec elle
+            // the forge never goes out in play: the temple has been reset (command or test hub), so the town is reborn with
+            // it
             if (data.started || data.seconds > 0) {
                 Invasion.reset(level);
             }
@@ -213,7 +214,7 @@ public final class Town {
         TownView.refresh(level, data);
     }
 
-    /** Le dirigeable suit la ville : en ruine, puis repare quand les trois premiers quartiers sont rebatis. */
+    /** The airship follows the town: in ruins, then repaired when the first three quarters are rebuilt. */
     static int tier(TownData data) {
         return data.started && FIRST_QUARTERS.stream().allMatch(id -> data.level(id) > 0) ? 1 : 0;
     }
@@ -232,7 +233,7 @@ public final class Town {
         }
     }
 
-    /** Travail d'une seconde : production et chantier. */
+    /** Work of one second: production and construction. */
     private static void work(ServerLevel level, TownData data) {
         final double mood = pace(data) * carried(data, folk -> Residents.activity(level, data, folk) == Activity.WORK);
         for (TownData.Folk folk : data.folks) {
@@ -257,7 +258,7 @@ public final class Town {
         }
     }
 
-    /** Secondes de chantier faites en une seconde : il avance un peu tout seul, et bien plus vite avec des batisseurs. */
+    /** Seconds of construction done in one second: it progresses a little by itself, and much faster with builders. */
     static double speed(TownData data, java.util.function.Predicate<TownData.Folk> working) {
         double speed = 1;
         for (TownData.Folk folk : data.folks) {
@@ -268,7 +269,7 @@ public final class Town {
         return speed;
     }
 
-    /** Ce que la reserve gagne en un cycle, repas deduits. */
+    /** What the reserve gains in a cycle, meals deducted. */
     static double[] income(TownData data) {
         final double[] out = new double[Resource.values().length];
         for (TownData.Folk folk : data.folks) {
@@ -283,7 +284,7 @@ public final class Town {
         return out;
     }
 
-    /** Un quartier attaque ou pris n'avance plus ; une place genee non plus. */
+    /** A quarter attacked or captured no longer progresses; nor does an obstructed spot. */
     static boolean stopped(ServerLevel level, String quarter) {
         final Quarter target = Invasion.target();
         return !Invasion.isFree(level, quarter) || target != null && target.id().equals(quarter) || Builder.obstacle(quarter) != null;
@@ -293,7 +294,7 @@ public final class Town {
         data.yard = null;
         data.site(yard.quarter).level = yard.level;
         {
-            // le chef qui attendait son quartier s'y met tout de suite
+            // the chief who was waiting for their quarter gets to work at once
             for (TownData.Folk folk : data.folks) {
                 final Roster.Person person = Roster.get(folk.id);
                 if (Roster.chief(folk.id) && folk.job == Job.BUILD && person != null && yard.quarter.equals(person.gift().quarter)) {
@@ -312,7 +313,7 @@ public final class Town {
         TheRift.LOGGER.info("Ville : {} niveau {}", yard.quarter, yard.level);
     }
 
-    /** Une fois par cycle : chacun mange une part, et le moral suit. */
+    /** Once per cycle: everyone eats a share, and morale follows. */
     private static void supper(ServerLevel level, TownData data) {
         final int mouths = data.folks.size(), food = Resource.FOOD.ordinal();
         data.shortage = data.reserve[food] < mouths;
@@ -330,7 +331,7 @@ public final class Town {
         }
     }
 
-    /** Le moral fait la vitesse du travail : 0,7 a 1,3 ; affames, moitie moins. */
+    /** Morale sets the speed of work: 0.7 to 1.3; starving, half as fast. */
     static double pace(TownData data) {
         return (0.7 + 0.6 * data.morale / 100) * (data.shortage ? 0.5 : 1);
     }
@@ -340,24 +341,24 @@ public final class Town {
         return person != null && person.gift() == folk.job ? GIFTED : 1;
     }
 
-    /** Les magasiniers rentrent les recoltes : rien ne se perd en route. */
+    /** The storekeepers bring in the harvests: nothing is lost on the way. */
     private static double carried(TownData data, java.util.function.Predicate<TownData.Folk> working) {
         return 1 + CARRIED * data.folks.stream().filter(f -> f.job == Job.WAREHOUSE && working.test(f)).mapToDouble(Town::gift).sum();
     }
 
-    /** Place pour chaque ressource. */
+    /** Room for each resource. */
     static int capacity(TownData data) {
         final TownPlan.Level level = TownPlan.level(WAREHOUSE, data.level(WAREHOUSE));
         return level == null ? HOLD : level.store();
     }
 
     static void add(TownData data, Resource resource, double amount) {
-        // ce qui depassait deja n'est jamais jete
+        // what already exceeded it is never thrown away
         final double had = data.reserve[resource.ordinal()];
         data.reserve[resource.ordinal()] = Math.max(had, Math.min(capacity(data), had + amount));
     }
 
-    /** Ce qui est produit reste dans son quartier, jusqu'a ce qu'un joueur ou le coursier le rapporte. */
+    /** What is produced stays in its quarter, until a player or the courier brings it back. */
     private static void heap(ServerLevel level, TownData data, String quarter, @Nullable Resource resource, double amount) {
         if (resource == null || amount <= 0) {
             return;
@@ -372,12 +373,12 @@ public final class Town {
         }
     }
 
-    /** Place pour chaque ressource qui attend dans ce quartier. */
+    /** Room for each resource waiting in this quarter. */
     static int heap(TownData data, String quarter) {
         return HEAP[Math.min(HEAP.length - 1, data.level(quarter))];
     }
 
-    /** Un joueur prend ce qui attend dans un quartier, autant que son sac en tient. */
+    /** A player takes what is waiting in a quarter, as much as their bag holds. */
     static void collect(ServerPlayer player, String quarter) {
         final ServerLevel level = player.serverLevel();
         if (!Invasion.isFree(level, quarter)) {
@@ -405,19 +406,19 @@ public final class Town {
         data.setDirty();
     }
 
-    // ------------------------------------------------------------------ les gens
+    // ------------------------------------------------------------------ the people
 
-    /** Lits de la ville ; Varga garde le sien dans le dirigeable. */
+    /** Beds of the town; Varga keeps theirs in the airship. */
     static List<TownPlan.Bed> beds(TownData data) {
         final List<TownPlan.Bed> out = new ArrayList<>();
-        // les premiers arrives ont leur cabine, ou une couchette du refuge
+        // the first to arrive have their cabin, or a bunk of the refuge
         final List<TownPlan.Bed> aboard = aboard(data);
         if (!aboard.isEmpty()) {
             out.addAll(aboard.subList(0, aboard.size() - 1));
         }
         for (String id : TownPlan.ids()) {
             final TownPlan.Level level = TownPlan.level(id, data.level(id));
-            // ceux de la chapelle restent libres pour les blesses
+            // those of the chapel stay free for the wounded
             if (level != null && !id.equals(CARE)) {
                 out.addAll(level.beds());
             }
@@ -425,17 +426,20 @@ public final class Town {
         return out;
     }
 
-    /** Lits du dirigeable : les couchettes du refuge, puis les cabines ; le dernier est celui de Varga. */
+    /** Beds of the airship: the bunks of the refuge, then the cabins; the last is Varga's. */
     private static List<TownPlan.Bed> aboard(TownData data) {
         final TownPlan.Hall hall = TownPlan.hall(data.site(TownPlan.AIRSHIP).shown);
         return hall == null ? TownPlan.refuge() : hall.beds();
     }
 
-    /** Son lit : au centre de soins s'il est blesse, dans son quartier s'il y en a un, sinon le premier qui reste, dans l'ordre d'arrivee ; {@code null} : il dort par terre au refuge. */
+    /**
+     * Their bed: at the care centre if they are wounded, in their quarter if there is one, otherwise the first one left, in order of arrival; {@code null}:
+     * they sleep on the floor at the refuge.
+     */
     @Nullable
     static TownPlan.Bed bed(TownData data, TownData.Folk who) {
         if (who.healed > data.seconds) {
-            // les blesses sont soignes a la chapelle (Luc, 31 decembre 2026)
+            // the wounded are treated at the chapel (Luc, 31 December 2026)
             final TownPlan.Level care = TownPlan.level(CARE, data.level(CARE));
             final int bed = (int) data.folks.stream().filter(f -> f.healed > data.seconds).takeWhile(f -> f != who).count();
             if (care != null && bed < care.beds().size()) {
@@ -470,7 +474,7 @@ public final class Town {
         return Math.max(0, data.folks.size() - 1 - beds(data).size());
     }
 
-    /** Les progres de la ville, a qui est au village : aussi a un joueur arrive apres les travaux. */
+    /** The advancements of the town, for whoever is in the village: also for a player arriving after the works. */
     private static void milestones(ServerLevel level, TownData data) {
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || !Invasion.inVillage(player)) {
@@ -495,7 +499,7 @@ public final class Town {
 
     private static void arrivals(ServerLevel level, TownData data) {
         if (!data.started) {
-            // Varga attend que quelqu'un soit la pour l'accueillir
+            // Varga waits for someone to be there to welcome them
             if (level.players().stream().anyMatch(p -> !p.isSpectator() && p.position().distanceToSqr(RiftWorld.VILLAGE.getCenter()) < 90 * 90)) {
                 data.started = true;
                 data.reserve[Resource.FOOD.ordinal()] = WELCOME_FOOD;
@@ -515,7 +519,7 @@ public final class Town {
         } else if (data.level("inn") > 0 && data.folk(Roster.GARDENS) == null) {
             welcome(level, data, Roster.GARDENS, Job.BUILD);
         } else if (data.folk(Roster.INN) != null && data.folk(Roster.COURIER) == null) {
-            // les premieres recoltes, le joueur les a rapportees lui-meme
+            // the first harvests, the player brought them back themselves
             welcome(level, data, Roster.COURIER, vacancy(data, Job.COURIER));
         } else if (data.level("inn") > 0 && data.folks.size() - 1 < beds(data).size() && data.reserve[Resource.FOOD.ordinal()] > data.folks.size()) {
             Roster.ALL.stream().filter(p -> data.folk(p.id()) == null).findFirst().ifPresent(p -> welcome(level, data, p.id(), vacancy(data, p.gift())));
@@ -535,12 +539,12 @@ public final class Town {
         TheRift.LOGGER.info("Ville : {} arrive ({} habitants)", id, data.folks.size());
     }
 
-    /** Coursiers que l'Albatros loge : un dans la ruine, deux une fois repare. */
+    /** Couriers the Albatros houses: one in the ruin, two once repaired. */
     public static int couriers(int tier) {
         return Math.min(COURIERS, tier + 1);
     }
 
-    /** Places de ce metier, prises ou non. */
+    /** Places of this trade, taken or not. */
     static int jobs(TownData data, Job job) {
         if (job == Job.COURIER) {
             return couriers(data.level(TownPlan.AIRSHIP));
@@ -568,7 +572,7 @@ public final class Town {
         return Job.BUILD;
     }
 
-    // ------------------------------------------------------------------ demandes
+    // ------------------------------------------------------------------ requests
 
     private static void requests(ServerLevel level, TownData data) {
         if (data.request != null) {
@@ -594,7 +598,7 @@ public final class Town {
         return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(TheRift.MOD_ID, id));
     }
 
-    /** Vrai : le joueur avait de quoi, et il est paye. */
+    /** True: the player had what was needed, and is paid. */
     static boolean give(ServerPlayer player, TownData data, TownData.Folk folk) {
         final TownData.Request request = data.request;
         if (request == null || !request.folk().equals(folk.id)) {
@@ -616,14 +620,14 @@ public final class Town {
         return true;
     }
 
-    // ------------------------------------------------------------------ decisions des joueurs
+    // ------------------------------------------------------------------ players' decisions
 
-    /** Tout le monde depose ; depenser et repartir le travail suit le reglage de la reserve. */
+    /** Everyone deposits; spending and distributing the work follow the reserve setting. */
     static boolean manages(ServerPlayer player, TownData data) {
         return data.everyone || player.hasPermissions(2) || data.trusted.contains(player.getGameProfile().getName());
     }
 
-    /** Pourquoi ce chantier ne peut pas commencer (cle sans {@code town.therift.why.}), ou {@code null}. */
+    /** Why this construction cannot start (key without {@code town.therift.why.}), or {@code null}. */
     @Nullable
     static String refusal(ServerLevel level, TownData data, String quarter) {
         final int next = data.level(quarter) + 1;
@@ -634,7 +638,7 @@ public final class Town {
         if (data.yard != null) {
             return data.yard.quarter.equals(quarter) ? "running" : "busy";
         }
-        // les autres quartiers n'ont pas de chef : Varga s'en charge
+        // the other quarters have no chief: Varga takes care of them
         final String chief = switch (quarter) {
             case "lumber" -> Roster.LUMBER;
             case "inn" -> Roster.INN;
@@ -648,7 +652,7 @@ public final class Town {
             return "inn_first";
         }
         if (Arrays.stream(goal.cost()).max().orElse(0) > capacity(data)) {
-            // la cale de l'Albatros ne peut pas en contenir autant
+            // the hold of the Albatros cannot contain that much
             return "warehouse_first";
         }
         if (stopped(level, quarter)) {
@@ -688,7 +692,7 @@ public final class Town {
         }
     }
 
-    /** Chacun a la place ou il est le meilleur ; d'abord de quoi manger, puis le bois, et le reste aux chantiers. */
+    /** Each in the place where they are best; first enough to eat, then wood, and the rest to the constructions. */
     static void share(TownData data) {
         final List<TownData.Folk> free = new ArrayList<>(data.folks);
         free.removeIf(f -> f.id.equals(Roster.CAPTAIN));
@@ -696,7 +700,7 @@ public final class Town {
         for (boolean gifted : new boolean[]{true, false}) {
             for (Job job : List.of(Job.INN, Job.GARDENS, Job.LUMBER, Job.COURIER, Job.WAREHOUSE)) {
                 for (TownData.Folk folk : List.copyOf(free)) {
-                    // un batisseur au moins des qu'un chantier attend
+                    // at least one builder as soon as a construction is waiting
                     if (busy(data, job) < jobs(data, job) && (Roster.get(folk.id).gift() == job) == gifted && (gifted || data.yard == null || free.size() > 1)) {
                         folk.job = job;
                         free.remove(folk);
@@ -708,7 +712,7 @@ public final class Town {
         data.setDirty();
     }
 
-    /** Verse a la reserve ce que valent ces objets ; rend le total. */
+    /** Pays into the reserve what these items are worth; returns the total. */
     static double deposit(TownData data, Resource resource, ItemStack stack) {
         final double worth = resource.worth(stack);
         if (worth <= 0) {
@@ -724,7 +728,7 @@ public final class Town {
         return worth * count;
     }
 
-    /** Ce que l'entrepot rend pour chaque ressource. */
+    /** What the warehouse gives back for each resource. */
     public static Item good(Resource resource) {
         return switch (resource) {
             case WOOD -> item("rift_log");
@@ -735,7 +739,7 @@ public final class Town {
         };
     }
 
-    /** Reprend des objets a l'entrepot, jamais plus que le sac n'en prend ; rend leur nombre. */
+    /** Takes items back from the warehouse, never more than the bag holds; returns their number. */
     static int withdraw(ServerPlayer player, TownData data, Resource resource, int count) {
         final double worth = resource.worth(new ItemStack(good(resource)));
         final int taken = hand(player, resource, (int) Math.min(Math.clamp(count, 0, 64), Math.floor(data.reserve[resource.ordinal()] / worth + 1e-6)));
@@ -744,7 +748,7 @@ public final class Town {
         return taken;
     }
 
-    /** Met ces objets dans le sac, tant qu'il y a de la place ; rend leur nombre. */
+    /** Puts these items in the bag, as long as there is room; returns their number. */
     private static int hand(ServerPlayer player, Resource resource, int left) {
         final ItemStack one = new ItemStack(good(resource));
         int taken = 0;
@@ -762,7 +766,7 @@ public final class Town {
         return taken;
     }
 
-    // ------------------------------------------------------------------ divers
+    // ------------------------------------------------------------------ miscellaneous
 
     static void heal(TownData data, TownData.Folk folk) {
         folk.healed = data.seconds + HEALING;

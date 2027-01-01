@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-/** Varech geant des mers des recifs : tige, bulbe lumineux un bloc sur cinq, pointe. Il ne vit que dans l'eau de faille. */
+/** Giant kelp of the reef seas: stem, glowing bulb one block in five, tip. It only lives in rift water. */
 public class GiantKelpBlock extends ReefPlantBlock {
     public enum Part implements StringRepresentable {
         STEM, BULB, TIP;

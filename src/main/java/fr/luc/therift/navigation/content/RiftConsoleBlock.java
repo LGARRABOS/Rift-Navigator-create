@@ -44,19 +44,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Console de navigation, une par vaisseau : le poste de pilotage du saut.
+ * Navigation console, one per ship: the jump's pilot station.
  * <ul>
- *     <li>Clic droit : ecran de navigation (ancres connues, distance, cout, charge, saut).</li>
- *     <li>Clic droit avec une cle gravee : la console apprend l'ancre ; la cle reste en main.</li>
- * </ul>
- * L'energie vient du generateur de faille du meme vaisseau (rotation et cellules), qui peut etre ailleurs a bord.
+ * <li>Right click: navigation screen (known anchors, distance, cost, charge, jump).</li>
+ * <li>Right click with an engraved key: the console learns the anchor; the key stays in hand.</li>
+ * </ul> The energy comes from the rift generator of the same ship (rotation and cells), which can be elsewhere aboard.
  */
 public class RiftConsoleBlock extends BaseEntityBlock implements IWrenchable {
 
     public static final MapCodec<RiftConsoleBlock> CODEC = simpleCodec(RiftConsoleBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    /** Forme du modele (socle, corps, joues en escalier vers l'arriere), face au nord puis tournee. */
+    /** Shape of the model (base, body, cheeks stepped towards the back), facing north then turned. */
     private static final Map<Direction, VoxelShape> SHAPES = BlockShapes.rotations(
             new double[]{0, 0, 0, 16, 3, 16},
             new double[]{0, 3, 1, 16, 10, 15},
@@ -119,7 +118,7 @@ public class RiftConsoleBlock extends BaseEntityBlock implements IWrenchable {
         }
     }
 
-    /** Cle de Create : quart de tour horizontal, quelle que soit la face cliquee (la console reste a plat). */
+    /** Create's wrench: horizontal quarter turn, whichever face is clicked (the console stays flat). */
     @Override
     public BlockState getRotatedBlockState(BlockState originalState, Direction targetedFace) {
         return originalState.setValue(FACING, originalState.getValue(FACING).getClockWise());
@@ -129,7 +128,7 @@ public class RiftConsoleBlock extends BaseEntityBlock implements IWrenchable {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.getItem() instanceof WrenchItem || stack.is(RiftGeneratorBlock.WRENCHES)) {
-            // La cle de Create tourne la console (IWrenchable) au lieu d'ouvrir l'ecran.
+            // Create's wrench turns the console (IWrenchable) instead of opening the screen.
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         final AnchorKeyData key = stack.is(RiftContent.ANCHOR_KEY.get()) ? AnchorKeyItem.data(stack) : null;
@@ -153,7 +152,7 @@ public class RiftConsoleBlock extends BaseEntityBlock implements IWrenchable {
         if (player instanceof ServerPlayer pilot) {
             fr.luc.therift.dimension.progress.Milestones.award(pilot, "navigation/route");
         }
-        // L'ancre note le vaisseau, pour que son proprietaire puisse l'autoriser en mode prive.
+        // The anchor records the ship, so that its owner can allow it in private mode.
         record.knownShips.put(be.shipId(), be.shipName() + " (" + be.shipCode() + ")");
         registry.setDirty();
         final net.minecraft.world.phys.Vec3 at = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,

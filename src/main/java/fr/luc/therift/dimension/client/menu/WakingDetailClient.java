@@ -23,13 +23,15 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
-/** Carreaux de la carte des eveils vue de pres : demandes au serveur quand ils se montrent, gardes tant qu'on reste dans le meme monde, et leurs images. */
+/**
+ * Tiles of the waking map seen up close: requested from the server when they come into view, kept as long as you stay in the same world, and their images.
+ */
 public final class WakingDetailClient {
     private static final int MOST_IMAGES = 700, PAINTERS = 8;
     private static final Map<Long, byte[]> PLATES = new HashMap<>();
     private static final Map<Long, ResourceLocation> IMAGES = new HashMap<>();
     private static final Map<Long, CompletableFuture<int[]>> PAINTING = new HashMap<>();
-    /** Demandes depuis l'ouverture de la carte ; dessines, meme s'il n'y a rien a y montrer ; vus a cette image. */
+    /** Requested since the map was opened; drawn, even if there is nothing to show; seen on this frame. */
     private static final Set<Long> ASKED = new HashSet<>(), PAINTED = new HashSet<>(), SHOWN = new HashSet<>();
     private static final List<WakingDetailPayload.Wanted> WANTED = new ArrayList<>();
     private static ResourceLocation world;
@@ -44,7 +46,7 @@ public final class WakingDetailClient {
             return;
         }
         PLATES.put(payload.plate(), columns);
-        // ombres et roche debordent sur les voisins
+        // shadows and rock spill onto the neighbours
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
                 PAINTED.remove(ChunkPos.asLong(ChunkPos.getX(payload.plate()) + x, ChunkPos.getZ(payload.plate()) + z));
@@ -57,7 +59,7 @@ public final class WakingDetailClient {
         world = now;
     }
 
-    /** Les carreaux montres a la derniere image seront redemandes : le terrain s'y est peut-etre complete. */
+    /** The tiles shown on the last frame will be requested again: the terrain may have filled in. */
     static void again() {
         ASKED.removeAll(SHOWN);
     }
@@ -71,12 +73,12 @@ public final class WakingDetailClient {
         IMAGES.clear();
     }
 
-    /** Les cases de 8 blocs ont change dans ces feuilles. */
+    /** The 8-block cells have changed in these sheets. */
     static void stale() {
         PAINTED.clear();
     }
 
-    /** Au debut de chaque image vue de pres. */
+    /** At the start of every close-up frame. */
     static void begin(boolean wantNight) {
         if (night != wantNight) {
             night = wantNight;
@@ -97,7 +99,7 @@ public final class WakingDetailClient {
         SHOWN.clear();
     }
 
-    /** Image de ce carreau, {@code null} tant qu'elle n'est pas prete. {@code sheets} : cases de 8 blocs d'une feuille. */
+    /** Image of this tile, {@code null} while it is not ready. {@code sheets}: 8-block cells of a sheet. */
     @Nullable
     static ResourceLocation image(int x, int z, Function<Long, byte[]> sheets) {
         final long plate = ChunkPos.asLong(x, z);
@@ -148,7 +150,7 @@ public final class WakingDetailClient {
         final ResourceLocation id = TheRift.id("waking_detail/" + ChunkPos.getX(plate) + "_" + ChunkPos.getZ(plate));
         final DynamicTexture texture = new DynamicTexture(image);
         Minecraft.getInstance().getTextureManager().register(id, texture);
-        texture.bind(); // sinon le bord d'un carreau reduit prend la couleur du bord oppose
+        texture.bind(); // otherwise the edge of a reduced tile takes the colour of the opposite edge
         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
         IMAGES.put(plate, id);

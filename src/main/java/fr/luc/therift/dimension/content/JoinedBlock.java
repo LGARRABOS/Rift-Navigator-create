@@ -18,13 +18,13 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Table ou tapis : les blocs voisins du meme type forment une seule piece ; bords et pieds seulement sur les cotes libres. */
+/** Table or rug: neighbouring blocks of the same type form a single piece; edges and legs only on the free sides. */
 public class JoinedBlock extends Block {
     private static final Map<Direction, BooleanProperty> SIDES = PipeBlock.PROPERTY_BY_DIRECTION;
     private final VoxelShape shape;
     private final boolean onFloor;
 
-    /** @param onFloor tombe si rien ne le porte, comme un tapis */
+    /** @param onFloor falls if nothing supports it, like a rug */
     public JoinedBlock(Properties properties, VoxelShape shape, boolean onFloor) {
         super(properties);
         this.shape = shape;

@@ -41,26 +41,25 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Pierres de reapparition (demandes de Luc, 28 decembre 2026) : un clic fait de la pierre le point de reapparition du joueur. Dans The Rift,
- * elles seules le fixent ; un lit n'y sert plus qu'a passer la phase sombre. Pierre detruite : le village ({@code rift/RiftDeath}).
- * <p>
- * Le jeu en pose dans le refuge du village, a l'entree des donjons et devant la porte des boss. Elles ne sont ni dans les tuiles de l'ile ni
- * dans les plans : elles sont posees quand un joueur approche, donc aussi dans les mondes deja explores, et reviennent apres un
- * {@code rebuild}. Nouveau donjon : l'ajouter a {@link DungeonRules#wakingPlaces}.
+ * Respawn stones (asked by Luc, 28 December 2026): a click makes the stone the player's respawn point. In The Rift, they alone set it; a bed
+ * there only serves to skip the dark phase. Stone destroyed: the village ({@code rift/RiftDeath}).
+ * <p> The game places some in the refuge of the village, at the entrance of the dungeons and in front of the boss doors. They are neither in
+ * the island tiles nor in the plans: they are placed when a player approaches, so also in already explored worlds, and come back after a
+ * {@code rebuild}. New dungeon: add it to {@link DungeonRules#wakingPlaces}.
  */
 public final class WakingStones {
-    /** Milieu du renfoncement au sud du refuge, depuis le coin de l'ile. */
+    /** Middle of the recess south of the refuge, from the corner of the island. */
     private static final BlockPos REFUGE = new BlockPos(703, 107, 380);
     private static final int PERIOD = 20, NEAR = 40, SEARCH = 8, SEARCH_UP = 5;
-    /** Derniere pierre envoyee a chaque joueur. */
+    /** Last stone sent to each player. */
     private static final Map<UUID, Optional<GlobalPos>> SENT = new HashMap<>();
 
-    /** Blocs des petits lieux batis autour des pierres, incassables ; reconnus au premier passage d'un joueur. */
+    /** Blocks of the small places built around the stones, unbreakable; recognised the first time a player passes. */
     private static final Map<BlockPos, Block> SHRINES = new HashMap<>();
 
     /**
-     * Endroit ou le jeu pose une pierre : dans son petit lieu a elle, ou, s'il ne peut pas etre bati (un coffre de joueur dans le passage), au
-     * plus pres de {@code center}, parmi les cases permises.
+     * Spot where the game places a stone: in its own small place, or, if that cannot be built (a player's chest in the way), as near as
+     * possible to {@code center}, among the allowed cells.
      */
     public record Place(String id, BlockPos center, Predicate<BlockPos> allowed, WakingShrine shrine) {
     }
@@ -80,7 +79,7 @@ public final class WakingStones {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> SENT.remove(event.getEntity().getUUID()));
     }
 
-    /** Bloc d'un petit lieu bati autour d'une pierre. */
+    /** Block of a small place built around a stone. */
     public static boolean isShrine(ServerLevel level, BlockPos pos) {
         final Block block = SHRINES.get(pos);
         return block != null && RiftWorld.isRift(level) && level.getBlockState(pos).is(block);
@@ -92,7 +91,7 @@ public final class WakingStones {
             NoticePayload.show(player, "waking_stone_aboard");
             return;
         }
-        // sinon une pierre apportee dans une arene ramenerait en plein combat
+        // otherwise a stone brought into an arena would bring players back in mid-fight
         if (!state.getValue(WakingStoneBlock.NATURAL) && DungeonRules.isInside(level, pos)) {
             NoticePayload.show(player, "waking_stone_dungeon");
             return;
@@ -104,7 +103,7 @@ public final class WakingStones {
         }
         player.setRespawnPosition(level.dimension(), pos.immutable(), player.getYRot(), false, false);
         if (!pos.equals(player.getRespawnPosition())) {
-            return; // refuse par un autre mod
+            return; // refused by another mod
         }
         level.playSound(null, pos, SoundContent.WAKING_STONE.get(), SoundSource.BLOCKS, 0.9f, 1);
         level.sendParticles(player, state.is(WakingStoneContent.WAYFARER) ? ParticleContent.CRYSTAL_SHARD.get() : ParticleContent.TEMPLE_EMBER.get(), false, center.x, center.y + 0.6, center.z, 14, 0.3, 0.2, 0.3, 0.08);
@@ -113,7 +112,7 @@ public final class WakingStones {
         sync(player);
     }
 
-    /** Touchee : elle est desormais sur la carte de ce joueur. */
+    /** Touched: it is now on this player's map. */
     private static void meet(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
         if (state.getValue(WakingStoneBlock.NATURAL)) {
             placed(level).forEach((id, at) -> {
@@ -127,12 +126,12 @@ public final class WakingStones {
         }
     }
 
-    /** Pierres posees par le jeu : nom du lieu, place. */
+    /** Stones placed by the game: place name, position. */
     public static Map<String, BlockPos> placed(ServerLevel level) {
         return RiftWorld.isRift(level) ? Placed.get(level).stones : Map.of();
     }
 
-    /** Dans The Rift, un lit ne change plus le point de reapparition. */
+    /** In The Rift, a bed no longer changes the respawn point. */
     private static void onSetSpawn(PlayerSetSpawnEvent event) {
         if (event.getSpawnLevel() == RiftWorld.LEVEL && event.getNewSpawn() != null && RiftWorld.isRift(event.getEntity().level())
                 && event.getEntity().level().getBlockState(event.getNewSpawn()).getBlock() instanceof BedBlock) {
@@ -166,7 +165,7 @@ public final class WakingStones {
         final ServerLevel level = player.serverLevel();
         final List<Place> places = new ArrayList<>(DungeonRules.wakingPlaces(level, player.blockPosition()));
         RiftWorldData.get(level).marker(TheRift.MOD_ID + ":village_spawn").ifPresent(center ->
-                // le milieu du refuge reste libre : on y reapparait sans pierre
+                // the middle of the refuge stays free: one respawns there without a stone
                 places.add(new Place("village", center, pos -> Math.abs(pos.getY() - center.getY()) <= 1 && pos.distSqr(center) >= 5,
                         WakingShrine.refuge(RiftWorld.ISLAND_ORIGIN.offset(REFUGE)))));
         for (Place place : places) {
@@ -186,13 +185,14 @@ public final class WakingStones {
         if (build(level, place.shrine())) {
             final BlockPos at = place.shrine().stone();
             if (level.getBlockState(at).is(WakingStoneContent.STONE) && !level.getChunkAt(at).getBlockEntities().containsKey(at)) {
-                // un rebuild a refait la case sous la pierre : sans son entite, le joueur n'en verrait que le socle ; reposee a la seconde suivante
+                // a rebuild has redone the cell under the stone: without its entity, the player would see only the base; placed
+                // again the next second
                 level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 return;
             }
             if (!at.equals(known) || !level.getBlockState(at).is(WakingStoneContent.STONE)) {
                 if (known != null && !at.equals(known)) {
-                    // posee par une version d'avant, sans rien autour : ceux qui y reapparaissaient suivent
+                    // placed by an earlier version, with nothing around: those who respawned there follow
                     if (isNatural(level.getBlockState(known))) {
                         level.removeBlock(known, false);
                     }
@@ -203,7 +203,7 @@ public final class WakingStones {
             return;
         }
         if (known != null && !level.getBlockState(known).isAir()) {
-            return; // en place, ou case prise par un joueur
+            return; // in place, or cell taken by a player
         }
         final BlockPos at = known != null && place.allowed().test(known) && around(level, known, false) >= 0 ? known : find(level, place);
         if (at != null) {
@@ -223,8 +223,8 @@ public final class WakingStones {
     }
 
     /**
-     * Batit ou repare le petit lieu ; faux si la place de la pierre est prise. Un coffre ou une machine n'est jamais remplace, et au refuge rien
-     * de ce qu'un joueur a pose.
+     * Builds or repairs the small place; false if the stone's spot is taken. A chest or a machine is never replaced, and in the refuge nothing a
+     * player has placed.
      */
     private static boolean build(ServerLevel level, WakingShrine shrine) {
         final BlockState there = level.getBlockState(shrine.stone());
@@ -246,7 +246,7 @@ public final class WakingStones {
         return true;
     }
 
-    /** Le point de reapparition d'un joueur suit une pierre que le jeu a deplacee. */
+    /** A player's respawn point follows a stone the game has moved. */
     private static void follow(ServerPlayer player) {
         if (player.getRespawnPosition() == null || player.getRespawnDimension() != RiftWorld.LEVEL) {
             return;
@@ -259,8 +259,8 @@ public final class WakingStones {
     }
 
     /**
-     * D'abord un sol plat ou l'on passe tout autour, sinon le mieux degage. A defaut de sol plat (l'arene de l'Ermite n'a que des marches devant
-     * sa porte), une marche contre un mur, pour laisser le passage.
+     * First a flat floor that can be walked all around, otherwise the clearest. Failing a flat floor (the Hermit's arena has only steps in front
+     * of its door), a step against a wall, to leave the way clear.
      */
     @Nullable
     private static BlockPos find(ServerLevel level, Place place) {
@@ -280,7 +280,10 @@ public final class WakingStones {
         return best;
     }
 
-    /** Combien des huit colonnes voisines ou se tenir, a la meme hauteur ou a une marche pres ; -1 si la pierre ne tient pas la. */
+    /**
+     * How many of the eight neighbouring columns one can stand in, at the same height or within a step; -1 if the stone does
+     * not fit there.
+     */
     private static int around(ServerLevel level, BlockPos pos, boolean steps) {
         if (!stands(level, pos) || !level.isEmptyBlock(pos.above(2))) {
             return -1;
@@ -299,11 +302,11 @@ public final class WakingStones {
                 && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
     }
 
-    /** Pierres posees par le jeu. */
+    /** Stones placed by the game. */
     private static final class Placed extends SavedData {
         private static final String MOVED = "moved";
         private final Map<String, BlockPos> stones = new HashMap<>();
-        /** Anciennes places, vers les nouvelles. */
+        /** Old places, to the new ones. */
         private final Map<BlockPos, BlockPos> moved = new HashMap<>();
 
         static Placed get(ServerLevel level) {

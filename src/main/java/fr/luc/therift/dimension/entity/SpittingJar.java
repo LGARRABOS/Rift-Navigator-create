@@ -13,9 +13,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Jarre cracheuse : elle ne bouge pas, se gonfle une seconde, puis lance une boule d'eau en cloche la ou l'on etait. */
+/** Spitting jar: it does not move, swells for a second, then lobs a ball of water to where the player was. */
 public final class SpittingJar extends RiftMonster {
-    /** Ticks restants avant le tir ; 0 : au repos. */
+    /** Ticks left before the shot; 0: at rest. */
     private static final EntityDataAccessor<Boolean> SWOLLEN = SynchedEntityData.defineId(SpittingJar.class, EntityDataSerializers.BOOLEAN);
     private static final int CHARGE = 20, PAUSE = 60;
     private static final double RANGE = 18;
@@ -35,7 +35,7 @@ public final class SpittingJar extends RiftMonster {
     private static final byte SPIT = 70;
     private int spitAt = -100;
 
-    /** Ticks depuis le dernier tir, vu du client. */
+    /** Ticks since the last shot, as seen by the client. */
     public int sinceSpit() {
         return tickCount - spitAt;
     }

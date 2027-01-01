@@ -18,7 +18,7 @@ def snuff(rng, dur=0.12, fc=900):
     return x * ad(n, 0.005, dur * 0.8) * 0.4
 
 
-# --- Glaneur : herbivore trapu qui broute ; grognements nasaux doux, reniflements.
+# --- Gleaner: stocky grazing herbivore; soft nasal grunts, sniffs.
 @creature("gleaner", "Glaneur", "Gleaner")
 def gleaner(kind, rng):
     s = rng.uniform(0.92, 1.08)
@@ -28,7 +28,7 @@ def gleaner(kind, rng):
             a = voice(0.22, [(0, 110 * s), (1, 100 * s)], [(0, 'm'), (1, 'u')], rng, size=1.6, nasal=0.5, d=0.08)
             b = voice(0.38, [(0, 118 * s), (0.4, 126 * s), (1, 96 * s)], [(0, 'm'), (0.5, 'o'), (1, 'u')], rng, size=1.6, nasal=0.4)
             return mix(0.75, (0, a, 1), (0.3, b, 1))
-        if p == 1:   # reniflements puis grognement
+        if p == 1:   # sniffs then grunt
             return mix(0.8, (0, snuff(rng), 1), (0.15, snuff(rng), 0.8),
                        (0.32, voice(0.42, [(0, 95 * s), (1, 85 * s)], [(0, 'o'), (1, 'u')], rng, size=1.7, breath=0.04), 1))
         return voice(0.55, [(0, 100 * s), (0.3, 135 * s), (1, 105 * s)], [(0, 'u'), (0.4, 'o'), (1, 'm')], rng, size=1.6, vib=0.02, vibrate=7)
@@ -38,7 +38,7 @@ def gleaner(kind, rng):
                (0.3, voice(0.85, [(0, 140 * s), (1, 60 * s)], [(0, 'o'), (0.6, 'u'), (1, 'm')], rng, size=1.6, vib=0.04, vibrate=6, d=0.5, breath=0.05), 1))
 
 
-# --- Oiseau des nuages : sifflements chantes, voyelle "i", tres doux.
+# --- Cloud bird: sung whistles, vowel "i", very soft.
 @creature("cloud_bird", "Oiseau des nuages", "Cloud bird")
 def cloud_bird(kind, rng):
     s = rng.uniform(0.94, 1.06)
@@ -57,7 +57,7 @@ def cloud_bird(kind, rng):
     return mix(1.0, (0, note(0.2, 2100, 1600, 'e'), 1), (0.25, note(0.3, 1500, 1000), 0.9), (0.6, note(0.35, 1000, 600, 'u'), 0.7))
 
 
-# --- Tortue de cristal : murmure grave + tintements de verre.
+# --- Crystal turtle: low murmur + glass chimes.
 @creature("crystal_turtle", "Tortue de cristal", "Crystal turtle")
 def crystal_turtle(kind, rng):
     s = rng.uniform(0.95, 1.05)
@@ -78,7 +78,7 @@ def crystal_turtle(kind, rng):
     return mix(1.5, (0, hum(1.2, 90, 45, ('o', 'm')), 1), *parts)
 
 
-# --- Poisson : "bloup" (formant qui monte vite), bulles.
+# --- Fish: "bloop" (fast-rising formant), bubbles.
 @creature("rift_fish", "Poisson", "Fish")
 def rift_fish(kind, rng):
     s = rng.uniform(0.9, 1.1)
@@ -92,7 +92,7 @@ def rift_fish(kind, rng):
     return mix(0.9, *[(i * 0.09, bloop(520 - 50 * i, 0.08), 1 - 0.1 * i) for i in range(7)])
 
 
-# --- Luciole : minuscules tintements chantants.
+# --- Firefly: tiny singing chimes.
 @creature("firefly", "Luciole", "Firefly")
 def firefly(kind, rng):
     def ping(f, d=0.25, g=1):
@@ -106,7 +106,7 @@ def firefly(kind, rng):
     return mix(0.9, *[(i * 0.1, ping(1568 / 2 ** (i / 6)), 0.6 - 0.1 * i) for i in range(5)])
 
 
-# --- Phalene prismatique : battements d'ailes feutres + petit roucoulement souffle.
+# --- Prismatic moth: muffled wing beats + small breathy coo.
 @creature("prism_moth", "Phalène prismatique", "Prismatic moth")
 def prism_moth(kind, rng):
     def flutter(d, rate=28, g=1):
@@ -128,12 +128,12 @@ def prism_moth(kind, rng):
     return mix(1.0, (0, flutter(0.4, 34), 1), (0.25, coo(0.6, 1100, 500), 0.7))
 
 
-# --- Planeur des iles : lezard ; trilles grincants (voix en friture) et cliquetis.
+# --- Isle glider: lizard; creaky trills (vocal fry) and clicks.
 @creature("isle_glider", "Planeur des îles", "Isle glider")
 def isle_glider(kind, rng):
     s = rng.uniform(0.93, 1.07)
     def creak(d, f1, f2, r1=30, r2=30, v=('a', 'e')):
-        # friture : f0 tres bas (impulsions espacees) filtre par formants aigus
+        # fry: very low f0 (spaced pulses) filtered by high formants
         return voice(d, [(0, r1), (1, r2)], [(0, v[0]), (1, v[1])], rng, size=0.8 / s, oq=0.15, jitter=0.15, a=0.01, d=d * 0.3)
     if kind == "ambient":
         p = rng.integers(3)
@@ -148,7 +148,7 @@ def isle_glider(kind, rng):
                (0.3, creak(0.7, 0, 0, 40, 12, ('a', 'o')), 1))
 
 
-# --- Raie : souffle chante "ouou" ample, comme un chant lointain.
+# --- Ray: full breathy "ooh-ooh" song, like a distant chant.
 @creature("rift_ray", "Raie", "Ray")
 def rift_ray(kind, rng):
     s = rng.uniform(0.95, 1.05)
@@ -166,7 +166,7 @@ def rift_ray(kind, rng):
     return reverb(whoo(1.6, [(0, 280), (0.3, 300), (1, 110)], ('o', 'u')), rng, 1.4, 0.35)
 
 
-# --- Baleine des nues : chant tres grave, long, glissandos de voyelles, grand echo.
+# --- Sky whale: very deep, long song, vowel glissandos, large echo.
 @creature("sky_whale", "Baleine des nues", "Sky whale")
 def sky_whale(kind, rng):
     s = rng.uniform(0.95, 1.05)

@@ -10,14 +10,14 @@ import net.minecraft.world.item.TooltipFlag;
 import java.util.List;
 
 /**
- * Cellule d'energie de faille : le carburant du generateur. Elle paie la distance d'un saut en unites de charge (UC).
- * Chaque saut vide entierement les cellules utilisees ; le chargeur de cellules les remplit.
+ * Rift energy cell: the generator's fuel. It pays for the distance of a jump in charge units (CU). Each jump completely
+ * empties the cells it uses; the cell charger fills them.
  */
 public class RiftCellItem extends Item {
 
-    /** Capacite d'une cellule simple. */
+    /** Capacity of a simple cell. */
     public static final int CAPACITY = 8;
-    /** Capacite d'une cellule renforcee (fin de jeu). */
+    /** Capacity of a reinforced cell (late game). */
     public static final int REINFORCED_CAPACITY = 32;
     private static final int BAR_COLOR = 0xB45CFF;
 
@@ -47,7 +47,7 @@ public class RiftCellItem extends Item {
         }
     }
 
-    /** Une cellule pleine (onglet creatif, tests). */
+    /** A full cell (creative tab, tests). */
     public static ItemStack full(RiftCellItem item) {
         final ItemStack stack = new ItemStack(item);
         setCharge(stack, item.capacity);
@@ -88,7 +88,7 @@ public class RiftCellItem extends Item {
         tooltip.add(Component.translatable("item.therift.rift_cell.hint").withStyle(ChatFormatting.GRAY));
     }
 
-    /** Pour l'affichage : nombre de cellules pleines qu'il faut pour payer {@code cost} UC. */
+    /** For display: number of full cells needed to pay {@code cost} CU. */
     public static int cellsFor(int cost) {
         return Mth.positiveCeilDiv(cost, CAPACITY);
     }

@@ -6,12 +6,12 @@ import foundry.veil.api.client.render.VeilRenderSystem;
 import net.minecraft.client.renderer.RenderType;
 
 /**
- * Types de rendu des failles et des eclairs : couleur unie, sans texture ni eclairage (ils brillent dans le noir),
- * visibles des deux cotes. Le second type ecrit aussi dans le tampon de lueur de Veil (bloom).
+ * Render types of the rifts and the beams: plain colour, without texture or lighting (they shine in the dark), visible
+ * from both sides. The second type also writes to Veil's glow buffer (bloom).
  */
 public final class RiftRenderTypes extends RenderType {
 
-    /** Faille et eclair, translucides. */
+    /** Rift and beam, translucent. */
     public static final RenderType GLOW = create("therift_glow", DefaultVertexFormat.POSITION_COLOR,
             VertexFormat.Mode.QUADS, 4096, false, true, CompositeState.builder()
                     .setShaderState(POSITION_COLOR_SHADER)
@@ -21,7 +21,7 @@ public final class RiftRenderTypes extends RenderType {
                     .setWriteMaskState(COLOR_WRITE)
                     .createCompositeState(false));
 
-    /** Meme geometrie, en addition, dans le tampon de lueur de Veil. */
+    /** Same geometry, additive, in Veil's glow buffer. */
     public static final RenderType BLOOM = create("therift_bloom", DefaultVertexFormat.POSITION_COLOR,
             VertexFormat.Mode.QUADS, 4096, false, true, CompositeState.builder()
                     .setShaderState(POSITION_COLOR_SHADER)

@@ -14,17 +14,15 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Replace les entites debout sur un vaisseau apres un saut dans la meme dimension.
- * <p>
- * Constat en jeu (jalon 1) : juste apres {@code pipeline.teleport}, Sable croit encore que le vaisseau
- * vient de parcourir tout le saut en un tick. Un joueur deplace tout de suite est alors « transporte »
- * une seconde fois par Sable (il arrive a +2D, le vaisseau a +D) ; un joueur laisse sur place reste
- * derriere. On note donc sa position dans le repere du vaisseau avant le saut, et on le replace
- * quelques ticks plus tard, quand la pose du vaisseau est stable, a la position absolue correspondante.
+ * Puts the entities standing on a ship back in place after a jump within the same dimension.
+ * <p> Seen in game (milestone 1): right after {@code pipeline.teleport}, Sable still believes the ship has just covered
+ * the whole jump in one tick. A player moved at once is then "carried" a second time by Sable (they arrive at +2D, the
+ * ship at +D); a player left in place stays behind. So we note their position in the ship's frame before the jump, and
+ * put them back a few ticks later, when the ship's pose is stable, at the corresponding absolute position.
  */
 public final class DeferredRiderMoves {
 
-    /** Ticks d'attente avant de replacer les entites. */
+    /** Ticks to wait before putting the entities back. */
     private static final int DELAY_TICKS = 2;
 
     private record Pending(ServerLevel level, Entity entity, ServerSubLevel ship, Vector3d local, int[] ticksLeft) {
@@ -36,14 +34,14 @@ public final class DeferredRiderMoves {
     private DeferredRiderMoves() {
     }
 
-    /** A appeler avant la teleportation du vaisseau. */
+    /** To be called before teleporting the ship. */
     static void schedule(ServerLevel level, Entity entity, ServerSubLevel ship) {
         final Vector3d world = new Vector3d(entity.getX(), entity.getY(), entity.getZ());
         final Vector3d local = ship.logicalPose().transformPositionInverse(world, new Vector3d());
         PENDING.add(new Pending(level, entity, ship, local, new int[]{DELAY_TICKS}));
     }
 
-    /** Lance une action apres quelques ticks serveur. */
+    /** Runs an action after a few server ticks. */
     public static void later(int ticks, Runnable task) {
         TASKS.add(new Object[]{new int[]{ticks}, task});
     }

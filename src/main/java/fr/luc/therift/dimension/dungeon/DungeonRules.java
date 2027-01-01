@@ -49,9 +49,9 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 
 /**
- * Murs incassables tant que le boss du donjon est vivant (decision de Luc du 24 decembre 2026). Un bloc est protege s'il est
- * encore celui du plan ({@link ForestDungeon#plan}) : les blocs poses par les joueurs se reprennent. Exceptions :
- * generateurs de creatures, coffres, conduits a recuperer, minerais et plantes.
+ * Walls unbreakable as long as the dungeon's boss is alive (Luc's decision of 24 December 2026). A block is protected if it
+ * is still the plan's ({@link ForestDungeon#plan}): blocks placed by players can be taken back. Exceptions: creature
+ * spawners, chests, conduits to salvage, ores and plants.
  */
 public final class DungeonRules {
     private static final TagKey<Block> ROCK = TagKey.create(Registries.BLOCK, TheRift.id("carver_replaceable"));
@@ -74,8 +74,8 @@ public final class DungeonRules {
     }
 
     /**
-     * Accessibilite (demande de Luc, 26 decembre 2026) : leviers, tuyaux, steles, tombe... repondent aussi au clic gauche. Ces blocs sont
-     * incassables, sauf en Creatif ou le clic gauche casse. Le reste du mod : {@code client/LeftClickUse}.
+     * Accessibility (asked by Luc, 26 December 2026): levers, pipes, steles, tomb... also answer to left click. These blocks are
+     * unbreakable, except in Creative where left click breaks. The rest of the mod: {@code client/LeftClickUse}.
      */
     private static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
         final Player player = event.getEntity();
@@ -97,8 +97,8 @@ public final class DungeonRules {
     }
 
     /**
-     * Ou le jeu pose une pierre de reapparition ({@code respawn/WakingStones}) dans le donjon ou se trouve ce point : a l'entree et devant la
-     * porte de chaque boss, jamais dans une arene. Chaque nouveau donjon s'ajoute ici.
+     * Where the game places a respawn stone ({@code respawn/WakingStones}) in the dungeon containing this point: at the entrance and in front
+     * of each boss's door, never in an arena. Each new dungeon is added here.
      */
     public static List<WakingStones.Place> wakingPlaces(ServerLevel level, BlockPos near) {
         if (RiftWorld.inIsland(near.getX(), near.getZ(), 0)) {
@@ -110,7 +110,7 @@ public final class DungeonRules {
             final BlockPos gate = site.toWorld(ForestDungeon.gateFront()), machine = BlockPos.containing(CryptArena.outside(site));
             final Predicate<BlockPos> outside = pos -> {
                 final BlockPos p = site.toLocal(pos);
-                // un joueur reconnecte en plein combat est remis devant la porte : cette place reste libre
+                // a player reconnecting in the middle of a fight is put back in front of the door: that spot stays free
                 return pos.distSqr(gate) >= 5 && pos.distSqr(machine) >= 5 && !inArena(p) && !ForestDungeon.gate().contains(p)
                         && Math.hypot(p.getX() - CryptArena.X, p.getZ() - CryptArena.Z) > CryptArena.RADIUS + 1;
             };
@@ -141,7 +141,7 @@ public final class DungeonRules {
                         WakingShrine.reefNiche(reef, 3, ReefDungeon.CY + 1, -ReefDungeon.CR - 5, 1, 0)));
     }
 
-    /** On n'arrive jamais, par une pierre d'eveil, dans une arene ni dans le passage d'une porte. */
+    /** You never arrive, through a waking stone, in an arena or in a doorway. */
     public static boolean refusesArrival(ServerLevel level, BlockPos pos) {
         if (!RiftWorld.isRift(level)) {
             return false;
@@ -160,7 +160,9 @@ public final class DungeonRules {
         return ReefArena.inside(p, false) || ReefArena.inside(p, true) || ReefWorks.nearGate(reef, p);
     }
 
-    /** Ce que doit regarder un joueur arrive a cette pierre, quand la vue la plus degagee tourne le dos au donjon ; sinon null. */
+    /**
+     * What a player arriving at this stone must look at, when the clearest view turns its back on the dungeon; otherwise null.
+     */
     @Nullable
     public static Vec3 arrivalGoal(ServerLevel level, BlockPos stone) {
         final ReefSite reef = RiftWorld.isRift(level) ? ReefSite.at(stone.getX(), stone.getZ()) : null;
@@ -185,32 +187,32 @@ public final class DungeonRules {
         }
         final DungeonPlan plan = ForestDungeon.plan(site);
         final BlockPos local = site.toLocal(pos);
-        // l'atelier de la forge ne se vole pas, meme apres la victoire
+        // the forge's workshop cannot be stolen, even after the victory
         if (local.equals(plan.forge) && level.getBlockState(pos).is(fr.luc.therift.dimension.content.MachineContent.RIFT_WORKSHOP.get())) {
             return true;
         }
-        // ni la table des archives
+        // nor the table of the archives
         if (local.equals(plan.library) && level.getBlockState(pos).is(Blocks.ENCHANTING_TABLE)) {
             return true;
         }
         final DungeonData.State progress = DungeonData.get(rift).of(site);
-        // les filons de la mine attendent le match retour (demande de Luc du 25 decembre 2026)
+        // the mine's veins wait for the rematch (asked by Luc on 25 December 2026)
         if (!progress.rematch && isVein(rift, pos)) {
             return true;
         }
-        // son arene non plus ne se demonte pas avant
+        // its arena cannot be taken apart before then either
         if (!progress.rematch && CryptArena.isProtected(level, plan, pos, local)) {
             return true;
         }
         if (progress.defeated) {
-            // le gisant cache l'escalier : il s'ouvre, il ne se casse pas
+            // the effigy hides the staircase: it opens, it does not break
             return !progress.tomb && (DungeonTomb.isTomb(plan, local) || CryptArena.isHatch(local)) && same(level, pos, plan, local);
         }
         if (plan.dynamic.contains(local) && !level.getBlockState(pos).isAir()) {
             return true;
         }
         final short code = plan.code(local.getX(), local.getY(), local.getZ());
-        // racines des portes de l'arene, et enigmes dont les blocs changent
+        // roots of the arena's doors, and puzzles whose blocks change
         if (isRoot(local) && level.getBlockState(pos).is(BuiltInRegistries.BLOCK.get(TheRift.id("petrified_log")))
                 || code > DungeonPlan.AIR && inSide(local)) {
             return true;
@@ -229,19 +231,19 @@ public final class DungeonRules {
                 || state.is(DungeonContent.FINAL_DUNGEON_DOOR.get()) && state.is(plan.state(code).getBlock());
     }
 
-    /** Un filon de la mine, encore en place. */
+    /** A vein of the mine, still in place. */
     private static boolean isVein(ServerLevel level, BlockPos pos) {
         final DungeonSite site = DungeonSite.at(pos.getX(), pos.getZ());
         return site != null && ForestDungeon.plan(site).veins.contains(site.toLocal(pos)) && same(level, pos, ForestDungeon.plan(site), site.toLocal(pos));
     }
 
-    /** Encore le bloc du plan. */
+    /** Still the plan's block. */
     static boolean same(Level level, BlockPos pos, DungeonPlan plan, BlockPos local) {
         final short code = plan.code(local.getX(), local.getY(), local.getZ());
         return code > DungeonPlan.AIR && level.getBlockState(pos).is(plan.state(code).getBlock());
     }
 
-    /** Dans un donjon dont le boss est mort : les generateurs restent eteints. */
+    /** In a dungeon whose boss is dead: the spawners stay off. */
     static boolean isDefeated(ServerLevel level, BlockPos pos) {
         if (ReefRules.isDefeated(level, pos)) {
             return true;
@@ -250,7 +252,7 @@ public final class DungeonRules {
         return site != null && DungeonData.get(level).of(site).defeated;
     }
 
-    /** Dans un donjon dont le mecanisme est alimente. */
+    /** In a dungeon whose mechanism is powered. */
     public static boolean isPowered(ServerLevel level, BlockPos pos) {
         final DungeonSite site = RiftWorld.isRift(level) ? DungeonSite.at(pos.getX(), pos.getZ()) : null;
         if (site != null && CryptArena.hasDrive(site.toLocal(pos))) {
@@ -259,7 +261,7 @@ public final class DungeonRules {
         return site != null && DungeonData.get(level).of(site).open;
     }
 
-    /** Le temple et l'arene n'ont pas de creatures sauvages ; un donjon vaincu, nulle part. */
+    /** The temple and the arena have no wild creatures; a defeated dungeon, none anywhere. */
     public static boolean isQuiet(ServerLevel level, BlockPos pos) {
         final DungeonSite site = DungeonSite.at(pos.getX(), pos.getZ());
         if (site == null) {
@@ -275,8 +277,8 @@ public final class DungeonRules {
     }
 
     /**
-     * Dans un donjon, murs compris : le grappin de faille n'y marche pas (demande de Luc, 26 decembre 2026). Chaque nouveau donjon s'ajoute ici.
-     * L'arbre mort et le haut de son escalier restent dehors. Serveur seulement : le client ne connait pas la graine du monde.
+     * In a dungeon, walls included: the rift grapple does not work there (asked by Luc, 26 December 2026). Each new dungeon is added here. The
+     * dead tree and the top of its staircase stay outside. Server only: the client does not know the world seed.
      */
     public static boolean isInside(Level level, BlockPos pos) {
         if (level instanceof ServerLevel rift && RiftWorld.isRift(level) && Temple.isInside(rift, pos)) {
@@ -290,7 +292,7 @@ public final class DungeonRules {
         return p.getY() < ForestDungeon.SURFACE - 4 && ForestDungeon.plan(site).touched(p.getX(), p.getY(), p.getZ());
     }
 
-    /** Dans un donjon ou le temple, vaincu ou non, arbre et salles souterraines compris. Chaque nouveau donjon s'ajoute ici. */
+    /** In a dungeon or the temple, defeated or not, tree and underground rooms included. Each new dungeon is added here. */
     public static boolean holds(ServerLevel level, BlockPos pos) {
         if (!RiftWorld.isRift(level)) {
             return false;
@@ -304,8 +306,8 @@ public final class DungeonRules {
     }
 
     /**
-     * Aucun liquide ne se verse dans un donjon, meme vaincu (demande de Luc, 28 decembre 2026) : seau, distributeur, tuyau ou poulie de
-     * Create. En Creatif, tout reste permis. Serveur seulement, comme {@link #isInside}.
+     * No liquid can be poured in a dungeon, even a defeated one (asked by Luc, 28 December 2026): bucket, dispenser, Create pipe or
+     * pulley. In Creative, everything stays allowed. Server only, like {@link #isInside}.
      */
     public static boolean refusesLiquid(@org.jetbrains.annotations.Nullable Level level, BlockPos pos, @org.jetbrains.annotations.Nullable Player player) {
         if (!(level instanceof ServerLevel rift) || !RiftWorld.isRift(level) || player != null && player.isCreative()) {
@@ -316,13 +318,13 @@ public final class DungeonRules {
         }
         if (player instanceof net.minecraft.server.level.ServerPlayer to) {
             NoticePayload.show(player, "no_liquid");
-            // son client croit deja le seau vide
+            // their client already thinks the bucket is empty
             to.inventoryMenu.sendAllDataToRemote();
         }
         return true;
     }
 
-    /** La glace fond ou se casse en eau. */
+    /** Ice melts or breaks into water. */
     private static void onIce(BlockEvent.EntityPlaceEvent event) {
         if (event.getPlacedBlock().is(Blocks.ICE) && event.getLevel() instanceof Level level
                 && refusesLiquid(level, event.getPos(), event.getEntity() instanceof Player player ? player : null)) {
@@ -330,7 +332,7 @@ public final class DungeonRules {
         }
     }
 
-    /** Position locale dans l'arene ou une de ses salles laterales. */
+    /** Local position in the arena or one of its side rooms. */
     public static boolean inArena(BlockPos p) {
         return p.getY() >= 0 && p.getY() < 28 && Math.hypot(p.getX() - ForestDungeon.ARENA_X, p.getZ() - ForestDungeon.ARENA_Z) <= ForestDungeon.ARENA_R + 1
                 || inSide(p);
@@ -345,7 +347,7 @@ public final class DungeonRules {
         return false;
     }
 
-    /** Case d'une porte de racines (arene ou salle laterale). */
+    /** Cell of a root door (arena or side room). */
     static boolean isRoot(BlockPos p) {
         if (ForestDungeon.gate().contains(p)) {
             return true;
@@ -374,8 +376,9 @@ public final class DungeonRules {
     }
 
     /**
-     * Un piston collant qui rentre arracherait-il un bloc protege ? Le calcul de Minecraft echoue a ce moment (la tete du
-     * piston bloque encore) : on suit nous-memes le bloc tire, ceux que la glu ou le miel entraine et ceux qu'ils poussent.
+     * Would a retracting sticky piston tear out a protected block? Minecraft's computation fails at that moment (the piston
+     * head is still blocking): we follow the pulled block ourselves, with those dragged by slime or honey and those they
+     * push.
      */
     private static boolean pulls(ServerLevel level, BlockPos piston, Direction facing) {
         if (!level.getBlockState(piston).is(Blocks.STICKY_PISTON)) {

@@ -38,11 +38,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 
 /**
- * Table de gestion de la ville, dans le dirigeable : un clic ouvre l'ecran, un clic avec de quoi remplir la reserve le depose. Le jeu la pose au retour de
- * Varga, contre un mur libre du refuge, puis au conseil des que cette salle est prete, donc aussi dans un monde deja explore.
+ * Town management table, in the airship: a click opens the screen, a click with something for the reserve deposits it. The game places it when Varga
+ * returns, against a free wall of the refuge, then in the council room as soon as it is ready, so also in an already explored world.
  */
 public final class TownDesk extends HorizontalDirectionalBlock implements EntityBlock {
-    /** Vrai : une case de la grande table du conseil, et la ville en relief est dessinee dessus. */
+    /** True: a cell of the large council table, and the relief town is drawn on it. */
     public static final BooleanProperty COUNCIL = BooleanProperty.create("council");
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 15, 16);
     private static final int SEARCH = 8;
@@ -94,7 +94,7 @@ public final class TownDesk extends HorizontalDirectionalBlock implements Entity
         }
     }
 
-    /** Vrai : ce que le joueur tenait est alle a la reserve. */
+    /** True: what the player was holding went to the reserve. */
     static boolean store(ServerPlayer player, BlockPos pos, ItemStack stack) {
         final TownData data = TownData.get(player.serverLevel());
         for (Resource resource : Resource.values()) {
@@ -112,14 +112,14 @@ public final class TownDesk extends HorizontalDirectionalBlock implements Entity
         return false;
     }
 
-    // ------------------------------------------------------------------ sa place
+    // ------------------------------------------------------------------ its place
 
     @Nullable
     static BlockPos place(ServerLevel level) {
         return Placed.get(level).pos;
     }
 
-    /** La pose, ou la remet si elle manque. */
+    /** Places it, or puts it back if it is missing. */
     static void keep(ServerLevel level) {
         final BlockPos center = RiftWorldData.get(level).marker(TheRift.MOD_ID + ":village_spawn").orElse(null);
         if (center == null || !RiftWorld.settled(level, center.getX() >> 4, center.getZ() >> 4) || !QuarterServices.built(level)) {
@@ -168,7 +168,7 @@ public final class TownDesk extends HorizontalDirectionalBlock implements Entity
     static void remove(ServerLevel level) {
         final Placed placed = Placed.get(level);
         if (placed.pos == null || !RiftWorld.here(level, placed.pos)) {
-            // remise a neuf loin du village : elle partira a l'approche d'un joueur
+            // reset far from the village: it will go when a player approaches
             return;
         }
         if (level.getBlockState(placed.pos).is(TownContent.DESK.get())) {
@@ -178,7 +178,7 @@ public final class TownDesk extends HorizontalDirectionalBlock implements Entity
         placed.setDirty();
     }
 
-    /** Mur auquel l'adosser : deux cases vides, sol plein, et de quoi se tenir devant. */
+    /** Wall to set it against: two empty cells, solid ground, and room to stand in front. */
     @Nullable
     private static Direction wall(ServerLevel level, BlockPos pos) {
         if (!RiftWorld.here(level, pos) || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above()) || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {

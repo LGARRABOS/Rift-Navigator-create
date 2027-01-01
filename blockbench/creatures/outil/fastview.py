@@ -1,6 +1,6 @@
-"""Rendu rapide d'un modèle bbent (tampon de profondeur, perspective), pour les grands modèles et les animations.
+"""Fast rendering of a bbent model (depth buffer, perspective), for large models and animations.
 
-view(modèles, yaw, pitch, dist, cible, (largeur, hauteur)) -> image RGBA sur fond transparent.
+view(models, yaw, pitch, dist, target, (width, height)) -> RGBA image on a transparent background.
 """
 import math
 import numpy as np

@@ -1,4 +1,4 @@
-"""La grande porte attend d'etre regardee. usage : t54.py <cx> <cz> (sur un donjon remis a neuf : /rift dungeon rebuild ou reset)"""
+"""The great door waits to be looked at. usage: t54.py <cx> <cz> (on a dungeon made new: /rift dungeon rebuild or reset)"""
 import re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
 from t4lib import R
@@ -34,7 +34,7 @@ go(START[name],(127,26,127)); t=time.time(); seen=[]
 while time.time()-t<7: seen.append((round(time.time()-t,1),gone())); time.sleep(.6)
 print('cases vides sur 6 :',seen); check('face a la porte, depart '+name,False)
 if seen[-1][1]!=6: bad+=1; print('FAUX porte pas entierement defaite')
-# les autres places du temple : porte remise (en cristal), coeur repose pour qu'il oublie l'ouverture
+# the other places of the temple: door put back (in crystal), heart placed again so that it forgets the opening
 for name in [n for n in START if n!=name]:
     go((109,21,109),(100,21,100)); time.sleep(.3)
     for x in range(121,133):

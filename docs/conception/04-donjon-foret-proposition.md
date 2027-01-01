@@ -1,98 +1,98 @@
-# Donjon de la forêt pétrifiée (proposition)
+# Petrified forest dungeon (proposal)
 
-[← Sommaire](README.md)
+[← Contents](README.md)
 
-> **État : historique.** Proposition validée par Luc le 24 décembre 2026, codée depuis, puis beaucoup modifiée.
+> **State: history.** Proposal approved by Luc on 24 December 2026, coded since, then changed a lot.
 >
-> La taille, la caverne, les quatre quartiers, le temple et l'arène sont restés. Ont changé : le mécanisme (plus de pièces, de batteries ni de 32 UC), les phases du combat, la porte de l'arène (elle se ferme) et le butin des coffres. L'état actuel est dans la [soluce](06-donjon-foret-soluce.md).
+> The size, the cavern, the four quarters, the temple and the arena stayed. What changed: the mechanism (no more parts, batteries or 32 CU), the phases of the fight, the door of the arena (it closes) and the loot of the chests. The current state is in the [walkthrough](06-donjon-foret-soluce.md).
 
-24 déc. 2026 · Étape 6f, premier donjon. Rien n'est codé : tout peut changer selon ton avis.
+24 Dec. 2026 · Step 6f, first dungeon. Nothing is coded: everything can change depending on your opinion.
 
-**Validée par Luc le 24 décembre 2026.** Le donjon est codé et vérifié au serveur ; il reste à le valider en jeu.
+**Approved by Luc on 24 December 2026.** The dungeon is coded and checked on the server; it remains to be approved in game.
 
-**En bref.** Version 2, beaucoup plus grande : environ **200 × 190 blocs et 75 de profondeur**, contre 80 × 55 dans la première. Un arbre mort colossal sert d’entrée. Ses racines percent la voûte d’une immense caverne, avec sa propre forêt et sa rivière. Quatre quartiers l’entourent sur deux étages ; chacun cache une pièce du mécanisme. Une fois réparé et alimenté, le mécanisme ouvre la grande porte, et un escalier descend à l’arène du Gardien sylvestre.
+**In short.** Version 2, much bigger: about **200 × 190 blocks and 75 deep**, against 80 × 55 in the first one. A colossal dead tree serves as the entrance. Its roots pierce the vault of an immense cavern, with its own forest and river. Four quarters surround it on two storeys; each hides a part of the mechanism. Once repaired and powered, the mechanism opens the great door, and a staircase goes down to the arena of the Sylvan Guardian.
 
-## Vue d’ensemble
+## Overview
 
-Coupe du donjon avec les textures du mod : plafonds, roche et murs de devant sont retirés pour voir l’intérieur. En jeu, tout est enterré sauf l’arbre.
+Section of the dungeon with the mod's textures: ceilings, rock and front walls are removed to show the inside. In game, everything is buried except the tree.
 
-![Coupe du grand donjon de la forêt pétrifiée, lieux numérotés de 1 à 9](images/donjon-foret/1-coupe.jpg)
+![Section of the large petrified forest dungeon, places numbered from 1 to 9](images/donjon-foret/1-coupe.jpg)
 
-1. **L’arbre-monde mort.** Environ 45 blocs de haut, visible de très loin sur l’île. On entre entre ses racines.
-2. **La grande caverne.** Environ 90 × 90 blocs et 30 de haut. C’est le cœur du donjon : on y revient entre chaque quartier.
-3. **Les cryptes** (5 salles) : tombes, statues, jardin de cristal. Ronces cachées et sentinelles.
-4. **Les galeries effondrées** (5 salles) : éboulis à escalader, puits à traverser. Larves en groupe.
-5. **Les archives noyées** (3 salles) : rayonnages en os et bassin d’eau de faille.
-6. **Les prisons et l’atelier** (3 salles) : cellules, vieilles machines abandonnées.
-7. **Le temple du mécanisme.** Pas d’ennemis : on y installe son matériel, et on peut y poser un lit pour réapparaître sur place.
-8. **La grande porte.** Scellée tant que le mécanisme n’est pas alimenté.
-9. **L’arène.** Tout au fond, 58 blocs de large.
+1. **The dead world tree.** About 45 blocks high, visible from very far on the island. You enter between its roots.
+2. **The great cavern.** About 90 × 90 blocks and 30 high. It is the heart of the dungeon: you come back to it between each quarter.
+3. **The crypts** (5 rooms): tombs, statues, crystal garden. Hidden brambles and sentinels.
+4. **The collapsed galleries** (5 rooms): rubble to climb, wells to cross. Larvae in groups.
+5. **The flooded archives** (3 rooms): bone shelves and basin of rift water.
+6. **The prisons and the workshop** (3 rooms): cells, old abandoned machines.
+7. **The temple of the mechanism.** No enemies: you set up your equipment there, and you can place a bed to respawn on the spot.
+8. **The great door.** Sealed as long as the mechanism is not powered.
+9. **The arena.** At the very bottom, 58 blocks wide.
 
-### La grande caverne
+### The great cavern
 
-![Grande caverne : racines géantes, forêt souterraine, rivière et ponts](images/donjon-foret/2-caverne.jpg)
+![Great cavern: giant roots, underground forest, river and bridges](images/donjon-foret/2-caverne.jpg)
 
-- On descend par un escalier enroulé autour de la racine principale.
-- La rivière d’eau de faille la coupe en deux ; deux ponts la traversent.
-- Des routes pavées mènent aux quartiers. La place aux colonnes marque le grand escalier vers le temple.
-- La hauteur laisse de la place pour le grappin et le planeur.
+- You go down by a staircase wound around the main root.
+- The river of rift water cuts it in two; two bridges cross it.
+- Paved roads lead to the quarters. The square with columns marks the grand staircase to the temple.
+- The height leaves room for the grapple and the glider.
 
-### Pour que deux donjons ne se ressemblent pas
+### So that no two dungeons look alike
 
-- Un donjon par île géante de forêt pétrifiée, à une place tirée de la graine du monde.
-- L’arbre, la caverne, le temple et l’arène sont toujours là. Les quatre quartiers changent de côté, et leurs 16 salles sont tirées parmi une vingtaine de modèles.
-- L’île sera épaissie sous le donjon, car sa roche n’est pas assez profonde partout.
+- One dungeon per giant petrified forest island, in a place drawn from the world's seed.
+- The tree, the cavern, the temple and the arena are always there. The four quarters change sides, and their 16 rooms are drawn from about twenty models.
+- The island will be thickened under the dungeon, since its rock is not deep enough everywhere.
 
-### Règles
+### Rules
 
-- Les blocs du donjon sont incassables tant que le Gardien est vivant, explosions comprises. Tu peux poser tes propres blocs et les reprendre.
-- Un générateur de créatures s’arrête pour de bon quand on le casse : c’est la seule exception.
-- Après la victoire, tout devient cassable et le donjon reste vide. Pour refaire le boss, on cherche un autre donjon.
+- The blocks of the dungeon are unbreakable as long as the Guardian is alive, explosions included. You can place your own blocks and take them back.
+- A creature generator stops for good when you break it: this is the only exception.
+- After the victory, everything becomes breakable and the dungeon stays empty. To redo the boss, you look for another dungeon.
 
-## Le mécanisme
+## The mechanism
 
-![Temple du mécanisme : batteries, conduits, mécanisme et grande porte](images/donjon-foret/3-temple.jpg)
+![Temple of the mechanism: batteries, conduits, mechanism and great door](images/donjon-foret/3-temple.jpg)
 
-- **A. Les batteries** que tu apportes, avec des cellules chargées. Une seule suffit.
-- **B. Les conduits.** Deux anciennes lignes mènent au mécanisme, mais il manque des morceaux : tu en répares au moins une.
-- **C. Le mécanisme.** Clic droit avec les **quatre pièces**, une par quartier, pour le réparer. Il demande ensuite **32 UC**, soit quatre cellules pleines, environ 1 min 20 avec une ligne de conduits de niveau 1.
-- **D. La grande porte** s’ouvre une fois le plein fait, et reste ouverte.
+- **A. The batteries** that you bring, with charged cells. A single one is enough.
+- **B. The conduits.** Two old lines lead to the mechanism, but pieces are missing: you repair at least one.
+- **C. The mechanism.** Right click with the **four parts**, one per quarter, to repair it. It then requires **32 CU**, so four full cells, about 1 min 20 with a line of level 1 conduits.
+- **D. The great door** opens once it is fully charged, and stays open.
 
-Tout est faisable avec ce qu’on trouve au village : aucun plan de boss n’est nécessaire.
+Everything can be done with what you find at the village: no boss blueprint is needed.
 
-## Le combat contre le Gardien sylvestre
+## The fight against the Sylvan Guardian
 
-Combat validé par Luc le 24 décembre 2026. Seuls l’arène et le Gardien ont grandi avec le donjon.
+Fight approved by Luc on 24 December 2026. Only the arena and the Guardian grew along with the dungeon.
 
-![Arène du Gardien sylvestre, avec trois joueurs pour l'échelle](images/donjon-foret/4-arene.jpg)
+![Arena of the Sylvan Guardian, with three players for scale](images/donjon-foret/4-arene.jpg)
 
-- **A. Le Gardien.** Environ 9 blocs de haut avec sa couronne, lent mais très costaud. Son écorce arrête presque tous les coups ; son **cœur de cristal** est son point faible.
-- **B. Les racines** qu’il fait sortir du sol.
-- **C. Les piliers**, pour se mettre à l’abri. Il peut les casser.
-- **D. L’entrée.** Elle reste ouverte : on peut fuir ou revenir après une mort.
+- **A. The Guardian.** About 9 blocks high with its crown, slow but very sturdy. Its bark stops almost all blows; its **crystal heart** is its weak point.
+- **B. The roots** it makes come out of the ground.
+- **C. The pillars**, to take shelter. It can break them.
+- **D. The entrance.** It stays open: you can flee or come back after a death.
 
-| Phase | Vie du Gardien | Ce qu’il fait |
+| Phase | Guardian's health | What it does |
 | --- | --- | --- |
-| 1. Le réveil | 100 à 60 % | Grand coup de poing au sol, qui repousse. Balayage du bras. Après trois attaques, il s’essouffle et son cœur s’ouvre 5 secondes. |
-| 2. Les racines | 60 à 25 % | Des lignes de racines courent au sol vers les joueurs et immobilisent. Il appelle des larves d’écorce. |
-| 3. La colère | moins de 25 % | Il charge et brise les piliers. Des blocs tombent du plafond, leur ombre prévient avant. Son cœur reste ouvert. |
+| 1. The waking | 100 to 60% | Big punch on the ground, which pushes back. Sweep of the arm. After three attacks, it gets out of breath and its heart opens for 5 seconds. |
+| 2. The roots | 60 to 25% | Lines of roots run along the ground towards the players and immobilize them. It calls bark larvae. |
+| 3. The anger | less than 25% | It charges and smashes the pillars. Blocks fall from the ceiling, their shadow warns beforehand. Its heart stays open. |
 
-- **Vie :** 250 points, plus la moitié par joueur supplémentaire.
-- **Chaque attaque se voit venir :** geste, son et marque au sol environ une seconde avant.
-- **Si tout le monde meurt ou s’en va** pendant 30 secondes, il retrouve toute sa vie.
-- **Musique :** « Juggernaut » de Scott Buckley, déjà prévue pour les boss.
+- **Health:** 250 points, plus half per extra player.
+- **Each attack can be seen coming:** gesture, sound and mark on the ground about one second before.
+- **If everyone dies or leaves** for 30 seconds, it gets all its health back.
+- **Music:** "Juggernaut" by Scott Buckley, already planned for the bosses.
 
-## Le butin
+## The loot
 
-| Où | Quoi |
+| Where | What |
 | --- | --- |
-| Coffres des salles | Écorce pétrifiée, cristaux, lingots d’alliage de faille, nourriture, parfois une cellule pleine |
-| Dernière salle de chaque quartier | Une pièce du mécanisme, à coup sûr |
-| Le Gardien | Un fragment de la forêt et le plan du broyeur, à coup sûr |
+| Chests of the rooms | Petrified bark, crystals, rift alloy ingots, food, sometimes a full cell |
+| Last room of each quarter | A part of the mechanism, guaranteed |
+| The Guardian | A forest fragment and the blueprint of the crusher, guaranteed |
 
-À sa mort, la Créature de la faille parle à chaque joueur présent : la scène est déjà écrite.
+At its death, the Rift Creature speaks to each player present: the scene is already written.
 
-## Ce que j’aimerais savoir
+## What I would like to know
 
-1. Cette taille correspond-elle à ce que tu imaginais, ou faut-il encore plus grand ?
-2. La grande caverne au centre, avec quatre quartiers autour, te plaît-elle ?
+1. Does this size match what you imagined, or should it be even bigger?
+2. Do you like the great cavern in the centre, with four quarters around it?

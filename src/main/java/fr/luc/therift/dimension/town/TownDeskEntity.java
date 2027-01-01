@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Table de la ville : ce qui est deja rebati, pour la ville en relief dessinee par le client. */
+/** Town table: what is already rebuilt, for the relief town drawn by the client. */
 public final class TownDeskEntity extends BlockEntity {
     private Map<String, Integer> levels = new TreeMap<>();
 
@@ -18,7 +18,7 @@ public final class TownDeskEntity extends BlockEntity {
         super(TownContent.DESK_ENTITY.get(), pos, state);
     }
 
-    /** Niveau bati de chaque quartier et du dirigeable ; absent : en ruine. */
+    /** Built level of each quarter and of the airship; absent: in ruins. */
     public Map<String, Integer> levels() {
         return levels;
     }

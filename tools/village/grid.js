@@ -1,4 +1,4 @@
-// Zone de blocs de travail du village : etats en palette, donnees d'entite de bloc a part
+// Area of working blocks of the village: states in a palette, block entity data apart
 'use strict';
 class Grid{constructor(w,h,d){this.w=w;this.h=h;this.d=d;this.c=new Uint16Array(w*h*d);this.pal=[];this.ix=new Map();this.nbt=new Map()}
  st(n,p={}){const e=Object.keys(p).sort().map(k=>[k,String(p[k])]),k=n+JSON.stringify(e);let i=this.ix.get(k);if(i===undefined){i=this.pal.length;this.pal.push([n,Object.fromEntries(e)]);this.ix.set(k,i)}return i}

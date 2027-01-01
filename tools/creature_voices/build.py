@@ -1,8 +1,8 @@
-"""Cris des creatures paisibles de The Rift (voix synthetiques, sans animaux reels).
+"""Cries of The Rift's peaceful creatures (synthetic voices, without real animals).
 
-Usage : python tools/creature_voices/build.py src/main/resources/assets/therift/sounds/creature --ogg
-(ffmpeg requis pour --ogg). Sons : therift:dimension.creature.<id>.<ambient|hurt|death>, declares dans
-dimension/content/SoundContent et sounds.json. Version validee par Luc le 24 decembre 2026 (v2 adoucie).
+Usage: python tools/creature_voices/build.py src/main/resources/assets/therift/sounds/creature --ogg
+(ffmpeg required for --ogg). Sounds: therift:dimension.creature.<id>.<ambient|hurt|death>, declared in
+dimension/content/SoundContent and sounds.json. Version approved by Luc on 24 December 2026 (softened v2).
 """
 import sys, os, json, subprocess, wave
 import numpy as np
@@ -22,7 +22,7 @@ for name, (fn, fr, en) in C.items():
         for v in range(k):
             rng = np.random.default_rng(abs(hash((name, kind, v))) % 2**32 if False else (sum(map(ord, name + kind)) * 31 + v))
             x = fn(kind, rng)
-            x = x - np.convolve(x, np.ones(64) / 64, 'same') * 0  # pas de DC
+            x = x - np.convolve(x, np.ones(64) / 64, 'same') * 0  # no DC
             fadeo = min(len(x), int(SR * 0.02)); x[-fadeo:] *= np.linspace(1, 0, fadeo)
             x = lowpass_soft(x)
             rms = np.sqrt((x ** 2).mean()) + 1e-9

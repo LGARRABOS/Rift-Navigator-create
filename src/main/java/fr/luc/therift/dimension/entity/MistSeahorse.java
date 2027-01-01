@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import static fr.luc.therift.dimension.content.ReefContent.*;
 
-/** Grand hippocampe qui flotte au ras du sol et s'accroche par la queue aux coraux. */
+/** Large seahorse that floats just above the ground and holds on to corals by its tail. */
 public class MistSeahorse extends SkyCreature implements ReefCreature {
     public static final int CLING = 1;
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(MistSeahorse.class, EntityDataSerializers.INT);
@@ -68,7 +68,7 @@ public class MistSeahorse extends SkyCreature implements ReefCreature {
                 clinging = 400 + random.nextInt(800);
                 entityData.set(ACTION, CLING);
             } else if (!moveControl.hasWanted()) {
-                perch = null; // un mur l'a arretee en route
+                perch = null; // a wall stopped it on the way
             }
         }
     }
@@ -92,7 +92,7 @@ public class MistSeahorse extends SkyCreature implements ReefCreature {
         return List.of(ROSE_CORAL_BLOCK.get(), AMBER_CORAL_BLOCK.get(), TURQUOISE_CORAL_BLOCK.get(), BLEACHED_CORAL_BLOCK.get()).contains(block);
     }
 
-    /** Haut d'un corail a portee, avec la place de s'y tenir. */
+    /** Top of a coral within reach, with room to stay there. */
     @Nullable
     private BlockPos coral() {
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -110,7 +110,7 @@ public class MistSeahorse extends SkyCreature implements ReefCreature {
         return null;
     }
 
-    // sons provisoires
+    // provisional sounds
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         return SoundContent.CLOUD_BIRD.hurt().get();

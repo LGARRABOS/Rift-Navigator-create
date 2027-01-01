@@ -37,10 +37,10 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Bois de The Rift (jalon 6, textures validees par Luc le 20 decembre 2026, {@code blockbench/wood}) : quatre essences.
- * Bois de faille ({@code rift_*}) et foret petrifiee ({@code petrified_log}, {@code crystal_*}), decoratives ; bois de
- * brume ({@code mist_*}) et de crepuscule ({@code dusk_*}), pour construire. Ressources : {@code tools/make_wood.py}.
- * Arbres des pousses : {@code data/therift/worldgen/configured_feature/<essence>_tree.json}.
+ * Wood of The Rift (milestone 6, textures approved by Luc on 20 December 2026, {@code blockbench/wood}): four species.
+ * Rift wood ({@code rift_*}) and petrified forest ({@code petrified_log}, {@code crystal_*}), decorative; mist wood
+ * ({@code mist_*}) and dusk wood ({@code dusk_*}), for building. Resources: {@code tools/make_wood.py}. Trees of the
+ * saplings: {@code data/therift/worldgen/configured_feature/<species>_tree.json}.
  */
 public final class WoodContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
@@ -72,9 +72,9 @@ public final class WoodContent {
     }
 
     /**
-     * Une essence. {@code log} prefixe buche et bois ({@code petrified_log}), {@code board} prefixe planches et
-     * derives ({@code crystal_planks}, {@code crystal_leaves}...). Pas de porte ni de trappe pour la foret petrifiee,
-     * pas de pousse pour les essences de construction (pas encore de texture).
+     * A species. {@code log} prefixes log and wood ({@code petrified_log}), {@code board} prefixes planks and
+     * derivatives ({@code crystal_planks}, {@code crystal_leaves}...). No door or trapdoor for the petrified forest, no
+     * sapling for the building species (no texture yet).
      */
     public static final class Species {
         public final DeferredBlock<RotatedPillarBlock> log;

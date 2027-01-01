@@ -8,8 +8,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 
 /**
- * Levier du Physics Assembler (Simulated) : retient qui le tire, pour ne pas emporter l'ancre d'un autre joueur.
- * Facultatif ({@code require = 0}) : si Simulated change, les ancres posees au sol restent au sol pour tout le monde.
+ * Lever of the Physics Assembler (Simulated): remembers who pulls it, so as not to take away another player's anchor.
+ * Optional ({@code require = 0}): if Simulated changes, the anchors placed on the ground stay on the ground for
+ * everyone.
  */
 @Pseudo
 @Mixin(targets = "dev.simulated_team.simulated.network.packets.AssemblePacket")

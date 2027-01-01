@@ -7,19 +7,19 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Avancement de chaque donjon ({@code therift_dungeons}, dans le dossier de The Rift), par tronçon central. */
+/** Progress of each dungeon ({@code therift_dungeons}, in The Rift's folder), by central chunk. */
 public final class DungeonData extends SavedData {
     public static final class State {
-        /** Sources rallumees, un bit par quartier ({@link DungeonHeart#QUARTERS}). */
+        /** Sources relit, one bit per quarter ({@link DungeonHeart#QUARTERS}). */
         public int sources;
-        /** Salles d'apprentissage reussies, un bit par quartier ({@link DungeonLessons}). */
+        /** Lesson rooms passed, one bit per quarter ({@link DungeonLessons}). */
         public int lessons;
-        /** Quarts de tour en trop de chaque morceau de conduit ; null : pas encore tires. */
+        /** Extra quarter turns of each piece of conduit; null: not drawn yet. */
         public int[] turns;
         public boolean open, defeated;
-        /** Gisant des cryptes ouvert sur l'escalier de l'atelier oublie ({@link DungeonTomb}). */
+        /** Effigy of the crypts open onto the staircase of the forgotten workshop ({@link DungeonTomb}). */
         public boolean tomb;
-        /** Match retour contre le gardien gagne : les filons de la mine se laissent miner ({@link CryptArena#conquered}). */
+        /** Rematch against the guardian won: the mine's veins can be mined ({@link CryptArena#conquered}). */
         public boolean rematch;
     }
 

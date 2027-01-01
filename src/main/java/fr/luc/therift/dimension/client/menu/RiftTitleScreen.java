@@ -22,15 +22,15 @@ import net.minecraft.util.Mth;
 import net.neoforged.fml.ModList;
 
 /**
- * Ecran titre de The Rift (maquette A choisie par Luc, 27 decembre 2026). Il herite de celui de Minecraft et garde ses boutons, seulement
- * redessines et deplaces : leurs actions, leurs etats et leurs noms restent ceux de Minecraft, et les autres mods y retrouvent les leurs.
+ * Title screen of The Rift (mock-up A chosen by Luc, 27 December 2026). It inherits from Minecraft's and keeps its buttons, only redrawn
+ * and moved: their actions, states and names remain Minecraft's, and other mods find theirs there.
  */
 public final class RiftTitleScreen extends TitleScreen {
     private static final ResourceLocation LOGO = RiftBackdrop.texture("logo");
-    /** Le « I » du titre est une petite faille, animee par-dessus l'image. */
+    /** The "I" of the title is a small rift, animated over the image. */
     private static final RiftSwirl LETTER = new RiftSwirl("letter", 19, 74, 3, 0x6018A0, 0xBE50F5, 0xFAB0FF, 0xFFFAFF);
     private static final int WIDE = 143, HIGH = 21, PALE = 0xD6C4EC;
-    /** Le fondu du demarrage ne se fait qu'une fois. */
+    /** The start-up fade only happens once. */
     private static boolean shown;
 
     private final boolean fades;
@@ -69,12 +69,12 @@ public final class RiftTitleScreen extends TitleScreen {
         icon(vanilla.get("options.accessibility"), 2, "accessibility");
         icon(vanilla.get("options.language"), 1, "language");
         addRenderableWidget(menu);
-        // les Realms n'ont pas de place dans ce menu
+        // Realms have no place in this menu
         if (vanilla.get("menu.online") != null) {
             removeWidget(vanilla.get("menu.online"));
         }
         if (copyright != null) {
-            // en dernier au clavier, comme chez Minecraft
+            // last with the keyboard, as in Minecraft
             removeWidget(copyright);
             final PlainTextButton credits = copyright;
             addRenderableWidget(new PlainTextButton(width - credits.getWidth() - 4, height - 12, credits.getWidth(), 10,
@@ -89,12 +89,12 @@ public final class RiftTitleScreen extends TitleScreen {
         }
     }
 
-    /** Sans les points de suspension de Minecraft. */
+    /** Without Minecraft's ellipsis. */
     private static Component plain(Component name) {
         return Component.literal(name.getString().replaceAll("[.…\\s]+$", ""));
     }
 
-    /** Met un bouton a nous a la place de celui de Minecraft, qui garde son action. */
+    /** Puts one of our buttons in place of Minecraft's, which keeps its action. */
     private RiftMenuButton place(Button button, int x, int y, int w, int h, String texture, Component label) {
         if (button == null) {
             return null;
@@ -152,7 +152,7 @@ public final class RiftTitleScreen extends TitleScreen {
         final String version = ModList.get().getModContainerById(TheRift.MOD_ID)
                 .map(mod -> mod.getModInfo().getVersion().toString()).orElse("");
         final String game = "Minecraft " + SharedConstants.getCurrentVersion().getName() + " / NeoForge";
-        // fenetre etroite : au-dessus du copyright
+        // narrow window: above the copyright
         final boolean narrow = left + font.width(game) + 8 > width - font.width(Component.translatable("title.credits"));
         final int y = height - (narrow ? 22 : 12);
         g.drawString(font, "The Rift " + version, left, y - 10, a | 0xFFE1AA);

@@ -1,4 +1,4 @@
-"""Rebuild sur un terrain jamais genere (monde neuf) : duree et plus long blocage du serveur.
+"""Rebuild on terrain never generated (new world): duration and longest server stall.
 usage: t55.py <dg.log> <x> <z>"""
 import sys, time
 from t4lib import R

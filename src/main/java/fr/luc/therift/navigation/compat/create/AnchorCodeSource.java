@@ -7,7 +7,7 @@ import fr.luc.therift.navigation.anchor.AnchorRecord;
 import fr.luc.therift.navigation.content.AnchorHolder;
 import net.minecraft.network.chat.MutableComponent;
 
-/** « Code de l'ancre » : nom et code de l'ancre (T1, T2, vaisseau-mere ou connecteur). */
+/** "Anchor code": name and code of the anchor (T1, T2, mothership or connector). */
 public class AnchorCodeSource extends SingleLineDisplaySource {
 
     @Override

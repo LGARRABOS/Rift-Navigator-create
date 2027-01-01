@@ -1,5 +1,5 @@
-# Gamme decorative de The Rift : textures 16x16 et scenes d'apercu (.bbmodel).
-# Lancer depuis blockbench/deco : python -I deco.py
+# Decorative range of The Rift: 16x16 textures and preview scenes (.bbmodel).
+# Run from blockbench/deco: python -I deco.py
 import base64, io, json, random, uuid
 from pathlib import Path
 from PIL import Image
@@ -11,13 +11,13 @@ TEX.mkdir(exist_ok=True)
 def hx(s):
     return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
-# Palettes reprises des blocs existants
+# Palettes taken from the existing blocks
 CRY = [hx(c) for c in ("3e1462", "602496", "8a3ec8", "b468ec", "dea8ff", "fae4ff")]
 BRASS_EDGE = dict(hi=hx("ffeb8c"), mid=hx("f7cb6c"), lo=hx("cea05a"), sh=hx("9e6947"), dk=hx("724731"), cn=hx("592424"))
 BRASS = [hx(c) for c in ("724731", "9e6947", "bf8e55", "cea05a", "d7aa5e", "e4b763", "f7cb6c", "ffeb8c")]
 DARK = [hx(c) for c in ("291a0c", "301e0e", "3a2411", "442b15", "492f17", "4f3218", "53381a")]
-# Pierre de faille : palette du terrain de The Rift (blockbench/terrain/terrain.py ; fusion decidee par Luc le
-# 20 decembre 2026). Pierre, polie et briques sont reprises telles quelles de la planche du terrain.
+# Riftstone: palette of The Rift's terrain (blockbench/terrain/terrain.py; merge decided by Luc on
+# 20 December 2026). Stone, polished and bricks are taken as they are from the terrain sheet.
 STONE = [hx(c) for c in ("2e263c", "423854", "544968", "625678", "74688c", "867aa0")]
 TERRAIN = HERE.parent / "terrain" / "textures"
 CLEAR = (0, 0, 0, 0)
@@ -40,7 +40,7 @@ def save(im, name):
     return name
 
 def brass_frame(im, inner=None):
-    """Cadre de laiton facon boitier de Create (bord 2 px)."""
+    """Brass frame in the style of Create's casing (2 px edge)."""
     e = BRASS_EDGE
     for i in range(16):
         im.putpixel((i, 0), e["sh"]); im.putpixel((0, i), e["sh"])
@@ -52,7 +52,7 @@ def brass_frame(im, inner=None):
         im.putpixel(p, e["cn"])
     im.putpixel((0, 0), e["dk"]); im.putpixel((15, 15), e["cn"])
 
-# ---------------------------------------------------------------- pierre
+# ---------------------------------------------------------------- stone
 def from_terrain(src, name):
     return save(Image.open(TERRAIN / f"{src}.png").convert("RGBA"), name)
 
@@ -91,7 +91,7 @@ def bricks(name, seed, small=False):
 
 def chiseled():
     im = new(); bevel(im, STONE, (0, 0, 16, 16), 41)
-    for i in range(2, 14):  # cadre interieur grave
+    for i in range(2, 14):  # engraved inner frame
         for p in ((i, 2), (2, i)):
             im.putpixel(p, STONE[0])
         for p in ((i, 13), (13, i)):
@@ -117,7 +117,7 @@ def pillar():
     r = rnd(51)
     for _ in range(14):
         side.putpixel((r.randrange(2, 14), r.randrange(16)), STONE[2])
-    for x in range(16):  # bagues
+    for x in range(16):  # rings
         side.putpixel((x, 0), STONE[4]); side.putpixel((x, 15), STONE[0])
     top = new(); bevel(top, STONE, (0, 0, 16, 16), 52)
     for x in range(4, 12):
@@ -137,16 +137,16 @@ def veined():
     save(glow, "veined_riftstone_bricks_glow")
     return save(base, "veined_riftstone_bricks")
 
-# ---------------------------------------------------------------- laiton
+# ---------------------------------------------------------------- brass
 def hull_plating():
-    """Deux toles horizontales qui se chevauchent, une ligne de rivets sous chaque joint."""
+    """Two overlapping horizontal metal sheets, a row of rivets under each joint."""
     im = new()
     for row, y0 in enumerate((0, 8)):
         noise_fill(im, BRASS[2:5], 61 + row, [2, 3, 3], (0, y0, 16, y0 + 8))
         for x in range(16):
             im.putpixel((x, y0), BRASS[7]); im.putpixel((x, y0 + 1), BRASS[5])
             im.putpixel((x, y0 + 7), BRASS[0]); im.putpixel((x, y0 + 6), BRASS[1])
-        seam = 5 if row == 0 else 11  # joint vertical decale
+        seam = 5 if row == 0 else 11  # offset vertical joint
         for y in range(y0 + 1, y0 + 7):
             im.putpixel((seam, y), BRASS[0]); im.putpixel((seam + 1, y), BRASS[6])
         for x in range(1, 16, 4):  # rivets
@@ -180,7 +180,7 @@ def brass_pillar():
         for x in range(6, 10):
             c = CRY[2 + ((x + y) % 3)] if x in (7, 8) else CRY[1]
             side.putpixel((x, y), c); glow.putpixel((x, y), c)
-    for x in range(16):  # bagues aux extremites
+    for x in range(16):  # rings at the ends
         for y in (0, 15):
             side.putpixel((x, y), BRASS[6] if y == 0 else BRASS[1]); glow.putpixel((x, y), CLEAR)
     top = new(); brass_frame(top)
@@ -207,9 +207,9 @@ def grate():
                 im.putpixel((x, y), CLEAR)
     return save(im, "brass_grate")
 
-# ---------------------------------------------------------------- cristal
+# ---------------------------------------------------------------- crystal
 def crystal_block():
-    # texture de la planche des cristaux (validee par Luc le 20 decembre 2026, blockbench/crystals)
+    # texture of the crystals sheet (approved by Luc on 20 December 2026, blockbench/crystals)
     im = Image.open(HERE.parent / "crystals" / "textures" / "bloc_de_cristal_de_faille.png").convert("RGBA")
     return save(im, "rift_crystal_block")
 
@@ -222,7 +222,7 @@ def glass():
                 im.putpixel((x, y), BRASS[6] if (x == 0 or y == 0) else BRASS[1])
             else:
                 im.putpixel((x, y), CRY[3][:3] + (70,))
-    for i in range(3, 8):  # reflets
+    for i in range(3, 8):  # highlights
         im.putpixel((i, 10 - i), CRY[5][:3] + (170,)); im.putpixel((i + 5, 14 - i), CRY[4][:3] + (120,))
     for p in ((1, 1), (14, 1), (1, 14), (14, 14)):
         im.putpixel(p, BRASS[7])
@@ -238,13 +238,13 @@ def lamp(on):
             else:
                 d = abs(x - 7.5) + abs(y - 7.5)
                 im.putpixel((x, y), pal[3] if d < 2 else pal[2] if d < 4 else pal[1] if d < 6 else pal[0])
-    for (x, y) in ((7, 3), (8, 3), (7, 12), (8, 12), (3, 7), (3, 8), (12, 7), (12, 8)):  # croisillon de laiton
+    for (x, y) in ((7, 3), (8, 3), (7, 12), (8, 12), (3, 7), (3, 8), (12, 7), (12, 8)):  # brass lattice
         im.putpixel((x, y), BRASS[5])
     return save(im, "rift_lamp_on" if on else "rift_lamp")
 
 def lantern():
     im = new()
-    # cadre de laiton (rangee du haut), cristal (milieu), chaine
+    # brass frame (top row), crystal (middle), chain
     noise_fill(im, BRASS[3:7], 91, None, (0, 0, 16, 4))
     for x in range(16):
         im.putpixel((x, 0), BRASS[7]); im.putpixel((x, 3), BRASS[1])
@@ -257,7 +257,7 @@ def lantern():
             im.putpixel((x, y), (DARK[3] if (x + y) % 3 else DARK[1]) if x < 4 else CLEAR)
     return save(im, "rift_lantern")
 
-# ---------------------------------------------------------------- scene .bbmodel
+# ---------------------------------------------------------------- .bbmodel scene
 class Scene:
     def __init__(self, name):
         self.name = name; self.tex = {}; self.textures = []; self.elements = []
@@ -277,7 +277,7 @@ class Scene:
         return self.tex[name]
 
     def cube(self, ox, oz, frm, to, tex, top=None, inflate=0, emissive=False, name="cube", oy=0):
-        """tex : texture des cotes ; top : texture du dessus et du dessous (sinon tex)."""
+        """tex: texture of the sides; top: texture of the top and bottom (otherwise tex)."""
         a = [frm[0] + ox, frm[1] + oy, frm[2] + oz]; b = [to[0] + ox, to[1] + oy, to[2] + oz]
         x0, y0, z0 = frm; x1, y1, z1 = to
         side = self.t(tex, emissive); up = self.t(top or tex, emissive)
@@ -341,8 +341,8 @@ def main():
     hull_plating(); engraved_brass(); brass_pillar(); grate()
     crystal_block(); glass(); lamp(False); lamp(True)
 
-    S = 24  # pas entre les pieces
-    # Famille 1 : pierre de faille (une rangee par bloc de base, colonnes = bloc, dalle, escaliers, mur)
+    S = 24  # step between the pieces
+    # Family 1: riftstone (one row per base block, columns = block, slab, stairs, wall)
     s = Scene("gamme_pierre")
     for row, t in enumerate(["riftstone", "polished_riftstone", "riftstone_bricks", "small_riftstone_bricks"]):
         z = row * S
@@ -356,7 +356,7 @@ def main():
     s.full(2 * S, z, "veined_riftstone_bricks", None, "veined_riftstone_bricks_glow")
     s.write()
 
-    # Famille 2 : laiton
+    # Family 2: brass
     s = Scene("gamme_laiton")
     s.full(0, 0, "brass_hull_plating"); s.slab(S, 0, "brass_hull_plating"); s.stairs(2 * S, 0, "brass_hull_plating")
     s.full(0, S, "engraved_brass", None, "engraved_brass_glow")
@@ -364,7 +364,7 @@ def main():
     s.full(2 * S, S, "brass_grate"); s.slab(3 * S, S, "brass_grate")
     s.write()
 
-    # Famille 3 : cristal et lumiere
+    # Family 3: crystal and light
     s = Scene("gamme_cristal")
     s.full(0, 0, "rift_crystal_block")
     s.full(S, 0, "rift_glass"); s.pane(2 * S, 0, "rift_glass")
@@ -372,18 +372,18 @@ def main():
     s.lantern(2 * S, S)
     s.write()
 
-    # Mise en situation : un petit coin de quai
+    # Shown in context: a small corner of a quay
     s = Scene("gamme_situation")
     B = (0, 0, 0); F = (16, 16, 16)
-    for x in range(5):  # sol du quai
+    for x in range(5):  # floor of the quay
         for z in range(3):
             s.full(x * 16, z * 16, "polished_riftstone" if (x + z) % 2 else "riftstone_bricks")
-    for x in (0, 4):  # piliers
+    for x in (0, 4):  # pillars
         s.cube(x * 16, 32, B, F, "brass_crystal_pillar", "brass_crystal_pillar_top", oy=16)
         s.cube(x * 16, 32, B, F, "brass_crystal_pillar_glow", "brass_crystal_pillar_top_glow", inflate=0.02, oy=16)
         s.cube(x * 16, 32, B, F, "riftstone_pillar", "riftstone_pillar_top", oy=32)
         s.cube(x * 16, 32, B, F, "riftstone_pillar", "riftstone_pillar_top", oy=48)
-    for x in (1, 2, 3):  # mur : briques, verre, bloc grave au centre
+    for x in (1, 2, 3):  # wall: bricks, glass, chiseled block in the centre
         s.cube(x * 16, 32, B, F, "veined_riftstone_bricks" if x == 3 else "riftstone_bricks", oy=16)
         if x == 3:
             s.cube(x * 16, 32, B, F, "veined_riftstone_bricks_glow", inflate=0.02, oy=16)
@@ -392,7 +392,7 @@ def main():
             s.cube(x * 16, 32, B, F, "chiseled_riftstone_glow", inflate=0.02, oy=32)
             s.elements[-1]["faces"]["up"]["texture"] = None; s.elements[-1]["faces"]["down"]["texture"] = None
         s.cube(x * 16, 32, B, F, "small_riftstone_bricks", oy=48)
-    for x in range(5):  # corniche en toles de laiton
+    for x in range(5):  # cornice in brass sheets
         s.cube(x * 16, 32, B, (16, 8, 16), "brass_hull_plating", oy=64)
     s.lantern(16, 8, oy=16); s.lantern(48, 8, oy=16)
     s.cube(32, 0, B, (16, 8, 16), "brass_grate", oy=16)

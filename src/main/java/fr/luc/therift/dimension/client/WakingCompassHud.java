@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** Place de {@link WakingCompass} a l'ecran : par-dessus les mini-cartes des autres mods, donc en tout dernier, et les effets de potion pousses a sa gauche. */
+/** Place of {@link WakingCompass} on screen: over other mods' minimaps, so last of all, with the potion effects pushed to its left. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class WakingCompassHud {
     private static boolean moved;
@@ -23,11 +23,11 @@ public final class WakingCompassHud {
         return Minecraft.getInstance().options.hideGui || SceneHold.active() || RiftPassage.active();
     }
 
-    // ------------------------------------------------------------------ mini-cartes des autres mods
+    // ------------------------------------------------------------------ other mods' minimaps
 
     /**
-     * La mini-carte de JourneyMap touche la notre : elle ne se dessine pas, sinon ses bords depassent autour du cadran. Placee ailleurs, elle reste.
-     * Lu par son nom : JourneyMap n'est pas une dependance.
+     * JourneyMap's minimap touches ours: it is not drawn, otherwise its edges stick out around the dial. Placed elsewhere, it stays. Read by name:
+     * JourneyMap is not a dependency.
      */
     public static boolean coversJourneyMap(Object map) {
         if (hidden() || WakingCompass.width() == 0) {
@@ -59,7 +59,7 @@ public final class WakingCompassHud {
         return from.getClass().getField(field).getInt(from);
     }
 
-    /** Place d'une mini-carte, en parts de l'ecran. */
+    /** Place of a minimap, as shares of the screen. */
     private static boolean covers(float left, float top, float wide) {
         final var window = Minecraft.getInstance().getWindow();
         return left + wide > 1 - WakingCompass.width() / window.getGuiScaledWidth() && top < WakingCompass.height() / window.getGuiScaledHeight();

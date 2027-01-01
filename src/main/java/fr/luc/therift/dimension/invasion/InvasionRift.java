@@ -28,13 +28,13 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Breche d'ou sortent les envahisseurs, posee au sol. Elle perce la terre, fermee comme un bourgeon, s'ouvre a chaque vague, crache les monstres un par
- * un depuis le fond de son couloir, puis se referme en attendant la suivante. {@link Invasion} la mene ; non sauvegardee.
+ * Breach the invaders come out of, set on the ground. It pierces the earth, closed like a bud, opens at each wave, spits out the monsters one by one
+ * from the back of its corridor, then closes until the next one. {@link Invasion} drives it; not saved.
  */
 public class InvasionRift extends Entity {
-    /** Durees des clips du modele, en ticks. */
+    /** Lengths of the model's clips, in ticks. */
     public static final int RISING = 60, OPENING = 32, SHUTTING = 24, SINKING = 28;
-    /** Entre le gonflement et la sortie d'un monstre. */
+    /** Between the swelling and a monster coming out. */
     static final int SWELL = 8;
     private static final int EMERGING = 16;
 
@@ -46,7 +46,7 @@ public class InvasionRift extends Entity {
 
     private int changedAt = -1000, spatAt = -1000;
     private boolean opened, opening;
-    /** Monstres encore dans le couloir : temps qui leur reste pour en sortir. */
+    /** Monsters still in the corridor: time they have left to get out of it. */
     private final Map<Mob, Integer> emerging = new HashMap<>();
 
     public InvasionRift(EntityType<? extends InvasionRift> type, Level level) {
@@ -65,12 +65,12 @@ public class InvasionRift extends Entity {
         return rift;
     }
 
-    /** S'ouvre, des qu'elle a fini de sortir du sol. */
+    /** Opens, as soon as it has finished coming out of the ground. */
     void open() {
         opening = true;
     }
 
-    /** Se referme jusqu'a la prochaine vague. */
+    /** Closes until the next wave. */
     void rest() {
         opening = false;
         if (state() == State.OPEN && emerging.isEmpty()) {
@@ -87,29 +87,31 @@ public class InvasionRift extends Entity {
         }
     }
 
-    /** Grande ouverte : un monstre peut sortir. */
+    /** Wide open: a monster can come out. */
     boolean ready() {
         return state() == State.OPEN && since(0) >= OPENING - 8;
     }
 
-    /** Elle se gonfle : quelque chose arrive. */
+    /** It swells: something is coming. */
     void swell() {
         entityData.set(SPITS, entityData.get(SPITS) + 1);
         level().playSound(null, this, kind().voice(), SoundSource.HOSTILE, 2, 0.5f);
     }
 
-    /** Place au fond du couloir ou ce monstre apparait ; devant la gueule si un mur est derriere elle. */
+    /**
+     * Spot at the back of the corridor where this monster appears; in front of the maw if there is a wall behind it.
+     */
     Vec3 birth(Mob mob) {
         final Vec3 deep = position().subtract(facing().scale(1.3)).add(0, 0.1, 0);
         return level().noCollision(mob, mob.getType().getDimensions().makeBoundingBox(deep)) ? deep : mouth();
     }
 
-    /** Il vient d'apparaitre au fond : elle le pousse dehors. */
+    /** It has just appeared at the back: the breach pushes it out. */
     void emerge(Mob mob) {
         emerging.put(mob, EMERGING);
     }
 
-    /** Devant elle, au sol. */
+    /** In front of it, on the ground. */
     public Vec3 mouth() {
         return position().add(facing().scale(1.2));
     }
@@ -126,7 +128,7 @@ public class InvasionRift extends Entity {
         return Attacker.values()[entityData.get(KIND)];
     }
 
-    /** Ticks depuis le dernier changement d'etat, ou depuis le dernier monstre. */
+    /** Ticks since the last state change, or since the last monster. */
     public float since(float partial) {
         return tickCount - changedAt + partial;
     }
@@ -153,7 +155,7 @@ public class InvasionRift extends Entity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        // recu avec l'entite : elle est deja dans cet etat depuis un moment
+        // received with the entity: it has already been in this state for a while
         final boolean fresh = tickCount > 1;
         if (STATE.equals(key)) {
             changedAt = fresh ? tickCount : -1000;
@@ -201,7 +203,7 @@ public class InvasionRift extends Entity {
         }
     }
 
-    // --- chez le client : terre qui saute, lueurs qui s'echappent ----------------------------------------------------------
+    // --- on the client: earth flying, glows escaping ----------------------------------------------------------
 
     private void alive(State state) {
         if (state != State.GONE) {
@@ -238,7 +240,7 @@ public class InvasionRift extends Entity {
         }
     }
 
-    /** Morceaux du sol qui est vraiment la. */
+    /** Pieces of the ground that is really there. */
     private void earth(int count, double speed) {
         final Vec3 way = facing();
         for (int i = 0; i < count; i++) {

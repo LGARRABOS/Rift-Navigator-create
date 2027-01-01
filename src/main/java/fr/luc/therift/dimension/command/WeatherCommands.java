@@ -14,7 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/** Debug du temps de The Rift : {@code /rift storm start|stop|status}, {@code /rift strike}, {@code /rift pulse [dark|skip]}. */
+/**
+ * Debug of The Rift's weather: {@code /rift storm start|stop|status}, {@code /rift strike}, {@code /rift pulse [dark|skip]}.
+ */
 final class WeatherCommands {
     private WeatherCommands() {
     }

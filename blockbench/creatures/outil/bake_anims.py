@@ -1,11 +1,11 @@
-"""Met dans les .bbmodel les animations que le jeu calcule par formules (client/CreatureAnimations.java), en images
-clés lisibles dans l'onglet Animate de Blockbench, au même format que les fichiers de Thibaud (abyss_prowler,
-bark_golem) : repère de Blockbench 5, rotations X et Y de signe opposé au jeu, positions X et Y aussi.
+"""Puts into the .bbmodel files the animations the game computes with formulas (client/CreatureAnimations.java), as keyframes
+readable in Blockbench's Animate tab, in the same format as Thibaud's files (abyss_prowler,
+bark_golem): Blockbench 5 frame, X and Y rotations of opposite sign to the game, X and Y positions too.
 
-    python3 bake_anims.py <dossier blockbench/creatures> [créature ...]   (sans nom : toutes celles de CLIPS)
+    python3 bake_anims.py <folder blockbench/creatures> [creature ...]   (without a name: all those of CLIPS)
 
-Le modèle n'est pas touché : seules les animations du nom choisi sont ajoutées ou remplacées (les autres restent).
-Ce qui dépend du jeu en direct (regard, virage, vitesse de marche, état) ne peut pas aller dans un clip : voir NOTES.
+The model is not touched: only the animations of the chosen name are added or replaced (the others stay).
+What depends on the live game (look, turn, walking speed, state) cannot go into a clip: see NOTES.
 """
 import json
 import math
@@ -18,9 +18,9 @@ PI = math.pi
 
 
 class Pose:
-    """Même calcul que CreatureModel.Pose : rotations en radians et déplacements en pixels, repère du jeu.
-    Les vitesses de wave(), spin() et cs() sont arrondies à un nombre entier de cycles sur la durée du clip, pour qu'une
-    boucle se referme (écart noté dans NOTES quand il dépasse 5 %)."""
+    """Same computation as CreatureModel.Pose: rotations in radians and movements in pixels, the game's frame.
+    The speeds of wave(), spin() and cs() are rounded to a whole number of cycles over the clip's duration, so that a
+    loop closes (difference noted in NOTES when it exceeds 5%)."""
 
     def __init__(self, t=0.0, length=None, step_rate=0.0, stride=0.0, attack=0.0):
         self.age, self.length = t, length
@@ -29,7 +29,7 @@ class Pose:
         self.r, self.p, self.s, self.speeds = {}, {}, {}, []
 
     def snap(self, speed, per_tick=1.0):
-        """Vitesse en radians par tick (per_tick : radians de la fonction par tick du clip)."""
+        """Speed in radians per tick (per_tick: radians of the function per tick of the clip)."""
         self.speeds.append(abs(speed * per_tick))
         if not self.length or speed == 0:
             return speed
@@ -44,7 +44,7 @@ class Pose:
         return self.age * self.snap(speed)
 
     def cs(self, f, phase=0.0, fn=None):
-        """cos(step * f - phase) des pattes : step avance de step_rate par tick dans un clip de marche."""
+        """cos(step * f - phase) of the legs: step advances by step_rate per tick in a walking clip."""
         fn = fn or C
         if self.step_rate == 0:
             return fn(self.step * f - phase)
@@ -79,9 +79,9 @@ def hit(p):
     return S(p.attack * PI)
 
 
-# ------------------------------------------------------------------ formules du jeu, recopiées de CreatureAnimations
-# Chaque créature est coupée en clips : « idle » (au repos, regard et virage exclus), « walk » (seulement ce que la
-# marche ajoute, à jouer par-dessus idle selon la vitesse), « attack » (seulement le coup), etc.
+# ------------------------------------------------------------------ the game's formulas, copied from CreatureAnimations
+# Each creature is cut into clips: "idle" (at rest, look and turn excluded), "walk" (only what
+# walking adds, to be played on top of idle depending on the speed), "attack" (only the blow), etc.
 
 def whale(p):
     p.move("body", 0, p.wave(0.04, 0) * 1.5, 0)
@@ -91,7 +91,7 @@ def whale(p):
     p.rot("tail", p.wave(0.05, 0.5) * 0.12, 0, 0)
     p.rot("tail_mid", p.wave(0.05, 0) * 0.16, 0, 0)
     p.rot("fluke", p.wave(0.05, -0.6) * 0.25, 0, 0)
-    p.rot("jaw", max(0, S(p.age * 2 * PI / p.length) - 0.8), 0, 0)   # 0,013 en jeu : un cycle par boucle ici
+    p.rot("jaw", max(0, S(p.age * 2 * PI / p.length) - 0.8), 0, 0)   # 0.013 in game: one cycle per loop here
     p.rot("tree", p.wave(0.04, 0.6) * 0.03, 0, p.wave(0.05, 0) * 0.025)
     p.rot("lantern", p.wave(0.05, -0.8) * 0.12, 0, p.wave(0.06, 0) * 0.1)
 
@@ -217,7 +217,7 @@ def bramble_idle(p):
 
 
 def bramble_buried(depth):
-    """Ronce enfoncée de depth (0 : sortie, 1 : sous terre), vrilles refermées."""
+    """Bramble sunk by depth (0: out, 1: underground), tendrils folded."""
     def f(p):
         d = depth(p) if callable(depth) else depth
         for part in ("base", "stalk"):
@@ -338,17 +338,17 @@ def shade_attack(p):
 
 
 # ------------------------------------------------------------------ clips
-# (nom, durée en ticks ou None = choisie pour refermer la boucle, boucle, fonction, mode)
-# mode : "idle" (âge), "walk" (pas : un cycle de jambes = WALK_TICKS, stride 1), "attack" (attack 0 -> 1 en
-# ATTACK_TICKS), "once" (âge depuis le début de l'état)
+# (name, duration in ticks or None = chosen to close the loop, loop, function, mode)
+# mode: "idle" (age), "walk" (step: one leg cycle = WALK_TICKS, stride 1), "attack" (attack 0 -> 1 in
+# ATTACK_TICKS), "once" (age since the start of the state)
 WALK_TICKS = 20
-ATTACK_TICKS = 6     # balancement de coup des créatures de Minecraft : attackTime monte de 0 à 1 en 6 ticks
+ATTACK_TICKS = 6     # blow swing of Minecraft's creatures: attackTime rises from 0 to 1 in 6 ticks
 
 
 
-# ------------------------------------------------------------------ Ermites et petites créatures du donjon des récifs
-# (client/ReefDungeonClient.java). Chaque action du boss est un clip joué une fois, temps = ticks depuis le début de
-# l'action ; « idle » (antennes, souffle, pinces) se joue en dessous. Les clips d'action ne contiennent que l'action.
+# ------------------------------------------------------------------ Hermits and small creatures of the reef dungeon
+# (client/ReefDungeonClient.java). Each action of the boss is a clip played once, time = ticks since the start of
+# the action; "idle" (antennae, breathing, claws) plays underneath. Action clips contain only the action.
 
 def ease(time, start, ticks):
     t = clamp((time - start) / ticks, 0, 1)
@@ -394,13 +394,13 @@ class Hermit:
         p.move("shell", 0, b * 0.4, 0)
 
     def rest(self, p):
-        """Pinces au repos : seulement sans action (IDLE, RETURN)."""
+        """Claws at rest: only without an action (IDLE, RETURN)."""
         b = p.wave(0.07, 0)
         self.claw(p, 1, b * 0.04, 0, 0.08 + b * 0.06)
         self.claw(p, -1, -b * 0.04, 0, 0.08 - b * 0.06)
 
     def waddle(self, p):
-        """Coquille qui balance et petits sauts : un balancement par clip, donc deux sauts."""
+        """Swinging shell and small hops: one swing per clip, so two hops."""
         p.rot("shell", 0, 0, p.cs(0.55, 0, S) * 0.05)
         p.move("root", 0, -abs(S(p.step * 0.55)) * 1.2, 0)
 
@@ -498,7 +498,7 @@ class Hermit:
                 for side in (1, -1):
                     self.claw(p, side, 0.5 * up, -0.9 * up, 0.4 * up)
             if speed:
-                p.speeds.append(speed)   # pattes rapides : assez d'images clés
+                p.speeds.append(speed)   # fast legs: enough keyframes
             self.legs(p, age * speed, legs, fold)
         return fn
 
@@ -510,7 +510,7 @@ DEEP_ACTIONS = {"vice": 52, "ink": 46, "surge": 90, "swell": 110, "bubbles": 60,
 
 def hermit_clips(deep, bare=False):
     h = Hermit(deep)
-    acts = dict(HERMIT_ACTIONS, **DEEP_ACTIONS)   # toutes les actions partout : le jeu choisit, un clip ne manque jamais
+    acts = dict(HERMIT_ACTIONS, **DEEP_ACTIONS)   # all actions everywhere: the game chooses, a clip is never missing
     out = [("idle", None, "loop", h.idle, 0), ("rest", None, "loop", h.rest, 0),
            ("walk", WALK_TICKS, "loop", h.walk, 2 * PI / 0.8 / WALK_TICKS),
            ("waddle", WALK_TICKS, "loop", h.waddle, 2 * PI / 0.55 / WALK_TICKS)]
@@ -530,7 +530,7 @@ def crab_walk(p):
         for i in range(3):
             q = i * 2.1 + (0 if side > 0 else PI)
             p.rot(f"l{side * (10 + i)}", 0, side * p.cs(1.6, -q, S) * 0.4, side * max(0, p.cs(1.6, -q)) * 0.4)
-    p.move("body", 0, -abs(S(p.step * 0.8)), 0)   # même période que les pattes : pas d'arrondi
+    p.move("body", 0, -abs(S(p.step * 0.8)), 0)   # same period as the legs: no rounding
 
 
 def crab_attack(p):
@@ -624,7 +624,7 @@ NOTES = {
 def bake_clip(model, creature, clip):
     name, ticks, loop, fn, step_rate = clip
     mode = name if name in ("walk", "attack") and step_rate is not None else "idle"
-    if ticks is None:   # durée qui referme au mieux toutes les ondes
+    if ticks is None:   # duration that best closes all the waves
         probe = Pose(0.0)
         fn(probe)
         speeds = [s for s in probe.speeds if s > 0]
@@ -633,7 +633,7 @@ def bake_clip(model, creature, clip):
             err = max((abs(max(1, round(s * L / (2 * PI))) * 2 * PI / L - s) / s for s in speeds), default=0)
             if best is None or err < best[0] - 1e-9:
                 best = (err, L)
-            if err < 0.005:   # la plus courte boucle à moins de 0,5 % des vitesses du jeu
+            if err < 0.005:   # the shortest loop within 0.5% of the game's speeds
                 break
         ticks = best[1]
         if best[0] > 0.05:
@@ -651,16 +651,16 @@ def bake_clip(model, creature, clip):
         fn(p)
         return p
     keys = 64 if loop == "loop" and ticks > 40 else max(8, ticks)
-    probe = at(0.0)   # au moins 12 images clés par oscillation la plus rapide, sinon le clip perd des battements
+    probe = at(0.0)   # at least 12 keyframes per fastest oscillation, otherwise the clip loses beats
     fastest = max(probe.speeds, default=0)
     keys = max(keys, math.ceil(12 * ticks * fastest / (2 * PI)))
     return bake(model, creature, name, ticks, loop, at, keys)
 
 
-# ------------------------------------------------------------------ écriture
+# ------------------------------------------------------------------ writing
 
 def to_bb(pose, bone):
-    """Repère du jeu -> valeurs Blockbench 5 (même conversion inverse que tools/make_guardian.py, convert_axes)."""
+    """The game's frame -> Blockbench 5 values (same reverse conversion as tools/make_guardian.py, convert_axes)."""
     out = {}
     if bone in pose.r:
         x, y, z = pose.r[bone]
@@ -683,16 +683,17 @@ def keyframe(channel, t, v, interp="catmullrom"):
             "uuid": str(uuid.uuid4()), "time": t, "color": -1, "interpolation": interp}
 
 
-# Clips en rampe droite (sortie, retour, ouverture) : interpolation linéaire, sinon catmullrom les arrondit aux bouts.
+# Straight ramp clips (coming out, going back, opening): linear interpolation, otherwise catmullrom rounds them at the
+# ends.
 LINEAR = {"emerge", "retreat", "aim"}
 
 
 def bake(model, creature, name, ticks, loop, fn, keys=64):
     groups = {}
     for g in model["groups"]:
-        groups.setdefault(g["name"], g["uuid"])      # nom en double (crêtes, cristaux) : le premier, comme le jeu
+        groups.setdefault(g["name"], g["uuid"])      # duplicate name (crests, crystals): the first one, like the game
     length = round(ticks / 20, 2)
-    while True:   # assez d'images clés pour qu'aucune rotation ne saute plus de 30° de l'une à la suivante
+    while True:   # enough keyframes so that no rotation jumps more than 30° from one to the next
         times = sorted({round(length * i / keys, 2) for i in range(keys + 1)})
         poses = [(t, fn(t * 20)) for t in times]
         jump = max((abs(a - b) for (_, p), (_, q) in zip(poses, poses[1:]) for n in p.r

@@ -1,4 +1,4 @@
-"""Liquides et calme dans les recifs et le temple, tuyaux de Create, temps des enigmes de l'arene. usage: t71.py cx cz"""
+"""Liquids and calm in the reefs and the temple, Create's pipes, time of the arena's puzzles. usage: t71.py cx cz"""
 import sys,time,re
 from t4lib import R,ok
 r=R(25575); CX,CZ=sys.argv[1:3]; E='execute in therift:rift run '

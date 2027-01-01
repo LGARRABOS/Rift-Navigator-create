@@ -19,12 +19,12 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 /**
- * Boussole de faille : elle pointe vers la prochaine etape de celui qui la porte ({@link Guide}). Donnee par la malle du refuge
- * ({@code village/CastawayTrunk}), qui en rend une a qui a perdu la sienne. Un clic droit dit ou elle mene et a quelle distance.
+ * Rift compass: it points to the next step of whoever carries it ({@link Guide}). Given by the trunk of the refuge ({@code
+ * village/CastawayTrunk}), which gives another to anyone who has lost theirs. A right click says where it leads and how far.
  */
 public final class RiftCompassItem extends Item {
     private static final int PERIOD = 20;
-    /** Plus pres, a plat : on y est (les salles d'un donjon s'etendent autour de son entree). */
+    /** Nearer, flat distance: one is there (the rooms of a dungeon spread around its entrance). */
     private static final int HERE = 24;
 
     public RiftCompassItem(Properties properties) {
@@ -40,7 +40,7 @@ public final class RiftCompassItem extends Item {
 
     private static void aim(ItemStack stack, ServerPlayer player) {
         final CompassGoal goal = Guide.next(player);
-        // le composant ne change qu'avec l'etape : rien a renvoyer au client le reste du temps
+        // the component changes only with the step: nothing to send the client again the rest of the time
         if (goal == null) {
             stack.remove(ItemContent.COMPASS_GOAL);
         } else if (!goal.equals(stack.get(ItemContent.COMPASS_GOAL))) {

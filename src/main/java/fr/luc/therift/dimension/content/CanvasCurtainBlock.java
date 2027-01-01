@@ -17,7 +17,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Rideau : empile, il ne fait qu'une piece (tringle en haut, ourlet en bas). Le clic droit ouvre ou ferme toute la colonne ; on le traverse. */
+/**
+ * Curtain: stacked, it makes a single piece (rod at the top, hem at the bottom). Right click opens or closes the whole column; you can walk
+ * through it.
+ */
 public class CanvasCurtainBlock extends FurnitureBlock {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final BooleanProperty TOP = BooleanProperty.create("top");
@@ -34,7 +37,7 @@ public class CanvasCurtainBlock extends FurnitureBlock {
         builder.add(OPEN, TOP, FOOT);
     }
 
-    /** Sous ou sur un autre rideau, il en prend le sens et l'ouverture. */
+    /** Below or above another curtain, it takes its direction and opening. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         final BlockGetter level = context.getLevel();

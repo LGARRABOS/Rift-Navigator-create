@@ -1,6 +1,6 @@
 package fr.luc.therift.dimension.client;
 import com.mojang.blaze3d.vertex.VertexConsumer;import net.minecraft.client.renderer.*;import net.minecraft.world.phys.Vec3;import java.io.*;import java.util.*;
-/** Lit des lignes « fichier largeur hauteur couleur nx ny nz graine ouverture fermeture annonce secondes ex ey ez » et ecrit les sommets du vrai RiftMesh. */
+/** Reads lines "file width height colour nx ny nz seed opening closing preview seconds ex ey ez" and writes the vertices of the real RiftMesh. */
 public class Dump{static final class V implements VertexConsumer{final String n;final List<float[]> v=new ArrayList<>();V(String n){this.n=n;}
  public VertexConsumer addVertex(float x,float y,float z){v.add(new float[]{x,y,z,0,0,1,1,1,1});return this;}public VertexConsumer setColor(int r,int g,int b,int a){float[] q=v.get(v.size()-1);q[5]=r/255f;q[6]=g/255f;q[7]=b/255f;q[8]=a/255f;return this;}
  public VertexConsumer setUv(float u,float w){float[] q=v.get(v.size()-1);q[3]=u;q[4]=w;return this;}public VertexConsumer setUv1(int a,int b){return this;}public VertexConsumer setUv2(int a,int b){return this;}public VertexConsumer setNormal(float a,float b,float c){return this;}}

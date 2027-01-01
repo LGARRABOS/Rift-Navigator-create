@@ -1,19 +1,19 @@
-// Genere l'ile de crash de la Dechirure (jalon 6a) : node tools/make_island.js [--dump fichier.json]
+// Generates the crash island of The Rift (milestone 6a): node tools/make_island.js [--dump file.json]
 //
-// Ecrit src/main/resources/data/therift/structure/crash_island/tile_<i>_<j>.nbt : l'ile est decoupee en
-// tuiles de 64 x 64 colonnes (TILE, identique a world/CrashIsland.java), toute la hauteur dans chaque tuile.
-// L'air n'est pas enregistre : on pose l'ile dans le vide.
+// Writes src/main/resources/data/therift/structure/crash_island/tile_<i>_<j>.nbt: the island is cut into
+// tiles of 64 x 64 columns (TILE, same as in world/CrashIsland.java), the whole height in each tile.
+// Air is not saved: the island is placed in the void.
 //
-// C'est une BASE : Luc la retouche en jeu (/rift island place, puis /rift island export), et les tuiles exportees
-// remplacent celles-ci. Ne pas relancer ce script apres une retouche, il ecraserait le travail fait en jeu.
+// It is a BASE: Luc retouches it in game (/rift island place, then /rift island export), and the exported tiles
+// replace these. Do not run this script again after a touch-up, it would erase the work done in game.
 //
-// Disposition (x vers l'est, z vers le sud, coordonnees locales) :
-// - aire d'ecrasement : 128 x 128 centree en AREA, cuvette d'herbe a peine creusee (2 blocs), sans arbre ;
-// - collines tout autour (jusqu'a ~28 blocs), pic au nord-ouest, col bas a l'est vers le village ;
-// - etang au nord du col, ruisseau vers le bord nord et cascade dans le vide ;
-// - village abandonne sur un plateau, a 288 blocs du centre de l'aire (VILLAGE), decrit dans tools/village ;
-// - dessous en cone avec stalactites, pierre de faille, minerais de The Rift (cristal de braise, fer, cuivre, zinc, or, redstone, lapis, faille riche).
-// Reperes : blocs de structure en mode DATA (metadata therift:...), lus par le jeu lors du placement.
+// Layout (x to the east, z to the south, local coordinates):
+// - crash area: 128 x 128 centred on AREA, barely sunken grass basin (2 blocks), without trees;
+// - hills all around (up to ~28 blocks), peak to the north-west, low pass to the east towards the village;
+// - pond north of the pass, stream to the northern edge and cascade into the void;
+// - abandoned village on a plateau, 288 blocks from the centre of the area (VILLAGE), described in tools/village;
+// - cone-shaped underside with stalactites, riftstone, ores of The Rift (ember crystal, iron, copper, zinc, gold, redstone, lapis, rich rift).
+// Markers: structure blocks in DATA mode (metadata therift:...), read by the game when placing.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -21,17 +21,17 @@ const zlib = require('zlib');
 
 const OUT = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift', 'structure', 'crash_island');
 const TILE = 64;
-// Ile agrandie le 20 decembre 2026 (demande de Luc) : cotes doubles (surface x 4), village deux fois plus loin.
-// L'aire (128 x 128) et la colonie gardent leur taille ; K multiplie les distances du relief autour de l'aire.
+// Island enlarged on 20 December 2026 (asked by Luc): sides doubled (surface x 4), village twice as far.
+// The area (128 x 128) and the colony keep their size; K multiplies the distances of the relief around the area.
 const K = 2;
-const SX = 832, SY = 216, SZ = 768, SV = 176;   // SV : plafond du village et des cotes d'origine ; le temple monte plus haut
-const BASE = 96;                       // niveau du fond de l'aire (y local)
+const SX = 832, SY = 216, SZ = 768, SV = 176;   // SV: ceiling of the village and of the original coasts; the temple rises higher
+const BASE = 96;                       // level of the bottom of the area (local y)
 const AREA = { x: 400, z: 384, half: 64 };
 const VILLAGE = { x: AREA.x + 144 * K, z: AREA.z, y: BASE + 8 };
 const POND = { x: AREA.x + 82 * K, z: AREA.z - 44 * K, r: 11 };
 const SEED = 0x5eed1e;
 
-// --- NBT minimal (big-endian, gzip) ---
+// --- minimal NBT (big-endian, gzip) ---
 const str = (v) => { const b = Buffer.from(v, 'utf8'); const h = Buffer.alloc(2); h.writeUInt16BE(b.length); return Buffer.concat([h, b]); };
 const int = (v) => { const b = Buffer.alloc(4); b.writeInt32BE(v); return b; };
 const tag = (t, name, payload) => Buffer.concat([Buffer.from([t]), str(name), payload]);
@@ -39,7 +39,7 @@ const compound = (items) => Buffer.concat([...items.map(([t, n, p]) => tag(t, n,
 const list = (type, payloads) => Buffer.concat([Buffer.from([type]), int(payloads.length), ...payloads]);
 const INT = 3, STR = 8, LIST = 9, COMP = 10;
 
-// --- hasard et bruit ---
+// --- randomness and noise ---
 function rng(seed) {
     let a = seed >>> 0;
     return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -58,11 +58,11 @@ function fbm(x, z, s, oct = 4) { let t = 0, amp = 1, f = 1, n = 0; for (let i = 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-// --- monde de blocs ---
-// Blocs dans un tableau plat (etat + 1, 0 = air) : une Map ne tient pas les ~20 millions de blocs de l'ile.
+// --- world of blocks ---
+// Blocks in a flat array (state + 1, 0 = air): a Map cannot hold the ~20 million blocks of the island.
 class World {
     constructor() { this.palette = []; this.index = new Map(); this.cells = new Uint16Array(SX * SY * SZ); this.nbt = new Map(); this.count = 0; }
-    // parcourt les blocs non vides : fn(k, etat)
+    // goes through the non-empty blocks: fn(k, state)
     each(fn) { const c = this.cells; for (let k = 0; k < c.length; k++) if (c[k]) fn(k, c[k] - 1); }
     setState(k, s) { this.cells[k] = s + 1; }
     key(x, y, z) { return (y * SZ + z) * SX + x; }
@@ -73,7 +73,7 @@ class World {
         return this.index.get(key);
     }
     put(x, y, z, name, props = {}, nbt = null) {
-        if (name.startsWith('!')) name = name.slice(1);                    // '!' : bloc vanilla garde tel quel
+        if (name.startsWith('!')) name = name.slice(1);                    // '!': vanilla block kept as is
         else if (RIFT_BLOCKS[name]) {
             name = RIFT_BLOCKS[name];
             if (name === 'therift:rift_grass_block' || name === 'therift:rift_dirt') props = {};
@@ -91,8 +91,8 @@ class World {
     }
     air(x, y, z) { this.put(x, y, z, 'minecraft:air'); }
 }
-// Blocs de la Dechirure : le village et le terrain sont decrits avec des noms vanilla (plus lisibles),
-// remplaces ici par les blocs du mod. Prefixer un nom par '!' pour garder le bloc vanilla (terre des cultures).
+// Blocks of The Rift: the village and the terrain are described with vanilla names (more readable),
+// replaced here by the mod's blocks. Prefix a name with '!' to keep the vanilla block (soil of the crops).
 const RIFT_BLOCKS = {
     'minecraft:grass_block': 'therift:rift_grass_block',
     'minecraft:dirt': 'therift:rift_dirt', 'minecraft:coarse_dirt': 'therift:rift_dirt',
@@ -116,7 +116,7 @@ const W = new World();
 const WL = { waterlogged: false };
 
 // --- terrain ---
-// Masque de l'ile : union de deux ellipses (aire et village) deformees par le bruit. f > 0 : dans l'ile.
+// Mask of the island: union of two ellipses (area and village) distorted by noise. f > 0: in the island.
 function islandField(x, z) {
     const n = (fbm(x / 70, z / 70, 11) - 0.5) * 0.5 + (fbm(x / 24, z / 24, 13) - 0.5) * 0.12;
     const a = 1 - ((x - AREA.x) / (176 * K)) ** 2 - ((z - AREA.z) / (168 * K)) ** 2;
@@ -124,42 +124,42 @@ function islandField(x, z) {
     const bridge = 1 - ((x - AREA.x - 76 * K) / (60 * K)) ** 2 - ((z - AREA.z) / (46 * K)) ** 2;
     return Math.max(a, v, bridge * 0.8) + n;
 }
-// Distance "carree arrondie" au centre de l'aire (super-ellipse) : < 64 dans l'aire.
+// "Rounded square" distance to the centre of the area (superellipse): < 64 in the area.
 const areaDist = (x, z) => ((Math.abs(x - AREA.x) ** 4 + Math.abs(z - AREA.z) ** 4) ** 0.25);
 const villageDist = (x, z) => Math.hypot((x - VILLAGE.x) / 1.1, z - VILLAGE.z);
 
-const top = new Int16Array(SX * SZ).fill(-1);      // y du bloc de surface, -1 hors de l'ile
+const top = new Int16Array(SX * SZ).fill(-1);      // y of the surface block, -1 outside the island
 const bottom = new Int16Array(SX * SZ).fill(-1);
 const field = new Float32Array(SX * SZ);
 const col = (x, z) => z * SX + x;
 
 function surfaceHeight(x, z, f) {
     const d = areaDist(x, z);
-    // cuvette de l'aire : 0 au centre, +2 au bord, bruit tres doux
+    // basin of the area: 0 at the centre, +2 at the edge, very soft noise
     const bowl = 2 * (d / 64) ** 2 + (fbm(x / 18, z / 18, 3) - 0.5) * 1.2;
-    // collines : grandissent hors de l'aire, plus basses vers l'est (col vers le village)
+    // hills: they grow outside the area, lower to the east (pass towards the village)
     const out = smooth(64, 90, d);
     let hills = (fbm(x / 48, z / 48, 5) * 0.6 + fbm(x / 20, z / 20, 6) * 0.25 + fbm(x / 9, z / 9, 7) * 0.15) * 46 - 9;
-    const rx = (x - AREA.x) / K, rz = (z - AREA.z) / K;   // relief dessine pour l'ile d'origine, etire par K
+    const rx = (x - AREA.x) / K, rz = (z - AREA.z) / K;   // relief drawn for the original island, stretched by K
     const bump = (cx, cz, sx, sz, hgt) => hgt * Math.exp(-(((rx - cx) / sx) ** 2 + ((rz - cz) / sz) ** 2));
-    const peak = bump(-118, -110, 30, 26, 38)                                       // pic nord-ouest
-        + bump(-130, 70, 26, 34, 24)                                                // pic ouest
-        + bump(10, 128, 70, 16, 18)                                                 // crete au sud
-        + bump(60, -130, 50, 18, 16)                                                // crete nord-est
-        + bump(-20, -128, 30, 14, 12)                                               // colline nord
-        + bump(-60, -40, 22, 22, 14) + bump(-70, 40, 18, 26, 12)                    // collines entre l'aire et les pics
-        + bump(100, 60, 24, 16, 14) + bump(110, -70, 22, 18, 16)                    // collines de part et d'autre du couloir
-        + bump(-150, -10, 20, 40, 18);                                              // crete ouest
-    // le relief baisse dans le couloir vers le village (a l'est) ; col au milieu
+    const peak = bump(-118, -110, 30, 26, 38)                                       // north-west peak
+        + bump(-130, 70, 26, 34, 24)                                                // west peak
+        + bump(10, 128, 70, 16, 18)                                                 // ridge to the south
+        + bump(60, -130, 50, 18, 16)                                                // north-east ridge
+        + bump(-20, -128, 30, 14, 12)                                               // north hill
+        + bump(-60, -40, 22, 22, 14) + bump(-70, 40, 18, 26, 12)                    // hills between the area and the peaks
+        + bump(100, 60, 24, 16, 14) + bump(110, -70, 22, 18, 16)                    // hills on either side of the corridor
+        + bump(-150, -10, 20, 40, 18);                                              // west ridge
+    // the relief drops in the corridor towards the village (to the east); pass in the middle
     const east = smooth(26, 76, rx) * Math.exp(-((rz / 64) ** 2));
     const pass = Math.exp(-((rz / 22) ** 2)) * smooth(36, 66, rx);
     hills = Math.max(0, hills) * (1 - 0.75 * east) * (1 - 0.85 * pass) + peak;
     let h = BASE + 2 + bowl * (1 - out) + (hills + 1.5) * out;
-    // plateau du village, fondu dans le relief
+    // plateau of the village, blended into the relief
     const vp = 1 - smooth(64, 82, villageDist(x, z));
     h = h * (1 - vp) + (VILLAGE.y + (fbm(x / 10, z / 10, 9) - 0.5) * 0.8) * vp;
-    h += 7 * Math.exp(-(((x - VILLAGE.x - 40) / 11) ** 2 + ((z - VILLAGE.z + 34) / 11) ** 2)) * vp;   // butte du phare
-    // bord de l'ile : la surface s'arrondit vers le bas
+    h += 7 * Math.exp(-(((x - VILLAGE.x - 40) / 11) ** 2 + ((z - VILLAGE.z + 34) / 11) ** 2)) * vp;   // mound of the lighthouse
+    // edge of the island: the surface rounds downwards
     h -= (1 - smooth(0, 0.16, f)) * 7;
     return Math.round(h);
 }
@@ -168,7 +168,7 @@ for (let x = 0; x < SX; x++) for (let z = 0; z < SZ; z++) {
     const f = islandField(x, z);
     field[col(x, z)] = f;
     if (f <= 0) continue;
-    // l'aire doit etre entiere : jamais de trou dans le carre
+    // the area must be whole: never a hole in the square
     const t = surfaceHeight(x, z, f);
     let depth = 6 + 62 * clamp(f, 0, 1) ** 0.6 * (0.7 + fbm(x / 16, z / 16, 21) * 0.6);
     const spike = fbm(x / 5, z / 5, 23);
@@ -176,17 +176,17 @@ for (let x = 0; x < SX; x++) for (let z = 0; z < SZ; z++) {
     top[col(x, z)] = t;
     bottom[col(x, z)] = Math.max(1, Math.round(t - depth));
 }
-// garde-fou : aucun trou dans l'aire
+// safeguard: no hole in the area
 for (let x = AREA.x - AREA.half; x < AREA.x + AREA.half; x++) for (let z = AREA.z - AREA.half; z < AREA.z + AREA.half; z++)
     if (top[col(x, z)] < 0) throw new Error(`trou dans l'aire en ${x},${z}`);
 
-// etang et ruisseau vers le nord : on creuse, l'eau est a WATER_Y
+// pond and stream to the north: we dig, the water is at WATER_Y
 const WATER_Y = BASE + 3;
 const water = new Set();
 function carveWater(x, z, depth) {
     const c = col(x, z);
     if (top[c] < 0) return;
-    if (top[c] < WATER_Y) { top[c] = WATER_Y; }                       // berge relevee si le sol est bas
+    if (top[c] < WATER_Y) { top[c] = WATER_Y; }                       // bank raised if the ground is low
     for (let y = WATER_Y - depth + 1; y <= WATER_Y; y++) water.add(W.key(x, y, z));
     top[c] = WATER_Y - depth;
 }
@@ -195,7 +195,7 @@ for (let x = POND.x - POND.r - 4; x <= POND.x + POND.r + 4; x++) for (let z = PO
     if (r < POND.r) carveWater(x, z, r < POND.r - 3 ? 3 : 2);
     else if (r < POND.r + 3 && top[col(x, z)] >= 0) top[col(x, z)] = Math.max(Math.min(top[col(x, z)], WATER_Y + 2), WATER_Y + 1);
 }
-// ruisseau : serpente vers le nord jusqu'au vide (cascade)
+// stream: winds north to the void (cascade)
 {
     let x = POND.x, z = POND.z - POND.r + 1;
     while (z > 0) {
@@ -209,9 +209,9 @@ for (let x = POND.x - POND.r - 4; x <= POND.x + POND.r + 4; x++) for (let z = PO
     }
 }
 
-// --- remplissage des colonnes ---
+// --- filling of the columns ---
 const ORES = [
-    // minerais de The Rift (content/CrystalContent) ; le cristal de braise (combustible) tient la place du charbon
+    // ores of The Rift (content/CrystalContent); the ember crystal (fuel) takes the place of coal
     ['therift:ember_crystal_ore', 0.018], ['therift:rift_iron_ore', 0.012], ['therift:rift_copper_ore', 0.012],
     ['therift:rift_zinc_ore', 0.008], ['therift:rift_gold_ore', 0.003], ['therift:rift_redstone_ore', 0.004],
     ['therift:rift_lapis_ore', 0.002], ['therift:rich_rift_ore', 0.0015],
@@ -223,13 +223,13 @@ function stoneAt(x, y, z) {
     if (n > 0.56) return 'minecraft:tuff';
     return 'minecraft:stone';
 }
-// filons : petits amas plutot que des blocs isoles
+// veins: small clusters rather than isolated blocks
 for (let x = 0; x < SX; x++) for (let z = 0; z < SZ; z++) {
     const c = col(x, z); if (top[c] < 0) continue;
     for (let y = bottom[c]; y <= top[c]; y++) {
         const depthBelow = top[c] - y;
         let name;
-        const rocky = fbm(x / 9, z / 9, 61) > 0.64 && areaDist(x, z) > 70;     // affleurements hors de l'aire
+        const rocky = fbm(x / 9, z / 9, 61) > 0.64 && areaDist(x, z) > 70;     // outcrops outside the area
         if (depthBelow === 0) name = rocky ? pick(['minecraft:stone', 'minecraft:andesite', 'minecraft:mossy_cobblestone', 'therift:riftstone']) : 'minecraft:grass_block';
         else if (depthBelow < 4 && !rocky) name = 'minecraft:dirt';
         else name = stoneAt(x, y, z);
@@ -251,7 +251,7 @@ for (const [ore, p] of ORES) {
         }
     }
 }
-// eau : sable et argile au fond
+// water: sand and clay at the bottom
 for (const k of water) {
     const x = k % SX, z = Math.floor(k / SX) % SZ, y = Math.floor(k / (SX * SZ));
     W.put(x, y, z, 'minecraft:water', { level: 0 });
@@ -270,7 +270,7 @@ function tree(x, z, kind) {
     const log = kind === 'petrified' ? 'therift:petrified_log' : `therift:${kind}_log`;
     const leaves = kind === 'petrified' ? 'therift:crystal_leaves' : `therift:${kind}_leaves`;
     const lp = { distance: 1, persistent: true, waterlogged: false };
-    if (kind === 'petrified' || kind === 'dusk') {     // silhouette conique
+    if (kind === 'petrified' || kind === 'dusk') {     // conical outline
         const h = 7 + Math.floor(R() * 4);
         for (let y = 0; y < h; y++) W.put(x, y0 + y, z, log, { axis: 'y' });
         for (let y = 2; y <= h; y++) {
@@ -292,7 +292,7 @@ function tree(x, z, kind) {
         }
     }
 }
-// arbres : collines et bords, jamais dans l'aire (ni a 4 blocs de son bord), ni dans le village
+// trees: hills and edges, never in the area (nor within 4 blocks of its edge), nor in the village
 for (let x = 2; x < SX - 2; x++) for (let z = 2; z < SZ - 2; z++) {
     if (!isGrass(x, z)) continue;
     const d = areaDist(x, z);
@@ -306,7 +306,7 @@ for (let x = 2; x < SX - 2; x++) for (let z = 2; z < SZ - 2; z++) {
     const n = fbm(x / 30, z / 30, 73);
     tree(x, z, alt > 18 ? 'petrified' : n > 0.6 ? 'mist' : n < 0.36 ? 'dusk' : 'rift');
 }
-// herbes et fleurs (y compris dans l'aire : clairiere naturelle)
+// grasses and flowers (including in the area: natural clearing)
 const FLOWERS = [];
 for (let x = 0; x < SX; x++) for (let z = 0; z < SZ; z++) {
     if (!isGrass(x, z)) continue;
@@ -314,13 +314,13 @@ for (let x = 0; x < SX; x++) for (let z = 0; z < SZ; z++) {
     if (W.get(x, y, z)) continue;
     const meadow = fbm(x / 15, z / 15, 81);
     if (inArea(x, z) && fbm(x / 7, z / 7, 83) > 0.7) { W.put(x, y - 1, z, pick(['minecraft:coarse_dirt', 'minecraft:podzol', 'minecraft:grass_block']), {}); if (W.get(x, y - 1, z) === 'minecraft:podzol') W.put(x, y - 1, z, 'minecraft:podzol', { snowy: false }); if (W.get(x, y - 1, z) === 'minecraft:grass_block') W.put(x, y - 1, z, 'minecraft:grass_block', { snowy: false }); continue; }
-    // pas d'herbes ni de fleurs vanilla : elles exigent minecraft:dirt et sauteraient sur l'herbe de faille.
-    // A la place, des plaques de terre nue et quelques eclats de riftstone.
+    // no vanilla grasses or flowers: they require minecraft:dirt and would pop off rift grass.
+    // Instead, patches of bare dirt and a few shards of riftstone.
     if (chance(0.04 * meadow)) W.put(x, y - 1, z, 'minecraft:dirt');
     else if (!inArea(x, z) && chance(0.004)) W.put(x, y, z, 'therift:riftstone_slab', { type: 'bottom', ...WL });
 }
 
-// --- village en ruine ---
+// --- ruined village ---
 const markers = [];
 function marker(x, y, z, id) {
     markers.push({ id, x, y, z });
@@ -330,14 +330,14 @@ function marker(x, y, z, id) {
     ]));
 }
 function fixSlabs() {
-    // les dalles posees en gravats ont besoin de leurs proprietes
+    // slabs placed as rubble need their properties
     W.each((k, s) => {
         const [name, props] = W.palette[s];
         if (name.endsWith('_slab') && props.length === 0) W.setState(k, W.state(name, { type: 'bottom', ...WL }));
     });
 }
 
-// sentier de terre battue entre deux points (sur la surface)
+// beaten earth path between two points (on the surface)
 function trail(ax, az, bx, bz, width = 1) {
     const n = Math.ceil(Math.hypot(bx - ax, bz - az));
     for (let i = 0; i <= n; i++) {
@@ -354,15 +354,16 @@ function trail(ax, az, bx, bz, width = 1) {
     }
 }
 
-let forge;                                                             // forge de l'atelier, reliee au temple
-// ===== Village abandonne, sous la carcasse d'un dirigeable geant (tools/village) =====
-// Le chemin part du bord de l'aire et entre dans le village par la tranchee qu'a labouree le nez du dirigeable.
+let forge;                                                             // forge of the workshop, linked to the temple
+// ===== Abandoned village, under the carcass of a giant airship (tools/village) =====
+// The path starts at the edge of the area and enters the village through the trench ploughed by the nose of the
+// airship.
 {
     const V = VILLAGE, pts = [[AREA.x + AREA.half - 2, AREA.z + 6], [AREA.x + 100, AREA.z + 14], [AREA.x + 152, AREA.z + 2],
         [AREA.x + 205, AREA.z - 10], [V.x - 60, V.z]];
     for (let i = 0; i + 1 < pts.length; i++) trail(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 1);
     const { Grid } = require('./village/grid.js');
-    const X0 = V.x - 108, Z0 = V.z - 94, Y0 = V.y - 74, g = new Grid(252, SV - Y0, 190);   // memes reperes que kit.js
+    const X0 = V.x - 108, Z0 = V.z - 94, Y0 = V.y - 74, g = new Grid(252, SV - Y0, 190);   // same markers as kit.js
     const each = (fn) => { for (let y = 0; y < g.h; y++) for (let z = 0; z < g.d; z++) for (let x = 0; x < g.w; x++) fn(x, y, z); };
     each((x, y, z) => {
         const c = W.cells[W.key(x + X0, y + Y0, z + Z0)];
@@ -385,12 +386,12 @@ let forge;                                                             // forge 
     console.log('coffres :', k.chests.length);
 }
 
-// ===== Vallee du ruisseau (27 decembre 2026, demande de Luc) =====
-// Le lit etait creuse a la verticale dans les collines : on ouvre une vallee en pente douce autour de l'eau, on epaissit
-// le dessous la ou le lit perce l'ile et on replante. Fait apres coup, pour ne changer que les tuiles du ruisseau.
+// ===== Valley of the stream (27 December 2026, asked by Luc) =====
+// The bed was dug vertically into the hills: we open a gently sloping valley around the water, thicken
+// the underside where the bed pierces the island and replant. Done afterwards, to change only the tiles of the stream.
 {
     const RAYON = 48, x0 = POND.x - 80, x1 = Math.min(SX - 2, POND.x + 90), z0 = 1, z1 = POND.z + 60, BANK = WATER_Y + 1;
-    // le ruisseau commencait un bloc trop loin de l'etang : on les relie
+    // the stream started one block too far from the pond: we join them
     for (let z = POND.z - POND.r - 1; z < POND.z - 5; z++) for (let dx = -1; dx <= 1; dx++) {
         const x = POND.x + dx, c = col(x, z), k = W.key(x, WATER_Y, z); if (water.has(k)) continue;
         for (let y = WATER_Y + 1; y <= WATER_Y + 24; y++) W.air(x, y, z);
@@ -406,7 +407,7 @@ let forge;                                                             // forge 
         const c = col(x, z); h[c] = old[c];
         if (old[c] < 0 || isWet.has(c) || dist[c] > RAYON) continue;
         const d = dist[c] - 1.5 + (fbm(x / 9, z / 9, 95) - 0.5) * 5 * smooth(2, 6, dist[c]);
-        // hauteur du relief autour, sans les murs du lit ; plus la colline est haute, plus la vallee est large
+        // height of the surrounding relief, without the walls of the bed; the higher the hill, the wider the valley
         const w = clamp(Math.abs(old[c] - BANK) * 1.9, 7, RAYON - 4);
         h[c] = dist[c] < 2.3 ? BANK : BANK + (old[c] - BANK) * smooth(0, w, d);
         if (dist[c] >= 2.3) libre.push(c);
@@ -419,7 +420,7 @@ let forge;                                                             // forge 
     for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
         const c = col(x, z); if (old[c] < 0 || dist[c] > RAYON) continue;
         const t = isWet.has(c) ? old[c] : Math.round(h[c]), a = old[c];
-        // epaisseur sous le lit
+        // thickness under the bed
         const need = t - 7 - Math.round(fbm(x / 6, z / 6, 96) * 9);
         if (bottom[c] > need && dist[c] < 14) { for (let y = Math.max(1, need); y < Math.min(bottom[c], t); y++) if (!W.get(x, y, z)) W.put(x, y, z, stoneAt(x, y, z)); bottom[c] = Math.max(1, need); }
         if (isWet.has(c)) { if (!W.get(x, t, z)) W.put(x, t, z, 'therift:riftstone'); continue; }
@@ -434,7 +435,7 @@ let forge;                                                             // forge 
         W.put(x, t, z, rive ? pick(['therift:rift_dirt', 'therift:mossy_riftstone', 'therift:rift_dirt']) : rocky ? pick(['minecraft:stone', 'minecraft:stone', 'therift:riftstone', 'therift:mossy_riftstone']) : 'therift:rift_grass_block', !rive && !rocky ? { snowy: false } : {});
         top[c] = t;
     }
-    // feuilles restees sans tronc, puis quelques arbres sur les nouvelles pentes
+    // leaves left without a trunk, then a few trees on the new slopes
     const tronc = new Set();
     for (let x = x0 - 6; x <= Math.min(SX - 1, x1 + 6); x++) for (let z = 0; z <= z1 + 6; z++) if (top[col(x, z)] >= 0 && /_log$/.test(W.get(x, top[col(x, z)] + 1, z) || '')) tronc.add(col(x, z));
     for (const c of mod) for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) {
@@ -449,7 +450,7 @@ let forge;                                                             // forge 
         if (near) continue;
         const n = fbm(x / 30, z / 30, 73); tree(x, z, top[c] - BASE > 18 ? 'petrified' : n > 0.6 ? 'mist' : n < 0.36 ? 'dusk' : 'rift'); tronc.add(c);
     }
-    // brins de feuillage restes seuls en l'air
+    // bits of foliage left alone in the air
     for (let pass = 0; pass < 2; pass++) for (let x = x0 - 8; x <= Math.min(SX - 2, x1 + 8); x++) for (let z = 1; z <= z1 + 8; z++) for (let y = BASE; y < SY - 1; y++) {
         if (!/_leaves$/.test(W.get(x, y, z) || '')) continue;
         const vu = new Set([W.key(x, y, z)]), file = [[x, y, z]];
@@ -462,10 +463,10 @@ let forge;                                                             // forge 
     console.log('vallee du ruisseau :', mod.size, 'colonnes');
 }
 
-// repere du centre de l'aire (sur le sol : le vaisseau se pose dessus)
+// marker of the centre of the area (on the ground: the ship rests on it)
 marker(AREA.x, surfaceY(AREA.x, AREA.z), AREA.z, 'therift:landing_center');
 
-// --- finitions : dalles, barrieres reliees ---
+// --- finishing: slabs, connected fences ---
 fixSlabs();
 {
     const solid = (n) => n && !/(air|_slab|_stairs|fence|lantern|grass|flower|poppy|dandelion|cornflower|daisy|bluet|allium|cobweb|carpet|ladder|campfire|water|bed|trapdoor|leaves|pane|structure_block)/.test(n);
@@ -479,9 +480,9 @@ fixSlabs();
     });
 }
 
-// ===== Temple cache dans la montagne du nord-ouest (tools/temple, demande de Luc du 27 decembre 2026) =====
-// Pose en dernier : il recouvre la montagne et trace la voie des braseros jusqu'au village. Ecrit aussi, pour le jeu,
-// data/therift/temple : layout.json (salles, portes, feux...), interior.bits.gz (cases vides). Ensuite, tools/temple_update.js prepare la mise a jour des mondes deja generes.
+// ===== Temple hidden in the north-west mountain (tools/temple, asked by Luc on 27 December 2026) =====
+// Placed last: it covers the mountain and traces the path of the braziers to the village. Also writes, for the game,
+// data/therift/temple: layout.json (rooms, doors, fires...), interior.bits.gz (empty cells). Then tools/temple_update.js prepares the update of worlds already generated.
 {
     const loot = (id, table) => compound([[STR, 'id', str('minecraft:' + id)], [STR, 'LootTable', str('therift:chests/crash_island/' + table)]]);
     const { plan, m } = require('./temple/index.js')({ SX, SY, SZ, nom: (x, y, z) => W.get(x, y, z),
@@ -504,8 +505,9 @@ fixSlabs();
     console.log('temple : interieur', gz('interior.bits.gz', bits), ', boite', plan.box.join(' '));
 }
 
-// ===== Petite ville en ruine autour du dirigeable (29 decembre 2026, choix de Luc ; tools/village/quartiers.js) =====
-// Tout a la fin, sur l'ile finie : seules les cases qu'elle change sont recopiees. Ecrit data/therift/village/quarters.json pour les invasions.
+// ===== Small ruined town around the airship (29 December 2026, Luc's choice; tools/village/quartiers.js) =====
+// At the very end, on the finished island: only the cells it changes are copied back. Writes data/therift/village/quarters.json for the
+// invasions.
 {
     const { Grid } = require('./village/grid.js'), O = [540, 60, 270], g = new Grid(292, 130, 220);
     for (let y = 0; y < g.h; y++) for (let z = 0; z < g.d; z++) for (let x = 0; x < g.w; x++) {
@@ -517,36 +519,36 @@ fixSlabs();
         const i = g.i(x, y, z); if (g.c[i] === avant[i]) continue; n++;
         const b = g.name(x, y, z); if (b) W.put(x + O[0], y + O[1], z + O[2], '!' + b, g.props(x, y, z), g.nbt.get(i) || null); else W.air(x + O[0], y + O[1], z + O[2]);
     }
-    // le site de coupe attend son service (du bois) : sans lui, il ne doit pas etre attaque
+    // the lumber site waits for its service (wood): without it, it must not be attacked
     const ATTENTE = [], quarters = carte.liste.filter((q) => !ATTENTE.includes(q.id)).map((q) => ({ id: q.id, service: q.service, box: [...mv(q.box.slice(0, 3)), ...mv(q.box.slice(3))], mask: q.mask, heart: mv(q.heart), useful: q.useful.map(mv), arrivals: q.arrivals.map(mv), gates: q.gates.map(mv), stronghold: { box: [...mv(q.stronghold.box.slice(0, 3)), ...mv(q.stronghold.box.slice(3))], graft: mv(q.stronghold.graft), door: mv(q.stronghold.door) } }));
-    // former_gates : bornes des anciens traces, que le jeu retire des mondes deja explores
+    // former_gates: posts of the old outlines, which the game removes from worlds already explored
     const DIR = path.join(__dirname, '..', 'src', 'main', 'resources', 'data', 'therift', 'village');
     fs.mkdirSync(DIR, { recursive: true });
     fs.writeFileSync(path.join(DIR, 'quarters.json'), JSON.stringify({ proof: { pos: mv(carte.preuve.p), block: carte.preuve.b }, former_gates: require('./village/bornes_avant.json').filter((p) => !quarters.some((q) => q.gates.some((g) => g.join() === p.join()))), quarters }, null, 1).replace(/\[\s+(-?\d+(?:,\s+-?\d+)*)\s+\]/g, (m, l) => '[' + l.replace(/\s+/g, ' ') + ']') + '\n');
     console.log('ville :', maisons.length, 'maisons,', n, 'cases, bloc temoin', mv(carte.preuve.p).join(' '));
 }
 
-// ===== La ville et le dirigeable redessines (31 decembre 2026, choix de Luc ; tools/village/refonte.js) =====
-// Par-dessus les anciens dessins, dont dependent encore les quartiers des invasions et le chemin du temple.
+// ===== The town and the airship redrawn (31 December 2026, Luc's choice; tools/village/refonte.js) =====
+// On top of the old drawings, on which the invasion quarters and the temple path still depend.
 require('./village/refonte.js').ruine({
     at: (x, y, z) => W.get(x, y, z), air: (x, y, z) => W.air(x, y, z), put: (x, y, z, n, p) => W.put(x, y, z, '!' + n, p, null),
 });
 
-// ===== Retouches de Luc faites a la main dans la ville (atelier) : posees en tout dernier, elles ont le dernier mot =====
-// Un fichier par envoi, tools/village/retouches/<date>.json, meme forme que tools/temple/retouches (positions du monde, tirees du releve.json).
+// ===== Luc's touch-ups made by hand in the town (workshop): placed at the very end, they have the last word =====
+// One file per batch, tools/village/retouches/<date>.json, same form as tools/temple/retouches (world positions, taken from releve.json).
 require('./temple/retouches.js')({
     at: (x, y, z) => W.get(x, y, z), air: (x, y, z) => W.air(x, y, z),
     props: (x, y, z) => { const c = W.cells[W.key(x, y, z)]; return c ? Object.fromEntries(W.palette[c - 1][1]) : {}; },
     put: (x, y, z, n, p) => W.put(x, y, z, '!' + (n.includes(':') ? n : 'therift:' + n), p, null),
 }, path.join(__dirname, 'village', 'retouches'));
 
-// --- ecriture des tuiles ---
+// --- writing of the tiles ---
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(OUT)) if (/^tile_\d+_\d+\.nbt$/.test(f)) fs.unlinkSync(path.join(OUT, f));
 let total = 0, bytes = 0;
 const nx = Math.ceil(SX / TILE), nz = Math.ceil(SZ / TILE);
 for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-    // une tuile vide est quand meme ecrite : le jeu parcourt les tuiles jusqu'a la premiere absente
+    // an empty tile is written anyway: the game goes through the tiles up to the first missing one
     const ox = i * TILE, oz = j * TILE;
     const used = new Map(); const pal = []; const local = [];
     for (let y = 0; y < SY; y++) for (let z = oz; z < Math.min(SZ, oz + TILE); z++) for (let x = ox; x < Math.min(SX, ox + TILE); x++) {
@@ -583,7 +585,7 @@ for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
 console.log(`${nx * nz} tuiles, ${total} blocs, ${(bytes / 1024 / 1024).toFixed(2)} Mo`);
 console.log('reperes :', markers.map((m) => `${m.id} ${m.x} ${m.y} ${m.z}`).join(' ; '));
 
-// --- apercu (optionnel) : bloc de surface et dessous de chaque colonne ---
+// --- preview (optional): surface block and underside of each column ---
 const di = process.argv.indexOf('--dump');
 if (di > 0) {
     const cols = [];
@@ -595,7 +597,7 @@ if (di > 0) {
     }
     fs.writeFileSync(process.argv[di + 1], JSON.stringify({ SX, SZ, SY, cols, markers }));
 }
-// --- apercu 3D d'une zone (optionnel) : --region x0 z0 x1 z1 fichier.bin (index de palette, uint16, ordre y,z,x) ---
+// --- 3D preview of an area (optional): --region x0 z0 x1 z1 file.bin (palette index, uint16, order y,z,x) ---
 const ri = process.argv.indexOf('--region');
 if (ri > 0) {
     const [x0, z0, x1, z1] = process.argv.slice(ri + 1, ri + 5).map(Number), file = process.argv[ri + 5];

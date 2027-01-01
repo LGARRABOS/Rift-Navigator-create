@@ -7,45 +7,53 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Avancement de chaque donjon des recifs ({@code therift_reef_dungeons}, dans le dossier de The Rift), par tronçon central. */
+/** Progress of each reef dungeon ({@code therift_reef_dungeons}, in The Rift's folder), by central chunk. */
 public final class ReefData extends SavedData {
     public static final class State {
-        /** Grandes vannes fermees, salles d'apprentissage reussies, sceaux sonnes : un bit par aile. */
+        /** Great valves closed, lesson rooms passed, seals rung: one bit per wing. */
         public int valves, lessons, seals;
-        /** Rideaux de la salle des canaux encore ouverts, roues lancees. */
+        /** Curtains of the canal room still open, wheels started. */
         public int curtains = 7, wheels = 3;
-        /** Hauteur de l'eau du lac, un bloc a la fois. */
+        /** Height of the lake's water, one block at a time. */
         public int water = ReefDungeon.WATER[0];
-        /** Ecluse des jardins : hauteur d'eau de chaque bassin, enigme reussie, blocs d'eau deja montes dans le conduit. */
+        /**
+         * Lock of the gardens: water height of each basin, puzzle solved, blocks of water already risen in the conduit.
+         */
         public final int[] basins = new int[3];
-        /** Statues de la salle des canaux (case du damier). */
+        /** Statues of the canal room (cell of the checkerboard). */
         public final int[] stones = ReefStones.FIRST.clone();
-        /** Zone des roues ({@link ReefMill}) : roue sur chaque axe, roues gagnees, places des jarres, sens des ponts, eau des bassins, balance reussie. */
+        /**
+         * Wheel zone ({@link ReefMill}): wheel on each axle, wheels earned, places of the jars, direction of the bridges, water of the basins,
+         * scale passed.
+         */
         public final int[] axles = new int[5], jugs = {0, 1, 2}, tubs = new int[2];
         public int gears, arms;
         public boolean scale;
         public boolean well;
         public int lift;
-        /** Blocs dont chaque chute s'est deja retiree : une vanne fermee la referme peu a peu, pendant que le lac descend. */
+        /**
+         * Blocks by which each waterfall has already receded: a closed valve shuts it little by little, while the lake
+         * goes down.
+         */
         public final int[] fade = new int[5];
-        /** Premier Ermite vaincu, dalle du temple ouverte, second Ermite vaincu. */
+        /** First Hermit beaten, temple slab open, second Hermit beaten. */
         public boolean defeated, slab, deepDefeated;
-        /** La grille de la salle noyee est levee. */
+        /** The grate of the drowned room is raised. */
         public boolean dive;
-        /** Morceaux de cloche remontes au clocher (un bit par etage du temple) ; la cloche a sonne, la porte du fond s'ouvre. */
+        /** Bell pieces brought up to the belfry (one bit per floor of the temple); the bell has rung, the back door opens. */
         public int temple;
         public boolean rung;
-        /** Heure du monde a laquelle les coquillages du jardin de nacre se rouvrent. */
+        /** World time at which the shells of the pearl garden open again. */
         public long shellsAt;
-        /** Creatures du plan deja posees (positions locales), et derniere heure ou un joueur etait a cote. */
+        /** Creatures of the plan already placed (local positions), and last time a player was nearby. */
         public final Map<Long, Long> spawned = new HashMap<>();
 
-        /** Le fond du lac est a sec. */
+        /** The bottom of the lake is dry. */
         public boolean drained() {
             return valves == 15 && (defeated || water <= ReefDungeon.FLOOR);
         }
 
-        /** La porte du fond : le lac vide, et la cloche du temple sonnee. */
+        /** The back door: the lake empty, and the temple bell rung. */
         public boolean open() {
             return drained() && (rung || defeated);
         }
@@ -91,7 +99,7 @@ public final class ReefData extends SavedData {
                 s.arms = one.getInt("arms");
                 s.scale = one.getBoolean("scale");
             } else if (s.curtains != 0) {
-                s.curtains = 7; // enigme d'avant les statues, commencee
+                s.curtains = 7; // puzzle from before the statues, started
             }
             final int[] basins = one.getIntArray("basins");
             System.arraycopy(basins, 0, s.basins, 0, Math.min(basins.length, 3));

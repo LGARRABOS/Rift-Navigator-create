@@ -9,17 +9,16 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import java.util.Locale;
 
 /**
- * Fonction de densite {@code therift:giant_terrain} : relief propre a chaque sorte de tres grande ile
- * ({@link GiantIslands}). Champ {@code field} :
+ * Density function {@code therift:giant_terrain}: relief specific to each kind of giant island ({@link GiantIslands}). Field {@code
+ * field}:
  * <ul>
- * <li>{@code weight} : 0 hors des tres grandes iles, 1 a l'interieur (rampe lissee sur la cote) ; melange la surface
- * des iles ordinaires et celle des tres grandes iles ;</li>
- * <li>{@code surface} : hauteur du dessus de l'ile (foret : plateau bas couvert de dunes de cendre ; champs de cristaux : hautes terres
- * coupees de canyons ; abime : relief tourmente) ;</li>
- * <li>{@code sharp} : decalage de densite net, ajoute hors de l'interpolation (foret : aiguilles de pierre ; champs de
- * cristaux : paliers de 3 blocs ; abime : gouffres qui traversent l'ile).</li>
- * </ul>
- * Recifs : collines marquees, pitons et tables rocheuses (demande de Luc du 22 decembre 2026 : « ca fait plat »).
+ * <li>{@code weight}: 0 outside the giant islands, 1 inside (smoothed ramp on the coast); blends the surface of the ordinary islands
+ * with that of the giant islands;</li>
+ * <li>{@code surface}: height of the top of the island (forest: low plateau covered in ash dunes; crystal fields: highlands cut by
+ * canyons; abyss: tormented relief);</li>
+ * <li>{@code sharp}: sharp density offset, added outside the interpolation (forest: stone needles; crystal fields: steps of 3 blocks;
+ * abyss: chasms going through the island).</li>
+ * </ul> Reefs: marked hills, peaks and rocky tables (asked by Luc on 22 December 2026: "it looks flat").
  */
 public final class GiantTerrain implements DensityFunction.SimpleFunction {
     public enum Field { WEIGHT, SURFACE, SHARP }
@@ -35,10 +34,9 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
     }
 
     /**
-     * Valeurs deja calculees, par fil et par colonne (16 x 16 colonnes, comme un tronçon) : le generateur parcourt les
-     * blocs en changeant de colonne a chaque bloc, donc le {@code cache_2d} de vanilla (derniere colonne seulement)
-     * ne retient rien pour le decalage net, calcule hors de l'interpolation. Sans ce cache, la generation etait 2,4
-     * fois plus lente.
+     * Values already computed, per thread and per column (16 x 16 columns, like a chunk): the generator goes through
+     * the blocks changing column at every block, so vanilla's {@code cache_2d} (last column only) retains nothing for
+     * the sharp offset, computed outside the interpolation. Without this cache, generation was 2.4 times slower.
      */
     private final ThreadLocal<long[]> cacheKeys = ThreadLocal.withInitial(() -> {
         final long[] keys = new long[256];
@@ -46,7 +44,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
         return keys;
     });
     private final ThreadLocal<double[]> cacheValues = ThreadLocal.withInitial(() -> new double[256]);
-    /** Graine pour laquelle le cache du fil a ete rempli (vide si le monde change, en solo). */
+    /** Seed for which the thread's cache was filled (emptied if the world changes, in single player). */
     private final ThreadLocal<long[]> cacheSeed = ThreadLocal.withInitial(() -> new long[]{RiftSeed.value()});
 
     @Override
@@ -85,11 +83,11 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
         };
     }
 
-    // --- Outils ---
+    // --- Tools ---
 
-    /** Hash de (i, j, salt), 0..1 (melange de type splitmix). */
+    /** Hash of (i, j, salt), 0..1 (splitmix-style mixing). */
     public static double hash(long i, long j, long salt) {
-        // graine du monde en plus (RiftSeed) : relief different d'un monde a l'autre
+        // world seed in addition (RiftSeed): different relief from one world to another
         long h = i * 0x9E3779B97F4A7C15L + j * 0xC2B2AE3D27D4EB4FL + salt * 0x165667B19E3779F9L + RiftSeed.value();
         h ^= h >>> 31;
         h *= 0xBF58476D1CE4E5B9L;
@@ -97,7 +95,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
         return (h >>> 11) * 0x1.0p-53;
     }
 
-    /** Bruit de valeur lisse, -1..1, grille de pas scale. */
+    /** Smooth value noise, -1..1, grid of step scale. */
     public static double noise(double x, double z, double scale, long salt) {
         final double fx = x / scale, fz = z / scale;
         final long i = (long) Math.floor(fx), j = (long) Math.floor(fz);
@@ -111,39 +109,42 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
 
     // --- Surface ---
 
-    /** Le meme plateau sans la butte du donjon. */
+    /** The same plateau without the dungeon mound. */
     public static double naturalForest(int x, int z) {
         return 92.0 + 4.0 * noise(x, z, 96, 1) + 1.5 * noise(x, z, 24, 2);
     }
 
-    /** Plateau bas, releve en butte sous l'arbre du donjon, sans les dunes : reperes du donjon, valables aussi dans un monde d'avant. */
+    /**
+     * Low plateau, raised into a mound under the dungeon tree, without the dunes: reference points of the dungeon, also valid in a
+     * world from before.
+     */
     public static double calmForest(int x, int z) {
         return forest(x, z, naturalForest(x, z));
     }
 
-    /** Les dunes s'effacent sur la butte de l'arbre. */
+    /** The dunes fade on the mound of the tree. */
     private static double forest(int x, int z, double natural) {
         final var site = fr.luc.therift.dimension.dungeon.DungeonSite.around(x, z);
         return site == null ? natural : site.surface(x, z, natural);
     }
 
-    /** Sens du vent dans la foret petrifiee : les dunes et les tas de cendre ({@link AshDunesFeature}) le suivent. */
+    /** Wind direction in the petrified forest: the dunes and the ash piles ({@link AshDunesFeature}) follow it. */
     static final double WIND_X = 0.6, WIND_Z = 0.8;
 
-    /** Champs de dunes de la foret (les trois quarts de l'ile environ) : 1 dedans, 0 dans les plaines de cendre entre eux. */
+    /** Dune fields of the forest (about three quarters of the island): 1 inside, 0 in the ash plains between them. */
     private static double ashFields(int x, int z) {
         final double t = Mth.clamp((noise(x, z, 170, 64) + 0.4 * noise(x, z, 60, 65) + 0.62) / 0.45, 0.0, 1.0);
         return t * t * (3 - 2 * t);
     }
 
-    /** Part du sol recouverte de couches de cendre, 0..1. */
+    /** Share of the ground covered in ash layers, 0..1. */
     static double ashCover(int x, int z) {
         return 0.3 + 0.7 * ashFields(x, z);
     }
 
     /**
-     * Dunes de cendre (demande de Luc du 27 decembre 2026), 0 a 8 blocs, jamais sous le sol d'avant : les salles du donjon gardent leur
-     * plafond. Longues cretes en travers du vent, qui serpentent et se cassent ; pente douce au vent, plus raide derriere.
+     * Ash dunes (asked by Luc on 27 December 2026), 0 to 8 blocks, never below the previous ground: the dungeon rooms keep their
+     * ceiling. Long crests across the wind, which wind about and break; gentle slope facing the wind, steeper behind.
      */
     private static double ashDunes(int x, int z) {
         final double field = ashFields(x, z);
@@ -155,22 +156,22 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
         return (0.3 + 0.7 * field) * high * crest;
     }
 
-    /** Hauteur des paliers des champs de cristaux. */
+    /** Height of the steps of the crystal fields. */
     private static final double TERRACE = 4.0;
 
     private static double crystalHeight(int x, int z) {
         return 104 + 30 * noise(x, z, 180, 3) + 12 * noise(x, z, 52, 4);
     }
 
-    /** Canyons des champs de cristaux : jusqu'a 30 blocs de profondeur le long des lignes de bruit nul. */
+    /** Canyons of the crystal fields: up to 30 blocks deep along the lines where the noise is zero. */
     private static double canyon(int x, int z) {
         final double c = Math.abs(noise(x, z, 110, 7));
         return c < 0.07 ? 30.0 * Math.sqrt(1.0 - c / 0.07) : 0.0;
     }
 
     /**
-     * Zone de dunes des champs de cristaux (demande de Luc du 22 decembre 2026 : « pas de variete dans le terrain ») :
-     * 1 dans les grandes zones de dunes de sable de cristal (environ un tiers de l'ile), 0 dans les terrasses.
+     * Dune zone of the crystal fields (asked by Luc on 22 December 2026: "no variety in the terrain"): 1 in the large
+     * zones of crystal sand dunes (about a third of the island), 0 in the terraces.
      */
     static double dunes(int x, int z) {
         final double n = noise(x, z, 240, 60) + 0.35 * noise(x, z, 90, 61);
@@ -178,12 +179,12 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
         return t * t * (3 - 2 * t);
     }
 
-    /** Ondulation des dunes : cretes allongees et asymetriques, 0 a 9 blocs. */
+    /** Undulation of the dunes: elongated, asymmetrical crests, 0 to 9 blocks. */
     private static double duneRipple(int x, int z) {
         final double warp = 18 * noise(x, z, 70, 62);
         final double phase = (x * 0.8 + z * 0.6 + warp) / 26.0;
         final double f = phase - Math.floor(phase);
-        // pente douce face au vent, raide sous le vent
+        // gentle slope facing the wind, steep downwind
         final double crest = f < 0.75 ? f / 0.75 : (1 - f) / 0.25;
         return 9 * crest * crest * (0.6 + 0.4 * noise(x, z, 45, 63));
     }
@@ -195,33 +196,33 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
             case ABYSS -> 112.0 + 22.0 * noise(x, z, 140, 5) + 9.0 * noise(x, z, 36, 6);
             case REEFS -> {
                 final ReefTerrain.Column c = ReefTerrain.at(x, z);
-                // la densite s'annule en haut du dernier bloc plein
+                // the density reaches zero at the top of the last solid block
                 yield c == null ? 103.0 : c.height() + 0.5;
             }
         };
     }
 
-    // --- Decalages nets ---
+    // --- Sharp offsets ---
 
     static double sharp(GiantIslands.Kind kind, int x, int z, double v) {
         return switch (kind) {
             case FOREST -> {
-                // pas d'aiguilles autour de l'arbre du donjon
+                // no needles around the dungeon tree
                 final var site = fr.luc.therift.dimension.dungeon.DungeonSite.around(x, z);
                 yield site != null && site.hillDistance(x, z) < 50 ? 0.0 : needles(x, z, v);
             }
             case CRYSTAL -> {
-                // tables etagees (mesas) en plus des paliers, coupees aux memes paliers
+                // stepped tables (mesas) in addition to the steps, cut at the same steps
                 final double h = crystalHeight(x, z) + 1.0 * noise(x, z, 20, 8) + mesas(x, z, v);
-                // ; rien dans les dunes
+                // ; nothing in the dunes
                 yield (1 - dunes(x, z)) * (Math.floor(h / TERRACE) * TERRACE - crystalHeight(x, z));
             }
             case ABYSS -> chasms(x, z, v);
-            case REEFS -> 0.0; // coraux geants a la place des pitons (ReefDecorFeature)
+            case REEFS -> 0.0; // giant corals in place of the peaks (ReefDecorFeature)
         };
     }
 
-    /** Aiguilles de pierre : cases de 28 blocs, une sur deux, pointe en racine. */
+    /** Stone needles: cells of 28 blocks, one in two, root-shaped tip. */
     private static double needles(int x, int z, double v) {
         if (v < 0.2) {
             return 0.0;
@@ -244,7 +245,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
         return best;
     }
 
-    /** Gouffres de l'abime : cases de 72 blocs, un sur deux, bord irregulier ; ils percent toute l'ile. */
+    /** Chasms of the abyss: cells of 72 blocks, one in two, irregular edge; they go through the whole island. */
     private static double chasms(int x, int z, double v) {
         if (v < 0.25) {
             return 0.0;
@@ -266,7 +267,7 @@ public final class GiantTerrain implements DensityFunction.SimpleFunction {
         return 0.0;
     }
 
-    /** Tables des champs de cristaux : une case de 64 blocs sur deux, rayon 10 a 26, 8 a 24 blocs de haut. */
+    /** Tables of the crystal fields: one 64-block cell in two, radius 10 to 26, 8 to 24 blocks high. */
     private static double mesas(int x, int z, double v) {
         if (v < 0.15) {
             return 0;

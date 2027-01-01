@@ -1,4 +1,4 @@
-# Images de l'ecran des succes : iles (iles.js puis prev.py, dans sp/), baleine, dirigeable, cadres, lueurs.
+# Images of the advancements screen: islands (iles.js then prev.py, in sp/), whale, airship, frames, glows.
 import sys,os,numpy as np
 from PIL import Image
 R=sys.argv[1]+'/';PR=R+'docs/promo/';O=R+'src/main/resources/assets/therift/textures/gui/journey/';os.makedirs(O,exist_ok=True)
@@ -11,7 +11,7 @@ def save(im,n,w=None):
 for n,w in dict(village=1150,temple=1040,reef=1200,forest=1000).items():save(Image.open(f'sp/{n}.png'),n,w)
 c=np.asarray(Image.open('sp/crystal.png')).astype(float);c[...,:3]=c[...,:3]*.38+np.array([98,56,158])*.62;c[...,3]*=.9;save(Image.fromarray(c.astype('uint8')),'unknown',400)
 save(Image.open(PR+'baleine_profil.png'),'whale',620);save(Image.open(PR+'baleine_troisq.png'),'whale_close',900);save(Image.open(PR+'element_ship.png'),'ship',900)
-# cadres : colonnes etape, objectif, defi (petit puis grand) ; lignes obtenu, prochain, a faire
+# frames: columns step, goal, challenge (small then large); rows obtained, next, to do
 C=[((40,18,8),(255,214,120),(196,134,58),(70,38,116)),((40,10,60),(255,240,255),(232,140,255),(104,48,170)),((18,9,34),(96,78,134),(66,50,100),(34,20,60))]
 A=np.zeros((84,168,4),'uint8')
 for col in range(6):

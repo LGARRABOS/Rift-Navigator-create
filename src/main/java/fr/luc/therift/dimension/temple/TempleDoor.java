@@ -17,16 +17,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Grande porte de la bouche (demande de Luc, 27 decembre 2026) : ses braises s'allument, le verrou s'enfonce dans le sol, puis les deux vantaux
- * coulissent dans le mur. Ce qu'elle montre se deduit de l'heure ou elle s'est ouverte, comme le reste du decor.
+ * Great door of the mouth (asked by Luc, 27 December 2026): its embers light up, the lock sinks into the ground, then the two leaves slide into
+ * the wall. What it shows is deduced from the time it opened, like the rest of the decor.
  */
 final class TempleDoor {
     static final String EVENT = "entree";
-    /** Depuis l'ouverture : braises, verrou, vantaux (ticks). */
+    /** Since the opening: embers, lock, leaves (ticks). */
     private static final int BOLT = 26, BOLT_STEP = 2, STEP = 9, HALF = 5;
     private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-    /** Dernier etat pose ; -1 : a revoir. */
+    /** Last state placed; -1: to be checked again. */
     private static int shown = -1;
     private static Map<BlockPos, BlockState> closed;
     private static int middle, bottom, top;
@@ -38,7 +38,10 @@ final class TempleDoor {
         shown = -1;
     }
 
-    /** Ile d'avant la grande porte, tant que {@code /rift temple build} n'est pas passe : les epreuves ajoutees avec elle n'y sont pas. */
+    /**
+     * Island from before the great door, as long as {@code /rift temple build} has not been run: the trials added with it are not
+     * there.
+     */
     static boolean missing(ServerLevel level) {
         final BlockPos key = TempleLayout.get().keystone;
         return RiftWorld.here(level, key) && !level.getBlockState(key).is(TempleContent.keystone());
@@ -48,7 +51,7 @@ final class TempleDoor {
         return BOLT + (top - bottom + 1) * BOLT_STEP;
     }
 
-    /** Ticks avant que le passage soit entierement libre. */
+    /** Ticks before the way is entirely clear. */
     static int length() {
         blocks();
         return slide() + HALF * STEP;
@@ -67,7 +70,7 @@ final class TempleDoor {
 
     static void tick(ServerLevel level, TempleData data) {
         final BlockPos key = TempleLayout.get().keystone;
-        // ile pas encore mise a jour : sa bouche n'a pas de porte
+        // island not updated yet: its mouth has no door
         if (!RiftWorld.settled(level, key.getX() >> 4, key.getZ() >> 4) || !level.getBlockState(key).is(TempleContent.keystone())) {
             shown = -1;
             return;
@@ -100,7 +103,7 @@ final class TempleDoor {
         show(level, step);
     }
 
-    /** Devant la porte, d'un cote ou de l'autre. */
+    /** In front of the door, on one side or the other. */
     private static List<ServerPlayer> near(ServerLevel level) {
         blocks();
         final Vec3 at = new Vec3(middle + 0.5, bottom, TempleLayout.get().keystone.getZ());
@@ -118,7 +121,7 @@ final class TempleDoor {
             if (want == null) {
                 want = Blocks.AIR.defaultBlockState();
             } else if (want.hasProperty(TempleContent.LIT)) {
-                // les braises s'allument du bas vers le haut
+                // the embers light up from bottom to top
                 want = want.setValue(TempleContent.LIT, step >= 100 || step > 0 && from.getY() - bottom < 2 * step);
             }
             final BlockState now = level.getBlockState(p);

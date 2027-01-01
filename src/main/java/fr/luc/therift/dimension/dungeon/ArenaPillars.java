@@ -17,11 +17,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Piliers de l'arene, bobines dans l'atelier (demande de Luc, 26 decembre 2026) : une charge les detruit en entier, donc ils n'abritent plus du
- * souffle ; des qu'il en reste moins de {@link #LEAST}, un autre repousse du sol. Un combat a la fois : chaque gardien garde le sien.
+ * Pillars of the arena, coils in the workshop (asked by Luc, 26 December 2026): a charge destroys them entirely, so they no longer shelter from
+ * the blast; as soon as fewer than {@link #LEAST} are left, another grows back from the floor. One fight at a time: each guardian keeps its
+ * own.
  */
 public final class ArenaPillars {
-    /** Piliers debout au moins ; repousse apres ce delai, une couche tous les {@link #STEP} ticks. */
+    /** Minimum pillars standing; regrowth after this delay, one layer every {@link #STEP} ticks. */
     public static final int LEAST = 4;
     private static final int DELAY = 30, STEP = 2;
 
@@ -35,12 +36,12 @@ public final class ArenaPillars {
         return crypt ? CryptArena.coil(i) : ForestDungeon.pillar(i);
     }
 
-    /** Hauteur a laquelle il n'y a plus rien du pilier. */
+    /** Height above which nothing of the pillar is left. */
     private static int height(boolean crypt) {
         return crypt ? CryptArena.TOP : 16;
     }
 
-    /** Bloc qui prouve qu'il est entier ; les piliers dessines brises n'abritent personne et ne comptent pas. */
+    /** Block proving that it is whole; pillars drawn broken shelter nobody and do not count. */
     private static BlockPos witness(boolean crypt, int i) {
         return corner(crypt, i).above(crypt ? CryptArena.TOP - 1 : 10);
     }
@@ -65,12 +66,12 @@ public final class ArenaPillars {
     }
 
     static Vec3 middle(DungeonSite site, boolean crypt, int i) {
-        // deux blocs de cote : le milieu est entre deux coins opposes
+        // two blocks per side: the middle is between two opposite corners
         final BlockPos p = corner(crypt, i);
         return Vec3.atBottomCenterOf(site.toWorld(p)).add(Vec3.atBottomCenterOf(site.toWorld(p.offset(1, 0, 1)))).scale(0.5);
     }
 
-    /** Le detruit jusqu'au sol, de haut en bas ; faux s'il n'en restait rien. */
+    /** Destroys it down to the floor, from top to bottom; false if nothing was left of it. */
     static boolean shatter(ServerLevel level, DungeonSite site, boolean crypt, int i) {
         final DungeonPlan plan = ForestDungeon.plan(site);
         boolean any = false;
@@ -93,7 +94,7 @@ public final class ArenaPillars {
         return any;
     }
 
-    /** A chaque tick du combat, hors du souffle. */
+    /** On every tick of the fight, outside the blast. */
     public void tick(ServerLevel level, SylvanGuardian guardian, DungeonSite site) {
         final boolean crypt = guardian.awakened();
         if (growing >= 0) {
@@ -115,21 +116,21 @@ public final class ArenaPillars {
         }
     }
 
-    /** Avant le souffle : celui qui pousse finit d'un coup, l'ombre dessinee au sol est la bonne. */
+    /** Before the blast: the one growing finishes at once, so the shadow drawn on the floor is right. */
     public void finish(ServerLevel level, SylvanGuardian guardian, DungeonSite site) {
         while (growing >= 0) {
             grow(level, site, guardian.awakened());
         }
     }
 
-    /** Un pilier detruit pendant qu'il pousse ne continue pas. */
+    /** A pillar destroyed while growing does not continue. */
     void broken(int i) {
         if (growing == i) {
             growing = -1;
         }
     }
 
-    /** Le plus loin de ceux qui restent, la ou il n'y a personne ; -1 si tout est occupe. */
+    /** The farthest of those remaining, where there is nobody; -1 if everything is occupied. */
     private static int pick(ServerLevel level, DungeonSite site, boolean crypt) {
         final List<Integer> standing = standing(level, site, crypt);
         final DungeonPlan plan = ForestDungeon.plan(site);
@@ -165,7 +166,7 @@ public final class ArenaPillars {
                 level.setBlock(pos, site.orient(plan.state(plan.code(local.getX(), local.getY(), local.getZ()))), Block.UPDATE_ALL);
             }
         }
-        // qui passe par la est ecarte, pas emmure
+        // anyone passing there is pushed aside, not walled in
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at.x - 1, at.y + layer, at.z - 1, at.x + 1, at.y + layer + 1, at.z + 1),
                 e -> !(e instanceof SylvanGuardian) && !e.isSpectator())) {
             final Vec3 away = e.position().subtract(at).multiply(1, 0, 1);

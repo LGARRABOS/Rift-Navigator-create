@@ -11,8 +11,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Dessine la cellule posee dans le logement du dessus du chargeur, a plat, qui tourne doucement pendant la charge
- * (comme les objets poses sur un depot de Create).
+ * Draws the cell placed in the slot on top of the charger, flat, turning gently while charging (like items placed on a
+ * Create depot).
  */
 public class CellChargerRenderer implements BlockEntityRenderer<CellChargerBlockEntity> {
 
@@ -27,7 +27,7 @@ public class CellChargerRenderer implements BlockEntityRenderer<CellChargerBlock
             return;
         }
         pose.pushPose();
-        // Centre du logement (fil des modeles) : (8 ; 12,25 ; 8) en pixels.
+        // Centre of the slot (model thread): (8 ; 12.25 ; 8) in pixels.
         pose.translate(0.5, 12.25 / 16.0 + 0.02, 0.5);
         if (be.getSpeed() != 0 && !be.isCellFull()) {
             final float time = be.getLevel().getGameTime() + partialTick;

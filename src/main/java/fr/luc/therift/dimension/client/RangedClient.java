@@ -17,7 +17,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Arcs, boucliers et fleche de cristal : corde tendue, bouclier leve, zoom de visee, fleche en vol. */
+/** Bows, shields and crystal arrow: drawn string, raised shield, aiming zoom, arrow in flight. */
 public final class RangedClient {
     private RangedClient() {
     }
@@ -55,7 +55,7 @@ public final class RangedClient {
         private Aim() {
         }
 
-        /** Minecraft ne resserre la vue que pour son propre arc. */
+        /** Minecraft only narrows the view for its own bow. */
         @SubscribeEvent
         public static void zoom(ComputeFovModifierEvent event) {
             final var player = event.getPlayer();

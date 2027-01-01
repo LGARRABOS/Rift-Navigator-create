@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Client vers serveur : nouveaux reglages d'une ancre (revérifiés par le serveur). */
+/** Client to server: new settings of an anchor (checked again by the server). */
 public record AnchorSettingsPayload(BlockPos pos, String name, int height, boolean privateMode, List<UUID> allowed)
         implements CustomPacketPayload {
 

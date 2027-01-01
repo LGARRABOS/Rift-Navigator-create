@@ -18,8 +18,8 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Ruine la plus proche que personne n'a vue. Meme calcul que la generation du monde, mais sans demander aucun troncon et hors du fil du serveur :
- * {@code findNearestMapStructure} le figerait. Seulement les iles ordinaires et les recifs, ouverts a tous.
+ * Nearest ruin nobody has seen. Same computation as world generation, but without requesting any chunk and off the server thread: {@code
+ * findNearestMapStructure} would freeze it. Only ordinary islands and reefs, open to all.
  */
 final class RuinFinder {
     private static final String[] SETS = {"ruins_isles", "ruins_reefs"};
@@ -31,7 +31,7 @@ final class RuinFinder {
     private RuinFinder() {
     }
 
-    /** Troncon de la ruine, ou {@link ServiceData#NEVER}. */
+    /** Chunk of the ruin, or {@link ServiceData#NEVER}. */
     static CompletableFuture<Long> search(ServerLevel level, BlockPos from, Set<Long> found) {
         final Set<Long> known = Set.copyOf(found);
         final var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);

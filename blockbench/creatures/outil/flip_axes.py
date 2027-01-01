@@ -1,8 +1,8 @@
-"""Passe les clips d'un .bbmodel du signe du jeu au repère de Blockbench 5 (rotations X et Y, position X inversées), pour
-qu'ils s'affichent dans Blockbench comme en jeu. À faire une seule fois par fichier, en même temps que l'export apprend la
-conversion (tools/make_guardian.py BLOCKBENCH_ANIMATION_AXES, tools/make_reef_creatures.py) : le jeu ne change pas.
+"""Converts the clips of a .bbmodel from the game's sign to the Blockbench 5 frame (X and Y rotations, X position inverted), so
+that they show in Blockbench as in game. To be done only once per file, at the same time as the export learns the
+conversion (tools/make_guardian.py BLOCKBENCH_ANIMATION_AXES, tools/make_reef_creatures.py): the game does not change.
 
-    python3 flip_axes.py <fichier.bbmodel> ...
+    python3 flip_axes.py <file.bbmodel> ...
 """
 import json
 import sys

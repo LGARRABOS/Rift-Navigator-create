@@ -31,38 +31,45 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
 /**
- * Grands feux du temple, au sommet, au milieu de la nef (demandes de Luc, 28 decembre 2026) et sur la facade, tours-torches et grand foyer (31 decembre 2026). Chacun brule tant que la braise du milieu est allumee ; s'il s'allume sous les yeux du joueur, il jaillit et une onde de feu balaie le sol.
- * Le feu est une vraie forme, fixe dans le monde ({@link FireVolume}), jamais une image tournee vers la camera.
+ * Large fires of the temple, at the summit, in the middle of the nave (asked by Luc, 28 December 2026) and on the facade, torch towers and great hearth (31
+ * December 2026). Each burns as long as the ember in the middle is lit; if it lights before the player's eyes, it bursts out and a wave of fire sweeps the
+ * floor. The fire is a real shape, fixed in the world ({@link FireVolume}), never an image turned towards the camera.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class SummitFire {
-    /** Milieu de l'autel, comme {@code sommet} dans {@code tools/temple/interieur.js}. */
+    /** Middle of the altar, like {@code sommet} in {@code tools/temple/interieur.js}. */
     private static final SummitFire ALTAR = new SummitFire(FireVolume.ALTAR, RiftWorld.ISLAND_ORIGIN.offset(196, 169, 87), 0.5f, -1.9f, 512);
-    /** Milieu du foyer de la nef. */
+    /** Middle of the nave's hearth. */
     private static final SummitFire HEARTH = new SummitFire(FireVolume.HEARTH, RiftWorld.ISLAND_ORIGIN.offset(196, 112, 140), 1, -2.9f, 80);
-    /** Vasques des deux tours-torches de la facade ({@code pylon} dans {@code tools/temple/facade/atre.js}) : la braise suivie est dans le tas, la flamme part du fond de la vasque. */
+    /**
+     * Basins of the facade's two torch towers ({@code pylon} in {@code tools/temple/facade/atre.js}): the tracked ember is in the pile, the flame starts from
+     * the bottom of the basin.
+     */
     private static final SummitFire WEST = new SummitFire(FireVolume.HEARTH, RiftWorld.ISLAND_ORIGIN.offset(155, 174, 204), 1.8f, 512, 1.6f, 1.7f, -2, 0);
     private static final SummitFire EAST = new SummitFire(FireVolume.HEARTH, RiftWorld.ISLAND_ORIGIN.offset(237, 174, 204), 1.8f, 512, 1.6f, 1.7f, -2, 17);
-    /** Grand foyer au sommet de la facade, le plus grand des trois. */
+    /** Great hearth at the top of the facade, the largest of the three. */
     private static final SummitFire CROWN = new SummitFire(FireVolume.HEARTH, RiftWorld.ISLAND_ORIGIN.offset(196, 203, 201), 2.2f, 512, 1.9f, 2.3f, -2, 9);
     private static final SummitFire[] ALL = {ALTAR, HEARTH, CROWN, WEST, EAST};
-    /** Part de la distance d'affichage ou il se dessine avec les blocs. */
+    /** Share of the render distance where it is drawn with the blocks. */
     private static final float NEAR = 0.4f;
     private static final int RISE = 26, RING = 24;
     private static final ResourceLocation RING_TEXTURE = TheRift.id("textures/effect/summit_ring.png");
 
     private final FireVolume shape;
     private final BlockPos pos;
-    /** Etalement des etincelles, 1 pour le foyer de la nef ; hauteur du sol sous l'autel, pour l'onde. */
+    /** Spread of the sparks, 1 for the nave's hearth; height of the floor under the altar, for the wave. */
     private final float spread, floor;
-    /** Distance jusqu'ou il se dessine. */
+    /** Distance up to which it is drawn. */
     private final int seen;
-    /** Agrandissement de la forme ; decalage du pied, en blocs ; avance en ticks, pour que deux feux voisins ne bougent pas ensemble. */
+    /**
+     * Enlargement of the shape; offset of the foot, in blocks; head start in ticks, so that two neighbouring fires do not move
+     * together.
+     */
     private final float wide, tall, lift;
     private final int shift;
-    /** Onde au sol a l'allumage. */
+    /** Ground wave when lit. */
     private final boolean ring;
-    /** Ticks depuis l'allumage ; -1 : eteint. */
+    /** Ticks since it was lit; -1: out. */
     private int age = -1;
     private boolean seenCold;
 
@@ -79,7 +86,7 @@ public final class SummitFire {
         this.ring = true;
     }
 
-    /** Feu en hauteur, sans sol autour : pas d'onde. */
+    /** Raised fire, without floor around it: no wave. */
     private SummitFire(FireVolume shape, BlockPos pos, float spread, int seen, float wide, float tall, float lift, int shift) {
         this.shape = shape;
         this.pos = pos;
@@ -117,7 +124,7 @@ public final class SummitFire {
             seenCold = true;
             return;
         }
-        // deja allume quand on arrive : pas de jaillissement
+        // already lit on arrival: no burst
         age = age < 0 && !seenCold ? RISE + RING : age + 1;
         final Vec3 at = Vec3.atBottomCenterOf(pos.above());
         if (mc.gameRenderer.getMainCamera().getPosition().distanceTo(at) > 96) {
@@ -164,8 +171,8 @@ public final class SummitFire {
     }
 
     /**
-     * De pres, avant les nuages, l'eau et le verre, qui le cacheraient tout entier. De loin, tout a la fin : Distant Horizons finit son terrain
-     * apres les blocs, et le fond dans ce qui est loin, flamme comprise.
+     * Up close, before the clouds, water and glass, which would hide it entirely. From afar, at the very end: Distant Horizons finishes its
+     * terrain after the blocks, and blends in whatever is far away, flame included.
      */
     private void draw(RenderLevelStageEvent event, boolean last) {
         final Vec3 center = Vec3.atCenterOf(pos);
@@ -178,7 +185,7 @@ public final class SummitFire {
         final PoseStack stack = new PoseStack();
         stack.pushPose();
         stack.translate(pos.getX() + 0.5 - eye.x, pos.getY() + 0.96 + lift - eye.y, pos.getZ() + 0.5 - eye.z);
-        // il jaillit plus haut qu'il ne restera, puis retombe
+        // it bursts higher than it will stay, then falls back
         final float t = Mth.clamp(time / RISE, 0, 1), height = t >= 1 ? 1 : (float) (Math.sin(t * Math.PI * 0.5) * (1 + 0.45 * Math.sin(t * Math.PI)));
         final float open = 0.35f + 0.65f * Math.min(1, t * 2);
         RenderSystem.enableDepthTest();

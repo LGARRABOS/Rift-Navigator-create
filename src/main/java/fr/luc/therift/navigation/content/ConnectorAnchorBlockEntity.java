@@ -15,9 +15,8 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Ancre connecteur : un connecteur de faille (amarrage automatique, liaison fixe de Sable) qui est aussi une ancre.
- * Elle ne s'amarre pas a une autre ancre connecteur. Sur un vaisseau-mere, elle suit le vaisseau
- * ({@link MobileAnchors}).
+ * Connector anchor: a rift connector (automatic docking, fixed Sable constraint) that is also an anchor. It does not
+ * dock to another connector anchor. On a mothership, it follows the ship ({@link MobileAnchors}).
  */
 public class ConnectorAnchorBlockEntity extends RiftConnectorBlockEntity implements AnchorHolder {
 
@@ -46,7 +45,7 @@ public class ConnectorAnchorBlockEntity extends RiftConnectorBlockEntity impleme
         return 4;
     }
 
-    /** Un vaisseau est-il amarre a cette ancre ? */
+    /** Is a ship docked to this anchor? */
     public boolean isOccupied() {
         return isDocked();
     }
@@ -56,7 +55,10 @@ public class ConnectorAnchorBlockEntity extends RiftConnectorBlockEntity impleme
         return !(other instanceof ConnectorAnchorBlockEntity);
     }
 
-    /** Ancre chargee sans fiche (posee par commande ou par un schematic, registre perdu) : reinscrite sans proprietaire. */
+    /**
+     * Anchor loaded without a record (placed by command or by a schematic, registry lost): registered again without an
+     * owner.
+     */
     private void ensureRegistered(ServerLevel serverLevel) {
         registered = true;
         final AnchorRegistry registry = AnchorRegistry.get(serverLevel.getServer());

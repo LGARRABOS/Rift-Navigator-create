@@ -11,13 +11,13 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Mers, rivages et lits a sec des recifs. Appele juste apres les grottes ({@code mixin/CarversMixin}), donc avant que le
- * tronçon ou un voisin y pose quoi que ce soit : une arche ou des plantes du voisin ne sont jamais coupees. Le bruit du
- * terrain donne deja la forme generale ; ici le sol est mis exactement a la hauteur de {@link ReefTerrain}, une peau de roche
- * ferme les grottes sous l'eau et contre elle, puis l'eau est posee en sources : elle ne coule que si on la touche.
+ * Seas, shores and dry beds of the reefs. Called right after the caves ({@code mixin/CarversMixin}), so before the chunk or a
+ * neighbour places anything there: an arch or plants of the neighbour are never cut. The terrain noise already gives the
+ * general shape; here the ground is set exactly to the height of {@link ReefTerrain}, a skin of rock closes the caves under
+ * the water and against it, then the water is placed as sources: it flows only if it is touched.
  */
 public final class ReefSea {
-    /** Roche pleine sous le fond et sous les rives. */
+    /** Solid rock under the bottom and under the shores. */
     private static final int SKIN = 8;
 
     private ReefSea() {
@@ -43,7 +43,7 @@ public final class ReefSea {
                     ground = (int) Math.round(Mth.clampedLerp(top, ground,
                             Math.max((c.t() - ReefTerrain.BLEND) / (ReefTerrain.EXACT - ReefTerrain.BLEND), ReefSite.exact(x, z))));
                 }
-                // roche au-dessus du sol voulu : retiree
+                // rock above the wanted ground: removed
                 for (int y = Math.max(top, c.wet() ? c.water() : ground) + 4; y > ground; y--) {
                     final BlockState there = chunk.getBlockState(pos.set(x, y, z));
                     if (there.isAir() || isGround(there)) {
@@ -69,7 +69,7 @@ public final class ReefSea {
                     chunk.setBlockState(pos, layer(c, x, y, z, depth, sand), false);
                 }
                 if (c.stream() < 2.7) {
-                    chunk.markPosForPostprocessing(pos.set(x, c.water(), z)); // le ruisseau coule des le chargement
+                    chunk.markPosForPostprocessing(pos.set(x, c.water(), z)); // the stream flows as soon as it loads
                 }
             }
         }
@@ -94,7 +94,7 @@ public final class ReefSea {
                 return ReefContent.REEF_SANDSTONE.get().defaultBlockState();
             }
             if (c.depth() > 19 && GiantTerrain.noise(x, z, 9, 267) > -0.2) {
-                return stone; // fond rocheux des grandes profondeurs
+                return stone; // rocky bottom of the great depths
             }
             return (GiantTerrain.noise(x, z, 30, 266) > 0.45 ? ReefContent.SHELL_GRAVEL : ReefContent.REEF_SAND).get().defaultBlockState();
         }

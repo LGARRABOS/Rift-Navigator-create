@@ -19,10 +19,10 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import java.util.List;
 
 /**
- * Chargeur de cellules. Tant que l'arbre tourne, il ajoute 1 UC a la cellule posee toutes les
- * {@code charger.secondsPerUnit} secondes a 128 tr/min (plus vite ou plus lentement selon la vitesse). Chaque
- * poussiere de faille apporte {@code charger.unitsPerDust} UC (4 par defaut : 2 poussieres par cellule de 8 UC,
- * 8 par cellule renforcee de 32 UC). Impact de stress fixe : {@code charger.stressPerRpm} SU par tr/min.
+ * Cell charger. As long as the shaft turns, it adds 1 unit to the cell in place every {@code charger.secondsPerUnit}
+ * seconds at 128 rpm (faster or slower depending on the speed). Each rift dust brings {@code charger.unitsPerDust}
+ * units (4 by default: 2 dusts per 8-unit cell, 8 per 32-unit reinforced cell). Fixed stress impact: {@code
+ * charger.stressPerRpm} SU per rpm.
  */
 public class CellChargerBlockEntity extends KineticBlockEntity implements Clearable {
 
@@ -47,8 +47,8 @@ public class CellChargerBlockEntity extends KineticBlockEntity implements Cleara
     };
 
     /**
-     * Ce que voient entonnoirs et tapis : on insere cellules et poussiere, on n'extrait qu'une cellule pleine.
-     * Un tapis qui pousse une cellule vide la depose ; un entonnoir sous le chargeur reprend les cellules pleines.
+     * What hoppers and belts see: cells and dust are inserted, only a full cell is extracted. A belt pushing an empty
+     * cell puts it in; a hopper under the charger takes the full cells.
      */
     private final IItemHandler automation = new IItemHandler() {
         @Override
@@ -63,7 +63,7 @@ public class CellChargerBlockEntity extends KineticBlockEntity implements Cleara
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            // Une cellule deja pleine n'a rien a faire ici.
+            // A cell already full has no business here.
             if (slot == CELL_SLOT && RiftCellItem.charge(stack) >= capacityOf(stack)) {
                 return stack;
             }
@@ -97,9 +97,9 @@ public class CellChargerBlockEntity extends KineticBlockEntity implements Cleara
         }
     };
 
-    /** UC deja payees en poussiere, pas encore versees dans une cellule. */
+    /** Units already paid in dust, not yet poured into a cell. */
     private int dustCredit;
-    /** Avancement vers la prochaine UC, en ticks a 128 tr/min. */
+    /** Progress towards the next unit, in ticks at 128 rpm. */
     private float progress;
     private int lastComparator = -1;
 
@@ -124,14 +124,14 @@ public class CellChargerBlockEntity extends KineticBlockEntity implements Cleara
         return !cell.isEmpty() && RiftCellItem.charge(cell) >= capacityOf(cell);
     }
 
-    /** Peut charger : cellule non pleine et poussiere (ou credit) disponible. */
+    /** Can charge: cell not full and dust (or credit) available. */
     public boolean canWork() {
         final ItemStack cell = inventory.getStackInSlot(CELL_SLOT);
         return !cell.isEmpty() && !isCellFull()
                 && (dustCredit > 0 || !inventory.getStackInSlot(DUST_SLOT).isEmpty());
     }
 
-    /** Avancement vers la prochaine UC, de 0 a 1 (affiche par Jade). */
+    /** Progress towards the next unit, from 0 to 1 (shown by Jade). */
     public float progressFraction() {
         final double needed = RiftConfig.CHARGER_SECONDS_PER_UNIT.get() * 20.0;
         return needed <= 0 ? 0f : (float) Math.min(1.0, progress / needed);
@@ -203,7 +203,7 @@ public class CellChargerBlockEntity extends KineticBlockEntity implements Cleara
         notifyUpdate();
     }
 
-    /** Ligne d'etat (clic droit main vide sans cellule). */
+    /** Status line (right click with an empty hand, without a cell). */
     public Component statusLine() {
         return Component.translatable("message.therift.charger.status",
                 inventory.getStackInSlot(DUST_SLOT).getCount(), dustCredit).withStyle(ChatFormatting.GRAY);
@@ -216,7 +216,7 @@ public class CellChargerBlockEntity extends KineticBlockEntity implements Cleara
         }
     }
 
-    // --- Lunettes d'ingenieur ---
+    // --- Engineer's goggles ---
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
@@ -236,7 +236,7 @@ public class CellChargerBlockEntity extends KineticBlockEntity implements Cleara
         return true;
     }
 
-    // --- Sauvegarde ---
+    // --- Saving ---
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {

@@ -29,12 +29,12 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Traversee d'une faille de depart : des qu'une partie du vaisseau touche le plan de la faille, tout le vaisseau
- * saute (meme s'il deborde de la faille). Le saut part au tick suivant, hors du tick de l'entite.
+ * Crossing a departure rift: as soon as part of the ship touches the plane of the rift, the whole ship jumps (even if
+ * it sticks out of the rift). The jump leaves at the next tick, outside the entity's tick.
  */
 public final class RiftCrossing {
 
-    /** Au-dela de cette distance entre le vaisseau et sa faille, la faille se referme. */
+    /** Beyond this distance between the ship and its rift, the rift closes. */
     private static final double MAX_DISTANCE = 160.0;
 
     private RiftCrossing() {
@@ -65,7 +65,7 @@ public final class RiftCrossing {
                         rift.normal());
             }
             if (emitter != null) {
-                // Rayon tendu de l'emetteur jusqu'au plan de la faille.
+                // Beam of the emitter stretched to the plane of the rift.
                 final Vec3 from = Sable.HELPER.projectOutOfSubLevel(level, Vec3.atCenterOf(emitter.getBlockPos()));
                 final float length = (float) Math.max(1.0, rift.position().subtract(from).dot(rift.normal()) - 0.5);
                 emitter.setBeam(RiftEmitterBlockEntity.BEAM_RIFT, 1f, rift.color(), Math.min(48f, length));
@@ -76,7 +76,7 @@ public final class RiftCrossing {
             final List<ServerSubLevel> group = ShipGroup.carried(ship);
             for (Player player : Passage.around(level, group)) {
                 if (RiftPassengers.atRisk(player, emitterTier, group)) {
-                    // Debout sur le pont : il sera dechire. Consigne au milieu de l'ecran et alarme.
+                    // Standing on the deck: they will be torn apart. Instruction in the middle of the screen and alarm.
                     final Component sit = Component.translatable("message.therift.rift.sit_down_open")
                             .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
                     fr.luc.therift.navigation.jump.RiftHud.banner(player, sit, 1);
@@ -90,10 +90,10 @@ public final class RiftCrossing {
                             rift.ticksLeft() / 20).withStyle(ChatFormatting.LIGHT_PURPLE), true);
                 }
             }
-            // La faille ouverte gronde : son en boucle cote client (RiftEntity.tick).
+            // The open rift rumbles: looping sound on the client (RiftEntity.tick).
         }
         if (rift.tickCount == rift.crossableAt()) {
-            // La faille devient traversable : meme annonce au milieu de l'ecran que l'arrivee imminente.
+            // The rift becomes crossable: same announcement in the middle of the screen as the imminent arrival.
             for (Player player : Passage.around(level, ShipGroup.carried(ship))) {
                 fr.luc.therift.navigation.jump.RiftHud.banner(player, Component.translatable("message.therift.rift.open",
                         rift.ticksLeft() / 20).withStyle(ChatFormatting.LIGHT_PURPLE), 3);
@@ -112,8 +112,8 @@ public final class RiftCrossing {
     }
 
     /**
-     * Aspiration : une fois la faille formee, le vaisseau est entraine vers elle a vitesse constante (montee en 1 s),
-     * recentre sur son axe et stabilise en rotation. Sans cela, un vaisseau sans helices resterait sur place.
+     * Pull: once the rift is formed, the ship is drawn towards it at constant speed (reached in 1 s), recentred on its
+     * axis and stabilised in rotation. Without this, a ship without propellers would stay where it is.
      */
     private static void pull(ServerLevel level, ServerSubLevel ship, AABB shipBox, RiftEntity rift) {
         final double speed = RiftConfig.RIFT_PULL_SPEED.get();
@@ -129,7 +129,7 @@ public final class RiftCrossing {
         }
         final Vec3 n = rift.normal();
         final Vec3 toRift = rift.position().subtract(shipBox.getCenter());
-        // Ecart au centre de la faille, dans son plan : corrige en une seconde environ, 4 blocs/s au plus.
+        // Offset from the centre of the rift, in its plane: corrected in about one second, 4 blocks/s at most.
         Vec3 lateral = toRift.subtract(n.scale(toRift.dot(n)));
         if (lateral.length() > 4.0) {
             lateral = lateral.normalize().scale(4.0);
@@ -141,10 +141,10 @@ public final class RiftCrossing {
                 current.x + (target.x - current.x) * 0.25,
                 current.y + (target.y - current.y) * 0.25,
                 current.z + (target.z - current.z) * 0.25);
-        // Rotation : ramenee vers la position a plat (cap garde), sinon la trainee fait basculer le vaisseau.
+        // Rotation: brought back to level (heading kept), otherwise the drag tips the ship over.
         final Vector3d level0 = fr.luc.therift.navigation.warp.ShipStabilizer.correction(ship.logicalPose().orientation());
-        // Rotation autour de la verticale coupee : la trainee (vaisseau fille amarre sur le cote) faisait tourner le
-        // cap d'environ 1 degre a chaque saut (mesure au serveur).
+        // Rotation around the vertical cut: the drag (daughter ship docked on the side) turned the heading by about 1
+        // degree at each jump (measured on the server).
         final Vector3d spin = angular == null ? level0 : angular.mul(1, 0, 1).lerp(level0, 0.3);
         pipeline.resetVelocity(ship);
         pipeline.addLinearAndAngularVelocity(ship, linear, spin);
@@ -161,7 +161,7 @@ public final class RiftCrossing {
             state.emitter().setBeam(RiftEmitterBlockEntity.BEAM_OFF, 0f, rift.color());
         }
         if (state != null && state.generator() != null) {
-            // La fissure d'annonce se referme : la faille d'arrivee s'ouvre a sa place.
+            // The announcement crack closes: the arrival rift opens in its place.
             ArrivalAlert.end(state.generator());
         }
         final JumpService.Outcome outcome = console == null
@@ -181,9 +181,9 @@ public final class RiftCrossing {
     }
 
     /**
-     * Voyageurs isoles : ce qui traverse la faille ouverte sans etre a bord du vaisseau. Les objets, fleches, blocs qui
-     * tombent (et les etres vivants epargnes : Creatif, tag rift_immune, faille non mortelle) ressortent au-dessus de
-     * l'ancre avec leur vitesse ; les autres etres vivants sont dechires, les boss repousses.
+     * Lone travellers: what goes through the open rift without being aboard the ship. Items, arrows, falling blocks
+     * (and spared living beings: Creative, tag rift_immune, non-lethal rift) come out above the anchor with their
+     * speed; other living beings are torn apart, bosses pushed back.
      */
     private static void transit(ServerLevel level, RiftEntity rift, ServerSubLevel ship) {
         final Vec3 n = rift.normal();
@@ -209,7 +209,7 @@ public final class RiftCrossing {
             final Vec3 rel = now.subtract(c);
             final double u = rel.dot(axes[0]) / hw;
             final double v = rel.dot(axes[1]) / hh;
-            // Forme en fuseau : on accepte l'ellipse inscrite.
+            // Spindle shape: we accept the inscribed ellipse.
             if (u * u + v * v > 1.0) {
                 continue;
             }
@@ -229,7 +229,7 @@ public final class RiftCrossing {
         tell(level, ship, Component.translatable("message.therift.rift.closed").withStyle(ChatFormatting.RED), false);
     }
 
-    /** Le vaisseau touche-t-il le plan de la faille, a l'interieur de sa surface ? */
+    /** Does the ship touch the plane of the rift, inside its surface? */
     static boolean touches(AABB shipBox, RiftEntity rift) {
         if (!shipBox.intersects(rift.riftBox())) {
             return false;
@@ -256,8 +256,8 @@ public final class RiftCrossing {
     }
 
     /**
-     * Taille d'une faille pour un vaisseau qui la traverse selon {@code normal} : sa section, plus une marge,
-     * plafonnee au cote maximal du portail. Renvoie {largeur, hauteur, demi-profondeur du vaisseau}.
+     * Size of a rift for a ship going through it along {@code normal}: its cross-section, plus a margin, capped at the
+     * maximum side of the portal. Returns {width, height, half-depth of the ship}.
      */
     public static float[] size(BoundingBox3dc box, Vec3 normal, int maxSide) {
         final double ex = (box.maxX() - box.minX()) / 2;
@@ -268,8 +268,8 @@ public final class RiftCrossing {
         final double sectionH = 2 * (Math.abs(axes[1].x) * ex + Math.abs(axes[1].y) * ey + Math.abs(axes[1].z) * ez);
         final double depth = Math.abs(normal.x) * ex + Math.abs(normal.y) * ey + Math.abs(normal.z) * ez;
         final double scale = fr.luc.therift.navigation.RiftConfig.RIFT_SIZE_SCALE.get();
-        // Largeur : section + 4 blocs, +25 %. Hauteur : la dechirure est effilee en haut et en bas, elle doit etre bien
-        // plus haute que le vaisseau (x 1,8) et jamais plus basse que 90 % de sa largeur ni que 10 blocs.
+        // Width: cross-section + 4 blocks, +25%. Height: the tear tapers at the top and bottom, it must be much taller
+        // than the ship (x 1.8) and never lower than 90% of its width nor than 10 blocks.
         final double w = (sectionW + 4) * 1.25 * scale;
         final double h = Math.max(Math.max((sectionH + 4) * 1.8, w * 0.9), 10) * scale;
         return new float[]{(float) Math.min(maxSide, w), (float) Math.min(maxSide * 1.6, h), (float) depth};

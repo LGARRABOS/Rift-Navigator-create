@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
-/** Client du terrain de The Rift : textures, couche translucide et brouillard violet de l'eau de faille. */
+/** Client of The Rift's terrain: textures, translucent layer and purple fog of rift water. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class TerrainClient {
     private static final ResourceLocation STILL = id("block/rift_water_still");
@@ -72,7 +72,7 @@ public final class TerrainClient {
                 return 0xFFFFFFFF;
             }
 
-            // eau des recifs : son propre dessin, sa teinte et ses textures
+            // reef water: its own drawing, tint and textures
             @Override
             public boolean renderFluid(@NotNull FluidState state, @NotNull BlockAndTintGetter getter, @NotNull BlockPos pos,
                                        @NotNull VertexConsumer buffer, @NotNull BlockState block) {
@@ -115,7 +115,7 @@ public final class TerrainClient {
                                         @NotNull FogShape shape) {
                 final ClientLevel level = Minecraft.getInstance().level;
                 if (level != null && ReefWater.isHere(camera.getBlockPosition())) {
-                    // cecite et obscurite gardent leur brouillard
+                    // blindness and darkness keep their fog
                     if (!(camera.getEntity() instanceof LivingEntity living) || !living.hasEffect(MobEffects.BLINDNESS) && !living.hasEffect(MobEffects.DARKNESS)) {
                         ReefUnderwater.fog(level, partialTick);
                     }

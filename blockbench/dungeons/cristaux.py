@@ -1,7 +1,7 @@
-# Blocs du donjon des cristaux (nuit du 29 au 30 decembre 2026, premier jet fait sans attendre la validation de Luc, a reprendre avec lui).
-# Pierre lilas taillee en facettes, argent rose, carrelage prune, cristaux de couleur. Motifs : prismes, losanges et couronne de la Reine.
-# Meme methode que recifs.py : carte de hauteur eclairee d'en haut a gauche ; les variantes ont le meme pourtour.
-# Lancer depuis la racine : python blockbench/dungeons/cristaux.py -> textures_cristaux, puis tools/make_crystal_dungeon.py
+# Blocks of the crystal dungeon (night of 29 to 30 December 2026, first draft made without waiting for Luc's approval, to be reworked with them).
+# Lilac stone cut in facets, pink silver, plum tiling, coloured crystals. Patterns: prisms, diamonds and the Queen's crown.
+# Same method as recifs.py: height map lit from the top left; the variants have the same outline.
+# Run from the root: python blockbench/dungeons/cristaux.py -> textures_cristaux, then tools/make_crystal_dungeon.py
 import sys
 from pathlib import Path
 
@@ -41,7 +41,7 @@ def tex(th, **k):
 
 
 def bricks(v=0):
-    """Deux assises aux pierres taillees en facette : la moitie haute de chaque pierre est claire, le bas dans l'ombre, coupees en biais."""
+    """Two courses of stones cut in facets: the upper half of each stone is light, the bottom in shadow, cut at an angle."""
     t = tex(WALL)
     block(t, 0, 0, 15, 7); block(t, 8, 8, 15, 7)
     for y0, x0 in ((0, 0), (8, 8)):
@@ -68,7 +68,7 @@ def cracked(v=0):
 
 
 def shard(t, mat, tip, foot, w):
-    """Eclat de cristal incruste : arete claire a gauche, face sombre a droite, pointe blanche."""
+    """Inlaid crystal shard: light ridge on the left, dark face on the right, white tip."""
     n = abs(foot[0] - tip[0]); s = 1 if foot[0] > tip[0] else -1
     for i in range(n + 1):
         y = tip[0] + s * i; c = tip[1] + (foot[1] - tip[1]) * i / n; r = min(w, .5 + i * .6)
@@ -94,7 +94,7 @@ def smooth(v=0):
 
 
 def paving(v=0):
-    """Dalle a quatre pans autour d'un losange : elle fait une etoile avec ses voisines."""
+    """Four-sided slab around a diamond: it makes a star with its neighbours."""
     t = tex(LIGHT, wrap=False); t.h[:] = 1; t.h[EDGE == 0] = .62; t.tone[:] = -.75
     body = EDGE >= 1
     t.tone[body & (DIA > 6)] += np.where((X < 8) == (Y < 8), .28, -.18)[body & (DIA > 6)]
@@ -125,7 +125,7 @@ SHAFT = [2.6, 4.9, 6.6, 6.9, 5.6, 5.4, 5.2, 5.0, 4.9, 4.7, 4.5, 4.3, 3.2, 3.0, 2
 
 
 def pillar(v=0):
-    """Fut a pans coupes : trois faces nettes, une arete vive."""
+    """Chamfered shaft: three clean faces, one sharp edge."""
     t = tex(WALL); t.h[:] = 1; t.tone[:] = np.array(SHAFT) - 4.6; r = rng(120 + v)
     for _ in range(4 + 2 * v):
         x, y, n = int(r.integers(4, 12)), int(r.integers(16)), int(r.integers(2, 6))
@@ -142,7 +142,7 @@ def rows(spec, th=WALL):
 
 
 def capital():
-    """Chapiteau : gerbe de prismes sous une tablette claire, bague d'argent dessous."""
+    """Capital: sheaf of prisms under a light tablet, silver ring underneath."""
     t = rows([(1.4, 2.2, S), (1.4, 1.6, S), (1.1, .8, S), (.3, -2.2, S)] + [(.3, -2.1, S)] * 9 + [(1.3, .9, V), (1.3, -.3, V), (.5, -1.8, V)])
     for cx, top in ((1.5, 6), (5.5, 4), (9.5, 4), (13.5, 6)):
         for y in range(top, 13):
@@ -179,14 +179,14 @@ def crown(t, y0, x0, mat=V):
 
 
 def frieze():
-    """Brique gravee : une couronne dans un cadre a pans coupes. Piece d'accent, jamais en longue ligne."""
+    """Chiseled brick: a crown in a chamfered frame. Accent piece, never in a long line."""
     t = tex(WALL, wrap=False); t.h[:] = 1.4; t.tone[:] = .3; t.h[EDGE == 2] = .7; t.tone[EDGE == 2] = -1.6
     t.h[EDGE > 2] = 1; t.tone[EDGE > 2] = -1.2; grain(t, rng(260), EDGE > 2, 7, .3)
     return crown(t, 4, 4)
 
 
 def medallion():
-    """Grand prisme taille, vu de face, serti d'argent."""
+    """Large cut prism, seen from the front, set in silver."""
     t = tex(DARK, wrap=False); t.h[:] = .7; t.tone[:] = -.4; t.mat[EDGE < 2] = V; t.h[EDGE < 2] = 1.4; t.tone[EDGE < 2] = .2; t.h[EDGE == 2] = .4
     d = np.maximum(np.abs(X - 7.5) * 1.35 + np.abs(Y - 7.5) * .62, np.abs(X - 7.5) * 1.6); gem = d < 5.6
     t.mat[gem] = np.where(Y < 8, C, M)[gem]; t.h[gem] = 1.3
@@ -195,7 +195,7 @@ def medallion():
 
 
 def panel(v=0):
-    """Facettes de faience prune, continues : elles garnissent niches et bandeaux."""
+    """Plum faience facets, continuous: they line niches and bands."""
     t = tex(DARK); t.h[:] = 1
     for y in range(16):
         for x in range(16):
@@ -224,7 +224,7 @@ def silver(v=0):
 
 
 def trim(v=0):
-    """Bande d'argent : losanges entre deux baguettes, sans raccord."""
+    """Silver band: diamonds between two rods, seamless."""
     t = rows([(1.3, 1, S), (1.3, .1, S), (.5, -1.7, S), (1, -.4, S)] + [(.7, -1.5, S)] * 8 + [(1, -.3, S), (.5, -1.7, S), (1.3, .7, S), (1.3, -.6, S)], METAL)
     for cx in (3.5, 11.5):
         d = np.abs(X - cx) + np.abs(Y - 7.5); m = d < 4.2; t.h[m] = 1.5; t.tone[m] = np.where(X < cx, .9, -.3)[m]
@@ -244,7 +244,7 @@ def trim_top():
 
 
 def lamp():
-    """Cristal taille clair dans une monture d'argent, le meme dans tous les sens."""
+    """Light cut crystal in a silver mount, the same in all directions."""
     t = tex(METAL, wrap=False); t.h[:] = 1.4; t.h[EDGE == 1] = 1; t.tone[EDGE == 1] = -1
     k = EDGE >= 2; t.h[k] = .3; t.tone[k] = -2; g = np.maximum(np.maximum(np.abs(X - 7.5), np.abs(Y - 7.5)), DIA * .7) < 5.9
     t.mat[g] = M; t.h[g] = 1; t.fix[g] = np.where(DIA < 3, 4, np.where((X < 8) & (Y < 8), 4, np.where((X < 8) | (Y < 8), 3, 2)))[g]
@@ -259,7 +259,7 @@ def recolor(name, cols):
 
 
 def glass(color, alpha, lead, edge, v=0):
-    """Verre : facettes a peine teintees et resille en losange, continue d'un bloc a l'autre."""
+    """Glass: barely tinted facets and diamond lattice, continuous from one block to the next."""
     out = np.zeros((16, 16, 4), np.uint8); a, c = (X + Y) % 16, (X - Y) % 16
     k = np.where((a < 8) == (c < 8), 1., .86)[..., None]; out[..., :3] = np.clip(np.array(color) * k, 0, 255); out[..., 3] = alpha
     if lead:
@@ -270,7 +270,7 @@ def glass(color, alpha, lead, edge, v=0):
 
 
 def mirror(v=0):
-    """Miroir de la Reine : degrade d'argent froid, reflets en biais continus."""
+    """The Queen's mirror: cold silver gradient, continuous slanted reflections."""
     out = np.zeros((16, 16, 4), np.uint8); out[..., 3] = 255; cols = ramp("7f8fc4", "9fb2de", "c0d2f2", "dfeaff", "ffffff")
     band = (X + Y) % 16
     out[..., :3] = np.array(cols)[np.select([band == 3, (band > 3) & (band < 7), band == 9], [4, 3, 3], 1 + (band > 11))]
@@ -279,14 +279,14 @@ def mirror(v=0):
 
 
 def bridge(cols):
-    """Pont de lumiere : trame en losanges, bord vif."""
+    """Bridge of light: diamond weave, bright edge."""
     out = np.zeros((16, 16, 4), np.uint8); a, c = (X + Y) % 8, (X - Y) % 8
     out[..., :3] = cols[2]; out[..., 3] = 120; m = (a == 7) | (c == 0); out[m, :3] = cols[3]; out[m, 3] = 190; out[m & (a == c), :3] = cols[4]
     return Image.fromarray(out)
 
 
 def veil(cols):
-    """Voile de lumiere : plis verticaux, plus denses au bord."""
+    """Veil of light: vertical folds, denser at the edge."""
     out = np.zeros((16, 16, 4), np.uint8); w = .5 + .5 * np.sin(2 * np.pi * (X / 8 + .06 * np.sin(2 * np.pi * Y / 16)))
     for x in range(16):
         for y in range(16):
@@ -330,7 +330,7 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True); T = build()
     for name, im in T.items(): im.save(OUT / f"{name}.png")
     print(len(T), "textures")
-    if len(sys.argv) > 1:   # planche de controle : chaque texture repetee 3 x 3
+    if len(sys.argv) > 1:   # check sheet: each texture repeated 3 x 3
         ks = list(T); s = Image.new("RGB", (10 * 156, (len(ks) + 9) // 10 * 156), (40, 60, 70))
         for i, k in enumerate(ks):
             q = Image.new("RGBA", (48, 48))

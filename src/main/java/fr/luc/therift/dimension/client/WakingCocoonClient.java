@@ -58,9 +58,9 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Voyage par la carte des eveils (demande de Luc, 29 decembre 2026) : huit petales de pierre sortent du sol autour du joueur et se referment sur
- * lui ; il voit l'interieur, veine d'ambre, le temps que l'arrivee se dessine ; puis le cocon eclot devant la pierre choisie. Formes, dessin et
- * mouvements : {@code blockbench/waking_stone/waking_cocoon.bbmodel}, exporte par {@code tools/make_waking_stone.py}.
+ * Travel by the waking map (asked by Luc, 29 December 2026): eight stone petals rise from the ground around the player and close on them; they
+ * see the inside, veined with amber, while the arrival is drawn; then the cocoon blooms in front of the chosen stone. Shapes, drawing and
+ * movements: {@code blockbench/waking_stone/waking_cocoon.bbmodel}, exported by {@code tools/make_waking_stone.py}.
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class WakingCocoonClient {
@@ -68,23 +68,23 @@ public final class WakingCocoonClient {
             "key.categories.therift");
     private static final ResourceLocation BODY = TheRift.id("textures/entity/waking_cocoon.png"), GLOW = TheRift.id("textures/entity/waking_cocoon_glow.png");
     private static final BlockClips CLIPS = new BlockClips("waking_cocoon");
-    /** Un tick de fin de clip suffit a tout rentrer dans le sol. */
+    /** One tick at the end of the clip is enough to pull everything back into the ground. */
     private static final int OPEN_TICKS = 40, SINK_TICKS = 24;
-    /** Le voyageur reste au moins ce temps dedans ; au plus tard, on ouvre quoi qu'il arrive. */
+    /** The traveller stays inside at least this long; at the latest, it opens whatever happens. */
     private static final int COVER_TICKS = 26, LATEST = 600, READY_TICKS = 4;
-    /** Eclat de lumiere quand il se referme pour de bon et quand il s'ouvre (ticks). */
+    /** Flash of light when it closes for good and when it opens (ticks). */
     private static final float FLASH_IN = 5, FLASH_OUT = 9;
 
     private enum Mode { CLOSE, CUT, COVER, OPEN, SINK }
 
-    /** Un cocon, sur un joueur (tant qu'il se referme) ou a une place. */
+    /** A cocoon, on a player (while it is closing) or at a place. */
     private static final class Cocoon {
         private final int entity;
         private Vec3 pos;
         private final float yaw;
         private Mode mode;
         private int age;
-        /** Vitesse du clip ; un cocon d'arrivee, vu par les autres, se dresse deux fois plus vite puis s'ouvre. */
+        /** Speed of the clip; an arrival cocoon, seen by others, rises twice as fast then opens. */
         private float speed = 1;
         private boolean blooms;
 
@@ -103,7 +103,7 @@ public final class WakingCocoonClient {
     }
 
     private static final List<Cocoon> COCOONS = new ArrayList<>();
-    /** Celui du joueur, tant qu'il le tient ou le cache. */
+    /** The player's own, while it holds or hides them. */
     private static Cocoon own;
     private static int ready;
     private static Vec3 leftFrom = Vec3.ZERO;
@@ -112,7 +112,7 @@ public final class WakingCocoonClient {
     private WakingCocoonClient() {
     }
 
-    // --- touche et formes --------------------------------------------------------------------------------------------
+    // --- key and shapes --------------------------------------------------------------------------------------------
 
     @SubscribeEvent
     public static void onKeys(RegisterKeyMappingsEvent event) {
@@ -146,7 +146,7 @@ public final class WakingCocoonClient {
     private static void cube(JsonObject cube, List<Quad> out) {
         final Vector3f a = vector(cube, "from").div(16), b = vector(cube, "to").div(16), origin = vector(cube, "origin").div(16), turn = vector(cube, "rotation");
         for (var face : cube.getAsJsonObject("faces").entrySet()) {
-            // coins : haut gauche, bas gauche, bas droit, haut droit, vus de dehors
+            // corners: top left, bottom left, bottom right, top right, seen from outside
             final float[] c = switch (face.getKey()) {
                 case "north" -> new float[]{b.x, b.y, a.z, b.x, a.y, a.z, a.x, a.y, a.z, a.x, b.y, a.z};
                 case "south" -> new float[]{a.x, b.y, b.z, a.x, a.y, b.z, b.x, a.y, b.z, b.x, b.y, b.z};
@@ -179,7 +179,7 @@ public final class WakingCocoonClient {
         }
     }
 
-    // --- deroulement -------------------------------------------------------------------------------------------------
+    // --- sequence -------------------------------------------------------------------------------------------------
 
     public static void receive(WakingCocoonPayload payload) {
         final Minecraft mc = Minecraft.getInstance();
@@ -226,7 +226,7 @@ public final class WakingCocoonClient {
         }
     }
 
-    /** Le cocon du joueur est clos : on ne voit que lui. */
+    /** The player's cocoon is closed: it is all there is to see. */
     static boolean covers() {
         return own != null && own.mode == Mode.COVER;
     }
@@ -270,7 +270,7 @@ public final class WakingCocoonClient {
         switch (c.mode) {
             case CLOSE -> {
                 if (on == null && c.entity >= 0) {
-                    // parti hors de vue
+                    // gone out of sight
                     c.mode = Mode.CUT;
                     if (own == c) {
                         own = null;
@@ -346,7 +346,7 @@ public final class WakingCocoonClient {
         }
     }
 
-    /** Pris dans le cocon : on regarde autour de soi, on ne marche pas. S'accroupir l'annule (serveur). */
+    /** Caught in the cocoon: you look around, you do not walk. Crouching cancels it (server). */
     @SubscribeEvent
     public static void onInput(MovementInputUpdateEvent event) {
         if (own != null && event.getEntity() == Minecraft.getInstance().player && (own.mode == Mode.CLOSE || own.mode == Mode.COVER)) {
@@ -356,7 +356,8 @@ public final class WakingCocoonClient {
         }
     }
 
-    // --- dessin ------------------------------------------------------------------------------------------------------
+    // --- drawing
+    // ------------------------------------------------------------------------------------------------------
 
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
@@ -373,7 +374,7 @@ public final class WakingCocoonClient {
         final MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         final PoseStack pose = new PoseStack();
         if (last) {
-            // clos : le monde change dehors, on ne voit que l'interieur, autour de l'oeil meme en vue de dos
+            // closed: the world changes outside, only the inside is seen, around the eye even in third person
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
             night(pose, buffers);
             pose.translate(0, -1.62f, 0);
@@ -400,7 +401,7 @@ public final class WakingCocoonClient {
         RenderSystem.applyModelViewMatrix();
     }
 
-    /** Fond sombre derriere les petales : rien du dehors ne passe entre eux. */
+    /** Dark background behind the petals: nothing from outside shows between them. */
     private static void night(PoseStack pose, MultiBufferSource.BufferSource buffers) {
         final VertexConsumer b = buffers.getBuffer(RenderType.debugQuads());
         final float r = 4;
@@ -422,7 +423,7 @@ public final class WakingCocoonClient {
             case OPEN -> "open";
             case SINK -> "sink";
         };
-        // la lumiere monte avec les petales, bat une fois clos, et s'eteint quand ils rentrent dans le sol
+        // the light rises with the petals, beats once closed, and goes out when they return into the ground
         final float glow = switch (c.mode) {
             case CLOSE, CUT -> 0.35f + 0.65f * Mth.clamp((time - 0.6f) / 1.1f, 0, 1);
             case COVER -> 0.78f + 0.22f * Mth.sin(time * Mth.PI * 1.6f);
@@ -477,7 +478,7 @@ public final class WakingCocoonClient {
         }
     }
 
-    /** La vue se resserre a mesure qu'il se referme, puis se detend d'un coup. */
+    /** The view narrows as it closes, then relaxes at once. */
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov event) {
         if (own == null || !event.usedConfiguredFov()) {
@@ -493,7 +494,7 @@ public final class WakingCocoonClient {
         event.setFOV(event.getFOV() * (1 - 0.1 * tight * tight * (3 - 2 * tight)));
     }
 
-    /** Eclat d'ambre : le moment ou l'on est emporte, et celui ou le cocon s'ouvre. */
+    /** Amber flash: the moment you are carried away, and the moment the cocoon opens. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onGui(RenderGuiEvent.Post event) {
         if (own == null) {
@@ -502,7 +503,7 @@ public final class WakingCocoonClient {
         final float age = own.age + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         final float light = switch (own.mode) {
             case CLOSE -> Mth.clamp((age - (WakingCocoonPayload.CLOSE_TICKS - FLASH_IN)) / FLASH_IN, 0, 1) * 0.7f
-                    * (1 - Mth.clamp((age - WakingCocoonPayload.CLOSE_TICKS - 4) / FLASH_OUT, 0, 1)); // l'arrivee se charge encore
+                    * (1 - Mth.clamp((age - WakingCocoonPayload.CLOSE_TICKS - 4) / FLASH_OUT, 0, 1)); // the arrival is still loading
             case COVER -> 0.7f * (1 - Mth.clamp(age / FLASH_OUT, 0, 1));
             case OPEN -> 0.6f * (1 - Mth.clamp(age / FLASH_OUT, 0, 1));
             default -> 0;

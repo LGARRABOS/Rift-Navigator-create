@@ -4,7 +4,7 @@ from PIL import Image,ImageFilter,ImageDraw,ImageEnhance
 A=icons.A;MC='/tmp/maq/mc/assets/minecraft/';PR='/home/user/Rift-Navigator-create/docs/promo/';G=A+'textures/gui/title/'
 D=json.load(open('/mnt/project-files/progres/progres.json'))
 N,L=Image.NEAREST,Image.LANCZOS
-# polices
+# fonts
 FT={}
 def addf(f,rows,h,asc,k):
     im=Image.open(f).convert('RGBA');cw=im.width//max(len(r) for r in rows);ch=im.height//len(rows);a=np.array(im)[...,3]
@@ -156,7 +156,7 @@ NAMES=dict(village=('LE VILLAGE',430,462),temple=('LE TEMPLE',790,88),reef=('LES
 def st(i):return 'done' if i in DONE else 'next' if i==NEXT else 'secret' if AD[i]['s'] else 'lock'
 def carte(z=1,ox=0,oy=0,sel=None,dark=.62):
     im=bg(dark);T=lambda p:((p[0]-ox)*z,(p[1]-oy)*z)
-    # faille d'arrivee et baleine
+    # arrival rift and whale
     r=Image.open(PR+'element_rift_monde.png').convert('RGBA');h=int(250*z);r=r.resize((r.width*h//r.height,h),L);x,y=T((105,265));glow(im,x,y,230*z,(226,130,255),.75);paste(im,r,x,y)
     w=Image.open(PR+'baleine_profil.png').convert('RGBA');W=int(330*z);w=w.resize((W,w.height*W//w.width),L);x,y=T((1165,255));paste(im,w,x,y)
     for n,x,y,W,dm,hz in ISL:

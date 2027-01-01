@@ -1,4 +1,4 @@
-# etats des blocs de l'atelier pendant le combat
+# states of the workshop's blocks during the fight
 import re,sys,time,math,collections
 sys.path[:0]=['C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
 from t4lib import R

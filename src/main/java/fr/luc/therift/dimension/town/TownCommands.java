@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import java.util.Arrays;
 
-/** {@code /rift town} : droits sur la reserve pour les operateurs ; le reste sert aux essais. */
+/** {@code /rift town}: rights over the reserve for operators; the rest is for tests. */
 public final class TownCommands {
     private TownCommands() {
     }
@@ -56,7 +56,7 @@ public final class TownCommands {
                     return say(ctx);
                 })))
                 .then(debug("hurry").then(Commands.argument("seconds", IntegerArgumentType.integer(1, 100_000)).executes(ctx -> {
-                    // avance les attentes : chantier, arrivee, demande, convalescence
+                    // moves the waits forward: construction, arrival, request, convalescence
                     final TownData data = TownData.get(rift(ctx));
                     data.seconds += IntegerArgumentType.getInteger(ctx, "seconds");
                     if (data.yard != null) {

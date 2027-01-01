@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Pendant une cinematique, le client peut ne plus avoir les troncons du joueur ({@code rift/SceneView}) : son joueur ne bouge plus et n'envoie
- * plus sa position. Fige en plein saut, il serait expulse pour vol.
+ * During a cutscene, the client may no longer have the player's chunks ({@code rift/SceneView}): its player no longer moves and no longer
+ * sends its position. Frozen in mid-jump, they would be kicked for flying.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 abstract class ServerGamePacketListenerMixin {

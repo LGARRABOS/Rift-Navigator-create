@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Mini-carte de Xaero : comme {@link JourneyMapMinimapMixin}. */
+/** Xaero's minimap: like {@link JourneyMapMinimapMixin}. */
 @Pseudo
 @Mixin(targets = "xaero.hud.minimap.module.MinimapRenderer")
 abstract class XaeroMinimapMixin {

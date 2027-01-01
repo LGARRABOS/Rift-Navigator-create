@@ -7,10 +7,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Serveur vers client : joue une scene de la voix du boss final ({@code client/RiftVoiceOverlay}).
- *
- * @param lines cles de traduction des repliques, dans l'ordre
- * @param chat  cle du message affiche dans le chat a la fin, ou vide
+ * Server to client: plays a scene of the final boss's voice ({@code client/RiftVoiceOverlay}).
+ * @param lines translation keys of the lines, in order
+ * @param chat  key of the message shown in chat at the end, or empty
  */
 public record VoicePayload(List<String> lines, String chat) implements CustomPacketPayload {
     public static final Type<VoicePayload> TYPE = new Type<>(TheRift.id("voice"));

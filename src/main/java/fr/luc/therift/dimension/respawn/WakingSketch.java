@@ -31,22 +31,21 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * Ce qu'un explorateur avait deja dessine sur la carte des eveils (demande de Luc, 29 decembre 2026) : toute l'ile de depart et quelques endroits plus loin,
- * les vrais de ce monde. Montre a tous ceux qui ont la carte, sous ce qu'ils ont releve eux-memes ({@link WakingChart#send}). Que du terrain : aucune pierre
- * d'eveil, et rien des biomes fermes.
- * <p>
- * L'ile est la meme partout : elle vient d'un fichier ({@code tools/make_waking_chart.js}). Le reste se calcule une fois par monde, hors du fil du serveur,
- * d'apres le bruit du terrain, sans generer de tronçon.
+ * What an explorer had already drawn on the waking map (asked by Luc, 29 December 2026): the whole starting island and a few places further away, the real
+ * ones of this world. Shown to all who have the map, beneath what they have surveyed themselves ({@link WakingChart#send}). Terrain only: no waking stone,
+ * and nothing of the closed biomes.
+ * <p> The island is the same everywhere: it comes from a file ({@code tools/make_waking_chart.js}). The rest is computed once per world, off the server
+ * thread, from the terrain noise, without generating a chunk.
  */
 final class WakingSketch extends SavedData {
     private static final String CRASH = "/data/" + TheRift.MOD_ID + "/waking/crash_island.bin.gz";
-    /** Tronçons dessines autour de la terre : le bord de la carte est ronge d'autant ({@code WakingChartArt.explored}). */
+    /** Chunks drawn around the land: the edge of the map is eaten away by as much ({@code WakingChartArt.explored}). */
     private static final int MARGIN = 5;
-    /** Endroits lointains sur des iles ordinaires, en plus de la cote du premier recif. */
+    /** Distant places on ordinary islands, besides the coast of the first reef. */
     private static final int PLACES = 4, TRIES = 6;
     private static final int X0 = RiftWorld.ISLAND_ORIGIN.getX() >> 4, Z0 = RiftWorld.ISLAND_ORIGIN.getZ() >> 4;
     private static final int WIDE = RiftWorld.ISLAND_SX >> 4, TALL = RiftWorld.ISLAND_SZ >> 4;
-    /** Case pas dessinee : hauteur 0, nature 255. */
+    /** Cell not drawn: height 0, nature 255. */
     private static final byte UNKNOWN = (byte) 255;
     private static final int VOID = Integer.MIN_VALUE;
 
@@ -67,7 +66,7 @@ final class WakingSketch extends SavedData {
         }
     }
 
-    /** Dessins de l'explorateur dans ce monde ; lance le calcul des endroits lointains la premiere fois. Vide hors de The Rift. */
+    /** Drawings of the explorer in this world; starts computing the distant places the first time. Empty outside The Rift. */
     static Map<Long, byte[]> of(ServerLevel level) {
         if (level.dimension() != RiftWorld.LEVEL) {
             return Map.of();
@@ -101,7 +100,7 @@ final class WakingSketch extends SavedData {
         return tag;
     }
 
-    /** Pose sur {@code under} ce que {@code cells} montre. */
+    /** Lays over {@code under} what {@code cells} shows. */
     static void lay(byte[] under, byte[] cells) {
         for (int i = 0; i < cells.length; i += 2) {
             if (cells[i + 1] != UNKNOWN) {
@@ -119,7 +118,7 @@ final class WakingSketch extends SavedData {
         return cells;
     }
 
-    /** Quatre cases d'un tronçon, deux octets chacune. */
+    /** Four cells of a chunk, two bytes each. */
     private void put(int x, int z, byte[] four) {
         final int half = WakingChart.SHEET / 2;
         final byte[] cells = sheets.computeIfAbsent(ChunkPos.asLong(Math.floorDiv(x, half), Math.floorDiv(z, half)), key -> blank());
@@ -130,13 +129,14 @@ final class WakingSketch extends SavedData {
         }
     }
 
-    // --- ile de depart -----------------------------------------------------------------------------------------------
+    // --- starting island
+    // -----------------------------------------------------------------------------------------------
 
     private static boolean inside(int x, int z) {
         return x >= X0 && z >= Z0 && x < X0 + WIDE && z < Z0 + TALL;
     }
 
-    /** Cases de l'ile, ligne par ligne ; vide si le fichier manque. */
+    /** Cells of the island, row by row; empty if the file is missing. */
     private static byte[] crashIsland() {
         final byte[] cells = new byte[WIDE * TALL * 8];
         try (InputStream file = WakingSketch.class.getResourceAsStream(CRASH)) {
@@ -150,7 +150,7 @@ final class WakingSketch extends SavedData {
         return cells;
     }
 
-    /** Tronçons a {@link #MARGIN} au plus de la terre de l'ile. */
+    /** Chunks at most {@link #MARGIN} from the island's land. */
     private static Set<Long> aroundLand(byte[] island) {
         final Set<Long> all = new LinkedHashSet<>();
         for (int i = 0; i < island.length; i += 2) {
@@ -168,7 +168,7 @@ final class WakingSketch extends SavedData {
         return all;
     }
 
-    // --- endroits lointains ------------------------------------------------------------------------------------------
+    // --- distant places ------------------------------------------------------------------------------------------
 
     private void travel(ServerLevel level) {
         final long start = Util.getMillis();
@@ -180,7 +180,7 @@ final class WakingSketch extends SavedData {
             final Map<Long, byte[]> drawn = new HashMap<>();
             for (long at : wanted) {
                 if (!level.getServer().isRunning()) {
-                    return null; // repris au prochain demarrage
+                    return null; // resumed at the next start
                 }
                 final byte[] four = surveyor.draw(new ChunkPos(at));
                 if (four != null) {
@@ -200,7 +200,7 @@ final class WakingSketch extends SavedData {
         }, level.getServer());
     }
 
-    /** Lit le terrain que le generateur ferait, sans demander de tronçon : jamais sur le fil du serveur. */
+    /** Reads the terrain the generator would make, without requesting a chunk: never on the server thread. */
     private static final class Surveyor {
         private final ServerLevel level;
         private final ChunkGenerator generator;
@@ -212,7 +212,7 @@ final class WakingSketch extends SavedData {
             random = level.getChunkSource().randomState();
         }
 
-        /** Ajoute les tronçons des endroits visites : la cote du premier recif tournee vers le depart, et des iles ordinaires dans d'autres directions. */
+        /** Adds the chunks of the visited places: the coast of the first reef facing the start, and ordinary islands in other directions. */
         void places(Collection<Long> wanted) {
             final SplittableRandom dice = new SplittableRandom(RiftSeed.value() ^ 0x3A9C7E);
             final int lx = RiftWorld.LANDING.getX(), lz = RiftWorld.LANDING.getZ();
@@ -232,7 +232,7 @@ final class WakingSketch extends SavedData {
                 double best = 0, x = 0, z = 0, way = 0;
                 for (int n = 0; n < TRIES; n++) {
                     final double turn = first + Math.PI * 2 * (k + dice.nextDouble(-0.28, 0.28)) / (PLACES + 1), c = Math.cos(turn), s = Math.sin(turn);
-                    // au-dela de l'ile de depart, plus ou moins loin selon l'endroit
+                    // beyond the starting island, more or less far depending on the place
                     double d = dice.nextDouble(210, 520);
                     while (RiftWorld.inIsland((int) (lx + c * (d - 210)), (int) (lz + s * (d - 210)), 0)) {
                         d += 16;
@@ -267,7 +267,7 @@ final class WakingSketch extends SavedData {
             return best;
         }
 
-        /** Part de terre autour d'un point, 0 a 1 ; 0 pres d'une ile geante. */
+        /** Share of land around a point, 0 to 1; 0 near a giant island. */
         private double land(double cx, double cz) {
             int count = 0;
             for (int i = 0; i < 9; i++) {
@@ -280,7 +280,7 @@ final class WakingSketch extends SavedData {
             return count / 9.0;
         }
 
-        /** Tache allongee et irreguliere, comme un releve laisse en plan. */
+        /** Elongated, irregular patch, like an unfinished survey. */
         private static void blob(Collection<Long> wanted, SplittableRandom dice, double x, double z, double way) {
             final double wide = dice.nextDouble(11, 14), tall = dice.nextDouble(8.5, 10.5), a = dice.nextDouble(Math.PI * 2), b = dice.nextDouble(Math.PI * 2);
             final int cx = Mth.floor(x) >> 4, cz = Mth.floor(z) >> 4;
@@ -295,8 +295,8 @@ final class WakingSketch extends SavedData {
         }
 
         /**
-         * Haut de la terre a quelques blocs pres, ou {@link #VOID}. La densite se lit point par point, tous les 8 blocs puis de plus en plus pres : 2 ms par
-         * colonne au lieu de 15 pour un tronçon entier ou {@code getBaseHeight}.
+         * Top of the land within a few blocks, or {@link #VOID}. The density is read point by point, every 8 blocks then closer and closer: 2 ms per column
+         * instead of 15 for a whole chunk or {@code getBaseHeight}.
          */
         private int top(int x, int z) {
             for (int y = level.getMaxBuildHeight() - 8; y > level.getMinBuildHeight(); y -= 8) {
@@ -315,7 +315,7 @@ final class WakingSketch extends SavedData {
             return random.router().finalDensity().compute(new DensityFunction.SinglePointContext(x, y, z)) > 0;
         }
 
-        /** Quatre cases du tronçon, ou {@code null} dans un biome ferme. */
+        /** Four cells of the chunk, or {@code null} in a closed biome. */
         byte[] draw(ChunkPos pos) {
             final GiantIslands.Island giant = GiantIslands.nearest(pos.getMiddleBlockX(), pos.getMiddleBlockZ());
             if (giant != null && giant.kind() != GiantIslands.Kind.REEFS && giant.value(pos.getMiddleBlockX(), pos.getMiddleBlockZ()) > GiantIslands.BORDER) {
@@ -323,7 +323,7 @@ final class WakingSketch extends SavedData {
             }
             final byte[] four = new byte[8];
             if (RiftWorld.crashClearance(pos.getMiddleBlockX(), pos.getMiddleBlockZ()) < -12) {
-                return four; // vide degage autour de l'ile
+                return four; // cleared void around the island
             }
             for (int i = 0; i < 4; i++) {
                 final int x = pos.getMinBlockX() + i % 2 * WakingChart.CELL + WakingChart.CELL / 2, z = pos.getMinBlockZ() + i / 2 * WakingChart.CELL + WakingChart.CELL / 2;

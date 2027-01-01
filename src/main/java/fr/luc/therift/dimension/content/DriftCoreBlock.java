@@ -11,8 +11,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
- * Coeur de derive. {@code natural} : pose par la generation sous une petite ile, qu'il fera deriver des qu'un joueur approche
- * (navigation, {@link TheRift#drift}). Pose par un joueur, c'est une simple lampe : il n'emporte pas le sol sous ses pieds.
+ * Drift core. {@code natural}: placed by generation under a small island, which it will set adrift as soon as a player
+ * approaches (navigation, {@link TheRift#drift}). Placed by a player, it is a simple lamp: it does not carry away the ground
+ * under their feet.
  */
 public class DriftCoreBlock extends Block {
     public static final BooleanProperty NATURAL = BooleanProperty.create("natural");

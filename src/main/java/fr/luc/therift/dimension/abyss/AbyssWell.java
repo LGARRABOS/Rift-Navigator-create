@@ -2,9 +2,9 @@ package fr.luc.therift.dimension.abyss;
 
 import java.util.Arrays;
 
-/** L'ile, le puits en forme d'oeil, ses gradins, l'oeil central et ce qui pousse autour. */
+/** The island, the eye-shaped well, its tiers, the central eye and what grows around it. */
 final class AbyssWell {
-    /** Bord de chaque gradin (part de l'amande entiere) et hauteur du sol a l'interieur. */
+    /** Edge of each tier (share of the whole almond) and floor height inside. */
     static final double[] EDGE = {1, 0.87, 0.74, 0.61};
     static final int[] FLOOR = {124, 113, 102, 91, 80};
     static final int SURFACE = FLOOR[0];
@@ -25,7 +25,7 @@ final class AbyssWell {
         return (z - AbyssCells.MIN_Z) * AbyssCells.SIZE_X + x - AbyssCells.MIN_X;
     }
 
-    /** Demi-largeur (selon z) de l'amande de taille {@code k} a l'abscisse {@code u}. */
+    /** Half-width (along z) of the almond of size {@code k} at abscissa {@code u}. */
     static double halfAt(double u, double k) {
         final double t = u / (HALF_U * k);
         return t * t >= 1 ? 0 : HALF_V * k * Math.pow(1 - t * t, 0.8);
@@ -53,7 +53,7 @@ final class AbyssWell {
         return AbyssCells.in(x, 0, z) ? top[col(x, z)] : -1;
     }
 
-    /** Bord de l'ile : 0 au milieu, 1 a la cote. */
+    /** Edge of the island: 0 in the middle, 1 at the coast. */
     private double coast(int x, int z) {
         final double r = Math.pow(Math.pow(Math.abs(x) / 224.0, 2.5) + Math.pow(Math.abs(z) / 194.0, 2.5), 0.4);
         return r + (b.noise(x, 5, z, 34, 41) - 0.5) * 0.13 + (b.noise(x, 5, z, 11, 42) - 0.5) * 0.05;
@@ -75,7 +75,7 @@ final class AbyssWell {
                 if (shore > 0.93) {
                     t -= Math.pow((shore - 0.93) / 0.07, 1.6) * 16;
                 }
-                // sentier : la terre s'aplanit du bord sud jusqu'au puits
+                // path: the ground levels out from the south edge to the well
                 final double road = AbyssBuild.clamp((Math.abs(x - bend(z)) - 6) / 14, 0, 1);
                 if (z > 0) {
                     t = t * road + (SURFACE + 0.35 * (t - SURFACE)) * (1 - road);
@@ -134,12 +134,12 @@ final class AbyssWell {
         return ROCKS[(int) (b.noise(x, y, z, 5, 50) * 0.999 * ROCKS.length)];
     }
 
-    /** Milieu du sentier du sud a la distance {@code z}. */
+    /** Middle of the south path at distance {@code z}. */
     static double bend(double z) {
         return 14 * Math.sin((z - 86) / 26) * AbyssBuild.clamp((z - 90) / 30, 0, 1);
     }
 
-    // ------------------------------------------------------------------ puits
+    // ------------------------------------------------------------------ well
     void carve() {
         for (int z = -90; z <= 90; z++) {
             for (int x = -125; x <= 125; x++) {
@@ -149,7 +149,7 @@ final class AbyssWell {
                 }
                 final int level = level(q);
                 final int floor = FLOOR[level];
-                // facade : trois blocs d'epaisseur derriere chaque bord
+                // facade: three blocks thick behind each edge
                 for (int i = 0; i < 4; i++) {
                     if (q >= EDGE[i] && q < EDGE[i] + 0.045) {
                         for (int y = FLOOR[i + 1] - 1; y <= FLOOR[i]; y++) {
@@ -202,7 +202,7 @@ final class AbyssWell {
             return "smooth_abyss_dungeon_stone";
         }
         if (level == 4) {
-            // arene des Deux Mains : amandes concentriques autour de l'oeil
+            // arena of the Two Hands: concentric almonds around the eye
             final double m = q * 100 % 9;
             return m < 1.6 ? "abyss_dungeon_tiles" : b.noise(x, y, z, 6, 51) > 0.8 ? "abyss_stone" : b.rnd(x, y, z) < 0.07 ? "cracked_abyss_dungeon_bricks" : "abyss_dungeon_paving";
         }
@@ -213,7 +213,7 @@ final class AbyssWell {
         return b.noise(x, y, z, 7, 52) > 0.74 ? r < 0.5 ? "abyss_stone" : "veined_abyss_moss" : r < 0.07 ? "cracked_abyss_dungeon_bricks" : "abyss_dungeon_paving";
     }
 
-    /** Pilastres contre chaque mur, a pas regulier le long du bord. */
+    /** Pilasters against each wall, evenly spaced along the edge. */
     private void pilasters(int i) {
         walk(EDGE[i], 9, (x, z, nx, nz, s) -> {
             final int px = (int) Math.round(x - nx * 0.6);
@@ -229,7 +229,7 @@ final class AbyssWell {
         void at(double x, double z, double nx, double nz, int s);
     }
 
-    /** Parcourt le bord de l'amande de taille {@code q} tous les {@code step} blocs ; (nx, nz) pointe vers le dehors. */
+    /** Walks the edge of the almond of size {@code q} every {@code step} blocks; (nx, nz) points outwards. */
     static void walk(double q, double step, Step action) {
         for (int side = -1; side <= 1; side += 2) {
             double done = 0;
@@ -255,7 +255,7 @@ final class AbyssWell {
         }
     }
 
-    /** Escaliers, garde-corps, bornes : apres les couloirs. */
+    /** Stairs, railings, posts: after the corridors. */
     void furnish() {
         final int[] start = {-40, 26, -34, 18};
         final int[] side = {1, -1, 1, -1};
@@ -267,7 +267,7 @@ final class AbyssWell {
             stairs(i, start[i], side[i], way[i]);
         }
         centralEye();
-        // deux cercles brises ou passeront les mains
+        // two broken circles where the hands will come through
         for (int s = -1; s <= 1; s += 2) {
             b.ring(s * 46, BOTTOM, 0, 6.2, 7.6, "chiseled_abyss_dungeon_bricks");
             b.ring(s * 46, BOTTOM, 0, 5, 6.2, "abyss_dungeon_tiles");
@@ -433,7 +433,9 @@ final class AbyssWell {
         drips();
     }
 
-    /** Sentier dalle du bord sud au premier gradin, entre deux files de bornes ; un portique ruine marque l'arrivee. */
+    /**
+     * Paved path from the south edge to the first tier, between two rows of posts; a ruined portico marks the arrival.
+     */
     private void road() {
         for (int z = 82; z < 200; z++) {
             for (int x = -28; x <= 28; x++) {
@@ -475,7 +477,7 @@ final class AbyssWell {
         }
     }
 
-    /** Vrilles et pointes sous l'ile, bancs de nuages sous l'arene. */
+    /** Tendrils and spikes under the island, cloud banks under the arena. */
     private void drips() {
         for (int z = AbyssCells.MIN_Z + 1; z < AbyssCells.MIN_Z + AbyssCells.SIZE_Z - 1; z++) {
             for (int x = AbyssCells.MIN_X + 1; x < AbyssCells.MIN_X + AbyssCells.SIZE_X - 1; x++) {

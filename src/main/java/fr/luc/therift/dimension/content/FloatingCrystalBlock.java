@@ -14,9 +14,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Cristal flottant : mine par un joueur, ce qu'il donne s'envole lentement au lieu de tomber (objets sans gravite,
- * pousses vers le haut, freines par l'air) ; il faut les rattraper. Casse autrement (explosion, piston), il donne
- * son butin normalement.
+ * Floating crystal: mined by a player, what it gives flies away slowly instead of falling (items without gravity,
+ * pushed upwards, slowed by the air); they must be caught. Broken otherwise (explosion, piston), it gives its loot
+ * normally.
  */
 public class FloatingCrystalBlock extends Block {
 

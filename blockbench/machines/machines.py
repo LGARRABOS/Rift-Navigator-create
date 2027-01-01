@@ -1,10 +1,10 @@
-"""Modèles 3D des machines du Rift Create (d'après les concept arts validés par Luc le 20 décembre 2026).
+"""3D models of the Rift Create machines (from the concept art approved by Luc on 20 December 2026).
 
 python3 -I -B blockbench/machines/machines.py
--> blockbench/machines/models/*.json (modèles Minecraft, textures therift:block/machine/*),
-   bbmodel/*.bbmodel (à ouvrir dans Blockbench), textures/*.png, rendus/*.png et planches.
-Les parties animées (roues, tête de presse, fouet, mèche, hologramme, cristal) sont des modèles à part,
-centrés sur leur pivot indiqué dans PARTS.
+-> blockbench/machines/models/*.json (Minecraft models, textures therift:block/machine/*),
+   bbmodel/*.bbmodel (to be opened in Blockbench), textures/*.png, rendus/*.png and sheets.
+The animated parts (wheels, press head, whisk, drill bit, hologram, crystal) are separate models,
+centred on their pivot given in PARTS.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,7 +14,7 @@ from textures_gen import make
 
 T = make()
 MODELS = {}
-PARTS = {}   # nom de partie -> (modèle de base, pivot en pixels, axe de rotation, note)
+PARTS = {}   # part name -> (base model, pivot in pixels, rotation axis, note)
 
 
 def model(name):
@@ -33,14 +33,14 @@ def frame_posts(m, y0, y1, w=2, tex='trim', inset=0):
         m.box((x, y0, z), (x + w, y1, z + w), tex, 'montant')
 
 
-# =================== ÉNERGIE ===================
+# =================== ENERGY ===================
 def condenser(broken=False):
     m = model('broken_rift_condenser' if broken else 'rift_condenser')
     cas = 'casing_broken' if broken else 'casing'
     m.box((0, 0, 0), (16, 3, 16), cas, 'socle')
     m.box((0, 13, 0), (16, 16, 16), cas, 'toit')
     frame_posts(m, 3, 13, 2, cas if broken else 'trim')
-    # barreaux sur les quatre côtés (quelques-uns tordus ou absents si en panne)
+    # bars on the four sides (some bent or missing if broken)
     import random
     r = random.Random(3)
     for side in range(4):
@@ -90,13 +90,13 @@ def conduit(tier):
     g = max(1, w / 4)
     # centre
     c = model('rift_conduit_t%d_core' % tier)
-    lo, hi = a - 0.5, b + 0.5   # cadre : les 12 arêtes d'un cube
+    lo, hi = a - 0.5, b + 0.5   # frame: the 12 edges of a cube
     for (p, q) in ((lo, lo), (hi - 1, lo), (lo, hi - 1), (hi - 1, hi - 1)):
         c.box((p, lo, q), (p + 1, hi, q + 1), 'trim', 'arete_y')
         c.box((lo, p, q), (hi, p + 1, q + 1), 'trim', 'arete_x')
         c.box((p, q, lo), (p + 1, q + 1, hi), 'trim', 'arete_z')
     c.glow((8 - g, 8 - g, 8 - g), (8 + g, 8 + g, 8 + g), core_tex, 'coeur')
-    # branche vers le nord (tournée par le blockstate multipart)
+    # branch to the north (turned by the multipart blockstate)
     s = model('rift_conduit_t%d_side' % tier)
     for (x, y) in ((a, a), (b - 1, a), (a, b - 1), (b - 1, b - 1)):
         s.box((x, y, 0), (x + 1, y + 1, a - 0.5), 'trim' if tier > 1 else 'metal', 'rail')
@@ -104,7 +104,7 @@ def conduit(tier):
     s.box((a - 1, a - 1, 0), (b + 1, b + 1, 1), 'casing_dark', 'collier', faces={'north': None, 'south': 'casing_dark',
           'east': 'casing_dark', 'west': 'casing_dark', 'up': 'casing_dark', 'down': 'casing_dark'})
     s.glow((8 - g, 8 - g, -0.01), (8 + g, 8 + g, 1.01), core_tex, 'flux_collier')
-    # modèle d'objet : centre + deux branches nord / sud
+    # item model: centre + two north / south branches
     it = model('rift_conduit_t%d_item' % tier)
     it.elements += [e for e in c.elements]
     import copy
@@ -135,14 +135,14 @@ def converter(to_rift):
     m = model('rotation_to_rift_converter' if to_rift else 'rift_to_rotation_converter')
     casing_shell(m)
     port = 'port_violet' if to_rift else 'port_cyan'
-    # sortie / entrée d'énergie de faille à l'avant (nord)
+    # rift energy output / input at the front (north)
     m.box((3, 3, -1), (13, 13, 0), 'casing_dark', 'bride')
     m.glow((3, 3, -1.01), (13, 13, -1), port, 'pastille', faces={'north': port})
-    # flèches de flux sur les côtés (vers l'avant si rotation -> faille, vers l'arrière sinon)
+    # flow arrows on the sides (towards the front if rotation -> rift, towards the back otherwise)
     from blockmodel import auto_uv
     for face, f, t in (('west', (-0.01, 0, 0), (0, 16, 16)), ('east', (16, 0, 0), (16.01, 16, 16))):
         e = m.glow(f, t, 'flow_lines', 'fleches', faces={face: 'flow_lines'})
-    # collier de laiton à l'arrière (sud) : l'arbre de Create y entre
+    # brass collar at the back (south): Create's shaft enters there
     m.box((4, 4, 16), (12, 12, 17), 'brass', 'collier')
     m.particle = 'casing'
 
@@ -158,14 +158,14 @@ def crusher():
         m.box((x0, 13, 14), (x1, 15, 16), 'casing_dark', 'cadre_s')
     m.box((0, 13, 2), (2, 15, 14), 'casing_dark', 'cadre_o')
     m.box((14, 13, 2), (16, 15, 14), 'casing_dark', 'cadre_e')
-    for z in (5.5, 10.5):   # paliers des roues
+    for z in (5.5, 10.5):   # bearings of the wheels
         for x in (-0.5, 16):
             m.box((x, 8.5, z - 1.5), (x + 0.5, 11.5, z + 1.5), 'trim', 'palier')
             m.glow((x - 0.01 if x < 0 else x + 0.01, 9.5, z - 0.5), (x + 0.49 if x < 0 else x + 0.51, 10.5, z + 0.5), 'energy_violet', 'palier_voyant')
-    for i, x in enumerate((2, 5, 8, 11, 14)):   # voyants du socle
+    for i, x in enumerate((2, 5, 8, 11, 14)):   # indicators of the base
         m.glow((x - 0.5, 3.5, -0.2), (x + 0.5, 4.5, 0), 'energy_violet', 'voyant_n')
         m.glow((x - 0.5, 3.5, 16), (x + 0.5, 4.5, 16.2), 'energy_violet', 'voyant_s')
-    w = model('rift_crusher_wheel')   # une roue, axe X, centrée sur (8, 8, 8)
+    w = model('rift_crusher_wheel')   # a wheel, X axis, centred on (8, 8, 8)
     w.box((2, 4.5, 6), (14, 11.5, 10), 'crusher_wheel', 'roue_a')
     w.box((2, 6, 4.5), (14, 10, 11.5), 'crusher_wheel', 'roue_b')
     w.box((2, 5, 5), (14, 11, 11), 'crystal_cyan', 'roue_c', rot=('x', 45, (8, 8, 8)))
@@ -181,7 +181,7 @@ def press():
     frame_posts(m, 4, 14, 2, 'trim')
     m.box((4, 4, 4), (12, 5, 12), 'metal', 'enclume')
     m.box((3, 4, 3), (13, 4.5, 13), 'casing_dark', 'bac')
-    h = model('rift_press_head')   # tête mobile, position haute
+    h = model('rift_press_head')   # moving head, raised position
     h.box((3, 7.5, 3), (13, 9.5, 13), 'trim', 'plateau')
     for i in range(3):
         for j in range(3):
@@ -198,13 +198,13 @@ def mixer():
     m.box((0, 14, 0), (16, 16, 16), 'casing', 'toit')
     frame_posts(m, 6, 14, 1.5, 'trim')
     m.glow((1, 5.9, 1), (15, 6.01, 15), 'liquid_violet', 'liquide', faces={'up': 'liquid_violet'})
-    for k in range(6):   # chauffe intégrée : braises sur le bas de chaque face
+    for k in range(6):   # built-in heating: embers at the bottom of each face
         p = 1.5 + k * 2.6
         m.glow((p, 0.8, -0.2), (p + 1, 1.8, 0), 'energy_orange', 'braise_n')
         m.glow((p, 0.8, 16), (p + 1, 1.8, 16.2), 'energy_orange', 'braise_s')
         m.glow((-0.2, 0.8, p), (0, 1.8, p + 1), 'energy_orange', 'braise_o')
         m.glow((16, 0.8, p), (16.2, 1.8, p + 1), 'energy_orange', 'braise_e')
-    f = model('rift_mixer_whisk')   # fouet, tourne autour de Y
+    f = model('rift_mixer_whisk')   # whisk, turns around Y
     f.box((7.5, 7, 7.5), (8.5, 14, 8.5), 'metal', 'tige')
     f.glow((4, 7, 7.5), (12, 9, 8.5), 'crystal_cyan', 'pale_x')
     f.glow((7.5, 7, 4), (8.5, 9, 12), 'crystal_cyan', 'pale_z')
@@ -213,13 +213,13 @@ def mixer():
 
 
 def drill():
-    m = model('rift_drill')   # tournée vers le nord
+    m = model('rift_drill')   # facing north
     m.box((0, 0, 8), (16, 16, 16), 'casing', 'corps')
     m.box((1, 1, 7), (15, 15, 8), 'casing_dark', 'bride')
     for y in (3.5, 6.5, 9.5, 12.5):
         m.glow((-0.2, y - 0.5, 11), (0, y + 0.5, 12), 'energy_violet', 'voyant_o')
         m.glow((16, y - 0.5, 11), (16.2, y + 0.5, 12), 'energy_violet', 'voyant_e')
-    b = model('rift_drill_bit')   # mèche, axe Z, centrée sur (8, 8, 8)
+    b = model('rift_drill_bit')   # drill bit, Z axis, centred on (8, 8, 8)
     for i, (s, z0, z1) in enumerate(((12, 5, 7), (9.5, 3.5, 5), (7, 2, 3.5), (4.5, 0.75, 2), (2, -0.5, 0.75))):
         b.box((8 - s / 2, 8 - s / 2, z0), (8 + s / 2, 8 + s / 2, z1), 'drill_spiral', 'etage%d' % i,
               rot=('z', 22.5 if i % 2 else 0, (8, 8, 8)))
@@ -236,7 +236,7 @@ def workshop():
     m.box((9, 13, 9), (12, 15, 12), 'metal', 'bloc')
     m.glow((5, 13, 10), (6.5, 14, 11.5), 'energy_pink', 'eclat')
     m.box((3, 13, 3), (5, 13.5, 6), 'trim', 'outil')
-    hgr = model('rift_workshop_hologram')   # hologramme du plan, tourne lentement autour de Y
+    hgr = model('rift_workshop_hologram')   # hologram of the blueprint, turns slowly around Y
     hgr.glow((6, 15, 6), (10, 19, 10), 'energy_violet', 'plan', rot=('y', 45, (8, 8, 8)))
     hgr.glow((5, 16, 7), (11, 18, 9), 'energy_violet', 'plan_x', rot=('y', 45, (8, 8, 8)))
     for (x, y, z) in ((4, 16, 5), (11.5, 18, 6), (5, 19, 11), (11, 15.5, 11)):
@@ -244,7 +244,7 @@ def workshop():
     PARTS['rift_workshop_hologram'] = ('rift_workshop', [(8, 17, 8)], 'y', 'tourne et flotte, visible pendant l\'assemblage')
 
 
-# =================== OBJETS MAJEURS ===================
+# =================== MAJOR ITEMS ===================
 def protector():
     m = model('rift_protector')
     m.box((2, 0, 2), (14, 3, 14), 'casing_dark', 'socle')
@@ -252,7 +252,7 @@ def protector():
     for i, (s, y) in enumerate(((11, 3.5), (9.5, 5.5), (8, 7.5), (6.5, 9.5), (5, 11.5))):
         m.box((8 - s / 2, y, 8 - s / 2), (8 + s / 2, y + 1.2, 8 + s / 2), 'metal', 'anneau%d' % i)
     m.glow((6.8, 3, 6.8), (9.2, 13, 9.2), 'energy_cyan', 'flux', faces={'up': 'energy_cyan'})
-    c = model('rift_protector_crystal')   # cristal au sommet, tourne et pulse
+    c = model('rift_protector_crystal')   # crystal on top, turns and pulses
     c.glow((6.5, 13.5, 6.5), (9.5, 19, 9.5), 'crystal_cyan', 'cristal', rot=('y', 45, (8, 15.5, 8)))
     c.glow((5.5, 15, 5.5), (10.5, 17.5, 10.5), 'crystal_cyan', 'cristal_milieu', rot=('y', 45, (8, 15.5, 8)))
     c.glow((7.25, 19, 7.25), (8.75, 20, 8.75), 'crystal_cyan', 'cristal_pointe', rot=('y', 45, (8, 15.5, 8)))
@@ -328,7 +328,7 @@ def main():
     cards = []
     for title, sub, name in E:
         if name is None:
-            # trois conduits en L : centre + branches nord et est
+            # three conduits in an L: centre + north and east branches
             from blockmodel import Model as _M
             ims = []
             for t in (1, 2, 3):

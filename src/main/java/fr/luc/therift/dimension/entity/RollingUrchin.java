@@ -13,7 +13,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Oursin roulant : il roule vers sa proie, gonfle, tire ses piquants tout autour de lui, puis reste nu et fuit le temps qu'ils repoussent. */
+/** Rolling urchin: it rolls towards its prey, swells, shoots its spines all around it, then is left bare and flees while they grow back. */
 public final class RollingUrchin extends RiftMonster {
     public static final int ROLL = 0, SWELL = 1, FIRE = 2, BARE = 3;
     private static final int SWELL_TICKS = 22, FIRE_TICKS = 8, BARE_TICKS = 90, SPIKES = 14;
@@ -21,7 +21,7 @@ public final class RollingUrchin extends RiftMonster {
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(RollingUrchin.class, EntityDataSerializers.INT);
 
     private int since, rest, touched;
-    /** Client : debut du geste en cours. */
+    /** Client: start of the current gesture. */
     private int began;
 
     public RollingUrchin(EntityType<? extends RollingUrchin> type, Level level) {
@@ -95,7 +95,7 @@ public final class RollingUrchin extends RiftMonster {
             }
             case BARE -> {
                 if (seen && since % 10 == 0) {
-                    // il recule, sans jamais filer plus vite qu'un joueur qui marche
+                    // it backs away, never faster than a walking player
                     final var away = position().subtract(prey.position()).normalize().scale(6).add(position());
                     getNavigation().moveTo(away.x, away.y, away.z, 0.8);
                 }
@@ -127,7 +127,7 @@ public final class RollingUrchin extends RiftMonster {
         }
     }
 
-    /** Sans ses piquants, il encaisse deux fois plus. */
+    /** Without its spines, it takes twice as much damage. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         return super.hurt(source, action() == BARE ? amount * 2 : amount);

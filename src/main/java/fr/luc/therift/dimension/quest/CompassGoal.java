@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-/** Ce que montre une boussole de faille : l'etape ({@code message.therift.compass.<name>}) et son entree, dans The Rift. */
+/** What a rift compass shows: the step ({@code message.therift.compass.<name>}) and its entrance, in The Rift. */
 public record CompassGoal(String name, BlockPos pos) {
     public static final Codec<CompassGoal> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(CompassGoal::name), BlockPos.CODEC.fieldOf("pos").forGetter(CompassGoal::pos)).apply(i, CompassGoal::new));

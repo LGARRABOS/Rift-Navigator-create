@@ -6,7 +6,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
 
-/** Créature de vitrine : immobile (sans IA), jamais supprimée, nommée d'après la liste. */
+/** Showcase creature: motionless (no AI), never removed, named after the list. */
 public class ShowcaseEntity extends PathfinderMob {
 
     public ShowcaseEntity(EntityType<? extends PathfinderMob> type, Level level) {

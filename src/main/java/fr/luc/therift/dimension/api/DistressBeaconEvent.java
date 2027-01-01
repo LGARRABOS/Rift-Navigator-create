@@ -3,7 +3,7 @@ package fr.luc.therift.dimension.api;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.Event;
 
-/** Publie sur {@code NeoForge.EVENT_BUS} quand la balise de detresse d'un joueur vient d'ouvrir sa faille (serveur). */
+/** Posted on {@code NeoForge.EVENT_BUS} when a player's distress beacon has just opened its rift (server). */
 public class DistressBeaconEvent extends Event {
     private final ServerPlayer player;
 

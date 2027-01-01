@@ -11,13 +11,13 @@ import fr.luc.therift.dimension.entity.RiftRay;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 
-/** Animations calculees des creatures de The Rift. */
+/** Computed animations of The Rift's creatures. */
 final class CreatureAnimations {
 
     private CreatureAnimations() {
     }
 
-    /** Clips Blockbench pour les mouvements ordinaires. Les états spéciaux gardent leur contrôleur. */
+    /** Blockbench clips for ordinary movement. Special states keep their own controller. */
     static boolean blockbench(Mob mob, Pose p, String id) {
         if (p.attack > 0) {
             return switch (id) {
@@ -64,7 +64,7 @@ final class CreatureAnimations {
         p.walk(1.2f);
         p.rot("head", p.headPitch, p.headYaw, 0);
         p.move("body", 0, p.wave(0.1f, 0) * 0.15f, 0);
-        // broute de temps en temps, quand il ne marche pas
+        // grazes from time to time, when it is not walking
         final float graze = Mth.clamp((p.wave(0.012f, 1) - 0.75f) * 8, 0, 1) * (1 - Math.min(1, p.stride * 4));
         p.rot("head", graze * (0.7f + p.wave(0.5f, 0) * 0.08f), 0, 0);
         p.move("head", 0, graze * 3, 0);
@@ -137,7 +137,7 @@ final class CreatureAnimations {
         final float reach = landed ? 0.06f : 0.35f;
         p.rot("body", landed ? 0 : p.headPitch * 0.6f, 0, landed ? 0 : Mth.clamp(bank(ray, p) * 0.08f, -0.45f, 0.45f));
         p.pair("wing", 0, 0, p.wave(pace, 0) * reach);
-        // le bout suit l'aile avec du retard ; posee, il traine au sol
+        // the tip follows the wing with a delay; once landed, it drags on the ground
         p.rot("wing_left_tip", 0, 0, p.wave(pace, -0.9f) * reach * 1.2f);
         p.rot("wing_right_tip", 0, 0, -p.wave(pace, -0.9f) * reach * 1.2f);
         p.rot("tail", p.wave(pace, 1) * 0.12f, p.wave(0.08f, 0) * 0.15f, 0);
@@ -155,7 +155,7 @@ final class CreatureAnimations {
         p.rot("tail_mid", p.wave(0.05f, 0) * 0.16f, 0, 0);
         p.rot("fluke", p.wave(0.05f, -0.6f) * 0.25f, 0, 0);
         p.rot("jaw", Math.max(0, p.wave(0.013f, 0) - 0.8f), 0, 0);
-        // îlot : l'arbre plie un peu, la lanterne se balance avec retard
+        // islet: the tree bends a little, the lantern swings with a delay
         p.rot("tree", p.wave(0.04f, 0.6f) * 0.03f, 0, p.wave(0.05f, 0) * 0.025f);
         p.rot("lantern", p.wave(0.05f, -0.8f) * 0.12f, 0, p.wave(0.06f, 0) * 0.1f);
     }
@@ -169,7 +169,7 @@ final class CreatureAnimations {
         p.rot("neck", p.wave(0.05f, 0) * 0.04f, p.headYaw * 0.5f, 0);
         p.rot("head", p.headPitch, p.headYaw * 0.5f, 0);
         p.rot("tail", 0, p.wave(0.08f, 0) * 0.2f, 0);
-        // coup : le cou s'abat, bois en avant
+        // hit: the neck comes down, antlers first
         final float hit = Mth.sin(p.attack * Mth.PI);
         p.rot("neck", hit * 1.1f, 0, 0);
         p.rot("head", hit * 0.5f, 0, 0);
@@ -201,7 +201,7 @@ final class CreatureAnimations {
     }
 
     static void larva(Mob mob, Pose p) {
-        // ondulation de la tete a la queue ; les segments sont chaines
+        // ripple from head to tail; the segments are chained
         for (int i = 1; i <= 7; i++) {
             p.rot("segment_" + i, 0, Mth.cos(p.step * 0.9f - i * 0.9f) * 0.16f * p.stride + p.wave(0.08f, -i) * 0.02f, 0);
         }
@@ -247,7 +247,7 @@ final class CreatureAnimations {
     }
 
     static void prowler(AbyssProwler prowler, Pose p) {
-        // de loin, seuls les yeux et les epines se voient
+        // from afar, only the eyes and the spines are visible
         final double far = Math.sqrt(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()
                 .distanceToSqr(prowler.position()));
         p.alpha = prowler.crouched() || prowler.hurtTime > 0 ? 1f : (float) Mth.clamp(1.0 - (far - 6) / 10, 0.25, 1);
@@ -256,7 +256,7 @@ final class CreatureAnimations {
         final var runClip = clips.get("run");
         final var attackClip = clips.get("attack");
         final float attackTicks = attackClip == null ? -1 : p.attackTime(attackClip);
-        // walkAnimation.speed est une distance par tick multipliee par quatre et lissee.
+        // walkAnimation.speed is a distance per tick, multiplied by four and smoothed.
         final float speed = Math.max(0, p.stride * 5);
         final float moving = Mth.clamp((float) (speed / ProwlerGait.WALK_BLOCKS_PER_SECOND), 0, 1);
         final float running = Mth.clamp((float) ((speed - ProwlerGait.WALK_BLOCKS_PER_SECOND)
@@ -265,7 +265,7 @@ final class CreatureAnimations {
                 GuardianModels.ABYSS_PROWLER_RUN_BLOCKS_PER_CYCLE);
         final float phase = p.locomotionPhase(distance, prowler.onGround() && !prowler.crouched());
         if (!prowler.onGround()) {
-            // Le clip leap reste dans Blockbench pour reference, sans etre joue en jeu.
+            // The leap clip stays in Blockbench for reference, but is not played in game.
             p.actionTime("air");
             p.play(clips.get("idle"), p.entityAge, 1);
         } else if (prowler.crouched()) {
@@ -285,7 +285,7 @@ final class CreatureAnimations {
                 p.playOverride(attackClip, attackTicks, blend);
             }
         }
-        // Les clips contiennent les poses ; seul le regard reste dynamique.
+        // The clips hold the poses; only the look stays dynamic.
         p.rot("neck", p.headPitch * 0.5f, p.headYaw * 0.5f, 0);
         p.rot("head", p.headPitch * 0.5f, p.headYaw * 0.5f, 0);
     }
@@ -294,7 +294,7 @@ final class CreatureAnimations {
         final float pulse = p.wave(0.1f, 0);
         p.move("bell", 0, -pulse * 1.2f, 0);
         for (int i = 1; i <= 8; i++) {
-            // tentacules rangees en cercle : chacune se balance vers l'exterieur
+            // tentacles arranged in a circle: each one swings outwards
             final float a = i * Mth.TWO_PI / 8;
             final float sway = 0.08f + p.wave(0.1f, -0.8f) * 0.12f;
             p.move("tentacle_" + i, 0, -pulse * 1.2f, 0);
@@ -323,7 +323,7 @@ final class CreatureAnimations {
         }
     }
 
-    /** Virage en cours, en degres par tick : le corps s'incline du cote ou elle tourne. */
+    /** Current turn, in degrees per tick: the body leans towards the side it turns to. */
     static float bank(Mob mob, Pose p) {
         return Mth.wrapDegrees(mob.yBodyRot - mob.yBodyRotO);
     }

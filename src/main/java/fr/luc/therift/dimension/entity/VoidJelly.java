@@ -9,8 +9,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
 /**
- * Meduse du vide : derive lentement vers sa proie. Son contact blesse et souleve de deux ou trois blocs ; une chute lente
- * suit toujours, et rien ne souleve une proie deja au-dessus du vide.
+ * Void jelly: drifts slowly towards its prey. Its touch hurts and lifts by two or three blocks; a slow fall always
+ * follows, and nothing lifts a prey already above the void.
  */
 public class VoidJelly extends FloatingMonster {
     private int rest;

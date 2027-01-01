@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Habitants de la ville et table de gestion. Ressources et textes : {@code tools/make_town.py}. */
+/** Residents of the town and management table. Resources and texts: {@code tools/make_town.py}. */
 public final class TownContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TheRift.MOD_ID);
@@ -29,13 +29,13 @@ public final class TownContent {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Resident>> RESIDENT = TYPES.register("resident", () -> EntityType.Builder.of(Resident::new, MobCategory.MISC)
             .sized(0.6f, 1.85f).eyeHeight(1.6f).noSave().noSummon().fireImmune().clientTrackingRange(8).build("resident"));
-    /** Incassable : toute la ville se gere ici. */
+    /** Unbreakable: the whole town is managed here. */
     public static final DeferredBlock<TownDesk> DESK = BLOCKS.registerBlock("town_desk", TownDesk::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
             .strength(-1, 3_600_000).sound(SoundType.WOOD).lightLevel(state -> 9).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
-    /** Les autres cases de la table du conseil : ni objet ni recette. */
+    /** The other cells of the council table: no item or recipe. */
     public static final DeferredBlock<TownTable> TABLE = BLOCKS.registerBlock("town_table", TownTable::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
             .strength(-1, 3_600_000).sound(SoundType.WOOD).lightLevel(state -> 5).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
-    /** Ce qui s'entasse dans l'entrepot : pose et retire par le jeu, un clic ouvre la reserve. Ni objet ni butin. */
+    /** What piles up in the warehouse: placed and removed by the game, a click opens the reserve. No item or loot. */
     public static final DeferredBlock<StockBlock> STOCK = BLOCKS.registerBlock("town_stock", StockBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
             .strength(-1, 3_600_000).sound(SoundType.WOOD).noLootTable().pushReaction(PushReaction.BLOCK));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TownDeskEntity>> DESK_ENTITY = ENTITIES.register("town_desk", () -> BlockEntityType.Builder.of(TownDeskEntity::new, DESK.get()).build(null));

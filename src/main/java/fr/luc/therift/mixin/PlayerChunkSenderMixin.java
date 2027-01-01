@@ -8,7 +8,7 @@ import net.minecraft.world.level.ChunkPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Pendant une cinematique, envoie d'abord les troncons les plus proches de la camera, pas du joueur ({@link SceneView}). */
+/** During a cutscene, sends first the chunks nearest to the camera, not to the player ({@link SceneView}). */
 @Mixin(PlayerChunkSender.class)
 abstract class PlayerChunkSenderMixin {
     @ModifyExpressionValue(method = "sendNextChunks", at = @At(value = "INVOKE",

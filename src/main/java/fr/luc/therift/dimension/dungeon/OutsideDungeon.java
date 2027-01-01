@@ -9,19 +9,19 @@ import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
 /**
- * Refuse tout element de terrain dans un donjon ou contre lui (Luc a trouve des nuages dans la grande caverne) : un tronçon voisin,
- * decore plus tard, y debordait. Sous terre, toute l'emprise ; au-dessus, l'arbre et ses branches.
+ * Refuses any terrain feature in a dungeon or against it (Luc found clouds in the great cavern): a neighbouring chunk, decorated
+ * later, spilled over into it. Underground, the whole bounds; above, the tree and its branches.
  */
 public final class OutsideDungeon extends PlacementFilter {
     public static final OutsideDungeon INSTANCE = new OutsideDungeon();
     public static final MapCodec<OutsideDungeon> CODEC = MapCodec.unit(INSTANCE);
-    /** Debordement possible d'un element autour de son point de depart. */
+    /** Possible overflow of a feature around its starting point. */
     private static final int SPREAD = 10;
 
     private OutsideDungeon() {
     }
 
-    /** Ce point gene-t-il un donjon, avec un element de ce rayon ? */
+    /** Does this point get in the way of a dungeon, with a feature of this radius? */
     public static boolean blocks(int x, int y, int z, int reach) {
         if (fr.luc.therift.dimension.reef.ReefSite.owns(x, z, reach)) {
             return true;

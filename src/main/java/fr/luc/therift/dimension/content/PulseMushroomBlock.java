@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-/** Chapeau de champignon pulsant (champignon geant) : s'allume et s'eteint avec la pulsation de la faille ({@link RiftPulse}). */
+/** Cap of a pulse mushroom (giant mushroom): goes on and off with the rift's pulse ({@link RiftPulse}). */
 public class PulseMushroomBlock extends Block {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 

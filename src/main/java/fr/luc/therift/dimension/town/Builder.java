@@ -24,15 +24,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Pose les blocs d'un chantier au rythme de son avancement, et les retire si la ville est remise a zero. Rien de ce qu'un joueur a bati n'est
- * remplace : le chantier attend, et l'ecran de la ville montre la place genee.
+ * Places the blocks of a construction at the pace of its progress, and removes them if the town is reset. Nothing a player has built is
+ * replaced: the construction waits, and the town screen shows the obstructed spot.
  */
 final class Builder {
-    /** Ni mise a jour des voisins : une porte ou une fleur d'a cote tomberait. */
+    /** No neighbour updates: a door or a flower next to it would fall. */
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final int PER_TICK = 6, CATCHING_UP = 60, AIRSHIP = 16;
 
-    /** Ce qui gene le chantier de ce quartier. */
+    /** What is in the way of this quarter's construction. */
     private static final Map<String, BlockPos> OBSTACLES = new HashMap<>();
 
     private Builder() {
@@ -47,7 +47,7 @@ final class Builder {
         return OBSTACLES.get(quarter);
     }
 
-    /** Vrai : les blocs suivent l'avancement ; faux : gene, trop loin d'un joueur, ou quartier attaque. */
+    /** True: the blocks follow the progress; false: obstructed, too far from a player, or quarter attacked. */
     static void tick(ServerLevel level, TownData data) {
         final TownData.Site ship = data.site(TownPlan.AIRSHIP);
         if (ship.old) {
@@ -97,7 +97,7 @@ final class Builder {
             site.scaffold = true;
             data.setDirty();
         }
-        // les derniers blocs tombent avec la fin du chantier
+        // the last blocks fall into place with the end of the construction
         final int wanted = yard == null ? all.size() : Math.min(all.size(), (int) (all.size() * yard.done / goal.work()));
         int left = yard == null || wanted - site.step > 400 ? CATCHING_UP : PER_TICK;
         while (site.step < wanted && left-- > 0) {
@@ -145,7 +145,7 @@ final class Builder {
         }
     }
 
-    /** Le dirigeable, un peu a la fois et du bas vers le haut. Une case qu'un joueur a prise est laissee : rien ne l'attend. */
+    /** The airship, a little at a time and from bottom to top. A cell a player has taken is left: nothing waits for it. */
     private static void repair(ServerLevel level, TownData data, TownData.Site ship) {
         final TownPlan.Works works = TownPlan.works(level.getServer().getResourceManager(), TownPlan.AIRSHIP, ship.shown + 1);
         final List<TownPlan.Change> all = works.changes();
@@ -180,15 +180,15 @@ final class Builder {
     }
 
     /**
-     * Ce que la ville avait rebati d'apres d'anciens plans redevient la ruine d'aujourd'hui, puis le chantier normal remonte tout, sans rien demander.
-     * Jamais un bloc de joueur. Attend que toute la place soit chargee.
+     * What the town had rebuilt from older plans becomes today's ruin again, then the normal construction raises everything once more, asking for
+     * nothing. Never a player's block. Waits for the whole place to be loaded.
      */
     private static void correct(ServerLevel level, TownData data, TownData.Site site, String id) {
         final List<TownPlan.Change> all = TownPlan.works(level.getServer().getResourceManager(), id, 0).changes();
         if (all.stream().map(c -> new net.minecraft.world.level.ChunkPos(c.pos())).distinct().anyMatch(c -> !RiftWorld.settled(level, c.x, c.z))) {
             return;
         }
-        // d'abord ce qui part : une banniere ou un tapis ne se pose que sur ce qui reste
+        // first what goes: a banner or a carpet only sits on what stays
         for (boolean air : new boolean[]{true, false}) {
             for (TownPlan.Change c : all) {
                 final BlockState now = level.getBlockState(c.pos());
@@ -204,7 +204,7 @@ final class Builder {
         TheRift.LOGGER.info("Ville : {} remis a la ruine d'aujourd'hui, {} etats connus", id, all.size());
     }
 
-    /** La mise a jour de l'ile a remis la ruine par endroits : ce que la ville avait rebati revient. Les blocs des joueurs restent. */
+    /** The island update has put the ruin back in places: what the town had rebuilt returns. Players' blocks stay. */
     static void again(ServerLevel level, TownData data) {
         for (Map.Entry<String, TownData.Site> entry : data.sites.entrySet()) {
             final Map<BlockPos, BlockState> ruin = new HashMap<>(), town = new HashMap<>();
@@ -235,7 +235,7 @@ final class Builder {
         }
     }
 
-    /** Retour en arriere, pour une aventure remise a neuf. */
+    /** Going back, for an adventure started afresh. */
     private static void undo(ServerLevel level, TownData data, TownData.Site site, String id) {
         if (site.step == 0) {
             site.step = TownPlan.works(level.getServer().getResourceManager(), id, site.shown).changes().size();
@@ -248,7 +248,7 @@ final class Builder {
                 return;
             }
             final BlockState now = level.getBlockState(c.pos());
-            // la terre de la ville a pu verdir ou se tasser entre-temps
+            // the earth of the town may have turned green or been trampled in the meantime
             if ((now.is(c.to().getBlock()) || soil(now) && soil(c.to()) || now.is(TownContent.STOCK.get())) && !keeps(level, c.pos(), now) || now.is(TownContent.DESK.get())) {
                 level.setBlock(c.pos(), c.from(), QUIET);
             }
@@ -261,13 +261,13 @@ final class Builder {
         }
     }
 
-    /** Ce bloc laisse-t-il la place ? Le decor de la ville, une plante, une case vide : oui. */
+    /** Does this block make way? The decor of the town, a plant, an empty cell: yes. */
     private static boolean yields(BlockState now, BlockState from, TownPlan.Works works) {
         return now.isAir() || now.is(from.getBlock()) || now.canBeReplaced() || now.is(TownContent.STOCK.get()) || now.getBlock() instanceof CropBlock || soil(now) && soil(from)
                 || works.scaffold().stream().anyMatch(s -> s.to().is(now.getBlock()));
     }
 
-    /** Un coffre de la ruine garde ce qu'il contient ; vide, il laisse la place. */
+    /** A chest of the ruin keeps what it contains; empty, it makes way. */
     private static boolean keeps(ServerLevel level, BlockPos pos, BlockState now) {
         if (!now.hasBlockEntity() || now.getBlock() instanceof BedBlock || now.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock || now.getBlock() instanceof net.minecraft.world.level.block.AbstractBannerBlock) {
             return false;
@@ -279,13 +279,13 @@ final class Builder {
         return state.is(TerrainContent.RIFT_DIRT) || state.is(TerrainContent.RIFT_GRASS_BLOCK) || state.is(FloraContent.RIFT_FARMLAND);
     }
 
-    /** Pas de mur a travers un joueur : il se pousse d'abord. */
+    /** No wall through a player: they move aside first. */
     private static boolean blocked(ServerLevel level, TownPlan.Change c) {
         final AABB box = new AABB(c.pos());
         return !c.to().isAir() && !c.to().getCollisionShape(level, c.pos()).isEmpty() && level.players().stream().anyMatch(p -> !p.isSpectator() && p.getBoundingBox().intersects(box));
     }
 
-    /** Ce que la ville a maintenant dans ce quartier, par-dessus la ruine des tuiles : les invasions ne changent et ne rendent que cela. */
+    /** What the town now has in this quarter, over the ruin of the tiles: the invasions change and give back only that. */
     static void overlay(ServerLevel level, TownData data, Quarter quarter, Map<BlockPos, BlockState> tiles) {
         final TownData.Site site = data.sites.get(quarter.id());
         for (int n = 1; site != null && !site.old && n <= site.shown + 1 && n <= TownPlan.top(quarter.id()); n++) {

@@ -7,10 +7,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * Reconnexion apres un changement de monde. A chaque sauvegarde, Sable note ou se tient un joueur a bord d'un vaisseau,
- * dans les donnees du monde ou il est ; mais a la connexion il ne lit que celles de l'Overworld. Un joueur sauvegarde a
- * bord dans l'Overworld, puis deconnecte a bord dans un autre monde (saut, naufrage), revenait donc a ses anciennes
- * coordonnees, le plus souvent dans le vide. On oublie le point du monde quitte.
+ * Reconnection after a change of world. At each save, Sable notes where a player aboard a ship is, in the data of the
+ * world they are in; but on login it reads only those of the Overworld. A player saved aboard in the Overworld, then
+ * disconnected aboard in another world (jump, shipwreck), therefore came back at their old coordinates, most often in
+ * the void. We forget the point of the world left behind.
  */
 public final class LoginPoints {
 

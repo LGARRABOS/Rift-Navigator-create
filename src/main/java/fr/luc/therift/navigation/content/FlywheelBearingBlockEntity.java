@@ -14,31 +14,30 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
- * Palier de volant d'inertie. Il compte les masses de volant posees autour de lui, dans le plan perpendiculaire
- * a son axe (carre de 9 x 9), et sert de batterie de rotation :
+ * Flywheel bearing. It counts the flywheel masses placed around it, in the plane perpendicular to its axis (9 x 9 square),
+ * and serves as a battery of rotation:
  * <ul>
- *     <li>sans signal redstone, il <b>se remplit</b> : il prend jusqu'a 90 % de la capacite libre du reseau
- *     (au plus {@code masses x outputPerMass} SU) et stocke l'energie, {@code masses x storagePerMass} kSU.s au plus ;</li>
- *     <li>avec un signal redstone (par exemple celui du generateur en charge), il <b>restitue</b> : il devient
- *     une source qui ajoute {@code masses x outputPerMass} SU au reseau tant qu'il lui reste de l'energie.</li>
- * </ul>
- * Une petite source (moulin, moteur modeste) peut ainsi remplir les volants entre deux sauts, et les volants
- * fournissent d'un coup les 16 384 SU de la charge.
+ * <li>without a redstone signal, it <b>fills up</b>: it takes up to 90% of the network's free capacity (at most {@code
+ * masses x outputPerMass} SU) and stores the energy, {@code masses x storagePerMass} kSU.s at most;</li>
+ * <li>with a redstone signal (for example that of the charging generator), it <b>releases</b>: it becomes a source that
+ * adds {@code masses x outputPerMass} SU to the network as long as it has energy left.</li>
+ * </ul> A small source (windmill, modest engine) can thus fill the flywheels between two jumps, and the flywheels provide
+ * at once the 16,384 SU of the charge.
  */
 public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
 
-    /** Vitesse de restitution quand le reseau ne tourne pas. */
+    /** Release speed when the network is not turning. */
     public static final float IDLE_RELEASE_SPEED = 64f;
-    /** Rayon du carre de masses autour du palier (9 x 9). */
+    /** Radius of the square of masses around the bearing (9 x 9). */
     public static final int RADIUS = 4;
 
-    /** Energie stockee, en SU.s. */
+    /** Stored energy, in SU.s. */
     private double stored;
     private int masses;
     private boolean releasing;
-    /** Vitesse (signee) a laquelle le palier restitue. */
+    /** Speed (signed) at which the bearing releases. */
     private float releaseSpeed;
-    /** Derniere vitesse non nulle du reseau, pour restituer dans le meme sens. */
+    /** Last non-zero speed of the network, to release in the same direction. */
     private float lastNetworkSpeed;
     private int timer;
     private int lastComparator = -1;
@@ -55,12 +54,12 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         return stored;
     }
 
-    /** Capacite de stockage, en SU.s. */
+    /** Storage capacity, in SU.s. */
     public double storageCapacity() {
         return masses * RiftConfig.FLYWHEEL_STORAGE_PER_MASS.get() * 1000.0;
     }
 
-    /** Puissance maximale, en SU. */
+    /** Maximum power, in SU. */
     public float maxOutput() {
         return masses * (float) RiftConfig.FLYWHEEL_OUTPUT_PER_MASS.get();
     }
@@ -69,7 +68,7 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         return releasing;
     }
 
-    /** Signal de comparateur : remplissage de 0 a 15. */
+    /** Comparator signal: fill from 0 to 15. */
     public int comparatorSignal() {
         final double capacity = storageCapacity();
         if (capacity <= 0 || stored <= 0) {
@@ -78,7 +77,7 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         return Math.max(1, (int) Math.floor(stored / capacity * 15));
     }
 
-    // --- Cinetique ---
+    // --- Kinetics ---
 
     @Override
     public float getGeneratedSpeed() {
@@ -104,7 +103,7 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         final float speed = Math.abs(getTheoreticalSpeed());
         float impact = 0f;
         if (!releasing && speed > 0 && stored < storageCapacity()) {
-            // Capacite libre du reseau, sans compter ce que le palier prend deja.
+            // Free capacity of the network, without counting what the bearing already takes.
             final float own = lastStressApplied * speed;
             final float free = Math.max(0f, capacity - (stress - own));
             impact = Math.min(maxOutput(), free * 0.9f) / speed;
@@ -119,7 +118,7 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         if (level != null && level.isClientSide) {
             final float spin = Math.abs(getSpeed());
             if (spin != 0) {
-                // Ronronnement qui suit la vitesse : 64 tr/min = hauteur normale.
+                // Humming that follows the speed: 64 rpm = normal pitch.
                 fr.luc.therift.navigation.client.ClientHooks.loop(this, RiftSounds.FLYWHEEL_SPIN.get(),
                         dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,
                                 net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)),
@@ -145,7 +144,7 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         }
 
         if (releasing) {
-            // Energie reellement fournie : part de la charge du reseau qui revient au palier.
+            // Energy really provided: share of the network's load that falls to the bearing.
             if (getSpeed() != 0 && capacity > 0) {
                 final double share = Math.min(1.0, maxOutput() / capacity);
                 stored = Math.max(0, stored - Math.min(stress, capacity) * share / 20.0);
@@ -166,12 +165,12 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         }
     }
 
-    /** Voisin modifie (signal redstone, masse posee) : reevaluation au prochain tick. */
+    /** Neighbour modified (redstone signal, mass placed): re-evaluation at the next tick. */
     public void refreshSoon() {
         timer = 10;
     }
 
-    /** Recompte les masses, choisit le mode et met a jour le reseau (deux fois par seconde). */
+    /** Counts the masses again, chooses the mode and updates the network (twice a second). */
     private void refresh() {
         masses = countMasses();
         stored = Math.min(stored, storageCapacity());
@@ -220,7 +219,7 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         return count;
     }
 
-    // --- Lunettes d'ingenieur ---
+    // --- Engineer's goggles ---
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
@@ -237,7 +236,7 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity {
         return true;
     }
 
-    // --- Sauvegarde ---
+    // --- Saving ---
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {

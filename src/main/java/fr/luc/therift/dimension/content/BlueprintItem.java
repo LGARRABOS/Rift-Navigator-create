@@ -10,22 +10,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 /**
- * Plan : un seul modele, la machine dessinee est dans le data component {@link ItemContent#BLUEPRINT_MACHINE}
- * (identifiant de l'objet de la machine). Demande dans la recette de la machine, et rendu apres.
+ * Blueprint: a single model, the machine drawn is in the data component {@link ItemContent#BLUEPRINT_MACHINE}
+ * (identifier of the machine's item). Required in the machine's recipe, and given back afterwards.
  */
 public class BlueprintItem extends Item {
     public BlueprintItem(Properties properties) {
         super(properties);
     }
 
-    /** Un plan de la machine donnee. */
+    /** A blueprint of the given machine. */
     public static ItemStack of(ResourceLocation machine) {
         ItemStack stack = new ItemStack(ItemContent.BLUEPRINT.get());
         stack.set(ItemContent.BLUEPRINT_MACHINE.get(), machine);
         return stack;
     }
 
-    /** Un plan sert autant de fois qu'on veut : il reste dans la grille. */
+    /** A blueprint can be used as often as wanted: it stays in the grid. */
     @Override
     public boolean hasCraftingRemainingItem(ItemStack stack) {
         return true;

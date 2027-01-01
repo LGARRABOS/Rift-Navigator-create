@@ -26,23 +26,23 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Reprendre un quartier (demande de Luc, 29 decembre 2026 : « les mobs devraient respawn tant qu'on ne l'a pas repris », puis « un batiment qui
- * deviendrait leur QG et qui produirait des monstres »). La greffe est dans le QG : elle fait naitre un monstre a intervalles reguliers tant qu'un
- * joueur est dans le quartier. Le chef la protege ; lui mort, on la frappe jusqu'a la detruire, et elle se soigne si on la laisse. Ensuite, les
- * survivants fuient par une breche ({@link #rout}).
+ * Retaking a quarter (asked by Luc, 29 December 2026: "mobs should respawn as long as it has not been retaken", then "a building that would become
+ * their HQ and produce monsters"). The graft is in the HQ: it gives birth to a monster at regular intervals as long as a player is in the quarter.
+ * The chief protects it; once it is dead, the graft is struck until destroyed, and it heals if left alone. Then the survivors flee through a
+ * breach ({@link #rout}).
  */
 final class Siege {
-    /** Ticks entre deux naissances, seul puis a quatre joueurs et plus ; premiere naissance apres l'arrivee d'un joueur. */
+    /** Ticks between two births, alone then with four players or more; first birth after a player arrives. */
     private static final int ALONE = 180, CROWD = 90, FIRST = 50;
-    /** Renforts presents en meme temps : seul, et par joueur en plus. */
+    /** Reinforcements present at the same time: alone, and per extra player. */
     private static final int PRESENT = 5, PRESENT_PER_PLAYER = 2;
-    /** Vie de la greffe pour un joueur ; +50 % par joueur, jusqu'a quatre. */
+    /** Health of the graft for one player; +50% per player, up to four. */
     private static final float LIFE = 200;
-    /** Entre deux coups d'un meme joueur ; sans coup depuis ce temps, elle se soigne, en ce nombre de secondes. */
+    /** Between two blows of the same player; with no blow for this long, it heals, over this number of seconds. */
     private static final int BEAT = 8, HEALS_AFTER = 300, HEALS_IN = 120;
     private static final int ROUT = 900;
 
-    /** Ce qui n'est pas sauvegarde : au redemarrage, tout repart d'un quartier calme. */
+    /** What is not saved: on restart, everything starts again from a calm quarter. */
     private static final class Watch {
         long nextBirth, lastHit, lastSeen;
         int unguarded, births;
@@ -52,7 +52,7 @@ final class Siege {
         FlowField nest;
     }
 
-    /** Survivants d'un quartier libere, en route vers la breche qui les reprend. */
+    /** Survivors of a freed quarter, on their way to the breach that takes them back. */
     static final class Rout {
         final InvasionRift rift;
         final FlowField field;
@@ -66,7 +66,7 @@ final class Siege {
         }
     }
 
-    /** La breche de fuite s'ouvre au moins a cette distance des joueurs. */
+    /** The escape breach opens at least this far from the players. */
     private static final int QUIET = 16;
     private static final Map<String, Watch> WATCHES = new HashMap<>();
     private static final List<Rout> ROUTS = new ArrayList<>();
@@ -96,7 +96,7 @@ final class Siege {
         return level.players().stream().filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator() && quarter.contains(p.blockPosition())).toList();
     }
 
-    // ------------------------------------------------------------------ une fois par seconde
+    // ------------------------------------------------------------------ once per second
 
     static void watch(ServerLevel level, String id, InvasionData.Hold hold) {
         final Quarter quarter = Quarter.byId(id);
@@ -113,7 +113,7 @@ final class Siege {
         final List<ServerPlayer> here = Defenders.ready(level, inside(level, quarter));
         final List<Mob> mobs = level.getEntitiesOfClass(Mob.class, quarter.area().inflate(24), m -> m.isAlive() && Invader.belongs(m, id));
         for (Mob mob : mobs) {
-            // pris dans une pousse ou dans un mur : la faille le rend a la salle
+            // caught in a growth or in a wall: the rift returns it to the room
             if (mob.isInWall()) {
                 final FlowField around = new FlowField(level, hold.graft);
                 around.advance(200);
@@ -135,7 +135,7 @@ final class Siege {
             return;
         }
         if (now - w.lastSeen > 600) {
-            // une nouvelle tentative : la force suit ceux qui viennent
+            // a new attempt: the strength follows those who come
             w.players = 1;
         }
         w.lastSeen = now;
@@ -151,7 +151,7 @@ final class Siege {
             }
         }
         for (Mob mob : mobs) {
-            // sans proie en vue, le renfort va vers le joueur le plus proche du quartier
+            // with no prey in sight, the reinforcement goes to the nearest player in the quarter
             if (Invader.role(mob) == Invader.Role.SPAWNED && (mob.getTarget() == null || !mob.getTarget().isAlive())) {
                 mob.setTarget(here.stream().min(Comparator.comparingDouble(mob::distanceToSqr)).orElse(null));
             }
@@ -164,7 +164,7 @@ final class Siege {
         }
     }
 
-    /** La greffe se contracte, et un monstre en sort ; ni butin ni experience. */
+    /** The graft contracts, and a monster comes out of it; no loot or experience. */
     private static void birth(ServerLevel level, Quarter quarter, InvasionData.Hold hold, Watch w) {
         if (w.nest == null || w.births % 4 == 0) {
             w.nest = new FlowField(level, hold.graft);
@@ -191,7 +191,7 @@ final class Siege {
         sound(level, hold.graft, hold.attacker.voice(), 1.6f, 0.5f);
     }
 
-    /** Une ligne pour {@code /rift invasion status}. */
+    /** One line for {@code /rift invasion status}. */
     static String describe(ServerLevel level, String id, InvasionData.Hold hold) {
         final Quarter quarter = Quarter.byId(id);
         if (hold.freed || quarter == null) {
@@ -203,9 +203,9 @@ final class Siege {
                 + ", " + mobs.stream().filter(m -> Invader.role(m) == Invader.Role.SPAWNED).count() + " reinforcements, " + mobs.size() + " in all";
     }
 
-    // ------------------------------------------------------------------ les coups
+    // ------------------------------------------------------------------ the blows
 
-    /** Un joueur frappe la greffe ; {@code damage} a deja la force de son arme. */
+    /** A player strikes the graft; {@code damage} already has the strength of their weapon. */
     static void hit(ServerLevel level, BlockPos pos, ServerPlayer player, float damage) {
         final InvasionData data = InvasionData.get(level);
         for (Map.Entry<String, InvasionData.Hold> e : data.held.entrySet()) {
@@ -228,7 +228,7 @@ final class Siege {
             hold.life -= damage / (LIFE * (1 + 0.5f * (w.players - 1)));
             final Quarter quarter = Quarter.byId(e.getKey());
             for (int third = 1; third < 3 && quarter != null; third++) {
-                // a chaque tiers perdu, elle appelle a l'aide
+                // at each third lost, it calls for help
                 if (before > third / 3f && hold.life <= third / 3f) {
                     for (int i = 0; i <= w.players; i++) {
                         birth(level, quarter, hold, w);
@@ -247,9 +247,9 @@ final class Siege {
         }
     }
 
-    // ------------------------------------------------------------------ la fuite
+    // ------------------------------------------------------------------ the rout
 
-    /** Quartier libere : ceux qui restent courent vers une breche, loin des joueurs ; ceux qui ne marchent pas s'enfoncent et disparaissent. */
+    /** Freed quarter: those left run to a breach, far from the players; those that do not walk sink and disappear. */
     static void rout(ServerLevel level, Quarter quarter, InvasionData.Hold hold) {
         WATCHES.remove(quarter.id());
         final List<Mob> mobs = level.getEntitiesOfClass(Mob.class, quarter.area().inflate(32), m -> m.isAlive() && Invader.belongs(m, quarter.id()));

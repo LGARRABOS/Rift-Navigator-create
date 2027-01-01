@@ -23,22 +23,23 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
 /**
- * Donjon de la foret petrifiee (proposition validee par Luc le 24 decembre 2026, dessins dans
- * {@code blockbench/dungeons/proposition_foret}) : arbre mort colossal en surface, grande caverne ou plongent ses racines,
- * quatre quartiers sur deux etages, temple du mecanisme, grande porte et arene. Tout est dessine dans un
- * {@link DungeonPlan} d'apres la graine du donjon : les 16 salles des quartiers sont tirees parmi 20 modeles.
+ * Petrified forest dungeon (proposal approved by Luc on 24 December 2026, drawings in {@code
+ * blockbench/dungeons/proposition_foret}): colossal dead tree on the surface, large cavern into which its roots plunge,
+ * four quarters on two floors, temple of the mechanism, great door and arena. Everything is drawn in a {@link DungeonPlan}
+ * from the dungeon's seed: the 16 rooms of the quarters are drawn from 20 models.
  */
 public final class ForestDungeon {
-    /** Hauteurs locales : sol de la surface, de la caverne (niveau 1), du temple (niveau 2) et de l'arene. */
+    /** Local heights: floor of the surface, of the cavern (level 1), of the temple (level 2) and of the arena. */
     public static final int SURFACE = 76, H1 = 42, H2 = 21, ARENA_Y = 1;
-    /** Axe de l'arbre et de la racine principale. */
+    /** Axis of the tree and of the main root. */
     public static final int TREE = 26;
     public static final int ARENA_X = 168, ARENA_Z = 168, ARENA_R = 29;
-    /** Mecanisme (2 x 2, y = H2), au milieu du temple, entre le grand escalier et la grande porte. */
+    /** Mechanism (2 x 2, y = H2), in the middle of the temple, between the grand staircase and the great door. */
     public static final BlockPos MECHANISM = new BlockPos(113, H2, 113);
     /**
-     * Grande porte, en biais dans le coin du temple, face au grand escalier (demande de Luc du 24 decembre 2026). Deux rangs de
-     * blocs, x + z = 253 et 254 ; la valeur est la distance au sceau du milieu : la porte se defait a partir de lui.
+     * Great door, at an angle in the corner of the temple, facing the grand staircase (asked by Luc on 24 December 2026). Two
+     * rows of blocks, x + z = 253 and 254; the value is the distance to the seal in the middle: the door comes apart from
+     * there.
      */
     public static final Map<BlockPos, Double> DOOR = new LinkedHashMap<>();
     private static final int SEAL = H2 + 5;
@@ -54,7 +55,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Haut de la grande porte a cette distance de l'axe (sous H2 : hors de la porte). */
+    /** Top of the great door at this distance from the axis (below H2: outside the door). */
     private static double doorTop(double w) {
         return Math.abs(w) > 5.7 ? 0 : H2 + Math.round(10.2 - 0.7 * Math.pow(Math.max(0, Math.abs(w) - 1), 1.2));
     }
@@ -66,7 +67,7 @@ public final class ForestDungeon {
         }
     };
 
-    /** Plan d'un donjon, garde en memoire pour les deux derniers demandes (15 Mo chacun). */
+    /** Plan of a dungeon, kept in memory for the last two requested (15 MB each). */
     public static DungeonPlan plan(DungeonSite site) {
         synchronized (CACHE) {
             DungeonPlan plan = CACHE.get(site);
@@ -81,12 +82,12 @@ public final class ForestDungeon {
         }
     }
 
-    // --- Dessin ---
+    // --- Drawing ---
 
     final DungeonPlan plan = new DungeonPlan();
     final RandomSource random;
     final double phase;
-    /** Tirage a part pour ce qui s'est ajoute apres coup : le reste du donjon garde le meme dessin. */
+    /** Separate random draw for what was added later: the rest of the dungeon keeps the same drawing. */
     private final RandomSource late;
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -130,20 +131,21 @@ public final class ForestDungeon {
 
     private DungeonPlan build() {
         cavern();
-        // niveau 1 (premiere salle des cryptes : le mausolee, deux fois plus long) : cinq salles a l'est, cinq au sud (l'orientation du donjon les echange d'une ile a l'autre)
+        // level 1 (first room of the crypts: the mausoleum, twice as long): five rooms to the east, five to the south (the dungeon's orientation swaps them
+        // from one island to another)
         quarter(CRYPTS, "crypts", H1, new int[][]{{98, -10, 122, 38, 20}, {127, 4, 151, 24, 12}, {156, 4, 180, 24, 12}, {127, 28, 151, 50, 12},
                 {156, 28, 186, 56, 14}}, false);
         quarter(GALLERIES, "galleries", H1, new int[][]{{98, 2, 122, 26, 12}, {127, 4, 151, 24, 12}, {156, 4, 180, 24, 12}, {127, 28, 151, 50, 12},
                 {156, 28, 186, 56, 14}}, true);
         temple();
-        // niveau 2 : trois salles de chaque cote du temple, de l'entree jusqu'au levier
+        // level 2: three rooms on each side of the temple, from the entrance to the lever
         quarter(ARCHIVES, "archives", H2, new int[][]{{140, 98, 166, 118, 13}, {138, 68, 160, 92, 12}, {165, 68, 189, 92, 12}}, false);
         quarter(PRISONS, "prisons", H2, new int[][]{{140, 98, 166, 118, 13}, {138, 68, 160, 92, 12}, {165, 68, 189, 92, 12}}, true);
         for (int kind = 0; kind < 4; kind++) {
             DungeonLessons.draw(this, kind);
             treasure(DungeonLessons.at(kind, 0, 0, DungeonLessons.DAIS), DungeonHeart.QUARTERS.get(kind), kind % 2 == 1);
         }
-        // couloirs : caverne -> quartiers -> salles, dans les deux sens de symetrie
+        // corridors: cavern -> quarters -> rooms, in both directions of symmetry
         for (boolean flip : new boolean[]{false, true}) {
             for (int[] c : CORRIDORS) {
                 corridor(c[0], c[1], c[2], c[3], c[4], flip);
@@ -169,7 +171,7 @@ public final class ForestDungeon {
         return plan;
     }
 
-    // --- Outils ---
+    // --- Tools ---
 
     BlockState wall() {
         final int r = random.nextInt(100);
@@ -184,7 +186,7 @@ public final class ForestDungeon {
         return random.nextBoolean() ? ash : gravel;
     }
 
-    /** Lumiere des grottes. La lampe rose est reservee aux quartiers dont la source est rallumee ({@link DungeonHeart}). */
+    /** Light of the caves. The pink lamp is reserved for quarters whose source has been relit ({@link DungeonHeart}). */
     BlockState crystalLight() {
         return lamp;
     }
@@ -221,15 +223,15 @@ public final class ForestDungeon {
         return lo + random.nextInt(hi - lo + 1);
     }
 
-    /** Lisse et sans repetition visible, -1..1. */
+    /** Smooth and without visible repetition, -1..1. */
     double wave(double x, double z) {
         return 0.5 * Math.sin(x * 0.13 + phase) * Math.cos(z * 0.11 - phase) + 0.3 * Math.sin(x * 0.31 - z * 0.27 + 2 * phase)
                 + 0.2 * Math.sin(x * 0.7 + z * 0.61);
     }
 
-    // --- 2. Grande caverne ---
+    // --- 2. Great cavern ---
 
-    /** 0 au milieu de la caverne, 1 sur son bord (carre arrondi, bord irregulier). */
+    /** 0 in the middle of the cavern, 1 on its edge (rounded square, irregular edge). */
     private double cavernEdge(int x, int z) {
         final double dx = Math.abs(x - 46) / 47.0, dz = Math.abs(z - 46) / 47.0;
         return Math.pow(dx * dx * dx * dx + dz * dz * dz * dz, 0.25) + 0.05 * wave(x * 1.3, z * 1.3) + 0.03;
@@ -260,7 +262,7 @@ public final class ForestDungeon {
                     fill(x, H1 - 4, z, x, H1 - 2, z, slate);
                     plan.set(x, H1 - 1, z, path ? (random.nextInt(7) == 0 ? cobble : paving) : wave(x * 1.7, z * 1.7) > 0.35 ? moss : wave(z * 2, x * 2) > 0.45 ? slate : random.nextInt(4) == 0 ? gravel : ash);
                 }
-                // voute : 30 blocs au milieu, retombant sur les bords
+                // vault: 30 blocks in the middle, coming down at the edges
                 final double dome = Math.sqrt(Math.max(0, 1 - e * e * e));
                 final int height = Math.max(3, (int) Math.min(30, 7 + 24 * dome + 3 * wave(x * 2, z * 2)));
                 fill(x, H1, z, x, H1 + height, z, AIR);
@@ -274,7 +276,7 @@ public final class ForestDungeon {
                 }
             }
         }
-        // stalactites, certaines eclairees par un cristal
+        // stalactites, some lit by a crystal
         for (int i = 0; i < 90; i++) {
             final int x = between(2, 90), z = between(2, 90);
             if (cavernEdge(x, z) > 0.88 || Math.hypot(x - TREE, z - TREE) < 13) {
@@ -302,11 +304,11 @@ public final class ForestDungeon {
         for (int at : new int[]{12, 34, 60}) {
             bridge(at);
         }
-        // racines secondaires
+        // secondary roots
         for (int[] r : new int[][]{{14, 46, 2}, {48, 16, 4}, {64, 44, 1}, {40, 72, 3}, {78, 20, 5}}) {
             root(r[0], r[1], r[2] + phase, 1.8 + random.nextDouble() * 0.6);
         }
-        // foret petrifiee souterraine
+        // underground petrified forest
         for (int i = 0, planted = 0; i < 300 && planted < 26; i++) {
             final int x = between(4, 88), z = between(4, 88);
             final BlockState soil = plan.state(plan.code(x, H1 - 1, z));
@@ -316,11 +318,11 @@ public final class ForestDungeon {
                 planted++;
             }
         }
-        // place aux colonnes, devant le grand escalier du temple
+        // columned square, in front of the temple's grand staircase
         for (int a = 0; a < 8; a++) {
             final int x = (int) Math.round(72 + 9 * Math.cos(a * Math.PI / 4)), z = (int) Math.round(72 + 9 * Math.sin(a * Math.PI / 4));
             if (a == 1 || a == 5) {
-                continue; // passage de la route
+                continue; // passage of the road
             }
             final int h = a % 2 == 0 ? 8 : between(3, 6);
             column(x, H1, z, h, 1);
@@ -328,7 +330,7 @@ public final class ForestDungeon {
                 plan.set(x, H1 + 8, z, lamp);
             }
         }
-        // lampadaires le long des routes
+        // lamp posts along the roads
         for (int[] p : new int[][]{{50, 46}, {58, 62}, {52, 9}, {70, 15}, {82, 9}, {9, 52}, {15, 70}, {9, 82}}) {
             if (plan.air(p[0], H1, p[1]) && riverDistance(p[0], p[1]) > 4) {
                 fill(p[0], H1, p[1], p[0], H1 + 2, p[1], brickWall);
@@ -340,7 +342,7 @@ public final class ForestDungeon {
         village();
         grove();
         tower(80, 36);
-        // eclats de cristal poses au sol : une lumiere tous les dix blocs environ, hors des routes
+        // crystal shards placed on the ground: a light about every ten blocks, off the roads
         for (int i = 0, placed = 0; i < 900 && placed < 46; i++) {
             final int x = between(2, 90), z = between(2, 90);
             if (cavernEdge(x, z) < 0.93 && riverDistance(x, z) > 5 && dry(x, z, 1) && !nearLight(x, z, 9)) {
@@ -364,7 +366,7 @@ public final class ForestDungeon {
         lair(60, 20, "rift_firefly");
     }
 
-    /** Sol de la caverne libre sur ce rayon, sans route. */
+    /** Cavern floor free over this radius, without a road. */
     private boolean dry(int x, int z, int r) {
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
@@ -391,7 +393,7 @@ public final class ForestDungeon {
         return false;
     }
 
-    /** Generateur au plus pres de ce point, la ou la place est libre. */
+    /** Spawner as close as possible to this point, where there is room. */
     private void lair(int x, int z, String creature) {
         for (int r = 0; r < 14; r++) {
             for (int i = 0; i < 12; i++) {
@@ -405,7 +407,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Chute d'eau qui nourrit la riviere : sources serrees dans la voute, colonnes d'eau tombante dessous. */
+    /** Waterfall feeding the river: sources packed in the vault, columns of falling water below. */
     private void cascade() {
         final BlockState falling = b("rift_water").setValue(LiquidBlock.LEVEL, 8);
         for (int z = 40; z < 74; z++) {
@@ -438,7 +440,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Un premier Gardien, vaincu il y a longtemps : couche sur le dos, un bras tendu, la mousse dessus. */
+    /** A first Guardian, defeated long ago: lying on its back, one arm outstretched, moss over it. */
     private void colossus() {
         final int cx = 66, cz = 24;
         final double[][] parts = {{0, 0, 7, 4.2, 5}, {-10, -3, 5, 2.2, 1.9}, {-10, 3, 5, 2.2, 1.9}, {10, 0, 3.4, 3.2, 3.2}, {3, 8, 2, 1.8, 5}, {1, -7, 4.5, 1.8, 1.8}};
@@ -454,11 +456,11 @@ public final class ForestDungeon {
                 }
             }
         }
-        // coeur eteint, fissure ouverte
+        // heart out, crack open
         fill(cx - 1, H1 + 3, cz - 1, cx + 1, H1 + 6, cz + 1, AIR);
         fill(cx - 1, H1 + 2, cz - 1, cx + 1, H1 + 2, cz + 1, crystalLight());
         plan.set(cx, H1 + 3, cz, cluster);
-        // bois de cristal sur le crane
+        // crystal antlers on the skull
         for (int s : new int[]{-1, 1}) {
             for (int k = 0; k < 5; k++) {
                 plan.set(cx + 12 + k, H1 + 2 + k / 2, cz + s * (3 + k / 2), k == 4 ? crystal : bone);
@@ -467,7 +469,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Hameau des derniers gardiens : cinq maisons sans toit, un puits. */
+    /** Hamlet of the last guardians: five roofless houses, a well. */
     private void village() {
         final int[][] houses = {{38, 80, 7, 6}, {47, 85, 7, 5}, {40, 70, 6, 6}, {48, 72, 7, 6}, {60, 82, 6, 6}};
         for (int i = 0; i < houses.length; i++) {
@@ -502,7 +504,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Bosquet de champignons geants, au sud-ouest. */
+    /** Grove of giant mushrooms, to the south-west. */
     private void grove() {
         final BlockState stem = b("pulse_mushroom_stem"), cap = b("pulse_mushroom_block");
         for (int i = 0, grown = 0; i < 200 && grown < 9; i++) {
@@ -536,7 +538,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Tour de guet ronde, eventree, avec une echelle et un coffre sous son fanal. */
+    /** Round watchtower, ripped open, with a ladder and a chest under its beacon. */
     private void tower(int cx, int cz) {
         for (int x = cx - 5; x <= cx + 5; x++) {
             for (int z = cz - 5; z <= cz + 5; z++) {
@@ -622,14 +624,14 @@ public final class ForestDungeon {
         }
     }
 
-    // --- Quartiers ---
+    // --- Quarters ---
 
-    /** Les trois premiers sont dans l'axe des salles : on entre dans le mausolee face au gisant. */
+    /** The first three are in the axis of the rooms: you enter the mausoleum facing the effigy. */
     private static final int[][] CORRIDORS = {{84, 12, 98, 16, H1}, {122, 12, 127, 16, H1}, {151, 12, 156, 16, H1}, {137, 24, 141, 28, H1},
             {168, 24, 172, 28, H1}, {151, 38, 156, 42, H1}, {132, 106, 140, 110, H2}, {149, 92, 153, 98, H2}, {160, 78, 165, 82, H2},
             {169, 56, 173, 61, H1}, {177, 92, 181, 97, H2}};
 
-    /** Portes d'une salle : la ou un couloir entre dans son mur. */
+    /** Doors of a room: where a corridor enters its wall. */
     private static List<ForestRooms.Door> doors(int x0, int z0, int x1, int z1, int y, boolean flip) {
         final List<ForestRooms.Door> doors = new ArrayList<>();
         for (int[] c : CORRIDORS) {
@@ -647,13 +649,14 @@ public final class ForestDungeon {
         return doors;
     }
 
-    /** Coordonnees d'un quartier et de son jumeau, symetrique par rapport a la diagonale. */
+    /** Coordinates of a quarter and of its twin, symmetrical about the diagonal. */
     private void quarter(Quarter quarter, String name, int y, int[][] slots, boolean flip) {
         final List<ForestRooms.Room> pool = new ArrayList<>(List.of(quarter.rooms));
         for (int i = pool.size() - 1; i > 0; i--) {
             Collections.swap(pool, i, random.nextInt(i + 1));
         }
-        // le tombeau sert apres la victoire : toujours dans la premiere salle, comme la forge dans la sienne. Mine : pres de l'atelier oublie ({@link CryptArena#rooms}) ; bibliotheque : derriere l'arene
+        // the tomb is used after the victory: always in the first room, like the forge in its own. Mine: near the forgotten workshop ({@link
+        // CryptArena#rooms}); library: behind the arena
         for (ForestRooms.Room room : new ForestRooms.Room[]{ForestRooms.Room.TOMBS, ForestRooms.Room.FORGE}) {
             if (pool.contains(room)) {
                 Collections.swap(pool, 0, pool.indexOf(room));
@@ -678,7 +681,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Des siecles d'abandon : gravats dans les coins, racines qui pendent, toiles, mousse. */
+    /** Centuries of neglect: rubble in the corners, hanging roots, cobwebs, moss. */
     void patina(int x0, int z0, int x1, int z1, int y, int h) {
         for (int i = 0; i < 4; i++) {
             final int cx = random.nextBoolean() ? x0 + 1 : x1 - 1, cz = random.nextBoolean() ? z0 + 1 : z1 - 1;
@@ -728,18 +731,18 @@ public final class ForestDungeon {
         }
     }
 
-    /** Pointe de racine qui ne pousse plus. */
+    /** Root tip that no longer grows. */
     private static final BlockState ROOT_TIP = b("hanging_roots").setValue(net.minecraft.world.level.block.GrowingPlantHeadBlock.AGE, 25);
 
-    /** Pas de liane a portee de main dans les arenes : on y grimperait hors d'atteinte du gardien. */
+    /** No vine within reach in the arenas: you could climb it out of the guardian's reach. */
     private static boolean canHang(int x, int y, int z) {
         return !(Math.hypot(x - ARENA_X, z - ARENA_Z) < ARENA_R + 20 && y < 7 && along(x, z) > 9)
                 && !(Math.hypot(x - CryptArena.X, z - CryptArena.Z) < CryptArena.RADIUS + 5 && y < CryptArena.FLOOR + 7);
     }
 
     /**
-     * Le donjon repris par la foret (demande de Luc du 25 decembre 2026) : lierre en rideaux le long des murs, racines au plafond, lichen
-     * pale, mousse au pied des murs. Seulement sur des cases vides, contre un mur du donjon ; aucune de ces plantes n'arrete le joueur.
+     * The dungeon reclaimed by the forest (asked by Luc on 25 December 2026): ivy in curtains along the walls, roots on the ceiling, pale
+     * lichen, moss at the foot of the walls. Only on empty cells, against a dungeon wall; none of these plants stops the player.
      */
     private void overgrowth() {
         final BlockState ivy = b("rift_ivy"), lichen = b("pale_lichen"), carpet = b("rift_moss_carpet"), body = b("hanging_roots_plant");
@@ -753,7 +756,7 @@ public final class ForestDungeon {
         keep.addAll(LIBRARY_DOOR);
         for (int x = DungeonPlan.MIN + 1; x < DungeonPlan.MIN + DungeonPlan.SIZE - 1; x++) {
             for (int z = DungeonPlan.MIN + 1; z < DungeonPlan.MIN + DungeonPlan.SIZE - 1; z++) {
-                // des pans envahis, d'autres nus
+                // some stretches overgrown, others bare
                 final double patch = wave(x * 1.7 + 40, z * 1.7 - 25);
                 for (Direction side : Direction.Plane.HORIZONTAL) {
                     final int nx = x + side.getStepX(), nz = z + side.getStepZ();
@@ -784,7 +787,7 @@ public final class ForestDungeon {
                         continue;
                     }
                     final BlockState above = plan.state(plan.code(x, y + 1, z)), below = plan.state(plan.code(x, y - 1, z));
-                    // rien ne pend devant la tombe : on la voit des l'entree
+                    // nothing hangs in front of the tomb: it is visible from the entrance
                     final boolean view = x > 92 && x < 128 && z > 6 && z < 22 && y >= H1 && y < H1 + 9;
                     if (!view && walls.contains(above) && late.nextInt(1000) < 25 + 200 * Math.max(0, patch)) {
                         int clear = 1;
@@ -805,7 +808,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Levier du quartier, expose sous un dais de cristal dans l'alcove de sa salle d'apprentissage ({@link DungeonLessons}), avec une note. */
+    /** Lever of the quarter, displayed under a crystal canopy in the alcove of its lesson room ({@link DungeonLessons}), with a note. */
     private void treasure(BlockPos at, String quarter, boolean flip) {
         final int x = at.getX(), y = at.getY(), z = at.getZ();
         fill(x - 3, y, z - 3, x + 3, y + 6, z + 3, AIR);
@@ -830,9 +833,9 @@ public final class ForestDungeon {
             plan.set(x + dir.getStepX(), y + 5, z + dir.getStepZ(), dir == Direction.NORTH || dir == Direction.SOUTH ? bone : crystal);
         }
         DungeonHeart.drawDais(plan, new BlockPos(x, y + 2, z), quarter);
-        // le coffre n'est que du butin
+        // the chest is only loot
         putChest(x, y + 1, z + 2, Direction.NORTH, "forest_dungeon/" + quarter);
-        // deux lampes a l'entree du quartier
+        // two lamps at the entrance of the quarter
         for (int side : new int[]{0, 1}) {
             final BlockPos p = y == H1 ? new BlockPos(85, H1 + 3, side == 0 ? 10 : 18) : new BlockPos(132, H2 + 3, side == 0 ? 104 : 112);
             plan.entrances.add(flip ? new BlockPos(p.getZ(), p.getY(), p.getX()) : p);
@@ -854,7 +857,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Milieu des murs : laisse libre pour les couloirs. */
+    /** Middle of the walls: left free for the corridors. */
     private static boolean nearDoor(int x, int z, int x0, int z0, int x1, int z1) {
         final int mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
         return Math.abs(x - mx) < 5;
@@ -885,7 +888,7 @@ public final class ForestDungeon {
             for (int z = z0; z <= z1; z++) {
                 final boolean edge = x == x0 || z == z0 || x == x1 || z == z1;
                 plan.set(x, y - 1, z, edge ? tiles : (x - x0) % 6 == 3 && (z - z0) % 6 == 3 ? smooth : ground());
-                // plafond : caissons de tuiles et de briques
+                // ceiling: coffers of tiles and bricks
                 plan.set(x, y + h, z, edge || (x - x0) % 6 == 0 || (z - z0) % 6 == 0 ? tiles : wall());
                 for (int k = 0; k < h; k++) {
                     plan.set(x, y + k, z, !edge ? AIR : k == h - 1 || k == 0 ? tiles : wall());
@@ -905,7 +908,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Passage voute de cinq blocs de large ; ses murs ne remplacent rien. */
+    /** Vaulted passage five blocks wide; its walls replace nothing. */
     private void corridor(int ax, int az, int bx, int bz, int y, boolean flip) {
         final int x0 = flip ? az : ax, z0 = flip ? ax : az, x1 = flip ? bz : bx, z1 = flip ? bx : bz;
         for (int x = x0 - 1; x <= x1 + 1; x++) {
@@ -924,7 +927,7 @@ public final class ForestDungeon {
                 }
             }
         }
-        // linteau : coins du haut remplis
+        // lintel: upper corners filled
         final boolean along = x1 - x0 > z1 - z0 || (x1 - x0 == z1 - z0);
         for (int k = 0; k <= Math.max(x1 - x0, z1 - z0); k++) {
             final int x = along ? x0 + k : x0, z = along ? z0 : z0 + k;
@@ -934,7 +937,7 @@ public final class ForestDungeon {
             plan.set(x, y + 4, z, smooth);
             plan.set(along ? x : x1, y + 4, along ? z1 : z, smooth);
         }
-        // arcs tous les quatre blocs, alcoves entre eux
+        // arches every four blocks, alcoves between them
         final int length = along ? x1 - x0 : z1 - z0;
         for (int k = 1; k < length; k++) {
             for (int side : new int[]{-1, 1}) {
@@ -973,7 +976,7 @@ public final class ForestDungeon {
         }
     }
 
-    // --- 7 et 8. Temple du mecanisme et grande porte ---
+    // --- 7 and 8. Temple of the mechanism and great door ---
 
     private void temple() {
         room(96, 96, 132, 132, H2, 14);
@@ -983,7 +986,7 @@ public final class ForestDungeon {
                 fill(c[0], H2 + k, c[1], c[0] + 1, H2 + k, c[1] + 1, lamp);
             }
         }
-        // lampes dans le dallage et sur deux rangs au mur
+        // lamps in the paving and in two rows on the wall
         for (int k = 99; k <= 129; k += 5) {
             for (int m : new int[]{99, 129}) {
                 plan.set(k, H2 - 1, m, lamp);
@@ -998,9 +1001,9 @@ public final class ForestDungeon {
         greatDoor();
     }
 
-    /** Grande porte : deux vantaux de bois petrifie, un sceau rose au milieu, dans une arche de racines geantes. */
+    /** Great door: two leaves of petrified wood, a pink seal in the middle, in an arch of giant roots. */
     private void greatDoor() {
-        // coin du temple coupe en biais
+        // corner of the temple cut at an angle
         for (int x = 119; x <= 133; x++) {
             for (int z = 253 - x; z <= 133; z++) {
                 for (int y = H2 - 2; y <= H2 + 15; y++) {
@@ -1008,7 +1011,7 @@ public final class ForestDungeon {
                 }
             }
         }
-        // allee dallee du grand escalier a la porte
+        // paved aisle from the grand staircase to the door
         for (int x = 98; x <= 130; x++) {
             for (int z = 98; z <= 130; z++) {
                 final int n = x + z;
@@ -1024,7 +1027,7 @@ public final class ForestDungeon {
             plan.set(p.getX(), p.getY(), p.getZ(), d < 1.1 ? b("magenta_crystal_block") : d < 2 ? chiseled : d < 3.2 ? b("final_dungeon_door")
                     : d < 4 ? chiseled : w < 0.8 ? crystal : p.getY() == doorTop(w) || w > 5 ? smooth : Math.abs(w - 3.5) < 0.4 ? pillar : log);
         });
-        // arche : une levre sculptee, puis deux racines qui se rejoignent au sommet
+        // arch: a carved lip, then two roots meeting at the top
         for (int x = 108; x <= 132; x++) {
             for (int z = 108; z <= 132; z++) {
                 final int n = x + z;
@@ -1047,7 +1050,7 @@ public final class ForestDungeon {
                 }
             }
         }
-        // braseros de chaque cote de l'allee
+        // braziers on each side of the aisle
         for (int[] c : new int[][]{{116, 126}, {126, 116}, {121, 119}, {119, 121}}) {
             if (Math.abs(c[0] - c[1]) < 6) {
                 continue;
@@ -1056,14 +1059,17 @@ public final class ForestDungeon {
             plan.set(c[0], H2 + 2, c[1], lamp);
             plan.set(c[0], H2 + 3, c[1], cluster);
         }
-        // grands engrenages de part et d'autre : ils tournent des que le mecanisme est alimente
+        // large cogwheels on both sides: they turn as soon as the mechanism is powered
         for (int k : new int[]{113, 117}) {
             gear(131, H2 + 9, k, Direction.EAST);
             gear(k, H2 + 9, 131, Direction.SOUTH);
         }
     }
 
-    /** Grand engrenage de Create devant un mur, son axe et son moteur cache derriere lui ({@code create/DungeonDrive}). */
+    /**
+     * Large Create cogwheel in front of a wall, its shaft and its engine hidden behind it ({@code
+     * create/DungeonDrive}).
+     */
     void gear(int x, int y, int z, Direction out) {
         final Block large = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:large_cogwheel")),
                 shaft = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:shaft")),
@@ -1077,7 +1083,7 @@ public final class ForestDungeon {
         plan.set(x + 2 * out.getStepX(), y, z + 2 * out.getStepZ(), drive.defaultBlockState().setValue(BlockStateProperties.AXIS, axis));
     }
 
-    /** Grand escalier en diagonale, de la place aux colonnes au temple : demi-bloc par demi-bloc. */
+    /** Grand diagonal staircase, from the columned square to the temple: half block by half block. */
     private void grandStair() {
         for (int x = 76; x <= 114; x++) {
             for (int z = 76; z <= 114; z++) {
@@ -1085,7 +1091,7 @@ public final class ForestDungeon {
                 if (s < 0 || s > 2 * (H1 - H2) || side > 8) {
                     continue;
                 }
-                // hauteur du dessus de la marche, en demi-blocs sous H1
+                // height of the top of the step, in half blocks below H1
                 final double top = H1 - s / 2.0;
                 final int block = Mth.floor(top);
                 final boolean half = top - block > 0.25;
@@ -1096,7 +1102,8 @@ public final class ForestDungeon {
                             plan.set(x, y, z, y == block - 1 ? tiles : slate);
                         }
                     }
-                    // bouche haute dans la paroi, puis la voute descend plus vite que les marches (demande de Luc, 26 decembre 2026)
+                    // high mouth in the wall, then the vault comes down faster than the steps (asked by Luc, 26
+                    // December 2026)
                     final int roof = (inTemple ? block + 7 : Math.max(block + 7, H1 + 9 - Math.max(0, s - 14))) - (inTemple || side < 4 ? 0 : side < 6 ? 1 : 2);
                     for (int y = block; y < roof; y++) {
                         if (!plan.air(x, y, z)) {
@@ -1107,7 +1114,7 @@ public final class ForestDungeon {
                         plan.set(x, block, z, tileSlab);
                     }
                     if (side == 6) {
-                        // rampe, une lampe tous les quatre blocs
+                        // handrail, a lamp every four blocks
                         plan.set(x, block, z, s % 6 == 0 ? pillar : brickWall);
                         if (s % 6 == 0) {
                             plan.set(x, block + 1, z, lamp);
@@ -1121,7 +1128,8 @@ public final class ForestDungeon {
                         unless(x, y, z, y == block + 3 && s % 6 == 1 || y == block + 8 && s % 6 == 4 ? lamp : wall());
                     }
                     if (side == 7 && s > 0 && s < 22 && cavernEdge(x, z) < 1) {
-                        // le trou se voyait mal en passant (demande de Luc, 26 decembre 2026) : parapet et lampes au-dessus du sol
+                        // the hole was hard to see when passing by (asked by Luc, 26 December 2026): parapet and lamps
+                        // above the floor
                         plan.set(x, H1, z, smooth);
                         plan.set(x, H1 + 1, z, s % 5 == 2 ? pillar : brickWall);
                         plan.set(x, H1 + 2, z, s % 5 == 2 ? lamp : AIR);
@@ -1132,7 +1140,7 @@ public final class ForestDungeon {
         stairGate();
     }
 
-    /** Portique au-dessus de la premiere marche, visible de loin dans la caverne, et une ligne de lumiere au sol depuis la place. */
+    /** Portico above the first step, visible from afar in the cavern, and a line of light on the floor from the square. */
     private void stairGate() {
         for (int x = 66; x <= 96; x++) {
             for (int z = 66; z <= 96; z++) {
@@ -1159,7 +1167,7 @@ public final class ForestDungeon {
                 }
             }
         }
-        // linteau en biais d'un pilier a l'autre, et trois lampes pendues
+        // slanted lintel from one pillar to the other, and three hanging lamps
         for (int k = 0; k <= 10; k++) {
             for (int w = 0; w < 3; w++) {
                 final int x = 75 + k + (w > 0 ? 1 : 0), z = 85 - k + (w > 1 ? 1 : 0);
@@ -1177,7 +1185,10 @@ public final class ForestDungeon {
         porch();
     }
 
-    /** Murs et toit du portique a la paroi : le portique est la facade de l'escalier, pas un cadre pose devant (demande de Luc, 26 decembre 2026). */
+    /**
+     * Walls and roof from the portico to the rock face: the portico is the facade of the staircase, not a frame placed in front (asked by Luc, 26
+     * December 2026).
+     */
     private void porch() {
         final java.util.Set<BlockState> built = java.util.Set.of(pillar, chiseled, tiles, lamp, tileSlab, brickWall);
         for (int x = 70; x <= 100; x++) {
@@ -1206,15 +1217,15 @@ public final class ForestDungeon {
         }
     }
 
-    // --- 9. Puits du Gardien et arene ---
+    // --- 9. Guardian's well and arena ---
 
-    /** Milieu du puits qui descend de la grande porte a l'arene. */
+    /** Middle of the well going down from the great door to the arena. */
     public static final int WELL_X = 138, WELL_Z = 138;
     private static final double WELL_R = 10.2;
-    /** Hauteur du balcon ou debouche la grande porte. */
+    /** Height of the balcony the great door opens onto. */
     static final int BALCONY = H2 - 4;
 
-    /** Salle laterale de l'arene : (x, z) premiere case dans l'axe, (dx, dz) vers le fond. u : largeur (-7..7), v : profondeur. */
+    /** Side room of the arena: (x, z) first cell on the axis, (dx, dz) towards the back. u: width (-7..7), v: depth. */
     public record Side(int x, int z, int dx, int dz) {
         public static final int HALF = 7, DEPTH = 13, HEIGHT = 8;
 
@@ -1227,7 +1238,7 @@ public final class ForestDungeon {
             return p.getY() >= 0 && p.getY() <= HEIGHT + 1 && v >= -4 && v <= DEPTH && Math.abs(u) <= (v < 0 ? 2 : HALF + 1);
         }
 
-        /** Racines qui ferment le passage. */
+        /** Roots closing the passage. */
         List<BlockPos> door() {
             final List<BlockPos> cells = new ArrayList<>();
             for (int u = -2; u <= 2; u++) {
@@ -1240,11 +1251,11 @@ public final class ForestDungeon {
         }
     }
 
-    /** Cristaux qui chantent, conduit brise, steles ({@link ArenaTrial}). */
+    /** Singing crystals, broken conduit, steles ({@link ArenaTrial}). */
     public static final Side[] SIDES = {new Side(ARENA_X - ARENA_R - 4, ARENA_Z, -1, 0), new Side(ARENA_X, ARENA_Z - ARENA_R - 4, 0, -1),
             new Side(ARENA_X, ARENA_Z + ARENA_R + 4, 0, 1)};
 
-    /** Passage du puits a l'arene, en biais : distance le long de l'axe et ecart a l'axe. */
+    /** Passage from the well to the arena, at an angle: distance along the axis and offset from the axis. */
     private static final double GATE_LENGTH = Math.hypot(ARENA_X - WELL_X, ARENA_Z - WELL_Z), GATE_X = (ARENA_X - WELL_X) / GATE_LENGTH,
             GATE_Z = (ARENA_Z - WELL_Z) / GATE_LENGTH;
     private static final java.util.Set<BlockPos> GATE = new java.util.LinkedHashSet<>();
@@ -1270,17 +1281,17 @@ public final class ForestDungeon {
         return (z - WELL_Z) * GATE_X - (x - WELL_X) * GATE_Z;
     }
 
-    /** Ouverture du puits du cote de la grande porte. */
+    /** Opening of the well on the great door's side. */
     private static boolean inEntry(int x, int z) {
         return along(x, z) < -5 && Math.abs(across(x, z)) <= 5.6;
     }
 
-    /** Haut de l'ogive a cette distance de l'axe. */
+    /** Top of the pointed arch at this distance from the axis. */
     private static int gateTop(double w) {
         return w <= 4.5 ? (int) Math.round(9 - Math.max(0, w - 1) * 1.1) : 0;
     }
 
-    /** Cases que les racines ferment pendant le combat. */
+    /** Cells the roots close during the fight. */
     static java.util.List<BlockPos> gate() {
         return GATE_CELLS;
     }
@@ -1291,14 +1302,17 @@ public final class ForestDungeon {
         return BlockPos.containing(WELL_X + GATE_X * 11.8, 2, WELL_Z + GATE_Z * 11.8);
     }
 
-    /** Au fond du puits, devant le passage de l'arene : hors de la racine du milieu (4,5 blocs) et des racines du passage. */
+    /**
+     * At the bottom of the well, in front of the arena's passage: clear of the middle root (4.5 blocks) and of the
+     * passage's roots.
+     */
     static BlockPos gateFront() {
         return BlockPos.containing(WELL_X + GATE_X * 7.5, 1, WELL_Z + GATE_Z * 7.5);
     }
 
     /**
-     * Puits rond de vingt blocs : une racine geante au milieu, deux escaliers le long du mur depuis le balcon de la grande porte, des
-     * engrenages de Create qui se mettent en marche avec le mecanisme, des statues et le visage du gardien au-dessus du passage.
+     * Round well twenty blocks across: a giant root in the middle, two staircases along the wall from the great door's balcony,
+     * Create cogwheels that start with the mechanism, statues and the guardian's face above the passage.
      */
     private void well() {
         final int top = H2 + 13;
@@ -1320,7 +1334,7 @@ public final class ForestDungeon {
                 }
             }
         }
-        // derriere la grande porte : quatre blocs a descendre, par demi-marches, puis un balcon sur le vide
+        // behind the great door: four blocks to go down, by half steps, then a balcony over the void
         for (int x = WELL_X - 20; x <= WELL_X; x++) {
             for (int z = WELL_Z - 20; z <= WELL_Z; z++) {
                 final int n = x + z - 254;
@@ -1338,7 +1352,7 @@ public final class ForestDungeon {
         }
         stairs(false);
         stairs(true);
-        // racine du milieu
+        // middle root
         for (int y = -1; y < top; y++) {
             final double r = 2.6 + (y < 5 ? (5 - y) * 0.35 : 0) + 0.4 * Math.sin(y * 0.7);
             for (int x = WELL_X - 6; x <= WELL_X + 6; x++) {
@@ -1350,13 +1364,13 @@ public final class ForestDungeon {
                 }
             }
         }
-        // couronne de lampes au plafond
+        // ring of lamps on the ceiling
         for (int i = 0; i < 12; i++) {
             final int x = (int) Math.round(WELL_X + 7 * Math.cos(i * Math.PI / 6)), z = (int) Math.round(WELL_Z + 7 * Math.sin(i * Math.PI / 6));
             fill(x, top - 2, z, x, top - 1, z, brickWall);
             plan.set(x, top - 3, z, lamp);
         }
-        // lampes dans le mur, en spirale, et au ras du sol
+        // lamps in the wall, in a spiral, and at floor level
         for (int i = 0; i < 80; i++) {
             final double a = i * 0.79;
             final int x = (int) Math.round(WELL_X + 10.9 * Math.cos(a)), z = (int) Math.round(WELL_Z + 10.9 * Math.sin(a)), y = 2 + i * 29 / 80;
@@ -1364,7 +1378,7 @@ public final class ForestDungeon {
                 plan.set(x, y, z, lamp);
             }
         }
-        // passage en ogive vers l'arene, sous le visage du gardien
+        // pointed passage to the arena, under the guardian's face
         for (int x = WELL_X; x <= ARENA_X; x++) {
             for (int z = WELL_Z; z <= ARENA_Z; z++) {
                 final double s = along(x, z), w = across(x, z);
@@ -1389,22 +1403,22 @@ public final class ForestDungeon {
     }
 
     /**
-     * Un des escaliers jumeaux, l'autre est son reflet par la diagonale : une volee droite le long d'un cote depuis le balcon, un
-     * palier dans l'angle, une seconde volee jusqu'au sol. Des volees droites, car une helice donnait des marches de travers et des
-     * trous de deux blocs. La premiere marche est au ras du balcon, la derniere pose sur le sol : on monte sans sauter.
+     * One of the twin staircases, the other being its reflection across the diagonal: a straight flight along one side from the
+     * balcony, a landing in the corner, a second flight down to the floor. Straight flights, because a helix gave crooked steps and
+     * two-block gaps. The first step is level with the balcony, the last one rests on the floor: you climb without jumping.
      */
     private void stairs(boolean mirror) {
         final BlockState step = b("forest_dungeon_tile_stairs");
         final int landing = BALCONY - 9;
         for (int p = -10; p <= 10; p++) {
             for (int q = -10; q <= 2; q++) {
-                // la voie fait le tour d'un carre inscrit dans le puits : garde-corps a 6 du milieu, marches au-dela
+                // the way runs around a square inscribed in the well: railing 6 from the middle, steps beyond
                 final int ring = q <= -5 ? Math.max(Math.abs(p), -q) : p;
                 if (Math.hypot(p, q) > WELL_R || ring < 6 || p < -4 && q > -5) {
                     continue;
                 }
                 final boolean first = q <= -5 && p >= -4 && p <= 4, second = q > -5;
-                // bloc sur lequel on marche
+                // block walked on
                 final int y = p < -4 ? BALCONY - 1 : first ? BALCONY - 1 - (p + 4) : second ? landing - 1 - (q + 4) : landing - 1;
                 final int x = WELL_X + (mirror ? q : p), z = WELL_Z + (mirror ? p : q);
                 if (ring == 6) {
@@ -1421,7 +1435,7 @@ public final class ForestDungeon {
                     }
                     continue;
                 }
-                // marche tournee vers le haut de sa volee
+                // step turned towards the top of its flight
                 plan.set(x, y, z, first ? step.setValue(StairBlock.FACING, mirror ? Direction.NORTH : Direction.WEST)
                         : second ? step.setValue(StairBlock.FACING, mirror ? Direction.WEST : Direction.NORTH) : tiles);
                 if (y > 1) {
@@ -1429,7 +1443,8 @@ public final class ForestDungeon {
                 }
             }
         }
-        // l'angle du palier, creuse dans le mur rond : sans lui, il ne restait qu'un bloc de large (retour de Luc du 25 decembre 2026)
+        // the corner of the landing, dug in the round wall: without it, only one block of width was left (Luc's feedback of 25
+        // December 2026)
         for (int p = 5; p <= 10; p++) {
             for (int q = -10; q <= -5; q++) {
                 if (Math.hypot(p, q) <= WELL_R) {
@@ -1443,13 +1458,16 @@ public final class ForestDungeon {
                 }
             }
         }
-        // l'ouverture de la grande porte deborde d'un bloc sur la deuxieme marche
+        // the great door's opening overhangs the second step by one block
         for (int y = BALCONY - 1; y < H2 + 11; y++) {
             plan.set(WELL_X + (mirror ? -10 : -3), y, WELL_Z + (mirror ? -3 : -10), wall());
         }
     }
 
-    /** Visage du gardien, sculpte dans le mur au-dessus du passage : arcade, orbites eteintes, gueule qui est l'ogive. */
+    /**
+     * The guardian's face, carved in the wall above the passage: brow, dead eye sockets, a maw that is the pointed
+     * arch.
+     */
     private void face() {
         final String[] rows = {
                 "..#.........#..",
@@ -1470,7 +1488,7 @@ public final class ForestDungeon {
                 }
                 final double w = c - 7;
                 for (double s = 8.6; s <= 11; s += 0.5) {
-                    // suit l'arrondi du mur
+                    // follows the curve of the wall
                     final double bow = Math.sqrt(Math.max(0, WELL_R * WELL_R - w * w));
                     if (s < bow - (ch == 'o' ? -0.6 : row > 3 ? 1.6 : 0.8)) {
                         continue;
@@ -1482,7 +1500,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Six gardiens de pierre au pied du puits, tournes vers le passage. */
+    /** Six stone guardians at the foot of the well, turned towards the passage. */
     private void statues() {
         for (int i = 0; i < 6; i++) {
             final double side = i % 2 == 0 ? 1 : -1, r = 5.9, a = Math.atan2(GATE_Z, GATE_X) + side * (0.62 + (i / 2) * 0.55);
@@ -1497,7 +1515,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Engrenages de Create le long des murs du puits, deux par cote, hors du chemin des escaliers. */
+    /** Create cogwheels along the walls of the well, two per side, away from the staircases. */
     private void gears() {
         for (int y : new int[]{20, 26}) {
             gear(WELL_X + 3, y, WELL_Z - 9, Direction.NORTH);
@@ -1509,10 +1527,10 @@ public final class ForestDungeon {
         }
     }
 
-    /** Piliers de l'arene, en cercle. */
+    /** Pillars of the arena, in a circle. */
     static final int PILLARS = 12;
 
-    /** Coin (le plus petit x, le plus petit z) du pilier {@code i}, de deux blocs de cote, au ras du sol. */
+    /** Corner (smallest x, smallest z) of pillar {@code i}, two blocks per side, at floor level. */
     static BlockPos pillar(int i) {
         final double t = i * Math.PI / 6 + 0.26;
         return new BlockPos((int) Math.round(ARENA_X + 22 * Math.cos(t)), ARENA_Y, (int) Math.round(ARENA_Z + 22 * Math.sin(t)));
@@ -1528,7 +1546,7 @@ public final class ForestDungeon {
                 }
                 plan.set(x, -2, z, slate);
                 plan.set(x, -1, z, slate);
-                // cercles lumineux dans le dallage
+                // glowing circles in the paving
                 final double a = Math.atan2(z - ARENA_Z, x - ARENA_X);
                 final int step = (int) Math.floor((a + Math.PI) * d / 3);
                 final boolean ring = Math.abs(d - 9) < 0.6 || Math.abs(d - 18) < 0.6 || Math.abs(d - 26.5) < 0.6;
@@ -1546,7 +1564,7 @@ public final class ForestDungeon {
                 }
             }
         }
-        // couronne de cristaux suspendue au plafond, au-dessus du gardien
+        // ring of crystals hanging from the ceiling, above the guardian
         for (int i = 0; i < 24; i++) {
             final int x = (int) Math.round(ARENA_X + 8 * Math.cos(i * Math.PI / 12)), z = (int) Math.round(ARENA_Z + 8 * Math.sin(i * Math.PI / 12));
             plan.set(x, 17, z, i % 2 == 0 ? lamp : crystal);
@@ -1565,7 +1583,7 @@ public final class ForestDungeon {
                 plan.set(x, y++, z, brickWall);
             }
         }
-        // piliers, certains deja brises ; un brasero de cristal entre deux
+        // pillars, some already broken; a crystal brazier between each two
         final int[] heights = {14, 13, 4, 3, 13, 14, 5, 14, 14, 13, 3, 14};
         final int shift = random.nextInt(12);
         for (int a = 0; a < PILLARS; a++) {
@@ -1584,7 +1602,7 @@ public final class ForestDungeon {
         well();
     }
 
-    /** Grille de la bibliotheque, dans le mur de l'arene en face de la premiere salle d'enigme : elle s'ouvre a la mort du gardien. */
+    /** Gate of the library, in the arena wall facing the first puzzle room: it opens when the guardian dies. */
     static final List<BlockPos> LIBRARY_DOOR = libraryDoor();
 
     private static List<BlockPos> libraryDoor() {
@@ -1598,8 +1616,8 @@ public final class ForestDungeon {
     }
 
     /**
-     * Etabli de la bibliotheque, sous la galerie, entre deux poteaux : l'atelier est au ras du sol, dos aux livres. Il etait dans la
-     * premiere salle des prisons avant le 26 decembre 2026 (demande de Luc). Il tourne sans energie apres la victoire ({@link DungeonHeart#isForge}).
+     * Workbench of the library, under the gallery, between two posts: the workshop is at floor level, its back to the books. It was in the first room
+     * of the prisons before 26 December 2026 (asked by Luc). It runs without energy after the victory ({@link DungeonHeart#isForge}).
      */
     private void workbench(int x, int z) {
         fill(x, 1, z, x + 3, 4, z + 2, AIR);
@@ -1610,14 +1628,14 @@ public final class ForestDungeon {
         }
         plan.set(x + 1, 1, z, b("rift_workshop").setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         plan.set(x + 2, 1, z, Blocks.SMITHING_TABLE.defaultBlockState());
-        // lumiere prise dans le plancher de la galerie
+        // light set in the gallery's floor
         plan.set(x + 1, 6, z + 1, lamp);
         plan.set(x + 2, 6, z + 1, lamp);
         plan.forge = new BlockPos(x + 1, 1, z);
     }
 
     /**
-     * Bibliotheque derriere l'arene (demande de Luc, 26 decembre 2026) : la recompense du premier gardien ne se trouve plus chez le second.
+     * Library behind the arena (asked by Luc, 26 December 2026): the first guardian's reward is no longer found at the second's.
      */
     private void library() {
         final int x0 = ARENA_X + ARENA_R + 2, x1 = x0 + 18, z0 = ARENA_Z - 13, z1 = ARENA_Z + 13;
@@ -1625,7 +1643,7 @@ public final class ForestDungeon {
         patina(x0, z0, x1, z1, 1, 13);
         workbench(x0 + 9, z0 + 2);
         chest(x0, z0, x1, z1, 1);
-        // embrasure de cinq blocs, encadree
+        // recess of five blocks, framed
         for (int x = x0 - 2; x <= x0; x++) {
             for (int z = ARENA_Z - 3; z <= ARENA_Z + 3; z++) {
                 final boolean in = Math.abs(z - ARENA_Z) <= 2;
@@ -1649,7 +1667,7 @@ public final class ForestDungeon {
         plan.set(p.getX(), p.getY(), p.getZ(), state);
     }
 
-    /** Salle d'enigme : coquille arrondie, passage ferme par des racines, puis ce que l'enigme demande. */
+    /** Puzzle room: rounded shell, passage closed by roots, then what the puzzle needs. */
     private void side(Side side) {
         final int half = Side.HALF, depth = Side.DEPTH, high = Side.HEIGHT;
         for (int v = -4; v <= depth; v++) {
@@ -1719,11 +1737,11 @@ public final class ForestDungeon {
         }
     }
 
-    // --- 1. Arbre-monde ---
+    // --- 1. World tree ---
 
     private void tree() {
         final int cx = TREE, cz = TREE;
-        // place nette autour du tronc, et ni grotte ni etang sous l'entree
+        // cleared ground around the trunk, and no cave or pond under the entrance
         for (int x = cx - 36; x <= cx + 36; x++) {
             for (int z = cz - 36; z <= cz + 36; z++) {
                 final double d = Math.hypot(x - cx, z - cz);
@@ -1737,7 +1755,7 @@ public final class ForestDungeon {
                 }
             }
         }
-        // tronc creux, contreforts en racines, sommet brise
+        // hollow trunk, root buttresses, broken top
         for (int y = SURFACE - 8; y < SURFACE + 48; y++) {
             final double t = y - SURFACE;
             final double r = t < 9 ? 18 - Math.max(0, t) * 0.62 : 12.4 - (t - 9) * 0.06;
@@ -1757,12 +1775,12 @@ public final class ForestDungeon {
                 }
             }
         }
-        // deux entrees en ogive, entre les racines
+        // two pointed entrances, between the roots
         for (int s : new int[]{1, -1}) {
             for (int k = 9; k < 26; k++) {
                 for (int w = -4; w <= 4; w++) {
                     for (int y = SURFACE + 1; y <= SURFACE + 9 - Math.abs(w); y++) {
-                        // axe diagonal
+                        // diagonal axis
                         final int x = cx + (int) Math.round(s * k * 0.7071 - w * 0.7071), z = cz + (int) Math.round(s * k * 0.7071 + w * 0.7071);
                         if (plan.state(plan.code(x, y, z)) == log) {
                             plan.set(x, y, z, AIR);
@@ -1776,7 +1794,7 @@ public final class ForestDungeon {
                 plan.set(x, SURFACE + 4, z, lamp);
             }
         }
-        // branches maitresses : epaisses, fourchues, bouquets de cristal au bout
+        // main branches: thick, forked, clumps of crystal at the end
         for (int i = 0; i < 9; i++) {
             branch(cx, SURFACE + between(20, 42), cz, phase + i * Math.PI * 2 / 9 + random.nextDouble() * 0.4, 9, between(21, 31), 2.1, true);
         }
@@ -1804,7 +1822,7 @@ public final class ForestDungeon {
                 unless((int) x, (int) (y + r) + 1, (int) z, cluster);
             }
         }
-        // bouquet
+        // tuft
         for (int i = 0; i < 4; i++) {
             ball(x + random.nextInt(5) - 2, y + random.nextInt(3), z + random.nextInt(5) - 2, 0.9 + random.nextDouble() * 0.7, crystal);
         }
@@ -1823,7 +1841,7 @@ public final class ForestDungeon {
         }
     }
 
-    /** Puits sous l'arbre : racine principale au milieu et escalier tournant de demi-dalles, de la caverne a l'arbre. */
+    /** Well under the tree: main root in the middle and spiral staircase of half slabs, from the cavern to the tree. */
     private void shaft() {
         final int cx = TREE, cz = TREE;
         for (int x = cx - 11; x <= cx + 11; x++) {
@@ -1844,7 +1862,7 @@ public final class ForestDungeon {
                 if (d <= 3.1) {
                     fill(x, H1 - 2, z, x, SURFACE + 5 + (int) (4 * (1 - d / 3)), z, log);
                 } else if (d <= 8.4) {
-                    // une marche d'un demi-bloc tous les 0,17 rad : un tour monte de 18 blocs
+                    // a half-block step every 0.17 rad: one turn climbs 18 blocks
                     double a = Math.atan2(z - cz, x - cx) - Math.PI / 4;
                     while (a < 0) {
                         a += Math.PI * 2;

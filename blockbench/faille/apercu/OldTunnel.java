@@ -5,9 +5,9 @@ class OldTunnel {
     private static final int SEGMENTS = 96;
     private static final float NEAR = 1.0f;
     private static final float STEP = 0.16f;
-    /** Anneaux traverses par seconde. */
+    /** Rings crossed per second. */
     private static final float SPEED = 6.0f;
-    /** Eclairs : un creneau toutes les 1,8 s, dont une partie seulement s'allume ; chaque eclair dure 0,3 s. */
+    /** Lightning: one slot every 1.8 s, only some of which light up; each bolt lasts 0.3 s. */
     private static final float BOLT_SLOT = 1.8f;
     private static final float BOLT_TIME = 0.3f;
     private static final float[] COS = new float[SEGMENTS + 1];
@@ -22,16 +22,16 @@ class OldTunnel {
     }
 
     /**
-     * Tunnel de nuages en perspective (d'apres la video envoyee par Luc le 19 decembre 2026) : fumee bleu-gris qui
-     * tourbillonne et vient vers la camera, bords sombres, nuages violets et reflets roses vers le fond, trou violet
-     * au centre, eclairs de temps en temps.
+     * Cloud tunnel in perspective (after the video Luc sent on 19 December 2026): blue-grey smoke swirling towards the
+     * camera, dark edges, purple clouds and pink highlights towards the far end, a purple hole in the centre, lightning
+     * now and then.
      */
     static void drawTunnel(float w0, float h0, java.util.function.Consumer<float[]> buffer, float seconds, float red) {
         final int w = (int) w0; final int h = (int) h0; final Object m = null;
         final float cx = w / 2f;
         final float cy = h / 2f;
         final float reach = (float) Math.hypot(w, h) / 2f * 1.15f;
-        // Le fond du tunnel se deplace lentement : il serpente.
+        // The far end of the tunnel moves slowly: it winds about.
         final float ox = Mth.sin(seconds * 0.7f) * w * 0.07f;
         final float oy = Mth.cos(seconds * 0.5f) * h * 0.05f;
         final float travel = seconds * SPEED;
@@ -55,7 +55,7 @@ class OldTunnel {
                 vertex(buffer, m, px[b + j + 1], py[b + j + 1], col[b + j + 1]);
             }
         }
-        // Fond : le trou violet, qui reprend les couleurs du dernier anneau.
+        // Far end: the purple hole, which takes the colours of the last ring.
         final int last = (RINGS & 1) * (SEGMENTS + 1);
         final int hole = 0xFF000000 | mix(0x281E5F, 0x50060C, red);
         for (int j = 0; j < SEGMENTS; j++) {
@@ -63,25 +63,25 @@ class OldTunnel {
             vertex(buffer, m, px[last + j], py[last + j], col[last + j]);
             vertex(buffer, m, px[last + j + 1], py[last + j + 1], col[last + j + 1]);
         }
-        // Eclair du creneau en cours, s'il y en a un.
+        // Bolt of the current slot, if there is one.
         final int slot = Mth.floor(seconds / BOLT_SLOT);
         final float boltAge = seconds - slot * BOLT_SLOT - hash(slot, 1) * (BOLT_SLOT - BOLT_TIME);
         float boltFlash = 0f;
         if (slot > 0 && hash(slot, 0) < 0.6f && boltAge >= 0f && boltAge < BOLT_TIME) {
-            // Scintille : deux ou trois battements pendant sa courte vie.
+            // Flickers: two or three beats during its short life.
             final float life = 1f - boltAge / BOLT_TIME;
             final float flicker = 0.55f + 0.45f * Mth.sin(boltAge * 90f);
             boltFlash = life * flicker;
             bolt(buffer, m, slot, cx + ox * 0.3f, cy + oy * 0.3f, reach, boltFlash, red);
         }
         if (boltFlash > 0f) {
-            // L'eclair eclaire tout le tunnel un instant.
+            // The bolt lights the whole tunnel for an instant.
             final int alpha = (int) (70 * boltFlash);
             { final int f = (alpha << 24) | mix(0xC8D8FF, 0xFFB0A0, red); vertex(buffer,m,0,0,f);vertex(buffer,m,w,0,f);vertex(buffer,m,w,h,f);vertex(buffer,m,0,0,f);vertex(buffer,m,w,h,f);vertex(buffer,m,0,h,f); }
         }
     }
 
-    /** Points et couleurs de l'anneau {@code k} (0 = le plus proche), ecrits a partir de {@code offset}. */
+    /** Points and colours of ring {@code k} (0 = the nearest), written from {@code offset} on. */
     private static void ring(int k, int first, float frac, float seconds, float red, float cx, float cy, float ox, float oy,
                              float reach, float[] px, float[] py, int[] col, int offset) {
         final float z = NEAR + (k - frac) * STEP;
@@ -90,22 +90,22 @@ class OldTunnel {
         final float bend = depth * depth;
         final float centerX = cx + ox * bend;
         final float centerY = cy + oy * bend;
-        // Position le long du tunnel : les nuages restent attaches a l'anneau qui avance.
+        // Position along the tunnel: the clouds stay attached to the advancing ring.
         final float along = first + k;
-        // Vers le fond : nuages violets ; tout au fond : le trou ; au bord de l'ecran : l'ombre.
+        // Towards the far end: purple clouds; at the very end: the hole; at the edge of the screen: shadow.
         final float violetMix = smooth((depth - 0.3f) / 0.5f) * 0.85f;
         final float pinkZone = violetMix * Mth.clamp((1f - depth) * 3f, 0f, 1f);
         final float holeMix = Mth.clamp((depth - 0.8f) / 0.2f, 0f, 1f);
         final float vignette = 0.25f + 0.75f * Mth.clamp(depth / 0.22f, 0f, 1f);
         for (int j = 0; j <= SEGMENTS; j++) {
             final float theta = j * Mth.TWO_PI / SEGMENTS;
-            // Le tourbillon : l'angle tourne avec le temps et le long du tunnel, puis il est deforme par un bruit.
+            // The swirl: the angle turns with time and along the tunnel, then is distorted by noise.
             final float swirl = theta - 0.06f * along + 0.25f * seconds;
             final float bent = swirl + 0.45f * cloud(swirl + 3.1f, along * 0.7f + 5f, seconds);
             final float a = cloud(bent, along, seconds) * 0.6f + cloud(2f * bent + 0.4f, along * 2.1f + 3f, seconds) * 0.4f;
             final float b = cloud(bent + 1.7f, along * 1.3f + 11f, seconds);
             final float density = smooth(0.5f + 0.75f * (a * 0.8f + b * 0.35f));
-            // Fumee : bleu nuit -> bleu-gris -> presque blanc sur les crêtes.
+            // Smoke: midnight blue -> blue-grey -> almost white on the crests.
             float r = Mth.lerp(density, 8f, 105f);
             float g = Mth.lerp(density, 12f, 126f);
             float bl = Mth.lerp(density, 24f, 155f);
@@ -126,7 +126,7 @@ class OldTunnel {
             g = Mth.lerp(holeHere, g, 30f) * vignette;
             bl = Mth.lerp(holeHere, bl, 95f) * vignette;
             if (red > 0f) {
-                // La fumee garde son relief, sa couleur passe au rouge sang.
+                // The smoke keeps its relief, its colour turns blood red.
                 final float light = Math.max(r, Math.max(g, bl));
                 r = Mth.lerp(red, r, Math.min(255f, light * 1.15f));
                 g = Mth.lerp(red, g, light * light / 255f * 0.42f);
@@ -139,8 +139,8 @@ class OldTunnel {
     }
 
     /**
-     * Bruit de nuage entre -1 et 1 : somme de sinus dont les frequences en angle sont entieres (le tour se referme
-     * sans couture), qui derivent le long du tunnel et avec le temps.
+     * Cloud noise between -1 and 1: a sum of sines with whole angular frequencies (the turn closes without a seam),
+     * drifting along the tunnel and with time.
      */
     private static float cloud(float theta, float along, float t) {
         final float s = 0.50f * Mth.sin(2f * theta + 0.21f * along + 0.9f * t + 0.3f)
@@ -152,7 +152,7 @@ class OldTunnel {
         return s / 1.53f;
     }
 
-    /** Eclair en zigzag qui part du fond vers le bord de l'ecran, avec un halo. */
+    /** Zigzag bolt going from the far end to the edge of the screen, with a halo. */
     private static void bolt(java.util.function.Consumer<float[]> buffer, Object m, int slot, float cx, float cy, float reach,
                              float intensity, float red) {
         final java.util.Random random = new java.util.Random(slot * 0x9E3779B97F4A7C15L);
@@ -191,7 +191,7 @@ class OldTunnel {
         vertex(buffer, m, x1 - nx, y1 - ny, argb);
     }
 
-    /** Nombre pseudo-aleatoire stable entre 0 et 1 pour un creneau d'eclair. */
+    /** Stable pseudo-random number between 0 and 1 for a lightning slot. */
     private static float hash(int slot, int salt) {
         int x = slot * 0x27D4EB2D + salt * 0x165667B1;
         x ^= x >>> 15;

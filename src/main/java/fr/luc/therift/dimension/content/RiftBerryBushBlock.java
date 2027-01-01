@@ -28,8 +28,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Buisson a fruits de The Rift : comme le buisson de baies sucrees, mais sans epines. Ages 0 (jeune) a 3 (mur) ; on
- * cueille 2 ou 3 baies au clic droit quand il est mur, il repart a l'age 1. Sur le sol de The Rift seulement.
+ * Fruit bush of The Rift: like the sweet berry bush, but without thorns. Ages 0 (young) to 3 (ripe); 2 or 3 berries are
+ * picked with right click when it is ripe, and it goes back to age 1. On The Rift's soil only.
  */
 public class RiftBerryBushBlock extends BushBlock implements BonemealableBlock {
     public static final MapCodec<RiftBerryBushBlock> CODEC = simpleCodec(RiftBerryBushBlock::new);
@@ -84,7 +84,7 @@ public class RiftBerryBushBlock extends BushBlock implements BonemealableBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        // poudre d'os sur un buisson pas mur : la poudre agit, on ne cueille pas
+        // bone meal on an unripe bush: the bone meal acts, nothing is picked
         if (state.getValue(AGE) != MAX_AGE && stack.is(Items.BONE_MEAL)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }

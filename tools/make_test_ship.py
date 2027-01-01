@@ -1,22 +1,22 @@
-"""Genere le vaisseau de test (schematic Sable) : python tools/make_test_ship.py <sortie.nbt>
+"""Generates the test ship (Sable schematic): python tools/make_test_ship.py <output.nbt>
 
-Sortie par defaut si aucun argument : src/dev/resources/data/sable/schematics/therift_test_ship.nbt
-(ressources de developpement : chargees par runClient / runServer, absentes du jar publie sauf avec
+Default output without an argument: src/dev/resources/data/sable/schematics/therift_test_ship.nbt
+(development resources: loaded by runClient / runServer, absent from the published jar except with
 -Prift.includeTestShips).
 
-Un petit dirigeable d'usage normal, proue au nord (-z) :
-- coque effilee a l'avant, dessous en levitite (flottaison), pont en sapin, bordages et garde-corps ;
-- emetteur de faille a la pointe de la proue, tourne vers l'avant ;
-- mat central avec voile et lanterne, soute (coffres, tonneau) au milieu du pont ;
-- passerelle vitree a l'arriere : console de navigation (cap vers la proue), siege du pilote derriere elle,
-  4 sieges passagers ;
-- salle des machines a la poupe : moteur creatif -> arbre -> generateur de faille (12 cellules pleines).
-Taille 11 x 9 x 22. A faire apparaitre avec
+A small airship for normal use, bow to the north (-z):
+- hull tapered at the front, levitite underside (buoyancy), spruce deck, planking and railings;
+- rift emitter at the tip of the bow, facing forwards;
+- central mast with sail and lantern, hold (chests, barrel) in the middle of the deck;
+- glazed bridge at the back: navigation console (heading towards the bow), pilot's seat behind it,
+  4 passenger seats;
+- engine room at the stern: creative motor -> shaft -> rift generator (12 full cells).
+Size 11 x 9 x 22. To spawn with
 `/execute positioned ~ ~10 ~ run sable spawn schematic therift_test_ship`.
 """
 import gzip, struct, sys
 
-# --- petit encodeur NBT ---
+# --- small NBT encoder ---
 def s_str(v):
     b = v.encode('utf-8'); return struct.pack('>H', len(b)) + b
 def tag(t, name, payload): return bytes([t]) + s_str(name) + payload
@@ -27,8 +27,8 @@ def p_compound(items):  # items: list of (type, name, payload)
 def p_list(elem_type, payloads): return bytes([elem_type]) + p_int(len(payloads)) + b''.join(payloads)
 INT, STR, LIST, COMP = 3, 8, 9, 10
 
-W, H, L = 11, 9, 22   # largeur (x), hauteur (y), longueur (z) ; proue en z = 0
-C = W // 2            # axe du vaisseau
+W, H, L = 11, 9, 22   # width (x), height (y), length (z); bow at z = 0
+C = W // 2            # axis of the ship
 palette, index, blocks = [], {}, {}
 def state(name, props=None):
     key = (name, tuple(sorted((props or {}).items())))
@@ -39,7 +39,7 @@ def put(x, y, z, name, props=None, nbt=None):
     blocks[(x, y, z)] = (state(name, props), nbt)
 
 def half_width(z):
-    """Demi-largeur de la coque : pointe a l'avant, pleine largeur ensuite."""
+    """Half-width of the hull: pointed at the front, full width afterwards."""
     return min(C, 1 + z)
 
 def inside(x, z):
@@ -49,7 +49,7 @@ def edge(x, z):
     return inside(x, z) and (abs(x - C) == half_width(z) or z == L - 1
                              or not inside(x, z - 1) or not inside(x - 1, z) or not inside(x + 1, z))
 
-# Coque : levitite dessous, pont, bordages
+# Hull: levitite underneath, deck, planking
 for z in range(L):
     for x in range(W):
         if not inside(x, z):
@@ -59,27 +59,27 @@ for z in range(L):
         if edge(x, z):
             put(x, 2, z, 'minecraft:spruce_fence')
 
-# Proue : emetteur a la pointe, lanternes de part et d'autre
+# Bow: emitter at the tip, lanterns on either side
 put(C, 2, 0, 'therift:rift_emitter', {'facing': 'north'})
-put(C - 1, 3, 0, 'minecraft:lantern', {'hanging': 'false'})   # sur les piquets de part et d'autre de l'emetteur
+put(C - 1, 3, 0, 'minecraft:lantern', {'hanging': 'false'})   # on the stakes on either side of the emitter
 put(C + 1, 3, 0, 'minecraft:lantern', {'hanging': 'false'})
 
-# Mat et voile
+# Mast and sail
 for y in range(2, 9):
     put(C, y, 7, 'minecraft:spruce_log', {'axis': 'y'})
 for y in range(4, 8):
     for x in range(C - 3, C + 4):
         if x != C:
             put(x, y, 7, 'minecraft:white_wool')
-put(C, 8, 6, 'minecraft:lantern', {'hanging': 'false'})  # feu de mat (sur un bloc devant le mat)
+put(C, 8, 6, 'minecraft:lantern', {'hanging': 'false'})  # masthead light (on a block in front of the mast)
 put(C, 7, 6, 'minecraft:spruce_planks')
 
-# Soute
+# Hold
 put(1 + 1, 2, 10, 'minecraft:chest', {'facing': 'east', 'type': 'single'})
 put(1 + 1, 2, 11, 'minecraft:barrel', {'facing': 'up', 'open': 'false'})
 put(W - 3, 2, 10, 'minecraft:chest', {'facing': 'west', 'type': 'single'})
 
-# Passerelle vitree (z 13..18, x 2..8)
+# Glazed bridge (z 13..18, x 2..8)
 Z0, Z1, X0, X1 = 13, 18, 2, 8
 for z in range(Z0, Z1 + 1):
     for x in range(X0, X1 + 1):
@@ -89,23 +89,23 @@ for z in range(Z0, Z1 + 1):
             if corner:
                 put(x, y, z, 'minecraft:stripped_spruce_log', {'axis': 'y'})
             elif wall:
-                door = (z == Z1 and x == C and y < 4)                      # porte arriere vers les machines
-                side = (x == X0 and z == 16 and y < 4)                     # porte laterale
+                door = (z == Z1 and x == C and y < 4)                      # rear door towards the machines
+                side = (x == X0 and z == 16 and y < 4)                     # side door
                 if door or side:
                     blocks.pop((x, y, z), None)
                 else:
                     put(x, y, z, 'minecraft:glass' if y >= 3 or z == Z0 else 'minecraft:spruce_planks')
         put(x, 5, z, 'minecraft:spruce_slab', {'type': 'bottom', 'waterlogged': 'false'})
-# Console face a l'arriere : le pilote, assis derriere elle, regarde la proue
+# Console facing backwards: the pilot, sitting behind it, looks at the bow
 put(C, 2, 14, 'therift:rift_console', {'facing': 'south'})
-put(C, 2, 15, 'create:red_seat')                 # pilote
+put(C, 2, 15, 'create:red_seat')                 # pilot
 for x, z in ((C - 2, 16), (C + 2, 16), (C - 2, 17), (C + 2, 17)):
-    put(x, 2, z, 'create:white_seat')            # passagers
+    put(x, 2, z, 'create:white_seat')            # passengers
 put(C, 4, 16, 'minecraft:lantern', {'hanging': 'true'})
 blocks.pop((C, 5, 16), None)
-put(C, 5, 16, 'minecraft:spruce_planks')         # support de la lanterne
+put(C, 5, 16, 'minecraft:spruce_planks')         # support of the lantern
 
-# Salle des machines (poupe) : moteur creatif -> arbre -> generateur
+# Engine room (stern): creative motor -> shaft -> generator
 CELL = lambda slot: p_compound([
     (INT, 'Slot', p_int(slot)),
     (STR, 'id', p_str('therift:rift_cell')),
@@ -122,7 +122,7 @@ generator_nbt = p_compound([
 put(C - 1, 2, 20, 'therift:rift_generator', {'axis': 'x'}, generator_nbt)
 put(C, 2, 20, 'create:shaft', {'axis': 'x', 'waterlogged': 'false'})
 put(C + 1, 2, 20, 'create:creative_motor', {'facing': 'west', 'waterlogged': 'false'})
-put(C - 3, 2, 20, 'create:cogwheel', {'axis': 'x', 'waterlogged': 'false'})  # temoin de rotation apres le saut
+put(C - 3, 2, 20, 'create:cogwheel', {'axis': 'x', 'waterlogged': 'false'})  # rotation indicator after the jump
 put(C - 2, 2, 20, 'create:shaft', {'axis': 'x', 'waterlogged': 'false'})
 
 pal = []

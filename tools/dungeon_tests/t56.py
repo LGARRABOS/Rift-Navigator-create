@@ -1,4 +1,4 @@
-"""Tuyaux du temple : leviers puis quatre grilles, jusqu'a la porte. usage: t56.py cx cz"""
+"""Pipes of the temple: levers then four grids, up to the door. usage: t56.py cx cz"""
 import re, sys, time
 from t4lib import R
 r = R(25575); C = f'{sys.argv[1]} 100 {sys.argv[2]}'; P = lambda c: r(f'execute in therift:rift positioned {C} run {c}')

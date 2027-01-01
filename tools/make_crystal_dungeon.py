@@ -1,6 +1,6 @@
-"""Ressources du donjon des cristaux (CrystalDungeonContent et la famille crystal de DungeonContent) : textures, modeles, etats, butin, tags, noms.
-Textures : blockbench/dungeons/cristaux.py. Dalles, escaliers et murets : make_dungeons.py.
-Lancer depuis la racine : python tools/make_crystal_dungeon.py (apres make_dungeons.py)."""
+"""Resources of the crystal dungeon (CrystalDungeonContent and the crystal family of DungeonContent): textures, models, states, loot, tags, names.
+Textures: blockbench/dungeons/cristaux.py. Slabs, stairs and walls: make_dungeons.py.
+Run from the root: python tools/make_crystal_dungeon.py (after make_dungeons.py)."""
 import json
 import shutil
 import sys
@@ -62,7 +62,8 @@ def blocks():
         bs(name, {"variants": {"axis=y": picked(name, w, make), "axis=x": picked(name, w, make, x=90, y=90), "axis=z": picked(name, w, make, x=90)}})
     for name in (*plain, *GLASS, "crystal_pillar_base", "crystal_pillar_capital", f"{d}_lamp", f"{d}_pillar", "crystal_silver_trim"):
         item(name)
-    # pont de lumiere : une dalle de 3 pixels en haut du bloc ; voile : un rideau sans epaisseur au milieu du bloc
+    # bridge of light: a 3-pixel slab at the top of the block; veil: a curtain without thickness in the middle of the
+    # block
     for c in COLORS:
         t = {"texture": "#all"}
         name = f"{c}_light_bridge"

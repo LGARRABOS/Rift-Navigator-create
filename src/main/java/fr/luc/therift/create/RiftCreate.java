@@ -10,8 +10,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Lien entre les machines de faille et Create : convertisseurs entre rotation et energie de faille, recettes de Create
- * dans les machines. A part de la dimension, qui n'importe pas Create.
+ * Link between the rift machines and Create: converters between rotation and rift energy, Create recipes in the
+ * machines. Kept apart from the dimension, which does not import Create.
  */
 public final class RiftCreate {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TheRift.MOD_ID);
@@ -24,7 +24,7 @@ public final class RiftCreate {
                     MachineContent.RIFT_TO_ROTATION_CONVERTER.get()).build(null));
 
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
-    /** Sans objet : il n'existe que dans les murs des donjons. */
+    /** No item: it only exists in dungeon walls. */
     static final net.neoforged.neoforge.registries.DeferredBlock<DungeonDriveBlock> DRIVE = BLOCKS.register("dungeon_drive",
             () -> new DungeonDriveBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
                     .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY).requiresCorrectToolForDrops().strength(2.5f, 6f).noLootTable()

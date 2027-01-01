@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.level.Level;
 
-/** Oeuf de piaf des nuages : se lance comme celui de la poule, sert aussi a la cuisine. */
+/** Cloud bird egg: thrown like the chicken's, also used for cooking. */
 public class CloudEggItem extends Item implements ProjectileItem {
 
     public CloudEggItem(Properties properties) {

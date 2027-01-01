@@ -18,8 +18,8 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 /**
- * Balise de retour : maintenue 5 s dans The Rift, elle ramene le joueur la ou il est entre ({@link RiftTravel#returnHome}).
- * Consommee seulement si le retour reussit. Sa recette viendra avec l'atelier de faille.
+ * Return beacon: held for 5 s in The Rift, it takes the player back to where they entered ({@link RiftTravel#returnHome}).
+ * Consumed only if the return succeeds. Its recipe will come with the rift workshop.
  */
 public class ReturnBeaconItem extends Item {
     public static final int USE_TICKS = 100;
@@ -48,7 +48,7 @@ public class ReturnBeaconItem extends Item {
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
         if (level.isClientSide) {
-            // anneau de particules qui se resserre autour du joueur
+            // ring of particles tightening around the player
             final float progress = 1f - remaining / (float) USE_TICKS;
             final double radius = 2.2 - 1.6 * progress;
             for (int i = 0; i < 2 + 5 * progress; i++) {

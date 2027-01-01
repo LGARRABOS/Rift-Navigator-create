@@ -29,9 +29,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * {@code /rift abyss build <centre>} pose le donjon de l'abime dans un monde vide ou plat (hauteurs du plan gardees), {@code check} cherche
- * les blocs qui tomberaient ou se relieraient autrement, {@code visit <lieu>} y mene. Le jeu ne le genere jamais : il n'existe que dans
- * l'atelier tant que ses epreuves et son boss ne sont pas faits, donc la pose est refusee dans un monde normal.
+ * {@code /rift abyss build <centre>} places the abyss dungeon in an empty or flat world (heights of the plan kept), {@code check} looks for
+ * blocks that would fall or connect differently, {@code visit <place>} takes you there. The game never generates it: it only exists in the
+ * workshop until its trials and its boss are made, so placing it is refused in a normal world.
  */
 final class AbyssCommands {
     private static final long SEED = 2026;

@@ -44,42 +44,41 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Verifications et execution d'un saut vers une ancre. Un saut se prepare en deux temps :
+ * Checks and execution of a jump to an anchor. A jump is prepared in two steps:
  * <ol>
- *     <li>la charge : le generateur aspire de la rotation (energie {@link JumpCost#energy}) ;</li>
- *     <li>le saut : les cellules d'energie sont videes (cout {@link JumpCost#cost}) et le vaisseau traverse.</li>
- * </ol>
- * Tout est verifie cote serveur au lancement de la charge, chaque seconde pendant la charge et au moment du saut ;
- * le client n'envoie que l'intention « charger vers telle ancre ». La commande {@code /rift jump} saute sans charge.
+ * <li>the charge: the generator draws rotation (energy {@link JumpCost#energy});</li>
+ * <li>the jump: the energy cells are emptied (cost {@link JumpCost#cost}) and the ship goes through.</li>
+ * </ol> Everything is checked on the server when the charge starts, every second while charging and at the moment of
+ * the jump; the client only sends the intent "charge towards this anchor". The command {@code /rift jump} jumps without
+ * charging.
  */
 public final class JumpService {
 
-    /** Volume maximal controle pour l'espace libre a l'arrivee. */
+    /** Maximum volume checked for the free space on arrival. */
     private static final long MAX_CHECKED_VOLUME = 2_000_000L;
 
     private JumpService() {
     }
 
     /**
-     * Etat d'un vaisseau : ses blocs de saut et son nombre de blocs.
-     *
-     * @param console   la console de navigation (la premiere trouvee), ou null
-     * @param generator le generateur de faille (le premier trouve), ou null
-     * @param emitter   l'emetteur (le premier trouve), ou null
+     * State of a ship: its jump blocks and its number of blocks.
+     * @param console   the navigation console (the first found), or null
+     * @param generator the rift generator (the first found), or null
+     * @param emitter   the emitter (the first found), or null
      */
     public record ShipState(@Nullable ServerSubLevel ship, int emitters, int generators, int consoles, int blocks,
                             @Nullable RiftConsoleBlockEntity console, @Nullable RiftGeneratorBlockEntity generator,
                             @Nullable RiftEmitterBlockEntity emitter) {
         static final ShipState NONE = new ShipState(null, 0, 0, 0, 0, null, null, null);
 
-        /** Tier du meilleur emetteur du vaisseau, 0 sans emetteur. */
+        /** Tier of the ship's best emitter, 0 without an emitter. */
         public int emitterTier() {
             return emitter == null ? 0 : emitter.tier();
         }
 
         /**
-         * Probleme d'emetteur pour cette ancre (cle de traduction) ou null : changer de dimension demande un emetteur
-         * tier 2 au moins.
+         * Emitter problem for this anchor (translation key) or null: changing dimension requires at least a tier 2
+         * emitter.
          */
         @Nullable
         public String emitterProblem(ServerLevel from, AnchorRecord anchor) {
@@ -89,7 +88,7 @@ public final class JumpService {
             return null;
         }
 
-        /** Cle de traduction du probleme qui empeche tout saut, ou null. */
+        /** Translation key of the problem that prevents any jump, or null. */
         @Nullable
         public String problem() {
             if (ship == null) {
@@ -117,7 +116,7 @@ public final class JumpService {
         }
     }
 
-    /** Inspecte le vaisseau qui porte ce bloc (console ou generateur). */
+    /** Inspects the ship that carries this block (console or generator). */
     public static ShipState inspect(BlockEntity onShip) {
         if (onShip.getLevel() == null || onShip.getLevel().isClientSide
                 || !(Sable.HELPER.getContaining(onShip) instanceof ServerSubLevel ship) || ship.isRemoved()) {
@@ -142,7 +141,7 @@ public final class JumpService {
             for (BlockEntity be : chunk.getBlockEntities().values()) {
                 if (be instanceof RiftEmitterBlockEntity e) {
                     emitters++;
-                    // Le meilleur emetteur du vaisseau ouvre la faille.
+                    // The ship's best emitter opens the rift.
                     if (emitter == null || e.tier() > emitter.tier()) {
                         emitter = e;
                     }
@@ -159,14 +158,14 @@ public final class JumpService {
                 }
             }
         }
-        // Blocs emportes : le vaisseau et ceux qui partent avec lui (vaisseaux amarres a ses ancres connecteur).
+        // Blocks carried: the ship and those that leave with it (ships docked to its connector anchors).
         for (ServerSubLevel member : fr.luc.therift.navigation.warp.ShipGroup.carried(ship)) {
             blocks[0] += countBlocks(member);
         }
         return new ShipState(ship, emitters, generators, consoles, blocks[0], console, generator, emitter);
     }
 
-    /** Nombre de blocs d'un sous-niveau, compte par palette (rapide meme pour un gros vaisseau). */
+    /** Number of blocks of a sub-level, counted by palette (fast even for a big ship). */
     public static int countBlocks(ServerSubLevel subLevel) {
         final int[] blocks = {0};
         for (PlotChunkHolder holder : subLevel.getPlot().getLoadedChunks()) {
@@ -187,7 +186,7 @@ public final class JumpService {
         return blocks[0];
     }
 
-    /** Vaisseau Sable de ce monde, par identifiant, ou null. */
+    /** Sable ship of this world, by identifier, or null. */
     @Nullable
     public static ServerSubLevel findShip(ServerLevel level, UUID id) {
         final ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
@@ -197,7 +196,7 @@ public final class JumpService {
         return container.getSubLevel(id) instanceof ServerSubLevel ship && !ship.isRemoved() ? ship : null;
     }
 
-    /** Direction de tir de l'emetteur dans le monde (tournee avec le vaisseau) ; vers le nord sans emetteur. */
+    /** Firing direction of the emitter in the world (turned with the ship); north without an emitter. */
     public static Vec3 emitterDirection(ShipState state) {
         if (state.emitter() == null || state.ship() == null) {
             return new Vec3(0, 0, -1);
@@ -208,14 +207,14 @@ public final class JumpService {
         return new Vec3(dir.x, dir.y, dir.z).normalize();
     }
 
-    /** Cout en UC d'un saut vers une ancre. */
+    /** Cost in CU of a jump to an anchor. */
     public static int cost(ServerLevel from, AnchorRecord anchor, int distance, int shipBlocks) {
         return JumpCost.cost(distance, shipBlocks, anchor.dimension != from.dimension(), anchor.isConnector());
     }
 
     /**
-     * Probleme de charge : cle de traduction, ou null si les cellules suffisent.
-     * Au-dela de la capacite maximale du generateur (12 cellules renforcees), l'ancre est hors de portee.
+     * Charge problem: translation key, or null if the cells are enough. Beyond the maximum capacity of the generator
+     * (12 reinforced cells), the anchor is out of range.
      */
     @Nullable
     public static String chargeProblem(RiftGeneratorBlockEntity generator, int cost) {
@@ -228,18 +227,18 @@ public final class JumpService {
         return null;
     }
 
-    /** Position d'un bloc du vaisseau dans le monde (hors du plot Sable). */
+    /** Position of a block of the ship in the world (outside the Sable plot). */
     public static Vec3 worldPosition(BlockEntity onShip) {
         return Sable.HELPER.projectOutOfSubLevel(onShip.getLevel(), Vec3.atCenterOf(onShip.getBlockPos()));
     }
 
-    /** Secondes de recharge restantes, 0 si pret. */
+    /** Seconds of cooldown left, 0 if ready. */
     public static int cooldownSeconds(MinecraftServer server, RiftConsoleBlockEntity console) {
         final long remaining = console.lastJumpTick() + AnchorRules.cooldownTicks() - server.overworld().getGameTime();
         return remaining <= 0 ? 0 : (int) ((remaining + 19) / 20);
     }
 
-    /** Distance horizontale en equivalent Overworld (une distance du Nether compte x8). */
+    /** Horizontal distance in Overworld equivalent (a Nether distance counts x8). */
     public static int distance(MinecraftServer server, ServerLevel from, Vec3 fromPos, AnchorRecord anchor) {
         final ServerLevel to = server.getLevel(anchor.dimension);
         final double fromScale = from.dimensionType().coordinateScale();
@@ -249,14 +248,14 @@ public final class JumpService {
         return (int) Math.round(Math.sqrt(dx * dx + dz * dz));
     }
 
-    /** L'ancre apparait-elle pour un vaisseau de cette dimension ? (tier 1 : meme dimension seulement) */
+    /** Does the anchor appear for a ship of this dimension? (tier 1: same dimension only) */
     public static boolean visible(ServerLevel from, AnchorRecord anchor) {
         return anchor.tier >= 2 || anchor.dimension == from.dimension();
     }
 
     /**
-     * Probleme propre a l'ancre qui empeche le saut, en cle de traduction, ou null.
-     * Ne controle pas l'espace libre a l'arrivee (couteux : seulement au moment du saut).
+     * Problem specific to the anchor that prevents the jump, as a translation key, or null. Does not check the free
+     * space on arrival (costly: only at the moment of the jump).
      */
     @Nullable
     public static String anchorProblem(MinecraftServer server, RiftConsoleBlockEntity console, ServerLevel from,
@@ -301,8 +300,8 @@ public final class JumpService {
     }
 
     /**
-     * Dans l'End, une ancre proche du centre (rayon {@code jumps.endDragonRadius}) reste inactive tant que le dragon
-     * n'a jamais ete tue, ou tant qu'un dragon (ressuscite) est vivant.
+     * In the End, an anchor close to the centre (radius {@code jumps.endDragonRadius}) stays inactive as long as the
+     * dragon has never been killed, or as long as a (resurrected) dragon is alive.
      */
     public static boolean guardedByDragon(MinecraftServer server, AnchorRecord anchor) {
         final int radius = RiftConfig.END_DRAGON_RADIUS.get();
@@ -322,7 +321,7 @@ public final class JumpService {
         return !fight.hasPreviouslyKilledDragon() || !end.getDragons().isEmpty();
     }
 
-    /** Point d'ouverture de la faille d'arrivee au-dessus de l'ancre, ou null si elle ne peut pas s'ouvrir. */
+    /** Opening point of the arrival rift above the anchor, or null if it cannot open. */
     @Nullable
     public static Vec3 arrivalPoint(MinecraftServer server, AnchorRecord anchor) {
         if (anchor.isConnector()) {
@@ -336,8 +335,8 @@ public final class JumpService {
     }
 
     /**
-     * Garde charges les chunks d'arrivee pendant la charge et l'ouverture de la faille (ticket de portail, qui expire
-     * seul 15 s apres le dernier appel). A appeler chaque seconde.
+     * Keeps the arrival chunks loaded while charging and while the rift is open (portal ticket, which expires by itself
+     * 15 s after the last call). To be called every second.
      */
     public static void keepArrivalLoaded(MinecraftServer server, @Nullable UUID anchorId, @Nullable BoundingBox3dc shipBox) {
         final AnchorRecord anchor = anchorId == null ? null : AnchorRegistry.get(server).get(anchorId);
@@ -351,9 +350,9 @@ public final class JumpService {
     }
 
     /**
-     * Garde actifs les chunks autour du vaisseau qui part, sur le meme principe : sans joueur a cote (vaisseau fille
-     * rappele de loin), la faille de depart restait figee et le vaisseau n'etait pas aspire. Le rayon va jusqu'a la
-     * faille, qui s'ouvre devant le vaisseau : ses entites ne sont actives qu'a deux chunks du bord du ticket.
+     * Keeps the chunks around the departing ship active, on the same principle: without a player nearby (daughter ship
+     * recalled from afar), the departure rift stayed frozen and the ship was not pulled in. The radius reaches the
+     * rift, which opens in front of the ship: its entities are active only two chunks from the edge of the ticket.
      */
     public static void keepDepartureLoaded(@Nullable ServerSubLevel ship) {
         if (ship != null && !ship.isRemoved()) {
@@ -374,8 +373,8 @@ public final class JumpService {
     }
 
     /**
-     * Resultat d'une tentative de saut, avec le message pour le joueur. {@code silent} : reussi, mais l'equipage ne doit
-     * pas encore savoir ce qui l'attend (saut devie).
+     * Result of a jump attempt, with the message for the player. {@code silent}: successful, but the crew must not yet
+     * know what awaits them (diverted jump).
      */
     public record Outcome(boolean success, Component message, boolean silent) {
         public Outcome(boolean success, Component message) {
@@ -383,20 +382,20 @@ public final class JumpService {
         }
     }
 
-    /** La console de navigation d'un vaisseau, ou null s'il n'en a pas. */
+    /** The navigation console of a ship, or null if it has none. */
     @Nullable
     public static RiftConsoleBlockEntity findConsole(ServerSubLevel ship) {
         return inspect(ship).console();
     }
 
-    /** Saut verifie et pret a partir. */
+    /** Jump checked and ready to go. */
     private record Plan(ServerLevel from, ServerLevel target, ServerSubLevel ship, RiftGeneratorBlockEntity generator,
                         AnchorRecord anchor, int blocks,
                         int distance, int cost, Vec3 shipPos, Vec3 arrival, Vector3d destination,
                         @Nullable ConnectorDocking.Placement docking) {
     }
 
-    /** Resultat d'une verification : un plan, ou l'echec a annoncer. */
+    /** Result of a check: a plan, or the failure to announce. */
     private record Check(@Nullable Plan plan, @Nullable Outcome failure) {
         static Check fail(Outcome outcome) {
             return new Check(null, outcome);
@@ -404,9 +403,8 @@ public final class JumpService {
     }
 
     /**
-     * Verifie tout ce qui empeche un saut.
-     *
-     * @param checkSpace controler aussi l'espace libre a l'arrivee (plus couteux)
+     * Checks everything that prevents a jump.
+     * @param checkSpace also check the free space on arrival (more costly)
      */
     private static Check validate(MinecraftServer server, RiftConsoleBlockEntity console, @Nullable UUID anchorId,
                                   boolean checkSpace) {
@@ -444,7 +442,7 @@ public final class JumpService {
                     generator.totalCharge())));
         }
 
-        // Le centre de la boite englobante du vaisseau arrive au point d'ouverture, au-dessus de l'ancre.
+        // The centre of the ship's bounding box arrives at the opening point, above the anchor.
         final Vec3 arrival = arrivalPoint(server, anchor);
         if (arrival == null) {
             return Check.fail(fail("status.therift.too_high"));
@@ -460,7 +458,7 @@ public final class JumpService {
                 arrival.y + logical.y - boxCenter.y,
                 arrival.z + logical.z - boxCenter.z);
 
-        // Ancre connecteur : arrivee amarree, calculee si l'ancre est chargee (sinon le saut est refuse).
+        // Connector anchor: docked arrival, computed if the anchor is loaded (otherwise the jump is refused).
         if (anchor.isConnector()) {
             ConnectorDocking.Placement docking = null;
             if (checkSpace && ConnectorDocking.anchorBlock(server, anchor) != null) {
@@ -503,12 +501,11 @@ public final class JumpService {
     }
 
     /**
-     * Apercu d'un saut sans rien lancer (ordinateurs CC: Tweaked) : les memes controles que la charge, espace
-     * d'arrivee compris.
-     *
-     * @param failure  le refus (message complet, comme pour le joueur), ou null si le saut peut partir
-     * @param distance distance en equivalent Overworld, -1 si inconnue (ancre absente, pas de vaisseau)
-     * @param cost     UC que le saut retirerait des cellules en place (entieres), -1 si inconnu
+     * Preview of a jump without starting anything (CC: Tweaked computers): the same checks as the charge, arrival space
+     * included.
+     * @param failure  the refusal (full message, as for the player), or null if the jump can go
+     * @param distance distance in Overworld equivalent, -1 if unknown (missing anchor, no ship)
+     * @param cost     CU the jump would withdraw from the cells in place (whole ones), -1 if unknown
      */
     public record Preview(@Nullable Component failure, int distance, int cost) {
     }
@@ -533,24 +530,23 @@ public final class JumpService {
         return new Preview(null, check.plan().distance(), check.plan().generator().billed(check.plan().cost()));
     }
 
-    /** UC que ce prix retirerait vraiment des cellules du vaisseau ({@link RiftGeneratorBlockEntity#billed}). */
+    /** CU this price would really withdraw from the ship's cells ({@link RiftGeneratorBlockEntity#billed}). */
     public static int billed(ShipState state, int cost) {
         return state.generator() == null ? cost : state.generator().billed(cost);
     }
 
-    // --- Charge en rotation ---
+    // --- Charging by rotation ---
 
-    /** Depuis l'ecran de la console : verifie le saut puis lance la charge en rotation. */
+    /** From the console screen: checks the jump then starts charging by rotation. */
     public static void startCharge(ServerPlayer player, RiftConsoleBlockEntity console, UUID anchorId) {
         startCharge(player.server, console, anchorId, player.getUUID(), player::sendSystemMessage);
     }
 
     /**
-     * Verifie le saut puis lance la charge sur le generateur du vaisseau.
-     *
-     * @param player   joueur prevenu de la fin de la charge, ou null
-     * @param feedback recoit le message immediat (charge lancee ou refus)
-     * @return vrai si la charge a commence (ou si le saut est parti directement, sans energie a aspirer)
+     * Checks the jump then starts the charge on the ship's generator.
+     * @param player   player told of the end of the charge, or null
+     * @param feedback receives the immediate message (charge started or refusal)
+     * @return true if the charge has begun (or if the jump left directly, without energy to draw)
      */
     public static boolean startCharge(MinecraftServer server, RiftConsoleBlockEntity console, UUID anchorId,
                                       @Nullable UUID player, java.util.function.Consumer<Component> feedback) {
@@ -567,8 +563,8 @@ public final class JumpService {
             return false;
         }
         final Plan plan = check.plan();
-        // Le joueur qui lance le saut doit aussi avoir le droit de construire a l'arrivee (le proprietaire est deja
-        // controle par validate).
+        // The player starting the jump must also have the right to build at the arrival (the owner is already checked
+        // by validate).
         if (player != null && !player.equals(console.owner())) {
             if (fr.luc.therift.dimension.rift.BiomeGaze.refusesJump(plan.target(), plan.arrival(), player)) {
                 feedback.accept(fail("status.therift.biome_closed").message());
@@ -602,7 +598,7 @@ public final class JumpService {
         return true;
     }
 
-    /** Annulation par le joueur, depuis la console ou le generateur. */
+    /** Cancelled by the player, from the console or the generator. */
     public static void cancelCharge(ServerPlayer player, @Nullable RiftGeneratorBlockEntity generator) {
         if (generator != null && generator.isCharging()) {
             generator.stopCharge();
@@ -611,7 +607,7 @@ public final class JumpService {
         }
     }
 
-    /** Controle periodique pendant la charge : la charge s'arrete si le saut n'est plus possible. */
+    /** Periodic check while charging: the charge stops if the jump is no longer possible. */
     public static void checkCharge(RiftGeneratorBlockEntity generator) {
         final MinecraftServer server = generator.getLevel() == null ? null : generator.getLevel().getServer();
         if (server == null) {
@@ -633,7 +629,7 @@ public final class JumpService {
         chargeEffects(server, state, generator, false);
     }
 
-    /** Pendant la charge : eclair de l'emetteur et compte a rebours pour l'equipage. */
+    /** While charging: flash of the emitter and countdown for the crew. */
     private static void chargeEffects(MinecraftServer server, ShipState state, RiftGeneratorBlockEntity generator,
                                       boolean first) {
         final AnchorRecord anchor = generator.chargeTarget() == null ? null
@@ -653,10 +649,10 @@ public final class JumpService {
         final Component message = generator.getSpeed() != 0
                 ? Component.translatable("message.therift.rift.countdown", remaining)
                 : Component.translatable("message.therift.rift.countdown_paused");
-        // Meme presentation que l'alerte d'arrivee : ligne au milieu de l'ecran au debut et pour les 5 dernieres
-        // secondes, barre d'action le reste du temps.
+        // Same presentation as the arrival alert: line in the middle of the screen at the start and for the last 5
+        // seconds, action bar the rest of the time.
         final boolean banner = first || (generator.getSpeed() != 0 && remaining >= 1 && remaining <= 5);
-        // Passagers debout : ils mourront au passage de la faille. Alarme et consigne les 10 dernieres secondes.
+        // Standing passengers: they will die going through the rift. Alarm and instruction for the last 10 seconds.
         final boolean alarm = generator.getSpeed() != 0 && remaining >= 1 && remaining <= 10;
         final java.util.List<ServerSubLevel> group = fr.luc.therift.navigation.warp.ShipGroup.carried(state.ship());
         for (ServerPlayer player : Passage.around(level, group)) {
@@ -681,7 +677,7 @@ public final class JumpService {
         }
     }
 
-    /** Energie atteinte : le saut part (verification complete, cellules videes). */
+    /** Energy reached: the jump leaves (full check, cells emptied). */
     public static void completeCharge(RiftGeneratorBlockEntity generator) {
         final MinecraftServer server = generator.getLevel() == null ? null : generator.getLevel().getServer();
         final UUID target = generator.chargeTarget();
@@ -693,7 +689,7 @@ public final class JumpService {
         final Vec3 at = Sable.HELPER.projectOutOfSubLevel(generator.getLevel(), Vec3.atCenterOf(generator.getBlockPos()));
         generator.getLevel().playSound(null, at.x, at.y, at.z,
                 fr.luc.therift.navigation.content.RiftSounds.GENERATOR_CHARGE_READY.get(), SoundSource.BLOCKS, 2.0f, 1.0f);
-        // Hors du tick de l'entite de bloc : le saut deplace (ou change de monde) le bloc qui est en train de tourner.
+        // Outside the block entity's tick: the jump moves (or sends to another world) the block that is being ticked.
         server.tell(new TickTask(server.getTickCount(), () -> {
             if (generator.isRemoved()) {
                 return;
@@ -721,17 +717,17 @@ public final class JumpService {
         }
     }
 
-    /** Valeur en kSU.s, arrondie au dixieme. */
+    /** Value in kSU.s, rounded to one decimal. */
     public static String kilo(double suSeconds) {
         return String.format(java.util.Locale.ROOT, "%.1f", suSeconds / 1000.0);
     }
 
-    // --- Saut ---
+    // --- Jump ---
 
-    /** Verifie tout, puis fait sauter le vaisseau de la console vers l'ancre, sans charge en rotation. */
+    /** Checks everything, then makes the console's ship jump to the anchor, without charging by rotation. */
     /**
-     * Fin de la charge : ouvre la faille de depart devant l'emetteur. Le saut part quand le vaisseau la traverse
-     * ({@link fr.luc.therift.navigation.rift.RiftCrossing}).
+     * End of the charge: opens the departure rift in front of the emitter. The jump leaves when the ship goes through
+     * it ({@link fr.luc.therift.navigation.rift.RiftCrossing}).
      */
     public static Outcome openDeparture(MinecraftServer server, RiftConsoleBlockEntity console, UUID anchorId) {
         final Check check = validate(server, console, anchorId, true);
@@ -739,7 +735,7 @@ public final class JumpService {
             return check.failure();
         }
         final Plan plan = check.plan();
-        // Amarre a une ancre connecteur : le saut le detache, sinon l'aspiration ne peut pas l'emmener.
+        // Docked to a connector anchor: the jump undocks it, otherwise the pull cannot take it away.
         ConnectorDocking.release(plan.ship());
         Shipwreck.onDeparture(server, plan.ship());
         final ShipState state = inspect(plan.ship());
@@ -765,17 +761,16 @@ public final class JumpService {
                 RiftConfig.RIFT_OPEN_SECONDS.get()).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
-    /** Saut immediat (commande de test), faille d'arrivee orientee selon l'emetteur. */
+    /** Immediate jump (test command), arrival rift oriented according to the emitter. */
     public static Outcome jump(MinecraftServer server, RiftConsoleBlockEntity console, UUID anchorId) {
         return jump(server, console, anchorId, null, null);
     }
 
     /**
-     * Saut : verifie tout, vide les cellules, deplace le vaisseau et ouvre la faille d'arrivee.
-     *
-     * @param direction sens de traversee (normale de la faille de depart), ou null pour celui de l'emetteur
-     * @param entry     centre de la faille de depart (les passagers debout y sont dechires), ou null pour le point
-     *                  ou elle se serait ouverte
+     * Jump: checks everything, empties the cells, moves the ship and opens the arrival rift.
+     * @param direction direction of crossing (normal of the departure rift), or null for that of the emitter
+     * @param entry     centre of the departure rift (standing passengers are torn apart there), or null for the point
+     * where it would have opened
      */
     public static Outcome jump(MinecraftServer server, RiftConsoleBlockEntity console, UUID anchorId,
                                @Nullable Vec3 direction, @Nullable Vec3 entry) {
@@ -789,12 +784,12 @@ public final class JumpService {
                 AnchorScan.portalWidth(plan.anchor().tier));
         final AnchorRecord anchor = plan.anchor();
         final RiftGeneratorBlockEntity generator = plan.generator();
-        // Annonce partout ce qui part vraiment des cellules, pas seulement le prix.
+        // Announces everywhere what really leaves the cells, not just the price.
         final int cost = generator.billed(plan.cost());
         final int chargeBefore = generator.totalCharge();
 
         final long previousJump = console.lastJumpTick();
-        // Avant le saut : les donnees de la console et du generateur (recharge, cellules videes) voyagent avec le vaisseau.
+        // Before the jump: the data of the console and the generator (cooldown, emptied cells) travels with the ship.
         final ItemStack[] cellsBefore = generator.drain(plan.cost());
         if (cellsBefore == null) {
             return fail(Component.translatable("status.therift.charge_detail", cost, generator.totalCharge()));
@@ -803,14 +798,15 @@ public final class JumpService {
         plan.from().playSound(null, BlockPos.containing(plan.shipPos()), fr.luc.therift.navigation.content.RiftSounds.JUMP_DEPART.get(),
                 SoundSource.BLOCKS, 3.0f, 1.0f);
 
-        // Passagers debout : dechires au point d'entree, devant la faille (leurs objets tombent la, pas sur le pont).
+        // Standing passengers: torn apart at the entry point, in front of the rift (their items fall there, not on the
+        // deck).
         final BoundingBox3dc shipBox = plan.ship().boundingBox();
         final Vec3 boxCenter = new Vec3((shipBox.minX() + shipBox.maxX()) / 2, (shipBox.minY() + shipBox.maxY()) / 2,
                 (shipBox.minZ() + shipBox.maxZ()) / 2);
         final Vec3 riftCenter = entry != null ? entry : boxCenter.add(dir.scale(riftSize[2] + 4.0));
         final Vec3 killPoint = riftCenter.add(dir.scale(4.0));
         int victims = 0;
-        // Emetteur tier 3 : la faille epargne aussi les passagers debout.
+        // Tier 3 emitter: the rift also spares standing passengers.
         final int emitterTier = inspect(plan.ship()).emitterTier();
         for (net.minecraft.world.entity.LivingEntity victim : emitterTier >= 3 ? java.util.List.<net.minecraft.world.entity.LivingEntity>of()
                 : fr.luc.therift.navigation.rift.RiftPassengers.victims(plan.from(),
@@ -819,10 +815,10 @@ public final class JumpService {
             victims++;
         }
 
-        // Avant le depart : qui est a bord, assis ou debout, et la flotte emportee.
+        // Before departure: who is aboard, seated or standing, and the fleet carried along.
         final fr.luc.therift.navigation.progress.NavigationMilestones.Crew crew = fr.luc.therift.navigation.progress.NavigationMilestones.crew(plan.from(), plan.ship());
 
-        // Detache d'une ancre connecteur (sinon Dimensional Sable emmenerait le vaisseau-mere avec lui).
+        // Undocks from a connector anchor (otherwise Dimensional Sable would take the mothership with it).
         ConnectorDocking.release(plan.ship());
 
         final ConnectorDocking.Placement docking = plan.docking();
@@ -831,7 +827,7 @@ public final class JumpService {
             generator.restoreCells(cellsBefore);
             return fail("status.therift.connector_unloaded");
         }
-        // Naufrage : meme depart, mais le vaisseau finit sur l'ile de crash de The Rift.
+        // Shipwreck: same departure, but the ship ends up on the crash island of The Rift.
         final Shipwreck.Verdict verdict = Shipwreck.judge(server, plan.ship());
         if (verdict.landing() != null) {
             generator.drain(generator.totalCharge());
@@ -848,13 +844,13 @@ public final class JumpService {
                     wreck.shipId(), plan.from(), riftLevel, boxCenter, landed, anchor.id, plan.distance(), chargeBefore));
             return new Outcome(true, Component.translatable("message.therift.wreck.diverted").withStyle(ChatFormatting.RED), true);
         }
-        // Joueurs a bord : vortex pendant le saut, sans ecran de chargement (client/RiftPassage). Le vaisseau attend
-        // alors dans la faille d'arrivee jusqu'a la fin du vortex, puis en sort (ArrivalHold).
+        // Players aboard: vortex during the jump, without a loading screen (client/RiftPassage). The ship then waits in
+        // the arrival rift until the end of the vortex, then comes out of it (ArrivalHold).
         final int passengers = Passage.announce(plan.from(), plan.ship(), plan.distance(),
                 plan.target() != plan.from());
-        // + 10 ticks : le temps que le client finisse de dessiner l'arrivee avant de quitter le vortex.
+        // + 10 ticks: time for the client to finish drawing the arrival before leaving the vortex.
         final int holdTicks = passengers > 0 ? (Passage.minMillis(plan.distance()) + 49) / 50 + 10 : 0;
-        // Vitesse de sortie le long de la normale : l'elan dans ce sens, 6 blocs/s au moins.
+        // Exit speed along the normal: the momentum in that direction, 6 blocks/s at least.
         final Vector3d elan = ShipWarpService.get().linearVelocity(plan.ship());
         final double along = elan == null ? 0 : elan.dot(dir.x, dir.y, dir.z);
         final Vector3d exit = new Vector3d(dir.x, dir.y, dir.z).mul(Math.max(6.0, along));
@@ -892,7 +888,7 @@ public final class JumpService {
                 arrivalRift.setup(plan.arrival(), dir, riftSize[0], riftSize[1], RiftConfig.riftColor(anchor.dimension));
             }
             if (holdTicks > 0) {
-                // Reste ouverte pendant l'attente et la sortie du vaisseau.
+                // Stays open while the ship waits and comes out.
                 arrivalRift.setLifetime(holdTicks + 80);
             }
             plan.target().addFreshEntity(arrivalRift);
@@ -908,8 +904,8 @@ public final class JumpService {
     }
 
     /**
-     * Autre vaisseau dans le volume d'arrivee (celui de {@link #findObstacle} plus 2 blocs de marge), ou null.
-     * Sans ce controle, deux vaisseaux envoyes a la meme ancre se superposaient et restaient colles.
+     * Another ship in the arrival volume (that of {@link #findObstacle} plus 2 blocks of margin), or null. Without this
+     * check, two ships sent to the same anchor overlapped and stayed stuck together.
      */
     @Nullable
     public static UUID otherShipAt(ServerLevel level, Vec3 center, ServerSubLevel ship) {
@@ -924,8 +920,8 @@ public final class JumpService {
     }
 
     /**
-     * Premier bloc solide dans le volume d'arrivee (boite du vaisseau centree sur le point d'ouverture,
-     * plus un bloc de marge), ou null si l'espace est libre.
+     * First solid block in the arrival volume (the ship's box centred on the opening point, plus one block of margin),
+     * or null if the space is free.
      */
     @Nullable
     public static BlockPos findObstacle(ServerLevel level, Vec3 center, double sizeX, double sizeY, double sizeZ) {
@@ -956,8 +952,8 @@ public final class JumpService {
     }
 
     /**
-     * Volume d'arrivee (boite du vaisseau centree sur {@code center}) dans une zone ou ce joueur n'a pas le droit de
-     * construire ({@link ZoneProtection}).
+     * Arrival volume (the ship's box centred on {@code center}) in an area where this player does not have the right to
+     * build ({@link ZoneProtection}).
      */
     public static boolean zoneProtected(MinecraftServer server, ServerLevel level, Vec3 center, BoundingBox3dc box,
                                         @Nullable UUID player, @Nullable String name) {

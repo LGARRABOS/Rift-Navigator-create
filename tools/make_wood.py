@@ -1,6 +1,6 @@
-# Ressources du bois de The Rift (WoodContent) : textures, blockstates, modeles, butin, tags, recettes, arbres, langues.
-# Textures sources : blockbench/wood/textures (wood.py et wood2.py, planches validees par Luc le 20 decembre 2026).
-# Lancer depuis la racine : python -I tools/make_wood.py
+# Resources of The Rift's wood (WoodContent): textures, blockstates, models, loot, tags, recipes, trees, languages.
+# Source textures: blockbench/wood/textures (wood.py and wood2.py, sheets approved by Luc on 20 December 2026).
+# Run from the root: python -I tools/make_wood.py
 import json
 import shutil
 import sys
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "blockbench/wood/textures"
 TEX = ASSETS / "textures/block"
 
-# essence : (prefixe buche, prefixe planches, suffixe des textures sources, pousse, portes, brule, noms FR, noms EN)
+# species: (log prefix, planks prefix, suffix of the source textures, sapling, doors, burns, FR names, EN names)
 SPECIES = {
     "rift": dict(log="rift", board="rift", src="de_faille", src_log="de_faille", src_board="de_faille", sapling=True,
                  doors=True, burns=True,
@@ -69,7 +69,7 @@ def textures(s, n):
     for src, dst in copy.items():
         shutil.copy(SRC / f"{src}.png", TEX / f"{dst}.png")
     if s["doors"]:
-        # icone de la porte : les deux moities reduites de moitie en largeur, centrees
+        # icon of the door: both halves reduced by half in width, centred
         top = Image.open(SRC / f"porte_{s['src_board']}_haut.png").convert("RGBA")
         bottom = Image.open(SRC / f"porte_{s['src_board']}_bas.png").convert("RGBA")
         full = Image.new("RGBA", (16, 32)); full.paste(top, (0, 0)); full.paste(bottom, (0, 16))
@@ -78,7 +78,7 @@ def textures(s, n):
         icon.save(ASSETS / f"textures/item/{n['door']}.png")
 
 
-# ------------------------------------------------------------------ modeles et blockstates
+# ------------------------------------------------------------------ models and blockstates
 def pillar(name, side, end):
     model(name, simple(name, "cube_column", side=side, end=end))
     model(name + "_horizontal", simple(name, "cube_column_horizontal", side=side, end=end))
@@ -196,7 +196,7 @@ def models(s, n):
                                                              "textures": {"layer0": b(n["sapling"])}})
 
 
-# ------------------------------------------------------------------ butin
+# ------------------------------------------------------------------ loot
 def table(name, pools):
     write(DATA / f"loot_table/blocks/{name}.json",
           {"type": "minecraft:block", "pools": pools, "random_sequence": f"{NS}:blocks/{name}"})
@@ -243,7 +243,7 @@ def loot(s, n):
                         sticks])
 
 
-# ------------------------------------------------------------------ recettes
+# ------------------------------------------------------------------ recipes
 def I(x):
     return {"tag": x[1:]} if x.startswith("#") else {"item": x if ":" in x else f"{NS}:{x}"}
 
@@ -268,12 +268,12 @@ def recipes(key, s, n):
         shaped(n["trapdoor"], 2, ["###", "###"], {"#": n["planks"]}, "wooden_trapdoor")
 
 
-# ------------------------------------------------------------------ arbres des pousses
+# ------------------------------------------------------------------ trees of the saplings
 TREES = {
-    # bois de faille : tronc qui se divise, couronnes plates (recifs exotiques)
+    # rift wood: trunk that forks, flat crowns (exotic reefs)
     "rift": ({"type": "minecraft:forking_trunk_placer", "base_height": 5, "height_rand_a": 2, "height_rand_b": 2},
              {"type": "minecraft:acacia_foliage_placer", "radius": 2, "offset": 0}),
-    # foret petrifiee : tronc droit, boule de feuilles de cristal
+    # petrified forest: straight trunk, ball of crystal leaves
     "petrified": ({"type": "minecraft:straight_trunk_placer", "base_height": 5, "height_rand_a": 3, "height_rand_b": 0},
                   {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 3}),
 }
@@ -294,7 +294,7 @@ def tree(key, n):
         "decorators": []}})
 
 
-# ------------------------------------------------------------------ tags et langues
+# ------------------------------------------------------------------ tags and languages
 def tags(all_n):
     mc = RES / "data/minecraft/tags"
     groups = {"logs_that_burn": [], "logs": [], "planks": [], "wooden_slabs": [], "wooden_stairs": [],
@@ -321,7 +321,7 @@ def tags(all_n):
     merge_tag(mc / "block/mineable/hoe.json", hoe)
 
 
-# Noms en anglais dans toutes les langues (demande de Luc du 20 decembre 2026 : « tout doit etre en anglais »)
+# Names in English in all languages (asked by Luc on 20 December 2026: "everything must be in English")
 def lang(all_n):
     for file, lg in (("fr_fr", "en"), ("en_us", "en")):
         path = ASSETS / f"lang/{file}.json"

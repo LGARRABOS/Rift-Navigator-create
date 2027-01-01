@@ -3,8 +3,8 @@ package fr.luc.therift.dimension.abyss;
 import java.lang.ref.SoftReference;
 
 /**
- * Donjon de l'abime, bati seulement (30 decembre 2026) : ni monstre, ni enigme, ni boss. <b>Il n'est genere dans aucun monde</b> (choix de
- * Luc) : seul l'atelier du serveur de test appelle {@link #plan}.
+ * Abyss dungeon, structure only (30 December 2026): no monster, no puzzle, no boss. <b>It is not generated in any world</b> (Luc's
+ * choice): only the test server's workshop calls {@link #plan}.
  */
 public final class AbyssDungeon {
     private static SoftReference<AbyssPlan> last = new SoftReference<>(null);
@@ -15,12 +15,12 @@ public final class AbyssDungeon {
     }
 
     /**
-     * Blocs de roche gardes derriere chaque paroi ; 0 = toute la roche de l'ile (11 millions de blocs). Moins de blocs a poser et a garder
-     * en memoire si l'atelier en a besoin.
+     * Blocks of rock kept behind each wall; 0 = all the rock of the island (11 million blocks). Fewer blocks to place and keep in memory
+     * if the workshop needs it.
      */
     public static volatile int rock = Integer.getInteger("therift.abyssRock", 0);
 
-    /** Quelques secondes de calcul : a appeler hors du fil du serveur. Garde le dernier plan en memoire. */
+    /** A few seconds of computation: call it off the server thread. Keeps the last plan in memory. */
     public static synchronized AbyssPlan plan(long seed) {
         AbyssPlan plan = last.get();
         if (plan == null || lastSeed != seed || lastRock != rock) {

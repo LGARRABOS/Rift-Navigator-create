@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Serveur vers client, a chaque changement : l'etat de chaque quartier, dans l'ordre de {@link DistrictsPayload}. */
+/** Server to client, at each change: the state of each quarter, in the order of {@link DistrictsPayload}. */
 public record DistrictStatePayload(List<District.Status> states) implements CustomPacketPayload {
     public static final Type<DistrictStatePayload> TYPE = new Type<>(TheRift.id("district_state"));
 

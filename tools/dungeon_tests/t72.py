@@ -1,4 +1,4 @@
-"""Temps des enigmes de l'arene chez chaque joueur, chant, reconnexion. A lancer pendant t41.py. usage: t72.py cx cz"""
+"""Time of the arena's puzzles for each player, song, reconnection. To be run during t41.py. usage: t72.py cx cz"""
 import sys,time,re
 from t4lib import R
 r=R(25575); CX,CZ=sys.argv[1:3]; P=lambda c:r(f'execute in therift:rift positioned {CX} 100 {CZ} run dbot {c}'); t=time.time(); left=False

@@ -12,7 +12,7 @@ def cracked(th, seed):
     x, y = 13, r.integers(4, 8)
     for i in range(6): t[y % 16, x % 16] = rgba(th["mort"]); x -= 1; y += r.choice([0, 1])
     return t
-def tiles(th, seed):  # petites tuiles 4x4
+def tiles(th, seed):  # small 4x4 tiles
     r = R(seed); t = blank(); t[:] = rgba(th["mort"])
     for ty in range(4):
         for tx in range(4):
@@ -21,7 +21,7 @@ def tiles(th, seed):  # petites tuiles 4x4
                 for x in range(tx * 4, tx * 4 + 3):
                     t[y, x] = rgba(np.clip(c + r.normal(0, 4, 3) + (10 if y == ty * 4 else 0), 0, 255).astype(int))
     return t
-def paving(th, seed):  # grandes dalles de sol 8x8
+def paving(th, seed):  # large 8x8 floor slabs
     r = R(seed); t = blank()
     for y in range(16):
         for x in range(16):
@@ -44,17 +44,17 @@ def lamp(th):
     return t
 def special(k, th, seed):
     t = bricks(th, seed); r = R(seed + 7)
-    if k == "foret":  # racines pétrifiées qui traversent
+    if k == "foret":  # petrified roots going through
         for start in (3, 11):
             x = start
             for y in range(16):
                 t[y, x % 16] = rgba((150, 148, 166)); t[y, (x + 1) % 16] = rgba((110, 108, 126))
                 if r.random() < .3: x += r.choice([-1, 1])
             t[r.integers(0, 16), start] = rgba(th["acc"])
-    elif k == "cristaux":  # incrustations de cristal
+    elif k == "cristaux":  # crystal inlays
         for (x, y) in [(3, 2), (10, 5), (5, 10), (12, 13), (1, 13)]:
             t[y, x] = rgba((255, 200, 255)); t[y, x + 1] = rgba(th["acc"]); t[y + 1, x] = rgba(th["acc"]); t[y + 1, x + 1] = rgba((180, 80, 200))
-    else:  # suintement du vide
+    else:  # oozing of the void
         for x in (2, 7, 12):
             h = int(r.integers(5, 13))
             for y in range(h): t[y, x] = rgba(th["acc"] if y == h - 1 else (90, 40, 140)); 
@@ -86,7 +86,7 @@ for k, th in THEMES.items():
     x = 44
     for kk, lab in keys:
         sh.alpha_composite(big(T[kk], 7), (x, y + 44)); d.text((x, y + 162), lab, font=fs, fill=(200, 180, 225)); x += 130
-    # salle d'essai en mur : piliers, briques variées, lampe, frise ciselée, sol dallage
+    # test room as a wall: pillars, varied bricks, lamp, chiseled frieze, tiled floor
     room = Image.new("RGBA", (10 * 24, 6 * 24))
     r = R(1)
     for j in range(6):

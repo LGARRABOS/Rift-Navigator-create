@@ -1,8 +1,8 @@
-"""Petit outil pour écrire des modèles d'entité Blockbench (format « Modded Entity », UV en boîte)
-avec leur texture pixel-art, et pour en faire des rendus de contrôle.
+"""Small tool to write Blockbench entity models ("Modded Entity" format, box UV)
+with their pixel-art texture, and to make check renders of them.
 
-Repère Blockbench : unités en pixels (16 = 1 bloc), Y vers le haut, pieds de l'entité en (0, 0, 0),
-avant de la créature vers le nord (-Z). Rotations des os en degrés (X, Y, Z), ordre de Blockbench.
+Blockbench frame: units in pixels (16 = 1 block), Y up, feet of the entity at (0, 0, 0),
+front of the creature to the north (-Z). Bone rotations in degrees (X, Y, Z), Blockbench's order.
 """
 import base64, io, json, math, random, uuid
 import numpy as np
@@ -28,7 +28,7 @@ def scale(c, f):
 class Bone:
     def __init__(self, model, name, pivot, rot, parent):
         self.model, self.name, self.pivot, self.rot, self.parent = model, name, list(pivot), list(rot), parent
-        self.children = []  # bones et cubes, dans l'ordre
+        self.children = []  # bones and cubes, in order
         self.uuid = uid()
         if parent:
             parent.children.append(self)
@@ -47,8 +47,8 @@ class Cube:
         self.color, self.glow, self.var, self.speck, self.grad = color, glow, var, speck, grad
         self.paint = paint or {}
         self.inflate, self.alpha, self.edge, self.top = inflate, alpha, edge, top
-        self.faces = faces  # couleurs par face (facultatif)
-        self.skin = skin  # fonction (x, y, z, face) -> couleur ou (couleur, lumineux), pour un décor continu d'un cube à l'autre
+        self.faces = faces  # colours per face (optional)
+        self.skin = skin  # function (x, y, z, face) -> colour or (colour, glowing), for a pattern continuous from one cube to the next
         self.name = name or bone.name
         self.uuid = uid()
         self.uv = (0, 0)
@@ -69,7 +69,7 @@ FACES = ("north", "east", "south", "west", "up", "down")
 
 
 def face_rects(c):
-    """Rectangles UV (u0, v0, w, h) de chaque face en UV boîte (convention Blockbench)."""
+    """UV rectangles (u0, v0, w, h) of each face in box UV (Blockbench convention)."""
     u, v = c.uv
     w, h, d = c.size
     return {
@@ -87,7 +87,7 @@ class Model:
         self.name = name
         self.bones = []
         self.cubes = []
-        self.refs = []  # cubes de repère (joueur pour l'échelle), pas exportés
+        self.refs = []  # reference cubes (player for scale), not exported
         self.tex_size = texture_size
         self.root = None
 
@@ -102,7 +102,7 @@ class Model:
         return c
 
     def scale(self, k):
-        """Agrandit tout le modèle d'un facteur entier k (géométrie, pivots, décors peints) : même densité de texels."""
+        """Enlarges the whole model by an integer factor k (geometry, pivots, painted patterns): same texel density."""
         for b in self.bones:
             b.pivot = [v * k for v in b.pivot]
         for c in self.cubes:
@@ -260,9 +260,9 @@ class Model:
         with open(f"{folder}/{self.name}.bbmodel", "w", encoding="utf-8") as fh:
             json.dump(data, fh, ensure_ascii=False, indent=1)
 
-    # ------------------------------------------------------------------ rendu
+    # ------------------------------------------------------------------ rendering
     def player_ref(self, x, z=0):
-        """Silhouette de joueur (32 px de haut) pour l'échelle."""
+        """Player silhouette (32 px high) for scale."""
         g = (150, 146, 160)
         p = Model("_ref")
         b = p.bone("ref")
@@ -293,7 +293,7 @@ def world_fn(bone):
 
     def f(p):
         p = np.array(p, float)
-        for bb in chain:  # du plus proche au plus lointain
+        for bb in chain:  # from nearest to farthest
             if any(bb.rot):
                 pv = np.array(bb.pivot, float)
                 p = rot_matrix(*bb.rot) @ (p - pv) + pv
@@ -302,7 +302,7 @@ def world_fn(bone):
 
 
 FACE_GEOM = {
-    # origine (indices de coins min/max par axe), axe u, axe v (unités par texel le long de x, y, z)
+    # origin (indices of min/max corners per axis), u axis, v axis (units per texel along x, y, z)
     "north": (("x1", "y1", "z0"), (-1, 0, 0), (0, -1, 0)),
     "south": (("x0", "y1", "z1"), (1, 0, 0), (0, -1, 0)),
     "east": (("x1", "y1", "z1"), (0, 0, -1), (0, -1, 0)),
@@ -370,7 +370,7 @@ def camera(yaw, pitch):
 
 
 def render(model, yaw=35, pitch=28, S=8, refs=True):
-    """yaw 0 = on regarde la créature de face (caméra au nord, regard vers +Z)."""
+    """yaw 0 = the creature is seen from the front (camera to the north, looking towards +Z)."""
     cam = camera(yaw, pitch)
     right, up, fwd = cam
     quads = collect_quads(model, cam)

@@ -19,8 +19,8 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
 /**
- * Ecran plein cadre du mod ({@link JourneyScreen}, {@link WakingMapScreen}) : tout est place dans un cadre de 1920 x 1080 agrandi ou reduit a la
- * fenetre, en vrais pixels, donc la taille d'interface de Minecraft ne change rien. Ciel de The Rift, panneaux de verre violet et textes.
+ * Full-frame screen of the mod ({@link JourneyScreen}, {@link WakingMapScreen}): everything is placed in a 1920 x 1080 frame scaled to the
+ * window, in real pixels, so Minecraft's interface size changes nothing. The Rift's sky, purple glass panels and texts.
  */
 abstract class FrameScreen extends Screen {
     protected static final ResourceLocation TITLE = TheRift.id("title");
@@ -33,10 +33,10 @@ abstract class FrameScreen extends Screen {
         }
     }
 
-    /** Fenetre, en vrais pixels, et taille d'un pixel du cadre. */
+    /** Window, in real pixels, and size of a frame pixel. */
     protected int ww, wh;
     protected float s;
-    /** Secondes d'animation du decor. */
+    /** Seconds of scenery animation. */
     protected double time;
     protected GuiGraphics g;
     protected Matrix4f m;
@@ -67,7 +67,7 @@ abstract class FrameScreen extends Screen {
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
     }
 
-    /** Debut du dessin, en vrais pixels ; {@link #end} ensuite. */
+    /** Start of the drawing, in real pixels; {@link #end} afterwards. */
     protected void begin() {
         final float gui = (float) minecraft.getWindow().getGuiScale();
         g.pose().pushPose();
@@ -94,7 +94,7 @@ abstract class FrameScreen extends Screen {
         return Mth.sin((float) ((time / period + shift) % 1 * Mth.TWO_PI));
     }
 
-    /** Ciel de The Rift, decale d'autant de pixels du cadre. */
+    /** The Rift's sky, shifted by this many frame pixels. */
     protected void sky(float shiftX, float shiftY) {
         final float k = Math.max(ww / W, wh / H), dx = shiftX * k, dy = shiftY * k;
         RenderSystem.setShaderTexture(0, JourneyArt.SKY);
@@ -108,7 +108,7 @@ abstract class FrameScreen extends Screen {
         JourneyArt.shade(m, JourneyArt.VIGNETTE, 0, 0, ww, wh);
     }
 
-    // ------------------------------------------------------------------ outils
+    // ------------------------------------------------------------------ tools
 
     protected static int mix(int a, int b, float t) {
         int out = 0;
@@ -137,7 +137,7 @@ abstract class FrameScreen extends Screen {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
-    /** Verre violet a coins de laiton, comme les boutons du menu. */
+    /** Purple glass with brass corners, like the menu buttons. */
     protected void panel(float x, float y, float w, float h, float alpha, int corner) {
         x = Math.round(x);
         y = Math.round(y);
@@ -156,7 +156,7 @@ abstract class FrameScreen extends Screen {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
-    /** Taille d'un pixel de texte : un nombre entier de vrais pixels, jamais illisible. */
+    /** Size of a text pixel: a whole number of real pixels, never unreadable. */
     protected float px(float size) {
         return size < 2 ? size * Math.max(2, Math.round(2 * s)) / 2f : Math.max(2, Math.round(size * s));
     }
@@ -167,7 +167,7 @@ abstract class FrameScreen extends Screen {
 
     protected void text(Component text, float x, float y, float size, int color, int shadow, float align) {
         final boolean tall = TITLE.equals(text.getStyle().getFont());
-        // la police des titres depasse de quatre pixels au-dessus de la ligne
+        // the title font rises four pixels above the line
         text(text.getVisualOrderText(), x, y + (tall ? 4 * px(size) : 0), size, color, shadow, align);
     }
 

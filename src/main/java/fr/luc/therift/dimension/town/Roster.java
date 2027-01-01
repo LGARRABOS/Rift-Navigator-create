@@ -4,12 +4,12 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Les gens de l'Albatros, disperses par la Creature, dans l'ordre ou ils reviennent : Varga et les chefs de quartier quand la ville a besoin
- * d'eux, puis les autres un par un, tant qu'il reste un lit et de quoi manger. Noms, repliques, textures et portraits : {@code tools/make_town.py} ; tenue :
- * {@code client/ResidentClient}.
+ * The people of the Albatros, scattered by the Creature, in the order they come back: Varga and the quarter chiefs when the town needs them, then the others
+ * one by one, as long as there is a bed left and enough to eat. Names, lines, textures and portraits: {@code tools/make_town.py}; outfit: {@code
+ * client/ResidentClient}.
  */
 public final class Roster {
-    /** @param gift metier ou il travaille mieux que les autres */
+    /** @param gift trade in which they work better than the others */
     public record Person(String id, Job gift) {
     }
 

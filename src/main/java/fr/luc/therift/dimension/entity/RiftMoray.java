@@ -23,16 +23,16 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Murene de faille : le corps dans la roche, la tete dehors tant que personne n'approche. Elle rentre a l'approche d'un
- * joueur et mord s'il passe a moins de deux blocs de son trou ; elle ne le quitte jamais pour poursuivre.
+ * Rift moray: body in the rock, head out as long as nobody approaches. It withdraws when a player comes near and bites
+ * if one passes within two blocks of its hole; it never leaves the hole to give chase.
  */
 public class RiftMoray extends WaterAnimal implements ReefCreature {
-    /** Gestes ; 0 : la tete dehors. */
+    /** Gestures; 0: head out. */
     public static final int SWIM = 1, RETRACT = 2, EMERGE = 3, BITE = 4;
     private static final double WARY = 7, REACH = 2;
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(RiftMoray.class, EntityDataSerializers.INT);
     private int actionStart, clock, rest;
-    /** Bloc d'eau devant le trou, et cote ou s'ouvre le trou. */
+    /** Water block in front of the hole, and side on which the hole opens. */
     @Nullable
     private BlockPos den;
     private Direction side = Direction.NORTH;
@@ -43,7 +43,10 @@ public class RiftMoray extends WaterAnimal implements ReefCreature {
         noPhysics = true;
     }
 
-    /** Cote par lequel une murene sortirait dans ce bloc d'eau (trois blocs de roche derriere, deux d'eau devant), ou null. */
+    /**
+     * Side from which a moray would come out into this water block (three blocks of rock behind, two of water in front),
+     * or null.
+     */
     @Nullable
     public static Direction hole(LevelReader level, BlockPos pos) {
         if (!level.getFluidState(pos).is(FluidTags.WATER) || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
@@ -138,7 +141,7 @@ public class RiftMoray extends WaterAnimal implements ReefCreature {
             search();
             return;
         }
-        if (tickCount % 20 == 0 && hole(level(), den) != side) { // roche cassee ou eau partie : elle cherche un autre trou
+        if (tickCount % 20 == 0 && hole(level(), den) != side) { // rock broken or water gone: it looks for another hole
             den = null;
             act(SWIM);
             return;
@@ -185,7 +188,7 @@ public class RiftMoray extends WaterAnimal implements ReefCreature {
         }
     }
 
-    /** Sans trou (oeuf, roche cassee) : nage tout droit vers le premier trou trouve a portee. */
+    /** Without a hole (egg, broken rock): swims straight to the first hole found within range. */
     private void search() {
         if (action() != SWIM) {
             act(SWIM);
@@ -224,7 +227,7 @@ public class RiftMoray extends WaterAnimal implements ReefCreature {
         calculateEntityAnimation(false);
     }
 
-    /** Rentree, on ne la touche pas. */
+    /** Once withdrawn, it cannot be touched. */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
         return super.isInvulnerableTo(source) || action() == RETRACT && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)

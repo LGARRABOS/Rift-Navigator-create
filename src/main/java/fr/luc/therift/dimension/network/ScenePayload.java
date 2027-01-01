@@ -8,20 +8,19 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Serveur vers client : la camera du joueur quitte ses yeux et suit un trajet ({@code client/SceneCamera}).
- *
- * @param keys   etapes du trajet, dans l'ordre ; la camera passe par chacune sans s'arreter ; deux etapes au meme endroit font une pause
- * @param length duree en ticks, avant le retour au joueur
- * @param entry  facon de quitter les yeux du joueur
- * @param start  heure du jeu ou le trajet commence, pour suivre ce qui bouge au serveur ; -1 : des que possible
- * @param aboard joueur a bord d'un vaisseau : il suit son mouvement, le client ne le tient pas en place
- * @param cut    la camera passe a un autre endroit a ce tick, sous un noir complet ; -1 : un seul trajet. La derniere etape d'avant et la premiere
- *               d'apres (a ce tick) ne sont pas reliees
- * @param timed  le serveur fait quelque chose a heure fixe apres le changement de lieu : la scene n'attend pas que le decor soit pret
- * @param more   une autre scene suit ({@code Cinematic.next}) : a la fin, le client reste dans le noir et la demande ; elle a {@code cut} 0
+ * Server to client: the player's camera leaves their eyes and follows a path ({@code client/SceneCamera}).
+ * @param keys   steps of the path, in order; the camera passes through each without stopping; two steps in the same place make a pause
+ * @param length duration in ticks, before returning to the player
+ * @param entry  way of leaving the player's eyes
+ * @param start  game time when the path begins, to follow what moves on the server; -1: as soon as possible
+ * @param aboard player aboard a ship: they follow its movement, the client does not hold them in place
+ * @param cut    the camera moves to another place at this tick, under full black; -1: a single path. The last step before and the first after (at
+ * this tick) are not linked
+ * @param timed  the server does something at a fixed time after the change of place: the scene does not wait for the scenery to be ready
+ * @param more   another scene follows ({@code Cinematic.next}): at the end, the client stays in the black and asks for it; it has {@code cut} 0
  */
 public record ScenePayload(List<Key> keys, int length, Entry entry, long start, boolean aboard, int cut, boolean timed, boolean more) implements CustomPacketPayload {
-    /** Fondu au noir ; coupe nette ; ou a la sortie du vortex, sous son eclat blanc. */
+    /** Fade to black; hard cut; or at the exit of the vortex, under its white flash. */
     public enum Entry {
         FADE, CUT, VORTEX
     }
@@ -47,10 +46,10 @@ public record ScenePayload(List<Key> keys, int length, Entry entry, long start, 
     }
 
     /**
-     * @param tick  moment de l'etape
-     * @param at    place de la camera
-     * @param look  point regarde
-     * @param shake tremblement, en blocs ; seulement pour un choc de quelques ticks : plus long, il gene (Luc, 27 decembre 2026)
+     * @param tick  moment of the step
+     * @param at    position of the camera
+     * @param look  point looked at
+     * @param shake shaking, in blocks; only for a shock of a few ticks: any longer, it is unpleasant (Luc, 27 December 2026)
      */
     public record Key(int tick, Vec3 at, Vec3 look, float shake) {
     }

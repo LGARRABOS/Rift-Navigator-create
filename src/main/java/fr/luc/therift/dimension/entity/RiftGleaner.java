@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Glaneur : le betail de The Rift, en troupeaux ; se reproduit avec du ble d'eclat, donne de la viande. */
+/** Gleaner: the cattle of The Rift, in herds; breeds with shard wheat, gives meat. */
 public class RiftGleaner extends GroundCreature {
 
     public RiftGleaner(EntityType<? extends RiftGleaner> type, Level level) {

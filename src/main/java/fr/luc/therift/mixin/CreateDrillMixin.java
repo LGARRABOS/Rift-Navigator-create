@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Foreuse et scie de Create posees : elles ne percent pas un donjon protege. */
+/** Create drill and saw placed as blocks: they do not pierce a protected dungeon. */
 @Pseudo
 @Mixin(targets = "com.simibubi.create.content.kinetics.base.BlockBreakingKineticBlockEntity")
 abstract class CreateDrillMixin {

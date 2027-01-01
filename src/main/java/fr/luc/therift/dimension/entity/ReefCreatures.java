@@ -41,8 +41,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Les sept creatures propres aux recifs, ancien fond marin (validees par Luc le 27 decembre 2026). Modeles, textures, butin,
- * textes : tools/make_reef_creatures.py ; part de chacune dans le biome : table SPAWNS de tools/make_rift_world.py.
+ * The seven creatures specific to the reefs, a former seabed (approved by Luc on 27 December 2026). Models, textures, loot,
+ * texts: tools/make_reef_creatures.py; share of each in the biome: SPAWNS table of tools/make_rift_world.py.
  */
 public final class ReefCreatures {
     private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, TheRift.MOD_ID);
@@ -73,7 +73,7 @@ public final class ReefCreatures {
             EntityType.Builder.of(ReefAngelfish::new, MobCategory.WATER_AMBIENT).sized(0.6f, 0.8f).clientTrackingRange(4),
             0x28BCC8, 0xF4E68C, () -> stats(4, 0.7));
 
-    /** Boss du donjon des recifs et son match retour ; jamais sauvegardes, {@code ReefArena} les remet. */
+    /** Boss of the reef dungeon and its rematch; never saved, {@code ReefArena} puts them back. */
     public static final DeferredHolder<EntityType<?>, EntityType<ReefHermit>> REEF_HERMIT = mob("reef_hermit",
             EntityType.Builder.of(ReefHermit::new, MobCategory.MONSTER).sized(5.0f, 7.5f).eyeHeight(3f).fireImmune().noSave().clientTrackingRange(12),
             0x7A6A54, 0x6EA04A, () -> boss(200, 5.25));
@@ -126,7 +126,7 @@ public final class ReefCreatures {
     }
 
     private static void placements(RegisterSpawnPlacementsEvent event) {
-        // rivages surtout ; ailleurs sur l'ile, une fois sur vingt
+        // mostly shores; elsewhere on the island, one time in twenty
         place(event, TIDE_GRAZER.get(), SpawnPlacementTypes.ON_GROUND, 5, (type, level, reason, pos, random) ->
                 level.canSeeSky(pos) && (ReefTerrain.sea(pos.getX(), pos.getZ()) > -0.45 || random.nextInt(20) == 0));
         place(event, CORALBACK_TURTLE.get(), SpawnPlacementTypes.ON_GROUND, 1, (type, level, reason, pos, random) -> level.canSeeSky(pos));
@@ -144,7 +144,7 @@ public final class ReefCreatures {
         return level.getFluidState(pos).is(FluidTags.WATER);
     }
 
-    /** {@code most} de cette espece au plus a 64 blocs, pour les apparitions au fil du temps (voir RiftCreatures.roomFor). */
+    /** At most {@code most} of this species within 64 blocks, for spawns over time (see RiftCreatures.roomFor). */
     private static <T extends Mob> void place(RegisterSpawnPlacementsEvent event, EntityType<T> type, SpawnPlacementType where, int most,
                                               SpawnPlacements.SpawnPredicate<T> rule) {
         event.register(type, where, where == SpawnPlacementTypes.ON_GROUND ? Heightmap.Types.MOTION_BLOCKING_NO_LEAVES : Heightmap.Types.MOTION_BLOCKING,
@@ -176,7 +176,7 @@ public final class ReefCreatures {
                 .add(Attributes.STEP_HEIGHT, 1.1);
     }
 
-    /** Sans oeuf. */
+    /** No egg. */
     private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> plain(String name, EntityType.Builder<T> builder, Supplier<AttributeSupplier.Builder> stats) {
         final DeferredHolder<EntityType<?>, EntityType<T>> type = TYPES.register(name, () -> builder.build(name));
         ATTRIBUTES.put(type, stats);

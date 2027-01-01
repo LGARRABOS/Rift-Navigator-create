@@ -1,6 +1,6 @@
 package fr.luc.therift.dimension.abyss;
 
-/** Enchaine le dessin du donjon : l'ile, le puits, les salles, puis la lumiere. Pur Java. */
+/** Runs the drawing of the dungeon in order: the island, the well, the rooms, then the light. Pure Java. */
 final class AbyssDraw {
     final AbyssBuild build;
     final AbyssWell well;
@@ -30,7 +30,7 @@ final class AbyssDraw {
         well.surface();
         finish = new AbyssFinish(build);
         finish.run();
-        // les points de visite se posent sur le vrai sol
+        // the visiting points settle on the real floor
         final AbyssCells c = build.c;
         c.spots.replaceAll(s -> {
             final int from = s.y() == 0 ? 170 : s.y() + 3;

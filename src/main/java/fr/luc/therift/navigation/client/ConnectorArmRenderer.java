@@ -16,9 +16,9 @@ import net.minecraft.core.Direction;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
- * Bras du connecteur de faille et de l'ancre connecteur : il sort d'un demi-bloc quand le connecteur s'amarre (les deux
- * bras se rejoignent au milieu de l'espace d'un bloc) et rentre au detachement. Modele dessine face au nord,
- * rentre (plaque au ras de la face avant, tige dans le logement du corps) : il est toujours dessine.
+ * Arm of the rift connector and the connector anchor: it extends by half a block when the connector docks (the two arms
+ * meet in the middle of the one-block gap) and retracts on undocking. Model drawn facing north, retracted (plate flush
+ * with the front face, rod in the housing of the body): it is always drawn.
  */
 public class ConnectorArmRenderer<T extends RiftConnectorBlockEntity> implements BlockEntityRenderer<T> {
 
@@ -34,7 +34,7 @@ public class ConnectorArmRenderer<T extends RiftConnectorBlockEntity> implements
             return;
         }
         final float ext = be.armExtension(be.getLevel().getGameTime() + partialTick);
-        // Sortie adoucie (debut et fin lents).
+        // Smoothed extension (slow start and end).
         final float eased = ext * ext * (3 - 2 * ext);
         final Direction facing = be.facing();
         final double d = eased * RiftConnectorBlockEntity.GAP / 2;

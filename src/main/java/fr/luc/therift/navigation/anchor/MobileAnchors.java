@@ -9,17 +9,20 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 
 /**
- * Ancres embarquees (vaisseau-mere, ancre connecteur sur un vaisseau) : recopie dans la fiche la position du bloc
- * dans le monde, le haut du vaisseau et son identifiant Sable. Les sauts lisent la fiche au moment du saut : l'arrivee
- * suit donc le vaisseau. Sans mise a jour (vaisseau decharge ou desassemble), l'ancre devient
- * indisponible apres {@link AnchorRules#MOTHERSHIP_STALE_TICKS}.
+ * Anchors aboard (mothership, connector anchor on a ship): copies into the record the position of the block in the
+ * world, the top of the ship and its Sable identifier. Jumps read the record at the moment of the jump: so the arrival
+ * follows the ship. Without an update (ship unloaded or disassembled), the anchor becomes unavailable after {@link
+ * AnchorRules#MOTHERSHIP_STALE_TICKS}.
  */
 public final class MobileAnchors {
 
     private MobileAnchors() {
     }
 
-    /** Ancre connecteur au sol : si son vaisseau vient d'etre desassemble, elle redevient une ancre fixe, a cet endroit. */
+    /**
+     * Connector anchor on the ground: if its ship has just been disassembled, it becomes a fixed anchor again, at this
+     * spot.
+     */
     public static void landed(ServerLevel level, BlockPos pos, @Nullable AnchorRecord record) {
         if (record == null || !record.mobile && record.mothership == null && record.pos.equals(pos)
                 && record.dimension == level.dimension()) {
@@ -33,7 +36,7 @@ public final class MobileAnchors {
         AnchorRegistry.get(level.getServer()).setDirty();
     }
 
-    /** A appeler deux fois par seconde cote serveur pour un bloc d'ancre embarquee. */
+    /** To be called twice a second on the server for an anchor block aboard a ship. */
     public static void track(ServerLevel level, BlockPos blockPos, @Nullable AnchorRecord record) {
         if (record == null || !(Sable.HELPER.getContaining(level, blockPos) instanceof ServerSubLevel ship)
                 || ship.isRemoved()) {

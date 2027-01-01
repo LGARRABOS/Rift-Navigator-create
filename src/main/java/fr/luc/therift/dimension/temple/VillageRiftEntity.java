@@ -17,16 +17,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Faille permanente de l'arche brisee du sommet, tournee vers l'autel. Elle n'est que le dessin : {@link TempleReturn} la pose, la remet si
- * elle manque (elle n'est pas sauvegardee) et fait voyager.
+ * Permanent rift of the broken arch of the summit, facing the altar. It is only the drawing: {@link TempleReturn} places it, puts it back
+ * if it is missing (it is not saved) and carries players through.
  */
 public class VillageRiftEntity extends Entity implements RiftView {
     static final float WIDTH = 5.6f, HEIGHT = 8.6f;
-    /** Duree de l'ouverture, en ticks. */
+    /** Length of the opening, in ticks. */
     static final int FORMING = 50;
-    /** Heure du monde ou elle s'est ouverte : elle ne se rouvre pas a chaque fois qu'un joueur revient. */
+    /** World time when it opened: it does not open again each time a player comes back. */
     private static final EntityDataAccessor<Long> OPENED = SynchedEntityData.defineId(VillageRiftEntity.class, EntityDataSerializers.LONG);
-    /** Client : age au premier tick vu ici. */
+    /** Client: age at the first tick seen here. */
     private int before = -1;
 
     public VillageRiftEntity(EntityType<? extends VillageRiftEntity> type, Level level) {
@@ -93,7 +93,7 @@ public class VillageRiftEntity extends Entity implements RiftView {
         return true;
     }
 
-    /** On y voit les iles de The Rift : elle mene au village. */
+    /** The islands of The Rift are seen in it: it leads to the village. */
     @Override
     public boolean leadsHome() {
         return false;

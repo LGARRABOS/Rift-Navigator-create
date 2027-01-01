@@ -1,14 +1,14 @@
-"""Icônes 16 x 16 des créatures des récifs (27 décembre 2026), même style que ICONS de tools/make_creatures.py.
+"""16 x 16 icons of the reef creatures (27 December 2026), same style as ICONS of tools/make_creatures.py.
 
-    python3 reef_icons.py <dossier>      écrit <nom>.png (16 px) et planche_icones_recifs.png (agrandie)
+    python3 reef_icons.py <folder>      writes <name>.png (16 px) and planche_icones_recifs.png (enlarged)
 
-Les lettres absentes de la palette de make_creatures.py sont dans EXTRA : à ajouter à PALETTE en recopiant ICONS.
-Œufs : couleurs EGGS (base, taches) pour DeferredSpawnEggItem, comme les autres créatures (modèle template_spawn_egg).
+The letters missing from the palette of make_creatures.py are in EXTRA: to be added to PALETTE when copying ICONS.
+Eggs: EGGS colours (base, spots) for DeferredSpawnEggItem, like the other creatures (model template_spawn_egg).
 """
 import os, sys
 from PIL import Image, ImageDraw
 
-BASE = {  # palette existante de tools/make_creatures.py (sous-ensemble utilisé)
+BASE = {  # existing palette of tools/make_creatures.py (subset used)
     ".": None, "k": (30, 20, 44), "w": (248, 236, 250), "b": (120, 66, 40), "B": (166, 98, 56), "o": (204, 136, 78),
     "O": (232, 178, 112), "y": (240, 200, 110), "g": (150, 150, 165), "G": (208, 208, 220), "s": (96, 96, 112),
     "c": (130, 230, 255), "C": (214, 248, 255), "m": (74, 38, 26),
@@ -107,7 +107,7 @@ kOkkoobooboooBBk
 ................""",
 }
 
-EGGS = {  # (base, taches)
+EGGS = {  # (base, spots)
     "tide_grazer": (0xF4C496, 0x54E4D4), "air_minnow": (0x4E86D6, 0xE2ECFA), "coralback_turtle": (0xAC6C3E, 0xF06EAA),
     "mist_seahorse": (0xB084E6, 0xE2FAFF), "lantern_jelly": (0xFFB040, 0xFFF8CE), "rift_moray": (0x36583E, 0xCCC456),
     "reef_angelfish": (0x28BCC8, 0xF4E68C),

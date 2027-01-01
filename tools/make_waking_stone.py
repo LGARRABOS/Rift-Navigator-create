@@ -1,8 +1,8 @@
-# Pierres d'eveil et carte des eveils (content/WakingStoneContent) : tout est lu dans les .bbmodel, textures et clips compris :
-# blockbench/waking_stone (posee par le jeu, sans recette ; et waking_cocoon, le cocon du voyage), blockbench/wayfarer_stone (celle des
-# joueurs), blockbench/items/waking_map.
-# Ecrit les textures, un modele par partie animee (et sa lueur), les clips, le modele de l'objet, la recette, le butin, les tags et les noms.
-# Lancer depuis la racine : python -I tools/make_waking_stone.py
+# Waking stones and waking map (content/WakingStoneContent): everything is read from the .bbmodel files, textures and clips included:
+# blockbench/waking_stone (placed by the game, no recipe; and waking_cocoon, the travel cocoon), blockbench/wayfarer_stone (the players'
+# one), blockbench/items/waking_map.
+# Writes the textures, one model per animated part (and its glow), the clips, the item model, the recipe, the loot, the tags and the names.
+# Run from the root: python -I tools/make_waking_stone.py
 import base64
 import io
 import json
@@ -21,7 +21,7 @@ LANG = {f"block.{NS}.{NAME}": ("Waking Stone", "Waking Stone"),
         f"block.{NS}.wayfarer_stone": ("Wayfarer Stone", "Wayfarer Stone"),
         f"item.{NS}.waking_map": ("Waking Map", "Waking Map"),
         f"item.{NS}.waking_map.hint": ("Mène aux pierres d'éveil que tu connais.", "Leads to the waking stones you know."),
-        # police therift:title : ni virgule, ni parentheses, ni accents circonflexes sur i, u, a
+        # therift:title font: no comma, no parentheses, no circumflex on i, u, a
         f"message.{NS}.{NAME}_set": ("Tu te réveilleras ici", "You will wake up here"),
         f"message.{NS}.{NAME}_already": ("Tu te réveilles déjà ici", "You already wake up here"),
         f"message.{NS}.{NAME}_aboard": ("Cette pierre dort à bord d'un vaisseau", "This stone sleeps aboard a ship"),
@@ -36,7 +36,7 @@ LANG = {f"block.{NS}.{NAME}": ("Waking Stone", "Waking Stone"),
         f"item.{NS}.waking_map.key": ("%s : ouvre la carte", "%s: opens the map"),
         "key.therift.waking_map": ("Ouvrir la carte des éveils", "Open the waking map"),
         "curios.identifier.waking_map": ("Carte des éveils", "Waking map"),
-        # ecran de la carte (client/menu/WakingMapScreen)
+        # screen of the map (client/menu/WakingMapScreen)
         "waking.therift.list": ("Pierres d'éveil", "Waking stones"),
         "waking.therift.of": ("Pierre de %s", "%s's stone"),
         "waking.therift.far": ("%1$s blocs, %2$s", "%1$s blocks, %2$s"),
@@ -63,7 +63,7 @@ LANG = {f"block.{NS}.{NAME}": ("Waking Stone", "Waking Stone"),
         **{f"waking.therift.way.{i}": way for i, way in enumerate((
             ("nord", "north"), ("nord-est", "north-east"), ("est", "east"), ("sud-est", "south-east"), ("sud", "south"), ("sud-ouest", "south-west"),
             ("ouest", "west"), ("nord-ouest", "north-west")))},
-        # un lieu de WakingStones.Place = une ligne
+        # one place of WakingStones.Place = one line
         **{f"waking.therift.place.{key}": names for key, names in {
             "village": ("Refuge du village", "Village refuge"),
             "temple_entrance": ("Temple, première salle", "Temple, first hall"),
@@ -81,7 +81,7 @@ def pixels(texture):
 
 
 def load(name):
-    """La pierre en cours : tout le reste du script la lit ici."""
+    """The current stone: all the rest of the script reads it here."""
     global NAME, model, size, body, glow, cubes, groups
     NAME = name.rsplit("/", 1)[-1]
     model = json.loads((ART / f"{name if '/' in name else name + '/' + name}.bbmodel").read_text(encoding="utf-8"))
@@ -93,7 +93,7 @@ def load(name):
 
 
 def element(cube, bright, turn=0):
-    """Blockbench est centre sur 0, un bloc va de 0 a 16. turn : quarts de tour autour de l'axe du bloc."""
+    """Blockbench is centred on 0, a block goes from 0 to 16. turn: quarter turns around the axis of the block."""
     grow = 0.01 if bright else 0
     a, z = [v - grow for v in cube["from"]], [v + grow for v in cube["to"]]
     faces = {}
@@ -123,13 +123,13 @@ def part(name, nodes, bright=False):
 
 
 def turned(e, eighth):
-    """L'element tourne de eighth x 45 degres autour de l'axe du bloc : quarts exacts, puis 45 degres permis par Minecraft."""
+    """The element turned by eighth x 45 degrees around the axis of the block: exact quarters, then the 45 degrees Minecraft allows."""
     quarter, half = eighth // 2, eighth % 2
     e = json.loads(json.dumps(e))
     order = ["north", "west", "south", "east"]
     for _ in range(quarter):
         (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
-        # +90 degres autour de y : x' = z, z' = 16 - x
+        # +90 degrees around y: x' = z, z' = 16 - x
         e["from"], e["to"] = [z0, y0, 16 - x1], [z1, y1, 16 - x0]
         faces = {}
         for side, face in e["faces"].items():
@@ -158,7 +158,7 @@ def clips():
 
 
 def cocoon():
-    """Cocon du voyage (client/WakingCocoonClient) : trop grand pour un modele de bloc, donc os et cubes tels quels."""
+    """Travel cocoon (client/WakingCocoonClient): too large for a block model, so bones and cubes as they are."""
     load("waking_stone/waking_cocoon")
     body.save(ASSETS / "textures/entity/waking_cocoon.png")
     glow.save(ASSETS / "textures/entity/waking_cocoon_glow.png")
@@ -194,7 +194,7 @@ def stone(name):
         if group["name"] == "core":
             part(f"{NAME}_core", node["children"])
             part(f"{NAME}_core", node["children"], True)
-            # le cristal seul : medaillon de la carte (WakingMapScreen), choisi par custom_model_data
+            # the crystal alone: medallion of the map (WakingMapScreen), chosen by custom_model_data
             write(ASSETS / f"models/item/{NAME}_awake.json", {
                 "parent": f"{NS}:block/{NAME}_core_glow", "gui_light": "front",
                 "display": {"gui": {"rotation": [18, 45, 0], "translation": [0, -4.6, 0], "scale": [1.02, 1.02, 1.02]}}})
@@ -238,7 +238,7 @@ if __name__ == "__main__":
     chart = json.loads((ART / "items/waking_map/waking_map.bbmodel").read_text(encoding="utf-8"))
     pixels(chart["textures"][0]).save(ASSETS / "textures/item/waking_map.png")
     write(ASSETS / "models/item/waking_map.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/waking_map"}})
-    # emplacement Curios (facultatif), silhouette grise quand il est vide ; la carte vient de la malle du refuge, elle n'a pas de recette
+    # Curios slot (optional), grey silhouette when it is empty; the map comes from the refuge's trunk, it has no recipe
     write(DATA / "curios/slots/waking_map.json", {"size": 1, "order": 87, "icon": f"{NS}:slot/empty_waking_map_slot", "validators": ["curios:tag"]})
     write(DATA / "curios/entities/waking_map.json", {"entities": ["minecraft:player"], "slots": ["waking_map"]})
     write(RES / "data/curios/tags/item/waking_map.json", {"values": [f"{NS}:waking_map"]})

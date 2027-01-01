@@ -11,8 +11,8 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Cle d'ancre. Vierge, elle se grave d'un clic droit sur une ancre. Gravee, un clic droit sur un generateur
- * de faille lui apprend l'ancre ; la cle reste en main et peut servir a d'autres vaisseaux.
+ * Anchor key. Blank, it is engraved with a right click on an anchor. Engraved, a right click on a rift generator
+ * teaches it the anchor; the key stays in hand and can serve other ships.
  */
 public class AnchorKeyItem extends Item {
 

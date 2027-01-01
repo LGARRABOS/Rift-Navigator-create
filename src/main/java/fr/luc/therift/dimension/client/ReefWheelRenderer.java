@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Grande roue a eau autour de son moyeu : rayons, jantes et pales. Elle tourne tant que l'eau la pousse. */
+/** Large water wheel around its hub: spokes, rims and paddles. It turns as long as the water pushes it. */
 final class ReefWheelRenderer implements BlockEntityRenderer<WheelEntity> {
     static final ModelResourceLocation BRONZE = ModelResourceLocation.standalone(TheRift.id("block/reef_machine_bronze"));
     static final ModelResourceLocation TRIM = ModelResourceLocation.standalone(TheRift.id("block/reef_machine_trim"));
@@ -37,7 +37,7 @@ final class ReefWheelRenderer implements BlockEntityRenderer<WheelEntity> {
         }
         final int size = state.getValue(WheelBlock.SIZE), sides = size > 6 ? 16 : 8;
         final float time = (wheel.getLevel().getGameTime() % 72000 + partial), turn = state.getValue(WheelBlock.TURNING) ? time * 4f / size : 0;
-        // la lumiere du moyeu est celle d'un bloc plein : on prend le cote le plus clair
+        // the light at the hub is that of a solid block: the brightest side is taken
         int hub = light;
         for (var side : net.minecraft.core.Direction.values()) {
             hub = Math.max(hub, net.minecraft.client.renderer.LevelRenderer.getLightColor(wheel.getLevel(), wheel.getBlockPos().relative(side)));
@@ -50,7 +50,7 @@ final class ReefWheelRenderer implements BlockEntityRenderer<WheelEntity> {
         for (int i = 0; i < sides; i++) {
             stack.pushPose();
             stack.mulPose(Axis.ZP.rotationDegrees(i * 360f / sides));
-            // chaque rayon prend la lumiere de l'endroit ou il passe : la grande roue etait noire comme son moyeu
+            // each spoke takes the light of the place it passes through: the large wheel was black like its hub
             final double angle = Math.toRadians(turn + i * 360.0 / sides), across = -Math.sin(angle) * rim * 0.75, up = Math.cos(angle) * rim * 0.75;
             final var side = state.getValue(HorizontalDirectionalBlock.FACING).getClockWise();
             int lit = hub;

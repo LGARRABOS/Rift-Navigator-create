@@ -1,5 +1,5 @@
-"""Derniere phase du Gardien, souffle et enigmes chronometrees. A lancer depuis ce dossier.
-usage: t41.py <dg.log> <cx> <cz> <distance> <enigmes resolues 0/1> <duree max s> [joueurs] [distance apres la premiere enigme]"""
+"""Last phase of the Guardian, blast and timed puzzles. To be run from this folder.
+usage: t41.py <dg.log> <cx> <cz> <distance> <puzzles solved 0/1> <max duration s> [players] [distance after the first puzzle]"""
 import collections, re, sys, time
 from t4lib import R
 LOG, X, Z, KEEP, SOLVE, MAX = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5] == '1', int(sys.argv[6])

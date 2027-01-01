@@ -11,26 +11,29 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Naufrage vu du dehors, a chaque fois : le vaisseau tombe de la faille et s'ecrase sur l'aire. Tout l'equipage. */
+/**
+ * Shipwreck seen from outside, every time: the ship falls from the rift and crashes on the landing area. The whole
+ * crew.
+ */
 final class WreckScene {
-    /** Image gardee sur l'epave dans la poussiere. */
+    /** Shot held on the wreck in the dust. */
     private static final int AFTERMATH = 36;
 
     private WreckScene() {
     }
 
     /**
-     * @param others place prise par les autres epaves, qui ne doivent pas cacher la chute
-     * @param open  ticks avant que le vortex s'ouvre
-     * @param falls hauteur au-dessus du sol a chaque tick de la chute, contact compris
-     * @param hold  attente dans la faille une fois le vortex ouvert
+     * @param others place taken by the other wrecks, which must not hide the fall
+     * @param open  ticks before the vortex opens
+     * @param falls height above the ground at each tick of the fall, contact included
+     * @param hold  wait in the rift once the vortex is open
      */
     static void play(ServerLevel rift, List<ServerPlayer> crew, AABB box, List<AABB> others, double drop, int open, int hold, List<Double> falls) {
         final Vec3 rest = box.getCenter();
         final int impact = hold + falls.size(), length = impact + AFTERMATH;
         final Vec3 from = viewpoint(rift, box, others);
         final Vec3 toward = rest.subtract(from).multiply(1, 0, 1).normalize();
-        // la camera reste pres du sol, avance un peu, et recule d'un pas au choc
+        // the camera stays near the ground, moves forward a little, and steps back at the impact
         final Vec3 near = from.add(toward.scale(4)), back = from.add(toward.scale(2)).add(0, 1.2, 0);
         final List<ScenePayload.Key> keys = new ArrayList<>();
         keys.add(new ScenePayload.Key(0, from, rest.add(0, drop, 0), 0));
@@ -39,14 +42,17 @@ final class WreckScene {
             keys.add(new ScenePayload.Key(hold + t, from.lerp(near, (hold + t) / (double) impact), rest.add(0, falls.get(t), 0), 0));
         }
         keys.add(new ScenePayload.Key(impact, near, rest, 0));
-        // le choc, quelques ticks seulement
+        // the impact, a few ticks only
         keys.add(new ScenePayload.Key(impact + 1, near, rest, 0.22f));
         keys.add(new ScenePayload.Key(impact + 7, near.lerp(back, 0.2), rest, 0));
         keys.add(new ScenePayload.Key(length, back, rest, 0));
         Cinematic.play(crew, Cinematic.Id.WRECK, new ScenePayload(keys, length, ScenePayload.Entry.VORTEX, rift.getGameTime() + open, true), open + 20);
     }
 
-    /** L'epave cache le milieu, le haut ou un coin de la place ou le vaisseau s'ecrase, ou la camera la toucherait. */
+    /**
+     * The wreck hides the middle, the top or a corner of the place where the ship crashes, or the camera would touch
+     * it.
+     */
     private static boolean hides(AABB other, Vec3 eye, AABB box) {
         final AABB near = other.inflate(1);
         if (other.inflate(5).contains(eye)) {
@@ -55,18 +61,18 @@ final class WreckScene {
         final Vec3 c = box.getCenter();
         return List.of(c, new Vec3(c.x, box.maxY, c.z), new Vec3(box.minX, c.y, box.minZ), new Vec3(box.minX, c.y, box.maxZ),
                 new Vec3(box.maxX, c.y, box.minZ), new Vec3(box.maxX, c.y, box.maxZ)).stream()
-                // deux epaves peuvent se toucher : on ne regarde pas les derniers blocs avant le vaisseau
+                // two wrecks may touch: we do not look at the last blocks before the ship
                 .anyMatch(to -> near.clip(eye, to.lerp(eye, 0.1)).isPresent());
     }
 
-    /** Pres du sol, a une distance qui laisse voir tout le vaisseau, sans relief ni autre epave devant. */
+    /** Near the ground, at a distance that lets the whole ship be seen, without terrain or another wreck in front. */
     private static Vec3 viewpoint(ServerLevel rift, AABB box, List<AABB> others) {
         final Vec3 c = box.getCenter();
         final double half = Math.hypot(box.getXsize(), box.getZsize()) / 2;
         final double far = half + Math.max(12, Math.max(half, box.getYsize()) * 0.9);
         for (double scale : new double[]{1, 0.8, 1.25}) {
             for (int i = 0; i < 16; i++) {
-                // de trois quarts d'abord
+                // three-quarter view first
                 final double a = Math.PI / 4 + i * Math.PI / 8;
                 final double x = c.x + Math.cos(a) * far * scale, z = c.z + Math.sin(a) * far * scale;
                 final BlockPos column = BlockPos.containing(x, 0, z);
@@ -80,7 +86,7 @@ final class WreckScene {
                 }
             }
         }
-        // rien de degage : d'en haut
+        // nothing clear: from above
         return new Vec3(c.x - far * 0.7, box.maxY + 12, c.z - far * 0.7);
     }
 }

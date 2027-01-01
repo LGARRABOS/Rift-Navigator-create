@@ -19,7 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
-/** La greffe sur le dos d'un porteur : c'est lui qu'il faut arreter, on doit le voir de loin. */
+/** The graft on a carrier's back: this is the one to stop, it must be visible from afar. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class InvasionClient {
     private InvasionClient() {
@@ -39,7 +39,7 @@ public final class InvasionClient {
         pose.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partial, mob.yBodyRotO, mob.yBodyRot)));
         pose.scale(0.85f, 0.85f, 0.85f);
         pose.translate(-0.5, 0, -0.5);
-        // elle luit : visible en pleine phase sombre
+        // it glows: visible in the middle of the dark phase
         Minecraft.getInstance().getBlockRenderer().renderSingleBlock(graft, pose, event.getMultiBufferSource(), 0xF000F0, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
         pose.popPose();
     }

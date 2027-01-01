@@ -4,7 +4,7 @@ import fr.luc.therift.TheRift;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
-/** Ce que fait une machine, affiche dans son ecran et par Jade. */
+/** What a machine is doing, shown in its screen and by Jade. */
 public enum MachineStatus {
     IDLE, WORKING, NO_ENERGY, OUTPUT_FULL, NO_RECIPE, BLOCKED, FULL, AMBIENT, NO_FLOW, BROKEN;
 

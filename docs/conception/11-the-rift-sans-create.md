@@ -1,80 +1,80 @@
-# The Rift sans Create — plan du changement
+# The Rift without Create — plan of the change
 
-[← Sommaire](README.md)
+[← Contents](README.md)
 
-> **État : abandonné, gardé pour mémoire.** Ce mode a été écrit et testé le 22 décembre 2026, puis retiré le même jour à la demande de Luc.
+> **State: dropped, kept for the record.** This mode was written and tested on 22 December 2026, then removed the same day at Luc's request.
 >
-> Create, Aeronautics, Sable et Dimensional Sable restent obligatoires. Sont restés dans le mod : l'alliage de faille, l'entrée et la sortie à pied, les recettes propres aux machines. Les deux points « à trancher » le sont : The Rift n'est jamais effacée, et la condition du dragon est gardée. Les failles naturelles sont désactivées par défaut.
+> Create, Aeronautics, Sable and Dimensional Sable stay mandatory. What stayed in the mod: the rift alloy, entering and leaving on foot, the machines' own recipes. The two points "to be settled" are settled: The Rift is never erased, and the dragon condition is kept. Natural rifts are disabled by default.
 
-22 déc. 2026 · Luc
+22 Dec. 2026 · Luc
 
-The Rift devient un mod jouable seul, avec NeoForge pour unique dépendance. Create et Create: Aeronautics deviennent des extensions : s’ils sont installés, ils ajoutent du contenu, et rien de ce qui existe n’est supprimé.
+The Rift becomes a mod playable on its own, with NeoForge as its only dependency. Create and Create: Aeronautics become extensions: if they are installed, they add content, and nothing that exists is removed.
 
-## Un seul mod, trois façons de jouer
+## A single mod, three ways to play
 
-Le même fichier s’adapte aux mods présents. Il n’y a donc plus besoin d’une version séparée du mod.
+The same file adapts to the mods present. So a separate version of the mod is no longer needed.
 
-| Mods installés | Ce qu’on a | Comment on entre |
+| Installed mods | What you get | How you enter |
 | --- | --- | --- |
-| The Rift seul | La dimension complète : biomes, donjons, créatures, machines de faille avec leurs propres recettes | Failles naturelles |
-| + Create | En plus : convertisseurs rotation / énergie de faille, recettes de Create lues par les machines de faille, zinc | Failles naturelles |
-| + Create, Aeronautics, Sable et Dimensional Sable | En plus : dirigeables, ancres, sauts, naufrage | Naufrage (failles naturelles désactivées par défaut) |
+| The Rift alone | The full dimension: biomes, dungeons, creatures, rift machines with their own recipes | Natural rifts |
+| + Create | In addition: rotation / rift energy converters, Create recipes read by the rift machines, zinc | Natural rifts |
+| + Create, Aeronautics, Sable and Dimensional Sable | In addition: airships, anchors, jumps, shipwreck | Shipwreck (natural rifts disabled by default) |
 
-Retirer Create d’un monde existant fait perdre les blocs de navigation de ce monde.
+Removing Create from an existing world makes that world lose its navigation blocks.
 
-## Ce qui bloque aujourd’hui
+## What blocks today
 
-Le code Java de la dimension n’utilise déjà pas Create. Ce sont les données et quelques éléments rangés du côté navigation qui en dépendent.
+The Java code of the dimension already does not use Create. It is the data and a few items sorted on the navigation side that depend on it.
 
-| Élément | Problème sans Create | Solution proposée |
+| Item | Problem without Create | Proposed solution |
 | --- | --- | --- |
-| Démarrage | Create, Aeronautics, Sable et Dimensional Sable sont obligatoires | Les rendre optionnels ; la navigation ne se charge que si les quatre sont là |
-| Recettes et données de navigation | Elles citent des objets absents | Les ranger dans un pack de données interne, activé avec la navigation |
-| Cellule et noyau de faille | Rangés dans la navigation, fabriqués seulement avec Create, alors que la balise de retour demande 8 cellules | Les passer dans la dimension, avec une recette à l’atelier de faille |
-| Déco (verre, lampe, lanterne, laiton) | Recettes au laiton de Create | Recettes à l’alliage de faille, laiton toujours accepté |
-| Butin de l’entrepôt | Contient de l’alliage d’andésite et des pépites de Create | Alliage de faille à la place |
-| Île de crash | Des caisses de Create sont posées dans la colonie | Deux caisses à nous |
-| Minerai de zinc | Donne le zinc brut de Create, inutile seul | Généré seulement avec Create, sinon remplacé par du fer |
-| Failles visibles | Leur code utilise Sable, et leur lueur utilise Veil | Une faille propre à la dimension, sans ces mods |
-| Journaux des naufragés | Ils parlent de dirigeables, d’ancres et de rotation | Textes réécrits pour convenir à tous les joueurs ; les épaves restent en décor |
+| Startup | Create, Aeronautics, Sable and Dimensional Sable are mandatory | Make them optional; the navigation only loads if all four are there |
+| Navigation recipes and data | They mention missing items | Put them in an internal data pack, enabled with the navigation |
+| Rift cell and core | Sorted in the navigation, crafted only with Create, although the return beacon requires 8 cells | Move them into the dimension, with a recipe at the rift workshop |
+| Deco (glass, lamp, lantern, brass) | Recipes with Create's brass | Recipes with rift alloy, brass still accepted |
+| Loot of the warehouse | Contains Create's andesite alloy and nuggets | Rift alloy instead |
+| Crash island | Create crates are placed in the colony | Two crates of our own |
+| Zinc ore | Gives Create's raw zinc, useless on its own | Generated only with Create, otherwise replaced by iron |
+| Visible rifts | Their code uses Sable, and their glow uses Veil | A rift specific to the dimension, without these mods |
+| Castaways' journals | They speak of airships, anchors and rotation | Texts rewritten to suit all players; the wrecks stay as scenery |
 
-## Ce qu’il faut ajouter
+## What must be added
 
-### Matières et recettes
+### Materials and recipes
 
-- **Alliage de faille** (lingot, pépite, plaque) : fer, cuivre et poussière de faille. Il remplace le laiton et l’alliage d’andésite dans toutes nos recettes.
-- **Recettes propres aux machines** : broyage, pressage, mélange et atelier. Avec Create, les machines lisent aussi les siennes, comme prévu.
-- **Première énergie sans Create** : le condensateur en panne de la colonie se répare avec du fer, du cuivre et du cristal trouvés sur l’île.
+- **Rift alloy** (ingot, nugget, plate): iron, copper and rift dust. It replaces brass and andesite alloy in all our recipes.
+- **The machines' own recipes**: crushing, pressing, mixing and workshop. With Create, the machines also read its recipes, as planned.
+- **First energy without Create**: the broken-down condenser of the colony is repaired with iron, copper and crystal found on the island.
 
-### Entrer et sortir à pied
+### Entering and leaving on foot
 
-- **Faille naturelle** : elle s’ouvre rarement, prévient par le son et la lumière, puis aspire le joueur. Le vortex actuel sert de transition. Elle apparaît après la mort du dragon, avec un réglage pour s’en passer (ta décision du 20 décembre).
-- **Arrivée** : sur l’aire de l’île de crash, sans dégâts, avec la balise de détresse.
-- **Balise de détresse** : elle rouvre une faille là où le joueur a été aspiré, pour que ses amis le rejoignent.
-- **Balise de retour** : elle ramène le joueur là où il est entré, ou à son lit.
-- **Ancre de The Rift** : un portail à construire, pour revenir quand on veut.
-- **Protecteur de faille** : il empêche les failles naturelles de s’ouvrir autour d’une base.
+- **Natural rift**: it opens rarely, warns through sound and light, then sucks the player in. The current vortex serves as the transition. It appears after the dragon's death, with a setting to do without it (Luc's decision of 20 December).
+- **Arrival**: on the landing area of the crash island, without damage, with the distress beacon.
+- **Distress beacon**: it reopens a rift where the player was sucked in, so that their friends can join them.
+- **Return beacon**: it takes the player back to where they entered, or to their bed.
+- **The Rift anchor**: a portal to build, to come back whenever you want.
+- **Rift protector**: it prevents natural rifts from opening around a base.
 
-### Guider le joueur
+### Guiding the player
 
-- **Carnet du naufragé** : un livre du mod qui explique les machines et le parcours, car les scènes Ponder ne sont disponibles qu’avec Create.
-- **Config de la dimension** : fréquence des failles, condition du dragon, distance minimale du point d’apparition.
+- **Castaway's notebook**: a book of the mod that explains the machines and the course, since the Ponder scenes are only available with Create.
+- **Config of the dimension**: frequency of the rifts, dragon condition, minimum distance from the spawn point.
 
-## Étapes
+## Steps
 
-Les trois premières passent avant la suite du jalon 6. Les machines, les créatures et les donjons se feront ensuite sur cette base.
+The first three come before the rest of milestone 6. The machines, creatures and dungeons will then be made on this basis.
 
-| Étape | Contenu | Vérification |
+| Step | Content | Check |
 | --- | --- | --- |
-| 1. Démarrer seul | Dépendances optionnelles, données séparées, zinc, caisses, butin, recettes de déco | Serveur lancé avec The Rift seul, puis avec Create, puis avec tout : aucune erreur |
-| 2. Matières | Alliage de faille, cellule et noyau dans la dimension, journaux réécrits | Serveur : toutes les recettes fabricables dans les trois cas |
-| 3. Entrer et sortir | Faille naturelle, vortex, balises, retour au point d’entrée | En jeu : aller-retour complet en survie, sans Create |
-| 4. Machines (6c et 6d) | Énergie, machines, recettes propres et lecture de celles de Create | En jeu : même parcours avec et sans Create |
-| 5. Suite du jalon 6 | Créatures, donjons, ancre et protecteur, carnet | Comme prévu dans le [plan de conception](01-plan-de-conception.md) |
+| 1. Starting alone | Optional dependencies, separate data, zinc, crates, loot, deco recipes | Server started with The Rift alone, then with Create, then with everything: no error |
+| 2. Materials | Rift alloy, cell and core in the dimension, journals rewritten | Server: all the recipes craftable in the three cases |
+| 3. Entering and leaving | Natural rift, vortex, beacons, return to the entry point | In game: full round trip in survival, without Create |
+| 4. Machines (6c and 6d) | Energy, machines, own recipes and reading of Create's | In game: same course with and without Create |
+| 5. Rest of milestone 6 | Creatures, dungeons, anchor and protector, notebook | As planned in the [design plan](01-plan-de-conception.md) |
 
-Le naufrage (6b) ne concerne plus que la version avec dirigeables. Il peut se faire avant ou après l’étape 4.
+The shipwreck (6b) now only concerns the version with airships. It can be done before or after step 4.
 
-## À trancher par Luc
+## To be settled by Luc
 
-1. **Remise à zéro de la dimension.** Le plan actuel efface The Rift si un équipage la quitte sans la finir. Avec des failles naturelles, cela détruirait les bases des autres joueurs. Proposition : ne plus jamais l’effacer. Un nouveau naufrage serait possible dès que l’équipage est parti.
-2. **Dragon de l’End.** Proposition : garder la condition, comme décidé. L’enlever rendrait la dimension accessible plus tôt, mais ses récompenses arriveraient avant la fin du jeu.
+1. **Resetting the dimension.** The current plan erases The Rift if a crew leaves it without finishing it. With natural rifts, that would destroy the other players' bases. Proposal: never erase it any more. A new shipwreck would be possible as soon as the crew has left.
+2. **End dragon.** Proposal: keep the condition, as decided. Removing it would make the dimension accessible earlier, but its rewards would come before the end of the game.

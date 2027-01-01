@@ -3,12 +3,12 @@ package fr.luc.therift.dimension.crystal;
 import net.minecraft.core.BlockPos;
 
 /**
- * La Couronne de la Reine, donjon des champs de cristaux : bati seulement (30 decembre 2026), sans enigmes, creatures ni boss.
- * Canyon et portail au sud, grande geode au milieu, une aile par etage (cyan a l'ouest, magenta au nord, ambre a l'est), escalier tournant dans la roche,
- * arene sous verriere au sommet, salle a l'envers sous son sol de verre, salle de la table a facettes derriere.
+ * The Queen's Crown, dungeon of the crystal fields: structure only (30 December 2026), without puzzles, creatures or boss. Canyon and portal to the
+ * south, large geode in the middle, one wing per floor (cyan to the west, magenta to the north, amber to the east), spiral staircase in the rock, arena
+ * under a glass roof at the summit, upside-down room under its glass floor, faceted table room behind.
  */
 public final class CrystalDungeon extends CrystalBrush {
-    /** Etages de la geode (dernier bloc du sol) et sol de l'arene. */
+    /** Floors of the geode (last block of the floor) and floor of the arena. */
     static final int GROUND = 68, MIDDLE = 88, UPPER = 106, ARENA = 157, CROWN_ROOMS = 153;
     private static final double DOWN = Math.PI / 2;
     private static long lastSeed;
@@ -18,7 +18,7 @@ public final class CrystalDungeon extends CrystalBrush {
         super(plan, seed);
     }
 
-    /** Plan complet, garde en memoire ; se calcule en quelques secondes, hors du fil du serveur si l'on veut. */
+    /** Complete plan, kept in memory; computed in a few seconds, off the server thread if wanted. */
     public static synchronized CrystalPlan plan(long seed) {
         if (last == null || lastSeed != seed) {
             final CrystalPlan plan = new CrystalPlan();
@@ -60,8 +60,8 @@ public final class CrystalDungeon extends CrystalBrush {
         new CrystalFinish(this).run();
     }
 
-    // ------------------------------------------------------------------ grande geode
-    /** Rayon de la geode a cette hauteur. */
+    // ------------------------------------------------------------------ great geode
+    /** Radius of the geode at this height. */
     static double geodeRadius(double y) {
         return 54 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 92) / 44, 2)));
     }
@@ -78,7 +78,7 @@ public final class CrystalDungeon extends CrystalBrush {
             if (y <= GROUND) {
                 return ROCK;
             }
-            // croute : un etage par couleur, coupee de roche a nu et de veines blanches
+            // crust: one floor per colour, broken by bare rock and white veins
             final double level = y + 5 * noise(x + z, x - z, 20, 90), v = noise(x, y, z, 7, 77);
             return d + .05 * wob > 1.06 || v > -.25 && v < .42 ? SHELL : v >= .42 ? WHITE : level < 86 ? CYAN : level < 108 ? MAGENTA : AMBER;
         });
@@ -86,7 +86,7 @@ public final class CrystalDungeon extends CrystalBrush {
             final double a = random.nextDouble() * 2 * Math.PI, e = Math.asin(-.5 + random.nextDouble() * 1.45), ce = Math.cos(e);
             final double x = 54 * ce * Math.cos(a), y = 92 + 44 * Math.sin(e), z = 54 * ce * Math.sin(a);
             if (y < 80 && i % 2 == 0 || y > MIDDLE - 3 && y < MIDDLE + 6 || y > UPPER - 3 && y < UPPER + 6) {
-                continue; // corniches degagees
+                continue; // cleared ledges
             }
             double dx = -x, dy = 96 - y, dz = -z;
             final double n = Math.sqrt(dx * dx + dy * dy + dz * dz), l = i % 5 == 0 ? 10 + random.nextDouble() * 9 : 4 + random.nextDouble() * 5;
@@ -96,7 +96,7 @@ public final class CrystalDungeon extends CrystalBrush {
             final short c = i % 9 == 0 ? VIOLET : y < 86 ? CYAN : y < 108 ? MAGENTA : AMBER;
             prism(x - dx * 5, y - dy * 5, z - dz * 5, x + dx * l + bend(l), y + dy * l + bend(l), z + dz * l + bend(l), l * .1 + .7 + random.nextDouble() * .6, c, .72, false);
         }
-        // le prisme, tenu par trois bras de cristal
+        // the prism, held by three crystal arms
         final short[] arms = {CYAN, MAGENTA, AMBER};
         for (int k = 0; k < 3; k++) {
             final double a = k * 2 * Math.PI / 3 + .5;
@@ -105,7 +105,7 @@ public final class CrystalDungeon extends CrystalBrush {
         prism(0, 100, 0, 0, 125, 0, 8, WHITE, .95, false);
         prism(0, 101, 0, 0, 85, 0, 8, WHITE, .95, false);
         plan.places.put("prism", new BlockPos(0, 102, 0));
-        // oculus : la voute s'ouvre sur la salle a l'envers
+        // oculus: the vault opens onto the upside-down room
         around(0, 137, 0, 5, 5, 5, (x, y, z) -> {
             final double r = Math.hypot(x, z);
             return y < 133 || y > 141 || r > 4.6 ? KEEP : r > 3.5 ? SILVER : y == 137 ? GLASS : y < 137 ? AIR : KEEP;
@@ -116,7 +116,7 @@ public final class CrystalDungeon extends CrystalBrush {
         return (random.nextDouble() - .5) * .45 * l;
     }
 
-    /** Corniches des deux etages et rampes en helice : on monte par demi-dalles, contre la paroi. */
+    /** Ledges of both floors and helical ramps: you climb by half slabs, against the wall. */
     private void ledges() {
         for (int f : new int[]{MIDDLE, UPPER}) {
             final double rad = geodeRadius(f);
@@ -135,7 +135,7 @@ public final class CrystalDungeon extends CrystalBrush {
         balustrade(UPPER);
     }
 
-    /** Rampe large de quatre blocs, de l'angle {@code a0} sur {@code sweep} radians. */
+    /** Ramp four blocks wide, from angle {@code a0} over {@code sweep} radians. */
     private void ramp(int from, int to, double a0, double sweep) {
         around(0, (from + to) / 2.0, 0, 56, (to - from) / 2.0 + 7, 56, (x, y, z) -> KEEP);
         for (int z = -56; z <= 56; z++) {
@@ -162,7 +162,7 @@ public final class CrystalDungeon extends CrystalBrush {
                         plan.set(x, y, z, SHELL);
                     }
                 }
-                if (q > 3.7) { // garde-corps
+                if (q > 3.7) { // railings
                     plan.set(x, s > feet ? feet + 1 : feet, z, WALL);
                 }
                 keepClear(x, feet - 1, z);
@@ -198,7 +198,7 @@ public final class CrystalDungeon extends CrystalBrush {
         }
     }
 
-    /** Encadrement taille dans la paroi autour de chaque porte de la geode : deux colonnes, une archivolte, un medaillon. */
+    /** Frame carved in the wall around each door of the geode: two columns, an archivolt, a medallion. */
     private void doorways() {
         doorway(3, GROUND, 47.5);
         doorway(2, GROUND, 45);
@@ -256,18 +256,18 @@ public final class CrystalDungeon extends CrystalBrush {
             if (Math.abs(r - 14) < .8 || Math.abs(r - 30) < .8 || Math.abs(r - 41) < .8) {
                 return TILES;
             }
-            // parterres de sable et de cristaux entre les allees
+            // beds of sand and crystals between the paths
             final double bed = Math.hypot(Math.abs(Math.cos(a - Math.PI / 4) * r) % 1e9, 0);
             return r > 32 && r < 39.5 && spoke > 8 && bed >= 0 ? SAND : Math.abs(r - 8) < .6 ? SILVER : r < 8 ? TILES : PAVING;
         });
-        for (int i = 0; i < 4; i++) { // allees gardees libres
+        for (int i = 0; i < 4; i++) { // aisles kept free
             for (int r = 5; r < 47; r++) {
                 for (int v = -2; v <= 2; v++) {
                     keepClear(i % 2 == 0 ? (i == 0 ? r : -r) : v, GROUND, i % 2 == 0 ? v : i == 1 ? r : -r);
                 }
             }
         }
-        // rotonde de douze colonnes reliees par un anneau d'argent, sous le prisme
+        // rotunda of twelve columns joined by a silver ring, under the prism
         for (int i = 0; i < 12; i++) {
             final double a = (i + .5) * Math.PI / 6;
             for (int dx = 0; dx < 2; dx++) {
@@ -289,11 +289,11 @@ public final class CrystalDungeon extends CrystalBrush {
             }
             return k == 11 ? SMOOTH : k == 10 ? SILVER : k == 9 && arc < 3.2 || k == 8 && arc < 2.2 ? open(x, y, z) ? SMOOTH : KEEP : KEEP;
         });
-        for (int i = 0; i < 12; i++) { // lampes au milieu de chaque arc
+        for (int i = 0; i < 12; i++) { // lamps in the middle of each arch
             final double a = i * Math.PI / 6;
             put(22 * Math.cos(a), GROUND + 9, 22 * Math.sin(a), LAMP);
         }
-        // estrade au centre, ouverte en marches de demi-dalles
+        // platform in the centre, opened by half-slab steps
         for (int i = 0; i < 3; i++) {
             final int k = i;
             around(0, GROUND + 1 + i, 0, 7, 0, 7, (x, y, z) -> {
@@ -321,7 +321,7 @@ public final class CrystalDungeon extends CrystalBrush {
                 put(k[0] * Math.cos(a), GROUND, k[0] * Math.sin(a), LAMP);
             }
         }
-        // ponts de lumiere entre les corniches et l'anneau qui entoure le prisme
+        // light bridges between the ledges and the ring surrounding the prism
         lightWay(MIDDLE, "cyan", new double[]{Math.PI * .75, -.3, -Math.PI / 2});
         lightWay(UPPER, "magenta", new double[]{Math.PI * .5, -Math.PI * .75, 0});
     }
@@ -338,7 +338,7 @@ public final class CrystalDungeon extends CrystalBrush {
             }
             return on && open(x, y, z) ? c : KEEP;
         });
-        for (double a : angles) { // garde-corps ouvert la ou le pont arrive
+        for (double a : angles) { // railing open where the bridge arrives
             for (int v = -1; v <= 1; v++) {
                 for (double r = rad - 3; r < rad + 3; r += .5) {
                     final int x = (int) Math.round(r * Math.cos(a) - v * Math.sin(a)), z = (int) Math.round(r * Math.sin(a) + v * Math.cos(a));
@@ -353,10 +353,10 @@ public final class CrystalDungeon extends CrystalBrush {
         }
     }
 
-    // ------------------------------------------------------------------ entree et salles du rez-de-chaussee
+    // ------------------------------------------------------------------ entrance and ground floor rooms
     private void entrance() {
         corridor(4.4, 9, new double[]{0, GROUND + 1, 44}, new double[]{0, GROUND + 1, 50}, new double[]{0, 71, 57}, new double[]{0, 71, 64.4});
-        for (int side = -1; side <= 1; side += 2) { // deux alcoves face a face, l'une pour la pierre d'eveil
+        for (int side = -1; side <= 1; side += 2) { // two alcoves facing each other, one for the waking stone
             final int s = side;
             around(side * 7, 73, 60, 4, 5, 3, (x, y, z) -> {
                 final double q = Math.abs(z - 60);
@@ -375,7 +375,7 @@ public final class CrystalDungeon extends CrystalBrush {
     }
 
     private void groundRooms() {
-        // salle d'audience a l'est, petite geode a filons au nord
+        // audience room to the east, small geode with veins to the north
         room(72, GROUND, 0, 15, 8, 17, 8, Math.PI / 8, MEDALLION);
         corridor(3, 7, new double[]{44, GROUND + 1, 0}, new double[]{57.6, GROUND + 1, 0});
         around(0, GROUND + 4, -70, 15, 13, 14, (x, y, z) -> {
@@ -393,7 +393,7 @@ public final class CrystalDungeon extends CrystalBrush {
                 column(62 + i * 4.4, GROUND, s * (6.5 + (i == 0 || i == 4 ? -.5 : 1.5)), 6, LAMP);
             }
         }
-        for (int i = 0; i < 3; i++) { // trone sur trois marches
+        for (int i = 0; i < 3; i++) { // throne on three steps
             final int k = i;
             around(82, GROUND + 1 + i, 0, 7, 0, 7, (x, y, z) -> {
                 final double r = Math.hypot(x - 84, z);
@@ -425,7 +425,7 @@ public final class CrystalDungeon extends CrystalBrush {
         }
     }
 
-    /** Trone a dossier de prismes ; {@code up} vaut -1 quand il pend la tete en bas. */
+    /** Throne with a back of prisms; {@code up} is -1 when it hangs upside down. */
     private void throne(int x, int y, int z, int face, int up) {
         for (int dz = -2; dz <= 2; dz++) {
             plan.set(x, y + up, z + dz, Math.abs(dz) == 2 ? SILVER : SMOOTH);
@@ -441,7 +441,7 @@ public final class CrystalDungeon extends CrystalBrush {
         }
     }
 
-    /** Statue de la Reine : robe en prisme, buste, couronne et sceptre ({@code hand} : cote du sceptre). */
+    /** Statue of the Queen: prism dress, bust, crown and sceptre ({@code hand}: side of the sceptre). */
     static void queen(CrystalBrush b, double px, int f, double pz, String facing, int hand, short color) {
         final int x = (int) Math.round(px), z = (int) Math.round(pz);
         final int fx = facing.equals("east") ? 1 : facing.equals("west") ? -1 : 0, fz = facing.equals("south") ? 1 : facing.equals("north") ? -1 : 0;
@@ -468,7 +468,7 @@ public final class CrystalDungeon extends CrystalBrush {
         b.plan.set(x + 2 * sx, f + 1, z + 2 * sz, SMOOTH);
     }
 
-    // ------------------------------------------------------------------ sommet
+    // ------------------------------------------------------------------ summit
     private static double dome(double x, double y, double z) {
         return Math.sqrt((x * x + z * z) / 1089.0 + Math.pow((y - ARENA) / 27.0, 2));
     }
@@ -477,7 +477,7 @@ public final class CrystalDungeon extends CrystalBrush {
         return Math.sqrt((x * x + z * z) / (r * r) + Math.pow((y - ARENA) / h, 2));
     }
 
-    /** Arene ronde de 60 blocs : sol de verre, verriere fermee sur un mur bas ; dessous, la cuvette de la salle a l'envers. */
+    /** Round arena of 60 blocks: glass floor, closed glass roof on a low wall; below, the bowl of the upside-down room. */
     private void arena() {
         around(0, ARENA, 0, 36, 29, 36, (x, y, z) -> {
             final double r = Math.hypot(x, z), a = Math.atan2(z, x);
@@ -511,7 +511,7 @@ public final class CrystalDungeon extends CrystalBrush {
             }
             return Math.abs(Math.sin(a * 6)) * r / 6 < .75 ? SILVER : y == ARENA + 11 || y == ARENA + 20 || r < 3.4 ? SILVER : GLASS;
         });
-        // lampes prises dans le sol de verre et dans la cuvette, en rosace
+        // lamps set in the glass floor and in the bowl, in a rosette
         final double[][] rings = {{0, 1}, {9, 6}, {18, 12}, {26.5, 18}};
         for (double[] k : rings) {
             for (int i = 0; i < k[1]; i++) {
@@ -529,9 +529,12 @@ public final class CrystalDungeon extends CrystalBrush {
         plan.places.put("queen", new BlockPos(0, ARENA + 1, 0));
     }
 
-    /** Antichambre au sud et salle de la table a facettes au nord, sous le rebord du plateau ; un passage descend vers la salle a l'envers. */
+    /**
+     * Antechamber to the south and faceted table room to the north, under the rim of the plateau; a passage goes down to the upside-down
+     * room.
+     */
     private void summitRooms() {
-        for (int side = -1; side <= 1; side += 2) { // butte de roche sur chaque salle : rien ne depasse nu
+        for (int side = -1; side <= 1; side += 2) { // mound of rock over each room: nothing sticks out bare
             final int s = side;
             around(0, 161, side * 47, 17, 14, 16, (x, y, z) -> {
                 final double d = Math.sqrt(x * x / 225.0 + (z - s * 47) * (z - s * 47) / 196.0 + Math.pow((y - 152) / 19.0, 2)) + .1 * noise(x, y, z, 6, 91);
@@ -545,7 +548,7 @@ public final class CrystalDungeon extends CrystalBrush {
         plan.gates.put("arena", new BlockPos(0, ARENA + 1, 31));
         plan.gates.put("reward", new BlockPos(0, ARENA + 1, -31));
         plan.places.put("waking_arena", new BlockPos(-5, CROWN_ROOMS + 1, 48));
-        // sortie de la salle a l'envers : du bord de la cuvette vers la salle du nord
+        // exit of the upside-down room: from the edge of the bowl to the north room
         final double x = -13, z = -21.5, y = Math.ceil(ARENA - 18 * Math.sqrt(1 - Math.pow(Math.hypot(x, z) / 31.3, 2)));
         corridor(1.8, 4, new double[]{x, y, z}, new double[]{-17, y, -30}, new double[]{-15, CROWN_ROOMS + 1, -42}, new double[]{-7.5, CROWN_ROOMS + 1, -47});
         plan.gates.put("inverted_exit", new BlockPos(-17, (int) y, -30));
@@ -557,7 +560,7 @@ public final class CrystalDungeon extends CrystalBrush {
             final double a = Math.PI / 4 + i * Math.PI / 2;
             column(5.6 * Math.cos(a), CROWN_ROOMS, 47 + 5.6 * Math.sin(a), 4, LAMP);
         }
-        // table a facettes : socle, plateau de prismes, quatre coffres pour les combattants
+        // faceted table: base, top of prisms, four chests for the fighters
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 plan.set(dx, CROWN_ROOMS + 1, -49 + dz, dx == 0 && dz == 0 ? CHISELED : SLAB);
@@ -576,7 +579,7 @@ public final class CrystalDungeon extends CrystalBrush {
             }
         }
         chandelier(0, -48, CROWN_ROOMS + 5, 3, MAGENTA);
-        // arene : douze lampadaires, trois miroirs et quatre voiles contre le mur
+        // arena: twelve lamp posts, three mirrors and four veils against the wall
         for (int i = 0; i < 12; i++) {
             final double a = i * Math.PI / 6 + .26;
             column(29.6 * Math.cos(a), ARENA, 29.6 * Math.sin(a), 3, LAMP);
@@ -610,7 +613,7 @@ public final class CrystalDungeon extends CrystalBrush {
         }
     }
 
-    /** Sous le sol de verre : le trone et les colonnes pendent la tete en bas. */
+    /** Under the glass floor: the throne and the columns hang upside down. */
     private void invertedHall() {
         for (int i = 0; i < 12; i++) {
             final double a = i * Math.PI / 6 + .26, x = 27.5 * Math.cos(a), z = 27.5 * Math.sin(a);
@@ -632,16 +635,18 @@ public final class CrystalDungeon extends CrystalBrush {
         plan.places.put("reflection", new BlockPos(0, ARENA - 18, 4));
     }
 
-    // ------------------------------------------------------------------ montee
+    // ------------------------------------------------------------------ climb
     private static final double CLIMB_FROM = -2.05, CLIMB_SWEEP = 2.66;
 
-    /** Escalier tournant dans la roche, de la corniche ambre a l'antichambre ; trois paliers vitres regardent la geode d'en haut. */
+    /**
+     * Spiral staircase in the rock, from the amber ledge to the antechamber; three glazed landings look at the geode from above.
+     */
     private void ascent() {
         final double[][] path = new double[42][];
         path[0] = new double[]{47.5 * Math.cos(CLIMB_FROM), UPPER + 1, 47.5 * Math.sin(CLIMB_FROM)};
         for (int i = 0; i < 40; i++) {
             final double t = i / 39.0, a = CLIMB_FROM - CLIMB_SWEEP * t, r = table(t, 0, 62, .12, 62, .5, 54, 1, 47);
-            // paliers : la pente s'arrete un moment a un quart, a la moitie et aux trois quarts
+            // landings: the slope stops for a moment at a quarter, half and three quarters
             final double rise = Math.min(1, t * 1.06), y = UPPER + 1 + (CROWN_ROOMS - UPPER) * clamp((rise - .06) / .94 + .018 * Math.sin(rise * 8 * Math.PI));
             path[i + 1] = new double[]{r * Math.cos(a), y, r * Math.sin(a)};
         }
@@ -651,7 +656,7 @@ public final class CrystalDungeon extends CrystalBrush {
         for (double t : new double[]{.3, .5}) {
             final double a = CLIMB_FROM - CLIMB_SWEEP * t, r = table(t, 0, 62, .12, 62, .5, 54, 1, 47), c = Math.cos(a), s = Math.sin(a);
             final double y = path[(int) Math.round(t * 39) + 1][1];
-            // baie vers la geode, fermee par une resille de verre
+            // bay towards the geode, closed by a glass lattice
             for (double q = r - 2; q > 30; q -= .4) {
                 boolean out = false;
                 for (double v = -2.2; v <= 2.2; v += .4) {
@@ -674,7 +679,7 @@ public final class CrystalDungeon extends CrystalBrush {
         }
     }
 
-    // ------------------------------------------------------------------ visite
+    // ------------------------------------------------------------------ visit
     private void stop(String id, String fr, String en, double x, int feet, double z, double lookX, double lookZ) {
         plan.stops.add(new CrystalPlan.Stop(id, fr, en, new BlockPos((int) Math.round(x), feet, (int) Math.round(z)), (float) Math.toDegrees(Math.atan2(-(lookX - x), lookZ - z))));
     }

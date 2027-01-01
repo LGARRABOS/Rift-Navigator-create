@@ -1,4 +1,4 @@
-"""Assemble des images en planche : python tools/abyss/planche.py sortie.png colonnes image..."""
+"""Assembles images into a sheet: python tools/abyss/planche.py output.png columns image..."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw

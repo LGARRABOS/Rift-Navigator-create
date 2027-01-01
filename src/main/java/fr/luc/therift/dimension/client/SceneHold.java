@@ -28,30 +28,33 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Joueur fige pendant une scene ({@link RiftVoiceOverlay}, {@link SceneCamera}) : ni deplacement, ni regard, ni action, ni inventaire ; le
- * serveur le protege ({@code rift/RiftVoice}). Echap maintenu passe la scene (demande de Luc, 26 decembre 2026).
+ * Player frozen during a scene ({@link RiftVoiceOverlay}, {@link SceneCamera}): no movement, look, action or inventory; the server
+ * protects them ({@code rift/RiftVoice}). Holding Escape skips the scene (asked by Luc, 26 December 2026).
  */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 final class SceneHold {
-    /** Passer la scene : Echap maintenu ce nombre de ticks ; relache plus tot que {@link #TAP_TICKS}, il ouvre le menu pause comme d'habitude. */
+    /** Skip the scene: Escape held for this many ticks; released earlier than {@link #TAP_TICKS}, it opens the pause menu as usual. */
     private static final int SKIP_TICKS = 50;
     private static final int TAP_TICKS = 6;
     private static final int TEXT = 0xF0C8FF, LINE = 0xF066F0, LINE_DARK = 0x7A3FD0;
 
     private static boolean active;
-    /** Fin anticipee de la scene en cours ; null quand elle finit deja. */
+    /** Early end of the current scene; null when it is already ending. */
     @Nullable
     private static Runnable skip;
     private static boolean escape;
     private static int skipping;
-    /** Joueur pris en plein vol ou en chute : tenu a cette place, puis rendu a son elan. Null s'il est pose. */
+    /**
+     * Player caught in mid-flight or falling: held at this place, then given their momentum back. Null if they are on
+     * the ground.
+     */
     @Nullable
     private static Vec3 heldAt;
     private static Vec3 momentum = Vec3.ZERO;
-    /** Il volait au planeur ou au grappin : le planeur se rouvre seul a la fin, s'il en a un. */
+    /** They were flying with the glider or the grapple: the glider reopens by itself at the end, if they have one. */
     private static boolean flown;
     private static boolean gliding;
-    /** Ticks restants, une fois lache, ou un double saut ne doit pas donner le vol creatif prete par le serveur. */
+    /** Ticks left, once released, during which a double jump must not grant the creative flight lent by the server. */
     private static int released;
 
     private SceneHold() {
@@ -61,7 +64,10 @@ final class SceneHold {
         return active;
     }
 
-    /** Une scene arrive : retenir s'il vole maintenant, car le serveur replie aussitot le planeur et la scene peut commencer apres. */
+    /**
+     * A scene is coming: remember whether they are flying now, because the server folds the glider at once and the scene may start
+     * later.
+     */
     static void prepare() {
         flown = GliderClient.lifted();
         gliding = GliderClient.isOpen();
@@ -71,7 +77,7 @@ final class SceneHold {
         begin(onSkip, false);
     }
 
-    /** @param aboard a bord d'un vaisseau qui bouge : ne pas le tenir en place */
+    /** @param aboard on board a moving ship: do not hold them in place */
     static void begin(Runnable onSkip, boolean aboard) {
         final Minecraft mc = Minecraft.getInstance();
         active = true;
@@ -84,16 +90,16 @@ final class SceneHold {
         if (!flown) {
             prepare();
         }
-        // la traction du grappin ne doit pas le lancer dans le vide a la fin
+        // the pull of the grapple must not throw them into the void at the end
         momentum = heldAt == null || flown && !gliding ? Vec3.ZERO : mc.player.getDeltaMovement();
     }
 
-    /** Une autre scene prend la suite, le joueur reste fige. */
+    /** Another scene takes over, the player stays frozen. */
     static void resume(Runnable onSkip) {
         skip = onSkip;
     }
 
-    /** La scene se termine : il n'y a plus rien a passer. */
+    /** The scene is ending: there is nothing left to skip. */
     static void closing() {
         skip = null;
     }
@@ -117,8 +123,8 @@ final class SceneHold {
     }
 
     /**
-     * Appele quand Minecraft veut ouvrir le menu pause ({@code mixin/MinecraftPauseMixin}) : vrai si Echap sert a passer la scene. Reste vrai
-     * jusqu'au relachement, car une touche maintenue se repete.
+     * Called when Minecraft wants to open the pause menu ({@code mixin/MinecraftPauseMixin}): true if Escape is being used to skip the scene.
+     * Stays true until released, because a held key repeats.
      */
     static boolean keepsEscape() {
         if (!escapeDown() || !escape && skip == null && !active) {
@@ -137,7 +143,7 @@ final class SceneHold {
             skipping = Math.max(0, skipping - 2);
         } else if (!escapeDown()) {
             escape = false;
-            // scene deja finie : la touche ne servait qu'a la passer
+            // scene already over: the key was only used to skip it
             if (skipping < TAP_TICKS && skip != null) {
                 mc.pauseGame(false);
             }
@@ -149,7 +155,7 @@ final class SceneHold {
         }
     }
 
-    /** En vol plane, ou au-dessus de plus de 3 blocs de vide (un simple saut retombe tout seul). */
+    /** Gliding, or above more than 3 blocks of void (a simple jump lands by itself). */
     private static boolean inTheAir(LocalPlayer player) {
         return !player.onGround() && !player.isInWater() && !player.isPassenger() && !player.getAbilities().flying
                 && (player.isFallFlying() || player.level().noCollision(player, player.getBoundingBox().expandTowards(0, -3, 0)));
@@ -173,7 +179,7 @@ final class SceneHold {
             }
         }
         if (heldAt != null) {
-            // Mort ou teleporte par autre chose : on ne le ramene pas.
+            // Dead or teleported by something else: they are not brought back.
             if (!mc.player.isAlive() || mc.player.position().distanceToSqr(heldAt) > 16) {
                 heldAt = null;
             } else {
@@ -204,7 +210,7 @@ final class SceneHold {
         }
     }
 
-    /** Sensibilite qui annule tout mouvement : Minecraft calcule (s x 0,6 + 0,2) au cube. */
+    /** Sensitivity that cancels all movement: Minecraft computes (s x 0.6 + 0.2) cubed. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onLook(CalculatePlayerTurnEvent event) {
         if (active) {
@@ -227,7 +233,7 @@ final class SceneHold {
         }
     }
 
-    /** Touches qui agissent sans passer par {@link #onAction} : jeter, changer de main, barre d'acces rapide, inventaire. */
+    /** Keys that act without going through {@link #onAction}: drop, swap hands, hotbar, inventory. */
     @SubscribeEvent
     public static void onKeys(ClientTickEvent.Pre event) {
         if (!active) {
@@ -244,11 +250,11 @@ final class SceneHold {
 
     private static void drain(KeyMapping key) {
         while (key.consumeClick()) {
-            // appui oublie
+            // forgotten press
         }
     }
 
-    /** Rappel discret en bas a droite ; il s'eclaire et un fil le souligne tant qu'on tient la touche. */
+    /** Discreet reminder at the bottom right; it brightens and a line underlines it while the key is held. */
     static void drawSkip(GuiGraphics g, int w, int h, float open, float partial) {
         final float part = Mth.clamp((escape ? skipping + partial : skipping) / SKIP_TICKS, 0f, 1f);
         final float alpha = open * (part > 0f ? 1f : 0.5f);
@@ -259,7 +265,7 @@ final class SceneHold {
         final Component hint = Component.translatable("voice.therift.skip");
         final int wide = font.width(hint);
         final int x = w - 12 - wide;
-        // petite fenetre : au-dessus de la barre d'acces rapide et des coeurs
+        // small window: above the hotbar and the hearts
         final int y = x < w / 2 + 95 ? h - 72 : h - 22;
         g.drawString(font, hint, x, y, argb(alpha, TEXT), true);
         if (part > 0f) {

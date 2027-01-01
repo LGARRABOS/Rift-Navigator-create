@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** {@code /rift waking} : la place qu'a le joueur en arrivant a chaque pierre d'eveil posee par le jeu ; {@code arrive} : s'y mettre, a la plus proche. */
+/** {@code /rift waking}: the room the player has on arriving at each waking stone placed by the game; {@code arrive}: go there, at the nearest one. */
 final class WakingCommands {
     private WakingCommands() {
     }

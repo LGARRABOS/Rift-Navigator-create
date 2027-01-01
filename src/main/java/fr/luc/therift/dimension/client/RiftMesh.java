@@ -16,19 +16,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Dessin d'une faille, commun aux failles des vaisseaux et aux failles naturelles : le ciel se fissure comme une vitre, des morceaux
- * sautent, puis la toile se dechire et laisse voir l'autre monde (images decalees selon le regard, pas une vue en direct). A la
- * fermeture, des fils recousent la dechirure et les eclats reviennent.
- * <p>
- * Repere local : a = largeur, b = hauteur, c = le long de la normale. Tout est calcule a chaque image d'apres le temps et la graine.
+ * Drawing of a rift, shared by ship rifts and natural rifts: the sky cracks like a pane, pieces pop out, then the canvas tears and
+ * reveals the other world (images shifted according to the look, not a live view). On closing, threads sew the tear back up and the
+ * shards return.
+ * <p> Local coordinates: a = width, b = height, c = along the normal. Everything is computed every frame from the time and the seed.
  */
 public final class RiftMesh {
 
     /**
-     * Tout ce qu'il faut pour dessiner une faille ; {@code eye} est la camera vue du centre de la faille, dans le monde.
-     * {@code bare} : la dechirure seule, sans vitre fissuree ni eclats autour (ecran titre, choix de Luc).
-     * {@code home} : on voit le monde normal dans la faille, quelle que soit sa couleur (dans The Rift, et a l'ecran titre dont le decor
-     * est The Rift).
+     * Everything needed to draw a rift; {@code eye} is the camera seen from the centre of the rift, in the world. {@code bare}: the tear
+     * alone, without a cracked pane or shards around it (title screen, Luc's choice). {@code home}: the normal world is seen in the
+     * rift, whatever its colour (in The Rift, and on the title screen, whose scenery is The Rift).
      */
     public record Look(float width, float height, int color, Vec3 normal, int seed, float open, float closing,
                        boolean preview, float seconds, Vec3 eye, boolean bare, boolean home) {
@@ -39,10 +37,10 @@ public final class RiftMesh {
     }
 
     private static final float TAU = (float) (Math.PI * 2);
-    /** Vitre : secteurs, et rayon de chaque anneau (2 = bord de la dechirure). */
+    /** Pane: sectors, and radius of each ring (2 = edge of the tear). */
     private static final int SECTORS = 17;
     private static final float[] RINGS = {0f, 0.52f, 1f, 1.42f, 2f};
-    /** Une faille d'annonce s'arrete a la vitre fissuree, juste avant que le premier morceau saute. */
+    /** A preview rift stops at the cracked pane, just before the first piece pops out. */
     private static final float PREVIEW_END = 0.29f;
     private static final int LIPS = 13;
 
@@ -53,16 +51,19 @@ public final class RiftMesh {
     private final Vec3 upAxis;
     private final float w;
     private final float h;
-    /** Unite des details : 1 bloc pour une faille de 58 blocs de haut. */
+    /** Unit of the details: 1 block for a rift 58 blocks high. */
     private final float s;
     private final int seed;
     private final float t;
     private final float ea;
     private final float eb;
     private final float ec;
-    /** Cote de la camera : 1 devant (sens de la normale), -1 derriere. */
+    /** Side of the camera: 1 in front (direction of the normal), -1 behind. */
     private final float front;
-    /** Distance de la camera au plan, jamais trop petite : de tres pres ou de biais, le decor resterait lisible. */
+    /**
+     * Distance from the camera to the plane, never too small: from very close or at an angle, the scenery must stay
+     * readable.
+     */
     private final float reach;
     private final float[] deep;
     private final float[] mid;
@@ -72,18 +73,18 @@ public final class RiftMesh {
     private final RiftLayers.View view;
     private VertexConsumer out;
 
-    /** Etat de l'ouverture. */
+    /** State of the opening. */
     private final float o;
     private final float q;
     private final float crack;
     private final float wide;
     private final float tearFade;
     private final float halfHeight;
-    /** Ouverture de la dechirure seule, de 0 a 1. */
+    /** Opening of the tear alone, from 0 to 1. */
     private final float opening;
 
     /**
-     * @param second couche additive des bords (tampon de lueur de Veil pour la navigation)
+     * @param second second additive layer of the edges (Veil glow buffer for the navigation)
      */
     public static <T extends Entity & RiftView> void render(T rift, float partialTick, PoseStack pose, MultiBufferSource buffers,
                                                             RenderType second) {
@@ -126,12 +127,12 @@ public final class RiftMesh {
         hot = mix(base, new float[]{1f, 0.8f, 1f}, 0.28f);
         lite = mix(base, new float[]{1f, 1f, 1f}, 0.78f);
         rim = mix(base, new float[]{1f, 1f, 1f}, 0.93f);
-        // Decor : celui dont la couleur est la plus proche (The Rift, Nether, End ; couleurs reglables dans la config)
+        // Scenery: the one with the nearest colour (The Rift, Nether, End; colours adjustable in the config)
         view = look.home() ? RiftLayers.OVERWORLD : base[0] > base[2] * 1.2f ? RiftLayers.NETHER : base[1] > base[2] * 1.1f ? RiftLayers.END : RiftLayers.RIFT;
 
         q = clamp(look.closing());
         o = q > 0 ? 1f : look.preview() ? look.open() / RiftView.CRACK_END * PREVIEW_END : look.open();
-        // Dechirure : une fente des que la vitre cede, grande ouverte aux trois quarts de la formation
+        // Tear: a slit as soon as the pane gives way, wide open at three quarters of the formation
         final float od = q > 0 ? 1f : clamp((o - 0.2f) / 0.5f);
         crack = smooth(od / 0.35f) * (1 - 0.35f * smooth((q - 0.55f) / 0.45f));
         wide = (0.03f + 0.97f * smooth((od - 0.35f) / 0.5f)) * (1 - smooth(q) * 0.985f);
@@ -142,13 +143,13 @@ public final class RiftMesh {
 
     private void draw(RenderType second) {
         final List<Shard> shards = look.bare() ? List.of() : shards();
-        // 1. derriere le plan
+        // 1. behind the plane
         shardFaces(shards, false, view.backShards());
         out = buffers.getBuffer(RiftLayers.BACK);
         shardEdges(shards, false);
         lips(false);
         motes(false);
-        // 2. dans le plan : halo, vitre, dechirure
+        // 2. in the plane: halo, pane, tear
         out = buffers.getBuffer(RiftLayers.GLASS);
         halo();
         if (!look.bare()) {
@@ -159,7 +160,8 @@ public final class RiftMesh {
             row.outerGlow();
         }
         if (rows.length > 0) {
-            // Ciel (deplace de .95), voile qui defile, iles lointaines et proches : plus c'est loin, plus ca suit le regard
+            // Sky (moved by .95), scrolling veil, distant and near islands: the farther away, the more it follows the
+            // look
             interior(rows, view.sky(), 0.95f, 0.95f, 5.2f, 1.3f, 0, 0, 1f);
             interior(rows, RiftLayers.VEIL, 0.80f, 0.80f, 1.3f, 0, t * 0.012f, t * 0.03f, 0.2f);
             interior(rows, view.far(), 0.62f, 0.62f, view.span(), view.span() / 2, 0, 0, 1f);
@@ -179,7 +181,7 @@ public final class RiftMesh {
                 flat(row.left, row.b0, row.right, row.b1, rim, 1);
             }
         }
-        // 3. devant le plan
+        // 3. in front of the plane
         out = buffers.getBuffer(RiftLayers.FRONT);
         threads();
         lips(true);
@@ -189,16 +191,16 @@ public final class RiftMesh {
         shardEdges(shards, true);
     }
 
-    // --- vitre fissuree ---------------------------------------------------------------------------------------------
+    // --- cracked glass ---------------------------------------------------------------------------------------------
 
-    /** Point de la vitre : secteur {@code j}, anneau {@code k}. */
+    /** Point of the pane: sector {@code j}, ring {@code k}. */
     private float[] node(int j, int k) {
         j = Math.floorMod(j, SECTORS);
         final float angle = (j + (rnd(j, seed) - 0.5f) * 0.6f) / SECTORS * TAU + 0.1f
                 + (k > 1 ? (rnd(j, seed + k + 31) - 0.5f) * 0.13f : 0);
         final float r = RINGS[k] * (1 + (rnd(j, seed + k * 7 + 200) - 0.5f) * (k < 2 ? 0.35f : 0.26f));
         final float v = (float) Math.sin(angle), x = (float) Math.cos(angle);
-        // les anneaux interieurs suivent le fuseau, ceux du dehors s'arrondissent
+        // the inner rings follow the spindle, the outer ones become rounder
         final float px = w * 0.5f * (k <= 2 ? Math.signum(x) * (float) Math.pow(Math.abs(x), 0.95) * (1 - 0.42f * v * v)
                 : x * (1 - 0.16f * Math.abs(v)));
         return new float[]{px * r + (float) Math.sin(v * 2.2f) * w * 0.04f, v * h * 0.5f * (k <= 2 ? r : 1 + (r - 1) * 0.42f), 0};
@@ -213,7 +215,7 @@ public final class RiftMesh {
         return k < 2 || k == 2 && rnd(j, seed + 77) < 0.55f;
     }
 
-    /** Part du chemin parcouru par un morceau de vitre : 0 en place, 1 flottant au bord. */
+    /** Share of the path covered by a piece of pane: 0 in place, 1 floating at the edge. */
     private float away(int j, int k) {
         if (!loose(j, k)) {
             return 0;
@@ -222,7 +224,10 @@ public final class RiftMesh {
         return q > 0 ? 1 - smooth((q - 0.15f - 0.25f * rnd(j, seed + k + 90)) / 0.5f) : smooth((o - start) / (1 - start));
     }
 
-    /** Ce qui reste visible d'un morceau de vitre a cette distance du centre (la fissure s'etend, puis tout s'efface). */
+    /**
+     * What stays visible of a piece of pane at this distance from the centre (the crack spreads, then everything
+     * fades).
+     */
     private float shown(float[][] cell) {
         float x = 0, y = 0;
         final int n = cell[2][0] == 0 && cell[2][1] == 0 ? 3 : 4;
@@ -276,7 +281,7 @@ public final class RiftMesh {
                     continue;
                 }
                 if (gone <= 0.02f) {
-                    // reflet : une teinte par morceau, et une bande plus claire
+                    // reflection: one tint per piece, and a lighter band
                     final float tone = rnd(j, seed + k + 11);
                     final float[] tint = mix(new float[]{1, 1, 1}, hot, 0.4f + 0.5f * tone);
                     final float alpha = Math.max(0, tone - 0.3f) * 0.34f * shown;
@@ -287,7 +292,7 @@ public final class RiftMesh {
                                 lerp(cell[3], cell[2], u), tint, 0.13f * shown, 0.13f * shown);
                     }
                 }
-                // traits : le rayon et l'arc de ce morceau (les voisins dessinent les autres)
+                // lines: the spoke and arc of this piece (its neighbours draw the others)
                 seam(k == 0 ? new float[3] : cell[0], k == 0 ? cell[0] : cell[3], shown);
                 if (k > 0) {
                     seam(cell[0], cell[1], shown);
@@ -299,7 +304,7 @@ public final class RiftMesh {
         }
     }
 
-    /** Fissure de la vitre, dans le plan : un trait clair et sa lueur, plus vifs pres de la dechirure. */
+    /** Crack in the pane, in the plane: a light line and its glow, brighter near the tear. */
     private void seam(float[] p, float[] r, float alpha) {
         final float dx = r[0] - p[0], dy = r[1] - p[1], length = (float) Math.hypot(dx, dy);
         if (length < 1e-4f) {
@@ -326,7 +331,7 @@ public final class RiftMesh {
         return clamp(1.45f - 0.42f * r + (o < 0.5f && q <= 0 ? 0.3f : 0));
     }
 
-    // --- eclats qui flottent ----------------------------------------------------------------------------------------
+    // --- floating shards ----------------------------------------------------------------------------------------
 
     private record Shard(float[][] corners, float depth, float life, float tone, float shift) {
     }
@@ -399,7 +404,7 @@ public final class RiftMesh {
                 continue;
             }
             final float[][] c = shard.corners();
-            // reflets du verre
+            // reflections of the glass
             final float[] tint = mix(hot, rim, 0.6f);
             quad(c[0], c[1], c[2], c[3], tint, 0.13f * shard.life(), 0.13f * shard.life());
             final float u = 0.15f + 0.5f * shard.tone();
@@ -411,15 +416,15 @@ public final class RiftMesh {
         }
     }
 
-    // --- dechirure --------------------------------------------------------------------------------------------------
+    // --- tear --------------------------------------------------------------------------------------------------
 
-    /** Milieu de la dechirure a cette hauteur : elle serpente, puis se redresse en s'ouvrant. */
+    /** Middle of the tear at this height: it winds, then straightens as it opens. */
     private float middle(float b) {
         final float v = b / h;
         return (float) Math.sin(v * 4.4f + seed % 7) * w * 0.06f + (noise(v * 9 + 50, seed + 3) - 0.5f) * w * 0.07f * (1 - 0.6f * wide);
     }
 
-    /** Demi-largeur du cote {@code side} (-1 ou 1), dents comprises. */
+    /** Half-width of side {@code side} (-1 or 1), teeth included. */
     private float half(float b, int side) {
         final float v = Math.abs(b / halfHeight);
         if (v >= 1) {
@@ -435,7 +440,7 @@ public final class RiftMesh {
     }
 
     private Row[] rows() {
-        // Gros pixels ; moins nombreux de loin, ou ils ne se verraient plus
+        // Big pixels; fewer from afar, where they would no longer be seen
         final double distance = look.eye().length() / h;
         final int full = h > 12 ? 208 : 112;
         final int count = Math.max(8, (int) (full * crack / (distance > 8 ? 4 : distance > 4 ? 2 : 1)));
@@ -447,11 +452,11 @@ public final class RiftMesh {
         return rows;
     }
 
-    /** Une ligne de pixels de la dechirure. */
+    /** One row of pixels of the tear. */
     private final class Row {
         final float b0;
         final float b1;
-        /** Bords de la toile, puis de l'ouverture une fois retiree l'epaisseur visible de la toile. */
+        /** Edges of the canvas, then of the opening once the visible thickness of the canvas is removed. */
         final float left;
         final float right;
         final float holeLeft;
@@ -464,7 +469,7 @@ public final class RiftMesh {
             final float l = middle(b) - half(b, -1), r = middle(b) + half(b, 1);
             left = Math.round(l / grid) * grid;
             right = Math.max(left + grid * 0.5f, Math.round(r / grid) * grid);
-            // La toile a une epaisseur : on voit sa tranche du cote oppose au regard
+            // The canvas has a thickness: its edge is seen on the side opposite the look
             final float k = 2.6f * s * (0.3f + 0.7f * wide) / reach;
             final float far = b + (b - eb) * k;
             final boolean inside = Math.abs(far) < halfHeight;
@@ -474,7 +479,7 @@ public final class RiftMesh {
             holeRight = Math.max(holeLeft, Math.min(right, Math.round(r2 / grid) * grid));
         }
 
-        /** Unite des lueurs : fines tant que la fente est etroite, et vers les pointes. */
+        /** Unit of the glows: thin while the slit is narrow, and towards the tips. */
         private float soft() {
             return s * (0.3f + 0.7f * wide) * Math.min(1, 0.15f + 5 * (1 - Math.abs(b0 + b1) / 2 / halfHeight));
         }
@@ -499,7 +504,7 @@ public final class RiftMesh {
             final float e = Math.min(0.4f * s, (right - left) / 2);
             band(left, left + e, rim, tearFade, tearFade);
             band(right, right - e, rim, tearFade, tearFade);
-            // eclair blanc au moment ou la dechirure finit de s'ouvrir
+            // white flash at the moment the tear finishes opening
             if (q <= 0 && opening > 0.7f && opening < 1) {
                 flat(left, b0, right, b1, lite, 0.45f * (float) Math.sin((opening - 0.7f) / 0.3f * Math.PI));
             }
@@ -540,8 +545,8 @@ public final class RiftMesh {
     }
 
     /**
-     * Une image du decor, dans l'ouverture. {@code depth} : distance derriere la faille ; {@code size} : demi-taille de l'image
-     * (en hauteurs de faille). Le point vu a travers (a, b) se calcule sans angle : l'image reste droite.
+     * One image of the scenery, in the opening. {@code depth}: distance behind the rift; {@code size}: half-size of the image
+     * (in rift heights). The point seen through (a, b) is computed without an angle: the image stays straight.
      */
     private void interior(Row[] rows, RenderType type, float depth, float size, float span, float offset, float du, float dv, float bright) {
         final VertexConsumer image = buffers.getBuffer(type);
@@ -559,7 +564,7 @@ public final class RiftMesh {
         }
     }
 
-    /** Lambeaux de toile qui s'enroulent vers l'exterieur, devant ou derriere la faille. */
+    /** Shreds of canvas curling outwards, in front of or behind the rift. */
     private void lips(boolean ahead) {
         if (crack <= 0 || tearFade <= 0) {
             return;
@@ -605,7 +610,7 @@ public final class RiftMesh {
                 bb + k * k * length * 0.48f * (r - 0.5f), (toFront ? 1 : -1) * (1 - (float) Math.cos(angle)) * radius * 1.25f};
     }
 
-    /** Fils tendus en travers : ils cassent a l'ouverture, et recousent la dechirure a la fermeture. */
+    /** Threads stretched across: they snap on opening, and sew the tear back up on closing. */
     private void threads() {
         final float shown = q > 0 ? smooth(q * 2.2f) * (1 - smooth((q - 0.8f) / 0.2f))
                 : smooth((opening - 0.3f) / 0.1f) * (1 - smooth((opening - 0.62f) / 0.33f));
@@ -626,7 +631,7 @@ public final class RiftMesh {
         }
     }
 
-    /** Poussieres carrees aspirees vers la faille, des deux cotes. */
+    /** Square dust sucked towards the rift, on both sides. */
     private void motes(boolean ahead) {
         final float strength = wide * tearFade;
         if (strength <= 0.05f || crack <= 0) {
@@ -654,9 +659,9 @@ public final class RiftMesh {
         }
     }
 
-    // --- outils -----------------------------------------------------------------------------------------------------
+    // --- tools -----------------------------------------------------------------------------------------------------
 
-    /** Trait tourne vers la camera. */
+    /** Line turned towards the camera. */
     private void line(float[] p, float[] r, float half, float[] color, float alpha) {
         final float dx = r[0] - p[0], dy = r[1] - p[1], dz = r[2] - p[2];
         final float vx = ea - (p[0] + r[0]) / 2, vy = eb - (p[1] + r[1]) / 2, vz = ec - (p[2] + r[2]) / 2;
@@ -725,7 +730,7 @@ public final class RiftMesh {
         return v * v * (3f - 2f * v);
     }
 
-    /** Hasard stable, de 0 a 1. */
+    /** Stable randomness, from 0 to 1. */
     private static float rnd(int i, int k) {
         int n = (i + 0x9E37) * 0x85EBCA6B ^ (k + 0x3C6F) * 0xC2B2AE35;
         n = (n ^ n >>> 15) * 0x2C1B3C6D;
@@ -734,7 +739,7 @@ public final class RiftMesh {
         return (n >>> 8) / (float) 0xFFFFFF;
     }
 
-    /** Bruit doux a une dimension, de 0 a 1. */
+    /** Soft one-dimensional noise, from 0 to 1. */
     private static float noise(float v, int k) {
         final int i = (int) Math.floor(v);
         final float u = smooth(v - i);

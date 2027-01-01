@@ -19,37 +19,40 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Cinematiques vues une seule fois par joueur (demande de Luc, 27 decembre 2026). Une scene de groupe se joue pour tous des qu'un seul
- * ne l'a pas vue. Nouvelle scene : un {@link Id}, une liste d'etapes, {@link #play}, et une commande {@code /rift scene} pour la rejouer.
+ * Cutscenes seen only once per player (asked by Luc, 27 December 2026). A group scene plays for everyone as soon as a single one has not
+ * seen it. New scene: an {@link Id}, a list of steps, {@link #play}, and a {@code /rift scene} command to play it again.
  */
 public final class Cinematic {
     public enum Id {
-        /** Reveil des deux Gardiens, victoire sur le premier. */
+        /** Awakening of the two Guardians, victory over the first. */
         GUARDIAN, MACHINE, VICTORY,
-        /** Premiere arrivee a pied, premier passage d'une faille en vaisseau. */
+        /** First arrival on foot, first passage through a rift by ship. */
         ARRIVAL, CROSSING,
-        /** Donjon des recifs : decouverte, chaque grande vanne, le lac vide, reveil et defaite de chaque Ermite, le gong. */
+        /** Reef dungeon: discovery, each great valve, the empty lake, awakening and defeat of each Hermit, the gong. */
         REEF_DISCOVERY, REEF_VALVE_1, REEF_VALVE_2, REEF_VALVE_3, REEF_GONG,
         REEF_LAKE, REEF_BELL, HERMIT, HERMIT_VICTORY, DEEP_HERMIT, DEEP_VICTORY,
-        /** Temple de l'ile de crash : grande porte, montee de la cheminee, sommet embrase ; forge du village rallumee ; grand foyer de la nef. */
+        /** Temple of the crash island: great door, climb up the chimney, summit ablaze; village forge relit; great hearth of the nave. */
         ENTRANCE, CLIMB, SUMMIT, FORGE, HEARTH,
-        /** Naufrage : se joue a chaque fois. */
+        /** Shipwreck: plays every time. */
         WRECK
     }
 
-    /** Scenes ou le serveur agit a heure fixe apres le changement de lieu (sons, etincelles, yeux qui s'allument). */
+    /** Scenes where the server acts at a fixed time after the change of place (sounds, sparks, eyes lighting up). */
     private static final Set<Id> TIMED = EnumSet.of(Id.VICTORY, Id.SUMMIT, Id.HEARTH);
 
-    /** Repit entre le retour au joueur et la fin de sa protection (ticks). */
+    /** Respite between returning to the player and the end of their protection (ticks). */
     private static final int AFTER = 30;
 
     private record Task(int at, Runnable run) {
     }
 
-    /** Suite d'une scene au serveur (grille qui tombe, bobines...) ; perdue si le serveur s'arrete, l'etat du monde doit s'en passer. */
+    /**
+     * What follows a scene on the server (falling grate, coils...); lost if the server stops, the state of the world must do without
+     * it.
+     */
     private static final List<Task> LATER = new ArrayList<>();
 
-    /** Suites d'une scene ({@link ScenePayload#more}) : d'autres trajets, meme loin du joueur. */
+    /** Sequels of a scene ({@link ScenePayload#more}): other paths, even far from the player. */
     private static final java.util.Map<java.util.UUID, java.util.ArrayDeque<ScenePayload>> NEXT = new java.util.HashMap<>();
 
     private Cinematic() {
@@ -81,7 +84,7 @@ public final class Cinematic {
         return "cinematic_" + id.name().toLowerCase(Locale.ROOT);
     }
 
-    /** Oublie avec les scenes de la voix par {@code /rift voice reset}. */
+    /** Forgotten with the voice scenes by {@code /rift voice reset}. */
     public static boolean seen(ServerPlayer player, Id id) {
         return player.hasData(RiftTravel.VOICE_SCENES.get()) && player.getData(RiftTravel.VOICE_SCENES.get()).getBoolean(key(id));
     }
@@ -100,7 +103,7 @@ public final class Cinematic {
         return players.stream().anyMatch(p -> !seen(p, id));
     }
 
-    /** @param wait ticks avant que le client puisse commencer (vortex) ; le joueur est deja fige et protege */
+    /** @param wait ticks before the client can begin (vortex); the player is already frozen and protected */
     public static void play(Collection<ServerPlayer> players, Id id, ScenePayload scene, int wait) {
         for (ServerPlayer player : players) {
             mark(player, id, true);
@@ -110,9 +113,8 @@ public final class Cinematic {
     }
 
     /**
-     * Lance la scene chez ce joueur, le fige et fait suivre le terrain ; toute scene passe par ici.
-     *
-     * @param ticks duree de sa protection, sans le temps que le client peut garder le noir en plus
+     * Starts the scene for this player, freezes them and makes the terrain follow; every scene goes through here.
+     * @param ticks length of their protection, without the time the client may keep the black in addition
      */
     public static void send(ServerPlayer player, ScenePayload scene, int ticks) {
         PacketDistributor.sendToPlayer(player, scene);
@@ -120,7 +122,10 @@ public final class Cinematic {
         RiftVoice.stage(player, ticks + (scene.cut() >= 0 ? SceneView.PAUSE + SceneView.EXTRA : strays ? SceneView.EXTRA : 0));
     }
 
-    /** {@code first} et les suites sauf la derniere sont {@link ScenePayload#more} : le client reste dans le noir, puis demande la suite. */
+    /**
+     * {@code first} and the sequels except the last are {@link ScenePayload#more}: the client stays in the black, then asks for what
+     * follows.
+     */
     public static void play(Collection<ServerPlayer> players, Id id, ScenePayload first, List<ScenePayload> then) {
         play(players, id, first, 0);
         for (ServerPlayer player : players) {
@@ -128,7 +133,7 @@ public final class Cinematic {
         }
     }
 
-    /** Un trajet se termine chez ce joueur. Vrai s'il y en a un autre, envoye tout de suite. */
+    /** A path ends for this player. True if there is another, sent at once. */
     static boolean next(ServerPlayer player) {
         final java.util.ArrayDeque<ScenePayload> left = NEXT.remove(player.getUUID());
         final ScenePayload next = left == null || !player.isAlive() ? null : left.poll();
@@ -144,7 +149,7 @@ public final class Cinematic {
         NEXT.remove(player.getUUID());
     }
 
-    /** Rien entre ces deux points, a un demi-bloc pres : ni la camera ni ce qu'elle regarde ne sont dans un mur. */
+    /** Nothing between these two points, within half a block: neither the camera nor what it looks at is in a wall. */
     public static boolean open(ServerLevel level, Vec3 from, Vec3 to) {
         final int steps = Math.max(1, (int) Math.ceil(from.distanceTo(to) * 2));
         for (int i = 0; i <= steps; i++) {
@@ -156,7 +161,7 @@ public final class Cinematic {
         return true;
     }
 
-    /** Tout le trajet de la camera est libre. */
+    /** The whole path of the camera is clear. */
     public static boolean open(ServerLevel level, List<ScenePayload.Key> keys) {
         for (int i = 0; i < keys.size() - 1; i++) {
             if (!open(level, keys.get(i).at(), keys.get(i + 1).at())) {

@@ -1,4 +1,4 @@
-"""Lit le donjon dans les fichiers region et ecrit un volume local : volume.bin (u16, x z y) + palette.json. usage: extrait.py monde cx cz orientation"""
+"""Reads the dungeon from the region files and writes a local volume: volume.bin (u16, x z y) + palette.json. usage: extrait.py world cx cz orientation"""
 import sys,zlib,struct,array,json,os
 W,CX,CZ,O=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4])
 MIN,SIZE,MY,SY,BASE=-20,240,-20,175,27

@@ -1,5 +1,5 @@
-"""Relief du dessous de l'ile, vu d'en dessous : hauteur du bloc le plus bas de chaque colonne. usage : dessous.py <monde> <cx> <cz> <image.png> [rayon]
-Imprime aussi les falaises (deux colonnes voisines dont le fond differe de 12 blocs ou plus), dans et au bord de l'emprise du donjon."""
+"""Terrain of the underside of the island, seen from below: height of the lowest block of each column. usage: dessous.py <world> <cx> <cz> <image.png> [radius]
+Also prints the cliffs (two neighbouring columns whose bottoms differ by 12 blocks or more), inside and at the edge of the dungeon's bounds."""
 import sys,os,zlib,struct,re
 from multiprocessing import Pool
 F={1:('>b',1),2:('>h',2),3:('>i',4),4:('>q',8),5:('>f',4),6:('>d',8)}
@@ -55,7 +55,7 @@ if __name__=='__main__':
             for i in range(256):
                 x,z=cx*16+(i&15)-CX+R,cz*16+(i>>4)-CZ+R
                 if low and 0<=x<N and 0<=z<N: H[z][x]=low[i]
-    import json;json.dump(H,open(OUT+'.json','w'))  # pour dessous_vue.js
+    import json;json.dump(H,open(OUT+'.json','w'))  # for dessous_vue.js
     S=2;rows=[];cliff={'dedans':0,'bord':0,'dehors':0}
     for z in range(N):
         row=b''

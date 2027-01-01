@@ -10,12 +10,12 @@ def creature(fn):
     return fn
 
 def eye(x, y, w=2, h=2, hl=True):
-    """Oeil peint : noir avec reflet blanc en haut à gauche."""
+    """Painted eye: black with a white highlight at the top left."""
     e = [(x, y, w, h, DARK)]
     if hl: e.append((x, y, 1, 1, WHITE))
     return e
 
-# =============================================================== PASSIVES
+# =============================================================== PASSIVE
 @creature
 def gleaner():
     m = Model("rift_gleaner")
@@ -181,7 +181,7 @@ def rift_ray():
     return m, "Raie de faille", "Neutre · monture volante à apprivoiser et seller (os « saddle » à masquer sans selle)"
 
 
-# =============================================================== HOSTILES : forêt pétrifiée
+# =============================================================== HOSTILE: petrified forest
 BARK = (150, 135, 160); BARKD = (105, 92, 120); STONE = (128, 126, 136); STONED = (92, 90, 102)
 MOSS = (70, 130, 80); CYAN = (130, 230, 255); CYANL = (215, 248, 255)
 
@@ -235,7 +235,7 @@ def petrified_sentinel():
     head.cube((-3, 32, -16), (6, 6, 8), STONE, var=0.08, speck=(STONED, 0.15),
               paint={"east": [(1, 1, 2, 1, CYAN, True)], "west": [(5, 1, 2, 1, CYAN, True)]})
     head.cube((-2, 32, -19), (4, 4, 3), STONED, name="muzzle", paint={"north": [(0, 0, 4, 1, (60, 58, 70))]})
-    # bois de cristal : chaque bois est un os, branches en cubes fins
+    # crystal antlers: each antler is a bone, branches in thin cubes
     for side, s in (("left", 1), ("right", -1)):
         ant = head.bone("antler_" + side, (2 * s, 38, -12), (-15, 0, -25 * s))
         x = 1 if s > 0 else -2
@@ -291,7 +291,7 @@ def crystal_bramble():
     return m, "Ronce de cristal", "Hostile · forêt pétrifiée · plante qui jaillit du sol, ses ronces immobilisent"
 
 
-# =============================================================== HOSTILES : champs de cristaux
+# =============================================================== HOSTILE: crystal fields
 PINK = (240, 95, 225); PINKL = (255, 190, 250); PINKP = (240, 175, 230); PRISM = (150, 110, 245); PRISML = (190, 160, 255)
 GEO = (60, 54, 72); GEOD = (40, 36, 50)
 
@@ -371,7 +371,7 @@ def crystal_shooter():
     return m, "Tireur de cristal", "Hostile · champs de cristaux · géode volante qui s'ouvre pour tirer (coquilles en os)"
 
 
-# =============================================================== HOSTILES : abîme
+# =============================================================== HOSTILE: abyss
 VOID = (40, 32, 58); VOIDD = (26, 20, 38); VOIDL = (66, 54, 92); MAG = (215, 90, 245); MAGL = (245, 170, 255)
 
 
@@ -549,7 +549,7 @@ def shard_queen():
         sp = crown.bone(f"crown_spike_{k + 1}", (x + 0.5, 51, 0), (0 if k < 5 else -25, 0, rz))
         sp.cube((x, 51, -1 if k < 5 else 1), (2 if k == 2 else 1, h, 1 if k < 5 else 1), PINK if k % 2 else PINKL,
                 name="crown_spike", glow=True, grad=(255, 230, 252))
-    # bras droit : sceptre
+    # right arm: sceptre
     ar = body.bone("arm_right", (-6, 41, 0), (-20, 0, 20))
     ar.cube((-8, 30, -1.5), (3, 11, 3), GOWNL, name="arm", var=0.06)
     ar.cube((-8, 28, -1.5), (3, 2, 3), SKIN, name="hand")
@@ -558,7 +558,7 @@ def shard_queen():
     sc.cube((-9, 48, -2.5), (5, 5, 5), PINK, name="scepter_orb", glow=True, grad=PINKL)
     for k in range(4):
         sc.cube((-7 + (k % 2) * 2 - 2, 52 + k // 2 * 2, -1), (1, 3, 1), PINKL, name="scepter_spike", glow=True)
-    # bras gauche : orbe
+    # left arm: orb
     al = body.bone("arm_left", (6, 41, 0), (-40, 0, -25))
     al.cube((5, 30, -1.5), (3, 11, 3), GOWNL, name="arm", var=0.06)
     al.cube((5, 28, -1.5), (3, 2, 3), SKIN, name="hand")

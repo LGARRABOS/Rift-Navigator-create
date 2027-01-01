@@ -12,12 +12,11 @@ import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 
 /**
- * Point d'entree de The Rift (ex-Create: Rift Navigator, renomme le 20 decembre 2026).
- * <p>
- * Deux parties separees, pour publier plus tard une version avec la dimension seule (demande de Luc) :
- * {@link RiftDimension} ({@code fr.luc.therift.dimension}, sans Sable ni Aeronautics) et {@link RiftNavigation}
- * ({@code fr.luc.therift.navigation}, dirigeables et sauts, qui peut utiliser la dimension). {@link RiftCreate} relie les
- * machines de faille a Create.
+ * Entry point of The Rift (formerly Create: Rift Navigator, renamed on 20 December 2026).
+ * <p> Two separate parts, so that a version with the dimension alone can be published later (asked by Luc): {@link
+ * RiftDimension} ({@code fr.luc.therift.dimension}, without Sable or Aeronautics) and {@link RiftNavigation} ({@code
+ * fr.luc.therift.navigation}, airships and jumps, which may use the dimension). {@link RiftCreate} connects the rift
+ * machines to Create.
  */
 @Mod(TheRift.MOD_ID)
 public final class TheRift {
@@ -25,34 +24,34 @@ public final class TheRift {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     /**
-     * Commandes de test permises ? Propriete de developpement {@code therift.testCommands} ; la navigation y ajoute
-     * l'option {@code debug.testCommands} de sa config serveur.
+     * Are test commands allowed? Development property {@code therift.testCommands}; the navigation adds the {@code
+     * debug.testCommands} option of its server config.
      */
     public static BooleanSupplier testCommands = () -> Boolean.getBoolean("therift.testCommands");
 
-    /** Les sauts de vaisseaux peuvent-ils finir en naufrage dans The Rift ? Branche par la navigation. */
+    /** Can ship jumps end in a shipwreck in The Rift? Plugged in by the navigation. */
     public static BooleanSupplier jumpsCanFail = () -> false;
 
-    /** Un vaisseau occupe-t-il cette place ? Branche par la navigation : la dimension ne connait pas les vaisseaux. */
+    /** Does a ship occupy this place? Plugged in by the navigation: the dimension knows nothing about ships. */
     public static java.util.function.BiPredicate<net.minecraft.server.level.ServerLevel, net.minecraft.world.phys.Vec3> occupied =
             (level, pos) -> false;
 
     /**
-     * Met en mouvement l'ilot de ce coeur de derive ; vrai s'il faut reessayer plus tard. Branche par la navigation : sans
-     * vaisseaux Sable, les iles derivantes restent sur place.
+     * Sets the islet of this drift core in motion; true if it must be tried again later. Plugged in by the navigation:
+     * without Sable ships, drifting islands stay where they are.
      */
     public static java.util.function.BiPredicate<net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos> drift =
             (level, core) -> false;
 
     /**
-     * Ou se trouve vraiment ce point ? Branche par la navigation : un bloc d'ile derivante ou de vaisseau est range par Sable
-     * loin de l'endroit ou on le voit.
+     * Where is this point really? Plugged in by the navigation: Sable stores a block of a drifting island or ship far from
+     * where it is seen.
      */
     public static java.util.function.BiFunction<net.minecraft.world.level.Level, net.minecraft.world.phys.Vec3,
             net.minecraft.world.phys.Vec3> worldPosition = (level, pos) -> pos;
 
     public TheRift(IEventBus modBus, ModContainer container) {
-        // avant la dimension : branche ses convertisseurs sur Create
+        // before the dimension: plugs its converters into Create
         RiftCreate.register(modBus);
         RiftDimension.register(modBus, container);
         RiftNavigation.register(modBus, container);

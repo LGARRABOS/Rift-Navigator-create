@@ -5,13 +5,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * Dessin d'une feuille de terrain de la carte des eveils, un pixel par case de 8 blocs : iles vues de biais avec leur dessous de roche, ondes dans le
- * vide, arbres et coraux. Deux dessins (choix de Luc, 29 decembre 2026) : encre sur toile, ou lumiere sur fond de nuit. Tout depend de la place dans le
- * monde, jamais de la feuille : les feuilles se raccordent. Tourne hors du fil principal.
+ * Drawing of a terrain sheet of the waking map, one pixel per 8-block cell: islands seen at an angle with their rocky underside, ripples in the void,
+ * trees and corals. Two drawings (Luc's choice, 29 December 2026): ink on canvas, or light on a night background. Everything depends on the place in
+ * the world, never on the sheet: the sheets join up. Runs off the main thread.
  */
 final class WakingChartArt {
     private static final int SHEET = WakingChart.SHEET, EDGE = 32, N = SHEET + 2 * EDGE, WIDE = 26, FAR = 20;
-    /** Base, ombre et lumiere par biome, dans l'ordre de {@link WakingChart#BIOMES}. */
+    /** Base, shadow and light per biome, in the order of {@link WakingChart#BIOMES}. */
     private static final int[][] DAY = {{0x6AA88F, 0x4A8878, 0x93C7A4}, {0x5AA79A, 0x3F8580, 0x86C4AE}, {0xDCAE4E, 0xB98634, 0xF0CF7C},
             {0xA9A1AB, 0x857C8E, 0xCBC3C6}, {0xD79AD6, 0xB173BB, 0xEFC4E8}, {0x5D4A78, 0x463660, 0x7D679A}};
     private static final int[][] NIGHT = {{0x3A8A9E, 0x255F7A, 0x62CDD0}, {0x2F8F9A, 0x1F6276, 0x59D3C8}, {0xC9892F, 0x8F5A2C, 0xFFC75E},
@@ -24,7 +24,7 @@ final class WakingChartArt {
     private static final String[] SHROOM = {".kkkk.", "kabaak", "kkkkkk", "..tk..", "..tk.."};
     private static final String[] SHARD = {"..k..", ".kbk.", ".kak.", "kbaak", "kaaak", ".kkk."};
 
-    /** Dessin et couleurs a, b. */
+    /** Drawing and colours a, b. */
     private record Plant(String[] rows, int a, int b) {
     }
 
@@ -39,7 +39,7 @@ final class WakingChartArt {
     private static final Plant[] ELSEWHERE = {new Plant(TREE, 0x5C9A4C, 0x8CC470), new Plant(PINE, 0x3F7A58, 0x6AA880)};
 
     private final boolean night;
-    /** Case du monde du coin de la fenetre. */
+    /** World cell of the window's corner. */
     private final int x0, z0;
     private final int[] high = new int[N * N], kind = new int[N * N], out = new int[N * N];
     private final boolean[] seen = new boolean[N * N], land = new boolean[N * N], body = new boolean[N * N];
@@ -73,7 +73,7 @@ final class WakingChartArt {
         return inner;
     }
 
-    // --- outils ------------------------------------------------------------------------------------------------------
+    // --- tools ------------------------------------------------------------------------------------------------------
 
     static int hash(int x, int z, int salt) {
         int h = x * 0x2C1B3C6D ^ z * 0x297A2D39 ^ salt * 0x1B873593;
@@ -86,7 +86,7 @@ final class WakingChartArt {
         return (hash(x, z, salt) & 0xFFFF) / 65535f;
     }
 
-    /** Bruit doux, 0 a 1, d'apres la case du monde. */
+    /** Soft noise, 0 to 1, from the world cell. */
     private float noise(int x, int z, int scale, int salt) {
         final int a = x + x0, b = z + z0, i = Math.floorDiv(a, scale), j = Math.floorDiv(b, scale);
         float u = Math.floorMod(a, scale) / (float) scale, v = Math.floorMod(b, scale) / (float) scale;
@@ -111,15 +111,16 @@ final class WakingChartArt {
         return 0xFF000000 | rgb;
     }
 
-    /** Pose une couleur transparente sur ce qui est deja la. */
+    /** Lays a transparent colour over what is already there. */
     private void over(int at, int rgb, float alpha) {
         final float below = (out[at] >>> 24) / 255f, all = alpha + below * (1 - alpha);
         out[at] = all <= 0 ? 0 : Math.round(all * 255) << 24 | mix(out[at] & 0xFFFFFF, rgb, alpha / all);
     }
 
-    // --- dessin ------------------------------------------------------------------------------------------------------
+    // --- drawing
+    // ------------------------------------------------------------------------------------------------------
 
-    /** Bord de l'explore ronge par un bruit, au lieu des carres des tronçons. */
+    /** Edge of the explored area eaten away by noise, instead of chunk squares. */
     private void explored() {
         final int[] far = new int[N * N];
         for (int i = 0; i < N * N; i++) {
@@ -183,7 +184,7 @@ final class WakingChartArt {
                     continue;
                 }
                 final int[] tones = tones(kind[at]);
-                // lumiere d'en haut a gauche ; le vide compte comme tres bas
+                // light from the top left; the void counts as very low
                 final float slope = high[at + N + 1] * (land[at + N + 1] ? 1 : 0) - high[at - N - 1] * (land[at - N - 1] ? 1 : 0) + (noise(x, z, 3, 5) - 0.5f) * 5;
                 out[at] = solid(slope > 9 ? tones[2] : slope < -26 ? mix(0, tones[1], 0.82f) : slope < -9 ? tones[1] : tones[0]);
             }
@@ -199,7 +200,7 @@ final class WakingChartArt {
         return new int[]{base, mix(base, night ? 0x0B0618 : 0x3A2338, 0.26f), mix(base, 0xFFFFFF, 0.24f)};
     }
 
-    /** Roche sous les iles, puis trait autour du tout. */
+    /** Rock under the islands, then an outline around everything. */
     private void below() {
         final int[] rock = night ? new int[]{0x4B3490, 0x362470, 0x241750} : new int[]{0x6B4C62, 0x54394F, 0x3F2A40};
         final int line = night ? 0xD6B8FF : 0x4A2C44;
@@ -273,7 +274,7 @@ final class WakingChartArt {
                 }
                 if (body[at]) {
                     if (beside(blank, x, z)) {
-                        out[at] = out[at] & 0xFFFFFF | 0x73000000; // la terre s'efface la ou l'on n'est pas alle
+                        out[at] = out[at] & 0xFFFFFF | 0x73000000; // the land fades where nobody has been
                     }
                     continue;
                 }
@@ -294,7 +295,7 @@ final class WakingChartArt {
         }
     }
 
-    /** Un dessin au plus par carreau, a une place tiree de sa place dans le monde. */
+    /** At most one drawing per tile, at a spot drawn from its place in the world. */
     private void plants() {
         final int w = 12, h = 10;
         for (int j = Math.floorDiv(z0, h); j <= Math.floorDiv(z0 + N, h); j++) {

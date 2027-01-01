@@ -43,27 +43,27 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Le boss final de The Rift parle aux grands moments (demandes de Luc, 23 decembre 2026) : chaque {@link Scene} est jouee
- * une seule fois par joueur, quand il est pose et en vie. Un joueur absent l'entend a sa prochaine connexion. Le client
- * fige le joueur pendant la scene ({@code client/RiftVoiceOverlay}) ; ici, on le protege.
+ * The final boss of The Rift speaks at the great moments (asked by Luc, 23 December 2026): each {@link Scene} is played
+ * only once per player, when they are settled and alive. An absent player hears it at their next connection. The client
+ * freezes the player during the scene ({@code client/RiftVoiceOverlay}); here, they are protected.
  */
 public final class RiftVoice {
 
-    /** Scenes, dans l'ordre ou elles passent si plusieurs attendent ; {@code lines} : nombre de repliques. */
+    /** Scenes, in the order they go if several are waiting; {@code lines}: number of lines spoken. */
     public enum Scene {
-        /** Le dragon de l'End est mort : failles naturelles si elles sont actives, sinon sauts qui finiront chez lui. */
+        /** The End dragon is dead: natural rifts if they are enabled, otherwise jumps that will end up at its home. */
         DRAGON(5),
-        /** Premiere entree dans The Rift, par n'importe quel moyen. */
+        /** First entry into The Rift, by any means. */
         ENTRY(3),
-        /** Premiere mort dans The Rift, a la reapparition. */
+        /** First death in The Rift, on respawning. */
         DEATH(2),
-        /** Premiers pas dans l'abime, son domaine. */
+        /** First steps in the abyss, its domain. */
         ABYSS(2),
-        /** Premier retour chez soi. */
+        /** First return home. */
         RETURN(2),
-        /** Premiers pas dans la caverne du donjon de la foret petrifiee ; aucun indice (demande de Luc). */
+        /** First steps in the cavern of the petrified forest dungeon; no hint (asked by Luc). */
         DUNGEON_FOREST(3),
-        /** Premiere victoire sur chaque boss : a declencher par {@link #trigger} quand ils existeront (etape 6f). */
+        /** First victory over each boss: to be triggered through {@link #trigger} when they exist (step 6f). */
         BOSS_REEF(3),
         BOSS_FOREST(3),
         BOSS_CRYSTAL(3),
@@ -79,25 +79,28 @@ public final class RiftVoice {
             return name().toLowerCase(Locale.ROOT);
         }
 
-        /** Duree de protection : la scene la plus longue possible, un peu plus (ticks). */
+        /** Length of protection: the longest possible scene, a little more (ticks). */
         private int ticks() {
             return 90 + 140 * lines;
         }
     }
 
-    /** Fermeture de l'oeil chez le client (30 ticks), et une seconde pour se remettre. */
+    /** Closing of the eye on the client (30 ticks), and a second to recover. */
     private static final int SKIP_TICKS = 50;
-    /** Silence avant la voix (ticks). */
+    /** Silence before the voice (ticks). */
     private static final int DELAY_TICKS = 100;
     private static final byte WAITING = 1;
     private static final byte HEARD = 2;
 
-    /** Le client a eu le temps de se figer (ticks) ; ensuite, un joueur qui bouge d'un bloc est de nouveau libre. */
+    /** The client has had time to freeze (ticks); after that, a player who moves by a block is free again. */
     private static final int SETTLE_TICKS = 60;
-    /** Scene partie au sol : apres ce delai, un joueur encore en l'air a saute dans le vide et le client le tient (ticks). */
+    /**
+     * Scene started on the ground: after this delay, a player still in the air has jumped into the void and the client is
+     * holding them (ticks).
+     */
     private static final int LEAP_TICKS = 30;
 
-    /** Joueur tenu en l'air : {@code settled}, moment ou {@code at} devient sa place definitive. */
+    /** Player held in the air: {@code settled}, moment when {@code at} becomes their final place. */
     private record Held(int settled, Vec3 at) {
     }
 
@@ -106,20 +109,23 @@ public final class RiftVoice {
 
     private static final Map<UUID, Planned> PLANNED = new HashMap<>();
 
-    /** Fin de la scene en cours de chaque joueur (ticks du serveur). */
+    /** End of each player's current scene (server ticks). */
     private static final Map<UUID, Integer> LISTENING = new HashMap<>();
-    /** Joueurs pris en l'air : aucun degat de chute jusqu'a ce qu'ils touchent le sol, meme apres la scene. */
+    /** Players caught in the air: no fall damage until they touch the ground, even after the scene. */
     private static final Set<UUID> AIRBORNE = new HashSet<>();
-    /** Joueurs qui ont le droit de vol passager {@link #HOLD}. */
+    /** Players who have the temporary right to fly {@link #HOLD}. */
     private static final Map<UUID, Held> HELD = new HashMap<>();
-    /** Joueurs au sol au depart de la scene, et moment ou verifier qu'ils n'ont pas saute dans le vide entre-temps. */
+    /**
+     * Players on the ground when the scene started, and moment to check that they have not jumped into the void in the
+     * meantime.
+     */
     private static final Map<UUID, Integer> LEAPING = new HashMap<>();
-    /** Joueurs figes : ni grappin, ni planeur, ni perle, ni chorus, ni souffle (demande de Luc, 27 decembre 2026), jusqu'a la fin de la scene chez leur client. */
+    /** Frozen players: no grapple, glider, pearl, chorus or wind charge (asked by Luc, 27 December 2026), until the end of the scene on their client. */
     private static final Set<UUID> FROZEN = new HashSet<>();
-    /** Joueurs dont la scene a coupe le vol au grappin ou au planeur : ils retombent en douceur le temps de le rouvrir (ticks). */
+    /** Players whose grapple or glider flight was cut by the scene: they come down gently, time to open it again (ticks). */
     private static final Set<UUID> CUT = new HashSet<>();
     private static final int SOFT_TICKS = 100;
-    /** Le client tient le joueur en l'air : sans ce droit de vol, le serveur l'expulserait. */
+    /** The client holds the player in the air: without this right to fly, the server would kick them. */
     static final ResourceLocation HOLD = TheRift.id("voice_hold");
 
     private RiftVoice() {
@@ -148,7 +154,7 @@ public final class RiftVoice {
                 event.setKnockbackVelocity(Vec3.ZERO);
             }
         });
-        // son client a oublie la scene : rien ne la finirait
+        // their client has forgotten the scene: nothing would end it
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
             FROZEN.remove(event.getEntity().getUUID());
             CUT.remove(event.getEntity().getUUID());
@@ -164,7 +170,7 @@ public final class RiftVoice {
         });
     }
 
-    /** Un grand moment vient d'arriver a ce joueur : la voix en parlera des que possible, une seule fois. */
+    /** A great moment has just happened to this player: the voice will speak of it as soon as possible, only once. */
     public static void trigger(ServerPlayer player, Scene scene) {
         if (state(player, scene) == 0) {
             mark(player, scene, WAITING);
@@ -177,13 +183,13 @@ public final class RiftVoice {
         }
     }
 
-    /** Ce joueur a vecu ce moment, scene entendue ou encore en attente. */
+    /** This player has lived this moment, scene heard or still pending. */
     public static boolean known(ServerPlayer player, Scene scene) {
         return state(player, scene) != 0;
     }
 
     private static byte state(ServerPlayer player, Scene scene) {
-        // Ancienne donnee, d'avant les autres scenes.
+        // Old data, from before the other scenes.
         if (scene == Scene.DRAGON) {
             return player.getData(RiftTravel.VOICE_HEARD.get()) ? HEARD : 0;
         }
@@ -200,7 +206,7 @@ public final class RiftVoice {
         player.setData(RiftTravel.VOICE_SCENES.get(), scenes);
     }
 
-    /** Oublie toutes les scenes entendues ou en attente (debug). */
+    /** Forgets all the scenes heard or pending (debug). */
     public static void forget(ServerPlayer player) {
         player.removeData(RiftTravel.VOICE_HEARD.get());
         player.removeData(RiftTravel.VOICE_SCENES.get());
@@ -208,7 +214,7 @@ public final class RiftVoice {
         PLANNED.remove(player.getUUID());
     }
 
-    /** Premiere scene a jouer maintenant pour ce joueur, ou null. */
+    /** First scene to play now for this player, or null. */
     @Nullable
     private static Scene next(ServerPlayer player) {
         final boolean inRift = RiftWorld.isRift(player.level());
@@ -217,7 +223,7 @@ public final class RiftVoice {
             if (state != HEARD && switch (scene) {
                 case DRAGON -> NaturalRifts.dragonDefeated(player.server);
                 case ENTRY -> inRift;
-                // pas pendant que le regard chasse le joueur
+                // not while the gaze is driving the player out
                 case ABYSS -> inRift && BiomeGaze.isOpen(player, fr.luc.therift.dimension.world.GiantIslands.Kind.ABYSS)
                         && player.level().getBiome(player.blockPosition()).is(RiftWorld.ABYSS);
                 case DEATH, DUNGEON_FOREST -> inRift && state == WAITING;
@@ -230,17 +236,20 @@ public final class RiftVoice {
         return null;
     }
 
-    /** L'oeil est en train de parler a ce joueur, ou il regarde une cinematique. */
+    /** The eye is speaking to this player, or they are watching a cutscene. */
     public static boolean listening(ServerPlayer player) {
         return LISTENING.containsKey(player.getUUID());
     }
 
-    /** Ce joueur est fige par une scene : aucun gadget ne le deplace (serveur ; chez le client, {@code SceneHold.active}). */
+    /** This player is frozen by a scene: no gadget moves them (server; on the client, {@code SceneHold.active}). */
     public static boolean frozen(Player player) {
         return FROZEN.contains(player.getUUID()) && player instanceof ServerPlayer;
     }
 
-    /** La scene est finie chez le client ({@code SceneOverPayload}) : tout remarche, meme si la protection dure encore un peu. */
+    /**
+     * The scene is over on the client ({@code SceneOverPayload}): everything works again, even if the protection lasts a
+     * little longer.
+     */
     public static void over(ServerPlayer player) {
         if (!FROZEN.contains(player.getUUID()) || Cinematic.next(player)) {
             return;
@@ -254,7 +263,7 @@ public final class RiftVoice {
         }
     }
 
-    /** Grappin decroche, planeur replie, objet en cours d'usage relache. */
+    /** Grapple unhooked, glider folded, item in use released. */
     private static void freeze(ServerPlayer player) {
         FROZEN.add(player.getUUID());
         if (RiftGrapple.pulled(player) || RiftGlider.gliding(player)) {
@@ -268,8 +277,8 @@ public final class RiftVoice {
     }
 
     /**
-     * Un generateur de creatures se tait tant que l'oeil parle a un joueur proche et que personne d'autre ne joue autour (demande de Luc,
-     * 26 decembre 2026) ; creatifs et spectateurs ne comptent pas.
+     * A creature spawner keeps quiet as long as the eye is speaking to a nearby player and nobody else is playing around (asked by Luc,
+     * 26 December 2026); creative players and spectators do not count.
      */
     public static boolean stopsSpawner(ServerLevel level, BlockPos pos, int range) {
         if (LISTENING.isEmpty()) {
@@ -289,12 +298,12 @@ public final class RiftVoice {
         return heard;
     }
 
-    /** Comme {@link #quiet}, des que le client a fini la scene : la protection peut durer encore. */
+    /** Like {@link #quiet}, as soon as the client has finished the scene: the protection may last longer. */
     public static boolean free(ServerPlayer player) {
         return !FROZEN.contains(player.getUUID()) && (player.isPassenger() || next(player) == null);
     }
 
-    /** Ni scene en cours, ni scene sur le point de partir (un joueur assis n'en entend pas avant de se lever). */
+    /** No scene in progress, and none about to start (a seated player hears none before standing up). */
     static boolean quiet(ServerPlayer player) {
         return !LISTENING.containsKey(player.getUUID()) && (player.isPassenger() || next(player) == null);
     }
@@ -329,7 +338,8 @@ public final class RiftVoice {
             }
             return true;
         });
-        // La scene du client finit avant la protection : des que le joueur repart, plus de vol creatif possible.
+        // The client's scene ends before the protection: as soon as the player moves off, no more creative flight
+        // possible.
         HELD.entrySet().removeIf(held -> {
             final ServerPlayer player = server.getPlayerList().getPlayer(held.getKey());
             if (player == null) {
@@ -361,7 +371,7 @@ public final class RiftVoice {
             if (planned == null ? now % 20 != 0 : now % 20 != 0 && now < planned.at()) {
                 continue;
             }
-            // Mort, en plein vortex ou deja en train d'ecouter : l'attente recommencera apres.
+            // Dead, in mid-vortex or already listening: the wait will start again afterwards.
             final boolean awake = player.isAlive() && !player.isSpectator() && !RiftTravel.justTravelled(player);
             final Scene scene = awake ? next(player) : null;
             if (scene == null) {
@@ -378,14 +388,15 @@ public final class RiftVoice {
     }
 
     /**
-     * En l'air ou aux commandes d'un vaisseau, etre fige serait dangereux : la voix attend, prete a partir des que le joueur
-     * touche le sol. L'attente ne repart pas de zero, sinon un joueur qui court en sautant ne l'entendrait jamais.
+     * In the air or at the controls of a ship, being frozen would be dangerous: the voice waits, ready to start as soon as
+     * the player touches the ground. The wait does not start from zero, otherwise a player running and jumping would never
+     * hear it.
      */
     private static boolean settled(ServerPlayer player) {
         return !player.isPassenger() && (player.onGround() || player.isInWater() || player.getAbilities().flying);
     }
 
-    /** Joue la scene tout de suite, sans la compter comme entendue. */
+    /** Plays the scene at once, without counting it as heard. */
     public static void speak(ServerPlayer player, Scene scene) {
         final boolean natural = DimensionConfig.naturalRifts();
         final List<String> lines = new ArrayList<>();
@@ -398,13 +409,17 @@ public final class RiftVoice {
         stage(player, scene.ticks());
     }
 
-    /** Le client fige ce joueur pour une scene, voix ou cinematique : protege, laisse par les monstres, et tenu s'il est en l'air. */
+    /**
+     * The client freezes this player for a scene, voice or cutscene: protected, left alone by monsters, and held if they are in
+     * the air.
+     */
     public static void stage(ServerPlayer player, int ticks) {
         Cinematic.drop(player);
         RiftTravel.protect(player, ticks);
         LISTENING.put(player.getUUID(), player.server.getTickCount() + ticks);
         freeze(player);
-        // La voix attend le sol, mais la commande de debug, ou un saut juste avant l'arrivee du paquet, peuvent la lancer en vol.
+        // The voice waits for the ground, but the debug command, or a jump just before the packet arrives, can start it
+        // in flight.
         AIRBORNE.add(player.getUUID());
         if (!player.onGround() && !player.isInWater()) {
             LEAPING.remove(player.getUUID());
@@ -416,7 +431,7 @@ public final class RiftVoice {
         }
     }
 
-    /** Le joueur passe la scene : elle se ferme chez lui ({@link #SKIP_TICKS}), puis protection, vol prete et recul des monstres s'arretent. */
+    /** The player skips the scene: it closes for them ({@link #SKIP_TICKS}), then protection, lent flight and the monsters' retreat stop. */
     public static void skip(ServerPlayer player) {
         Cinematic.drop(player);
         final int ticks = SKIP_TICKS + SceneView.leave(player), end = player.server.getTickCount() + ticks;

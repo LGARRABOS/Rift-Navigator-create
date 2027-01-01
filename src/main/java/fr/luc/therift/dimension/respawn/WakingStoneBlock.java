@@ -30,10 +30,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Un clic en fait le point de reapparition du joueur ({@link WakingStones}). Le blockstate ne dessine que le socle. */
+/** A click makes it the player's respawn point ({@link WakingStones}). The blockstate draws only the base. */
 public final class WakingStoneBlock extends BaseEntityBlock {
     public static final MapCodec<WakingStoneBlock> CODEC = simpleCodec(WakingStoneBlock::new);
-    /** Posee par le jeu : incassable, tout le monde doit pouvoir s'en servir. */
+    /** Placed by the game: unbreakable, everyone must be able to use it. */
     public static final BooleanProperty NATURAL = BooleanProperty.create("natural");
     private static final int LIGHT = 13;
     private static final VoxelShape SHAPE = Shapes.or(box(0, 0, 3, 16, 2, 13), box(3, 0, 0, 13, 2, 16), box(1, 2, 1, 15, 16, 15), box(4, 16, 4, 12, 20, 12));
@@ -97,7 +97,7 @@ public final class WakingStoneBlock extends BaseEntityBlock {
         return WakingArrival.find(level, pos).map(spot -> new ServerPlayer.RespawnPosAngle(spot.at(), spot.yaw()));
     }
 
-    // Eclaire seulement chez le joueur dont c'est la pierre : le serveur la voit toujours eteinte
+    // Lights up only for the player whose stone it is: the server always sees it unlit
 
     @Override
     public boolean hasDynamicLightEmission(BlockState state) {

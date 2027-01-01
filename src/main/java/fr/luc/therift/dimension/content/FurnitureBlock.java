@@ -16,7 +16,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Meuble oriente, tourne vers le joueur ; sa forme est donnee face au nord. */
+/** Oriented piece of furniture, turned towards the player; its shape is given facing north. */
 public class FurnitureBlock extends HorizontalDirectionalBlock {
     private final Map<Direction, VoxelShape> shapes;
 
@@ -26,7 +26,7 @@ public class FurnitureBlock extends HorizontalDirectionalBlock {
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
-    /** La forme donnee face au nord, tournee pour les quatre cotes. */
+    /** The shape given facing north, turned for all four sides. */
     static Map<Direction, VoxelShape> around(VoxelShape north) {
         final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
         VoxelShape shape = north;

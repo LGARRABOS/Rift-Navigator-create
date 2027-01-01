@@ -7,12 +7,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Serveur vers client : le joueur va traverser une faille (vaisseau qui saute, ou voyageur a pied). Le client
- * couvre le saut par le vortex ({@code client/RiftPassage}) au lieu de l'ecran de chargement.
- *
- * @param minMillis  duree minimale du vortex, en millisecondes (selon la distance)
- * @param otherLevel le joueur change de monde (le vortex attend le nouveau monde)
- * @param wreck      saut devie : le vortex vire au rouge, avec secousses et alarme
+ * Server to client: the player is about to cross a rift (jumping ship, or traveller on foot). The client covers the
+ * jump with the vortex ({@code client/RiftPassage}) instead of the loading screen.
+ * @param minMillis  minimum length of the vortex, in milliseconds (according to distance)
+ * @param otherLevel the player changes worlds (the vortex waits for the new world)
+ * @param wreck      diverted jump: the vortex turns red, with jolts and alarm
  */
 public record PassagePayload(int minMillis, boolean otherLevel, boolean wreck) implements CustomPacketPayload {
 

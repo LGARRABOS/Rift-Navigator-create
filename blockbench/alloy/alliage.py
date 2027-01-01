@@ -1,4 +1,4 @@
-"""Alliage de faille (lingot, pepite, plaque) et caisses de la colonie. Lance : python3 alliage.py <textures/block du mod>"""
+"""Rift alloy (ingot, nugget, sheet) and crates of the colony. Run: python3 alliage.py <textures/block of the mod>"""
 import sys
 from pathlib import Path
 from PIL import Image

@@ -18,9 +18,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Morceaux du donjon qui se deplacent sous les yeux du joueur : des blocs affiches font le trajet, les vrais blocs sont poses a l'arrivee. */
+/** Pieces of the dungeon that move before the player's eyes: display blocks make the journey, the real blocks are placed on arrival. */
 final class ReefMoves {
-    /** Bloc en route : milieu de son dessous et angle (degres) selon l'avancement, 0 a 1. */
+    /** Block on its way: middle of its underside and angle (degrees) according to progress, 0 to 1. */
     record Piece(BlockState state, DoubleFunction<Vec3> path, DoubleFunction<Float> yaw) {
         static Piece straight(BlockState state, Vec3 from, Vec3 to) {
             return new Piece(state, u -> from.lerp(to, u), u -> 0f);
@@ -59,7 +59,7 @@ final class ReefMoves {
         MOVING.clear();
     }
 
-    /** Le donjon est refait : plus rien ne bouge. */
+    /** The dungeon is rebuilt: nothing moves any more. */
     static void stop(ReefSite site) {
         MOVING.entrySet().removeIf(e -> {
             if (!e.getKey().startsWith(site.cx() + " " + site.cz() + " ")) {
@@ -74,7 +74,7 @@ final class ReefMoves {
         return u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
     }
 
-    /** @param during appele a chaque tick avec l'avancement adouci ; {@code end} pose les vrais blocs */
+    /** @param during called each tick with the smoothed progress; {@code end} places the real blocks */
     static void start(ServerLevel level, ReefSite site, String name, List<Piece> pieces, int ticks, @Nullable DoubleFunction<?> during, Runnable end) {
         final Move move = new Move(ticks, during, end);
         for (Piece piece : pieces) {
@@ -88,7 +88,7 @@ final class ReefMoves {
         MOVING.put(key(site, name), move);
     }
 
-    /** Bloc affiche, dont {@code at} est le milieu du dessous ; jamais sauvegarde (voir {@link ReefGates#register}). */
+    /** Display block, {@code at} being the middle of its underside; never saved (see {@link ReefGates#register}). */
     @Nullable
     static Entity show(ServerLevel level, BlockState state, Vec3 at, float scale, float yaw) {
         final Entity shown = EntityType.BLOCK_DISPLAY.create(level);

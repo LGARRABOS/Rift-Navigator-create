@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Echap maintenu passe la scene en cours au lieu d'ouvrir le menu. Annuler l'ouverture de l'ecran ne suffit pas : en solo, Minecraft coupe
- * quand meme les sons juste apres.
+ * Escape held skips the current scene instead of opening the menu. Cancelling the opening of the screen is not enough: in single player,
+ * Minecraft still cuts the sounds right after.
  */
 @Mixin(Minecraft.class)
 abstract class MinecraftPauseMixin {

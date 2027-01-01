@@ -1,4 +1,4 @@
-"""Generateurs pendant la voix : seul, a deux, second joueur en creatif, apres. usage : t57.py <cx> <cz>"""
+"""Spawners during the voice: alone, with two, second player in creative, after. usage: t57.py <cx> <cz>"""
 import re,sys,time
 sys.path[:0]=['C:/Users/garra/work/rift-standalone-outils']
 from t4lib import R

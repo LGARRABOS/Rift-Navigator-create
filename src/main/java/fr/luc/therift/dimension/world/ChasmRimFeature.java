@@ -13,12 +13,12 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Bord des gouffres de l'abime (plan : « ile percee de gouffres bordes de rouge ») : la mousse d'abime devient mousse
- * veinee sur une bande de 2 a 4 blocs autour de chaque chute (gouffre ou cote), et quelques vrilles pendent sous le
- * rebord la ou il surplombe. Une fois par troncon, sur ses 16 x 16 colonnes ; les voisines lues restent a 4 blocs.
+ * Edge of the abyss chasms (plan: "island pierced by chasms edged in red"): abyss moss becomes veined moss in a band 2
+ * to 4 blocks wide around each drop (chasm or coast), and a few tendrils hang under the edge where it overhangs. Once
+ * per chunk, on its 16 x 16 columns; the neighbours read stay within 4 blocks.
  */
 public final class ChasmRimFeature extends Feature<NoneFeatureConfiguration> {
-    /** Une colonne plus basse d'autant est une chute. */
+    /** A column lower by this much is a drop. */
     private static final int DROP = 12;
 
     public ChasmRimFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -43,7 +43,7 @@ public final class ChasmRimFeature extends Feature<NoneFeatureConfiguration> {
                 if (!level.getBlockState(pos.set(x, h - 1, z)).is(moss)) {
                     continue;
                 }
-                // largeur de la bande : 2 a 4, variable d'une colonne a l'autre (bruit simple sur la position)
+                // width of the band: 2 to 4, varying from one column to the next (simple noise on the position)
                 final int band = 2 + Math.floorMod((x * 73_856_093) ^ (z * 19_349_663) ^ (x / 3 * 83_492_791), 3);
                 int nearest = Integer.MAX_VALUE;
                 Direction toward = null;
@@ -65,7 +65,7 @@ public final class ChasmRimFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 level.setBlock(pos.set(x, h - 1, z), veined, Block.UPDATE_CLIENTS);
                 any = true;
-                // vrille sous un surplomb du rebord, cote chute
+                // tendril under an overhang of the edge, on the side of the drop
                 if (nearest == 1 && random.nextInt(5) == 0) {
                     final int vx = x + toward.getStepX(), vz = z + toward.getStepZ();
                     for (int y = h - 2; y > h - 12; y--) {

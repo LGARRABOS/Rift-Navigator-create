@@ -3,38 +3,38 @@ package fr.luc.therift.dimension.client;
 import net.minecraft.util.Mth;
 
 /**
- * La vitre qui casse, dans le style des failles ({@link RiftMesh}) : fissures par a-coups, morceaux du milieu qui tombent et laissent un trou
- * noir, puis eclats projetes. Autour de l'oeil du regard ({@link GazeClient}) et de celui de la voix ({@link RiftVoiceOverlay}), tout depend de
- * l'age de l'oeil : quand il se defait, les morceaux reviennent et la vitre se referme. Sert aussi au vortex d'un naufrage
- * ({@link RiftPassage}) et aux eclairs de tempete ({@link RiftStormClient}), qui donnent eux-memes l'etendue des fissures.
+ * The pane that shatters, in the style of the rifts ({@link RiftMesh}): cracks in jolts, middle pieces that fall and leave a black hole, then
+ * shards thrown out. Around the gaze's eye ({@link GazeClient}) and the voice's ({@link RiftVoiceOverlay}), everything depends on the age of
+ * the eye: when it comes apart, the pieces return and the pane closes. Also used for the vortex of a shipwreck ({@link RiftPassage}) and storm
+ * lightning ({@link RiftStormClient}), which give the extent of the cracks themselves.
  */
 class BrokenSky {
-    /** Pose un point de couleur ; x vers la droite, y vers le haut, l'oeil faisant 100 de large. */
+    /** Places a coloured point; x to the right, y up, the eye being 100 wide. */
     interface Painter {
         void point(float x, float y, int rgb, float alpha);
     }
 
     private static final int SECTORS = 19;
-    /** Rayon des anneaux, en tailles d'oeil ; le trou s'arrete au deuxieme. */
+    /** Radius of the rings, in eye sizes; the hole stops at the second. */
     private static final float[] RINGS = {0, 0.6f, 1.16f, 1.6f, 2.1f, 2.7f};
     private static final int HOLE = 2;
-    /** Moments ou les fissures avancent d'un coup, et de combien. */
+    /** Moments when the cracks jump forward, and by how much. */
     private static final float[] JOLTS = {0, 9, 21, GazeClient.WIDE - 1}, STEPS = {0.75f, 0.75f, 0.6f, 1.1f};
     private static final int RIM = 0xFFF0FF, HOT = 0xE79BFF, VOID = 0x0A0412, SKY = 0x7A55A8;
 
     private final Painter painter;
     private final float age, time, spread;
-    /** Force de tout le dessin, couleur de la lueur des fissures et des morceaux detaches. */
+    /** Strength of the whole drawing, colour of the glow of the cracks and detached pieces. */
     float strength = 1;
     int hot = HOT, pane = SKY;
-    /** Trou noir derriere les morceaux tombes ; faux : on voit ce qu'il y a derriere la vitre. */
+    /** Black hole behind the fallen pieces; false: what is behind the pane shows through. */
     boolean hollow = true;
 
     BrokenSky(Painter painter, float age, float time) {
         this(painter, age, time, spread(age));
     }
 
-    /** @param spread rayon atteint par les fissures, en tailles d'oeil */
+    /** @param spread radius reached by the cracks, in eye sizes */
     BrokenSky(Painter painter, float age, float time, float spread) {
         this.painter = painter;
         this.age = age;
@@ -50,7 +50,7 @@ class BrokenSky {
         return reached;
     }
 
-    /** Trou et vitre fissuree, derriere l'oeil. */
+    /** Hole and cracked pane, behind the eye. */
     void behind() {
         for (int j = 0; j < SECTORS; j++) {
             for (int k = 0; k < HOLE; k++) {
@@ -61,7 +61,7 @@ class BrokenSky {
                         quad(c, VOID, 0.9f * gone, 0.9f * gone);
                     }
                     if (hollow && k == HOLE - 1) {
-                        // lueur sur la cassure
+                        // glow on the break
                         final float[] a = mid(c[3], c[0], 0.3f), b = mid(c[2], c[1], 0.3f);
                         quad(new float[][]{c[3], c[2], b, a}, hot, 0.45f * gone, 0);
                     }
@@ -80,7 +80,7 @@ class BrokenSky {
                     quad(c, RIM, alpha, alpha);
                     reflection(c, tone, 0.12f * shown);
                 }
-                // une fissure disparait seulement si les deux morceaux qu'elle separe sont tombes
+                // a crack disappears only if both pieces it separates have fallen
                 final float side = 1 - Math.min(gap(j, k), gap(j - 1, k)), arc = k == 0 ? 0 : 1 - Math.min(gap(j, k), gap(j, k - 1));
                 seam(c[0], c[3], shown * side);
                 if (k > 0) {
@@ -90,7 +90,7 @@ class BrokenSky {
         }
     }
 
-    /** Morceaux detaches, devant l'oeil. */
+    /** Detached pieces, in front of the eye. */
     void front() {
         for (int j = 0; j < SECTORS; j++) {
             for (int k = 0; k < RINGS.length - 1; k++) {
@@ -120,12 +120,12 @@ class BrokenSky {
         }
     }
 
-    /** Un morceau detache reste-t-il a flotter (sinon il s'efface en chemin) ? */
+    /** Does a detached piece keep floating (otherwise it fades on the way)? */
     boolean floats(int j, int k) {
         return k >= HOLE || RiftSky.hash(j * 7 + k, 72) < 0.35f;
     }
 
-    /** Position (x, y) et taille d'un morceau parti de {@code cx}, {@code cy}, a la fraction {@code u} de son chemin. */
+    /** Position (x, y) and size of a piece that left {@code cx}, {@code cy}, at fraction {@code u} of its path. */
     float[] place(int j, int k, float u, float cx, float cy) {
         final float angle = (float) Mth.atan2(cy / 28, cx / 50), far = (k < HOLE ? 1.35f : 1.25f + 0.2f * k) + 0.45f * RiftSky.hash(j * 7 + k, 73);
         return new float[]{Mth.lerp(u, cx, 50 * far * Mth.cos(angle)),
@@ -143,12 +143,12 @@ class BrokenSky {
         return new float[]{50 * r * Mth.cos(angle), 2 + tall(r) * Mth.sin(angle)};
     }
 
-    /** Quatre coins : deux vers le centre, deux vers l'exterieur. */
+    /** Four corners: two towards the centre, two outwards. */
     private static float[][] cell(int j, int k) {
         return new float[][]{node(j, k), node(j + 1, k), node(j + 1, k + 1), node(j, k + 1)};
     }
 
-    /** Chemin parcouru par un morceau : 0 en place, 1 flottant. */
+    /** Path covered by a piece: 0 in place, 1 floating. */
     float away(int j, int k) {
         final float chance = RiftSky.hash(j * 7 + k, 77);
         if (k < HOLE) {
@@ -184,7 +184,7 @@ class BrokenSky {
         quad(new float[][]{{p[0] + nx, p[1] + ny}, {p[0] - nx, p[1] - ny}, {q[0] - nx, q[1] - ny}, {q[0] + nx, q[1] + ny}}, rgb, a0, a1);
     }
 
-    /** Bande claire en travers d'un morceau. */
+    /** Light band across a piece. */
     private void reflection(float[][] c, float tone, float alpha) {
         final float u = 0.15f + 0.45f * tone, v = u + 0.2f;
         quad(new float[][]{mid(c[0], c[1], u), mid(c[0], c[1], v), mid(c[3], c[2], v), mid(c[3], c[2], u)}, RIM, alpha, alpha);

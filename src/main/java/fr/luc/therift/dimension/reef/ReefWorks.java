@@ -42,19 +42,19 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
- * Mecanique du donjon des recifs : quatre grandes vannes vident le lac etage par etage, chaque etage ouvre une aile, le fond ouvre
- * l'arene. L'etat est dans {@link ReefData}, les blocs sont remis d'accord avec lui par {@link #refresh}. L'eau est posee sans
- * reveiller ses voisines ({@link #QUIET}) : le lac ne coule nulle part.
+ * Mechanics of the reef dungeon: four great valves empty the lake level by level, each level opens a wing, the bottom opens the
+ * arena. The state is in {@link ReefData}, the blocks are brought back in line with it by {@link #refresh}. The water is placed
+ * without waking its neighbours ({@link #QUIET}): the lake flows nowhere.
  */
 public final class ReefWorks {
     static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-    /** Ticks entre deux couches d'eau ; quarts de tour pour fermer une grande vanne. */
+    /** Ticks between two layers of water; quarter turns to close a great valve. */
     private static final int LAYER_TICKS = 10, GREAT_TURNS = 4, ACTIVE = 170, REFRESH_TICKS = 40;
     private static final long SHELL_TICKS = 72000;
-    /** Bassins que monte chaque vanne de l'ecluse ; un bassin plein se vide. Toute mosaique a une seule suite de tours. */
+    /** Basins raised by each valve of the lock; a full basin empties. Every mosaic has a single sequence of turns. */
     private static final int[] BASIN_MASKS = {3, 6, 7};
 
-    /** Tours qu'il faut, en tout, pour remplir les bassins vides comme la mosaique. */
+    /** Turns needed, in all, to fill the empty basins like the mosaic. */
     static int basinTurns(int[] goal) {
         for (int n = 0; n < 64; n++) {
             final int[] turns = {n & 3, n >> 2 & 3, n >> 4 & 3}, level = new int[3];
@@ -69,9 +69,9 @@ public final class ReefWorks {
         }
         return 0;
     }
-    /** Allee seche sous l'eau revenue : du bas de l'escalier au temple, et a la porte de l'arene. */
+    /** Dry walkway under the returned water: from the foot of the staircase to the temple, and to the arena door. */
     private static final double[][] WALK = {{52, 0, 20, 0}, {40, 0, 38, 19}, {38, 19, 30, 30}, {30, 30, 38, 38}};
-    /** Tours deja donnes a une grande vanne. */
+    /** Turns already given to a great valve. */
     private static final Map<ReefSite, int[]> TURNS = new HashMap<>();
 
     private ReefWorks() {
@@ -138,7 +138,7 @@ public final class ReefWorks {
         }
     }
 
-    // --- Le lac ---
+    // --- The lake ---
 
     static int valves(ReefData.State state) {
         return Integer.bitCount(state.valves);
@@ -148,7 +148,7 @@ public final class ReefWorks {
         return state.defeated ? ReefDungeon.WATER[3] : ReefDungeon.WATER[valves(state)];
     }
 
-    /** Le lac monte ou descend encore. */
+    /** The lake is still rising or falling. */
     static boolean flowing(ReefData.State state) {
         return goal(state) != state.water;
     }
@@ -164,7 +164,7 @@ public final class ReefWorks {
         return true;
     }
 
-    /** Une couche d'eau en moins, ou en plus. */
+    /** One layer of water less, or more. */
     private static void flow(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
         final int goal = goal(state);
         if (goal == state.water && !fading(plan, state) || ReefScene.holds(site, ReefScene.WATER) || !loaded(level, site, ReefDungeon.R)) {
@@ -228,20 +228,20 @@ public final class ReefWorks {
         settle(level, site, new BlockPos(-r, y - 1, -r), new BlockPos(r, y + 1, r));
     }
 
-    /** L'eau posee la ne coulera pas. */
+    /** Water placed there will not flow. */
     static void settle(ServerLevel level, ReefSite site, BlockPos a, BlockPos b) {
         level.getFluidTicks().clearArea(BoundingBox.fromCorners(site.toWorld(a), site.toWorld(b)));
     }
 
-    /** Chute encore alimentee : celle du colosse tarit avec la quatrieme. */
+    /** Waterfall still fed: that of the colossus dries up with the fourth. */
     private static boolean running(ReefData.State state, int fall) {
         return !state.defeated && (fall < 4 ? fall >= valves(state) : valves(state) < 4);
     }
 
-    /** Une chute se retire de {@link #RETREAT} blocs par couche d'eau ; ses bords partent {@link #NARROW} blocs plus tot par bloc de largeur. */
+    /** A waterfall recedes by {@link #RETREAT} blocks per layer of water; its edges go {@link #NARROW} blocks earlier per block of width. */
     private static final int RETREAT = 7, NARROW = 9;
 
-    /** De combien de blocs ce filet est en retard sur le premier parti : le milieu du rideau tarit le dernier. */
+    /** How many blocks this trickle lags behind the first one gone: the middle of the curtain dries up last. */
     private static int delay(ReefPlan plan, int fall, BlockPos p) {
         final List<BlockPos> all = plan.falls.get(fall);
         double x = 0, z = 0, far = 0;
@@ -255,7 +255,7 @@ public final class ReefWorks {
         return (int) (NARROW * (far - Math.hypot(p.getX() - x, p.getZ() - z)));
     }
 
-    /** Bloc le plus haut ou ce filet coule encore. */
+    /** Highest block where this trickle still flows. */
     private static int top(ReefPlan plan, ReefData.State state, int fall, BlockPos p) {
         return state.fade[fall] == 0 ? p.getY() : p.getY() - Math.max(0, state.fade[fall] - delay(plan, fall, p));
     }
@@ -273,7 +273,9 @@ public final class ReefWorks {
         return false;
     }
 
-    /** Referme d'un cran les chutes dont la vanne est fermee : le rideau se resserre, et son haut tombe vers le lac. */
+    /**
+     * Shuts by one notch the waterfalls whose valve is closed: the curtain narrows, and its top falls towards the lake.
+     */
     private static void fade(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
         for (int i = 0; i < 5; i++) {
             if (running(state, i) || dried(plan, state, i)) {
@@ -294,7 +296,7 @@ public final class ReefWorks {
         }
     }
 
-    /** Remet chaque chute comme elle doit etre : pleine jusqu'au lac, ou retiree. Repare aussi les mondes ou elles pendaient dans le vide. */
+    /** Puts each waterfall back as it should be: full down to the lake, or receded. Also repairs the worlds where they hung in the void. */
     private static void falls(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
         if (!loaded(level, site, ReefDungeon.R)) {
             return;
@@ -328,8 +330,8 @@ public final class ReefWorks {
     }
 
     /**
-     * Bloc d'une chute qui coule encore ici : l'eau de Minecraft ne doit pas le recalculer. Rien ne coule au-dessus du haut d'une chute,
-     * donc Minecraft la rabotait par le haut et {@link #refresh} la remettait 2 s apres : elle sautait d'un bloc sans fin.
+     * Block of a waterfall still flowing here: Minecraft's water must not recompute it. Nothing flows above the top of a waterfall, so
+     * Minecraft shaved it from the top and {@link #refresh} put it back 2 s later: it jumped by a block endlessly.
      */
     public static boolean holds(net.minecraft.world.level.Level world, BlockPos pos) {
         if (!(world instanceof ServerLevel level) || !RiftWorld.isRift(level)) {
@@ -351,7 +353,7 @@ public final class ReefWorks {
         return pos.getY() > state.water && pos.getY() <= top(plan, state, fall.which(), fall.top());
     }
 
-    /** Donjons batis avant le 30 decembre 2026 : les vannes des bassins entraient dans le sol, et une colonne cachait la derniere. */
+    /** Dungeons built before 30 December 2026: the basin valves went into the floor, and a column hid the last one. */
     private static void raiseValves(ServerLevel level, ReefSite site, ReefPlan plan) {
         for (BlockPos p : plan.basinValves) {
             final BlockPos pos = site.toWorld(p), low = pos.below(), wall = site.toWorld(p.east());
@@ -382,13 +384,13 @@ public final class ReefWorks {
         }
     }
 
-    // --- Le passage a sec, apres la victoire ---
+    // --- The dry passage, after the victory ---
 
-    /** Case du lac une fois l'eau revenue : 0, eau ; 1, air ; 2, verre. */
+    /** Cell of the lake once the water is back: 0, water; 1, air; 2, glass. */
     static int kind(int x, int y, int z) {
         final double r = Math.hypot(x, z);
         if (r <= ReefDungeon.HALL - 1.6 && y <= 56) {
-            return 1; // rez-de-chaussee du temple
+            return 1; // ground floor of the temple
         }
         double near = 99;
         for (double[] s : WALK) {
@@ -405,7 +407,7 @@ public final class ReefWorks {
         return ReefDungeonContent.GLASS.get().defaultBlockState();
     }
 
-    /** Passage de verre au sec, seulement apres la victoire ; avant, le lac ne remonte que par une repetition de debogage et ne doit rien laisser. */
+    /** Dry glass passage, only after the victory; before, the lake only rises again through a debug rehearsal and must leave nothing behind. */
     private static void walkway(ServerLevel level, ReefSite site, ReefPlan plan, boolean built) {
         for (int x = -ReefDungeon.R; x <= ReefDungeon.R; x++) {
             for (int z = -ReefDungeon.R; z <= ReefDungeon.R; z++) {
@@ -427,10 +429,10 @@ public final class ReefWorks {
         return plan.code(p) == ReefPlan.LAKE && p.getY() > ReefDungeon.FLOOR && p.getY() <= ReefDungeon.WATER[3] && kind(p.getX(), p.getY(), p.getZ()) == 2;
     }
 
-    // --- Portes et blocs qui suivent l'etat ---
+    // --- Doors and blocks that follow the state ---
 
     private static boolean isOpen(ReefSite site, ReefData.State s, String gate) {
-        // une cinematique va la montrer : elle s'ouvre sous la camera
+        // a cutscene is going to show it: it opens under the camera
         if (ReefScene.holds(site, gate)) {
             return false;
         }
@@ -462,12 +464,12 @@ public final class ReefWorks {
         };
     }
 
-    /** L'aile est accessible : le lac est descendu sous sa corniche. Les jardins (0) le sont depuis le debut. */
+    /** The wing is accessible: the lake has dropped below its ledge. The gardens (0) are from the start. */
     static boolean isWingOpen(ReefData.State s, int wing) {
         return wing <= 0 || s.defeated || s.water <= ReefDungeon.WATER[wing];
     }
 
-    /** Lumiere sans source devant la grande porte du fond, tres sombre alors que la salle derriere est claire ; retiree avant que l'eau revienne. */
+    /** Sourceless light in front of the great back door, very dark while the room behind is bright; removed before the water returns. */
     private static void lamps(ServerLevel level, ReefSite site, ReefData.State s) {
         final int y = ReefDungeon.FLOOR + 9;
         final boolean on = goal(s) < y;
@@ -482,7 +484,7 @@ public final class ReefWorks {
         }
     }
 
-    /** Remet portes, rideaux, roues, puits, sceaux et coquillages d'accord avec l'avancement. */
+    /** Brings doors, curtains, wheels, shafts, seals and shells back in line with the progress. */
     public static void refresh(ServerLevel level, ReefSite site) {
         final ReefPlan plan = ReefDungeon.plan(site);
         final ReefData.State s = ReefData.get(level).of(site);
@@ -491,7 +493,7 @@ public final class ReefWorks {
         raiseValves(level, site, plan);
         lamps(level, site, s);
         if (s.water <= ReefDungeon.FLOOR || s.defeated) {
-            // la salle du gong n'a de lampes que derriere lui : lumiere sans source, devant le gong et au-dessus de la dalle
+            // the gong room has lamps only behind it: sourceless light, in front of the gong and above the slab
             for (BlockPos p : List.of(ReefDungeon.gong().offset(4, 1, 0), new BlockPos(3, ReefDungeon.FLOOR + 5, 0), new BlockPos(0, ReefDungeon.FLOOR + 5, -6))) {
                 final BlockPos pos = site.toWorld(p);
                 if (level.isLoaded(pos) && level.getBlockState(pos).isAir()) {
@@ -525,7 +527,7 @@ public final class ReefWorks {
                 property(level, site.toWorld(plan.seals[i]), ReefDungeonContent.BELL.get(), ReefDungeonContent.BellBlock.READY, (s.seals >> i & 1) == 0);
             }
         }
-        // tous les coquillages se rouvrent ensemble, quelques jours apres le premier ramasse
+        // all the shells open again together, a few days after the first one picked up
         if (s.shellsAt != 0 && level.getGameTime() >= s.shellsAt && !plan.shells.isEmpty() && level.isLoaded(site.toWorld(plan.shells.getFirst()))) {
             s.shellsAt = 0;
             plan.shells.forEach(p -> property(level, site.toWorld(p), ReefDungeonContent.SHELL.get(), ReefDungeonContent.ShellBlock.OPEN, true));
@@ -546,22 +548,22 @@ public final class ReefWorks {
         }
     }
 
-    /** A deux cases ou moins d'une porte : tout bloc pose la serait efface, ou generait le passage. */
+    /** Within two cells of a door: any block placed there would be erased, or would block the passage. */
     public static boolean nearGate(ReefSite site, BlockPos local) {
         return ReefDungeon.plan(site).gates.values().stream().flatMap(List::stream).anyMatch(p -> local.getX() >= p.getX() - 2 && local.getX() <= p.getX() + 2
                 && local.getY() >= p.getY() - 2 && local.getY() <= p.getY() + 2 && local.getZ() >= p.getZ() - 2 && local.getZ() <= p.getZ() + 2);
     }
 
-    /** @param held seulement preparee, encore immobile : une scene la montrera bientot, et le client dessine deja ce qu'elle cache */
+    /** @param held only prepared, still motionless: a scene will show it soon, and the client already draws what it hides */
     static boolean raise(ServerLevel level, ReefSite site, String name, boolean held) {
         final List<BlockPos> shut = ReefDungeon.plan(site).gate(name).stream().map(site::toWorld).toList();
-        // fermee en entier ; deja entamee avant un redemarrage, elle s'ouvre sans facon
+        // fully closed; if already partly open before a restart, it opens without ceremony
         return ReefGates.slides(name) && !ReefGates.moving(site, name) && !shut.isEmpty() && shut.stream().allMatch(level::isLoaded)
                 && shut.stream().allMatch(p -> !level.getBlockState(p).is(Blocks.BARRIER) && !level.getBlockState(p).getCollisionShape(level, p).isEmpty())
                 && ReefGates.open(level, site, name, shut, held);
     }
 
-    /** Ouvre ou ferme une porte selon l'etat ; vrai si un bloc a change. */
+    /** Opens or closes a door according to the state; true if a block changed. */
     static boolean gate(ServerLevel level, ReefSite site, String name) {
         final ReefPlan plan = ReefDungeon.plan(site);
         final ReefData.State s = ReefData.get(level).of(site);
@@ -569,7 +571,7 @@ public final class ReefWorks {
         final BlockState grille = ReefDungeonContent.GRILLE.get().defaultBlockState();
         if (name.equals(ReefDungeon.DIVE) && !open && (!level.isLoaded(site.toWorld(plan.diveValves.getFirst()))
                 || !level.getBlockState(site.toWorld(plan.diveValves.getFirst())).is(ReefDungeonContent.VALVE.get()))) {
-            return false; // donjon bati avant cette epreuve : la salle reste ouverte
+            return false; // dungeon built before this trial: the room stays open
         }
         if (ReefGates.moving(site, name)) {
             if (open) {
@@ -592,7 +594,7 @@ public final class ReefWorks {
                 return false;
             }
             BlockState wanted = open ? Blocks.AIR.defaultBlockState() : plan.code(p) <= ReefPlan.LAKE ? grille : site.orient(plan.state(plan.code(p)));
-            // l'eau est revenue : la grande porte ne garde que son allee
+            // the water is back: the great door keeps only its walkway
             if (open && name.equals(ReefDungeon.BOTTOM) && s.defeated && kind(p.getX(), p.getY(), p.getZ()) != 1) {
                 wanted = glass();
             }
@@ -601,7 +603,7 @@ public final class ReefWorks {
             }
             final BlockState old = level.getBlockState(pos);
             if (old != wanted && old.is(wanted.getBlock()) && old.is(ReefDungeonContent.SLUICE.get())) {
-                level.setBlock(pos, wanted, QUIET); // monde d'avant : place des coquilles
+                level.setBlock(pos, wanted, QUIET); // world from before: place of the shells
             }
             if (!old.is(wanted.getBlock()) && !(wanted.isAir() && old.getCollisionShape(level, pos).isEmpty())) {
                 if (wanted.isAir() && level.random.nextInt(4) == 0) {
@@ -618,15 +620,15 @@ public final class ReefWorks {
         return changed;
     }
 
-    /** Blocs d'eau du conduit de l'ecluse, du sol de la salle a celui du temple de la source. */
+    /** Water blocks of the lock conduit, from the floor of the room to that of the temple of the spring. */
     static final int LIFT = 15;
 
-    /** L'ecluse des jardins est ouverte : son enigme, ou n'importe quel progres d'avant elle (anciens mondes). */
+    /** The lock of the gardens is open: its puzzle, or any progress from before it (old worlds). */
     static boolean isSourceOpen(ReefData.State s) {
         return s.well && s.lift >= LIFT || (s.lessons & 1) != 0 || (s.valves & 1) != 0 || s.defeated;
     }
 
-    /** Bassins et conduit a la hauteur voulue. */
+    /** Basins and conduit at the wanted height. */
     private static void well(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
         if (plan.well.isEmpty() || !level.isLoaded(site.toWorld(plan.well.getFirst())) || !level.isLoaded(site.toWorld(plan.basins.getFirst().getFirst()))) {
             return;
@@ -636,7 +638,7 @@ public final class ReefWorks {
         }
         final int floor = plan.well.getFirst().getY();
         for (BlockPos p : plan.well) {
-            // tant qu'elle monte, l'eau tombe du haut du conduit par deux filets, contre le mur du fond
+            // while it rises, the water falls from the top of the conduit in two trickles, against the back wall
             final boolean pours = s.well && s.lift < LIFT && p.getY() - floor >= s.lift && p.getZ() == plan.well.getLast().getZ() && Math.abs(p.getX() - ReefDungeon.GARDEN) == 1;
             if (pours) {
                 final BlockPos pos = site.toWorld(p);
@@ -654,7 +656,7 @@ public final class ReefWorks {
                 soak(level, site.toWorld(p), p.getY() - floor < (s.well ? plan.basinGoal[i] : s.basins[i]));
             }
         }
-        // rien ne coule par la porte du conduit
+        // nothing flows through the conduit door
         final BlockPos a = plan.well.getFirst(), b = plan.well.getLast();
         for (int x = a.getX() - 1; x <= b.getX() + 1; x++) {
             for (int z = a.getZ() + 1; z <= a.getZ() + 14; z++) {
@@ -668,7 +670,7 @@ public final class ReefWorks {
         settle(level, site, a.offset(-10, -1, -4), new BlockPos(b.getX() + 10, b.getY() + 1, -60));
     }
 
-    /** L'eau monte d'un bloc a la fois une fois les trois bassins regles ; en haut, la grille du temple s'ouvre. */
+    /** The water rises one block at a time once the three basins are set; at the top, the temple grate opens. */
     private static void lift(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
         if (!s.well || s.lift >= LIFT || !level.isLoaded(site.toWorld(plan.well.getFirst()))) {
             return;
@@ -682,7 +684,7 @@ public final class ReefWorks {
         }
     }
 
-    /** L'eau du conduit porte le joueur jusqu'en haut ; s'accroupir laisse redescendre. */
+    /** The water of the conduit carries the player to the top; sneaking lets them go back down. */
     private static void carry(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
         final int[] t = ReefDungeon.LIFT;
         if (ReefTemple.isBuilt(level, site, plan)) {
@@ -711,7 +713,7 @@ public final class ReefWorks {
         }
     }
 
-    // --- Le courant des rideaux ---
+    // --- The current of the curtains ---
 
     private static void current(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State state) {
         if (state.curtains == 0) {
@@ -729,7 +731,7 @@ public final class ReefWorks {
                 final BlockPos a = plan.curtains.get(i).getFirst(), b = plan.curtains.get(i).getLast();
                 final double off = at.z - a.getZ() - 0.5;
                 if (Math.abs(off) < 0.9 && at.x > Math.min(a.getX(), b.getX()) - 0.8 && at.x < Math.max(a.getX(), b.getX()) + 0.8 && at.y > a.getY() - 1 && at.y < b.getY() + 1) {
-                    // les ailes s'eloignent du lac vers +z : on est repousse du cote d'ou l'on vient
+                    // the wings go away from the lake towards +z: one is pushed back to where one came from
                     final Vec3 out = site.point(0, 0, off > 0 ? 1 : -1).subtract(site.point(0, 0, 0)).scale(0.6);
                     player.setDeltaMovement(out.x, 0.12, out.z);
                     player.hurtMarked = true;
@@ -738,7 +740,7 @@ public final class ReefWorks {
         }
     }
 
-    // --- Creatures du plan ---
+    // --- Creatures of the plan ---
 
     @org.jetbrains.annotations.Nullable
     static Entity spawn(ServerLevel level, ResourceLocation type, BlockPos pos) {
@@ -755,7 +757,7 @@ public final class ReefWorks {
         return entity;
     }
 
-    /** Remplit ou vide une case ; les vannes et les cloches restent, noyees. Rien d'autre n'est touche. */
+    /** Fills or empties a cell; valves and bells stay, drowned. Nothing else is touched. */
     static void soak(ServerLevel level, BlockPos pos, boolean fill) {
         final BlockState old = level.getBlockState(pos);
         if (old.hasProperty(ReefDungeonContent.WET)) {
@@ -765,7 +767,7 @@ public final class ReefWorks {
         }
     }
 
-    /** Nappe d'eau qui n'a pas encore atteint le haut de sa couche : {@code step} quarts de bloc. */
+    /** Sheet of water that has not yet reached the top of its layer: {@code step} quarter blocks. */
     static void film(ServerLevel level, BlockPos pos, int step) {
         final BlockState old = level.getBlockState(pos), wanted = ReefDungeon.water().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 8 - 2 * step);
         if (old != wanted && (old.isAir() || old.is(wanted.getBlock()))) {
@@ -773,7 +775,7 @@ public final class ReefWorks {
         }
     }
 
-    // --- Clics ---
+    // --- Clicks ---
 
     static void stop(PlayerInteractEvent.RightClickBlock event) {
         event.setCanceled(true);
@@ -784,7 +786,7 @@ public final class ReefWorks {
         level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch);
     }
 
-    /** Tourne la vanne d'un cran, avec son bruit. */
+    /** Turns the valve by a notch, with its noise. */
     static void turn(ServerLevel level, BlockPos pos) {
         final BlockState state = level.getBlockState(pos);
         if (state.is(ReefDungeonContent.VALVE.get())) {
@@ -795,7 +797,7 @@ public final class ReefWorks {
         level.sendParticles(ParticleContent.RIFT_DROP.get(), at.x, at.y, at.z, 12, 0.4, 0.4, 0.4, 0.1);
     }
 
-    /** Pieces des enigmes a manipuler : statues, plateaux et paniers, jarres, engrenages. */
+    /** Puzzle pieces to handle: statues, platforms and baskets, jars, gears. */
     private static boolean isPiece(BlockState block) {
         return block.is(ReefDungeonContent.BRONZE.get()) || block.is(ReefDungeonContent.MEDALLION.get()) || block.is(ReefDungeonContent.AMPHORA.get())
                 || block.is(ReefDungeonContent.GEAR.get()) || block.is(ReefDungeonContent.STATUE.get());
@@ -820,7 +822,7 @@ public final class ReefWorks {
         final BlockPos p = site.toLocal(pos);
         final ReefData data = ReefData.get(level);
         final ReefData.State s = data.of(site);
-        // rien ne marche dans une aile avant que le lac y donne acces
+        // nothing works in a wing before the lake gives access to it
         if (!isWingOpen(s, plan.wingOf(p)) && (chest || plan.dynamic.contains(p))) {
             stop(event);
             if (event.getHand() == InteractionHand.MAIN_HAND) {
@@ -907,7 +909,7 @@ public final class ReefWorks {
         }
     }
 
-    /** Une grande vanne vient de se fermer : une chute tarit, le lac descend d'un etage. */
+    /** A great valve has just closed: a waterfall dries up, the lake drops by one level. */
     public static void closeGreatValve(ServerLevel level, ReefSite site, int i, @org.jetbrains.annotations.Nullable ServerPlayer player) {
         final ReefPlan plan = ReefDungeon.plan(site);
         final ReefData data = ReefData.get(level);
@@ -967,9 +969,9 @@ public final class ReefWorks {
         }
     }
 
-    // --- Remise a zero (debug, voir ReefRegrow) ---
+    // --- Reset (debug, see ReefRegrow) ---
 
-    /** Oublie tout l'avancement et ses creatures. */
+    /** Forgets all the progress and its creatures. */
     static void forget(ServerLevel level, ReefSite site) {
         ReefData.get(level).reset(site);
         TURNS.remove(site);
@@ -982,7 +984,7 @@ public final class ReefWorks {
         ReefArena.forget(level, site);
     }
 
-    /** Recopie la part du plan d'un tronçon. */
+    /** Copies a chunk's share of the plan. */
     static void paste(ServerLevel level, ReefSite site, net.minecraft.world.level.ChunkPos c) {
         final BoundingBox box = new BoundingBox(Math.max(c.getMinBlockX(), site.cx() - ReefSite.REACH), ReefPlan.MIN_Y, Math.max(c.getMinBlockZ(), site.cz() - ReefSite.REACH),
                 Math.min(c.getMaxBlockX(), site.cx() + ReefSite.REACH), ReefPlan.MIN_Y + ReefPlan.SIZE_Y - 1, Math.min(c.getMaxBlockZ(), site.cz() + ReefSite.REACH));

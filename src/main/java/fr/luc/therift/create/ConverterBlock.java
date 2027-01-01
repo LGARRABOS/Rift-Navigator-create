@@ -10,7 +10,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Convertisseur : bride d'energie devant, arbre de Create derriere. */
+/** Converter: energy flange at the front, Create shaft at the back. */
 abstract class ConverterBlock<T extends KineticBlockEntity> extends HorizontalKineticBlock implements IBE<T> {
     ConverterBlock(Properties properties) {
         super(properties);

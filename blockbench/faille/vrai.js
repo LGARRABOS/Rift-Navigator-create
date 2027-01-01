@@ -1,4 +1,4 @@
-// Dessine les sommets du vrai code du mod par-dessus les scenes des planches. draw(sc,'mod',o,q,t)
+// Draws the vertices of the mod's real code over the scenes of the sheets. draw(sc,'mod',o,q,t)
 const fs=require('fs'),{execFileSync}=require('child_process'),V=require('./vue.js'),{Fx,nor,sub}=require('./fx.js'),z=require('zlib');
 const COL={rift:'B44CFF',nether:'FF4A2A',end:'B8F0C0'};const J='C:/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot/bin/java';
 function dpng(f){const b=fs.readFileSync(f);let p=8,w,h,ct,pal,tr,I=[];while(p<b.length){const l=b.readUInt32BE(p),t=b.toString('latin1',p+4,p+8),d=b.subarray(p+8,p+8+l);if(t=='IHDR'){w=d.readUInt32BE(0);h=d.readUInt32BE(4);ct=d[9]}if(t=='PLTE')pal=d;if(t=='tRNS')tr=d;if(t=='IDAT')I.push(d);p+=12+l}const r=z.inflateSync(Buffer.concat(I)),n=ct==3?1:4,o=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*(w*n+1)+1+x*n,k=(y*w+x)*4;if(n==1){const c=r[i];o.set([pal[c*3],pal[c*3+1],pal[c*3+2],tr&&c<tr.length?tr[c]:255],k)}else o.set(r.subarray(i,i+4),k)}return{w,h,d:o}}

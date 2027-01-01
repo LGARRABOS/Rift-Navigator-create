@@ -15,14 +15,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Portes ornees des salles (demande de Luc, 28 decembre 2026 : plus de grilles) : leurs braises s'allument, puis les deux vantaux coulissent dans
- * les murs. Celle de la descente montre les quatre vasques : une braise par vasque rallumee.
+ * Ornate doors of the rooms (asked by Luc, 28 December 2026: no more grates): their embers light up, then the two leaves slide into the walls.
+ * That of the way down shows the four braziers: one ember per brazier relit.
  */
 final class TempleGates {
     private static final int LIGHTS = 24, STEP = 7;
     private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-    /** Dernier etat pose de chaque porte. */
+    /** Last state placed of each door. */
     private static final Map<String, Integer> SHOWN = new HashMap<>();
 
     private TempleGates() {
@@ -69,7 +69,7 @@ final class TempleGates {
         final BlockPos middle = gate.middle();
         for (BlockPos p : gate.cells().keySet()) {
             final int t = gate.along(p) - gate.along(middle), side = Integer.signum(t);
-            // le vantail recule vers son mur ; le verrou part avec celui de l'est ou du sud
+            // the leaf moves back to its wall; the lock goes with the east or south one
             final int from = t - side * open;
             final BlockPos source = open > 0 && t * side - open < (side > 0 ? 0 : 1) || open > 0 && t == 0 ? null : gate.at(p, from - t);
             BlockState want = source == null ? null : gate.cells().get(source);
@@ -80,7 +80,7 @@ final class TempleGates {
                 want = want.setValue(TempleContent.LIT, step > 0 || name.equals("descente") && (bowls >> bowl & 1) != 0);
             }
             final BlockState now = level.getBlockState(p);
-            // les anciennes grilles des iles pas encore mises a jour s'ouvrent aussi
+            // the old grates of islands not updated yet open too
             if (now != want && (now.isAir() || gate.cells().containsValue(now) || now.hasProperty(TempleContent.LIT) || now.is(TempleLayout.oldGrate()))) {
                 level.setBlock(p, want, STILL);
             }

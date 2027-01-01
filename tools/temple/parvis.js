@@ -1,4 +1,5 @@
-// Parvis : le cirque devant le visage n'est plus un trou. Les bords rejoignent le terrain en pente douce, un escalier descend au chemin.
+// Forecourt: the cirque in front of the face is no longer a hole. The edges join the terrain in a gentle slope, stairs go down to the
+// path.
 'use strict';
 module.exports=function parvis(m){const{put,at,air,box,vn,r,CX,FZ,GY,ROC,DAL,LA,GR,SA,SX,bras}=m;
  const mou=/log|leaves|wood|grass$|flower|mushroom|fern|carpet|ivy|roots|berry|bulb/,sol=(x,z,h=196)=>{let y=h;while(y>70&&(!at(x,y,z)||mou.test(at(x,y,z))))y--;return y};

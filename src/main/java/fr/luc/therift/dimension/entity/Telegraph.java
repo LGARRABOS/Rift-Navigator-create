@@ -9,8 +9,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Annonces d'attaque des boss : chaque zone frappee se dessine au sol et se remplit jusqu'au coup, a l'instant exact ou elle est
- * pleine. Du rouge partout ou le coup touche, et rien la ou l'on est a l'abri : jamais de marque verte (demande de Luc). Le dessin est chez le client, un paquet suffit par attaque.
+ * Attack warnings of the bosses: each struck zone is drawn on the ground and fills until the blow, at the exact moment it is full. Red everywhere the blow
+ * hits, and nothing where one is sheltered: never a green mark (asked by Luc). The drawing is on the client, one packet per attack is enough.
  */
 public final class Telegraph {
     private static final double SEEN = 96;
@@ -20,7 +20,7 @@ public final class Telegraph {
     private final Vec3 home;
     private final float radius;
 
-    /** @param home milieu de l'arene, au sol : rien ne se dessine a plus de {@code radius} blocs */
+    /** @param home middle of the arena, on the ground: nothing is drawn more than {@code radius} blocks away */
     Telegraph(ServerLevel level, Entity owner, Vec3 home, double radius) {
         this.level = level;
         this.owner = owner;
@@ -38,17 +38,17 @@ public final class Telegraph {
                 at.x, at.y, at.z, (float) yaw, (float) size, (float) width, ticks, total, home.x, home.z, radius, safe));
     }
 
-    /** Cercle au sol, a un endroit fixe. */
+    /** Circle on the ground, at a fixed spot. */
     void circle(Vec3 at, double size, int ticks) {
         send(Shape.CIRCLE, Tint.DANGER, null, false, 0, new Vec3(at.x, home.y, at.z), 0, size, 0, ticks, ticks);
     }
 
-    /** Cercle qui suit {@code on}, a {@code ahead} blocs devant. */
+    /** Circle that follows {@code on}, {@code ahead} blocks in front. */
     void follow(Entity on, double ahead, double size, int ticks) {
         send(Shape.CIRCLE, Tint.DANGER, on, true, 0, new Vec3(ahead, home.y, 0), 0, size, 0, ticks, ticks);
     }
 
-    /** Secteur devant le proprietaire, qui tourne avec lui. */
+    /** Sector in front of the owner, turning with it. */
     void cone(double size, double half, int ticks) {
         send(Shape.CONE, Tint.DANGER, owner, true, 0, new Vec3(0, home.y, 0), 0, size, half, ticks, ticks);
     }
@@ -59,22 +59,27 @@ public final class Telegraph {
                 Math.atan2(to.z - owner.getZ(), to.x - owner.getX()), size, half, ticks, ticks);
     }
 
-    /** Couloir devant le proprietaire, jusqu'au mur. */
+    /** Corridor in front of the owner, up to the wall. */
     void lane(double half, int ticks) {
         send(Shape.LANE, Tint.DANGER, owner, true, 0, new Vec3(0, home.y, 0), 0, radius * 2, half, ticks, ticks);
     }
 
-    /** Toute l'arene, sauf les cases {@code safe} (voir {@link ZonePayload}) ; s'efface si l'attaque s'interrompt. */
+    /**
+     * The whole arena, except the {@code safe} cells (see {@link ZonePayload}); clears if the attack is interrupted.
+     */
     void arena(int ticks, byte[] safe) {
         send(Shape.CIRCLE, Tint.DANGER, owner, false, 0, home, 0, radius, 0, ticks, ticks, safe);
     }
 
-    /** Cercle sous {@code prey}, visible seulement tant qu'un trait d'energie la tient : il disparait des qu'elle est a l'abri. */
+    /**
+     * Circle under {@code prey}, visible only as long as a beam of energy holds them: it disappears as soon as they are
+     * sheltered.
+     */
     void grip(Entity prey, double size, int ticks) {
         send(Shape.CIRCLE, Tint.DANGER, prey, true, owner.getId(), new Vec3(0, home.y, 0), 0, size, 0, ticks, ticks);
     }
 
-    /** Dalle electrifiee, de {@code half} radians de part et d'autre de {@code yaw}. */
+    /** Electrified slab, {@code half} radians on either side of {@code yaw}. */
     void electric(double yaw, double half, int ticks) {
         send(Shape.ELECTRIC, Tint.DANGER, owner, false, 0, home, yaw, radius, half, ticks, ticks);
     }
@@ -89,17 +94,17 @@ public final class Telegraph {
         send(Shape.BURST, tint, null, false, 0, new Vec3(owner.getX(), home.y, owner.getZ()), 0, speed, speed, ticks, ticks);
     }
 
-    /** Trait d'energie vers {@code prey} ; a renvoyer tant qu'il dure. */
+    /** Beam of energy to {@code prey}; to be sent again as long as it lasts. */
     void beam(Entity prey, int ticks) {
         send(Shape.BEAM, Tint.DANGER, owner, false, prey.getId(), home, 0, 0, 0, ticks, ticks);
     }
 
-    /** Cadran d'une enigme, contre un mur ; a renvoyer de temps en temps, comme une bobine. */
+    /** Dial of a puzzle, against a wall; to be sent again from time to time, like a coil. */
     void clock(Vec3 at, double yaw, int ticks, int total) {
         send(Shape.CLOCK, Tint.LIT, owner, false, 0, at, yaw, 1.7, 0, ticks, total);
     }
 
-    /** Bobine sous tension ; {@code feeding} : elle nourrit le proprietaire. A renvoyer de temps en temps pour ceux qui arrivent. */
+    /** Live coil; {@code feeding}: it feeds the owner. To be sent again from time to time for newcomers. */
     void coil(Vec3 at, boolean feeding, int ticks, int total) {
         send(Shape.COIL, feeding ? Tint.CHARGE : Tint.LIT, feeding ? owner : null, false, 0, new Vec3(at.x, home.y, at.z), 0, 2.3, 0, ticks, total);
     }

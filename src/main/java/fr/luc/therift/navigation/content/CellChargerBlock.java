@@ -27,16 +27,16 @@ import net.minecraft.world.phys.BlockHitResult;
 import java.util.List;
 
 /**
- * Chargeur de cellules : machine cinetique de Create (arbre horizontal traversant). Une cellule posee sur le dessus
- * se remplit en consommant de la poussiere de faille et de la rotation. Clic droit avec une cellule ou de la
- * poussiere pour les deposer, main vide pour reprendre la cellule. Entonnoirs et tapis : voir
- * {@link CellChargerBlockEntity#automation()}.
+ * Cell charger: Create kinetic machine (horizontal shaft going through). A cell placed on top fills up by consuming
+ * rift dust and rotation. Right click with a cell or dust to put them in, empty hand to take the cell back. Hoppers and
+ * belts: see {@link CellChargerBlockEntity#automation()}.
  */
 public class CellChargerBlock extends HorizontalAxisKineticBlock implements IBE<CellChargerBlockEntity> {
 
     /**
-     * Forme du modele (fil des modeles), dessine sur l'axe X : plaques aux bouts, corps, plateau, collier du logement
-     * et electrodes. L'axe Z correspond au blockstate tourne de y 90 (entree EAST de {@link BlockShapes#rotations}).
+     * Shape of the model (model thread), drawn on the X axis: plates at the ends, body, tray, collar of the slot and
+     * electrodes. The Z axis corresponds to the blockstate turned by y 90 (EAST entry of {@link
+     * BlockShapes#rotations}).
      */
     private static final java.util.Map<Direction, net.minecraft.world.phys.shapes.VoxelShape> SHAPES =
             BlockShapes.rotations(
@@ -145,7 +145,7 @@ public class CellChargerBlock extends HorizontalAxisKineticBlock implements IBE<
         return true;
     }
 
-    /** Comparateur : remplissage de la cellule posee (0 sans cellule). */
+    /** Comparator: fill level of the cell in place (0 without a cell). */
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof CellChargerBlockEntity be ? be.comparatorSignal() : 0;

@@ -14,9 +14,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * Matieres du terrain vu de pres sur la carte des eveils, un pixel par bloc ({@link WakingDetail}). Code d'une colonne : 0 pas relevee, {@link #VOID},
- * rang de la matiere + {@link #FIRST}, ou {@link #COLOR} et la couleur de carte d'un bloc qui n'est pas du mod. Les codes sont sauvegardes : une nouvelle
- * matiere s'ajoute a la fin de {@link #ALL}, jamais au milieu. Memes tons que {@code MATTER} dans {@code tools/make_waking_chart.js}.
+ * Materials of the terrain seen up close on the waking map, one pixel per block ({@link WakingDetail}). Code of a column: 0 not surveyed, {@link #VOID},
+ * rank of the material + {@link #FIRST}, or {@link #COLOR} and the map colour of a block not from the mod. The codes are saved: a new material is added
+ * at the end of {@link #ALL}, never in the middle. Same tones as {@code MATTER} in {@code tools/make_waking_chart.js}.
  */
 public record WakingMatter(Kind kind, Pattern names, int[] day, int[] night) {
     public static final int VOID = 1, FIRST = 2, COLOR = 0x40;
@@ -27,9 +27,9 @@ public record WakingMatter(Kind kind, Pattern names, int[] day, int[] night) {
         return new WakingMatter(kind, Pattern.compile(names), new int[]{d0, d1, d2}, new int[]{n0, n1, n2});
     }
 
-    /** Base, ombre et lumiere, de jour puis de nuit. La premiere dont le nom convient ; a defaut, la pierre. */
+    /** Base, shadow and light, by day then by night. The first whose name fits; failing that, stone. */
     public static final List<WakingMatter> ALL = List.of(
-            of(Kind.PLAIN, "^$", 0xA99CAE, 0x7E7088, 0xCCC0C8, 0x7E74A4, 0x544A7A, 0xB0A6D0), // pierre
+            of(Kind.PLAIN, "^$", 0xA99CAE, 0x7E7088, 0xCCC0C8, 0x7E74A4, 0x544A7A, 0xB0A6D0), // stone
             of(Kind.WATER, "water$|kelp", 0x8A78C8, 0x6E5CB0, 0xB9AEE6, 0x7A4CF0, 0x5A34C4, 0xC9A4FF),
             of(Kind.TREE, "crystal_leaves", 0xA9CBD4, 0x7DA2B4, 0xDDF0EE, 0x86B8D8, 0x4E7CAE, 0xD4F2FF),
             of(Kind.TREE, "rift_leaves", 0x9A70C8, 0x714C9E, 0xC29CE4, 0x8A58D0, 0x5A349A, 0xC090FF),
@@ -70,7 +70,7 @@ public record WakingMatter(Kind kind, Pattern names, int[] day, int[] night) {
     private static final Pattern UNSEEN = Pattern.compile("^(light|barrier|structure_void|structure_block)$");
     private static final Map<Block, Byte> CODES = new ConcurrentHashMap<>();
 
-    /** {@link #VOID} pour ce qui ne se voit pas : on regarde le bloc d'en dessous. */
+    /** {@link #VOID} for what is not seen: we look at the block below. */
     static byte code(BlockState state) {
         return CODES.computeIfAbsent(state.getBlock(), block -> {
             final ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
@@ -85,7 +85,7 @@ public record WakingMatter(Kind kind, Pattern names, int[] day, int[] night) {
         });
     }
 
-    /** Code de la matiere d'un bloc du mod, d'apres son nom. */
+    /** Code of the material of a block of the mod, from its name. */
     public static int named(String name) {
         for (int i = 1; i < ALL.size(); i++) {
             if (ALL.get(i).names.matcher(name).find()) {

@@ -8,20 +8,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * Pulsation de la faille : un cycle commun a tout le monde, lu dans l'heure du monde : 10 min de phase calme, 3 min de phase
- * sombre (choix de Luc du 23 decembre 2026, proche d'un jour de Minecraft ; avant : 30 s et 10 s).
- * Les blocs qui pulsent (propriete {@code lit}) se recalent a chaque changement de phase par un tick programme, sauve
- * avec le tronçon. Le ciel et les sons de la pulsation (dimension, plus tard) liront le meme cycle.
+ * Pulse of the rift: a cycle shared by everyone, read from the world time: 10 min of calm phase, 3 min of dark phase (Luc's
+ * choice of 23 December 2026, close to a Minecraft day; before: 30 s and 10 s). Pulsing blocks (property {@code lit})
+ * realign at each change of phase through a scheduled tick, saved with the chunk. The sky and sounds of the pulse
+ * (dimension, later) will read the same cycle.
  */
 public final class RiftPulse {
     public static final int PERIOD = 15_600;
     public static final int DARK = 3_600;
-    /** Au plus ce delai entre deux recalages d'un bloc : apres un sommeil (decalage du cycle), il suit en 20 s au plus. */
+    /**
+     * At most this delay between two realignments of a block: after a sleep (shift of the cycle), it follows within 20
+     * s.
+     */
     private static final int RESYNC = 400;
 
     /**
-     * Decalage du cycle dans The Rift (le sommeil fait passer la phase sombre, 23 decembre 2026) : sauvegarde dans
-     * {@code RiftWorldData}, recopie ici par le serveur et envoye aux clients. Les autres dimensions n'en tiennent pas compte.
+     * Shift of the cycle in The Rift (sleeping skips the dark phase, 23 December 2026): saved in {@code RiftWorldData}, copied
+     * here by the server and sent to the clients. Other dimensions ignore it.
      */
     private static volatile long serverOffset, clientOffset;
 
@@ -36,7 +39,7 @@ public final class RiftPulse {
         }
     }
 
-    /** Heure du cycle : heure du jeu, plus le decalage dans The Rift. */
+    /** Time of the cycle: game time, plus the shift in The Rift. */
     public static long time(Level level) {
         if (level.dimension() != fr.luc.therift.dimension.world.RiftWorld.LEVEL) {
             return level.getGameTime();
@@ -48,19 +51,19 @@ public final class RiftPulse {
         return Math.floorMod(time(level), PERIOD) < PERIOD - DARK;
     }
 
-    /** A cet endroit : dans un donjon, il fait toujours calme (demande de Luc, 28 decembre 2026). */
+    /** At this place: in a dungeon, it is always calm (asked by Luc, 28 December 2026). */
     public static boolean lit(ServerLevel level, BlockPos pos) {
         return lit(level) || fr.luc.therift.dimension.dungeon.DungeonRules.holds(level, pos);
     }
 
-    /** Ticks jusqu'au prochain changement de phase (au moins 1). */
+    /** Ticks until the next change of phase (at least 1). */
     public static int untilChange(Level level) {
         long t = Math.floorMod(time(level), PERIOD);
         long next = t < PERIOD - DARK ? PERIOD - DARK : PERIOD;
         return (int) Math.max(1, next - t);
     }
 
-    /** Recale le bloc sur la phase et programme le prochain changement. */
+    /** Realigns the block with the phase and schedules the next change. */
     public static void sync(BlockState state, ServerLevel level, BlockPos pos) {
         boolean lit = lit(level, pos);
         if (state.getValue(BlockStateProperties.LIT) != lit) {

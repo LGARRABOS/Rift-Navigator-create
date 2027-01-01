@@ -35,10 +35,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Tenue de naufrage (demande de Luc, 28 decembre 2026 ; style « toile de dirigeable » choisi par lui) : equipement gratuit
- * du debut, au niveau du cuir, avec une lame au niveau de la pierre. Sans recette : la malle du refuge la donne une fois a
- * chaque joueur ({@link CastawayTrunk}). Modeles et textures : {@code blockbench/castaway}, exportes par
- * {@code tools/make_castaway.py}.
+ * Castaway outfit (asked by Luc, 28 December 2026; "airship canvas" style chosen by him): free starting equipment, at
+ * leather level, with a blade at stone level. No recipe: the refuge's trunk gives it once to each player ({@link
+ * CastawayTrunk}). Models and textures: {@code blockbench/castaway}, exported by {@code tools/make_castaway.py}.
  */
 public final class CastawayContent {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TheRift.MOD_ID);
@@ -47,9 +46,9 @@ public final class CastawayContent {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, TheRift.MOD_ID);
 
-    /** Solidite du cuir. */
+    /** Durability of leather. */
     private static final int DURABILITY = 5;
-    /** Niveau de la pierre, un peu plus solide. */
+    /** Stone level, slightly more durable. */
     private static final Tier BLADE_TIER = new SimpleTier(BlockTags.INCORRECT_FOR_STONE_TOOL, 180, 4, 1, 5,
             () -> Ingredient.of(Items.IRON_INGOT));
 
@@ -67,13 +66,13 @@ public final class CastawayContent {
             new Item.Properties().attributes(SwordItem.createAttributes(BLADE_TIER, 3, -2.4f))));
     public static final List<DeferredItem<ArmorItem>> ARMOR = List.of(CAP, JACKET, TROUSERS, BOOTS);
 
-    /** Incassable en survie : chaque joueur doit pouvoir y prendre sa tenue. */
+    /** Unbreakable in survival: every player must be able to take their outfit from it. */
     public static final DeferredBlock<CastawayTrunkBlock> TRUNK = BLOCKS.registerBlock("castaway_trunk", CastawayTrunkBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(-1, 3_600_000).sound(SoundType.WOOD)
                     .noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
     private static final DeferredItem<BlockItem> TRUNK_ITEM = ITEMS.registerSimpleBlockItem(TRUNK);
 
-    /** Le joueur a deja pris sa tenue ; garde apres la mort. */
+    /** The player has already taken their outfit; kept after death. */
     public static final Supplier<AttachmentType<Boolean>> CLAIMED = ATTACHMENTS.register("castaway_claimed",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 

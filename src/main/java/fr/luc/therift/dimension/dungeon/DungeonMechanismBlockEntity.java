@@ -17,24 +17,27 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Coeur du temple ({@link DungeonHeart}) : montre l'avancement et defait la grande porte. Pose ailleurs, il ne fait rien. */
+/**
+ * Heart of the temple ({@link DungeonHeart}): shows the progress and takes the great door apart. Placed elsewhere, it does
+ * nothing.
+ */
 public final class DungeonMechanismBlockEntity extends BlockEntity {
     public DungeonMechanismBlockEntity(BlockPos pos, BlockState state) {
         super(DungeonContent.DUNGEON_MECHANISM_BE.get(), pos, state);
     }
 
-    /** Distance au sceau ou la grande porte est deja defaite. */
+    /** Distance from the seal up to which the great door has already come apart. */
     private double opened;
-    /** La porte attend d'etre regardee aussi longtemps avant de s'ouvrir (ticks). */
+    /** The door waits to be looked at this long before opening (ticks). */
     private static final int GAZE = 8;
     private int watched;
-    /** Ticks avant que la porte commence a se defaire : la cinematique s'installe ({@link DoorScene}). */
+    /** Ticks before the door starts coming apart: the cinematic settles in ({@link DoorScene}). */
     private int curtain;
     private static final BlockPos SEAL = new BlockPos(127, ForestDungeon.H2 + 5, 127);
-    /** Points de la porte a regarder, un bloc sur deux : le coeur du temple en cache souvent une partie. */
+    /** Points of the door to look at, every other block: the heart of the temple often hides part of it. */
     private static final List<BlockPos> SEEN = ForestDungeon.DOOR.keySet().stream()
             .filter(p -> p.getX() + p.getZ() == 253 && p.getX() % 2 == 0 && p.getY() % 2 == 0).toList();
-    /** Cosinus de l'angle entre le regard et un point de la porte (30 degres). */
+    /** Cosine of the angle between the look and a point of the door (30 degrees). */
     private static final double SIGHT = 0.866;
 
     private static BlockPos door(DungeonSite site) {
@@ -52,13 +55,14 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
         }
         final DungeonData.State state = DungeonData.get(server).of(site);
         if (state.open && opened < 12) {
-            // la porte attend qu'un joueur la regarde (demande de Luc, 26 decembre 2026), puis tous ceux du donjon la voient s'ouvrir
+            // the door waits for a player to look at it (asked by Luc, 26 December 2026), then everyone in the dungeon
+            // sees it open
             if (opened > 0) {
                 openDoor(server, site);
             } else if (curtain > 0) {
                 curtain -= 2;
                 if (curtain < 26 && curtain % 4 == 0) {
-                    // le sceau s'eveille
+                    // the seal awakens
                     DoorScene.particles(server, ParticleContent.SAP_GLOW.get(), DoorScene.point(site, 1.2, 0, 5.5), 5, 0.9, 0.05);
                 }
                 if (curtain <= 0) {
@@ -73,7 +77,7 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
                         DoorScene.play(server, site);
                         curtain = DoorScene.OPENING;
                     } else {
-                        // deja entamee avant un redemarrage
+                        // already started before a restart
                         openDoor(server, site);
                     }
                 }
@@ -87,12 +91,15 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
         }
     }
 
-    /** Le sceau de la grande porte est-il encore en place ? */
+    /** Is the seal of the great door still in place? */
     static boolean isShut(ServerLevel level, DungeonSite site) {
         return !level.getBlockState(door(site)).isAir();
     }
 
-    /** Debug : referme la grande porte, prete a se rouvrir des qu'elle est regardee. Faux si le coeur du temple manque. */
+    /**
+     * Debug: closes the great door, ready to reopen as soon as it is looked at. False if the heart of the temple is
+     * missing.
+     */
     public static boolean replay(ServerLevel level, DungeonSite site) {
         if (!(level.getBlockEntity(site.toWorld(ForestDungeon.MECHANISM)) instanceof DungeonMechanismBlockEntity heart)) {
             return false;
@@ -111,7 +118,7 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
         return true;
     }
 
-    /** Un joueur est dans le temple et a la grande porte sous les yeux. */
+    /** A player is in the temple with the great door before their eyes. */
     private static boolean watched(ServerLevel level, DungeonSite site) {
         for (ServerPlayer player : level.players()) {
             final BlockPos at = site.toLocal(player.blockPosition());
@@ -131,7 +138,7 @@ public final class DungeonMechanismBlockEntity extends BlockEntity {
         return false;
     }
 
-    /** La grande porte se defait en anneaux, du sceau vers les bords. Reprend apres un redemarrage. */
+    /** The great door comes apart in rings, from the seal to the edges. Resumes after a restart. */
     private void openDoor(ServerLevel server, DungeonSite site) {
         final double from = opened;
         opened += 0.2;

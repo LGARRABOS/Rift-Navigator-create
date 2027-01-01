@@ -1,10 +1,10 @@
-"""Baleine des nues, version mascotte (27 décembre 2026).
+"""Sky whale, mascot version (27 December 2026).
 
-    python3 whale.py [dossier]      (par défaut ../ : blockbench/creatures/)
+    python3 whale.py [folder]      (default ../: blockbench/creatures/)
 
-Mêmes noms d'os que l'ancienne (body, isle, head, jaw, fin_*, fin_*_tip, tail, tail_mid, fluke) : l'animation du jeu
-(CreatureAnimations.whale) marche sans changement. Modèle écrit directement en pixels (16 = 1 bloc), sans Model.scale.
-Le décor de la peau est une fonction de la position (skin), donc continu d'un cube à l'autre.
+Same bone names as the old one (body, isle, head, jaw, fin_*, fin_*_tip, tail, tail_mid, fluke): the game's animation
+(CreatureAnimations.whale) works unchanged. Model written directly in pixels (16 = 1 block), without Model.scale.
+The skin pattern is a function of the position (skin), so it is continuous from one cube to the next.
 """
 import math, os, sys
 from bbent import *
@@ -43,7 +43,7 @@ def smooth(a, b, t):
     return t * t * (3 - 2 * t)
 
 
-# ------------------------------------------------------------------ peau
+# ------------------------------------------------------------------ skin
 def belly_y(z):
     if z < 24:
         return 22 - 3 * smooth(-21, 6, z)
@@ -54,7 +54,7 @@ def top_y(z):
     return 46 if z < 22 else 46 - (z - 22) * 0.2
 
 
-# étoiles des flancs : lignes de points lumineux (z, y, taille)
+# stars of the flanks: lines of glowing dots (z, y, size)
 DOTS = [(-12, 31, 2), (-4, 28, 3), (5, 27, 3), (14, 27, 3), (23, 28, 2), (31, 29, 2), (38, 30, 2), (45, 31, 1), (51, 31, 1)]
 
 
@@ -64,7 +64,7 @@ def skin(x, y, z, f):
     if f == "down" or y < b + wob:
         if f == "down" and y > b + 4:
             return BACK1
-        # sillons du ventre
+        # furrows of the belly
         if f == "down" or f == "north":
             groove = int(abs(x)) % 5 == 3 and z < 26
         else:
@@ -97,11 +97,11 @@ def skin(x, y, z, f):
     return BACK3
 
 
-LINE = (70, 72, 150)      # bouche : bleu foncé, pas noir
+LINE = (70, 72, 150)      # mouth: dark blue, not black
 
 
 def section_skin(mouth, line_end=-26, hi=46):
-    """Peau d'une tête : mouth(z) = hauteur de la bouche, gorge claire dessous. Se fond dans la peau du corps vers l'arrière."""
+    """Skin of a head: mouth(z) = height of the mouth, light throat underneath. Blends into the body's skin towards the back."""
     def s(x, y, z, f):
         k = smooth(line_end, -16, z)
         m = mouth(z) if z < line_end else mouth(line_end) * (1 - k) + (belly_y(z) + (noise(x, y, z, 7, 1) - 0.5) * 3) * k
@@ -120,9 +120,9 @@ def section_skin(mouth, line_end=-26, hi=46):
 
 
 def side_eye(head, base, x, y, z, w=5, h=5):
-    """Oeil rond à fleur de peau : sombre, un reflet vers l'avant et le haut, un fin pli clair dessous. base : peau autour."""
+    """Round eye flush with the skin: dark, one highlight towards the front and top, a thin light fold underneath. base: skin around it."""
     def eye(px, py, pz, f):
-        a, b = math.floor(pz - z), math.floor(y + h - py)      # colonne depuis l'avant, ligne depuis le haut
+        a, b = math.floor(pz - z), math.floor(y + h - py)      # column from the front, row from the top
         if f in ("east", "west") and 0 <= a < w and 0 <= b < h and not (a in (0, w - 1) and b in (0, h - 1)):
             return WHITE if a in (1, 2) and b in (1, 2) and a + b < 4 else INK
         if f in ("east", "west") and b == h and 0 < a < w - 1:
@@ -133,8 +133,8 @@ def side_eye(head, base, x, y, z, w=5, h=5):
 
 
 def beluga_head(head):
-    """Tête de béluga (choix de Luc) : ronde et courte, front en melon, petit museau, oeil rond tout simple."""
-    mouth = lambda z: 21 if z < -37 else 21 + round((z + 37) * 0.4)      # léger sourire
+    """Beluga head (Luc's choice): round and short, melon forehead, small snout, very simple round eye."""
+    mouth = lambda z: 21 if z < -37 else 21 + round((z + 37) * 0.4)      # slight smile
     K = dict(skin=section_skin(mouth, -30))
     head.cube((-20, 16, -34), (40, 24, 19), FLANK, name="head_wide", **K)
     head.cube((-17, 14, -36), (34, 31, 21), FLANK, name="head_tall", **K)
@@ -157,7 +157,7 @@ def fin_skin(x, y, z, f):
 
 
 def edged(glow_face, y0, base=fin_skin):
-    """Bord lumineux d'une nageoire : le haut de la face donnée, au-dessus de y0."""
+    """Glowing edge of a fin: the top of the given face, above y0."""
     def s(x, y, z, f):
         if f == glow_face:
             return ((CYAN, True) if y > y0 else BACK3)
@@ -165,7 +165,7 @@ def edged(glow_face, y0, base=fin_skin):
     return s
 
 
-# ------------------------------------------------------------------ îlot
+# ------------------------------------------------------------------ islet
 def soil(x, y, z, f):
     n = noise(x, y, z, 4, 11)
     if f == "up":
@@ -194,7 +194,7 @@ def crystal(y0, h):
 
 
 def shard(bone, x, y, z, w, h, rot, name="crystal"):
-    """Cristal de faille : fût et pointe plus fine, incliné."""
+    """Rift crystal: shaft and thinner point, tilted."""
     b = bone.bone(name, (x, y, z), rot)
     b.cube((x - w / 2, y - 2, z - w / 2), (w, h, w), LEAF, name=name, skin=crystal(y - 2, h + 2))
     if w > 2:
@@ -206,14 +206,14 @@ def sky_whale():
     m = Model("sky_whale")
     K = dict(skin=skin)
     body = m.bone("body", (0, 28, 0))
-    # tronc : trois boîtes croisées, coins arrondis
+    # trunk: three crossed boxes, rounded corners
     body.cube((-19, 15, -17), (38, 25, 37), FLANK, name="torso_wide", **K)
     body.cube((-16, 12, -16), (32, 33, 34), FLANK, name="torso_tall", **K)
     body.cube((-13, 11, -14), (26, 35, 28), FLANK, name="torso_core", **K)
 
     beluga_head(body.bone("head", (0, 28, -16)))
 
-    # nageoires en ailes
+    # wing-shaped fins
     for side, s in (("left", 1), ("right", -1)):
         def bx(a, w):
             return a if s > 0 else -a - w
@@ -224,7 +224,7 @@ def sky_whale():
         tip.cube((bx(41, 10), 18, -10), (10, 2, 11), BACK2, name="fin_tip", skin=edged("south", 19))
         tip.cube((bx(51, 7), 18, -7), (7, 2, 7), BACK3, name="fin_end", skin=edged("east" if s > 0 else "west", 19))
 
-    # queue
+    # tail
     tail = body.bone("tail", (0, 30, 18), (-5, 0, 0))
     tail.cube((-15, 17, 17), (30, 23, 21), FLANK, name="tail_wide", **K)
     tail.cube((-12, 15, 16), (24, 28, 21), FLANK, name="tail_tall", **K)
@@ -241,13 +241,13 @@ def sky_whale():
         w.cube((bx(14, 10), 28.5, 58), (10, 3, 13), BACK2, name="fluke", skin=edged("south", 30))
         w.cube((bx(24, 7), 29, 62), (7, 2, 10), BACK3, name="fluke_tip", skin=edged("south", 30))
 
-    # îlot de The Rift sur le dos
+    # islet of The Rift on its back
     isle = body.bone("isle", (0, 45, 0))
     S = dict(skin=soil)
     isle.cube((-14, 44, -11), (28, 4, 24), DIRT, name="isle_wide", **S)
     isle.cube((-11, 44, -13), (22, 4, 28), DIRT, name="isle_long", **S)
     isle.cube((-8, 48, -6), (15, 3, 15), DIRT, name="isle_mound", **S)
-    # arbre de faille
+    # rift tree
     tree = isle.bone("tree", (0, 51, 3), (0, 0, 5))
     tree.cube((-2, 50, 1), (4, 14, 4), LOG, name="trunk", skin=log)
     tree.cube((2, 58, 2), (7, 2, 2), LOG, name="branch", skin=log)
@@ -260,14 +260,14 @@ def sky_whale():
     lan.cube((5, 51, 1), (4, 5, 4), GOLDL, name="lantern", glow=True, var=0.02,
              paint={f: [(0, 0, 4, 1, GOLDD), (0, 4, 4, 1, GOLDD), (0, 1, 1, 3, GOLD, True), (3, 1, 1, 3, GOLD, True)] for f in
                     ("north", "south", "east", "west")} | {"up": [(0, 0, 4, 4, GOLDD)], "down": [(0, 0, 4, 4, GOLDD)]})
-    # cristaux, du plus grand au bord de l'îlot jusqu'à la queue
+    # crystals, from the largest at the edge of the islet to the tail
     shard(isle, -7, 48, -7, 4, 13, (-10, 0, 14))
     shard(isle, -10, 48, -3, 3, 8, (4, 0, 30))
     shard(isle, -3, 48, -10, 3, 7, (-26, 0, 2))
     shard(tail, 0, 43, 23, 4, 8, (28, 0, 0), "ridge")
     shard(tail, 0, 43, 31, 3, 6, (32, 0, 0), "ridge")
     shard(tm, 0, 39, 41, 2, 5, (36, 0, 0), "ridge")
-    # touffes et mousse qui déborde
+    # tufts and overflowing moss
     for (x, z, h, c) in ((9, -8, 3, GRASSL), (10, 6, 2, GRASSL), (4, -11, 2, GRASSL), (-9, 9, 3, GRASSL), (3, 11, 2, GRASSL)):
         isle.cube((x, 48, z), (1, h, 1), c, name="tuft")
     for (x, z, c) in ((7, -10, GOLD), (-6, 12, GOLD), (9, 1, LEAFL)):

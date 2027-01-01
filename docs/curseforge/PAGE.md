@@ -1,11 +1,10 @@
-# Page CurseForge : The Rift 0.5.0-beta
+# CurseForge page: The Rift 0.5.0-beta
 
-Tout ce qu'il faut pour remplir la page à la main sur https://authors.curseforge.com (rien n'est publié).
-Les champs à copier sont en anglais, les notes pour Luc en français.
+Everything needed to fill in the page by hand on https://authors.curseforge.com (nothing is published).
 
-## 1. Création du projet
+## 1. Creating the project
 
-| Champ | Valeur |
+| Field | Value |
 | --- | --- |
 | Game | Minecraft |
 | Class | Mods |
@@ -14,13 +13,13 @@ Les champs à copier sont en anglais, les notes pour Luc en français.
 | Main category | Technology |
 | Additional categories | Transportation, Dimensions, Server Utility |
 | License | MIT License |
-| Logo | `docs/curseforge/logo.png` (512 × 512, carré) |
+| Logo | `docs/curseforge/logo.png` (512 × 512, square) |
 | Source | `https://github.com/The-Useless-Team/Rift-Navigator-create` |
 | Issues | `https://github.com/The-Useless-Team/Rift-Navigator-create/issues` |
 
-Note : si CurseForge propose une catégorie dédiée aux addons Create, l'ajouter aussi.
+Note: if CurseForge offers a category dedicated to Create addons, add it too.
 
-## 2. Description (éditeur en mode Markdown)
+## 2. Description (editor in Markdown mode)
 
 ```markdown
 # The Rift
@@ -95,14 +94,14 @@ Designed and tested by Magickblack. The code, textures and models were written w
 (Claude, by Anthropic). Source code on [GitHub](https://github.com/The-Useless-Team/Rift-Navigator-create), MIT licence.
 ```
 
-Note sur la dernière section : CurseForge liste « AI Misleading Content Disclosure » dans ses motifs de modération,
-sans règle détaillée publiée. Le plus sûr est de le dire clairement ; à toi de garder, reformuler ou retirer.
+Note on the last section: CurseForge lists "AI Misleading Content Disclosure" among its moderation reasons,
+without any detailed published rule. The safest is to say it clearly; up to Luc to keep, reword or remove it.
 
-## 3. Fichier à envoyer
+## 3. File to upload
 
-| Champ | Valeur |
+| Field | Value |
 | --- | --- |
-| Fichier | `therift-1.21.1-0.5.0-beta.jar` (dans `build/libs`) |
+| File | `therift-1.21.1-0.5.0-beta.jar` (in `build/libs`) |
 | Display name | `The Rift 0.5.0-beta` |
 | Release type | Beta |
 | Game versions | 1.21.1 |
@@ -110,9 +109,9 @@ sans règle détaillée publiée. Le plus sûr est de le dire clairement ; à to
 | Java | Java 21 |
 | Environment | Client and Server |
 
-Relations (onglet « Related projects » du fichier) :
+Relations ("Related projects" tab of the file):
 
-| Projet CurseForge | Type |
+| CurseForge project | Type |
 | --- | --- |
 | Create | Required dependency |
 | Create: Aeronautics | Required dependency |
@@ -123,10 +122,10 @@ Relations (onglet « Related projects » du fichier) :
 | CC: Tweaked | Optional dependency |
 | Open Parties and Claims | Optional dependency |
 
-À vérifier au moment de l'envoi : que Sable et Dimensional Sable existent bien sur CurseForge (sinon l'indiquer
-seulement dans la description, comme c'est déjà fait dans le tableau Requirements).
+To check when uploading: that Sable and Dimensional Sable do exist on CurseForge (otherwise mention it
+only in the description, as already done in the Requirements table).
 
-Changelog du fichier :
+Changelog of the file:
 
 ```markdown
 First public beta.
@@ -142,27 +141,27 @@ First public beta.
 Full changelog: https://github.com/The-Useless-Team/Rift-Navigator-create/blob/main/CHANGELOG.md
 ```
 
-## 4. Captures (galerie)
+## 4. Screenshots (gallery)
 
-Prêtes dans `docs/curseforge/screenshots` (recadrées depuis tes captures de test, sans minicarte ni barre) :
+Ready in `docs/curseforge/screenshots` (cropped from Luc's test captures, without minimap or hotbar):
 
-1. `01_rift_between_ships.png` : une faille ouverte entre deux dirigeables.
-2. `02_generator_jade.png` : le générateur sur le pont avec l'infobulle Jade.
-3. `03_deck_machines.png` : générateur, émetteur, chargeur et lanternes sur le pont.
+1. `01_rift_between_ships.png`: an open rift between two airships.
+2. `02_generator_jade.png`: the generator on the deck with the Jade tooltip.
+3. `03_deck_machines.png`: generator, emitter, charger and lanterns on the deck.
 
-Captures qui manquent encore et qui vendraient le mieux le mod (F1 pour cacher l'interface, sans JourneyMap) :
+Screenshots still missing, which would sell the mod best (F1 to hide the interface, without JourneyMap):
 
-1. Un dirigeable qui traverse la faille, vu de côté (la photo de couverture idéale).
-2. L'arrivée : la faille au-dessus d'une ancre, avec le paysage du Nether ou de l'End.
-3. L'écran de la console de navigation (radar et liste des ancres).
-4. Le sous-espace pendant le transit.
-5. Une ancre dimensionnelle posée au sol, avec sa clé gravée en main.
-6. Un vaisseau-mère avec un vaisseau fille amarré sur un connecteur.
-7. Une scène Ponder (générateur), pour montrer que le mod s'apprend en jeu.
+1. An airship going through the rift, seen from the side (the ideal cover picture).
+2. The arrival: the rift above an anchor, with the landscape of the Nether or the End.
+3. The screen of the navigation console (radar and list of anchors).
+4. The subspace during the transit.
+5. A dimensional anchor placed on the ground, with its engraved key in hand.
+6. A mothership with a daughter ship docked to a connector.
+7. A Ponder scene (generator), to show that the mod can be learnt in game.
 
-## 5. Avant d'envoyer
+## 5. Before uploading
 
-- La branche `main` sur GitHub n'a que le jalon 1 : tout le reste est sur `claude/project-thread-xjlrng`. Les liens
-  « Source » et « Full changelog » de la page pointent vers `main`, il faut donc fusionner la branche dans `main`
-  avant de publier (ou changer les liens).
-- Le jar a été compilé depuis l'état actuel du dossier (logo compris) ; recompiler si le code change d'ici là.
+- The `main` branch on GitHub only has milestone 1: all the rest is on `claude/project-thread-xjlrng`. The
+  "Source" and "Full changelog" links of the page point to `main`, so the branch must be merged into `main`
+  before publishing (or the links changed).
+- The jar was compiled from the current state of the folder (logo included); recompile if the code changes in the meantime.

@@ -25,15 +25,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Un quartier du village, autour du dirigeable (Luc, 29 decembre 2026 : le dirigeable lui-meme n'est jamais pris). La liste vient de
- * {@code data/therift/village/quarters.json}, ecrit avec l'ile en coordonnees des tuiles : en ajouter un ne demande aucun code.
- *
- * @param mask     une ligne par z, un caractere par x, {@code #} dans le quartier ; vide = toute la boite
- * @param heart    case vide ou la greffe est plantee
- * @param useful   cases du service du quartier
- * @param arrivals places degagees ou s'ouvrent les failles
- * @param gates    cases des bornes, aux entrees
- * @param stronghold batiment ou s'installe celui qui prend le quartier ; {@code null} : aucun
+ * A quarter of the village, around the airship (Luc, 29 December 2026: the airship itself is never captured). The list comes from
+ * {@code data/therift/village/quarters.json}, written with the island in tile coordinates: adding one requires no code.
+ * @param mask     one row per z, one character per x, {@code #} in the quarter; empty = the whole box
+ * @param heart    empty cell where the graft is planted
+ * @param useful   cells of the quarter's service
+ * @param arrivals clear places where the rifts open
+ * @param gates    cells of the posts, at the entrances
+ * @param stronghold building where whoever takes the quarter settles; {@code null}: none
  */
 public record Quarter(String id, String service, BoundingBox box, List<String> mask, BlockPos heart, List<BlockPos> useful, List<BlockPos> arrivals,
                       List<BlockPos> gates, @Nullable Stronghold stronghold) {
@@ -43,13 +42,15 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
     @Nullable
     private static volatile Proof proof;
 
-    /** Bloc de la ville a une place ou une ile d'avant a autre chose : dit si ce monde a la ville. */
+    /**
+     * Block of the town at a place where an earlier island has something else: tells whether this world has the town.
+     */
     public record Proof(BlockPos pos, Block block) {
     }
 
     /**
-     * @param graft case libre, dedans
-     * @param door  case libre devant l'entree, dehors
+     * @param graft free cell, inside
+     * @param door  free cell in front of the entrance, outside
      */
     public record Stronghold(BoundingBox box, BlockPos graft, BlockPos door) {
     }
@@ -67,12 +68,12 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
         return all;
     }
 
-    /** Places des bornes d'un ancien trace, a retirer des mondes deja explores. */
+    /** Places of the posts of an old layout, to be removed from already explored worlds. */
     static List<BlockPos> formerGates() {
         return formerGates;
     }
 
-    /** {@code null} : rien a verifier. */
+    /** {@code null}: nothing to check. */
     @Nullable
     public static Proof proof() {
         return proof;
@@ -91,7 +92,7 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
         return mask.isEmpty() || row < mask.size() && column < mask.get(row).length() && mask.get(row).charAt(column) == '#';
     }
 
-    /** Couleur du quartier : bornes, bandeau, limite et carte. */
+    /** Colour of the quarter: posts, banner, boundary and map. */
     public int color() {
         return switch (id) {
             case "market" -> 0xF2B84B;
@@ -171,7 +172,7 @@ public record Quarter(String id, String service, BoundingBox box, List<String> m
         return List.copyOf(out);
     }
 
-    /** Coordonnees de l'ile vers celles du monde. */
+    /** Island coordinates to world coordinates. */
     private static BlockPos pos(JsonArray a, int from) {
         return RiftWorld.ISLAND_ORIGIN.offset(a.get(from).getAsInt(), a.get(from + 1).getAsInt(), a.get(from + 2).getAsInt());
     }

@@ -13,9 +13,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 
-/** Petite meduse ambree des mers, sans danger : une poussee a chaque battement, puis elle se laisse porter. */
+/** Small amber jellyfish of the seas, harmless: one push at each beat, then it drifts. */
 public class LanternJelly extends WaterAnimal {
-    /** Un battement complet, comme son animation. */
+    /** One full beat, like its animation. */
     public static final int PULSE = 40;
     private Vec3 heading = Vec3.ZERO;
 
@@ -50,7 +50,7 @@ public class LanternJelly extends WaterAnimal {
                 final double angle = random.nextDouble() * Math.PI * 2;
                 heading = new Vec3(Math.cos(angle), random.nextDouble() * 1.4 - 0.7, Math.sin(angle));
             }
-            // jamais hors de l'eau, jamais posee au fond
+            // never out of the water, never resting on the bottom
             if (!level().getFluidState(BlockPos.containing(getX(), getY() + 3, getZ())).is(FluidTags.WATER)) {
                 heading = new Vec3(heading.x, -0.6, heading.z);
             } else if (onGround() || !level().getFluidState(BlockPos.containing(getX(), getY() - 2, getZ())).is(FluidTags.WATER)) {

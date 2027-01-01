@@ -13,9 +13,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Base des volants du ciel : pas de gravite, pas de chute, vol plane vers des points choisis au-dessus des iles. */
+/** Base of the sky's flyers: no gravity, no fall, gliding towards points chosen above the islands. */
 abstract class SkyCreature extends PathfinderMob {
-    /** Point autour duquel elle vit : la ou elle est apparue. */
+    /** Point it lives around: where it spawned. */
     @Nullable
     protected Vec3 home;
 
@@ -25,16 +25,16 @@ abstract class SkyCreature extends PathfinderMob {
         setNoGravity(true);
     }
 
-    /** Prochain but, ou null pour rester sur place un moment. */
+    /** Next goal, or null to stay in place for a while. */
     @Nullable
     protected abstract Vec3 nextTarget();
 
-    /** Une chance sur ce nombre, a chaque tick, de repartir quand elle s'est arretee. */
+    /** One chance in this number, each tick, of setting off again once it has stopped. */
     protected int restTicks() {
         return 20;
     }
 
-    /** Toujours vrai : /summon et le chargement remettent l'indicateur a faux. */
+    /** Always true: /summon and loading reset the flag to false. */
     @Override
     public boolean isNoGravity() {
         return true;
@@ -97,7 +97,7 @@ abstract class SkyCreature extends PathfinderMob {
         }
     }
 
-    /** Fuite : s'eloigner du joueur le plus proche, en montant. */
+    /** Fleeing: move away from the nearest player, climbing. */
     @Nullable
     protected Vec3 flee(double distance) {
         final Player player = level().getNearestPlayer(this, distance);

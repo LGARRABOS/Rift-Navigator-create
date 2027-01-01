@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Mers des recifs, juste apres les grottes. NeoForge n'a pas d'evenement a ce moment, et un element de biome viendrait trop
- * tard : un tronçon voisin deja decore aurait pose arches et plantes sur un sol qui change ensuite.
+ * Reef seas, right after the caves. NeoForge has no event at that moment, and a biome feature would come too late: an
+ * already decorated neighbouring chunk would have placed arches and plants on ground that changes afterwards.
  */
 @Mixin(NoiseBasedChunkGenerator.class)
 abstract class CarversMixin {

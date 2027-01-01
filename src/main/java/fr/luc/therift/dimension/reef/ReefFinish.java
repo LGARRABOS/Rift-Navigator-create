@@ -8,21 +8,21 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Derniers passages sur le plan : socles et chapiteaux des colonnes, puis lumiere (demandes de Luc, 29 decembre 2026). */
+/** Last passes over the plan: bases and capitals of the columns, then light (asked by Luc, 29 December 2026). */
 final class ReefFinish {
-    /** Lumiere voulue contre les parois d'une salle : sur la trame des lampes, puis n'importe ou. */
+    /** Light wanted against the walls of a room: on the grid of lamps, then anywhere. */
     private static final int WANTED = 8, LEAST = 4;
     private static final int MIN = ReefPlan.MIN, SIZE = ReefPlan.SIZE, MIN_Y = ReefPlan.MIN_Y, SIZE_Y = ReefPlan.SIZE_Y;
 
     private ReefFinish() {
     }
 
-    /** Toute colonne de quatre blocs ou plus recoit un socle et un chapiteau. */
+    /** Every column of four blocks or more gets a base and a capital. */
     static void columns(ReefPlan plan, BlockState pillar, BlockState lamp, BlockState base, BlockState capital) {
         for (int x = MIN; x < MIN + SIZE; x++) {
             for (int z = MIN; z < MIN + SIZE; z++) {
                 final double u = (x - z) / Math.sqrt(2), v = (x + z) / Math.sqrt(2) + ReefDungeon.R + 20;
-                final int limit = Math.abs(u) < 22 && Math.abs(v) < 15 ? ReefDungeon.SURFACE + 9 : MIN_Y + SIZE_Y; // pas la robe du colosse
+                final int limit = Math.abs(u) < 22 && Math.abs(v) < 15 ? ReefDungeon.SURFACE + 9 : MIN_Y + SIZE_Y; // not the robe of the colossus
                 int from = 0;
                 for (int y = MIN_Y; y <= limit; y++) {
                     final short code = plan.code(x, y, z);
@@ -44,7 +44,7 @@ final class ReefFinish {
 
     private static final int CRUMB = 60;
 
-    /** Pans de toit ou de mur que les breches ont detaches de leur maison : rien ne les porte, ils partent. */
+    /** Pieces of roof or wall that the gaps have detached from their house: nothing carries them, they go. */
     static void loose(ReefPlan plan) {
         final Set<BlockPos> known = new java.util.HashSet<>();
         for (int x = MIN; x < MIN + SIZE; x++) {
@@ -80,7 +80,7 @@ final class ReefFinish {
         }
     }
 
-    // --- Lumiere ---
+    // --- Light ---
 
     private static int at(int x, int y, int z) {
         return ((x - MIN) * SIZE + z - MIN) * SIZE_Y + y - MIN_Y;
@@ -90,7 +90,7 @@ final class ReefFinish {
         return ReefPlan.inside(x, y, z) && !opaque[plan.code(x, y, z)];
     }
 
-    /** Calcule la lumiere des salles comme le ferait le jeu, et met des lampes dans les parois la ou il fait sombre. */
+    /** Computes the light of the rooms as the game would, and puts lamps in the walls where it is dark. */
     static void light(ReefPlan plan, BlockState lamp, Set<BlockState> walls) {
         final boolean[] opaque = new boolean[Short.MAX_VALUE];
         final int[] glow = new int[plan.paletteSize()];
@@ -106,7 +106,7 @@ final class ReefFinish {
                 boolean sky = true;
                 for (int y = MIN_Y + SIZE_Y - 1; y >= MIN_Y; y--) {
                     final short code = plan.code(x, y, z);
-                    // au-dessus du sol, une case que le plan ne touche pas est du vide
+                    // above the ground, a cell the plan does not touch is empty
                     sky &= !opaque[code] || code == ReefPlan.NOTHING && y > ReefDungeon.SURFACE + 4;
                     if ((sky && y <= top || glow[code] > 0) && (glow[code] > 0 || !opaque[code])) {
                         light[at(x, y, z)] = (byte) (sky ? 15 : glow[code]);
@@ -118,7 +118,7 @@ final class ReefFinish {
             }
         }
         spread(plan, opaque, light, todo);
-        // d'abord sur une trame reguliere, du plus sombre au moins sombre ; ensuite, la ou la trame ne suffit pas
+        // first on a regular grid, from darkest to least dark; then, where the grid is not enough
         for (int level = 0; level < WANTED + LEAST; level++) {
             final boolean aligned = level < WANTED;
             final int dark = aligned ? level : level - WANTED;
@@ -135,7 +135,7 @@ final class ReefFinish {
                             final int a = x + d.getStepX(), b = y + d.getStepY(), c = z + d.getStepZ();
                             final short code = plan.code(a, b, c);
                             if (isStairs(a, c, b) && b < ReefDungeon.stairs(a + c) + 2) {
-                                continue; // face d'une marche
+                                continue; // face of a step
                             }
                             if (code > ReefPlan.LAKE && walls.contains(plan.state(code)) && !plan.dynamic.contains(new BlockPos(a, b, c))) {
                                 plan.set(a, b, c, lamp);
@@ -153,7 +153,7 @@ final class ReefFinish {
 
     private static final Direction[] FACES = {Direction.UP, Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH, Direction.DOWN};
 
-    /** Escalier de la premiere arene : pas de lampe dans les marches. */
+    /** Staircase of the first arena: no lamp in the steps. */
     private static boolean isStairs(int x, int z, int y) {
         return x + z > 78 && x + z < 120 && Math.abs(x - z) < 14 && y < ReefDungeon.FLOOR + 3;
     }

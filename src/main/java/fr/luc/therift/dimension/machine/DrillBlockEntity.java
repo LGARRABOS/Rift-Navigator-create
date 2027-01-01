@@ -31,9 +31,9 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /**
- * Foreuse de faille : casse le bloc devant elle comme une pioche en fer, au nom du joueur qui l'a posee (zones protegees
- * respectees). Les objets vont dans son inventaire, puis dans le conteneur derriere elle. Pleine, elle s'arrete ; ce qui
- * ne tenait pas attend dans {@link #waiting}, rien n'est perdu. Elle laisse les blocs a contenu (coffres, machines).
+ * Rift drill: breaks the block in front of it like an iron pickaxe, on behalf of the player who placed it (protected
+ * zones respected). The items go into its inventory, then into the container behind it. When full, it stops; what did
+ * not fit waits in {@link #waiting}, nothing is lost. It leaves blocks with contents alone (chests, machines).
  */
 public class DrillBlockEntity extends MachineBlockEntity {
     private static final GameProfile NOBODY = new GameProfile(UUID.fromString("7e1f2c50-6a0e-4b0e-9d5b-3f0a4c1f7d11"), "[Rift Drill]");
@@ -45,7 +45,7 @@ public class DrillBlockEntity extends MachineBlockEntity {
     private int progress;
     private int duration = 1;
     private int cost;
-    /** Bloc en cours, pour recommencer s'il change. */
+    /** Current block, to start again if it changes. */
     @Nullable
     private BlockState target;
     private int pause;
@@ -130,7 +130,7 @@ public class DrillBlockEntity extends MachineBlockEntity {
         if (progress >= duration) {
             progress = 0;
             stopCracks(server, pos);
-            // le droit de casser est revu au dernier moment : la zone a pu etre protegee entre-temps
+            // the right to break is checked again at the last moment: the zone may have been protected in the meantime
             if (allowed(server, pos, state)) {
                 waiting.addAll(Block.getDrops(state, server, pos, null, player(server), tool));
                 server.destroyBlock(pos, false, player(server));
@@ -161,7 +161,7 @@ public class DrillBlockEntity extends MachineBlockEntity {
                 && !CommonHooks.fireBlockBreak(server, GameType.SURVIVAL, player, pos, state).isCanceled();
     }
 
-    /** Range ce qui attend ; vrai si tout est range. */
+    /** Stores what is waiting; true if everything is stored. */
     private boolean store() {
         if (waiting.isEmpty()) {
             return true;
@@ -194,7 +194,7 @@ public class DrillBlockEntity extends MachineBlockEntity {
         }
     }
 
-    /** Assemblage en vaisseau : ce qui attend est deja dans la copie, comme l'inventaire. */
+    /** Assembly into a ship: what is waiting is already in the copy, like the inventory. */
     @Override
     public void clearContent() {
         super.clearContent();

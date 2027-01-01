@@ -9,10 +9,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Double saut avec un vol donne par un mod, refuse dans The Rift ({@link NoFlight}) : on dit pourquoi rien ne se passe. */
+/** Double jump with flight granted by a mod, refused in The Rift ({@link NoFlight}): we say why nothing happens. */
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class NoFlightClient {
-    /** Delai entre les deux appuis, comme pour le vol creatif de Minecraft (ticks). */
+    /** Delay between the two presses, as for Minecraft's creative flight (ticks). */
     private static final int DOUBLE_JUMP = 7;
     private static boolean jumping;
     private static int sinceJump = DOUBLE_JUMP;

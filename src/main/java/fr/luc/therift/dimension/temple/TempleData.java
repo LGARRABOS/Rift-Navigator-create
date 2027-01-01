@@ -9,30 +9,32 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Etat du temple cache : ce qui s'est passe et quand (heure du jeu), blocs poses par les joueurs. */
+/** State of the hidden temple: what happened and when (game time), blocks placed by players. */
 final class TempleData extends SavedData {
     private static final String FILE = "therift_temple";
-    /** Version du temple : la deuxieme (27 decembre 2026 au soir) est seize blocs plus haut, avec d'autres salles. */
+    /** Version of the temple: the second (evening of 27 December 2026) is sixteen blocks higher, with other rooms. */
     private static final int LAYOUT = 2;
 
-    /** Evenement vers heure du jeu ; les feux et les portes en decoulent. */
+    /** Event to game time; the fires and the doors follow from it. */
     final Map<String, Long> events = new HashMap<>();
     final LongSet placed = new LongOpenHashSet();
-    /** Le temple existe dans ce monde (une ile generee avant lui ne l'a pas). */
+    /** The temple exists in this world (an island generated before it does not have it). */
     boolean built;
-    /** Le coeur a ete pris une fois. */
+    /** The heart has been taken once. */
     boolean taken;
-    /** Heure ou le socle porte de nouveau un coeur. */
+    /** Time when the base carries a heart again. */
     long regrows;
 
     static TempleData get(ServerLevel rift) {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(TempleData::new, TempleData::load, null), FILE);
     }
 
-    /** Repetition du sommet ({@code /rift scene summit}, sommet encore froid) : heure ou il prend feu, jamais sauvegardee ; -1 sinon. */
+    /**
+     * Rehearsal of the summit ({@code /rift scene summit}, summit still cold): time when it catches fire, never saved; -1 otherwise.
+     */
     long rehearsal = -1;
 
-    /** Quand l'evenement est arrive, pour le decor seulement : une repetition compte ; {@code null} s'il n'est pas arrive. */
+    /** When the event happened, for the decor only: a rehearsal counts; {@code null} if it has not happened. */
     Long time(String event) {
         final Long since = events.get(event);
         return since == null && rehearsal >= 0 && event.equals(Temple.SUMMIT) ? Long.valueOf(rehearsal) : since;
@@ -53,7 +55,8 @@ final class TempleData extends SavedData {
         data.taken = tag.getBoolean("taken");
         data.regrows = tag.getLong("regrows");
         if (tag.getInt("layout") < LAYOUT) {
-            // premiere version du temple : le nouveau n'est pas encore pose, et ses epreuves recommencent si la forge est froide
+            // first version of the temple: the new one is not placed yet, and its trials start again if the forge is
+            // cold
             data.built = false;
             data.placed.clear();
             if (data.has("forge")) {

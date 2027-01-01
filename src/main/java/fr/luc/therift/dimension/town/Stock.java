@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Les piles de l'entrepot montent et baissent avec la vraie reserve de la ville, une a la fois ; celles des quartiers, avec les recoltes a rapporter. Un bloc de joueur est contourne. */
+/** The piles of the warehouse rise and fall with the town's real reserve, one at a time; those of the quarters, with the harvests to bring back. A player's block is worked around. */
 final class Stock {
     private Stock() {
     }
@@ -27,7 +27,7 @@ final class Stock {
                 continue;
             }
             final List<BlockPos> cells = cells(bay);
-            // le sol des cases doit deja etre pose
+            // the floor of the cells must already be placed
             final double part = site.shown < 1 ? 0 : Math.min(1, data.reserve[i] / Town.capacity(data));
             final int kind = i;
             fill(level, cells, part <= 0 ? 0 : Math.max(data.reserve[i] >= 1 ? 1 : 0, (int) Math.floor(part * cells.size())), n -> kind);
@@ -42,12 +42,12 @@ final class Stock {
             final List<BlockPos> cells = cells(box);
             final int most = Town.heap(data, id), main = id.equals("lumber") ? 0 : Resource.FOOD.ordinal();
             final int wanted = most == 0 || sum < 1 ? 0 : (int) Math.ceil(Math.min(1, sum / most) * cells.size());
-            // un rouleau de toile sur la derniere place
+            // a roll of canvas on the last place
             fill(level, cells, wanted, n -> n > 0 && n == wanted - 1 && left[Resource.CANVAS.ordinal()] >= 1 ? Resource.CANVAS.ordinal() : main);
         });
     }
 
-    /** Un bloc de plus ou de moins vers ce compte. */
+    /** One block more or less towards this count. */
     private static void fill(ServerLevel level, List<BlockPos> cells, int wanted, java.util.function.IntUnaryOperator kind) {
         for (int n = 0; n < cells.size(); n++) {
             final BlockPos pos = cells.get(n);
@@ -58,7 +58,7 @@ final class Stock {
                 return;
             }
             if (n >= wanted && stocked) {
-                // la derniere posee part la premiere
+                // the last one placed leaves first
                 for (int last = cells.size() - 1; last >= n; last--) {
                     if (level.getBlockState(cells.get(last)).is(TownContent.STOCK.get())) {
                         set(level, cells.get(last), Blocks.AIR.defaultBlockState());
@@ -69,13 +69,13 @@ final class Stock {
         }
     }
 
-    /** Aventure remise a neuf : tout part d'un coup la ou c'est charge, le reste a l'approche d'un joueur. */
+    /** Adventure started afresh: everything goes at once where it is loaded, the rest when a player approaches. */
     static void clear(ServerLevel level) {
         java.util.stream.Stream.concat(TownPlan.stock().stream(), TownPlan.piles().values().stream().map(TownPlan.Pile::box)).forEach(bay -> cells(bay).stream().filter(p -> RiftWorld.here(level, p) && level.getBlockState(p).is(TownContent.STOCK.get()))
                 .forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)));
     }
 
-    /** Du fond vers l'allee et du bas vers le haut, en pente. */
+    /** From the back to the aisle and from bottom to top, sloping. */
     private static List<BlockPos> cells(BoundingBox bay) {
         final List<BlockPos> out = new ArrayList<>();
         BlockPos.betweenClosedStream(bay).map(BlockPos::immutable).forEach(out::add);

@@ -34,21 +34,21 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Generateur de faille, un par vaisseau : le « moteur » du saut.
+ * Rift generator, one per ship: the "engine" of the jump.
  * <ul>
- *     <li>Clic droit : logements des cellules d'energie et etat de la charge.</li>
- *     <li>Cle de Create : change l'axe (comme un arbre) ; accroupi, ramasse le bloc.</li>
- *     <li>Bloc cinetique de Create : un arbre entre par les deux faces de son axe. Pendant la charge, il emet un
- *     signal redstone de force 15 (pour liberer des volants d'inertie, par exemple).</li>
+ * <li>Right click: energy cell slots and state of the charge.</li>
+ * <li>Create's wrench: changes the axis (like a shaft); while sneaking, picks the block up.</li>
+ * <li>Create kinetic block: a shaft enters through both faces of its axis. While charging, it emits a redstone signal
+ * of strength 15 (to release flywheels, for example).</li>
  * </ul>
  */
 public class RiftGeneratorBlock extends RotatedPillarKineticBlock implements IBE<RiftGeneratorBlockEntity> {
 
-    /** Cles des autres mods (tag commun). */
+    /** Wrenches of other mods (common tag). */
     public static final TagKey<Item> WRENCHES =
             TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "tools/wrench"));
 
-    /** Vrai pendant la charge : le modele change (voir le blockstate). */
+    /** True while charging: the model changes (see the blockstate). */
     public static final BooleanProperty CHARGING = BooleanProperty.create("charging");
 
     public RiftGeneratorBlock(Properties properties) {
@@ -95,7 +95,7 @@ public class RiftGeneratorBlock extends RotatedPillarKineticBlock implements IBE
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        // La cle de Create tourne le generateur (axe de l'arbre) : on laisse l'objet agir.
+        // Create's wrench turns the generator (shaft axis): we let the item act.
         if (stack.getItem() instanceof WrenchItem || stack.is(WRENCHES)) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }

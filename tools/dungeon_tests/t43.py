@@ -1,4 +1,4 @@
-"""Salles d'apres la victoire : bibliotheque, filons, escalier des cryptes. Apres gen.sh (volume.bin, palette.json). usage: t43.py <dg.log> cx cz avant|apres|relance|gagne (combat : t44.py)"""
+"""Rooms after the victory: library, veins, stairs of the crypts. After gen.sh (volume.bin, palette.json). usage: t43.py <dg.log> cx cz avant|apres|relance|gagne (fight: t44.py)"""
 import sys,time,re,json,array
 sys.path[:0]=['.','C:/Users/garra/work/rift-standalone-outils','C:/Users/garra/Desktop/Rift-Navigator-create/tools/dungeon_tests']
 from t4lib import R,ok

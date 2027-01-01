@@ -25,21 +25,21 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
- * Base des machines de faille : reserve d'energie (mUC), objets (entrees puis sorties), etat, ecran et synchronisation.
- * Les entonnoirs inserent par le dessus et les cotes et sortent par le dessous ({@link #automation}).
+ * Base of the rift machines: energy reserve (mCU), items (inputs then outputs), state, screen and synchronisation.
+ * Hoppers insert through the top and sides and extract through the bottom ({@link #automation}).
  */
 public abstract class MachineBlockEntity extends BlockEntity implements EnergyNode, MenuProvider, Clearable {
-    /** Valeurs envoyees a l'ecran (16 bits chacune : l'energie prend deux cases). */
+    /** Values sent to the screen (16 bits each: energy takes two slots). */
     public static final int DATA = 9;
 
     private final MachineKind kind;
     protected final ItemStackHandler items;
     protected int energy;
     protected MachineStatus status = MachineStatus.IDLE;
-    /** Travaille (animation, sons) : garde quelques ticks pour ne pas clignoter. */
+    /** Working (animation, sounds): kept for a few ticks so as not to flicker. */
     private boolean working;
     private int restTicks;
-    /** Client : avancement de l'animation, en ticks de travail. */
+    /** Client: progress of the animation, in ticks of work. */
     private float spin;
     private float lastSpin;
 
@@ -87,7 +87,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
         return energy;
     }
 
-    /** Avancement de 0 a 1000. */
+    /** Progress from 0 to 1000. */
     protected int progress() {
         return 0;
     }
@@ -103,7 +103,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
     protected void contentsChanged() {
     }
 
-    /** Un tick de travail (serveur) : renvoie vrai si la machine a travaille. Met {@link #status} a jour. */
+    /** One tick of work (server): returns true if the machine worked. Updates {@link #status}. */
     protected abstract boolean work();
 
     // --- cycle -------------------------------------------------------------------------------------------------------
@@ -153,8 +153,8 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
     }
 
     /**
-     * Vide la machine sans rien lacher. Appele par Sable quand un vaisseau est assemble ou desassemble, apres la copie du bloc :
-     * sans cela, {@link #dropContents} lachait les objets en plus de la copie.
+     * Empties the machine without dropping anything. Called by Sable when a ship is assembled or disassembled, after the block
+     * is copied: without this, {@link #dropContents} dropped the items on top of the copy.
      */
     @Override
     public void clearContent() {
@@ -163,7 +163,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
         }
     }
 
-    /** Machine cassee : tous ses objets tombent, l'energie de sa reserve est perdue. */
+    /** Machine broken: all its items fall, the energy of its reserve is lost. */
     public void dropContents() {
         for (int i = 0; i < items.getSlots(); i++) {
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), items.getStackInSlot(i));
@@ -171,7 +171,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
         }
     }
 
-    // --- energie : machine consommatrice par defaut -----------------------------------------------------------------
+    // --- energy: consuming machine by default -----------------------------------------------------------------
 
     @Override
     public int supply() {
@@ -195,9 +195,9 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
         setChanged();
     }
 
-    // --- automatisation -----------------------------------------------------------------------------------------------
+    // --- automation -----------------------------------------------------------------------------------------------
 
-    /** Un objet du dessous peut-il sortir de cet emplacement ? Les sorties, par defaut. */
+    /** Can an item leave this slot through the bottom? The outputs, by default. */
     protected boolean canExtract(int slot) {
         return slot >= kind.inputs;
     }
@@ -250,7 +250,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
             return isItemValid(slot, stack) ? items.insertItem(slot, stack, simulate) : stack;
         }
 
-        /** Un seul emplacement par objet : un ingredient en trop ne prend pas la place des autres. */
+        /** Only one slot per item: a surplus ingredient does not take the place of the others. */
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot >= kind.inputs || !items.isItemValid(slot, stack)) {
@@ -274,9 +274,10 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
         }
     }
 
-    // --- ecran -------------------------------------------------------------------------------------------------------
+    // --- screen
+    // -------------------------------------------------------------------------------------------------------
 
-    /** Valeurs propres a la machine pour l'ecran (niveau de cuve, combustible...). */
+    /** Values specific to the machine for the screen (tank level, fuel...). */
     protected int extra(int index) {
         return 0;
     }
@@ -317,7 +318,7 @@ public abstract class MachineBlockEntity extends BlockEntity implements EnergyNo
         return new MachineMenu(id, inventory, this, data());
     }
 
-    // --- sauvegarde --------------------------------------------------------------------------------------------------
+    // --- saving --------------------------------------------------------------------------------------------------
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {

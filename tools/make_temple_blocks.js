@@ -1,5 +1,5 @@
-// Blocs de l'interieur du temple : node tools/make_temple_blocks.js. Textures : blockbench/temple/textures (temple.py, lumiere d'en haut a gauche :
-// aucune rotation au hasard). Ecrit textures, modeles, blockstates, butin, taille de pierre, tags et noms.
+// Blocks of the temple's interior: node tools/make_temple_blocks.js. Textures: blockbench/temple/textures (temple.py, light from the top left:
+// no random rotation). Writes textures, models, blockstates, loot, stonecutting, tags and names.
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), RES = path.join(ROOT, 'src/main/resources'), A = path.join(RES, 'assets/therift'), D = path.join(RES, 'data');
@@ -9,7 +9,7 @@ const I = (n, parent) => write(path.join(A, 'models/item', n + '.json'), { paren
 const SRC = path.join(ROOT, 'blockbench/temple/textures');
 for (const f of fs.readdirSync(SRC)) if (f.endsWith('.png')) fs.copyFileSync(path.join(SRC, f), path.join(A, 'textures/block', f));
 
-// poids des variantes, dans l'ordre des textures _0, _1...
+// weights of the variants, in the order of the textures _0, _1...
 const VARIANTS = { temple_bricks: [4, 4, 4, 1], cracked_temple_bricks: [1, 1], mossy_temple_bricks: [1, 1], temple_panel: [2, 1], temple_stone: [2, 1, 1],
     temple_tiles: [2, 1, 2, 1], temple_paving: [2, 1, 1], temple_ceiling: [1, 2], temple_brass_plate: [2, 1, 1], temple_glass: [1, 3], temple_pillar: [11, 1] };
 const NAMES = { temple_bricks: 'Temple Bricks', cracked_temple_bricks: 'Cracked Temple Bricks', mossy_temple_bricks: 'Mossy Temple Bricks', temple_panel: 'Temple Panel',
@@ -32,14 +32,14 @@ M('temple_lamp', { parent: 'minecraft:block/block', textures: { all: b('temple_l
     faces: Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map((f) => [f, { texture: '#all', cullface: f }])) }] });
 for (const n of ['temple_pillar_base', 'temple_pillar_capital', 'temple_medallion', 'temple_carved_brass', 'temple_lamp']) { B(n, { variants: { '': { model: b(n) } } }); I(n, b(n)); }
 
-// bande de laiton : la frise suit la ligne ; couchee, elle fait aussi le tour des quatre cotes. La texture _vertical evite de tourner l'eclairage.
+// brass band: the frieze follows the line; lying down, it also goes around the four sides. The _vertical texture avoids turning the lighting.
 const faces = (up, side) => ({ parent: 'minecraft:block/cube', textures: { particle: b(side), north: b(side), south: b(side), east: b(side), west: b(side), up: b(up), down: b(up) } });
 for (const i of [0, 1]) { const h = 'temple_brass_trim_' + i, v = 'temple_brass_trim_vertical_' + i; M(h, faces(h, h)); M(h + '_z', faces(v, h)); M(v, faces('temple_brass_trim_top', v)); }
 const trim = (m) => [0, 1].map((i) => ({ model: b(m(i)), weight: 2 - i }));
 B('temple_brass_trim', { variants: { 'axis=x': trim((i) => 'temple_brass_trim_' + i), 'axis=y': trim((i) => 'temple_brass_trim_vertical_' + i), 'axis=z': trim((i) => `temple_brass_trim_${i}_z`) } });
 I('temple_brass_trim', b('temple_brass_trim_0'));
 
-// dalles, escaliers, muret
+// slabs, stairs, wall
 for (const [n, end] of [['temple_stone', 'temple_stone_0'], ['temple_brass_trim', 'temple_brass_trim_top']]) {
     const textures = { bottom: b(end), side: b(n + '_0'), top: b(end) };
     M(n + '_slab', { parent: 'minecraft:block/slab', textures }); M(n + '_slab_top', { parent: 'minecraft:block/slab_top', textures });

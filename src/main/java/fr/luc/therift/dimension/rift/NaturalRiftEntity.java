@@ -21,30 +21,36 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Faille verticale qui mene a pied dans The Rift ({@link RiftTravel#enter}) : faille naturelle, qui attire les joueurs
- * proches, ou faille de detresse ouverte par la balise (sans attraction). Elle se forme en 4 s, ne touche ni les blocs ni
- * les autres entites, et n'est pas sauvegardee : une faille ouverte disparait au redemarrage.
+ * Vertical rift leading on foot into The Rift ({@link RiftTravel#enter}): natural rift, which attracts nearby players, or
+ * distress rift opened by the beacon (without attraction). It forms in 4 s, touches neither blocks nor other entities,
+ * and is not saved: an open rift disappears on restart.
  */
 public class NaturalRiftEntity extends Entity implements RiftView {
     public static final float WIDTH = 2.5f;
     public static final float HEIGHT = 4.0f;
-    /** Formation (et duree minimale avant de pouvoir y entrer), puis fermeture, en ticks. */
+    /** Forming (and minimum time before one can enter), then closing, in ticks. */
     public static final int FORMING_TICKS = 80;
     public static final int CLOSING_TICKS = 20;
     private static final int COLOR = 0xB44CFF;
-    /** Attraction par tick au bord du rayon, et juste avant la zone de prise (plus fort qu'un joueur qui court en sautant). */
+    /**
+     * Attraction per tick at the edge of the radius, and just before the grip zone (stronger than a player running and
+     * jumping).
+     */
     private static final double PULL_EDGE = 0.02;
     private static final double PULL_CENTER = 0.24;
-    /** Zone de prise, en blocs autour du centre : la faille y emporte le joueur, on ne s'en echappe plus. */
+    /** Grip zone, in blocks around the centre: the rift carries the player off there, there is no more escape. */
     private static final double GRIP = 4.5;
     private static final double GRIP_SPEED = 0.45;
     private static final double GRIP_SPEED_CENTER = 0.8;
-    /** Vitesse a laquelle un joueur bloque par un mur, ou sous la faille, est souleve. */
+    /** Speed at which a player blocked by a wall, or under the rift, is lifted. */
     private static final double LIFT = 0.35;
-    /** Un joueur reste trop pres aussi longtemps (ticks) est absorbe, meme si un bloc le retient. */
+    /** A player staying too close for this long (ticks) is absorbed, even if a block holds them back. */
     private static final int HOLD_TICKS = 60;
     private static final double HOLD_SHARE = 0.6;
-    /** Part du rayon ou un mur entre le joueur et la faille ne le protege plus : il est souleve, et compte comme retenu. */
+    /**
+     * Share of the radius from which a wall between the player and the rift no longer protects them: they are lifted,
+     * and count as held.
+     */
     private static final double WALL_SHARE = 0.8;
 
     private static final EntityDataAccessor<Boolean> CLOSING =
@@ -52,15 +58,15 @@ public class NaturalRiftEntity extends Entity implements RiftView {
     private static final EntityDataAccessor<Integer> PULL_RADIUS =
             SynchedEntityData.defineId(NaturalRiftEntity.class, EntityDataSerializers.INT);
 
-    /** Joueurs que la faille laisse tranquilles (ils viennent de voyager, ou ecoutent la voix), par identifiant. */
+    /** Players the rift leaves alone (they have just travelled, or are listening to the voice), by identifier. */
     private static final EntityDataAccessor<CompoundTag> SPARED =
             SynchedEntityData.defineId(NaturalRiftEntity.class, EntityDataSerializers.COMPOUND_TAG);
 
-    /** Serveur : depuis combien de ticks chaque joueur est retenu pres de la faille. */
+    /** Server: for how many ticks each player has been held near the rift. */
     private final Map<UUID, Integer> held = new HashMap<>();
-    /** Heure du monde de la fermeture (compte meme quand le monde ne tourne plus faute de joueur). */
+    /** World time of the closing (counts even when the world no longer runs for lack of a player). */
     private long closesAt = Long.MAX_VALUE;
-    /** Tick local (serveur ou client) du debut de la fermeture, -1 avant. */
+    /** Local tick (server or client) of the start of the closing, -1 before. */
     private int closedAt = -1;
 
     public NaturalRiftEntity(EntityType<? extends NaturalRiftEntity> type, Level level) {
@@ -69,7 +75,7 @@ public class NaturalRiftEntity extends Entity implements RiftView {
         setNoGravity(true);
     }
 
-    /** @param floor milieu du bas de la faille ; elle regarde dans la direction {@code yaw} */
+    /** @param floor middle of the bottom of the rift; it faces direction {@code yaw} */
     public static NaturalRiftEntity open(ServerLevel level, Vec3 floor, float yaw, int lifetimeTicks, int pullRadius) {
         final NaturalRiftEntity rift = new NaturalRiftEntity(RiftTravel.NATURAL_RIFT.get(), level);
         rift.setPos(floor.x, floor.y + HEIGHT / 2, floor.z);
@@ -142,7 +148,7 @@ public class NaturalRiftEntity extends Entity implements RiftView {
         }
     }
 
-    /** Un bloc peut retenir le joueur a cote ou en dessous de la faille : elle finit quand meme par le prendre. */
+    /** A block may hold the player beside or below the rift: it ends up taking them all the same. */
     private boolean heldTooLong(Player player, double distance, int radius) {
         final boolean close = distance <= radius * HOLD_SHARE
                 || distance <= radius * WALL_SHARE && blocked(player, toCenter(player));
@@ -153,12 +159,12 @@ public class NaturalRiftEntity extends Entity implements RiftView {
         return held.merge(player.getUUID(), 1, Integer::sum) >= HOLD_TICKS;
     }
 
-    /** Du milieu du corps du joueur au centre de la faille. */
+    /** From the middle of the player's body to the centre of the rift. */
     private Vec3 toCenter(Player player) {
         return position().subtract(player.getBoundingBox().getCenter());
     }
 
-    /** Le joueur touche-t-il le plan de la faille, dans son ouverture ? */
+    /** Does the player touch the plane of the rift, within its opening? */
     private boolean touches(Player player) {
         final Vec3 n = normal();
         final Vec3 d = player.getBoundingBox().getCenter().subtract(position());
@@ -167,10 +173,10 @@ public class NaturalRiftEntity extends Entity implements RiftView {
     }
 
     /**
-     * Attraction, calculee par le client du joueur (c'est lui qui decide de son mouvement). Du bord du rayon a la zone de
-     * prise elle grandit jusqu'a depasser un joueur qui court ; dans cette zone elle le souleve et l'emporte au centre. Un
-     * mur ou une marche entre lui et la faille ne l'arrete pas : il est tire par-dessus. Rien en creatif, en spectateur,
-     * sur une monture, ni pour un joueur epargne ({@link #SPARED}).
+     * Attraction, computed by the player's client (it decides the player's movement). From the edge of the radius to the
+     * grip zone it grows until it outpaces a running player; in that zone it lifts them and carries them to the centre. A
+     * wall or a step between them and the rift does not stop it: they are pulled over it. Nothing in creative, in
+     * spectator, on a mount, nor for a spared player ({@link #SPARED}).
      */
     private void pullLocalPlayer() {
         final int radius = entityData.get(PULL_RADIUS);
@@ -201,7 +207,7 @@ public class NaturalRiftEntity extends Entity implements RiftView {
             }
             final double flat = to.horizontalDistance();
             double pull = Mth.lerp((radius - distance) / (radius - grip), PULL_EDGE, PULL_CENTER);
-            // Meme vitesse finale au sol, en l'air et dans l'eau, ou le frottement n'est pas le meme.
+            // Same final speed on the ground, in the air and in water, where friction is not the same.
             pull *= player.isInWater() ? 0.45 : player.onGround() ? 1.0 : 0.2;
             final Vec3 pulled = flat < 0.05 ? speed : speed.add(to.x / flat * pull, 0, to.z / flat * pull);
             final boolean below = to.y > 1.2;
@@ -213,7 +219,7 @@ public class NaturalRiftEntity extends Entity implements RiftView {
         }
     }
 
-    /** Un bloc empeche-t-il le joueur d'avancer vers la faille ? */
+    /** Does a block prevent the player from moving towards the rift? */
     private boolean blocked(Player player, Vec3 to) {
         final double flat = to.horizontalDistance();
         return flat > 0.3 && !level().noCollision(player,
@@ -238,7 +244,7 @@ public class NaturalRiftEntity extends Entity implements RiftView {
         return new AABB(getX() - ex, getY() - HEIGHT / 2, getZ() - ez, getX() + ex, getY() + HEIGHT / 2, getZ() + ez);
     }
 
-    // --- forme -----------------------------------------------------------------------------------------------------
+    // --- shape -----------------------------------------------------------------------------------------------------
 
     @Override
     public float riftWidth() {
@@ -272,7 +278,7 @@ public class NaturalRiftEntity extends Entity implements RiftView {
         return closedAt < FORMING_TICKS ? 0f : Math.min(1f, (tickCount + partialTick - closedAt) / CLOSING_TICKS);
     }
 
-    // --- entite sans corps, jamais sauvegardee ------------------------------------------------------------------------
+    // --- bodiless entity, never saved ------------------------------------------------------------------------
 
     @Override
     public AABB getBoundingBoxForCulling() {

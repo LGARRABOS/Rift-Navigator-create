@@ -1,6 +1,6 @@
 package fr.luc.therift.dimension.client;
 
-/** Detecte le swing Minecraft, puis laisse jouer toute la duree du clip Blockbench. */
+/** Detects the Minecraft swing, then lets the whole Blockbench clip play. */
 final class AttackClipClock {
     private float lastAge = Float.NEGATIVE_INFINITY;
     private float previousSwing;

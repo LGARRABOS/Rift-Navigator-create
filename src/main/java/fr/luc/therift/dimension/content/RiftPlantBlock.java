@@ -16,8 +16,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Petite plante de The Rift (herbe, bulbe de brume) : sur le sol de The Rift seulement. L'herbe se change en grande
- * herbe a la poudre d'os, comme l'herbe vanilla.
+ * Small plant of The Rift (grass, mist bulb): on The Rift's soil only. The grass turns into tall grass with bone meal,
+ * like vanilla grass.
  */
 public class RiftPlantBlock extends BushBlock implements BonemealableBlock {
     public static final VoxelShape GRASS_SHAPE = box(2, 0, 2, 14, 13, 14);

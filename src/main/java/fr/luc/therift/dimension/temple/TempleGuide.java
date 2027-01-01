@@ -10,8 +10,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Ce qu'il reste a faire, sans un mot (demande de Luc, 28 decembre 2026 : objectifs pas clairs) : des etincelles montent en colonne au-dessus de
- * chaque feu a rallumer, puis de la vasque, du coeur, de l'autel du sommet et de la forge.
+ * What is left to do, without a word (asked by Luc, 28 December 2026: goals unclear): sparks rise in a column above each fire to relight, then
+ * above the brazier, the heart, the altar of the summit and the forge.
  */
 final class TempleGuide {
     private static final double SEEN = 44;
@@ -57,13 +57,16 @@ final class TempleGuide {
             out.add(plan.plinth.above());
         }
         if (data.has("won_coeur") && !data.has(Temple.SUMMIT)) {
-            // la suite est au nord, par le pont reforme
+            // what follows is to the north, over the restored bridge
             out.add(plan.balcony);
         }
         return out;
     }
 
-    /** A chacun selon sa main : sans flambeau, les supports luisent ; flambeau eteint, le feu ou l'allumer. */
+    /**
+     * To each according to their hand: without a torch, the stands glow; with an unlit torch, the fire where it can be
+     * lit.
+     */
     private static void torches(ServerLevel level, TempleData data, TempleLayout plan) {
         final List<BlockPos> stands = new ArrayList<>(), fires = new ArrayList<>();
         for (int i = 0; i < 4; i++) {

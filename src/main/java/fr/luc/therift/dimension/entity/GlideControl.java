@@ -5,14 +5,17 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.phys.Vec3;
 
-/** Vol sans gravite : la creature tourne vers son but et avance le long de son cap, sans demi-tour sur place. */
+/**
+ * Flight without gravity: the creature turns towards its goal and moves along its heading, without turning round on the
+ * spot.
+ */
 final class GlideControl extends MoveControl {
     private final float turn;
     private final double inertia;
 
     /**
-     * @param turn    degres de virage par tick
-     * @param inertia part de la nouvelle vitesse prise a chaque tick (petit : lourd)
+     * @param turn    degrees of turn per tick
+     * @param inertia share of the new speed taken each tick (small: heavy)
      */
     GlideControl(Mob mob, float turn, double inertia) {
         super(mob);
@@ -52,7 +55,7 @@ final class GlideControl extends MoveControl {
             mob.yHeadRot = mob.getYRot();
         }
         mob.setXRot(Mth.approach(mob.getXRot(), (float) -(Mth.atan2(to.y, Math.max(flat, 1)) * Mth.RAD_TO_DEG), 3f));
-        // ralentit pres du but, et quand il est de cote (sinon elle tourne autour sans fin)
+        // slows down near the goal, and when the goal is to the side (otherwise it circles around it forever)
         final Vec3 heading = Vec3.directionFromRotation(0, mob.getYRot());
         final double facing = flat < 0.3 ? 0 : Mth.clamp((heading.x * to.x + heading.z * to.z) / flat, 0.15, 1);
         final double speed = speedModifier * mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FLYING_SPEED);

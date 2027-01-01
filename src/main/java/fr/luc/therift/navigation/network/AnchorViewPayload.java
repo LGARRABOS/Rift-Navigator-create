@@ -11,17 +11,16 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Serveur vers client : ouvre l'ecran de reglage d'une ancre.
- *
- * @param editable le joueur peut changer les reglages (sinon l'ecran ne montre que l'entree de secours)
- * @param rescue   l'ancre ouvre une faille de secours vers The Rift tant que l'expedition dure
+ * Server to client: opens the settings screen of an anchor.
+ * @param editable the player can change the settings (otherwise the screen shows only the rescue entrance)
+ * @param rescue   the anchor opens a rescue rift to The Rift as long as the expedition lasts
  */
 public record AnchorViewPayload(BlockPos pos, String code, int tier, String name, int height,
                                 int minHeight, int maxHeight, boolean privateMode, List<Ship> ships,
                                 boolean editable, boolean rescue)
         implements CustomPacketPayload {
 
-    /** Un vaisseau qui a appris l'ancre, et s'il est autorise en mode prive. */
+    /** A ship that has learnt the anchor, and whether it is allowed in private mode. */
     public record Ship(UUID id, String name, boolean allowed) {
     }
 

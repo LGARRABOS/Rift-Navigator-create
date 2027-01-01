@@ -18,14 +18,14 @@ import top.theillusivec4.curios.api.type.capability.ICurio;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 /**
- * Curios (facultatif) : un emplacement reserve au planeur, un au grappin, un a la carte des eveils ({@code data/therift/curios}). Charge
- * seulement si le mod est la : rien d'autre ne doit nommer cette classe.
+ * Curios (optional): one slot reserved for the glider, one for the grapple, one for the waking map ({@code data/therift/curios}). Loaded
+ * only if the mod is present: nothing else may name this class.
  */
 public final class DimensionCurios {
     private DimensionCurios() {
     }
 
-    /** Lu dans l'emplacement meme : les recherches de Curios gardent leur reponse pendant un tick, meme si l'objet a change. */
+    /** Read from the slot itself: Curios lookups keep their answer for a tick, even if the item has changed. */
     private static ItemStack worn(LivingEntity entity, String slot) {
         return CuriosApi.getCuriosInventory(entity).flatMap(worn -> worn.getStacksHandler(slot))
                 .filter(stacks -> stacks.getSlots() > 0).map(stacks -> stacks.getStacks().getStackInSlot(0)).orElse(ItemStack.EMPTY);
@@ -41,7 +41,7 @@ public final class DimensionCurios {
                     return true;
                 }).orElse(false);
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
-            // en l'air, le clic droit sert l'objet au lieu de le ranger
+            // in the air, right click uses the item instead of stowing it
             final ICurioItem curio = new ICurioItem() {
                 @Override
                 public boolean canEquipFromUse(SlotContext context, ItemStack stack) {
@@ -49,8 +49,8 @@ public final class DimensionCurios {
                 }
 
                 /**
-                 * En creatif, le clic droit laisse aussi l'objet dans la main : on en avait deux. Curios appelle aussi cette methode
-                 * quand on depose l'objet dans l'emplacement, avec l'objet range lui-meme : ne vider que la main.
+                 * In creative, right click also leaves the item in the hand: you ended up with two. Curios also calls this method
+                 * when the item is dropped into the slot, with the stowed item itself: only empty the hand.
                  */
                 @Override
                 public void onEquipFromUse(SlotContext context, ItemStack stack) {
@@ -63,7 +63,7 @@ public final class DimensionCurios {
             };
             CuriosApi.registerCurio(ItemContent.RIFT_GLIDER.get(), curio);
             CuriosApi.registerCurio(ItemContent.RIFT_GRAPPLE.get(), curio);
-            // le clic droit ouvre la carte, il ne la range pas
+            // right click opens the map, it does not stow it
             CuriosApi.registerCurio(WakingStoneContent.MAP.get(), new ICurioItem() {
                 @Override
                 public boolean canEquipFromUse(SlotContext context, ItemStack stack) {
@@ -71,7 +71,7 @@ public final class DimensionCurios {
                 }
             });
         }));
-        // Dans The Rift, une mort ne fait rien perdre (RiftDeath) : les emplacements de Curios non plus
+        // In The Rift, a death loses nothing (RiftDeath): neither do the Curios slots
         NeoForge.EVENT_BUS.addListener((DropRulesEvent event) -> {
             if (RiftWorld.isRift(event.getEntity().level())) {
                 event.addOverride(stack -> true, ICurio.DropRule.ALWAYS_KEEP);

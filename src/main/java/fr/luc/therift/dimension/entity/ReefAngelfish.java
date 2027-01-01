@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.Nullable;
 
-/** Poisson-ange des recifs : comme le poisson de faille, en trois robes gardees dans le seau. */
+/** Reef angelfish: like the rift fish, in three coats kept in the bucket. */
 public class ReefAngelfish extends RiftFish {
     public static final int COATS = 3;
     private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(ReefAngelfish.class, EntityDataSerializers.INT);
@@ -31,7 +31,7 @@ public class ReefAngelfish extends RiftFish {
         builder.define(COAT, 0);
     }
 
-    /** Robe, de 0 a 2. */
+    /** Coat, from 0 to 2. */
     public int coat() {
         return entityData.get(COAT);
     }

@@ -7,8 +7,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Serveur vers client : etat du temps de The Rift ({@code world/RiftWeather}) : decalage de la pulsation (sommeil) et
- * tempete en cours (heures de debut et de fin, 0 sans tempete).
+ * Server to client: state of The Rift's weather ({@code world/RiftWeather}): offset of the pulse (sleep) and storm in
+ * progress (start and end times, 0 without a storm).
  */
 public record RiftStatePayload(long pulseOffset, long stormStart, long stormEnd) implements CustomPacketPayload {
 

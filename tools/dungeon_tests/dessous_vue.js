@@ -1,5 +1,5 @@
-// Vue en perspective du dessous de l'ile. usage : node dessous_vue.js <image.png> <x> <y> <z> <vers x> <vers y> <vers z> <carte.json> [autre carte.json]
-// Coordonnees de la carte (0..2R) ; les cartes sont ecrites par dessous.py. Deux cartes : avant a gauche, apres a droite.
+// Perspective view of the underside of the island. usage: node dessous_vue.js <image.png> <x> <y> <z> <to x> <to y> <to z> <map.json> [other map.json]
+// Coordinates of the map (0..2R); the maps are written by dessous.py. Two maps: before on the left, after on the right.
 const fs=require('fs'),zlib=require('zlib');const [,,out,...a]=process.argv,[X,Y,Z,U,V,W]=a.slice(0,6).map(Number),maps=a.slice(6).map(f=>JSON.parse(fs.readFileSync(f)));
 const w=720,h=480,D=Buffer.alloc((w*maps.length*3+1)*h);const n=v=>{const l=Math.hypot(...v);return v.map(q=>q/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const f=n([U-X,V-Y,W-Z]),r=n(cr(f,[0,1,0])),u=cr(r,f);

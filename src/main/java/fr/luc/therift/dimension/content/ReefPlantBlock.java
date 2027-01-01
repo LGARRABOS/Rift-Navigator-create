@@ -26,8 +26,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Corail, anemone ou eponge des recifs, sur terre ou dans l'eau de faille. La propriete {@code waterlogged} de Minecraft ne
- * contient que son eau bleue : {@link #SUBMERGED} contient l'eau de faille.
+ * Coral, anemone or sponge of the reefs, on land or in rift water. Minecraft's {@code waterlogged} property only holds its
+ * blue water: {@link #SUBMERGED} holds rift water.
  */
 public class ReefPlantBlock extends BushBlock implements LiquidBlockContainer, BucketPickup {
     public static final BooleanProperty SUBMERGED = BooleanProperty.create("submerged");
@@ -120,7 +120,7 @@ public class ReefPlantBlock extends BushBlock implements LiquidBlockContainer, B
         return new ItemStack(TerrainContent.RIFT_WATER_BUCKET.get());
     }
 
-    /** Peut-on lui retirer son eau au seau ? */
+    /** Can its water be taken with a bucket? */
     protected boolean driesOut() {
         return true;
     }
