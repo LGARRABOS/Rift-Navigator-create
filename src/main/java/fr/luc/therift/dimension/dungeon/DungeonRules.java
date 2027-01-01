@@ -14,6 +14,7 @@ import fr.luc.therift.dimension.respawn.WakingStoneBlock;
 import fr.luc.therift.dimension.respawn.WakingShrine;
 import fr.luc.therift.dimension.respawn.WakingStones;
 import fr.luc.therift.dimension.temple.Temple;
+import fr.luc.therift.dimension.world.IslandRules;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -179,7 +180,7 @@ public final class DungeonRules {
         if (!(level instanceof ServerLevel rift) || !RiftWorld.isRift(level)) {
             return false;
         }
-        if (WakingStones.isShrine(rift, pos) || ReefRules.isProtected(rift, pos) || Temple.isProtected(rift, pos)) {
+        if (WakingStones.isShrine(rift, pos) || ReefRules.isProtected(rift, pos) || Temple.isProtected(rift, pos) || IslandRules.isProtected(rift, pos)) {
             return true;
         }
         final DungeonSite site = DungeonSite.at(pos.getX(), pos.getZ());
@@ -315,6 +316,10 @@ public final class DungeonRules {
             return false;
         }
         if (!holds(rift, pos)) {
+            if (IslandRules.refuses(rift, pos, player)) {
+                IslandRules.warn(player);
+                return true;
+            }
             return false;
         }
         if (player instanceof net.minecraft.server.level.ServerPlayer to) {
@@ -366,7 +371,8 @@ public final class DungeonRules {
             event.setCanceled(true);
             NoticePayload.show(event.getPlayer(), Component.translatable(isVein(level, event.getPos()) ? "message.therift.veins_sealed"
                     : ReefRules.isProtected(level, event.getPos()) ? "message.therift.reef_protected"
-                    : Temple.isProtected(level, event.getPos()) ? "message.therift.temple_protected" : "message.therift.dungeon_protected"));
+                    : Temple.isProtected(level, event.getPos()) ? "message.therift.temple_protected"
+                    : IslandRules.isProtected(level, event.getPos()) ? "message.therift.island_protected" : "message.therift.dungeon_protected"));
         }
     }
 

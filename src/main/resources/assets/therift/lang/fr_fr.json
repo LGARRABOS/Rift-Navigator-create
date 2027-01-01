@@ -886,6 +886,7 @@
   "message.therift.dungeon_renewing": "Le donjon se reforme, te voici devant son seuil",
   "message.therift.dungeon_protected": "Le Gardien protège ces murs",
   "message.therift.no_liquid": "Aucun liquide ne tient dans ce lieu",
+  "message.therift.island_protected": "Crash Island reste comme elle est",
   "message.therift.door_wakes": "La grande porte se réveille",
   "message.therift.mechanism_open": "La grande porte est ouverte",
   "entity.therift.sylvan_guardian": "Sylvan Guardian",
@@ -1936,6 +1937,8 @@
   "journey.therift.place.navigation_crossing": "La traversée",
   "journey.therift.place.navigation_bigger": "Voir plus grand",
   "journey.therift.place.navigation_mishaps": "Les imprévus",
+  "waking.therift.on_foot": "La carte n'y mène pas : vas-y à pied.",
+  "waking.therift.place.temple_goal": "Temple à explorer",
   "settings.therift.title": "Réglages de The Rift",
   "settings.therift.open": "Réglages de The Rift",
   "settings.therift.on": "Oui",
@@ -2221,6 +2224,9 @@
   "settings.therift.option.flywheel.outputPerMass.unit": "su",
   "settings.therift.option.flywheel.maxMasses": "Nombre maximal de masses",
   "settings.therift.option.flywheel.maxMasses.help": "Autour d'un palier.",
+  "settings.therift.section.crashIsland": "Île de crash",
+  "settings.therift.option.crashIsland.protected": "Interdire d'y construire",
+  "settings.therift.option.crashIsland.protected.help": "Les joueurs n'y posent et n'y cassent aucun bloc. Minerais, cristaux, cultures et plantes se récoltent toujours. Le mode Créatif est épargné.",
   "settings.therift.section.protection": "Zones protégées",
   "settings.therift.option.protection.respectClaims": "Respecter les terrains revendiqués",
   "settings.therift.option.protection.respectClaims.help": "Aucun vaisseau n'arrive là où son propriétaire n'a pas le droit de construire.",
@@ -2230,7 +2236,5 @@
   "settings.therift.option.protection.opsBypass.help": "Les protections ne les arrêtent pas.",
   "settings.therift.section.debug": "Développement",
   "settings.therift.option.debug.testCommands": "Commandes de test",
-  "settings.therift.option.debug.testCommands.help": "Pour les opérateurs de niveau 4. À laisser sur Non sur un vrai serveur.",
-  "waking.therift.on_foot": "La carte n'y mène pas : vas-y à pied.",
-  "waking.therift.place.temple_goal": "Temple à explorer"
+  "settings.therift.option.debug.testCommands.help": "Pour les opérateurs de niveau 4. À laisser sur Non sur un vrai serveur."
 }

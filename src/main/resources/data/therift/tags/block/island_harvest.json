@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "#c:ores",
+    "#minecraft:crops",
+    "minecraft:cobweb",
+    "therift:small_rift_crystal_cluster",
+    "therift:medium_rift_crystal_cluster",
+    "therift:large_rift_crystal_cluster",
+    "therift:cyan_crystal_cluster",
+    "therift:magenta_crystal_cluster",
+    "therift:rift_short_grass",
+    "therift:tall_rift_grass",
+    "therift:glow_mushroom",
+    "therift:rift_berry_bush",
+    "therift:mist_bulb_plant",
+    "therift:golden_grass",
+    "therift:golden_reef_flower",
+    "therift:blue_reef_flower",
+    "therift:golden_lantern_flower",
+    "therift:dead_rift_bush",
+    "therift:ash_mushroom",
+    "therift:crystal_sprouts",
+    "therift:black_fern",
+    "therift:red_bulb",
+    "therift:wayfarer_stone",
+    "therift:dimensional_anchor",
+    "therift:dimensional_anchor_t2"
+  ]
+}

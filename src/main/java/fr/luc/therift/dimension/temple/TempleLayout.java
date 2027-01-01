@@ -141,6 +141,8 @@ final class TempleLayout {
     /** Always-lit fires of the other rooms, near a stand. */
     final List<BlockPos> sources;
     final BlockPos cloudSource;
+    /** Chests: one per wing, then the secret islet and the cave behind the cascade. */
+    final List<BlockPos> chests;
     /** Brazier of the secret islet. */
     final BlockPos islet;
     final net.minecraft.world.phys.AABB clouds;
@@ -265,6 +267,7 @@ final class TempleLayout {
         shell = new Shell(pos(glass.getAsJsonArray("c")), glass.get("r").getAsInt());
         o.getAsJsonArray("voie").forEach(v -> road.add(new Light(pos(v.getAsJsonArray()), v.getAsJsonArray().get(3).getAsInt())));
         plinth = pos(o.getAsJsonArray("socle"));
+        chests = list(o.getAsJsonArray("coffres"));
         islet = pos(o.getAsJsonArray("ilot"));
         belvedere = pos(o.getAsJsonArray("belvedere"));
         entrance = pos(o.getAsJsonArray("entree"));

@@ -98,6 +98,7 @@ public final class RiftDimension {
         RiftWorld.register(modBus);
         fr.luc.therift.dimension.world.RiftWeather.register();
         fr.luc.therift.dimension.dungeon.DungeonRules.register();
+        fr.luc.therift.dimension.world.IslandRules.register();
         fr.luc.therift.dimension.temple.Temple.register();
         NeoForge.EVENT_BUS.addListener(DimensionCommands::register);
         // world seed for the giant islands and their relief, noted before the worlds are created

@@ -63,7 +63,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Temple {
     /** From the summit, flat: every room, and the way up. */
     private static final double WHOLE_TEMPLE = 110;
-    static final String NAVE = "nave", SUMMIT = "summit", FORGE = "forge", BRIDGES = "ponts", BRIDGES_BACK = "ponts_rendus", STEPS = "marches", STEPS_SOUTH = "marches_sud";
+    /** {@code FORGE}: the temple is finished, until it is renewed; {@code VILLAGE}: the village forge burns, for good. */
+    static final String NAVE = "nave", SUMMIT = "summit", FORGE = "forge", VILLAGE = "forge_village", BRIDGES = "ponts", BRIDGES_BACK = "ponts_rendus", STEPS = "marches", STEPS_SOUTH = "marches_sud";
     private static final int STILL = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     /** Blast: rest, warning, flames (ticks). */
     private static final int REST = 70, WARNING = 50, FLAMES = 16;
@@ -126,17 +127,17 @@ public final class Temple {
 
     /**
      * Step of the adventure ({@code quest/Guide}): the village forge if the player carries the heart, otherwise the temple; {@code null} once the forge is
-     * relit, or without a temple.
+     * relit and the player has done the temple, or already owns what it gives, or without a temple.
      */
     @Nullable
     public static CompassGoal goal(ServerLevel level, Player player) {
         final TempleLayout plan = TempleLayout.get();
         // an island not generated yet will have its temple
         final TempleData data = TempleData.get(level);
-        if (data.has(FORGE) || !data.built && RiftWorld.here(level, plan.plinth)) {
+        if (!data.built && RiftWorld.here(level, plan.plinth) || data.has(VILLAGE) && !TempleRenewal.awaits(player) && !canEnd(data, player)) {
             return null;
         }
-        return hasHeart(player) ? new CompassGoal("forge", plan.forge) : new CompassGoal("temple", plan.entrance);
+        return canEnd(data, player) ? new CompassGoal("forge", plan.forge) : new CompassGoal("temple", plan.entrance);
     }
 
     /** Where the waking map shows the temple, or {@code null}: this player has done it (asked by Luc, 1 January 2027), or this world has none. */
@@ -169,7 +170,17 @@ public final class Temple {
 
     /** The village forge is relit: the invasions can begin. */
     public static boolean isForgeLit(ServerLevel level) {
-        return TempleData.get(level).has(FORGE);
+        return TempleData.get(level).has(VILLAGE);
+    }
+
+    /** The heart in hand finishes the temple at the village forge; one kept from before a renewal does not, the summit has to burn again. */
+    private static boolean canEnd(TempleData data, Player player) {
+        return hasHeart(player) && !data.has(FORGE) && (!data.has(VILLAGE) || data.has(SUMMIT));
+    }
+
+    /** The summit and the village forge both burn. After a renewal the forge already does, so the summit is the end. */
+    static boolean isFinished(ServerLevel level) {
+        return TempleData.get(level).has(VILLAGE) && TempleData.get(level).has(SUMMIT);
     }
 
     /** In a room of the temple, as long as the forge is cold: the grapple does not work there. */
@@ -212,6 +223,11 @@ public final class Temple {
             return false;
         }
         return active(data) && !data.placed.contains(pos.asLong()) && !(level.getBlockState(pos).getBlock() instanceof AbstractChestBlock);
+    }
+
+    /** Placed by a player between the walls, before the island was closed to building. */
+    public static boolean isPlaced(ServerLevel level, BlockPos pos) {
+        return TempleData.get(level).placed.contains(pos.asLong());
     }
 
     /** Temple block that a left click can operate. */
@@ -332,8 +348,8 @@ public final class Temple {
             // the face opens its eyes, then the fire runs through the gorge and along the way
             add(l.pos(), SUMMIT, eyes.contains(l.pos()) ? TempleScene.EYES : TempleScene.FACE + l.rank(), channel.defaultBlockState(), brazier.defaultBlockState());
         }
-        plan.forgeLights.forEach(p -> add(p, FORGE, 10, channel.defaultBlockState(), brazier.defaultBlockState()));
-        add(plan.forge, FORGE, 0, TempleContent.EMBER_FORGE.get().defaultBlockState(), TempleContent.EMBER_FORGE.get().defaultBlockState());
+        plan.forgeLights.forEach(p -> add(p, VILLAGE, 10, channel.defaultBlockState(), brazier.defaultBlockState()));
+        add(plan.forge, VILLAGE, 0, TempleContent.EMBER_FORGE.get().defaultBlockState(), TempleContent.EMBER_FORGE.get().defaultBlockState());
     }
 
     private static void decor(ServerLevel level, TempleData data) {
@@ -471,12 +487,14 @@ public final class Temple {
         }
         if (now % 10 == 0) {
             TempleReturn.leave(level, data);
+            TempleRenewal.refill(level, data);
             smoke(level, data, plan);
         }
         if (level.players().stream().noneMatch(p -> p.blockPosition().closerThan(plan.nave, 180))) {
             return;
         }
         if (now % 20 == 0) {
+            TempleRenewal.tick(level, data);
             statues(level, data);
             plinth(level, data);
             glint(level, data);
@@ -498,7 +516,7 @@ public final class Temple {
 
     /** The workshop chimney smokes when the forge burns. */
     private static void smoke(ServerLevel level, TempleData data, TempleLayout plan) {
-        if (data.has(FORGE) && RiftWorld.here(level, plan.chimney)) {
+        if (data.has(VILLAGE) && RiftWorld.here(level, plan.chimney)) {
             final Vec3 at = Vec3.atCenterOf(plan.chimney).add(0, 0.8, 0);
             for (ServerPlayer p : level.players()) {
                 if (p.position().distanceTo(at) < 200) {
@@ -1031,7 +1049,9 @@ public final class Temple {
     /** Click on an ember forge. */
     public static void useForge(ServerPlayer player, BlockState state, BlockPos pos) {
         final ServerLevel level = player.serverLevel();
-        if (state.getValue(TempleContent.LIT)) {
+        // after a renewal the village forge still burns: the heart finishes the temple there all the same
+        final boolean ends = RiftWorld.isRift(level) && pos.equals(TempleLayout.get().forge) && canEnd(TempleData.get(level), player);
+        if (state.getValue(TempleContent.LIT) && !ends) {
             player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EmberForgeMenu(id, inventory, pos), Component.translatable("screen.therift.forge")),
                     buf -> buf.writeBlockPos(pos));
             return;
@@ -1047,6 +1067,7 @@ public final class Temple {
         sound(level, pos, SoundContent.BRAZIER_LIGHT.get(), 3f, 0.8f);
         particles(level, ParticleContent.TEMPLE_EMBER.get(), Vec3.atCenterOf(pos).add(0, 0.8, 0), 20, 0.5, 0.1);
         if (RiftWorld.isRift(level) && pos.equals(TempleLayout.get().forge)) {
+            start(level, VILLAGE, TempleScene.FORGE_AT);
             start(level, FORGE, TempleScene.FORGE_AT);
             TempleReturn.endRehearsal(level);
             start(level, SUMMIT, 0);
@@ -1081,6 +1102,7 @@ public final class Temple {
         data.events.clear();
         data.taken = false;
         data.regrows = 0;
+        data.visitors.clear();
         data.setDirty();
         // the temple scenes play again too
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {

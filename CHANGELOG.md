@@ -10,6 +10,10 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   `/rift dungeons renew` resets the nearest one early.
 - New settings screen for every option of the mod: the gear on the title screen and in the pause menu, or "Config" in the mod list. In your own worlds, changes apply at once.
   On a server, the server's values are shown but only its config files can change them. The comments in the config files are now in English only.
+- Every new player can do the temple: when someone who has not done it comes near and nobody is inside, its trials close again and its chests refill. The village forge stays lit
+  and the town is not touched. Each of the four wing chests now holds all the materials for one glider and one grapple. `/rift temple renew` does it at once.
+- Crash Island can no longer be built on: in Survival, players neither place nor break blocks there, village and temple included. Ores, crystals, crops and plants can still be
+  gathered. Turn it off with `crashIsland.protected = false` in `config/therift-dimension-server.toml`.
 - The town and its airship have been redesigned, with 74 new castaway blocks: canvas, rigging, furniture, signs, workshops, quay and sawmill. All eleven quarters can now be
   rebuilt, each in one step, and the airship repairs itself for free once the lumber site, the inn and the gardens stand again. The chapel is now the care centre, where the wounded rest.
   On an already explored world, run `/rift temple build` once: whatever you had rebuilt goes back to ruin, then rebuilds itself for free. Server and players need the same jar.

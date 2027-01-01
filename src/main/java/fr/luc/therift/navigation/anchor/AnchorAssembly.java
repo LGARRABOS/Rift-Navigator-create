@@ -3,6 +3,9 @@ package fr.luc.therift.navigation.anchor;
 import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.api.contraption.BlockMovementChecks.CheckResult;
 import dev.ryanhcode.sable.Sable;
+import com.simibubi.create.content.contraptions.AssemblyException;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import fr.luc.therift.dimension.world.IslandRules;
 import fr.luc.therift.navigation.content.AnchorHolder;
 import fr.luc.therift.navigation.content.DimensionalAnchorBlock;
 import net.minecraft.ChatFormatting;
@@ -60,8 +63,32 @@ public final class AnchorAssembly {
         }
     }
 
+    /**
+     * Putting a ship back into blocks amounts to building: refused on Crash Island ({@code mixin/PhysicsAssemblerShipMixin}). The ship stays a ship, and
+     * can still be changed block by block. Simulated asks again once the ship is aligned, no longer saying for whom: already settled.
+     */
+    public static void checkLanding(ServerSubLevel ship) throws AssemblyException {
+        if (assembler == null) {
+            return;
+        }
+        final var box = ship.boundingBox();
+        final Level level = ship.getLevel();
+        for (double x : new double[] {box.minX(), (box.minX() + box.maxX()) / 2, box.maxX()}) {
+            for (double z : new double[] {box.minZ(), (box.minZ() + box.maxZ()) / 2, box.maxZ()}) {
+                if (IslandRules.refuses(level, BlockPos.containing(x, box.minY(), z), assembler)) {
+                    IslandRules.warn(assembler);
+                    throw new AssemblyException(Component.translatable("message.therift.island_protected"));
+                }
+            }
+        }
+    }
+
     /** Can the current assembly take this block away? */
     public static boolean movable(BlockState state, Level level, BlockPos pos) {
+        // nobody leaves with a piece of Crash Island
+        if (!level.isClientSide && !state.isAir() && IslandRules.refuses(level, pos, assembler)) {
+            return false;
+        }
         if (level.isClientSide || !state.hasBlockEntity() || !(level.getBlockEntity(pos) instanceof AnchorHolder holder)) {
             return true;
         }

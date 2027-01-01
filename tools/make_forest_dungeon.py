@@ -82,6 +82,7 @@ TEXTS = {
     'message.therift.dungeon_renewing': ("Le donjon se reforme, te voici devant son seuil", "The dungeon takes shape again, you stand at its door"),
     'message.therift.dungeon_protected': ("Le Gardien protège ces murs", "The Guardian protects these walls"),
     'message.therift.no_liquid': ('Aucun liquide ne tient dans ce lieu', 'No liquid holds in this place'),
+    'message.therift.island_protected': ('Crash Island reste comme elle est', 'Crash Island stays as it is'),
     'message.therift.source_lit': ("%s : source %s sur %s rallumée. Elle attend d'être reliée au temple", "%s: source %s of %s lit. It waits to be linked to the temple"),
     'message.therift.source_dead': ("Source éteinte : %s. Son levier est au fond de ce quartier", 'Dead source: %s. Its lever is at the far end of that quarter'),
     'message.therift.heart_sources': ('Sources rallumées : %s sur %s. Un levier attend au fond de chaque quartier', 'Sources lit: %s of %s. A lever waits at the far end of each quarter'),

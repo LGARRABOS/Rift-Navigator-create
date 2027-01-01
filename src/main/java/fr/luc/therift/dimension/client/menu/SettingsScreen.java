@@ -44,7 +44,7 @@ public final class SettingsScreen extends FrameScreen {
         PAGES.put("jumps", List.of("jumps", "cost", "charge"));
         PAGES.put("rifts", List.of("rifts", "passage", "shipwreck", "naturalRifts"));
         PAGES.put("machines", List.of("machines", "charger", "flywheel"));
-        PAGES.put("server", List.of("protection", "debug"));
+        PAGES.put("server", List.of("crashIsland", "protection", "debug"));
     }
 
     private static String lastPage = "screen";

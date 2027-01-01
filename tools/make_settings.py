@@ -231,6 +231,10 @@ SECTIONS = {
         "outputPerMass": ("Output per mass", "", "Puissance par masse", "", "su"),
         "maxMasses": ("Maximum masses", "Around one bearing.", "Nombre maximal de masses", "Autour d'un palier."),
     }),
+    "crashIsland": ("Crash Island", "Île de crash", {
+        "protected": ("Nobody builds there", "Players neither place nor break blocks there. Ores, crystals, crops and plants can still be gathered. Creative is spared.",
+                      "Interdire d'y construire", "Les joueurs n'y posent et n'y cassent aucun bloc. Minerais, cristaux, cultures et plantes se récoltent toujours. Le mode Créatif est épargné."),
+    }),
     "protection": ("Protected areas", "Zones protégées", {
         "respectClaims": ("Respect claims", "No ship arrives in a claimed area where its owner may not build.",
                           "Respecter les terrains revendiqués", "Aucun vaisseau n'arrive là où son propriétaire n'a pas le droit de construire."),

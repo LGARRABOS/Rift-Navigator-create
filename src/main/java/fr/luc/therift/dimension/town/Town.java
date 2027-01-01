@@ -130,6 +130,11 @@ public final class Town {
         return data.isAwake() && data.level(quarter) > 0;
     }
 
+    /** What holds up a construction here: the player who placed it must be able to remove it. */
+    public static boolean isObstacle(BlockPos pos) {
+        return Builder.isObstacle(pos);
+    }
+
     /** Quarter the town can raise again, but still in ruins: its service does not exist (Luc, 31 December 2026). The other quarters always provide theirs. */
     public static boolean isShut(ServerLevel level, String quarter) {
         return TownPlan.ids().contains(quarter) && !isRebuilt(level, quarter);

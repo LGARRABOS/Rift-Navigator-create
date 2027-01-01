@@ -59,7 +59,7 @@ final class HearthFlame {
     }
 
     static boolean isOn(ServerLevel level) {
-        return Temple.isForgeLit(level) && Captives.isQuestOn(level) && !Captives.isFree(level, WHO);
+        return Temple.isFinished(level) && Captives.isQuestOn(level) && !Captives.isFree(level, WHO);
     }
 
     /** The torch may leave the rooms for the stairs of the mountain. */

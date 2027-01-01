@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.command.DimensionCommands;
 import fr.luc.therift.dimension.content.MachineContent;
 import fr.luc.therift.dimension.content.TempleContent;
 import fr.luc.therift.dimension.content.TerrainContent;
@@ -50,7 +51,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * {@code /rift temple}: state of the temple; {@code build} places or updates it, with the village forge, on a crash island already generated, without touching
+ * {@code /rift temple}: state of the temple; {@code renew} (level 2) makes it playable again, chests included, without touching the forge or the town; {@code build} places or updates it, with the village forge, on a crash island already generated, without touching
  * players' blocks; {@code reset} starts everything again.
  */
 public final class TempleCommands {
@@ -81,14 +82,18 @@ public final class TempleCommands {
 
     public static LiteralArgumentBuilder<CommandSourceStack> node() {
         return Commands.literal("temple").executes(TempleCommands::status)
-                .then(Commands.literal("build").executes(TempleCommands::build))
-                .then(Commands.literal("check").executes(ctx -> say(ctx, TempleScene.check(rift(ctx)))))
-                .then(Commands.literal("visit").executes(ctx -> {
+                .then(Commands.literal("build").requires(DimensionCommands::debug).executes(TempleCommands::build))
+                .then(Commands.literal("check").requires(DimensionCommands::debug).executes(ctx -> say(ctx, TempleScene.check(rift(ctx)))))
+                .then(Commands.literal("visit").requires(DimensionCommands::debug).executes(ctx -> {
                     final BlockPos to = TempleLayout.get().entrance;
                     ctx.getSource().getPlayerOrException().teleportTo(rift(ctx), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 180, 0);
                     return 1;
                 }))
-                .then(Commands.literal("reset").executes(ctx -> {
+                .then(Commands.literal("renew").executes(ctx -> {
+                    TempleRenewal.renew(rift(ctx));
+                    return say(ctx, "Temple renewed: trials closed, chests refilled; the village forge and the town stay as they are");
+                }))
+                .then(Commands.literal("reset").requires(DimensionCommands::debug).executes(ctx -> {
                     Temple.reset(rift(ctx));
                     rift(ctx).players().forEach(player -> player.setData(TempleContent.DONE, false));
                     // the town is reborn from the forge: it starts again with it

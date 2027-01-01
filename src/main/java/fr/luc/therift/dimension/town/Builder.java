@@ -48,6 +48,10 @@ final class Builder {
         return OBSTACLES.get(quarter);
     }
 
+    static boolean isObstacle(BlockPos pos) {
+        return OBSTACLES.containsValue(pos);
+    }
+
     /** True: the blocks follow the progress; false: obstructed, too far from a player, or quarter attacked. */
     static void tick(ServerLevel level, TownData data) {
         final TownData.Site ship = data.site(TownPlan.AIRSHIP);

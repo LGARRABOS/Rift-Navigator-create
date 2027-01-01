@@ -45,7 +45,7 @@ public final class DimensionCommands {
     private DimensionCommands() {
     }
 
-    static boolean debug(CommandSourceStack source) {
+    public static boolean debug(CommandSourceStack source) {
         return source.hasPermission(4) && TheRift.testCommands();
     }
 
@@ -79,7 +79,7 @@ public final class DimensionCommands {
                 .then(ReefCommands.node().requires(DimensionCommands::debug))
                 .then(AbyssCommands.node())
                 .then(fr.luc.therift.dimension.crystal.CrystalCommands.node().requires(DimensionCommands::debug))
-                .then(fr.luc.therift.dimension.temple.TempleCommands.node().requires(DimensionCommands::debug))
+                .then(fr.luc.therift.dimension.temple.TempleCommands.node().requires(s -> s.hasPermission(2)))
                 .then(Commands.literal("dungeon").requires(DimensionCommands::debug).executes(DungeonCommands::nearest)
                         .then(Commands.literal("reset").executes(DungeonCommands::reset))
                         .then(Commands.literal("skip").executes(DungeonCommands::skip))

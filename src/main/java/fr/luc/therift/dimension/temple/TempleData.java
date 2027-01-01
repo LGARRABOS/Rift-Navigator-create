@@ -3,9 +3,15 @@ package fr.luc.therift.dimension.temple;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -24,6 +30,11 @@ final class TempleData extends SavedData {
     boolean taken;
     /** Time when the base carries a heart again. */
     long regrows;
+    /** Players who have entered since the last renewal, and the last time one of them was inside. */
+    final Set<UUID> visitors = new HashSet<>();
+    long visited;
+    /** Chests to refill the next time their chunk is there ({@link TempleRenewal}). */
+    final LongSet refill = new LongOpenHashSet();
 
     static TempleData get(ServerLevel rift) {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(TempleData::new, TempleData::load, null), FILE);
@@ -54,6 +65,11 @@ final class TempleData extends SavedData {
         data.built = tag.getBoolean("built");
         data.taken = tag.getBoolean("taken");
         data.regrows = tag.getLong("regrows");
+        tag.getList("visitors", Tag.TAG_INT_ARRAY).forEach(id -> data.visitors.add(NbtUtils.loadUUID(id)));
+        data.visited = tag.getLong("visited");
+        for (long p : tag.getLongArray("refill")) {
+            data.refill.add(p);
+        }
         if (tag.getInt("layout") < LAYOUT) {
             // first version of the temple: the new one is not placed yet, and its trials start again if the forge is
             // cold
@@ -65,6 +81,10 @@ final class TempleData extends SavedData {
                 data.events.clear();
                 data.taken = false;
             }
+        }
+        // before the renewals, the village forge had no event of its own
+        if (data.has(Temple.FORGE)) {
+            data.events.putIfAbsent(Temple.VILLAGE, data.events.get(Temple.FORGE));
         }
         return data;
     }
@@ -79,6 +99,11 @@ final class TempleData extends SavedData {
         tag.putBoolean("built", built);
         tag.putBoolean("taken", taken);
         tag.putLong("regrows", regrows);
+        final ListTag ids = new ListTag();
+        visitors.forEach(id -> ids.add(NbtUtils.createUUID(id)));
+        tag.put("visitors", ids);
+        tag.putLong("visited", visited);
+        tag.putLongArray("refill", refill.toLongArray());
         return tag;
     }
 }

@@ -86,8 +86,9 @@ I('stone_watcher_spawn_egg', { parent: 'minecraft:item/template_spawn_egg' });
 const n = (a, c) => ({ function: 'minecraft:set_count', count: { type: 'minecraft:uniform', min: a, max: c } });
 const it = (name, a, c, weight = 1) => ({ type: 'minecraft:item', name, weight, functions: [n(a, c)] });
 const chest = (f, pools) => write(path.join(D, 'therift/loot_table/chests/crash_island', f + '.json'), { type: 'minecraft:chest', pools });
-// what is needed to forge a glider and a grapple is found in the temple and the village
-chest('temple', [{ rolls: 1, entries: [it('therift:airship_canvas', 2, 4)] }, { rolls: { type: 'minecraft:uniform', min: 3, max: 5 }, entries: [it('minecraft:iron_ingot', 2, 4, 6), it('minecraft:copper_ingot', 2, 4, 5), it('minecraft:string', 1, 3, 5), it('minecraft:bread', 1, 3, 4), it('therift:rift_berries', 2, 5, 4), it('minecraft:gold_ingot', 1, 2, 2), it('therift:crystal_shard', 2, 4, 4), it('minecraft:arrow', 4, 9, 3)] }]);
+// each of the four wing chests holds what the ember forge asks for one glider and one grapple (EmberForgeMenu.WORKS): one kit per player, four players
+const kit = [['therift:airship_canvas', 6, 8], ['minecraft:stick', 4, 6], ['minecraft:string', 4, 5], ['minecraft:iron_ingot', 6, 8], ['minecraft:copper_ingot', 3, 5]];
+chest('temple', [...kit.map((k) => ({ rolls: 1, entries: [it(...k)] })), { rolls: { type: 'minecraft:uniform', min: 2, max: 3 }, entries: [it('minecraft:bread', 1, 3, 4), it('therift:rift_berries', 2, 5, 4), it('minecraft:gold_ingot', 1, 2, 2), it('therift:crystal_shard', 2, 4, 4), it('minecraft:arrow', 4, 9, 3)] }]);
 chest('temple_secret', [{ rolls: 1, entries: [it('therift:rift_crystal', 2, 4)] }, { rolls: 1, entries: [it('therift:rift_alloy_ingot', 2, 4)] }, { rolls: { type: 'minecraft:uniform', min: 2, max: 4 }, entries: [it('minecraft:diamond', 1, 2, 2), it('minecraft:gold_ingot', 2, 5, 4), it('therift:raw_rift', 2, 4, 4), it('therift:ember_crystal', 3, 6, 4), it('minecraft:golden_apple', 1, 1, 1)] }]);
 write(path.join(D, 'therift/loot_table/entities/stone_watcher.json'), { type: 'minecraft:entity', pools: [{ rolls: 1, entries: [it('minecraft:iron_ingot', 0, 2)] }] });
 // the glider and the grapple now come only from the forge

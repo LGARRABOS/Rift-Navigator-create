@@ -886,6 +886,7 @@
   "message.therift.dungeon_renewing": "The dungeon takes shape again, you stand at its door",
   "message.therift.dungeon_protected": "The Guardian protects these walls",
   "message.therift.no_liquid": "No liquid holds in this place",
+  "message.therift.island_protected": "Crash Island stays as it is",
   "message.therift.door_wakes": "The great door awakens",
   "message.therift.mechanism_open": "The great door is open",
   "entity.therift.sylvan_guardian": "Sylvan Guardian",
@@ -1936,6 +1937,8 @@
   "journey.therift.place.navigation_crossing": "The crossing",
   "journey.therift.place.navigation_bigger": "Thinking bigger",
   "journey.therift.place.navigation_mishaps": "Mishaps",
+  "waking.therift.on_foot": "The map does not lead there: go on foot.",
+  "waking.therift.place.temple_goal": "Temple to explore",
   "settings.therift.title": "The Rift settings",
   "settings.therift.open": "The Rift settings",
   "settings.therift.on": "On",
@@ -2221,6 +2224,9 @@
   "settings.therift.option.flywheel.outputPerMass.unit": "su",
   "settings.therift.option.flywheel.maxMasses": "Maximum masses",
   "settings.therift.option.flywheel.maxMasses.help": "Around one bearing.",
+  "settings.therift.section.crashIsland": "Crash Island",
+  "settings.therift.option.crashIsland.protected": "Nobody builds there",
+  "settings.therift.option.crashIsland.protected.help": "Players neither place nor break blocks there. Ores, crystals, crops and plants can still be gathered. Creative is spared.",
   "settings.therift.section.protection": "Protected areas",
   "settings.therift.option.protection.respectClaims": "Respect claims",
   "settings.therift.option.protection.respectClaims.help": "No ship arrives in a claimed area where its owner may not build.",
@@ -2230,7 +2236,5 @@
   "settings.therift.option.protection.opsBypass.help": "Protections do not stop them.",
   "settings.therift.section.debug": "Development",
   "settings.therift.option.debug.testCommands": "Test commands",
-  "settings.therift.option.debug.testCommands.help": "For operators of level 4. Leave it off on a real server.",
-  "waking.therift.on_foot": "The map does not lead there: go on foot.",
-  "waking.therift.place.temple_goal": "Temple to explore"
+  "settings.therift.option.debug.testCommands.help": "For operators of level 4. Leave it off on a real server."
 }

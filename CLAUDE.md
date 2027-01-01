@@ -745,6 +745,22 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
     `RiftMusic` silences the biome meanwhile. Silent during a cutscene or a boss's music. Scores and rendering: `tools/invasion_music` (`python rendre.py piste_a`, fluidsynth needed).
     **Pitfall**: never start a `canStartSilent` sound when its slider is at zero: Minecraft cuts it before having opened it and keeps its channel; after eight, no more music gets through
     until the restart. `LoopSounds` had this defect (fixed).
+- **Crash Island cannot be built on (1 January 2027, asked by Luc; checked on the server with fake players on a new world, not seen with a real client; protocol unchanged, nothing to run in an explored world)**:
+  `dimension/world/IslandRules`, the whole footprint of the island at any height, village, temple, secret islet and neighbouring islets included (`crashClearance < 0`).
+  - In Survival nobody places or breaks a block there, nor empties or fills a bucket, hoes, strips, digs a path, lights a fire, hangs a frame. Creative is free, so is what the game places itself (town, invasions, temple).
+  - **Still gathered: tag `therift:island_harvest`** (ores, crystals, crops, plants, cobwebs; also anchors and wayfarer stones placed before). Sowing on existing farmland is allowed. Trees are not cut.
+    A new plant or ore of the island = add it to the tag. Anything else a player must be able to break there = `IslandRules.isProtected`.
+  - Breaking, explosions, pistons and drills go through `DungeonRules.isProtected`, liquids through `refusesLiquid`. `AnchorAssembly`: no piece of the island leaves with the Physics Assembler, and no ship is put back into blocks there; a wreck can
+    still be changed block by block. **Pitfall**: `ZoneProtection` simulates the placement of air to know whether a ship may arrive: never refuse air.
+  - Canvas can no longer be taken from the envelope: it comes from the temple chests, see below. Players' buildings already there stay, and only Creative removes them, except what blocks a construction of the town.
+  - Dimension config `crashIsland.protected`.
+- **Temple for every new player (1 January 2027, asked by Luc; tried on the server with three fake players, not seen with a real client, trials not replayed after a renewal; protocol unchanged, nothing to run in an explored world)**:
+  - Each of the four wing chests holds one whole kit, glider and grapple (`EmberForgeMenu.WORKS`), so four players are equipped: `kit` of `tools/make_temple.js`. **Changing the price of the forge = change `kit` too.**
+  - `temple/TempleRenewal`: a player who has not done the temple (`Temple.isDone`) comes within 130 blocks, nobody is inside nor at the summit, one minute after the end: trials closed, heart back, summit cold, chests refilled (leftovers kept if
+    there is room). **Never an option (Luc)**: a finished temple would block the next players; alone in a world it never happens. Left unfinished for 30 min by players who are all offline: also given to the next one.
+  - **The village forge never goes out again**: event `VILLAGE`, read by `Temple.isForgeLit` (town, invasions). `FORGE` and `SUMMIT` belong to the current round. After a renewal, lighting the summit is enough to finish (`isFinished`).
+  - Compass (`Temple.goal`): per player, the temple until they have done it, except for whoever already had both a glider and a grapple.
+  - No clock nor worker, unlike `DungeonRenewal`: the decor follows the events chunk by chunk, the chests are refilled when their chunk is there. `/rift temple renew` (level 2) does it at once; `reset` also puts out the forge and resets the town.
 - **Living town, first batch (30 December 2026, asked by Luc, plan, mock-ups and interior of the airship approved by Luc; tried on the server and with a real client in the cloud, not played by Luc yet; network
   protocol 28, so the same jar for everyone)**: the town comes back to life with residents, the crew of the Albatros scattered by the Creature. Plan: https://claude.ai/artifact/LVvraf1pnjFLJqv4yfnUw3
   - Package `dimension/town`. `Town` (rules, one second at a time), `TownData` (SavedData), `TownPlan` (reads `data/therift/village/town.json` and `levels/*.bin.gz`), `Builder` (places block by block), `Residents` and `Resident`

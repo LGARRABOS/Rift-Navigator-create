@@ -52,6 +52,7 @@ public final class DimensionConfig {
     public static final ModConfigSpec.BooleanValue NO_FLYING_MOUNTS;
     /** Hours after which a beaten dungeon resets; 0: never. */
     public static final ModConfigSpec.DoubleValue DUNGEON_RESET_HOURS;
+    public static final ModConfigSpec.BooleanValue ISLAND_PROTECTED;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> CLOSED_BIOMES;
 
     static {
@@ -128,6 +129,9 @@ public final class DimensionConfig {
         DUNGEON_RESET_HOURS = b.comment("Hours after which a dungeon resets by itself once its first boss is beaten; 0: never",
                 "Only the time during which the world is running counts, and the reset waits until no player is in or near the dungeon",
                 "Everything players placed or left inside the dungeon is lost").defineInRange("resetHours", 0.0, 0.0, 100_000.0);
+        b.pop();
+        b.comment("Crash Island, the starting island").push("crashIsland");
+        ISLAND_PROTECTED = b.comment("In Survival nobody places or breaks blocks there (ores, crystals, crops and plants aside: tag therift:island_harvest)").define("protected", true);
         b.pop();
         SPEC = b.build();
     }
