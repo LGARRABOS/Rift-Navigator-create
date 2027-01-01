@@ -1,0 +1,28 @@
+{
+  "type": "therift:bench",
+  "bench": "mechanic",
+  "tab": "machines",
+  "ingredients": [
+    {
+      "item": "therift:rift_alloy_sheet",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:glass_blocks",
+      "count": 2
+    },
+    {
+      "item": "minecraft:cauldron",
+      "count": 1
+    }
+  ],
+  "blueprint": "therift:rift_mixer",
+  "result": {
+    "id": "therift:rift_mixer",
+    "count": 1
+  }
+}

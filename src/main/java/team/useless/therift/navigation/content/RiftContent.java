@@ -11,8 +11,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.inventory.MenuType;
@@ -47,8 +45,6 @@ public final class RiftContent {
             DeferredRegister.create(Registries.MENU, TheRift.MOD_ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.ENTITY_TYPE, TheRift.MOD_ID);
-    private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
-            DeferredRegister.create(Registries.RECIPE_SERIALIZER, TheRift.MOD_ID);
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TheRift.MOD_ID);
 
@@ -163,13 +159,6 @@ public final class RiftContent {
             BLOCK_ENTITIES.register("cell_charger", () -> BlockEntityType.Builder.of(
                     CellChargerBlockEntity::new, CELL_CHARGER.get()).build(null));
 
-    // --- Recipes ---
-
-    /** Copying an engraved anchor key onto blank keys. */
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AnchorKeyCopyRecipe>> ANCHOR_KEY_COPY =
-            RECIPE_SERIALIZERS.register("anchor_key_copy",
-                    () -> new SimpleCraftingRecipeSerializer<>(AnchorKeyCopyRecipe::new));
-
     // --- Entities ---
 
     /** Rift (departure or arrival): visual, without collision, not saved. */
@@ -247,7 +236,6 @@ public final class RiftContent {
         BLOCK_ENTITIES.register(modBus);
         COMPONENTS.register(modBus);
         MENUS.register(modBus);
-        RECIPE_SERIALIZERS.register(modBus);
         ENTITIES.register(modBus);
         TABS.register(modBus);
     }

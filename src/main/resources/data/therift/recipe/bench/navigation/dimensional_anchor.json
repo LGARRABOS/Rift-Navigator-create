@@ -1,0 +1,27 @@
+{
+  "type": "therift:bench",
+  "bench": "navigation",
+  "tab": "travel",
+  "ingredients": [
+    {
+      "item": "minecraft:lodestone",
+      "count": 1
+    },
+    {
+      "tag": "c:plates/iron",
+      "count": 4
+    },
+    {
+      "item": "create:brass_casing",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_core",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:dimensional_anchor",
+    "count": 1
+  }
+}

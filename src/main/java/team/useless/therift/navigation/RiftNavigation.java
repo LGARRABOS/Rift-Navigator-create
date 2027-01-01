@@ -59,6 +59,7 @@ public final class RiftNavigation {
         NeoForge.EVENT_BUS.addListener(JumpInertia::onServerStopping);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) ->
                 team.useless.therift.navigation.jump.ArrivalAlert.clear());
+        NeoForge.EVENT_BUS.addListener(team.useless.therift.navigation.content.AnchorKeyCopy::onUse);
         NeoForge.EVENT_BUS.addListener(AnchorProtection::onBreak);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, true,
                 AnchorProtection::onPlaceCanceled);

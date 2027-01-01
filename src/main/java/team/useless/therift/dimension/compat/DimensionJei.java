@@ -3,6 +3,7 @@ package team.useless.therift.dimension.compat;
 import team.useless.therift.TheRift;
 import team.useless.therift.dimension.bench.Bench;
 import team.useless.therift.dimension.bench.BenchRecipe;
+import team.useless.therift.dimension.content.BlueprintItem;
 import team.useless.therift.dimension.content.CrystalContent;
 import team.useless.therift.dimension.content.ItemContent;
 import team.useless.therift.dimension.content.MachineContent;
@@ -112,6 +113,8 @@ public final class DimensionJei implements IModPlugin {
         }
         registration.addIngredientInfo(RiggingContent.WORKBENCH.get(), Component.translatable("jei.therift.info.castaway_workbench"));
         registration.addIngredientInfo(RiggingContent.FORGE.get(), Component.translatable("jei.therift.info.castaway_anvil"));
+        registration.addIngredientInfo(RiggingContent.NAVIGATION.get(), Component.translatable("jei.therift.info.navigation_table"));
+        registration.addIngredientInfo(RiggingContent.MECHANIC.get(), Component.translatable("jei.therift.info.mechanic_bench"));
         info(registration, "condenser", MachineContent.RIFT_CONDENSER.get(), CrystalContent.RIFT_DUST.get(), ItemContent.RIFT_CRYSTAL.get());
         info(registration, "battery", MachineContent.RIFT_BATTERY.get());
         info(registration, "conduit", MachineContent.RIFT_CONDUIT_T1.get(), MachineContent.RIFT_CONDUIT_T2.get(), MachineContent.RIFT_CONDUIT_T3.get());
@@ -122,7 +125,7 @@ public final class DimensionJei implements IModPlugin {
         registration.addIngredientInfo(ItemContent.RIFT_GLIDER.get(), Component.translatable("jei.therift.info.rift_glider"));
         registration.addIngredientInfo(ItemContent.RIFT_GRAPPLE.get(), Component.translatable("jei.therift.info.rift_grapple"));
         registration.addIngredientInfo(MachineContent.BLUEPRINTS.stream()
-                .map(id -> team.useless.therift.dimension.content.BlueprintItem.of(TheRift.id(id))).toList(), VanillaTypes.ITEM_STACK,
+                .map(id -> BlueprintItem.of(TheRift.id(id))).toList(), VanillaTypes.ITEM_STACK,
                 Component.translatable("jei.therift.info.blueprint"));
     }
 
@@ -171,6 +174,8 @@ public final class DimensionJei implements IModPlugin {
             for (int i = 0; i < recipe.ingredients().size(); i++) {
                 builder.addInputSlot(2 + i * 18, 3).setStandardSlotBackground().addItemStacks(List.of(recipe.ingredients().get(i).getItems()));
             }
+            recipe.blueprint().ifPresent(machine -> builder.addInputSlot(2 + recipe.ingredients().size() * 18, 3).setStandardSlotBackground()
+                    .addItemStack(BlueprintItem.of(machine)));
             builder.addOutputSlot(140, 3).setStandardSlotBackground().addItemStack(recipe.result());
         }
 

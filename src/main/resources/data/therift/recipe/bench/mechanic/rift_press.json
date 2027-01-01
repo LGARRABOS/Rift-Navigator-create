@@ -1,0 +1,24 @@
+{
+  "type": "therift:bench",
+  "bench": "mechanic",
+  "tab": "machines",
+  "ingredients": [
+    {
+      "item": "therift:rift_alloy_sheet",
+      "count": 6
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 1
+    },
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 1
+    }
+  ],
+  "blueprint": "therift:rift_press",
+  "result": {
+    "id": "therift:rift_press",
+    "count": 1
+  }
+}

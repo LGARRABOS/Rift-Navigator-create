@@ -1,0 +1,27 @@
+{
+  "type": "therift:bench",
+  "bench": "mechanic",
+  "tab": "parts",
+  "ingredients": [
+    {
+      "tag": "minecraft:planks",
+      "count": 3
+    },
+    {
+      "tag": "therift:cobblestones",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:dusts/redstone",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "minecraft:piston",
+    "count": 1
+  }
+}

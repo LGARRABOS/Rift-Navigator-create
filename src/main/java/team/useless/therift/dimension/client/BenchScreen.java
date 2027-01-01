@@ -4,6 +4,7 @@ import team.useless.therift.TheRift;
 import team.useless.therift.dimension.bench.BenchMenu;
 import team.useless.therift.dimension.bench.BenchRecipe;
 import team.useless.therift.dimension.content.BenchContent;
+import team.useless.therift.dimension.content.BlueprintItem;
 import team.useless.therift.dimension.network.BenchCraftPayload;
 import java.util.HashSet;
 import java.util.List;
@@ -48,8 +49,11 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     /** Right part, over the whole height of the window. */
     private static final int SIDE_X = 182, SIDE_W = 88, BUTTON_H = 18, COST_Y = 58;
 
-    private static final Map<String, String> TAB_ICONS = Map.of("wood", "rift_planks", "blocks", "riftstone_bricks", "canvas", "violet_airship_canvas", "furniture", "castaway_stool",
-            "supplies", "fruit_platter", "materials", "rift_alloy_ingot", "tools", "rift_crystal_pickaxe", "armor", "rift_crystal_chestplate");
+    private static final Map<String, String> TAB_ICONS = Map.ofEntries(
+            Map.entry("wood", "rift_planks"), Map.entry("blocks", "riftstone_bricks"), Map.entry("canvas", "violet_airship_canvas"),
+            Map.entry("furniture", "castaway_stool"), Map.entry("supplies", "fruit_platter"), Map.entry("materials", "rift_alloy_ingot"),
+            Map.entry("tools", "rift_crystal_pickaxe"), Map.entry("armor", "rift_crystal_chestplate"), Map.entry("travel", "dimensional_anchor"),
+            Map.entry("ship", "rift_console"), Map.entry("machines", "rift_press"), Map.entry("parts", "rotation_to_rift_converter"));
 
     private final List<RecipeHolder<BenchRecipe>> all;
     private final Set<RecipeHolder<BenchRecipe>> ready = new HashSet<>();
@@ -217,6 +221,13 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             g.drawString(font, (owned > 999 ? "999+" : owned) + " / " + cost.count(), x + 28, cy + 5,
                     owned >= cost.count() || minecraft.player.hasInfiniteMaterials() ? GOOD : WARN, false);
         }
+        if (recipe.blueprint().isPresent()) {
+            final int cy = y + COST_Y + recipe.ingredients().size() * CELL;
+            final boolean known = menu.knows(recipe);
+            MachineScreen.slot(g, x + 5, cy, SLOT_EDGE);
+            g.renderItem(BlueprintItem.of(recipe.blueprint().get()), x + 6, cy + 1);
+            g.drawString(font, Component.translatable("bench.therift.blueprint"), x + 28, cy + 5, known || minecraft.player.hasInfiniteMaterials() ? GOOD : WARN, false);
+        }
         final boolean can = ready.contains(chosen), over = overButton(mouseX, mouseY);
         final int by = bottom - BUTTON_H - 4;
         g.fill(x + 4, by, x + SIDE_W - 4, by + BUTTON_H, OUTLINE);
@@ -260,6 +271,9 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
                 g.renderTooltip(font, chosen.value().result(), mouseX, mouseY);
             } else if (overButton(mouseX, mouseY) && !ready.contains(chosen)) {
                 g.renderTooltip(font, Component.translatable("bench.therift.missing"), mouseX, mouseY);
+            }
+            if (chosen.value().blueprint().isPresent() && isHovering(SIDE_X + 6, TAB_Y + COST_Y + 1 + chosen.value().ingredients().size() * CELL, SIDE_W - 12, 16, mouseX, mouseY)) {
+                g.renderTooltip(font, font.split(Component.translatable("bench.therift.blueprint." + (menu.knows(chosen.value()) ? "known" : "needed")), 180), mouseX, mouseY);
             }
             for (int i = 0; i < chosen.value().ingredients().size(); i++) {
                 if (isHovering(SIDE_X + 6, TAB_Y + COST_Y + 1 + i * CELL, 16, 16, mouseX, mouseY)) {

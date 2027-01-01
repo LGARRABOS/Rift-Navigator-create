@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "navigation",
+  "tab": "ship",
+  "ingredients": [
+    {
+      "item": "create:mechanical_bearing",
+      "count": 1
+    },
+    {
+      "item": "create:brass_casing",
+      "count": 1
+    },
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:flywheel_bearing",
+    "count": 1
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "therift:bench",
+  "bench": "navigation",
+  "tab": "travel",
+  "ingredients": [
+    {
+      "tag": "minecraft:stone_crafting_materials",
+      "count": 3
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 2
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 2
+    },
+    {
+      "item": "therift:rift_crystal",
+      "count": 1
+    },
+    {
+      "item": "therift:ember_crystal",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:wayfarer_stone",
+    "count": 1
+  }
+}

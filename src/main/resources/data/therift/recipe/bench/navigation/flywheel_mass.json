@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "navigation",
+  "tab": "ship",
+  "ingredients": [
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 1
+    },
+    {
+      "tag": "c:plates/iron",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "therift:flywheel_mass",
+    "count": 2
+  }
+}

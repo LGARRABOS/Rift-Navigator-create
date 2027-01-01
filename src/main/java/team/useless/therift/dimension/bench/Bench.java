@@ -14,7 +14,9 @@ import net.minecraft.util.StringRepresentable;
  */
 public enum Bench implements StringRepresentable {
     CASTAWAY("wood", "blocks", "canvas", "furniture", "supplies"),
-    FORGE("materials", "tools", "armor");
+    FORGE("materials", "tools", "armor"),
+    NAVIGATION("travel", "ship"),
+    MECHANIC("machines", "parts");
 
     public static final Codec<Bench> CODEC = StringRepresentable.fromEnum(Bench::values);
     public static final StreamCodec<ByteBuf, Bench> STREAM_CODEC = ByteBufCodecs.idMapper(i -> values()[Math.floorMod(i, values().length)], Bench::ordinal);

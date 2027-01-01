@@ -7,10 +7,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import team.useless.therift.dimension.content.BenchContent;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -20,8 +22,11 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
-/** Recipe of a specialised bench: materials taken from the player's inventory, without a grid. {@code data/therift/recipe/bench}, written through {@code tools/bench.py}. */
-public record BenchRecipe(Bench bench, String tab, List<SizedIngredient> ingredients, ItemStack result) implements Recipe<RecipeInput> {
+/**
+ * Recipe of a specialised bench: materials taken from the player's inventory, without a grid. {@code blueprint}: machine whose blueprint must be pinned on the bench, or carried; it is
+ * never used up. {@code data/therift/recipe/bench}, written through {@code tools/bench.py}.
+ */
+public record BenchRecipe(Bench bench, String tab, List<SizedIngredient> ingredients, Optional<ResourceLocation> blueprint, ItemStack result) implements Recipe<RecipeInput> {
     /** Rows that fit in the screen. */
     public static final int MAX_INGREDIENTS = 6;
 
@@ -29,11 +34,13 @@ public record BenchRecipe(Bench bench, String tab, List<SizedIngredient> ingredi
             Bench.CODEC.fieldOf("bench").forGetter(BenchRecipe::bench),
             Codec.STRING.fieldOf("tab").forGetter(BenchRecipe::tab),
             SizedIngredient.FLAT_CODEC.listOf(1, MAX_INGREDIENTS).fieldOf("ingredients").forGetter(BenchRecipe::ingredients),
+            ResourceLocation.CODEC.optionalFieldOf("blueprint").forGetter(BenchRecipe::blueprint),
             ItemStack.STRICT_CODEC.fieldOf("result").forGetter(BenchRecipe::result)).apply(i, BenchRecipe::new))
             .validate(r -> r.bench.tabs.contains(r.tab) ? DataResult.success(r) : DataResult.error(() -> "Unknown tab " + r.tab + " for " + r.bench));
     private static final StreamCodec<RegistryFriendlyByteBuf, BenchRecipe> STREAM_CODEC = StreamCodec.composite(
             Bench.STREAM_CODEC, BenchRecipe::bench, ByteBufCodecs.STRING_UTF8, BenchRecipe::tab,
-            SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), BenchRecipe::ingredients, ItemStack.STREAM_CODEC, BenchRecipe::result, BenchRecipe::new);
+            SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()), BenchRecipe::ingredients,
+            ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), BenchRecipe::blueprint, ItemStack.STREAM_CODEC, BenchRecipe::result, BenchRecipe::new);
 
     /** Recipes of a bench, in the order of its tabs, then by name. */
     public static List<RecipeHolder<BenchRecipe>> of(Level level, Bench bench) {

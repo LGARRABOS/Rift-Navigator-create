@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "navigation",
+  "tab": "ship",
+  "ingredients": [
+    {
+      "item": "simulated:docking_connector",
+      "count": 1
+    },
+    {
+      "item": "create:brass_casing",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_dust",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:rift_connector",
+    "count": 1
+  }
+}

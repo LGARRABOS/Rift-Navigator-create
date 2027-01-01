@@ -12,6 +12,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bench import NAVIGATION, bench  # noqa: E402
 from make_terrain import ASSETS, DATA, NS, RES, bs, ids, merge_tag, write  # noqa: E402
 
 ART = Path(__file__).resolve().parent.parent / "blockbench"
@@ -225,18 +226,12 @@ def stone(name):
         merge_tag(RES / f"data/{mod}/tags/block/non_movable.json", ids([NAME]))
 
 
-def recipe(name, pattern, key):
-    write(DATA / f"recipe/crafting/items/{name}.json", {
-        "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern, "key": key, "result": {"id": f"{NS}:{name}", "count": 1}})
-
-
 if __name__ == "__main__":
     for each in STONES:
         stone(each)
     cocoon()
-    recipe("wayfarer_stone", ["IEI", "PCP", "SSS"], {
-        "I": {"tag": "c:ingots/copper"}, "E": {"item": f"{NS}:ember_crystal"}, "C": {"item": f"{NS}:rift_crystal"},
-        "P": {"tag": "minecraft:planks"}, "S": {"tag": "minecraft:stone_crafting_materials"}})
+    bench(NAVIGATION, "travel", "wayfarer_stone", "wayfarer_stone", 1,
+          {"#minecraft:stone_crafting_materials": 3, "#minecraft:planks": 2, "#c:ingots/copper": 2, "rift_crystal": 1, "ember_crystal": 1})
     chart = json.loads((ART / "items/waking_map/waking_map.bbmodel").read_text(encoding="utf-8"))
     pixels(chart["textures"][0]).save(ASSETS / "textures/item/waking_map.png")
     write(ASSETS / "models/item/waking_map.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/waking_map"}})

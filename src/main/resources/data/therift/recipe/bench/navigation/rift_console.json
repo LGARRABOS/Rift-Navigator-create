@@ -1,0 +1,35 @@
+{
+  "type": "therift:bench",
+  "bench": "navigation",
+  "tab": "ship",
+  "ingredients": [
+    {
+      "item": "create:brass_casing",
+      "count": 1
+    },
+    {
+      "item": "create:precision_mechanism",
+      "count": 1
+    },
+    {
+      "item": "create:electron_tube",
+      "count": 2
+    },
+    {
+      "item": "minecraft:glass_pane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:compass",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_dust",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:rift_console",
+    "count": 1
+  }
+}

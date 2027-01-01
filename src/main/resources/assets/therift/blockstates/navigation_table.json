@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "therift:block/navigation_table"
+    },
+    "facing=east": {
+      "model": "therift:block/navigation_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "therift:block/navigation_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "therift:block/navigation_table",
+      "y": 270
+    }
+  }
+}

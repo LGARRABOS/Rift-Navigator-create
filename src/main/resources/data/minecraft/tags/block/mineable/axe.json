@@ -60,6 +60,8 @@
     "therift:tanner_sign",
     "therift:potters_wheel",
     "therift:quay_winch",
-    "therift:arrivals_board"
+    "therift:arrivals_board",
+    "therift:navigation_table",
+    "therift:mechanic_bench"
   ]
 }

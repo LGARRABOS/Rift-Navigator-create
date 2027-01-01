@@ -1,0 +1,20 @@
+{
+  "type": "therift:bench",
+  "bench": "mechanic",
+  "tab": "parts",
+  "ingredients": [
+    {
+      "item": "therift:rift_alloy_nugget",
+      "count": 6
+    },
+    {
+      "tag": "c:ingots/copper",
+      "count": 2
+    }
+  ],
+  "blueprint": "therift:rift_conduit_t1",
+  "result": {
+    "id": "therift:rift_conduit_t1",
+    "count": 8
+  }
+}

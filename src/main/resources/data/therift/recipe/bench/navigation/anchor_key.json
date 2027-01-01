@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "navigation",
+  "tab": "travel",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_dust",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:anchor_key",
+    "count": 1
+  }
+}

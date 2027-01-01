@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bench import MECHANIC, bench, pattern as materials  # noqa: E402
 from make_terrain import ASSETS, DATA, NS, RES, ids, merge_tag, write, b, bs, item, table  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,12 +96,9 @@ def components(item_name, **values):
 
 
 def shaped(name, count, pattern, key, blueprint=True):
-    keys = {k: ing(v) for k, v in key.items()}
-    if blueprint:
-        keys["P"] = components("blueprint", blueprint_machine=full(name))
-    write(DATA / f"recipe/crafting/machines/{name}.json", {
-        "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern, "key": keys,
-        "result": {"id": full(name), "count": count}})
+    """Recipe of the mechanic's bench; P = the blueprint, pinned on the bench."""
+    bench(MECHANIC, "parts" if "conduit" in name or "converter" in name else "machines", name, name, count,
+          materials([row.replace("P", " ") for row in pattern], key), name if blueprint else None)
 
 
 def machine(kind, name, ingredients, results, energy, ticks, fluid=None):
@@ -122,7 +120,7 @@ def recipes():
     shaped("rift_drill", 1, ["SIS", "CPC", " D "], {"S": S, "I": "#c:storage_blocks/iron", "C": C, "D": "#c:gems/diamond"})
     shaped("rift_crusher", 1, ["SIS", "FPF", "SKS"], {"S": S, "I": "#c:storage_blocks/iron", "F": "minecraft:flint", "K": K})
     shaped("rift_mixer", 1, ["SIS", "GPG", "SUS"], {"S": S, "I": "#c:ingots/iron", "G": "#c:glass_blocks", "U": "minecraft:cauldron"})
-    shaped("rift_workshop", 1, ["STS", "CPC", "SKS"], {"S": S, "T": "minecraft:crafting_table", "C": C, "K": K})
+    shaped("rift_workshop", 1, ["STS", "CPC", "SKS"], {"S": S, "T": "castaway_workbench", "C": C, "K": K})
     # converters: without a blueprint (no chest gives it)
     shaped("rotation_to_rift_converter", 1, ["SAS", "GKG", "SCS"], {"S": S, "A": "create:shaft", "G": "create:cogwheel",
            "K": K, "C": C}, blueprint=False)
@@ -186,11 +184,8 @@ def cobblestones():
     for tag in ("stone_crafting_materials", "stone_tool_materials"):
         merge_tag(RES / f"data/minecraft/tags/item/{tag}.json", stones)
     write(DATA / "tags/item/cobblestones.json", {"replace": False, "values": stones})
-    write(DATA / "recipe/crafting/piston_from_rift_cobblestone.json", {
-        "type": "minecraft:crafting_shaped", "category": "redstone", "pattern": ["TTT", "#X#", "#R#"],
-        "key": {"T": ing("#minecraft:planks"), "#": ing(f"#{NS}:cobblestones"), "X": ing("#c:ingots/iron"),
-                "R": ing("#c:dusts/redstone")},
-        "result": {"id": "minecraft:piston", "count": 1}})
+    bench(MECHANIC, "parts", "piston", {"id": "minecraft:piston", "count": 1}, 1,
+          {"#minecraft:planks": 3, f"#{NS}:cobblestones": 4, "#c:ingots/iron": 1, "#c:dusts/redstone": 1})
 
 
 def chests():

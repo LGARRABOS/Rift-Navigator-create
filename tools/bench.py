@@ -8,17 +8,17 @@ from pathlib import Path
 
 NS = "therift"
 OUT = Path(__file__).resolve().parent.parent / f"src/main/resources/data/{NS}/recipe/bench"
-CASTAWAY, FORGE = "castaway", "forge"
+CASTAWAY, FORGE, NAVIGATION, MECHANIC = "castaway", "forge", "navigation", "mechanic"
 # tabs of each bench, in the order of the screen: same names in dimension/bench/Bench.java
-TABS = {CASTAWAY: ("wood", "blocks", "canvas", "furniture", "supplies"), FORGE: ("materials", "tools", "armor")}
+TABS = {CASTAWAY: ("wood", "blocks", "canvas", "furniture", "supplies"), FORGE: ("materials", "tools", "armor"), NAVIGATION: ("travel", "ship"), MECHANIC: ("machines", "parts")}
 
 
 def material(x):
     return {"tag": x[1:]} if x.startswith("#") else {"item": x if ":" in x else f"{NS}:{x}"}
 
 
-def bench(where, tab, name, result, count, materials):
-    """`materials`: {item or #tag: number}, in the order shown on the screen."""
+def bench(where, tab, name, result, count, materials, blueprint=None):
+    """`materials`: {item or #tag: number}, in the order shown on the screen. `blueprint`: machine whose blueprint is needed, never used up."""
     if tab not in TABS[where]:
         raise SystemExit(f"{name}: unknown tab {tab}")
     path = OUT / where / f"{name}.json"
@@ -26,6 +26,7 @@ def bench(where, tab, name, result, count, materials):
     path.write_text(json.dumps({
         "type": f"{NS}:bench", "bench": where, "tab": tab,
         "ingredients": [{**material(k), "count": n} for k, n in materials.items()],
+        **({"blueprint": f"{NS}:{blueprint}"} if blueprint else {}),
         "result": result if isinstance(result, dict) else {"id": f"{NS}:{result}", "count": count}}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 

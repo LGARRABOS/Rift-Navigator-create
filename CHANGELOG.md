@@ -15,9 +15,12 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Reef dungeon: storms no longer reach inside. Outdoors, only a slow throb of the light is left. On an already explored island, run `/rift reef rebuild` once (server and players need the same jar).
 - The crafting table gives way to specialised benches. The Castaway Workbench (wood, stone, canvas, furniture, food) and the Castaway Forge (rift alloy, tools, weapons, armour) show their items in a
   list with tabs and a search, and take the materials from your inventory. To get a workbench, right-click a crafting table with a crystal shard, rift dust or a brass ingot; the forge is made at it.
-  Navigation blocks, machines and the Wayfarer Stone stay at the crafting table for now. Stone slabs, stairs and walls are cut at the stonecutter only, and petrified bark gear
+  Stone slabs, stairs and walls are cut at the stonecutter only, and petrified bark gear
   is only made at a rift workshop from the matching crystal piece. Server and players need the same jar.
-- The refuge's trunk also gives a pickaxe, an axe, a shovel, a hoe and a workbench, once per player, including those who had already taken their outfit. A workbench stands next to it.
+- Two more benches, made at the Castaway Workbench: nothing of the mod is made at a crafting table any more. The Navigation Table makes anchors, keys, the console, the connector, flywheels and the Wayfarer
+  Stone; right-click it with an engraved key to copy it onto a blank one. The Mechanic's Bench makes the rift machines, conduits, converters and pistons; right-click it with a blueprint to pin it there
+  for good, for everyone who works there. It keeps its blueprints when broken, and a blueprint you only carry works too. The Rift Workshop is now made from a Castaway Workbench instead of a crafting table.
+- The refuge's trunk also gives a pickaxe, an axe, a shovel, a hoe (with their own drawings) and a workbench, once per player, including those who had already taken their outfit. A workbench stands next to it.
 - Charging a jump now depends on the distance as well as the size of the ship, and goes as fast as your ship supplies rotation: the generator takes all the spare capacity of the network, flywheels
   included (16,384 SU at least, 10 seconds at least). Short jumps charge up to four times faster, very long ones ask for up to three times more energy. New options `shortJump`, `longJump` and
   `minSeconds` under `charge` in `config/therift-server.toml`. Server and players need the same jar.

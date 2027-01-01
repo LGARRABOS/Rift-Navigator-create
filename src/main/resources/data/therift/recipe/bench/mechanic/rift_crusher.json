@@ -1,0 +1,28 @@
+{
+  "type": "therift:bench",
+  "bench": "mechanic",
+  "tab": "machines",
+  "ingredients": [
+    {
+      "item": "therift:rift_alloy_sheet",
+      "count": 4
+    },
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 1
+    },
+    {
+      "item": "minecraft:flint",
+      "count": 2
+    },
+    {
+      "item": "therift:rift_core",
+      "count": 1
+    }
+  ],
+  "blueprint": "therift:rift_crusher",
+  "result": {
+    "id": "therift:rift_crusher",
+    "count": 1
+  }
+}

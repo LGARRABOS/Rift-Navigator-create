@@ -3,38 +3,28 @@ package team.useless.therift.navigation.compat.jei;
 import team.useless.therift.dimension.content.CrystalContent;
 
 import team.useless.therift.TheRift;
-import team.useless.therift.navigation.anchor.AnchorKeyData;
 import team.useless.therift.dimension.content.EnergyContent;
 import team.useless.therift.navigation.content.RiftContent;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
-import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
  * JEI compat (optional). JEI finds this plugin by itself thanks to the annotation, and only if it is installed: no
  * other class of the mod references JEI.
  * <p> JEI already shows the crafting table recipes (except special ones) and Create its own (crushing, mixing,
- * mechanical crafting, sequenced assembly). This plugin adds what is missing: the cell charger, an example of copying
- * an anchor key (special recipe, which JEI ignores), information pages for items whose use is not obvious, and hides
+ * mechanical crafting, sequenced assembly). This plugin adds what is missing: the cell charger, information pages for items whose use is not obvious, and hides
  * the {@code incomplete_*} items of sequenced assembly.
  */
 @JeiPlugin
@@ -60,7 +50,6 @@ public class RiftJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(CellChargingCategory.TYPE, CellChargingRecipe.all());
-        registration.addRecipes(RecipeTypes.CRAFTING, List.of(keyCopyExample()));
         addInfo(registration);
     }
 
@@ -73,22 +62,6 @@ public class RiftJeiPlugin implements IModPlugin {
                 .map(item -> new ItemStack(item.get()))
                 .toList();
         runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
-    }
-
-    /**
-     * Example of copying a key: an engraved key + two blank ones = two engraved keys (the original key stays in the
-     * grid, as the key's information page says). Recipe only displayed, never registered in the game.
-     */
-    private static RecipeHolder<CraftingRecipe> keyCopyExample() {
-        final ItemStack engraved = new ItemStack(RiftContent.ANCHOR_KEY.get());
-        engraved.set(RiftContent.ANCHOR_KEY_DATA.get(), new AnchorKeyData(new UUID(0L, 0L), "RFT-0000",
-                Component.translatable("jei.therift.anchor_key_copy.example").getString(), 1));
-        final ItemStack blank = new ItemStack(RiftContent.ANCHOR_KEY.get());
-        final NonNullList<Ingredient> ingredients = NonNullList.of(Ingredient.EMPTY,
-                Ingredient.of(engraved), Ingredient.of(blank), Ingredient.of(blank));
-        final ShapelessRecipe recipe = new ShapelessRecipe("", CraftingBookCategory.MISC, engraved.copyWithCount(2),
-                ingredients);
-        return new RecipeHolder<>(TheRift.id("jei/anchor_key_copy"), recipe);
     }
 
     private static void addInfo(IRecipeRegistration registration) {

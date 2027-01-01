@@ -1,0 +1,28 @@
+{
+  "type": "therift:bench",
+  "bench": "mechanic",
+  "tab": "machines",
+  "ingredients": [
+    {
+      "item": "therift:rift_alloy_sheet",
+      "count": 2
+    },
+    {
+      "tag": "c:storage_blocks/iron",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_crystal",
+      "count": 2
+    },
+    {
+      "tag": "c:gems/diamond",
+      "count": 1
+    }
+  ],
+  "blueprint": "therift:rift_drill",
+  "result": {
+    "id": "therift:rift_drill",
+    "count": 1
+  }
+}

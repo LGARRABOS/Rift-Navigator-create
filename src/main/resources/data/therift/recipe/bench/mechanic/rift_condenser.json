@@ -1,0 +1,20 @@
+{
+  "type": "therift:bench",
+  "bench": "mechanic",
+  "tab": "machines",
+  "ingredients": [
+    {
+      "item": "therift:rift_alloy_sheet",
+      "count": 4
+    },
+    {
+      "item": "therift:rift_crystal",
+      "count": 4
+    }
+  ],
+  "blueprint": "therift:rift_condenser",
+  "result": {
+    "id": "therift:rift_condenser",
+    "count": 1
+  }
+}

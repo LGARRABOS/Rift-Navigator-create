@@ -4,6 +4,7 @@ import team.useless.therift.TheRift;
 import team.useless.therift.dimension.RiftDimension;
 import team.useless.therift.dimension.bench.Bench;
 import team.useless.therift.dimension.bench.BenchBlock;
+import team.useless.therift.dimension.bench.MechanicBenchBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -55,8 +56,9 @@ public final class RiggingContent {
     private static final List<DeferredBlock<? extends Block>> TIMBER = new ArrayList<>();
     private static final List<DeferredBlock<? extends Block>> METAL = new ArrayList<>();
 
-    /** Castaways' workbench and forge: real benches since 1 January 2027 ({@code dimension/bench}). */
-    public static final DeferredBlock<BenchBlock> WORKBENCH, FORGE;
+    /** Castaways' workbench and forge, navigation table: real benches since 1 January 2027 ({@code dimension/bench}). */
+    public static final DeferredBlock<BenchBlock> WORKBENCH, FORGE, NAVIGATION;
+    public static final DeferredBlock<MechanicBenchBlock> MECHANIC;
 
     static {
         for (final String dye : List.of("dyed", "amber", "teal", "violet")) {
@@ -126,6 +128,9 @@ public final class RiggingContent {
         FORGE = add(METAL, "castaway_anvil", p -> new BenchBlock(p, Shapes.or(Block.box(2, 0, 2, 14, 5, 14), Block.box(3, 5, 4.4, 13, 10.4, 11.6),
                         Block.box(1, 10.4, 4.6, 16, 13.6, 11.4)), Bench.FORGE),
                 metal().strength(3, 6).sound(SoundType.ANVIL));
+        NAVIGATION = add(TIMBER, "navigation_table", p -> new BenchBlock(p, Block.box(0, 0, 0.8, 16, 14, 16), Bench.NAVIGATION), timber().strength(1.5f));
+        MECHANIC = add(TIMBER, "mechanic_bench", p -> new MechanicBenchBlock(p, Shapes.or(Block.box(0, 0, 0.8, 16, 9.8, 16), Block.box(0, 9.8, 14.1, 16, 16, 16))),
+                timber().strength(1.5f).sound(SoundType.COPPER));
         add(METAL, "castaway_grindstone", p -> new FurnitureBlock(p, Block.box(1.5, 0, 2, 14.5, 16, 13)), metal().sound(SoundType.STONE));
         add(TIMBER, "potters_wheel", p -> new FurnitureBlock(p, Shapes.or(Block.box(0, 0, 0.8, 16, 9.6, 16), Block.box(4, 9.6, 4, 12, 16, 12))), timber().strength(1.5f));
         add(TIMBER, "quay_winch", p -> new FurnitureBlock(p, Block.box(0, 0, 0.6, 16, 14, 15.4)), timber().strength(1.5f));
@@ -185,7 +190,12 @@ public final class RiggingContent {
     }
 
     public static BenchBlock bench(Bench bench) {
-        return (bench == Bench.FORGE ? FORGE : WORKBENCH).get();
+        return switch (bench) {
+            case CASTAWAY -> WORKBENCH.get();
+            case FORGE -> FORGE.get();
+            case NAVIGATION -> NAVIGATION.get();
+            case MECHANIC -> MECHANIC.get();
+        };
     }
 
     private static <B extends Block> DeferredBlock<B> add(List<DeferredBlock<? extends Block>> kind, String name,

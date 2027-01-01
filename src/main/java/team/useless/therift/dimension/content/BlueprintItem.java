@@ -11,7 +11,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 /**
  * Blueprint: a single model, the machine drawn is in the data component {@link ItemContent#BLUEPRINT_MACHINE}
- * (identifier of the machine's item). Required in the machine's recipe, and given back afterwards.
+ * (identifier of the machine's item). Pinned on the mechanic's bench ({@code bench/MechanicBenchBlock}), or only carried, to build the machine.
  */
 public class BlueprintItem extends Item {
     public BlueprintItem(Properties properties) {
@@ -25,7 +25,11 @@ public class BlueprintItem extends Item {
         return stack;
     }
 
-    /** A blueprint can be used as often as wanted: it stays in the grid. */
+    public static Component machineName(ResourceLocation machine) {
+        return BuiltInRegistries.ITEM.containsKey(machine) ? BuiltInRegistries.ITEM.get(machine).getDescription() : Component.literal(machine.toString());
+    }
+
+    /** A blueprint can be used as often as wanted: it is given back. */
     @Override
     public boolean hasCraftingRemainingItem(ItemStack stack) {
         return true;
@@ -42,10 +46,7 @@ public class BlueprintItem extends Item {
         if (machine == null) {
             tooltip.add(Component.translatable("item.therift.blueprint.blank").withStyle(ChatFormatting.GRAY));
         } else {
-            Item item = BuiltInRegistries.ITEM.get(machine);
-            Component name = BuiltInRegistries.ITEM.containsKey(machine) ? item.getDescription()
-                    : Component.literal(machine.toString());
-            tooltip.add(Component.translatable("item.therift.blueprint.machine", name).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("item.therift.blueprint.machine", machineName(machine)).withStyle(ChatFormatting.GRAY));
         }
     }
 }

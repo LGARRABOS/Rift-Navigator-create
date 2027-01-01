@@ -11,7 +11,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Piece of furniture of the castaways where one works. */
-public final class BenchBlock extends FurnitureBlock {
+public class BenchBlock extends FurnitureBlock {
     private final Bench bench;
 
     public BenchBlock(Properties properties, VoxelShape north, Bench bench) {
