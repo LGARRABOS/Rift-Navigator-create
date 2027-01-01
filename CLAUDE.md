@@ -794,6 +794,10 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
     - Earlier world: what was repaired according to the old drawings (`TownData.Site.old`, files `<id>_0.bin.gz`, written by `anciens.js`) goes back once to today's ruin, then rebuilds itself for free (`Site.back`:
       an occupied cell is left). **Next touch-up of a drawing: keep the old ones the same way and raise `TownData.PLAN`.**
     - **Pitfall**: `Builder.again` compares the blocks, not their states, and also replaces blocks with an empty block entity, otherwise bunks of the ruin remained in the repaired town.
+    - **Nothing floats (1 January 2027, asked by Luc: canvas next to ropes, hung cabins; checked on the server on a world that already had this town, repaired and ruined, and seen with a real client in the cloud, not by Luc
+      yet; already explored world: `/rift temple build` to run again)**: canopies are stitched into one piece (a slope of slabs must not leave a half-block gap), each hung cabin has a rope at every corner up to the
+      structure, no rope ends in the void. `sources/jeu/attache.js` repairs a grid, `vole.js` lists what touches nothing (real block shapes): **run both after any touch-up of the drawings**. Only lanterns, laundry and pennants may hang.
+      `anciens.js` takes several old versions (`<tiles> <levels>` pairs); those of 91ecb1e are kept in `sources/jeu/v15`. `PLAN` is 3.
     - Checked: the 11 quarters to the end and compared block by block with the drawing, night, quarter taken then given back, reset; 3 ms per tick. Not checked: several real players, sounds, balance of the prices.
   - **The town is an end-game quest (January 1st, 2027, Luc's decision; challenges, hidden rooms and resets tried on a server with fake players and seen with a real client in the cloud, not yet by him; no protocol change, but new items, so
     the same jar for everyone; no `/rift temple build`)**, replaces what contradicts it above ("starts once the forge is lit", who arrives and when):

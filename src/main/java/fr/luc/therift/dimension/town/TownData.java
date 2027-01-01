@@ -24,7 +24,7 @@ final class TownData extends SavedData {
     private static final String FILE = "therift_town";
     private static final int PAGES = 40;
     /** Version of the town drawings: what a world has rebuilt from older ones first becomes today's ruin again ({@link Builder}, {@code tools/village/anciens.js}). */
-    static final int PLAN = 2;
+    static final int PLAN = 3;
 
     /** A resident. */
     static final class Folk {

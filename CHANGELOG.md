@@ -11,6 +11,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - The town and its airship have been redesigned, with 74 new castaway blocks: canvas, rigging, furniture, signs, workshops, quay and sawmill. All eleven quarters can now be
   rebuilt, each in one step, and the airship repairs itself for free once the lumber site, the inn and the gardens stand again. The chapel is now the care centre, where the wounded rest.
   On an already explored world, run `/rift temple build` once: whatever you had rebuilt goes back to ruin, then rebuilds itself for free. Server and players need the same jar.
+- Town and airship: nothing floats any more. Canopies are in one piece, hung cabins have a rope at every corner, and loose bits are gone, in ruins as well as repaired. On an already explored world, run
+  `/rift temple build` once; a town already rebuilt corrects itself for free.
 - Fixed: the crystal and cracks of a lit Waking Stone turned grey when some other blocks were in view behind it. Client only.
 - Waking Stones: you now arrive a few blocks in front of the stone, in the clearest spot around and facing the open space, instead of pressed against it or a wall.
   Works for every stone, crafted ones included, when travelling by map or respawning. Nothing to run on existing worlds.
