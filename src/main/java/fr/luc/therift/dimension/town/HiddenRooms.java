@@ -106,13 +106,13 @@ public final class HiddenRooms {
     private static Vault of(ServerLevel level, DungeonSite site) {
         // east of the workshop, under the gear: across runs towards the north
         return new Vault("reed", FOREST, p -> site.toWorld(CryptArena.X + CryptArena.RADIUS + p.getZ(), CryptArena.FLOOR + p.getY(), CryptArena.Z - p.getX()),
-                s -> site.orient(s.rotate(Rotation.COUNTERCLOCKWISE_90)), DungeonData.get(level).of(site).rematch);
+                s -> site.orient(s.rotate(Rotation.COUNTERCLOCKWISE_90)), DungeonData.get(level).of(site).rematch || DungeonData.get(level).of(site).renewal.deepOnce);
     }
 
     private static Vault of(ServerLevel level, ReefSite site) {
         // south of the cistern, across from its door
         return new Vault("ferren", REEF, p -> site.toWorld(p.getX(), ReefDungeon.CY + p.getY(), ReefDungeon.CR + 1 + p.getZ()),
-                s -> s.rotate(site.rotation()), ReefData.get(level).of(site).deepDefeated);
+                s -> s.rotate(site.rotation()), ReefData.get(level).of(site).deepDefeated || ReefData.get(level).of(site).renewal.deepOnce);
     }
 
     /** For the compass: the hidden wall of this dungeon once its boss is beaten, {@code null} before. */

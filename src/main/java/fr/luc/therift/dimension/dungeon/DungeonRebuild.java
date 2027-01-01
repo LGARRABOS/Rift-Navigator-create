@@ -11,6 +11,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -38,6 +39,9 @@ public final class DungeonRebuild {
         state.lessons = 0;
         state.turns = null;
         state.open = state.defeated = state.tomb = state.rematch = false;
+        state.renewal = new Renewal();
+        ForestArena.forget(site);
+        DungeonLessons.forget(site);
         data.setDirty();
     }
 
@@ -164,6 +168,11 @@ public final class DungeonRebuild {
     }
 
     public static void chunk(ServerLevel level, DungeonSite site, ChunkPos chunk) {
+        chunk(level, site, chunk, true);
+    }
+
+    /** @param fill also closes the hollows around the rooms, where an older plan may have been; otherwise the caves of the island stay as they are. */
+    static void chunk(ServerLevel level, DungeonSite site, ChunkPos chunk, boolean fill) {
         level.getChunk(chunk.x, chunk.z);
         final int low = DungeonSite.BASE + DungeonPlan.MIN_Y, high = low + DungeonPlan.SIZE_Y;
         final DungeonPlan plan = ForestDungeon.plan(site);
@@ -188,16 +197,18 @@ public final class DungeonRebuild {
                     // the library was here, under the crypts, before 26 December 2026: no books or chest walled up in
                     // the rock
                     final int ly = y - DungeonSite.BASE;
-                    final boolean moved = code <= DungeonPlan.SHELL && lx >= 92 && lx <= 118 && lz >= 21 && lz <= 48 && ly >= 6 && ly <= 22 && !old.is(TERRAIN);
+                    final boolean moved = fill && code <= DungeonPlan.SHELL && lx >= 92 && lx <= 118 && lz >= 21 && lz <= 48 && ly >= 6 && ly <= 22 && !old.is(TERRAIN);
                     if (old.hasBlockEntity()) {
                         // emptied before being replaced: nothing drops on the ground
-                        if (code != DungeonPlan.NOTHING || old.is(OLD) || moved) {
+                        if (code != DungeonPlan.NOTHING || fill && old.is(OLD) || moved) {
                             Clearable.tryClear(level.getBlockEntity(pos));
                             level.removeBlockEntity(pos);
+                            // a block left as it is would never get its entity back
+                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                         }
                     }
                     // the old plan reached here: filled in
-                    if (moved || code == DungeonPlan.NOTHING && y < ground && y >= bottom && (old.isAir() || !old.getFluidState().isEmpty() || old.is(OLD))) {
+                    if (moved || fill && code == DungeonPlan.NOTHING && y < ground && y >= bottom && (old.isAir() || !old.getFluidState().isEmpty() || old.is(OLD))) {
                         level.setBlock(pos, rock, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     }
                 }

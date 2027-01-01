@@ -21,6 +21,7 @@ public final class DungeonData extends SavedData {
         public boolean tomb;
         /** Rematch against the guardian won: the mine's veins can be mined ({@link CryptArena#conquered}). */
         public boolean rematch;
+        public Renewal renewal = new Renewal();
     }
 
     private final Map<Long, State> dungeons = new HashMap<>();
@@ -31,6 +32,11 @@ public final class DungeonData extends SavedData {
 
     public State of(DungeonSite site) {
         return dungeons.computeIfAbsent(site.chunk().toLong(), k -> new State());
+    }
+
+    /** Central chunks of the dungeons that have some progress. */
+    public java.util.List<net.minecraft.world.level.ChunkPos> known() {
+        return dungeons.keySet().stream().map(net.minecraft.world.level.ChunkPos::new).toList();
     }
 
     private static DungeonData load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -45,6 +51,7 @@ public final class DungeonData extends SavedData {
             state.defeated = one.getBoolean("defeated");
             state.tomb = one.getBoolean("tomb");
             state.rematch = one.getBoolean("rematch");
+            state.renewal = Renewal.load(one.getCompound("renewal"));
             data.dungeons.put(Long.parseLong(key), state);
         }
         return data;
@@ -63,6 +70,7 @@ public final class DungeonData extends SavedData {
             one.putBoolean("defeated", state.defeated);
             one.putBoolean("tomb", state.tomb);
             one.putBoolean("rematch", state.rematch);
+            one.put("renewal", state.renewal.save());
             tag.put(Long.toString(key), one);
         });
         return tag;

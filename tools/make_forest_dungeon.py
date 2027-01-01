@@ -79,6 +79,7 @@ TEXTS = {
     'message.therift.arena_no_escape': ("Les racines de l'arène te retiennent", "The roots of the arena hold you back"),
     'message.therift.trial_clock': ('Énigme : %s s', 'Puzzle: %s s'),
     'entity.therift.hurled_stone': ('Hurled Stone', 'Hurled Stone'),
+    'message.therift.dungeon_renewing': ("Le donjon se reforme, te voici devant son seuil", "The dungeon takes shape again, you stand at its door"),
     'message.therift.dungeon_protected': ("Le Gardien protège ces murs", "The Guardian protects these walls"),
     'message.therift.no_liquid': ('Aucun liquide ne tient dans ce lieu', 'No liquid holds in this place'),
     'message.therift.source_lit': ("%s : source %s sur %s rallumée. Elle attend d'être reliée au temple", "%s: source %s of %s lit. It waits to be linked to the temple"),

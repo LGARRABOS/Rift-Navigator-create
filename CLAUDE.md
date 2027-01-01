@@ -1462,6 +1462,16 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
        the outside (a one-block hole between the staircase and the vault closed afterwards, `u < 67` in `gallery`), breaking refused before and after the victory,
        both fights won by a fake player and seen with a real client. Not tested: several players.
 
+   - **Dungeons that reset by themselves (1 January 2027, asked by Luc; checked block by block on the server with a fake player, forest and reefs, not seen with a real client nor by Luc yet; protocol
+     unchanged, no command to run)**: `dungeons.resetHours` of `therift-dimension-server.toml`, 0 = never (default), read live, in hours of world running time since the first boss was beaten (the second one
+     does not count). A dungeon beaten before this version counts from the first start with it.
+     - `dungeon/DungeonRenewal` (clock and work), `Renewal` (saved with the state of each dungeon), `RenewableDungeon`. **A new dungeon implements it and joins `all` and `at`.**
+     - Waits until nobody (spectators aside) is within reach + 64 blocks. Then about 3 s, 8 ms per tick; stopped halfway, it starts again at the next start, even with the option off. Whoever comes in meanwhile, or had
+       logged out inside, is put at the entrance.
+     - Only the cells of the plan are put back: unlike `/rift dungeon rebuild` and `/rift reef rebuild`, the land and the caves around stay as they are. So a reef dungeon from an old version must first be rebuilt by hand.
+     - Lost: everything placed or left in the dungeon. Kept: biomes, advancements, scenes seen, gear, freed captives. A captive not freed yet stays reachable without beating the second boss again (`deepOnce`).
+     - The waking stones beyond the entrance fall asleep (`WakingStones.sleep`): off the map until found again, and the respawn point set there goes back to the entrance stone. `WakingAtlas` now notes when a stone was found.
+     - `/rift dungeons` (level 2): beaten dungeons and time left; `/rift dungeons renew`: the nearest one resets as soon as nobody is near.
    - **Reef dungeon, monsters and puzzles redone (30 December 2026, Luc's visit in Creative on the test server; seen with a real client in the cloud, not seen again by Luc yet;
      new creatures, so the same jar for everyone, and `/rift reef rebuild` mandatory on an explored island: the valves have moved)**:
      - `ReefFoes`: table `SHARE` per area (crabs, jars, morays, urchins, spear fish), 288 places drawn from the seed, never in a lesson room. A creature is born when a player is within range and

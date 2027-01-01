@@ -66,6 +66,7 @@ public final class DungeonRules {
         NeoForge.EVENT_BUS.addListener(DungeonRules::onPiston);
         DungeonLessons.register();
         DungeonCalm.register();
+        DungeonRenewal.register();
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonHeart::onUse);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, DungeonTomb::onUse);
         ForestArena.register();

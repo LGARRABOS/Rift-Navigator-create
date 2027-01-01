@@ -1,6 +1,7 @@
 package fr.luc.therift.dimension.reef;
 
 import fr.luc.therift.TheRift;
+import fr.luc.therift.dimension.dungeon.DungeonRenewal;
 import fr.luc.therift.dimension.world.ReefSea;
 import fr.luc.therift.dimension.world.RiftWorld;
 import java.util.ArrayDeque;
@@ -99,11 +100,16 @@ public final class ReefRegrow {
 
     /** This dungeon is being rebuilt. */
     static boolean busy(ReefSite site) {
-        return work != null && work.site.equals(site);
+        return work != null && work.site.equals(site) || DungeonRenewal.isRenewing(site.cx(), site.cz());
+    }
+
+    /** A reef dungeon is being rebuilt, somewhere. */
+    public static boolean isWorking() {
+        return work != null;
     }
 
     public static String start(ServerLevel level, ReefSite site, CommandSourceStack source) {
-        if (work != null) {
+        if (work != null || DungeonRenewal.isWorking()) {
             return "Already rebuilding";
         }
         final Work w = new Work(level, site, source);
@@ -149,7 +155,7 @@ public final class ReefRegrow {
             w.step = 1;
             biomes(w);
             ReefWorks.forget(w.level, w.site);
-            clear(w);
+            clear(w.level, w.site);
         }
         while (System.nanoTime() < until) {
             if (!w.terrain.isEmpty() || !w.bare.isEmpty()) {
@@ -240,13 +246,13 @@ public final class ReefRegrow {
         }
     }
 
-    private static AABB area(Work w, int reach) {
-        return new AABB(w.site.cx() - reach, 0, w.site.cz() - reach, w.site.cx() + reach, 256, w.site.cz() + reach);
+    private static AABB area(ReefSite site, int reach) {
+        return new AABB(site.cx() - reach, 0, site.cz() - reach, site.cx() + reach, 256, site.cz() + reach);
     }
 
     /** Creatures of the dungeon: they will come back with it. */
-    private static void clear(Work w) {
-        for (Entity e : w.level.getEntitiesOfClass(Mob.class, area(w, ReefSite.REACH), m -> m.isPersistenceRequired() && !m.hasCustomName() && !m.isPassenger() && !m.isVehicle()
+    static void clear(ServerLevel level, ReefSite site) {
+        for (Entity e : level.getEntitiesOfClass(Mob.class, area(site, ReefSite.REACH), m -> m.isPersistenceRequired() && !m.hasCustomName() && !m.isPassenger() && !m.isVehicle()
                 && !(m instanceof net.minecraft.world.entity.OwnableEntity o && o.getOwnerUUID() != null) && m.getBlockY() < ReefDungeon.SURFACE + 40
                 && BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getNamespace().equals(TheRift.MOD_ID))) {
             e.discard();
@@ -270,8 +276,8 @@ public final class ReefRegrow {
     private static void finish(Work w) {
         work = null;
         ReefWorks.refresh(w.level, w.site);
-        w.level.getEntitiesOfClass(ItemEntity.class, area(w, AROUND), i -> i.getAge() < 20 * (System.currentTimeMillis() - w.started) / 1000).forEach(Entity::discard);
-        for (ServerPlayer player : w.level.getEntitiesOfClass(ServerPlayer.class, area(w, AROUND), p -> !p.isSpectator() && p.isInWall())) {
+        w.level.getEntitiesOfClass(ItemEntity.class, area(w.site, AROUND), i -> i.getAge() < 20 * (System.currentTimeMillis() - w.started) / 1000).forEach(Entity::discard);
+        for (ServerPlayer player : w.level.getEntitiesOfClass(ServerPlayer.class, area(w.site, AROUND), p -> !p.isSpectator() && p.isInWall())) {
             final Vec3 at = w.site.point(0, ReefDungeon.SURFACE + 2, -ReefDungeon.R - 8);
             player.teleportTo(at.x, at.y, at.z);
         }

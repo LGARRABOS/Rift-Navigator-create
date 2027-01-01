@@ -50,6 +50,8 @@ public final class DimensionConfig {
     public static final ModConfigSpec.DoubleValue VANILLA_WEAR;
     public static final ModConfigSpec.DoubleValue CRYSTAL_MEND_SECONDS;
     public static final ModConfigSpec.BooleanValue NO_FLYING_MOUNTS;
+    /** Hours after which a beaten dungeon resets; 0: never. */
+    public static final ModConfigSpec.DoubleValue DUNGEON_RESET_HOURS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> CLOSED_BIOMES;
 
     static {
@@ -150,6 +152,11 @@ public final class DimensionConfig {
                 "Biomes closed at first: forest, crystal, abyss (empty list: everything is open)")
                 .defineListAllowEmpty("closed", List.of("forest", "crystal", "abyss"), () -> "forest",
                         o -> o instanceof String s && List.of("forest", "crystal", "abyss").contains(s));
+        b.pop();
+        b.comment("Dungeons").push("dungeons");
+        DUNGEON_RESET_HOURS = b.comment("Hours after which a dungeon resets by itself once its first boss is beaten; 0: never",
+                "Only the time during which the world is running counts, and the reset waits until no player is in or near the dungeon",
+                "Everything players placed or left inside the dungeon is lost").defineInRange("resetHours", 0.0, 0.0, 100_000.0);
         b.pop();
         SPEC = b.build();
     }

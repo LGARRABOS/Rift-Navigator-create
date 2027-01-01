@@ -1,5 +1,6 @@
 package fr.luc.therift.dimension.reef;
 
+import fr.luc.therift.dimension.dungeon.Renewal;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.HolderLookup;
@@ -48,6 +49,8 @@ public final class ReefData extends SavedData {
         /** Creatures of the plan already placed (local positions), and last time a player was nearby. */
         public final Map<Long, Long> spawned = new HashMap<>();
 
+        public Renewal renewal = new Renewal();
+
         /** The bottom of the lake is dry. */
         public boolean drained() {
             return valves == 15 && (defeated || water <= ReefDungeon.FLOOR);
@@ -67,6 +70,11 @@ public final class ReefData extends SavedData {
 
     public State of(ReefSite site) {
         return dungeons.computeIfAbsent(site.chunk().toLong(), k -> new State());
+    }
+
+    /** Central chunks of the dungeons that have some progress. */
+    public java.util.List<net.minecraft.world.level.ChunkPos> known() {
+        return dungeons.keySet().stream().map(net.minecraft.world.level.ChunkPos::new).toList();
     }
 
     void reset(ReefSite site) {
@@ -112,6 +120,7 @@ public final class ReefData extends SavedData {
             s.slab = one.getBoolean("slab");
             s.deepDefeated = one.getBoolean("deep_defeated");
             s.shellsAt = one.getLong("shells_at");
+            s.renewal = Renewal.load(one.getCompound("renewal"));
             final long[] spawned = one.getLongArray("spawned"), seen = one.getLongArray("spawned_seen");
             for (int i = 0; i < spawned.length; i++) {
                 s.spawned.put(spawned[i], i < seen.length ? seen[i] : 0L);
@@ -154,6 +163,7 @@ public final class ReefData extends SavedData {
             one.putBoolean("slab", s.slab);
             one.putBoolean("deep_defeated", s.deepDefeated);
             one.putLong("shells_at", s.shellsAt);
+            one.put("renewal", s.renewal.save());
             one.putLongArray("spawned", s.spawned.keySet().stream().mapToLong(Long::longValue).toArray());
             one.putLongArray("spawned_seen", s.spawned.values().stream().mapToLong(Long::longValue).toArray());
             tag.put(Long.toString(key), one);

@@ -54,6 +54,7 @@ public final class DimensionCommands {
                 .then(Commands.literal("blocks").requires(DimensionCommands::debug).executes(BlockGallery::run)
                         .then(Commands.literal("clear").executes(BlockGallery::clear)))
                 .then(WakingCommands.node())
+                .then(fr.luc.therift.dimension.dungeon.DungeonRenewal.node())
                 .then(Commands.literal("stands").requires(DimensionCommands::debug).executes(StandShowcase::run)
                         .then(Commands.literal("clear").executes(StandShowcase::clear)))
                 .then(Commands.literal("gate").requires(DimensionCommands::debug)

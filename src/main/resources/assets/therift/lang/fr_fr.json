@@ -883,6 +883,7 @@
   "subtitles.therift.creature.sky_whale.ambient": "Sky Whale chante",
   "subtitles.therift.creature.sky_whale.hurt": "Sky Whale est blessé",
   "subtitles.therift.creature.sky_whale.death": "Sky Whale meurt",
+  "message.therift.dungeon_renewing": "Le donjon se reforme, te voici devant son seuil",
   "message.therift.dungeon_protected": "Le Gardien protège ces murs",
   "message.therift.no_liquid": "Aucun liquide ne tient dans ce lieu",
   "message.therift.door_wakes": "La grande porte se réveille",

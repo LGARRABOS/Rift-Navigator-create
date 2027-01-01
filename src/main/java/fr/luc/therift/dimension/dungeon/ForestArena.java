@@ -52,6 +52,9 @@ public final class ForestArena {
                             fr.luc.therift.dimension.rift.RiftVoice.trigger(player, fr.luc.therift.dimension.rift.RiftVoice.Scene.DUNGEON_FOREST);
                         }
                     }
+                    if (site != null && DungeonRenewal.isRenewing(site.cx(), site.cz())) {
+                        continue;
+                    }
                     if (site != null) {
                         CryptArena.tick(level, site, player);
                     }
@@ -109,6 +112,10 @@ public final class ForestArena {
     private static final Set<DungeonSite> LOCKED = new HashSet<>();
     /** Guardian defeated, back gate still closed: it falls during the victory scene. */
     private static final Set<DungeonSite> FALLING = new HashSet<>();
+
+    static void forget(DungeonSite site) {
+        FALLING.remove(site);
+    }
 
     @Nullable
     public static DungeonSite site(Level level, BlockPos pos) {

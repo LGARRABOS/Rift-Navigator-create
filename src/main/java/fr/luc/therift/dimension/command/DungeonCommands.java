@@ -64,7 +64,7 @@ public final class DungeonCommands {
         return best;
     }
 
-    static boolean busy() {
+    public static boolean busy() {
         return !REBUILD.isEmpty() || !RAISE.isEmpty();
     }
 
@@ -181,7 +181,7 @@ public final class DungeonCommands {
             return ReefCommands.rebuild(ctx);
         }
         final ServerLevel level = source.getServer().getLevel(RiftWorld.LEVEL);
-        if (site == null || level == null || !REBUILD.isEmpty()) {
+        if (site == null || level == null || !REBUILD.isEmpty() || fr.luc.therift.dimension.dungeon.DungeonRenewal.isWorking()) {
             source.sendFailure(Component.literal("No forest dungeon nearby, or already rebuilding"));
             return 0;
         }

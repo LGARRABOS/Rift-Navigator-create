@@ -137,22 +137,31 @@ public final class WakingAtlas {
 
     // --- what a player knows ---------------------------------------------------------------------------------------
 
-    /** Known keys, per world. */
+    /** Known keys, per world, with the world time at which each was found. */
     private static CompoundTag known(ServerPlayer player, ServerLevel level) {
         return player.getData(WakingStoneContent.KNOWN).getCompound(level.dimension().location().toString());
     }
 
     static boolean knows(ServerPlayer player, String key) {
-        return known(player, player.serverLevel()).contains(key);
+        return knows(player, player.serverLevel(), key);
+    }
+
+    static boolean knows(ServerPlayer player, ServerLevel level, String key) {
+        return knows(known(player, level), level, key);
+    }
+
+    /** Found, and since the last time it fell asleep. Maps from before 1 January 2027 hold no time, which reads as 1. */
+    private static boolean knows(CompoundTag known, ServerLevel level, String key) {
+        return known.contains(key) && known.getLong(key) >= WakingStones.asleep(level, key);
     }
 
     /** True if the player did not know it. */
     static boolean learn(ServerPlayer player, String key) {
         final CompoundTag known = known(player, player.serverLevel());
-        if (known.contains(key)) {
+        if (knows(known, player.serverLevel(), key)) {
             return false;
         }
-        known.putBoolean(key, true);
+        known.putLong(key, Math.max(1, player.level().getGameTime()));
         store(player, known);
         return true;
     }

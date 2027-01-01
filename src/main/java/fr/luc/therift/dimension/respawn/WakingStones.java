@@ -175,6 +175,32 @@ public final class WakingStones {
         }
     }
 
+    private static final String ENTRANCE = "_entrance";
+
+    /**
+     * A dungeon starts again: its stones beyond the entrance go back to sleep, so nobody arrives by the map or by dying behind puzzles that are closed again. Each player
+     * has to find them once more.
+     */
+    public static void sleep(ServerLevel level, List<Place> places) {
+        final Placed placed = Placed.get(level);
+        for (Place place : places) {
+            if (!place.id().endsWith(ENTRANCE)) {
+                placed.asleep.put(place.id(), level.getGameTime());
+            }
+        }
+        placed.setDirty();
+    }
+
+    /** Puts the stones of a renewed dungeon back without waiting for a player. */
+    public static void restore(ServerLevel level, List<Place> places) {
+        places.stream().filter(place -> loaded(level, place.center()) && loaded(level, place.shrine().stone())).forEach(place -> keep(level, place));
+    }
+
+    /** World time from which this stone must have been found to still count. */
+    static long asleep(ServerLevel level, String id) {
+        return RiftWorld.isRift(level) ? Placed.get(level).asleep.getOrDefault(id, 0L) : 0;
+    }
+
     private static boolean loaded(ServerLevel level, BlockPos pos) {
         return level.hasChunksAt(pos.offset(-SEARCH - 1, 0, -SEARCH - 1), pos.offset(SEARCH + 1, 0, SEARCH + 1));
     }
@@ -246,7 +272,7 @@ public final class WakingStones {
         return true;
     }
 
-    /** A player's respawn point follows a stone the game has moved. */
+    /** A player's respawn point follows a stone the game has moved; that of a stone asleep again goes back to the entrance of its dungeon. */
     private static void follow(ServerPlayer player) {
         if (player.getRespawnPosition() == null || player.getRespawnDimension() != RiftWorld.LEVEL) {
             return;
@@ -255,6 +281,19 @@ public final class WakingStones {
         final BlockPos to = rift == null ? null : Placed.get(rift).moved.get(player.getRespawnPosition());
         if (to != null) {
             player.setRespawnPosition(RiftWorld.LEVEL, to, player.getRespawnAngle(), false, false);
+        }
+        if (rift == null) {
+            return;
+        }
+        final Placed placed = Placed.get(rift);
+        for (String id : placed.asleep.keySet()) {
+            if (player.getRespawnPosition().equals(placed.stones.get(id)) && !WakingAtlas.knows(player, rift, id)) {
+                final BlockPos entrance = placed.stones.get(id.replaceFirst("^([a-z]+_-?\\d+_-?\\d+)_.*$", "$1" + ENTRANCE));
+                if (entrance != null) {
+                    player.setRespawnPosition(RiftWorld.LEVEL, entrance, player.getRespawnAngle(), false, false);
+                }
+                return;
+            }
         }
     }
 
@@ -304,10 +343,12 @@ public final class WakingStones {
 
     /** Stones placed by the game. */
     private static final class Placed extends SavedData {
-        private static final String MOVED = "moved";
+        private static final String MOVED = "moved", ASLEEP = "asleep";
         private final Map<String, BlockPos> stones = new HashMap<>();
         /** Old places, to the new ones. */
         private final Map<BlockPos, BlockPos> moved = new HashMap<>();
+        /** Stones of a dungeon that has started again, and when. */
+        private final Map<String, Long> asleep = new HashMap<>();
 
         static Placed get(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(new Factory<>(Placed::new, (tag, registries) -> {
@@ -318,6 +359,8 @@ public final class WakingStones {
                 for (Tag entry : tag.getList(MOVED, Tag.TAG_COMPOUND)) {
                     NbtUtils.readBlockPos((CompoundTag) entry, "from").ifPresent(from -> NbtUtils.readBlockPos((CompoundTag) entry, "to").ifPresent(to -> data.moved.put(from, to)));
                 }
+                final CompoundTag asleep = tag.getCompound(ASLEEP);
+                asleep.getAllKeys().forEach(id -> data.asleep.put(id, asleep.getLong(id)));
                 return data;
             }, null), "therift_waking_stones");
         }
@@ -333,6 +376,9 @@ public final class WakingStones {
                 list.add(entry);
             });
             tag.put(MOVED, list);
+            final CompoundTag times = new CompoundTag();
+            asleep.forEach(times::putLong);
+            tag.put(ASLEEP, times);
             return tag;
         }
     }

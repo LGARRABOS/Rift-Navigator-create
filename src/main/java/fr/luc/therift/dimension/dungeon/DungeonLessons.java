@@ -59,6 +59,10 @@ public final class DungeonLessons {
 
     private static final Map<Key, DungeonLessons> ACTIVE = new HashMap<>();
 
+    static void forget(DungeonSite site) {
+        ACTIVE.keySet().removeIf(key -> key.site.equals(site));
+    }
+
     private final DungeonSite site;
     private final int kind;
     private final int[] order = new int[3];
