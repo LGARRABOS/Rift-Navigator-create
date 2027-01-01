@@ -4,7 +4,7 @@ All the plans of the mod, with their images: what is done, what is planned and w
 
 **Careful, these pages give everything away**, including the solution of the first dungeon.
 
-For the technical details (architecture, versions, pitfalls, tests), read [CLAUDE.md](../../CLAUDE.md) at the root. Each page starts with a box saying whether it is still up to date.
+Each page starts with a box saying whether it is still up to date.
 
 ## Contents
 
@@ -84,4 +84,4 @@ Java 21 is needed. On Windows, at the root of the repository:
 .\gradlew.bat build
 ```
 
-The jar is created in `build/libs`. The test protocols are in [tests-en-jeu.md](../tests-en-jeu.md) and the useful commands (`/rift visit`, `/rift dungeon`, `/rift blocks`…) in [CLAUDE.md](../../CLAUDE.md).
+The jar is created in `build/libs`. The test protocols are in [tests-en-jeu.md](../tests-en-jeu.md).

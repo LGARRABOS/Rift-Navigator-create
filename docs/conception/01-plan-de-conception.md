@@ -4,7 +4,7 @@
 
 > **State: reference document for the gameplay, kept up to date.** Copy of 27 December 2026.
 >
-> It was written along with the project: the passages "Done", "Update" and "Change" correct what comes before them. When in doubt, the most recent one wins, then [CLAUDE.md](../../CLAUDE.md), then the code. Outdated points to know:
+> It was written along with the project: the passages "Done", "Update" and "Change" correct what comes before them. When in doubt, the most recent one wins, then the code. Outdated points to know:
 >
 > - **Names**: `riftnavigator` and `fr.<toi>.riftnavigator` became `therift` and `team.useless.therift`. The config is `config/therift-server.toml`.
 > - **Subspace**: the transit dimension was removed on 19 December 2026. The jump is direct, hidden by a vortex on the screen.
@@ -320,7 +320,7 @@ flowchart LR
   W -->|calls| DS
   DS --> S
 ```
-*Architecture planned at the start. Diagram redone from the caption of the original page; the real architecture is in [CLAUDE.md](../../CLAUDE.md).*
+*Architecture planned at the start. Diagram redone from the caption of the original page.*
 
 
 The client only sends intents ("choose an anchor", "start the charge"). The server checks them again, computes the cost, opens the rift, then hands the ship to `ShipWarpService` and the lone entities to `EntityTransit`.

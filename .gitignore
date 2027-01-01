@@ -9,3 +9,15 @@ runs/
 .vscode/
 bin/
 logs/
+
+# Working notes and test tools: kept locally, never here
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+CONTEXTE_ANIMATIONS.md
+.recovery/
+tools/dungeon_tests/
+tools/tests/
+__pycache__/
+*.pyc

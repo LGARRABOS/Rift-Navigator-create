@@ -1,4 +1,4 @@
-"""Check of a creature texture before delivery (rules "Creature textures" of CLAUDE.md).
+"""Check of a creature texture before delivery.
 
     python tools/check_texture.py blockbench/creatures/<name>.bbmodel
 

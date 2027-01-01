@@ -3,7 +3,7 @@
 [← Back to the home page](../README.md)
 
 These protocols were written along the milestones. The oldest ones sometimes describe a screen or a texture that has changed
-since: when in doubt, [CLAUDE.md](../CLAUDE.md) and the [changelog](../CHANGELOG.md) prevail.
+since: when in doubt, the [changelog](../CHANGELOG.md) prevails.
 
 Everything is in the creative tab **The Rift**. The test ships (`therift_test_ship`,
 `therift_daughter_ship`, `therift_mothership`) are in `src/dev/resources`: they are loaded by

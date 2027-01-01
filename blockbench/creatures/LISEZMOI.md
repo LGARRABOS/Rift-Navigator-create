@@ -203,7 +203,6 @@ Current preview: `build/animation-review/abyss_prowler_aggressive_attack.gif`.
 keep the suffix of the wanted action (`idle`, `walk`, `crouch`, `leap` or `attack`) and avoid duplicates.
 Backup before the rig: `backups/abyss_prowler_before_ik.bbmodel`.
 Check of the bake and the four supports: `python tools/test_blockbench_ik.py`.
-Check of the server delay: `tools/tests/AttackWindupCheck.java` (standalone class with `AttackWindup` and `ProwlerGait`).
 Animated before/after comparison: `python tools/review_prowler_walk.py`, result in
 `build/animation-review/abyss_prowler_walk.gif` (rendered outside the game, same cadence for both versions).
 Try with the hind legs reversed: backup `backups/abyss_prowler_before_rear_flip.bbmodel`;
