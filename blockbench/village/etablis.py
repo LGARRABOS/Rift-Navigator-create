@@ -128,7 +128,41 @@ def plate():
     return im
 
 
+SHELL = hexes("4a322c 9a6a48 d0a06c f0cc96 fbe4b8 fff6dc"); NACRE = hexes("2f6f78 489092 78beb4 b4e6dc f4fff8"); PINK = hexes("e8c4dc")[0]; BARK = hexes("363143 4e4c5c 666476 8c8a9c b0aec0"); SAP = hexes("2fb0cc 8cf0ff e8ffff")
+
+
+def carapace():
+    """Level II: overlapping scutes of the hermit's shell, lit from the top left, turquoise in the joints."""
+    im = np.zeros((16, 16, 3), int)
+    for j in range(16):
+        for i in range(16):
+            row = j // 4; u = (i + 4 * (row % 2)) % 8; v = j % 4; edge = (v == 3) or (v == 2 and u in (0, 7)); lv = 4 if v == 0 else 3
+            if v == 0 and u in (2, 3): lv = 5
+            if u > 5 or v == 2: lv = min(lv, 2 if u > 5 and v == 2 else 3)
+            im[j, i] = (NACRE[1] if u in (3, 4) else SHELL[1]) if v == 3 else SHELL[1] if edge else SHELL[lv]
+    return im
+
+
+def nacre():
+    """Level II: mother-of-pearl, diagonal bands from turquoise to white with a touch of pink."""
+    y, x = np.mgrid[0:16, 0:16]; k = (x + y * 2) % 16; im = NACRE[np.select([k < 3, k < 7, k < 11, k < 13], [2, 3, 4, 3], 2)].astype(int); im[k == 11] = PINK; im[15] = NACRE[1]; return im
+
+
+def bark():
+    """Level III: petrified bark, deep vertical cracks and ridges lit on the left."""
+    r = np.random.default_rng(4); lv = np.array([3, 2, 2, 0, 3, 2, 1, 4, 3, 2, 0, 1, 3, 2, 2, 0])[None].repeat(16, 0)
+    for c in range(16):
+        for j in r.integers(0, 16, 3): lv[j, c] = np.clip(lv[j, c] + r.choice([-1, 1]), 0, 4)
+    for j, c in ((3, 3), (4, 3), (11, 10), (12, 10), (7, 15)): lv[j, c] = 1
+    return BARK[lv]
+
+
+def sap():
+    """Level III: glowing sap and crystal, white heart."""
+    y, x = np.mgrid[0:16, 0:16]; k = (x * 3 + y) % 8; return SAP[np.select([k < 2, k < 6], [2, 1], 0)]
+
+
 if __name__ == "__main__":
-    for n, im in {"navigation_chart": chart(), "mechanic_blueprint": blueprint(), "navigation_drawers": drawers(False), "mechanic_drawers": drawers(True), "mechanic_board": board(), "mechanic_plate": plate()}.items(): Image.fromarray(np.asarray(im).astype(np.uint8), "RGB").save(OUT / f"{n}.png")
+    for n, im in {"navigation_chart": chart(), "mechanic_blueprint": blueprint(), "navigation_drawers": drawers(False), "mechanic_drawers": drawers(True), "mechanic_board": board(), "mechanic_plate": plate(), "bench_carapace": carapace(), "bench_nacre": nacre(), "bench_bark": bark(), "bench_sap": sap()}.items(): Image.fromarray(np.asarray(im).astype(np.uint8), "RGB").save(OUT / f"{n}.png")
     (OUT / "item").mkdir(exist_ok=True)
     for n in TOOLS: Image.fromarray(tool(n), "RGBA").save(OUT / f"item/castaway_{n}.png")

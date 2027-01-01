@@ -47,6 +47,8 @@ final class ServiceData extends SavedData {
     /** Chunks of the ruins already seen by someone, and the one the spyglass shows. */
     final Set<Long> found = new HashSet<>();
     long ruin = NEVER;
+    /** Where the benches of the repaired quarters stand. */
+    final Map<String, Long> benches = new HashMap<>();
 
     static ServiceData get(ServerLevel rift) {
         return rift.getDataStorage().computeIfAbsent(new SavedData.Factory<>(ServiceData::new, ServiceData::load, null), FILE);
@@ -62,6 +64,8 @@ final class ServiceData extends SavedData {
         data.ruin = tag.getLong("ruin");
         final CompoundTag veins = tag.getCompound("veins");
         veins.getAllKeys().forEach(id -> data.veins.put(id, veins.getLong(id)));
+        final CompoundTag benches = tag.getCompound("benches");
+        benches.getAllKeys().forEach(id -> data.benches.put(id, benches.getLong(id)));
         tag.getList("pot", Tag.TAG_STRING).forEach(name -> data.pot.add(name.getAsString()));
         final CompoundTag repairs = tag.getCompound("repairs");
         for (String id : repairs.getAllKeys()) {
@@ -85,6 +89,9 @@ final class ServiceData extends SavedData {
         final CompoundTag veins = new CompoundTag();
         this.veins.forEach(veins::putLong);
         tag.put("veins", veins);
+        final CompoundTag benches = new CompoundTag();
+        this.benches.forEach(benches::putLong);
+        tag.put("benches", benches);
         final ListTag pot = new ListTag();
         this.pot.forEach(name -> pot.add(StringTag.valueOf(name)));
         tag.put("pot", pot);

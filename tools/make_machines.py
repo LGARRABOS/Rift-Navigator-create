@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bench import MECHANIC, bench, pattern as materials  # noqa: E402
+from bench import FORGE, MECHANIC, bench, pattern as materials  # noqa: E402
 from make_terrain import ASSETS, DATA, NS, RES, ids, merge_tag, write, b, bs, item, table  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,10 +95,10 @@ def components(item_name, **values):
     return {"type": "neoforge:components", "items": full(item_name), "components": {full(k): v for k, v in values.items()}}
 
 
-def shaped(name, count, pattern, key, blueprint=True):
+def shaped(name, count, pattern, key, blueprint=True, level=1):
     """Recipe of the mechanic's bench; P = the blueprint, pinned on the bench."""
     bench(MECHANIC, "parts" if "conduit" in name or "converter" in name else "machines", name, name, count,
-          materials([row.replace("P", " ") for row in pattern], key), name if blueprint else None)
+          materials([row.replace("P", " ") for row in pattern], key), name if blueprint else None, level)
 
 
 def machine(kind, name, ingredients, results, energy, ticks, fluid=None):
@@ -119,8 +119,10 @@ def recipes():
     shaped("rift_press", 1, ["SOS", "SPS", "SBS"], {"S": S, "O": "minecraft:piston", "B": "#c:storage_blocks/iron"})
     shaped("rift_drill", 1, ["SIS", "CPC", " D "], {"S": S, "I": "#c:storage_blocks/iron", "C": C, "D": "#c:gems/diamond"})
     shaped("rift_crusher", 1, ["SIS", "FPF", "SKS"], {"S": S, "I": "#c:storage_blocks/iron", "F": "minecraft:flint", "K": K})
-    shaped("rift_mixer", 1, ["SIS", "GPG", "SUS"], {"S": S, "I": "#c:ingots/iron", "G": "#c:glass_blocks", "U": "minecraft:cauldron"})
-    shaped("rift_workshop", 1, ["STS", "CPC", "SKS"], {"S": S, "T": "castaway_workbench", "C": C, "K": K})
+    shaped("rift_mixer", 1, ["SIS", "GPG", "SUS"], {"S": S, "I": "#c:ingots/iron", "G": "#c:glass_blocks", "U": "minecraft:cauldron"}, blueprint=False, level=2)
+    shaped("rift_workshop", 1, ["STS", "CPC", "SKS"], {"S": S, "T": "castaway_workbench", "C": C, "K": K}, blueprint=False, level=3)
+    # also made by the workshop
+    bench(MECHANIC, "parts", "rift_conduit_t2", "rift_conduit_t2", 4, {"rift_conduit_t1": 4, S: 2, C: 1}, level=3)
     # converters: without a blueprint (no chest gives it)
     shaped("rotation_to_rift_converter", 1, ["SAS", "GKG", "SCS"], {"S": S, "A": "create:shaft", "G": "create:cogwheel",
            "K": K, "C": C}, blueprint=False)
@@ -170,6 +172,8 @@ def recipes():
     machine("workshop", "rift_conduit_t3", [("rift_conduit_t2", 4), (K, 1), ("abyss_dust", 2)], [("rift_conduit_t3", 4)], 1, 200)
     # forge of the forest dungeon: the crystal equipment becomes petrified bark, with the guardian's loot
     for part, bark in (("sword", 1), ("pickaxe", 2), ("axe", 2), ("shovel", 1), ("hoe", 1), ("helmet", 2), ("chestplate", 4), ("leggings", 3), ("boots", 2)):
+        bench(FORGE, "armor" if part in ("helmet", "chestplate", "leggings", "boots") else "tools", f"petrified_bark_{part}", f"petrified_bark_{part}", 1,
+              {f"rift_crystal_{part}": 1, "petrified_bark": bark, "rift_alloy_ingot": 1}, level=3)
         machine("workshop", f"petrified_bark_{part}", [(f"rift_crystal_{part}", 1), ("petrified_bark", bark), ("rift_alloy_ingot", 1)],
                 [(f"petrified_bark_{part}", 1)], 1, 200)
     # The team's decision (29 December 2026): the four fragments, the heart and eight full cells
@@ -224,6 +228,10 @@ TEXTS = {
     "machine.therift.converter.produces": ("Produit %s UC/s", "Produces %s UC/s"),
     "machine.therift.condenser.missing": ("Pour le réparer, il manque : %s", "Still needed to repair it: %s"),
     "machine.therift.condenser.repaired": ("Le condensateur repart.", "The condenser hums back to life."),
+    "machine.therift.model": ("Ne fabrique que : %s. Clic avec un autre objet pour en changer, sans rien en main pour effacer.",
+                              "Only makes: %s. Click with another item to change it, with nothing held to clear it."),
+    "machine.therift.model.none": ("Objet à fabriquer. Clic avec un objet des établis : l'atelier ne fera plus que lui, même avec des entonnoirs. Vide, il fait ce que donnent les ingrédients.",
+                                   "Item to make. Click with an item of the benches: the workshop makes nothing else, even fed by hoppers. Empty, it makes whatever the ingredients give."),
     "machine.therift.status.idle": ("En attente", "Idle"),
     "machine.therift.status.working": ("En marche", "Working"),
     "machine.therift.status.no_energy": ("Pas assez d'énergie", "Not enough energy"),
@@ -235,10 +243,10 @@ TEXTS = {
     "machine.therift.status.no_flow": ("Aucun flux ici", "No flow here"),
     "machine.therift.status.broken": ("En panne", "Broken"),
     "jei.therift.info.blueprint": (
-        "Posé dans la grille avec les matériaux de la machine, le plan n'est pas consommé. Condensateur, batterie et conduits : "
-        "entrepôt de la colonie. Presse et foreuse : ruines.",
-        "Placed in the grid with the machine's materials, the blueprint is not used up. Condenser, battery and conduits: the "
-        "colony warehouse. Press and drill: ruins."),
+        "Clic droit sur un établi de mécanicien : le plan y est épinglé pour de bon. Porté sur soi, il marche aussi et ne s'use pas. Condensateur, batterie et conduits : "
+        "entrepôt de la colonie. Presse et foreuse : ruines. Le mélangeur et l'atelier n'en demandent pas, mais un établi amélioré.",
+        "Right-click a mechanic's bench: the blueprint is pinned there for good. Carried, it works too and is never used up. Condenser, battery and conduits: the "
+        "colony warehouse. Press and drill: ruins. The mixer and the workshop need none, only an improved bench."),
     "jei.therift.info.machine.condenser": (
         "Le condensateur donne de l'énergie de faille (UC). Dans The Rift, il en capte lentement tout seul, plus vite dans les "
         "champs de cristaux. Il brûle aussi la poussière de faille (4 UC), le cristal de faille (8 UC) et le cristal de braise (1 UC).",
@@ -259,9 +267,9 @@ TEXTS = {
         "ingot, as on a crafting table."),
     "jei.therift.info.machine.workshop": (
         "L'atelier ne demande ni forme ni étapes : mettez tous les ingrédients, et rien d'autre. Pour un assemblage séquencé de "
-        "Create, il faut ceux de tous les tours à la fois. Ceux qui versent un fluide restent réservés à Create.",
+        "Create, il faut ceux de tous les tours à la fois. Ceux qui versent un fluide restent réservés à Create. Pour qu'il fabrique tout seul un objet des établis, cliquez sur la case cerclée de laiton avec cet objet : il ne fera plus que lui.",
         "The workshop needs no shape and no steps: put in all the ingredients, and nothing else. A Create sequenced assembly "
-        "needs those of every loop at once. Those that pour a fluid still need Create."),
+        "needs those of every loop at once. Those that pour a fluid still need Create. To have it make an item of the benches by itself, click the brass-rimmed cell with that item: it will make nothing else."),
     "jei.therift.info.machine.drill": (
         "La foreuse casse le bloc devant elle comme une pioche en fer. Elle range les objets dans son inventaire, puis dans le "
         "conteneur derrière elle, et s'arrête quand tout est plein.",

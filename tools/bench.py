@@ -17,8 +17,8 @@ def material(x):
     return {"tag": x[1:]} if x.startswith("#") else {"item": x if ":" in x else f"{NS}:{x}"}
 
 
-def bench(where, tab, name, result, count, materials, blueprint=None):
-    """`materials`: {item or #tag: number}, in the order shown on the screen. `blueprint`: machine whose blueprint is needed, never used up."""
+def bench(where, tab, name, result, count, materials, blueprint=None, level=1):
+    """`materials`: {item or #tag: number}, in the order shown on the screen. `blueprint`: machine whose blueprint is needed, never used up. `level`: level the bench must have."""
     if tab not in TABS[where]:
         raise SystemExit(f"{name}: unknown tab {tab}")
     path = OUT / where / f"{name}.json"
@@ -27,6 +27,7 @@ def bench(where, tab, name, result, count, materials, blueprint=None):
         "type": f"{NS}:bench", "bench": where, "tab": tab,
         "ingredients": [{**material(k), "count": n} for k, n in materials.items()],
         **({"blueprint": f"{NS}:{blueprint}"} if blueprint else {}),
+        **({"level": level} if level > 1 else {}),
         "result": result if isinstance(result, dict) else {"id": f"{NS}:{result}", "count": count}}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 

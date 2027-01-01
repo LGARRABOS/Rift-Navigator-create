@@ -20,7 +20,7 @@
       "count": 1
     }
   ],
-  "blueprint": "therift:rift_mixer",
+  "level": 2,
   "result": {
     "id": "therift:rift_mixer",
     "count": 1

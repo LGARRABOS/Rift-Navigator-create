@@ -8,8 +8,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -32,6 +37,13 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
         }
     };
     private boolean dirty = true;
+    /** Workshop: the only item to make, chosen in its screen; air: whatever the ingredients give. */
+    private Item model = Items.AIR;
+    /** Recipes that give the model, read again with the data. */
+    @Nullable
+    private List<RecipeHolder<MachineRecipe>> modelRecipes;
+    @Nullable
+    private Object readFrom;
     @Nullable
     private MachineRecipes.Found found;
     private boolean fits;
@@ -50,7 +62,46 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
 
     @Override
     protected boolean accepts(int slot, ItemStack stack) {
-        return level == null || MachineRecipes.uses(kind(), level, stack);
+        if (level == null || model == Items.AIR) {
+            return level == null || MachineRecipes.uses(kind(), level, stack);
+        }
+        // a hopper must not fill every slot with a single ingredient
+        for (RecipeHolder<MachineRecipe> recipe : modelRecipes()) {
+            final int share = kind().inputs / recipe.value().ingredients().size();
+            for (SizedIngredient ingredient : recipe.value().ingredients()) {
+                if (ingredient.ingredient().test(stack)) {
+                    int others = 0;
+                    for (int i = 0; i < kind().inputs; i++) {
+                        others += i != slot && ingredient.ingredient().test(items.getStackInSlot(i)) ? 1 : 0;
+                    }
+                    if (others < share) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private List<RecipeHolder<MachineRecipe>> modelRecipes() {
+        final Object now = level.getRecipeManager().getRecipes();
+        if (modelRecipes == null || readFrom != now) {
+            modelRecipes = MachineRecipes.giving(level, model);
+            readFrom = now;
+        }
+        return modelRecipes;
+    }
+
+    /** Workshop: only make this item from now on, nothing in particular if it is empty. False if no recipe gives it. */
+    public boolean setModel(ItemStack wanted) {
+        if (kind() != MachineKind.WORKSHOP || !wanted.isEmpty() && MachineRecipes.giving(level, wanted.getItem()).isEmpty()) {
+            return false;
+        }
+        model = wanted.getItem();
+        modelRecipes = null;
+        dirty = true;
+        setChanged();
+        return true;
     }
 
     @Override
@@ -71,7 +122,7 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
         }
         if (dirty) {
             dirty = false;
-            found = MachineRecipes.find(kind(), level, items, tank.getFluid());
+            found = model == Items.AIR ? MachineRecipes.find(kind(), level, items, tank.getFluid()) : MachineRecipes.find(modelRecipes(), items);
             final String id = found == null ? "" : found.recipe().id().toString();
             if (!id.equals(recipeId)) {
                 recipeId = id;
@@ -189,9 +240,13 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
         return found == null ? 0 : (int) (1000L * progress / found.recipe().value().duration());
     }
 
-    /** Tank: amount and fluid. */
+    /** Tank: amount and fluid. Workshop: the item to make, in two halves. */
     @Override
     protected int extra(int index) {
+        if (kind() == MachineKind.WORKSHOP) {
+            final int id = BuiltInRegistries.ITEM.getId(model);
+            return index == 1 ? id & 0x7FFF : index == 2 ? id >> 15 : 0;
+        }
         return switch (index) {
             case 1 -> tank.getFluidAmount();
             case 2 -> tank.isEmpty() ? 0 : BuiltInRegistries.FLUID.getId(tank.getFluid().getFluid());
@@ -204,12 +259,18 @@ public class ProcessorBlockEntity extends MachineBlockEntity {
         super.saveAdditional(tag, registries);
         tag.putInt("progress", progress);
         tag.putString("recipe", recipeId);
+        if (model != Items.AIR) {
+            tag.putString("model", BuiltInRegistries.ITEM.getKey(model).toString());
+        }
         tag.put("tank", tank.writeToNBT(registries, new CompoundTag()));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        final ResourceLocation wanted = ResourceLocation.tryParse(tag.getString("model"));
+        model = wanted == null ? Items.AIR : BuiltInRegistries.ITEM.get(wanted);
+        modelRecipes = null;
         if (tag.contains("items")) {
             progress = tag.getInt("progress");
             recipeId = tag.getString("recipe");

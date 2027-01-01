@@ -15,6 +15,7 @@ TOOLS = {  # item -> name, minecraft and c tags
     "castaway_shovel": ("Castaway's Shovel", "shovels", None),
     "castaway_hoe": ("Castaway's Hoe", "hoes", None),
 }
+OLDER = ("castaway_workbench", "castaway_anvil")  # benches whose block comes from make_rigging.py
 BLOCKS = {"navigation_table": "Navigation Table", "mechanic_bench": "Mechanic's Bench"}
 # therift:title font for the messages: no comma, no parentheses, no circumflex
 TEXTS = {
@@ -38,6 +39,18 @@ TEXTS = {
     "message.therift.blueprint_known": ("Ce plan est déjà sur cet établi", "This blueprint is already on this bench"),
     "message.therift.key_copied": ("Clé copiée", "Key copied"),
     "message.therift.key_blank_needed": ("Il faut aussi une clé vierge", "A blank key is needed too"),
+    "bench.therift.level": ("Niveau %s", "Level %s"),
+    "bench.therift.level.1": ("I", "I"),
+    "bench.therift.level.2": ("II", "II"),
+    "bench.therift.level.3": ("III", "III"),
+    "bench.therift.level.help.1": ("Pour passer au niveau II : clic droit sur l'établi avec 3 plaques de carapace, données par l'Ermite du lagon. Il prendra aussi les matériaux des coffres à côté.",
+                                   "To reach level II: right-click the bench with 3 carapace plates, given by the Lagoon Hermit. It will also take materials from the chests nearby."),
+    "bench.therift.level.help.2": ("Prend aussi les matériaux des coffres à 2 blocs au plus. Pour passer au niveau III : clic droit sur l'établi avec 4 écorces pétrifiées, données par le Gardien sylvestre et les créatures de sa forêt. Il fabriquera par lots.",
+                                   "Also takes materials from the chests within 2 blocks. To reach level III: right-click the bench with 4 petrified bark, given by the Sylvan Guardian and the creatures of its forest. It will craft in batches."),
+    "bench.therift.level.help.3": ("Prend aussi les matériaux des coffres à 2 blocs au plus, et fabrique par lots. C'est le dernier niveau.",
+                                   "Also takes materials from the chests within 2 blocks, and crafts in batches. This is the last level."),
+    "bench.therift.batch": ("Nombre à fabriquer (Maj : par 10)", "Number to craft (Shift: by 10)"),
+    "message.therift.bench_price": ("Il faut d'abord %s x %s", "First it needs %s x %s"),
     "bench.therift.search": ("Chercher...", "Search..."),
     "bench.therift.craft": ("Fabriquer", "Craft"),
     "bench.therift.missing": ("Il manque des matériaux", "Materials are missing"),
@@ -78,13 +91,17 @@ def lang():
 
 
 def blocks():
-    for name in BLOCKS:
+    for name in (*BLOCKS, *OLDER):
         # the blueprints stay on the bench, and an explosion never destroys them
-        keep = {"functions": [{"function": "minecraft:copy_components", "source": "block_entity", "include": [f"{NS}:pinned_blueprints"]}]} if name == "mechanic_bench" else {}
+        # an improved bench keeps its level; one of level 1 stays an ordinary item, which stacks
+        functions = [{"function": "minecraft:copy_state", "block": f"{NS}:{name}", "properties": ["level"], "conditions": [{"condition": "minecraft:inverted", "term": {
+            "condition": "minecraft:block_state_property", "block": f"{NS}:{name}", "properties": {"level": "1"}}}]}]
+        if name == "mechanic_bench":
+            functions.append({"function": "minecraft:copy_components", "source": "block_entity", "include": [f"{NS}:pinned_blueprints"]})
         write(DATA / f"loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{
-            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}", **keep}],
-            **({} if keep else {"conditions": [{"condition": "minecraft:survives_explosion"}]})}]})
+            "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}", "functions": functions}]}]})
     merge_tag(RES / "data/minecraft/tags/block/mineable/axe.json", ids(BLOCKS))
+    write(DATA / "tags/block/bench_storage.json", {"replace": False, "values": [{"id": t, "required": False} for t in ("#c:chests", "#c:barrels", "#minecraft:shulker_boxes")]})
     bench(CASTAWAY, "furniture", "navigation_table", "navigation_table", 1, {"#minecraft:planks": 4, "#c:rods/wooden": 2, "#c:ingots/copper": 2, "minecraft:compass": 1})
     bench(CASTAWAY, "furniture", "mechanic_bench", "mechanic_bench", 1, {"#minecraft:planks": 4, "#c:ingots/iron": 4, "#c:ingots/copper": 2, "#c:dusts/redstone": 2})
 

@@ -18,6 +18,8 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 /** Menu common to all rift machines: slots placed by {@link MachineKind}. */
 public class MachineMenu extends AbstractContainerMenu {
     public static final int INVENTORY_Y = 105;
+    /** Cell where the workshop shows the item to make: not a slot, nothing is put there. */
+    public static final int MODEL_X = 110, MODEL_Y = 64;
     private final MachineBlockEntity machine;
     private final MachineKind kind;
     private final ContainerData data;
@@ -92,6 +94,17 @@ public class MachineMenu extends AbstractContainerMenu {
 
     public Fluid fluid() {
         return BuiltInRegistries.FLUID.byId(data.get(8));
+    }
+
+    /** Workshop: the item it is set to make. */
+    public ItemStack model() {
+        return kind == MachineKind.WORKSHOP ? new ItemStack(BuiltInRegistries.ITEM.byId(data.get(7) | data.get(8) << 15)) : ItemStack.EMPTY;
+    }
+
+    /** Workshop: the item held by the mouse becomes the model, nothing clears it. */
+    @Override
+    public boolean clickMenuButton(Player player, int button) {
+        return button == 0 && machine instanceof ProcessorBlockEntity workshop && workshop.setModel(getCarried());
     }
 
     @Override

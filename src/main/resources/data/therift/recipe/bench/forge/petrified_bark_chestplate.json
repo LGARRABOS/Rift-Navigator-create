@@ -1,0 +1,24 @@
+{
+  "type": "therift:bench",
+  "bench": "forge",
+  "tab": "armor",
+  "ingredients": [
+    {
+      "item": "therift:rift_crystal_chestplate",
+      "count": 1
+    },
+    {
+      "item": "therift:petrified_bark",
+      "count": 4
+    },
+    {
+      "item": "therift:rift_alloy_ingot",
+      "count": 1
+    }
+  ],
+  "level": 3,
+  "result": {
+    "id": "therift:petrified_bark_chestplate",
+    "count": 1
+  }
+}

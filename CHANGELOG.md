@@ -15,11 +15,16 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Reef dungeon: storms no longer reach inside. Outdoors, only a slow throb of the light is left. On an already explored island, run `/rift reef rebuild` once (server and players need the same jar).
 - The crafting table gives way to specialised benches. The Castaway Workbench (wood, stone, canvas, furniture, food) and the Castaway Forge (rift alloy, tools, weapons, armour) show their items in a
   list with tabs and a search, and take the materials from your inventory. To get a workbench, right-click a crafting table with a crystal shard, rift dust or a brass ingot; the forge is made at it.
-  Stone slabs, stairs and walls are cut at the stonecutter only, and petrified bark gear
-  is only made at a rift workshop from the matching crystal piece. Server and players need the same jar.
+  Stone slabs, stairs and walls are cut at the stonecutter only. Petrified bark gear is made
+  from the matching crystal piece. Server and players need the same jar.
 - Two more benches, made at the Castaway Workbench: nothing of the mod is made at a crafting table any more. The Navigation Table makes anchors, keys, the console, the connector, flywheels and the Wayfarer
   Stone; right-click it with an engraved key to copy it onto a blank one. The Mechanic's Bench makes the rift machines, conduits, converters and pistons; right-click it with a blueprint to pin it there
   for good, for everyone who works there. It keeps its blueprints when broken, and a blueprint you only carry works too. The Rift Workshop is now made from a Castaway Workbench instead of a crafting table.
+- The four benches improve along the adventure. Right-click one with 3 carapace plates (Lagoon Hermit) for level II, then with 4 petrified bark (Sylvan Guardian) for level III. Level II also takes materials
+  from the chests within two blocks, level III crafts in batches. The Hermit's Shield and the Rift Mixer ask for level II; petrified bark gear, the Rift Workshop and conduits II ask for level III. The mixer
+  and the workshop no longer need a blueprint. A bench changes look with its level and keeps it when broken. An item made from another one keeps its enchantments and its name.
+- The Rift Workshop also makes everything the benches make, by itself: click its brass-rimmed cell with the item you want and feed it with hoppers.
+- Rebuilt quarters of the town offer a level III bench: the workbench at the logging site, the forge and the mechanic's bench at the craftsmen's, the navigation table at the port.
 - The refuge's trunk also gives a pickaxe, an axe, a shovel, a hoe (with their own drawings) and a workbench, once per player, including those who had already taken their outfit. A workbench stands next to it.
 - Charging a jump now depends on the distance as well as the size of the ship, and goes as fast as your ship supplies rotation: the generator takes all the spare capacity of the network, flywheels
   included (16,384 SU at least, 10 seconds at least). Short jumps charge up to four times faster, very long ones ask for up to three times more energy. New options `shortJump`, `longJump` and

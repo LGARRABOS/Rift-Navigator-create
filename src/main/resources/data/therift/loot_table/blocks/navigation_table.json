@@ -6,12 +6,28 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "therift:navigation_table"
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
+          "name": "therift:navigation_table",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "therift:navigation_table",
+              "properties": [
+                "level"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "therift:navigation_table",
+                    "properties": {
+                      "level": "1"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     }

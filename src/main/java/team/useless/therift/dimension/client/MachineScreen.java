@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
@@ -53,7 +54,24 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                     : menu.fluid().getFluidType().getDescription();
             g.renderTooltip(font, List.of(fluid, Component.literal(menu.fluidAmount() + " / " + ProcessorBlockEntity.TANK + " mB")),
                     Optional.empty(), mouseX, mouseY);
+        } else if (overModel(mouseX, mouseY)) {
+            final ItemStack model = menu.model();
+            g.renderTooltip(font, font.split(model.isEmpty() ? Component.translatable("machine.therift.model.none")
+                    : Component.translatable("machine.therift.model", model.getHoverName()), 190), mouseX, mouseY);
         }
+    }
+
+    private boolean overModel(double mouseX, double mouseY) {
+        return menu.kind() == MachineKind.WORKSHOP && isHovering(MachineMenu.MODEL_X, MachineMenu.MODEL_Y, 16, 16, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!overModel(mouseX, mouseY)) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+        return true;
     }
 
     private static String uc(int milli) {
@@ -81,6 +99,11 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             bar(g, x + 26, y + 46, 30, menu.progress(), PROGRESS);
         } else if (kind == MachineKind.CONDENSER) {
             bar(g, x + 79, y + 62, 18, menu.burning(), FIRE);
+        }
+        if (kind == MachineKind.WORKSHOP) {
+            slot(g, x + MachineMenu.MODEL_X - 1, y + MachineMenu.MODEL_Y - 1, BRASS_LIGHT);
+            g.fill(x + MachineMenu.MODEL_X, y + MachineMenu.MODEL_Y, x + MachineMenu.MODEL_X + 16, y + MachineMenu.MODEL_Y + 16, DARK);
+            g.renderItem(menu.model(), x + MachineMenu.MODEL_X, y + MachineMenu.MODEL_Y);
         }
         if (kind == MachineKind.MIXER) {
             tank(g, x + TANK_X, y + GAUGE_Y);

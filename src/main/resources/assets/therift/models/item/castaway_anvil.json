@@ -1,3 +1,17 @@
 {
-  "parent": "therift:block/castaway_anvil"
+  "parent": "therift:block/castaway_anvil",
+  "overrides": [
+    {
+      "predicate": {
+        "therift:bench_level": 0.5
+      },
+      "model": "therift:item/castaway_anvil_2"
+    },
+    {
+      "predicate": {
+        "therift:bench_level": 1.0
+      },
+      "model": "therift:item/castaway_anvil_3"
+    }
+  ]
 }

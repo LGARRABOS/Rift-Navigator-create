@@ -9,6 +9,25 @@
           "name": "therift:mechanic_bench",
           "functions": [
             {
+              "function": "minecraft:copy_state",
+              "block": "therift:mechanic_bench",
+              "properties": [
+                "level"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "therift:mechanic_bench",
+                    "properties": {
+                      "level": "1"
+                    }
+                  }
+                }
+              ]
+            },
+            {
               "function": "minecraft:copy_components",
               "source": "block_entity",
               "include": [

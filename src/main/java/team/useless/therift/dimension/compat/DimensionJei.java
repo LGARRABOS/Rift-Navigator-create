@@ -2,6 +2,7 @@ package team.useless.therift.dimension.compat;
 
 import team.useless.therift.TheRift;
 import team.useless.therift.dimension.bench.Bench;
+import team.useless.therift.dimension.bench.BenchBlock;
 import team.useless.therift.dimension.bench.BenchRecipe;
 import team.useless.therift.dimension.content.BlueprintItem;
 import team.useless.therift.dimension.content.CrystalContent;
@@ -166,7 +167,8 @@ public final class DimensionJei implements IModPlugin {
 
         @Override
         public int getHeight() {
-            return 22;
+            // room for the level under the materials
+            return bench == Bench.FORGE || bench == Bench.MECHANIC ? 33 : 22;
         }
 
         @Override
@@ -182,6 +184,9 @@ public final class DimensionJei implements IModPlugin {
         @Override
         public void createRecipeExtras(IRecipeExtrasBuilder builder, BenchRecipe recipe, IFocusGroup focuses) {
             builder.addRecipeArrow().setPosition(113, 3);
+            if (recipe.level() > 1) {
+                builder.addText(BenchBlock.levelName(recipe.level()), 60, 10).setPosition(2, 23);
+            }
         }
     }
 

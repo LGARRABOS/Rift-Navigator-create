@@ -280,7 +280,7 @@ def items():
     write(models / f"{s}_blocking.json", {"parent": f"{NS}:item/{s}", "display": RAISED})
     merge_tag(RES / "data/minecraft/tags/item/enchantable/durability.json", ids([s]))
     merge_tag(RES / "data/c/tags/item/tools/shield.json", ids([s]))
-    bench(FORGE, "armor", s, s, 1, {"carapace_plate": 3, "rift_alloy_ingot": 2})
+    bench(FORGE, "armor", s, s, 1, {"carapace_plate": 3, "rift_alloy_ingot": 2}, level=2)
     for egg in ("reef_hermit", "deep_hermit", "moss_crab", "spitting_jar", "spear_fish", "rolling_urchin"):
         write(models / f"{egg}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
 

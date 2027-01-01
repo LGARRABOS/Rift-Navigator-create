@@ -86,6 +86,8 @@ def recipes():
     shaped("crystal_arrow", ["C", "B", "F"], {"C": "crystal_shard", "B": stick, "F": "minecraft:feather"}, 4)
     # at the dungeon's forge or at the workshop, like the rest of the set (make_machines.py)
     for part, bark in (("shield", 3), ("bow", 2)):
+        bench(FORGE, "armor" if part == "shield" else "tools", f"petrified_bark_{part}", f"petrified_bark_{part}", 1,
+              {f"rift_crystal_{part}": 1, "petrified_bark": bark, "rift_alloy_ingot": 1}, level=3)
         write(DATA / f"recipe/machine/workshop/petrified_bark_{part}.json", {
             "type": f"{NS}:workshop", "ingredients": [{**I(f"rift_crystal_{part}"), "count": 1}, {**I("petrified_bark"), "count": bark},
                                                       {**I("rift_alloy_ingot"), "count": 1}],

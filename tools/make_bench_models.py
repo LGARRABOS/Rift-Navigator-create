@@ -1,11 +1,12 @@
 # Navigation table and mechanic's bench of the castaways: models and blockstates, plus the icons of the four starting tools.
-# Textures: blockbench/village/etablis.py. Run from the root, after make_benches.py (which writes stone icons): python tools/make_bench_models.py
+# Textures: blockbench/village/etablis.py. Run from the root, after make_benches.py and make_rigging.py: python tools/make_bench_models.py
+import json
 import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_rigging import SRC, block, box, disc, facing, glowing, hoop, tube  # noqa: E402
+from make_rigging import SRC, block, box, disc, facing, glowing, hoop, ring, tube  # noqa: E402
 from make_terrain import ASSETS, b, write  # noqa: E402
 
 
@@ -57,10 +58,63 @@ def mechanic():
     return tex, e
 
 
+LEVELS = {"carapace": "bench_carapace", "nacre": "bench_nacre", "bark": "bench_bark", "sap": "bench_sap"}
+
+
+def shell(y0, y1, legs=True):
+    """Level II on a table whose top goes from y0 to y1: scutes on the corners, mother-of-pearl along the edges, medallion in front, shin plates."""
+    e = [box([a, y0 - .7, c], [a + 3.4, y1 + .3, c + 3.4], "carapace") for a in (-.4, 13) for c in (.3, 13)]
+    e += [box([3, y0 + .1, .35], [13, y1 - .3, .95], "nacre")] + [box([a, y0 + .1, 3.7], [a + .5, y1 - .3, 13], "nacre") for a in (-.3, 15.8)]
+    e += [box([5.6, y0 - .9, .1], [10.4, y1 + .2, .9], "carapace"), box([7, y0 - .7, -.4], [9, y0 + 1.1, .2], "nacre")]
+    if legs:
+        for a in (.1, 12.9): e += [box([a, y0 - 5.4, 1.3], [a + 3, y0 - 1.4, 2.1], "carapace"), box([a + .7, y0 - 6.4, 1.35], [a + 2.3, y0 - 5.4, 2.05], "carapace"), box([a + .9, y0 - 3.8, 1], [a + 2.1, y0 - 2.6, 1.5], "nacre")]
+    return e
+
+
+def crystal(x, y, z, h, r=.8):
+    """Small crystal: thick shaft, thinner point."""
+    return glow([box([x - r, y, z - r], [x + r, y + h * .7, z + r], "sap"), box([x - r * .5, y + h * .7, z - r * .5], [x + r * .5, y + h, z + r * .5], "sap")])
+
+
+def roots(y0, y1, branch):
+    """Level III: feet caught in the bark, roots on the floor, two branches climbing the back corners up to ``branch``, running sap."""
+    e = []
+    for a, c, h in ((-.2, 1.1, 3.4), (12.8, 1.1, 2.6), (-.2, 12.6, y1), (12.8, 12.6, y1)):
+        out = -.9 if a < 8 else 3.2
+        e += [box([a, 0, c], [a + 3.4, h, c + 3.5], "bark"), box([a + out, 0, c + .8], [a + out + 1.1, 1.3, c + 2.6], "bark")]
+        if c < 8: e += [box([a + .9, 0, c - 1], [a + 2.5, 1.1, c], "bark"), box([a + (.4 if a < 8 else 1.8), h, c + .1], [a + (1.6 if a < 8 else 3), h + 1.3, c + .8], "bark")] + glow([box([a + 1.4, .9, c - .15], [a + 2, h - .4, c + .1], "sap")])
+    for a, top in ((-.45, branch), (14.05, branch - 1.2)):
+        e += [box([a, y1 - .2, 13.9], [a + 2.4, top, 16.2], "bark"), box([a + (1.6 if a < 8 else -.8), y1, 14.3], [a + (3.2 if a < 8 else .8), y1 + 1.5, 16], "bark")]
+        e += glow([box([a + .9, y1 + .4, 13.75], [a + 1.5, top - .3, 14], "sap"), box([a - .1 if a < 8 else a + 2.3, 1.5, 14], [a + .3 if a < 8 else a + 2.5, y1 - 1.5, 14.6], "sap")]) + crystal(a + 1.2, top, 15, 2.6)
+    return e
+
+
+def levels():
+    """What each level adds to the plain model; the third keeps the second."""
+    hoops = lambda y0, y1, r, t: ring(y0, y1, r, t, t)
+    scutes = [box([5.2, .5, 1.5], [10.8, 4.7, 2.5], "carapace"), box([5.2, .5, 13.5], [10.8, 4.7, 14.5], "carapace"), box([1.5, .5, 5.2], [2.5, 4.7, 10.8], "carapace"), box([13.5, .5, 5.2], [14.5, 4.7, 10.8], "carapace")]
+    anvil = hoops(1.9, 3.3, 6, "nacre") + scutes + [box([7, 1.7, 1], [9, 3.7, 1.7], "nacre"), box([3.2, 6.2, 4], [12.8, 7, 12], "carapace"), box([5.8, 7, 4.7], [10.2, 9.4, 11.3], "carapace"), box([7.2, 7.5, 4.3], [8.8, 9, 4.9], "nacre")]
+    anvil += [box([1.7, 10.1, a], [5, 12.4, a + .7], "carapace") for a in (4.1, 11.2)] + [box([9.4, 10.1, a], [12.7, 12.4, a + .7], "carapace") for a in (4.1, 11.2)] + [box([5, 10.6, a], [9.4, 11.8, a + .5], "nacre") for a in (4.3, 11.2)]
+    grown = [box([a, 0, c], [a + 3.6, h, c + 3.6], "bark") for a, c, h in ((1.2, 1.2, 3.6), (11.2, 1.2, 2.8), (1.2, 11.2, 5.4), (11.2, 11.2, 5.4))] + [box([a, 0, c], [a + 2.2, 1.2, c + 2.2], "bark") for a, c in ((-.2, 2.2), (14, 2.4), (-.2, 11.6), (14, 11.8), (2.4, 0), (11.6, 0))]
+    grown += glow([box([2.8, .8, 1], [3.4, 3.2, 1.3], "sap"), box([12.6, .6, 1], [13.2, 2.4, 1.3], "sap"), box([1, 1, 12.8], [1.3, 5, 13.4], "sap"), box([14.7, 1, 12.8], [15, 5, 13.4], "sap")])
+    for a, top in ((1.6, 12.6), (11.8, 11.4)): grown += [box([a, 5, 11.9], [a + 2.4, top, 14], "bark")] + glow([box([a + .9, 5.4, 11.75], [a + 1.5, top - .4, 12], "sap"), box([a + .9, 5.4, 13.9], [a + 1.5, top - .4, 14.15], "sap")]) + crystal(a + 1.2, top, 13, 2.8)
+    board = [box([a, 9.6, 13.8], [a + 1.9, 18, 16.3], "bark") for a in (-.4, 14.5)] + glow([box([a + .7, 10.2, 13.65], [a + 1.2, 17.4, 13.9], "sap") for a in (-.4, 14.5)] + [box([a, 1.5, 14], [a + .3, 7, 14.6], "sap") for a in (-.5, 16.2)]) + crystal(.5, 18, 15, 2.6) + crystal(15.5, 18, 15, 2.6)
+    return {"castaway_workbench": (shell(12, 14), roots(12, 14, 16.4)), "navigation_table": (shell(9.2, 10.6), roots(9.2, 10.6, 13)),
+            "mechanic_bench": (shell(8, 9.8), roots(8, 9.8, 11)[:-12] + board), "castaway_anvil": (anvil, grown)}
+
+
 if __name__ == "__main__":
-    for f in [*SRC.glob("navigation_*.png"), *SRC.glob("mechanic_*.png")]: shutil.copyfile(f, ASSETS / f"textures/block/{f.name}")
+    for f in [*SRC.glob("navigation_*.png"), *SRC.glob("mechanic_*.png"), *SRC.glob("bench_*.png")]: shutil.copyfile(f, ASSETS / f"textures/block/{f.name}")
     for f in (SRC / "item").glob("castaway_*.png"):
         shutil.copyfile(f, ASSETS / f"textures/item/{f.name}"); write(ASSETS / f"models/item/{f.stem}.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": b(f.stem).replace("block/", "item/")}})
     for name, shown, make in (("navigation_table", "Navigation Table", navigation), ("mechanic_bench", "Mechanic's Bench", mechanic)):
         tex, e = make(); block(name, tex, e, ambientocclusion=False); facing(name, shown); write(ASSETS / f"models/item/{name}.json", {"parent": b(name)})
         print(name, len(e), "elements")
+    for name, (second, third) in levels().items():       # added to the plain model as it is on disk
+        plain = json.loads((ASSETS / f"models/block/{name}.json").read_text(encoding="utf-8")); tex = {**plain["textures"], **{k: b(t) for k, t in LEVELS.items()}}
+        for n, extra in ((2, second), (3, second + third)): write(ASSETS / f"models/block/{name}_{n}.json", {**plain, "textures": tex, "elements": plain["elements"] + extra})
+        turned = {"north": 0, "east": 90, "south": 180, "west": 270}
+        write(ASSETS / f"blockstates/{name}.json", {"variants": {f"facing={side},level={n}": {"model": b(name if n == 1 else f"{name}_{n}"), **({"y": y} if y else {})} for side, y in turned.items() for n in (1, 2, 3)}})
+        for n in (2, 3): write(ASSETS / f"models/item/{name}_{n}.json", {"parent": b(f"{name}_{n}")})
+        write(ASSETS / f"models/item/{name}.json", {"parent": b(name), "overrides": [{"predicate": {"therift:bench_level": (n - 1) / 2}, "model": f"therift:item/{name}_{n}"} for n in (2, 3)]})
+        print(name, len(plain["elements"]), "+", len(second), "+", len(third))

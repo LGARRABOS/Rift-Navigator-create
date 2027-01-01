@@ -1,10 +1,13 @@
 package team.useless.therift.dimension.client;
 
 import team.useless.therift.TheRift;
+import team.useless.therift.dimension.bench.Bench;
+import team.useless.therift.dimension.bench.BenchBlock;
 import team.useless.therift.dimension.bench.BenchMenu;
 import team.useless.therift.dimension.bench.BenchRecipe;
 import team.useless.therift.dimension.content.BenchContent;
 import team.useless.therift.dimension.content.BlueprintItem;
+import team.useless.therift.dimension.content.RiggingContent;
 import team.useless.therift.dimension.network.BenchCraftPayload;
 import java.util.HashSet;
 import java.util.List;
@@ -16,6 +19,7 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -30,6 +34,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -47,13 +52,23 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private static final int PANEL_BOTTOM = 130, COLUMNS = 9, ROWS = 4, CELL = 18;
     private static final int LIST_X = 7, LIST_Y = 54, TAB_Y = 19, SEARCH_Y = 40, READY_X = 157, BAR_X = 172;
     /** Right part, over the whole height of the window. */
-    private static final int SIDE_X = 182, SIDE_W = 88, BUTTON_H = 18, COST_Y = 58;
+    private static final int SIDE_X = 182, SIDE_W = 88, BUTTON_H = 18, COST_Y = 58, STEP_W = 11;
 
     private static final Map<String, String> TAB_ICONS = Map.ofEntries(
             Map.entry("wood", "rift_planks"), Map.entry("blocks", "riftstone_bricks"), Map.entry("canvas", "violet_airship_canvas"),
             Map.entry("furniture", "castaway_stool"), Map.entry("supplies", "fruit_platter"), Map.entry("materials", "rift_alloy_ingot"),
             Map.entry("tools", "rift_crystal_pickaxe"), Map.entry("armor", "rift_crystal_chestplate"), Map.entry("travel", "dimensional_anchor"),
             Map.entry("ship", "rift_console"), Map.entry("machines", "rift_press"), Map.entry("parts", "rotation_to_rift_converter"));
+
+    /** An improved bench also shows its look as an item. */
+    @SubscribeEvent
+    public static void looks(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            for (Bench bench : Bench.values()) {
+                ItemProperties.register(RiggingContent.bench(bench).asItem(), TheRift.id("bench_level"), (stack, level, holder, seed) -> (BenchBlock.levelOf(stack) - 1) / 2F);
+            }
+        });
+    }
 
     private final List<RecipeHolder<BenchRecipe>> all;
     private final Set<RecipeHolder<BenchRecipe>> ready = new HashSet<>();
@@ -62,6 +77,9 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private RecipeHolder<BenchRecipe> chosen;
     /** -1: all the tabs. */
     private int tab = -1, scroll, seen = -1, age;
+    /** Items made by one click, from level 3 on. */
+    private int batch = 1, lastLevel;
+    private Object lastStock;
     private boolean onlyReady, dragging;
     private EditBox search;
 
@@ -99,8 +117,10 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         super.containerTick();
         final int now = minecraft.player.getInventory().getTimesChanged();
         // the counter does not see everything (creative, other mods): also looked at twice a second
-        if (now != seen || ++age % 10 == 0) {
+        if (now != seen || menu.stock() != lastStock || menu.benchLevel() != lastLevel || ++age % 10 == 0) {
             seen = now;
+            lastStock = menu.stock();
+            lastLevel = menu.benchLevel();
             final Set<RecipeHolder<BenchRecipe>> before = Set.copyOf(ready);
             ready.clear();
             all.stream().filter(r -> menu.affordable(r.value())).forEach(ready::add);
@@ -218,8 +238,8 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             final int owned = menu.owned(cost), cy = y + COST_Y + i * CELL;
             MachineScreen.slot(g, x + 5, cy, SLOT_EDGE);
             g.renderItem(icon(cost), x + 6, cy + 1);
-            g.drawString(font, (owned > 999 ? "999+" : owned) + " / " + cost.count(), x + 28, cy + 5,
-                    owned >= cost.count() || minecraft.player.hasInfiniteMaterials() ? GOOD : WARN, false);
+            g.drawString(font, (owned > 999 ? "999+" : owned) + " / " + cost.count() * times(), x + 28, cy + 5,
+                    owned >= cost.count() * times() || minecraft.player.hasInfiniteMaterials() ? GOOD : WARN, false);
         }
         if (recipe.blueprint().isPresent()) {
             final int cy = y + COST_Y + recipe.ingredients().size() * CELL;
@@ -228,12 +248,46 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             g.renderItem(BlueprintItem.of(recipe.blueprint().get()), x + 6, cy + 1);
             g.drawString(font, Component.translatable("bench.therift.blueprint"), x + 28, cy + 5, known || minecraft.player.hasInfiniteMaterials() ? GOOD : WARN, false);
         }
-        final boolean can = ready.contains(chosen), over = overButton(mouseX, mouseY);
+        if (recipe.level() > 1) {
+            final int cy = y + levelRow();
+            final ItemStack price = BenchBlock.price(recipe.level());
+            MachineScreen.slot(g, x + 5, cy, SLOT_EDGE);
+            g.renderItem(price, x + 6, cy + 1);
+            g.drawString(font, BenchBlock.levelName(recipe.level()), x + 28, cy + 5, menu.benchLevel() >= recipe.level() || minecraft.player.hasInfiniteMaterials() ? GOOD : WARN, false);
+        }
+        final boolean can = ready.contains(chosen);
         final int by = bottom - BUTTON_H - 4;
-        g.fill(x + 4, by, x + SIDE_W - 4, by + BUTTON_H, OUTLINE);
-        g.fill(x + 5, by + 1, x + SIDE_W - 5, by + BUTTON_H - 1, can ? over ? BRASS_LIGHT : BRASS : PANEL);
-        final Component label = Component.translatable("bench.therift.craft");
-        g.drawString(font, label, x + (SIDE_W - font.width(label)) / 2, by + 5, can ? BRASS_SHADOW : DIM, false);
+        if (batches()) {
+            button(g, x + 4, by, STEP_W, "-", batch > 1, overStep(mouseX, mouseY) < 0);
+            button(g, x + SIDE_W - 4 - STEP_W, by, STEP_W, "+", batch < BenchMenu.MAX_BATCH, overStep(mouseX, mouseY) > 0);
+            button(g, x + 5 + STEP_W, by, SIDE_W - 10 - 2 * STEP_W, Component.translatable("bench.therift.craft").getString(), can, overButton(mouseX, mouseY));
+            final String times = "x" + batch;
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 300);
+            g.drawString(font, times, x + 5, y + 5, BRASS_LIGHT);
+            g.pose().popPose();
+        } else {
+            button(g, x + 4, by, SIDE_W - 8, Component.translatable("bench.therift.craft").getString(), can, overButton(mouseX, mouseY));
+        }
+    }
+
+    private void button(GuiGraphics g, int x, int y, int w, String label, boolean can, boolean over) {
+        g.fill(x, y, x + w, y + BUTTON_H, OUTLINE);
+        g.fill(x + 1, y + 1, x + w - 1, y + BUTTON_H - 1, can ? over ? BRASS_LIGHT : BRASS : PANEL);
+        g.drawString(font, label, x + (w - font.width(label) + 1) / 2, y + 5, can ? BRASS_SHADOW : DIM, false);
+    }
+
+    /** From the top of the right part: under the materials and the blueprint. */
+    private int levelRow() {
+        return COST_Y + (chosen.value().ingredients().size() + (chosen.value().blueprint().isPresent() ? 1 : 0)) * CELL;
+    }
+
+    private boolean batches() {
+        return menu.benchLevel() >= BenchBlock.BATCH_LEVEL;
+    }
+
+    private int times() {
+        return batches() ? batch : 1;
     }
 
     /** One of the items accepted, another every second. */
@@ -252,6 +306,8 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, titleLabelX, titleLabelY, BRASS_SHADOW, false);
+        final Component level = BenchBlock.levelName(menu.benchLevel());
+        g.drawString(font, level, imageWidth - 24 - font.width(level), titleLabelY, BRASS_SHADOW, false);
     }
 
     @Override
@@ -266,6 +322,8 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             g.renderTooltip(font, cell.value().result(), mouseX, mouseY);
         } else if (isHovering(READY_X, SEARCH_Y, 12, 12, mouseX, mouseY)) {
             g.renderTooltip(font, Component.translatable("bench.therift.ready"), mouseX, mouseY);
+        } else if (isHovering(imageWidth - 90, 2, 86, 11, mouseX, mouseY)) {
+            g.renderTooltip(font, font.split(Component.translatable("bench.therift.level.help." + menu.benchLevel()), 190), mouseX, mouseY);
         } else if (chosen != null) {
             if (isHovering(SIDE_X + SIDE_W / 2 - 16, TAB_Y + 4, 32, 32, mouseX, mouseY)) {
                 g.renderTooltip(font, chosen.value().result(), mouseX, mouseY);
@@ -274,6 +332,12 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             }
             if (chosen.value().blueprint().isPresent() && isHovering(SIDE_X + 6, TAB_Y + COST_Y + 1 + chosen.value().ingredients().size() * CELL, SIDE_W - 12, 16, mouseX, mouseY)) {
                 g.renderTooltip(font, font.split(Component.translatable("bench.therift.blueprint." + (menu.knows(chosen.value()) ? "known" : "needed")), 180), mouseX, mouseY);
+            }
+            if (chosen.value().level() > menu.benchLevel() && isHovering(SIDE_X + 6, TAB_Y + levelRow() + 1, SIDE_W - 12, 16, mouseX, mouseY)) {
+                g.renderTooltip(font, font.split(Component.translatable("bench.therift.level.help." + (chosen.value().level() - 1)), 190), mouseX, mouseY);
+            }
+            if (batches() && overStep(mouseX, mouseY) != 0) {
+                g.renderTooltip(font, Component.translatable("bench.therift.batch"), mouseX, mouseY);
             }
             for (int i = 0; i < chosen.value().ingredients().size(); i++) {
                 if (isHovering(SIDE_X + 6, TAB_Y + COST_Y + 1 + i * CELL, 16, 16, mouseX, mouseY)) {
@@ -286,7 +350,18 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     // --- mouse and keyboard -------------------------------------------------------------------------------
 
     private boolean overButton(double mouseX, double mouseY) {
-        return isHovering(SIDE_X + 4, imageHeight - 11 - BUTTON_H, SIDE_W - 8, BUTTON_H, mouseX, mouseY);
+        final int edge = batches() ? 5 + STEP_W : 4;
+        return isHovering(SIDE_X + edge, imageHeight - 11 - BUTTON_H, SIDE_W - 2 * edge, BUTTON_H, mouseX, mouseY);
+    }
+
+    /** -1 or 1 over the buttons that change the size of the batch, 0 elsewhere. */
+    private int overStep(double mouseX, double mouseY) {
+        final int y = imageHeight - 11 - BUTTON_H;
+        return !batches() ? 0 : isHovering(SIDE_X + 4, y, STEP_W, BUTTON_H, mouseX, mouseY) ? -1 : isHovering(SIDE_X + SIDE_W - 4 - STEP_W, y, STEP_W, BUTTON_H, mouseX, mouseY) ? 1 : 0;
+    }
+
+    private void step(int by) {
+        batch = Mth.clamp(hasShiftDown() ? batch == 1 && by > 0 ? 10 : batch + 10 * by : batch + by, 1, BenchMenu.MAX_BATCH);
     }
 
     /** Tab under the mouse, -1 for the one that shows everything, -2 for none. */
@@ -331,9 +406,12 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             drag(mouseY);
         } else if (chosen != null && overButton(mouseX, mouseY)) {
             if (ready.contains(chosen)) {
-                PacketDistributor.sendToServer(new BenchCraftPayload(menu.containerId, chosen.id()));
+                PacketDistributor.sendToServer(new BenchCraftPayload(menu.containerId, chosen.id(), times()));
                 click();
             }
+        } else if (chosen != null && overStep(mouseX, mouseY) != 0) {
+            step(overStep(mouseX, mouseY));
+            click();
         } else {
             if (!search.isMouseOver(mouseX, mouseY)) {
                 setFocused(null);
@@ -367,6 +445,10 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
         if (isHovering(LIST_X, LIST_Y, BAR_X + 6 - LIST_X, ROWS * CELL, mouseX, mouseY)) {
             scroll = Mth.clamp(scroll - (int) Math.signum(dy), 0, maxScroll());
+            return true;
+        }
+        if (chosen != null && batches() && isHovering(SIDE_X, imageHeight - 11 - BUTTON_H, SIDE_W, BUTTON_H, mouseX, mouseY)) {
+            step((int) Math.signum(dy));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, dx, dy);

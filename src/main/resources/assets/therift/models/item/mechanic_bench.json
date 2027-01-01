@@ -1,3 +1,17 @@
 {
-  "parent": "therift:block/mechanic_bench"
+  "parent": "therift:block/mechanic_bench",
+  "overrides": [
+    {
+      "predicate": {
+        "therift:bench_level": 0.5
+      },
+      "model": "therift:item/mechanic_bench_2"
+    },
+    {
+      "predicate": {
+        "therift:bench_level": 1.0
+      },
+      "model": "therift:item/mechanic_bench_3"
+    }
+  ]
 }

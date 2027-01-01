@@ -9,15 +9,15 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Client to server: craft this recipe once at the bench that is open. */
-public record BenchCraftPayload(int menu, ResourceLocation recipe) implements CustomPacketPayload {
+/** Client to server: craft this recipe, once or several times, at the bench that is open. */
+public record BenchCraftPayload(int menu, ResourceLocation recipe, int times) implements CustomPacketPayload {
     public static final Type<BenchCraftPayload> TYPE = new Type<>(TheRift.id("bench_craft"));
     public static final StreamCodec<FriendlyByteBuf, BenchCraftPayload> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, BenchCraftPayload::menu, ResourceLocation.STREAM_CODEC, BenchCraftPayload::recipe, BenchCraftPayload::new);
+            ByteBufCodecs.VAR_INT, BenchCraftPayload::menu, ResourceLocation.STREAM_CODEC, BenchCraftPayload::recipe, ByteBufCodecs.VAR_INT, BenchCraftPayload::times, BenchCraftPayload::new);
 
     public static void receive(ServerPlayer player, BenchCraftPayload payload) {
         if (player.containerMenu instanceof BenchMenu open && open.containerId == payload.menu) {
-            open.craft(player, payload.recipe);
+            open.craft(player, payload.recipe, payload.times);
         }
     }
 

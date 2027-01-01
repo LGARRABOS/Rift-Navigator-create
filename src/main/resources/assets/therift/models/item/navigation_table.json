@@ -1,3 +1,17 @@
 {
-  "parent": "therift:block/navigation_table"
+  "parent": "therift:block/navigation_table",
+  "overrides": [
+    {
+      "predicate": {
+        "therift:bench_level": 0.5
+      },
+      "model": "therift:item/navigation_table_2"
+    },
+    {
+      "predicate": {
+        "therift:bench_level": 1.0
+      },
+      "model": "therift:item/navigation_table_3"
+    }
+  ]
 }

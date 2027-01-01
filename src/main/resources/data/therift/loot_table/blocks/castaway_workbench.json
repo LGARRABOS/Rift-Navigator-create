@@ -3,19 +3,33 @@
   "pools": [
     {
       "rolls": 1,
-      "bonus_rolls": 0,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "therift:castaway_workbench"
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
+          "name": "therift:castaway_workbench",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "therift:castaway_workbench",
+              "properties": [
+                "level"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "therift:castaway_workbench",
+                    "properties": {
+                      "level": "1"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     }
-  ],
-  "random_sequence": "therift:blocks/castaway_workbench"
+  ]
 }

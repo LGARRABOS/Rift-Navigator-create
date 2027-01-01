@@ -46,7 +46,7 @@ public final class MechanicBenchBlock extends BenchBlock implements EntityBlock 
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         final ResourceLocation machine = stack.get(ItemContent.BLUEPRINT_MACHINE.get());
         if (machine == null || !player.mayBuild() || !(level.getBlockEntity(pos) instanceof Board board)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (!level.isClientSide) {
             if (board.pin(machine)) {
@@ -62,6 +62,7 @@ public final class MechanicBenchBlock extends BenchBlock implements EntityBlock 
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         for (final ResourceLocation machine : stack.getOrDefault(BenchContent.PINNED.get(), List.<ResourceLocation>of())) {
             tooltip.add(Component.translatable("item.therift.blueprint.machine", BlueprintItem.machineName(machine)).withStyle(ChatFormatting.GRAY));
         }
