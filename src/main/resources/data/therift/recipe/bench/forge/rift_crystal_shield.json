@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "forge",
+  "tab": "armor",
+  "ingredients": [
+    {
+      "item": "therift:rift_crystal",
+      "count": 5
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:rift_crystal_shield",
+    "count": 1
+  }
+}

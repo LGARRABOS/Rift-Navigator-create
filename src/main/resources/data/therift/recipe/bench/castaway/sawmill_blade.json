@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "tag": "c:plates/brass",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:sawmill_blade",
+    "count": 1
+  }
+}

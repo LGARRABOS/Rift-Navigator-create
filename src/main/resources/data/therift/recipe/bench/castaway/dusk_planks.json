@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "wood",
+  "ingredients": [
+    {
+      "tag": "therift:dusk_logs",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:dusk_planks",
+    "count": 4
+  }
+}

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "therift:rift_crystal_shovel",
-    "therift:petrified_bark_shovel"
+    "therift:petrified_bark_shovel",
+    "therift:castaway_shovel"
   ]
 }

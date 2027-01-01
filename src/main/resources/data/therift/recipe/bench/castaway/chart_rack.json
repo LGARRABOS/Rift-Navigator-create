@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:mist_planks",
+      "count": 4
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 4
+    },
+    {
+      "item": "therift:airship_canvas",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:chart_rack",
+    "count": 2
+  }
+}

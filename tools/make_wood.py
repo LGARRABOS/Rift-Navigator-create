@@ -11,6 +11,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_deco import write, b, model, bs, item, simple, slab_block, stairs_block, ASSETS, DATA, RES, NS  # noqa: E402
 from make_terrain import merge_tag, SILK  # noqa: E402
+from bench import CASTAWAY, bench, pattern as materials  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "blockbench/wood/textures"
@@ -244,28 +245,20 @@ def loot(s, n):
 
 
 # ------------------------------------------------------------------ recipes
-def I(x):
-    return {"tag": x[1:]} if x.startswith("#") else {"item": x if ":" in x else f"{NS}:{x}"}
-
-
-def shaped(name, count, pattern, key, group):
-    write(DATA / f"recipe/crafting/wood/{name}.json", {
-        "type": "minecraft:crafting_shaped", "category": "building", "group": group, "pattern": pattern,
-        "key": {k: I(v) for k, v in key.items()}, "result": {"id": f"{NS}:{name}", "count": count}})
+def shaped(name, count, pattern, key):
+    bench(CASTAWAY, "wood", name, name, count, materials(pattern, key))
 
 
 def recipes(key, s, n):
-    write(DATA / f"recipe/crafting/wood/{n['planks']}.json", {
-        "type": "minecraft:crafting_shapeless", "category": "building", "group": "planks",
-        "ingredients": [I(f"#{NS}:{key}_logs")], "result": {"id": f"{NS}:{n['planks']}", "count": 4}})
-    shaped(n["wood"], 3, ["##", "##"], {"#": n["log"]}, "bark")
-    shaped(n["slab"], 6, ["###"], {"#": n["planks"]}, "wooden_slab")
-    shaped(n["stairs"], 4, ["#  ", "## ", "###"], {"#": n["planks"]}, "wooden_stairs")
-    shaped(n["fence"], 3, ["W#W", "W#W"], {"W": n["planks"], "#": "minecraft:stick"}, "wooden_fence")
-    shaped(n["fence_gate"], 1, ["#W#", "#W#"], {"W": n["planks"], "#": "minecraft:stick"}, "wooden_fence_gate")
+    bench(CASTAWAY, "wood", n["planks"], n["planks"], 4, {f"#{NS}:{key}_logs": 1})
+    shaped(n["wood"], 3, ["##", "##"], {"#": n["log"]})
+    shaped(n["slab"], 6, ["###"], {"#": n["planks"]})
+    shaped(n["stairs"], 4, ["#  ", "## ", "###"], {"#": n["planks"]})
+    shaped(n["fence"], 3, ["W#W", "W#W"], {"W": n["planks"], "#": "minecraft:stick"})
+    shaped(n["fence_gate"], 1, ["#W#", "#W#"], {"W": n["planks"], "#": "minecraft:stick"})
     if "door" in n:
-        shaped(n["door"], 3, ["##", "##", "##"], {"#": n["planks"]}, "wooden_door")
-        shaped(n["trapdoor"], 2, ["###", "###"], {"#": n["planks"]}, "wooden_trapdoor")
+        shaped(n["door"], 3, ["##", "##", "##"], {"#": n["planks"]})
+        shaped(n["trapdoor"], 2, ["###", "###"], {"#": n["planks"]})
 
 
 # ------------------------------------------------------------------ trees of the saplings

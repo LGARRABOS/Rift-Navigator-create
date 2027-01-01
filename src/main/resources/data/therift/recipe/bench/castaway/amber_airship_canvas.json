@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "canvas",
+  "ingredients": [
+    {
+      "item": "therift:airship_canvas",
+      "count": 8
+    },
+    {
+      "item": "minecraft:orange_dye",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:amber_airship_canvas",
+    "count": 8
+  }
+}

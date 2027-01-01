@@ -46,6 +46,12 @@ public record MachineRecipe(MachineKind kind, List<SizedIngredient> ingredients,
      */
     @Nullable
     public int[] match(IItemHandler items, int slots, boolean strict) {
+        return match(ingredients, items, slots, strict);
+    }
+
+    /** The same search for any list of materials (also used by the benches). */
+    @Nullable
+    public static int[] match(List<SizedIngredient> ingredients, IItemHandler items, int slots, boolean strict) {
         final int units = ingredients.stream().mapToInt(SizedIngredient::count).sum();
         final SizedIngredient[] unit = new SizedIngredient[units];
         int n = 0;

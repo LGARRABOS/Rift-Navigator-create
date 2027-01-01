@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 2
+    },
+    {
+      "item": "therift:dyed_airship_canvas",
+      "count": 1
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:weather_vane",
+    "count": 1
+  }
+}

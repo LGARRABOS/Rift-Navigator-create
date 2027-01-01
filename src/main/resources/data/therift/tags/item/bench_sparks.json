@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "therift:crystal_shard",
+    "therift:rift_dust",
+    "#c:ingots/brass"
+  ]
+}

@@ -1,9 +1,12 @@
 package team.useless.therift.dimension.compat;
 
 import team.useless.therift.TheRift;
+import team.useless.therift.dimension.bench.Bench;
+import team.useless.therift.dimension.bench.BenchRecipe;
 import team.useless.therift.dimension.content.CrystalContent;
 import team.useless.therift.dimension.content.ItemContent;
 import team.useless.therift.dimension.content.MachineContent;
+import team.useless.therift.dimension.content.RiggingContent;
 import team.useless.therift.dimension.machine.MachineKind;
 import team.useless.therift.dimension.machine.MachineRecipe;
 import java.util.Arrays;
@@ -51,6 +54,10 @@ public final class DimensionJei implements IModPlugin {
         return RecipeType.create(TheRift.MOD_ID, "machine_" + kind.name().toLowerCase(Locale.ROOT), MachineRecipe.class);
     }
 
+    private static RecipeType<BenchRecipe> type(Bench bench) {
+        return RecipeType.create(TheRift.MOD_ID, "bench_" + bench.getSerializedName(), BenchRecipe.class);
+    }
+
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         registration.registerSubtypeInterpreter(ItemContent.BLUEPRINT.get(), new ISubtypeInterpreter<ItemStack>() {
@@ -68,11 +75,17 @@ public final class DimensionJei implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        for (Bench bench : Bench.values()) {
+            registration.addRecipeCategories(new BenchCategory(bench, registration.getJeiHelpers().getGuiHelper()));
+        }
         KINDS.forEach(kind -> registration.addRecipeCategories(new Category(kind, registration.getJeiHelpers().getGuiHelper())));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        for (Bench bench : Bench.values()) {
+            registration.addRecipeCatalyst(RiggingContent.bench(bench), type(bench));
+        }
         KINDS.forEach(kind -> registration.addRecipeCatalyst(MachineContent.blockOf(kind), type(kind)));
         create(registration, MachineKind.CRUSHER, "crushing", "milling");
         create(registration, MachineKind.PRESS, "pressing", "automatic_packing");
@@ -90,10 +103,15 @@ public final class DimensionJei implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         if (Minecraft.getInstance().level != null) {
+            for (Bench bench : Bench.values()) {
+                registration.addRecipes(type(bench), BenchRecipe.of(Minecraft.getInstance().level, bench).stream().map(RecipeHolder::value).toList());
+            }
             // our recipes only: Create's already have their category
             KINDS.forEach(kind -> registration.addRecipes(type(kind), Minecraft.getInstance().level.getRecipeManager()
                     .getAllRecipesFor(MachineContent.RECIPE_TYPES.get(kind).get()).stream().map(RecipeHolder::value).toList()));
         }
+        registration.addIngredientInfo(RiggingContent.WORKBENCH.get(), Component.translatable("jei.therift.info.castaway_workbench"));
+        registration.addIngredientInfo(RiggingContent.FORGE.get(), Component.translatable("jei.therift.info.castaway_anvil"));
         info(registration, "condenser", MachineContent.RIFT_CONDENSER.get(), CrystalContent.RIFT_DUST.get(), ItemContent.RIFT_CRYSTAL.get());
         info(registration, "battery", MachineContent.RIFT_BATTERY.get());
         info(registration, "conduit", MachineContent.RIFT_CONDUIT_T1.get(), MachineContent.RIFT_CONDUIT_T2.get(), MachineContent.RIFT_CONDUIT_T3.get());
@@ -111,6 +129,54 @@ public final class DimensionJei implements IModPlugin {
     private static void info(IRecipeRegistration registration, String key, ItemLike... items) {
         for (ItemLike item : items) {
             registration.addIngredientInfo(item, Component.translatable("jei.therift.info.machine." + key));
+        }
+    }
+
+    private static final class BenchCategory implements IRecipeCategory<BenchRecipe> {
+        private final Bench bench;
+        private final IDrawable icon;
+
+        BenchCategory(Bench bench, IGuiHelper helper) {
+            this.bench = bench;
+            this.icon = helper.createDrawableItemLike(RiggingContent.bench(bench));
+        }
+
+        @Override
+        public RecipeType<BenchRecipe> getRecipeType() {
+            return type(bench);
+        }
+
+        @Override
+        public Component getTitle() {
+            return RiggingContent.bench(bench).getName();
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public int getWidth() {
+            return 160;
+        }
+
+        @Override
+        public int getHeight() {
+            return 22;
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder builder, BenchRecipe recipe, IFocusGroup focuses) {
+            for (int i = 0; i < recipe.ingredients().size(); i++) {
+                builder.addInputSlot(2 + i * 18, 3).setStandardSlotBackground().addItemStacks(List.of(recipe.ingredients().get(i).getItems()));
+            }
+            builder.addOutputSlot(140, 3).setStandardSlotBackground().addItemStack(recipe.result());
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder builder, BenchRecipe recipe, IFocusGroup focuses) {
+            builder.addRecipeArrow().setPosition(113, 3);
         }
     }
 

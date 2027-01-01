@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "blockbench/creatures/outil"))
 from make_terrain import ASSETS, DATA, NS, RES, ids, merge_tag, write  # noqa: E402
 from make_deco import I  # noqa: E402
+from bench import FORGE, bench  # noqa: E402
 import creatures as CR  # noqa: E402
 from bbent import Bone  # noqa: E402
 
@@ -351,10 +352,7 @@ def recipes():
             write(DATA / f"recipe/{'smelting' if kind == 'smelting' else 'cooking'}/{cooked}_{kind}.json", {
                 "type": f"minecraft:{kind}", "category": "food", "ingredient": I(raw), "cookingtime": ticks,
                 "experience": 0.35, "result": {"id": f"{NS}:{cooked}"}})
-    write(DATA / "recipe/crafting/items/rift_ray_saddle.json", {
-        "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["LLL", "LCL", "N N"],
-        "key": {"L": I("minecraft:leather"), "C": I("rift_crystal"), "N": I("rift_alloy_ingot")},
-        "result": {"id": f"{NS}:rift_ray_saddle", "count": 1}})
+    bench(FORGE, "armor", "rift_ray_saddle", "rift_ray_saddle", 1, {"minecraft:leather": 5, "rift_crystal": 1, "rift_alloy_ingot": 2})
 
 
 def tags():

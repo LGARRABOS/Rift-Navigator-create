@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "tag": "c:nuggets/brass",
+      "count": 4
+    },
+    {
+      "tag": "c:glass_blocks/colorless",
+      "count": 4
+    },
+    {
+      "item": "therift:rift_dust",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:rift_glass",
+    "count": 4
+  }
+}

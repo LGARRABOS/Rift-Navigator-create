@@ -2,6 +2,8 @@ package team.useless.therift.dimension.content;
 
 import team.useless.therift.TheRift;
 import team.useless.therift.dimension.RiftDimension;
+import team.useless.therift.dimension.bench.Bench;
+import team.useless.therift.dimension.bench.BenchBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -53,6 +55,9 @@ public final class RiggingContent {
     private static final List<DeferredBlock<? extends Block>> TIMBER = new ArrayList<>();
     private static final List<DeferredBlock<? extends Block>> METAL = new ArrayList<>();
 
+    /** Castaways' workbench and forge: real benches since 1 January 2027 ({@code dimension/bench}). */
+    public static final DeferredBlock<BenchBlock> WORKBENCH, FORGE;
+
     static {
         for (final String dye : List.of("dyed", "amber", "teal", "violet")) {
             final MapColor color = color(dye);
@@ -99,7 +104,7 @@ public final class RiggingContent {
         add(TIMBER, "ship_wheel", ShipWheelBlock::new, timber().strength(1.5f));
         add(TIMBER, "chart_rack", p -> new FurnitureBlock(p, Block.box(0, 0, 1, 16, 16, 16)), timber().strength(1.5f));
         add(METAL, "brass_instrument", p -> new FurnitureBlock(p, Block.box(3, 0, 3, 13, 12, 13)), metal().strength(0.6f).pushReaction(PushReaction.DESTROY));
-        add(TIMBER, "castaway_workbench", p -> new FurnitureBlock(p, Block.box(0, 0, 0.7, 16, 14, 16)), timber().strength(1.5f));
+        WORKBENCH = add(TIMBER, "castaway_workbench", p -> new BenchBlock(p, Block.box(0, 0, 0.7, 16, 14, 16), Bench.CASTAWAY), timber().strength(1.5f));
         add(METAL, "castaway_scale", p -> new FurnitureBlock(p, Block.box(1, 0, 5, 15, 14.5, 12.5)), metal().strength(0.6f).pushReaction(PushReaction.DESTROY));
         add(CLOTH, "drying_herbs", HungClothBlock::new, hung(MapColor.PLANT).sound(SoundType.GRASS).strength(0.1f));
         add(TIMBER, "castaway_bench", p -> new RowFurnitureBlock(p, Block.box(0, 0, 3.5, 16, 8.6, 12.5)), timber().strength(1));
@@ -118,7 +123,8 @@ public final class RiggingContent {
         for (final String trade : List.of("blacksmith", "carpenter", "sailmaker", "lampmaker", "potter", "tanner")) {
             add(TIMBER, trade + "_sign", TradeSignBlock::new, timber().strength(0.6f).noCollission().pushReaction(PushReaction.DESTROY));
         }
-        add(METAL, "castaway_anvil", p -> new FurnitureBlock(p, Shapes.or(Block.box(2, 0, 2, 14, 5, 14), Block.box(3, 5, 4.4, 13, 10.4, 11.6), Block.box(1, 10.4, 4.6, 16, 13.6, 11.4))),
+        FORGE = add(METAL, "castaway_anvil", p -> new BenchBlock(p, Shapes.or(Block.box(2, 0, 2, 14, 5, 14), Block.box(3, 5, 4.4, 13, 10.4, 11.6),
+                        Block.box(1, 10.4, 4.6, 16, 13.6, 11.4)), Bench.FORGE),
                 metal().strength(3, 6).sound(SoundType.ANVIL));
         add(METAL, "castaway_grindstone", p -> new FurnitureBlock(p, Block.box(1.5, 0, 2, 14.5, 16, 13)), metal().sound(SoundType.STONE));
         add(TIMBER, "potters_wheel", p -> new FurnitureBlock(p, Shapes.or(Block.box(0, 0, 0.8, 16, 9.6, 16), Block.box(4, 9.6, 4, 12, 16, 12))), timber().strength(1.5f));
@@ -176,6 +182,10 @@ public final class RiggingContent {
     private static void cuts(String base, Supplier<Block> canvas, MapColor color) {
         add(CLOTH, base + "_slab", SlabBlock::new, cloth(color));
         add(CLOTH, base + "_stairs", p -> new StairBlock(canvas.get().defaultBlockState(), p), cloth(color));
+    }
+
+    public static BenchBlock bench(Bench bench) {
+        return (bench == Bench.FORGE ? FORGE : WORKBENCH).get();
     }
 
     private static <B extends Block> DeferredBlock<B> add(List<DeferredBlock<? extends Block>> kind, String name,

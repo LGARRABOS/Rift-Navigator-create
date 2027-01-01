@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "item": "therift:engine_pipe",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:engine_pipe_elbow",
+    "count": 1
+  }
+}

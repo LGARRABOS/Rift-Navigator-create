@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "wood",
+  "ingredients": [
+    {
+      "item": "therift:bone_log",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:bone_planks",
+    "count": 4
+  }
+}

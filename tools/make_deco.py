@@ -2,8 +2,12 @@
 # Source textures: blockbench/deco/textures (blockbench/deco/deco.py). Run from the root: python -I tools/make_deco.py
 import json
 import shutil
+import sys
 from pathlib import Path
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bench import CASTAWAY, bench, deco_tab, pattern as materials  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -291,25 +295,18 @@ def tags():
 def I(x):
     return {"tag": x[1:]} if x.startswith("#") else {"item": x if ":" in x else f"{NS}:{x}"}
 
+# made at the castaways' workbench; what the stonecutter makes has no other recipe
 def shaped(name, result, count, pattern, key):
-    write(DATA / f"recipe/crafting/deco/{name}.json", {
-        "type": "minecraft:crafting_shaped", "category": "building", "pattern": pattern,
-        "key": {k: I(v) for k, v in key.items()}, "result": {"id": f"{NS}:{result}", "count": count}})
+    bench(CASTAWAY, deco_tab(result), name, result, count, materials(pattern, key))
 
 def shapeless(name, result, count, ingredients):
-    write(DATA / f"recipe/crafting/deco/{name}.json", {
-        "type": "minecraft:crafting_shapeless", "category": "building",
-        "ingredients": [I(x) for x in ingredients], "result": {"id": f"{NS}:{result}", "count": count}})
+    bench(CASTAWAY, deco_tab(result), name, result, count, materials(ingredients))
 
 def cut(src, result, count=1):
     write(DATA / f"recipe/stonecutting/{result}_from_{src}.json", {
         "type": "minecraft:stonecutting", "ingredient": I(src), "result": {"id": f"{NS}:{result}", "count": count}})
 
 def family(base, slab, stairs, wall, sources):
-    shaped(slab, slab, 6, ["XXX"], {"X": base})
-    shaped(stairs, stairs, 4, ["X  ", "XX ", "XXX"], {"X": base})
-    if wall:
-        shaped(wall, wall, 6, ["XXX", "XXX"], {"X": base})
     for src in [base] + sources:
         cut(src, slab, 2); cut(src, stairs)
         if wall:
@@ -317,11 +314,6 @@ def family(base, slab, stairs, wall, sources):
 
 def recipes():
     shaped("riftstone", "riftstone", 8, ["CCC", "CDC", "CCC"], {"C": "minecraft:cobbled_deepslate", "D": "rift_dust"})
-    shaped("polished_riftstone", "polished_riftstone", 4, ["XX", "XX"], {"X": "riftstone"})
-    shaped("riftstone_bricks", "riftstone_bricks", 4, ["XX", "XX"], {"X": "polished_riftstone"})
-    shaped("small_riftstone_bricks", "small_riftstone_bricks", 4, ["XX", "XX"], {"X": "riftstone_bricks"})
-    shaped("chiseled_riftstone", "chiseled_riftstone", 1, ["X", "X"], {"X": "polished_riftstone_slab"})
-    shaped("riftstone_pillar", "riftstone_pillar", 2, ["X", "X"], {"X": "polished_riftstone"})
     shapeless("veined_riftstone_bricks", "veined_riftstone_bricks", 1, ["riftstone_bricks", "rift_dust"])
     cut("riftstone", "polished_riftstone")
     for r in ("riftstone_bricks", "small_riftstone_bricks", "chiseled_riftstone", "riftstone_pillar"):
@@ -339,7 +331,6 @@ def recipes():
     shapeless("engraved_brass", "engraved_brass", 1, ["brass_hull_plating", "rift_dust"])
     shaped("brass_crystal_pillar", "brass_crystal_pillar", 2, ["P", "D", "P"], {"P": "brass_hull_plating", "D": "rift_dust"})
     shaped("brass_grate", "brass_grate", 4, ["S S", " S ", "S S"], {"S": "#c:plates/brass"})
-    shaped("brass_grate_slab", "brass_grate_slab", 6, ["XXX"], {"X": "brass_grate"})
     cut("brass_grate", "brass_grate_slab", 2)
     # Crystal and light
     shaped("rift_crystal_block", "rift_crystal_block", 1, ["DD", "DD"], {"D": "rift_dust"})

@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 6
+    },
+    {
+      "item": "therift:engine_pipe",
+      "count": 1
+    },
+    {
+      "item": "minecraft:furnace",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:castaway_stove",
+    "count": 1
+  }
+}

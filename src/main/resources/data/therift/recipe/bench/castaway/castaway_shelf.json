@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:rigging_rope",
+      "count": 2
+    },
+    {
+      "item": "therift:mist_planks",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "therift:castaway_shelf",
+    "count": 2
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "minecraft:stick",
+      "count": 4
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/brass",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:ship_wheel",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:dusk_planks",
+      "count": 4
+    },
+    {
+      "tag": "c:ingots/brass",
+      "count": 2
+    },
+    {
+      "item": "therift:rigging_rope",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "therift:quay_winch",
+    "count": 1
+  }
+}

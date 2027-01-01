@@ -209,13 +209,7 @@ def tags():
             merge_tag(mc / f"{reg}/{tag}.json", ids(group))
 
 
-# The base blocks cannot be crafted (they are found in the dungeons); slabs, stairs and walls are cut.
-def shaped(name, result, count, pattern, key):
-    write(DATA / f"recipe/crafting/dungeon/{name}.json", {
-        "type": "minecraft:crafting_shaped", "category": "building", "pattern": pattern,
-        "key": {k: I(v) for k, v in key.items()}, "result": {"id": f"{NS}:{result}", "count": count}})
-
-
+# The base blocks cannot be crafted (they are found in the dungeons); slabs, stairs and walls are cut at the stonecutter.
 def cut(src, result, count=1):
     write(DATA / f"recipe/stonecutting/{result}_from_{src}.json", {
         "type": "minecraft:stonecutting", "ingredient": I(src), "result": {"id": f"{NS}:{result}", "count": count}})
@@ -226,9 +220,6 @@ def recipes():
         n = names(t)
         for base, pre in (("bricks", "brick"), ("tiles", "tile"), ("smooth", "smooth")):
             slab, stairs, wall = n[f"{pre}_slab"], n[f"{pre}_stairs"], n[f"{pre}_wall"]
-            shaped(slab, slab, 6, ["XXX"], {"X": n[base]})
-            shaped(stairs, stairs, 4, ["X  ", "XX ", "XXX"], {"X": n[base]})
-            shaped(wall, wall, 6, ["XXX", "XXX"], {"X": n[base]})
             cut(n[base], slab, 2); cut(n[base], stairs); cut(n[base], wall)
         # cracked bricks by smelting, like stone bricks
         write(DATA / f"recipe/smelting/{n['cracked']}.json", {

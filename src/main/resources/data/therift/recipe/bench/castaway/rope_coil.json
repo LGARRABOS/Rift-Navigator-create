@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "canvas",
+  "ingredients": [
+    {
+      "item": "therift:rigging_rope",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "therift:rope_coil",
+    "count": 1
+  }
+}

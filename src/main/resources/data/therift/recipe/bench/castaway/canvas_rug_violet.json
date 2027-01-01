@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "canvas",
+  "ingredients": [
+    {
+      "item": "therift:dyed_airship_canvas",
+      "count": 2
+    },
+    {
+      "item": "therift:worn_airship_canvas",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:canvas_rug_violet",
+    "count": 6
+  }
+}

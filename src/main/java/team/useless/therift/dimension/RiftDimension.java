@@ -84,6 +84,7 @@ public final class RiftDimension {
         team.useless.therift.dimension.content.ReefContent.register(modBus);
         team.useless.therift.dimension.content.VillageContent.register(modBus);
         team.useless.therift.dimension.content.RiggingContent.register(modBus);
+        team.useless.therift.dimension.content.BenchContent.register(modBus);
         team.useless.therift.dimension.content.CastawayContent.register(modBus);
         team.useless.therift.dimension.content.TempleContent.register(modBus);
         team.useless.therift.dimension.content.WakingStoneContent.register(modBus);

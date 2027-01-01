@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:rigging_rope",
+      "count": 2
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 5
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:tanner_sign",
+    "count": 1
+  }
+}

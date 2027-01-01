@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, ids, merge_tag, write  # noqa: E402
-from make_deco import I  # noqa: E402
+from bench import CASTAWAY, FORGE, bench  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "blockbench/items/textures"
@@ -95,34 +95,15 @@ def tags():
     merge_tag(c / "dusts.json", ids(["abyss_dust"]))
 
 
-def shaped(name, pattern, key):
-    write(DATA / f"recipe/crafting/items/{name}.json", {
-        "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": pattern,
-        "key": {k: I(v) for k, v in key.items()}, "result": {"id": f"{NS}:{name}", "count": 1}})
-
-
-# Equipment recipes (vanilla patterns). The materials are found in The Rift (sources to be defined);
-# crystal shards combine into a rift crystal (4 shards).
+# Made at the castaways' forge (bench.py). Crystal shards combine into a rift crystal (4 shards). The petrified bark set has no recipe of its own here: it
+# improves the crystal one, at the dungeon's forge (make_machines.py).
 def recipes():
-    write(DATA / "recipe/crafting/items/rift_crystal_from_shards.json", {
-        "type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SS", "SS"],
-        "key": {"S": I("crystal_shard")}, "result": {"id": f"{NS}:rift_crystal", "count": 1}})
-    # glider: everything is found around the village (leather from the flyers and the chests, crystal shards)
-    write(DATA / "recipe/crafting/items/fruit_platter.json", {
-        "type": "minecraft:crafting_shapeless", "category": "misc",
-        "ingredients": [I(x) for x in ("rift_berries", "rift_berries", "lantern_berry", "mist_bulb", "minecraft:bowl")],
-        "result": {"id": f"{NS}:fruit_platter", "count": 1}})
-    for series in ("rift_crystal", "petrified_bark"):
-        m, s = series, "#c:rods/wooden"
-        shaped(f"{series}_sword", ["M", "M", "S"], {"M": m, "S": s})
-        shaped(f"{series}_pickaxe", ["MMM", " S ", " S "], {"M": m, "S": s})
-        shaped(f"{series}_axe", ["MM", "MS", " S"], {"M": m, "S": s})
-        shaped(f"{series}_shovel", ["M", "S", "S"], {"M": m, "S": s})
-        shaped(f"{series}_hoe", ["MM", " S", " S"], {"M": m, "S": s})
-        shaped(f"{series}_helmet", ["MMM", "M M"], {"M": m})
-        shaped(f"{series}_chestplate", ["M M", "MMM", "MMM"], {"M": m})
-        shaped(f"{series}_leggings", ["MMM", "M M", "M M"], {"M": m})
-        shaped(f"{series}_boots", ["M M", "M M"], {"M": m})
+    bench(FORGE, "materials", "rift_crystal_from_shards", "rift_crystal", 1, {"crystal_shard": 4})
+    bench(CASTAWAY, "supplies", "fruit_platter", "fruit_platter", 1, {"rift_berries": 2, "lantern_berry": 1, "mist_bulb": 1, "minecraft:bowl": 1})
+    for piece, n, sticks in (("sword", 2, 1), ("pickaxe", 3, 2), ("axe", 3, 2), ("shovel", 1, 2), ("hoe", 2, 2)):
+        bench(FORGE, "tools", f"rift_crystal_{piece}", f"rift_crystal_{piece}", 1, {"rift_crystal": n, "#c:rods/wooden": sticks})
+    for piece, n in (("helmet", 5), ("chestplate", 8), ("leggings", 7), ("boots", 4)):
+        bench(FORGE, "armor", f"rift_crystal_{piece}", f"rift_crystal_{piece}", 1, {"rift_crystal": n})
 
 
 # Rifts on foot and beacons (dimension/rift, DistressBeaconItem, ReturnBeaconItem): key -> (French, English)

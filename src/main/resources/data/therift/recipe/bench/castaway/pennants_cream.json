@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "canvas",
+  "ingredients": [
+    {
+      "item": "therift:rigging_rope",
+      "count": 1
+    },
+    {
+      "item": "therift:airship_canvas",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:pennants_cream",
+    "count": 4
+  }
+}

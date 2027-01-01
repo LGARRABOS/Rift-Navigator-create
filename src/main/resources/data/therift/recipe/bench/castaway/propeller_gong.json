@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:rigging_rope",
+      "count": 2
+    },
+    {
+      "item": "therift:mist_planks",
+      "count": 3
+    },
+    {
+      "tag": "c:ingots/brass",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:propeller_gong",
+    "count": 1
+  }
+}

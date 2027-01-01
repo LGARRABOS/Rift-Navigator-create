@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "therift:brass_hull_plating",
+    "count": 4
+  }
+}

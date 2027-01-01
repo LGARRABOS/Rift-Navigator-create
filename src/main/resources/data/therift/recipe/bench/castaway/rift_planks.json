@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "wood",
+  "ingredients": [
+    {
+      "tag": "therift:rift_logs",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:rift_planks",
+    "count": 4
+  }
+}

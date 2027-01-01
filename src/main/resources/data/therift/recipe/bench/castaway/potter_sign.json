@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:rigging_rope",
+      "count": 2
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 5
+    },
+    {
+      "item": "minecraft:clay_ball",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:potter_sign",
+    "count": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "supplies",
+  "ingredients": [
+    {
+      "item": "therift:lantern_berry",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:lantern_berry_seeds",
+    "count": 1
+  }
+}

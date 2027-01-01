@@ -1,0 +1,27 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 3
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 1
+    },
+    {
+      "item": "therift:rigging_rope",
+      "count": 2
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:castaway_scale",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "item": "therift:brass_hull_plating",
+      "count": 2
+    },
+    {
+      "item": "therift:rift_dust",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:brass_crystal_pillar",
+    "count": 2
+  }
+}

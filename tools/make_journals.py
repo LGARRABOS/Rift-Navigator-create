@@ -8,6 +8,10 @@ script then run it again.
 """
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bench import CASTAWAY, bench  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources')
 LOOT = os.path.join(ROOT, 'data', 'therift', 'loot_table', 'chests', 'crash_island')
@@ -126,7 +130,7 @@ JOURNALS = [
 ]
 
 
-# Equipment handbook (asked by the team, 24/12/2026): guaranteed in the warehouses, and at the crafting table (book + rift crystal)
+# Equipment handbook (asked by the team, 24/12/2026): guaranteed in the warehouses, and at the castaways' workbench (book + rift crystal)
 HANDBOOK = ('Gear of the Rift', 'L\'équipement de la faille', 'Quartermaster Lind', [
     ('Tools and armour do not age here as they do at home. Three metals, three tempers. I have written down what we '
      'learned, so that nobody breaks a last pickaxe far from the colony.',
@@ -243,10 +247,8 @@ def main():
         chest['pools'] = [pool for pool in chest['pools'] if 'journal_gear' not in json.dumps(pool)]
         chest['pools'].append({'rolls': 1, 'entries': [book]})
         save(path, chest)
-    save(os.path.join(ROOT, 'data', 'therift', 'recipe', 'crafting', 'items', 'gear_handbook.json'), {
-        'type': 'minecraft:crafting_shapeless', 'category': 'misc',
-        'ingredients': [{'item': 'minecraft:book'}, {'item': 'therift:rift_crystal'}],
-        'result': {'id': 'minecraft:written_book', 'count': 1, 'components': book['functions'][0]['components']}})
+    bench(CASTAWAY, 'supplies', 'gear_handbook', {'id': 'minecraft:written_book', 'count': 1, 'components': book['functions'][0]['components']}, 1,
+          {'minecraft:book': 1, 'rift_crystal': 1})
     for lang, texts in (('en_us', en), ('fr_fr', fr)):
         path = os.path.join(LANG, f'{lang}.json')
         data = {k: v for k, v in load(path).items() if not k.startswith('book.therift.journal_')}

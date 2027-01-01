@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "supplies",
+  "ingredients": [
+    {
+      "item": "therift:shadow_root",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:shadow_root_seeds",
+    "count": 1
+  }
+}

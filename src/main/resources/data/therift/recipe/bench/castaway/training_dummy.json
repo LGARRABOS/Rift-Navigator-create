@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:airship_canvas",
+      "count": 1
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 3
+    },
+    {
+      "item": "therift:castaway_barrel",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:training_dummy",
+    "count": 1
+  }
+}

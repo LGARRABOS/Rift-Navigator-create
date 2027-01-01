@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:dusk_planks",
+      "count": 4
+    },
+    {
+      "item": "therift:rigging_rope",
+      "count": 2
+    },
+    {
+      "item": "therift:airship_canvas",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:castaway_hammock",
+    "count": 1
+  }
+}

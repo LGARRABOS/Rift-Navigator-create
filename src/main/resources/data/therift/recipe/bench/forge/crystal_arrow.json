@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "forge",
+  "tab": "tools",
+  "ingredients": [
+    {
+      "item": "therift:crystal_shard",
+      "count": 1
+    },
+    {
+      "tag": "c:rods/wooden",
+      "count": 1
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:crystal_arrow",
+    "count": 4
+  }
+}

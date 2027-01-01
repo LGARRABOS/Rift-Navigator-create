@@ -1,0 +1,27 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "minecraft:clay_ball",
+      "count": 1
+    },
+    {
+      "item": "therift:mist_planks",
+      "count": 3
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:potters_wheel",
+    "count": 1
+  }
+}

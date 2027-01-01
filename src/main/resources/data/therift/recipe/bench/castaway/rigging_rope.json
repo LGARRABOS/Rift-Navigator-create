@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "canvas",
+  "ingredients": [
+    {
+      "item": "minecraft:string",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "therift:rigging_rope",
+    "count": 6
+  }
+}

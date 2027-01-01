@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 2
+    },
+    {
+      "item": "minecraft:torch",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:castaway_lamp",
+    "count": 2
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "supplies",
+  "ingredients": [
+    {
+      "item": "therift:rift_dirt",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_ivy",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:rift_moss_block",
+    "count": 1
+  }
+}

@@ -13,6 +13,11 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 - Reef dungeon: the great wheel hall is larger and has a single idea. Carry the jars over turning bridges (no jumping with a jar) to open the way. Statues slide until something stops them, and running
   into one is enough to push it. The first lesson room stays shut until its valve is turned, and fills up to the ceiling.
 - Reef dungeon: storms no longer reach inside. Outdoors, only a slow throb of the light is left. On an already explored island, run `/rift reef rebuild` once (server and players need the same jar).
+- The crafting table gives way to specialised benches. The Castaway Workbench (wood, stone, canvas, furniture, food) and the Castaway Forge (rift alloy, tools, weapons, armour) show their items in a
+  list with tabs and a search, and take the materials from your inventory. To get a workbench, right-click a crafting table with a crystal shard, rift dust or a brass ingot; the forge is made at it.
+  Navigation blocks, machines and the Wayfarer Stone stay at the crafting table for now. Stone slabs, stairs and walls are cut at the stonecutter only, and petrified bark gear
+  is only made at a rift workshop from the matching crystal piece. Server and players need the same jar.
+- The refuge's trunk also gives a pickaxe, an axe, a shovel, a hoe and a workbench, once per player, including those who had already taken their outfit. A workbench stands next to it.
 - Charging a jump now depends on the distance as well as the size of the ship, and goes as fast as your ship supplies rotation: the generator takes all the spare capacity of the network, flywheels
   included (16,384 SU at least, 10 seconds at least). Short jumps charge up to four times faster, very long ones ask for up to three times more energy. New options `shortJump`, `longJump` and
   `minSeconds` under `charge` in `config/therift-server.toml`. Server and players need the same jar.

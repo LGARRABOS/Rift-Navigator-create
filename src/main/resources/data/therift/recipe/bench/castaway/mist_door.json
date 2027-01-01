@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "wood",
+  "ingredients": [
+    {
+      "item": "therift:mist_planks",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "therift:mist_door",
+    "count": 3
+  }
+}

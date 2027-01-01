@@ -88,18 +88,22 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     }
 
     static void window(GuiGraphics g, int x, int y, int imageWidth, int imageHeight) {
+        window(g, x, y, imageWidth, imageHeight, PANEL_BOTTOM);
+    }
+
+    static void window(GuiGraphics g, int x, int y, int imageWidth, int imageHeight, int panel) {
         final int right = x + imageWidth, end = y + imageHeight;
-        g.fill(x, y, right, y + PANEL_BOTTOM, OUTLINE);
+        g.fill(x, y, right, y + panel, OUTLINE);
         g.fill(x + 1, y + 1, right - 1, y + 15, BRASS);
         g.fill(x + 1, y + 1, right - 1, y + 2, BRASS_LIGHT);
         g.fill(x + 1, y + 14, right - 1, y + 15, BRASS_SHADOW);
         g.blit(GEM, right - 19, y, 0, 0, 16, 16, 16, 16);
-        g.fill(x + 1, y + 16, right - 1, y + PANEL_BOTTOM - 1, PANEL_DARK);
-        g.fill(x + 1, y + 16, right - 2, y + PANEL_BOTTOM - 2, PANEL_LIGHT);
-        g.fill(x + 2, y + 17, right - 2, y + PANEL_BOTTOM - 2, PANEL);
-        g.fill(x, y + PANEL_BOTTOM, right, end, OUTLINE);
-        g.fill(x + 1, y + FOOTER_TOP + 1, right - 1, end - 1, FOOTER);
-        g.fill(x + 1, y + FOOTER_TOP + 1, right - 1, y + FOOTER_TOP + 2, FOOTER_LIGHT);
+        g.fill(x + 1, y + 16, right - 1, y + panel - 1, PANEL_DARK);
+        g.fill(x + 1, y + 16, right - 2, y + panel - 2, PANEL_LIGHT);
+        g.fill(x + 2, y + 17, right - 2, y + panel - 2, PANEL);
+        g.fill(x, y + panel, right, end, OUTLINE);
+        g.fill(x + 1, y + panel + 2, right - 1, end - 1, FOOTER);
+        g.fill(x + 1, y + panel + 2, right - 1, y + panel + 3, FOOTER_LIGHT);
         g.fill(x + 1, end - 2, right - 1, end - 1, FOOTER_SHADOW);
     }
 

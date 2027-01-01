@@ -3,6 +3,7 @@ package team.useless.therift.dimension.village;
 import team.useless.therift.TheRift;
 import team.useless.therift.dimension.content.CastawayContent;
 import team.useless.therift.dimension.content.ItemContent;
+import team.useless.therift.dimension.content.RiggingContent;
 import team.useless.therift.dimension.content.WakingStoneContent;
 import team.useless.therift.dimension.network.NoticePayload;
 import team.useless.therift.dimension.respawn.WakingMapItem;
@@ -53,6 +54,7 @@ public final class CastawayTrunk {
                 .then(Commands.literal("trunk").requires(source -> source.hasPermission(4) && TheRift.testCommands())
                         .then(Commands.literal("reset").executes(ctx -> {
                             ctx.getSource().getPlayerOrException().removeData(CastawayContent.CLAIMED);
+                            ctx.getSource().getPlayerOrException().removeData(CastawayContent.EQUIPPED);
                             ctx.getSource().sendSuccess(() -> Component.literal("Castaway's Trunk: outfit can be taken again"), false);
                             return 1;
                         })))));
@@ -71,7 +73,10 @@ public final class CastawayTrunk {
         if (placed.pos == null) {
             place(level, center, placed);
         }
-        if (placed.pos != null && (!player.getData(CastawayContent.CLAIMED) || !hasCompass(player) || !WakingMapItem.carries(player)) && level.getBlockState(placed.pos).is(CastawayContent.TRUNK)) {
+        if (placed.pos != null && placed.bench == null) {
+            placeBench(level, center, placed);
+        }
+        if (placed.pos != null && (!player.getData(CastawayContent.EQUIPPED) || !player.getData(CastawayContent.CLAIMED) || !hasCompass(player) || !WakingMapItem.carries(player)) && level.getBlockState(placed.pos).is(CastawayContent.TRUNK)) {
             level.sendParticles(player, ParticleTypes.END_ROD, false,
                     placed.pos.getX() + 0.5, placed.pos.getY() + 0.9, placed.pos.getZ() + 0.5, 1, 0.25, 0.15, 0.25, 0.01);
         }
@@ -96,6 +101,22 @@ public final class CastawayTrunk {
         placed.pos = at;
         placed.setDirty();
         TheRift.LOGGER.info("Malle de naufrage posee en {}", at.toShortString());
+    }
+
+    /** A castaways' workbench near the trunk, for whoever arrives without anything; only once per world, like the trunk. */
+    private static void placeBench(ServerLevel level, BlockPos center, Placed placed) {
+        // never right against the trunk: it must stay in reach
+        final Optional<BlockPos> free = BlockPos.findClosestMatch(placed.pos, SEARCH, 1,
+                pos -> pos.getY() == placed.pos.getY() && pos.distManhattan(placed.pos) > 1 && wall(level, pos) != null);
+        if (free.isEmpty()) {
+            return;
+        }
+        final BlockPos at = free.get().immutable();
+        level.setBlock(at, RiggingContent.WORKBENCH.get().defaultBlockState()
+                .setValue(HorizontalDirectionalBlock.FACING, wall(level, at).getOpposite()), Block.UPDATE_ALL);
+        placed.bench = at;
+        placed.setDirty();
+        TheRift.LOGGER.info("Etabli du refuge pose en {}", at.toShortString());
     }
 
     /** Wall to set the trunk against here, or {@code null}: cell and cell above empty, solid ground, free in front, full block behind (not a door). */
@@ -138,7 +159,18 @@ public final class CastawayTrunk {
                 give(player, chart);
             }
         }
-        if (player.getData(CastawayContent.CLAIMED)) {
+        final boolean claimed = player.getData(CastawayContent.CLAIMED);
+        if (!player.getData(CastawayContent.EQUIPPED)) {
+            player.setData(CastawayContent.EQUIPPED, true);
+            CastawayContent.TOOLS.forEach(tool -> give(player, tool.toStack()));
+            give(player, new ItemStack(RiggingContent.WORKBENCH.get()));
+            if (claimed) {
+                NoticePayload.show(player, "trunk_tools");
+                level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.4f, 1.4f);
+                return;
+            }
+        }
+        if (claimed) {
             NoticePayload.show(player, map ? "trunk_map" : compass ? "trunk_compass" : "trunk_empty");
             if (compass || map) {
                 level.playSound(null, pos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 0.6f, 1.2f);
@@ -171,12 +203,13 @@ public final class CastawayTrunk {
     /** Where the trunk was placed in this world; removed by an operator, it does not come back. */
     private static final class Placed extends SavedData {
         @Nullable
-        private BlockPos pos;
+        private BlockPos pos, bench;
 
         static Placed get(ServerLevel level) {
             return level.getDataStorage().computeIfAbsent(new Factory<>(Placed::new, (tag, registries) -> {
                 final Placed data = new Placed();
                 data.pos = NbtUtils.readBlockPos(tag, "pos").orElse(null);
+                data.bench = NbtUtils.readBlockPos(tag, "bench").orElse(null);
                 return data;
             }, null), "therift_castaway_trunk");
         }
@@ -185,6 +218,9 @@ public final class CastawayTrunk {
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
             if (pos != null) {
                 tag.put("pos", NbtUtils.writeBlockPos(pos));
+            }
+            if (bench != null) {
+                tag.put("bench", NbtUtils.writeBlockPos(bench));
             }
             return tag;
         }

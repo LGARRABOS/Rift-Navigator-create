@@ -11,6 +11,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, TEX, b, ids, item, merge_tag, model, bs, table, write  # noqa: E402
+from bench import CASTAWAY, bench  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "blockbench/flora/textures"
@@ -198,17 +199,10 @@ def loot():
 
 
 # ------------------------------------------------------------------ recipes, composting, tags
-def I(x):
-    return {"item": f"{NS}:{x}"}
-
-
 def recipes():
-    out = DATA / "recipe/crafting/flora"
-    write(out / "shard_bread.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["###"],
-                                     "key": {"#": I("shard_wheat")}, "result": {"id": f"{NS}:shard_bread", "count": 1}})
+    bench(CASTAWAY, "supplies", "shard_bread", "shard_bread", 1, {"shard_wheat": 3})
     for harvest, seeds in (("shadow_root", "shadow_root_seeds"), ("lantern_berry", "lantern_berry_seeds")):
-        write(out / f"{seeds}.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
-                                      "ingredients": [I(harvest)], "result": {"id": f"{NS}:{seeds}", "count": 1}})
+        bench(CASTAWAY, "supplies", seeds, seeds, 1, {harvest: 1})
 
 
 COMPOST = {"rift_short_grass": 0.3, "tall_rift_grass": 0.5, "rift_berries": 0.3, "mist_bulb": 0.65,

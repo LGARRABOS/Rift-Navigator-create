@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "forge",
+  "tab": "armor",
+  "ingredients": [
+    {
+      "item": "therift:rift_crystal",
+      "count": 7
+    }
+  ],
+  "result": {
+    "id": "therift:rift_crystal_leggings",
+    "count": 1
+  }
+}

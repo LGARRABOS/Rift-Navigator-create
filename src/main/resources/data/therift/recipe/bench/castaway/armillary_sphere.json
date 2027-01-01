@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 5
+    },
+    {
+      "item": "therift:amber_crystal_block",
+      "count": 1
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:armillary_sphere",
+    "count": 1
+  }
+}

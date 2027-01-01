@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, ids, merge_tag, write  # noqa: E402
 from make_deco import I  # noqa: E402
+from bench import FORGE, bench, pattern as materials  # noqa: E402
 
 SRC = Path(__file__).resolve().parent.parent / "blockbench/ranged"
 SERIES = {"cristal": ("rift_crystal", "Rift Crystal"), "ecorce": ("petrified_bark", "Petrified Bark")}
@@ -77,9 +78,7 @@ def tags():
 
 def recipes():
     def shaped(name, pattern, key, count=1):
-        write(DATA / f"recipe/crafting/items/{name}.json", {
-            "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": pattern,
-            "key": {k: I(v) for k, v in key.items()}, "result": {"id": f"{NS}:{name}", "count": count}})
+        bench(FORGE, "armor" if "shield" in name else "tools", name, name, count, materials(pattern, key))
 
     stick, string = "#c:rods/wooden", "minecraft:string"
     shaped("rift_crystal_shield", ["CPC", "CPC", " C "], {"C": "rift_crystal", "P": "#minecraft:planks"})

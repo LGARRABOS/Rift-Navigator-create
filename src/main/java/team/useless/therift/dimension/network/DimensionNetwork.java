@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /** Packets of the dimension (the vortex is also used by navigation's jumps). */
 public final class DimensionNetwork {
-    private static final String VERSION = "31";
+    private static final String VERSION = "32";
 
     private DimensionNetwork() {
     }
@@ -26,6 +26,8 @@ public final class DimensionNetwork {
                 team.useless.therift.dimension.rift.RiftVoice.over((ServerPlayer) ctx.player())));
         registrar.playToServer(ScenePausePayload.TYPE, ScenePausePayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
                 team.useless.therift.dimension.rift.SceneView.pause((ServerPlayer) ctx.player(), payload.paused())));
+        registrar.playToServer(BenchCraftPayload.TYPE, BenchCraftPayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->
+                BenchCraftPayload.receive((ServerPlayer) ctx.player(), payload)));
         registrar.playToClient(PassagePayload.TYPE, PassagePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> RiftPassage.start(payload.minMillis(), payload.otherLevel(), payload.wreck())));
         registrar.playToClient(RiftStatePayload.TYPE, RiftStatePayload.CODEC, (payload, ctx) -> ctx.enqueueWork(() ->

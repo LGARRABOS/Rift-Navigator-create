@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, TEX, SILK, b, ids, item, merge_tag, model, bs, table, write  # noqa: E402
 from make_deco import slab_block, stairs_block, wall_block, pillar_states, I  # noqa: E402
+from bench import CASTAWAY, bench, pattern as materials  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "blockbench/biomes/textures"
@@ -372,16 +373,16 @@ def tags():
 
 
 # ------------------------------------------------------------------ recipes
+def tab(name):
+    return "wood" if "planks" in name else "blocks" if "stone" in name else "supplies"
+
+
 def shaped(name, result, count, pattern, key):
-    write(DATA / f"recipe/crafting/biome/{name}.json", {
-        "type": "minecraft:crafting_shaped", "category": "building", "pattern": pattern,
-        "key": {k: I(v) for k, v in key.items()}, "result": {"id": f"{NS}:{result}", "count": count}})
+    bench(CASTAWAY, tab(name), name, result, count, materials(pattern, key))
 
 
 def shapeless(name, result, count, ingredients):
-    write(DATA / f"recipe/crafting/biome/{name}.json", {
-        "type": "minecraft:crafting_shapeless", "category": "building", "ingredients": [I(x) for x in ingredients],
-        "result": {"id": f"{NS}:{result}", "count": count}})
+    bench(CASTAWAY, tab(name), name, result, count, materials(ingredients))
 
 
 def cut(src, result, count=1):
@@ -398,16 +399,11 @@ def smelt(src, result):
 def recipes():
     for pre, (base, *_rest) in CUTS.items():
         slab, stairs, wall = f"{pre}_slab", f"{pre}_stairs", f"{pre}_wall"
-        shaped(slab, slab, 6, ["XXX"], {"X": base})
-        shaped(stairs, stairs, 4, ["X  ", "XX ", "XXX"], {"X": base})
-        shaped(wall, wall, 6, ["XXX", "XXX"], {"X": base})
         cut(base, slab, 2); cut(base, stairs); cut(base, wall)
     # stones: smelted cobbles, polishing, bricks (like deepslate)
     smelt("cobbled_riftstone", "riftstone")
     smelt("cobbled_rift_slate", "rift_slate")
     smelt("cobbled_abyss_stone", "abyss_stone")
-    shaped("polished_rift_slate", "polished_rift_slate", 4, ["XX", "XX"], {"X": "cobbled_rift_slate"})
-    shaped("rift_slate_bricks", "rift_slate_bricks", 4, ["XX", "XX"], {"X": "polished_rift_slate"})
     cut("cobbled_rift_slate", "polished_rift_slate"); cut("cobbled_rift_slate", "rift_slate_bricks")
     cut("polished_rift_slate", "rift_slate_bricks")
     for pre in ("polished_rift_slate", "rift_slate_brick"):

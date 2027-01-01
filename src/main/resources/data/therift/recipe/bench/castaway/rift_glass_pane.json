@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "item": "therift:rift_glass",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "therift:rift_glass_pane",
+    "count": 16
+  }
+}

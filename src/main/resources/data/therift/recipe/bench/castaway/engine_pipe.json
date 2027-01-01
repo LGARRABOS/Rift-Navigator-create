@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "therift:engine_pipe",
+    "count": 6
+  }
+}

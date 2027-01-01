@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:dusk_planks",
+      "count": 6
+    },
+    {
+      "tag": "c:ingots/brass",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:castaway_barrel",
+    "count": 2
+  }
+}

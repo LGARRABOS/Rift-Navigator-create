@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "supplies",
+  "ingredients": [
+    {
+      "item": "therift:golden_moss_block",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:golden_moss_carpet",
+    "count": 3
+  }
+}

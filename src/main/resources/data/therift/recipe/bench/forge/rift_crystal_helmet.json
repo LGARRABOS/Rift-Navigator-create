@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "forge",
+  "tab": "armor",
+  "ingredients": [
+    {
+      "item": "therift:rift_crystal",
+      "count": 5
+    }
+  ],
+  "result": {
+    "id": "therift:rift_crystal_helmet",
+    "count": 1
+  }
+}

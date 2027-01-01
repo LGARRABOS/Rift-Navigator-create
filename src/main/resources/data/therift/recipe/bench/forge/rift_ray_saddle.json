@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "forge",
+  "tab": "armor",
+  "ingredients": [
+    {
+      "item": "minecraft:leather",
+      "count": 5
+    },
+    {
+      "item": "therift:rift_crystal",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_alloy_ingot",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:rift_ray_saddle",
+    "count": 1
+  }
+}

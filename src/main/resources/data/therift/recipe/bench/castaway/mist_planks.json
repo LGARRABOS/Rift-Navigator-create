@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "wood",
+  "ingredients": [
+    {
+      "tag": "therift:mist_logs",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:mist_planks",
+    "count": 4
+  }
+}

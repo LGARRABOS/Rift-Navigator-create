@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "minecraft:stick",
+      "count": 4
+    },
+    {
+      "item": "therift:airship_canvas",
+      "count": 3
+    },
+    {
+      "item": "minecraft:red_dye",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:castaway_target",
+    "count": 1
+  }
+}

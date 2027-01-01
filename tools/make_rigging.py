@@ -699,7 +699,7 @@ def anvil():
     e += [box([a, 6.2, c], [a + 1.2, 7.1, c + 1.2], "brass") for a in (3.3, 11.5) for c in (4.7, 10.1)]
     e += [box([2, 10.4, 4.6], [12.4, 13.6, 11.4], "steel"), box([1.2, 11.6, 5], [2.1, 13.6, 11], "steel"), box([12.4, 10.8, 5.2], [14.2, 13.5, 10.8], "steel"), box([14.2, 11.3, 6], [16, 13.4, 10], "steel"), box([16, 11.9, 6.8], [17.4, 13.3, 9.2], "steel"), box([10.2, 13.5, 7.4], [11.4, 13.65, 8.6], "soot")]
     e += [box([5, 13.6, 8.6], [11.4, 14.6, 9.6], "drift"), box([3.4, 13.6, 7], [5.4, 15.6, 11], "iron"), box([10.2, 13.55, 8.5], [11.6, 14.7, 9.7], "rope")]
-    block("castaway_anvil", {**tex, "rope": "rigging_rope"}, e); facing("castaway_anvil", "Castaway Anvil"); item("castaway_anvil")
+    block("castaway_anvil", {**tex, "rope": "rigging_rope"}, e); facing("castaway_anvil", "Castaway Forge"); item("castaway_anvil")
 
 
 def grinder():
@@ -870,7 +870,7 @@ def data():
     shaped("ship_wheel", "ship_wheel", 1, ["SDS", "DBD", "SDS"], {"S": "minecraft:stick", "D": "dusk_planks", "B": "#c:ingots/brass"})
     shaped("chart_rack", "chart_rack", 2, ["PSP", "SCS", "PSP"], {"P": "mist_planks", "S": "minecraft:stick", "C": "airship_canvas"})
     shaped("brass_instrument", "brass_instrument", 2, [" G ", "BRB", " D "], {"G": "minecraft:glass_pane", "B": "#c:plates/brass", "R": "minecraft:redstone", "D": "dusk_planks"})
-    shaped("castaway_workbench", "castaway_workbench", 1, ["PPI", "DTD", "D D"], {"P": "mist_planks", "D": "dusk_planks", "I": "minecraft:iron_ingot", "T": "minecraft:crafting_table"})
+    shaped("castaway_workbench", "castaway_workbench", 1, ["PPP", "PPP", "S S"], {"P": "#minecraft:planks", "S": "#c:rods/wooden"})
     merge_tag(mc / "block/mineable/axe.json", ids(["castaway_bench"])); merge_tag(mc / "block/mineable/pickaxe.json", ids(["castaway_scale"]))
     shaped("castaway_scale", "castaway_scale", 1, ["BSB", "RBR", " D "], {"B": "#c:plates/brass", "S": "minecraft:stick", "R": "rigging_rope", "D": "dusk_planks"})
     shaped("drying_herbs", "drying_herbs", 3, ["R", "G", "G"], {"R": "rigging_rope", "G": "rift_short_grass"})
@@ -887,7 +887,7 @@ def data():
     merge_tag(mc / "block/mineable/axe.json", ids([*SIGNS, "potters_wheel", "quay_winch", "arrivals_board"])); merge_tag(mc / "block/mineable/pickaxe.json", ids(["castaway_anvil", "castaway_grindstone"]))
     for name, sample in zip(SIGNS, ("minecraft:iron_ingot", "minecraft:stick", "airship_canvas", "castaway_lamp", "minecraft:clay_ball", "minecraft:leather")):
         shaped(name, name, 1, ["R R", "PXP", "PPP"], {"R": "rigging_rope", "P": "dusk_planks", "X": sample})
-    shaped("castaway_anvil", "castaway_anvil", 1, ["III", " P ", "DDD"], {"I": "minecraft:iron_ingot", "P": "engine_pipe", "D": "dusk_planks"})
+    shaped("castaway_anvil", "castaway_anvil", 1, ["III", "SIS", "PPP"], {"I": "minecraft:iron_ingot", "S": "#minecraft:stone_crafting_materials", "P": "#minecraft:planks"})
     shaped("castaway_grindstone", "castaway_grindstone", 1, ["SRS", "RBR", "D D"], {"S": "minecraft:stick", "R": "cobbled_riftstone", "B": "#c:plates/brass", "D": "dusk_planks"})
     shaped("potters_wheel", "potters_wheel", 1, [" C ", "PPP", "SIS"], {"C": "minecraft:clay_ball", "P": "mist_planks", "S": "minecraft:stick", "I": "minecraft:iron_ingot"})
     shaped("quay_winch", "quay_winch", 1, ["DBD", "RRR", "DBD"], {"D": "dusk_planks", "B": "#c:ingots/brass", "R": "rigging_rope"})

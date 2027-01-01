@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, TEX, b, bs, ids, item, merge_tag, model, table, write  # noqa: E402
 from make_deco import I  # noqa: E402
+from bench import FORGE, bench  # noqa: E402
 from make_dungeons import framed  # noqa: E402
 from make_ranged import RAISED, SHIELD  # noqa: E402
 
@@ -279,9 +280,7 @@ def items():
     write(models / f"{s}_blocking.json", {"parent": f"{NS}:item/{s}", "display": RAISED})
     merge_tag(RES / "data/minecraft/tags/item/enchantable/durability.json", ids([s]))
     merge_tag(RES / "data/c/tags/item/tools/shield.json", ids([s]))
-    write(DATA / f"recipe/crafting/items/{s}.json", {
-        "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["PAP", " P ", " A "],
-        "key": {"P": I("carapace_plate"), "A": I("rift_alloy_ingot")}, "result": {"id": f"{NS}:{s}", "count": 1}})
+    bench(FORGE, "armor", s, s, 1, {"carapace_plate": 3, "rift_alloy_ingot": 2})
     for egg in ("reef_hermit", "deep_hermit", "moss_crab", "spitting_jar", "spear_fish", "rolling_urchin"):
         write(models / f"{egg}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
 

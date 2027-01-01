@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:rigging_rope",
+      "count": 2
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 5
+    },
+    {
+      "item": "therift:castaway_lamp",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:lampmaker_sign",
+    "count": 1
+  }
+}

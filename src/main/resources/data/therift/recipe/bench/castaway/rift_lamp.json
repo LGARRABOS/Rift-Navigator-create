@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 3
+    },
+    {
+      "item": "therift:rift_dust",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:rift_lamp",
+    "count": 1
+  }
+}

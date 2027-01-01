@@ -1,0 +1,23 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:mist_planks",
+      "count": 3
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 5
+    },
+    {
+      "tag": "c:plates/brass",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:castaway_counter",
+    "count": 2
+  }
+}

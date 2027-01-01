@@ -1,0 +1,27 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    },
+    {
+      "item": "therift:cobbled_riftstone",
+      "count": 3
+    },
+    {
+      "tag": "c:plates/brass",
+      "count": 1
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:castaway_grindstone",
+    "count": 1
+  }
+}

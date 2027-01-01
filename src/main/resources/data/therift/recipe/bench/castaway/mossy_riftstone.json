@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "item": "therift:riftstone",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_moss_block",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:mossy_riftstone",
+    "count": 1
+  }
+}

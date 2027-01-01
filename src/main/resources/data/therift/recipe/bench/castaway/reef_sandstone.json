@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "item": "therift:reef_sand",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "therift:reef_sandstone",
+    "count": 1
+  }
+}

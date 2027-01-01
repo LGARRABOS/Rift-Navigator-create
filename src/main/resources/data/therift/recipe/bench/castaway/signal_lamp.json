@@ -1,0 +1,27 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "tag": "c:plates/brass",
+      "count": 4
+    },
+    {
+      "item": "therift:amber_crystal_block",
+      "count": 1
+    },
+    {
+      "item": "therift:castaway_lamp",
+      "count": 1
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:signal_lamp",
+    "count": 1
+  }
+}

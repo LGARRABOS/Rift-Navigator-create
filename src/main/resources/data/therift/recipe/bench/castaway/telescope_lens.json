@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "blocks",
+  "ingredients": [
+    {
+      "item": "minecraft:glass",
+      "count": 1
+    },
+    {
+      "item": "therift:telescope_tube",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:telescope_lens",
+    "count": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "wood",
+  "ingredients": [
+    {
+      "tag": "therift:petrified_logs",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:crystal_planks",
+    "count": 4
+  }
+}

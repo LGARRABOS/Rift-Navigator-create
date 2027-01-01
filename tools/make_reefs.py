@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_terrain import ASSETS, DATA, NS, RES, TEX, b, ids, item, merge_tag, model, bs, table, write  # noqa: E402
+from bench import CASTAWAY, bench  # noqa: E402
 
 SRC = Path(__file__).resolve().parent.parent / 'blockbench/biomes/proposition_recifs/textures'
 NAMES = {
@@ -71,9 +72,7 @@ def main():
     # natural ground of the reefs, which the seas reshape and on which corals and pools grow
     write(DATA / 'tags/block/reef_ground.json', {'replace': False, 'values': ids([
         'riftstone', 'mossy_riftstone', 'abyss_stone', 'rift_dirt', 'golden_moss_block', 'reef_sand', 'shell_gravel', 'reef_sandstone'])})
-    write(DATA / 'recipe/crafting/biome/reef_sandstone.json', {
-        'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['XX', 'XX'],
-        'key': {'X': {'item': f'{NS}:reef_sand'}}, 'result': {'id': f'{NS}:reef_sandstone', 'count': 1}})
+    bench(CASTAWAY, 'blocks', 'reef_sandstone', 'reef_sandstone', 1, {'reef_sand': 4})
     for lang in ('en_us', 'fr_fr'):
         path = ASSETS / f'lang/{lang}.json'
         data = json.loads(path.read_text(encoding='utf-8'))

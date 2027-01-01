@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "wood",
+  "ingredients": [
+    {
+      "item": "minecraft:stick",
+      "count": 4
+    },
+    {
+      "item": "therift:mist_planks",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:mist_fence_gate",
+    "count": 1
+  }
+}

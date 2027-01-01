@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "forge",
+  "tab": "materials",
+  "ingredients": [
+    {
+      "tag": "c:nuggets/rift_alloy",
+      "count": 9
+    }
+  ],
+  "result": {
+    "id": "therift:rift_alloy_ingot",
+    "count": 1
+  }
+}

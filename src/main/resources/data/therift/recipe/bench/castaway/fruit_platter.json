@@ -1,0 +1,27 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "supplies",
+  "ingredients": [
+    {
+      "item": "therift:rift_berries",
+      "count": 2
+    },
+    {
+      "item": "therift:lantern_berry",
+      "count": 1
+    },
+    {
+      "item": "therift:mist_bulb",
+      "count": 1
+    },
+    {
+      "item": "minecraft:bowl",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:fruit_platter",
+    "count": 1
+  }
+}

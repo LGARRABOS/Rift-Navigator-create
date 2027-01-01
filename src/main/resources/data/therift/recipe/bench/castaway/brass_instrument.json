@@ -1,0 +1,27 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_pane",
+      "count": 1
+    },
+    {
+      "tag": "c:plates/brass",
+      "count": 2
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 1
+    },
+    {
+      "item": "therift:dusk_planks",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:brass_instrument",
+    "count": 2
+  }
+}

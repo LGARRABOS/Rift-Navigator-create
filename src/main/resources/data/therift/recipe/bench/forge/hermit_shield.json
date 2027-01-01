@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "forge",
+  "tab": "armor",
+  "ingredients": [
+    {
+      "item": "therift:carapace_plate",
+      "count": 3
+    },
+    {
+      "item": "therift:rift_alloy_ingot",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:hermit_shield",
+    "count": 1
+  }
+}

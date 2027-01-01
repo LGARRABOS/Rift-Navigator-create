@@ -1,0 +1,19 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "furniture",
+  "ingredients": [
+    {
+      "item": "therift:rigging_rope",
+      "count": 1
+    },
+    {
+      "item": "therift:rift_short_grass",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "therift:drying_herbs",
+    "count": 3
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "therift:bench",
+  "bench": "castaway",
+  "tab": "canvas",
+  "ingredients": [
+    {
+      "item": "therift:teal_airship_canvas",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "therift:hung_laundry_teal",
+    "count": 4
+  }
+}
