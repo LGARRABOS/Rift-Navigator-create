@@ -4,6 +4,10 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
 
 ## Unreleased
 
+- Charging a jump now depends on the distance as well as the size of the ship, and goes as fast as your ship supplies rotation: the generator takes all the spare capacity of the network, flywheels
+  included (16,384 SU at least, 10 seconds at least). Short jumps charge up to four times faster, very long ones ask for up to three times more energy. New options `shortJump`, `longJump` and
+  `minSeconds` under `charge` in `config/therift-server.toml`. Server and players need the same jar.
+- The arrival rift only opens when the ship arrives, no longer during the charge: on a very short jump, it cracked the sky inside your own ship.
 - Dungeons can reset by themselves: set `dungeons.resetHours` in `config/therift-dimension-server.toml` (0, the default, means never). That many hours after the first boss of a
   dungeon is beaten, its walls, chests, puzzles, creatures and both bosses come back, as soon as no player is in or near it. Anything players placed or left inside is lost; they keep
   their biomes, advancements, gear and freed captives. Only the time the world is running counts, and no restart is needed. `/rift dungeons` lists the beaten dungeons and the time left,

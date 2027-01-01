@@ -577,7 +577,7 @@ public final class JumpService {
                 return false;
             }
         }
-        final double energy = JumpCost.energy(plan.blocks());
+        final double energy = JumpCost.energy(plan.distance(), plan.blocks());
         if (energy <= 0) {
             final Outcome outcome = jump(server, console, anchorId);
             feedback.accept(outcome.message());
@@ -586,14 +586,12 @@ public final class JumpService {
         plan.generator().startCharge(anchorId, energy, player);
         keepArrivalLoaded(server, anchorId, plan.ship().boundingBox());
         keepDepartureLoaded(plan.ship());
-        ArrivalAlert.pulse(server, plan.generator(), console.shipName(), emitterDirection(inspect(plan.ship())));
-        chargeEffects(server, inspect(plan.ship()), plan.generator(), true);
+        // Countdown and alerts start a second later (checkCharge), once the flywheels have joined the network.
         plan.from().playSound(null, BlockPos.containing(plan.shipPos()), fr.luc.therift.navigation.content.RiftSounds.GENERATOR_CHARGE_START.get(),
                 SoundSource.BLOCKS, 1.5f, 1.0f);
         TheRift.LOGGER.info("Charge du vaisseau {} vers l'ancre {} : {} kSU.s", console.shipCode(),
                 plan.anchor().code, kilo(energy));
-        feedback.accept(Component.translatable("message.therift.charge.started", plan.anchor().name,
-                kilo(energy), (int) JumpCost.chargeStress(), (int) Math.ceil(energy / JumpCost.chargeStress()))
+        feedback.accept(Component.translatable("message.therift.charge.started", plan.anchor().name, kilo(energy))
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         return true;
     }
@@ -623,10 +621,10 @@ public final class JumpService {
             abortCharge(generator, check.failure());
             return;
         }
-        ArrivalAlert.pulse(server, generator, state.console().shipName(), emitterDirection(state));
+        ArrivalAlert.pulse(server, generator, state.ship(), state.console().shipName());
         keepArrivalLoaded(server, generator.chargeTarget(), state.ship() == null ? null : state.ship().boundingBox());
         keepDepartureLoaded(state.ship());
-        chargeEffects(server, state, generator, false);
+        chargeEffects(server, state, generator, generator.isFirstSecond());
     }
 
     /** While charging: flash of the emitter and countdown for the crew. */
@@ -644,16 +642,17 @@ public final class JumpService {
         if (state.ship() == null || !(generator.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        final int remaining = (int) Math.ceil(
-                (generator.chargeRequired() - generator.chargeStored()) / JumpCost.chargeStress());
-        final Component message = generator.getSpeed() != 0
+        final boolean turning = generator.getSpeed() != 0 && generator.chargeDraw() > 0;
+        final int remaining = turning ? (int) Math.ceil(
+                (generator.chargeRequired() - generator.chargeStored()) / generator.chargeDraw()) : 0;
+        final Component message = turning
                 ? Component.translatable("message.therift.rift.countdown", remaining)
                 : Component.translatable("message.therift.rift.countdown_paused");
         // Same presentation as the arrival alert: line in the middle of the screen at the start and for the last 5
         // seconds, action bar the rest of the time.
-        final boolean banner = first || (generator.getSpeed() != 0 && remaining >= 1 && remaining <= 5);
+        final boolean banner = first || (turning && remaining >= 1 && remaining <= 5);
         // Standing passengers: they will die going through the rift. Alarm and instruction for the last 10 seconds.
-        final boolean alarm = generator.getSpeed() != 0 && remaining >= 1 && remaining <= 10;
+        final boolean alarm = turning && remaining >= 1 && remaining <= 10;
         final java.util.List<ServerSubLevel> group = fr.luc.therift.navigation.warp.ShipGroup.carried(state.ship());
         for (ServerPlayer player : Passage.around(level, group)) {
             if (fr.luc.therift.navigation.rift.RiftPassengers.atRisk(player, state.emitterTier(), group)) {

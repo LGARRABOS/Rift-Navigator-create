@@ -1,13 +1,13 @@
 package fr.luc.therift.navigation.jump;
 
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import fr.luc.therift.navigation.RiftConfig;
 import fr.luc.therift.navigation.anchor.AnchorRecord;
 import fr.luc.therift.navigation.anchor.AnchorRegistry;
 import fr.luc.therift.navigation.anchor.AnchorRules;
 import fr.luc.therift.navigation.anchor.AnchorScan;
-import fr.luc.therift.navigation.content.RiftContent;
 import fr.luc.therift.navigation.content.RiftGeneratorBlockEntity;
-import fr.luc.therift.navigation.rift.RiftEntity;
+import fr.luc.therift.navigation.warp.ShipGroup;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -17,13 +17,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -32,13 +32,14 @@ import java.util.UUID;
  * Arrival alert: as long as a ship is charging a jump to an anchor (then as long as its departure rift is open), the
  * anchor warns the surroundings. Called once a second.
  * <ul>
- * <li>a rift crack already appears at the arrival point and lengthens with the charge;</li>
- * <li>a column of light in the colour of the rift rises from the anchor to it, with a ring marking the arrival zone
+ * <li>a column of light in the colour of the rift rises from the anchor to the arrival point, with a ring marking the arrival zone
  * (particles visible from afar);</li>
  * <li>siren and bell audible 96 blocks away, higher and higher in pitch;</li>
  * <li>title on the screen for players less than 96 blocks away (at the first alert, then countdown of the last 5
  * seconds), permanent message above the hotbar.</li>
  * </ul>
+ * No rift opens there before the ship arrives (asked by Luc, 1 January 2027). Very short jump, the ship already being at
+ * the arrival point: no column nor ring either, they would go through it.
  */
 public final class ArrivalAlert {
 
@@ -51,8 +52,6 @@ public final class ArrivalAlert {
     private static final Map<String, Alert> ALERTS = new HashMap<>();
 
     private static final class Alert {
-        @Nullable
-        RiftEntity preview;
         final Set<UUID> warned = new HashSet<>();
         int lastPulse;
         int lastTitle = Integer.MAX_VALUE;
@@ -68,37 +67,35 @@ public final class ArrivalAlert {
     }
 
     /** While charging. */
-    public static void pulse(MinecraftServer server, RiftGeneratorBlockEntity generator, String shipName, Vec3 direction) {
+    public static void pulse(MinecraftServer server, RiftGeneratorBlockEntity generator, @Nullable ServerSubLevel ship,
+                             String shipName) {
         if (generator.chargeTarget() == null) {
             return;
         }
         final double progress = generator.chargeRequired() <= 0 ? 0
                 : Math.min(1.0, generator.chargeStored() / generator.chargeRequired());
-        final int eta = generator.getSpeed() != 0
-                ? (int) Math.ceil((generator.chargeRequired() - generator.chargeStored()) / JumpCost.chargeStress())
+        final int eta = generator.getSpeed() != 0 && generator.chargeDraw() > 0
+                ? (int) Math.ceil((generator.chargeRequired() - generator.chargeStored()) / generator.chargeDraw())
                 : -1;
-        warn(server, generator.chargeTarget(), key(generator), shipName, progress, eta, direction);
+        warn(server, generator.chargeTarget(), key(generator), ship, shipName, progress, eta);
     }
 
     /** Departure rift open: the ship may arrive at any moment. */
     public static void imminent(MinecraftServer server, UUID anchorId, RiftGeneratorBlockEntity generator,
-                                String shipName, Vec3 direction) {
-        warn(server, anchorId, key(generator), shipName, 1.0, -2, direction);
+                                ServerSubLevel ship, String shipName) {
+        warn(server, anchorId, key(generator), ship, shipName, 1.0, -2);
     }
 
-    /** End of the alert (jump gone, rift closed): the announcement crack closes. */
+    /** End of the alert (jump gone, rift closed). */
     public static void end(RiftGeneratorBlockEntity generator) {
-        final Alert alert = ALERTS.remove(key(generator));
-        if (alert != null && alert.preview != null) {
-            alert.preview.close();
-        }
+        ALERTS.remove(key(generator));
     }
 
     /**
      * @param eta seconds left, -1 if charging is paused, -2 if the departure rift is already open
      */
-    private static void warn(MinecraftServer server, UUID anchorId, String key, String shipName, double progress,
-                             int eta, Vec3 direction) {
+    private static void warn(MinecraftServer server, UUID anchorId, String key, @Nullable ServerSubLevel ship,
+                             String shipName, double progress, int eta) {
         forgetStale(server);
         final AnchorRecord record = AnchorRegistry.get(server).get(anchorId);
         if (record == null) {
@@ -123,7 +120,9 @@ public final class ArrivalAlert {
         final int height = Math.max(0, (int) Math.round(topY - pos.getY()));
         final int color = RiftConfig.riftColor(record.dimension);
         final int portal = AnchorScan.portalWidth(record.tier);
-        preview(level, alert, new Vec3(x, topY, z), direction, portal, color, progress);
+        final double reach = portal / 2.0;
+        final boolean onSite = ship != null && ship.getLevel() == level
+                && isOnSite(ship, new AABB(x - reach, pos.getY(), z - reach, x + reach, topY, z + reach));
 
         // Siren and bell: volume 6 = audible 96 blocks away.
         final float pitch = 0.75f + (float) progress * 0.5f;
@@ -138,19 +137,18 @@ public final class ArrivalAlert {
             if (player.distanceToSqr(x, player.getY(), z) > PARTICLE_RADIUS * PARTICLE_RADIUS) {
                 continue;
             }
-            for (int dy = 1; dy <= height; dy += 2) {
+            for (int dy = 1; !onSite && dy <= height; dy += 2) {
                 level.sendParticles(player, dust, true, x, pos.getY() + dy, z, 2, 0.12, 0.6, 0.12, 0.0);
                 if (dy % 6 == 1) {
                     level.sendParticles(player, ParticleTypes.END_ROD, true, x, pos.getY() + dy, z, 1, 0.1, 0.5, 0.1,
                             0.01);
                 }
             }
-            final double radius = portal / 2.0;
             final int points = Math.max(24, portal * 3);
             final double turn = server.getTickCount() * 0.02;
-            for (int i = 0; i < points; i++) {
+            for (int i = 0; !onSite && i < points; i++) {
                 final double a = turn + i * Math.PI * 2 / points;
-                level.sendParticles(player, dust, true, x + Math.cos(a) * radius, topY, z + Math.sin(a) * radius,
+                level.sendParticles(player, dust, true, x + Math.cos(a) * reach, topY, z + Math.sin(a) * reach,
                         1, 0.0, 0.0, 0.0, 0.0);
             }
             // Small ring on the ground around the anchor.
@@ -191,39 +189,19 @@ public final class ArrivalAlert {
         }
     }
 
-    /** Announcement crack at the arrival point, lengthening with the charge. */
-    private static void preview(ServerLevel level, Alert alert, Vec3 center, Vec3 direction, int portal, int color,
-                                double progress) {
-        if (alert.preview != null && (alert.preview.isRemoved() || alert.preview.level() != level)) {
-            alert.preview = null;
-        }
-        if (alert.preview == null) {
-            final RiftEntity rift = RiftContent.RIFT.get().create(level);
-            if (rift == null) {
-                return;
+    /** Would the column or the ring of the arrival zone go through the ship, or one it carries along? */
+    private static boolean isOnSite(ServerSubLevel ship, AABB zone) {
+        for (ServerSubLevel carried : ShipGroup.carried(ship)) {
+            if (carried.boundingBox().toMojang().intersects(zone)) {
+                return true;
             }
-            final float height = Math.min(32f, portal * 1.2f);
-            rift.setup(center, direction, portal, height, color);
-            rift.setPreview((float) progress);
-            level.addFreshEntity(rift);
-            alert.preview = rift;
-        } else {
-            alert.preview.setPreview((float) progress);
         }
+        return false;
     }
 
     private static void forgetStale(MinecraftServer server) {
         final int now = server.getTickCount();
-        final Iterator<Alert> it = ALERTS.values().iterator();
-        while (it.hasNext()) {
-            final Alert alert = it.next();
-            if (now - alert.lastPulse > STALE_TICKS) {
-                if (alert.preview != null) {
-                    alert.preview.close();
-                }
-                it.remove();
-            }
-        }
+        ALERTS.values().removeIf(alert -> now - alert.lastPulse > STALE_TICKS);
     }
 
     /** Server stop. */

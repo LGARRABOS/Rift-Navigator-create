@@ -156,10 +156,17 @@ SECTIONS = {
                       "Amarrage à l'arrivée", "Multiplie le prix d'un saut vers une ancre connecteur.", "times"),
     }),
     "charge": ("Charging the generator", "Charge du générateur", {
-        "stress": ("Stress while charging", "", "Stress pendant la charge", "", "su"),
+        "stress": ("Least stress while charging", "The generator takes more if the network can supply it, and charges faster.",
+                   "Stress minimal pendant la charge", "Le générateur en prend plus si le réseau peut le fournir, et charge plus vite.", "su"),
         "energyBase": ("Base energy", "The higher, the longer the charge.", "Énergie de base", "Plus c'est haut, plus la charge est longue.", "ksu"),
         "energyShipDivisor": ("Ship size that doubles the energy", "The lower, the longer large ships charge.",
                               "Taille de vaisseau qui double l'énergie", "Plus c'est bas, plus les gros vaisseaux chargent longtemps.", "blocks"),
+        "shortJump": ("Share of a very short jump", "Part of the base energy asked by a jump of a few blocks.",
+                      "Part d'un saut très court", "Part de l'énergie de base demandée par un saut de quelques blocs.", "times"),
+        "longJump": ("Longest jumps, at most", "Multiplies the base energy. It grows with the distance.",
+                     "Sauts les plus longs, au plus", "Multiplie l'énergie de base. Elle augmente avec la distance.", "times"),
+        "minSeconds": ("Shortest charge", "Even with a lot of rotation: time to sit down.",
+                       "Charge la plus courte", "Même avec beaucoup de rotation : le temps de s'asseoir.", "s"),
     }),
     "rifts": ("Rifts of the ships", "Failles des vaisseaux", {
         "openSeconds": ("Opening time", "The ship must cross the rift before it closes.",

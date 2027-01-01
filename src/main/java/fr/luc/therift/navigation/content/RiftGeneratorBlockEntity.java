@@ -36,8 +36,8 @@ import java.util.UUID;
 /**
  * Rift generator: the "engine" of the jump. It carries the energy cells and the charging by rotation; navigation
  * (anchors, selection, jump) is on the navigation console of the same ship.
- * <p> It is a Create kinetic block: while charging, it imposes a fixed stress load on the network (16,384 SU by
- * default, whatever the speed) and accumulates the energy requested. When overstressed or without rotation, charging
+ * <p> It is a Create kinetic block: while charging, it takes the free capacity of the network ({@link
+ * JumpCost#draw}, 16,384 SU at least) and accumulates the energy requested: the more rotation, the shorter the charge. When overstressed or without rotation, charging
  * pauses. It emits a redstone signal while charging (to release the flywheels).
  */
 public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.minecraft.world.Clearable {
@@ -70,6 +70,8 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
     /** Energy requested and accumulated, in SU.s. */
     private double chargeRequired;
     private double chargeStored;
+    /** Stress load taken from the network at the moment, in SU. */
+    private double chargeDraw;
     private boolean stressDirty;
     private int chargeTicks;
 
@@ -94,6 +96,11 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         return chargeStored;
     }
 
+    /** Energy accumulated per second while the network turns, in SU. */
+    public double chargeDraw() {
+        return chargeDraw;
+    }
+
     /** Starts charging towards an anchor (the checks are done by JumpService). */
     public void startCharge(UUID anchor, double required, @Nullable UUID player) {
         charging = true;
@@ -102,7 +109,13 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         chargeRequired = required;
         chargeStored = 0;
         chargeTicks = 0;
+        chargeDraw = 0;
         onChargeStateChanged();
+    }
+
+    /** First periodic check of the charge: the crew is told. */
+    public boolean isFirstSecond() {
+        return chargeTicks <= 20;
     }
 
     /** Stops charging. The energy already drawn is lost; the cells have not been touched. */
@@ -142,8 +155,15 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
     @Override
     public float calculateStressApplied() {
         final float speed = Math.abs(getTheoreticalSpeed());
-        final float impact = charging && speed > 0 && level != null && !level.isClientSide
-                ? JumpCost.chargeStress() / speed : (level != null && level.isClientSide ? lastStressApplied : 0f);
+        if (level != null && level.isClientSide) {
+            return lastStressApplied;
+        }
+        float impact = 0f;
+        if (charging && speed > 0) {
+            // Free capacity of the network, without counting what the generator already takes.
+            chargeDraw = JumpCost.draw(chargeRequired, capacity - (stress - lastStressApplied * speed));
+            impact = (float) (chargeDraw / speed);
+        }
         lastStressApplied = impact;
         return impact;
     }
@@ -196,7 +216,8 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         if (level == null) {
             return;
         }
-        if (stressDirty) {
+        // Four times a second while charging: an engine or a flywheel may have joined or left the network.
+        if (stressDirty || charging && chargeTicks % 5 == 0) {
             stressDirty = false;
             if (hasNetwork()) {
                 getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
@@ -207,7 +228,7 @@ public class RiftGeneratorBlockEntity extends KineticBlockEntity implements net.
         }
         // getSpeed() is 0 when overstressed: charging is then paused.
         if (getSpeed() != 0) {
-            chargeStored = Math.min(chargeRequired, chargeStored + JumpCost.chargeStress() / 20.0);
+            chargeStored = Math.min(chargeRequired, chargeStored + chargeDraw / 20.0);
             setChanged();
         }
         chargeTicks++;

@@ -81,7 +81,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
 
     public ConsoleScreen(ConsoleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        this.view = new ConsoleViewPayload(menu.pos(), "...", "", "", 0, 0, 0, 0f, null, List.of(), "", "", List.of(), 0);
+        this.view = new ConsoleViewPayload(menu.pos(), "...", "", "", 0, 0, 0f, null, List.of(), "", "", List.of(), 0);
     }
 
     public BlockPos pos() {
@@ -193,7 +193,7 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
                 : Component.translatable("gui.therift.console.jump_to", target.name()));
         if (target != null) {
             jump.getToolTip().add(jump.active
-                    ? Component.translatable("gui.therift.console.jump_tooltip", view.energy(), target.cost())
+                    ? Component.translatable("gui.therift.console.jump_tooltip", target.energy(), target.cost())
                             .withStyle(ChatFormatting.GRAY)
                     : blockingReason(target).copy().withStyle(ChatFormatting.RED));
         }
@@ -889,8 +889,11 @@ public class ConsoleScreen extends AbstractSimiContainerScreen<ConsoleMenu> {
         final int y = topPos + FOOTER_Y;
         CreateStyle.small(graphics, font, Component.translatable("gui.therift.console.charge",
                 menu.cells(), view.shipBlocks()), x, y + 5, CreateStyle.TEXT_ON_LIGHT, 0.85f);
-        CreateStyle.small(graphics, font, Component.translatable("gui.therift.console.energy", view.energy()),
-                x, y + 15, 0xFF5A5A5A, 0.85f);
+        final ConsoleViewPayload.Entry target = selectedEntry();
+        if (target != null) {
+            CreateStyle.small(graphics, font, Component.translatable("gui.therift.console.energy", target.energy()),
+                    x, y + 15, 0xFF5A5A5A, 0.85f);
+        }
         // Docking state, to the left of the buttons.
         final boolean docked = !view.dockedTo().isEmpty();
         final Component dock = docked

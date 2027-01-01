@@ -30,7 +30,7 @@ import java.util.UUID;
  */
 public final class RiftNetwork {
 
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     /** Maximum distance between the player and the block they are operating. */
     private static final double MAX_REACH = 10.0;
 

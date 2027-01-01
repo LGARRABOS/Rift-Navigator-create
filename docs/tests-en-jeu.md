@@ -104,8 +104,8 @@ The ship now carries **two blocks**: the **navigation console** (known anchors, 
 jump button) and the **rift generator**, the engine (energy cells and rotation), which can be elsewhere on
 board. A jump is prepared in two stages: the generator **draws rotation**, then it empties the cells and opens the
 rift. The generator is a Create kinetic block: a shaft only enters through its **two gear faces** (it is
-placed along the line of sight, like a shaft; **Create's wrench** changes its axis, crouching it picks it up). During the charge it imposes **16,384 SU** on the network, whatever the
-speed, until it has accumulated `E = 128 × (1 + N/500)` kSU·s (about 9 s for a small ship). When overstressed or
+placed along the line of sight, like a shaft; **Create's wrench** changes its axis, crouching it picks it up). During the charge it takes the free capacity of the
+network, **16,384 SU** at least, until it has accumulated the energy of the jump, which depends on the size of the ship and on the distance (10 s at least). When overstressed or
 without rotation, the charge pauses. During the charge, it emits a redstone signal of strength 15.
 
 The **flywheel bearing** serves as a rotation battery. The **flywheel masses** are placed around it, in
@@ -156,14 +156,14 @@ at least two known anchors, one of them in another dimension if possible).
 **Arrival alert**
 
 7. Stand near the targeted anchor (`/tp`, less than 96 blocks) and start the charge from the console (or
-   `/rift charge @n <code>`). Expected: at the arrival point, a crack in the colour of the rift appears and
-   lengthens with the charge; a luminous column (coloured dust and sparks) rises from the anchor up to it,
+   `/rift charge @n <code>`). Expected: no rift at the arrival point before the ship arrives;
+   a luminous column (coloured dust and sparks) rises from the anchor up to it (not if the ship is already there),
    with a ring turning around the arrival area and a small ring on the ground, visible from afar; siren and
    bell higher and higher in pitch; line in the middle of the screen "⚠ Incoming ship …" at the first alert,
    then for the last 5 seconds; message "Ship … arriving in N s" above the hotbar.
    Departure rift open: line "may emerge at any moment". On board the leaving ship, same presentation:
    line in the middle of the screen at the start of the charge, for the last 5 seconds, when the rift becomes
-   crossable and after the successful jump; action bar the rest of the time. No more large full-screen title. At the jump, the crack closes and the arrival rift opens in its place.
+   crossable and after the successful jump; action bar the rest of the time. No more large full-screen title. The arrival rift only opens at the jump.
    Cut the rotation: the message changes to "paused".
 
 **Radar of the console**
@@ -236,8 +236,7 @@ of milestone 1 is redone with this option).
 7. End: place an anchor less than 1,000 blocks from the centre of the End, dragon alive: on the radar, the anchor is
    red, "the Ender Dragon guards this anchor", jump refused. Once the dragon is killed, it becomes
    reachable again. Adjustable radius (`endDragonRadius` in the section `jumps`, 0 = never).
-8. Distant anchor in chunks never visited: the charge loads them from its very start (the announcing crack
-   appears), the ship arrives without a hitch.
+8. Distant anchor in chunks never visited: the charge loads them from its very start, the ship arrives without a hitch.
 9. Snapshots: during a jump, `world/therift/snapshots/` receives a file `<ship>.nbt`, deleted as soon
    as the jump succeeds. `/rift snapshot list`: nothing pending. If the server stops in the middle of a jump, the log
    reports it at startup; `/rift snapshot restore <id>` recreates the ship if it has disappeared (otherwise it does

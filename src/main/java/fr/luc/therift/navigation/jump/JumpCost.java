@@ -8,7 +8,8 @@ import fr.luc.therift.navigation.RiftConfig;
  * <li>Cells (distance): {@code C = min(96, (4 + D' / 250) x (1 + N / 1000) x k_dim)} charge units (CU), D' billed
  * distance ({@link #billedDistance}), N blocks of the ship, k_dim = 1.5 between two dimensions. The cap is a generator
  * full of plain cells (asked by Luc, 23 December 2026).</li>
- * <li>Rotation (charge): {@code E = 128 x (1 + N / 500)} kSU.s, drawn at 16,384 SU.</li>
+ * <li>Rotation (charge): {@code E = 128 x (1 + N / 500) x min(3, 0.25 + 0.75 x D' / 2,000)} kSU.s, drawn as fast as the
+ * network can supply it (asked by Luc, 1 January 2027), at least 16,384 SU and at least 10 s.</li>
  * </ul>
  */
 public final class JumpCost {
@@ -44,13 +45,20 @@ public final class JumpCost {
         return distance <= full ? distance : full * (2.0 * Math.sqrt(distance / full) - 1.0);
     }
 
-    /** Rotation energy to accumulate before opening the rift, in SU.s. */
-    public static double energy(int shipBlocks) {
-        return RiftConfig.ENERGY_BASE.get() * 1000.0 * (1.0 + shipBlocks / RiftConfig.ENERGY_SHIP_DIVISOR.get());
+    /** Rotation energy to accumulate before opening the rift, in SU.s: size of the ship and distance. */
+    public static double energy(int distance, int shipBlocks) {
+        final double start = RiftConfig.ENERGY_SHORT_JUMP.get();
+        final double factor = Math.min(RiftConfig.ENERGY_LONG_JUMP.get(),
+                start + (1.0 - start) * billedDistance(distance) / RiftConfig.COST_FULL_PRICE_DISTANCE.get());
+        return RiftConfig.ENERGY_BASE.get() * 1000.0 * (1.0 + shipBlocks / RiftConfig.ENERGY_SHIP_DIVISOR.get()) * factor;
     }
 
-    /** Stress load of the generator while charging, in SU. */
-    public static float chargeStress() {
-        return RiftConfig.CHARGE_STRESS.get();
+    /**
+     * Stress load of the charging generator, in SU: what the network can spare, never less than {@code charge.stress}
+     * (a weaker network is overstressed and the charge pauses), nor more than what the shortest charge needs.
+     * @param spare free capacity of the network without the generator, in SU
+     */
+    public static double draw(double required, double spare) {
+        return Math.min(required / RiftConfig.CHARGE_MIN_SECONDS.get(), Math.max(RiftConfig.CHARGE_STRESS.get(), spare * 0.95));
     }
 }

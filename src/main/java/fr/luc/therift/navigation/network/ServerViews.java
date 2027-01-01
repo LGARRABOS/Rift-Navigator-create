@@ -58,7 +58,7 @@ public final class ServerViews {
             final AnchorRecord anchor = registry.get(id);
             if (anchor == null) {
                 entries.add(new ConsoleViewPayload.Entry(id, "?", "-", 0, "", 0, 0, 0,
-                        "status.therift.anchor_missing", false, 0, 0));
+                        "status.therift.anchor_missing", false, 0, 0, 0));
                 continue;
             }
             final int distance = JumpService.distance(server, from, shipPos, anchor);
@@ -75,7 +75,8 @@ public final class ServerViews {
                     anchor.dimension.location().toString(), distance, anchor.baseY() + Math.max(height, 0),
                     JumpService.billed(ship, cost), problem == null ? "" : problem, anchor.dimension == from.dimension(),
                     (int) Math.round(anchor.pos.getX() + 0.5 - shipPos.x),
-                    (int) Math.round(anchor.pos.getZ() + 0.5 - shipPos.z)));
+                    (int) Math.round(anchor.pos.getZ() + 0.5 - shipPos.z),
+                    (int) Math.ceil(JumpCost.energy(distance, ship.blocks()) / 1000.0)));
         }
         // Reachable ones first, then by distance.
         entries.sort(Comparator.comparing((ConsoleViewPayload.Entry e) -> !e.available())
@@ -103,7 +104,7 @@ public final class ServerViews {
         PacketDistributor.sendToPlayer(player, new ConsoleViewPayload(console.getBlockPos(),
                 console.shipName(), console.shipCode(), shipProblem == null ? "" : shipProblem,
                 JumpService.cooldownSeconds(server, console), ship.blocks(),
-                (int) Math.ceil(JumpCost.energy(ship.blocks()) / 1000.0), heading(console, ship), console.selected(),
+                heading(console, ship), console.selected(),
                 entries, dockedTo, motherName, fleet, fr.luc.therift.navigation.wreck.Shipwreck.instability(server)));
     }
 

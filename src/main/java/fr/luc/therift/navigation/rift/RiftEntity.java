@@ -47,7 +47,6 @@ public class RiftEntity extends Entity implements RiftView {
     /** Tick when closing starts, or -1 as long as it is open. */
     private static final EntityDataAccessor<Integer> CLOSING_AT = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
     /** Announcement crack (arrival alert): progress of the charge, or -1 for a real rift. */
-    private static final EntityDataAccessor<Float> PREVIEW = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.FLOAT);
     /** Length of the opening, in ticks. */
     private static final EntityDataAccessor<Integer> OPEN_ANIM = SynchedEntityData.defineId(RiftEntity.class, EntityDataSerializers.INT);
 
@@ -68,10 +67,6 @@ public class RiftEntity extends Entity implements RiftView {
     private UUID anchorId;
     private int openTicks = ARRIVAL_TICKS - ANIM_TICKS;
     private boolean crossed;
-    /** Server side: last refresh of an announcement crack. */
-    private int lastPreview;
-    /** Client side: displayed progress of the announcement crack, smoothed. */
-    private float shownPreview;
 
     public RiftEntity(EntityType<? extends RiftEntity> type, Level level) {
         super(type, level);
@@ -87,16 +82,6 @@ public class RiftEntity extends Entity implements RiftView {
         entityData.set(WIDTH, width);
         entityData.set(HEIGHT, height);
         entityData.set(COLOR, color);
-    }
-
-    /** Announcement crack of the arrival alert; closes by itself without news for 2.5 s. */
-    public void setPreview(float progress) {
-        entityData.set(PREVIEW, Math.max(0f, Math.min(1f, progress)));
-        lastPreview = tickCount;
-    }
-
-    public boolean isPreview() {
-        return entityData.get(PREVIEW) >= 0;
     }
 
     private int hold;
@@ -154,7 +139,6 @@ public class RiftEntity extends Entity implements RiftView {
         builder.define(NORMAL, new Vector3f(0, 0, 1));
         builder.define(CLOSING_AT, -1);
         builder.define(OPEN_ANIM, ANIM_TICKS);
-        builder.define(PREVIEW, -1f);
         builder.define(DRIFT_TO, new Vector3f());
         builder.define(DRIFT_SPEED, 0f);
     }
@@ -194,9 +178,7 @@ public class RiftEntity extends Entity implements RiftView {
     public float openness(float partialTick) {
         final float age = tickCount + partialTick;
         final int closingAt = entityData.get(CLOSING_AT);
-        float open = isPreview()
-                ? CRACK_END * (0.15f + 0.85f * shownPreview) * Math.min(1f, age / ANIM_TICKS)
-                : Math.min(1f, age / entityData.get(OPEN_ANIM));
+        float open = Math.min(1f, age / entityData.get(OPEN_ANIM));
         if (closingAt >= 0) {
             open = Math.min(open, Math.max(0f, 1f - (age - closingAt) / ANIM_TICKS));
         }
@@ -206,7 +188,7 @@ public class RiftEntity extends Entity implements RiftView {
     @Override
     public float closing(float partialTick) {
         final int closingAt = entityData.get(CLOSING_AT);
-        return isPreview() || closingAt < entityData.get(OPEN_ANIM) ? 0f
+        return closingAt < entityData.get(OPEN_ANIM) ? 0f
                 : Math.max(0f, Math.min(1f, (tickCount + partialTick - closingAt) / ANIM_TICKS));
     }
 
@@ -246,7 +228,7 @@ public class RiftEntity extends Entity implements RiftView {
             if (!level().isClientSide) {
                 level().playSound(null, getX(), getY(), getZ(),
                         fr.luc.therift.navigation.content.RiftSounds.RIFT_CLOSE.get(),
-                        net.minecraft.sounds.SoundSource.BLOCKS, isPreview() ? 1.5f : 3.0f, 1.0f);
+                        net.minecraft.sounds.SoundSource.BLOCKS, 3.0f, 1.0f);
             }
         }
         if (shipId != null && DEPARTURES.get(shipId) == this) {
@@ -279,10 +261,7 @@ public class RiftEntity extends Entity implements RiftView {
         super.tick();
         applyDrift();
         if (level().isClientSide) {
-            if (isPreview()) {
-                shownPreview += (entityData.get(PREVIEW) - shownPreview) * 0.08f;
-            }
-            if (!isPreview() && !isClosing()) {
+            if (!isClosing()) {
                 // The open rift rumbles: nobody approaches it by mistake. Range: 16 x volume blocks.
                 fr.luc.therift.navigation.client.ClientHooks.loop(this,
                         fr.luc.therift.navigation.content.RiftSounds.RIFT_AMBIENT.get(), position(), 3.0f, 1.0f);
@@ -293,12 +272,6 @@ public class RiftEntity extends Entity implements RiftView {
         if (closingAt >= 0) {
             if (tickCount - closingAt >= ANIM_TICKS) {
                 discard();
-            }
-            return;
-        }
-        if (isPreview()) {
-            if (tickCount - lastPreview > 50) {
-                close();
             }
             return;
         }

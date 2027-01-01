@@ -16,12 +16,11 @@ import java.util.UUID;
  * @param shipProblem translation key of the ship's problem (not on a ship, no emitter...), or empty
  * @param cooldown    seconds of cooldown left
  * @param shipBlocks  number of blocks of the ship (part of the cost)
- * @param energy      rotation energy to accumulate before a jump, in kSU.s
  * @param instability vague state of the rift: 0 calm, 1 unstable, 2 very unstable (shipwreck risk)
  * @param heading     heading of the ship in degrees (0 = north, clockwise), for the radar
  */
 public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode, String shipProblem,
-                                   int cooldown, int shipBlocks, int energy, float heading, @Nullable UUID selected,
+                                   int cooldown, int shipBlocks, float heading, @Nullable UUID selected,
                                    List<Entry> anchors, String dockedTo, String motherName, List<Member> fleet, int instability)
         implements CustomPacketPayload {
 
@@ -40,9 +39,10 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
      * @param local  anchor in the ship's dimension: {@code dx} and {@code dz} place it on the radar
      * @param dx     difference in X between the ship and the anchor, in blocks
      * @param dz     difference in Z between the ship and the anchor, in blocks
+     * @param energy rotation energy to accumulate before this jump, in kSU.s
      */
     public record Entry(UUID id, String name, String code, int tier, String dimension, int distance, int arrivalY,
-                        int cost, String status, boolean local, int dx, int dz) {
+                        int cost, String status, boolean local, int dx, int dz, int energy) {
         public boolean available() {
             return status.isEmpty();
         }
@@ -59,7 +59,6 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
         buf.writeUtf(shipProblem);
         buf.writeVarInt(cooldown);
         buf.writeVarInt(shipBlocks);
-        buf.writeVarInt(energy);
         buf.writeFloat(heading);
         buf.writeBoolean(selected != null);
         if (selected != null) {
@@ -79,6 +78,7 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
             buf.writeBoolean(e.local());
             buf.writeInt(e.dx());
             buf.writeInt(e.dz());
+            buf.writeVarInt(e.energy());
         }
         buf.writeUtf(dockedTo);
         buf.writeUtf(motherName);
@@ -101,7 +101,6 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
         final String shipProblem = buf.readUtf();
         final int cooldown = buf.readVarInt();
         final int shipBlocks = buf.readVarInt();
-        final int energy = buf.readVarInt();
         final float heading = buf.readFloat();
         final UUID selected = buf.readBoolean() ? buf.readUUID() : null;
         final int count = Math.min(buf.readVarInt(), 1024);
@@ -109,7 +108,7 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
         for (int i = 0; i < count; i++) {
             anchors.add(new Entry(buf.readUUID(), buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readUtf(),
                     buf.readVarInt(), buf.readInt(), buf.readVarInt(), buf.readUtf(), buf.readBoolean(), buf.readInt(),
-                    buf.readInt()));
+                    buf.readInt(), buf.readVarInt()));
         }
         final String dockedTo = buf.readUtf();
         final String motherName = buf.readUtf();
@@ -119,7 +118,7 @@ public record ConsoleViewPayload(BlockPos pos, String shipName, String shipCode,
             fleet.add(new Member(buf.readUUID(), buf.readUtf(), buf.readBoolean(), buf.readUtf(), buf.readUtf(),
                     buf.readVarInt()));
         }
-        return new ConsoleViewPayload(pos, shipName, shipCode, shipProblem, cooldown, shipBlocks, energy, heading,
+        return new ConsoleViewPayload(pos, shipName, shipCode, shipProblem, cooldown, shipBlocks, heading,
                 selected, anchors, dockedTo, motherName, fleet, buf.readVarInt());
     }
 

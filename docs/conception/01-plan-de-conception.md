@@ -182,11 +182,13 @@ The generator has 12 cell slots, that is 96 CU in plain cells and 384 CU in rein
 
 ### Rotation: the price of the charge
 
-During the charge, the generator imposes a fixed and very high stress: **16,384 SU**. It stops when it has accumulated the required energy, in kSU·s (thousands of SU for one second).
+The energy depends on the size of the ship and on the distance, and the charge goes as fast as the ship supplies rotation (Luc's decision, 1 January 2027). The generator takes the free capacity of the network, **16,384 SU** at least, until it has accumulated the required energy, in kSU·s (thousands of SU for one second). A charge never lasts less than 10 seconds: time to sit down.
 
 ```math
-E = 128 \times \left(1 + \frac{N}{500}\right)
+E = 128 \times \left(1 + \frac{N}{500}\right) \times \min\left(3;\ 0.25 + 0.75 \times \frac{D'}{2000}\right)
 ```
+
+D' is the billed distance of the cells: the real one up to 2,000 blocks, then it grows more and more slowly.
 
 If the network does not supply 16,384 SU, it becomes overstressed like any Create network, and the charge pauses. Few networks hold this level continuously: that is the role of the flywheels.
 
@@ -198,14 +200,16 @@ If the network does not supply 16,384 SU, it becomes overstressed like any Creat
 - Each mass adds **32 kSU·s** of storage and **1,024 SU** of output power. Sixteen masses are enough to supply the generator's whole power.
 - The flywheel can be read with a comparator (filling level) and with Create's engineer's goggles.
 
-| Size of the ship | Charge energy | Charge duration at full power | Masses to store one jump |
-| --- | --- | --- | --- |
-| 300 blocks | 205 kSU·s | 12.5 s | 7 |
-| 1,000 blocks | 384 kSU·s | 23.4 s | 12 |
-| 1,500 blocks | 512 kSU·s | 31.2 s | 16 |
-| 3,000 blocks | 896 kSU·s | 54.7 s | 28 |
+| Ship and jump | Charge energy | Engine of 16,384 SU | With one full flywheel (64 masses) | With two |
+| --- | --- | --- | --- | --- |
+| 300 blocks, a few blocks away | 52 kSU·s | 10 s | 10 s | 10 s |
+| 300 blocks, 2,000 blocks away | 205 kSU·s | 12.5 s | 10 s | 10 s |
+| 300 blocks, 10,000 blocks away | 585 kSU·s | 36 s | 10 s | 10 s |
+| 4,300 blocks, a few blocks away | 312 kSU·s | 19 s | 10 s | 10 s |
+| 4,300 blocks, 2,000 blocks away | 1,229 kSU·s | 75 s | 16 s | 10 s |
+| 4,300 blocks, 10,000 blocks away | 3,507 kSU·s | 214 s | 90 s (it runs out) | 25 s |
 
-All the coefficients (4, 250, 1,000, 1.5, 128, 500, 16,384, 32, 1,024) are in the server config: a server can make the mod more generous or more demanding without touching the code.
+All the coefficients (4, 250, 1,000, 1.5, 128, 500, 0.25, 3, 10 s, 16,384, 32, 1,024) are in the server config: a server can make the mod more generous or more demanding without touching the code.
 
 **Safeguards**: the cells are only consumed when the rift opens. If the charge is interrupted (generator broken, ship disassembled, anchor become invalid), the cells stay full; only the rotation already drawn is lost.
 

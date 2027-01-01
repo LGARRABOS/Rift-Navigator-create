@@ -43,10 +43,13 @@ public final class RiftConfig {
     public static final ModConfigSpec.DoubleValue COST_CROSS_DIMENSION;
     public static final ModConfigSpec.DoubleValue COST_CONNECTOR;
 
-    // Charging by rotation: E = energyBase x (1 + N / energyShipDivisor) kSU.s, at chargeStress SU
+    // Charging by rotation: E = energyBase x (1 + N / energyShipDivisor) x distance factor, in kSU.s (JumpCost)
     public static final ModConfigSpec.IntValue CHARGE_STRESS;
     public static final ModConfigSpec.DoubleValue ENERGY_BASE;
     public static final ModConfigSpec.DoubleValue ENERGY_SHIP_DIVISOR;
+    public static final ModConfigSpec.DoubleValue ENERGY_SHORT_JUMP;
+    public static final ModConfigSpec.DoubleValue ENERGY_LONG_JUMP;
+    public static final ModConfigSpec.DoubleValue CHARGE_MIN_SECONDS;
 
     // Rifts
     public static final ModConfigSpec.IntValue RIFT_OPEN_SECONDS;
@@ -126,12 +129,18 @@ public final class RiftConfig {
         b.pop();
 
         b.comment("Charging the generator by rotation").push("charge");
-        CHARGE_STRESS = b.comment("Stress load applied while charging, in SU")
+        CHARGE_STRESS = b.comment("Least stress load applied while charging, in SU. The generator takes more when the network has more to spare")
                 .defineInRange("stress", 16_384, 1, 1_000_000);
-        ENERGY_BASE = b.comment("Base charging energy, in kSU.s")
+        ENERGY_BASE = b.comment("Base charging energy, in kSU.s, for a jump of cost.fullPriceDistance blocks")
                 .defineInRange("energyBase", 128.0, 0.0, 1_000_000.0);
         ENERGY_SHIP_DIVISOR = b.comment("The energy is multiplied by (1 + blocks of the ship / this value)")
                 .defineInRange("energyShipDivisor", 500.0, 1.0, 1_000_000.0);
+        ENERGY_SHORT_JUMP = b.comment("Share of the base energy asked by a jump of a few blocks")
+                .defineInRange("shortJump", 0.25, 0.0, 1.0);
+        ENERGY_LONG_JUMP = b.comment("Maximum of the distance multiplier, for the longest jumps")
+                .defineInRange("longJump", 3.0, 1.0, 1000.0);
+        CHARGE_MIN_SECONDS = b.comment("Shortest charge, in seconds, whatever the power supplied (time to sit down)")
+                .defineInRange("minSeconds", 10.0, 0.05, 600.0);
         b.pop();
 
         b.comment("Rifts").push("rifts");

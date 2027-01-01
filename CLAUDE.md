@@ -87,6 +87,12 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
 - `RiftConfig`: NeoForge **SERVER** config (`config/therift-server.toml`, not `world/serverconfig` in 21.1):
   range, cooldown, spacing, dimensions, cost coefficients, charge (16,384 SU, 128 kSU·s, divider 500),
   flywheels (32 kSU·s and 1,024 SU per mass, 64 masses).
+- **Charge: size, distance and power (1 January 2027, asked by Luc; measured on the server without a player, ships of about 4,200 blocks; durations approved by Luc, not played yet; navigation protocol 3, so the same jar for everyone)**:
+  - `JumpCost.energy(distance, blocks)`: 128 x (1 + N / 500) kSU·s, times a distance factor from 0.25 (a few blocks) to 1 (2,000 blocks) and 3 at most. Config `charge.shortJump`, `longJump`, `minSeconds`.
+  - `JumpCost.draw`: the generator takes the free capacity of the network (95%), recomputed four times a second, `charge.stress` at least (below it: overstressed, paused), never faster than 10 s. So flywheels shorten the charge.
+    Countdown and alerts start one second after the charge, once the flywheels are on the network. Any time left is read from `generator.chargeDraw()`.
+  - Measured: 30 blocks 19 s with 16,384 SU, 10 s with flywheels; 19,000 blocks 216 s with 16,384 SU, 57 s with 65,536, 26 s with two full bearings. Flywheel running out mid-charge: it goes on at the engine's pace.
+  - **No rift at the arrival before the ship arrives** (Luc's rule): the announcing crack of `ArrivalAlert` is removed; siren, messages, column and ring stay, but no column nor ring if the ship is already there. Not seen with a real client.
 - **Long jumps** (asked by Luc, 23 December 2026): a jump never costs more than one generator full of plain cells, `cost.maxCost` = 96 CU, all
   multipliers included. Beyond `cost.fullPriceDistance` (2,000 blocks), `JumpCost.billedDistance` grows as a square root. No maximum
   range by default any more: `jumps.rangeLimit` = 0 replaces `maxRange` (renamed so that old files lose the 100,000 limit). Console:
@@ -118,7 +124,7 @@ to **dimensional anchors** placed on the ground; the ship goes through and comes
   pushed to the network by `getOrCreateNetwork().updateStressFor(...)` when the speed or the state changes. `getSpeed()`
   is 0 when overstressed. On the client, return `lastStressApplied` / `lastCapacityProvided` (synchronized).
 - Charge: `JumpService.startCharge` validates everything (space included) then `RiftGeneratorBlockEntity.startCharge`; the tick
-  accumulates 16,384/20 SU·s per tick if `getSpeed() != 0`, validates again every second (without the space), and at the end
+  accumulates the power drawn (`chargeDraw`) if `getSpeed() != 0`, validates again every second (without the space), and at the end
   `completeCharge` launches the jump **outside the entity's tick** (`server.tell(new TickTask(...))`). Progress goes to
   the screen through the menu's `ContainerData` (16-bit values: per mille, rpm). `/rift charge` = button,
   `/rift jump` = immediate jump without a charge (debug).

@@ -61,8 +61,7 @@ public final class RiftCrossing {
             final JumpService.ShipState state = JumpService.inspect(ship);
             final RiftEmitterBlockEntity emitter = state.emitter();
             if (state.generator() != null && state.console() != null && rift.anchorId() != null) {
-                ArrivalAlert.imminent(level.getServer(), rift.anchorId(), state.generator(), state.console().shipName(),
-                        rift.normal());
+                ArrivalAlert.imminent(level.getServer(), rift.anchorId(), state.generator(), ship, state.console().shipName());
             }
             if (emitter != null) {
                 // Beam of the emitter stretched to the plane of the rift.
@@ -161,7 +160,6 @@ public final class RiftCrossing {
             state.emitter().setBeam(RiftEmitterBlockEntity.BEAM_OFF, 0f, rift.color());
         }
         if (state != null && state.generator() != null) {
-            // The announcement crack closes: the arrival rift opens in its place.
             ArrivalAlert.end(state.generator());
         }
         final JumpService.Outcome outcome = console == null
