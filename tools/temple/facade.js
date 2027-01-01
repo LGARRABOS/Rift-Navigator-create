@@ -25,6 +25,8 @@ module.exports = function facade(m, D) {
   const avant = g.c.slice(), palAvant = g.pal.length;
   require('./facade/vierge.js')(g);
   { const V = g.copy(); V.prot = g.prot; require('./facade/atre.js')(g, V); }
+  // the cleared rectangle joins the mountain, the hill and the coast again
+  console.log('facade : raccords du terrain', require('./facade/raccord.js')(g));
   // the passage of the door: the remains of the old vault give way to a straight corridor, brick walls and flat ceiling
   { const h = (x, y, z) => { let v = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177); v = Math.imul(v ^ (v >>> 13), 1274126177); return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
     const brique = (x, y, z) => { const r = h(x, y, z); return 'therift:' + (r < .1 ? 'mossy_temple_bricks' : r < .2 ? 'cracked_temple_bricks' : 'temple_bricks'); };
