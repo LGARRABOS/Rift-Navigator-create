@@ -26,16 +26,20 @@ import net.minecraft.world.phys.Vec3;
  * easy"), a pushed statue slides until something stops it, and running into it is enough.
  */
 final class ReefStones {
-    /** Checkerboard of two-block cells: column {@code #}, canal {@code ~} only the player crosses, mouth {@code x}, statue {@code O}. At least 19 slides; the one under a mouth is needed elsewhere first. */
+    /**
+     * Checkerboard of two-block cells: column {@code #}, canal {@code ~} only the player crosses, mouth {@code x}, statue {@code O}. At least 19 slides, 6
+     * before the first mouth is shut, and no slide can spoil the rest: whatever one does, it can still be finished without the bell
+     * ({@code tools/dungeon_tests/reef_statues.cpp} found it and checked all the states).
+     */
     static final String[] BOARD = {
             "##x##x##x##",
-            "......#.O..",
-            "...........",
-            "..~.~O#...~",
-            ".#.##.#....",
-            ".#.....#...",
-            "..O......##",
-            "#..#......."};
+            "~~.~~.~~.~~",
+            "~..#~.~..~~",
+            "...O~.~....",
+            "..~~..#~#O.",
+            "~~.....O.~#",
+            ".....#.~#.~",
+            "...~~...~.~"};
     static final int WIDE = 11, DEEP = BOARD.length;
     static final int[] FIRST = first();
     private static final int[] MOUTHS = {2, 5, 8};

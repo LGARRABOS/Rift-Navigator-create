@@ -240,8 +240,8 @@ public final class ReefArena {
                 unlock(level, site, deep);
             }
             // asleep in its room as soon as a player approaches, valves closed or not, as in the forest (the team, 29
-            // December 2026)
-            final boolean ready = deep ? !state.deepDefeated : !state.defeated && state.arena == 0;
+            // December 2026), and under the water too while the bell is full (the team, 1 January 2027)
+            final boolean ready = deep ? !state.deepDefeated : !state.defeated;
             if (ready && bosses.isEmpty()) {
                 prepare(level, site, deep);
             }
@@ -264,7 +264,7 @@ public final class ReefArena {
 
     @Nullable
     static HermitBoss prepare(ServerLevel level, ReefSite site, boolean deep) {
-        if (!EBB.containsKey(new Key(site, deep))) {
+        if (!EBB.containsKey(new Key(site, deep)) && (deep || !isFlooded(ReefData.get(level).of(site)))) {
             drain(level, site, deep);
         }
         clean(level, site, deep);
@@ -377,6 +377,11 @@ public final class ReefArena {
 
     static boolean isFlooded(ReefData.State state) {
         return state.arena != 0 && !state.defeated;
+    }
+
+    /** The bell is still full: its Hermit sleeps on and nothing touches it. */
+    public static boolean isFlooded(ServerLevel level, @Nullable ReefSite site) {
+        return site != null && isFlooded(ReefData.get(level).of(site));
     }
 
     private static boolean loaded(ServerLevel level, ReefSite site) {

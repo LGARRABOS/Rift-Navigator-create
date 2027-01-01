@@ -33,16 +33,17 @@ import net.minecraft.world.phys.Vec3;
  */
 final class ReefMill {
     // --- Islets i + 3j; arm of two of them: pivot, islet reached in one direction and in the other, jars needed for the wheel to drive it ---
-    static final int[][] ARMS = {{4, 3, 1, 0}, {5, 4, 8, 0}, {2, 5, 1, 1}, {7, 8, 4, 1}, {6, 7, 3, 2}, {0, 1, 3, 2}};
+    static final int[][] ARMS = {{5, 8, 4, 0}, {1, 0, 4, 0}, {3, 0, 4, 0}, {2, 5, 1, 1}, {7, 8, 4, 1}, {6, 7, 3, 2}};
     /**
-     * Islet where the valve of each arm stands. Thirteen turns at least for the three jars, and from any state it can still be finished, the basin always
-     * bringing back to the shore (checked by a search of all the states).
+     * Islet where the valve of each arm stands. Everything is done on foot, without a jump (the team, 1 January 2027): one turn for the first jar, three for
+     * the second, four for the third. From any state it can still be finished, the basin always bringing back to the shore
+     * ({@code tools/dungeon_tests/reef_bridges.cpp} found it and checked all the states).
      */
-    static final int[] LEVERS = {1, 0, 5, 3, 6, 8};
+    static final int[] LEVERS = {4, 1, 5, 2, 3, 8};
     /** Direction of the arms at the start, one bit each. */
-    static final int FIRST = 22;
+    static final int FIRST = 0;
     /** Islets of the first two jars; the third waits in the room at the back. */
-    static final int[] HOMES = {7, 5};
+    static final int[] HOMES = {4, 6};
     /** From one islet to the next, half of an islet. */
     static final int PITCH = 12, HALF = 2;
     private static final int TURN_TICKS = 34, ALL = 7, STEP = 5;
@@ -56,7 +57,7 @@ final class ReefMill {
         final BlockPos[] homes = new BlockPos[3], stands = new BlockPos[3], lamps = new BlockPos[3];
         /** Zone a jar does not leave. */
         BlockPos min, max;
-        /** Middle of each islet; valves and the lamps under them; cells above the basin, without the gaps one may jump. */
+        /** Middle of each islet; valves and the lamps under them; cells above the basin. */
         final BlockPos[] isles = new BlockPos[9];
         final List<BlockPos> levers = new ArrayList<>(), lights = new ArrayList<>();
         final Set<BlockPos> gaps = new HashSet<>();
@@ -327,12 +328,50 @@ final class ReefMill {
         }
         if (!isDone(s)) {
             drawDown(level, site, plan);
+            show(level, site, plan, s);
         }
     }
 
     /**
-     * Without a bridge, the basin sucks in whatever passes above it: one cannot leap from islet to islet. The purple trails show it in advance. Only the
-     * two narrow gaps along the shore can be jumped, by whoever carries nothing.
+     * In front of a valve, a line of light runs to the bridge it turns, and the place where that bridge would go is drawn in light (the team, 1 January
+     * 2027: one could not tell whether the room could be finished). Nothing if the wheel does not drive that bridge yet.
+     */
+    private static void show(ServerLevel level, ReefSite site, ReefPlan plan, ReefData.State s) {
+        final long now = level.getGameTime();
+        if (now % 2 != 0) {
+            return;
+        }
+        for (int i = 0; i < ARMS.length; i++) {
+            final Vec3 from = Vec3.atCenterOf(site.toWorld(plan.mill.levers.get(i)));
+            if (power(s) < ARMS[i][3] || ReefMoves.moving(site, "arm" + i)) {
+                continue;
+            }
+            final Vec3 to = low(site, plan.mill.isles[ARMS[i][0]]).add(0, 1.3, 0);
+            final List<BlockPos> next = arm(plan, i, 1 - (s.arms >> i & 1));
+            for (ServerPlayer player : level.players()) {
+                if (player.isSpectator() || player.getEyePosition().distanceToSqr(from) > 3.2 * 3.2) {
+                    continue;
+                }
+                final double far = from.distanceTo(to);
+                final int beads = Math.max(3, (int) (far / 1.5));
+                for (int k = 0; k < beads; k++) {
+                    final double u = (k + now % 16 / 16.0) / beads;
+                    final Vec3 at = from.lerp(to, u).add(0, Math.sin(u * Math.PI) * far * 0.08, 0);
+                    level.sendParticles(player, ParticleContent.SAP_GLOW_BLUE.get(), true, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+                }
+                // the two edges of the place to come
+                for (int k = 0; k < next.size(); k++) {
+                    if (k % 3 != 1 && (now / 2 + k) % 5 == 0) {
+                        final Vec3 at = low(site, next.get(k)).add(0, 1.05, 0);
+                        level.sendParticles(player, ParticleContent.SAP_GLOW_BLUE.get(), true, at.x, at.y, at.z, 2, 0.25, 0.02, 0.25, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Without a bridge, the basin sucks in whatever passes above it: one cannot leap anywhere, with or without a jar. The purple trails show it in advance.
      */
     private static void drawDown(ServerLevel level, ReefSite site, ReefPlan plan) {
         final int floor = plan.mill.isles[0].getY();

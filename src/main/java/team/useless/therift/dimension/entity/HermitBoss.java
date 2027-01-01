@@ -221,9 +221,14 @@ public abstract class HermitBoss extends RiftMonster {
 
     // --- Waking ---
 
+    /** Before the great wheel has emptied its room, it sleeps under the water. */
+    private boolean flooded(ServerLevel server) {
+        return !deep && ReefArena.isFlooded(server, arena());
+    }
+
     /** Debug and hit taken: it wakes at once. */
     public void start() {
-        if (dormant() && level() instanceof ServerLevel server) {
+        if (dormant() && level() instanceof ServerLevel server && !flooded(server)) {
             if (home == null) {
                 home = position();
             }
@@ -253,6 +258,11 @@ public abstract class HermitBoss extends RiftMonster {
             if (intro > 0) {
                 if (--intro == 0) {
                     act(Action.WAKE);
+                }
+            } else if (flooded(server)) {
+                if (tickCount % 30 < 8 && tickCount % 2 == 0) { // it breathes
+                    final Vec3 at = front(2.5);
+                    server.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, at.x, getY() + 1.5, at.z, 3, 0.4, 0.2, 0.4, 0.05);
                 }
             } else if (players.stream().anyMatch(p -> p.distanceToSqr(this) < 24 * 24) && !ReefScene.waits(server, this, deep)) {
                 start();

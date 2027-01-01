@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.Fluids;
 
@@ -2742,14 +2743,26 @@ public final class ReefDungeon {
             w.fill(p[0], p[1], -6, -1, p[2], p[3], bricks);
             w.fill(p[0], p[1], 0, 0, p[2], p[3], tiles);
         }
+        // a railing along the shore: one only walks out over the basin in front of the first islet, never with a jump (the team, 1 January 2027)
+        final BlockState rail = wall.setValue(BlockStateProperties.UP, false).setValue(BlockStateProperties.EAST_WALL, WallSide.LOW).setValue(BlockStateProperties.WEST_WALL, WallSide.LOW);
+        for (int[] p : new int[][]{{0, 9}, {19, 35}}) {
+            w.fill(p[0], p[1], -6, 0, b0, b0, bricks);
+            w.fill(p[0], p[1], 1, 1, b0, b0, rail);
+        }
         // way out of the basin: four steps along the shore
         final BlockState steps = DungeonContent.FAMILIES.get(DungeonContent.Theme.REEF).smoothStairs().get().defaultBlockState();
         for (int k = 0; k < 4; k++) {
-            w.fill(13 - k, 13 - k, -6, -4 + k, b0, b0, bricks);
-            w.put(13 - k, -3 + k, b0, stair(steps, w.towardA.getOpposite()));
+            w.fill(10 + k, 10 + k, -6, -4 + k, b0, b0, bricks);
+            w.put(10 + k, -3 + k, b0, stair(steps, w.towardA));
         }
+        w.fill(14, 15, -6, 0, b0, b0, bricks);
+        // the railing goes around these steps: from their edge, the islet on the left was within reach of a jump
+        w.put(9, 1, b0, wall.setValue(BlockStateProperties.WEST_WALL, WallSide.LOW).setValue(BlockStateProperties.SOUTH_WALL, WallSide.LOW));
+        w.put(9, 1, b0 - 1, wall.setValue(BlockStateProperties.NORTH_WALL, WallSide.LOW).setValue(BlockStateProperties.EAST_WALL, WallSide.LOW));
+        w.fill(10, 12, 1, 1, b0 - 1, b0 - 1, rail);
+        w.put(13, 1, b0 - 1, wall.setValue(BlockStateProperties.WEST_WALL, WallSide.LOW));
         for (int a = 0; a <= 35; a++) {
-            for (int b = 24; b <= b1; b++) {
+            for (int b = b0; b <= b1; b++) {
                 final BlockPos p = w.pos(a, 0, b);
                 if (plan.code(p) == ReefPlan.AIR) {
                     mill.gaps.add(p);
