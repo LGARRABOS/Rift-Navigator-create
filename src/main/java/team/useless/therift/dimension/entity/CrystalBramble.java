@@ -3,7 +3,6 @@ package team.useless.therift.dimension.entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 /**
  * Crystal bramble: buried, invisible and untouchable. It slides under a nearby player, the ground shivers for a second,
@@ -150,13 +148,12 @@ public class CrystalBramble extends RiftMonster {
         }
         if (phase() == WARNING) {
             final BlockState ground = level().getBlockState(getBlockPosBelowThatAffectsMyMovement());
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < 10; i++) {
                 final double angle = random.nextDouble() * Math.PI * 2, d = 0.3 + random.nextDouble() * 0.7;
                 final double x = getX() + Math.cos(angle) * d, z = getZ() + Math.sin(angle) * d;
                 if (!ground.isAir()) {
                     level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), x, getY() + 0.1, z, 0, 0.3, 0);
                 }
-                level().addParticle(new DustParticleOptions(new Vector3f(0.95f, 0.4f, 0.9f), 1.3f), x, getY() + 0.15, z, 0, 0.1, 0);
             }
         } else if (entityData.get(HELD) != 0 && level().getEntity(entityData.get(HELD)) instanceof Player held && held.isLocalPlayer()) {
             // a player's movement is computed on their own client, as in a cobweb

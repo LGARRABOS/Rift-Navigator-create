@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -13,7 +12,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Rolling urchin: it rolls towards its prey, swells, shoots its spines all around it, then is left bare and flees while they grow back. */
+/** Rolling urchin: it rolls towards its prey, swells (the only warning), shoots its spines all around it, then is left bare and flees while they grow back. */
 public final class RollingUrchin extends RiftMonster {
     public static final int ROLL = 0, SWELL = 1, FIRE = 2, BARE = 3;
     private static final int SWELL_TICKS = 22, FIRE_TICKS = 8, BARE_TICKS = 90, SPIKES = 14;
@@ -112,9 +111,6 @@ public final class RollingUrchin extends RiftMonster {
                 if (rest <= 0 && distanceToSqr(prey) < NEAR * NEAR && hasLineOfSight(prey)) {
                     act(SWELL);
                     playSound(SoundEvents.PUFFER_FISH_BLOW_UP, 1.2f, 0.7f);
-                    if (level() instanceof ServerLevel server) {
-                        new Telegraph(server, this, position(), 32).circle(position(), NEAR + 1, SWELL_TICKS);
-                    }
                     return;
                 }
                 if (since % 8 == 0) {

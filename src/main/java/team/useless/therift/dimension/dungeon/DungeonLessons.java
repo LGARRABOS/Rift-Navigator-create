@@ -433,7 +433,7 @@ public final class DungeonLessons {
         golem.moveTo(home.x, home.y, home.z, yaw, 0);
         golem.yBodyRot = yaw;
         golem.yHeadRot = yaw;
-        golem.ram(new BarkGolem.Ram(home, HALF - 0.5, p -> contains(kind, site.toLocal(p), 1, WALL - 1), (body, heading) -> crash(level, body, heading)));
+        golem.ram(new BarkGolem.Ram(p -> contains(kind, site.toLocal(p), 1, WALL - 1), (body, heading) -> crash(level, body, heading)));
         level.addFreshEntity(golem);
         golem.playSound(SoundContent.GOLEM_SPAWN.get(), 2f, 0.6f);
     }

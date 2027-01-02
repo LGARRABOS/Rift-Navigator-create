@@ -9,7 +9,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Attack warnings of the bosses: each struck zone is drawn on the ground and fills until the blow, at the exact moment it is full. Red everywhere the blow
+ * Attack warnings reserved for the bosses and the stone watcher (asked by the team, 2 January 2027): an ordinary monster warns by its gesture, its
+ * sound and its particles, never by a zone on the ground. The traps of a room may use them. Each struck zone is drawn on the ground and fills until the blow, at the exact moment it is full. Red everywhere the blow
  * hits, and nothing where one is sheltered: never a green mark (asked by the team). The drawing is on the client, one packet per attack is enough.
  */
 public final class Telegraph {

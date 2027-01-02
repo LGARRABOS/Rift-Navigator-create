@@ -14,7 +14,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Water ball of the jars: the circle where it falls is marked throughout the flight. */
+/** Water ball of the jars: slow and trailing drops, it is dodged by watching it, nothing is drawn on the ground. */
 public final class WaterBall extends ThrowableItemProjectile {
     static final int FLIGHT = 22;
     static final double RADIUS = 1.8;
@@ -40,9 +40,6 @@ public final class WaterBall extends ThrowableItemProjectile {
         }
         ball.setDeltaMovement((goal.x - from.x) / reach, (goal.y - from.y + drop) / reach, (goal.z - from.z) / reach);
         owner.level().addFreshEntity(ball);
-        if (owner.level() instanceof ServerLevel server) {
-            new Telegraph(server, owner, goal, 64).circle(goal, RADIUS, FLIGHT);
-        }
     }
 
     @Override

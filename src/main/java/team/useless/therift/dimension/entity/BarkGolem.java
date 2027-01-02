@@ -64,7 +64,7 @@ public class BarkGolem extends RiftMonster {
      * @param inside cell where its prey stand, and where it stays
      * @param crash  what its body hits while running, and which way it is running
      */
-    public record Ram(Vec3 home, double radius, Predicate<BlockPos> inside, java.util.function.BiFunction<AABB, Vec3, Crash> crash) {
+    public record Ram(Predicate<BlockPos> inside, java.util.function.BiFunction<AABB, Vec3, Crash> crash) {
     }
 
     public enum Crash {
@@ -107,7 +107,6 @@ public class BarkGolem extends RiftMonster {
                 return;
             }
             aim = AIM_TICKS;
-            new Telegraph(server, this, ram.home, ram.radius).lane(1.2, AIM_TICKS);
         }
         if (aim > 0) {
             // for the last eight ticks it no longer turns: time to step aside
@@ -116,6 +115,13 @@ public class BarkGolem extends RiftMonster {
                 setYRot(Mth.approachDegrees(getYRot(), to, 9));
             }
             yBodyRot = yHeadRot = getYRot();
+            if (aim % 9 == 0) {
+                // it paws the ground: the only warning, red zones belong to the bosses
+                final Vec3 back = Vec3.directionFromRotation(0, getYRot()).scale(-1);
+                server.sendParticles(team.useless.therift.dimension.content.ParticleContent.RIFT_DUST_PUFF.get(), getX() + back.x, getY() + 0.3, getZ() + back.z,
+                        8, 0.5, 0.15, 0.5, 0.03);
+                playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.6f, 0.5f);
+            }
             if (--aim == 0) {
                 heading = Vec3.directionFromRotation(0, getYRot());
                 aim = -RUSH_TICKS;
