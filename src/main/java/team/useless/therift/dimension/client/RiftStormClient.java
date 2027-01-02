@@ -54,11 +54,61 @@ public final class RiftStormClient {
     }
 
     /**
-     * What is left of the storm in the open air of the reef dungeon: a slow throb of the light, two beats like a heart, nothing that hides the view (the
-     * team, 1 January 2027).
+     * 1 in the open air of the reef dungeon, 0 in its rooms, its tunnels and under its glass roofs. The dark phase is seen in the open air and not in the
+     * rooms (the team, 2 January 2027). Two seconds from one to the other.
      */
+    private static float outdoors, outdoorsBefore;
+    /** What the last ticks say, and since when they say the opposite of {@link #outdoors}. */
+    private static boolean outside;
+    private static int doubt;
+    private static Level outdoorsIn;
+
+    private static boolean covered(Level level, net.minecraft.core.BlockPos eyes, int dx, int dz) {
+        return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, eyes.getX() + dx, eyes.getZ() + dz) > eyes.getY() + 1;
+    }
+
+    /** An arch, a kiosk, the edge of a roof: covered, but most of what surrounds it is not. A hall, even a glass one, is covered all around. */
+    private static boolean porch(Level level, net.minecraft.core.BlockPos eyes) {
+        int open = 0;
+        for (int i = 0; i < 16; i++) {
+            final float turn = Mth.TWO_PI * i / 16, far = i % 2 == 0 ? 5 : 10;
+            if (!covered(level, eyes, Math.round(Mth.cos(turn) * far), Math.round(Mth.sin(turn) * far))) {
+                open++;
+            }
+        }
+        return open >= 8;
+    }
+
+    private static void lookUp(Minecraft mc, net.minecraft.core.BlockPos eyes, int sky) {
+        // under water, nothing changes: one stays where one dived
+        final boolean now = !mc.level.getFluidState(eyes).isEmpty() ? outside : !covered(mc.level, eyes, 0, 0) || sky > 10 && porch(mc.level, eyes);
+        if (outdoorsIn != mc.level) {
+            outdoorsIn = mc.level;
+            outside = now;
+            outdoors = outdoorsBefore = now ? 1f : 0f;
+        }
+        doubt = now == outside ? 0 : doubt + 1;
+        if (doubt > 10) {
+            outside = now;
+            doubt = 0;
+        }
+        outdoorsBefore = outdoors;
+        outdoors = Mth.approach(outdoors, outside ? 1f : 0f, 0.025f);
+    }
+
+    /** Share of the dungeon's calm that stays at the camera: everything in a room, nothing in the open air of the reef dungeon. */
+    static float calm(float partialTick) {
+        return PulseCalm.amount(partialTick) * (1f - ReefLight.reefs(partialTick) * Mth.lerp(partialTick, outdoorsBefore, outdoors));
+    }
+
+    /** Storm in the open air of the reef dungeon: shown as a dark phase, without its fog, which hid the puzzles. */
+    static float muted(Level level, float partialTick) {
+        return RiftWeather.storm(level, partialTick) * sheltered(partialTick) * Mth.lerp(partialTick, outdoorsBefore, outdoors);
+    }
+
+    /** What is added to this dark phase: a slow throb of the light, two beats like a heart (the team, 1 January 2027). */
     static float throb(Level level, float partialTick) {
-        final float storm = RiftWeather.storm(level, partialTick) * sheltered(partialTick) * openSky(partialTick) * (1f - Mth.lerp(partialTick, roofBefore, roof));
+        final float storm = muted(level, partialTick);
         if (storm <= 0f || SceneCamera.shows()) {
             return 0f;
         }
@@ -100,7 +150,7 @@ public final class RiftStormClient {
     /** Called by {@link RiftSky}: in the sky, so behind the terrain. */
     static void cracks(org.joml.Matrix4f m, Vec3 cam, Level level, float partial) {
         CRACKS.removeIf(crack -> Math.abs(level.getGameTime() - crack.born) > CRACK_TICKS);
-        final float seen = openSky(partial) * (1f - sheltered(partial));
+        final float seen = openSky(partial) * (1f - sheltered(partial) * (1f - Mth.lerp(partial, outdoorsBefore, outdoors)));
         if (CRACKS.isEmpty() || seen <= 0.01f) {
             return;
         }
@@ -140,7 +190,7 @@ public final class RiftStormClient {
         }
         // discreet announcement of the phase change, with a low sound
         final boolean lit = RiftPulse.lit(mc.level);
-        if (lastLit != null && lastLit != lit && !PulseCalm.isInside()) {
+        if (lastLit != null && lastLit != lit && calm(0f) < 0.5f) {
             mc.player.displayClientMessage(Component.translatable(lit ? "message.therift.dark_ends" : "message.therift.dark_begins"), true);
             mc.player.playSound(lit ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, 0.6f, 0.5f);
         }
@@ -154,6 +204,7 @@ public final class RiftStormClient {
         final net.minecraft.core.BlockPos eyes = mc.gameRenderer.getMainCamera().getBlockPosition();
         final boolean covered = PulseCalm.isInside()
                 && mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, eyes.getX(), eyes.getZ()) > eyes.getY() + 1;
+        lookUp(mc, eyes, sky);
         roofBefore = roof;
         roof = Mth.approach(roof, covered ? 1f : 0f, 0.05f);
         final float storm = felt(mc.level, 0f);

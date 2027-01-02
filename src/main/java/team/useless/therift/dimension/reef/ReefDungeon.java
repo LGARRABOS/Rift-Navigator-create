@@ -2875,11 +2875,13 @@ public final class ReefDungeon {
             final int b = new int[]{14, 12, 16}[i];
             for (int a = 28; a <= 29; a++) {
                 w.put(a, 23, b, grille);
+                mill.mouths.get(i).add(w.pos(a, 23, b));
                 for (int h = 22; h >= 1; h--) {
                     mill.falls.get(i).add(w.pos(a, h, b));
                 }
             }
             plan.dynamic.addAll(mill.falls.get(i));
+            plan.dynamic.addAll(mill.mouths.get(i));
         }
         for (int b = 12; b <= 16; b++) {
             w.put(37, 24, b, smooth);

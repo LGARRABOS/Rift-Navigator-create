@@ -359,6 +359,12 @@ public final class ReefWorks {
         if (ReefArena.isFlooded(ReefData.get(level).of(site)) && ReefArena.inside(site.toLocal(pos), false)) {
             return true;
         }
+        // waterfall of a room (great wheel, channels, traps): placed and removed by its mechanism, never shaved from the top by Minecraft
+        final net.minecraft.world.level.material.FluidState water = level.getFluidState(pos);
+        if (water.hasProperty(net.minecraft.world.level.material.FlowingFluid.FALLING) && water.getValue(net.minecraft.world.level.material.FlowingFluid.FALLING)
+                && plan.dynamic.contains(site.toLocal(pos))) {
+            return true;
+        }
         final ReefPlan.Fall fall = plan.fallAt(site.localX(pos.getX(), pos.getZ()), site.localZ(pos.getX(), pos.getZ()));
         if (fall == null) {
             return false;

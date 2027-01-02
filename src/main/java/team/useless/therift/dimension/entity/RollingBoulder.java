@@ -43,6 +43,10 @@ public final class RollingBoulder extends Entity {
     private final Set<UUID> hit = new HashSet<>();
     /** Client: turns made, in radians. */
     private float turned, turnedBefore;
+    /** Client: where the server says it is, and ticks left to get there. */
+    private double toX, toY, toZ;
+    private float toYaw;
+    private int steps;
 
     public RollingBoulder(EntityType<? extends RollingBoulder> type, Level level) {
         super(type, level);
@@ -83,9 +87,7 @@ public final class RollingBoulder extends Entity {
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel server)) {
-            final double yaw = Math.toRadians(getYRot() + 90);
-            turnedBefore = turned;
-            turned += (float) (((getX() - xo) * Math.cos(yaw) + (getZ() - zo) * Math.sin(yaw)) / RADIUS);
+            glide();
             return;
         }
         if (aimed < 0) {
@@ -95,6 +97,28 @@ public final class RollingBoulder extends Entity {
         } else {
             roll(server);
         }
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int ticks) {
+        toX = x;
+        toY = y;
+        toZ = z;
+        toYaw = yaw;
+        steps = 2;
+    }
+
+    /** The ball moves here and not when the packet arrives: otherwise the way made in the tick is always zero, and it slides instead of rolling. */
+    private void glide() {
+        final double fromX = getX(), fromZ = getZ();
+        if (steps > 0) {
+            final double share = 1.0 / steps--;
+            setPos(Mth.lerp(share, getX(), toX), Mth.lerp(share, getY(), toY), Mth.lerp(share, getZ(), toZ));
+            setYRot(Mth.rotLerp((float) share, getYRot(), toYaw));
+        }
+        final double yaw = Math.toRadians(getYRot() + 90);
+        turnedBefore = turned;
+        turned += (float) (((getX() - fromX) * Math.cos(yaw) + (getZ() - fromZ) * Math.sin(yaw)) / RADIUS);
     }
 
     private void follow(ServerLevel server) {

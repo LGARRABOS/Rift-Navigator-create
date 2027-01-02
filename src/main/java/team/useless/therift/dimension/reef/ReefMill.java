@@ -53,6 +53,8 @@ final class ReefMill {
         /** Hub of the great wheel; trickles of its three waterfalls, one list per jar. */
         BlockPos hub;
         final List<List<BlockPos>> falls = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        /** Grilles of the channel they come from: open while the water runs, so that it is joined to the channel. */
+        final List<List<BlockPos>> mouths = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         /** Where each jar waits, its pedestal, the lamp of the pedestal. */
         final BlockPos[] homes = new BlockPos[3], stands = new BlockPos[3], lamps = new BlockPos[3];
         /** Zone a jar does not leave. */
@@ -419,6 +421,7 @@ final class ReefMill {
             set(level, site, mill.lamps[i], full ? lit : dark);
             final boolean runs = i < power;
             mill.falls.get(i).forEach(p -> set(level, site, p, runs ? ReefDungeon.falling() : air()));
+            mill.mouths.get(i).forEach(p -> set(level, site, p, runs ? ReefDungeon.falling() : ReefDungeonContent.GRILLE.get().defaultBlockState()));
         }
         for (int i = 0; i < ARMS.length; i++) {
             set(level, site, mill.lights.get(i), power >= ARMS[i][3] ? lit : dark);
