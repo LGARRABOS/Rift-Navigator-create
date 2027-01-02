@@ -592,4 +592,35 @@ final class ReefDungeonModels {
                 .texOffs(154, 174).addBox(-12.0F, -24.0F, -29.0F, 24.0F, 4.0F, 4.0F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0698F, 0.0F, 0.0524F));
         return LayerDefinition.create(mesh, 256, 256);
     }
+
+    static LayerDefinition reefBall() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition p1 = root.addOrReplaceChild("ball", CubeListBuilder.create()
+                .texOffs(148, 0).addBox(-5.0F, -7.0F, -19.0F, 10.0F, 14.0F, 38.0F)
+                .texOffs(0, 0).addBox(-5.0F, -12.0F, -15.0F, 10.0F, 24.0F, 30.0F)
+                .texOffs(80, 0).addBox(-5.0F, -15.0F, -12.0F, 10.0F, 30.0F, 24.0F)
+                .texOffs(404, 0).addBox(-5.0F, -19.0F, -7.0F, 10.0F, 38.0F, 14.0F)
+                .texOffs(0, 54).addBox(-7.0F, -5.0F, -19.0F, 14.0F, 10.0F, 38.0F)
+                .texOffs(244, 0).addBox(-7.0F, -9.0F, -17.0F, 14.0F, 18.0F, 34.0F)
+                .texOffs(340, 0).addBox(-7.0F, -17.0F, -9.0F, 14.0F, 34.0F, 18.0F)
+                .texOffs(448, 54).addBox(-7.0F, -19.0F, -5.0F, 14.0F, 38.0F, 10.0F)
+                .texOffs(104, 54).addBox(-9.0F, -7.0F, -17.0F, 18.0F, 14.0F, 34.0F)
+                .texOffs(384, 54).addBox(-9.0F, -17.0F, -7.0F, 18.0F, 34.0F, 14.0F)
+                .texOffs(208, 54).addBox(-10.0F, -11.0F, -13.0F, 20.0F, 22.0F, 26.0F)
+                .texOffs(300, 54).addBox(-10.0F, -13.0F, -11.0F, 20.0F, 26.0F, 22.0F)
+                .texOffs(0, 102).addBox(-11.0F, -10.0F, -13.0F, 22.0F, 20.0F, 26.0F)
+                .texOffs(96, 102).addBox(-11.0F, -13.0F, -10.0F, 22.0F, 26.0F, 20.0F)
+                .texOffs(368, 102).addBox(-12.0F, -5.0F, -15.0F, 24.0F, 10.0F, 30.0F)
+                .texOffs(0, 148).addBox(-12.0F, -15.0F, -5.0F, 24.0F, 30.0F, 10.0F)
+                .texOffs(180, 102).addBox(-13.0F, -10.0F, -11.0F, 26.0F, 20.0F, 22.0F)
+                .texOffs(276, 102).addBox(-13.0F, -11.0F, -10.0F, 26.0F, 22.0F, 20.0F)
+                .texOffs(68, 148).addBox(-15.0F, -5.0F, -12.0F, 30.0F, 10.0F, 24.0F)
+                .texOffs(176, 148).addBox(-15.0F, -12.0F, -5.0F, 30.0F, 24.0F, 10.0F)
+                .texOffs(256, 148).addBox(-17.0F, -7.0F, -9.0F, 34.0F, 14.0F, 18.0F)
+                .texOffs(360, 148).addBox(-17.0F, -9.0F, -7.0F, 34.0F, 18.0F, 14.0F)
+                .texOffs(0, 188).addBox(-19.0F, -5.0F, -7.0F, 38.0F, 10.0F, 14.0F)
+                .texOffs(104, 188).addBox(-19.0F, -7.0F, -5.0F, 38.0F, 14.0F, 10.0F), PartPose.offsetAndRotation(0.0F, 24.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 512, 256);
+    }
 }

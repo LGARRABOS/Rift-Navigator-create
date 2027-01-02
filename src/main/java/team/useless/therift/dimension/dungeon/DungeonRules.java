@@ -138,7 +138,7 @@ public final class DungeonRules {
         return List.of(
                 new WakingStones.Place(id + "entrance", BlockPos.containing(reef.point(0, ReefDungeon.SURFACE + 2, -ReefDungeon.R - 5)), outside,
                         WakingShrine.kiosk(reef, 0, ReefDungeon.SURFACE + 1, -ReefDungeon.R - 5)),
-                new WakingStones.Place(id + "hermit", hermit, outside, WakingShrine.kiosk(reef, 42, ReefDungeon.FLOOR + 1, 36)),
+                new WakingStones.Place(id + "hermit", hermit, outside, WakingShrine.kiosk(reef, 39, ReefDungeon.FLOOR + 1, 34)),
                 new WakingStones.Place(id + "deep_hermit", deep, outside,
                         WakingShrine.reefNiche(reef, 3, ReefDungeon.CY + 1, -ReefDungeon.CR - 5, 1, 0)));
     }

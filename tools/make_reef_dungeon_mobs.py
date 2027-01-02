@@ -6,7 +6,7 @@ import shutil
 from make_reef_creatures import ASSETS, ROOT, SRC, camel, mesh
 
 OUT = ROOT / 'src/main/java/team/useless/therift/dimension/client/ReefDungeonModels.java'
-MODELS = ['reef_hermit', 'reef_hermit_bare', 'reef_hermit_deep', 'moss_crab', 'spitting_jar', 'spear_fish', 'rolling_urchin', 'reef_shell']
+MODELS = ['reef_hermit', 'reef_hermit_bare', 'reef_hermit_deep', 'moss_crab', 'spitting_jar', 'spear_fish', 'rolling_urchin', 'reef_shell', 'reef_ball']
 
 parts = []
 for name in MODELS:

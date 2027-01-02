@@ -33,7 +33,9 @@ final class ReefFinish {
                         final int last = plan.state(plan.code(x, y - 1, z)) == lamp ? y - 2 : y - 1;
                         if (last - from >= 3) {
                             plan.set(x, from, z, base);
-                            plan.set(x, last, z, capital);
+                            if (code != ReefPlan.LAKE) { // nothing above it but water: a broken column of the lake
+                                plan.set(x, last, z, capital);
+                            }
                         }
                         from = 0;
                     }

@@ -15,6 +15,8 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   into one is enough to push it. The first lesson room stays shut until its valve is turned, and fills up to the ceiling.
 - Reef dungeon: the statue room has a new layout, longer, without a straight line, and it can never get stuck. The Lagoon Hermit is now there from the start, asleep under the water of its flooded hall; it only
   wakes once the hall is empty.
+- Reef dungeon: the boulder lesson has a new room and a real carved ball. It comes out of a mouth, follows you along the gallery, falls, then rolls down a lane marked in red. Coral massifs and broken
+  columns now stand on the bed of the drained lake. The Hermit shows in the cutscene of the great wheel, fish no longer swim in the waterfalls, and the shrine of the landing is off the arena staircase.
 - Reef dungeon: storms no longer reach inside. Outdoors, only a slow throb of the light is left. On an already explored island, run `/rift reef rebuild` once (server and players need the same jar).
 - The crafting table gives way to specialised benches. The Castaway Workbench (wood, stone, canvas, furniture, food) and the Castaway Forge (rift alloy, tools, weapons, armour) show their items on
   large cards over the whole screen, with pages and a search, what you can make first, and take the materials from your inventory. To get a workbench, right-click a crafting table with a crystal shard, rift dust or a brass ingot; the forge is made at it.

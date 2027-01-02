@@ -31,7 +31,7 @@ public final class ReefLessons {
      * (the team, 1 January 2027).
      */
     private static final int[] RISE = {60, 140}, TURNS = {4, 1}, DEEP = {9, 8}, LEFT = {200, 60};
-    private static final int BOULDER_EVERY = 120, GOAL_AFTER = 900;
+    private static final int GOAL_AFTER = 900;
     /** A layer of water rises and falls by quarter blocks; ticks per quarter when the room drains. */
     private static final int STEPS = 4, DRAIN = 3;
     /** Column room: time between two waterfalls shown, length of each, silence before starting again. */
@@ -366,31 +366,48 @@ public final class ReefLessons {
 
     // --- The ball ---
 
+    /** Lanes of the ball, counted from its mouth, and how far from their middle it may fall. */
+    private static final double[] LANES = {5, 11, 17};
+    private static final double ASIDE = 1.1;
+    /** Between two balls; it rumbles in its mouth for the last part. */
+    private static final int REST = 45, RUMBLE = 25;
+
+    /** One ball at a time: it follows whoever it has chosen from its gallery, then falls into the nearest lane. */
     private static void boulder(ServerLevel level, ReefSite site, ReefPlan.Lesson lesson, Run run, List<ServerPlayer> players) {
-        final int time = run.ticks % BOULDER_EVERY;
-        if (time >= 15 && time < 40 && time % 5 == 0) {
-            // it rumbles in its gallery before falling
-            final Vec3 dust = site.point(players.getFirst().isAlive() ? Math.clamp(site.local(players.getFirst().position()).x, lesson.min().getX() + 1.5, lesson.max().getX() - 1.5) : 0,
-                    lesson.marks().getFirst().getY(), lesson.marks().getFirst().getZ());
-            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, team.useless.therift.dimension.content.ReefDungeonContent.MOSSY_BRICKS.get().defaultBlockState()),
-                    dust.x, dust.y, dust.z, 14, 1, 0.3, 0.3, 0.05);
-            ReefWorks.play(level, site.toWorld(lesson.marks().getFirst()), SoundContent.GUARDIAN_STEP.get(), 1.6f, 0.6f);
+        if (!run.creatures.isEmpty()) {
+            final Entity ball = level.getEntity(run.creatures.getFirst());
+            if (ball != null && !ball.isRemoved()) {
+                return;
+            }
+            run.creatures.clear();
+            run.shown = 0;
         }
-        if (time != 40) {
+        final BlockPos mark = lesson.marks().getFirst();
+        final int way = mark.getX() > lesson.max().getX() ? -1 : 1, lane = mark.getZ() * 2 > lesson.min().getZ() + lesson.max().getZ() ? -1 : 1;
+        final Vec3 mouth = site.point(mark.getX(), mark.getY(), mark.getZ());
+        if (++run.shown < REST) {
+            if (run.shown > REST - RUMBLE && run.shown % 5 == 0) {
+                final Vec3 dust = site.point(mark.getX() + way * 2.5, mark.getY(), mark.getZ());
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, team.useless.therift.dimension.content.ReefDungeonContent.MOSSY_BRICKS.get().defaultBlockState()),
+                        dust.x, dust.y + 2.6, dust.z, 12, 0.5, 0.1, 0.8, 0.05);
+                ReefWorks.play(level, site.toWorld(mark), SoundContent.GUARDIAN_STEP.get(), 1.6f, 0.6f);
+            }
             return;
         }
-        final ServerPlayer prey = players.get(level.random.nextInt(players.size()));
-        final BlockPos mouth = lesson.marks().getFirst();
-        final double x = Math.clamp(site.local(prey.position()).x, lesson.min().getX() + 1.5, lesson.max().getX() - 1.5);
-        final double middle = (lesson.min().getZ() + lesson.max().getZ()) / 2.0;
-        final int way = mouth.getZ() > middle ? -1 : 1;
-        final Vec3 from = site.point(x, lesson.min().getY(), mouth.getZ()), to = site.point(x, lesson.min().getY(), way > 0 ? lesson.max().getZ() : lesson.min().getZ());
-        RollingBoulder.launch(level, from, to, mouth.getY() - lesson.min().getY());
-        ReefWorks.play(level, site.toWorld(mouth), SoundContent.GUARDIAN_SLAM.get(), 1f, 0.7f);
+        final Vec3 along = site.point(mark.getX() + way, mark.getY(), mark.getZ()).subtract(mouth), ahead = site.point(mark.getX(), mark.getY(), mark.getZ() + lane).subtract(mouth);
+        final double wall = Math.abs((lane < 0 ? lesson.min().getZ() : lesson.max().getZ()) - mark.getZ()) + 0.5;
+        run.creatures.add(RollingBoulder.launch(level, players.get(level.random.nextInt(players.size())), mouth, along, ahead, mark.getY() - lesson.min().getY(),
+                LANES[0] - ASIDE, LANES[2] + ASIDE, u -> {
+                    double best = LANES[0];
+                    for (double one : LANES) {
+                        best = Math.abs(one - u) < Math.abs(best - u) ? one : best;
+                    }
+                    return Math.clamp(u, best - ASIDE, best + ASIDE);
+                }, wall).getUUID());
     }
 
-    /** The ball ends its run here: against the cracked wall, the wall gives way. */
-    public static void struck(ServerLevel level, Vec3 at) {
+    /** The ball ends its run here, in pieces; against the cracked wall, the wall gives way. */
+    public static void struck(ServerLevel level, Vec3 at, Vec3 way) {
         final ReefSite site = ReefSite.at((int) Math.floor(at.x), (int) Math.floor(at.z));
         if (site == null) {
             return;
@@ -398,9 +415,37 @@ public final class ReefLessons {
         final ReefPlan plan = ReefDungeon.plan(site);
         final ReefData.State state = ReefData.get(level).of(site);
         final Vec3 local = site.local(at);
-        if ((state.lessons >> 2 & 1) == 0 && plan.gate("lesson2").stream().anyMatch(p -> Math.abs(p.getX() - local.x) < 1 && Math.abs(p.getZ() - local.z) < 3)) {
+        final List<BlockPos> weak = plan.gate("lesson2");
+        final boolean through = (state.lessons >> 2 & 1) == 0 && weak.stream().anyMatch(p -> Math.abs(p.getX() - local.x) < 1 && Math.abs(p.getZ() - local.z) < 3);
+        final List<ReefMoves.Piece> pieces = new ArrayList<>();
+        final net.minecraft.util.RandomSource dice = level.random;
+        final net.minecraft.world.level.block.state.BlockState stone = team.useless.therift.dimension.content.DungeonContent.FAMILIES
+                .get(team.useless.therift.dimension.content.DungeonContent.Theme.REEF).smoothStone().get().defaultBlockState(),
+                metal = team.useless.therift.dimension.content.ReefDungeonContent.BRONZE.get().defaultBlockState();
+        final Vec3 side = new Vec3(-way.z, 0, way.x);
+        for (int k = 0; k < 9; k++) {
+            // pieces of the ball: they bounce back
+            pieces.add(thrown(k < 3 ? metal : stone, at.add(side.scale((k % 3 - 1) * 0.6)).add(0, 0.3 + 0.7 * (k / 3), 0),
+                    way.scale(-1 - dice.nextDouble() * 2.2).add(side.scale((k % 3 - 1) * 1.1 + dice.nextDouble() - 0.5)), at.y, dice));
+        }
+        if (through) {
+            for (BlockPos p : weak) {
+                final Vec3 from = Vec3.atBottomCenterOf(site.toWorld(p));
+                pieces.add(thrown(level.getBlockState(site.toWorld(p)), from, way.scale(1.2 + dice.nextDouble() * 1.6).add(side.scale(dice.nextDouble() * 2 - 1)), at.y, dice));
+            }
+            ReefWorks.play(level, site.toWorld(weak.getFirst()), SoundContent.DUNGEON_DOOR_OPEN.get(), 2f, 0.7f);
+        }
+        ReefMoves.scatter(level, site, pieces, at.add(0, 1, 0), 18);
+        if (through) {
             solve(level, site, plan, state, 2);
         }
+    }
+
+    /** Piece thrown from {@code from}, that falls on the floor {@code way} further. */
+    private static ReefMoves.Piece thrown(net.minecraft.world.level.block.state.BlockState state, Vec3 from, Vec3 way, double floor, net.minecraft.util.RandomSource dice) {
+        final double fall = from.y - floor, up = 0.5 + dice.nextDouble() * 0.8;
+        final float spin = dice.nextInt(240) - 120;
+        return new ReefMoves.Piece(state, u -> from.add(way.scale(u)).add(0, 4 * up * u * (1 - u) - fall * u * u, 0), u -> (float) (spin * u));
     }
 
     // --- The crabs ---

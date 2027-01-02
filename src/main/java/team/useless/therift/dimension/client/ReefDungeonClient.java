@@ -40,7 +40,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 @EventBusSubscriber(modid = TheRift.MOD_ID, value = Dist.CLIENT)
 public final class ReefDungeonClient {
     private static final ModelLayerLocation HERMIT = layer("reef_hermit"), BARE = layer("reef_hermit_bare"), DEEP = layer("deep_hermit"), CRAB = layer("moss_crab"),
-            JAR = layer("spitting_jar"), SHELL = layer("reef_shell"), SPEAR = layer("spear_fish"), URCHIN = layer("rolling_urchin");
+            JAR = layer("spitting_jar"), SHELL = layer("reef_shell"), SPEAR = layer("spear_fish"), URCHIN = layer("rolling_urchin"), BALL = layer("reef_ball");
     /** The models are made at a convenient scale; wanted sizes: about 9 and 13 blocks high. */
     private static final float SCALE = 1.4f, DEEP_SCALE = 2.2f;
 
@@ -74,6 +74,7 @@ public final class ReefDungeonClient {
         event.registerLayerDefinition(SPEAR, ReefDungeonModels::spearFish);
         event.registerLayerDefinition(URCHIN, ReefDungeonModels::rollingUrchin);
         event.registerLayerDefinition(SHELL, ReefDungeonModels::reefShell);
+        event.registerLayerDefinition(BALL, ReefDungeonModels::reefBall);
     }
 
     @SubscribeEvent
@@ -390,32 +391,31 @@ public final class ReefDungeonClient {
         }
     }
 
-    /** Ball of the lesson room: blocks of the room, cut into a ball. */
+    /** Ball of the lesson room, turned by the way it has rolled. */
     private static final class BoulderRenderer extends EntityRenderer<RollingBoulder> {
-        private static final float[][] SLABS = {{2.4f, 1.5f, 1.5f}, {1.5f, 2.4f, 1.5f}, {1.5f, 1.5f, 2.4f}, {2.05f, 2.05f, 1.2f}, {1.2f, 2.05f, 2.05f}, {2.05f, 1.2f, 2.05f}};
+        private final ModelPart ball;
 
         BoulderRenderer(EntityRendererProvider.Context context) {
             super(context);
+            ball = context.bakeLayer(BALL).getChild("ball");
+            ball.setPos(0, 0, 0);
             shadowRadius = 1.1f;
         }
 
         @Override
         public void render(RollingBoulder boulder, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
-            final BlockState stone = ReefDungeonContent.MOSSY_BRICKS.get().defaultBlockState();
             stack.pushPose();
-            stack.translate(0, 1.2, 0);
-            stack.mulPose(Axis.YP.rotationDegrees(-boulder.getYRot()));
-            stack.mulPose(Axis.XP.rotationDegrees(Math.max(0, boulder.tickCount + partial - RollingBoulder.AIM) * 29));
-            for (float[] s : SLABS) {
-                block(stack, buffers, stone, s[0], s[1], s[2], light);
-            }
+            stack.translate(0, RollingBoulder.RADIUS, 0);
+            stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, boulder.yRotO, boulder.getYRot())));
+            stack.mulPose(Axis.XP.rotation(boulder.turned(partial)));
+            ball.render(stack, buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutout(getTextureLocation(boulder))), light, OverlayTexture.NO_OVERLAY);
             stack.popPose();
             super.render(boulder, yaw, partial, stack, buffers, light);
         }
 
         @Override
         public ResourceLocation getTextureLocation(RollingBoulder boulder) {
-            return net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS;
+            return texture("reef_ball");
         }
     }
 

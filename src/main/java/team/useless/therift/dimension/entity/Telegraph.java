@@ -64,6 +64,11 @@ public final class Telegraph {
         send(Shape.LANE, Tint.DANGER, owner, true, 0, new Vec3(0, home.y, 0), 0, radius * 2, half, ticks, ticks);
     }
 
+    /** Straight lane between two fixed points, {@code half} blocks on each side. */
+    void lane(Vec3 from, Vec3 to, double half, int ticks) {
+        send(Shape.LANE, Tint.DANGER, null, false, 0, new Vec3(from.x, home.y, from.z), Math.atan2(to.z - from.z, to.x - from.x), from.distanceTo(to), half, ticks, ticks);
+    }
+
     /**
      * The whole arena, except the {@code safe} cells (see {@link ZonePayload}); clears if the attack is interrupted.
      */

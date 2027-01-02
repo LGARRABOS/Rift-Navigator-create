@@ -320,6 +320,7 @@ public final class ReefScene {
         Cinematic.play(players, Cinematic.Id.REEF_BELL, turning, seen ? List.of(drain, door) : List.of(door));
         cue(level, site, WHEEL, players, turning, 14, null);
         if (seen) {
+            ReefArena.film(site, level, 2 * (WHEEL_LENGTH + DRAIN_LENGTH));
             cue(level, site, ARENA, players, drain, 12, null);
         }
         cue(level, site, "ready", players, door, 2, () -> ReefWorks.raise(level, site, ReefDungeon.BOTTOM, true));

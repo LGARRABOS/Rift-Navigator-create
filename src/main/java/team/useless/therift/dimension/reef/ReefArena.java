@@ -60,6 +60,7 @@ public final class ReefArena {
         SILENT.clear();
         EBB.clear();
         FILL.clear();
+        FILMED.clear();
     }
 
     static void register() {
@@ -76,9 +77,10 @@ public final class ReefArena {
                 }
             }
         });
-        // no fish or other wild beast in an arena
+        // no fish or other wild beast in an arena, nor fish in a waterfall
         NeoForge.EVENT_BUS.addListener((MobSpawnEvent.PositionCheck event) -> {
-            if (wild(event.getSpawnType()) && inFight(event.getLevel().getLevel(), BlockPos.containing(event.getX(), event.getY(), event.getZ()))) {
+            final BlockPos pos = BlockPos.containing(event.getX(), event.getY(), event.getZ());
+            if (wild(event.getSpawnType()) && (inFight(event.getLevel().getLevel(), pos) || swims(event.getEntity()) && isFall(event.getLevel().getLevel(), pos))) {
                 event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
             }
         });
@@ -201,6 +203,29 @@ public final class ReefArena {
         return level.getEntitiesOfClass(type, new AABB(center, center).inflate(radius(deep) + 20));
     }
 
+    /** Arenas about to be filmed from afar, until this time: their Hermit must be there although nobody is near (the team, 1 January 2027). */
+    private static final java.util.Map<ReefSite, Long> FILMED = new java.util.HashMap<>();
+    private static final net.minecraft.server.level.TicketType<ChunkPos> SCENE = net.minecraft.server.level.TicketType.create("therift_arena", java.util.Comparator.comparingLong(ChunkPos::toLong), 100);
+
+    /** A scene shows this arena within {@code ticks}: its terrain is kept, and its Hermit laid in the middle. */
+    static void film(ReefSite site, ServerLevel level, int ticks) {
+        FILMED.put(site, level.getGameTime() + ticks);
+    }
+
+    private static boolean filmed(ServerLevel level, ReefSite site) {
+        final Long end = FILMED.get(site);
+        if (end == null) {
+            return false;
+        }
+        if (level.getGameTime() > end) {
+            FILMED.remove(site);
+            return false;
+        }
+        final ChunkPos middle = new ChunkPos(BlockPos.containing(center(site, false)));
+        level.getChunkSource().addRegionTicket(SCENE, middle, 5, middle);
+        return true;
+    }
+
     static void tick(ServerLevel level, ReefSite site, ReefData.State state) {
         // no glider in a closed arena
         if (!LOCKED.isEmpty()) {
@@ -228,9 +253,12 @@ public final class ReefArena {
         if (now % 20 != 0 || ReefRegrow.busy(site)) {
             return;
         }
+        if (now % 100 == 0) {
+            strays(level, site);
+        }
         for (boolean deep : new boolean[]{false, true}) {
             final Vec3 center = center(site, deep);
-            if (level.players().stream().noneMatch(p -> !p.isSpectator() && p.position().closerThan(center, deep ? 60 : 72))
+            if (!(!deep && filmed(level, site)) && level.players().stream().noneMatch(p -> !p.isSpectator() && p.position().closerThan(center, deep ? 60 : 72))
                     || !level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(center)))) {
                 continue;
             }
@@ -516,6 +544,26 @@ public final class ReefArena {
 
     private static boolean wild(@Nullable MobSpawnType type) {
         return type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION;
+    }
+
+    private static boolean swims(Mob mob) {
+        final var kind = mob.getType().getCategory();
+        return kind == net.minecraft.world.entity.MobCategory.WATER_AMBIENT || kind == net.minecraft.world.entity.MobCategory.WATER_CREATURE;
+    }
+
+    /** In the dungeon, but not in still water: a waterfall, the water column of the temple, or the dry bed of the lake. */
+    private static boolean isFall(Level level, BlockPos pos) {
+        final ReefSite site = RiftWorld.isRift(level) ? ReefSite.at(pos.getX(), pos.getZ()) : null;
+        return site != null && level.isLoaded(pos) && (!level.getFluidState(pos).isSource() || ReefDungeon.isLift(site.toLocal(pos)));
+    }
+
+    /** Wild fish carried off by a waterfall or stranded by the lake (the team, 1 January 2027); those of the dungeon and of the players stay. */
+    private static void strays(ServerLevel level, ReefSite site) {
+        final Vec3 middle = site.point(0, 70, 0);
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(middle, middle).inflate(125, 75, 125),
+                m -> swims(m) && wild(m.getSpawnType()) && !m.isPersistenceRequired() && isFall(level, m.blockPosition()))) {
+            mob.discard();
+        }
     }
 
     /** Wild beasts that appeared in the arena; the boss's reinforcements, and those a player brought or named, stay. */

@@ -451,16 +451,147 @@ public final class ReefDungeon {
                 }
             }
         }
-        // at the bottom: low ruins and seaweed
-        for (int i = 0; i < 26; i++) {
-            final double a = random.nextDouble() * Math.PI * 2, r = 23 + random.nextDouble() * 16;
-            final int x = (int) (r * Math.cos(a)), z = (int) (r * Math.sin(a)), h = 2 + random.nextInt(7);
-            if (x > 0 && Math.abs(z) < 5 || x > 10 && Math.abs(x - z) < 14) {
-                continue; // passages to the staircase and the back door
+        seabed();
+    }
+
+    /**
+     * Bottom of the lake, on foot once it is drained: coral massifs on their bed of sand and ruined columns, all clear of the great wheel, the waterfalls and the two passages.
+     * Only full blocks: a plant would leave a hole in the water.
+     */
+    private void seabed() {
+        final java.util.SplittableRandom pick = new java.util.SplittableRandom(site.seed() ^ 0xC04A1L); // its own draw: the rest of the plan does not move
+        final BlockState[] live = {ReefContent.ROSE_CORAL_BLOCK.get().defaultBlockState(), ReefContent.AMBER_CORAL_BLOCK.get().defaultBlockState(),
+                ReefContent.TURQUOISE_CORAL_BLOCK.get().defaultBlockState()};
+        final BlockState dead = ReefContent.BLEACHED_CORAL_BLOCK.get().defaultBlockState();
+        final int[] massifs = {124, 212, 238, 314, 338}, ruins = {111, 140, 202, 225, 249, 303, 326, 349};
+        final int shift = pick.nextInt(12);
+        for (int i = 0; i < massifs.length; i++) {
+            final double a = (massifs[i] + pick.nextDouble(-3, 3)) * RAD, r = R - 7.5 + pick.nextDouble();
+            final double x = r * Math.cos(a), z = r * Math.sin(a);
+            bed(x, z, 5.6);
+            final BlockState main = live[(i + shift) % 3], other = live[(i + shift + 1) % 3];
+            massif(x, z, (i + shift) % 4, main, pick);
+            for (int k = 0; k < 3; k++) { // smaller ones around it
+                final double b = a + 1.3 + k * 1.9, far = 3.6 + pick.nextDouble();
+                ball(x + far * Math.cos(b), z + far * Math.sin(b), 1.3 + pick.nextDouble() * 0.9, k == 1 ? dead : other);
             }
-            for (int k = 1; k <= h; k++) {
-                plan.set(x, FLOOR + k, z, i % 3 == 0 ? coral() : k == h ? mossy : pillar);
+        }
+        for (int i = 0; i < ruins.length; i++) {
+            final double a = (ruins[i] + pick.nextDouble(-2, 2)) * RAD, r = i % 2 == 0 ? R - 5 : R - 9;
+            final int x = (int) Math.round(r * Math.cos(a)), z = (int) Math.round(r * Math.sin(a)), h = 3 + pick.nextInt(7);
+            for (int u = -2; u <= 2; u++) {
+                for (int v = -2; v <= 2; v++) {
+                    if (Math.abs(u) + Math.abs(v) < 4) {
+                        sunk(x + u, FLOOR + 1, z + v, smooth);
+                    }
+                    if (Math.abs(u) + Math.abs(v) < 2) { // shaft in a cross, broken at a different height on each side
+                        final int top = h - (u == 0 && v == 0 ? 0 : pick.nextInt(3));
+                        for (int k = 2; k <= top; k++) {
+                            sunk(x + u, FLOOR + k, z + v, pillar);
+                        }
+                    }
+                }
             }
+            if (i % 2 == 1) { // the piece that fell from it, lying along the wall
+                final boolean alongX = Math.abs(Math.sin(a)) > Math.abs(Math.cos(a));
+                final BlockState lying = pillar.setValue(BlockStateProperties.AXIS, alongX ? Direction.Axis.X : Direction.Axis.Z);
+                final int side = pick.nextBoolean() ? 1 : -1, n = 3 + pick.nextInt(3);
+                for (int q = 4; q < 4 + n; q++) {
+                    for (int c = -1; c <= 1; c++) {
+                        for (int k = 1; k <= 3; k++) {
+                            if (Math.abs(c) + Math.abs(k - 2) < 2 && !(q == 3 + n && k == 3)) {
+                                sunk(x + (alongX ? side * q : c), FLOOR + k, z + (alongX ? c : side * q), lying);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** A block at the bottom of the lake, only where there is water. */
+    private void sunk(int x, int y, int z, BlockState state) {
+        if (hypot(x, z) < R - 1.5 && hypot(x, z) > 22 && plan.code(x, y, z) == ReefPlan.LAKE) {
+            plan.set(x, y, z, state);
+        }
+    }
+
+    /** Patch of sand in the paving, with a ragged edge. */
+    private void bed(double cx, double cz, double size) {
+        for (int x = (int) (cx - size - 2); x <= cx + size + 2; x++) {
+            for (int z = (int) (cz - size - 2); z <= cz + size + 2; z++) {
+                final double d = hypot(x - cx, z - cz) - 1.6 * noise(x, z, 4, 77);
+                if (d < size && hypot(x, z) < R && hypot(x, z) > 22) {
+                    plan.set(x, FLOOR, z, d > size - 1.3 ? sandstone : sand);
+                    if (d < size * 0.62) {
+                        sunk(x, FLOOR + 1, z, sand);
+                    }
+                }
+            }
+        }
+    }
+
+    private void ball(double cx, double cz, double r, BlockState block) {
+        for (int x = (int) (cx - r - 1); x <= cx + r + 1; x++) {
+            for (int z = (int) (cz - r - 1); z <= cz + r + 1; z++) {
+                for (int k = 0; k <= r + 2; k++) {
+                    if (Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz) + 1.3 * (k - 0.6) * (k - 0.6)) < r * (1 + 0.15 * noise(x, z + k, 3, 78))) {
+                        sunk(x, FLOOR + 1 + k, z, block);
+                    }
+                }
+            }
+        }
+    }
+
+    private void disc(double cx, int y, double cz, double r, BlockState block) {
+        for (int x = (int) (cx - r - 1); x <= cx + r + 1; x++) {
+            for (int z = (int) (cz - r - 1); z <= cz + r + 1; z++) {
+                if (hypot(x - cx, z - cz) < r * (1 + 0.14 * noise(x, z, 3, 79))) {
+                    sunk(x, y, z, block);
+                }
+            }
+        }
+    }
+
+    /** One giant coral, in the four shapes found on the reefs outside: tables, branches, twisted column, ball. */
+    private void massif(double x, double z, int kind, BlockState block, java.util.SplittableRandom pick) {
+        switch (kind) {
+            case 0 -> {
+                final int h = 9 + pick.nextInt(3);
+                for (int k = 1; k <= h; k++) {
+                    disc(x, FLOOR + k, z, 1.2 + Math.max(0, 1.5 - k * 0.4), block);
+                }
+                for (int q = 0; q < 3; q++) {
+                    final double ox = pick.nextDouble(-1.3, 1.3), oz = pick.nextDouble(-1.3, 1.3), size = 4.6 - q * 0.6;
+                    disc(x + ox, FLOOR + h - q * 3, z + oz, size, block);
+                    disc(x + ox / 2, FLOOR + h - q * 3 - 1, z + oz / 2, size * 0.5, block);
+                }
+            }
+            case 1 -> {
+                disc(x, FLOOR + 1, z, 2.2, block);
+                disc(x, FLOOR + 2, z, 1.6, block);
+                final int n = 6;
+                for (int q = 0; q < n; q++) {
+                    final double angle = q * Math.PI * 2 / n + pick.nextDouble(0.6), length = 6 + pick.nextDouble() * 4;
+                    double y = FLOOR + 2, out = 0.3;
+                    for (int s = 0; s < length * 3; s++) {
+                        final int px = (int) Math.round(x + out * Math.cos(angle)), pz = (int) Math.round(z + out * Math.sin(angle));
+                        sunk(px, (int) y, pz, block);
+                        if (s > length && s % 4 == 0) { // twig
+                            sunk((int) Math.round(x + out * Math.cos(angle) + Math.cos(angle + 1.5)), (int) y, (int) Math.round(z + out * Math.sin(angle) + Math.sin(angle + 1.5)), block);
+                        }
+                        y += 0.34;
+                        out += 0.17;
+                    }
+                }
+            }
+            case 2 -> {
+                final int h = 10 + pick.nextInt(4);
+                for (int k = 1; k <= h; k++) {
+                    disc(x + 1.1 * Math.sin(k / 2.6), FLOOR + k, z + 1.1 * Math.cos(k / 3.1), (1.3 + 1.7 * (1 - k / (double) h)) * (1 + 0.28 * Math.sin(k * 1.3)), block);
+                }
+            }
+            default -> ball(x, z, 4.1, block);
         }
     }
 
@@ -600,9 +731,13 @@ public final class ReefDungeon {
         }
         plan.set(-8, FLOOR + 4, 0, ReefDungeonContent.GONG.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
         plan.dynamic.add(gong());
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -13; z <= -7; z++) {
-                gate(SLAB, x, FLOOR, z, chiseled);
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -14; z <= -6; z++) {
+                if (Math.abs(x) == 3 || z == -14 || z == -6) {
+                    plan.set(x, FLOOR, z, Math.abs(x) == 3 && (z == -14 || z == -6) ? lamp : smooth); // whole frame around it, a lamp at each corner
+                } else {
+                    gate(SLAB, x, FLOOR, z, chiseled);
+                }
             }
         }
     }
@@ -2637,21 +2772,79 @@ public final class ReefDungeon {
             final BlockPos c = w.pos(at[0], at[1], at[2]);
             chest(c.getX(), c.getY(), c.getZ(), w.towardB, "room");
         }
-        // trial: the ball falls from a gallery above the door, where the player stands; the cracked wall is to the side, the ball must be
-        // led there
-        for (int a = 49; a <= 53; a++) {
-            for (int h = 1; h <= 5; h++) {
-                gate("lesson2", w.x(a), w.floor + h, w.z(4), cracked);
-            }
-        }
-        for (int a = 39; a <= 53; a++) {
-            for (int h = 5; h <= 7; h++) {
-                w.clear(a, h, 17);
-                w.put(a, h, 18, bronze);
-            }
-        }
-        plan.lessons[2] = lesson(w, 0, List.of(w.pos(46, 6, 16)));
+        bowling(w);
+        plan.lessons[2] = lesson(w, 0, List.of(w.pos(57, 6, 16)));
         w.alcove(2, 0, true);
+    }
+
+    /**
+     * Trial of the ball, redone on 1 January 2027 (the team: the idea is good, but it is ugly and badly executed). Above the door, a gallery on arches: the
+     * ball comes out of a mouth at its end and rolls along it, over the player's head. Three lanes lead to the back wall, each to a bronze frame; one
+     * of them has lost its scales, and its bricks are cracked: the ball must be led there.
+     */
+    private void bowling(Wing w) {
+        final BlockState beam = trim.setValue(BlockStateProperties.AXIS, Direction.Axis.X), post = trim.setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
+        final BlockState arch = DungeonContent.FAMILIES.get(DungeonContent.Theme.REEF).smoothStairs().get().defaultBlockState()
+                .setValue(BlockStateProperties.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+        // gallery: deck of three rows, its front on arches
+        for (int a = 38; a <= 54; a++) {
+            w.put(a, 5, 15, beam);
+            w.put(a, 5, 16, ceiling);
+            w.put(a, 5, 17, ceiling);
+            for (int h = 6; h <= 8; h++) {
+                w.clear(a, h, 17);
+            }
+        }
+        for (int a : new int[]{43, 49}) {
+            w.fill(a, a, 1, 4, 15, 15, pillar);
+            w.put(a - 1, 4, 15, stair(arch, w.towardA));
+            w.put(a + 1, 4, 15, stair(arch, w.towardA.getOpposite()));
+        }
+        w.put(38, 4, 15, stair(arch, w.towardA.getOpposite()));
+        w.put(54, 4, 15, stair(arch, w.towardA));
+        // mouth of the ball, in the side wall
+        w.fill(55, 57, 5, 5, 15, 17, smooth);
+        for (int b = 15; b <= 17; b++) {
+            for (int h = 6; h <= 8; h++) {
+                w.clear(55, h, b);
+                w.clear(56, h, b);
+                w.put(57, h, b, block("abyss_stone"));
+            }
+        }
+        w.fill(55, 55, 6, 8, 14, 14, post);
+        // floor: three lanes between two bands, worn where the ball lands
+        for (int b = 5; b <= 14; b++) {
+            for (int a = 38; a <= 54; a++) {
+                w.put(a, 0, b, a == 43 || a == 49 ? tiles : Math.abs(a - 46) % 6 < 2 && (b == 12 || b == 13) && random.nextInt(3) > 0 ? cracked : paving);
+            }
+        }
+        // back wall: two pilasters and a cornice, three frames
+        for (int a : new int[]{43, 49}) {
+            w.fill(a, a, 1, 6, 5, 5, pillar);
+        }
+        w.fill(38, 54, 7, 7, 5, 5, beam);
+        w.fill(38, 54, 8, 8, 5, 5, smooth);
+        w.fill(38, 54, 1, 6, 4, 4, bricks);
+        for (int middle : new int[]{40, 46, 52}) {
+            w.put(middle, 6, 4, lamp); // one above each frame, otherwise the lighting pass puts its own in the middle of the scales
+            final boolean weak = middle == 52;
+            for (int a = middle - 2; a <= middle + 2; a++) {
+                w.put(a, 5, 4, beam);
+                for (int h = 1; h <= 4; h++) {
+                    if (Math.abs(a - middle) == 2) {
+                        w.put(a, h, 4, post);
+                    } else if (weak) {
+                        // what is left of the scales: a corner at the top, a piece at the bottom
+                        gate("lesson2", w.x(a), w.floor + h, w.z(4), a == middle + 1 && h > 2 || a == middle - 1 && h == 1 ? panel : cracked);
+                    } else {
+                        w.put(a, h, 4, a == middle && h == 3 ? medallion : panel);
+                    }
+                }
+            }
+        }
+        w.put(50, 1, 5, slab);
+        w.put(54, 1, 5, slab);
+        w.put(54, 1, 6, slab);
     }
 
     /** Shore: the 24-block wheel above its canal, the channel that feeds it, the three pedestals. */
@@ -3084,6 +3277,9 @@ public final class ReefDungeon {
             for (int z = 30; z <= 56; z++) {
                 final double u = (x + z) / SQRT2, w = Math.abs(x - z) / SQRT2, floor = stairs(x + z);
                 final boolean hall = u < 60.5;
+                if (x + z >= 78 && x + z <= 79 && w < 7.2) {
+                    plan.set(x, FLOOR, z, smooth); // edge of the landing
+                }
                 if (floor >= FLOOR || u >= 61.5 || w > (hall ? 9.6 : 6.7)) {
                     continue;
                 }
@@ -3568,11 +3764,11 @@ public final class ReefDungeon {
             final int base = (int) Math.floor(floor);
             for (int x = -3; x <= 3; x++) {
                 final boolean wall = Math.abs(x) == 3;
-                for (int y = base - 1; y <= (z < -14 ? TUNNEL + 5 : FLOOR); y++) {
+                for (int y = base - 1; y <= (z < -13 ? TUNNEL + 5 : FLOOR); y++) {
                     if (y == FLOOR && !wall && z >= -13) {
                         continue; // the slab
                     }
-                    if (wall || y <= base || y == TUNNEL + 5 && z < -14) {
+                    if (wall || y <= base || y == TUNNEL + 5 && z < -13) {
                         plan.set(x, y, z, y == base && !wall ? smooth : Math.floorMod(z, 6) == 0 ? pillar : bricks);
                     } else {
                         air(x, y, z);
