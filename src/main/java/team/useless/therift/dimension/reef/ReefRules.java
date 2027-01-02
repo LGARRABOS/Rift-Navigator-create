@@ -31,10 +31,13 @@ public final class ReefRules {
         if (site == null) {
             return false;
         }
-        final ReefPlan plan = ReefDungeon.plan(site);
+        final ReefPlan plan = ReefDungeon.ready(site);
         final BlockPos p = site.toLocal(pos);
-        final short code = plan.code(p);
         final BlockState state = level.getBlockState(pos);
+        if (plan == null) { // not drawn yet: for a few seconds, everything that could belong to the dungeon holds
+            return !state.isAir() && (state.is(BUILT) || p.getY() < TOP);
+        }
+        final short code = plan.code(p);
         final ReefData.State progress = ReefData.get(level).of(site);
         if (state.isAir() || code == ReefPlan.NOTHING) {
             return false;
@@ -71,7 +74,10 @@ public final class ReefRules {
 
     /** A room outside the two circles: corners of the wings, fountain, first lesson room. It needs a ceiling: the garden and its ruins stay free. */
     private static boolean room(ReefSite site, BlockPos p) {
-        final ReefPlan plan = ReefDungeon.plan(site);
+        final ReefPlan plan = ReefDungeon.ready(site);
+        if (plan == null) {
+            return false;
+        }
         final short code = plan.code(p);
         if (code != ReefPlan.AIR && code != ReefPlan.LAKE || p.getY() < ReefDungeon.AY - 5
                 || p.getY() >= TOP && Math.hypot(p.getX() - plan.valves[0].getX(), p.getZ() - plan.valves[0].getZ()) > 46) {
@@ -90,6 +96,12 @@ public final class ReefRules {
         return site != null && ReefData.get(level).of(site).defeated;
     }
 
+    /** The plan of the dungeon here is in memory: until then, {@link #isQuiet} answers yes everywhere below the ground. */
+    public static boolean isDrawn(BlockPos pos) {
+        final ReefSite site = ReefSite.at(pos.getX(), pos.getZ());
+        return site == null || ReefDungeon.ready(site) != null;
+    }
+
     /** No wild creature in what is built, nor in the arenas. */
     public static boolean isQuiet(BlockPos pos) {
         final ReefSite site = ReefSite.at(pos.getX(), pos.getZ());
@@ -97,7 +109,11 @@ public final class ReefRules {
             return false;
         }
         final BlockPos p = site.toLocal(pos);
-        return (p.getY() < TOP || ReefDungeon.isLock(p)) && ReefDungeon.plan(site).code(p) != ReefPlan.NOTHING;
+        if (p.getY() >= TOP && !ReefDungeon.isLock(p)) {
+            return false;
+        }
+        final ReefPlan plan = ReefDungeon.ready(site);
+        return plan == null || plan.code(p) != ReefPlan.NOTHING;
     }
 
     /**

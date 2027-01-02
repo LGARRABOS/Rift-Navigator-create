@@ -333,7 +333,10 @@ public final class ReefFoes {
         if (site == null) {
             return false;
         }
-        final ReefPlan plan = ReefDungeon.plan(site);
+        final ReefPlan plan = ReefDungeon.ready(site);
+        if (plan == null) {
+            return true;
+        }
         final BlockPos p = site.toLocal(pos);
         final ResourceLocation type = plan.generators.get(p);
         return type != null && (!ReefWorks.isWingOpen(ReefData.get(level).of(site), plan.wingOf(p)) || type.equals(SPEAR) == level.getFluidState(pos.above()).isEmpty());

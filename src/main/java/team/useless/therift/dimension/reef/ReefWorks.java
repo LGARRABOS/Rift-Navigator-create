@@ -49,7 +49,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 public final class ReefWorks {
     static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     /** Ticks between two layers of water; quarter turns to close a great valve. */
-    private static final int LAYER_TICKS = 10, GREAT_TURNS = 4, ACTIVE = 170, REFRESH_TICKS = 40;
+    private static final int LAYER_TICKS = 10, GREAT_TURNS = 4, ACTIVE = 170, NEAR = 420, REFRESH_TICKS = 40;
     private static final long SHELL_TICKS = 72000;
     /** Basins raised by each valve of the lock; a full basin empties. Every mosaic has a single sequence of turns. */
     private static final int[] BASIN_MASKS = {3, 6, 7};
@@ -105,7 +105,9 @@ public final class ReefWorks {
         final Set<ReefSite> sites = new HashSet<>();
         for (ServerPlayer player : level.players()) {
             final ReefSite site = ReefSite.of(team.useless.therift.dimension.world.GiantIslands.nearest(player.getBlockX(), player.getBlockZ()));
-            if (site != null && Math.hypot(player.getX() - site.cx(), player.getZ() - site.cz()) < ACTIVE) {
+            final double far = site == null ? NEAR : Math.hypot(player.getX() - site.cx(), player.getZ() - site.cz());
+            // the plan is asked for from afar; someone dropped right in front of the dungeon waits for it, not the server
+            if (far < NEAR && ReefDungeon.ready(site) != null && far < ACTIVE) {
                 sites.add(site);
             }
         }
@@ -352,7 +354,11 @@ public final class ReefWorks {
         if (site == null) {
             return false;
         }
-        final ReefPlan plan = ReefDungeon.plan(site);
+        final ReefPlan plan = ReefDungeon.ready(site);
+        if (plan == null) {
+            level.scheduleTick(pos, level.getFluidState(pos).getType(), 20); // asks again once the plan is drawn
+            return true;
+        }
         if (ReefDungeon.isLift(site.toLocal(pos))) {
             return true;
         }
@@ -574,7 +580,8 @@ public final class ReefWorks {
 
     /** Within two cells of a door: any block placed there would be erased, or would block the passage. */
     public static boolean nearGate(ReefSite site, BlockPos local) {
-        return ReefDungeon.plan(site).gates.values().stream().flatMap(List::stream).anyMatch(p -> local.getX() >= p.getX() - 2 && local.getX() <= p.getX() + 2
+        final ReefPlan plan = ReefDungeon.ready(site);
+        return plan != null && plan.gates.values().stream().flatMap(List::stream).anyMatch(p -> local.getX() >= p.getX() - 2 && local.getX() <= p.getX() + 2
                 && local.getY() >= p.getY() - 2 && local.getY() <= p.getY() + 2 && local.getZ() >= p.getZ() - 2 && local.getZ() <= p.getZ() + 2);
     }
 
@@ -857,7 +864,11 @@ public final class ReefWorks {
         if (site == null) {
             return;
         }
-        final ReefPlan plan = ReefDungeon.plan(site);
+        final ReefPlan plan = ReefDungeon.ready(site);
+        if (plan == null) {
+            stop(event);
+            return;
+        }
         final BlockPos p = site.toLocal(pos);
         final ReefData data = ReefData.get(level);
         final ReefData.State s = data.of(site);

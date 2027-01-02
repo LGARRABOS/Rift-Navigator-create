@@ -14,8 +14,13 @@ import team.useless.therift.dimension.content.TerrainContent;
 import team.useless.therift.dimension.content.WoodContent;
 import team.useless.therift.dimension.world.GiantTerrain;
 import team.useless.therift.dimension.world.ReefTerrain;
+import com.google.common.util.concurrent.Futures;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.FutureTask;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,6 +38,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.material.Fluids;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Reef dungeon (first of the four, proposal version 3 approved by the team on 27 December 2026), drawn in memory in a {@link ReefPlan}: a
@@ -66,8 +72,13 @@ public final class ReefDungeon {
     /** Piers of the aqueducts, in degrees from the colossus; the first arch starts from its jar. */
     private static final double[] PIERS = {26, 54, 78};
 
-    private static final ReefPlan[] CACHE = new ReefPlan[2];
-    private static final ReefSite[] KEYS = new ReefSite[2];
+    /** Plans drawn or being drawn, the last three used. */
+    private static final Map<ReefSite, FutureTask<ReefPlan>> PLANS = new LinkedHashMap<>(8, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<ReefSite, FutureTask<ReefPlan>> eldest) {
+            return size() > 3;
+        }
+    };
 
     private final ReefPlan plan = new ReefPlan();
     private final ReefSite site;
@@ -132,23 +143,39 @@ public final class ReefDungeon {
         return water().setValue(LiquidBlock.LEVEL, 8);
     }
 
+    /** The plan of this dungeon, drawn here and now if nobody has yet: seconds. On the server thread, prefer {@link #ready}. */
     public static ReefPlan plan(ReefSite site) {
-        synchronized (CACHE) {
-            for (int i = 0; i < CACHE.length; i++) {
-                if (site.equals(KEYS[i])) {
-                    return CACHE[i];
-                }
+        final FutureTask<ReefPlan> task;
+        synchronized (PLANS) {
+            task = PLANS.computeIfAbsent(site, ReefDungeon::task);
+        }
+        task.run(); // does nothing if it is done, or being done by another thread
+        return Futures.getUnchecked(task);
+    }
+
+    /** The plan if it is drawn; otherwise null, and it is drawn off the server thread, which froze for seconds at the first visit. */
+    @Nullable
+    public static ReefPlan ready(ReefSite site) {
+        FutureTask<ReefPlan> task;
+        synchronized (PLANS) {
+            task = PLANS.get(site);
+            if (task == null) {
+                task = task(site);
+                PLANS.put(site, task);
+                Util.backgroundExecutor().execute(task);
             }
-            final ReefDungeon made = new ReefDungeon(site);
+        }
+        return task.isDone() ? Futures.getUnchecked(task) : null;
+    }
+
+    private static FutureTask<ReefPlan> task(ReefSite site) {
+        return new FutureTask<>(() -> {
             final long started = System.nanoTime();
+            final ReefDungeon made = new ReefDungeon(site);
             made.draw();
             TheRift.LOGGER.debug("Plan du donjon des recifs en {} ms", (System.nanoTime() - started) / 1_000_000);
-            CACHE[1] = CACHE[0];
-            KEYS[1] = KEYS[0];
-            CACHE[0] = made.plan;
-            KEYS[0] = site;
             return made.plan;
-        }
+        });
     }
 
     // --- Tools ---

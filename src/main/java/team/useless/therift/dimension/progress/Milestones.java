@@ -318,7 +318,7 @@ public final class Milestones {
         final boolean reefs = biome.is(RiftWorld.REEFS);
         if (reefs) {
             award(player, "adventure/reefs");
-            if (ReefRules.isQuiet(pos) && ReefRules.isInside(rift, pos)) {
+            if (ReefRules.isDrawn(pos) && ReefRules.isQuiet(pos) && ReefRules.isInside(rift, pos)) {
                 award(player, "adventure/reef_dungeon");
             }
         } else if (biome.is(RiftWorld.PETRIFIED_FOREST) && BiomeGaze.isOpen(player, GiantIslands.Kind.FOREST)) {

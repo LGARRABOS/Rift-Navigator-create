@@ -21,6 +21,7 @@ All notable changes to The Rift. Minecraft 1.21.1, NeoForge.
   The waterfalls of the great wheel no longer stop in mid-air, and the carved ball rolls instead of sliding. On an already explored island, run `/rift reef rebuild` once (server and players need the same jar).
 - Red zones on the ground now belong to bosses and the stone watcher only. The rolling urchin, the spitting jar, the large golem of the forest lesson room and the crystal bramble warn by their gesture,
   a sound or crumbs of the ground. Damage is unchanged; room traps keep their zones.
+- Reef dungeon: the server no longer freezes for several seconds when a player first gets there after a restart. Dropped right in front of it, the dungeon wakes up a few seconds later.
 - The crafting table gives way to specialised benches. The Castaway Workbench (wood, stone, canvas, furniture, food) and the Castaway Forge (rift alloy, tools, weapons, armour) show their items on
   large cards over the whole screen, with pages and a search, what you can make first, and take the materials from your inventory. To get a workbench, right-click a crafting table with a crystal shard, rift dust or a brass ingot; the forge is made at it.
   Stone slabs, stairs and walls are cut at the stonecutter only. Petrified bark gear is made
